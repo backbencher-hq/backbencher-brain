@@ -1114,6 +1114,14 @@
       "perf": {
         "avgMsPerFile": 44.5
       }
+    },
+    "sampleapp:dart": {
+      "missing": 0,
+      "unexplained": 0,
+      "heuristic": 0,
+      "perf": {
+        "avgMsPerFile": 106.6
+      }
     }
   }
 }
