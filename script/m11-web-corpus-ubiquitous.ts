@@ -8,18 +8,18 @@
 process.env.BB_EMBEDDING_BATCH_LIMIT = "0"
 
 const repos = {
-  mojo: "$HOME/fixtures/repositories/mojo",
-  powershell: "$HOME/fixtures/repositories/powershell",
-  phpunit: "$HOME/fixtures/repositories/phpunit",
-  luarocks: "$HOME/fixtures/repositories/luarocks",
-  dplyr: "$HOME/fixtures/repositories/dplyr",
-  terraform: "$HOME/fixtures/repositories/terraform",
-  graphql_js: "$HOME/fixtures/repositories/graphql-js",
-  vue_core: "$HOME/fixtures/repositories/vue-core",
+  mojo: "<corpus-root>/bb_tests/repositories/mojo",
+  powershell: "<corpus-root>/bb_tests/repositories/powershell",
+  phpunit: "<corpus-root>/bb_tests/repositories/phpunit",
+  luarocks: "<corpus-root>/bb_tests/repositories/luarocks",
+  dplyr: "<corpus-root>/bb_tests/repositories/dplyr",
+  terraform: "<corpus-root>/bb_tests/repositories/terraform",
+  graphql_js: "<corpus-root>/bb_tests/repositories/graphql-js",
+  vue_core: "<corpus-root>/bb_tests/repositories/vue-core",
   // SQL corpus: SampleApp is the only real SQL corpus on disk (185 committed
   // .sql files: production PostgreSQL schema + migrations). The M11 plan
-  // explicitly lists $HOME/SampleApp as an allowed external corpus.
-  sampleapp: "$HOME/SampleApp",
+  // explicitly lists <corpus-root>/SampleApp as an allowed external corpus.
+  sampleapp: "<corpus-root>/SampleApp",
 }
 
 const repositories = [

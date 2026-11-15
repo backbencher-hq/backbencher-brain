@@ -1,7 +1,7 @@
 {
  "lang": "rust",
  "corpus": {
-  "root": "$HOME/fixtures/repositories",
+  "root": "<corpus-root>/bb_tests/repositories",
   "repos": [
    "ripgrep"
   ],

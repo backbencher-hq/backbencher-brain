@@ -1,6 +1,6 @@
 {
   "analyzer": "python",
-  "corpus": "$HOME/fixtures/repositories/sampleapp",
+  "corpus": "<corpus-root>/bb_tests/repositories/sampleapp",
   "corpusRepo": "sampleapp",
   "revision": "7163d97547375f8dcedb95c878983a58bc266c74",
   "extensions": [

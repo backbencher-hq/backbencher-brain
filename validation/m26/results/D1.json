@@ -21,7 +21,7 @@
   "mutantsCaught": 3,
   "mutantsTotal": 3,
   "machineReality": {
-    "dir": "$HOME/.bb/projects",
+    "dir": "<corpus-root>/.bb/projects",
     "present": true,
     "scanned": 949,
     "skipped": 31

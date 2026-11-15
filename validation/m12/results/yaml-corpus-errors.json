@@ -1,6 +1,6 @@
 {
  "analyzer": "yaml",
- "corpus": "$HOME/fixtures/repositories",
+ "corpus": "<corpus-root>/bb_tests/repositories",
  "repositories": [
   {
    "repo": "grails-core",

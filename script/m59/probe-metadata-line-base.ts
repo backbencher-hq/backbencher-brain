@@ -12,11 +12,11 @@ import * as fs from "fs"
 import * as path from "path"
 
 const ROOTS = [
-  "$HOME/fixtures/repositories/grails-core",
-  "$HOME/fixtures/repositories/scala3",
-  "$HOME/fixtures/repositories/lodash",
-  "$HOME/fixtures/repositories/element-plus",
-  "$HOME/fixtures/repositories/nlohmann-json",
+  "<corpus-root>/bb_tests/repositories/grails-core",
+  "<corpus-root>/bb_tests/repositories/scala3",
+  "<corpus-root>/bb_tests/repositories/lodash",
+  "<corpus-root>/bb_tests/repositories/element-plus",
+  "<corpus-root>/bb_tests/repositories/nlohmann-json",
 ]
 const EXTS = ["java", "kt", "scala", "groovy", "gradle", "ts", "tsx", "js", "vue", "cpp", "hpp", "cs", "dart", "swift", "php", "py", "go", "rs", "rb"]
 

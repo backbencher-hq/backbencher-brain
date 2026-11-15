@@ -39,11 +39,11 @@ const MAX_SAMPLE = 250
 const REPO_TIMEOUT_MS = 15 * 60 * 1000
 
 const NAMED_REPOS = [
-  { id: "intellij-community", path: "$HOME/intellij-community" },
-  { id: "aspnetcore", path: "$HOME/aspnetcore" },
-  { id: "typescript", path: "$HOME/TypeScript" },
-  { id: "openclaw", path: "$HOME/openclaw" },
-  { id: "paperclip", path: "$HOME/paperclip" },
+  { id: "intellij-community", path: "<corpus-root>/intellij-community" },
+  { id: "aspnetcore", path: "<corpus-root>/aspnetcore" },
+  { id: "typescript", path: "<corpus-root>/TypeScript" },
+  { id: "openclaw", path: "<corpus-root>/openclaw" },
+  { id: "paperclip", path: "<corpus-root>/paperclip" },
 ]
 
 let checks = 0

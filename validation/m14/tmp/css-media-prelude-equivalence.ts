@@ -40,7 +40,7 @@ import { readFileSync, readdirSync, statSync, writeFileSync } from "node:fs"
 import * as path from "node:path"
 import { detectLanguageFromPath } from "../../../src/ast/language-detection"
 
-const CR = process.env.BB_CORPUS_ROOT ?? "$HOME/fixtures/repositories"
+const CR = process.env.BB_CORPUS_ROOT ?? "<corpus-root>/bb_tests/repositories"
 const LIMIT = Number(process.argv[2] ?? 400)
 const SIZE_CAP = 512 * 1024
 const WASM = path.join(process.cwd(), "wasm", "tree-sitter-css.wasm")

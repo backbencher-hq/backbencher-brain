@@ -1,6 +1,6 @@
 {
   "analyzer": "csharp",
-  "corpus": "$HOME/roslyn",
+  "corpus": "<corpus-root>/roslyn",
   "corpusRepo": "roslyn",
   "revision": "73241b4beaccbdb6e8f7eb78f5377a01c88ddc21",
   "extensions": [

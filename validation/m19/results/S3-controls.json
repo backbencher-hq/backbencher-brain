@@ -1,5 +1,5 @@
 {
-  "repo": "$HOME/intellij-community",
+  "repo": "<corpus-root>/intellij-community",
   "sampleSize": 100,
   "samplesAreDisjoint": true,
   "deferredFinalization": true,

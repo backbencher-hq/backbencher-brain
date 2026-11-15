@@ -7,8 +7,8 @@
 process.env.BB_EMBEDDING_BATCH_LIMIT = "0"
 
 const repositories = [
-  { id: "roslyn", path: "$HOME/roslyn", extensions: [".cs"] },
-  { id: "fsharp", path: "$HOME/fixtures/repositories/fsharp", extensions: [".fs", ".fsi", ".fsx"] },
+  { id: "roslyn", path: "<corpus-root>/roslyn", extensions: [".cs"] },
+  { id: "fsharp", path: "<corpus-root>/bb_tests/repositories/fsharp", extensions: [".fs", ".fsi", ".fsx"] },
 ]
 
 // Optional CLI arg: `bun script/m11-dotnet-corpus.ts fsharp` runs one repo,

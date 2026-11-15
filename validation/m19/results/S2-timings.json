@@ -1,5 +1,5 @@
 {
-  "repo": "$HOME/aspnetcore",
+  "repo": "<corpus-root>/aspnetcore",
   "totalSlices": 4,
   "machine": {
     "platform": "linux",

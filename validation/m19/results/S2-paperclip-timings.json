@@ -1,5 +1,5 @@
 {
-  "repo": "$HOME/paperclip",
+  "repo": "<corpus-root>/paperclip",
   "totalSlices": 1,
   "machine": {
     "platform": "linux",

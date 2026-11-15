@@ -44,7 +44,7 @@ import { readFileSync, readdirSync, statSync } from "node:fs"
 import { join } from "node:path"
 
 const ORACLE = process.env.BB_ORACLE_MODULE ?? join(import.meta.dir, "differential.ts")
-const CORPUS = process.env.BB_CORPUS_ROOT ?? "<corpus-root>/fixtures/repositories"
+const CORPUS = process.env.BB_CORPUS_ROOT ?? "<corpus-root>/bb_tests/repositories"
 
 const argv = process.argv.slice(2)
 const asJson = argv.includes("--json")

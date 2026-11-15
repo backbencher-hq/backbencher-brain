@@ -13,7 +13,7 @@
   "measured": [
     {
       "id": "rake",
-      "path": "$HOME/fixtures/repositories/rake",
+      "path": "<corpus-root>/bb_tests/repositories/rake",
       "sampleFiles": 0,
       "before": {
         "files": 0,
@@ -52,7 +52,7 @@
     },
     {
       "id": "intellij-community",
-      "path": "$HOME/intellij-community",
+      "path": "<corpus-root>/intellij-community",
       "sampleFiles": 12,
       "before": {
         "files": 69509,
@@ -78,7 +78,7 @@
     },
     {
       "id": "aspnetcore",
-      "path": "$HOME/aspnetcore",
+      "path": "<corpus-root>/aspnetcore",
       "sampleFiles": 12,
       "before": {
         "files": 10431,
