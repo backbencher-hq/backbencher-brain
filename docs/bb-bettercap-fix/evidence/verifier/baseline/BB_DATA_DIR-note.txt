@@ -1,0 +1,1 @@
+BB_DATA_DIR=<corpus-root>/mcp/backbencher-brain/.tools/verifier/bbdata
