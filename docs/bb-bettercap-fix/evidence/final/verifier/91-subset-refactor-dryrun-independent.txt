@@ -1,0 +1,20 @@
+{
+  "filesMentioned": [
+    "<corpus-root>/mcp/backbencher-brain/.tools/wt-wave2/.tools/final/subset/modules/modules.go",
+    "<corpus-root>/mcp/backbencher-brain/.tools/wt-wave2/.tools/final/subset/main.go",
+    "<corpus-root>/mcp/backbencher-brain/.tools/wt-wave2/.tools/final/subset/modules/modules_test.go",
+    "modules/modules.go",
+    "main.go",
+    "modules/modules_test.go"
+  ],
+  "reparsed": true,
+  "unresolvedEmpty": true,
+  "threeSiteClaim": [
+    "<corpus-root>/mcp/backbencher-brain/.tools/wt-wave2/.tools/final/subset/modules/modules.go",
+    "<corpus-root>/mcp/backbencher-brain/.tools/wt-wave2/.tools/final/subset/main.go",
+    "<corpus-root>/mcp/backbencher-brain/.tools/wt-wave2/.tools/final/subset/modules/modules_test.go",
+    "modules/modules.go",
+    "main.go",
+    "modules/modules_test.go"
+  ]
+}
