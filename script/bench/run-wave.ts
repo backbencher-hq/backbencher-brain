@@ -143,6 +143,31 @@ async function main(): Promise<void> {
       const cell = queue.shift();
       if (!cell) return;
       const label = `${path.basename(cell.task, ".json")} arm=${cell.arm}`;
+      // RESUME: a cell that already has a VALID record is FINISHED and must not be re-run.
+      //
+      // MEASURED DATA LOSS. Re-invoking a wave to fill in a missing arm re-ran cells that had
+      // already succeeded, and when the provider went down mid-run those good records were
+      // overwritten with infra_errors (run-arm starts with `rmSync(runDir)`). Two arms that had
+      // scored 1 became "provider unreachable" -- the wave destroyed its own evidence.
+      //
+      // Resuming is the normal way a provider-flaky wave gets finished, so a resume that
+      // destroys work makes the flakiness worse rather than merely slower. This skips a cell
+      // only when its record says `valid`; invalidated or missing cells are still attempted.
+      const expectedId = `${a.wave}-${path.basename(cell.task, ".json")}-arm${cell.arm}-${a.embeddingArm}-r${cell.rep}`;
+      const priorRecord = path.join(waveRoot, "runs", expectedId, "run-record.json");
+      if (existsSync(priorRecord)) {
+        try {
+          const prior = JSON.parse(readFileSync(priorRecord, "utf8")) as { status?: string };
+          if (prior.status === "valid") {
+            done++;
+            console.log(`  keep ${label} (already valid) [${done}/${cells.length}]`);
+            continue;
+          }
+        } catch {
+          // Unreadable prior record: fall through and re-run it.
+        }
+      }
+
       const runArgs: string[] = [
         path.join(HERE, "run-arm.ts"),
         "--task",

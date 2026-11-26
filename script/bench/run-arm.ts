@@ -34,6 +34,7 @@ import {
   appendFileSync,
 } from "node:fs";
 import path from "node:path";
+import { spawnSync } from "node:child_process";
 import { npmInstall } from "./lib/npm.ts";
 import { createHash } from "node:crypto";
 import os from "node:os";
@@ -387,6 +388,31 @@ async function main(): Promise<void> {
     profile.cliShimmed;
   (record.arm_enforcement as Record<string, unknown>).bb_mcp_mounted =
     profile.bbMcpMounted;
+
+  // A BUILD MUST NOT LAND UNDER A RUNNING WAVE.
+  //
+  // Measured: `index-failed: Cannot find module dist/override-companion-pass-XR7MHTP7.js`
+  // -- a chunk a concurrent `npm run build` had just rewritten. tsup writes many chunks, so a
+  // rebuild during a run is a torn read, and the failure looks like an indexing bug rather than
+  // a caller racing the builder.
+  //
+  // Checking integrity ONCE at the start of each cell turns that into a clear message. It
+  // cannot prevent a rebuild that begins later, so the real rule is procedural: never rebuild
+  // while a wave is running. This check catches the aftermath rather than promising safety.
+  {
+    const integrity = spawnSync(
+      process.execPath,
+      [path.join(REPO_ROOT, "node_modules", ".bin", "tsx"), path.join(REPO_ROOT, "script", "verify-dist-integrity.ts")],
+      { encoding: "utf8", timeout: 120_000 },
+    )
+    if ((integrity.status ?? 1) !== 0) {
+      finish(
+        "infra_error",
+        `dist integrity failed before this cell: ${(`${integrity.stdout ?? ""}${integrity.stderr ?? ""}`).trim().split("\n").slice(-2).join(" ").slice(0, 300)}. A concurrent build tears dist/; do not rebuild during a wave.`,
+      )
+      return
+    }
+  }
 
   const dshBin = process.env.BENCH_DSH_BIN ?? "dsh";
   const bbDir = path.join(waveRoot, "bbdata");
