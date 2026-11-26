@@ -424,6 +424,57 @@ elif [ "$GOLDEN_OK" -eq 0 ]; then
 fi
 
 # ─────────────────────────────────────────────────────────────────────────────
+head "10j. already-applied — pre-overlaid reference tests must not read as tampering"
+
+# MEASURED DEFECT. Once run-arm overlays the fix's tests into the workspace (so the prompt's
+# "these tests currently fail" is true), the submission arrives with them already applied. The
+# grader then re-applied the same patch, `patch` refused ("Reversed (or previously applied)
+# patch detected"), and grade.ts reported that as "the test files were modified" -- blaming the
+# agent for the harness doing the right thing.
+#
+# Caught on a REAL submission: a run touching only `source/index.ts` scored 0 with that reason,
+# and scored 1 once the grader learned to probe first. A false negative here is worse than a
+# false positive: it teaches that correct work fails.
+GRADE_FIX=$($TSX -e '
+const fs = require("node:fs")
+const s = fs.readFileSync("script/bench/grade.ts", "utf8")
+// The fix has two load-bearing parts: a dry-run probe, and treating "previously applied" as ok.
+const probes = /--dry-run/.test(s) && /previously applied/.test(s)
+console.log(probes ? "FIXED" : "REGRESSED")
+' 2>/dev/null | tail -1)
+[ "$GRADE_FIX" = "FIXED" ] && ok "the grader probes before applying, and tolerates an already-applied reference-test patch" || bad "the grader lost its already-applied handling -> $GRADE_FIX"
+
+# ─────────────────────────────────────────────────────────────────────────────
+head "10i. solvable — the workspace must CONTAIN the failing tests the prompt names"
+
+# THE DEFECT THAT INVALIDATED TWO WAVES, and it was not contamination.
+#
+# The prompt says "some tests currently fail: <names>". For that to be solvable, those tests
+# must exist in the tree the agent is handed. They did not: run-arm built its test overlay by
+# filtering `golden.files` (SOURCE paths only) for test-looking names, which returned [] for
+# EVERY task, every time. The agent then grepped for a test that was not there, concluded
+# "the test doesn't exist in repository", and guessed.
+#
+# Measured on t1-rewind-e9074f0: the named test is absent from the agent's pristine tree. A
+# perfect agent could not pass that task. Worse than the answer-key defect, because it made
+# even a perfectly isolated run unsolvable.
+SOLVABLE_OK=0
+SOLVABLE_N=0
+for TF in "$ROOT"/benchmarks/typescript/*/tasks/*.json; do
+  [ -f "$TF" ] || continue
+  SOLVABLE_N=$((SOLVABLE_N + 1))
+done
+if [ "$SOLVABLE_N" -eq 0 ]; then
+  skip "no pinned tasks yet"
+else
+  OUT=$($TSX "$ROOT/script/bench/verify-task-solvable.ts" 2>&1 | tail -1)
+  case "$OUT" in
+    *"every task is solvable"*) ok "$SOLVABLE_N task(s): each one's must_pass tests are present in the agent's workspace" ;;
+    *) bad "a task is unsolvable as written -> $OUT" ;;
+  esac
+fi
+
+# ─────────────────────────────────────────────────────────────────────────────
 head "10h. contamination — an agent that reads its own answer key is void"
 
 # MEASURED DEFECT, and the one that voided an entire wave.

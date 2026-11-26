@@ -10,11 +10,16 @@
   },
   "prompt": "prompts/t1-rewind-9efde42.md",
   "golden": {
-    "files": ["source/index.ts"],
+    "files": [
+      "source/index.ts"
+    ],
     "patch": "golden/t1-rewind-9efde42.patch",
     "tests_patch": "golden/t1-rewind-9efde42.tests.patch",
     "needle": null
   },
+  "_testFiles": [
+    "test/validation.ts"
+  ],
   "stratification": "hot",
   "budget": {
     "max_steps": 80,
@@ -22,7 +27,9 @@
     "max_wall_s": 900
   },
   "grade": {
-    "must_pass": ["timeout validation in add"],
+    "must_pass": [
+      "timeout validation in add"
+    ],
     "must_not_break": [
       "clear interval on pause",
       "should be an event emitter",

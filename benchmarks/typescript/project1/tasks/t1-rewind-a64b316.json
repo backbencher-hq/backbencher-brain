@@ -10,11 +10,18 @@
   },
   "prompt": "prompts/t1-rewind-a64b316.md",
   "golden": {
-    "files": ["source/index.ts", "source/priority-queue.ts", "source/queue.ts"],
+    "files": [
+      "source/index.ts",
+      "source/priority-queue.ts",
+      "source/queue.ts"
+    ],
     "patch": "golden/t1-rewind-a64b316.patch",
     "tests_patch": "golden/t1-rewind-a64b316.tests.patch",
     "needle": null
   },
+  "_testFiles": [
+    "test/advanced.ts"
+  ],
   "stratification": "hot",
   "budget": {
     "max_steps": 80,
@@ -210,8 +217,8 @@
       "interval should be maintained when using await between adds (issue #182)",
       "intervalCap should be respected with high concurrency (issue #126)",
       "rate-limit with high concurrency",
-      "strict mode multiple complete intervals",
-      ".onPendingZero() - high concurrency"
+      ".onPendingZero() - high concurrency",
+      "strict mode multiple complete intervals"
     ],
     "fix_date": "2026-04-01",
     "model_cutoff": "2025-06-01",
