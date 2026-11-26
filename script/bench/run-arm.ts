@@ -579,8 +579,23 @@ async function main(): Promise<void> {
     (record as Record<string, unknown>).manual_block = { applies: false };
   }
   // Byte-identical across B/C/D/E or C-B stops being a context-cost measurement.
+  //
+  // A DIAGNOSTIC may override the whole prompt (`--prompt-override <file>`). That exists so the
+  // adoption diagnosis can vary ONE piece of text while every other variable -- profile, bb
+  // mounting, workspace, model -- stays exactly what the benchmark uses. A diagnosis that
+  // launched the agent a different way would not be evidence about the harness it diagnoses.
+  // The override is recorded with its digest so a result can never be attributed to a prompt
+  // nobody can reproduce.
+  const promptOverridePath = (() => {
+    const i = process.argv.indexOf("--prompt-override");
+    return i >= 0 ? process.argv[i + 1] ?? null : null;
+  })();
   const promptBody =
-    manualText === null ? taskPrompt : `${manualText}\n---\n\n${taskPrompt}`;
+    promptOverridePath !== null
+      ? readFileSync(promptOverridePath, "utf8")
+      : manualText === null
+        ? taskPrompt
+        : `${manualText}\n---\n\n${taskPrompt}`;
 
   // RECORD THE EXACT PROMPT. The independent variable of B/C/D/E is the text the agent was
   // given, and it was previously passed as argv and never written down -- so no reader could

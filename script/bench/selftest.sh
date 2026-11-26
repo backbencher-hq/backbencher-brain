@@ -432,6 +432,47 @@ elif [ "$GOLDEN_OK" -eq 0 ]; then
 fi
 
 # ─────────────────────────────────────────────────────────────────────────────
+head "10l. T3 answer key agrees with its own prompt"
+
+# MEASURED DEFECT, and it made EVERY T3 task unpassable. The T3 prompt asks for "every SOURCE
+# file (not tests, not docs)". The ground truth was built by filtering the commit's changed files
+# with a test-file regex that knew test/, __tests__/, .spec. and .test. -- but NOT execa's test-d/
+# directories or .test-d.ts suffix. So `test-d/subprocess/options-union.test-d.ts` was recorded as
+# an expected SOURCE file while the prompt told the agent to leave tests out.
+#
+# Caught by the adoption diagnosis: all four variants returned f1=0.800 and every one missed
+# exactly the same file. The agents were RIGHT; the answer key was wrong. A task whose
+# instructions contradict its answer key cannot be passed by a correct agent -- the same defect
+# class as the T1 golden-patch bug, and it has now cost two corpora.
+#
+# NOTE the near-miss: the first fix also treated `.d.ts` as a test, which would have marked
+# execa's ENTIRE public source (it ships .d.ts as its implementation) as tests and emptied every
+# answer key. That was caught by running the rule against the corpus's real paths.
+T3BAD=0
+T3N=0
+for TF in "$ROOT"/benchmarks/typescript/*/tasks/*.json; do
+  [ -f "$TF" ] || continue
+  OUT=$($TSX -e '
+    const fs = require("node:fs")
+    const d = JSON.parse(fs.readFileSync(process.argv[1], "utf8"))
+    if (!String(d.track || "").startsWith("T3")) { process.exit(0) }
+    const TEST = /(^|\/)(__tests__|test-d|tests?|specs?)(\/|$)|\.(test|spec)(-d)?\.[cm]?[jt]sx?$/i
+    const bad = (d.expected_files || []).filter((f) => TEST.test(f))
+    if (bad.length) console.log("TESTFILE_IN_KEY:" + bad.join(","))
+  ' "$TF" 2>/dev/null | tail -1)
+  T3N=$((T3N + 1))
+  case "$OUT" in
+    "") ;;
+    *) bad "T3 answer key contains a test path: $(basename "$TF") -> $OUT"; T3BAD=1 ;;
+  esac
+done
+if [ "$T3N" -eq 0 ]; then
+  skip "no T3 tasks yet"
+elif [ "$T3BAD" -eq 0 ]; then
+  ok "$T3N T3 task(s): no answer key lists a test file the prompt tells the agent to exclude"
+fi
+
+# ─────────────────────────────────────────────────────────────────────────────
 head "10k. network gate — the answer must not be fetchable"
 
 # MEASURED DEFECT, and it voided 13 of 15 T3 runs. The network detector ran against

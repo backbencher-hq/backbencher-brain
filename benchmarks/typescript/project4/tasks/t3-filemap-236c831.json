@@ -14,12 +14,12 @@
     "model_cutoff": "2025-06-01"
   },
   "expected_files": [
-    "test-d/subprocess/input-inherit.test-d.ts",
-    "test-d/subprocess/input-native.test-d.ts",
     "types/stdio/option.d.ts",
     "types/subprocess/subprocess.d.ts"
   ],
   "excluded_test_files": [
+    "test-d/subprocess/input-inherit.test-d.ts",
+    "test-d/subprocess/input-native.test-d.ts",
     "test/io/input-option.js"
   ],
   "_extraPaths": [],
@@ -28,6 +28,5 @@
     "max_steps": 40,
     "max_tokens": 200000,
     "max_wall_s": 600
-  },
-  "probe_symbol": "execa"
+  }
 }
