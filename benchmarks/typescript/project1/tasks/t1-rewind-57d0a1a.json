@@ -10,11 +10,16 @@
   },
   "prompt": "prompts/t1-rewind-57d0a1a.md",
   "golden": {
-    "files": ["source/index.ts"],
+    "files": [
+      "source/index.ts"
+    ],
     "patch": "golden/t1-rewind-57d0a1a.patch",
     "tests_patch": "golden/t1-rewind-57d0a1a.tests.patch",
     "needle": null
   },
+  "_testFiles": [
+    "test/debug.ts"
+  ],
   "stratification": "hot",
   "budget": {
     "max_steps": 80,

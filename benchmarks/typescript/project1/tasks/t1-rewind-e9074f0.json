@@ -10,11 +10,16 @@
   },
   "prompt": "prompts/t1-rewind-e9074f0.md",
   "golden": {
-    "files": ["source/index.ts"],
+    "files": [
+      "source/index.ts"
+    ],
     "patch": "golden/t1-rewind-e9074f0.patch",
     "tests_patch": "golden/t1-rewind-e9074f0.tests.patch",
     "needle": null
   },
+  "_testFiles": [
+    "test/advanced.ts"
+  ],
   "stratification": "hot",
   "budget": {
     "max_steps": 80,
@@ -22,7 +27,9 @@
     "max_wall_s": 900
   },
   "grade": {
-    "must_pass": ["abort listener is removed when job is completed"],
+    "must_pass": [
+      "abort listener is removed when job is completed"
+    ],
     "must_not_break": [
       "clear interval on pause",
       "should be an event emitter",

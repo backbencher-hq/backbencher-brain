@@ -414,13 +414,24 @@ async function main(): Promise<void> {
         },
         golden: task.golden,
       },
-      // The fix's test files come from the task's own golden file list, so a task cannot
-      // name tests its fix commit does not touch.
-      testFiles: task.golden.files.filter((f) =>
-        /(^|\/)(test|tests|__tests__|spec)\/|\.(test|spec)\.[cm]?[jt]sx?$/i.test(
-          f,
-        ),
-      ),
+      // THE FIX'S TEST FILES, read from the task's own recorded list.
+      //
+      // This used to filter `task.golden.files` for anything that looked like a test path.
+      // That list holds SOURCE files by construction (it is `golden.files`, the files the fix
+      // changes in src/), so the filter returned [] for EVERY task -- and the workspace the
+      // agent worked in therefore never contained the failing tests the prompt tells it to fix.
+      //
+      // Measured consequence: t1-rewind-e9074f0's prompt says "some tests currently fail: abort
+      // listener is removed when job is completed", but that test does not exist anywhere in the
+      // agent's tree. The agent spent its turn grepping for a test that was not there and
+      // concluded "the test doesn't exist ... maybe the benchmark expects us to modify source"
+      // -- correct reasoning from a broken premise. Every W1 and W2 run was unsolvable for this
+      // reason alone, independent of contamination.
+      //
+      // The task now carries the anchor's own `_testFiles` (the files the fix's TEST diff
+      // touches). `_`-prefixed so it is visibly harness metadata: it is not part of the task's
+      // public shape, and it must never be shown to the agent.
+      testFiles: Array.isArray(task._testFiles) ? task._testFiles : [],
       dest: workDir,
     });
     (record as Record<string, unknown>).revision = {

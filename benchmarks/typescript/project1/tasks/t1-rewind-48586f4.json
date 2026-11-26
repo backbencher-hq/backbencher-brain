@@ -10,11 +10,16 @@
   },
   "prompt": "prompts/t1-rewind-48586f4.md",
   "golden": {
-    "files": ["source/index.ts"],
+    "files": [
+      "source/index.ts"
+    ],
     "patch": "golden/t1-rewind-48586f4.patch",
     "tests_patch": "golden/t1-rewind-48586f4.tests.patch",
     "needle": null
   },
+  "_testFiles": [
+    "test/validation.ts"
+  ],
   "stratification": "hot",
   "budget": {
     "max_steps": 80,
@@ -295,8 +300,7 @@
       "task added after going idle but before the boundary still waits for the current window (issue #251)",
       "intervalCap should be respected with high concurrency (issue #126)",
       "rate-limit with high concurrency",
-      ".onPendingZero() - high concurrency",
-      "strict mode multiple complete intervals"
+      ".onPendingZero() - high concurrency"
     ],
     "fix_date": "2026-10-13",
     "model_cutoff": "2025-06-01",

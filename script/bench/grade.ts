@@ -356,11 +356,36 @@ export function gradeRun(
         `grade: task names golden.tests_patch "${testsPatchRel}" but ${path.relative(REPO_ROOT, tp)} does not exist; the submission cannot be graded in the tree the anchor verified`,
       );
     }
-    const r = spawnSync("patch", ["-p1", "-s", "--forward", "-i", tp], {
+    // THE TESTS MAY ALREADY BE THERE, and that is the normal case now.
+    //
+    // `run-arm` overlays the fix's test files into the agent's workspace so the prompt's
+    // "these tests currently fail" is TRUE. The submission therefore arrives with them
+    // already applied, and re-applying refuses ("Reversed (or previously applied) patch
+    // detected") -- which this code then reported as "the test files were modified", i.e. it
+    // blamed the agent for the harness having done the right thing.
+    //
+    // Measured: a correct submission that touched only source/index.ts was graded 0 with
+    // "the reference tests do not apply on top of the submission (the test files were
+    // modified)". So: probe first, apply only what is missing, and treat an already-applied
+    // patch as success rather than as tampering.
+    const probe = spawnSync("patch", ["-p1", "--forward", "--dry-run", "-i", tp], {
       cwd: sandbox,
       encoding: "utf8",
-    });
-    if ((r.status ?? 1) !== 0) {
+    })
+    let applyStatus = 0
+    if ((probe.status ?? 1) !== 0) {
+      const probeOut = `${probe.stdout ?? ""}${probe.stderr ?? ""}`
+      if (!/previously applied|Reversed \(or previously applied\)|Skipping patch/i.test(probeOut)) {
+        applyStatus = 1
+      }
+    } else {
+      const r = spawnSync("patch", ["-p1", "-s", "--forward", "-i", tp], {
+        cwd: sandbox,
+        encoding: "utf8",
+      })
+      applyStatus = r.status ?? 1
+    }
+    if (applyStatus !== 0) {
       // A reference-test patch that will not apply means the submission modified the test
       // files it needs. That is a real failure of the submission, not of the harness.
       const g: Grade = {

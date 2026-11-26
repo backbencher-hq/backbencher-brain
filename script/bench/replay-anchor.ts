@@ -702,6 +702,13 @@ export function emit(
       tests_patch: `golden/${results.taskId}.tests.patch`,
       needle: null,
     },
+    // The fix's TEST files, for the runner to overlay into the agent's workspace.
+    //
+    // Without this the agent is told "these tests fail" while working in a tree where they do
+    // not exist -- measured on every task in the roster, and the cause of the agent concluding
+    // the test "doesn't exist in repository". Visibly `_`-prefixed: harness metadata, never
+    // shown to the model.
+    _testFiles: a.testFiles,
     stratification: "hot",
     budget: { max_steps: 80, max_tokens: 400000, max_wall_s: 900 },
     // ALL stable tests, not the first 40.
