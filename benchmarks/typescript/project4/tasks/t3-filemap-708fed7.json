@@ -14,20 +14,20 @@
     "model_cutoff": "2025-06-01"
   },
   "expected_files": [
-    "test-d/methods/bind-override.test-d.ts",
     "types/methods/bind.d.ts",
     "types/methods/main-async.d.ts",
     "types/methods/main-sync.d.ts",
     "types/methods/node.d.ts",
     "types/methods/script.d.ts"
   ],
-  "excluded_test_files": [],
+  "excluded_test_files": [
+    "test-d/methods/bind-override.test-d.ts"
+  ],
   "_extraPaths": [],
   "test": null,
   "budget": {
     "max_steps": 40,
     "max_tokens": 200000,
     "max_wall_s": 600
-  },
-  "probe_symbol": "execa"
+  }
 }

@@ -26,7 +26,25 @@ const REPO_ROOT = path.resolve(HERE, "../..")
 /** Same cutoff rule as the T1 anchor: a fix before the model's knowledge cutoff can be leaked. */
 const DEFAULT_MODEL_CUTOFF = "2025-06-01"
 
-const TEST_RE = /(^|\/)(__tests__|test|tests|spec)(\/|$)|\.(test|spec)\.[cm]?[jt]sx?$/i
+// WHAT COUNTS AS A TEST FILE — and this was WRONG in a way that made every T3 task unpassable.
+//
+// The prompt asks for "every SOURCE file (not tests, not docs)". The ground truth is the commit's
+// changed files, filtered by this regex. The original pattern knew `test/`, `__tests__/`, `.spec.`
+// and `.test.` — but execa keeps type tests in `test-d/` directories with `.test-d.ts` suffixes,
+// and NEITHER form matched. So `test-d/subprocess/options-union.test-d.ts` was recorded as an
+// expected SOURCE file while the prompt told the agent to exclude tests.
+//
+// MEASURED CONSEQUENCE: all four adoption-diagnosis variants returned f1=0.800 and every one of
+// them missed exactly the same file -- the test-d one. The agents were RIGHT and the grader was
+// wrong. A task whose instructions contradict its own answer key is unsolvable by a correct
+// agent, the same defect class as the T1 golden-patch bug found earlier.
+// NOTE: `.d.ts` must NOT be treated as a test. In execa the PUBLIC SOURCE IS `.d.ts` -- the
+// package ships type declarations as its implementation, so `types/subprocess/all.d.ts` is a
+// real expected file. Adding a blanket `.d.ts` rule marked every source file as a test, which
+// would have made the answer set empty. Caught by testing the rule against the corpus's own
+// paths rather than against a hunch.
+const TEST_RE =
+  /(^|\/)(__tests__|test-d|tests?|specs?)(\/|$)|\.(test|spec)(-d)?\.[cm]?[jt]sx?$/i
 const SOURCE_RE = /\.(ts|tsx|js|jsx|mjs|cjs)$/i
 
 interface Commit {

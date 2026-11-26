@@ -14,19 +14,19 @@
     "model_cutoff": "2025-06-01"
   },
   "expected_files": [
-    "test-d/return/options-union.test-d.ts",
-    "test-d/return/result-all.test-d.ts",
     "types/return/ignore.d.ts",
     "types/return/result-all.d.ts",
     "types/return/result-stdout.d.ts"
   ],
-  "excluded_test_files": [],
+  "excluded_test_files": [
+    "test-d/return/options-union.test-d.ts",
+    "test-d/return/result-all.test-d.ts"
+  ],
   "_extraPaths": [],
   "test": null,
   "budget": {
     "max_steps": 40,
     "max_tokens": 200000,
     "max_wall_s": 600
-  },
-  "probe_symbol": "execa"
+  }
 }

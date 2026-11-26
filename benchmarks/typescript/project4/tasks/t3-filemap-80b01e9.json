@@ -14,10 +14,10 @@
     "model_cutoff": "2025-06-01"
   },
   "expected_files": [
-    "test-d/return/fd-optional.test-d.ts",
     "types/arguments/specific.d.ts"
   ],
   "excluded_test_files": [
+    "test-d/return/fd-optional.test-d.ts",
     "test/arguments/specific.js"
   ],
   "_extraPaths": [],
@@ -26,6 +26,5 @@
     "max_steps": 40,
     "max_tokens": 200000,
     "max_wall_s": 600
-  },
-  "probe_symbol": "execa"
+  }
 }
