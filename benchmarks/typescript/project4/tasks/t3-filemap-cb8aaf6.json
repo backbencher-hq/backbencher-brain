@@ -1,0 +1,34 @@
+{
+  "schemaVersion": 1,
+  "id": "t3-filemap-cb8aaf6",
+  "track": "T3-filemap",
+  "project": "ts-project4",
+  "prompt": "prompts/t3-filemap-cb8aaf6.md",
+  "prompt_chars": 914,
+  "origin": {
+    "base_revision": "80b01e90e44edb484bfde3a2a37f4b26441633c5",
+    "fix_revision": "cb8aaf60b64df19ac4f89562ef6ff61d4b9b3e37",
+    "fix_date": "2026-10-18",
+    "subject": "Fix IPC types for option unions",
+    "post_cutoff": true,
+    "model_cutoff": "2025-06-01"
+  },
+  "expected_files": [
+    "test-d/ipc-options-union.test-d.ts",
+    "test-d/methods/generic-options.test-d.ts",
+    "types/ipc.d.ts",
+    "types/methods/script.d.ts",
+    "types/pipe.d.ts",
+    "types/return/result-ipc.d.ts",
+    "types/return/result-stdio.d.ts",
+    "types/subprocess/subprocess.d.ts"
+  ],
+  "excluded_test_files": [],
+  "_extraPaths": [],
+  "test": null,
+  "budget": {
+    "max_steps": 40,
+    "max_tokens": 200000,
+    "max_wall_s": 600
+  }
+}

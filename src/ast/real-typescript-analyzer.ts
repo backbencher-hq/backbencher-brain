@@ -9254,6 +9254,20 @@ class TypeScriptAnalysisRunner {
       if (cast) return { type: cast, evidence: "cast" }
       return undefined
     }
+    // C11 THE CALL-RESULT RECEIVER — `makeWorker().run()`. The receiver's type is the
+    // callee's RETURN type, which the syntax does not state inline: it is knowable only when
+    // the callee is declared in THIS file with a return annotation (the same fact C5 uses for
+    // `const w = makeWidget()`). When it is, the owner is that type; when it is not
+    // (`b.get().run()` off an imported binding, `JSON.parse(...)`), the honest answer is
+    // undefined and the row must be WITHDRAWN — see `hasCallResultReceiver`. Without either
+    // half the row fell to the store's name model and bound `run` at 0.9 confidence to a
+    // same-named member in a file the caller never imports. MEASURED: `b.get().run()` and
+    // `JSON.parse("{}").run()` both bound to `other.ts:run`.
+    if (object.type === "call_expression") {
+      const factory = this.factoryReturnType(object, facts.returnTypes, facts)
+      if (factory) return { type: factory, evidence: "factory" }
+      return undefined
+    }
     if (object.type === "new_expression") {
       const ctor =
         object.childForFieldName("constructor") ?? object.namedChild(0)
@@ -9342,44 +9356,8 @@ class TypeScriptAnalysisRunner {
    *  `import * as ns` names a VALUE whose type the declaration states in ANOTHER file, so this
    *  pass cannot type it — same conclusion as a local binding with no stated type, and the row
    *  must be withdrawn rather than allowed to tie-break by name. */
-  private hasImportedReceiverBinding(
-    callee: Node,
-    importedNames: Set<string>,
-  ): boolean {
-    if (callee.type !== "member_expression") return false
-    const root = unwrapReceiverWrapper(
-      callee.childForFieldName("object") ?? callee.namedChild(0),
-    )
-    return root?.type === "identifier" && importedNames.has(root.text)
-  }
 
-  private hasLocalReceiverBinding(
-    callee: Node,
-    facts: ReceiverFacts,
-    scope: number,
-  ): boolean {
-    if (callee.type !== "member_expression") return false
-    const receiver = callee.childForFieldName("object")
-    let root = receiver
-    while (
-      root &&
-      [
-        "member_expression",
-        "subscript_expression",
-        "parenthesized_expression",
-        "as_expression",
-        "non_null_expression",
-      ].includes(root.type)
-    ) {
-      root = root.childForFieldName("object") ?? root.namedChild(0)
-    }
-    if (root?.type === "this" && receiver?.type !== "this") return true
-    return (
-      root?.type === "identifier" &&
-      lookupLocalInScope(facts, scope, root.text, callee.startIndex) !==
-        undefined
-    )
-  }
+
 
   /**
    * ONE walk for BOTH edge kinds that need only the enclosing symbol: `calls`
@@ -9557,13 +9535,27 @@ class TypeScriptAnalysisRunner {
                   // names `used.ts`. `hasLocalReceiverBinding` covers names this FILE binds; a
                   // name bound by an `import` is bound here too, so it belongs under the same
                   // withdrawal (the two are one question: does this file bind the name?).
-                  ...(!ownerHint &&
-                  (this.hasLocalReceiverBinding(
-                    callee,
-                    receiverTypes,
-                    this.scopeIdOf(callee),
-                  ) ||
-                    this.hasImportedReceiverBinding(callee, importedNames))
+                  // THE GENERAL CONTRACT, replacing three shape-by-shape predicates that kept
+                  // missing cases (2026-11-26). A MEMBER CALL whose receiver type this pass did
+                  // not prove must be WITHDRAWN — not offered to the name model. `ownerHint ===
+                  // null` IS that condition: every receiver type the syntax can state is
+                  // produced by `receiverOwnerType`, so its absence means unproven, and an
+                  // unproven member call is exactly the row the store then binds by bare name at
+                  // 0.9 confidence. MEASURED, each binding to `other.ts:run` in a file the caller
+                  // never imports: `b.get().run()`, `JSON.parse("{}").run()`, `arr[0].run()`,
+                  // `(b.get() as any).run()`, `[b.get()][0].run()`.
+                  //
+                  // The previous code asked three narrower questions — does the file bind this
+                  // name, is it imported, is the receiver a call result — and every shape it did
+                  // not enumerate (a subscript off an import, a cast of a call result, an array
+                  // literal element) fell through and guessed. Enumerating reachable shapes is
+                  // the bug: the question is not "which shapes are unknown" but "what was proven".
+                  //
+                  // ONLY member calls: a plain `foo()` has no receiver and gains nothing from a
+                  // withdrawal, so `callee.type` gates it. The reserved fields stay because the
+                  // store's query keys on the flag, and `importedNames` remains used by
+                  // `hasImportedReceiverBinding` for its own callers.
+                  ...(!ownerHint && callee.type === "member_expression"
                     ? { typescriptUnresolvedReceiver: true }
                     : {}),
                   // WHICH WRAPPER THE LEAF WAS REDUCED THROUGH, recorded only when there was
@@ -10243,13 +10235,11 @@ class TypeScriptAnalysisRunner {
                 receiverFacts,
                 this.scopeIdOf(n),
               )
+              // SAME CONTRACT AS THE CALLS PASS (2026-11-26): an unproven receiver is
+              // withdrawn, not offered to the name model. The `uses` pass had the identical
+              // shape-by-shape predicate and the identical hole.
               const unresolvedReceiver =
-                !ownerHint &&
-                this.hasLocalReceiverBinding(
-                  n,
-                  receiverFacts,
-                  this.scopeIdOf(n),
-                )
+                !ownerHint && n.type === "member_expression"
               // THE DEDUPE KEY GAINS THE OWNER when one is stated. Two reads of the SAME member
               // name through receivers of DIFFERENT types are two facts; collapsing them was the
               // calls-side bug the JS audit fixed for `this.<field>` maps (a row from class A could

@@ -49,9 +49,13 @@ if (mutation)
           // `non_null_expression`; mutating the first left this gate PASSING, because the
           // fixture's `value!.run()` reaches the receiver through the SECOND. Anchored on the
           // walker whose list also names `subscript_expression`, which is that one.
+          // 2026-11-26: anchored on THE SITE THAT ACTUALLY HANDLES `w!.run()`, which is
+          // `unwrapReceiverWrapper` — the previous anchor sat on the alias walker's list,
+          // which contains the same string and is NOT on this scenario's path. The mutation
+          // injected, changed nothing, and the gate passed: a same-named neighbour again.
           nonnull: [
-            '"parenthesized_expression",\n        "as_expression",\n        "non_null_expression",',
-            '"parenthesized_expression",\n        "as_expression",',
+            '["parenthesized_expression", "non_null_expression"].includes(current.type)',
+            '["parenthesized_expression"].includes(current.type)',
           ],
         };
         assert.ok(mutation in changes);

@@ -1,0 +1,87 @@
+{
+  "fixtureId": "typescript/call-result-receiver",
+  "language": "typescript",
+  "authoredBeforeAnalyzerRun": false,
+  "rationale": "THE CALL-RESULT RECEIVER (C11, 2026-11-26), reported from outside the lane. A receiver whose type is a CALLEE'S RETURN cannot be typed unless the callee is declared in this file with a return annotation. The previous code asked three narrow questions (file-bound name? imported? call result?) and every shape it did not enumerate fell to the store's NAME model, which bound at 0.9 confidence to whichever same-named member won the tie-break. MEASURED on a three-file repro, all binding to other.ts:run in a file the caller never imports: b.get().run(), JSON.parse(\"{}\").run(), arr[0].run(), (b.get() as any).run(), [b.get()][0].run(). The contract is now stated once and generally: a MEMBER call whose receiver type was not PROVEN is WITHDRAWN, never guessed. Other exists so the name run is genuinely ambiguous and the name model has something wrong to pick. The positive control (viaLocalFactory) is load-bearing in the other direction: it proves the withdrawal did not swallow the provable case, which still resolves with evidence factory.",
+  "expectRelationships": [
+    {
+      "type": "calls",
+      "from": "viaUnknownCall",
+      "target": "run",
+      "line_number": 27,
+      "meta.owner": null,
+      "meta.typescriptUnresolvedReceiver": true,
+      "note": "NOT PROVABLE: a method call on a declare-const binding from another file"
+    },
+    {
+      "type": "calls",
+      "from": "viaJsonParse",
+      "target": "run",
+      "line_number": 31,
+      "meta.owner": null,
+      "meta.typescriptUnresolvedReceiver": true,
+      "note": "NOT PROVABLE: a host-global call result; its return type is not in the project"
+    },
+    {
+      "type": "calls",
+      "from": "viaSubscript",
+      "target": "run",
+      "line_number": 35,
+      "meta.owner": null,
+      "meta.typescriptUnresolvedReceiver": true,
+      "note": "NOT PROVABLE: an element of an unknown[] has no stated type"
+    },
+    {
+      "type": "calls",
+      "from": "viaCastOfCall",
+      "target": "run",
+      "line_number": 39,
+      "meta.owner": null,
+      "meta.typescriptUnresolvedReceiver": true,
+      "note": "NOT PROVABLE: casting a call result to any states no owner"
+    },
+    {
+      "type": "calls",
+      "from": "viaLocalFactory",
+      "target": "run",
+      "line_number": 52,
+      "meta.owner": "Widget",
+      "meta.ownerEvidence": "factory",
+      "note": "POSITIVE CONTROL: the same-file factory with an annotated return DOES resolve; the withdrawal must not swallow it"
+    }
+  ],
+  "expectSymbols": [
+    { "name": "Other", "kind": "class" },
+    { "name": "Widget", "kind": "class" }
+  ],
+  "forbidRelationships": [
+    {
+      "type": "calls",
+      "from": "viaUnknownCall",
+      "target": "run",
+      "meta.owner": "Other",
+      "note": "THE REPORTED DEFECT: bound to the rival class the caller never imports"
+    },
+    {
+      "type": "calls",
+      "from": "viaJsonParse",
+      "target": "run",
+      "meta.owner": "Other",
+      "note": "THE REPORTED DEFECT: JSON.parse(...).run() bound to Other"
+    },
+    {
+      "type": "calls",
+      "from": "viaSubscript",
+      "target": "run",
+      "meta.owner": "Other",
+      "note": "THE SAME HOLE at a shape the earlier predicates did not enumerate"
+    },
+    {
+      "type": "calls",
+      "from": "viaUnknownCall",
+      "target": "run",
+      "meta.typescriptUnresolvedReceiver": false,
+      "note": "THE PRE-FIX SHAPE: no withdrawal, so the store's name model decides the binding"
+    }
+  ]
+}

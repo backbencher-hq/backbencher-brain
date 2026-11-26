@@ -7,7 +7,7 @@
   "negativeCases": 1,
   "stdoutLines": 3,
   "stdoutNoiseLines": 0,
-  "stderrLogLines": 6,
+  "stderrLogLines": 7,
   "verified": true,
-  "generatedAt": "2026-11-05T04:33:17.672Z"
+  "generatedAt": "2026-11-26T05:18:29.162Z"
 }

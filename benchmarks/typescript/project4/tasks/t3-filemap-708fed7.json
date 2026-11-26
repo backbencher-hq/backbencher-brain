@@ -1,0 +1,32 @@
+{
+  "schemaVersion": 1,
+  "id": "t3-filemap-708fed7",
+  "track": "T3-filemap",
+  "project": "ts-project4",
+  "prompt": "prompts/t3-filemap-708fed7.md",
+  "prompt_chars": 673,
+  "origin": {
+    "base_revision": "32b87a14fdc95caa30182221ce298e4ccfbfcfaa",
+    "fix_revision": "708fed7dcadd9846e0f689b6528d54715f726932",
+    "fix_date": "2026-10-18",
+    "subject": "Fix result types for options bound with `execa(options)`",
+    "post_cutoff": true,
+    "model_cutoff": "2025-06-01"
+  },
+  "expected_files": [
+    "test-d/methods/bind-override.test-d.ts",
+    "types/methods/bind.d.ts",
+    "types/methods/main-async.d.ts",
+    "types/methods/main-sync.d.ts",
+    "types/methods/node.d.ts",
+    "types/methods/script.d.ts"
+  ],
+  "excluded_test_files": [],
+  "_extraPaths": [],
+  "test": null,
+  "budget": {
+    "max_steps": 40,
+    "max_tokens": 200000,
+    "max_wall_s": 600
+  }
+}

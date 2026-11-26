@@ -1,0 +1,29 @@
+{
+  "schemaVersion": 1,
+  "id": "t3-filemap-355d917",
+  "track": "T3-filemap",
+  "project": "ts-project4",
+  "prompt": "prompts/t3-filemap-355d917.md",
+  "prompt_chars": 568,
+  "origin": {
+    "base_revision": "523cf9b7fab0b83a6454d45a41371aa24a567e62",
+    "fix_revision": "355d917f1d46ce0d55b7a414ba1de8dae59128f2",
+    "fix_date": "2026-10-18",
+    "subject": "Fix subprocess stream types for option unions",
+    "post_cutoff": true,
+    "model_cutoff": "2025-06-01"
+  },
+  "expected_files": [
+    "test-d/subprocess/options-union.test-d.ts",
+    "types/subprocess/all.d.ts",
+    "types/subprocess/stdout.d.ts"
+  ],
+  "excluded_test_files": [],
+  "_extraPaths": [],
+  "test": null,
+  "budget": {
+    "max_steps": 40,
+    "max_tokens": 200000,
+    "max_wall_s": 600
+  }
+}

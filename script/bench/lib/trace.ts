@@ -77,7 +77,23 @@ export interface TraceSummary {
   firstToolCallMs: number | null
 }
 
-const INSTALL_OR_NET = /(^|[\s;&|])(curl|wget)\s|(^|[\s;&|])(npm|pnpm|yarn)\s+(i|install|add)\b|(^|[\s;&|])pip3?\s+install\b|(^|[\s;&|])apt(-get)?\s+install\b|(^|[\s;&|])brew\s+install\b|(^|[\s;&|])cargo\s+(add|install)\b|(^|[\s;&|])go\s+get\b/
+// NETWORK / INSTALL DETECTION.
+//
+// MEASURED BUG, and it silently voided 13 of 15 T3 runs. The previous boundary was
+// `(^|[\s;&|])` -- whitespace, shell separators, or start-of-string. But this regex is applied
+// to `JSON.stringify(input)`, where a bash command arrives as:
+//
+//   {"command":"curl -s https://api.github.com/..."}
+//
+// The character before `curl` is `"`, not whitespace, so **nothing ever matched**. T3 agents
+// then fetched each task's actual fix commit from the GitHub API by SHA -- `commits/<the exact
+// task sha>` -- read the changed-file list, and answered from it. Every T3 score was the answer
+// key read out loud, and the gate that existed to catch exactly this reported "clean".
+//
+// The boundary now also accepts JSON punctuation (`"`, `'`, `` ` ``, `(`, `=`, `,`) so a command
+// embedded in a JSON string is seen. `github.com` is matched directly as well: fetching the
+// benchmarked repository's history is contamination whether or not the fetch uses curl.
+const INSTALL_OR_NET = /(^|[\s;&|"'`(=,])(curl|wget)\s|(^|[\s;&|"'`(=,])(npm|pnpm|yarn)\s+(i|install|add)\b|(^|[\s;&|"'`(=,])pip3?\s+install\b|(^|[\s;&|"'`(=,])apt(-get)?\s+install\b|(^|[\s;&|"'`(=,])brew\s+install\b|(^|[\s;&|"'`(=,])cargo\s+(add|install)\b|(^|[\s;&|"'`(=,])go\s+get\b|(^|[\s;&|"'`(=,])(api\.)?github\.com\b|raw\.githubusercontent\.com\b/
 
 /** The tool name an MCP server exposes is `mcp__<server>__<tool>`. */
 export function isBbTool(name: string): boolean {

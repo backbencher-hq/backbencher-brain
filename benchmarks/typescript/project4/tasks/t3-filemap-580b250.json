@@ -1,0 +1,28 @@
+{
+  "schemaVersion": 1,
+  "id": "t3-filemap-580b250",
+  "track": "T3-filemap",
+  "project": "ts-project4",
+  "prompt": "prompts/t3-filemap-580b250.md",
+  "prompt_chars": 523,
+  "origin": {
+    "base_revision": "236c8312f0238622853b0b404c04721e6773518c",
+    "fix_revision": "580b250f1cf4f17bb2197693fc5476f7b6d7cb8e",
+    "fix_date": "2026-10-18",
+    "subject": "Add type tests for `$`'s stdin",
+    "post_cutoff": true,
+    "model_cutoff": "2025-06-01"
+  },
+  "expected_files": [
+    "test-d/methods/script-stdin.test-d.ts",
+    "types/methods/script.d.ts"
+  ],
+  "excluded_test_files": [],
+  "_extraPaths": [],
+  "test": null,
+  "budget": {
+    "max_steps": 40,
+    "max_tokens": 200000,
+    "max_wall_s": 600
+  }
+}

@@ -240,12 +240,25 @@ async function main(): Promise<void> {
         continue;
       }
       const runDir = path.join(waveRoot, "runs", runId);
-      const g = await run(TSX, [
-        path.join(HERE, "grade.ts"),
-        runDir,
-        cell.task,
-        projectPath,
-      ]);
+      // PICK THE GRADER BY TRACK. A T1 task is graded by running its test suite; a T3 task is
+      // graded as set overlap against the commit's real file list. They are different
+      // measurements of different things, so a single grader would silently apply the wrong one
+      // -- and for T3 that means trying to run a test suite that does not exist.
+      let track = "T1"
+      try {
+        track = (JSON.parse(readFileSync(cell.task, "utf8")) as { track?: string }).track ?? "T1"
+      } catch {
+        /* default T1 */
+      }
+      const isT3 = track.startsWith("T3")
+      const g = isT3
+        ? await run(TSX, [path.join(HERE, "grade-t3.ts"), runDir, cell.task])
+        : await run(TSX, [
+            path.join(HERE, "grade.ts"),
+            runDir,
+            cell.task,
+            projectPath,
+          ]);
       if (g.code !== 0) {
         failed++;
         failures.push(`${label}: grade exited ${g.code}`);

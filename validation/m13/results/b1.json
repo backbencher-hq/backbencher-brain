@@ -98,5 +98,5 @@
     "Proves registry/derived/artifact agreement and planned-mode honesty; runtime agreement is asserted by verify-contracts.ts via live MCP listTools.",
     "plannedModes marks roadmap items, not implemented capabilities; each still requires its own implementation issue before it may move into modes."
   ],
-  "generatedAt": "2026-11-05T04:06:58.565Z"
+  "generatedAt": "2026-11-26T05:16:30.074Z"
 }

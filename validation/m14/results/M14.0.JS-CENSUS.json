@@ -1,8 +1,8 @@
 {
   "bbSeal": {
     "alg": "sha256",
-    "contentSha256": "6dc9599a7ec49b2f43cc147f0fec906fe682e514073a02a88039428d53f01f1d",
-    "sealedAt": "2026-11-18T00:47:19.000Z"
+    "contentSha256": "1220442e344c1fdbe77f20256749a084333721e143c1d27af6b2ada14a4cc306",
+    "sealedAt": "2026-11-26T03:50:58.000Z"
   },
   "checks": [
     {
@@ -82,8 +82,8 @@
     }
   ],
   "claimLevel": "L1",
-  "commit": "2c3a9fd1e4c26097dde24650043439efc9208613",
-  "committedAt": "2026-11-17T19:47:19-05:00",
+  "commit": "6cfb5350e8b24cb4da40ab506457021813f31628",
+  "committedAt": "2026-11-25T22:50:58-05:00",
   "data": {
     "census": "M14.0.JS-CENSUS",
     "confidenceTiers": {
@@ -474,7 +474,7 @@
         "pass": true
       }
     ],
-    "generatedAt": "2026-11-18T00:51:58.104Z",
+    "generatedAt": "2026-11-26T03:53:20.031Z",
     "independence": "Discovery reads the CORPUS and the GRAMMAR only. Neither the analyzer's tables nor the oracle is consulted for discovery, because a construct both of them forgot cannot appear as a disagreement — that is the X1 shape. The analyzer is consulted only for the probes.",
     "lane": "javascript",
     "moduleIdentity": {
@@ -1842,8 +1842,8 @@
     "This gate consults NEITHER the analyzer's tables NOR the oracle for discovery — that is the only reason it exists, since the differential compares two readings of the specification by one author and cannot see a construct both forgot (it reported coverage while the receiver of a member call was named by nothing). It answers 'does anybody account for this construct', not 'is this construct handled correctly'; the differential and the hand-audited corpus truth answer the second question.",
     "The declared member-base table behind the reserved-base check is derived from the sample this artifact publishes rather than curated by hand, and gate `census-js-named-bases-verified` probes a leaf of every non-console base, so the table cannot rot into asserting suppression that no longer happens. A base absent from the sample is not asserted about at all."
   ],
-  "regeneratedAt": "2026-11-17T19:47:19-05:00",
-  "regeneratedAtCommit": "2c3a9fd1e4c26097dde24650043439efc9208613",
+  "regeneratedAt": "2026-11-25T22:50:58-05:00",
+  "regeneratedAtCommit": "6cfb5350e8b24cb4da40ab506457021813f31628",
   "runtime": "node v24.3.0",
   "schemaVersion": 2,
   "title": "javascript construct census — the check that consults neither the analyzer nor the oracle"

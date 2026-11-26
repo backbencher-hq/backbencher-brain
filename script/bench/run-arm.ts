@@ -184,9 +184,12 @@ interface TaskDef {
     fix_revision: string | null;
   };
   prompt: string;
-  golden: { files: string[]; patch: string; needle: string | null };
+  /** T1 tasks carry a golden patch; T3 tasks carry `expected_files` instead and no golden. */
+  golden?: { files: string[]; patch: string; needle: string | null };
+  expected_files?: string[];
   budget: { max_steps: number; max_tokens: number; max_wall_s: number };
-  grade: { must_pass: string[]; must_not_break: string[] };
+  /** T3 has no test list: it is graded as set overlap by grade-t3.ts. */
+  grade?: { must_pass: string[]; must_not_break: string[] };
 }
 
 interface ProjectDef {
@@ -438,7 +441,10 @@ async function main(): Promise<void> {
           base_revision: task.origin?.base_revision ?? null,
           fix_revision: task.origin?.fix_revision ?? null,
         },
-        golden: task.golden,
+        // A T3 task has no `golden` patch: it is graded by set overlap against the commit's
+        // file list, not by applying a fix. materializeTask only needs the shape, so an empty
+        // one is supplied rather than special-casing the whole materialise path.
+        golden: task.golden ?? { files: [], patch: "" },
       },
       // THE FIX'S TEST FILES, read from the task's own recorded list.
       //
@@ -851,7 +857,7 @@ async function main(): Promise<void> {
   // DISCOVERY TAX. Tokens are the primary measure (the trace has no harness timestamps);
   // ms is an arrival-time UPPER BOUND used only for ordering. Nulls are explicit about
   // WHICH part was unmeasurable -- "unknown" must never read as zero.
-  const tax = discoveryTax(events, task.golden.files);
+  const tax = discoveryTax(events, task.golden?.files ?? task.expected_files ?? []);
   const totals = tokenTotals(events);
   const disc = record.discovery as Record<string, unknown>;
   disc.static_prefix_tokens = tax.staticPrefixTokens;
@@ -861,7 +867,7 @@ async function main(): Promise<void> {
   disc.first_edit_ms = tax.firstGoldenEditMs;
   disc.measured_on = "tokens-primary; ms is runner-arrival (upper bound)";
   // The mechanism split. See lib/trace.ts exposureOf and PRIOR-WORK.md 1.4.
-  const exp = exposureOf(events, task.golden.files);
+  const exp = exposureOf(events, task.golden?.files ?? task.expected_files ?? []);
   disc.exposed = exp.exposed;
   disc.exposed_at_step = exp.exposedAtStep;
   disc.exposed_at_ms = exp.exposedAtMs;

@@ -198,7 +198,14 @@ export const TS_MUTANTS: TsMutant[] = [
     transform: (_r: any) => _r,
   },
   {
-    id: "typescript/imported-receiver-not-withdrawn",
+    id: "typescript/nonnull-unwrap-disabled",
+    language: "typescript",
+    defectClass: "missing-whole-position",
+    description: "The non-null assertion is not stripped from a receiver: w!.run() arrives as a non_null_expression, matches no receiverOwnerType branch, carries no metadata.owner, and the store its name model decides the binding. Caught by typescript/receiver-wrapper-unwrap.",
+    transform: (_r: any) => _r,
+  },
+  {
+    id: "typescript/unproven-receiver-not-withdrawn",
     language: "typescript",
     defectClass: "wrong-owner-binding",
     description:

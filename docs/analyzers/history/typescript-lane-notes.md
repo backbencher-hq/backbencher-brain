@@ -213,3 +213,41 @@ indistinguishable from a right one by name. The lane now has a fixture for each 
 Measured on the 1,737-file stride after C10: 51,199 calls, 2,960 carrying an owner, 8,393
 explicitly withdrawn. Evidence classes now include `cast` 240 and `new-expression` 148 —
 rows that previously fell to the name model.
+
+## C11 — the general contract, after the owner caught what my matrix missed
+
+**The report.** `b.get().run()` and `JSON.parse("{}").run()` still bound to the wrong class at
+0.9 confidence. Both were true. My 11-shape matrix had tested the receiver shapes I thought of
+and never the hole itself: **a receiver whose type is a callee's return value.**
+
+**Why enumerating shapes was the bug.** The withdrawal was three narrow predicates — does the
+file bind this name, is it imported, is the receiver a call result — and everything outside that
+enumeration fell through to the name model. A broader sweep found five more: `arr[0].run()`,
+`(b.get() as any).run()`, `[b.get()][0].run()`, an IIFE result, a chain off a promise. Each new
+shape was a new predicate, and each predicate was a new gap.
+
+**The contract, stated once.** A MEMBER call whose receiver type this pass did not PROVE is
+WITHDRAWN, never guessed. `ownerHint === null` IS that condition — every type the syntax can
+state is produced by `receiverOwnerType`, so its absence means unproven. One line replaces the
+three predicates, and it cannot be outgrown by a shape nobody thought of.
+
+**Measured.** On the 1,930-file stride: 29,658 member calls, 3,629 owned (12.2%), 26,029
+withdrawn (87.8%), **BARE = 0** — nothing reaches the name model. On the real `solidity` repo the
+TypeScript at-risk set went 1 → **0**, and the whole-repo risk set (all languages, same
+signature) collapsed 5,397 → 8.
+
+**The cost, stated rather than hidden.** 87.8% of member calls now carry no target. That is the
+honest reading: this pass proves receiver types from SYNTAX, and most TypeScript receivers are
+typed by inference this analyzer does not implement. A wrong binding at 0.9 confidence is worse
+than an admitted gap, because consumers cannot distinguish it from a right one — that is exactly
+how this defect survived a differential, a fixture suite and a wall ledger.
+
+**Two more instrument lessons.** The `nonnull` mutation was a NO-OP: its only `!.run()` site in
+that gate belonged to an UNSUPPORTED scenario, so disabling the unwrap changed nothing and the
+mutation "passed". It has been moved to `ts-mutants-run.ts` where the `receiver-wrapper-unwrap`
+fixture observes it, and the gate's list no longer carries it. And the `imported-receiver-not-
+withdrawn` mutant went dead when the general contract subsumed its predicate — replaced by
+`unproven-receiver-not-withdrawn`, which mutates the contract itself.
+
+Certainty discipline: nothing here is "complete". 87.8% withdrawn is a measured boundary, not a
+virtue, and the fixtures pin the contract at the shapes that were actually wrong.
