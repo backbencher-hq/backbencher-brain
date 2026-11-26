@@ -256,13 +256,22 @@ const SOURCE_MUTANTS: Record<
     from: 'if (object.type === "as_expression" || object.type === "type_assertion") {',
     to: 'if ((object.type === "as_expression" || object.type === "type_assertion") && false) {',
   },
-  "typescript/imported-receiver-not-withdrawn": {
+  "typescript/nonnull-unwrap-disabled": {
     file: "src/ast/real-typescript-analyzer.ts",
-    // Revert the imported-binding withdrawal: a receiver bound by `import { w }` stops being
-    // withdrawn, so the row falls to the store's tie-break and can bind to a same-named member
-    // in ANOTHER file (measured: bound to a third file while the import names used.ts).
-    from: "this.hasImportedReceiverBinding(callee, importedNames))",
-    to: "false)",
+    // The `!` assertion stops being stripped from a receiver, so `w!.run()` arrives as a
+    // non_null_expression, matches no branch, and carries no owner — the row then falls to the
+    // name model. Observed by typescript/receiver-wrapper-unwrap, which pins owner `Worker`.
+    from: '["parenthesized_expression", "non_null_expression"].includes(current.type)',
+    to: '["parenthesized_expression"].includes(current.type)',
+  },
+  "typescript/unproven-receiver-not-withdrawn": {
+    file: "src/ast/real-typescript-analyzer.ts",
+    // Revert the GENERAL withdrawal contract: an unproven member receiver stops being marked,
+    // so the row falls to the store's name model and is bound at 0.9 confidence to whichever
+    // same-named member wins the tie-break — measured binding to a file the caller never
+    // imports for `b.get().run()`, `JSON.parse("{}").run()` and `arr[0].run()` alike.
+    from: '...(!ownerHint && callee.type === "member_expression"',
+    to: "...(!ownerHint && false",
   },
   "typescript/type-predicate-position-dropped": {
     file: "src/ast/real-typescript-analyzer.ts",

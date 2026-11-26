@@ -2,7 +2,7 @@
   "issue": "490",
   "code": "L1",
   "status": "verified",
-  "currentCommit": "380a7e4735b083fad2b153df92a1c519767fd98c",
+  "currentCommit": "55394dd25fabfe4ff4a85a31ba0242a1daf2c070",
   "sourceFingerprint": "a2f195cd6d5f02cff5cf38ced56e31b69276a153ea19e40bbde9982170c4c0d4",
   "sourceFingerprintAlgorithm": "sha256 over the covered paths in DECLARED ORDER; each path contributes <repo-relative path> NUL <64-hex sha256 of the file's RAW BYTES> NUL; per-file digest = script/m24/portability.ts sha256File() (node:crypto, no process spawn)",
   "sourceFingerprintCovers": [
@@ -12,7 +12,7 @@
   ],
   "verifierCommand": "npx tsx script/m24/verify-server.ts",
   "evidenceFile": "L1.json",
-  "generatedAt": "2026-11-19T06:34:19.136Z",
+  "generatedAt": "2026-11-26T05:18:17.333Z",
   "passed": 142,
   "failed": 0,
   "failures": [],
@@ -99,7 +99,7 @@
   ],
   "bbSeal": {
     "alg": "sha256",
-    "sealedAt": "2026-11-19T06:34:19.137Z",
-    "contentSha256": "13ad71c5b725c0ea7fdb95d0340e2a3b240a1e23ae8868e1e38161aea4041db3"
+    "sealedAt": "2026-11-26T05:18:17.333Z",
+    "contentSha256": "43b560485fcb313f03a506e7bf2df6f6d0a7679a69b28be439da83c655871793"
   }
 }

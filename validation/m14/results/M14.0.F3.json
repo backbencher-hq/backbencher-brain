@@ -1,8 +1,8 @@
 {
   "bbSeal": {
     "alg": "sha256",
-    "contentSha256": "8c7766a21f6c45c56a1108456a4b75d15be64d7e67796921cbb523bb9ec16cde",
-    "sealedAt": "2026-11-21T21:04:01.000Z"
+    "contentSha256": "96c34fcbe9e8fec912956fedeba069e72bca8066acc10e38af58ef792f901f5e",
+    "sealedAt": "2026-11-26T03:50:58.000Z"
   },
   "checks": [
     {
@@ -31,7 +31,7 @@
     },
     {
       "description": "javascript adversarial fixtures",
-      "detail": "99/99 fixtures pass",
+      "detail": "101/101 fixtures pass",
       "id": "fixtures-javascript",
       "status": "pass"
     },
@@ -49,7 +49,7 @@
     },
     {
       "description": "typescript adversarial fixtures",
-      "detail": "124/124 fixtures pass",
+      "detail": "127/127 fixtures pass",
       "id": "fixtures-typescript",
       "status": "pass"
     },
@@ -307,8 +307,8 @@
     }
   ],
   "claimLevel": "L1",
-  "commit": "166116c51b1e6925c0b4d58166be61929f4fb293",
-  "committedAt": "2026-11-21T16:04:01-05:00",
+  "commit": "6cfb5350e8b24cb4da40ab506457021813f31628",
+  "committedAt": "2026-11-25T22:50:58-05:00",
   "data": {
     "details": [
       {
@@ -1237,6 +1237,11 @@
         "problems": []
       },
       {
+        "fixture": "javascript/pragmaless-flow-syntax",
+        "ok": true,
+        "problems": []
+      },
+      {
         "fixture": "javascript/private-field-visibility",
         "ok": true,
         "problems": []
@@ -1283,6 +1288,11 @@
       },
       {
         "fixture": "javascript/receiver-owner-from-new",
+        "ok": true,
+        "problems": []
+      },
+      {
+        "fixture": "javascript/receiver-owner-rival",
         "ok": true,
         "problems": []
       },
@@ -2202,6 +2212,11 @@
         "problems": []
       },
       {
+        "fixture": "typescript/imported-value-receiver",
+        "ok": true,
+        "problems": []
+      },
+      {
         "fixture": "typescript/imports-computed-specifier",
         "ok": true,
         "problems": []
@@ -2303,6 +2318,11 @@
       },
       {
         "fixture": "typescript/nested-scope-local-shadow",
+        "ok": true,
+        "problems": []
+      },
+      {
+        "fixture": "typescript/new-expression-receiver-owner",
         "ok": true,
         "problems": []
       },
@@ -2453,6 +2473,11 @@
       },
       {
         "fixture": "typescript/receiver-owner-from-new",
+        "ok": true,
+        "problems": []
+      },
+      {
+        "fixture": "typescript/receiver-wrapper-unwrap",
         "ok": true,
         "problems": []
       },
@@ -9662,7 +9687,7 @@
       },
       "javascript": {
         "fail": 0,
-        "pass": 99
+        "pass": 101
       },
       "json": {
         "fail": 0,
@@ -9762,7 +9787,7 @@
       },
       "typescript": {
         "fail": 0,
-        "pass": 124
+        "pass": 127
       },
       "vb": {
         "fail": 0,
@@ -9803,8 +9828,8 @@
       "description": "fixture failures document CURRENT analyzer defects honestly; they convert to passes during wave fixes, never by editing expectations to match buggy output"
     }
   ],
-  "regeneratedAt": "2026-11-21T16:04:01-05:00",
-  "regeneratedAtCommit": "166116c51b1e6925c0b4d58166be61929f4fb293",
+  "regeneratedAt": "2026-11-25T22:50:58-05:00",
+  "regeneratedAtCommit": "6cfb5350e8b24cb4da40ab506457021813f31628",
   "runtime": "node v24.3.0",
   "schemaVersion": 2,
   "title": "Adversarial fixture corpus"

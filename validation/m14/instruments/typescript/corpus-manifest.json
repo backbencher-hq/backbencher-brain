@@ -19,7 +19,7 @@
     ],
     "sizeCap": 1048576
   },
-  "generatedAt": "2026-11-26T02:04:30.704Z",
+  "generatedAt": "2026-11-26T19:37:35.762Z",
   "totals": {
     "repos": 41,
     "reposSeen": 199,
@@ -287,8 +287,8 @@
   ],
   "selfCorpus": {
     "path": "/home/ishaq2321/mcp/backbencher-brain",
-    "gitHead": "9fd46011f4b30aa6e050e038fd187c47e65b5e13",
-    "trackedTsFamily": 6888,
+    "gitHead": "0b8cc766899d6eaa3947dd5c411c9a6114dd014e",
+    "trackedTsFamily": 6891,
     "extensions": [
       ".ts",
       ".tsx",

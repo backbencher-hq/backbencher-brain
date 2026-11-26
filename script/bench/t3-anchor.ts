@@ -1,0 +1,223 @@
+#!/usr/bin/env node
+// script/bench/t3-anchor.ts — build a T3 (localization / impact) task from a real commit.
+//
+// WHY THIS TRACK EXISTS. Six T1 replay tasks measured bb where `grep` is sufficient, and every
+// arm scored 1 with 0 bb calls. That is not a bb failure, it is the wrong exam: the execa probe
+// showed the same model makes 15 bb calls when the question needs a call graph. So the corpus
+// has to ask a question a filename search cannot answer -- "which files must change?" -- and
+// the ground truth is the real commit's own file list. No test execution, so it is cheap and
+// cannot be flaky, and the answer is checkable as a SET, which is exactly what navigation is.
+//
+// GROUND TRUTH. The files the fix commit changed under source paths. Test files are excluded:
+// the agent is not asked to guess where tests live unless the commit's tests are the point.
+//
+// USAGE
+//   t3-anchor.ts anchor <repo> <sha> --out <projectDir> --project <projectId> [--extra-paths a,b]
+//   t3-anchor.ts list <repo> [--min-files 2] [--max-files 12]
+
+import { existsSync, mkdirSync, writeFileSync, readFileSync } from "node:fs"
+import path from "node:path"
+import { spawnSync } from "node:child_process"
+import { fileURLToPath } from "node:url"
+
+const HERE = path.dirname(fileURLToPath(import.meta.url))
+const REPO_ROOT = path.resolve(HERE, "../..")
+
+/** Same cutoff rule as the T1 anchor: a fix before the model's knowledge cutoff can be leaked. */
+const DEFAULT_MODEL_CUTOFF = "2025-06-01"
+
+const TEST_RE = /(^|\/)(__tests__|test|tests|spec)(\/|$)|\.(test|spec)\.[cm]?[jt]sx?$/i
+const SOURCE_RE = /\.(ts|tsx|js|jsx|mjs|cjs)$/i
+
+interface Commit {
+  sha: string
+  subject: string
+  body: string
+  date: string
+  files: string[]
+}
+
+function git(repo: string, args: string[]): { ok: boolean; out: string; err: string } {
+  const r = spawnSync("git", ["-C", repo, ...args], { encoding: "utf8", maxBuffer: 64 * 1024 * 1024 })
+  return { ok: r.status === 0, out: r.stdout ?? "", err: r.stderr ?? "" }
+}
+
+function commitInfo(repo: string, sha: string): Commit | null {
+  const full = git(repo, ["rev-parse", sha])
+  if (!full.ok) return null
+  const fullSha = full.out.trim()
+  const meta = git(repo, ["show", "-s", "--format=%s%n%b%n%cI", fullSha])
+  if (!meta.ok) return null
+  // `git show -s --format` emits a TRAILING newline, so the last element of split("\n") is "".
+  // Taking `lines[length-1]` therefore read the date as an empty string, which made every task
+  // `post_cutoff: false` -- silently disabling the training-cutoff rule that exists to keep
+  // benchmark tasks out of the model's memory. Read the last NON-EMPTY line instead.
+  const lines = meta.out.split("\n")
+  const trimmed = [...lines]
+  while (trimmed.length > 0 && trimmed[trimmed.length - 1].trim() === "") trimmed.pop()
+  const subject = trimmed[0] ?? ""
+  const date = trimmed[trimmed.length - 1] ?? ""
+  const body = trimmed.slice(1, -1).join("\n").trim()
+  const filesOut = git(repo, ["show", "--name-only", "--format=", fullSha])
+  const files = filesOut.out.split("\n").map((l) => l.trim()).filter(Boolean)
+  return { sha: fullSha, subject, body, date, files }
+}
+
+function parentOf(repo: string, sha: string): string | null {
+  const r = git(repo, ["rev-parse", `${sha}^`])
+  return r.ok ? r.out.trim() : null
+}
+
+/** True when the commit is a real functional change, not a chore/docs bump. */
+function isFunctional(c: Commit): boolean {
+  if (/^(chore|docs|ci|build|test)(\(|:)/i.test(c.subject)) return false
+  const changed = c.files.filter((f) => SOURCE_RE.test(f) && !TEST_RE.test(f))
+  return changed.length > 0
+}
+
+function sourceFiles(c: Commit): string[] {
+  return c.files.filter((f) => SOURCE_RE.test(f) && !TEST_RE.test(f)).sort()
+}
+
+function testFiles(c: Commit): string[] {
+  return c.files.filter((f) => TEST_RE.test(f)).sort()
+}
+
+/** The command a project uses, resolved the same way the T1 anchor does. */
+function detectTestCommand(dir: string, depth = 0): string | null {
+  const RUNNER_RE = /\b(vitest|jest|mocha|node\s+--test|ava|tap|uvu)\b/
+  const pkgPath = path.join(dir, "package.json")
+  if (!existsSync(pkgPath) || depth > 2) return null
+  let scripts: Record<string, string>
+  try {
+    scripts = (JSON.parse(readFileSync(pkgPath, "utf8")) as { scripts?: Record<string, string> }).scripts ?? {}
+  } catch {
+    return null
+  }
+  for (const key of ["test", "unit"]) {
+    const s = scripts[key]
+    if (typeof s !== "string") continue
+    for (const piece of s.split("&&")) {
+      const f = piece.trim()
+      if (RUNNER_RE.test(f)) return f
+      const m = /^(?:npm|pnpm|yarn)\s+(?:run\s+|run-script\s+)?([A-Za-z0-9:_-]+)$/.exec(f)
+      if (m && scripts[m[1]]) {
+        const inner = detectTestCommandFromScript(scripts[m[1]], RUNNER_RE)
+        if (inner) return inner
+      }
+    }
+  }
+  return null
+}
+
+function detectTestCommandFromScript(s: string, RUNNER_RE: RegExp): string | null {
+  for (const piece of s.split("&&")) {
+    const f = piece.trim()
+    if (RUNNER_RE.test(f)) return f
+  }
+  return null
+}
+
+function fail(msg: string): never {
+  console.error(`t3-anchor: ${msg}`)
+  process.exit(1)
+}
+
+function anchor(repo: string, sha: string, outDir: string, projectId: string, extraPaths: string[], cutoff: string): void {
+  const c = commitInfo(repo, sha)
+  if (!c) fail(`cannot read commit ${sha}`)
+  const base = parentOf(repo, c.sha)
+  if (!base) fail(`commit ${c.sha} has no parent`)
+
+  const src = sourceFiles(c)
+  if (src.length === 0) fail(`commit ${c.sha} changes no source files; not a T3 task`)
+
+  const fixDate = c.date.slice(0, 10)
+  const postCutoff = fixDate > cutoff
+
+  // The prompt must describe the CHANGE without naming the files. Subject+body are the natural
+  // statement of intent; if they name a path we cannot use them verbatim.
+  const leak = src.some((f) => c.subject.includes(f) || c.body.includes(f))
+  if (leak) fail(`commit ${c.sha}'s message names its own source paths; the prompt would leak the answer`)
+
+  const taskId = `t3-filemap-${c.sha.slice(0, 7)}`
+  mkdirSync(path.join(outDir, "tasks"), { recursive: true })
+  mkdirSync(path.join(outDir, "prompts"), { recursive: true })
+
+  const prompt = [
+    `The following change is requested in this repository.`,
+    ``,
+    `  ${c.subject}`,
+    ...(c.body.length > 0 ? ["", ...c.body.split("\n").map((l) => `  ${l}`)] : []),
+    ``,
+    `Before implementing anything, identify every SOURCE file (not tests, not docs) that this`,
+    `change requires. Answer with a list of repository-relative file paths and nothing else.`,
+    `The set matters: both a missed file and an invented one count against you.`,
+  ].join("\n")
+
+  writeFileSync(path.join(outDir, "prompts", `${taskId}.md`), prompt + "\n")
+
+  const task = {
+    schemaVersion: 1,
+    id: taskId,
+    track: "T3-filemap",
+    project: projectId,
+    prompt: `prompts/${taskId}.md`,
+    prompt_chars: prompt.length,
+    origin: {
+      base_revision: base,
+      fix_revision: c.sha,
+      fix_date: fixDate,
+      subject: c.subject,
+      post_cutoff: postCutoff,
+      model_cutoff: cutoff,
+    },
+    // GROUND TRUTH: the set of source files the real commit changed. Graded as set F1 against
+    // whatever the agent names, so the score is not "did it say the same sentence" but "did it
+    // find the same files".
+    expected_files: src,
+    excluded_test_files: testFiles(c),
+    _extraPaths: extraPaths,
+    test: detectTestCommand(repo),
+    budget: { max_steps: 40, max_tokens: 200000, max_wall_s: 600 },
+  }
+  writeFileSync(path.join(outDir, "tasks", `${taskId}.json`), JSON.stringify(task, null, 2) + "\n")
+  console.log(`ANCHORED ${taskId}: files=${src.length} post=${postCutoff} [${c.subject.slice(0, 60)}]`)
+}
+
+function list(repo: string, minFiles: number, maxFiles: number): void {
+  const log = git(repo, ["log", "--format=%H", "-120"])
+  if (!log.ok) fail(`cannot read ${repo}`)
+  for (const sha of log.out.split("\n").filter(Boolean)) {
+    const c = commitInfo(repo, sha)
+    if (!c || !isFunctional(c)) continue
+    const src = sourceFiles(c)
+    if (src.length < minFiles || src.length > maxFiles) continue
+    const leak = src.some((f) => c.subject.includes(f) || c.body.includes(f))
+    if (leak) continue
+    console.log(`${c.sha.slice(0, 9)} files=${src.length} ${c.date.slice(0, 10)} ${c.subject.slice(0, 70)}`)
+  }
+}
+
+const argv = process.argv.slice(2)
+const mode = argv[0]
+if (mode === "anchor") {
+  const repo = path.resolve(argv[1] ?? "")
+  const sha = argv[2] ?? ""
+  const get = (n: string, d: string | null = null): string | null => {
+    const i = argv.indexOf(`--${n}`)
+    return i >= 0 ? argv[i + 1] ?? d : d
+  }
+  if (!repo || !sha) fail("usage: t3-anchor.ts anchor <repo> <sha> --out <dir> --project <id>")
+  const extra = (get("extra-paths", "") ?? "").split(",").map((s) => s.trim()).filter(Boolean)
+  anchor(repo, sha, path.resolve(get("out", "benchmarks/typescript/project4") as string), get("project", "unnamed") as string, extra, get("cutoff", DEFAULT_MODEL_CUTOFF) as string)
+} else if (mode === "list") {
+  const repo = path.resolve(argv[1] ?? "")
+  const get = (n: string, d: string): string => {
+    const i = argv.indexOf(`--${n}`)
+    return i >= 0 ? argv[i + 1] ?? d : d
+  }
+  list(repo, Number(get("min-files", "2")), Number(get("max-files", "12")))
+} else {
+  fail("usage: t3-anchor.ts <anchor|list> ...")
+}

@@ -25,10 +25,10 @@
       "caught": true
     }
   ],
-  "currentCommit": "6351091d3691742cb32cb895767b3d2a39042cb8",
+  "currentCommit": "55394dd25fabfe4ff4a85a31ba0242a1daf2c070",
   "verifierCommand": "npx tsx script/m33/verify-help-parity.ts",
   "evidenceFile": "S4.json",
-  "generatedAt": "2026-11-22T22:41:06.592Z",
+  "generatedAt": "2026-11-26T05:15:50.779Z",
   "limitations": [
     "The ASCII-Turkish vocabulary list is a curated denylist, not a translator; a NEW Turkish word outside the list would pass the vocabulary check (the diacritic check still applies to accented spellings).",
     "Parity derives help-side lists from the built binary's rendered help and code-side lists from .command/.option declarations; a command registered dynamically would need this parser extended.",

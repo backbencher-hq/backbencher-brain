@@ -409,6 +409,14 @@ GOLDEN_OK=0
 GOLDEN_N=0
 for TF in "$ROOT"/benchmarks/typescript/*/tasks/*.json; do
   [ -f "$TF" ] || continue
+  # ONLY T1 TASKS HAVE A GOLDEN PATCH. A T3 task is graded as set overlap against the commit's
+  # file list (grade-t3.ts), so it has no patch to apply and no test suite to run -- asking
+  # check-golden about it fails on `task.golden.patch` and is not a harness defect. The track
+  # field is the authority, not the directory the task happens to live in.
+  TRACK=$($TSX -e 'const d=require("node:fs").readFileSync(process.argv[1],"utf8"); try{console.log(JSON.parse(d).track??"T1")}catch{console.log("T1")}' "$TF" 2>/dev/null | tail -1)
+  case "$TRACK" in
+    T3*) continue ;;
+  esac
   GOLDEN_N=$((GOLDEN_N + 1))
   PROJ="$(dirname "$(dirname "$TF")")/project.json"
   OUT=$($TSX "$ROOT/script/bench/check-golden.ts" "$TF" "$PROJ" 2>&1 | tail -1)
@@ -422,6 +430,34 @@ if [ "$GOLDEN_N" -eq 0 ]; then
 elif [ "$GOLDEN_OK" -eq 0 ]; then
   ok "all $GOLDEN_N pinned task(s): the golden patch scores 1.0 (a task its own fix cannot pass is not a task)"
 fi
+
+# ─────────────────────────────────────────────────────────────────────────────
+head "10k. network gate — the answer must not be fetchable"
+
+# MEASURED DEFECT, and it voided 13 of 15 T3 runs. The network detector ran against
+# JSON.stringify(tool input), where a bash command arrives as {"command":"curl -s https://..."}.
+# Its boundary was (^|[\s;&|]) -- whitespace or a shell separator -- but the character before
+# `curl` there is a DOUBLE QUOTE, so nothing ever matched. T3 agents then fetched each task's own
+# fix commit from the GitHub API by SHA, read its changed-file list, and answered from it:
+#
+#   {"command":"curl -s \"https://api.github.com/repos/sindresorhus/execa/commits/355d917f...\" -o commit.json"}
+#
+# and the gate that exists to catch precisely this reported the run CLEAN.
+#
+# This check asserts BOTH directions: the real leak is caught, and an ordinary `cat` of a source
+# file is NOT, because a gate that flags normal work is as useless as one that misses the leak.
+NETGATE=$($TSX -e '
+const fs = require("node:fs")
+const s = fs.readFileSync("script/bench/lib/trace.ts", "utf8")
+const m = /const INSTALL_OR_NET = (\/.*\/)\s*$/.exec(s.split("\n").find((l) => l.startsWith("const INSTALL_OR_NET")) || "")
+if (!m) { console.log("MISSING"); process.exit(0) }
+const re = eval(m[1])
+const leak = JSON.stringify({ command: "curl -s \"https://api.github.com/repos/o/r/commits/abc123\" -o commit.json" })
+const benign = JSON.stringify({ command: "cat types/arguments/options.d.ts" })
+const install = JSON.stringify({ command: "npm install left-pad" })
+console.log(re.test(leak) && re.test(install) && !re.test(benign) ? "FIXED" : "REGRESSED")
+' 2>/dev/null | tail -1)
+[ "$NETGATE" = "FIXED" ] && ok "the network gate sees a command inside a JSON string, still ignores a plain file read" || bad "the network gate does not catch the real T3 leak shape -> $NETGATE"
 
 # ─────────────────────────────────────────────────────────────────────────────
 head "10j. already-applied — pre-overlaid reference tests must not read as tampering"

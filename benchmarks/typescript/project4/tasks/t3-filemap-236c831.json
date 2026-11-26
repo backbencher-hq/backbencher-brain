@@ -1,0 +1,32 @@
+{
+  "schemaVersion": 1,
+  "id": "t3-filemap-236c831",
+  "track": "T3-filemap",
+  "project": "ts-project4",
+  "prompt": "prompts/t3-filemap-236c831.md",
+  "prompt_chars": 583,
+  "origin": {
+    "base_revision": "f5772f341ae481458c147f5df96799ac13d28f2a",
+    "fix_revision": "236c8312f0238622853b0b404c04721e6773518c",
+    "fix_date": "2026-10-18",
+    "subject": "Fix `subprocess.stdin` and `options.stdin` types when an input source is provided",
+    "post_cutoff": true,
+    "model_cutoff": "2025-06-01"
+  },
+  "expected_files": [
+    "test-d/subprocess/input-inherit.test-d.ts",
+    "test-d/subprocess/input-native.test-d.ts",
+    "types/stdio/option.d.ts",
+    "types/subprocess/subprocess.d.ts"
+  ],
+  "excluded_test_files": [
+    "test/io/input-option.js"
+  ],
+  "_extraPaths": [],
+  "test": null,
+  "budget": {
+    "max_steps": 40,
+    "max_tokens": 200000,
+    "max_wall_s": 600
+  }
+}
