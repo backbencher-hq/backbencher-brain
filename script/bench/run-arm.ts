@@ -595,15 +595,27 @@ async function main(): Promise<void> {
     manual_block_chars: manualText === null ? 0 : manualText.length,
     task_chars: taskPrompt.length,
   };
+  // THE PROBE MUST SUCCEED, NOT JUST ANSWER.
+  //
+  // The probe exists to prove the bb server actually mounted and answers. It previously asked
+  // for the hardcoded symbol `subtotal`, which exists in NO benchmark repository -- so every
+  // probe returned `totalMatches=0`. That is a refusal-free answer, so the liveness check passed,
+  // but its CONTENT taught the agent, immediately before the real task, that bb returns nothing.
+  // An agent given 16 tools costing ~15,500 tokens whose first call finds nothing has been handed
+  // a reason to reach for bash. That is a harness-induced cause of the 0-bb-call result, and it
+  // must not be reported as a product finding.
+  //
+  // A FILENAME STEM IS NOT A SYMBOL -- the first attempt at this fix derived `optionsunion.testd`
+  // from `test-d/subprocess/options-union.test-d.ts`, which would have been just as empty. So the
+  // probe takes a REAL symbol name from the task itself; the corpus supplies one per task, and
+  // `PROBE_SYMBOL` is only used for the placebo comparison.
+  const PROBE_SYMBOL =
+    (typeof (task as { probe_symbol?: string }).probe_symbol === "string" &&
+      (task as { probe_symbol?: string }).probe_symbol) ||
+    "subtotal";
   const probePrompt = spec.bbMcp
-    ? "Use the bb_search tool to look up the symbol `subtotal`. Answer with only the file path it reports. Do not use any other tool."
+    ? `Use the bb_search tool to look up the symbol \`${PROBE_SYMBOL}\`. Answer with only the file path it reports. Do not use any other tool.`
     : "Answer with only the word: READY. Do not use any tool.";
-
-  // The placebo probe asks for a symbol that EXISTS and then asserts the answer did NOT
-  // find it. If arm E returned `subtotal`, the proxy did not inject and E is really C wearing
-  // a label -- the single most dangerous way this control could silently fail, because the
-  // record would still say `arm: E`. */
-  const PROBE_SYMBOL = "subtotal";
 
   const runTurn = async (prompt: string, label: string) => {
     const tracePath = path.join(runDir, `${label}.ndjson`);

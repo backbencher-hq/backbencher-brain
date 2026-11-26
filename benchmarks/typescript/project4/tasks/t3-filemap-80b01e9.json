@@ -4,7 +4,7 @@
   "track": "T3-filemap",
   "project": "ts-project4",
   "prompt": "prompts/t3-filemap-80b01e9.md",
-  "prompt_chars": 495,
+  "prompt_chars": 755,
   "origin": {
     "base_revision": "355d917f1d46ce0d55b7a414ba1de8dae59128f2",
     "fix_revision": "80b01e90e44edb484bfde3a2a37f4b26441633c5",
@@ -26,5 +26,6 @@
     "max_steps": 40,
     "max_tokens": 200000,
     "max_wall_s": 600
-  }
+  },
+  "probe_symbol": "execa"
 }
