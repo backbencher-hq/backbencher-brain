@@ -1,0 +1,94 @@
+{
+ "generatedBy": "script/m14/tmp/c-audit/c-space-attestation.ts",
+ "corpusRoot": "/home/ishaq2321/bb_tests/repositories/sqlite",
+ "grammar": {
+  "enumeratedBy": "script/m14/c-applicable-set.ts",
+  "enumerationArtefact": "validation/m14/fixtures/c/measurements/c-applicable-set.json",
+  "wasm": "wasm/tree-sitter-c.wasm",
+  "sha256": "f9a2d771d989495b3211b5e24672509fa11a9279793209a1f1de2803d9ddd5b7",
+  "namedTypeCount": 128,
+  "inheritanceProductionsProbed": [
+   "base_class_clause",
+   "superclass",
+   "superclasses",
+   "class_heritage",
+   "inheritance_specifier",
+   "extends_clause",
+   "extends_interfaces",
+   "implements_clause",
+   "class_interface_clause",
+   "super_interfaces",
+   "interface_declaration",
+   "interface_specifier",
+   "trait_declaration",
+   "protocol_declaration",
+   "mixin_specifier"
+  ],
+  "inheritanceProductionsFound": [],
+  "objectCreationProductionsProbed": [
+   "object_creation_expression",
+   "new_expression",
+   "class_instance_creation_expression",
+   "object_declaration"
+  ],
+  "objectCreationProductionsFound": [],
+  "decoratorProductionsProbed": [
+   "decorator",
+   "annotation",
+   "annotation_declaration",
+   "marker_annotation",
+   "decorator_expression"
+  ],
+  "decoratorProductionsFound": [],
+  "mixinProductionsProbed": [
+   "mixin",
+   "mixins",
+   "with_clause",
+   "mixin_application_class",
+   "mixin_declaration"
+  ],
+  "mixinProductionsFound": [],
+  "jsxProductionsProbed": [
+   "jsx_element",
+   "jsx_self_closing_element",
+   "jsx_opening_element",
+   "jsx_attribute"
+  ],
+  "jsxProductionsFound": []
+ },
+ "keys": {
+  "filesWalked": 315,
+  "bindings": 72199,
+  "keyNodeTypes": {
+   "assignment_expression": 50454,
+   "init_declarator": 16597,
+   "case_statement": 4242,
+   "enumerator": 503,
+   "labeled_statement": 403
+  },
+  "inheritanceSpelledKeys": 13,
+  "examples": [
+   "jimsh0.c: init_declarator key base",
+   "jimsh0.c: init_declarator key base_length",
+   "fossildelta.c: assignment_expression key base",
+   "fossildelta.c: assignment_expression key base",
+   "fossildelta.c: assignment_expression key base",
+   "fossildelta.c: assignment_expression key base",
+   "vfstrace.c: case_statement key SQLITE_PROTOCOL",
+   "main.c: case_statement key SQLITE_PROTOCOL",
+   "printf.c: init_declarator key base",
+   "sqldiff.c: assignment_expression key base",
+   "sqldiff.c: assignment_expression key base",
+   "sqldiff.c: assignment_expression key base",
+   "sqldiff.c: assignment_expression key base"
+  ],
+  "note": "C has no user-defined key vocabulary: every key counted above is a grammar-level declarator, designation or label, so a construct cannot hide in the key space the way HCL's `inherits` did. The keys that SPELL an inheritance word are reported WITH their text (`base`, `base_length`, `SQLITE_PROTOCOL`) precisely because the count is not zero: each is an ordinary variable or constant NAME, and none of them declares a supertype — the grammar has 0 of the 15 inheritance productions and 0 of the 4 object-creation productions, so there is no construct in which a key could mean one."
+ },
+ "sites": {
+  "extends": 0,
+  "implements": 0,
+  "decorates": 0,
+  "mixes_in": 0,
+  "renders": 0
+ }
+}
