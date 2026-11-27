@@ -218,6 +218,32 @@ edge (`src/ast/member-owner-resolution.ts`, Lead-owned), and this arm only suppl
 class the emission site already reads. The 2,403 sites are priced, not counted as closed, until the
 indexed arm (§10) is run on a real project and the arbiter prices the owner channel again.
 
+### 3.7 Dotted decorators: the claim was wrong for the SHAPE, not for the dependency
+
+Every dotted decorator (`@t.overload`, `@patch.object`, `@timeout.timeout`) is a member of a MODULE, and
+its target is the chain as written — so the arbiter verified it through the target's OWNER, the module
+root. Any project that publishes a symbol spelled `t` then refuted a claim that was true, and on the
+whole-population indexed arm that produced **4,370 refuted claims, every refuted claim in this lane**.
+The lane's answer was to stop claiming, which left **15,317** dotted decorator rows unresolved.
+
+The claim that fits the shape is `moduleNamespace` — the kind the imports pass already uses — because a
+module is a file/directory space rather than a declaration space. Its arbitration is
+**verify-never-refute**: a module the project turns out to ship reads `ext?`, never a refutation, so
+`extFAIL` cannot rise by construction. It fires only with both pieces of evidence: the root is bound by
+an import in this file (not conditional, not shadowed at the decorator's line), **and** a complete index
+proves the imported module is `third-party`.
+
+`project-index-dotted-decorator.mts` pins it with **8 checks**, proved fail-able in both directions:
+removing the third-party gate fails C, B and all three fail-closed checks; restoring the blanket refusal
+fails A and F. Case **F** is the exercise's point — the fixture project declares a symbol named exactly
+`t`, which is precisely what refuted the old owner claim, and the module claim is unaffected.
+
+**Priced, not closed.** On a 225-file, three-directory sample, **30 of 298** dotted decorators (10.1%)
+gain the claim. That number is **sample-scoped and declared as such**: each index saw one directory of a
+repository, so a module the project ships elsewhere reads `third-party` here and a full-population arm
+would demote that row to `ext?`. Without the indexed arm (§10) the honest statement is that the rule is
+in place, fail-closed, and its yield on the real population is unmeasured.
+
 ## 4. The independent differential is clean on all eleven types
 
 `script/m14/oracles/python-truth-diff.ts` derives every label from the tree without importing the

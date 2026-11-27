@@ -1769,6 +1769,44 @@ forbids argument-as-row / leaf-only target / def-line / duplicate rows) and
 `python/decorators-nested-local-emits-nothing` (a bare `{type: decorates}` forbid wildcard — ANY row on a
 local def fails, including re-attribution).
 
+### A DOTTED decorator carries a MODULE claim, not an owner claim (PY-D40, 2026-11-27)
+
+A dotted decorator's target is the chain as written (`@t.overload`, `@app.route`), so the arbiter verifies
+it through its **owner** — the module root `t`. That is the wrong question for the shape: any project
+that publishes a symbol spelled `t` (an ordinary variable name) refutes a claim that is true. On the
+whole-population indexed arm the owner claim produced **4,370 refuted claims** — every refuted claim in
+this lane — for exactly that reason, so the lane stopped claiming and **15,317 dotted decorator rows sat
+unresolved**.
+
+The claim that fits the shape is `moduleNamespace`, the kind the imports pass already uses: the row is a
+member of the **module** the root was imported from, and a module is a file/directory space, not a
+declaration space. Its arbiter verification is **verify-never-refute** — a module the project turns out
+to ship reads `ext?` instead of a refutation — so `extFAIL` cannot rise by construction.
+
+It fires only when **both** pieces of evidence exist, and the second one is what a per-file analyzer
+cannot fake:
+
+| requirement | source |
+|---|---|
+| the root is bound by an import **in this file**, not conditional, not shadowed at the decorator's line | `moduleImportBindings` |
+| a COMPLETE index proves the imported module is `third-party` (`ctx.projectModuleVerdict`) | `context.projectIndex` |
+
+Every other case keeps its row exactly where it was: `@app.route` where `app = Flask(...)` (a value, not
+an import), `@local.something` where `local` is `import pkg.base as local` (project code), and every
+index-less or sampled run (`complete` absent or false), where the pass is a no-op.
+
+**Measured qualifying rate, sample-scoped and declared as such:** over `requests/src` (19 files),
+`sqlalchemy/lib/sqlalchemy/orm` (38) and `ansible/lib/ansible/module_utils` (168), 30 of 298 dotted
+decorators (10.1%) gain the claim. The figure is **not** the full-population number: those indexes see one
+directory of a repository, so a module the project ships elsewhere reads `third-party` here and the claim
+would be demoted to `ext?` on the real arm — the same reason this lane refuses to price index-only
+behaviour without the full arm (§10 of the review).
+
+Pinned by `validation/m14/fixtures/python/project-index-dotted-decorator.mts` — **8 checks**, and proved
+fail-able: removing the third-party gate fails C, B and all three fail-closed checks; restoring the old
+blanket refusal fails A and F. Case **F** is the point of the exercise: the project declares a symbol
+named exactly `t`, which is what refuted the old owner claim, and the module claim is unaffected.
+
 ## The owner channel: evidence classes (2026-10-18)
 
 `metadata.owner` is production-authoritative (`src/ast/member-owner-resolution.ts`: owner must name exactly
