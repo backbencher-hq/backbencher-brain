@@ -798,6 +798,16 @@ async function main(): Promise<void> {
       // Refusals are still RECORDED (bb.refusals in the record) because a tool surface that
       // errors on ordinary input is worth seeing -- but it is not the same defect as a dead
       // server, and the two must not share a verdict.
+      // WHAT THE PROBE ASKED, RECORDED BEFORE ANY VERDICT.
+      //
+      // Measured gap: the probe's own symbol was written to the record only AFTER the liveness
+      // verdict, so a run whose probe died (FREEPI_ADS_REQUIRED is the common case) carried no
+      // record of which symbol it had asked for -- and "we cannot tell what this probe asked" is
+      // exactly the state that let the `subtotal` defect hide for four waves. Every bb-mounted
+      // record now names its symbol and its match count, whatever verdict follows.
+      const enforceProbe = record.arm_enforcement as Record<string, unknown>;
+      enforceProbe.probe_symbol = PROBE_SYMBOL;
+      enforceProbe.probe_matches = probeMatchCount(probe.tracePath);
       const answered = s.bbCallCount - s.bbRefusals;
       const ok = answered > 0;
       if (!ok) {
@@ -833,9 +843,6 @@ async function main(): Promise<void> {
       // quietly depress adoption in every arm C run. Arm E is exempt by design: the placebo
       // rewrites the argument, so zero matches IS the expected placebo result.
       const probeMatches = probeMatchCount(probe.tracePath);
-      const enforce = record.arm_enforcement as Record<string, unknown>;
-      enforce.probe_symbol = PROBE_SYMBOL;
-      enforce.probe_matches = probeMatches;
       if (!spec.placebo && probeMatches === 0) {
         finish(
           "invalid",
