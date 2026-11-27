@@ -1,0 +1,76 @@
+{
+  "fixtureId": "rust/module-file-and-generic-bounds",
+  "language": "rust",
+  "authoredBeforeAnalyzerRun": true,
+  "rationale": "RUST-D33: pins the two relationship SITES the lane published nothing for before 2026-11-27. (1) A FILE MODULE — `pub mod files;` (a `mod_item` with NO body) declares a module in this file whose body is another file, so it is an `imports` dependency, one row per SCOPE (file -> `files`, inline `nested` -> `deeper`), with `meta.relationshipType: module_declaration` and `meta.moduleKind: file_module` so a reader can tell a module DECLARATION from a `use`. It is not `part_of` (fleet ruling L-2026-10-21-06: a module is resolvable as `x::item`, a part_of fragment has no identity) and not `contains` (the body is in another file). (2) A GENERIC PARAMETER'S BOUND — `<T: Repository<u8>>` and `impl<T: Display>` and `fn show<X: Clone>` each publish `references` to the named type in the bound with `meta.genericBound: true`; the declared-type pass had to skip the `type_parameters` subtree (a parameter list DECLARES names) and that skip was silently taking the bounds with it. The forbid rows are the two defects each site invites: an INLINE module emitting a file dependency (`inline_inner` has no file), and a generic PARAMETER published as a reference to itself (`T`, `X` are locally bound). Measured population behind the two additions: 1,308 file-module declarations and ~1,160 bounded parameters over the admitted 2,532 files.",
+  "expectSymbols": [
+    { "name": "files", "kind": "module" },
+    { "name": "nested", "kind": "module" },
+    { "name": "deeper", "kind": "module" },
+    { "name": "inline_inner", "kind": "module" },
+    { "name": "Repository", "kind": "trait" },
+    { "name": "Service", "kind": "struct" },
+    { "name": "Service::r#impl", "kind": "impl" },
+    { "name": "show", "kind": "function" }
+  ],
+  "expectRelationships": [
+    {
+      "comment": "a FILE module is an `imports` dependency, sourced at the scope that declares it (here the file) — NOT part_of, NOT contains",
+      "type": "imports",
+      "from": "(file)",
+      "target": "files",
+      "meta.relationshipType": "module_declaration",
+      "meta.moduleKind": "file_module",
+      "meta.importScope": "file",
+      "meta.fileLevel": true
+    },
+    {
+      "comment": "a file module declared inside an inline module is sourced at THAT module and carries the mount path",
+      "type": "imports",
+      "from": "nested",
+      "target": "deeper",
+      "meta.importScope": "module",
+      "meta.moduleMount": "nested"
+    },
+    {
+      "comment": "the generic bound of a STRUCT's parameter names a trait this declaration depends on",
+      "type": "references",
+      "from": "Service",
+      "target": "Repository",
+      "meta.genericBound": true
+    },
+    {
+      "comment": "the generic bound of an IMPL's parameter names a trait this declaration depends on; the impl block's source is the implemented TYPE's nominal name",
+      "type": "references",
+      "from": "Service",
+      "target": "Display",
+      "meta.genericBound": true
+    },
+    {
+      "comment": "the generic bound of a FUNCTION's parameter names a trait this declaration depends on",
+      "type": "references",
+      "from": "show",
+      "target": "Clone",
+      "meta.genericBound": true
+    }
+  ],
+  "forbidRelationships": [
+    {
+      "comment": "an INLINE module (`mod inline_inner { … }`) has no file behind it: publishing a file dependency for it would be a fabricated target",
+      "type": "imports",
+      "target": "inline_inner"
+    },
+    {
+      "comment": "a generic PARAMETER is locally bound, never a dependency of its own declaration",
+      "type": "references",
+      "from": "show",
+      "target": "X"
+    },
+    {
+      "comment": "the same for a struct's parameter",
+      "type": "references",
+      "from": "Service",
+      "target": "T"
+    }
+  ]
+}

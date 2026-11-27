@@ -16,6 +16,11 @@
  *   · `packageName`   — the reader's `name = "…"` under the package section vs the grammar's pair.
  *   · `libPath`       — `path` under the `[lib]` table vs the grammar's pair under that table.
  *   · `workspaceMembers` — string array items under `workspace.members` vs the grammar's array.
+ *   · `dependencies` — the KEYS of `[dependencies]`, `[dev-dependencies]` and `[build-dependencies]`,
+ *     compared AS A SET (the fact is which crates the manifest declares, not their order). ADDED
+ *     2026-11-27 with the `packageScope` claim: those three sections are exactly what the arbiter's
+ *     own manifest reader reads, so the analyzer's evidence and the arbiter's evidence are the same
+ *     fact and no `packageScope` claim can cite a dependency the check cannot see.
  * A file that FAILS TO PARSE UNDER THE GRAMMAR (hasError) is counted separately, not as a
  * disagreement — a manifest the corpus never ships is not evidence about the reader.
  *
@@ -24,15 +29,19 @@
  */
 import { getParser } from "../../src/ast/engine"
 import { rustManifestFacts } from "../../src/ast/real-rust-analyzer"
+import { resolveCorpusRoot } from "../lib/corpus-root"
 import { execFileSync } from "node:child_process"
 import { readFileSync } from "node:fs"
 import * as path from "node:path"
 
-interface Facts { hasWorkspace: boolean; packageName: string | null; libPath: string | null; workspaceMembers: string[] }
+interface Facts { hasWorkspace: boolean; packageName: string | null; libPath: string | null; workspaceMembers: string[]; dependencies: string[] }
+
+/** The THREE dependency sections Cargo (and the arbiter's own manifest reader) reads. */
+const DEP_SECTIONS = ["dependencies", "dev-dependencies", "build-dependencies"]
 
 /** The SAME facts, read off the served TOML grammar's own tree — the second reader. */
 function factsFromTree(root: any): Facts {
-  const out: Facts = { hasWorkspace: false, packageName: null, libPath: null, workspaceMembers: [] }
+  const out: Facts = { hasWorkspace: false, packageName: null, libPath: null, workspaceMembers: [], dependencies: [] }
   // Walk every table node; a table's header decides which section its pairs belong to.
   const stack: any[] = [root]
   const kids = (n: any): any[] => { const a: any[] = []; for (let i = 0; i < n.namedChildCount; i++) a.push(n.namedChild(i)); return a }
@@ -75,6 +84,10 @@ function factsFromTree(root: any): Facts {
         for (const c of cs) if (String(c?.type ?? "") === "array") {
           for (const e of kids(c)) if (String(e?.type ?? "") === "string") out.workspaceMembers.push(stripQuotes(e.text))
         }
+      } else if (DEP_SECTIONS.includes(tbl) && key.length > 0 && !out.dependencies.includes(key)) {
+        // A DEPENDENCY IS THE KEY; the value may be a string, an inline table or an array of
+        // tables, and none of that changes what the key names.
+        out.dependencies.push(key)
       }
       continue
     }
@@ -99,11 +112,25 @@ function same(a: Facts, b: Facts): boolean {
   if (a.libPath !== b.libPath) return false
   if (a.workspaceMembers.length !== b.workspaceMembers.length) return false
   for (let i = 0; i < a.workspaceMembers.length; i++) if (a.workspaceMembers[i] !== b.workspaceMembers[i]) return false
+  // DEPENDENCIES ARE COMPARED AS A SET, because the two readers push in table order and an inline
+  // table's keys are the grammar's own children rather than this walker's — the FACT is which
+  // dependency names the manifest declares, not the order it lists them in.
+  if (a.dependencies.length !== b.dependencies.length) return false
+  const ds = new Set(b.dependencies)
+  for (const d of a.dependencies) if (!ds.has(d)) return false
   return true
 }
 
 async function main(): Promise<void> {
-  const corpus = path.resolve(process.cwd(), ".corpus")
+  // THE POPULATION IS THE CORPUS ROOT THE LANE MEASURES, not this repository's own `.corpus/`
+  // directory. MEASURED 2026-11-27: against `.corpus/` this verifier compared **14** tracked
+  // `Cargo.toml` while the lane's own artifacts cite **746**, because `.corpus/` holds a tiny
+  // checkout set — a control covering 1.9% of its population while the doc quoted the full number.
+  // `resolveCorpusRoot()` searches the documented locations (env var, `$HOME/bb_tests/repositories`,
+  // siblings, in-repo) and the lane's other instruments already use it; `.corpus/` stays as the
+  // last-resort fallback so the verifier still runs on a box with only the small checkout.
+  const corpus = resolveCorpusRoot(process.cwd()) ?? path.resolve(process.cwd(), ".corpus")
+  console.log(`rust-manifest-ast-verify: corpus root ${corpus}`)
   // THE SAME POPULATION RULE AS THE LANE: git-tracked Cargo.toml per checkout, present on disk.
   const dirs: string[] = []
   for (const e of execFileSync("ls", ["-1", corpus], { encoding: "utf8" }).split("\n").map((s) => s.trim()).filter(Boolean)) {
@@ -139,8 +166,8 @@ async function main(): Promise<void> {
         if (samples.length < 5) {
           samples.push(
             `${path.relative(corpus, f)}\n` +
-            `  reader:   workspace=${reader.hasWorkspace} name=${reader.packageName} lib=${reader.libPath} members=[${reader.workspaceMembers.join(",")}]\n` +
-            `  grammar:  workspace=${grammar.hasWorkspace} name=${grammar.packageName} lib=${grammar.libPath} members=[${grammar.workspaceMembers.join(",")}]`,
+            `  reader:   workspace=${reader.hasWorkspace} name=${reader.packageName} lib=${reader.libPath} members=[${reader.workspaceMembers.join(",")}] deps=[${reader.dependencies.join(",")}]\n` +
+            `  grammar:  workspace=${grammar.hasWorkspace} name=${grammar.packageName} lib=${grammar.libPath} members=[${grammar.workspaceMembers.join(",")}] deps=[${grammar.dependencies.join(",")}]`,
           )
         }
       }

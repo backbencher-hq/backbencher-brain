@@ -3,6 +3,7 @@
   "grammar": "tree-sitter-rust.wasm",
   "handled_verified": {
     "types": [
+      "ERROR",
       "associated_type",
       "attribute_item",
       "await_expression",
@@ -34,9 +35,11 @@
       "static_item",
       "struct_expression",
       "struct_item",
+      "trait_bounds",
       "trait_item",
       "try_expression",
       "type_item",
+      "type_parameter",
       "union_item",
       "unsafe_block",
       "use_as_clause",
@@ -44,11 +47,12 @@
       "visibility_modifier",
       "where_clause",
       "where_predicate",
-      "while_expression",
-      "ERROR"
+      "while_expression"
     ],
     "_notes": {
-      "ERROR": "produced by every tree-sitter parser and not a construct: the analyzer consults it to refuse an emission and report a diagnostic (src/ast/real-rust-analyzer.ts:244-248), and `error-file-payload.rs` is a committed fixture whose parse tree contains one — the same ruling as javascript's ERROR row and the php/error-recovery precedent (reported, not turned into a symbol, neighbours survive)."
+      "ERROR": "produced by every tree-sitter parser and not a construct: the analyzer consults it to refuse an emission and report a diagnostic (src/ast/real-rust-analyzer.ts:244-248), and `error-file-payload.rs` is a committed fixture whose parse tree contains one — the same ruling as javascript's ERROR row and the php/error-recovery precedent (reported, not turned into a symbol, neighbours survive).",
+      "type_parameter": "A GENERIC PARAMETER'S BOUND IS A TYPE DEPENDENCY (added 2026-11-27, RUST-D33): `struct Service<T: Repository<u8>>`, `fn f<X: Clone>()`, `impl<T: Display> Foo<T>` each publish references(declaration -> every named type in the bound). The declared-type pass had to skip the `type_parameters` subtree because a parameter LIST declares its own names, and that skip took the bounds with it; a bounded parameter contributed nothing at all (measured 2026-11-27: 194 type_parameter nodes on the 422-file stride sample, ~1,160 over the population). The bound leaves are read from `trait_bounds`, and the parameter NAMES alone are the locally-bound set (the old set collected every identifier in the subtree, which refused the very reference the bound states).",
+      "trait_bounds": "The bound list of a generic parameter; read by the RUST-D33 emitter above. `trait_item`'s SUPERTRAIT bound list is the same node type and is read by the `extends` emitter (RUST-D1)."
     }
   },
   "internal_silent": {
@@ -154,7 +158,6 @@
       "token_repetition_pattern",
       "token_tree",
       "token_tree_pattern",
-      "trait_bounds",
       "try_block",
       "tuple_expression",
       "tuple_pattern",
@@ -164,7 +167,6 @@
       "type_binding",
       "type_cast_expression",
       "type_identifier",
-      "type_parameter",
       "type_parameters",
       "unary_expression",
       "unit_expression",
@@ -486,6 +488,27 @@
         "status": "RULED",
         "question": "F5's last unexplained row on the full 208-file serde corpus is `instantiates skip_field -> Ok` at ser/mod.rs:1925, where the source is a bare `Ok(())` in a trait default body. A minimal case shows why it is not noise: given a LOCAL `struct Ok;` in the same file, the analyzer emits `instantiates -> Ok` naming that local type. The edge exists because a NAME collided, not because anything was constructed \\u2014 `Ok(())` is the prelude's variant. RUST-D16 registered this as a one-row disagreement with both readings defensible. At full corpus extent, with an unambiguous collision in hand, it can be answered instead of deferred.",
         "resolution": "RULED (2026-09-30). Asking what F5's one remaining `unexplained` row on the full 208-file serde corpus actually was produced `instantiates skip_field -> Ok` at ser/mod.rs:1925 \\\\u2014 where the source is a bare `Ok(())` in a trait default body. A minimal case settles what it is: given a LOCAL `struct Ok;` and a prelude `Ok(())` in the same file, the analyzer emits `instantiates -> Ok` naming the local type. So the edge exists because a name collided, not because anything was constructed: `Ok(())` is the PRELUDE's enum variant and there is no relationship to a same-named local struct. Two readings were defensible at one site, which is why RUST-D16 REGISTERED it rather than ruling it; at full corpus extent the same shape has now surfaced in a case where the collision is unambiguous, so the question can be answered rather than deferred. RULED: a bare `Ok(..)` is a PRELUDE construction and does NOT instantiate a same-named local declaration. The general rule that answers every variant of this at once: a CONSTRUCTION resolves to a local type only when the receiver is SPELLED as that type \\\\u2014 a scoped or path-qualified receiver (`LocalType { .. }`, `path::to::LocalType { .. }`), a `Self(..)` that resolves to the enclosing impl, or an imported alias. A bare single-segment name is ambiguous against the prelude, and the analyzer already refuses to guess for the ambiguous `new`/`from` family, so it must refuse here too; publishing the edge makes a same-named local type look constructed when it was never mentioned. NOT YET IMPLEMENTED \\\\u2014 this is the ruling that closes the last open contract question in the lane's F5 evidence, and it lands with the analyzer change, a fixture, a mutant and the oracle mirror together, as the lane's closing pattern requires."
+      },
+      {
+        "id": "RUST-D31",
+        "node_type": "use_declaration",
+        "status": "RULED",
+        "question": "Which scope is an `imports` edge's SOURCE when the `use` is not at file top level?",
+        "resolution": "Rust has three: a function body's `use` is scoped to the FUNCTION, an inline `mod`'s to the MODULE, and only a file-top-level `use` to the file (`(file)`, the family's declared spelling, with `metadata.fileLevel: true` telling the store to rewrite it to the project-relative path). `metadata.importScope` states which. The claim arithmetic (`importProjectFile`, the std/core/alloc namespace claim) is unaffected — a path's file is the same dependency at any scope, so the claim stays computed from the file-scope base. Code and docs cited RUST-D31 before this entry existed (the register stopped at RUST-D30); the citation is now satisfiable."
+      },
+      {
+        "id": "RUST-D32",
+        "node_type": "resolution claims",
+        "status": "FIXED (2026-11-27 final review)",
+        "question": "A per-file analyzer cannot resolve a name whose declaration lives outside the run. What CHECKABLE statement can it make instead of leaving the row unresolved?",
+        "resolution": "Three evidence classes, each verified by the arbiter against evidence the analyzer does not own, and each read ONLY where the project's own key space declares nothing under the name (so a claim can never displace a resolution): (1) `importedName` — the target is a name THIS FILE's own `use` binds in the same module scope, verified from the run's own import edges (`metadata.importedBindings`, published for that purpose); (2) `packageScope` — the written path's ROOT is a dependency the file's governing `Cargo.toml` declares (the manifest is the evidence; `script/m14/rust-manifest-ast-verify.ts` proves the reader against the served TOML grammar over every tracked manifest); (3) `languageNamespace` with `languageNamespacePolicy: strict-absent` — the target is one of the LANGUAGE's built-in attributes or std-prelude names, from a closed documented list, and a project that declares the name keeps its own resolution. Refused on purpose: `std::`/`core::`/`alloc::`-rooted LEAF targets (a namespace claim on a leaf cannot be verified by the list), a root that is a workspace member crate or a local module (uniform paths make the module the dependency), a single/double-segment relative anchor, and any name bound inside an unexpanded macro argument. MEASURED (cap-400 arm): unresolved 26,021 -> 13,795, extOK 1,172 -> 7,763, bindOK 0 -> 5,635, extFAIL/bindFAIL/unverifiable 0."
+      },
+      {
+        "id": "RUST-D33",
+        "node_type": "mod_item / type_parameter",
+        "status": "FIXED (2026-11-27 final review)",
+        "question": "Two dependency sites the language states explicitly published nothing: a FILE MODULE and a GENERIC PARAMETER'S BOUND.",
+        "resolution": "`mod x;` (a `mod_item` with NO `declaration_list`) is a declaration in this file whose body is another file, so it publishes `imports(<scope> -> x)` with the `importProjectFile` claim, statted against Rust's own candidate list (mod-rs vs 2018 file-stem directories, inline-module mounts, and a `#[path]` override). It is NOT `part_of`: the fleet ruling L-2026-10-21-06 puts `mod` out of part_of because a module has its own scope and is resolvable as `x::item`, while a part_of fragment shares the includer's scope and has no identity. MEASURED 2026-11-27: 1,308 file-module declarations over the admitted population (218/218 sampled resolve to an existing file under the candidate list), 234 inline modules emit nothing. The bound site is RUST-D33's `handled_verified` note. Both are covered by the lane-owned oracle `script/m14/oracles/rust-module-and-bounds.ts`, wired into the differential's rust arm, and the first run without that truth read 30+33 (ripgrep) and 10+4 (cargo) UNEXPLAINED — the measured proof that an emission without truth is a regression the harness cannot see."
       }
     ]
   },
@@ -638,6 +661,14 @@
         "from": "iteration 5, 2026-10-17; Lead ruling that extOK may rise by the same amount for internal-dependency rows",
         "refused": "lower-case leaves (module-vs-item ambiguity); self::Item (self-confirming)"
       }
+    },
+    "resolutionClaims": {
+      "note": "Added 2026-11-27 (RUST-D32). Rows carrying each claim, cap-400 arm, verified by the arbiter's own checks with 0 refuted and 0 unverifiable — see validation/m14/verification/RUST-STATE.md.",
+      "kinds": [
+        "importedName",
+        "packageScope",
+        "languageNamespace"
+      ]
     }
   }
 }

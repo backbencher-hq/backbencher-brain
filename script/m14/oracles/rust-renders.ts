@@ -32,7 +32,14 @@
  *      the same tree. The angle brackets are anonymous `token` nodes in this
  *      grammar, so the scan must read ALL children, not named children only;
  *   3. the tag identifier is NOT a bare HTML tag (the impostor stop: `<div/>`
- *      renders a value, not a component);
+ *      renders a value, not a component) — compared against the WRITTEN SPELLING,
+ *      because every HTML tag is spelled lower-case while a Rust component is
+ *      PascalCase (`Button`, `Form`, `Select`). The first version of this test
+ *      lower-cased the tag and therefore refused every PascalCase component whose
+ *      name collided with an HTML tag; the analyzer's own emitter carried the
+ *      IDENTICAL defect and was fixed 2026-11-20 (`rust/renders-component-order`),
+ *      so this is the oracle catching up with the rule it is supposed to be an
+ *      independent second walker of;
  *   4. the tag identifier names a symbol THIS FILE declares — the component
  *      test. The declaration inventory is built from the tree's own item nodes
  *      (struct/enum/trait/union/type/function/const/static/mod), NOT from the
@@ -157,7 +164,7 @@ export function deriveRustRendersTruth(root: any): RustRendersEdge[] {
           for (let k = 0; k + 1 < flat.length; k++) {
             if (flat[k].text === "<" && flat[k + 1].type === "identifier") {
               const tag = flat[k + 1].text
-              if (tag.length > 0 && !BARE_HTML.has(tag.toLowerCase()) && declared.has(tag)) {
+              if (tag.length > 0 && !BARE_HTML.has(tag) && declared.has(tag)) {
                 out.push({ label: "renders", from: enclosingScope(n, declared), target: tag })
               }
               k++ // consumed the tag identifier

@@ -1,0 +1,36 @@
+  [cold-pool] ripgrep:rust: 0/60 fresh (rot 9, corpus 110)
+[ripgrep] rust: files=60 tree-truth=6690 file-level-label-target-covered=6690 (100%) MISSING=0 | analyzer-edges=4743 unexplained=0 (0%) heuristic=0 hash=056a190c7a05b840
+  [cold-pool] cargo:rust: 60/60 fresh (rot 9, corpus 1352)
+[cargo] rust: files=60 tree-truth=4568 file-level-label-target-covered=4568 (100%) MISSING=0 | analyzer-edges=3635 unexplained=0 (0%) heuristic=0 hash=bdb17319e6b88b99
+probe run (--lang rust): measured 2 lane(s) — M14.0.F5 NOT written. The artifact belongs to the canonical 60-file, 50-language sweep; a scoped run is for inspecting lanes, and writing it here would replace that claim with a smaller one.
+
+================================================================================================
+ROTATION SWEEP — the sample rotates a few files per run (the harness's `rot 5`), so ONE run is one
+sample. Six consecutive runs of `differential.ts --lang rust --sample 60`, verbatim:
+
+[ripgrep] rust: files=60 tree-truth=6690 cover=6690 (100%) MISSING=0 | analyzer-edges=4743 unexplained=0 hash=056a190c7a05b840
+[cargo]   rust: files=60 tree-truth=4568 cover=4568 (100%) MISSING=0 | analyzer-edges=3635 unexplained=0 hash=bdb17319e6b88b99
+[ripgrep] rust: files=60 tree-truth=6585 cover=6585 (100%) MISSING=0 | analyzer-edges=4643 unexplained=0 hash=4c955af0d44db231
+[cargo]   rust: files=60 tree-truth=3301 cover=3301 (100%) MISSING=0 | analyzer-edges=2707 unexplained=0 hash=e4c8cc179926f95d
+[ripgrep] rust: files=60 tree-truth=6892 cover=6892 (100%) MISSING=0 | analyzer-edges=4849 unexplained=0 hash=3726f83d65a6e09a
+[cargo]   rust: files=60 tree-truth=3487 cover=3487 (100%) MISSING=0 | analyzer-edges=2735 unexplained=0 hash=9ae98dfd2ed03176
+[ripgrep] rust: files=60 tree-truth=6635 cover=6635 (100%) MISSING=0 | analyzer-edges=4695 unexplained=0 hash=70aa7777e95a0c54
+[cargo]   rust: files=60 tree-truth=2268 cover=2268 (100%) MISSING=0 | analyzer-edges=1924 unexplained=0 hash=fd9f78e0005b5fcd
+
+`3726f83d65a6e09a` is the pinned `ripgrep:rust` floor hash — the pin still reproduces.
+
+THREE ORACLE DEFECTS were found and fixed while getting there, all of them TRUTH side (the analyzer
+was right in each case):
+
+1. `deriveRustDeclaredTypeRefs`'s `genericParamsOf` stopped at the FIRST enclosing generic item, so a
+   `fn new(..) -> Builder<W>` inside `impl<W: WriteColor>` derived `references -> W` for a parameter
+   the analyzer (correctly) skips — 12 truth rows MISSING on one sample. Now climbs the whole chain.
+2. `deriveRustEdges`'s `call_expression` branch had no OWNER guard (the `macro_invocation` branch had
+   one), so cargo's `rustc_fixtures/infostring-dot-leading.rs` — frontmatter test DATA that the
+   grammar reduces to two `expression_statement` nodes under ERROR recovery — derived
+   `calls -> main` / `calls -> feature`, which no analyzer can cover because a file-scope call has no
+   owner (R7's `unattributedEdges` rule).
+3. `deriveRustBareUses` did not exclude a SIGNATURE's parameters (it excluded `function_item` params
+   through the bound-name set, and fn-pointer params explicitly), so a trait method's
+   `on_stdout_line: &mut dyn FnMut(..)` derived `uses Executor -> on_stdout_line` — a declaration
+   position read as a use of the file-scope fn of that name.

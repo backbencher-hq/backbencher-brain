@@ -206,6 +206,10 @@ import { deriveRustContainsTruth } from "./oracles/rust-contains"
 // — allowance-without-truth, the shape that turns every future render macro into
 // an UNEXPLAINED row. Lane-owned oracle, tree-derived, no analyzer import.
 import { deriveRustRendersTruth } from "./oracles/rust-renders"
+// RUST 2026-11-27: the lane grew two relationship SITES (a FILE MODULE `mod x;`, and a GENERIC
+// PARAMETER'S BOUND) whose truth no walker derived, so the first run after the change read 30 + 33
+// unexplained rows on ripgrep and 10 + 4 on cargo. Lane-owned oracle, tree-derived, no analyzer import.
+import { deriveRustGenericBoundRefsTruth, deriveRustModuleImportsTruth } from "./oracles/rust-module-and-bounds"
 // SQL-G14: the sql lane had NO branch at all, so a scoped run ended "derived ZERO truth edges" and
 // #419 sections E/F were unmeasurable for the lane (recorded in script/m14/spec/sql-completeness.json).
 // This is the FIRST HALF of the oracle — `contains` and `references`, the structural bulk — and the
@@ -19370,7 +19374,14 @@ export function deriveRustEdges(root: any, compareSources = false): { label: str
     if (n.type === "call_expression") {
       const fn = n.childForFieldName?.("function")
       const name = leafOf(fn)
-      if (name) {
+      // OWNER MIRROR (R7, applied to the CALL branch too — measured 2026-11-27): the analyzer attributes a
+      // call edge only when a DECLARATION owns the site; a file-scope expression publishes nothing and is
+      // counted in `metadata.unattributedEdges`. The macro branch already mirrored that, this one did not,
+      // so a file the grammar could not parse (cargo's `rustc_fixtures/infostring-dot-leading.rs` reduces to
+      // two `expression_statement` nodes under ERROR recovery) produced `calls -> main` and
+      // `calls -> feature` truth rows that NO analyzer could ever cover — the file's own frontmatter test
+      // data, read as Rust.
+      if (name && hasEnclosingOwner(n)) {
         const from = expressionSource(n)
         let target = name
         if (compareSources) {
@@ -19869,7 +19880,12 @@ export function deriveRustBareUses(root: any): { label: string; from: string; ta
           if (!skip && p.type === "parameter") {
             const params = p.parent
             const holder = params?.parent
-            if (params?.type === "parameters" && holder && (holder.type === "bare_function_type" || holder.type === "function_type" || holder.type === "parenthesized_type")) skip = true
+            // A SIGNATURE declares its parameters and has no body, so the bound-name set built for
+            // `function_item` cannot exclude them (measured 2026-11-27: cargo `src/compiler/mod.rs`
+            // `trait Executor { fn exec(.., on_stdout_line: &mut dyn ..) }` derived
+            // `uses Executor -> on_stdout_line` — a parameter NAME read as a use of the file-scope fn
+            // of the same name, which the analyzer's declaration-position rule refuses).
+            if (params?.type === "parameters" && holder && (holder.type === "bare_function_type" || holder.type === "function_type" || holder.type === "parenthesized_type" || holder.type === "function_signature_item")) skip = true
           }
         }
       }
@@ -19938,12 +19954,18 @@ export function deriveRustDeclaredTypeRefs(root: any, compareSources = false): {
     }
     return null
   }
+  // R8/R15/RUST-D33 mirror: the generic parameters bound by EVERY enclosing generic item — not just
+  // the first one. A `fn new(..) -> SummarySinkBuilder<W>` inside `impl<W: WriteColor> Sink<W>` has NO
+  // `type_parameters` of its own, so stopping at the first item left `W` OUT of the excluded set and
+  // the oracle derived `references new -> W` for a name the analyzer (correctly) skips — 12 such
+  // truth rows on ripgrep's 60-file sample read MISSING against an analyzer that was right.
   const genericParamsOf = (item: any): Set<string> => {
     const res = new Set<string>()
     let gcur: any = item
     while (gcur) {
       if (
-        gcur.type === "function_item" || gcur.type === "trait_item" ||
+        gcur.type === "function_item" || gcur.type === "function_signature_item" ||
+        gcur.type === "trait_item" ||
         gcur.type === "struct_item" || gcur.type === "enum_item" ||
         gcur.type === "type_item" || gcur.type === "impl_item"
       ) {
@@ -19956,7 +19978,6 @@ export function deriveRustDeclaredTypeRefs(root: any, compareSources = false): {
             for (let k = 0; k < m.namedChildCount; k++) pw.push(m.namedChild(k))
           }
         }
-        break
       }
       gcur = gcur.parent
     }
@@ -25315,6 +25336,17 @@ async function main() {
         // truth to be compared against instead of reading UNEXPLAINED.
         for (const e of deriveRustRendersTruth(root)) {
           ;(truth as any[]).push({ label: "renders", from: e.from, target: e.target })
+        }
+        // RUST 2026-11-27: the two sites the lane added — a file module's FILE DEPENDENCY
+        // (`mod x;`, 1,308 sites over the admitted population) and a generic parameter's BOUND
+        // (`<T: Repository<User>>`). Both are resolved by a claim, and both had no truth until this
+        // oracle; see `script/m14/oracles/rust-module-and-bounds.ts` for the rules and the measured
+        // UNEXPLAINED count that proved the gap.
+        for (const e of deriveRustModuleImportsTruth(root)) {
+          ;(truth as any[]).push({ label: "imports", from: e.from, target: e.target })
+        }
+        for (const e of deriveRustGenericBoundRefsTruth(root)) {
+          ;(truth as any[]).push({ label: "references", from: e.from, target: e.target })
         }
       }
       if (lang === "go") {
