@@ -56,14 +56,17 @@ const MUTANTS: { id: string; defectClass: string; description: string; transform
     transform: r => ({ ...r, relationships: (r.relationships ?? []).filter(x => x.type !== "overrides") }),
   },
   {
-    id: "rust/overrides-target-bare-method",
+    id: "rust/overrides-target-dotted",
     defectClass: "relationship-mislabel",
     description:
-      "RUST-D32: keeps the edge but drops the BASE OWNER from its target (`Store.put` becomes `put`). The edge then names a call rather than an override and cannot be joined to the trait it replaces. Caught by rust/trait-impl-overrides' forbid row — which is the reason that row exists rather than a fourth expectation.",
+      "RUST-D32 revert, REPAIRED 2026-11-27: republishes every override target as `Trait.method` — the pre-fix spelling the emitter's own header measures at 100% unresolved (a resolution joins on a DECLARATION name, and `Trait.method` matches none). Its predecessor (`overrides-target-bare-method`) STRIPPED the prefix off the target and had become a no-op once the emitter moved to member leaves: a mutant that transforms nothing can never be caught, and it read SURVIVED. Caught by rust/trait-impl-overrides' leaf-target forbid row.",
     transform: r => ({
       ...r,
-      relationships: (r.relationships ?? []).map(x =>
-        x.type === "overrides" ? { ...x, target: String(x.target ?? "").split(".").pop() } : x),
+      relationships: (r.relationships ?? []).map(x => {
+        if (x.type !== "overrides") return x
+        const trait = String((x.metadata as any)?.trait ?? "")
+        return trait ? { ...x, target: `${trait}.${String(x.target ?? "")}` } : x
+      }),
     }),
   },
   {
@@ -78,16 +81,16 @@ const MUTANTS: { id: string; defectClass: string; description: string; transform
     }),
   },
   {
-    id: "rust/overrides-any-local-trait-name",
+    id: "rust/overrides-wrong-local-trait",
     defectClass: "fabricated-edge",
     description:
-      "RUST-D32: claims the override whenever the impl's trait LEAF matches an in-file trait, path prefix or not — the guess a name-matching implementation makes. It fabricates `Ghost.ping overrides Foreign.ping` for `impl some_other_crate::Foreign for Ghost`, where a per-file analyzer cannot tell a crate from a local module. Caught by rust/trait-impl-overrides' forbid row for `Ghost.ping`.",
+      "2026-11-27 REPAIR of `overrides-any-local-trait-name`, which injected a row no fixture could match (`Ghost.ping -> Foreign.ping`, a pairing the fixture's source does not contain) and so read SURVIVED. This is the same defect expressed on a row the fixture DOES have: attribute `En.greet` to the other trait this file declares (`Salut`) — what a name-matching implementation publishes when it pairs an impl with the first trait it finds instead of the one the impl header names. Caught by the wrong-trait forbid row.",
     transform: r => ({
       ...r,
-      relationships: [
-        ...(r.relationships ?? []),
-        { source: "Ghost.ping", target: "Foreign.ping", type: "overrides", confidence: 1, metadata: { isOverride: true, reasonCode: "leaf-match" } },
-      ],
+      relationships: (r.relationships ?? []).map(x => {
+        if (x.type !== "overrides" || x.source !== "En.greet") return x
+        return { ...x, metadata: { ...(x.metadata ?? {}), trait: "Salut" } }
+      }),
     }),
   },
   {
@@ -107,6 +110,67 @@ const MUTANTS: { id: string; defectClass: string; description: string; transform
           source: "global", target: t, type: "uses", confidence: 0.9, metadata: { rustSpecific: true },
         })),
       ],
+    }),
+  },
+  {
+    id: "rust/where-self-keyword-target",
+    defectClass: "fabricated-endpoint",
+    description:
+      "2026-11-27 revert: publishes a where-bound's SUBJECT as the `Self` KEYWORD, which is the pre-fix emission (`where Self: Send` inside `impl Logger` published `references log -> Self`). `Self` names no symbol in any project, so the row can never resolve: the R10 name-surface class. Caught by rust/where-self-bound's forbid row, which is load-bearing because the fixed emitter still publishes a SUBJECT (the resolved impl type), so no positive row can distinguish the two.",
+    transform: r => ({
+      ...r,
+      relationships: [
+        ...(r.relationships ?? []),
+        { source: "log", target: "Self", type: "references", confidence: 0.9, metadata: { whereBound: true } },
+        { source: "Sink", target: "Self", type: "references", confidence: 0.9, metadata: { whereBound: true } },
+      ],
+    }),
+  },
+  {
+    id: "rust/extern-crate-unpublished",
+    defectClass: "relationship-loss",
+    description:
+      "2026-11-27 revert: drops the `imports` row an `extern crate` publishes, which is the pre-fix state exactly — the declaration was recorded in the imports array and published as NO relationship, so the dependency was invisible to every graph reader (22 measured sites, 0 published). Caught by rust/extern-crate-dependency's two expectation rows.",
+    transform: r => ({
+      ...r,
+      relationships: (r.relationships ?? []).filter(x =>
+        !(x.type === "imports" && (x.metadata as any)?.moduleKind === "extern_crate")),
+    }),
+  },
+  {
+    id: "rust/prelude-macro-claim-dropped",
+    defectClass: "claim-loss",
+    description:
+      "2026-11-27 revert: strips the `languageNamespace` claim from a PRELUDE-MACRO call (`dbg!`, `format_args!`), which is the state before the six missing prelude macros were added — the row keeps its edge and loses its only checkable terminal state (208 measured rows). Caught by rust/resolution-claims' two macro rows: they pin the claim, not the edge, so an implementation that emits the call without the claim fails.",
+    transform: r => ({
+      ...r,
+      relationships: (r.relationships ?? []).map(x => {
+        const md: any = { ...(x.metadata ?? {}) }
+        if (x.type === "calls" && (x.target === "dbg" || x.target === "format_args")) {
+          delete md.languageNamespace
+          delete md.languageNamespacePolicy
+          delete md.languageClaimSet
+        }
+        return { ...x, metadata: md }
+      }),
+    }),
+  },
+  {
+    id: "rust/blank-alias-binding",
+    defectClass: "fabricated-name",
+    description:
+      "2026-11-27 revert: records `_` as the name a `use … as _` binds, which is what the import rows carried (items/importedBindings `[\"_\"]`) at 132 measured sites — a binding no Rust source can write, offered to the arbiter as the evidence an `importedName` claim may cite. Caught by rust/resolution-claims' empty-`items` pin AND its forbid row for `_`, both of which the pre-fix analyzer fails.",
+    transform: r => ({
+      ...r,
+      relationships: (r.relationships ?? []).map(x => {
+        if (x.type !== "imports") return x
+        const md: any = { ...(x.metadata ?? {}) }
+        if (Array.isArray(md.items) && md.items.length === 0) {
+          md.items = ["_"]
+          md.importedBindings = ["_"]
+        }
+        return { ...x, metadata: md }
+      }),
     }),
   },
 ]

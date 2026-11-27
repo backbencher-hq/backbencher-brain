@@ -1,0 +1,47 @@
+{
+  "fixtureId": "rust/extern-crate-dependency",
+  "language": "rust",
+  "authoredBeforeAnalyzerRun": true,
+  "rationale": "`extern crate foo;` is a DECLARATION OF A DEPENDENCY with no path, and the analyzer published nothing for it (an ImportInfo row only). MEASURED 2026-11-27 over the 2,532-file admitted population: 22 sites — Grace's generated SDK alone declares serde, serde_repr, serde_json, url, reqwest, log this way — and 0 relationship rows, so an inbound 'who depends on this crate' query could not see them. The site is `imports` because a crate is a dependency and its honest terminal state is the manifest claim this lane already makes (`packageScope`), never a declaration: a crate is not a type (`references`) and nothing is spliced (`part_of`). The edge carries the same three facts a `use` row does — the written crate name as the target, the SCOPE that writes it (file scope here, so `(file)` with `fileLevel: true`, the family's declared spelling the store rewrites), and the BOUND NAME on `items`/`importedBindings`, alias-aware: `extern crate core as std_core;` binds `std_core`, not `core`. The second row is the alias control, which is why the fixture carries two sites instead of one: an implementation that read the `name` field alone would bind `core` and fail this pin.",
+  "expectSymbols": [
+    { "name": "bump", "kind": "function" }
+  ],
+  "expectRelationships": [
+    {
+      "comment": "the plain form: the crate is the dependency and `alloc` is the name it binds",
+      "type": "imports",
+      "from": "(file)",
+      "target": "alloc",
+      "confidence": 1,
+      "meta.relationshipType": "extern_crate",
+      "meta.moduleKind": "extern_crate",
+      "meta.importScope": "file",
+      "meta.fileLevel": true,
+      "meta.evidenceClass": "import_based",
+      "meta.items": ["alloc"],
+      "meta.importedBindings": ["alloc"]
+    },
+    {
+      "comment": "the aliased form: `extern crate core as std_core;` depends on `core` and BINDS `std_core` — the alias is the name in scope, not the crate name",
+      "type": "imports",
+      "from": "(file)",
+      "target": "core",
+      "meta.relationshipType": "extern_crate",
+      "meta.items": ["std_core"],
+      "meta.importedBindings": ["std_core"]
+    }
+  ],
+  "forbidRelationships": [
+    {
+      "comment": "the crate name is NOT a type: an `extern crate` is not a `references` row, which is what a `use` path's leaf would have produced",
+      "type": "references",
+      "target": "alloc"
+    },
+    {
+      "comment": "and the aliased site never binds the crate name itself",
+      "type": "imports",
+      "target": "core",
+      "meta.items": ["core"]
+    }
+  ]
+}

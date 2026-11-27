@@ -105,8 +105,21 @@ impl S {
   check("a function owns a nested struct", has(nested, "Inner"), `rows=${nested.join(",")}`)
   check("a function owns a nested function", has(nested, "helper"))
   check("a function owns a method of a nested impl", has(nested, "m"))
-  check("a function does NOT own a nested `static` (a local value, not a member)",
-    !has(nested, "LOCAL"), `rows=${nested.join(",")}`)
+  // CORRECTED 2026-11-27: this check asserted the OPPOSITE of the lane's documented
+  // ruling. RUST-D17 (`docs/analyzers/rust.md` §"Supported constructs", analyzer
+  // header) publishes a FUNCTION-LOCAL `const`/`static` as a real declaration — it
+  // names a value with a type, an initializer and a line, and it is OWNED by the
+  // enclosing function — measured at 43 local `const` and 22 local `static` in the
+  // corpus census, against 200/200 module-level ones. A function-local `let` is the
+  // one that declares nothing (M11.11's closure boundary). The check was written
+  // before that ruling and had been failing ever since, which made this instrument's
+  // exit code useless as a gate: a check that is red for a correct emission trains a
+  // reader to ignore it.
+  check("a function OWNS a nested `static` (RUST-D17: a local const/static is a declaration it owns)",
+    has(nested, "LOCAL"), `rows=${nested.join(",")}`)
+  check("a function owns nothing for a nested `let` (M11.11: a local binding declares nothing)",
+    await (async () => { const r = await derive(`fn g() { let local = 1; }\n`); return !has(r, "local") })(),
+    "a local `let` publishes no symbol and no contains row")
 
   // ── members of each container kind ───────────────────────────────────────
   const kinds = await derive(`pub mod m {

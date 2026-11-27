@@ -1,0 +1,63 @@
+# THE DOTTED-KEY DEFECT, PROVEN ON BOTH READERS — rust lane, 2026-11-27.
+
+## What the defect was
+
+`anyhow.workspace = true` is how EVERY Cargo workspace member declares an inherited dependency
+(cargo's own tree: 248 such lines across 48 manifests). Both readers that price the `packageScope`
+claim missed it, in two different ways, and the two ways silently agreed:
+
+  * the ANALYZER'S reader (`rustManifestFacts`) recorded the whole dotted spelling as a crate name —
+    117 distinct bogus names (`anyhow.workspace`, `semver.workspace`, …), with `anyhow` itself absent.
+    248 dependency lines, 0 of the crate they name.
+  * the ARBITER'S reader (`script/m14/manifest-reader.ts`) matched `^([A-Za-z0-9_-]+)\s*=` per line,
+    which cannot match a dotted key at all, so it recorded NOTHING for the same lines.
+
+A claim is only emitted where the evidence confirms it, so the analyzer could not claim a
+workspace-inherited dependency (unresolved instead), and had it claimed one the arbiter would have
+REFUTED it (`extFAIL`) — the two-readers-disagree failure the lane's own verifier exists to catch,
+invisible here because the verifier's grammar-side derivation ALSO read the dotted key as one name.
+
+## The proof that the control can fail (the verifier, against the PRE-FIX reader)
+
+  $ git show HEAD:src/ast/real-rust-analyzer.ts > src/ast/real-rust-analyzer.ts   # pre-fix reader
+  $ npx tsx script/m14/rust-manifest-ast-verify.ts
+  ...
+  cargo/benches/benchsuite/Cargo.toml
+    reader:   deps=[cargo.workspace,cargo-util.workspace,cargo-util-terminal.workspace,flate2.workspace,rand.workspace,tar.workspace,url.workspace,criterion.workspace]
+    grammar:  deps=[criterion,cargo,cargo-util,cargo-util-terminal,flate2,rand,tar,url]
+  cargo/crates/build-rs/Cargo.toml
+    reader:   deps=[unicode-ident.workspace]
+    grammar:  deps=[unicode-ident]
+  FAIL — the hand reader and the served grammar disagree.
+
+  (the grammar side had been rewritten to derive the dependency name from the TOML AST's own
+   `dotted_key` STRUCTURE — first segment — so the control now models Cargo's rule instead of
+   mirroring the reader's string handling)
+
+## The proof it passes on the fixed readers (both sides widened together)
+
+  $ npx tsx script/m14/rust-manifest-ast-verify.ts
+  rust-manifest-ast-verify: 746 tracked Cargo.toml compared · 2 failed the grammar (counted, not
+  disagreements) · 0 disagreement(s)
+  PASS — the analyzer's TOML reader and the served tree-sitter-toml grammar agree on every tracked
+  manifest.
+
+  (committed verbatim as validation/m14/measurements/rust-manifest-ast-verify-2026-11-27-late.txt)
+
+## The population effect (whole arm, both directions)
+
+  imports   unresolved 1,648 -> 1,233 · extOK 9,466 -> 9,894
+  calls     unresolved 28,813 -> 27,597 (packageScope on written paths + the six prelude macros)
+  references unresolved 1,048 -> 880 · decorates 417 -> 387 · mixes_in 11 -> 2
+
+  extFAIL 0 · bindFAIL 0 · ext? 0 · bind? 0 on the arm that emitted them
+  (validation/m14/measurements/rust-arm-2026-11-27-late-pass.log)
+
+The three dependency shapes are now exercised end-to-end by
+`validation/m14/fixtures/rust/claim-census.mts`: a dotted key (`anyhow.workspace = true`), a
+sub-table (`[dev-dependencies.insta]`) and a target section
+(`[target.'cfg(windows)'.dependencies]`) — each read by the SERVED TOML GRAMMAR on the check side,
+each claimed by the analyzer, each VERIFIED by the arbiter's `verifyPackageScopeClaim`.
+
+`[workspace.dependencies]` stays REFUSED on both sides: it lists the WORKSPACE members' dependencies,
+not the analysed crate's, so a claim citing it can be false about the code.

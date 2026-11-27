@@ -1,0 +1,40 @@
+{
+  "fixtureId": "rust/where-self-bound",
+  "language": "rust",
+  "authoredBeforeAnalyzerRun": true,
+  "rationale": "The where-bound emitter publishes the SUBJECT of each predicate (R8/R16: `where anyhow::Error: From<E>` emits `references -> Error`, and the RIGHT side is the bound, not a dependency — pinned by rust/where-clause-bounds-798). A subject spelled `Self` is a KEYWORD, and publishing it produced `references -> Self`, a target no symbol in any project can have — the name-surface class that removed `&mut ProcessBuilder` and `global` from name-bearing fields (R10). MEASURED 2026-11-27 over the 2,532-file population: 10 rows, 0 of them resolvable by any evidence class. The rule applied is D2's, the one the declared-type surface has followed since R13: `Self` is the ENCLOSING IMPL TYPE, so inside `impl Logger` the subject is `Logger` (a real declaration of this file). In a TRAIT body there is no impl type to name, so the honest state is ABSENCE, counted in `metadata.unattributedEdges` under `references:keyword_bound_subject`, never the literal. Both halves are pinned: the impl row is the positive control, and the trait's forbid row is the half an implementation gets wrong by resolving `Self` to the trait's own name.",
+  "expectSymbols": [
+    { "name": "Logger", "kind": "struct" },
+    { "name": "log", "kind": "method" },
+    { "name": "Sink", "kind": "trait" },
+    { "name": "write", "kind": "method" }
+  ],
+  "expectRelationships": [
+    {
+      "comment": "D2's rule on the where surface: `where Self: Send` inside `impl Logger` publishes the IMPL TYPE, the same name `Self` resolves to everywhere else in this file",
+      "type": "references",
+      "from": "log",
+      "target": "Logger",
+      "meta.whereBound": true
+    }
+  ],
+  "forbidRelationships": [
+    {
+      "comment": "the defect itself: `Self` is a keyword and can never be a target — pre-fix this row was published by the impl method AND by the trait's own where-clause",
+      "type": "references",
+      "target": "Self"
+    },
+    {
+      "comment": "the half a well-meaning implementation gets wrong: a trait has no impl type, so its `where Self: Sized` names the trait — publishing `Sink -> Sink` would be a self-edge asserted from a keyword",
+      "type": "references",
+      "from": "Sink",
+      "target": "Sink"
+    },
+    {
+      "comment": "and the trait's predicate contributes nothing at all (absent, counted), so no rule may reach the trait's name through the bound either",
+      "type": "references",
+      "from": "Sink",
+      "target": "Sized"
+    }
+  ]
+}

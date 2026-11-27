@@ -34,20 +34,35 @@
  * typescript), so this oracle uses the same spelling; the harness matches on
  * `label + normTarget(target)`, which reduces both spellings to the method name.
  *
- * ## The three decisions worth stating
+ * ## The decisions worth stating
  *
- * 1. **The trait must be declared IN THIS FILE.** A `trait` in a dependency is
- *    not in a per-file analyzer's world (cross-file resolution is the lane's
- *    declared M12.44 boundary), so an impl of a foreign trait produces no row
- *    here. On the pinned ripgrep corpus that costs 839 of 887 sites — a
- *    statement about the corpus and the analyzer's scope, not about the
- *    language, and counted rather than assumed.
- * 2. **A path-prefixed trait reference is not claimed.** `impl log::Log for L`
- *    can name a crate or a local module and a per-file analyzer cannot tell
- *    them apart, so only a bare name and the three path roots that cannot be a
- *    crate (`crate::`, `self::`, `super::`) are read as local. Guessing here
- *    would be inventing an edge the file does not support.
- * 3. **A cfg-gated duplicate is not an override.** ripgrep declares
+ * 1. **A FOREIGN TRAIT IS OVERRIDDEN TOO — CORRECTED 2026-11-27.** This rule used
+ *    to say "the trait must be declared IN THIS FILE", and that contract was
+ *    SUPERSEDED on 2026-10-19 (Lead decision §21.11 via task-9): the analyzer
+ *    publishes `impl Display for Point` as a real override at confidence 0.85 with
+ *    `reasonCode: "cross-file-trait-signature"`, because both endpoints are
+ *    SOURCE FACTS (`impl Display for Point` + `fn fmt`) and the target joins once
+ *    the project is indexed. The oracle kept the old rule, so it was too NARROW:
+ *    measured by `verify-rust-ontology-residual.ts` over the whole 2,532-file
+ *    population, 40 analyzer rows had no oracle row (every one a foreign-trait
+ *    impl: `Error.fmt`, `ApprovalDecision.default`, …) while 39 oracle rows had no
+ *    analyzer row. A stale oracle does not read as stale — it reads as 79
+ *    disagreements, i.e. as 79 suspected analyzer defects.
+ * 2. **A path-prefixed trait reference IS claimed, by its LEAF — CORRECTED
+ *    2026-11-27.** `impl serde::Serialize for PackageIdSpec` names the trait the
+ *    impl implements; a per-file analyzer cannot say whether the root is a crate
+ *    or a local module, and the edge names the MEMBER LEAF plus the trait LEAF,
+ *    which is what the source states at both ends. This rule used to refuse the
+ *    path form, which cost 23 analyzer-only rows over the population
+ *    (`PackageIdSpec.serialize`, `PartialVersion.from_str`, …) — every one of them
+ *    a real manual trait impl the oracle declined to derive.
+ * 3. **A GENERIC PARAMETER IS NOT A TYPE (added 2026-11-27).** `impl<'a, M:
+ *    Greeter> Greeter for &'a M` supplies the method for one caller's reference
+ *    to whatever `M` is bound to, and the file has no name for that type, so the
+ *    analyzer refuses it (fixture `rust/trait-impl-overrides`, whose forbid row
+ *    pins `M.name`). This oracle did not model the refusal and derived 39 rows
+ *    the analyzer correctly does not publish.
+ * 4. **A cfg-gated duplicate is not an override.** ripgrep declares
  *    `DirEntryRaw::from_path` under `#[cfg(unix)]` and again under
  *    `#[cfg(windows)]`; those are alternative compilations that never coexist,
  *    and a name-counting probe reports 10 such sites on the corpus. They are
@@ -92,9 +107,8 @@ export function deriveRustOverridesTruth(root: any): RustOverridesEdge[] {
     }
     if (n.type === "type_identifier") return n.text ?? null
     if (n.type === "scoped_type_identifier") {
-      const path = n.childForFieldName?.("path") ?? firstOfType(n, "scoped_identifier")
-      const root = String(path?.text ?? "").split("::")[0]
-      if (root !== "crate" && root !== "self" && root !== "super") return null
+      // THE LEAF, whatever the root (2026-11-27): the edge names the trait by its NAME, and whether
+      // the prefix is a crate or a local module is not a fact this oracle can or needs to decide.
       const leaf = n.childForFieldName?.("name") ?? named(n).find((c: any) => c?.type === "type_identifier")
       return leaf?.text ?? null
     }
@@ -132,7 +146,10 @@ export function deriveRustOverridesTruth(root: any): RustOverridesEdge[] {
     return null
   }
 
-  /** Member names declared by a trait body, in the file. */
+  /** Member names declared by a trait body, in the file. Used only as a NEGATIVE filter: a trait
+   *  this file declares and whose body does not declare the name is not overridden by it (an impl
+   *  adding a method is `implements` + `contains`, not an override). A FOREIGN trait has no body
+   *  here to compare against, and the analyzer pairs by name — so no filter applies to it. */
   const traitMembers = new Map<string, Set<string>>()
   const collectTraits = (n: any): void => {
     if (n.type === "trait_item") {
@@ -152,20 +169,44 @@ export function deriveRustOverridesTruth(root: any): RustOverridesEdge[] {
   }
   collectTraits(root)
 
+  /** The impl block's own type PARAMETER names — a locally bound name, never a type. */
+  const implGenericParams = (implNode: any): Set<string> => {
+    const out = new Set<string>()
+    for (const c of named(implNode)) {
+      if (c?.type !== "type_parameters") continue
+      const stack: any[] = [c]
+      while (stack.length > 0) {
+        const n = stack.pop()
+        if (n?.type === "type_parameter") {
+          const id = named(n).find((x: any) => x?.type === "type_identifier" || x?.type === "identifier")
+          if (id) out.add(String(id.text))
+        }
+        for (const k of named(n)) stack.push(k)
+      }
+    }
+    return out
+  }
+
   const walkImpls = (n: any): void => {
     if (n.type === "impl_item") {
       const traitRef = n.childForFieldName?.("trait")
       const typeRef = n.childForFieldName?.("type")
       if (traitRef && typeRef) {
         const traitName = localTraitName(traitRef)
-        const declared = traitName ? traitMembers.get(traitName) : undefined
         const typeName = implTypeName(typeRef)
-        if (traitName && declared && declared.size > 0 && typeName) {
+        const gparams = implGenericParams(n)
+        const declared = traitName ? traitMembers.get(traitName) : undefined
+        // A trait this file DECLARES filters by its own members; a foreign trait does not (the
+        // analyzer pairs a same-named method, which is what the source states).
+        const filtered = declared !== undefined && declared.size > 0
+        if (traitName && typeName && !gparams.has(typeName)) {
           const body = named(n).find((c: any) => c?.type === "declaration_list")
           for (const c of named(body)) {
             if (c?.type !== "function_item") continue
             const fn = c.childForFieldName?.("name")?.text
-            if (fn && declared.has(fn)) add(`${typeName}.${fn}`, `${traitName}.${fn}`)
+            if (!fn) continue
+            if (filtered && !declared!.has(fn)) continue
+            add(`${typeName}.${fn}`, `${traitName}.${fn}`)
           }
         }
       }

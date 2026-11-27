@@ -1,0 +1,4 @@
+           0 -> 1 fixture failures; new failures: rust/resolution-claims
+
+11/11 caught, 0 survivors
+NOTE: these four+two mutants are NOT registered in script/m14/mutate-analyzer.ts (MASTER-owned).

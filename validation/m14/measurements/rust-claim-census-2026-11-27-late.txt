@@ -1,0 +1,5 @@
+rust claim census — real analyzer over a synthetic project, claims re-checked by the arbiter
+manifest dependencies (read by the served TOML grammar): anyhow, insta, serde, serde_json, tokio, tracing, windows-sys
+importedName 5 · packageScope 9 · prelude-namespace 2 · builtin-namespace 1
+
+PASS — every emitted claim verified by the arbiter's own check, every control passed (C1 fired for all four classes, C2 none refuted, C3 decoys absent, C4 strict-absent, C5 the inline-module mount).

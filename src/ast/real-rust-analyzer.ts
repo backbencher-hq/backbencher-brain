@@ -256,6 +256,12 @@ export function rustModuleFileCandidates(
   filePath: string,
   projectRoot: string,
   atFileScope: boolean,
+  /**
+   * The INLINE modules this `use` is written inside, outermost first — the mount `self::`/`super::`
+   * resolve against (see the branch below). Empty at file scope, which is every `use` the arm's
+   * earlier measurements covered. Kept as an optional tail so an older caller stays correct.
+   */
+  modMount: string[] = [],
 ): string[] | null {
   const parts = module.split("::").filter((p) => p.length > 0)
   if (parts.length === 0) return null
@@ -274,7 +280,7 @@ export function rustModuleFileCandidates(
   const leafIsItem = parts.length >= 2 && startsUpperAscii(parts[parts.length - 1])
   const eff = leafIsItem ? parts.slice(0, -1) : parts
   if (rootWord === "crate" || rootWord === "self" || rootWord === "super") {
-    if (rootWord !== "crate" && !atFileScope) return null
+    if (rootWord !== "crate" && !atFileScope && modMount.length === 0) return null
     const dir = path.dirname(filePath)
     if (rootWord === "crate") {
       const base = rustCrateSourceRoot(filePath, projectRoot)
@@ -290,11 +296,29 @@ export function rustModuleFileCandidates(
       return [`${stem}.rs`, path.join(stem, "mod.rs")]
     }
     const isModRs = path.basename(filePath) === "mod.rs"
+    // ── AN INLINE MODULE IS A DIRECTORY BETWEEN THE FILE AND THE PATH (RUST-D39, 2026-11-27) ──
+    // `mod a { mod b { use self::m::T; use super::n::U; } }` resolves against THIS FILE's module
+    // prefixed by the inline modules that enclose the `use` — Rust gives an inline module a module
+    // directory of its own (`<dir of the file>/a/b/m.rs`), whether or not Cargo ever creates it. The
+    // earlier rule refused every `self::`/`super::` written inside an inline module, which made 173
+    // measured sites (`use super::…` inside `mod tests`, the corpus's dominant shape) unclaimable
+    // although the arithmetic is exact. TWO REFUSALS STAY, and they are the reason this is not a
+    // guess: `self::X` with ONE segment names an item of this very file (a claim that confirms
+    // itself is not evidence), and from inside an inline module `super::X` names this file's own
+    // module, so the same rule applies to it. Only a path with a MODULE segment below the anchor
+    // (eff.length >= 2) can name a file this one does not already contain.
+    const mountBase = modMount.length === 0 ? dir : path.join(dir, ...modMount)
     if (rootWord === "self") {
       // `use self::{…}` names THIS module, whose file is the edge's own file. The claim would be
       // circular (it would confirm itself), so it is refused rather than counted.
       if (eff.length < 2) return null
-      const stem = path.join(dir, ...eff.slice(1))
+      const stem = path.join(mountBase, ...eff.slice(1))
+      return [`${stem}.rs`, path.join(stem, "mod.rs")]
+    }
+    if (modMount.length > 0) {
+      if (eff.length < 2) return null
+      const base = path.join(dir, ...modMount.slice(0, -1))
+      const stem = path.join(base, ...eff.slice(1))
       return [`${stem}.rs`, path.join(stem, "mod.rs")]
     }
     // `super`: the parent module's directory for a child, or the parent module's OWN file when
@@ -426,6 +450,14 @@ const RUST_PRELUDE_NAMES: string[] = [
   "format", "matches", "panic", "print", "println", "todo", "unimplemented", "unreachable",
   "write", "writeln", "vec", "include", "include_bytes", "include_str", "concat", "env",
   "file", "line", "column", "module_path", "stringify", "cfg",
+  // THE SIX THIS LIST WAS MISSING (2026-11-27, RUST-D38). Every one of them is on the Rust reference's
+  // `std::prelude` macro list and was absent here, so each site read `unresolved` although the name
+  // is the LANGUAGE's: MEASURED 208 rows over the admitted population (`calls` 190, `uses` 18) —
+  // `dbg!` 1.32's debug macro, `eprint!`/`eprintln!`, `format_args!` (stable since 1.0) and
+  // `option_env!`, plus `compile_error!` (the one the standard build scripts use). A CLOSED LIST may
+  // be corrected against the language's own documentation; it may not be grown to cover whatever a
+  // corpus happens to contain, which is why the authority is the reference section and not a census.
+  "dbg", "eprint", "eprintln", "format_args", "option_env", "compile_error",
   // the derive macros the prelude re-exports (std::prelude carries the DERIVE names)
   "Debug", "Hash", "Default",
 ]
@@ -522,11 +554,74 @@ export interface RustManifestFacts {
   dependencies: string[]
 }
 
+/**
+ * THE THREE DEPENDENCY SECTIONS Cargo defines, spelled as Cargo spells them. ONE list, read by the
+ * manifest reader below and exported so the verifier compares the SAME vocabulary.
+ */
+export const RUST_DEPENDENCY_SECTIONS = ["dependencies", "dev-dependencies", "build-dependencies"] as const
+
+/**
+ * WHAT A SECTION HEADER DECLARES, for dependency purposes — and there are THREE shapes, not one:
+ *
+ *   [dependencies]                              -> byKey: the KEYS of this section are the crates
+ *   [dependencies.serde]                        -> name: `serde` (the section IS the dependency)
+ *   [target.'cfg(windows)'.dependencies]        -> byKey: a real dependency of the crate, declared
+ *                                                  for one target (the platform crates: winapi,
+ *                                                  windows-sys, nix, libc)
+ *
+ * MEASURED 2026-11-27 over the 748 tracked manifests of the admitted population: the by-key form
+ * hides TWO shapes the first reader missed, and both cost real `packageScope` claims:
+ *
+ *   · a DOTTED KEY inside a dependency section (`anyhow.workspace = true`, the spelling every
+ *     workspace member uses) declares the dependency `anyhow`; the reader recorded the whole
+ *     dotted spelling as a crate name, so `anyhow` was absent and `anyhow.workspace` was a
+ *     dependency no manifest has. 248 such lines across 48 manifests, 117 distinct bogus names.
+ *   · a dependency declared as a SUB-TABLE (`[dev-dependencies.serde]`) was invisible: 11 sites.
+ *   · a `target.…` dependency section was refused BY NAME in the arbiter's reader, so a
+ *     `use windows_sys::Win32::Foundation` claim could not be checked (the proposal in
+ *     `validation/m14/proposals/rust-manifest-dependency-sections.md` priced this).
+ *
+ * `[workspace.dependencies]` is REFUSED ON PURPOSE, and the reason is not fastidiousness: that
+ * table lists the dependencies of the WORKSPACE'S MEMBERS, not of the crate whose file is being
+ * analysed, so claiming it for a member that does not inherit one would be a false statement about
+ * the code — the exact failure mode `extFAIL` exists to catch. A member that inherits a dependency
+ * writes `dep.workspace = true` in its OWN `[dependencies]`, which the by-key rule reads correctly.
+ *
+ * RUST-D35 (2026-11-27): the arbiter's own reader (`script/m14/manifest-reader.ts`) was widened in
+ * the SAME commit and by the same three shapes, because a claim the check cannot confirm is an
+ * `ext?` row that blocks a PASS and a claim it REFUTES is worse. The two readers are held equal by
+ * `script/m14/rust-manifest-ast-verify.ts`, whose grammar-side derivation models Cargo's rule from
+ * the TOML AST's own `dotted_key` structure rather than mirroring this reader's string handling.
+ */
+export function rustDependencySectionOf(header: string): { byKey: boolean; name: string | null } {
+  const parts = header.split(".").map((p) => p.trim()).filter((p) => p.length > 0)
+  if (parts.length === 0 || parts.includes("workspace")) return { byKey: false, name: null }
+  for (let i = 0; i < parts.length; i++) {
+    if (!(RUST_DEPENDENCY_SECTIONS as readonly string[]).includes(parts[i])) continue
+    // EVERYTHING AFTER THE SECTION names the dependency, and everything after THAT is a field of
+    // it (`[dependencies.serde] version = "1"`), which is not a dependency name.
+    const rest = parts.slice(i + 1)
+    return rest.length === 0 ? { byKey: true, name: null } : { byKey: false, name: rest[0] }
+  }
+  return { byKey: false, name: null }
+}
+
+/** The dependency a KEY declares inside a `<dep-section>`: a dotted key's FIRST segment.
+ *  `anyhow.workspace = true` declares `anyhow`; `serde = { … }` declares `serde`. */
+export function rustDependencyKeyName(key: string): string {
+  const cut = key.indexOf(".")
+  return cut > 0 ? key.slice(0, cut) : key
+}
+
 export function rustManifestFacts(text: string): RustManifestFacts {
   const facts: RustManifestFacts = { hasWorkspace: false, packageName: null, libPath: null, workspaceMembers: [], dependencies: [] }
-  /** The three dependency sections, spelled exactly as Cargo spells them. */
-  const DEP_SECTIONS = ["dependencies", "dev-dependencies", "build-dependencies"]
   const seenDep = new Set<string>()
+  const addDependency = (name: string): void => {
+    const n = name.trim()
+    if (n.length === 0 || seenDep.has(n)) return
+    seenDep.add(n)
+    facts.dependencies.push(n)
+  }
   const n = text.length
   let i = 0
   let section = ""
@@ -674,6 +769,8 @@ export function rustManifestFacts(text: string): RustManifestFacts {
       if (key !== null) {
         section = key
         if (key === "workspace") facts.hasWorkspace = true
+        const depSection = rustDependencySectionOf(key)
+        if (depSection.name !== null) addDependency(depSection.name)
       }
       continue
     }
@@ -701,10 +798,12 @@ export function rustManifestFacts(text: string): RustManifestFacts {
     }
     // A DEPENDENCY IS A KEY, not a value: `serde = { version = "1", features = ["derive"] }`
     // declares the crate `serde` whatever its value shape is, which is why the whole value is
-    // skipped structurally by `parseValue` and only the KEY is recorded here.
-    if (DEP_SECTIONS.includes(effSection) && effKey.length > 0 && !seenDep.has(effKey)) {
-      seenDep.add(effKey)
-      facts.dependencies.push(effKey)
+    // skipped structurally by `parseValue` and only the KEY is recorded here. A DOTTED key
+    // (`anyhow.workspace = true`) declares its FIRST segment — see `rustDependencyKeyName`.
+    // The section test runs on the EFFECTIVE section, so a top-level dotted spelling
+    // (`dependencies.serde = "1"`) and a bracketed one (`[dependencies]`) reach the same rule.
+    if (rustDependencySectionOf(effSection).byKey && effKey.length > 0) {
+      addDependency(rustDependencyKeyName(effKey))
     }
   }
   return facts
@@ -1536,18 +1635,34 @@ export class RealRustAnalyzer implements ASTEngine.LanguageAnalyzer {
           const left = c.namedChild(0)
           for (const leaf of boundNames(left)) {
             if (!leaf.text || genericParams.has(leaf.text)) continue
+            // `Self` IS A KEYWORD, NOT A NAME (R10 / RUST-D37, 2026-11-27). A predicate `where Self: Bound`
+            // — inside an `impl` or a trait — published `references -> Self`, a target no symbol in
+            // any project can ever have: the same class the surface gate convicts for `&mut Foo` and
+            // `global`. MEASURED 10 rows over the admitted population. `Self` is the enclosing impl
+            // type (D2's rule for the declared-type surface), so it resolves to THAT name; in a trait
+            // body there is no impl type, and the honest state is ABSENCE, counted.
+            let subject = leaf.text
+            if (subject === "Self") {
+              const implType = this.enclosingImplType(leaf)
+              if (implType === null) { this.noOwner(ctx, "references:keyword_bound_subject"); continue }
+              subject = implType
+            }
+            if (subject === "self" || subject === "crate" || subject === "super") {
+              this.noOwner(ctx, "references:keyword_bound_subject")
+              continue
+            }
             const boundSource = this.edgeSource(parent)
             if (!boundSource) { this.noOwner(ctx, "references"); continue }
             ctx.relationships.push({
               source: boundSource,
-              target: leaf.text,
+              target: subject,
               type: ASTEngine.RelationshipType.References,
               // M59.A7 (#825): the bound's own line.
               ...(this.nodeLine(leaf) ? { line_number: this.nodeLine(leaf)! } : {}),
               metadata: {
                 rustSpecific: true,
                 whereBound: true,
-                ...this.resolutionClaimFor(leaf.text, this.writtenTypePathOf(leaf), ctx, leaf, {
+                ...this.resolutionClaimFor(subject, subject === leaf.text ? this.writtenTypePathOf(leaf) : null, ctx, leaf, {
                   allowImportedName: true,
                   allowPrelude: true,
                 }),
@@ -1590,6 +1705,15 @@ export class RealRustAnalyzer implements ASTEngine.LanguageAnalyzer {
     for (const s of ctx.symbols) {
       const _owner = s.ownerName || s.scope
       if (!_owner) continue
+      // A MEMBER WHOSE NAME IS ITS OWNER'S IS NOT A CONTAINMENT EDGE (2026-11-27). The family's
+      // `contains` is keyed by NAME, so `enum Packages { Packages(Vec<Package>) }` and
+      // `enum InvalidChecksum { … }` with a same-named variant published `contains Packages ->
+      // Packages`: the row is indistinguishable from a CYCLE, and it collides with the model's own
+      // reading (a container cannot contain itself). MEASURED by `verify-rust-ontology-residual.ts`
+      // over the whole 2,532-file population: exactly 3 rows, all of this shape, and the lane's
+      // contains oracle already refuses `from === target`. Refused AND COUNTED rather than dropped
+      // silently, the way every other omission in this file is.
+      if (_owner === s.name) { this.noOwner(ctx, "contains:self_named_member"); continue }
       ctx.relationships.push({
         source: _owner,
         target: s.name,
@@ -2199,6 +2323,68 @@ export class RealRustAnalyzer implements ASTEngine.LanguageAnalyzer {
         }
         // An INLINE module is not a file dependency; the walk still descends into it below.
       }
+      // ── `extern crate foo;` — THE CRATE DEPENDENCY A `use` DOES NOT STATE (RUST-D34, 2026-11-27) ─
+      //
+      // The 2015-edition declaration form binds a crate name in the module that writes it, and it
+      // is still the only spelling that names a crate with no path at all (`extern crate libc;`,
+      // `extern crate alloc;`, the `#[macro_use] extern crate serde_derive;` idiom). The analyzer
+      // already recorded an `ImportInfo` row for it and published NO relationship, so the dependency
+      // was invisible to every graph reader. MEASURED over the admitted population: 22 sites
+      // (Grace's generated SDK declares serde/serde_json/url/reqwest this way), 0 published.
+      //
+      // The edge is `imports` for the reason the `use` rows are: a crate is a DEPENDENCY, and its
+      // honest terminal state is the manifest claim this lane already makes (`packageScope`), never a
+      // declaration. It is not `references` (a crate is not a type) and not `part_of` (nothing is
+      // spliced). The bound name (`foo`, or the alias of `extern crate foo as f;`) rides
+      // `metadata.importedBindings`, exactly as a `use` binding does, because it IS the same fact.
+      if (n.type === "extern_crate_declaration") {
+        const crateName = n.childForFieldName("name")?.text ?? ""
+        if (crateName.length > 0) {
+          const scope = ((): { kind: "file" | "module" | "function"; name: string } => {
+            let cur: any = n.parent ?? null
+            let guard = 0
+            while (cur && guard++ < 64) {
+              if (cur.type === "function_item") {
+                const fnName = cur.childForFieldName?.("name")
+                return { kind: "function", name: fnName ? String(fnName.text) : RUST_FILE_SOURCE }
+              }
+              if (cur.type === "mod_item") {
+                const mn = cur.childForFieldName?.("name") ?? cur.namedChild(0)
+                return { kind: "module", name: mn ? String(mn.text) : RUST_FILE_SOURCE }
+              }
+              cur = cur.parent
+            }
+            return { kind: "file", name: RUST_FILE_SOURCE }
+          })()
+          const alias = n.childForFieldName("alias")?.text ?? crateName
+          const key = `${scope.name}::imports::${crateName}`
+          if (!importRowByKey.has(key)) {
+            importRowByKey.set(key, {
+              source: scope.name,
+              target: crateName,
+              fromSymbol: scope.name,
+              toSymbol: crateName,
+              type: ASTEngine.RelationshipType.Imports,
+              confidence: 1.0,
+              ...(this.nodeLine(n.childForFieldName("name")) ? { line_number: this.nodeLine(n.childForFieldName("name"))! } : {}),
+              metadata: {
+                rustSpecific: true,
+                isImport: true,
+                importScope: scope.kind,
+                evidenceClass: "import_based",
+                relationshipType: "extern_crate",
+                modulePath: crateName,
+                module: crateName,
+                moduleKind: "extern_crate",
+                ...(scope.kind === "file" ? { fileLevel: true } : {}),
+                items: [alias],
+                importedBindings: alias !== "_" ? [alias] : [],
+                ...this.resolutionClaimFor(crateName, crateName, ctx, n),
+              },
+            })
+          }
+        }
+      }
       if (n.type === "use_declaration") {
         // The enclosing inline module, outermost first — the same walk the R1
         // read surface uses, so an `imports` source and a `calls` source agree.
@@ -2242,7 +2428,7 @@ export class RealRustAnalyzer implements ASTEngine.LanguageAnalyzer {
           // whether or not they resolve: a re-export of a foreign item is the
           // fact that this module publishes `Flag`, and dropping it silently is
           // how the export surface lost its re-exports.
-          const reExports = exportSource ? row.items.filter((x) => !!x && x !== "*") : []
+          const reExports = exportSource ? row.items.filter((x) => !!x && x !== "*" && x !== "_") : []
           // The PUBLICATION runs before the dependency dedupe, and that ordering
           // is load-bearing. `use crate::flags::Flag;` followed by `pub use
           // crate::flags::Flag;` is ONE dependency read twice, so the second
@@ -2295,7 +2481,7 @@ export class RealRustAnalyzer implements ASTEngine.LanguageAnalyzer {
               const md = (existing.metadata ?? {}) as Record<string, unknown>
               const priorItems = Array.isArray(md.items) ? (md.items as string[]) : []
               const priorBinds = Array.isArray(md.importedBindings) ? (md.importedBindings as string[]) : []
-              const binds = row.items.filter((x) => !!x && x !== "*")
+              const binds = row.items.filter((x) => !!x && x !== "*" && x !== "_")
               md.items = [...new Set([...priorItems, ...row.items])]
               md.importedBindings = [...new Set([...priorBinds, ...binds])]
               existing.metadata = md
@@ -2308,7 +2494,7 @@ export class RealRustAnalyzer implements ASTEngine.LanguageAnalyzer {
           // (extFAIL 0). Computed per `use` path, not per binding — `importRowByKey` dedupes the
           // path after this point, so the stat cost is one per distinct module per file.
           const moduleFiles = ctx.projectRoot.length > 0 && path.isAbsolute(ctx.filePath)
-            ? rustModuleFileCandidates(row.module, ctx.filePath, ctx.projectRoot, atFileScope)
+            ? rustModuleFileCandidates(row.module, ctx.filePath, ctx.projectRoot, atFileScope, mods)
             : null
           const projectFile = moduleFiles === null ? null : confirmModuleFile(moduleFiles, ctx.projectRoot)
           importRowByKey.set(key, {
@@ -2352,7 +2538,7 @@ export class RealRustAnalyzer implements ASTEngine.LanguageAnalyzer {
               // for a `module:item` spelling and rust does not use — leaves its own claims with no
               // evidence to check. Alias-aware (`Write as W` binds `W`), wildcards excluded (no name
               // this file can list).
-              importedBindings: row.items.filter((x) => !!x && x !== "*"),
+              importedBindings: row.items.filter((x) => !!x && x !== "*" && x !== "_"),
               ...(reExports.length > 0 ? { reExports } : {}),
               // THE ARBITER'S FILE CLAIM (`FILE_CLAIM_KEY` in script/m14/incoming-rule.ts).
               // A project-relative POSIX path the project's own admitted list can CONFIRM; the
@@ -2465,11 +2651,20 @@ export class RealRustAnalyzer implements ASTEngine.LanguageAnalyzer {
       }
       return { module: prefix, item }
     }
+    /**
+     * THE NAMES A PATH BINDS — and `as _` binds NONE. `use std::fmt as _;` imports the item
+     * ANONYMOUSLY: the dependency stands and no name enters the scope, so a binding list that
+     * records `_` states a name no Rust source can write and no consumer can resolve. MEASURED
+     * 2026-11-27 over the admitted population: 132 `use … as _` sites, every one of them publishing
+     * `metadata.items: ["_"]` and `metadata.importedBindings: ["_"]` — the evidence channel the
+     * arbiter checks an `importedName` claim against, listing a non-name. (RUST-D36.)
+     */
+    const bindingsOf = (alias: string | null, item: string): string[] => (alias === "_" ? [] : [alias ?? item])
     const pushLeafPath = (full: string | null, alias: string | null, at: Node, kind: string): void => {
       if (!full) return
       const { module, item } = splitLeaf(full)
       if (!module) return
-      out.push({ module, items: [alias ?? item], line: this.nodeLine(at), kind })
+      out.push({ module, items: bindingsOf(alias, item), line: this.nodeLine(at), kind })
     }
     /** The leaves of a `use_list`, plus any NESTED group's own dependency. */
     const groupLeaves = (list: Node | null, base: string): string[] => {
@@ -2480,7 +2675,7 @@ export class RealRustAnalyzer implements ASTEngine.LanguageAnalyzer {
         if (!leaf || leaf.type === ",") continue
         if (leaf.type === "use_as_clause") {
           const al = leaf.childForFieldName("alias") || leaf.namedChild(leaf.namedChildCount - 1)
-          if (al) items.push(al.text)
+          if (al && al.text !== "_") items.push(al.text)
         } else if (leaf.type === "identifier" || leaf.type === "type_identifier") {
           items.push(leaf.text)
         } else if (leaf.type === "self") {
@@ -4125,7 +4320,7 @@ export class RealRustAnalyzer implements ASTEngine.LanguageAnalyzer {
             let scope = out.get(key)
             if (!scope) out.set(key, (scope = new Map()))
             for (const item of row.items) {
-              if (!item || item === "*" || item.length === 0) continue
+              if (!item || item === "*" || item === "_" || item.length === 0) continue
               if (!scope.has(item)) scope.set(item, row.module)
             }
           }

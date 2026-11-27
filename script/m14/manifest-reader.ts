@@ -148,18 +148,53 @@ export function manifestDependenciesIn(dir: string): Set<string> | null {
       }
     }
   }
-  // Cargo.toml: `[dependencies]` and `[dev-dependencies]` sections, `name = "version"` or `name = { … }`
+  // Cargo.toml: the dependency SECTIONS Cargo defines, and the THREE shapes a crate is declared
+  // in. A dependency is a KEY inside `[dependencies]`/`[dev-dependencies]`/`[build-dependencies]`,
+  // a SECTION of its own (`[dependencies.serde]`), or a key inside a TARGET-specific section
+  // (`[target.'cfg(windows)'.dependencies]`). WIDENED 2026-11-27 (rust lane measurement, see
+  // `validation/m14/proposals/rust-manifest-dependency-sections.md` and its applied record in
+  // `validation/m14/verification/RUST-STATE.md` §9.6), because the line reader missed the dotted
+  // spelling every workspace member uses:
+  //
+  //   anyhow.workspace = true      <- declares `anyhow`; the old `^([A-Za-z0-9_-]+)\s*=` pattern
+  //                                   does not match it (a `.` sits where the `=` must be), so the
+  //                                   dependency was invisible to the CHECK while the analyzer
+  //                                   could see it in its own reader — the two evidence sources
+  //                                   disagreed and every claim on it would have been REFUTED.
+  //
+  // `[workspace.dependencies]` stays REFUSED: it lists the WORKSPACE's members' dependencies, not
+  // the crate's, so a claim citing it could be false about the code.
   {
     const text = read("Cargo.toml")
     if (text !== null) {
       sawManifest = true
-      let inBlock = false
+      const DEP_SECTIONS = new Set(["dependencies", "dev-dependencies", "build-dependencies"])
+      /** Cargo's section rule over one header's segments — the same rule the analyzer implements. */
+      const sectionRule = (header: string): { byKey: boolean; name: string | null } => {
+        const parts = header.replace(/['"]/g, "").split(".").map((p) => p.trim()).filter((p) => p.length > 0)
+        if (parts.length === 0 || parts.includes("workspace")) return { byKey: false, name: null }
+        for (let i = 0; i < parts.length; i++) {
+          if (!DEP_SECTIONS.has(parts[i])) continue
+          const rest = parts.slice(i + 1)
+          return rest.length === 0 ? { byKey: true, name: null } : { byKey: false, name: rest[0] }
+        }
+        return { byKey: false, name: null }
+      }
+      let depByKey = false
       for (const raw of text.split(/\r?\n/)) {
-        const sec = /^\s*\[([^\]]+)\]\s*$/.exec(raw)
-        if (sec) { inBlock = sec[1] === "dependencies" || sec[1] === "dev-dependencies" || sec[1] === "build-dependencies"; continue }
-        if (!inBlock) continue
-        const m = /^\s*([A-Za-z0-9_-]+)\s*=/.exec(raw)
-        if (m) add(m[1])
+        const line = raw.trim()
+        if (line.length === 0 || line.startsWith("#")) continue
+        const sec = /^\[\[?([^\]]+)\]\]?$/.exec(line)
+        if (sec) {
+          const rule = sectionRule(sec[1])
+          depByKey = rule.byKey
+          if (rule.name !== null) add(rule.name)
+          continue
+        }
+        if (!depByKey) continue
+        const m = /^([A-Za-z0-9_.-]+)\s*=/.exec(line)
+        // A DOTTED KEY names its FIRST segment: `anyhow.workspace = true` declares `anyhow`.
+        if (m) add(m[1].split(".")[0])
       }
     }
   }

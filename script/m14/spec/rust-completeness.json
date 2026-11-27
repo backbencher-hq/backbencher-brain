@@ -52,7 +52,10 @@
     "_notes": {
       "ERROR": "produced by every tree-sitter parser and not a construct: the analyzer consults it to refuse an emission and report a diagnostic (src/ast/real-rust-analyzer.ts:244-248), and `error-file-payload.rs` is a committed fixture whose parse tree contains one — the same ruling as javascript's ERROR row and the php/error-recovery precedent (reported, not turned into a symbol, neighbours survive).",
       "type_parameter": "A GENERIC PARAMETER'S BOUND IS A TYPE DEPENDENCY (added 2026-11-27, RUST-D33): `struct Service<T: Repository<u8>>`, `fn f<X: Clone>()`, `impl<T: Display> Foo<T>` each publish references(declaration -> every named type in the bound). The declared-type pass had to skip the `type_parameters` subtree because a parameter LIST declares its own names, and that skip took the bounds with it; a bounded parameter contributed nothing at all (measured 2026-11-27: 194 type_parameter nodes on the 422-file stride sample, ~1,160 over the population). The bound leaves are read from `trait_bounds`, and the parameter NAMES alone are the locally-bound set (the old set collected every identifier in the subtree, which refused the very reference the bound states).",
-      "trait_bounds": "The bound list of a generic parameter; read by the RUST-D33 emitter above. `trait_item`'s SUPERTRAIT bound list is the same node type and is read by the `extends` emitter (RUST-D1)."
+      "trait_bounds": "The bound list of a generic parameter; read by the RUST-D33 emitter above. `trait_item`'s SUPERTRAIT bound list is the same node type and is read by the `extends` emitter (RUST-D1).",
+      "extern_crate_declaration": "THE CRATE-DEPENDENCY DECLARATION (added 2026-11-27, RUST-D34): `extern crate foo;` publishes `imports(scope -> foo)` with `relationshipType: extern_crate`. Before this the node contributed an ImportInfo row and NO relationship — 22 measured sites, 0 published. The bound name (alias-aware) rides `items`/`importedBindings`; the dependency's terminal state is the `packageScope` claim.",
+      "where_predicate": "THE BOUNDED SIDE OF A PREDICATE (R8/R16), subject-published: `where anyhow::Error: From<E>` publishes `references -> Error` (the leaf, never the raw text and never the module prefix), and the RIGHT side is the bound rather than a dependency. RUST-D37 (2026-11-27): a subject spelled `Self` is a KEYWORD and resolves to the enclosing impl type, or is refused and counted in a trait — 10 rows used to publish `references -> Self`.",
+      "use_as_clause": "RUST-D36 (2026-11-27): `use path::X as _;` BINDS NOTHING — the dependency stands and the binding list is empty. 132 measured sites used to record `_` as the bound name (the evidence channel an `importedName` claim is checked against). A named alias binds the alias."
     }
   },
   "internal_silent": {
@@ -509,6 +512,48 @@
         "status": "FIXED (2026-11-27 final review)",
         "question": "Two dependency sites the language states explicitly published nothing: a FILE MODULE and a GENERIC PARAMETER'S BOUND.",
         "resolution": "`mod x;` (a `mod_item` with NO `declaration_list`) is a declaration in this file whose body is another file, so it publishes `imports(<scope> -> x)` with the `importProjectFile` claim, statted against Rust's own candidate list (mod-rs vs 2018 file-stem directories, inline-module mounts, and a `#[path]` override). It is NOT `part_of`: the fleet ruling L-2026-10-21-06 puts `mod` out of part_of because a module has its own scope and is resolvable as `x::item`, while a part_of fragment shares the includer's scope and has no identity. MEASURED 2026-11-27: 1,308 file-module declarations over the admitted population (218/218 sampled resolve to an existing file under the candidate list), 234 inline modules emit nothing. The bound site is RUST-D33's `handled_verified` note. Both are covered by the lane-owned oracle `script/m14/oracles/rust-module-and-bounds.ts`, wired into the differential's rust arm, and the first run without that truth read 30+33 (ripgrep) and 10+4 (cargo) UNEXPLAINED — the measured proof that an emission without truth is a regression the harness cannot see."
+      },
+      {
+        "id": "RUST-D34",
+        "node_type": "extern_crate_declaration",
+        "status": "FIXED (2026-11-27 final review, late pass)",
+        "question": "`extern crate foo;` declares a crate DEPENDENCY with no path. The analyzer recorded an ImportInfo row for it and published NO relationship, so the dependency was invisible to every graph reader.",
+        "resolution": "It publishes `imports(<scope> -> <crate>)` with `relationshipType: extern_crate`, `moduleKind: extern_crate`, the written crate name as the target, the SCOPE that writes it (file scope -> `(file)` + `fileLevel`, the family's declared spelling), and the bound name on `items`/`importedBindings` (alias-aware: `extern crate core as std_core;` binds `std_core`, not `core`). It is `imports` because a crate is a dependency whose honest terminal state is this lane's own manifest claim (`packageScope`); it is NOT `references` (a crate is not a type) and NOT `part_of` (nothing is spliced). MEASURED 2026-11-27 over the 2,532-file admitted population: 22 sites, 0 published. Covered by truth in `script/m14/rust-truth.ts`'s `deriveRustImportsTruth` (a new emission without an oracle is a regression the differential cannot see, RUST-STATE §9.2), fixture `rust/extern-crate-dependency`, and mutant `rust/extern-crate-unpublished`."
+      },
+      {
+        "id": "RUST-D35",
+        "node_type": "Cargo.toml dependency sections",
+        "status": "FIXED (2026-11-27 final review, late pass) — analyzer reader AND the arbiter's reader widened together",
+        "question": "A `packageScope` claim is only worth something if the ARBITER can confirm it from the checkout's own manifest. Two readers answered the question and both missed the same three shapes.",
+        "resolution": "Cargo declares a dependency in three shapes and both readers now read all three: a KEY in `[dependencies]`/`[dev-dependencies]`/`[build-dependencies]`, a DOTTED key whose FIRST segment is the crate (`anyhow.workspace = true` — the spelling every workspace member uses), a SUB-TABLE (`[dependencies.serde]`), and a TARGET-specific section (`[target.'cfg(windows)'.dependencies]`). MEASURED over the 748 tracked manifests: 248 dotted dependency lines across 48 manifests, which the old readers recorded as 117 bogus crate names (`anyhow.workspace`) and, on the arbiter's side, as nothing at all — two readers agreeing on the same defect, because the lane's verifier mirrored the reader's string handling instead of modelling Cargo's rule. `[workspace.dependencies]` stays REFUSED on both sides: it lists the WORKSPACE's members' dependencies, not the analysed crate's. Evidence: `validation/m14/measurements/rust-manifest-dotted-keys-2026-11-27.txt` (the verifier FAILS against the pre-fix reader and PASSES against the fixed one over 746 manifests), the three shapes exercised end-to-end in `validation/m14/fixtures/rust/claim-census.mts`, and the arm movement (imports unresolved 1,648 -> 1,233, extOK 9,466 -> 9,894, extFAIL 0)."
+      },
+      {
+        "id": "RUST-D36",
+        "node_type": "use_as_clause",
+        "status": "FIXED (2026-11-27 final review, late pass)",
+        "question": "`use std::fmt as _;` imports the item ANONYMOUSLY. Does the row bind a name?",
+        "resolution": "NO. The dependency stands (the `imports` row still names the module) and the binding list is EMPTY: `items`/`importedBindings` carried `[\"_\"]` at 132 measured sites, which states a name no Rust source can write and offers the arbiter a non-name as the evidence an `importedName` claim may cite. The blank alias is now filtered from `items`, `importedBindings`, the re-export list and the scope-bound `use` map. Pinned by `rust/resolution-claims` (empty-`items` row plus a `_` forbid) and mutant `rust/blank-alias-binding`."
+      },
+      {
+        "id": "RUST-D37",
+        "node_type": "where_predicate",
+        "status": "FIXED (2026-11-27 final review, late pass)",
+        "question": "The where-bound emitter publishes the SUBJECT of each predicate (R8/R16, pinned by `where-clause-bounds-798`). A subject spelled `Self` is a KEYWORD, and the emitter published it literally.",
+        "resolution": "`Self` resolves the way it resolves everywhere else in this file (D2/R10): to the ENCLOSING IMPL TYPE, which is a real declaration. In a TRAIT body there is no impl type, so the honest state is ABSENCE, counted in `metadata.unattributedEdges` under `references:keyword_bound_subject` — never the literal. MEASURED 2026-11-27: 10 rows published `references -> Self` over the admitted population, every one of them a target no symbol in any project can have (the `&mut ProcessBuilder` / `global` name-surface class). Covered by fixture `rust/where-self-bound` (positive control + two forbid rows) and mutant `rust/where-self-keyword-target`; the differential's own where-branch truth was corrected in the same commit so the edge cannot read MISSING."
+      },
+      {
+        "id": "RUST-D38",
+        "node_type": "std::prelude (closed list)",
+        "status": "CORRECTED (2026-11-27 final review, late pass)",
+        "question": "Is `RUST_PRELUDE_NAMES` the Rust reference's prelude, or a subset of it?",
+        "resolution": "It was a SUBSET: `dbg`, `eprint`, `eprintln`, `format_args`, `option_env` and `compile_error` are on `std::prelude`'s macro list and were absent, so each site read `unresolved` although the name is the LANGUAGE's. MEASURED 2026-11-27: 208 rows over the admitted population (calls 190, uses 18). A CLOSED list may be corrected against the language's own documentation; it may not be grown to cover whatever a corpus contains, which is why the authority is the reference section and not a census of what the corpus happens to call. Pinned by `rust/resolution-claims` (two macro rows) and mutant `rust/prelude-macro-claim-dropped`."
+      },
+      {
+        "id": "RUST-D39",
+        "node_type": "use_declaration inside an inline mod_item",
+        "status": "FIXED (2026-11-27 final review, late pass)",
+        "question": "`use super::util::helper;` written inside `mod nested { … }` names a sibling FILE. The module-file rule refused every `self::`/`super::` path that was not at file scope, so 173 measured sites carried no claim.",
+        "resolution": "An INLINE MODULE IS A DIRECTORY BETWEEN THE FILE AND THE PATH: the anchor is `<dir of the file>/<enclosing inline modules>`, and `super` steps one segment out of that mount. Two refusals stay, and they are what keeps this arithmetic from being a guess: `self::X` with ONE segment names an item of this very file, and from inside an inline module `super::X` names this file's own module too — a claim that confirms itself is not evidence. Only a path with a MODULE segment below the anchor can name a file this one does not already contain. MEASURED 2026-11-27: 173 `super`-rooted sites inside inline modules over the admitted population; the arm's `imports` extOK rose 9,466 -> 9,894 with the manifest widening above. Proved end-to-end by control C5 in `validation/m14/fixtures/rust/claim-census.mts`, which reads `\"\"` (no claim) against the pre-fix arithmetic and `src/util.rs` against the fixed one."
       }
     ]
   },

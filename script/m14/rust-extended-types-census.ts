@@ -24,13 +24,22 @@
  * USAGE: bun script/m14/rust-extended-types-census.ts --json=<out>
  */
 import { getParser } from "../../src/ast/engine"
+import { resolveCorpusRoot } from "../lib/corpus-root"
 import { execFileSync } from "node:child_process"
 import { readFileSync, writeFileSync, statSync } from "node:fs"
 import * as path from "node:path"
 
 const outArg = process.argv.find((a) => a.startsWith("--json="))
 const OUT = outArg ? outArg.slice(7) : "validation/m14/measurements/rust-extended-census.json"
-const CORPUS = path.resolve(process.cwd(), ".corpus")
+// THE CORPUS ROOT IS RESOLVED, NOT ASSUMED. This line read `path.resolve(process.cwd(), ".corpus")`
+// until 2026-11-27, so a run with BB_CORPUS_ROOT set still counted the in-repo `.corpus` checkout:
+// MEASURED `122 files, 1 repos` against a population of 2,532 across 9, while the declaration this
+// census backs refuses any population that does not match the arm's. A census that silently counts
+// a different population than the one the run names is the class this file's own header says must
+// not happen ("a leaked tree silently converts every later file into a failure while the run EXITS
+// 0 printing a complete-looking table"). `resolveCorpusRoot` is the documented resolution (env var
+// first), and every other lane instrument already uses it.
+const CORPUS = resolveCorpusRoot(process.cwd()) ?? path.resolve(process.cwd(), ".corpus")
 
 const counters: Record<string, number> = {
   // part_of

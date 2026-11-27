@@ -36,16 +36,74 @@ import * as path from "node:path"
 
 interface Facts { hasWorkspace: boolean; packageName: string | null; libPath: string | null; workspaceMembers: string[]; dependencies: string[] }
 
-/** The THREE dependency sections Cargo (and the arbiter's own manifest reader) reads. */
+/** The THREE dependency sections Cargo defines, plus the rule that decides WHICH dependency a
+ *  section header declares. THE RULE IS IMPLEMENTED TWICE ON PURPOSE: the analyzer implements it
+ *  over its own tokenised header TEXT, and this control implements it over the served grammar's
+ *  NODE structure (`table` header -> key nodes). Two independent derivations of one specification
+ *  is what makes this verifier able to fail; calling the analyzer's helper here would make the
+ *  control agree with the reader by construction, which is exactly how the DOTTED-KEY defect below
+ *  survived the first version of this file. */
 const DEP_SECTIONS = ["dependencies", "dev-dependencies", "build-dependencies"]
+
+/** The dependency a header SEGMENT LIST declares. `[workspace.dependencies]` is refused: it lists
+ *  the workspace members' dependencies, not this crate's. */
+function sectionRule(segments: string[]): { byKey: boolean; name: string | null } {
+  if (segments.length === 0 || segments.includes("workspace")) return { byKey: false, name: null }
+  for (let i = 0; i < segments.length; i++) {
+    if (!DEP_SECTIONS.includes(segments[i])) continue
+    const rest = segments.slice(i + 1)
+    return rest.length === 0 ? { byKey: true, name: null } : { byKey: false, name: rest[0] }
+  }
+  return { byKey: false, name: null }
+}
+
+/** The segments of a TOML key node, read off the grammar: `bare_key`/`quoted_key` are one segment
+ *  and a `dotted_key` is its children's segments in order. */
+function keySegments(n: any): string[] {
+  const t = String(n?.type ?? "")
+  if (t === "bare_key" || t === "quoted_key") return [stripQuotes(n.text)]
+  if (t === "dotted_key") {
+    const out: string[] = []
+    for (let i = 0; i < n.namedChildCount; i++) for (const s of keySegments(n.namedChild(i))) out.push(s)
+    return out
+  }
+  return []
+}
 
 /** The SAME facts, read off the served TOML grammar's own tree — the second reader. */
 function factsFromTree(root: any): Facts {
   const out: Facts = { hasWorkspace: false, packageName: null, libPath: null, workspaceMembers: [], dependencies: [] }
-  // Walk every table node; a table's header decides which section its pairs belong to.
-  const stack: any[] = [root]
   const kids = (n: any): any[] => { const a: any[] = []; for (let i = 0; i < n.namedChildCount; i++) a.push(n.namedChild(i)); return a }
-  let currentTable = ""
+
+  /** One `pair` node, read against the table it was written in. */
+  const pair = (n: any, table: string, tableIsDepSection: boolean): void => {
+    const cs = kids(n)
+    const keyNode = cs.find((c: any) => ["bare_key", "quoted_key", "dotted_key"].includes(String(c?.type ?? "")))
+    if (!keyNode) return
+    const segs = keySegments(keyNode)
+    const key = segs.join(".")
+    // A DEPENDENCY IS THE KEY — and a DOTTED key's FIRST SEGMENT is the crate
+    // (`anyhow.workspace = true` declares `anyhow`; the whole dotted spelling is a field path).
+    if (tableIsDepSection && segs.length > 0) {
+      if (!out.dependencies.includes(segs[0])) out.dependencies.push(segs[0])
+      return
+    }
+    if (key === "name" && (table === "" || table === "package")) {
+      for (const c of cs) if (String(c?.type ?? "") === "string") { out.packageName = stripQuotes(c.text); break }
+    } else if (key === "path" && table === "lib") {
+      for (const c of cs) if (String(c?.type ?? "") === "string") { out.libPath = stripQuotes(c.text); break }
+    } else if (key === "members" && table === "workspace") {
+      for (const c of cs) if (String(c?.type ?? "") === "array") {
+        for (const e of kids(c)) if (String(e?.type ?? "") === "string") out.workspaceMembers.push(stripQuotes(e.text))
+      }
+    }
+  }
+
+  // ROOT PAIRS first (a manifest may state facts before any header), then each table with ITS OWN
+  // pairs — processed at the table, never through a LIFO stack, so a pair can never be read against
+  // the previous table's header.
+  for (const c of kids(root)) if (String(c?.type ?? "") === "pair") pair(c, "", false)
+  const stack: any[] = [root]
   while (stack.length > 0) {
     const n = stack.pop()
     const t = String(n?.type ?? "")
@@ -57,38 +115,17 @@ function factsFromTree(root: any): Facts {
       // `.corpus/cargo/.../creates_binary_when_both_binlib_present/out/Cargo.toml`, where the
       // reader said `lib=lib.rs` (correct) and the verifier said `lib=case.rs` (the bin path).
       // ⇒ A CONTROL MUST MODEL THE GRAMMAR'S FULL NODE VOCABULARY OR IT REFUTES CORRECT WORK.
-      let header = ""
+      let headerNode: any = null
       for (const c of kids(n)) {
         const ct = String(c?.type ?? "")
-        if (ct === "bare_key" || ct === "dotted_key" || ct === "quoted_key") header += c.text
-        else if (ct === "pair") stack.push(c)
+        if (ct === "bare_key" || ct === "dotted_key" || ct === "quoted_key") { headerNode = c; break }
       }
-      currentTable = header.trim()
-      if (currentTable === "workspace") out.hasWorkspace = true
-      continue
-    }
-    if (t === "pair") {
-      // key = value. The key node is the first bare/quoted/dotted child.
-      const cs = kids(n)
-      let key = ""
-      for (const c of cs) {
-        const ct = String(c?.type ?? "")
-        if (ct === "bare_key" || ct === "dotted_key" || ct === "quoted_key") { key = c.text.trim(); break }
-      }
-      const tbl = currentTable
-      if (key === "name" && (tbl === "" || tbl === "package")) {
-        for (const c of cs) if (String(c?.type ?? "") === "string") { out.packageName = stripQuotes(c.text); break }
-      } else if (key === "path" && tbl === "lib") {
-        for (const c of cs) if (String(c?.type ?? "") === "string") { out.libPath = stripQuotes(c.text); break }
-      } else if (key === "members" && tbl === "workspace") {
-        for (const c of cs) if (String(c?.type ?? "") === "array") {
-          for (const e of kids(c)) if (String(e?.type ?? "") === "string") out.workspaceMembers.push(stripQuotes(e.text))
-        }
-      } else if (DEP_SECTIONS.includes(tbl) && key.length > 0 && !out.dependencies.includes(key)) {
-        // A DEPENDENCY IS THE KEY; the value may be a string, an inline table or an array of
-        // tables, and none of that changes what the key names.
-        out.dependencies.push(key)
-      }
+      const segs = headerNode === null ? [] : keySegments(headerNode)
+      const header = segs.join(".")
+      if (header === "workspace") out.hasWorkspace = true
+      const rule = sectionRule(segs)
+      if (rule.name !== null && !out.dependencies.includes(rule.name)) out.dependencies.push(rule.name)
+      for (const c of kids(n)) if (String(c?.type ?? "") === "pair") pair(c, header, rule.byKey)
       continue
     }
     for (const c of kids(n)) stack.push(c)

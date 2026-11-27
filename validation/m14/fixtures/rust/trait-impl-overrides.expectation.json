@@ -113,6 +113,18 @@
     },
     {
       "type": "overrides",
+      "target": "Foreign.ping",
+      "comment": "THE TARGET IS THE MEMBER LEAF, never `Trait.method`. Added 2026-11-27 with the lane's mutant repair: the lane measures 2,910 overrides rows whose targets are 100% member leaves (a resolution joins on a DECLARATION name, and `Trait.method` matches none), and the emitter's own header records the dotted spelling as the one that measured 100% unresolved. The same row is what a NAME-MATCHING implementation publishes when it pairs an impl with a trait it does not implement — two defects, one guard."
+    },
+    {
+      "type": "overrides",
+      "from": "En.greet",
+      "target": "greet",
+      "meta.trait": "Salut",
+      "comment": "THE WRONG-TRAIT PAIRING (added 2026-11-27). `En` implements `Greeter`; attributing its `greet` to the OTHER trait this file declares (`Salut`) is the defect a rule that reads the file's first trait instead of the impl header makes — the same class as the meta-constrained `Sink.flush`/`Flusher` forbid below."
+    },
+    {
+      "type": "overrides",
       "from": "Sink.flush",
       "target": "flush",
       "meta.trait": "Flusher",

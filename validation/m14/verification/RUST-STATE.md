@@ -1,7 +1,8 @@
 # Rust lane — state
 
-**As of:** 2026-11-27 (FINAL REVIEW — the last pass on this lane; §1 and §5 carry the 2026-11-27
-arm, §9 is this pass's own record)
+**As of:** 2026-11-27, LATE PASS (the lane's second and last arm of the day — six sites, two
+manifest readers and two stale mutants; §9.6 is that pass's own record and supersedes §1's TABLE 1,
+which is kept as the arm it measured)
 **Analyzer:** `src/ast/real-rust-analyzer.ts`
 **Spec:** `script/m14/spec/rust-completeness.json`
 **Declaration:** `validation/m14/instruments/rust/incoming-declaration.json`
@@ -22,6 +23,10 @@ Whole admitted population, measured 2026-11-27 with
 committed verbatim as `validation/m14/measurements/rust-arm-final-2026-11-27.log`.
 
 **2,532 parsed of 2,532 admitted · 9 repositories · 0 failed · 328,362 edges.**
+
+**SUPERSEDED BY §9.6 (same day, later arm): the rows below are the 2026-11-27 FINAL-REVIEW arm as
+measured; the late pass moved `calls`, `references`, `imports`, `decorates`, `mixes_in`,
+`instantiates` and `exports` and left the rest byte-identical. Read §9.6 for the current numbers.**
 
 | # | type | edges | resolved | amb(decl) | unresolved | extOK | bindOK | state |
 | --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | --- |
@@ -106,16 +111,16 @@ claims**.
   names the prelude's derive macro, and `#[derive(Serialize)]` with `use serde::Serialize` names a
   name the file itself binds.
 
-### 1c. The symbol surface (independent census, 2026-11-20)
+### 1c. The symbol surface (independent census, 2026-11-27 late pass)
 
 | quantity | value |
 | --- | ---: |
 | admitted files | 2,532 |
 | symbols | **40,492** |
-| relationships | **326,092** |
+| relationships | **328,366** |
 | files carrying a parse-error tree | 525 |
 | macro-argument reads (0.6 class) | 2,326 |
-| refused edges (counted, not silent) | **2,238** (0.686% of edges) |
+| refused edges (counted, not silent) | **2,247** (0.684% of edges) |
 
 **By kind:** function 10,175 (25.1%) · method 8,422 (20.8%) · property 7,892 (19.5%) ·
 enum_member 3,918 (9.7%) · impl 3,256 (8.0%) · struct 2,283 (5.6%) · module 2,125 (5.2%) ·
@@ -126,9 +131,10 @@ super 53 (0.1%).
 
 **Refusals, by class:** `uses:identifier_read` 1,223 · `calls:macro_invocation` 475 ·
 `decorates:unnamed_declaration` 265 · `decorates:inner_attribute` 202 ·
-`calls:call_expression` 63 · `uses:field_expression` 9 · `part_of:include_non_literal` 1.
+`calls:call_expression` 63 · `uses:field_expression` 9 · `part_of:include_non_literal` 1 ·
+`references:keyword_bound_subject` 5 (RUST-D37) · `contains:self_named_member` 4 (§9.6.4).
 
-**The refusal ledger is the honesty contract in one number: 2,238 edges (0.686%) were
+**The refusal ledger is the honesty contract in one number: 2,247 edges (0.684%) were
 dropped and every one is named.** The largest class, `uses:identifier_read` (1,223), is
 the R1 declaration-position guard: a name that appears in a declaring position (a
 macro name, a trait-method signature, a fn-pointer parameter, an attribute, a `use`
@@ -140,11 +146,11 @@ measured rather than asserted.
 | type | confidence written | evidenceClass |
 | --- | --- | --- |
 | `calls` | 1.0 (×180,486) | `usage_contextual` |
-| `contains` | 1.0 (×22,507) | `structural` |
+| `contains` | 1.0 (×22,503) | `structural` |
 | `uses` | 1.0 (×13,194) · 0.9 (×12,803) · 0.6 (×2,326) | `usage_contextual` |
-| `references` | 0.9 (×38,646) · none (×34, the where-bound class) | `import_based` (38,646) · `reference_qualified` (34) |
-| `imports` | 1.0 (×11,813) | `import_based` |
-| `exports` | 1.0 (×6,185) | `structural` |
+| `references` | 0.9 (×39,249) · none (×29, the where-bound class) | `import_based` (39,249) · `reference_qualified` (29) |
+| `imports` | 1.0 (×13,495) | `import_based` |
+| `exports` | 1.0 (×6,183) | `structural` |
 | `overrides` | 1.0 (×179) · 0.85 (×2,731) | `structural` (179) · `usage_contextual` (2,731) |
 | `instantiates` | 0.8 (×6,149) | `usage_contextual` |
 | `extends` | 1.0 (×29) | `structural` |
@@ -244,7 +250,8 @@ will be caught.
 
 ### The two rulings the register still records — and their status
 
-The completeness spec's design-decision register contains 43 entries. Two of them are *historical*
+The completeness spec's design-decision register contains 52 entries (RUST-D34…D39 were added by the
+late pass, §9.6). Two of them are *historical*
 rulings that the shipped analyzer has since **superseded**:
 
 | decision | recorded | shipped reality |
@@ -311,20 +318,20 @@ lowercased the tag after the analyzer had stopped — fixed this pass).
 
 | gate | command | result |
 | --- | --- | --- |
-| fixtures | `bun script/m14/run-fixtures.ts --lang rust` | **37 pass / 0 fail** (was 35; new: `resolution-claims`, `module-file-and-generic-bounds`) |
-| mutants | `npx tsx script/m14/mutate-analyzer.ts --lang rust` | **47 mutants, all caught** |
+| fixtures | `bun script/m14/run-fixtures.ts --lang rust` | **39 pass / 0 fail** (37 in §5's pass; new here: `where-self-bound`, `extern-crate-dependency`, plus three rows added to `resolution-claims`) |
+| mutants | `npx tsx script/m14/rust-lane-mutants.ts` (lane-owned battery) | **11/11 caught, 0 survivors** — five added or repaired in the late pass, two of them because they had gone STALE (§9.6.3). The shared registry (`mutate-analyzer.ts`, MASTER-owned) keeps its own 47 rust mutants unchanged |
 | grammar audit | `npx tsx script/m14/audit-analyzer-grammar.ts --lang rust` | **PASS refs=91 unknown=0 unknownFields=0** (caught `optional_type_parameter`, a name this grammar does not declare, before commit) |
 | docs | `npx tsx script/m14/verify-analyzer-docs.ts --lang rust` | see the run below — the page was rewritten to the shipped contract this pass |
 | differential | `--lang rust --sample 60` | **0 missing / 0 unexplained at 100% coverage, five rotations, both corpora** (§4 — three oracle defects fixed to get here) |
 | M12 differential | `bun script/m12/verify-analyzer.ts rust` | **exit 0 — precision 1.000, recall 1.000, TP 119, FP 0, FN 0** (truth re-grounded to **119 facts**: 1 retired, 4 added — see §9) |
 | declaration | `rust-declaration.ts` | 14/14 types close exactly |
-| manifest AST | `bun script/m14/rust-manifest-ast-verify.ts` | **PASS — 746 manifests, 0 disagreements**, now comparing the dependency keys the `packageScope` claim cites |
-| claim census | `npx tsx validation/m14/fixtures/rust/claim-census.mts` | **PASS** — every emitted claim re-checked by the ARBITER's own verifiers; C1–C4 controls passed |
+| manifest AST | `bun script/m14/rust-manifest-ast-verify.ts` | **PASS — 746 manifests, 0 disagreements**, comparing the dependency names the `packageScope` claim cites, DERIVED FROM THE TOML AST's `dotted_key` structure — it FAILS against the pre-fix reader (§9.6.2) |
+| claim census | `npx tsx validation/m14/fixtures/rust/claim-census.mts` | **PASS** — every emitted claim re-checked by the ARBITER's own verifiers; C1–C5 controls passed (C5 is new: the inline-module mount reads `""` on the pre-fix arithmetic and `src/util.rs` on the fixed one) |
 | site oracle agreement | `npx tsx script/m14/rust-module-and-bounds-verify.ts --files 0` | **PASS — 2,532 files, 1,885 module rows + 797 bound rows, row-for-row agreement** |
 | typecheck | `tsc` on the analyzer | **0 errors in `real-rust-analyzer.ts`** |
-| decision citations | `npx tsx script/m14/rust-decision-citations.ts` | **PASS** — 43 citations of 16 decision ids, 0 phantom, against the 46-entry register. Reverting the register to the pre-pass state (`--spec` of `67a496278^`) reads **15 phantom citations, exit 1** — the check demonstrably fails on the defect it exists for |
+| decision citations | `npx tsx script/m14/rust-decision-citations.ts` | **PASS** — 45 citations of 22 decision ids, 0 phantom, against the 52-entry register (RUST-D34…D39 added by the late pass). Reverting the register to the pre-pass state (`--spec` of `67a496278^`) reads **15 phantom citations, exit 1** — the check demonstrably fails on the defect it exists for |
 | regex census | `bun script/m12/verify-regex-census.ts` | **PASSED** — rust still carries **0** regex literals |
-| whole-population arm | `incoming-gate.ts rust rs 0` | **2,532/2,532, 328,362 edges, closure exact, extFAIL 0, bindFAIL 0, ext? 0, bind? 0** |
+| whole-population arm | `incoming-gate.ts rust rs 0` | **2,532/2,532, 328,366 edges, closure exact, extFAIL 0, bindFAIL 0, ext? 0, bind? 0** (§9.6) |
 
 The grammar audit's repo-wide `dead-literal gate FAILED` line names **javascript** and
 **typescript** (another lane's regressions, not this one); rust's own row is PASS with 0 unknown.
@@ -358,7 +365,157 @@ stale sample artifact and a fleet-wide convention respectively.
 
 ---
 
+## 9.6 The late 2026-11-27 pass — six sites, two readers, and two stale mutants
+
+This is the lane's last arm of the day and it supersedes §1's TABLE 1. Same population
+(**2,532/2,532 parsed, 9 repositories, 0 failures**), committed verbatim as
+`validation/m14/measurements/rust-arm-2026-11-27-late-pass.log`.
+
+| # | type | edges | resolved | amb(decl) | unresolved | extOK | bindOK |
+| --- | --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| 1 | `calls` | 180,486 | 52,703 | 85,094 | **27,597** | 13,601 | 1,491 |
+| 2 | `references` | 39,278 | 17,676 | 9,475 | **880** | 6,799 | 4,448 |
+| 3 | `uses` | 28,323 | 20,301 | 6,302 | 764 | 0 | 956 |
+| 4 | `contains` | 22,503 | 22,503 | 0 | 0 | 0 | 0 |
+| 5 | `decorates` | 15,930 | 1,968 | 6,567 | **387** | 6,952 | 56 |
+| 6 | `imports` | 13,495 | 2,071 | 297 | **1,233** | 9,894 | 0 |
+| 7 | `mixes_in` | 11,176 | 695 | 1,030 | **2** | 6,925 | 2,524 |
+| 8 | `exports` | 6,183 | 5,809 | 338 | 0 | 0 | 36 |
+| 9 | `instantiates` | 6,149 | 4,524 | 1,097 | **47** | 417 | 64 |
+| 10 | `overrides` | 2,910 | 2,910 | 0 | 0 | 0 | 0 |
+| 11 | `implements` | 1,901 | 698 | 191 | 214 | 478 | 320 |
+| 12 | `extends` | 29 | 1 | 1 | 2 | 21 | 4 |
+| 13 | `part_of` | 3 | 0 | 0 | 0 | 3 | 0 |
+| 14 | `renders` | 0 | 0 | 0 | 0 | 0 | 0 |
+| | **TOTAL** | **328,366** | **131,859** | **110,392** | **31,126** | **45,090** | **9,899** |
+
+Closure is exact per type again, and the two claims columns are unchanged in kind: **`extFAIL = 0`,
+`bindFAIL = 0`, `ext? = 0`, `bind? = 0`** — the arm that emitted 1,846 MORE checked claims than the
+earlier one refuted none of them. Edges with a CHECKED answer: **186,848 of 328,366 = 56.9%** (was
+185,005 = 56.3%); unresolved **32,966 → 31,126 (−5.6%)**; ambiguous unchanged at 110,392 (a key-space
+property, §1b).
+
+### 9.6.1 The six analyzer changes, each with its own measurement
+
+| id | change | measured before → after |
+| --- | --- | --- |
+| `RUST-D34` | `extern crate foo;` publishes `imports(scope -> crate)` (`relationshipType: extern_crate`, alias-aware binding, `packageScope` claim) | 22 sites published NOTHING → all published; `imports` edges 13,480 → 13,495 (22 sites, 14 deduped onto a `use` row for the same crate — the lane's one-dependency-per-path rule) |
+| `RUST-D35` | the manifest dependency reader reads a DOTTED key's first segment, a dependency SUB-TABLE and a TARGET section — and the arbiter's reader was widened in the same commit | 248 dotted dependency lines over 48 manifests were recorded as 117 bogus crate names (`anyhow.workspace`) by the analyzer and as NOTHING by the check; `imports` unresolved 1,648 → 1,233, `extOK` 9,466 → 9,894, `calls` unresolved 28,813 → 27,597 |
+| `RUST-D36` | `use path::X as _;` binds NO name (`items`/`importedBindings`/`use` map) | 132 sites carried `["_"]` — a binding no Rust source writes — now empty |
+| `RUST-D37` | a `where` SUBJECT spelled `Self` resolves to the enclosing impl type, or is refused and counted in a trait | 10 rows published `references -> Self`; now 5 resolve to the impl type and 5 are refused (`references:keyword_bound_subject`) |
+| `RUST-D38` | the CLOSED prelude list gains the six documented macros it lacked (`dbg`, `eprint`, `eprintln`, `format_args`, `option_env`, `compile_error`) | 208 rows claimed (`calls` 190, `uses` 18) |
+| `RUST-D39` | a `self::`/`super::` path inside an inline `mod` resolves through the module mount | 173 measured sites were unclaimable; the arm's `imports` `extOK` includes them; control C5 in the claim census fails on the pre-fix arithmetic |
+
+### 9.6.2 The instrument was widened WITH the emitter, and the verifier was rewritten to model Cargo
+
+A `packageScope` claim is only worth what the project can CHECK, and the check's reader
+(`script/m14/manifest-reader.ts`) matched `^([A-Za-z0-9_-]+)\s*=` per line — a pattern that cannot
+match a dotted key at all. So the analyzer and the arbiter were blind in two different ways to the
+same 248 lines, and the lane's own verifier could not see it because its grammar-side derivation also
+read the dotted key as ONE name (`anyhow.workspace`).
+
+Fixed in this order, each step measured:
+
+1. the analyzer's `rustManifestFacts` takes a dotted key's FIRST segment inside a dependency section,
+   and records a dependency SUB-TABLE's own name (748 manifests: 1,559 → 1,608 dependencies, 0 bogus);
+2. the arbiter's Cargo branch reads the same three shapes, so the new claims can be confirmed;
+3. `script/m14/rust-manifest-ast-verify.ts` derives the dependency name from the TOML AST's
+   `dotted_key` STRUCTURE instead of the reader's string handling. **It FAILS against the pre-fix
+   reader** (`cargo/benches/benchsuite/Cargo.toml`: reader `cargo.workspace,flate2.workspace,…` vs
+   grammar `cargo,cargo-util,flate2,…`) and **PASSES over all 746 tracked manifests** against the
+   fixed one — `validation/m14/measurements/rust-manifest-dotted-keys-2026-11-27.txt`;
+4. `validation/m14/fixtures/rust/claim-census.mts` exercises all three shapes end to end (a dotted
+   key, a sub-table, a target section) and re-checks every claim with the ARBITER's own verifiers:
+   `importedName 5 · packageScope 9 · prelude-namespace 2 · builtin-namespace 1`, all verified.
+
+`[workspace.dependencies]` stays REFUSED on both sides (it lists the WORKSPACE members' dependencies,
+not the analysed crate's), and `[patch.crates-io]` is untouched: a patched source is not a declared
+dependency of the crate whose file is being read.
+
+### 9.6.3 Two stale mutants found and repaired
+
+`script/m14/rust-lane-mutants.ts` reported **9/11 caught** at the start of this pass, and both
+survivors were stale rather than uncaught:
+
+* `rust/overrides-target-bare-method` transformed the override target by stripping everything before
+  the last dot — a NO-OP once the emitter moved to member LEAF targets (its own fixture expects
+  `En.greet -> greet`), so it could never fail. Replaced by `rust/overrides-target-dotted`, which
+  injects the PRE-FIX spelling (`Trait.method`) that the emitter's header measures at 100%
+  unresolved, and is caught by a new leaf-target forbid row in `rust/trait-impl-overrides`.
+* `rust/overrides-any-local-trait-name` injected `Ghost.ping -> Foreign.ping`, a pairing no fixture
+  row could match (the fixture's source contains no `Ghost`). Replaced by
+  `rust/overrides-wrong-local-trait`, which relabels the fixture's own `En.greet` row to the other
+  trait the file declares (`Salut`) — the same defect on a row that exists — and is caught by a new
+  wrong-trait forbid row.
+
+Four mutants were added for this pass's sites (`where-self-keyword-target`, `extern-crate-unpublished`,
+`prelude-macro-claim-dropped`, `blank-alias-binding`). **11/11 caught, 0 survivors** —
+`validation/m14/measurements/rust-lane-mutants-2026-11-27-late.txt`.
+
+### 9.6.4 Two oracles and three scripts repaired — the 79 disagreements that were not analyzer defects
+
+`verify-rust-ontology-residual.ts` compares the analyzer's `contains` and `overrides` rows against the
+lane's own oracle modules over the WHOLE population (25,417 rows at the start of this pass) and exited
+**1** with **79 disagreements**. Every one was the ORACLE, and both were stale against contracts the
+analyzer already documents:
+
+| site | stale rule | measured |
+| --- | --- | --- |
+| `script/m14/oracles/rust-overrides.ts` | "the trait must be declared IN THIS FILE" — superseded 2026-10-19 (Lead §21.11/task-9: a foreign trait impl IS an override at 0.85, `reasonCode: cross-file-trait-signature`); and a path-prefixed trait (`impl serde::Serialize for X`) was refused rather than read by its LEAF; and the impl's own GENERIC PARAMETER was accepted as an implementing type | 40 analyzer rows with no oracle row + 23 more after the first repair |
+| `script/m14/oracles/rust-contains.ts` | a blank member name (`const _: u32 = 0`) was emitted as a contained name | 1 TRUTH-ONLY `contains _` row |
+| **the analyzer** | `contains X -> X` for a member whose name equals its owner's (`enum Packages { Packages(Vec<Package>) }`) — indistinguishable from a cycle, and refused by the lane's own contains check | 3 rows, now refused and counted as `contains:self_named_member` |
+
+After the repairs: **0 analyzer rows with no oracle row, 0 oracle rows with no analyzer edge, over all
+2,532 files** — "the analyzer and the lane's contains/overrides oracles agree on every file, in both
+directions". Three further script defects were found on the way:
+
+* `script/m14/rust-extended-types-census.ts` hard-coded `path.resolve(process.cwd(), ".corpus")`, so a
+  run with `BB_CORPUS_ROOT` set still counted the in-repo checkout: **MEASURED `122 files, 1 repos`
+  against a population of 2,532 across 9**, while the declaration it backs refuses any population that
+  does not match the arm's. It now resolves the corpus root the way every other instrument does, and
+  the regenerated census agrees with the arm (2,532/2,532, 9 repos, `filesRead == admitted`).
+* `script/m14/verify-rust-ontology-residual.ts` defaulted its corpus root to the LITERAL string
+  `"<corpus-root>/bb_tests/repositories"` — a path no box has, so its documented default failed with
+  `ENOENT` before it measured anything.
+* `script/m14/verify-rust-contains.ts` asserted that a function does NOT own a nested `static`, which
+  is the OPPOSITE of RUST-D17 (a function-local `const`/`static` is a declaration with a type, an
+  initializer and a line, owned by the enclosing function; measured 43 + 22 sites). That single check
+  had kept the instrument's exit code red for a correct emission, which trains a reader to ignore it.
+  It now asserts RUST-D17 and adds the `let` negative control (M11.11: a local binding declares
+  nothing).
+
+### 9.6.5 What this pass deliberately did NOT do
+
+* **The `std`-rooted LEAF target class stays unresolved** (`std::fmt::Formatter` → `Formatter`, the
+  largest remaining `references` bucket). The honest statement — "the written path's root is a system
+  crate" — would need a claim kind the arbiter does not have (`namespaceMatchOf` reads the TARGET's
+  root, and a leaf has none). Widening the arbiter's claim vocabulary is a Lead decision, not a lane
+  edit; the class is priced here instead (880 `references` unresolved, ~500 of them this shape).
+* **No receiver-type inference** for the 27,597 unresolved `calls` rows: unchanged from §6.1, and the
+  reason is still that a fabricated receiver type is the `arbitraryTwin` failure the indexer measures
+  ~75% wrong.
+* **No claim on the self-circular `self::`/`super::` one-segment case** (§9.6.1's RUST-D39 refuses it
+  by construction: the file claim would name the importing file).
+
+### 9.6.6 The evidence this pass leaves on disk
+
+| artifact | what it proves |
+| --- | --- |
+| `validation/m14/measurements/rust-arm-2026-11-27-late-pass.log` | the whole arm, verbatim: 2,532/2,532, 9 repos, TABLE 1, closure, `extFAIL 0` |
+| `validation/m14/measurements/rust-manifest-ast-verify-2026-11-27-late.txt` | the analyzer's TOML reader equals the served grammar over 746 manifests |
+| `validation/m14/measurements/rust-manifest-dotted-keys-2026-11-27.txt` | that same control FAILING against the pre-fix reader, and the population effect |
+| `validation/m14/measurements/rust-claim-census-2026-11-27-late.txt` | every claim re-checked by the arbiter's own verifiers, C1–C5 |
+| `validation/m14/measurements/rust-lane-mutants-2026-11-27-late.txt` | 11/11 mutants caught, 0 survivors |
+| `validation/m14/measurements/rust-extended-census.json` | regenerated construct census over 2,532/2,532 files (16,195 outer attribute sites, 11,176 derive args, 431 `use_as_clause` / 132 `as _`, 1,898 file modules, 3 `include!` literals) |
+| `validation/m14/measurements/rust-symbol-census.json` | regenerated symbol/edge/refusal census: 40,492 symbols, 328,366 relationships, 2,247 named refusals — the SAME edge count the arm reports |
+| `validation/m14/instruments/rust/incoming-declaration.json` | rebuilt from that arm and that census: 14/14 types close exactly, population and corpus root read from the arm's own log |
+| `validation/m12/results/rust-differential.json` | regenerated: precision 1.000, recall 1.000, 119 facts, 0 FP / 0 FN |
+
 ## 6. Known residual — the honest list (2026-11-27)
+
+**Numbers below are the FINAL-REVIEW arm's; §9.6 carries the late pass's** (`calls` 27,597,
+`references` 880, `imports` 1,233, `decorates` 387, `mixes_in` 2). The CLASSES are unchanged except
+where noted, and each is still a decision rather than an oversight.
 
 1. **`calls` 28,813 unresolved = 87% of the wall, and it is ONE class.** A method call's leaf names a
    member of a receiver whose type a per-file analyzer cannot know (`metadata.qualified` carries the
@@ -380,11 +537,16 @@ stale sample artifact and a fleet-wide convention respectively.
 7. **`renders` is implemented and corpus-unexercised**: 0 render-macro invocations over the admitted
    population, pinned by fixtures and two mutants, with an oracle that now applies the analyzer's own
    spelling rule.
-8. **`imports` 1,648 unresolved**: single-segment `std` (a legal project module name — refused on
-   purpose), a crate the file's manifest does not declare (`flate2` in cargo's test-fixture crates),
-   a `super::` path inside an inline `mod` (the edge does not carry the module path), and
-   `#[target.'cfg(…)'.dependencies]`-only dependencies, which the arbiter's manifest reader does not
-   read either (a claim it cannot check would be `ext?`, not a pass).
+8. **`imports` 1,233 unresolved in the late pass** (§9.6). Three of the classes this paragraph used
+   to list are CLOSED: a `super::` path inside an inline `mod` is claimed through the module mount
+   (RUST-D39), `#[target.'cfg(…)'.dependencies]`-only dependencies are read by BOTH readers
+   (RUST-D35), and a workspace-inherited dependency (`anyhow.workspace = true`) is no longer
+   invisible to either. What remains, measured over the last arm's dump: a `crate::` path from a
+   BINARY target whose module lives in the library crate (`crate::command_prelude`, 39 rows — the
+   edge does not say which crate root the file belongs to), a path into a workspace member whose
+   module file does not exist (`cargo_util_terminal::report`, 37 rows — the crate declares
+   `lib.rs`/`shell.rs`/`style.rs`), single-segment `std`, a crate the file's manifest does not
+   declare, and the self-circular `super`/`self` one-segment case (RUST-D39's own refusal).
 
 ## 7. Provenance of every number on this page
 

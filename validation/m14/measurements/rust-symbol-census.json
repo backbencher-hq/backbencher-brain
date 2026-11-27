@@ -12,7 +12,7 @@
   },
   "totals": {
     "symbols": 40492,
-    "relationships": 326092,
+    "relationships": 328366,
     "filesWithErrors": 525,
     "macroArgumentReads": 2326
   },
@@ -42,10 +42,10 @@
     "uses": 28323,
     "calls": 180486,
     "instantiates": 6149,
-    "contains": 22507,
-    "references": 38680,
-    "imports": 11813,
-    "exports": 6185,
+    "contains": 22503,
+    "references": 39278,
+    "imports": 13495,
+    "exports": 6183,
     "implements": 1901,
     "overrides": 2910,
     "extends": 29,
@@ -70,17 +70,17 @@
       "0.8": 6149
     },
     "contains": {
-      "1": 22507
+      "1": 22503
     },
     "references": {
-      "0.9": 38646,
-      "(none)": 34
+      "0.9": 39249,
+      "(none)": 29
     },
     "imports": {
-      "1": 11813
+      "1": 13495
     },
     "exports": {
-      "1": 6185
+      "1": 6183
     },
     "implements": {
       "1": 1901
@@ -113,17 +113,17 @@
       "usage_contextual": 6149
     },
     "contains": {
-      "structural": 22507
+      "structural": 22503
     },
     "references": {
-      "import_based": 38646,
-      "reference_qualified": 34
+      "import_based": 39249,
+      "reference_qualified": 29
     },
     "imports": {
-      "import_based": 11813
+      "import_based": 13495
     },
     "exports": {
-      "structural": 6185
+      "structural": 6183
     },
     "implements": {
       "structural": 1901
@@ -144,10 +144,12 @@
     "calls:macro_invocation": 475,
     "uses:identifier_read": 1223,
     "decorates:unnamed_declaration": 265,
+    "contains:self_named_member": 4,
     "calls:call_expression": 63,
     "uses:field_expression": 9,
+    "references:keyword_bound_subject": 5,
     "part_of:include_non_literal": 1
   },
-  "refusedTotal": 2238,
+  "refusedTotal": 2247,
   "note": "Counts are of what RealRustAnalyzer.analyze emits over the admitted population. They are not a claim about correctness — the differential and the fixtures carry that."
 }

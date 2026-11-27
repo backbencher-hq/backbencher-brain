@@ -38,13 +38,19 @@
  */
 import { readFileSync, readdirSync, statSync } from "node:fs"
 import * as path from "node:path"
+import { resolveCorpusRoot } from "../lib/corpus-root"
 import { execFileSync } from "node:child_process"
 import { ASTEngine } from "../../src/ast/engine"
 import { deriveRustContainsTruth } from "./oracles/rust-contains"
 import { deriveRustOverridesTruth } from "./oracles/rust-overrides"
 
 const ROOT = path.resolve((import.meta as any).dirname ?? path.dirname(process.argv[1] ?? "."), "..", "..")
-const CR = process.env.BB_CORPUS_ROOT ?? "<corpus-root>/bb_tests/repositories"
+// CORRECTED 2026-11-27: the fallback was the LITERAL string "<corpus-root>/bb_tests/repositories",
+// which is not a path any box has — so this verifier could only ever run with BB_CORPUS_ROOT set,
+// and its documented default failed with ENOENT before it measured anything. `resolveCorpusRoot`
+// is the repository's one resolution order (env var first), the same call the lane's other
+// instruments make.
+const CR = resolveCorpusRoot(process.cwd()) ?? process.env.BB_CORPUS_ROOT ?? ""
 const REPOS = process.argv.slice(2).filter((a) => !a.startsWith("-"))
 const MAX_BYTES = 512 * 1024
 
