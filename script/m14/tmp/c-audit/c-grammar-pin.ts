@@ -34,7 +34,10 @@ const require = createRequire(import.meta.url)
 
 const ROOT = path.resolve((import.meta as any).dirname, "..", "..", "..", "..")
 const OUT = path.join(ROOT, "validation/m14/results/archive/c-grammar-pin.json")
-const ART = "/home/sano/ishaq/bb_tests/c/grammar"
+// The pristine and rebuilt wasms the pin was made from live beside this lane's fixtures
+// (validation/m14/fixtures/c/grammar, with a SHA256SUMS.txt). Overridable because the A/B
+// survived the network copy disappearing; a path that only exists on one machine is not evidence.
+const ART = process.env.BB_C_GRAMMAR_ART ?? path.join(ROOT, "validation/m14/fixtures/c/grammar")
 
 const pins: any = await import(path.join(ROOT, "script/m14/verify-grammar-pins.ts"))
 const wts: any = await import(path.join(ROOT, "node_modules/web-tree-sitter/tree-sitter.js"))

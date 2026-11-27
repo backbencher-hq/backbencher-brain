@@ -41,7 +41,7 @@ const REPOS = argOf(
   .map((s) => s.trim())
   .filter(Boolean)
 const LIMIT = Number(argOf("limit", "900"))
-const CORPUS_ROOT = process.env.BB_CORPUS_ROOT ?? "/home/sano/ishaq/bb_tests/repositories"
+const CORPUS_ROOT = process.env.BB_CORPUS_ROOT ?? path.join(ROOT, ".corpus")
 const OUT = path.join(ROOT, "validation/m12/results/c-line-audit.json")
 
 const wts: any = await import(path.join(ROOT, "node_modules/web-tree-sitter/tree-sitter.js"))

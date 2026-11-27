@@ -1722,6 +1722,18 @@ export class RealCAnalyzer implements ASTEngine.LanguageAnalyzer {
     unreadable: boolean
   }> = new Map()
   private enumConstantValues: Map<string, number> = new Map()
+  /**
+   * FUNCTION-LOCAL TYPES BY BARE TAG -> the qualified names they were published under.
+   *
+   * #961 and D5 publish a function-local type as `<function>.<tag>` (`cmpp_dx_f_at.ops`), because
+   * the bare tag does not survive the corpus (3 of 20 collide with a file-scope type). Every USE of
+   * that tag inside the same function is still spelled `ops` in the source while the symbol is
+   * `cmpp_dx_f_at.ops`, so a `references` edge keyed on the bare spelling resolves to nothing. The
+   * map is per file, keyed on the tag, holding the SET of qualified names: a tag with exactly one
+   * qualified name uses it, and a tag that two functions both declare stays BARE (an unresolved row
+   * is honest; guessing which function's type a use means is not).
+   */
+  private localTypeNames: Map<string, Set<string>> = new Map()
 
   analyze(rootNode: Node, content: string, filePath: string): ASTEngine.ParseResult {
     // 1. ISOLATED STATE (Thread-Safe)
@@ -1732,6 +1744,9 @@ export class RealCAnalyzer implements ASTEngine.LanguageAnalyzer {
     // declarations (probe: file-A glue@0/14 suppresses file-B clean@24).
     // Fresh instances (engine per-file path) were never affected.
     this.cgd19HeaderIdx.clear()
+    // D5: the same hygiene for the function-local type map — a reused instance must not answer for
+    // the previous file's tags.
+    this.localTypeNames.clear()
     // #907 round 2: same per-file hygiene for the recovered-definition name
     // offsets — a reused instance must not carry file A's name offsets into
     // file B's identifier dispatch.
@@ -3600,6 +3615,41 @@ export class RealCAnalyzer implements ASTEngine.LanguageAnalyzer {
         const resolvesAsType =
           this.isTypePositionIdentifier(node) &&
           this.isResolvableUseTarget(text, "type_identifier", symbols, globalVars, structs, unions, enums, declaredTypes, declaredNames)
+        // D2 (#983's OTHER side): A TYPE NAMED IN A DECLARATION IS A TYPE, whether or not THIS FILE
+        // declares it.
+        //
+        // The emission gate below requires `isResolvableUseTarget`, which asks "is this name declared
+        // IN THIS FILE". For a type that is the wrong question, and C answers it in the language:
+        // there is NO implicit type declaration (6.2.1 / 6.7.2), so `OtherType *p` cannot compile
+        // unless `OtherType` is declared in the translation unit — in this file or in a header it
+        // includes. A silent edge here is therefore not caution, it is a missing fact about the
+        // commonest construct in the language.
+        //
+        // MEASURED over 60 sqlite `.c` files against the project's own key space (instrument:
+        // `script/m14/c-resolution-census.ts`, artifact
+        // `validation/m14/fixtures/c/measurements/c-resolution-census-sqlite-baseline.json`):
+        //
+        //   type_identifier occurrences   file-local 5,772 · project(cross-file) 2,560 · other 2,251
+        //   `references` edges emitted    5,553
+        //
+        // so the lane published a reference for every type it could SEE and nothing for the ones it
+        // could not — roughly half of the language's type usage, and `parseFile` on a file that only
+        // does `#include "other.h"` then `void f(OtherType *p)` produced NO reference at all.
+        //
+        // WHY THIS IS NOT THE DANGLING-EDGE CLASS #983 REFUSED. #983 measured LOCAL VARIABLES and
+        // PARAMETERS (99.95% of those names name no symbol anywhere), which are not declarations in
+        // any namespace. A `type_identifier` is the GRAMMAR's own type position: tree-sitter emits it
+        // where a type specifier is expected, so the row is a type USE by construction. The target
+        // still has to answer — and where the declaration is a system header rather than a project
+        // header it may not, which is `unresolved` in exactly the sense the vocabulary uses and is
+        // measured per corpus rather than absorbed.
+        //
+        // NOT for a plain `identifier`: that node type is the ambiguous one (a value read, a macro
+        // use, a recovery fragment), and CGD12's re-route already handles the positions where a
+        // plain identifier stands in a type slot.
+        const typeDeclaredOutsideFile =
+          node.type === "type_identifier" &&
+          !this.isResolvableUseTarget(text, "type_identifier", symbols, globalVars, structs, unions, enums, declaredTypes, declaredNames)
 
         if (
           text &&
@@ -3744,7 +3794,7 @@ export class RealCAnalyzer implements ASTEngine.LanguageAnalyzer {
           // C_KEYWORDS filter above covers function NAMES only, which is exactly
           // what its comment predicted ("each seeding a bogus `uses` edge").
           !C_KEYWORDS.has(text) &&
-          (this.isResolvableUseTarget(text, node.type, symbols, globalVars, structs, unions, enums, declaredTypes, declaredNames) || resolvesAsType) &&
+          (this.isResolvableUseTarget(text, node.type, symbols, globalVars, structs, unions, enums, declaredTypes, declaredNames) || resolvesAsType || typeDeclaredOutsideFile) &&
           // CGD33 (M37 #601, measured jimsh0.c ×101 / libcmpp.c ×86): a
           // plain `identifier` that resolves ONLY as a TYPE declaration
           // (struct/union/enum tag or typedef alias — type maps, declaredTypes,
@@ -3770,6 +3820,7 @@ export class RealCAnalyzer implements ASTEngine.LanguageAnalyzer {
           // member) is a USES edge — never both for the same pair.
           const isTypeNode =
             resolvesAsType ||
+            typeDeclaredOutsideFile ||
             inArray(
               ["type_identifier", "struct_specifier", "union_specifier", "enum_specifier"],
               node.type,
@@ -3780,12 +3831,19 @@ export class RealCAnalyzer implements ASTEngine.LanguageAnalyzer {
           // one dedup key or the "one edge per pair" contract is unenforced
           // between them (that mismatch was measured as 2,369 duplicate field
           // reads in redis alone).
-          const relKey = `${sourceScope}::${isTypeNode ? "ref" : "uses"}::${text}`
+          // D5: a USE of a FUNCTION-LOCAL type is spelled with the BARE tag while the symbol is
+          // `<function>.<tag>`, so the target is the qualified name when this file publishes exactly
+          // one (`uniqueLocalTypeName`). Without it every such reference is a resolved-looking edge
+          // to a name no symbol carries.
+          const emitTarget = isTypeNode
+            ? (this.uniqueLocalTypeName(text, scopeManager.getCurrentFunctionName()) ?? text)
+            : text
+          const relKey = `${sourceScope}::${isTypeNode ? "ref" : "uses"}::${emitTarget}`
           if (!emittedUseRelationships.has(relKey)) {
             emittedUseRelationships.add(relKey)
             relationships.push({
               source: sourceScope,
-              target: text,
+              target: emitTarget,
               type: isTypeNode ? ASTEngine.RelationshipType.References : ASTEngine.RelationshipType.Uses,
               confidence: isTypeNode ? 0.8 : 1.0,
               // M59.A7: the identifier node the name came from — a type
@@ -3798,7 +3856,30 @@ export class RealCAnalyzer implements ASTEngine.LanguageAnalyzer {
               // another header is not in that set -- which is why the confidence is
               // below 1.0 and why the reason is recorded rather than assumed.
               metadata: isTypeNode
-                ? { relationshipType: "type_reference", nodeType: node.type, reasonCode: "type-position-or-in-file-type" }
+                ? {
+                    relationshipType: "type_reference",
+                    nodeType: node.type,
+                    // The reason names WHICH warrant the edge has: a type this file declares, or a
+                    // type the grammar placed in type position whose declaration is elsewhere (D2).
+                    // Both are `references`; only the second can fail to resolve, and that is the
+                    // census's `unresolved` column, not a claim hidden in a confidence number.
+                    reasonCode: typeDeclaredOutsideFile && !resolvesAsType
+                      ? "type-position-declaration-outside-this-file"
+                      : "type-position-or-in-file-type",
+                    // THE SAME EXTERNAL CHANNEL THE `calls` BRANCH USES, on the fewer rows that need
+                    // it: a type whose declaration is outside this file AND whose name belongs to the
+                    // C standard library (`size_t`, `FILE`, `va_list`, `int32_t`, …) is the library's
+                    // name, not a project's — 72 `va_list` rows and a large share of the `size_t`
+                    // rows on the sqlite stride are exactly this class. Emitted ONLY where the file
+                    // does not declare the name, so a project typedef can never be excused.
+                    ...(typeDeclaredOutsideFile && !resolvesAsType && ISO_C_LIBRARY_NAMES.has(text)
+                      ? {
+                          isExternal: true,
+                          externalEvidence: "iso-c-standard-library-name",
+                          ...(ISO_C_STDLIB_CITATION_ROOTS.has(text) ? { languageNamespace: [text] } : {}),
+                        }
+                      : {}),
+                  }
                 : { relationshipType: "identifier_usage", nodeType: node.type, reasonCode: "value-identifier-in-file-declared" },
             })
           }
@@ -4619,6 +4700,15 @@ private isAttributeInternalCall(callNode: Node, fnNode: Node): boolean {
       // (the JVM/web families' import_based tier, T1 bug class) — the same
       // class the old references+isImport path was given explicitly below.
       if (t === "imports") { md.evidenceClass = "import_based"; continue }
+      // THE `part_of` ARM, which this table did not have. The cpp lane ruled the same row
+      // `structural` in M65 (`docs/analyzers/cpp.md`: "360 of 360 `part_of` rows carry `structural`,
+      // 0 carry `usage_contextual`") because the row is read off a NAMED grammar node and its kind
+      // is decided by the WRITTEN FORM (`"x.h"` vs `<x.h>`) — structure, not usage inference. This
+      // lane emits `part_of` from the same `preproc_include` construct and had no arm, so every C
+      // row fell through to the default `usage_contextual` while the fixture assertion was on the
+      // relationship, not the tier. Measured: every `part_of` row on the sqlite stride carried
+      // `usage_contextual` before this line.
+      if (t === "part_of") { md.evidenceClass = "structural"; continue }
       if (t === "references") {
         md.evidenceClass =
           md.includeDependency || md.isImport ? "import_based"
@@ -4876,6 +4966,12 @@ private isAttributeInternalCall(callNode: Node, fnNode: Node): boolean {
     // definition site — skip it to avoid phantom duplicates; the definition
     // with a body emits the symbol once.
     if (!node.childForFieldName("body")) return
+    // D5's mapping, recorded HERE and not at the qualification above, because the qualification runs
+    // for a USE as well as a definition: a bodyless `struct S s;` inside `g` passes the same test and
+    // would record `S -> g`, which then rewrote the very reference that names the tag. Measured by an
+    // A/B against HEAD: `references g -> S` became `references g -> g`. A declaration site is the
+    // only place a type symbol exists, so it is the only place a mapping may be recorded.
+    this.recordLocalTypeName(this.specifierOwnName(node), structName)
     const isPacked = this.isPacked(node)
 
     const fields: any[] = []
@@ -5258,6 +5354,20 @@ private isAttributeInternalCall(callNode: Node, fnNode: Node): boolean {
     is64Bit: boolean,
     isLLP64: boolean,
   ) {
+    // A SPECIFIER WITHOUT A BODY DECLARES NOTHING HERE, and the struct path has said so since
+    // CGD20 (`extractStruct`: "A struct_specifier without a body is a forward/reference
+    // declaration …"). The union path never got the guard, so every USE of a union tag published
+    // a second declaration of it:
+    //
+    //   union U { int a; float b; };      ->  type U   (the definition, with its layout)
+    //   void m(void) { union U u; }       ->  type U   at the USE line, memorySize 0 / align 1
+    //
+    // Measured at HEAD 505c47f3c over the lane's corpora (proxy: a bodyless union symbol whose tag
+    // has a body in the same file): jq 5, redis 2, sqlite 1, zig 0. The count is small; what makes
+    // it a defect is that the row is a DECLARATION in the resolution key space — a tag used in five
+    // files reads as six declarations — and the layout payload beside it is a number nobody
+    // computed.
+    if (!node.childForFieldName("body")) return
     // #951: as `extractStruct`, an inline aggregate member takes the MEMBER PATH.
     //
     // The first attempt at this landed in the analyze() DISPATCH rather than here,
@@ -5282,8 +5392,14 @@ private isAttributeInternalCall(callNode: Node, fnNode: Node): boolean {
     // The inline-aggregate test mirrors the struct path: an inline union that is a MEMBER
     // already has its correct owner path from `inlineAggregateOwnerName` (#951's `S.val`),
     // and taking `scope` for it would name the ENCLOSING type instead.
-    if (scope && scope !== "global" && unionName === "anonymous_union" && this.inlineAggregateOwnerName(node) === null) {
+    // O1 / D5: the gate used to be the ANONYMOUS placeholder only, so a TAGGED function-local union
+    // kept its bare tag and collided with every other `union ops`-style tag in the file — the same
+    // defect #961 fixed for structs (`lpRandomEntries.pick`) and D5 fixed for enums. The test is now
+    // the struct path's: not global, and not an inline aggregate member (which #951 already named).
+    if (scope && scope !== "global" && this.inlineAggregateOwnerName(node) === null) {
+      const tag = this.specifierOwnName(node)
       unionName = scope
+      this.recordLocalTypeName(tag, unionName)
     }
 
     const fields: any[] = []
@@ -5557,6 +5673,13 @@ private isAttributeInternalCall(callNode: Node, fnNode: Node): boolean {
     isConditional: boolean,
     macroDefOffsets: Map<string, { at: number; kind: "object" | "function" }>,
   ) {
+    // A SPECIFIER WITHOUT A BODY DECLARES NOTHING HERE — the same rule the struct path has carried
+    // since CGD20, and the reason is measured rather than stylistic: `enum ops op = op_none;` at
+    // `sqlite/ext/wasm/libcmpp.c:11694` published a SECOND `enum ops` symbol (values []) at the USE
+    // line, so the three distinct function-local `enum ops` types in that file produced SIX symbols.
+    // An enum tag in a declaration is a REFERENCE to a type; the type is declared where the
+    // enumerator list is, and only that site may mint the symbol.
+    if (!node.childForFieldName("body")) return
     const nameNode = node.childForFieldName("name")
     let enumName = nameNode && nameNode.text.trim() ? nameNode.text : "anonymous_enum"
     // Anonymous `typedef enum { ... } Name;` — name the enum from the typedef
@@ -5606,6 +5729,31 @@ private isAttributeInternalCall(callNode: Node, fnNode: Node): boolean {
     // resolves to nothing. A named local enum is left alone -- the qualifier is only
     // needed where the source has no name to carry the identity.
     if (scope && scope !== "global" && enumName === "anonymous_enum") enumName = scope
+    // O1 / D5: A TAGGED FUNCTION-LOCAL ENUM IS QUALIFIED TOO, and the omission was the reason O1
+    // survived #961. C keeps a block-scope TAG invisible outside its block (6.2.1p4), which is why
+    // three functions in one file may each declare a DIFFERENT `enum ops` and all three be correct:
+    //
+    //   sqlite/ext/wasm/libcmpp.c:11691  enum ops { op_none, op_set, op_push, op_pop, op_heredoc };
+    //   sqlite/ext/wasm/libcmpp.c:11937  enum ops { op_set, op_push, op_pop };
+    //   sqlite/ext/wasm/libcmpp.c:12082  enum ops { op_none, op_set, op_push, op_pop };
+    //
+    // Measured before this line: 12 `contains` edges under the ONE owner `ops` and three symbol
+    // rows named `ops` (six, before a bodyless specifier stopped publishing a declaration at all),
+    // so a consumer reading `ops` got members of three unrelated types. The doc recorded this as
+    // O1 and left it open because "it renames every local-type owner in the corpus" -- but the
+    // STRUCT path has qualified a tagged local type since #961 (`lpRandomEntries.pick`), and enum
+    // was the only one of the three aggregate kinds still gated on the ANONYMOUS placeholder.
+    //
+    // The name is `scope` + the tag, because -- unlike the struct and union paths -- an
+    // `enum_specifier` pushes no scope of its own (`analyze` pushes Struct and Union scopes for a
+    // body and has no Enum arm), so `scope` here is the enclosing FUNCTION, not a path ending in
+    // the tag. Guarded on `inlineAggregateOwnerName === null` so the #986 member path above (which
+    // already named an inline enum `U.first`) is never prefixed a second time.
+    else if (scope && scope !== "global" && this.inlineAggregateOwnerName(node) === null) {
+      const tag = enumName
+      enumName = `${scope}.${enumName}`
+      this.recordLocalTypeName(tag, enumName)
+    }
     enums[enumName] = true
 
     const values: string[] = []
@@ -5633,22 +5781,31 @@ private isAttributeInternalCall(callNode: Node, fnNode: Node): boolean {
       // condition" — the struct path records `isConditional` on the member instead of dropping
       // it); the enum path simply did not have it. Order is preserved (pre-order, direct
       // enumerators and arms interleaved as written), so value tracking is unchanged.
-      const enumerators: Node[] = []
+      // EACH ENUMERATOR CARRIES ITS OWN CONDITIONALITY. #994 made the arms reachable, and the flag
+      // was still read from the WALK's state at the enum node — so an enumerator inside `#else`
+      // arrived as `isConditional: false` while its `#ifdef` sibling arrived `true`. jq
+      // `src/jv_dtoa.c:1630-1643` declares `emin` in BOTH arms, and the lane's own P8 property
+      // convicted the payload for it: "gethex_params.emin emitted 2x and 2 of them are
+      // UNCONDITIONAL". P8 is right and the flag was wrong — one repeated member name in one owner
+      // is legal C only ACROSS preprocessor arms.
+      const enumerators: Array<{ n: Node; inArm: boolean }> = []
       {
-        const gather = (holder: Node): void => {
+        const gather = (holder: Node, inArm: boolean): void => {
           for (let i = 0; i < holder.namedChildCount; i++) {
             const c = holder.namedChild(i)
             if (!c) continue
-            if (c.type === "enumerator") enumerators.push(c)
+            if (c.type === "enumerator") enumerators.push({ n: c, inArm })
             else if (
               c.type === "preproc_if" || c.type === "preproc_ifdef" ||
               c.type === "preproc_else" || c.type === "preproc_elif"
-            ) gather(c)
+            ) gather(c, true)
           }
         }
-        gather(listNode)
+        gather(listNode, false)
       }
-      for (const enumerator of enumerators) {
+      for (const entry of enumerators) {
+        const enumerator = entry.n
+        const enumeratorConditional = isConditional || entry.inArm
         if (enumerator && !macroArgumentEnumerators.has(enumerator.startIndex)) {
           const enumNameNode = enumerator.childForFieldName("name") || enumerator.namedChild(0)
           // #931 SHADOWING: this local is `memberName`, NOT `enumName`. Naming it
@@ -5712,7 +5869,7 @@ private isAttributeInternalCall(callNode: Node, fnNode: Node): boolean {
               ownerName: enumName,
               ownerKind: ASTEngine.SymbolKind.Enum,
               visibility: "public",
-              metadata: { isEnumValue: true, cSpecific: true, isConditional, nameLine: this.nodeLine(enumNameNode) },
+              metadata: { isEnumValue: true, cSpecific: true, isConditional: enumeratorConditional, nameLine: this.nodeLine(enumNameNode) },
             })
           }
         }
@@ -7376,6 +7533,39 @@ private isAttributeInternalCall(callNode: Node, fnNode: Node): boolean {
    * `?? kids[0]` keeps the old behaviour exactly when EVERY child is damaged, so a file
    * that is nothing but ERROR still yields whatever it yielded before.
    */
+  /**
+   * THE QUALIFIED NAME OF A FUNCTION-LOCAL TYPE, from its bare tag, when exactly one qualified name
+   * exists in this file. Null means "use the text as written" — either the tag is file-scope, or two
+   * functions declare it and the use cannot be attributed (a bare, unresolved target is the honest
+   * answer there, not a coin flip).
+   */
+  private uniqueLocalTypeName(tag: string, functionName: string | null): string | null {
+    const set = this.localTypeNames.get(tag)
+    if (!set || !functionName) return null
+    // SCOPED BY THE FUNCTION, not by the file. C keeps a block-scope tag invisible outside its block
+    // (6.2.1p4), so inside `beta` the name `ops` can only mean beta's own enum even when `alpha`
+    // declared a different `ops` — and a file-wide uniqueness test made the SAME construct resolve in
+    // `alpha` and dangle in `beta` purely by walk order, which is the order-dependence the lane
+    // registers as a defect class (CGD41). Two local types with one tag inside one function cannot
+    // both be visible at the use, so a hit here is unambiguous by construction; if the file somehow
+    // produced two, the answer is null (bare target) rather than a coin flip.
+    let hit: string | null = null
+    for (const q of set) {
+      if (q !== `${functionName}.${tag}` && !q.startsWith(`${functionName}.`)) continue
+      if (hit !== null) return null
+      hit = q
+    }
+    return hit
+  }
+
+  /** Record that a function-local type published under `qualified` came from the tag `tag`. */
+  private recordLocalTypeName(tag: string, qualified: string): void {
+    if (!tag || !qualified || tag === qualified) return
+    const set = this.localTypeNames.get(tag)
+    if (set) set.add(qualified)
+    else this.localTypeNames.set(tag, new Set([qualified]))
+  }
+
   private firstCleanNamedChild(node: Node | null): Node | null {
     if (!node) return null
     const kids = (node.namedChildren ?? []).filter((k: Node | null): k is Node => !!k)
@@ -8422,7 +8612,7 @@ private isAttributeInternalCall(callNode: Node, fnNode: Node): boolean {
     declaredTypes: Set<string>,
     declaredNames?: Set<string>,
   ): boolean {
-    if (globalVars[name] || declaredNames?.has(name)) return false
+    if (globalVars[name]) return false
     const VALUE_KINDS = new Set([
       ASTEngine.SymbolKind.Variable,
       ASTEngine.SymbolKind.Constant,
@@ -8452,7 +8642,28 @@ private isAttributeInternalCall(callNode: Node, fnNode: Node): boolean {
       }
     }
     if (hasValueSymbol) return false
-    return !!structs[name] || !!unions[name] || !!enums[name] || hasTypeSymbol || declaredTypes.has(name)
+    // O3 (D7) — A NAME WITH TYPE EVIDENCE NEEDS A **VALUE SYMBOL** TO BE A VALUE, not a pre-pass
+    // membership. `declaredNames` is the CGD26 pre-pass, and it is filled from any declarator-shaped
+    // identifier — which includes the ALIAS of a `typedef`, because a typedef declarator looks
+    // exactly like a declaration. Short-circuiting on it therefore defeated CGD33 for every typedef
+    // name in the file, and the measured consequence is a pair carrying BOTH labels:
+    //
+    //   uses global -> cmpp_size_t        @libcmpp.c:5543  (a type read as a value)
+    //   references global -> cmpp_size_t  @libcmpp.c:235   (the typedef)
+    //
+    // The line behind the first row is `CMPP__EXPORT(bool, cmpp_chomp)(... , cmpp_size_t * n){` —
+    // a macro-wrapped heading whose recovery leaves the type token as a plain `identifier`.
+    //
+    // THE ORDER-INDEPENDENCE ROLE IS NOT LOST: it only matters for VALUE declarations (a static
+    // initialiser reading a function defined below it, a macro read above its `#define`), and every
+    // value declaration mints a VALUE-kind symbol, so `hasValueSymbol` answers those names
+    // directly. What is withdrawn is exactly the case where the NAME IS ALSO A TYPE — and C's
+    // answer to that is a namespace question: `struct stat stat;` is legal, and there the Variable
+    // symbol exists too, so the value read keeps its edge.
+    const hasTypeEvidence = !!structs[name] || !!unions[name] || !!enums[name] || hasTypeSymbol || declaredTypes.has(name)
+    if (!hasTypeEvidence) return false
+    void declaredNames
+    return true
   }
 
   private isResolvableUseTarget(

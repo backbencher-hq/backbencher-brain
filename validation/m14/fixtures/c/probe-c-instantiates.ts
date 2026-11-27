@@ -21,7 +21,8 @@ import { readdirSync, readFileSync, statSync } from "node:fs"
 import * as path from "node:path"
 import { ASTEngine } from "../../../../src/ast/engine"
 
-const CR = process.env.BB_CORPUS_ROOT ?? "/home/ishaq2321/bb_tests/repositories"
+const ROOT = path.resolve(import.meta.dirname ?? ".", "..", "..", "..")
+const CR = process.env.BB_CORPUS_ROOT ?? path.join(ROOT, ".corpus")
 const SIZE_CAP = 1024 * 1024
 const CAP = Number(process.env.CAP ?? "400")  // 0 = the WHOLE admitted .c population
 

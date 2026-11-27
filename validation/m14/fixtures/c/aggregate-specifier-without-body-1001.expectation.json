@@ -1,0 +1,34 @@
+{
+  "fixtureId": "c/aggregate-specifier-without-body-1001",
+  "language": "c",
+  "authoredBeforeAnalyzerRun": false,
+  "rationale": "A SPECIFIER WITHOUT A BODY DECLARES NOTHING, and only the struct path said so. C declares a type where its members are written (6.7.2.1 / 6.7.2.2): `struct S;`, `union U;` and `enum E;` introduce the tag and declare no members, and a tag USED in a declaration (`union U u;`) is a REFERENCE to a type, not a second declaration of it. `extractStruct` has refused a bodyless specifier since CGD20; `extractUnion` and `extractEnum` pushed unconditionally, so every USE of a union or enum tag minted a PHANTOM declaration beside the real one. Measured at HEAD 505c47f3c (proxy: a bodyless enum/union symbol whose tag has a body in the same file) over the lane's corpora: jq 5 unions + 4 enums in 77 files, redis 2 + 3 in 250, sqlite 1 + 21 in 250, zig 0. Two things make it a defect rather than tidiness: (1) the phantom is a DECLARATION in the resolution key space, so a tag used in five files reads as six declarations -- free ambiguity; (2) the phantom carried a layout nobody computed (`memorySize: 0, alignment: 1`), and a forward `union UFwd;` published a TYPE symbol where `struct SFwd;` correctly published none. AUTHORED AFTER THE RUN (the rows below are the measured output of the production entry, `pool-worker.parseFile`), which is why the flag is false.",
+  "expectSymbols": [
+    { "name": "SDef", "kind": "struct", "note": "THE DECLARATION SITE, and the only one for this type" },
+    { "name": "UDef", "kind": "type", "note": "a union symbol is kind `type`, the same as at HEAD" },
+    { "name": "EDef", "kind": "enum" },
+    { "name": "gp", "kind": "variable", "note": "CONTROL: `struct SFwd *gp;` still declares the variable, whose type is the forward tag" },
+    { "name": "use_all", "kind": "function" }
+  ],
+  "expectSymbolCount": [
+    { "name": "UDef", "equals": 1, "note": "THE PINNED ROW. Before this fix `union UDef uv;` inside `use_all` minted a second `type UDef` at the use line; measured 2." },
+    { "name": "EDef", "equals": 1, "note": "THE PINNED ROW, enum half. Before: 2." },
+    { "name": "SDef", "equals": 1, "note": "CONTROL: the struct path was already 1" }
+  ],
+  "forbidSymbols": [
+    { "name": "SFwd", "kind": "struct", "note": "CONTROL: a forward struct declaration publishes no symbol (CGD20)" },
+    { "name": "UFwd", "kind": "type", "note": "THE DEFECT, forward half: a forward UNION declaration published a symbol with `memorySize: 0, alignment: 1`" },
+    { "name": "EFwd", "kind": "enum", "note": "THE DEFECT, forward half: a forward ENUM declaration published a symbol with `values: []`" }
+  ],
+  "expectRelationships": [
+    { "type": "contains", "from": "SDef", "target": "a" },
+    { "type": "contains", "from": "UDef", "target": "a" },
+    { "type": "contains", "from": "UDef", "target": "b" },
+    { "type": "contains", "from": "EDef", "target": "Q_ONE" },
+    { "type": "contains", "from": "EDef", "target": "Q_TWO" },
+    { "type": "references", "from": "use_all", "target": "SDef", "note": "CONTROL: a use of a struct tag is a reference" },
+    { "type": "references", "from": "use_all", "target": "UDef", "note": "THE POSITIVE HALF: the use is a reference to the ONE declaration, not a declaration" },
+    { "type": "references", "from": "use_all", "target": "EDef", "note": "THE POSITIVE HALF, enum" }
+  ],
+  "forbidRelationships": []
+}

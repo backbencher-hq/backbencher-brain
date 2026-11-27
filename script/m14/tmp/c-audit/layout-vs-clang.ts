@@ -51,7 +51,7 @@ const arg = (n: string, d: string) => {
 }
 const DIR = arg("dir", "/home/sano/ishaq/bb_tests/repositories/redis/src")
 const LIMIT = Number(arg("limit", "4000"))
-const CORPUS_ROOT = "/home/sano/ishaq/bb_tests/repositories"
+const CORPUS_ROOT = process.env.BB_CORPUS_ROOT ?? path.join(ROOT, ".corpus")
 const repoName = path.basename(path.dirname(DIR))
 
 const wts: any = await import(path.join(ROOT, "node_modules/web-tree-sitter/tree-sitter.js"))

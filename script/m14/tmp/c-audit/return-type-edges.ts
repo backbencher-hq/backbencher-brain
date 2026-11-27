@@ -42,7 +42,8 @@ const arg = (n: string, d: string) => {
   const i = argv.indexOf(`--${n}`)
   return i >= 0 && argv[i + 1] ? argv[i + 1] : d
 }
-const REPOS = arg("repos", "/home/sano/ishaq/bb_tests/repositories/redis/src").split(",")
+const CR = process.env.BB_CORPUS_ROOT ?? path.join(ROOT, ".corpus")
+const REPOS = arg("repos", path.join(CR, "redis/src")).split(",")
 const LIMIT = Number(arg("limit", "900"))
 
 const wts: any = await import(path.join(ROOT, "node_modules/web-tree-sitter/tree-sitter.js"))

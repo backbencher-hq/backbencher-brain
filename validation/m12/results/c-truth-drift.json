@@ -1,21 +1,23 @@
 {
  "schemaVersion": 1,
  "instrument": "script/m14/tmp/c-audit/m12-truth-drift.ts",
- "generatedAt": "2026-10-02T01:13:04.389Z",
- "commit": "7e798d35f6d1a9c40a1e6e233556831d1ca4f222",
- "purpose": "Per-row comparison of the PINNED M12 ground truth against the LIVE analyzer, on the four M12 fixtures. The M12 differential is a fixture differential, so this needs no corpus -- which is what makes it runnable at all in a checkout where the F5 harness's corpus root (/home/ishaq2321/bb_tests/repositories) does not exist.",
+ "generatedAt": "2026-11-27T04:27:07.507Z",
+ "commit": "505c47f3cd11cf00bfd0fff79e49871d075b0668",
+ "purpose": "Per-row comparison of the PINNED M12 ground truth against the LIVE analyzer, on the four M12 fixtures. The M12 differential is a fixture differential, so this needs no corpus -- which is what makes it runnable at all in a checkout where the F5 harness's corpus root (<corpus-root>/bb_tests/repositories) does not exist.",
  "why": "validation/m12/results/c-differential.json asserts passed:true at 92/92 and lists rel:Module.c:instantiates:buffer_create:malloc and rel:Module.c:references:global:stdlib.h among its TRUE POSITIVES. The analyzer emits neither: Module.c produces imports 2 / calls 6 / uses 8, with no `instantiates` (the allocator edge was deliberately removed as noise) and includes in the first-class `imports` kind since M60/#910. A row the analyzer cannot produce cannot be a true positive, so the artifact is green on something that cannot fail.",
  "totals": {
   "pinnedFacts": 92,
   "byVerdict": {
    "still-produced": 85,
-   "produced-under-another-type": 7
+   "not-produced": 3,
+   "produced-under-another-type": 4
   },
-  "unmentionedEmittedRows": 17,
+  "unmentionedEmittedRows": 23,
   "unmentionedByClass": {
-   "include edge under the first-class `imports` kind (M60/#910) -- the truth's own row is the same fact under the old `references` kind": 6,
-   "a value-less `#define` (include guard), which the truth lists as NOISE and the analyzer mints deliberately (#901: dropping it lost two real edges)": 3,
-   "a type reference the truth does not mention (a typedef declaration site, or a parameter type) -- emitted and correct": 8
+   "unclassified": 3,
+   "include edge under the first-class `imports` kind (M60/#910) -- the truth's own row is the same fact under the old `references` kind": 3,
+   "a type reference the truth does not mention (a typedef declaration site, or a parameter type) -- emitted and correct": 14,
+   "a value-less `#define` (include guard), which the truth lists as NOISE and the analyzer mints deliberately (#901: dropping it lost two real edges)": 3
   }
  },
  "rows": [
@@ -438,8 +440,8 @@
    "kind": "relationship",
    "file": "Module.c",
    "expected": "rel:Module.c:references:global:Module.h",
-   "verdict": "produced-under-another-type",
-   "actual": "rel:Module.c:imports:global:Module.h",
+   "verdict": "not-produced",
+   "actual": null,
    "pinnedEvidence": "#include \"Module.h\" local include -> include dependency reference"
   },
   {
@@ -627,8 +629,8 @@
    "kind": "relationship",
    "file": "Module.h",
    "expected": "rel:Module.h:references:global:module_config.h",
-   "verdict": "produced-under-another-type",
-   "actual": "rel:Module.h:imports:global:module_config.h",
+   "verdict": "not-produced",
+   "actual": null,
    "pinnedEvidence": "#include \"module_config.h\" local include -> include dependency reference"
   },
   {
@@ -744,8 +746,8 @@
    "kind": "relationship",
    "file": "Negative.c",
    "expected": "rel:Negative.c:references:global:module_config.h",
-   "verdict": "produced-under-another-type",
-   "actual": "rel:Negative.c:imports:global:module_config.h",
+   "verdict": "not-produced",
+   "actual": null,
    "pinnedEvidence": "#include \"module_config.h\" local include -> include dependency reference"
   },
   {
@@ -850,12 +852,32 @@
  ],
  "unmentionedEmittedRows": [
   {
-   "row": "rel:Module.c:imports:global:Module.h",
-   "classification": "include edge under the first-class `imports` kind (M60/#910) -- the truth's own row is the same fact under the old `references` kind"
+   "row": "rel:Module.c:part_of:global:Module",
+   "classification": "unclassified"
   },
   {
    "row": "rel:Module.c:imports:global:stdlib.h",
    "classification": "include edge under the first-class `imports` kind (M60/#910) -- the truth's own row is the same fact under the old `references` kind"
+  },
+  {
+   "row": "rel:Module.c:references:buffer_create:Buffer",
+   "classification": "a type reference the truth does not mention (a typedef declaration site, or a parameter type) -- emitted and correct"
+  },
+  {
+   "row": "rel:Module.c:references:buffer_destroy:Buffer",
+   "classification": "a type reference the truth does not mention (a typedef declaration site, or a parameter type) -- emitted and correct"
+  },
+  {
+   "row": "rel:Module.c:references:buffer_append:Buffer",
+   "classification": "a type reference the truth does not mention (a typedef declaration site, or a parameter type) -- emitted and correct"
+  },
+  {
+   "row": "rel:Module.c:references:point_distance:Point",
+   "classification": "a type reference the truth does not mention (a typedef declaration site, or a parameter type) -- emitted and correct"
+  },
+  {
+   "row": "rel:Module.c:references:sort_buffer:Buffer",
+   "classification": "a type reference the truth does not mention (a typedef declaration site, or a parameter type) -- emitted and correct"
   },
   {
    "row": "sym:Module.h:5:constant:MODULE_H",
@@ -866,8 +888,8 @@
    "classification": "include edge under the first-class `imports` kind (M60/#910) -- the truth's own row is the same fact under the old `references` kind"
   },
   {
-   "row": "rel:Module.h:imports:global:module_config.h",
-   "classification": "include edge under the first-class `imports` kind (M60/#910) -- the truth's own row is the same fact under the old `references` kind"
+   "row": "rel:Module.h:part_of:global:module_config",
+   "classification": "unclassified"
   },
   {
    "row": "rel:Module.h:references:global:Buffer",
@@ -894,12 +916,16 @@
    "classification": "a value-less `#define` (include guard), which the truth lists as NOISE and the analyzer mints deliberately (#901: dropping it lost two real edges)"
   },
   {
-   "row": "rel:Negative.c:imports:global:module_config.h",
-   "classification": "include edge under the first-class `imports` kind (M60/#910) -- the truth's own row is the same fact under the old `references` kind"
+   "row": "rel:Negative.c:part_of:global:module_config",
+   "classification": "unclassified"
   },
   {
    "row": "rel:Negative.c:imports:global:stdio.h",
    "classification": "include edge under the first-class `imports` kind (M60/#910) -- the truth's own row is the same fact under the old `references` kind"
+  },
+  {
+   "row": "rel:Negative.c:references:global:ForwardOnly",
+   "classification": "a type reference the truth does not mention (a typedef declaration site, or a parameter type) -- emitted and correct"
   },
   {
    "row": "rel:Negative.c:references:global:Record",

@@ -53,7 +53,8 @@ const arg = (n: string, d: string) => {
   const i = argv.indexOf(`--${n}`)
   return i >= 0 && argv[i + 1] ? argv[i + 1] : d
 }
-const DIR = arg("dir", "/home/sano/ishaq/bb_tests/repositories/redis/src")
+const CR = process.env.BB_CORPUS_ROOT ?? path.join(ROOT, ".corpus")
+const DIR = arg("dir", path.join(CR, "redis/src"))
 const MAX_FILES = Number(arg("max-files", "200"))
 const SHOW = Number(arg("show", "15"))
 /**
@@ -421,7 +422,7 @@ function clangRecords(file: string, incs: string[], defs: string[], extraDefs: s
  */
 function generatedHeaderDirs(): string[] {
   const tpl = path.join(path.resolve(DIR, ".."), "util", "git2_features.h.in")
-  const alt = "/home/sano/ishaq/bb_tests/repositories/libgit2/src/util/git2_features.h.in"
+  const alt = path.join(CR, "libgit2/src/util/git2_features.h.in")
   const src = fs.existsSync(tpl) ? tpl : fs.existsSync(alt) ? alt : null
   if (!src) return []
   let text: string

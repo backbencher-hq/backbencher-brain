@@ -1,0 +1,35 @@
+{
+  "fixtureId": "c/type-reference-outside-file-1003",
+  "language": "c",
+  "authoredBeforeAnalyzerRun": false,
+  "rationale": "A TYPE NAMED IN A DECLARATION IS A TYPE, and the lane was silent about every one it could not see declared in the file. The `references` gate required `isResolvableUseTarget` — 'is this name declared IN THIS FILE' — which is the wrong question for a type, and C answers it in the language: there is NO implicit type declaration (6.2.1 / 6.7.2), so `foreign_t *p` cannot compile unless `foreign_t` is declared in the translation unit (this file or a header it includes). Measured over 60 sqlite `.c` files against the project's own key space (`script/m14/c-resolution-census.ts`): 5,772 file-local type occurrences, 2,560 naming a project type, 2,251 naming another, against 5,553 emitted `references` edges — the lane published a reference for every type it could SEE and nothing for the rest, roughly half of the language's type usage. `parseFile` on a file that only does `#include \"other.h\"` then `void f(OtherType *p)` produced no reference at all.\\n\\nWHY THIS IS NOT #983's dangling class: #983 measured LOCAL VARIABLES and PARAMETERS, 99.95% of which name no symbol in any namespace; a `type_identifier` is the GRAMMAR's own type position, so the row is a type use by construction. Where the declaration is a system header rather than a project header the row stays `unresolved` in the vocabulary's own sense, and the census counts it per corpus rather than absorbing it. AUTHORED AFTER THE RUN (rows are the measured output of the production entry).\\n\\n`foreign_t` must never become a SYMBOL here — a declaration is not an edge — and `local_t` is the control that keeps the original reason code.",
+  "expectSymbols": [
+    { "name": "local_t", "kind": "type" },
+    { "name": "local_s", "kind": "struct" },
+    { "name": "x", "kind": "property", "ownerName": "local_s" },
+    { "name": "uses_foreign", "kind": "function" }
+  ],
+  "forbidSymbols": [
+    { "name": "foreign_t", "note": "CONTROL: a type this file does not declare must not be minted as a declaration" }
+  ],
+  "expectRelationships": [
+    {
+      "type": "references",
+      "from": "uses_foreign",
+      "target": "foreign_t",
+      "meta.reasonCode": "type-position-declaration-outside-this-file",
+      "note": "THE PINNED ROW: the type comes from a header, and the edge says so in its own metadata"
+    },
+    {
+      "type": "references",
+      "from": "uses_foreign",
+      "target": "local_t",
+      "meta.reasonCode": "type-position-or-in-file-type",
+      "note": "CONTROL: an in-file type keeps the original warrant"
+    },
+    { "type": "references", "from": "global", "target": "local_t", "note": "CONTROL: the typedef declaration site" },
+    { "type": "contains", "from": "local_s", "target": "x" },
+    { "type": "part_of", "from": "global", "target": "types", "note": "CONTROL: the quoted include is a part_of, by the written form" }
+  ],
+  "forbidRelationships": []
+}

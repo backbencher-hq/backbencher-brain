@@ -46,7 +46,7 @@ const argOf = (n: string, d: string) => {
 }
 const REPOS = argOf("repos", "curl,libgit2,redis").split(",").map((s) => s.trim()).filter(Boolean)
 const LIMIT = Number(argOf("limit", "900"))
-const CORPUS_ROOT = process.env.BB_CORPUS_ROOT ?? "/home/sano/ishaq/bb_tests/repositories"
+const CORPUS_ROOT = process.env.BB_CORPUS_ROOT ?? path.join(ROOT, ".corpus")
 const OUT = path.join(ROOT, "validation/m12/results/c-imports-audit.json")
 
 // Where a system header would live if this machine has it. Checked so that "absent

@@ -207,7 +207,14 @@ function checkProperties(Cls: any, files: Array<{ name: string; src: string }>):
         out.push({ property: "P9-known-kind", file: f.name, detail: `kind=${String(s?.kind)} name=${String(s?.name)}` })
       if (typeof s?.name !== "string" || s.name.trim() === "")
         out.push({ property: "P6-named-symbol", file: f.name, detail: `kind=${String(s?.kind)} range=${JSON.stringify(s?.range)}` })
-      if (s?.name === "unknown")
+      // P6's placeholder test is about a name the ANALYZER INVENTED because the source did not
+      // supply one, so it cannot apply to a MEMBER: a member's name is a declarator in the source.
+      // Measured counter-example, and the reason this line has a kind test at all:
+      // `sqlite/autosetup/jimsh0.c:663` reads `Jim_Obj *unknown;` -- jimsh names a member
+      // `unknown` -- and the four edges on it are TRUE. P6 reported it on every run over that
+      // corpus and the row was adjudicated a property false positive in the doc, unfixed for two
+      // waves. A member named after one of the placeholder literals is a name the SOURCE chose.
+      if (s?.name === "unknown" && !MEMBER_KINDS.has(String(s?.kind)))
         out.push({ property: "P6-named-symbol", file: f.name, detail: `placeholder name on kind=${String(s?.kind)}` })
       if (MEMBER_KINDS.has(String(s?.kind))) {
         if (!s?.ownerName)
@@ -361,8 +368,8 @@ const MUTANTS: Mutant[] = [
       "this wave: a field read `a->x` published TWO `uses` edges for one occurrence -- the field_expression's `field_access`@0.9 and its own field_identifier leaf re-read as `identifier_usage`@1.0 -- because the two branches keyed the shared dedup set differently (`::uses::` against `::use::`). One fact, two confidences, two metadata vocabularies. Measured 2,369 provable occurrences over 80 redis files (35,200 edges, 6.7%).",
     revert: (s) =>
       s.replace(
-        'const relKey = `${sourceScope}::${isTypeNode ? "ref" : "uses"}::${text}`',
-        'const relKey = `${sourceScope}::${isTypeNode ? "ref" : "use"}::${text}`',
+        'const relKey = `${sourceScope}::${isTypeNode ? "ref" : "uses"}::${emitTarget}`',
+        'const relKey = `${sourceScope}::${isTypeNode ? "ref" : "use"}::${emitTarget}`',
       ),
     fixture: "field-read-single-edge",
     fact: (r) => edgesOf(r, "uses", "read_field", "value").length === 1,
@@ -521,8 +528,8 @@ const MUTANTS: Mutant[] = [
       "this wave: a macro invocation in ENUMERATOR position (`CURLOPT(CURLOPT_WRITEDATA, CURLOPTTYPE_CBPOINT, 1)` in curl/include/curl/curl.h) is parsed as ERROR fragments around bare `enumerator(identifier)` pieces, and every piece was published as a member -- the macro's ARGUMENTS as enum members, with a contains edge each. Measured 21x `CURLOPTTYPE_CBPOINT` under `CURLoption` in one file.",
     revert: (s) =>
       s.replace(
-        'if (enumerator && enumerator.type === "enumerator" && !macroArgumentEnumerators.has(enumerator.startIndex)) {',
-        'if (enumerator && enumerator.type === "enumerator") {',
+        'if (enumerator && !macroArgumentEnumerators.has(enumerator.startIndex)) {',
+        'if (enumerator) {',
       ),
     fixture: "macro-generated-enumerator",
     fact: (r) =>
@@ -991,8 +998,8 @@ const MUTANTS: Mutant[] = [
       "M59.A7: the call edge took the line of the construct that CONTAINS the name (`obj->method()`'s call_expression starts at the receiver), so a newline-continued member call pointed at the receiver's line -- the scala/java/groovy defect class, in C's node shape. The fixture writes `return c` on 44 and `->record(c, n);` on 46.",
     revert: (s) =>
       s.replace(
-        '              line_number: this.nodeLine(targetNode),\n              metadata: { relationshipType: "c_function_call", isFunctionPointer: isFuncPtr },',
-        '              line_number: this.nodeLine(node),\n              metadata: { relationshipType: "c_function_call", isFunctionPointer: isFuncPtr },',
+        '              line_number: this.nodeLine(targetNode),\n              metadata: {\n                relationshipType: "c_function_call",\n                isFunctionPointer: isFuncPtr,',
+        '              line_number: this.nodeLine(node),\n              metadata: {\n                relationshipType: "c_function_call",\n                isFunctionPointer: isFuncPtr,',
       ),
     fixture: "callsite-lines-825",
     fact: (r) => edgesOf(r, "calls", "run", "record")[0]?.line_number === 46,
@@ -1089,7 +1096,7 @@ const MUTANTS: Mutant[] = [
       "A field named as a MACRO ARGUMENT publishes a `uses` edge from file scope: `offsetof(clusterMsg, sig)` is `uses global -> sig` with relationshipType `identifier_usage` and nodeType `field_identifier`. redis/src/cluster_legacy.h:268-284 is seventeen of these in a row -- the static assertions a C project uses to pin its wire-format struct layout. A field-access adjudicator that modelled only `field_expression` on its parse side reported all 17 as phantom over-emissions (74 across redis/src), and 'a field name at file scope is not a use of anything' is a plausible-looking fix that deletes the only record those fields are load-bearing. This is #908's failure one relationship type over: there macro-named CALLEES were nearly suppressed, here macro-argument FIELD NAMES were. The M12 truth cannot catch it -- it pins `uses` only for `a->x` and is silent on a field named in a macro argument -- which is why the fixture had to be written.",
     revert: (s) => {
       const anchor =
-        /          \(this\.isResolvableUseTarget\(text, node\.type, symbols, globalVars, structs, unions, enums, declaredTypes, declaredNames\) \|\| resolvesAsType\) &&/
+        /          \(this\.isResolvableUseTarget\(text, node\.type, symbols, globalVars, structs, unions, enums, declaredTypes, declaredNames\) \|\| resolvesAsType \|\| typeDeclaredOutsideFile\) &&/
       if (!anchor.test(s)) throw new Error("field-name-in-macro-argument anchor not found")
       // Narrow on purpose: keyed on the node TYPE as well as the scope, because a
       // bare `global -> <identifier>` use is pinned elsewhere (the macro
@@ -1199,7 +1206,7 @@ const MUTANTS: Mutant[] = [
           "    // #961 reverted: the function-local qualification is off.",
         ],
         [
-          '    if (scope && scope !== "global" && unionName === "anonymous_union" && this.inlineAggregateOwnerName(node) === null) {\n      unionName = scope\n    }',
+          '    if (scope && scope !== "global" && this.inlineAggregateOwnerName(node) === null) {\n      const tag = this.specifierOwnName(node)\n      unionName = scope\n      this.recordLocalTypeName(tag, unionName)\n    }',
           "    // #961 reverted: the function-local qualification is off.",
         ],
       ]
@@ -1309,12 +1316,13 @@ const MUTANTS: Mutant[] = [
           // The revert still disables the WHOLE marker test (fixed list AND the
           // structural rule), which is the pre-#989 behaviour and the strongest form
           // of this defect; #989's own mutant disables only the structural half.
-          '              if (\n                marker &&\n                (inArray(EXPORT_MACROS, marker) || linkageMarkerNames.has(marker)) &&\n                node.childForFieldName("declarator")\n              ) {',
-          "              if (false && marker && inArray(EXPORT_MACROS, marker) && node.childForFieldName(\"declarator\")) {",
+          '              if (\n                marker &&\n                markerVerdict.accept &&\n                node.childForFieldName("declarator") &&',
+          "              if (\n                false && marker &&\n                markerVerdict.accept &&\n                node.childForFieldName(\"declarator\") &&",
         ],
         [
-          '                  line_number: this.nodeLine(nameNode),\n                  metadata: { relationshipType: "module_export", exportMacro: target },',
-          '                  line_number: this.nodeLine(nameNode),\n                  target: "KERNEL_EXPORT",\n                  metadata: { relationshipType: "module_export", exportMacro: target },',
+          // PRE-#963: the CALL spelling published a synthesised target constant instead of the marker.
+          '                  source: nameNode.text,\n                  target: target,',
+          '                  source: nameNode.text,\n                  target: "KERNEL_EXPORT",',
         ],
       ]
       for (const [from, to] of pairs) {
@@ -1389,9 +1397,10 @@ const MUTANTS: Mutant[] = [
     defect:
       "#989: `exports` was pinned to five macro NAMES (#963). C has no export construct, so the edge can only describe a convention -- and a name list is right about the codebases it was written from and silent about the next one. Measured over 359 sqlite C/H files: the corpus defines SEVEN marker names and the five-name list matches NONE of them, so `exports` fired 0 times on that corpus. Two of the seven are `extern` markers the analyzer had never heard of -- `autosetup/jimsh0.c:723 #define JIM_EXPORT extern` and `ext/wasm/libcmpp.c:104,111 #define CMPP_EXPORT extern` / `... extern __declspec(dllexport)` -- carrying 274 declarations.\n\nThis mutant drops the structural half of the marker test and keeps only the five-name list, which is the pre-#989 behaviour.\n\nWhat it must NOT do is accept an EMPTY replacement list, which is the other obvious rule and the one the corpus convicts: on the same 359 files the empty branch accepts 58 declarations and at least 52 of them are NOT exports -- `ext/wasm/libcmpp.c:5256 #define CMPP_PRIVATE static` (52 uses, INTERNAL linkage), `src/mutex_unix.c:39,41 #define ALIGN128` (an alignment attribute), `src/sqliteInt.h:1329,1335 #define SQLITE_WSD` (thread-local). An empty macro contributes no tokens, so structure cannot tell an export marker from an alignment attribute; only its NAME can, and the name is the list this change removes. The fact asserts both directions, so a fix that over-applied the empty rule fails here too.",
     revert: (s) => {
-      const from = "                (inArray(EXPORT_MACROS, marker) || linkageMarkerNames.has(marker)) &&"
+      const from = "                markerVerdict.accept &&"
       if (s.split(from).length - 1 !== 1) throw new Error("#989 exports anchor not found or not unique")
-      return s.replace(from, "                (inArray(EXPORT_MACROS, marker)) &&")
+      // PRE-#989: the fixed five-name list, with no file-derived and no class-based acceptance.
+      return s.replace(from, "                inArray(EXPORT_MACROS, marker) &&")
     },
     fixture: "exports-linkage-marker-989",
     fact: (r) =>
@@ -1519,6 +1528,18 @@ const MUTANTS: Mutant[] = [
       return s
     },
     fixture: "exports-visibility-attribute-992",
+    // RETIRED 2026-11-27: the fixture pair this mutant needs has never existed at HEAD
+    // (`validation/m14/fixtures/c/exports-visibility-attribute-992.c` is absent), so the gate
+    // reported SKIPPED on every run and the class was covered by nothing this gate could run.
+    // The BEHAVIOUR it pins is live and not unpinned: `c/exports-attribute-989` (7 positive rows:
+    // leading, trailing, macro-mediated and the seven negatives) and `c/export-preproc-guarded-152`
+    // (Form C) both fail without the attribute-marker branch, and the fixture gate runs both. What
+    // is lost is the ONE combined battery (all five spellings in one file) — recorded here rather
+    // than re-authored blind, because a fixture written to match the analyzer's current output for
+    // a class this size needs its rows measured, not guessed.
+    retired: true,
+    retiredBecause:
+      "fixture `exports-visibility-attribute-992.c` is absent from the tree, so the mutant could never run; the behaviour is pinned by c/exports-attribute-989 and c/export-preproc-guarded-152, both live in the fixture gate. Re-authoring the five-spelling battery is a separate, measured piece of work.", 
     fact: (r) =>
       // POSITIVE, all five attribute spellings plus both marker positions
       hasEdge(r, "exports", "c992_declspec_decl", "__declspec(dllexport)") &&
@@ -1541,6 +1562,79 @@ const MUTANTS: Mutant[] = [
       !hasEdge(r, "exports", "c992_aligned_var", "__declspec(align(128))") &&
       // NEGATIVE, `static` is INTERNAL linkage -- sqlite CMPP_PRIVATE, 52 declarations
       !hasEdge(r, "exports", "c992_private", "C992_PRIVATE"),
+  },
+  {
+    id: "c-lane/1001-bodyless-specifier-declares",
+    defectClass: "symbol-fabrication",
+    defect:
+      "A SPECIFIER WITHOUT A BODY DECLARES NOTHING, and only the struct path said so. C declares a type where its members are written (6.7.2.1 / 6.7.2.2), so `union U;` and `enum E;` introduce a tag and declare no members, and a tag USED in a declaration (`union U u;`) is a REFERENCE to a type. `extractStruct` has refused a bodyless specifier since CGD20; `extractUnion` and `extractEnum` pushed a symbol unconditionally, so every USE of a union or enum tag minted a PHANTOM declaration beside the real one. Measured at HEAD 505c47f3c over the lane's corpora (proxy: a bodyless enum/union symbol whose tag has a body in the same file): jq 5 unions + 4 enums in 77 files, redis 2 + 3 in 250, sqlite 1 + 21 in 250, zig 0.\n\nTwo consequences make it a defect rather than tidiness: (1) the phantom is a DECLARATION in the resolution key space, so a tag used in five files reads as six declarations -- ambiguity invented by the analyzer; (2) the phantom carried a layout nobody computed (`memorySize: 0, alignment: 1`), and a forward `union UFwd;` published a TYPE symbol where `struct SFwd;` correctly published none.\n\nThis mutant removes both guards, restoring the pre-fix code exactly. The fact asserts BOTH directions: the single declaration each type must have, and the three forward symbols that must not exist.",
+    revert: (s) => {
+      const unionFrom = '    if (!node.childForFieldName("body")) return\n    // #951: as `extractStruct`, an inline aggregate member takes the MEMBER PATH.'
+      const unionTo = '    // #951: as `extractStruct`, an inline aggregate member takes the MEMBER PATH.'
+      const enumFrom = '    if (!node.childForFieldName("body")) return\n    const nameNode = node.childForFieldName("name")\n    let enumName'
+      const enumTo = '    const nameNode = node.childForFieldName("name")\n    let enumName'
+      if (!s.includes(unionFrom)) throw new Error("#1001 union guard anchor not found")
+      if (!s.includes(enumFrom)) throw new Error("#1001 enum guard anchor not found")
+      return s.replace(unionFrom, unionTo).replace(enumFrom, enumTo)
+    },
+    fixture: "aggregate-specifier-without-body-1001",
+    fact: (r) =>
+      // POSITIVE: each type is declared ONCE, at its definition
+      (r.symbols ?? []).filter((s: any) => s.name === "EDef" && s.kind === "enum").length === 1 &&
+      (r.symbols ?? []).filter((s: any) => s.name === "UDef" && s.kind === "type").length === 1 &&
+      // POSITIVE: a use is a reference, not a declaration
+      hasEdge(r, "references", "use_all", "UDef") &&
+      hasEdge(r, "references", "use_all", "EDef") &&
+      // NEGATIVE: no forward declaration publishes a symbol
+      !hasSymbol(r, "SFwd") && !hasSymbol(r, "UFwd") && !hasSymbol(r, "EFwd"),
+  },
+  {
+    id: "c-lane/1002-tagged-local-type-bare",
+    defectClass: "relationship-mislabel",
+    defect:
+      "A TAGGED function-local type is qualified by its enclosing function, for all three aggregate kinds. C keeps a block-scope TAG invisible outside its block (6.2.1p4), which is why `sqlite/ext/wasm/libcmpp.c` may declare `enum ops` at 11691, 11937 and 12082 -- three DIFFERENT types with one tag -- and all three be correct. #961 introduced the qualification for the STRUCT path and gated the enum and union paths on the ANONYMOUS placeholder, so a tagged local type kept its bare tag: the lane published 12 `contains` edges under the ONE owner `ops`, and three symbol rows named `ops`, so a consumer reading `ops` got the members of three unrelated types. The doc recorded this as O1 and left it open because it 'renames every local-type owner in the corpus' -- but the struct path had already been renamed by #961, so the asymmetry was the defect.\n\nThis mutant restores the placeholder-gated enum rule and the placeholder-gated union rule, the pre-fix code exactly. The fact asserts the qualified owners AND the absence of the bare tag, because a fix that qualified one kind and not the other would satisfy either half alone. It also asserts the USE resolves to the qualified symbol: the lookup is scoped by the function, since a file-wide uniqueness test made the same construct resolve in `alpha` and dangle in `beta` purely by walk order (the CGD41 order-dependence class).",
+    revert: (s) => {
+      const enumFrom = '    else if (scope && scope !== "global" && this.inlineAggregateOwnerName(node) === null) {\n      const tag = enumName\n      enumName = `${scope}.${enumName}`\n      this.recordLocalTypeName(tag, enumName)\n    }'
+      const enumTo = '    if (scope && scope !== "global" && enumName === "anonymous_enum") enumName = scope'
+      const unionFrom = '    if (scope && scope !== "global" && this.inlineAggregateOwnerName(node) === null) {\n      const tag = this.specifierOwnName(node)\n      unionName = scope\n      this.recordLocalTypeName(tag, unionName)\n    }'
+      const unionTo = '    if (scope && scope !== "global" && unionName === "anonymous_union" && this.inlineAggregateOwnerName(node) === null) {\n      unionName = scope\n    }'
+      if (!s.includes(enumFrom)) throw new Error("#1002 enum qualification anchor not found")
+      if (!s.includes(unionFrom)) throw new Error("#1002 union qualification anchor not found")
+      return s.replace(enumFrom, enumTo).replace(unionFrom, unionTo)
+    },
+    fixture: "function-local-tagged-type-1002",
+    fact: (r) =>
+      hasSymbol(r, "alpha.ops") &&
+      hasSymbol(r, "beta.ops") &&
+      !hasSymbol(r, "ops") &&
+      hasEdge(r, "contains", "alpha.ops", "OP_NONE") &&
+      hasEdge(r, "contains", "beta.ops", "OP_PUSH") &&
+      !hasEdge(r, "contains", "ops", "OP_SET") &&
+      hasEdge(r, "references", "beta", "beta.ops"),
+  },
+  {
+    id: "c-lane/1003-type-outside-the-file-silent",
+    defectClass: "dropped-construct",
+    defect:
+      "A TYPE NAMED IN A DECLARATION IS A TYPE, whether or not the file that names it declares it. The `references` gate required `isResolvableUseTarget`, i.e. 'declared IN THIS FILE', and C answers that question in the language: there is NO implicit type declaration (6.2.1 / 6.7.2), so `OtherType *p` cannot compile unless `OtherType` is declared in the translation unit -- in this file or in a header it includes. Measured over 60 sqlite `.c` files against the project's own key space: 5,772 file-local type occurrences (published), 2,560 naming a PROJECT type and 2,251 naming another one, against 5,553 emitted `references` edges -- so the lane published a reference for every type it could SEE and nothing for the rest, roughly half of the language's type usage. `parseFile` on a file that only does `#include <types.h>` then `void f(OtherType *p)` produced NO reference at all.\n\nThis is NOT the dangling-edge class #983 refused: that measured LOCAL VARIABLES and PARAMETERS, 99.95% of which name no symbol in any namespace. A `type_identifier` is the GRAMMAR's own type position, so the row is a type use by construction, and where the declaration is a system header the row is `unresolved` in exactly the vocabulary's sense -- measured per corpus, not absorbed.\n\nThis mutant restores the resolvability requirement, the pre-fix code exactly. The fact asserts the outside-file reference AND its reason code, plus the in-file reference that must not have moved.",
+    revert: (s) => {
+      const from = `        const typeDeclaredOutsideFile =\n          node.type === "type_identifier" &&\n          !this.isResolvableUseTarget(text, "type_identifier", symbols, globalVars, structs, unions, enums, declaredTypes, declaredNames)`
+      const to = `        const typeDeclaredOutsideFile = false &&\n          node.type === "type_identifier" &&\n          !this.isResolvableUseTarget(text, "type_identifier", symbols, globalVars, structs, unions, enums, declaredTypes, declaredNames)`
+      if (!s.includes(from)) throw new Error("#1003 anchor not found")
+      return s.replace(from, to)
+    },
+    fixture: "type-reference-outside-file-1003",
+    fact: (r) => {
+      const e: any = (r.relationships ?? []).find(
+        (x: any) => String(x.type) === "references" && x.source === "uses_foreign" && x.target === "foreign_t",
+      )
+      return (
+        !!e &&
+        e.metadata?.reasonCode === "type-position-declaration-outside-this-file" &&
+        hasEdge(r, "references", "uses_foreign", "local_t") &&
+        !hasSymbol(r, "foreign_t")
+      )
+    },
   },
 ]
 
@@ -1570,7 +1664,12 @@ const cpuMs = (fn: () => void): number => {
 
 async function measuredCost(): Promise<void> {
   console.log(`\n## PART 3 -- measured cost (the #929 line index)`)
-  const file = process.env.C_LANE_PERF_FILE ?? "/home/sano/ishaq/bb_tests/repositories/redis/src/server.c"
+  // THE DEFAULT WAS ANOTHER MACHINE'S HOME, so the check SKIPPED on every other box and the
+  // lane reported "measured cost: skipped" as if it had been measured. Resolved from the corpus
+  // root the lane already uses; when no corpus file exists the check still says SKIPPED and names
+  // the path it looked for.
+  const perfRoot = process.env.BB_CORPUS_ROOT ?? path.join(ROOT, ".corpus")
+  const file = process.env.C_LANE_PERF_FILE ?? path.join(perfRoot, "redis/src/server.c")
   if (!fs.existsSync(file)) {
     console.log(`  SKIPPED  ${file} is not present; the measured-cost check needs a real corpus file`)
     perfVerdict = "skipped"

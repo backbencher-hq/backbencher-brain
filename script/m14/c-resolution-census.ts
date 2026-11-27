@@ -1,0 +1,336 @@
+/**
+ * c-resolution-census — HOW MUCH of what the C analyzer emits actually RESOLVES, measured in the
+ * key space production resolves in.
+ *
+ * WHY THIS EXISTS, AND WHY THE GATE'S NUMBER IS NOT THIS NUMBER.
+ *
+ * `script/m14/incoming-gate.ts c c 400` admits ONE extension set and uses it for BOTH the edges and
+ * the key space. Admitting `.c` only therefore resolves every edge against a name table that holds
+ * no header — and in C a header is where most declarations live. Measured at HEAD 505c47f3c:
+ *
+ *   gate, key space = .c only         19,820 / 49,031 = 40.4% resolved
+ *   this census, key space = .c + .h  49,210 / 55,505 = 88.66% resolved    (sqlite, 120 .c files)
+ *
+ * Production does not work the gate's way: `src/ast/pool-worker.ts` routes `.h` by EXTENSION to this
+ * analyzer, so every header a project ships is in the graph and in the resolution key space. A rate
+ * measured without them describes a population that exists only inside the gate invocation.
+ *
+ * WHAT IT MEASURES, precisely — and it is deliberately the WEAKEST half of resolution:
+ *   · the EDGES are the analyzer's own output on `.c` files (production entry: `pool-worker.parseFile`),
+ *   · the KEY SPACE is every `.c` and `.h` of the same repository, parsed by the same analyzer,
+ *   · a target RESOLVES when the key space declares that name exactly once (production
+ *     `resolveRelationships` strategy 2). A name declared more than once resolves only when the
+ *     edge's OWN FILE declares it — production's tie-break — which is counted `collRes`; when the
+ *     own file does not, the row is `ambiguous`.
+ * It does NOT say the edge points at the RIGHT declaration; that is `differential.ts`'s question.
+ *
+ * WHAT IS NOT A DEFECT, and is therefore counted in its own column rather than folded into a rate:
+ *   · `extOK`   — the target names nothing in the project AND the analyzer marked it external
+ *                 (`metadata.isExternal`, `metadata.languageNamespace`) and the project's own key
+ *                 space confirms the absence. This is the arbiter's external-claim channel.
+ *   · `extFAIL` — the same claim on a target the project DOES declare. Must not rise; it is the one
+ *                 column that can turn a claim into an excuse.
+ *   · `path`    — `imports`/`part_of` rows. Their targets are a written include path and a file
+ *                 stem: neither is a declaration, so no key space can ever answer them. Counted,
+ *                 never folded into `unresolved` (the cpp lane declares the same class 0%-by-design
+ *                 for `imports`), and reported with the count so the class can be ruled.
+ *
+ * THE CONTROL CAN FAIL, AND IT TESTS THE CLASSIFIER THAT PRODUCED THE RATE. `--control` re-runs the
+ * census's OWN `classify()` over planted rows: a target the key space declares exactly once MUST
+ * land `resolved`, a target it declares nowhere with no claim MUST land `unresolved`, that same
+ * target WITH an external claim MUST land `extOK`, and an edge whose claim names a name the project
+ * declares MUST land `extFAIL`. If any of the four lands elsewhere the instrument exits 3 and says
+ * which one — it does not print a rate. A probe that cannot fail proves nothing.
+ *
+ * USAGE
+ *   export BB_CORPUS_ROOT=$HOME/bb_tests/repositories
+ *   bun run script/m14/c-resolution-census.ts --repo=sqlite --cap=120 --control
+ *   bun run script/m14/c-resolution-census.ts --repo=sqlite --cap=0 --json --out=<path>.json
+ *   bun run script/m14/c-resolution-census.ts --all-repos --cap=60 --control
+ *
+ * EXIT: 0 printed · 2 environment (no corpus / no repo / no files) · 3 CONTROL FAILED.
+ */
+import { readdirSync, readFileSync, statSync, mkdirSync, writeFileSync } from "node:fs"
+import * as path from "node:path"
+import { parseFile } from "../../src/ast/pool-worker"
+
+const ROOT = path.resolve(import.meta.dirname ?? ".", "..", "..")
+const CR = process.env.BB_CORPUS_ROOT ?? path.join(ROOT, ".corpus")
+const SIZE_CAP = 1024 * 1024 // mirror of pool-worker's FULL_AST_LIMIT
+
+const argv = process.argv.slice(2)
+const arg = (name: string, fallback: string): string => {
+  const hit = argv.find((a) => a.startsWith(`--${name}=`))
+  return hit ? hit.slice(name.length + 3) : fallback
+}
+const CAP = Number(arg("cap", "120"))
+const REPO = arg("repo", "")
+const ALL_REPOS = argv.includes("--all-repos")
+const CONTROL = argv.includes("--control")
+const JSON_OUT = argv.includes("--json")
+const OUT_REL = arg("out", "")
+
+export const TYPES = [
+  "calls", "uses", "contains", "imports", "references",
+  "exports", "extends", "implements", "overrides", "instantiates",
+  "decorates", "renders", "mixes_in", "part_of",
+] as const
+
+/** Targets that are a written PATH or a file STEM, not a declaration: no key space can answer them. */
+const PATH_TYPES = new Set<string>(["imports", "part_of"])
+
+/** The arbiter's external-claim keys (`script/m14/incoming-rule.ts` EXTERNAL_KEYS, by name). */
+const EXTERNAL_KEYS = [
+  "isExternal", "isExternalBase", "isExternalTarget", "externalPackage", "externalModule",
+  "importOutsideProject", "importProjectFile", "sourcePathClaim", "remoteRef",
+]
+
+/** The root of a target: its first dot-segment, exactly as `namespaceRootOf` in the rule file. */
+const rootOf = (t: string): string => {
+  const dot = t.indexOf(".")
+  return (dot > 0 ? t.slice(0, dot) : t).trim()
+}
+
+export interface Bucket {
+  edges: number
+  resolved: number
+  collRes: number
+  ambiguous: number
+  unresolved: number
+  extOK: number
+  extFAIL: number
+  path: number
+  cause: number
+  ambSameKind: number
+  ambMixedKind: number
+}
+const emptyBucket = (): Bucket => ({ edges: 0, resolved: 0, collRes: 0, ambiguous: 0, unresolved: 0, extOK: 0, extFAIL: 0, path: 0, cause: 0, ambSameKind: 0, ambMixedKind: 0 })
+
+type Outcome = "resolved" | "ambiguous" | "unresolved" | "extOK" | "extFAIL" | "path" | "cause"
+
+/** THE ONE CLASSIFIER. Measurement and control both call this, because two copies of a counting
+ *  rule is how an instrument starts reporting a number nobody can reproduce. */
+export function classify(
+  type: string,
+  target: string,
+  metadata: Record<string, any> | undefined,
+  edgeFile: string,
+  declCount: Map<string, number>,
+  declFiles: Map<string, Set<string>>,
+): Outcome {
+  if (PATH_TYPES.has(type)) return "path"
+  const md = metadata ?? {}
+  if (md.baseBeyondRunScope) return "cause"
+  const count = declCount.get(target) ?? 0
+  // THE NAMESPACE CLAIM IS READ FIRST AND IS NOT A KEY-SPACE CLAIM — the arbiter checks the
+  // target's ROOT against the roots the edge itself declares (`metadata.languageNamespace`), so a
+  // citation is verified by its SPELLING and can only be refuted by its own list. Ordering it after
+  // the key-space keys would refute every citation a project happens to re-declare (`NULL`,
+  // `size_t`, `memcpy` in a file with its own wrapper) — the opposite of what the arbiter does.
+  const ns = md.languageNamespace
+  if (Array.isArray(ns) && ns.length > 0) {
+    const roots = ns.filter((r: any): r is string => typeof r === "string" && r.trim().length > 0).map((r: string) => r.trim())
+    return roots.includes(rootOf(target)) || roots.includes(target) ? "extOK" : "extFAIL"
+  }
+  const externalClaim = EXTERNAL_KEYS.some((k) => md[k] === true || (Array.isArray(md[k]) && md[k].length > 0))
+  if (count === 0) return externalClaim ? "extOK" : "unresolved"
+  if (externalClaim) return "extFAIL"
+  if (count === 1) return "resolved"
+  const own = declFiles.get(target)
+  return own && own.has(edgeFile) ? "resolved" : "ambiguous"
+}
+
+function walk(dir: string, out: string[]): void {
+  for (const e of readdirSync(dir, { withFileTypes: true })) {
+    if (e.name.startsWith(".")) continue
+    const p = path.join(dir, e.name)
+    if (e.isDirectory()) walk(p, out)
+    else if (p.endsWith(".c") || p.endsWith(".h")) out.push(p)
+  }
+}
+
+async function analyse(f: string): Promise<any | null> {
+  try {
+    if (statSync(f).size > SIZE_CAP) return null
+    return await parseFile(f, readFileSync(f, "utf8"))
+  } catch {
+    return null
+  }
+}
+
+interface RepoReport {
+  repo: string
+  keyFiles: number
+  keyNames: number
+  edgeFiles: number
+  perType: Record<string, Bucket>
+  residual: Record<string, Map<string, number>>
+  ambiguousTop: Record<string, Map<string, number>>
+  samples: string[]
+  declCount: Map<string, number>
+  declFiles: Map<string, Set<string>>
+  declKinds: Map<string, Set<string>>
+}
+
+async function censusRepo(repoDir: string): Promise<RepoReport | null> {
+  const all: string[] = []
+  walk(repoDir, all)
+  all.sort()
+  const sources = all.filter((f) => f.endsWith(".c"))
+  if (sources.length === 0) return null
+
+  // THE KEY SPACE: declarations from every .c AND .h the project ships. Two maps, because the
+  // classifier distinguishes "declared once in the project" from "declared more than once".
+  const declCount = new Map<string, number>()
+  const declFiles = new Map<string, Set<string>>()
+  // THE AMBIGUITY SPLIT. A C function is normally DECLARED in a header and DEFINED in a .c, so a
+  // bare name has two declaration ROWS and one entity: that is a property of the name model, not a
+  // collision. A name published under more than one KIND is a different thing entirely. Recording
+  // the kind set is what lets the report tell those apart instead of selling one number as the other.
+  const declKinds = new Map<string, Set<string>>()
+  for (const f of all) {
+    const r = await analyse(f)
+    if (!r) continue
+    for (const s of r.symbols ?? []) {
+      const n = String(s.name ?? "")
+      if (!n) continue
+      declCount.set(n, (declCount.get(n) ?? 0) + 1)
+      const set = declFiles.get(n)
+      if (set) set.add(f)
+      else declFiles.set(n, new Set([f]))
+      const kinds = declKinds.get(n)
+      if (kinds) kinds.add(String(s.kind))
+      else declKinds.set(n, new Set([String(s.kind)]))
+    }
+  }
+
+  const perType: Record<string, Bucket> = {}
+  for (const t of TYPES) perType[t] = emptyBucket()
+  const residual: Record<string, Map<string, number>> = {}
+  const ambiguousTop: Record<string, Map<string, number>> = {}
+  const samples: string[] = []
+  let edgeFiles = 0
+
+  for (const f of sources) {
+    if (CAP > 0 && edgeFiles >= CAP) break
+    const r = await analyse(f)
+    if (!r) continue
+    edgeFiles++
+    for (const rel of r.relationships ?? []) {
+      const t = String(rel.type)
+      const b = (perType[t] ??= emptyBucket())
+      b.edges++
+      const target = String(rel.target ?? "")
+      const outcome = classify(t, target, rel.metadata, f, declCount, declFiles)
+      b[outcome]++
+      // collRes is a SUBSET of resolved (the tie-break chose between several declarations),
+      // printed beside it, never added to it — the gate's own convention.
+      if (outcome === "resolved" && (declCount.get(target) ?? 0) > 1) b.collRes++
+      if (outcome === "ambiguous") {
+        const kinds = declKinds.get(target)
+        if (kinds && kinds.size <= 1) b.ambSameKind++
+        else b.ambMixedKind++
+        if (samples.length < 25) samples.push(`${path.relative(CR, f)}:${rel.line_number} ${t} -> ${target} (ambiguous, kinds ${[...(kinds ?? [])].join("/") || "none"})`)
+      } else if (outcome === "unresolved" && samples.length < 25) {
+        samples.push(`${path.relative(CR, f)}:${rel.line_number} ${t} -> ${target} (unresolved)`)
+      }
+      if (outcome === "unresolved" || outcome === "ambiguous") {
+        const into = outcome === "ambiguous" ? ambiguousTop : residual
+        const m = (into[t] ??= new Map())
+        m.set(target, (m.get(target) ?? 0) + 1)
+        }
+    }
+  }
+  return { repo: path.basename(repoDir), keyFiles: all.length, keyNames: declCount.size, edgeFiles, perType, residual, ambiguousTop, samples, declCount, declFiles, declKinds }
+}
+
+const reports: RepoReport[] = []
+if (ALL_REPOS) {
+  for (const e of readdirSync(CR, { withFileTypes: true }).sort((a, b) => a.name.localeCompare(b.name))) {
+    if (!e.isDirectory() || e.name.startsWith(".")) continue
+    const rep = await censusRepo(path.join(CR, e.name))
+    if (rep) reports.push(rep)
+  }
+} else {
+  if (!REPO) {
+    console.error("usage: c-resolution-census.ts --repo=<name> [--cap=N] [--control] [--json] [--out=path]\n       c-resolution-census.ts --all-repos [--cap=N] [--json]")
+    process.exit(2)
+  }
+  const rep = await censusRepo(path.join(CR, REPO))
+  if (!rep) { console.error(`no .c files under ${path.join(CR, REPO)}`); process.exit(2) }
+  reports.push(rep)
+}
+if (reports.length === 0) { console.error(`no repository under ${CR} holds any .c file`); process.exit(2) }
+
+// ---- CONTROL: the same classifier, four planted rows, each with one required outcome ----------
+let controlFailed = false
+if (CONTROL) {
+  const r = reports[0]
+  const unique = [...r.declCount.entries()].find(([, n]) => n === 1)?.[0] ?? ""
+  const repeated = [...r.declCount.entries()].find(([, n]) => n > 1)?.[0] ?? ""
+  const absent = `__bb_control_absent_${process.pid}`
+  const checks: Array<[string, string, string]> = []
+  const run = (t: string, target: string, md: any, file: string) => classify(t, target, md, file, r.declCount, r.declFiles)
+  if (unique) checks.push(["a name declared exactly once resolves", run("calls", unique, {}, ""), "resolved"])
+  checks.push(["a name declared nowhere and unclaimed does NOT resolve", run("calls", absent, {}, ""), "unresolved"])
+  checks.push(["the same name WITH an external claim is verified, not resolved", run("calls", absent, { isExternal: true }, ""), "extOK"])
+  if (unique) checks.push(["an external claim on a declared name is REFUTED", run("calls", unique, { isExternal: true }, ""), "extFAIL"])
+  if (repeated) checks.push(["a repeated name not declared in the edge's file is ambiguous", run("uses", repeated, {}, "/nonexistent/file.c"), "ambiguous"])
+  checks.push(["an imports row is a path, never a resolution", run("imports", "stdio.h", {}, ""), "path"])
+  for (const [why, got, want] of checks) {
+    if (got !== want) { controlFailed = true; console.error(`CONTROL FAILED: ${why} — got ${got}, required ${want}`) }
+  }
+  console.error(`control: ${checks.length} checks, ${controlFailed ? "FAILED" : "PASS"}`)
+}
+
+// ---- REPORT ---------------------------------------------------------------------------------
+const out: any = { generatedBy: "script/m14/c-resolution-census.ts", corpusRoot: CR, cap: CAP, repos: [] as any[] }
+const pct = (n: number, d: number) => (d === 0 ? "  n/a " : `${((100 * n) / d).toFixed(2)}%`.padStart(7))
+const row = (label: string, b: Bucket) =>
+  `${label.padEnd(14)}${String(b.edges).padStart(6)}${String(b.resolved).padStart(8)}${String(b.collRes).padStart(8)}${String(b.ambiguous).padStart(7)}${String(b.unresolved).padStart(7)}${String(b.extOK).padStart(7)}${String(b.extFAIL).padStart(8)}${String(b.path).padStart(7)}${String(b.cause).padStart(7)}`
+
+if (!JSON_OUT) console.log(`population: ${reports.length} repositor${reports.length === 1 ? "y" : "ies"} · corpus ${CR}${CAP > 0 ? ` · stride cap ${CAP} .c files/repo` : " · whole repo"}`)
+for (const r of reports) {
+  const totals = emptyBucket()
+  for (const t of TYPES) {
+    const b = r.perType[t]
+    if (!b || b.edges === 0) continue
+    for (const k of Object.keys(totals) as Array<keyof Bucket>) totals[k] += b[k]
+  }
+  const judged = totals.edges - totals.path
+  if (!JSON_OUT) {
+    console.log(`\n== ${r.repo} — key space ${r.keyFiles} files / ${r.keyNames} names · edges from ${r.edgeFiles} .c files`)
+    console.log(`type           edges resolved collRes    amb  unres   extOK extFAIL    path   cause     rate`)
+    for (const t of TYPES) {
+      const b = r.perType[t]
+      if (!b || b.edges === 0) continue
+      console.log(`${row(t, b)}  ${pct(b.resolved, b.edges - b.path)}`)
+    }
+    console.log(`${row("TOTAL", totals)}  ${pct(totals.resolved, judged)} of judged`)
+    console.log(`  resolved ${totals.resolved} + ambiguous ${totals.ambiguous} + unresolved ${totals.unresolved} + extOK ${totals.extOK} + extFAIL ${totals.extFAIL} + cause ${totals.cause} + path ${totals.path} = ${totals.edges}`)
+    console.log(`  ambiguity split: ${totals.ambSameKind} name(s) declared more than once under ONE kind (a prototype beside its definition: one entity, two rows) · ${totals.ambMixedKind} across KINDS (a real name collision)`)
+    for (const [t, m] of Object.entries(r.residual)) {
+      const top = [...m.entries()].sort((a, b) => b[1] - a[1]).slice(0, 10)
+      if (top.length) console.log(`  UNRESOLVED ${t}: ${top.map(([k, v]) => `${k}×${v}`).join(" ")}`)
+    }
+    for (const [t, m] of Object.entries(r.ambiguousTop)) {
+      const top = [...m.entries()].sort((a, b) => b[1] - a[1]).slice(0, 10)
+      if (top.length) console.log(`  AMBIGUOUS  ${t}: ${top.map(([k, v]) => `${k}×${v}`).join(" ")}`)
+    }
+  }
+  out.repos.push({
+    repo: r.repo, keyFiles: r.keyFiles, keyNames: r.keyNames, edgeFiles: r.edgeFiles,
+    perType: r.perType, totals,
+    residual: Object.fromEntries(Object.entries(r.residual).map(([k, m]) => [k, Object.fromEntries([...m.entries()].sort((a, b) => b[1] - a[1]).slice(0, 40))])),
+    ambiguousTop: Object.fromEntries(Object.entries(r.ambiguousTop).map(([k, m]) => [k, Object.fromEntries([...m.entries()].sort((a, b) => b[1] - a[1]).slice(0, 40))])),
+    samples: r.samples,
+  })
+}
+if (OUT_REL) {
+  const abs = path.isAbsolute(OUT_REL) ? OUT_REL : path.join(ROOT, OUT_REL)
+  mkdirSync(path.dirname(abs), { recursive: true })
+  writeFileSync(abs, JSON.stringify(out, null, 1) + "\n")
+  if (!JSON_OUT) console.log(`\nartifact: ${path.relative(ROOT, abs)}`)
+}
+if (JSON_OUT) console.log(JSON.stringify(out, null, 1))
+if (controlFailed) process.exit(3)

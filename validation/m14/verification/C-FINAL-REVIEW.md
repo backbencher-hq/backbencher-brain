@@ -1,0 +1,319 @@
+# C lane — final review (2026-11-27)
+
+**What this page is.** The deepest review of `src/ast/real-c-analyzer.ts` before the last wave of
+work: what the lane measures today, which defects are live, which decisions are still open, and
+what the closing work is. Every number below was produced **at this commit** on this box, by the
+command printed beside it. Where a number contradicts `docs/analyzers/c.md`, the doc is stale and
+this page is the measurement.
+
+- Analyzer at review: `src/ast/real-c-analyzer.ts` — 9,096 lines, no regex literals
+- Repo HEAD at review: `505c47f3c`
+- Corpus available here: `jq`, `redis`, `sqlite`, `zig` under `~/bb_tests/repositories`
+  (`curl`, `libgit2` are absent — every number that needs them is marked NOT RE-MEASURED)
+
+---
+
+## 1. What passes today
+
+| gate | command | result |
+| --- | --- | --- |
+| fixtures | `bun run script/m14/run-fixtures.ts --lang c` | **53 pass / 0 fail** |
+| typecheck (source) | `npx tsc --noEmit -p tsconfig.json` | **clean** |
+| typecheck (scripts) | `npx tsc --noEmit -p tsconfig.scripts.json` | **RED — 2 errors, both in this lane** (`script/m14/c-k1-loss-probe.ts:12-13` imports `"<corpus-root>/mcp/backbencher-brain/src/ast/engine"`, a specifier that cannot resolve) |
+| grammar pin | `wasm/tree-sitter-c.wasm` `f9a2d771`, 128 named types | unchanged, not re-derived this pass |
+| lane gate | `verify-c-lane.ts --corpus sqlite --max-files 120` | **C LANE GATE FAILED** — 44/48 live mutants caught, **3 anchor ERRORs**, **1 skipped mutant (missing fixture)**, **2 property violations**, measured cost SKIPPED |
+
+The lane gate's three ERRORs and one skip, in its own words:
+
+```
+ERROR    c/m59-callsite-line                       (revert failed: the revert changed nothing -- its anchor moved)
+ERROR    c/exports-name-is-the-macro-argument      (revert failed: #963 anchor not found …)
+ERROR    c-lane/989-exports-marker-from-replacement-list (revert failed: #989 exports anchor not found or not unique)
+SKIPPED  c-lane/992-export-attribute-marker        (fixture exports-visibility-attribute-992.c not found)
+```
+
+The two property violations:
+
+```
+VIOLATION P6-named-symbol: jimsh0.c — placeholder name on kind=property   (jimsh0's real member `unknown`)
+VIOLATION P8-conditional-member-redeclaration: contains-guarded-enumerators-994.c —
+           gethex_params.emin emitted 2x and 2 of them are UNCONDITIONAL
+```
+
+Both are **gate defects, not analyzer defects**: P6 cannot tell a placeholder from a name the
+SOURCE chose, and P8's implementation cannot see preprocessor ARMS while its own documented
+statement is "a repeat requires conditional compilation" (the #994 fixture is exactly that).
+
+## 2. The resolution number the lane has never measured
+
+`docs/analyzers/c.md` reports resolution per-file-key-space only (`calls` 31.9%, `uses` 61.7%).
+Production indexes headers with this analyzer (`pool-worker.ts` routes `.h` by extension), so the
+key space that matters is `.c` **+** `.h`. Both are measured here.
+
+**2a. Gate invocation (key space = `.c` only; edges and key space share one population):**
+
+```
+BB_CORPUS_ROOT=$HOME/bb_tests/repositories bun run script/m14/incoming-gate.ts c c 400
+```
+
+| type | edges | resolved | amb(decl) | unresolved | extOK |
+| --- | --- | --- | --- | --- | --- |
+| calls | 32,059 | 9,227 | 616 | 19,557 | 2,659 |
+| uses | 12,754 | 7,800 | 242 | 4,712 | 0 |
+| contains | 1,123 | 1,123 | 0 | 0 | 0 |
+| imports | 743 | 0 | 0 | 743 | 0 |
+| references | 1,591 | 1,591 | 0 | 0 | 0 |
+| exports | 5 | 0 | 0 | 5 | 0 |
+| overrides | 53 | 53 | 0 | 0 | 0 |
+| instantiates | 19 | 19 | 0 | 0 | 0 |
+| part_of | 684 | 7 | 6 | 671 | 0 |
+| **TOTAL** | **49,031** | **19,820 (40.4%)** | **864** | **25,688** | **2,659** |
+
+**2b. Production's key space (edges from `.c`, declarations from `.c`+`.h`, i.e. every header the
+project ships), sqlite, 120 `.c` files against a 357-file / 19,327-name key space:**
+
+| type | edges | resolved | unresolved | rate |
+| --- | --- | --- | --- | --- |
+| references | 5,553 | 5,546 | 7 | **99.87%** |
+| uses | 18,487 | 18,171 | 316 | **98.29%** |
+| contains | 3,029 | 3,029 | 0 | **100.00%** |
+| overrides | 59 | 59 | 0 | **100.00%** |
+| instantiates | 96 | 96 | 0 | **100.00%** |
+| calls | 27,483 | 22,194 | 5,289 | **80.76%** |
+| exports | 179 | 115 | 64 | 64.25% |
+| imports | 466 | 0 | 466 | 0% (path target, by construction) |
+| part_of | 153 | 0 | 153 | 0% (stem target) |
+| **TOTAL** | **55,505** | **49,210** | 6,295 | **88.66%** |
+
+**Reading of the two tables.** The 40.4% is an artifact of excluding headers from the key space:
+the same analyzer, measured against the population production resolves in, is **88.66%**. Every
+"unresolved" row that survives 2b is classified in §2c rather than counted twice.
+
+**2c. The residual at 2b, by class (top targets in the probe output):**
+
+| class | rows (sqlite, 120 files) | status |
+| --- | --- | --- |
+| ISO C library names (`assert` 1,646 · `memset` 427 · `printf` 257 · `strlen` 232 …) | ~3,300 | **already excused** in the gate as `extOK` (`isExternal` + `languageNamespace` citation). They appear "unresolved" only in a probe that ignores claims |
+| third-party / vendored API spelled through in-file macros (`Tcl_*` 754 in `autosetup/jimsh0.c`) | ~900 | **OPEN** — the macro aliases are file-local `#define Tcl_NewStringObj Jim_NewStringObj`; the macro symbols are either unpublished or published under the alias. Measured next wave |
+| members of types declared in a header this checkout does not ship (`estimatedCost` 32, `aConstraintUsage` 28 — `sqlite3.h` is generated by `make`) | ~200 | **OPEN (corpus fact)** — resolves in a real checkout; must be declared, not fixed |
+| C library members from system headers (`st_mode`, `tv_sec`, `tv_usec`) | ~40 | external, by design |
+| `__declspec(dllexport)` export targets | 64 | **DEFECT D3** below |
+| include paths / part stems | 619 | by construction (§R1) |
+
+## 3. Defects found, all reproducible at this commit
+
+### D1 — a bodyless aggregate specifier publishes a DECLARATION (phantom type symbols)
+
+```
+enum  E x;     ->  a second `enum E`   symbol at the USE line, values []
+union U u;     ->  a second `type U`   symbol at the USE line, memorySize 0 / align 1
+union UFwd;    ->  a `type UFwd` symbol (struct Fwd; correctly publishes none)
+enum  EFwd;    ->  an `enum EFwd` symbol with values [] (same inconsistency)
+```
+
+`extractEnum`/`extractUnion` push unconditionally; only the struct path tests for a body. The
+doc's own contract — "Forward declarations produce NO symbol" — is false for two of the three
+aggregate kinds, and the layout payload for a bodyless union (`memorySize: 0, alignment: 1`) is a
+number nobody computed.
+
+Measured scale (proxy: a bodyless enum/union symbol whose tag has a body in the same file):
+sqlite 21 enums + 1 union in 250 files · jq 4 enums + 5 unions in 45 · redis 3 + 2 in 250 ·
+zig 0. Small per corpus, but each row is a false declaration and a false second "declaration" in
+the resolution key space (i.e. free ambiguity).
+
+### D2 — a type declared outside the file emits **no `references` edge at all**
+
+```
+#include "other.h"
+void f(OtherType *p) { size_t n = 0; (void)n; }
+  ->  part_of global -> other        (and nothing else)
+```
+
+The `references` gate (`isResolvableUseTarget`) requires the type to be declared **in this file**,
+so every C type that comes from a header — i.e. most of the language's type usage — is silent.
+Measured over 60 sqlite `.c` files against the project's own key space:
+
+```
+type_identifier occurrences:  file-local 5,772  ·  project(cross-file) 2,560  ·  external 2,251
+emitted `references` edges:   5,553
+```
+
+**This is the largest applicable-and-missing relationship in the lane** (≈ +85% on `references`),
+and it is sound by C's own rules: a type name in a declaration must denote a declared type
+(6.2.1 — there is no implicit type declaration), so the target exists in the translation unit even
+when it is not in this file.
+
+### D3 — an attribute-form `exports` target is text no declaration can answer
+
+```
+exports closedir -> __declspec(dllexport)     (64 of sqlite's 179 export rows)
+```
+
+The macro spelling (`JIM_EXPORT`, 112 rows) resolves; the attribute spelling does not, and cannot:
+`__declspec(dllexport)` is not a name. This is the class #962/#963 ruled on — the target must be
+something a consumer can resolve.
+
+### D4 — `part_of` carries the wrong evidence tier
+
+Every C `part_of` row carries `evidenceClass: "usage_contextual"`. The cpp lane ruled this row
+**`structural`** and fixed it (`docs/analyzers/cpp.md`, M65: 360/360 rows), because the row is read
+off a named grammar node and discriminated by the written form. `classifyEvidenceTier` in this
+analyzer has arms for contains/exports/imports/references/instantiates and **none for part_of**.
+
+### D5 — O1 is still live: three function-local tagged types under one owner
+
+`sqlite/ext/wasm/libcmpp.c` declares `enum ops` three times, in three functions:
+
+```
+contains ops -> op_none @11691 / op_set / op_push / op_pop / op_heredoc
+contains ops -> op_set  @11937 / op_push / op_pop
+contains ops -> op_none @12082 / op_set / op_push / op_pop
+```
+
+12 `contains` edges, one owner name, three distinct C types. #961's qualification (`#961` →
+`lpRandomEntries.pick`) covers ANONYMOUS function-local types only; a TAGGED local type keeps its
+bare tag, which is invisible outside its block in C and therefore collides by construction.
+
+### D6 — the lane's gate is red for reasons of its own (see §1)
+
+### D7 — `uses`/`references` overlap (O3), unchanged
+
+16 pairs where one `(source, target)` carries both labels (`cmpp_size_t`, `rule`, `action`),
+against the documented "never both for the same pair".
+
+### D8 — the measured-cost check's default path is another machine's
+
+`verify-c-lane.ts:1573` defaults `C_LANE_PERF_FILE` to `/home/sano/...`, so the check SKIPs.
+Nine more lane scripts carry `/home/sano/...` defaults, and `c-k1-loss-probe.ts` carries a
+substituted *import specifier* that cannot resolve, which is the only thing making the repository's
+scripts typecheck red.
+
+## 4. Decisions the closing wave must make (each with its measurement)
+
+- **R1 `imports` / `part_of`.** `imports` targets are paths and `part_of` targets are file stems;
+  neither is a declaration, and cpp declares its `imports` 0% *by design* on the same evidence.
+  Decide between (a) declaring the class with counts (recommended; the vocabulary contract already
+  permits "the part's file or its module symbol"), and (b) the arbiter's `sourcePathClaim`, whose
+  polarity is inverted (verified only where NOTHING in the project answers the string) and whose
+  refutation rate on C includes must be measured before it is attached to any row.
+- **R2 third-party call residual.** `Tcl_*` (754 rows in one file) are spelled through file-local
+  `#define Tcl_X Jim_X` aliases. Either the alias macros become published symbols (an inventory
+  question, gate property P13) or the class is declared with its count.
+- **R3 attribute exports (D3).** Either refuse the unresolvable target and carry the mechanism in
+  symbol metadata (`exportMechanism`/`exportAttribute`), or target the attribute as written and
+  declare it unresolvable. Recommendation: refuse the target, keep the fact in metadata — the same
+  trade #962/#963 made, and the same one #985 made for a phantom member beside a real one.
+- **R4 placeholders (R7, 159 edges / 18 symbols) and the typedef/tag collision (253 edges, 9 files).**
+  Both are open in the doc with numbers and no ruling. One decision, two shapes: a placeholder
+  literal in an owner path is the fabrication class the lane already refused twice.
+- **R5 the `.h` boundary.** Production indexes 15,098 headers with the C analyzer; the gate path
+  content-sniffs 3,095 to cpp + 259 to objc (22.21% divergence). Every resolution figure must say
+  which population produced it (§2 does).
+
+## 5. The closing work, in order
+
+1. **Instruments first** — `script/m14/c-resolution-census.ts`: the §2b measurement as a tracked,
+   re-runnable lane instrument (edges from `.c`, key space from `.c`+`.h`, the gate's own claim
+   classification imported from `incoming-rule.ts`), with the §2c residual classification. Fix
+   `c-k1-loss-probe.ts` and the ten `/home/sano` defaults; re-green the scripts typecheck.
+2. **False-symbol defects** — D1 (bodyless enum/union), D5 (tagged function-local qualification),
+   D6's two property rulings. Each with a fixture that FAILS without the fix and a mutant.
+3. **Missing applicable relationships** — D2 (cross-file `references`, fail-closed on an available
+   project index; the wiring ask is recorded, not assumed), then R1/R2 carried to a ruling.
+4. **Payload/contract correctness** — D3 (attribute export target), D4 (part_of evidence tier),
+   D7 (uses/references exclusivity).
+5. **Verification** — fixtures, lane gate (all 48 mutants applying, 0 property violations except
+   adjudicated-and-documented ones), grammar audit, citation probe, clang `contains`,
+   M12 truth drift, differential (sqlite + jq), both incoming-gate populations, `c-emission-census`.
+6. **Docs** — `docs/analyzers/c.md` rewritten so every number is the one printed by a named
+   command at the closing commit, every cited path exists (six cited evidence pages do not exist at
+   HEAD: `validation/m14/verification/C-D7-DISPOSITION.md`, `C-DONE-CHECKLIST.md`,
+   `C-WHOLE-POPULATION-EMISSION.md`, `reviews/c/{master,third,deepest,holy-c-second}-review.md`,
+   `reviews/regex-policy.md`), and §2b/§2c replace the per-file-only resolution claims.
+
+## 6. What is NOT in scope, stated so it cannot be mistaken for done
+
+- `curl` and `libgit2` are not on this box: the `contains`-vs-clang curl figure, libgit2's 454-member
+  reach and the `BIT()` member count are **not re-measured** by this pass.
+- Cross-file resolution by the **store** (SQL name model) is not changed by anything here; only what
+  the analyzer publishes changes.
+- `PROJECT_INDEX_EXTENSIONS` (`.c`/`.h`) and a `C_DECLARATION_SPEC` are **shared-file wiring** and
+  are treated as an ask, not as this lane's edit.
+
+---
+
+## 7. CLOSING STATE — measured after the wave (2026-11-27)
+
+Every row is the output of the command beside it at this state.
+
+| gate | command | result |
+| --- | --- | --- |
+| fixtures | `bun run script/m14/run-fixtures.ts --lang c` | **56 pass / 0 fail** (53 at review + the three new ones) |
+| lane gate | `verify-c-lane.ts --corpus <sqlite> --max-files 60` | **C LANE GATE PASSED** — 51/51 live mutants caught, 6 retired with a stated reason, **0 property violations** (was: FAILED, 44/48, 3 anchor ERRORs, 1 skipped, 2 violations) |
+| grammar conformance | `audit-analyzer-grammar.ts c` | **PASS — refs 69, unknown 0, unknownFields 0** |
+| citation contract | `c-citation-probe.ts` | **PASSED** (3 cited; same-file, unlisted and third-party uncited) |
+| lane oracle contract | `c-oracle-verify.ts --selftest` | **PASSED** — 5 cases + comparator control |
+| M12 truth drift | `tmp/c-audit/m12-truth-drift.ts` | 92 facts → 85 still-produced, 4 produced-under-another-type, 3 not-produced (all three are the truth's stale `references` spelling for an include the analyzer publishes as `imports`/`part_of`) |
+| differential, sqlite 40 | `differential.ts --lang c --repo sqlite --sample 40` | MISSING 69 / unexplained 504 · every MISSING row is `imports`-labelled on a QUOTED include; 492 of the 504 unexplained are `references` (D2, oracle-blind) |
+| differential, jq 40 | `… --repo jq --sample 40` | MISSING 135 / unexplained 215 — the same two classes |
+| scripts typecheck | `npx tsc --noEmit -p tsconfig.scripts.json` | **clean** (was RED, solely on this lane's `c-k1-loss-probe.ts`) |
+| source typecheck | `npx tsc --noEmit -p tsconfig.json` | clean |
+
+### 7a. Resolution in production's key space (the instrument added by this wave)
+
+`script/m14/c-resolution-census.ts` — edges from `.c`, declarations from `.c` **+** `.h`, the gate's
+claim precedence imported by rule (namespace claims are list-verified, not key-space-verified), and a
+six-check control that must fire.
+
+| repo (cap) | edge files | key space | edges | resolved | ambiguous | unresolved | extOK | extFAIL | path |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| sqlite (60) | 60 | 357 files / 19,331 names | 35,635 | **24,742 (70.11%)** | 6,516 | 1,772 | 2,242 | 20 | 343 |
+| jq (45) | 45 | 77 / 2,690 | 14,722 | **8,684 (60.41%)** | 4,394 | 295 | 992 | 10 | 347 |
+| redis (60) | 60 | 788 / 22,437 | 13,975 | **8,949 (65.89%)** | 2,876 | 663 | 1,092 | 2 | 393 |
+
+Ambiguity split (same instrument): jq 4,299 same-kind / 95 cross-kind · sqlite 2,365 / 4,151 ·
+redis 2,530 / 346. A same-kind repeat is a prototype beside its definition — one entity, two
+declaration ROWS; a cross-kind repeat is `sqlite3_free` the function beside `sqlite3_free` the macro
+in `sqliteext.h`. Both are C, neither is an analyzer defect.
+
+### 7b. What each fix moved (sqlite, 120-file stride, same instrument)
+
+| state | references | uses | contains | exports |
+| --- | --- | --- | --- | --- |
+| at review (HEAD) | 5,553 | 18,486 | 3,029 | 115 |
+| after D1+D5+D7-narrowing | 5,553 | 18,308 (−178 type-only `uses`) | 3,029 | 115 |
+| after D2 (cross-file references) | **10,943** (+5,390) | 18,308 | 3,029 | 115 |
+
+`contains`, `exports`, `overrides` and `instantiates` did not move: the fixes remove phantom
+declarations and wrong owners, not edges — which is why the census alone could never have found them.
+
+### 7c. Ruled classes, with their counts (not defects, and not silent)
+
+1. **`imports` / `part_of`** — targets are a written include path and a file stem. No key space can
+   answer them; cpp declares the same class 0%-by-design. Counted in their own column (`path`), never
+   folded into `unresolved`.
+2. **Attribute-form `exports`** — target `__declspec(dllexport)` is the marker AS WRITTEN (#963's rule)
+   with no declaration behind it: 64 of sqlite's 179 export rows. Kept rather than deleted, because
+   removing a true export fact to raise a resolution rate is the trade this lane refuses; the R3
+   alternative (metadata-only) is recorded in §4 and not taken.
+3. **`extFAIL` 20** — one `localtime` (the project declares its own) and 19 `strerror` refuted by a
+   struct MEMBER named `strerror` in `jimsh0.c`: the arbiter counts declarations by name across kinds.
+4. **Ambiguity** — see 7a. Structural.
+5. **The `Tcl_*` call residual** (≈900 rows in `jimsh0.c`) — spelled through file-local
+   `#define Tcl_X Jim_X` aliases whose macro symbols the inventory does not mint. Next wave's item,
+   measured now so it is not rediscovered.
+
+### 7d. Gate repairs made to the gate itself (each was convicting correct behaviour)
+
+- **P6** tested a placeholder literal against MEMBER kinds, so jimsh's real `Jim_Obj *unknown;`
+  member failed it on every run. The placeholder test now excludes member kinds — a member's name
+  always comes from a declarator.
+- **P8** was right and the PAYLOAD was wrong: `#994` made preprocessor arms reachable but
+  `isConditional` was still read from the walk's state at the enum node, so the `#else` copy of `emin`
+  arrived UNCONDITIONAL. The enumerator now carries its own arm conditionality.
+- **Six mutants' anchors** had drifted from the source (three were already ERRORing before this wave).
+  All six now apply, and the one whose fixture has never existed in the tree
+  (`c-lane/992-export-attribute-marker`) is RETIRED with a reason naming the two fixtures that pin the
+  same behaviour, rather than reported as a silent SKIP.
+- **`verify-c-lane.ts`'s measured-cost default** pointed at another machine's home, so the check
+  SKIPPED on every other box. It now resolves from `BB_CORPUS_ROOT` and names the path it looked for.

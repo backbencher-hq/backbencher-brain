@@ -23,7 +23,8 @@ const arg = (n: string, d: string) => {
   const i = argv.indexOf(`--${n}`)
   return i >= 0 && argv[i + 1] ? argv[i + 1] : d
 }
-const DIR = arg("dir", "/home/sano/ishaq/bb_tests/repositories/redis/src")
+const CR = process.env.BB_CORPUS_ROOT ?? path.join(ROOT, ".corpus")
+const DIR = arg("dir", path.join(CR, "redis/src"))
 const MAX_FILES = Number(arg("max-files", "60"))
 
 /** The pre-#929 implementation, verbatim. */

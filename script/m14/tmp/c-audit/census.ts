@@ -46,7 +46,8 @@ const arg = (name: string, dflt: string): string => {
 }
 const flag = (name: string): boolean => argv.includes(`--${name}`)
 
-const REPO_ROOT = arg("repos", "/home/sano/ishaq/bb_tests/repositories")
+const CR = process.env.BB_CORPUS_ROOT ?? path.join(ROOT, ".corpus")
+const REPO_ROOT = arg("repos", CR)
 const LIMIT = Number(arg("limit", "400"))
 const MIN_BYTES = Number(arg("min-bytes", "1024"))
 const EXTS = arg("ext", ".c").split(",").filter(Boolean)
