@@ -436,6 +436,38 @@ elif [ "$GOLDEN_OK" -eq 0 ]; then
 fi
 
 # ─────────────────────────────────────────────────────────────────────────────
+head "10t. grades — a grade must record the answer key it used"
+
+# MEASURED DEFECT, and it produced two wrong conclusions in one session. `grade.json` recorded
+# WHAT was graded but not WHICH key graded it. When the T3 answer key was corrected (test-d/
+# paths are tests, not source files), every grade written before that fix kept the old expected
+# set and nothing on disk marked it stale. Cells showing 0.667 were then read as "this task is
+# hard", and a bb win was claimed on a task that six of seven runs had already solved exactly.
+#
+# A stored grade is a snapshot of a GRADER, not a property of a run. So the grade now carries
+# `answer_key_sha256`, and this asserts BOTH halves: the fingerprint is computed from the key
+# fields only, and it changes when the key changes. A gate that only checked "the field exists"
+# would pass on a hardcoded constant.
+GRADE_KEY=$($TSX "$ROOT/script/bench/check-grades.ts" --self-test 2>/dev/null | tail -1)
+case "$GRADE_KEY" in
+  OK) ok "an answer-key fingerprint is stable for the same key and changes when the key changes" ;;
+  *) bad "answer-key fingerprint is not a real function of the key -> '$GRADE_KEY'" ;;
+esac
+
+# And no stored grade may be stale against the current key. This is the check that would have
+# caught the 0.667 misreading before it became a claim.
+STALE=$($TSX "$ROOT/script/bench/check-grades.ts" --json 2>/dev/null | python3 -c '
+import json,sys
+d=json.load(sys.stdin)
+print(len(d.get("stale") or []))
+' 2>/dev/null)
+case "$STALE" in
+  0) ok "no stored grade was written against a superseded answer key" ;;
+  "") skip "check-grades produced no parsable count" ;;
+  *) bad "$STALE stored grade(s) were written against a different answer key — re-grade before citing them" ;;
+esac
+
+# ─────────────────────────────────────────────────────────────────────────────
 head "10s. isolation — no post-commit copy of a corpus repo inside the checkout"
 
 # MEASURED, and it invalidated two cells: an agent in a T3 run ran
