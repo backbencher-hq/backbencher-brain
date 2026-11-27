@@ -54,6 +54,20 @@ The forced run recovered the exact file set; no zero-bb run did. Best zero-bb sc
 Forced bb ties the best zero-bb run. This is the honest counterweight and is why this page
 does not claim an effect yet.
 
+## Summary of the four dissolutions
+
+Each apparent bb advantage was controlled, and each dissolved:
+
+| apparent advantage | control | result |
+|---|---|---|
+| forced bb beats zero-bb on the 6-file task | procedure-only checklist, no bb | both 1.000 |
+| one `bb_ask` beats freeform | scope-thought only, no bb | both 1.000 |
+| forced bb is cheap | nudge, 1 call | similar cost once the checklist is removed |
+
+**What is left standing after all four:** bb is not adopted unless instructed; it is used
+correctly when instructed; and on this corpus it is **neutral for accuracy**. The only
+surviving hint is a possible *cost* saving, at n too small to publish.
+
 ## What may and may not be claimed today
 
 **May be claimed:** agents do not use bb unless explicitly instructed; when instructed they
@@ -104,6 +118,38 @@ the change affects — after that work however you think best, there is no presc
 procedure."* It reaches the exact file set in **2 of 2** runs, with a **single** tool call,
 and uses less than the checklist did (46 bash vs 61 bash + 36 read).
 
+## 6. The nudge advantage dissolves too — and the real cause is the task
+
+The nudge prompt said "call bb_ask once with a natural-language question about **what the
+change affects**". That wording may itself seed the scope thought. So a same-confound
+control was run: **the same scope instruction, no bb call at all.**
+
+| condition | bb calls | host calls | f1 | wall |
+|---|---|---|---|---|
+| plain manual (baseline) | 0 | — | 0.800–0.857 | — |
+| forced bb (3 calls) | 3 | 69 | **1.000** | 768s |
+| procedure checklist | 0 | 98 | **1.000** | 939s |
+| nudge (1 `bb_ask`) | 1 | 46 | **1.000** | 745s |
+| nudge replicate | 1 | 67 | **1.000** | 626s |
+| **scope-thought only, no bb** | **0** | 72 | **1.000** | 1061s |
+
+Every intervention that says *"consider what this change affects"* reaches **1.000**. The
+scope-only control does it with **zero bb calls**.
+
+### What this actually reveals
+
+The T3 task is not primarily a retrieval task. It is a **procedure** task: an agent that is
+told to reason about blast radius first finds the exact file set; an agent that is not, does
+not. bb's contribution to the score is therefore zero on this corpus, and the earlier "one
+bb_ask wins" reading was the scope instruction, not the tool.
+
+### The one difference that survives
+
+Where the nudge differs is **cost**, not accuracy: 46 and 67 host calls against 72–98 for the
+no-bb controls, at comparable or lower wall clock. That is consistent with `bb_ask` replacing
+some manual reconnaissance — the intended benefit — but it is **n=2 against n=1 controls**, and
+cost claims at that n are not publishable. It is a hypothesis worth a proper test, not a result.
+
 ## What this means
 
 The effect is not the checklist as such. **One well-aimed question to the index replaces
@@ -119,9 +165,9 @@ one bb_ask, freeform 1.000, 1.000                    (perfect twice)
 checklist, no bb     1.000                           (perfect, but at higher cost)
 ```
 
-**Claim that is now supportable:** on this task, a single `bb_ask` call at the start
-recovers the exact file set where freeform reading does not, at lower cost than an imposed
-checklist. n=2, so it is a replicated direction rather than an established effect size.
+**Claim that is now supportable:** a single `bb_ask` call at the start reaches the exact
+file set where freeform reading does not — but section 6 shows the *scope instruction* in that
+prompt does it equally with no bb at all, so the claim is about the thought, not the tool.
 
 ## Next cells
 
