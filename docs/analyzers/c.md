@@ -8,22 +8,26 @@
 > now measures both, with a control that can fail:
 > `script/m14/c-resolution-census.ts` (edges from `.c`, declarations from `.c` **+** `.h`).
 >
-> | population | edges | resolved | ambiguous | unresolved | extOK | extFAIL | path |
+> | population (full slice) | edges | resolved | ambiguous | unresolved | extOK | extFAIL | path |
 > | --- | --- | --- | --- | --- | --- | --- | --- |
-> | sqlite, 60 `.c` (key space 357 files / 19,331 names) | 35,635 | **24,742 = 70.11%** | 6,516 | 1,772 | 2,242 | 20 | 343 |
-> | jq, 45 `.c` (key space 77 / 2,690) | 14,722 | **8,684 = 60.41%** | 4,394 | 295 | 992 | 10 | 347 |
-> | redis, 60 `.c` (key space 788 / 22,437) | 13,975 | **8,949 = 65.89%** | 2,876 | 663 | 1,092 | 2 | 393 |
+> | sqlite, 120 `.c` (key space 357 files / 19,324 names) | 60,768 | **41,422 = 68.87%** | 10,991 | 3,506 | 4,210 | 20 | 619 |
+> | jq, 45 `.c` (key space 77 / 2,690) | 14,718 | **8,680 = 60.40%** | 4,394 | 246 | 1,041 | 10 | 347 |
+> | redis, 120 `.c` (key space 788 / 22,435) | 21,905 | **14,563 = 68.32%** | 3,827 | 1,301 | 1,622 | 3 | 589 |
+>
+> (The sqlite row is the full 120-file stride; the same instrument at 60 files reads 70.11%, which is what
+> this page quoted before the last two rulings and is *not* comparable to the row above — a rate is only
+> readable beside its population.)
 >
 > Same analyzer, same edges, `.c`-only key space (the gate's `c c` invocation): **40.4%**. The
 > difference is the population, not the code, and any figure quoted without its key space is a
 > figure about nothing. **The ambiguity is structural, and it is measured as such**: on jq, 4,299 of
 > 4,394 ambiguous rows name a type declared more than once under ONE kind (a prototype in a header
 > beside its definition in a `.c`: one entity, two rows) and 95 collide across kinds. On sqlite the
-> split is 2,365 / 4,151 — and the cross-kind rows are things like `sqlite3_free`, which is a
+> split is 2,977 / 8,014 — and the cross-kind rows are things like `sqlite3_free`, which is a
 > FUNCTION in `src/malloc.c` and a MACRO in `src/sqlite3ext.h` (the extension API's own redefinition).
 > Neither class is an analyzer defect; both are properties of C's namespaces and of the name model.
 >
-> **Four defects fixed in this wave, each with a fixture that fails without it and a mutant caught:**
+> **Six defects fixed in this wave, each with a fixture that fails without it and a mutant caught:**
 > 1. **A bodyless specifier published a DECLARATION.** `union U u;` / `enum E x;` minted a second
 >    symbol at the USE line, and a forward `union UFwd;` / `enum EFwd;` published a symbol where
 >    `struct SFwd;` correctly publishes none — including `memorySize: 0, alignment: 1`, a layout
@@ -47,13 +51,42 @@
 >    `c-lane/1003-type-outside-the-file-silent`.
 > 4. **`part_of` carried the wrong evidence tier** (`usage_contextual` on every row). The cpp lane
 >    ruled the same row `structural` in M65 and added the arm; this lane never did.
+> 5. **A DEFINITION'S OWN TAG WAS PUBLISHED AS A REFERENCE TO ITSELF.** `struct Tag { … }` also
+>    emitted `references global -> Tag` at the line that introduces the tag, so the edge list showed a
+>    use where the source has a declaration — the shape the `uses` path has refused since CGD1, on the
+>    branch that matters most, because a header declares far more types than it uses. Measured before
+>    the fix: sqlite 125 rows at definition lines (41 of them typedef lines: jimsh's seven callback
+>    typedefs, `regex_t`, `phandle_t`, `jim_stat_t`), jq 51, redis 18. The ruling is NARROW and its
+>    controls are the point: a specifier WITHOUT a body stays a use (the forward declaration and the
+>    pointer use), a self-use INSIDE the body stays a reference, and a plain typedef's ALIAS NAME keeps
+>    its reference (`c/layout-widths-from-ast-936` pins that), while the name a function-type typedef
+>    creates does not. Fixture `c/definition-site-tag-is-not-a-reference-1004`, mutant
+>    `c-lane/1004-definition-tag-refers-to-itself`.
+> 6. **BLOCK SCOPES LEAKED INTO PUBLISHED TYPE NAMES.** A type declared inside a block was named with
+>    the scope chain the manager builds, which contains the GENERATED block name:
+>    `enum NM_enum { … }` inside a `for` body published `fts3_near_match_cmd.block_4798.NM_enum`, an
+>    anonymous local enum published `aio_cmd_gets.block_68904`, and jimsh had a three-deep
+>    `block_531471.block_531500` chain. A block segment names NO SYMBOL — the vocabulary contract
+>    forbids exactly that — and #961's own rationale says each step of the path must be a real symbol.
+>    Measured over 60 files per corpus: sqlite 8, jq 1, redis 0; now 0 / 0 / 0, and duplicate type
+>    symbols fell with it (jq 44 → 19, sqlite 9 → 7, redis 3 → 1).
 >
-> **Two contract corrections that move counts in the honest direction.** A NAME WITH TYPE EVIDENCE
+> **Three contract corrections that move counts in the honest direction.** A NAME WITH TYPE EVIDENCE
 > NEEDS A VALUE **SYMBOL** TO BE A VALUE (the CGD26 pre-pass admitted `typedef` aliases as value
-> evidence, so `uses global -> cmpp_size_t` survived beside `references global -> cmpp_size_t`); and an
-> enumerator inside a preprocessor ARM now carries `isConditional: true` (#994 made the arms reachable
-> but the flag was still read at the enum node, which the lane's own P8 convicted on
-> `c/contains-guarded-enumerators-994`).
+> evidence, so `uses global -> cmpp_size_t` survived beside `references global -> cmpp_size_t`) — and
+> the first draft of that narrowing over-reached: it counted a struct MEMBER (`kind: property`) as type
+> evidence, which turned every macro argument naming a field into "a type with no value symbol" and
+> suppressed 150-odd REAL edges (`sqlite3-jni.c`'s `UNHOOK(auth)`, `SJniNph(sqlite3)`, jimsh's
+> `dictPtr, int *len`). An A/B of the pre-wave analyzer against the working tree found it; the gate now
+> answers that question with the STRUCTURAL type kinds only. An enumerator inside a preprocessor ARM
+> now carries `isConditional: true` (#994 made the arms reachable but the flag was still read at the
+> enum node, which the lane's own P8 convicted on `c/contains-guarded-enumerators-994`). And **the ISO
+> claim was unreachable for TYPES**: `ISO_C_LIBRARY_NAMES` is the CALL detection list, so a type name
+> could never satisfy it — measured, `va_list` was unresolved ×72 on sqlite and ZERO rows on the corpus
+> carried `isExternal`. The type side of the same committed vocabulary now claims (FILE 7.21.1,
+> size_t/ptrdiff_t/wchar_t 7.19, va_list 7.16, the exact-width families 7.20.1.1, time_t/clock_t 7.27,
+> div_t/ldiv_t 7.20.6), which moved **130 sqlite / 49 jq / 38 redis rows from `unresolved` to `extOK`
+> with 0 extFAIL**. Fixture `c/iso-c-type-claim-1005`, mutant `c-lane/1005-iso-type-claim-unreachable`.
 >
 > **Ruled, with counts rather than silence:** `imports`/`part_of` targets are a written path and a file
 > stem (no key space can answer them; cpp declares the same class 0%-by-design); the attribute-form
@@ -63,19 +96,42 @@
 > `strerror` rows refuted by a struct MEMBER of that name in `autosetup/jimsh0.c` (a property is not a
 > callable, but the arbiter counts declarations by name).
 >
-> **Gate state at the closing commit** — `bun run script/m14/run-fixtures.ts --lang c` **56/56**;
-> `bun run script/m14/tmp/c-audit/verify-c-lane.ts --corpus <sqlite> --max-files 60` **C LANE GATE
-> PASSED — 51/51 live mutants caught, 6 retired with a stated reason, 0 property violations** (it was
-> RED at the start of this wave: 44/48, three anchor ERRORs, one skipped mutant, two violations);
+> **Gate state at the closing commit** — `bun run script/m14/run-fixtures.ts --lang c` **59/59**;
+> `bun run script/m14/tmp/c-audit/verify-c-lane.ts --corpus <sqlite|jq|redis> --max-files 40` **C LANE
+> GATE PASSED on all three corpora — 54/54 live mutants caught, 5 retired with a stated reason, 0
+> property violations, P13 scored on every slice** (it was RED at the start of this wave: 44/48, three
+> anchor ERRORs, one skipped mutant, two violations). Two of the gate's own instruments were convicting
+> correct behaviour and were repaired rather than obeyed: **P7** convicted any member sharing an
+> object-like macro's name — 100 rows, all of them Bison's generated `enum yytokentype` beside its own
+> `#define YYEMPTY` — and now convicts only the shape that can actually fabricate a name (a macro whose
+> replacement list opens with `{`, #991's measured source); **P8**'s payload defect is fixed in the
+> analyzer above;
 > `audit-analyzer-grammar.ts c` **PASS refs=69 unknown=0**; `c-citation-probe.ts` **PASSED**;
 > `c-oracle-verify.ts --selftest` **PASSED**; M12 truth drift **85 still-produced / 3 not-produced /
 > 4 produced-under-another-type** (the 3 are the truth's stale `references` spelling for an include,
-> which the analyzer publishes as `imports`/`part_of`); `differential.ts --lang c --repo jq --sample
-> 40` **MISSING 135 / unexplained 215** — every MISSING row is the same shared-oracle label
-> disagreement (`imports (expr) -> some.h` on a QUOTED include, which this lane publishes as
-> `part_of`), and 214 of the 215 unexplained are `references`, which the shared oracle does not derive
-> for a type declared outside the file (D2's consequence, recorded as a DERIVATION finding rather than
-> papered over).
+> which the analyzer publishes as `imports`/`part_of`); `differential.ts --lang c` **sqlite 40 files:
+> 97.9% label-target covered, MISSING 80, unexplained 340 (8.3%)** · **jq 40 files: 95.6%, MISSING 139,
+> unexplained 226 (6.9%)**. Every MISSING row is the same shared-oracle label disagreement
+> (`imports (expr) -> some.h` on a QUOTED include, which this lane publishes as `part_of`), and
+> essentially every unexplained row is a `references` the shared oracle does not derive because its
+> derivation reads DECLARATION positions only: 321 of 340 on sqlite (plus 19 `instantiates`, a label
+> that has no truth at all and must not be read as coverage), 226 of 226 on jq. That is D2's and
+> defect 5's consequence, recorded as a DERIVATION finding rather than papered over — the two rulings
+> moved rows into a column the shared oracle cannot see, and the census measures them where the
+> differential cannot.
+>
+> **The residual, measured by name so the next wave starts from numbers** (`/tmp`-class probe over the
+> production key space, `.c` + `.h` declarations): sqlite has 452 distinct unresolved targets in 3,320
+> rows and they are four classes, none of them an analyzer defect — types from the GENERATED, unshipped
+> `sqlite3.h` (`sqlite3_vtab_cursor` 273, `sqlite3_vtab` 260, `sqlite3_file` 169, `sqlite3_vfs` 122),
+> the **Tcl API** (996 rows: `Tcl_ListObjAppendElement` 88, `Tcl_NewStringObj` 85, `Tcl_Obj` 84 …),
+> JNI (`JNIEnv` 78) and POSIX/system types the ISO vocabulary cannot name (`timeval`, `fd_set`, `DIR`,
+> `HANDLE`). redis: 430 targets / 1,256 rows, dominated by jemalloc's internal API (`mallctl` 54,
+> `xallocx` 40, `tsd_tsdn` …); jq: 106 / 246 (`FILE` 36, now CLAIMED, `MultiByteToWideChar` 6). The
+> repo's committed vocabulary set has entries for Java, Dart, Python, ISO C, ISO C++ and .NET — **no
+> POSIX, no Win32, no JNI and no Tcl** — so a claim cannot be made for those rows without a charter-level
+> vocabulary change (`script/m14/citations.ts` §18.8), which is why they are counted here instead of
+> being absorbed into a rate.
 >
 > **Documentation integrity, recorded rather than hidden:** six evidence pages this file cites do not
 > exist at HEAD (`validation/m14/verification/C-D7-DISPOSITION.md`, `C-DONE-CHECKLIST.md`,

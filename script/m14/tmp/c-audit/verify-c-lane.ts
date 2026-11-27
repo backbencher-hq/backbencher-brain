@@ -200,6 +200,31 @@ function checkProperties(Cls: any, files: Array<{ name: string; src: string }>):
     const objectMacroNames = new Set<string>(
       syms.filter((s) => (s.metadata as any)?.isMacro && !(s.metadata as any)?.isFunctionLikeMacro).map((s) => s.name),
     )
+    // P7 v2 (2026-11-27) -- THE PROPERTY WAS WRONG, and Bison is the counter-example.
+    //
+    // v1 convicted any member whose name equalled an object-like macro name. On jq it convicted 100
+    // rows and EVERY one is `src/parser.c`, Bison's own output: `enum yytokentype { YYEMPTY = -2, … }`
+    // followed by `#define YYEMPTY -2`. The member IS a declarator and the macro is Bison's
+    // duplicate of the same constant -- real, generated C, nothing fabricated. sqlite and redis pass
+    // v1 only because they do not vendor a parser generator's output.
+    //
+    // The class v1 was standing in for is #991's fabrication: a `#define` whose replacement list is a
+    // BRACE-ENCLOSED initializer makes the grammar lose the macro name and bind it to the first
+    // identifier inside the braces (`#define CmppLvl_empty_m {/* .flags=0U, … */}` published a macro
+    // named `flags`, and `flags` is a real struct member 900 lines earlier, so the fabricated name
+    // RESOLVED to a member). v2 keeps the conviction exactly where that shape is possible: the macro
+    // is object-like AND its replacement list opens with `{`.
+    const braceObjectMacroNames = new Set<string>()
+    for (const s of syms) {
+      if ((s.metadata as any)?.isMacro !== true || (s.metadata as any)?.isFunctionLikeMacro === true) continue
+      const line = f.src.split("\n")[(s?.range?.startLine ?? 1) - 1] ?? ""
+      const at = line.indexOf(String(s.name))
+      if (at < 0) continue
+      let k = at + String(s.name).length
+      while (k < line.length && (line[k] === " " || line[k] === "\t" || line[k] === "(")) k++
+      if (line[k] === "{") braceObjectMacroNames.add(String(s.name))
+    }
+    void objectMacroNames
     const declared = new Set<string>(syms.map((s) => s?.name).filter((n) => typeof n === "string" && n !== ""))
 
     for (const s of syms) {
@@ -219,7 +244,7 @@ function checkProperties(Cls: any, files: Array<{ name: string; src: string }>):
       if (MEMBER_KINDS.has(String(s?.kind))) {
         if (!s?.ownerName)
           out.push({ property: "P5-member-owner", file: f.name, detail: `${s.kind} ${s.name}@L${s?.range?.startLine}` })
-        if (objectMacroNames.has(String(s?.name)))
+        if (braceObjectMacroNames.has(String(s?.name)))
           out.push({
             property: "P7-no-macro-named-member",
             file: f.name,
@@ -1198,15 +1223,15 @@ const MUTANTS: Mutant[] = [
       // prefix-only revert reported "2 errors building" rather than a result.
       const pairs: Array<[string, string]> = [
         [
-          '    if (scope && scope !== "global" && this.inlineAggregateOwnerName(node) === null) structName = scope',
+          '    if (scope && scope !== "global" && this.inlineAggregateOwnerName(node) === null) structName = this.stripBlockScopes(scope)',
           "    // #961 reverted: the function-local qualification is off.",
         ],
         [
-          '    if (scope && scope !== "global" && enumName === "anonymous_enum") enumName = scope',
+          '    if (scope && scope !== "global" && enumName === "anonymous_enum") enumName = this.stripBlockScopes(scope)',
           "    // #961 reverted: the function-local qualification is off.",
         ],
         [
-          '    if (scope && scope !== "global" && this.inlineAggregateOwnerName(node) === null) {\n      const tag = this.specifierOwnName(node)\n      unionName = scope\n      this.recordLocalTypeName(tag, unionName)\n    }',
+          '    if (scope && scope !== "global" && this.inlineAggregateOwnerName(node) === null) {\n      const tag = this.specifierOwnName(node)\n      unionName = this.stripBlockScopes(scope)\n      this.recordLocalTypeName(tag, unionName)\n    }',
           "    // #961 reverted: the function-local qualification is off.",
         ],
       ]
@@ -1512,13 +1537,20 @@ const MUTANTS: Mutant[] = [
       "#992: `exports` in C was reading the marker only when it was a MACRO -- the five #963 names, plus #989's structural rule over a macro this file defines to a replacement list opening with `extern`. Both readings assume the marker is a `#define`, and sqlite writes it as a bare KEYWORD ATTRIBUTE on 69 declarations in 65 files with no macro in sight: `#ifdef _WIN32 / __declspec(dllexport) / #endif / int sqlite3_fts3_init(...)`, which is the loadable-extension entry-point idiom and is exactly what `extern` was standing in for. The fixture that settled `exports` asserted the opposite in writing -- \"C has no export construct -- no keyword, no module, no visibility attribute\" -- and only measuring the corpus found it. Measured by `script/m14/tmp/c-audit/v9-export-attribute.ts` over the 348 C-routed sqlite files: 69 `ms_declspec_modifier` nodes in 65 files and EVERY one names `dllexport`; 59 sit on a declaration or definition whose DECLARATOR FIELD names a symbol and 10 sit inside an ERROR span with no recoverable declarator; the whole population's `attribute_specifier` count is 1 and it names `aligned`.\n\nThe mutant restores the pre-#992 marker test: an `ms_declspec_modifier` or `attribute_specifier` child is never an export marker, and a macro's replacement list is only read for a leading `extern`. That kills all seven positive rows of the fixture. The negative half is the more interesting half, because it is where a plausible over-correction lives: the naive \"any declspec/attribute child is an export\" reading publishes `__declspec(dllimport)` (the OPPOSITE marker -- the symbol comes IN from a DLL) and `visibility(\"hidden\")` (the OPPOSITE visibility -- kept OUT of the export table), which assert the inverse of what the source says. `__declspec( align(128) )` is the shape that convicts a text-reading implementation, because the grammar puts `(128` inside an ERROR and the marker's own text then reads `__declspec( align(128)`. And the macro-mediated half must not become 'read the value of every marker macro': `C992_PRIVATE` is defined to `static`, which is INTERNAL linkage, and sqlite `ext/wasm/libcmpp.c:5256 #define CMPP_PRIVATE static` prefixes 52 such declarations.\n\nCONTROLS: #989's structural rule (`C992_PUBLIC` = `extern`) must still publish, or the fix regresses every codebase #989 was written for.",
     revert: (s) => {
       const pairs: [string, string][] = [
+        // Form A's attribute-node test, on BOTH readers that have one: the declaration scan and
+        // Form C's tree half. Pre-#992 neither could see an attribute node at all.
         [
-          '        } else if (n.type === "ms_declspec_modifier" || n.type === "attribute_specifier") {',
-          '        } else if (false && (n.type === "ms_declspec_modifier" || n.type === "attribute_specifier")) {',
+          '      if (ATTRIBUTE_NODES.has(n.type) && hasExportAttributeSpelling(n.text)) {\n        markerText = collapseWhitespace(n.text)',
+          '      if (false && ATTRIBUTE_NODES.has(n.type) && hasExportAttributeSpelling(n.text)) {\n        markerText = collapseWhitespace(n.text)',
         ],
         [
-          '              if (val && (firstWordOf(val.text) === "extern" || assertsExternalVisibility(val.text))) {',
-          '              if (val && firstWordOf(val.text) === "extern") {',
+          '    if (ATTRIBUTE_NODES.has(n.type) && hasExportAttributeSpelling(n.text)) return n',
+          '    if (false && ATTRIBUTE_NODES.has(n.type) && hasExportAttributeSpelling(n.text)) return n',
+        ],
+        // and the macro replacement list was read for a leading `extern` only
+        [
+          '              const statesBoundary = !isEmpty && (isExportAttribute || firstWord === "extern")',
+          '              const statesBoundary = !isEmpty && firstWord === "extern"',
         ],
       ]
       for (const [from, to] of pairs) {
@@ -1537,9 +1569,12 @@ const MUTANTS: Mutant[] = [
     // is lost is the ONE combined battery (all five spellings in one file) — recorded here rather
     // than re-authored blind, because a fixture written to match the analyzer's current output for
     // a class this size needs its rows measured, not guessed.
-    retired: true,
-    retiredBecause:
-      "fixture `exports-visibility-attribute-992.c` is absent from the tree, so the mutant could never run; the behaviour is pinned by c/exports-attribute-989 and c/export-preproc-guarded-152, both live in the fixture gate. Re-authoring the five-spelling battery is a separate, measured piece of work.", 
+    // UN-RETIRED 2026-11-27: the fixture pair now exists. `exports-visibility-attribute-992.c` is the
+    // combined battery (five attribute spellings, the macro-mediated visibility form, Form C's
+    // preprocessor-guarded entry point, #989's `extern` control) with the seven negatives that
+    // convict a text reader. The file was authored against the analyzer's MEASURED output and its
+    // expectation pins `exportMarkerKind` per row (attribute / attribute_macro / linkage), which is
+    // the metadata a consumer needs to tell the three readings apart.
     fact: (r) =>
       // POSITIVE, all five attribute spellings plus both marker positions
       hasEdge(r, "exports", "c992_declspec_decl", "__declspec(dllexport)") &&
@@ -1594,9 +1629,9 @@ const MUTANTS: Mutant[] = [
     defect:
       "A TAGGED function-local type is qualified by its enclosing function, for all three aggregate kinds. C keeps a block-scope TAG invisible outside its block (6.2.1p4), which is why `sqlite/ext/wasm/libcmpp.c` may declare `enum ops` at 11691, 11937 and 12082 -- three DIFFERENT types with one tag -- and all three be correct. #961 introduced the qualification for the STRUCT path and gated the enum and union paths on the ANONYMOUS placeholder, so a tagged local type kept its bare tag: the lane published 12 `contains` edges under the ONE owner `ops`, and three symbol rows named `ops`, so a consumer reading `ops` got the members of three unrelated types. The doc recorded this as O1 and left it open because it 'renames every local-type owner in the corpus' -- but the struct path had already been renamed by #961, so the asymmetry was the defect.\n\nThis mutant restores the placeholder-gated enum rule and the placeholder-gated union rule, the pre-fix code exactly. The fact asserts the qualified owners AND the absence of the bare tag, because a fix that qualified one kind and not the other would satisfy either half alone. It also asserts the USE resolves to the qualified symbol: the lookup is scoped by the function, since a file-wide uniqueness test made the same construct resolve in `alpha` and dangle in `beta` purely by walk order (the CGD41 order-dependence class).",
     revert: (s) => {
-      const enumFrom = '    else if (scope && scope !== "global" && this.inlineAggregateOwnerName(node) === null) {\n      const tag = enumName\n      enumName = `${scope}.${enumName}`\n      this.recordLocalTypeName(tag, enumName)\n    }'
-      const enumTo = '    if (scope && scope !== "global" && enumName === "anonymous_enum") enumName = scope'
-      const unionFrom = '    if (scope && scope !== "global" && this.inlineAggregateOwnerName(node) === null) {\n      const tag = this.specifierOwnName(node)\n      unionName = scope\n      this.recordLocalTypeName(tag, unionName)\n    }'
+      const enumFrom = '    else if (scope && scope !== "global" && this.inlineAggregateOwnerName(node) === null) {\n      const tag = enumName\n      enumName = `${this.stripBlockScopes(scope)}.${enumName}`\n      this.recordLocalTypeName(tag, enumName)\n    }'
+      const enumTo = '    if (scope && scope !== "global" && enumName === "anonymous_enum") enumName = this.stripBlockScopes(scope)'
+      const unionFrom = '    if (scope && scope !== "global" && this.inlineAggregateOwnerName(node) === null) {\n      const tag = this.specifierOwnName(node)\n      unionName = this.stripBlockScopes(scope)\n      this.recordLocalTypeName(tag, unionName)\n    }'
       const unionTo = '    if (scope && scope !== "global" && unionName === "anonymous_union" && this.inlineAggregateOwnerName(node) === null) {\n      unionName = scope\n    }'
       if (!s.includes(enumFrom)) throw new Error("#1002 enum qualification anchor not found")
       if (!s.includes(unionFrom)) throw new Error("#1002 union qualification anchor not found")
@@ -1633,6 +1668,65 @@ const MUTANTS: Mutant[] = [
         e.metadata?.reasonCode === "type-position-declaration-outside-this-file" &&
         hasEdge(r, "references", "uses_foreign", "local_t") &&
         !hasSymbol(r, "foreign_t")
+      )
+    },
+  },
+  {
+    id: "c-lane/1005-iso-type-claim-unreachable",
+    defectClass: "dropped-construct",
+    defect:
+      "THE ISO CLAIM WAS UNREACHABLE FOR TYPES. `ISO_C_LIBRARY_NAMES` is the detection list for CALLS, so it holds functions and macros only; the `references` branch gated the same claim on it (`typeDeclaredOutsideFile && ISO_C_LIBRARY_NAMES.has(text)`), so no type name could ever satisfy it. Measured at this commit over 120 sqlite `.c` files: `va_list` unresolved x72 and ZERO rows on the whole corpus carried `isExternal`. The types of the SAME committed vocabulary (`iso-c-stdlib`, script/m14/citations.ts) now claim too, each with its clause recorded at `ISO_C_LIBRARY_TYPE_NAMES`. MEASURED EFFECT: sqlite 130 claimed rows, jq 49, redis 38, and the census moved EXACTLY those rows from `unresolved` to `extOK` with 0 extFAIL.\n\nThis mutant restores the call-list-only gate, the pre-fix code exactly. The fact asserts the two claimed rows (`va_list`, `FILE`) AND the two negatives that keep the claim honest: a listed name the fixture's own file DECLARES (`time_t`) and a POSIX name outside the vocabulary (`fd_set`) must stay uncited.",
+    revert: (s) => {
+      const from = `(ISO_C_LIBRARY_NAMES.has(text) || ISO_C_LIBRARY_TYPE_NAMES.has(text))`
+      const to = `ISO_C_LIBRARY_NAMES.has(text)`
+      if (!s.includes(from)) throw new Error("#1005 anchor not found")
+      return s.replace(from, to)
+    },
+    fixture: "iso-c-type-claim-1005",
+    fact: (r) => {
+      const ref = (t: string) =>
+        (r.relationships ?? []).find((x: any) => String(x.type) === "references" && x.target === t)
+      const va: any = ref("va_list"), file: any = ref("FILE")
+      const time_t: any = ref("time_t"), fd: any = ref("fd_set")
+      return (
+        va?.metadata?.isExternal === true &&
+        Array.isArray(va?.metadata?.languageNamespace) &&
+        va.metadata.languageNamespace.includes("va_list") &&
+        file?.metadata?.isExternal === true &&
+        !!time_t &&
+        !time_t.metadata?.isExternal &&
+        !!fd &&
+        !fd.metadata?.isExternal
+      )
+    },
+  },
+  {
+    id: "c-lane/1004-definition-tag-refers-to-itself",
+    defectClass: "relationship-mislabel",
+    defect:
+      "A DEFINITION'S OWN TAG IS A DECLARATION, and the lane published it as a REFERENCE TO ITSELF: `struct Tag { … }` also emitted `references global -> Tag` AT the line that introduces the tag, so a consumer reading the edge list saw a use where the source has a declaration. Measured before the fix over 60 `.c` files per corpus: sqlite 125 rows at definition lines (41 on typedef lines -- jimsh's seven callback typedefs, `regex_t`, `phandle_t`, `jim_stat_t`), jq 51 (`ULong`, `U`, `presult`, `flex_int8_t`, six `__declspec(thread)` tables), redis 18. Every one landed in the differential's unexplained `references` column for the same reason the shared oracle refuses to derive them: type usage is read from DECLARATION POSITIONS, and a definition is the one position that declares rather than uses.\n\nThis mutant removes the guard, restoring the pre-fix code exactly. The fact asserts the self-reference AT THE DEFINITION LINE (21) AND the same for a second tag (27), plus the three controls that must not move: the self-use INSIDE the body (22), the bodyless forward declaration (26) and the plain typedef's alias name (33) -- which the ruling deliberately does NOT touch, because `c/layout-widths-from-ast-936` pins it as a type reference.",
+    revert: (s) => {
+      const from = `          !this.isDefinitionSiteTypeNode(node)`
+      const to = `          !false`
+      if (!s.includes(from)) throw new Error("#1004 anchor not found")
+      return s.replace(from, to)
+    },
+    fixture: "definition-site-tag-is-not-a-reference-1004",
+    // POLARITY: the fact asserts the FIXED behaviour (no self-reference at a definition line, and the
+    // three controls intact), because the mutant's revert must BREAK it. Written the other way round it
+    // reports BAD-FACT on a clean analyzer -- the harness refusing to convict itself.
+    fact: (r) => {
+      const atLine = (target: string, line: number) =>
+        (r.relationships ?? []).some(
+          (x: any) => String(x.type) === "references" && x.source === "global" && x.target === target && Number(x.line_number) === line,
+        )
+      return (
+        !atLine("Tag", 21) &&
+        !atLine("Other", 27) &&
+        !atLine("FnType", 34) &&
+        atLine("Tag", 22) &&
+        atLine("Forward", 26) &&
+        atLine("Alias", 33)
       )
     },
   },

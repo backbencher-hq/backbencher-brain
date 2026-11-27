@@ -1,0 +1,80 @@
+{
+  "fixtureId": "c/definition-site-tag-is-not-a-reference-1004",
+  "language": "c",
+  "authoredBeforeAnalyzerRun": false,
+  "rationale": "A DEFINITION'S OWN TAG IS A DECLARATION, and the lane published it as a REFERENCE TO ITSELF. `struct Tag { … }` introduces the tag; the same line also emitted `references global -> Tag`, so a consumer reading the edge list saw a use where the source has a declaration — the shape the `uses` path has refused since CGD1, on the branch that matters most, because a header declares far more types than it uses. Measured before the fix over 60 `.c` files per corpus: sqlite 125 rows at definition lines (41 of them on typedef lines: jimsh's seven callback typedefs, `regex_t`, `phandle_t`, `jim_stat_t`), jq 51 (`ULong`, `U`, `presult`, `flex_int8_t`, six `__declspec(thread)` tables), redis 18 — every one of them a declaration published as a use, and every one of them landed in the differential's unexplained `references` column because the shared oracle derives type usage from declaration positions only.\\n\\nTHE RULING IS NARROW, and the controls in this fixture are what keep it narrow. (1) A specifier WITHOUT a body is a use site and keeps its edge — both the forward declaration `struct Forward;` (25) and the pointer use (35): C requires the tag to exist, so naming it is a reference. (2) The genuine self-use INSIDE the body (`struct Tag *next;` at 21) is a reference to the incomplete type and stays; that row is the control that proves the rule tests declaration position rather than 'a tag on a line with a body'. (3) The ALIAS NAME of a plain typedef keeps its reference (`references global -> Alias` at 32) — pinned by `c/layout-widths-from-ast-936` ('the typedef'd anonymous struct's own name is a type reference') and by the control in `c/type-reference-outside-file-1003`, and this fixture pins that the ruling did not widen to it. (4) The name a FUNCTION-TYPE typedef creates (`FnType`) does not: the grammar makes it a `type_identifier` under a `function_declarator`, it names the entity the typedef creates, and `references global -> FnType` must sit at the USE (36), not at its own definition (34). AUTHORED AFTER THE RUN (rows are the measured output of the production entry).",
+  "expectSymbols": [
+    { "name": "Tag", "kind": "struct" },
+    { "name": "next", "kind": "property", "ownerName": "Tag" },
+    { "name": "v", "kind": "property", "ownerName": "Tag" },
+    { "name": "Other", "kind": "struct" },
+    { "name": "FnType", "kind": "type" },
+    { "name": "use_them", "kind": "function" }
+  ],
+  "forbidSymbols": [],
+  "expectRelationships": [
+    {
+      "type": "references",
+      "from": "global",
+      "target": "Tag",
+      "line_number": 22,
+      "note": "CONTROL: a member says `struct Tag *` INSIDE the body — a reference to the incomplete type, and it must survive the ruling"
+    },
+    {
+      "type": "references",
+      "from": "global",
+      "target": "Forward",
+      "line_number": 26,
+      "note": "CONTROL: a forward declaration has NO body, so it is a use of the tag"
+    },
+    {
+      "type": "references",
+      "from": "global",
+      "target": "Alias",
+      "line_number": 33,
+      "note": "CONTROL: the alias name of a plain typedef is a type expression at its declaration and keeps its reference (#936's pinned contract)"
+    },
+    {
+      "type": "references",
+      "from": "global",
+      "target": "Other",
+      "line_number": 34,
+      "meta.reasonCode": "type-position-or-in-file-type",
+      "note": "the tag named in FnType's parameter list — a use, on a line of its own"
+    },
+    {
+      "type": "references",
+      "from": "global",
+      "target": "FnType",
+      "line_number": 36,
+      "note": "the typedef'd function type used in a parameter list: the USE keeps the edge"
+    },
+    { "type": "contains", "from": "Tag", "target": "next", "line_number": 22 },
+    { "type": "contains", "from": "Tag", "target": "v", "line_number": 23 },
+    { "type": "contains", "from": "Other", "target": "a", "line_number": 28 },
+    { "type": "contains", "from": "Alias", "target": "a", "line_number": 32 }
+  ],
+  "forbidRelationships": [
+    {
+      "type": "references",
+      "from": "global",
+      "target": "Tag",
+      "line_number": 21,
+      "note": "THE PINNED DEFECT: the definition's own tag is a declaration — `contains` and the symbol carry it"
+    },
+    {
+      "type": "references",
+      "from": "global",
+      "target": "Other",
+      "line_number": 27,
+      "note": "and the same for a second definition, so the rule is not keyed to one tag name"
+    },
+    {
+      "type": "references",
+      "from": "global",
+      "target": "FnType",
+      "line_number": 34,
+      "note": "a function-type typedef's own name names the entity it creates; the reference belongs at the use (36)"
+    }
+  ]
+}
