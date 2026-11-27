@@ -484,3 +484,22 @@ Two residues the instrument exposed rather than hid:
   (`SQLITE_WASM_EXPORT2(void *,sqlite3__wasm_pstack_alloc,(int n))` → `references -> n`), the same
   family as `S_ISCHR(mode)` and `ISZERO(dn)` — sources that are not ISO C, where the grammar's judgement
   says "declaration" and the analyzer follows the grammar rather than second-guessing the language.
+
+### 8k. Ruled: a member's owner is not resolved — with the number that rules it
+
+`script/m14/tmp/c-audit/member-owner-feasibility.ts` asks how often the analyzer could name the OWNER of
+a field read from what it already holds (the enclosing function's parameters, a file-scope variable, a
+struct/union declaration in the same file — the third test deliberately loose, so this is an UPPER
+bound):
+
+| corpus | field reads | owner determinable | not determinable |
+| --- | --- | --- | --- |
+| sqlite 60 `.c` | 7,936 | 1,390 = **17.5%** (248 parameter · 1,142 local) | 82.5% |
+| redis 60 `.c` | 2,430 | 252 = **10.4%** | 89.6% |
+| jq 45 `.c` | 1,511 | 634 = **42.0%** | 58.0% |
+
+The residue is not an analyzer gap: the receiver is usually a pointer parameter whose struct is declared
+in a header, which is C's per-file model (C-D2). **Ruled: do not emit `<Type>.<member>`.** It would buy
+at most 10-42% of the class, replace the contract pinned by `c/field-read-single-edge` with an inferred
+target, and introduce false owners wherever the receiver's declaration is ambiguous or macro-mediated —
+a false edge is the one thing this lane ranks worse than a bare, honest name.
