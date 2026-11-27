@@ -12,7 +12,7 @@
   },
   "totals": {
     "symbols": 40492,
-    "relationships": 328366,
+    "relationships": 327756,
     "filesWithErrors": 525,
     "macroArgumentReads": 2326
   },
@@ -39,16 +39,16 @@
   "relationshipsByType": {
     "decorates": 15930,
     "mixes_in": 11176,
-    "uses": 28323,
+    "uses": 27717,
     "calls": 180486,
     "instantiates": 6149,
     "contains": 22503,
-    "references": 39278,
+    "references": 39273,
     "imports": 13495,
     "exports": 6183,
     "implements": 1901,
     "overrides": 2910,
-    "extends": 29,
+    "extends": 30,
     "part_of": 3
   },
   "confidenceByType": {
@@ -60,7 +60,7 @@
     },
     "uses": {
       "1": 13194,
-      "0.9": 12803,
+      "0.9": 12197,
       "0.6": 2326
     },
     "calls": {
@@ -73,8 +73,8 @@
       "1": 22503
     },
     "references": {
-      "0.9": 39249,
-      "(none)": 29
+      "0.9": 39245,
+      "(none)": 28
     },
     "imports": {
       "1": 13495
@@ -90,7 +90,7 @@
       "0.85": 2731
     },
     "extends": {
-      "1": 29
+      "1": 30
     },
     "part_of": {
       "1": 3
@@ -104,7 +104,7 @@
       "usage_contextual": 11176
     },
     "uses": {
-      "usage_contextual": 28323
+      "usage_contextual": 27717
     },
     "calls": {
       "usage_contextual": 180486
@@ -116,8 +116,8 @@
       "structural": 22503
     },
     "references": {
-      "import_based": 39249,
-      "reference_qualified": 29
+      "import_based": 39245,
+      "reference_qualified": 28
     },
     "imports": {
       "import_based": 13495
@@ -133,7 +133,7 @@
       "structural": 179
     },
     "extends": {
-      "structural": 29
+      "structural": 30
     },
     "part_of": {
       "usage_contextual": 3
@@ -144,12 +144,13 @@
     "calls:macro_invocation": 475,
     "uses:identifier_read": 1223,
     "decorates:unnamed_declaration": 265,
+    "references:unnameable_impl_source": 12,
     "contains:self_named_member": 4,
     "calls:call_expression": 63,
     "uses:field_expression": 9,
-    "references:keyword_bound_subject": 5,
+    "references:keyword_bound_subject": 6,
     "part_of:include_non_literal": 1
   },
-  "refusedTotal": 2247,
+  "refusedTotal": 2260,
   "note": "Counts are of what RealRustAnalyzer.analyze emits over the admitted population. They are not a claim about correctness — the differential and the fixtures carry that."
 }

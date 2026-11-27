@@ -1389,7 +1389,7 @@ export class RealRustAnalyzer implements ASTEngine.LanguageAnalyzer {
           field &&
           field.type === "field_identifier" &&
           field.text.trim() &&
-          node.parent?.type !== "call_expression"
+          !this.isCallCalleeOf(node)
         ) {
           // R7: no enclosing declaration names this read (a field access in a
           // file-scope macro-invocation body). Absence, counted in
@@ -1633,6 +1633,45 @@ export class RealRustAnalyzer implements ASTEngine.LanguageAnalyzer {
           const c = node.namedChild(i)
           if (!c || c.type !== "where_predicate") continue
           const left = c.namedChild(0)
+          // RUST-D44 (2026-11-27): `trait Needs where Self: Marker` IS
+          // `trait Needs: Marker` — the where clause is an alternative spelling of
+          // the SUPERTRAIT list, and the language states the same fact. It published
+          // no `extends` at all (only the `Self` references refusal below), so a
+          // supertrait written this way existed nowhere in the graph. Only the trait's
+          // OWN where clause counts: on a method inside a trait, `Self` is that
+          // method's subject, not a supertrait declaration. MEASURED 1 site on the
+          // admitted population (fixture-pinned both ways).
+          const traitOwner = node.parent && node.parent.type === "trait_item" ? node.parent : null
+          if (traitOwner && left && left.text === "Self") {
+            const traitName = traitOwner.childForFieldName("name")?.text
+            const bounds = c.namedChild(1)
+            if (traitName && bounds && bounds.type === "trait_bounds") {
+              for (let j = 0; j < bounds.namedChildCount; j++) {
+                const b = bounds.namedChild(j)
+                if (!b) continue
+                if (b.type !== "type_identifier" && b.type !== "scoped_type_identifier" && b.type !== "generic_type") continue
+                const boundTarget = this.extractTraitName(b)
+                if (!boundTarget) continue
+                ctx.relationships.push({
+                  source: traitName,
+                  target: boundTarget,
+                  type: ASTEngine.RelationshipType.Extends,
+                  confidence: 1.0,
+                  // M59.A7 (#825): the supertrait's own line in the predicate.
+                  ...(this.nodeLine(b) ? { line_number: this.nodeLine(b)! } : {}),
+                  metadata: {
+                    rustSpecific: true,
+                    traitBound: true,
+                    whereSupertrait: true,
+                    ...this.resolutionClaimFor(boundTarget, this.writtenTypePathOf(b), ctx, b, {
+                      allowImportedName: true,
+                      allowPrelude: true,
+                    }),
+                  },
+                })
+              }
+            }
+          }
           for (const leaf of boundNames(left)) {
             if (!leaf.text || genericParams.has(leaf.text)) continue
             // `Self` IS A KEYWORD, NOT A NAME (R10 / RUST-D37, 2026-11-27). A predicate `where Self: Bound`
@@ -2111,6 +2150,13 @@ export class RealRustAnalyzer implements ASTEngine.LanguageAnalyzer {
         // The bound's own name is never the parameter itself (Rust forbids `T: T`), so no local-name
         // filter is needed beyond `genericParams`, which is applied by `push`'s caller contract.
         const owner = this.enclosingNamedItem(n)
+        // RUST-D41: an ABSENT source is counted, never dropped silently (the
+        // M14 honesty contract applies to refusals as much as to edges). The only
+        // shape that has a bound but no source is an impl block that names no type
+        // of this file — a blanket `impl<T: Copy> Describe for T` or `impl dyn Tr` —
+        // where the bound is a real dependency and the block has no name to write it
+        // from. MEASURED 2026-11-27: 5 rows over the admitted population.
+        if (owner === null) this.noOwner(ctx, "references:unnameable_impl_source")
         if (owner !== null) {
           const gparams = genericParamsOf(n)
           for (let i = 0; i < n.namedChildCount; i++) {
@@ -3344,10 +3390,42 @@ export class RealRustAnalyzer implements ASTEngine.LanguageAnalyzer {
   private enclosingImplType(node: Node | null): string | null {
     let cur = node ? node.parent : null
     while (cur) {
-      if (cur.type === "impl_item") return this.implSelfTypeName(cur.childForFieldName("type"))
+      if (cur.type === "impl_item") return this.implSelfNameOfImpl(cur)
       cur = cur.parent
     }
     return null
+  }
+
+  /** The name a blanked `impl` block's `Self` / impl-source slot may carry, or
+   *  null (absence) when the implemented type has no nominal name OR when it is
+   *  one of the block's OWN generic parameters (RUST-D41 — a blanket impl
+   *  `impl<T: Debug> Describe for T` implements nothing this file names). */
+  private implSelfNameOfImpl(implNode: Node): string | null {
+    const name = this.implSelfTypeName(implNode.childForFieldName("type"))
+    if (name === null) return null
+    return this.implTypeParameterNames(implNode).has(name) ? null : name
+  }
+
+  /** The generic parameter NAMES an `impl` block binds (`T` in
+   *  `impl<T: Debug, const N: usize>`). A parameter is not a type: it may never
+   *  occupy a type-name slot (container identity, `implements` source, `Self`). */
+  private implTypeParameterNames(implNode: Node): Set<string> {
+    const out = new Set<string>()
+    const tp = implNode.childForFieldName("type_parameters")
+    if (!tp) return out
+    const work: Node[] = [tp]
+    while (work.length > 0) {
+      const m = work.pop()!
+      if (m.type === "type_parameter" || m.type === "const_parameter" || m.type === "lifetime_parameter") {
+        const id = m.namedChild(0)
+        if (id && id.text) out.add(id.text)
+      }
+      for (let i = 0; i < m.namedChildCount; i++) {
+        const c = m.namedChild(i)
+        if (c) work.push(c)
+      }
+    }
+    return out
   }
 
   /**
@@ -3768,6 +3846,32 @@ export class RealRustAnalyzer implements ASTEngine.LanguageAnalyzer {
 
     if (!typeNode) return null
 
+    // RUST-D41: a type PARAMETER is not a type. `impl<T: Debug> Describe for T`
+    // (a blanket impl) implements Describe for every T, but `T` is not a name
+    // this file declares: publishing it as the container identity puts a
+    // parameter in a slot only a type name may occupy. Same class as `Self`
+    // (RUST-D37) and `&mut Foo` (R10). The block keeps the family's declared
+    // synthetic for a construct the language does not name, and the parameter
+    // spelling rides metadata.implementedType.
+    const implParams = this.implTypeParameterNames(node)
+    const nominalSpelling = this.implTypeSymbolName(typeNode)
+    const nominal =
+      nominalSpelling !== null && implParams.has(nominalSpelling) ? null : nominalSpelling
+
+    // RUST-D42: `impl !Send for X` states the OPPOSITE of an implements edge.
+    // The `!` is an anonymous token between `impl` and the trait, so no field
+    // carries it; reading the raw children is the only spelling-independent way
+    // to see it. Measured 0 sites on the admitted population (the feature is
+    // unstable), kept so the statement is never published inverted.
+    let isNegativeImpl = false
+    for (let i = 0; i < node.childCount; i++) {
+      const c = node.child(i)
+      if (c && c.type === "!") {
+        isNegativeImpl = true
+        break
+      }
+    }
+
     const traitName = traitNode ? traitNode.text : undefined
     // Impl symbols are named after the type they implement (stable identity);
     // the trait lives on the Implements relationship emitted below. Generic
@@ -3781,7 +3885,6 @@ export class RealRustAnalyzer implements ASTEngine.LanguageAnalyzer {
     // (c's `anonymous_struct`/`anonymous_union`/`anonymous_enum`, cpp's
     // `anonymous`), and its source spelling is kept in metadata — a NAME field
     // may only carry a name.
-    const nominal = this.implTypeSymbolName(typeNode)
     // IMPL-SYMBOL DUPLICATION FIX (task-36 defect 1, Lead-approved direction): the impl block is a
     // CONTAINER for its members, not a second DECLARATION of the type. Publishing it under the type's
     // own name put a duplicate declaration in the project key space — `struct Foo` + `impl Foo` read as
@@ -3807,11 +3910,21 @@ export class RealRustAnalyzer implements ASTEngine.LanguageAnalyzer {
       ASTEngine.SymbolKind.Impl,
       node,
       parent,
-      nominal ? { type: "impl", target: nominal } : { type: "impl", implementedType: typeNode.text },
+      nominal
+        ? { type: "impl", target: nominal, ...(isNegativeImpl ? { negativeImpl: true } : {}) }
+        : { type: "impl", implementedType: typeNode.text, ...(isNegativeImpl ? { negativeImpl: true } : {}) },
     )
     ctx.symbols.push(symbol)
 
-    if (traitNode && traitName) {
+    if (isNegativeImpl) {
+      // Counted refusal: the trait edge is a real statement in the source, and
+      // the only honest thing to publish is NOTHING (the impl asserts the trait
+      // is not implemented). The container symbol above still carries
+      // metadata.negativeImpl so a reader can see the block exists.
+      this.noOwner(ctx, "implements:negative_impl")
+    }
+
+    if (traitNode && traitName && !isNegativeImpl) {
       const implTarget = this.extractTraitName(traitNode)
       ctx.relationships.push({
         source: nominal ?? implName,
@@ -4005,7 +4118,19 @@ export class RealRustAnalyzer implements ASTEngine.LanguageAnalyzer {
     // (no parent at all). A `pub fn` inside `pub mod network` is imported
     // as network::connect — the module is the unit; module members ride
     // Contains. isMethod already excludes impl/trait fns.
-    if (this.isUnrestrictedPublic(node) && !isMethod && !parent) {
+    // RUST-D43 (2026-11-27): a declaration INSIDE an `extern "C" { … }` block
+    // is not a definition here and not this file's publication — `pub fn
+    // strlen(..)` in an extern block declares a symbol libc provides. Publishing
+    // it in `exports` claimed this module publishes `strlen`, which is false;
+    // the symbol stays (isDeclaration: true) so the call inside the file still
+    // resolves. Measured 0 sites on the admitted population; kept so the
+    // statement is never inverted on the cross-language surface.
+    if (
+      this.isUnrestrictedPublic(node) &&
+      !isMethod &&
+      !parent &&
+      !this.hasAncestor(node, "foreign_mod_item", null)
+    ) {
       ctx.exports.push({
         name,
         type: ASTEngine.SymbolKind.Function,
@@ -4172,6 +4297,41 @@ export class RealRustAnalyzer implements ASTEngine.LanguageAnalyzer {
     return out
   }
 
+  /** A field expression that IS the callee of a call is a METHOD call, not a
+   *  field read — `self.items.push`, and also the turbofish spelling
+   *  `it.map::<u8>()`, which wraps the callee in a `generic_function` node.
+   *
+   *  RUST-D40 (2026-11-27): the guard below tested the IMMEDIATE parent, so it
+   *  saw the plain call and missed every turbofish one: `collect::<Vec<_>>()`
+   *  published `uses -> collect` — a METHOD name in a field-read slot, a
+   *  relationship the language does not state and no member of the type could
+   *  ever match. MEASURED 606 such rows over the admitted population (830
+   *  turbofish callee sites, of which 606 had no same-named real field read to
+   *  collapse into via the pair dedup). The call_expression branch already owns
+   *  the edge; this guard is a guard on the PUSH, never on the traversal.
+   *
+   *  web-tree-sitter returns fresh wrappers per access, so callee identity is
+   *  compared by source span, never by object identity. */
+  private isCallCalleeOf(node: Node): boolean {
+    let cur: Node = node
+    for (let guard = 0; guard < 4; guard++) {
+      const par = cur.parent
+      if (!par) return false
+      if (par.type === "generic_function") {
+        const fn = par.childForFieldName("function")
+        if (!fn || fn.startIndex !== cur.startIndex) return false
+        cur = par
+        continue
+      }
+      if (par.type === "call_expression") {
+        const fn = par.childForFieldName("function")
+        return !!fn && fn.startIndex === cur.startIndex
+      }
+      return false
+    }
+    return false
+  }
+
   /** R1: per-function bound names (parameters + all pattern bindings in the
    *  body, closures folded in). Keyed by function_item startIndex. */
   /** R1: enclosing inline-module names for one node (outermost first). */
@@ -4199,7 +4359,7 @@ export class RealRustAnalyzer implements ASTEngine.LanguageAnalyzer {
     let cur: Node | null = node.parent
     for (let guard = 0; cur && guard < 32; guard++) {
       const t = cur.type
-      if (t === "impl_item") return this.implSelfTypeName(cur.childForFieldName("type"))
+      if (t === "impl_item") return this.implSelfNameOfImpl(cur)
       if (
         t === "function_item" || t === "function_signature_item" || t === "struct_item" || t === "union_item" ||
         t === "enum_item" || t === "trait_item" || t === "type_item" || t === "associated_type" ||
@@ -4983,7 +5143,14 @@ export class RealRustAnalyzer implements ASTEngine.LanguageAnalyzer {
     const symbol = this.createSymbol(name, ASTEngine.SymbolKind.Variable, node, parent, { type: node.type })
     ctx.symbols.push(symbol)
 
-    if (this.isUnrestrictedPublic(node) && !parent) {
+    // RUST-D43: a `pub static` inside an `extern "C" { … }` block declares a
+    // symbol the LINKER provides (`extern "C" { pub static errno: i32; }`) — it is
+    // not this file's publication, exactly as for the extern-block functions above.
+    if (
+      this.isUnrestrictedPublic(node) &&
+      !parent &&
+      !this.hasAncestor(node, "foreign_mod_item", null)
+    ) {
       ctx.exports.push({
         name,
         type: ASTEngine.SymbolKind.Variable,

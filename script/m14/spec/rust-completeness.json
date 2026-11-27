@@ -554,6 +554,41 @@
         "status": "FIXED (2026-11-27 final review, late pass)",
         "question": "`use super::util::helper;` written inside `mod nested { … }` names a sibling FILE. The module-file rule refused every `self::`/`super::` path that was not at file scope, so 173 measured sites carried no claim.",
         "resolution": "An INLINE MODULE IS A DIRECTORY BETWEEN THE FILE AND THE PATH: the anchor is `<dir of the file>/<enclosing inline modules>`, and `super` steps one segment out of that mount. Two refusals stay, and they are what keeps this arithmetic from being a guess: `self::X` with ONE segment names an item of this very file, and from inside an inline module `super::X` names this file's own module too — a claim that confirms itself is not evidence. Only a path with a MODULE segment below the anchor can name a file this one does not already contain. MEASURED 2026-11-27: 173 `super`-rooted sites inside inline modules over the admitted population; the arm's `imports` extOK rose 9,466 -> 9,894 with the manifest widening above. Proved end-to-end by control C5 in `validation/m14/fixtures/rust/claim-census.mts`, which reads `\"\"` (no claim) against the pre-fix arithmetic and `src/util.rs` against the fixed one."
+      },
+      {
+        "id": "RUST-D40",
+        "node_type": "field_expression whose parent is generic_function whose parent is call_expression",
+        "status": "FIXED (2026-11-27 final review, turbofish pass)",
+        "question": "`it.map::<u8>()` / `v.collect::<Vec<_>>()` — a METHOD call spelled with a turbofish wraps the callee in a `generic_function` node, so the field-expression branch's guard (`node.parent?.type !== \"call_expression\"`) never saw it and published `uses -> map` / `uses -> collect`: a method name in a field-read slot. It states a relationship the language does not state (a method is not a field) and a member the type may not even have.",
+        "resolution": "A field expression that IS the callee of a call is a METHOD call, whatever wrapper sits between it and the call: `isCallCalleeOf` climbs `generic_function` wrappers (comparing source spans, because web-tree-sitter returns fresh nodes per access) and hands the edge to the call_expression branch that already owns it. This is a guard on the PUSH, not on the traversal. MEASURED 2026-11-27 over the admitted population: 830 turbofish callee sites, 606 of which published a fabricated field read (82 of those resolved, 249 ambiguous, 275 unresolved). The arm went 328,366 -> 327,756 edges and `uses` 28,323 -> 27,717; every removed row was false, and no true field read was touched (the same-name real field reads — `self.map` — keep their rows, which is why 830 sites yield 606 bogus rows rather than 830)."
+      },
+      {
+        "id": "RUST-D41",
+        "node_type": "impl_item whose implemented type is one of the block's own type parameters",
+        "status": "FIXED (2026-11-27 final review, turbofish pass)",
+        "question": "A BLANKET IMPL — `impl<T: Debug> Describe for T` — names no type this file declares: `T` is a generic PARAMETER. The block published it as its container identity (`T::r#impl`), as the `contains` source of every method, and as the `implements` SOURCE, putting a parameter in a slot only a type name may occupy — the same class as `Self` (RUST-D37) and `&mut Foo` (R10). The `overrides` emitter already refused these (a fixture pins that), so the three surfaces disagreed about whether the type had a name.",
+        "resolution": "A parameter is not a type. When the implemented type is one of the block's own parameters, the block takes the family's declared synthetic for a construct the language does not name (`anonymous_impl`, exactly as `impl dyn Tr` already did) and the spelled parameter stays in `metadata.implementedType`. `enclosingImplType`/`enclosingNamedItem` share the same test through `implSelfNameOfImpl`, so `Self` inside a blanket impl is ABSENCE rather than `references -> T`. MEASURED 2026-11-27: 3 blanket impls (3 `implements` rows) and 8 impl containers named after a parameter; after the fix 0 of both and 11 `anonymous_impl` containers (3 pre-existing + 8 renamed), with `references` 39,278 -> 39,273 (five `Self` rows in parameter blocks became absence rather than naming `T`)."
+      },
+      {
+        "id": "RUST-D42",
+        "node_type": "impl_item carrying a `!` token (negative impl)",
+        "status": "FIXED (2026-11-27 final review, turbofish pass)",
+        "question": "`impl !Send for X {}` asserts that X does NOT implement Send — the exact OPPOSITE of the `implements` row the block published. The `!` is an anonymous token between `impl` and the trait, so no field carries it and no existing branch could see it.",
+        "resolution": "Read the raw children for an anonymous `!`; a negative impl publishes NO `implements` row (99% of the time the honest statement is silence — publishing the inverted claim is strictly worse than publishing nothing), keeps its container symbol with `metadata.negativeImpl: true` so a reader can see the block exists, and counts the refusal as `implements:negative_impl`. MEASURED 2026-11-27 on the admitted population: 0 sites (the feature is unstable), so this is a correctness guard with a fixture, not a count. The fixture pins both directions: `impl !Send for N` yields one `implements` row in the file (from the real `impl Send for N`), not two."
+      },
+      {
+        "id": "RUST-D43",
+        "node_type": "function_signature_item / static_item inside a foreign_mod_item (extern block)",
+        "status": "FIXED (2026-11-27 final review, turbofish pass)",
+        "question": "`extern \"C\" { pub fn strlen(..); pub static errno: i32; }` DECLARES symbols the linker provides. The export gate only asked for `pub` plus file scope, so both were published as THIS FILE's exports — claiming this module publishes `strlen` and `errno`, which is false on the cross-language surface an inbound consumer joins on.",
+        "resolution": "A declaration inside an `extern` block is not a definition here and not a publication of this file: the export gate refuses a node with a `foreign_mod_item` ancestor. The SYMBOL and its `isDeclaration: true` metadata stay (the call inside the file still resolves to it, and the cross-language reader can see it is a declaration). MEASURED 2026-11-27: 0 `pub` extern-block declarations on the admitted population (the idiom lives in FFI-heavy crates outside this corpus), so the fix is fixture-pinned rather than count-pinned."
+      },
+      {
+        "id": "RUST-D44",
+        "node_type": "where_clause on a trait_item with a `Self: Bound` predicate",
+        "status": "FIXED (2026-11-27 final review, turbofish pass)",
+        "question": "`trait Needs where Self: Marker` IS `trait Needs: Marker` — the where clause is an alternative spelling of the SUPERTRAIT list, and the language states the same fact. The supertrait emitter read only the `bounds` field, so the edge existed NOWHERE in the graph; the where-clause branch saw the predicate but published only the (refused) `Self` reference.",
+        "resolution": "The trait's OWN where clause is read as a supertrait list: for every `Self: Bound` predicate, one `extends <trait> -> <bound>` row with the same resolution claim (`allowImportedName` + `allowPrelude`) and `metadata.whereSupertrait: true` distinguishing the spelling from the `:` list. Bounds on a METHOD inside the trait are NOT supertraits (`Self` there is the method's subject), which is why the branch requires the where clause's parent to be the `trait_item` itself. MEASURED 2026-11-27: 1 site on the admitted population (`extends` 29 -> 30, extOK 45,090 -> 45,091); fixture-pinned in both directions — the trait-level predicate emits, the method-level one does not."
       }
     ]
   },

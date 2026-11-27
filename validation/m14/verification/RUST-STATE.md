@@ -18,33 +18,32 @@ not from prose.
 
 ## 1. Relationship vocabulary — all 14 types
 
-Whole admitted population, measured 2026-11-27 with
+Whole admitted population, measured 2026-11-28 with
 `BB_CORPUS_ROOT=/home/ishaq2321/bb_tests/repositories bun script/m14/incoming-gate.ts rust rs 0`,
-committed verbatim as `validation/m14/measurements/rust-arm-final-2026-11-27.log`.
+committed verbatim as `validation/m14/measurements/rust-arm-2026-11-28-postfix.log`.
 
-**2,532 parsed of 2,532 admitted · 9 repositories · 0 failed · 328,362 edges.**
+**2,532 parsed of 2,532 admitted · 9 repositories · 0 failed · 327,756 edges.**
 
-**SUPERSEDED BY §9.6 (same day, later arm): the rows below are the 2026-11-27 FINAL-REVIEW arm as
-measured; the late pass moved `calls`, `references`, `imports`, `decorates`, `mixes_in`,
-`instantiates` and `exports` and left the rest byte-identical. Read §9.6 for the current numbers.**
+**THE TABLE BELOW IS THE CURRENT STATE (§9.7). The 2026-11-27 final-review arm (328,362 edges) is in
+§1d and the late pass (328,366) in §9.6; neither is current.**
 
 | # | type | edges | resolved | amb(decl) | unresolved | extOK | bindOK | state |
 | --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | --- |
-| 1 | `calls` | 180,486 | 52,703 | 85,094 | 28,813 | 12,385 | 1,491 | emitted |
-| 2 | `references` | 39,283 | 17,674 | 9,475 | 1,048 | 6,638 | 4,448 | emitted |
-| 3 | `uses` | 28,323 | 20,301 | 6,302 | 764 | 0 | 956 | emitted |
-| 4 | `contains` | 22,507 | 22,507 | 0 | 0 | 0 | 0 | emitted |
-| 5 | `decorates` | 15,930 | 1,968 | 6,567 | 417 | 6,922 | 56 | emitted |
-| 6 | `imports` | 13,480 | 2,070 | 296 | 1,648 | 9,466 | 0 | emitted |
-| 7 | `mixes_in` | 11,176 | 695 | 1,030 | 11 | 6,916 | 2,524 | emitted |
-| 8 | `exports` | 6,185 | 5,809 | 338 | 0 | 0 | 38 | emitted |
-| 9 | `instantiates` | 6,149 | 4,524 | 1,097 | 49 | 415 | 64 | emitted |
+| 1 | `calls` | 180,486 | 52,703 | 85,094 | 27,597 | 13,601 | 1,491 | emitted |
+| 2 | `references` | 39,273 | 17,672 | 9,475 | 879 | 6,799 | 4,448 | emitted |
+| 3 | `uses` | 27,717 | 20,219 | 6,053 | 489 | 0 | 956 | emitted |
+| 4 | `contains` | 22,503 | 22,503 | 0 | 0 | 0 | 0 | emitted |
+| 5 | `decorates` | 15,930 | 1,968 | 6,567 | 387 | 6,952 | 56 | emitted |
+| 6 | `imports` | 13,495 | 2,071 | 297 | 1,233 | 9,894 | 0 | emitted |
+| 7 | `mixes_in` | 11,176 | 695 | 1,030 | 2 | 6,925 | 2,524 | emitted |
+| 8 | `exports` | 6,183 | 5,809 | 338 | 0 | 0 | 36 | emitted |
+| 9 | `instantiates` | 6,149 | 4,524 | 1,097 | 47 | 417 | 64 | emitted |
 | 10 | `overrides` | 2,910 | 2,910 | 0 | 0 | 0 | 0 | emitted |
 | 11 | `implements` | 1,901 | 698 | 191 | 214 | 478 | 320 | emitted |
-| 12 | `extends` | 29 | 1 | 1 | 2 | 21 | 4 | emitted |
+| 12 | `extends` | 30 | 1 | 1 | 2 | 22 | 4 | emitted |
 | 13 | `part_of` | 3 | 0 | 0 | 0 | 3 | 0 | emitted |
 | 14 | `renders` | 0 | 0 | 0 | 0 | 0 | 0 | emitted, **corpus-unexercised** |
-| | **TOTAL** | **328,362** | **131,860** | **110,391** | **32,966** | **43,244** | **9,901** | |
+| | **TOTAL** | **327,756** | **131,773** | **110,143** | **30,850** | **45,091** | **9,899** | |
 
 Closure is exact per type: `edges = resolved + amb(decl) + unresolved + extOK + bindOK`.
 `amb(kind)` is a subset of `amb(decl)` and is printed beside it, never added. `unclassed = 0`.
@@ -53,8 +52,9 @@ Closure is exact per type: `edges = resolved + amb(decl) + unresolved + extOK + 
 
 **14 emitting + 0 ruled = 14.** No relationship type is ruled for Rust. See §3.
 
-**What moved in this pass, and why** (the 2026-11-19 arm is the baseline; every other type's row is
-byte-identical):
+**What moved in the 2026-11-27 passes, and why** (the 2026-11-19 arm is the baseline; the 2026-11-28
+pass then moved only `uses` −606, `references` −5 and `extends` +1 — §9.7.1 — and every row below is
+otherwise still current):
 
 | type | 2026-11-19 | 2026-11-27 | why |
 | --- | ---: | ---: | --- |
@@ -70,31 +70,32 @@ byte-identical):
 | `instantiates` unresolved | 528 | 49 | `importedName`/`packageScope` on the struct literal's type |
 | `exports` unresolved | 38 | 0 | `importedName` on `pub use` re-exports of foreign items |
 
-### 1b. Resolution quality, per type (2026-11-27)
+### 1b. Resolution quality, per type (2026-11-28)
 
 | type | edges | resolved | %resolved | %ambDecl | %unresolved | %claimed (ext+bind) |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| `calls` | 180,486 | 52,703 | 29.2% | 47.1% | 16.0% | 7.7% |
-| `references` | 39,283 | 17,674 | 45.0% | 24.1% | 2.7% | 28.2% |
-| `uses` | 28,323 | 20,301 | 71.7% | 22.3% | 2.7% | 3.4% |
-| `contains` | 22,507 | 22,507 | **100%** | 0% | 0% | 0% |
-| `decorates` | 15,930 | 1,968 | 12.4% | 41.2% | 2.6% | 43.8% |
-| `imports` | 13,480 | 2,070 | 15.4% | 2.2% | 12.2% | 70.2% |
-| `mixes_in` | 11,176 | 695 | 6.2% | 9.2% | 0.1% | 84.5% |
-| `exports` | 6,185 | 5,809 | 93.9% | 5.5% | 0% | 0.6% |
+| `calls` | 180,486 | 52,703 | 29.2% | 47.1% | 15.3% | 8.4% |
+| `references` | 39,273 | 17,672 | 45.0% | 24.1% | 2.2% | 28.6% |
+| `uses` | 27,717 | 20,219 | 72.9% | 21.8% | 1.8% | 3.4% |
+| `contains` | 22,503 | 22,503 | 100.0% | 0.0% | 0.0% | 0.0% |
+| `decorates` | 15,930 | 1,968 | 12.4% | 41.2% | 2.4% | 44.0% |
+| `imports` | 13,495 | 2,071 | 15.3% | 2.2% | 9.1% | 73.3% |
+| `mixes_in` | 11,176 | 695 | 6.2% | 9.2% | 0.0% | 84.5% |
+| `exports` | 6,183 | 5,809 | 94.0% | 5.5% | 0.0% | 0.6% |
 | `instantiates` | 6,149 | 4,524 | 73.6% | 17.8% | 0.8% | 7.8% |
-| `overrides` | 2,910 | 2,910 | **100%** | 0% | 0% | 0% |
+| `overrides` | 2,910 | 2,910 | 100.0% | 0.0% | 0.0% | 0.0% |
 | `implements` | 1,901 | 698 | 36.7% | 10.0% | 11.3% | 42.0% |
-| `extends` | 29 | 1 | 3.4% | 3.4% | 6.9% | 86.2% |
-| `part_of` | 3 | 0 | 0% | 0% | 0% | **100%** |
-| **TOTAL** | **328,362** | **131,860** | **40.2%** | **33.6%** | **10.0%** | **16.2%** |
+| `extends` | 30 | 1 | 3.3% | 3.3% | 6.7% | 86.7% |
+| `part_of` | 3 | 0 | 0.0% | 0.0% | 0.0% | 100.0% |
+| `renders` | 0 | 0 | — | — | — | — |
+| **TOTAL** | **327,756** | **131,773** | **40.2%** | **33.6%** | **9.4%** | **16.8%** |
 
-**The honest reading.** **56.3% of every edge now carries a CHECKED answer** — it resolved, or it
-carries a claim the project verifies (185,005 of 328,362, against 137,868 of 326,092 = 42.3% on the
-2026-11-19 arm). Unresolved fell **77,897 → 32,966 (−58%)** with **0 refuted and 0 unverifiable
+**The honest reading.** **57.0% of every edge now carries a CHECKED answer** — it resolved, or it
+carries a claim the project verifies (186,763 of 327,756, against 137,868 of 326,092 = 42.3% on the
+2026-11-19 arm). Unresolved fell **77,897 → 30,850 (−60%)** with **0 refuted and 0 unverifiable
 claims**.
 
-* **`calls` is still the largest unresolved bucket (28,813 = 87% of the wall) and it is ONE class**:
+* **`calls` is still the largest unresolved bucket (27,597 = 89% of the wall) and it is ONE class**:
   a method call's leaf (`v.clone()`, `cmd.run()`) names a member of a receiver whose type a one-file
   analyzer cannot know. `metadata.qualified` carries the receiver EXPRESSION, not a path, so no
   evidence class can speak for it. Fabricating a receiver type is the `arbitraryTwin` failure the
@@ -105,22 +106,22 @@ claims**.
   the indexer measures 37,318 of 49,729 such picks WRONG, so a claim there would be worse than the
   ambiguity.
 * **`contains` and `overrides` remain the two 100% types** (declared inside the file).
-* **`imports` 70.2% claimed** is the claim design working: a module path's honest terminal state is a
+* **`imports` 73.3% claimed** is the claim design working: a module path's honest terminal state is a
   FILE/namespace/manifest claim, not a declaration.
 * **`mixes_in` 84.5% claimed** is the prelude-derive set + `use`-bound derives: `#[derive(Debug)]`
   names the prelude's derive macro, and `#[derive(Serialize)]` with `use serde::Serialize` names a
   name the file itself binds.
 
-### 1c. The symbol surface (independent census, 2026-11-27 late pass)
+### 1c. The symbol surface (independent census, 2026-11-28)
 
 | quantity | value |
 | --- | ---: |
 | admitted files | 2,532 |
 | symbols | **40,492** |
-| relationships | **328,366** |
+| relationships | **327,756** |
 | files carrying a parse-error tree | 525 |
 | macro-argument reads (0.6 class) | 2,326 |
-| refused edges (counted, not silent) | **2,247** (0.684% of edges) |
+| refused edges (counted, not silent) | **2,260** (0.689% of edges) |
 
 **By kind:** function 10,175 (25.1%) · method 8,422 (20.8%) · property 7,892 (19.5%) ·
 enum_member 3,918 (9.7%) · impl 3,256 (8.0%) · struct 2,283 (5.6%) · module 2,125 (5.2%) ·
@@ -132,9 +133,10 @@ super 53 (0.1%).
 **Refusals, by class:** `uses:identifier_read` 1,223 · `calls:macro_invocation` 475 ·
 `decorates:unnamed_declaration` 265 · `decorates:inner_attribute` 202 ·
 `calls:call_expression` 63 · `uses:field_expression` 9 · `part_of:include_non_literal` 1 ·
-`references:keyword_bound_subject` 5 (RUST-D37) · `contains:self_named_member` 4 (§9.6.4).
+`references:keyword_bound_subject` 6 (RUST-D37/D41) · `references:unnameable_impl_source` 12 (RUST-D41) ·
+`contains:self_named_member` 4 (§9.6.4).
 
-**The refusal ledger is the honesty contract in one number: 2,247 edges (0.684%) were
+**The refusal ledger is the honesty contract in one number: 2,260 edges (0.689%) were
 dropped and every one is named.** The largest class, `uses:identifier_read` (1,223), is
 the R1 declaration-position guard: a name that appears in a declaring position (a
 macro name, a trait-method signature, a fn-pointer parameter, an attribute, a `use`
@@ -318,8 +320,8 @@ lowercased the tag after the analyzer had stopped — fixed this pass).
 
 | gate | command | result |
 | --- | --- | --- |
-| fixtures | `bun script/m14/run-fixtures.ts --lang rust` | **39 pass / 0 fail** (37 in §5's pass; new here: `where-self-bound`, `extern-crate-dependency`, plus three rows added to `resolution-claims`) |
-| mutants | `npx tsx script/m14/rust-lane-mutants.ts` (lane-owned battery) | **11/11 caught, 0 survivors** — five added or repaired in the late pass, two of them because they had gone STALE (§9.6.3). The shared registry (`mutate-analyzer.ts`, MASTER-owned) keeps its own 47 rust mutants unchanged |
+| fixtures | `bun script/m14/run-fixtures.ts --lang rust` | **41 pass / 0 fail** (39 after the late pass; new here: `turbofish-callee-is-a-call`, `statement-integrity-impl-extern`, plus an `extends` row and its control in `where-self-bound`) |
+| mutants | `npx tsx script/m14/rust-lane-mutants.ts` (lane-owned battery) | **16/16 caught, 0 survivors** — five added in the final pass (one per RUST-D40…D44), five added or repaired in the late pass, two of those because they had gone STALE (§9.6.3). The shared registry (`mutate-analyzer.ts`, MASTER-owned) keeps its own 47 rust mutants unchanged |
 | grammar audit | `npx tsx script/m14/audit-analyzer-grammar.ts --lang rust` | **PASS refs=91 unknown=0 unknownFields=0** (caught `optional_type_parameter`, a name this grammar does not declare, before commit) |
 | docs | `npx tsx script/m14/verify-analyzer-docs.ts --lang rust` | see the run below — the page was rewritten to the shipped contract this pass |
 | differential | `--lang rust --sample 60` | **0 missing / 0 unexplained at 100% coverage, five rotations, both corpora** (§4 — three oracle defects fixed to get here) |
@@ -329,17 +331,17 @@ lowercased the tag after the analyzer had stopped — fixed this pass).
 | claim census | `npx tsx validation/m14/fixtures/rust/claim-census.mts` | **PASS** — every emitted claim re-checked by the ARBITER's own verifiers; C1–C5 controls passed (C5 is new: the inline-module mount reads `""` on the pre-fix arithmetic and `src/util.rs` on the fixed one) |
 | site oracle agreement | `npx tsx script/m14/rust-module-and-bounds-verify.ts --files 0` | **PASS — 2,532 files, 1,885 module rows + 797 bound rows, row-for-row agreement** |
 | typecheck | `tsc` on the analyzer | **0 errors in `real-rust-analyzer.ts`** |
-| decision citations | `npx tsx script/m14/rust-decision-citations.ts` | **PASS** — 45 citations of 22 decision ids, 0 phantom, against the 52-entry register (RUST-D34…D39 added by the late pass). Reverting the register to the pre-pass state (`--spec` of `67a496278^`) reads **15 phantom citations, exit 1** — the check demonstrably fails on the defect it exists for |
+| decision citations | `npx tsx script/m14/rust-decision-citations.ts` | **PASS** — 83 citations of 27 decision ids, 0 phantom, against the **57-entry** register (RUST-D34…D39 added by the late pass, RUST-D40…D44 by this one). Reverting the register to the pre-pass state (`--spec` of `67a496278^`) reads **15 phantom citations, exit 1** — the check demonstrably fails on the defect it exists for |
 | regex census | `bun script/m12/verify-regex-census.ts` | **PASSED** — rust still carries **0** regex literals |
-| whole-population arm | `incoming-gate.ts rust rs 0` | **2,532/2,532, 328,366 edges, closure exact, extFAIL 0, bindFAIL 0, ext? 0, bind? 0** (§9.6) |
+| whole-population arm | `incoming-gate.ts rust rs 0` | **2,532/2,532, 327,756 edges, closure exact, extFAIL 0, bindFAIL 0, ext? 0, bind? 0** (§9.7) |
 
 The grammar audit's repo-wide `dead-literal gate FAILED` line names **javascript** and
 **typescript** (another lane's regressions, not this one); rust's own row is PASS with 0 unknown.
 
-The incoming gate's verdict on this arm is **FAIL on clause 1** — 110,391 ambiguous + 32,966
-unresolved of 328,362 edges. That is the DESIGNED state, not a regression: clause 1 counts the
+The incoming gate's verdict on the current arm is **FAIL on clause 1** — 110,143 ambiguous + 30,850
+unresolved of 327,756 edges. That is the DESIGNED state, not a regression: clause 1 counts the
 key-space ambiguity of a bare-name model (see §1b), and the lane's own §1b prices it per type. What
-this pass could move — the UNRESOLVED half — moved 58%.
+the three 2026-11-27/28 passes could move — the UNRESOLVED half — moved from 77,897 to 30,850 (−60%).
 
 ## 5b. Artifact audit — every rust result artifact, and whether the tree agrees
 
@@ -511,11 +513,110 @@ directions". Three further script defects were found on the way:
 | `validation/m14/instruments/rust/incoming-declaration.json` | rebuilt from that arm and that census: 14/14 types close exactly, population and corpus root read from the arm's own log |
 | `validation/m12/results/rust-differential.json` | regenerated: precision 1.000, recall 1.000, 119 facts, 0 FP / 0 FN |
 
+## 9.7 The final 2026-11-28 pass — five statements that were published INVERTED
+
+The two passes above hunted MISSING relationships. This one hunted the opposite defect: a published
+row that says the **opposite** of what the source says — the class that no resolution count can see,
+because an inverted statement resolves exactly as well as a true one (`impl !Send for X` publishing
+`implements X -> Send` resolves perfectly and is still false).
+
+**Method.** A 28-program Rust-feature sweep (blanket and negative impls, `impl dyn Trait`, GATs,
+const generics, `impl Trait<Assoc = …>`, `Box<dyn Fn(..)>`, `extern "C"` blocks with `#[link]`,
+`#[path]`, `pub(in crate::api)`, turbofish calls, `let … else`, async traits, tuple structs,
+`#[repr(transparent)]`, proc-macro crates, nested `fn`/`struct` in a body, `match` guards, struct
+update syntax) run through the production entry, each read against what the LANGUAGE says the
+construct means. Five rows were inverted; the rest confirmed the existing rules (list in §9.7.3).
+
+### 9.7.1 The five changes
+
+| id | construct | what was published | what the language says | measured |
+| --- | --- | --- | --- | --- |
+| **RUST-D40** | `x.collect::<Vec<_>>()`, `it.map::<u8, _>(..)` — a TURBOFISH callee | `uses -> collect` (a method name in a field-read slot) | a method call is not a field read; the call branch already owns the edge | **606** fabricated rows over 830 turbofish sites (82 resolved, 249 ambiguous, 275 unresolved); `uses` 28,323 → 27,717 |
+| **RUST-D41** | `impl<T: Copy> Describe for T` — a blanket impl | container `T::r#impl`, `contains T -> …`, `implements T -> Describe` | `T` is a generic PARAMETER: it may not occupy a type-name slot | **3** `implements` rows + **8** containers; now `anonymous_impl` with `metadata.implementedType`; 12 bound rows counted `references:unnameable_impl_source` and `references` −5 |
+| **RUST-D42** | `impl !Send for X` — a negative impl | `implements X -> Send` | the impl asserts the OPPOSITE; the honest row is silence | **0** sites (unstable feature); fixture-pinned, counted `implements:negative_impl` |
+| **RUST-D43** | `extern "C" { pub fn strlen(..); pub static errno: i32; }` | `exports (file) -> strlen` / `-> errno` | a declaration of a linker-provided symbol is not this file's publication | **0** sites; fixture-pinned — the symbol (marked `isDeclaration`) stays, so the call still resolves |
+| **RUST-D44** | `trait Needs where Self: Marker` | nothing (no `extends`) | the where clause IS the supertrait list, exactly as `trait Needs: Marker` | **1** site; `extends` 29 → 30, extOK 45,090 → 45,091 |
+
+Each has a register entry (57 total: 35 RULED, 21 FIXED, 1 CORRECTED), a fixture, and a lane mutant
+that REVERTS it and is CAUGHT.
+
+### 9.7.2 The arm — the numbers, and why they went DOWN
+
+`BB_CORPUS_ROOT=… bun script/m14/incoming-gate.ts rust rs 0`, committed verbatim as
+`validation/m14/measurements/rust-arm-2026-11-28-postfix.log`. Same population as every arm on this
+page: **2,532/2,532 parsed, 9 repositories, 0 failures, `unclassed 0`**.
+
+| type | edges | resolved | amb(decl) | unresolved | extOK | bindOK |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| `calls` | 180,486 | 52,703 | 85,094 | 27,597 | 13,601 | 1,491 |
+| `references` | 39,273 | 17,672 | 9,475 | 879 | 6,799 | 4,448 |
+| `uses` | 27,717 | 20,219 | 6,053 | 489 | 0 | 956 |
+| `contains` | 22,503 | 22,503 | 0 | 0 | 0 | 0 |
+| `decorates` | 15,930 | 1,968 | 6,567 | 387 | 6,952 | 56 |
+| `imports` | 13,495 | 2,071 | 297 | 1,233 | 9,894 | 0 |
+| `mixes_in` | 11,176 | 695 | 1,030 | 2 | 6,925 | 2,524 |
+| `exports` | 6,183 | 5,809 | 338 | 0 | 0 | 36 |
+| `instantiates` | 6,149 | 4,524 | 1,097 | 47 | 417 | 64 |
+| `overrides` | 2,910 | 2,910 | 0 | 0 | 0 | 0 |
+| `implements` | 1,901 | 698 | 191 | 214 | 478 | 320 |
+| `extends` | 30 | 1 | 1 | 2 | 22 | 4 |
+| `part_of` | 3 | 0 | 0 | 0 | 3 | 0 |
+| `renders` | 0 | 0 | 0 | 0 | 0 | 0 |
+| **TOTAL** | **327,756** | **131,773** | **110,143** | **30,850** | **45,091** | **9,899** |
+
+* **327,756 edges** against 328,366: **−610, and all 610 were false** (−606 `uses` from RUST-D40,
+  −5 `references` from RUST-D41, +1 `extends` from RUST-D44).
+* **Edges with a CHECKED answer: 186,763 of 327,756 = 57.0%** (131,773 resolved + 45,091 extOK +
+  9,899 bindOK), against 186,848 = 56.9%.
+* `extFAIL 0`, `bindFAIL 0`, `causeFAIL 0`, `ext? 0`, `bind? 0` — unchanged, and no claim was
+  refuted by the removals.
+* The verdict still FAILS clause 1 (140,993 ambiguous/unresolved rows), for the reasons §6 prices:
+  a method-call leaf names a member of a receiver no one-file analyzer can type, and the ambiguity
+  class is a key-space property of the corpus, not a lane defect.
+
+### 9.7.3 What the sweep CONFIRMED as already right
+
+Each of these is a construct where an analyzer of this shape typically fabricates a row, and each
+behaved as documented: `unsafe impl Send/Sync` publishes `implements`; `impl dyn Trait` keeps the
+synthetic container; GATs (`type Item<'a>` + `impl … type Item<'a> = &'a u8`) publish `contains` on
+both sides and no `references` on a lifetime; const generics keep `N` out of every name field
+(`Arr<const N: usize>`, `impl<const N: usize> Arr<N>`); `impl Iterator<Item = u8> + Clone` publishes
+`references` for the trait and its argument; `Box<dyn Fn(u8) -> u8>` references the trait object and
+not the primitive; `#[path]` decorates AND mounts the module; `pub(in crate::api)` is not an export;
+`#[link(name = "m")]` on an extern block is a counted `decorates:unnamed_declaration` refusal;
+`<X as T2>::m(&x)` publishes `calls -> m`; `Cfg { ..Default::default() }` publishes `instantiates`
+AND `calls -> default`; `let … else` and `match` guards add nothing.
+
+Two more negatives that were TESTED rather than assumed, because a loose census said otherwise:
+
+* **A SCOPED callee is already call-only.** A line-based join over the population found 953 `uses`
+  rows that looked like the leaf of a scoped call callee; a sharp probe on the exact spellings
+  (`crate::util::helper(x)`, `S::make()`, `Vec::<u8>::with_capacity(4)`) shows the emitter publishes
+  **`calls` only** — the 953 were coincidences of (line, name) in files with several identifiers on a
+  line, not rows. A unit-variant READ (`let e = E::A;`) does publish `uses -> A`, which is the
+  deliberate Rust difference from cpp and is fixture-pinned; the two are distinguished by the call,
+  not by the name.
+* **Route attributes already carry the cross-language join key.** `#[get("/health")]` publishes
+  `decorates -> get` AND `exports(health -> /health)`, which is what an inbound C#/JS consumer joins
+  on; `#[no_mangle] pub extern "C" fn` publishes `exports (file) -> <name>` plus
+  `decorates -> no_mangle`. Measured green by `validation/m14/verify-rust-csharp-edge-sources.mts`.
+
+### 9.7.4 Evidence this pass leaves on disk
+
+| artifact | what it proves |
+| --- | --- |
+| `validation/m14/measurements/rust-arm-2026-11-28-postfix.log` | the whole arm, verbatim: 2,532/2,532, 9 repos, TABLE 1, closure, `extFAIL 0`, `EXIT=1` (clause 1) |
+| `validation/m14/measurements/rust-lane-mutants-2026-11-28-final.txt` | **16/16 mutants caught, 0 survivors** — five of them revert the five changes above |
+| `validation/m14/fixtures/rust/turbofish-callee-is-a-call.{rs,expectation.json}` | RUST-D40 both ways: the turbofish site emits no `uses`, and the REAL `self.map` field read in the same file keeps its row |
+| `validation/m14/fixtures/rust/statement-integrity-impl-extern.{rs,expectation.json}` | RUST-D41/D42/D43 with positive controls (a real impl still publishes `implements`, the call to the extern `strlen` still resolves) |
+| `validation/m14/fixtures/rust/where-self-bound.{rs,expectation.json}` | RUST-D44 both ways: the trait's own predicate emits `extends`, a method's does not |
+| `script/m14/spec/rust-completeness.json` | `RUST-D40`…`RUST-D44` — 57 entries |
+
 ## 6. Known residual — the honest list (2026-11-27)
 
-**Numbers below are the FINAL-REVIEW arm's; §9.6 carries the late pass's** (`calls` 27,597,
-`references` 880, `imports` 1,233, `decorates` 387, `mixes_in` 2). The CLASSES are unchanged except
-where noted, and each is still a decision rather than an oversight.
+**Numbers below are the FINAL-REVIEW arm's; §9.6 carries the late pass's and §9.7 the current one**
+(`calls` 27,597, `references` 879, `uses` 489, `imports` 1,233, `decorates` 387, `mixes_in` 2). The
+CLASSES are unchanged except where noted, and each is still a decision rather than an oversight.
 
 1. **`calls` 28,813 unresolved = 87% of the wall, and it is ONE class.** A method call's leaf names a
    member of a receiver whose type a per-file analyzer cannot know (`metadata.qualified` carries the

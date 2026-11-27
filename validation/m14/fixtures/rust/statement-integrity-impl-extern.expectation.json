@@ -1,0 +1,68 @@
+{
+  "fixtureId": "rust/statement-integrity-impl-extern",
+  "language": "rust",
+  "authoredBeforeAnalyzerRun": true,
+  "rationale": "Three sites where the published row said the OPPOSITE of the source, all found by a Rust-feature sweep on 2026-11-27. (1) BLANKET IMPL: `impl<T: Copy> Describe for T` published `T` — a generic PARAMETER — as the impl's container identity, as the `contains` source of its methods, and as the `implements` source. A parameter is not a type: the block takes the family's declared synthetic for a construct the language does not name (`anonymous_impl`, exactly as `impl dyn Tr` already did), the spelling stays in `metadata.implementedType`, and `Self` inside such a block is ABSENCE (RUST-D41; 3 blanket impls and 8 containers measured). (2) NEGATIVE IMPL: `impl !Send for X` asserts X does NOT implement Send; the block published `implements X -> Send`. The `!` is an anonymous token, so only the raw children carry it; the row is withdrawn and counted (RUST-D42; 0 sites measured — the feature is unstable — kept so the statement is never published inverted). (3) EXTERN BLOCK: `pub fn strlen(..)` / `pub static errno` inside `extern \"C\" { .. }` are DECLARATIONS of symbols the linker provides, and were published as this file's exports — a false claim on the cross-language surface an inbound consumer joins on (RUST-D43; 0 sites measured, fixture-pinned). Positive controls in the same file: a real `impl Clone for Unsendable` still publishes `implements`, and the call to the extern `strlen` still resolves to its declaration symbol.",
+  "expectSymbols": [
+    { "name": "Describe", "kind": "trait" },
+    { "name": "describe", "kind": "method" },
+    { "name": "anonymous_impl", "kind": "impl" },
+    { "name": "Unsendable", "kind": "struct" },
+    { "name": "strlen", "kind": "function" },
+    { "name": "errno", "kind": "variable" },
+    { "name": "len_of", "kind": "function" }
+  ],
+  "expectRelationships": [
+    {
+      "comment": "a blanket impl still states that SOMETHING here implements the trait — the container is the synthetic, and the parameter spelling rides metadata",
+      "type": "implements",
+      "from": "anonymous_impl",
+      "target": "Describe"
+    },
+    {
+      "comment": "positive control: a real impl on a declared type publishes its implements row unchanged",
+      "type": "implements",
+      "from": "Unsendable",
+      "target": "Clone"
+    },
+    {
+      "comment": "the extern declaration still exists as a symbol, so a call inside the file resolves to it",
+      "type": "calls",
+      "from": "len_of",
+      "target": "strlen"
+    },
+    {
+      "comment": "and the negative impl's block is still visible as a container, marked as what it is",
+      "type": "contains",
+      "from": "Unsendable",
+      "target": "clone"
+    }
+  ],
+  "forbidRelationships": [
+    {
+      "comment": "the parameter in a type slot: `implements T -> Describe` (pre-fix row) and `contains T -> describe`",
+      "type": "implements",
+      "from": "T"
+    },
+    {
+      "comment": "the inverted statement: `impl !Send` must never publish `implements X -> Send` in the negative direction — the only Send row in this file must come from a real impl, and there is none",
+      "type": "implements",
+      "target": "Send"
+    },
+    {
+      "comment": "an extern-block declaration is not this file's publication",
+      "type": "exports",
+      "target": "strlen"
+    },
+    {
+      "comment": "neither is an extern-block static",
+      "type": "exports",
+      "target": "errno"
+    },
+    {
+      "comment": "and the container must not be named after the parameter either (`T::r#impl`)",
+      "type": "contains",
+      "from": "T"
+    }
+  ]
+}

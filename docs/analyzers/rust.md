@@ -425,6 +425,68 @@ NOT claimed": a `std`-rooted LEAF target (`std::fmt::Formatter` → `Formatter`,
 a wildcard-bound name, and the self-circular `self::`/`super::` one-segment case. Each needs either a
 receiver type (measured ~75% wrong when fabricated) or a claim kind the arbiter does not have.
 
+### The final 2026-11-28 pass — five statements that were published INVERTED
+
+A third pass looked for a different defect class than the two above: not a missing relationship,
+but a published row that says the OPPOSITE of what the source says. A language sweep over the
+constructs a Rust program is actually made of (28 probe programs: blanket and negative impls,
+GATs, const generics, `impl Trait` with associated bindings, boxed `dyn Fn`, `extern` blocks with
+`#[link]`, `#[path]`, restricted `pub(in …)`, turbofish calls, `let … else`, async traits, tuple
+structs, `#[repr]`, proc-macro crates) found five. Same population as every arm on this page
+(**2,532/2,532 parsed, 9 repositories, 0 failures, `extFAIL 0`, `bindFAIL 0`, `ext? 0`, `bind? 0`**),
+committed verbatim as `validation/m14/measurements/rust-arm-2026-11-28-postfix.log`.
+
+| type | edges | resolved | amb(decl) | unresolved | extOK | bindOK |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| `calls` | 180,486 | 52,703 | 85,094 | **27,597** | 13,601 | 1,491 |
+| `references` | 39,273 | 17,672 | 9,475 | **879** | 6,799 | 4,448 |
+| `uses` | 27,717 | 20,219 | 6,053 | **489** | 0 | 956 |
+| `contains` | 22,503 | 22,503 | 0 | 0 | 0 | 0 |
+| `decorates` | 15,930 | 1,968 | 6,567 | **387** | 6,952 | 56 |
+| `imports` | 13,495 | 2,071 | 297 | **1,233** | 9,894 | 0 |
+| `mixes_in` | 11,176 | 695 | 1,030 | **2** | 6,925 | 2,524 |
+| `exports` | 6,183 | 5,809 | 338 | 0 | 0 | 36 |
+| `instantiates` | 6,149 | 4,524 | 1,097 | **47** | 417 | 64 |
+| `overrides` | 2,910 | 2,910 | 0 | 0 | 0 | 0 |
+| `implements` | 1,901 | 698 | 191 | **214** | 478 | 320 |
+| `extends` | 30 | 1 | 1 | **2** | 22 | 4 |
+| `part_of` | 3 | 0 | 0 | 0 | 3 | 0 |
+| `renders` | 0 | 0 | 0 | 0 | 0 | 0 |
+| **TOTAL** | **327,756** | **131,773** | **110,143** | **30,850** | **45,091** | **9,899** |
+
+**Edges fell by 610 and every one of them was false.** Edges with a CHECKED answer: **186,763 of
+327,756 = 57.0%** (was 56.9%); unresolved 31,126 → 30,850 and ambiguous 110,392 → 110,143 — the
+direction of the drop is the point, not its size: this pass removed statements rather than adding
+them, and nothing that resolves regressed (`extFAIL 0`, `bindFAIL 0`, `causeFAIL 0` throughout).
+
+| change | measured effect |
+| --- | --- |
+| RUST-D40 — a turbofish callee is a CALL, not a field read | 606 fabricated `uses` rows withdrawn (82 resolved, 249 ambiguous, 275 unresolved); `uses` 28,323 → 27,717 over 830 turbofish sites, with the real same-named field reads kept |
+| RUST-D41 — a type parameter is not a type | 3 blanket-impl `implements` sources + 8 impl containers renamed to the family's synthetic `anonymous_impl` (0 named after a parameter remain); `references` −5 (a `Self` in a parameter block is now ABSENCE, counted `references:unnameable_impl_source`) |
+| RUST-D42 — a negative impl states the OPPOSITE | 0 sites on this population (unstable feature), fixture-pinned: `impl !Send for X` publishes no `implements` and is counted `implements:negative_impl` |
+| RUST-D43 — an `extern` block declaration is not a publication | 0 sites on this population, fixture-pinned: `pub fn strlen` / `pub static errno` inside `extern "C" { … }` are no longer exported, while the symbol (marked `isDeclaration`) stays so calls still resolve |
+| RUST-D44 — `trait T where Self: B` IS the supertrait list | `extends` 29 → 30, extOK 45,090 → 45,091; the trait's own predicate emits, a METHOD's does not (fixture-pinned both ways) |
+
+**What the sweep confirmed as already correct** (each is a construct where an analyzer of this shape
+typically fabricates): `unsafe impl Send/Sync` publishes `implements`; `impl dyn Trait` keeps the
+synthetic container; GATs, const generics and `impl Trait<Assoc = …>` produce `references` on the
+trait and its arguments and NOT on the parameter (`Arr<N>`, `N` is a const parameter); `Box<dyn
+Fn(..)>` references the trait object and not the primitive; `#[path]`, `pub(in crate::api)` (not an
+export) and `#[link]`-on-an-extern-block (a counted `decorates:unnamed_declaration` refusal) behave
+as documented; `<X as T2>::m(..)` publishes `calls -> m` from the qualified path; a struct update
+`Cfg { ..Default::default() }` publishes `instantiates` AND `calls -> default`; `let … else` and
+`match` guards add nothing; and a SCOPED callee (`crate::util::helper(x)`, `S::make()`,
+`Vec::<u8>::with_capacity(4)`) publishes `calls` ONLY — a line-based census that appeared to show 953
+`uses` rows for scoped callees was an artifact of (line, name) coincidence, and the sharp probe is
+what settled it (`E::A` as a VALUE still publishes `uses -> A`, the deliberate Rust difference from
+cpp, fixture-pinned).
+
+**What this pass did NOT move, and why** — the class list is unchanged from §"What is deliberately
+NOT claimed": a `std`-rooted LEAF target (`std::fmt::Formatter` → `Formatter`, the largest remaining
+`references` bucket), a method call's leaf (27,597 `calls` rows), a field read, a wildcard-bound name,
+and the self-circular `self::`/`super::` one-segment case. Each needs either a receiver type (measured
+~75% wrong when fabricated) or a claim kind the arbiter does not have.
+
 ### Superseded — the 2026-10-23 arm, and its 2026-11-19 / 2026-11-20 re-measurements
 
 These are kept because every earlier number on this page was measured in them: the section below is
@@ -658,15 +720,17 @@ enforced in `validation/m14/differential-baseline.json`.
 `script/m14/spec/rust-completeness.json` classifies the served grammar's
 **163 unique named types** plus the universal `ERROR`/`MISSING` pair = 165
 accounted rows: **45 handled_verified, 120 internal_silent, 0 gaps**, and a
-**52-entry design-decision register: 35 RULED, 16 FIXED, 1 CORRECTED** (0 pending, 0 mixed) —
+**57-entry design-decision register: 35 RULED, 21 FIXED, 1 CORRECTED** (0 pending, 0 mixed) —
 e.g. RUST-D1 trait-hierarchy semantics, RUST-D2 opaque `macro_rules!` bodies,
 RUST-D3 grammar-scoped scope.
 
 **UPDATED 2026-11-27**: `type_parameter` and `trait_bounds` moved from internal_silent to
 handled_verified (the bound site, RUST-D33), and three decisions were added — `RUST-D31` (the `use`
 scope contract the code and this page had been citing since 2026-10-23 while the register stopped at
-`RUST-D30`), `RUST-D32` (the three resolution-claim classes) and `RUST-D33` (the two added sites). The
-register's IDs are `RUST-D1`…`RUST-D33` plus 13 legacy short IDs (`R1`, `R8`, `D2`, `D3`, `D6`,
+`RUST-D30`), `RUST-D32` (the three resolution-claim classes) and `RUST-D33` (the two added sites).
+**UPDATED 2026-11-28**: `RUST-D34`…`RUST-D39` (the late-2026-11-27 pass) and `RUST-D40`…`RUST-D44`
+(the final pass, five statements that were published INVERTED) bring the register to 57 entries. The
+register's IDs are `RUST-D1`…`RUST-D44` plus 13 legacy short IDs (`R1`, `R8`, `D2`, `D3`, `D6`,
 `R9`–`R16`). Every citation of a decision ID in this page, in `real-rust-analyzer.ts` and in
 `RUST-STATE.md` is now checked against the register by `script/m14/rust-decision-citations.ts`, which
 is what the phantom id below needed all along.
@@ -1092,8 +1156,8 @@ so a namespace claim can only reach PATH-shaped targets, and the shared matcher 
   - decision citations — `npx tsx script/m14/rust-decision-citations.ts`: every `RUST-D<n>` cited in the
     analyzer, this page and `RUST-STATE.md` resolved against the spec's register (45 citations, 22 ids,
     **0 phantom**; 15 phantoms + exit 1 against the pre-pass register, so the check can fail)
-- Fixtures: `validation/m14/fixtures/rust/` (M14, **37 fixtures** incl. `resolution-claims` and
-  `module-file-and-generic-bounds`) and `validation/m12/fixtures/rust/` (M12)
+- Fixtures: `validation/m14/fixtures/rust/` (M14, **41 fixtures** incl. `resolution-claims`,
+  `statement-integrity-impl-extern` and `turbofish-callee-is-a-call`) and `validation/m12/fixtures/rust/` (M12)
 - M14 import-claim evidence: `validation/m14/fixtures/rust/import-claim-rows.json` and the
   census instrument `validation/m14/fixtures/rust/import-claim-census.mts`. **CORRECTED
   2026-11-20**: this list also named `import-claim-census-after6.txt`, `gate-400-before.txt`,

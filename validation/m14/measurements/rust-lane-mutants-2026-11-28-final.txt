@@ -1,0 +1,38 @@
+rust lane mutants — baseline: 41 pass / 0 fail
+
+CAUGHT    rust/drop-use-import-edges
+           0 -> 6 fixture failures; new failures: rust/extern-crate-dependency, rust/module-file-and-generic-bounds, rust/module-surface, rust/r7-endpoint-names, rust/resolution-claims, rust/use-import-edges
+CAUGHT    rust/import-edge-global-source
+           0 -> 2 fixture failures; new failures: rust/r7-endpoint-names, rust/use-import-edges
+CAUGHT    rust/drop-trait-impl-overrides
+           0 -> 2 fixture failures; new failures: rust/trait-impl-overrides, rust/trait-override
+CAUGHT    rust/overrides-target-dotted
+           0 -> 2 fixture failures; new failures: rust/trait-impl-overrides, rust/trait-override
+CAUGHT    rust/imports-evidence-tier-usage-contextual
+           0 -> 3 fixture failures; new failures: rust/extern-crate-dependency, rust/module-surface, rust/use-import-edges
+CAUGHT    rust/overrides-wrong-local-trait
+           0 -> 1 fixture failures; new failures: rust/trait-impl-overrides
+CAUGHT    rust/fnptr-declaration-position-guard-removed
+           0 -> 3 fixture failures; new failures: rust/declaration-position-reads, rust/fnptr-parameter-declares, rust/r7-endpoint-names
+CAUGHT    rust/where-self-keyword-target
+           0 -> 1 fixture failures; new failures: rust/where-self-bound
+CAUGHT    rust/extern-crate-unpublished
+           0 -> 1 fixture failures; new failures: rust/extern-crate-dependency
+CAUGHT    rust/prelude-macro-claim-dropped
+           0 -> 1 fixture failures; new failures: rust/resolution-claims
+CAUGHT    rust/blank-alias-binding
+           0 -> 1 fixture failures; new failures: rust/resolution-claims
+CAUGHT    rust/turbofish-callee-field-read
+           0 -> 1 fixture failures; new failures: rust/turbofish-callee-is-a-call
+CAUGHT    rust/blanket-impl-parameter-source
+           0 -> 2 fixture failures; new failures: rust/impl-target-name-surface-798, rust/statement-integrity-impl-extern
+CAUGHT    rust/negative-impl-inverted
+           0 -> 1 fixture failures; new failures: rust/statement-integrity-impl-extern
+CAUGHT    rust/extern-block-declaration-exported
+           0 -> 1 fixture failures; new failures: rust/statement-integrity-impl-extern
+CAUGHT    rust/trait-where-supertrait-dropped
+           0 -> 1 fixture failures; new failures: rust/where-self-bound
+
+16/16 caught, 0 survivors
+NOTE: these four+two mutants are NOT registered in script/m14/mutate-analyzer.ts (MASTER-owned).
+EXIT=0
