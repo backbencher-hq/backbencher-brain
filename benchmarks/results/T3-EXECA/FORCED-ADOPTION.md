@@ -193,3 +193,38 @@ prompt does it equally with no bb at all, so the claim is about the thought, not
 
 `benchmarks/.work/FORCED*/runs/<runId>/` — `run-record.json` (with `prompt_override_sha256`),
 `trace.ndjson` (every tool call), `probe.ndjson`, `prompt.txt`, `grade.json`.
+
+## 7. CORRECTION — the "tasks with headroom" were stale grades, not hard tasks
+
+Sections 5 and 6 treated `523cf9b` and `80b01e9` as tasks with real headroom (nobody above
+0.667) and read a bb win into the first perfect score there. **That premise was wrong.**
+
+`grade.json` files written before the answer-key fix still contain the OLD key, which
+included `test-d/…` test paths. Re-grading every valid cell against the current keys changes
+the picture completely:
+
+| task | before re-grade | after re-grade |
+|---|---|---|
+| `523cf9b` | 0.333, 0.667, 0.667, 0.667 | **six perfect, one 0.400** |
+| `cb8aaf6` | 0.800, 0.857 ×3, then 1.000s | **six perfect of ten** |
+
+So `523cf9b` was never difficult — six of seven runs had already solved it exactly, and the
+"0.667 ceiling" was the answer key deducting a test file the prompt told the agent to omit.
+The perfect scores in sections 5 and 6 did not break a ceiling; they occurred on tasks that
+were already being solved.
+
+### What survives, corrected
+
+The corpus is **easier than previously reported and heterogeneous**: three tasks are solved
+first try most of the time (`355d917`, `cb8aaf6`, `523cf9b`), and three are genuinely hard
+(`580b250`, `80b01e9`, `f5772f3` — no run above 0.75).
+
+The bb-vs-control conclusion is unchanged, because both arms were re-graded identically and
+the controls still matched the bb runs exactly.
+
+### The lesson that generalises
+
+**A stored grade is a snapshot of a grader, not a property of a run.** When the answer key
+changes, every `grade.json` written before it is stale — and nothing on disk says so. This is
+how the "corpus has no headroom" claim got made twice in one session, from numbers that
+looked perfectly consistent with each other.
