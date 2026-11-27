@@ -37,6 +37,21 @@ const REPO_ROOT = path.resolve(HERE, "../..")
 type Variant = "baseline" | "imperative" | "named" | "no-manual"
 const ALL: Variant[] = ["baseline", "imperative", "named", "no-manual"]
 
+/**
+ * The wave name for one (variant, rep) pair. Exported because it is load-bearing, not cosmetic.
+ *
+ * MEASURED: the wave was `DIAG<variant>` with no rep, and run-arm begins by wiping its run
+ * directory, so `--rep 2` silently DESTROYED the rep-1 evidence -- two runs that had scored
+ * f1=1.000 were replaced by later, unrelated attempts and the matrix on disk no longer matched
+ * the traces beside it. Exactly the defect already fixed in run-wave, repeated here because this
+ * file was written after that lesson and did not apply it. `selftest.sh` now asserts that two
+ * reps of one variant can never collide, which needs this function callable without running an
+ * agent.
+ */
+export function waveName(variant: string, rep: number): string {
+  return `DIAG${variant.replace(/-/g, "")}-r${rep}`
+}
+
 /** The intervention texts. Kept short and separable so a result can be attributed. */
 function intervention(v: Variant, manual: string, taskPrompt: string): string {
   switch (v) {
@@ -113,7 +128,8 @@ function main(): void {
   const results: Array<Record<string, unknown>> = []
   for (const v of variants) {
     // ONE run-arm per variant, into its own wave, so two variants can never share a run dir.
-    const wave = `DIAG${v.replace(/-/g, "")}`
+    // THE WAVE NAME MUST CARRY THE REP, or a repeat DESTROYS the earlier run -- see waveName().
+    const wave = waveName(v, rep)
     const promptFile = path.join(stageDir, `${wave}.txt`)
     writeFileSync(promptFile, intervention(v, manual, taskPrompt))
 
@@ -158,5 +174,6 @@ function main(): void {
   const adopted = results.filter((r) => Number(r.bbCalls) > 0).length
   console.log(`\ndiagnose-adoption: ${adopted}/${results.length} variant(s) adopted bb on ${task.id}`)
 }
-
-main()
+// A MODULE, not just a script: selftest imports `waveName` to prove two reps cannot collide.
+// Without this guard an import would launch agent runs as a side effect.
+if (import.meta.url === `file://${process.argv[1]}`) main()

@@ -10,7 +10,12 @@
   "build_image": null,
   "size_class": "large",
   "trackedFiles": 686,
-  "languages_indexed": ["typescript", "javascript"],
+  "languages_indexed": [
+    "typescript",
+    "javascript"
+  ],
   "track": "T3-filemap",
-  "note": "T3 localization corpus: 8 real post-cutoff commits. The agent must name the set of source files a described change requires, and the ground truth is the commit's own file list. This is the task shape where retrieval is genuinely necessary: the execa probe showed 15 bb calls on a 476-file impact question versus 0 on single-file bug fixes."
+  "note": "T3 localization corpus: 8 real post-cutoff commits. The agent must name the set of source files a described change requires, and the ground truth is the commit's own file list. This is the task shape where retrieval is genuinely necessary: the execa probe showed 15 bb calls on a 476-file impact question versus 0 on single-file bug fixes.",
+  "probe_symbol": "execa",
+  "probe_symbol_note": "verified on disk: brain_symbol.name = execa in all 7 T3 execa indexes"
 }

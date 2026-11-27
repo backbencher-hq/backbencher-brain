@@ -5,6 +5,10 @@
   "designOfRecord": "docs/benchmarks/DESIGN.md",
   "observedEnvironment": "docs/benchmarks/OBSERVED-ENVIRONMENT.md",
   "status": "W1-pinned",
+  "tracks": {
+    "T1": "replay a real fix: the tests must move fail->pass on the agent's patch, graded by running the suite",
+    "T3": "localization/file-map: name the file set a change requires, graded as set-F1 against the commit's own file list"
+  },
   "note": "Three TypeScript repositories are pinned by commit + tarball digest. The pins were chosen for SCALE ASYMMETRY (27 / 169 / 686 tracked files) rather than convenience, so the result can say WHEN bb helps, not merely whether it does. Each pin was cloned and its fix-commit history scanned with script/bench/replay-anchor.ts; only commits where a test moves fail->pass are admissible. Nothing here is a claim about results.",
   "sizeClasses": {
     "small": "trackedFiles < 100",
@@ -56,6 +60,27 @@
       "why": "Large, cross-cutting. Process spawning with streams, transforms and typed option plumbing; a change to options.stdin legitimately touches several files, so this is where bb_graph/bb_impact have a chance to earn their cost.",
       "eligibleFixCommits": 216,
       "verifiedAnchors": 0
+    },
+    {
+      "id": "ts-project4",
+      "language": "typescript",
+      "status": "pinned",
+      "track": "T3-filemap",
+      "remote": "https://github.com/sindresorhus/execa",
+      "revision": "6f856d55bd3ea8b3f240a7fc4502d2ac50697eec",
+      "tarball_sha256": "e6880210ca1f1743d74b80e6403b4b4439deac299747f3ac003fefb4101fa70c",
+      "trackedFiles": 686,
+      "sizeClass": "large",
+      "why": "The T3 localization corpus: the same 686-file execa pin as ts-project3, pointed at a different question. Instead of applying a fix, the agent must NAME the set of source files a described change requires, graded as set-F1 against the real commit's own file list. This is the task shape where retrieval is genuinely necessary: the execa probe measured 15 bb calls on a 476-file impact question, versus 0 on single-file bug fixes where grep is sufficient. Without this entry the T3 runs exist but are unpublishable, because report.ts refuses to guess a project's language.",
+      "eligibleFixCommits": 216,
+      "verifiedAnchors": 8,
+      "anchorNote": "8 post-cutoff commits anchored by script/bench/t3-anchor.ts. Each task's expected_files come from the commit itself and its test-only paths are excluded, so the answer key matches the prompt's own instruction (source files, not tests).",
+      "anchorExample": {
+        "sha": "355d917f1d46ce0d55b7a414ba1de8dae59128f2",
+        "fix_date": "2026-10-18",
+        "expected_files": 2,
+        "excluded_test_files": 1
+      }
     }
   ],
   "slotsPlanned": [],
