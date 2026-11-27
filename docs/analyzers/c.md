@@ -112,8 +112,27 @@
 > div_t/ldiv_t 7.20.6), which moved **130 sqlite / 49 jq / 38 redis rows from `unresolved` to `extOK`
 > with 0 extFAIL**. Fixture `c/iso-c-type-claim-1005`, mutant `c-lane/1005-iso-type-claim-unreachable`.
 >
-> **Ruled, with counts rather than silence:** `imports`/`part_of` targets are a written path and a file
-> stem (no key space can answer them; cpp declares the same class 0%-by-design); the attribute-form
+> **`imports`/`part_of` now resolve in the SECOND key space the source actually names — the FILE tree.**
+> The old ruling ("no key space can answer a written path") was true about the SYMBOL space and stood in
+> for the real question. The census resolves each path-class row against the project's own files
+> (`classifyPath`: relative to the includer, at the root, as a suffix, by basename, or as an `.in`
+> template the build stamps) and splits the class three ways, each asserted by the control:
+>
+> | corpus (closing stride) | path rows | resolved in the file space | external (angle include the project does not ship) | NAMING NOTHING |
+> | --- | --- | --- | --- | --- |
+> | sqlite, 120 `.c` | 619 | 124 | 464 | **31** |
+> | jq, 45 `.c` | 347 | 139 | 199 | **9** |
+> | redis, 120 `.c` | 589 | 471 | 117 | **1** |
+>
+> and the rows that name nothing are named, not averaged (`--list-path-misses`): sqlite's 25 are
+> `"sqlite3.h"`, the header the AMALGAMATION generates and this repository does not ship, plus one each
+> for `linenoise`, `fts5parse`, `windows`, `libcmpp-autoconfig`, `autoconfig`; jq's 9 are SYSTEM headers
+> written with QUOTES (`"stdio.h"`, `"stdlib.h"`, `"string.h"`, `"locale.h"`, `"errno.h"`, `"float.h"`,
+> `"math.h"` … decNumber does exactly this); redis's 1 is `"limits.h"`. On redis's WHOLE tree the same
+> audit found 198 before `.in` templates were counted and 5 after (jemalloc's `jemalloc_test.h.in` ×129,
+> `jemalloc_preamble.h.in` ×63) — the difference is the measurement, not a code change in the analyzer.
+>
+> **Ruled, with counts rather than silence:** the attribute-form
 > `exports` target `__declspec(dllexport)` is the marker AS WRITTEN with no declaration behind it —
 > 64 of sqlite's 179 export rows — and it is kept, because deleting a true export fact to raise a rate
 > is the trade this lane refuses; and the 20 `extFAIL` rows are one `localtime` collision plus 19
