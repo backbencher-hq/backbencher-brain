@@ -519,3 +519,13 @@ a false edge is the one thing this lane ranks worse than a bare, honest name.
 Artifact: `validation/m14/fixtures/c/measurements/c-emission-census-whole-population.txt`. So the crash
 guarantee is measured at the population it claims, and the frozen baseline still matches — the two
 things a stride can never say.
+
+### 8m. `instantiates` at the whole population — the one label with no shared truth
+
+The differential declares `instantiates` truthless, so no gate can convict it, and the lane's own oracle
+is a fixture battery (19/19). `tmp/c-audit/instantiates-mechanical-check.ts` closes that gap at the
+population it matters for: **182 of 182 rows** name a line carrying BOTH the type (the row's target) and
+the allocator its own `metadata.allocator` records — 0 missing allocator, 0 missing type, over 5,002
+files. It is a consistency check rather than a semantic truth, and it is stated as such; the first draft
+of the check compared the FUNCTION name against the line and reported 182 "failures", which were the
+check's own error (the endpoints are now documented in the script).
