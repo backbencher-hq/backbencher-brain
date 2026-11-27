@@ -203,6 +203,24 @@ export function verifyRun(runDir: string): Finding[] {
       `arm ${String(rec.arm)} records a placebo_mode; a real arm must not be scrambled`,
     );
   }
+  // A BB-MOUNTED RUN MUST HAVE PROVEN THAT ITS PROBE FOUND SOMETHING.
+  //
+  // Measured across every probe trace this campaign produced: 92 of 112 reported 0 matches,
+  // because the probe asked for the hardcoded symbol `subtotal`, which exists in no benchmark
+  // repository. Each of those runs told the agent "bb returns nothing" one turn before the task
+  // and then measured whether the agent used bb. run-arm now invalidates such a run; this check
+  // keeps the invariant true of records that already exist, and fails on any future record that
+  // claims to be a valid arm C/D while its own probe found nothing. Arm E is exempt by design --
+  // the placebo rewrites the argument, so zero matches IS its expected result.
+  if (hasBbArm && rec.arm !== "E") {
+    const probeMatches = (ae as { probe_matches?: number }).probe_matches;
+    if (typeof probeMatches === "number" && probeMatches <= 0) {
+      err(
+        "probe-empty",
+        `arm ${String(rec.arm)} is valid but its probe found 0 matches (probe_symbol: ${String((ae as { probe_symbol?: string }).probe_symbol ?? "unrecorded")}); such a run measures an agent that was just told bb finds nothing`,
+      );
+    }
+  }
   // A no-bb arm that invoked the CLI is the measured bb-leak. It must never be scored.
   if (
     (rec.arm === "A" || rec.arm === "B") &&

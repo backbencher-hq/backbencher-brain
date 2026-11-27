@@ -588,6 +588,150 @@ R=$($TSX "$WORK/contam.ts" 2>/dev/null | tail -1)
 [ "$R" = "PASSED" ] && ok "the contamination gate flags golden/task/prompt access and permits ordinary source work" || bad "contamination gate -> '$R'"
 
 # ─────────────────────────────────────────────────────────────────────────────
+head "10m. T3 metric — a set-F1 answer must not be published as a pass/fail zero"
+
+# MEASURED DEFECT, found the first time report.ts was pointed at a T3 store.
+#
+# report.ts read `grade.score` as "the score". For a T1 replay task that is 0 or 1. For a T3
+# localization task, `success` means the file set was EXACTLY right and `score` is therefore 0 for
+# an answer that named 2 of 3 correct files -- so t3-filemap-355d917's f1=0.800 was published as
+# "raw 0". A chart that understates every T3 run by its own precision/recall arithmetic is worse
+# than no chart, so the report now selects the metric by TRACK and names it under Conditions.
+REAL_T3=""
+for CAND in "$ROOT"/benchmarks/.work/T3*/runs/*/run-record.json; do
+  [ -f "$CAND" ] || continue
+  if [ -f "$(dirname "$CAND")/grade.json" ]; then REAL_T3="$(dirname "$CAND")"; break; fi
+done
+if [ -z "$REAL_T3" ]; then
+  skip "no graded T3 run on disk to derive the report fixture from"
+else
+  STORE="$WORK/reportstore"
+  SYN="$STORE/runs/SYN-t3-metric-armA-C0-r1"
+  mkdir -p "$SYN"
+  cp "$REAL_T3/run-record.json" "$SYN/run-record.json"
+  # Pin the synthetic answer: a 2-of-3 answer whose exact-set success is false.
+  python3 - "$SYN" <<'PY'
+import json, sys, pathlib
+p = pathlib.Path(sys.argv[1])
+g = json.load(open(p / "grade.json")) if (p / "grade.json").exists() else {}
+g.update({"schemaVersion": 1, "score": 0, "success": False, "f1": 0.75,
+          "precision": 1.0, "recall": 0.6, "reason": "synthetic: 0.75 f1, not an exact set"})
+json.dump(g, open(p / "grade.json", "w"), indent=1)
+r = json.load(open(p / "run-record.json"))
+r["status"] = "valid"
+r["invalid_reason"] = None
+r["grade"] = {"grade_path": "grade.json", "success": False, "score": 0, "f1": 0.75}
+json.dump(r, open(p / "run-record.json", "w"), indent=1)
+PY
+  OUTDIR="$WORK/reportout"
+  rm -rf "$OUTDIR"
+  $TSX script/bench/report.ts "$STORE" "$OUTDIR" >/dev/null 2>&1
+  PAGE=$(cat "$OUTDIR"/RESULT-*.md 2>/dev/null)
+  # Both facts must be present, in any ORDER -- the unit is named under Conditions (above the
+  # per-task table), so a single ordered glob would fail on a correct page. Measured: the first
+  # version of this check did exactly that and went red on a green page.
+  if printf '%s' "$PAGE" | grep -q 'f1 0\.75' && printf '%s' "$PAGE" | grep -q 'set-F1'; then
+    ok "a T3 answer at f1=0.75 is published as f1 0.75, and the unit is named"
+  elif printf '%s' "$PAGE" | grep -q 'f1 0\.75'; then
+    bad "the T3 metric is right but the page never names the unit"
+  else
+    bad "a T3 answer at f1=0.75 is not published as f1 -> $(printf '%s' "$PAGE" | grep -o 'metric .*' | head -2)"
+  fi
+fi
+
+# ─────────────────────────────────────────────────────────────────────────────
+head "10n. diagnosis — two reps of one variant must never share a wave (evidence loss)"
+
+# MEASURED DEFECT. The adoption diagnosis named its wave `DIAG<variant>` with no rep, and
+# run-arm begins by wiping its run directory. So `--rep 2` silently DESTROYED rep 1: two runs
+# that had scored f1=1.000 were replaced by later, unrelated attempts, and the matrix on disk no
+# longer matched the traces beside it. The fix is one line, which is exactly why it needs a gate.
+cat > "$WORK/diag.ts" <<TS
+import { waveName } from "$ROOT/script/bench/diagnose-adoption.ts"
+const a = waveName("imperative", 1)
+const b = waveName("imperative", 2)
+const c = waveName("no-manual", 1)
+const distinct = a !== b
+const carries = a.endsWith("-r1") && b.endsWith("-r2")
+const separated = c !== a
+console.log(distinct && carries && separated ? "PASSED" : "FAILED: " + [a, b, c].join(" "))
+TS
+R=$($TSX "$WORK/diag.ts" 2>&1 | tail -1)
+[ "$R" = "PASSED" ] && ok "rep 1 and rep 2 of one variant get different waves, so a repeat cannot overwrite evidence" || bad "diagnosis wave names collide -> '$R'"
+
+# ─────────────────────────────────────────────────────────────────────────────
+head "10o. manual block — the treatment is measured from the prompt, not asserted from the arm"
+
+# MEASURED DEFECT. run-arm recorded 'manual_block.applies: true' because ARMS.md says B/C/D/E
+# carry the manual, and reported its char count from the manual FILE. With --prompt-override --
+# which is how the whole adoption diagnosis runs -- the no-manual variant sends the task prompt
+# alone while its record claimed "manual applied, 2,953 chars". A record that contradicts its own
+# prompt.txt is the kind of contradiction a benchmark argument is made of.
+cat > "$WORK/manual.ts" <<TS
+import { readFileSync } from "node:fs"
+import { detectManual } from "$ROOT/script/bench/manual-block.ts"
+const manual = readFileSync("$ROOT/benchmarks/spec/manual-block.md", "utf8")
+const task = "Fix the abort listener.\n"
+const withManual = detectManual(manual + "\n---\n\n" + task, manual)
+const without = detectManual(task, manual)
+const none = detectManual(task, null)
+const ok =
+  withManual.intended === true && withManual.present === true && withManual.chars === manual.length &&
+  without.intended === true && without.present === false && without.chars === 0 &&
+  none.intended === false && none.present === false
+console.log(ok ? "PASSED" : "FAILED: " + JSON.stringify({ withManual, without, none }))
+TS
+R=$($TSX "$WORK/manual.ts" 2>&1 | tail -1)
+[ "$R" = "PASSED" ] && ok "manual present in the prompt is measured (yes/no), and an overridden prompt reports 0 chars" || bad "manual-block treatment is asserted, not measured -> '$R'"
+
+# ─────────────────────────────────────────────────────────────────────────────
+head "10p. probe — a bb-mounted run whose probe finds nothing must not be scored"
+
+# MEASURED DEFECT, and the widest one in the campaign: the liveness probe asked for the hardcoded
+# symbol `subtotal`, which exists in NO benchmark repository. Its answer was refusal-free, so the
+# liveness check passed -- and the CONTENT told the agent, immediately before the task, that bb
+# finds nothing. Armed with that, the agent reached for bash; the resulting 0-bb-call waves were then
+# read as "agents do not use bb". Recounted over every probe trace this campaign produced:
+# 92 of 112 contained 0 matches.
+#
+# Three things must stay true, and each one is checked here:
+#   1. the count is read correctly from the shapes bb actually returns (a trace stores the result
+#      as a JSON STRING, so escaped quotes are the normal case -- a naive regex reads 46 as 0),
+#   2. every project declares a probe_symbol, so the probe cannot fall back to a symbol no repo has,
+#   3. run-arm refuses such a run (the gate is present and consulted).
+cat > "$WORK/probe.ts" <<TS
+import { probeMatchCount } from "$ROOT/script/bench/run-arm.ts"
+import { writeFileSync, readFileSync, readdirSync } from "node:fs"
+const j = (o: unknown) => JSON.stringify(o)
+writeFileSync("$WORK/p-hit.ndjson", j({ type: "tool_result", result: '{\\n  "totalMatches": 46,\\n  "returned": 5\\n}' }) + "\\n")
+writeFileSync("$WORK/p-miss.ndjson", j({ type: "tool_result", result: 'no results for "subtotal"\\n[match-set] searchMode=symbols totalMatches=0' }) + "\\n")
+writeFileSync("$WORK/p-total.ndjson", j({ type: "tool_result", result: '{"searchMode":"content","total":3}' }) + "\\n")
+const counts = {
+  hit: probeMatchCount("$WORK/p-hit.ndjson"),
+  miss: probeMatchCount("$WORK/p-miss.ndjson"),
+  total: probeMatchCount("$WORK/p-total.ndjson"),
+  absent: probeMatchCount("$WORK/p-absent.ndjson"),
+}
+const projects = readdirSync("$ROOT/benchmarks/typescript")
+  .map((d) => "$ROOT/benchmarks/typescript/" + d + "/project.json")
+  .filter((p) => { try { readFileSync(p); return true } catch { return false } })
+let declared = 0
+let missing: string[] = []
+for (const p of projects) {
+  const sym = (JSON.parse(readFileSync(p, "utf8")) as { probe_symbol?: string }).probe_symbol
+  if (typeof sym === "string" && sym.length > 0) declared++
+  else missing.push(p.split("/").slice(-2, -1)[0])
+}
+const runArm = readFileSync("$ROOT/script/bench/run-arm.ts", "utf8")
+const refused = /probeMatches === 0/.test(runArm) && /probe: the symbol/.test(runArm)
+const okCounts = counts.hit === 46 && counts.miss === 0 && counts.total === 3 && counts.absent === 0
+const okAll = okCounts && missing.length === 0 && refused
+console.log(okAll ? "PASSED" : "FAILED: " + JSON.stringify({ counts, declared, missing, refused }))
+TS
+R=$($TSX "$WORK/probe.ts" 2>&1 | tail -1)
+[ "$R" = "PASSED" ] && ok "the probe gate reads 0 vs 46 correctly, every project declares a probe_symbol, and a 0-match probe is refused" || bad "probe gate -> '$R'"
+
+# ─────────────────────────────────────────────────────────────────────────────
 head "11. the run directory is self-contained enough to publish"
 
 cat > "$WORK/evidence.ts" <<TS

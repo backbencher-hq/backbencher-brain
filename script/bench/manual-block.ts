@@ -211,6 +211,32 @@ export function digestOf(text: string): string {
   return createHash("sha256").update(text).digest("hex");
 }
 
+/**
+ * What the MANUAL BLOCK treatment actually was, measured from the delivered prompt.
+ *
+ * WHY THIS EXISTS. The record used to state `manual_block.applies: true` because the ARM SPEC
+ * said so, and to report `prompt.manual_block_chars` from the manual file's length -- neither of
+ * which looks at the text the agent was handed. That was already wrong for any run using
+ * `--prompt-override`, which is how the whole adoption diagnosis runs: the `no-manual` variant
+ * delivers the task prompt alone while its record claimed "manual applied, 2,953 chars".
+ *
+ * A treatment claim that is read from the treatment's own intent is not a measurement. This
+ * returns BOTH facts, named so they cannot be confused:
+ *   * `intended`  -- the arm wants the manual (arm B/C/D/E per ARMS.md),
+ *   * `present`   -- the manual text is actually IN the prompt that was sent,
+ *   * `chars`     -- the manual's share of the prompt (0 when absent).
+ */
+export function detectManual(
+  promptBody: string,
+  manualText: string | null,
+): { intended: boolean; present: boolean; chars: number } {
+  if (manualText === null || manualText.length === 0)
+    return { intended: false, present: false, chars: 0 };
+  // Substring, not startsWith: a future intervention could place the block after the task.
+  const present = promptBody.includes(manualText);
+  return { intended: true, present, chars: present ? manualText.length : 0 };
+}
+
 // ── cli ───────────────────────────────────────────────────────────────────────
 if (import.meta.url === `file://${process.argv[1]}`) {
   const mode = process.argv[2] ?? "render";

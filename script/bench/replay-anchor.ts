@@ -709,6 +709,14 @@ export function emit(
     // the test "doesn't exist in repository". Visibly `_`-prefixed: harness metadata, never
     // shown to the model.
     _testFiles: a.testFiles,
+    // THE PROBE'S SYMBOL, copied from the project so it cannot be forgotten.
+    //
+    // The liveness probe must ask for a symbol this repository actually contains. It used to ask
+    // for the hardcoded `subtotal`, which exists in no benchmark repo, so every probe answered
+    // "no results" immediately before the task and taught the agent that bb finds nothing -- a
+    // harness-induced cause of the 0-bb-call result. run-arm now refuses a bb-mounted run whose
+    // probe matches nothing, and the symbol comes from here (task) or project.json.
+    ...probeSymbolFromProject(outDir),
     stratification: "hot",
     budget: { max_steps: 80, max_tokens: 400000, max_wall_s: 900 },
     // ALL stable tests, not the first 40.
@@ -739,6 +747,25 @@ export function emit(
     path.join(outDir, "tasks", `${results.taskId}.json`),
     JSON.stringify(task, null, 2) + "\n",
   );
+}
+
+/**
+ * The project's `probe_symbol`, if this project directory declares one.
+ *
+ * Read rather than generated: the symbol must be one the repository contains, which is a property
+ * of the pin, not of the task. A task can still override it after the spread.
+ */
+function probeSymbolFromProject(
+  outDir: string,
+): { probe_symbol?: string } {
+  const p = path.join(outDir, "project.json");
+  if (!existsSync(p)) return {};
+  const sym = (
+    JSON.parse(readFileSync(p, "utf8")) as { probe_symbol?: string }
+  ).probe_symbol;
+  return typeof sym === "string" && sym.length > 0
+    ? { probe_symbol: sym }
+    : {};
 }
 
 // ── cli ───────────────────────────────────────────────────────────────────────

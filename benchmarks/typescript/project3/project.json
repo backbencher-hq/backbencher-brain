@@ -12,6 +12,11 @@
   "build_image": null,
   "size_class": "large",
   "trackedFiles": 686,
-  "languages_indexed": ["typescript", "javascript"],
-  "note": "Large and cross-cutting. This is the slot where navigation SHOULD pay: 686 files, and the fixes span option plumbing that no single grep finds. Its suite takes ~700s, so the anchor timeout was raised to accommodate it."
+  "languages_indexed": [
+    "typescript",
+    "javascript"
+  ],
+  "note": "Large and cross-cutting. This is the slot where navigation SHOULD pay: 686 files, and the fixes span option plumbing that no single grep finds. Its suite takes ~700s, so the anchor timeout was raised to accommodate it.",
+  "probe_symbol": "execa",
+  "probe_symbol_note": "verified on disk: brain_symbol.name = execa in every execa index"
 }

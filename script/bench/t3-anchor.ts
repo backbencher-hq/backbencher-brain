@@ -200,11 +200,35 @@ function anchor(repo: string, sha: string, outDir: string, projectId: string, ex
     expected_files: src,
     excluded_test_files: testFiles(c),
     _extraPaths: extraPaths,
+    // THE PROBE'S SYMBOL, copied from the project so it cannot be forgotten.
+    //
+    // run-arm refuses a bb-mounted run whose probe finds nothing. Every one of these tasks arrived
+    // without a probe_symbol, so the probe fell back to `subtotal` -- a symbol that exists in no
+    // benchmark repository -- and answered "no results" immediately before each task, teaching the
+    // agent that bb finds nothing. A property of the PIN (which symbols the repo contains), so it
+    // is read from project.json rather than invented per task.
+    ...probeSymbolFromProject(outDir),
     test: detectTestCommand(repo),
     budget: { max_steps: 40, max_tokens: 200000, max_wall_s: 600 },
   }
   writeFileSync(path.join(outDir, "tasks", `${taskId}.json`), JSON.stringify(task, null, 2) + "\n")
   console.log(`ANCHORED ${taskId}: files=${src.length} post=${postCutoff} [${c.subject.slice(0, 60)}]`)
+}
+
+/**
+ * The project's `probe_symbol`, if this project directory declares one.
+ *
+ * Read rather than generated: the symbol must be one the repository contains, which is a property
+ * of the pin, not of the task.
+ */
+function probeSymbolFromProject(
+  outDir: string,
+): { probe_symbol?: string } {
+  const p = path.join(outDir, "project.json")
+  if (!existsSync(p)) return {}
+  const sym = (JSON.parse(readFileSync(p, "utf8")) as { probe_symbol?: string })
+    .probe_symbol
+  return typeof sym === "string" && sym.length > 0 ? { probe_symbol: sym } : {}
 }
 
 function list(repo: string, minFiles: number, maxFiles: number): void {

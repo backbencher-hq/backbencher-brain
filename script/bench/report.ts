@@ -55,14 +55,16 @@ export interface RunRecord {
   }
   bb_usage: { calls: number; by_tool: Record<string, number>; refusals: number; fallback_answers: number }
   submission: { files_changed: number; lines_added: number; lines_removed: number }
-  grade: { success: boolean; score: number }
+  grade: { success: boolean; score: number; f1?: number }
+  /** Track of the task, when the record carries one. T1 = replay/pass-fail, T3 = set-F1. */
+  track?: string
   concurrency?: number
 }
 
 export interface StoreItem {
   dir: string
   record: RunRecord
-  grade: { success: boolean; score: number; reason: string; golden: { localization: string }; regressions: { files_outside_golden: number } } | null
+  grade: { success: boolean; score: number; f1?: number; reason: string; golden: { localization: string }; regressions: { files_outside_golden: number } } | null
 }
 
 // ── loading ────────────────────────────────────────────────────────────────────
@@ -80,13 +82,48 @@ export function loadStore(workRoot: string): StoreItem[] {
     const grade = existsSync(gp) ? (JSON.parse(readFileSync(gp, "utf8")) as StoreItem["grade"]) : null
     // The grade on disk is authoritative only if it agrees with what the record believes;
     // a mismatch means the record was written before grading and never updated.
-    if (grade) record.grade = { success: grade.success, score: grade.score }
+    if (grade) record.grade = { success: grade.success, score: grade.score, f1: grade.f1 }
     out.push({ dir, record, grade })
   }
   return out.sort((a, b) => a.record.runId.localeCompare(b.record.runId))
 }
 
 const validOnly = (items: StoreItem[]) => items.filter((i) => i.record.status === "valid")
+
+/**
+ * Which track a run belongs to, decided from the record and its grade -- never from the wave name.
+ *
+ * T1 replay tasks are pass/fail, so `score` is 0 or 1 and means what it says. T3 localization
+ * tasks are graded as SET F1, where `success` means the file set was EXACTLY right; its `score`
+ * is therefore 0 for an answer that named 2 of 3 correct files. Measured: t3-filemap-355d917's
+ * f1=0.800 was published as "raw 0" by the first version of this file -- a chart that understated
+ * every T3 run by its own precision/recall arithmetic. `grade.f1` is the marker, because the T3
+ * grader is the only writer that produces it.
+ */
+function trackOf(it: StoreItem): "T1" | "T3" {
+  const r = it.record as unknown as { track?: string; grade?: { f1?: number } }
+  if (typeof r.track === "string" && r.track.startsWith("T3")) return "T3"
+  if (typeof it.grade?.f1 === "number") return "T3"
+  if (typeof r.grade?.f1 === "number") return "T3"
+  return "T1"
+}
+
+/** The published metric for one run: T1 score, or T3 set-F1. */
+export function metricOf(it: StoreItem): { value: number; name: "score" | "f1" } {
+  if (trackOf(it) === "T3") {
+    const v = it.grade?.f1 ?? (it.record.grade as unknown as { f1?: number }).f1
+    return { value: typeof v === "number" ? v : 0, name: "f1" }
+  }
+  return { value: it.record.grade.score, name: "score" }
+}
+
+/** The unit a page uses, named so a reader is never told a bare number whose meaning is assumed. */
+function metricLabel(items: StoreItem[]): string {
+  const tracks = new Set(validOnly(items).map(trackOf))
+  if (tracks.size === 1 && tracks.has("T3")) return "set-F1 against the commit's own file list (a run is ✅ only on an exact set)"
+  if (tracks.size === 1) return "pass/fail (1 = the failing tests now pass, 0 = they do not)"
+  return "mixed: T1 pass/fail for replay tasks, set-F1 for T3 localization tasks"
+}
 
 // ── stats ──────────────────────────────────────────────────────────────────────
 function median(xs: number[]): number | null {
@@ -136,8 +173,8 @@ export function centered(items: StoreItem[]): { arm: Arm; n: number; centered: n
       const mine = arms.get(arm)
       if (!mine || mine.length === 0) continue
       const base = arms.get("A")
-      const my = mine.reduce((a, b) => a + b.record.grade.score, 0) / mine.length
-      const baseScore = base && base.length ? Math.max(...base.map((b) => b.record.grade.score)) : 0
+      const my = mine.reduce((a, b) => a + metricOf(b).value, 0) / mine.length
+      const baseScore = base && base.length ? Math.max(...base.map((b) => metricOf(b).value)) : 0
       sum += my - baseScore
       rawSum += my
       n++
@@ -210,6 +247,7 @@ export function conditionHeader(items: StoreItem[]): string {
     `| harness | ${harness} |`,
     `| bb | ${bbVersions.length ? bbVersions.map((x) => `\`${x}\``).join(", ") : "n/a"} |`,
     `| **embedder** | ${embedders.map((e) => `\`${e}\``).join(", ")} |`,
+    `| **metric** | ${metricLabel(items)} |`,
     `| machine | ${os.cpus().length} cores · ${Math.round(os.totalmem() / 1024 ** 3)} GB · ${process.platform} |`,
     `| date | ${new Date().toISOString().slice(0, 10)} |`,
     `| runs | ${v.length} valid, ${items.length - v.length} invalid/excluded |`,
@@ -226,7 +264,7 @@ export function levelOne(items: StoreItem[], projectId: string): string {
   lines.push("> Generated by `script/bench/report.ts` from the run store. Do not edit by hand.", "")
   lines.push("## Conditions", "", conditionHeader(items), "")
   lines.push("## Centered success by arm", "")
-  lines.push("Centered = arm's score minus the best score arm A achieved on the same task, so a", "task the baseline already solves contributes 0.", "")
+  lines.push("Centered = arm's score minus the best score arm A achieved on the same task, so a", "task the baseline already solves contributes 0. The metric is the one named under Conditions:", "pass/fail for T1 replay tasks, set-F1 for T3 localization tasks.", "")
   lines.push(barChart("Centered success", c.map((x) => ({ label: `arm ${x.arm}`, value: Math.round(x.centered * 1000) / 1000, note: `(n=${x.n})`, color: COLORS[x.arm] })), { unit: "centered score (-1..+1)", max: 1 }), "")
   lines.push("| arm | n tasks | centered | raw |", "|---|---|---|---|")
   for (const x of c) lines.push(`| ${x.arm} | ${x.n} | ${fmt(Math.round(x.centered * 1000) / 1000)} | ${fmt(Math.round(x.raw * 1000) / 1000)} |`)
@@ -312,10 +350,11 @@ export function levelOne(items: StoreItem[], projectId: string): string {
   }
   lines.push("")
   lines.push("## Per-task results", "")
-  lines.push("| task | arm | success | tokens in | tools | files changed | status |", "|---|---|---|---|---|---|---|")
+  lines.push("| task | arm | metric | success | tokens in | tools | files changed | status |", "|---|---|---|---|---|---|---|---|")
   for (const it of items) {
     const r = it.record
-    lines.push(`| ${r.task_id} | ${r.arm} | ${r.grade.success ? "✅" : "❌"} | ${r.cost.tokens_in} | ${r.cost.tool_calls} | ${r.submission.files_changed} | ${r.status}${r.invalid_reason ? ` (${r.invalid_reason.slice(0, 60)})` : ""} |`)
+    const m = metricOf(it)
+    lines.push(`| ${r.task_id} | ${r.arm} | ${m.name} ${Math.round(m.value * 1000) / 1000} | ${r.grade.success ? "✅" : "❌"} | ${r.cost.tokens_in} | ${r.cost.tool_calls} | ${r.submission.files_changed} | ${r.status}${r.invalid_reason ? ` (${r.invalid_reason.slice(0, 60)})` : ""} |`)
   }
   lines.push("")
   lines.push("## Invalid runs (published, never dropped)", "")
@@ -342,7 +381,7 @@ function pairAC(items: StoreItem[]): { wins: number; losses: number; ties: numbe
     if (it.record.arm !== "A" && it.record.arm !== "C") continue
     const e = byTask.get(it.record.task_id) ?? {}
     const key = it.record.arm as "A" | "C"
-    ;(e[key] ??= []).push(it.record.grade.score)
+    ;(e[key] ??= []).push(metricOf(it).value)
     byTask.set(it.record.task_id, e)
   }
   let wins = 0

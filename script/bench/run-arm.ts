@@ -56,7 +56,7 @@ import {
 } from "./lib/trace.ts";
 import { scrubFile } from "./lib/scrub.ts";
 import { materializeTask } from "./lib/materialize.ts";
-import { digestOf } from "./manual-block.ts";
+import { digestOf, detectManual } from "./manual-block.ts";
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const REPO_ROOT = path.resolve(HERE, "../..");
@@ -186,6 +186,14 @@ interface TaskDef {
   prompt: string;
   /** T1 tasks carry a golden patch; T3 tasks carry `expected_files` instead and no golden. */
   golden?: { files: string[]; patch: string; needle: string | null };
+  /**
+   * Harness metadata written by the anchor: the files the fix's TEST diff touches.
+   *
+   * `_`-prefixed because it is not part of a task's public shape and must never reach the
+   * agent; run-arm reads it to overlay the failing tests the prompt names. It was undeclared
+   * here while being read below, so the T3 path failed the repo's type gate.
+   */
+  _testFiles?: string[];
   expected_files?: string[];
   budget: { max_steps: number; max_tokens: number; max_wall_s: number };
   /** T3 has no test list: it is graded as set overlap by grade-t3.ts. */
@@ -197,6 +205,91 @@ interface ProjectDef {
   source: string;
   test: string[];
   languages_indexed: string[];
+  /**
+   * A symbol that CERTAINLY exists in this repository, used by the liveness probe.
+   *
+   * Why a project-level field: the probe used to ask for the hardcoded symbol `subtotal`, which
+   * exists in NO benchmark repository, so every probe answered "no results" one turn before the
+   * real task and taught the agent that bb finds nothing. That is a harness-induced cause of the
+   * 0-bb-call result and must not be reported as a product finding.
+   *
+   * A task may override it (`probe_symbol`), which is how a future corpus can point the probe at
+   * the symbol its own fix concerns. Verified on disk for this repo's pins: `execa` (7/7 execa
+   * indexes) and `PQueue` (every p-queue index).
+   */
+  probe_symbol?: string;
+}
+
+/**
+ * How many matches the probe's tool results report, taken as the maximum across calls.
+ *
+ * Reads the two shapes bb actually returns (measured, not assumed): the JSON envelope carries
+ * `totalMatches` (symbol mode) or `total` (content mode), and the text form carries a
+ * `[match-set] searchMode=… totalMatches=N` line or the literal `no results for`. A probe that
+ * reports nothing scores 0 here, which is exactly the case the caller must not score.
+ */
+export function probeMatchCount(tracePath: string): number {
+  if (!existsSync(tracePath)) return 0;
+  let best = 0;
+  for (const raw of readFileSync(tracePath, "utf8").split("\n")) {
+    if (!raw.trim().startsWith("{")) continue;
+    let entry: { type?: string; result?: unknown };
+    try {
+      entry = JSON.parse(raw) as typeof entry;
+    } catch {
+      continue;
+    }
+    if (entry.type !== "tool_result") continue;
+    best = Math.max(best, matchCountOf(entry.result));
+  }
+  return best;
+}
+
+/**
+ * The match count inside one tool result, in every shape bb actually produces.
+ *
+ * MEASURED, and the first version of this function failed on it: the trace stores a tool result as
+ * a JSON STRING, so its inner quotes are escaped in the trace line and a plain regex for
+ * `"totalMatches"` never matched. The gate then reported 0 matches for a probe that had found 46,
+ * which would have invalidated healthy runs. So a string that looks like JSON is parsed first and
+ * the text scans run on the decoded text.
+ */
+function matchCountOf(value: unknown): number {
+  if (typeof value === "string") {
+    const text = value.trim();
+    if (text.startsWith("{") || text.startsWith("[")) {
+      try {
+        return matchCountOf(JSON.parse(text) as unknown);
+      } catch {
+        // Not JSON after all: fall through to the text scans.
+      }
+    }
+    let best = 0;
+    for (const m of text.matchAll(/"(?:totalMatches|total)"\s*:\s*(\d+)/g))
+      best = Math.max(best, Number(m[1]));
+    for (const m of text.matchAll(/totalMatches=(\d+)/g))
+      best = Math.max(best, Number(m[1]));
+    return best;
+  }
+  if (Array.isArray(value))
+    return value.reduce<number>(
+      (acc, v) => Math.max(acc, matchCountOf(v)),
+      0,
+    );
+  if (value && typeof value === "object") {
+    const o = value as Record<string, unknown>;
+    let best = 0;
+    for (const key of ["totalMatches", "total"]) {
+      const v = o[key];
+      if (typeof v === "number" && Number.isFinite(v)) best = Math.max(best, v);
+    }
+    if (best > 0) return best;
+    return Object.values(o).reduce<number>(
+      (acc, v) => Math.max(acc, matchCountOf(v)),
+      0,
+    );
+  }
+  return 0;
 }
 
 // ── main ───────────────────────────────────────────────────────────────────────
@@ -443,8 +536,11 @@ async function main(): Promise<void> {
         },
         // A T3 task has no `golden` patch: it is graded by set overlap against the commit's
         // file list, not by applying a fix. materializeTask only needs the shape, so an empty
-        // one is supplied rather than special-casing the whole materialise path.
-        golden: task.golden ?? { files: [], patch: "" },
+        // one is supplied rather than special-casing the whole materialise path. Reduced to
+        // exactly that shape on purpose: an object literal carrying the T1 task's extra
+        // `needle` key fails the repo's excess-property check, and `[] as string[]` stops the
+        // empty literal being inferred as never[].
+        golden: task.golden ? { files: task.golden.files } : { files: [] as string[] },
       },
       // THE FIX'S TEST FILES, read from the task's own recorded list.
       //
@@ -569,14 +665,6 @@ async function main(): Promise<void> {
       return;
     }
     manualText = readFileSync(MANUAL_PATH, "utf8");
-    (record as Record<string, unknown>).manual_block = {
-      path: path.relative(REPO_ROOT, MANUAL_PATH),
-      chars: manualText.length,
-      sha256: digestOf(manualText),
-      applies: true,
-    };
-  } else {
-    (record as Record<string, unknown>).manual_block = { applies: false };
   }
   // Byte-identical across B/C/D/E or C-B stops being a context-cost measurement.
   //
@@ -602,12 +690,33 @@ async function main(): Promise<void> {
   // confirm the manual block was actually delivered. An arm whose treatment is unrecorded is
   // an arm whose result cannot be checked. Written out in full, with a digest for the index.
   writeFileSync(path.join(runDir, "prompt.txt"), promptBody);
+  // THE TREATMENT IS MEASURED FROM THE PROMPT, NOT ASSERTED FROM THE ARM SPEC.
+  //
+  // `applies` used to be written as `true` simply because ARMS.md says B/C/D/E carry the manual,
+  // and `manual_block_chars` was the manual FILE's length. With `--prompt-override` -- which is
+  // how the entire adoption diagnosis runs -- the `no-manual` variant sends the task prompt alone
+  // and still recorded "manual applied, 2,953 chars". A reader checking the record against
+  // prompt.txt would find a contradiction, and a contradiction in a treatment column is how a
+  // benchmark becomes an argument. So both facts are now recorded and named separately:
+  //   intended -- the arm wanted the manual, per the spec
+  //   present  -- the manual is actually inside the text that was sent
+  const manualState = detectManual(promptBody, manualText);
+  (record as Record<string, unknown>).manual_block = manualText === null
+    ? { applies: false, intended: false, present: false, chars: 0 }
+    : {
+        path: path.relative(REPO_ROOT, MANUAL_PATH),
+        applies: manualState.present,
+        intended: manualState.intended,
+        present: manualState.present,
+        chars: manualState.chars,
+        sha256: digestOf(manualText),
+      };
   (record as Record<string, unknown>).prompt = {
     path: "prompt.txt",
     chars: promptBody.length,
     sha256: createHash("sha256").update(promptBody).digest("hex"),
     // The manual block's own share, so a reader can see the treatment separated from the task.
-    manual_block_chars: manualText === null ? 0 : manualText.length,
+    manual_block_chars: manualState.chars,
     task_chars: taskPrompt.length,
   };
   // THE PROBE MUST SUCCEED, NOT JUST ANSWER.
@@ -627,6 +736,7 @@ async function main(): Promise<void> {
   const PROBE_SYMBOL =
     (typeof (task as { probe_symbol?: string }).probe_symbol === "string" &&
       (task as { probe_symbol?: string }).probe_symbol) ||
+    project.probe_symbol ||
     "subtotal";
   const probePrompt = spec.bbMcp
     ? `Use the bb_search tool to look up the symbol \`${PROBE_SYMBOL}\`. Answer with only the file path it reports. Do not use any other tool.`
@@ -705,6 +815,31 @@ async function main(): Promise<void> {
         finish(
           "invalid",
           `probe: arm ${a.arm} made ${s.bbCallCount} bb call(s) and NONE of them produced an answer (${s.bbRefusals} refusal(s)) — ${cause}`,
+        );
+        return;
+      }
+      // A PROBE THAT FINDS NOTHING IS NOT A PASSING PROBE.
+      //
+      // The liveness check above only requires a refusal-free answer, because a dead server and a
+      // bad query both produce zero matches and the two used to be conflated. But "answers with
+      // nothing" is its own defect: measured in a live probe trace, an agent given the symbol
+      // `subtotal` (which exists in no benchmark repo) received "no results" FIVE times
+      // immediately before the task, improvised five more searches (`Subtotal`, `ub.?tot`, …),
+      // and only then found the repository's real symbol. That sequence hands the agent a reason
+      // to reach for bash, in the same session, seconds before the measurement begins.
+      //
+      // So the run is INVALID when the probe symbol yields no match. The symbol comes from the task
+      // or the project (`probe_symbol`), and a wrong symbol must fail loudly here rather than
+      // quietly depress adoption in every arm C run. Arm E is exempt by design: the placebo
+      // rewrites the argument, so zero matches IS the expected placebo result.
+      const probeMatches = probeMatchCount(probe.tracePath);
+      const enforce = record.arm_enforcement as Record<string, unknown>;
+      enforce.probe_symbol = PROBE_SYMBOL;
+      enforce.probe_matches = probeMatches;
+      if (!spec.placebo && probeMatches === 0) {
+        finish(
+          "invalid",
+          `probe: the symbol "${PROBE_SYMBOL}" returned 0 matches, so this run would teach the agent that bb finds nothing one turn before the task. Set probe_symbol on the task or project.json to a symbol this repository contains.`,
         );
         return;
       }
@@ -1096,7 +1231,11 @@ function providerNote(s: { finalReason: string | null; providerError?: string | 
   );
 }
 
-main().catch((e: unknown) => {
-  console.error(`run-arm: ${e instanceof Error ? e.message : String(e)}`);
-  process.exit(1);
-});
+// A MODULE, not just a script: selftest imports `probeMatchCount` to prove the probe gate can
+// tell "bb answered with content" from "bb answered with nothing" without paying for a run.
+if (import.meta.url === `file://${process.argv[1]}`) {
+  main().catch((e: unknown) => {
+    console.error(`run-arm: ${e instanceof Error ? e.message : String(e)}`);
+    process.exit(1);
+  });
+}
