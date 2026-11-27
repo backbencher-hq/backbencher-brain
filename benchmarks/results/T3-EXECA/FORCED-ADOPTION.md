@@ -63,10 +63,10 @@ Each apparent bb advantage was controlled, and each dissolved:
 | forced bb beats zero-bb on the 6-file task | procedure-only checklist, no bb | both 1.000 |
 | one `bb_ask` beats freeform | scope-thought only, no bb | both 1.000 |
 | forced bb is cheap | nudge, 1 call | similar cost once the checklist is removed |
+| the nudge is cheaper than no-bb | scope-only control, replicated | control's 2nd run cheaper than every bb run |
 
-**What is left standing after all four:** bb is not adopted unless instructed; it is used
-correctly when instructed; and on this corpus it is **neutral for accuracy**. The only
-surviving hint is a possible *cost* saving, at n too small to publish.
+**What is left standing after all five:** bb is not adopted unless instructed; it is used
+correctly when instructed; and on this corpus it is **neutral for both accuracy and cost**.
 
 ## What may and may not be claimed today
 
@@ -143,12 +143,21 @@ told to reason about blast radius first finds the exact file set; an agent that 
 not. bb's contribution to the score is therefore zero on this corpus, and the earlier "one
 bb_ask wins" reading was the scope instruction, not the tool.
 
-### The one difference that survives
+### The cost hint also dissolves under replication
 
-Where the nudge differs is **cost**, not accuracy: 46 and 67 host calls against 72–98 for the
-no-bb controls, at comparable or lower wall clock. That is consistent with `bb_ask` replacing
-some manual reconnaissance — the intended benefit — but it is **n=2 against n=1 controls**, and
-cost claims at that n are not publishable. It is a hypothesis worth a proper test, not a result.
+A first pass suggested the nudge was cheaper (46 and 67 host calls against 72–98; 3.70M and
+3.93M tokens). One replication of the scope-only control removed it:
+
+| condition | tokens in | wall |
+|---|---|---|
+| scope-only, run 1 | 3.77M | 1061s |
+| **scope-only, run 2** | **1.65M** | **372s** |
+| nudge, run 1 | 3.93M | 745s |
+| nudge, run 2 | 3.69M | 626s |
+
+The no-bb control's second run was **cheaper than every bb run**. Token and wall variance
+between two identical prompts is ~2.3×, which swamps any effect at this n. The cost hypothesis
+is therefore unsupported, and is recorded as such rather than left as a promising hint.
 
 ## What this means
 
