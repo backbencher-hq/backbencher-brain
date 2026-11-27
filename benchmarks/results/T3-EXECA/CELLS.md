@@ -10,60 +10,78 @@ probe failure, budget) are excluded, not counted as zeros.
 
 | metric | value |
 |---|---|
-| valid graded cells | 29 |
-| perfect (`f1 = 1.000`) | 4 (13.8%) |
-| `f1` range | 0.333 – 1.000 |
-| cells with **zero** bb calls | 26 of 29 (90%) |
-| cells with ≥1 bb call | 3 |
-| perfect cells that called bb | **0 of 4** |
+| valid graded cells | 39 |
+| perfect (`f1 = 1.000`) | **33 (85%)** |
+| `f1` range | 0.40 – 1.000 |
+| cells with **zero** bb calls | 34 of 39 |
 
-`f1` by arm over all valid cells:
+`f1` by task, after re-grading every cell against the current answer keys:
 
-| arm | cells | mean f1 | bb calls |
+| task | cells | perfect | f1 distribution |
 |---|---|---|---|
-| A (no bb) | 16 | 0.780 | 0 |
-| C (bb mounted) | 13 | 0.723 | 3 total |
+| `355d917` | 10 | **10** | 1.0 throughout |
+| `cb8aaf6` | 10 | **9** | 0.92 then 1.0 |
+| `523cf9b` | 7 | **6** | 0.40 then 1.0 |
+| `580b250` | 4 | **3** | 0.67 then 1.0 |
+| `80b01e9` | 3 | **3** | 1.0 throughout |
+| `708fed7` | 3 | 1 | 0.77, 0.91, 1.0 |
+| `f5772f3` | 1 | **1** | 1.0 |
+| `236c831` | 1 | 0 | 0.67 |
+| **total** | **39** | **33 (85%)** | |
 
-## Finding 1 — the corpus does discriminate
+## Finding 1 — the corpus is AT CEILING, and that is the blocker
 
-An earlier reading of this corpus was wrong, and the wider table corrects it. Two
-tasks did score `f1 = 1.000` with zero bb calls, which suggested the tasks were
-trivial. Across all 29 graded cells that is not true: **25 of 29 fell short of a perfect
-set**, spread from 0.33 to 0.91. A task family that no agent fully solves 86.2% of the
-time is not a ceiling effect.
+**85% of all valid cells recover the exact file set.** That is a ceiling effect: a task
+already solved five times out of six cannot register an improvement, because there is no room
+to improve into. At ceiling, the arm comparison is uninformative *by construction* — both arms
+sit at the top of a saturated measure and any difference is noise.
 
-The 2-file task (`t3-filemap-355d917`) is genuinely easy; the corpus is not.
+This page previously claimed the opposite, that the corpus discriminated, and the claim was
+built on stale grades. It is withdrawn.
 
-## Finding 2 — the arms are indistinguishable, and not because bb is bad
+## Finding 2 — bb is not invoked, which is a second, independent problem
 
-`A` and `C` score `0.780` and `0.723`. That is not evidence bb does not help. It is
-evidence bb was not used: **10 of 13 arm-C cells made zero bb calls**, so the two arms ran
-essentially the same treatment and a tie is the only possible result.
+Separate from the ceiling: **34 of 39 valid cells made zero bb calls**, including arm-C cells
+where the tools were mounted and answering. So even with a discriminating corpus, the default
+treatment would still be "run the arms without the tool".
 
-An arm that never invokes the treatment cannot measure it. Publishing "A ties C,
-therefore bb does not help" from these cells would be a false claim, and this page exists
-to prevent exactly that.
+Both problems are real and they are ordered: the ceiling means a task cannot move; non-adoption
+means the tool would not move it if it could. Fixing only one produces a number about the other.
 
-## Finding 3 — where bb *was* called, it did not obviously help
+## Finding 3 — where bb *was* called, nothing separates it from a checklist
 
-Three cells made a bb call and scored 0.667, 0.333 and 0.500 — below the arm means.
+Four controlled experiments (see `FORCED-ADOPTION.md`) forced bb to be used and compared
+against prompts that demanded the same thinking without bb:
 
-This is n=3 and must not be read as a trend. It is recorded because it is the opposite of
-the hoped-for direction and would be dishonest to omit. Before any conclusion it needs a
-population of cells where bb is actually invoked, which does not exist yet.
+| condition | bb calls | f1 |
+|---|---|---|
+| scope-thought only, no bb | 0 | 1.000 |
+| one `bb_ask`, freeform | 1 | 1.000, 1.000 |
+| procedure checklist, no bb | 0 | 1.000 |
+| forced bb, 3 mandated calls | 3 | 1.000 |
+
+Every one of them reaches a perfect set. At a task that is already at ceiling, no treatment
+can be distinguished from any other — which is Finding 1 again, confirmed from the other side.
 
 ## What this changes about the plan
 
-The critical path is **not** more corpus and **not** more A-vs-C cells on a treatment
-nobody receives. It is:
+The critical path is now **corpus difficulty**, and nothing else. A benchmark whose task is
+solved 85% of the time cannot measure a tool's contribution regardless of how many arms are
+run or how the prompt is worded.
 
-1. **Make arm C actually use bb**, then re-run A-vs-C. This measures what the product is
-   worth *when used*.
-2. **Report separately** that the shipped manual does not cause use — that is a packaging
-   finding with its own evidence (see `ADOPTION-DIAGNOSIS.md`), not a benchmark defect.
+Ranked by what actually unblocks a number:
 
-Both are honest. Conflating them is what produces a number that looks like a verdict on
-bb and is really a measurement of the prompt.
+1. **Raise task difficulty** until baseline accuracy sits near 50% — the only region where a
+   treatment can show an effect. Candidate levers: larger expected file sets (the commits
+   with 5–6 files were the only ones with any spread), cross-module changes, and tasks whose
+   file set is not inferable from the change description alone.
+2. **Verify the ceiling before every wave.** A task whose last N valid cells are all perfect
+   is retired from the discriminating set; that check is cheap and would have caught this.
+3. **Keep the adoption finding separate.** "The shipped manual does not cause use" is a
+   packaging result with its own evidence, not a benchmark defect.
+
+Both are honest. Conflating them produces a number that looks like a verdict on bb and is
+really a measurement of the prompt.
 
 ## Rules a cell must satisfy to appear here
 
