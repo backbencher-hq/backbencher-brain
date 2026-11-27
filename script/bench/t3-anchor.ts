@@ -219,7 +219,25 @@ function anchor(repo: string, sha: string, outDir: string, projectId: string, ex
     // 1200s is 2.7x p90 and 2.2x the observed max: enough that a genuine completion is not
     // mistaken for a runaway, and still bounded. max_steps/max_tokens are raised in proportion,
     // because a run cut off at 40 steps would fail for the budget rather than for its answer.
-    budget: { max_steps: 80, max_tokens: 400000, max_wall_s: 1200 },
+    // BUDGET SCALES WITH EXPECTED FILE COUNT, because wall time measurably does.
+    //
+    // Measured over 43 valid T3 cells:
+    //   1 expected file   median 171s   max 548s
+    //   2 expected files  median 322s   max 451s
+    //   5 expected files  median 307s   max 468s
+    //   6 expected files  median 626s   max 1061s  (one run then died at the 1200s cap)
+    //
+    // A single 1200s cap was set this morning from the OLD small tasks and is already exhausted
+    // by the 6-file task. Difficulty and cost scale together, so the cap must scale too, or a
+    // harder corpus fails for lack of time and the failure looks like the agent giving up.
+    //
+    // 600s per expected file plus a 900s floor: 1 file -> 1500s, 6 files -> 4500s. Steps and
+    // tokens scale in the same shape.
+    budget: {
+      max_steps: Math.min(240, 40 + 20 * src.length),
+      max_tokens: Math.min(1_200_000, 200_000 + 100_000 * src.length),
+      max_wall_s: Math.min(5400, Math.max(900, 600 * src.length + 900)),
+    },
   }
   writeFileSync(path.join(outDir, "tasks", `${taskId}.json`), JSON.stringify(task, null, 2) + "\n")
   console.log(`ANCHORED ${taskId}: files=${src.length} post=${postCutoff} [${c.subject.slice(0, 60)}]`)

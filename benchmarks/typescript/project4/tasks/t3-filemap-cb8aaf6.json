@@ -26,10 +26,11 @@
     "test-d/methods/generic-options.test-d.ts"
   ],
   "_extraPaths": [],
+  "probe_symbol": "execa",
   "test": null,
   "budget": {
-    "max_steps": 80,
-    "max_tokens": 400000,
-    "max_wall_s": 1200
+    "max_steps": 160,
+    "max_tokens": 800000,
+    "max_wall_s": 4500
   }
 }
