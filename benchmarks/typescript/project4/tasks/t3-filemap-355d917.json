@@ -21,10 +21,11 @@
     "test-d/subprocess/options-union.test-d.ts"
   ],
   "_extraPaths": [],
+  "probe_symbol": "execa",
   "test": null,
   "budget": {
     "max_steps": 80,
     "max_tokens": 400000,
-    "max_wall_s": 1200
+    "max_wall_s": 2100
   }
 }
