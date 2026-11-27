@@ -80,13 +80,25 @@ const BENCH_WORKSPACES = (() => {
   // point of this constant is that the agent's workspace must not be able to reach the golden
   // patch, and "could not create an isolated workspace" must never quietly become "run it
   // inside the checkout anyway".
+  // A SIBLING OF THE CHECKOUT IS THE WRONG PLACE, and it was measured the hard way.
+  //
+  // The workspace used to live at `<checkout>/../.bench-workspaces-<name>`, i.e. directly beside
+  // the repository. An agent in a T3 run ran `cd .. && ls -a` and was then looking at both the
+  // checkout and every other benchmark workspace. From there it listed run directories, searched
+  // for its own task id under benchmarks/.work, and was one step from the task JSON that holds
+  // the answer. The contamination detector caught it (2 cells, correctly invalidated) -- but the
+  // cheapest fix is to not put the answer one `cd` away in the first place.
+  //
+  // So the ORDER IS NOW: a temp directory that is nowhere near the checkout, then a sibling only
+  // as a fallback. `os.tmpdir()` is not under the repository and its parent holds nothing this
+  // harness cares about, so an exploring agent finds unrelated files rather than its own record.
   const candidates = [
+    path.join(os.tmpdir(), `bench-workspaces-${path.basename(REPO_ROOT)}`),
     path.resolve(
       REPO_ROOT,
       "..",
       `.bench-workspaces-${path.basename(REPO_ROOT)}`,
     ),
-    path.join(os.tmpdir(), `bench-workspaces-${path.basename(REPO_ROOT)}`),
   ];
   for (const c of candidates) {
     try {
