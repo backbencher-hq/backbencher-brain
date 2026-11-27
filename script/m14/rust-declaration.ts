@@ -27,6 +27,16 @@ if (!armLog || !censusPath) { console.error("usage: rust-declaration.ts --arm <l
 const log = readFileSync(armLog, "utf8")
 const census = JSON.parse(readFileSync(censusPath, "utf8"))
 
+/** The corpus root the ARM reported, verbatim (with its override note when it was overridden). */
+const armRootMatch = /^corpus root: (.+)$/m.exec(log)
+const armRootRaw = (armRootMatch?.[1] ?? "$PWD/.corpus").trim()
+// The arm appends a generic note when BB_CORPUS_ROOT is set ("OVERRIDDEN by BB_CORPUS_ROOT — a
+// DIFFERENT population from the default <corpus-root>/bb_tests/repositories …"). That note is about
+// the DEFAULT location, not about comparability with the lane's own earlier arms — every rust arm in
+// this repository was measured at this root — so the PATH is kept and the note becomes one boolean.
+const armRootOverridden = /OVERRIDDEN by BB_CORPUS_ROOT/.test(armRootRaw)
+const armRoot = armRootRaw.replace(/\s*\(OVERRIDDEN by BB_CORPUS_ROOT[\s\S]*$/, "").trim()
+
 // ── the population, from the arm's own line ────────────────────────────────────────────────────
 const popMatch = log.match(/population: (\d+) parsed of (\d+) sampled \(corpus has (\d+) \.rs files across (\d+) repos/)
 if (!popMatch) { console.error("REFUSED (4): the arm log has no population line"); process.exit(4) }
@@ -100,8 +110,15 @@ const declaration: any = {
     parsed: admitted,
     population: POP,
     populationRule: {
-      rule: "the admitted set is the GIT-TRACKED set: per-checkout `git ls-files` under $PWD/.corpus, extension .rs from the router's ONE table, present on disk, <= 1 MiB cap",
-      root: "$PWD/.corpus",
+      // THE ROOT IS THE ARM'S OWN, read from its log — not a hard-coded `$PWD/.corpus`.
+      // CORRECTED 2026-11-27: the two literals below said `$PWD/.corpus` no matter which population was
+      // measured, so an arm run under BB_CORPUS_ROOT (the documented override) produced a declaration
+      // that named a DIFFERENT directory than the one it counted — a provenance field stating a fact
+      // that was not true of its own measurement. The arm prints `corpus root:` and says when the
+      // override was in force; both are carried verbatim here.
+      rule: `the admitted set is the GIT-TRACKED set: per-checkout \`git ls-files\` under ${armRoot}, extension .rs from the router's ONE table, present on disk, <= 1 MiB cap`,
+      root: armRoot,
+      corpusRootOverridden: armRootOverridden,
       scope: `${repos} repositories carry an admitted file`,
       censusAgreement: `script/m14/rust-extended-types-census.ts independently admitted ${census.population.admitted} files over ${census.population.repos} repos — the two instruments agree`,
     },

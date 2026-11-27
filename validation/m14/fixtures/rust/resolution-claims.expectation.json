@@ -74,7 +74,45 @@
       ],
       "meta.languageNamespacePolicy": "strict-absent",
       "meta.languageClaimSet": "rust-std-prelude"
+    },
+    {
+      "comment": "2026-11-27: `dbg!` IS on the prelude's macro list and was missing from the closed set — the same claim class as `println!`, now reachable (MEASURED 208 rows over the population were this one omission)",
+      "type": "calls",
+      "from": "probe",
+      "target": "dbg",
+      "meta.languageNamespace": [
+        "dbg"
+      ],
+      "meta.languageNamespacePolicy": "strict-absent",
+      "meta.languageClaimSet": "rust-std-prelude"
+    },
+    {
+      "comment": "2026-11-27: `format_args!` is prelude too (stable since 1.0, absent for the same reason)",
+      "type": "calls",
+      "from": "probe",
+      "target": "format_args",
+      "meta.languageNamespace": [
+        "format_args"
+      ],
+      "meta.languageClaimSet": "rust-std-prelude"
+    },
+    {
+      "comment": "2026-11-27: `use std::fmt as _;` BINDS NOTHING — the dependency stands and the name list is EMPTY (132 sites carried `\"_\"`, a binding no Rust source can write)",
+      "type": "imports",
+      "from": "(file)",
+      "target": "std",
+      "meta.items": [],
+      "meta.importedBindings": []
     }
   ],
-  "forbidRelationships": []
+  "forbidRelationships": [
+    {
+      "comment": "the blank alias is never a bound name: a claim citing `_` as the name an import binds would be evidence about a non-name",
+      "type": "imports",
+      "target": "std",
+      "meta.importedBindings": [
+        "_"
+      ]
+    }
+  ]
 }

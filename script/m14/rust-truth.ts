@@ -93,6 +93,17 @@ export function deriveRustImportsTruth(root: any): RustTruthEdge[] {
     const stack = [start]
     while (stack.length > 0) {
       const n = stack.pop()!
+      // `extern crate foo;` DECLARES A DEPENDENCY WITH NO PATH — the 2025-10-27 addition (rust lane,
+      // "extern crate" emission): the analyzer publishes `imports(scope -> crate)` for it, so the
+      // truth derives the same row from the same node. A tree-derived oracle has to cover every
+      // emission a lane adds, or the harness reports the new edge as UNEXPLAINED (the measured
+      // lesson of the module/bound sites, RUST-STATE §9.2).
+      if (n.type === "extern_crate_declaration") {
+        const owner = ancestors(n).find(parent => parent.type === "function_item" || parent.type === "mod_item")
+        const source = text(owner?.childForFieldName?.("name")) || RUST_FILE_SOURCE
+        const crateName = text(n.childForFieldName?.("name"))
+        if (crateName) push(source, crateName)
+      }
       if (n.type === "use_declaration") {
         const owner = ancestors(n).find(parent => parent.type === "function_item" || parent.type === "mod_item")
         const source = text(owner?.childForFieldName?.("name")) || RUST_FILE_SOURCE

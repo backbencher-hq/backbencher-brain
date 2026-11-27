@@ -62,14 +62,14 @@ classifier (`classifyEvidenceTier`) writes onto the edge.
 
 | Relationship type | Emitted? | How resolved | Confidence model |
 | --- | --- | --- | --- |
-| calls | ✅ | `call_expression` → callee LEAF read from the tree (bare identifier; `field_expression` field → `self.repository.add` gives `add`; `scoped_identifier` name → `cap.parse::<u32>()` gives `parse`; turbofish `::<T>` unwrapped). A macro invocation is a callee too (`macro_invocation` → macro name, one edge per site). Claim, on BARE callees only: `importedName` (the file's own `use` binds the callee), the std-prelude `languageNamespace` for a prelude function/macro (`drop`, `format`), and `packageScope` for a path-qualified callee whose root is a declared dependency (`serde_json::to_string`). A METHOD call carries no claim: its leaf is a member of a receiver type a one-file analyzer cannot know. Source = enclosing function/method; `Self(…)` resolves to the enclosing impl type; a file-scope invocation has no owner and is REFUSED, counted in `metadata.unattributedEdges`. Qualified targets are re-spelled `T::m` only when the file declares the member (`publishQualifiedCallTargets`). | 1.0 (`usage_contextual` fallthrough) |
+| calls | ✅ | `call_expression` → callee LEAF read from the tree (bare identifier; `field_expression` field → `self.repository.add` gives `add`; `scoped_identifier` name → `cap.parse::<u32>()` gives `parse`; turbofish `::<T>` unwrapped). A macro invocation is a callee too (`macro_invocation` → macro name, one edge per site). Claim, on BARE callees only: `importedName` (the file's own `use` binds the callee), the std-prelude `languageNamespace` for a prelude function/macro (`drop`, `format`), and `packageScope` for a path-qualified callee whose root is a declared dependency (`serde_json::to_string`). A METHOD call carries no claim: its leaf is a member of a receiver type a one-file analyzer cannot know. Source = enclosing function/method; `Self(…)` resolves to the enclosing impl type; a file-scope invocation has no owner and is REFUSED, counted in `metadata.unattributedEdges`. Qualified targets are re-spelled `T::m` only when the file declares the member (`publishQualifiedCallTargets`). The prelude-macro claim reads the CORRECTED closed list (RUST-D38: `dbg`/`eprint`/`eprintln`/`format_args`/`option_env`/`compile_error` were missing). | 1.0 (`usage_contextual` fallthrough) |
 | extends | ✅ | `trait Foo: Bar` supertrait bounds → `extends(trait Foo -> Bar)`; a `higher_ranked_trait_bound` is unwrapped to its inner type node; `metadata.traitBound`. Generic parameters are skipped. Claim: `importedName`/`packageScope`/prelude `languageNamespace`, so a `std` marker (`Send`, `Sync`, `Sized`) or a use-bound supertrait has a checkable terminal state. | 1.0 (`structural`) |
 | implements | ✅ | `impl Trait for Type` → `implements(Type leaf -> trait leaf)`; source is the implemented TYPE (nominal leaf), target the trait's leaf name. Claim: `importedName` (the file's own `use` binds the trait), `packageScope` (a written path names a declared crate) or the prelude `languageNamespace` (`Drop`, `Default`, `From`). | 1.0 (`structural`) |
 | uses | ✅ | Two sites. (a) non-call `field_expression` field reads (`self.counter`, `u.id`; tuple indices are not symbols) → `uses(owner -> field)`, one edge per pair (no claim: a field is a member of a type this file may not declare). (b) bare `identifier` reads that resolve to a file-visible VALUE owner (fn/const/static/local binding) → `uses(owner -> name)`, with the `importedName` claim when the name is one this file's own `use` binds; declaration positions are never reads (macro names, trait-method signatures, fn-pointer parameters, attributes, `use` paths, where-bounds), and a name bound inside an UNEXPANDED macro argument is published at 0.6 with `reasonCode: "unexpanded-macro-argument"`. | 0.9 field reads · 1.0 identifier reads · 0.6 macro-argument reads (`usage_contextual`) |
-| imports | ✅ | Two sites. (a) `use_declaration` at file, module or function scope → `imports(scope symbol -> written module PATH)`: the path is the import's dependency (`use std::io::{Read, W}` → `std::io`), the bindings ride `metadata.items` AND `metadata.importedBindings` (the evidence map the arbiter checks an `importedName` claim against); file scope sources the edge as `(file)` (`fileLevel: true`), and `metadata.module` carries the specifier under the key the arbiter prefers (a `::` path otherwise got split at its last colon, which made every claim unciteable — measured 2,959 refuted claims before the fix). (b) `mod x;` — a FILE MODULE, `metadata.relationshipType: module_declaration`, `moduleKind: file_module` (RUST-D33). Claims: `importProjectFile` (a project-relative file statted before it is written), `languageNamespace` (`std`/`core`/`alloc`) and `packageScope` (the path's root is a dependency of the file's governing `Cargo.toml`). | 1.0 (`import_based`, declared in metadata) |
+| imports | ✅ | Two sites. (a) `use_declaration` at file, module or function scope → `imports(scope symbol -> written module PATH)`: the path is the import's dependency (`use std::io::{Read, W}` → `std::io`), the bindings ride `metadata.items` AND `metadata.importedBindings` (the evidence map the arbiter checks an `importedName` claim against); file scope sources the edge as `(file)` (`fileLevel: true`), and `metadata.module` carries the specifier under the key the arbiter prefers (a `::` path otherwise got split at its last colon, which made every claim unciteable — measured 2,959 refuted claims before the fix). (b) `mod x;` — a FILE MODULE, `metadata.relationshipType: module_declaration`, `moduleKind: file_module` (RUST-D33). Claims: `importProjectFile` (a project-relative file statted before it is written), `languageNamespace` (`std`/`core`/`alloc`) and `packageScope` (the path's root is a dependency of the file's governing `Cargo.toml`, read in every shape Cargo defines — a key, a DOTTED key's first segment, a sub-table, a target section; RUST-D35). **(c) `extern crate foo;`** → `imports(scope -> crate)` with `relationshipType: extern_crate`, the bound name (alias-aware) on `items`/`importedBindings` and the same `packageScope` claim (RUST-D34; 22 measured sites, 0 published before 2026-11-27). A `use … as _` row binds NOTHING (RUST-D36), and a `self::`/`super::` path written inside an inline `mod` resolves through the module mount (RUST-D39). | 1.0 (`import_based`, declared in metadata) |
 | exports | ✅ | Two sites. (a) `publishExport`: every file-scope `pub` item, `pub use` re-export and `#[macro_export]` macro → `exports(module -> name)`, one row per published unit, file-scope source = `(file)` (`fileLevel: true`); a RE-EXPORT of a foreign item carries the `importedName` claim (the file's own `use` binds it). (b) an actix/axum route attribute (`#[get("/path")]`) → `exports(handler fn -> route path)`. Payload channel: `export-site: ExportInfo[]` is populated too (`ctx.exports`). | (a) 1.0 (`structural`); (b) no confidence written (tier classifier reads 1.0; `structural`) |
-| contains | ✅ | Post-loop over the symbol table: REAL container ownership only, from `ownerName`/`scope` — trait → method, struct/union → field (`property`), the IMPLEMENTED TYPE → its methods (methods are never owned by the impl container), enum → variant, enclosing module → its members including the impl container `<Type>::r#impl`. No `global`/`root` synthetic source: a file-scope declaration publishes no contains edge. | 1.0 (`structural`) |
-| references | ✅ | Three sites. (a) declared-type surface — fn params/returns, struct/union field types, enum-variant field types, type-alias right-hand sides, const/static types → `references(declaration -> type leaf)`, `metadata.relationshipType: "declared_type"`, generic params and primitives skipped, `Self` resolves to the enclosing impl type. (b) where-clause bounds (`where T: Trait`) → `references(declaration -> bound leaf)`, `metadata.whereBound`. (c) GENERIC PARAMETER BOUNDS (`<T: Repository<User>>`) → `references(declaration -> every named type in the bound)`, `metadata.genericBound` (RUST-D33); the locally-bound set is the PARAMETER NAMES only, so a bound's own trait and its arguments both publish. Claims on (a) and (b): `importedName`, `packageScope`, `languageNamespace` (see "Resolution claims"). | (a) 0.9 (`import_based` per the classifier's references branch) · (b) no confidence written (`reference_qualified`) |
+| contains | ✅ | Post-loop over the symbol table: REAL container ownership only, from `ownerName`/`scope` — trait → method, struct/union → field (`property`), the IMPLEMENTED TYPE → its methods (methods are never owned by the impl container), enum → variant, enclosing module → its members including the impl container `<Type>::r#impl`. No `global`/`root` synthetic source: a file-scope declaration publishes no contains edge. A member whose NAME equals its owner's is not a containment edge — `enum Packages { Packages(Vec<Package>) }` published `Packages -> Packages`, a row indistinguishable from a cycle; refused and counted as `contains:self_named_member` (3 measured rows). | 1.0 (`structural`) |
+| references | ✅ | Three sites. (a) declared-type surface — fn params/returns, struct/union field types, enum-variant field types, type-alias right-hand sides, const/static types → `references(declaration -> type leaf)`, `metadata.relationshipType: "declared_type"`, generic params and primitives skipped, `Self` resolves to the enclosing impl type. (b) where-clause bounds (`where T: Trait`) → `references(declaration -> bound leaf)`, `metadata.whereBound`. (c) GENERIC PARAMETER BOUNDS (`<T: Repository<User>>`) → `references(declaration -> every named type in the bound)`, `metadata.genericBound` (RUST-D33); the locally-bound set is the PARAMETER NAMES only, so a bound's own trait and its arguments both publish. A predicate whose SUBJECT is `Self` publishes the enclosing impl type, or nothing in a trait body (a keyword is never a target; RUST-D37). Claims on (a) and (b): `importedName`, `packageScope`, `languageNamespace` (see "Resolution claims"). | (a) 0.9 (`import_based` per the classifier's references branch) · (b) no confidence written (`reference_qualified`) |
 | overrides | ✅ | `impl Trait for Type` methods → `overrides("Type.m" -> "m")`, target the MEMBER LEAF. For a trait declared IN THIS FILE, only methods the trait declares emit (`reasonCode: "local-trait-signature"`, 1.0); when the trait is declared outside the file, the impl's methods emit for the named trait (`"cross-file-trait-signature"`, 0.85). No signature comparison: a same-named method is paired. | 1.0 local · 0.85 cross-file (`structural` at 1.0, `usage_contextual` at 0.85) |
 | instantiates | ✅ | Three sites, all `metadata.isConstructor: true`. (a) `struct_expression` `User { … }` → `instantiates(owner -> type leaf)` (scoped enum-variant literal targets the VARIANT leaf; `Self` resolves to the enclosing impl type), with the `importedName`/`packageScope` claim when the type's name is use-bound or its written path names a declared crate. (b) constructor calls naming the RECEIVER TYPE (`MemoryStorage::new()`) → `instantiates(owner -> receiver type)`, deferred until the file declares that type (the `inFile` filter). (c) a BARE tuple-shape constructor `Unit()` only when the file declares a tuple-shape struct of that name visible at the call site. Nothing std/foreign is fabricated. | 0.8 (`usage_contextual`) |
 | decorates | ✅ | An OUTER `attribute_item` applied to its following named declaration → `decorates(declaration name -> attribute name as written)`, e.g. `Config -> derive`, `run -> tokio::main`; `metadata.attributeKind` splits `builtin_directive` from `applied_callable_candidate` against ONE module-level list (`RUST_BUILTIN_ATTRIBUTES`, the Rust reference's built-in attributes), `isQualifiedPath` keeps the path fact. Claims: the built-in list's names carry the `languageNamespace` claim (strict-absent), a use-bound attribute (`use tracing::instrument;`) carries `importedName`, and a qualified path (`async_trait::async_trait`) or a bare derive-helper crate name (`serde`) carries `packageScope`. An inner `#![…]` attribute (no declaration sibling) and an attribute whose sibling is not a nameable declaration are REFUSED AND COUNTED (`decorates:inner_attribute`, `decorates:unnamed_declaration`, …). Whole population: 16,195 outer sites = 15,930 rows + 265 counted; 202 inner sites all counted (census artifact `validation/m14/measurements/rust-extended-census.json` — **absent at HEAD 2026-11-20**; the counts are the census's own and are restated in `validation/m14/verification/RUST-STATE.md` §3). | 1.0 (`usage_contextual` fallthrough) |
@@ -87,7 +87,7 @@ this file (or its manifest) actually holds, and never renames a target.
 | claim (`metadata`) | what it states | verified against | emitted where |
 | --- | --- | --- | --- |
 | `importedName: {specifier, name}` | "this target is a NAME my own `use` binds, from `specifier`" | the run's own import evidence (`importsByFile`, built from this lane's `metadata.importedBindings`) | a BARE target the same module scope's `use` binds: a callee, a read, a declared type, a where-bound, a supertrait, an implemented trait, a struct literal, a derive argument, an attribute, a re-export |
-| `packageScope: {package, name}` | "this name belongs to a dependency of the checkout" | the project's own `Cargo.toml` (`[dependencies]`/`[dev-dependencies]`/`[build-dependencies]`), read by the arbiter's manifest reader | a PATH-qualified spelling whose root is a declared dependency (`serde_json::to_string`, `anyhow::Error`, `async_trait::async_trait`, `serde`, a crate-rooted `use`) — refused for `crate`/`self`/`super`, `std`/`core`/`alloc`, a WORKSPACE-MEMBER crate and a top-level local module of the same name |
+| `packageScope: {package, name}` | "this name belongs to a dependency of the checkout" | the project's own `Cargo.toml`, read by the arbiter's manifest reader — `[dependencies]`/`[dev-dependencies]`/`[build-dependencies]`, a DOTTED key's first segment (`anyhow.workspace = true`), a SUB-TABLE (`[dependencies.serde]`) and a TARGET section (`[target.'cfg(windows)'.dependencies]`); RUST-D35 | a PATH-qualified spelling whose root is a declared dependency (`serde_json::to_string`, `anyhow::Error`, `async_trait::async_trait`, `serde`, a crate-rooted `use`) — refused for `crate`/`self`/`super`, `std`/`core`/`alloc`, a WORKSPACE-MEMBER crate and a top-level local module of the same name |
 | `languageNamespace: [name]` + `languageNamespacePolicy: "strict-absent"` | "this name is the LANGUAGE's, not a declaration" | the analyzer's own CLOSED list, checked as membership (`namespaceMatchOf`); `strict-absent` makes a project declaration win | a built-in ATTRIBUTE (`RUST_BUILTIN_ATTRIBUTES`: `derive`, `test`, `cfg`, `expect`, …) or a standard-library PRELUDE name (`RUST_PRELUDE_NAMES`: `Vec`, `String`, `Box`, `Option`, `Result`, the operator/marker/iterator traits, `From`/`Into`/`TryFrom`/`TryInto`, the prelude functions and macros) |
 
 **The three properties that keep this from being laundering**, each of them the arbiter's rule rather
@@ -103,7 +103,11 @@ list whose membership is the whole statement. Measured on the whole admitted pop
 0 unverifiable** (`extFAIL 0`, `bindFAIL 0`, `ext? 0`, `bind? 0`).
 3. **The lists are documented language vocabulary, not a corpus census.** `RUST_BUILTIN_ATTRIBUTES` and
 `RUST_PRELUDE_NAMES` are the Rust reference's built-in attribute chapter and `std::prelude` (`v1` plus
-the 2021 additions). A name that is not on them cannot be claimed.
+the 2021 additions). A name that is not on them cannot be claimed. **CORRECTED 2026-11-27 (RUST-D38):**
+the prelude list was a SUBSET of the reference's — `dbg`, `eprint`, `eprintln`, `format_args`,
+`option_env` and `compile_error` were missing, which cost 208 measured rows (`calls` 190, `uses` 18).
+A closed list may be corrected against the language's documentation; it may not be grown to cover
+whatever a corpus contains.
 
 **What is deliberately NOT claimed, and why** (each priced on the cap-400 arm):
 
@@ -115,8 +119,10 @@ the 2021 additions). A name that is not on them cannot be claimed.
 * a field READ (`self.client`): same wall, 764 rows;
 * a `use`-rooted module leaf (`use std::fmt;` then `fmt::Display`): the leaf is not the imported name;
 * a name bound by a WILDCARD import (`use foo::*`): the file states no name it can list;
-* a `super::`/`self::` path inside an inline `mod`: the edge does not carry the module path, so the
-  file it depends on cannot be stated — refused and counted, never guessed.
+* a `self::X` path with ONE segment, and (from inside an inline `mod`) a `super::X` path with one:
+  both name an item of THIS file, so the file claim would confirm itself — refused, never guessed.
+  (A `self::`/`super::` path with a MODULE segment below the anchor IS claimed since RUST-D39; the
+  anchor is the file's own directory plus the inline modules that enclose the `use`.)
 
 ## Two relationship sites added (RUST-D33, 2026-11-27)
 
@@ -215,7 +221,7 @@ without an oracle is a regression the harness cannot see.
   removed the last two dead reads: `childForFieldName("token_tree")` on
   `macro_invocation` (the grammar declares no such field; the `token_tree` is a
   named CHILD) in the `part_of`/`renders` emitters. The audit at HEAD is
-  **PASS refs=88 unknown=0 unknownFields=0**; before the fix it was
+  **PASS refs=91 unknown=0 unknownFields=0**; before the fix it was
   `unknownFields=2` and FAIL.
 - Cross-file resolution (`User` declared in service.rs, used in storage.rs) is
   per-file by design — the analyzer signature does not consume the engine's
@@ -242,7 +248,7 @@ baseline regexes were replaced by the pure-String `extractRoutePath` and
 
 From `validation/m12/results/rust-complexity.json` — the **2026-08-28 M12
 measurement, kept as history**: the "fixtures" row is the three-file perf
-fixture, not today's 34-fixture `validation/m14/fixtures/rust/` suite, so it is
+fixture, not today's 39-fixture `validation/m14/fixtures/rust/` suite, so it is
 not a current whole-suite timing and the current arm has not been re-benchmarked
 on this box (unknown).
 
@@ -263,7 +269,9 @@ post-loop is one pass over the symbol list. No O(n²) or per-symbol O(n) scans.
 - Ground truth: `validation/m12/ground-truth/rust.json`
   (authority: `manual_audit` — every fact verified against fixture source and
   the M11 Rust contract (M11.10, symbols-only 1.000/1.000) extended with the
-  Java-family relationship ontology; **116 facts at HEAD 2026-11-19**: 32
+  Java-family relationship ontology; **119 facts at HEAD 2026-11-27** (re-grounded
+  2026-11-19 and again 2026-11-27, see §4 of the state ledger — the older 116 count
+  predates the bound facts): 32
   symbols (10 method, 4 impl, 4 struct, 4 function, 5 property, 2 enum_member,
   1 module, 1 trait, 1 enum) + **84 relationships** (21 calls + 1 qualified
   call, 17 contains, 7 instantiates, 6 uses, 1 implements, 2 overrides, 13
@@ -324,7 +332,7 @@ terminal state from "nothing" into a CHECKED statement.
 | `calls` | 180,486 | 52,703 | 85,094 | **28,813** | 12,385 | 1,491 |
 | `references` | 39,283 | 17,674 | 9,475 | **1,048** | 6,638 | 4,448 |
 | `uses` | 28,323 | 20,301 | 6,302 | **764** | 0 | 956 |
-| `contains` | 22,507 | 22,507 | 0 | 0 | 0 | 0 |
+| `contains` | 22,503 | 22,503 | 0 | 0 | 0 | 0 |
 | `decorates` | 15,930 | 1,968 | 6,567 | **417** | 6,922 | 56 |
 | `imports` | 13,480 | 2,070 | 296 | **1,648** | 9,466 | 0 |
 | `mixes_in` | 11,176 | 695 | 1,030 | **11** | 6,916 | 2,524 |
@@ -354,6 +362,68 @@ resolving to 2+ declarations in the same project (`new` 280 declarations, `run`,
 `text`); production's own tie-break picks one and the indexer measures 37,318 of 49,729 such picks
 WRONG. A claim is forbidden from displacing them by construction (`decls === 0`), which is why that
 column did not move.
+
+### The late 2026-11-27 pass — six sites and two readers, measured
+
+A second arm on the same day, after six changes that are each a correction rather than a design
+change. Same population as the arm above (**2,532/2,532 parsed, 9 repositories, 0 failures**);
+committed verbatim as `validation/m14/measurements/rust-arm-2026-11-27-late-pass.log`.
+
+| type | edges | resolved | amb(decl) | unresolved | extOK | bindOK |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| `calls` | 180,486 | 52,703 | 85,094 | **27,597** | 13,601 | 1,491 |
+| `references` | 39,278 | 17,676 | 9,475 | **880** | 6,799 | 4,448 |
+| `uses` | 28,323 | 20,301 | 6,302 | 764 | 0 | 956 |
+| `contains` | 22,503 | 22,503 | 0 | 0 | 0 | 0 |
+| `decorates` | 15,930 | 1,968 | 6,567 | **387** | 6,952 | 56 |
+| `imports` | 13,495 | 2,071 | 297 | **1,233** | 9,894 | 0 |
+| `mixes_in` | 11,176 | 695 | 1,030 | **2** | 6,925 | 2,524 |
+| `exports` | 6,183 | 5,809 | 338 | 0 | 0 | 36 |
+| `instantiates` | 6,149 | 4,524 | 1,097 | **47** | 417 | 64 |
+| `overrides` | 2,910 | 2,910 | 0 | 0 | 0 | 0 |
+| `implements` | 1,901 | 698 | 191 | 214 | 478 | 320 |
+| `extends` | 29 | 1 | 1 | 2 | 21 | 4 |
+| `part_of` | 3 | 0 | 0 | 0 | 3 | 0 |
+| `renders` | 0 | 0 | 0 | 0 | 0 | 0 |
+| **TOTAL** | **328,366** | **131,859** | **110,392** | **31,126** | **45,090** | **9,899** |
+
+**Unresolved 32,966 → 31,126 (−1,840, −5.6%), and 0 refuted / 0 unverifiable claims still**
+(`extFAIL 0`, `bindFAIL 0`, `ext? 0`, `bind? 0`). Edges with a CHECKED answer: **186,848 of 328,366
+= 56.9%** (against 185,005 = 56.3%). The movement, per change:
+
+| change | measured effect |
+| --- | --- |
+| RUST-D35 — the manifest dependency reader (both sides) reads a DOTTED key's first segment, a SUB-TABLE and a TARGET section | the largest single class of `imports` unresolved was a workspace-inherited dependency (`anyhow.workspace = true`, 248 lines over 48 manifests) that NEITHER reader saw; `imports` unresolved 1,648 → 1,233 and `packageScope` fired on the crates it named (`extOK` 9,466 → 9,894). Proven to fail on the pre-fix reader: `validation/m14/measurements/rust-manifest-dotted-keys-2026-11-27.txt` |
+| RUST-D38 — six prelude macros added to a CLOSED list | 208 rows claimed (`calls` 190, `uses` 18) |
+| RUST-D34 — `extern crate foo;` publishes `imports` | +8 net rows (22 sites, 14 deduped onto a `use` row for the same crate — the lane's one-dependency-per-path rule), all claimed |
+| RUST-D39 — the inline-module mount | 173 `super::`/`self::` sites inside `mod` blocks become claimable where a module file exists |
+| RUST-D36 — `use … as _` binds nothing | 132 rows stop offering `_` as the name an import binds (evidence hygiene, not an edge count) |
+| RUST-D37 — a `where` SUBJECT spelled `Self` | 10 keyword targets removed; `references` edges −5 (five resolved to the impl type, five refused in trait bodies) |
+
+**Two analyses the lane's own oracle check found, and both were the ORACLE.** With the six changes in
+place, `script/m14/verify-rust-ontology-residual.ts` (whole population, 25,413 `contains`+`overrides`
+rows compared in both directions) exited 1 with 79 disagreements. Every one was a stale oracle rule,
+not an analyzer defect: `rust-overrides.ts` still required the trait to be declared in this file (a
+contract superseded on 2026-10-19, when a foreign trait impl became a real override at 0.85) and
+refused a path-prefixed trait instead of reading its leaf; `rust-contains.ts` emitted a blank member
+name. There WERE three genuine analyzer rows as well — `contains X -> X` for a member whose name
+equals its owner's (`enum Packages { Packages(Vec<Package>) }`), which is indistinguishable from a
+cycle and is now refused and counted. After the repairs the two sides agree on **every file, in both
+directions**.
+
+**The instrument was widened with the emitter, deliberately.** A claim is only worth its check, and
+the arbiter's manifest reader (`script/m14/manifest-reader.ts`) could not see the same three Cargo
+shapes, so the analyzer's `packageScope` evidence and the check's evidence disagreed on the same
+lines. Both readers were widened in one commit, the lane's own verifier
+(`script/m14/rust-manifest-ast-verify.ts`) was rewritten to derive dependency names from the TOML
+AST's `dotted_key` STRUCTURE instead of mirroring the reader's string handling, and the arm above is
+the measurement that the widening refuted nothing (`extFAIL 0`).
+
+**What this pass did NOT move, and why** — the class list is unchanged from §"What is deliberately
+NOT claimed": a `std`-rooted LEAF target (`std::fmt::Formatter` → `Formatter`, ~500 of the remaining
+1,048 `references` rows before this pass), a method call's leaf (27,597 `calls` rows), a field read,
+a wildcard-bound name, and the self-circular `self::`/`super::` one-segment case. Each needs either a
+receiver type (measured ~75% wrong when fabricated) or a claim kind the arbiter does not have.
 
 ### Superseded — the 2026-10-23 arm, and its 2026-11-19 / 2026-11-20 re-measurements
 
@@ -588,7 +658,7 @@ enforced in `validation/m14/differential-baseline.json`.
 `script/m14/spec/rust-completeness.json` classifies the served grammar's
 **163 unique named types** plus the universal `ERROR`/`MISSING` pair = 165
 accounted rows: **45 handled_verified, 120 internal_silent, 0 gaps**, and a
-**46-entry design-decision register: 33 RULED, 13 FIXED** (0 pending, 0 mixed) —
+**52-entry design-decision register: 35 RULED, 16 FIXED, 1 CORRECTED** (0 pending, 0 mixed) —
 e.g. RUST-D1 trait-hierarchy semantics, RUST-D2 opaque `macro_rules!` bodies,
 RUST-D3 grammar-scoped scope.
 
@@ -1020,7 +1090,7 @@ so a namespace claim can only reach PATH-shaped targets, and the shared matcher 
   - M12 differential — `validation/m12/results/rust-differential.json` (119 facts, precision 1.000 /
     recall 1.000) and the re-grounded `validation/m12/ground-truth/rust.json`
   - decision citations — `npx tsx script/m14/rust-decision-citations.ts`: every `RUST-D<n>` cited in the
-    analyzer, this page and `RUST-STATE.md` resolved against the spec's register (43 citations, 16 ids,
+    analyzer, this page and `RUST-STATE.md` resolved against the spec's register (45 citations, 22 ids,
     **0 phantom**; 15 phantoms + exit 1 against the pre-pass register, so the check can fail)
 - Fixtures: `validation/m14/fixtures/rust/` (M14, **37 fixtures** incl. `resolution-claims` and
   `module-file-and-generic-bounds`) and `validation/m12/fixtures/rust/` (M12)

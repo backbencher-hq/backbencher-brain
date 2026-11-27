@@ -184,8 +184,8 @@
         "bytes": 6400
       },
       "src/ast/real-rust-analyzer.ts": {
-        "sha256": "748dc7fbb18045bf788f35310eac5dfa60e507202bf642fcb0d2bdcc548237aa",
-        "bytes": 284834
+        "sha256": "e5fc44705dcbf05819673f1f1f491a4fb6181570ccce47071df53534e15b2ea4",
+        "bytes": 296926
       },
       "src/ast/scoped-path.ts": {
         "sha256": "8e54ddcf083dcfe07a10ff621981232f555ac2681a2fd2cfe2dde458cf16c842",
@@ -552,7 +552,7 @@
         "bytes": 58704
       }
     },
-    "digest": "d714903beb9fa818b9b813f346be1b59bc31eb4a5f050bdaeb8bd3d4d68fe150",
+    "digest": "b9247989c9d07babe903090d64ae4687a22693c3bb262de16505fc67e9051954",
     "parser": null,
     "siblings": {
       "src/ast/real-bash-analyzer.ts": {
@@ -684,8 +684,8 @@
         "bytes": 102632
       },
       "src/ast/real-python-analyzer.ts": {
-        "sha256": "c3121410a1b035059da563128c65157cf8b36c408117f1d886a9473b5bf26e46",
-        "bytes": 436317
+        "sha256": "32a2ae6aeeaefa9098fd5222643291adf907c9bdaa61b7a8a8ab9b2614dbe0b2",
+        "bytes": 441069
       },
       "src/ast/real-r-analyzer.ts": {
         "sha256": "0137f93ff8e197e2e7898c715ab6a2decb629b12b3bc5e87a81ee3aa7041b9b1",
@@ -926,11 +926,11 @@
   "measurements": [
     {
       "name": "verify-analyzer:rust",
-      "wallTimeMs": 192.797599,
-      "userCpuMs": 232.012,
-      "systemCpuMs": 23.14,
-      "peakRssBytes": 300228608,
-      "rssDeltaBytes": 16756736,
+      "wallTimeMs": 52.260748,
+      "userCpuMs": 196.336,
+      "systemCpuMs": 14.001,
+      "peakRssBytes": 301912064,
+      "rssDeltaBytes": 13500416,
       "databaseBytes": null,
       "files": null,
       "symbols": null,

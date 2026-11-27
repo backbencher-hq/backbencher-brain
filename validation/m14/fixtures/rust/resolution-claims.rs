@@ -35,3 +35,20 @@ pub fn load(name: &str) -> usize {
 pub fn collect(items: Vec<u8>) -> u8 {
     items.first().copied().unwrap_or(0)
 }
+
+// ── THE 2026-11-27 CORRECTION TO THE PRELUDE LIST, and the blank alias (pinned here because they
+// are the same object: a name the LANGUAGE puts in scope versus a name that is not there at all).
+//
+// `dbg!` and `format_args!` are `std::prelude` macros — the Rust reference's own prelude list — and
+// were absent from the analyzer's CLOSED list, so every site read `unresolved` while the honest
+// terminal state was a namespace claim (MEASURED 208 rows over the 2,532-file population).
+//
+// `use std::fmt as _;` imports the item ANONYMOUSLY: the dependency stands and no name enters the
+// scope, so `items`/`importedBindings` must be EMPTY. 132 sites carried `["_"]` — a binding no Rust
+// source can write (MEASURED 2026-11-27).
+pub fn probe(v: u8) {
+    dbg!(v);
+    let _ = format_args!("{}", v);
+}
+
+use std::fmt as _;

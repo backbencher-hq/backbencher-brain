@@ -96,7 +96,10 @@ export function deriveRustContainsTruth(root: any): RustContainsEdge[] {
   const add = (from: string, target: string): void => {
     const o = String(from ?? "").trim()
     const t = String(target ?? "").trim()
-    if (!o || !t || o === t) return
+    // A BLANK NAME DECLARES NOTHING (added 2026-11-27, the analyzer's R12 rule): `const _: u32 = 0;`
+    // is valid Rust and `_` is not a symbol — the analyzer refuses it, and this oracle used to emit
+    // `contains Outer -> _` for it (1 row over the whole population, and it read as MISSING).
+    if (!o || !t || o === t || t === "_") return
     const k = `${o}|${t}`
     if (seen.has(k)) return
     seen.add(k)

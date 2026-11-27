@@ -51,11 +51,17 @@ name = "claim-census"
 version = "0.1.0"
 
 [dependencies]
-anyhow = "1"
+anyhow.workspace = true
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
 tokio = { version = "1", features = ["full"] }
 tracing = "0.1"
+
+[dev-dependencies.insta]
+version = "1"
+
+[target.'cfg(windows)'.dependencies]
+windows-sys = "0.52"
 `
 
 // The subject: every claim class, plus the decoys that must stay silent.
@@ -66,6 +72,22 @@ use tracing::instrument;
 
 pub mod util;
 
+// THE INLINE-MODULE MOUNT (2026-11-27): a super-rooted path written inside an inline module
+// resolves against THIS file's module plus the modules that enclose it — src/util.rs here, which the
+// project admits, so the row carries an importProjectFile claim instead of sitting unresolved.
+// 173 sites over the admitted population have this shape (super-rooted imports inside mod tests).
+mod nested {
+    use super::util::helper;
+
+    pub fn call() -> usize {
+        helper()
+    }
+}
+
+// A DEPENDENCY DECLARED BY A DOTTED KEY (anyhow.workspace = true) — the spelling every workspace
+// member uses, and the one BOTH readers missed until 2026-11-27 (the analyzer recorded the dotted
+// spelling as a crate name; the manifest check recorded nothing, so the claim would have been
+// REFUTED). One dotted, one sub-table and one target-section dependency are exercised below.
 #[derive(Serialize)]
 pub struct Report {
     payload: Value,
@@ -83,6 +105,15 @@ pub async fn main_loop(input: &str) -> Result<()> {
 pub fn recorded(items: Vec<u8>) -> usize {
     items.len()
 }
+
+// The two dependency SHAPES the readers used to miss, exercised so the census proves them instead of
+// asserting them: a SUB-TABLE ([dev-dependencies.insta]) and a TARGET section
+// ([target.'cfg(windows)'.dependencies]). Each call below is a written path whose ROOT is the
+// declared dependency, so each carries a packageScope claim the arbiter must confirm.
+pub fn snapshot_settings() -> usize {
+    let _ = insta::Settings::clone_current();
+    windows_sys::Win32::Foundation::GetLastError() as usize
+}
 `
 
 const UTIL_RS = `pub fn helper() -> usize {
@@ -90,34 +121,68 @@ const UTIL_RS = `pub fn helper() -> usize {
 }
 `
 
-/** The dependency set, read from the manifest by the SERVED TOML GRAMMAR (a second reader). */
+/** The dependency set, read from the manifest by the SERVED TOML GRAMMAR (a second reader).
+ *
+ * CORRECTED 2026-11-27 with the reader it checks: a DOTTED key inside a dependency section
+ * (`anyhow.workspace = true`) declares its FIRST segment, and a dependency SUB-TABLE
+ * (`[dev-dependencies.insta]`) declares the section's next segment — the two shapes the first
+ * version of this walker (and the analyzer's own reader) recorded as `anyhow.workspace` and as
+ * nothing at all. Both readers now derive the same names from the grammar's nodes, so a
+ * `packageScope` claim on a workspace-inherited dependency is VERIFIED instead of refuted.
+ */
 async function manifestDependencies(tomlText: string): Promise<Set<string>> {
   const out = new Set<string>()
   const tree = await (await getParser("toml")).parse(tomlText)
   const DEP_SECTIONS = ["dependencies", "dev-dependencies", "build-dependencies"]
-  const walk = (n: any, table: string): void => {
+  const segsOf = (n: any): string[] => {
     const t = String(n?.type ?? "")
-    if (t === "table") {
-      let header = ""
-      for (let i = 0; i < n.namedChildCount; i++) {
-        const c = n.namedChild(i)
-        const ct = String(c?.type ?? "")
-        if (ct === "bare_key" || ct === "dotted_key" || ct === "quoted_key") header += String(c.text)
-      }
-      for (let i = 0; i < n.namedChildCount; i++) walk(n.namedChild(i), header.trim())
-      return
+    if (t === "bare_key" || t === "quoted_key") return [String(n.text).replace(/^["']|["']$/g, "")]
+    if (t === "dotted_key") {
+      const acc: string[] = []
+      for (let i = 0; i < n.namedChildCount; i++) for (const s of segsOf(n.namedChild(i))) acc.push(s)
+      return acc
     }
-    if (t === "pair" && DEP_SECTIONS.includes(table)) {
-      for (let i = 0; i < n.namedChildCount; i++) {
-        const c = n.namedChild(i)
-        const ct = String(c?.type ?? "")
-        if (ct === "bare_key" || ct === "dotted_key" || ct === "quoted_key") { out.add(String(c.text)); break }
-      }
-      return
-    }
-    for (let i = 0; i < n.namedChildCount; i++) walk(n.namedChild(i), table)
+    return []
   }
-  walk(tree.rootNode, "")
+  const sectionRule = (segs: string[]): { byKey: boolean; name: string | null } => {
+    if (segs.length === 0 || segs.includes("workspace")) return { byKey: false, name: null }
+    for (let i = 0; i < segs.length; i++) {
+      if (!DEP_SECTIONS.includes(segs[i])) continue
+      const rest = segs.slice(i + 1)
+      return rest.length === 0 ? { byKey: true, name: null } : { byKey: false, name: rest[0] }
+    }
+    return { byKey: false, name: null }
+  }
+  const walk = (n: any, table: string, byKey: boolean): void => {
+    const t = String(n?.type ?? "")
+    if (t === "table" || t === "table_array_element") {
+      let headerNode: any = null
+      for (let i = 0; i < n.namedChildCount; i++) {
+        const c = n.namedChild(i)
+        const ct = String(c?.type ?? "")
+        if (ct === "bare_key" || ct === "dotted_key" || ct === "quoted_key") { headerNode = c; break }
+      }
+      const segs = headerNode === null ? [] : segsOf(headerNode)
+      const rule = sectionRule(segs)
+      if (rule.name !== null) out.add(rule.name)
+      for (let i = 0; i < n.namedChildCount; i++) walk(n.namedChild(i), segs.join("."), rule.byKey)
+      return
+    }
+    if (t === "pair" && byKey) {
+      for (let i = 0; i < n.namedChildCount; i++) {
+        const c = n.namedChild(i)
+        const ct = String(c?.type ?? "")
+        if (ct === "bare_key" || ct === "dotted_key" || ct === "quoted_key") {
+          const segs = segsOf(c)
+          if (segs.length > 0) out.add(segs[0])
+          break
+        }
+      }
+      return
+    }
+    for (let i = 0; i < n.namedChildCount; i++) walk(n.namedChild(i), table, byKey)
+  }
+  walk(tree.rootNode, "", false)
   return out
 }
 
@@ -194,6 +259,20 @@ const main = async (): Promise<void> => {
     }
   }
 
+  // C5 — THE INLINE-MODULE MOUNT (2026-11-27). A super-rooted import written inside an inline
+  // module resolves against this file's module plus the modules that enclose it, and the row must
+  // carry that FILE as its claim. Without this control the arithmetic could regress to "refuse every
+  // nested super" (the state it was in, 173 measured sites unclaimed) and the census would stay
+  // green, because a file claim is not one of the four classes counted above.
+  {
+    const nestedSuper = rels.find((r: any) =>
+      String(r.type) === "imports" && String(r.source) === "nested" &&
+      String((r.metadata as any)?.module ?? "").startsWith("super::"))
+    const claimed = String((nestedSuper?.metadata as any)?.importProjectFile ?? "")
+    if (!nestedSuper) failures.push("C5: no super-rooted import row from inside `mod nested` — the inline-module mount measured nothing")
+    else if (claimed !== "src/util.rs") failures.push(`C5: the inline-module super claim read "${claimed}" instead of src/util.rs`)
+  }
+
   // C1 — a class that measured nothing must not pass.
   for (const [k, v] of Object.entries(counts)) if (v === 0) failures.push(`C1: claim class ${k} fired ZERO times — the census measured nothing`)
 
@@ -207,7 +286,7 @@ const main = async (): Promise<void> => {
     process.exitCode = 1
     return
   }
-  console.log("\nPASS — every emitted claim verified by the arbiter's own check, every control passed (C1 fired for all four classes, C2 none refuted, C3 decoys absent, C4 strict-absent).")
+  console.log("\nPASS — every emitted claim verified by the arbiter's own check, every control passed (C1 fired for all four classes, C2 none refuted, C3 decoys absent, C4 strict-absent, C5 the inline-module mount).")
   rmSync(dir, { recursive: true, force: true })
 }
 
