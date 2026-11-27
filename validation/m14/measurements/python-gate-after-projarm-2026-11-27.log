@@ -1,0 +1,300 @@
+[INFO] [17:32:12] [ast-engine] tree-sitter core initialized {"wasmFile":"/tmp/bb-ts-core.wasm"}
+[INFO] [17:32:12] [ast-engine] language grammar allocated {"language":"python"}
+[INFO] [17:32:12] [ast-engine] language parser loaded {"language":"python","wasmPath":"/tmp/bb-wasm_tree-sitter-python_tree-sitter-python.wasm_661460_c72zqjf"}
+[INFO] [17:33:26] [ast-engine] language parser loaded {"language":"python","wasmPath":"/tmp/bb-wasm_tree-sitter-python_tree-sitter-python.wasm_661460_1a4i91x9"}
+[INFO] [17:34:51] [ast-engine] language parser loaded {"language":"python","wasmPath":"/tmp/bb-wasm_tree-sitter-python_tree-sitter-python.wasm_661460_2dew0w4s"}
+[INFO] [17:35:35] [ast-engine] language parser loaded {"language":"python","wasmPath":"/tmp/bb-wasm_tree-sitter-python_tree-sitter-python.wasm_661460_2xktmnj8"}
+  … 2000/11489 parsed (0 failed, 0 degraded) 226s — timeout.py
+[INFO] [17:35:57] [ast-engine] language parser loaded {"language":"python","wasmPath":"/tmp/bb-wasm_tree-sitter-python_tree-sitter-python.wasm_661460_37vdkt8p"}
+[INFO] [17:36:58] [ast-engine] language parser loaded {"language":"python","wasmPath":"/tmp/bb-wasm_tree-sitter-python_tree-sitter-python.wasm_661460_3zly9904"}
+[INFO] [17:37:17] [ast-engine] language parser loaded {"language":"python","wasmPath":"/tmp/bb-wasm_tree-sitter-python_tree-sitter-python.wasm_661460_48az8jmb"}
+[INFO] [17:39:06] [ast-engine] language parser loaded {"language":"python","wasmPath":"/tmp/bb-wasm_tree-sitter-python_tree-sitter-python.wasm_661460_5mq4v9wh"}
+  … 4000/11489 parsed (0 failed, 0 degraded) 530s — merge_vcpkg_deps.py
+[INFO] [17:41:02] [ast-engine] language parser loaded {"language":"python","wasmPath":"/tmp/bb-wasm_tree-sitter-python_tree-sitter-python.wasm_661460_73o40fwj"}
+[INFO] [17:43:45] [ast-engine] language parser loaded {"language":"python","wasmPath":"/tmp/bb-wasm_tree-sitter-python_tree-sitter-python.wasm_661460_96te7ru0"}
+[INFO] [17:44:38] [ast-engine] language parser loaded {"language":"python","wasmPath":"/tmp/bb-wasm_tree-sitter-python_tree-sitter-python.wasm_661460_9v56zp0q"}
+[INFO] [17:46:11] [ast-engine] language parser loaded {"language":"python","wasmPath":"/tmp/bb-wasm_tree-sitter-python_tree-sitter-python.wasm_661460_b1yuvya1"}
+  … 6000/11489 parsed (0 failed, 0 degraded) 1081s — inputs.py
+[INFO] [17:50:12] [ast-engine] language parser loaded {"language":"python","wasmPath":"/tmp/bb-wasm_tree-sitter-python_tree-sitter-python.wasm_661460_e4jcg2js"}
+[INFO] [17:52:36] [ast-engine] language parser loaded {"language":"python","wasmPath":"/tmp/bb-wasm_tree-sitter-python_tree-sitter-python.wasm_661460_fylmcrp7"}
+[INFO] [17:54:48] [ast-engine] language parser loaded {"language":"python","wasmPath":"/tmp/bb-wasm_tree-sitter-python_tree-sitter-python.wasm_661460_hn9lfp2o"}
+[INFO] [17:55:13] [ast-engine] language parser loaded {"language":"python","wasmPath":"/tmp/bb-wasm_tree-sitter-python_tree-sitter-python.wasm_661460_hyj4xn3q"}
+  … 8000/11489 parsed (0 failed, 0 degraded) 1441s — 0199_alter_category_metadata_and_more.py
+[INFO] [17:56:12] [ast-engine] language parser loaded {"language":"python","wasmPath":"/tmp/bb-wasm_tree-sitter-python_tree-sitter-python.wasm_661460_iprkbkss"}
+[INFO] [17:57:08] [ast-engine] language parser loaded {"language":"python","wasmPath":"/tmp/bb-wasm_tree-sitter-python_tree-sitter-python.wasm_661460_jfdte5o2"}
+[INFO] [17:58:28] [ast-engine] language parser loaded {"language":"python","wasmPath":"/tmp/bb-wasm_tree-sitter-python_tree-sitter-python.wasm_661460_kgifcadx"}
+[INFO] [17:59:59] [ast-engine] language parser loaded {"language":"python","wasmPath":"/tmp/bb-wasm_tree-sitter-python_tree-sitter-python.wasm_661460_lm2p38g7"}
+  … 10000/11489 parsed (0 failed, 0 degraded) 1920s — test_recursive_loaders.py
+[INFO] [18:04:11] [ast-engine] language parser loaded {"language":"python","wasmPath":"/tmp/bb-wasm_tree-sitter-python_tree-sitter-python.wasm_661460_ott6pdbp"}
+[INFO] [18:06:02] [ast-engine] language parser loaded {"language":"python","wasmPath":"/tmp/bb-wasm_tree-sitter-python_tree-sitter-python.wasm_661460_q92mp424"}
+[INFO] [18:07:00] [ast-engine] language parser loaded {"language":"python","wasmPath":"/tmp/bb-wasm_tree-sitter-python_tree-sitter-python.wasm_661460_qznyv56v"}
+DUMP	imports	externalVerified	argparse:*	/home/ishaq2321/bb_tests/repositories/Fabulous/eng/monorepo/changelog.py:3	namespace	-	-	-
+DUMP	imports	externalVerified	re:*	/home/ishaq2321/bb_tests/repositories/Fabulous/eng/monorepo/changelog.py:4	namespace	-	-	-
+DUMP	imports	externalVerified	pathlib:Path	/home/ishaq2321/bb_tests/repositories/Fabulous/eng/monorepo/changelog.py:5	namespace	-	-	-
+DUMP	calls	unresolved	finditer	/home/ishaq2321/bb_tests/repositories/Fabulous/eng/monorepo/changelog.py:12	-	-	-	dispatch-on-receiver
+DUMP	calls	unresolved	group	/home/ishaq2321/bb_tests/repositories/Fabulous/eng/monorepo/changelog.py:12	-	-	-	dispatch-on-receiver
+DUMP	calls	unresolved	finditer	/home/ishaq2321/bb_tests/repositories/Fabulous/eng/monorepo/changelog.py:16	-	-	-	dispatch-on-receiver
+DUMP	calls	unresolved	group	/home/ishaq2321/bb_tests/repositories/Fabulous/eng/monorepo/changelog.py:17	-	-	-	dispatch-on-receiver
+DUMP	calls	unresolved	group	/home/ishaq2321/bb_tests/repositories/Fabulous/eng/monorepo/changelog.py:18	-	-	-	dispatch-on-receiver
+DUMP	calls	unresolved	SystemExit	/home/ishaq2321/bb_tests/repositories/Fabulous/eng/monorepo/changelog.py:19	-	-	-	bare-name-callee
+DUMP	calls	unresolved	SystemExit	/home/ishaq2321/bb_tests/repositories/Fabulous/eng/monorepo/changelog.py:25	-	-	-	bare-name-callee
+DUMP	calls	unresolved	group	/home/ishaq2321/bb_tests/repositories/Fabulous/eng/monorepo/changelog.py:26	-	-	-	dispatch-on-receiver
+DUMP	calls	unresolved	fullmatch	/home/ishaq2321/bb_tests/repositories/Fabulous/eng/monorepo/changelog.py:30	-	-	-	dispatch-on-receiver
+DUMP	calls	unresolved	SystemExit	/home/ishaq2321/bb_tests/repositories/Fabulous/eng/monorepo/changelog.py:31	-	-	-	bare-name-callee
+DUMP	calls	unresolved	group	/home/ishaq2321/bb_tests/repositories/Fabulous/eng/monorepo/changelog.py:37	-	-	-	dispatch-on-receiver
+DUMP	calls	unresolved	group	/home/ishaq2321/bb_tests/repositories/Fabulous/eng/monorepo/changelog.py:38	-	-	-	dispatch-on-receiver
+DUMP	calls	unresolved	SystemExit	/home/ishaq2321/bb_tests/repositories/Fabulous/eng/monorepo/changelog.py:39	-	-	-	bare-name-callee
+DUMP	calls	unresolved	end	/home/ishaq2321/bb_tests/repositories/Fabulous/eng/monorepo/changelog.py:40	-	-	-	dispatch-on-receiver
+DUMP	calls	unresolved	start	/home/ishaq2321/bb_tests/repositories/Fabulous/eng/monorepo/changelog.py:41	-	-	-	dispatch-on-receiver
+DUMP	calls	unresolved	strip	/home/ishaq2321/bb_tests/repositories/Fabulous/eng/monorepo/changelog.py:42	-	-	-	dispatch-on-receiver
+DUMP	calls	unresolved	SystemExit	/home/ishaq2321/bb_tests/repositories/Fabulous/eng/monorepo/changelog.py:44	-	-	-	bare-name-callee
+DUMP	calls	unresolved	SystemExit	/home/ishaq2321/bb_tests/repositories/Fabulous/eng/monorepo/changelog.py:46	-	-	-	bare-name-callee
+DUMP	calls	externalVerified	ArgumentParser	/home/ishaq2321/bb_tests/repositories/Fabulous/eng/monorepo/changelog.py:50	owner	argparse	-	external-member-call
+DUMP	calls	unresolved	add_argument	/home/ishaq2321/bb_tests/repositories/Fabulous/eng/monorepo/changelog.py:51	-	-	-	dispatch-on-receiver
+DUMP	calls	unresolved	add_argument	/home/ishaq2321/bb_tests/repositories/Fabulous/eng/monorepo/changelog.py:52	-	-	-	dispatch-on-receiver
+DUMP	calls	unresolved	add_argument	/home/ishaq2321/bb_tests/repositories/Fabulous/eng/monorepo/changelog.py:53	-	-	-	dispatch-on-receiver
+DUMP	calls	unresolved	parse_args	/home/ishaq2321/bb_tests/repositories/Fabulous/eng/monorepo/changelog.py:54	-	-	-	dispatch-on-receiver
+DUMP	calls	unresolved	read_text	/home/ishaq2321/bb_tests/repositories/Fabulous/eng/monorepo/changelog.py:56	-	-	-	dispatch-on-receiver
+DUMP	uses	unresolved	changelog	/home/ishaq2321/bb_tests/repositories/Fabulous/eng/monorepo/changelog.py:56	-	-	-	member-read
+DUMP	uses	unresolved	command	/home/ishaq2321/bb_tests/repositories/Fabulous/eng/monorepo/changelog.py:58	-	-	-	member-read
+DUMP	uses	unresolved	command	/home/ishaq2321/bb_tests/repositories/Fabulous/eng/monorepo/changelog.py:60	-	-	-	member-read
+DUMP	uses	unresolved	command	/home/ishaq2321/bb_tests/repositories/Fabulous/eng/monorepo/changelog.py:66	-	-	-	member-read
+DUMP	imports	externalVerified	__future__:annotations	/home/ishaq2321/bb_tests/repositories/Fabulous/eng/monorepo/generate-api-reference.py:4	namespace	-	-	-
+DUMP	imports	externalVerified	argparse:*	/home/ishaq2321/bb_tests/repositories/Fabulous/eng/monorepo/generate-api-reference.py:6	namespace	-	-	-
+DUMP	imports	externalVerified	re:*	/home/ishaq2321/bb_tests/repositories/Fabulous/eng/monorepo/generate-api-reference.py:7	namespace	-	-	-
+DUMP	imports	externalVerified	sys:*	/home/ishaq2321/bb_tests/repositories/Fabulous/eng/monorepo/generate-api-reference.py:8	namespace	-	-	-
+DUMP	imports	externalVerified	pathlib:Path	/home/ishaq2321/bb_tests/repositories/Fabulous/eng/monorepo/generate-api-reference.py:9	namespace	-	-	-
+DUMP	calls	unresolved	resolve	/home/ishaq2321/bb_tests/repositories/Fabulous/eng/monorepo/generate-api-reference.py:12	-	-	-	dispatch-on-receiver
+DUMP	calls	externalVerified	Path	/home/ishaq2321/bb_tests/repositories/Fabulous/eng/monorepo/generate-api-reference.py:12	owner	pathlib	-	bare-name-callee
+DUMP	calls	unresolved	rglob	/home/ishaq2321/bb_tests/repositories/Fabulous/eng/monorepo/generate-api-reference.py:23	-	-	-	dispatch-on-receiver
+DUMP	calls	unresolved	findall	/home/ishaq2321/bb_tests/repositories/Fabulous/eng/monorepo/generate-api-reference.py:24	-	-	-	dispatch-on-receiver
+DUMP	BOUND	REACHED	40	-	-	-	-	-
+DUMP TRUNCATED at the 40-row bound — THIS DUMP IS NOT THE WHOLE NON-RESOLVED SET, and a reconciler over it will under-count the movement.
+  owner channel (production rule, modelled): 157111 row(s) carried metadata.owner · resolved 97144 · declined 59967 (direct 70433 · noMember 47139 · inherited 20695 · chainAmbiguous 9852 · sameKindDuplicate 6016 · ownerAmbiguous 2870 · kindAmbiguous 106)
+  owner channel vs name model: 4724 row(s) the name count called ambiguous/unresolved and the channel resolves; 11802 row(s) the channel DECLINED whose name would have resolved — production holds those NULL (withdrawn binding)
+  qualified-name join: 0 row(s) resolved by the qualified-name join (the name model alone would not have resolved them) — slash branch: 0 of 0 row(s) asked · namespace branch: 0 of 0 row(s) asked (the namespace branch is STRUCTURALLY IMPOSSIBLE in this language: no file publishes a module-kind symbol, so no bare target can be qualified)
+  case fold (project key space): 0 row(s) moved from unresolved to a declaration whose spelling differs only in case (this language is not opt-in: the fold is inert)
+  module-qualified resolution: 0 row(s) retargeted from '<Module>.<name>' to the leaf, because the claimed module's file is the ONE file in the repo declaring that name
+  module channel: 0 row(s) resolved through it — the claimed module's file declares the name once, so the qualified spelling names that declaration even where the bare name is NOT unique project-wide
+  module channel refusals: 0 row(s) where the module's file declares the name NOWHERE (a re-export, an unpublished record selector, or a class-instance name) and 0 where it declares it more than once
+  implements class-like resolution: 0 row(s) resolved by the class-like rule (the key's CLASS declarations under the bare, then the parenthesised, spelling; a member of the same name is not a rival for an `implements` row)
+incoming gate — python
+corpus root: /home/ishaq2321/bb_tests/repositories (OVERRIDDEN by BB_CORPUS_ROOT — a DIFFERENT population from the default <corpus-root>/bb_tests/repositories; a rate measured here is not comparable with a rate measured there)
+population: 11489 parsed of 11489 sampled (corpus has 11489 .py,pyi,pyw files across 49 repos; stride sample)
+population: admitted extensions = .py, .pyi, .pyw (SOURCE: the CALLER'S ARGUMENT (an explicit set — deliberate, and the table's set is printed beside it)) (the ROUTER'S ONE TABLE says: .py, .pyi, .pyw — SAME as this run) (3 spellings) — PLUS a bare BASENAME equal to any of them WHEN THE ROUTER'S OWN DETECTION GIVES IT TO THIS LANE (`Makefile` has no extension to match, and an extension-only rule measured 129 files where the production router admits 11489 for THIS lane in THIS run — but the router's verdict is a LANGUAGE, not a spelling: `dart-sdk/sdk/bin/dart` is a bash script and is NOT this lane's file).
+project index: NOT USED — this is the per-file population, which is NOT the one production parses (re-run with --index to measure that one)
+excluded from that population: 2533 tracked-but-absent/unreadable + 1 over the 1 MB cap (largest 1.3 MB) — above the cap the engine extracts structurally, not as an analyzer
+parse failures: 0   degraded (regex fallback): 0
+endpoint keys indexed: name + 0 qualifiedName alias(es). A lane that publishes a file-scoped qualified name and targets that path is measured, not missed.
+empty results: 649 file(s) hold NO CONTENT AT ALL (0 bytes or whitespace). The run missed nothing, the population is COMPLETE, and these are NOT a defect.
+empty results: 63 file(s) hold CONTENT AND RETURNED NOTHING. **THIS COUNTER CANNOT TELL WHICH OF THREE THINGS THEY ARE**: content that cannot declare anything (comments, blank bodies — population COMPLETE), a genuine parse failure or timeout (a HOLE in it), or a file the analyzer declined. Do NOT report them as a hole without reading them.
+    ????? /home/ishaq2321/bb_tests/repositories/Grace/sdk/python/grace-sdk/src/grace_sdk/_generated/__init__.py
+    ????? /home/ishaq2321/bb_tests/repositories/ansible/test/integration/targets/ansiballz_python/ansible_collections/ansible_test/ansiballz_python/plugins/module_utils/embed_that.py
+    ????? /home/ishaq2321/bb_tests/repositories/ansible/test/integration/targets/ansiballz_python/ansible_collections/ansible_test/ansiballz_python/plugins/module_utils/embed_this.py
+    ????? /home/ishaq2321/bb_tests/repositories/ansible/test/integration/targets/ansible-test-sanity-shebang/ansible_collections/ns/col/plugins/modules/python.py
+    ????? /home/ishaq2321/bb_tests/repositories/ansible/test/integration/targets/ansible-test-sanity-shebang/ansible_collections/ns/col/scripts/env_python.py
+ambiguous is counted by DECLARATION here. The kind-count is shown beside it because the fleet's earlier number used it, and the two differ by two orders of magnitude.
+resolution scope: PER PROJECT (the repository a file belongs to) — production's scope. `parallel-indexer.resolveRelationships` fills `target_symbol_id` only from a project-scoped qualified-name exact match, or from a bare name whose count in THAT project is exactly 1 (`_res_name.cnt = 1`, `WHERE s.project_id = ?`). A name that collides with a declaration in ANOTHER project is not ambiguous to production and is not counted as ambiguous here.
+
+TABLE 1 — PER PROJECT, the scope production resolves in (this is the verdict's):
+type          edges    resolved  collRes  amb(decl)  amb(kind)  unresolved  extOK   ext?    extFAIL  bindOK   bind?   bindFAIL  causeOK  causeFAIL
+----------------------------------------------------------------------------------------------------------------------------------------------------
+calls         535420   190448    0         161969     82680      99120       54354   16483   0        13046    0       0         0        0
+uses          389979   132029    0         187835     75637      49468       16735   3912    0        0        0       0         0        0
+contains      135658   135605    95585     0          0          53          0       0       0        0        0       0         0        0
+imports       99825    26458     0         8814       2891       42241       22243   69      0        0        0       0         0        0
+references    61955    26455     0         5968       2280       2357        20452   6723    0        0        0       0         0        0
+exports       3043     2751      0         279        145        13          0       0       0        0        0       0         0        0
+extends       22803    15984     0         2640       1000       55          3815    309     0        0        0       0         0        0
+implements    363      209       0         0          0          3           41      110     0        0        0       0         0        0
+overrides     33483    33483     0         0          0          0           0       0       0        0        0       0         0        0
+instantiates  13134    13134     0         0          0          0           0       0       0        0        0       0         0        0
+decorates     32257    1468      0         651        596        15317       13678   1143    0        0        0       0         0        0
+renders       0        0         0         0          0          0           0       0       0        0        0       0         0        0
+mixes_in      0        0         0         0          0          0           0       0       0        0        0       0         0        0
+part_of       0        0         0         0          0          0           0       0       0        0        0       0         0        0
+---------------------------------------------------------------------------------------------
+TOTAL         1327920  578024    95585     368156     165229     208627      131318  28749   0        13046    0       0         0        0
+collRes = of `resolved`: the target had MORE THAN ONE declaration, so production's tie-break chose the row — the indexer measures 37,318 of 49,729 such picks as WRONG · extOK = external claim the PROJECT CONFIRMS · ext? = claim no check can reach (no identifier owner, and no project fact for it) · extFAIL = claim the project REFUTES, counted against the lane
+bindOK = a target SPELLED as a binding (`<callable>\u0000<binding>`), which no declaration can answer · bind? = a separator with nothing after it · bindFAIL = marked as a binding but spelled so it CAN name a declaration, counted against the lane
+causeOK = bucket 3: the target names nothing here and the edge DECLARED why (a base beyond the run's reach), so it is stated rather than claimed — NEVER folded into resolved · causeFAIL = a declared cause whose own reason does not check out, counted against the lane
+amb(kind) is a SUBSET of amb(decl), printed beside it for comparison: resolved + amb(decl) + unresolved + bindOK + bind? + bindFAIL + extOK + ext? + extFAIL + causeOK + causeFAIL = the edge count, exactly.
+separator tripwire: 0 published key(s) contain `\u0000` of 1327920 edges measured (0 required: a declaration name carrying it would make a binding claim unfalsifiable)
+    of those 131318 verified: 131318 by owner lookup in the key space, 0 against the project's own pubspec files + file list
+EDGES A MARKER SET EXPLAINS — NOT-RESOLVED, PLUS BINDINGS (diagnostic, PER PROJECT scope, up to 5 marker sets per type ordered by amb+unresolved, then any binding-bearing set):
+type          metadata KEYS on the edge                           resolved  amb      unres    extClaim  binding  cause
+--------------------------------------------------------------------------------------------------------------------------
+pythonSpecific+qualified+reasonCode                 97439     0        26       0         0        0
+isMemberRead+pythonSpecific+qualified+reasonCode    63171     0        4        0         0        0
+--------------------------------------------------------------------------------------------------------------------------
+extClaim = a claim on this marker set the project VERIFIED or that no check can reach · binding = edges on this marker set SPELLED as a binding · cause = edges on this marker set whose analyzer DECLARED why it could not reach the base (bucket 3; never a resolution, and its own column so it cannot be mistaken for one). Grouped by KEY only: a value would split one marker into a signature per symbol it names.
+
+TABLE 2 — PER CORPUS (one pooled key space; NOT the verdict's scope, shown because every earlier dart number in this programme was measured this way):
+type          edges    resolved  amb(decl)  unresolved  extFAIL
+-----------------------------------------------------------------
+calls         535420   150724    39741      11          0
+uses          389979   91611     40422      0           0
+contains      135658   135605    0          0           0
+imports       99825    25188     1270       0           0
+references    61955    19172     7283       0           0
+exports       3043     2532      219        0           0
+extends       22803    10774     5210       0           0
+implements    363      182       27         0           0
+overrides     33483    12142     21341      0           0
+instantiates  13134    5032      8102       0           0
+decorates     32257    1143      325        0           0
+renders       0        0         0          0           0
+mixes_in      0        0         0          0           0
+part_of       0        0         0          0           0
+-----------------------------------------------------------------
+TOTAL         1327920  454105    123940     11          0
+
+BINDING INTENT — the EXACT test beside the count model's upper bound (resolvedAmongCollision):
+  intended = a declaration in the edge's OWN FILE ON the edge's own line answers to the target
+  (exact only where the edge line IS the target symbol's line: contains, exports.)
+  For every other type the edge line is the READ SITE, so a same-file row is sameFileUnproven —
+  not wrong and not right; arbitraryTwin is the file-crossing class in both cases.
+  type          edges    intended  sameFileUnproven arbitraryTwin            nothingAnywhere  noTarget
+  calls         535420   0         61943            128522                   11               0
+  uses          389979   0         90991            41042                    0                0
+  contains      135658   135605    0                0                        0                0
+  imports       99825    0         207              26251                    8                0
+  references    61955    0         9071             17384                    0                0
+  exports       3043     0         791              1960                     0                0
+  extends       22803    0         8009             7975                     0                0
+  implements    363      0         193              16                       0                0
+  overrides     33483    0         33483            0                        0                0
+  instantiates  13134    0         13134            0                        0                0
+  decorates     32257    0         766              702                      0                0
+  TOTAL         1327920  135605    218588           223852                   19               0
+  INTENT CLOSURE: ** 9 ROW(S) DO NOT CLOSE ** — type and the unaccounted edge count: calls 344944 · uses 257946 · contains 53 · imports 73359 · references 35500 · exports 292 · extends 6819 · implements 154 · decorates 30789. A class is missing from the classification.
+  COLUMN NAMES SPELL THE MEANING, because a previous name cost a lane 45,967 edges of
+  false alarm: sameFileUnproven = the OWN FILE declares it (line inconclusive here);
+  arbitraryTwin = the OWN FILE DECLARES NOTHING and another file does — THIS is the
+  own-file-absent class; nothingAnywhere = NO FILE IN THE RUN declares it, which is NOT
+  the same question and is two orders of magnitude smaller on nim's calls row.
+  validated against the STORE by validation/m14/fixtures/hcl/tools/store-binding-truth.mts — its
+  own-file+own-line column is this class read off brain_relationship.target_symbol_id.
+CLAIM-CARRYING AMBIGUOUS EDGES — the amb(decl) column is NOT claim-aware. Its claim-carrying
+share, BY CLAIM KIND: 66424 of this lane's 368156 ambiguous edge(s) carry a claim — 0 VERIFIED · 0 NOT verified · 0 REFUTED · 0 CONTRADICTED · 66424 OWN-FILE-SILENT · 0 n/a.
+    owner            VERIFIED 0 · not verified 0 · REFUTED 0 · CONTRADICTED 0 · OWN-FILE-SILENT 66424 · n/a 0
+  ^ 66424 OWN-FILE-SILENT: only ANOTHER file declares the target. **THIS IS NOT A
+    REFUTATION.** css's marker means "THIS FILE declares no --x" (real-css-analyzer.ts:115), and a
+    PER-FILE claim cannot be refuted by another file's declaration — yet the arbiter checked the
+    PROJECT key space and called all 180 of css's ambiguous edges contradicted. Some generic markers
+    are instead about a NAME'S ORIGIN (isStdlib, stdlibModule, nimStdlibModule), which this project
+    declaring a same-named symbol does not falsify either. A per-MARKER scope table would settle it
+    and does not exist, so this class is reported WITH ITS COUNT and NOT as a failure.
+  A CLAIM IS NOT A RESOLUTION: the outcome is deliberately untouched, because an edge can be BOTH
+  ambiguous and file-shaped, and subtracting the claim would HIDE a real collision rather than
+  resolve it. Size the repairable work from the VERIFIED count, not the raw amb(decl) column.
+
+CLAIM-CARRYING RESOLVED EDGES — the tie-break's DISCARDED claims, recorded because they were
+DROPPED. A claim that arrived on a row the OWN FILE already answered is now RECORDED, and it
+moved no count: 0 of this lane's 578024 resolved edge(s) carry a claim the
+tie-break settled — 0 VERIFIED · 0 NOT verified · 0 REFUTED · 0 CONTRADICTED · 0 OWN-FILE-SILENT · 0 n/a.
+    (none of this lane's 578024 resolved edge(s) carries a claim the tie-break settled — a
+     MEASURED zero of the class, not an absent block.)
+  A CLAIM IS NOT A RESOLUTION, AND A DISCARDED CLAIM IS NOT A DEFECT: the tie-break IS production's
+  own rule (the own file's declaration is the answer), so the claim is refuted rather than applied.
+  It is counted here so that "how many claim-carrying edges did the name model settle" is READABLE.
+
+AMBIGUOUS / UNRESOLVED TARGETS (worklist; counts sampled per type — don't read a type's absence here as a zero, read TABLE 1):
+  calls
+    amb  get_default                                2 declarations  [method]
+    amb  to_dict                                    281 declarations  [method]
+    amb  from_dict                                  281 declarations  [method]
+    amb  to_json                                    281 declarations  [method]
+    unres  finditer
+    unres  group
+    unres  SystemExit
+    unres  fullmatch
+    ^ amb: showing 4 of 25 collected + **129946 omitted by the 25-name cap and never collected** · unres: showing 4 of 25 collected + **78800 omitted by the cap**. THIS LIST IS A SAMPLE — read TABLE 1 for the full counts.
+  uses
+    amb  data                                       3 declarations  [property]
+    amb  host                                       2 declarations  [method]
+    amb  status                                     8 declarations  [property]
+    amb  headers                                    3 declarations  [method|property]
+    unres  changelog
+    unres  command
+    unres  name
+    unres  check
+    ^ amb: showing 4 of 25 collected + **171334 omitted by the 25-name cap and never collected** · unres: showing 4 of 25 collected + **46922 omitted by the cap**. THIS LIST IS A SAMPLE — read TABLE 1 for the full counts.
+  contains
+    unres  LegacyControllerJSONEncoder.default
+    unres  ConsoleCLI.default
+    unres  _DnfJSONEncoder.default
+    unres  LegacyTargetJSONEncoder.default
+    ^ amb: showing 0 of 0 collected · unres: showing 4 of 25 collected + **23 omitted by the cap**. THIS LIST IS A SAMPLE — read TABLE 1 for the full counts.
+  imports
+    amb  is_possibly_template                       2 declarations  [function|method]
+    amb  get_first_marker_arg                       2 declarations  [function|variable]
+    amb  _task                                      7 declarations  [method|property]
+    amb  register_secret                            2 declarations  [function]
+    unres  torch:*
+    unres  torch.nn:*
+    unres  torch.nn.functional:*
+    unres  torch.utils.data:DataLoader
+    ^ amb: showing 4 of 25 collected + **8756 omitted by the 25-name cap and never collected** · unres: showing 4 of 25 collected + **42162 omitted by the cap**. THIS LIST IS A SAMPLE — read TABLE 1 for the full counts.
+  references
+    amb  TestWebhookRuleParameters                  2 declarations  [class]
+    amb  Options                                    3 declarations  [class]
+    amb  Iterator                                   2 declarations  [class|variable]
+    amb  PluginInfo                                 2 declarations  [class]
+    unres  _datatag
+    unres  _captured
+    unres  EllipticCurve
+    unres  RSAPrivateNumbers
+    ^ amb: showing 4 of 25 collected + **5765 omitted by the 25-name cap and never collected** · unres: showing 4 of 25 collected + **2031 omitted by the cap**. THIS LIST IS A SAMPLE — read TABLE 1 for the full counts.
+  exports
+    amb  TestWebhookRuleParameters                  2 declarations  [class]
+    amb  BREAK                                      3 declarations  [enum_member|property|variable]
+    amb  IDLE                                       2 declarations  [property|variable]
+    amb  REMOVE                                     3 declarations  [enum_member|property|variable]
+    unres  ResponsePath
+    unres  celery_app
+    unres  SpanKind
+    unres  Link
+    ^ amb: showing 4 of 25 collected + **231 omitted by the 25-name cap and never collected** · unres: showing 4 of 12 collected. THIS LIST IS A SAMPLE — read TABLE 1 for the full counts.
+  extends
+    amb  Encoder                                    9 declarations  [class]
+    amb  Parser                                     2 declarations  [class|variable]
+    amb  CLI                                        8 declarations  [class|property]
+    amb  Process                                    2 declarations  [class|property]
+    unres  CParser
+    unres  Reader
+    unres  Scanner
+    unres  Composer
+    ^ amb: showing 4 of 25 collected + **1991 omitted by the 25-name cap and never collected** · unres: showing 4 of 25 collected + **19 omitted by the cap**. THIS LIST IS A SAMPLE — read TABLE 1 for the full counts.
+  implements
+    unres  Protocol
+    unres  Mapping
+    unres  Sequence
+    ^ amb: showing 0 of 0 collected · unres: showing 3 of 3 collected. THIS LIST IS A SAMPLE — read TABLE 1 for the full counts.
+  decorates
+    amb  accept_args_markers                        11 declarations  [function|method|property]
+    amb  cache                                      8 declarations  [function|method|property|variable]
+    amb  timeout                                    9 declarations  [function|property]
+    amb  accept_lazy_markers                        4 declarations  [function|property]
+    unres  torch.no_grad
+    unres  user_agent.setter
+    unres  logger_file.setter
+    unres  debug.setter
+    ^ amb: showing 4 of 25 collected + **17 omitted by the 25-name cap and never collected** · unres: showing 4 of 25 collected + **14861 omitted by the cap**. THIS LIST IS A SAMPLE — read TABLE 1 for the full counts.
+
+DUMP TRUNCATED — 749856 eligible row(s) were NOT dumped (the 40-row bound was reached). The dump above is NOT the whole non-resolved set.
+VERDICT: FAIL — CLAUSE 1 (every edge resolves, or carries a claim the project verifies) FAILS — 576783 ambiguous/unresolved + 0 refuted claim(s) + 28749 claim(s) no check can reach (ext? 28749, bind? 0)  --  368156 ambiguous + 208627 unresolved of 1327920 edges, resolved against the file's OWN PROJECT (production's scope); 28749 external claim(s) unverifiable (131318 verified + 28749 unverifiable external)
+  clause 1 FAIL — every edge resolves, or carries a claim the project verifies
+           576783 ambiguous/unresolved + 0 refuted claim(s) + 28749 claim(s) no check can reach (ext? 28749, bind? 0)
+  clause 2 ok   — every ambiguous/unresolved edge classified by a NAMED cause, with a measured count
+           no edge carries a declared cause (residual 576783)
+  clause 3 ok   — each cause fixed over the SAME population, or ruled with a RUN FALSIFIER
+           no declared cause carries a count, so there is nothing to rule
+  clause 4 ok   — extFAIL / bindFAIL / causeFAIL = 0
+           extFAIL 0 · bindFAIL 0 · causeFAIL 0
+  (the same edges under the pooled corpus key space: 123940 ambiguous + 11 unresolved — that number is about the CORPUS's name collisions, not about resolution as production performs it)
+instrument self-test: PASS (control fired)
+
+Scope of a PASS: this population, this analyzer digest, resolution only. It does NOT
+say the edges point at the RIGHT declaration — that is differential.ts's question.
+EXIT=1

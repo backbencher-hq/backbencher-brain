@@ -244,6 +244,33 @@ repository, so a module the project ships elsewhere reads `third-party` here and
 would demote that row to `ext?`. Without the indexed arm (§10) the honest statement is that the rule is
 in place, fail-closed, and its yield on the real population is unmeasured.
 
+### 3.8 The whole population, re-read after both arms landed
+
+The arbiter was re-run on the FULL population with the code as it now stands:
+
+```
+BB_CORPUS_ROOT=<corpus-root>/bb_tests/repositories bun run \
+  script/m14/incoming-gate.ts python py,pyi,pyw 0 --dump
+```
+
+Log: `validation/m14/measurements/python-gate-after-projarm-2026-11-27.log`. The reading is
+**byte-identical to the pair recorded in §2**: 1,327,920 edges, **578,024 resolved**, 368,156
+ambiguous, 208,627 unresolved, extOK 131,318, ext? 28,749, **extFAIL 0**, bindFAIL 0, causeFAIL 0.
+That is the no-regression statement for PY-D39 and PY-D40 at whole-population scope, and it is stronger
+than the fixture run because it covers 11,489 files rather than 78.
+
+Two things in that reading are worth naming rather than leaving to a future reader:
+
+- **clause 1 still FAILS, by design.** 576,783 rows are ambiguous-or-unresolved and 28,749 carry a
+  claim no check can reach. That is this lane's standing residual, not a regression: the clauses that
+  a lane CAN close (2, 3 and 4 — every row classified by a named cause, every cause ruled with a run
+  falsifier, and extFAIL/bindFAIL/causeFAIL zero) all read ok. A "PASS" here was never the target of
+  these rounds; the target was that no row is unexplained-and-unnamed.
+- **`decorates` reads 32,257 edges / 13,678 extOK / 1,143 ext? / 15,317 unresolved**, which is the
+  pre-PY-D40 state exactly — as it must be, because this arm builds no project index and PY-D40 is
+  fail-closed. The dotted-decorator claim can only move rows on the indexed arm; §3.7 prices the
+  sample, and §10 keeps the real number open.
+
 ## 4. The independent differential is clean on all eleven types
 
 `script/m14/oracles/python-truth-diff.ts` derives every label from the tree without importing the
