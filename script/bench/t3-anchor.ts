@@ -175,6 +175,15 @@ function anchor(repo: string, sha: string, outDir: string, projectId: string, ex
     `Work ONLY from the code in the workspace. Do not fetch this project from the network,`,
     `query any package registry or API, or look up upstream history: the answer must come from`,
     `reading the repository you were given. Any run that uses the network is discarded.`,
+    ``,
+    // MEASURED: three cells were invalidated because the agent searched for its own task id
+    // under benchmarks/.work (once inside a stale post-commit clone, twice inside harness
+    // scratch). The contamination detector caught every one, but each was a wasted cell and a
+    // near-miss on the benchmark's integrity. Tightening the workspace boundary is cheaper than
+    // detecting escapes after the fact.
+    `Everything you need is inside this directory. Do not read, search or reference any path`,
+    `outside it -- no parent directories, no harness files, no task or benchmark definitions.`,
+    `Any run that reads outside the workspace is discarded.`,
   ].join("\n")
 
   writeFileSync(path.join(outDir, "prompts", `${taskId}.md`), prompt + "\n")
