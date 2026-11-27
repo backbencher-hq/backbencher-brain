@@ -184,6 +184,14 @@
 > `validation/m14/fixtures/c/measurements/c-emission-census-whole-population.txt`. The crash guarantee is
 > therefore measured at the population the claim is about, not inferred from a 40-file gate run.
 >
+> **`instantiates` — the one label the shared differential declares truthless — checked at that same
+> population** (`tmp/c-audit/instantiates-mechanical-check.ts`): all **182 of 182 rows** name a line that
+> carries BOTH the type and the allocator their own metadata records (0 missing allocator, 0 missing
+> type). That is a consistency check, not a semantic truth — it proves no row points at a place that does
+> not mention its own type and its own allocator, which is exactly what a label with no oracle can be
+> held to at this scale. The fixture battery `fixtures/c/probe-c-instantiates.ts` (19/19) answers the
+> stronger question on fixtures.
+>
 > **Gate state at the closing commit** — `bun run script/m14/run-fixtures.ts --lang c` **60/60**;
 > `bun run script/m14/tmp/c-audit/verify-c-lane.ts --corpus <sqlite|jq|redis> --max-files 40` **C LANE
 > GATE PASSED on all three corpora — 56/56 live mutants caught, 5 retired with a stated reason, 0
