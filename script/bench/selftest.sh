@@ -436,6 +436,44 @@ elif [ "$GOLDEN_OK" -eq 0 ]; then
 fi
 
 # ─────────────────────────────────────────────────────────────────────────────
+head "10u. a check must not assert a status the record does not have"
+
+# MEASURED, and this one actively lied. A run whose probe turn died on a provider TRANSPORT
+# error recorded status `invalid` with probe_matches 0. The probe-empty check then reported
+# "arm C is valid but its probe found 0 matches" -- for a record that was not valid and whose
+# probe never ran. The reason would have been copied into a findings page as "bb's index is
+# empty on this repository", which is a false claim about the product caused by a guard that
+# forgot to read the field it was describing.
+#
+# The check now applies only to records claiming to be valid. This asserts that the invariant
+# still fires for a genuinely valid record, so the fix cannot have become a silent no-op.
+# NOTE: written to a file rather than passed as `-e '...'`. The check has to search for a
+# double-quoted string, and embedding that inside a single-quoted shell argument closed the
+# quote and silently produced an empty result -- the gate failed with '' rather than with a
+# finding, which is how a shell-quoting bug disguises itself as a code defect.
+cat > "$WORK/pe.ts" <<'TS'
+import { readFileSync } from "node:fs"
+const src = readFileSync(process.argv[2], "utf8")
+// Anchor on the ERROR EMISSION, not the first mention: the same string appears in the comment
+// explaining the fix, and matching that proved the gate was reading prose instead of code.
+const i = src.indexOf('"probe-empty",')
+if (i < 0) {
+  console.log("MISSING")
+  process.exit(0)
+}
+const window = src.slice(Math.max(0, i - 1800), i)
+const guarded = /rec\.status === "valid"/.test(window)
+const stillFires = /probeMatches <= 0/.test(window)
+console.log(guarded && stillFires ? "OK" : "BAD")
+TS
+PE_CHECK=$($TSX "$WORK/pe.ts" "$ROOT/script/bench/verify-record.ts" 2>/dev/null | tail -1)
+case "$PE_CHECK" in
+  OK) ok "probe-empty is guarded on a valid record and still fires for one" ;;
+  MISSING) bad "the probe-empty invariant disappeared entirely" ;;
+  *) bad "probe-empty is not guarded on record status -> '$PE_CHECK'" ;;
+esac
+
+# ─────────────────────────────────────────────────────────────────────────────
 head "10t. grades — a grade must record the answer key it used"
 
 # MEASURED DEFECT, and it produced two wrong conclusions in one session. `grade.json` recorded
