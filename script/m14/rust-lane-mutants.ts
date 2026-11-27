@@ -173,6 +173,74 @@ const MUTANTS: { id: string; defectClass: string; description: string; transform
       }),
     }),
   },
+  {
+    id: "rust/turbofish-callee-field-read",
+    defectClass: "fabricated-member",
+    description:
+      "RUST-D40 revert: publishes a `uses` field-read row for a TURBOFISH method call (`x.collect::<Vec<_>>()` -> `uses collect`), which is the pre-fix emission exactly — the field-expression guard tested the immediate parent and never saw the `generic_function` wrapper (606 measured rows). Caught by rust/turbofish-callee-is-a-call's forbid row, which is load-bearing because the same file's REAL field read of `map` must survive: a rule that drops every `map` row fails the positive half.",
+    transform: r => ({
+      ...r,
+      relationships: [
+        ...(r.relationships ?? []),
+        ...(r.relationships ?? [])
+          .filter(x => x.type === "calls" && /::</.test(String((x.metadata as any)?.qualified ?? "")))
+          .map(x => ({ source: x.source, target: x.target, type: "uses", confidence: 0.9, metadata: { relationshipType: "field_access" } })),
+      ],
+    }),
+  },
+  {
+    id: "rust/blanket-impl-parameter-source",
+    defectClass: "fabricated-endpoint",
+    description:
+      "RUST-D41 revert: names a blanket impl's container and its `implements` source after the impl's own type PARAMETER (`T`), which is the pre-fix emission — `impl<T: Copy> Describe for T` published `implements T -> Describe` and `T::r#impl` (3 rows, 8 containers). A parameter is not a type: it resolves to no declaration, and the container identity collides with nothing the language declares. Caught by rust/statement-integrity-impl-extern's forbid row for `implements from T`.",
+    transform: r => ({
+      ...r,
+      symbols: (r.symbols ?? []).map((s: any) =>
+        s.kind === "impl" && s.name === "anonymous_impl" ? { ...s, name: "T::r#impl" } : s),
+      relationships: (r.relationships ?? []).map(x => {
+        const src = x.source === "anonymous_impl" ? "T" : x.source
+        return { ...x, source: src }
+      }),
+    }),
+  },
+  {
+    id: "rust/negative-impl-inverted",
+    defectClass: "inverted-statement",
+    description:
+      "RUST-D42 revert: publishes `implements X -> Send` for a NEGATIVE impl (`impl !Send for X`), the exact opposite of what the source states. Caught by rust/statement-integrity-impl-extern's forbid row for any `implements` targeting Send — the file contains no real Send impl, so the only way that row can exist is the inversion.",
+    transform: r => ({
+      ...r,
+      relationships: [
+        ...(r.relationships ?? []),
+        { source: "Unsendable", target: "Send", type: "implements", confidence: 1.0, metadata: {} },
+      ],
+    }),
+  },
+  {
+    id: "rust/extern-block-declaration-exported",
+    defectClass: "inverted-statement",
+    description:
+      "RUST-D43 revert: exports every `isDeclaration` function symbol, which republishes an `extern C { pub fn strlen(..); }` declaration as THIS FILE's publication — a false claim on the cross-language surface an inbound consumer joins on. Caught by rust/statement-integrity-impl-extern's forbid row for `exports strlen`.",
+    transform: r => ({
+      ...r,
+      relationships: [
+        ...(r.relationships ?? []),
+        ...(r.symbols ?? [])
+          .filter((s: any) => s.kind === "function" && (s.metadata as any)?.isDeclaration)
+          .map((s: any) => ({ source: "(file)", target: s.name, type: "exports", confidence: 1.0, metadata: { rustSpecific: true } })),
+      ],
+    }),
+  },
+  {
+    id: "rust/trait-where-supertrait-dropped",
+    defectClass: "relationship-loss",
+    description:
+      "RUST-D44 revert: drops the `extends` row a trait's own `where Self: Bound` predicate publishes, which is the pre-fix state — `trait Sink where Self: Sized` states exactly what `trait Sink: Sized` states, and the edge existed nowhere in the graph (1 measured site). Caught by rust/where-self-bound's expectation row.",
+    transform: r => ({
+      ...r,
+      relationships: (r.relationships ?? []).filter(x => !(x.type === "extends" && (x.metadata as any)?.whereSupertrait === true)),
+    }),
+  },
 ]
 
 /** The parameter names that DECLARE inside the fn-pointer type aliases of

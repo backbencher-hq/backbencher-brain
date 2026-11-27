@@ -2,12 +2,32 @@
   "fixtureId": "rust/where-self-bound",
   "language": "rust",
   "authoredBeforeAnalyzerRun": true,
-  "rationale": "The where-bound emitter publishes the SUBJECT of each predicate (R8/R16: `where anyhow::Error: From<E>` emits `references -> Error`, and the RIGHT side is the bound, not a dependency — pinned by rust/where-clause-bounds-798). A subject spelled `Self` is a KEYWORD, and publishing it produced `references -> Self`, a target no symbol in any project can have — the name-surface class that removed `&mut ProcessBuilder` and `global` from name-bearing fields (R10). MEASURED 2026-11-27 over the 2,532-file population: 10 rows, 0 of them resolvable by any evidence class. The rule applied is D2's, the one the declared-type surface has followed since R13: `Self` is the ENCLOSING IMPL TYPE, so inside `impl Logger` the subject is `Logger` (a real declaration of this file). In a TRAIT body there is no impl type to name, so the honest state is ABSENCE, counted in `metadata.unattributedEdges` under `references:keyword_bound_subject`, never the literal. Both halves are pinned: the impl row is the positive control, and the trait's forbid row is the half an implementation gets wrong by resolving `Self` to the trait's own name.",
+  "rationale": "The where-bound emitter publishes the SUBJECT of each predicate (R8/R16: `where anyhow::Error: From<E>` emits `references -> Error`, and the RIGHT side is the bound, not a dependency \u2014 pinned by rust/where-clause-bounds-798). A subject spelled `Self` is a KEYWORD, and publishing it produced `references -> Self`, a target no symbol in any project can have \u2014 the name-surface class that removed `&mut ProcessBuilder` and `global` from name-bearing fields (R10). MEASURED 2026-11-27 over the 2,532-file population: 10 rows, 0 of them resolvable by any evidence class. The rule applied is D2's, the one the declared-type surface has followed since R13: `Self` is the ENCLOSING IMPL TYPE, so inside `impl Logger` the subject is `Logger` (a real declaration of this file). In a TRAIT body there is no impl type to name, so the honest state is ABSENCE, counted in `metadata.unattributedEdges` under `references:keyword_bound_subject`, never the literal. Both halves are pinned: the impl row is the positive control, and the trait's forbid row is the half an implementation gets wrong by resolving `Self` to the trait's own name. RUST-D44 (2026-11-27) adds the mirror rule: the trait's OWN `where Self: Bound` predicate is an alternative spelling of the supertrait list (`trait Sink where Self: Sized` == `trait Sink: Sized`), so it publishes `extends Sink -> Sized` \u2014 measured 1 site, the only construct where a supertrait bound was named but unpublished. A bound on a METHOD inside the trait is not a supertrait and is forbidden here.",
   "expectSymbols": [
-    { "name": "Logger", "kind": "struct" },
-    { "name": "log", "kind": "method" },
-    { "name": "Sink", "kind": "trait" },
-    { "name": "write", "kind": "method" }
+    {
+      "name": "Logger",
+      "kind": "struct"
+    },
+    {
+      "name": "log",
+      "kind": "method"
+    },
+    {
+      "name": "Sink",
+      "kind": "trait"
+    },
+    {
+      "name": "write",
+      "kind": "method"
+    },
+    {
+      "name": "Task",
+      "kind": "trait"
+    },
+    {
+      "name": "run",
+      "kind": "method"
+    }
   ],
   "expectRelationships": [
     {
@@ -16,16 +36,23 @@
       "from": "log",
       "target": "Logger",
       "meta.whereBound": true
+    },
+    {
+      "comment": "RUST-D44: a trait's OWN `where Self: Bound` IS the supertrait list \u2014 `trait Sink where Self: Sized` states exactly what `trait Sink: Sized` states, and the language feeds the same implementor requirement. Pre-fix the edge existed nowhere in the graph.",
+      "type": "extends",
+      "from": "Sink",
+      "target": "Sized",
+      "meta.whereSupertrait": true
     }
   ],
   "forbidRelationships": [
     {
-      "comment": "the defect itself: `Self` is a keyword and can never be a target — pre-fix this row was published by the impl method AND by the trait's own where-clause",
+      "comment": "the defect itself: `Self` is a keyword and can never be a target \u2014 pre-fix this row was published by the impl method AND by the trait's own where-clause",
       "type": "references",
       "target": "Self"
     },
     {
-      "comment": "the half a well-meaning implementation gets wrong: a trait has no impl type, so its `where Self: Sized` names the trait — publishing `Sink -> Sink` would be a self-edge asserted from a keyword",
+      "comment": "the half a well-meaning implementation gets wrong: a trait has no impl type, so its `where Self: Sized` names the trait \u2014 publishing `Sink -> Sink` would be a self-edge asserted from a keyword",
       "type": "references",
       "from": "Sink",
       "target": "Sink"
@@ -35,6 +62,11 @@
       "type": "references",
       "from": "Sink",
       "target": "Sized"
+    },
+    {
+      "comment": "RUST-D44 control: a where clause on a METHOD inside a trait is not a supertrait declaration (`Self` there is the method's subject), so no `extends` may be sourced at Task",
+      "type": "extends",
+      "from": "Task"
     }
   ]
 }

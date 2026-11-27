@@ -26,3 +26,11 @@ where
 {
     fn write(&self);
 }
+
+// A bound on a METHOD inside the trait is NOT a supertrait: `Self` there is the method's
+// subject, so `extends` must not fire (the RUST-D44 control).
+pub trait Task {
+    fn run(&self)
+    where
+        Self: Send;
+}

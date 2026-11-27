@@ -1,0 +1,47 @@
+{
+  "fixtureId": "rust/turbofish-callee-is-a-call",
+  "language": "rust",
+  "authoredBeforeAnalyzerRun": true,
+  "rationale": "A `field_expression` that IS the callee of a call is a METHOD call, not a field read: the call_expression branch already emits the `calls` edge, and the field branch's own comment states the rule (\"one edge per pair\"). The guard tested the IMMEDIATE parent, so it saw `self.parts.iter()` and missed `self.parts.iter().map::<u8, _>(..)` — a turbofish wraps the callee in a `generic_function` node — and published `uses -> map` / `uses -> collect`, a method name in a field-read slot. MEASURED 2026-11-27 over the 2,532-file population: 830 turbofish callee sites, 606 fabricated field reads (82 resolved, 249 ambiguous, 275 unresolved), `uses` 28,323 -> 27,717. The positive control is the REAL field `self.map` in the same file, which must keep its `uses` row: `map` is both a field of Dial and an Iterator method name, so neither a name-based skip nor a blanket 'drop every map row' rule can pass both halves.",
+  "expectSymbols": [
+    { "name": "Dial", "kind": "struct" },
+    { "name": "map", "kind": "property" },
+    { "name": "parts", "kind": "property" },
+    { "name": "field_read", "kind": "method" },
+    { "name": "turbofish_call", "kind": "method" }
+  ],
+  "expectRelationships": [
+    {
+      "comment": "positive control: a real field read still emits `uses` (the guard must be about the CALL, not about the name)",
+      "type": "uses",
+      "from": "field_read",
+      "target": "map",
+      "meta.relationshipType": "field_access"
+    },
+    {
+      "comment": "the call edge that OWNS the turbofish site — it must still exist after the uses row is withdrawn",
+      "type": "calls",
+      "from": "turbofish_call",
+      "target": "collect"
+    },
+    {
+      "comment": "and the plain method call on the same chain, which was already owned by the call branch",
+      "type": "calls",
+      "from": "turbofish_call",
+      "target": "map"
+    }
+  ],
+  "forbidRelationships": [
+    {
+      "comment": "the defect itself: `collect::<Vec<u8>>()` is a method call, never a field read (`uses -> collect`)",
+      "type": "uses",
+      "target": "collect"
+    },
+    {
+      "comment": "and the turbofish `map::<u8, _>` must not produce a second field-read row from the calling method either",
+      "type": "uses",
+      "from": "turbofish_call",
+      "target": "map"
+    }
+  ]
+}
