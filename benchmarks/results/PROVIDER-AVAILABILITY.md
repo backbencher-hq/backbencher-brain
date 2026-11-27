@@ -62,6 +62,20 @@ it is the archetype of every wrong conclusion in this campaign.
 4. **Do not plan around availability.** The productive windows are unpredictable and short;
    work that needs a run should be small, resumable, and restartable.
 
+## TRANSPORT is random, not duration-related
+
+A tempting hypothesis was that long turns get dropped. Measured over 26 TRANSPORT failures, the
+elapsed turn time when the failure hit:
+
+```
+min 6s   median 49s   max 1806s
+22 of 26 under 300s
+```
+
+So it is **not** a timeout on sustained work. It is an intermittent drop that can hit at any
+point, including 6 seconds in. The practical consequence: shortening turns or splitting waves
+does not help, and a run in progress is always at risk.
+
 ## What is still owed
 
 The hard-task A-vs-C comparison (`0a7b4f8`, `2633abb`, `74b854a`) has **one** valid cell:
