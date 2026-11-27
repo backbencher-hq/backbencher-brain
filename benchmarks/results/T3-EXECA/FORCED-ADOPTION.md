@@ -85,6 +85,44 @@ nothing measurable on this task.
 This is why the control was necessary, and why the previous commit's framing (`may help on
 the hardest task`) was withdrawn rather than published as a result.
 
+## 5. The real-user shape: one nudge, no checklist, and it wins
+
+The control in section 4 showed a checklist matches forced-bb. That left the question a
+real user actually faces: *bb is installed and recommended, no procedure is imposed — does
+it help?* Two prompts test this on the same 6-file task.
+
+| condition | bb calls | f1 | work done |
+|---|---|---|---|
+| plain (manual only) | 0 | 0.857 ×3, 0.800 | reads freeform |
+| **nudge: one `bb_ask`, no checklist** | **1** | **1.000** | **46 bash calls** |
+| **nudge, replication** | **1** | **1.000** | — |
+| procedure-only checklist | 0 | 1.000 | 61 bash + 36 read |
+| forced bb (3 mandated calls) | 3 | 1.000 | — |
+
+The nudge prompt says only: *"call bb_ask once with a natural-language question about what
+the change affects — after that work however you think best, there is no prescribed
+procedure."* It reaches the exact file set in **2 of 2** runs, with a **single** tool call,
+and uses less than the checklist did (46 bash vs 61 bash + 36 read).
+
+## What this means
+
+The effect is not the checklist as such. **One well-aimed question to the index replaces
+several steps of manual reconnaissance** — that is what `bb_ask` is for, and it is the shape
+a real user is in: they do not want a mandated procedure, they want the tool to save them
+work.
+
+The score series on this task is now:
+
+```
+no bb, freeform      0.800, 0.857, 0.857, 0.857     (never perfect)
+one bb_ask, freeform 1.000, 1.000                    (perfect twice)
+checklist, no bb     1.000                           (perfect, but at higher cost)
+```
+
+**Claim that is now supportable:** on this task, a single `bb_ask` call at the start
+recovers the exact file set where freeform reading does not, at lower cost than an imposed
+checklist. n=2, so it is a replicated direction rather than an established effect size.
+
 ## Next cells
 
 - the procedure-only control on the remaining tasks, so the "checklist wins" reading is not
