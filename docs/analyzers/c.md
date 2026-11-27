@@ -47,6 +47,21 @@
 > of an extension API, and neither is an analyzer defect — which is a statement with numbers behind it
 > now instead of an adjective.
 >
+> **A MEMBER'S OWNER IS NOT RESOLVED, and the trade is measured rather than assumed**
+> (`tmp/c-audit/member-owner-feasibility.ts`). Every field read publishes `uses f -> <member>` with
+> `metadata.accessedFrom` and `reasonCode: field-access-receiver-type-unresolved`; the bare member name
+> is why a member shared by several structs is `ambiguous` (sqlite 1,315 / redis 1,353 / jq 233 rows).
+> Publishing `<Type>.<member>` would resolve those, so the question is how often the analyzer CAN name
+> the type from what it already holds. Upper bound, with a deliberately loose local-declaration test:
+> sqlite **17.5%** (1,390 of 7,936 reads: 248 from a parameter, 1,142 from a local declaration, 0 from a
+> file-scope variable) · redis **10.4%** (252 of 2,430) · jq **42.0%** (634 of 1,511). The other 58-90%
+> are not a gap in the analyzer: the receiver is a pointer parameter whose struct is declared in a
+> HEADER, which is C's per-file model (C-D2) and exactly why the type is not in hand. **Ruled: do not
+> do it** — it would buy at most 10-42% of the class, replace the contract pinned by
+> `c/field-read-single-edge` with an inferred target, and introduce false owners wherever the receiver's
+> declaration is ambiguous or macro-mediated. The measurement is recorded so the next wave starts from a
+> number.
+>
 > **Eight defects fixed in this wave, each with a fixture that fails without it and a mutant caught:**
 > 1. **A bodyless specifier published a DECLARATION.** `union U u;` / `enum E x;` minted a second
 >    symbol at the USE line, and a forward `union UFwd;` / `enum EFwd;` published a symbol where
