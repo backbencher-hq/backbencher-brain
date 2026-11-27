@@ -322,6 +322,7 @@ lowercased the tag after the analyzer had stopped — fixed this pass).
 | claim census | `npx tsx validation/m14/fixtures/rust/claim-census.mts` | **PASS** — every emitted claim re-checked by the ARBITER's own verifiers; C1–C4 controls passed |
 | site oracle agreement | `npx tsx script/m14/rust-module-and-bounds-verify.ts --files 0` | **PASS — 2,532 files, 1,885 module rows + 797 bound rows, row-for-row agreement** |
 | typecheck | `tsc` on the analyzer | **0 errors in `real-rust-analyzer.ts`** |
+| decision citations | `npx tsx script/m14/rust-decision-citations.ts` | **PASS** — 43 citations of 16 decision ids, 0 phantom, against the 46-entry register. Reverting the register to the pre-pass state (`--spec` of `67a496278^`) reads **15 phantom citations, exit 1** — the check demonstrably fails on the defect it exists for |
 | regex census | `bun script/m12/verify-regex-census.ts` | **PASSED** — rust still carries **0** regex literals |
 | whole-population arm | `incoming-gate.ts rust rs 0` | **2,532/2,532, 328,362 edges, closure exact, extFAIL 0, bindFAIL 0, ext? 0, bind? 0** |
 
@@ -531,7 +532,11 @@ disagreement was the truth, not the analyzer: **4 rows ADDED** (the bound facts:
   language list are two rules), extended to the reference's remaining stable built-ins (`expect`,
   `coverage`, `diagnostic`, `target_feature`, …).
 * This page's `RUST-D31` citation existed only in code and prose (the register stopped at
-  `RUST-D30`); the entry now exists, with `RUST-D32` and `RUST-D33`.
+  `RUST-D30`); the entry now exists, with `RUST-D32` and `RUST-D33`. **And the gap that allowed it is
+  closed**: `script/m14/rust-decision-citations.ts` compares every `RUST-D<n>` cited in
+  `real-rust-analyzer.ts`, this page and the doc against the register's ids. Against the pre-pass
+  register it reports **15 phantom citations and exits 1**; against this one, 0. A prose citation was
+  the one claim class in this lane with no check on either side of the comparison.
 
 ### 9.5 What was deliberately NOT done
 

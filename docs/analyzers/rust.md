@@ -590,14 +590,18 @@ enforced in `validation/m14/differential-baseline.json`.
 accounted rows: **45 handled_verified, 120 internal_silent, 0 gaps**, and a
 **46-entry design-decision register: 33 RULED, 13 FIXED** (0 pending, 0 mixed) —
 e.g. RUST-D1 trait-hierarchy semantics, RUST-D2 opaque `macro_rules!` bodies,
-RUST-D3 grammar-scoped scope. **UPDATED 2026-11-27**: `type_parameter` and
-`trait_bounds` moved from internal_silent to handled_verified (the bound site,
-RUST-D33), and three decisions were added — `RUST-D31` (the `use` scope
-contract the code and this page had been citing since 2026-10-23 while the
-register stopped at `RUST-D30`, a phantom citation now satisfied), `RUST-D32`
-(the three resolution-claim classes) and `RUST-D33` (the two added sites). The
-register's IDs are `RUST-D1`…`RUST-D33` plus 13 legacy short IDs (`R1`, `R8`,
-`D2`, `D3`, `D6`, `R9`–`R16`). **CORRECTED 2026-11-19**: this paragraph used to
+RUST-D3 grammar-scoped scope.
+
+**UPDATED 2026-11-27**: `type_parameter` and `trait_bounds` moved from internal_silent to
+handled_verified (the bound site, RUST-D33), and three decisions were added — `RUST-D31` (the `use`
+scope contract the code and this page had been citing since 2026-10-23 while the register stopped at
+`RUST-D30`), `RUST-D32` (the three resolution-claim classes) and `RUST-D33` (the two added sites). The
+register's IDs are `RUST-D1`…`RUST-D33` plus 13 legacy short IDs (`R1`, `R8`, `D2`, `D3`, `D6`,
+`R9`–`R16`). Every citation of a decision ID in this page, in `real-rust-analyzer.ts` and in
+`RUST-STATE.md` is now checked against the register by `script/m14/rust-decision-citations.ts`, which
+is what the phantom id below needed all along.
+
+**CORRECTED 2026-11-19**: this paragraph used to
 read "RUST-D1…RUST-D43: 33 RULED, 8 FIXED, 2 mixed/superseded". Three things
 were wrong with that. (1) There is no `RUST-D31`…`RUST-D43` in the register as it
 stood, so "RUST-D1…RUST-D43" named a range the file did not contain and
@@ -1015,6 +1019,9 @@ so a namespace claim can only reach PATH-shaped targets, and the shared matcher 
     manifests while this page cited 746 — fixed)
   - M12 differential — `validation/m12/results/rust-differential.json` (119 facts, precision 1.000 /
     recall 1.000) and the re-grounded `validation/m12/ground-truth/rust.json`
+  - decision citations — `npx tsx script/m14/rust-decision-citations.ts`: every `RUST-D<n>` cited in the
+    analyzer, this page and `RUST-STATE.md` resolved against the spec's register (43 citations, 16 ids,
+    **0 phantom**; 15 phantoms + exit 1 against the pre-pass register, so the check can fail)
 - Fixtures: `validation/m14/fixtures/rust/` (M14, **37 fixtures** incl. `resolution-claims` and
   `module-file-and-generic-bounds`) and `validation/m12/fixtures/rust/` (M12)
 - M14 import-claim evidence: `validation/m14/fixtures/rust/import-claim-rows.json` and the
