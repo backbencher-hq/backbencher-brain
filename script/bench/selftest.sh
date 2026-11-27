@@ -373,7 +373,11 @@ const root = process.cwd() + "/benchmarks/.work/selftest/sk"
 rmSync(root, { recursive: true, force: true })
 const out: Record<string, number> = {}
 for (const arm of ["A", "B", "C", "D", "E"] as const) {
-  const p = buildProfile({ waveRoot: root, arm, projectDir: root, provider: "p", model: "m" })
+  // `provider` must be one buildProfile accepts: it now REFUSES an unverified provider name
+  // ("unsupported provider "p"") rather than pinning an endpoint it has no recipe for. The
+  // skills assertion is about agents-home isolation only, so use the same provider the real
+  // waves use.
+  const p = buildProfile({ waveRoot: root, arm, projectDir: root, provider: "freepi", model: "m" })
   out[arm] = p.skillsInstalled
 }
 const ok = out.A === 0 && out.B === 0 && out.C === 0 && out.E === 0 && out.D > 0
@@ -429,6 +433,38 @@ if [ "$GOLDEN_N" -eq 0 ]; then
   skip "no pinned tasks yet, nothing to check"
 elif [ "$GOLDEN_OK" -eq 0 ]; then
   ok "all $GOLDEN_N pinned task(s): the golden patch scores 1.0 (a task its own fix cannot pass is not a task)"
+fi
+
+# ─────────────────────────────────────────────────────────────────────────────
+head "10q. provider gate — a closed window must cost seconds, not a wave"
+
+# MEASURED COST. Over 140 recorded probe runs, 34 carried FREEPI_ADS_REQUIRED ("Keep the FreePi
+# bar above the composer in view, then retry"). They are not scattered: 23 CONSECUTIVE failures
+# between 01:45 and 03:03 while the owner was away, then immediately fine from 03:04. One
+# diagnosis wave spent 24 of its 25 cells on this and produced no measurement at all.
+#
+# The gate must be able to say all three things, so this asserts the two that are testable
+# without touching the network: a missing profile is BROKEN, and a home whose route has no
+# credential is BROKEN -- never READY. A gate that only ever reports success is not a gate.
+GATE1=$($TSX "$ROOT/script/bench/provider-gate.ts" --dsh-home /nonexistent-dsh-home --tries 1 --json 2>/dev/null | tail -1)
+case "$GATE1" in
+  *'"verdict":"BROKEN"'*) ok "a missing profile is reported BROKEN, not READY" ;;
+  *) bad "provider gate did not report BROKEN for a missing profile -> $GATE1" ;;
+esac
+
+GATE2=$($TSX "$ROOT/script/bench/provider-gate.ts" --dsh-home "${HOME:-/root}/.dsh" --tries 1 --json 2>/dev/null | tail -1)
+case "$GATE2" in
+  *'"verdict":"READY"'*|*'"verdict":"ADS_REQUIRED"'*|*'"verdict":"BROKEN"'*)
+    ok "the gate returns one of the three declared verdicts on the default home ($GATE2)" ;;
+  *) bad "provider gate returned an undeclared verdict -> $GATE2" ;;
+esac
+
+# And the wave must DEFER rather than invent a verdict when no answerable home exists yet:
+# run-arm builds the per-arm home, so a fresh wave has nothing to gate and must not stop itself.
+if grep -q 'run-arm will gate itself' "$ROOT/script/bench/run-wave.ts"; then
+  ok "run-wave defers to run-arm's preflight when no answerable home exists yet"
+else
+  bad "run-wave lost its deferral and will stop a healthy wave with a spurious NO_PROFILE"
 fi
 
 # ─────────────────────────────────────────────────────────────────────────────
