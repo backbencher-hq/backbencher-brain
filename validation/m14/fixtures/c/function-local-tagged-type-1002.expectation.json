@@ -1,0 +1,43 @@
+{
+  "fixtureId": "c/function-local-tagged-type-1002",
+  "language": "c",
+  "authoredBeforeAnalyzerRun": false,
+  "rationale": "A TAGGED function-local type is qualified by its enclosing function, for all three aggregate kinds. C keeps a block-scope TAG invisible outside its block (6.2.1p4), which is why three functions in one file may each declare a DIFFERENT `enum ops` and all three be correct. #961 introduced the qualification for the STRUCT path and gated the enum and union paths on the ANONYMOUS placeholder, so a tagged local type kept its bare tag and collided: `sqlite/ext/wasm/libcmpp.c` declares `enum ops` at 11691, 11937 and 12082, and the lane published 12 `contains` edges under the ONE owner `ops`, plus three symbol rows with that name — a consumer reading `ops` got the members of three unrelated types. The doc recorded this as O1 and left it open because it 'renames every local-type owner in the corpus'; the struct path had already been renamed by #961, so the asymmetry was the defect. AUTHORED AFTER THE RUN (rows are the measured output of the production entry). TWO CONTROLS THAT MATTER: the struct half must be unchanged (#961's own row), and a USE of the local tag must resolve to the QUALIFIED symbol — inside `beta` the name `ops` can only mean beta's enum, so a file-wide uniqueness test made the same construct resolve in `alpha` and dangle in `beta` by walk order; the lookup is scoped by the function, which is C's own rule.",
+  "expectSymbols": [
+    { "name": "alpha.ops", "kind": "enum", "note": "THE PINNED ROW, enum half. Before: a bare `enum ops`." },
+    { "name": "beta.ops", "kind": "enum", "note": "a SECOND, DIFFERENT type with the same tag — legal C, and now distinguishable" },
+    { "name": "OP_NONE", "kind": "enum_member", "ownerName": "alpha.ops" },
+    { "name": "OP_PUSH", "kind": "enum_member", "ownerName": "beta.ops" },
+    { "name": "gamma.val", "kind": "type", "note": "THE PINNED ROW, union half (a union symbol is kind `type`)" },
+    { "name": "i", "kind": "property", "ownerName": "gamma.val" },
+    { "name": "delta.local_s", "kind": "struct", "note": "CONTROL: #961's struct half, unchanged" },
+    { "name": "x", "kind": "property", "ownerName": "delta.local_s" }
+  ],
+  "expectSymbolCount": [
+    { "name": "ops", "equals": 0, "note": "THE DEFECT: three symbol rows named `ops`, none of them naming a type a consumer could resolve" },
+    { "name": "alpha.ops", "equals": 1 },
+    { "name": "beta.ops", "equals": 1 }
+  ],
+  "forbidSymbols": [
+    { "name": "ops", "kind": "enum", "note": "THE DEFECT: the bare tag" },
+    { "name": "val", "kind": "type", "note": "THE DEFECT, union half: the bare tag" }
+  ],
+  "expectRelationships": [
+    { "type": "contains", "from": "alpha.ops", "target": "OP_NONE" },
+    { "type": "contains", "from": "alpha.ops", "target": "OP_SET" },
+    { "type": "contains", "from": "beta.ops", "target": "OP_SET" },
+    { "type": "contains", "from": "beta.ops", "target": "OP_PUSH" },
+    { "type": "contains", "from": "gamma.val", "target": "i" },
+    { "type": "contains", "from": "gamma.val", "target": "f" },
+    { "type": "contains", "from": "delta.local_s", "target": "x" },
+    { "type": "references", "from": "alpha", "target": "alpha.ops", "note": "THE USE RESOLVES: `enum ops o = OP_SET;` inside alpha names alpha's own type" },
+    { "type": "references", "from": "beta", "target": "beta.ops", "note": "THE DETERMINISM ROW: the same construct in `beta` must resolve to BETA's type, not dangle because a second tag exists in the file" },
+    { "type": "references", "from": "gamma", "target": "gamma.val" },
+    { "type": "references", "from": "delta", "target": "delta.local_s" }
+  ],
+  "forbidRelationships": [
+    { "type": "contains", "from": "ops", "target": "OP_SET", "note": "THE DEFECT O1: `op_set` emitted under the bare tag, where three different types own that member" },
+    { "type": "contains", "from": "ops", "target": "op_push", "note": "THE DEFECT O1, second member" },
+    { "type": "references", "from": "beta", "target": "ops", "note": "THE ORDER-DEPENDENCE: a bare target is what a file-wide uniqueness test produced here while alpha's identical construct resolved" }
+  ]
+}
