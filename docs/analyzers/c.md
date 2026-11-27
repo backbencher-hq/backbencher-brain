@@ -10,9 +10,9 @@
 >
 > | population (full slice) | edges | resolved | ambiguous | unresolved | extOK | extFAIL | path |
 > | --- | --- | --- | --- | --- | --- | --- | --- |
-> | sqlite, 120 `.c` (key space 357 files / 19,324 names) | 60,768 | **41,422 = 68.87%** | 10,991 | 3,506 | 4,210 | 20 | 619 |
-> | jq, 45 `.c` (key space 77 / 2,690) | 14,718 | **8,680 = 60.40%** | 4,394 | 246 | 1,041 | 10 | 347 |
-> | redis, 120 `.c` (key space 788 / 22,435) | 21,905 | **14,563 = 68.32%** | 3,827 | 1,301 | 1,622 | 3 | 589 |
+> | sqlite, 120 `.c` (key space 357 files / 19,324 names) | 60,578 | **41,250 = 68.80%** | 10,984 | 3,506 | 4,199 | 20 | 619 |
+> | jq, 45 `.c` (key space 77 / 2,690) | 14,447 | **8,593 = 60.94%** | 4,219 | 245 | 1,033 | 10 | 347 |
+> | redis, 120 `.c` (key space 788 / 22,435) | 21,872 | **14,542 = 68.33%** | 3,823 | 1,297 | 1,618 | 3 | 589 |
 >
 > (The sqlite row is the full 120-file stride; the same instrument at 60 files reads 70.11%, which is what
 > this page quoted before the last two rulings and is *not* comparable to the row above — a rate is only
@@ -23,11 +23,11 @@
 > figure about nothing. **The ambiguity is structural, and it is measured as such**: on jq, 4,299 of
 > 4,394 ambiguous rows name a type declared more than once under ONE kind (a prototype in a header
 > beside its definition in a `.c`: one entity, two rows) and 95 collide across kinds. On sqlite the
-> split is 2,977 / 8,014 — and the cross-kind rows are things like `sqlite3_free`, which is a
+> split is 2,975 / 8,009 — and the cross-kind rows are things like `sqlite3_free`, which is a
 > FUNCTION in `src/malloc.c` and a MACRO in `src/sqlite3ext.h` (the extension API's own redefinition).
 > Neither class is an analyzer defect; both are properties of C's namespaces and of the name model.
 >
-> **Six defects fixed in this wave, each with a fixture that fails without it and a mutant caught:**
+> **Eight defects fixed in this wave, each with a fixture that fails without it and a mutant caught:**
 > 1. **A bodyless specifier published a DECLARATION.** `union U u;` / `enum E x;` minted a second
 >    symbol at the USE line, and a forward `union UFwd;` / `enum EFwd;` published a symbol where
 >    `struct SFwd;` correctly publishes none — including `memorySize: 0, alignment: 1`, a layout
@@ -71,6 +71,30 @@
 >    Measured over 60 files per corpus: sqlite 8, jq 1, redis 0; now 0 / 0 / 0, and duplicate type
 >    symbols fell with it (jq 44 → 19, sqlite 9 → 7, redis 3 → 1).
 >
+> 7. **A REASON CODE LIED ABOUT IN-FILE TYPES.** `references` carried
+>    `type-position-declaration-outside-this-file` for types the same file declares — measured 344 rows
+>    over 60 sqlite `.c` files, 42 over 45 jq, 9 over 60 redis — because the reason was derived from the
+>    USE gate (`!isResolvableUseTarget`) instead of a declaration lookup. Three shapes broke it: a
+>    typedef alias with a bare-identifier declarator (`typedef long long jim_wide;`), a function-LOCAL
+>    type published under its qualified name (`TestExpert_Init.Cmd`), and a struct tag sharing a line
+>    with a member of the same name. The reason now asks the declaration question directly (type maps +
+>    type symbols, matching a qualified suffix as well). Fixture
+>    `c/reason-code-and-identical-rows-1006`, mutant `c-lane/1006-reason-code-lies-about-in-file-types`.
+> 8. **IDENTICAL ROWS ARE NOT TWO FACTS.** Two calls to one callee on ONE line
+>    (`jv_get_kind(a) == … && jv_get_kind(b) == …`) produced two rows with the same type, source,
+>    target, line and metadata — byte-identical, so they cannot express "two call sites" and only
+>    inflate counts (measured 57 rows over 60 sqlite files, 271 over 45 jq, 19 over 60 redis). A final
+>    identity pass collapses them, and nothing else: a different line or different metadata survives.
+>    Same fixture, mutant `c-lane/1006b-identical-rows-published-twice`.
+>
+> **A measured class that is NOT a defect, recorded so it is not rediscovered:** 112 `calls` rows over
+> 60 sqlite `.c` files have source == target, and they are all RECURSION (`mkdir_all` calling
+> `mkdir_all`, `JimGlobMatch` calling `JimGlobMatch`) — a true fact about the program, and the reason
+> the lane does not forbid a self-edge. Likewise the 21/9/2 pairs that carry BOTH a `uses` and a
+> `references` are a struct MEMBER and a struct TAG that share a name (`struct locfile* locfile;`,
+> `i->locfile = 0`) or a macro and a typedef of one name: two entities, two true edges — verified row
+> by row before writing this sentence.
+>
 > **Three contract corrections that move counts in the honest direction.** A NAME WITH TYPE EVIDENCE
 > NEEDS A VALUE **SYMBOL** TO BE A VALUE (the CGD26 pre-pass admitted `typedef` aliases as value
 > evidence, so `uses global -> cmpp_size_t` survived beside `references global -> cmpp_size_t`) — and
@@ -96,9 +120,9 @@
 > `strerror` rows refuted by a struct MEMBER of that name in `autosetup/jimsh0.c` (a property is not a
 > callable, but the arbiter counts declarations by name).
 >
-> **Gate state at the closing commit** — `bun run script/m14/run-fixtures.ts --lang c` **59/59**;
+> **Gate state at the closing commit** — `bun run script/m14/run-fixtures.ts --lang c` **60/60**;
 > `bun run script/m14/tmp/c-audit/verify-c-lane.ts --corpus <sqlite|jq|redis> --max-files 40` **C LANE
-> GATE PASSED on all three corpora — 54/54 live mutants caught, 5 retired with a stated reason, 0
+> GATE PASSED on all three corpora — 56/56 live mutants caught, 5 retired with a stated reason, 0
 > property violations, P13 scored on every slice** (it was RED at the start of this wave: 44/48, three
 > anchor ERRORs, one skipped mutant, two violations). Two of the gate's own instruments were convicting
 > correct behaviour and were repaired rather than obeyed: **P7** convicted any member sharing an
@@ -109,16 +133,18 @@
 > `audit-analyzer-grammar.ts c` **PASS refs=69 unknown=0**; `c-citation-probe.ts` **PASSED**;
 > `c-oracle-verify.ts --selftest` **PASSED**; M12 truth drift **85 still-produced / 3 not-produced /
 > 4 produced-under-another-type** (the 3 are the truth's stale `references` spelling for an include,
-> which the analyzer publishes as `imports`/`part_of`); `differential.ts --lang c` **sqlite 40 files:
-> 97.9% label-target covered, MISSING 80, unexplained 340 (8.3%)** · **jq 40 files: 95.6%, MISSING 139,
-> unexplained 226 (6.9%)**. Every MISSING row is the same shared-oracle label disagreement
-> (`imports (expr) -> some.h` on a QUOTED include, which this lane publishes as `part_of`), and
-> essentially every unexplained row is a `references` the shared oracle does not derive because its
-> derivation reads DECLARATION positions only: 321 of 340 on sqlite (plus 19 `instantiates`, a label
-> that has no truth at all and must not be read as coverage), 226 of 226 on jq. That is D2's and
-> defect 5's consequence, recorded as a DERIVATION finding rather than papered over — the two rulings
-> moved rows into a column the shared oracle cannot see, and the census measures them where the
-> differential cannot.
+> which the analyzer publishes as `imports`/`part_of`); `differential.ts --lang c --sample 500` (the
+> WHOLE tree, because that probe rotates its draw every run — `seededPick` over a cold pool, so two
+> consecutive 40-file runs are two different samples and their numbers are not comparable to each
+> other): **sqlite 315 files, 98.5% label-target covered, MISSING 608, unexplained 3,437 (7.9%)** ·
+> **jq 45 files, 95.6%, MISSING 149, unexplained 241 (6.9%)**. Every sampled MISSING row is one
+> shared-oracle label disagreement — `imports (expr) -> some.h` and `renders (expr) -> SomeType` on a
+> QUOTED include, which this lane publishes as `part_of` — and the unexplained rows are `references`
+> (3,315 of 3,437 on sqlite; 240 of 241 on jq) beside `instantiates` (122), a label that has NO truth
+> at all and must never be read as coverage. The lane's `references` model (a type in type position,
+> whether declared here or in a header) is wider than the shared oracle's derivation, which is D2's
+> and defect 5's consequence recorded as a DERIVATION finding rather than papered over — the census
+> measures those rows where the differential cannot.
 >
 > **The residual, measured by name so the next wave starts from numbers** (`/tmp`-class probe over the
 > production key space, `.c` + `.h` declarations): sqlite has 452 distinct unresolved targets in 3,320

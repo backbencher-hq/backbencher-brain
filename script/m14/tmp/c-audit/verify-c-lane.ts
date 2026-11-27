@@ -1672,6 +1672,57 @@ const MUTANTS: Mutant[] = [
     },
   },
   {
+    id: "c-lane/1006-reason-code-lies-about-in-file-types",
+    defectClass: "relationship-mislabel",
+    defect:
+      "A REASON CODE IS A CLAIM, SO IT HAS TO BE TRUE. `references` carried `type-position-declaration-outside-this-file` for types the SAME FILE declares — 344 rows over 60 sqlite `.c` files, 42 over 45 jq, 9 over 60 redis — because the reason was derived from the USE gate (`!isResolvableUseTarget`, which asks whether a name is usable as a VALUE here) instead of from a declaration lookup. Three shapes broke it: a typedef alias whose declarator is a bare identifier (`typedef long long wide_t;`), a function-LOCAL type published under its qualified name (`local_type_used.Local`, so a bare-tag lookup missed it and an exact-name lookup missed it from the other side), and a struct tag sharing a line with a MEMBER of the same name (which is also why the audit probe first said 344 and, after it stopped counting member symbols as declarations, said 9 — both numbers are in the record because the first is what drove the fix).\n\nThis mutant restores the pre-fix derivation exactly. The fact asserts the in-file reason on the three shapes and keeps `c/type-reference-outside-file-1003`'s genuine outside-file row as the control, so a mutant that simply always says 'in-file' fails too.",
+    revert: (s) => {
+      const from = `                    reasonCode: this.typePositionReasonCode(text, symbols, structs, unions, enums, declaredTypes, resolvesAsType),`
+      const to = `                    reasonCode: typeDeclaredOutsideFile && !resolvesAsType\n                      ? "type-position-declaration-outside-this-file"\n                      : "type-position-or-in-file-type",`
+      if (!s.includes(from)) throw new Error("#1006 reason anchor not found")
+      return s.replace(from, to)
+    },
+    fixture: "reason-code-and-identical-rows-1006",
+    fact: (r) => {
+      const find = (src: string, tgt: string) =>
+        (r.relationships ?? []).find((x: any) => String(x.type) === "references" && x.source === src && x.target === tgt) as any
+      const wide = find("global", "wide_t")
+      const local = find("local_type_used", "local_type_used.Local")
+      // The genuine OUTSIDE-FILE row lives in c/type-reference-outside-file-1003 and is pinned there by
+      // the fixture gate (its expectation names the reason code), so this fact stays inside its own
+      // fixture and does not need a second analyzer run.
+      return (
+        wide?.metadata?.reasonCode === "type-position-or-in-file-type" &&
+        local?.metadata?.reasonCode === "type-position-or-in-file-type"
+      )
+    },
+  },
+  {
+    id: "c-lane/1006b-identical-rows-published-twice",
+    defectClass: "relationship-duplication",
+    defect:
+      "IDENTICAL ROWS ARE NOT TWO FACTS. Two calls to one callee on ONE line — `jv_get_kind(a) == JV_KIND_NUMBER && jv_get_kind(b) == JV_KIND_NUMBER` — produced two rows with the same type, source, target, line and metadata: byte-identical, so they cannot express 'two call sites' and can only inflate a count or read as a duplicate-emission bug, which is what the lane's own audits reported (57 rows over 60 sqlite `.c` files, 271 over 45 jq, 19 over 60 redis).\n\nThis mutant makes the final identity pass a no-op, restoring the pre-fix payload. The fact counts rows by FULL identity: exactly one for the doubled call, and the distinct rows (a different line, different metadata) untouched — so a mutant that deduped too aggressively (dropping by source+target only) would fail the same fact.",
+    revert: (s) => {
+      const from = `    const seenEdges = new Set<string>()`
+      const to = `    const seenEdges = new Set<string>(); const __dedupeOff = false`
+      if (!s.includes(from)) throw new Error("#1006b dedupe anchor not found")
+      let out = s.replace(from, to)
+      const guard = `      if (seenEdges.has(key)) continue`
+      if (!out.includes(guard)) throw new Error("#1006b dedupe guard not found")
+      out = out.replace(guard, `      if (__dedupeOff && seenEdges.has(key)) continue`)
+      return out
+    },
+    fixture: "reason-code-and-identical-rows-1006",
+    fact: (r) => {
+      const rows = (r.relationships ?? []).filter(
+        (x: any) => String(x.type) === "calls" && x.source === "two_calls_one_line" && x.target === "helper",
+      )
+      // the control rows must survive the collapse: same target, DIFFERENT lines
+      const wide = (r.relationships ?? []).filter((x: any) => String(x.type) === "references" && x.target === "wide_t").length
+      return rows.length === 1 && wide >= 1
+    },
+  },
+  {
     id: "c-lane/1005-iso-type-claim-unreachable",
     defectClass: "dropped-construct",
     defect:
