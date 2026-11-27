@@ -119,6 +119,13 @@ function main(): void {
 
   const variants: Variant[] = argv.includes("--matrix") ? ALL : [(get("variant") as Variant) ?? "baseline"]
   const rep = Number(get("rep") ?? "1")
+  // A TAG MAKES A REPEATED PASS UNABLE TO OVERWRITE AN EARLIER ONE.
+  //
+  // MEASURED, twice: run-arm starts by wiping its run directory, so a pass that re-uses a wave name
+  // destroys what the previous pass recorded there. The rep was already in the name; a second pass
+  // over the same rep needed its own identity too. `--tag` (e.g. "-p2") is appended to every wave
+  // this invocation creates.
+  const tag = get("tag") ?? ""
 
   const outDir = path.join(REPO_ROOT, "benchmarks", ".work", "DIAG")
   mkdirSync(outDir, { recursive: true })
@@ -158,7 +165,7 @@ function main(): void {
       attempt++
       // ONE run-arm per attempt, into its own wave, so two attempts can never share a run dir.
       // THE WAVE NAME MUST CARRY THE REP AND THE ATTEMPT -- see waveName().
-      wave = attempt === 1 ? waveName(v, rep) : `${waveName(v, rep)}-a${attempt}`
+      wave = attempt === 1 ? `${waveName(v, rep)}${tag}` : `${waveName(v, rep)}${tag}-a${attempt}`
       const promptFile = path.join(stageDir, `${wave}.txt`)
       writeFileSync(promptFile, intervention(v, manual, taskPrompt))
 
@@ -231,14 +238,32 @@ function main(): void {
     })
   }
 
-  writeFileSync(path.join(outDir, `matrix-${task.id}-r${rep}.json`), JSON.stringify(results, null, 2) + "\n")
-  const measured = results.filter((r) => r.measured === true)
+  const matrixPath = path.join(outDir, `matrix-${task.id}-r${rep}.json`)
+  // MERGE, never reset. A pass that measures one cell must not erase the cells an earlier pass
+  // already measured -- that is the same evidence-loss shape the wave names were fixed for, one
+  // level up. A previously measured row survives unless this pass measured it again.
+  let previous: Array<Record<string, unknown>> = []
+  if (existsSync(matrixPath)) {
+    try {
+      previous = JSON.parse(readFileSync(matrixPath, "utf8")) as Array<Record<string, unknown>>
+    } catch {
+      previous = []
+    }
+  }
+  const measuredNow = new Set(results.filter((r) => r.measured === true).map((r) => String(r.variant)))
+  const merged = [
+    ...previous.filter((r) => r.measured === true && !measuredNow.has(String(r.variant))),
+    ...results,
+  ]
+  writeFileSync(matrixPath, JSON.stringify(merged, null, 2) + "\n")
+
+  const measured = merged.filter((r) => r.measured === true)
   const adopted = measured.filter((r) => Number(r.bbCalls) > 0).length
-  const unmeasured = results.length - measured.length
+  const unmeasured = ALL.length - measured.length
   console.log(
     `\ndiagnose-adoption: ${adopted}/${measured.length} measured variant(s) adopted bb on ${task.id}` +
       (unmeasured > 0
-        ? ` — ${unmeasured} cell(s) UNMEASURED after ${maxAttempts} attempt(s); they are not zeros`
+        ? ` — ${unmeasured} cell(s) still UNMEASURED; they are not zeros`
         : ""),
   )
 }

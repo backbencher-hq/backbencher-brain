@@ -36,15 +36,14 @@ is never read as "0 calls".
 
 ## Result so far
 
-A single valid run of `imperative` on this task:
+**No adoption figure is published yet.** The matrix has one measured cell — `baseline`, which made
+**0 bb calls** — and thirteen cells whose turns the provider refused before the task began, so they
+carry no number. A run that never reached the task turn is reported as unmeasured, not as a zero.
 
-| variant | bb calls | first tool | status |
-|---|---|---|---|
-| `imperative` | **3** | `bb_search` | valid |
-
-The imperative variant adopts, in the order it was told. The other three variants have not yet
-produced a valid run on the same conditions, so no comparison can be published — an invalid run is
-not a measurement, and this page will not treat it as one.
+An earlier pass produced one valid `imperative` run that adopted (3 calls, `bb_search` first), and
+its evidence was overwritten by a later pass before the wave naming was fixed. That observation is
+therefore not published: it will be re-measured under names no repeat can collide with, and the
+figure goes in this page only when its run is on disk.
 
 ## What this implies about the corpus
 
@@ -54,5 +53,5 @@ single-file bug fixes drew 0. The corpus — not the product — decided whether
 
 ## Next
 
-Three repetitions of all four variants on this task, with invalid cells retried, so the adoption
-difference carries a reliability figure instead of a single run.
+Three repetitions of all four variants on this task, each cell retried until the instrument can
+measure it, so an adoption difference carries a reliability figure instead of a single run.
