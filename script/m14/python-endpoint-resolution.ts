@@ -53,6 +53,7 @@
  */
 import { execFileSync } from "node:child_process"
 import { readFileSync, readdirSync, statSync, writeFileSync } from "node:fs"
+import { createHash } from "node:crypto"
 import * as path from "node:path"
 import { detectLanguageFromPath } from "../../src/ast/language-detection"
 import { parseFile } from "../../src/ast/pool-worker"
@@ -1047,9 +1048,25 @@ for (const t of ALL_TYPES) {
   console.log(`${w(t, 14)} ${s.count.toLocaleString()} edges in ${s.files.size}+ files`)
 }
 
+// THE ANALYZER'S OWN DIGEST, so an artefact can never be read as a claim about code it was not
+// produced from. The gate that consumes this file (`resolution-verdict-gate.ts`) compares this value
+// with the analyzer on disk and REFUSES a mismatch — which is the defect that let a 12-day-old
+// artefact pass a gate that exists to notice a label disappearing: the analyser had grown
+// `decorates` and the artefact predated it, and nothing in either file said so.
+const ANALYZER_PATH = path.join(process.cwd(), "src/ast/real-python-analyzer.ts")
+const ANALYZER_SHA = (() => {
+  try {
+    return createHash("sha256").update(readFileSync(ANALYZER_PATH)).digest("hex")
+  } catch {
+    return ""
+  }
+})()
+
 const out: any = {
   at: new Date().toISOString(),
   lang: LANG,
+  analyzerSha256: ANALYZER_SHA,
+  analyzerPath: "src/ast/real-python-analyzer.ts",
   corpus: STDLIB ? STDLIB_DIR : REPO_FILTER ?? CR,
   filesAdmitted: admitted.length,
   filesParsed: parsed,

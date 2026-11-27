@@ -756,6 +756,36 @@ def main() -> int:
     originals = {name: path.read_text() for name, path in TARGETS.items()}
     base_digests = {name: hashlib.sha256(text.encode()).hexdigest() for name, text in originals.items()}
 
+    # ── PRE-FLIGHT, BEFORE THE CONTROL AND BEFORE ANY MUTATION ─────────────────────────────────
+    #
+    # A stale anchor is the cheapest failure in this harness and used to be the most expensive to
+    # LEARN ABOUT: the run takes the control first and then one fixture sweep per mutant, so an
+    # anchor that no longer matches the source was reported after ~12 minutes — and three of them
+    # (round18/row-id-per-statement-restored, owner/uses-owner-dropped,
+    # round14/getattr-non-identifier-literal-published) had been silently NOT APPLIED on main for
+    # long enough that nobody noticed the suite was red. The check below is the whole fix: every
+    # `old` must occur EXACTLY ONCE in its target, checked in milliseconds, before anything runs.
+    #
+    # EXACTLY ONCE, not "at least once": a duplicated anchor means the mutation changes code the
+    # author did not name (and `str.replace` rewrites both copies), which is a different experiment
+    # from the one the `what` line describes.
+    preflight = []
+    for m in selected:
+        target_name = m.get("target", "analyzer")
+        source = originals[target_name]
+        n = source.count(m["old"])
+        if n != 1:
+            preflight.append((m["id"], n))
+    if preflight:
+        print("PRE-FLIGHT FAILED — these anchors are stale or ambiguous, so the run would report NOT APPLIED")
+        print("instead of a mutant result (and would only say so after the full fixture sweep):")
+        for mid, n in preflight:
+            print(f"  {mid:52} occurrences={n} (expected exactly 1)")
+        print()
+        print("Fix the anchor against the CURRENT source before trusting any verdict below.")
+        return 2
+    print(f"pre-flight: all {len(selected)} anchor(s) occur exactly once in their target")
+
     n0, f0 = run_fixtures()
     print(f"control (unmutated): {n0} failing fixture(s) {f0}")
     if n0 != 0:

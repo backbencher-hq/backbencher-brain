@@ -62,11 +62,13 @@
  * missing measurement is worse than no gate, which is the lesson the lane's other corpus-pinned
  * instruments learned the hard way.
  */
+import { createHash } from "node:crypto"
 import { readFileSync, existsSync } from "node:fs"
 import * as path from "node:path"
 import { fileURLToPath } from "node:url"
 
 const HERE = path.dirname(fileURLToPath(import.meta.url))
+const ROOT = path.resolve(HERE, "..", "..", "..", "..")
 const ARTEFACT = path.join(HERE, "resolution-verdict.current.json")
 const LANG = "python"
 // ELEVEN, NOT TEN, and it was ten. `decorates` is the eleventh relationship type this analyzer
@@ -124,6 +126,35 @@ if (!existsSync(ARTEFACT)) {
   process.exit(2)
 }
 const v = JSON.parse(readFileSync(ARTEFACT, "utf8")) as any
+
+// ── THE ARTEFACT MUST DESCRIBE THE CODE IN FRONT OF YOU ────────────────────────────────────────
+//
+// This gate exists to notice a label disappearing, and it silently passed for twelve days while the
+// analyzer grew `decorates`: the artefact predated the emission, `EXPECTED_LABELS` did not list the
+// label, and nothing in either file said the two were from different code. So the artefact now
+// carries the ANALYZER'S OWN sha256 (written by `python-endpoint-resolution.ts`) and the gate
+// refuses to read a claim about code it was not produced from. An artefact with NO digest is a
+// pre-guard artefact, which is the same verdict for the same reason: regenerate.
+const ANALYZER = path.join(ROOT, "src/ast/real-python-analyzer.ts")
+const liveSha = existsSync(ANALYZER) ? createHash("sha256").update(readFileSync(ANALYZER)).digest("hex") : ""
+const artifactSha = typeof v.analyzerSha256 === "string" ? v.analyzerSha256 : ""
+if (analyzersDiffer()) {
+  console.error(`STALE ARTEFACT — ${path.basename(ARTEFACT)} was produced from a different analyzer`)
+  console.error(`  artefact analyzerSha256 : ${artifactSha || "(none — produced before the guard)"}`)
+  console.error(`  analyzer on disk         : ${liveSha || "(missing)"}`)
+  console.error("")
+  console.error("  This is a REFUSAL, not a warning: a verdict read from a stale artefact is a claim about")
+  console.error("  code that no longer exists. Regenerate it with the command in this file's header:")
+  console.error("")
+  console.error("    BB_CORPUS_ROOT=<corpus-root>/bb_tests/repositories bun run \\")
+  console.error("      script/m14/python-endpoint-resolution.ts --out " + path.relative(ROOT, ARTEFACT))
+  process.exit(2)
+}
+function analyzersDiffer(): boolean {
+  if (artifactSha.length === 0) return true
+  if (liveSha.length === 0) return false
+  return artifactSha !== liveSha
+}
 if (v.lang !== LANG) { console.error(`artefact is for lang=${v.lang}, not ${LANG}`); process.exit(2) }
 
 console.log(`python resolution verdict — artefact ${path.basename(ARTEFACT)}`)
