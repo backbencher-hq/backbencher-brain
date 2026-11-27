@@ -436,6 +436,29 @@ elif [ "$GOLDEN_OK" -eq 0 ]; then
 fi
 
 # ─────────────────────────────────────────────────────────────────────────────
+head "10s. isolation — no post-commit copy of a corpus repo inside the checkout"
+
+# MEASURED, and it invalidated two cells: an agent in a T3 run ran
+#   A=benchmarks/.work/anchor/0ba2b6eba/base; diff -rq $A/lib lib
+# i.e. it diffed its own workspace against a POST-COMMIT copy of the same repository that a
+# manual clone had left inside the checkout, and read the answer straight out of the diff.
+# The contamination detector caught it (2/2 cells correctly invalidated) -- but the answer
+# should not have been reachable at all. 4.6 GB of such scratch had accumulated since 11-25.
+#
+# This asserts the class, not one path: the workspace root must not contain a git checkout of
+# any corpus repository. It looks for a .git directory under benchmarks/.work.
+LEAK=0
+for g in "$ROOT"/benchmarks/.work/*/.git "$ROOT"/benchmarks/.work/*/*/.git; do
+  [ -d "$g" ] || continue
+  # The harness's own scratch repos (deps caches) are not corpus copies; a corpus clone is one
+  # that sits under anchor/ or matches a project repository name.
+  case "$g" in
+    */anchor/*) bad "corpus clone inside the checkout: ${g#$ROOT/} — an agent can diff its workspace against the answer"; LEAK=1 ;;
+  esac
+done
+[ "$LEAK" -eq 0 ] && ok "no post-commit corpus clone under benchmarks/.work (the leak that invalidated 2 cells)"
+
+# ─────────────────────────────────────────────────────────────────────────────
 head "10r. arguments — a repeated flag must refuse, not run a smaller wave"
 
 # MEASURED: `--tasks a.json --tasks b.json` ran ONE cell and reported success. argv.indexOf
