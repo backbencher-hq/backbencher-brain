@@ -64,11 +64,11 @@ class Signed(Enum):
     ratio = -0.5
 
 
-class NotConstant(Enum):
-    """BOUNDARY: `~x` and `not x` are also `unary_operator` nodes and NEITHER is constant.
-
-    A fix that accepted any unary_operator would publish members for these and invent an enum
-    surface the source does not declare."""
+class ComputedValue(Enum):
+    """CPYTHON-verified: a COMPUTED value is still a member. `list(E.__members__)` on the
+    interpreter reads ['C', 'D', 'F', 'G'] for `~1`, `"x".upper()`, `len([1,2])`, `1 + 2`, so a
+    value the source computes is a member exactly as a literal is. The rule this replaces (a
+    closed allowlist of literal node types) refused every one of them."""
 
     inverted = ~1
     negated = not True
@@ -106,3 +106,16 @@ def make():
     h = Holder()
     h.unknown = 1
     return h
+
+class Descriptors(Enum):
+    """THE BOUNDARY CPYTHON ACTUALLY DRAWS: a descriptor or a FUNCTION value is a method, not a
+    member. `class P(Enum): v = 1; p = property(...); q = cached_property(...); s = staticmethod(...);
+    c = classmethod(...)` reads `['v']` on the interpreter, and `x = lambda: 1` adds nothing — so
+    these four spellings must publish NO enum member and NO contains edge, which is the refusal
+    the computed-value row above must not swallow."""
+
+    value = 1
+    plain_prop = property(lambda self: 1)
+    static_fn = staticmethod(lambda: 3)
+    class_prop = classmethod(lambda cls: 4)
+    func_value = lambda: 1

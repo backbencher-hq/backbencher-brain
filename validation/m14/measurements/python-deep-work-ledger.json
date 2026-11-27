@@ -35,9 +35,23 @@
   },
   "verified": {
     "pythonFixtures": {
-      "pass": 76,
+      "pass": 77,
       "fail": 0,
-      "command": "bun run script/m14/run-fixtures.ts --lang python"
+      "command": "bun run script/m14/run-fixtures.ts --lang python",
+      "note": "2026-11-27: 76 -> 77 with `python/super-method-owner`"
+    },
+    "mutantHarness": {
+      "caught": 71,
+      "survived": 0,
+      "notApplied": 0,
+      "command": "python3 script/m14/python-implements-mutants.py",
+      "note": "2026-11-27: three pre-existing stale anchors repaired (round18/row-id-per-statement-restored, owner/uses-owner-dropped, round14/getattr-non-identifier-literal-published) and nine round19 mutants added"
+    },
+    "finalReview": {
+      "document": "validation/m14/verification/PYTHON-FINAL-REVIEW-2026-11-27.md",
+      "arbiterBefore": "validation/m14/measurements/python-gate-before-2026-11-27.log",
+      "arbiterAfter": "validation/m14/measurements/python-gate-after-2026-11-27.log",
+      "decisionRecord": "script/m14/spec/python-completeness.json (PY-D36)"
     },
     "sourceTypecheck": {
       "pass": true,

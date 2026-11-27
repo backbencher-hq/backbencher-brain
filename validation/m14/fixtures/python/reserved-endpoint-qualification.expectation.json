@@ -106,6 +106,27 @@
    "target": "ratio",
    "line_number": 64,
    "note": "`-0.5` \u2014 the float form"
+  },
+  {
+   "type": "contains",
+   "from": "ComputedValue",
+   "target": "inverted",
+   "line_number": 73,
+   "note": "CORRECTED 2026-11-27 AGAINST CPYTHON. This row used to be a FORBID, on the reasoning that `~1` is a unary_operator and 'not constant'. CPython disagrees and CPython is the referee: `class NotConstant(Enum): inverted = ~1; negated = not True` reads `__members__ == ['inverted', 'negated']`. The old rule (a closed allowlist of literal node types) therefore lost a member the language creates on every enum whose value is computed \u2014 including the commonest Flag spelling, `rw = r | w`. The value's NODE TYPE is not the rule; the exclusions CPython does draw (descriptors and functions) are pinned on `Descriptors` below"
+  },
+  {
+   "type": "contains",
+   "from": "ComputedValue",
+   "target": "negated",
+   "line_number": 74,
+   "note": "the same correction for `not True`, whose operator is a keyword rather than a sign \u2014 the shape a sign-only fix would still refuse"
+  },
+  {
+   "type": "contains",
+   "from": "Descriptors",
+   "target": "value",
+   "line_number": 117,
+   "note": "the ordinary member of the boundary class, so the refusals below are measured against a class that has one real member"
   }
  ],
  "forbidRelationships": [
@@ -140,21 +161,33 @@
   },
   {
    "type": "contains",
-   "from": "NotConstant",
-   "target": "inverted",
-   "note": "BOUNDARY. `~x` is also a unary_operator node and is NOT a constant. A fix that accepted any unary_operator would publish a member here and invent an enum surface the source does not declare"
+   "from": "Descriptors",
+   "target": "plain_prop",
+   "note": "REFUSED, and CPython is the citation: a `property(...)` value is a DESCRIPTOR, the enum metaclass routes it to the class's method surface, and `class P(Enum): v = 1; p = property(...)` reads `__members__ == ['v']`"
   },
   {
    "type": "contains",
-   "from": "NotConstant",
-   "target": "negated",
-   "note": "same for `not x`, whose operator is a keyword rather than a sign"
+   "from": "Descriptors",
+   "target": "static_fn",
+   "note": "`staticmethod(...)` \u2014 the same descriptor rule"
   },
   {
    "type": "contains",
-   "from": "NotConstant",
-   "target": "NotConstant",
-   "note": "no self-containment from a value the rule must reject"
+   "from": "Descriptors",
+   "target": "class_prop",
+   "note": "`classmethod(...)` \u2014 the same descriptor rule"
+  },
+  {
+   "type": "contains",
+   "from": "Descriptors",
+   "target": "func_value",
+   "note": "a bare `lambda` value is a FUNCTION, which the enum metaclass turns into a method; `class Fn(Enum): x = lambda: 1` reads `__members__ == []`"
+  },
+  {
+   "type": "contains",
+   "from": "ComputedValue",
+   "target": "ComputedValue",
+   "note": "no self-containment from a member whose value happens to spell the class's own name"
   }
  ],
  "_seamNote": {

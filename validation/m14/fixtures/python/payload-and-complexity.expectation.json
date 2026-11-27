@@ -96,6 +96,11 @@
       "name": "helper",
       "kind": "method",
       "ownerName": "Decorated"
+    },
+    {
+      "name": "type_alias_statement",
+      "kind": "variable",
+      "note": "PY-D36 (2026-11-27). `class Aliased(x := ...)` evaluates its base list in the scope ENCLOSING the class, so `x` is a MODULE binding \u2014 `Aliased.x` does not resolve. The analyzer published it as a class Property with a `contains` edge, which is the FABRICATED-member direction; the binding is now published at module scope and the `contains` edge is gone (forbidden below)"
     }
   ],
   "expectRelationships": [
@@ -254,6 +259,12 @@
       "type": "uses",
       "source": "run",
       "target": "svc"
+    },
+    {
+      "type": "contains",
+      "source": "Aliased",
+      "target": "type_alias_statement",
+      "note": "the same rule from the other side: a binding in the class HEADER is not a member of the class. Found by this lane's own independent differential, which is the one instrument that can see a fabricated member \u2014 both sides derive members from the tree and only the analyzer derived this one"
     }
   ],
   "expectComplexity": [

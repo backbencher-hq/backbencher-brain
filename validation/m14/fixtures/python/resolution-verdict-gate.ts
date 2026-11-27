@@ -69,9 +69,14 @@ import { fileURLToPath } from "node:url"
 const HERE = path.dirname(fileURLToPath(import.meta.url))
 const ARTEFACT = path.join(HERE, "resolution-verdict.current.json")
 const LANG = "python"
+// ELEVEN, NOT TEN, and it was ten. `decorates` is the eleventh relationship type this analyzer
+// emits (it was the first emitter of the value) and the label list stopped at the ten canonical
+// ones — which meant the gate whose whole first clause is "a lane that stops emitting a label must
+// not pass quietly" could not see that label disappear. The spec block, the analyzer header and the
+// lane doc all say ELEVEN; only this array disagreed, and it is the one the gate reads.
 const EXPECTED_LABELS = [
   "calls", "uses", "contains", "imports", "references",
-  "exports", "extends", "implements", "overrides", "instantiates",
+  "exports", "extends", "implements", "overrides", "instantiates", "decorates",
 ] as const
 
 /**
@@ -102,6 +107,10 @@ const ALLOWANCE: Record<string, { cap: number; cause: string }> = {
   implements: { cap: 0, cause: "every target resolves, is external, or is a proven stdlib marker" },
   overrides: { cap: 0, cause: "targets are owner-qualified or MRO-verified" },
   instantiates: { cap: 0, cause: "every target is an in-file class constructor" },
+  decorates: {
+    cap: 65,
+    cause: "DECLARED 2026-11-27, the first time this label was in this list at all: the gate carried TEN labels while the analyzer emits ELEVEN, so the gate whose first clause exists to notice a label disappearing could not see `decorates` disappear. The 65 are ONE shape: a decorator written as a member of a module-level VALUE rather than of an import — wagtail's `register = template.Library()` then `@register.inclusion_tag(...)` / `@register.simple_tag(...)`. Neither claim kind can reach it: the TARGET-bound claim needs a bare name, and the ROUTE-bound claim needs `metadata.qualified`'s root to be a module-level IMPORT binding (`register` is an assignment whose value is a CALL on an imported class, and the receiver-typing evidence class refuses a constructor call unless the class is class-like, which `template.Library` — an external class — is not). It is the module-scope half of the `declared-dynamic` class the call/read emitters already state per edge; the decorator emitter has no reasonCode channel. 6,551 further rows are `builtin` (the `classmethod`/`staticmethod`/`property` decorators, cited through the `languageNamespace` claim) and 4,062 are `qualified-external`, both EXPLAINED axes.",
+  },
 }
 
 const failures: string[] = []

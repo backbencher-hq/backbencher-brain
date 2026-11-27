@@ -23,8 +23,9 @@
  * (label, file, source symbol, target) for every row the axis fired on, and the pinned
  * `resolution-verdict.current.json` must carry the same total.
  */
-import { readFileSync, writeFileSync, unlinkSync, existsSync } from "node:fs"
+import { readFileSync, writeFileSync, unlinkSync, existsSync, mkdirSync } from "node:fs"
 import { spawnSync } from "node:child_process"
+import * as path from "node:path"
 
 const ROWS = "validation/m14/fixtures/python/not-bound-in-file.rows.txt"
 const ARTIFACT = "validation/m14/fixtures/python/resolution-verdict.current.json"
@@ -195,7 +196,13 @@ for parts in rows:
         print("AGREE\t%s\t%s" % (rel, target))
 `
 
-const tmp = `.tmp-py/not-bound-in-file-rows.${process.pid}.txt`
+// THE SCRATCH DIRECTORY IS CREATED, not assumed. `.tmp-py/` was an agent's working directory and
+// was never committed, so this gate crashed with ENOENT on a clean checkout — an instrument that
+// cannot run is not evidence, and the failure looked like a broken predicate rather than a missing
+// folder. `recursive: true` makes it idempotent and harmless when the directory is already there.
+const SCRATCH = path.join(process.cwd(), ".tmp-py")
+mkdirSync(SCRATCH, { recursive: true })
+const tmp = path.join(SCRATCH, `not-bound-in-file-rows.${process.pid}.txt`)
 writeFileSync(tmp, rows.map((r) => r.join("\t")).join("\n") + "\n")
 const out = spawnSync("python3", ["-c", PROGRAM, corpus, tmp], { encoding: "utf8", maxBuffer: 64 * 1024 * 1024 })
 if (out.status !== 0) {
