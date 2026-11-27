@@ -1,15 +1,15 @@
 {
-  "at": "2026-10-12T19:48:33.272Z",
+  "at": "2026-11-27T10:16:27.098Z",
   "lang": "python",
   "corpus": "/home/ishaq2321/bb_tests/repositories",
-  "filesAdmitted": 11488,
-  "filesParsed": 11488,
+  "filesAdmitted": 11489,
+  "filesParsed": 11489,
   "filesFailed": 0,
-  "totalSymbols": 206953,
-  "totalRelationships": 1290653,
+  "totalSymbols": 208124,
+  "totalRelationships": 1327920,
   "types": {
     "calls": {
-      "count": 535006,
+      "count": 535420,
       "files": 500,
       "fileSample": [
         "libxslt/doc/apibuild.py",
@@ -27,104 +27,104 @@
       ],
       "fileScope": {
         "source": {
-          "RESOLVED": 454672,
-          "AMBIGUOUS": 63326,
-          "MODULE": 17008
+          "RESOLVED": 454717,
+          "AMBIGUOUS": 63664,
+          "MODULE": 17039
         },
         "target": {
-          "UNRESOLVED": 313346,
-          "RESOLVED": 51528,
-          "AMBIGUOUS": 13758,
-          "EXTERNAL": 156044,
-          "MODULE": 330
+          "UNRESOLVED": 314613,
+          "RESOLVED": 50548,
+          "AMBIGUOUS": 13948,
+          "EXTERNAL": 155969,
+          "MODULE": 342
         }
       },
       "projectScope": {
         "source": {
-          "AMBIGUOUS": 183281,
-          "RESOLVED": 334717,
-          "MODULE": 17008
+          "AMBIGUOUS": 183669,
+          "RESOLVED": 334712,
+          "MODULE": 17039
         },
         "target": {
-          "AMBIGUOUS": 291114,
-          "RESOLVED": 166524,
-          "UNRESOLVED": 66341,
-          "EXTERNAL": 10697,
-          "MODULE": 330
+          "AMBIGUOUS": 285687,
+          "RESOLVED": 163599,
+          "UNRESOLVED": 75104,
+          "EXTERNAL": 10688,
+          "MODULE": 342
         }
       },
       "ambiguousMultiplicity": {
-        "2": 52183,
-        "3": 27100,
-        "4": 19655,
-        "5": 9529,
-        "6": 6466,
-        "7": 5081,
-        "8": 4672,
-        "9": 3029,
-        "10": 4606,
-        "11": 4787,
-        "12": 399,
-        "13": 2490,
-        "14": 2154,
-        "15": 9391,
-        "16": 3796,
-        "17": 1974,
-        "18": 1623,
-        "19": 2183,
-        "20": 1210,
-        "21": 2181,
-        "22": 4532,
-        "23": 1495,
-        "24": 4914,
-        "25": 551,
-        "26": 2148,
-        "27": 174,
+        "2": 51674,
+        "3": 26582,
+        "4": 19133,
+        "5": 9389,
+        "6": 6372,
+        "7": 4816,
+        "8": 4473,
+        "9": 2902,
+        "10": 4498,
+        "11": 4737,
+        "12": 398,
+        "13": 2439,
+        "14": 2122,
+        "15": 9349,
+        "16": 3761,
+        "17": 1865,
+        "18": 1571,
+        "19": 2014,
+        "20": 900,
+        "21": 1887,
+        "22": 4476,
+        "23": 1453,
+        "24": 4907,
+        "25": 543,
+        "26": 1816,
+        "27": 153,
         "28": 486,
         "29": 5,
-        "30": 2162,
-        "31": 980,
-        "32": 2072,
-        "33": 2011,
+        "30": 2073,
+        "31": 977,
+        "32": 2060,
+        "33": 2009,
         "34": 104,
-        "35": 303,
-        "36": 1842,
-        "37": 1851,
+        "35": 289,
+        "36": 1841,
+        "37": 1850,
         "38": 258,
-        "39": 12549,
-        "40": 1609,
-        "41": 2359,
-        "42": 2793,
-        "43": 519,
-        "44": 918,
-        "45": 75,
-        "46": 7561,
-        "47": 4775,
-        "48": 659,
-        "49": 1,
-        "50": 10399,
+        "39": 12501,
+        "40": 1574,
+        "41": 2353,
+        "42": 2763,
+        "43": 517,
+        "44": 914,
+        "45": 74,
+        "46": 7554,
+        "47": 4641,
+        "48": 672,
+        "50": 10348,
         "51": 81,
         "52": 654,
-        "53": 696,
+        "53": 692,
         "54": 1559,
-        "56": 53,
+        "56": 33,
         "57": 100,
-        "58": 112,
-        "59": 1,
+        "58": 117,
+        "59": 2,
         "60": 4,
-        "62": 439,
-        "63": 562,
-        "64": 1830,
-        "67": 284,
-        "68": 105,
-        "69": 55,
+        "61": 2,
+        "62": 434,
+        "63": 561,
+        "64": 1814,
+        "67": 283,
+        "68": 104,
+        "69": 49,
         "70": 167,
-        "71": 8158,
-        "72": 851,
+        "71": 8139,
+        "72": 847,
         "73": 7150,
         "74": 325,
-        "75": 52,
-        "76": 281,
+        "75": 44,
+        "76": 282,
         "77": 1080,
         "78": 2562,
         "79": 132,
@@ -132,140 +132,142 @@
         "81": 36,
         "82": 4,
         "84": 1073,
-        "85": 42,
+        "85": 39,
         "87": 10,
-        "92": 214,
+        "92": 65,
         "94": 574,
         "95": 4,
         "100": 2,
         "104": 2,
         "108": 2,
-        "110": 98,
+        "110": 75,
         "111": 13,
         "112": 465,
         "113": 1,
-        "114": 43,
-        "118": 56,
+        "114": 5,
+        "118": 50,
         "120": 1,
-        "121": 28,
-        "126": 488,
+        "121": 29,
+        "126": 48,
         "128": 235,
         "129": 10,
-        "134": 106,
+        "134": 92,
+        "135": 1,
         "139": 144,
         "146": 66,
-        "152": 13,
+        "152": 12,
         "159": 655,
         "167": 8,
         "177": 1473,
-        "186": 4,
+        "186": 3,
         "201": 23,
         "221": 2,
-        "237": 2,
+        "222": 26,
+        "236": 2,
+        "237": 1,
+        "257": 5,
         "259": 1,
-        "267": 57,
+        "267": 47,
         "273": 1,
         "275": 53,
-        "280": 1258,
+        "280": 1196,
         "282": 9,
         "283": 5,
         "307": 14,
-        "311": 18893,
-        "319": 454,
-        "337": 4,
+        "311": 18884,
+        "319": 84,
+        "337": 2,
         "343": 2,
-        "353": 11,
+        "352": 1,
+        "359": 3,
         "391": 19,
         "400": 3,
         "434": 490,
         "436": 698,
         "527": 6,
         "561": 35,
-        "583": 990,
-        "623": 45,
+        "584": 988,
+        "623": 31,
         "1092": 151,
         "1299": 39,
         "1662": 1,
-        "1674": 1
+        "1674": 1,
+        "3317": 287
       },
       "confidence": {
-        "0.9": 535006
+        "0.9": 535420
       },
       "evidenceClass": {
-        "usage_contextual": 535006
+        "usage_contextual": 535420
       },
       "reasonCode": {
-        "dispatch-on-receiver": 169796,
-        "dispatch-on-parameter": 88621,
-        "bare-name-callee": 175316,
-        "external-member-call": 88227,
+        "dispatch-on-receiver": 170139,
+        "dispatch-on-parameter": 88685,
+        "bare-name-callee": 175317,
+        "external-member-call": 88233,
         "local-callee": 13046
       },
       "targetBinsByReason": {
         "dispatch-on-receiver": {
-          "AMBIGUOUS": 139671,
-          "RESOLVED": 16141,
-          "UNRESOLVED": 13916,
-          "MODULE": 59,
+          "AMBIGUOUS": 139989,
+          "RESOLVED": 16135,
+          "UNRESOLVED": 13918,
+          "MODULE": 88,
           "EXTERNAL": 9
         },
         "dispatch-on-parameter": {
-          "RESOLVED": 41154,
-          "AMBIGUOUS": 33773,
+          "RESOLVED": 41155,
+          "AMBIGUOUS": 33836,
           "UNRESOLVED": 13663,
           "MODULE": 31
         },
         "bare-name-callee": {
-          "AMBIGUOUS": 71357,
-          "RESOLVED": 90012,
+          "AMBIGUOUS": 71360,
+          "RESOLVED": 90010,
           "UNRESOLVED": 3281,
           "EXTERNAL": 10473,
           "MODULE": 193
         },
         "external-member-call": {
-          "UNRESOLVED": 31194,
-          "RESOLVED": 16298,
-          "AMBIGUOUS": 40499,
+          "UNRESOLVED": 31196,
+          "RESOLVED": 16299,
+          "AMBIGUOUS": 40502,
           "EXTERNAL": 206,
           "MODULE": 30
         },
         "local-callee": {
-          "UNRESOLVED": 4287,
-          "RESOLVED": 2919,
-          "AMBIGUOUS": 5814,
-          "MODULE": 17,
-          "EXTERNAL": 9
+          "UNRESOLVED": 13046
         }
       },
       "targetBinsByEvidence": {
         "usage_contextual": {
-          "AMBIGUOUS": 291114,
-          "RESOLVED": 166524,
-          "UNRESOLVED": 66341,
-          "EXTERNAL": 10697,
-          "MODULE": 330
+          "AMBIGUOUS": 285687,
+          "RESOLVED": 163599,
+          "UNRESOLVED": 75104,
+          "EXTERNAL": 10688,
+          "MODULE": 342
         }
       },
-      "selfLoop": 6004,
+      "selfLoop": 6329,
       "emptyEndpoints": 0,
       "unresolvedTargetNames": {
         "to_global_id": 18420,
-        "get": 16303,
+        "get": 16296,
         "assertEqual": 12837,
-        "append": 9375,
+        "append": 9369,
         "post_graphql": 7880,
-        "add": 7148,
+        "add": 7141,
         "save": 6856,
         "refresh_from_db": 6676,
-        "create": 5842,
-        "join": 5249,
+        "create": 5798,
+        "join": 5248,
         "first": 4499,
         "assert_compile": 4207,
-        "execute": 4169,
+        "execute": 4161,
         "count": 3475,
         "assertIn": 3396,
         "raises": 3376,
-        "query": 3338,
+        "query": 3328,
         "assertTrue": 2968,
         "assertContains": 2848,
         "CharField": 2752,
@@ -278,22 +280,22 @@
         "update": 2063,
         "timedelta": 2004,
         "split": 1990,
-        "items": 1949,
         "order_by": 1943,
+        "items": 1929,
         "where": 1918,
         "assertIsInstance": 1790,
         "strip": 1767,
         "ValueError": 1732,
-        "loads": 1660,
         "values_list": 1632,
+        "loads": 1626,
         "bulk_create": 1590,
         "AddField": 1584,
-        "dumps": 1580
+        "startswith": 1566
       },
       "unresolvedClass": {
-        "declared-dynamic": 27579,
-        "declared-external": 31194,
-        "declared-local": 4287,
+        "declared-dynamic": 27581,
+        "declared-external": 31196,
+        "declared-local": 13046,
         "not-bound-in-file": 55,
         "builtin": 3053,
         "star-import-external": 173
@@ -315,11 +317,11 @@
         "libxslt/doc/apibuild.py error -> exit",
         "libxslt/python/generator.py generator -> getenv",
         "libxslt/python/generator.py getparser -> setContentHandler",
-        "libxslt/python/generator.py __lt__ -> mycmp",
-        "libxslt/python/generator.py __gt__ -> mycmp",
-        "libxslt/python/generator.py __eq__ -> mycmp",
-        "libxslt/python/generator.py __le__ -> mycmp",
-        "libxslt/python/generator.py __ge__ -> mycmp"
+        "libxslt/python/generator.py __lt__ -> __lt__\u0000mycmp",
+        "libxslt/python/generator.py __gt__ -> __gt__\u0000mycmp",
+        "libxslt/python/generator.py __eq__ -> __eq__\u0000mycmp",
+        "libxslt/python/generator.py __le__ -> __le__\u0000mycmp",
+        "libxslt/python/generator.py __ge__ -> __ge__\u0000mycmp"
       ],
       "ambiguousTargets": [
         "libxslt/doc/apibuild.py escape -> replace (16 declarations)",
@@ -333,7 +335,7 @@
       "placeholderInSource": []
     },
     "uses": {
-      "count": 389972,
+      "count": 389979,
       "files": 500,
       "fileSample": [
         "libxslt/doc/apibuild.py",
@@ -352,39 +354,39 @@
       "fileScope": {
         "source": {
           "AMBIGUOUS": 54344,
-          "RESOLVED": 332263,
+          "RESOLVED": 332270,
           "MODULE": 3365
         },
         "target": {
           "AMBIGUOUS": 44372,
           "RESOLVED": 52689,
-          "UNRESOLVED": 288713,
-          "EXTERNAL": 3453,
+          "UNRESOLVED": 288716,
+          "EXTERNAL": 3457,
           "MODULE": 745
         }
       },
       "projectScope": {
         "source": {
-          "AMBIGUOUS": 133905,
+          "AMBIGUOUS": 133912,
           "RESOLVED": 252702,
           "MODULE": 3365
         },
         "target": {
-          "AMBIGUOUS": 321249,
+          "AMBIGUOUS": 321261,
           "RESOLVED": 46923,
-          "UNRESOLVED": 20901,
+          "UNRESOLVED": 20896,
           "EXTERNAL": 154,
           "MODULE": 745
         }
       },
       "ambiguousMultiplicity": {
-        "2": 32415,
-        "3": 17056,
-        "4": 14033,
+        "2": 32420,
+        "3": 17058,
+        "4": 14032,
         "5": 10798,
         "6": 5715,
-        "7": 7570,
-        "8": 8116,
+        "7": 7556,
+        "8": 8130,
         "9": 3729,
         "10": 3464,
         "11": 4379,
@@ -399,10 +401,10 @@
         "20": 7564,
         "21": 5182,
         "22": 1483,
-        "23": 2131,
+        "23": 2133,
         "24": 716,
         "25": 1997,
-        "26": 2258,
+        "26": 2260,
         "27": 1321,
         "28": 102,
         "29": 456,
@@ -414,8 +416,8 @@
         "35": 9651,
         "36": 183,
         "37": 1672,
-        "38": 727,
-        "39": 2058,
+        "38": 761,
+        "39": 2024,
         "40": 347,
         "41": 517,
         "42": 1246,
@@ -475,7 +477,7 @@
         "108": 130,
         "110": 267,
         "111": 623,
-        "112": 4822,
+        "112": 4824,
         "113": 649,
         "114": 69,
         "117": 1,
@@ -508,7 +510,7 @@
         "229": 1,
         "236": 8,
         "237": 649,
-        "256": 74,
+        "255": 74,
         "257": 1,
         "259": 9,
         "261": 2,
@@ -527,7 +529,7 @@
         "338": 57,
         "343": 2,
         "348": 5,
-        "353": 903,
+        "352": 903,
         "370": 128,
         "400": 5186,
         "434": 2,
@@ -546,31 +548,31 @@
         "1674": 64,
         "2005": 11,
         "2253": 14449,
-        "3318": 69
+        "3317": 69
       },
       "confidence": {
-        "0.9": 389972
+        "0.9": 389979
       },
       "evidenceClass": {
-        "usage_contextual": 389972
+        "usage_contextual": 389979
       },
       "reasonCode": {
-        "member-read": 389972
+        "member-read": 389979
       },
       "targetBinsByReason": {
         "member-read": {
-          "AMBIGUOUS": 321249,
+          "AMBIGUOUS": 321261,
           "RESOLVED": 46923,
-          "UNRESOLVED": 20901,
+          "UNRESOLVED": 20896,
           "EXTERNAL": 154,
           "MODULE": 745
         }
       },
       "targetBinsByEvidence": {
         "usage_contextual": {
-          "AMBIGUOUS": 321249,
+          "AMBIGUOUS": 321261,
           "RESOLVED": 46923,
-          "UNRESOLVED": 20901,
+          "UNRESOLVED": 20896,
           "EXTERNAL": 154,
           "MODULE": 745
         }
@@ -585,7 +587,7 @@
         "name": 8128,
         "c": 8065,
         "classes": 4492,
-        "path": 4221,
+        "path": 4223,
         "tables": 4136,
         "user": 3893,
         "slug": 3268,
@@ -620,7 +622,7 @@
         "pos": 852
       },
       "unresolvedClass": {
-        "declared-dynamic": 20901
+        "declared-dynamic": 20896
       },
       "unexplained": 0,
       "unexplainedTargetNames": {},
@@ -657,7 +659,7 @@
       "placeholderInSource": []
     },
     "contains": {
-      "count": 135652,
+      "count": 135658,
       "files": 500,
       "fileSample": [
         "libxslt/doc/apibuild.py",
@@ -675,36 +677,36 @@
       ],
       "fileScope": {
         "source": {
-          "RESOLVED": 122419,
-          "AMBIGUOUS": 12754,
+          "RESOLVED": 122436,
+          "AMBIGUOUS": 12743,
           "MODULE": 479
         },
         "target": {
-          "AMBIGUOUS": 51980,
-          "RESOLVED": 83446,
+          "AMBIGUOUS": 51979,
+          "RESOLVED": 83453,
           "MODULE": 226
         }
       },
       "projectScope": {
         "source": {
-          "AMBIGUOUS": 43479,
-          "RESOLVED": 91694,
+          "AMBIGUOUS": 43473,
+          "RESOLVED": 91706,
           "MODULE": 479
         },
         "target": {
-          "AMBIGUOUS": 97809,
-          "RESOLVED": 37617,
+          "AMBIGUOUS": 97808,
+          "RESOLVED": 37624,
           "MODULE": 226
         }
       },
       "ambiguousMultiplicity": {
-        "2": 12272,
-        "3": 5956,
-        "4": 4387,
-        "5": 3089,
-        "6": 2542,
-        "7": 1992,
-        "8": 1771,
+        "2": 12273,
+        "3": 5958,
+        "4": 4385,
+        "5": 3086,
+        "6": 2545,
+        "7": 1986,
+        "8": 1777,
         "9": 1265,
         "10": 1256,
         "11": 1060,
@@ -716,8 +718,8 @@
         "17": 745,
         "18": 632,
         "19": 572,
-        "20": 486,
-        "21": 578,
+        "20": 505,
+        "21": 558,
         "22": 532,
         "23": 524,
         "24": 512,
@@ -734,8 +736,8 @@
         "35": 204,
         "36": 176,
         "37": 464,
-        "38": 224,
-        "39": 367,
+        "38": 261,
+        "39": 330,
         "40": 312,
         "41": 394,
         "42": 450,
@@ -839,8 +841,8 @@
         "229": 229,
         "233": 233,
         "236": 236,
-        "237": 211,
-        "256": 255,
+        "237": 213,
+        "255": 254,
         "257": 257,
         "259": 258,
         "261": 261,
@@ -864,7 +866,7 @@
         "338": 5,
         "343": 343,
         "348": 348,
-        "353": 337,
+        "352": 336,
         "359": 359,
         "370": 12,
         "391": 391,
@@ -876,7 +878,7 @@
         "538": 538,
         "561": 520,
         "575": 574,
-        "583": 3,
+        "584": 3,
         "623": 622,
         "626": 13,
         "706": 706,
@@ -889,30 +891,30 @@
         "1674": 1673,
         "2005": 2005,
         "2253": 2252,
-        "3318": 3205
+        "3317": 3204
       },
       "confidence": {
-        "1": 135652
+        "1": 135658
       },
       "evidenceClass": {
-        "structural": 135652
+        "structural": 135658
       },
       "reasonCode": {},
       "targetBinsByReason": {
         "none": {
-          "AMBIGUOUS": 97809,
-          "RESOLVED": 37617,
+          "AMBIGUOUS": 97808,
+          "RESOLVED": 37624,
           "MODULE": 226
         }
       },
       "targetBinsByEvidence": {
         "structural": {
-          "AMBIGUOUS": 97809,
-          "RESOLVED": 37617,
+          "AMBIGUOUS": 97808,
+          "RESOLVED": 37624,
           "MODULE": 226
         }
       },
-      "selfLoop": 0,
+      "selfLoop": 3,
       "emptyEndpoints": 0,
       "unresolvedTargetNames": {},
       "unresolvedClass": {},
@@ -929,7 +931,7 @@
       ],
       "unresolvedProjectTargets": [],
       "ambiguousTargets": [
-        "libxslt/doc/apibuild.py identifier -> __init__ (3318 declarations)",
+        "libxslt/doc/apibuild.py identifier -> __init__ (3317 declarations)",
         "libxslt/doc/apibuild.py identifier -> name (1299 declarations)",
         "libxslt/doc/apibuild.py identifier -> header (13 declarations)",
         "libxslt/doc/apibuild.py identifier -> module (68 declarations)",
@@ -940,7 +942,7 @@
       "placeholderInSource": []
     },
     "imports": {
-      "count": 97112,
+      "count": 99825,
       "files": 500,
       "fileSample": [
         "libxslt/doc/apibuild.py",
@@ -958,11 +960,11 @@
       ],
       "fileScope": {
         "source": {
-          "MODULE": 97112
+          "MODULE": 99825
         },
         "target": {
-          "MODULE_ITEM": 23320,
-          "EXTERNAL": 73560,
+          "MODULE_ITEM": 23506,
+          "EXTERNAL": 76087,
           "RESOLVED": 180,
           "AMBIGUOUS": 26,
           "MODULE": 26
@@ -970,11 +972,11 @@
       },
       "projectScope": {
         "source": {
-          "MODULE": 97112
+          "MODULE": 99825
         },
         "target": {
-          "MODULE_ITEM": 23320,
-          "EXTERNAL": 37710,
+          "MODULE_ITEM": 23506,
+          "EXTERNAL": 40237,
           "RESOLVED": 25228,
           "AMBIGUOUS": 10828,
           "MODULE": 26
@@ -1057,16 +1059,16 @@
         "319": 208
       },
       "confidence": {
-        "1": 97112
+        "1": 99825
       },
       "evidenceClass": {
-        "import_based": 97112
+        "import_based": 99825
       },
       "reasonCode": {},
       "targetBinsByReason": {
         "none": {
-          "MODULE_ITEM": 23320,
-          "EXTERNAL": 37710,
+          "MODULE_ITEM": 23506,
+          "EXTERNAL": 40237,
           "RESOLVED": 25228,
           "AMBIGUOUS": 10828,
           "MODULE": 26
@@ -1074,8 +1076,8 @@
       },
       "targetBinsByEvidence": {
         "import_based": {
-          "MODULE_ITEM": 23320,
-          "EXTERNAL": 37710,
+          "MODULE_ITEM": 23506,
+          "EXTERNAL": 40237,
           "RESOLVED": 25228,
           "AMBIGUOUS": 10828,
           "MODULE": 26
@@ -1134,8 +1136,8 @@
         "target": {
           "EXTERNAL": 39729,
           "UNRESOLVED": 13125,
-          "RESOLVED": 8839,
-          "AMBIGUOUS": 222,
+          "RESOLVED": 8840,
+          "AMBIGUOUS": 221,
           "MODULE": 40
         }
       },
@@ -1155,8 +1157,8 @@
       },
       "ambiguousMultiplicity": {
         "2": 8363,
-        "3": 2093,
-        "4": 4721,
+        "3": 2094,
+        "4": 4720,
         "5": 499,
         "6": 3745,
         "7": 250,
@@ -1183,7 +1185,7 @@
         "32": 1,
         "35": 93,
         "37": 25,
-        "39": 313,
+        "38": 313,
         "40": 2,
         "42": 1,
         "45": 3,
@@ -1225,7 +1227,7 @@
         "319": 249,
         "334": 1,
         "338": 14,
-        "353": 1,
+        "352": 1,
         "370": 18,
         "575": 383,
         "623": 5,
@@ -1523,7 +1525,7 @@
       "placeholderInSource": []
     },
     "extends": {
-      "count": 20954,
+      "count": 22803,
       "files": 500,
       "fileSample": [
         "libxslt/python/generator.py",
@@ -1541,67 +1543,66 @@
       ],
       "fileScope": {
         "source": {
-          "RESOLVED": 17251,
-          "AMBIGUOUS": 3680,
+          "RESOLVED": 19041,
+          "AMBIGUOUS": 3739,
           "MODULE": 23
         },
         "target": {
-          "UNRESOLVED": 5730,
-          "EXTERNAL": 9091,
-          "RESOLVED": 4704,
-          "AMBIGUOUS": 1428,
+          "UNRESOLVED": 5704,
+          "EXTERNAL": 9090,
+          "RESOLVED": 6518,
+          "AMBIGUOUS": 1490,
           "MODULE": 1
         }
       },
       "projectScope": {
         "source": {
-          "RESOLVED": 13407,
-          "AMBIGUOUS": 7524,
+          "RESOLVED": 13405,
+          "AMBIGUOUS": 9375,
           "MODULE": 23
         },
         "target": {
-          "UNRESOLVED": 411,
-          "AMBIGUOUS": 8395,
-          "RESOLVED": 11469,
+          "UNRESOLVED": 400,
+          "AMBIGUOUS": 10251,
+          "RESOLVED": 11473,
           "EXTERNAL": 678,
           "MODULE": 1
         }
       },
       "ambiguousMultiplicity": {
-        "2": 1434,
-        "3": 898,
-        "4": 361,
-        "5": 958,
-        "6": 1511,
-        "7": 169,
-        "8": 103,
-        "9": 33,
-        "10": 11,
+        "2": 1455,
+        "3": 907,
+        "4": 366,
+        "5": 974,
+        "6": 1522,
+        "7": 170,
+        "8": 109,
+        "9": 35,
+        "10": 12,
         "11": 5,
         "12": 19,
         "13": 128,
-        "14": 201,
+        "14": 244,
         "15": 36,
-        "16": 9,
+        "16": 20,
         "17": 15,
         "18": 6,
         "19": 4,
         "20": 8,
         "21": 1,
         "22": 6,
-        "23": 5,
-        "24": 34,
+        "23": 8,
+        "24": 54,
         "31": 1,
         "32": 36,
         "34": 3,
         "35": 77,
-        "38": 5,
-        "39": 4,
+        "38": 9,
         "40": 1,
         "49": 2,
         "55": 73,
         "56": 3,
-        "63": 333,
+        "63": 332,
         "69": 3,
         "72": 28,
         "76": 90,
@@ -1612,56 +1613,59 @@
         "104": 6,
         "118": 10,
         "120": 56,
-        "126": 8,
+        "126": 9,
         "146": 2,
         "273": 51,
         "275": 1151,
         "319": 40,
+        "334": 6,
         "338": 25,
         "370": 60,
         "575": 30,
-        "626": 161
+        "626": 161,
+        "1662": 1662,
+        "1666": 39
       },
       "confidence": {
-        "1": 20954
+        "1": 22803
       },
       "evidenceClass": {
-        "structural": 20954
+        "structural": 22803
       },
       "reasonCode": {
-        "local-binding-target": 2387
+        "local-binding-target": 2392
       },
       "targetBinsByReason": {
         "none": {
-          "UNRESOLVED": 396,
-          "AMBIGUOUS": 6139,
-          "RESOLVED": 11353,
+          "UNRESOLVED": 385,
+          "AMBIGUOUS": 7991,
+          "RESOLVED": 11356,
           "EXTERNAL": 678,
           "MODULE": 1
         },
         "local-binding-target": {
-          "AMBIGUOUS": 2256,
-          "RESOLVED": 116,
+          "AMBIGUOUS": 2260,
+          "RESOLVED": 117,
           "UNRESOLVED": 15
         }
       },
       "targetBinsByEvidence": {
         "structural": {
-          "UNRESOLVED": 411,
-          "AMBIGUOUS": 8395,
-          "RESOLVED": 11469,
+          "UNRESOLVED": 400,
+          "AMBIGUOUS": 10251,
+          "RESOLVED": 11473,
           "EXTERNAL": 678,
           "MODULE": 1
         }
       },
-      "selfLoop": 0,
+      "selfLoop": 1880,
       "emptyEndpoints": 0,
       "unresolvedTargetNames": {
         "TestBase": 663,
         "TestCase": 509,
         "MappedTest": 370,
         "Base": 354,
-        "object": 333,
+        "object": 332,
         "Comparable": 242,
         "Basic": 214,
         "TablesTest": 197,
@@ -1688,7 +1692,6 @@
         "FilterSet": 32,
         "RuntimeError": 30,
         "Events": 30,
-        "Protocol": 28,
         "base": 28,
         "type": 25,
         "Indexed": 24,
@@ -1696,10 +1699,11 @@
         "Union": 22,
         "Interface": 20,
         "ORMTest": 19,
-        "Command": 17
+        "Command": 17,
+        "IntEnum": 16
       },
       "unresolvedClass": {
-        "qualified-external": 324,
+        "qualified-external": 313,
         "builtin": 72,
         "declared-local": 15
       },
@@ -1738,72 +1742,75 @@
       "placeholderInSource": []
     },
     "implements": {
-      "count": 333,
-      "files": 97,
+      "count": 363,
+      "files": 113,
       "fileSample": [
         "requests/src/requests/_types.py",
         "requests/src/requests/cookies.py",
         "ansible/hacking/create-bulk-issues.py",
+        "ansible/lib/ansible/_internal/_collection_proxy.py",
+        "ansible/lib/ansible/_internal/_json/__init__.py",
+        "ansible/lib/ansible/_internal/_ssh/_ssh_agent.py",
         "ansible/lib/ansible/_internal/_templating/_jinja_common.py",
+        "ansible/lib/ansible/_internal/_templating/_jinja_plugins.py",
         "ansible/lib/ansible/_internal/_templating/_marker_behaviors.py",
         "ansible/lib/ansible/_internal/_yaml/_constructor.py",
         "ansible/lib/ansible/_internal/_yaml/_dumper.py",
-        "ansible/lib/ansible/cli/__init__.py",
-        "ansible/lib/ansible/module_utils/_internal/_datatag/__init__.py",
-        "ansible/lib/ansible/module_utils/_internal/_patches/__init__.py",
-        "ansible/lib/ansible/module_utils/facts/packages.py",
-        "ansible/lib/ansible/plugins/__init__.py"
+        "ansible/lib/ansible/cli/__init__.py"
       ],
       "fileScope": {
         "source": {
-          "RESOLVED": 324,
-          "AMBIGUOUS": 9
+          "RESOLVED": 352,
+          "AMBIGUOUS": 11
         },
         "target": {
-          "EXTERNAL": 126,
-          "RESOLVED": 189,
-          "UNRESOLVED": 18
+          "EXTERNAL": 127,
+          "RESOLVED": 193,
+          "UNRESOLVED": 43
         }
       },
       "projectScope": {
         "source": {
-          "RESOLVED": 309,
-          "AMBIGUOUS": 24
+          "RESOLVED": 326,
+          "AMBIGUOUS": 37
         },
         "target": {
           "EXTERNAL": 104,
-          "RESOLVED": 202,
-          "AMBIGUOUS": 27
+          "RESOLVED": 213,
+          "AMBIGUOUS": 35,
+          "UNRESOLVED": 11
         }
       },
       "ambiguousMultiplicity": {
-        "2": 5,
-        "3": 8,
+        "2": 6,
+        "3": 14,
         "4": 7,
+        "5": 1,
         "6": 4,
         "23": 3
       },
       "confidence": {
-        "1": 330,
+        "1": 360,
         "0.9": 3
       },
       "evidenceClass": {
-        "structural": 330,
+        "structural": 360,
         "usage_contextual": 3
       },
       "reasonCode": {
-        "stdlib-interface-marker": 141,
-        "in-file-interface-base": 189,
+        "stdlib-interface-marker": 169,
+        "in-file-interface-base": 191,
         "virtual-registration": 3
       },
       "targetBinsByReason": {
         "stdlib-interface-marker": {
           "EXTERNAL": 104,
-          "RESOLVED": 31,
-          "AMBIGUOUS": 6
+          "RESOLVED": 40,
+          "AMBIGUOUS": 14,
+          "UNRESOLVED": 11
         },
         "in-file-interface-base": {
-          "RESOLVED": 170,
+          "RESOLVED": 172,
           "AMBIGUOUS": 19
         },
         "virtual-registration": {
@@ -1814,8 +1821,9 @@
       "targetBinsByEvidence": {
         "structural": {
           "EXTERNAL": 104,
-          "RESOLVED": 201,
-          "AMBIGUOUS": 25
+          "RESOLVED": 212,
+          "AMBIGUOUS": 33,
+          "UNRESOLVED": 11
         },
         "usage_contextual": {
           "AMBIGUOUS": 2,
@@ -1825,11 +1833,18 @@
       "selfLoop": 0,
       "emptyEndpoints": 0,
       "unresolvedTargetNames": {
+        "Protocol": 22,
+        "Sequence": 12,
+        "Mapping": 9,
         "ABC": 7,
-        "Sequence": 7,
-        "Mapping": 4
+        "MutableMapping": 1,
+        "Collection": 1,
+        "MutableSet": 1,
+        "Set": 1
       },
-      "unresolvedClass": {},
+      "unresolvedClass": {
+        "qualified-external": 11
+      },
       "unexplained": 0,
       "unexplainedTargetNames": {},
       "unexplainedExamples": [],
@@ -1839,22 +1854,33 @@
         "RequestsCookieJar -> MutableMapping",
         "DeprecatedConfig -> Deprecation",
         "UpdateBundled -> Deprecation",
-        "CapturedExceptionMarker -> ExceptionMarker"
+        "SequenceProxy -> Sequence"
       ],
-      "unresolvedProjectTargets": [],
+      "unresolvedProjectTargets": [
+        "ansible/lib/ansible/_internal/_json/__init__.py HasCurrent -> Protocol",
+        "ansible/lib/ansible/_internal/_ssh/_ssh_agent.py SupportsToBlob -> Protocol",
+        "ansible/lib/ansible/_internal/_ssh/_ssh_agent.py SupportsFromBlob -> Protocol",
+        "ansible/lib/ansible/config/manager.py _EncryptedStringProtocol -> Protocol",
+        "ansible/lib/ansible/executor/module_common.py _GetCommandArgs -> Protocol",
+        "ansible/lib/ansible/executor/module_common.py _ProcessResult -> Protocol",
+        "ansible/lib/ansible/module_utils/_internal/_patches/__init__.py PatchedTarget -> Protocol",
+        "ansible/lib/ansible/module_utils/_internal/_plugin_info.py HasPluginInfo -> Protocol",
+        "ansible/lib/ansible/plugins/__init__.py _ConfigurablePlugin -> Protocol",
+        "ansible/lib/ansible/utils/collection_loader/__init__.py _EncryptedStringProtocol -> Protocol"
+      ],
       "ambiguousTargets": [
+        "ansible/lib/ansible/_internal/_collection_proxy.py SequenceProxy -> Sequence (3 declarations)",
+        "ansible/lib/ansible/module_utils/_internal/_datatag/__init__.py CollectionWithMro -> Collection (5 declarations)",
+        "ansible/lib/ansible/module_utils/common/collections.py ImmutableDict -> Hashable (2 declarations)",
         "ansible/lib/ansible/utils/_junit_xml.py TestFailure -> TestResult (6 declarations)",
         "ansible/lib/ansible/utils/_junit_xml.py TestError -> TestResult (6 declarations)",
-        "ansible/test/lib/ansible_test/_internal/cli/argparsing/parsers.py DynamicChoicesParser -> Parser (4 declarations)",
-        "ansible/test/lib/ansible_test/_internal/cli/argparsing/parsers.py FileParser -> Parser (4 declarations)",
-        "ansible/test/lib/ansible_test/_internal/cli/argparsing/parsers.py AbsolutePathParser -> Parser (4 declarations)",
-        "ansible/test/lib/ansible_test/_internal/cli/argparsing/parsers.py NamespaceParser -> Parser (4 declarations)"
+        "ansible/test/lib/ansible_test/_internal/cli/argparsing/parsers.py DynamicChoicesParser -> Parser (4 declarations)"
       ],
       "r7": [],
       "placeholderInSource": []
     },
     "overrides": {
-      "count": 33492,
+      "count": 33483,
       "files": 500,
       "fileSample": [
         "libxslt/python/generator.py",
@@ -1872,269 +1898,231 @@
       ],
       "fileScope": {
         "source": {
-          "RESOLVED": 33492
+          "RESOLVED": 33483
         },
         "target": {
-          "UNRESOLVED": 30364,
-          "RESOLVED": 3015,
-          "EXTERNAL": 113
+          "AMBIGUOUS": 9981,
+          "RESOLVED": 23420,
+          "MODULE": 82
         }
       },
       "projectScope": {
         "source": {
-          "RESOLVED": 33492
+          "RESOLVED": 33483
         },
         "target": {
-          "AMBIGUOUS": 14494,
-          "RESOLVED": 6793,
-          "VIA_LEAF": 12139,
-          "EXTERNAL": 66
+          "AMBIGUOUS": 21262,
+          "RESOLVED": 12139,
+          "MODULE": 82
         }
       },
       "ambiguousMultiplicity": {
-        "2": 2855,
-        "3": 1156,
-        "4": 920,
-        "5": 608,
-        "6": 490,
-        "7": 306,
-        "8": 365,
-        "9": 216,
-        "10": 230,
-        "11": 160,
-        "12": 154,
-        "13": 142,
-        "14": 103,
-        "15": 159,
-        "16": 62,
-        "17": 84,
-        "18": 89,
-        "19": 95,
-        "20": 93,
-        "21": 108,
-        "22": 115,
-        "23": 109,
-        "24": 54,
-        "25": 50,
-        "26": 107,
-        "27": 76,
-        "28": 35,
+        "2": 3388,
+        "3": 1669,
+        "4": 1279,
+        "5": 898,
+        "6": 779,
+        "7": 492,
+        "8": 548,
+        "9": 286,
+        "10": 359,
+        "11": 270,
+        "12": 282,
+        "13": 211,
+        "14": 147,
+        "15": 241,
+        "16": 151,
+        "17": 175,
+        "18": 153,
+        "19": 176,
+        "20": 141,
+        "21": 149,
+        "22": 156,
+        "23": 144,
+        "24": 96,
+        "25": 119,
+        "26": 166,
+        "27": 89,
+        "28": 50,
         "29": 3,
-        "30": 38,
-        "31": 40,
-        "32": 45,
-        "33": 52,
-        "34": 49,
-        "35": 3,
-        "36": 40,
-        "37": 35,
-        "38": 40,
-        "39": 82,
-        "40": 31,
-        "41": 83,
-        "42": 137,
-        "43": 18,
-        "44": 23,
-        "45": 14,
-        "46": 20,
-        "47": 9,
-        "48": 79,
-        "49": 20,
-        "50": 23,
-        "51": 23,
+        "30": 48,
+        "31": 68,
+        "32": 66,
+        "33": 80,
+        "34": 93,
+        "35": 25,
+        "36": 64,
+        "37": 69,
+        "38": 60,
+        "39": 116,
+        "40": 40,
+        "41": 104,
+        "42": 145,
+        "43": 50,
+        "44": 74,
+        "45": 44,
+        "46": 28,
+        "47": 27,
+        "48": 94,
+        "49": 24,
+        "50": 51,
+        "51": 57,
         "52": 4,
-        "53": 31,
-        "54": 37,
+        "53": 53,
+        "54": 54,
         "56": 2,
-        "57": 3,
-        "58": 32,
-        "59": 9,
-        "61": 4,
-        "62": 7,
-        "63": 24,
-        "64": 12,
-        "67": 40,
-        "68": 1,
-        "69": 9,
-        "70": 4,
-        "71": 52,
-        "72": 29,
-        "73": 53,
-        "74": 8,
+        "57": 29,
+        "58": 66,
+        "59": 12,
+        "61": 7,
+        "62": 32,
+        "63": 32,
+        "64": 13,
+        "67": 98,
+        "68": 21,
+        "69": 23,
+        "70": 71,
+        "71": 82,
+        "72": 48,
+        "73": 116,
+        "74": 10,
         "75": 1,
-        "76": 52,
-        "77": 45,
-        "78": 29,
-        "79": 18,
-        "80": 13,
-        "81": 26,
+        "76": 56,
+        "77": 47,
+        "78": 32,
+        "79": 22,
+        "80": 41,
+        "81": 28,
         "83": 2,
-        "84": 21,
-        "85": 23,
-        "86": 30,
-        "87": 5,
-        "92": 72,
-        "94": 5,
-        "95": 2,
+        "84": 47,
+        "85": 26,
+        "86": 50,
+        "87": 51,
+        "92": 78,
+        "94": 9,
+        "95": 3,
         "99": 1,
         "100": 1,
         "106": 96,
-        "111": 1,
-        "112": 29,
+        "110": 5,
+        "111": 2,
+        "112": 107,
         "113": 2,
+        "114": 58,
         "115": 4,
-        "118": 6,
+        "118": 7,
         "121": 24,
         "128": 30,
-        "129": 6,
+        "129": 9,
         "130": 2,
-        "134": 1,
-        "135": 54,
-        "137": 38,
-        "139": 48,
+        "134": 7,
+        "135": 58,
+        "137": 44,
+        "139": 102,
         "159": 4,
-        "167": 1,
-        "177": 80,
+        "167": 4,
+        "177": 140,
         "186": 33,
-        "201": 1,
-        "221": 41,
-        "222": 64,
-        "236": 95,
-        "256": 3,
-        "257": 108,
-        "259": 1,
+        "201": 199,
+        "221": 49,
+        "222": 68,
+        "236": 128,
+        "255": 3,
+        "257": 120,
+        "259": 2,
         "267": 29,
-        "275": 63,
-        "280": 11,
+        "275": 272,
+        "280": 186,
         "282": 281,
         "283": 282,
         "290": 5,
+        "300": 1,
         "307": 305,
-        "311": 172,
+        "311": 249,
         "317": 1,
-        "343": 47,
-        "359": 103,
-        "391": 22,
+        "343": 53,
+        "352": 1,
+        "359": 140,
+        "391": 36,
         "400": 2,
-        "434": 282,
+        "434": 283,
         "436": 281,
-        "527": 67,
-        "536": 3,
-        "561": 2,
-        "575": 5,
-        "583": 1,
-        "623": 1,
+        "527": 72,
+        "536": 8,
+        "561": 3,
+        "575": 13,
+        "584": 1,
+        "623": 3,
         "706": 6,
-        "999": 38,
-        "1092": 583,
-        "1299": 15,
+        "999": 41,
+        "1092": 682,
+        "1299": 34,
         "2005": 8,
         "2253": 3,
-        "3318": 549
+        "3317": 1362
       },
       "confidence": {
-        "0.95": 3176,
-        "0.5": 30316
+        "0.95": 3162,
+        "0.5": 30321
       },
       "evidenceClass": {
-        "structural": 3176,
-        "inferred": 30316
+        "structural": 3162,
+        "inferred": 30321
       },
       "reasonCode": {
-        "object-init-universal": 161,
-        "first-parent-guess": 30316,
-        "mro-base-declares-method": 3015
+        "object-init-universal": 160,
+        "first-parent-guess": 30321,
+        "mro-base-declares-method": 3002
       },
       "targetBinsByReason": {
         "object-init-universal": {
-          "AMBIGUOUS": 161
+          "AMBIGUOUS": 155,
+          "MODULE": 5
         },
         "first-parent-guess": {
-          "AMBIGUOUS": 14333,
-          "VIA_LEAF": 12139,
-          "EXTERNAL": 66,
-          "RESOLVED": 3778
+          "AMBIGUOUS": 18129,
+          "RESOLVED": 12139,
+          "MODULE": 53
         },
         "mro-base-declares-method": {
-          "RESOLVED": 3015
+          "AMBIGUOUS": 2978,
+          "MODULE": 24
         }
       },
       "targetBinsByEvidence": {
         "structural": {
-          "AMBIGUOUS": 161,
-          "RESOLVED": 3015
+          "AMBIGUOUS": 3133,
+          "MODULE": 29
         },
         "inferred": {
-          "AMBIGUOUS": 14333,
-          "VIA_LEAF": 12139,
-          "EXTERNAL": 66,
-          "RESOLVED": 3778
+          "AMBIGUOUS": 18129,
+          "RESOLVED": 12139,
+          "MODULE": 53
         }
       },
       "selfLoop": 0,
       "emptyEndpoints": 0,
-      "unresolvedTargetNames": {
-        "__init__": 972,
-        "setUp": 596,
-        "from_json": 305,
-        "to_dict": 282,
-        "to_str": 282,
-        "to_json": 281,
-        "from_dict": 281,
-        "perform_mutation": 265,
-        "get": 241,
-        "batch_load": 198,
-        "run": 166,
-        "post": 137,
-        "__str__": 109,
-        "__call__": 109,
-        "__repr__": 107,
-        "test_simple": 96,
-        "get_context_data": 85,
-        "setUpTestData": 70,
-        "define_tables": 67,
-        "clean_input": 67,
-        "__eq__": 66,
-        "__getitem__": 57,
-        "post_save_action": 57,
-        "__new__": 51,
-        "execute": 50,
-        "get_response": 48,
-        "setup_classes": 47,
-        "save": 46,
-        "is_shown": 44,
-        "setup_mappers": 43,
-        "getname": 43,
-        "close": 42,
-        "__iter__": 41,
-        "description": 39,
-        "enter": 39,
-        "__get__": 38,
-        "setup": 37,
-        "leave": 37,
-        "parse": 36,
-        "clean": 35
-      },
+      "unresolvedTargetNames": {},
       "unresolvedClass": {},
       "unexplained": 0,
       "unexplainedTargetNames": {},
       "unexplainedExamples": [],
       "examples": [
-        "K.__init__ -> object.__init__",
-        "K.__lt__ -> object.__lt__",
-        "K.__gt__ -> object.__gt__",
-        "K.__eq__ -> object.__eq__",
-        "K.__le__ -> object.__le__",
-        "K.__ge__ -> object.__ge__"
+        "K.__init__ -> __init__",
+        "K.__lt__ -> __lt__",
+        "K.__gt__ -> __gt__",
+        "K.__eq__ -> __eq__",
+        "K.__le__ -> __le__",
+        "K.__ge__ -> __ge__"
       ],
       "unresolvedProjectTargets": [],
       "ambiguousTargets": [
-        "libxslt/python/generator.py K.__init__ -> object.__init__ (3318 declarations)",
-        "libxslt/python/generator.py K.__lt__ -> object.__lt__ (45 declarations)",
-        "libxslt/python/generator.py K.__gt__ -> object.__gt__ (27 declarations)",
-        "libxslt/python/generator.py K.__eq__ -> object.__eq__ (222 declarations)",
-        "libxslt/python/generator.py K.__le__ -> object.__le__ (23 declarations)",
-        "libxslt/python/generator.py K.__ge__ -> object.__ge__ (22 declarations)"
+        "libxslt/python/generator.py K.__init__ -> __init__ (3317 declarations)",
+        "libxslt/python/generator.py K.__lt__ -> __lt__ (45 declarations)",
+        "libxslt/python/generator.py K.__gt__ -> __gt__ (27 declarations)",
+        "libxslt/python/generator.py K.__eq__ -> __eq__ (222 declarations)",
+        "libxslt/python/generator.py K.__le__ -> __le__ (23 declarations)",
+        "libxslt/python/generator.py K.__ge__ -> __ge__ (22 declarations)"
       ],
       "r7": [],
       "placeholderInSource": []
@@ -2274,6 +2262,204 @@
         "requests/tests/test_requests.py test_POSTBIN_SEEKED_OBJECT_WITH_NO_ITER -> TestStream (2 declarations)",
         "requests/tests/test_requests.py test_post_with_custom_mapping -> CustomMapping (4 declarations)",
         "requests/tests/test_requests.py test_header_with_subclass_types -> MyString (18 declarations)"
+      ],
+      "r7": [],
+      "placeholderInSource": []
+    },
+    "decorates": {
+      "count": 32257,
+      "files": 500,
+      "fileSample": [
+        "nim/tools/debug/nim-gdb.py",
+        "requests/src/requests/_types.py",
+        "requests/src/requests/auth.py",
+        "requests/src/requests/cookies.py",
+        "requests/src/requests/models.py",
+        "requests/src/requests/structures.py",
+        "requests/src/requests/utils.py",
+        "requests/tests/conftest.py",
+        "requests/tests/test_hooks.py",
+        "requests/tests/test_lowlevel.py",
+        "requests/tests/test_requests.py",
+        "requests/tests/test_structures.py"
+      ],
+      "fileScope": {
+        "source": {
+          "AMBIGUOUS": 4861,
+          "RESOLVED": 27133,
+          "MODULE": 263
+        },
+        "target": {
+          "UNRESOLVED": 23480,
+          "EXTERNAL": 7984,
+          "RESOLVED": 774,
+          "AMBIGUOUS": 19
+        }
+      },
+      "projectScope": {
+        "source": {
+          "AMBIGUOUS": 13309,
+          "RESOLVED": 18685,
+          "MODULE": 263
+        },
+        "target": {
+          "UNRESOLVED": 10680,
+          "AMBIGUOUS": 14108,
+          "EXTERNAL": 3661,
+          "RESOLVED": 1321,
+          "VIA_LEAF": 2487
+        }
+      },
+      "ambiguousMultiplicity": {
+        "2": 963,
+        "3": 878,
+        "4": 455,
+        "5": 1216,
+        "6": 3852,
+        "7": 1727,
+        "8": 123,
+        "9": 113,
+        "10": 4,
+        "11": 17,
+        "12": 222,
+        "13": 22,
+        "14": 13,
+        "15": 3789,
+        "16": 133,
+        "17": 7,
+        "21": 3,
+        "22": 18,
+        "23": 127,
+        "27": 1,
+        "32": 28,
+        "44": 133,
+        "48": 12,
+        "54": 9,
+        "56": 2,
+        "63": 164,
+        "76": 26,
+        "112": 2,
+        "177": 26,
+        "311": 23
+      },
+      "confidence": {
+        "1": 32257
+      },
+      "evidenceClass": {
+        "structural": 32257
+      },
+      "reasonCode": {},
+      "targetBinsByReason": {
+        "none": {
+          "UNRESOLVED": 10680,
+          "AMBIGUOUS": 14108,
+          "EXTERNAL": 3661,
+          "RESOLVED": 1321,
+          "VIA_LEAF": 2487
+        }
+      },
+      "targetBinsByEvidence": {
+        "structural": {
+          "UNRESOLVED": 10680,
+          "AMBIGUOUS": 14108,
+          "EXTERNAL": 3661,
+          "RESOLVED": 1321,
+          "VIA_LEAF": 2487
+        }
+      },
+      "selfLoop": 0,
+      "emptyEndpoints": 0,
+      "unresolvedTargetNames": {
+        "classmethod": 9364,
+        "parametrize": 4844,
+        "staticmethod": 3738,
+        "property": 2013,
+        "fixture": 1724,
+        "complete": 1664,
+        "combinations": 1102,
+        "patch": 1040,
+        "variation": 736,
+        "test_assert_path_exists": 609,
+        "dataclass": 444,
+        "django_db": 410,
+        "e2e": 386,
+        "cfunc": 365,
+        "bashcomp": 310,
+        "count_queries": 308,
+        "test_fail_if_path_exists": 241,
+        "vcr": 210,
+        "abstractmethod": 196,
+        "memoized_property": 162,
+        "object": 154,
+        "contextmanager": 150,
+        "integration": 142,
+        "register": 123,
+        "provide_metadata": 111,
+        "skipif": 104,
+        "skipIf": 102,
+        "task": 101,
+        "setter": 99,
+        "simple_tag": 96,
+        "preload_module": 94,
+        "admin_secret": 94,
+        "cclass": 93,
+        "hge_env": 90,
+        "usefixtures": 87,
+        "cache": 86,
+        "ccall": 73,
+        "only_on": 73,
+        "ro_non_memoized_property": 72,
+        "memoized_attribute": 67
+      },
+      "unresolvedClass": {
+        "builtin": 6551,
+        "qualified-external": 4062,
+        "star-import-external": 2,
+        "UNEXPLAINED": 65
+      },
+      "unexplained": 65,
+      "unexplainedTargetNames": {
+        "simple_tag": 48,
+        "inclusion_tag": 16,
+        "filterwarnings": 1
+      },
+      "unexplainedExamples": [
+        "wagtail/wagtail/admin/templatetags/wagtailadmin_tags.py breadcrumbs -> register.inclusion_tag [none]",
+        "wagtail/wagtail/admin/templatetags/wagtailadmin_tags.py page_breadcrumbs -> register.inclusion_tag [none]",
+        "wagtail/wagtail/admin/templatetags/wagtailadmin_tags.py search_other -> register.inclusion_tag [none]",
+        "wagtail/wagtail/admin/templatetags/wagtailadmin_tags.py page_permissions -> register.simple_tag [none]",
+        "wagtail/wagtail/admin/templatetags/wagtailadmin_tags.py is_page -> register.simple_tag [none]",
+        "wagtail/wagtail/admin/templatetags/wagtailadmin_tags.py admin_edit_url -> register.simple_tag [none]",
+        "wagtail/wagtail/admin/templatetags/wagtailadmin_tags.py admin_url_name -> register.simple_tag [none]",
+        "wagtail/wagtail/admin/templatetags/wagtailadmin_tags.py build_absolute_url -> register.simple_tag [none]"
+      ],
+      "examples": [
+        "invoke_static -> staticmethod",
+        "invoke_static -> staticmethod",
+        "data -> property",
+        "cap -> property",
+        "SupportsRead -> runtime_checkable",
+        "SupportsItems -> runtime_checkable"
+      ],
+      "unresolvedProjectTargets": [
+        "nim/tools/debug/nim-gdb.py invoke_static -> staticmethod",
+        "nim/tools/debug/nim-gdb.py invoke_static -> staticmethod",
+        "requests/src/requests/models.py _encode_params -> staticmethod",
+        "requests/src/requests/models.py _encode_params -> staticmethod",
+        "requests/src/requests/models.py _encode_params -> staticmethod",
+        "requests/src/requests/models.py _encode_params -> staticmethod",
+        "requests/src/requests/models.py _encode_params -> staticmethod",
+        "requests/src/requests/models.py _encode_files -> staticmethod",
+        "requests/src/requests/models.py _get_idna_encoded_host -> staticmethod",
+        "requests/src/requests/utils.py atomic_open -> contextlib.contextmanager"
+      ],
+      "ambiguousTargets": [
+        "nim/tools/debug/nim-gdb.py data -> property (6 declarations)",
+        "nim/tools/debug/nim-gdb.py cap -> property (6 declarations)",
+        "requests/src/requests/cookies.py unverifiable -> property (6 declarations)",
+        "requests/src/requests/cookies.py origin_req_host -> property (6 declarations)",
+        "requests/src/requests/cookies.py host -> property (6 declarations)",
+        "requests/src/requests/models.py path_url -> property (6 declarations)"
       ],
       "r7": [],
       "placeholderInSource": []

@@ -1,0 +1,249 @@
+# PYTHON — FINAL REVIEW (2026-11-27)
+
+Scope: `src/ast/real-python-analyzer.ts`, its decision record, its instruments and its fixtures.
+This is the last review of the lane. Everything below is a measurement with the command that
+produced it; nothing is asserted from a document that is not in this checkout (see §8).
+
+## 1. The population, and why two runs are enough
+
+| | |
+|---|---|
+| corpus root | `/home/ishaq2321/bb_tests/repositories` (199 repositories, 11,312 `.py` files) |
+| admitted | `python py,pyi,pyw` — **11,489 parsed of 11,489 sampled**, 49 repos, 0 parse failures, 0 degraded |
+| excluded | 2,533 tracked-but-absent/unreadable + 1 over the 1 MB cap |
+| arbiter | `script/m14/incoming-gate.ts` (production's resolution rules, modelled; project-scoped) |
+| before | `validation/m14/measurements/python-gate-before-2026-11-27.log` |
+| after | `validation/m14/measurements/python-gate-after-2026-11-27.log` |
+
+Command, identical for both runs:
+
+```
+BB_CORPUS_ROOT=/home/ishaq2321/bb_tests/repositories \
+  bun run script/m14/incoming-gate.ts python py,pyi,pyw 0
+```
+
+The gate's own self-test passed in both runs ("control fired"), and both report `extFAIL 0 ·
+bindFAIL 0 · causeFAIL 0` — no claim anywhere in the lane was refuted by the project.
+
+## 2. Before / after, per label (project scope — the scope production resolves in)
+
+| type | edges | resolved | ambiguous | unresolved | extOK | ext? |
+|---|---|---|---|---|---|---|
+| calls | 535,016 → **535,420** | 190,149 → **190,448** | 161,969 → 161,969 | 99,015 → 99,120 | 54,354 → 54,354 | 16,483 → 16,483 |
+| uses | 389,979 → 389,979 | 132,031 → 132,029 | 187,835 → 187,835 | 49,466 → 49,468 | 16,735 → 16,735 | 3,912 → 3,912 |
+| contains | 135,658 → 135,658 | 135,605 → 135,605 | 0 → 0 | 53 → 53 | — | — |
+| imports | 99,825 → 99,825 | 26,458 → 26,458 | 8,814 → 8,814 | 42,241 → 42,241 | 22,243 → 22,243 | 69 → 69 |
+| references | 61,955 → 61,955 | 26,455 → 26,455 | 5,968 → 5,968 | 2,357 → 2,357 | 20,452 → 20,452 | 6,723 → 6,723 |
+| exports | 3,043 → 3,043 | 2,751 → 2,751 | 279 → 279 | 13 → 13 | — | — |
+| extends | 22,803 → 22,803 | 15,984 → 15,984 | 2,640 → 2,640 | 55 → 55 | 3,815 → 3,815 | 309 → 309 |
+| implements | 363 → 363 | 209 → 209 | 0 → 0 | 3 → 3 | 41 → 41 | 110 → 110 |
+| overrides | 33,483 → 33,483 | 33,483 → 33,483 | 0 → 0 | 0 → 0 | — | — |
+| instantiates | 13,134 → 13,134 | 13,134 → 13,134 | 0 → 0 | 0 → 0 | — | — |
+| decorates | 32,257 → 32,257 | 1,468 → 1,468 | 651 → 651 | 15,317 → 15,317 | 13,678 → 13,678 | 1,143 → 1,143 |
+| **TOTAL** | 1,327,516 → **1,327,920** | 577,727 → **578,024** | 368,156 → 368,156 | 208,520 → 208,627 | 131,318 → 131,318 | 28,749 → 28,749 |
+
+The owner channel, whose rows are the ones this round moved:
+
+```
+before  owner rows 156,264 · resolved 96,404 · declined 59,860 (direct 69,700 · noMember 47,139
+        · inherited 20,695 · chainAmbiguous 9,852 · sameKindDuplicate 6,009 · ownerAmbiguous 2,763)
+after   owner rows 157,111 · resolved 97,144 · declined 59,967 (direct 70,433 · noMember 47,139
+        · inherited 20,695 · chainAmbiguous 9,852 · sameKindDuplicate 6,016 · ownerAmbiguous 2,870)
+```
+
+**Read honestly.** The round adds 404 relationships that did not exist (+2,198 explicit dunder
+call sites were priced; 404 is the subset whose owning class this file can PROVE), converts 732
+owner-carrying rows from a name coincidence to a proven member, and costs 107 rows
+(`ownerAmbiguous` 2,763 → 2,870) where the DECLARING class's name is declared more than once in
+the project, so the store's owner channel declines a name it cannot disambiguate. Ambiguity is
+unchanged. `contains` and `overrides` remain fully resolved; `extFAIL` remains 0.
+
+## 3. The four rules this round added, each priced before it was written
+
+### 3.1 `super().member` carries `metadata.owner` (`ownerEvidence: "super"`)
+
+`super()` is an instruction to continue the MRO after the enclosing class, so the member it names
+is decided by the hierarchy — and in one file that hierarchy is closed. The analyzer publishes the
+first class after the enclosing declaration (base order, depth first, positional like
+`exactBaseKey`) that DECLARES the member.
+
+Price (corpus grep, whole admitted set): **2,807 `super().` sites**, **1,322** of them
+`super().__init__(`, **2,198** explicit dunder-member calls of any spelling. None produced an
+edge before (see 3.2). Of the 2,807, **404** get an owner: the rest name a member of a base this
+file does not declare (Django/SQLAlchemy/`unittest` hierarchies), which is the refusal that keeps
+a wrong owner out of the store.
+
+Refusals: a QUALIFIED base (`unittest.TestCase`) is never walked (another module, unread); a base
+this file does not declare is never walked; a member no in-file class in the chain declares gets
+no owner; `super(C, self)` continues after `C`.
+
+Fixture `python/super-method-owner` (7 rows: four owned, one chained through a base that declares
+nothing, three refusals — including a LOCAL `class TestCase`, which is what makes the
+qualified-base refusal falsifiable rather than vacuous). Mutants
+`round19/super-owner-dropped`, `round19/super-chain-shallow`, `round19/super-qualified-base-walked`
+— all CAUGHT.
+
+### 3.2 An EXPLICIT dunder call is a call where its owner is proven
+
+`if (targetName.startsWith("__") && targetName.endsWith("__")) return` dropped 2,198 explicit
+magic-method calls. Its justification — a dunder is protocol surface invoked BY the interpreter —
+is true of an implicit invocation and false of `super().__init__(a)`, which names a method this
+lane publishes as a symbol. The rule now emits the edge when the owner is proven (the `super()`
+proof names the declaring class; for `self`/`cls` the enclosing declaration or an in-file ancestor
+must carry the method) and keeps the old refusal otherwise. `self.__class__()` is refused
+entirely: `__class__` is interpreter-provided, declared by nothing, and an owner-carrying row for
+it makes the store withdraw the name binding and then decline.
+
+Fixture `python/super-method-owner`; mutant `round19/dunder-callee-filter-restored` — CAUGHT.
+
+### 3.3 An enum member is a VALUE EXPRESSION, not a literal
+
+CPython asked first:
+
+```
+class E(Enum): A = 1; C = ~1; D = "x".upper(); F = len([1,2]); G = 1 + 2
+list(E.__members__)              -> ['A', 'C', 'D', 'F', 'G']
+class F2(Flag): r = 1; w = 2; rw = r | w   -> ['r','w','rw']
+class P(Enum): v = 1; p = property(...); s = staticmethod(...); c = classmethod(...)  -> ['v']
+class Fn(Enum): x = lambda: 1; y = 3      -> ['y']
+```
+
+The lane's old rule was a closed allowlist of LITERAL node types (plus a signed numeric and the
+container spellings), so every COMPUTED value — including `rw = r | w`, the commonest non-literal
+enum value in python — published no member and no `contains` edge. The rule is now the
+interpreter's: any assignment in an enum body is a member unless the name is
+`__dunder__`/`_sunder_` or the value is a DESCRIPTOR or a FUNCTION. The two predicates the old
+rule needed (`signedNumeric`, `literalContainer`) were deleted rather than left reading as if they
+still decided something. The fixture that pinned the WRONG side of this boundary
+(`reserved-endpoint-qualification`'s `inverted`/`negated` forbids) was corrected and now pins both
+halves — computed values ARE members, descriptors are NOT. Mutants
+`round19/enum-value-allowlist-restored`, `round19/enum-descriptor-rule-dropped` — CAUGHT.
+
+### 3.4 A binding in a class HEADER is not a member
+
+Python evaluates a class's base list and decorators in the ENCLOSING scope, so
+`class Aliased(x := make_base())` binds `x` for the module and `Aliased.x` does not resolve. The
+walk enters the class node before it descends the header, so the walrus target was published as a
+class Property with a `contains` edge the source does not support. Found by the lane's own
+independent differential — the one instrument that can see a FABRICATED member. The binding is now
+published where the language puts it (module Variable, or a Property of the enclosing CLASS when
+the class is nested in another class's body; nothing at all inside a function).
+Price: `grep -rnE '^class [A-Za-z_][A-Za-z0-9_]*\([^)]*:='` over the corpus is **0** sites and a
+walrus in a decorator is **0** more, so the fixture is the whole observed population. Mutant
+`round19/class-header-binding-is-a-member` — CAUGHT.
+
+## 4. The independent differential is clean on all eleven types
+
+`script/m14/oracles/python-truth-diff.ts` derives every label from the tree without importing the
+analyzer and compares MEMBERSHIP and MULTIPLICITY. Before this round its own fixture corpus read
+6 MISSING / 9 UNEXPLAINED; it now reads **0 / 0 on all eleven labels**:
+
+| corpus | files | edges agreed | MISSING | UNEXPLAINED | multiplicity |
+|---|---|---|---|---|---|
+| `validation/m14/fixtures/python` | 77 | 964 | **0** | **0** | agrees |
+| `bb_tests/repositories/requests/src` | 19 | 2,433 | **0** | **0** | agrees |
+| `bb_tests/repositories/sqlalchemy/lib/sqlalchemy/orm` | 38 | 21,338 | **0** | **0** | 3 rows, explained below |
+
+The three multiplicity rows are `overrides` and they are the lane\'s DECLARED per-SITE rule, not a
+defect: `decl_api.py`\'s `declared_attr` and `base.py`\'s `Mapped` each declare `__get__` under a
+chain of `@overload` stubs, and the analyzer publishes one edge per SITE (PY-6: the store keys a
+relationship on `(source, type, target, line)`, so a single edge would make the second and later
+declarations unreachable) while the oracle collapses them per NAME. Two honest readings of one
+source; the lane\'s is the per-site one, pinned by `python/reserved-endpoint-qualification`\'s
+getter/setter rows and by the `overload` clause in `collectPhantomDefs`.
+
+The oracle was brought to parity on six rules it had fallen behind on (each paired with an
+analyzer or fixture change, never relaxed): `uses` reserved-endpoint qualification, `__all__`
+`expression_list` spelling, the PY-D17 error-region refusal at the class and module call sites,
+CLAS-HEADER positions excluded from member derivation, descriptor/lambda exclusions gated on
+`isEnumClass` only, and the explicit-dunder derivation (`explicitDunderIsACall`).
+
+## 5. Fixtures and mutants
+
+- `bun run script/m14/run-fixtures.ts --lang python` → **77 pass / 0 fail** (was 76).
+- `python3 script/m14/python-implements-mutants.py` → **71 caught / 0 survived / 0 not applied**
+  (was 59 declared; three of them had gone stale against `main` and were repaired, two were
+  retired as subsumed, and nine were added for this round).
+- Three pre-existing stale mutants (`round18/row-id-per-statement-restored`,
+  `owner/uses-owner-dropped`, `round14/getattr-non-identifier-literal-published`) did **not apply**
+  at `HEAD` before this round; they were anchored to code that had changed. Repairing them is part
+  of this commit.
+
+## 6. Scripts repaired
+
+- `validation/m14/fixtures/python/resolution-verdict-gate.ts`: `EXPECTED_LABELS` held **ten**
+  labels and the analyzer emits **eleven** — `decorates` was absent, so the gate whose first
+  clause is "a lane that stops emitting a label must not fail quietly" could not see the eleventh
+  disappear. Fixed, with the artefact regenerated (§7).
+- `script/m14/oracles/python-truth.ts`: six parity rules (§4).
+- `script/m14/python-implements-mutants.py`: three stale anchors repaired, three runners added.
+
+## 7. The verdict artefact
+
+`validation/m14/fixtures/python/resolution-verdict.current.json` was stale (dated 2026-11-15 and
+predating `decorates` and the import-evidence claim). Regenerated on the same population:
+
+```
+BB_CORPUS_ROOT=/home/ishaq2321/bb_tests/repositories bun run \
+  script/m14/python-endpoint-resolution.ts --out validation/m14/fixtures/python/resolution-verdict.current.json
+```
+
+11,489 files · 208,124 symbols · **1,327,920 relationships** — the SAME edge total the arbiter
+reports, from two instruments that share no code, which is the cross-check that makes either
+number usable. The gate then reads **PASS — 65 UNEXPLAINED incoming targets, each within a named
+ceiling, and 0 outgoing unresolved**, including the newly-added `decorates` row (65, cause named:
+a decorator written as a member of a module-level VALUE, `@register.inclusion_tag` on
+`register = template.Library()`; 6,551 more rows are `builtin` and 4,062 `qualified-external`,
+both explained). The two sibling gates over the same artefact were re-run and pass:
+`star-import-axis-gate.mts` (PASS, 181 rows on the axis) and `export-residual-gate.mts` (PASS,
+4 shipped-submodule + 1 stale-export, re-checked against CPython's `ast`).
+
+`not-bound-in-file-gate.mts` also **crashed** on this checkout — it wrote its scratch rows to
+`.tmp-py/`, a directory that was an agent's working directory and was never committed, so the gate
+died with `ENOENT` on a clean tree and looked like a broken predicate. Fixed (`mkdirSync` with
+`recursive: true`) and it now reads **PASS — 43 rows agreed by CPython, 42 in files CPython itself
+rejects, 0 DISAGREE**.
+
+## 8. Documents that do not exist, and are no longer cited as if they do
+
+Nine paths the analyzer header and `docs/analyzers/python.md` cited as evidence are not in this
+checkout and were never committed (`git rev-list --all --objects | grep -c PYTHON-FIX` reads 0):
+`validation/m14/verification/PYTHON-FIX.md`, `PYTHON-STATE.md`,
+`PYTHON-RESOLUTION-CLASSIFICATION.md`, `PYTHON-APPLICABLE-SET.md`,
+`PYTHON-CLASSIFICATION-2026-10-21.md`, `PYTHON-D7-WALLS.md`, `PYTHON-DEPTH-D7.md`,
+`reviews/m60-01-python-extended-values.md`, `measurements/python-cell-noindex-2026-10-21.txt`.
+The header now says so in its own words and points at the files that DO carry those claims
+(`docs/analyzers/python.md`, `script/m14/spec/python-completeness.json`,
+`validation/m14/measurements/python-type-census-2026-10-21.json`). The lane doc's ontology table
+cited the review document for the three ruled-absent values; those rows now cite the spec block.
+
+## 9. The residual inventory — what is left, with its mechanism and size
+
+Nothing below is a defect any more; each line names WHICH mechanism keeps the row where it is, so
+a reader can tell an unexplained gap from a declared boundary. These are the numbers a future
+round starts from.
+
+| rows | label | mechanism |
+|---|---|---|
+| 42,241 | imports | `module:item` targets whose module is not a file of the project (third-party, relative, and `import a.b` spellings). The lane's largest residual and the one that needs a store-side module channel, not a wider analyzer rule |
+| 15,317 | decorates | dotted decorators (`@app.route`, `@t.overload`). The route-bound claim is REFUSED here by measurement: on the indexed arm it produced 4,370 refuted claims, because the arbiter checks the target's owner (the MODULE ROOT) against the project key space and `t`, `patch`, `timeout` are common spellings. A project-checked claim (only where the index proves the root unpublished) is the next lever; it is fail-closed and therefore invisible in the no-index arm |
+| 187,835 | uses | `member-read` on a receiver whose type no static evidence pins: a parameter without an annotation, a value from a dict/registry, a call result. Python has no other static proof |
+| 161,969 | calls | the same class on the call side, plus `bare-name-callee` where the name is bound in an enclosing function (`localBinding`, 13,046 rows) or is injected (`pytest` fixtures, C-extension attributes) |
+| 11,802 | calls+uses | rows the OWNER CHANNEL declines although the name model would resolve them (`member-owner-resolution` keeps them NULL after withdrawing the binding). That is a store-side decision, not an analyzer one |
+| 107 | calls | `ownerAmbiguous`: the `super()` declaring class's name is declared more than once in the project, so the owner cannot be disambiguated by name |
+| 2,807 | calls | `super().` sites whose target class is outside this file. Cross-file proof needs `context.projectIndex.typeMembers` on the indexed arm; priced, not implemented |
+| 0 | contains | `class X(IntEnum)` / `(Flag)` / `(StrEnum)` bodies are published through the CLASS-BODY assignment path (kind `property`), not the enum path (kind `enum_member`) — the lane's enum rules key on the base leaf `Enum`. The only consequence that would matter is a `_sunder_`/`__dunder__` assignment in such a body being published as a member, and a corpus walk over every `IntEnum`/`StrEnum`/`Flag`/`IntFlag` class body finds **0** such assignments, so the difference is a KIND label rather than a relationship. Recorded, not changed: a symbol-kind widening across 19 classes with no measured defect behind it is the kind of unverified change this lane's contract forbids |
+
+## 10. What was NOT done, and why
+
+- **The indexed arm was not re-measured.** `--index` builds a full project index per repository;
+  the lane's own history records that the last such run needed the Lead's resource slot. Every
+  claim that only fires with a complete index (`importedName`, `ownerMemberAbsent`,
+  `projectIndex` import retargeting) is fail-closed and byte-identical without one, so the
+  no-index before/after above is a complete statement about the code this commit changes.
+- **No grammar change.** The three ruled-absent values (`renders`, `mixes_in`, `part_of`) are
+  ruled on semantics and the interpreter's own node inventory, not on a missing spelling; the
+  pinned `wasm/tree-sitter-python.wasm` cannot express them and patching a node in would define
+  syntax python does not have. Every applicable label is emitted (11 of 11).
+- **The store's owner fallback** (§9 row 5) is `src/ast/member-owner-resolution.ts` — shared,
+  Lead-owned, and outside this lane's file scope.

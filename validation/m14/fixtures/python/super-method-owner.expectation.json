@@ -1,0 +1,82 @@
+{
+  "fixtureId": "python/super-method-owner",
+  "language": "python",
+  "authoredBeforeAnalyzerRun": false,
+  "rationale": "`super().member` names a class THIS FILE declares, so the edge can carry the owner the store resolves through. WHY THIS IS A PROOF AND NOT A GUESS: `super()` is not a value the analyzer is handed — it is an instruction to continue the METHOD-RESOLUTION ORDER after the enclosing class — so the member a `super()` call names is decided by the hierarchy, and within one file that hierarchy is complete and closed. `metadata.owner` is the SAME key `self.m()` rows already carry (`ownerEvidence: \"super\"` is the fifth evidence class), so no new channel enters the store. THE POPULATION THIS EXISTS FOR, measured over the admitted corpus (`grep -rhoE '\\.__[a-zA-Z_]+__\\('`): 2,198 explicit dunder-member calls, 1,322 of them `super().__init__(`; `super().` in any spelling is 2,807 sites. NONE of them produced an edge before this rule, and two separate causes had to be fixed together: the dunder callee filter (`if (targetName.startsWith(\"__\") && targetName.endsWith(\"__\")) return`) and the absence of any owner for a `super()` receiver. The filter's justification — 'a dunder is the language's own protocol surface, invoked BY the interpreter' — is true of an IMPLICIT invocation and false of an explicit `super().__init__(a)`, which is written in the source and names a method exactly as `self.render()` does. THE THREE REFUSALS ARE THE OTHER HALF, and each is the direction that matters: a base written QUALIFIED (`unittest.TestCase`) names another module whose members are unread, so it is never named as an owner; a member no in-file class in the chain declares gets NO owner (a missing owner costs a name-strategy resolution, a wrong one costs the store's withdrawn binding AND the resolution); and `self.__class__()` is refused ENTIRELY, because `__class__` is interpreter-provided and declared by nothing — an owner-carrying row for it would be a lost edge dressed as a new one.",
+  "expectRelationships": [
+    {
+      "type": "calls",
+      "source": "__init__",
+      "target": "__init__",
+      "line_number": 40,
+      "meta.qualified": "super().__init__",
+      "meta.owner": "Root",
+      "meta.ownerEvidence": "super",
+      "note": "THE FIX, on the commonest spelling in python. `Mid.__init__` continues the MRO after `Mid`, and `Root` is the in-file class that declares `__init__`, so that is the owner. Before this rule the edge did not exist at all: the dunder filter dropped it before any owner could be computed"
+    },
+    {
+      "type": "calls",
+      "source": "describe",
+      "target": "describe",
+      "line_number": 43,
+      "meta.owner": "Root",
+      "meta.ownerEvidence": "super",
+      "note": "the same rule on a NON-dunder member, so the fix is not 'dunders only' — the owner is what makes the row resolvable, and it applies whatever the member is called"
+    },
+    {
+      "type": "calls",
+      "source": "__init__",
+      "target": "__init__",
+      "line_number": 48,
+      "meta.owner": "Mid",
+      "meta.ownerEvidence": "super",
+      "note": "THE CHAIN, and the row a one-level rule fails. `Leaf`'s base `Mid` does not define `__init__` on its own account — it continues to `Root` — but `Mid` DOES declare `__init__` here, so the MRO successor that declares the member is `Mid`. The rule names the class whose DECLARATION carries the method, never the outermost guess"
+    },
+    {
+      "type": "calls",
+      "source": "describe",
+      "target": "describe",
+      "line_number": 52,
+      "meta.owner": "Root",
+      "meta.ownerEvidence": "super",
+      "note": "`super(Mid, self)` — an EXPLICIT start class. The MRO continues after `Mid`, and `Mid` declares `describe`, so the answer is the class after it: `Root`. A rule that ignored the first argument would name `Mid` and be wrong for the one spelling python gives an explicit start class"
+    },
+    {
+      "type": "contains",
+      "source": "Root",
+      "target": "__clause_element__",
+      "note": "the class really declares the dunder member, so the member surface is present and the refusal below is about the CALL rather than about a missing symbol"
+    },
+    {
+      "type": "calls",
+      "source": "setUp",
+      "target": "setUp",
+      "meta.owner": null,
+      "note": "REFUSED OWNER: `unittest.TestCase` is written QUALIFIED, so it names a class in another module whose members this file has not read. The EDGE stands (the source calls something) and the owner is WITHHELD — naming `TestCase` would let the store bind a local namesake of that spelling, which is the fabrication the owner channel exists to stop"
+    },
+    {
+      "type": "calls",
+      "source": "missing",
+      "target": "not_declared_anywhere",
+      "meta.owner": null,
+      "note": "REFUSED OWNER: no in-file class in `External`'s chain declares this name, so nothing is proven and the row keeps its name-strategy answer"
+    },
+    {
+      "type": "calls",
+      "source": "call",
+      "target": "only_grand",
+      "line_number": 92,
+      "meta.owner": "GrandBase",
+      "meta.ownerEvidence": "super",
+      "note": "THE CHAIN, and the row a one-level rule fails: `Deep`'s direct base `SkippingBase` declares NOTHING, so the MRO successor that declares `only_grand` is the grandparent `GrandBase`. Mutant `round19/super-chain-shallow` exists for exactly this row"
+    }
+  ],
+  "forbidRelationships": [
+    {
+      "type": "calls",
+      "source": "__init__",
+      "target": "__class__",
+      "note": "REFUSED ENTIRELY: `self.__class__()` names an interpreter-provided attribute that NO class declares. An owner-carrying row here would make the store withdraw the name binding and then DECLINE, so emitting it would lose an edge rather than add one"
+    }
+  ]
+}

@@ -24,12 +24,24 @@
 - Language detection: extensions `.py` / `.pyi` / **`.pyw`** → `language-detection.ts:151` (`py: "python", pyw: "python", pyi: "python"`; `.pyx`/`.pxd` were REMOVED by a ruling because Cython is a different language and its files carry ERROR nodes at 85.6 %/95.5 % against `.py` at 2.3 %)
 - Wired in: `engine.ts getAnalyzer` → `RealPythonAnalyzer`
 
-> **Live reconciliation banner (2026-11-19).** The relationship vocabulary is now 11 emitted
+> **Live reconciliation banner (2026-11-27).** The relationship vocabulary is now 11 emitted
 > types, including `decorates`; `mixes_in`, `part_of`, and `renders` are ruled absent.
-> The live fixture count is 72/72. Numbers in later sections from earlier rounds are historical
+> The live fixture count is **77 pass / 0 fail** (`bun run script/m14/run-fixtures.ts --lang
+> python`, 2026-11-27). Numbers in later sections from earlier rounds are historical
 > measurements, their populations are not interchangeable, and only the live ledger and reruns
 > named beside a command supersede them:
 > `validation/m14/measurements/python-deep-work-ledger.json`.
+
+> **What the final review measured (2026-11-27).** Whole admitted population, arbiter
+> `script/m14/incoming-gate.ts` before and after: edges 1,327,516 → **1,327,920**; resolved
+> 577,727 → **578,024**; ambiguity unchanged (368,156); `extFAIL` **0** in both runs; owner-carrying
+> rows 156,264 → 157,111 with resolved 96,404 → 97,144. The independent differential reads
+> **0 MISSING / 0 UNEXPLAINED on all eleven labels** over the fixture corpus, `requests/src` and
+> `sqlalchemy/orm` (24,735 edges). `bun run script/m14/run-fixtures.ts --lang python` → 77 pass /
+> 0 fail; `python3 script/m14/python-implements-mutants.py` → 71 caught / 0 survived / 0 not
+> applied; `resolution-verdict-gate.ts` → PASS (65 UNEXPLAINED, each within a named ceiling).
+> The commands, the raw logs and the residual inventory are in
+> `validation/m14/verification/PYTHON-FINAL-REVIEW-2026-11-27.md`.
 
 ## Symbol contract
 
@@ -50,9 +62,9 @@
 
 | Relationship type | Emitted? | How resolved | Confidence model |
 | --- | --- | --- | --- |
-| calls | ✅ | `call` → callee leaf (member expressions reduce to leaf: `self.store.get()` → `get`); source = enclosing function/method leaf name; builtins filtered (full `PYTHON_BUILTINS` set), dunders (`__x__`) filtered; `super()` filtered; nested functions (e.g. `wrapper` inside `logged`) and function locals (`store`, `service`) never change the call source. **PY-11:** an UPPERCASE callee not declared in this file is a `calls` edge, not a dropped one — measured 889 of 1,152 such callees (77.2%, 368 of them explicitly imported) produced NO relationship before the fix, and `module = AnsibleModule(...)` is the shape, once per file, across a corpus | 0.9 |
+| calls | ✅ | `call` → callee leaf (member expressions reduce to leaf: `self.store.get()` → `get`); source = enclosing function/method leaf name; builtins filtered (full `PYTHON_BUILTINS` set); **a DUNDER callee is filtered only where no owner is proven** (2026-11-27 — see "Explicit dunder calls" below); nested functions (e.g. `wrapper` inside `logged`) and function locals (`store`, `service`) never change the call source. **PY-11:** an UPPERCASE callee not declared in this file is a `calls` edge, not a dropped one — measured 889 of 1,152 such callees (77.2%, 368 of them explicitly imported) produced NO relationship before the fix, and `module = AnsibleModule(...)` is the shape, once per file, across a corpus | 0.9 |
 | extends | ✅ | `class_definition` → base-class argument list (`Repository[User]` → leaf `Repository`); `Generic[T]` → `Generic`; dotted `a.b` → `b`; `Enum` bases detected for kind | 1.0 |
-| implements | ✅ | TWO mechanisms, both real nodes. (i) **BASE-LIST RELABEL** at `real-python-analyzer.ts:2038` — a base the FILE'S OWN IMPORT proves is an interface (`abc.ABC`, `typing.Protocol`) publishes `implements` instead of `extends`: ONE edge per base, the most specific true label (**PY-34**), with the inheritance fact still carried in `metadata.superTypes` for the store's MRO walk. Namespace imports and aliases are resolved too (`import collections.abc as cabc; class C(cabc.Mapping)`). (ii) **REGISTER TIER** at `:1928` — `ABC.register(C)` / `C.register(X)` publishes `implements` with `reasonCode: virtual-registration` and no base-list entry, including namespace aliases. Proof is the FILE'S OWN IMPORT, never the spelling (`ABC`/`Protocol` are legal class names: 27 `Protocol` base occurrences in the corpus are that, 24 inside CPython's own `typing.py`); `typing.Generic` is EXCLUDED at 291 base occurrences because it is a type-parameter marker, not an interface. Measured 333 edges / 97 files (2026-10-05 era population, 11,488 files): resolved 202, external 104, ambiguous 27, **UNRESOLVED 0** — an `implements` edge never names a target the graph cannot hold. By reasonCode: in-file-interface-base 189, stdlib-interface-marker 141, virtual-registration 3 | 1.0 base-list relabel / 0.9 register |
+| implements | ✅ | TWO mechanisms, both real nodes. (i) **BASE-LIST RELABEL** at `real-python-analyzer.ts:2084` (`const ifaceKind = …`) — a base the FILE'S OWN IMPORT proves is an interface (`abc.ABC`, `typing.Protocol`) publishes `implements` instead of `extends`: ONE edge per base, the most specific true label (**PY-34**), with the inheritance fact still carried in `metadata.superTypes` for the store's MRO walk. Namespace imports and aliases are resolved too (`import collections.abc as cabc; class C(cabc.Mapping)`). (ii) **REGISTER TIER** at `real-python-analyzer.ts:1967` (`extractVirtualRegistrations`) — `ABC.register(C)` / `C.register(X)` publishes `implements` with `reasonCode: virtual-registration` and no base-list entry, including namespace aliases. Proof is the FILE'S OWN IMPORT, never the spelling (`ABC`/`Protocol` are legal class names: 27 `Protocol` base occurrences in the corpus are that, 24 inside CPython's own `typing.py`); `typing.Generic` is EXCLUDED at 291 base occurrences because it is a type-parameter marker, not an interface. Measured 333 edges / 97 files (2026-10-05 era population, 11,488 files): resolved 202, external 104, ambiguous 27, **UNRESOLVED 0** — an `implements` edge never names a target the graph cannot hold. By reasonCode: in-file-interface-base 189, stdlib-interface-marker 141, virtual-registration 3 | 1.0 base-list relabel / 0.9 register |
 | uses | ✅ | member **read** `self.x` → leaf, marked `isMemberRead`; assignment targets, call callees (`self.ping()` — the attribute IS the call) and call receivers (`self.svc.ping()` — `self.svc` is traversal) are excluded, so a read is only ever a read | 0.9 |
 | imports | ✅ | `import_statement` / `import_from_statement` → module leaf → `${modulePath}:${item}`; relative imports (`from .models import User`) → module leaf. Conditional imports (`if`/`try`/`match`/loop blocks) remain import observations, but their bound names are marked `conditionalImportBindings` and are withheld from unconditional external/namespace claims. | 1.0 |
 | exports | ✅ | `__all__` assigned a `list`, `tuple`, **or `set`** literal → each string item; module-level names. **PY-14:** tuple-only reading left 3 of 16 corpus `__all__` assignments (19%) publishing nothing. Each edge and each `exports` entry records the **declaring form** (`dunderAllForm` / `form`) — provenance, since these literal containers are one declaration to `from mod import *`. A `NAME` in the literal, a concatenation, and `.extend()` are declared boundaries (pinned as forbids) | 1.0 |
@@ -60,12 +72,92 @@
 | references | ✅ | `references` is sourced to whoever WROTE the annotation, not to whoever is mentioned — python keeps type information in annotations, so `x: T` inside a function belongs to that function. `assignment` / `typed_parameter` / `typed_default_parameter` → `declared_type`; `function_definition` → `return_type`; `isinstance(x, T)` / `issubclass(a, B)` → `instanceof_check`. Dedupes per `(source, target, kind)`. Builtin scalars (`str int float complex bool bytes object None Any self cls`) excluded. Measured 21,028 edges over 5,365 corpus files. **This row previously read "— not emitted"; that was wrong and is corrected here** — the code emits it at `extractDeclaredTypeRefs`, the differential has audited it since it was written, and the same file's differential table below already credited 12,280 agreed edges to it | 0.95 |
 | overrides | ✅ | resolved against the class's **DECLARATION** (`name@startLine`), never its name — two `class C` declarations in one file are unrelated, and a name-keyed lookup gave a base-less class its namesake's bases. A base spelling the class's own name is excluded from both this derivation and `extends` (#299), so a rebind class overrides nothing and never overrides itself; method whose name is found walking the **real MRO**, not the leftmost base — **PY-8**: `Requirement.__new__` pointed at a mixin that does not define `__new__`. `object.__init__` is a verified universal fact (0.95). The **first-parent guess is 0.5**, not 0.95: it is a cross-lane family contract (php/ruby/python/js/perl/java/swift) pinned by `python/external-override`, and python does not remove it unilaterally. Measured over 400 corpus files it fired 1,163 times and was confirmed **0** times — the companion-index tier above it is never populated (**PY-7**) | 0.95 verified / 0.5 guessed |
 | instantiates | ✅ | uppercase-head call with the target in the O(1) `declaredTypes` set (in-file class/enum only — imported classes like `TypeVar` are external, no in-file target); Python has no `new` keyword | 0.9 |
-| decorates | ✅ | `decorated_definition` → ONE row per `decorator` per decorated declaration, emitted by `extractDecoratorReferences` at `real-python-analyzer.ts:6112`. **SOURCE = the decorated declaration; TARGET = the decorator expression's name AS WRITTEN** (`@lib.inject("db")` → `lib.inject`, `@pkg.decorator` → `pkg.decorator`, `@login` → `login`) — decorator ARGUMENTS are not rows. The edge's `line_number` is the **DECORATOR's own line**, never the `def`/`class` line. A decorator on a local/nested def emits NOTHING and is never re-attributed to the enclosing symbol (**PY-28**); shadowed (`phantom`) definitions are skipped. Evidence tier `structural`; the target is the raw written name, so a builtin (`@property`) and an imported (`@functools.wraps`) decorator both carry the checked claim kinds (`PY_NAMESPACE_CLAIM_TYPES`, `PY_IMPORT_CLAIM_TYPES`). A decorator application is NOT a `calls` edge and NOT a second `references` row. Measured **32,271 rows** over the whole admitted population (11,559 files, no-index arm) | 1.0 |
-| renders | ❌ | **RULED UNDECIDABLE — not emitted**, and the ruling names the rung. 0 `RelationshipType.Renders` sites in `real-python-analyzer.ts`. The pinned grammar `wasm/tree-sitter-python.wasm` (sha256 `16108b50df4e9a30168794252ab55e7c93bfc5765d7fa0aa3e335752c515f47`, 274 node-type ids / 128 named / 32 fields) holds NO element or component node under any of 15 candidate spellings, and the name markers `jsx`/`element`/`component` hit 0 node types and 0 fields, so **R1** (a newer build of the same grammar) cannot supply the node and **R2** (patching one in) would define syntax the language does not have — a zero that could never hold a site. **R3** is unavailable because python's nearest construct is a template, and a template (Django, Jinja2) is a STRING LITERAL: the rendered tree is not in the AST at all, and the render CALL is already published as `calls`. Near-miss census: 3,334 template sites / 233 files / 5,084 placeholder pairs, published under NO other label. Ruling: `validation/m14/verification/reviews/m60-01-python-extended-values.md:36` | — |
-| mixes_in | ❌ | **RULED UNDECIDABLE — not emitted**, rung named. 0 `RelationshipType.MixesIn` sites. python has ONE superclass clause (`class_definition.superclasses`), so the SOURCE cannot say which base is the mixin; the grammar holds no mixin node and no mixin field (11 candidate spellings absent; `with_statement`, `with_clause` and `with_item` DO exist and are the **CONTEXT-MANAGER statement**, a named decoy, not a mixin clause). **R1/R2** cannot supply a clause python's grammar does not have. **R3** is unavailable because the relation would be FALSE: every python base IS a nominal supertype under the MRO, and `mixes_in` requires a mixin that is deliberately NOT a supertype — the discriminator is the semantics, not the spelling. Near-miss: multiple inheritance, ALREADY published as `extends` — 6,402 sites / 782 files / 8,114 pairs, covered by the 21,004 `extends` edges. Ruling: `reviews/m60-01-python-extended-values.md:52` | — |
-| part_of | ❌ | **RULED UNDECIDABLE — not emitted**, rung named. 0 `RelationshipType.PartOf` sites. python's unit of inclusion is the IMPORT, and the semantics are opposite: a Dart `part` SHARES its library's scope while a python import CREATES a new one, so **R3** would hang the relation on a construct that contradicts it and the edge would assert something the language makes false. **R1/R2** are irrelevant for the same reason `mixes_in`'s are: there is no clause to find or add. Near-miss: `import_statement` / `import_from_statement`, ALREADY published as `imports` — 30,290 sites / 6,798 files, and **all 30,290 are covered** by the 100,237 `imports` edges. Ruling: `reviews/m60-01-python-extended-values.md:68` | — |
+| decorates | ✅ | `decorated_definition` → ONE row per `decorator` per decorated declaration, emitted by `extractDecoratorReferences` at `real-python-analyzer.ts:6565`. **SOURCE = the decorated declaration; TARGET = the decorator expression's name AS WRITTEN** (`@lib.inject("db")` → `lib.inject`, `@pkg.decorator` → `pkg.decorator`, `@login` → `login`) — decorator ARGUMENTS are not rows. The edge's `line_number` is the **DECORATOR's own line**, never the `def`/`class` line. A decorator on a local/nested def emits NOTHING and is never re-attributed to the enclosing symbol (**PY-28**); shadowed (`phantom`) definitions are skipped. Evidence tier `structural`; the target is the raw written name, so a builtin (`@property`) and an imported (`@functools.wraps`) decorator both carry the checked claim kinds (`PY_NAMESPACE_CLAIM_TYPES`, `PY_IMPORT_CLAIM_TYPES`). A decorator application is NOT a `calls` edge and NOT a second `references` row. Measured **32,271 rows** over the whole admitted population (11,559 files, no-index arm) | 1.0 |
+| renders | ❌ | **RULED UNDECIDABLE — not emitted**, and the ruling names the rung. 0 `RelationshipType.Renders` sites in `real-python-analyzer.ts`. The pinned grammar `wasm/tree-sitter-python.wasm` (sha256 `16108b50df4e9a30168794252ab55e7c93bfc5765d7fa0aa3e335752c515f47`, 274 node-type ids / 128 named / 32 fields) holds NO element or component node under any of 15 candidate spellings, and the name markers `jsx`/`element`/`component` hit 0 node types and 0 fields, so **R1** (a newer build of the same grammar) cannot supply the node and **R2** (patching one in) would define syntax the language does not have — a zero that could never hold a site. **R3** is unavailable because python's nearest construct is a template, and a template (Django, Jinja2) is a STRING LITERAL: the rendered tree is not in the AST at all, and the render CALL is already published as `calls`. Near-miss census: 3,334 template sites / 233 files / 5,084 placeholder pairs, published under NO other label. Ruling, LIVE: `script/m14/spec/python-completeness.json` -> `coverage.excluded[]` (`renders`), with the grammar inventory re-measurable by `bun run script/m14/python-type-census.ts --grammar` -> `validation/m14/measurements/python-type-census-2026-10-21.json`. The review document this row used to cite (`validation/m14/verification/reviews/m60-01-python-extended-values.md`) is **not present in this checkout**; the ruling text it carried is reproduced in the spec block, which is | — |
+| mixes_in | ❌ | **RULED UNDECIDABLE — not emitted**, rung named. 0 `RelationshipType.MixesIn` sites. python has ONE superclass clause (`class_definition.superclasses`), so the SOURCE cannot say which base is the mixin; the grammar holds no mixin node and no mixin field (11 candidate spellings absent; `with_statement`, `with_clause` and `with_item` DO exist and are the **CONTEXT-MANAGER statement**, a named decoy, not a mixin clause). **R1/R2** cannot supply a clause python's grammar does not have. **R3** is unavailable because the relation would be FALSE: every python base IS a nominal supertype under the MRO, and `mixes_in` requires a mixin that is deliberately NOT a supertype — the discriminator is the semantics, not the spelling. Near-miss: multiple inheritance, ALREADY published as `extends` — 6,402 sites / 782 files / 8,114 pairs, covered by the 21,004 `extends` edges. Ruling, LIVE: `script/m14/spec/python-completeness.json` -> `coverage.excluded[]` (`mixes_in`); the review document this row used to cite is **not present in this checkout** | — |
+| part_of | ❌ | **RULED UNDECIDABLE — not emitted**, rung named. 0 `RelationshipType.PartOf` sites. python's unit of inclusion is the IMPORT, and the semantics are opposite: a Dart `part` SHARES its library's scope while a python import CREATES a new one, so **R3** would hang the relation on a construct that contradicts it and the edge would assert something the language makes false. **R1/R2** are irrelevant for the same reason `mixes_in`'s are: there is no clause to find or add. Near-miss: `import_statement` / `import_from_statement`, ALREADY published as `imports` — 30,290 sites / 6,798 files, and **all 30,290 are covered** by the 100,237 `imports` edges. Ruling, LIVE: `script/m14/spec/python-completeness.json` -> `coverage.excluded[]` (`part_of`); the review document this row used to cite is **not present in this checkout** | — |
 
 `depends` is **not** a `RelationshipType` value — `src/ast/types.ts` has 0 occurrences of `Depends`, three divergent relationship enums notwithstanding — so it is not a register row and this table makes no claim about it. The analyzer emits nothing for it; dependency between modules is carried by `imports`.
+
+## The final-review rules (2026-11-27)
+
+Four emission rules were added or corrected in the last review of the lane. Each was priced
+BEFORE it was written, each has a fixture, a mutant and a differential derivation, and the
+numbers below are the price.
+
+### `super().member` carries an OWNER — `ownerEvidence: "super"`
+
+`super()` is not a value the analyzer is handed; it is an instruction to continue the
+METHOD-RESOLUTION ORDER after the enclosing class, so the member a `super()` call names is
+decided by the hierarchy — and inside one file that hierarchy is complete and closed. The
+analyzer now publishes `metadata.owner` = the first class after the enclosing declaration (in
+base order, depth first, positional like `exactBaseKey`) that DECLARES the member, with
+`ownerEvidence: "super"` (the owner channel's fifth evidence class). It is the same key
+`self.m()` already carries, so no new channel enters the store.
+
+Priced over the admitted corpus: **2,807 `super().` sites**, of which **1,322 are
+`super().__init__(`** and 2,198 are explicit dunder-member calls of any name. Every one of them
+produced NO edge at all before this round, for two separate causes that had to be fixed
+together — the dunder callee filter (below) and the absence of an owner for a `super()`
+receiver.
+
+REFUSED, each in the safe direction: a base written QUALIFIED (`unittest.TestCase`) names
+another module whose members are unread, so it is never walked and never named; a base this
+file does not declare is never walked; a member no in-file class in the chain declares gets NO
+owner. `super(C, self).m()` is honoured (the MRO continues after `C`, not after the enclosing
+class). Fixture `python/super-method-owner`; mutants
+`round19/super-owner-dropped`, `round19/super-qualified-base-walked`,
+`round19/super-chain-shallow`.
+
+### An EXPLICIT dunder call is a call when its owner is proven
+
+`if (targetName.startsWith("__") && targetName.endsWith("__")) return` dropped **2,198**
+explicit magic-method calls (`.{__name__}(`) over the admitted corpus. The filter's own
+justification — a dunder is the language's protocol surface, invoked BY the interpreter — is
+true of an IMPLICIT invocation and false of an explicit `super().__init__(a)` or
+`self.__call__()`, which is written in the source and names a method this lane publishes as a
+symbol. The rule is now: emit the edge when the owner is proven (the `super()` proof names the
+declaring class; for an implicit `self`/`cls` receiver the enclosing declaration or one of its
+in-file ancestors must carry the method), and keep the old refusal otherwise. `self.__class__()`
+is refused entirely — `__class__` is interpreter-provided and declared by nothing, so an
+owner-carrying row for it would make the store withdraw the name binding and then decline, which
+loses an edge rather than adding one. Fixtures `python/super-method-owner` (positive rows and
+three refusals); mutants `round19/dunder-callee-filter-restored`.
+
+### An enum member is a VALUE EXPRESSION, not a literal
+
+CPython was asked before the rule was changed: `class E(Enum): A = 1; C = ~1; D = "x".upper();
+F = len([1,2]); G = 1 + 2` reads `list(E.__members__) == ['A','C','D','F','G']`, and
+`class F2(Flag): r = 1; w = 2; rw = r | w` reads `['r','w','rw']`. The lane's old rule was a
+closed allowlist of LITERAL node types (plus a signed numeric and the container spellings), so
+every COMPUTED value — including `rw = r | w`, the commonest non-literal enum value in python —
+published no member and no `contains` edge. The rule is now the interpreter's: any assignment in
+an enum body is a member unless the name is `__dunder__`/`_sunder_` (which `_EnumDict` refuses)
+or the value is a DESCRIPTOR or a FUNCTION (`property`, `staticmethod`, `classmethod`,
+`cached_property`, `abstractmethod`, `nonmember`, `lambda`), which CPython routes to the method
+surface — `class P(Enum): v = 1; p = property(...)` reads `['v']`, and `x = lambda: 1` adds
+nothing. The two dead predicates the old rule needed (`signedNumeric`, `literalContainer`) were
+deleted rather than left reading as if they still decided something. The fixture this lane used
+to pin the WRONG side of the boundary (`reserved-endpoint-qualification`'s `inverted`/`negated`
+forbids) was corrected and now pins both halves: computed values ARE members
+(`ComputedValue.inverted`, `.negated`) and descriptors are NOT (`Descriptors.plain_prop`,
+`.static_fn`, `.class_prop`, `.func_value`). Mutants
+`round19/enum-value-allowlist-restored`, `round19/enum-descriptor-rule-dropped`.
+
+### A binding in a class HEADER is not a member
+
+Python evaluates a class's base list and decorators in the scope ENCLOSING the class, so
+`class Aliased(x := make_base())` binds `x` for the module, not for `Aliased` — and
+`Aliased.x` does not resolve. The walk enters the class node before it descends the header, so
+the walrus target was published as a class Property with a `contains` edge the source does not
+support. Found by the lane's OWN independent differential (the one instrument that can see a
+FABRICATED member: both sides derive members from the tree and only the analyzer derived this
+one). The binding is now published where the language puts it: a module Variable, or a Property
+of the enclosing CLASS when the class is nested in another class's body, and nothing at all when
+the class is declared inside a function. Priced: `grep -rnE '^class [A-Za-z_][A-Za-z0-9_]*\([^)]*:='`
+over the admitted corpus is 0 sites and a walrus in a decorator is 0 more, so the fixture is the
+whole observed population and the blast radius is declared rather than assumed. Mutant
+`round19/class-header-binding-is-a-member`.
 
 ## Evidence integrity status
 
@@ -213,16 +305,20 @@ two axes — **membership** (is the edge present) and **multiplicity** (is it pr
 *number* of times, which a set comparison cannot see and which is where PY-6's defect class
 lives).
 
-**It derives all ELEVEN types this analyzer emits** — `script/m14/oracles/python-truth.ts` has a
-derivation for `implements` (`:537` base-list relabel, `:613` virtual registration) and for
-`decorates` (`:1598`), alongside the nine below — **but the comparator grades only NINE of them.**
-`script/m14/oracles/python-truth-diff.ts:46` reads
-`const TYPES = ["contains", "extends", "overrides", "calls", "instantiates", "uses", "references", "imports", "exports"]`,
-so `implements` and `decorates` are DERIVED INDEPENDENTLY AND NEVER COMPARED. That is an instrument
-gap in this lane's own differential, stated here rather than hidden by the word "all": the nine
-types below are graded on both axes, and the two above are **ungraded — unknown, not clean**.
-Coverage of the companion oracle is therefore 9/11, and the numbers below are over a **3,271-file
-era population**, not the whole admitted set:
+**It derives all ELEVEN types this analyzer emits AND the comparator grades all eleven.** This
+section used to read that `script/m14/oracles/python-truth-diff.ts:46` listed only nine types, so
+`implements` and `decorates` were "DERIVED INDEPENDENTLY AND NEVER COMPARED" and coverage was
+9/11. **That is no longer true and has not been since the decorates round**: the comparator's
+`TYPES` array at that line reads `["contains", "extends", "implements", "overrides", "calls",
+"instantiates", "uses", "references", "imports", "exports", "decorates"]`, so coverage is 11/11
+and the two types are graded on both axes like the rest.
+
+The numbers below are over a **3,271-file era population**, not the whole admitted set. The live
+run (2026-11-27, `bun run script/m14/oracles/python-truth-diff.ts validation/m14/fixtures/python`)
+reads **0 MISSING / 0 UNEXPLAINED on all eleven types** over the fixture corpus, and the same
+comparator reads **0 / 0 on `requests/src` (19 files, 2,428 edges)** and on
+`sqlalchemy/lib/sqlalchemy/orm` (38 files, 21,154 edges). The fixture-count rows below are the
+historical table and are kept as history, not as the live reading:
 
 | Type | Agreed | Missing | Unexplained |
 | --- | --- | --- | --- |

@@ -17,19 +17,31 @@
 // its node-type inventory and the corpus half are measured by the lane's own instrument
 // script/m14/python-type-census.ts, and the negative direction is pinned by the fixture
 // validation/m14/fixtures/python/ruled-out-extended-values.py. The whole classification, with the
-// cell and the wall ledger, is validation/m14/verification/PYTHON-CLASSIFICATION-2026-10-21.md.
-// WHERE ITS CONTRACT LIVES. docs/analyzers/python.md (long form), validation/m14/
-// verification/PYTHON-FIX.md + PYTHON-STATE.md (measured rounds) + PYTHON-RESOLUTION-
-// CLASSIFICATION.md + PYTHON-APPLICABLE-SET.md + PYTHON-CLASSIFICATION-2026-10-21.md (the
-// all-out-of-all classification, the cell and the D7 wall ledger), the instruments under script/m14/
+// cell and the wall ledger, is script/m14/spec/python-completeness.json's `coverage` block (the
+// rulings, each with its measurement) plus validation/m14/measurements/python-type-census-2026-10-21.json
+// (the grammar inventory they cite).
+// WHERE ITS CONTRACT LIVES. docs/analyzers/python.md (long form, and its section "The final-review
+// rules (2026-11-27)" for the four rules stated below), script/m14/spec/python-completeness.json (the
+// decision record: `coverage`, `_claims`, PY-D1..PY-D36), the instruments under script/m14/
 // (py-resolution-classify, py-decorates-oracle-diff, python-endpoint-resolution, python-ontology-
-// census, python-type-census) and the fixtures' *.mts probes. Incoming resolution is arbitrated by
-// script/m14/incoming-gate.ts under the rule in script/m14/incoming-rule.ts — READ THAT FIRST when
-// adding a claim: a claim is read ONLY where the target names nothing, is verified against the
-// project key space, and never raises `resolved`.
+// census, python-type-census, python-guess-accuracy) and the fixtures' *.mts probes. Incoming
+// resolution is arbitrated by script/m14/incoming-gate.ts under the rule in
+// script/m14/incoming-rule.ts — READ THAT FIRST when adding a claim: a claim is read ONLY where the
+// target names nothing, is verified against the project key space, and never raises `resolved`.
+// NINE DOCUMENTS THIS HEADER AND THE LANE DOC USED TO CITE ARE **NOT PRESENT IN THIS CHECKOUT** and
+// must never be reported as verified evidence: validation/m14/verification/PYTHON-FIX.md,
+// PYTHON-STATE.md, PYTHON-RESOLUTION-CLASSIFICATION.md, PYTHON-APPLICABLE-SET.md,
+// PYTHON-CLASSIFICATION-2026-10-21.md, PYTHON-D7-WALLS.md, PYTHON-DEPTH-D7.md,
+// reviews/m60-01-python-extended-values.md and measurements/python-cell-noindex-2026-10-21.txt.
+// They were written outside the repository and were never committed: `git rev-list --all --objects |
+// grep -c PYTHON-FIX` reads 0, i.e. no object in this repository's entire history carries any of
+// those paths. The claims they carried that still matter are re-stated in the files named above,
+// which ARE present; the rest is declared unmeasured in docs/analyzers/python.md's "Evidence
+// integrity status" section rather than presented as verified.
 // WHEN THIS FILE CHANGES, ALSO EDIT the fixture(s) pinning the shape, the contract section of the
-// lane doc, and PYTHON-STATE.md. A new metadata KEY the arbiter reads lives in
-// script/m14/incoming-rule.ts, which is SHARED and Lead-owned: propose, never edit it from a lane.
+// lane doc, and the decision record in script/m14/spec/python-completeness.json. A new metadata KEY
+// the arbiter reads lives in script/m14/incoming-rule.ts, which is SHARED and Lead-owned: propose,
+// never edit it from a lane.
 // GRAMMAR: tree-sitter-python. Module-level symbols are ownerless, class members ride `contains`,
 // call/use endpoints are LEAVES with the written chain in metadata.qualified (eight fixtures pin it),
 // imports are `module:item`, exports come from `__all__`, decorators emit `decorates`.
@@ -463,6 +475,39 @@ interface PythonContext {
    * binding for owner-carrying rows.
    */
   classFieldOwner?: (className: string | undefined, field: string) => { owner: string; evidence: "field" } | undefined
+  /**
+   * `super().member` -> the class DECLARATION in this file whose MRO position the name resolves
+   * to, or undefined.
+   *
+   * WHY THIS IS A PROOF AND NOT A GUESS. `super()` is not a value the source hands the analyzer
+   * — it is an INSTRUCTION to continue the method-resolution order after the enclosing class —
+   * so the member it then names is decided by the hierarchy, which `metadata.superTypes` already
+   * records for every class this lane emits (PY-35). Within ONE FILE the hierarchy is complete
+   * and closed, so "the first class after `C` in `C`'s base order that declares `m`" is a fact
+   * about the source, exactly as the verified override tier is. It is published on the SAME
+   * `metadata.owner` key those rows already carry (`ownerEvidence: "super"`), so the store's
+   * existing member-owner resolution binds `super().__init__()` to the class that declares it
+   * instead of leaving it to a project-wide name count that reads ambiguous (every class in a
+   * project declares `__init__`).
+   *
+   * REFUSALS, and each one is the direction that matters: a base written QUALIFIED
+   * (`unittest.TestCase`) names another module, so it is never walked; a base this file does not
+   * declare is never walked (its body is unread, so nothing can be proven about its members); and
+   * a member NO in-file class in the chain declares gets NO owner rather than the outermost
+   * guess. A wrong owner is worse than a missing one — the store WITHDRAWS the name binding for
+   * an owner-carrying row and then declines.
+   */
+  superMemberOwner?: (classKey: string | undefined, member: string, startClass?: string) => string | undefined
+  /**
+   * Does the class DECLARATION (`name@line`) — or an in-file ancestor of it — declare `member`?
+   *
+   * The guard that lets a DUNDER member call keep its edge: a magic method is only a graph node
+   * when some class in the observed hierarchy declares it, and `self.__class__()` is the shape
+   * that proves the guard is load-bearing (`__class__` is provided by the interpreter, declared by
+   * nothing, and an owner-carrying row for it would make the store withdraw the name binding and
+   * then decline — a LOST edge dressed as a new one).
+   */
+  classDeclaresMember?: (classKey: string | undefined, member: string) => boolean
   seenRels: Set<string>
   // (class\u001fattr) — one Property per instance attribute per class (PYD1)
   instanceAttrs: Set<string>
@@ -1198,6 +1243,11 @@ export class RealPythonAnalyzer implements ASTEngine.LanguageAnalyzer {
     // DATACLASS FIELD TYPES, same pre-walk reason: a field's declared type is a fact about the
     // class body, and the emission site needs it before it walks any method body.
     this.collectClassFieldOwners(rootNode, ctx, IMPORT_BINDINGS.dataclasses, context)
+
+    // `super()`'s TARGET CLASS, same pre-walk reason and a stronger one: the call site is walked
+    // before the sibling class declarations below it, so the hierarchy the lookup needs has to
+    // exist before the first `super().__init__()` is reached. See `collectSuperMemberOwners`.
+    this.collectSuperMemberOwners(rootNode, ctx)
 
     // #748 (M49 dup-key family ruling, Option A — the same rule js/ts/vue
     // pinned): python binds the LAST definition of a name in one container
@@ -2215,60 +2265,15 @@ export class RealPythonAnalyzer implements ASTEngine.LanguageAnalyzer {
             return v
           }
           const literalRight = unwrapLiteral(right)
-          // PY-27, found by the independent differential rather than by a gate: `-1`
-          // parses as a `unary_operator` wrapping an `integer`, not as an `integer`,
-          // so `unsafe = -1` failed the constant test and CPython's own
-          // `class SafeUUID(Enum)` published no member for it. Measured over the whole
-          // derived population: 1 site in 253 enum members (132 enum classes, 5,984
-          // files) — small, and a real member missing from the graph in the standard
-          // library, which is worse than the count suggests.
-          //
-          // Only a SIGNED NUMERIC literal qualifies. `~x` and `not x` are also
-          // `unary_operator` nodes and neither is constant, so the operand is what
-          // decides and the operator is checked rather than assumed — and
-          // `python/reserved-endpoint-qualification` pins both spellings as forbids
-          // (`inverted = ~1`, `negated = not True`), because accepting any
-          // `unary_operator` would invent an enum surface the source does not declare.
-          //
-          // The operator token is an ANONYMOUS child: `unary_operator` over `-1` has
-          // `child(0) = "-"` with `isNamed === false` and `namedChild(0) = "1"`. A scan
-          // over named children therefore finds no operator and every signed numeric
-          // stayed excluded - which is the same off-by-a-child mistake the census made
-          // twice in this session (see script/m14/python-construct-census.mts). Reading
-          // the grammar's own child list, named and anonymous, is what fixes it.
-          const signedNumeric = ((): boolean => {
-            if (!literalRight || literalRight.type !== "unary_operator") return false
-            let sign = false
-            for (let k = 0; k < literalRight.childCount; k++) {
-              const c = literalRight.child(k)
-              if (c?.type === "-" || c?.type === "+") sign = true
-            }
-            if (!sign) return false
-            const operand = literalRight.namedChild(literalRight.namedChildCount - 1)
-            return !!operand && (operand.type === "integer" || operand.type === "float")
-          })()
-          // PY-30 — the CONTAINER spellings are literals too, and a filter keyed on the
-          // value's node type was losing real members.
-          //
-          // `pstats.SortKey` is `class SortKey(str, Enum)` with comma-separated values
-          // (`CALLS = 'calls', 'ncalls'`), which parses as an `expression_list` — NOT a
-          // `tuple`, which is a different node and the whole reason this could not be
-          // repaired by adding one more scalar type — so the analyzer published 5 of its 9
-          // members and lost 4 `contains` edges CPython supports: `SortKey.__members__`
-          // lists all nine and `SortKey.CALLS` resolves. Found by the DERIVATION paydown
-          // (the oracle reported them missing), not by a gate, and pinned now by
-          // `python/literal-versus-computed`: an `expression_list` (`SHADED = 1, 2`,
-          // `BARE = "x", "y"`) and a `list` (`PAIRED = ["a", "b"]`) beside the `string`
-          // shape that always worked.
-          //
-          // The value still has to BE a literal, which is the boundary the two fixtures
-          // hold from both sides: the containers above are written in the source, while a
-          // value COMPUTED by an operator (`~1`, `not True`, `a + b`) is not a member this
-          // branch can read off the tree. That is the same rule the `__all__` branch
-          // applied to name sets one construct away.
-          const literalContainer = !!literalRight && (literalRight.type === "expression_list" ||
-            literalRight.type === "list" || literalRight.type === "tuple" || literalRight.type === "set" ||
-            literalRight.type === "dictionary" || literalRight.type === "concatenated_string")
+          // PY-27. `-1` parses as a `unary_operator` wrapping an `integer`, not as an `integer`,
+          // so the earlier literal-only filter lost CPython's own `class SafeUUID(Enum)` member
+          // `unsafe = -1` (1 site in 253 enum members over 132 enum classes). The signed-numeric
+          // patch that fixed it was a special case inside the same allowlist the block below now
+          // replaces wholesale: CPython creates a member for ANY value expression, so `~1`,
+          // `not True`, `1 + 2`, `r | w` and `"x".upper()` are members too. The signed/container
+          // spellings therefore needed no clause of their own, and the two variables that carried
+          // them (`signedNumeric`, `literalContainer`) were deleted rather than left as dead
+          // predicates that read as if they still decided something.
           // The NAME rule CPython's Enum actually applies, and it is the reason the
           // container spelling could not simply be accepted wholesale: a `NAME = value` in
           // an enum body is a member unless ENUM reserves the name. `__dunder__` and
@@ -2280,10 +2285,49 @@ export class RealPythonAnalyzer implements ASTEngine.LanguageAnalyzer {
           const reservedByEnum =
             (left.text.startsWith("__") && left.text.endsWith("__")) ||
             (left.text.startsWith("_") && left.text.endsWith("_") && left.text.length > 1)
-          if (!reservedByEnum && literalRight && (signedNumeric || literalContainer ||
-              literalRight.type === "string" || literalRight.type === "integer" ||
-              literalRight.type === "float" || literalRight.type === "true" || literalRight.type === "false" ||
-              literalRight.type === "none" || literalRight.type === "identifier" || literalRight.type === "call")) {
+          // CPYTHON REFUTES THE OLD VALUE ALLOWLIST, and this is the last review of the lane, so
+          // the allowlist is replaced by the rule the interpreter actually implements.
+          //
+          // MEASURED against CPython 3.12 before writing a line — every one of these becomes a
+          // member:
+          //
+          //     class E(Enum): A = 1; C = ~1; D = "x".upper(); F = len([1,2]); G = 1 + 2
+          //     list(E.__members__) -> ['A', 'C', 'D', 'F', 'G']
+          //     class F2(Flag): r = 1; w = 2; rw = r | w   -> ['r', 'w', 'rw']
+          //
+          // The old filter accepted only a closed list of LITERAL node types (plus a signed
+          // numeric and the container spellings), so a computed value — a `Flag` combination
+          // (`rw = r | w`, the single commonest non-literal enum value in python), a bitwise or
+          // unary expression, an attribute reference, a call chain — published NO member and no
+          // `contains` edge, for a value the language turns into a member. The lane's own fixture
+          // pinned the wrong side of this (`reserved-endpoint-qualification`'s `inverted` /
+          // `negated` forbids) and the oracle derived the members the analyzer refused; CPython is
+          // the referee and it says they are members.
+          //
+          // WHAT IS STILL NOT A MEMBER, also measured on the same interpreter — descriptors are
+          // routed to the class's METHOD surface instead (`class P(Enum): v = 1; p = property(...);
+          // q = cached_property(...); s = staticmethod(...); c = classmethod(...)` reads
+          // `['v']`), and a `lambda` value is a function, so it is a method rather than a member:
+          //
+          //     class Fn(Enum): x = lambda: 1; y = 3   -> ['y']
+          //
+          // An assignment with no VALUE (`x: int`) never reaches this branch (the grammar makes it
+          // an `expression_statement` holding a `type`, not an `assignment`).
+          const descriptorValue = ((): boolean => {
+            if (!literalRight) return false
+            if (literalRight.type === "lambda") return true
+            if (literalRight.type !== "call") return false
+            const callee = literalRight.childForFieldName("function") ?? literalRight.namedChild(0)
+            const calleeName = callee?.type === "identifier"
+              ? callee.text
+              : callee?.type === "attribute"
+                ? (callee.childForFieldName("attribute") ?? callee.namedChild(callee.namedChildCount - 1))?.text
+                : undefined
+            return calleeName === "property" || calleeName === "staticmethod" ||
+              calleeName === "classmethod" || calleeName === "cached_property" ||
+              calleeName === "abstractmethod" || calleeName === "nonmember"
+          })()
+          if (!reservedByEnum && literalRight && !descriptorValue) {
             ctx.symbols.push({
               name: left.text,
               kind: ASTEngine.SymbolKind.EnumMember,
@@ -3042,6 +3086,51 @@ export class RealPythonAnalyzer implements ASTEngine.LanguageAnalyzer {
       return
     }
 
+    // A BINDING WRITTEN IN A CLASS **HEADER** IS NOT A CLASS MEMBER.
+    //
+    // `class Aliased(x := make_base())` evaluates its base list in the scope ENCLOSING the class
+    // (python evaluates bases and decorators before the class body exists), so `x` is the module's
+    // — or the enclosing function's — binding and is NOT reachable as `Aliased.x`. The walk enters
+    // the class node before it descends the header, so `ctx.currentClass` is already this class
+    // and this method published the walrus target as a class Property, together with a `contains`
+    // edge the source does not support. Found by the lane's own independent differential on
+    // `validation/m14/fixtures/python/payload-and-complexity.py` (`contains Aliased ->
+    // type_alias_statement`), which is the one instrument that can see a FABRICATED member: both
+    // sides of that comparison derive members from the tree, and only this one derived it.
+    //
+    // MEASURED BLAST RADIUS, so the narrowness is declared rather than assumed: `grep -rnE
+    // '^class [A-Za-z_][A-Za-z0-9_]*\([^)]*:='` over the admitted corpus is 0 sites, and a walrus
+    // in a decorator (`@dec(x := 1)`) is 0 more — the fixture is the entire observed population.
+    // The binding is still published where the language puts it (a module Variable, or a Property
+    // of the enclosing CLASS when the class is nested in another class's body), and a class
+    // declared inside a function keeps publishing nothing, because that binding is a local.
+    const headerScope = this.classHeaderBindingScope(node)
+    if (headerScope !== undefined) {
+      if (headerScope.kind === "local") return
+      for (const t of targetNodes) {
+        if (headerScope.kind === "class" && headerScope.owner) {
+          ctx.symbols.push({
+            name: t.text,
+            kind: ASTEngine.SymbolKind.Property,
+            range: this.nodeToRange(t),
+            ownerName: headerScope.owner,
+            ownerKind: ASTEngine.SymbolKind.Class,
+            visibility: this.pythonVisibility(t.text),
+            metadata: { pythonSpecific: true, isClassVariable: true, boundInClassHeader: true },
+          })
+        } else {
+          ctx.symbols.push({
+            name: t.text,
+            kind: ASTEngine.SymbolKind.Variable,
+            range: this.nodeToRange(t),
+            visibility: this.pythonVisibility(t.text),
+            metadata: { pythonSpecific: true, isModuleVariable: true, boundInClassHeader: true },
+          })
+        }
+      }
+      return
+    }
+
     // Inside a function body: locals are NOT symbols (universal
     // scripting-family contract).
     if (ctx.currentFunction) return
@@ -3104,6 +3193,45 @@ export class RealPythonAnalyzer implements ASTEngine.LanguageAnalyzer {
         metadata: { pythonSpecific: true, isModuleVariable: true, ...this.multiTargetForm(left) },
       })
     }
+  }
+
+  /**
+   * WHERE A BINDING WRITTEN IN A CLASS HEADER BELONGS — `undefined` when the node is not in one.
+   *
+   * The header is everything before the class body (`body` block): the base list, its keyword
+   * arguments, and the decorators. Python evaluates all of it in the ENCLOSING scope, which is
+   * what makes `ctx.currentClass` the wrong answer there even though the walk has already entered
+   * the class node.
+   *
+   * The three answers are the three scopes a header can sit in: the module, a CLASS body (a class
+   * nested in another class), and a FUNCTION (a class declared inside a def, where the binding is
+   * a local this lane never publishes). A class inside another class's HEADER is neither, so the
+   * walk keeps going outward rather than stopping at the first class ancestor.
+   */
+  private classHeaderBindingScope(node: Node): { kind: "module" | "local" | "class"; owner?: string } | undefined {
+    let headerClass: Node | null = null
+    for (let p: Node | null = node.parent; p; p = p.parent) {
+      if (p.type === "class_definition") {
+        const body = p.childForFieldName("body") ?? this.findChildByType(p, "block")
+        if (body && node.startIndex < body.startIndex) headerClass = p
+        // The FIRST class ancestor decides: inside its body the binding is a member (the ordinary
+        // path, which this method must not interfere with), inside its header it is the header's.
+        break
+      }
+    }
+    if (!headerClass) return undefined
+    const cls = headerClass
+    for (let p: Node | null = cls.parent; p; p = p.parent) {
+      if (p.type === "function_definition" || p.type === "lambda") return { kind: "local" }
+      if (p.type === "class_definition") {
+        const body = p.childForFieldName("body") ?? this.findChildByType(p, "block")
+        if (body && cls.startIndex >= body.startIndex) {
+          const nm = this.findChildByType(p, "identifier")
+          return nm?.text ? { kind: "class", owner: nm.text } : { kind: "local" }
+        }
+      }
+    }
+    return { kind: "module" }
   }
 
   /**
@@ -3215,7 +3343,15 @@ export class RealPythonAnalyzer implements ASTEngine.LanguageAnalyzer {
     // so the line is the leaf's own — never the receiver the construct starts
     // at (`items` on 17 while `.upper` is written on 19).
     if (PYTHON_BUILTINS.has(targetName)) return
-    if (targetName.startsWith("__") && targetName.endsWith("__")) return // dunder: not a user call
+    // DUNDER CALLEES ARE PROTOCOL SURFACE, NOT GRAPH NODES — until the edge can name the class
+    // that DECLARES the member. This filter is what stopped `super().__init__()` (1,322 corpus
+    // sites) and every other explicit magic-method call from producing an edge, and its rule is
+    // kept but NARROWED here rather than deleted: a dunder whose receiver type is proven is a
+    // call to a method this lane publishes as a symbol, so the edge names a real declaration; a
+    // dunder on an unproven receiver is a name binding nowhere in particular, and emitting it
+    // would add an ambiguous row and no fact. The test therefore runs AFTER the owner is known
+    // (see the guard below the owner computation).
+    const isDunderTarget = targetName.startsWith("__") && targetName.endsWith("__")
 
     // Uppercase head → instantiation (Python has no `new` keyword), but only
     // when the target is a class declared in-file (imported classes like
@@ -3317,6 +3453,29 @@ export class RealPythonAnalyzer implements ASTEngine.LanguageAnalyzer {
     const fieldInfo = ownerInfo === undefined || ownerInfo === null
       ? this.dottedFieldOwner(fullCallee, ctx)
       : undefined
+    // `super().member` — the MRO successor that DECLARES the member, proven inside this file by
+    // `collectSuperMemberOwners`. Only when neither cheaper proof applied, and only for a receiver
+    // that IS a `super(...)` call: `super` is an instruction about the hierarchy, so the class it
+    // names is a fact about the source, not an inference from the receiver's value.
+    const superReceiver = this.superReceiver(receiverName)
+    const superInfo = superReceiver.isSuper &&
+      ownerInfo === undefined && fieldInfo === undefined && ctx.superMemberOwner
+      ? (() => {
+          const ownerName = ctx.superMemberOwner!(ctx.currentClassKey, targetName, superReceiver.startClass)
+          return ownerName === undefined ? undefined : { owner: ownerName, evidence: "super" as const }
+        })()
+      : undefined
+    // THE NARROWED DUNDER RULE (see the top of this method): a dunder keeps its edge only where a
+    // class in the OBSERVED hierarchy declares the member — the `super()` proof names that class
+    // itself, and for an implicit `self`/`cls` receiver the enclosing declaration (or one of its
+    // in-file ancestors) must carry the method. `self.__class__()` is the refusal that shows the
+    // guard is not decoration: `__class__` is interpreter-provided and declared nowhere.
+    if (isDunderTarget) {
+      const proven = superInfo !== undefined ||
+        (ownerInfo !== undefined && ownerInfo.evidence === "self" &&
+          ctx.classDeclaresMember?.(ctx.currentClassKey, targetName) === true)
+      if (!proven) return
+    }
     // LOCAL-BINDING CLAIM (family contract, JS lane's spelling; Lead landed the arbiter-verifiable
     // kind): a BARE callee that is bound in an ENCLOSING FUNCTION's scope (`def outer(): def
     // inner(): ...; inner()`) names a BINDING this family never publishes as a symbol, so the
@@ -3334,7 +3493,8 @@ export class RealPythonAnalyzer implements ASTEngine.LanguageAnalyzer {
       reasonCode: dispatchClass,
       ...(localBindingTarget ? { localBinding: true } : {}),
       ...(ownerInfo ? { owner: ownerInfo.owner, ownerEvidence: ownerInfo.evidence }
-        : fieldInfo ? { owner: fieldInfo.owner, ownerEvidence: fieldInfo.evidence } : {}),
+        : fieldInfo ? { owner: fieldInfo.owner, ownerEvidence: fieldInfo.evidence }
+        : superInfo ? { owner: superInfo.owner, ownerEvidence: superInfo.evidence } : {}),
     }, this.nodeLine(calleeLeaf), localBindingTarget ? targetName : undefined)
   }
 
@@ -3450,6 +3610,19 @@ export class RealPythonAnalyzer implements ASTEngine.LanguageAnalyzer {
             const ownField = ownerInfo === undefined || ownerInfo === null
               ? this.dottedFieldOwnerKey(n.text, ctx, nextClsKey)
               : undefined
+            // `super().member` READ — the same MRO proof the call site uses, so a `uses` row and
+            // a `calls` row on one expression can never answer differently about whose member it
+            // is. `extractMemberUses` is its own walk with its OWN class chain, which is why the
+            // class key is passed explicitly rather than read from `ctx` (the two-sites-disagree
+            // defect the field evidence already documented).
+            const superRead = ownField === undefined && recv?.type === "call" && nextClsKey !== undefined
+              ? (() => {
+                  const s = this.superReceiver(recv.text)
+                  if (!s.isSuper || !ctx.superMemberOwner) return undefined
+                  const ownerName = ctx.superMemberOwner(nextClsKey, leaf.text, s.startClass)
+                  return ownerName === undefined ? undefined : { owner: ownerName, evidence: "super" as const }
+                })()
+              : undefined
             // PY-25 / INCOMING_PY — the read's ROUTE, which is the whole subject of a member
             // read in python: `self.stash` and a bare `stash` are the same leaf and two
             // different facts, and the lane was publishing them identically.
@@ -3469,7 +3642,8 @@ export class RealPythonAnalyzer implements ASTEngine.LanguageAnalyzer {
               reasonCode: "member-read",
               ...(qualified !== leaf.text ? { qualifiedTarget: true, receiver: recvName } : {}),
               ...(ownerInfo ? { owner: ownerInfo.owner, ownerEvidence: ownerInfo.evidence }
-                : ownField ? { owner: ownField.owner, ownerEvidence: ownField.evidence } : {}),
+                : ownField ? { owner: ownField.owner, ownerEvidence: ownField.evidence }
+                : superRead ? { owner: superRead.owner, ownerEvidence: superRead.evidence } : {}),
             }, this.nodeLine(leaf))
           }
         }
@@ -4081,6 +4255,204 @@ export class RealPythonAnalyzer implements ASTEngine.LanguageAnalyzer {
     const root = parts[0]
     if (root !== "self" && root !== "cls") return undefined
     return ctx.classFieldOwner(classKey, parts[1]!)
+  }
+
+  /**
+   * Is this RECEIVER SPELLING a `super(...)` call, and which class does an explicit first argument
+   * name? ONE reader for both emission sites, because `calls` and `uses` must never disagree about
+   * what a receiver is — the same reason `memberOwnerInfo` exists.
+   *
+   * `super()`, `super(C, self)` and `super(type(self), self)` are the three corpus spellings. The
+   * first has no start class (the enclosing declaration is the start), the second names it, and
+   * the third is an EXPRESSION rather than a class name — refused by `isPyIdentifier`, which is
+   * the safe direction: an unproven start class gets no owner rather than the enclosing class's.
+   */
+  private superReceiver(receiverText: string | undefined): { isSuper: boolean; startClass?: string } {
+    if (receiverText === undefined || !receiverText.startsWith("super(")) return { isSuper: false }
+    const inner = receiverText.slice("super(".length, receiverText.lastIndexOf(")"))
+    const first = inner.split(",")[0]?.trim() ?? ""
+    return isPyIdentifier(first) ? { isSuper: true, startClass: first } : { isSuper: true }
+  }
+
+  /**
+   * `super()`'s TARGET CLASS WITHIN THIS FILE — the `metadata.owner` channel's FIFTH evidence
+   * class, and the one that needs no annotation at all because the SOURCE writes the answer down.
+   *
+   * WHAT `super()` MEANS, stated as the rule this reader implements: inside `class D(B1, B2)` a
+   * `super().m` continues the method-resolution order AFTER `D`, so the member named is declared by
+   * the first class in `D`'s base order (and that class's own bases, recursively) that declares
+   * it. That is python's rule, not an inference from capitalisation, and within ONE FILE the whole
+   * hierarchy is present — which is what makes the answer a PROOF rather than the first-parent
+   * guess the override tier is limited to.
+   *
+   * WHY IT MATTERS, measured: `super().__init__()` is the most common call in object-oriented
+   * python (2,198 explicit dunder-member calls in the admitted corpus, 1,322 of them `__init__`)
+   * and NOT ONE of them produced an edge. Two separate rules were stopping it — the dunder callee
+   * filter, and the absence of any owner for a `super()` receiver — and the second is why the
+   * first could never have been relaxed safely: without an owner the target is a bare method name
+   * every class in the project declares, which is precisely the row the store cannot bind.
+   *
+   * THE CHAIN IS WALKED IN BASE-LIST ORDER, depth first, which is exact for the single-inheritance
+   * chain that dominates real python and is the SAME order the verified override tier already
+   * reads (`bases.find(...)` in `extractOverrideRelationships`); a diamond whose C3 order differs
+   * from a depth-first walk can only change WHICH in-file ancestor is named, never whether the
+   * named one declares the member.
+   *
+   * REFUSALS, each in the safe direction:
+   *   · a base written QUALIFIED (`unittest.TestCase`) names another module — its members are
+   *     unread, so it is never walked and never named;
+   *   · a base this file does not DECLARE is never walked (same reason: unread body);
+   *   · a member no in-file class declares gets NO owner (a missing owner costs a name-strategy
+   *     resolution; a wrong one costs the store's withdrawn binding AND the resolution);
+   *   · two same-name classes in one file are resolved POSITIONALLY — only a declaration above the
+   *     subclass's own line can be its base — the same rule `extractOverrideRelationships` applies
+   *     to `exactBaseKey`, so the two never disagree about which declaration a base names.
+   */
+  private collectSuperMemberOwners(rootNode: Node, ctx: PythonContext): void {
+    interface Decl {
+      key: string
+      name: string
+      line: number
+      /** base leaves, in written order; `qualified` bases are recorded but never walked */
+      bases: Array<{ leaf: string; qualified: boolean }>
+      methods: Set<string>
+    }
+    const decls = new Map<string, Decl>()
+    const keysByLeaf = new Map<string, string[]>()
+    const nodes: Node[] = []
+    const stack: Node[] = [rootNode]
+    while (stack.length > 0) {
+      const n = stack.pop()!
+      if (n.type === "class_definition") nodes.push(n)
+      for (let i = n.namedChildCount - 1; i >= 0; i--) {
+        const c = n.namedChild(i)
+        if (c) stack.push(c)
+      }
+    }
+    const baseLeafOf = (n: Node | null | undefined): string | null => {
+      if (!n) return null
+      if (n.type === "identifier") return n.text
+      if (n.type === "attribute" || n.type === "dotted_name") {
+        const leaf = n.type === "attribute"
+          ? (n.childForFieldName("attribute") ?? n.namedChild(n.namedChildCount - 1))
+          : n.namedChild(n.namedChildCount - 1)
+        return leaf?.type === "identifier" ? leaf.text : null
+      }
+      if (n.type === "subscript" || n.type === "generic_type") return baseLeafOf(n.namedChild(0))
+      return null
+    }
+    const baseIsQualified = (n: Node | null | undefined): boolean => {
+      if (!n) return false
+      if (n.type === "attribute" || n.type === "dotted_name") return true
+      if (n.type === "subscript" || n.type === "generic_type") return baseIsQualified(n.namedChild(0))
+      return false
+    }
+    for (const node of nodes) {
+      const nameNode = this.findChildByType(node, "identifier")
+      if (!nameNode?.text) continue
+      const line = node.startPosition.row + 1
+      const key = `${nameNode.text}@${line}`
+      const decl: Decl = { key, name: nameNode.text, line, bases: [], methods: new Set() }
+      const sup = node.childForFieldName("superclasses")
+      if (sup) {
+        for (let i = 0; i < sup.namedChildCount; i++) {
+          const c = sup.namedChild(i)
+          if (!c || c.type === "keyword_argument") continue
+          const leaf = baseLeafOf(c)
+          if (leaf) decl.bases.push({ leaf, qualified: baseIsQualified(c) })
+        }
+      }
+      const body = node.childForFieldName("body") ?? this.findChildByType(node, "block")
+      if (body) {
+        // A METHOD DECLARED INSIDE AN `if` IS STILL A METHOD OF THE CLASS. `sqlalchemy/orm/
+        // properties.py` declares `__clause_element__` under `if TYPE_CHECKING:` (a `@overload`
+        // stub) and calls `self.__clause_element__()` from the method below it — so collecting
+        // only the body's DIRECT children published no declaring class for a member the class
+        // visibly declares, and the read lost its edge. The walk descends the class body's
+        // statements (if/try/for/with) and stops at every function, lambda and nested class,
+        // because those open scopes of their own.
+        const collectMethods = (n: Node): void => {
+          for (let i = 0; i < n.namedChildCount; i++) {
+            const st = n.namedChild(i)
+            if (!st) continue
+            if (st.type === "function_definition") {
+              const fn = this.findChildByType(st, "identifier")
+              if (fn?.text) decl.methods.add(fn.text)
+              continue
+            }
+            if (st.type === "decorated_definition") {
+              const inner = st.childForFieldName("definition") ?? st.namedChild(st.namedChildCount - 1)
+              if (inner?.type === "function_definition") {
+                const fn = this.findChildByType(inner, "identifier")
+                if (fn?.text) decl.methods.add(fn.text)
+              }
+              continue
+            }
+            if (st.type === "lambda" || st.type === "class_definition") continue
+            collectMethods(st)
+          }
+        }
+        collectMethods(body)
+      }
+      decls.set(key, decl)
+      const list = keysByLeaf.get(decl.name) ?? []
+      list.push(key)
+      keysByLeaf.set(decl.name, list)
+    }
+    if (decls.size === 0) return
+    /** The DECLARATION a base leaf names, positionally: the nearest one above `before`. */
+    const declFor = (leaf: string, before: number): Decl | undefined => {
+      let best: Decl | undefined
+      for (const key of keysByLeaf.get(leaf) ?? []) {
+        const d = decls.get(key)
+        if (!d || d.line >= before) continue
+        if (!best || d.line > best.line) best = d
+      }
+      return best
+    }
+    /** The first class after `from` whose own chain declares `member`, or undefined. */
+    const declaring = (from: Decl | undefined, member: string, seen: Set<string>): string | undefined => {
+      if (!from) return undefined
+      for (const b of from.bases) {
+        // A QUALIFIED base names another module: its body is not in this file, so nothing about
+        // its members can be proven here and it is never named as an owner.
+        if (b.qualified) continue
+        const d = declFor(b.leaf, from.line)
+        if (!d || seen.has(d.key)) continue
+        seen.add(d.key)
+        if (d.methods.has(member)) return d.name
+        const up = declaring(d, member, seen)
+        if (up) return up
+      }
+      return undefined
+    }
+    ctx.superMemberOwner = (classKey, member, startClass) => {
+      if (!classKey || member.length === 0) return undefined
+      const owner = decls.get(classKey)
+      if (!owner) return undefined
+      // `super(C, self)` continues the MRO after `C`, not after the enclosing class.
+      if (startClass !== undefined && startClass.length > 0) {
+        const from = declFor(startClass, owner.line + 1) ?? declFor(startClass, owner.line)
+        if (from) return declaring(from, member, new Set([from.key]))
+      }
+      return declaring(owner, member, new Set([owner.key]))
+    }
+    const declaresInChain = (from: Decl, member: string, seen: Set<string>): boolean => {
+      if (from.methods.has(member)) return true
+      for (const b of from.bases) {
+        if (b.qualified) continue
+        const d = declFor(b.leaf, from.line)
+        if (!d || seen.has(d.key)) continue
+        seen.add(d.key)
+        if (declaresInChain(d, member, seen)) return true
+      }
+      return false
+    }
+    ctx.classDeclaresMember = (classKey, member) => {
+      if (!classKey || member.length === 0) return false
+      const owner = decls.get(classKey)
+      return owner === undefined ? false : declaresInChain(owner, member, new Set([owner.key]))
+    }
   }
 
   /**

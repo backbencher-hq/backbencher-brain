@@ -1014,7 +1014,12 @@ export function derivePythonTruth(rootNode: any, moduleName?: string): TruthEdge
         const right = n.childForFieldName("right")
         if (left && left.type === "identifier" && left.text === "__all__" &&
             nested === 0 &&
-            right && (right.type === "list" || right.type === "tuple" || right.type === "set")) {
+            right && (right.type === "list" || right.type === "tuple" || right.type === "set" ||
+              // A BARE COMMA-SEPARATED RHS: `__all__ = "a", "b"` parses as `expression_list`, and
+              // `from mod import *` honours it identically to the bracketed spellings. CPython's own
+              // `asyncio/coroutines.py:1` uses this spelling; the analyzer reads it, so the oracle
+              // must too or every such module's exports read as UNEXPLAINED.
+              right.type === "expression_list")) {
           for (let i = 0; i < right.namedChildCount; i++) {
             const el = right.namedChild(i)
             if (el && el.type === "string") {
@@ -1082,7 +1087,16 @@ export function derivePythonTruth(rootNode: any, moduleName?: string): TruthEdge
           const gpFn = gp?.type === "call" ? gp.namedChild(0) : undefined
           const isReceiverOfCall = !!gpFn && gpFn.type === "attribute" && covers(gpFn, n)
           if (!isAssignLhs && !isGpAssignLhs && !isAugLhs && !isCallFn && !isReceiverOfCall) {
-            add("uses", inFn, leaf.text, leaf.startPosition.row + 1)
+            // THE SAME RESERVED-ENDPOINT RULE `contains` USES (R7), on the READ route: the
+            // analyzer publishes `SafeUUID.unknown` when the receiver is a type THIS FILE declares
+            // and the bare spelling otherwise, so the derivation must qualify on exactly that
+            // condition or it reports one MISSING row and one UNEXPLAINED row for one correct edge.
+            const recvNode = n.namedChild(0)
+            const recvName = recvNode && recvNode.type === "identifier" ? recvNode.text : undefined
+            const target = recvName && classNames.has(recvName)
+              ? containsTarget(recvName, leaf.text)
+              : leaf.text
+            add("uses", inFn, target, leaf.startPosition.row + 1)
           }
         }
       }
@@ -1239,6 +1253,59 @@ export function derivePythonTruth(rootNode: any, moduleName?: string): TruthEdge
   // dunder is the language's own protocol surface (`__init__` is invoked BY the
   // interpreter, not by the file). A decorator is NOT a call — `@property` calls nothing
   // at import time; it is metadata on the definition.
+  // ---------------------------------------------------------------- explicit dunder calls
+  //
+  // THE DUNDER FILTER BELOW IS ABOUT IMPLICIT INVOCATION, NOT ABOUT EXPLICIT ONES. `__init__` is
+  // run by the interpreter when an object is constructed, which is why a dunder NAME is not a call
+  // site on its own — but `super().__init__(a)` is written in the source and names a method exactly
+  // as `self.render()` does. The analyzer narrowed its filter accordingly (2026-11-27) and this is
+  // the PAIRED derivation: an explicit dunder member call is a relationship when the class it
+  // resolves to is declared in this file, which is the same closed-world fact the `overrides` walk
+  // above uses. Derived from the skeleton built in pass 1, independently of the analyzer's
+  // `collectSuperMemberOwners`.
+  //
+  // `super()` is an instruction to continue the MRO after the enclosing class, so the first in-file
+  // class in the base order (depth first, positional per the `overrides` rule above) that declares
+  // the method is the target. `self`/`cls` resolves through the enclosing class's own members and
+  // then the same base walk — never through the project, because a magic method on an external base
+  // (`unittest.TestCase.setUp`) is outside this file's knowledge and is the analyzer's declared
+  // boundary rather than a derivation this file can make.
+  const dunderBaseDeclaring = (ownerClass: string | null, line: number, method: string): string | undefined => {
+    if (!ownerClass) return undefined
+    const encl = classes.findLast((x) => x.name === ownerClass && x.line <= line)
+    if (!encl) return undefined
+    const seen = new Set<Klass>([encl])
+    const walk = (c: Klass): string | undefined => {
+      for (const b of c.bases) {
+        if (c.qualifiedBases.has(b)) continue
+        const base = classes.findLast((x) => x.name === b && x.line < c.line && x.name !== c.name)
+        if (!base || seen.has(base)) continue
+        seen.add(base)
+        if (base.methods.has(method)) return base.name
+        const up = walk(base)
+        if (up) return up
+      }
+      return undefined
+    }
+    return walk(encl)
+  }
+  const explicitDunderIsACall = (fn: any, leaf: string, ownerClass: string | null, line: number): boolean => {
+    if (fn?.type !== "attribute") return false
+    const recv = fn.namedChild(0)
+    if (recv?.type === "call") {
+      // `super()` / `super(C, self)` — the start class is not re-derived here: the analyzer refuses
+      // an unproven start class, so the spelling this oracle mirrors is "the enclosing class's base
+      // order", which is the answer for plain `super()` and a SUBSET of the explicit-argument form.
+      return recv.namedChild(0)?.text === "super" ? dunderBaseDeclaring(ownerClass, line, leaf) !== undefined : false
+    }
+    if (recv?.type === "identifier" && (recv.text === "self" || recv.text === "cls") && ownerClass) {
+      const encl = classes.findLast((x) => x.name === ownerClass && x.line <= line)
+      if (encl?.methods.has(leaf)) return true
+      return dunderBaseDeclaring(ownerClass, line, leaf) !== undefined
+    }
+    return false
+  }
+
   const instanceAttrSeen = new Set<string>()
   const classAttrSeen = new Set<string>()
   const walkBody = (n: any, scope: string | null, ownerClass: string | null, fnOwnerOfBody: string | null = null): void => {
@@ -1275,7 +1342,10 @@ export function derivePythonTruth(rootNode: any, moduleName?: string): TruthEdge
       const fn = n.childForFieldName("function")
       if (fn && scope) {
         for (const leaf of calleeNames(fn)) {
-          if (!leaf || PY_BUILTINS.has(leaf) || isDunder(leaf)) continue
+          if (!leaf || PY_BUILTINS.has(leaf)) continue
+          // An explicit dunder member call is a call only where the target class is in this file
+          // (`explicitDunderIsACall`, above); every other dunder keeps the old rule.
+          if (isDunder(leaf) && !explicitDunderIsACall(fn, leaf, ownerClass, n.startPosition.row + 1)) continue
           const calleeLine = (() => {
             if (fn.type === "identifier") return fn.startPosition.row + 1
             if (fn.type === "attribute") {
@@ -1399,12 +1469,17 @@ export function derivePythonTruth(rootNode: any, moduleName?: string): TruthEdge
     return null
   }
 
-  const walkClassBody = (n: any, cls: string): void => {
+  const walkClassBody = (n: any, cls: string, header = false): void => {
     // A method body is NOT the class body. `x = 1` inside a method is a LOCAL, and
     // Python does not give it a class-level name — the first version of this walk
     // descended into functions and derived 3,225 class attributes that do not exist,
     // which is the mirror image of PY-6 and just as wrong: every local became a member.
     if (n.type === "function_definition" || n.type === "lambda") return
+    // NOR INTO A COMPREHENSION: it is its own scope, and CPython refuses to compile a walrus in a
+    // comprehension inside a class body at all (`lambda-scope-rejects-comprehension-walrus`), so a
+    // name read out of one is an opinion rather than a fact about the language.
+    if (n.type === "list_comprehension" || n.type === "set_comprehension" ||
+        n.type === "dictionary_comprehension" || n.type === "generator_expression") return
     // Nor into a NESTED class: `_Multipart._Part`'s members belong to `_Part`, and
     // attributing them to `_Multipart` is how a class ends up owning a member that is
     // one level deeper than the reader is.
@@ -1442,8 +1517,29 @@ export function derivePythonTruth(rootNode: any, moduleName?: string): TruthEdge
     // with `.tmp-py/probe-multiline-pattern-lines.mts` on `(alpha,\n beta) = PAIRS`, the analyzer
     // publishes `alpha` at L6 and `beta` at L7. A statement-line rule would put both at L6 and make
     // the second name a phantom MISSING row — the mirror image of the defect this rule fixes.
-    if (n.type === "assignment" || n.type === "augmented_assignment" || n.type === "expression_statement") {
+    if (!header && (n.type === "assignment" || n.type === "augmented_assignment" || n.type === "expression_statement")) {
       const left = n.childForFieldName("left")
+      // A DESCRIPTOR OR A FUNCTION VALUE IS A METHOD, NOT A MEMBER — the exclusion CPython actually
+      // draws, and the same one the analyzer implements (paired rule, 2026-11-27):
+      //   class P(Enum): v = 1; p = property(...); s = staticmethod(...)   -> __members__ == ['v']
+      //   class Fn(Enum): x = lambda: 1; y = 3                             -> __members__ == ['y']
+      // Without this clause the derivation published a member for every descriptor assignment,
+      // which turns a correct analyzer refusal into a phantom MISSING row.
+      const valueNode = n.childForFieldName("right")
+      const descriptorValue = ((): boolean => {
+        if (!valueNode) return false
+        if (valueNode.type === "lambda") return true
+        if (valueNode.type !== "call") return false
+        const callee = valueNode.childForFieldName("function") ?? valueNode.namedChild(0)
+        const calleeName = callee?.type === "identifier"
+          ? callee.text
+          : callee?.type === "attribute"
+            ? (callee.childForFieldName("attribute") ?? callee.namedChild(callee.namedChildCount - 1))?.text
+            : undefined
+        return calleeName === "property" || calleeName === "staticmethod" ||
+          calleeName === "classmethod" || calleeName === "cached_property" ||
+          calleeName === "abstractmethod" || calleeName === "nonmember"
+      })()
       // An ANNOTATED declaration (`name: bytes`) is a member too, and in a TypedDict it
       // is the ONLY declaration there is — those fields are the class's whole surface.
       // The grammar gives a bare `name: bytes` in a class body as an
@@ -1469,11 +1565,29 @@ export function derivePythonTruth(rootNode: any, moduleName?: string): TruthEdge
         const clsDecl = classes.findLast((c) => c.name === cls)
         const isEnumClass = !!clsDecl && clsDecl.bases.some((b) =>
           b === "Enum" || b === "IntEnum" || b === "StrEnum" || b === "Flag" || b === "IntFlag")
+        // THE DESCRIPTOR EXCLUSION IS AN **ENUM** RULE, not a class rule: an ordinary class's
+        // `active_history = property(...)` / `_state_setter = staticmethod(...)` IS a class
+        // attribute and the analyzer publishes it, so applying the exclusion everywhere turned two
+        // correct edges into UNEXPLAINED rows on sqlalchemy. `_EnumDict` is the thing that routes a
+        // descriptor to the method surface, and it only runs for an enum class.
         const reservedEnumName = isEnumClass &&
           ((nameNode.text.startsWith("__") && nameNode.text.endsWith("__")) ||
            (nameNode.text.startsWith("_") && nameNode.text.endsWith("_") && nameNode.text.length > 1))
-        if (!reservedEnumName) add("contains", cls, containsTarget(cls, nameNode.text), n.startPosition.row + 1)
+        if (!(isEnumClass && descriptorValue) && !reservedEnumName) {
+          add("contains", cls, containsTarget(cls, nameNode.text), n.startPosition.row + 1)
+        }
       }
+    }
+    // A NAMED EXPRESSION WRITTEN DIRECTLY IN A CLASS BODY IS A MEMBER. A walrus binds in the scope
+    // that encloses it, and `walkClassBody` has already returned on every `function_definition` and
+    // `lambda`, so a `named_expression` node reached here is in the class body itself. CPython is
+    // the citation: the lane's fixture `lambda-scope-is-not-class-scope` reads `vars(C)` off the
+    // imported module and its list contains both `walrus_direct` and `walrus_in_lambda` — the
+    // analyzer publishes both (the second is written in the class body, so the lambda it contains
+    // does not capture it) and this derivation published neither, which is a MISSING row on both.
+    if (!header && n.type === "named_expression") {
+      const nm = n.childForFieldName("name")
+      if (nm?.type === "identifier") add("contains", cls, containsTarget(cls, nm.text), nm.startPosition.row + 1)
     }
     // A BINDER STATEMENT IN A CLASS BODY DECLARES A MEMBER. Python's class body is a NAMESPACE,
     // so `for i in range(0):`, `with open(p) as fh:` and `try: … except E as err:` written directly
@@ -1519,6 +1633,14 @@ export function derivePythonTruth(rootNode: any, moduleName?: string): TruthEdge
     // builtin is not a graph node, a dunder is filtered, and a Capitalised callee this file
     // declares as a class is an `instantiates` rather than a `calls`.
     if (n.type === "call") {
+      // PY-D17, mirrored on the class-scope site: a call the parser flagged (or one swallowed into
+      // an ERROR node) is not a relationship. `walkBody` has carried this guard since round 9; the
+      // class-scope walk did not, so an error-tolerant parse of a NON-python file under a `.py`
+      // name derived class-scope calls the analyzer correctly refuses.
+      if (n.hasError === true) return
+      let taintedClassCall = false
+      for (let anc = n.parent; anc; anc = anc.parent) { if (anc.type === "ERROR" || anc.isMissing === true) { taintedClassCall = true; break } }
+      if (taintedClassCall) return
       const fn = n.childForFieldName("function")
       for (const leaf of calleeNames(fn)) {
         if (!leaf || PY_BUILTINS.has(leaf) || isDunder(leaf)) continue
@@ -1528,7 +1650,10 @@ export function derivePythonTruth(rootNode: any, moduleName?: string): TruthEdge
           add("calls", cls, leaf, n.startPosition.row + 1)
       }
     }
-    for (let i = 0; i < n.namedChildCount; i++) walkClassBody(n.namedChild(i), cls)
+    // THE HEADER FLAG MUST BE PROPAGATED. It was not, so walking a base list with `header` still
+    // descended its CHILDREN with the default and derived `Aliased -> type_alias_statement` from the
+    // walrus in `class Aliased(x := ...)` — the exact row the flag exists to suppress.
+    for (let i = 0; i < n.namedChildCount; i++) walkClassBody(n.namedChild(i), cls, header)
   }
 
   /**
@@ -1641,7 +1766,11 @@ export function derivePythonTruth(rootNode: any, moduleName?: string): TruthEdge
       // body, so it took the `walkScopes` path below, which derives definitions and not calls —
       // the same shape of omission as the parameter defaults, and found the same way.
       const supers = n.childForFieldName("superclasses")
-      if (supers) walkClassBody(supers, nm)
+      // A BASE LIST IS NOT A CLASS BODY: python evaluates it in the ENCLOSING scope, so a name
+      // bound there (`class X(y := ...)`) is not a member of X — the analyzer publishes it at
+      // module scope and this derivation must not claim a member edge for it. Calls written in a
+      // header are still calls the class makes, so the walk runs with `header = true`.
+      if (supers) walkClassBody(supers, nm, true)
       for (let i = 0; i < n.namedChildCount; i++) {
         const c = n.namedChild(i)
         if (c !== body && c !== supers) walkScopes(c, nm, nm, null)
@@ -1652,6 +1781,13 @@ export function derivePythonTruth(rootNode: any, moduleName?: string): TruthEdge
     if (n.type === "call") {
       const fn = n.childForFieldName("function")
       if (fn && scope === null) {
+        // PY-D17 mirrored on the MODULE-scope site too: a callee read out of a region the parser
+        // flagged is not a call. `walkBody` has carried this since round 9 and the class/dodule
+        // sites did not, so an ASN.1 document under a `.py` extension reported `-> SIZE`.
+        if (n.hasError === true) return
+        let taintedModuleCall = false
+        for (let anc = n.parent; anc; anc = anc.parent) { if (anc.type === "ERROR" || anc.isMissing === true) { taintedModuleCall = true; break } }
+        if (taintedModuleCall) return
         for (const leaf of calleeNames(fn)) {
           if (!leaf || PY_BUILTINS.has(leaf) || isDunder(leaf)) continue
           // The CONSTRUCTOR CONVENTION APPLIES AT MODULE SCOPE TOO, and this walk was the

@@ -115,13 +115,6 @@ MUTANTS = [
         "expect": "CAUGHT",
     },
     {
-        "id": "implements/enum-signed-numeric",
-        "what": "PY-27 reverted: a signed numeric enum value is not constant, so `unsafe = -1` publishes no member",
-        "old": "          if (!reservedByEnum && right && (signedNumeric || literalContainer ||",
-        "new": "          if (!reservedByEnum && right && (false || literalContainer ||",
-        "expect": "CAUGHT",
-    },
-    {
         "id": "implements/r7-qualification-removed",
         "what": "the R7 endpoint qualification removed - the 7 placeholder-literal edges return",
         "old": "        this.pushRel(ctx, owner, qualifyReservedEndpoint(s.name, owner), ASTEngine.RelationshipType.Contains, 1.0, {}, s.range?.startLine)",
@@ -162,9 +155,10 @@ MUTANTS = [
     {
         "id": "owner/uses-owner-dropped",
         "what": "the owner dropped from `uses` member reads - the READ half of the channel, so `self.host` stops naming the class it belongs to",
-        "old": """              ...(qualified !== leaf.text ? { qualifiedTarget: true, receiver: recvName } : {}),
-              ...(memberOwner ? { owner: memberOwner } : {}),""",
-        "new": """              ...(qualified !== leaf.text ? { qualifiedTarget: true, receiver: recvName } : {}),""",
+        "old": """              ...(ownerInfo ? { owner: ownerInfo.owner, ownerEvidence: ownerInfo.evidence }
+                : ownField ? { owner: ownField.owner, ownerEvidence: ownField.evidence }
+                : superRead ? { owner: superRead.owner, ownerEvidence: superRead.evidence } : {}),""",
+        "new": """              /* MUTANT owner/uses-owner-dropped */""",
         "expect": "CAUGHT",
     },
     {
@@ -509,7 +503,7 @@ MUTANTS = [
     {
         "id": "round14/getattr-non-identifier-literal-published",
         "what": "the identifier test on the literal removed, so `attr == \"not-a-name\"` publishes a symbol whose name is not a python identifier and which no reader can resolve",
-        "old": '      return /^[A-Za-z_][A-Za-z0-9_]*$/.test(value) ? value : null',
+        "old": '      return isPyIdentifier(value) ? value : null',
         "new": '      return value // MUTANT round14: a non-identifier literal becomes a declaration',
         "expect": "CAUGHT",
     },
@@ -572,6 +566,71 @@ MUTANTS = [
         case "future_import_statement": {''',
         "new": '''        case "import_statement":
         case "import_from_statement": {''',
+        "expect": "CAUGHT",
+    },
+    # ── ROUND 19 (final review, 2026-11-27) — the super-owner channel, the narrowed dunder rule,
+    # the CPython-verified enum member rule, and the class-HEADER binding scope. Each one is a rule
+    # this round added, and each mutant restores exactly the state the fixture beside it forbids.
+    {
+        "id": "round19/dunder-callee-filter-restored",
+        "what": "the BLANKET dunder filter restored (`__x__` callees dropped before any owner is known), so `super().__init__()` and every other explicit magic-method call loses its edge again — 2,198 corpus sites, 1,322 of them `__init__`",
+        "old": """    if (isDunderTarget) {
+      const proven = superInfo !== undefined ||
+        (ownerInfo !== undefined && ownerInfo.evidence === \"self\" &&
+          ctx.classDeclaresMember?.(ctx.currentClassKey, targetName) === true)
+      if (!proven) return
+    }""",
+        "new": '    if (isDunderTarget) return  // MUTANT round19',
+        "expect": "CAUGHT",
+    },
+    {
+        "id": "round19/super-owner-dropped",
+        "what": "the `super()` OWNER withdrawn — `metadata.owner` is no longer published for a `super().member` row, so the target is a bare method name every class in the project declares and the store cannot bind it (the row `super-method-owner` exists for)",
+        "old": '        : superInfo ? { owner: superInfo.owner, ownerEvidence: superInfo.evidence } : {}),',
+        "new": '        : {}),  // MUTANT round19',
+        "expect": "CAUGHT",
+    },
+    {
+        "id": "round19/super-chain-shallow",
+        "what": "the `super()` chain walk made SHALLOW — only a DIRECT base that declares the member can be named, so `Leaf.__init__` (whose base `Mid` declares `__init__` further up) loses its owner and `super().__init__()` in a three-level hierarchy stops resolving",
+        "old": """        if (d.methods.has(member)) return d.name
+        const up = declaring(d, member, seen)
+        if (up) return up""",
+        "new": """        if (d.methods.has(member)) return d.name  // MUTANT round19: no chain walk""",
+        "expect": "CAUGHT",
+    },
+    {
+        "id": "round19/super-qualified-base-walked",
+        "what": "the QUALIFIED-BASE refusal dropped from the `super()` chain walk, so `class External(unittest.TestCase)` with `super().setUp()` is given the owner `TestCase` — a class in ANOTHER MODULE whose members this file never read, and a spelling a local namesake can steal",
+        "old": """      for (const b of from.bases) {
+        // A QUALIFIED base names another module: its body is not in this file, so nothing about
+        // its members can be proven here and it is never named as an owner.
+        if (b.qualified) continue""",
+        "new": """      for (const b of from.bases) {
+        if (false && b.qualified) continue  // MUTANT round19""",
+        "expect": "CAUGHT",
+    },
+    {
+        "id": "round19/enum-value-allowlist-restored",
+        "what": "the OLD enum value allowlist restored (literal node types only), so every COMPUTED value stops being a member — `inverted = ~1`, `negated = not True`, and the commonest Flag spelling `rw = r | w`. CPython is the referee: `list(E.__members__)` reads ['A','C','D','F','G'] for exactly these",
+        "old": '          if (!reservedByEnum && literalRight && !descriptorValue) {',
+        "new": '          if (!reservedByEnum && literalRight && (literalRight.type === "string" || literalRight.type === "integer" || literalRight.type === "float" || literalRight.type === "identifier" || literalRight.type === "call")) {  // MUTANT round19',
+        "expect": "CAUGHT",
+    },
+    {
+        "id": "round19/enum-descriptor-rule-dropped",
+        "what": "the DESCRIPTOR exclusion dropped, so `p = property(...)`, `s = staticmethod(...)` and `x = lambda: 1` in an ENUM body are published as members — the class surface CPython does NOT give them (`__members__ == ['v']`)",
+        "old": '          if (!reservedByEnum && literalRight && !descriptorValue) {',
+        "new": '          if (!reservedByEnum && literalRight) {  // MUTANT round19',
+        "expect": "CAUGHT",
+    },
+    {
+        "id": "round19/class-header-binding-is-a-member",
+        "what": "the class-HEADER scope rule dropped, so `class Aliased(x := ...)` publishes `x` as a member of `Aliased` with a `contains` edge python does not support — the base list is evaluated in the ENCLOSING scope. The independent differential is what found this class of fabrication",
+        "old": """    const headerScope = this.classHeaderBindingScope(node)
+    if (headerScope !== undefined) {""",
+        "new": """    const headerScope: { kind: "module" | "local" | "class"; owner?: string } | undefined = undefined
+    if (headerScope !== undefined) {  // MUTANT round19""",
         "expect": "CAUGHT",
     },
 ]
