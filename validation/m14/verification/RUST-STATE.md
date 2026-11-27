@@ -162,7 +162,12 @@ macro argument*. Nothing publishes 0.5 or below; nothing publishes an empty conf
 
 ---
 
-## 2. The two measurement populations — and why they differ
+## 2. The measurement populations — and why they differ
+
+> **THREE arms now, and §1 is the current one.** This section compares the 2026-10-23 DECLARATION with
+> its 2026-11-19 RE-MEASUREMENT and exists to prove the population did not drift between them. The
+> 2026-11-27 FINAL-REVIEW arm (§1, §1b) is the same population again (2,532 files / 9 repos / 0
+> failures) with 328,362 edges, and its per-type movement is priced in §1's own second table.
 
 | | declared (2026-10-23) | re-measured (2026-11-19) | delta |
 | --- | ---: | ---: | ---: |
