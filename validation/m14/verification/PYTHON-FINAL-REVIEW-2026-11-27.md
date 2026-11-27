@@ -177,6 +177,47 @@ the attribute-pattern refusal was only visible at module scope, where the runner
 relationship — the fixture gained a class-scope copy); the differential reads **0 / 0 on all 42
 corpus files containing a `match` statement** (5,955 edges).
 
+### 3.6 The file boundary was the last cause of a silent `super()` owner
+
+The owner channel proved `super().m()`'s class by walking the hierarchy **inside one file**, which
+is where `super()` is decided and where the evidence is complete. It stopped there for a reason
+that was never a reason: a class whose base is IMPORTED has an empty in-file chain, so the walk had
+nothing to descend. Priced on the corpus: **2,807 `super().` sites, 404 proving an owner inside
+their own file** — the other **2,403** were silent because of the file boundary and nothing else.
+
+`context.projectIndex` already holds the project's declarations, so the walk continues through
+`typeMembers`/`typeBases` under four guards, each one a refusal rather than a guess:
+
+| guard | what it stops |
+|---|---|
+| `complete === true` | a sampled index cannot prove a base is absent from the files it never saw |
+| `symbolCounts === 1` | a name declared twice identifies no single class — the false-binding class this lane already refused |
+| `typeKinds === "class"` | a name the project declares as a function, or a kind it could not settle, is never named |
+| bare names only | the maps are bare-name keyed and carry no module identity, so `mod.Base` stays refused even when the project declares exactly one `Base` |
+
+Breadth-first over `typeBases`, depth-bounded at 8 and cycle-safe; an in-file base that declares the
+member always wins, because the project arm answers only where the file could not.
+
+**The probe is proved fail-able, guard by guard.** `project-index-super-owner.mts` (13 checks over a
+synthetic 6-file project) was run against four mutations, one guard removed at a time, and each
+failed its OWN check: complete → G, uniqueness → D, kind → H, qualified → E. A fifth mutation
+deleted an ancestor-hop line that looked necessary and changed **nothing** — 13/13 either way,
+because the recursion already hands the question to the project at the first base the file does not
+declare. The line was **deleted** rather than kept as decoration, and the measurement sits in a
+comment where it stood. That is the useful direction for a mutation: a survivor is evidence about
+the CODE, not just about the test.
+
+NO-INDEX OUTPUT IS BYTE-IDENTICAL, and this is not a claim from reading the guard: the flat
+fixtures are 78 pass, and the independent differential reads **0 missing / 0 unexplained on all
+eleven types** over the fixtures (975 edges), `requests/src` (19 files, 2,433 edges) and
+`sqlalchemy/lib/sqlalchemy/orm` (38 files, 21,338 edges) — the corpus arms build no complete index,
+so what they exercised here is the no-op path, and the no-op path is what they measured.
+
+What this does NOT do, declared: the store's owner channel is still the place the owner becomes an
+edge (`src/ast/member-owner-resolution.ts`, Lead-owned), and this arm only supplies the evidence
+class the emission site already reads. The 2,403 sites are priced, not counted as closed, until the
+indexed arm (§10) is run on a real project and the arbiter prices the owner channel again.
+
 ## 4. The independent differential is clean on all eleven types
 
 `script/m14/oracles/python-truth-diff.ts` derives every label from the tree without importing the

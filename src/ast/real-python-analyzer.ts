@@ -1247,7 +1247,7 @@ export class RealPythonAnalyzer implements ASTEngine.LanguageAnalyzer {
     // `super()`'s TARGET CLASS, same pre-walk reason and a stronger one: the call site is walked
     // before the sibling class declarations below it, so the hierarchy the lookup needs has to
     // exist before the first `super().__init__()` is reached. See `collectSuperMemberOwners`.
-    this.collectSuperMemberOwners(rootNode, ctx)
+    this.collectSuperMemberOwners(rootNode, ctx, context)
 
     // #748 (M49 dup-key family ruling, Option A — the same rule js/ts/vue
     // pinned): python binds the LAST definition of a name in one container
@@ -4308,7 +4308,7 @@ export class RealPythonAnalyzer implements ASTEngine.LanguageAnalyzer {
    *     subclass's own line can be its base — the same rule `extractOverrideRelationships` applies
    *     to `exactBaseKey`, so the two never disagree about which declaration a base names.
    */
-  private collectSuperMemberOwners(rootNode: Node, ctx: PythonContext): void {
+  private collectSuperMemberOwners(rootNode: Node, ctx: PythonContext, context?: ASTEngine.AnalyzeContext): void {
     interface Decl {
       key: string
       name: string
@@ -4410,6 +4410,69 @@ export class RealPythonAnalyzer implements ASTEngine.LanguageAnalyzer {
       }
       return best
     }
+    // ── THE PROJECT ARM: the bases this FILE cannot see ────────────────────────────────────
+    //
+    // A class whose base lives in another module has an EMPTY in-file chain, so `super().m()`
+    // stayed unresolved even though the project declares that base and `m` with it. Measured
+    // before this arm existed: 2,807 `super().` sites, 404 of which prove an owner inside their own
+    // file — the other 2,403 were silent for no better reason than the file boundary.
+    //
+    // WHY IT IS SAFE TO NAME A CLASS THE FILE NEVER READ. `typeMembers`/`typeBases` are the
+    // PROJECT's declarations, and a name may only be used here when the project declares it ONCE
+    // (`symbolCounts === 1`) and as a `class` — the same uniqueness proof the owner channel and the
+    // import claims rest on, and the one whose absence lets a same-named unrelated class steal a
+    // member. Two classes named `Base` anywhere in the project => NO project owner, exactly like a
+    // name declared twice in one file.
+    //
+    // FAIL-CLOSED BY CONSTRUCTION: `complete === true` and all four maps are required. Every
+    // sampled run, every flat fixture and every index-less caller takes the no-op, because an
+    // index that saw a fragment of the project cannot prove a base is absent from it.
+    //
+    // A QUALIFIED base STAYS REFUSED even here: the maps are keyed by BARE name and carry no
+    // module identity, so `other.Base` cannot be checked against the project's `Base` — resolving
+    // it would be exactly the qualified-name false binding this lane already refused once.
+    const index = context?.projectIndex
+    const indexUsable =
+      index?.complete === true &&
+      typeof index.typeMembers?.get === "function" &&
+      typeof index.typeBases?.get === "function" &&
+      typeof index.symbolCounts?.get === "function" &&
+      typeof index.typeKinds?.get === "function"
+    const lastSegment = (name: string): string => {
+      let cut = 0
+      for (let i = 0; i < name.length; i++) {
+        const ch = name[i]
+        if (ch === "." || ch === ":") cut = i + 1
+      }
+      return cut === 0 ? name : name.slice(cut)
+    }
+    /** The project class a bare name PROVES, or undefined (declared twice / not a class). */
+    const projectClass = (raw: string): string | undefined => {
+      if (!indexUsable) return undefined
+      const name = lastSegment(raw)
+      if (name.length === 0) return undefined
+      if (index!.typeKinds.get(name) !== "class") return undefined
+      if ((index!.symbolCounts.get(name) ?? 0) !== 1) return undefined
+      return name
+    }
+    /** Breadth-first over the PROJECT's base lists; depth-bounded, cycle-safe. */
+    const declaringInProject = (startNames: string[], member: string): string | undefined => {
+      if (!indexUsable || startNames.length === 0) return undefined
+      let frontier = startNames
+      const seen = new Set<string>()
+      for (let depth = 0; depth < 8 && frontier.length > 0; depth++) {
+        const next: string[] = []
+        for (const raw of frontier) {
+          const name = projectClass(raw)
+          if (name === undefined || seen.has(name)) continue
+          seen.add(name)
+          if (index!.typeMembers.get(name)?.has(member) === true) return name
+          for (const b of index!.typeBases.get(name) ?? []) next.push(b)
+        }
+        frontier = next
+      }
+      return undefined
+    }
     /** The first class after `from` whose own chain declares `member`, or undefined. */
     const declaring = (from: Decl | undefined, member: string, seen: Set<string>): string | undefined => {
       if (!from) return undefined
@@ -4418,11 +4481,24 @@ export class RealPythonAnalyzer implements ASTEngine.LanguageAnalyzer {
         // its members can be proven here and it is never named as an owner.
         if (b.qualified) continue
         const d = declFor(b.leaf, from.line)
-        if (!d || seen.has(d.key)) continue
+        if (!d) {
+          // NOT DECLARED IN THIS FILE — the project arm is the only way to know what the base
+          // declares, and it answers only from a complete index and a unique class name.
+          const projectOwner = declaringInProject([b.leaf], member)
+          if (projectOwner !== undefined) return projectOwner
+          continue
+        }
+        if (seen.has(d.key)) continue
         seen.add(d.key)
         if (d.methods.has(member)) return d.name
         const up = declaring(d, member, seen)
         if (up) return up
+        // NO HOP IS NEEDED HERE. The recursion above descends this file's bases and, at the first
+        // base the FILE does not declare, the `!d` branch hands the question to the project — so a
+        // `are-we-at-the-file-boundary` hop written here would be a second path to the same answer.
+        // Measured: with such a hop added, deleting it changed NO check in the probe (13/13 either
+        // way), which is what a redundant path looks like. This comment is the record of that
+        // measurement rather than a claim that the code is obvious.
       }
       return undefined
     }
