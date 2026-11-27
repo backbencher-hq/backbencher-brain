@@ -529,3 +529,49 @@ the allocator its own `metadata.allocator` records — 0 missing allocator, 0 mi
 files. It is a consistency check rather than a semantic truth, and it is stated as such; the first draft
 of the check compared the FUNCTION name against the line and reported 182 "failures", which were the
 check's own error (the endpoints are now documented in the script).
+
+---
+
+## 9. CLOSING VERIFICATION SWEEP (final, at commit `f8f0b940a` and later)
+
+Every row is the output of the command beside it at the tree this section is committed in. Nothing here
+is quoted from an earlier run.
+
+| check | command | result |
+| --- | --- | --- |
+| fixtures | `bun run script/m14/run-fixtures.ts --lang c` | **60 pass / 0 fail**, baseline gate: no regressions |
+| lane gate, sqlite | `verify-c-lane.ts --corpus <sqlite> --max-files 40` | **C LANE GATE PASSED — 56/56 live mutants, 5 retired with a reason, 0 property violations** |
+| lane gate, jq | same, `--corpus <jq>` | **PASSED — 56/56, 0 violations** |
+| lane gate, redis | same, `--corpus <redis>` | **PASSED — 56/56, 0 violations** |
+| grammar conformance | `audit-analyzer-grammar.ts c` | **PASS — refs 69, unknown 0, unknownFields 0** |
+| citation contract | `c-citation-probe.ts` | **PASSED** (3 cited; same-file, unlisted, third-party uncited) |
+| lane oracle selftest | `c-oracle-verify.ts --selftest` | **PASSED** (5 cases + comparator control) |
+| M12 truth drift | `tmp/c-audit/m12-truth-drift.ts` | 92 facts → 85 still-produced / 3 not-produced / 4 produced-under-another-type |
+| resolution census ×3 | `c-resolution-census.ts --repo=<r> --control` | control **10 checks PASS** each; artifacts committed |
+| whole-population emission | `c-emission-census.ts --cap=0` | **5,002 of 5,002 parsed, 0 failures**, control PASS against the frozen baseline |
+| `instantiates` at population | `tmp/c-audit/instantiates-mechanical-check.ts` | **182 of 182 confirmed** |
+| differential attribution | `tmp/c-audit/reference-oracle-attribution.ts sqlite` | **3,315** not-admittable = the differential's **3,315** unexplained |
+| typecheck | `tsc --noEmit -p tsconfig.json` | clean |
+| typecheck (scripts) | `tsc --noEmit -p tsconfig.scripts.json` | clean **for this lane's files**; the project is red on `script/m14/rust-module-and-bounds-verify.ts` (`'tree' is possibly 'null'`), which belongs to another lane and is reported, not fixed here |
+
+Closing numbers, in production's key space (artifacts under
+`validation/m14/fixtures/c/measurements/`):
+
+| corpus | edges | resolved | ambiguous | unresolved | extOK | extFAIL | path (resolved / external / naming nothing) |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| sqlite 120 `.c` | 60,578 | 41,250 = 68.80% | 10,984 | 3,506 | 4,199 | 20 | 619 (124 / 464 / 31) |
+| jq 45 `.c` | 14,447 | 8,593 = 60.94% | 4,219 | 245 | 1,033 | 10 | 347 (139 / 199 / 9) |
+| redis 120 `.c` | 21,872 | 14,542 = 68.33% | 3,823 | 1,297 | 1,618 | 3 | 589 (471 / 117 / 1) |
+
+### What is NOT done, stated so the word "done" is not a claim it cannot carry
+
+- **`curl` and `libgit2`** are not present on this box, so their measurements are declared
+  NOT RE-MEASURED rather than quoted.
+- **The C declaration spec** (`src/ast/parallel-indexer.ts`, `src/ast/project-index.ts`) is shared-file
+  work this lane has measured (jq 87.9% / redis 38.5% / sqlite 12.9% of the ambiguous column) and
+  recorded as an ASK; it is not wired.
+- **A POSIX / Win32 / JNI / Tcl vocabulary** does not exist in the repo's citation set, so the largest
+  remaining unresolved class (sqlite's Tcl API 996 rows, JNI 78, POSIX types; redis's jemalloc API)
+  cannot be claimed without a charter-level addition. Counted per corpus, not absorbed.
+- **The six-questions table's historical numbers** have no re-runnable instrument and are marked
+  historical in the provenance ledger.
