@@ -212,7 +212,18 @@ export function verifyRun(runDir: string): Finding[] {
   // keeps the invariant true of records that already exist, and fails on any future record that
   // claims to be a valid arm C/D while its own probe found nothing. Arm E is exempt by design --
   // the placebo rewrites the argument, so zero matches IS its expected result.
-  if (hasBbArm && rec.arm !== "E") {
+  //
+  // AND IT MUST ONLY APPLY TO A RECORD CLAIMED AS VALID. Measured: a run whose probe turn died on
+  // a provider TRANSPORT error recorded status `invalid` with probe_matches 0, and this check
+  // then reported `probe-empty` -- "arm C is valid but its probe found 0 matches" -- for a record
+  // that was not valid and whose probe never ran. The message asserted the opposite of the record
+  // it was reading, and the misleading reason would have been copied into a findings page as
+  // "bb's index is empty on this repo".
+  //
+  // The invariant is about VALID records: an arm-C run may not claim to be a measurement while
+  // its probe proved the tool finds nothing. An invalid run is already excluded and needs no
+  // second error invented for it.
+  if (hasBbArm && rec.arm !== "E" && rec.status === "valid") {
     const probeMatches = (ae as { probe_matches?: number }).probe_matches;
     if (typeof probeMatches === "number" && probeMatches <= 0) {
       err(
