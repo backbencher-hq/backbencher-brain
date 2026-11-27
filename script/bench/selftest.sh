@@ -436,6 +436,25 @@ elif [ "$GOLDEN_OK" -eq 0 ]; then
 fi
 
 # ─────────────────────────────────────────────────────────────────────────────
+head "10r. arguments — a repeated flag must refuse, not run a smaller wave"
+
+# MEASURED: `--tasks a.json --tasks b.json` ran ONE cell and reported success. argv.indexOf
+# returns only the first --tasks, so the wave ran a different workload than the command line
+# described. A run that silently does less work than asked is the same defect class as a gate
+# that cannot see a leaked curl: it produces a confident number about the wrong thing.
+TSK1="$ROOT/benchmarks/typescript/project4/tasks/t3-filemap-cb8aaf6.json"
+TSK2="$ROOT/benchmarks/typescript/project4/tasks/t3-filemap-708fed7.json"
+if [ -f "$TSK1" ] && [ -f "$TSK2" ]; then
+  DUP=$($TSX "$ROOT/script/bench/run-wave.ts" --tasks "$TSK1" --tasks "$TSK2" --arms A --wave DUPCHK 2>&1 | tail -1)
+  case "$DUP" in
+    *"given 2 times"*) ok "a repeated --tasks refuses instead of silently running one task" ;;
+    *) bad "repeated --tasks did not refuse -> $DUP" ;;
+  esac
+else
+  skip "no project4 tasks to test --tasks refusal against"
+fi
+
+# ─────────────────────────────────────────────────────────────────────────────
 head "10q. provider gate — a closed window must cost seconds, not a wave"
 
 # MEASURED COST. Over 140 recorded probe runs, 34 carried FREEPI_ADS_REQUIRED ("Keep the FreePi

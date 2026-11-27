@@ -41,6 +41,20 @@ function parseArgs(argv: string[]): Args {
     const i = argv.indexOf(`--${name}`);
     return i >= 0 ? (argv[i + 1] ?? fallback) : fallback;
   };
+  // A REPEATED --tasks MUST NOT BE SILENTLY DISCARDED.
+  //
+  // MEASURED: `--tasks a.json --tasks b.json` ran ONE cell. `argv.indexOf` finds only the FIRST
+  // flag, so the second value was read as `--tasks`'s argument... and the first was ignored --
+  // either way the wave ran a different workload than the command line said, then reported
+  // success. A run that quietly does less work than asked is the same defect class as a gate
+  // that cannot see a leaked curl: it produces a confident number about the wrong thing.
+  //
+  // A DIRECTORY or a single file is the supported form; several paths belong in one directory.
+  const taskFlags = argv.filter((a) => a === "--tasks").length;
+  if (taskFlags > 1)
+    throw new Error(
+      `run-wave: --tasks was given ${taskFlags} times. It takes ONE path (a directory of *.json, or a single task file); repeating it silently discards all but one. Put the tasks in one directory, or run separate waves.`,
+    );
   const taskArg = get("tasks");
   if (!taskArg) throw new Error("run-wave: --tasks is required");
   const resolved = path.resolve(REPO_ROOT, taskArg);
