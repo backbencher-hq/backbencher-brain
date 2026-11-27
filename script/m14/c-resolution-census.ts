@@ -273,6 +273,7 @@ interface RepoReport {
   declKinds: Map<string, Set<string>>
   fileSpace: FileKeySpace
   pathMisses: Map<string, number>
+  ambKindSets: Map<string, number>
 }
 
 async function censusRepo(repoDir: string): Promise<RepoReport | null> {
@@ -315,6 +316,7 @@ async function censusRepo(repoDir: string): Promise<RepoReport | null> {
   for (const t of TYPES) perType[t] = emptyBucket()
   const residual: Record<string, Map<string, number>> = {}
   const pathMisses = new Map<string, number>()
+  const ambKindSets = new Map<string, number>()
   const ambiguousTop: Record<string, Map<string, number>> = {}
   const samples: string[] = []
   let edgeFiles = 0
@@ -346,6 +348,13 @@ async function censusRepo(repoDir: string): Promise<RepoReport | null> {
         const kinds = declKinds.get(target)
         if (kinds && kinds.size <= 1) b.ambSameKind++
         else b.ambMixedKind++
+        // WHAT THE AMBIGUITY IS MADE OF. A name declared under two kinds is not always ambiguous: the
+        // EDGE TYPE often selects the namespace (`calls` cannot name a struct tag; a `references`
+        // cannot name a macro). Recording the exact KIND SET per ambiguous row is what turns "10,984
+        // ambiguous" into a table a model change can be argued from — see
+        // `tmp/c-audit/declaration-model-impact.ts`, which measures the merge half.
+        const kindSet = kinds ? [...kinds].sort().join("/") : "none"
+        ambKindSets.set(kindSet, (ambKindSets.get(kindSet) ?? 0) + 1)
         if (samples.length < 25) samples.push(`${path.relative(CR, f)}:${rel.line_number} ${t} -> ${target} (ambiguous, kinds ${[...(kinds ?? [])].join("/") || "none"})`)
       } else if (outcome === "unresolved" && samples.length < 25) {
         samples.push(`${path.relative(CR, f)}:${rel.line_number} ${t} -> ${target} (unresolved)`)
@@ -357,7 +366,7 @@ async function censusRepo(repoDir: string): Promise<RepoReport | null> {
         }
     }
   }
-  return { repo: path.basename(repoDir), keyFiles: symbolSpace.length, keyNames: declCount.size, edgeFiles, perType, residual, ambiguousTop, samples, declCount, declFiles, declKinds, fileSpace, pathMisses }
+  return { repo: path.basename(repoDir), keyFiles: symbolSpace.length, keyNames: declCount.size, edgeFiles, perType, residual, ambiguousTop, samples, declCount, declFiles, declKinds, fileSpace, pathMisses, ambKindSets }
 }
 
 const reports: RepoReport[] = []
@@ -451,6 +460,10 @@ for (const r of reports) {
     console.log(`${row("TOTAL", totals)}  ${pct(totals.resolved, judged)} of judged`)
     console.log(`  resolved ${totals.resolved} + ambiguous ${totals.ambiguous} + unresolved ${totals.unresolved} + extOK ${totals.extOK} + extFAIL ${totals.extFAIL} + cause ${totals.cause} + path ${totals.path} = ${totals.edges}`)
     console.log(`  ambiguity split: ${totals.ambSameKind} name(s) declared more than once under ONE kind (a prototype beside its definition: one entity, two rows) · ${totals.ambMixedKind} across KINDS (a real name collision)`)
+    {
+      const top = [...r.ambKindSets.entries()].sort((a, b) => b[1] - a[1]).slice(0, 8)
+      if (top.length) console.log(`  ambiguous KIND SETS: ${top.map(([k, v]) => `${k}×${v}`).join(" ")}`)
+    }
     console.log(
       `  path class ${totals.path} row(s): resolved in the FILE space ${totals.pathResolved} · external (an interface this project does not ship) ${totals.pathExternal} · NAMING NOTHING ${totals.pathUnresolved}`,
     )
@@ -473,6 +486,7 @@ for (const r of reports) {
     perType: r.perType, totals,
     residual: Object.fromEntries(Object.entries(r.residual).map(([k, m]) => [k, Object.fromEntries([...m.entries()].sort((a, b) => b[1] - a[1]).slice(0, 40))])),
     ambiguousTop: Object.fromEntries(Object.entries(r.ambiguousTop).map(([k, m]) => [k, Object.fromEntries([...m.entries()].sort((a, b) => b[1] - a[1]).slice(0, 40))])),
+    ambKindSets: Object.fromEntries([...r.ambKindSets.entries()].sort((a, b) => b[1] - a[1]).slice(0, 40)),
     samples: r.samples,
   })
 }

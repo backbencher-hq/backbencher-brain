@@ -27,6 +27,26 @@
 > FUNCTION in `src/malloc.c` and a MACRO in `src/sqlite3ext.h` (the extension API's own redefinition).
 > Neither class is an analyzer defect; both are properties of C's namespaces and of the name model.
 >
+> **WHAT THE `ambiguous` COLUMN IS MADE OF, measured two ways** (`tmp/c-audit/declaration-model-impact.ts`,
+> which may only MERGE or REMOVE candidates, never invent one):
+>
+> | corpus | ambiguous rows | a C DECLARATION model would resolve (prototype+definition, repeated tags) | an EDGE-TYPE kind constraint would resolve (only one kind the edge can name) | still two real candidates |
+> | --- | --- | --- | --- | --- |
+> | sqlite 120 `.c` | 10,921 | 1,403 = **12.85%** | 4,383 = **40.23%** | 6,511 |
+> | jq 45 `.c` | 3,897 | 3,426 = **87.91%** | 3,819 = **98.12%** | 73 |
+> | redis 120 `.c` | 4,604 | 1,774 = **38.53%** | 4,439 = **97.99%** | 91 |
+>
+> The census also prints the KIND SET of every ambiguous row, which is the table a model change has to be
+> argued from. sqlite: `constant/function` **6,324** (a name that is a FUNCTION in `src/malloc.c` and a
+> MACRO in `src/sqlite3ext.h` — the extension API redefining its own names, and both are callable, which
+> is why the kind constraint cannot collapse it), `property` 1,315 (a MEMBER name shared by several
+> structs — the receiver's type decides, not the project name space), `property/struct` 944, `function`
+> 842, `type` 561. jq: `function` 3,418 (prototype beside definition — the cleanest class there is),
+> `macro` 372, `property` 233. redis: `function` 1,624, `property` 1,353, `macro` 250. So jq's ambiguity
+> is almost entirely the declaration model, sqlite's is almost entirely the macro/function redefinition
+> of an extension API, and neither is an analyzer defect — which is a statement with numbers behind it
+> now instead of an adjective.
+>
 > **Eight defects fixed in this wave, each with a fixture that fails without it and a mutant caught:**
 > 1. **A bodyless specifier published a DECLARATION.** `union U u;` / `enum E x;` minted a second
 >    symbol at the USE line, and a forward `union UFwd;` / `enum EFwd;` published a symbol where

@@ -424,6 +424,18 @@
      "YY_BUFFER_STATE": 1
     }
    },
+   "ambKindSets": {
+    "function": 3418,
+    "macro": 372,
+    "property": 233,
+    "constant": 95,
+    "enum_member/property": 33,
+    "constant/function": 25,
+    "property/struct": 22,
+    "enum/property": 12,
+    "type": 6,
+    "constant/struct": 3
+   },
    "samples": [
     "jq/src/builtin.c:54 calls -> jv_kind_name (ambiguous, kinds function)",
     "jq/src/builtin.c:54 calls -> jv_get_kind (ambiguous, kinds function)",

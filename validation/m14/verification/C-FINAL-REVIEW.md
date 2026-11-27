@@ -452,3 +452,35 @@ amalgamation generates and this repository does not ship — plus `linenoise`, `
 redis's 1 is `"limits.h"`. On redis's whole tree the audit found 198 before `.in` templates were
 counted and 5 after (jemalloc's `jemalloc_test.h.in` ×129, `jemalloc_preamble.h.in` ×63): a
 measurement correction, not an analyzer change.
+
+### 8j. What the `ambiguous` column is made of, measured two ways
+
+`script/m14/tmp/c-audit/declaration-model-impact.ts` answers the question the `ambiguous` column begs:
+is the ambiguity a property of the LANGUAGE (one entity, several declaration ROWS) or a real name
+collision? It may only MERGE declarations or REMOVE candidates, never invent one.
+
+| corpus | ambiguous rows | a C declaration model would resolve | an edge-type KIND constraint would resolve | still two real candidates |
+| --- | --- | --- | --- | --- |
+| sqlite 120 `.c` | 10,921 | 1,403 = **12.85%** | 4,383 = **40.23%** | 6,511 |
+| jq 45 `.c` | 3,897 | 3,426 = **87.91%** | 3,819 = **98.12%** | 73 |
+| redis 120 `.c` | 4,604 | 1,774 = **38.53%** | 4,439 = **97.99%** | 91 |
+
+The census now prints the KIND SET of every ambiguous row, which names the cause per corpus: sqlite is
+dominated by `constant/function` (6,324 — a name that is a FUNCTION in `src/malloc.c` and a MACRO in
+`src/sqlite3ext.h`; the extension API redefining its own names, and both candidates are callable, which
+is exactly why a kind constraint cannot collapse it); jq by `function` (3,418 — a prototype beside its
+definition); redis by `function` (1,624) and `property` (1,353 — a member name shared by several
+structs, where the receiver's TYPE decides and the project name space does not).
+
+Two residues the instrument exposed rather than hid:
+
+- A "names NO compatible kind" column, which must be 0. It was 391 rows on the first draft of the
+  compatibility table, and every one was a MACRO: this lane publishes a `#define` as kind `constant`
+  (value) or `macro` (function-like/valueless), so a call to `snprintf` on a Windows arm
+  (`#define snprintf _snprintf`) names a CALLABLE of kind `constant`, and a `references` to `decFloat`
+  (`#define decFloat decimal64`) names a macro that SPELLS a type. The table was wrong, not the
+  analyzer; fixed, the column is 2 / 0 / 14.
+- The remaining 2 on sqlite are macro-mangled PARAMETER names published as type references
+  (`SQLITE_WASM_EXPORT2(void *,sqlite3__wasm_pstack_alloc,(int n))` → `references -> n`), the same
+  family as `S_ISCHR(mode)` and `ISZERO(dn)` — sources that are not ISO C, where the grammar's judgement
+  says "declaration" and the analyzer follows the grammar rather than second-guessing the language.
