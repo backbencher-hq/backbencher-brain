@@ -26,8 +26,8 @@
   "_extraPaths": [],
   "test": null,
   "budget": {
-    "max_steps": 40,
-    "max_tokens": 200000,
-    "max_wall_s": 600
+    "max_steps": 80,
+    "max_tokens": 400000,
+    "max_wall_s": 1200
   }
 }

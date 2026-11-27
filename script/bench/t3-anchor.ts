@@ -209,7 +209,17 @@ function anchor(repo: string, sha: string, outDir: string, projectId: string, ex
     // is read from project.json rather than invented per task.
     ...probeSymbolFromProject(outDir),
     test: detectTestCommand(repo),
-    budget: { max_steps: 40, max_tokens: 200000, max_wall_s: 600 },
+    // BUDGET, SET FROM THE MEASURED TAIL RATHER THAN BY ANALOGY.
+    //
+    // The first value was max_wall_s 600 -- less than a T1 task got for a 27-file repo, while
+    // these tasks run against 686 files and require cross-file reasoning. Measured over 29 valid
+    // T3 runs: median 194s, p90 442s, max 548s. A 600s cap leaves ~9% headroom on the observed
+    // maximum, and 8 of 79 runs died exactly on it, burning cells that had done real work.
+    //
+    // 1200s is 2.7x p90 and 2.2x the observed max: enough that a genuine completion is not
+    // mistaken for a runaway, and still bounded. max_steps/max_tokens are raised in proportion,
+    // because a run cut off at 40 steps would fail for the budget rather than for its answer.
+    budget: { max_steps: 80, max_tokens: 400000, max_wall_s: 1200 },
   }
   writeFileSync(path.join(outDir, "tasks", `${taskId}.json`), JSON.stringify(task, null, 2) + "\n")
   console.log(`ANCHORED ${taskId}: files=${src.length} post=${postCutoff} [${c.subject.slice(0, 60)}]`)
