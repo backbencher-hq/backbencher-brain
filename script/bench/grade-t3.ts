@@ -16,6 +16,7 @@
 //   grade-t3.ts <runDir> <task.json>
 // Writes <runDir>/grade.json and back-fills <runDir>/run-record.json, like grade.ts.
 
+import { createHash } from "node:crypto"
 import { existsSync, readFileSync, writeFileSync } from "node:fs"
 import path from "node:path"
 
@@ -93,10 +94,24 @@ export function gradeT3(answerText: string, task: Task): T3Grade {
   // beside it because a 5-of-6 answer and a 1-of-6 answer are not the same failure, and the
   // five-arm test needs a binary outcome to compare arms at all.
   const exactSet = missing.length === 0 && invented.length === 0
+  // ── FINGERPRINT THE ANSWER KEY ────────────────────────────────────────────────────────────
+  //
+  // MEASURED DEFECT: a grade.json written before the answer-key fix contains `expected` from the
+  // OLD key (which counted test-d/ paths as source files). Nothing on disk marked it stale, so
+  // cells graded 0.667 by the old key were read as "this task is hard" -- twice in one session --
+  // when six of seven runs had in fact solved it exactly. A number that looks consistent with its
+  // neighbours is the hardest kind of wrong to notice.
+  //
+  // The fingerprint is of exactly the fields that determine the grade, so if any of them change
+  // the stored grade is detectably stale rather than silently authoritative.
+  const keyFingerprint = createHash("sha256")
+    .update(JSON.stringify({ id: task.id, expected: [...expected].sort() }))
+    .digest("hex")
   return {
-    schemaVersion: 1,
+    schemaVersion: 2,
     task_id: task.id,
     track: "T3-filemap",
+    answer_key_sha256: keyFingerprint,
     expected,
     named,
     true_positives: truePositives,
