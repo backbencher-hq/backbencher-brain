@@ -159,6 +159,18 @@ Name/Attribute/Call/Dict/Subscript/ListComp/NamedExpr and no list or tuple displ
 condition is an instrument, `script/m14/python-match-parse.py`, which exits 1 the moment the counts
 diverge.
 
+**Two numbers that moved and the one thing not closed.** The regenerated artefact reads
+**208,126 symbols** against 208,124 in the previous one (+2) with the SAME 1,327,920 relationships.
+Both candidate mechanisms were checked against the CPython-parseable population and BOTH are zero
+there: no module/class-scope `match` node exists (0 sites) and no `Enum`-body value newly passes
+the widened rule (0 sites). The only population where a mechanism could fire unmeasured is the five
+corpus files CPython REJECTS that carry `match`/`case` text — Cython's `test_patma.py`,
+`test_tstring.py`, `test_templatelib.py`, and nvim-treesitter's `match_case.py` and
+`pattern_matching.py` — and probing those five for `boundByBinder` symbols returns none either. So
+the +2 is DECLARED OPEN rather than explained: it is two symbols across 11,489 files with every
+relationship count identical, and naming a cause I have not measured would be the kind of
+plausible-sounding attribution this lane's contract forbids.
+
 Checks this item added to the record: fixtures **78 pass / 0 fail**; mutants **75 caught / 0
 survived / 0 not applied** (one SURVIVOR was found and fixed *in the fixture* rather than excused:
 the attribute-pattern refusal was only visible at module scope, where the runner compares no
