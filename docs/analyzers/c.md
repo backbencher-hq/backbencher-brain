@@ -174,6 +174,16 @@
 > `strerror` rows refuted by a struct MEMBER of that name in `autosetup/jimsh0.c` (a property is not a
 > callable, but the arbiter counts declarations by name).
 >
+> **WHOLE POPULATION, not a stride** — `c-emission-census.ts --cap=0` over every admitted `.c` file on
+> this box: **5,002 parsed of 5,002 admitted (38 repositories), 0 parse failures**, 755 tracked-but-absent
+> and 1 over the 1 MB cap, and its own control PASSES against the published whole-population baseline
+> (`instantiates 182` in 84 files — the frozen reading, unchanged). Emitted at that population:
+> `calls` **353,369** (3,991 files) · `uses` **162,225** (3,009) · `references` **106,614** (3,499) ·
+> `contains` **15,230** (922) · `imports` **9,381** (2,938) · `part_of` **8,315** (3,628) ·
+> `overrides` **860** (269) · `instantiates` **182** (84) · `exports` **146** (14). The artifact is
+> `validation/m14/fixtures/c/measurements/c-emission-census-whole-population.txt`. The crash guarantee is
+> therefore measured at the population the claim is about, not inferred from a 40-file gate run.
+>
 > **Gate state at the closing commit** — `bun run script/m14/run-fixtures.ts --lang c` **60/60**;
 > `bun run script/m14/tmp/c-audit/verify-c-lane.ts --corpus <sqlite|jq|redis> --max-files 40` **C LANE
 > GATE PASSED on all three corpora — 56/56 live mutants caught, 5 retired with a stated reason, 0

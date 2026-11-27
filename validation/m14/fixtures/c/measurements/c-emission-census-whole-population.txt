@@ -1,0 +1,69 @@
+c emission census — 5002 parsed of 5002 admitted .c files (38 repos; cap NONE (whole population))
+  failed to parse: 0 · tracked-but-absent: 755 · over the 1024 KB cap: 1
+  control (published whole-population baseline): PASS — population 5002 parsed of 5002 admitted (38 repos) · last published readings on record: whole-.c instantiates 182/5,002 files (measurements/probe-c-instantiates-whole.txt) and the 400-file stride calls 32,064 · uses 12,754 · contains 1,123 · imports 1,427 · references 1,591 · overrides 53 · instantiates 19 · exports 9 (c-completeness.json _implemented_measured) — a difference is corpus drift or this turn's emissions, stated rather than averaged
+
+EDGES PER RELATIONSHIP TYPE
+------------------------------------------------------------------------
+  calls           353369    edges in 3991 file(s)
+  uses            162225    edges in 3009 file(s)
+  references      106614    edges in 3499 file(s)
+  contains        15230     edges in 922 file(s)
+  imports         9381      edges in 2938 file(s)
+  part_of         8315      edges in 3628 file(s)
+  overrides       860       edges in 269 file(s)
+  instantiates    182       edges in 84 file(s)
+  exports         146       edges in 14 file(s)
+
+PER SITE MARKER (metadata.relationshipType)
+------------------------------------------------------------------------
+  c_function_call                    353369    edges in 3991 file(s)
+  field_access                       122174    edges in 2326 file(s)
+  type_reference                     106614    edges in 3499 file(s)
+  identifier_usage                   40051     edges in 2087 file(s)
+  include_dependency                 9381      edges in 2938 file(s)
+  include_part_of                    8315      edges in 3628 file(s)
+  c_redefinition                     860       edges in 269 file(s)
+  c_allocation                       182       edges in 84 file(s)
+  module_export                      146       edges in 14 file(s)
+
+CALLS PAYLOAD — the callee shape the analyzer stated
+------------------------------------------------------------------------
+  direct                   350998   edge(s) in 3988 file(s)
+  functionPointer          2371     edge(s) in 266 file(s)
+  external:iso-c-standard-library-name 38431    edge(s) in 2134 file(s)
+
+EXPORTS PAYLOAD — the marker macro and its kind
+------------------------------------------------------------------------
+  JIM_EXPORT                         112      edge(s) in 1 file(s)
+  JEMALLOC_EXPORT                    20       edge(s) in 8 file(s)
+  DART_EXPORT_FIELD                  5        edge(s) in 1 file(s)
+  LUALIB_API                         5        edge(s) in 2 file(s)
+  SQLITE_WASM_EXPORT                 3        edge(s) in 1 file(s)
+  API                                1        edge(s) in 1 file(s)
+
+  markerKind linkage                112      edge(s) in 1 file(s)
+  markerKind convention             31       edge(s) in 12 file(s)
+  markerKind attribute_macro        3        edge(s) in 1 file(s)
+
+OVERRIDES PAYLOAD — the redefinition shape (#989)
+------------------------------------------------------------------------
+  conditional-redefinition           492      edge(s) in 213 file(s)
+  undef-redefine                     368      edge(s) in 68 file(s)
+
+INSTANTIATES PAYLOAD — the allocator the type came from
+------------------------------------------------------------------------
+  sqlite3_malloc64                   66       edge(s) in 30 file(s)
+  sqlite3_malloc                     50       edge(s) in 27 file(s)
+  calloc                             28       edge(s) in 13 file(s)
+  malloc                             19       edge(s) in 17 file(s)
+  sqlite3_realloc64                  18       edge(s) in 10 file(s)
+  realloc                            1        edge(s) in 1 file(s)
+
+REFERENCES MARKERS
+------------------------------------------------------------------------
+  type_reference                     106614   edge(s) in 3499 file(s)
+
+CONTAINS OWNER-KIND PAYLOAD
+------------------------------------------------------------------------
+  (none)                             15230    edge(s) in 922 file(s)
+

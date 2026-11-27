@@ -503,3 +503,19 @@ in a header, which is C's per-file model (C-D2). **Ruled: do not emit `<Type>.<m
 at most 10-42% of the class, replace the contract pinned by `c/field-read-single-edge` with an inferred
 target, and introduce false owners wherever the receiver's declaration is ambiguous or macro-mediated —
 a false edge is the one thing this lane ranks worse than a bare, honest name.
+
+### 8l. Whole population, at the population the crash guarantee is about
+
+`c-emission-census.ts --cap=0` over every admitted `.c` file on this box:
+
+- **5,002 parsed of 5,002 admitted (38 repositories), 0 parse failures**; 755 tracked-but-absent, 1 over
+  the 1 MB cap.
+- Its control PASSES against the published whole-population baseline (`instantiates` 182 in 84 files —
+  the frozen reading, unchanged, so the run is comparable with the record it is checked against).
+- Emitted: `calls` 353,369 (3,991 files) · `uses` 162,225 (3,009) · `references` 106,614 (3,499) ·
+  `contains` 15,230 (922) · `imports` 9,381 (2,938) · `part_of` 8,315 (3,628) · `overrides` 860 (269) ·
+  `instantiates` 182 (84) · `exports` 146 (14).
+
+Artifact: `validation/m14/fixtures/c/measurements/c-emission-census-whole-population.txt`. So the crash
+guarantee is measured at the population it claims, and the frozen baseline still matches — the two
+things a stride can never say.
