@@ -1,0 +1,39 @@
+{
+  "schemaVersion": 1,
+  "id": "t3-filemap-0a7b4f8",
+  "track": "T3-filemap",
+  "project": "ts-project4",
+  "prompt": "prompts/t3-filemap-0a7b4f8.md",
+  "prompt_chars": 630,
+  "origin": {
+    "base_revision": "487a3a43caac96f64f9211ee2d03ffe777daf64f",
+    "fix_revision": "0a7b4f83272ac5b660048af87f76585dee1717c6",
+    "fix_date": "2026-07-04",
+    "subject": "Type the `std*` generator transform `chunk` argument (#1247)",
+    "post_cutoff": true,
+    "model_cutoff": "2025-06-01"
+  },
+  "expected_files": [
+    "types/arguments/encoding-option.d.ts",
+    "types/arguments/options.d.ts",
+    "types/methods/script.d.ts",
+    "types/stdio/type.d.ts",
+    "types/transform/normalize.d.ts"
+  ],
+  "excluded_test_files": [
+    "test-d/methods/script.test-d.ts",
+    "test-d/stdio/option/generator-binary-uint-array.test-d.ts",
+    "test-d/stdio/option/generator-object-full.test-d.ts",
+    "test-d/stdio/option/generator-string-full.test-d.ts",
+    "test-d/stdio/option/generator-string.test-d.ts",
+    "test-d/stdio/option/generator-widened.test-d.ts"
+  ],
+  "_extraPaths": [],
+  "probe_symbol": "execa",
+  "test": null,
+  "budget": {
+    "max_steps": 80,
+    "max_tokens": 400000,
+    "max_wall_s": 1200
+  }
+}

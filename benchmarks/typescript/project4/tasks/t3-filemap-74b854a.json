@@ -1,0 +1,39 @@
+{
+  "schemaVersion": 1,
+  "id": "t3-filemap-74b854a",
+  "track": "T3-filemap",
+  "project": "ts-project4",
+  "prompt": "prompts/t3-filemap-74b854a.md",
+  "prompt_chars": 606,
+  "origin": {
+    "base_revision": "a2eda67b7860278a7c86cb09f62ae9d80d93c61c",
+    "fix_revision": "74b854a98cdbb57069de9aa217152d04ac2a06a6",
+    "fix_date": "2026-10-09",
+    "subject": "Fix documentation and types mistakes",
+    "post_cutoff": true,
+    "model_cutoff": "2025-06-01"
+  },
+  "expected_files": [
+    "types/arguments/options.d.ts",
+    "types/return/result-stdio.d.ts",
+    "types/return/result.d.ts",
+    "types/subprocess/stdio.d.ts",
+    "types/subprocess/subprocess.d.ts",
+    "types/verbose.d.ts"
+  ],
+  "excluded_test_files": [
+    "test-d/return/ignore-option.test-d.ts",
+    "test-d/return/no-buffer-main.test-d.ts",
+    "test-d/return/result-main.test-d.ts",
+    "test-d/return/result-stdio.test-d.ts",
+    "test-d/subprocess/stdio.test-d.ts"
+  ],
+  "_extraPaths": [],
+  "probe_symbol": "execa",
+  "test": null,
+  "budget": {
+    "max_steps": 80,
+    "max_tokens": 400000,
+    "max_wall_s": 1200
+  }
+}

@@ -95,3 +95,31 @@ really a measurement of the prompt.
 Each cell is `benchmarks/.work/<wave>/runs/<runId>/` containing `run-record.json`,
 `trace.ndjson`, `probe.ndjson`, `prompt.txt` and, when graded, `grade.json`. The wave
 directories are the record; this page is the reading of them.
+
+## Finding 4 — harder tasks were found, and they fail by MISSING files
+
+Four commits from the same repository with larger, less inferable file sets were anchored
+against the current pipeline. Baseline (arm A, no bb) on three of them:
+
+| task | expected files | baseline f1 | how it fails |
+|---|---|---|---|
+| `0a7b4f8` | 5 | **0.889** | missing 1, invented 0 |
+| `2633abb` | 5 | **0.750** | missing 2, invented 0 |
+| `74b854a` | 6 | (running) | — |
+
+These are the first tasks that are **not at ceiling for a reason other than the answer key**.
+The failure mode is the useful one for a retrieval benchmark: the agent names a correct subset
+and **misses** files it did not know were involved, rather than spraying plausible extras.
+Spraying would be punished by precision; missing rewards a tool that reveals what depends on
+what.
+
+Compare with the saturated tasks: `355d917` (2 files) was 10/10 perfect and `80b01e9` (1 file)
+3/3 perfect. **Task size predicts difficulty far better than commit subject does** — the corpus
+should be built from commits touching 5+ source files.
+
+### What is still missing before an effect can be claimed
+
+A 0.75–0.89 baseline is closer to the 50% region but not in it. `74b854a` (6 files) and the
+32-file `964f650` are anchored and unmeasured; the 32-file commit is a bulk mechanical change
+and will probably fail for the wrong reason (naming all 32 is not a reasoning task), so it is
+kept as a saturation marker rather than as a discriminating task.

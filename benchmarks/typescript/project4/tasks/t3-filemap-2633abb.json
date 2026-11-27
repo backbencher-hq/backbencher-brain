@@ -1,0 +1,41 @@
+{
+  "schemaVersion": 1,
+  "id": "t3-filemap-2633abb",
+  "track": "T3-filemap",
+  "project": "ts-project4",
+  "prompt": "prompts/t3-filemap-2633abb.md",
+  "prompt_chars": 994,
+  "origin": {
+    "base_revision": "b2c3a54c87586f0441ba7e0178c1eef377a989dc",
+    "fix_revision": "2633abb20eecf229872223a1e7cea0efe02a4e6a",
+    "fix_date": "2026-10-13",
+    "subject": "Fix `execaNode()` and the `node` option missing IPC in their types",
+    "post_cutoff": true,
+    "model_cutoff": "2025-06-01"
+  },
+  "expected_files": [
+    "lib/methods/node.js",
+    "types/ipc.d.ts",
+    "types/methods/node.d.ts",
+    "types/return/result-stdio.d.ts",
+    "types/return/result.d.ts"
+  ],
+  "excluded_test_files": [
+    "test-d/ipc/send.test-d.ts",
+    "test-d/methods/command.test-d.ts",
+    "test-d/methods/node.test-d.ts",
+    "test-d/return/result-ipc.ts",
+    "test-d/return/result-stdio.test-d.ts",
+    "test-d/subprocess/stdio.test-d.ts",
+    "test/methods/node.js",
+    "test/methods/parameters-options.js"
+  ],
+  "_extraPaths": [],
+  "probe_symbol": "execa",
+  "test": null,
+  "budget": {
+    "max_steps": 80,
+    "max_tokens": 400000,
+    "max_wall_s": 1200
+  }
+}
