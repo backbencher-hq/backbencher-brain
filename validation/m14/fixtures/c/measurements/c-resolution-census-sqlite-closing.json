@@ -489,6 +489,25 @@
      "pParent": 9
     }
    },
+   "ambKindSets": {
+    "constant/function": 6324,
+    "property": 1315,
+    "property/struct": 944,
+    "function": 842,
+    "type": 561,
+    "constant/variable": 385,
+    "macro": 248,
+    "property/variable": 140,
+    "function/property": 90,
+    "constant/function/macro": 60,
+    "constant/type": 20,
+    "constant/macro": 16,
+    "constant/property": 15,
+    "function/macro": 8,
+    "macro/property": 7,
+    "struct": 6,
+    "constant": 3
+   },
    "samples": [
     "sqlite/autosetup/jimsh0.c:120 references -> timeval (unresolved)",
     "sqlite/autosetup/jimsh0.c:129 references -> _finddata_t (unresolved)",
