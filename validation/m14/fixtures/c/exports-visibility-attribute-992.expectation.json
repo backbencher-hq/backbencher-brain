@@ -1,0 +1,39 @@
+{
+  "fixtureId": "c/exports-visibility-attribute-992",
+  "language": "c",
+  "authoredBeforeAnalyzerRun": false,
+  "rationale": "THE FIVE SPELLINGS OF AN EXPORT BOUNDARY IN C, IN ONE FILE, with the negatives that convict a text reader. #963 taught `exports` to read a marker MACRO NAME and #989 taught it to read a macro this file defines to a replacement list opening with `extern`; both assume the marker is a `#define`, and sqlite writes it as a bare KEYWORD ATTRIBUTE on 69 declarations in 65 files with no macro in sight (`#ifdef _WIN32 / __declspec(dllexport) / #endif / int testloadext_init(`, the loadable-extension entry-point idiom). Measured over the 348 C-routed sqlite files: 69 `ms_declspec_modifier` nodes in 65 files, EVERY one naming `dllexport`; the whole population's `attribute_specifier` count is 1 and it names `aligned`. The lane's own fixture prose had asserted the opposite in writing -- 'C has no export construct -- no keyword, no module, no visibility attribute' -- so this battery is the measurement that replaced a belief.\\n\\nTHE EDGE KEEPS #963'S FORCED SHAPE: SOURCE is the declared NAME (never the marker's argument, which in the prefixed forms is a RETURN TYPE), TARGET is the marker AS WRITTEN (never a synthesised constant). Measured metadata: `exportMarkerKind` is `attribute` for the four `__declspec`/`__attribute__` forms, `attribute_macro` for `C992_VIS_EXPORT`, and `linkage` for #989's `extern` rule.\\n\\nTHE NEGATIVES ARE THE LARGER HALF, because each is where a plausible over-correction publishes the INVERSE of the source: `__declspec(dllimport)` is a symbol coming IN from a DLL, `visibility(\\\"hidden\\\")` is a symbol kept OUT of the export table, `__declspec(align(128))` says nothing about linkage AND its own text (`__declspec( align(128)`) is the shape that convicts a text reader, and `C992_PRIVATE` is `static` (INTERNAL linkage) -- sqlite's `CMPP_PRIVATE` shape over 52 declarations. AUTHORED AFTER THE RUN (rows are the measured output of the production entry), which is why the mutant it backs was retired until now.",
+  "expectSymbols": [
+    { "name": "c992_declspec_decl", "kind": "function" },
+    { "name": "c992_declspec_def", "kind": "function" },
+    { "name": "c992_declspec_after_type", "kind": "function" },
+    { "name": "c992_visibility_default", "kind": "function" },
+    { "name": "c992_attr_dllexport", "kind": "function" },
+    { "name": "c992_macro_visibility", "kind": "function" },
+    { "name": "c992_still_works", "kind": "function" },
+    { "name": "c992_preproc_guarded", "kind": "function" },
+    { "name": "c992_imported", "kind": "function" },
+    { "name": "c992_visibility_hidden", "kind": "function" },
+    { "name": "c992_private", "kind": "function" }
+  ],
+  "forbidSymbols": [],
+  "expectRelationships": [
+    { "type": "exports", "from": "c992_declspec_decl", "target": "__declspec(dllexport)", "meta.exportMarkerKind": "attribute", "note": "Form 1: the attribute on a declaration (sqlite's Form A)" },
+    { "type": "exports", "from": "c992_declspec_def", "target": "__declspec(dllexport)", "meta.exportMarkerKind": "attribute", "note": "Form 2: the attribute on a DEFINITION" },
+    { "type": "exports", "from": "c992_declspec_after_type", "target": "__declspec(dllexport)", "meta.exportMarkerKind": "attribute", "note": "Form 3: the attribute AFTER the type, before the declarator" },
+    { "type": "exports", "from": "c992_visibility_default", "target": "__attribute__((visibility(\"default\")))", "meta.exportMarkerKind": "attribute", "note": "Form 4: the GCC spelling" },
+    { "type": "exports", "from": "c992_attr_dllexport", "target": "__attribute__((dllexport))", "meta.exportMarkerKind": "attribute", "note": "Form 5: a Windows marker name in GCC syntax" },
+    { "type": "exports", "from": "c992_macro_visibility", "target": "C992_VIS_EXPORT", "meta.exportMarkerKind": "attribute_macro", "note": "Form 5b: a macro this file defines to a visibility attribute with NO linkage keyword -- #989's structural rule cannot see it" },
+    { "type": "exports", "from": "c992_still_works", "target": "C992_PUBLIC", "meta.exportMarkerKind": "linkage", "note": "CONTROL: #989's structural rule over `#define C992_PUBLIC extern` must survive" },
+    { "type": "exports", "from": "c992_preproc_guarded", "target": "__declspec(dllexport)", "meta.exportMarkerKind": "attribute", "note": "CONTROL: Form C, the preprocessor-guarded entry point sqlite writes around its loadable extensions" }
+  ],
+  "forbidRelationships": [
+    { "type": "exports", "from": "c992_imported", "target": "__declspec(dllimport)", "note": "the OPPOSITE marker: a symbol coming IN from a DLL" },
+    { "type": "exports", "from": "c992_visibility_hidden", "target": "__attribute__((visibility(\"hidden\")))", "note": "the OPPOSITE visibility: kept OUT of the export table" },
+    { "type": "exports", "from": "c992_attr_noinline", "target": "__attribute__((noinline))", "note": "an attribute that says nothing about linkage" },
+    { "type": "exports", "from": "c992_noinline", "target": "__declspec(noinline)", "note": "the same, in __declspec syntax" },
+    { "type": "exports", "from": "c992_used_only", "target": "__attribute__((used))", "note": "`used` affects emission, not visibility" },
+    { "type": "exports", "from": "c992_aligned_var", "target": "__declspec(align(128))", "note": "the shape that convicts a text reader: the grammar puts `(128` in an ERROR and the marker's text reads `__declspec( align(128)`" },
+    { "type": "exports", "from": "c992_private", "target": "C992_PRIVATE", "note": "`static` is INTERNAL linkage -- sqlite's CMPP_PRIVATE prefixes 52 declarations this way" }
+  ]
+}

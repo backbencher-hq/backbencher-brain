@@ -62,18 +62,6 @@
     },
     {
       "type": "references",
-      "from": "global",
-      "target": "Tally",
-      "line_number": 16
-    },
-    {
-      "type": "references",
-      "from": "global",
-      "target": "Counters",
-      "line_number": 21
-    },
-    {
-      "type": "references",
       "from": "seed",
       "target": "Tally",
       "line_number": 32
@@ -161,13 +149,6 @@
     },
     {
       "type": "references",
-      "from": "global",
-      "target": "Tally",
-      "line_number": 15,
-      "note": "pre-fix shape: the specifier KEYWORD line; the tag is written on 16"
-    },
-    {
-      "type": "references",
       "from": "seed",
       "target": "Tally",
       "line_number": 31,
@@ -196,6 +177,20 @@
       "type": "imports",
       "target": "counters",
       "note": "and the STEM target too \u2014 one edge, one label"
+    },
+    {
+      "type": "references",
+      "from": "global",
+      "target": "Tally",
+      "line_number": 16,
+      "note": "REP0119 ruling (2026-11-27): a definition's own tag is a DECLARATION, not a reference \u2014 `struct Tally { ... }` introduces the tag, so no `references` edge may be published at 16 (or 15). The line contract this trap pinned survives on `references seed -> Tally @32` against the forbidden @31 below."
+    },
+    {
+      "type": "references",
+      "from": "global",
+      "target": "Counters",
+      "line_number": 21,
+      "note": "and the same for Counters at the tag line. The genuine self-use INSIDE the body (`struct Counters *` in the member signature at 24) is a real reference and is pinned in c/definition-site-tag-is-not-a-reference-1004."
     }
   ]
 }

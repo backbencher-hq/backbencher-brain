@@ -1,0 +1,54 @@
+{
+  "fixtureId": "c/iso-c-type-claim-1005",
+  "language": "c",
+  "authoredBeforeAnalyzerRun": false,
+  "rationale": "THE TYPE SIDE OF THE ISO-C CLAIM. `ISO_C_LIBRARY_NAMES` is the analyzer's detection list for CALLS, so it holds functions and macros only; the `references` branch gated its ISO claim on that same set, which made the claim UNREACHABLE for a type. Measured on 120 sqlite `.c` files: `va_list` unresolved ×72 and ZERO rows on the whole corpus carried `isExternal`. The types of the SAME committed vocabulary (`iso-c-stdlib`, script/m14/citations.ts) now carry it too, each with its clause recorded at `ISO_C_LIBRARY_TYPE_NAMES` (FILE 7.21.1; size_t / ptrdiff_t / wchar_t 7.19; char16_t / char32_t 7.28; va_list 7.16; the exact-width families 7.20.1.1; intmax_t / uintmax_t / intptr_t / uintptr_t 7.20.1.5; time_t / clock_t 7.27; div_t / ldiv_t 7.20.6). MEASURED EFFECT of the change: sqlite 130 claimed rows, jq 49, redis 38, and the census moved exactly those rows from `unresolved` to the `extOK` column with **0 extFAIL** — every claim verified against the project's key space.\\n\\nTHE GRAMMAR BOUNDS THE REACH, and this fixture states it rather than implying coverage: `size_t`, `int8_t` and `ssize_t` are lexed as `primitive_type`/`sized_type_specifier` by this lane's pinned wasm, so they produce NO `references` row at all and no claim can attach to them; `FILE`, `va_list`, `time_t` and `fd_set` are `type_identifier`s and do. (NEGATIVE (b) in the source comment therefore cannot be exercised in code, and says so.)\\n\\nNEGATIVES, both directions of the trap: (a) a listed name this file DECLARES (`time_t`) keeps its edge and must stay UNCITED — the claim may never excuse a project's own declaration; (c) `fd_set` is POSIX, outside the vocabulary, and stays uncited and unresolved — the vocabulary is the authority and a lane may not invent names into a citation. AUTHORED AFTER THE RUN (rows are the measured output of the production entry).",
+  "expectSymbols": [
+    { "name": "c1005_va_list_taker", "kind": "function" },
+    { "name": "c1005_file_user", "kind": "function" },
+    { "name": "c1005_ssize_t_user", "kind": "function" },
+    { "name": "c1005_fd_set_user", "kind": "function" },
+    { "name": "time_t", "kind": "type" }
+  ],
+  "forbidSymbols": [
+    { "name": "va_list", "note": "a library type is never minted as a declaration" },
+    { "name": "fd_set", "note": "nor is a POSIX type" }
+  ],
+  "expectRelationships": [
+    {
+      "type": "references",
+      "from": "c1005_va_list_taker",
+      "target": "va_list",
+      "meta.isExternal": true,
+      "meta.externalEvidence": "iso-c-standard-library-name",
+      "meta.languageNamespace": ["va_list"],
+      "note": "THE PINNED ROW: 7.16's `va_list`, undeclared here, claimed and cited"
+    },
+    {
+      "type": "references",
+      "from": "c1005_file_user",
+      "target": "FILE",
+      "meta.isExternal": true,
+      "meta.languageNamespace": ["FILE"],
+      "note": "7.21.1's `FILE` — the row the pre-fix corpus never produced"
+    },
+    {
+      "type": "references",
+      "from": "c1005_file_user",
+      "target": "time_t",
+      "meta.isExternal": null,
+      "meta.languageNamespace": null,
+      "note": "NEGATIVE (a): the file DECLARES `time_t`, so the edge survives and the claim must not fire"
+    },
+    {
+      "type": "references",
+      "from": "c1005_fd_set_user",
+      "target": "fd_set",
+      "meta.isExternal": null,
+      "note": "NEGATIVE (c): POSIX, outside the committed vocabulary — uncited, and unresolved in the census"
+    },
+    { "type": "imports", "from": "global", "target": "stdarg.h" },
+    { "type": "imports", "from": "global", "target": "stdio.h" }
+  ],
+  "forbidRelationships": []
+}

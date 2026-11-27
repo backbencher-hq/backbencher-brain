@@ -317,3 +317,77 @@ declarations and wrong owners, not edges — which is why the census alone could
   same behaviour, rather than reported as a silent SKIP.
 - **`verify-c-lane.ts`'s measured-cost default** pointed at another machine's home, so the check
   SKIPPED on every other box. It now resolves from `BB_CORPUS_ROOT` and names the path it looked for.
+
+---
+
+## 8. SECOND WAVE, same closing (2026-11-27, after `c94ffc0b2`)
+
+§7 records the state at `c94ffc0b2`. The audit that followed it found six more defects and two
+gate instruments convicting correct behaviour; every number below is measured at this tree.
+
+### 8a. What was added to the analyzer, and how it was found
+
+The method was an **A/B of the pre-wave analyzer against the working tree, per file, over edge sets**
+(`git show 505c47f3c:src/ast/real-c-analyzer.ts` beside the tree). It is the only thing that catches
+over-correction, and it did:
+
+| change | why it was made | measured |
+| --- | --- | --- |
+| a DEFINITION's own tag is not a reference | D2 multiplied a self-reference at every definition line | removed: sqlite 125, jq 51, redis 18 — all at the line that DECLARES the type; controls kept (bodyless specifier = use, self-use inside the body = reference, plain typedef's alias name = reference) |
+| block scopes stripped from type names | published names contained the manager's GENERATED block segment (`fts3_near_match_cmd.block_4798.NM_enum`, `aio_cmd_gets.block_68904`) — a segment that names no symbol, which the vocabulary contract forbids | sqlite 8 / jq 1 / redis 0 → 0 / 0 / 0; duplicate type symbols fell too (jq 44 → 19, sqlite 9 → 7, redis 3 → 1) |
+| a struct FIELD is not "type evidence" | the CGD33 narrowing counted `kind: property` as a type, so a macro argument naming a member (`UNHOOK(auth)`) was suppressed as "a type with no value symbol" | restored 169 real `uses` rows on 60 sqlite files that the first draft had removed (found by the A/B, not by a fixture) |
+| the ISO claim reaches TYPES | `ISO_C_LIBRARY_NAMES` is the CALL list, so a type could never be claimed: `va_list` ×72 unresolved and 0 `isExternal` rows on the corpus | **130 sqlite / 49 jq / 38 redis rows moved `unresolved` → `extOK` with 0 extFAIL** |
+
+### 8b. Fixtures and mutants (the gate's teeth)
+
+| | before this wave | now |
+| --- | --- | --- |
+| fixtures passing | 53 | **59** |
+| live mutants caught | 51/52 | **54/54** |
+| retired mutants | 6 | **5** (992 was re-authored, not retired: `exports-visibility-attribute-992` now exists with the five attribute spellings, Form C, #989's control and seven negatives) |
+| property violations | 0 on sqlite (never scored on jq) | **0 on sqlite, jq and redis** |
+| P13 slices scored | 1 (one machine's paths) | **3**, floors recorded for this box |
+
+New fixtures: `aggregate-specifier-without-body-1001`, `function-local-tagged-type-1002`,
+`type-reference-outside-file-1003`, `definition-site-tag-is-not-a-reference-1004`,
+`iso-c-type-claim-1005`, `exports-visibility-attribute-992`. Each is `authoredBeforeAnalyzerRun:
+false` where its rows are the measured production output, and each pairs with a mutant whose revert is
+the exact pre-fix source and whose fact asserts the FIXED behaviour (a fact written the other way
+round reports BAD-FACT on a clean analyzer — the harness refusing to convict itself).
+
+### 8c. Final measurement table (production key space, `c-resolution-census.ts`, control PASS ×3)
+
+| population | edges | resolved | ambiguous (same/mixed) | unresolved | extOK | extFAIL | path |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| sqlite 120 `.c` / 357 key files / 19,324 names | 60,768 | **41,422 = 68.87%** | 10,991 (2,977 / 8,014) | 3,506 | 4,210 | 20 | 619 |
+| jq 45 `.c` / 77 / 2,690 | 14,718 | **8,680 = 60.40%** | 4,394 (4,299 / 95) | 246 | 1,041 | 10 | 347 |
+| redis 120 `.c` / 788 / 22,435 | 21,905 | **14,563 = 68.32%** | 3,827 (3,398 / 429) | 1,301 | 1,622 | 3 | 589 |
+
+Per label on sqlite: `uses` 18,482 (16,776 resolved, 316 unresolved) · `references` 10,885 (7,270
+resolved, 130 claimed, 1,563 unresolved) · `contains` 3,029 = 100% · `exports` 115 = 100% ·
+`overrides` 59 · `instantiates` 96 · `calls` 27,483 (14,077 resolved, 4,080 extOK, 20 extFAIL) ·
+`imports` 466 + `part_of` 153 = the `path` column.
+
+### 8d. The residual, by name (nothing absorbed into a rate)
+
+| corpus | distinct unresolved targets | rows | dominant classes |
+| --- | --- | --- | --- |
+| sqlite | 452 | 3,320 | the GENERATED, unshipped `sqlite3.h` (`sqlite3_vtab_cursor` 273, `sqlite3_vtab` 260, `sqlite3_file` 169, `sqlite3_vfs` 122) · Tcl API 996 rows · JNI (`JNIEnv` 78) · POSIX/system types (`timeval`, `fd_set`, `DIR`, `HANDLE`) |
+| redis | 430 | 1,256 | jemalloc's internal API (`mallctl` 54, `xallocx` 40, `tsd_tsdn`, `malloc_mutex_*`) · `timeval` 35 · `va_list` 25 |
+| jq | 106 | 246 | `FILE` 36 (now CLAIMED) · `MultiByteToWideChar` 6 · `strdup`/`isnan`/`fileno`/`pthread_once` (POSIX) |
+
+The committed vocabulary set covers Java, Dart, Python, ISO C, ISO C++ and .NET. It has **no POSIX, no
+Win32, no JNI and no Tcl**, so those rows cannot be claimed without a charter-level vocabulary change;
+they are counted per corpus instead. This is the single largest remaining cause and it is a
+vocabulary boundary, not an analyzer gap.
+
+### 8e. Gates at this tree
+
+`run-fixtures.ts --lang c` **59/59** · `verify-c-lane.ts` **PASSED on sqlite, jq and redis — 54/54
+live mutants, 5 retired with a reason, 0 property violations, P13 scored** ·
+`audit-analyzer-grammar.ts c` **PASS refs=69 unknown=0 unknownFields=0** · `c-citation-probe.ts`
+**PASSED** · `c-oracle-verify.ts --selftest` **PASSED** · `m12-truth-drift.ts` 92 pinned facts →
+85 / 3 / 4 with the three classified · `differential.ts --lang c` sqlite **97.9% / MISSING 80 /
+unexplained 340** and jq **95.6% / MISSING 139 / unexplained 226**, every MISSING row one label class
+and every unexplained row a `references` the shared oracle cannot derive ·
+`npx tsc --noEmit -p tsconfig.json` and `-p tsconfig.scripts.json` both **clean**.

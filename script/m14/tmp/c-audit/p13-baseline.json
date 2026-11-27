@@ -6,6 +6,9 @@
   "how_to_update": "bun run script/m14/tmp/c-audit/verify-c-lane.ts --corpus <dir> --update-p13-baseline. Refused without an explicit --corpus, because a floor recorded from a different slice than the one being scored is not a floor for it.",
   "notChecked": {
     "/home/sano/ishaq/bb_tests/repositories/curl/lib": 44,
-    "/home/sano/ishaq/bb_tests/repositories/redis/deps/jemalloc": 28
+    "/home/sano/ishaq/bb_tests/repositories/redis/deps/jemalloc": 28,
+    "/home/ishaq2321/bb_tests/repositories/jq": 13,
+    "/home/ishaq2321/bb_tests/repositories/redis": 5,
+    "/home/ishaq2321/bb_tests/repositories/sqlite": 5
   }
 }

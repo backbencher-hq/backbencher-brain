@@ -666,6 +666,27 @@ const ISO_C_STDLIB_CITATION_ROOTS = new Set<string>([
   "intmax_t", "uintmax_t", "wchar_t", "char16_t", "char32_t", "time_t", "clock_t", "div_t", "ldiv_t",
 ])
 
+/**
+ * THE TYPES OF THE SAME VOCABULARY, and the reason they needed a second set.
+ *
+ * `ISO_C_LIBRARY_NAMES` above is the analyzer's detection list for CALLS, so it holds functions and
+ * macros only — which meant the `references` branch's ISO claim (`typeDeclaredOutsideFile &&
+ * ISO_C_LIBRARY_NAMES.has(text)`) could never fire for a type: the name is not in a call list.
+ * Measured consequence on 120 sqlite `.c` files: `va_list` ×72 unresolved and ZERO rows carrying
+ * `isExternal` on the whole corpus. The names below are the TYPE side of the committed vocabulary
+ * `iso-c-stdlib` (script/m14/citations.ts), clause by clause: FILE 7.21.1; size_t, ptrdiff_t and
+ * wchar_t 7.19; char16_t and char32_t 7.28; va_list 7.16; the exact-width families 7.20.1.1;
+ * intmax_t, uintmax_t, intptr_t and uintptr_t 7.20.1.5; time_t and clock_t 7.27; div_t and ldiv_t
+ * 7.20.6. `ssize_t` is deliberately ABSENT: the vocabulary lists it, but it is POSIX rather than
+ * ISO C, and a lane may claim a SUBSET of a vocabulary without asserting a standard that does not
+ * contain the name.
+ */
+const ISO_C_LIBRARY_TYPE_NAMES = new Set<string>([
+  "FILE", "size_t", "ptrdiff_t", "wchar_t", "char16_t", "char32_t", "va_list",
+  "int8_t", "int16_t", "int32_t", "int64_t", "uint8_t", "uint16_t", "uint32_t", "uint64_t",
+  "intmax_t", "uintmax_t", "intptr_t", "uintptr_t", "time_t", "clock_t", "div_t", "ldiv_t",
+])
+
 
 // CGD9 (M37 #601 dead-code sweep): DECLARATION_NODES, STRUCT_TYPE_NODES,
 // DECLARATOR_NODES, TYPE_NODES were declared and never referenced anywhere —
@@ -3807,14 +3828,24 @@ export class RealCAnalyzer implements ASTEngine.LanguageAnalyzer {
           // ERROR spans while the 1105 real uses parse as type_identifier).
           // Suppression mirrors the oracle's declaredNames-gated uses truth
           // and keeps the one-edge-per-semantic contract.
-          !(node.type === "identifier" && !resolvesAsType && this.isTypeOnlyName(text, symbols, globalVars, structs, unions, enums, declaredTypes, declaredNames)) &&
+          !(node.type === "identifier" && !resolvesAsType && this.isTypeOnlyTypeName(text, symbols, globalVars, structs, unions, enums, declaredTypes)) &&
           // #907 round 2: the NAME of a recovered glued definition is a
           // declaration of that name, never a read of it. Without this the use
           // path resolves the definition header's own identifier against the
           // symbol the recovery just added and fabricates a `uses` edge from the
           // enclosing function (F5 flagged exactly these; see gluedDefNameOffsets).
-          !this.gluedDefNameOffsets.has(node.startIndex)
+          !this.gluedDefNameOffsets.has(node.startIndex) &&
+          // A DEFINITION'S OWN TAG IS NOT A REFERENCE TO ITSELF, on either branch (in-file or D2's
+          // cross-file warrant). `typedef struct Jim_Stack { … } Jim_Stack;` published
+          // `references global -> Jim_Stack` AT the line that declares `Jim_Stack`, so a consumer
+          // reading the edge list saw a use where the source has a declaration — the same shape the
+          // `uses` path has refused since CGD1, and D2 multiplied it by the number of definition
+          // sites. Measured before this line: 125 rows over 60 sqlite `.c` files, 51 over 45 jq, 18
+          // over 60 redis; every one of them is a `struct`/`union`/`enum` body or a function-type
+          // typedef's own name (`typedef int Jim_CmdProc(struct Jim_Interp *, int);`).
+          !this.isDefinitionSiteTypeNode(node)
         ) {
+          if (process.env.BB_C_TRACE === text) console.error(`TRACE ${text} node.type=${node.type} parent=${node.parent?.type} line=${node.startPosition?.row + 1} scope=${sourceScope}`)
           // Family contract (matches Java M12.01): a type identifier is a
           // REFERENCES edge (type usage); a value identifier (global var, enum
           // member) is a USES edge — never both for the same pair.
@@ -3872,7 +3903,7 @@ export class RealCAnalyzer implements ASTEngine.LanguageAnalyzer {
                     // name, not a project's — 72 `va_list` rows and a large share of the `size_t`
                     // rows on the sqlite stride are exactly this class. Emitted ONLY where the file
                     // does not declare the name, so a project typedef can never be excused.
-                    ...(typeDeclaredOutsideFile && !resolvesAsType && ISO_C_LIBRARY_NAMES.has(text)
+                    ...(typeDeclaredOutsideFile && !resolvesAsType && (ISO_C_LIBRARY_NAMES.has(text) || ISO_C_LIBRARY_TYPE_NAMES.has(text))
                       ? {
                           isExternal: true,
                           externalEvidence: "iso-c-standard-library-name",
@@ -4960,7 +4991,7 @@ private isAttributeInternalCall(callNode: Node, fnNode: Node): boolean {
     // specifier sits in a `field_declaration`, which is exactly what
     // `inlineAggregateOwnerName` keys on, so a null there is the precise test for "this
     // is a declaration and not a member".
-    if (scope && scope !== "global" && this.inlineAggregateOwnerName(node) === null) structName = scope
+    if (scope && scope !== "global" && this.inlineAggregateOwnerName(node) === null) structName = this.stripBlockScopes(scope)
     // A struct_specifier without a body is a forward/reference declaration
     // (e.g. `typedef struct Point Point;` or `struct Point *p;`). It is not a
     // definition site — skip it to avoid phantom duplicates; the definition
@@ -5398,7 +5429,7 @@ private isAttributeInternalCall(callNode: Node, fnNode: Node): boolean {
     // the struct path's: not global, and not an inline aggregate member (which #951 already named).
     if (scope && scope !== "global" && this.inlineAggregateOwnerName(node) === null) {
       const tag = this.specifierOwnName(node)
-      unionName = scope
+      unionName = this.stripBlockScopes(scope)
       this.recordLocalTypeName(tag, unionName)
     }
 
@@ -5728,7 +5759,7 @@ private isAttributeInternalCall(callNode: Node, fnNode: Node): boolean {
     // `plain_stream.anonymous_enum`, both real symbols, instead of by a name that
     // resolves to nothing. A named local enum is left alone -- the qualifier is only
     // needed where the source has no name to carry the identity.
-    if (scope && scope !== "global" && enumName === "anonymous_enum") enumName = scope
+    if (scope && scope !== "global" && enumName === "anonymous_enum") enumName = this.stripBlockScopes(scope)
     // O1 / D5: A TAGGED FUNCTION-LOCAL ENUM IS QUALIFIED TOO, and the omission was the reason O1
     // survived #961. C keeps a block-scope TAG invisible outside its block (6.2.1p4), which is why
     // three functions in one file may each declare a DIFFERENT `enum ops` and all three be correct:
@@ -5751,7 +5782,7 @@ private isAttributeInternalCall(callNode: Node, fnNode: Node): boolean {
     // already named an inline enum `U.first`) is never prefixed a second time.
     else if (scope && scope !== "global" && this.inlineAggregateOwnerName(node) === null) {
       const tag = enumName
-      enumName = `${scope}.${enumName}`
+      enumName = `${this.stripBlockScopes(scope)}.${enumName}`
       this.recordLocalTypeName(tag, enumName)
     }
     enums[enumName] = true
@@ -7539,6 +7570,100 @@ private isAttributeInternalCall(callNode: Node, fnNode: Node): boolean {
    * functions declare it and the use cannot be attributed (a bare, unresolved target is the honest
    * answer there, not a coin flip).
    */
+  /**
+   * IS THIS TYPE NODE THE DECLARATION ITSELF RATHER THAN A USE OF IT?
+   *
+   * Two shapes, both measured (125 rows / 60 sqlite files at this commit):
+   *   (a) the TAG of a specifier that has a BODY — `typedef struct Jim_Stack { … } Jim_Stack;`
+   *       introduces the tag; it does not refer to it. A tag with NO body (`struct Jim_Stack *p;`)
+   *       is the use site and stays a reference.
+   *   (b) the name a function declarator DECLARES — `typedef int Jim_CmdProc(struct Jim_Interp *,
+   *       int);` makes `Jim_CmdProc` a `type_identifier` in the grammar, and it names the entity the
+   *       typedef creates, not a type it uses.
+   * Callers keep declaration facts on `contains`; this predicate only stops the two branches from
+   * also publishing `references` at the same line.
+   */
+  private isDefinitionSiteTypeNode(node: any): boolean {
+    // (0) The walk reaches an aggregate SPECIFIER node itself (their `text` is normalised to the tag
+    // name upstream, which is why `enum cmp_op { … }` published `references global -> cmp_op` at its
+    // own line). With a body it is the definition; without one it is a forward reference and stays.
+    if (node.type === "struct_specifier" || node.type === "union_specifier" || node.type === "enum_specifier") {
+      return !!node.childForFieldName("body")
+    }
+    const parent = node.parent
+    if (!parent) return false
+    if (parent.type === "struct_specifier" || parent.type === "union_specifier" || parent.type === "enum_specifier") {
+      const nameField = parent.childForFieldName("name")
+      if (nameField && nameField.startIndex === node.startIndex && parent.childForFieldName("body")) return true
+    }
+    // (b) THE DECLARED NAME OF A FUNCTION-TYPE TYPEDEF. `typedef int Jim_CmdProc(struct Jim_Interp
+    // *, int);` parses the alias as a `type_identifier` under a `function_declarator`; the alias is
+    // the entity the typedef creates, not a type it uses, and the same holds through the
+    // parenthesised spelling `typedef void (Jim_FreeInternalRepProc)(…)`. Measured: 7 rows over 60
+    // sqlite files (jimsh's callback typedefs). THE PLAIN ALIAS CASE IS DELIBERATELY NOT SKIPPED:
+    // `typedef struct { … } Tally;` publishes `references global -> Tally` and three fixtures pin it
+    // (`c/callsite-lines-825`, `c/layout-widths-from-ast-936` "the typedef'd anonymous struct's own
+    // name is a type reference", `c/type-reference-outside-file-1003` control) — the alias name is a
+    // type expression at its declaration and the lane keeps it.
+    let cursor: any = node
+    for (let depth = 0; depth < 8 && cursor; depth++) {
+      const parent = cursor.parent
+      if (!parent) break
+      const declaratorField = parent.childForFieldName ? parent.childForFieldName("declarator") : null
+      if (!declaratorField || declaratorField.startIndex !== cursor.startIndex) break
+      if (parent.type === "function_declarator") {
+        let outer: any = parent
+        for (let up = 0; up < 4 && outer; up++) {
+          const op = outer.parent
+          if (!op) return false
+          if (op.type === "type_definition" || op.type === "declaration" || op.type === "function_definition") {
+            const opDecl = op.childForFieldName("declarator")
+            return !!opDecl && opDecl.startIndex === outer.startIndex
+          }
+          if (op.type === "parenthesized_declarator" || op.type === "pointer_declarator") { outer = op; continue }
+          return false
+        }
+        return false
+      }
+      // Any other declarator wrapper (pointer/array/parenthesised/init) puts the node in a DECLARED
+      // NAME chain as well, and the pinned contract above keeps it, so stop descending.
+      break
+    }
+    return false
+  }
+
+  /**
+   * THE SCOPE PATH WITHOUT ITS BLOCK SEGMENTS.
+   *
+   * A type declared inside a block was published under the scope chain the manager builds, which
+   * includes the GENERATED block name: `enum NM_enum { NM_PHRASECOUNTS };` inside a `for` body in
+   * `fts3_near_match_cmd` published `fts3_near_match_cmd.block_4798.NM_enum`, and an anonymous local
+   * enum published `aio_cmd_gets.block_68904` (jimsh0.c). A block segment names NO SYMBOL, which is
+   * the exact reason the vocabulary contract forbids block-scope naming (`block_1920` names
+   * nothing) while #961 chose the enclosing FUNCTION as the qualifier: "each step of the resulting
+   * path is a real symbol". The generated segment slipped in because the qualification reads the
+   * whole scope path.
+   *
+   * Measured at this commit over 60 files per corpus: sqlite 8 (jimsh0.c 4, fts3.c 3, fts3_test.c 1),
+   * jq 1, redis 0. Small, and every one of them is a name a consumer can neither resolve nor read.
+   */
+  private stripBlockScopes(scope: string): string {
+    if (!scope || scope === "global") return scope
+    const out: string[] = []
+    for (const seg of scope.split(".")) {
+      if (seg.length > 6 && seg.startsWith("block_")) {
+        let digits = true
+        for (let i = 6; i < seg.length; i++) {
+          const ch = seg[i]
+          if (!(ch >= "0" && ch <= "9")) { digits = false; break }
+        }
+        if (digits) continue
+      }
+      out.push(seg)
+    }
+    return out.length > 0 ? out.join(".") : scope
+  }
+
   private uniqueLocalTypeName(tag: string, functionName: string | null): string | null {
     const set = this.localTypeNames.get(tag)
     if (!set || !functionName) return null
@@ -8664,6 +8789,57 @@ private isAttributeInternalCall(callNode: Node, fnNode: Node): boolean {
     if (!hasTypeEvidence) return false
     void declaredNames
     return true
+  }
+
+  /**
+   * THE SAME QUESTION, ASKED ABOUT TYPE-ONLY SYMBOLS RATHER THAN MEMBERS.
+   *
+   * A struct/union FIELD (kind `property`) is a MEMBER. A macro argument that names one —
+   * `UNHOOK(auth)` under `#define UNHOOK(M) db->M = NULL`, `offsetof(struct S, field)`, or the
+   * `S3JniNph(sqlite3)` spelling — names the MEMBER, and a `uses` edge to it is the true fact this
+   * lane pins in `c/field-access-offsetof-955`. Counting a property as "type evidence" therefore
+   * turned a member read into "a type with no value symbol" and suppressed real edges: measured by an
+   * A/B of the pre-wave analyzer against the working tree, 150-odd rows (`sqlite3-jni.c`
+   * `UNHOOK(auth)`, `UNHOOK(commit)`, `S3JniNph(sqlite3)`, jimsh's `dictPtr, int *len`).
+   *
+   * The type-only question is about names in the ORDINARY namespace that denote a TYPE — a typedef
+   * alias, a tag, an enum — and a member is not one of those. So this predicate answers it with the
+   * STRUCTURAL type kinds only, and the `uses` gate above asks THIS question rather than the wider one.
+   */
+  private isTypeOnlyTypeName(
+    name: string,
+    symbols: ASTEngine.UniversalSymbol[],
+    globalVars: Record<string, boolean>,
+    structs: Record<string, any[]>,
+    unions: Record<string, any[]>,
+    enums: Record<string, boolean>,
+    declaredTypes: Set<string>,
+  ): boolean {
+    if (globalVars[name]) return false
+    const VALUE_KINDS = new Set([
+      ASTEngine.SymbolKind.Variable,
+      ASTEngine.SymbolKind.Constant,
+      ASTEngine.SymbolKind.Macro,
+      ASTEngine.SymbolKind.Function,
+      ASTEngine.SymbolKind.EnumMember,
+    ])
+    const STRUCTURAL_TYPE_KINDS = new Set([
+      ASTEngine.SymbolKind.Type,
+      ASTEngine.SymbolKind.Enum,
+      ASTEngine.SymbolKind.Struct,
+      ASTEngine.SymbolKind.Union,
+      ASTEngine.SymbolKind.Class,
+      ASTEngine.SymbolKind.Trait,
+      ASTEngine.SymbolKind.Interface,
+    ])
+    let structural = false
+    for (let i = 0; i < symbols.length; i++) {
+      const s = symbols[i]
+      if (!s || s.name !== name) continue
+      if (VALUE_KINDS.has(s.kind)) return false
+      if (STRUCTURAL_TYPE_KINDS.has(s.kind)) structural = true
+    }
+    return structural || !!structs[name] || !!unions[name] || !!enums[name] || declaredTypes.has(name)
   }
 
   private isResolvableUseTarget(
