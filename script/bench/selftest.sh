@@ -436,6 +436,36 @@ elif [ "$GOLDEN_OK" -eq 0 ]; then
 fi
 
 # ─────────────────────────────────────────────────────────────────────────────
+head "10v. waves — a dropped connection is retried, not recorded as a dead cell"
+
+# MEASURED: one 6-cell wave produced six infra_errors, every one of them
+#   "TRANSPORT: FreePi could not be reached. Check your connection, then retry."
+# and NOT ONE was retried, because the retry pattern matched only RETRYABLE /
+# FREEPI_ADS_REQUIRED / rate-limit. A dropped connection is the most transient failure there is
+# -- the next run of the same profile succeeded -- and it was being written into the record as
+# though the arm had failed. Over the last 6 hours that pattern accounted for 13 of 57 cells.
+#
+# The pattern must therefore match TRANSPORT, and must use more than one attempt, because an
+# outage outlasts a single 15s wait.
+cat > "$WORK/rw.ts" <<'TS'
+import { readFileSync } from "node:fs"
+const src = readFileSync(process.argv[2], "utf8")
+const i = src.indexOf("const TRANSIENT =")
+if (i < 0) { console.log("MISSING"); process.exit(0) }
+const line = src.slice(i, src.indexOf("\n", i))
+const matchesTransport = /TRANSPORT/.test(line)
+const window = src.slice(i, i + 1200)
+const hasBackoff = /\[15_000, 45_000, 120_000\]/.test(window)
+console.log(matchesTransport && hasBackoff ? "OK" : "BAD")
+TS
+RW_CHECK=$($TSX "$WORK/rw.ts" "$ROOT/script/bench/run-wave.ts" 2>/dev/null | tail -1)
+case "$RW_CHECK" in
+  OK) ok "a TRANSPORT failure is retried with backoff instead of being recorded as a dead cell" ;;
+  MISSING) bad "the transient-failure pattern disappeared" ;;
+  *) bad "TRANSPORT is not retried with backoff -> '$RW_CHECK'" ;;
+esac
+
+# ─────────────────────────────────────────────────────────────────────────────
 head "10u. a check must not assert a status the record does not have"
 
 # MEASURED, and this one actively lied. A run whose probe turn died on a provider TRANSPORT

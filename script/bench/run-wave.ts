@@ -264,10 +264,29 @@ async function main(): Promise<void> {
       // only correct responses are "retry" or "report it as retryable" -- never "score it as the
       // arm being bad". Measured: a wave at --jobs 2 failed every cell in ~7s this way, then a
       // single run of the same profile succeeded immediately.
-      if (/RETRYABLE|FREEPI_ADS_REQUIRED|rate.?limit/i.test(r.out)) {
-        console.log(`  retry ${label} (transient provider failure)`);
-        await new Promise((res) => setTimeout(res, 15_000));
-        r = await run(TSX, runArgs);
+      //
+      // TRANSPORT BELONGS IN THIS LIST AND WAS MISSING. Measured over one 6-cell wave: all six
+      // died with "FreePi could not be reached" and NONE was retried, because the pattern only
+      // matched RETRYABLE / FREEPI_ADS_REQUIRED / rate-limit. A dropped connection is the most
+      // transient failure there is -- the very next run of the same profile succeeded -- and it
+      // was being recorded as a dead cell.
+      //
+      // Retried with backoff rather than a single fixed wait, because an outage lasts longer
+      // than 15s: three attempts at 15s, 45s and 120s. A hard ADS_REQUIRED is still retried only
+      // once by the outer gate check, since that condition needs a human and waiting longer
+      // inside one cell does not help.
+      const TRANSIENT = /RETRYABLE|FREEPI_ADS_REQUIRED|rate.?limit|TRANSPORT|could not be reached|ETIMEDOUT|ECONNRESET/i
+      if (TRANSIENT.test(r.out)) {
+        const waits = /TRANSPORT|could not be reached|ETIMEDOUT|ECONNRESET/i.test(r.out)
+          ? [15_000, 45_000, 120_000]
+          : [15_000];
+        for (const [i2, wait] of waits.entries()) {
+          console.log(`  retry ${label} (transient provider failure, attempt ${i2 + 1}/${waits.length})`);
+          await new Promise((res) => setTimeout(res, wait));
+          r = await run(TSX, runArgs);
+          if (r.code === 0) break;
+          if (!TRANSIENT.test(r.out)) break;
+        }
       }
       if (r.code !== 0) {
         failed++;
