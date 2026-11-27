@@ -26,7 +26,7 @@
 
 > **Live reconciliation banner (2026-11-27).** The relationship vocabulary is now 11 emitted
 > types, including `decorates`; `mixes_in`, `part_of`, and `renders` are ruled absent.
-> The live fixture count is **77 pass / 0 fail** (`bun run script/m14/run-fixtures.ts --lang
+> The live fixture count is **78 pass / 0 fail** (`bun run script/m14/run-fixtures.ts --lang
 > python`, 2026-11-27). Numbers in later sections from earlier rounds are historical
 > measurements, their populations are not interchangeable, and only the live ledger and reruns
 > named beside a command supersede them:
@@ -37,9 +37,11 @@
 > 577,727 → **578,024**; ambiguity unchanged (368,156); `extFAIL` **0** in both runs; owner-carrying
 > rows 156,264 → 157,111 with resolved 96,404 → 97,144. The independent differential reads
 > **0 MISSING / 0 UNEXPLAINED on all eleven labels** over the fixture corpus, `requests/src` and
-> `sqlalchemy/orm` (24,735 edges). `bun run script/m14/run-fixtures.ts --lang python` → 77 pass /
-> 0 fail; `python3 script/m14/python-implements-mutants.py` → 71 caught / 0 survived / 0 not
-> applied; `resolution-verdict-gate.ts` → PASS (65 UNEXPLAINED, each within a named ceiling).
+> `sqlalchemy/orm` (24,735 edges), and **0 / 0 on all 42 corpus files that contain a `match`
+> statement** (5,955 edges). `bun run script/m14/run-fixtures.ts --lang python` → 78 pass / 0 fail;
+> `python3 script/m14/python-implements-mutants.py` → 75 caught / 0 survived / 0 not applied;
+> `resolution-verdict-gate.ts` → PASS (65 UNEXPLAINED, each within a named ceiling);
+> `script/m14/python-match-parse.py` → PASS (81 `match` nodes, 81 `match_statement` nodes).
 > The commands, the raw logs and the residual inventory are in
 > `validation/m14/verification/PYTHON-FINAL-REVIEW-2026-11-27.md`.
 
@@ -78,6 +80,41 @@
 | part_of | ❌ | **RULED UNDECIDABLE — not emitted**, rung named. 0 `RelationshipType.PartOf` sites. python's unit of inclusion is the IMPORT, and the semantics are opposite: a Dart `part` SHARES its library's scope while a python import CREATES a new one, so **R3** would hang the relation on a construct that contradicts it and the edge would assert something the language makes false. **R1/R2** are irrelevant for the same reason `mixes_in`'s are: there is no clause to find or add. Near-miss: `import_statement` / `import_from_statement`, ALREADY published as `imports` — 30,290 sites / 6,798 files, and **all 30,290 are covered** by the 100,237 `imports` edges. Ruling, LIVE: `script/m14/spec/python-completeness.json` -> `coverage.excluded[]` (`part_of`); the review document this row used to cite is **not present in this checkout** | — |
 
 `depends` is **not** a `RelationshipType` value — `src/ast/types.ts` has 0 occurrences of `Depends`, three divergent relationship enums notwithstanding — so it is not a register row and this table makes no claim about it. The analyzer emits nothing for it; dependency between modules is carried by `imports`.
+
+## Bindings in a `match` statement (PY-D37, PY-D38)
+
+A `match` statement written directly in a module or CLASS body binds its pattern's capture names in
+that namespace, exactly as a `for` target does; round 12 priced `for` / `with` / `except` and
+stopped there, so every `case` capture published nothing. `collectCasePatternBinderNames` is the
+reader, and the shapes are the pinned wasm's own:
+
+| spelling | node | binds |
+| --- | --- | --- |
+| `case ["go", direction]:` | `dotted_name` with ONE identifier | `direction` |
+| `case {"key": value, **rest}:` | `dict_pattern` + `splat_pattern` | `value`, `rest` |
+| `case [*everything]:` | `splat_pattern` | `everything` |
+| `case (a, b):` | `tuple_pattern` of `dotted_name`s | `a`, `b` |
+| `case Point(px, y=py):` | `class_pattern` | `px`, `py` — **not** `Point` (the class being matched), **not** `y` (a keyword label) |
+| `case str() \| bytes() as s:` | `as_pattern` | `s` |
+| `case Color.RED:` | `dotted_name` with TWO identifiers | **nothing** (an attribute pattern names a value) |
+| `case _:` | wildcard | **nothing** |
+
+Members are published per SITE (the class half) and module names per NAME, the same asymmetry
+PY-D23 measured. **Price: 0 corpus sites.** The corpus holds `match` 464 times and every one is
+inside a function, where a capture is a local this lane never publishes, so
+`python/case-pattern-binds-a-scope-name` is the entire observed population; its ground truth is
+read out of CPython with `exec` + `vars()` rather than asserted.
+
+**PY-D38 — a declared GRAMMAR boundary.** `match ["go", "north"]:` followed by a case body that
+starts with a CALL does not parse as a `match_statement` on the pinned wasm: the parser reads
+`match[...]` as a SUBSCRIPT and the statement becomes an annotated assignment, so no
+`match_statement` node exists and the whole case body (calls, uses, references, binders) is
+invisible with `hasError === false`. Measured with two independent arms — CPython's `ast` over the
+source against `ASTEngine.parseTree` over the tree — the corpus reads **81 `match` nodes, 81
+`match_statement` nodes, 0 loss**, with subject kinds Name/Attribute/Call/Dict/Subscript/ListComp/
+NamedExpr and no list or tuple display. It is declared rather than patched because the grammar's
+sources are not in this repository and the population is zero; the EXIT CONDITION is
+`script/m14/python-match-parse.py`, which exits 1 the moment the counts diverge.
 
 ## The final-review rules (2026-11-27)
 

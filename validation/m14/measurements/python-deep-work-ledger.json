@@ -35,23 +35,24 @@
   },
   "verified": {
     "pythonFixtures": {
-      "pass": 77,
+      "pass": 78,
       "fail": 0,
       "command": "bun run script/m14/run-fixtures.ts --lang python",
-      "note": "2026-11-27: 76 -> 77 with `python/super-method-owner`"
+      "note": "2026-11-27: 76 -> 77 with `python/super-method-owner`, 77 -> 78 with `python/case-pattern-binds-a-scope-name`"
     },
     "mutantHarness": {
-      "caught": 71,
+      "caught": 75,
       "survived": 0,
       "notApplied": 0,
       "command": "python3 script/m14/python-implements-mutants.py",
-      "note": "2026-11-27: three pre-existing stale anchors repaired (round18/row-id-per-statement-restored, owner/uses-owner-dropped, round14/getattr-non-identifier-literal-published) and nine round19 mutants added"
+      "note": "2026-11-27: three pre-existing stale anchors repaired (round18/row-id-per-statement-restored, owner/uses-owner-dropped, round14/getattr-non-identifier-literal-published), nine round19 mutants and four round20 mutants added. ONE SURVIVOR WAS FOUND AND FIXED IN THE FIXTURE, not excused: round20/case-pattern-attribute-captured survived because the attribute pattern only appeared at MODULE scope, where its refusal is a symbol-list fact the runner does not compare; the fixture gained a CLASS-scope copy and the mutant is now CAUGHT"
     },
     "finalReview": {
       "document": "validation/m14/verification/PYTHON-FINAL-REVIEW-2026-11-27.md",
       "arbiterBefore": "validation/m14/measurements/python-gate-before-2026-11-27.log",
       "arbiterAfter": "validation/m14/measurements/python-gate-after-2026-11-27.log",
-      "decisionRecord": "script/m14/spec/python-completeness.json (PY-D36)"
+      "decisionRecord": "script/m14/spec/python-completeness.json (PY-D36, PY-D37, PY-D38)",
+      "matchParseInstrument": "script/m14/python-match-parse.py — CPython `ast` Match nodes against the tree's `match_statement` nodes; exit 1 on a loss (reads 81/81 over the corpus)"
     },
     "sourceTypecheck": {
       "pass": true,

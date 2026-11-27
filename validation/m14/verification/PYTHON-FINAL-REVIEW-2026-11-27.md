@@ -132,6 +132,39 @@ Price: `grep -rnE '^class [A-Za-z_][A-Za-z0-9_]*\([^)]*:='` over the corpus is *
 walrus in a decorator is **0** more, so the fixture is the whole observed population. Mutant
 `round19/class-header-binding-is-a-member` — CAUGHT.
 
+### 3.5 A `case` pattern binds names — and a grammar boundary found while pinning it (PY-D37, PY-D38)
+
+A `match` written directly in a module or class body binds its captures in that namespace, exactly
+as a `for` target does; round 12 priced `for`/`with`/`except` and stopped there. `case` captures
+published nothing, so a read of `direction` had no declaration and `C.px` did not exist.
+
+Price, before the rule was written: an `ast.parse` walk of the whole admitted corpus visiting only
+MODULE and CLASS bodies reads **0 sites** (the construct appears 464 times and every one is inside
+a function, where a capture is a local this lane never publishes). So the fixture is the entire
+observed population and the blast radius is declared rather than assumed.
+
+The reader handles the pinned wasm's own shapes: a one-identifier `dotted_name` is a capture; a two
+identifier one (`Color.RED`) is an ATTRIBUTE pattern and binds nothing; `splat_pattern` covers `*x`
+and `**x`; `as_pattern`'s last child is the alias; `class_pattern`'s first child is the CLASS being
+matched and a `keyword_pattern`'s first child is the LABEL — neither binds; `_` is the wildcard.
+Ground truth is CPython `exec` + `vars()` on the fixture, every subject chosen so it MATCHES.
+
+**The boundary this fixture exposed.** The first draft used `match ["go", "north"]:` with a case
+body starting with a call — and `direction` silently vanished. The cause is the grammar, not the
+rule: the parser reads `match[...]` as a SUBSCRIPT and the statement becomes an annotated
+assignment, so there is no `match_statement` node at all and `hasError` is **false**. Declared, not
+patched, after measuring both arms independently (CPython `ast` vs `ASTEngine.parseTree`): **81
+`match` nodes, 81 `match_statement` nodes, 0 loss** over the corpus, with subject kinds
+Name/Attribute/Call/Dict/Subscript/ListComp/NamedExpr and no list or tuple display. The exit
+condition is an instrument, `script/m14/python-match-parse.py`, which exits 1 the moment the counts
+diverge.
+
+Checks this item added to the record: fixtures **78 pass / 0 fail**; mutants **75 caught / 0
+survived / 0 not applied** (one SURVIVOR was found and fixed *in the fixture* rather than excused:
+the attribute-pattern refusal was only visible at module scope, where the runner compares no
+relationship — the fixture gained a class-scope copy); the differential reads **0 / 0 on all 42
+corpus files containing a `match` statement** (5,955 edges).
+
 ## 4. The independent differential is clean on all eleven types
 
 `script/m14/oracles/python-truth-diff.ts` derives every label from the tree without importing the

@@ -1,0 +1,126 @@
+{
+  "fixtureId": "python/case-pattern-binds-a-scope-name",
+  "language": "python",
+  "authoredBeforeAnalyzerRun": false,
+  "rationale": "PY-D37 (2026-11-27). A `match` statement written directly in a module or CLASS body binds its pattern's capture names in THAT namespace, exactly as a `for` target does — so round 12's binder walk, which priced `for` / `with` / `except` and stopped there, left every `case` capture unpublished: a read of `direction` had no declaration anywhere to resolve against, and `C.px` did not exist in the graph although it exists in the class. THE POPULATION, PRICED BEFORE THE RULE WAS WRITTEN (an `ast.parse` walk of the whole admitted corpus — 11,312 `.py` files — that visits only MODULE and CLASS bodies, because a function body is another scope): 0 sites. The construct is present 464 times in the corpus and every one is inside a function, where its captures are locals this lane never publishes, so THIS FIXTURE IS THE ENTIRE OBSERVED POPULATION and the blast radius is declared rather than assumed: the rule exists because the language makes the binding, not because a corpus row demands it. THE GROUND TRUTH IS READ OUT OF CPYTHON (`exec` of this file, then `vars()`), the same standard the lambda-scope fixture sets: module -> ['direction', 'everything', 'rest', 'value'], C -> ['pair', 's'] plus the class body's own `__module__`/`__qualname__` machinery, D -> ['meth']. EVERY SUBJECT BELOW MATCHES at runtime precisely so that `vars()` can be read. THE REFUSALS ARE AS LOAD-BEARING AS THE BINDINGS: `case Color.RED:` is a `dotted_name` with TWO identifiers and binds nothing (an attribute pattern names a value — treating it as a capture is the fabrication a blanket identifier walk would make), `Point` in `case Point(px, y=py):` is the CLASS being matched rather than a binding, `y` there is a keyword LABEL, `_` is a wildcard, and a capture inside a METHOD is that method's local. TWO SUBJECTS ARE NAMES RATHER THAN DISPLAYS ON PURPOSE and the reason is a measured grammar boundary, not style: `match [\"go\", \"north\"]:` followed by a case body that starts with a CALL mis-parses on the pinned wasm (`match[...]` read as a SUBSCRIPT, the statement becoming an annotated assignment, no `match_statement` node at all), so such a file would lose EVERY case body. The corpus never trips it — 81 `match` nodes in 42 files against 81 `match_statement` nodes, with subject kinds Name/Attribute/Call/Dict/Subscript/ListComp/NamedExpr and NO list or tuple display — and it is declared as a grammar boundary in the spec (PY-D38) with the instrument that re-measures it rather than pinned here as correct.",
+  "expectSymbols": [
+    {
+      "name": "direction",
+      "kind": "variable",
+      "note": "module scope, from `case [\"go\", direction]:` under `match COMMAND:` — a `dotted_name` with ONE identifier is a capture"
+    },
+    {
+      "name": "value",
+      "kind": "variable",
+      "note": "module scope, from `case {\"key\": value, **rest}:` — the dict pattern's VALUE side"
+    },
+    {
+      "name": "rest",
+      "kind": "variable",
+      "note": "the `**rest` half of the same pattern: `splat_pattern` with an identifier child. Both spellings of the splat (`*x`, `**x`) are one node type"
+    },
+    {
+      "name": "everything",
+      "kind": "variable",
+      "note": "from `case [*everything]:` — a list pattern whose element is a splat"
+    },
+    {
+      "name": "px",
+      "kind": "property",
+      "ownerName": "C",
+      "note": "CLASS scope: a `match` written directly in a class body binds its captures as members. `px` comes from the class pattern's POSITIONAL argument"
+    },
+    {
+      "name": "py",
+      "kind": "property",
+      "ownerName": "C",
+      "note": "the same class pattern's KEYWORD argument — the keyword itself (`y`) is a label and binds nothing, which the forbid rows below state"
+    },
+    {
+      "name": "s",
+      "kind": "property",
+      "ownerName": "C",
+      "note": "from `case str() | bytes() as s:` — an `as_pattern` whose LAST child is the alias"
+    },
+    {
+      "name": "pair",
+      "kind": "property",
+      "ownerName": "C",
+      "note": "from `case (1 | 2) as pair:` — an `as_pattern` over a literal union; the union's members bind nothing"
+    }
+  ],
+  "expectRelationships": [
+    {
+      "type": "contains",
+      "source": "C",
+      "target": "px",
+      "line_number": 80,
+      "note": "THE CLASS HALF. A member edge carries the IDENTIFIER's own line, so a multi-line pattern's second name lands on its own line — the same rule round 13 established for multi-target assignments"
+    },
+    {
+      "type": "contains",
+      "source": "C",
+      "target": "py",
+      "line_number": 80,
+      "note": "the keyword argument of the same class pattern"
+    },
+    {
+      "type": "contains",
+      "source": "C",
+      "target": "s",
+      "line_number": 84,
+      "note": "the `as` alias, at the clause's own line"
+    },
+    {
+      "type": "contains",
+      "source": "C",
+      "target": "pair",
+      "line_number": 88,
+      "note": "the second `as` alias"
+    }
+  ],
+  "forbidRelationships": [
+    {
+      "type": "contains",
+      "source": "C",
+      "target": "Point",
+      "note": "REFUSED: in `case Point(px, y=py):`, `Point` is the CLASS the pattern matches, not a binding. Publishing it would put a member on the class that the language never creates"
+    },
+    {
+      "type": "contains",
+      "source": "C",
+      "target": "y",
+      "note": "REFUSED: `y` is a keyword LABEL inside the class pattern (`y=py`). Only the value side binds"
+    },
+    {
+      "type": "contains",
+      "source": "D",
+      "target": "inside_method",
+      "note": "REFUSED: a capture inside a METHOD is that method's local, exactly as a walrus or a `for` target there is. `vars(D)` is ['meth'] plus the class machinery"
+    },
+    {
+      "type": "contains",
+      "source": "C",
+      "target": "Color",
+      "note": "REFUSED AT CLASS SCOPE: the attribute pattern `case Color.RED:` (L100, inside class C) binds NOTHING — neither the class nor the attribute. This is the row that fails a collector written as `every identifier under the case_pattern`. The same clause at MODULE scope (L66) can only be seen in the symbol list, which the fixture runner does not compare, so the class-scope copy is what makes this refusal falsifiable"
+    },
+    {
+      "type": "contains",
+      "source": "C",
+      "target": "RED",
+      "note": "REFUSED AT CLASS SCOPE: the attribute pattern `case Color.RED:` (L100, inside class C) binds NOTHING — neither the class nor the attribute. This is the row that fails a collector written as `every identifier under the case_pattern`. The same clause at MODULE scope (L66) can only be seen in the symbol list, which the fixture runner does not compare, so the class-scope copy is what makes this refusal falsifiable"
+    },
+    {
+      "type": "contains",
+      "source": "C",
+      "target": "str",
+      "note": "REFUSED: `str()` / `bytes()` are the classes being matched in a union pattern, not bindings"
+    },
+    {
+      "type": "contains",
+      "source": "C",
+      "target": "_",
+      "note": "REFUSED: `case _:` is the wildcard and its `case_pattern` has no named child at all"
+    }
+  ]
+}

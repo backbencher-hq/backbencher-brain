@@ -568,6 +568,69 @@ MUTANTS = [
         case "import_from_statement": {''',
         "expect": "CAUGHT",
     },
+    # ── ROUND 20 — the `case`-pattern binder rule (PY-D37) and the four refusals that make it
+    # honest. Every one is a rule the fixture `python/case-pattern-binds-a-scope-name` states in
+    # its own rows, and each mutant restores exactly the state those rows forbid.
+    {
+        "id": "round20/case-pattern-binder-walk-disabled",
+        "what": "the `case_clause` dispatch dropped from the binder walk, so a `match` in a module or class body publishes NO capture again — `direction` has no declaration and `C.px` does not exist, which is the state round 12 left the lane in (0 corpus sites, so the fixture is the whole population)",
+        "old": """            for (let i = 0; i < n.namedChildCount; i++) {
+              const c = n.namedChild(i)
+              if (c && c.type === "case_pattern") this.collectCasePatternBinderNames(c, currentClass, pending)
+            }""",
+        "new": "            /* MUTANT round20: the case-pattern binder walk is disabled */",
+        "expect": "CAUGHT",
+    },
+    {
+        "id": "round20/case-pattern-attribute-captured",
+        "what": "an ATTRIBUTE pattern (`case Color.RED:`) treated as a capture, so the class and the attribute are published as members of a class they never belong to — the fabrication direction a blanket `every identifier under the pattern` walk makes",
+        "old": """        case "dotted_name": {
+          if (n.namedChildCount === 1) push(n.namedChild(0))
+          return
+        }""",
+        "new": """        case "dotted_name": {
+          for (let i = 0; i < n.namedChildCount; i++) {
+            const c = n.namedChild(i)
+            if (c) push(c)
+          }
+          return
+        }""",
+        "expect": "CAUGHT",
+    },
+    {
+        "id": "round20/case-pattern-class-head-captured",
+        "what": "a CLASS pattern's head published as a binding (`case Point(px, y=py):` -> member `Point`), which puts the matched class on the class's own surface",
+        "old": """        case "class_pattern": {
+          for (let i = 1; i < n.namedChildCount; i++) {
+            const c = n.namedChild(i)
+            if (c) walk(c)
+          }
+          return
+        }""",
+        "new": """        case "class_pattern": {
+          for (let i = 0; i < n.namedChildCount; i++) {
+            const c = n.namedChild(i)
+            if (c) walk(c)
+          }
+          return
+        }""",
+        "expect": "CAUGHT",
+    },
+    {
+        "id": "round20/case-pattern-keyword-label-captured",
+        "what": "a keyword pattern's LABEL published as the binding (`y=py` -> member `y` instead of `py`) — the label is the parameter name the pattern matches against, not a name the pattern binds",
+        "old": """        case "keyword_pattern": {
+          const v = n.namedChild(n.namedChildCount - 1)
+          if (v) walk(v)
+          return
+        }""",
+        "new": """        case "keyword_pattern": {
+          const first = n.namedChild(0)
+          if (first) push(first)
+          return
+        }""",
+        "expect": "CAUGHT",
+    },
     # ── ROUND 19 (final review, 2026-11-27) — the super-owner channel, the narrowed dunder rule,
     # the CPython-verified enum member rule, and the class-HEADER binding scope. Each one is a rule
     # this round added, and each mutant restores exactly the state the fixture beside it forbids.

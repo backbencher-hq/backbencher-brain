@@ -5918,6 +5918,25 @@ export class RealPythonAnalyzer implements ASTEngine.LanguageAnalyzer {
             this.collectBinderNames(this.asBindingTarget(n), "except", currentClass, pending)
             break
           }
+          case "case_clause": {
+            // PY-D37 (2026-11-27) — A `case` PATTERN BINDS NAMES, and a `match` statement written
+            // directly in a module or class body binds them in THAT namespace, exactly as a `for`
+            // target does. Round 12 priced `for`/`with`/`except` and stopped there, so
+            // `match command:` / `case ["go", direction]:` published nothing and a read of
+            // `direction` had no declaration to resolve against.
+            //
+            // THE PATTERN GRAMMAR, probed on the pinned wasm rather than assumed: a `case_clause`
+            // holds a `case_pattern` (and, separately, a guard expression); a capture is a
+            // `dotted_name` with exactly ONE identifier, an attribute pattern (`Color.RED`) is one
+            // with two, a `splat_pattern` holds the name for both `*x` and `**x`, `as_pattern`'s
+            // LAST child is the alias, `class_pattern`'s FIRST child is the CLASS (never a binding)
+            // and a `keyword_pattern`'s first child is the KEYWORD (`x=`), not the binding.
+            for (let i = 0; i < n.namedChildCount; i++) {
+              const c = n.namedChild(i)
+              if (c && c.type === "case_pattern") this.collectCasePatternBinderNames(c, currentClass, pending)
+            }
+            break
+          }
           case "import_statement":
           case "import_from_statement": {
             const importLine = this.nodeLine(n)
@@ -6167,6 +6186,89 @@ export class RealPythonAnalyzer implements ASTEngine.LanguageAnalyzer {
   }
 
   /** The names a binder statement's target writes, through the shared target walker. */
+  /**
+   * EVERY NAME A `case` PATTERN BINDS — PY-D37.
+   *
+   * The shapes are the grammar's, probed on the pinned `wasm/tree-sitter-python.wasm` rather than
+   * assumed, because three of them are traps a blanket "every identifier under the pattern" walk
+   * would get wrong in the FABRICATION direction:
+   *
+   *   case name:                 `dotted_name` with ONE identifier   -> binds `name`
+   *   case [1, 2, *tail]:        `splat_pattern`                     -> binds `tail`
+   *   case {"k": v, **rest}:     `dict_pattern` + `splat_pattern`    -> binds `v` and `rest`
+   *   case (a, b):               `tuple_pattern` of `dotted_name`s   -> binds `a`, `b`
+   *   case Color.RED:            `dotted_name` with TWO identifiers -> binds NOTHING (attribute pattern)
+   *   case Point(x=px, y=py):    `class_pattern`                     -> binds `px`, `py`, NOT `Point`
+   *                              (the class being matched) and NOT `x`/`y` (the keyword labels)
+   *   case str() | bytes() as s: `as_pattern`                        -> binds `s`
+   *   case _:                    `case_pattern` with no named child  -> binds NOTHING
+   *
+   * Each name carries the IDENTIFIER's own line, because `contains` resolves by name AND line and a
+   * statement-line rule would put a multi-line pattern's second name on the first one's line — the
+   * defect round 13 fixed for multi-target assignments.
+   */
+  private collectCasePatternBinderNames(
+    pattern: Node,
+    className: string | null,
+    into: Array<{ name: string; node: Node; boundBy: string; className: string | null }>,
+  ): void {
+    const push = (idNode: Node | null | undefined): void => {
+      if (!idNode || idNode.type !== "identifier" || !idNode.text) return
+      into.push({ name: idNode.text, node: idNode, boundBy: "match", className })
+    }
+    const walk = (n: Node): void => {
+      switch (n.type) {
+        case "dotted_name": {
+          if (n.namedChildCount === 1) push(n.namedChild(0))
+          return
+        }
+        case "splat_pattern": {
+          // `*name` and `**name` are the same node type; the name is its identifier child. (Read as
+          // a NODE, not through `firstIdentifier`, which returns text — the range comes from here.)
+          const id = n.namedChild(n.namedChildCount - 1)
+          push(id?.type === "identifier" ? id : undefined)
+          return
+        }
+        case "as_pattern": {
+          const last = n.namedChild(n.namedChildCount - 1)
+          if (last && last.type === "identifier") push(last)
+          for (let i = 0; i < n.namedChildCount - 1; i++) {
+            const c = n.namedChild(i)
+            if (c) walk(c)
+          }
+          return
+        }
+        case "class_pattern": {
+          for (let i = 1; i < n.namedChildCount; i++) {
+            const c = n.namedChild(i)
+            if (c) walk(c)
+          }
+          return
+        }
+        case "keyword_pattern": {
+          const v = n.namedChild(n.namedChildCount - 1)
+          if (v) walk(v)
+          return
+        }
+        case "string":
+        case "concatenated_string":
+        case "integer":
+        case "float":
+        case "true":
+        case "false":
+        case "none":
+          return
+        default: {
+          for (let i = 0; i < n.namedChildCount; i++) {
+            const c = n.namedChild(i)
+            if (c) walk(c)
+          }
+        }
+      }
+    }
+    walk(pattern)
+  }
+
   private collectBinderNames(
     target: Node | null | undefined,
     boundBy: string,
