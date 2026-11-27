@@ -1,0 +1,3 @@
+rust-manifest-ast-verify: corpus root /home/ishaq2321/bb_tests/repositories
+rust-manifest-ast-verify: 746 tracked Cargo.toml compared · 2 failed the grammar (counted, not disagreements) · 0 disagreement(s)
+PASS — the analyzer's TOML reader and the served tree-sitter-toml grammar agree on every tracked manifest.

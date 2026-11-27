@@ -4,8 +4,8 @@
   "inputs": {
     "files": {
       "src/ast/analysis-exclusions.ts": {
-        "sha256": "c96a98f58c8d90f8063ecffc8ae604b7f44b15e116cd74e898f0304332fc3a91",
-        "bytes": 13569
+        "sha256": "ff8e8ca336b0b4310581221e2451a1f1191cc039e39965f9a5886bc68546ab93",
+        "bytes": 13795
       },
       "src/ast/api-contract-validator.ts": {
         "sha256": "33a7af385a75c56e665d2a8dfd387e09b0a7b99f762ade034d23a12e77075173",
@@ -40,8 +40,8 @@
         "bytes": 53169
       },
       "src/ast/engine.ts": {
-        "sha256": "9befd93a7fc84d9ba19ae8ded7319164b433c6d081bab7a6f2c006ebc76cab91",
-        "bytes": 144001
+        "sha256": "5aac15094dbc3991d7967ee3616c7f85e0de36ac1cc95b2a89bfdc310948444d",
+        "bytes": 145749
       },
       "src/ast/file-claim.ts": {
         "sha256": "8fbb422d15fc7ba6a54db5336c5e1f71b15781d8cce244622e9f34c8f3f94153",
@@ -68,8 +68,8 @@
         "bytes": 6483
       },
       "src/ast/import-resolution.ts": {
-        "sha256": "2582f9655292312480c37cb7ab4c2bf638f58a46bfc571d60e9a2d61e18065dc",
-        "bytes": 84979
+        "sha256": "3c4353219f068dcf161989804468d739aefd37ef87cecd1a90bf868837c921bb",
+        "bytes": 87458
       },
       "src/ast/index-lock.ts": {
         "sha256": "c48271cd7b9994e80ccae1805aaa6341cb69d39713cc37119beae23566d7225c",
@@ -100,8 +100,8 @@
         "bytes": 26959
       },
       "src/ast/member-owner-resolution.ts": {
-        "sha256": "1fc331bf8f7d1c0ec1cf0da02793989408aa66833f20fd5123e1fc562092611e",
-        "bytes": 31867
+        "sha256": "b4b04b3d8e460eb9c268b3e8e5006bf3645d464d5e59186ac827e97cf7e90f25",
+        "bytes": 32022
       },
       "src/ast/node-walk.ts": {
         "sha256": "0ea16562b985971936bbfa19de22a5f980996cf1556ee7550552fb22b6dcb8e9",
@@ -120,8 +120,12 @@
         "bytes": 7852
       },
       "src/ast/parallel-indexer.ts": {
-        "sha256": "38e02204d2d8074fa8609a60bee5c5fa4ebfeb88d9c4c01b81d97256c21b01c5",
-        "bytes": 562962
+        "sha256": "1f198f3db495d171ac83fdabb4670842322386b7980b8e00fb8073f1a73c1722",
+        "bytes": 579126
+      },
+      "src/ast/path-aliases.ts": {
+        "sha256": "f1d6d3779276ba55f29e99ee49f965ac9a277e6797262b5afd23cb3d2666c105",
+        "bytes": 6226
       },
       "src/ast/php-function-resolution.ts": {
         "sha256": "0086273ff0038229d20ca140be70dd2cc53f4592650c598565c8987f4d88c9e1",
@@ -180,8 +184,8 @@
         "bytes": 6400
       },
       "src/ast/real-rust-analyzer.ts": {
-        "sha256": "84bfae281d6d099fd3cb45b16c115572898dd754507e3550fd27a373fcb4982d",
-        "bytes": 239752
+        "sha256": "748dc7fbb18045bf788f35310eac5dfa60e507202bf642fcb0d2bdcc548237aa",
+        "bytes": 284834
       },
       "src/ast/scoped-path.ts": {
         "sha256": "8e54ddcf083dcfe07a10ff621981232f555ac2681a2fd2cfe2dde458cf16c842",
@@ -232,8 +236,8 @@
         "bytes": 20908
       },
       "src/brain/database.ts": {
-        "sha256": "d02c53d2daf1c386e00ef631937bd9c3c87381548b5dfd38a707f8a76e080a9a",
-        "bytes": 32500
+        "sha256": "04840db2b056905f116ae08cebe7a224e44db86903f30d3b22679eb461b34332",
+        "bytes": 33186
       },
       "src/brain/freshness.ts": {
         "sha256": "2a8f79fc76c1943d6f17d9a9666de8cf7ddde9ab255187b9c2443a08b206d2dd",
@@ -248,8 +252,8 @@
         "bytes": 18300
       },
       "src/brain/semantic/engine.ts": {
-        "sha256": "2907e5d1873474248a673cbab080a41e72b24dc8c8f9cbc50ce0e624622d8a8a",
-        "bytes": 20123
+        "sha256": "fcad2d2500856ff99a935d01b0be22152797e4ac05701db51a43c2883db79849",
+        "bytes": 27721
       },
       "src/brain/semantic/local-embed.ts": {
         "sha256": "42163c349025b5667440801da1812ea38880344f2937631a80be855434fd43e6",
@@ -284,8 +288,8 @@
         "bytes": 3854
       },
       "src/intelligence/contracts.ts": {
-        "sha256": "8fc417450613cf011bf06cd2c90c5f16c7661728f36c9d0c3453b49b4f48aba8",
-        "bytes": 49577
+        "sha256": "0f95a3922c54376374e22b83f9d160fdf204914523864fd185b48aed9ac21be0",
+        "bytes": 50372
       },
       "src/intelligence/evidence.ts": {
         "sha256": "84249c5c943eedba23357b8dcbcca454fdf01387f39ca9dd990732107ccaa23a",
@@ -487,6 +491,14 @@
         "sha256": "d272c390778acc82d358194522d31ac07c0b4d9acd0a261b2543500759c8d563",
         "bytes": 22083
       },
+      "src/lsp/cross_language_hover.ts": {
+        "sha256": "b3e8b2163abb8389c318e988bc49064df2a4d59459dc274766824b55f06623bf",
+        "bytes": 36245
+      },
+      "src/lsp/evidence_tier.ts": {
+        "sha256": "2376e4f47d16c5b63326b06812213cc768396a21c754d899dd74723e0f1438f2",
+        "bytes": 13482
+      },
       "src/project/instance.ts": {
         "sha256": "75677f2692216fab0bf8526fa5fc5ea734947e8a28fa65321911e64a66e662fb",
         "bytes": 522
@@ -536,11 +548,11 @@
         "bytes": 568
       },
       "validation/m12/ground-truth/rust.json": {
-        "sha256": "6123f6160f5c7b567f80adf0b97364419a14fb356fc4fd6ee5212681fc361a3b",
-        "bytes": 55492
+        "sha256": "75b7399d99a103a750ff4d3936d6deec89033c5d554aeb57ef0267b435319797",
+        "bytes": 58704
       }
     },
-    "digest": "5d3e1d7bc55e68be1cbc48f1f17702f380173f30e8ee7aa9cab32158aca7c34b",
+    "digest": "d714903beb9fa818b9b813f346be1b59bc31eb4a5f050bdaeb8bd3d4d68fe150",
     "parser": null,
     "siblings": {
       "src/ast/real-bash-analyzer.ts": {
@@ -548,8 +560,8 @@
         "bytes": 171662
       },
       "src/ast/real-c-analyzer.ts": {
-        "sha256": "9f905feb271a8ef34063e58f509cd22ba09e500789b640784c1e96d1bb7455d8",
-        "bytes": 470761
+        "sha256": "7e2e75f21b071d810e91bd9da2ac8ec28b357e5fc928dbceffc1797a3c301644",
+        "bytes": 500020
       },
       "src/ast/real-clean-analyzer.ts": {
         "sha256": "cf64e8ff24623f03d1c6b521394c0fa859e73309916853a604063a7aa0f3abf4",
@@ -616,8 +628,8 @@
         "bytes": 375755
       },
       "src/ast/real-javascript-analyzer.ts": {
-        "sha256": "293a6a424b508a7a93210e4b169654892fdf918c73e14d233d09ed99a81905ca",
-        "bytes": 303436
+        "sha256": "f60adeb2fd38397a912585d3f07a36c0dc02fc32eb3b44c4d56c77bdc7aa2c9c",
+        "bytes": 308781
       },
       "src/ast/real-json-analyzer.ts": {
         "sha256": "de34ea16df474c5fd8105512c7d0aa3ae9308f84867fdd8758cdf03e2f94703c",
@@ -672,8 +684,8 @@
         "bytes": 102632
       },
       "src/ast/real-python-analyzer.ts": {
-        "sha256": "45cb91c86db9cc52efb77a5a897098a66e0857a3f8a3961e49885ea5c8138519",
-        "bytes": 414906
+        "sha256": "c3121410a1b035059da563128c65157cf8b36c408117f1d886a9473b5bf26e46",
+        "bytes": 436317
       },
       "src/ast/real-r-analyzer.ts": {
         "sha256": "0137f93ff8e197e2e7898c715ab6a2decb629b12b3bc5e87a81ee3aa7041b9b1",
@@ -712,8 +724,8 @@
         "bytes": 89525
       },
       "src/ast/real-typescript-analyzer.ts": {
-        "sha256": "56e5aaaea7642163cb2df73fcb3bf2b268a0248e8359e706c457b167bd031cd2",
-        "bytes": 514067
+        "sha256": "dae54a685fe7c2403d1a4ce18d6e9953ee15b2aa762ed1122dd3d720937b28ce",
+        "bytes": 546401
       },
       "src/ast/real-vb-analyzer.ts": {
         "sha256": "9a17ac164cee56d13ecd42d463b584c1f4c4d1168d555b748905e86c33cecb72",
@@ -741,8 +753,8 @@
       }
     }
   },
-  "truthSource": "manual_audit (re-grounded 2026-09-29, RUST-MR: 4 rows retargeted to the receiver-type rule, 15 R13 declared-type/constructor rows added, each with its own source-line adjudication) RE-GROUNDED 2026-11-19 (the M12 verifier exited 1 at HEAD with precision 0.819 / 21 FP / 5 FN against this file). Every one of the 26 disagreements was a stale-truth or unpinned-emission defect, NOT an analyzer defect: (a) 5 impl symbol rows named the impl container `User` / `MemoryStorage` etc. — the shipped name surface is `<Type>::r#impl` (M60-C, commit f7778c7ad); (b) 1 calls row targeted `new` — the shipped contract re-spells a declared member's constructor call as `User::new`; (c) 1 calls row for `UserService::new(storage)` was absent entirely; (d) 2 overrides rows (`MemoryStorage.add` / `.find`) were absent — the overrides emitter postdates this truth; (e) 13 imports/exports rows were absent — the R3 imports/exports emitters (2026-10-23) publish a relationship where this truth recorded only a payload channel. The file now holds 116 facts (32 symbols + 84 relationships) and the verifier exits 0 at precision 1.000 / recall 1.000. No truth row was deleted: every addition is a fact the fixture source states, and the 5 retargeted rows are corrections of a name the shipped analyzer cannot produce.",
-  "truthReference": "Independent hand audit of validation/m12/fixtures/rust/*.rs against Rust semantics and the M11 Rust contract (validated 1.000/1.000 in M11.10; symbols only). Symbols: modules -> module; traits -> trait (methods -> method); structs (incl. unit structs) -> struct with fields -> property; impl blocks -> impl (named after the implemented type — M11 contract); methods -> method; constructors keep their fn name (new); enums -> enum with variants -> enum_member; free functions -> function; pub use re-exports stay in imports (no dangling references edge). Noise (negative contract): function-local let bindings, closure parameters, primitive types, lifetimes, tuple indices. GENERIC PARAMETERS are no longer in this list and the change is deliberate: a generic parameter LIST (`<T: Repository<User>>`) is a declaration and stays silent (R13), while a type ANNOTATION that uses one (`repository: T`) is a use and publishes. Declared-type references (params, returns, field types, const/static types, alias RHSs — R13) are part of the surface, and `references` is the TYPE surface: rust puts module dependencies in the imports array only, so a `use` declaration still emits no `references` edge. Rust fields default to private; only pub fields are public. Relationships (family contract, matches Java M12.01 / C M12.16 / C++ M12.17): contains = REAL container ownership only (trait->method, struct->property, impl->method, enum->variant) — never `global contains X` or `root contains X`; calls = method/function -> callee leaf name (member calls self.repository.add -> add, chains values.iter().map()... each emit one calls edge, macros println! -> println — one edge per pair, never calls+uses for the same pair); uses = non-call field access only (self.counter, u.id — field_identifier only, tuple indices like tuple.0 are not symbols and emit nothing; call-target field expressions skip the uses walk); instantiates = struct literals (User { ... } -> User) and Rust constructor calls, which name the RECEIVER TYPE (Vec::new() -> instantiates Vec, paired with calls) — the pre-fix `::new() -> new` target named a function rather than a type and was retired 2026-09-29; implements = trait impl (MemoryStorage -> Repository, leaf trait name; generic/qualified trait paths super::Repository<User> resolve to the leaf Repository); extends = trait bounds (trait Foo: Bar). Imports (use declarations) are captured in the imports array only — no references edge (Java-family contract, unlike C's include dependencies which target header files). Cross-file declarations (User in service.rs, used in storage.rs) do not resolve in a per-file parse — production companion-index wiring tracked by M12.44 (same note as Java/C/C++). DEFERRED-RULE NOTE (2026-09-29): a CONSTRUCTOR call publishes `instantiates` for its receiver type ONLY when that type is declared in the same file, so std/foreign receivers stay silent — `Vec::new()` emits `calls -> new` and NO `instantiates`, in Negative.rs line 10 and storage.rs line 12 alike. A STRUCT LITERAL is unaffected (it names a type that must be in-file to parse as a literal) and a receiver declared in another file of the same parse stays silent too, because M12 is per-file. Three separate truth rows had this wrong in three different directions before the rule was written down here.",
+  "truthSource": "manual_audit (re-grounded 2026-09-29, RUST-MR: 4 rows retargeted to the receiver-type rule, 15 R13 declared-type/constructor rows added, each with its own source-line adjudication) RE-GROUNDED 2026-11-19 (the M12 verifier exited 1 at HEAD with precision 0.819 / 21 FP / 5 FN against this file). Every one of the 26 disagreements was a stale-truth or unpinned-emission defect, NOT an analyzer defect: (a) 5 impl symbol rows named the impl container `User` / `MemoryStorage` etc. — the shipped name surface is `<Type>::r#impl` (M60-C, commit f7778c7ad); (b) 1 calls row targeted `new` — the shipped contract re-spells a declared member's constructor call as `User::new`; (c) 1 calls row for `UserService::new(storage)` was absent entirely; (d) 2 overrides rows (`MemoryStorage.add` / `.find`) were absent — the overrides emitter postdates this truth; (e) 13 imports/exports rows were absent — the R3 imports/exports emitters (2026-10-23) publish a relationship where this truth recorded only a payload channel. The file now holds 116 facts (32 symbols + 84 relationships) and the verifier exits 0 at precision 1.000 / recall 1.000. No truth row was deleted: every addition is a fact the fixture source states, and the 5 retargeted rows are corrections of a name the shipped analyzer cannot produce. RE-GROUNDED 2026-11-27 (RUST-D33): the verifier read precision 0.966 / 4 FP / 1 FN after the lane added the generic-BOUND site and corrected the locally-bound set. (a) FOUR rows ADDED — every generic bound the fixtures state (`normalize: Debug`, `normalize: Clone`, `UserService: Repository`, `UserService: User`): a bound is a type dependency, and a bounded parameter contributed nothing before this round. (b) ONE row RETIRED — `references new -> T`, whose own evidence called a use of the impl's generic parameter a dependency. It is not: `T` is LOCALLY BOUND in that body, and the page's own relationship table already said \"generic params and primitives skipped\". The analyzer published it only because the generic-parameter climb STOPPED at the first enclosing item and never reached the impl block, so the parameter looked free; the climb now walks the whole chain (the R15 rule the where-clause branch already follows) and the row is gone. That is a truth correction, not a recall loss: no declaration named `T` exists to resolve to.",
+  "truthReference": "Independent hand audit of validation/m12/fixtures/rust/*.rs against Rust semantics and the M11 Rust contract (validated 1.000/1.000 in M11.10; symbols only). Symbols: modules -> module; traits -> trait (methods -> method); structs (incl. unit structs) -> struct with fields -> property; impl blocks -> impl (named after the implemented type — M11 contract); methods -> method; constructors keep their fn name (new); enums -> enum with variants -> enum_member; free functions -> function; pub use re-exports stay in imports (no dangling references edge). Noise (negative contract): function-local let bindings, closure parameters, primitive types, lifetimes, tuple indices. GENERIC PARAMETERS are no longer in this list and the change is deliberate: a generic parameter LIST (`<T: Repository<User>>`) is a declaration and stays silent (R13), and so is every type a generic parameter's BOUND names (`T: Repository<User>` -> Repository, User), while a type ANNOTATION that uses a parameter (`repository: T`) is NOT a dependency — `T` is locally bound (CORRECTED 2026-11-27: this sentence used to say the opposite, and the analyzer emitted `references -> T` rows on every such annotation until the parameter climb was fixed). Declared-type references (params, returns, field types, const/static types, alias RHSs — R13) are part of the surface, and `references` is the TYPE surface: rust puts module dependencies in the imports array only, so a `use` declaration still emits no `references` edge. Rust fields default to private; only pub fields are public. Relationships (family contract, matches Java M12.01 / C M12.16 / C++ M12.17): contains = REAL container ownership only (trait->method, struct->property, impl->method, enum->variant) — never `global contains X` or `root contains X`; calls = method/function -> callee leaf name (member calls self.repository.add -> add, chains values.iter().map()... each emit one calls edge, macros println! -> println — one edge per pair, never calls+uses for the same pair); uses = non-call field access only (self.counter, u.id — field_identifier only, tuple indices like tuple.0 are not symbols and emit nothing; call-target field expressions skip the uses walk); instantiates = struct literals (User { ... } -> User) and Rust constructor calls, which name the RECEIVER TYPE (Vec::new() -> instantiates Vec, paired with calls) — the pre-fix `::new() -> new` target named a function rather than a type and was retired 2026-09-29; implements = trait impl (MemoryStorage -> Repository, leaf trait name; generic/qualified trait paths super::Repository<User> resolve to the leaf Repository); extends = trait bounds (trait Foo: Bar). Imports (use declarations) are captured in the imports array only — no references edge (Java-family contract, unlike C's include dependencies which target header files). Cross-file declarations (User in service.rs, used in storage.rs) do not resolve in a per-file parse — production companion-index wiring tracked by M12.44 (same note as Java/C/C++). DEFERRED-RULE NOTE (2026-09-29): a CONSTRUCTOR call publishes `instantiates` for its receiver type ONLY when that type is declared in the same file, so std/foreign receivers stay silent — `Vec::new()` emits `calls -> new` and NO `instantiates`, in Negative.rs line 10 and storage.rs line 12 alike. A STRUCT LITERAL is unaffected (it names a type that must be in-file to parse as a literal) and a receiver declared in another file of the same parse stays silent too, because M12 is per-file. Three separate truth rows had this wrong in three different directions before the rule was written down here.",
   "fixtureDir": "validation/m12/fixtures/rust",
   "fixtures": [
     "Negative.rs",
@@ -752,11 +764,11 @@
   "perFile": {
     "Negative.rs": {
       "symbols": 3,
-      "relationships": 8
+      "relationships": 10
     },
     "service.rs": {
       "symbols": 22,
-      "relationships": 53
+      "relationships": 54
     },
     "storage.rs": {
       "symbols": 7,
@@ -767,9 +779,9 @@
     "schemaVersion": 1,
     "passed": true,
     "metrics": {
-      "expected": 116,
-      "observedResolved": 116,
-      "truePositive": 116,
+      "expected": 119,
+      "observedResolved": 119,
+      "truePositive": 119,
       "falsePositive": 0,
       "falseNegative": 0,
       "unknown": 0,
@@ -791,6 +803,8 @@
       "rel:Negative.rs:exports:(file):compute",
       "rel:Negative.rs:exports:(file):normalize",
       "rel:Negative.rs:imports:(file):std::fmt",
+      "rel:Negative.rs:references:normalize:Clone",
+      "rel:Negative.rs:references:normalize:Debug",
       "rel:Negative.rs:references:normalize:Vec",
       "rel:service.rs:calls:create:User::new",
       "rel:service.rs:calls:create:add",
@@ -832,13 +846,14 @@
       "rel:service.rs:instantiates:new:User",
       "rel:service.rs:instantiates:new:UserService",
       "rel:service.rs:references:User:String",
+      "rel:service.rs:references:UserService:Repository",
+      "rel:service.rs:references:UserService:User",
       "rel:service.rs:references:create:User",
       "rel:service.rs:references:display_name:String",
       "rel:service.rs:references:find:Option",
       "rel:service.rs:references:find:User",
       "rel:service.rs:references:make_default_service:MemoryStorage",
       "rel:service.rs:references:make_default_service:UserService",
-      "rel:service.rs:references:new:T",
       "rel:service.rs:references:new:User",
       "rel:service.rs:references:new:UserService",
       "rel:service.rs:references:transform:Vec",
@@ -911,11 +926,11 @@
   "measurements": [
     {
       "name": "verify-analyzer:rust",
-      "wallTimeMs": 67.99201,
-      "userCpuMs": 217.488,
-      "systemCpuMs": 29.794,
-      "peakRssBytes": 270434304,
-      "rssDeltaBytes": 17555456,
+      "wallTimeMs": 192.797599,
+      "userCpuMs": 232.012,
+      "systemCpuMs": 23.14,
+      "peakRssBytes": 300228608,
+      "rssDeltaBytes": 16756736,
       "databaseBytes": null,
       "files": null,
       "symbols": null,

@@ -1,0 +1,80 @@
+{
+  "fixtureId": "rust/resolution-claims",
+  "language": "rust",
+  "authoredBeforeAnalyzerTest": true,
+  "authoredBeforeAnalyzerRun": true,
+  "rationale": "RUST-D32: pins the two resolution-claim classes a bare fixture run can exercise. (1) importedName — the target is a name THIS FILE's own `use` binds in the same MODULE scope, which is the only true statement available for a name whose declaration lives outside the run; the claim's evidence is the file's own import edge (`metadata.importedBindings`), the arbiter verifies it from the run's import evidence, and it never resolves to a declaration. Three shapes are pinned because they are separate emitters: a STRUCT FIELD's type (`HashMap`), a DERIVE argument (`Serialize`) and an ATTRIBUTE (`instrument`). (2) languageNamespace with languageNamespacePolicy strict-absent — `derive` is a BUILT-IN ATTRIBUTE and `Vec` is a STANDARD-LIBRARY PRELUDE name, both from closed documented lists (RUST-BUILTIN-ATTRIBUTES / RUST-STD-PRELUDE in the analyzer), and strict-absent is what makes the claim safe: a project that declares its own `derive` or `Vec` keeps its declaration's resolution and the claim falls through. The third class, packageScope, needs the file's governing Cargo.toml, so it is pinned by validation/m14/fixtures/rust/claim-census.mts over a synthetic project rather than here (a bare fixture run has no project root and emits no manifest claim — the safe absence). The decoy every claim mechanism invites — a METHOD call's leaf (`len`, `first`, `unwrap_or`) is a MEMBER, not a name any `use` binds — is asserted by claim-census.mts instead of a forbid row here, because the fixture matcher cannot express the ABSENCE of a metadata key.",
+  "expectSymbols": [
+    {
+      "name": "Config",
+      "kind": "struct"
+    },
+    {
+      "name": "map",
+      "kind": "property"
+    },
+    {
+      "name": "load",
+      "kind": "function"
+    },
+    {
+      "name": "collect",
+      "kind": "function"
+    }
+  ],
+  "expectRelationships": [
+    {
+      "comment": "class 1a: a struct FIELD's type is a name this file imports",
+      "type": "references",
+      "from": "Config",
+      "target": "HashMap",
+      "meta.importedName": {
+        "specifier": "std::collections",
+        "name": "HashMap"
+      }
+    },
+    {
+      "comment": "class 1b: a DERIVE argument is a name this file imports",
+      "type": "mixes_in",
+      "from": "Config",
+      "target": "Serialize",
+      "meta.importedName": {
+        "specifier": "serde",
+        "name": "Serialize"
+      }
+    },
+    {
+      "comment": "class 1c: an ATTRIBUTE is a name this file imports",
+      "type": "decorates",
+      "from": "load",
+      "target": "instrument",
+      "meta.importedName": {
+        "specifier": "tracing",
+        "name": "instrument"
+      }
+    },
+    {
+      "comment": "class 2a: a built-in attribute names a LANGUAGE DIRECTIVE, from a closed list, and the claim can never displace a declaration",
+      "type": "decorates",
+      "from": "Config",
+      "target": "derive",
+      "meta.languageNamespace": [
+        "derive"
+      ],
+      "meta.languageNamespacePolicy": "strict-absent",
+      "meta.languageClaimSet": "rust-builtin-attribute"
+    },
+    {
+      "comment": "class 2b: a standard-library PRELUDE type names the language's own vocabulary, not a declaration",
+      "type": "references",
+      "from": "collect",
+      "target": "Vec",
+      "meta.languageNamespace": [
+        "Vec"
+      ],
+      "meta.languageNamespacePolicy": "strict-absent",
+      "meta.languageClaimSet": "rust-std-prelude"
+    }
+  ],
+  "forbidRelationships": []
+}

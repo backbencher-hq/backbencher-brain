@@ -124,7 +124,12 @@ const main = async () => {
       })
     }
   }
-  console.log(`parsed ${sampled.length - parseErrors} file(s), ${parseErrors} parse error(s), ${rows.length} imports edge(s) — gate TABLE 1 reads 1,751`)
+  // THE GATE'S OWN NUMBER IS NOT PRINTED HERE. This line used to read "— gate TABLE 1 reads 1,751",
+  // a figure pasted from one arm's output: by 2026-11-27 the same arm read 1,930 `imports` edges on
+  // this population (the file modules of RUST-D33 added 171), so the sentence was quoting a number
+  // that no longer existed and could not be checked from this run. A comparison the census cannot
+  // measure does not belong in its output: run the gate for the gate's number.
+  console.log(`parsed ${sampled.length - parseErrors} file(s), ${parseErrors} parse error(s), ${rows.length} imports edge(s) (run script/m14/incoming-gate.ts for the arbiter's own table)`)
 
   const decls = new Map<string, Map<string, number>>()
   for (const [repo, syms] of declByRepo) decls.set(repo, keyIndex(syms))

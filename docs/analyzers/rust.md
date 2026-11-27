@@ -62,29 +62,100 @@ classifier (`classifyEvidenceTier`) writes onto the edge.
 
 | Relationship type | Emitted? | How resolved | Confidence model |
 | --- | --- | --- | --- |
-| calls | ✅ | `call_expression` → callee LEAF read from the tree (bare identifier; `field_expression` field → `self.repository.add` gives `add`; `scoped_identifier` name → `cap.parse::<u32>()` gives `parse`; turbofish `::<T>` unwrapped). A macro invocation is a callee too (`macro_invocation` → macro name, one edge per site). Source = enclosing function/method; `Self(…)` resolves to the enclosing impl type; a file-scope invocation has no owner and is REFUSED, counted in `metadata.unattributedEdges`. Qualified targets are re-spelled `T::m` only when the file declares the member (`publishQualifiedCallTargets`). | 1.0 (`usage_contextual` fallthrough) |
-| extends | ✅ | `trait Foo: Bar` supertrait bounds → `extends(trait Foo -> Bar)`; a `higher_ranked_trait_bound` is unwrapped to its inner type node; `metadata.traitBound`. Generic parameters are skipped. | 1.0 (`structural`) |
-| implements | ✅ | `impl Trait for Type` → `implements(Type leaf -> trait leaf)`; source is the implemented TYPE (nominal leaf), target the trait's leaf name. | 1.0 (`structural`) |
-| uses | ✅ | Two sites. (a) non-call `field_expression` field reads (`self.counter`, `u.id`; tuple indices are not symbols) → `uses(owner -> field)`, one edge per pair. (b) bare `identifier` reads that resolve to a file-visible VALUE owner (fn/const/static/local binding) → `uses(owner -> name)`; declaration positions are never reads (macro names, trait-method signatures, fn-pointer parameters, attributes, `use` paths, where-bounds), and a name bound inside an UNEXPANDED macro argument is published at 0.6 with `reasonCode: "unexpanded-macro-argument"`. | 0.9 field reads · 1.0 identifier reads · 0.6 macro-argument reads (`usage_contextual`) |
-| imports | ✅ | `use_declaration` at file, module or function scope → `imports(scope symbol -> written module PATH)`: the path is the import's dependency (`use std::io::{Read, W}` → `std::io`), the bindings ride `metadata.items`; file scope sources the edge as `(file)` (`fileLevel: true`). Claims: `importProjectFile` (a project-relative file statted before it is written) and `languageNamespace` (`std`/`core`/`alloc`). Payload channel: `import-site: ImportInfo[]` is populated too (`ctx.imports`). | 1.0 (`import_based`, declared in metadata) |
-| exports | ✅ | Two sites. (a) `publishExport`: every file-scope `pub` item, `pub use` re-export and `#[macro_export]` macro → `exports(module -> name)`, one row per published unit, file-scope source = `(file)` (`fileLevel: true`). (b) an actix/axum route attribute (`#[get("/path")]`) → `exports(handler fn -> route path)`. Payload channel: `export-site: ExportInfo[]` is populated too (`ctx.exports`). | (a) 1.0 (`structural`); (b) no confidence written (tier classifier reads 1.0; `structural`) |
+| calls | ✅ | `call_expression` → callee LEAF read from the tree (bare identifier; `field_expression` field → `self.repository.add` gives `add`; `scoped_identifier` name → `cap.parse::<u32>()` gives `parse`; turbofish `::<T>` unwrapped). A macro invocation is a callee too (`macro_invocation` → macro name, one edge per site). Claim, on BARE callees only: `importedName` (the file's own `use` binds the callee), the std-prelude `languageNamespace` for a prelude function/macro (`drop`, `format`), and `packageScope` for a path-qualified callee whose root is a declared dependency (`serde_json::to_string`). A METHOD call carries no claim: its leaf is a member of a receiver type a one-file analyzer cannot know. Source = enclosing function/method; `Self(…)` resolves to the enclosing impl type; a file-scope invocation has no owner and is REFUSED, counted in `metadata.unattributedEdges`. Qualified targets are re-spelled `T::m` only when the file declares the member (`publishQualifiedCallTargets`). | 1.0 (`usage_contextual` fallthrough) |
+| extends | ✅ | `trait Foo: Bar` supertrait bounds → `extends(trait Foo -> Bar)`; a `higher_ranked_trait_bound` is unwrapped to its inner type node; `metadata.traitBound`. Generic parameters are skipped. Claim: `importedName`/`packageScope`/prelude `languageNamespace`, so a `std` marker (`Send`, `Sync`, `Sized`) or a use-bound supertrait has a checkable terminal state. | 1.0 (`structural`) |
+| implements | ✅ | `impl Trait for Type` → `implements(Type leaf -> trait leaf)`; source is the implemented TYPE (nominal leaf), target the trait's leaf name. Claim: `importedName` (the file's own `use` binds the trait), `packageScope` (a written path names a declared crate) or the prelude `languageNamespace` (`Drop`, `Default`, `From`). | 1.0 (`structural`) |
+| uses | ✅ | Two sites. (a) non-call `field_expression` field reads (`self.counter`, `u.id`; tuple indices are not symbols) → `uses(owner -> field)`, one edge per pair (no claim: a field is a member of a type this file may not declare). (b) bare `identifier` reads that resolve to a file-visible VALUE owner (fn/const/static/local binding) → `uses(owner -> name)`, with the `importedName` claim when the name is one this file's own `use` binds; declaration positions are never reads (macro names, trait-method signatures, fn-pointer parameters, attributes, `use` paths, where-bounds), and a name bound inside an UNEXPANDED macro argument is published at 0.6 with `reasonCode: "unexpanded-macro-argument"`. | 0.9 field reads · 1.0 identifier reads · 0.6 macro-argument reads (`usage_contextual`) |
+| imports | ✅ | Two sites. (a) `use_declaration` at file, module or function scope → `imports(scope symbol -> written module PATH)`: the path is the import's dependency (`use std::io::{Read, W}` → `std::io`), the bindings ride `metadata.items` AND `metadata.importedBindings` (the evidence map the arbiter checks an `importedName` claim against); file scope sources the edge as `(file)` (`fileLevel: true`), and `metadata.module` carries the specifier under the key the arbiter prefers (a `::` path otherwise got split at its last colon, which made every claim unciteable — measured 2,959 refuted claims before the fix). (b) `mod x;` — a FILE MODULE, `metadata.relationshipType: module_declaration`, `moduleKind: file_module` (RUST-D33). Claims: `importProjectFile` (a project-relative file statted before it is written), `languageNamespace` (`std`/`core`/`alloc`) and `packageScope` (the path's root is a dependency of the file's governing `Cargo.toml`). | 1.0 (`import_based`, declared in metadata) |
+| exports | ✅ | Two sites. (a) `publishExport`: every file-scope `pub` item, `pub use` re-export and `#[macro_export]` macro → `exports(module -> name)`, one row per published unit, file-scope source = `(file)` (`fileLevel: true`); a RE-EXPORT of a foreign item carries the `importedName` claim (the file's own `use` binds it). (b) an actix/axum route attribute (`#[get("/path")]`) → `exports(handler fn -> route path)`. Payload channel: `export-site: ExportInfo[]` is populated too (`ctx.exports`). | (a) 1.0 (`structural`); (b) no confidence written (tier classifier reads 1.0; `structural`) |
 | contains | ✅ | Post-loop over the symbol table: REAL container ownership only, from `ownerName`/`scope` — trait → method, struct/union → field (`property`), the IMPLEMENTED TYPE → its methods (methods are never owned by the impl container), enum → variant, enclosing module → its members including the impl container `<Type>::r#impl`. No `global`/`root` synthetic source: a file-scope declaration publishes no contains edge. | 1.0 (`structural`) |
-| references | ✅ | Two sites. (a) declared-type surface — fn params/returns, struct/union field types, enum-variant field types, type-alias right-hand sides, const/static types → `references(declaration -> type leaf)`, `metadata.relationshipType: "declared_type"`, generic params and primitives skipped, `Self` resolves to the enclosing impl type. (b) where-clause bounds (`where T: Trait`) → `references(declaration -> bound leaf)`, `metadata.whereBound`. | (a) 0.9 (`import_based` per the classifier's references branch) · (b) no confidence written (`reference_qualified`) |
+| references | ✅ | Three sites. (a) declared-type surface — fn params/returns, struct/union field types, enum-variant field types, type-alias right-hand sides, const/static types → `references(declaration -> type leaf)`, `metadata.relationshipType: "declared_type"`, generic params and primitives skipped, `Self` resolves to the enclosing impl type. (b) where-clause bounds (`where T: Trait`) → `references(declaration -> bound leaf)`, `metadata.whereBound`. (c) GENERIC PARAMETER BOUNDS (`<T: Repository<User>>`) → `references(declaration -> every named type in the bound)`, `metadata.genericBound` (RUST-D33); the locally-bound set is the PARAMETER NAMES only, so a bound's own trait and its arguments both publish. Claims on (a) and (b): `importedName`, `packageScope`, `languageNamespace` (see "Resolution claims"). | (a) 0.9 (`import_based` per the classifier's references branch) · (b) no confidence written (`reference_qualified`) |
 | overrides | ✅ | `impl Trait for Type` methods → `overrides("Type.m" -> "m")`, target the MEMBER LEAF. For a trait declared IN THIS FILE, only methods the trait declares emit (`reasonCode: "local-trait-signature"`, 1.0); when the trait is declared outside the file, the impl's methods emit for the named trait (`"cross-file-trait-signature"`, 0.85). No signature comparison: a same-named method is paired. | 1.0 local · 0.85 cross-file (`structural` at 1.0, `usage_contextual` at 0.85) |
-| instantiates | ✅ | Three sites, all `metadata.isConstructor: true`. (a) `struct_expression` `User { … }` → `instantiates(owner -> type leaf)` (scoped enum-variant literal targets the VARIANT leaf; `Self` resolves to the enclosing impl type). (b) constructor calls naming the RECEIVER TYPE (`MemoryStorage::new()`) → `instantiates(owner -> receiver type)`, deferred until the file declares that type (the `inFile` filter). (c) a BARE tuple-shape constructor `Unit()` only when the file declares a tuple-shape struct of that name visible at the call site. Nothing std/foreign is fabricated. | 0.8 (`usage_contextual`) |
-| decorates | ✅ | An OUTER `attribute_item` applied to its following named declaration → `decorates(declaration name -> attribute name as written)`, e.g. `Config -> derive`, `run -> tokio::main`; `metadata.attributeKind` splits `builtin_directive` from `applied_callable_candidate`, `isQualifiedPath` keeps the path fact. An inner `#![…]` attribute (no declaration sibling) and an attribute whose sibling is not a nameable declaration are REFUSED AND COUNTED (`decorates:inner_attribute`, `decorates:unnamed_declaration`, …). Whole population: 16,195 outer sites = 15,930 rows + 265 counted; 202 inner sites all counted (census artifact `validation/m14/measurements/rust-extended-census.json` — **absent at HEAD 2026-11-20**; the counts are the census's own and are restated in `validation/m14/verification/RUST-STATE.md` §3). | 1.0 (`usage_contextual` fallthrough) |
+| instantiates | ✅ | Three sites, all `metadata.isConstructor: true`. (a) `struct_expression` `User { … }` → `instantiates(owner -> type leaf)` (scoped enum-variant literal targets the VARIANT leaf; `Self` resolves to the enclosing impl type), with the `importedName`/`packageScope` claim when the type's name is use-bound or its written path names a declared crate. (b) constructor calls naming the RECEIVER TYPE (`MemoryStorage::new()`) → `instantiates(owner -> receiver type)`, deferred until the file declares that type (the `inFile` filter). (c) a BARE tuple-shape constructor `Unit()` only when the file declares a tuple-shape struct of that name visible at the call site. Nothing std/foreign is fabricated. | 0.8 (`usage_contextual`) |
+| decorates | ✅ | An OUTER `attribute_item` applied to its following named declaration → `decorates(declaration name -> attribute name as written)`, e.g. `Config -> derive`, `run -> tokio::main`; `metadata.attributeKind` splits `builtin_directive` from `applied_callable_candidate` against ONE module-level list (`RUST_BUILTIN_ATTRIBUTES`, the Rust reference's built-in attributes), `isQualifiedPath` keeps the path fact. Claims: the built-in list's names carry the `languageNamespace` claim (strict-absent), a use-bound attribute (`use tracing::instrument;`) carries `importedName`, and a qualified path (`async_trait::async_trait`) or a bare derive-helper crate name (`serde`) carries `packageScope`. An inner `#![…]` attribute (no declaration sibling) and an attribute whose sibling is not a nameable declaration are REFUSED AND COUNTED (`decorates:inner_attribute`, `decorates:unnamed_declaration`, …). Whole population: 16,195 outer sites = 15,930 rows + 265 counted; 202 inner sites all counted (census artifact `validation/m14/measurements/rust-extended-census.json` — **absent at HEAD 2026-11-20**; the counts are the census's own and are restated in `validation/m14/verification/RUST-STATE.md` §3). | 1.0 (`usage_contextual` fallthrough) |
 | renders | ✅ | UI-framework macros `view!`/`html!`/`rsx!`/`render!`/`maud!`/`markup!` whose `token_tree` carries an angle-tag shape (`<` identifier … `>`/`/>`) whose tag identifier names a SAME-FILE callable or type → `renders(enclosing fn -> component)`; `metadata.renderMacro`, `isComponentTag`. Bare HTML tags (`div`) and undeclared tags are refused and counted. IMPLEMENTED AND CORPUS-UNEXERCISED: 0 render-macro invocations over the whole admitted population. | 1.0 (`usage_contextual` fallthrough) |
-| mixes_in | ✅ | `#[derive(A, B)]` → one `mixes_in(declaration name -> derived trait)` per derive ARGUMENT; the derived trait is the RIGHTMOST segment of a qualified path (`serde::Serialize` → `Serialize`), because `::` flattening puts the segments in the token_tree as sibling identifiers. `metadata.isMixin`, `deriveComposition`. Whole population: 11,176 rows = the census's `derive_args_total` 11,176 exactly. The measured alternative `use Trait as _` (431 `use_as_clause`, 132 `as _`) is a SCOPE import, not a type's chain, and is not this relation. | 1.0 (`usage_contextual` fallthrough) |
+| mixes_in | ✅ | `#[derive(A, B)]` → one `mixes_in(declaration name -> derived trait)` per derive ARGUMENT; the derived trait is the RIGHTMOST segment of a qualified path (`serde::Serialize` → `Serialize`), because `::` flattening puts the segments in the token_tree as sibling identifiers. `metadata.isMixin`, `deriveComposition`. Claims: `importedName` (a trait this file's own `use` binds), the std-prelude derive set (`Debug`, `Clone`, `Copy`, `PartialEq`, `Eq`, `PartialOrd`, `Ord`, `Hash`, `Default` — the prelude's derive macros) as a strict-absent namespace claim, and `packageScope` for a qualified derive path. Whole population: 11,176 rows = the census's `derive_args_total` 11,176 exactly. The measured alternative `use Trait as _` (431 `use_as_clause`, 132 `as _`) is a SCOPE import, not a type's chain, and is not this relation. | 1.0 (`usage_contextual` fallthrough) |
 | part_of | ✅ | `include!("path.rs")` — TEXTUAL file inclusion: the fragment's tokens land in the INCLUDING file's scope and it has no module identity. `part_of(enclosing scope -> written PATH, quotes stripped)`; file scope sources as `(file)` (`fileLevel: true`); `metadata.partRole: "library"`, `isFileInclusion`. The target is a PATH because a fragment has no symbol, and the `importProjectFile` claim is statted before it is written, so a confirmed row lands `extOK`. `include_str!`/`include_bytes!` are data inclusion, not textual splicing, so they publish only their macro-call edge (census: 20 + 2 sites), never `part_of`; a non-literal `include!` argument is refused and counted (`part_of:include_non_literal`). NOT `mod x;` (fleet ruling L-2026-10-21-06: ownership/split — a resolvable module is the opposite of a fragment; the census counts 1,898 file-declarations + 227 inline as the rejected near miss). Whole population: 3 rows, all extOK = the census's 3 single-string-literal sites. | 1.0 (`usage_contextual` fallthrough) |
+
+## Resolution claims — the three evidence classes (RUST-D32, 2026-11-27)
+
+A per-file analyzer resolves WHAT THE FILE DECLARES. Everything else — a crate dependency, a `std`
+prelude name, a name the file's own `use` binds — has no declaration inside the run, and leaving such
+a row `unresolved` states nothing. The lane now attaches a claim the ARBITER can CHECK, from evidence
+this file (or its manifest) actually holds, and never renames a target.
+
+| claim (`metadata`) | what it states | verified against | emitted where |
+| --- | --- | --- | --- |
+| `importedName: {specifier, name}` | "this target is a NAME my own `use` binds, from `specifier`" | the run's own import evidence (`importsByFile`, built from this lane's `metadata.importedBindings`) | a BARE target the same module scope's `use` binds: a callee, a read, a declared type, a where-bound, a supertrait, an implemented trait, a struct literal, a derive argument, an attribute, a re-export |
+| `packageScope: {package, name}` | "this name belongs to a dependency of the checkout" | the project's own `Cargo.toml` (`[dependencies]`/`[dev-dependencies]`/`[build-dependencies]`), read by the arbiter's manifest reader | a PATH-qualified spelling whose root is a declared dependency (`serde_json::to_string`, `anyhow::Error`, `async_trait::async_trait`, `serde`, a crate-rooted `use`) — refused for `crate`/`self`/`super`, `std`/`core`/`alloc`, a WORKSPACE-MEMBER crate and a top-level local module of the same name |
+| `languageNamespace: [name]` + `languageNamespacePolicy: "strict-absent"` | "this name is the LANGUAGE's, not a declaration" | the analyzer's own CLOSED list, checked as membership (`namespaceMatchOf`); `strict-absent` makes a project declaration win | a built-in ATTRIBUTE (`RUST_BUILTIN_ATTRIBUTES`: `derive`, `test`, `cfg`, `expect`, …) or a standard-library PRELUDE name (`RUST_PRELUDE_NAMES`: `Vec`, `String`, `Box`, `Option`, `Result`, the operator/marker/iterator traits, `From`/`Into`/`TryFrom`/`TryInto`, the prelude functions and macros) |
+
+**The three properties that keep this from being laundering**, each of them the arbiter's rule rather
+than this page's promise:
+
+1. **A claim never displaces a resolution.** Every class is read only where the project's own key space
+declares NOTHING under the target (`decls === 0`), and the two closed-list claims are additionally
+`strict-absent`. A name a project declares keeps its declaration's answer — the cpp lane's measured
+12,883-decoy precedent.
+2. **Every claim is refutable by evidence the analyzer does not own.** `importedName` against the run's
+import edges, `packageScope` against the checkout's manifest, the namespace claim against a closed
+list whose membership is the whole statement. Measured on the whole admitted population: **0 refuted,
+0 unverifiable** (`extFAIL 0`, `bindFAIL 0`, `ext? 0`, `bind? 0`).
+3. **The lists are documented language vocabulary, not a corpus census.** `RUST_BUILTIN_ATTRIBUTES` and
+`RUST_PRELUDE_NAMES` are the Rust reference's built-in attribute chapter and `std::prelude` (`v1` plus
+the 2021 additions). A name that is not on them cannot be claimed.
+
+**What is deliberately NOT claimed, and why** (each priced on the cap-400 arm):
+
+* a `std::`/`core::`/`alloc::`-rooted LEAF target (`std::fmt::Display` → target `Display`): the
+  namespace claim is checked against the LIST through the target's own root, and a leaf has none, so a
+  claim there could only be refused;
+* a METHOD call's leaf (`v.clone()`, `cmd.run()`): a member of a receiver type a one-file analyzer
+  cannot know — 28,813 unresolved `calls` rows are exactly this class;
+* a field READ (`self.client`): same wall, 764 rows;
+* a `use`-rooted module leaf (`use std::fmt;` then `fmt::Display`): the leaf is not the imported name;
+* a name bound by a WILDCARD import (`use foo::*`): the file states no name it can list;
+* a `super::`/`self::` path inside an inline `mod`: the edge does not carry the module path, so the
+  file it depends on cannot be stated — refused and counted, never guessed.
+
+## Two relationship sites added (RUST-D33, 2026-11-27)
+
+**`mod x;` — the module-file dependency.** A `mod_item` with NO `declaration_list` declares a module in
+THIS file whose body is ANOTHER file, so the two files stand in a dependency relation. It publishes
+`imports(scope -> written module name)` with `metadata.relationshipType: module_declaration`,
+`moduleKind: file_module` and the `importProjectFile` claim statted against Rust's own candidate list
+(`lib.rs`/`main.rs`/`mod.rs` look beside themselves; any other file looks in `<dir>/<stem>/` and in the
+Rust-2015 spelling; an inline `mod a { … }` prefixes `<a>/`; a `#[path = "…"]` overrides every
+convention). It is NOT `part_of` (fleet ruling L-2026-10-21-06: a module has its own scope and is
+resolvable as `x::item`, a `part_of` fragment has none) and NOT `contains` (the body is elsewhere).
+**Measured: 1,885 rows over the admitted population, 218/218 sampled declarations resolve to an
+existing file under the candidate list; the 234 inline modules emit nothing.**
+
+**`<T: Bound>` — the generic-parameter bound.** A bound names a trait (and its arguments) the
+declaration depends on, and it publishes `references(declaration -> every named type in the bound)`
+with `metadata.genericBound`. The declared-type pass must skip a `type_parameters` subtree (a parameter
+LIST declares names), and that skip was taking the bounds with it: a bounded parameter contributed
+nothing. The locally-bound set is now the PARAMETER NAMES only — which also corrected a defect, since
+the old set collected every identifier in the subtree and therefore refused the very reference the
+bound states. The climb covers EVERY enclosing generic item, so `trait Input { fn get<G: Getter<S>> }`
+does not publish `S` (the trait's parameter) as a dependency. **Measured: 797 rows.**
+
+Both sites are covered by lane-owned, analyzer-free walkers (`script/m14/oracles/rust-module-and-bounds.ts`)
+which the differential pushes, and by `script/m14/rust-module-and-bounds-verify.ts`, which compares the
+analyzer and the oracle row for row over the WHOLE admitted population: **2,532 files, 1,885 module
+rows + 797 bound rows, agreement exact**
+(`validation/m14/measurements/rust-module-bounds-verify-2026-11-27.txt`). The first run WITHOUT that
+truth read 30 + 33 (ripgrep) and 10 + 4 (cargo) UNEXPLAINED rows — the measured proof that an emission
+without an oracle is a regression the harness cannot see.
 
 ## Supported constructs
 
-- Modules: `mod storage;` → module symbol; `use super::User` / `pub use storage::MemoryStorage` → imports (no dangling references edge)
+- Modules: `mod storage;` → module symbol + an `imports` FILE-MODULE dependency edge (the body lives in `storage.rs`/`storage/mod.rs`, claimed as `importProjectFile`; RUST-D33); `pub mod inline { … }` → module symbol only (an inline module owns no file); `use super::User` / `pub use storage::MemoryStorage` → imports (no dangling references edge)
 - Traits: `pub trait Repository<T>` → trait with method symbols; trait methods without `pub` are private (Rust semantics); trait bounds `trait Foo: Bar` → extends
 - Structs: `pub struct User { pub id: u32, ... }` → struct + property symbols; non-pub fields are private; unit structs (`struct ForwardOnly;`) are real declarations
 - Impl blocks: inherent `impl User` and trait `impl super::Repository<User> for MemoryStorage` → an `impl` CONTAINER symbol named `<ImplementedType>::r#impl` (the type's nominal name; wrapper/reference/pointer syntax is unwrapped, and the segment is the raw-identifier spelling of the keyword — a bare `impl` segment is not a Rust name and the M60-C name-surface gate rejects it); methods are owned by the TYPE (not the impl block); trait impls emit `implements MemoryStorage -> Repository`
 - Enums: `pub enum Status { Active, Inactive }` → enum + enum_member symbols
-- Generics: `struct UserService<T: Repository<User>>` and `impl<T: Repository<User>> UserService<T>` — generics stripped from names (stored in `genericParameters`)
+- Generics: `struct UserService<T: Repository<User>>` and `impl<T: Repository<User>> UserService<T>` — generics stripped from names (stored in `genericParameters`); a BOUND publishes `references` to every named type it mentions (`Repository`, `User`) with `meta.genericBound`, while the parameter itself never becomes a reference (RUST-D33)
 - Free functions: `pub fn transform(values: &[i32]) -> Vec<i32>` → function symbols
 - Method calls: `self.repository.add(user)` → `calls create -> add` + `uses create -> repository` (receiver field access)
 - Call chains: `values.iter().map(...).filter(...).collect()` → one calls edge per method (iter/map/filter/collect)
@@ -230,11 +301,65 @@ post-loop is one pass over the symbol list. No O(n²) or per-symbol O(n) scans.
 
 ## Corpus validation
 
-Two measurements live here and they are NOT comparable: the CURRENT one over the
-admitted population (2026-10-23, 2,532 files, closure exact) and the HISTORICAL
+Three measurements live here and they are NOT comparable: the CURRENT one (2026-11-27, the final
+review, 2,532 files, closure exact), the 2026-10-23 arm it supersedes, and the HISTORICAL
 M12 / full-extent sweeps, which predate the admitted-population rule (the disk
 sweeps counted every `.rs` present, the arm counts the git-tracked ≤ 1 MiB set).
 Each block names its own scope and artifact.
+
+### CURRENT — the 2026-11-27 final-review arm (2,532 `.rs` files, closure exact)
+
+`BB_CORPUS_ROOT=… bun script/m14/incoming-gate.ts rust rs 0`, committed verbatim as
+`validation/m14/measurements/rust-arm-final-2026-11-27.log`. Same population as the arm it
+supersedes (**2,532/2,532 parsed, 9 repositories, 0 failures, `unclassed 0`, `extFAIL 0`,
+`bindFAIL 0`, `ext? 0`, `bind? 0`**); the edges moved because two relationship SITES were added
+(RUST-D33: **+1,667 net `imports`** — 1,885 file-module declarations, the rest deduped onto a `use`
+row for the same path, which is the lane's documented "one dependency per PATH" rule — and **+603 net
+`references`**, 797 bound rows with the rest deduped onto a declared-type row for the same
+(source,target) pair) and because the three resolution claims of RUST-D32 now turn a name's honest
+terminal state from "nothing" into a CHECKED statement.
+
+| type | edges | resolved | amb(decl) | unresolved | extOK | bindOK |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| `calls` | 180,486 | 52,703 | 85,094 | **28,813** | 12,385 | 1,491 |
+| `references` | 39,283 | 17,674 | 9,475 | **1,048** | 6,638 | 4,448 |
+| `uses` | 28,323 | 20,301 | 6,302 | **764** | 0 | 956 |
+| `contains` | 22,507 | 22,507 | 0 | 0 | 0 | 0 |
+| `decorates` | 15,930 | 1,968 | 6,567 | **417** | 6,922 | 56 |
+| `imports` | 13,480 | 2,070 | 296 | **1,648** | 9,466 | 0 |
+| `mixes_in` | 11,176 | 695 | 1,030 | **11** | 6,916 | 2,524 |
+| `exports` | 6,185 | 5,809 | 338 | **0** | 0 | 38 |
+| `instantiates` | 6,149 | 4,524 | 1,097 | **49** | 415 | 64 |
+| `overrides` | 2,910 | 2,910 | 0 | 0 | 0 | 0 |
+| `implements` | 1,901 | 698 | 191 | **214** | 478 | 320 |
+| `extends` | 29 | 1 | 1 | **2** | 21 | 4 |
+| `part_of` | 3 | 0 | 0 | 0 | 3 | 0 |
+| `renders` | 0 | 0 | 0 | 0 | 0 | 0 |
+| **TOTAL** | **328,362** | **131,860** | **110,391** | **32,966** | **43,244** | **9,901** |
+
+**What the arm says, in the two numbers that matter.** Edges with a CHECKED answer — resolved, or a
+claim the project verifies — went from **137,868 of 326,092 (42.3%)** to **185,005 of 328,362
+(56.3%)**; unresolved fell from **77,897 (23.9%)** to **32,966 (10.0%)**, a 58% cut, with **0
+refuted and 0 unverifiable claims** in either family.
+
+**The 28,813 unresolved `calls` rows that remain are one class, and it is the language's.**
+`v.clone()`, `cmd.run()`, `builder.header(..)` — a method's leaf names a member of a receiver whose
+type no one-file analyzer can know, and `metadata.qualified` carries the receiver EXPRESSION, not a
+path. Fabricating a receiver type is the `arbitraryTwin` failure the indexer measures ~75% wrong, so
+these rows stay `unresolved` ON PURPOSE. The measured remainder: 45.0% stdlib/prelude method names,
+21.9% macros (those ARE claimed now where they are prelude macros), 33.1% crate-local methods.
+
+**The 110,391 ambiguous rows are a key-space property, not a lane defect.** They are bare names
+resolving to 2+ declarations in the same project (`new` 280 declarations, `run`, `file`, `from`,
+`text`); production's own tie-break picks one and the indexer measures 37,318 of 49,729 such picks
+WRONG. A claim is forbidden from displacing them by construction (`decls === 0`), which is why that
+column did not move.
+
+### Superseded — the 2026-10-23 arm, and its 2026-11-19 / 2026-11-20 re-measurements
+
+These are kept because every earlier number on this page was measured in them: the section below is
+the declaration's own record (`326,101` edges and the `imports` movement to `326,092`), and the
+whole-population re-runs of 2026-11-19 and 2026-11-20 read 326,092 with the per-type table unchanged.
 
 ### Current admitted population (2026-10-23 arm) — 2,532 `.rs` files, closure exact
 
@@ -462,27 +587,36 @@ enforced in `validation/m14/differential-baseline.json`.
 
 `script/m14/spec/rust-completeness.json` classifies the served grammar's
 **163 unique named types** plus the universal `ERROR`/`MISSING` pair = 165
-accounted rows: **43 handled_verified, 122 internal_silent, 0 gaps**, and a
-**43-entry design-decision register: 34 RULED, 9 FIXED** (0 pending, 0 mixed) —
+accounted rows: **45 handled_verified, 120 internal_silent, 0 gaps**, and a
+**46-entry design-decision register: 33 RULED, 13 FIXED** (0 pending, 0 mixed) —
 e.g. RUST-D1 trait-hierarchy semantics, RUST-D2 opaque `macro_rules!` bodies,
-RUST-D3 grammar-scoped scope. **CORRECTED 2026-11-19**: this paragraph used to
+RUST-D3 grammar-scoped scope. **UPDATED 2026-11-27**: `type_parameter` and
+`trait_bounds` moved from internal_silent to handled_verified (the bound site,
+RUST-D33), and three decisions were added — `RUST-D31` (the `use` scope
+contract the code and this page had been citing since 2026-10-23 while the
+register stopped at `RUST-D30`, a phantom citation now satisfied), `RUST-D32`
+(the three resolution-claim classes) and `RUST-D33` (the two added sites). The
+register's IDs are `RUST-D1`…`RUST-D33` plus 13 legacy short IDs (`R1`, `R8`,
+`D2`, `D3`, `D6`, `R9`–`R16`). **CORRECTED 2026-11-19**: this paragraph used to
 read "RUST-D1…RUST-D43: 33 RULED, 8 FIXED, 2 mixed/superseded". Three things
-were wrong with that. (1) The register holds **43 entries but its IDs are
-`RUST-D1`…`RUST-D30` plus 13 legacy short IDs** (`R1`, `R8`, `D2`, `D3`, `D6`,
-`R9`–`R16`) — there is no `RUST-D31`…`RUST-D43`, so "RUST-D1…RUST-D43" named a
-range the file does not contain and `RUST-D43` was a phantom citation. (2) The
-true split is **34/9**, not 33/8/2. (3) "mixed/superseded" is not a status the
+were wrong with that. (1) There is no `RUST-D31`…`RUST-D43` in the register as it
+stood, so "RUST-D1…RUST-D43" named a range the file did not contain and
+`RUST-D43` was a phantom citation. (2) The true split was **34/9**, not 33/8/2.
+(3) "mixed/superseded" is not a status the
 register uses: the two superseded entries carry their own status string
 (`RULED (SUPERSEDED BY RUST-D30)`), so they are counted under RULED, not in a
 third bucket. The spec's `coverage`
 block lists the **14 implemented relationship types**, with `renders` declared
-implemented-and-corpus-unexercised (never an exclusion). Registered in
+implemented-and-corpus-unexercised (never an exclusion) and a `resolutionClaims`
+note for RUST-D32. Registered in
 `completeness-inventory.ts` with requiredKinds (uses/references/exports/
 contains/calls/extends/implements/instantiates), payload pins
 (complexity + qualified_calls via `rust/payload-parity`), and the
-`ripgrep:rust` floor. **Grammar audit at HEAD 2026-11-19: PASS refs=88,
+`ripgrep:rust` floor. **Grammar audit at HEAD 2026-11-27: PASS refs=91,
 unknown=0, unknownFields=0** (`npx tsx script/m14/audit-analyzer-grammar.ts
---lang rust`); the register records rust at 0 dead literals. (The former
+--lang rust`); the register records rust at 0 dead literals (the audit caught
+one on this pass — `optional_type_parameter`, a name this grammar does not
+declare, removed before commit). (The former
 "185 types / 42 / 121 / 3 RULED / 329 node types / 63 referenced" numbers were
 stale-era counts from before the vocabulary grew; corrected here.)
 
@@ -864,8 +998,25 @@ so a namespace claim can only reach PATH-shaped targets, and the shared matcher 
 
 ## Evidence pointers
 
-- Fixtures: `validation/m14/fixtures/rust/` (M14) and
-  `validation/m12/fixtures/rust/` (M12)
+- **2026-11-27 final-review artifacts** (every one of them re-runnable, and each names its population):
+  - whole-population arm — `validation/m14/measurements/rust-arm-final-2026-11-27.log`
+    (2,532 files, 328,362 edges, closure exact, `extFAIL`/`bindFAIL`/`ext?`/`bind?` all 0)
+  - claim census — `validation/m14/measurements/rust-claim-census-2026-11-27.txt`, from
+    `validation/m14/fixtures/rust/claim-census.mts`: the real analyzer over a synthetic project, every
+    emitted `importedName`/`packageScope`/prelude/builtin claim re-checked by the ARBITER'S OWN
+    verifiers against a manifest read by the served TOML grammar; C1–C4 controls included
+  - site oracle agreement — `validation/m14/measurements/rust-module-bounds-verify-2026-11-27.txt`,
+    from `script/m14/rust-module-and-bounds-verify.ts`: 2,532 files, 1,885 module rows + 797 bound
+    rows, analyzer and independent oracle agree row for row
+  - manifest reader proof — `validation/m14/measurements/rust-manifest-ast-verify-2026-11-27.txt`:
+    **746** tracked `Cargo.toml` read by the analyzer's TOML reader AND the served
+    `wasm/tree-sitter-toml.wasm`, 0 disagreements, now comparing the DEPENDENCY KEYS the
+    `packageScope` claim is verified against (this verifier used to scan `.corpus/` and compare **14**
+    manifests while this page cited 746 — fixed)
+  - M12 differential — `validation/m12/results/rust-differential.json` (119 facts, precision 1.000 /
+    recall 1.000) and the re-grounded `validation/m12/ground-truth/rust.json`
+- Fixtures: `validation/m14/fixtures/rust/` (M14, **37 fixtures** incl. `resolution-claims` and
+  `module-file-and-generic-bounds`) and `validation/m12/fixtures/rust/` (M12)
 - M14 import-claim evidence: `validation/m14/fixtures/rust/import-claim-rows.json` and the
   census instrument `validation/m14/fixtures/rust/import-claim-census.mts`. **CORRECTED
   2026-11-20**: this list also named `import-claim-census-after6.txt`, `gate-400-before.txt`,
@@ -901,8 +1052,14 @@ so a namespace claim can only reach PATH-shaped targets, and the shared matcher 
 - Lane state ledger (owner-facing): `validation/m14/verification/RUST-STATE.md` — the page the
   analyzer's own header cited (`RUST-STATE.md` / `RUST-FIX.md`) without either file existing. That
   citation is now satisfiable; `RUST-FIX.md` is folded into `RUST-STATE.md` §6 (known residual).
-- Differential replay 2026-11-19: `validation/m14/measurements/rust-differential-final-2026-11-19.log`
-  — ripgrep 6,690/6,690 covered, 0 missing, 0 unexplained; cargo 3,885/3,885, 0 missing, 0 unexplained.
+- Differential replay 2026-11-27 (supersedes the 2026-11-19 log):
+  `validation/m14/measurements/rust-differential-2026-11-27.log` — **five rotations**, every one of
+  them ripgrep and cargo at **100% covered, 0 missing, 0 unexplained** (tree-truth 6,585–6,892 /
+  2,268–4,568, analyzer-edges 4,643–4,849 / 1,924–3,635), `heuristic=0`, and the pinned
+  `ripgrep:rust` floor hash `3726f83d65a6e09a` reproducing. The 2026-11-19 arm
+  (`rust-differential-final-2026-11-19.log`, ripgrep 6,690 / cargo 3,885, 0 missing, 0 unexplained)
+  was green on ONE rotation; the sweep is what found the three TRUTH-side defects listed in
+  `RUST-STATE.md` §4 (a permissive oracle reads green, and only a rotated sample makes it visible).
 - Served-grammar inventory: `validation/m14/measurements/rust-grammar-nodes.json`
   (355 ids / 185 named, re-derived 2026-11-20 with
   `npx tsx script/m14/grammar-node-inventory.ts --lang rust`; the tool records

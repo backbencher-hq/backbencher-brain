@@ -143,6 +143,36 @@ function isTwoSegmentIdentPath(s: string): boolean {
 }
 
 /**
+ * `^[A-Za-z_][A-Za-z0-9_]*$`, written as a scan — the shape test the two scope claims need
+ * (`importedName` requires an identifier-shaped name, and a path ROOT must be one to be a crate).
+ * ASCII classes, exactly as the lane's other code-point helpers spell them; a Unicode identifier is
+ * refused for the same reason the arbiter's own name test refuses it.
+ */
+function isIdentifierAscii(s: string): boolean {
+  if (s.length === 0) return false
+  const first = s.charCodeAt(0)
+  const start = (first >= 65 && first <= 90) || (first >= 97 && first <= 122) || first === 95
+  if (!start) return false
+  for (let i = 1; i < s.length; i++) {
+    const c = s.charCodeAt(i)
+    if (!((c >= 65 && c <= 90) || (c >= 97 && c <= 122) || (c >= 48 && c <= 57) || c === 95)) return false
+  }
+  return true
+}
+
+/**
+ * THE ROOT SEGMENT of a written path: `serde_json::Value` -> `serde_json`, `::libc::c_int` -> ``.
+ * A LEADING `::` IS AN ABSOLUTE PATH and has NO crate root this lane can name (it is resolved against
+ * the extern prelude, which is a property of the crate's manifest rather than of this file), so it
+ * yields the empty root and every claim built on it is refused.
+ */
+function pathRootOf(pathSpelling: string): string {
+  if (pathSpelling.startsWith("::")) return ""
+  const cut = pathSpelling.indexOf("::")
+  return (cut > 0 ? pathSpelling.slice(0, cut) : pathSpelling).trim()
+}
+
+/**
  * THE MODULE-FILE RULE — the file a Rust module path names. This is the evidence behind the
  * `importProjectFile` claim the `imports` rows carry, and it is exported so the lane's census
  * (`validation/m14/fixtures/rust/import-claim-census.mts`) prices the SAME arithmetic the
@@ -327,6 +357,83 @@ export function rustModuleFileCandidates(
  */
 const RUST_SYSTEM_NAMESPACES = ["std", "core", "alloc"] as const
 
+/**
+ * THE LANGUAGE'S OWN BUILT-IN ATTRIBUTES — a CLOSED list, taken from the Rust reference's
+ * "built-in attributes" chapter, never from the corpus.
+ *
+ * WHAT READS IT. Two emitters, and they must read ONE list:
+ *   · the `decorates` emitter, which splits `builtin_directive` from `applied_callable_candidate`
+ *     (`metadata.attributeKind`) — this set was an inline literal there until 2026-11-27;
+ *   · the `languageNamespace` claim, which states that a bare attribute name such as `derive` names a
+ *     LANGUAGE DIRECTIVE and not a declaration this project publishes.
+ * A second copy would be two rules, and the claim's list is the one that has to be right — so the
+ * classifier and the claim read the same array, and the array is the reference's vocabulary.
+ *
+ * WHY THE CLAIM IS ALLOWED TO EXIST (the four properties `NAMESPACE_CLAIM_KEY` requires):
+ *   1. REFUTABLE — a root NOT in this list reads `externalRefuted`. The emitter only claims a name
+ *      that IS in the list, so a claim can never be a false statement about membership.
+ *   2. THE LIST IS PART OF THE CLAIM — it rides the edge as `metadata.languageNamespace`.
+ *   3. A DISTINCT CLAIM KIND, `kind: "namespace"`.
+ *   4. CROSS-TABBED like every other claim (extOK / extFAIL), and paired with
+ *      `languageNamespacePolicy: "strict-absent"` so it can NEVER displace a name-model answer: a
+ *      project that declares its own `test` / `derive` / `path` keeps the declaration's resolution
+ *      and the claim falls through (`NAME_POLICY`, cpp's pre-committed falsifier).
+ * MEASURED 2026-11-27 (422-file stride sample): 839 of 2,353 `decorates` rows name the bare
+ * built-in set, and they were the largest unresolved class of that type.
+ */
+const RUST_BUILTIN_ATTRIBUTES: string[] = [
+  "derive", "allow", "deny", "warn", "forbid", "expect", "cfg", "cfg_attr", "inline", "test",
+  "repr", "doc", "path", "no_mangle", "export_name", "link_section", "link", "link_name", "cold",
+  "deprecated", "must_use", "feature", "macro_use", "macro_export", "should_panic", "ignore",
+  "bench", "global_allocator", "windows_sdk", "windows_subsystem", "no_std", "panic_handler",
+  "proc_macro", "proc_macro_derive", "proc_macro_attribute", "non_exhaustive", "track_caller",
+  "target_feature", "instruction_set", "optimize", "coverage", "diagnostic", "used", "no_builtins",
+  "ffi_returns_twice", "crate_type", "crate_name", "recursion_limit", "type_length_limit",
+]
+
+/**
+ * THE STANDARD LIBRARY PRELUDE — the names every Rust file has in scope WITHOUT a `use` statement
+ * (`std::prelude::rust_2021`, which re-exports `v1`: `core::prelude::v1`'s marker/operator traits
+ * and `std`'s types, macros and `ToString`/`ToOwned`).
+ *
+ * WHY A CLOSED LIST IS THE HONEST EVIDENCE HERE. A `references -> Vec` row names a type whose
+ * declaration is in NO project (it ships with the toolchain), so no evidence class can point at it,
+ * and the mixer's `derive` half (`mixes_in -> Debug`) has the same shape. The two available honest
+ * statements are "this name is one the LANGUAGE puts in scope" (this list) and "this name is one
+ * this file's own `use` binds" (the `importedName` claim, which wins where it applies). Both are
+ * closed: the prelude is a documented, finite list from the Rust reference, not a vocabulary that
+ * grows to cover whatever the corpus contains, which is the laundering shape `PACKAGE_SCOPE_CLAIM_KEY`
+ * and `NAMESPACE_CLAIM_KEY` were both written to prevent.
+ *
+ * THE CLAIM IS EMITTED ONLY WITH `languageNamespacePolicy: "strict-absent"`, so a project that
+ * declares its own `Vec`, `String`, `Default` or `Debug` keeps its declaration's resolution.
+ * MEASURED 2026-11-27 (422-file stride sample): 1,341 `references` rows and 1,147 `mixes_in` rows
+ * name a prelude item.
+ */
+const RUST_PRELUDE_NAMES: string[] = [
+  // core::prelude::v1 — marker and operator traits
+  "Copy", "Send", "Sized", "Sync", "Unpin", "Drop", "Fn", "FnMut", "FnOnce",
+  "drop", "Box", "ToOwned", "Clone", "PartialEq", "PartialOrd", "Eq", "Ord",
+  // core::prelude::v1 — conversions, defaults and the iterator traits (all of them re-exported,
+  // which is why `impl From<X> for Y` and `for i in it` compile with no `use` line)
+  "From", "Into", "AsRef", "AsMut", "Default",
+  "Iterator", "IntoIterator", "DoubleEndedIterator", "ExactSizeIterator", "Extend",
+  // the 2021-edition additions
+  "TryFrom", "TryInto", "FromIterator",
+  // std::prelude::v1 — types, functions and re-exported macros
+  "String", "ToString", "Vec", "Option", "Result", "Some", "None", "Ok", "Err",
+  "assert", "assert_eq", "assert_ne", "debug_assert", "debug_assert_eq", "debug_assert_ne",
+  "format", "matches", "panic", "print", "println", "todo", "unimplemented", "unreachable",
+  "write", "writeln", "vec", "include", "include_bytes", "include_str", "concat", "env",
+  "file", "line", "column", "module_path", "stringify", "cfg",
+  // the derive macros the prelude re-exports (std::prelude carries the DERIVE names)
+  "Debug", "Hash", "Default",
+]
+
+/** Membership as a Set for the two emitters that ask it per edge. */
+const RUST_BUILTIN_ATTRIBUTE_SET = new Set(RUST_BUILTIN_ATTRIBUTES)
+const RUST_PRELUDE_NAME_SET = new Set(RUST_PRELUDE_NAMES)
+
 export function rustSystemNamespaceOf(modulePath: string): string | null {
   if (!modulePath.includes("::")) return null
   for (const root of RUST_SYSTEM_NAMESPACES) {
@@ -399,10 +506,27 @@ export interface RustManifestFacts {
   packageName: string | null
   libPath: string | null
   workspaceMembers: string[]
+  /**
+   * THE CRATE'S DECLARED DEPENDENCIES, as the manifest spells them, from the THREE sections the
+   * arbiter's own reader reads (`manifestDependenciesIn`, `script/m14/manifest-reader.ts`):
+   * `[dependencies]`, `[dev-dependencies]`, `[build-dependencies]`. A constant: 1.0 (`structural`).
+   *
+   * WHY THESE THREE AND NOT EVERY SECTION CARGO ACCEPTS. The claim this feeds (`packageScope`) is
+   * verified by the arbiter against the checkout's OWN manifest, read by that reader. A dependency
+   * named under `[target.'cfg(unix)'.dependencies]` or `[workspace.dependencies]` is real Cargo, but
+   * the arbiter's reader does not see it, so a claim citing it comes back UNVERIFIABLE — it would
+   * buy nothing and would put a name in the lane's evidence that no check can confirm. Reading the
+   * SAME THREE SECTIONS keeps the analyzer's evidence and the arbiter's evidence the same fact, and
+   * `script/m14/rust-manifest-ast-verify.ts` proves it against the served TOML grammar.
+   */
+  dependencies: string[]
 }
 
 export function rustManifestFacts(text: string): RustManifestFacts {
-  const facts: RustManifestFacts = { hasWorkspace: false, packageName: null, libPath: null, workspaceMembers: [] }
+  const facts: RustManifestFacts = { hasWorkspace: false, packageName: null, libPath: null, workspaceMembers: [], dependencies: [] }
+  /** The three dependency sections, spelled exactly as Cargo spells them. */
+  const DEP_SECTIONS = ["dependencies", "dev-dependencies", "build-dependencies"]
+  const seenDep = new Set<string>()
   const n = text.length
   let i = 0
   let section = ""
@@ -575,6 +699,13 @@ export function rustManifestFacts(text: string): RustManifestFacts {
     if (effSection === "workspace" && effKey === "members" && value.kind === "array" && facts.workspaceMembers.length === 0) {
       facts.workspaceMembers = value.items
     }
+    // A DEPENDENCY IS A KEY, not a value: `serde = { version = "1", features = ["derive"] }`
+    // declares the crate `serde` whatever its value shape is, which is why the whole value is
+    // skipped structurally by `parseValue` and only the KEY is recorded here.
+    if (DEP_SECTIONS.includes(effSection) && effKey.length > 0 && !seenDep.has(effKey)) {
+      seenDep.add(effKey)
+      facts.dependencies.push(effKey)
+    }
   }
   return facts
 }
@@ -659,6 +790,59 @@ function findWorkspaceDirUncached(filePath: string, projectRoot: string): string
     dir = up
   }
   return nearestPackageDir
+}
+
+/**
+ * THE DEPENDENCY NAMES the manifest governing `filePath` declares, in Cargo's spelling (`-` kept)
+ * AND the path spelling (`-` -> `_`), because a Rust path writes the underscore form and a manifest
+ * usually writes the hyphenated one (`env_logger` vs `env-logger`).
+ *
+ * THE GOVERNING MANIFEST IS THE NEAREST ANCESTOR `Cargo.toml` — the same rule the arbiter's
+ * `manifestResolutionForFile` walks, and the same rule `rustCrateSourceRoot` already uses for the
+ * crate root. The read is cached per directory (`manifestFactsOf`), so a crate's hundreds of files
+ * ask one question once.
+ */
+/**
+ * THE DEPENDENCY NAMES the manifest governing `filePath` declares, as a MAP from the spelling a Rust
+ * PATH writes to the spelling the MANIFEST writes:
+ *
+ *   `env-logger = "0.10"`   ->  "env_logger" => "env-logger"
+ *   `serde = { … }`         ->  "serde"      => "serde"
+ *
+ * WHY BOTH SPELLINGS ARE NEEDED. A Rust path writes the underscore form (`env_logger::init`) while a
+ * manifest usually writes the hyphenated one, and the arbiter's `verifyPackageScopeClaim` compares the
+ * claim's `package` against the manifest's own spelling EXACTLY (lowercased). So the claim must carry
+ * the MANIFEST's spelling or it comes back UNVERIFIABLE — buying nothing while putting a name in the
+ * lane's evidence that no check can confirm. `script/m14/rust-manifest-ast-verify.ts` is the control:
+ * it reads every tracked `Cargo.toml` with this reader and with the served TOML grammar.
+ *
+ * THE GOVERNING MANIFEST IS THE NEAREST ANCESTOR `Cargo.toml` — the same rule the arbiter's
+ * `manifestResolutionForFile` walks, and the same rule `rustCrateSourceRoot` already uses for the
+ * crate root. The read is cached per directory (`manifestFactsOf`), so a crate's hundreds of files
+ * ask one question once. A file with no manifest anywhere above it gets an empty map, which refuses
+ * every claim rather than guessing.
+ */
+function rustCargoDependencyNames(filePath: string, projectRoot: string): Map<string, string> {
+  const out = new Map<string, string>()
+  const stop = projectRoot.length > 0 ? path.resolve(projectRoot) : null
+  let dir = path.dirname(filePath)
+  for (;;) {
+    if (isFile(path.join(dir, "Cargo.toml"))) {
+      for (const dep of manifestFactsOf(dir).dependencies) {
+        const under = dep.split("-").join("_")
+        if (!out.has(under)) out.set(under, dep)
+        if (!out.has(dep)) out.set(dep, dep)
+      }
+      return out
+    }
+    const current = path.resolve(dir)
+    if (stop !== null && current === stop) break
+    const up = path.dirname(dir)
+    if (up === dir) break
+    if (stop !== null && !path.resolve(up).startsWith(stop)) break
+    dir = up
+  }
+  return out
 }
 
 function rustWorkspaceCrates(filePath: string, projectRoot: string): Map<string, string> {
@@ -824,6 +1008,26 @@ interface RustContext {
   // walk is still inside the first method of the impl (`fn a(&self) { self.b() }`
   // precedes `fn b`).
   qualifiedCallCandidates?: Map<ASTEngine.UniversalRelationship, string>
+  /**
+   * THE SCOPE-BOUND `use` EVIDENCE — `metadata.importedName`'s evidence and the `importedBinding`
+   * claim's, built BEFORE the walk so a read written above its `use` is claimed as well.
+   *
+   * KEYED BY SCOPE, not by file, because Rust's `use` binds in the MODULE that writes it: a file-scope
+   * `use` (key `""`) is not in scope inside `mod inner { … }` — that module needs `use super::…` — and
+   * a function-local `use` binds only inside that function. A file-wide map would claim names the
+   * language does not bind there, which is a false statement rather than a useful one.
+   */
+  useBindings: Map<string, Map<string, string>>
+  /**
+   * THE GOVERNING MANIFEST'S DEPENDENCIES — path spelling -> manifest spelling (`rustCargoDependencyNames`).
+   * The evidence for `metadata.packageScope`, empty when this file has no governing manifest, which
+   * refuses every such claim rather than guessing.
+   */
+  cargoDependencyNames: Map<string, string>
+  /** Workspace-member crate names (path spelling): a crate of THIS PROJECT, never an external package. */
+  internalCrateNames: Set<string>
+  /** The crate source root this file belongs to — the base a top-level local module is looked up in. */
+  crateSourceRoot: string
 }
 
 export class RealRustAnalyzer implements ASTEngine.LanguageAnalyzer {
@@ -914,7 +1118,21 @@ export class RealRustAnalyzer implements ASTEngine.LanguageAnalyzer {
       pendingInstantiations: [],
       pendingRenders: [],
       awaitedCalls: new Set<number>(),
+      // THE CLAIM EVIDENCE (2026-11-27). Built before the walk because a read may be written above
+      // the `use` that binds it, and a manifest is a fact about the file's DIRECTORY rather than
+      // about its contents. Both are empty when the caller states no project root / the file has no
+      // governing manifest, and every claim built on them is then refused — absence, never a guess.
+      useBindings: new Map<string, Map<string, string>>(),
+      cargoDependencyNames: new Map<string, string>(),
+      internalCrateNames: new Set<string>(),
+      crateSourceRoot: "",
     }
+    if (ctx.projectRoot.length > 0 && path.isAbsolute(filePath)) {
+      ctx.cargoDependencyNames = rustCargoDependencyNames(filePath, ctx.projectRoot)
+      for (const crate of rustWorkspaceCrates(filePath, ctx.projectRoot).keys()) ctx.internalCrateNames.add(crate)
+      ctx.crateSourceRoot = rustCrateSourceRoot(filePath, ctx.projectRoot)
+    }
+    this.collectUseBindings(rootNode, ctx.useBindings)
     this.usedIds = new Set<string>()
 
     // R1 (rust review): order-independent resolution sets (CGD26 class):
@@ -1119,7 +1337,23 @@ export class RealRustAnalyzer implements ASTEngine.LanguageAnalyzer {
               confidence: 0.8,
               // M59.A7 (#825): the constructed TYPE's own line.
               ...(this.nodeLine(typeNode) ? { line_number: this.nodeLine(typeNode)! } : {}),
-              metadata: { relationshipType: "struct_literal", isConstructor: true },
+              metadata: {
+                relationshipType: "struct_literal",
+                isConstructor: true,
+                // THE RESOLUTION CLAIM for a struct literal. `Foo { .. }` whose `Foo` this file IMPORTS
+                // is a name the file's own `use` binds (`use crate::config::Config;` then `Config { .. }`),
+                // and a path-shaped literal (`ext::Foo { .. }`) names the crate it comes from. Without
+                // this the site published an edge whose only terminal state was "nothing here" — the
+                // measured 480 unresolved rows of the cap-400 arm, the largest unresolved class after
+                // `calls`.
+                ...this.resolutionClaimFor(
+                  leaf,
+                  typeNode.type === "scoped_type_identifier" ? typeNode.text : null,
+                  ctx,
+                  typeNode,
+                  { allowImportedName: true },
+                ),
+              },
             })
           } else if (leaf) {
             this.noOwner(ctx, "instantiates")
@@ -1310,7 +1544,14 @@ export class RealRustAnalyzer implements ASTEngine.LanguageAnalyzer {
               type: ASTEngine.RelationshipType.References,
               // M59.A7 (#825): the bound's own line.
               ...(this.nodeLine(leaf) ? { line_number: this.nodeLine(leaf)! } : {}),
-              metadata: { rustSpecific: true, whereBound: true },
+              metadata: {
+                rustSpecific: true,
+                whereBound: true,
+                ...this.resolutionClaimFor(leaf.text, this.writtenTypePathOf(leaf), ctx, leaf, {
+                  allowImportedName: true,
+                  allowPrelude: true,
+                }),
+              },
             })
           }
         }
@@ -1520,34 +1761,53 @@ export class RealRustAnalyzer implements ASTEngine.LanguageAnalyzer {
     // climb): they are LOCALLY BOUND, not dependencies — `fn generic<T>(x:
     // T)` must not emit generic->T (the existing R8 forbid pins exactly
     // this for the where-bound; the param-type mention is the same name).
+    //
+    // ONLY THE PARAMETER NAMES, and that narrowing is a defect fix (2026-11-27): the set used to be
+    // built by collecting EVERY `type_identifier` in the `type_parameters` subtree, which includes the
+    // BOUNDS — so `struct Service<T: Repository<u8>>` put `Repository` and `u8` in the "locally bound"
+    // set and then REFUSED the very reference the bound states, and a field typed `Display` in a struct
+    // bounded `<T: Display>` was refused for the same reason. A parameter's name is its `type_parameter`
+    // node's FIRST named child; nothing inside a bound names a parameter.
+    const genericParamNamesOf = (holder: Node): Set<string> => {
+      const out = new Set<string>()
+      const tp = holder.type === "type_parameters" ? holder : holder.childForFieldName("type_parameters")
+      if (!tp) return out
+      for (let i = 0; i < tp.namedChildCount; i++) {
+        const p = tp.namedChild(i)
+        if (!p) continue
+        if (
+          p.type !== "type_parameter" && p.type !== "const_parameter" &&
+          p.type !== "lifetime_parameter"
+        ) continue
+        const nm = p.namedChild(0)
+        if (nm && (nm.type === "type_identifier" || nm.type === "identifier")) out.add(nm.text)
+      }
+      return out
+    }
     const genericParamsOf = (item: Node): Set<string> => {
+      // THE WHOLE CHAIN, not the first item that has a parameter list. MEASURED 2026-11-27 (the
+      // module-and-bounds verifier): `trait Input { fn get_integer<G: Getter<S>>(..) }` published
+      // `references get_integer -> S` for SEVEN methods of one hasura trait, because the climb stopped
+      // at the FUNCTION (whose only parameter is `G`) and never saw the TRAIT's `S`. `S` is locally
+      // bound in that body exactly as `G` is, so the row stated a dependency the declaration does not
+      // have. The where-clause branch has climbed the whole chain since R15; this is the same rule
+      // applied to the declared-type surface.
       const out = new Set<string>()
       let gcur: Node | null = item
       while (gcur) {
         if (
-          gcur.type === "function_item" || gcur.type === "trait_item" ||
+          gcur.type === "function_item" || gcur.type === "function_signature_item" ||
+          gcur.type === "trait_item" ||
           gcur.type === "struct_item" || gcur.type === "enum_item" ||
           gcur.type === "type_item" || gcur.type === "impl_item"
         ) {
-          const tp = gcur.childForFieldName("type_parameters")
-          if (tp) {
-            const pw: Node[] = [tp]
-            while (pw.length > 0) {
-              const m = pw.pop()!
-              if (m.type === "type_identifier" || m.type === "identifier") out.add(m.text)
-              for (let k = 0; k < m.namedChildCount; k++) {
-                const c = m.namedChild(k)
-                if (c) pw.push(c)
-              }
-            }
-          }
-          break
+          for (const nm of genericParamNamesOf(gcur)) out.add(nm)
         }
         gcur = gcur.parent
       }
       return out
     }
-    const push = (source: string | null, leafNode: Node, gparams: Set<string>): void => {
+    const push = (source: string | null, leafNode: Node, gparams: Set<string>, extra?: Record<string, unknown>): void => {
       // R7: a declaration with no name owns nothing, and naming its source with a
       // literal is the defect. The omission is counted so the loss is a number.
       if (!source) { this.noOwner(ctx, "references"); return }
@@ -1561,6 +1821,13 @@ export class RealRustAnalyzer implements ASTEngine.LanguageAnalyzer {
       const key = `${source}::references::${target}`
       if (emitted.has(key)) return
       emitted.add(key)
+      // THE RESOLUTION CLAIM, from evidence this file holds: the name its own `use` binds, the crate
+      // the written path names (a `Cargo.toml` dependency), or the standard-library prelude — the
+      // three terminal states a per-file analyzer can honestly state for a TYPE it mentions.
+      const refClaim = this.resolutionClaimFor(target, this.writtenTypePathOf(leafNode), ctx, leafNode, {
+        allowImportedName: true,
+        allowPrelude: true,
+      })
       ctx.relationships.push({
         source,
         target,
@@ -1568,7 +1835,7 @@ export class RealRustAnalyzer implements ASTEngine.LanguageAnalyzer {
         confidence: 0.9,
         // M59.A7 (#825): the leaf that names the type.
         ...(this.nodeLine(leafNode) ? { line_number: this.nodeLine(leafNode)! } : {}),
-        metadata: { relationshipType: "declared_type" },
+        metadata: { relationshipType: "declared_type", ...(extra ?? {}), ...refClaim },
       })
     }
     const collectLeaves = (typeNode: Node | null): Node[] => {
@@ -1707,6 +1974,34 @@ export class RealRustAnalyzer implements ASTEngine.LanguageAnalyzer {
           const gparams = genericParamsOf(n)
           for (const leaf of collectLeaves(ty)) push(nm, leaf, gparams)
         }
+      } else if (t === "type_parameter") {
+        // ── A GENERIC PARAMETER'S BOUND IS A TYPE DEPENDENCY (added 2026-11-27) ──────────────────
+        //
+        // `<T: Repository<User>>`, `fn f<I: IntoIterator<Item = u8>>(..)`, `impl<T: Display> Foo<T>` —
+        // the bound names a TRAIT the declaration depends on, which is what `references` records. The
+        // declared-type pass skipped every `type_parameters` subtree because a parameter LIST declares
+        // its own names (so `T` must never become a reference), and that skip took the BOUNDS with it:
+        // a bounded parameter contributed nothing at all. MEASURED 2026-11-27 on the 422-file stride
+        // sample: 194 `type_parameter` nodes; over the whole population roughly 1,160.
+        //
+        // The bound's own name is never the parameter itself (Rust forbids `T: T`), so no local-name
+        // filter is needed beyond `genericParams`, which is applied by `push`'s caller contract.
+        const owner = this.enclosingNamedItem(n)
+        if (owner !== null) {
+          const gparams = genericParamsOf(n)
+          for (let i = 0; i < n.namedChildCount; i++) {
+            const c = n.namedChild(i)
+            if (!c || c.type !== "trait_bounds") continue
+            for (let j = 0; j < c.namedChildCount; j++) {
+              const b = c.namedChild(j)
+              if (!b) continue
+              if (b.type !== "type_identifier" && b.type !== "scoped_type_identifier" && b.type !== "generic_type") continue
+              // EVERY named type in the bound is a dependency: `Repository<User>` depends on the trait
+              // AND on its argument, exactly as a declared type does (the same `collectLeaves` rule).
+              for (const leaf of collectLeaves(b)) push(owner, leaf, gparams, { genericBound: true })
+            }
+          }
+        }
       }
       for (let i = n.namedChildCount - 1; i >= 0; i--) {
         const c = n.namedChild(i)
@@ -1794,6 +2089,8 @@ export class RealRustAnalyzer implements ASTEngine.LanguageAnalyzer {
       const key = `${source}::exports::${name}`
       if (seenExports.has(key)) return
       seenExports.add(key)
+      // The FILE-SCOPE `use` evidence for this name, if there is any — see the claim below.
+      const fileScopeBinding = ctx.useBindings.get("")?.get(name)
       ctx.relationships.push({
         source,
         target: name,
@@ -1811,6 +2108,13 @@ export class RealRustAnalyzer implements ASTEngine.LanguageAnalyzer {
           // `source_external = "global"` and the row was unreachable from the
           // one reader that displays file-level exports.
           ...(source === RUST_FILE_SOURCE ? { fileLevel: true } : {}),
+          // A RE-EXPORT (`pub use cargo_util::ProcessBuilder;`) publishes a name this file does not
+          // DECLARE but DOES import: the file-scope `use` evidence is what says where the name comes
+          // from, and the `importedName` claim is how that statement is checked. Only ever read where
+          // the project declares nothing under the name, so a real declaration keeps its answer.
+          ...(fileScopeBinding !== undefined
+            ? { importedName: { specifier: fileScopeBinding, name } }
+            : {}),
         },
       })
     }
@@ -1818,6 +2122,83 @@ export class RealRustAnalyzer implements ASTEngine.LanguageAnalyzer {
     const walk: Node[] = [rootNode]
     while (walk.length > 0) {
       const n = walk.pop()!
+      // ── `mod x;` — THE MODULE-FILE DEPENDENCY (2026-11-27) ────────────────────────────────────
+      //
+      // A file module is a DECLARATION in this file whose body lives in ANOTHER file, so the two
+      // files stand in a dependency relation and this is the construct that states it. It is
+      // `imports` and not `part_of` because the fleet's own ruling (L-2026-10-21-06) put `mod` out of
+      // `part_of`: a module has its own scope and is resolvable as `x::item`, while a `part_of`
+      // fragment shares the includer's scope and has no identity (the `include!` case). What is left
+      // for `mod` is the honest terminal state the other import rows already use: a FILE claim,
+      // statted before it is written, so it can never be refuted.
+      //
+      // THE FULL POPULATION: MEASURED 2026-11-27 over the admitted 2,532-file population, `mod_item`
+      // declarations WITHOUT a body are 1,308 (plus 234 INLINE `mod x { … }`, which are not file
+      // dependencies and emit nothing). BEFORE this branch the analyzer published NONE of them: a
+      // module file's dependency appeared in the graph only if some other file happened to `use` it.
+      if (n.type === "mod_item") {
+        let hasBody = false
+        for (let i = 0; i < n.namedChildCount; i++) {
+          const c = n.namedChild(i)
+          if (c && c.type === "declaration_list") hasBody = true
+        }
+        const modName = n.childForFieldName("name")?.text ?? ""
+        if (!hasBody && modName.length > 0) {
+          const mods = this.enclosingMods(n)
+          const modScope = ((): { kind: "file" | "module" | "function"; name: string } => {
+            // A `mod x;` inside a function body is legal Rust, and its dependency is still the file's —
+            // but the SCOPE it is written in is the function, which is what the edge states (the same
+            // three scopes the `use` rows declare).
+            let cur: any = n.parent ?? null
+            let guard = 0
+            while (cur && guard++ < 64) {
+              if (cur.type === "function_item") {
+                const fnName = cur.childForFieldName?.("name")
+                return { kind: "function", name: fnName ? String(fnName.text) : RUST_FILE_SOURCE }
+              }
+              if (cur.type === "mod_item") {
+                const mn = cur.childForFieldName?.("name") ?? cur.namedChild(0)
+                return { kind: "module", name: mn ? String(mn.text) : RUST_FILE_SOURCE }
+              }
+              cur = cur.parent
+            }
+            return { kind: "file", name: RUST_FILE_SOURCE }
+          })()
+          const modKey = `${modScope.name}::imports::${modName}`
+          if (!importRowByKey.has(modKey)) {
+            let modFile: string | null = null
+            if (ctx.projectRoot.length > 0 && path.isAbsolute(ctx.filePath)) {
+              modFile = confirmModuleFile(
+                this.rustModFileCandidates(modName, n, ctx.filePath),
+                ctx.projectRoot,
+              )
+            }
+            const modNameNode = n.childForFieldName("name")
+            importRowByKey.set(modKey, {
+              source: modScope.name,
+              target: modName,
+              fromSymbol: modScope.name,
+              toSymbol: modName,
+              type: ASTEngine.RelationshipType.Imports,
+              confidence: 1.0,
+              ...(this.nodeLine(modNameNode) ? { line_number: this.nodeLine(modNameNode)! } : {}),
+              metadata: {
+                rustSpecific: true,
+                isImport: true,
+                importScope: modScope.kind,
+                evidenceClass: "import_based",
+                relationshipType: "module_declaration",
+                modulePath: modName,
+                moduleKind: "file_module",
+                ...(mods.length > 0 ? { moduleMount: mods.join("::") } : {}),
+                ...(modScope.kind === "file" ? { fileLevel: true } : {}),
+                ...(modFile !== null ? { importProjectFile: modFile } : {}),
+              },
+            })
+          }
+        }
+        // An INLINE module is not a file dependency; the walk still descends into it below.
+      }
       if (n.type === "use_declaration") {
         // The enclosing inline module, outermost first — the same walk the R1
         // read surface uses, so an `imports` source and a `calls` source agree.
@@ -1902,6 +2283,23 @@ export class RealRustAnalyzer implements ASTEngine.LanguageAnalyzer {
               md.reExports = [...new Set([...(Array.isArray(md.reExports) ? md.reExports as string[] : []), ...reExports])]
               existing.metadata = md
             }
+            // THE BINDINGS MERGE TOO, and this is load-bearing rather than tidy. One module is
+            // imported many times in real code — `use serde::Deserialize;` and later
+            // `use serde::Serialize;` are ONE dependency (`serde`) read twice — so the dedupe keeps
+            // the FIRST row. `metadata.importedBindings` is the evidence the arbiter checks an
+            // `importedName` claim against, and a first-row-only list would hold `Deserialize` and
+            // not `Serialize`: the claim on `Serialize` then reads REFUTED (bindFAIL, clause 4 — a
+            // failure counted against the lane) for a statement that is TRUE. MEASURED on the cap-400
+            // arm before this merge: 1,107 refuted `importedName` claims on `calls` alone.
+            {
+              const md = (existing.metadata ?? {}) as Record<string, unknown>
+              const priorItems = Array.isArray(md.items) ? (md.items as string[]) : []
+              const priorBinds = Array.isArray(md.importedBindings) ? (md.importedBindings as string[]) : []
+              const binds = row.items.filter((x) => !!x && x !== "*")
+              md.items = [...new Set([...priorItems, ...row.items])]
+              md.importedBindings = [...new Set([...priorBinds, ...binds])]
+              existing.metadata = md
+            }
             continue
           }
           // THE FILE CLAIM — `crate::apis` / `self::util` / `super::flags` name a FILE, and the
@@ -1929,6 +2327,15 @@ export class RealRustAnalyzer implements ASTEngine.LanguageAnalyzer {
               evidenceClass: "import_based",
               relationshipType: "use_import",
               modulePath: row.module,
+              // THE SPECIFIER, UNDER THE KEY THE ARBITER PREFERS. `importsByFile` keys its evidence by
+              // `metadata.module` when the analyzer publishes one, and falls back to the EDGE TARGET.
+              // For Rust the target IS the module path — but the fallback then splits it at the LAST
+              // `:`, because that is the `module:item` spelling of most lanes: `crate::util` became
+              // specifier `crate:` + item `util`, so an `importedName` claim citing `crate::util`
+              // could never find its own evidence and read REFUTED (bindFAIL). MEASURED 2026-11-27 on
+              // the cap-400 arm: 2,959 refuted imported-name claims, and one cargo file alone showed
+              // 162 of its 185 refuted with the evidence keyed `crate::util:`/`std:`/`self:`.
+              module: row.module,
               moduleKind: row.kind,
               // R7 / M60 #910: the source of a FILE-SCOPE dependency is the IMPORTING FILE, and this
               // flag is what makes the store write the project-relative path. It keys on the DECLARED
@@ -1939,6 +2346,13 @@ export class RealRustAnalyzer implements ASTEngine.LanguageAnalyzer {
               // emitted as edges: a binding is not a dependency, and the same
               // binding is re-declared by every file that imports it.
               items: row.items,
+              // THE IMPORT-EVIDENCE CHANNEL THE ARBITER READS (`importsByFile`): the local names this
+              // declaration binds. `importedName` claims are verified against THIS map (built from the
+              // run's own import edges), so a lane that publishes only `items` — which the gate reads
+              // for a `module:item` spelling and rust does not use — leaves its own claims with no
+              // evidence to check. Alias-aware (`Write as W` binds `W`), wildcards excluded (no name
+              // this file can list).
+              importedBindings: row.items.filter((x) => !!x && x !== "*"),
               ...(reExports.length > 0 ? { reExports } : {}),
               // THE ARBITER'S FILE CLAIM (`FILE_CLAIM_KEY` in script/m14/incoming-rule.ts).
               // A project-relative POSIX path the project's own admitted list can CONFIRM; the
@@ -1955,6 +2369,15 @@ export class RealRustAnalyzer implements ASTEngine.LanguageAnalyzer {
               // here, which is why the list is three literals and not a pattern.
               ...(projectFile === null && rustSystemNamespaceOf(row.module) !== null
                 ? { languageNamespace: [rustSystemNamespaceOf(row.module) as string] }
+                : {}),
+              // THE PACKAGE-SCOPE CLAIM (`packageScope`), emitted only where NEITHER of the two claims
+              // above fired: the path is rooted at a crate this project's own `Cargo.toml` DECLARES, so
+              // "this import depends on that dependency" is a fact the checkout can confirm — and a
+              // crate the manifest does not name can never be claimed. Measured 2026-11-27 on the
+              // cap-400 arm: 311 of 1,830 import rows name a declared dependency (serde, anyhow, tokio,
+              // clap …), the largest remaining internal-looking class after the file/namespace claims.
+              ...(projectFile === null && rustSystemNamespaceOf(row.module) === null
+                ? this.resolutionClaimFor(row.module, row.module, ctx, n)
                 : {}),
             },
           })
@@ -2421,17 +2844,23 @@ export class RealRustAnalyzer implements ASTEngine.LanguageAnalyzer {
             // dropped (a parse-recovery shape, not a construct this lane can name).
             this.noOwner(ctx, "decorates:attribute_without_name")
           } else {
-            const BUILTIN = new Set([
-              "derive","allow","deny","warn","cfg","cfg_attr","inline","test","repr","doc",
-              "path","no_mangle","cold","deprecated","must_use","feature","macro_use","macro_export",
-              "should_panic","ignore","bench","global_allocator","windows_sdk","no_std","panic_handler",
-              "proc_macro","proc_macro_derive","proc_macro_attribute",
-            ])
+            const qualified = attrName.includes("::")
             // `#[proc_macro_attribute]` on the macro's own fn marks the APPLIED-CALLABLE ITSELF;
             // its targets are other declarations. It is published with its own kind so the
-            // candidate class is countable rather than inferred.
-            const qualified = attrName.includes("::")
-            const kind = BUILTIN.has(attrName) ? "builtin_directive" : "applied_callable_candidate"
+            // candidate class is countable rather than inferred. THE SET IS MODULE-LEVEL
+            // (`RUST_BUILTIN_ATTRIBUTES`) because the `languageNamespace` claim below states the
+            // same fact, and two copies of a language list are two rules.
+            const kind = RUST_BUILTIN_ATTRIBUTE_SET.has(attrName) ? "builtin_directive" : "applied_callable_candidate"
+            const attrClaim = this.resolutionClaimFor(attrName, qualified ? attrName : null, ctx, node, {
+              // AN ATTRIBUTE NAME IS A NAME IN SCOPE: `use tracing::instrument;` then `#[instrument]` is a
+              // binding this file states, and `use axum::debug_handler;` then `#[debug_handler]` likewise.
+              allowImportedName: true,
+              allowBuiltinAttribute: true,
+              // A BARE attribute name that is NOT a built-in directive is a DERIVE HELPER or a
+              // proc-macro crate's own name (`#[serde(rename_all = "camelCase")]`, `#[thiserror(...)]`),
+              // and the manifest is what can confirm the crate is a dependency of this checkout.
+              allowBarePackageScope: !qualified,
+            })
             ctx.relationships.push({
               source: String(declName.text),
               target: attrName,
@@ -2447,6 +2876,7 @@ export class RealRustAnalyzer implements ASTEngine.LanguageAnalyzer {
                 isQualifiedPath: qualified,
                 rustSpecific: true,
                 decoratesDeclaration: String(decorated.type),
+                ...attrClaim,
               },
             })
           }
@@ -2536,6 +2966,19 @@ export class RealRustAnalyzer implements ASTEngine.LanguageAnalyzer {
               let pathEnd = k2
               while (pathEnd + 2 < args.length && args[pathEnd + 1].text === "::" && args[pathEnd + 2].isIdent) pathEnd += 2
               const traitName = args[pathEnd].text
+              // THE WRITTEN DERIVE PATH, for the resolution claim: a qualified derive argument
+              // (`serde::Serialize`) names the CRATE it comes from, which is what a `packageScope`
+              // claim has to state, while a bare one is resolved by this file's own `use` or by the
+              // std prelude's closed derive set.
+              let derivePath = ""
+              for (let q = k2; q <= pathEnd; q++) derivePath += args[q].text
+              const deriveClaim = this.resolutionClaimFor(
+                traitName,
+                derivePath.includes("::") ? derivePath : null,
+                ctx,
+                node,
+                { allowImportedName: true, allowPrelude: true },
+              )
               // THE LINE OF THE NODE THAT NAMES THE EDGE (M59.A7) — the RIGHTMOST segment's own
               // node, carried through the collection pass. It used to be `ttMix.namedChild(k2)`,
               // i.e. an ALL-CHILDREN index passed to the NAMED-child accessor: for a qualified
@@ -2560,6 +3003,7 @@ export class RealRustAnalyzer implements ASTEngine.LanguageAnalyzer {
                     deriveComposition: true,
                     rustSpecific: true,
                     decoratesDeclaration: String(decoratedMix.type),
+                    ...deriveClaim,
                   },
                 })
               }
@@ -3059,14 +3503,22 @@ export class RealRustAnalyzer implements ASTEngine.LanguageAnalyzer {
         // Pinned wasm: trait_bounds children are direct type nodes -
         // 'trait_bound' does not exist here (grammar audit).
         if (bound && (bound.type === "type_identifier" || bound.type === "scoped_type_identifier" || bound.type === "generic_type")) {
+          const boundTarget = this.extractTraitName(bound)
           ctx.relationships.push({
             source: name,
-            target: this.extractTraitName(bound),
+            target: boundTarget,
             type: ASTEngine.RelationshipType.Extends,
             confidence: 1.0,
             // M59.A7 (#825): the supertrait's own line in the bound list.
             ...(this.nodeLine(bound) ? { line_number: this.nodeLine(bound)! } : {}),
-            metadata: { rustSpecific: true, traitBound: true },
+            metadata: {
+              rustSpecific: true,
+              traitBound: true,
+              ...this.resolutionClaimFor(boundTarget, this.writtenTypePathOf(bound), ctx, bound, {
+                allowImportedName: true,
+                allowPrelude: true,
+              }),
+            },
           })
         }
       }
@@ -3165,9 +3617,10 @@ export class RealRustAnalyzer implements ASTEngine.LanguageAnalyzer {
     ctx.symbols.push(symbol)
 
     if (traitNode && traitName) {
+      const implTarget = this.extractTraitName(traitNode)
       ctx.relationships.push({
         source: nominal ?? implName,
-        target: this.extractTraitName(traitNode),
+        target: implTarget,
         type: ASTEngine.RelationshipType.Implements,
         // INCOMING_RUST: same absent-confidence defect as `calls` — 252 of 252
         // `implements` rows on this lane's corpus carried none. 1.0: the
@@ -3176,7 +3629,14 @@ export class RealRustAnalyzer implements ASTEngine.LanguageAnalyzer {
         // M59.A7 (#825): the TRAIT reference's line — the site that names the
         // target, not the implementing type's.
         ...(this.nodeLine(traitNode) ? { line_number: this.nodeLine(traitNode)! } : {}),
-        metadata: {},
+        metadata: {
+          // THE RESOLUTION CLAIM: `impl Display for X` names a trait this file either imports, the
+          // standard library's prelude supplies, or a written path names a declared crate of.
+          ...this.resolutionClaimFor(implTarget, this.writtenTypePathOf(traitNode), ctx, traitNode, {
+            allowImportedName: true,
+            allowPrelude: true,
+          }),
+        },
       })
     }
 
@@ -3531,6 +3991,284 @@ export class RealRustAnalyzer implements ASTEngine.LanguageAnalyzer {
       cur = cur.parent
     }
     return out
+  }
+
+  /**
+  /**
+   * THE NAME of the nearest enclosing DECLARATION — the source a `references` row from inside a
+   * generic parameter list is written from. An `impl` block has no `name` field of its own, so its
+   * source is the implemented type's nominal name (exactly what `Self` resolves to), which is the
+   * identity the rest of this analyzer's impl-block edges already use.
+   */
+  private enclosingNamedItem(node: Node): string | null {
+    let cur: Node | null = node.parent
+    for (let guard = 0; cur && guard < 32; guard++) {
+      const t = cur.type
+      if (t === "impl_item") return this.implSelfTypeName(cur.childForFieldName("type"))
+      if (
+        t === "function_item" || t === "function_signature_item" || t === "struct_item" || t === "union_item" ||
+        t === "enum_item" || t === "trait_item" || t === "type_item" || t === "associated_type" ||
+        t === "const_item" || t === "static_item" || t === "mod_item"
+      ) {
+        const nm = cur.childForFieldName("name")
+        if (nm && nm.text) return nm.text
+        return null
+      }
+      cur = cur.parent
+    }
+    return null
+  }
+
+  /**
+   * THE FILES a file module (`mod x;`) may be defined by — the candidate list the `importProjectFile`
+   * claim is statted against. Rust's own arithmetic, spelled out rather than guessed:
+   *
+   *   lib.rs / main.rs / mod.rs      ->  <dir>/x.rs                  ·  <dir>/x/mod.rs
+   *   any other file (Rust 2018)     ->  <dir>/<stem>/x.rs           ·  <dir>/<stem>/x/mod.rs
+   *     …and the Rust 2015 spelling   ->  <dir>/x.rs                 ·  <dir>/x/mod.rs
+   *   inside an inline `mod a { … }` -> the same, under `<dir>[/<stem>]/a/`
+   *   `#[path = "…"] mod x;`        ->  the WRITTEN path, relative to the file's directory (the
+   *                                    Rust reference's rule for a path attribute outside an inline
+   *                                    module block), which overrides every convention above
+   *
+   * BOTH CONVENTIONS ARE LISTED because the corpus carries both, and `confirmModuleFile` answers a
+   * question about FILES: which spelling the compiler will pick does not change the fact that the
+   * project has one of them. MEASURED 2026-11-27 on the 422-file stride sample: 218 of 218 file
+   * modules resolve to an existing file under this list, 0 miss.
+   */
+  private rustModFileCandidates(modName: string, modNode: Node, filePath: string): string[] {
+    const dir = path.dirname(filePath)
+    const leaf = path.basename(filePath)
+    const isModRs = leaf === "mod.rs" || leaf === "lib.rs" || leaf === "main.rs"
+    const stem = leaf.endsWith(".rs") ? leaf.slice(0, -3) : leaf
+    const mods = this.enclosingMods(modNode)
+    const childBase = isModRs ? dir : path.join(dir, stem)
+    const mountDir = mods.length > 0 ? path.join(childBase, ...mods) : childBase
+    const attrPath = this.modPathAttribute(modNode)
+    if (attrPath !== null) {
+      // `#[path]` wins: the written file IS the module's body, whatever the convention says.
+      return [path.resolve(mods.length > 0 ? path.join(dir, ...mods) : dir, attrPath)]
+    }
+    const out: string[] = [path.join(mountDir, `${modName}.rs`), path.join(mountDir, modName, "mod.rs")]
+    if (!isModRs && mods.length === 0) {
+      out.push(path.join(dir, `${modName}.rs`), path.join(dir, modName, "mod.rs"))
+    }
+    return out
+  }
+
+  /**
+   * THE `#[path = "…"]` A `mod` ITEM CARRIES, or `null`. An outer attribute is the mod's own
+   * PREVIOUS SIBLING in this grammar, and the value is the attribute's string literal — read from the
+   * tree (the `attribute` node's argument list) rather than from the attribute's text.
+   */
+  private modPathAttribute(modNode: Node): string | null {
+    let sib: Node | null = modNode.previousSibling
+    for (let guard = 0; sib && guard < 8; guard++) {
+      const st = String(sib.type)
+      if (st === "line_comment" || st === "block_comment") { sib = sib.previousSibling; continue }
+      if (st !== "attribute_item") return null
+      const attr = sib.namedChild(0)
+      const nameNode = attr ? (attr.childForFieldName?.("path") ?? attr.namedChild(0)) : null
+      if (nameNode && String(nameNode.text) === "path") {
+        const tt = attr ? (attr.childForFieldName?.("arguments") ?? attr.namedChild(1)) : null
+        if (tt) {
+          for (let k = 0; k < tt.namedChildCount; k++) {
+            const c = tt.namedChild(k)
+            if (c && c.type === "string_literal") {
+              const raw = c.text
+              return raw.length >= 2 ? raw.slice(1, -1) : raw
+            }
+          }
+        }
+      }
+      sib = sib.previousSibling
+    }
+    return null
+  }
+
+  /**
+   * THE SCOPE KEY a `use` binding and a read share: the enclosing inline-module path, outermost
+   * first, joined with `::`; `""` is file (crate-root) scope.
+   */
+  private scopeKeyOf(node: Node): string {
+    const mods = this.enclosingMods(node)
+    return mods.length === 0 ? "" : mods.join("::")
+  }
+
+  /**
+   * THE SCOPE-BOUND `use` MAP — scope key -> (bound name -> the module PATH the `use` names).
+   *
+   * WHAT IT IS FOR: `metadata.importedName` ("this target is a NAME this file's own `use` brings into
+   * scope, from `specifier`"). For Rust that is the honest terminal state of a bare name whose
+   * declaration lives outside the run — a crate dependency or `std` — because the FILE states the
+   * binding itself. It is the same claim python, dart, cpp and the JS lanes use, verified by the
+   * arbiter from the run's own import evidence, and it never raises `resolved`.
+   *
+   * TWO EXCLUSIONS, BOTH OF THEM THE LANGUAGE'S RULES RATHER THAN CONVENIENCE:
+   *   · a FUNCTION-LOCAL `use` binds inside that function and nothing outside it, so it is not
+   *     recorded — a module-scope read of the same spelling is a different name;
+   *   · the wildcard item `*` binds no name this file can list (`use foo::*` — the names arrive at
+   *     compile time), so it contributes nothing and a claim is never built from it.
+   * A `use …::self` leaf binds the module's own name (`use std::io::{self}` binds `io`), which
+   * `rustImportRows` already spells as the item, so it is recorded like any other binding.
+   */
+  private collectUseBindings(rootNode: Node, out: Map<string, Map<string, string>>): void {
+    const walk: Node[] = [rootNode]
+    while (walk.length > 0) {
+      const n = walk.pop()!
+      if (n.type === "use_declaration") {
+        // Function-local `use` (stopping the climb at the enclosing module): binds in the function.
+        if (!this.hasAncestor(n, "function_item", ["mod_item", "impl_item", "trait_item"])) {
+          const key = this.scopeKeyOf(n)
+          for (const row of this.rustImportRows(n)) {
+            if (!row.module) continue
+            let scope = out.get(key)
+            if (!scope) out.set(key, (scope = new Map()))
+            for (const item of row.items) {
+              if (!item || item === "*" || item.length === 0) continue
+              if (!scope.has(item)) scope.set(item, row.module)
+            }
+          }
+        }
+        continue
+      }
+      for (let i = n.namedChildCount - 1; i >= 0; i--) {
+        const c = n.namedChild(i)
+        if (c) walk.push(c)
+      }
+    }
+  }
+
+  /**
+   * THE WRITTEN PATH a type leaf was spelled with — `std::fmt::Display` for the `Display` leaf of a
+   * `scoped_type_identifier`, `serde_json::Value` for a qualified `Value`, and `null` for a bare
+   * `Value`. Only PATH-wrapper nodes are climbed: a generic ARGUMENT list (`Vec<Foo>`) is not the
+   * path of its own arguments, and a reference/pointer/tuple wrapper is syntax around the type, not
+   * a path.
+   *
+   * WHY IT MATTERS: a `references`/`implements`/`extends` target is the LEAF (the family's
+   * leaf-target contract), while the evidence for WHERE that leaf comes from is the path the author
+   * wrote. Climbing it is what lets a `packageScope` claim name the crate (`anyhow::Error` -> the
+   * `anyhow` dependency) without respelling the target.
+   */
+  private writtenTypePathOf(leaf: Node): string | null {
+    let top: Node | null = null
+    let cur: Node | null = leaf.parent
+    for (let guard = 0; cur && guard < 8; guard++) {
+      const t = cur.type
+      if (t === "scoped_type_identifier" || t === "scoped_identifier" || t === "qualified_type") {
+        top = cur
+        cur = cur.parent
+        continue
+      }
+      break
+    }
+    if (!top) return null
+    const text = top.text
+    return text.includes("::") ? text : null
+  }
+
+  /**
+   * IS THIS CRATE ROOT NAME A MODULE OF THE PROJECT ITSELF? `use foo::Bar` is resolved under Rust's
+   * uniform paths against a CRATE or against a top-level MODULE the crate declares, so the claim
+   * `packageScope = {package: "foo"}` is only true when `foo` is a dependency rather than a module of
+   * this crate. The test is the module-file rule the import claims already use: a `<crate src root>/foo.rs`
+   * or `<crate src root>/foo/mod.rs` makes `foo` LOCAL.
+   */
+  private isLocalModuleRoot(root: string, ctx: RustContext): boolean {
+    if (ctx.crateSourceRoot.length === 0 || root.length === 0) return false
+    const stem = path.join(ctx.crateSourceRoot, root)
+    return isFile(stem + ".rs") || isFile(path.join(stem, "mod.rs"))
+  }
+
+  /**
+   * THE RESOLUTION CLAIM for one edge — the last review's answer to the wall, built from evidence a
+   * ONE-FILE analyzer actually holds, in priority order. Every branch states a fact about THIS FILE
+   * or about the CHECKOUT's own manifest; none renames a target and none invents a declaration.
+   *
+   *   1. `importedName` — the target is a name this file's own `use` binds IN THIS SCOPE. The
+   *      strongest available statement for a bare name: the source text says where it comes from.
+   *      The arbiter verifies it against the run's own import evidence and it NEVER raises
+   *      `resolved`; it also never displaces a name-model answer (read only where the project
+   *      declares nothing under that name), so an internal cross-file name keeps its chance to
+   *      resolve.
+   *   2. `packageScope` — the written path's ROOT is a dependency the file's governing `Cargo.toml`
+   *      declares. A statement about the CHECKOUT, verified by the arbiter against the same manifest
+   *      (`Cargo.toml` `[dependencies]`/`[dev-dependencies]`/`[build-dependencies]`). Refused for
+   *      `crate`/`self`/`super` (relative anchors), `std`/`core`/`alloc` (the namespace claim's
+   *      business), a WORKSPACE-MEMBER crate (a crate of this project, which is internal), and a
+   *      top-level LOCAL module of the same name (uniform paths make the module the dependency).
+   *   3. `languageNamespace` — the target is one of the LANGUAGE's own built-in attributes or
+   *      standard-library prelude names, from a CLOSED documented list (`RUST_BUILTIN_ATTRIBUTES` /
+   *      `RUST_PRELUDE_NAMES`). Emitted with `languageNamespacePolicy: "strict-absent"` so a project
+   *      that declares its own `test`/`Vec`/`Debug` keeps its declaration's resolution.
+   *
+   * Returns `{}` when no branch applies — a claim nobody can check is worse than an unresolved row,
+   * which is why the std-rooted qualified spellings (`std::fmt::Display`) are left alone: their
+   * target is a LEAF, and a namespace claim on a leaf cannot be verified by the list.
+   */
+  private resolutionClaimFor(
+    target: string,
+    pathSpelling: string | null,
+    ctx: RustContext,
+    node: Node,
+    opts: {
+      allowImportedName?: boolean
+      allowPrelude?: boolean
+      allowBuiltinAttribute?: boolean
+      /**
+       * LET A BARE NAME BE TESTED AGAINST THE MANIFEST. A bare attribute name (`#[serde(rename)]`) IS
+       * the derive-helper crate's name, so the project's manifest is the only evidence class that can
+       * speak for it. A bare CALL or TYPE name is not a crate (`clone` names a method), so every other
+       * site leaves this off and only path-shaped spellings reach the manifest branch.
+       */
+      allowBarePackageScope?: boolean
+    } = {},
+  ): Record<string, unknown> {
+    if (!target) return {}
+    const bare = isIdentifierAscii(target)
+    // (1) THE FILE'S OWN `use` BINDING.
+    if (bare && opts.allowImportedName === true) {
+      const scope = ctx.useBindings.get(this.scopeKeyOf(node))
+      const specifier = scope?.get(target)
+      if (specifier !== undefined && specifier.length > 0) {
+        return { importedName: { specifier, name: target } }
+      }
+    }
+    // (2) THE PROJECT'S OWN MANIFEST.
+    const manifestCandidate = opts.allowBarePackageScope === true && bare ? target : null
+    const spelling = pathSpelling !== null && pathSpelling.length > 0 ? pathSpelling : manifestCandidate
+    if (spelling !== null) {
+      const root = pathRootOf(spelling)
+      if (
+        root.length > 0 &&
+        root !== "crate" && root !== "self" && root !== "super" &&
+        !RUST_SYSTEM_NAMESPACES.includes(root as (typeof RUST_SYSTEM_NAMESPACES)[number]) &&
+        !ctx.internalCrateNames.has(root) &&
+        !this.isLocalModuleRoot(root, ctx)
+      ) {
+        const manifestSpelling = ctx.cargoDependencyNames.get(root)
+        if (manifestSpelling !== undefined) {
+          return { packageScope: { package: manifestSpelling, name: target } }
+        }
+      }
+    }
+    // (3) THE LANGUAGE'S CLOSED SETS.
+    if (bare && opts.allowBuiltinAttribute === true && RUST_BUILTIN_ATTRIBUTE_SET.has(target)) {
+      return {
+        languageNamespace: [target],
+        languageNamespacePolicy: "strict-absent",
+        languageClaimSet: "rust-builtin-attribute",
+      }
+    }
+    if (bare && opts.allowPrelude === true && RUST_PRELUDE_NAME_SET.has(target)) {
+      return {
+        languageNamespace: [target],
+        languageNamespacePolicy: "strict-absent",
+        languageClaimSet: "rust-std-prelude",
+      }
+    }
+    return {}
   }
 
   /** R1: identifiers bound by one PATTERN subtree. In DECLARATION
@@ -3915,6 +4653,10 @@ export class RealRustAnalyzer implements ASTEngine.LanguageAnalyzer {
         relationshipType: "identifier_usage",
         nodeType: node.type,
         ...(inMacroArgument ? { macroArgument: true, reasonCode: "unexpanded-macro-argument" } : {}),
+        // A BARE VALUE READ that resolves through a `use` (`use std::env; env::var(..)` binds `env`,
+        // and `use super::CONST; CONST`) is a name this file brings into scope — the same claim the
+        // call surface makes, from the same scope-keyed evidence.
+        ...this.resolutionClaimFor(name, null, ctx, node, { allowImportedName: true }),
       },
     })
     if (inMacroArgument) ctx.macroArgumentReads++
@@ -4359,6 +5101,27 @@ export class RealRustAnalyzer implements ASTEngine.LanguageAnalyzer {
     if (!source) { this.noOwner(ctx, "calls:call_expression"); return }
 
     const metadata: Record<string, any> = { qualified }
+    // THE RESOLUTION CLAIM for a call.
+    //
+    // A BARE callee can be a name this file's own `use` binds (`use anyhow::bail; bail!()`,
+    // `use std::fs::read_to_string; read_to_string(p)`) — the `importedName` claim says exactly that.
+    // A PATH-QUALIFIED callee (`serde_json::to_string`, `regex::Regex::new`) names the crate it comes
+    // from, which is what a `packageScope` claim states, verified against the checkout's Cargo.toml.
+    // A METHOD call (`self.repository.find`, `v.clone`) has NO path and no stateable origin — its
+    // `qualified` is the receiver EXPRESSION, which is not evidence about any crate — so it carries no
+    // claim: the honest terminal state of a method whose receiver type a one-file analyzer cannot know.
+    const calleePath = functionNode.type === "identifier"
+      ? null
+      : (qualified.includes("::") ? qualified : null)
+    Object.assign(
+      metadata,
+      this.resolutionClaimFor(target, calleePath, ctx, node, {
+        // ONLY A BARE CALLEE can be a name this file's `use` binds, or a prelude FUNCTION (`drop(x)`,
+        // `panic!(..)` as a call); a METHOD call's leaf is a member, not a scope name.
+        allowImportedName: functionNode.type === "identifier",
+        allowPrelude: functionNode.type === "identifier",
+      }),
+    )
     // Awaited call sites carry the isAwait marker on the canonical edge
     // (one edge per call site — the await branch records, it does not emit).
     if (ctx.awaitedCalls.has(node.startIndex)) {
@@ -4707,6 +5470,17 @@ export class RealRustAnalyzer implements ASTEngine.LanguageAnalyzer {
     if (!source) { this.noOwner(ctx, "calls:macro_invocation"); return }
 
     const metadata: Record<string, any> = { macroInvocation: true }
+    // THE RESOLUTION CLAIM for a macro invocation. `println!`/`format!`/`vec!`/`assert!` are PRELUDE
+    // MACROS — the language puts them in every file's scope, so the prelude's closed list is the honest
+    // terminal state; `serde_json::json!` names a crate (a manifest question); `bail!`/`anyhow!` are
+    // names this file's own `use` binds.
+    Object.assign(
+      metadata,
+      this.resolutionClaimFor(macroName, macroName.includes("::") ? macroNode.text : null, ctx, node, {
+        allowImportedName: true,
+        allowPrelude: true,
+      }),
+    )
     // Awaited macros (foo!().await) carry isAwait on the single macro edge.
     if (ctx.awaitedCalls.has(node.startIndex)) {
       metadata.rustSpecific = true

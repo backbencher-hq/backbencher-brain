@@ -1,10 +1,10 @@
 {
   "population": 400,
-  "claimsTotal": 886,
-  "claimVerified": 878,
+  "claimsTotal": 1141,
+  "claimVerified": 932,
   "claimRefuted": 0,
-  "namespaceClaims": 234,
-  "namespaceVerified": 234,
+  "namespaceClaims": 239,
+  "namespaceVerified": 239,
   "namespaceRefuted": 0,
   "rows": [
     {
@@ -495,6 +495,13 @@
       "line": 1,
       "target": "cargo::workspace",
       "claim": "src/workspace/mod.rs",
+      "repo": "cargo"
+    },
+    {
+      "file": "crates/resolver-tests/tests/pubgrub.rs",
+      "line": 4,
+      "target": "resolver_tests::helpers",
+      "claim": "crates/resolver-tests/src/helpers.rs",
       "repo": "cargo"
     },
     {
@@ -1605,6 +1612,13 @@
     },
     {
       "file": "src/ops/registry/cargo_info/view.rs",
+      "line": 9,
+      "target": "crate::workspace::dependency",
+      "claim": "src/workspace/dependency.rs",
+      "repo": "cargo"
+    },
+    {
+      "file": "src/ops/registry/cargo_info/view.rs",
       "line": 6,
       "target": "crate",
       "claim": "src/lib.rs",
@@ -2263,6 +2277,13 @@
     },
     {
       "file": "src/workspace/source_id.rs",
+      "line": 805,
+      "target": "crate::util",
+      "claim": "src/util/mod.rs",
+      "repo": "cargo"
+    },
+    {
+      "file": "src/workspace/source_id.rs",
       "line": 806,
       "target": "crate::util::hex",
       "claim": "src/util/hex.rs",
@@ -2343,6 +2364,13 @@
       "line": 26,
       "target": "cargo_util_terminal",
       "claim": "crates/cargo-util-terminal/src/lib.rs",
+      "repo": "cargo"
+    },
+    {
+      "file": "tests/testsuite/build.rs",
+      "line": 2702,
+      "target": "cargo_test_support::paths",
+      "claim": "crates/cargo-test-support/src/paths.rs",
       "repo": "cargo"
     },
     {
@@ -3187,6 +3215,13 @@
     },
     {
       "file": "tests/testsuite/feature_unification.rs",
+      "line": 9,
+      "target": "cargo_test_support::registry",
+      "claim": "crates/cargo-test-support/src/registry.rs",
+      "repo": "cargo"
+    },
+    {
+      "file": "tests/testsuite/feature_unification.rs",
       "line": 5,
       "target": "cargo_test_support",
       "claim": "crates/cargo-test-support/src/lib.rs",
@@ -3550,10 +3585,38 @@
       "repo": "hasura-engine"
     },
     {
+      "file": "v3/crates/custom-connector/src/collections/countries.rs",
+      "line": 8,
+      "target": "crate::state",
+      "claim": "v3/crates/custom-connector/src/state.rs",
+      "repo": "hasura-engine"
+    },
+    {
+      "file": "v3/crates/custom-connector/src/functions/actor_names_by_movie.rs",
+      "line": 7,
+      "target": "crate::arguments",
+      "claim": "v3/crates/custom-connector/src/arguments.rs",
+      "repo": "hasura-engine"
+    },
+    {
       "file": "v3/crates/custom-connector/src/functions/actor_names_by_movie.rs",
       "line": 8,
       "target": "crate::query",
       "claim": "v3/crates/custom-connector/src/query.rs",
+      "repo": "hasura-engine"
+    },
+    {
+      "file": "v3/crates/custom-connector/src/functions/actor_names_by_movie.rs",
+      "line": 9,
+      "target": "crate::state",
+      "claim": "v3/crates/custom-connector/src/state.rs",
+      "repo": "hasura-engine"
+    },
+    {
+      "file": "v3/crates/custom-connector/src/functions/get_actors_by_bool_exp.rs",
+      "line": 7,
+      "target": "crate::arguments",
+      "claim": "v3/crates/custom-connector/src/arguments.rs",
       "repo": "hasura-engine"
     },
     {
@@ -3564,10 +3627,45 @@
       "repo": "hasura-engine"
     },
     {
+      "file": "v3/crates/custom-connector/src/functions/get_actors_by_bool_exp.rs",
+      "line": 9,
+      "target": "crate::state",
+      "claim": "v3/crates/custom-connector/src/state.rs",
+      "repo": "hasura-engine"
+    },
+    {
+      "file": "v3/crates/custom-connector/src/functions/get_institutions_by_institution_query.rs",
+      "line": 7,
+      "target": "crate::arguments",
+      "claim": "v3/crates/custom-connector/src/arguments.rs",
+      "repo": "hasura-engine"
+    },
+    {
+      "file": "v3/crates/custom-connector/src/functions/get_institutions_by_institution_query.rs",
+      "line": 8,
+      "target": "crate::collections::institutions",
+      "claim": "v3/crates/custom-connector/src/collections/institutions.rs",
+      "repo": "hasura-engine"
+    },
+    {
       "file": "v3/crates/custom-connector/src/functions/get_institutions_by_institution_query.rs",
       "line": 9,
       "target": "crate::query",
       "claim": "v3/crates/custom-connector/src/query.rs",
+      "repo": "hasura-engine"
+    },
+    {
+      "file": "v3/crates/custom-connector/src/functions/get_institutions_by_institution_query.rs",
+      "line": 10,
+      "target": "crate::state",
+      "claim": "v3/crates/custom-connector/src/state.rs",
+      "repo": "hasura-engine"
+    },
+    {
+      "file": "v3/crates/custom-connector/src/procedures/login.rs",
+      "line": 7,
+      "target": "crate::arguments",
+      "claim": "v3/crates/custom-connector/src/arguments.rs",
       "repo": "hasura-engine"
     },
     {
@@ -3578,10 +3676,38 @@
       "repo": "hasura-engine"
     },
     {
+      "file": "v3/crates/custom-connector/src/procedures/login.rs",
+      "line": 9,
+      "target": "crate::types::login",
+      "claim": "v3/crates/custom-connector/src/types/login.rs",
+      "repo": "hasura-engine"
+    },
+    {
+      "file": "v3/crates/custom-connector/src/procedures/upsert_actor.rs",
+      "line": 7,
+      "target": "crate::arguments",
+      "claim": "v3/crates/custom-connector/src/arguments.rs",
+      "repo": "hasura-engine"
+    },
+    {
+      "file": "v3/crates/custom-connector/src/procedures/upsert_actor.rs",
+      "line": 8,
+      "target": "crate::query",
+      "claim": "v3/crates/custom-connector/src/query.rs",
+      "repo": "hasura-engine"
+    },
+    {
       "file": "v3/crates/custom-connector/src/procedures/upsert_actor.rs",
       "line": 9,
       "target": "crate::state",
       "claim": "v3/crates/custom-connector/src/state.rs",
+      "repo": "hasura-engine"
+    },
+    {
+      "file": "v3/crates/custom-connector/src/types/actor.rs",
+      "line": 7,
+      "target": "crate::arguments",
+      "claim": "v3/crates/custom-connector/src/arguments.rs",
       "repo": "hasura-engine"
     },
     {
@@ -3729,6 +3855,20 @@
       "line": 23,
       "target": "super::types",
       "claim": "v3/crates/engine/src/types.rs",
+      "repo": "hasura-engine"
+    },
+    {
+      "file": "v3/crates/engine/src/middleware.rs",
+      "line": 34,
+      "target": "tracing_util",
+      "claim": "v3/crates/utils/tracing-util/src/lib.rs",
+      "repo": "hasura-engine"
+    },
+    {
+      "file": "v3/crates/engine/src/middleware.rs",
+      "line": 136,
+      "target": "tracing_util",
+      "claim": "v3/crates/utils/tracing-util/src/lib.rs",
       "repo": "hasura-engine"
     },
     {
@@ -4237,6 +4377,27 @@
     },
     {
       "file": "v3/crates/graphql/lang-graphql/src/generate_sdl.rs",
+      "line": 43,
+      "target": "crate::ast::value",
+      "claim": "v3/crates/graphql/lang-graphql/src/ast/value.rs",
+      "repo": "hasura-engine"
+    },
+    {
+      "file": "v3/crates/graphql/lang-graphql/src/generate_sdl.rs",
+      "line": 43,
+      "target": "crate::ast",
+      "claim": "v3/crates/graphql/lang-graphql/src/ast.rs",
+      "repo": "hasura-engine"
+    },
+    {
+      "file": "v3/crates/graphql/lang-graphql/src/generate_sdl.rs",
+      "line": 44,
+      "target": "crate::schema",
+      "claim": "v3/crates/graphql/lang-graphql/src/schema.rs",
+      "repo": "hasura-engine"
+    },
+    {
+      "file": "v3/crates/graphql/lang-graphql/src/generate_sdl.rs",
       "line": 42,
       "target": "crate",
       "claim": "v3/crates/graphql/lang-graphql/src/lib.rs",
@@ -4254,6 +4415,34 @@
       "line": 1,
       "target": "super::Parser",
       "claim": "v3/crates/graphql/lang-graphql/src/parser.rs",
+      "repo": "hasura-engine"
+    },
+    {
+      "file": "v3/crates/graphql/lang-graphql/src/parser/selection_set.rs",
+      "line": 4,
+      "target": "crate::ast::common",
+      "claim": "v3/crates/graphql/lang-graphql/src/ast/common.rs",
+      "repo": "hasura-engine"
+    },
+    {
+      "file": "v3/crates/graphql/lang-graphql/src/parser/selection_set.rs",
+      "line": 5,
+      "target": "crate::ast::executable",
+      "claim": "v3/crates/graphql/lang-graphql/src/ast/executable.rs",
+      "repo": "hasura-engine"
+    },
+    {
+      "file": "v3/crates/graphql/lang-graphql/src/parser/selection_set.rs",
+      "line": 9,
+      "target": "crate::ast::spanning",
+      "claim": "v3/crates/graphql/lang-graphql/src/ast/spanning.rs",
+      "repo": "hasura-engine"
+    },
+    {
+      "file": "v3/crates/graphql/lang-graphql/src/parser/selection_set.rs",
+      "line": 3,
+      "target": "crate::ast",
+      "claim": "v3/crates/graphql/lang-graphql/src/ast.rs",
       "repo": "hasura-engine"
     },
     {
@@ -4335,6 +4524,13 @@
     },
     {
       "file": "v3/crates/graphql/schema/src/aggregates.rs",
+      "line": 7,
+      "target": "lang_graphql::ast::common",
+      "claim": "v3/crates/graphql/lang-graphql/src/ast/common.rs",
+      "repo": "hasura-engine"
+    },
+    {
+      "file": "v3/crates/graphql/schema/src/aggregates.rs",
       "line": 6,
       "target": "lang_graphql",
       "claim": "v3/crates/graphql/lang-graphql/src/lib.rs",
@@ -4349,9 +4545,30 @@
     },
     {
       "file": "v3/crates/graphql/schema/src/aggregates.rs",
+      "line": 15,
+      "target": "open_dds::aggregates",
+      "claim": "v3/crates/open-dds/src/aggregates.rs",
+      "repo": "hasura-engine"
+    },
+    {
+      "file": "v3/crates/graphql/schema/src/aggregates.rs",
+      "line": 16,
+      "target": "open_dds::types",
+      "claim": "v3/crates/open-dds/src/types.rs",
+      "repo": "hasura-engine"
+    },
+    {
+      "file": "v3/crates/graphql/schema/src/aggregates.rs",
       "line": 14,
       "target": "open_dds",
       "claim": "v3/crates/open-dds/src/lib.rs",
+      "repo": "hasura-engine"
+    },
+    {
+      "file": "v3/crates/graphql/schema/src/aggregates.rs",
+      "line": 21,
+      "target": "crate::types",
+      "claim": "v3/crates/graphql/schema/src/types.rs",
       "repo": "hasura-engine"
     },
     {
@@ -4366,6 +4583,20 @@
       "line": 1,
       "target": "lang_graphql::ast",
       "claim": "v3/crates/graphql/lang-graphql/src/ast.rs",
+      "repo": "hasura-engine"
+    },
+    {
+      "file": "v3/crates/graphql/schema/src/model_arguments.rs",
+      "line": 6,
+      "target": "crate::types::input_type",
+      "claim": "v3/crates/graphql/schema/src/types/input_type.rs",
+      "repo": "hasura-engine"
+    },
+    {
+      "file": "v3/crates/graphql/schema/src/model_arguments.rs",
+      "line": 5,
+      "target": "crate::types",
+      "claim": "v3/crates/graphql/schema/src/types.rs",
       "repo": "hasura-engine"
     },
     {
@@ -4454,6 +4685,13 @@
     },
     {
       "file": "v3/crates/graphql/schema/src/relay.rs",
+      "line": 9,
+      "target": "crate::types::output_type",
+      "claim": "v3/crates/graphql/schema/src/types/output_type.rs",
+      "repo": "hasura-engine"
+    },
+    {
+      "file": "v3/crates/graphql/schema/src/relay.rs",
       "line": 7,
       "target": "crate::types",
       "claim": "v3/crates/graphql/schema/src/types.rs",
@@ -4468,9 +4706,30 @@
     },
     {
       "file": "v3/crates/graphql/schema/src/types/output_type/relationship.rs",
+      "line": 2,
+      "target": "open_dds::commands",
+      "claim": "v3/crates/open-dds/src/commands.rs",
+      "repo": "hasura-engine"
+    },
+    {
+      "file": "v3/crates/graphql/schema/src/types/output_type/relationship.rs",
       "line": 3,
       "target": "open_dds::models",
       "claim": "v3/crates/open-dds/src/models.rs",
+      "repo": "hasura-engine"
+    },
+    {
+      "file": "v3/crates/graphql/schema/src/types/output_type/relationship.rs",
+      "line": 4,
+      "target": "open_dds::relationships",
+      "claim": "v3/crates/open-dds/src/relationships.rs",
+      "repo": "hasura-engine"
+    },
+    {
+      "file": "v3/crates/graphql/schema/src/types/output_type/relationship.rs",
+      "line": 5,
+      "target": "open_dds::types",
+      "claim": "v3/crates/open-dds/src/types.rs",
       "repo": "hasura-engine"
     },
     {
@@ -4580,6 +4839,20 @@
     },
     {
       "file": "v3/crates/metadata-resolve/src/stages/aggregate_boolean_expressions/mod.rs",
+      "line": 6,
+      "target": "super::aggregates",
+      "claim": "v3/crates/metadata-resolve/src/stages/aggregates/mod.rs",
+      "repo": "hasura-engine"
+    },
+    {
+      "file": "v3/crates/metadata-resolve/src/stages/aggregate_boolean_expressions/mod.rs",
+      "line": 8,
+      "target": "super::scalar_boolean_expressions",
+      "claim": "v3/crates/metadata-resolve/src/stages/scalar_boolean_expressions/mod.rs",
+      "repo": "hasura-engine"
+    },
+    {
+      "file": "v3/crates/metadata-resolve/src/stages/aggregate_boolean_expressions/mod.rs",
       "line": 9,
       "target": "super::scalar_types",
       "claim": "v3/crates/metadata-resolve/src/stages/scalar_types/mod.rs",
@@ -4643,9 +4916,23 @@
     },
     {
       "file": "v3/crates/metadata-resolve/src/stages/aggregate_boolean_expressions/mod.rs",
+      "line": 21,
+      "target": "open_dds::boolean_expression",
+      "claim": "v3/crates/open-dds/src/boolean_expression.rs",
+      "repo": "hasura-engine"
+    },
+    {
+      "file": "v3/crates/metadata-resolve/src/stages/aggregate_boolean_expressions/mod.rs",
       "line": 24,
       "target": "open_dds::identifier",
       "claim": "v3/crates/open-dds/src/identifier.rs",
+      "repo": "hasura-engine"
+    },
+    {
+      "file": "v3/crates/metadata-resolve/src/stages/aggregate_boolean_expressions/mod.rs",
+      "line": 25,
+      "target": "open_dds::types",
+      "claim": "v3/crates/open-dds/src/types.rs",
       "repo": "hasura-engine"
     },
     {
@@ -5077,6 +5364,13 @@
     },
     {
       "file": "v3/crates/metadata-resolve/src/stages/models/mod.rs",
+      "line": 29,
+      "target": "open_dds::types",
+      "claim": "v3/crates/open-dds/src/types.rs",
+      "repo": "hasura-engine"
+    },
+    {
+      "file": "v3/crates/metadata-resolve/src/stages/models/mod.rs",
       "line": 25,
       "target": "open_dds",
       "claim": "v3/crates/open-dds/src/lib.rs",
@@ -5161,6 +5455,20 @@
     },
     {
       "file": "v3/crates/metadata-resolve/src/stages/object_types/error.rs",
+      "line": 3,
+      "target": "open_dds::data_connector",
+      "claim": "v3/crates/open-dds/src/data_connector.rs",
+      "repo": "hasura-engine"
+    },
+    {
+      "file": "v3/crates/metadata-resolve/src/stages/object_types/error.rs",
+      "line": 4,
+      "target": "open_dds::types",
+      "claim": "v3/crates/open-dds/src/types.rs",
+      "repo": "hasura-engine"
+    },
+    {
+      "file": "v3/crates/metadata-resolve/src/stages/object_types/error.rs",
       "line": 1,
       "target": "open_dds",
       "claim": "v3/crates/open-dds/src/lib.rs",
@@ -5178,6 +5486,13 @@
       "line": 8,
       "target": "crate::types::subgraph",
       "claim": "v3/crates/metadata-resolve/src/types/subgraph.rs",
+      "repo": "hasura-engine"
+    },
+    {
+      "file": "v3/crates/metadata-resolve/src/stages/object_types/error.rs",
+      "line": 10,
+      "target": "crate::stages",
+      "claim": "v3/crates/metadata-resolve/src/stages/mod.rs",
       "repo": "hasura-engine"
     },
     {
@@ -5210,6 +5525,13 @@
     },
     {
       "file": "v3/crates/metadata-resolve/src/stages/order_by_expressions/types.rs",
+      "line": 4,
+      "target": "open_dds::models",
+      "claim": "v3/crates/open-dds/src/models.rs",
+      "repo": "hasura-engine"
+    },
+    {
+      "file": "v3/crates/metadata-resolve/src/stages/order_by_expressions/types.rs",
       "line": 5,
       "target": "open_dds::order_by_expression",
       "claim": "v3/crates/open-dds/src/order_by_expression.rs",
@@ -5220,6 +5542,13 @@
       "line": 6,
       "target": "open_dds::relationships",
       "claim": "v3/crates/open-dds/src/relationships.rs",
+      "repo": "hasura-engine"
+    },
+    {
+      "file": "v3/crates/metadata-resolve/src/stages/order_by_expressions/types.rs",
+      "line": 7,
+      "target": "open_dds::types",
+      "claim": "v3/crates/open-dds/src/types.rs",
       "repo": "hasura-engine"
     },
     {
@@ -5406,6 +5735,13 @@
     },
     {
       "file": "v3/crates/metadata-resolve/src/types/warning.rs",
+      "line": 6,
+      "target": "crate::stages",
+      "claim": "v3/crates/metadata-resolve/src/stages/mod.rs",
+      "repo": "hasura-engine"
+    },
+    {
+      "file": "v3/crates/metadata-resolve/src/types/warning.rs",
       "line": 4,
       "target": "crate",
       "claim": "v3/crates/metadata-resolve/src/lib.rs",
@@ -5423,6 +5759,13 @@
       "line": 1,
       "target": "opendds_derive",
       "claim": "v3/crates/utils/opendds-derive/src/lib.rs",
+      "repo": "hasura-engine"
+    },
+    {
+      "file": "v3/crates/open-dds/src/authorization.rs",
+      "line": 6,
+      "target": "crate::permissions",
+      "claim": "v3/crates/open-dds/src/permissions.rs",
       "repo": "hasura-engine"
     },
     {
@@ -5462,6 +5805,13 @@
     },
     {
       "file": "v3/crates/open-dds/src/plugins.rs",
+      "line": 6,
+      "target": "crate::data_connector",
+      "claim": "v3/crates/open-dds/src/data_connector.rs",
+      "repo": "hasura-engine"
+    },
+    {
+      "file": "v3/crates/open-dds/src/plugins.rs",
       "line": 4,
       "target": "crate",
       "claim": "v3/crates/open-dds/src/lib.rs",
@@ -5472,6 +5822,13 @@
       "line": 1,
       "target": "crate::NdcFieldAlias",
       "claim": "v3/crates/plan-types/src/lib.rs",
+      "repo": "hasura-engine"
+    },
+    {
+      "file": "v3/crates/plan-types/src/execution_plan/aggregates.rs",
+      "line": 5,
+      "target": "open_dds::aggregates",
+      "claim": "v3/crates/open-dds/src/aggregates.rs",
       "repo": "hasura-engine"
     },
     {
@@ -5549,6 +5906,13 @@
       "line": 7,
       "target": "open_dds::session_variables",
       "claim": "v3/crates/open-dds/src/session_variables.rs",
+      "repo": "hasura-engine"
+    },
+    {
+      "file": "v3/crates/plan/src/error.rs",
+      "line": 8,
+      "target": "open_dds::types",
+      "claim": "v3/crates/open-dds/src/types.rs",
       "repo": "hasura-engine"
     },
     {
@@ -5668,6 +6032,13 @@
       "line": 4,
       "target": "crate",
       "claim": "v3/crates/plan/src/lib.rs",
+      "repo": "hasura-engine"
+    },
+    {
+      "file": "v3/crates/plan/src/query/model.rs",
+      "line": 8,
+      "target": "open_dds::aggregates",
+      "claim": "v3/crates/open-dds/src/aggregates.rs",
       "repo": "hasura-engine"
     },
     {
@@ -6116,6 +6487,13 @@
       "line": 13,
       "target": "crate::logging",
       "claim": "crates/lsp/src/logging.rs",
+      "repo": "r-air"
+    },
+    {
+      "file": "crates/lsp/src/settings_vsc.rs",
+      "line": 14,
+      "target": "crate::settings",
+      "claim": "crates/lsp/src/settings.rs",
       "repo": "r-air"
     },
     {
@@ -7281,6 +7659,15 @@
       "repo": "cargo"
     },
     {
+      "file": "tests/testsuite/build.rs",
+      "line": 2729,
+      "target": "std::os::unix::prelude",
+      "roots": [
+        "std"
+      ],
+      "repo": "cargo"
+    },
+    {
       "file": "tests/testsuite/cargo_command.rs",
       "line": 5,
       "target": "std::io",
@@ -7455,6 +7842,33 @@
       "file": "tests/testsuite/utils/cross_compile.rs",
       "line": 15,
       "target": "std::fmt",
+      "roots": [
+        "std"
+      ],
+      "repo": "cargo"
+    },
+    {
+      "file": "tests/testsuite/utils/cross_compile.rs",
+      "line": 17,
+      "target": "std::process",
+      "roots": [
+        "std"
+      ],
+      "repo": "cargo"
+    },
+    {
+      "file": "tests/testsuite/utils/cross_compile.rs",
+      "line": 20,
+      "target": "std::sync::atomic",
+      "roots": [
+        "std"
+      ],
+      "repo": "cargo"
+    },
+    {
+      "file": "tests/testsuite/utils/cross_compile.rs",
+      "line": 18,
+      "target": "std::sync",
       "roots": [
         "std"
       ],
@@ -7671,6 +8085,15 @@
       "file": "v3/crates/engine/tests/common.rs",
       "line": 15,
       "target": "std::sync",
+      "roots": [
+        "std"
+      ],
+      "repo": "hasura-engine"
+    },
+    {
+      "file": "v3/crates/engine/tests/common.rs",
+      "line": 18,
+      "target": "std::fs",
       "roots": [
         "std"
       ],
