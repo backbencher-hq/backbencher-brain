@@ -1,0 +1,43 @@
+{
+  "fixtureId": "c/reason-code-and-identical-rows-1006",
+  "language": "c",
+  "authoredBeforeAnalyzerRun": false,
+  "rationale": "TWO PAYLOAD CONTRACTS THE LANE WAS BREAKING, both measured before the fix.\\n\\n(1) THE REASON CODE MUST BE TRUE. `references` carried `type-position-declaration-outside-this-file` for types the SAME FILE declares — 344 rows over 60 sqlite `.c` files, 42 over 45 jq, 9 over 60 redis — because the reason was derived from the USE gate (`!isResolvableUseTarget`, which asks 'is this name usable as a value here') instead of from a DECLARATION lookup. Three shapes broke it and all three are here: a typedef alias whose declarator is a bare identifier (`typedef long long wide_t;`), a function-LOCAL type whose published name is qualified (`local_type_used.Local`, so a bare-tag lookup missed it, and matching only the exact name missed it again from the other side), and a struct tag used on a line that also declares a MEMBER of the same name (which is why the audit probe itself had to stop counting member symbols as declarations — the first measurement said 344, the honest one after that correction said 9, and both are recorded because the first is what drove the fix).\\n\\n(2) IDENTICAL ROWS ARE NOT TWO FACTS. Two calls to one callee on ONE line produced two rows with the same type, source, target, line and metadata — byte-identical, so they cannot express 'two call sites' and can only inflate a count or read as a duplicate-emission bug (which is exactly how the lane's own audits read them). 57 rows over 60 sqlite files, 271 over 45 jq, 19 over 60 redis. The collapse is on FULL identity only: a different line or different metadata is untouched, which is why `wide_t`'s reference and `Tag`'s two member rows all survive here. AUTHORED AFTER THE RUN (rows are the measured output of the production entry).",
+  "expectSymbols": [
+    { "name": "wide_t", "kind": "type" },
+    { "name": "g_wide", "kind": "variable" },
+    { "name": "helper", "kind": "function" },
+    { "name": "two_calls_one_line", "kind": "function" },
+    { "name": "local_type_used.Local", "kind": "struct" },
+    { "name": "v", "kind": "property", "ownerName": "local_type_used.Local" }
+  ],
+  "forbidSymbols": [
+    { "name": "Local", "note": "a function-local type is published QUALIFIED; the bare tag is not a symbol" }
+  ],
+  "expectRelationships": [
+    {
+      "type": "references",
+      "from": "global",
+      "target": "wide_t",
+      "meta.reasonCode": "type-position-or-in-file-type",
+      "note": "THE PINNED ROW (1a): the alias's declarator is a bare identifier, and the reason must still say 'this file declares it'"
+    },
+    {
+      "type": "references",
+      "from": "local_type_used",
+      "target": "local_type_used.Local",
+      "meta.reasonCode": "type-position-or-in-file-type",
+      "note": "THE PINNED ROW (1b): a qualified local type is an in-file type — the bare-tag lookup missed it"
+    },
+    {
+      "type": "calls",
+      "from": "two_calls_one_line",
+      "target": "helper",
+      "line_number": 28,
+      "note": "THE PINNED ROW (2): two call sites on one line publish ONE edge, not two identical rows"
+    },
+    { "type": "contains", "from": "local_type_used.Local", "target": "v", "line_number": 33 },
+    { "type": "uses", "from": "local_type_used", "target": "v" }
+  ],
+  "forbidRelationships": []
+}

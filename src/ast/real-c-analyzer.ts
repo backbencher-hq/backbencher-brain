@@ -3894,9 +3894,7 @@ export class RealCAnalyzer implements ASTEngine.LanguageAnalyzer {
                     // type the grammar placed in type position whose declaration is elsewhere (D2).
                     // Both are `references`; only the second can fail to resolve, and that is the
                     // census's `unresolved` column, not a claim hidden in a confidence number.
-                    reasonCode: typeDeclaredOutsideFile && !resolvesAsType
-                      ? "type-position-declaration-outside-this-file"
-                      : "type-position-or-in-file-type",
+                    reasonCode: this.typePositionReasonCode(text, symbols, structs, unions, enums, declaredTypes, resolvesAsType),
                     // THE SAME EXTERNAL CHANNEL THE `calls` BRANCH USES, on the fewer rows that need
                     // it: a type whose declaration is outside this file AND whose name belongs to the
                     // C standard library (`size_t`, `FILE`, `va_list`, `int32_t`, …) is the library's
@@ -4237,6 +4235,23 @@ export class RealCAnalyzer implements ASTEngine.LanguageAnalyzer {
 
     // #419-D evidence tiers on EVERY edge (family classifier).
     this.classifyEvidenceTier(relationships)
+
+    // IDENTICAL ROWS ARE NOT TWO FACTS. Two calls to one callee ON ONE LINE
+    // (`jv_get_kind(a) == JV_NUMBER && jv_get_kind(b) == JV_NUMBER`) produced two rows with the same
+    // type, source, target, line and metadata: byte-identical, so they cannot express "two call
+    // sites" and can only inflate a count or look like a duplicate-emission bug — which is exactly how
+    // the lane's own audits read them. Measured before this pass: 57 rows over 60 sqlite `.c` files,
+    // 271 over 45 jq (Bison-heavy, two calls per line), 19 over 60 redis. Distinct rows (a different
+    // line, or different metadata) are untouched: the collapse is on FULL identity only.
+    const seenEdges = new Set<string>()
+    const deduped: typeof relationships = []
+    for (const rel of relationships) {
+      const key = `${rel.type}|${rel.source}|${rel.target}|${rel.line_number}|${JSON.stringify(rel.metadata ?? null)}`
+      if (seenEdges.has(key)) continue
+      seenEdges.add(key)
+      deduped.push(rel)
+    }
+    if (deduped.length !== relationships.length) relationships.length = 0, relationships.push(...deduped)
 
     return {
       language: "c",
@@ -7583,6 +7598,58 @@ private isAttributeInternalCall(callNode: Node, fnNode: Node): boolean {
    * Callers keep declaration facts on `contains`; this predicate only stops the two branches from
    * also publishing `references` at the same line.
    */
+  /**
+   * WHICH WARRANT DOES A `references` EDGE HAVE — and does the reason tell the truth?
+   *
+   * The first draft derived the reason from `typeDeclaredOutsideFile && !resolvesAsType`, and that
+   * derivation is wrong for a whole class of in-file types: `isResolvableUseTarget` (the predicate
+   * behind `typeDeclaredOutsideFile`) is the USE gate, not a declaration lookup, so a typedef alias
+   * whose declarator is a bare `identifier` (`typedef long long jim_wide;`) is not in `declaredTypes`
+   * on the path that asks, and the edge was published with `type-position-declaration-outside-this-file`
+   * for a name the SAME FILE declares at line 398 — 344 such rows over 60 sqlite `.c` files, 42 over
+   * 45 jq, 9 over 60 redis. The metadata is a claim, so it has to be true: this asks the
+   * DECLARATION question directly, over the type maps the walk maintains plus the type symbols it
+   * has already emitted.
+   */
+  private typePositionReasonCode(
+    name: string,
+    symbols: ASTEngine.UniversalSymbol[],
+    structs: Record<string, any[]>,
+    unions: Record<string, any[]>,
+    enums: Record<string, boolean>,
+    declaredTypes: Set<string>,
+    resolvesAsType: boolean,
+  ): "type-position-or-in-file-type" | "type-position-declaration-outside-this-file" {
+    if (resolvesAsType) return "type-position-or-in-file-type"
+    // A FUNCTION-LOCAL type is published under its qualified name (`TestExpert_Init.Cmd`,
+    // `fts3InitVtab.Fts4Option`), so the BARE tag is what the type maps hold. Test both, or a
+    // qualified local type reads as "declared outside this file" for a type declared three lines up
+    // (measured: 9 rows over 60 sqlite files, 1 over 60 redis, 0 over 45 jq once the probe stopped
+    // counting MEMBER symbols as declarations).
+    const dot = name.lastIndexOf(".")
+    const bare = dot > 0 ? name.slice(dot + 1) : name
+    for (const candidate of bare === name ? [name] : [name, bare]) {
+      if (structs[candidate] || unions[candidate] || enums[candidate] || declaredTypes.has(candidate)) return "type-position-or-in-file-type"
+      for (let i = 0; i < symbols.length; i++) {
+        const s = symbols[i]
+        if (!s) continue
+        // A function-local type is published under its QUALIFIED name, so the match is on the bare
+        // tag against either the plain name or a qualified suffix (`TestExpert_Init.Cmd`).
+        if (s.name !== candidate && !String(s.name).endsWith(`.${candidate}`)) continue
+        if (
+          s.kind === ASTEngine.SymbolKind.Type ||
+          s.kind === ASTEngine.SymbolKind.Enum ||
+          s.kind === ASTEngine.SymbolKind.Struct ||
+          s.kind === ASTEngine.SymbolKind.Union ||
+          s.kind === ASTEngine.SymbolKind.Class ||
+          s.kind === ASTEngine.SymbolKind.Interface ||
+          s.kind === ASTEngine.SymbolKind.Trait
+        ) return "type-position-or-in-file-type"
+      }
+    }
+    return "type-position-declaration-outside-this-file"
+  }
+
   private isDefinitionSiteTypeNode(node: any): boolean {
     // (0) The walk reaches an aggregate SPECIFIER node itself (their `text` is normalised to the tag
     // name upstream, which is why `enum cmp_op { … }` published `references global -> cmp_op` at its

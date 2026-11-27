@@ -342,8 +342,8 @@ over-correction, and it did:
 
 | | before this wave | now |
 | --- | --- | --- |
-| fixtures passing | 53 | **59** |
-| live mutants caught | 51/52 | **54/54** |
+| fixtures passing | 53 | **60** |
+| live mutants caught | 51/52 | **56/56** |
 | retired mutants | 6 | **5** (992 was re-authored, not retired: `exports-visibility-attribute-992` now exists with the five attribute spellings, Form C, #989's control and seven negatives) |
 | property violations | 0 on sqlite (never scored on jq) | **0 on sqlite, jq and redis** |
 | P13 slices scored | 1 (one machine's paths) | **3**, floors recorded for this box |
@@ -359,9 +359,9 @@ round reports BAD-FACT on a clean analyzer — the harness refusing to convict i
 
 | population | edges | resolved | ambiguous (same/mixed) | unresolved | extOK | extFAIL | path |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| sqlite 120 `.c` / 357 key files / 19,324 names | 60,768 | **41,422 = 68.87%** | 10,991 (2,977 / 8,014) | 3,506 | 4,210 | 20 | 619 |
-| jq 45 `.c` / 77 / 2,690 | 14,718 | **8,680 = 60.40%** | 4,394 (4,299 / 95) | 246 | 1,041 | 10 | 347 |
-| redis 120 `.c` / 788 / 22,435 | 21,905 | **14,563 = 68.32%** | 3,827 (3,398 / 429) | 1,301 | 1,622 | 3 | 589 |
+| sqlite 120 `.c` / 357 key files / 19,324 names | 60,578 | **41,250 = 68.80%** | 10,984 (2,975 / 8,009) | 3,506 | 4,199 | 20 | 619 |
+| jq 45 `.c` / 77 / 2,690 | 14,447 | **8,593 = 60.94%** | 4,219 (4,124 / 95) | 245 | 1,033 | 10 | 347 |
+| redis 120 `.c` / 788 / 22,435 | 21,872 | **14,542 = 68.33%** | 3,823 (3,394 / 429) | 1,297 | 1,618 | 3 | 589 |
 
 Per label on sqlite: `uses` 18,482 (16,776 resolved, 316 unresolved) · `references` 10,885 (7,270
 resolved, 130 claimed, 1,563 unresolved) · `contains` 3,029 = 100% · `exports` 115 = 100% ·
@@ -391,3 +391,24 @@ live mutants, 5 retired with a reason, 0 property violations, P13 scored** ·
 unexplained 340** and jq **95.6% / MISSING 139 / unexplained 226**, every MISSING row one label class
 and every unexplained row a `references` the shared oracle cannot derive ·
 `npx tsc --noEmit -p tsconfig.json` and `-p tsconfig.scripts.json` both **clean**.
+
+### 8f. Two more defects, and the classes that are NOT defects
+
+| change | measured before | after |
+| --- | --- | --- |
+| the `references` REASON CODE asked the use gate instead of the declaration question, so an in-file type could be labelled `type-position-declaration-outside-this-file` | 344 rows / 60 sqlite files, 42 / 45 jq, 9 / 60 redis (9/0/1 after the audit probe stopped counting MEMBER symbols as declarations — both numbers kept in the record) | **0 / 0 / 0** |
+| two calls to one callee on ONE line published two byte-identical rows | 57 / 60 sqlite, 271 / 45 jq, 19 / 60 redis | **0 / 0 / 0** (collapse on FULL identity only; a different line or metadata survives) |
+
+Not defects, verified row by row before being written down: 112 `calls` rows with source == target are
+recursion (`mkdir_all`, `JimGlobMatch`); the 21/9/2 `uses`+`references` pairs are a member and a tag
+of one name (`struct locfile* locfile;` beside `i->locfile`) or a macro beside a typedef.
+
+### 8g. The differential, measured on the WHOLE tree
+
+`differential.ts` rotates its draw every run (a cold pool, `seededPick`), so two 40-file runs are two
+different samples and their numbers are not comparable. The closing measurement is a full draw:
+sqlite **315 files, 98.5% covered, MISSING 608, unexplained 3,437 (7.9%; `references` 3,315 +
+`instantiates` 122)**; jq **45 files, 95.6%, MISSING 149, unexplained 241 (6.9%)**. Every sampled
+MISSING row is one label disagreement (`imports (expr)` / `renders (expr)` on a QUOTED include, which
+this lane publishes as `part_of`); every unexplained row is a `references` the shared oracle's
+declaration-position derivation misses, plus `instantiates`, which has no truth at all.
