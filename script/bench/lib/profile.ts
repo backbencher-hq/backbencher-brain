@@ -225,7 +225,11 @@ export function buildProfile(opts: ProfileOptions): BuiltProfile {
     "node_modules",
     "dsh-free-pi-official",
   );
-  if (opts.seedCredentials !== false && existsSync(pluginSource)) {
+  // ── the FreePi plugin (not a builtin; must be present in the tree) ──────────
+  // Only for the freepi provider: a deepseek-official arm mounts the bundled key plugin instead,
+  // and shipping an unused ad-funding client into that profile would be a condition nobody asked
+  // for.
+  if (provider === "freepi" && opts.seedCredentials !== false && existsSync(pluginSource)) {
     const nm = path.join(profileDir, "node_modules");
     mkdirSync(nm, { recursive: true });
     cpSync(pluginSource, path.join(nm, "dsh-free-pi-official"), {
@@ -260,13 +264,43 @@ export function buildProfile(opts: ProfileOptions): BuiltProfile {
       cpSync(install, path.join(home, "freepi-install.json"));
   }
 
-  // ── the patch layer: provider pinned, bb server ONLY for C/D ─────────────────
+  // ── the provider layer ──────────────────────────────────────────────────────
+  //
+  // TWO PROVIDERS ARE SUPPORTED, and which one a wave used is a RECORDED CONDITION (the record
+  // already carries model.provider from the same argv), never an implicit default:
+  //
+  //   freepi             -- the ad-funded route. Needs a live FreePi browser session: without one
+  //                         the backend answers FREEPI_ADS_REQUIRED and the turn never starts.
+  //                         Measured: a whole 26-hour session's arms died this way at the end.
+  //   deepseek-official  -- the same model family over the official API with a key that DSH's own
+  //                         credential service resolves (apiKeyEnv, default DEEPSEEK_API_KEY).
+  //                         Runs unattended, so a wave cannot be stopped by a browser tab.
+  //
+  // The instrument above this layer -- trace format, probe, grader, gates -- is identical for both,
+  // which is why switching is a condition change and not a new campaign.
   const rows: string[] = [];
-  rows.push(`- insert:
+  const isFreePi = provider === "freepi";
+  const isDeepSeekKey = provider === "deepseek-official";
+  if (!isFreePi && !isDeepSeekKey) {
+    throw new Error(
+      `profile: unsupported provider "${provider}". Use freepi or deepseek-official; any other value would pin an endpoint this harness has no verified recipe for.`,
+    );
+  }
+  if (isFreePi) {
+    rows.push(`- insert:
     - id: freepi
       name: dsh-free-pi-official
       config:
         gateway: https://api.freepi.ai`);
+  } else {
+    // Bundled with dsh, so nothing to install: the credential comes from the same
+    // `.credentials.yaml` this profile already seeds, and the model id is the official listing's.
+    rows.push(`- insert:
+    - id: llm-deepseek
+      name: '@deepseek-ai/dsh-llm-deepseek-api-key'
+      config:
+        apiKeyEnv: ${process.env.BENCH_DEEPSEEK_KEY_ENV ?? "DEEPSEEK_API_KEY"}`);
+  }
   rows.push(`- id: agent-default-model
   config:
     provider: ${provider}
