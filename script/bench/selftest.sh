@@ -24,10 +24,22 @@ TSX="npx tsx"
 FIX="script/bench/fixtures"
 WORK="benchmarks/.work/selftest"
 
-pass=0; fail=0; checks=0
+pass=0; fail=0; checks=0; skipped=0; warned=0
 ok()   { checks=$((checks+1)); pass=$((pass+1)); printf '  ok: %s\n' "$1"; }
 bad()  { checks=$((checks+1)); fail=$((fail+1)); printf '  FAIL: %s\n' "$1"; }
 head() { printf '\n%s\n' "$1"; }
+
+# A SKIP IS NOT A PASS AND MUST BE COUNTED SEPARATELY. Several gates can only run when a
+# precondition exists (a project4 task to test argument refusal against, a grade to stamp). If a
+# skip silently counted as a pass, the harness would report success for checks that never ran --
+# which is exactly the "looks green, measures nothing" failure this suite exists to prevent. So
+# a skip is its own counter, is printed as such, and is visible in the final line.
+skip() { skipped=$((skipped+1)); printf '  skip: %s\n' "$1"; }
+
+# A WARN records a real problem that does not make the EXIT red -- typically "the instrument is
+# sound but the corpus cannot support a claim". It must still be visible, because a green run
+# with a live warning is how a saturated corpus gets published as a result.
+warn() { warned=$((warned+1)); printf '  WARN: %s\n' "$1"; }
 
 rm -rf "$WORK"; mkdir -p "$WORK"
 
@@ -434,6 +446,39 @@ if [ "$GOLDEN_N" -eq 0 ]; then
 elif [ "$GOLDEN_OK" -eq 0 ]; then
   ok "all $GOLDEN_N pinned task(s): the golden patch scores 1.0 (a task its own fix cannot pass is not a task)"
 fi
+
+# ─────────────────────────────────────────────────────────────────────────────
+head "10w. corpus — a saturated task may not be used to compare arms"
+
+# MEASURED, and it cost two wrong conclusions. 79% of the graded cells in the execa corpus were
+# PERFECT. A task already solved four times out of five cannot register an improvement: both arms
+# press against the ceiling and any gap is noise. The five-arm comparison still produced
+# A 0.952 vs C 0.929, which was briefly read as a result and is a property of the instrument.
+#
+# Nothing on disk answered "is this task capable of moving?", so the answer is now computed:
+# discriminating.ts classifies each task from its own valid cells. This asserts the CLASSIFIER's
+# boundary arithmetic -- a task at 8/10 perfect is at ceiling, 7/10 is not -- because a classifier
+# whose threshold drifts silently would retire good tasks or keep saturated ones.
+DISC=$($TSX "$ROOT/script/bench/discriminating.ts" --self-test 2>/dev/null | tail -1)
+case "$DISC" in
+  OK) ok "a task at 80% perfect is classified at-ceiling and 70% is not" ;;
+  *) bad "ceiling classifier boundary is wrong -> '$DISC'" ;;
+esac
+
+# And the corpus must have at least one task that can still move, or every published arm figure
+# would be a measurement of a saturated instrument. This is a WARNING, not an error: a corpus
+# being rebuilt is legitimately in this state, but a REPORT must not be published from it.
+CANMOVE=$($TSX "$ROOT/script/bench/discriminating.ts" --json 2>/dev/null | python3 -c '
+import json,sys
+try: d=json.load(sys.stdin)
+except Exception: print("?"); raise SystemExit
+print(sum(1 for t in d if t.get("verdict")=="DISCRIMINATING" and t.get("cells",0)>=3))
+' 2>/dev/null)
+case "$CANMOVE" in
+  ""|"?") skip "could not classify the corpus" ;;
+  0) warn "no T3 task has enough non-perfect cells to register an improvement — do not publish an arm figure from this corpus" ;;
+  *) ok "$CANMOVE task(s) can still register an improvement" ;;
+esac
 
 # ─────────────────────────────────────────────────────────────────────────────
 head "10v. waves — a dropped connection is retried, not recorded as a dead cell"
@@ -927,9 +972,14 @@ case "$R" in PASSED|SKIP) ok "evidence paths are contained in the run directory"
 
 # ─────────────────────────────────────────────────────────────────────────────
 printf '\n────────────────────────────────────────\n'
-printf '%s checks: %s passed, %s failed\n' "$checks" "$pass" "$fail"
+printf '%s checks: %s passed, %s failed' "$checks" "$pass" "$fail"
+[ "$skipped" -gt 0 ] && printf ', %s SKIPPED (did not run — not passes)' "$skipped"
+[ "$warned" -gt 0 ] && printf ', %s WARNING(S)' "$warned"
+printf '\n'
 if [ "$fail" -eq 0 ]; then
   printf 'SELFTEST OK — the harness can go red, and does, for each of the reasons it must.\n'
+  # A green exit with live warnings still means "do not publish a number from this state".
+  [ "$warned" -gt 0 ] && printf 'But there are %s warning(s) above: the instrument is sound, the corpus or evidence is not.\n' "$warned"
   exit 0
 else
   printf 'SELFTEST FAILED — do not trust a benchmark number from this harness.\n'
