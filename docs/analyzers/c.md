@@ -141,10 +141,15 @@
 > shared-oracle label disagreement — `imports (expr) -> some.h` and `renders (expr) -> SomeType` on a
 > QUOTED include, which this lane publishes as `part_of` — and the unexplained rows are `references`
 > (3,315 of 3,437 on sqlite; 240 of 241 on jq) beside `instantiates` (122), a label that has NO truth
-> at all and must never be read as coverage. The lane's `references` model (a type in type position,
-> whether declared here or in a header) is wider than the shared oracle's derivation, which is D2's
-> and defect 5's consequence recorded as a DERIVATION finding rather than papered over — the census
-> measures those rows where the differential cannot.
+> at all and must never be read as coverage. **The unexplained `references` column is now attributed
+> ROW FOR ROW**: the shared oracle's gate is readable (`deriveCCalls` admits a reference only when
+> `declaredTypes.has(name)` — a type THIS FILE declares), while since #1003 this lane also publishes a
+> reference for a type whose declaration is in a header. `script/m14/tmp/c-audit/reference-oracle-attribution.ts`
+> applies the oracle's own test to the analyzer's output: sqlite 4,164 unique reference targets, 849
+> oracle-admittable, **3,315 not-admittable** — and the differential reported exactly 3,315 unexplained
+> `references` on the same draw. jq: 62 / 247 against 241, a 6-row residual (2%) stated rather than
+> rounded away. That is D2's and defect 5's consequence recorded as a DERIVATION finding, measured
+> where the differential cannot see it.
 >
 > **The residual, measured by name so the next wave starts from numbers** (`/tmp`-class probe over the
 > production key space, `.c` + `.h` declarations): sqlite has 452 distinct unresolved targets in 3,320

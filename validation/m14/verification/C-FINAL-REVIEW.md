@@ -412,3 +412,18 @@ sqlite **315 files, 98.5% covered, MISSING 608, unexplained 3,437 (7.9%; `refere
 MISSING row is one label disagreement (`imports (expr)` / `renders (expr)` on a QUOTED include, which
 this lane publishes as `part_of`); every unexplained row is a `references` the shared oracle's
 declaration-position derivation misses, plus `instantiates`, which has no truth at all.
+
+### 8h. The unexplained `references` column, attributed row for row
+
+The shared oracle's gate is readable: `deriveCCalls` admits a `references` target only when
+`declaredTypes.has(name)` — a type THIS FILE declares — while since #1003 this lane also publishes a
+reference for a type whose declaration is in a header. `script/m14/tmp/c-audit/reference-oracle-attribution.ts`
+applies the oracle's own test to the analyzer's own output (same corpus, same per-file dedupe):
+
+| corpus | unique `references` targets | oracle-admittable | not-admittable | differential's unexplained |
+| --- | --- | --- | --- | --- |
+| sqlite (315 `.c`) | 4,164 | 849 | **3,315** | **3,315** |
+| jq (45 `.c`) | 309 | 62 | 247 | 241 |
+
+The sqlite numbers agree exactly; jq's 6-row residual (2%) is stated rather than rounded away. This
+is the last sentence of the lane's DERIVATION finding, and it is a probe anyone can re-run.
