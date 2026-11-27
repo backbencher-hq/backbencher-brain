@@ -164,6 +164,21 @@
 > vocabulary change (`script/m14/citations.ts` §18.8), which is why they are counted here instead of
 > being absorbed into a rate.
 >
+> **PROVENANCE LEDGER — instruments this page cites that do not exist at HEAD.** Checked at the closing
+> commit by testing every `script/m14/...ts` path in this file with `-f`. Eight are absent, and each is
+> named here with what re-measures its claim now, because a citation to a deleted probe is a number
+> nobody can check:
+>
+> | cited instrument | status at HEAD | what re-measures the claim |
+> | --- | --- | --- |
+> | `tmp/c-audit/c-gap-probes.ts` | absent | the inheritance/object-creation node-type inventory is NOT re-runnable; the zero-EDGE claims it supported are re-measured by `c-resolution-census.ts` (0 edges for `extends`/`implements`/`decorates`/`renders`/`mixes_in` over 285 files) and the grammar side by `audit-analyzer-grammar.ts c` (PASS refs=69 unknown=0) |
+> | `tmp/c-audit/c-grammar-source.ts` | absent | which wasm is wired is re-checked by `audit-analyzer-grammar.ts` + `tmp/c-audit/c-grammar-pin.ts`; the byte-size/sha comparison in the historical row is NOT re-run |
+> | `tmp/c-audit/c-header-routing.ts` | absent | the `.h` population is re-measured by `c-resolution-census.ts` (key-space file counts, 357 / 77 / 788) and `c-emission-census.ts` |
+> | `tmp/c-audit/c-macro-name.ts` | absent | the macro-name fabrication class is pinned by the lane gate's P13 (scored on all three slices) and by the `c-lane/991-macro-name-not-after-an-error` mutant |
+> | `tmp/c-audit/c-oracle.ts` | absent | superseded by `c-oracle-verify.ts`, whose `--selftest` PASSES at this commit (5 cases + comparator control) |
+> | `tmp/c-audit/c-payload-cost.ts` | absent | superseded by `tmp/c-audit/perf-attribution.ts` and by the lane gate's measured-cost verdict (PASS at this commit) |
+> | `tmp/c-audit/c-six-questions.ts`, `tmp/c-audit/v8-six-questions.ts` | absent | nothing re-measures the six-questions table; it is a historical table whose numbers are not re-runnable and are marked so where they appear |
+>
 > **Documentation integrity, recorded rather than hidden:** six evidence pages this file cites do not
 > exist at HEAD (`validation/m14/verification/C-D7-DISPOSITION.md`, `C-DONE-CHECKLIST.md`,
 > `C-WHOLE-POPULATION-EMISSION.md`, `reviews/c/{master,third,deepest,holy-c-second}-review.md`,
@@ -268,6 +283,10 @@ Verdict vocabulary is the workstream's: **EMITTED** (production `parseFile` prod
 on real corpus, with a count and the files), **RULED** (written reason AND a corpus
 measurement), **GAP** (the language has the construct — implemented this wave where real).
 
+> **The `edges`/`files` columns are the 2026-09-28 wave's census over a different slice; the closing
+> numbers are the table at the top of this file.** They are kept because the VERDICT and the
+> `metadata.relationshipType` spellings are what this table is for.
+
 | type | verdict | edges | files | `metadata.relationshipType` |
 |---|---|---|---|---|
 | `calls` | **EMITTED** | 76,422 | 318 | `c_function_call` (76,416) · none (6) |
@@ -280,6 +299,20 @@ measurement), **GAP** (the language has the construct — implemented this wave 
 | `instantiates` | **EMITTED** | 2 | 2 | `c_allocation` |
 | `extends` | **RULED** | 0 | 0 | — |
 | `implements` | **RULED** | 0 | 0 | — |
+| `part_of` | **EMITTED** | 153 (sqlite 120-file stride) | — | `partRole: "library"` on a QUOTED include (#989's label move) |
+| `decorates` | **RULED** | 0 | 0 | — |
+| `renders` | **RULED** | 0 | 0 | — |
+| `mixes_in` | **RULED** | 0 | 0 | — |
+
+> **THE ZEROS IN THAT TABLE ARE MEASURED, NOT ASSUMED** (2026-11-27, the closing wave): the three
+> censuses committed under `validation/m14/fixtures/c/measurements/` count **0** edges for
+> `extends`, `implements`, `decorates`, `renders` and `mixes_in` across 285 edge files and 96,897
+> relationships in three corpora (60,578 + 14,447 + 21,872), and `c-gap-probes.ts`'s grammar inventory finds NONE of the 15
+> inheritance node types and none of the 4 object-creation node types in this lane's pinned grammar.
+> `decorates`/`renders`/`mixes_in` are not merely absent from the parse — they name constructs C
+> has no syntax for (no decorator syntax, no UI-rendering construct, no mixin composition), so there
+> is no count to raise and nothing to implement. `part_of` was missing from this table entirely
+> before this wave, which is the same class of documentation defect as a wrong number.
 
 > **2026-10-17, `instantiates` re-measured and MOVED.** On the lane's standing
 > `incoming-gate.ts c c 400` stride the type read **0 edges** (a type that fires on its
