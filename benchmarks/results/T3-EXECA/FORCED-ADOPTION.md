@@ -13,8 +13,9 @@ any file is read:
 2. `bb_impact` on that symbol,
 3. `bb_analyze` (mode `callers`) on that symbol.
 
-**Status: the treatment can be forced reliably; the effect on score is suggestive, not
-established.** Two cells are in. More are running.
+**Status: the treatment can be forced reliably, and the apparent score advantage is
+explained by the checklist rather than by bb.** The control that decides this has run, and
+it removes the effect. See section 4.
 
 ## 1. The treatment can be forced — reliably
 
@@ -55,28 +56,45 @@ does not claim an effect yet.
 
 ## What may and may not be claimed today
 
-**May be claimed:** agents do not use bb unless instructed; when instructed they use it
-exactly as intended; on the largest task in the corpus, the instructed run was the only one
-to recover the exact file set.
+**May be claimed:** agents do not use bb unless explicitly instructed; when instructed they
+use it exactly as intended; and a structured three-step investigation recovers the exact file
+set where free-form reading does not.
 
-**May not be claimed:** that bb improves scores. n=1 per task. The one perfect score is
-consistent with bb helping *and* with the 6-file task simply rewarding more careful work,
-since forcing bb also forces three deliberate investigation steps before any reading. Those
-two explanations are not separated by this design.
+**May not be claimed:** that bb improves scores on this corpus. The procedure-only control
+matches the forced-bb result exactly (both 1.000), so the improvement belongs to the
+procedure. On the current evidence bb is neutral here, not beneficial and not harmful.
 
-## The confound, stated plainly
+## 4. The confound was real, and it is the whole effect
 
-The forced prompt asks for `bb_search`, `bb_impact` and `bb_analyze` **and thereby demands a
-structured investigation**. A control that demands the same three *thinking* steps without
-bb would isolate the tools from the procedure. That control does not exist yet, and without
-it a positive result here would be over-claimed.
+The forced prompt asked for three bb calls **and thereby demanded a structured
+investigation**. A control was therefore run: the identical three-step mandate, the same
+"before you write ANY code" framing, the same task and model — but the three steps performed
+with `grep` and `read` on arm A, with **no bb mounted at all**.
+
+| condition | bb calls | f1 | what it proves |
+|---|---|---|---|
+| no bb, plain prompt | 0 | 0.857, 0.857, 0.800, 0.857 | baseline |
+| forced bb (3 calls) | 3 | **1.000** | looked like a bb win |
+| **procedure-only control** | **0** | **1.000** | **the checklist alone wins** |
+
+The control used `bash` 61×, `grep` 4×, `read` 32× and reached the exact file set. So the
+perfect score is attributable to **structured investigation**, not to the tools. bb and the
+checklist are not separated by the original design — and once separated, bb contributes
+nothing measurable on this task.
+
+This is why the control was necessary, and why the previous commit's framing (`may help on
+the hardest task`) was withdrawn rather than published as a result.
 
 ## Next cells
 
-- the remaining forced tasks (`f5772f3`, `236c831`);
-- a **procedure-only control**: the same "investigate three ways first" mandate with the bb
-  calls replaced by `grep`/`read` instructions. This is the cell that decides whether any
-  advantage belongs to bb or to the checklist.
+- the procedure-only control on the remaining tasks, so the "checklist wins" reading is not
+  itself n=1;
+- a control that is **not** a checklist but still uses bb — e.g. mandate one `bb_ask` and
+  otherwise leave the agent free — to test whether bb helps a careful agent that was not
+  told which three steps to take. That is the shape a real user is in.
+- `FORCED-f5772f3` and `FORCED-236c831` are still owed; `f5772f3` first timed out on wall
+  clock, which is itself a datapoint: the forced prompt adds enough work to exceed 1200s on
+  some tasks.
 
 ## Evidence
 
