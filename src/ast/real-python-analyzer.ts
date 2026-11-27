@@ -7681,27 +7681,46 @@ export class RealPythonAnalyzer implements ASTEngine.LanguageAnalyzer {
       if (PY_IMPORT_REFUSING_REASONS.has(String(md.reasonCode ?? ""))) continue
       const route = String(md.qualified ?? "")
       const root = dottedChainRoot(route)
-      // ── THE DOTTED-DECORATOR CLAIM IS REFUSED, AND THAT IS A MEASURED FIX (2026-10-18) ─────
+      // ── THE DOTTED DECORATOR: A MODULE CLAIM, NOT AN OWNER CLAIM (PY-D40, 2026-11-27) ──────
       //
       // `decorates` is the ONE label whose target is the WRITTEN CHAIN (`t.overload`,
       // `cython.cfunc`), not a leaf with the chain in `metadata.qualified`. The route-bound claim
       // below is verified by the arbiter as an OWNER claim: the target's owner (everything before
       // the last dot = the MODULE ROOT) must not be published. For a leaf target that owner is a
-      // real declaration or null; for a CHAIN target the owner is a MODULE ROOT, and a project
-      // that publishes ANY symbol with that spelling (`t`, `patch`, `cython`, `timeout` are common
-      // variable/function names in tests) REFUTES the claim.
+      // real declaration; for a CHAIN target the owner is a MODULE ROOT, and a project that
+      // publishes ANY symbol with that spelling (`t`, `patch`, `timeout` are ordinary variable
+      // names) REFUTES the claim.
       //
-      // MEASURED on the whole-population indexed arm (11,559 files, 51 repos): `decorates`
-      // extFAIL **4,370** — the only refuted claims in the entire lane — with samples
-      // `t.runtime_checkable`, `t.overload`, `t.final`, `patch.object`, `patch.dict`,
-      // `timeout.timeout`, `dataclasses.dataclass`, and cython's compiler directives. Every one is
-      // a TRUE external dependency whose MODULE ROOT happens to be a name some project file
-      // declares: the marker was wrong for the shape, not the dependency wrong for the project.
-      // So the DOTTED decorator carries NO external claim. The BARE decorator keeps one — its
-      // target-bound claim is about a name, and it is verified the same way a `references`/`calls`
-      // leaf is (`@dataclass` imported from `dataclasses` verifies because the project publishes no
-      // declaration named `dataclass` and that is exactly what an unresolved leaf means).
-      if (label === "decorates" && route.indexOf(".") > 0) continue
+      // MEASURED on the whole-population indexed arm (11,559 files, 51 repos): `decorates` extFAIL
+      // **4,370** — the only refuted claims in the entire lane — samples `t.runtime_checkable`,
+      // `t.overload`, `patch.object`, `timeout.timeout`, cython's compiler directives. Every one is
+      // a TRUE external dependency whose module root happens to be spelled like some project
+      // symbol: the MARKER was wrong for the shape, not the dependency wrong for the project. So
+      // the OWNER claim is refused here, permanently.
+      //
+      // THE CLAIM THAT FITS THE SHAPE IS A MODULE CLAIM. `@t.overload` is a member of the module
+      // `typing` — the module is what the sentence is about, and the module is a DIRECTORY/FILE
+      // space, not a declaration space (`moduleNamespace`, the kind the imports pass already uses).
+      // Its verification is VERIFY-NEVER-REFUTE: a module the project turns out to ship reads
+      // `ext?` instead of a refutation, so `extFAIL` cannot rise by construction. And the evidence
+      // this needs is evidence a per-file analyzer CANNOT fake: the root's own import binding plus
+      // an index that proves the module is not this project's code. Both are required below.
+      //
+      // FAIL-CLOSED: `projectModuleVerdict` is set only on `projectIndex.complete === true`, and
+      // only a `third-party` verdict claims. Absent (`unknown`, `project-local`) keeps the row
+      // exactly where it was — unresolved and honestly so.
+      if (label === "decorates" && route.indexOf(".") > 0) {
+        if (root.length === 0) continue
+        const specifier = bindings.get(root)
+        if (!specifier) continue
+        if (ctx.conditionalImportBindings.has(root)) continue
+        if (shadowedAt(line, root)) continue
+        if (ctx.projectModuleVerdict?.(specifier) !== "third-party") continue
+        md.isExternalTarget = true
+        md.externalReason = "module-namespace"
+        md.externalSpecifier = specifier
+        continue
+      }
       if (root.length > 0 && route.indexOf(".") > 0) {
         const specifier = bindings.get(root)
         if (!specifier) continue

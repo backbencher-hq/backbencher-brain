@@ -34,6 +34,27 @@
     "conditionalImports": "conservative"
   },
     "verified": {
+    "dottedDecoratorModuleClaim": {
+      "probe": "validation/m14/fixtures/python/project-index-dotted-decorator.mts",
+      "checks": 8,
+      "pass": true,
+      "command": "bun run validation/m14/fixtures/python/project-index-dotted-decorator.mts",
+      "claim": "moduleNamespace (verify-never-refute at the arbiter), never the owner claim that produced the lane's only 4,370 refutations",
+      "guards": [
+        "the root is import-bound in this file, not conditional, not shadowed at the decorator line",
+        "projectIndex.complete === true proves the module is third-party"
+      ],
+      "failAble": "third-party gate removed -> C, B and all three fail-closed checks fail; blanket refusal restored -> A and F fail; dropping the binding requirement is an EQUIVALENT mutant (an unbound specifier's verdict is `unknown`), kept because it also stops an empty specifier being published",
+      "pricedQualifyingRate": {
+        "sampleScoped": true,
+        "dotted": 298,
+        "claimed": 30,
+        "files": 225,
+        "dirs": ["requests/src", "sqlalchemy/lib/sqlalchemy/orm", "ansible/lib/ansible/module_utils"],
+        "declaredLimit": "each index saw ONE directory of its repository, so a module the project ships elsewhere reads third-party here and the real full-population arm would demote that row to `ext?`; the rate is priced, not claimed as closed"
+      },
+      "residual": "15,317 dotted decorator rows unresolved on the no-index arm, unchanged by construction (the pass is fail-closed)"
+    },
     "crossFileSuperOwner": {
       "probe": "validation/m14/fixtures/python/project-index-super-owner.mts",
       "checks": 13,
