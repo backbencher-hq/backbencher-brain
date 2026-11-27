@@ -146,6 +146,39 @@ class). Fixture `python/super-method-owner`; mutants
 `round19/super-owner-dropped`, `round19/super-qualified-base-walked`,
 `round19/super-chain-shallow`.
 
+### …and, on a COMPLETE index, a base that lives in ANOTHER module
+
+Of those 2,807 sites, **404** prove an owner inside their own file. The other 2,403 were silent
+for no better reason than the FILE BOUNDARY: a class whose base is imported has an empty in-file
+chain, so the walk had nothing to descend. `context.projectIndex` already carries the project's
+own declarations, so the same walk now continues through them — under four guards, all
+fail-closed:
+
+| guard | why |
+|---|---|
+| `complete === true` | a sampled index saw a fragment; it cannot prove a base is absent from the rest |
+| `symbolCounts === 1` | a name declared twice identifies NO single class — the false-binding class this lane already refused |
+| `typeKinds === "class"` | a name the project declares as a function (or a kind it could not settle) is never named as an owner |
+| bare names only | `typeMembers`/`typeBases` are keyed by bare name and carry no module identity, so a QUALIFIED base stays refused even when the project declares exactly one class with that leaf |
+
+The walk is a breadth-first scan of `typeBases` from the undeclared base, depth-bounded at 8 and
+cycle-safe, naming the first ancestor whose `typeMembers` holds the member. An in-file base that
+declares the member always wins: the project arm answers only where the file could not.
+
+Pinned by `validation/m14/fixtures/python/project-index-super-owner.mts` — **13 checks** over a
+synthetic 6-file project, and **proved fail-able** by mutating one guard at a time: removing the
+`complete` guard fails G, the uniqueness guard fails D, the kind guard fails H, allowing the
+qualified base fails E (measured, each in isolation, source restored byte-identically). A fifth
+mutation — deleting an ancestor-hop line that looked necessary — changed NOTHING, which is how
+the code learned it was a second path to the same answer: the recursion already hands the
+question to the project at the first base the file does not declare, so the line was deleted
+and the measurement is recorded beside it rather than the code.
+
+NO-INDEX BEHAVIOUR IS BYTE-IDENTICAL (checks G, and the flat fixtures and the independent
+differential below are unchanged at 0 missing / 0 unexplained on all 11 labels), because the arm
+requires `complete === true` rather than truthiness — `undefined === false` is false, so a
+`=== false` guard would have let an unstated index drive the pass.
+
 ### An EXPLICIT dunder call is a call when its owner is proven
 
 `if (targetName.startsWith("__") && targetName.endsWith("__")) return` dropped **2,198**

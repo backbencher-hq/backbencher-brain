@@ -33,7 +33,26 @@
     ],
     "conditionalImports": "conservative"
   },
-  "verified": {
+    "verified": {
+    "crossFileSuperOwner": {
+      "probe": "validation/m14/fixtures/python/project-index-super-owner.mts",
+      "checks": 13,
+      "pass": true,
+      "command": "bun run validation/m14/fixtures/python/project-index-super-owner.mts",
+      "guards": [
+        "complete === true",
+        "symbolCounts === 1",
+        "typeKinds === class",
+        "bare names only (a qualified base stays refused)"
+      ],
+      "failAble": "four guards mutated one at a time, each failing its own check (complete -> G, uniqueness -> D, kind -> H, qualified -> E); a fifth mutation (deleting an ancestor-hop line) changed NOTHING, so the line was DELETED and the measurement is recorded beside where it stood",
+      "pricedSites": {
+        "superSites": 2807,
+        "ownerProvenInFile": 404,
+        "silentAtTheFileBoundary": 2403
+      },
+      "note": "2026-11-27: the corpus arms supply no complete index, so the arm is a no-op there; flat fixtures 78 pass and the independent differential reads 0 missing / 0 unexplained on all 11 labels over the fixtures (975 edges), requests/src (2,433) and sqlalchemy/lib/sqlalchemy/orm (21,338)."
+    },
     "pythonFixtures": {
       "pass": 78,
       "fail": 0,
