@@ -251,12 +251,20 @@
 > | `tmp/c-audit/c-payload-cost.ts` | absent | superseded by `tmp/c-audit/perf-attribution.ts` and by the lane gate's measured-cost verdict (PASS at this commit) |
 > | `tmp/c-audit/c-six-questions.ts`, `tmp/c-audit/v8-six-questions.ts` | absent | nothing re-measures the six-questions table; it is a historical table whose numbers are not re-runnable and are marked so where they appear |
 >
-> **Documentation integrity, recorded rather than hidden:** six evidence pages this file cites do not
-> exist at HEAD (`validation/m14/verification/C-D7-DISPOSITION.md`, `C-DONE-CHECKLIST.md`,
-> `C-WHOLE-POPULATION-EMISSION.md`, `reviews/c/{master,third,deepest,holy-c-second}-review.md`,
-> `reviews/regex-policy.md`). The rulings they carried live in this page's own sections and in the
-> analyzer's comments; the pages are gone, so a citation to them is a citation to nothing and the
-> closing record is `validation/m14/verification/C-FINAL-REVIEW.md`.
+> **Documentation integrity, recorded rather than hidden.** Six evidence pages this file used to cite
+> were not in the tree at HEAD. **Three are now WRITTEN for real** at the closing review, because the
+> measurements behind them exist:
+>
+> | page | status |
+> | --- | --- |
+> | `validation/m14/verification/C-WHOLE-POPULATION-EMISSION.md` | **written** — the whole-population emission table, the per-site marker composition, and the two checks that make the numbers mean something |
+> | `validation/m14/verification/C-D7-DISPOSITION.md` | **written** — the claim kind, the vocabulary subset rule, the positive/negative fixtures, and the closing `extOK`/`extFAIL` columns per corpus |
+> | `validation/m14/verification/C-FINAL-REVIEW.md` | **written** (it is the closing record) and it is now the lane's claim page |
+> | `validation/m14/verification/C-DONE-CHECKLIST.md` | still absent; every citation to it now points at `C-FINAL-REVIEW.md` instead |
+> | `reviews/c/{master,third,deepest,holy-c-second}-review.md`, `reviews/regex-policy.md` | still absent; each citation now says so in place and names the surviving record |
+>
+> A citation to a page nobody can open is a number nobody can check, so the absent ones are marked at
+> every site rather than only here.
 >
 > **2026-09-28 wave (M14/M37/M60).** Every claim below was re-measured. Six
 > claims in the previous version of this page were **false or stale** and each is
@@ -267,7 +275,9 @@
 > on a 360 KB file), the crash guarantee (a real corpus file killed `analyze()`
 > with a stack overflow), and the complexity table's corpus (a path under another
 > user's home directory, not reproducible from this checkout). Findings and the
-> evidence behind them: `reviews/c/third-review.md`, `reviews/c/master-review.md`.
+> evidence behind them: the pages this paragraph used to cite (`reviews/c/third-review.md`,
+> `reviews/c/master-review.md`) are **not in the tree at HEAD** — the findings and their re-measurements
+> live in this page and in `validation/m14/verification/C-FINAL-REVIEW.md` (§1–§9).
 
 ## Language
 
@@ -321,7 +331,7 @@ C++ markers against the file's first 64 KiB **of text**, one of which is
 `\b(?:virtual|override|constexpr|explicit)\b`. `src/vdbe.h:14` reads *"This header defines
 the interface to the virtual database engine"* — in a `/** … */` block — and the file is
 analyzed by `RealCppAnalyzer`. Measured and bisected in
-`script/m14/tmp/c-audit/c-header-routing.ts`, with the analyzer's presence **patched**
+`script/m14/tmp/c-audit/c-header-routing.ts` (ABSENT at HEAD — see the provenance ledger), with the analyzer's presence **patched**
 rather than inferred: 11 of 42 headers routed to `cpp`, and 2,976 of their relationships
 carry none of the C lane's `metadata.relationshipType` discriminators.
 
@@ -395,16 +405,35 @@ measurement), **GAP** (the language has the construct — implemented this wave 
 > is a type declared in the SAME FILE (`fixtures/c/probe-c-instantiates.ts`, 19/19). The
 > table above is the historical sqlite measurement and is kept for its provenance; the
 > CURRENT count is in `script/m14/spec/c-completeness.json` `_implemented_measured`
-> (2026-10-17 entry) and `validation/m14/fixtures/c/measurements/gate-c-after-instantiates-400.txt`.
+> (2026-10-17 entry) and `validation/m14/fixtures/c/measurements/gate-c-after-instantiates-400.txt` — that artifact
+> is ABSENT at HEAD; the readings it carried are superseded by the closing gate runs in §9 of
+> `validation/m14/verification/C-FINAL-REVIEW.md` (56/56 live mutants, 0 property violations, three corpora).
 
-**Arbiter:** `bun script/m14/ontology-coverage-gate.ts c --fresh` → **emitted 8/10,
-ruled-sound 2, FALSIFIED 0, ruled-without-justification 0, exit 0** over 4,421 admitted
-C/H files across the whole corpus. Its note reads *"c has no ruling TABLE; 2/10
-un-emitted types are ruled from its SPEC"*, and one caveat belongs beside that: with no
-table entry, the gate's own `basis` string defaults to *"the construct occurs 0x on the
-parse tree"* **whether or not a probe ran** (`treeHits` is empty for `c`). The RULED-SOUND
-verdict for `extends`/`implements` is therefore carried by this lane's own measurement
-below, not by the gate's reason text.
+**Arbiter** — re-run at the closing commit on each corpus the lane keeps on this box
+(`BB_CORPUS_ROOT=<repo> bun run script/m14/ontology-coverage-gate.ts c --fresh`):
+
+| corpus | verdict | exit |
+| --- | --- | --- |
+| sqlite (357 admitted `.c`/`.h`) | **emitted 9/14 · ruled-sound 5 · FALSIFIED 0 · ruled-without-justification 0** | **0** |
+| redis (785 admitted) | **emitted 9/14 · ruled-sound 5 · FALSIFIED 0 · ruled-without-justification 0** | **0** |
+| jq (77 admitted) | emitted **8**/14 · ruled-sound 5 · FALSIFIED 0 · **ruled-without-justification 1 (`exports`)** | 1 |
+
+The jq row is a CORPUS fact, not a lane finding, and it is ruled in writing as spec `C-D21`: jq's
+sources declare no export marker at all (measured — 0 occurrences of `__declspec(dllexport)`,
+`visibility("default")` or `__attribute__((dllexport))` in `src/*.c`/`src/*.h`), while the lane emits
+146 `exports` edges over 14 files at the whole population. The arbiter's emitted/not-emitted axis is a
+property of the corpus it walked; applicability is a property of the LANGUAGE and is decided by
+`c-applicable-set.ts`, which is corpus-independent and green.
+
+**The five ruled values are now RULED-SOUND on a VERIFIED attestation**, not on the gate's default
+`basis` string: `validation/m14/fixtures/c/ruling-attestation.json` declares the two spaces the gate
+demands (`node-types`, `attribute-keys`) and cites
+`validation/m14/fixtures/c/measurements/c-space-attestation.json`, which the gate re-reads through
+pointers — 128 named types in the pinned grammar, **72,199 key/value bindings** walked over sqlite's
+315 `.c` files, 0 of the 15 inheritance, 0 of the 4 creation, 0 of the 5 decorator, 0 of the 5
+mixin/with and 0 of the 4 JSX productions found, and the 13 keys that SPELL an inheritance word listed
+by name (`base`, `base_length`, `SQLITE_PROTOCOL`) because a zero there would be a claim about the
+corpus rather than about C. The instrument extends and implements rest on.
 
 ### The two RULED types, with the measurement that rules them
 
@@ -557,7 +586,8 @@ in its output — `sqlite:c: COMPARED A LABEL WITH NO TRUTH: overrides (19 compa
   `test_quota.c quota_FILE -> zMbcsName`, a member inside `#ifdef _WIN32` that a Linux
   clang does not see; that is this lane's declared #957 superset, not a defect.
 - **`exports` and `overrides`** are now covered by a lane oracle,
-  `script/m14/tmp/c-audit/c-oracle.ts`, a second walker with pre-order traversal, its own
+  `script/m14/tmp/c-audit/c-oracle.ts` (ABSENT at HEAD; superseded by `c-oracle-verify.ts`), a second
+  walker with pre-order traversal, its own
   name read and its own node-type set. **Its limitation is stated in its own output: it is
   a second walker over the SAME grammar, so it convicts a disagreement between two
   implementations of a rule and cannot see a defect in the grammar.** Measured over the
@@ -578,7 +608,8 @@ in its output — `sqlite:c: COMPARED A LABEL WITH NO TRUTH: overrides (19 compa
 
 `ONTOLOGY-WORKSTREAM.md` Part 1 asks six questions of every type the analyzer already
 emits and says explicitly that **source derivation answers only the first**. All six are
-measured by `script/m14/tmp/c-audit/c-six-questions.ts` over the 348 C-routed files
+measured by `script/m14/tmp/c-audit/c-six-questions.ts` (ABSENT at HEAD, and it never existed — see the
+provenance ledger) over the 348 C-routed files
 through `pool-worker.parseFile`, with the population printed by the instrument.
 
 | type | 1 exists | 2 fires | 3 correct | 4 labelled | 5 resolved | 6 confident |
@@ -697,7 +728,8 @@ it with 9 rows in that one file (`cmpp_ctor_opt.flags@L448 is named after an obj
 macro, not a declarator`), and the analyzer was right about the member and wrong about the
 macro.
 
-Measured by `script/m14/tmp/c-audit/c-macro-name.ts` over 348 C-routed files and **4,472
+Measured by `script/m14/tmp/c-audit/c-macro-name.ts` (ABSENT at HEAD; the class is pinned live by the lane
+ gate's P13 and the `c-lane/991-macro-name-not-after-an-error` mutant) over 348 C-routed files and **4,472
 `#define` nodes**: the `name` field matches what the line actually spells in **4,466** and
 is fabricated in **6** — `flags` (:5520, the line spells `CmppLvl_empty_m`),
 `cmpp_size_t` (:5362), `cmpp__ListType_decl` (:5823), and `c` three times
@@ -780,7 +812,8 @@ measurement.)
 > population the C analyzer actually owns — establish what that population is,
 > re-derive, and say whether the silent types are RULED with corpus proof."* Every
 > number below was produced by an instrument written for this pass
-> (`script/m14/tmp/c-audit/v8-*.ts`, none of which existed before it), and where this
+> (`script/m14/tmp/c-audit/v8-*.ts`, none of which existed before it and none of which is in the tree at
+> HEAD), and where this
 > section disagrees with the section above it says so.
 >
 > **One provenance finding first, because it bears on every table above.**
@@ -788,8 +821,10 @@ measurement.)
 > `script/m14/tmp/c-audit/c-six-questions.ts`. That path exists in **no branch of this
 > repository** — `git log --all --diff-filter=D` for it is empty and
 > `git ls-tree -r <branch> | grep six-questions` is 0 across 7,972 commits. The table
-> had no re-runnable instrument behind it. That is now
-> `script/m14/tmp/c-audit/v8-six-questions.ts`, written fresh rather than restored.
+> had no re-runnable instrument behind it. That wave wrote
+> `script/m14/tmp/c-audit/v8-six-questions.ts` fresh rather than restoring it — and THAT file is absent
+> from the tree now too, so the six-questions table below has no re-runnable instrument at this commit
+> and every number in it is marked historical in the provenance ledger.
 
 ### The population, re-derived
 
@@ -2042,7 +2077,8 @@ of them sitting beside the correct member, across **19** macro names —
 The detector is **structural**, not lexical, and that distinction is load-bearing: a
 first version tested whether the member name is a file-scope macro and reported **0**
 of a class clang sees as 6 phantoms, because libgit2's `git_array_t` is defined in
-`src/util/array.h` while the field is declared in `include/git2/blame.h` — within one
+`src/util/array.h` (a LIBGIT2 path: that repository is not on this box) while the field is declared in
+`include/git2/blame.h` — within one
 file the name is not a macro at all. The test is whether the name came out of a
 `macro_type_specifier` / `macro_prefixed_type_specifier` node.
 
@@ -2199,7 +2235,7 @@ its own fixture, mutant and ruling: the `BIT(...)` case is a macro-expansion
 SEMANTIC decision, and the phantom case is a NAME-RESOLUTION decision about which of
 two same-named C declarations owns a member. Neither is a mechanical patch.
 
-**libgit2 remains blocked**: `src/git2_util.h` is generated at BUILD time, so it
+**libgit2 remains blocked** (and is not on this box at all): `src/git2_util.h` is generated at BUILD time, so it
 needs `make`, not only `cmake`.
 
 ### #965–#970: the C `uses`/`references` oracle, and what remains in it
@@ -3342,38 +3378,55 @@ lane's record or lose an hour, whichever comes first.
 - Spec + rulings: `script/m14/spec/c-completeness.json` (`C-D12` macro-generated
   members, `C-D13` the layout descent, `C-D14` one edge per occurrence, added this
   wave; `C-D1`–`C-D11` pre-existing)
-- Reviews: `reviews/c/master-review.md` (the wave record),
-  `reviews/c/third-review.md` (this wave's findings, instruments, and the defects
-  in this lane's own instrumentation), `reviews/c/deepest-review.md`,
-  `reviews/c/holy-c-second-review.md`
+- Reviews: the four pages this list used to cite (`reviews/c/{master,third,deepest,holy-c-second}-review.md`)
+  are **absent from the tree at HEAD**. The wave record that survives is
+  `validation/m14/verification/C-FINAL-REVIEW.md` (defects, decisions, and the measured state at each
+  closing commit) plus `C-D7-DISPOSITION.md` and `C-WHOLE-POPULATION-EMISSION.md` beside it.
 - Shared differential floors: `validation/m14/differential-baseline.json`
-- Regex census: `validation/m12/results/regex-census.json` (0 for this analyzer
-  after this wave, from 2), policy `reviews/regex-policy.md`
+- Regex census: `validation/m12/results/regex-census.json` (0 for this analyzer after that wave, from 2).
+  The policy page it used to cite (`reviews/regex-policy.md`) is **not in the tree at HEAD**; the rule the
+  analyzer follows is stated where it is enforced — character scans instead of regex literals, asserted by
+  the lane gate's P11.
 
 ## Issue
 
-Closes M12.16 (GitHub issue #155). This wave's findings are recorded in
-`reviews/c/` rather than closed here, because the contract requires an owner
-spot-check before any issue closure (§5.6) and the owner has not run one on this
-wave's numbers.
+Closes M12.16 (GitHub issue #155). That wave's findings were recorded in `reviews/c/` rather than
+closed here, because the contract requires an owner spot-check before any issue closure (§5.6). Those
+pages are gone from the tree, so the record that survives — and that an owner can spot-check — is
+`validation/m14/verification/C-FINAL-REVIEW.md`, whose §9 lists every gate with the command that produced
+it.
 
 ## ALL-OUT-OF-ALL wave — 2026-10-18 (charter `ALL-OUT-OF-ALL-PROGRAMME.md` §9.1 D1–D6)
 
 The lane was onboarded to the programme's six-clause bar. Everything below was measured by the commands
-named beside it; the lane's claim page is `validation/m14/verification/C-DONE-CHECKLIST.md`.
+named beside it; the lane's claim page is `validation/m14/verification/C-FINAL-REVIEW.md` (the cited `C-DONE-CHECKLIST.md` does not exist at HEAD — see the provenance ledger).
 
 ### D1 — applicable set (grammar-derived, fixtures RED-proven)
 
 `script/m14/c-applicable-set.ts` enumerates the pinned grammar (`wasm/tree-sitter-c.wasm`, sha256
 `f9a2d771…`: 366 slots = **128 named types + 202 anonymous tokens**) and decides the vocabulary from
-the constructs, not from the matrix. **APPLICABLE 8**: `calls` (:2867-era site), `uses`, `contains`,
-`imports`, `references`, `exports`, `overrides`, `instantiates` — each with its construct productions
-present, an emission site in this file, and a fixture that went RED when the value's edges were removed
-through the real fixture runner (16/17/15/3/6/5/1/2 fixtures respectively). **NOT APPLICABLE 6**, each
-with the productions it would need proven ABSENT: `extends`, `implements` (C has no IS-A/conformance
-grammar), `decorates` (C's `attribute_specifier`/`attribute_declaration` carry no callable target —
-the java-annotation ruling), `renders` (no JSX), `mixes_in` (no mixin), `part_of` (an include is
-`imports`; there is no shared-scope part directive). Closure: 8 + 6 = 14 canonical, 0 unclassified.
+the constructs, not from the matrix. **APPLICABLE 9**: `calls`, `uses`, `contains`, `imports`,
+`part_of`, `references`, `exports`, `overrides`, `instantiates` — each with its construct productions
+present in the pinned grammar's own enumeration, an emission site in this file, and a fixture that went
+RED when that value's edges were removed through the REAL fixture runner. Re-measured at the closing
+commit, the red-proof counts are **20 / 18 / 22 / 5 / 4 / 12 / 9 / 1 / 2 fixtures** in that order.
+**NOT APPLICABLE 5**, each with the productions it would need proven ABSENT: `extends`, `implements`
+(C has no IS-A/conformance grammar), `decorates` (C's `attribute_specifier`/`attribute_declaration`
+carry no callable target — the java-annotation ruling), `renders` (no JSX), `mixes_in` (no mixin —
+0 composition-shaped nodes and 0 struct-body quoted includes over 20,824 admitted files). Closure:
+9 + 5 = 14 canonical, 0 unclassified.
+
+> **`part_of` WAS IN THE OTHER TABLE, and the instrument could not see it.** This section said
+> "`part_of`: an include is `imports`; there is no shared-scope part directive" — TRUE before the
+> 2026-10-25 contract repin and FALSE after it, because #989 moved a QUOTED `#include "x.h"` to
+> `part_of` (`partRole: "library"`, target = the file stem) and the lane has emitted it ever since:
+> **8,315 edges over 3,628 files** at the whole population. `c-applicable-set.ts` reported `ok: true`
+> through all of it, because its admissibility rule only examines values in its own APPLICABLE table —
+> a value it had declared inapplicable was never checked. The row moved, the reason is recorded in both
+> places, and the instrument now red-proves it against 4 fixtures (`c/callsite-lines-825`,
+> `c/macro-composed-include`, `c/part-of-quoted-include`, `c/type-reference-outside-file-1003`). This is
+> the class of defect a second instrument cannot catch for you: the gate and the analyzer agreed with
+> each other and disagreed with the source.
 `overrides` is APPLICABLE WITH ADAPTED SEMANTICS, declared: redefinition, never inheritance
 (C 6.9p5 mutually-exclusive preprocessor arms / C 6.10.3p2 `#undef`+redefine), every edge carrying
 `metadata.relationshipType = c_redefinition`; the 26 no-shared-conditional pairs stay REFUSED.
@@ -3399,7 +3452,9 @@ the java-annotation ruling), `renders` (no JSX), `mixes_in` (no mixin), `part_of
   the jq differential read 2 MISSING rows. Fixture `c/contains-guarded-enumerators-994`; measured
   46/4 mutated, 47/3 restored.
 
-Evidence: `validation/m14/fixtures/c/measurements/fix-993-994-mutation.md` (and the #992 fixture's own
+Evidence: `validation/m14/fixtures/c/measurements/fix-993-994-mutation.md` (ABSENT at HEAD; the behaviour is
+pinned live by the fixtures `c/contains-error-beside-declarator-993` and
+`c/contains-guarded-enumerators-994`, which the fixture gate runs) (and the #992 fixture's own
 forbid rows), `C-APPLICABLE-SET.md` §4.
 
 ### D2 — whole-population emission (the census instrument is `script/m14/c-emission-census.ts`)

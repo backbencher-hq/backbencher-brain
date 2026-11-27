@@ -82,8 +82,20 @@ const APPLICABLE: Record<string, {
   },
   imports: {
     constructs: ["preproc_include", "system_lib_string", "string_literal"],
-    rule: "preproc_include → the include path, published as the `imports` kind (import_based evidence tier). The target is a module path, not a symbol, by construction of the type.",
+    rule: "preproc_include → the include path, published as the `imports` kind (import_based evidence tier). The target is a module path, not a symbol, by construction of the type. An ANGLE include keeps this value; a QUOTED one is `part_of` (next row).",
     emissionSymbol: "Imports",
+  },
+  // APPLICABLE SINCE #989, and this instrument said the opposite until the closing review caught it.
+  // The 2026-10-25 contract repin moved a QUOTED `#include "x.h"` to `part_of`: the preprocessor
+  // SPLICES the header's text into the unit, so the part shares the unit's single scope, while an
+  // ANGLE include is another module's interface and stays `imports`. Measured at the closing commit:
+  // 8,315 `part_of` edges over the whole population (3,628 files) — a value the analyzer emits and
+  // this file declared inapplicable, which is exactly the "not-applicable value nothing checks" hole
+  // the admissibility rule has: a value is only examined when it is in the APPLICABLE table.
+  part_of: {
+    constructs: ["preproc_include", "string_literal"],
+    rule: "a QUOTED `#include \"x.h\"` is the translation unit's own fragment and is published as `part_of` with `metadata.partRole: \"library\"`; the TARGET is the part's MODULE SYMBOL (the file stem), because the arbiter resolves target strings against symbol names, and the written path stays in `metadata.partPath`. An ANGLE include is another module's interface and keeps `imports`.",
+    emissionSymbol: "PartOf",
   },
   references: {
     constructs: ["type_identifier", "sizeof_expression", "cast_expression", "parameter_declaration", "field_declaration", "type_definition"],
@@ -137,11 +149,12 @@ const NOT_APPLICABLE: Record<string, {
     reason: "no mixin/with production exists in the pinned C grammar.",
     vocabularyRuling: "extended value (Dart `with`), NOT APPLICABLE to C.",
   },
-  part_of: {
-    needs: ["part_directive", "part_of_directive", "part_clause"],
-    reason: "C's file-inclusion construct is `#include`, which IS a module/binding edge and is published as `imports`; there is no part-file directive that shares one scope without importing (the construct `part_of` exists to distinguish).",
-    vocabularyRuling: "extended value (Dart `part`/`part of`), NOT APPLICABLE to C.",
-  },
+  // `part_of` USED TO BE HERE, with the reason "C's file-inclusion construct is `#include`, which IS a
+  // module/binding edge and is published as `imports`; there is no part-file directive". That was true
+  // before #989 and false after it: the lane publishes `part_of` for every QUOTED include. It moved to
+  // APPLICABLE, and the row's own reason is recorded there rather than deleted, because the instrument
+  // reported `ok: true` for two months while the two tables disagreed — the admissibility rule never
+  // looks at a value it has itself declared inapplicable.
 }
 
 // ─────────────────────────────────────────────────────────────────────────────────────────

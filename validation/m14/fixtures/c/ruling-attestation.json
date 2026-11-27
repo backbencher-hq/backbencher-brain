@@ -1,0 +1,88 @@
+{
+  "lane": "c",
+  "instrument": "script/m14/tmp/c-audit/c-space-attestation.ts",
+  "artefact": "validation/m14/fixtures/c/measurements/c-space-attestation.json",
+  "spacesProbed": [
+    "node-types",
+    "attribute-keys"
+  ],
+  "spaceEvidence": {
+    "node-types": {
+      "pointer": [
+        "grammar",
+        "namedTypeCount"
+      ],
+      "observed": 128
+    },
+    "attribute-keys": {
+      "pointer": [
+        "keys",
+        "bindings"
+      ],
+      "observed": 72199
+    }
+  },
+  "rulings": {
+    "extends": {
+      "spaces": [
+        "node-types",
+        "attribute-keys"
+      ],
+      "constructSites": 0,
+      "pointer": [
+        "sites",
+        "extends"
+      ],
+      "note": "0 of the 15 inheritance productions exist in the pinned grammar, and the key space was WALKED rather than skipped: 72,199 key/value bindings over sqlite's 315 .c files, of which 13 keys spell an inheritance word (`base`, `base_length`, `SQLITE_PROTOCOL`) and every one is an ordinary variable or constant NAME. C has no construct in which a key could declare a supertype, so 13 names are not 13 sites."
+    },
+    "implements": {
+      "spaces": [
+        "node-types",
+        "attribute-keys"
+      ],
+      "constructSites": 0,
+      "pointer": [
+        "sites",
+        "implements"
+      ],
+      "note": "0 of the 4 object-creation productions and 0 of the 15 inheritance productions exist in the pinned grammar; the key space was walked for the same 72,199 bindings. C's nearest shape to conformance is a struct of function pointers (measured at 367 objects, 4 with a same-file type), which declares no conformance the language can name \u2014 recorded in docs/analyzers/c.md, not asserted here."
+    },
+    "decorates": {
+      "spaces": [
+        "node-types",
+        "attribute-keys"
+      ],
+      "constructSites": 0,
+      "pointer": [
+        "sites",
+        "decorates"
+      ],
+      "note": "0 of the 5 decorator/annotation productions exist in the pinned grammar (decorator, annotation, annotation_declaration, marker_annotation, decorator_expression). C's nearest shape \u2014 `attribute_specifier`/`attribute_declaration` \u2014 names no declaration of its own, which is the java-annotation ruling recorded as spec C-D18; the key space was walked (72,199 bindings) so an attribute-shaped KEY was not skipped."
+    },
+    "mixes_in": {
+      "spaces": [
+        "node-types",
+        "attribute-keys"
+      ],
+      "constructSites": 0,
+      "pointer": [
+        "sites",
+        "mixes_in"
+      ],
+      "note": "0 of the 5 mixin/with productions exist in the pinned grammar. The near miss (a QUOTED INCLUDE INSIDE A STRUCT BODY) was measured at 0 over the whole admitted population and would not qualify anyway \u2014 an included field block declares no supertype; the textual splice is `part_of`'s territory (spec C-D19)."
+    },
+    "renders": {
+      "spaces": [
+        "node-types",
+        "attribute-keys"
+      ],
+      "constructSites": 0,
+      "pointer": [
+        "sites",
+        "renders"
+      ],
+      "note": "0 of the 4 JSX productions exist in the pinned grammar, and C has no component concept (spec C-D20). The key space was walked for the same 72,199 bindings."
+    }
+  },
+  "_from": "DERIVATION. `ontology-coverage-gate.ts` refuses a vocabulary-based ruling in a language that writes key/value bindings unless the ruling declares the `attribute-keys` space AND cites an artefact whose pointers hold the declared counts. The artefact here is a measurement, not prose: the grammar half is the committed enumeration from `c-applicable-set.ts` (128 named types, 0/15 inheritance, 0/4 creation), and the key half walks sqlite's whole `.c` population through the lane's own parser, counting every key-bearing production the gate counts (assignment_expression LHS, init_declarator, enumerator, labeled_statement, case_statement) and every key that SPELLS an inheritance word. The 13 spelled keys are listed, not rounded to zero, because a zero would be a claim about the corpus rather than about C."
+}
