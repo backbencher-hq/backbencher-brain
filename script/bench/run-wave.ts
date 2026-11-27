@@ -18,7 +18,7 @@
 
 import { readdirSync, existsSync, readFileSync, statSync } from "node:fs";
 import path from "node:path";
-import { spawn } from "node:child_process";
+import { spawn, spawnSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
@@ -132,6 +132,7 @@ async function main(): Promise<void> {
   }
 
   let done = 0;
+  let stopped = 0;
   let failed = 0;
   let skipped = 0;
   const skippedReasons: string[] = [];
@@ -165,6 +166,65 @@ async function main(): Promise<void> {
           }
         } catch {
           // Unreadable prior record: fall through and re-run it.
+        }
+      }
+
+      // PREFLIGHT: ask the provider before spending a cell on it.
+      //
+      // MEASURED COST OF NOT DOING THIS. The diagnosis wave attempted 25 cells while the FreePi
+      // window was not in view; 24 came back FREEPI_ADS_REQUIRED at the PROBE step, before any
+      // task work happened, and the wave produced no measurement at all. The failure is not
+      // random -- it clusters exactly where the owner was away (23 consecutive failures between
+      // 01:45 and 03:03, then immediately fine at 03:04). Retrying each cell in turn cannot fix
+      // that; only stopping does.
+      //
+      // So: check once, and if the provider is not ready, STOP THE WAVE with a verdict rather
+      // than record a pile of infra_errors a reader has to explain. ADS_REQUIRED is a
+      // wait-for-human condition, distinct from a broken provider.
+      {
+        // The per-arm DSH home is built BY run-arm, so it does not exist yet at this point. Gate
+        // against the ARM'S TEMPLATE home instead (the same profile construction run-arm copies),
+        // falling back to the session default. Gating a path that is created later produced a
+        // spurious NO_PROFILE stop on a perfectly healthy provider.
+        // ONLY GATE A HOME THAT CAN ACTUALLY ANSWER. run-arm BUILDS the per-arm home and adds
+        // the freepi provider itself, so before the first cell of a fresh wave there is no home
+        // that can answer, and `~/.dsh` has no freepi route at all -- gating it produced a
+        // spurious MISSING_CREDENTIAL stop on a healthy provider.
+        //
+        // So: gate an explicit BENCH_GATE_DSH_HOME, or a home a previous attempt already built;
+        // otherwise defer to run-arm's own preflight (which sits after profile construction and
+        // is where the real answer exists).
+        const candidate = process.env.BENCH_GATE_DSH_HOME ?? path.join(waveRoot, "dshhome", `arm-${cell.arm}`);
+        const gateHome = existsSync(path.join(candidate, "profiles", "headless")) ? candidate : null;
+        if (gateHome === null) {
+          // No answerable home yet: run-arm will gate itself. Do not record a verdict here.
+        } else {
+        const g = spawnSync(
+          process.execPath,
+          [path.join(REPO_ROOT, "node_modules", ".bin", "tsx"), path.join(HERE, "provider-gate.ts"), "--dsh-home", gateHome, "--json"],
+          { encoding: "utf8", timeout: 240_000 },
+        );
+        const verdict = (() => {
+          try {
+            return JSON.parse((g.stdout ?? "").trim().split("\n").slice(-1)[0] ?? "{}") as { verdict?: string; code?: string | null; message?: string | null };
+          } catch {
+            return {} as { verdict?: string; code?: string | null; message?: string | null };
+          }
+        })();
+        if (verdict.verdict === "ADS_REQUIRED") {
+          console.error(
+            `  STOP ${label}: the provider requires the FreePi bar to be in view.\n` +
+              `  Open this session with the FreePi bar above the composer, then re-run this wave;\n` +
+              `  completed cells are kept and re-running resumes. Nothing was recorded for this cell.`,
+          );
+          stopped++;
+          break;
+        }
+        if (verdict.verdict === "BROKEN") {
+          console.error(`  STOP ${label}: provider not usable [${verdict.code ?? "unknown"}] ${verdict.message ?? ""}`.slice(0, 300));
+          stopped++;
+          break;
+        }
         }
       }
 
@@ -294,7 +354,10 @@ async function main(): Promise<void> {
   );
 
   console.log(
-    `\nrun-wave: ${done} cell(s), ${failed} failure(s), ${skipped} correctly invalidated`,
+    `\nrun-wave: ${done} cell(s), ${failed} failure(s), ${skipped} correctly invalidated` +
+      (stopped > 0
+        ? `, STOPPED EARLY on ${stopped} cell(s) — the provider was not usable; completed cells are kept and a re-run resumes`
+        : ""),
   );
   if (skippedReasons.length > 0) {
     console.log("invalidated (excluded from results, each with its reason):");

@@ -742,6 +742,44 @@ async function main(): Promise<void> {
     ? `Use the bb_search tool to look up the symbol \`${PROBE_SYMBOL}\`. Answer with only the file path it reports. Do not use any other tool.`
     : "Answer with only the word: READY. Do not use any tool.";
 
+  // ── PREFLIGHT: is the provider usable at all? ────────────────────────────────────────────
+  //
+  // MEASURED, over 140 recorded probe runs: 34 died with FREEPI_ADS_REQUIRED -- "Keep the FreePi
+  // bar above the composer in view, then retry." Those failures cluster exactly where the owner
+  // was away: 23 consecutive failures between 01:45 and 03:03, then fine from 03:04. A closed
+  // window does not cost one cell, it costs EVERY cell a wave attempts; one diagnosis wave spent
+  // 24 of 25 runs on it and produced no measurement.
+  //
+  // The check must live HERE, not in run-wave: this function has already BUILT the profile (with
+  // its freepi provider), so it is the first point where "can the provider answer" has a real
+  // answer. Gating in run-wave before profile construction reported MISSING_CREDENTIAL against a
+  // home that never had the provider in the first place.
+  //
+  // ADS_REQUIRED is a WAIT-FOR-HUMAN condition, not an arm result. It stops the run before any
+  // task work, is recorded as `provider_blocked` so a reader sees a reason rather than a score,
+  // and leaves nothing behind for a later resume to trip over.
+  {
+    const gateHome = profile.home;
+    const gate = spawnSync(
+      process.execPath,
+      [path.join(REPO_ROOT, "node_modules", ".bin", "tsx"), path.join(REPO_ROOT, "script", "bench", "provider-gate.ts"), "--dsh-home", gateHome, "--json"],
+      { encoding: "utf8", timeout: 240_000 },
+    );
+    let verdict: { verdict?: string; code?: string | null; message?: string | null } = {};
+    try {
+      verdict = JSON.parse((gate.stdout ?? "").trim().split("\n").slice(-1)[0] ?? "{}");
+    } catch {
+      /* unparseable: fall through and let the probe decide */
+    }
+    if (verdict.verdict === "ADS_REQUIRED") {
+      finish(
+        "infra_error",
+        "provider_blocked: FREEPI_ADS_REQUIRED — the provider requires the FreePi bar to be in view. This is a wait-for-human condition, not a measurement: open the session with the FreePi bar showing, then re-run. No task work was attempted.",
+      );
+      return;
+    }
+  }
+
   const runTurn = async (prompt: string, label: string) => {
     const tracePath = path.join(runDir, `${label}.ndjson`);
     writeFileSync(tracePath, "");
