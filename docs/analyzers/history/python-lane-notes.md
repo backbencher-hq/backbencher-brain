@@ -284,3 +284,52 @@ Filed in the review, not fixed, each with the reason:
   `tensorflow` 34 → **0**. Gated by asserting *"a framework may only be reported if an import names
   it"* — **no fixture can cover this code**, since `FrameworkIntelligence` runs only inside
   `parseFile` while `run-fixtures.ts` calls `analyzer.analyze()` directly.
+
+## The final review, 2026-11-27 (PY-D36 … PY-D40)
+
+Five rounds of work on the last full review of this lane, each one priced before it was written and
+each one committed with its instrument. The order below is the order they landed.
+
+- **PY-D36** — four emission rules, in one round: `super().member` carries `metadata.owner` +
+  `ownerEvidence: "super"` (2,807 corpus sites, 404 proven inside their own file); the blanket dunder
+  callee filter narrowed to *explicit dunder calls whose owner is proven* (recovers 2,198 rows, 1,322
+  of them `super().__init__`); an enum member is the VALUE EXPRESSION, not only a literal
+  (CPython-verified on `['A','C','D','F','G']` and Flag `['r','w','rw']`); and a binding in a class
+  HEADER (`class Aliased(x := ...)`) belongs to the enclosing scope, not to the class (it had been
+  fabricating a `contains` edge).
+- **PY-D37 / PY-D38** — a `case` pattern binds a name when the `match` sits in a module or class body,
+  read from the pinned wasm's own node shapes (`Color.RED` binds nothing, `Point` in `case Point(px,
+  y=py)` is the matched class, `y` is a label, `_` is the wildcard). Priced over the whole corpus
+  first: **0 sites** in CPython-parseable files, so the fixture *is* the population — declared as
+  such. Writing the fixture found PY-D38: `match ["go","north"]:` with a call-shaped case body does
+  not parse as a `match_statement` at all, `hasError` stays false, and the whole case body vanishes
+  from the graph. Measured with two independent arms (81 CPython `Match` nodes vs 81 `match_statement`
+  nodes, 0 loss) and given a standing exit condition, `script/m14/python-match-parse.py`, which exits
+  1 the moment the counts diverge.
+- **PY-D39** — a `super()` owner no longer stops at the file boundary: the walk continues through
+  `context.projectIndex.typeMembers`/`typeBases` under four guards (`complete === true`,
+  `symbolCounts === 1`, `typeKinds === "class"`, bare names only). Priced first: of 2,807 `super().`
+  sites, 404 prove an owner inside their own file, leaving 2,403 silent for no reason but the boundary.
+  A fifth mutation — deleting an ancestor-hop line that *looked* necessary — changed no check, because
+  the recursion already hands the question to the project at the first base the file does not declare;
+  the line was deleted rather than kept as decoration.
+- **PY-D40** — a dotted decorator's claim is about the MODULE, not the target's owner. The owner claim
+  was **4,370 refuted claims** on the indexed arm (every refuted claim in this lane) because the owner
+  of `@t.overload` is the module root `t`, which any project with a variable named `t` publishes; the
+  lane's answer had been to stop claiming, leaving 15,317 rows unresolved. The replacement is the
+  `moduleNamespace` kind — verified against the project's module space, verify-never-refute, so
+  `extFAIL` cannot rise by construction — and it fires only when the root is import-bound in the file
+  *and* a complete index proves the module third-party. The probe's case F is the point of the
+  exercise: the fixture project declares a symbol named exactly `t`, and the module claim is unaffected.
+
+**What the round measured, and what it deliberately did not.** The arbiter's no-index pair moved
+1,327,516 → 1,327,920 edges and 577,727 → 578,024 resolved with ambiguity unchanged and `extFAIL` 0 on
+both. The independent differential reads 0 missing / 0 unexplained on all eleven labels over the
+fixtures, `requests/src` and `sqlalchemy/lib/sqlalchemy/orm`. Fixtures 78 pass / 0 fail; mutants 75
+caught / 0 survived. Three instruments were repaired on the way — the verdict gate now REFUSES an
+artefact produced from a different analyzer (it had silently passed twelve days on one that predated
+`decorates`), the mutant harness pre-flights every anchor instead of reporting NOT APPLIED after twelve
+minutes, and `not-bound-in-file-gate.mts` no longer crashes on a clean checkout. The indexed arm
+(`--index`) was **not** re-run: every index-only lever is fail-closed and byte-identical without one,
+so the no-index pair is a complete statement about the code these rounds changed — and the yield of the
+PY-D39/PY-D40 rules on the real population stays priced-not-closed until that arm runs.
