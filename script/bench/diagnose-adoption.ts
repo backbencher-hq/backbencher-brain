@@ -126,53 +126,121 @@ function main(): void {
   mkdirSync(stageDir, { recursive: true })
 
   const results: Array<Record<string, unknown>> = []
+  // RETRY A CELL THE INSTRUMENT ITSELF REJECTED.
+  //
+  // MEASURED: with the provider refusing roughly half of all turns, a matrix built from one
+  // attempt per variant produced rows like `baseline bb=0 host=0` -- and a reader cannot tell that
+  // apart from "the agent ran and called nothing", which is the exact conflation this campaign
+  // keeps having to undo. Each attempt gets its OWN wave (`-a2`, `-a3`) so no retry can overwrite
+  // the previous evidence, and a cell that never becomes valid is reported as unmeasured, never as
+  // a zero.
+  const maxAttempts = Number(get("attempts") ?? "4")
+  // PROVIDER REFUSALS ARE TRANSIENT AND CAN LAST MINUTES.
+  //
+  // MEASURED: one probe succeeded, then 13 consecutive attempts across three variants were refused
+  // (FREEPI_ADS_REQUIRED) and three more failed on TRANSPORT. Retrying back-to-back just spends the
+  // attempts inside one bad window. The wait between attempts therefore grows (base, 2x, 4x, …), so
+  // a later attempt lands in a different window instead of the same one, and the caller can set the
+  // base with --backoff-ms when it wants to be more patient.
+  const baseBackoffMs = Number(get("backoff-ms") ?? "60000")
+  const RETRYABLE = /FREEPI_ADS_REQUIRED|TRANSPORT|rate.?limit|TIMEOUT|budget/i
+
   for (const v of variants) {
-    // ONE run-arm per variant, into its own wave, so two variants can never share a run dir.
-    // THE WAVE NAME MUST CARRY THE REP, or a repeat DESTROYS the earlier run -- see waveName().
-    const wave = waveName(v, rep)
-    const promptFile = path.join(stageDir, `${wave}.txt`)
-    writeFileSync(promptFile, intervention(v, manual, taskPrompt))
-
-    const r = spawnSync(
-      process.execPath,
-      [
-        path.join(REPO_ROOT, "node_modules", ".bin", "tsx"),
-        path.join(HERE, "run-arm.ts"),
-        "--task", taskPath,
-        "--arm", "C",
-        "--embedding-arm", "C0",
-        "--wave", wave,
-        "--prompt-override", promptFile,
-      ],
-      { cwd: REPO_ROOT, encoding: "utf8", timeout: 1_200_000, maxBuffer: 64 * 1024 * 1024 },
-    )
-
-    const waveRoot = path.join(REPO_ROOT, "benchmarks", ".work", wave, "runs")
+    let attempt = 0
+    let status = "unknown"
+    let reason: string | null = null
+    let a = { bb: 0, host: 0, first: null as string | null, tools: {} as Record<string, number> }
+    let wave = waveName(v, rep)
     let tracePath = ""
-    const entries = existsSync(waveRoot)
-      ? (spawnSync("ls", [waveRoot], { encoding: "utf8" }).stdout ?? "").split("\n").filter(Boolean)
-      : []
-    if (entries[0]) tracePath = path.join(waveRoot, entries[0], "trace.ndjson")
+    let exitCode: number | null = null
 
-    const a = adoptionOf(tracePath)
-    console.log(
-      `  ${v.padEnd(11)} bb=${String(a.bb).padStart(2)} host=${String(a.host).padStart(3)} first=${a.first ?? "none"} exit=${r.status}`,
-    )
+    while (attempt < maxAttempts) {
+      attempt++
+      // ONE run-arm per attempt, into its own wave, so two attempts can never share a run dir.
+      // THE WAVE NAME MUST CARRY THE REP AND THE ATTEMPT -- see waveName().
+      wave = attempt === 1 ? waveName(v, rep) : `${waveName(v, rep)}-a${attempt}`
+      const promptFile = path.join(stageDir, `${wave}.txt`)
+      writeFileSync(promptFile, intervention(v, manual, taskPrompt))
+
+      const r = spawnSync(
+        process.execPath,
+        [
+          path.join(REPO_ROOT, "node_modules", ".bin", "tsx"),
+          path.join(HERE, "run-arm.ts"),
+          "--task", taskPath,
+          "--arm", "C",
+          "--embedding-arm", "C0",
+          "--wave", wave,
+          "--prompt-override", promptFile,
+        ],
+        { cwd: REPO_ROOT, encoding: "utf8", timeout: 1_200_000, maxBuffer: 64 * 1024 * 1024 },
+      )
+      exitCode = r.status
+
+      const waveRoot = path.join(REPO_ROOT, "benchmarks", ".work", wave, "runs")
+      const entries = existsSync(waveRoot)
+        ? (spawnSync("ls", [waveRoot], { encoding: "utf8" }).stdout ?? "").split("\n").filter(Boolean)
+        : []
+      const runDir = entries[0] ? path.join(waveRoot, entries[0]) : ""
+      tracePath = runDir ? path.join(runDir, "trace.ndjson") : ""
+      status = "missing"
+      reason = null
+      if (runDir) {
+        const recPath = path.join(runDir, "run-record.json")
+        if (existsSync(recPath)) {
+          const rec = JSON.parse(readFileSync(recPath, "utf8")) as {
+            status?: string
+            invalid_reason?: string | null
+          }
+          status = rec.status ?? "unknown"
+          reason = rec.invalid_reason ?? null
+        }
+      }
+      a = adoptionOf(tracePath)
+      console.log(
+        `  ${v.padEnd(11)} attempt=${attempt} status=${status.padEnd(11)} bb=${String(a.bb).padStart(2)} host=${String(a.host).padStart(3)} first=${a.first ?? "none"}`,
+      )
+      if (status === "valid") break
+      const retryable = status === "infra_error" || (status === "invalid" && RETRYABLE.test(reason ?? ""))
+      if (!retryable) {
+        console.log(`    (not retried: ${status}${reason ? ` — ${reason.slice(0, 100)}` : ""})`)
+        break
+      }
+      if (attempt < maxAttempts) {
+        const wait = baseBackoffMs * 2 ** (attempt - 1)
+        console.log(`    waiting ${Math.round(wait / 1000)}s before attempt ${attempt + 1} (provider refused; the window changes)`)
+        spawnSync("sleep", [String(Math.round(wait / 1000))])
+      }
+    }
+
+    const measured = status === "valid"
     results.push({
       variant: v,
+      measured,
+      status,
+      attempts: attempt,
+      // A number is only reported when the run was valid; otherwise these stay null and say so.
+      bbCalls: measured ? a.bb : null,
+      hostCalls: measured ? a.host : null,
+      firstTool: measured ? a.first : null,
+      tools: measured ? a.tools : null,
       wave,
-      bbCalls: a.bb,
-      hostCalls: a.host,
-      firstTool: a.first,
-      tools: a.tools,
-      exit: r.status,
+      exit: exitCode,
+      invalidReason: measured ? null : reason,
       tracePath: path.relative(REPO_ROOT, tracePath),
     })
   }
 
   writeFileSync(path.join(outDir, `matrix-${task.id}-r${rep}.json`), JSON.stringify(results, null, 2) + "\n")
-  const adopted = results.filter((r) => Number(r.bbCalls) > 0).length
-  console.log(`\ndiagnose-adoption: ${adopted}/${results.length} variant(s) adopted bb on ${task.id}`)
+  const measured = results.filter((r) => r.measured === true)
+  const adopted = measured.filter((r) => Number(r.bbCalls) > 0).length
+  const unmeasured = results.length - measured.length
+  console.log(
+    `\ndiagnose-adoption: ${adopted}/${measured.length} measured variant(s) adopted bb on ${task.id}` +
+      (unmeasured > 0
+        ? ` — ${unmeasured} cell(s) UNMEASURED after ${maxAttempts} attempt(s); they are not zeros`
+        : ""),
+  )
 }
 // A MODULE, not just a script: selftest imports `waveName` to prove two reps cannot collide.
 // Without this guard an import would launch agent runs as a side effect.
