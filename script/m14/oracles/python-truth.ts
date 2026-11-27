@@ -1619,6 +1619,52 @@ export function derivePythonTruth(rootNode: any, moduleName?: string): TruthEdge
         for (const nameNode of targetNameNodes(target)) add("contains", cls, containsTarget(cls, nameNode.text), targetLine)
       }
     }
+    // PY-D37 — A `case` PATTERN BINDS NAMES, and a `match` written directly in a CLASS body binds
+    // them as members, exactly like the `for`/`with`/`except` clause above. Derived independently
+    // from the pattern shapes the pinned wasm emits (see the analyzer's
+    // `collectCasePatternBinderNames`): a capture is a one-identifier `dotted_name`, a
+    // `splat_pattern`'s last child is the name, `as_pattern`'s LAST child is the alias,
+    // `class_pattern`'s FIRST child is the class being matched (never a binding) and a
+    // `keyword_pattern`'s first child is the keyword label. Each name takes the IDENTIFIER's line.
+    if (n.type === "case_clause") {
+      const patternNames = (pattern: any, out: any[]): void => {
+        if (!pattern) return
+        if (pattern.type === "dotted_name") {
+          if (pattern.namedChildCount === 1) out.push(pattern.namedChild(0))
+          return
+        }
+        if (pattern.type === "splat_pattern") {
+          const id = pattern.namedChild(pattern.namedChildCount - 1)
+          if (id?.type === "identifier") out.push(id)
+          return
+        }
+        if (pattern.type === "as_pattern") {
+          const last = pattern.namedChild(pattern.namedChildCount - 1)
+          if (last?.type === "identifier") out.push(last)
+          for (let i = 0; i < pattern.namedChildCount - 1; i++) patternNames(pattern.namedChild(i), out)
+          return
+        }
+        if (pattern.type === "class_pattern") {
+          for (let i = 1; i < pattern.namedChildCount; i++) patternNames(pattern.namedChild(i), out)
+          return
+        }
+        if (pattern.type === "keyword_pattern") {
+          patternNames(pattern.namedChild(pattern.namedChildCount - 1), out)
+          return
+        }
+        if (pattern.type === "string" || pattern.type === "concatenated_string" ||
+            pattern.type === "integer" || pattern.type === "float" || pattern.type === "true" ||
+            pattern.type === "false" || pattern.type === "none") return
+        for (let i = 0; i < pattern.namedChildCount; i++) patternNames(pattern.namedChild(i), out)
+      }
+      for (let i = 0; i < n.namedChildCount; i++) {
+        const c = n.namedChild(i)
+        if (!c || c.type !== "case_pattern") continue
+        const names: any[] = []
+        patternNames(c, names)
+        for (const nm of names) add("contains", cls, containsTarget(cls, nm.text), nm.startPosition.row + 1)
+      }
+    }
     // A CALL AT CLASS SCOPE is a call made by the class, and the lane scopes it to the
     // CLASS name: `limit = ValueError("x")` in a class body is `calls K -> ValueError`, not
     // a call by whatever method happens to enclose it and certainly not by the module.
