@@ -18,6 +18,9 @@
      "extOK": 1580,
      "extFAIL": 3,
      "path": 0,
+     "pathResolved": 0,
+     "pathExternal": 0,
+     "pathUnresolved": 0,
      "cause": 0,
      "ambSameKind": 1893,
      "ambMixedKind": 108
@@ -31,6 +34,9 @@
      "extOK": 0,
      "extFAIL": 0,
      "path": 0,
+     "pathResolved": 0,
+     "pathExternal": 0,
+     "pathUnresolved": 0,
      "cause": 0,
      "ambSameKind": 1332,
      "ambMixedKind": 272
@@ -44,6 +50,9 @@
      "extOK": 0,
      "extFAIL": 0,
      "path": 0,
+     "pathResolved": 0,
+     "pathExternal": 0,
+     "pathUnresolved": 0,
      "cause": 0,
      "ambSameKind": 0,
      "ambMixedKind": 0
@@ -57,6 +66,9 @@
      "extOK": 0,
      "extFAIL": 0,
      "path": 173,
+     "pathResolved": 56,
+     "pathExternal": 117,
+     "pathUnresolved": 0,
      "cause": 0,
      "ambSameKind": 0,
      "ambMixedKind": 0
@@ -70,6 +82,9 @@
      "extOK": 38,
      "extFAIL": 0,
      "path": 0,
+     "pathResolved": 0,
+     "pathExternal": 0,
+     "pathUnresolved": 0,
      "cause": 0,
      "ambSameKind": 169,
      "ambMixedKind": 49
@@ -83,6 +98,9 @@
      "extOK": 0,
      "extFAIL": 0,
      "path": 0,
+     "pathResolved": 0,
+     "pathExternal": 0,
+     "pathUnresolved": 0,
      "cause": 0,
      "ambSameKind": 0,
      "ambMixedKind": 0
@@ -96,6 +114,9 @@
      "extOK": 0,
      "extFAIL": 0,
      "path": 0,
+     "pathResolved": 0,
+     "pathExternal": 0,
+     "pathUnresolved": 0,
      "cause": 0,
      "ambSameKind": 0,
      "ambMixedKind": 0
@@ -109,6 +130,9 @@
      "extOK": 0,
      "extFAIL": 0,
      "path": 0,
+     "pathResolved": 0,
+     "pathExternal": 0,
+     "pathUnresolved": 0,
      "cause": 0,
      "ambSameKind": 0,
      "ambMixedKind": 0
@@ -122,6 +146,9 @@
      "extOK": 0,
      "extFAIL": 0,
      "path": 0,
+     "pathResolved": 0,
+     "pathExternal": 0,
+     "pathUnresolved": 0,
      "cause": 0,
      "ambSameKind": 0,
      "ambMixedKind": 0
@@ -135,6 +162,9 @@
      "extOK": 0,
      "extFAIL": 0,
      "path": 0,
+     "pathResolved": 0,
+     "pathExternal": 0,
+     "pathUnresolved": 0,
      "cause": 0,
      "ambSameKind": 0,
      "ambMixedKind": 0
@@ -148,6 +178,9 @@
      "extOK": 0,
      "extFAIL": 0,
      "path": 0,
+     "pathResolved": 0,
+     "pathExternal": 0,
+     "pathUnresolved": 0,
      "cause": 0,
      "ambSameKind": 0,
      "ambMixedKind": 0
@@ -161,6 +194,9 @@
      "extOK": 0,
      "extFAIL": 0,
      "path": 0,
+     "pathResolved": 0,
+     "pathExternal": 0,
+     "pathUnresolved": 0,
      "cause": 0,
      "ambSameKind": 0,
      "ambMixedKind": 0
@@ -174,6 +210,9 @@
      "extOK": 0,
      "extFAIL": 0,
      "path": 0,
+     "pathResolved": 0,
+     "pathExternal": 0,
+     "pathUnresolved": 0,
      "cause": 0,
      "ambSameKind": 0,
      "ambMixedKind": 0
@@ -187,6 +226,9 @@
      "extOK": 0,
      "extFAIL": 0,
      "path": 416,
+     "pathResolved": 415,
+     "pathExternal": 0,
+     "pathUnresolved": 1,
      "cause": 0,
      "ambSameKind": 0,
      "ambMixedKind": 0
@@ -201,6 +243,9 @@
     "extOK": 1618,
     "extFAIL": 3,
     "path": 589,
+    "pathResolved": 471,
+    "pathExternal": 117,
+    "pathUnresolved": 1,
     "cause": 0,
     "ambSameKind": 3394,
     "ambMixedKind": 429

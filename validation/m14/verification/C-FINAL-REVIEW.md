@@ -427,3 +427,28 @@ applies the oracle's own test to the analyzer's own output (same corpus, same pe
 
 The sqlite numbers agree exactly; jq's 6-row residual (2%) is stated rather than rounded away. This
 is the last sentence of the lane's DERIVATION finding, and it is a probe anyone can re-run.
+
+### 8i. `imports`/`part_of` resolve in the second key space — the FILE tree
+
+The ruling this lane had been repeating ("a written path and a file stem; no key space can answer
+them") was true about the SYMBOL space and stood in for the real question. `c-resolution-census.ts`
+now carries a second classifier, `classifyPath`, that resolves each path-class row against the
+project's own files — relative to the includer, at the root, as a suffix, by basename, or as an `.in`
+template the build stamps — and the control asserts all three branches (a quoted include naming no
+file MUST be `pathUnresolved`; an angle include the project does not ship MUST be `pathExternal`; a
+shipped header and its stem MUST resolve). Ten checks, and the instrument still exits 3 rather than
+printing a rate.
+
+| corpus (closing stride) | path rows | resolved in file space | external | NAMING NOTHING |
+| --- | --- | --- | --- | --- |
+| sqlite 120 `.c` | 619 | 124 | 464 | 31 |
+| jq 45 `.c` | 347 | 139 | 199 | 9 |
+| redis 120 `.c` | 589 | 471 | 117 | 1 |
+
+Named rather than averaged (`--list-path-misses`): sqlite's 25 are `"sqlite3.h"` — the header the
+amalgamation generates and this repository does not ship — plus `linenoise`, `fts5parse`, `windows`,
+`libcmpp-autoconfig`, `autoconfig`; jq's 9 are system headers written in QUOTES (`"stdio.h"`,
+`"stdlib.h"`, `"string.h"`, `"locale.h"`, `"errno.h"`, `"float.h"`, `"math.h"` — decNumber's habit);
+redis's 1 is `"limits.h"`. On redis's whole tree the audit found 198 before `.in` templates were
+counted and 5 after (jemalloc's `jemalloc_test.h.in` ×129, `jemalloc_preamble.h.in` ×63): a
+measurement correction, not an analyzer change.
