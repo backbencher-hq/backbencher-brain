@@ -1,0 +1,194 @@
+# C++ lane — the deep review (round 1)
+
+**Status: findings recorded, fixes in progress. Nothing here is a closure claim.**
+
+Every number below is produced by a named command on THIS box over THIS tree. Where a doc claim
+and a measurement disagree, both are quoted and the disagreement is the finding.
+
+Population measured ([census], [gate]): **6,641 admitted C++ files over 30 repositories**, 0 parse
+failures, 2,071 tracked-but-absent, 8 over the 1 MB cap. `docs/analyzers/cpp.md` quotes
+**7,435 files / 31 repos** from an earlier run on a larger corpus — that is finding F6, not a
+contradiction to be averaged away.
+
+Commands:
+
+```
+BB_CORPUS_ROOT=$HOME/bb_tests/repositories bun run script/m14/cpp-emission-census.ts --cap=0 [--json]
+BB_CORPUS_ROOT=$HOME/bb_tests/repositories BB_DUMP_LIMIT=2000000 \
+  bun run script/m14/incoming-gate.ts cpp cpp,cc,cxx,c++,hpp,hxx,ipp,inl,cu 0 [--dump]
+```
+
+---
+
+## The headline: 45.1% of edges resolve, and the per-type table says where
+
+TABLE 1 of the incoming gate (`--cap 0`, whole population, production scope):
+
+| type | edges | resolved | amb(decl) | unresolved | resolved% |
+| --- | --- | --- | --- | --- | --- |
+| calls | 855,101 | 299,596 | 286,085 | 264,527 | **35.0** |
+| uses | 110,834 | 62,222 | 29,038 | 19,574 | **56.1** |
+| contains | 162,076 | 162,076 | 0 | 0 | 100.0 |
+| imports | 9,312 | 261 | 477 | 8,574 | **2.8** |
+| references | 1,882 | 275 | 342 | 1,265 | **14.6** |
+| exports | 1,526 | 1,196 | 277 | 53 | **78.4** |
+| extends | 3,933 | 2,606 | 277 | 1,050 | **66.3** |
+| implements | 373 | 373 | 0 | 0 | **100.0** |
+| overrides | 1,874 | 1,835 | 39 | 0 | **97.9** |
+| instantiates | 2,984 | 847 | 449 | 1,688 | **28.4** |
+| part_of | 36,320 | 3,787 | 6,926 | 25,607 | **10.4** |
+| **TOTAL** | **1,186,215** | **535,074** | **323,910** | **322,338** | **45.1** |
+
+VERDICT printed by the gate: `FAIL — CLAUSE 1 … 646,248 ambiguous/unresolved`, `clause 2 ok`
+**only because no edge carries a declared cause** (the residual is the whole 646,248), `clause 4 ok`
+(extFAIL/bindFAIL/causeFAIL 0).
+
+Two facts sit beside that table and both matter for the fix order: `contains` and `implements` are
+at 100%, `overrides` at 97.9% — so the lane's *emission* of those is not the problem; the problem is
+concentrated in `calls`, `part_of`, `imports`, `instantiates`, `uses`, `references`.
+
+---
+
+## Findings
+
+### F1 — the unresolved mass has no declared cause, so clause 2 cannot be scored
+646,248 rows (323,910 ambiguous + 322,338 unresolved) carry **no** classification. The gate's
+clause 2 passes vacuously ("no edge carries a declared cause (residual 646248)"). The lane's own
+wall ledger (`cpp-dump-classify.ts`, doc D3) names walls on a *dump*, but the EMITTED edges carry no
+cause claim, so production output cannot be triaged by a consumer. **Fix:** attach verifiable
+`baseBeyondRunScope`-style causes (the channel fsharp/dart already use) to the classes the ledger
+already names, so the gate counts them in `causeOK` with a refutation risk (`causeFAIL`).
+
+### F2 — `imports` (2.8%) and `part_of` (10.4%) have no target class at all
+`imports` targets are angle-bracket specifiers (`<vector>`) — external modules that no declaration in
+the run answers; `part_of` targets are quoted-include part modules (the C lane resolves these in a
+FILE key space and classes them `path`). The C++ lane has neither channel, so **34,181 of 45,632
+rows** in these two types are structurally unresolvable and are counted as lane failures forever.
+**Fix:** declare a cause/class per row: `include-outside-run` (angle or quoted header not in the
+population), verified by the gate against the run's file list; and resolve quoted includes in the
+file key space, as the C lane does.
+
+### F3 — ISO C bare names cannot be claimed by this lane
+Sampled 333 files (stride 20) through the production analyzer: 42,923 `calls`, of which
+**510 name an ISO C library symbol** (`memcpy` 133 · `assert` 126 · `strlen` 49 · `free` 38 ·
+`memset` 35 · …) — **1.2% of calls**, ~10k rows at the whole population. The C lane claims exactly
+these as `extOK` (its `iso-c-stdlib` vocabulary, symbol-level, committed in `script/m14/citations.ts`).
+The C++ claim (`cppCitationFacts`) requires the source root to be `std`, so an unqualified
+`malloc(...)` can never be claimed. **Fix:** let the C++ lane cite the SAME committed vocabulary at
+symbol level for unqualified spellings; the arbiter already verifies bare-name claims for C.
+
+### F4 — the doc's index claim is stale, and it is load-bearing
+`docs/analyzers/cpp.md` D3 states *"production's `PROJECT_INDEX_EXTENSIONS` has no C++ spelling, the
+gate built 0 indexes, the analyzer reads no projectIndex, and the A→B delta is 0"*. At this tree
+`src/ast/parallel-indexer.ts:1754` lists **nine** C++ extensions (`.cpp .cc .cxx .c++ .hpp .hxx .ipp
+.inl .cu`) mapped to `"cpp"`, and `:1856` binds `CPP_DECLARATION_SPEC`. The doc therefore records a
+structural non-arm that no longer exists, and the `--index` arm must be re-measured.
+
+### F5 — the `implements` ruling's leg 1 is falsified by the lane's own census
+Leg 1 asserts the fork produced **0** `concept_definition`, **0** `requires_clause`, **0**
+`requires_expression` and **0** `pure_virtual_clause` over "162 candidate files / 269 node types".
+This tree's whole-population census reads **pure_virtual_clause 75** (23 files), **concept_definition
+2**, **requires_clause 10**, **requires_expression 2**. The counts are not the ruling — the ruling
+survives on legs 2–4 — but a ruling whose stated evidence is false is not a ruling a reader can
+check. **Fix:** re-derive leg 1 at whole population and state it with the counts above.
+
+### F6 — every number in the doc is from a population this box cannot reproduce
+Doc: 7,435 files / 31 repos / TOTAL 1,282,777. Here: 6,641 / 30 / 1,186,215. Both are honest, but a
+reader cannot tell which tree a cell came from. **Fix:** re-measure the closing table at this tree
+and carry a population line on every block that quotes a number.
+
+### F7 — `references` covers `using`-dependencies only
+1,882 rows whole-population. A C++ type named in a declaration (`Foo f;`, `std::vector<Bar> v`,
+`class D : public B`) is a reference to a type in every ontology sense the C lane adopted (#1003:
+10,943 rows on a 120-file sqlite stride), and the C++ lane has no such class at all. The
+applicability question — is type-position `references` required for C++, and if not, on what
+measured ground — is not addressed anywhere in the doc. **Fix:** measure the class and either emit
+it or rule it with the measurement.
+
+### F8 — the printed census drops zero rows, so the ruled-out set is invisible
+`cpp-emission-census.ts:413` prints only `v.edges > 0`. The JSON carries all 14 values
+(`decorates 0`, `renders 0`, `mixes_in 0`), the printed artifact does not — so a reader of the
+artifact the doc points at cannot see that those three were measured at all. **Fix:** print every
+canonical value with its count, zeros included.
+
+### F9 — `calls` ambiguity is a naming-shape consequence, and the owner channel is narrow
+286,085 ambiguous rows. The published target is the callee LEAF (`size`, `get`, `push_back`, `Add`),
+so every project-level homonym makes the row ambiguous; the owner channel that could disambiguate it
+is attached to ~2,863 rows on the 2-repo corpus (doc §"Receiver evidence"), against the doc's own
+W11 wall of 83,169. **Fix order:** widen owner evidence where it is provable (typed local, `new`,
+constructor temporary, `this->`), and declare the remainder's cause.
+
+### F10 — `uses` unresolved 19,574 / ambiguous 29,038
+Field-access rows (`obj.field`) publish the leaf and the owner is unknown in the same way as F9.
+Same fix family.
+
+### F11 — `instantiates` 28.4% resolved
+`new T(...)` publishes the constructed type node; 449 ambiguous + 1,688 unresolved. A constructed
+type is usually a project class (should resolve) or a std type (claimable). **Fix:** claim std types
+(F3's vocabulary), and check the unresolved list for a naming shape defect.
+
+### F12 — `extends` 66.3% resolved, 1,050 unresolved
+Bases beyond the run (std/third-party) vs project bases that failed to resolve — the two must be
+separated by a measurement before any fix.
+
+### F13 — `references` evidence tier vs resolution (cross-check for F7)
+Of 1,882 rows only 275 resolve. If type-position references are added (F7), they must land in the
+same claim/class discipline, not as another 100k unresolved rows.
+
+---
+
+## What is already green at this tree (so the fixes must not break it)
+
+| gate | command | reading |
+| --- | --- | --- |
+| fixtures | `run-fixtures.ts --lang cpp` | **64 pass / 0 fail** |
+| grammar audit | `audit-analyzer-grammar.ts cpp` | **PASS refs=106 unknown=0** |
+| emission, per-type types present | `cpp-emission-census.ts --cap=0 --json` | 14 canonical values present; `implements 373`, `decorates/renders/mixes_in 0` |
+| `contains` / `implements` / `overrides` resolution | incoming gate | **100% / 100% / 97.9%** |
+| claim refutations | incoming gate | `extFAIL 0 · bindFAIL 0 · causeFAIL 0` |
+
+## Fix order (by measured rows affected)
+
+1. **F2** imports+part_of classes — 34,181 rows.
+2. **F3** ISO C bare-name claims — ~10k rows (1.2% of calls, measured on a 333-file sample).
+3. **F1** causes for the remaining named walls — makes clause 2 scoreable for 646,248 rows.
+4. **F9/F10** owner evidence — the ambiguity mass.
+5. **F11/F12** instantiates/extends triage.
+6. **F7** type-position references — measure, then rule or implement.
+7. **F4/F5/F6/F8** doc and instrument corrections — cheap, and they stop the next reader being misled.
+
+Each fix lands with (a) the measurement that found it, (b) a fixture that pins it, (c) a mutant that
+resurrects the defect and is caught, and (d) a re-run of the gate at the whole population.
+
+---
+
+## Progress
+
+### F8 — FIXED
+`cpp-emission-census.ts` now prints **every canonical value, zeros included**: `decorates 0`,
+`renders 0`, `mixes_in 0` appear in the artifact the doc points at, so "measured, zero" is
+distinguishable from "never measured". Fixtures 64/64 unchanged.
+
+### F3 — FIXED, with a red proof
+`cppIsoCLibraryCite()` cites the committed `iso-c-stdlib` vocabulary at SYMBOL level for an
+UNQUALIFIED spelling, exactly as the C lane does; a qualified spelling (`mylib::free`) is refused,
+and `strict-absent` keeps the name model's answer wherever the run declares the name.
+
+| measurement | before | after |
+| --- | --- | --- |
+| 60-file stride, `calls` extOK | 93 | **217** (+124) |
+| 60-file stride, `calls` unresolved | 8,787 | **8,663** (−124) |
+| extFAIL | 0 | **0** (no refutations: every row is a committed name) |
+| `cpp-citation-verify.ts` | 12 checks | **18 checks**, incl. vocabulary-drift guard for the second copy, both directions, and a NON-VACUOUS qualified-spelling assertion |
+
+Red proof run and recorded: with the ISO C arm disabled the verifier fails two assertions
+(`iso-c-unqualified-memcpy-claimed`, `iso-c-unqualified-strlen-claimed`), so the gate can see the
+defect it was written for.
+
+### F2 — RE-SCOPED: it is the SHARED gate's gap, and the evidence is the C lane
+Measured, same instrument, same box: `incoming-gate.ts c c,h 60` reads `part_of 3/101 resolved`,
+`imports 1/122` — the C lane's include rows fail the same way, because the gate's declaration key
+space has no MODULE symbol for a header. On the C++ side a 222-file draw shows **1,047 of 1,223**
+`part_of` targets name a stem that IS a file in the population (86%) — so these are project-internal
+edges that the gate cannot see, not external ones. This is a finding against the shared instrument,
+not a cpp emission defect.

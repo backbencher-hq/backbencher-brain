@@ -67,6 +67,23 @@ const analyzerRoots = (() => {
 })()
 check("vocabulary-copy-matches-committed", JSON.stringify(analyzerRoots.slice().sort()) === JSON.stringify(committed.slice().sort()), `analyzer=${analyzerRoots.length} committed=${committed.length}`)
 
+// 1b. THE SECOND COPY — the ISO C library vocabulary, reused from the C lane's committed list. Same
+// drift guard, because the same defect class: a copy that stops matching the committed list is a lane
+// citing a name that is not in the vocabulary it claims, which the arbiter would REFUTE (extFAIL).
+const committedIsoC: string[] = cites.ISO_C_STDLIB?.roots ?? []
+const analyzerIsoC = (() => {
+  const text = fs.readFileSync(path.join(ROOT, "src/ast/real-cpp-analyzer.ts"), "utf8")
+  const start = text.indexOf("const CPP_CITATION_ISO_C_ROOTS")
+  const end = text.indexOf("])", start)
+  const blockText = start >= 0 && end > start ? text.slice(start, end) : ""
+  return [...blockText.matchAll(/"([^"]+)"/g)].map((m) => m[1])
+})()
+check(
+  "iso-c-vocabulary-copy-matches-committed",
+  analyzerIsoC.length > 0 && JSON.stringify(analyzerIsoC.slice().sort()) === JSON.stringify(committedIsoC.slice().sort()),
+  `analyzer=${analyzerIsoC.length} committed=${committedIsoC.length}`,
+)
+
 // 2. positives — exact target, listed symbol, root std
 for (const [target, shape] of [["move", "std::move"], ["string", "std::string"], ["max", "std::max"]] as const) {
   const rs = claimsOf(calls(on, target, shape))
@@ -76,6 +93,30 @@ for (const [target, shape] of [["move", "std::move"], ["string", "std::string"],
 check("unlisted-std-symbol-unclaimed", claimsOf(calls(on, "for_each")).length === 0, `claims=${claimsOf(calls(on, "for_each")).length}`)
 check("listed-symbol-other-root-unclaimed", claimsOf(calls(on, "move", "mylib::")).length === 0, `claims=${claimsOf(calls(on, "move", "mylib::")).length}`)
 check("unqualified-call-unclaimed", claimsOf(calls(on, "move").filter((x: any) => !String(x.metadata?.qualified ?? "").includes("::"))).length === 0, "bare move claimed")
+// 3c. THE ISO C ARM (deep review F3): an UNQUALIFIED ISO C name IS claimed, exactly and only itself.
+for (const target of ["memcpy", "strlen"] as const) {
+  const rs = claimsOf(calls(on, target).filter((x: any) => !String(x.metadata?.qualified ?? "").includes("::")))
+  check(
+    `iso-c-unqualified-${target}-claimed`,
+    rs.length >= 1 &&
+      rs.every((x: any) => Array.isArray(x.metadata.languageNamespace) && x.metadata.languageNamespace.length === 1 && x.metadata.languageNamespace[0] === target) &&
+      rs.every((x: any) => x.metadata.languageNamespacePolicy === "strict-absent"),
+    `rows=${rs.length}`,
+  )
+}
+// …and a QUALIFIED spelling of the same name is NOT: `mylib::free` names mylib's function.
+{
+  // NON-VACUOUS: the fixture must actually WRITE a qualified spelling of a listed ISO C name, or this
+  // assertion would pass by having nothing to check — the vacuous-pass class this lane has retired twice.
+  const qualifiedFree = calls(on, "free").filter((x: any) => String(x.metadata?.qualified ?? "").includes("::"))
+  check(
+    "iso-c-qualified-spelling-unclaimed",
+    qualifiedFree.length >= 1 && claimsOf(qualifiedFree).length === 0,
+    `rows=${qualifiedFree.length} claims=${claimsOf(qualifiedFree).length}`,
+  )
+}
+// …and an unqualified name that is NOT in the vocabulary stays unclaimed.
+check("iso-c-unlisted-unqualified-unclaimed", claimsOf(calls(on, "custom_helper")).length === 0, `claims=${claimsOf(calls(on, "custom_helper")).length}`)
 // 3b. NARROWING CONTRACT (Lead §18.27): every claim MUST carry the companion policy marker
 check("policy-marker-on-claims", claimsOf(rows(on)).length > 0 && claimsOf(rows(on)).every((x: any) => x.metadata?.languageNamespacePolicy === "strict-absent"), "claimed row without the strict-absent policy marker")
 check("policy-marker-only-with-claim", rows(on).filter((x: any) => x.metadata?.languageNamespacePolicy !== undefined).every((x: any) => Array.isArray(x.metadata?.languageNamespace)), "policy marker on a row with no claim")

@@ -410,7 +410,12 @@ if (JSON_OUT) {
   console.log()
   console.log("EDGES PER RELATIONSHIP TYPE")
   console.log("-".repeat(72))
-  for (const [k, v] of sorted(perType)) if (v.edges > 0) console.log(`  ${w(k, 15)} ${w(v.edges, 9)} edges in ${v.files.size} file(s), ${v.repos.size} repo(s)`)
+  // EVERY CANONICAL VALUE IS PRINTED, ZEROS INCLUDED (deep review F8). This block used to filter
+  // `v.edges > 0`, so the three values this lane RULES NOT-APPLICABLE (`decorates`, `renders`,
+  // `mixes_in`) were absent from the printed artifact -- a reader of the page the doc points at could
+  // not tell "measured, zero" from "never measured". The lane's own doctrine is that a zero is a
+  // RESULT and must be printed with its count; the JSON always carried all fourteen.
+  for (const [k, v] of sorted(perType)) console.log(`  ${w(k, 15)} ${w(v.edges, 9)} edges in ${v.files.size} file(s), ${v.repos.size} repo(s)`)
   console.log()
   const block = (title: string, m: Map<string, Tally>, pad = 44) => {
     console.log(title)
