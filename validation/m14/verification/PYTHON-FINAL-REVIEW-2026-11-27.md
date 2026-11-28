@@ -441,3 +441,37 @@ is why they are listed here instead of being folded into one "extends" rule.
   syntax python does not have. Every applicable label is emitted (11 of 11).
 - **The store's owner fallback** (§9 row 5) is `src/ast/member-owner-resolution.ts` — shared,
   Lead-owned, and outside this lane's file scope.
+
+## 11. The round in one page — what the tree now reads, and where the next lever is
+
+Six rules and three instrument repairs landed on top of the four in §3, every one of them priced
+before it was written and verified against an instrument that could fail:
+
+| record | rule | evidence |
+|---|---|---|
+| PY-D36 | `super()` owner, narrowed dunder filter, enum value expressions, class-header scope | arbiter before/after, 4 fixtures, 9 mutants |
+| PY-D37/38 | a `case` pattern binds a scope name; the `match`-parse grammar boundary | CPython `vars()` ground truth, 81/81 node parity instrument |
+| PY-D39 | cross-file `super()` owner through a COMPLETE project index | 13-check probe, 4 guards mutation-proved |
+| PY-D40 | dotted decorators carry a `moduleNamespace` claim, never an owner claim | 8-check probe, sample-priced 30/298 |
+| PY-D41 | `contains` publishes the member identity it already spells (`Owner.member`) | 53 → 0 unresolved, whole population, every other label byte-identical |
+| PY-D42 | a conditional import proves its name inside its own block, with the specifier in force | 79 rows moved, extFAIL 0, probe found a wrong-specifier bug |
+
+**The reader's numbers, on the tree as it now ships** (`python-gate-conditional-import-2026-11-27.log`,
+11,489 files): 1,327,920 edges · resolved **578,077** · ambiguous 368,156 (161,969 declaration-level on
+`calls` alone) · unresolved **208,495** · extOK **131,384** · ext? 28,762 · **extFAIL 0**. The lane's
+own independent differential reads **0 missing / 0 unexplained on all eleven labels** over the
+fixtures, `requests/src` and `sqlalchemy/lib/sqlalchemy/orm`; flat fixtures **78/78**; mutants
+**75 caught / 0 survived / 0 not applied**.
+
+**Where the next lever is, with its measured size and its measured caveat.** A probe over the whole
+corpus finds **62,797 rows that name a binding introduced by a RELATIVE import** (`from .utils import
+select_proxy`) and are not declared in their own file — 13,981 `references`, 2,649 `extends`, 1,893
+`exports`, 951 `uses`, 723 `decorates` and the rest `calls`. That is an **upper bound, not a residual**:
+most of those names ARE declared somewhere in the project, so the name model already resolves them
+(`Response` from `.models` resolves to `Response`). The only honest way to size the recoverable subset
+is a `--dump` joined per file against the relative-binding set, and the claim shape that would close
+it (`metadata.importedBinding {specifier, binding}`) is verifiable by the arbiter from the run's own
+import edges — with one named risk: `verifyImportedBindingClaim` answers `bindingRefuted` when the
+file has no entry in the evidence map, so an emission that outruns the map would raise `extFAIL`, the
+one column this lane treats as must-not-rise. That is why it is written down here rather than shipped
+in the same round.
