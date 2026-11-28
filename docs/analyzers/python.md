@@ -470,8 +470,18 @@ BINDERS (it is its own scope, and CPython refuses to compile a walrus there at a
 its CALLS. It now walks a comprehension **for calls only**, under the same PY-D17 error guard, and
 wagtail reads 0/0 on all eleven labels (`calls` agreed 50,123 → 50,124).
 
-A second application run, on `ansible/lib/ansible` — **590 files, 34,097 edges** — reads **0 missing /
-0 unexplained** on all eleven labels with no change needed.
+The same claim now holds on four applications, **6,594 files and ~507,000 edges in total**:
+
+| target | files | edges | missing | unexplained |
+|---|---|---|---|---|
+| `wagtail/wagtail` | 1,316 | 121,713 | 0 | 0 |
+| `gql-saleor/saleor` | 4,333 | 282,460 | 0 | 0 |
+| `ansible/lib/ansible` | 590 | 34,097 | 0 | 0 |
+| `sqlalchemy/lib/sqlalchemy` | 258 | 69,501 | 0 | 0 |
+
+(plus `requests/src` and the 78-file fixture corpus, both also 0/0). The largest of them, saleor, is a
+4,333-file Django application: 104,897 call edges and 94,129 member reads agree on membership AND
+multiplicity.
 
 The lesson is the one this lane keeps paying for: an instrument that agrees with the analyzer
 everywhere has not been tested — it has been matched. The only reason this disagreement was findable
