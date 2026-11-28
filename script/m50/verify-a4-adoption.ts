@@ -163,6 +163,40 @@ async function main() {
     check(`P2 every realistic task is decidable and maps to the right tool (${decidable}/${TASKS.length})`, decidable === TASKS.length, JSON.stringify(decisions.filter((d: any) => !(d.unique && d.correct))))
     check("P2 guidance names zero ghost tools", ghostToolNames(body).length === 0, ghostToolNames(body).join(", "))
 
+    // ── A CATALOG IS NOT A TRIGGER ────────────────────────────────────────────────────────
+    //
+    // The check above asks "does each realistic task map to the right tool row?". Every one of
+    // them passed while the benchmark was measuring ZERO bb calls: the guidance described the
+    // tools accurately and never told the agent to call one. Measured across five arms and two
+    // days, arm C made 0 bb calls in 10 of 13 cells -- an answer that maps tasks to tools is not
+    // an answer to "will this text cause a call".
+    //
+    // So the guidance must contain an explicit instruction to act BEFORE reading files, and it
+    // must name a first call. This asserts the trigger, which is the property that was missing.
+    const bodyLower = body.toLowerCase()
+    const triggers = [
+      /\bstart with bb\b/,
+      /\bcall bb FIRST\b/i,
+      /\bfirst step is a call\b/,
+      /\bbefore\b[^.]{0,60}\b(grep|reading)/,
+    ]
+    const triggerHits = triggers.filter((r) => r.test(body)).length
+    check(
+      `P2 guidance TRIGGERS a call, not merely describes the tools (${triggerHits} trigger phrase(s))`,
+      triggerHits >= 2,
+      "the guidance maps tasks to tools but never tells the agent to call one first — the exact shape that measured 0 bb calls across 13 arm-C cells",
+    )
+    check(
+      "P2 guidance names a first call for a navigation question",
+      /bb_search/.test(body) && /bb_impact/.test(body) && /bb_ask/.test(body),
+      "a trigger without a named entry point is not actionable",
+    )
+    check(
+      "P2 guidance states the fallback, so bb is not presented as obligatory",
+      /fall back|only then|grep, glob or reading/i.test(body),
+      "a trigger with no exit condition teaches agents to use the wrong tool rather than switch",
+    )
+
     // ── P3: the A1 axis, aggregated honestly ──────────────────────────────
     const fixed = outcomes.filter((o) => o.outcome === "fixed").length
     evidence.uplift = {
