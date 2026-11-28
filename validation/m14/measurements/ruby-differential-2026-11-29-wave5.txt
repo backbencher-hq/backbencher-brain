@@ -1,0 +1,5 @@
+  [cold-pool] rake:ruby: 0/60 fresh (rot 5, corpus 95)
+[rake] ruby: files=60 tree-truth=4562 file-level-label-target-covered=4562 (100%) MISSING=0 | analyzer-edges=2399 unexplained=2 (0.1%) heuristic=0 hash=e532d99042ff3217 | unexplained-by-label: calls=2
+  [cold-pool] rack:ruby: 0/60 fresh (rot 5, corpus 94)
+[rack] ruby: files=60 tree-truth=7213 file-level-label-target-covered=7213 (100%) MISSING=0 | analyzer-edges=2640 unexplained=3 (0.1%) heuristic=0 hash=d25f4db2764b8fd3 | unexplained-by-label: calls=3
+probe run (--lang ruby): measured 2 lane(s) — M14.0.F5 NOT written. The artifact belongs to the canonical 60-file, 50-language sweep; a scoped run is for inspecting lanes, and writing it here would replace that claim with a smaller one.

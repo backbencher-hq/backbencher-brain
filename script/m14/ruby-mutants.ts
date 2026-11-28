@@ -662,6 +662,34 @@ const respellClaimPackage: Mutant = {
   }),
 }
 
+/**
+ * THE VARIABLE-RECEIVER OWNER MUTANT — the local-assignment proof dropped.
+ *
+ * `r = Report.new; r.render`: the assignment is the only line that names `r`'s type, and the proof is
+ * refused when the variable is reassigned, shadowed by a block parameter, or never assigned.
+ * MEASURED: 2,196 such call rows over the corpus; 700 of them resolve through the store's owner
+ * channel, the rest decline on a duplicated class name (the honest NULL class).
+ *
+ * Caught by ruby/variable-receiver-owner's positive row AND its three keeps-receiverVar rows (the
+ * fixture pins both halves, so a mutant cannot satisfy one by breaking the other).
+ */
+const dropVariableReceiverOwner: Mutant = {
+  id: "ruby/variable-receiver-owner-dropped",
+  language: "ruby",
+  defectClass: "identity-loss",
+  description:
+    "removes the local-assignment owner, restoring a row whose only evidence was the variable's name. Caught by ruby/variable-receiver-owner.",
+  transform: r => ({
+    ...r,
+    relationships: (r.relationships ?? []).map((x: any) => {
+      const md = x?.metadata ?? {}
+      if (md.ownerEvidence !== "local-assignment") return x
+      const { owner, ownerEvidence, ownerWritten, ...rest } = md
+      return { ...x, metadata: rest }
+    }),
+  }),
+}
+
 export const RUBY_MUTANTS: Mutant[] = [
   dropImplementsEdge,
   respellMixinKeyword,
@@ -680,4 +708,5 @@ export const RUBY_MUTANTS: Mutant[] = [
   dropBareCallOwner,
   dropTestDslClaim,
   respellClaimPackage,
+  dropVariableReceiverOwner,
 ]

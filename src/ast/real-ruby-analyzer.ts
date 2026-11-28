@@ -1819,6 +1819,110 @@ export class RealRubyAnalyzer implements ASTEngine.LanguageAnalyzer {
       }
     }
 
+    // --- VARIABLE RECEIVER, OWNED BY A LOCAL ASSIGNMENT THE FILE PROVES (ruby lane, 2026-11-29) ---
+    //
+    // `r = Report.new` then `r.render`: the receiver at the call site names no type, but ONE LINE
+    // ABOVE the file writes exactly what `r` is. This is a LOCAL DATAFLOW fact, not a guess, and it is
+    // refused unless the proof is unambiguous:
+    //   · the assignment's right side is `Const.new` on a constant path — nothing else;
+    //   · the name is assigned exactly ONCE in the enclosing method, so no line can change its type;
+    //   · a method PARAMETER of the same name is never treated as assigned (it is not an assignment).
+    // MEASURED before the rule: 2,196 calls over the corpus take an identifier receiver whose variable
+    // has exactly one constant-construction assignment (`.tmp-rb/probe20.ts`). The owner is attached in
+    // the LEAF spelling (the key space's spelling, RUBY-D7) with `ownerEvidence: "local-assignment"`, so
+    // a consumer can tell this from a spelling proof, and `receiverVar` is dropped once it is used.
+    {
+      const methodNodes: any[] = []
+      const stack: any[] = [rootNode]
+      while (stack.length > 0) {
+        const n: any = stack.pop()
+        if (!n) continue
+        if (n.type === "method" || n.type === "singleton_method") methodNodes.push(n)
+        for (let i = 0; i < n.namedChildCount; i++) {
+          const c = n.namedChild(i)
+          if (c) stack.push(c)
+        }
+      }
+      if (methodNodes.length > 0) {
+        // Per method: identifier → the constant paths it is assigned from, counted, PLUS every name
+        // the method binds as a parameter or a block parameter — a SHADOWED name cannot be inferred,
+        // because `r = Report.new; items.each { |r| r.foo }` reads the BLOCK's `r`.
+        const assignedTypes = new Map<any, Map<string, string[]>>()
+        const shadowed = new Map<any, Set<string>>()
+        for (const mn of methodNodes) {
+          const byName = new Map<string, string[]>()
+          const shadows = new Set<string>()
+          const walk: any[] = [mn]
+          while (walk.length > 0) {
+            const n: any = walk.pop()
+            if (n.type === "method_parameters" || n.type === "block_parameters") {
+              const collect: any[] = [n]
+              while (collect.length > 0) {
+                const c: any = collect.pop()
+                if (c.type === "identifier") shadows.add(String(c.text))
+                for (let i = 0; i < c.namedChildCount; i++) {
+                  const cc = c.namedChild(i)
+                  if (cc) collect.push(cc)
+                }
+              }
+            }
+            if (n.type === "assignment") {
+              const left = n.childForFieldName("left")
+              const right = n.childForFieldName("right")
+              if (left !== null && left.type === "identifier") {
+                let ty: string | undefined
+                if (right?.type === "call") {
+                  const m = right.childForFieldName("method")
+                  const recv = right.childForFieldName("receiver")
+                  if (String(m?.text ?? "") === "new" && recv !== null &&
+                      (recv.type === "constant" || recv.type === "scope_resolution")) {
+                    ty = String(recv.text ?? "").trim()
+                  }
+                }
+                if (ty !== undefined && ty.length > 0) {
+                  const list = byName.get(String(left.text)) ?? []
+                  list.push(ty)
+                  byName.set(String(left.text), list)
+                }
+              }
+            }
+            for (let i = 0; i < n.namedChildCount; i++) {
+              const c = n.namedChild(i)
+              if (c) walk.push(c)
+            }
+          }
+          assignedTypes.set(mn, byName)
+          shadowed.set(mn, shadows)
+        }
+        let provedLocal = 0
+        for (const r of relationships) {
+          const md: any = r.metadata ?? {}
+          if (md.receiverVar === undefined || md.owner !== undefined) continue
+          const line = Number(r.line_number ?? 0)
+          if (line <= 0) continue
+          // The INNERMOST method whose range contains the call's line — a block inside a method
+          // belongs to that method, and a nested def gets its own scope by the same rule.
+          let best: any
+          for (const mn of methodNodes) {
+            const s = mn.startPosition.row + 1
+            const e = mn.endPosition.row + 1
+            if (line < s || line > e) continue
+            if (best === undefined || mn.endPosition.row < best.endPosition.row) best = mn
+          }
+          if (best === undefined) continue
+          if (shadowed.get(best)?.has(String(md.receiverVar))) continue
+          const types = assignedTypes.get(best)?.get(String(md.receiverVar))
+          if (types === undefined || types.length !== 1) continue
+          const leaf = this.leafName(types[0])
+          if (leaf.length === 0) continue
+          const { receiverVar, ...rest } = md
+          r.metadata = { ...rest, owner: leaf, ownerEvidence: "local-assignment", ownerWritten: types[0] }
+          provedLocal++
+        }
+        if (provedLocal > 0) (metadata as any).variableReceiversProved = provedLocal
+      }
+    }
+
     // --- MEMBER IDENTITY: `qualifiedName = Owner.member` (ruby lane, 2026-11-28) ---
     //
     // The store resolves a relationship target by `qualified_name` EXACT match before any
@@ -3439,7 +3543,15 @@ export class RealRubyAnalyzer implements ASTEngine.LanguageAnalyzer {
         // `expect(x).to eq 1`): the gem includes the vocabulary into the example group, so no
         // receiver is written and none can be. The claim is the manifest's — see
         // `rubyTestDslClaim` — and the bare-identifier form gets it in `pushBareCall`.
-        : { ...this.rubyTestDslClaim(methodName) },
+        // A VARIABLE RECEIVER records its NAME, nothing more: `r.render` names no type, but the
+        // variable's own assignment may be a proof the FILE holds, and the post-pass below can only
+        // look for it if the row says which variable it was (RUBY-D21).
+        : {
+            ...this.rubyTestDslClaim(methodName),
+            ...(receiver !== undefined && writtenReceiverType === undefined && !selfReceiver
+              ? { receiverVar: receiver }
+              : {}),
+          },
     })
   }
 
