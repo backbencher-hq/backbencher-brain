@@ -34,6 +34,25 @@
     "conditionalImports": "conservative"
   },
     "verified": {
+    "memberQualifiedIdentity": {
+      "probe": "validation/m14/fixtures/python/member-qualified-identity.mts",
+      "checks": 7,
+      "pass": true,
+      "command": "bun run validation/m14/fixtures/python/member-qualified-identity.mts",
+      "defect": "`contains` for a reserved-endpoint member targets `Owner.member`, and no symbol was published under that path, so the row could not resolve anywhere",
+      "arbiter": {
+        "population": "11,489 files",
+        "log": "validation/m14/measurements/python-gate-contains-fix-2026-11-27.log",
+        "containsResolved": [135605, 135658],
+        "containsUnresolved": [53, 0],
+        "totalResolved": [578024, 578077],
+        "totalUnresolved": [208627, 208574],
+        "extFAIL": 0,
+        "otherLabels": "byte-identical"
+      },
+      "rejectedWidening": "publishing the identity for EVERY member closed the same 53 rows and moved `decorates` 1,468 -> 1,599 resolved, ~104 of them name-model coincidences across files (`@register.init` against a class named `register` declaring `init`); refused on that measurement",
+      "analyzerDigest": "sha256 678f4ee2495838774258fed012ddc04b6485a7df430170e336c2858ae6fd0ca1"
+    },
     "dottedDecoratorModuleClaim": {
       "probe": "validation/m14/fixtures/python/project-index-dotted-decorator.mts",
       "checks": 8,

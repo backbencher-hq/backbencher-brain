@@ -1769,6 +1769,46 @@ forbids argument-as-row / leaf-only target / def-line / duplicate rows) and
 `python/decorators-nested-local-emits-nothing` (a bare `{type: decorates}` forbid wildcard — ANY row on a
 local def fails, including re-attribution).
 
+### The `contains` residual: a qualified TARGET with no qualified IDENTITY (PY-D41, 2026-11-27)
+
+`contains` for a member whose name is a RESERVED endpoint (`default`, `exports`, `unknown`, the
+dunders) is spelled `Owner.member` by `qualifyReservedEndpoint` — the fix that stopped a member
+literally named `unknown` colliding with the indexer's synthetic-scope list. But nothing published
+`Owner.member` as a **declaration**: the symbol carried `name: "default"` + `ownerName` and no
+qualified identity, so the edge named a path no symbol answered to. Measured over the whole
+population: **53 `contains` rows unresolved**, and a corpus walk found **52** such targets with **52
+of 52** having a member symbol in their own file. The target was right; the declaration it named was
+never published.
+
+Python was the only analyzer in this tree with the qualified TARGET and no qualified IDENTITY —
+`real-clean`, `real-hcl` and `real-dart` all publish it, and the arbiter reads it as an alias of the
+same declaration (`incoming-gate.ts`).
+
+**The floor on the rule is measured, not chosen.** Publishing the identity for EVERY member also
+closed the 53 rows — and moved `decorates` 1,468 → 1,599 resolved. 27 of those are real
+(`@_DirectCall.mark` on a module-level instance of a class that declares `mark`); the rest are rows
+whose dotted target happens to equal some `Class.member` key in ANOTHER file of the repository
+(`@register.init` verifying against a class named `register` that declares `init`). So the field is
+published exactly where this analyzer already spells the qualified path:
+
+| published | where | why |
+|---|---|---|
+| yes | a member whose name is in `RESERVED_ENDPOINT_NAMES`, with an owner | its `contains` target is already `Owner.member` |
+| no | every other member | its `contains` target is the bare leaf and resolves at 100%; an identity for 208k symbols would buy 53 rows with a name-model coincidence on ~100 decorator rows |
+| no | a module-level symbol | the module IS the scope; inventing an identity would alias a second key for every module-level name |
+
+Whole-population effect, arbiter, 11,489 files (`validation/m14/measurements/python-gate-contains-fix-2026-11-27.log`):
+
+```
+contains   135,658 edges   resolved 135,605 -> 135,658   unresolved 53 -> 0
+TOTAL                      resolved 578,024 -> 578,077   unresolved 208,627 -> 208,574
+every other label byte-identical · extOK 131,318 · ext? 28,749 · extFAIL 0
+```
+
+Pinned by `validation/m14/fixtures/python/member-qualified-identity.mts` — **7 checks**, proved
+fail-able: removing the publication fails A, A-reserved-class-binding and B/the-target-is-a-published-
+declaration.
+
 ### A DOTTED decorator carries a MODULE claim, not an owner claim (PY-D40, 2026-11-27)
 
 A dotted decorator's target is the chain as written (`@t.overload`, `@app.route`), so the arbiter verifies
