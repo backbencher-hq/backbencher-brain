@@ -3,7 +3,7 @@
   "language": "php",
   "authoredBeforeAnalyzerRun": true,
   "variableReadSpelling": "VARIABLE-READ SPELLING (php, 2026-10-11). The `uses` targets in this file that name a `$variable` are BINDINGS, not declaration names: the analyzer spells a variable read as `<read source>\\u0000<binding>` with `metadata.localBinding`, because a local/param/superglobal is never a published symbol and the BARE name let the store bind the read to an unrelated same-named declaration in another file. The defect and its counterfactual are in validation/m14/fixtures/php/local-read-phantom.mts; the whole-population effect is in docs/analyzers/history/php-lane-notes.md. What each row PINS (which read, from where, and how many) did not move.",
-  "rationale": "PINS the php analyzer's relationship + payload surface on real PHP architecture (namespace/interface/class/trait/enum): interface contracts, class inheritance (extends the ONE superclass via base_clause), interface inheritance (extends N parents via base_clause), protocol adoption (implements N interfaces via class_interface_clause), trait composition (mixes_in, isTraitUse \u2014 relabelled from `uses` 2026-10-23 at R3, no grammar change), module-part inclusion (part_of with partRole, relabelled from `imports` on the same round: `require_once __DIR__ . '/bootstrap/app.php'` names a path and creates no binding), magic/static methods, class constants, member READS (uses via member_access_expression \u2014 assignment-LHS writes excluded; call-receiver MEMBER sides excluded, receiver BASE variables read as ordinary bare values per PHP2-D), instantiates via `new`, per-symbol complexity (if/for/while/switch/ternary/&&), and family evidence tiers (structural/usage_contextual/import_based). Authored as a .php file BEFORE the analyzer's M14 wave run; expectations reflect the verified M12.21 contract, not the analyzer's current output. SCD1 (M37 #599 pre-wave follow-up): compound-assign parses as augmented_assignment_expression (distinct node) \u2014 both shapes gated; authorize keeps 2 genuine reads, refund's pure write is forbidden. PHP2 second review: bare `$var`/NAME reads landed (scope inventory); the blanket `uses->gateway` forbid it broke encoded the old receiver exclusion and is replaced by member-side forbids + variable-side expects.",
+  "rationale": "PINS the php analyzer's relationship + payload surface on real PHP architecture (namespace/interface/class/trait/enum): interface contracts, class inheritance (extends the ONE superclass via base_clause), interface inheritance (extends N parents via base_clause), protocol adoption (implements N interfaces via class_interface_clause), trait composition (mixes_in, isTraitUse — relabelled from `uses` 2026-10-23 at R3, no grammar change), module-part inclusion (part_of with partRole, relabelled from `imports` on the same round: `require_once __DIR__ . '/bootstrap/app.php'` names a path and creates no binding), magic/static methods, class constants, member READS (uses via member_access_expression — assignment-LHS writes excluded; call-receiver MEMBER sides excluded, receiver BASE variables read as ordinary bare values per PHP2-D), instantiates via `new`, per-symbol complexity (if/for/while/switch/ternary/&&), and family evidence tiers (structural/usage_contextual/import_based). Authored as a .php file BEFORE the analyzer's M14 wave run; expectations reflect the verified M12.21 contract, not the analyzer's current output. SCD1 (M37 #599 pre-wave follow-up): compound-assign parses as augmented_assignment_expression (distinct node) — both shapes gated; authorize keeps 2 genuine reads, refund's pure write is forbidden. PHP2 second review: bare `$var`/NAME reads landed (scope inventory); the blanket `uses->gateway` forbid it broke encoded the old receiver exclusion and is replaced by member-side forbids + variable-side expects.\n\nUPDATED 2026-11-28: `process -> authorize` is made on a local `new PaymentService(...)`, so its receiver is typed by the file and the row is `inferred`, not `usage_contextual`. The edge itself is unchanged; the evidence tier now matches the proof.",
   "expectSymbols": [
     {
       "name": "Authorizer",
@@ -210,7 +210,10 @@
       "type": "calls",
       "source": "process",
       "target": "authorize",
-      "meta.evidenceClass": "usage_contextual"
+      "meta.evidenceClass": "inferred",
+      "comment": "The call is made on `$gateway = new PaymentService(...)`, so the receiver type is stated by the file and the row is inferred evidence — the same tier parameter-typed receivers already carry.",
+      "meta.owner": "PaymentService",
+      "meta.receiverTypeEvidence": "stable-local"
     },
     {
       "type": "uses",
@@ -280,7 +283,7 @@
       "type": "uses",
       "source": "process",
       "target": "process\u0000gateway",
-      "comment": "PHP2-D: call-receiver base variable reads \u2014 wave-1 `receivers excluded` narrowed to the member-link side (PHP-A chains already read links; bare bases now read as ordinary variables)"
+      "comment": "PHP2-D: call-receiver base variable reads — wave-1 `receivers excluded` narrowed to the member-link side (PHP-A chains already read links; bare bases now read as ordinary variables)"
     },
     {
       "type": "calls",
@@ -392,7 +395,7 @@
     {
       "type": "uses",
       "target": "authorize",
-      "comment": "PHP2-D: the wave-1 receiver exclusion still holds on the MEMBER side \u2014 `$gw->authorize()` reads the base variable (uses process->gateway), never the method name"
+      "comment": "PHP2-D: the wave-1 receiver exclusion still holds on the MEMBER side — `$gw->authorize()` reads the base variable (uses process->gateway), never the method name"
     },
     {
       "type": "uses",
@@ -403,7 +406,7 @@
       "type": "uses",
       "source": "global",
       "target": "greeting",
-      "comment": "PHP2: top-level `$greeting = 'hi'` is a pure write \u2014 the method-side read is sourced run (via global decl), never global (retargeted php/emit-write-as-uses fabrication)"
+      "comment": "PHP2: top-level `$greeting = 'hi'` is a pure write — the method-side read is sourced run (via global decl), never global (retargeted php/emit-write-as-uses fabrication)"
     }
   ]
 }

@@ -158,6 +158,53 @@ function fqnOfOwner(r: any): Map<string, string> {
   return m
 }
 
+export const PHP_RECEIVER_LOCAL_MUTANTS: Mutant[] = [
+  {
+    id: "php/drop-local-receiver",
+    language: "php",
+    defectClass: "relationship-loss",
+    description:
+      "removes the owner of a receiver whose class the body writes (`$v = new C(...)`, once) — the state before the local rule and exactly the population it exists to resolve (measured on phpunit: 16,060 member calls take a simple `$var` receiver and none carried an owner). Caught by php/receiver-locals' `localOnce` rows, whose `meta.owner` and `receiverTypeEvidence` disappear.",
+    transform: r => ({
+      ...r,
+      relationships: (r?.relationships ?? []).map((x: any) => {
+        if (x?.metadata?.receiverTypeEvidence !== "stable-local") return x
+        const { owner: _o, ownerIdentity: _i, receiverTypeEvidence: _e, assignedAt: _a, ...rest } = x.metadata
+        return { ...x, metadata: rest }
+      }),
+    }),
+  },
+  {
+    id: "php/drop-property-receiver",
+    language: "php",
+    defectClass: "relationship-loss",
+    description:
+      "removes the owner of a `$this->prop->m()` receiver whose property carries a single declared type — the chained half of the same capability. Caught by php/receiver-locals' `chainTyped` rows and by php/receiver-owner's promoted-constructor case.",
+    transform: r => ({
+      ...r,
+      relationships: (r?.relationships ?? []).map((x: any) => {
+        if (x?.metadata?.receiverTypeEvidence !== "stable-property") return x
+        const { owner: _o, ownerIdentity: _i, receiverTypeEvidence: _e, ...rest } = x.metadata
+        return { ...x, metadata: rest }
+      }),
+    }),
+  },
+  {
+    id: "php/receiver-typed-edge-as-direct-usage",
+    language: "php",
+    defectClass: "confidence-inflation",
+    description:
+      "re-labels every receiver-typed edge `usage_contextual` again, erasing the evidence tier the proof buys. Caught by php/receiver-locals' `meta.evidenceClass: inferred` rows and by php/parameter-receivers.",
+    transform: r => ({
+      ...r,
+      relationships: (r?.relationships ?? []).map((x: any) => {
+        if (typeof x?.metadata?.receiverTypeEvidence !== "string") return x
+        return { ...x, metadata: { ...x.metadata, evidenceClass: "usage_contextual" } }
+      }),
+    }),
+  },
+]
+
 export const PHP_RECEIVER_OWNER_MUTANTS: Mutant[] = [
   {
     id: "php/drop-receiver-owner",
@@ -832,3 +879,4 @@ const PHP_EXTENDED_RELABEL_MUTANTS: Mutant[] = [
 ]
 
 PHP_MUTANTS.push(...PHP_EXTENDED_RELABEL_MUTANTS)
+PHP_MUTANTS.push(...PHP_RECEIVER_LOCAL_MUTANTS)

@@ -2,7 +2,7 @@
   "fixtureId": "php/receiver-owner",
   "language": "php",
   "authoredBeforeAnalyzerRun": true,
-  "rationale": "M60 php round — the RECEIVER OWNER, at all six member-position emission sites. A member is PUBLISHED as (bare name, ownerName) and the EDGE carried no owner, so `$this->render()`, `self::render()`, `parent::render()` and `Widget::render()` published the same target string and were mutually indistinguishable; `render` is a method on many classes, so the reverse walk picked one declaration by a rule nobody chose. The receiver node was on hand at every emission site and was discarded. `expectRelationships` pins the owner per receiver shape, and — the half that matters more — `meta.owner: null` pins the THREE shapes where no owner may appear: a plain-variable receiver (a), a chained receiver `$this->svc->m()` (b), and `parent::` in a class with NO base clause (c). Those guard the expensive direction, where a wrong owner sends a reverse walk to a real method on the WRONG class and becomes wrong refactoring advice rather than a missing edge. A fourth case is pinned separately and is NOT a no-owner case: `External extends DeclaredInAnotherFile` DOES declare a base, so the owner is that name, which this file does not publish — right and unresolved, and collapsing it into (c) would make a rule that is merely incomplete look like one that invents. `self::class` is pinned as `uses`-absent because a class_constant_access naming `class` is the `::class` keyword, not a member. The pins are hand-written from the grammar, not dumped from a run: the receiver classification reads node types and FIELD names only (`scoped_property_access_expression` has [scope] and [name]; `class_constant_access_expression` has NO field names and is read positionally, both probed against the pinned grammar).",
+  "rationale": "M60 php round — the RECEIVER OWNER, at all six member-position emission sites. A member is PUBLISHED as (bare name, ownerName) and the EDGE carried no owner, so `$this->render()`, `self::render()`, `parent::render()` and `Widget::render()` published the same target string and were mutually indistinguishable; `render` is a method on many classes, so the reverse walk picked one declaration by a rule nobody chose. The receiver node was on hand at every emission site and was discarded. `expectRelationships` pins the owner per receiver shape, and — the half that matters more — `meta.owner: null` pins the THREE shapes where no owner may appear: a plain-variable receiver (a), a chained receiver `$this->svc->m()` (b), and `parent::` in a class with NO base clause (c). Those guard the expensive direction, where a wrong owner sends a reverse walk to a real method on the WRONG class and becomes wrong refactoring advice rather than a missing edge. A fourth case is pinned separately and is NOT a no-owner case: `External extends DeclaredInAnotherFile` DOES declare a base, so the owner is that name, which this file does not publish — right and unresolved, and collapsing it into (c) would make a rule that is merely incomplete look like one that invents. `self::class` is pinned as `uses`-absent because a class_constant_access naming `class` is the `::class` keyword, not a member. The pins are hand-written from the grammar, not dumped from a run: the receiver classification reads node types and FIELD names only (`scoped_property_access_expression` has [scope] and [name]; `class_constant_access_expression` has NO field names and is read positionally, both probed against the pinned grammar).\n\nUPDATED 2026-11-28: the plain-variable call was listed under 'owner NOT recoverable: cases (a) and (b)'. Case (a) — a local assigned `new` once — is recoverable and is now owner-carrying; case (b), a chained receiver through a property with no declared type, still declines. Checked both ways: the local rule binds `Target`, and the chain the fixture also writes stays owner-null.",
   "expectSymbols": [
     {
       "name": "Fixture\\ReceiverOwner",
@@ -143,8 +143,12 @@
       "type": "calls",
       "source": "everything",
       "target": "viaPlainVariable",
-      "meta.owner": null,
-      "meta.phpMemberReference": true
+      "meta.owner": "Target",
+      "meta.phpMemberReference": true,
+      "meta.ownerIdentity": "fixture\\receiverowner\\target",
+      "meta.receiverTypeEvidence": "stable-local",
+      "meta.evidenceClass": "inferred",
+      "comment": "SUPERSEDED BOUNDARY: \"$obj = new Target(); $obj->viaPlainVariable()\" was case (a), \"owner NOT recoverable\". It is recoverable from the binding the file writes, and the local reader now does. The case that REMAINS untyped is the chained `$this->svc->...` with an untyped property."
     },
     {
       "type": "calls",

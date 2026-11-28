@@ -3,7 +3,10 @@ import type { Node } from "web-tree-sitter"
 export interface PhpReceiverType {
   owner: string
   ownerIdentity: string
-  receiverTypeEvidence: "stable-parameter"
+  receiverTypeEvidence: "stable-parameter" | "stable-local" | "stable-property"
+  /** Byte offset of the ONE assignment that fixed this local's type. A call before it
+   *  cannot use the fact: the variable is not that class yet. Absent for parameters. */
+  assignedAt?: number
 }
 
 /** Conservative, scope-local parameter facts; no assignment or runtime flow guesses. */
@@ -54,6 +57,83 @@ export function stablePhpParameterReceivers(
       invalidateVariables(node)
     }
     for (const child of node.namedChildren) if (child) pending.push(child)
+  }
+  return types
+}
+
+/**
+ * LOCALS WHOSE TYPE THE SAME BODY FIXES — `$v = new C(...)` with exactly one binding of `$v`.
+ *
+ * Measured on phpunit: 16,060 member calls are made on a simple `$var` receiver and the
+ * lane resolved 0 of them, because a receiver type was read from PARAMETERS only. The
+ * population this recovers is the shape the lane's own corpora write most: a value created
+ * locally and used a few lines later.
+ *
+ * ## The three tests, each of them a way to be wrong that this refuses
+ *
+ * 1. ONE BINDING OF THE NAME in the body. A second assignment (any kind), a `foreach` value,
+ *    a `catch` variable, a `global`/`static` declaration, or a destructuring element means the
+ *    name can hold another value, and a wrong owner points a reverse walk at a real method on
+ *    the wrong class. The bind predicate is the caller's (`isPhpBindSite`), so the two halves
+ *    cannot disagree about what a binding is.
+ * 2. THAT BINDING IS `$v = new C(...)` with a NAMEABLE class. `new $class()`, `clone $x`,
+ *    `$v = make()`, and `$v = $other` all state nothing about the class and are declined.
+ *    `new self()/static()/parent()` resolve through the caller's resolver, which knows the
+ *    enclosing declaration.
+ * 3. THE CALL SITE IS AFTER THE BINDING. `assignedAt` is carried and checked at use; a call
+ *    written before the assignment proves nothing (and would be a runtime error on null).
+ *
+ * `extract()`/`eval`/`$$name` defeat any name-based statement — they can create or replace a
+ * local without writing its name — so a body containing one contributes nothing, the same
+ * bail-out the parameter rule uses.
+ *
+ * THE VARS COME FROM THE BODY, NOT THE WHOLE DECLARATION: an anonymous function inside the
+ * body is a different scope (it can capture by value only), so nested callables are skipped,
+ * exactly as `collectPhpScopeBinds` skips them.
+ */
+export function stablePhpLocalReceivers(
+  declaration: Node | null,
+  resolve: (name: string) => { owner: string; ownerIdentity: string } | undefined,
+  isBindSite: (node: Node) => boolean,
+): ReadonlyMap<string, PhpReceiverType> {
+  const body = declaration?.childForFieldName("body")
+  if (!body) return new Map()
+  type Bind = { at: number; classText?: string }
+  const binds = new Map<string, Bind[]>()
+  const pending: Node[] = [body]
+  while (pending.length) {
+    const node = pending.pop()!
+    const kind = node.type
+    if (node !== body && ["anonymous_function", "arrow_function", "function_definition", "method_declaration", "class_declaration", "trait_declaration", "interface_declaration", "enum_declaration"].includes(kind)) continue
+    if (kind === "dynamic_variable_name" || kind === "eval_expression") return new Map()
+    if (kind === "function_call_expression") {
+      const callee = node.childForFieldName("function")?.text.toLowerCase().split("\\").at(-1)
+      if (callee === "extract" || callee === "eval") return new Map()
+    }
+    if (kind === "variable_name" && isBindSite(node)) {
+      const name = node.text
+      const assignment = node.parent
+      let classText: string | undefined
+      if (assignment?.type === "assignment_expression" && assignment.namedChild(0)?.startIndex === node.startIndex) {
+        const right = assignment.namedChild(1)
+        if (right?.type === "object_creation_expression") {
+          const cls = right.namedChild(0)
+          if (cls && (cls.type === "name" || cls.type === "qualified_name" || cls.type === "relative_name")) classText = cls.text
+        }
+      }
+      const list = binds.get(name) ?? []
+      if (list.length < 2) list.push({ at: node.startIndex, classText })
+      binds.set(name, list)
+    }
+    for (const child of node.namedChildren) if (child) pending.push(child)
+  }
+  const types = new Map<string, PhpReceiverType>()
+  for (const [name, list] of binds) {
+    if (list.length !== 1) continue
+    const bind = list[0]!
+    if (bind.classText === undefined) continue
+    const resolved = resolve(bind.classText)
+    if (resolved) types.set(name, { ...resolved, receiverTypeEvidence: "stable-local", assignedAt: bind.at })
   }
   return types
 }

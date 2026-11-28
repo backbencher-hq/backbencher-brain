@@ -20,7 +20,7 @@ import { statSync } from "node:fs"
 import * as path from "node:path"
 import { ASTEngine } from "./engine"
 import { fileClaimForTarget } from "./file-claim"
-import { stablePhpParameterReceivers, type PhpReceiverType } from "./php-receiver-types"
+import { stablePhpLocalReceivers, stablePhpParameterReceivers, type PhpReceiverType } from "./php-receiver-types"
 import { phpSignatureShape, phpSignatureShapeCompatible } from "./php-signature-shape"
 import { phpClassSubtype, phpSignatureVariance } from "./php-signature-variance"
 import { phpTraitComposition } from "./php-trait-composition"
@@ -203,6 +203,17 @@ const PHP_TYPE_DECLARATIONS = new Set([
 const PHP_CALLABLE_DECLARATIONS = new Set([
   "method_declaration", "function_definition", "anonymous_function", "arrow_function",
 ])
+
+/** The text of a SINGLE named type, or undefined for a union/intersection/primitive. */
+function namedPhpTypeText(node: Node | null | undefined): string | undefined {
+  if (!node) return undefined
+  if (node.type === "named_type") return node.text
+  if (node.type === "optional_type") {
+    const inner = node.namedChild(0)
+    return inner?.type === "named_type" ? inner.text : undefined
+  }
+  return undefined
+}
 
 /** The leaf `name` node of a written type — the token that writes the published name. */
 function phpDeclaredTypeLeafNode(n: Node | null | undefined): Node | null {
@@ -447,6 +458,12 @@ export function phpLeafNameText(name: string): string {
  * this lane and ruby each carried exactly one). Character-code 92 is `\\`, so the
  * rule is a prefix scan and needs no engine.
  */
+/** The name of a `$variable` token without the sigil — a char test, not a pattern (R1). */
+export function phpVariableBareText(raw: string | undefined): string | undefined {
+  if (raw === undefined) return undefined
+  return raw.charCodeAt(0) === 36 ? raw.substring(1) : raw
+}
+
 export function phpStripLeadingBackslashes(raw: string): string {
   let i = 0
   while (i < raw.length && raw.charCodeAt(i) === 92) i++
@@ -561,6 +578,8 @@ export class RealPhpAnalyzer implements ASTEngine.LanguageAnalyzer {
   private activeReceiverTypes: ReadonlyMap<string, PhpReceiverType> = new Map()
   private declaredTypeIdentities = new Map<number, Record<string, unknown>>()
   private declaredParentDisplays = new Map<number, string>()
+  /** Class -> declared property type (leaf text), for `$this->prop->m()` receivers. */
+  private propertyTypesByClass = new Map<string, Map<string, string>>()
 
   analyze(
     rootNode: Node,
@@ -583,6 +602,7 @@ export class RealPhpAnalyzer implements ASTEngine.LanguageAnalyzer {
     this.activeReceiverTypes = new Map()
     this.declaredTypeIdentities = new Map()
     this.declaredParentDisplays = new Map()
+    this.propertyTypesByClass = new Map()
     const imports: ASTEngine.ImportInfo[] = []
     const exports: ASTEngine.ExportInfo[] = []
     const errors: ASTEngine.ParseError[] = []
@@ -641,6 +661,7 @@ export class RealPhpAnalyzer implements ASTEngine.LanguageAnalyzer {
     const funcValues = new Set<string>()
     const constValues = new Set<string>()
     this.collectPhpFileScope(rootNode, fileScope.bound, funcValues, constValues)
+    this.collectPropertyTypes(rootNode)
     const classAliases = new Map<string, string>()
     const functionAliases = new Map<string, string>()
     const stack: Frame[] = [{ node: rootNode, owner: undefined, ownerKind: undefined, ns: undefined, inFunction: undefined, scope: fileScope }]
@@ -1770,7 +1791,7 @@ export class RealPhpAnalyzer implements ASTEngine.LanguageAnalyzer {
     // because of how this one frame was built" is not a property a reader can
     // check, and the gate could not tell the two cases apart. The flag says
     // which frame is the entry's, and the escape below reads it directly.
-    const parameterTypes = this.parameterReceiverTypes(node.parent, owner)
+    const parameterTypes = this.mergedReceiverTypes(node.parent, node, owner)
     const firstRelationship = relationships.length
     const stack: Array<{ n: Node; parent: Node | null; scope: PhpValueScope; entry: boolean; receiverTypes: ReadonlyMap<string, PhpReceiverType> }> = [
       { n: node, parent: null, scope: seed, entry: true, receiverTypes: parameterTypes },
@@ -2195,7 +2216,29 @@ export class RealPhpAnalyzer implements ASTEngine.LanguageAnalyzer {
     }
     if (receiver.type === "variable_name") {
       if (receiver.text === "$this") return owner && ownIdentity ? { owner, ownerIdentity: ownIdentity } : undefined
-      return this.activeReceiverTypes.get(receiver.text)
+      const fact = this.activeReceiverTypes.get(receiver.text)
+      // A LOCAL's type is fixed by its one assignment; a call written before that assignment
+      // cannot use it (the position is carried for exactly this test).
+      if (!fact) return undefined
+      if (fact.assignedAt !== undefined && fact.assignedAt > node.startIndex) return undefined
+      return fact
+    }
+    // `$this->prop->m()`: the property's DECLARED type is the receiver's declaration, and this
+    // file writes it. Only a property of THIS class is used — an inherited one is another
+    // compilation unit's declaration, and a guess would be worse than nothing.
+    if (receiver.type === "member_access_expression" || receiver.type === "nullsafe_member_access_expression") {
+      if (this.inTraitContext(node) || !owner) return undefined
+      const object = receiver.childForFieldName("object")
+      const nameNode = receiver.childForFieldName("name")
+      if (object?.type !== "variable_name" || object.text !== "$this") return undefined
+      if (nameNode?.type !== "name" || this.isBracedMemberName(receiver)) return undefined
+      const declared = this.propertyTypesByClass.get(owner)?.get(nameNode.text)
+      if (!declared) return undefined
+      return {
+        owner: this.leafName(declared),
+        ownerIdentity: this.resolveClassIdentity(declared, this.activeNamespace, this.activeClassAliases),
+        receiverTypeEvidence: "stable-property",
+      }
     }
     return undefined
   }
@@ -2212,6 +2255,70 @@ export class RealPhpAnalyzer implements ASTEngine.LanguageAnalyzer {
     owner: { owner: string; ownerIdentity: string; receiverTypeEvidence?: string } | undefined,
   ): Record<string, unknown> {
     return owner === undefined ? { ...meta, phpMemberReference: true } : { ...meta, phpMemberReference: true, ...owner }
+  }
+
+  /** Parameters PLUS single-assignment `new` locals of the same body (see the helper's header). */
+  private mergedReceiverTypes(declaration: Node | null, body: Node, owner: string | undefined): ReadonlyMap<string, PhpReceiverType> {
+    const parameters = this.parameterReceiverTypes(declaration, owner)
+    if (this.inTraitContext(body)) return parameters
+    const locals = stablePhpLocalReceivers(declaration, raw => {
+      const reference = this.classReference(raw, owner)
+      const identity = reference.targetIdentity
+      return typeof identity === "string" ? { owner: this.leafName(raw), ownerIdentity: identity } : undefined
+    }, n => this.isPhpBindSite(n))
+    if (locals.size === 0) return parameters
+    const merged = new Map(parameters)
+    for (const [name, fact] of locals) if (!merged.has(name)) merged.set(name, fact)
+    return merged
+  }
+
+  /**
+   * Declared property types of each class-like declaration in THIS file: `$this->prop->m()`.
+   *
+   * One pre-pass rather than the member walk, because a chain can be written BEFORE the
+   * property's declaration (PHP does not require declaration order) and the walk visits members
+   * in source order. Only a SINGLE named type qualifies — a union/intersection states no unique
+   * receiver declaration, the same rule the parameter reader applies. Promoted constructor
+   * parameters are properties too and are collected from the promotion itself.
+   */
+  private collectPropertyTypes(rootNode: Node): void {
+    const stack: Node[] = [rootNode]
+    while (stack.length > 0) {
+      const n = stack.pop()!
+      if (PHP_TYPE_DECLARATIONS.has(n.type)) {
+        const name = n.childForFieldName("name")?.text
+        const body = n.childForFieldName("body") ?? this.findChildByType(n, "declaration_list")
+        if (name && body) {
+          const types = new Map<string, string>()
+          for (const member of body.namedChildren) {
+            if (!member) continue
+            if (member.type === "method_declaration" && member.childForFieldName("name")?.text.toLowerCase() === "__construct") {
+              for (const parameter of member.childForFieldName("parameters")?.namedChildren ?? []) {
+                if (parameter?.type !== "property_promotion_parameter") continue
+                const declaration = namedPhpTypeText(parameter.childForFieldName("type"))
+                const varName = phpVariableBareText(parameter.childForFieldName("name")?.text)
+                if (declaration && varName) types.set(varName, declaration)
+              }
+              continue
+            }
+            if (member.type !== "property_declaration") continue
+            const declaration = namedPhpTypeText(member.childForFieldName("type"))
+            if (!declaration) continue
+            for (const element of member.namedChildren) {
+              if (element?.type !== "property_element") continue
+              const varNode = this.findChildByType(element, "variable_name")
+              const varName = phpVariableBareText(varNode?.text)
+              if (varName) types.set(varName, declaration)
+            }
+          }
+          if (types.size > 0) this.propertyTypesByClass.set(name, types)
+        }
+      }
+      for (let i = n.namedChildCount - 1; i >= 0; i--) {
+        const child = n.namedChild(i)
+        if (child) stack.push(child)
+      }
+    }
   }
 
   private parameterReceiverTypes(node: Node | null, owner: string | undefined): ReadonlyMap<string, PhpReceiverType> {
@@ -2571,7 +2678,7 @@ export class RealPhpAnalyzer implements ASTEngine.LanguageAnalyzer {
       if (!md) continue
       // Parameter types infer a receiver declaration. Keep the written member
       // spelling; this pass reserves qualification for explicit receiver syntax.
-      if (md.receiverTypeEvidence === "stable-parameter") continue
+      if (typeof md.receiverTypeEvidence === "string" && md.receiverTypeEvidence.length > 0) continue
       const owner = md.owner
       if (typeof owner !== "string" || owner.length === 0) continue
       const identity = typeof md.ownerIdentity === "string" ? md.ownerIdentity : owner.toLowerCase()
@@ -3107,7 +3214,7 @@ export class RealPhpAnalyzer implements ASTEngine.LanguageAnalyzer {
     const kind = importKind(child) ?? importKind(declaration)
     const classImport = !kind
     if (classImport) {
-      classAliases.set((alias ?? leaf).toLowerCase(), fqn.replace(/^\\/, ""))
+      classAliases.set((alias ?? leaf).toLowerCase(), phpStripLeadingBackslashes(fqn))
     }
     if (kind === "function") functionAliases.set((alias ?? leaf).toLowerCase(), phpStripLeadingBackslashes(fqn))
     imports.push({
@@ -3136,7 +3243,7 @@ export class RealPhpAnalyzer implements ASTEngine.LanguageAnalyzer {
         aliased: !!alias,
         grouped: !!prefix,
         relationshipType: "use_clause",
-        ...(classImport ? { phpTypeReference: true, targetIdentity: fqn.replace(/^\\/, "").toLowerCase() } : {}),
+        ...(classImport ? { phpTypeReference: true, targetIdentity: phpStripLeadingBackslashes(fqn).toLowerCase() } : {}),
         ...(kind === "function" ? { phpFunctionReference: true, functionCandidates: [phpStripLeadingBackslashes(fqn).toLowerCase()] } : {}),
       },
     })
@@ -3994,7 +4101,7 @@ export class RealPhpAnalyzer implements ASTEngine.LanguageAnalyzer {
     for (const r of relationships) {
       const type = r.type ?? r.relationshipType ?? ""
       const md: any = r.metadata ?? {}
-      if (md.receiverTypeEvidence === "stable-parameter") {
+      if (typeof md.receiverTypeEvidence === "string" && md.receiverTypeEvidence.length > 0) {
         r.confidence = Math.min(r.confidence ?? 0.8, 0.8)
         md.evidenceClass = "inferred"
         continue
