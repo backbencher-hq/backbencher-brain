@@ -1020,6 +1020,10 @@ import { ASTEngine } from "./engine"
 // differently; it is cheap (a map build over the index) and only invoked when the flag + a complete
 // index are both present.
 import { buildResolutionTables } from "./project-index"
+// The one file-claim helper (importProjectFile), shared with clean/css/html: it returns a
+// project-relative path ONLY when the file exists on disk, because an unconfirmed claim is what
+// REFUTES. Used here for the include edges (deep review F2).
+import { fileClaimForTarget } from "./file-claim"
 
 /**
  * #919: a MACRO-DECLARED BODY — a call-shaped macro standing as the whole
@@ -1917,6 +1921,13 @@ export class RealCppAnalyzer implements ASTEngine.LanguageAnalyzer {
     const exports: ASTEngine.ExportInfo[] = []
     const errors: ASTEngine.ParseError[] = []
 
+    // THE CALLER'S PROJECT ROOT, for the one claim that needs it (`importProjectFile`). Read from the
+    // CONTEXT rather than rediscovered, because a file claim is a statement about a FILE LIST the
+    // caller supplied and only the caller knows which list that is. Empty means the caller named none
+    // (the fixture runner does not), and then NO claim is stated — an unrooted path would be a claim
+    // about a project the analyzer invented. This is html/css's rule for the same claim.
+    const claimProjectRoot = typeof (context as any)?.projectRoot === "string" ? String((context as any).projectRoot) : ""
+    const INCLUDE_CLAIM_EXTS = ["cpp", "cc", "cxx", "c++", "hpp", "hxx", "ipp", "inl", "cu", "h"]
     const patterns: Record<string, boolean> = {}
     const frameworks: Record<string, boolean> = {}
     let memorySafetyScore = 100
@@ -3838,6 +3849,43 @@ const declaredReturnType = (node: Node | null, declarator: Node | null): string 
           // call sites share this set, so the rule holds for a `using`-dependency that names a module
           // an include also names: those are a `references` fact and an `imports` fact, not one.
           const depKey = (t: string, target: string): string => `${t}\u0000${target}`
+          // The part's own file, when the caller named a project root and the file is really there.
+          const includeClaim: string | null = (() => {
+            // BOTH FORMS ARE CHECKED NOW (deep review F2, second half): an ANGLE include can name a
+            // project header too (`#include <myproj/foo.h>` through an `-I` root), and a QUOTED one
+            // can name a system header (`"stdio.h"`, measured in jq). The FORME says where the
+            // compiler looks first, not where the file lives, so the file's existence is what decides
+            // the claim:
+            //   file on disk  -> `importProjectFile` (the project CONFIRMS it against its file list)
+            //   angle + absent -> `sourcePathClaim` (external; REFUTED if a run admits that path)
+            //   quoted + absent -> NO claim: that is either a system header written in quotes or a
+            //                      missing part, and the two are not distinguishable from this file, so
+            //                      the row stays unresolved and the lane can look at it.
+            if (claimProjectRoot === "") return null
+            // INCLUDE SEARCH ORDER, approximated and then VERIFIED: a quoted include is looked up
+            // beside the including file first ([cpp.include]/[lex.header]), then along the project's
+            // include roots. The helper tries the file's own directory and the project root; the
+            // ancestors of the file's directory are the next-cheapest candidates for a project that
+            // keeps `include/` or `src/` roots. Every candidate is still checked for EXISTENCE by
+            // `fileClaimForTarget`, so a widened list cannot invent a file that is not there.
+            const rel = String(filePath ?? "").split("\\").join("/")
+            const parts = rel.split("/").slice(0, -1)
+            const extra: string[] = []
+            for (let i = parts.length; i >= 0; i--) extra.push([...parts.slice(0, i), includePath].filter(Boolean).join("/"))
+            return fileClaimForTarget({
+              projectRoot: claimProjectRoot,
+              filePath,
+              written: includePath,
+              admittedExtensions: INCLUDE_CLAIM_EXTS,
+              extraCandidates: extra,
+            })
+          })()
+          // The inverse claim: an ANGLE include whose written path is NOT a project file names
+          // something outside the population. Stated only for the angle form (a quoted include of an
+          // absent file is as likely a missing part as a system header) and only when no candidate
+          // exists on disk, so the statement cannot be refuted by the file the analyzer just stat'ed.
+          const includeExternalClaim: string | null =
+            claimProjectRoot !== "" && isSystem && includeClaim === null ? includePath : null
           const isQuotedPart = !isSystem
           const edgeTarget = isQuotedPart ? cppPartSymbol(includePath) : includePath
           const edgeType = isQuotedPart ? "part_of" : "imports"
@@ -3873,6 +3921,13 @@ const declaredReturnType = (node: Node | null, declarator: Node | null): string 
                 // differ from the first.
                 isImport: !isQuotedPart,
                 isIncludeDependency: true,
+                // THE PROJECT-FILE CLAIM APPLIES TO BOTH FORMS: an angle include can name a project
+                // header (`<inc/foo.h>` through an `-I` root) exactly as a quoted one can name a
+                // system header. It was first written in the quoted-only spread, which is why the
+                // measured stride showed the claim on `part_of` and never on `imports` — the probe
+                // (`/tmp/incclaim.ts`, a two-include file with a project root) is what caught it.
+                ...(includeClaim !== null ? { importProjectFile: [includeClaim] } : {}),
+                ...(includeExternalClaim !== null ? { sourcePathClaim: [includeExternalClaim] } : {}),
                 // THE MANDATORY PART ROLE (src/ast/types.ts:148-160). "part" is the directive that
                 // NAMES a part (`part 'x.dart'` / `#include "x.h"`); "library" is the directive that
                 // names the library a part belongs to (`part of 'y.dart'`). C++ has only the first
@@ -3886,6 +3941,14 @@ const declaredReturnType = (node: Node | null, declarator: Node | null): string 
                       // difference between them checkable rather than a reader's inference.
                       partPath: cppPartTargetPath(filePath, includePath),
                       partSymbol: cppPartSymbol(includePath),
+                      // DEEP REVIEW F2: THE FILE THE PART NAMES, AS A CLAIM THE PROJECT VERIFIES.
+                      // The target is a module STEM (`Service`), and the arbiter's declaration key
+                      // space has no entry for a file, so 1,047 of 1,223 measured part_of rows named a
+                      // file that IS in the population and still read unresolved. `importProjectFile`
+                      // is the one channel built for exactly this: the claim names a project-relative
+                      // path and the arbiter CONFIRMS it against the run's admitted file list — and
+                      // `fileClaimForTarget` returns null unless the file is on disk, so an absent
+                      // header cannot refute the lane.
                     }
                   : {}),
                 // THE SPECIFIER IS KEPT BESIDE THE PATH: the path is what might resolve, the
