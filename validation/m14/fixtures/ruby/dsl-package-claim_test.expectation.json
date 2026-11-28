@@ -1,0 +1,82 @@
+{
+  "fixtureId": "ruby/dsl-package-claim_test",
+  "language": "ruby",
+  "authoredBeforeAnalyzerRun": true,
+  "projectRoot": true,
+  "rationale": "The test-DSL package claim, with the three gates it stands on and the decoys that keep it from becoming a spelling heuristic. Over the 958-file admitted population `calls` read 26,869 unresolved and the dominant group was RSpec/Minitest vocabulary called with no receiver (`assert_equal` 4,797, `it` 3,242, `must_equal` 1,695, `describe` 1,412, `let` 946) — a vocabulary wall, since the DSL is included into the example group by a gem no `.rb` admission can see. The claim states only what the PROJECT's manifest proves: the name is in the gem's own closed vocabulary AND this file is test code AND the manifest declares the gem. `helper_thing` (a name in no vocabulary) and `Report.build` (a project class receiver) carry nothing, and the arbiter reads the claim only where the run declares nothing under that name.",
+  "expectRelationships": [
+    {
+      "type": "calls",
+      "target": "it",
+      "meta.packageScope": {
+        "package": "rspec",
+        "name": "it"
+      },
+      "comment": "a receiverless RSpec example-group call: the gem's own vocabulary, the file is test code, the manifest declares rspec"
+    },
+    {
+      "type": "calls",
+      "target": "expect",
+      "meta.packageScope": {
+        "package": "rspec",
+        "name": "expect"
+      }
+    },
+    {
+      "type": "calls",
+      "target": "be",
+      "meta.packageScope": {
+        "package": "rspec",
+        "name": "be"
+      },
+      "comment": "`be(1)` is a receiverless CALL node even though it reads like a chain tail — the claim follows the NAME, and `be` is RSpec's"
+    },
+    {
+      "type": "calls",
+      "target": "assert_equal",
+      "meta.packageScope": {
+        "package": "minitest",
+        "name": "assert_equal"
+      },
+      "comment": "a MINITEST assertion in the same block: the family is chosen by the vocabulary list, never by whichever gem the manifest lists first"
+    },
+    {
+      "type": "calls",
+      "target": "must_equal",
+      "meta.packageScope": {
+        "package": "minitest",
+        "name": "must_equal"
+      }
+    },
+    {
+      "type": "calls",
+      "target": "describe",
+      "meta.packageScope": {
+        "package": "rspec",
+        "name": "describe",
+        "position": "receiver"
+      },
+      "comment": "`RSpec.describe`: the receiver's ROOT must be a gem THE MANIFEST DECLARES, which makes the claim the manifest's fact rather than a casing rule"
+    }
+  ],
+  "forbidRelationships": [
+    {
+      "type": "calls",
+      "target": "build",
+      "meta.packageScope": {
+        "package": "rspec",
+        "name": "build"
+      },
+      "note": "`Report.build` — a PROJECT class receiver is not a gem module however it is spelled, and the claim must never rescue a receiver the file typed itself"
+    },
+    {
+      "type": "calls",
+      "target": "to",
+      "meta.packageScope": {
+        "package": "rspec",
+        "name": "to"
+      },
+      "note": "`expect(1).to` is called ON a call chain, which names no type: the claim is not a rescue for chain receivers, and `to` is not in a vocabulary list either"
+    }
+  ]
+}

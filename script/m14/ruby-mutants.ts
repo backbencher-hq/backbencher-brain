@@ -609,6 +609,59 @@ const dropBareCallOwner: Mutant = {
   }),
 }
 
+/**
+ * THE TEST-DSL CLAIM MUTANT — the `packageScope` payload dropped from every call.
+ *
+ * MEASURED before the claim existed: `calls` read 26,869 unresolved over the admitted population, and
+ * the dominant group was RSpec/Minitest vocabulary called with no receiver at all — `assert_equal`
+ * 4,797, `it` 3,242, `must_equal` 1,695, `describe` 1,412, `let` 946. After it: 8,889 verified, 112
+ * unverifiable and 0 refuted.
+ *
+ * Caught by ruby/dsl-package-claim_test, which pins the payload EXACTLY (the fixture matcher compares
+ * an object-valued `meta.` key structurally, so the whole `{package, name}` pair is asserted).
+ */
+const dropTestDslClaim: Mutant = {
+  id: "ruby/test-dsl-claim-dropped",
+  language: "ruby",
+  defectClass: "claim-loss",
+  description:
+    "removes `packageScope` from every relationship, restoring the vocabulary wall: a receiverless `assert_equal`/`it`/`must_equal` filed as a name the project failed to declare. Caught by ruby/dsl-package-claim_test.",
+  transform: r => ({
+    ...r,
+    relationships: (r.relationships ?? []).map((x: any) => {
+      const md = x?.metadata ?? {}
+      if (md.packageScope === undefined) return x
+      const { packageScope, ...rest } = md
+      return { ...x, metadata: rest }
+    }),
+  }),
+}
+
+/**
+ * THE WRONG-PACKAGE MUTANT — the claim survives with a DIFFERENT gem than the vocabulary belongs to.
+ *
+ * The arbiter verifies package MEMBERSHIP, so a wrong package is still a payload it can check; what
+ * refuses it is the lane's own gate (the family decides which gem, and the manifest must declare it).
+ * This is the mutant that proves the fixture pins the PAIR and not just "some claim exists".
+ *
+ * Caught by ruby/dsl-package-claim_test's exact payload pins: its minitest rows would name rspec.
+ */
+const respellClaimPackage: Mutant = {
+  id: "ruby/test-dsl-claim-wrong-package",
+  language: "ruby",
+  defectClass: "claim-laundering",
+  description:
+    "re-spells every `packageScope` package to `rspec`, i.e. claims a different gem from the one whose vocabulary the name belongs to. Caught by ruby/dsl-package-claim_test's exact payload pins.",
+  transform: r => ({
+    ...r,
+    relationships: (r.relationships ?? []).map((x: any) => {
+      const md = x?.metadata ?? {}
+      if (md.packageScope === undefined) return x
+      return { ...x, metadata: { ...md, packageScope: { ...md.packageScope, package: "rspec" } } }
+    }),
+  }),
+}
+
 export const RUBY_MUTANTS: Mutant[] = [
   dropImplementsEdge,
   respellMixinKeyword,
@@ -625,4 +678,6 @@ export const RUBY_MUTANTS: Mutant[] = [
   dropMemberLanguageClaim,
   dropQualifiedBaseCause,
   dropBareCallOwner,
+  dropTestDslClaim,
+  respellClaimPackage,
 ]

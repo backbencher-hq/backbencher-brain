@@ -94,16 +94,19 @@ two instruments and are written to be read, not admired.
 Edge counts in the last column are the **whole-population arm** — `BB_CORPUS_ROOT=/home/ishaq2321/bb_tests/repositories
 bun run script/m14/incoming-gate.ts ruby rb 0` over **958 admitted `.rb` across 14 repositories, 0 parse
 failures, `index=no` (arm A)**, measured 2026-11-29 and preserved at
-`validation/m14/measurements/ruby-arm-2026-11-29-wave3.log`. They are edges **emitted**, which is a
+`validation/m14/measurements/ruby-arm-2026-11-29-wave4.log`. They are edges **emitted**, which is a
 different quantity from the same table's resolution classes: `resolved 35,230 + amb(decl) 17,460 +
-unresolved 28,265 + extOK 4,881 + causeOK 1,409 = 87,245` closes exactly over the arm, with `amb(kind)
-9,292` and `collRes 6,671` reported beside it and never added. (The previous arm in this table was the
+unresolved 20,164 + extOK 12,870 + causeOK 1,409 + ext-unverifiable 112 = 87,245` closes exactly over
+the arm, with `amb(kind) 9,292` and `collRes 6,671` reported beside it and never added. The 112 are
+claims the run could not answer (`ext?` in the gate's own column) — a `packageScope` package that no
+manifest in that repository names — and they are counted as what they are rather than folded into the
+verified column. (The previous arm in this table was the
 989-file run at `validation/m14/measurements/ruby-gate-postownerless-2026-10-22.txt`; 191 tracked-but-absent
 files made that population unreproducible, so every row here carries the current one.)
 
 | Relationship type | Emitted? | How resolved | Confidence model |
 | --- | --- | --- | --- |
-| `calls` | **yes** — relationship | A `call` node's own method name, published unless the name is in `RUBY_BUILTINS` (the analyzer's suppression list — see the note below the table) or the call is a load directive, which publishes `imports`/`references` instead. Bare identifiers in expression position that are not locally bound are also `calls`, marked `bareCall`. `alias new old` publishes a `calls` edge named by the NEW name whatever the old name's shape — setter and operator aliases included — with `aliasedTo` carrying the old one. Source is the enclosing method, including a nested definition with its own local bindings, else the owner, else the file unit. **A receiver the source SPELLS attaches `metadata.owner`** (RUBY-D7): a constant path (`Rack::Utils.escape`) or `self` (`self.helper`), published in the spelling the key space holds — the LEAF — with the written path beside it in `ownerWritten`, because a ruby class SYMBOL is keyed by its leaf. An identifier, instance-variable or call-chain receiver writes no type and attaches nothing. **A receiverless call whose name the SAME FILE declares under the enclosing class attaches `metadata.owner` with `ownerEvidence: "lexical-self"`** (RUBY-D18): `def render; helper; end` is `self.helper`, and the proof is the local declaration, so a name declared in a SIBLING class or nowhere keeps no owner. **A call on a class the interpreter ships carries the `languageNamespace` citation** (RUBY-D16) — `File.expand_path`, `Time.now` — because the owner is a language class and the closed lists can check that statement; a project class and a gem path carry none. | `confidence: 0.9` at every `calls` site — the bare-identifier and alias forms are parse-scope inferences, not token facts. Measured **58,091** edges (resolved 13,846 · amb(decl) 16,476 · unresolved 26,869 · **900 verified by the citation**). `resolved` fell by 1,077 when `metadata.owner` was attached, and that is the store's own rule rather than a regression: the owner channel WITHDRAWS every owner-carrying row from the name rank and re-resolves it through the receiver (748 resolved, 1,172 name-coincidence binds withdrawn). The bare-call proof moves 1,189 rows onto that same channel — 941 resolve, and 248 DECLINE because the enclosing class's name is declared twice in the repository, which is the honest NULL this lane prefers to a bind it cannot check (probe: 543 unique owners, 646 duplicated). |
+| `calls` | **yes** — relationship | A `call` node's own method name, published unless the name is in `RUBY_BUILTINS` (the analyzer's suppression list — see the note below the table) or the call is a load directive, which publishes `imports`/`references` instead. Bare identifiers in expression position that are not locally bound are also `calls`, marked `bareCall`. `alias new old` publishes a `calls` edge named by the NEW name whatever the old name's shape — setter and operator aliases included — with `aliasedTo` carrying the old one. Source is the enclosing method, including a nested definition with its own local bindings, else the owner, else the file unit. **A receiver the source SPELLS attaches `metadata.owner`** (RUBY-D7): a constant path (`Rack::Utils.escape`) or `self` (`self.helper`), published in the spelling the key space holds — the LEAF — with the written path beside it in `ownerWritten`, because a ruby class SYMBOL is keyed by its leaf. An identifier, instance-variable or call-chain receiver writes no type and attaches nothing. **A receiverless call whose name the SAME FILE declares under the enclosing class attaches `metadata.owner` with `ownerEvidence: "lexical-self"`** (RUBY-D18): `def render; helper; end` is `self.helper`, and the proof is the local declaration, so a name declared in a SIBLING class or nowhere keeps no owner. **A call on a class the interpreter ships carries the `languageNamespace` citation** (RUBY-D16) — `File.expand_path`, `Time.now` — because the owner is a language class and the closed lists can check that statement; a project class and a gem path carry none. **A receiverless call in TEST code whose name comes from a test gem's own vocabulary carries `packageScope = {package, name}`** (RUBY-D20) — `assert_equal`, `it`, `must_equal`, `describe`, `let` — gated three times: the closed vocabulary list, the file's test path, and the PROJECT's manifest (Gemfile or `*.gemspec` development dependency). A gem's own module as receiver (`RSpec.describe`) is the same claim with `position: "receiver"`, decided by the manifest rather than by casing. | `confidence: 0.9` at every `calls` site — the bare-identifier and alias forms are parse-scope inferences, not token facts. Measured **58,091** edges (resolved 13,846 · amb(decl) 16,476 · unresolved **18,706** · **900 verified by the citation** and **8,889 by the test-DSL package claim**, 112 unverifiable). `resolved` fell by 1,077 when `metadata.owner` was attached, and that is the store's own rule rather than a regression: the owner channel WITHDRAWS every owner-carrying row from the name rank and re-resolves it through the receiver (748 resolved, 1,172 name-coincidence binds withdrawn). The bare-call proof moves 1,189 rows onto that same channel — 941 resolve, and 248 DECLINE because the enclosing class's name is declared twice in the repository, which is the honest NULL this lane prefers to a bind it cannot check (probe: 543 unique owners, 646 duplicated). |
 | `contains` | **yes** — relationship | One edge per owned symbol, `source = ownerName`, after the single post-pass that drops an `exports` pair which would duplicate a `contains` pair. | `confidence: 1.0` — both sides are declarations this file just produced. Measured **12,055** edges (the 1,766 extra are instance-variable members, RUBY-D11), all 12,055 resolved, of which **6,671** are tie-break picks (`collRes`): the target had more than one declaration and production's tie-break chose one. Since RUBY-D2 the member's `qualifiedName` is `Owner.member`, which is the spelling a containment lookup can key on. |
 | `exports` | **yes** — relationship + `ExportInfo[]` | Ruby has no export keyword, so a FILE UNIT is the exporting surface: top-level constants and defs publish `exports` with `source` = the path-derived file unit and `resolvedTarget: file-unit`, beside the `ExportInfo[]` payload. Refusals: singleton-class members, `private_constant` deletions, reopens/duplicates collapse to ONE unit, and unnameable symbols. **A file-scope `CONSTANT = value` is part of the surface** (RUBY-D5): the export pass always admitted an ownerless `constant` symbol — the missing half was the SYMBOL, whose branch required an owner, so 62 file-scope constants published nothing at all. | `confidence: 1.0` — the surface is the file's own declarations. Measured **1,425** edges, 1,423 resolved (2 ambiguous). The payload channel is live too, so a consumer reading `ExportInfo[]` sees the same fact the edge carries. |
 | `imports` | **yes** — relationship + `ImportInfo[]` | `require` / `require_relative` / `load` / `autoload` publish ONE `imports` edge per required path (source `Global` with `fileLevel: true` — the store rewrites that to the project-relative path, see the note below — plus `requireMethod` and `resolution: file-relative` for `require_relative` and `load-path` for a bare `require`), beside the `references` row AND the `imports[]` payload record — **the same fact in three channels**, which is this family's convention for load directives (`pushLoadFacts`). **When the path names a file in the project the edge carries `importProjectFile`** (RUBY-D4), verified by the arbiter against the run's own admitted file list through the shared guard in `src/ast/file-claim.ts`; candidates are the file-relative and project-relative spellings, each with and without `.rb`, PLUS the LOAD-PATH ROOTS a ruby project puts on `$LOAD_PATH` (`lib`, `spec`, `test`, `app`, `ext` — RUBY-D13), and the guard confirms existence, extension and the admission cap, so an unconfirmed path carries no claim rather than a wrong one. **A path the INTERPRETER provides carries a `languageNamespace` citation instead** (RUBY-D14) — `RUBY_STDLIB_REQUIRES` is a closed list and a GEM (`rspec/core`, `grpc`) is never cited. | `confidence: 1.0` — a literal path in a `call` node. Measured **1,303** edges: 30 resolved, 12 ambiguous, **1,114 verified** (file claims 745 of them were the wave-1 count; the roots and the stdlib citation add the rest), **147 unresolved** — a gem path or one of the 191 tracked-but-absent files. |
@@ -270,18 +273,39 @@ the def's OWN receiver is evaluated in the enclosing scope, which is why
 `def @cfg.memo` still reads `Watcher.@cfg` — and the differential's MISSING count is 0 on both sampled
 repositories.
 
+### Wave 4, 2026-11-29 — the vocabulary wall, and the manifest that answers it
+
+Waves 1–3 fixed what the file could prove about ITSELF. Wave 4 asks the one question a per-file analyzer
+must answer from the PROJECT instead: **the receiverless calls that are not the project's vocabulary at
+all — whose are they?**
+
+| id | statement | how it is checked | measured |
+| --- | --- | --- | --- |
+| RUBY-D20 | a receiverless call in TEST code whose name is in a test gem's own vocabulary carries `packageScope = {package, name}`, gated on the name, the file's test path, and the PROJECT's manifest (Gemfile or `*.gemspec` **development** dependency); a gem's module as receiver (`RSpec.describe`) is the same claim with `position: "receiver"` | `dsl-package-claim_test` pins five exact payloads plus two refuses; `dsl-claim-needs-test-code` pins gate 2 (the same vocabulary in library code carries nothing); `claim-census.mts` C12 re-reads the Gemfile/gemspec it wrote and refuses a package it does not declare, with `describe`/`it`/`helper_thing` decoys; mutants `ruby/test-dsl-claim-dropped` and `ruby/test-dsl-claim-wrong-package` | `calls` unresolved **26,869 → 18,706**, verified by the claim **8,889**, unverifiable **112**, refuted **0** |
+
+**TWO MEASUREMENTS MADE THE DIFFERENCE, and both came from running the gate rather than reasoning about
+it.** First: with the claim wired to the *Gemfile only*, it fired on 6 rows over the whole population,
+because a library corpus declares its test framework in the **gemspec** (`export_policy`, gql-ruby's
+`add_development_dependency "minitest"`, while its Gemfile names only `minitest-mock`). Second: once the
+*analysis* side read the gemspec, the claim fired on 8,095 rows and the arbiter could verify **none** of
+them (`ext? 8,095`) — the gate's own manifest reader did not read the file the framework lives in. The
+reader was widened in the same commit as the analyzer, which is the rust lane's RUST-D39 rule applied
+one language over: **a claim the arbiter cannot answer and a claim the analyzer cannot state are the same
+defect seen from two ends.** After the widening: 8,889 verified, 112 unverifiable (a package no manifest
+in that repository names), 0 refuted.
+
 ### What is left, and why it is not this file's to fix
 
-`calls` 27,521 (framework DSL on an unwritten receiver type: `assert_equal` 4,797 · `it` 3,242 ·
-`must_equal` 1,695 · `describe` 1,412 · `let` 946, then 27,799 variable/ivar/chain receivers),
-`overrides` 1,756 (a base outside the corpus), `uses` 786 (read-only instance variables — the USE is a
-fact, the DECLARATION is not), `extends` 156 + 386 ambiguous (a base outside the corpus, and a leaf
-shared by several namespaces the file does not declare), `imports`/`references` 147 each (a gem path,
-and one of the 191 tracked-but-absent files). Each needs evidence a per-file analyzer does not hold: a
-**gem/framework member index** in the store, a **macro/DSL expansion pass**, and an **ivar identity**
-the family does not define. That is a store decision, not a lane emission — and the honest
-alternatives are priced in `validation/m14/verification/RUBY-STATE.md` §4 rather than approximated
-here.
+`calls` 18,706 (the variable/ivar/chain receivers, which name no type at all: 27,799 sites measured;
+the test-DSL vocabulary these once dominated is now claimed by RUBY-D20),
+`overrides` 60 (the leaf-collapse reopen, where "beyond this run's reach" would be the wrong
+statement), `uses` 786 (read-only instance variables — the USE is a fact, the DECLARATION is not),
+`extends` 156 + 386 ambiguous (a base outside the corpus, and a leaf shared by several namespaces the
+file does not declare), `imports`/`references` 147 each (a gem path, and one of the 191
+tracked-but-absent files). Each needs evidence a per-file analyzer does not hold: a **gem/framework
+member index** in the store and a **macro/DSL expansion pass**. That is a store decision, not a lane
+emission — and the honest alternatives are priced in
+`validation/m14/verification/RUBY-STATE.md` §4 rather than approximated here.
 
 ## Handover provenance, 2026-10-05 — re-measured, and still the record
 

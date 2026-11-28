@@ -41,6 +41,8 @@
 // vendored at grammars/tree-sitter-ruby/ (tree-sitter-ruby@0.23.1, PROVENANCE.md beside it).
 
 import type { Node } from "web-tree-sitter"
+import { existsSync, readFileSync, readdirSync } from "node:fs"
+import * as path from "node:path"
 import { ASTEngine } from "./engine"
 import { fileClaimForTarget, FILE_CLAIM_MAX_BYTES } from "./file-claim"
 
@@ -384,6 +386,126 @@ export const RUBY_STDLIB_CLASSES = new Set<string>([
  * carried no claim while `spec/spec_helper.rb` sat in the same repository.
  */
 export const RUBY_LOAD_PATH_ROOTS = ["lib", "spec", "test", "app", "ext", ""] as const
+
+/**
+ * THE TEST-FRAMEWORK VOCABULARY — a closed list per GEM, for the `packageScope` claim.
+ *
+ * 👤 MEMBERSHIP RULE, so the list cannot grow by convenience: a name is here because the GEM
+ * defines it — `Minitest::Assertions`' public assertion methods, and `RSpec::Core`'s example-group
+ * and expectation vocabulary. Nothing is here because it "looks like" a test helper, and a name
+ * that a project could plausibly define for itself (`run`, `setup`, `check`, `build`) is
+ * deliberately absent even though the frameworks touch it.
+ *
+ * ⚠ IT CITES A PACKAGE, NEVER A DECLARATION, and it is gated TWICE: the name must be in the list
+ * AND the project's own Gemfile must declare the gem. The arbiter reads a `packageScope` claim only
+ * where the run declares nothing under that name, so a project method always wins, and a gem the
+ * manifest does not name reads UNVERIFIABLE — the claim narrows the gap, it never launders one.
+ *
+ * MEASURED on the admitted population, the unresolved receiverless calls this list addresses are
+ * dominated by `assert_equal` 4,797, `it` 3,242, `must_equal` 1,695, `describe` 1,412, `let` 946 —
+ * a VOCABULARY wall, not a typing wall: the file writes no receiver, because the DSL is included
+ * into the example group by a gem no admission of `.rb` files can see.
+ */
+export const RUBY_TEST_DSL: ReadonlyArray<{ gems: readonly string[]; names: ReadonlySet<string> }> = [
+  {
+    gems: ["minitest", "minitest-reporters"],
+    names: new Set<string>([
+      "assert", "assert_empty", "assert_equal", "assert_in_delta", "assert_in_epsilon",
+      "assert_includes", "assert_instance_of", "assert_kind_of", "assert_match", "assert_nil",
+      "assert_operator", "assert_output", "assert_predicate", "assert_raises", "assert_respond_to",
+      "assert_same", "assert_silent", "assert_throws", "capture_io", "capture_subprocess_io",
+      "flunk", "pass", "refute", "refute_empty", "refute_equal", "refute_in_delta",
+      "refute_in_epsilon", "refute_includes", "refute_instance_of", "refute_kind_of",
+      "refute_match", "refute_nil", "refute_operator", "refute_predicate", "refute_respond_to",
+      "refute_same", "skip", "mu_pp",
+    ]),
+  },
+  {
+    gems: ["rspec", "rspec-core"],
+    names: new Set<string>([
+      "describe", "context", "feature", "it", "specify", "example", "xdescribe", "xit",
+      "xspecify", "fdescribe", "fit", "let", "let!", "subject", "subject!", "before",
+      "after", "around", "shared_examples", "shared_examples_for", "shared_context",
+      "include_examples", "include_context", "it_behaves_like", "it_should_behave_like",
+      "pending", "skip", "aggregate_failures",
+    ]),
+  },
+  {
+    gems: ["rspec", "rspec-expectations"],
+    names: new Set<string>([
+      "expect", "is_expected", "allow", "should", "should_not", "double", "instance_double",
+      "class_double", "object_double", "spy", "receive", "eq", "eql", "equal", "be", "be_a",
+      "be_an", "be_between", "be_falsey", "be_instance_of", "be_kind_of", "be_nil",
+      "be_truthy", "be_within", "contain_exactly", "match_array", "raise_error", "satisfy",
+      "start_with", "end_with", "have_attributes", "yield_control", "change", "output",
+      "a_string_matching", "a_hash_including", "an_instance_of", "a_value", "a_value_within",
+    ]),
+  },
+  {
+    gems: ["minitest", "minitest-spec"],
+    names: new Set<string>([
+      "must_be_empty", "must_be_instance_of", "must_be_kind_of", "must_be_nil",
+      "must_be_same_as", "must_be_within_delta", "must_be_within_epsilon", "must_equal",
+      "must_include", "must_match", "must_output", "must_raise", "must_respond_to",
+      "must_send", "must_throw", "wont_be_empty", "wont_be_instance_of", "wont_be_kind_of",
+      "wont_be_nil", "wont_be_same_as", "wont_be_within_delta", "wont_be_within_epsilon",
+      "wont_equal", "wont_include", "wont_match", "wont_respond_to",
+    ]),
+  },
+]
+
+/** `RUBY_TEST_DSL` flattened into a name → gem lookup, built once. */
+const RUBY_TEST_DSL_BY_NAME: ReadonlyMap<string, (typeof RUBY_TEST_DSL)[number]> = (() => {
+  const m = new Map<string, (typeof RUBY_TEST_DSL)[number]>()
+  for (const family of RUBY_TEST_DSL) for (const n of family.names) if (!m.has(n)) m.set(n, family)
+  return m
+})()
+
+/**
+ * THE GEMS A PROJECT DECLARES — read from its own `Gemfile`, cached per project root.
+ *
+ * A per-file analyzer normally cannot answer this, and the cpp lane's answer is to take the
+ * manifest's package list from the CALLER. Ruby's analyzer already reads the project for its FILE
+ * claims (`src/ast/file-claim.ts` stats candidates under `projectRoot`), so reading the manifest is
+ * the same kind of act: a project fact, not a language guess. The parse is the one the gate's own
+ * reader performs (`gem +'name'+`, quoted or not), plus the `.gemspec` dependency forms —
+ * `add_dependency`, `add_runtime_dependency` AND `add_development_dependency`.
+ *
+ * ⇒ THE DEVELOPMENT FORM IS NOT OPTIONAL AND WAS FOUND BY MEASUREMENT: gql-ruby's Gemfile does not
+ * name `minitest` at all (it names `minitest-mock`); the gemspec declares it as a DEVELOPMENT
+ * dependency, which is exactly where a test framework lives. With the runtime-only form the claim
+ * fired on 6 rows over the whole population; the corpus is a library corpus, so most of its test
+ * vocabulary is declared as development.
+ *
+ * An absent Gemfile yields an EMPTY set, and every claim that needs it then fires nowhere — the
+ * claim never assumes a gem is available.
+ */
+const RUBY_GEMFILE_CACHE = new Map<string, Set<string>>()
+export function rubyDeclaredGems(projectRoot: string | undefined): Set<string> {
+  const empty = new Set<string>()
+  if (projectRoot === undefined || projectRoot.length === 0) return empty
+  const cached = RUBY_GEMFILE_CACHE.get(projectRoot)
+  if (cached !== undefined) return cached
+  const gems = new Set<string>()
+  const add = (n: string): void => { if (n.length > 0) gems.add(n) }
+  try {
+    const manifest = path.join(projectRoot, "Gemfile")
+    if (existsSync(manifest)) {
+      const text = readFileSync(manifest, "utf8")
+      for (const line of text.split(/\r?\n/)) {
+        const m = /^\s*gem\s*[( ]\s*['"]([^'"]+)['"]/.exec(line)
+        if (m) add(m[1])
+      }
+    }
+    for (const entry of readdirSync(projectRoot)) {
+      if (!entry.endsWith(".gemspec")) continue
+      const text = readFileSync(path.join(projectRoot, entry), "utf8")
+      for (const m of text.matchAll(/add_(?:runtime_|development_)?dependency\s*\(?\s*['"]([^'"]+)['"]/g)) add(m[1])
+    }
+  } catch { /* no manifest, no claim */ }
+  RUBY_GEMFILE_CACHE.set(projectRoot, gems)
+  return gems
+}
 
 /**
  * THE STANDARD LIBRARY'S OWN REQUIRE NAMES — a closed list for the `imports` citation.
@@ -1689,7 +1811,8 @@ export class RealRubyAnalyzer implements ASTEngine.LanguageAnalyzer {
           const enclosing = classLike.has(src) ? src : ownerOfMember.get(src)
           if (enclosing === undefined) continue
           if (!membersByOwner.get(enclosing)?.has(String(r.target ?? ""))) continue
-          r.metadata = { ...md, owner: enclosing, ownerEvidence: "lexical-self" }
+          const { packageScope, ...rest } = md
+          r.metadata = { ...rest, owner: enclosing, ownerEvidence: "lexical-self" }
           proved++
         }
         if (proved > 0) (metadata as any).bareCallOwnersProved = proved
@@ -3288,6 +3411,10 @@ export class RealRubyAnalyzer implements ASTEngine.LanguageAnalyzer {
     const coreCall = writtenReceiverType !== undefined && ownerKey !== undefined
       ? this.coreClassClaim(ownerKey)
       : {}
+    // A GEM'S OWN MODULE AS RECEIVER (`RSpec.describe`) — the manifest decides, not the spelling.
+    const gemModuleCall = writtenReceiverType !== undefined && ownerKey !== undefined && !("languageNamespace" in coreCall)
+      ? this.rubyGemModuleClaim(writtenOwner ?? writtenReceiverType, methodName)
+      : {}
     relationships.push({
       source,
       target: methodName,
@@ -3306,9 +3433,62 @@ export class RealRubyAnalyzer implements ASTEngine.LanguageAnalyzer {
             ...("languageNamespace" in coreCall
               ? { languageNamespace: [methodName, ownerKey, (coreCall as any).languageNamespace[1]], languageNamespacePolicy: "strict-absent" }
               : {}),
+            ...gemModuleCall,
           }
-        : {},
+        // A RECEIVERLESS CALL IS THE TEST DSL'S OWN SHAPE (`it "…" do`, `assert_equal a, b`,
+        // `expect(x).to eq 1`): the gem includes the vocabulary into the example group, so no
+        // receiver is written and none can be. The claim is the manifest's — see
+        // `rubyTestDslClaim` — and the bare-identifier form gets it in `pushBareCall`.
+        : { ...this.rubyTestDslClaim(methodName) },
     })
+  }
+
+  /**
+   * THE TEST-DSL PACKAGE CLAIM, or nothing — `packageScope = {package, name}` (ruby, 2026-11-29).
+   *
+   * The wall this addresses is a VOCABULARY wall, which is the class the fleet's packageScope
+   * mechanism exists for: `assert_equal`, `it`, `describe`, `let` are receiverless calls because the
+   * DSL is included into the example group by a gem that no admission of `.rb` files can see. The
+   * claim is gated THREE times, each gate a fact rather than a shape:
+   *
+   *   1. the NAME is in `RUBY_TEST_DSL` (a gem's own public vocabulary, closed list, membership
+   *      rule stated there) — so a project method cannot be swept up by looking like a helper;
+   *   2. the FILE is test code (a `spec/` or `test/` path, or a `_spec.rb` / `_test.rb` name);
+   *   3. the PROJECT's own Gemfile (or gemspec) declares the gem, read from `projectRoot`.
+   *
+   * The arbiter reads the claim only where the run declares nothing under that name, so a project
+   * member always wins, and a gem the manifest does not name reads UNVERIFIABLE — never verified.
+   */
+  private rubyTestDslClaim(name: string): Record<string, unknown> {
+    const family = RUBY_TEST_DSL_BY_NAME.get(name)
+    if (family === undefined) return {}
+    const filePath = String(this.claimFilePath ?? "").replace(/\\/g, "/")
+    const testCode = filePath.includes("/spec/") || filePath.includes("/test/") ||
+      filePath.endsWith("_spec.rb") || filePath.endsWith("_test.rb")
+    if (!testCode) return {}
+    const declared = rubyDeclaredGems(this.claimProjectRoot)
+    for (const gem of family.gems) if (declared.has(gem)) return { packageScope: { package: gem, name } }
+    return {}
+  }
+
+  /**
+   * THE SAME CLAIM FOR A GEM'S OWN MODULE — `RSpec.describe`, `Minitest::Test.new`.
+   *
+   * The rule is the manifest's, not the case-folding's: the written receiver's ROOT must be a gem
+   * THIS PROJECT DECLARES with the same spelling once both are lower-cased (`rspec` → `RSpec`),
+   * which is how a ruby gem's module is conventionally named. A constant receiver that no manifest
+   * names carries nothing, which is the decoy the fixture pins.
+   */
+  private rubyGemModuleClaim(writtenReceiver: string | undefined, name: string): Record<string, unknown> {
+    if (writtenReceiver === undefined) return {}
+    const root = writtenReceiver.replace(/^::/, "").split("::")[0]?.trim() ?? ""
+    if (root.length === 0) return {}
+    const declared = rubyDeclaredGems(this.claimProjectRoot)
+    const lower = root.toLowerCase()
+    for (const gem of declared) {
+      if (gem.toLowerCase() === lower) return { packageScope: { package: gem, name, position: "receiver" } }
+    }
+    return {}
   }
 
   /**
@@ -3356,7 +3536,7 @@ export class RealRubyAnalyzer implements ASTEngine.LanguageAnalyzer {
       confidence: 0.9,
       // #825: the identifier's own node names the bare call.
       line_number: this.nodeLine(nameNode),
-      metadata: { bareCall: true },
+      metadata: { bareCall: true, ...this.rubyTestDslClaim(name) },
     })
   }
 
