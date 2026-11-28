@@ -499,6 +499,56 @@ writeFileSync(
   } else counts.coreClaim++
 }
 
+// ──────────────────────────────────────────────────────────
+// PROJECT G — THE VARIABLE RECEIVER'S LOCAL-ASSIGNMENT PROOF.
+// ──────────────────────────────────────────────────────────
+{
+  const rootG = mkdtempSync(path.join(tmpdir(), "rb-claim-g"))
+  writeFileSync(
+    path.join(rootG, "vars.rb"),
+    [
+      "class Report",
+      "  def render",
+      "    1",
+      "  end",
+      "  def go",
+      "    r = Report.new",          // exactly one assignment -> proved
+      "    r.render",
+      "    twice = Report.new",
+      "    twice = Other.new",        // DECOY: two assignments
+      "    twice.render",
+      "    shadow = Report.new",
+      "    items.each { |shadow| shadow.render }",   // DECOY: shadowed by a block parameter
+      "    nowhere.render",          // DECOY: never assigned
+      "  end",
+      "end",
+      "",
+    ].join("\n"),
+  )
+  const resG = await parse(path.join(rootG, "vars.rb"), rootG)
+  const gCalls: any[] = (resG.relationships ?? []).filter((r: any) => r.type === "calls")
+  const proved = gCalls.filter((r: any) => r.metadata?.ownerEvidence === "local-assignment")
+  if (proved.length === 0) failures.push("C13: no local-assignment owner was proved — the census measured nothing")
+  for (const r of proved) {
+    const declared = String(r.metadata?.ownerWritten ?? "")
+    if (declared !== String(r.metadata?.owner)) {
+      failures.push(`C13: ${r.source} -> ${r.target} wrote ${declared} but published owner ${r.metadata?.owner}`)
+    }
+    if (r.metadata?.receiverVar !== undefined) failures.push(`C13: a proved row kept receiverVar (two owners on one row)`)
+    if (String(r.target) !== "render") failures.push(`C13: unexpected proved target ${r.target}`)
+    else counts.memberIdentity++
+  }
+  for (const decoy of ["twice", "shadow", "nowhere"]) {
+    counts.decoysChecked++
+    if (proved.some((r: any) => String(r.metadata?.receiverVar ?? "") === decoy)) {
+      failures.push(`C13: the ${decoy} decoy was proved`)
+    }
+    if (!gCalls.some((r: any) => String(r.metadata?.receiverVar ?? "") === decoy)) {
+      failures.push(`C13: the ${decoy} decoy lost its receiverVar — the census cannot see the refusal`)
+    }
+  }
+}
+
 // C4 — THE CORPUS ARM: every published file claim names a file that is really there.
 // ────────────────────────────────────────────────────────────────────────────────────────────────
 const CORPUS = process.env.BB_CORPUS_ROOT ?? path.join(path.resolve((import.meta as any).dirname ?? ".", "../../../../.."), "bb_tests/repositories")

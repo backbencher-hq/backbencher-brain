@@ -1,6 +1,6 @@
 # RUBY-STATE — the lane's current state, with the numbers that say so
 
-**As of 2026-11-29 (deep round, wave 4).** Every number below was produced by the file named beside it
+**As of 2026-11-29 (deep round, wave 5).** Every number below was produced by the file named beside it
 in this same directory. If a number and its artifact disagree, the artifact is right and this page is
 stale.
 
@@ -12,11 +12,11 @@ grammar `wasm/tree-sitter-ruby.wasm` (sha256 `93a5022855314cdb…`, tree-sitter-
 
 `BB_CORPUS_ROOT=/home/ishaq2321/bb_tests/repositories bun run script/m14/incoming-gate.ts ruby rb 0`
 — **958 admitted `.rb` across 14 repositories, 0 parse failures, 0 degraded, `index=no` (arm A)**.
-Artifact: `validation/m14/measurements/ruby-arm-2026-11-29-wave4.log`.
+Artifact: `validation/m14/measurements/ruby-arm-2026-11-29-wave5.log`.
 
 | type | edges | resolved | collRes | amb(decl) | amb(kind) | unresolved | extOK | causeOK |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| calls | 58,091 | 13,846 | 0 | 16,476 | 9,243 | 18,706 | **8,889** | 0 |
+| calls | 58,091 | 13,750 | 0 | 16,356 | 9,185 | 18,984 | **8,889** | 0 |
 | uses | 4,757 | **3,887** | 0 | 84 | 0 | **786** | 0 | 0 |
 | contains | 12,055 | 12,055 | 6,671 | 0 | 0 | 0 | — | — |
 | imports | 1,303 | 30 | 0 | 12 | 10 | **147** | **1,114** | 0 |
@@ -28,9 +28,9 @@ Artifact: `validation/m14/measurements/ruby-arm-2026-11-29-wave4.log`.
 | instantiates | 3,425 | 1,830 | 0 | 236 | 15 | 81 | **1,278** | — |
 | decorates / renders / part_of | 0 | 0 | 0 | 0 | 0 | 0 | — | — |
 | mixes_in | 396 | 322 | 0 | 34 | 10 | **19** | **21** | — |
-| **TOTAL** | **87,245** | **35,230** | 6,671 | **17,460** | 9,292 | **20,164** | **12,870** | **1,409** |
+| **TOTAL** | **87,245** | **35,134** | 6,671 | **17,340** | 9,234 | **20,380** | **12,870** | **1,409** |
 
-The closure is exact once the gate's third external outcome is counted: `35,230 + 17,460 + 20,164 +
+The closure is exact once the gate's third external outcome is counted: `35,134 + 17,340 + 20,380 +
 12,870 + 1,409 + 112 unverifiable = 87,245`. The 112 are `packageScope` claims the run could not answer
 (a package no manifest in that repository names) — reported as what they are, never folded into the
 verified column. `amb(kind)` is a subset of
@@ -38,22 +38,22 @@ verified column. `amb(kind)` is a subset of
 
 **Verdict:** clause 2 (named cause per gap) **ok**, clause 3 (cause ruled over the SAME population)
 **ok**, clause 4 (`extFAIL / bindFAIL / causeFAIL = 0`) **ok**, clause 1 (everything resolves or
-carries a verified claim) **FAIL** — 37,624 ambiguous/unresolved rows. That is the honest wall and §4
+carries a verified claim) **FAIL** — 37,720 ambiguous/unresolved rows. That is the honest wall and §4
 prices it.
 
 **Against the session's starting point** (85,424 edges / resolved 30,319 / amb 19,229 / unresolved
-35,705 / extOK 0): determinate rows `resolved + extOK + causeOK` **30,319 → 49,509 (+19,190)**,
-unresolved **35,705 → 20,164 (−15,541)**, ambiguity **19,229 → 17,460 (−1,769)**. `calls` resolved is the one
+35,705 / extOK 0): determinate rows `resolved + extOK + causeOK` **30,319 → 49,413 (+19,094)**,
+unresolved **35,705 → 20,380 (−15,325)**, ambiguity **19,229 → 17,340 (−1,889)**. `calls` resolved is the one
 number that FELL (15,171 → 14,094) and that is the store's owner-channel withdrawal, priced in §3.
 
 ## 2. Gates
 
 | gate | command | result |
 | --- | --- | --- |
-| fixtures | `bun run script/m14/run-fixtures.ts --lang ruby` | **23 / 23 pass** (10 new this session) |
-| mutants | `bun run script/m14/mutate-analyzer.ts --lang ruby` | **54 / 54 caught**, 0 survivors |
-| claim + identity census | `npx tsx validation/m14/fixtures/ruby/claim-census.mts` | **PASS** — 8 claim classes re-derived, **22 decoys silent**, **1,025 corpus file claims** re-checked on disk |
-| M12 oracle arm | `bun run script/m14/differential.ts --lang ruby` | rake/rack **100% truth coverage · MISSING 0**, **0.1% / 0.1%** unexplained (2 `calls` rows each) |
+| fixtures | `bun run script/m14/run-fixtures.ts --lang ruby` | **24 / 24 pass** (11 new this session) |
+| mutants | `bun run script/m14/mutate-analyzer.ts --lang ruby` | **55 / 55 caught**, 0 survivors |
+| claim + identity census | `npx tsx validation/m14/fixtures/ruby/claim-census.mts` | **PASS** — 9 claim classes re-derived, **25 decoys silent**, **1,025 corpus file claims** re-checked on disk |
+| M12 oracle arm | `bun run script/m14/differential.ts --lang ruby` | rake/rack **100% truth coverage · MISSING 0**, **0.1% / 0.1%** unexplained (2 and 3 `calls` rows) |
 | label coverage | `bun run script/m14/verify-label-coverage.ts` | **PASS** — `overrides` is compared, not excused |
 | doc truth | `bun run script/m14/verify-doc-truth-emissions.ts` | **PASS** — 0 false negatives/positives, 0 undocumented |
 | perf | `bun run script/m14/ruby-perf.ts` | cold **36.9–80.0 ms/file** (958 files / 35.4–76.7 s) · warm 23.8–56.7 ms/file · p50 23.1–56.2 ms (see the load note in §3 — this box went from idle to load 16.6/8 between the two runs, and the analyzer's own cost did not change by a factor of two) |
@@ -104,6 +104,12 @@ number that FELL (15,171 → 14,094) and that is the store's owner-channel withd
 alone the claim fired on 6 rows over the whole population (a library corpus declares its framework in the
 gemspec); once the analyzer read the gemspec, 8,095 rows came back UNVERIFIABLE because the gate's own
 manifest reader did not read that file either.
+
+### Wave 5 (2026-11-29)
+
+| # | statement | before | after |
+| --- | --- | --- | --- |
+| RUBY-D21 | a call on a VARIABLE whose type the file assigns exactly once (`r = Report.new`) carries `owner` with `ownerEvidence: "local-assignment"` — refused when reassigned, shadowed by a block parameter, or never assigned; a refused row keeps `receiverVar` | `calls` 18,706 unresolved; 2,196 rows take such a receiver with no identity at all | 2,196 proved, **700 resolve** through the owner channel, 1,891 decline on a duplicated class name. Arm `resolved` 13,846 → **13,750** — DISCLOSED: the owner-channel withdrawal RUBY-D7 priced, taken because the previous binding was a name coincidence |
 
 ### The trade, stated rather than hidden (unchanged from wave 1)
 

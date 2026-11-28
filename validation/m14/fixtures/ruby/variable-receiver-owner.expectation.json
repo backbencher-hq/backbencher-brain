@@ -1,0 +1,20 @@
+{
+  "fixtureId": "ruby/variable-receiver-owner",
+  "language": "ruby",
+  "authoredBeforeAnalyzerRun": true,
+  "rationale": "A variable receiver names no type at the call site, but the file may write it one line above. The rule is a LOCAL DATAFLOW fact and the output says so (`ownerEvidence: \"local-assignment\"`, with `ownerWritten` keeping the constant path), so a consumer can never confuse it with the spelling proof RUBY-D7 publishes. It is refused wherever the proof is ambiguous: reassignment, a block parameter shadowing the name at the call site, or no assignment at all. Measured over the corpus: 2,196 call rows take such a receiver, and 700 of them resolve through the store's owner channel.",
+  "expectSymbols": [
+    { "name": "Report", "kind": "class" },
+    { "name": "render", "kind": "method" }
+  ],
+  "expectRelationships": [
+    { "type": "calls", "source": "go", "target": "render", "meta.owner": "Report", "meta.ownerEvidence": "local-assignment", "meta.ownerWritten": "Report", "comment": "`r = Report.new` exactly once in the method — the assignment is the proof" },
+    { "type": "calls", "source": "go", "target": "render", "meta.receiverVar": "twice", "comment": "assigned TWICE: the row keeps the variable's name and takes no owner" },
+    { "type": "calls", "source": "go", "target": "render", "meta.receiverVar": "shadow", "comment": "a BLOCK PARAMETER of that name is in scope at the call site" },
+    { "type": "calls", "source": "go", "target": "render", "meta.receiverVar": "nowhere", "comment": "never assigned in this method" }
+  ],
+  "forbidRelationships": [
+    { "type": "calls", "source": "go", "target": "render", "meta.owner": "Report", "meta.receiverVar": "twice", "note": "a reassigned variable must not be given the first assignment's type" },
+    { "type": "calls", "source": "go", "target": "render", "meta.owner": "Report", "meta.receiverVar": "shadow", "note": "a shadowing block parameter must not be given the method variable's type" }
+  ]
+}
