@@ -78,13 +78,13 @@ None.
 | Analyzer | Relationship kinds in code | Payload channels live | Claim table |
 | --- | --- | --- | --- |
 | bash | `calls uses imports exports contains references overrides part_of` | import-site: ImportInfo[] | line 75, 14 rows |
-| c | `calls uses imports exports contains references overrides instantiates part_of` | import-site: ImportInfo[] | line 469, 14 rows |
+| c | `calls uses imports exports contains references overrides instantiates part_of` | import-site: ImportInfo[] | line 777, 14 rows |
 | clean | `calls implements uses imports exports contains references overrides instantiates` | import-site: ImportInfo[], export-site: ExportInfo[] | line 555, 14 rows |
 | clojure | `calls extends implements uses imports exports contains references overrides instantiates renders` | import-site: ImportInfo[], export-site: ExportInfo[] | line 96, 12 rows |
 | cpp | `calls extends implements uses imports exports contains references overrides instantiates part_of` | import-site: ImportInfo[], export-site: ExportInfo[] | line 265, 14 rows |
 | csharp | `calls extends implements uses imports exports contains references overrides instantiates decorates renders` | import-site: ImportInfo[], export-site: ExportInfo[] | line 55, 14 rows |
 | css | `calls uses imports exports contains references overrides part_of` | import-site: ImportInfo[], export-site: ExportInfo[] | line 770, 11 rows |
-| dart | `calls extends implements uses imports exports contains references overrides instantiates renders mixes_in part_of` | import-site: ImportInfo[] | line 89, 14 rows |
+| dart | `calls extends implements uses imports exports contains references overrides instantiates renders mixes_in part_of` | import-site: ImportInfo[] | line 108, 14 rows |
 | elixir | `calls implements uses imports exports contains references overrides instantiates mixes_in` | import-site: ImportInfo[], export-site: ExportInfo[] | line 42, 10 rows |
 | erlang | `calls implements uses imports exports contains references instantiates part_of` | import-site: ImportInfo[], export-site: ExportInfo[] | line 71, 14 rows |
 | fsharp | `calls extends implements uses imports exports contains references overrides instantiates part_of` | import-site: ImportInfo[], export-site: ExportInfo[] | line 53, 11 rows |
@@ -109,7 +109,7 @@ None.
 | php | `calls extends implements uses imports exports contains references overrides instantiates mixes_in part_of` | import-site: ImportInfo[], export-site: ExportInfo[] | line 157, 14 rows |
 | powershell | `calls extends implements uses imports exports contains references overrides instantiates part_of` | import-site: ImportInfo[], export-site: ExportInfo[] | line 90, 14 rows |
 | protobuf | `imports exports contains references overrides` | import-site: ImportInfo[] | line 182, 16 rows |
-| python | `calls extends implements uses imports exports contains references overrides instantiates decorates` | import-site: ImportInfo[], export-site: ExportInfo[] | line 51, 14 rows |
+| python | `calls extends implements uses imports exports contains references overrides instantiates decorates` | import-site: ImportInfo[], export-site: ExportInfo[] | line 65, 14 rows |
 | r | `calls extends implements uses imports exports contains references overrides instantiates mixes_in` | import-site: ImportInfo[], export-site: ExportInfo[] | line 171, 14 rows |
 | ruby | `calls extends uses imports exports contains references overrides instantiates mixes_in` | import-site: ImportInfo[], export-site: ExportInfo[] | line 95, 14 rows |
 | rust | `calls extends implements uses imports exports contains references overrides instantiates decorates renders mixes_in part_of` | import-site: ImportInfo[], export-site: ExportInfo[] | line 63, 14 rows |
