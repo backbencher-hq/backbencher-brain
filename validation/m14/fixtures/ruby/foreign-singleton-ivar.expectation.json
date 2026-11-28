@@ -1,0 +1,19 @@
+{
+  "fixtureId": "ruby/foreign-singleton-ivar",
+  "language": "ruby",
+  "authoredBeforeAnalyzerRun": true,
+  "rationale": "An instance variable inside `def @app.name` belongs to THAT object, whose type the file never writes, so neither a member symbol nor a `uses` edge may name the enclosing class. This defect was found by the M12 differential on rake and was the run's only MISSING row; the fixture exists so that a fixture — not only the differential — fails if the rule is lost. The carve-out in the same file is the other half: a def's OWN receiver is evaluated in the enclosing scope, so `def @cfg.memo` still reads `Watcher.@cfg`.",
+  "expectSymbols": [
+    { "name": "TestRakeTopLevelFunctions", "kind": "class" },
+    { "name": "Watcher", "kind": "class" }
+  ],
+  "expectRelationships": [
+    { "type": "contains", "source": "TestRakeTopLevelFunctions", "target": "@app", "comment": "`@app = Object.new` IS the class's own member — it is assigned in an ordinary instance method" },
+    { "type": "uses", "source": "hook", "target": "Watcher.@cfg", "comment": "RB-K: the def's RECEIVER is evaluated in the enclosing class, so this read is the class's" }
+  ],
+  "forbidRelationships": [
+    { "type": "contains", "source": "TestRakeTopLevelFunctions", "target": "@called", "note": "`@called` is `@app`'s — publishing it as the test class's member is the exact defect the differential caught on rake" },
+    { "type": "uses", "source": "called", "target": "TestRakeTopLevelFunctions.@called", "note": "the READ inside that body is `@app`'s too" },
+    { "type": "contains", "source": "TestRakeTopLevelFunctions", "target": "@args", "note": "an identifier does not become a member by sitting in a parameter list" }
+  ]
+}

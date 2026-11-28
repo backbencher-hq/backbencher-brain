@@ -50,14 +50,18 @@ number that FELL (15,171 → 14,094) and that is the store's owner-channel withd
 
 | gate | command | result |
 | --- | --- | --- |
-| fixtures | `bun run script/m14/run-fixtures.ts --lang ruby` | **25 / 25 pass** (12 new this session) |
-| mutants | `bun run script/m14/mutate-analyzer.ts --lang ruby` | **57 / 57 caught**, 0 survivors |
+| fixtures | `bun run script/m14/run-fixtures.ts --lang ruby` | **26 / 26 pass** (13 new this session) |
+| mutants | `bun run script/m14/mutate-analyzer.ts --lang ruby` | **59 / 59 caught**, 0 survivors |
 | claim + identity census | `npx tsx validation/m14/fixtures/ruby/claim-census.mts` | **PASS** — 12 claim classes re-derived, **31 decoys silent**, **1,043 corpus file claims** re-checked on disk |
 | M12 oracle arm | `bun run script/m14/differential.ts --lang ruby` | rake/rack **100% truth coverage · MISSING 0**, **0.1% / 0.1%** unexplained (2 and 3 `calls` rows) |
 | label coverage | `bun run script/m14/verify-label-coverage.ts` | **PASS** — `overrides` is compared, not excused |
 | doc truth | `bun run script/m14/verify-doc-truth-emissions.ts` | **PASS** — 0 false negatives/positives, 0 undocumented |
-| perf | `bun run script/m14/ruby-perf.ts` | cold **36.9–80.0 ms/file** (958 files / 35.4–76.7 s) · warm 23.8–56.7 ms/file · p50 23.1–56.2 ms (see the load note in §3 — this box went from idle to load 16.6/8 between the two runs, and the analyzer's own cost did not change by a factor of two) |
+| perf | `bun run script/m14/ruby-perf.ts` | cold **35.1–44.7 ms/file** (958 files / 33.6–42.9 s) · warm 28.0–45.2 ms/file · p50 20.5–26.2 ms — measured three times across the session at load 3.6–16.6 on 8 cores, and the spread is the BOX, not the analyzer (see §3) |
 | `tsc` | `npx tsc --noEmit -p tsconfig.json` | **0 errors** |
+
+Artifact for the whole battery: `validation/m14/measurements/ruby-final-battery-2026-11-29.txt`
+(fixtures, mutants, census, differential, doc-truth, label-coverage and `tsc` in one run, with the
+commit it was taken at).
 
 ## 3. What changed, and why each change is a fact rather than a preference
 
@@ -146,3 +150,28 @@ statement is "order 20-75 ms/file on this box", and both runs are on the record.
 | `extends` | 156 + 386 amb | a base outside the corpus, and a leaf shared by several namespaces that the file does not declare itself (the `amb` class is the corpus's own key-space property). |
 | `imports` / `references` | 119 each | a GEM path (`grpc`, `google/protobuf`, `rails/generators`, `rubocop`, `redis`, `async`, `webrick` — a bundled gem, deliberately uncited), a generated `_pb` file the admission list does not hold, or one of the 191 tracked-but-absent files. |
 | `ambiguous` | 17,340 | 1,149 `.rb` over 14 repositories: `initialize`/`call`/`handle` are declared in dozens of classes each. |
+
+## 5. Reproducing this page
+
+```bash
+export BB_CORPUS_ROOT=/home/ishaq2321/bb_tests/repositories
+npx tsx script/m14/incoming-gate.ts ruby rb 0            # §1 — the arm (add --dump for per-row detail)
+npx tsx script/m14/run-fixtures.ts --lang ruby           # §2 — the fixtures
+npx tsx script/m14/mutate-analyzer.ts --lang ruby        # §2 — the mutants
+npx tsx validation/m14/fixtures/ruby/claim-census.mts    # §2 — the claims, re-derived from tree and disk
+npx tsx script/m14/differential.ts --lang ruby           # §2 — the oracle, on 60-file slices per repo
+npx tsx script/m14/verify-doc-truth-emissions.ts         # §2 — the doc's table against the analyzer
+npx tsx script/m14/verify-label-coverage.ts --lang ruby  # §2 — every label compared or declared
+npx tsx script/m14/ruby-perf.ts                          # §2 — perf over the admitted population
+npx tsc --noEmit -p tsconfig.json                        # §2 — types
+```
+
+**Reading the arm.** The four resolution classes plus the gate's THIRD external outcome close over the
+edge total exactly: `resolved + amb(decl) + unresolved + extOK + causeOK + ext-unverifiable = TOTAL`,
+with `collRes ⊆ resolved` and `amb(kind) ⊆ amb(decl)` reported beside and never added. An
+`ext-unverifiable` row is a claim the run could not answer — it is neither a pass nor a fail, and this
+page never folds it into the verified column.
+
+**What a reader should distrust first.** The `calls` number: three separate waves (RUBY-D18, D21, D22)
+moved rows from the store's name rank onto the owner channel, and each disclosed a fall in `resolved`.
+If a future change moves `resolved` without saying which mechanism did it, treat that as a finding.

@@ -1,0 +1,29 @@
+[INFO] [18:55:56] [ast-engine] tree-sitter core initialized {"wasmFile":"/tmp/bb-ts-core.wasm"}
+[INFO] [18:55:56] [ast-engine] language grammar allocated {"language":"ruby"}
+[INFO] [18:55:56] [ast-engine] language parser loaded {"language":"ruby","wasmPath":"/tmp/bb-wasm_tree-sitter-ruby_tree-sitter-ruby.wasm_772821_685bs4fwk"}
+[INFO] [18:56:16] [ast-engine] language parser loaded {"language":"ruby","wasmPath":"/tmp/bb-wasm_tree-sitter-ruby_tree-sitter-ruby.wasm_772821_68emwdtsa"}
+[INFO] [18:56:40] [ast-engine] language parser loaded {"language":"ruby","wasmPath":"/tmp/bb-wasm_tree-sitter-ruby_tree-sitter-ruby.wasm_772821_68pi0ql77"}
+[INFO] [18:57:01] [ast-engine] language parser loaded {"language":"ruby","wasmPath":"/tmp/bb-wasm_tree-sitter-ruby_tree-sitter-ruby.wasm_772821_68z4ld63t"}
+ruby-perf — RUBY'S PERF, MEASURED over the ADMITTED population
+population: 958 admitted .rb across 14 repos · 4.8 MB · absent 191 · overCap 0 · corpus /home/ishaq2321/bb_tests/repositories
+
+COLD  (wasm load + parser construction): 958 files in 42856 ms
+      44.74 ms/file · 22.4 files/s · 0.11 MB/s · 87245 edges · 0 failed
+WARM  (parser cached — steady state):     958 files in 43308 ms
+      45.21 ms/file · 22.1 files/s · 0.11 MB/s · 87245 edges · 0 failed
+
+PER-FILE LATENCY (cold): p50 26.2 ms · p90 94.6 ms · p99 275.3 ms · max 539.1 ms
+
+SLOWEST FILES:
+     539.1 ms     60730 B  gql-ruby/spec/graphql/dataloader_spec.rb
+     534.0 ms        26 B  bash-completion/test/fixtures/ri/bashcompletion.rb
+     465.6 ms     86720 B  rack/test/spec_request.rb
+     376.2 ms     87448 B  gql-ruby/lib/graphql/schema.rb
+     365.8 ms     29988 B  gql-ruby/lib/graphql/execution/field_resolve_step.rb
+     329.3 ms     26070 B  rake/lib/rake/application.rb
+     305.2 ms     14901 B  rack/test/spec_headers.rb
+     284.4 ms     30671 B  gql-ruby/lib/graphql/tracing/perfetto_trace.rb
+     282.7 ms     25716 B  gql-ruby/lib/graphql/schema/build_from_definition.rb
+     275.3 ms     53088 B  gql-ruby/spec/graphql/schema/dynamic_members_spec.rb
+
+CLAIM: a measurement, not a target — no threshold is asserted, and no cross-language comparison is claimed.
