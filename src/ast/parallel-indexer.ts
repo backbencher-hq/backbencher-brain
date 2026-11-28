@@ -3813,6 +3813,24 @@ export function applyP02BindingGates(
   const tag = (reason: string) =>
     `metadata = json_set(COALESCE(metadata, '{}'), '$.bindingPolicy', '${reason}')`
   const statements = [
+    // 0. A MARKER DESCRIBES A REFUSAL, SO IT MUST NOT SURVIVE A RE-BINDING.
+    //
+    // The gates run at the END of the deferred resolution pass, but the pass itself
+    // re-binds rows (the linear plan rewrites target_symbol_id), and an incremental index
+    // can resolve a row after an earlier run's refusal. Nothing cleared the marker on a
+    // successful binding, so a bound row could still say `refused-cross-language-leaf` —
+    // measured on the live ProxiCall index as 5,214 rows whose census reading said "the
+    // gate is refused and the resolver ignored it", when the truth was "an earlier run
+    // refused this name, a later run bound a different symbol, and the label stayed".
+    // A marker that can describe a row it does not apply to is worse than no marker: it
+    // makes the one instrument that attributes cross-language defects report a machinery
+    // failure that is not there. Every row that still holds a target when this pass starts
+    // has been bound since the marker was written, so the marker is stale by construction;
+    // the pass re-tags everything it refuses below.
+    `UPDATE brain_relationship
+     SET metadata = json_remove(metadata, '$.bindingPolicy')
+     WHERE project_id = '${projectId}' AND target_symbol_id IS NOT NULL
+       AND json_extract(metadata, '$.bindingPolicy') IS NOT NULL`,
     // 1. A target in a structural-key language (YAML key, Makefile target, JSON
     //    property, Markdown word) is never a call/use/import target — the same
     //    vocabulary analysis-exclusions.ts already declares has no callers.
@@ -3856,14 +3874,27 @@ export function applyP02BindingGates(
          WHERE ss.id = brain_relationship.source_symbol_id
            AND COALESCE(sf.language, '') <> '' AND COALESCE(tf.language, '') <> ''
            AND ${LANG_FAMILY_SF} <> ${LANG_FAMILY_TF})`,
-    // 4. `imports`/`calls`/`instantiates` never bind across languages except a
-    //    DECLARED interop pair (java-scala, ts-js, …). For every other pair the
-    //    binding is a name coincidence; leave it unresolved.
+    // 4. NO LABEL BINDS ACROSS LANGUAGES except a DECLARED interop pair
+    //    (java-scala, ts-js, …). For every other pair the binding is a name
+    //    coincidence; leave it unresolved.
+    //
+    //    THE LABEL LIST USED TO BE `imports`/`calls`/`instantiates`, and the exclusion was
+    //    not a rule about those three: it was the order the defect was found in. A `uses`
+    //    read of `raw.png` cannot be satisfied by a JavaScript file's `png` any more than a
+    //    call can, and the gap was measured: 1,028 rows from dart sources alone were bound
+    //    by name to another language in `uses`/`renders`/`implements`, stored as
+    //    `is_cross_language = 1, bridge_mechanism = name-resolution, confidence 0.5`. The
+    //    marker made them look like candidates rather than defects, and the graph traverses
+    //    them. The rule is therefore stated over the LABELS THAT NAME A DECLARATION, all of
+    //    them, with the same declared-pair exemption; a pair that really has a bridge keeps
+    //    its row through `P02_BRIDGE_PAIRS`.
     `UPDATE brain_relationship
      SET target_symbol_id = NULL, is_cross_file = 0, is_cross_language = 0,
          ${tag("refused-cross-language-leaf")}
      WHERE project_id = '${projectId}' AND target_symbol_id IS NOT NULL
-       AND relationship_type IN ('imports', 'calls', 'instantiates')
+       AND relationship_type IN ('imports', 'exports', 'calls', 'instantiates', 'uses', 'references',
+                                 'renders', 'implements', 'extends', 'mixes_in', 'overrides',
+                                 'part_of', 'contains', 'decorates')
        AND EXISTS (
          SELECT 1 FROM brain_symbol ss
          JOIN brain_file sf ON sf.id = ss.file_id

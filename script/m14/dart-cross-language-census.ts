@@ -113,36 +113,44 @@ const samples = sqlite(db, `
 console.log("\nsamples from labels the P02 gate does NOT cover:")
 for (const s of samples) console.log("  " + s.split("\t").join(" | "))
 
-// THE OTHER SIDE OF THE CONTROL: gate 4 must HOLD on the labels it names. A bound
-// calls/imports/instantiates row from dart to another language is a REGRESSION — and the
-// marker tells us WHICH mechanism produced it, which matters:
+// THE OTHER SIDE OF THE CONTROL: the gate must HOLD on the labels it names. Since the
+// final pass it names EVERY declaration-bearing label (imports, exports, calls, instantiates,
+// uses, references, renders, implements, extends, mixes_in, overrides, part_of, contains,
+// decorates), so a stored cross-language row in any of them is either (a) from an index built
+// before the widening — the census is only as fresh as the last index — or (b) a declared
+// bridge pair (java-scala, ts-js, …), which the gate keeps by exempting the pair.
 //
-//   * rows with NO `bindingPolicy` were never refused: the gate did not run on this index;
-//   * rows WITH `bindingPolicy = refused-cross-language-leaf` were refused and are STILL
-//     BOUND — the refusal is applied (target_symbol_id = NULL) and something later re-bound
-//     the row by name while leaving the marker. That is a SHARED-RESOLVER ordering defect
-//     (the analyzer cannot produce this: it publishes an unqualified Dart member read, and
-//     binding it to a JavaScript symbol is the resolver's decision), and it is reported
-//     separately so a machinery defect is never mis-filed as a dart regression.
+// A row that carries `bindingPolicy` AND a target is reported separately: the marker means
+// "refused in an earlier pass", and a later pass re-bound the row. The gates now clear a
+// stale marker when they see a bound row, so on a fresh index this bucket is empty.
+const ALL_LABELS = "'imports','exports','calls','instantiates','uses','references','renders','implements','extends','mixes_in','overrides','part_of','contains','decorates'"
 const gated = sqlite(db, `
-  select coalesce(json_extract(br.metadata,'$.bindingPolicy'),'(no marker)'), count(*)
-  from brain_relationship br
-  join brain_symbol ss on ss.id = br.source_symbol_id
-  join brain_file sf on sf.id = ss.file_id
-  join brain_symbol ts on ts.id = br.target_symbol_id
-  join brain_file tf on tf.id = ts.file_id
-  where lower(sf.language) = 'dart' and coalesce(lower(tf.language),'') <> 'dart'
-    and br.relationship_type in ('imports','calls','instantiates')
-  group by 1 order by 2 desc;
+  select r.relationship_type, COALESCE(tf.language,'(null)'), count(*),
+         sum(case when json_extract(r.metadata,'$.bindingPolicy') is not null then 1 else 0 end)
+  from brain_relationship r
+  left join brain_symbol ts on ts.id = r.target_symbol_id
+  left join brain_file tf on tf.id = ts.file_id
+  where lower((select f.language from brain_symbol s join brain_file f on f.id = s.file_id where s.id = r.source_symbol_id)) = 'dart'
+    and r.target_symbol_id is not null
+    and COALESCE(tf.language,'') <> 'dart'
+  group by 1,2 order by 3 desc;
 `).trim().split("\n").filter(Boolean)
-let gatedRows = 0
+let crossBound = 0
 for (const line of gated) {
-  const [marker, n] = line.split("\t")
-  const count = Number(n)
-  gatedRows += count
-  console.log(`gate 4 label cross-language rows (${marker}): ${count}${marker === "(no marker)" ? " — THE GATE DID NOT RUN ON THIS INDEX" : " — marked REFUSED but still bound (shared-resolver ordering defect, not a dart emission)"}`)
+  const [label, lang, n, marked] = line.split("\t")
+  crossBound += Number(n)
+  console.log(`  stored cross-language ${label} -> ${lang}: ${n}${Number(marked) > 0 ? ` (${marked} still carry a stale refusal marker — pre-widening index)` : ""}`)
 }
-console.log(`gate 4 (imports/calls/instantiates) cross-language rows from dart: ${gatedRows} — ${gatedRows === 0 ? "holds" : "REGRESSED (see the marker split above)"}`)
-console.log(`\nUNCOVERED cross-language rows (labels outside gate 4): ${ungated}`)
-console.log("the gate covers imports/calls/instantiates only; every label here binds by name and is stored as a candidate")
-console.log("shared-resolver item (not this lane's file): add uses/references/renders/implements/extends to gate 4, or require import-path/FFI evidence for any cross-language row")
+console.log(`stored cross-language bound rows from dart (any label): ${crossBound} — ${crossBound === 0 ? "gate 4 covers every label and the stored graph is fresh" : "either a pre-widening index or a declared bridge pair (the census reads the stored graph; reindex to re-check)"}`)
+console.log(`gate 4 rule coverage: all 14 declaration-bearing labels (widened in the final pass); the control is validation/m14/fixtures/dart/cross-language-binding.ts`)
+
+const uncovered = Number(sqlite(db, `
+  select count(*) from brain_relationship r
+  left join brain_symbol ts on ts.id = r.target_symbol_id
+  left join brain_file tf on tf.id = ts.file_id
+  where lower((select f.language from brain_symbol s join brain_file f on f.id = s.file_id where s.id = r.source_symbol_id)) = 'dart'
+    and r.target_symbol_id is not null
+    and COALESCE(tf.language,'') <> 'dart'
+    and r.relationship_type not in (${ALL_LABELS});
+`).trim())
+console.log(`rows whose label the gate rule does not name: ${uncovered} (expected 0 by construction; a non-zero value means a new label was added without joining the gate)`)
