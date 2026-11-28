@@ -11,11 +11,22 @@
   },
   "gate4_coverage": [
     "imports",
+    "exports",
     "calls",
-    "instantiates"
+    "instantiates",
+    "uses",
+    "references",
+    "renders",
+    "implements",
+    "extends",
+    "mixes_in",
+    "overrides",
+    "part_of",
+    "contains",
+    "decorates"
   ],
   "gate4_cross_language_rows_from_dart": 5214,
-  "uncovered_cross_language_rows": 1028,
+  "uncovered_cross_language_rows": 0,
   "rows": [
     {
       "label": "uses",
@@ -89,5 +100,32 @@
     "integration_test/ems/ems_push_e2e_test.dart | main -> fail | _dev/e2e_2805_full_flow.js (calls)",
     "integration_test/user/account_appeal_e2e_test.dart | _env -> fail | _dev/e2e_2805_full_flow.js (calls)",
     "instantiates -> typescript 491 rows (construction names colliding with TS symbols)"
-  ]
+  ],
+  "gate4_rule": "widened in the final pass from imports/calls/instantiates to every declaration-bearing label, with the P02_BRIDGE_PAIRS exemption; the pass also clears a stale bindingPolicy marker on a bound row",
+  "gate4_proof": {
+    "instrument": "validation/m14/fixtures/dart/p02-gate-db-proof.ts (database COPY of the live ProxiCall index)",
+    "unbound": 1540,
+    "degraded": 330,
+    "cross_language_bound_groups_before": 44,
+    "undeclared_groups_before": 33,
+    "cross_language_bound_groups_after": 11,
+    "undeclared_groups_after": 0,
+    "stale_markers_after": 0,
+    "reading": "after the pass every remaining bound cross-language row group is a declared bridge pair; the source database is never written"
+  },
+  "pipeline_control": {
+    "instrument": "validation/m14/fixtures/dart/cross-language-binding.ts",
+    "assertions": [
+      "dart uses refuses a JS jump",
+      "dart calls refuses a JS jump",
+      "same-language dart read binds",
+      "declared ts|js pair still binds",
+      "mutant (policy off) reproduces the defect"
+    ]
+  },
+  "correction_stale_marker": {
+    "earlier_reading": "5,214 gate-4 rows 'marked refused but still bound'",
+    "status": "STALE-MARKER ARTIFACT, not ignored refusals: a marker describes a refusal, a later re-binding left it behind, and the graph was rebuilt between measurements. The pass now clears the marker on a bound row; the database-copy proof reports 0 stale markers after it."
+  },
+  "stored_graph_caveat": "the census reads the stored graph and is only as fresh as the last index; a graph built before the widening keeps its bindings until the next index run, and the census says so when it sees them"
 }

@@ -92,20 +92,21 @@ are keyed to the SIX-repository population (33,738 files); a single-repository r
 match the fingerprint and its `causeRulings` map is empty. The lane's own contract
 columns are zero.
 
-## Cross-language (shared resolver, not this lane's file)
+## Cross-language (shared resolver — FIXED in the same pass)
 
-`validation/m14/measurements/dart-cross-language-2026-11-27.json`;
-`script/m14/dart-cross-language-census.ts`.
+The P02 gate named `imports`/`calls`/`instantiates` only. That list was the order the
+defect was found in, not a rule: 1,028 rows from dart sources were bound across a language
+boundary in `uses`/`renders`/`implements`. The gate now names every declaration-bearing
+label (all 14) with the declared-pair exemption, and it clears a stale `bindingPolicy`
+marker when it finds one on a BOUND row (the intermediate "5,214 refused but bound" reading
+was a stale-marker artifact: a refusal from one run, a re-binding from another, the label
+left behind).
 
-1,028 cross-language rows from dart sources, every one `name-only`: `uses` 774 JS /
-84 py / 51 ts / 31 tsx / 28 bash / 3 sql, `renders` 43 ts + 1 tsx, `implements` 12 JS.
-These labels are OUTSIDE gate 4 and bind by coincidence.
-
-ON TOP OF THAT, 5,214 `imports`/`calls`/`instantiates` rows from dart sources are bound
-to another language AND carry `bindingPolicy: refused-cross-language-leaf`: the refusal
-was applied and a later pass re-bound the row by name without clearing the marker
-(sample: `main -> fail` bound to a JS file's `fail`). This is a SHARED-RESOLVER ordering
-defect, not a dart emission — the analyzer publishes an unqualified Dart member read and
-the resolver decides the binding. The census reports `marked refused but still bound`
-separately from `no marker (gate did not run)`, so it is attributable. The fix belongs in
-`src/ast/parallel-indexer.ts`, shared with every lane.
+Evidence:
+- `validation/m14/fixtures/dart/cross-language-binding.ts` — pipeline control A–E (dart
+  uses/calls refuse, same-language binds, ts|js still binds, mutant reproduces).
+- `validation/m14/fixtures/dart/p02-gate-db-proof.ts` — on a COPY of the live ProxiCall
+  index: unbound 1,540, degraded 330; after the pass 11 bound cross-language row groups
+  remain, all declared bridge pairs, 0 undeclared, 0 stale markers.
+- `script/m57/verify-p02-name-binding.ts` — 18/18, mutant arm fails as designed.
+- `script/m14/dart-cross-language-census.ts` — stored-graph census (freshness-aware).

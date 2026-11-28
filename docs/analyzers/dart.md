@@ -2729,42 +2729,50 @@ unexplained row a cross-file inherited read whose BASE is declared in another fi
 which one tree cannot derive (the boundary is stated in `deriveDartBareUses` rather
 than guessed).
 
-### Cross-language rows: the lane publishes the spelling, the SHARED resolver decides the binding
+### Cross-language rows: the policy now covers every label
 
-Nothing in this analyzer decides that a member read belongs to another language. The
-dart side publishes an unqualified member read (correct within Dart); the shared
-resolver (`src/ast/parallel-indexer.ts`) binds targets by name, and its P02 gate 4
-refuses a cross-language binding only for `imports`, `calls` and `instantiates`.
-Every other label — `uses`, `references`, `renders`, `implements`, `extends` — binds
-across a language boundary on a name coincidence, is stored with
-`is_cross_language = 1`, confidence floored to 0.5 and `bindingBasis: name-only`.
+Nothing in this analyzer decides that a member read belongs to another language. The dart
+side publishes an unqualified member read (correct within Dart); the shared resolver
+(`src/ast/parallel-indexer.ts`) binds by name, and its P02 gate used to refuse a
+cross-language binding only for `imports`/`calls`/`instantiates`. That list was the order
+the defect was found in, not a statement about labels: a `uses` read of `raw.png` cannot be
+satisfied by a JavaScript `png` any more than a call can. Measured before the fix: **1,028**
+cross-language bound rows from dart sources alone (774 `uses` to JavaScript, 84 to Python,
+51 to TypeScript, 43 `renders` to TypeScript, 31 to TSX, 28 to Bash, 12 `implements` to
+JavaScript, 3 to SQL, 1 `renders` to TSX), every one `name-only` at confidence 0.5 and
+`is_cross_language = 1`.
 
-Measured on the live ProxiCall index (2,306 dart files) by
-`script/m14/dart-cross-language-census.ts`: **1,028 such rows** — 774 `uses` to
-JavaScript, 84 to Python, 51 to TypeScript, 43 `renders` to TypeScript, 31 `uses` to
-TSX, 28 to Bash, 12 `implements` to JavaScript, 3 to SQL, 1 `renders` to TSX — every
-one `name-only`. The two-file control (`a.dart` reading `raw.png` / calling
-`raw.round()`, `b.js` declaring `png` / `round`) shows the split directly:
-`calls -> round` is REFUSED by gate 4 and `uses -> png` is RETAINED.
+**The rule now names every declaration-bearing label** — `imports`, `exports`, `calls`,
+`instantiates`, `uses`, `references`, `renders`, `implements`, `extends`, `mixes_in`,
+`overrides`, `part_of`, `contains`, `decorates` — with the same declared-pair exemption
+(`P02_BRIDGE_PAIRS`: java-scala, ts-js, c-cpp, …). The pass also clears a stale
+`bindingPolicy` marker when it finds one on a BOUND row: a marker describes a refusal, and
+a later re-binding used to leave it behind. That is what produced the intermediate
+"5,214 refused but bound" reading — a **stale-marker artifact** (an earlier run refused a
+name, a later run bound a different symbol, the label stayed), not a resolver ignoring its
+own refusal. A marker that can describe a row it does not apply to is worse than none: it
+makes the one instrument that attributes cross-language defects report a machinery failure
+that is not there.
 
-**The gate-4 labels are NOT clean on this index, and the reason is not this lane.**
-5,214 `imports`/`calls`/`instantiates` rows from dart sources are bound to another
-language AND carry `bindingPolicy: refused-cross-language-leaf` — the refusal was
-applied (`target_symbol_id = NULL`) and something later re-bound the row by name while
-leaving the marker (samples: `main -> fail` bound to a JavaScript file's `fail`,
-`instantiates -> typescript` on construction names). A row that is marked refused and
-bound anyway is a SHARED-RESOLVER ordering defect: the analyzer publishes an unqualified
-Dart member read, and binding it to a JavaScript symbol is the resolver's decision. The
-census reports the two buckets separately (`marked refused but still bound` vs
-`no marker: the gate did not run`) so a machinery defect is never mis-filed as a dart
-emission. This is the loudest remaining issue in the backend graph for Dart, and its
-file (`src/ast/parallel-indexer.ts`) is shared with every other lane.
+Evidence, all runnable:
 
-This is a SHARED-MACHINERY defect, not this lane's, and it is recorded rather than
-worked around: the fix is to add the remaining labels to gate 4 (or require
-import-path/FFI evidence for ANY cross-language row). The measurement is
-`validation/m14/measurements/dart-cross-language-2026-11-27.json` and the census is
-re-runnable against any bb project database.
+- `validation/m14/fixtures/dart/cross-language-binding.ts` — the pipeline control on a
+  two-language project: A dart `uses`/`calls` refuse the language jump, C a same-language
+  dart read still binds (`Box.size`), D the declared ts|js pair still binds, E the mutant
+  (policy disabled) reproduces the defect.
+- `validation/m14/fixtures/dart/p02-gate-db-proof.ts` — the whole-corpus database COPY:
+  on the live ProxiCall index it unbound **1,540** rows and degraded 330; after the pass
+  **11** bound cross-language row groups remain, every one a declared bridge pair,
+  **0 undeclared and 0 stale markers**. The source database is never written.
+- `script/m14/dart-cross-language-census.ts` — the stored-graph census; it is only as fresh
+  as the last index and splits marker-carrying rows so a stale index cannot be misread.
+- `script/m57/verify-p02-name-binding.ts` — 18/18 assertions pass, and the mutant arm fails
+  as designed (the gate is load-bearing).
+
+This is shared machinery, changed in the same pass as the dart evidence because the label
+list was the defect. The remaining caveat is index freshness: a graph built before the
+widening keeps its old bindings until the next index run; the census says so when it sees
+them rather than reporting them as current.
 
 ## Live corpus measurement
 

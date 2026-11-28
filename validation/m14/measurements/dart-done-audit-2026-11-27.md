@@ -101,22 +101,39 @@ either emitted or declared. Fixtures are in `validation/m14/fixtures/dart/`.
 | whole-population gate columns | extFAIL/bindFAIL/causeFAIL = **0**, parse failures 0 |
 | gate VERDICT | **FAIL** — clause 1 demands zero unresolved on a real corpus; clause 3's ruling instrument is keyed to the six-repo population and cannot be matched by a single-repo run. Both failed before this pass, and neither is a dart emission defect |
 
-## 4. What is NOT done, and whose file it is
+## 4. The shared-machinery item — CLOSED in the same pass
 
-1. **SHARED RESOLVER — the loudest one.** 5,214 `imports`/`calls`/`instantiates` rows
-   from dart sources are bound to another language and STILL carry
-   `bindingPolicy: refused-cross-language-leaf`: the refusal set `target_symbol_id=NULL`
-   and a later pass re-bound the row by name without clearing the marker. A further
-   1,028 rows in `uses`/`renders`/`implements` are outside gate 4 entirely. Both are
-   `src/ast/parallel-indexer.ts` decisions, shared with every lane, not dart emission.
-   Evidence: `dart-cross-language-census.ts` (it prints the marker split so a machinery
-   defect is never mis-filed as a lane finding).
-2. **Gate clause bars** (above): an instrument change, not code.
-3. **Grammar holes** (`DT-CF`, `DT-PC`, `augment`/`macro`): upstream wasm.
-4. **`Object`-interface / external-base overrides** (8 unresolved): declarations outside
-   the run; the claim carries `baseBeyondRunScope` or `isExternalBase` and the arbiter
-   confirms it.
+The cross-language binding rule named `imports`/`calls`/`instantiates` only; that was the
+order the defect was found in, not a rule. It now names **every declaration-bearing label**
+(all 14) with the `P02_BRIDGE_PAIRS` exemption, and it clears a stale `bindingPolicy` marker
+on a bound row. Measured on a COPY of the live ProxiCall index: 1,540 rows unbound, 330
+degraded, and afterwards 11 bound cross-language row groups remain — all declared bridge
+pairs, **0 undeclared, 0 stale markers**. The pipeline control (dart uses/calls refuse the
+jump, same-language binds, ts|js still binds, mutant reproduces) and the M57 verifier (18/18,
+mutant arm fails as designed) both pass. Evidence:
+`validation/m14/fixtures/dart/cross-language-binding.ts`,
+`validation/m14/fixtures/dart/p02-gate-db-proof.ts`,
+`validation/m14/measurements/dart-cross-language-2026-11-27.json`.
 
-Under the definition at the top, the DART LANE is done: every applicable label is
-emitted and measured; every non-resolving row is either a declared cause or a declared
-grammar block; the remaining defects are in shared machinery and are attributed there.
+The earlier "5,214 refused but bound" figure was a stale-marker artifact (a refusal in one
+run, a re-binding in another, the label left behind), not ignored refusals.
+
+## 5. What is still NOT done, and why it cannot be done here
+
+1. **Gate clause bars** (`incoming-gate.ts` clauses 1 and 3): clause 1 demands zero
+   unresolved on a real corpus (the residual is Flutter/package declarations outside the
+   repository); clause 3's cause rulings are keyed to the six-repository population and
+   cannot be matched by a single-repository run. Both are instrument properties, not dart
+   emission defects, and both failed before this pass.
+2. **Grammar holes** (`DT-CF` non-static `const` field, `DT-PC` primary constructors,
+   `augment`/`macro`): they need a rebuilt tree-sitter-dart wasm. This machine has the
+   grammar sources (`grammars/tree-sitter-dart`, `…-upstream`) and the tree-sitter CLI, but
+   no emscripten/docker toolchain, so a wasm rebuild is not available here.
+3. **Index freshness**: a graph built before the widening keeps its old cross-language
+   bindings until the next index run; the census says so rather than reporting them as
+   current.
+
+Under the definition at the top, the DART LANE is done: every applicable label is emitted
+and measured; every non-resolving row is a declared cause or a declared grammar block; and
+the shared cross-language defect that was the last open lane-visible issue is fixed with a
+pipeline control and a whole-corpus database proof.
