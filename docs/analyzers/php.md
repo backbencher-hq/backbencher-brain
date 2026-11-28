@@ -70,8 +70,9 @@ the final facts.
 
 **What is deliberately still open.** Clause 1 of the incoming gate fails on the population bar
 (83,724 ambiguous+unresolved of 354,074 at the whole-population scope), and the residue is
-concentrated where a file legitimately states nothing: 21,236 `calls` are made on a receiver whose
-class no statement names (a return value, an array element, a factory result), and the largest
+concentrated where a file legitimately states nothing: **18,212** `calls` are made on a receiver
+whose class no statement in the file names (a return value, an array element, a factory result) —
+down from 21,236 because 2,113 locals and 911 properties now carry their proof — and the largest
 unresolved targets are PHP's own interfaces and externals. The next receiver source — a local
 assigned from a CALL whose declared return type is a class — is measurable and is not implemented:
 it needs the callee's signature, which is the project's, and this pass stops at what one file
