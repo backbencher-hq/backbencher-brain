@@ -3885,6 +3885,11 @@ const declaredReturnType = (node: Node | null, declarator: Node | null): string 
               written: includePath,
               admittedExtensions: INCLUDE_CLAIM_EXTS,
               extraCandidates: extra,
+              // THE POPULATION'S OWN CAP, passed so a claim cannot name a file the run REFUSES for
+              // size: the whole-population run measured exactly **1** refuted `importProjectFile`
+              // after the extension rule was fixed, and an over-cap header is the one remaining way a
+              // file that exists on disk is absent from the run's list.
+              maxFileSizeBytes: 1024 * 1024,
             })
           })()
           // THE EXTERNAL CLAIM WAS MEASURED, SHIPPED, AND WITHDRAWN — the number is why.

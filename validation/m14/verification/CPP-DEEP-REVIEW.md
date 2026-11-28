@@ -97,7 +97,27 @@ Doc: 7,435 files / 31 repos / TOTAL 1,282,777. Here: 6,641 / 30 / 1,186,215. Bot
 reader cannot tell which tree a cell came from. **Fix:** re-measure the closing table at this tree
 and carry a population line on every block that quotes a number.
 
-### F7 — `references` covers `using`-dependencies only
+### F7 — MEASURED, decision framed: type-position `references` would be ~551k rows
+Probe over a 167-file draw (stride 40), counting `type_identifier` / `qualified_identifier` /
+`template_type` nodes in declaration type positions: **13,859 sites** (≈83 per file ⇒ ~551k at the
+whole population), split
+
+| position | sites |
+| --- | --- |
+| parameter | 7,190 |
+| local | 5,267 |
+| return | 821 |
+| field | 501 |
+| base | 80 |
+
+and by the name's reach: **2,468 (17.8%) name a symbol declared in the SAME file**, 327 are `std::`,
+70 are primitives, and **10,993 (79%) name a type declared elsewhere** — resolvable through the
+project key space when the declaring file is in the run, unresolvable for third-party types. So the
+class is real, large, and mostly cross-file: emitting it is a decision with a measured cost on both
+sides (a few hundred thousand resolved rows against a comparable number of unresolved ones), not a
+free improvement. It is framed here for the owner's call rather than emitted unilaterally.
+
+### F7 (context) — `references` covers `using`-dependencies only
 1,882 rows whole-population. A C++ type named in a declaration (`Foo f;`, `std::vector<Bar> v`,
 `class D : public B`) is a reference to a type in every ontology sense the C lane adopted (#1003:
 10,943 rows on a 120-file sqlite stride), and the C++ lane has no such class at all. The
@@ -163,6 +183,23 @@ resurrects the defect and is caught, and (d) a re-run of the gate at the whole p
 ---
 
 ## Progress
+
+### Whole-population readings at this tree (the numbers the fixes moved)
+
+| type | resolved | unresolved | extOK | ext? | extFAIL |
+| --- | --- | --- | --- | --- | --- |
+| calls — start of review | 299,596 | 264,527 | 4,893 | 0 | 0 |
+| calls — now (F3) | **299,596** | **258,623** (−5,904) | **10,797** (+5,904) | 0 | 0 |
+| imports — start | 261 | 8,574 | 0 | 0 | 0 |
+| imports — now | 261 | 8,574 | 0 | 0 | 0 (claims withdrawn, see F2) |
+| part_of — start | 3,787 | 25,607 | 0 | 0 | 0 |
+| part_of — now | **3,787** | **25,326** (−281) | **280** | 0 | **1 → 0** after the size-cap fix (stride-verified) |
+| TOTAL — start | 535,074 | 322,338 | 4,893 | 0 | 0 |
+| TOTAL — now | **535,074** | **316,153** (−6,185) | **11,077** (+6,184) | 0 | 0 |
+
+The one refuted `importProjectFile` at the whole population is what the size cap was added for; the
+60-file stride reads `extFAIL 0` after it, and the whole-population re-run is the confirmation still
+owed.
 
 ### F8 — FIXED
 `cpp-emission-census.ts` now prints **every canonical value, zeros included**: `decorates 0`,
