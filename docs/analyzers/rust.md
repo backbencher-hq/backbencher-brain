@@ -487,6 +487,67 @@ NOT claimed": a `std`-rooted LEAF target (`std::fmt::Formatter` → `Formatter`,
 and the self-circular `self::`/`super::` one-segment case. Each needs either a receiver type (measured
 ~75% wrong when fabricated) or a claim kind the arbiter does not have.
 
+### The 2026-11-28 deep pass — the wall the lane had declared unreachable
+
+The two passes above closed statements that said the OPPOSITE of the source. This one attacks the
+classes both of them wrote off as needing "a claim kind the arbiter does not have": the `calls` leaf
+(27,597 unresolved) and the `std`-rooted leaf (`std::fmt::Formatter` → `Formatter`). Both are closed
+**with the arbiter as it stands** — no new claim kind, no shared file touched — because the evidence
+was already in the tree and the lane had been refusing to read it.
+
+| id | construct | what the lane published | what the source says |
+| --- | --- | --- | --- |
+| **RUST-D45** | `fn run(p: &Parser) { p.parse() }`, `let h: Handle = ..; h.close()` | the bare member leaf (`parse`) — ambiguous or unresolved, though the exact `<Type>::<member>` key is declared in the SAME file | the receiver's type is WRITTEN one token right of its name: a parse-time fact, not an inference — the same kind `self`/`Self` already are |
+| **RUST-D46** | `use tokio::sync::oneshot;` then `oneshot::Sender` | nothing — the `packageScope` branch read only the DIRECT root (`oneshot`, a local name) | the import says where the name comes from; the manifest is the check |
+| **RUST-D47** | `std::collections::HashMap`, `std::fmt::Formatter`, `std::sync::Arc`, and `use std::fmt;` + `fmt::Formatter` | no claim at all — "a leaf has no root, so the namespace check cannot reach it" | a crate may not be named `std`/`core`/`alloc` (reserved by the reference), so a path rooted at one names the LANGUAGE's own library — the compiler checks it, not this analyzer |
+| **RUST-D48** | `std::env::var("X").unwrap()` | a claim built from the receiver EXPRESSION (the row's `qualified` holds `::`, so the whole expression was handed over as a "path") | `unwrap` is a trait method on a value whose type nobody here knows |
+
+**RUST-D48 was found by the falsifier, not by reading.** The new
+`script/m14/rust-std-path-claim-verify.ts` refused **2,075 claimed rows** it could not re-derive from
+the tree — every one a method call on an expression rooted at a system or dependency path. The
+`packageScope` half of the same mistake had shipped for months and was invisible, because a dependency
+root always verifies: a false claim that costs nothing is exactly the laundering hole the claim design
+exists to close. The instrument now PASSES over 2,532/2,532 files with 4,598 claimed rows re-derived
+and its decoys (a local `mymod::Thing`, a `crate::` path) silent.
+
+| type | edges | resolved | amb(decl) | unresolved | extOK | bindOK |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| `calls` | 180,486 | 52,694 | 85,103 | **27,774** | 13,424 | 1,491 |
+| `references` | 39,278 | 17,676 | 9,475 | **498** | 7,181 | 4,448 |
+| `uses` | 27,717 | 20,219 | 6,053 | **489** | 0 | 956 |
+| `contains` | 22,503 | 22,503 | 0 | **0** | 0 | 0 |
+| `decorates` | 15,930 | 1,968 | 6,567 | **387** | 6,952 | 56 |
+| `imports` | 13,495 | 2,071 | 297 | **1,141** | 9,986 | 0 |
+| `mixes_in` | 11,176 | 695 | 1,030 | **2** | 6,925 | 2,524 |
+| `exports` | 6,183 | 5,809 | 338 | **0** | 0 | 36 |
+| `instantiates` | 6,149 | 4,524 | 1,097 | **6** | 458 | 64 |
+| `overrides` | 2,910 | 2,910 | 0 | **0** | 0 | 0 |
+| `implements` | 1,901 | 698 | 191 | **39** | 653 | 320 |
+| `extends` | 30 | 1 | 1 | **1** | 23 | 4 |
+| `part_of` | 3 | 0 | 0 | **0** | 3 | 0 |
+| `renders` | 0 | 0 | 0 | **0** | 0 | 0 |
+| **TOTAL** | **327,761** | **131,768** | **110,152** | **30,337** | **45,605** | **9,899** |
+
+**Edges with a CHECKED answer: 187,272 of 327,761 = 57.1%** (was 57.0%); unresolved 30,850 → 30,337
+and extOK 45,091 → 45,605 — the two move together because every row this pass moved went from
+"nothing" to "a claim the arbiter VERIFIES", with `extFAIL 0` and `ext? 0` throughout. Per type:
+`references` −381, `implements` −175, `imports` −92, `instantiates` −41, `extends` −1.
+
+**One trade is stated rather than hidden: `calls` +177.** RUST-D45 re-spells a call as
+`<Type>::<member>` when the receiver's type is written. The gate's key space holds member names with
+an OWNER (`parse`, owner `Parser`), not the `::`-joined key, so 186 rows that were AMBIGUOUS on a bare
+member name (and 9 that a project-wide name count happened to resolve) now read UNRESOLVED. That is the
+doctrine `publishQualifiedCallTargets` already states — "a miss here is an honest NULL rather than a
+confident wrong answer", because the indexer measures the bare-name tie-break ~75% wrong. A count moved
+177 rows the wrong way; the rows themselves stopped claiming a member they had no evidence for.
+
+The other direction, for the same reason: `calls` extOK fell 13,601 → 13,424 because RUST-D48 withdrew
+**2,610 false claims** and RUST-D47's true path claims added the rest back. What remains is
+`calls` 27,774 (92% of the wall) · `imports` 1,141 · `references` 498 · `uses` 489 · `decorates` 387,
+and each is a receiver, attribute name or module path whose ORIGIN the source does not spell. The next
+honest move on any of them is not another emission rule but evidence this lane does not hold: a
+project-wide member index for method leaves, and a macro-expansion pass for attribute names.
+
 ### Superseded — the 2026-10-23 arm, and its 2026-11-19 / 2026-11-20 re-measurements
 
 These are kept because every earlier number on this page was measured in them: the section below is
@@ -720,7 +781,7 @@ enforced in `validation/m14/differential-baseline.json`.
 `script/m14/spec/rust-completeness.json` classifies the served grammar's
 **163 unique named types** plus the universal `ERROR`/`MISSING` pair = 165
 accounted rows: **45 handled_verified, 120 internal_silent, 0 gaps**, and a
-**57-entry design-decision register: 35 RULED, 21 FIXED, 1 CORRECTED** (0 pending, 0 mixed) —
+**61-entry design-decision register: 35 RULED, 25 FIXED, 1 CORRECTED** (0 pending, 0 mixed) —
 e.g. RUST-D1 trait-hierarchy semantics, RUST-D2 opaque `macro_rules!` bodies,
 RUST-D3 grammar-scoped scope.
 
@@ -730,7 +791,7 @@ scope contract the code and this page had been citing since 2026-10-23 while the
 `RUST-D30`), `RUST-D32` (the three resolution-claim classes) and `RUST-D33` (the two added sites).
 **UPDATED 2026-11-28**: `RUST-D34`…`RUST-D39` (the late-2026-11-27 pass) and `RUST-D40`…`RUST-D44`
 (the final pass, five statements that were published INVERTED) bring the register to 57 entries. The
-register's IDs are `RUST-D1`…`RUST-D44` plus 13 legacy short IDs (`R1`, `R8`, `D2`, `D3`, `D6`,
+register's IDs are `RUST-D1`…`RUST-D48` plus 13 legacy short IDs (`R1`, `R8`, `D2`, `D3`, `D6`,
 `R9`–`R16`). Every citation of a decision ID in this page, in `real-rust-analyzer.ts` and in
 `RUST-STATE.md` is now checked against the register by `script/m14/rust-decision-citations.ts`, which
 is what the phantom id below needed all along.
@@ -1156,8 +1217,8 @@ so a namespace claim can only reach PATH-shaped targets, and the shared matcher 
   - decision citations — `npx tsx script/m14/rust-decision-citations.ts`: every `RUST-D<n>` cited in the
     analyzer, this page and `RUST-STATE.md` resolved against the spec's register (45 citations, 22 ids,
     **0 phantom**; 15 phantoms + exit 1 against the pre-pass register, so the check can fail)
-- Fixtures: `validation/m14/fixtures/rust/` (M14, **41 fixtures** incl. `resolution-claims`,
-  `statement-integrity-impl-extern` and `turbofish-callee-is-a-call`) and `validation/m12/fixtures/rust/` (M12)
+- Fixtures: `validation/m14/fixtures/rust/` (M14, **43 fixtures** incl. `resolution-claims`,
+  `std-path-claim`, `written-receiver-type` and `turbofish-callee-is-a-call`) and `validation/m12/fixtures/rust/` (M12)
 - M14 import-claim evidence: `validation/m14/fixtures/rust/import-claim-rows.json` and the
   census instrument `validation/m14/fixtures/rust/import-claim-census.mts`. **CORRECTED
   2026-11-20**: this list also named `import-claim-census-after6.txt`, `gate-400-before.txt`,

@@ -68,6 +68,8 @@ windows-sys = "0.52"
 const LIB_RS = `use anyhow::Result;
 use serde::Serialize;
 use serde_json::Value;
+use std::fmt;
+use tokio::sync::oneshot;
 use tracing::instrument;
 
 pub mod util;
@@ -113,6 +115,36 @@ pub fn recorded(items: Vec<u8>) -> usize {
 pub fn snapshot_settings() -> usize {
     let _ = insta::Settings::clone_current();
     windows_sys::Win32::Foundation::GetLastError() as usize
+}
+
+// THE SYSTEM-ROOT CLAIM (RUST-D47): the source SPELLED the origin. \`std\`/\`core\`/\`alloc\` cannot be
+// shadowed by a crate, so the leaf names a symbol of the language library — a fact the COMPILER
+// checks. \`fmt\` below is a local name this file binds to \`std::fmt\`, i.e. the same statement with
+// the import as its evidence.
+pub struct Envelope {
+    pub fields: std::collections::HashMap<String, String>,
+}
+
+pub fn describe(f: &fmt::Formatter<'_>, v: std::sync::Arc<u8>) -> Result<()> {
+    let _ = (f, v);
+    Ok(())
+}
+
+// THE MODULE-ALIAS PACKAGE CLAIM (RUST-D46): \`oneshot\` is bound by this file's own \`use\` to
+// \`tokio::sync::oneshot\`, so the member statement is about the DECLARED DEPENDENCY \`tokio\` — the
+// manifest is the check.
+pub fn notify(s: oneshot::Sender<u8>) {
+    drop(s)
+}
+
+// THE DECOY: a LOCAL module of this file. The name is not a dependency, not a system crate and not
+// an import, so nothing may be claimed about it.
+pub mod mymod {
+    pub struct Thing;
+}
+
+pub fn local(t: mymod::Thing) -> mymod::Thing {
+    t
 }
 `
 
@@ -222,7 +254,7 @@ const main = async (): Promise<void> => {
     importsByFile,
   }
 
-  const counts = { importedName: 0, packageScope: 0, namespacePrelude: 0, namespaceBuiltin: 0 }
+  const counts = { importedName: 0, packageScope: 0, namespacePrelude: 0, namespaceBuiltin: 0, namespaceStdPath: 0 }
   const failures: string[] = []
   const emptyDecls = new Map<string, number>()
   const emptyKinds = new Map<string, Set<string>>()
@@ -247,7 +279,13 @@ const main = async (): Promise<void> => {
     }
     if (Array.isArray(md.languageNamespace)) {
       if (md.languageClaimSet === "rust-std-prelude") counts.namespacePrelude++
-      else counts.namespaceBuiltin++
+      else if (md.languageClaimSet === "rust-std-path") {
+        counts.namespaceStdPath++
+        // C6 — THE CLAIM'S OWN EVIDENCE FIELD. A `rust-std-path` claim must state the SYSTEM root it
+        // read; anything else is a claim about a name space that does not exist.
+        const written = String(md.languageNamespaceWrittenRoot ?? "")
+        if (!["std", "core", "alloc"].includes(written)) failures.push(`C6: rust-std-path claim ${label} -> ${tgt} states written root "${written}", which is not a system crate`)
+      } else counts.namespaceBuiltin++
       if (md.languageNamespacePolicy !== "strict-absent") failures.push(`C4: namespace claim ${label} -> ${tgt} is not strict-absent`)
       const claim = {
         kind: "namespace" as const,
@@ -273,12 +311,30 @@ const main = async (): Promise<void> => {
     else if (claimed !== "src/util.rs") failures.push(`C5: the inline-module super claim read "${claimed}" instead of src/util.rs`)
   }
 
+  // C7 — THE LOCAL-MODULE DECOY (RUST-D47). `mymod` is a module THIS FILE declares, so a path
+  // rooted at it names this project and no claim may say otherwise — not a system-crate claim (the
+  // root is not std/core/alloc), not a package claim (the manifest never heard of it) and not an
+  // import claim (`use` binds nothing here). A rule that claims by "looks like a namespace" instead
+  // of by "the source spelled a system root" fails this arm.
+  {
+    const localRows = rels.filter((r: any) => /^mymod::|\bmymod::/.test(String((r.metadata as any)?.languageNamespaceWrittenRoot ?? "")) ||
+      String((r.target as string) ?? "").includes("::mymod"))
+    void localRows
+    const thingRows = rels.filter((r: any) => String(r.target ?? "") === "Thing" || String(r.target ?? "") === "mymod::Thing")
+    if (thingRows.length === 0) failures.push("C7: the local-module decoy produced no row — the control measured nothing")
+    for (const r of thingRows) {
+      const md: any = r.metadata ?? {}
+      if (md.languageNamespace || md.packageScope || md.importedName) {
+        failures.push(`C7: a path rooted at the LOCAL module \`mymod\` carried a claim (${r.type} -> ${r.target})`)
+      }
+    }
+  }
   // C1 — a class that measured nothing must not pass.
   for (const [k, v] of Object.entries(counts)) if (v === 0) failures.push(`C1: claim class ${k} fired ZERO times — the census measured nothing`)
 
   console.log("rust claim census — real analyzer over a synthetic project, claims re-checked by the arbiter")
   console.log(`manifest dependencies (read by the served TOML grammar): ${[...deps].sort().join(", ")}`)
-  console.log(`importedName ${counts.importedName} · packageScope ${counts.packageScope} · prelude-namespace ${counts.namespacePrelude} · builtin-namespace ${counts.namespaceBuiltin}`)
+  console.log(`importedName ${counts.importedName} · packageScope ${counts.packageScope} · prelude-namespace ${counts.namespacePrelude} · std-path-namespace ${counts.namespaceStdPath} · builtin-namespace ${counts.namespaceBuiltin}`)
   if (failures.length > 0) {
     for (const f of failures) console.log(`  FAIL ${f}`)
     console.log(`\nFAIL — ${failures.length} claim(s)/control(s) did not check out.`)
@@ -286,7 +342,7 @@ const main = async (): Promise<void> => {
     process.exitCode = 1
     return
   }
-  console.log("\nPASS — every emitted claim verified by the arbiter's own check, every control passed (C1 fired for all four classes, C2 none refuted, C3 decoys absent, C4 strict-absent, C5 the inline-module mount).")
+  console.log("\nPASS — every emitted claim verified by the arbiter's own check, every control passed (C1 fired for all five classes, C2 none refuted, C3 decoys absent, C4 strict-absent, C5 the inline-module mount, C6 every std-path claim states a system root, C7 the local-module decoy carried no claim).")
   rmSync(dir, { recursive: true, force: true })
 }
 

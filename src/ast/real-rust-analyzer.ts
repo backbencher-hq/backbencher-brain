@@ -1118,6 +1118,12 @@ interface RustContext {
    */
   useBindings: Map<string, Map<string, string>>
   /**
+   * RUST-D45 — the TYPE the source WRITES for a local binding, keyed by the binding's enclosing
+   * `function_item` startIndex and then by the binding's name. `null` is a CONFLICT record (the
+   * name is bound twice with different or unknown types inside one body), and a conflict refuses.
+   */
+  localReceiverTypes: Map<number, Map<string, string | null>>
+  /**
    * THE GOVERNING MANIFEST'S DEPENDENCIES — path spelling -> manifest spelling (`rustCargoDependencyNames`).
    * The evidence for `metadata.packageScope`, empty when this file has no governing manifest, which
    * refuses every such claim rather than guessing.
@@ -1222,6 +1228,7 @@ export class RealRustAnalyzer implements ASTEngine.LanguageAnalyzer {
       // about its contents. Both are empty when the caller states no project root / the file has no
       // governing manifest, and every claim built on them is then refused — absence, never a guess.
       useBindings: new Map<string, Map<string, string>>(),
+      localReceiverTypes: new Map<number, Map<string, string | null>>(),
       cargoDependencyNames: new Map<string, string>(),
       internalCrateNames: new Set<string>(),
       crateSourceRoot: "",
@@ -1247,6 +1254,12 @@ export class RealRustAnalyzer implements ASTEngine.LanguageAnalyzer {
     // reads, lambda params applied function-wide, UPPERCASE locals read
     // as path-pattern uses.
     const fnBindings = this.collectFunctionBindings(rootNode, valueOwners, useImported)
+
+    // RUST-D45: per-function RECEIVER TYPES written in source. A local binding's type is not
+    // inferred here — it is the annotation the source spells (`fn f(x: &Foo)`, `let y: Bar = ..`),
+    // which is the same kind of parse-time fact `self`/`Self` already are.
+    const localReceiverTypes = this.collectLocalReceiverTypes(rootNode)
+    ctx.localReceiverTypes = localReceiverTypes
 
     // THE BARE TUPLE-CONSTRUCTOR RULE (fixture `bare-tuple-constructor`, post-RUST-D30 contract):
     // a bare PascalCase CALL is a construction only when this file declares a TUPLE-shape struct of
@@ -2149,13 +2162,15 @@ export class RealRustAnalyzer implements ASTEngine.LanguageAnalyzer {
         //
         // The bound's own name is never the parameter itself (Rust forbids `T: T`), so no local-name
         // filter is needed beyond `genericParams`, which is applied by `push`'s caller contract.
-        const owner = this.enclosingNamedItem(n)
-        // RUST-D41: an ABSENT source is counted, never dropped silently (the
-        // M14 honesty contract applies to refusals as much as to edges). The only
-        // shape that has a bound but no source is an impl block that names no type
-        // of this file — a blanket `impl<T: Copy> Describe for T` or `impl dyn Tr` —
-        // where the bound is a real dependency and the block has no name to write it
-        // from. MEASURED 2026-11-27: 5 rows over the admitted population.
+        // RUST-D41 (widened 2026-11-28, RUST-D45 follow-up): a bound inside an impl block that
+        // names no TYPE of this file — a blanket `impl<T: Copy> Describe for T` or `impl dyn Tr` —
+        // is a real dependency, and the block DOES have an identity: the family's declared
+        // synthetic container the impl symbol is already published under. Writing it from
+        // `anonymous_impl` keeps the parameter out of a source slot (RUST-D41's rule) and keeps the
+        // dependency in the graph, which the lane's own oracle (`rust-module-and-bounds.ts`)
+        // derives identically. MEASURED 2026-11-28: 4 rows the oracle reported as lost after the
+        // first D41 cut, 12 refusals kept for the shapes with no impl above them at all.
+        const owner = this.enclosingNamedItem(n) ?? this.enclosingUnnamedImplContainer(n)
         if (owner === null) this.noOwner(ctx, "references:unnameable_impl_source")
         if (owner !== null) {
           const gparams = genericParamsOf(n)
@@ -3396,6 +3411,20 @@ export class RealRustAnalyzer implements ASTEngine.LanguageAnalyzer {
     return null
   }
 
+  /** The CONTAINER identity of the nearest enclosing impl block THAT NAMES NO TYPE of this file
+   *  (`anonymous_impl`), or null when there is no such block above the node. It is the same
+   *  synthetic `handleImpl` publishes for a block whose implemented type is a generic parameter or
+   *  an unnamed shape, so an edge written from it resolves to a symbol this file declares. */
+  private enclosingUnnamedImplContainer(node: Node | null): string | null {
+    let cur = node ? node.parent : null
+    for (let guard = 0; cur && guard < 32; guard++) {
+      if (cur.type === "impl_item") {
+        return this.implSelfNameOfImpl(cur) === null ? RUST_UNNAMED_IMPL : null
+      }
+      cur = cur.parent
+    }
+    return null
+  }
   /** The name a blanked `impl` block's `Self` / impl-source slot may carry, or
    *  null (absence) when the implemented type has no nominal name OR when it is
    *  one of the block's OWN generic parameters (RUST-D41 — a blanket impl
@@ -3441,6 +3470,18 @@ export class RealRustAnalyzer implements ASTEngine.LanguageAnalyzer {
    * type, and `Self` there resolves to the trait — not to a member key this lane
    * publishes).
    */
+  /** The bare identifier a method call's receiver is written as (`p` in `p.parse()`), or null when
+   *  the receiver is any other expression (`self`, `a.b`, `f()`, a literal, a path). This is the
+   *  lookup key for RUST-D45's written-type table — never a type itself. */
+  private receiverIdentifierOf(functionNode: Node): string | null {
+    if (functionNode.type !== "field_expression") return null
+    const value = functionNode.childForFieldName("value")
+    if (!value || value.type !== "identifier") return null
+    const text = value.text
+    if (text.length === 0 || text === "self" || text === "Self") return null
+    return text
+  }
+
   private selfReceiverImplType(node: Node, functionNode: Node): string | null {
     const base = functionNode.type === "generic_function"
       ? functionNode.childForFieldName("function") ?? functionNode
@@ -4507,6 +4548,14 @@ export class RealRustAnalyzer implements ASTEngine.LanguageAnalyzer {
    * `anyhow` dependency) without respelling the target.
    */
   private writtenTypePathOf(leaf: Node): string | null {
+    // THE NODE ITSELF MAY BE THE PATH. A caller that hands this the whole `fmt::Display` trait node
+    // (the implements/extends emitters do) used to get null, because the climb started at its PARENT
+    // and found nothing scoped there — measured 2026-11-28: `impl fmt::Display for X` published
+    // `implements -> Display` with no claim while the same file's `&fmt::Formatter` parameter was
+    // claimed. A path is a path whether the caller passed its leaf or its root.
+    if (leaf.type === "scoped_type_identifier" || leaf.type === "scoped_identifier" || leaf.type === "qualified_type") {
+      return leaf.text.includes("::") ? leaf.text : null
+    }
     let top: Node | null = null
     let cur: Node | null = leaf.parent
     for (let guard = 0; cur && guard < 8; guard++) {
@@ -4590,19 +4639,83 @@ export class RealRustAnalyzer implements ASTEngine.LanguageAnalyzer {
         return { importedName: { specifier, name: target } }
       }
     }
-    // (2) THE PROJECT'S OWN MANIFEST.
+    // (2) THE WRITTEN PATH'S ROOT — the strongest evidence a one-file analyzer holds, and since
+    // RUST-D46/D47 it answers in THREE ways rather than one:
+    //
+    //   (2a) THE ROOT IS A SYSTEM CRATE (`std::fmt::Formatter`, `std::collections::HashMap`,
+    //        `core::fmt::Display`, `alloc::vec::Vec`). The source SPELLED the origin; `std`/`core`/
+    //        `alloc` cannot be shadowed by a crate (a crate may not be named `std`), so the leaf
+    //        names a symbol of the language's own library. Before this branch the row carried NO
+    //        claim at all, because the target is a LEAF and a leaf has no root for the arbiter to
+    //        check — MEASURED 274 of the 879 unresolved `references` rows on the admitted
+    //        population are exactly this shape, and it is the lane's largest claimable class.
+    //
+    //   (2b) THE ROOT IS A LOCAL NAME THIS FILE'S OWN `use` BINDS, and the IMPORT's specifier is
+    //        system-rooted (`use std::fmt;` then `fmt::Formatter`) — the same statement, with the
+    //        import as its evidence instead of the path. MEASURED 25 rows.
+    //
+    //   (2c) THE ROOT (or the bound import's specifier root) IS A DECLARED DEPENDENCY of the file's
+    //        governing manifest — `serde_json::Value`, and `use tokio::sync::oneshot;` then
+    //        `oneshot::Sender`. The arbiter verifies this against the manifest itself, so it is the
+    //        one arm here with a project-side check. MEASURED 70 rows waited on the import-alias
+    //        half alone.
+    //
+    // WHAT THE SYSTEM-ROOT CLAIM ASSERTS, AND WHAT FALSIFIES IT. The claim's list carries the
+    // written root AND the target symbol, because the arbiter's namespace check compares the
+    // TARGET's segments against the declared list and a leaf has no root. The statement being
+    // published is therefore "this leaf was written behind a system-crate root in this row", and the
+    // falsifier is the row's OWN spelling: `script/m14/rust-std-path-claim-verify.ts` re-derives the
+    // written root from the tree for every claimed row and fails on any row whose root is not
+    // `std`/`core`/`alloc` (or whose import does not lead to one). A reference to a system crate's
+    // symbol is a fact the COMPILER checks, not this analyzer: code that writes `std::x::Y` and
+    // compiles has named a symbol of `std`.
+    //
+    // Every arm keeps `strict-absent`: where the project DECLARES the name, the name model's answer
+    // stands and no claim displaces it.
     const manifestCandidate = opts.allowBarePackageScope === true && bare ? target : null
     const spelling = pathSpelling !== null && pathSpelling.length > 0 ? pathSpelling : manifestCandidate
     if (spelling !== null) {
       const root = pathRootOf(spelling)
+      const relative = root === "crate" || root === "self" || root === "super"
+      const localModule = root.length > 0 && this.isLocalModuleRoot(root, ctx)
+      // The `use` that binds this path's first segment IN THIS SCOPE — `use std::fmt;` binds `fmt`,
+      // `use tokio::sync::oneshot;` binds `oneshot`. Null when nothing binds it (a bare crate name
+      // still works through the direct-dependency arm below).
+      const boundSpecifier = root.length > 0
+        ? (ctx.useBindings.get(this.scopeKeyOf(node))?.get(root) ?? null)
+        : null
+      const specifierRoot = boundSpecifier !== null ? pathRootOf(boundSpecifier) : ""
+      const specifierIsSystem = RUST_SYSTEM_NAMESPACES.includes(specifierRoot as (typeof RUST_SYSTEM_NAMESPACES)[number])
+      const rootIsSystem = RUST_SYSTEM_NAMESPACES.includes(root as (typeof RUST_SYSTEM_NAMESPACES)[number])
+      if (!relative && !localModule && root.length > 0 && (rootIsSystem || specifierIsSystem)) {
+        // A prelude name keeps the PRELUDE claim (the stronger closed list) even when the source
+        // also wrote its path — one row, one claim, and the list that documents it best.
+        if (bare && opts.allowPrelude === true && RUST_PRELUDE_NAME_SET.has(target)) {
+          return {
+            languageNamespace: [target],
+            languageNamespacePolicy: "strict-absent",
+            languageClaimSet: "rust-std-prelude",
+          }
+        }
+        return {
+          languageNamespace: [target, ...RUST_SYSTEM_NAMESPACES],
+          languageNamespacePolicy: "strict-absent",
+          languageClaimSet: "rust-std-path",
+          languageNamespaceWrittenRoot: rootIsSystem ? root : specifierRoot,
+        }
+      }
       if (
+        !relative &&
+        !localModule &&
         root.length > 0 &&
-        root !== "crate" && root !== "self" && root !== "super" &&
-        !RUST_SYSTEM_NAMESPACES.includes(root as (typeof RUST_SYSTEM_NAMESPACES)[number]) &&
-        !ctx.internalCrateNames.has(root) &&
-        !this.isLocalModuleRoot(root, ctx)
+        !ctx.internalCrateNames.has(root)
       ) {
-        const manifestSpelling = ctx.cargoDependencyNames.get(root)
+        // The direct crate root (`serde_json::Value`), then the import-alias form
+        // (`use tokio::sync::oneshot;` + `oneshot::Sender`) — the same statement about the
+        // project's manifest, reached through the name the file actually binds.
+        const manifestSpelling =
+          ctx.cargoDependencyNames.get(root) ??
+          (specifierRoot.length > 0 ? ctx.cargoDependencyNames.get(specifierRoot) : undefined)
         if (manifestSpelling !== undefined) {
           return { packageScope: { package: manifestSpelling, name: target } }
         }
@@ -4675,6 +4788,190 @@ export class RealRustAnalyzer implements ASTEngine.LanguageAnalyzer {
   /** R1: per-function bound-name sets. The uppercase path-pattern rule
    *  needs resolvability: probe = file-scope owners, use-imported leaves,
    *  or the function's own enclosing modules. */
+  /**
+   * RUST-D45 — THE TYPE THE SOURCE WRITES FOR A LOCAL BINDING, per function body.
+   *
+   * ## Why this is not inference
+   *
+   * `self.m()` and `Self::m()` already publish `<ImplType>::<member>` because the receiver's type is
+   * fixed at PARSE time (`selfReceiverImplType`). `fn f(p: &Parser) { p.parse() }` is the same kind
+   * of fact: the parameter's type is WRITTEN, one token to the right of the name. Nothing here reads
+   * a value, an initializer or a return type — a receiver whose type is not spelled in the source
+   * keeps the bare leaf it has always had (the measured-75%-wrong `arbitraryTwin` class stays out).
+   *
+   * ## What it refuses, and why each refusal is not a limitation to fix later
+   *
+   *   * A name bound MORE THAN ONCE in one body — two annotations of different types, or an
+   *     annotation plus an untyped `let`/`for`/closure binding — is recorded as a CONFLICT (`null`)
+   *     and never answers. Rust shadowing makes a later binding win, so one map keyed by name cannot
+   *     say which binding a given call site sees; refusing is the honest state.
+   *   * A type the source writes as a TUPLE, ARRAY, SLICE, FN POINTER, `dyn`, `impl` or `_` shape has
+   *     no leaf to name (the rule `nominalTypeNode` already applies to impls) — `null`.
+   *   * A generic PARAMETER (`p: T`) is not a type: `T::m` would put a parameter in a name slot, the
+   *     class RUST-D41 removed from blanket impls. Refused by `localReceiverTypeOf`.
+   *
+   * The consumer (`publishQualifiedCallTargets`) applies ONE more test before any target changes:
+   * this file must DECLARE the exact `<Type>::<member>` key. A wrong entry here can therefore only
+   * fail to match — it can never re-spell an edge onto a key the file does not publish.
+   */
+  private collectLocalReceiverTypes(rootNode: Node): Map<number, Map<string, string | null>> {
+    const out = new Map<number, Map<string, string | null>>()
+    const fns: Node[] = []
+    const stack: Node[] = [rootNode]
+    while (stack.length > 0) {
+      const n = stack.pop()!
+      if (n.type === "function_item") fns.push(n)
+      for (let i = n.namedChildCount - 1; i >= 0; i--) {
+        const c = n.namedChild(i)
+        if (c) stack.push(c)
+      }
+    }
+    for (const fn of fns) {
+      const map = new Map<string, string | null>()
+      const annotate = (name: string, typeNode: Node | null): void => {
+        if (!name || name === "_" || name === "self") return
+        const leaf = typeNode ? this.writtenTypeLeafOf(typeNode) : null
+        if (map.has(name)) {
+          // A SECOND binding of the same name: only the SAME written type survives it.
+          if (map.get(name) !== leaf) map.set(name, null)
+          return
+        }
+        // An untyped binding record is kept as null: the name IS bound here, and whatever type it
+        // holds is not written, so a sibling annotation for the same name may not answer for it.
+        map.set(name, leaf)
+      }
+      const params = fn.childForFieldName("parameters")
+      if (params) {
+        for (let i = 0; i < params.namedChildCount; i++) {
+          const p = params.namedChild(i)
+          if (!p || p.type !== "parameter") continue
+          const pat = p.childForFieldName("pattern")
+          if (pat && pat.type === "identifier") annotate(pat.text, p.childForFieldName("type"))
+          else if (pat) for (const id of this.patternIdentifiers(pat)) annotate(id, null)
+        }
+      }
+      // Body walk — a NESTED `function_item` is its own entry (collected as its own `fn` above) and
+      // is skipped here; every other binder shape marks its names as bound-with-unknown-type.
+      const body: Node[] = []
+      for (let i = 0; i < fn.namedChildCount; i++) {
+        const c = fn.namedChild(i)
+        if (c) body.push(c)
+      }
+      while (body.length > 0) {
+        const m = body.pop()!
+        if (m.type === "function_item") continue
+        if (m.type === "let_declaration") {
+          const pat = m.childForFieldName("pattern")
+          if (pat && pat.type === "identifier") annotate(pat.text, m.childForFieldName("type"))
+          else if (pat) for (const id of this.patternIdentifiers(pat)) annotate(id, null)
+        } else if (m.type === "let_condition" || m.type === "for_expression") {
+          const pat = m.namedChild(0)
+          if (pat) for (const id of this.patternIdentifiers(pat)) annotate(id, null)
+        } else if (m.type === "closure_expression") {
+          const cp = m.childForFieldName("parameters")
+          if (cp) {
+            for (let i = 0; i < cp.namedChildCount; i++) {
+              const p = cp.namedChild(i)
+              const pat = p?.childForFieldName?.("pattern") ?? p
+              if (pat) for (const id of this.patternIdentifiers(pat)) annotate(id, null)
+            }
+          }
+        }
+        for (let i = m.namedChildCount - 1; i >= 0; i--) {
+          const c = m.namedChild(i)
+          if (c) body.push(c)
+        }
+      }
+      out.set(fn.startIndex, map)
+    }
+    return out
+  }
+
+  /** Every bare identifier a PATTERN binds (`p`, `Some(v)`, `(a, b)`, `x @ _`). A path pattern
+   *  (`Some`, `Foo::Bar`) names a variant or a constant, not a binding, so it contributes nothing. */
+  private patternIdentifiers(pat: Node): string[] {
+    const out: string[] = []
+    const stack: Node[] = [pat]
+    while (stack.length > 0) {
+      const n = stack.pop()!
+      if (n.type === "identifier") {
+        out.push(n.text)
+        continue
+      }
+      if (n.type === "scoped_identifier" || n.type === "path") continue
+      for (let i = 0; i < n.namedChildCount; i++) {
+        const c = n.namedChild(i)
+        if (c) stack.push(c)
+      }
+    }
+    return out
+  }
+
+  /** The LEAF name of a WRITTEN type (`&'a Foo<T>` -> `Foo`, `model::Err` -> `Err`), or null when
+   *  the written type has no nominal leaf (tuple, array, slice, fn pointer, `dyn`, `impl`, `_`). */
+  private writtenTypeLeafOf(typeNode: Node | null): string | null {
+    let cur: Node | null = typeNode
+    for (let guard = 0; cur && guard < 16; guard++) {
+      const t = cur.type
+      if (t === "reference_type" || t === "pointer_type" || t === "parenthesized_type") {
+        const inner = cur.childForFieldName("type") ?? cur.namedChild(cur.namedChildCount - 1)
+        if (!inner) return null
+        cur = inner
+        continue
+      }
+      if (t === "generic_type") {
+        const head = cur.childForFieldName("type") ?? cur.namedChild(0)
+        if (!head) return null
+        cur = head
+        continue
+      }
+      break
+    }
+    if (!cur) return null
+    if (cur.type !== "type_identifier" && cur.type !== "scoped_type_identifier") return null
+    const leaf = this.stripGenerics(cur.text).split("::").filter(Boolean).pop() ?? ""
+    return leaf.length > 0 ? leaf : null
+  }
+
+  /** The written type of the local binding `ident` at `node`, or null (absent / conflicted / a
+   *  generic parameter). The INNERMOST enclosing `function_item` owns the binding. */
+  private localReceiverTypeOf(ctx: RustContext, node: Node, ident: string): string | null {
+    let fn: Node | null = node.parent
+    while (fn && fn.type !== "function_item") fn = fn.parent
+    if (!fn) return null
+    const map = ctx.localReceiverTypes.get(fn.startIndex)
+    if (!map) return null
+    const ty = map.get(ident)
+    if (!ty) return null
+    // A generic parameter is not a type (RUST-D41's rule, on the binding surface).
+    let cur: Node | null = fn
+    while (cur) {
+      if (
+        cur.type === "function_item" || cur.type === "function_signature_item" ||
+        cur.type === "impl_item" || cur.type === "trait_item" ||
+        cur.type === "struct_item" || cur.type === "enum_item" || cur.type === "type_item"
+      ) {
+        const tp = cur.childForFieldName("type_parameters")
+        if (tp) {
+          const w: Node[] = [tp]
+          while (w.length > 0) {
+            const m = w.pop()!
+            if (m.type === "type_parameter") {
+              const id = m.namedChild(0)
+              if (id && id.text === ty) return null
+            }
+            for (let i = 0; i < m.namedChildCount; i++) {
+              const c = m.namedChild(i)
+              if (c) w.push(c)
+            }
+          }
+        }
+      }
+      cur = cur.parent
+    }
+    return ty
+  }
+
   private collectFunctionBindings(
     rootNode: Node,
     valueOwners: Map<string, Set<string>>,
@@ -5472,9 +5769,22 @@ export class RealRustAnalyzer implements ASTEngine.LanguageAnalyzer {
     // A METHOD call (`self.repository.find`, `v.clone`) has NO path and no stateable origin — its
     // `qualified` is the receiver EXPRESSION, which is not evidence about any crate — so it carries no
     // claim: the honest terminal state of a method whose receiver type a one-file analyzer cannot know.
-    const calleePath = functionNode.type === "identifier"
-      ? null
-      : (qualified.includes("::") ? qualified : null)
+    //
+    // RUST-D48 (2026-11-28): THE PATH MUST COME FROM A PATH CALLEE. This used to test the
+    // `qualified` STRING, which for a method call is the receiver EXPRESSION — so
+    // `std::env::var("X").unwrap()` handed `std::env::var("X").unwrap` to the claim builder and
+    // the row was claimed as a system/dependency symbol although `unwrap` is a trait method on a
+    // value whose type nobody here knows. Found by `rust-std-path-claim-verify.ts`, which could not
+    // re-derive a system root at 2,075 claimed rows (the falsifier earning its keep: the pre-fix
+    // `packageScope` variant of the same mistake was invisible because a dependency root always
+    // verified). A callee that IS a path is the only callee whose spelling is evidence about where
+    // the name comes from.
+    const pathCalleeNode = functionNode.type === "scoped_identifier"
+      ? functionNode
+      : (functionNode.type === "generic_function" && functionNode.childForFieldName("function")?.type === "scoped_identifier"
+        ? functionNode.childForFieldName("function")
+        : null)
+    const calleePath = pathCalleeNode !== null && pathCalleeNode.text.includes("::") ? pathCalleeNode.text : null
     Object.assign(
       metadata,
       this.resolutionClaimFor(target, calleePath, ctx, node, {
@@ -5510,13 +5820,24 @@ export class RealRustAnalyzer implements ASTEngine.LanguageAnalyzer {
     }
     ctx.relationships.push(callRel)
 
-    // M14 RUST RESIDUAL — the call site's own contribution to the qualifier. Only the
-    // two keyword-anchored receiver forms are recorded; the target itself is re-spelled
-    // in `publishQualifiedCallTargets`, and only for a key this file DECLARES.
+    // M14 RUST RESIDUAL — the call site's own contribution to the qualifier. The
+    // keyword-anchored receiver forms (`self`, `Self`) and, since RUST-D45, a receiver whose type
+    // the SOURCE WRITES on its binding (`fn f(p: &Parser) { p.parse() }`, `let h: Handle = ..;
+    // h.close()`). The target itself is re-spelled in `publishQualifiedCallTargets`, and only for a
+    // key this file DECLARES — so the table can only fail to match, never invent a key.
     const selfImplType = this.selfReceiverImplType(node, functionNode)
     if (selfImplType) {
       const candidates = ctx.qualifiedCallCandidates ?? (ctx.qualifiedCallCandidates = new Map())
       candidates.set(callRel, `${selfImplType}::${target}`)
+    } else {
+      const recvIdent = this.receiverIdentifierOf(functionNode)
+      if (recvIdent !== null) {
+        const writtenType = this.localReceiverTypeOf(ctx, node, recvIdent)
+        if (writtenType) {
+          const candidates = ctx.qualifiedCallCandidates ?? (ctx.qualifiedCallCandidates = new Map())
+          candidates.set(callRel, `${writtenType}::${target}`)
+        }
+      }
     }
 
     // #383 payload: calls per enclosing function — attached DIRECTLY to the

@@ -1,0 +1,68 @@
+{
+  "fixtureId": "rust/std-path-claim",
+  "language": "rust",
+  "authoredBeforeRun": true,
+  "rationale": "RUST-D47 (and its falsifier `script/m14/rust-std-path-claim-verify.ts`). `std::fmt::Formatter`, `std::collections::HashMap` and `std::sync::Arc` are written paths rooted at a system crate. A crate may not be named `std`/`core`/`alloc` (the Rust reference reserves them), so the leaf names a symbol of the language library \u2014 the one class of externality a one-file analyzer can state with the SOURCE as its evidence rather than a vocabulary. MEASURED 2026-11-28: 274 of the 879 unresolved `references` rows are written this way, plus 25 more behind a local alias (`use std::fmt;` then `fmt::Formatter`), which this fixture exercises too. The claim is published as `languageNamespace: [<target>, \"std\", \"core\", \"alloc\"]` with `languageNamespacePolicy: \"strict-absent\"` (a project that declares its own `Formatter` keeps its declaration's resolution), `languageClaimSet: \"rust-std-path\"` and `languageNamespaceWrittenRoot` carrying the root the verifier re-derives from the tree. The DECOY is the half a spelling-shape rule gets wrong: `mymod::Thing` is a module THIS FILE declares, so no claim may be published for it \u2014 the forbid row is what keeps the rule tied to system roots instead of to 'has a :: in it'. What a fixture cannot state about the decoy (the ABSENCE of a metadata key) is covered by the claim census control C7, which reads the rows directly.",
+  "expectSymbols": [
+    {
+      "name": "Envelope",
+      "kind": "struct"
+    },
+    {
+      "name": "fields",
+      "kind": "property"
+    },
+    {
+      "name": "mine",
+      "kind": "property"
+    },
+    {
+      "name": "mymod",
+      "kind": "module"
+    },
+    {
+      "name": "describe",
+      "kind": "function"
+    }
+  ],
+  "expectRelationships": [
+    {
+      "comment": "the written path names the system crate \u2014 the claim states it, with the root as its evidence field",
+      "type": "references",
+      "from": "Envelope",
+      "target": "HashMap",
+      "meta.languageClaimSet": "rust-std-path",
+      "meta.languageNamespaceWrittenRoot": "std",
+      "meta.languageNamespacePolicy": "strict-absent"
+    },
+    {
+      "comment": "a LOCAL ALIAS of a system path (`use std::fmt;` then `fmt::Formatter`) states the same fact",
+      "type": "references",
+      "target": "Formatter",
+      "meta.languageClaimSet": "rust-std-path",
+      "meta.languageNamespaceWrittenRoot": "std"
+    },
+    {
+      "comment": "and `std::sync::Arc` in a plain signature",
+      "type": "references",
+      "from": "describe",
+      "target": "Arc",
+      "meta.languageClaimSet": "rust-std-path"
+    },
+    {
+      "comment": "the impl's trait is written behind the same alias, so the implements row carries the claim too (the `writtenTypePathOf` half of RUST-D47)",
+      "type": "implements",
+      "from": "Envelope",
+      "target": "Display",
+      "meta.languageClaimSet": "rust-std-path"
+    }
+  ],
+  "forbidRelationships": [
+    {
+      "comment": "the decoy: a module THIS FILE declares is this project's own code, not a language namespace",
+      "type": "references",
+      "target": "Thing",
+      "meta.languageClaimSet": "rust-std-path"
+    }
+  ]
+}

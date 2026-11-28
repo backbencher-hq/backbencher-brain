@@ -1,0 +1,56 @@
+
+SCOPED run (rust of 50 lanes): results are printed here and NO evidence is written — the canonical validation/m14/results/M14.0.F3.json is NOT touched, and --update-baseline is refused, because either would shrink the milestone's claim to the lanes this run covered.
+PASS  rust/await-single-edge
+PASS  rust/bare-tuple-constructor
+PASS  rust/bare-value-reads
+PASS  rust/callsite-lines-825
+PASS  rust/construction-exports
+PASS  rust/declaration-position-reads
+PASS  rust/declaration-vs-definition-612
+PASS  rust/declared-type-refs
+PASS  rust/decorates-attribute-application
+PASS  rust/error-file-payload
+PASS  rust/extern-crate-dependency
+PASS  rust/fnptr-parameter-declares
+PASS  rust/function-local-consts
+PASS  rust/higher-ranked-bounds
+PASS  rust/impl-target-name-surface-798
+PASS  rust/macro-callee-read
+PASS  rust/mixes-in-derive-composition
+PASS  rust/module-file-and-generic-bounds
+PASS  rust/module-surface
+PASS  rust/new-instantiates-target
+PASS  rust/part-of-include-macro
+PASS  rust/payload-parity
+PASS  rust/qualified-calls-ownership
+PASS  rust/r7-endpoint-names
+PASS  rust/relationship-kinds
+PASS  rust/renders-component-order
+PASS  rust/renders-component-tag
+PASS  rust/resolution-claims
+PASS  rust/route-attribute-verbs
+PASS  rust/scoped-and-turbofish
+PASS  rust/statement-integrity-impl-extern
+FAIL  rust/std-path-claim
+      - expected relationship not found: {"comment":"the written path names the system crate — the claim states it, with the root as its evidence field","type":"references","from":"Envelope","target":"HashMap","meta.languageClaimSet":"rust-std-path","meta.languageNamespaceWrittenRoot":"std","meta.languageNamespacePolicy":"strict-absent"}
+      - expected relationship not found: {"comment":"a LOCAL ALIAS of a system path (`use std::fmt;` then `fmt::Formatter`) states the same fact","type":"references","target":"Formatter","meta.languageClaimSet":"rust-std-path","meta.languageNamespaceWrittenRoot":"std"}
+      - expected relationship not found: {"comment":"and `std::sync::Arc` in a plain signature","type":"references","from":"describe","target":"Arc","meta.languageClaimSet":"rust-std-path"}
+      - expected relationship not found: {"comment":"the impl's trait is written behind the same alias, so the implements row carries the claim too (the `writtenTypePathOf` half of RUST-D47)","type":"implements","from":"Envelope","target":"Display","meta.languageClaimSet":"rust-std-path"}
+PASS  rust/trait-impl-and-visibility
+PASS  rust/trait-impl-overrides
+PASS  rust/trait-override
+PASS  rust/tuple-struct-field-types
+PASS  rust/turbofish-callee-is-a-call
+PASS  rust/union-and-associated-type
+PASS  rust/use-import-edges
+PASS  rust/use-list-imports
+PASS  rust/where-clause-bounds-798
+PASS  rust/where-self-bound
+FAIL  rust/written-receiver-type
+      - expected relationship not found: {"comment":"a PARAMETER annotation names the receiver's type and this file declares the member","type":"calls","from":"run","target":"Parser::parse","meta.qualified":"p.parse"}
+      - expected relationship not found: {"comment":"a `let` annotation does the same for a local binding","type":"calls","from":"go","target":"Handle::close"}
+
+summary: {"rust":{"pass":41,"fail":2}}
+(baseline gate covers only the 1 lane(s) this scoped run selected; a full run is the milestone's gate)
+FIXTURE REGRESSION rust: 0 -> 2 failures
+EXIT=4
