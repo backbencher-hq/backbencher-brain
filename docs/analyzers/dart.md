@@ -41,6 +41,13 @@ disagree with this block, this block is the current state and the older rows are
 | **inherited bare member reads** | `class Child extends Base { run() => count; }` spells `uses Base.count` by walking in-file ancestry (extends/implements/mixes_in) and, when available, the project index's `typeBases`/`typeMembers`; `metadata.qualifier:"inherited"`, `inheritedFrom` | `dart/inherited-member-reads` |
 | **cascade receivers** | `..add(x)` / `..count` are qualified by the cascade's receiver type when it is a simple value or construction (`List.add`, `Sink.transform`); a call-result or `dynamic` receiver keeps the bare leaf with its cause | `dart/cascade-receivers` |
 | **extension methods** | `a.extra()` with `extension ApiX on Api` spells `calls ApiX.extra` (`metadata.qualifier:"extension"`), resolving through in-file extensions and the project index's extension members; ambiguous extensions are refused rather than guessed | `dart/extension-method-targets` |
+| **method-parameter receivers** | the type written in a METHOD parameter types the receiver (`void run(Api api) { api.load(); }` → `calls Api.load`, `meta.ownerEvidence:"param"`). Before the fix the type reader was handed the `method_signature` WRAPPER and returned nothing, so every method parameter in the language was untyped while top-level function parameters worked. Also covers nullable parameters, constructor parameters, and second/third parameters | `dart/method-parameter-receivers` |
+| **type-parameter bounds** | a parameter typed by a TYPE VARIABLE resolves through its written bound: `T extends Api` makes `t.load()` = `Api.load` (bound chains are followed; a variable with no bound stays cut) | `dart/method-parameter-receivers`, `dart/generic-bound-receivers` |
+| **null-assertion receivers** | `a!.load()` and `a!.size` keep `a`'s declared type — the `!` selector is transparent in the invocation chain AND the read arm; `h.next!.load()` types through the intermediate FIELD (`Api.next` is `Api?`) | `dart/null-assertion-receivers` |
+| **mixin `on` / extension `on` as resolution bounds** | inside `mixin M on Api` or `extension X on A`, `this.member` and a bare `member` resolve to the ON type's member (`Api.load`, `A.size`, `qualifier:"inherited"`, `inheritedFrom`). The clause stays a `references` edge — it is never an `extends`/`mixes_in` edge. Unnamed extensions resolve under their synthesized owner (`unnamed_extension_<OnType>`) | `dart/mixin-on-receivers`, `dart/extension-this-receivers` |
+| **super parameters** | `Child(super.x)` constructs the superclass implicitly and publishes `instantiates Base` (`isSuperParameter`), the same fact as the explicit `: super(1)` initializer; the parameter is not a member, so no `contains`/`uses` row | `dart/super-parameters` |
+| **inline case bindings** | a pattern binding in an inline `switch` case, an inline `if (o case int n)`, or a `switch` expression arm publishes the family's binding spelling (`inlineCase\0a`) — an inline case body is not a `block`, so the bindings had never entered the scope set and their reads published the plain name | `dart/switch-case-bindings` |
+| **top-level variable classification** | each top-level declaration is classified from its OWN modifier window: `late int x` and `var w` are `variable`, `final y`/`const z` are `constant`, and `isFinal`/`isConst`/`isLate` are per declaration. Before the fix the modifier scan read the `program` parent, so one `final`/`const` anywhere marked EVERY top-level variable final+const | `dart/top-level-variables` |
 | **awaited futures (depth task-18)** | `final repo = await pending;` with `Future<Repo> pending` types `repo` as **Repo** — the awaited value's type is the future's written type argument. The grammar wraps await in `unary_expression > await_expression` (probed); the binding is resolved in a BODY PREPASS because a child-local write cannot reach sibling statements | `dart/receiver-element-types` (awaitRepo + pre-fix bare-leaf forbid) |
 | annotated typedef (`@A typedef F = …`) | annotation parses INSIDE the `type_alias` wrapper and publishes `references{annotatedKind: "type_alias"}` | `dart/annotation-references` |
 | type-qualified vs alias-qualified annotations | `@TestFor.lint()` names the TYPE `TestFor` (member selects a named constructor); `@_i1.TestFor()` names the LEAF `TestFor` — the import-alias table decides, both sides derive it | `dart/annotation-references`; synthetic check in `script/m14/verify-dart-references.ts` |
@@ -526,8 +533,8 @@ BB_DART_CONC=1 npx tsx validation/m14/fixtures/dart/census.ts    # the table abo
 npx tsx validation/m14/fixtures/dart/type-position-probe.ts      # the position inventory
 npx tsx script/m14/verify-dart-references.ts                     # 38 shapes, both sides
 BB_DART_PER_REPO=150 npx tsx script/m14/verify-dart-references.ts --corpus
-bun run script/m14/run-fixtures.ts --lang dart                  # 55 .dart fixtures + 7 control scripts, 62 checks
-BB_MUTANT_ONLY="dart/" bun run script/m14/mutate-analyzer.ts      # 53/53 caught
+bun run script/m14/run-fixtures.ts --lang dart                  # 60 .dart fixtures + 9 control scripts, 69 checks
+BB_MUTANT_ONLY="dart/" bun run script/m14/mutate-analyzer.ts      # 60/60 caught
 
 npx tsx validation/m14/fixtures/dart/export-population-probe.ts # the 2.012% base rate
 npx tsx validation/m14/fixtures/dart/export-firing-probe.ts     # edges on the 2 sampled files
@@ -1718,7 +1725,7 @@ nothing — parse the whole corpus.
    `dart/extension-method-qualifier-dropped`,
    `dart/conditional-import-alternative-dropped`) and retargeted the cascade mutant,
    whose bare-target filter had been surviving since the cascade fix qualified the
-   target (`53/53 caught`). What is still absent is a mutant for `references` and
+   target (`53/53 caught`, then 60/60 after the receiver wave). What is still absent is a mutant for `references` and
    for the R7 placeholder filter, so deleting either still leaves the suite green.
    Suggested, in the shape of the existing dart entries (each is a
    `transform: r => ({...r, relationships: (r.relationships ?? []).filter(...)})`):
@@ -2298,6 +2305,18 @@ nothing — parse the whole corpus.
 
 ## Unsupported / explicit-unknown constructs
 
+- A NON-STATIC `const` FIELD is a GRAMMAR hole, not an analyzer omission:
+  `class C { const int b = 1; }` (and `const b = 1;`, `const int b;`) reduce to an `ERROR`
+  whose `const_builtin` is followed by an `int` parsed as an `identifier`, so no declaration
+  exists to read; `static const int s = 1;` and `final int f = 1;` both reduce correctly.
+  Measured: 0 `ERROR` nodes in ProxiCall/lib (1,301 files), so the shape has no corpus
+  exposure there; the analyzer's error policy suppresses relationships inside the ERROR, so
+  the field is invisible by design. Declared in `dart-completeness.json` as `DT-CF` so a
+  future grammar rebuild re-measures it.
+- OPERATOR INVOCATIONS are RULED silent (DT-R1): `a + b`, `a == b` and `a[i]` publish no
+  `calls` row. Operator DECLARATIONS are symbols with `contains` edges (`Vec.operator +`,
+  `Vec.operator []`), and the fleet's C++ lane applies the same exclusion to `operator`
+  call targets; operator dispatch is arithmetic, not a named dependency the graph navigates.
 - `Box<String>('hello')` — an UNNAMED constructor with type arguments in call
   position — still misparses as `relational_expression` in tree-sitter-dart, and no
   instantiates edge is emitted for it (declared, not worked around with source-text
@@ -2721,14 +2740,25 @@ across a language boundary on a name coincidence, is stored with
 `is_cross_language = 1`, confidence floored to 0.5 and `bindingBasis: name-only`.
 
 Measured on the live ProxiCall index (2,306 dart files) by
-`script/m14/dart-cross-language-census.ts`: **1,027 such rows** — 774 `uses` to
+`script/m14/dart-cross-language-census.ts`: **1,028 such rows** — 774 `uses` to
 JavaScript, 84 to Python, 51 to TypeScript, 43 `renders` to TypeScript, 31 `uses` to
 TSX, 28 to Bash, 12 `implements` to JavaScript, 3 to SQL, 1 `renders` to TSX — every
 one `name-only`. The two-file control (`a.dart` reading `raw.png` / calling
 `raw.round()`, `b.js` declaring `png` / `round`) shows the split directly:
-`calls -> round` is REFUSED by gate 4 and `uses -> png` is RETAINED. The gate itself
-holds for the labels it names: `imports`/`calls`/`instantiates` cross-language rows
-from dart = **0**.
+`calls -> round` is REFUSED by gate 4 and `uses -> png` is RETAINED.
+
+**The gate-4 labels are NOT clean on this index, and the reason is not this lane.**
+5,214 `imports`/`calls`/`instantiates` rows from dart sources are bound to another
+language AND carry `bindingPolicy: refused-cross-language-leaf` — the refusal was
+applied (`target_symbol_id = NULL`) and something later re-bound the row by name while
+leaving the marker (samples: `main -> fail` bound to a JavaScript file's `fail`,
+`instantiates -> typescript` on construction names). A row that is marked refused and
+bound anyway is a SHARED-RESOLVER ordering defect: the analyzer publishes an unqualified
+Dart member read, and binding it to a JavaScript symbol is the resolver's decision. The
+census reports the two buckets separately (`marked refused but still bound` vs
+`no marker: the gate did not run`) so a machinery defect is never mis-filed as a dart
+emission. This is the loudest remaining issue in the backend graph for Dart, and its
+file (`src/ast/parallel-indexer.ts`) is shared with every other lane.
 
 This is a SHARED-MACHINERY defect, not this lane's, and it is recorded rather than
 worked around: the fix is to add the remaining labels to gate 4 (or require
@@ -2824,9 +2854,9 @@ same-owner duplicates, which DARTD20 forbids: **zero**.
 - Reviews: the lane's review record is this file's own measurement sections plus
   `script/m14/spec/dart-completeness.json`; `reviews/dart/` does not exist in the tree
   (older citations named five documents there, and a reader could not open any of them)
-- Fixtures (current): `validation/m14/fixtures/dart/` — 55 `.dart` fixtures with authored
-  expectations, and the harness reports `summary: {"dart":{"pass":62,"fail":0}}` (the
-  seven extra checks are the shape/control scripts in the same directory, e.g.
+- Fixtures (current): `validation/m14/fixtures/dart/` — 60 `.dart` fixtures with authored
+  expectations, and the harness reports `summary: {"dart":{"pass":69,"fail":0}}` (the
+  nine extra checks are the shape/control scripts in the same directory, e.g.
   `error-region-emission.ts` and `index-completeness-claims.ts`).
 
 ## Known limits of the evidence
