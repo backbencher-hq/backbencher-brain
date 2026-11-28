@@ -1,29 +1,40 @@
 # Benchmarks — what we measured, and what the numbers mean
 
-Three pages carry the detail, in this order:
+Read in this order:
 
-1. `ADOPTION-DIAGNOSIS.md` — do agents use bb when the task needs retrieval?
-2. `T3-EXECA/FINDINGS.md` — the localization corpus (execa, 686 files), its rules and its state.
-3. `EXECA-PROBE/FINDINGS.md` — the first measurement that made the campaign change course.
+1. **`typescript/TS-LANGUAGE.md`** — the per-language answer. Start here.
+2. `typescript/TS-PROJECT4.md` — the per-project state of the execa corpus.
+3. `ADOPTION-PRODUCT.md` — why bb went unused, and the product fix that changed it.
+4. `PROVIDER-AVAILABILITY.md` — why so much of two days produced no measurement.
+5. `ADOPTION-DIAGNOSIS.md` — the prompt-variant experiment.
+6. `T3-EXECA/FINDINGS.md` · `T3-EXECA/CELLS.md` · `T3-EXECA/FORCED-ADOPTION.md` — corpus history,
+   including the four "advantages" that were controlled and withdrawn.
 
 ## The question
 
 Does bb help an agent do code work? Same model, same prompt, same task, with and without bb.
 
-## What we know
+## The answer today
 
-**Task shape decides whether the tools are used.** On a 476-file impact question in execa, the agent
-made **15 bb calls**, including `bb_impact` returning 61 affected functions. On twelve single-file
-replay tasks it made **0**, and it was right not to: `grep` answers those. An instrument that never
-sees a tool invoked cannot measure it, so the corpus moved to the shape that invokes it.
+**No effect is detectable, and the corpus is largely unable to detect one.**
 
-**Adoption responds to a first-position mandate.** On the T3 localization task, the variant that
-tells the agent to call `bb_search` before reading a file adopted it (3 calls, `bb_search` first).
-The passive manual block did not.
+```
+arm A (no bb)   n=25   mean f1 0.938   perfect 18/25   bb calls 0
+arm C (bb)      n=25   mean f1 0.869   perfect 15/25   bb calls 19
+                        delta -0.069   permutation p = 0.153
+```
 
-**No effect size is published yet.** Every earlier wave was graded against an answer key that
-contradicted its own prompt, or was contaminated by the task's own upstream commit, and is therefore
-excluded. The first clean T3 wave is next.
+The gap is noise. It is also not a fair test of the tool: **11 of the 25 arm-C cells never called
+bb**, and 79% of graded cells are perfect, so most tasks cannot move at all. Only 3 of 12 tasks
+are classified DISCRIMINATING.
+
+**What the campaign did establish** is a product defect and its fix. The shipped guidance was an
+accurate *catalog* of 16 tools that never told the agent to call one, and 35 of 44 cells made zero
+bb calls under it. An action-first rewrite produced 4 of 4 cells adopting unprompted — though 3 of
+those 4 called `bb_health`, a liveness probe, and 28% of every bb call recorded was `bb_health`.
+
+Four apparent "bb advantages" were controlled and all four dissolved. They remain withdrawn here
+rather than quietly deleted, because each would have been a publishable and false claim.
 
 ## Waves
 
@@ -44,7 +55,7 @@ excluded. The first clean T3 wave is next.
 | ts-project1 | p-queue @ `7f272ab5` | 27 files | T1 replay | 6 |
 | ts-project2 | immer @ `784c86bb` | 169 files | T1 replay | 6 |
 | ts-project3 | execa @ `6f856d55` | 686 files | T1 replay | 0 (parked) |
-| ts-project4 | execa @ `6f856d55` | 686 files | T3 file-map | 8 |
+| ts-project4 | execa @ `6f856d55` | 686 files | T3 file-map | **12** |
 
 ## How a number becomes publishable
 
@@ -53,11 +64,16 @@ excluded. The first clean T3 wave is next.
 - a run is published with its trace, its submission patch and its grade;
 - an invalid run is reported as invalid and is never read as a zero.
 
-## Next
+## Next — the four steps that would produce a real answer
 
-1. Finish the adoption matrix (four variants, three repetitions, invalid cells retried).
-2. Run the first clean T3 wave: arms A and C, 8 tasks, paired.
-3. Generate the three report levels from that wave: per project, per language, overall.
+1. **Retire ceiling tasks.** `discriminating.ts` classifies them; 4 of 12 are at ceiling and must
+   not be used to compare arms.
+2. **Build from commits touching 5+ source files** until baseline sits near 50%. Task size
+   predicts difficulty far better than commit subject: 1–2 file tasks are at ceiling, 5–6 file
+   tasks score 0.33–0.89.
+3. **Deliver the treatment.** A comparison where 11 of 25 treatment cells receive nothing is not
+   a comparison. Count adoption per tool and exclude `bb_health`.
+4. **Then re-run A-vs-C** on the discriminating subset at n ≥ 10 per arm.
 
 > Method and reproduction: `docs/benchmarks/DESIGN.md`, `HARNESS.md`, `METHODOLOGY.md`,
 > `PROTOCOL-VS-EXECUTION.md`. Raw runs: `benchmarks/.work/<wave>/runs/<id>/`.
