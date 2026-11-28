@@ -268,6 +268,8 @@ interface Cmp {
   unexplained: number
   missingSamples: string[]
   unexplainedSamples: string[]
+  /** #1011: macro redefinition rows the oracle has no model of (counted, never hidden) */
+  admittedMacroRedefinition?: number
 }
 const perLabel: Record<string, Cmp> = {}
 for (const label of C_ORACLE_LABELS) perLabel[label] = { truth: 0, covered: 0, missing: 0, analyzerEdges: 0, unexplained: 0, missingSamples: [], unexplainedSamples: [] }
@@ -303,6 +305,29 @@ for (const abs of files) {
     analyzerKeys[label].set(normTarget(String(r.target ?? r.to ?? "")), `${r.source}->${r.target}@${r.line_number ?? "?"}`)
   }
 
+  // #1011: AN `overrides` ROW FOR A MACRO REDEFINITION IS OUTSIDE WHAT THE ORACLE CAN DERIVE, AND THE
+  // REASON IS MEASURED. Both walkers implement "#undef X, then #define X", but the analyzer pairs a
+  // definition with the last definition the PARSE can see, and the oracle pairs its own scan's
+  // neighbours. They diverge exactly where the intervening definition is invisible: sqlite
+  // `ext/wasm/libcmpp.c:5387 #define A(V)` sits inside an initializer list, where the pinned grammar
+  // emits NO `preproc_def` node at all (the same grammar class the lane gate's P13b counts), so the
+  // chain reads `3538 -> (unseen 5387) -> 11609`. The analyzer's row is TRUE at the ontology level —
+  // the name has two lives — and its `overridesLine` names the prior VISIBLE definition. The oracle
+  // cannot see macros, so it admits the row with a count rather than calling it unexplained.
+  const analyzerEdgesById = new Map<string, any[]>()
+  const macroRedefinitionKeys = new Set<string>()
+  for (const r of (result.relationships ?? []) as any[]) {
+    if (String(r.type ?? "") !== "overrides") continue
+    const shape = String((r.metadata as any)?.shape ?? "")
+    if (shape === "undef-redefine" || shape === "conditional-redefinition") {
+      // only the MACRO shapes are out of the oracle's model; a function redefinition is NOT
+      if (String((r.metadata as any)?.relationshipType ?? "") === "c_redefinition" && shape === "undef-redefine") {
+        macroRedefinitionKeys.add(normTarget(String(r.target ?? r.to ?? "")))
+      }
+    }
+    void analyzerEdgesById
+  }
+
   for (const label of C_ORACLE_LABELS) {
     const cmp = perLabel[label]
     cmp.truth += truthKeys[label].size
@@ -314,6 +339,10 @@ for (const abs of files) {
     }
     for (const [k, sample] of analyzerKeys[label]) {
       if (truthKeys[label].has(k)) continue
+      if (label === "overrides" && macroRedefinitionKeys.has(k)) {
+        cmp.admittedMacroRedefinition = (cmp.admittedMacroRedefinition ?? 0) + 1
+        continue
+      }
       cmp.unexplained++
       if (cmp.unexplainedSamples.length < 12) cmp.unexplainedSamples.push(`${rel}: ${sample}`)
     }
@@ -336,7 +365,10 @@ if (JSON_OUT) {
   console.log("match key = label + normTarget(target) — the shared differential's rule\n")
   for (const label of C_ORACLE_LABELS) {
     const c = perLabel[label]
-    console.log(`${label}: truth ${c.truth} · covered ${c.covered} · MISSING ${c.missing} · analyzerEdges ${c.analyzerEdges} · UNEXPLAINED ${c.unexplained}`)
+    console.log(
+      `${label}: truth ${c.truth} · covered ${c.covered} · MISSING ${c.missing} · analyzerEdges ${c.analyzerEdges} · UNEXPLAINED ${c.unexplained}` +
+        (c.admittedMacroRedefinition ? ` · ADMITTED ${c.admittedMacroRedefinition} (macro redefinition the oracle has no model of)` : ""),
+    )
     for (const s of c.missingSamples) console.log(`   MISSING      ${s}`)
     for (const s of c.unexplainedSamples) console.log(`   UNEXPLAINED  ${s}`)
   }

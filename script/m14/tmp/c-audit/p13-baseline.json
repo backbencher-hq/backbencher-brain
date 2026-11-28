@@ -7,8 +7,17 @@
   "notChecked": {
     "<corpus-root>/bb_tests/repositories/curl/lib": 44,
     "<corpus-root>/bb_tests/repositories/redis/deps/jemalloc": 28,
-    "<corpus-root>/bb_tests/repositories/jq": 13,
-    "<corpus-root>/bb_tests/repositories/redis": 5,
-    "<corpus-root>/bb_tests/repositories/sqlite": 5
+    "<corpus-root>/bb_tests/repositories/jq": {
+      "count": 10,
+      "files": 131
+    },
+    "<corpus-root>/bb_tests/repositories/redis": {
+      "count": 45,
+      "files": 809
+    },
+    "<corpus-root>/bb_tests/repositories/sqlite": {
+      "count": 114,
+      "files": 416
+    }
   }
 }

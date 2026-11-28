@@ -1,3 +1,16 @@
+[INFO] [23:18:52] [ast-engine] tree-sitter core initialized {"wasmFile":"/tmp/bb-ts-core.wasm"}
+[INFO] [23:18:52] [ast-engine] language grammar allocated {"language":"c"}
+[INFO] [23:18:52] [ast-engine] language parser loaded {"language":"c","wasmPath":"/tmp/bb-wasm_tree-sitter-c_tree-sitter-c.wasm_829610_2w2t0nt"}
+[INFO] [23:20:08] [ast-engine] language parser loaded {"language":"c","wasmPath":"/tmp/bb-wasm_tree-sitter-c_tree-sitter-c.wasm_829610_11pu06hb"}
+[INFO] [23:22:40] [ast-engine] language parser loaded {"language":"c","wasmPath":"/tmp/bb-wasm_tree-sitter-c_tree-sitter-c.wasm_829610_2zgdhqse"}
+[INFO] [23:27:17] [ast-engine] language parser loaded {"language":"c","wasmPath":"/tmp/bb-wasm_tree-sitter-c_tree-sitter-c.wasm_829610_6iurkpx4"}
+[INFO] [23:28:26] [ast-engine] language parser loaded {"language":"c","wasmPath":"/tmp/bb-wasm_tree-sitter-c_tree-sitter-c.wasm_829610_7egjxdve"}
+[INFO] [23:33:36] [ast-engine] language parser loaded {"language":"c","wasmPath":"/tmp/bb-wasm_tree-sitter-c_tree-sitter-c.wasm_829610_bd2yyrea"}
+[INFO] [23:36:13] [ast-engine] language parser loaded {"language":"c","wasmPath":"/tmp/bb-wasm_tree-sitter-c_tree-sitter-c.wasm_829610_dczrf18l"}
+[INFO] [23:36:50] [ast-engine] language parser loaded {"language":"c","wasmPath":"/tmp/bb-wasm_tree-sitter-c_tree-sitter-c.wasm_829610_dtzfoslu"}
+[INFO] [23:37:27] [ast-engine] language parser loaded {"language":"c","wasmPath":"/tmp/bb-wasm_tree-sitter-c_tree-sitter-c.wasm_829610_eb3gkdhj"}
+[INFO] [23:37:55] [ast-engine] language parser loaded {"language":"c","wasmPath":"/tmp/bb-wasm_tree-sitter-c_tree-sitter-c.wasm_829610_eo54wmnr"}
+[INFO] [23:38:34] [ast-engine] language parser loaded {"language":"c","wasmPath":"/tmp/bb-wasm_tree-sitter-c_tree-sitter-c.wasm_829610_f64fquvi"}
 c emission census — 5002 parsed of 5002 admitted .c files (38 repos; cap NONE (whole population))
   failed to parse: 0 · tracked-but-absent: 755 · over the 1024 KB cap: 1
   control (published whole-population baseline): PASS — population 5002 parsed of 5002 admitted (38 repos) · last published readings on record: whole-.c instantiates 182/5,002 files (measurements/probe-c-instantiates-whole.txt) and the 400-file stride calls 32,064 · uses 12,754 · contains 1,123 · imports 1,427 · references 1,591 · overrides 53 · instantiates 19 · exports 9 (c-completeness.json _implemented_measured) — a difference is corpus drift or this turn's emissions, stated rather than averaged
@@ -5,12 +18,12 @@ c emission census — 5002 parsed of 5002 admitted .c files (38 repos; cap NONE 
 EDGES PER RELATIONSHIP TYPE
 ------------------------------------------------------------------------
   calls           353369    edges in 3991 file(s)
-  uses            162225    edges in 3009 file(s)
+  uses            162229    edges in 3009 file(s)
   references      106614    edges in 3499 file(s)
-  contains        15230     edges in 922 file(s)
+  contains        15244     edges in 922 file(s)
   imports         9381      edges in 2938 file(s)
   part_of         8315      edges in 3628 file(s)
-  overrides       860       edges in 269 file(s)
+  overrides       862       edges in 270 file(s)
   instantiates    182       edges in 84 file(s)
   exports         146       edges in 14 file(s)
 
@@ -19,10 +32,10 @@ PER SITE MARKER (metadata.relationshipType)
   c_function_call                    353369    edges in 3991 file(s)
   field_access                       122174    edges in 2326 file(s)
   type_reference                     106614    edges in 3499 file(s)
-  identifier_usage                   40051     edges in 2087 file(s)
+  identifier_usage                   40055     edges in 2087 file(s)
   include_dependency                 9381      edges in 2938 file(s)
   include_part_of                    8315      edges in 3628 file(s)
-  c_redefinition                     860       edges in 269 file(s)
+  c_redefinition                     862       edges in 270 file(s)
   c_allocation                       182       edges in 84 file(s)
   module_export                      146       edges in 14 file(s)
 
@@ -48,7 +61,7 @@ EXPORTS PAYLOAD — the marker macro and its kind
 OVERRIDES PAYLOAD — the redefinition shape (#989)
 ------------------------------------------------------------------------
   conditional-redefinition           492      edge(s) in 213 file(s)
-  undef-redefine                     368      edge(s) in 68 file(s)
+  undef-redefine                     370      edge(s) in 69 file(s)
 
 INSTANTIATES PAYLOAD — the allocator the type came from
 ------------------------------------------------------------------------
@@ -65,5 +78,6 @@ REFERENCES MARKERS
 
 CONTAINS OWNER-KIND PAYLOAD
 ------------------------------------------------------------------------
-  (none)                             15230    edge(s) in 922 file(s)
+  property                           12672    edge(s) in 883 file(s)
+  enum_member                        2572     edge(s) in 165 file(s)
 

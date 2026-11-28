@@ -2683,7 +2683,7 @@ export class RealCAnalyzer implements ASTEngine.LanguageAnalyzer {
     const unionNameNode = node.childForFieldName("name")
     let unionName = this.specifierOwnName(node)
     if (unionName === "anonymous_union") {
-      unionName = this.inlineAggregateOwnerName(node) ?? "anonymous_union"
+      unionName = this.inlineAggregateOwnerName(node) ?? this.aggregateDeclaratorName(node) ?? "anonymous_union"
     }
     void unionNameNode
           if (node.childForFieldName("body")) {
@@ -4091,7 +4091,15 @@ export class RealCAnalyzer implements ASTEngine.LanguageAnalyzer {
         // anchors and the M73 line base read that. The two were the same thing
         // only because a member's declaration usually starts on its name's line.
         line_number: (s.metadata as any)?.nameLine ?? s.range?.startLine,
-        metadata: {},
+        // #1010: the edge states WHAT it contains and whether that member is arm-scoped. Without the
+        // first, a container legally named like its own member (`typedef struct size_dist { …
+        // size_dist_entry *size_dist; } size_dist;`, redis-cli.c:10761-10766) cannot be told from a
+        // container containing ITSELF; without the second, a duplicated member name cannot be told from
+        // two unconditional declarations of one name.
+        metadata: {
+          memberKind: s.kind,
+          ...((s.metadata as any)?.isConditional === true ? { isConditional: true } : {}),
+        },
       })
     }
 
@@ -4226,6 +4234,23 @@ export class RealCAnalyzer implements ASTEngine.LanguageAnalyzer {
         undefed.delete(entry.name)
       }
     }
+
+    // #1007 WAS WRITTEN, MEASURED AND DELETED, and the measurement is the record.
+    //
+    // A `#define` inside an initializer list produces no macro symbol, and the reason is the GRAMMAR,
+    // not the walk: the pinned wasm recovers the whole line as an ERROR node with no `preproc_def` at
+    // all (`call-shaped-declarator-912.c:58`, measured `58:0 ERROR "define BINOP(name)"`), so there is no
+    // directive node for any extractor to reach. Minting a symbol from raw text was refused for a stated
+    // reason (a `#define` line inside a comment reads identically and that false-positive class is
+    // unmeasured), which makes the class a REPORTED residual: the lane gate counts it as P13b, 114 lines
+    // over sqlite's 414-file whole population, and fails only if the RATE grows.
+    //
+    // A whole-tree sweep was then written anyway -- and it was INERT: with it disabled the gate's P13a
+    // ("every `preproc_def` NODE has a macro symbol") still reads 0 over 416 files, because the ordinary
+    // walk already reaches every directive node the grammar produces, INCLUDING one written inside a
+    // struct body (pinned by `c/directive-and-macro-name-in-hard-regions-1007`). Code that no probe can
+    // fail on is not evidence, so it is gone rather than shipped, and P13a stays as the ZERO gate that
+    // would catch the walk losing a directive it used to reach.
 
     // #383 payload attach: calls per enclosing function.
     for (const sym of symbols) {
@@ -4846,6 +4871,14 @@ private isAttributeInternalCall(callNode: Node, fnNode: Node): boolean {
     const declaratorNode = node.childForFieldName("declarator")
     const nameNode = recovered ? null : this.getIdentifierFromDeclarator(declaratorNode)
     if (!recovered && !nameNode) return null
+    // #1011: A MACRO-COMPOSED FUNCTION NAME. `TEST_BEGIN(test_alpha) { … }` (jemalloc
+    // `test/include/test/test.h:544`) parses as a function DEFINITION named `TEST_BEGIN` whose
+    // "parameters" are the macro's ARGUMENT, so two such definitions in one file are two symbols with
+    // ONE name and every type they declare locally collides under it. The name is unrepresentable
+    // without macro expansion, which C-D2 refuses, so the honest thing is to SAY the name came from a
+    // macro rather than to publish `TEST_BEGIN` as if the source had spelled a function that way.
+    // Measured at redis's whole population: 5 repeated member names, all in this shape.
+    const macroComposedName = this.isMacroComposedFunctionName(declaratorNode)
 
     const isStatic = this.hasStorageClass(node, "static")
     const isInline = this.hasStorageClass(node, "inline")
@@ -4938,7 +4971,7 @@ private isAttributeInternalCall(callNode: Node, fnNode: Node): boolean {
       isStatic,
       returnType: recovered ? recovered.returnType : returnTypeNode ? returnTypeNode.text : "any",
       parameters,
-      metadata: { cSpecific: true, usesPointers, isInline, isConditional, ...(recovered ? { recoveredFromMacroTruncation: true } : {}) },
+      metadata: { cSpecific: true, usesPointers, isInline, isConditional, ...(recovered ? { recoveredFromMacroTruncation: true } : {}), ...(macroComposedName ? { macroComposedName: true } : {}) },
     }
 
     symbols.push(symbol)
@@ -4965,7 +4998,12 @@ private isAttributeInternalCall(callNode: Node, fnNode: Node): boolean {
     const nameNode = node.childForFieldName("name")
     let structName = this.specifierOwnName(node)
     if (structName === "anonymous_struct") {
-      structName = this.inlineAggregateOwnerName(node) ?? "anonymous_struct"
+      // The DECLARATOR is the only name the source gives an anonymous aggregate that defines an
+      // object: `static const struct { … } aFunc[] = {…};`. Without it EVERY anonymous struct in one
+      // body shared the placeholder and two of them collided (measured: 3 P8 rows at the whole sqlite
+      // population — `sqlite3_geopoly_init`, `Sqlitetest1_Init`). `inlineAggregateOwnerName` already
+      // covers the MEMBER shape (#951).
+      structName = this.inlineAggregateOwnerName(node) ?? this.aggregateDeclaratorName(node) ?? "anonymous_struct"
     }
     // #961: A FUNCTION-LOCAL TYPE IS QUALIFIED BY ITS ENCLOSING FUNCTION.
     //
@@ -5006,7 +5044,7 @@ private isAttributeInternalCall(callNode: Node, fnNode: Node): boolean {
     // specifier sits in a `field_declaration`, which is exactly what
     // `inlineAggregateOwnerName` keys on, so a null there is the precise test for "this
     // is a declaration and not a member".
-    if (scope && scope !== "global" && this.inlineAggregateOwnerName(node) === null) structName = this.stripBlockScopes(scope)
+    if (scope && scope !== "global" && this.inlineAggregateOwnerName(node) === null) structName = this.qualifyLocalAggregate(scope, structName, "anonymous_struct")
     // A struct_specifier without a body is a forward/reference declaration
     // (e.g. `typedef struct Point Point;` or `struct Point *p;`). It is not a
     // definition site — skip it to avoid phantom duplicates; the definition
@@ -5070,27 +5108,30 @@ private isAttributeInternalCall(callNode: Node, fnNode: Node): boolean {
       // the two possible compilations, and is the same shape as the macro-mediated
       // members already published for #908.
       const memberNodes: Node[] = []
+      // #1009: THE ARMS ARE SIBLINGS AT THIS LEVEL, AND THEY NEST.
+      //
+      // `#ifdef A … #elif B … #else … #endif` parses with each following arm a CHILD of the one before
+      // it (`#ifdef > #elif > #else`), so the old one-level descent reached the `#elif` arm and silently
+      // DROPPED the `#else` arm. Measured: jemalloc `test/include/test/mtx.h:8-16`, where `mtx_t`
+      // published 2 of its 3 `lock` members and the missing one was `pthread_mutex_t lock` -- the POSIX
+      // arm, i.e. the one this box compiles. The lost arm is also why the lane gate's P8 convicted the
+      // type: two members of one name with neither marked conditional is not legal C in any compilation.
+      const ARM_TYPES = new Set(["preproc_ifdef", "preproc_if", "preproc_elif", "preproc_else"])
+      const collectArm = (arm: Node) => {
+        for (let j = 0; j < arm.namedChildCount; j++) {
+          const inner = arm.namedChild(j)
+          if (!inner) continue
+          if (inner.type === "field_declaration") memberNodes.push(inner)
+          else if (ARM_TYPES.has(inner.type)) collectArm(inner)
+        }
+      }
       const collectMembers = (list: Node) => {
         for (let i = 0; i < list.namedChildCount; i++) {
           const child = list.namedChild(i)
           if (!child) continue
-          if (child.type === "preproc_ifdef" || child.type === "preproc_if") {
-            // Only the CONDITION is directive text; both arms are code.
-            for (let j = 0; j < child.namedChildCount; j++) {
-              const arm = child.namedChild(j)
-              if (!arm) continue
-              if (arm.type === "field_declaration") memberNodes.push(arm)
-              else if (arm.type === "preproc_else" || arm.type === "preproc_elif") {
-                // An `#else` arm's members are nested one level deeper.
-                for (let k = 0; k < arm.namedChildCount; k++) {
-                  const inner = arm.namedChild(k)
-                  if (inner?.type === "field_declaration") memberNodes.push(inner)
-                }
-              }
-            }
-            continue
-          }
-          memberNodes.push(child)
+          // Only the CONDITION is directive text; every arm's members are code.
+          if (ARM_TYPES.has(child.type)) collectArm(child)
+          else memberNodes.push(child)
         }
       }
       collectMembers(bodyList)
@@ -5355,7 +5396,18 @@ private isAttributeInternalCall(callNode: Node, fnNode: Node): boolean {
                   // start — a wrapped member type (`unsigned long long` then the
                   // name) writes the name below it, and this symbol's containment
                   // edge has to name THAT line.
-                  metadata: { isStructField: true, cSpecific: true, isConditional, nameLine: this.nodeLine(declNode) },
+                  metadata: {
+                    isStructField: true,
+                    cSpecific: true,
+                    // #1010: A MEMBER INSIDE A PREPROCESSOR ARM IS CONDITIONAL, whatever the struct's own
+                    // conditional state is. `isConditional` alone is the STRUCT's flag (whether the whole
+                    // definition sits in an arm), so every arm member of an unconditional struct was
+                    // published as unconditional -- and two arms naming one member then looked like two
+                    // unconditional declarations of one name. Measured: jemalloc
+                    // `test/include/test/mtx.h:8-16`.
+                    isConditional: isConditional || this.isInsidePreprocessorArm(field),
+                    nameLine: this.nodeLine(declNode),
+                  },
                 })
               }
             }
@@ -5444,7 +5496,7 @@ private isAttributeInternalCall(callNode: Node, fnNode: Node): boolean {
     // the struct path's: not global, and not an inline aggregate member (which #951 already named).
     if (scope && scope !== "global" && this.inlineAggregateOwnerName(node) === null) {
       const tag = this.specifierOwnName(node)
-      unionName = this.stripBlockScopes(scope)
+      unionName = this.qualifyLocalAggregate(scope, unionName, "anonymous_union")
       this.recordLocalTypeName(tag, unionName)
     }
 
@@ -5457,8 +5509,30 @@ private isAttributeInternalCall(callNode: Node, fnNode: Node): boolean {
     // the same reason -- see `bodyHasConditionalMembers`.
     const bodyIsConditional = this.bodyHasConditionalMembers(bodyList)
     if (bodyList) {
+      // #1012: A MEMBERS INSIDE A PREPROCESSOR ARM WERE STILL DROPPED HERE. #957 fixed the struct
+      // path and left this one iterating named children directly, so a union whose members live in
+      // `#ifdef`/`#else` arms published only the unconditional ones. Measured: redis
+      // `deps/lua/src/lua_bit.c:47-54 typedef union { lua_Number n; #ifdef LUA_NUMBER_DOUBLE uint64_t b;
+      // #else UBits b; #endif } BitNum;` -- `BitNum.n` published, `BitNum.b` MISSING, and the
+      // differential's `contains` truth (which walks arms) named the row. The arm walk is recursive for
+      // the reason #1009 states: `#ifdef > #elif > #else` NESTS in the pinned grammar.
+      const ARM_TYPES_U = new Set(["preproc_ifdef", "preproc_if", "preproc_elif", "preproc_else"])
+      const unionMemberNodes: Node[] = []
+      const collectUnionArm = (arm: Node) => {
+        for (let j = 0; j < arm.namedChildCount; j++) {
+          const inner = arm.namedChild(j)
+          if (!inner) continue
+          if (inner.type === "field_declaration") unionMemberNodes.push(inner)
+          else if (ARM_TYPES_U.has(inner.type)) collectUnionArm(inner)
+        }
+      }
       for (let i = 0; i < bodyList.namedChildCount; i++) {
-        const field = bodyList.namedChild(i)
+        const childNode = bodyList.namedChild(i)
+        if (!childNode) continue
+        if (ARM_TYPES_U.has(childNode.type)) collectUnionArm(childNode)
+        else unionMemberNodes.push(childNode)
+      }
+      for (const field of unionMemberNodes) {
         // #950: an INLINE aggregate member -- `struct { ... } name;` or
         // `union { ... } name;`. Its fields are registered under a synthetic key
         // before the member guard below, and the member record picks the key up.
@@ -5670,7 +5744,15 @@ private isAttributeInternalCall(callNode: Node, fnNode: Node): boolean {
                   ownerName: unionName,
                   ownerKind: ASTEngine.SymbolKind.Type,
                   visibility: "public",
-                  metadata: { isUnionField: true, cSpecific: true, isConditional, nameLine: this.nodeLine(declNode) },
+                  metadata: {
+                    isUnionField: true,
+                    cSpecific: true,
+                    // #1012: as the struct path (#1010) -- an ARM member is conditional whatever the
+                    // union's own state is, or two arms naming one member read as two unconditional
+                    // declarations of that name.
+                    isConditional: isConditional || this.isInsidePreprocessorArm(field),
+                    nameLine: this.nodeLine(declNode),
+                  },
                 })
               }
             }
@@ -5734,6 +5816,11 @@ private isAttributeInternalCall(callNode: Node, fnNode: Node): boolean {
       const declNode = this.getIdentifierFromDeclarator(node.parent.childForFieldName("declarator"))
       if (declNode && declNode.text.trim()) enumName = declNode.text.trim()
     }
+    // The same declarator handle a struct or union gets: `enum { A, B } options[] = {…};` names its
+    // type through the object it defines.
+    if (enumName === "anonymous_enum") {
+      enumName = this.inlineAggregateOwnerName(node) ?? this.aggregateDeclaratorName(node) ?? "anonymous_enum"
+    }
     // #986: an ANONYMOUS enum used as a MEMBER's type is the member PATH, exactly as
     // an anonymous inline struct or union is -- `inlineAggregateOwnerName` already
     // composes `<container>.<member>` for those (#950/#951), and the tagged enum
@@ -5774,7 +5861,7 @@ private isAttributeInternalCall(callNode: Node, fnNode: Node): boolean {
     // `plain_stream.anonymous_enum`, both real symbols, instead of by a name that
     // resolves to nothing. A named local enum is left alone -- the qualifier is only
     // needed where the source has no name to carry the identity.
-    if (scope && scope !== "global" && enumName === "anonymous_enum") enumName = this.stripBlockScopes(scope)
+    if (scope && scope !== "global" && enumName === "anonymous_enum") enumName = this.qualifyLocalAggregate(scope, enumName, "anonymous_enum")
     // O1 / D5: A TAGGED FUNCTION-LOCAL ENUM IS QUALIFIED TOO, and the omission was the reason O1
     // survived #961. C keeps a block-scope TAG invisible outside its block (6.2.1p4), which is why
     // three functions in one file may each declare a DIFFERENT `enum ops` and all three be correct:
@@ -6182,7 +6269,17 @@ private isAttributeInternalCall(callNode: Node, fnNode: Node): boolean {
       const c = node.child(i)
       if (!c) continue
       if (c.id === nm.id) return nm
-      if (c.isError || c.isMissing) return null
+      // #1008: THE NAME CAN BE INSIDE AN ERROR CHILD, AND THE `name` FIELD CAN HOLD A TOKEN FROM THE
+      // REPLACEMENT LIST. `#define C991_S_empty_m {/* … */ .flags=0U, .lineNo=0U}` parses as
+      // `preproc_def( #define, ERROR( C991_S_empty_m {/* … */ ), identifier flags, preproc_arg( … ) )`
+      // -- the `name` FIELD is `flags`, a member inside the replacement list, and the directive's own
+      // name sits inside the ERROR. The old guard returned null, so the directive carried NO macro
+      // symbol: its name was invisible to every rule that keys on macro names and unresolvable at its
+      // own reads. The directive's grammar is unambiguous here -- the macro name is the FIRST
+      // identifier after `#define`, i.e. the earliest identifier that begins before the bogus name
+      // field. Measured: 1 directive in the whole sqlite population
+      // (`validation/m14/fixtures/c/fabricated-macro-name-991.c:34`), 0 in jq and redis.
+      if (c.isError || c.isMissing) return this.firstIdentifierBefore(c, nm.startIndex)
     }
     return nm
   }
@@ -7764,6 +7861,98 @@ private isAttributeInternalCall(callNode: Node, fnNode: Node): boolean {
     if (kids.length === 0) return null
     const clean = kids.find((k: Node) => !k.isError && !k.isMissing)
     return clean ?? kids[0]
+  }
+
+  /**
+   * THE DECLARATOR AN ANONYMOUS SPECIFIER DEFINES, which is the only NAME the source gives it.
+   *
+   * `static const struct { … } aFunc[] = {…};` declares a type the source never names — but it does
+   * name the OBJECT it defines (`aFunc`), and that is the only handle a reader has. Without it every
+   * anonymous aggregate inside one function shared the placeholder `anonymous_struct`, so two of them
+   * in one body produced ONE owner name holding two members of the same name in UNCONDITIONAL code —
+   * not legal C in any reading, and exactly what the lane gate's P8 convicted at the whole population
+   * (`sqlite3_geopoly_init.anonymous_struct.zName`, `Sqlitetest1_Init.anonymous_struct.zName`,
+   * `.xProc`). Naming it after the declarator makes each type unique and every step of the resulting
+   * path a real symbol — the discipline #961 applied to tags and #951 to inline members.
+   *
+   * Returns null unless the specifier IS the `type` field of a declaration/field_declaration/
+   * type_definition, so a reference to an already-named type is never renamed.
+   */
+  private aggregateDeclaratorName(specifier: Node): string | null {
+    const decl = specifier.parent
+    if (!decl) return null
+    if (decl.type !== "declaration" && decl.type !== "field_declaration" && decl.type !== "type_definition") return null
+    const typeField = decl.childForFieldName("type")
+    if (!typeField || typeField.startIndex !== specifier.startIndex) return null
+    const id = this.getIdentifierFromDeclarator(decl.childForFieldName("declarator"))
+    const text = String(id?.text ?? "").trim()
+    return text.length > 0 ? text : null
+  }
+
+  /**
+   * Qualify a FUNCTION-LOCAL aggregate: keep the pushed scope when it already names the type, and
+   * replace its trailing PLACEHOLDER with the declarator name when the source gave one.
+   */
+  private qualifyLocalAggregate(scope: string, name: string, placeholder: string): string {
+    const local = this.stripBlockScopes(scope)
+    if (!local.endsWith(`.${placeholder}`) && local !== placeholder) return local
+    const ownerPath = local === placeholder ? "" : local.slice(0, local.length - placeholder.length - 1)
+    return ownerPath ? `${ownerPath}.${name}` : name
+  }
+
+  /**
+   * Is this node inside a preprocessor ARM (`#if`/`#ifdef`/`#elif`/`#else`)? The walk stops at the
+   * enclosing body list, so an arm that wraps the WHOLE struct does not mark every member — that is
+   * the struct's own `isConditional`. This answers the per-MEMBER question.
+   */
+  private isInsidePreprocessorArm(node: Node): boolean {
+    const arms = new Set(["preproc_if", "preproc_ifdef", "preproc_elif", "preproc_else"])
+    let p = node.parent
+    while (p) {
+      if (arms.has(p.type)) return true
+      if (p.type === "field_declaration_list" || p.type === "enumerator_list" || p.type === "translation_unit") return false
+      p = p.parent
+    }
+    return false
+  }
+
+  /** The earliest `identifier` inside `node` that begins before `before`, or null. */
+  /**
+   * Is this function's NAME a macro invocation rather than a function name?
+   *
+   * The shape is exact: a `function_declarator` whose `declarator` field is a plain `identifier` and
+   * whose every parameter is a BARE TYPE (`parameter_declaration` with no `declarator` field). No C
+   * definition spells its parameters that way, so the list is the macro's argument list.
+   */
+  private isMacroComposedFunctionName(declarator: Node | null): boolean {
+    if (!declarator || declarator.type !== "function_declarator") return false
+    const nameNode = declarator.childForFieldName("declarator")
+    if (!nameNode || nameNode.type !== "identifier") return false
+    const params = declarator.childForFieldName("parameters")
+    if (!params) return false
+    let sawParameter = false
+    for (let i = 0; i < params.namedChildCount; i++) {
+      const p = params.namedChild(i)
+      if (!p || p.type !== "parameter_declaration") continue
+      // `(void)` is not an argument list: `static int gethex_params(void)` is a real function whose
+      // only “parameter” is the type void, and treating it as a macro argument exempted a fixture's
+      // genuine arm-scoped enum from the P8 property (caught by the lane gate reporting the exemption).
+      if (p.text.trim() === "void") continue
+      sawParameter = true
+      if (p.childForFieldName("declarator")) return false
+    }
+    return sawParameter
+  }
+
+  private firstIdentifierBefore(node: Node, before: number): Node | null {
+    let best: Node | null = null
+    const stack: Node[] = [node]
+    while (stack.length > 0) {
+      const n = stack.pop()!
+      if (n.type === "identifier" && n.startIndex < before && (!best || n.startIndex < best.startIndex)) best = n
+      for (const c of n.namedChildren ?? []) if (c) stack.push(c)
+    }
+    return best
   }
 
   private getIdentifierFromDeclarator(node: Node | null): Node | null {

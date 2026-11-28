@@ -86,7 +86,7 @@
     },
     {
       "type": "contains",
-      "from": "local_union_and_enum.anonymous_union",
+      "from": "local_union_and_enum.value",
       "target": "as_int",
       "note": "#961: a local UNION, qualified the same way. The source says `union { int as_int; float as_float; } value;` -- an ANONYMOUS union held by a named local variable, so there is no source name to carry the identity and the qualifier is what supplies it. The first draft of this wave fixed struct and enum and missed union, leaving this arm published as the placeholder `anonymous_union`; this row is named per-arm precisely so a two-thirds ruling fails here instead of shipping."
     }

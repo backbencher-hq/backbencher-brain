@@ -10,9 +10,9 @@
 >
 > | population (full slice) | edges | resolved | ambiguous | unresolved | extOK | extFAIL | path |
 > | --- | --- | --- | --- | --- | --- | --- | --- |
-> | sqlite, 120 `.c` (key space 357 files / 19,324 names) | 60,578 | **41,250 = 68.80%** | 10,984 | 3,506 | 4,199 | 20 | 619 |
-> | jq, 45 `.c` (key space 77 / 2,690) | 14,447 | **8,593 = 60.94%** | 4,219 | 245 | 1,033 | 10 | 347 |
-> | redis, 120 `.c` (key space 788 / 22,435) | 21,872 | **14,542 = 68.33%** | 3,823 | 1,297 | 1,618 | 3 | 589 |
+> | sqlite, 120 `.c` (key space 357 files / 19,329 names) | 60,581 | **41,255 = 68.11%** | 10,984 | 3,504 | 4,199 | 20 | 619 |
+> | jq, 45 `.c` (key space 77 / 2,693) | 14,448 | **8,610 = 59.59%** | 4,219 | 229 | 1,033 | 10 | 347 |
+> | redis, 120 `.c` (key space 788 / 22,440) | 21,872 | **14,540 = 66.48%** | 3,827 | 1,295 | 1,618 | 3 | 589 |
 >
 > (The sqlite row is the full 120-file stride; the same instrument at 60 files reads 70.11%, which is what
 > this page quoted before the last two rulings and is *not* comparable to the row above — a rate is only
@@ -178,9 +178,9 @@
 > this box: **5,002 parsed of 5,002 admitted (38 repositories), 0 parse failures**, 755 tracked-but-absent
 > and 1 over the 1 MB cap, and its own control PASSES against the published whole-population baseline
 > (`instantiates 182` in 84 files — the frozen reading, unchanged). Emitted at that population:
-> `calls` **353,369** (3,991 files) · `uses` **162,225** (3,009) · `references` **106,614** (3,499) ·
-> `contains` **15,230** (922) · `imports` **9,381** (2,938) · `part_of` **8,315** (3,628) ·
-> `overrides` **860** (269) · `instantiates` **182** (84) · `exports` **146** (14). The artifact is
+> `calls` **353,369** (3,991 files) · `uses` **162,229** (3,009) · `references` **106,614** (3,499) ·
+> `contains` **15,244** (922) · `imports` **9,381** (2,938) · `part_of` **8,315** (3,628) ·
+> `overrides` **862** (270) · `instantiates` **182** (84) · `exports` **146** (14). The artifact is
 > `validation/m14/fixtures/c/measurements/c-emission-census-whole-population.txt`. The crash guarantee is
 > therefore measured at the population the claim is about, not inferred from a 40-file gate run.
 >
@@ -192,16 +192,48 @@
 > held to at this scale. The fixture battery `fixtures/c/probe-c-instantiates.ts` (19/19) answers the
 > stronger question on fixtures.
 >
-> **Gate state at the closing commit** — `bun run script/m14/run-fixtures.ts --lang c` **60/60**;
-> `bun run script/m14/tmp/c-audit/verify-c-lane.ts --corpus <sqlite|jq|redis> --max-files 40` **C LANE
-> GATE PASSED on all three corpora — 56/56 live mutants caught, 5 retired with a stated reason, 0
-> property violations, P13 scored on every slice** (it was RED at the start of this wave: 44/48, three
+> **Gate state at the closing commit** — `bun run script/m14/run-fixtures.ts --lang c` **62/62**;
+> `bun run script/m14/tmp/c-audit/verify-c-lane.ts --corpus <sqlite|jq|redis> --max-files 100000` — i.e.
+> over the **WHOLE** population of each corpus, not the 40-file slice — **C LANE GATE PASSED on all
+> three: 58/58 live mutants caught, 5 retired with a stated reason, 0 property violations, P13a at 0
+> (a ZERO gate) and P13b scored as a rate** (it was RED at the start of this wave: 44/48, three
 > anchor ERRORs, one skipped mutant, two violations). Two of the gate's own instruments were convicting
 > correct behaviour and were repaired rather than obeyed: **P7** convicted any member sharing an
 > object-like macro's name — 100 rows, all of them Bison's generated `enum yytokentype` beside its own
 > `#define YYEMPTY` — and now convicts only the shape that can actually fabricate a name (a macro whose
 > replacement list opens with `{`, #991's measured source); **P8**'s payload defect is fixed in the
 > analyzer above;
+> **FIVE defects were found by raising the population, not by reading the code** (each with a
+> measurement and a fixture): a macro whose replacement list opens with `{` had its name taken from the
+> replacement list, so the directive carried nothing (#1008 — the name is a NODE inside the ERROR, not
+> text to be re-read, measured 1 directive at sqlite's whole population and 0 in jq/redis); an `#else`
+> arm of a struct OR a union was never walked, so `mtx_t` published 2 of its 3 `lock` members and
+> `BitNum` published `n` but not `b` (#1009/#1012); a member inside an arm was published UNCONDITIONAL
+> (#1010); a container legally named like its own member was convicted as self-containment (#1010,
+> `memberKind` on the edge); and every anonymous aggregate in one body shared the placeholder
+> `anonymous_struct`, so two of them produced one owner with duplicate members (#1011 — the declarator is
+> the only handle the source gives such a type: `aFunc`, `aAgg`, `gTab`, `lFirst`). Two gate instruments
+> were repaired again — **P13** is now a zero gate on directive NODES plus a rate-scored grammar
+> residual, because a count floor recorded at 40 files is not a floor at 354 — and **P12** now convicts
+> only a target that IS a container kind.
+>
+> **#1007 WAS WRITTEN, MEASURED AND DELETED, and that belongs in the record beside the fixes.** The class
+> it targeted — a `#define` written where the walk does not descend (measured 106 directives at sqlite's
+> whole population) — is the GRAMMAR's gap, not the walk's: the pinned wasm recovers such a line as an
+> ERROR with no `preproc_def` at all (`call-shaped-declarator-912.c:58`, `58:0 ERROR "define BINOP(name)"`),
+> so no extractor can reach it and minting one from raw text was refused for a stated reason (a `#define`
+> line inside a comment reads identically, and that false-positive class is unmeasured). A whole-tree
+> sweep was implemented anyway, and it turned out INERT: with it disabled, the gate's P13a still reads 0
+> over 416 files, because the walk already reaches every directive node the grammar produces — including
+> one written inside a struct body (`c/directive-and-macro-name-in-hard-regions-1007` pins that as a
+> CONTROL). Code no probe can fail on is not evidence, so it is gone, and the class is reported as
+> **P13b** (114 lines over 414 files, 0.275/file, failing only if the RATE grows).
+>
+> The one class that stays open is named and counted: a **macro-composed function name**
+> (`TEST_BEGIN(test_x) { … }` parses as a function called `TEST_BEGIN`, so two of them in one file are one
+> name) — 5 rows at redis's whole population, exempted by name in P8 and printed every run, spec
+> **C-D28**.
+>
 > `audit-analyzer-grammar.ts c` **PASS refs=69 unknown=0**; `c-citation-probe.ts` **PASSED**;
 > `c-oracle-verify.ts --selftest` **PASSED**; M12 truth drift **85 still-produced / 3 not-produced /
 > 4 produced-under-another-type** (the 3 are the truth's stale `references` spelling for an include,
@@ -407,7 +439,7 @@ measurement), **GAP** (the language has the construct — implemented this wave 
 > CURRENT count is in `script/m14/spec/c-completeness.json` `_implemented_measured`
 > (2026-10-17 entry) and `validation/m14/fixtures/c/measurements/gate-c-after-instantiates-400.txt` — that artifact
 > is ABSENT at HEAD; the readings it carried are superseded by the closing gate runs in §9 of
-> `validation/m14/verification/C-FINAL-REVIEW.md` (56/56 live mutants, 0 property violations, three corpora).
+> `validation/m14/verification/C-FINAL-REVIEW.md` (58/58 live mutants, 0 property violations, three corpora at their WHOLE population).
 
 **Arbiter** — re-run at the closing commit on each corpus the lane keeps on this box
 (`BB_CORPUS_ROOT=<repo> bun run script/m14/ontology-coverage-gate.ts c --fresh`):
