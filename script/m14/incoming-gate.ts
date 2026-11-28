@@ -1280,6 +1280,12 @@ async function measure(lang: string, ext: string, maxFiles: number, useIndex: bo
    * themselves published. Compact on purpose (two short strings per declaration), and only the
    * project scope keeps it — the pooled scope is a diagnostic. */
   const projectDeclFacts = new Map<string, Map<string, { kind: string; qual: string }[]>>()
+  /** lowercased qualifiedName -> declarations. THE PHP IDENTITY CHANNEL: the analyzer publishes metadata.targetIdentity (already lowercased) and production binds heritage/type rows by it; the name model cannot see that pass. */
+  const projectQualLower = new Map<string, Map<string, number>>()
+  /** lowercased qualifiedName -> the KINDS declared under it, so the identity channel applies the
+   *  same kind test production does (class for instantiates, interface for implements, trait for
+   *  mixes_in). */
+  const projectQualKinds = new Map<string, Map<string, Set<string>>>()
   const rows = new Map<Type, Row>()
   // FALLBACK ROWS, counted separately and NEVER folded into the columns above.
   //
@@ -1386,6 +1392,10 @@ async function measure(lang: string, ext: string, maxFiles: number, useIndex: bo
      * project-scoped rule and classifying it during the walk would measure a half-built key space.
      */
     owner: string | null
+    /** canonical target identity the analyzer published (metadata.targetIdentity), lowercased by
+     *  the analyzer. Production's reconcilePhpTypeTargets binds by it; this model did not, so a
+     *  heritage row whose LEAF is shared read ambiguous here and resolved there. */
+    identity: string | null
     /** the marker-set signature, interned in `row.marks` at push time so the diagnostic and
      *  the classification cannot disagree about which marker set an edge belongs to */
     sig: string
@@ -1528,12 +1538,16 @@ async function measure(lang: string, ext: string, maxFiles: number, useIndex: bo
     if (!pBindQual) projectBindQual.set(repo, (pBindQual = new Map()))
     let pDeclFacts = projectDeclFacts.get(repo)
     if (!pDeclFacts) projectDeclFacts.set(repo, (pDeclFacts = new Map()))
+    let pQualLower = projectQualLower.get(repo)
+    if (!pQualLower) projectQualLower.set(repo, (pQualLower = new Map()))
+    let pQualKinds = projectQualKinds.get(repo)
+    if (!pQualKinds) projectQualKinds.set(repo, (pQualKinds = new Map()))
     let pFold = projectFolded.get(repo)
     if (!pFold) projectFolded.set(repo, (pFold = new Map()))
     /** the same increment in both key spaces, so a symbol can never be counted in one only.
      *  ALSO records WHERE the declaration lives: the exact intent test needs (file, line), and a
      *  count cannot answer "is the declaration the edge meant in the edge's own file?". */
-    const countKey = (key: string, kind: string, file: string, line: number | null, bindingOf: string) => {
+    const countKey = (key: string, kind: string, file: string, line: number | null, bindingOf: string, countIdentityQual = true) => {
       const at = declPos.get(key)
       const pos = { file, line: line ?? -1 }
       if (!at) declPos.set(key, [pos])
@@ -1558,6 +1572,16 @@ async function measure(lang: string, ext: string, maxFiles: number, useIndex: bo
         }
       }
       if (bindingOf) {
+        // ONCE PER SYMBOL: the alias loop below re-counts a qualified spelling as another KEY, and
+        // counting the identity there too made every declaration read as two (measured: an identity
+        // with one declaration read count=2, so the `=== 1` test never fired).
+        if (countIdentityQual) {
+          const qualKey = bindingOf.toLowerCase()
+          pQualLower!.set(qualKey, (pQualLower!.get(qualKey) ?? 0) + 1)
+          let qk = pQualKinds!.get(qualKey)
+          if (!qk) pQualKinds!.set(qualKey, (qk = new Set()))
+          qk.add(kind)
+        }
         let bs = pBindSet!.get(key)
         if (!bs) pBindSet!.set(key, (bs = new Set()))
         bs.add(bindingOf)
@@ -1572,7 +1596,12 @@ async function measure(lang: string, ext: string, maxFiles: number, useIndex: bo
       const symLine = Number((s as any)?.range?.startLine ?? (s as any)?.range?.start_line ?? (s as any)?.line_start ?? (s as any)?.lineStart ?? (s as any)?.startLine ?? (s as any)?.line ?? 0) || null
       // read BEFORE the key is counted: `--binding-collapse` needs to know, per declaration, whether
       // this symbol carries a qualifiedName at all
-      const symQual = String((s as any)?.qualifiedName ?? "")
+      // THE PROJECTION'S OWN NORMALISATION, mirrored: `pool-worker.ts` stores
+      // `qualifiedName: s.qualifiedName || s.metadata?.fqn || …`, so a php class declaration reaches
+      // the STORE with its namespace FQN while the analyzer's raw symbol carries it in metadata.fqn.
+      // Reading only the raw field made this walk say "no qualified name" for every top-level php
+      // class and starved the identity channel below of the key space it matches against.
+      const symQual = String((s as any)?.qualifiedName ?? (s as any)?.metadata?.fqn ?? "")
       // A QUALIFICATION, NOT A FALLBACK. `pool-worker.ts:1228` normalises every symbol to
       // `qualifiedName: s.qualifiedName || s.metadata?.fqn || (s.scope ? `${s.scope}.${s.name}` : s.name)`
       // — so a FILE-SCOPE declaration arrives with `qualifiedName === name`, which is non-empty and
@@ -1606,7 +1635,7 @@ async function measure(lang: string, ext: string, maxFiles: number, useIndex: bo
       // which is why its json row reads 0.
       const q = symQual
       if (q.length > 0 && q !== name) {
-        countKey(q, symKind, f, symLine, q)
+        countKey(q, symKind, f, symLine, q, false)
         aliasedKeys++
       }
 
@@ -1728,11 +1757,28 @@ async function measure(lang: string, ext: string, maxFiles: number, useIndex: bo
           for (const nm of names ?? []) if (typeof nm === "string" && nm.length > 0) bindSet.add(nm)
           if (tgtItem.length > 0 && tgtItem !== "*") bindSet.add(tgtItem)
           if (aliasName) bindSet.add(aliasName)
+          // A BARE TARGET IS ITSELF A BOUND NAME. python's RELATIVE import (`from .utils import
+          // urlparse`) publishes the bare ITEM as the edge target — there is no `module:item`
+          // colon, so `tgtItem` is empty and the map held NOTHING for that specifier. Measured on
+          // the 11,489-file population: 711 files carry 2,786 unresolved rows that name a binding
+          // introduced by a relative import, and EVERY one of them sits under a specifier this map
+          // could not answer — so an `importedBinding` claim there was REFUTED rather than verified,
+          // which is the one direction (extFAIL) this programme refuses to move. The edge's own
+          // target names the local binding the import introduces, which is exactly what this map
+          // is for, so it is recorded like any other bound name.
+          //
+          // IDENTIFIER-SHAPED ONLY: a lane whose import target is a PATH (`src/a.ts`) or a
+          // `module:item` pair must not have its spelling held up as a bound name.
+          if (tgtItem.length === 0 && tgt !== "*" && tgt.length > 0 && !tgt.includes(":") && /^[A-Za-z_$][\w$]*$/.test(tgt)) {
+            bindSet.add(tgt)
+          }
         }
       }
       const edgeLine = Number((rel as any)?.line_number ?? (rel as any)?.lineNumber ?? (rel as any)?.line ?? 0) || null
       const ownerRaw = md.owner
       const owner = typeof ownerRaw === "string" && ownerRaw.length > 0 ? ownerRaw : null
+      const identityRaw = md.targetIdentity
+      const identity = typeof identityRaw === "string" && identityRaw.length > 0 ? identityRaw.toLowerCase() : null
       // THE ANALYZER's OWN TWO REASONS, VERBATIM, ON THE EDGE - the dump's eighth and ninth
       // columns. The values are CARRIED, not derived: the gate does not decide what a reason MEANS,
       // it only makes the analyzer's own reason visible to whoever has to dispose of the row. The two
@@ -1741,7 +1787,7 @@ async function measure(lang: string, ext: string, maxFiles: number, useIndex: bo
       // cannot carry both without making every reader guess which one it is holding.
       const edgeBindReason = String((rel as any)?.metadata?.bindReason ?? "")
       const edgeReasonCode = String((rel as any)?.metadata?.reasonCode ?? "")
-      pending.push({ label, tgt, claim, owner, sig, repo: repoOf(f), srcFile: f, line: edgeLine, bindReason: edgeBindReason, reasonCode: edgeReasonCode })
+      pending.push({ label, tgt, claim, owner, identity, sig, repo: repoOf(f), srcFile: f, line: edgeLine, bindReason: edgeBindReason, reasonCode: edgeReasonCode })
       continue
     }
   }
@@ -1933,6 +1979,7 @@ async function measure(lang: string, ext: string, maxFiles: number, useIndex: bo
   let joinAskedNamespace = 0
   let joinResolvedSlash = 0
   let joinResolvedNamespace = 0
+  let identityResolved = 0
   let ownerRows = 0
   let ownerResolved = 0
   let ownerDeclined = 0
@@ -2033,11 +2080,33 @@ async function measure(lang: string, ext: string, maxFiles: number, useIndex: bo
         })
       : undefined
     const qj = qualifiedJoinFor(e.repo, e.tgt, e.srcFile)
+    // THE IDENTITY CHANNEL - production's reconcilePhpTypeTargets rule, modelled: the analyzer's own
+    // canonical identity resolves the row when exactly ONE declaration answers to it. Consultable only
+    // where the metadata exists (this lane), so no other lane moves.
+    let identityVerdict: { outcome: "resolved" } | undefined
+    if (e.identity !== null && e.label !== "contains" && (projectQualLower.get(e.repo)?.get(e.identity) ?? 0) === 1) {
+      // THE KIND TEST PRODUCTION APPLIES: a class is not an interface and an interface is not a
+      // trait, so an identity naming the wrong kind does not resolve the row.
+      const kindsOfIdentity = projectQualKinds.get(e.repo)?.get(e.identity)
+      const expectedKind = e.label === "instantiates" ? "class" : e.label === "implements" ? "interface" : e.label === "mixes_in" ? "trait" : null
+      const kindOk = expectedKind === null || (kindsOfIdentity?.has(expectedKind) ?? false)
+      if (kindOk) {
+        // MOVEMENT, not membership: a row the name model already resolves is not this channel's work.
+        const byName = classifyEdge(
+          projectDecl.get(e.repo)!, projectKinds.get(e.repo)!, e.tgt, e.claim, facts, isContains,
+          ownFileDeclares, undefined, e.srcFile, qj, edgeRelFile(e.repo, e.srcFile),
+        )
+        if (byName.outcome !== "resolved") {
+          identityVerdict = { outcome: "resolved" }
+          identityResolved++
+        }
+      }
+    }
     const implClassLike = IMPLEMENTS_CLASS_LIKE && e.label === "implements" && implementsClassLike(e.repo, e.tgt)
     const pc = classifyEdge(
       projectDecl.get(e.repo)!, projectKinds.get(e.repo)!, e.tgt, e.claim, facts, isContains, ownFileDeclares,
       ownerVerdict === undefined ? undefined : { outcome: ownerVerdict.outcome }, e.srcFile,
-      qj, edgeRelFile(e.repo, e.srcFile), implClassLike, moduleVerdict,
+      qj, edgeRelFile(e.repo, e.srcFile), implClassLike, moduleVerdict ?? identityVerdict,
     )
     if (qj !== undefined) {
       if (qj.branch === "slash") joinAskedSlash++
@@ -2149,6 +2218,12 @@ async function measure(lang: string, ext: string, maxFiles: number, useIndex: bo
   // actually holds for owner-carrying rows. BOTH directions are printed, because one of them is the
   // uncomfortable one: `declined` rows are bindings the store WITHDREW, so a run where that number is
   // large is a run whose name model would have over-credited resolution.
+  if (identityResolved > 0) {
+    process.stderr.write(
+      `  identity channel (qualified identity, reconcilePhpTypeTargets modelled): ` +
+      `${identityResolved} row(s) resolved by an identity that has exactly one declaration\n`,
+    )
+  }
   if (ownerRows > 0) {
     const reasons = [...ownerReasons.entries()].sort((a, b) => b[1] - a[1]).map(([k, v]) => `${k} ${v}`).join(" · ")
     process.stderr.write(

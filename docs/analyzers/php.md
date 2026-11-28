@@ -483,10 +483,15 @@ without grepping — which is why this section states its scan rather than only 
   `sha256:bfb1c43d85952ffd` — `validation/m14/measurements/php-population.json` (regenerated
   2026-11-28; the previous arm read 6,424 of 6,780 with digest `aad2f27831987aeb`, and the corpus
   itself moved).
-- **Whole-population arm, 2026-11-28 (CURRENT)**: **354,074 edges = 138,956 resolved + 32,344
-  amb(decl) + 51,380 unresolved + 118,746 bindOK + 12,648 extOK + 0 unclassed — EXACT**;
-  clause 1 FAILS on the population bar (83,724 ambiguous/unresolved, the same bar every lane fails)
-  and clauses 2–4 pass (`validation/m14/measurements/php-gate-whole-2026-11-28.txt`, dump included).
+- **Whole-population arm, 2026-11-28 (CURRENT)**: **354,074 edges = 147,099 resolved + 24,564
+  amb(decl) + 51,017 unresolved + 118,746 bindOK + 12,648 extOK + 0 unclassed — EXACT**;
+  clause 1 FAILS on the population bar (75,581 ambiguous/unresolved, the same bar every lane fails)
+  and clauses 2–4 pass (`validation/m14/measurements/php-gate-whole-2026-11-28c.txt`). The arm now
+  MODELS the identity channel production has always run (see below): it moved **8,143** rows
+  (imports +1,652, references +1,739, instantiates +2,886, extends +1,630, implements +235,
+  mixes_in +1). Before the model existed the same population read 138,956 resolved / 32,344
+  ambiguous (`…-11-28.txt`), and quoting that number would have described an analyzer that does
+  not exist.
   The 2026-10-23 arm read **365,409 = 140,540 + 44,275 + 48,378 + 121,044 bindOK + 11,172 extOK**
   over a 6,424-file population; the corpus has since moved to 6,404 admitted files (digest above),
   so the two arms are different populations and only the current one is a claim about today; the
@@ -500,8 +505,11 @@ from the arm's record rather than linked.
   **593 (100%)**; `mixes_in` 288 / 248. The divergence from the gate's `extends` 1,193 of 3,116 is
   not an analyzer difference: `reconcilePhpTypeTargets` binds by the canonical namespace identity
   the analyzer already publishes (`metadata.targetIdentity`), and the gate's name model does not
-  model that pass. A lane that quoted the gate for `extends` would understate production by ~64
-  points; both numbers are therefore stated, each with its instrument. phpmyadmin, same arm:
+  model that pass — **until 2026-11-28, when the gate's model gained the same rule and the whole-
+  population arm moved 8,143 rows** (its `extends` reads 2,823/3,116 at whole-population scope;
+  production on phpunit reads 1,951/2,123 — different populations, same direction). The one pass
+  the gate still does not model is `reconcilePhpProjectOverrides`, which is why its `overrides`
+  row stays at 1 while production carries 593. phpmyadmin, same arm:
   `calls` 41,334 / 17,891 resolved, `uses` 80,362 / 17,614, `extends` 695 / 605, `implements` 271 /
   221, `overrides` 597 / **597**, and the receiver split — `stable-property` 5,462 rows (5,242
   resolved), `stable-local` 2,067 (1,845), `stable-parameter` 456 (364). Artifacts:
