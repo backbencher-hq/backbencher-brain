@@ -49,7 +49,7 @@ const failures: string[] = []
 async function run(flag: boolean): Promise<any[]> {
   const prev = process.env.BB_DART_CITATION
   if (flag) process.env.BB_DART_CITATION = "1"
-  else delete process.env.BB_DART_CITATION
+  else process.env.BB_DART_CITATION = "0"
   try {
     const tree = parser.parse(src)!
     const result: any = await new RealDartAnalyzer().analyze(tree.rootNode, src, "fixtures/dart/citation-claims.dart")

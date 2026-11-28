@@ -2,33 +2,126 @@
   "fixtureId": "dart/family-closure-cascades",
   "language": "dart",
   "authoredBeforeAnalyzerRun": true,
-  "rationale": "DARTD18 (OO family closure #613, surfaced by dart-http deep differential): a cascade_section carries SEVERAL invocations (`..transform(tag)..listen((){})` = one section with two selector+argument_part pairs); one calls edge per selector IMMEDIATELY followed by its own argument_part — `..stream().listen((){})..listen((){})` calls stream AND listen, and the earlier keep-the-last-only logic dropped transform/stream. DARTD19: redirecting factories (`factory Reporter() = _Reporter;`) instantiate the implementation class.",
+  "rationale": "DARTD18 (OO family closure #613, surfaced by dart-http deep differential): a cascade_section carries SEVERAL invocations (`..transform(tag)..listen((){})` = one section with two selector+argument_part pairs); one calls edge per selector IMMEDIATELY followed by its own argument_part \u2014 `..stream().listen((){})..listen((){})` calls stream AND listen, and the earlier keep-the-last-only logic dropped transform/stream. DARTD19: redirecting factories (`factory Reporter() = _Reporter;`) instantiate the implementation class.",
   "expectSymbols": [
-    { "name": "Sink", "kind": "class" },
-    { "name": "stream", "kind": "method" },
-    { "name": "onRecord", "kind": "method" },
-    { "name": "transform", "kind": "method" },
-    { "name": "listen", "kind": "method" },
-    { "name": "Reporter", "kind": "class" },
-    { "name": "_Reporter", "kind": "class" },
-    { "name": "Runner", "kind": "class" },
-    { "name": "make", "kind": "method" },
-    { "name": "wire", "kind": "method" },
-    { "name": "getterChain", "kind": "method" }
+    {
+      "name": "Sink",
+      "kind": "class"
+    },
+    {
+      "name": "stream",
+      "kind": "method"
+    },
+    {
+      "name": "onRecord",
+      "kind": "method"
+    },
+    {
+      "name": "transform",
+      "kind": "method"
+    },
+    {
+      "name": "listen",
+      "kind": "method"
+    },
+    {
+      "name": "Reporter",
+      "kind": "class"
+    },
+    {
+      "name": "_Reporter",
+      "kind": "class"
+    },
+    {
+      "name": "Runner",
+      "kind": "class"
+    },
+    {
+      "name": "make",
+      "kind": "method"
+    },
+    {
+      "name": "wire",
+      "kind": "method"
+    },
+    {
+      "name": "getterChain",
+      "kind": "method"
+    }
   ],
   "expectRelationships": [
-    { "type": "instantiates", "source": "Reporter", "target": "_Reporter" },
-    { "type": "implements", "source": "_Reporter", "target": "Reporter" },
-    { "type": "calls", "source": "make", "target": "transform" },
-    { "type": "calls", "source": "make", "target": "listen" },
-    { "type": "calls", "source": "wire", "target": "onRecord" },
-    { "type": "calls", "source": "wire", "target": "listen" },
-    { "type": "calls", "source": "getterChain", "target": "stream" },
-    { "type": "calls", "source": "getterChain", "target": "listen" },
-    { "type": "instantiates", "source": "make", "target": "Sink" }
+    {
+      "type": "instantiates",
+      "source": "Reporter",
+      "target": "_Reporter"
+    },
+    {
+      "type": "implements",
+      "source": "_Reporter",
+      "target": "Reporter"
+    },
+    {
+      "type": "calls",
+      "source": "make",
+      "target": "Sink.transform",
+      "meta.isCascade": true,
+      "meta.qualifier": "chain",
+      "note": "2026-11 cascade-receiver fix: the section's receiver is the `Sink` construction, so the member is spelled with its type instead of the bare leaf"
+    },
+    {
+      "type": "calls",
+      "source": "make",
+      "target": "Sink.listen",
+      "meta.isCascade": true,
+      "meta.qualifier": "chain",
+      "note": "same, for the second invocation in the section"
+    },
+    {
+      "type": "calls",
+      "source": "wire",
+      "target": "Sink.onRecord",
+      "meta.qualifier": "chain",
+      "note": "2026-11 method-parameter typing: `wire(Sink s)` writes the receiver's type, so the cascade member is spelled `Sink.onRecord`/`Sink.listen` instead of the bare leaf"
+    },
+    {
+      "type": "calls",
+      "source": "wire",
+      "target": "Sink.listen",
+      "meta.qualifier": "chain",
+      "note": "2026-11 method-parameter typing: `wire(Sink s)` writes the receiver's type, so the cascade member is spelled `Sink.onRecord`/`Sink.listen` instead of the bare leaf"
+    },
+    {
+      "type": "calls",
+      "source": "getterChain",
+      "target": "Sink.stream",
+      "meta.qualifier": "chain",
+      "note": "same, for the getter chain: `s..stream().listen(...)` \u2014 `s` is typed by the method parameter and the cascade's head is `Sink`"
+    },
+    {
+      "type": "calls",
+      "source": "getterChain",
+      "target": "Sink.listen",
+      "meta.qualifier": "chain",
+      "note": "same, for the getter chain: `s..stream().listen(...)` \u2014 `s` is typed by the method parameter and the cascade's head is `Sink`"
+    },
+    {
+      "type": "instantiates",
+      "source": "make",
+      "target": "Sink"
+    }
   ],
   "forbidRelationships": [
-    { "type": "calls", "source": "make", "target": "Sink", "comment": "DARTD18: the cascaded RECEIVER expression is not a callee" },
-    { "type": "calls", "source": "make", "target": "log", "comment": "DARTD18: only selectors with their own argument_part are invoked" }
+    {
+      "type": "calls",
+      "source": "make",
+      "target": "Sink",
+      "comment": "DARTD18: the cascaded RECEIVER expression is not a callee"
+    },
+    {
+      "type": "calls",
+      "source": "make",
+      "target": "log",
+      "comment": "DARTD18: only selectors with their own argument_part are invoked"
+    }
   ]
 }

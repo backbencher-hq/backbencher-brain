@@ -11300,7 +11300,13 @@ export function deriveDartEdges(root: any): { label: string; from: string; targe
     "parenthesized_pattern", "object_pattern",
   ])
   const key = (label: string, target: string) => label + ":" + target
+  // R7 MIRROR: `unknown` is the analyzer's PLACEHOLDER literal and every row
+  // carrying it is dropped post-pass (real-dart-analyzer.ts R7 filter). An oracle
+  // that still derives it charges the dropped row as MISSING — measured as the one
+  // remaining MISSING in a 25-file sample (`uses->unknown` on an enum constant).
+  // The oracle mirrors the published set, and the published set has no placeholders.
   const push = (label: string, target: string) => {
+    if (target === "unknown") return
     const k = key(label, target)
     if (!seen.has(k)) { seen.add(k); edges.push({ label, from: "(expr)", target }) }
   }
@@ -11341,6 +11347,13 @@ export function deriveDartEdges(root: any): { label: string; from: string; targe
   // extractCallRelationships setup exactly.
   const dartNamedCtors = new Set<string>()
   const dartSuperByClass = new Map<string, string>()
+  // IN-FILE ANCESTRY, for the inherited-bare-read mirror in deriveDartBareUses.
+  // The analyzer resolves an inherited read through the project index as well,
+  // and the oracle cannot: a base declared in another file is not in this tree.
+  // The in-file half is what one tree can know (the same boundary the julia
+  // instantiates oracle states), and the cross-file half stays MEASURED on the
+  // unexplained side rather than invented here.
+  const dartBasesByClass = new Map<string, string[]>()
   {
     const pre: any[] = [root]
     while (pre.length > 0) {
@@ -11512,6 +11525,47 @@ export function deriveDartEdges(root: any): { label: string; from: string; targe
     return mine < eq
   }
 
+  // RENDERS — the one label the dart lane published with NO truth of any kind.
+  // The analyzer reads a Flutter `build` method whose DECLARED return type is
+  // `Widget` and names the capitalized component its returned expression
+  // constructs; this mirror reads the same three facts from the same nodes. It is
+  // the analyzer's own rule (that is the contract: both sides agree on what the
+  // construct IS), not an independent restatement of Flutter's semantics, which is
+  // what the other `renders` lanes do too.
+  const dartRenderTarget = (expr: any): string | null => {
+    if (!expr) return null
+    let name: string | null = null
+    if (expr.type === "const_object_expression" || expr.type === "new_expression") {
+      const tn = expr.namedChildren.find((c: any) => c.type === "type_identifier" || c.type === "identifier")
+      name = tn ? tn.text : null
+    } else if (expr.type === "identifier") {
+      const sib = expr.nextNamedSibling
+      name = sib && sib.type === "selector" ? expr.text : null
+    }
+    if (!name || !isCapitalized(name)) return null
+    return name
+  }
+  const pushDartRenders = (classNode: any, className: string): void => {
+    const body = classNode.childForFieldName?.("body")
+    if (!body) return
+    for (const member of body.namedChildren ?? []) {
+      if (!member || member.type !== "method_signature") continue
+      const fsig = member.namedChildren.find((c: any) => c && c.type === "function_signature")
+      if (!fsig) continue
+      if (fsig.childForFieldName?.("name")?.text !== "build") continue
+      const first = fsig.namedChild(0)
+      const declared = first && (first.type === "type_identifier" || first.type === "type") ? first.text : ""
+      if (declared !== "Widget") continue
+      let fb: any = member.nextNamedSibling
+      while (fb && fb.type !== "function_body" && fb.type !== "method_signature") fb = fb.nextNamedSibling
+      if (!fb || fb.type !== "function_body") continue
+      const block = fb.namedChildren.find((c: any) => c && c.type === "block")
+      const ret = (block ?? fb).namedChildren.find((c: any) => c && c.type === "return_statement")
+      const expr = ret ? ret.namedChild(0) : (fb.namedChildren.find((c: any) => c && c.type !== "comment") ?? null)
+      const target = dartRenderTarget(expr)
+      if (target) push("renders", target)
+    }
+  }
   const stack: any[] = [root]
   while (stack.length > 0) {
     const n = stack.pop()!
@@ -11525,6 +11579,7 @@ export function deriveDartEdges(root: any): { label: string; from: string; targe
       const nm = n.childForFieldName?.("name")?.text ||
         (t === "mixin_declaration" ? n.namedChildren.find((c: any) => c.type === "identifier")?.text : undefined)
       if (nm) {
+        if (t === "class_definition") pushDartRenders(n, nm)
         // DARTD14 mirror: mixin on-base is a DIRECT type_identifier child
         // (mixin_declaration > [mixin, identifier, type_identifier, ...]) —
         // never a superclass child, so the branch below never sees it.
@@ -11542,9 +11597,13 @@ export function deriveDartEdges(root: any): { label: string; from: string; targe
           // DAD1 mirror: resolved base = first raw name NOT followed by `.`
           // (alias prefix). `extends _i1.SmartFake` resolves to SmartFake,
           // not the alias. Mixins (with-clause) handled below as uses.
-          for (const base of resolvedRawNames(sup)) {
-            push("extends", base)
-            break
+          {
+            const resolved = resolvedRawNames(sup)
+            if (nm) dartBasesByClass.set(nm, [...resolved])
+            for (const base of resolved) {
+              push("extends", base)
+              break
+            }
           }
           // mixins under superclass (extends A with M) — DT-B resolved. CANONICAL RELABEL
           // 2026-10-18: a `with` clause COMPOSES a mixin into the supertype chain; the analyzer
@@ -11558,7 +11617,11 @@ export function deriveDartEdges(root: any): { label: string; from: string; targe
         // interfaces — DAD2 mirror: resolved names only (alias prefixes
         // dropped, generic args excluded).
         const ifc = n.namedChildren.find((c: any) => c.type === "interfaces")
-        if (ifc) for (const m of resolvedRawNames(ifc)) push("implements", m)
+        if (ifc) {
+          const impls = resolvedRawNames(ifc)
+          if (nm) dartBasesByClass.set(nm, [...(dartBasesByClass.get(nm) ?? []), ...impls])
+          for (const m of impls) push("implements", m)
+        }
       }
     }
     // DARTD15 mirror: enhanced enums carry implements/with heritage like
@@ -11571,6 +11634,20 @@ export function deriveDartEdges(root: any): { label: string; from: string; targe
         const mx = n.namedChildren.find((c: any) => c.type === "mixins")
         if (mx) for (const m of resolvedRawNames(mx)) push("mixes_in", m)
       }
+    }
+    // SUPER PARAMETERS (`Child(super.x)`) construct the superclass implicitly — the same
+    // fact as the explicit `: super(1)` initializer, which the analyzer publishes. Before
+    // this mirror the restored rows had no truth (they would have read as fabricated).
+    if (t === "super_formal_parameter") {
+      let own: any = n.parent
+      let g = 0
+      while (own && g++ < 10) {
+        if (own.type === "class_definition") break
+        own = own.parent
+      }
+      const onm = own && own.type === "class_definition" ? own.childForFieldName?.("name")?.text : null
+      const base = onm ? dartSuperByClass.get(onm) : null
+      if (base) push("instantiates", base)
     }
     if (t === "constructor_invocation" || t === "new_expression" || t === "const_object_expression") {
       const tn = n.namedChildren.find((c: any) => c.type === "type_identifier")
@@ -11625,6 +11702,141 @@ export function deriveDartEdges(root: any): { label: string; from: string; targe
         push("uses", member.text)
       }
     }
+    // SUPER MEMBER READS/CALLS — the shape the analyzer's read arm MISSED for two
+    // months. `super.count` does not wrap its member in a `selector`: it is
+    // `(super)(unconditional_assignable_selector identifier)`, so every rule keyed on
+    // `selector` never saw it. The analyzer now admits BOTH assignable-selector node
+    // types when the previous named sibling is `super`; this is the mirror, and
+    // without it every restored row reads as UNEXPLAINED (the analyzer edge has no
+    // truth row to match). A plain `super.zero = 5` is a WRITE and stays silent;
+    // compound `super.marks += 1` reads, and dartLhsWrite already distinguishes
+    // exactly those two.
+    if (t === "unconditional_assignable_selector" || t === "conditional_assignable_selector") {
+      const prev = n.previousNamedSibling
+      if (prev && prev.type === "super") {
+        const id = n.namedChildren.find((c: any) => c.type === "identifier")
+        if (id && !DART_BUILTINS.has(id.text)) {
+          const next = n.nextNamedSibling
+          const invoked = !!next && next.type === "selector" &&
+            next.namedChildren.some((c: any) => c.type === "argument_part")
+          if (invoked) push("calls", id.text)
+          else if (!dartLhsWrite(n)) push("uses", id.text)
+        }
+      }
+    }
+    // DOT-SHORTHAND (`Color c = .red;`, `Box b = .fromRGB(...)`, `.make()`).
+    // The grammar emits `dot_shorthand` and the analyzer had ZERO references to it,
+    // so the whole construct was unread. The mirror derives the target from the
+    // CONTEXT the analyzer reads (the declaration's type annotation, or a collection
+    // literal's own type argument) because the member name alone does not say which
+    // type owns it. A shorthand with NO derivable context stays untruthed: the
+    // analyzer publishes nothing there, and a truth row for a context the analyzer
+    // cannot see would be a MISSING charged to the analyzer rather than the oracle.
+    // The invoked/read split follows the analyzer: a named CONSTRUCTOR of the
+    // context type is a construction, anything else invoked is a call, and an
+    // uninvoked shorthand is a read.
+    if (t === "dot_shorthand") {
+      const id = n.namedChildren.find((c: any) => c.type === "identifier")
+      const member = id ? id.text : ""
+      const next = n.nextNamedSibling
+      const invoked = !!next && next.type === "selector" &&
+        next.namedChildren.some((c: any) => c.type === "argument_part")
+      if (member === "") {
+        // The pinned grammar's GENERIC-HEAD RECOVERY: `Foo<int>.new()` reduces to
+        // `relational_expression … dot_shorthand selector(argument_part)`, with the
+        // head left behind as an identifier two nodes back. The analyzer recovers the
+        // head from that shape; the mirror walks back for the nearest capitalized
+        // identifier, which is the same fact.
+        let sib: any = n.previousNamedSibling
+        while (sib) {
+          if ((sib.type === "identifier" || sib.type === "type_identifier") && isCapitalized(sib.text)) {
+            push("instantiates", sib.text)
+            break
+          }
+          sib = sib.previousNamedSibling
+        }
+      } else {
+        let ctx: string | null = null
+        let up: any = n.parent
+        let g = 0
+        while (up && g++ < 8) {
+          if (up.type === "initialized_variable_definition" || up.type === "variable_declaration" ||
+              up.type === "field_initializer" || up.type === "method_signature") {
+            const tid = up.namedChildren?.find?.((c: any) => c.type === "type_identifier")
+            if (tid) { ctx = tid.text; break }
+          }
+          up = up.parent
+        }
+        if (!ctx) {
+          // a collection literal's OWN type argument: `<Color>[.red]`
+          let q: any = n.parent
+          let qg = 0
+          while (q && qg++ < 5) {
+            const ta = q.namedChildren?.find?.((c: any) => c.type === "type_arguments")
+            const tid = ta && ta.namedChildren.find((c: any) => c.type === "type_identifier")
+            if (tid) { ctx = tid.text; break }
+            q = q.parent
+          }
+        }
+        if (!ctx) {
+          // THE GENERIC-HEAD RECOVERY, WITH A MEMBER: `BlocProvider<ENSCubit>.value(…)`
+          // reduces to `relational_expression … dot_shorthand(value) selector(args)` —
+          // the same recovery shape as `Foo<int>.new()`, but carrying a member name. The
+          // analyzer recovers the head from the preceding capitalized identifier and
+          // publishes `calls BlocProvider.value`; measured here as the only unexplained
+          // `calls` rows in a 25-file sample (BlocProvider.value, RepositoryProvider.value,
+          // Future.delayed). The member alone is not the fact — the RECEIVER is — so the
+          // recovered head qualifies it, exactly as the analyzer spells it.
+          let sib: any = n.previousNamedSibling
+          while (sib) {
+            if ((sib.type === "identifier" || sib.type === "type_identifier") && isCapitalized(sib.text)) {
+              ctx = sib.text
+              break
+            }
+            sib = sib.previousNamedSibling
+          }
+          // The generic head is often one level UP, not beside: the recovery wraps it in
+          // a nested `relational_expression` (`(BlocProvider < ENSCubit) < dot_shorthand`),
+          // so the identifier is a sibling of the OPERATOR, not of the shorthand. Walk the
+          // ancestors and take the nearest capitalized name declared before the shorthand
+          // in source order; stop at the construct that owns the whole expression.
+          let up2: any = n.parent
+          let ug = 0
+          while (!ctx && up2 && ug++ < 6) {
+            const st2: any[] = []
+            for (let k = up2.namedChildCount - 1; k >= 0; k--) {
+              const s2 = up2.namedChild(k)
+              if (s2) st2.push(s2)
+            }
+            while (st2.length > 0) {
+              const s2 = st2.pop()!
+              if (s2.endIndex > n.startIndex) continue
+              if ((s2.type === "identifier" || s2.type === "type_identifier") && isCapitalized(s2.text)) {
+                ctx = s2.text
+                break
+              }
+              for (let k = s2.namedChildCount - 1; k >= 0; k--) {
+                const c2 = s2.namedChild(k)
+                if (c2) st2.push(c2)
+              }
+            }
+            if (ctx) break
+            if (up2.type === "initialized_variable_definition" || up2.type === "variable_declaration" ||
+                up2.type === "function_body" || up2.type === "block") break
+            up2 = up2.parent
+          }
+        }
+        if (ctx) {
+          if (invoked) {
+            if (member === "new") push("instantiates", ctx)
+            else if (dartNamedCtors.has(`${ctx}.${member}`)) push("instantiates", ctx)
+            else push("calls", `${ctx}.${member}`)
+          } else {
+            push("uses", `${ctx}.${member}`)
+          }
+        }
+      }
+    }
     if (t === "selector") {
       const hasArgs = n.namedChildren.some((c: any) => c.type === "argument_part")
       if (hasArgs) {
@@ -11653,6 +11865,11 @@ export function deriveDartEdges(root: any): { label: string; from: string; targe
           const before = links.length > 1 ? links[links.length - 2] : headText
           if (DART_BUILTINS.has(method)) {
             // filtered
+          } else if (method === "new") {
+            // `Foo.new()` / `Foo<int>.new()`: `new` is the RESERVED spelling of the
+            // unnamed constructor, so the row names the CLASS, never the member.
+            const head = before !== null ? before : headText
+            if (head !== null && isCapitalized(head)) push("instantiates", head)
           } else if (
             links.length === 1 && isCapitalized(method) && headText !== null &&
             !isCapitalized(headText) && head !== null &&
@@ -11677,7 +11894,11 @@ export function deriveDartEdges(root: any): { label: string; from: string; targe
           if (!nextIsArgs && !dartLhsWrite(n)) {
             const head = n.previousNamedSibling
             const headText = dartHeadText(head)
-            if (headText !== null && isCapitalized(headText) && dartNamedCtors.has(`${headText}.${member}`)) {
+            if (member === "new" && headText !== null && isCapitalized(headText)) {
+              // `final f = Foo.new;` — a constructor TEAR-OFF. The analyzer publishes
+              // the construction (`instantiates Foo`, `isTearOff`), never `uses new`.
+              push("instantiates", headText)
+            } else if (headText !== null && isCapitalized(headText) && dartNamedCtors.has(`${headText}.${member}`)) {
               push("instantiates", headText)
             } else {
               push("uses", member)
@@ -11827,6 +12048,55 @@ export function deriveDartBareUses(root: any, symbols: any[] = []): { label: str
     if (!set) { set = new Set<string>(); membersByOwner.set(s.ownerName, set) }
     set.add(s.name)
   }
+  // IN-FILE ANCESTRY for inherited bare reads: `class Child extends Base { run() => count; }`
+  // reads `count` from Base, and the analyzer emits `uses Base.count`. The oracle's
+  // member inventory used to be the OWNER's own members only, so the new row had no
+  // truth and read as fabricated. Only the IN-FILE half is derivable from one tree:
+  // a base declared in another file needs the project index and stays outside this
+  // oracle (declared, not guessed).
+  const basesByOwner = new Map<string, string[]>()
+  {
+    const w: any[] = [root]
+    while (w.length > 0) {
+      const c = w.pop()!
+      if (c.type === "class_definition" || c.type === "mixin_declaration") {
+        const nm = c.type === "class_definition"
+          ? c.childForFieldName?.("name")?.text
+          : c.namedChildren.find((x: any) => x.type === "identifier")?.text
+        if (nm) {
+          const bases: string[] = []
+          for (const clause of ["superclass", "interfaces", "mixins"]) {
+            const cl = c.namedChildren.find((x: any) => x.type === clause)
+            if (!cl) continue
+            for (let k = 0; k < cl.namedChildCount; k++) {
+              const y = cl.namedChild(k)
+              if (y && y.type === "type_identifier") bases.push(y.text)
+            }
+          }
+          // A MIXIN'S `on` CLAUSE IS A MEMBER-RESOLUTION BOUND (not an inheritance edge):
+          // inside `mixin M on Api` the body can read Api's members, and the analyzer
+          // publishes `Api.member`. The truth must know the same base or the restored read
+          // reads as fabricated. Only direct type_identifier children are the clause.
+          if (c.type === "mixin_declaration") {
+            for (const y of c.namedChildren ?? []) {
+              if (y && y.type === "type_identifier") bases.push(y.text)
+            }
+          }
+          if (bases.length > 0) basesByOwner.set(nm, bases)
+        }
+      }
+      for (let k = c.namedChildCount - 1; k >= 0; k--) { const ch = c.namedChild(k); if (ch) w.push(ch) }
+    }
+  }
+  const hasMember = (owner: string, name: string, seen: Set<string> = new Set()): boolean => {
+    if (membersByOwner.get(owner)?.has(name)) return true
+    if (seen.has(owner)) return false
+    seen.add(owner)
+    for (const b of basesByOwner.get(owner) ?? []) {
+      if (hasMember(b, name, seen)) return true
+    }
+    return false
+  }
   // DT2 mirror: file-scope values (top-level variables, constants,
   // functions, accessors) — same filter as the analyzer's topLevelValues.
   const topLevelValues = new Set<string>()
@@ -11837,6 +12107,7 @@ export function deriveDartBareUses(root: any, symbols: any[] = []): { label: str
     }
   }
   const push = (name: string): void => {
+    if (name === "unknown") return // R7 placeholder: the analyzer drops it post-pass
     const key = "uses\u0000" + name
     if (seen.has(key)) return
     seen.add(key)
@@ -12029,7 +12300,7 @@ export function deriveDartBareUses(root: any, symbols: any[] = []): { label: str
       const nx = n.nextNamedSibling
       const nextIsCall = !!nx && nx.type === "selector" && hasType(nx, "argument_part")
       const owner = enclosingClass(n)
-      const isMember = !!owner && (membersByOwner.get(owner)?.has(txt) ?? false)
+      const isMember = !!owner && hasMember(owner, txt)
       // DT2 skips: labels and control-transfer targets name, never read;
       // field-initializer targets bind; this/super are keyword receivers.
       const isLabelish = pt === "labeled_statement" || pt === "break_statement" || pt === "continue_statement"
@@ -24389,6 +24660,15 @@ async function main() {
         // tree at once, which aborts the wasm module at that size.
         dartProjectIndex = await mod.buildProjectIndexStreaming(
           path.join(ROOT, "wasm", "tree-sitter-dart.wasm"), indexFiles, mod.DART_DECLARATION_SPEC,
+          // COMPLETENESS IS STATED BY THE CALLER, AND THIS CALLER KNOWS IT. `indexFiles`
+          // is every .dart file of the corpus repository plus its dependency roots and
+          // the SDK libraries — every file the analyzer is asked about, and the files its
+          // bases are declared in. Without this flag the index is INCOMPLETE by contract,
+          // and the lane's fail-closed claims (`isExternalBase`, and the index half of
+          // the override refutation) stay shut on a run that really did look: measured
+          // here as 15 unexplained `overrides` rows, because the analyzer degraded to
+          // `baseBeyondRunScope` while the oracle read the same index as the project.
+          undefined, { complete: true },
         )
         mod.buildResolutionTables(dartProjectIndex)
         // The ORACLE is handed the same closed member sets the ANALYZER derives its
@@ -26199,6 +26479,12 @@ async function main() {
           // typescript to the references and uses sets and dart to imports/exports.
           // Neither list is a subset of the other, so both contributions are kept.
           ...(lang === "zig" ? ["calls", "uses", "references", "imports", "instantiates", "exports", "contains"] : lang === "swift" || lang === "objc" || lang === "php" || lang === "python" || lang === "c" || lang === "cpp" || lang === "rust" || lang === "erlang" || lang === "bash" || lang === "powershell" ? ["calls", "uses"] : []), ...(lang === "c" || lang === "bash" ? ["references", "imports"] : []), ...(lang === "rust" || lang === "typescript" ? ["references"] : []), ...(lang === "dart" || lang === "ruby" || lang === "javascript" || lang === "groovy" || lang === "java" || lang === "typescript" ? ["uses"] : []),          ...(lang === "dart" ? ["imports", "exports"] : []),
+          // DART `references` (final pass): the oracle at `deriveDartReferencesTruth` has been
+          // pushed since the ontology wave and the analyzer side was NEVER admitted, so the label
+          // compared nothing — the "oracle with no entry compares nothing" shape this file records.
+          // Both halves are handed the SAME visible set (`dartVisible`: in-file types plus
+          // `projectIndex.typeKinds`), which is what makes a disagreement interpretable.
+          ...(lang === "dart" ? ["references"] : []),
           // RUBY (phase-2 depth): the ten emitted labels; `implements` stays ADMITTED AS A ZERO
           // (history visible — the analyzer no longer emits it after the RUBY-D1 relabel).
           ...(lang === "ruby" ? ["mixes_in", "contains", "references", "imports", "exports"] : []),

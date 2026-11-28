@@ -35,6 +35,7 @@ import { readFileSync, writeFileSync, existsSync } from "node:fs";
 import path from "node:path";
 import { createHash } from "node:crypto";
 import { fileURLToPath } from "node:url";
+import { renderGuidanceBody } from "../../src/cli/onboard.js";
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const REPO_ROOT = path.resolve(HERE, "../..");
@@ -124,17 +125,28 @@ export function renderManualBlock(): string {
     `<!-- Do not edit by hand: change the tool surface or the renderer, then re-render. -->`,
   );
   lines.push("");
-  lines.push("# Backbencher Brain (bb)");
-  lines.push("");
-  lines.push(
-    "This repository is indexed by bb. For questions about the code, prefer these tools over",
-  );
-  lines.push(
-    "reading files one at a time: they answer from an indexed AST of symbols, relationships,",
-  );
-  lines.push(
-    "taint and embeddings, and they DECLARE what they do not know instead of guessing.",
-  );
+  // THE MANUAL IS THE PRODUCT'S OWN GUIDANCE, NOT A HAND-WRITTEN PARAPHRASE.
+  //
+  // MEASURED, and it invalidated the entire arm-C treatment. This renderer used to emit its
+  // own passive intro ("prefer these tools over reading files one at a time"). Meanwhile the
+  // product shipped src/cli/onboard.ts -- a different, also passive, catalog. So the benchmark
+  // was testing a THIRD text that no user ever receives, and the conclusion "bb is never
+  // adopted" was a conclusion about a synthetic prompt, not about the product.
+  //
+  // Two days of arm-C cells made 0 bb calls against that paraphrase. When the product's own
+  // guidance was rewritten to lead with an ACTION and map task shapes to a first call, the
+  // benchmark had no way to see it. Now it does: the manual is the product renderer's output,
+  // so a change to the shipped guidance is a change to the treatment, automatically.
+  //
+  // The tool TABLE below stays benchmark-owned, because arms need an identical, frozen surface
+  // and the product table is generated from descriptors this harness must not depend on.
+  const product = renderGuidanceBody();
+  const introEnd = product.indexOf("| Tool |");
+  const intro =
+    introEnd > 0
+      ? product.slice(0, introEnd).trimEnd()
+      : "# Backbencher Brain (bb)\n\nThis repository is indexed by bb.";
+  lines.push(...intro.split("\n"));
   lines.push("");
   lines.push(`## The ${tools.length} tools`);
   lines.push("");
