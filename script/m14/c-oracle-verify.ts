@@ -268,7 +268,7 @@ interface Cmp {
   unexplained: number
   missingSamples: string[]
   unexplainedSamples: string[]
-  /** #1011: macro redefinition rows the oracle has no model of (counted, never hidden) */
+  /** #1013: macro redefinition rows the oracle has no model of (counted, never hidden) */
   admittedMacroRedefinition?: number
 }
 const perLabel: Record<string, Cmp> = {}
@@ -305,7 +305,7 @@ for (const abs of files) {
     analyzerKeys[label].set(normTarget(String(r.target ?? r.to ?? "")), `${r.source}->${r.target}@${r.line_number ?? "?"}`)
   }
 
-  // #1011: AN `overrides` ROW FOR A MACRO REDEFINITION IS OUTSIDE WHAT THE ORACLE CAN DERIVE, AND THE
+  // #1013: AN `overrides` ROW FOR A MACRO REDEFINITION IS OUTSIDE WHAT THE ORACLE CAN DERIVE, AND THE
   // REASON IS MEASURED. Both walkers implement "#undef X, then #define X", but the analyzer pairs a
   // definition with the last definition the PARSE can see, and the oracle pairs its own scan's
   // neighbours. They diverge exactly where the intervening definition is invisible: sqlite

@@ -8,15 +8,15 @@
     "/home/sano/ishaq/bb_tests/repositories/redis/deps/jemalloc": 28,
     "/home/ishaq2321/bb_tests/repositories/jq": {
       "count": 10,
-      "files": 131
+      "files": 132
     },
     "/home/ishaq2321/bb_tests/repositories/redis": {
       "count": 45,
-      "files": 809
+      "files": 810
     },
     "/home/ishaq2321/bb_tests/repositories/sqlite": {
       "count": 114,
-      "files": 416
+      "files": 417
     }
   },
   "why_a_rate_and_not_a_count": "A count floor is only a floor for the slice size it was recorded at: this baseline was recorded at 40 files and read 5, and the same gate over sqlite's 354-file whole population read 114 with nothing regressed. Each entry therefore records {count, files} and the gate fails only when the RATE grows by more than 25%. A legacy bare number is still honoured as an absolute floor."

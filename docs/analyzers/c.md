@@ -10,9 +10,20 @@
 >
 > | population (full slice) | edges | resolved | ambiguous | unresolved | extOK | extFAIL | path |
 > | --- | --- | --- | --- | --- | --- | --- | --- |
-> | sqlite, 120 `.c` (key space 357 files / 19,329 names) | 60,581 | **41,255 = 68.10%** | 10,984 | 3,504 | 4,199 | 20 | 619 |
-> | jq, 45 `.c` (key space 77 / 2,693) | 14,448 | **8,610 = 59.59%** | 4,219 | 229 | 1,033 | 10 | 347 |
-> | redis, 120 `.c` (key space 788 / 22,440) | 21,872 | **14,540 = 66.48%** | 3,827 | 1,295 | 1,618 | 3 | 589 |
+> | sqlite, 120 `.c` (key space 357 files / 19,329 names) | 60,581 | **41,255 = 68.10% of edges** (68.80% of judged) | 10,984 | 3,504 | 4,199 | 20 | 619 |
+> | jq, 45 `.c` (key space 77 / 2,693) | 14,448 | **8,610 = 59.59% of edges** (61.06% of judged) | 4,219 | 229 | 1,033 | 10 | 347 |
+> | redis, 120 `.c` (key space 788 / 22,440) | 21,872 | **14,540 = 66.48% of edges** (68.32% of judged) | 3,827 | 1,295 | 1,618 | 3 | 589 |
+>
+> **TWO DENOMINATORS, BOTH NAMED, because the instrument prints one and the table derives the other.**
+> `68.10%` is `resolved / edges` — the two cells a reader can check by hand from the row. `68.80%` is the
+> rate the census PRINTS, `resolved / judged` where judged = edges − path (a `path` row names something in
+> the FILE space, so counting it in the denominator would charge the name space for an edge it does not
+> own). Quoting one number without its denominator is how this lane produced a 68.11 that arithmetic says
+> is 68.10 (commit `6e6c9adb9`).
+>
+> The artifacts carrying these rows are
+> `validation/m14/fixtures/c/measurements/c-resolution-census-{sqlite,jq,redis}-closing.json`
+> (`--repo=<r> --cap=<120|45|120> --json`), re-run at the tree that ships them in `913e34a68`.
 >
 > (The sqlite row is the full 120-file stride; the same instrument at 60 files reads 70.11%, which is what
 > this page quoted before the last two rulings and is *not* comparable to the row above — a rate is only
@@ -192,10 +203,10 @@
 > held to at this scale. The fixture battery `fixtures/c/probe-c-instantiates.ts` (19/19) answers the
 > stronger question on fixtures.
 >
-> **Gate state at the closing commit** — `bun run script/m14/run-fixtures.ts --lang c` **62/62**;
+> **Gate state at the closing commit** — `bun run script/m14/run-fixtures.ts --lang c` **63/63**;
 > `bun run script/m14/tmp/c-audit/verify-c-lane.ts --corpus <sqlite|jq|redis> --max-files 100000` — i.e.
 > over the **WHOLE** population of each corpus, not the 40-file slice — **C LANE GATE PASSED on all
-> three: 58/58 live mutants caught, 5 retired with a stated reason, 0 property violations, P13a at 0
+> three: 59/59 live mutants caught, 5 retired with a stated reason, 0 property violations, P13a at 0
 > (a ZERO gate) and P13b scored as a rate** (it was RED at the start of this wave: 44/48, three
 > anchor ERRORs, one skipped mutant, two violations). Two of the gate's own instruments were convicting
 > correct behaviour and were repaired rather than obeyed: **P7** convicted any member sharing an
@@ -439,7 +450,7 @@ measurement), **GAP** (the language has the construct — implemented this wave 
 > CURRENT count is in `script/m14/spec/c-completeness.json` `_implemented_measured`
 > (2026-10-17 entry) and `validation/m14/fixtures/c/measurements/gate-c-after-instantiates-400.txt` — that artifact
 > is ABSENT at HEAD; the readings it carried are superseded by the closing gate runs in §9 of
-> `validation/m14/verification/C-FINAL-REVIEW.md` (58/58 live mutants, 0 property violations, three corpora at their WHOLE population).
+> `validation/m14/verification/C-FINAL-REVIEW.md` (59/59 live mutants, 0 property violations, three corpora at their WHOLE population).
 
 **Arbiter** — re-run at the closing commit on each corpus the lane keeps on this box
 (`BB_CORPUS_ROOT=<repo> bun run script/m14/ontology-coverage-gate.ts c --fresh`):
