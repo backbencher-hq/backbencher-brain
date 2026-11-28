@@ -563,7 +563,7 @@ Closing numbers, in production's key space (artifacts under
 
 | corpus | edges | resolved | ambiguous | unresolved | extOK | extFAIL | path (resolved / external / naming nothing) |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| sqlite 120 `.c` (key space 357 / 19,329) | 60,581 | 41,255 = 68.11% | 10,984 | 3,504 | 4,199 | 20 | 619 (124 / 464 / 31) |
+| sqlite 120 `.c` (key space 357 / 19,329) | 60,581 | 41,255 = 68.10% | 10,984 | 3,504 | 4,199 | 20 | 619 (124 / 464 / 31) |
 | jq 45 `.c` (key space 77 / 2,693) | 14,448 | 8,610 = 59.59% | 4,219 | 229 | 1,033 | 10 | 347 (139 / 199 / 9) |
 | redis 120 `.c` (key space 788 / 22,440) | 21,872 | 14,540 = 66.48% | 3,827 | 1,295 | 1,618 | 3 | 589 (471 / 117 / 1) |
 
