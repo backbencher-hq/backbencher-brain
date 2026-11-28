@@ -238,13 +238,24 @@ export function measureNoise(projectDir: string): NoiseAxis[] {
     const r = callTool(projectDir, p.tool, p.args)
     const lines = r.stdout.split("\n")
     const nonEmpty = lines.filter((l) => l.trim().length > 0)
-    const blank = lines.length - nonEmpty.length
+    // A SINGLE TRAILING NEWLINE IS LINE TERMINATION, NOT NOISE.
+    //
+    // MEASURED: every tool's output ends with one "\n", so `split("\n")` yields one empty
+    // element for it. Counting that as a blank line made a 599-byte payload report 0.2% noise
+    // when the payload contained zero filler -- the metric was charging bb for ending its output
+    // with a newline. Interior blank lines (the ones that actually pad a payload) still count.
+    const blank = Math.max(0, lines.length - nonEmpty.length - (r.stdout.endsWith("\n") ? 1 : 0))
     const warnLines = nonEmpty.filter((l) => WARN_RE.test(l))
     const disclosureLines = warnLines.filter((l) => DISCLOSURE_RE.test(l)).length
     // Filler = warning-marked lines that disclose nothing. A disclosure is counted as signal.
     const filler = warnLines.length - disclosureLines
-    const answerBytes = nonEmpty.filter((l) => !WARN_RE.test(l)).join("\n").length
-    const disclosureBytes = warnLines.filter((l) => DISCLOSURE_RE.test(l)).join("\n").length
+    // COUNT THE LINE TEXT, NOT A REJOINED STRING. Joining the answer lines and the disclosure
+    // lines separately and adding their lengths loses one byte per junction (the newline that
+    // separates the two blocks), which showed up as a phantom 0.1% noise on bb_health. Summing
+    // the line lengths is exact and leaves no unaccounted byte.
+    const lineBytes = (ls: string[]): number => ls.reduce((n, l) => n + l.length, 0)
+    const answerBytes = lineBytes(nonEmpty.filter((l) => !WARN_RE.test(l)))
+    const disclosureBytes = lineBytes(warnLines.filter((l) => DISCLOSURE_RE.test(l)))
     const signal = answerBytes + disclosureBytes
     out.push({
       tool: p.tool,
@@ -255,7 +266,18 @@ export function measureNoise(projectDir: string): NoiseAxis[] {
       disclosureLines,
       fillerLines: filler,
       signalBytes: signal,
-      noiseRatio: Number(Math.max(0, 1 - signal / Math.max(1, r.bytes)).toFixed(3)),
+      // The denominator excludes the terminator too, so a payload with zero filler scores 0.0%.
+      // Leaving it in charged every tool ~0.1-0.2% for ending its output with a newline, which is
+      // the same mistake as counting it as a blank line -- just in the other half of the ratio.
+      // THE NUMERATOR AND DENOMINATOR MUST COUNT THE SAME THING.
+      //
+      // `signal` sums the LINE text (no newlines); the denominator was the whole payload (with
+      // newlines). So every newline in the payload read as noise -- and a 95-line payload like
+      // bb_analyze scored 4.1% while containing zero filler. The denominator is now the sum of
+      // all line text, which is the same quantity the numerator measures.
+      noiseRatio: Number(
+        Math.max(0, 1 - signal / Math.max(1, lineBytes(nonEmpty))).toFixed(3),
+      ),
       declaresLimit: LIMIT_RE.test(r.stdout),
       ok: r.ok,
     })
