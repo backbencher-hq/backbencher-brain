@@ -78,7 +78,7 @@ None.
 | Analyzer | Relationship kinds in code | Payload channels live | Claim table |
 | --- | --- | --- | --- |
 | bash | `calls uses imports exports contains references overrides part_of` | import-site: ImportInfo[] | line 75, 14 rows |
-| c | `calls uses imports exports contains references overrides instantiates part_of` | import-site: ImportInfo[] | line 777, 14 rows |
+| c | `calls uses imports exports contains references overrides instantiates part_of` | import-site: ImportInfo[] | line 809, 14 rows |
 | clean | `calls implements uses imports exports contains references overrides instantiates` | import-site: ImportInfo[], export-site: ExportInfo[] | line 555, 14 rows |
 | clojure | `calls extends implements uses imports exports contains references overrides instantiates renders` | import-site: ImportInfo[], export-site: ExportInfo[] | line 96, 12 rows |
 | cpp | `calls extends implements uses imports exports contains references overrides instantiates part_of` | import-site: ImportInfo[], export-site: ExportInfo[] | line 265, 14 rows |
