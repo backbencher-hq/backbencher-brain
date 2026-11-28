@@ -1,0 +1,138 @@
+{
+  "population": {
+    "language": "php",
+    "generated": "2026-11-28T18:20:53.277Z",
+    "rule": "THE POPULATION IS THE GIT-TRACKED SET, NOT THE DISK: `git ls-files` per git repository under the corpus root, filtered to the router's php extensions (.php .phpt) and the engine's 1 MiB FULL_AST_LIMIT cap; PATHS are every tracked match, DISTINCT FILES dedups them by realpath, ADMITTED = DISTINCT that exist on disk and are at/under the cap. A disk walk is a DIFFERENT population and its number is not comparable to this one (see --disk).",
+    "root": "/home/ishaq2321/bb_tests/repositories",
+    "extensions": [
+      ".php",
+      ".phpt"
+    ],
+    "sizeCapBytes": 1048576,
+    "corpusEntries": 199,
+    "corpusGitRepos": 199,
+    "symlinkRule": "the number of symlinked DIRECTORY entries the walk entered, counted as ENTRIES over the CORPUS ROOT (FLEET-RULINGS-2026-10-22 §1); readdirSync's Dirent.isDirectory() is false for a symlink, so the walk uses statSync",
+    "symlinkedDirsFollowed": 1,
+    "symlinkedFilesFollowed": 0,
+    "paths": 6760,
+    "distinctFiles": 6760,
+    "admitted": 6404,
+    "overCap": 0,
+    "overCapLargest": 0,
+    "trackedButAbsent": 356,
+    "realpathDuplicates": 0,
+    "arithmetic": {
+      "paths": 6760,
+      "admitted": 6404,
+      "overCap": 0,
+      "absent": 356,
+      "duplicates": 0,
+      "sum": 6760,
+      "exact": true
+    },
+    "reposCarryingAdmitted": 9,
+    "reposTrackingThisLane": 10,
+    "extSplit": {
+      ".php": {
+        "tracked": 5446,
+        "admitted": 5094,
+        "absent": 352
+      },
+      ".phpt": {
+        "tracked": 1314,
+        "admitted": 1310,
+        "absent": 4
+      }
+    },
+    "perRepo": [
+      {
+        "repo": "phpunit",
+        "symlinked": false,
+        "tracked": 4541,
+        "admitted": 4541,
+        "absent": 0,
+        "overCap": 0
+      },
+      {
+        "repo": "phpmyadmin",
+        "symlinked": false,
+        "tracked": 1232,
+        "admitted": 1232,
+        "absent": 0,
+        "overCap": 0
+      },
+      {
+        "repo": "gql-graphql-php",
+        "symlinked": false,
+        "tracked": 452,
+        "admitted": 452,
+        "absent": 0,
+        "overCap": 0
+      },
+      {
+        "repo": "slim",
+        "symlinked": false,
+        "tracked": 125,
+        "admitted": 125,
+        "absent": 0,
+        "overCap": 0
+      },
+      {
+        "repo": "pb-grpc",
+        "symlinked": false,
+        "tracked": 219,
+        "admitted": 20,
+        "absent": 199,
+        "overCap": 0
+      },
+      {
+        "repo": "cloogle.org",
+        "symlinked": false,
+        "tracked": 17,
+        "admitted": 17,
+        "absent": 0,
+        "overCap": 0
+      },
+      {
+        "repo": "nvim-treesitter",
+        "symlinked": false,
+        "tracked": 13,
+        "admitted": 13,
+        "absent": 0,
+        "overCap": 0
+      },
+      {
+        "repo": "caddy",
+        "symlinked": false,
+        "tracked": 3,
+        "admitted": 3,
+        "absent": 0,
+        "overCap": 0
+      },
+      {
+        "repo": "FSharp.Formatting",
+        "symlinked": false,
+        "tracked": 1,
+        "admitted": 1,
+        "absent": 0,
+        "overCap": 0
+      },
+      {
+        "repo": "pb-reference",
+        "symlinked": false,
+        "tracked": 157,
+        "admitted": 0,
+        "absent": 157,
+        "overCap": 0
+      }
+    ],
+    "admittedDigest": "sha256:bfb1c43d85952ffd",
+    "trackedButAbsentSample": [
+      "pb-grpc/src/php/docker/fork-support/fork.php",
+      "pb-grpc/src/php/ext/grpc/tests/grpc-basic.phpt",
+      "pb-grpc/src/php/ext/grpc/tests/grpc-default-ini.phpt",
+      "pb-grpc/src/php/ext/grpc/tests/grpc-set-ini.phpt",
+      "pb-grpc/src/php/lib/Grpc/AbstractCall.php"
+    ]
+  }
+}

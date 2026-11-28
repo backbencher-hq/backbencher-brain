@@ -1,0 +1,106 @@
+{
+  "instrument": "validation/m14/fixtures/php/production-arm.mts",
+  "repo": "phpmyadmin",
+  "measured": "2026-11-28T20:41:48.714Z",
+  "scope": "whole project index; every relationship row in the database",
+  "labels": {
+    "calls": {
+      "edges": 41334,
+      "resolved": 17891,
+      "crossFile": 14788
+    },
+    "uses": {
+      "edges": 78459,
+      "resolved": 17511,
+      "crossFile": 6860
+    },
+    "contains": {
+      "edges": 11457,
+      "resolved": 11449,
+      "crossFile": 0
+    },
+    "imports": {
+      "edges": 0,
+      "resolved": 0,
+      "crossFile": 0
+    },
+    "references": {
+      "edges": 3377,
+      "resolved": 3010,
+      "crossFile": 2920
+    },
+    "exports": {
+      "edges": 0,
+      "resolved": 0,
+      "crossFile": 0
+    },
+    "extends": {
+      "edges": 688,
+      "resolved": 603,
+      "crossFile": 603
+    },
+    "implements": {
+      "edges": 271,
+      "resolved": 221,
+      "crossFile": 221
+    },
+    "overrides": {
+      "edges": 584,
+      "resolved": 584,
+      "crossFile": 584
+    },
+    "instantiates": {
+      "edges": 4583,
+      "resolved": 3934,
+      "crossFile": 3859
+    },
+    "mixes_in": {
+      "edges": 0,
+      "resolved": 0,
+      "crossFile": 0
+    },
+    "part_of": {
+      "edges": 0,
+      "resolved": 0,
+      "crossFile": 0
+    }
+  },
+  "fileScoped": {
+    "imports": {
+      "edges": 13632,
+      "resolved": 8062
+    },
+    "exports": {
+      "edges": 157,
+      "resolved": 153
+    },
+    "part_of": {
+      "edges": 17,
+      "resolved": 4
+    }
+  },
+  "receiverEvidence": [
+    {
+      "evidence": null,
+      "n": 33349,
+      "resolved": 10440
+    },
+    {
+      "evidence": "stable-local",
+      "n": 2067,
+      "resolved": 1845
+    },
+    {
+      "evidence": "stable-parameter",
+      "n": 456,
+      "resolved": 364
+    },
+    {
+      "evidence": "stable-property",
+      "n": 5462,
+      "resolved": 5242
+    }
+  ],
+  "crossLanguageBindings": [],
+  "boundRowsWithRefusalMarker": 0
+}
