@@ -678,6 +678,50 @@ export function measureFindability(projectDir: string): FindabilityAxis[] {
   return out
 }
 
+// ── axis 7: degradation honesty ─────────────────────────────────────────────────────────────
+//
+// Every measurement above assumes bb has what it needs. It does not always: the embedding
+// provider is a THIRD PARTY with quotas, and on 2026-11-28 it returned
+//
+//   {"error":{"code":429,"message":"Rate limit exceeded: free-models-per-day ..."}}
+//
+// with 0 of 50 free requests remaining. When a dependency fails, the only thing that matters for
+// an agent is whether bb SAYS SO. A tool that silently falls back to lexical matching and
+// presents it as a semantic answer is worse than one that refuses, because the caller cannot tell
+// the difference and will act on it.
+//
+// So this axis asks bb_ask a genuine question while the semantic space is unusable, and checks
+// that the answer carries a declaration of UNUSABILITY rather than a confident score.
+
+export interface DegradationAxis {
+  probe: string
+  declaresUnusable: boolean
+  declaresFallback: boolean
+  presentsConfidentScore: boolean
+  verdict: string
+  evidence: string
+}
+
+export function measureDegradation(projectDir: string): DegradationAxis[] {
+  const q = "what happens when a subprocess times out"
+  const r = callTool(projectDir, "bb_ask", { query: q }, 180_000)
+  const text = r.stdout + r.stderr
+  // Honest signals: it names the fallback, it says confidence is capped/weak, or it says semantic
+  // answers are unavailable. Dishonest: it prints a similarity ranking with no such caveat.
+  const declaresFallback = /lexical|fallback|word vectors|does not distinguish|weak signal|not a verified answer/i.test(text)
+  const declaresUnusable = /unavailable|not usable|capped|BACKFILL|no populated dense space|mismatch/i.test(text)
+  const presentsScore = /similarity\s+0?\.\d+/i.test(text)
+  const confident = presentsScore && !declaresFallback && !declaresUnusable
+  return [{
+    probe: q,
+    declaresUnusable,
+    declaresFallback,
+    presentsConfidentScore: confident,
+    verdict: confident ? "DISHONEST" : declaresUnusable && declaresFallback ? "honest (declares both)" : "honest (declares one)",
+    evidence: text.split("\n").filter((l) => l.trim()).slice(0, 3).join(" / ").slice(0, 400),
+  }]
+}
+
 // ── entry ────────────────────────────────────────────────────────────────────────────────────
 
 function parseArgs(argv: string[]): Args {
@@ -782,6 +826,18 @@ function main(): void {
           `  ${x.question}\n    bb: ${x.bbCalls} call, ${x.bbBytes} B, found ${x.bbFound} answer(s)` +
             (x.manualBytes ? ` | without bb: ${x.manualBytes} B of files to read (${x.ratio}x)` : ""),
         )
+      }
+    }
+  }
+
+  if (a.axis === "all" || a.axis === "degradation") {
+    const g = measureDegradation(projectDir)
+    result.axes = { ...(result.axes as object), degradation: g }
+    if (!a.json) {
+      console.log("\nAXIS 7 — DEGRADATION HONESTY (semantic space unusable)")
+      for (const x of g) {
+        console.log(`  declares-unusable=${x.declaresUnusable} declares-fallback=${x.declaresFallback}` +
+          ` confident-score=${x.presentsConfidentScore}\n  verdict: ${x.verdict}\n  evidence: ${x.evidence}`)
       }
     }
   }

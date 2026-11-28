@@ -33,6 +33,7 @@ relationships, indexed locally in 65s.
 | 4 | **Token efficiency** | **1,211× – 2,290×** smaller than reading files | large |
 | 5 | **Freshness honesty** | **3 / 3** in census mode; default sample can miss an edit | honest, with a caveat |
 | 6 | **Findability** | reverse-dependency answered in **1 call**, 8 dependents | structural |
+| 7 | **Degradation honesty** | declares unusable **and** fallback; no confident score | honest |
 
 ---
 
@@ -176,12 +177,49 @@ the numbers above more than the arm comparisons.
 looked like a verdict on the product.** Each was caught by reading the actual payload instead of
 trusting the score. That is now the rule here.
 
+## 7. Degradation honesty — declares both, on an external failure
+
+The axes above assume bb has what it needs. It does not always: the embedding provider is a third
+party with a quota, and on 2026-11-28 it answered
+
+```json
+{"error":{"code":429,"message":"Rate limit exceeded: free-models-per-day ..."}}
+```
+
+with **0 of 50** free requests remaining. The question that matters for an agent is not whether
+the quota ran out (that is OpenRouter's business) but whether bb **says so**. A tool that silently
+falls back to lexical matching and presents it as a semantic answer is worse than one that
+refuses, because the caller cannot tell the difference and will act on it.
+
+Asked a real question while the semantic space was unusable, `bb_ask` opened with **two**
+declarations:
+
+> *"semantic embeddings are unavailable or insufficient for this query (coverage too low), so the
+> matches below are lexical, not semantic — I cannot confidently answer this from embeddings."*
+
+> *"these came from a KEYWORD match on 2 of 4 words (subprocess, out) of your query, not from
+> understanding it. The result does not mention happens, times at all, so the code you asked
+> about may be …"*
+
+| check | result |
+|---|---|
+| declares the semantic space unavailable | ✅ |
+| declares the lexical fallback | ✅ |
+| presents a confident score without a caveat | ❌ **no** |
+
+**This is why `bb_ask` is not scored as an accuracy axis on this page.** Measuring its ranking
+here would measure OpenRouter's quota, not the tool. What can be measured — and passes — is that
+the failure is visible to the caller.
+
+---
+
 ## What this page does NOT measure
 
 - **Whether an agent does better with bb.** That is Track A; it needs a model and is noisy.
 - **End-to-end wall clock.** Two runs of an identical prompt differed by 2.3× in tokens, which
   swamps any timing effect at achievable n.
-- **Semantic quality.** `bb_ask` is not measured here: on this index the embedding space is
-  **45.4% covered and declared BACKFILL PENDING**, so semantic answers are declared unavailable
-  rather than silently falling back. Measuring it would measure the backfill, not the tool.
+- **Semantic ranking quality.** `bb_ask` is not scored for accuracy here: the embedding provider
+  is **rate-limited at 0 of 50 free requests/day**, so the semantic space is unusable and every
+  answer falls back to lexical with a declaration (§7). Scoring the ranking would score the
+  provider. Its *declaration* of that state is measured, and passes.
 - **Languages other than JavaScript/TypeScript.** One repository, one language family.
