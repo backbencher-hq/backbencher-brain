@@ -3,13 +3,50 @@
   "language": "php",
   "authoredBeforeAnalyzerRun": true,
   "expectNoParseErrors": true,
-  "rationale": "Stable single-class parameters infer declaration owners. Reassignment, multiple types, reference parameters, and unknown argument escapes refuse owner inference. Native and worker verification lives in verify-php-parameter-receivers.mts.",
+  "rationale": "Stable single-class parameters infer declaration owners. Reassignment, multiple types, reference parameters, and unknown argument escapes refuse owner inference. Native and worker verification lives in verify-php-parameter-receivers.mts.\n\nUPDATED 2026-11-28: `reassigned` moved from owner-null to owner Other. The parameter reader refuses a reassigned parameter (rightly — its entry type no longer holds), and the LOCAL reader now recovers the type the body writes: one binding, `$value = new Other()`, before the call. The other negative rows (union type, escaping argument, by-reference) still decline, and they are the ones that make a guess unsafe.",
   "expectRelationships": [
-    {"source":"stable","type":"calls","target":"run","meta.ownerIdentity":"parameters\\service","meta.receiverTypeEvidence":"stable-parameter","meta.evidenceClass":"inferred"},
-    {"source":"optional","type":"calls","target":"run","meta.ownerIdentity":"parameters\\service","meta.receiverTypeEvidence":"stable-parameter"},
-    {"source":"reassigned","type":"calls","target":"run","meta.ownerIdentity":null},
-    {"source":"unionType","type":"calls","target":"run","meta.ownerIdentity":null},
-    {"source":"escaping","type":"calls","target":"run","meta.ownerIdentity":null},
-    {"source":"byReference","type":"calls","target":"run","meta.ownerIdentity":null}
+    {
+      "source": "stable",
+      "type": "calls",
+      "target": "run",
+      "meta.ownerIdentity": "parameters\\service",
+      "meta.receiverTypeEvidence": "stable-parameter",
+      "meta.evidenceClass": "inferred"
+    },
+    {
+      "source": "optional",
+      "type": "calls",
+      "target": "run",
+      "meta.ownerIdentity": "parameters\\service",
+      "meta.receiverTypeEvidence": "stable-parameter"
+    },
+    {
+      "source": "reassigned",
+      "type": "calls",
+      "target": "run",
+      "meta.ownerIdentity": "parameters\\other",
+      "meta.owner": "Other",
+      "meta.receiverTypeEvidence": "stable-local",
+      "meta.evidenceClass": "inferred",
+      "comment": "SUPERSEDED BOUNDARY: this row used to expect NO owner. A parameter reassigned by ONE `$value = new Other()` is Other at the call site, and the local rule reads exactly that statement; the old expectation recorded the absence of a capability, not a language fact."
+    },
+    {
+      "source": "unionType",
+      "type": "calls",
+      "target": "run",
+      "meta.ownerIdentity": null
+    },
+    {
+      "source": "escaping",
+      "type": "calls",
+      "target": "run",
+      "meta.ownerIdentity": null
+    },
+    {
+      "source": "byReference",
+      "type": "calls",
+      "target": "run",
+      "meta.ownerIdentity": null
+    }
   ]
 }
