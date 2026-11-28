@@ -34,11 +34,30 @@
     "conditionalImports": "conservative"
   },
     "verified": {
+    "relativeImportClaimRefused": {
+      "probe": "validation/m14/fixtures/python/relative-import-binding-claim-refused.mts",
+      "checks": 3,
+      "pass": true,
+      "lever": "`importedBinding` claim for a target bound by a RELATIVE import (711 files, 3,163 unresolved rows measured to depend on it)",
+      "measuredPrice": {
+        "logs": ["validation/m14/measurements/python-gate-relative-claim-2026-11-27.log", "validation/m14/measurements/python-gate-relative-revert-2026-11-27.log"],
+        "resolved": [578077, 504786],
+        "ambiguous": [368156, 346602],
+        "unresolved": [208495, 205481],
+        "bindOK": [13046, 14767],
+        "extFAIL": 0,
+        "perLabel": {"imports": [26458, 614], "calls": [190448, 157034], "references": [26455, 17258], "exports": [2751, 1146]}
+      },
+      "whyRefused": "the claim is authoritative over the name model at the arbiter, so rows that resolved by name report bindOK instead; -73,291 resolutions for ~3,000 claims breaks the lane's `resolved must not fall` rule",
+      "revertVerified": "the revert restored the baseline EXACTLY, which is also the proof that the kept gate-side change (a bare import target is now recorded as a bound name) moves nothing on its own",
+      "admissibleWhen": "a COMPLETE project index can say which targets the name model already answers, so the claim lands only on the rows it cannot"
+    },
     "realApplicationAccuracy": {
       "instrument": "script/m14/oracles/python-truth-diff.ts",
       "targets": [
         {"dir": "wagtail/wagtail", "files": 1316, "edges": 121713, "missing": 0, "unexplained": 0, "labels": 11},
-        {"dir": "ansible/lib/ansible", "files": 590, "edges": 34097, "missing": 0, "unexplained": 0, "labels": 11}
+        {"dir": "ansible/lib/ansible", "files": 590, "edges": 34097, "missing": 0, "unexplained": 0, "labels": 11},
+        {"dir": "sqlalchemy/lib/sqlalchemy", "files": 258, "edges": 69501, "missing": 0, "unexplained": 0, "labels": 11}
       ],
       "found": "one disagreement on the first wagtail run (images/forms.py ImageInsertionForm -> get_image_formats) and the ORACLE was wrong: its class-body walk returned on every comprehension, so a call evaluated in a class-body comprehension was never derived. Fixed to walk a comprehension FOR CALLS ONLY (binders stay unclaimed, PY-D17 guard kept).",
       "whyItMatters": "the fixture corpus is 78 files written to pin rules; an instrument that agrees with the analyzer everywhere has been matched, not tested"

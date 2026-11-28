@@ -315,6 +315,38 @@ Whole-population reading (`python-gate-conditional-import-2026-11-27.log`): unre
 368,156 and **extFAIL 0** all unchanged. Every moved row left `unresolved` for a verified claim (66)
 or an honest `ext?` (13); none became ambiguous.
 
+### 3.11 The relative-import claim: implemented, measured, REFUSED — and the refusal is the finding
+
+Every claim in §3.5–§3.10 was additive: it changed a row's CLASS without taking an answer away. This
+one was not, and the difference is worth more than the rows it would have won.
+
+A target bound by a RELATIVE import (`from .utils import urlparse`) names nothing its own file
+declares, and 711 files / 3,163 unresolved rows were measured to depend on it. The `importedBinding`
+claim is the instrument built for that shape, and the gate was taught the one fact it lacked (a bare
+import target is a bound name). Implemented, then measured on the whole population:
+
+```
+resolved   578,077 -> 504,786   (-73,291)      imports resolved  26,458 -> 614
+ambiguous  368,156 -> 346,602   (-21,554)      calls resolved   190,448 -> 157,034
+unresolved 208,495 -> 205,481   ( -3,014)      references        26,455 -> 17,258
+bindOK      13,046 ->  14,767   ( +1,721)      exports            2,751 ->  1,146
+extFAIL          0 ->       0                  extOK / ext? unchanged
+```
+
+The charge is structural, not a tuning error: the arbiter reads a verified `importedBinding` claim as
+authoritative OVER the name model — correct for a claim that carries evidence — so a row that resolved
+by NAME starts reporting `bindOK` instead, and a per-file analyzer cannot know which of its rows the
+name model would have answered. **73,291 resolutions for ~3,000 claims** is refused, not narrowed.
+
+The emission was reverted and the revert verified to restore the baseline EXACTLY (1,327,920 · 578,077
+· 368,156 · 208,495 · extFAIL 0). The gate-side change was KEPT, because that same revert run is the
+proof it moves nothing on its own, and because it can only ever remove a false refutation.
+
+The refusal is pinned by a probe that asserts the claim is ABSENT where it would displace
+(`relative-import-binding-claim-refused.mts`, 3 checks, with the ordinary imported-name claim on an
+absolute import as the control). It becomes admissible the day a COMPLETE project index can say which
+targets the name model already answers — and not before.
+
 ## 4. The independent differential is clean on all eleven types
 
 `script/m14/oracles/python-truth-diff.ts` derives every label from the tree without importing the
