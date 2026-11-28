@@ -530,9 +530,18 @@ No in-tree `ruby-complexity.json` artifact exists, so no wall-clock envelope is 
 
 ## Known limitations, stated rather than implied
 
+- **Cross-language relationships are not this lane's emission.** The analyzer publishes no
+  cross-language fact; the fleet's `src/ast/cross-language-relationship-mapper.ts` recognises ruby HTTP
+  client patterns at the FLEET level (`Net::HTTP`, `HTTParty`, `Faraday`, `RestClient`, `Typhoeus`) and
+  bridges them to an endpoint declared in another language. A probe with one ruby client file and no
+  server side produced **0** relationships, which is the mapper's correct behaviour (there is nothing to
+  bridge to) and not a resolution claim — stated so a reader does not read "0 ruby cross-language edges"
+  as a defect in the analyzer.
 - **Class variables (`@@x`) and globals (`$x`) produce no `uses` edges** (RUBD3). They are file-global by
   nature; per-file emission would fabricate cross-file semantics. The count is reported in
-  `metadata.classAndGlobalVarsSkipped`.
+  `metadata.classAndGlobalVarsSkipped`. MEASURED 2026-11-28 for the reader who wants the size: 229
+  `$global` and 6 `@@class_variable` READS over the admitted population carry no edge — the `uses` label
+  here means "member read on the current object", and neither is one.
 - **`def` inside a method body declares no symbol.** `walkBody` walks nested defs' bodies for calls but
   does not declare them, because Ruby defines them when the outer method runs.
 - **A bare write target in a multiple assignment was published as a read — FIXED.** `@a, @b = 1, 2` parses
