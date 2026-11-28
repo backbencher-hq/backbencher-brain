@@ -56,7 +56,17 @@ import { LANGS, LANG_REPOS, LANG_REPOS_SECOND } from "./differential"
 
 const ROOT = path.resolve(path.dirname(process.argv[1]), "..", "..")
 const SPEC_DIR = path.join(ROOT, "script/m14/spec")
-const CORPUS_ROOT = "<corpus-root>/bb_tests/repositories"
+// THE CORPUS ROOT IS AN ENVIRONMENT FACT, NOT A LITERAL. The placeholder was
+// shipped as a constant, so every corpus walk joined a path that cannot exist and
+// every lane with a corpus read as "0 files" — the vacuous-skip shape the file's own
+// preface warns about (a lane is measured or it is refused, never silently empty).
+// `BB_CORPUS_ROOT` is the same env var the other m14 instruments read; when it is
+// unset the historical default is kept so an old invocation keeps its meaning.
+// `BB_CORPUS_ROOT` is the REPOSITORIES DIRECTORY itself, the same meaning it has in
+// `incoming-gate.ts` (`BB_CORPUS_ROOT=$PWD/.corpus`, where the corpus repositories are
+// direct children). The literal fallback is kept for an unset environment so an old
+// invocation keeps its meaning, but a literal alone made every lane skip.
+const CORPUS_ROOT = process.env.BB_CORPUS_ROOT ?? "<corpus-root>/bb_tests/repositories"
 
 // ── the allowlist, EXTRACTED and EVALUATED, never copied ─────────────────────
 function extractAllowlistExpr(src: string): string {

@@ -1,13 +1,14 @@
 // NAMESPACE CITATION CLAIMS (task-26, charter §18.19) — the shapes the claim may and may not mark.
 //
 // The analyzer claims a PLATFORM name only when the row's target is bare and its spelling is an
-// exact committed `DART_SDK_CORE` vocabulary entry, and only under `BB_DART_CITATION=1` (default
-// OFF). The claim is `metadata.languageNamespace = [name]` + `languageNamespacePolicy: strict-absent`,
+// exact committed `DART_SDK_CORE` vocabulary entry. DEFAULT ON since the final pass (`BB_DART_CITATION=0`
+// opts out); the claim is `metadata.languageNamespace = [name]` + `languageNamespacePolicy: strict-absent`,
 // which the arbiter verifies against the committed list ONLY where the run declares nothing for the
 // target (a vendored same-name declaration falls through to the name model).
 //
-// This fixture is the DEFAULT-STATE pin (flag off): every listed name below carries no claim.
-// `script/m14/dart-citation-fixtures.ts` is the flag-ON half of the same contract.
+// This fixture is the DEFAULT-STATE pin (claims present). The OPT-OUT state — byte-identical to the
+// pre-flip output beyond the claim keys — is compared structurally by
+// `script/m14/dart-citation-fixtures.ts`, which sets BB_DART_CITATION=0 for that arm.
 class Base {
   void hook() {}
 }

@@ -2,7 +2,7 @@
   "fixtureId": "dart/citation-claims",
   "language": "dart",
   "authoredBeforeAnalyzerRun": true,
-  "rationale": "The DEFAULT-STATE (flag-off) half of the citation-claim contract: `BB_DART_CITATION` is off in the committed arm, so a listed bare name must carry NO `languageNamespace` metadata. This is the byte-identical-off pin — the flag-ON half (claims present, policy present, unlisted/lowercase unmarked, drift assertion) lives in script/m14/dart-citation-fixtures.ts because the fixture runner cannot set a per-fixture flag. Running THIS fixture with BB_DART_CITATION=1 would fail by design: the committed arm does not set the flag.",
+  "rationale": "The DEFAULT-STATE pin for the dart:core citation claims, which are DEFAULT ON since the final pass (BB_DART_CITATION=0 opts out). A LISTED bare name carries `languageNamespace:[name]` + `languageNamespacePolicy:strict-absent` on annotation rows and on CAPITALIZED type-shaped targets; an UNLISTED name is never claimed, and a lowercase vocabulary entry (`target`) is an ordinary member name and stays unmarked. The claim is a closed, committed list (`script/m14/citations.ts`) verified by the arbiter; the whole-ProxiCall measurement before the flip moved 229,934 annotation rows + 1,571 type-shaped rows from unresolved to extOK with extFAIL/bindFAIL/causeFAIL at 0. The OPT-OUT state and the vocabulary drift assertion live in script/m14/dart-citation-fixtures.ts, because the fixture runner cannot set a per-fixture flag.",
   "expectSymbols": [
     { "name": "Base", "kind": "class" },
     { "name": "Listed", "kind": "class" },
@@ -11,11 +11,38 @@
     { "name": "lowercaseVocabMember", "kind": "function" }
   ],
   "expectRelationships": [
-    { "type": "references", "target": "override", "meta.isAnnotation": true, "meta.languageNamespace": null, "note": "LISTED annotation, flag off: the annotation reference exists and carries NO claim metadata." },
-    { "type": "references", "target": "NotListed", "meta.isAnnotation": true, "meta.languageNamespace": null, "note": "UNLISTED annotation: never claimed." },
-    { "type": "instantiates", "target": "Duration", "meta.languageNamespace": null, "note": "LISTED capitalized type use, flag off: no claim." }
+    {
+      "type": "references",
+      "target": "override",
+      "meta.isAnnotation": true,
+      "meta.languageNamespace": ["override"],
+      "meta.languageNamespacePolicy": "strict-absent",
+      "note": "LISTED annotation: the reference exists AND carries the closed-vocabulary claim"
+    },
+    {
+      "type": "references",
+      "target": "NotListed",
+      "meta.isAnnotation": true,
+      "meta.languageNamespace": null,
+      "note": "UNLISTED annotation (a project class): never claimed, even with the flag on"
+    },
+    {
+      "type": "instantiates",
+      "target": "Duration",
+      "meta.languageNamespace": ["Duration"],
+      "meta.languageNamespacePolicy": "strict-absent",
+      "note": "LISTED CAPITALIZED type-shaped target: claimed, because `Duration` cannot be a member name"
+    },
+    {
+      "type": "uses",
+      "target": "target",
+      "meta.languageNamespace": null,
+      "note": "LOWERCASE vocabulary entry: `target` is an ordinary member name and is deliberately NOT claimed; the narrowing can only remove claims"
+    }
   ],
   "forbidRelationships": [
-    { "type": "references", "target": "override", "meta.languageNamespace": ["override"], "note": "the flag-off state must not claim." }
+    { "type": "references", "target": "override", "meta.languageNamespace": null, "note": "the OPT-OUT state is not the committed one: the claim must be present by default" },
+    { "type": "uses", "target": "target", "meta.languageNamespace": ["target"], "note": "a lowercase vocabulary entry must never be claimed" },
+    { "type": "references", "target": "NotListed", "meta.languageNamespace": ["NotListed"], "note": "an unlisted annotation type must never be claimed" }
   ]
 }

@@ -173,17 +173,21 @@
     {
       "type": "calls",
       "from": "spinAll",
-      "target": "add",
+      "target": "List.add",
       "meta.isCascade": true,
+      "meta.qualifier": "chain",
       "line_number": 92,
+      "note": "2026-11 cascade-receiver fix: `xs` is a FIELD declared List, so the cascade spells the receiver's type; the selector still names line 92 (the multi-invocation fix: `..add(x)..clear()` emits BOTH)",
       "comment": "the cascade selector names `add` on 92 (the multi-invocation fix: `..add(x)..clear()` emits BOTH)"
     },
     {
       "type": "calls",
       "from": "spinAll",
-      "target": "clear",
+      "target": "List.clear",
       "meta.isCascade": true,
+      "meta.qualifier": "chain",
       "line_number": 93,
+      "note": "2026-11 cascade-receiver fix: the same field-typed receiver; the second section keeps its own line",
       "comment": "the second section's selector names `clear` on 93"
     },
     {

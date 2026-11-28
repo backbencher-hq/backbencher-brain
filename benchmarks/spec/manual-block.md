@@ -4,9 +4,27 @@
 
 # Backbencher Brain (bb)
 
-This repository is indexed by bb. For questions about the code, prefer these tools over
-reading files one at a time: they answer from an indexed AST of symbols, relationships,
-taint and embeddings, and they DECLARE what they do not know instead of guessing.
+This project is indexed by bb. For questions about the code, START with bb rather than
+grepping or reading files one at a time: the index already holds the symbols, call edges,
+taint and embeddings, and the tools declare staleness instead of guessing.
+
+## Call bb FIRST for these, not last
+
+This list is ordered by what the tools are actually good at, and the first step is a call,
+not a search of the file tree:
+
+| when the task is... | call this first |
+|---|---|
+| "where is X / what does X do" | `bb_search`, then `bb_search` mode `symbol` for the body |
+| "what breaks if I change X" | `bb_impact` |
+| "who calls X / what does X call" | `bb_graph` or `bb_analyze` mode `callers` |
+| "how does this behaviour work" | `bb_ask` |
+| "which files are involved in this change" | `bb_ask`, then `bb_impact` on the main symbol |
+| "is this symbol used anywhere" | `bb_analyze` mode `callers` |
+
+ONLY THEN fall back to grep, glob or reading whole files — for anything the index cannot
+see (new or unsaved files, runtime state, non-source artefacts) or when a bb call refused
+or returned `stale` for the thing you need. Saying you fell back is part of the answer.
 
 ## The 16 tools
 

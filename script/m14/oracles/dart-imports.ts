@@ -112,6 +112,51 @@ function firstStringLiteral(node: any): string | null {
   return null
 }
 
+/** Every URI a directive names, in written order, quotes stripped.
+ *
+ * A `configurable_uri` holds the DEFAULT specifier plus one `configuration_uri`
+ * per `if (dart.library.…)` condition, each carrying its own `uri`. The analyzer
+ * emits one edge per URI because every alternative is a real dependency for the
+ * configuration that selects it, and the truth must derive the SAME set or the
+ * alternatives surface as fabricated rows. The single-URI forms (`part`,
+ * `part of`, and an import/export with no configuration) fall back to the
+ * document-order first literal, exactly as before. ITERATIVE for the reason
+ * `firstStringLiteral` documents. */
+function directiveUris(node: any): string[] {
+  const out: string[] = []
+  const stack: any[] = [node]
+  const seenConfig = new Set<any>()
+  while (stack.length > 0) {
+    const n = stack.pop()
+    if (!n) continue
+    if (n.type === "configurable_uri") {
+      seenConfig.add(n)
+      for (const c of named(n)) {
+        if (c?.type === "uri") {
+          const s = firstStringLiteral(c)
+          if (s) out.push(s)
+          continue
+        }
+        // `if (dart.library.io) 'io.dart'` — the ALTERNATIVE specifier is a
+        // `uri` inside its `configuration_uri`, not a direct child of the
+        // configurable node. Missing this level reproduces the dropped-
+        // alternative defect inside the oracle itself.
+        if (c?.type === "configuration_uri") {
+          const inner = named(c).find((x: any) => x?.type === "uri")
+          const s = inner ? firstStringLiteral(inner) : null
+          if (s) out.push(s)
+        }
+      }
+      continue
+    }
+    const kids = named(n)
+    for (let i = kids.length - 1; i >= 0; i--) stack.push(kids[i])
+  }
+  if (seenConfig.size > 0) return out
+  const single = firstStringLiteral(node)
+  return single ? [single] : []
+}
+
 /** The file's own module name — the basename with its extension removed. */
 function moduleName(filePath: string): string {
   const base = filePath.split("/").pop() ?? filePath
@@ -300,11 +345,9 @@ export function deriveDartImportsTruth(root: any, filePath: string): TruthEdge[]
   const visit = (node: any): void => {
     if (!node) return
     if (node.type === "import_specification") {
-      const uri = firstStringLiteral(node)
-      if (uri) add("imports", resolvedOrNull(filePath, uri) ?? `${uri}:*`)
+      for (const uri of directiveUris(node)) add("imports", resolvedOrNull(filePath, uri) ?? `${uri}:*`)
     } else if (node.type === "library_export") {
-      const uri = firstStringLiteral(node)
-      if (uri) add("exports", resolvedOrNull(filePath, uri) ?? uri)
+      for (const uri of directiveUris(node)) add("exports", resolvedOrNull(filePath, uri) ?? uri)
     } else if (node.type === "part_directive" || node.type === "part_of_directive") {
       // 2026-10-18 — A PART DIRECTIVE IS NO LONGER AN IMPORT, and this truth derivation must
       // move with the analyzer in the same commit. The analyzer now publishes `part_of`

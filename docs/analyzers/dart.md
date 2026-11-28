@@ -32,16 +32,28 @@ disagree with this block, this block is the current state and the older rows are
 | typed catch clause (`on MyErr catch (e)`) | records the written exception type for every bound name, so `e.mark()` spells `MyErr.mark` instead of a bare leaf | `dart/catch-clause-types` |
 | **container element types (`List<T>` etc.) and untyped for-in** | an UNTYPED `for (e in xs)` over a container whose ELEMENT type is WRITTEN (`List<Repo> xs`) types `e` for the body — `e.load()` spells `Repo.load`, evidence class `annotation`; `dynamic` is the ABSENCE of a type and never becomes an owner | `dart/receiver-element-types` |
 | **`Map<K,V>` views (depth task-18)** | both written type arguments are read: `for (v in m.values)` types `v` from **V** (second argument), `for (k in m.keys)` from **K** (first). The pinned grammar puts the view selector as a SIBLING of the iterable identifier (`selector > unconditional_assignable_selector > identifier`), so the link is read by a subtree scan, not a direct-child field | `dart/receiver-element-types` (mapViews + pre-fix bare-leaf forbids) |
-| **namespace citation claims (task-26, flag-gated)** | `BB_DART_CITATION=1` (default OFF) adds `metadata.languageNamespace = [<name>]` + `metadata.languageNamespacePolicy = "strict-absent"` to rows whose bare target is an EXACT committed `DART_SDK_CORE` name (`script/m14/citations.ts`), for (a) annotation rows and (b) CAPITALIZED type-shaped targets only (lowercase vocabulary entries such as `target` are ordinary member names). The arbiter verifies the claim against the committed list (extOK, `verifiedBy: namespace`) and strict-absent makes it fall through where the run declares the target — never resolved, never merging into another column. Measured: proxicall +230,648 extOK / −230,648 unresolved, dart-http +356/−356, every other column and the edge count unchanged; literal vocabulary copy with a drift probe (`script/m14/dart-citation-fixtures.ts`) | `dart/citation-claims` (flag-off pin), `script/m14/dart-citation-fixtures.ts` (flag-on), `validation/m14/verification/DART-CITATION-CENSUS.md` |
+| **namespace citation claims (task-26, DEFAULT ON)** | the claims are enabled on every run since the final pass; `BB_DART_CITATION=0` OPTS OUT, and the opt-out output is byte-identical to the pre-flip output beyond the claim keys. A claimed row carries `metadata.languageNamespace = [<name>]` + `metadata.languageNamespacePolicy = "strict-absent"` when its bare target is an EXACT committed `DART_SDK_CORE` name (`script/m14/citations.ts`), for (a) annotation rows and (b) CAPITALIZED type-shaped targets only (lowercase vocabulary entries such as `target` are ordinary member names). The arbiter verifies the claim against the committed list (extOK, `verifiedBy: namespace`) and strict-absent makes it fall through where the run declares the target — never resolved, never merging into another column. Measured on the same population before/after the flip: proxicall unresolved 278,267 → 46,621, extOK 395,932, unresolved `references` 230,236 → 302, `extFAIL` 0 and every counted failure column unchanged; literal vocabulary copy with a drift probe (`script/m14/dart-citation-fixtures.ts`) | `dart/citation-claims` (default-state pin: claims PRESENT), `script/m14/dart-citation-fixtures.ts` (opt-out identity + drift + narrowing), `validation/m14/measurements/dart-citation-default-2026-11-27.json` |
+| **`super.<member>` value reads** | **`uses`** to the DECLARING base (`super.count` → `uses Base.count`, `metadata.qualifier:"inherited"`/`super`; a getter is a member like any other). `super.count` parses as `(super)(unconditional_assignable_selector identifier)` with NO `selector` wrapper, and the read arm only ran on `selector` — so the whole shape was dropped (612 occurrences / 225 proxicall files, 2,813 / 643 flutter files). A plain `super.x = v` is a WRITE and stays silent; `super.x += 1` reads. A call keeps its `selector` wrapper and was already correct | `dart/super-member-reads` |
+| **construction spellings** | `Foo.new()`, `Foo<int>.new()`, `Foo<int>.named()`, `final f = Foo.new;` → **`instantiates`** naming the CLASS; `new`/`named` never become `uses`/`calls` leaves. `Foo<int>.new()` is recovered from the grammar's `relational_expression … dot_shorthand` shape | `dart/constructor-spellings` |
+| **dot shorthand** | `Color c = .red;` → `uses Color.red`; `Box b = .fromRGB(1,2,3)` → `instantiates Box` when `Box` declares that named constructor, else `calls Box.fromRGB`; `.make()` with a static method → `calls Box.make`; switch-expression and `<Box>[.fromRGB(...)]` forms read the declared/collection type. Context comes from the declared type, a named/positional parameter type of the callee, a single-type-argument collection literal, a switch expression's declared type, or the generic-head recovery | `dart/dot-shorthands` |
+| **conditional import/export alternatives** | one `imports`/`exports` row per CONFIGURED URI: the default `uri` plus every `configuration_uri > uri` alternative, mirrored by the `dart-imports` oracle | `dart/conditional-imports` |
+| **cast- and `is`-promoted receivers** | `(api as Api).load()` and `if (api is Api) api.load()` spell `calls Api.load`; promotion is tracked per branch (then/else/`is!`/else-if/while) and stops at the branch boundary, so a read outside the test stays bare | `dart/cast-typed-receivers`, `dart/type-promotion` |
+| **inherited bare member reads** | `class Child extends Base { run() => count; }` spells `uses Base.count` by walking in-file ancestry (extends/implements/mixes_in) and, when available, the project index's `typeBases`/`typeMembers`; `metadata.qualifier:"inherited"`, `inheritedFrom` | `dart/inherited-member-reads` |
+| **cascade receivers** | `..add(x)` / `..count` are qualified by the cascade's receiver type when it is a simple value or construction (`List.add`, `Sink.transform`); a call-result or `dynamic` receiver keeps the bare leaf with its cause | `dart/cascade-receivers` |
+| **extension methods** | `a.extra()` with `extension ApiX on Api` spells `calls ApiX.extra` (`metadata.qualifier:"extension"`), resolving through in-file extensions and the project index's extension members; ambiguous extensions are refused rather than guessed | `dart/extension-method-targets` |
 | **awaited futures (depth task-18)** | `final repo = await pending;` with `Future<Repo> pending` types `repo` as **Repo** — the awaited value's type is the future's written type argument. The grammar wraps await in `unary_expression > await_expression` (probed); the binding is resolved in a BODY PREPASS because a child-local write cannot reach sibling statements | `dart/receiver-element-types` (awaitRepo + pre-fix bare-leaf forbid) |
 | annotated typedef (`@A typedef F = …`) | annotation parses INSIDE the `type_alias` wrapper and publishes `references{annotatedKind: "type_alias"}` | `dart/annotation-references` |
 | type-qualified vs alias-qualified annotations | `@TestFor.lint()` names the TYPE `TestFor` (member selects a named constructor); `@_i1.TestFor()` names the LEAF `TestFor` — the import-alias table decides, both sides derive it | `dart/annotation-references`; synthetic check in `script/m14/verify-dart-references.ts` |
 
 The pinned grammar has exactly ONE annotation node (`annotation`); references to `marker_annotation`
 elsewhere in this file are Java's node and are history. The relationship counts in the tables below
-were measured before this wave and are NOT updated by it; the current cap-50 baseline and the
-per-type cause classification live in `validation/m14/verification/DART-RESOLUTION-CLASSIFICATION.md`
-and `DART-APPLICABLE-SET.md`.
+were measured before this wave and are NOT updated by it; the current whole-population baseline — per
+project, per label, with the cause buckets — is
+`validation/m14/measurements/dart-whole-population-2026-11-27.json`, produced by
+`incoming-gate.ts dart dart 0 --repo=proxicall --index`, and the cause rules are the analyzer's
+`classify*Cause` section quoted under **Resolution** below. (This paragraph used to cite
+`DART-RESOLUTION-CLASSIFICATION.md` and `DART-APPLICABLE-SET.md`; neither file has ever existed in the
+tree, and a citation to a page that cannot be opened is not evidence.)
 
 
 ## Symbol contract
@@ -98,7 +110,7 @@ so the loss is a failed parse inside the WASM parser, not arithmetic in the cens
 | references | ✅ yes | every `type_identifier` in a type position that no other label already publishes, gated on the name binding to a type this run can SEE (same file always; `projectIndex.typeKinds` when an index is supplied). Three mention shapes ride the same label with their own flags: an annotation mention (`isAnnotation`, `annotatedKind`), a mixin `on` constraint (`isMixinOn`, `typePosition:"mixin_on_clause"`), and a type mention (`isTypeMention`, `typePosition`) | 0.95, `isTypeMention` + `typePosition` + `isIndexResolved` |
 | overrides | ✅ yes | derived method matching: a method whose name matches a base-class method, with the base resolved through `extends` plus the cross-file companion | 0.8 |
 | instantiates | ✅ yes | capitalization + `argument_part` selector — Dart has no `new`: `Counter(1)` → instantiates `Counter`; a `constructor_invocation` (`List<int>.filled(…)`) → the constructed `type_identifier`; a redirecting factory (`factory X.y() = X.z;`) → the redirect target type | 0.95 |
-| decorates | ❌ not emitted | **0** `decorates` edges over the 33,738-file population (`validation/m14/measurements/dart-closure-arm-population-2026-10-21.json`, `perType.decorates.edges = 0`) and **0** `RelationshipType.Decorates` sites in the analyzer (`grep -c "RelationshipType.Decorates" src/ast/real-dart-analyzer.ts` → 0). An annotation in Dart is a `references` row from the annotated DECLARATION to the annotation TYPE — a reference, not a decoration edge (see the canonical-vocabulary table above) | — (no edge exists) |
+| decorates | ❌ not emitted | **0** `decorates` edges over the 33,738-file population (`validation/m14/measurements/dart-closure-arm-population-2026-10-21.json` (this artifact is no longer in the tree; the current whole-population record is `validation/m14/measurements/dart-whole-population-2026-11-27.json`), `perType.decorates.edges = 0`) and **0** `RelationshipType.Decorates` sites in the analyzer (`grep -c "RelationshipType.Decorates" src/ast/real-dart-analyzer.ts` → 0). An annotation in Dart is a `references` row from the annotated DECLARATION to the annotation TYPE — a reference, not a decoration edge (see the canonical-vocabulary table above) | — (no edge exists) |
 | renders | ✅ yes | a class member whose `method_signature` → `function_signature` is named **`build`** and whose DECLARED RETURN TYPE is exactly **`Widget`** (`real-dart-analyzer.ts:4285-4290`), whose body's `return_statement` expression names a construction — `const_object_expression` / `new_expression` / `instance_creation_expression`, or a bare `identifier` FOLLOWED BY a `selector` (`T()`) — whose first character is UPPERCASE, which is the component test (`:4326-4337`); source = the enclosing CLASS, target = the rendered component's name; `metadata.isRenderHost`, `renderHost:"build"`, `renderTarget` | 0.9, `evidenceClass: usage_contextual` |
 | mixes_in | ✅ yes | one row per APPLIED mixin, from all three grammar shapes: a `mixin_application_class` (`class A = Base with M1, M2;`, `real-dart-analyzer.ts:4131-4145`), a superclass `with`-clause (`class C extends B with M`), and a `mixins` node directly on the class (`class C with M`, an enhanced enum's `with`) — the second and third are one branch at `:4215-4230`, whose `superclass` first / direct-child second order is what separates them. Names are resolved ALIAS-FREE through `resolvedHeritageNodes` (the `_i2.M` leak fix), and `metadata.isMixin` rides every row | 1.0, `evidenceClass: structural` |
 | part_of | ✅ yes | `part_directive` (`part 'x.dart';`) and `part_of_directive` (`part of 'x.dart';`, and the NAMED `part of my.lib;`) — `real-dart-analyzer.ts:1811`. Target = `targetOf(uri)`, the resolved project-relative path; **an UNRESOLVABLE specifier publishes NO row** (`:1808-1810`, `:1842`), because an edge naming a specifier string is the `:*` shape this label exists to stop publishing. The named form targets the declared library NAME whitespace-stripped, which is the module symbol's own name (`:1823-1835`). **`metadata.partRole` is MANDATORY on every row and says which direction the directive writes: `"part"` for `part_of_directive` (this part file → the library it belongs to), `"library"` for `part_directive` (this library → the part file it lists)** (`:1804-1805`, `:1849`); the named form additionally carries `isNamedLibrary: TRUE` (`:1832`), and the `part` directive also rides the payload channel as `ImportInfo{…, isPart: true}` (`:1841`), which is a directive record and NOT the stored edge | 1.0, `evidenceClass: import_based` |
@@ -108,7 +120,7 @@ here so a claim and a count are never mistaken for each other. Two populations, 
 **stride sample** is 2,735 deterministic files across five repositories (the counts this page has
 carried since the M14 ontology wave, with the pre-M14 analyzer at `8286c7391` as BEFORE), and the
 **population** is the full 33,738-file chunked arm over six repositories, whose tiling and closure are
-committed in `validation/m14/measurements/dart-closure-arm-population-2026-10-21.json` (edges
+committed in `validation/m14/measurements/dart-closure-arm-population-2026-10-21.json` (this artifact is no longer in the tree; the current whole-population record is `validation/m14/measurements/dart-whole-population-2026-11-27.json`) (edges
 3,977,705, closure EXACT, `amb(kind)` reported beside and never added).
 
 | Relationship type | Stride sample (2,735 files) | BEFORE (2,735 files, `8286c7391`) | Population (33,738 files) | Resolved on the population |
@@ -514,8 +526,8 @@ BB_DART_CONC=1 npx tsx validation/m14/fixtures/dart/census.ts    # the table abo
 npx tsx validation/m14/fixtures/dart/type-position-probe.ts      # the position inventory
 npx tsx script/m14/verify-dart-references.ts                     # 38 shapes, both sides
 BB_DART_PER_REPO=150 npx tsx script/m14/verify-dart-references.ts --corpus
-bun run script/m14/run-fixtures.ts --lang dart                  # 30 fixtures (28 flat + 2 in local-read/)
-BB_MUTANT_ONLY="dart/" bun run script/m14/mutate-analyzer.ts      # 42/42 caught
+bun run script/m14/run-fixtures.ts --lang dart                  # 55 .dart fixtures + 7 control scripts, 62 checks
+BB_MUTANT_ONLY="dart/" bun run script/m14/mutate-analyzer.ts      # 53/53 caught
 
 npx tsx validation/m14/fixtures/dart/export-population-probe.ts # the 2.012% base rate
 npx tsx validation/m14/fixtures/dart/export-firing-probe.ts     # edges on the 2 sampled files
@@ -865,7 +877,8 @@ they are counted rather than rounded up to the type.
 **A refutation of the number this lane's own history carries, measured 2026-10-11, and the
 second of the two figures is the one the label was always about.**
 
-`docs/analyzers/LAPTOP-B-STATUS.md` §Round 3 (2026-10-07, `dart dart 33692`) records
+`docs/analyzers/LAPTOP-B-STATUS.md` §Round 3 (2026-10-07, `dart dart 33692`; the page is no longer in
+the tree — this is a QUOTED historical record, not a file a reader can open) records
 
 ```
 imports       105,109         0          0           0     105,109
@@ -1337,16 +1350,21 @@ A blank list on a general-purpose language is treated as dishonesty, not as
 excellence. This is not blank, and the entries are ordered by how much they could
 mislead a reader of the graph.
 
-1. **95.43% of Dart's type mentions are deliberately unread.** `references` gates
-   on the mentioned type being visible to the run, and production supplies no
-   project index for `.dart` (`parallel-indexer.ts` `PROJECT_INDEX_EXTENSIONS`
-   names only `.sol`), so the published set is file-local. Every fact in this
-   document about `references` volume is therefore a LOWER bound on what the
-   language expresses, stated as a lower bound rather than as the whole.
-2. **Cross-file type dependency is not published, so `bb_impact` cannot answer
-   "who depends on this type" for a project.** The label answers the intra-library
-   question. A run with an index answers more, and every row records which of the
-   two answers it is (`isIndexResolved`).
+1. **`references` still gates on visibility, but the run is no longer file-local.**
+   Production supplies the `.dart` project index since commit 888ca7b87
+   (`PROJECT_INDEX_EXTENSIONS` carries `".dart"`, with the wasm and
+   `DART_DECLARATION_SPEC`), so a type declared elsewhere in the project is visible
+   and published. The measured consequence on the whole ProxiCall population: after
+   the dart:core citation claims became default-on, `references` unresolved fell from
+   230,236 to 302 of 246,899 rows. What remains unread is a type the run cannot see at
+   all (an unindexed dependency), which is the gate doing its job rather than a
+   silent cap.
+2. **Cross-file type dependency IS published when an index is present, and every row
+   says which answer it is.** `metadata.isIndexResolved` distinguishes an in-run
+   resolution from an index-assisted one, and an index-less caller (a test, a probe)
+   gets the file-local answer. `bb_impact` can answer "who depends on this type" for
+   an indexed project; it cannot for an unindexed dependency outside the walk, which
+   is declared rather than inferred.
 3. **A self-type mention is not published.** `class A { final A? next; }` names
    `A` inside `A`, and the source and target are then the same symbol, so nothing
    is published. Measured cost: unmeasured on the corpus (the guard fires rarely
@@ -1360,14 +1378,16 @@ mislead a reader of the graph.
 5. **`dynamic` is filtered as a type mention.** It is the absence of a type, not a
    dependency, and it is the most common type position in idiomatic Dart after
    `var`. Every untyped declaration therefore contributes no `references` row.
-6. **Cross-file named constructors still publish a leaf `calls` edge.** DT-A's
-   rule — an unknown cross-file `X.y()` stays a leaf call — predates this wave and
-   is unchanged, so `RemoteFailure.parsing(raw)` publishes `calls load -> parsing`
-   where `parsing` resolves to nothing (constructors are published as `constructor`
-   and the named segment lives in metadata). The R7 filter removes the same shape
-   only when the segment is the literal `unknown`; the general case is a declared
-   limitation, pinned as it stands by `dart/unknown-endpoint-r7` so a future change
-   to it is deliberate rather than a side effect.
+6. **A cross-file named constructor the run cannot see still publishes a leaf
+   `calls` edge.** When the callee's class is in the run and declares the named
+   constructor, the row is `instantiates <Class>` (the construction spellings row
+   above). When the class is NOT in the run — `RemoteFailure.parsing(raw)` with no
+   `RemoteFailure` declaration — the rule falls back to `calls -> parsing`, which
+   resolves to nothing. The R7 filter removes that shape only when the segment is the
+   literal `unknown`; the general case is declared and pinned by
+   `dart/unknown-endpoint-r7`, so a future change to it is deliberate rather than a
+   side effect. Measured on the whole population: the leaf form is now the small
+   remainder, not the rule.
 7. **The `references` oracle agrees with the analyzer by construction on the rule,
    and independently on the implementation.** Both were written from the same
    MEASURED position inventory, so agreement is evidence that two implementations of
@@ -1381,22 +1401,36 @@ mislead a reader of the graph.
    1 more file over the 5 MB skip limit, which is never parsed at all). A census
    that counts symbol kinds across such files is measuring the fallback; this
    lane's census counts and reports them apart.
-9. **Parse damage inside an `ERROR` region publishes nothing.** 35 of the 2,735
-   sampled files carried ERROR nodes — 580 parse errors between them, 1.28% of the
-   sample — and a type mention inside a damaged region is not a fact about a
-   well-formed program. The earlier figure quoted here (11 of 1,000 files, 88 errors)
-   was measured on a 1,000-file run and understated the rate by an order of
-   magnitude; the 2,735-file figure is the one the rest of this document uses.
+9. **Parse damage inside an `ERROR` region publishes nothing — and that is now
+   ENFORCED, not asserted.** 35 of the 2,735 sampled files carried ERROR nodes — 580
+   parse errors between them, 1.28% of the sample — and a type mention inside a
+   damaged region is not a fact about a well-formed program. This entry used to state
+   the policy while the traversal emitted from damaged nodes exactly as from
+   well-formed ones (a synthetic probe published `instantiates`, `uses` and
+   `references` from inside an ERROR). The traversal now suppresses every relationship
+   at or under an `ERROR`/missing node, AND in any `function_body`/`block` that
+   carries a DIRECT error child — the recovery can place the recovered FRAGMENT as a
+   sibling of the ERROR (`=> ERROR(o case) Point(…)`), so suppressing the ERROR
+   subtree alone still published a construction from a file the compiler rejects.
+   Symbols keep their recovery behaviour (the primary-constructor watchdog pins that
+   shape). The control is `validation/m14/fixtures/dart/error-region-emission.ts`:
+   the damaged function emits nothing, the intact function in the same file keeps its
+   read, and the well-formed control fires.
 10. **`bb`-visible cross-file `overrides` and `references` are unaudited by the
     differential** (DERIVATION, above). Both have oracles and batteries; neither is
     wired into the harness's comparison.
-11. **A receiver's static type is discarded, so `calls` and `uses` targets are leaf
-    names and are irreducibly ambiguous.** `obj.method()` publishes `method`; 46,127
-    `calls` targets and 138,700 `uses` targets match two or more published symbols
-    and 193,409 of them cannot be disambiguated by any spelling the analyzer emits.
-    Recovering the receiver type is type inference this analyzer does not attempt,
-    and inventing a target from a name shape is the fabrication the workstream's
-    rule forbids. Measured, not estimated — see §The incoming direction.
+11. **A receiver whose static type the run can name is QUALIFIED; the rest keep a
+    leaf target and are irreducibly ambiguous.** The qualifier is emitted for a
+    declared/parameter/field type, a cast or `is` promotion, a container element
+    type, a typed catch clause, a cascade head, an extension receiver, an in-file or
+    index-known inherited member, a dot-shorthand context, and a known construction —
+    `obj.method()` with `obj` of type `Api` spells `Api.method`. A `dynamic`, an
+    untyped local, a call-result receiver or a type the run cannot see keeps the bare
+    leaf and its declared cause; inventing a target from a name shape is the
+    fabrication the workstream's rule forbids. The pre-wave numbers (46,127 ambiguous
+    `calls`, 138,700 `uses`) are superseded by the whole-population table in
+    `validation/m14/measurements/dart-whole-population-2026-11-27.json`; the leaf
+    remainder is measured there rather than estimated here.
 12. **`imports` and `exports` targets are module URIs, and 65.7% of them name a file
     this corpus checkout tracks.** The targets bind to no symbol, and the reason is
     structural rather than final — see *Module targets: external vs unpublished* below
@@ -1677,10 +1711,16 @@ nothing — parse the whole corpus.
    Why here and not in the analyzer: a rule one side obeys manufactures a gap, and
    all 106 removed rows named endpoints the store never receives anyway
    (`keepSymbol` drops the name `unknown` universally).
-4. **`script/m14/mutate-analyzer.ts` — four mutants for the two new behaviours.**
-   The file is supervisor-owned and the 42 existing dart mutants are unaffected by
-   this wave, so nothing currently fails if `references` or the R7 filter is
-   deleted. Suggested, in the shape of the existing dart entries (each is a
+4. **`script/m14/mutate-analyzer.ts` — the references/R7 mutants are still
+   MISSING.** The final pass added five mutants for its new emissions
+   (`dart/super-member-read-dropped`, `dart/dot-shorthand-read-dropped`,
+   `dart/constructor-spelling-instantiation-dropped`,
+   `dart/extension-method-qualifier-dropped`,
+   `dart/conditional-import-alternative-dropped`) and retargeted the cascade mutant,
+   whose bare-target filter had been surviving since the cascade fix qualified the
+   target (`53/53 caught`). What is still absent is a mutant for `references` and
+   for the R7 placeholder filter, so deleting either still leaves the suite green.
+   Suggested, in the shape of the existing dart entries (each is a
    `transform: r => ({...r, relationships: (r.relationships ?? []).filter(...)})`):
    - `dart/references-dropped` — filters `x.type !== "references"`. Caught by
      `dart/type-references` (13 expect rows).
@@ -2243,7 +2283,7 @@ nothing — parse the whole corpus.
 - Libraries: `library` directive (no symbol — file-level declaration, metadata only) — all fixtures
 - Imports/exports: `import 'package:...'`, `import ... as ... show ...`, `export '...'` — `Features.dart`, `Services.dart`
 - **Library parts, both directions**: `part 'x.dart';` → `part_of{partRole:"library"}` (this library → the part file it lists) and `part of 'lib.dart';` / the NAMED `part of my.lib;` → `part_of{partRole:"part"}` (this part file → its library; the named form additionally carries `isNamedLibrary:true` and targets the declared library NAME). An unresolvable specifier publishes NO row — `validation/m14/fixtures/dart/part-of-roles`, `part-of-named`, `part-of`
-- **Flutter component rendering — `renders`**: a class whose `build` method declares its return type `Widget` and returns a capitalized construction (`Scaffold(...)`, `const Text(...)`, `MyWidget()`) → `renders{isRenderHost:true, renderHost:"build", renderTarget}` from the enclosing CLASS to the component name, `confidence 0.9`, `evidenceClass: usage_contextual`. Measured on the 33,738-file population: **5,142 rows**, 481 resolved, most-rendered `Scaffold` (1,004), `MaterialApp` (878), `CupertinoApp` (120), `ListView` (110) — `validation/m14/fixtures/dart/renders-components.dart`, `validation/m14/measurements/dart-closure-arm-population-2026-10-21.json`
+- **Flutter component rendering — `renders`**: a class whose `build` method declares its return type `Widget` and returns a capitalized construction (`Scaffold(...)`, `const Text(...)`, `MyWidget()`) → `renders{isRenderHost:true, renderHost:"build", renderTarget}` from the enclosing CLASS to the component name, `confidence 0.9`, `evidenceClass: usage_contextual`. Measured on the 33,738-file population: **5,142 rows**, 481 resolved, most-rendered `Scaffold` (1,004), `MaterialApp` (878), `CupertinoApp` (120), `ListView` (110) — `validation/m14/fixtures/dart/renders-components.dart`, `validation/m14/measurements/dart-closure-arm-population-2026-10-21.json` (this artifact is no longer in the tree; the current whole-population record is `validation/m14/measurements/dart-whole-population-2026-11-27.json`)
 - Classes: fields (`final`/`static const`/`late`), constructors (positional + named + const), getters/setters → property, static methods, abstract methods — all fixtures
 - Factory constructors: `factory User.anonymous() => User(...)` (expression body) — `Domain.dart`
 - Mixins: `mixin` declaration + every `with` clause shape (`class C with M`, `extends B with M`, `class A = Base with M1, M2`, an enhanced enum's `with`, `mixin M on B with N`) → **`mixes_in`** (one row per applied mixin, `metadata.isMixin`, `evidenceClass: structural`) + member symbols; a mixin `on`-base is `references{isMixinOn}`, NEVER `extends` — `validation/m14/fixtures/dart/mixes-in`, `base.dart`, `Features.dart`
@@ -2258,11 +2298,13 @@ nothing — parse the whole corpus.
 
 ## Unsupported / explicit-unknown constructs
 
-- `Box<String>('hello')` (generic constructor with type arguments in call
-  position) misparses as `relational_expression` in tree-sitter-dart — an
-  upstream grammar ambiguity; no instantiates edge is emitted for it
-  (documented, not worked around with source-text scanning). `Map<String,
-  int>.from(...)` parses correctly as `constructor_invocation`.
+- `Box<String>('hello')` — an UNNAMED constructor with type arguments in call
+  position — still misparses as `relational_expression` in tree-sitter-dart, and no
+  instantiates edge is emitted for it (declared, not worked around with source-text
+  scanning). The OTHER generic-head spellings are read now: `Foo<int>.new()` is
+  recovered from the grammar's `dot_shorthand` shape, `Foo<int>.named()` resolves
+  through the selector chain, and `final f = Foo.new;` is a construction tear-off.
+  `Map<String, int>.from(...)` parses correctly as `constructor_invocation`.
 - Dart 3 **record types** are extracted into the type payload. All three type
   extractors (parameter, return, field) accepted a fixed five-node allowlist —
   `type_identifier`, `function_type`, `nullable_type`, `void_type`, `void_type` —
@@ -2643,21 +2685,56 @@ to be correct edges, so the truth was stale rather than the analyzer. The 5
 at confidence 0.6), pinned `expectedState=unknown` so that a wave which stops
 emitting them fails rather than passing quietly.
 
-### Oracle coverage — 73.6% of the graph is checked by a non-Dart rule
+### Oracle coverage — every compared class now has DART-DERIVED truth
+
+This section used to say *"73.6% of the graph is checked by a non-Dart rule"* and
+that the Dart oracle region contained "zero mentions" of `contains`, `overrides`,
+`imports` and `exports`. Both statements were FALSE when written (the oracles
+existed; the sentence had outlived them) and neither is true now:
 
 | classes | oracle | Dart-derived? |
 | --- | --- | --- |
-| `calls`, `instantiates`, `extends`, `implements`, `uses` | `deriveDartEdges` (`script/m14/differential.ts:8656`), `deriveDartBareUses` (:9149) | **yes** |
-| `contains`, `overrides`, `imports`, `exports` | the generic family walkers | **no** |
+| `calls`, `instantiates`, `extends`, `implements`, `mixes_in`, `uses` | `deriveDartEdges` + `deriveDartBareUses` (`script/m14/differential.ts`) | **yes** |
+| `contains` | `script/m14/oracles/dart-contains.ts` → `deriveDartContainsTruth` | **yes** |
+| `overrides` | `script/m14/oracles/dart-overrides.ts` → `deriveDartOverridesTruth` (handed the same closed member sets as the analyzer) | **yes** |
+| `imports`, `exports` | `script/m14/oracles/dart-imports.ts` → `deriveDartImportsTruth` (default `uri` + every `configuration_uri` alternative) | **yes** |
+| `references` | `script/m14/oracles/dart-references.ts` → `deriveDartReferencesTruth` | **yes** |
+| `part_of` | `script/m14/oracles/dart-part-of.ts` → `deriveDartPartOfTruth` | **yes** |
+| `renders` | the mirror inside `deriveDartEdges` (Flutter `build` → returned capitalized construction) | **yes** |
 
-Measured: the Dart-specific oracle region contains **zero** mentions of
-`contains`, `overrides`, `imports` or `exports`. That is 497,858 of 675,964
-relationships on the live corpus. A Dart-specific risk is already visible —
-`class_definition`, `mixin_declaration`, `extension_declaration`,
-`enum_declaration` and `extension_type_declaration` are five container shapes with
-different member rules, and the generic walker does not read Dart's grammar. This
-is the lane's largest known evidence gap and it is a Dart-owned oracle, not a
-Dart-analyzer bug.
+All of them are ADMITTED on both sides of the comparison (the analyzer-side
+allowlist and the truth push land together — the #910/G7 rule this file records).
+Measured on three consecutive 25-file rotations of the ProxiCall lane: coverage
+100% / 100% / 100%, `MISSING` 0 / 0 / 0, unexplained 1 / 0 / 0 — the single
+unexplained row a cross-file inherited read whose BASE is declared in another file,
+which one tree cannot derive (the boundary is stated in `deriveDartBareUses` rather
+than guessed).
+
+### Cross-language rows: the lane publishes the spelling, the SHARED resolver decides the binding
+
+Nothing in this analyzer decides that a member read belongs to another language. The
+dart side publishes an unqualified member read (correct within Dart); the shared
+resolver (`src/ast/parallel-indexer.ts`) binds targets by name, and its P02 gate 4
+refuses a cross-language binding only for `imports`, `calls` and `instantiates`.
+Every other label — `uses`, `references`, `renders`, `implements`, `extends` — binds
+across a language boundary on a name coincidence, is stored with
+`is_cross_language = 1`, confidence floored to 0.5 and `bindingBasis: name-only`.
+
+Measured on the live ProxiCall index (2,306 dart files) by
+`script/m14/dart-cross-language-census.ts`: **1,027 such rows** — 774 `uses` to
+JavaScript, 84 to Python, 51 to TypeScript, 43 `renders` to TypeScript, 31 `uses` to
+TSX, 28 to Bash, 12 `implements` to JavaScript, 3 to SQL, 1 `renders` to TSX — every
+one `name-only`. The two-file control (`a.dart` reading `raw.png` / calling
+`raw.round()`, `b.js` declaring `png` / `round`) shows the split directly:
+`calls -> round` is REFUSED by gate 4 and `uses -> png` is RETAINED. The gate itself
+holds for the labels it names: `imports`/`calls`/`instantiates` cross-language rows
+from dart = **0**.
+
+This is a SHARED-MACHINERY defect, not this lane's, and it is recorded rather than
+worked around: the fix is to add the remaining labels to gate 4 (or require
+import-path/FFI evidence for ANY cross-language row). The measurement is
+`validation/m14/measurements/dart-cross-language-2026-11-27.json` and the census is
+re-runnable against any bb project database.
 
 ## Live corpus measurement
 
@@ -2699,7 +2776,7 @@ same-owner duplicates, which DARTD20 forbids: **zero**.
   (pinned revision; 1,729 tracked `.dart` files under `packages/flutter` —
   real framework source)
 - Sample: 400 tracked Dart files (deterministic first-400 sorted,
-  `validation/m12/results/dart-corpus-sample.txt`)
+  `validation/m12/results/dart-corpus-sample.txt` (no longer in the tree; the corpus population is recorded in the 2026-11-27 whole-population file))
 - Symbols 23,952 / relationships 88,098 / wall 281.9 s / **0 crashes /
   0 timeouts / 0 error files** — clean corpus validation (fresh parser per
   file, mirrors production pipeline; scan script
@@ -2727,7 +2804,7 @@ same-owner duplicates, which DARTD20 forbids: **zero**.
 - Ground truth: `validation/m12/ground-truth/dart.json`
 - Differential: `validation/m12/results/dart-differential.json`
 - Complexity: `validation/m12/results/dart-complexity.json`
-- Corpus sample: `validation/m12/results/dart-corpus-sample.txt`
+- Corpus sample: `validation/m12/results/dart-corpus-sample.txt` (no longer in the tree; the corpus population is recorded in the 2026-11-27 whole-population file)
 - Grammar wasm: `wasm/tree-sitter-dart.wasm` (rebuilt from
   `UserNobody14/tree-sitter-dart` `be07cf7`)
 - Regex census: `validation/m12/results/regex-census.json` — **it contains no `dart` key
@@ -2744,9 +2821,13 @@ same-owner duplicates, which DARTD20 forbids: **zero**.
   in ES module scope` at line 27 and prints nothing, which reads as a clean lane.
 - Spec: `script/m14/spec/dart-completeness.json` — 95 handled / 106 internal-silent
   / 6 re-scoped gaps / 33 ruled decisions
-- Reviews: `reviews/dart/` — five documents; `master-review-4.md` is the
-  whole-surface pass measured against the live corpus
-- Fixtures (current): `validation/m14/fixtures/dart/` — 16, and the harness reports `summary: {"dart":{"pass":16,"fail":0}}` with no baseline regression
+- Reviews: the lane's review record is this file's own measurement sections plus
+  `script/m14/spec/dart-completeness.json`; `reviews/dart/` does not exist in the tree
+  (older citations named five documents there, and a reader could not open any of them)
+- Fixtures (current): `validation/m14/fixtures/dart/` — 55 `.dart` fixtures with authored
+  expectations, and the harness reports `summary: {"dart":{"pass":62,"fail":0}}` (the
+  seven extra checks are the shape/control scripts in the same directory, e.g.
+  `error-region-emission.ts` and `index-completeness-claims.ts`).
 
 ## Known limits of the evidence
 
@@ -2760,10 +2841,14 @@ same-owner duplicates, which DARTD20 forbids: **zero**.
    count also moved 40 → 42. Kept as a numbered entry rather than deleted, because a
    limit that was believed for several waves and then measured away is evidence about how
    long a stale claim survives without re-derivation.
-2. **73.6% of the graph has no Dart-derived truth** — see the oracle table above. Stated
-   for the pre-M60 position: `contains`, `overrides`, `imports` and `exports` now have
-   Dart-owned oracles and batteries, but `overrides` and `references` are still outside
-   the differential's compared set, which is what the DERIVATION gate reports.
+2. **Every compared Dart class has Dart-derived truth** — see the oracle table above.
+   `contains`, `overrides`, `imports`, `exports`, `references`, `part_of` and `renders`
+   all have lane-owned oracles AND are admitted to the compared set, so the old entry
+   ("`overrides` and `references` are still outside the differential's compared set") is
+   retired. The remaining boundary is narrow and declared: a read of a member whose
+   DECLARING BASE is in another file depends on the project index, and the one-tree
+   oracle cannot derive it (1 unexplained `uses` row in one of three 25-file
+   rotations; 0 in the other two).
 3. **The differential's 1.000 is five fixture files** against an audit that says it
    predates three analyzer waves.
 4. **No corpus-scale perf figure** on the declared corpus, and the corpus is ~3× the
@@ -4021,7 +4106,7 @@ pubspec/package-config resolution.
 
 #### A correction to a committed number
 
-`validation/m14/measurements/dart-abc-endpoint-600.txt` reports `43,887 edges` in its
+`validation/m14/measurements/dart-abc-endpoint-600.txt` (this artifact is no longer in the tree; the current whole-population record is `validation/m14/measurements/dart-whole-population-2026-11-27.json`) reports `43,887 edges` in its
 header. Its own ten per-type rows sum to **45,590**, which is what this tree emits with
 and without the Module nodes. The header total was wrong by 1,703 and is corrected in
 `dart-library-node-600.txt`. Every row of that file reproduces, including all six types
@@ -4253,9 +4338,9 @@ to prevent.
 #### The per-type verdict table, and the six questions behind it
 
 Population: the committed 600-file production `parseFile` census
-(`validation/m14/measurements/dart-600-8237d3e31ac2.raw.ndjson`), deterministic stride, named
+(`validation/m14/measurements/dart-600-8237d3e31ac2.raw.ndjson` (this artifact is no longer in the tree; the current whole-population record is `validation/m14/measurements/dart-whole-population-2026-11-27.json`)), deterministic stride, named
 by its own list digest. Resolution from `resolution-rate-600.ts`; Instrument A from
-`validation/m14/measurements/dart-grammar-inventory-1200.txt`.
+`validation/m14/measurements/dart-grammar-inventory-1200.txt` (this artifact is no longer in the tree; the current whole-population record is `validation/m14/measurements/dart-whole-population-2026-11-27.json`).
 
 | type | verdict | edges | files | src resolves | tgt resolves | both ends | conf < 0.7 |
 |---|---|---|---|---|---|---|---|
@@ -4401,7 +4486,7 @@ $ npx tsx script/m14/differential.ts --lang dart
 Population: 2 corpora x 60 files, the harness's own default draw. That is not this
 file's 600-file census and the two are not merged. proxicall is measured at its PINNED
 tree because its live checkout is dirty. Full log:
-`validation/m14/measurements/dart-differential-120.txt`.
+`validation/m14/measurements/dart-differential-120.txt` (this artifact is no longer in the tree; the current whole-population record is `validation/m14/measurements/dart-whole-population-2026-11-27.json`).
 
 `UNEXPLAINED = 0` over 7,787 analyzer edges is the fabricated-edge verdict, and it is
 the one figure here that cannot be argued: every edge this analyzer published on those
@@ -4415,7 +4500,7 @@ tree-sitter.
 #### `MISSING = 115` was a bare count, and it is now a function of one variable
 
 The harness prints 12 samples per lane. Every sample was a cross-file `overrides` —
-a shape, not a cause. `validation/m14/measurements/dart-missing-index-scope-ab.txt`
+a shape, not a cause. `validation/m14/measurements/dart-missing-index-scope-ab.txt` (this artifact is no longer in the tree; the current whole-population record is `validation/m14/measurements/dart-whole-population-2026-11-27.json`)
 prices it against **project-index scope**, with the drawn file set pinned.
 
 Pinning took three attempts and two were wrong, which is worth recording because the
@@ -6442,7 +6527,10 @@ still OPEN one day before this measurement. So a rebuild from upstream closes no
 snapshot contains syntax newer than any published grammar, and closing the hole means patching
 `grammar.js` ourselves and rebuilding the wasm — the work upstream is already doing, in a shared
 artifact this lane ships two copies of (`tree-sitter-dart.wasm` and `dart.wasm`, both the local
-rebuild `tree-sitter-dart-new.wasm` per `reviews/m60-grammar-unmatched-source-read.md`). Revisit when
+rebuild `tree-sitter-dart-new.wasm`; the review that measured the unmatched shapes was
+`reviews/m60-grammar-unmatched-source-read.md`, which is no longer in the tree, so the
+REPRODUCIBLE instrument is `script/m14/dart-grammar-probe.ts` and
+`validation/m14/measurements/dart-grammar-probe-2026-10-21.json`). Revisit when
 #105 merges, and re-measure then, because a grammar change moves every column of every table above.
 
 #### The hole is SHAPE-DEPENDENT, which the first statement of it got wrong
@@ -7243,41 +7331,35 @@ supplying an index MOVES rows between branches `visibleTypes` (:2213-2222) is fi
                                                types, so an owner that was capitalized-and-unseen
                                                can become visible and take the ancestry branch.
                                                Filling the gap and re-labelling it are the same act.
-and it is NEVER supplied for `.dart`           `PROJECT_INDEX_EXTENSIONS` (parallel-indexer.ts:1631)
-                                               is `{".sol","…",".fs","…",".proto","…",".scss","…"}`
-                                               — no `.dart` — and the parent's `wasmByLang` (:1648)
-                                               and `specByLang` (:1660) maps carry no dart entry
-                                               either, so the loop `continue`s before building.
-                                               Yet `wasm/tree-sitter-dart.wasm` is on disk,
-                                               `DART_DECLARATION_SPEC` is exported
-                                               (project-index.ts:285), and THIS LANE'S OWN instruments
-                                               build a dart index with it (incoming-gate.ts,
-                                               differential.ts, project-index-effect.ts).
+and it IS supplied for `.dart`, since commit 888ca7b87
+                                               `PROJECT_INDEX_EXTENSIONS` carries `".dart": "dart"`,
+                                               `wasmByLang` carries the dart wasm and `specByLang`
+                                               carries `DART_DECLARATION_SPEC`, so production's
+                                               `pool-worker.ts parse_batch` passes exactly the
+                                               `{ projectIndex }` this lane's gates pass. THIS
+                                               PARAGRAPH SAID THE OPPOSITE AND WAS TRUE WHEN WRITTEN:
+                                               the wiring was missing in all three tables (the spec
+                                               existed and the analyzer read it — nothing supplied
+                                               it), which is why the A/B below was measured at all.
+                                               Commit 888ca7b87 is that measurement's outcome, not a
+                                               later unrelated change.
 ```
 
-THE LAST OF THOSE IS NOT A FINDING, IT IS A CITED FACT: `archive/docs-pre-consolidation/analyzers-HANDOFF.md` §5hh already
-adjudicated it fleet-wide — *"PRODUCTION INDEXES `.sol` AND `.fs`, AND DART'S SPEC IS UNREACHABLE …
-Dart's spec exists but is UNREACHABLE, there is no `.dart` entry that reaches it"* — correcting the claim
-("`INDEX_SPECS` carries dart alone") that every summary had repeated. Two things are worth saying about it
-here anyway. (1) **It still drifts.** The registry has grown since §5hh read it (`.proto` on 2026-10-11,
-`.scss`), so the stalest available sentence about it is still in the tree: `pool-worker.ts:1865` explains
-the shape of its context with *"`INDEX_SPECS` carries `dart` alone"*, a symbol that does not exist (the
-registry is the function-local `PROJECT_INDEX_EXTENSIONS`), and §5hh names exactly that sentence as the
-wrong explanation. And (2) that sentence is why the lane instrument `project-index-effect.ts` was written
-with the premise *"Production does [pass a `{ projectIndex }`]"* — it does not, for dart — so the header
-now says what §5hh says. The instrument was the right A/B regardless: arm A is the gate's invocation
-**and** production's.
-
-The analyzer's own comments (`:1778`, `:3406`; §5hh cites `:1721`, `:3274` from before the file was
-edited) already say production hands dart no index, which is also why the indexer's stated policy —
-"per EXTENSION, and the only entries are ones this repository has measured the benefit of" — makes dart's
-absence a POLICY state rather than an oversight. The measurement below is the measurement that policy
-asks for, and it is the part §5hh does not have: §5hh corrects the EXPLANATION of which languages have an
-index; it does not price what dart's would buy.
+**A HISTORICAL STATEMENT THIS SECTION USED TO MAKE, AND WHY IT IS GONE.** It cited
+`archive/docs-pre-consolidation/analyzers-HANDOFF.md` §5hh (the page has since been removed from the
+tree, so the quotation below is the only surviving copy of it here) — *"PRODUCTION INDEXES `.sol` AND `.fs`, AND
+DART'S SPEC IS UNREACHABLE … there is no `.dart` entry that reaches it"* — as a still-standing fact, and
+then used it to explain why `project-index-effect.ts` was written with the premise *"Production does
+[pass a `{ projectIndex }`]"*. §5hh was right about the code it read and is now WRONG about the code in
+the tree: the entry, the wasm and the spec are all wired, and the production indexer was verified
+end-to-end on the wiring commit. The measurement below is retained unchanged, because it is the
+measurement the wiring rests on — only its frame changes: A is the INDEX-LESS arm (what production did
+BEFORE 888ca7b87, and what any caller that omits the index still gets), B is the index arm production now
+takes.
 
 **MEASUREMENT — `project-index-effect.ts dart-http`, 333 admitted `.dart` files, same files in the same
-order in one process; A = no context (production today), B = the `DART_DECLARATION_SPEC` index the lane's
-own gates build. Index built: 333 files, 0 damaged, 380 types, 283 with members. Run twice: the tables
+order in one process; A = no context (the pre-wiring production arm), B = the `DART_DECLARATION_SPEC`
+index the lane's own gates build (the arm production now takes). Index built: 333 files, 0 damaged, 380 types, 283 with members. Run twice: the tables
 below are byte-identical both times.**
 
 ```

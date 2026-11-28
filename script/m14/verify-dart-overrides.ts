@@ -196,8 +196,15 @@ class C extends B { @override void close() {} }`,
   {
     label: "containment: a const constructor is a member",
     src: `class A { const A({int? x}); }`,
-    expectTruth: ["A->constructor"],
-    expectAnalyzer: ["A->constructor"],
+    // THE CONTAINED NAME IS OWNER-QUALIFIED. This pin used to expect the BARE
+    // `constructor` leaf and had been failing 13/14 since the containment spelling
+    // became `<owner>.<member>` (the same spelling every other member carries, and
+    // the one `bb_doc`/the graph navigate by). The pin was stale, not the analyzer:
+    // both sides agree on `A->A.constructor` today, which is what this battery is
+    // for. A pin that disagrees with a rule the rest of the lane states is a false
+    // alarm, and leaving it red would hide the next real disagreement.
+    expectTruth: ["A->A.constructor"],
+    expectAnalyzer: ["A->A.constructor"],
     why: "Not an overrides case, but the same failure mode as the overrides ones and it belongs in the same battery. `class D { D({int? x}); }` is the SAME SOURCE TEXT as `class A { const A({int? x}); }` and parses as the plain `constructor_signature` spelling, so a battery written from the plain form passes while the corpus fails. Measured: 2,548 rows, and most of a Flutter widget class.",
   },
 ]

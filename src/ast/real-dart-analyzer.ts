@@ -24,14 +24,17 @@
 // binding). Typed catch clauses, container ELEMENT types (List<T> etc.), MAP views (`for (v in
 // m.values)` reads V; `.keys` reads K) and AWAITED FUTURES (`final repo = await pending` with
 // `Future<Repo> pending` types `repo` as Repo) type their bindings from written evidence.
-// NAMESPACE CITATION CLAIMS (task-26): with BB_DART_CITATION=1 (DEFAULT OFF) rows whose bare target
-// is an exact committed DART_SDK_CORE vocabulary name carry languageNamespace:[name] +
-// languageNamespacePolicy:"strict-absent" (annotation rows and capitalized type-shaped targets only);
-// the arbiter verifies against the committed list and strict-absent falls through where the run
-// declares the target. Flag-off output is byte-identical (probe: script/m14/dart-citation-fixtures.ts).
-// THE POPULATION THIS IS MEASURED ON: docs in validation/m14/verification/ — DART-APPLICABLE-SET.md,
-// DART-RESOLUTION-CLASSIFICATION.md, DART-WHOLE-POPULATION.md (cap-0 arm: 3,748,617 edges over 33,738
-// files, every non-resolved edge in a named counted class).
+// NAMESPACE CITATION CLAIMS (task-26): DEFAULT ON since the final pass (BB_DART_CITATION=0 opts out) —
+// rows whose bare target is an exact committed DART_SDK_CORE vocabulary name carry languageNamespace:
+// [name] + languageNamespacePolicy:"strict-absent" (annotation rows and capitalized type-shaped targets
+// only); the arbiter verifies against the committed list and strict-absent falls through where the run
+// declares the target. MEASURED whole-ProxiCall before the flip: 229,934 annotation + 1,571 type-shaped
+// rows move unresolved -> extOK (278,267 -> 46,621) with extFAIL/bindFAIL/causeFAIL at 0; the opt-out
+// state is compared structurally by script/m14/dart-citation-fixtures.ts.
+// THE POPULATION THIS IS MEASURED ON: validation/m14/verification/DART-FINAL-REVIEW.md plus the
+// resolution census the final pass regenerates (validation/m14/measurements/dart-*-final.json).
+// The three filenames this comment used to cite (DART-APPLICABLE-SET.md, DART-RESOLUTION-CLASSIFICATION.md,
+// DART-WHOLE-POPULATION.md) never existed in this tree; see DART-FINAL-REVIEW.md §"citation repair".
 // Where docs, spec, fixtures and validations live: docs/analyzers/dart.md ·
 // script/m14/spec/dart-completeness.json · validation/m14/fixtures/dart/** · `bun run script/m14/run-fixtures.ts --lang dart`.
 // CO-EDIT WHEN THIS FILE CHANGES: the spec's node-type buckets · the fixtures pinning a changed edge · the
@@ -521,6 +524,55 @@ type DartProjectFacts = {
 
 const DART_PROJECT_ROOT_CACHE = new Map<string, string | null>()
 const DART_PROJECT_FACTS_CACHE = new Map<string, DartProjectFacts>()
+
+/**
+ * EXTENSION MEMBERS FROM THE PROJECT INDEX, cached per index object.
+ *
+ * Dart resolves `x.method()` to an EXTENSION method when the receiver's type does
+ * not declare `method` and some in-scope `extension E on T` does. The index
+ * records an extension's `on` type as its BASE (`DART_DECLARATION_SPEC`'s
+ * baseResolver) and its members in `typeMembers`, so the map is invertible:
+ * `target|member -> extension name`.
+ *
+ * AMBIGUITY IS REFUSED, not tie-broken: when two extensions on the same target
+ * declare the same member, Dart picks by extension specificity (which this pass
+ * does not compute), so claiming either would be a guess. The key maps to the
+ * empty set and the caller keeps its existing spelling. The cache is keyed on the
+ * INDEX OBJECT (a WeakMap, so a run's index can be collected) because the
+ * projection is a property of the project, not of the file being parsed.
+ */
+const DART_EXTENSION_INDEX_CACHE = new WeakMap<object, Map<string, string>>()
+
+function dartExtensionMembersFromIndex(projectIndex: any): Map<string, string> {
+  const cacheKey = projectIndex as object
+  const cached = DART_EXTENSION_INDEX_CACHE.get(cacheKey)
+  if (cached) return cached
+  const out = new Map<string, string>()
+  const kinds = projectIndex?.typeKinds
+  const bases = projectIndex?.typeBases
+  const members = projectIndex?.typeMembers
+  if (kinds instanceof Map && bases instanceof Map && members instanceof Map) {
+    const ambiguous = new Set<string>()
+    for (const [name, kind] of kinds as Map<string, string>) {
+      if (kind !== "extension" && kind !== "extension_type") continue
+      const targets = bases.get(name)
+      if (!targets) continue
+      const owned = members.get(name)
+      if (!owned) continue
+      for (const target of targets as string[]) {
+        for (const member of owned as Set<string>) {
+          const k = `${target}|${member}`
+          const prior = out.get(k)
+          if (prior === undefined) out.set(k, name)
+          else if (prior !== name) ambiguous.add(k)
+        }
+      }
+    }
+    for (const k of ambiguous) out.delete(k)
+  }
+  DART_EXTENSION_INDEX_CACHE.set(cacheKey, out)
+  return out
+}
 /** Directory names a package/pubspec walk never enters. Not a guess: `.git` alone is the repo's
  *  own object store, and the rest are build outputs that no project declares packages in. */
 const DART_WALK_SKIP = new Set([
@@ -1351,9 +1403,18 @@ export class RealDartAnalyzer implements ASTEngine.LanguageAnalyzer {
     // the committed file by `script/m14/dart-citation-fixtures.ts` (drift assertion): a name added to
     // the list becomes claimable only after the copy moves with it, and a removed name cannot linger.
     //
-    // FLAG-GATED AND DEFAULT-OFF: `BB_DART_CITATION=1` enables the emission; without it not a single
-    // byte of the analyzer's output changes (the probe compares the two states structurally).
-    if (process.env.BB_DART_CITATION === "1") {
+    // DEFAULT ON, WITH AN EXPLICIT OPT-OUT: `BB_DART_CITATION=0` disables the
+    // emission; any other value (or none) enables it. It shipped default-OFF for
+    // one wave as a staging gate and was MEASURED before the flip: on the whole
+    // ProxiCall population it moves 229,934 annotation rows + 1,571 type-shaped
+    // rows from `unresolved` to `extOK` (unresolved 278,267 -> 46,621) with
+    // extFAIL/bindFAIL/causeFAIL unchanged at 0. Java's equivalent JDK-list claim
+    // (`JAVA_LANG_TYPES`) has always been unconditional, and this list is the same
+    // kind of closed, committed vocabulary — a staging flag that stays off is a
+    // resolution the lane has measured and withheld. The opt-out remains so a run
+    // can prove the flag-off byte-identity: `script/m14/dart-citation-fixtures.ts`
+    // compares the two states structurally.
+    if (process.env.BB_DART_CITATION !== "0") {
       for (const r of relationships) {
         const t = String(r.target ?? "")
         if (!DART_CITATION_ROOTS.has(t)) continue
@@ -1854,12 +1915,48 @@ export class RealDartAnalyzer implements ASTEngine.LanguageAnalyzer {
     }
 
     const isExport = node.type === "library_export" || node.text.startsWith("export")
-    const uriNode = this.findDescendantByType(node, "string_literal") || this.findDescendantByType(node, "uri")
-    const uri = uriNode ? unquote(uriNode.text) : ""
-    if (!uri) return
+    // EVERY URI THE DIRECTIVE NAMES, not only the default one.
+    //
+    // A conditional directive (`import 'stub.dart' if (dart.library.io) 'io.dart'
+    // if (dart.library.html) 'html.dart';`) is ONE statement with SEVERAL
+    // specifiers, one per configuration. The grammar puts the default in a direct
+    // `uri` child of `configurable_uri` and every alternative in a
+    // `configuration_uri > uri` child (probed, both import and export shapes).
+    // Reading the FIRST string literal published the default edge and silently
+    // dropped every alternative — the dependency graph of a web/mobile package is
+    // wrong on exactly the files that use the feature. Each alternative is a real
+    // dependency for the configuration that selects it, so each gets its own row
+    // under the same rules (resolved path, else the specifier, else the external
+    // claim). MEASURED on the available corpora: 27 flutter/packages files carry
+    // the construct, 0 in ProxiCall.
+    const configurable = this.findDescendantByType(node, "configurable_uri")
+    const uriNodes: Node[] = []
+    if (configurable) {
+      for (const c of configurable.namedChildren ?? []) {
+        if (!c) continue
+        if (c.type === "uri") { uriNodes.push(c); continue }
+        // An ALTERNATIVE specifier is a `uri` INSIDE its `configuration_uri`
+        // (`if (dart.library.io) 'io.dart'`); the condition itself carries no
+        // specifier. Reading only the configurable node's DIRECT uri children
+        // would reproduce the original bug one level down.
+        if (c.type === "configuration_uri") {
+          const inner = this.findChildByType(c, "uri")
+          if (inner) uriNodes.push(inner)
+        }
+      }
+    }
+    if (uriNodes.length === 0) {
+      const single = this.findDescendantByType(node, "string_literal") ?? this.findDescendantByType(node, "uri")
+      if (single) uriNodes.push(single)
+    }
+    const uris = uriNodes
+      .map((un) => ({ uri: unquote(un.text), node: un }))
+      .filter((x) => x.uri.length > 0)
+    if (uris.length === 0) return
+    const primary = uris[0]
 
-    if (uri.startsWith("package:flutter/")) frameworks["Flutter"] = true
-    if (uri.startsWith("package:angular/")) frameworks["AngularDart"] = true
+    if (primary.uri.startsWith("package:flutter/")) frameworks["Flutter"] = true
+    if (primary.uri.startsWith("package:angular/")) frameworks["AngularDart"] = true
 
     if (isExport) {
       // M49 exports invariant: `export 'uri.dart' show X` re-exports a FILE,
@@ -1869,26 +1966,34 @@ export class RealDartAnalyzer implements ASTEngine.LanguageAnalyzer {
       // export list; the bare uri does not. Dropping the uri push leaves the
       // Exports relationship intact.
       // exports.push({ name: uri, isDefault: false, range: this.nodeToRange(node) })
-      const resolved = targetOf(uri)
-      relationships.push({
-        source: site.moduleName,
-        target: resolved ?? uri,
-        type: ASTEngine.RelationshipType.Exports,
-        confidence: 1.0,
-        line_number: this.nodeLine(uriNode),
-        metadata: { ...claimMeta(uri, resolved) },
-      })
+      for (const { uri, node: un } of uris) {
+        const resolved = targetOf(uri)
+        relationships.push({
+          source: site.moduleName,
+          target: resolved ?? uri,
+          type: ASTEngine.RelationshipType.Exports,
+          confidence: 1.0,
+          line_number: this.nodeLine(un),
+          metadata: { ...claimMeta(uri, resolved) },
+        })
+      }
     } else {
-      const resolved = targetOf(uri)
-      imports.push({ module: uri, source: uri, imported: ["*"], isTypeOnly: false, range: this.nodeToRange(node) })
-      relationships.push({
-        source: site.moduleName,
-        target: resolved ?? `${uri}:*`,
-        type: ASTEngine.RelationshipType.Imports,
-        confidence: 1.0,
-        line_number: this.nodeLine(uriNode),
-        metadata: { ...claimMeta(uri, resolved) },
-      })
+      // THE PAYLOAD CHANNEL KEEPS ONE DIRECTIVE RECORD: `ImportInfo` describes
+      // the STATEMENT, and the alternatives are not separate imports. The
+      // stored EDGES are one per specifier, because each is a dependency under
+      // the configuration that selects it.
+      imports.push({ module: primary.uri, source: primary.uri, imported: ["*"], isTypeOnly: false, range: this.nodeToRange(node) })
+      for (const { uri, node: un } of uris) {
+        const resolved = targetOf(uri)
+        relationships.push({
+          source: site.moduleName,
+          target: resolved ?? `${uri}:*`,
+          type: ASTEngine.RelationshipType.Imports,
+          confidence: 1.0,
+          line_number: this.nodeLine(un),
+          metadata: { ...claimMeta(uri, resolved) },
+        })
+      }
     }
   }
 
@@ -2013,7 +2118,25 @@ export class RealDartAnalyzer implements ASTEngine.LanguageAnalyzer {
     // the RUN (`baseBeyondRunScope`, its own column in the gate, never folded into `resolved`
     // and never verified against the project), while `isExternalBase` is kept — unchanged — for
     // the runs that really did look and really did not find it.
-    const seesProject = companionForPass2 !== undefined
+    // AN INCOMPLETE INDEX IS NOT THE PROJECT'S INVENTORY.
+    //
+    // `isExternalBase` claims "the PROJECT does not publish this base", and the
+    // arbiter verifies it against the project's own key space. Production builds
+    // the .dart project index on EVERY run — a capped or incremental walk
+    // included — and marks it `complete: false` unless the walk saw every file
+    // (`indexScope.complete`, set by the caller that alone knows the file list).
+    // Reading `typeMembers` from a partial index answers "I looked at what I
+    // indexed and did not find it", which is NOT the claim being made: a base in
+    // the un-walked part of the project would be refuted by the arbiter while the
+    // analyzer believed it had looked. Java's lane gates the same claim on
+    // `complete === true`; this lane did not.
+    //
+    // With no projectIndex at all the caller supplied the companion directly
+    // (fixtures/tests), and a companion IS an inventory the caller chose to hand
+    // over — unchanged. With an incomplete one, the claim degrades to the RUN
+    // bucket (`baseBeyondRunScope`), which is what it actually is.
+    const indexComplete = projectIndex === undefined || (projectIndex as any)?.complete === true
+    const seesProject = companionForPass2 !== undefined && indexComplete
 
   // DARTD16's cross-file pass is implemented, documented, and — until now —
   // unreachable: `overrideCompanion` is an OPTIONAL context field that no caller in
@@ -2299,7 +2422,10 @@ export class RealDartAnalyzer implements ASTEngine.LanguageAnalyzer {
             // base that does not have the member — 37 rows on that lane alone, all
             // @0.8, all unrefuted only because the base was declared in a DIFFERENT
             // file of the same repository.
-            const indexKnowsBase = first !== null && companionForPass2?.has(first) === true
+            // The INDEX half of the refutation is only evidence when the index is
+            // the whole project (see `seesProject`): a partial index's silence
+            // refutes nothing, so the first-parent fallback stays available.
+            const indexKnowsBase = seesProject && first !== null && companionForPass2?.has(first) === true
             const refuted = first !== null && !declares(first, s.name) &&
               (byName.get(s.name)?.some((bm) => bm.ownerName === first) ?? false) === false &&
               ((heritageByClass.has(first) || inFileTypes.has(first)) || indexKnowsBase)
@@ -2408,6 +2534,7 @@ export class RealDartAnalyzer implements ASTEngine.LanguageAnalyzer {
                 // `t_Object__int`, a collision) does not buy the row an exemption it has not
                 // earned ✓✓.
                 const projectPublishesObject =
+                  seesProject &&
                   companionForPass2 !== undefined &&
                   this.companionHas(companionForPass2, DART_OBJECT_TYPE, s.name)
                 metadata = {
@@ -2552,6 +2679,83 @@ export class RealDartAnalyzer implements ASTEngine.LanguageAnalyzer {
       }
       set.add(s.name)
     }
+    // NAMED-PARAMETER TYPES, BY CALLEE LEAF — the context type of a dot
+    // shorthand used as a named argument (`foo(color: .red)`). Dart's
+    // shorthand takes its type from the CONTEXT, and for a named argument the
+    // context is the parameter's declared type. Built from the symbol table the
+    // first pass already produced (method and function parameters carry
+    // `isNamed` and `type`), so no signature is re-read. Keyed by the LEAF
+    // callee name: an in-file method and a top-level function with the same
+    // name would collide, which is why the row this types is a READ of a member
+    // and not a resolution claim — the worst case is that no context is found
+    // (a key that does not exist), never a wrong one being invented.
+    const namedParamTypeByCallee = new Map<string, Map<string, string>>()
+    // POSITIONAL parameter types, in DECLARATION ORDER, by the same callee leaf.
+    // `paint(.red)` takes its context from the first positional parameter; the
+    // index this lookup uses is the count of POSITIONAL arguments before the
+    // shorthand in the `arguments` node, which is the same order the signature
+    // declares (Dart forbids positional arguments after named ones, and a named
+    // argument never consumes a positional slot).
+    const positionalParamTypesByCallee = new Map<string, string[]>()
+    for (const s of symbols) {
+      const params = s.parameters ?? []
+      let m = namedParamTypeByCallee.get(s.name)
+      let pos = positionalParamTypesByCallee.get(s.name)
+      for (const p of params) {
+        const ty = stripNullableSuffix(String(p.type ?? ""))
+        const usable = ty && ty !== IMPLICIT_DYNAMIC_TYPE && isPlainIdentifier(ty)
+        if (p?.isNamed) {
+          if (!usable) continue
+          if (!m) { m = new Map<string, string>(); namedParamTypeByCallee.set(s.name, m) }
+          if (!m.has(p.name)) m.set(p.name, ty)
+        } else {
+          if (!pos) { pos = []; positionalParamTypesByCallee.set(s.name, pos) }
+          // An unusable type still occupies its SLOT: dropping it would shift
+          // every later positional parameter one place to the left.
+          pos.push(usable ? ty : "")
+        }
+      }
+    }
+    // EXTENSION MEMBERS, IN-FILE FIRST AND THEN THE PROJECT INDEX.
+    //
+    // Dart resolves `x.extra()` to an extension method when the receiver's type
+    // does not declare `extra` and some in-scope `extension E on T` does. The
+    // analyzer kept the bare leaf with `receiverCause: receiverMemberOutsideRun`,
+    // so the row named nothing even when the extension was declared three lines
+    // above. In-file: the extension symbol's `metadata.targetType` and its owned
+    // members. Cross-file: the index records an extension's `on` type as its
+    // BASE and its members in `typeMembers`, so the same map is invertible — see
+    // `dartExtensionMembersFromIndex`. AMBIGUITY IS REFUSED: when two extensions
+    // on the same target declare the same member, Dart picks by specificity this
+    // pass does not compute, so both are dropped and the bare leaf stands.
+    const extensionTargets = new Map<string, string>()
+    for (const s of symbols) {
+      if (s.kind !== ASTEngine.SymbolKind.Extension) continue
+      const md = (s.metadata ?? {}) as Record<string, unknown>
+      const target = String(md.targetType ?? "")
+      if (!target || !isPlainIdentifier(target)) continue
+      if (md.isUnnamedExtension === true) continue
+      extensionTargets.set(s.name, target)
+    }
+    const extensionCandidates = new Map<string, Set<string>>()
+    for (const s of symbols) {
+      if (!s.ownerName) continue
+      const target = extensionTargets.get(s.ownerName)
+      if (!target) continue
+      const k = `${target}|${s.name}`
+      let set = extensionCandidates.get(k)
+      if (!set) { set = new Set<string>(); extensionCandidates.set(k, set) }
+      set.add(s.ownerName)
+    }
+    const extensionMemberInFile = new Map<string, Set<string>>()
+    for (const [k, set] of extensionCandidates) extensionMemberInFile.set(k, set)
+    const indexExtensionMembers = projectIndex ? dartExtensionMembersFromIndex(projectIndex) : null
+    const extensionOwnerFor = (targetType: string, member: string): string | null => {
+      const k = `${targetType}|${member}`
+      const inFile = extensionMemberInFile.get(k)
+      if (inFile) return inFile.size === 1 ? [...inFile][0] : null
+      return indexExtensionMembers?.get(k) ?? null
+    }
     // DT2 (second review): file-scope VALUE names — top-level variables,
     // constants, functions and accessors. Types (classes, enums, mixins,
     // extensions, typedefs) are never values. Locals shadow globals and
@@ -2591,6 +2795,76 @@ export class RealDartAnalyzer implements ASTEngine.LanguageAnalyzer {
           if (ch) pre.push(ch)
         }
       }
+    }
+    // TYPE PROMOTION FROM A WRITTEN TEST — `if (x is Api) { x.load(); }`.
+    //
+    // Dart promotes a local's static type inside a branch whose condition wrote
+    // the test (`is` for the then-branch, `is!` for the else-branch), and the
+    // language guarantees the promoted type is a subtype of the declared one, so
+    // reading it is sound without any inference. The analyzer did not read it:
+    // `Object o; if (o is Api) o.load();` published `calls -> load` with
+    // `receiverCause: receiverTypeUnknown`, even though `Api` is written in the
+    // condition and the declaration is in the same function (1,415 `is` tests
+    // over 299 ProxiCall/lib files). The ranges are collected in THIS prepass
+    // (the traversal itself is preorder and has no branch context): a promotion
+    // applies to a receiver whose span is inside the branch the test guards.
+    const promotions: Array<{ name: string; type: string; start: number; end: number }> = []
+    {
+      const pre: Node[] = [node]
+      while (pre.length > 0) {
+        const tn = pre.pop()!
+        if (!tn) continue
+        if (tn.type === "type_test_expression") {
+          const left = tn.namedChild(0)
+          const test = tn.namedChild(1)
+          if (left && left.type === "identifier" && test && test.type === "type_test") {
+            const op = (test.namedChildren ?? []).find((c) => c?.type === "is_operator")
+            const ty = (test.namedChildren ?? []).find((c) => c?.type === "type_identifier")
+            if (op && ty && isCapitalized(ty.text)) {
+              const negated = String(op.text).includes("!")
+              // The nearest enclosing if/while whose CONDITION contains this
+              // test. A test in an `else if` chain promotes only its own branch.
+              let branch: Node | null = null
+              for (let p = tn.parent, k = 0; p && k < 4; k++, p = p.parent) {
+                if (p.type === "if_statement" || p.type === "while_statement") { branch = p; break }
+              }
+              if (branch) {
+                const cond = branch.namedChild(0)
+                const thenNode = branch.namedChild(1)
+                const type = stripNullableSuffix(ty.text)
+                if (cond && thenNode && tn.startIndex >= cond.startIndex && tn.endIndex <= cond.endIndex) {
+                  if (!negated) {
+                    promotions.push({ name: left.text, type, start: thenNode.startIndex, end: thenNode.endIndex })
+                  } else if (branch.type === "if_statement") {
+                    // THE ELSE BRANCH IS THE THIRD NAMED CHILD, for BOTH spellings.
+                    // This used to search first for an `else_clause` node, described as
+                    // the `else if` shape's wrapper. The PINNED GRAMMAR HAS NO SUCH NODE —
+                    // its `else` keyword is an anonymous token and the branch (a block or a
+                    // nested `if_statement`) is a direct named child — so that search could
+                    // never fire and the fixture-coverage gate named the literal dead
+                    // (`deadLiterals: else_clause`). `namedChild(2)` is the branch the
+                    // grammar actually carries; the `negatedElseIf` fixture pins it.
+                    const elseBranch = branch.namedChild(2)
+                    if (elseBranch) promotions.push({ name: left.text, type, start: elseBranch.startIndex, end: elseBranch.endIndex })
+                  }
+                }
+              }
+            }
+          }
+        }
+        for (let i = tn.namedChildCount - 1; i >= 0; i--) {
+          const ch = tn.namedChild(i)
+          if (ch) pre.push(ch)
+        }
+      }
+    }
+    /** The promoted type of `text` for a receiver at `head`, or null. */
+    const promotedType = (head: Node | null, text: string): string | null => {
+      if (!head) return null
+      for (const p of promotions) {
+        if (p.name === text && head.startIndex >= p.start && head.startIndex < p.end) return p.type
+      }
+      return null
     }
     // ── THE SOURCE'S OWN QUALIFIER, KEPT INSTEAD OF DROPPED ──────────────
     //
@@ -2643,6 +2917,123 @@ export class RealDartAnalyzer implements ASTEngine.LanguageAnalyzer {
         cur = superByClass.get(cur) ?? null
       }
       return null
+    }
+    /** IN-FILE HERITAGE, every base clause — extends, implements AND `with`.
+     *
+     * Built from the relationship rows the symbol pass already produced (they are
+     * in the array before this pass runs), so the read pass and the overrides pass
+     * do not hold two different ideas of what a base is. `extends`-only ancestry
+     * (`superByClass`) is enough for `super` targets, but a bare read inside a
+     * class may name a member its BASE or an APPLIED MIXIN declares — and those
+     * reads published nothing at all before this map existed. */
+    const inFileBases = new Map<string, string[]>()
+    for (const r of relationships) {
+      const rt = String(r.type ?? "")
+      if (rt !== "extends" && rt !== "implements" && rt !== "mixes_in") continue
+      if (!r.source || !r.target) continue
+      const list = inFileBases.get(r.source) ?? []
+      if (!list.includes(r.target)) list.push(r.target)
+      inFileBases.set(r.source, list)
+    }
+    /**
+     * THE TYPE THAT DECLARES AN INHERITED MEMBER, in-file first, then through the
+     * project index's own base graph.
+     *
+     * The bare-read arm gated on `membersByOwner.get(owner)` — the members the
+     * ENCLOSING type itself declares — so `class Child extends Base { void run() {
+     * print(count); } }` published NOTHING for `count` when Base declares it, even
+     * though the declaration is in the same file. The answer is the DECLARING type
+     * (`Base.count`), not the enclosing one (`Child.count` names a symbol that does
+     * not exist) and not the bare leaf (ambiguous by construction).
+     *
+     * The index half matters for a base from ANOTHER file: `typeBases` carries the
+     * project's own ancestry, and `typeMembers` is owner-scoped. It holds methods,
+     * getters, setters and operators — NOT fields (the spec's `memberNodes` is a
+     * deliberate list) — so a cross-file inherited FIELD stays bare; that is the
+     * index's declared shape, not a guess this pass makes.
+     */
+    const inheritedDeclaringOwner = (member: string, from: string | null): string | null => {
+      if (!from) return null
+      const seen = new Set<string>()
+      const queue: string[] = []
+      for (const b of inFileBases.get(from) ?? []) queue.push(b)
+      for (const b of projectIndex?.typeBases?.get?.(from) ?? []) queue.push(String(b))
+      while (queue.length > 0) {
+        const cur = queue.shift()!
+        if (!cur || seen.has(cur)) continue
+        seen.add(cur)
+        if (membersByOwner.get(cur)?.has(member)) return cur
+        if (indexDeclares(cur, member)) return cur
+        for (const b of inFileBases.get(cur) ?? []) queue.push(b)
+        for (const b of projectIndex?.typeBases?.get?.(cur) ?? []) queue.push(String(b))
+      }
+      return null
+    }
+    // MIXIN `on` IS A MEMBER-RESOLUTION BOUND. A `mixin M on Api` may only be applied to
+    // an Api subtype, so inside its body `this` IS an Api and its members are reachable —
+    // yet the read/call arms resolved against `inFileBases` only, and the `on` clause is a
+    // `references` row (a constraint, not inheritance), so `load()` inside the mixin
+    // published a bare leaf with `receiverMemberOutsideRun`. The clause is NOT added to the
+    // heritage edges (it is still `references`); it is added to the RESOLUTION bases only.
+    // Measured: 4 mixin-on clauses in ProxiCall/lib, more in flutter/packages.
+    {
+      const st: Node[] = [node]
+      while (st.length > 0) {
+        const m = st.pop()!
+        if (m.type === "mixin_declaration") {
+          const name = m.namedChildren.find((c) => c?.type === "identifier")?.text
+          if (name) {
+            const onTypes: string[] = []
+            for (const c of m.namedChildren ?? []) {
+              // DIRECT type_identifier children are the `on` clause; a bound inside
+              // `type_parameters` is not (it is nested, not a direct child).
+              if (c && c.type === "type_identifier") onTypes.push(c.text)
+            }
+            if (onTypes.length > 0) {
+              const list = inFileBases.get(name) ?? []
+              for (const b of onTypes) if (!list.includes(b)) list.push(b)
+              inFileBases.set(name, list)
+            }
+          }
+        }
+        for (let i = m.namedChildCount - 1; i >= 0; i--) { const c = m.namedChild(i); if (c) st.push(c) }
+      }
+    }
+    // TYPE-PARAMETER BOUNDS ARE WRITTEN TYPES. `class Box<T extends Base> { run(T t) =>
+    // t.foo(); }` records `t`'s type as the PARAMETER NAME `T`, and `T` is not a
+    // declaration — the receiver cut said `receiverTypeUnknown` and the call stayed a bare
+    // leaf even though the bound names Base one line above. A bound is the static upper
+    // bound of the type variable, so `T.foo` is exactly `Base.foo` when Base declares it.
+    // Measured: 58 bounded type parameters in ProxiCall/lib alone.
+    const typeParamBounds = new Map<string, string>()
+    {
+      const st: Node[] = [node]
+      while (st.length > 0) {
+        const n = st.pop()!
+        if (n.type === "type_parameters") {
+          for (const tp of n.namedChildren ?? []) {
+            if (!tp || tp.type !== "type_parameter") continue
+            const name = tp.namedChildren.find((c) => c?.type === "type_identifier")?.text
+            const boundNode = tp.namedChildren.find((c) => c?.type === "type_bound")
+            const boundLeaf = boundNode?.namedChildren.find((c) => c?.type === "type_identifier")?.text
+            if (name && boundLeaf && isPlainIdentifier(boundLeaf)) {
+              typeParamBounds.set(name, stripNullableSuffix(boundLeaf))
+            }
+          }
+        }
+        for (let i = n.namedChildCount - 1; i >= 0; i--) { const c = n.namedChild(i); if (c) st.push(c) }
+      }
+    }
+    /** A type name resolved through its type-parameter BOUND (`T extends Base` -> Base). */
+    const resolveTypeParam = (name: string | null | undefined): string | null => {
+      let cur = name ?? null
+      let guard = 0
+      while (cur && typeParamBounds.has(cur) && guard++ < 8) {
+        const next = typeParamBounds.get(cur)!
+        if (next === cur) break
+        cur = next
+      }
+      return cur
     }
     /** owner text -> the fields/locals it declares -> their DECLARED type, when that type is
      *  a plain identifier. `final Base b;` makes `b.count` addressable as `Base.count`. */
@@ -2786,11 +3177,16 @@ export class RealDartAnalyzer implements ASTEngine.LanguageAnalyzer {
       if (t === "super") return superByClass.get(enclosing ?? "") ?? null
       const text = this.headNameText(head)
       if (text === null) return null
+      // A PROMOTED TYPE WINS OVER THE DECLARED ONE: inside `if (x is Api)` the
+      // static type of `x` IS Api, whatever the declaration says (the language
+      // guarantees the promoted type is a subtype of the declared one).
+      const promoted = promotedType(head, text)
+      if (promoted) return promoted
       const localType = localTypes.get(text)
-      if (localType) return localType
+      if (localType) return resolveTypeParam(localType) ?? localType
       const fieldType = fieldTypeByField.get(`${enclosing ?? ""}.${text}`)
-      if (fieldType) return fieldType
-      return text
+      if (fieldType) return resolveTypeParam(fieldType) ?? fieldType
+      return resolveTypeParam(text) ?? text
     }
 
     /**
@@ -2848,15 +3244,23 @@ export class RealDartAnalyzer implements ASTEngine.LanguageAnalyzer {
         return null
       }
       const localType = localTypes.get(text)
+      // The promoted type is the same kind of written evidence as a declared
+      // local: `if (x is Api)` writes Api in the condition, and the branch is the
+      // promoted scope. It is recorded as `annotation` for that reason.
+      const promoted = promotedType(head, text)
+      if (promoted) {
+        const owner = classLikeType(promoted)
+        if (owner) return { owner, ownerEvidence: "annotation" }
+      }
       if (localType) {
         const evidence = localEvidence.get(text)
-        const owner = classLikeType(localType)
+        const owner = classLikeType(resolveTypeParam(localType) ?? localType)
         // No evidence class means no claim about HOW the type is known; the row keeps its
         // existing shape rather than inventing one.
         return evidence && owner ? { owner, ownerEvidence: evidence } : null
       }
       const fieldType = fieldTypeByField.get(`${enclosing ?? ""}.${text}`)
-      const owner = fieldType ? classLikeType(fieldType) : null
+      const owner = fieldType ? classLikeType(resolveTypeParam(fieldType) ?? fieldType) : null
       if (owner) return { owner, ownerEvidence: "field" }
       return null
     }
@@ -2971,10 +3375,47 @@ export class RealDartAnalyzer implements ASTEngine.LanguageAnalyzer {
       localEvidence: Map<string, string>,
       localElements: Map<string, string>,
       insideCollected: boolean,
-    ): [string | null, string | null, Set<string>, Map<string, string>, Map<string, string>, Map<string, string>, boolean] => {
+      inError: boolean,
+    ): [string | null, string | null, Set<string>, Map<string, string>, Map<string, string>, Map<string, string>, boolean, boolean] => {
       const prev = current
       const prevOwner = owner
       const t = n.type
+      // NOTHING INSIDE A DAMAGED REGION IS A FACT ABOUT A WELL-FORMED PROGRAM.
+      //
+      // This is the lane's stated error policy ("publish what survived the parse,
+      // not what the recovery invented") and it was NOT enforced: the traversal
+      // emitted from nodes nested under an `ERROR`/missing node exactly as from
+      // well-formed ones. Probed on a file whose expression is a parse error
+      // (`o case Point(...)` outside an if/switch, which is not legal Dart): the
+      // recovery produced `identifier Point` + `selector(argument_part)` and the
+      // analyzer published `instantiates -> Point`, plus `uses` and `references`
+      // rows, from inside the ERROR subtree. The available corpora do not
+      // exercise this (0 ERROR files in ProxiCall/lib), while the lane's own
+      // documented sample carries ERROR nodes in 1.28% of files, so the class is
+      // live in the population and invisible here. A damaged subtree's
+      // relationships are suppressed as a whole; symbols keep their existing
+      // recovery behaviour (the primary-constructor watchdog pins that shape), so
+      // this changes edges only.
+      if (inError || t === "ERROR" || n.isMissing) {
+        return [current, owner, locals, localTypes, localEvidence, localElements, insideCollected, true]
+      }
+      // A BODY THAT CARRIES A DIRECT ERROR IS DAMAGED AS A WHOLE. The tree-sitter
+      // recovery for a bad expression can place the recovered FRAGMENT as a
+      // SIBLING of the ERROR rather than inside it (`=> ERROR(o case) Point(…)` —
+      // the fragment is not under the ERROR node), so suppressing only the ERROR
+      // subtree still published `instantiates -> Point` from a file the compiler
+      // rejects. The damaged unit here is the function body/block that holds the
+      // ERROR; its relationships are the recovery's invention, and the lane's
+      // policy is to publish what survived the parse rather than what the
+      // recovery invented. Symbols are untouched (the symbol pass is separate and
+      // the primary-constructor watchdog pins its recovery shape).
+      if (t === "function_body" || t === "block") {
+        for (const c of n.children ?? []) {
+          if (c && (c.type === "ERROR" || c.isMissing)) {
+            return [current, owner, locals, localTypes, localEvidence, localElements, insideCollected, true]
+          }
+        }
+      }
       current = resolveCurrent(n, current)
       owner = resolveOwner(n, owner)
       // DT-F+ (#752 gate B): names the CURRENT FUNCTION binds locally are not
@@ -3036,7 +3477,26 @@ export class RealDartAnalyzer implements ASTEngine.LanguageAnalyzer {
             if (!bound) bound = new Set<string>()
             for (const nm of sigNames) bound.add(nm)
           }
-          const sigTypes = this.collectDartParameterTypes(sig)
+          // A METHOD'S BODY FOLLOWS A `method_signature` WRAPPER, and the parameters live on
+          // the `function_signature`/`constructor_signature` INSIDE it. `collectDartLocals`
+          // reads through the wrapper (which is why method parameter NAMES were bound), but
+          // `extractParameters` is handed the wrapper itself and returns nothing — so EVERY
+          // method parameter was untyped while every top-level-function parameter was typed.
+          // The receiver typing therefore worked in `void f(Api a) {...}` and failed in
+          // `class C { void m(Api a) {...} }`, which is where most Dart code lives. The
+          // wrapper is unwrapped here, once, for the TYPE reader only.
+          let sigForTypes = sig
+          if (sig.type === "method_signature" || sig.type === "constructor_signature" ||
+              sig.type === "factory_constructor_signature" || sig.type === "constant_constructor_signature" ||
+              sig.type === "redirecting_factory_constructor_signature") {
+            const inner = this.findChildByType(sig, "function_signature") ??
+              this.findChildByType(sig, "constructor_signature") ??
+              this.findChildByType(sig, "factory_constructor_signature") ??
+              this.findChildByType(sig, "constant_constructor_signature") ??
+              this.findChildByType(sig, "redirecting_factory_constructor_signature")
+            if (inner) sigForTypes = inner
+          }
+          const sigTypes = this.collectDartParameterTypes(sigForTypes)
           if (sigTypes.size > 0) {
             if (!boundTypes) boundTypes = new Map<string, { type: string; evidence: string; element?: string; keyElement?: string }>()
             for (const [nm, ty] of sigTypes) boundTypes.set(nm, ty)
@@ -3182,6 +3642,33 @@ export class RealDartAnalyzer implements ASTEngine.LanguageAnalyzer {
         }
       }
 
+      // CONSTRUCTOR TEAR-OFF, INVOKED — `Foo<int>.new()` (and the same shape
+      // for a named constructor `Foo<int>.named()` when the grammar leaves a
+      // `constructor_tearoff` head). The tear-off node itself carries the TYPE
+      // and a `selector` with the argument part follows it; the invocation is a
+      // construction, and nothing published it: the tear-off published only
+      // `references -> Foo` (its type mention) and the selector found no chain.
+      // A NON-invoked tear-off keeps exactly that `references` row (the spec's
+      // RULED constructor_tearoff decision), so only the invoked form is
+      // claimed here.
+      if (t === "constructor_tearoff") {
+        const typeNode = this.findChildByType(n, "type_identifier")
+        const next = n.nextNamedSibling
+        if (
+          typeNode && isCapitalized(typeNode.text) && next &&
+          next.type === "selector" && this.findChildByType(next, "argument_part")
+        ) {
+          relationships.push({
+            source: callSource,
+            target: typeNode.text,
+            type: ASTEngine.RelationshipType.Instantiates,
+            confidence: 0.95,
+            line_number: this.nodeLine(typeNode),
+            metadata: { isConstructorInvocation: true, isConstructorTearoffCall: true },
+          })
+        }
+      }
+
       // selector + argument_part = call site (Dart has no invocation_expression).
       // DT-A: the receiver chain decides construction vs call. `Foo.named()`
       // (capitalized head + in-file named ctor) and `p.Foo()` (prefix +
@@ -3232,15 +3719,27 @@ export class RealDartAnalyzer implements ASTEngine.LanguageAnalyzer {
               // name (see `src/ast/types.ts` and `local-read-phantom.ts`).
               const isBinding = locals.has(leaf)
               const q0 = isBinding ? { target: null, cause: null } : qualifiedTarget(owner, leaf)
+              // A BARE CALLEE MAY BE AN INHERITED (OR MIXIN-ON) MEMBER. `qualifiedTarget`
+              // resolves through the enclosing type's OWN declarations and its heritage
+              // rows, but a mixin's `on` clause is a `references` row (a constraint) and a
+              // base from another file is only in the project index — the read arm consults
+              // `inheritedDeclaringOwner` for exactly those, while the call arm did not, so
+              // `load()` inside `mixin M on Api` published a bare leaf with
+              // `receiverMemberOutsideRun` although the declaring type is named in the
+              // clause. Only used when nothing else resolved, so no existing target moves.
+              const inheritedCallOwner = q0.target ? null : inheritedDeclaringOwner(leaf, owner)
+              const q0b = inheritedCallOwner && fileQualified.has(`${inheritedCallOwner}.${leaf}`)
+                ? { target: `${inheritedCallOwner}.${leaf}`, cause: null as string | null }
+                : q0
               // THE LIBRARY-SCOPE REFINEMENT, applied only where Dart actually falls back to
               // library scope. A receiver-qualified member (`ext.frob()`) never binds to a
               // top-level `frob`, so the chain and selector arms keep their cause as written;
               // an unqualified callee does fall back, and the fallback is what the fourth case
               // names. Without this the cut would report a superclass outside the run for a
               // top-level function declared in the very same file.
-              const q = q0.cause === "receiverMemberOutsideRun" && libraryScope.has(leaf)
+              const q = !inheritedCallOwner && q0.cause === "receiverMemberOutsideRun" && libraryScope.has(leaf)
                 ? { target: null, cause: "libraryScopeCallee" }
-                : q0
+                : q0b
               relationships.push({
                 source: callSource,
                 target: q.target ?? (isBinding ? `${callSource}${BINDING_SEP}${leaf}` : leaf),
@@ -3253,7 +3752,8 @@ export class RealDartAnalyzer implements ASTEngine.LanguageAnalyzer {
                 // edge.
                 metadata: {
                   ...(isBinding ? { isLocalRead: true, localBinding: true } : {}),
-                  ...(q.target ? { qualifier: "enclosing" } : {}),
+                  ...(q.target ? { qualifier: inheritedCallOwner ? "inherited" : "enclosing" } : {}),
+                  ...(inheritedCallOwner ? { inheritedFrom: inheritedCallOwner } : {}),
                   // THE RECEIVER CUT, on the rows that stayed bare and only there — a row that
                   // resolved already says how it resolved (`qualifier`), and a binding has no
                   // receiver question to answer.
@@ -3271,6 +3771,30 @@ export class RealDartAnalyzer implements ASTEngine.LanguageAnalyzer {
           const calleeNode = n.previousNamedSibling ? this.lastIdentifierNode(n.previousNamedSibling) : null
           if (this.isDartGlobalBuiltin(method)) {
             // filtered
+          } else if (
+            method === "new" && links.length === 1 && head !== null &&
+            (head.type === "identifier" || head.type === "type_identifier") &&
+            isCapitalized(head.text)
+          ) {
+            // `Foo.new()` IS THE UNNAMED CONSTRUCTOR'S OWN SPELLING, AND IT IS
+            // UNAMBIGUOUS: `new` is a reserved word and cannot name a member, so
+            // this spelling has no other reading (the same rule
+            // `isRealConstructor` states: the unnamed constructor is spelled
+            // `new`). The call arm published `calls -> new` — a bare leaf no
+            // project declares — and no `instantiates` at all. MEASURED on the
+            // pinned fixtures and the corpus census: `Foo.new()` / `Foo.new` is
+            // the Dart 3 construction spelling and it is used in Flutter's own
+            // package sources. The constructor tear-off and the generic head
+            // (`Foo<int>.new()`) are handled by their own arms below/above, so
+            // this one is the plain receiver form only.
+            relationships.push({
+              source: callSource,
+              target: head.text,
+              type: ASTEngine.RelationshipType.Instantiates,
+              confidence: 0.95,
+              line_number: this.nodeLine(calleeNode),
+              metadata: { isUnnamedConstructorCall: true },
+            })
           } else if (
             links.length === 1 && isCapitalized(method) && headText !== null &&
             !isCapitalized(headText) && head !== null &&
@@ -3300,15 +3824,37 @@ export class RealDartAnalyzer implements ASTEngine.LanguageAnalyzer {
           } else {
             // KEEP THE QUALIFIER THE SOURCE WROTE (see `qualifiedTarget`). For a one-link
             // chain the owner is the head (`C.create()` -> C, `this.build()` -> this,
-            // `super.go()` -> super); for a longer chain it is the link immediately before
-            // the leaf, and a lowercase link (`a.b.c()`) does not name a type, so the
-            // lookup refuses it and the target stays the bare leaf.
-            const ownerCand = links.length > 1 ? before : headOwner(head, owner, localTypes)
+            // `super.go()` -> super); for a longer chain the receiver is the SECOND-TO-LAST
+            // link, whose type is known only when every intermediate link is a FIELD with a
+            // written type (`a.next!.load()` where `Api.next` is `Api?`): the walk below
+            // advances the owner through those fields and STOPS at anything else (a getter
+            // return, a call result, an index), where the target stays the bare leaf.
+            const chainOwner = (): string | null => {
+              if (links.length <= 1) return headOwner(head, owner, localTypes)
+              let cur = headOwner(head, owner, localTypes)
+              for (let i = 0; i < links.length - 1; i++) {
+                if (!cur) return null
+                const step = links[i]
+                const next = fieldTypeByField.get(`${cur}.${step}`)
+                if (!next) return null
+                cur = resolveTypeParam(next) ?? next
+              }
+              return cur
+            }
+            const ownerCand = chainOwner()
             const ownMeta = links.length > 1 ? null : receiverOwnerMeta(head, owner, localTypes, localEvidence)
             const q = qualifiedTarget(ownerCand, method)
+            // EXTENSION METHOD: the receiver's type does not declare the member, but
+            // an in-file (or index-known) `extension E on <type>` does. The target is
+            // the EXTENSION's member — `E.method` is one symbol — and the receiver
+            // owner is NOT emitted: `Api.method` would name a member Api does not
+            // have, which makes the store's owner resolver withdraw the row's
+            // binding. An ambiguous extension pair (two extensions on the same
+            // target, same member) is refused in `extensionOwnerFor`.
+            const extOwner = q.target ? null : (ownerCand !== null ? extensionOwnerFor(ownerCand, method) : null)
             relationships.push({
               source: callSource,
-              target: q.target ?? method,
+              target: extOwner ? `${extOwner}.${method}` : (q.target ?? method),
               type: ASTEngine.RelationshipType.Calls,
               confidence: 0.9,
               line_number: this.nodeLine(calleeNode),
@@ -3329,12 +3875,18 @@ export class RealDartAnalyzer implements ASTEngine.LanguageAnalyzer {
               // often `locals.has(method)` is true where no receiver member exists.
               metadata: {
                 ...(locals.has(method) ? { isLocalRead: true } : {}),
-                ...(q.target ? { qualifier: "chain" } : {}),
-                ...receiverCut(q),
-                // THE STORE'S CHANNEL (see `receiverOwnerMeta`): the exactly-known receiver
-                // type plus the evidence class. Additive — the target spelling above is
-                // unchanged, so nothing here can move an edge.
-                ...(ownMeta ?? {}),
+                ...(extOwner
+                  ? { isExtensionMember: true, qualifier: "extension" }
+                  : {
+                      ...(q.target ? { qualifier: "chain" } : {}),
+                      ...receiverCut(q),
+                      // THE STORE'S CHANNEL (see `receiverOwnerMeta`): the exactly-known receiver
+                      // type plus the evidence class. Additive — the target spelling above is
+                      // unchanged, so nothing here can move an edge. Withheld for an EXTENSION
+                      // method: `Api.method` would name a member Api does not have, and the
+                      // store's owner resolver withdraws a row whose owner cannot accept it.
+                      ...(ownMeta ?? {}),
+                    }),
               },
             })
           }
@@ -3370,41 +3922,258 @@ export class RealDartAnalyzer implements ASTEngine.LanguageAnalyzer {
       // plain-`=` members are writes; builtins stay filtered. A capitalized
       // head with an in-file named ctor is a constructor tear-off
       // (`Foo.named` builds Foo — DT-A).
-      if (t === "selector" && !this.findChildByType(n, "argument_part")) {
+      //
+      // SUPER MEMBER READS ARE A SECOND GRAMMAR SHAPE, and this arm was blind
+      // to them. `this.count` parses as `(this) (selector …)`, but
+      // `super.count` parses as `(super) (unconditional_assignable_selector …)`
+      // with NO `selector` wrapper (pinned both ways by
+      // `validation/m14/fixtures/dart/super-member-reads.dart`). The
+      // assignable-selector is not a `selector`, so the read arm never fired:
+      // every `super.field` / `super.getter` read published NOTHING while
+      // `super.method()` was a `calls` row — the invocation half was already
+      // handled because a call keeps the `selector` wrapper. MEASURED on the
+      // two checkouts this lane can walk whole: 412 reads over 225
+      // ProxiCall/lib files and 2,813 over 643 flutter/packages files. Both
+      // selector node types are admitted (a `?.`-shaped conditional selector
+      // is the same read), and the write gate is unchanged, so
+      // `super.count = 5` stays a WRITE and `super.count += 1` stays a READ.
+      const superLinkedSelector =
+        (t === "unconditional_assignable_selector" || t === "conditional_assignable_selector") &&
+        n.previousNamedSibling?.type === "super"
+      if ((t === "selector" || superLinkedSelector) && !this.findChildByType(n, "argument_part")) {
         const memberNode = this.linkMemberNode(n)
         const member = memberNode?.text ?? null
         if (member && !this.isDartGlobalBuiltin(member)) {
           const next = n.nextNamedSibling
           const nextIsArgs = !!next && next.type === "selector" && !!this.findChildByType(next, "argument_part")
           if (!nextIsArgs && !this.selectorIsLhsWrite(n)) {
-            const head = n.previousNamedSibling
+            // `a!.size` / `a!.size!` — the bang is not the receiver (see headThroughNullAsserts).
+            const head = this.headThroughNullAsserts(n.previousNamedSibling)
             const headText = this.headNameText(head)
-            if (headText !== null && isCapitalized(headText) && namedCtors.has(`${headText}.${member}`)) {
+            if (headText !== null && isCapitalized(headText) && (namedCtors.has(`${headText}.${member}`) || member === "new")) {
+              // `Foo.named` builds Foo (DT-A), and `Foo.new` is the unnamed
+              // constructor's OWN spelling — a constructor TEAR-OFF, not a
+              // member read. Before this the tear-off published `uses -> new`,
+              // a leaf no declaration carries; `Foo.new()` (invocation) is the
+              // call arm above.
               relationships.push({
                 source: callSource,
                 target: headText,
                 type: ASTEngine.RelationshipType.Instantiates,
                 confidence: 0.95,
                 line_number: this.nodeLine(memberNode),
-                metadata: { isNamedConstructor: true, isTearOff: true },
+                metadata: member === "new"
+                  ? { isConstructorReference: true, isTearOff: true }
+                  : { isNamedConstructor: true, isTearOff: true },
               })
             } else {
               // `Color.red`, `M.off`, `C.total`, `this.count`, `b.count` — the source
               // names the owner and the analyzer used to drop it (see `qualifiedTarget`).
               const ownMeta = receiverOwnerMeta(head, owner, localTypes, localEvidence)
-              const q = qualifiedTarget(headOwner(head, owner, localTypes), member)
+              const readOwner = headOwner(head, owner, localTypes)
+              const q = qualifiedTarget(readOwner, member)
+              // EXTENSION MEMBER READ/TEAR-OFF (`x.extra` on a type whose `extra`
+              // is an extension's): the target is the extension's member, and the
+              // receiver owner is withheld for the reason the call arm states.
+              const extOwner = q.target ? null : (readOwner !== null ? extensionOwnerFor(readOwner, member) : null)
+              relationships.push({
+                source: callSource,
+                target: extOwner ? `${extOwner}.${member}` : (q.target ?? member),
+                type: ASTEngine.RelationshipType.Uses,
+                confidence: 0.9,
+                line_number: this.nodeLine(memberNode),
+                metadata: extOwner
+                  ? { isMemberRead: true, isExtensionMember: true, qualifier: "extension" }
+                  : q.target
+                    // THE CLAIM TRAVELS WITH THE SPELLING — see `apply-recv-spell.py` #4: this ternary
+                    // consulted only `q.target`, so the claim was dropped the moment there was a
+                    // target to spell.
+                    ? { isMemberRead: true, qualifier: "head", ...receiverCut(q), ...(ownMeta ?? {}) }
+                    : { isMemberRead: true, ...receiverCut(q), ...(ownMeta ?? {}) },
+              })
+            }
+          }
+        }
+      }
+
+      // DOT SHORTHANDS — Dart's CONTEXT-TYPED shorthand: `Color c = .red;`,
+      // `Box b = .fromRGB(1, 2, 3);`, `foo(color: .red)`, and the
+      // grammar-recovery shape that carries a generic head (`Foo<int>.named()`
+      // parses as a `relational_expression` plus a `dot_shorthand`). The type is
+      // NOT written at the use: it is the CONTEXT type — the declared type of
+      // the variable being initialized, the parameter type of the named
+      // argument, or the head type the grammar left in the relational_expression.
+      // The construct owes a READ of the member (`.red` names a declaration
+      // exactly as `Color.red` does) and, when invoked, a CALL or INSTANTIATES.
+      // Before this branch it published NOTHING: the spec filed `dot_shorthand`
+      // as `internal_silent`, which was the classification error this branch
+      // corrects rather than a parse gap. A shorthand with NO context type this
+      // pass can read publishes nothing (honest absence) — the alternative is
+      // inventing an owner, which the lane's whole receiver contract forbids.
+      if (t === "dot_shorthand") {
+        const idNode = this.findChildByType(n, "identifier")
+        let member = idNode?.text ?? ""
+        if (!member) {
+          const raw = n.text.trim()
+          member = raw.startsWith(".") ? raw.slice(1) : raw
+        }
+        if (member && !this.isDartGlobalBuiltin(member)) {
+          let ctxType: string | null = null
+          let ctxEvidence = "annotation"
+          let p: Node | null | undefined = n.parent
+          for (let k = 0; p && k < 6; k++, p = p.parent) {
+            if (p.type === "relational_expression") {
+              // THE GENERIC-HEAD RECOVERY: `Foo<int>.named(...)` has no
+              // `selector` chain — the grammar reads `<int>` as relational
+              // operators and the member as a dot shorthand. The leftmost
+              // identifier of that expression is the type the source wrote.
+              let cur: Node | null = p
+              while (cur && cur.type === "relational_expression") cur = cur.namedChild(0)
+              // THE HEAD CAN BE WRAPPED. `await Future<void>.delayed(...)` puts the head
+              // under `unary_expression > await_expression`, so the leftmost child is not
+              // the identifier and the recovery published NOTHING for the awaited form —
+              // measured as two MISSING rows in a 25-file differential sample. The head is
+              // still the leftmost NAME of the recovery expression, so fall through to the
+              // identifier inside whatever wrapper the grammar chose.
+              if (cur && (cur.type === "identifier" || cur.type === "type_identifier") && isCapitalized(cur.text)) {
+                ctxType = cur.text
+              } else if (cur) {
+                const leaf = this.lastIdentifierNode(cur)
+                if (leaf && isCapitalized(leaf.text)) ctxType = leaf.text
+              }
+              break
+            }
+            if (p.type === "initialized_variable_definition") {
+              const nameNode = p.childForFieldName("name")
+              for (let i = 0; i < p.namedChildCount; i++) {
+                const c = p.namedChild(i)
+                if (!c) continue
+                if (nameNode && c.startIndex === nameNode.startIndex && c.endIndex === nameNode.endIndex) break
+                if (c.type === "type_identifier" || c.type === "void_type" || c.type === "record_type") {
+                  ctxType = stripNullableSuffix(c.text)
+                  break
+                }
+              }
+              // A `var`/`final` shorthand has no WRITTEN type, so no context is
+              // read from the declaration itself; the local's inferred type (a
+              // construction initializer) is still written evidence.
+              if (!ctxType && nameNode) {
+                const lt = localTypes.get(nameNode.text)
+                if (lt) { ctxType = lt; ctxEvidence = localEvidence.get(nameNode.text) ?? "assignment" }
+              }
+              break
+            }
+            if (p.type === "assignment_expression") {
+              const lhs = p.namedChild(0)
+              if (lhs && lhs.type === "identifier") {
+                const lt = localTypes.get(lhs.text)
+                if (lt) { ctxType = lt; ctxEvidence = localEvidence.get(lhs.text) ?? "assignment" }
+              }
+              break
+            }
+            if (p.type === "named_argument") {
+              // `foo(color: .red)` — the context is the CALLEE's named-parameter
+              // type, read from the symbol table rather than re-parsing a
+              // signature; an unknown callee yields no context and no row.
+              const labelNode = p.namedChildren.find((c) => c?.type === "label")?.namedChild(0)
+              const argsNode = p.parent
+              const argPart = argsNode?.parent
+              const sel = argPart?.parent
+              const callee = sel?.previousNamedSibling ? this.lastIdentifierNode(sel.previousNamedSibling) : null
+              const ty = labelNode && callee ? namedParamTypeByCallee.get(callee.text)?.get(labelNode.text) : undefined
+              if (ty) { ctxType = ty; ctxEvidence = "param" }
+              break
+            }
+            if (p.type === "argument") {
+              // `paint(.red)` — a POSITIONAL argument's context is the callee's
+              // parameter at that slot. The slot index counts the positional
+              // `argument` nodes before this one inside the same `arguments`
+              // node; a named argument never occupies a positional slot.
+              const argsNode = p.parent
+              const argPart = argsNode?.parent
+              const sel = argPart?.parent
+              const callee = sel?.previousNamedSibling ? this.lastIdentifierNode(sel.previousNamedSibling) : null
+              if (argsNode && callee) {
+                let slot = 0
+                for (let i = 0; i < argsNode.namedChildCount; i++) {
+                  const c = argsNode.namedChild(i)
+                  if (!c) continue
+                  if (c.startIndex === p.startIndex && c.endIndex === p.endIndex) break
+                  if (c.type === "argument") slot++
+                }
+                const ty = positionalParamTypesByCallee.get(callee.text)?.[slot]
+                if (ty) { ctxType = ty; ctxEvidence = "param" }
+              }
+              break
+            }
+            if (p.type === "list_literal" || p.type === "set_or_map_literal") {
+              // `<Color>[.red]` / `<Color>{.red}` — a collection literal with ONE
+              // written type argument types its elements. A MAP literal carries
+              // two arguments and a shorthand's position decides which; that is
+              // not read here (no row rather than a guessed key/value slot).
+              const args = this.findChildByType(p, "type_arguments")
+              let onlyArg: Node | null = null
+              let argCount = 0
+              for (const c of args?.namedChildren ?? []) {
+                if (!c || c.type !== "type_identifier") continue
+                onlyArg = c
+                argCount++
+              }
+              if (argCount === 1 && onlyArg && isCapitalized(onlyArg.text)) ctxType = stripNullableSuffix(onlyArg.text)
+              break
+            }
+            if (p.type === "block" || p.type === "function_body" || p.type === "program" ||
+                p.type === "class_body" || p.type === "declaration") break
+          }
+          const badCtx = ctxType === null || ctxType === "dynamic" || ctxType === "void" || ctxType === "Never"
+          if (!badCtx && ctxType !== null && isPlainIdentifier(ctxType)) {
+            const next = n.nextNamedSibling
+            const invoked = !!next && next.type === "selector" && !!this.findChildByType(next, "argument_part")
+            if (invoked) {
+              const isCtor = member === "new" || namedCtors.has(`${ctxType}.${member}`)
+              if (isCtor) {
+                relationships.push({
+                  source: callSource,
+                  target: ctxType,
+                  type: ASTEngine.RelationshipType.Instantiates,
+                  confidence: 0.95,
+                  line_number: this.nodeLine(idNode ?? n),
+                  metadata: member === "new"
+                    ? { isDotShorthand: true, isUnnamedConstructorCall: true }
+                    : { isDotShorthand: true, isNamedConstructor: true },
+                })
+              } else {
+                const q = membersByOwner.get(ctxType)?.has(member)
+                  ? { target: `${ctxType}.${member}`, cause: null }
+                  : qualifiedTarget(ctxType, member)
+                relationships.push({
+                  source: callSource,
+                  target: q.target ?? member,
+                  type: ASTEngine.RelationshipType.Calls,
+                  confidence: 0.9,
+                  line_number: this.nodeLine(idNode ?? n),
+                  metadata: {
+                    isDotShorthand: true,
+                    ...(q.target ? { qualifier: "dotShorthand" } : {}),
+                    ...receiverCut(q),
+                  },
+                })
+              }
+            } else {
+              const q = qualifiedTarget(ctxType, member)
               relationships.push({
                 source: callSource,
                 target: q.target ?? member,
                 type: ASTEngine.RelationshipType.Uses,
                 confidence: 0.9,
-                line_number: this.nodeLine(memberNode),
-                metadata: q.target
-                  // THE CLAIM TRAVELS WITH THE SPELLING — see `apply-recv-spell.py` #4: this ternary
-                  // consulted only `q.target`, so the claim was dropped the moment there was a
-                  // target to spell.
-                  ? { isMemberRead: true, qualifier: "head", ...receiverCut(q), ...(ownMeta ?? {}) }
-                  : { isMemberRead: true, ...receiverCut(q), ...(ownMeta ?? {}) },
+                line_number: this.nodeLine(idNode ?? n),
+                metadata: {
+                  isDotShorthand: true,
+                  isMemberRead: true,
+                  ...(q.target ? { qualifier: "dotShorthand" } : {}),
+                  ...receiverCut(q),
+                  ...(ctxEvidence ? { dotShorthandContext: ctxEvidence } : {}),
+                },
               })
             }
           }
@@ -3622,21 +4391,66 @@ export class RealDartAnalyzer implements ASTEngine.LanguageAnalyzer {
               line_number: this.nodeLine(n),
               metadata: { isConstantPattern: true, isPatternTest: true },
             })
-          } else if (!isDeclaredMember && topLevelValues.has(txt)) {
-            // DT2: file-scope values read as values. Members shadow
-            // globals (checked above); locals shadow both (checked above).
-            relationships.push({
-              source: callSource,
-              target: txt,
-              type: ASTEngine.RelationshipType.Uses,
-              confidence: 0.9,
-              line_number: this.nodeLine(n),
-              metadata: { isGlobalRead: true },
-            })
+          } else if (!isDeclaredMember) {
+            // AN INHERITED MEMBER READ. The gate above checked only what the
+            // ENCLOSING type declares; `class Child extends Base { print(count) }`
+            // published NOTHING, although Base declares `count` in the same file
+            // (or exposes it from a mixin, or — for methods/accessors — declares
+            // it in another file the project index can see). The target is the
+            // DECLARING type: `Base.count` is one symbol; `Child.count` names
+            // nothing; the bare `count` is ambiguous by construction. Confidence
+            // is the same 0.6 as the own-member read because the evidence is the
+            // same shape of name binding, and a cross-file base found through the
+            // index records `inheritedFrom` so the two answers are distinguishable.
+            const inherited = inheritedDeclaringOwner(txt, owner)
+            if (inherited) {
+              relationships.push({
+                source: callSource,
+                target: `${inherited}.${txt}`,
+                type: ASTEngine.RelationshipType.Uses,
+                confidence: 0.6,
+                line_number: this.nodeLine(n),
+                metadata: {
+                  isBareRead: true,
+                  qualifier: "inherited",
+                  ...(fileQualified.has(`${inherited}.${txt}`) ? {} : { inheritedFrom: inherited }),
+                },
+              })
+            } else if (topLevelValues.has(txt)) {
+              // DT2: file-scope values read as values. Members shadow
+              // globals (checked above); locals shadow both (checked above).
+              relationships.push({
+                source: callSource,
+                target: txt,
+                type: ASTEngine.RelationshipType.Uses,
+                confidence: 0.9,
+                line_number: this.nodeLine(n),
+                metadata: { isGlobalRead: true },
+              })
+            }
           }
         }
       }
 
+      // DART 2.17 SUPER PARAMETERS — `Child(super.x)` forwards to the SUPERCLASS
+      // constructor implicitly. The lane already publishes `instantiates Base` for the
+      // explicit `B() : super(1)` initializer; the super-parameter spelling is the same
+      // fact with no call node to read, so the constructor declared NO construction at all
+      // while the parameter list named the base that is being constructed. Measured: 746
+      // `super_formal_parameter` nodes in ProxiCall/lib alone.
+      if (t === "super_formal_parameter" && owner) {
+        const base = superByClass.get(owner)
+        if (base) {
+          relationships.push({
+            source: callSource,
+            target: base,
+            type: ASTEngine.RelationshipType.Instantiates,
+            confidence: 0.95,
+            line_number: this.nodeLine(n),
+            metadata: { isSuperParameter: true, isSuperConstructor: true },
+          })
+        }
+      }
       // DT-D: constructor redirection in initializer lists — `B() : super(1)`,
       // `B.named() : super.named(2)` construct the superclass (resolved,
       // alias-free); `B() : this.named(x)` constructs the own class.
@@ -3831,6 +4645,52 @@ export class RealDartAnalyzer implements ASTEngine.LanguageAnalyzer {
           const c = n.child(i)
           if (c && !c.isNamed && c.text === "=") { sectionAssigns = true; break }
         }
+        // THE CASCADE RECEIVER — the type every `..member` in the section is
+        // read/called ON. A cascade names no receiver in its own node: it is the
+        // expression the section hangs off (`b..write()`, `Buf()..write()`,
+        // `this..x`). Without it every cascade row was a bare leaf, and a bare
+        // leaf is ambiguous BY CONSTRUCTION (`write`, `add`, `length` are
+        // declared by many classes) — measured 6,202 cascade calls + 3,509
+        // cascade reads over 437 flutter/packages files, 105 + 150 in
+        // ProxiCall/lib. The receiver is read only when it is a SIMPLE value or
+        // a CONSTRUCTION: a method-result cascade (`getBuf()..write()`) has no
+        // type this pass can name, so it keeps the bare leaf with its cause
+        // rather than guessing the receiver of the call.
+        let cascadeHead: Node | null = null
+        {
+          const par = n.parent
+          if (par) {
+            const nameNode = par.type === "initialized_variable_definition" ? par.childForFieldName("name") : null
+            const parts: Node[] = []
+            for (const c of par.namedChildren ?? []) {
+              if (!c || c.type === "cascade_section") break
+              if (nameNode && c.startIndex === nameNode.startIndex && c.endIndex === nameNode.endIndex) continue
+              // Modifiers are syntax, not part of the receiver expression:
+              // `final c = Buf()..write()` puts `final_builtin` first, and
+              // counting it as a receiver part made the construction look like
+              // a longer chain (measured before this filter: the cascade stayed
+              // bare while the same expression in an expression statement
+              // resolved).
+              if (c.type.endsWith("_builtin") || c.type === "inferred_type" || c.type === "comment") continue
+              parts.push(c)
+            }
+            const simple = (x: Node | null | undefined): boolean =>
+              !!x && (x.type === "identifier" || x.type === "type_identifier" || x.type === "this" || x.type === "super")
+            if (parts.length === 1 && simple(parts[0])) {
+              cascadeHead = parts[0]
+            } else if (
+              parts.length === 2 && simple(parts[0]) && parts[0].type !== "this" && parts[0].type !== "super" &&
+              isCapitalized(parts[0].text) && parts[1].type === "selector" &&
+              !!this.findChildByType(parts[1], "argument_part")
+            ) {
+              // `Buf()..write()` — the cascade is on the CONSTRUCTED value, and
+              // the construction writes its type.
+              cascadeHead = parts[0]
+            }
+          }
+        }
+        const cascadeOwner = cascadeHead ? headOwner(cascadeHead, owner, localTypes) : null
+        const cascadeOwnerMeta = cascadeHead ? receiverOwnerMeta(cascadeHead, owner, localTypes, localEvidence) : null
         for (let i = 0; i < n.namedChildCount; i++) {
           const c = n.namedChild(i)
           if (!c) continue
@@ -3841,26 +4701,39 @@ export class RealDartAnalyzer implements ASTEngine.LanguageAnalyzer {
             const idNode = this.lastIdentifierNode(c)
             const id = idNode?.text ?? null
             if (id && !this.isDartGlobalBuiltin(id)) {
+              const q = qualifiedTarget(cascadeOwner, id)
               relationships.push({
                 source: callSource,
-                target: id,
+                target: q.target ?? id,
                 type: ASTEngine.RelationshipType.Calls,
                 confidence: 0.9,
                 line_number: this.nodeLine(idNode),
-                metadata: { isCascade: true },
+                metadata: {
+                  isCascade: true,
+                  ...(q.target ? { qualifier: "chain" } : {}),
+                  ...receiverCut(q),
+                  ...(cascadeOwnerMeta ?? {}),
+                },
               })
             }
           } else if (!sectionAssigns) {
             const idNode = this.lastIdentifierNode(c)
             const id = idNode?.text ?? null
             if (id && !this.isDartGlobalBuiltin(id)) {
+              const q = qualifiedTarget(cascadeOwner, id)
               relationships.push({
                 source: callSource,
-                target: id,
+                target: q.target ?? id,
                 type: ASTEngine.RelationshipType.Uses,
                 confidence: 0.9,
                 line_number: this.nodeLine(idNode),
-                metadata: { isMemberRead: true, isCascade: true },
+                metadata: {
+                  isMemberRead: true,
+                  isCascade: true,
+                  ...(q.target ? { qualifier: "head" } : {}),
+                  ...receiverCut(q),
+                  ...(cascadeOwnerMeta ?? {}),
+                },
               })
             }
           }
@@ -3876,7 +4749,7 @@ export class RealDartAnalyzer implements ASTEngine.LanguageAnalyzer {
       // What this node's children inherit. `current`/`owner` are this node's resolved
       // values and `childLocals`/`childInsideCollected` its merged sets — exactly the four
       // arguments the recursive form passed down.
-      return [current, owner, childLocals, childLocalTypes, childLocalEvidence, childLocalElements, childInsideCollected]
+      return [current, owner, childLocals, childLocalTypes, childLocalEvidence, childLocalElements, childInsideCollected, false]
     }
 
     /**
@@ -3898,12 +4771,12 @@ export class RealDartAnalyzer implements ASTEngine.LanguageAnalyzer {
       localElements: Map<string, string>,
       insideCollected: boolean,
     ): void => {
-      const work: Array<[Node, string | null, string | null, Set<string>, Map<string, string>, Map<string, string>, Map<string, string>, boolean]> = [
-        [root, current, owner, locals, localTypes, localEvidence, localElements, insideCollected],
+      const work: Array<[Node, string | null, string | null, Set<string>, Map<string, string>, Map<string, string>, Map<string, string>, boolean, boolean]> = [
+        [root, current, owner, locals, localTypes, localEvidence, localElements, insideCollected, false],
       ]
       while (work.length > 0) {
-        const [n2, cur, own, loc, types, evid, elems, inside] = work.pop()!
-        const [cur2, own2, loc2, types2, evid2, elems2, inside2] = visitNode(n2, cur, own, loc, types, evid, elems, inside)
+        const [n2, cur, own, loc, types, evid, elems, inside, inErr] = work.pop()!
+        const [cur2, own2, loc2, types2, evid2, elems2, inside2, inErr2] = visitNode(n2, cur, own, loc, types, evid, elems, inside, inErr)
         // MATERIALISE THE CHILD LIST ONCE, then iterate it. Indexing `n2.namedChild(i)` in
         // a loop is a trap rather than a style choice, and it is the reason this file cost
         // 7.6 minutes: `node --cpu-prof` on a 31,905-node slice put **92% of the run inside
@@ -3919,7 +4792,7 @@ export class RealDartAnalyzer implements ASTEngine.LanguageAnalyzer {
         const kids: (Node | null)[] = n2.namedChildren ?? []
         for (let i = kids.length - 1; i >= 0; i--) {
           const child = kids[i]
-          if (child) work.push([child, cur2, own2, loc2, types2, evid2, elems2, inside2])
+          if (child) work.push([child, cur2, own2, loc2, types2, evid2, elems2, inside2, inErr2])
         }
       }
     }
@@ -4558,7 +5431,24 @@ export class RealDartAnalyzer implements ASTEngine.LanguageAnalyzer {
     while (c) {
       if (c.type === "selector") {
         const m = this.linkMember(c)
-        if (!m) break
+        if (!m) {
+          // A NULL-ASSERTION SELECTOR IS TRANSPARENT. `a!.load()` is
+          // `identifier a` + `selector(!)` + `selector(.load)` + `selector(args)`: the `!`
+          // is an anonymous token inside a member-less selector, and the chain walk
+          // STOPPED there — so the receiver was `receiverUnnamed` and the call published a
+          // bare `load` even though `a`'s declared type is written one line above. `!`
+          // removes nullability; it cannot change the static type the receiver already
+          // has. A member-less selector that is NOT a null assertion (an index, a call
+          // result) still breaks the walk: there the head genuinely has no name.
+          let nullAssert = false
+          for (let k = 0; k < c.childCount; k++) {
+            const ch = c.child(k)
+            if (ch && !ch.isNamed && ch.text === "!") { nullAssert = true; break }
+          }
+          if (!nullAssert) break
+          c = c.previousNamedSibling
+          continue
+        }
         links.unshift(m)
         c = c.previousNamedSibling
       } else if (
@@ -4576,6 +5466,28 @@ export class RealDartAnalyzer implements ASTEngine.LanguageAnalyzer {
   private headNameText(head: Node | null): string | null {
     if (head && (head.type === "identifier" || head.type === "type_identifier")) return head.text
     return null
+  }
+
+  /**
+   * The head of a member access with NULL-ASSERTION selectors removed. `a!.size` puts a
+   * member-less `selector(!)` between the receiver and the member read; the read arm took
+   * that token as the head and published a bare `size`. `!` is nullability metadata, not a
+   * receiver — see `invocationChain` for the invocation half of the same shape.
+   */
+  private headThroughNullAsserts(head: Node | null | undefined): Node | null {
+    let c: Node | null | undefined = head
+    let guard = 0
+    while (c && guard++ < 16) {
+      if (c.type !== "selector") break
+      let nullAssert = false
+      for (let k = 0; k < c.childCount; k++) {
+        const ch = c.child(k)
+        if (ch && !ch.isNamed && ch.text === "!") { nullAssert = true; break }
+      }
+      if (!nullAssert) break
+      c = c.previousNamedSibling
+    }
+    return c ?? null
   }
 
   /**
@@ -4872,6 +5784,25 @@ export class RealDartAnalyzer implements ASTEngine.LanguageAnalyzer {
   private constructedTypeName(n: Node): string | undefined {
     const value = n.childForFieldName?.("value")
     if (!value) return undefined
+    // A CAST WRITES ITS TYPE IN THE INITIALIZER: `final a = d as Api;` types
+    // `a` as Api exactly as `var a = Api()` does, and the cast's type is written
+    // source, not an inference. It was not read, so `a.load()` published a bare
+    // `load` with `receiverCause: receiverTypeUnknown` while `Api` sat three
+    // tokens away — 3,619 `as` casts in ProxiCall/lib alone. Only a cast that IS
+    // the whole value is read; a cast nested inside a larger expression says
+    // nothing about the value's type. A parenthesized cast (`(d as Api)`) is
+    // the same fact and is unwrapped once.
+    let v: Node | null = value
+    if (v.type === "parenthesized_expression") {
+      const inner = (v.namedChildren ?? []).filter((c) => c && c.type !== "comment")
+      v = inner.length === 1 ? inner[0] : null
+    }
+    if (v && v.type === "type_cast_expression") {
+      const cast = this.findChildByType(v, "type_cast")
+      const ti = cast ? this.findChildByType(cast, "type_identifier") : null
+      const castText = ti ? stripNullableSuffix(ti.text) : ""
+      return castText && isCapitalized(castText) ? castText : undefined
+    }
     const head =
       value.type === "constructor_invocation" || value.type === "new_expression" ||
       value.type === "const_object_expression"
