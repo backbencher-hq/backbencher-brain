@@ -1,4 +1,4 @@
-# php differential — 2026-11-28, sample 60 per corpus (scoped run; the canonical claim is the 60-file 47-language sweep)
+# php differential — 2026-11-28 (final, after the receiver hazard guards), sample 60 per corpus
 # BB_CORPUS_ROOT=/home/ishaq2321/bb_tests/repositories bun run script/m14/differential.ts --lang php --sample 60
-[phpunit] php: files=60 tree-truth=2173 file-level-label-target-covered=2173 (100%) MISSING=0 | analyzer-edges=2916 unexplained=0 (0%) heuristic=0 hash=4f813a27036d1331
-[phpmyadmin] php: files=60 tree-truth=3904 file-level-label-target-covered=3904 (100%) MISSING=0 | analyzer-edges=4750 unexplained=0 (0%) heuristic=0 hash=a3e0e08dcfbe34f0
+[phpunit] php: files=60 tree-truth=2098 file-level-label-target-covered=2098 (100%) MISSING=0 | analyzer-edges=2343 unexplained=0 (0%) heuristic=0 hash=0af8f28866a8e29b
+[phpmyadmin] php: files=60 tree-truth=3244 file-level-label-target-covered=3244 (100%) MISSING=0 | analyzer-edges=3499 unexplained=0 (0%) heuristic=0 hash=b3562a4039b50cf9

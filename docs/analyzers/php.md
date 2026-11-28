@@ -58,9 +58,11 @@ published no owner and could not resolve. `stablePhpLocalReceivers` now accepts 
 before the binding is declined), and `$this->prop->m()` uses the property's **single declared type**,
 promoted constructor parameters included. Unions/intersections, a second binding, `new $class`,
 `extract()`/`eval`, by-reference escapes and inherited properties all decline — the negative rows
-are the rule. MEASURED on the phpunit production index (4,860 files): `calls` **23,314 → 25,859
-resolved (+2,545, 51.1% → 56.6%)**, edge count unchanged, 2,113 `stable-local` and 911
-`stable-property` rows (1,895 and 650 of them resolved). Pinned by
+are the rule. MEASURED on the phpunit production index (4,860 files): `calls` **23,314 → 25,744
+resolved (+2,430, 51.1% → 56.4%)**, edge count unchanged, 1,976 `stable-local` and 911
+`stable-property` rows (1,780 and 650 of them resolved). The difference from the first reading is
+the soundness price of the deepest-review pass: 137 locals are passed to an unknown callee or
+captured with `use (&$v)`, and either can replace the value, so neither keeps an owner. Pinned by
 `validation/m14/fixtures/php/receiver-locals` and three mutants
 (`php/drop-local-receiver`, `php/drop-property-receiver`,
 `php/receiver-typed-edge-as-direct-usage`); the lane's mutants read **82/82 caught**.
@@ -79,7 +81,7 @@ the final facts.
 (83,724 ambiguous+unresolved of 354,074 at the whole-population scope), and the residue is
 concentrated where a file legitimately states nothing: **18,212** `calls` are made on a receiver
 whose class no statement in the file names (a return value, an array element, a factory result) —
-down from 21,236 because 2,113 locals and 911 properties now carry their proof — and the largest
+down from 21,236 because 1,976 locals and 911 properties now carry their proof — and the largest
 unresolved targets are PHP's own interfaces and externals. The next receiver source — a local
 assigned from a CALL whose declared return type is a class — is measurable and is not implemented:
 it needs the callee's signature, which is the project's, and this pass stops at what one file
@@ -471,9 +473,9 @@ without grepping — which is why this section states its scan rather than only 
   the lane's 1:1 relabels — an oracle with no entry compares nothing, and an entry with no oracle
   turns every analyzer row into a fabrication.
 - **Scoped probe (a sample, NOT the whole-population claim)** on both php corpora, 60 sealed files
-  each. RE-MEASURED 2026-11-28 after the receiver pass: phpunit truth **2,173** / covered
-  **2,173 (100%)** / MISSING **0** / analyzer **2,916** / unexplained **0**; phpmyadmin truth
-  **3,904** / covered **3,904 (100%)** / MISSING **0** / analyzer **4,750** / unexplained **0** —
+  each. RE-MEASURED 2026-11-28 after the receiver pass: phpunit truth **2,098** / covered
+  **2,098 (100%)** / MISSING **0** / analyzer **2,343** / unexplained **0**; phpmyadmin truth
+  **3,244** / covered **3,244 (100%)** / MISSING **0** / analyzer **3,499** / unexplained **0** —
   `validation/m14/measurements/php-differential-2026-11-28.txt`. The earlier arm read phpunit
   1,772/1,772 and phpmyadmin 2,735/2,735, both 0 MISSING; the draws rotate, so the denominators
   move while the property (covered = truth, unexplained = 0) is what the comparison claims. A
@@ -490,10 +492,10 @@ without grepping — which is why this section states its scan rather than only 
   `sha256:bfb1c43d85952ffd` — `validation/m14/measurements/php-population.json` (regenerated
   2026-11-28; the previous arm read 6,424 of 6,780 with digest `aad2f27831987aeb`, and the corpus
   itself moved).
-- **Whole-population arm, 2026-11-28 (CURRENT)**: **354,074 edges = 147,099 resolved + 24,564
-  amb(decl) + 51,017 unresolved + 118,746 bindOK + 12,648 extOK + 0 unclassed — EXACT**;
-  clause 1 FAILS on the population bar (75,581 ambiguous/unresolved, the same bar every lane fails)
-  and clauses 2–4 pass (`validation/m14/measurements/php-gate-whole-2026-11-28c.txt`). The arm now
+- **Whole-population arm, 2026-11-28 (CURRENT)**: **354,074 edges = 147,026 resolved + 24,879
+  amb(decl) + 50,775 unresolved + 118,746 bindOK + 12,648 extOK + 0 unclassed — EXACT**;
+  clause 1 FAILS on the population bar (75,654 ambiguous/unresolved, the same bar every lane fails)
+  and clauses 2–4 pass (`validation/m14/measurements/php-gate-whole-2026-11-28d.txt`). The arm now
   MODELS the identity channel production has always run (see below): it moved **8,143** rows
   (imports +1,652, references +1,739, instantiates +2,886, extends +1,630, implements +235,
   mixes_in +1). Before the model existed the same population read 138,956 resolved / 32,344
@@ -506,7 +508,7 @@ older `php-gate-whole-2026-10-23.txt` is no longer in the tree, which is why its
 from the arm's record rather than linked.
 - **PRODUCTION ARM (the graph a user queries), 2026-11-28** — the gate above is a MODEL of the
   analyzer's endpoints; production additionally runs the PHP reconcilers. Fresh index of phpunit
-  (4,860 files, `validation/m14/tmp/php-arm-phpunit`): `calls` 45,653 edges / **25,859 resolved (56.6%)**;
+  (4,860 files, `validation/m14/tmp/php-arm-phpunit`): `calls` 45,653 edges / **25,744 resolved (56.4%)**;
   `uses` 44,648 / 5,473; `contains` 18,154 / 18,148; `instantiates` 5,512 / 4,746; `references`
   4,723 / 3,830; `extends` 2,123 / **1,951 (91.9%)**; `implements` 786 / 585; `overrides` 593 /
   **593 (100%)**; `mixes_in` 288 / 248. The divergence from the gate's `extends` 1,193 of 3,116 is
@@ -519,7 +521,7 @@ from the arm's record rather than linked.
   row stays at 1 while production carries 593. phpmyadmin, same arm:
   `calls` 41,334 / 17,891 resolved, `uses` 80,362 / 17,614, `extends` 695 / 605, `implements` 271 /
   221, `overrides` 597 / **597**, and the receiver split — `stable-property` 5,462 rows (5,242
-  resolved), `stable-local` 2,067 (1,845), `stable-parameter` 456 (364). Artifacts:
+  resolved), `stable-local` 1,521 (1,313), `stable-parameter` 456 (364); `calls` 17,359 of 41,334. Artifacts:
   `validation/m14/measurements/php-production-phpunit-2026-11-28.json` and
   `…-phpmyadmin-2026-11-28.json`, produced by `validation/m14/fixtures/php/production-arm.mts`.
 - **Corpus error census** (`validation/m12/results/php-corpus-errors.json`, phpunit

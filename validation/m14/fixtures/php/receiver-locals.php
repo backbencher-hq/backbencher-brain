@@ -81,4 +81,21 @@ class Car
         unknown($given);
         $given->start();
     }
+
+    // the same escape applies to a LOCAL: an unknown callee may take it by reference.
+    public function localEscaped(): void
+    {
+        $motor = new Engine();
+        unknown($motor);
+        $motor->start();
+    }
+
+    // a closure capturing the local BY REFERENCE can replace it when it runs.
+    public function capturedByReference(): void
+    {
+        $motor = new Engine();
+        $replace = function () use (&$motor): void { $motor = null; };
+        $replace();
+        $motor->start();
+    }
 }

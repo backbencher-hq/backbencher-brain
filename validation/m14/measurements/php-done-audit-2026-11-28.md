@@ -9,20 +9,20 @@ contradicts the tree.**
 
 | # | change | measurement |
 |---|---|---|
-| 1 | receiver types from the file: a local bound once by `new C(...)`, and `$this->prop` with a single declared/promoted type | phpunit production index: `calls` resolved 23,314 → **25,859** (51.1% → 56.6%), edge count unchanged; 2,113 `stable-local` + 911 `stable-property` rows; phpmyadmin 5,462 property rows (5,242 resolved) |
+| 1 | receiver types from the file: a local bound once by `new C(...)`, and `$this->prop` with a single declared/promoted type | phpunit production index: `calls` resolved 23,314 → **25,744** (51.1% → 56.4%), edge count unchanged; 1,976 `stable-local` + 911 `stable-property` rows; phpmyadmin 1,521 locals (1,313 resolved) and 5,462 property rows (5,242 resolved). Deepest-review pass: a local passed to an unknown callee or captured with `use (&$v)` can be replaced, so it is declined (137 rows, 115 of them resolved) |
 | 2 | seven live regexes removed from the analyzer and the three store reconcilers (char scans instead) | `grep -nE '\.(replace|match|test|split|exec)\(/|new RegExp' src/ast/real-php-analyzer.ts src/ast/php-*.ts` → empty |
 | 3 | `overrides` finding corrected: production reconciles them (the page said 1 edge and "cannot be closed") | production index: **593 rows, 593 resolved, 588 cross-file** (phpunit); 597/597 (phpmyadmin) |
-| 4 | incoming-gate model gained the identity channel production has always run | whole population: 8,143 rows moved (resolved 138,956 → **147,099**; ambiguous 32,344 → 24,564) |
+| 4 | incoming-gate model gained the identity channel production has always run | whole population: 8,143 rows moved (resolved 138,956 → **147,026**; ambiguous 32,344 → 24,879) |
 | 5 | spec `declared_no_truth.overrides` removed (the oracle has existed since 2026-10-08 and is imported) | + decisions PHPD44–PHPD47 |
 | 6 | population and whole-population evidence regenerated; five dangling/unretained citations corrected | `php-population.json` digest `sha256:bfb1c43d85952ffd`, 6,404 admitted of 6,760 tracked, 9 repos |
 | 7 | module split explained as a convention decision with each consumer named | the Language section's table |
 
 ## Final measurements
 
-**Whole population (incoming gate, 2026-11-28c)** — `validation/m14/measurements/php-gate-whole-2026-11-28c.txt`:
+**Whole population (incoming gate, 2026-11-28c)** — `validation/m14/measurements/php-gate-whole-2026-11-28d.txt`:
 
 ```
-354,074 edges = 147,099 resolved + 24,564 amb(decl) + 51,017 unresolved
+354,074 edges = 147,026 resolved + 24,879 amb(decl) + 50,775 unresolved
               + 118,746 bindOK + 12,648 extOK + 0 unclassed — EXACT
 clause 1 FAIL (population bar) · clauses 2–4 ok · extFAIL/bindFAIL/causeFAIL = 0
 identity channel: 8,143 rows
@@ -33,7 +33,7 @@ identity channel: 8,143 rows
 
 | label | phpunit edges / resolved | phpmyadmin edges / resolved |
 |---|---:|---:|
-| calls | 45,653 / 25,859 (56.6%) | 41,334 / 17,891 (43.3%) |
+| calls | 45,653 / 25,744 (56.4%) | 41,334 / 17,359 (42.0%) |
 | uses | 44,648 / 5,473 | 80,362 / 17,614 |
 | contains | 18,154 / 18,148 | 11,457 / 11,449 |
 | imports (file-scoped) | 11,924 / 7,522 | 13,632 / 8,062 |
@@ -64,7 +64,7 @@ identity channel: 8,143 rows
 
 ## What is genuinely not done, and why
 
-1. **Clause 1's population bar** (75,581 ambiguous/unresolved of 354,074). The residue is
+1. **Clause 1's population bar** (75,654 ambiguous/unresolved of 354,074). The residue is
    structural: 18,212 member calls whose receiver class no statement in the file names, PHP's own
    interfaces/externals (`extOK` carries their claims), and 118,746 binding-spelled local reads
    (`bindOK` by contract).

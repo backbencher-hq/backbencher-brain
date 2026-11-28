@@ -3,18 +3,103 @@
   "language": "php",
   "authoredBeforeAnalyzerRun": true,
   "expectNoParseErrors": true,
-  "rationale": "THE FILE STATES THE RECEIVER'S TYPE IN TWO MORE PLACES THAN THE LANE READ.\n\nA receiver owner was read from PARAMETERS only (`stablePhpParameterReceivers`). Measured on phpunit: 16,060 member calls are made on a simple `$var` and 21,236 `calls` rows carried NO owner at all, because the file's own statement of the type — `$v = new C(...)` — was never read. The same is true of `$this->prop->m()`, where the property's declared (or promoted) type names the receiver's class.\n\nTHE NEGATIVE ROWS ARE THE RULE. A second binding of the name (even of the same class), a call written before the single assignment, an untyped property, an escapable parameter, a by-reference receiver and a branch-local rebinding all decline the owner. In each case a WRONG owner points a reverse walk at a real method on the wrong class; no owner is the honest state.\n\n`receiverTypeEvidence` names the proof the file gives (`stable-local` / `stable-property`, beside the existing `stable-parameter`), which is also why the owner-qualification pass leaves these targets alone: the owner channel resolves them, and a qualified spelling would be a second way to say the same thing.",
+  "rationale": "THE FILE STATES THE RECEIVER'S TYPE IN TWO MORE PLACES THAN THE LANE READ.\n\nA receiver owner was read from PARAMETERS only (`stablePhpParameterReceivers`). Measured on phpunit: 16,060 member calls are made on a simple `$var` and 21,236 `calls` rows carried NO owner at all, because the file's own statement of the type — `$v = new C(...)` — was never read. The same is true of `$this->prop->m()`, where the property's declared (or promoted) type names the receiver's class.\n\nTHE NEGATIVE ROWS ARE THE RULE. A second binding of the name (even of the same class), a call written before the single assignment, an untyped property, an escapable parameter, a by-reference receiver and a branch-local rebinding all decline the owner. In each case a WRONG owner points a reverse walk at a real method on the wrong class; no owner is the honest state.\n\n`receiverTypeEvidence` names the proof the file gives (`stable-local` / `stable-property`, beside the existing `stable-parameter`), which is also why the owner-qualification pass leaves these targets alone: the owner channel resolves them, and a qualified spelling would be a second way to say the same thing.\n\nUPDATED 2026-11-28 (deepest review): two more ways a name stops meaning its class are pinned as refusals — a local passed to an unknown callee (by-reference rebinding) and a local captured by reference. The first version of the rule read only BINDINGS, which cannot see either; a mutation that removes the hazard scan must fail this fixture.",
   "expectRelationships": [
-    {"source": "chainTyped", "type": "calls", "target": "start", "meta.owner": "Engine", "meta.ownerIdentity": "receivers\\engine", "meta.receiverTypeEvidence": "stable-property", "meta.evidenceClass": "inferred"},
-    {"source": "chainTyped", "type": "calls", "target": "stop", "meta.owner": "Engine", "meta.ownerIdentity": "receivers\\engine", "meta.receiverTypeEvidence": "stable-property", "meta.evidenceClass": "inferred"},
-    {"source": "chainTyped", "type": "uses", "target": "power", "meta.owner": "Engine", "meta.ownerIdentity": "receivers\\engine", "meta.receiverTypeEvidence": "stable-property", "meta.evidenceClass": "inferred"},
-    {"source": "chainUntyped", "type": "calls", "target": "start", "meta.owner": null},
-    {"source": "localOnce", "type": "calls", "target": "start", "meta.owner": "Engine", "meta.ownerIdentity": "receivers\\engine", "meta.receiverTypeEvidence": "stable-local", "meta.evidenceClass": "inferred"},
-    {"source": "localOnce", "type": "uses", "target": "power", "meta.owner": "Engine", "meta.ownerIdentity": "receivers\\engine", "meta.receiverTypeEvidence": "stable-local", "meta.evidenceClass": "inferred"},
-    {"source": "localTwice", "type": "calls", "target": "start", "meta.owner": null},
-    {"source": "beforeAssignment", "type": "calls", "target": "start", "meta.owner": null},
-    {"source": "fromParameter", "type": "calls", "target": "start", "meta.owner": "Engine", "meta.receiverTypeEvidence": "stable-parameter"},
-    {"source": "reassignedInBranch", "type": "calls", "target": "start", "meta.owner": null},
-    {"source": "escaped", "type": "calls", "target": "start", "meta.owner": null}
+    {
+      "source": "chainTyped",
+      "type": "calls",
+      "target": "start",
+      "meta.owner": "Engine",
+      "meta.ownerIdentity": "receivers\\engine",
+      "meta.receiverTypeEvidence": "stable-property",
+      "meta.evidenceClass": "inferred"
+    },
+    {
+      "source": "chainTyped",
+      "type": "calls",
+      "target": "stop",
+      "meta.owner": "Engine",
+      "meta.ownerIdentity": "receivers\\engine",
+      "meta.receiverTypeEvidence": "stable-property",
+      "meta.evidenceClass": "inferred"
+    },
+    {
+      "source": "chainTyped",
+      "type": "uses",
+      "target": "power",
+      "meta.owner": "Engine",
+      "meta.ownerIdentity": "receivers\\engine",
+      "meta.receiverTypeEvidence": "stable-property",
+      "meta.evidenceClass": "inferred"
+    },
+    {
+      "source": "chainUntyped",
+      "type": "calls",
+      "target": "start",
+      "meta.owner": null
+    },
+    {
+      "source": "localOnce",
+      "type": "calls",
+      "target": "start",
+      "meta.owner": "Engine",
+      "meta.ownerIdentity": "receivers\\engine",
+      "meta.receiverTypeEvidence": "stable-local",
+      "meta.evidenceClass": "inferred"
+    },
+    {
+      "source": "localOnce",
+      "type": "uses",
+      "target": "power",
+      "meta.owner": "Engine",
+      "meta.ownerIdentity": "receivers\\engine",
+      "meta.receiverTypeEvidence": "stable-local",
+      "meta.evidenceClass": "inferred"
+    },
+    {
+      "source": "localTwice",
+      "type": "calls",
+      "target": "start",
+      "meta.owner": null
+    },
+    {
+      "source": "beforeAssignment",
+      "type": "calls",
+      "target": "start",
+      "meta.owner": null
+    },
+    {
+      "source": "fromParameter",
+      "type": "calls",
+      "target": "start",
+      "meta.owner": "Engine",
+      "meta.receiverTypeEvidence": "stable-parameter"
+    },
+    {
+      "source": "reassignedInBranch",
+      "type": "calls",
+      "target": "start",
+      "meta.owner": null
+    },
+    {
+      "source": "escaped",
+      "type": "calls",
+      "target": "start",
+      "meta.owner": null
+    },
+    {
+      "source": "localEscaped",
+      "type": "calls",
+      "target": "start",
+      "meta.owner": null,
+      "comment": "passed to an unknown callee, which may take it by reference — the same decline the parameter rule already makes."
+    },
+    {
+      "source": "capturedByReference",
+      "type": "calls",
+      "target": "start",
+      "meta.owner": null,
+      "comment": "captured with `use (&$motor)`, so the closure can replace it before this call."
+    }
   ]
 }
