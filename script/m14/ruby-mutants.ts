@@ -328,10 +328,93 @@ const acceptInstanceSelf: Mutant = {
   },
 }
 
+/**
+ * THE MEMBER-IDENTITY MUTANT — the dotted override target collapsed to its leaf.
+ *
+ * This is the fix's OWN half-measure, measured before the full one: with no member publishing a
+ * `qualifiedName`, a ruby method name collides project-wide and the leaf-only target resolved 16 of
+ * 2,595 override rows. The mutant re-spells every VERIFIED override target (the rows that carry
+ * `metadata.overridesOwner`) as the bare member name, which is exactly the pre-fix behaviour on the
+ * file where a base is declared: the row still exists, still carries its owner, and no key space can
+ * answer it. Caught by ruby/member-identity and ruby/external-override's forbid rows.
+ */
+const collapseOverrideTarget: Mutant = {
+  id: "ruby/overrides-target-leaf-collapse",
+  language: "ruby",
+  defectClass: "identity-loss",
+  description:
+    "re-spells every VERIFIED `overrides` target from `Owner.member` to the bare member name — the half-measure that was measured first and bought 16 of 2,595 whole-population rows, because a ruby method name collides project-wide (`initialize`, `handle`, `call`). The relationship survives with its owner still in metadata, so a fixture pinning only {type, source} would PASS it; the target is the contract. Caught by ruby/member-identity and ruby/external-override's LEAF-only forbid rows.",
+  transform: r => ({
+    ...r,
+    relationships: (r.relationships ?? []).map((x: any) => {
+      if (x?.type !== "overrides") return x
+      const owner = (x.metadata ?? {}).overridesOwner
+      if (typeof owner !== "string" || owner.length === 0) return x
+      const dot = String(x.target ?? "").lastIndexOf(".")
+      if (dot <= 0) return x
+      return { ...x, target: String(x.target).slice(dot + 1) }
+    }),
+  }),
+}
+
+/**
+ * THE LANGUAGE-NAMESPACE MUTANT — the citation dropped from a Core/stdlib instantiation.
+ *
+ * The pre-fix behaviour is the measured one: 1,359 `instantiates` rows naming classes the interpreter
+ * defines, filed as unresolved because a per-file analyzer cannot see the language's own runtime.
+ * The mutant removes the citation from every edge that carries it, so those rows go back to being
+ * gaps — and the decoy halves of the fixture (a project class, a scoped path) must NOT change, which
+ * is why the fixture forbids a citation on them.
+ *
+ * Caught by ruby/core-class-claim's three positive `meta.languageNamespacePolicy` rows.
+ */
+const dropCoreClassClaim: Mutant = {
+  id: "ruby/core-class-claim-dropped",
+  language: "ruby",
+  defectClass: "claim-loss",
+  description:
+    "removes `languageNamespace` / `languageNamespacePolicy` from every edge that carries the citation, restoring the pre-fix state in which `Hash.new`, `Set.new` and `File.new` are filed as unresolved names this project does not declare (measured: 1,359 such `instantiates` rows). Caught by ruby/core-class-claim's three positive rows.",
+  transform: r => ({
+    ...r,
+    relationships: (r.relationships ?? []).map((x: any) => {
+      const md = x?.metadata ?? {}
+      if (!("languageNamespace" in md) && !("languageNamespacePolicy" in md)) return x
+      const { languageNamespace, languageNamespacePolicy, ...rest } = md as any
+      return { ...x, metadata: rest }
+    }),
+  }),
+}
+
+/**
+ * THE TOP-LEVEL-CONSTANT MUTANT — the file-scope constant dropped, the measured pre-fix state.
+ *
+ * `VERSION = "1.0"` at file scope published NOTHING before 2026-11-28 (no symbol, no export): 62
+ * sites over the admitted population, while the lane's own doc claimed the export surface is
+ * "top-level constants and defs". The mutant removes exactly the ownerless Constant symbols, which is
+ * the pre-fix output — and because the export pass reads the SYMBOL LIST, both halves disappear
+ * together, as they did in the measured defect.
+ *
+ * Caught by ruby/member-identity's `VERSION` symbol row and its `exports -> VERSION` row.
+ */
+const dropTopLevelConstant: Mutant = {
+  id: "ruby/toplevel-constant-dropped",
+  language: "ruby",
+  defectClass: "symbol-loss",
+  description:
+    "drops every ownerless `constant` symbol — the exact pre-fix shape for a file-scope assignment (`VERSION = \"1.0\"`), which published neither a symbol nor an export because the constant branch required an owner (measured: 62 sites). Caught by ruby/member-identity's `VERSION` symbol row and its `exports -> VERSION` row, which is why the fixture pins BOTH halves.",
+  transform: r => ({
+    ...r,
+    symbols: (r.symbols ?? []).filter((s: any) => !(s?.kind === "constant" && !s?.ownerName)),
+  }),
+}
+
 export const RUBY_MUTANTS: Mutant[] = [
   dropImplementsEdge,
   respellMixinKeyword,
   acceptExplicitReceiver,
   acceptInstanceSelf,
   acceptOwnerlessFactory,
+  collapseOverrideTarget,
+  dropCoreClassClaim,
+  dropTopLevelConstant,
 ]

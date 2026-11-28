@@ -152,7 +152,7 @@
     "gaps": []
   },
   "design_decision": {
-    "description": "Owner rulings — never silent absence",
+    "description": "Owner rulings — never silent absence 2026-11-28 deep round: RUBY-D2…D9 added (member identity, override target, require file claims, file-scope constants, heritage payload, written-receiver owner, Core/stdlib citation, cause re-fingerprint) — every one measured before and after on the 958-file admitted population.",
     "decisions": [
       {
         "id": "RUBD1",
@@ -365,19 +365,82 @@
           "ruby/file-scope-owner-pins",
           "ruby/payload-and-complexity"
         ]
+      },
+      {
+        "id": "RUBY-D2",
+        "node_type": "member identity (qualifiedName)",
+        "status": "FIXED (2026-11-28 deep round)",
+        "question": "The deep-round review measured `overrides` at 0 resolved of 2,595 rows. Why could no key space answer a ruby override target?",
+        "resolution": "Because no member published its identity. `pool-worker` derives `qualified_name` from `symbol.qualifiedName || metadata.fqn || name`, and ruby set neither for a member, so the column degenerated to the bare member name while `overrides` spelled its target `Owner.member`. FIX: every member of a class/module DECLARED IN THIS FILE publishes `qualifiedName = <ownerName>.<name>` (php's M60 `publishMemberIdentity`, same defect, same fix). A member of a METHOD and a top-level def carry none — their owner is not a name. Falsifier: `validation/m14/fixtures/ruby/claim-census.mts` re-derives the owner from its own frame walk and refuses a member whose published identity differs. Measured 16 → 7,704 qualified-name aliases."
+      },
+      {
+        "id": "RUBY-D3",
+        "node_type": "method_override target spelling",
+        "status": "FIXED (2026-11-28 deep round)",
+        "question": "`overrides` target was `Owner.member` and 2,424 of 2,595 rows classified `unresolved`. Is the target shape wrong, or the key space?",
+        "resolution": "The KEY SPACE. Changing the target to the leaf (java 45b879423, python, rust) was measured first and bought 16 of 2,595 — a ruby method name collides project-wide. With RUBY-D2's identity published, the dotted target resolves exactly: 483 resolved, 218 ambiguous, 1,756 unresolved (a base genuinely outside the corpus), 138 carrying the declared cause `baseBeyondRunScope`. The verified branch targets the declaring class in THIS file; the first-parent guess targets the written base's leaf; both keep `metadata.overridesOwner`. Falsifiers: ruby/member-identity and ruby/external-override forbid the leaf-only target; mutant ruby/overrides-target-leaf-collapse."
+      },
+      {
+        "id": "RUBY-D4",
+        "node_type": "require / require_relative / load / autoload",
+        "status": "FIXED (2026-11-28 deep round)",
+        "question": "`imports` and `references` each read 1,261 unresolved rows whose top targets were files INSIDE the repository (`spec_helper` 242, `../lib/rack/mock_request` 30, `constants` 26). The arbiter already supported `importProjectFile`.",
+        "resolution": "The analyzer published no evidence that the path was a project file. FIX: the shared guard `src/ast/file-claim.ts` is asked for the path (file-relative, project-relative and `lib/`-rooted candidates, each with and without `.rb`; it confirms existence, an admitted extension, no project escape and the 1 MB admission cap) and the resulting repo-relative POSIX path rides `metadata.importProjectFile` on BOTH the `imports` and the `references` row. An unconfirmed path carries NO claim (a claim that does not verify REFUTES the edge). MEASURED: 745 verified on each label, 516 unresolved (a gem, the stdlib, or one of the 191 tracked-but-absent files). Refused deliberately: a `packageScope` claim for a gem — a gem's name and its require path are different strings (`rspec-core` vs `rspec/core`), so the claim could not be checked against a Gemfile without a name-mapping vocabulary. Falsifiers: `claim-census.mts` (three decoys must stay silent, every claimed path stat'd on disk) and the corpus arm (778 claims re-checked)."
+      },
+      {
+        "id": "RUBY-D5",
+        "node_type": "file-scope constant assignment",
+        "status": "FIXED (2026-11-28 deep round)",
+        "question": "The exports row claims the surface is \"top-level constants and defs\", but `VERSION = \"1.0\"` at file scope published nothing. How large was the gap?",
+        "resolution": "62 file-scope constant assignments, all silent: the assignment branch was gated on `owner`, so only class-body constants reached the symbol branch, and because the export pass reads the SYMBOL LIST the export disappeared with it. FIX: a plain constant assignment is read at any scope (`isPlainConstantAssignment`), the symbol carries `fileLevelConstant` at file scope, and the export pass — which already admitted an ownerless Constant — publishes it. `exports` 1,367 → 1,425. Falsifiers: ruby/member-identity pins BOTH halves (symbol + export); mutant ruby/toplevel-constant-dropped removes exactly the ownerless constants."
+      },
+      {
+        "id": "RUBY-D6",
+        "node_type": "class heritage payload",
+        "status": "FIXED (2026-11-28 deep round)",
+        "question": "Every class carried its superclass only in `metadata.superClass`. Is the ancestor chain visible to anything that resolves members?",
+        "resolution": "No. `brain_symbol.super_types` — the column `member-owner-resolution.ts` builds its ancestor frontier from, and the payload the incoming gate's owner channel reads — is copied from `metadata.superTypes`, which ruby never published. FIX: a class with a statically nameable base publishes `metadata.superTypes = [written path, leaf]`; the leaf is what the resolvers can key (a ruby class SYMBOL is named by its leaf), the written path is what the source says. A dynamic base (`class X < Struct.new(...)`) publishes none — the same predicate that refuses its `extends`. Falsifier: `claim-census.mts` refuses a payload missing the written base's leaf and refuses any payload on a dynamic base."
+      },
+      {
+        "id": "RUBY-D7",
+        "node_type": "call receiver type",
+        "status": "FIXED (2026-11-28 deep round)",
+        "question": "8,537 calls take a CONSTANT receiver (`Rack::Utils.escape`) and 701 take `self`. Both are types the SOURCE WRITES. Did the edge carry them?",
+        "resolution": "No — the receiver was thrown away and the target published as a bare leaf, so the arbiter's owner channel never saw a receiver it could walk. FIX: `metadata.owner` is attached for a spelled receiver, in the spelling the KEY SPACE holds — the leaf — with the written path beside it in `ownerWritten`, because `classLikeByName` is keyed by symbol name and the first attempt (the written path) reported `ownerAbsent` on 3,890 of 5,181 rows. A variable or chain receiver attaches nothing (no inference). THE TRADE, measured and disclosed: the store WITHDRAWS every owner-carrying row and re-resolves it through the owner channel (`claimOwnerCarryingTargets`), so `calls` resolved 15,171 → 14,094 and 1,172 name-coincidence binds were withdrawn for 748 owner-channel resolutions; `resolved + extOK` over the lane is 30,319 → 32,552. mysql: the rust lane's RUST-D45 rule, applied to ruby's writing of types."
+      },
+      {
+        "id": "RUBY-D8",
+        "node_type": "instantiates on a language class",
+        "status": "FIXED (2026-11-28 deep round)",
+        "question": "1,359 `instantiates` rows named classes the INTERPRETER defines (Class 578, OpenStruct 187, Hash 109, StringIO 83, Object 64, Set 46) and read `unresolved`, because a per-file analyzer cannot see the language's own runtime in the key space.",
+        "resolution": "A citation is the honest instrument, not a resolution: `Hash.new` constructs the CORE `Hash`, which is a fact about ruby rather than about the checkout. FIX: `languageNamespace: [<name>, Core|stdlib]` + `languageNamespacePolicy: \"strict-absent\"`, read from two CLOSED sets — `RUBY_CORE_CLASSES` (defined with no `require`) and `RUBY_STDLIB_CLASSES` (shipped with the interpreter). `strict-absent` is what makes it safe: the arbiter reads the claim only where the run publishes nothing under that name, so a project declaring its own `Hash` keeps the name model's answer (the cpp lane's 12,883-decoy lesson). A project class and a scoped path carry NO citation — the closed list is the guard against a \"capitalised identifier\" heuristic. MEASURED: 1,278 verified, 81 unresolved, extFAIL 0. Falsifiers: ruby/core-class-claim (3 positives, 2 decoy forbids) and mutant ruby/core-class-claim-dropped."
+      },
+      {
+        "id": "RUBY-D9",
+        "node_type": "declared-cause population fingerprint",
+        "status": "FIXED (2026-11-28 deep round)",
+        "question": "Clause 3 failed on every arm: 105 cause rulings were fingerprinted `parsed=989/989 admitted=989 exts=rb index=no` while the corpus admits 958 files (191 tracked-but-absent).",
+        "resolution": "Re-fingerprinted to the population THIS run measures (`958/958`), which is what clause 3 compares. The falsifiers are unchanged except where they named a mechanism this round replaced: a falsifier that said \"with no owner-qualified member identity published a cross-file declaration cannot answer the target\" now says the opposite, because RUBY-D2 publishes that identity. Clause 3 reads ok."
+      },
+      {
+        "id": "RUBY-D10",
+        "node_type": "oracle parity (ruby-truth.ts) + the overrides truth declaration",
+        "status": "FIXED (2026-11-28 deep round)",
+        "question": "The M12 oracle-vs-analyzer arm reported MISSING=5 on rack and the spec declared `overrides` as a label with NO truth. Were those facts about the analyzer?",
+        "resolution": "Neither was. (1) The oracle listed only `__dir__`/`__FILE__` of ruby's pseudo-variable family, so `events << [self, __method__]` (rack test/spec_events.rb, 5 rows) derived a truth edge the analyzer rightly never publishes — the analyzer suppresses EVERY `__…__` name; one rule, both sides, MISSING 5 → 0. (2) The oracle still said a PLAIN constant assignment publishes no export (a description of the analyzer's missing symbol, RUBY-D5, not of the language) and spelled its external override candidates with the whole written base while the analyzer now uses the base's LEAF (the spelling a member's `qualifiedName` uses). (3) `label_coverage.declared_no_truth` said this lane has no overrides oracle — FALSE in the direction that hurts: ruby-truth.ts has derived implicit overrides from the file's own class graph since the D4 wave, so the declaration was excusing a label from adjudication. Removed, with the measurement that makes it safe: with the journal cleared, rake and rack report `unexplained-by-label: calls=2` and nothing for overrides. MEASURED AFTER: rake 100% truth coverage / MISSING 0 / 2 unexplained of 2,769 analyzer edges; rack 100% / MISSING 0 / 2 of 2,960. Artifact: validation/m14/measurements/ruby-differential-2026-11-28-deep.txt."
       }
     ]
   },
   "label_coverage": {
     "_description": "Which relationship labels this lane actually COMPARES, and which admitted labels have no oracle behind them. Measured by script/m14/verify-label-coverage.ts and script/m14/verify-truth-existence.ts.",
     "declared_gaps": [],
-    "declared_no_truth": [
-      {
-        "label": "overrides",
-        "reason": "`overrides` sits in the differential allowlist DEFAULT admitted prefix for every language except csharp/dart/swift/cpp, so it is compared for this lane — but this lane has no overrides oracle, so every analyzer overrides row enters the comparison with no truth to meet and is counted as an unexplained FABRICATION. That number accuses the analyzer of inventing edges when the real gap is that nobody wrote down what it should have produced. Dropping the label instead would hide the analyzer's output, which is the other half of the same silence. Closes when an overrides oracle exists for this language (scala's own cross-file work is recorded as SDJ-8); until then the state is DECLARED rather than counted as a verdict.",
-        "closes_when": "an overrides oracle exists for this language; then admit it and reconcile"
-      }
-    ]
+    "declared_no_truth": [],
+    "_closed_2026_11_28": {
+      "label": "overrides",
+      "was": "`overrides` sits in the differential allowlist DEFAULT admitted prefix for every language except csharp/dart/swift/cpp, so it is compared for this lane — but this lane has no overrides oracle, so every analyzer overrides row enters the comparison with no truth to meet and is counted as an unexplained FABRICATION. That number accuses the analyzer of inventing edges when the real gap is that nobody wrote down what it should have produced. Dropping the label instead would hide the analyzer's output, which is the other half of the same silence. Closes when an overrides oracle exists for this language (scala's own cross-file work is recorded as SDJ-8); until then the state is DECLARED rather than counted as a verdict.",
+      "closed_because": "THE DECLARATION WAS FALSE IN THE DIRECTION THAT HURTS: this lane DOES have an overrides oracle and always has — `script/m14/ruby-truth.ts` derives implicit overrides from the file's own class graph plus each class's member set (`const local = ...` / `push(\"overrides\", ...)` at the end of the walk), and the M12 differential compares the label. Keeping the declaration excused the label from adjudication, which is the opposite of what a declaration is for. MEASURED 2026-11-28 with the journal cleared (`bun run script/m14/differential.ts --lang ruby`): rake and rack each report `unexplained-by-label: calls=2` and NOTHING for overrides — 0 rows to excuse — so the declaration was removed rather than renewed. `closes_when` for the old entry was \"an overrides oracle exists for this language; then admit it and reconcile\"; both halves are now true.",
+      "measured": "validation/m14/measurements/ruby-differential-2026-11-28-deep.txt"
+    }
   },
   "coverage": {
     "implemented": [

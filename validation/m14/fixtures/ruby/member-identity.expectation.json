@@ -1,0 +1,25 @@
+{
+  "fixtureId": "ruby/member-identity",
+  "language": "ruby",
+  "authoredBeforeAnalyzerRun": true,
+  "rationale": "Three statements, each measured broken over the 958-file admitted population before 2026-11-28. (1) A TOP-LEVEL CONSTANT published neither a symbol nor an export (62 sites) because the constant branch required an owner, while the lane's own doc claimed the export surface is 'top-level constants and defs'. (2) An in-file VERIFIED override read `Child.handle -> Base.handle` — a dotted target — and 2,424 of 2,595 override rows classified `unresolved`, because no member published a `qualifiedName` and the store's strategy-1 exact match therefore had no key for the spelling the edge used; the LEAF-only repair was measured first and bought 16 of 2,595, because a ruby method name collides project-wide. (3) The heritage was published only in `metadata.superClass`, which nothing on the resolution side reads, so ancestry was absent from the store AND from the gate's owner channel.",
+  "expectSymbols": [
+    { "name": "VERSION", "kind": "constant" },
+    { "name": "Base", "kind": "class" },
+    { "name": "Child", "kind": "class" },
+    { "name": "handle", "kind": "method", "ownerName": "Base" },
+    { "name": "handle", "kind": "method", "ownerName": "Child" }
+  ],
+  "expectRelationships": [
+    { "type": "exports", "source": "member-identity", "target": "VERSION", "meta.resolvedTarget": "file-unit", "comment": "a top-level constant is the file's importable surface — the export pass already admitted an ownerless Constant symbol; the missing half was the symbol" },
+    { "type": "exports", "source": "member-identity", "target": "Base", "meta.resolvedTarget": "file-unit" },
+    { "type": "extends", "source": "Child", "target": "Base", "line_number": 22 },
+    { "type": "overrides", "source": "Child.handle", "target": "Base.handle", "meta.overridesOwner": "Base", "meta.reasonCode": "in-file-verified", "confidenceMin": 0.95, "comment": "the DOTTED target is the honest one and the key space had to be taught the spelling: `Base.handle` is a name only once the member publishes `qualifiedName = Owner.member`" },
+    { "type": "contains", "source": "Base", "target": "handle" },
+    { "type": "contains", "source": "Child", "target": "handle" }
+  ],
+  "forbidRelationships": [
+    { "type": "overrides", "source": "Child.handle", "target": "handle", "note": "the LEAF-only target: measured 16 of 2,595 whole-population override rows, because `handle` is declared under several classes and the name count refuses it" },
+    { "type": "overrides", "source": "Child.handle", "targetEndsWith": "::handle", "note": "a scope-qualified spelling would be a third identity for one declaration" }
+  ]
+}
