@@ -1,0 +1,111 @@
+{
+  "fixtureId": "ruby/member-language-claim",
+  "language": "ruby",
+  "authoredBeforeAnalyzerRun": true,
+  "rationale": "The member-level half of the closed-list citation: a call whose receiver is a class the INTERPRETER ships (`File.expand_path`, `Time.now`) and an override whose BASE is one (`StandardError#to_s`) cite the language, because no per-file analyzer can put the interpreter's runtime in the key space. Measured before it existed, over the 958-file admitted population: `calls` 27,521 unresolved (of which `expand_path` alone 121) and `overrides` 1,756. The claim is a statement about the OWNER, so it is emitted only where the source SPELLED a constant receiver — a variable receiver names no type. The decoys are the guard against a spelling heuristic: `Helper.parse` is a project class, `Vendor::Client.call` is a gem path, and `path.size` has no writable owner at all; none of the three may carry a citation.",
+  "expectSymbols": [
+    {
+      "name": "Helper",
+      "kind": "class"
+    },
+    {
+      "name": "MyError",
+      "kind": "class"
+    },
+    {
+      "name": "Secretive",
+      "kind": "class"
+    },
+    {
+      "name": "touch",
+      "kind": "function"
+    }
+  ],
+  "expectRelationships": [
+    {
+      "type": "calls",
+      "source": "touch",
+      "target": "expand_path",
+      "meta.owner": "File",
+      "meta.languageNamespacePolicy": "strict-absent",
+      "comment": "`File` is `RUBY_CORE_CLASSES`: the receiver is a class the language defines, and that is the only true statement the file can carry"
+    },
+    {
+      "type": "calls",
+      "source": "touch",
+      "target": "now",
+      "meta.owner": "Time",
+      "meta.languageNamespacePolicy": "strict-absent"
+    },
+    {
+      "type": "calls",
+      "source": "touch",
+      "target": "parse",
+      "meta.owner": "Helper",
+      "comment": "a PROJECT class — the citation must never explain a name the file itself declares"
+    },
+    {
+      "type": "calls",
+      "source": "touch",
+      "target": "call",
+      "meta.owner": "Client",
+      "meta.ownerWritten": "Vendor::Client",
+      "comment": "a GEM path: a constant receiver, so an owner exists, but no closed list certifies it"
+    },
+    {
+      "type": "extends",
+      "source": "MyError",
+      "target": "StandardError",
+      "meta.languageNamespacePolicy": "strict-absent"
+    },
+    {
+      "type": "overrides",
+      "source": "MyError.to_s",
+      "target": "StandardError.to_s",
+      "meta.languageNamespacePolicy": "strict-absent",
+      "comment": "the base is the interpreter's; the MUTUAL EXCLUSION with `baseBeyondRunScope` is the contract — one row, one statement"
+    },
+    {
+      "type": "overrides",
+      "source": "Secretive.call",
+      "target": "Client.call",
+      "comment": "a QUALIFIED external base: the cause is stated with the base's leaf, which is what the arbiter checks (`targetOwner(tgt) === value`) — before the fix this row was unresolved AND silent",
+      "meta.baseBeyondRunScope": "Client"
+    }
+  ],
+  "forbidRelationships": [
+    {
+      "type": "calls",
+      "source": "touch",
+      "target": "parse",
+      "meta.languageNamespacePolicy": "strict-absent",
+      "note": "a project class carrying a citation would let the claim explain its own subject"
+    },
+    {
+      "type": "calls",
+      "source": "touch",
+      "target": "call",
+      "meta.languageNamespacePolicy": "strict-absent",
+      "note": "a gem path is NOT in either closed list — the decoy a 'capitalised receiver' heuristic would certify"
+    },
+    {
+      "type": "calls",
+      "source": "touch",
+      "target": "size",
+      "meta.languageNamespacePolicy": "strict-absent",
+      "note": "a variable receiver names no type: no owner, therefore nothing to cite"
+    },
+    {
+      "type": "overrides",
+      "source": "Secretive.call",
+      "target": "Client.call",
+      "meta.languageNamespacePolicy": "strict-absent"
+    },
+    {
+      "type": "extends",
+      "source": "Secretive",
+      "target": "Client",
+      "meta.languageNamespacePolicy": "strict-absent"
+    }
+  ]
+}

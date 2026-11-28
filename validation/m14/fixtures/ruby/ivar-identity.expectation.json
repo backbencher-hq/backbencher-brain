@@ -1,0 +1,19 @@
+{
+  "fixtureId": "ruby/ivar-identity",
+  "language": "ruby",
+  "authoredBeforeAnalyzerRun": true,
+  "rationale": "Instance-variable member identity. MEASURED before 2026-11-29: `uses` read 4,760 edges, 14 resolved and 4,746 unresolved — every one an ivar read — because the analyzer published no symbol for an ivar, so no key space could hold the target. The rule now: an ivar is DECLARED by its first assignment in the file (`declareInstanceVariable`), publishes `property` with `qualifiedName = Owner.@ivar`, and its membership edge follows from the symbol list. A read-only ivar (a framework DSL sets it) gets no symbol, and its `uses` row stays an honest gap — the declaration site is the assignment and this lane does not invent one. `@never_set` is the pin for that half: it must carry NO symbol, and its read is still published with the owner-qualified spelling so a consumer can see what the source claims.",
+  "expectSymbols": [
+    { "name": "Account", "kind": "class" },
+    { "name": "@balance", "kind": "property", "ownerName": "Account" },
+    { "name": "read", "kind": "method", "ownerName": "Account" }
+  ],
+  "expectRelationships": [
+    { "type": "contains", "source": "Account", "target": "@balance", "comment": "the ivar is a member of the class that assigns it" },
+    { "type": "uses", "source": "read", "target": "Account.@balance", "meta.memberRead": true, "meta.owner": "Account", "comment": "owner-qualified target = the spelling the member's own qualifiedName uses, so the store's exact match answers it" },
+    { "type": "uses", "source": "ghost", "target": "Account.@never_set", "meta.memberRead": true, "comment": "a read-only ivar: the USE is a fact from the source, the DECLARATION is not" }
+  ],
+  "dependentOn": [
+    { "note": "no symbol is published for a read-only ivar — `@never_set` must not appear in `symbols`; a fixture matcher cannot express that, so `validation/m14/fixtures/ruby/claim-census.mts` refuses it (an ivar symbol whose declaration site is a READ)." }
+  ]
+}

@@ -51,7 +51,7 @@
     {
       "type": "uses",
       "from": "hook",
-      "target": "@cfg",
+      "target": "Watcher.@cfg",
       "comment": "RB-K: singleton-def ivar receiver reads at definition time"
     }
   ],

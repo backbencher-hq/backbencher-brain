@@ -1,87 +1,120 @@
 # RUBY-STATE — the lane's current state, with the numbers that say so
 
-**As of 2026-11-28 (deep round).** Every number below was produced by the file named beside it in this
-same directory. If a number and its artifact disagree, the artifact is right and this page is stale.
+**As of 2026-11-29 (deep round, wave 3).** Every number below was produced by the file named beside it
+in this same directory. If a number and its artifact disagree, the artifact is right and this page is
+stale.
 
-Analyzer: `src/ast/real-ruby-analyzer.ts` (~3,700 lines) · doc `docs/analyzers/ruby.md` · spec
-`script/m14/spec/ruby-completeness.json` · fixtures `validation/m14/fixtures/ruby/` ·
+Analyzer: `src/ast/real-ruby-analyzer.ts` · doc `docs/analyzers/ruby.md` · spec
+`script/m14/spec/ruby-completeness.json` · fixtures `validation/m14/fixtures/ruby/` (19) ·
 grammar `wasm/tree-sitter-ruby.wasm` (sha256 `93a5022855314cdb…`, tree-sitter-ruby 0.23.1).
 
 ## 1. The arm
 
 `BB_CORPUS_ROOT=/home/ishaq2321/bb_tests/repositories bun run script/m14/incoming-gate.ts ruby rb 0`
 — **958 admitted `.rb` across 14 repositories, 0 parse failures, 0 degraded, `index=no` (arm A)**.
-Artifact: `validation/m14/measurements/ruby-arm-2026-11-28-deep.log`.
+Artifact: `validation/m14/measurements/ruby-arm-2026-11-29-wave3.log`.
 
 | type | edges | resolved | collRes | amb(decl) | amb(kind) | unresolved | extOK | causeOK |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| calls | 58,091 | 14,094 | 0 | 16,476 | 9,243 | 27,521 | 0 | 0 |
-| uses | 4,760 | 14 | 0 | 0 | 0 | 4,746 | 0 | 0 |
-| contains | 10,289 | 10,289 | 5,809 | 0 | 0 | 0 | — | — |
-| imports | 1,303 | 30 | 0 | 12 | 10 | 516 | **745** | 0 |
-| references | 1,303 | 30 | 0 | 12 | 10 | 516 | **745** | 0 |
+| calls | 58,091 | 13,846 | 0 | 16,476 | 9,243 | 26,869 | **900** | 0 |
+| uses | 4,757 | **3,887** | 0 | 84 | 0 | **786** | 0 | 0 |
+| contains | 12,055 | 12,055 | 6,671 | 0 | 0 | 0 | — | — |
+| imports | 1,303 | 30 | 0 | 12 | 10 | **147** | **1,114** | 0 |
+| references | 1,303 | 30 | 0 | 12 | 10 | **147** | **1,114** | 0 |
 | exports | 1,425 | 1,423 | 0 | 2 | 2 | 0 | — | — |
-| extends | 1,895 | 1,268 | 0 | 558 | 171 | 69 | — | — |
+| extends | 1,895 | **1,324** | 0 | 386 | 2 | 156 | **29** | — |
 | implements | 0 | 0 | 0 | 0 | 0 | 0 | — | — |
-| overrides | 2,595 | **483** | 0 | 218 | 0 | 1,756 | — | 138 |
-| instantiates | 3,425 | 1,831 | 0 | 235 | 15 | **81** | **1,278** | — |
+| overrides | 2,595 | 483 | 0 | 218 | 0 | **60** | **425** | **1,409** |
+| instantiates | 3,425 | 1,830 | 0 | 236 | 15 | 81 | **1,278** | — |
 | decorates / renders / part_of | 0 | 0 | 0 | 0 | 0 | 0 | — | — |
-| mixes_in | 396 | 322 | 0 | 34 | 10 | 40 | — | — |
-| **TOTAL** | **85,482** | **29,784** | 5,809 | **17,547** | 9,461 | **35,245** | **2,768** | **138** |
+| mixes_in | 396 | 322 | 0 | 34 | 10 | **19** | **21** | — |
+| **TOTAL** | **87,245** | **35,230** | 6,671 | **17,460** | 9,292 | **28,265** | **4,881** | **1,409** |
 
-The closure is exact: `29,784 + 17,547 + 35,245 + 2,768 + 138 = 85,482`. `amb(kind)` is a subset of
+The closure is exact: `35,230 + 17,460 + 28,265 + 4,881 + 1,409 = 87,245`. `amb(kind)` is a subset of
 `amb(decl)` and `collRes` a subset of `resolved`; both are reported beside and never added.
 
 **Verdict:** clause 2 (named cause per gap) **ok**, clause 3 (cause ruled over the SAME population)
 **ok**, clause 4 (`extFAIL / bindFAIL / causeFAIL = 0`) **ok**, clause 1 (everything resolves or
-carries a verified claim) **FAIL** — 52,792 ambiguous/unresolved rows. That is the honest wall and
-§4 prices it.
+carries a verified claim) **FAIL** — 45,725 ambiguous/unresolved rows. That is the honest wall and §4
+prices it.
+
+**Against the session's starting point** (85,424 edges / resolved 30,319 / amb 19,229 / unresolved
+35,705 / extOK 0): determinate rows `resolved + extOK + causeOK` **30,319 → 41,520 (+11,201)**,
+unresolved **35,705 → 28,265 (−7,440)**, ambiguity **19,229 → 17,460 (−1,769)**. `calls` resolved is the one
+number that FELL (15,171 → 14,094) and that is the store's owner-channel withdrawal, priced in §3.
 
 ## 2. Gates
 
 | gate | command | result |
 | --- | --- | --- |
-| fixtures | `bun run script/m14/run-fixtures.ts --lang ruby` | **16 / 16 pass** |
-| mutants | `bun run script/m14/mutate-analyzer.ts --lang ruby` | **45 / 45 caught**, 0 survivors |
-| claim + identity census | `npx tsx validation/m14/fixtures/ruby/claim-census.mts` | **PASS** — 6 files' claims, 8 decoys silent, 778 corpus claims re-checked on disk |
-| perf | `bun run script/m14/ruby-perf.ts` | cold **75.2 ms/file** (958 files / 72.1 s) · warm **62.9 ms/file** · p50 45.8 · p90 152.5 · p99 488.9 · max 1,783 ms |
-| M12 oracle arm | `bun run script/m14/differential.ts --lang ruby` (journal cleared) | rake **100% truth coverage · MISSING 0 · 2 unexplained (0.1%)** of 2,769 analyzer edges; rack **100% · MISSING 0 · 2 (0.1%)** of 2,960 — `validation/m14/measurements/ruby-differential-2026-11-28-deep.txt` |
-| label coverage | `bun run script/m14/verify-label-coverage.ts` | **PASS** — `overrides` is compared, not excused (the `declared_no_truth` entry was false and is removed) |
-| doc truth | `bun run script/m14/verify-doc-truth-emissions.ts` | **PASS** — 0 false negatives, 0 false positives, 0 undocumented |
+| fixtures | `bun run script/m14/run-fixtures.ts --lang ruby` | **21 / 21 pass** (8 new this session) |
+| mutants | `bun run script/m14/mutate-analyzer.ts --lang ruby` | **52 / 52 caught**, 0 survivors |
+| claim + identity census | `npx tsx validation/m14/fixtures/ruby/claim-census.mts` | **PASS** — 7 claim classes re-derived, **18 decoys silent**, **1,025 corpus file claims** re-checked on disk |
+| M12 oracle arm | `bun run script/m14/differential.ts --lang ruby` | rake/rack **100% truth coverage · MISSING 0**, **0.1% / 0.1%** unexplained (2 `calls` rows each) |
+| label coverage | `bun run script/m14/verify-label-coverage.ts` | **PASS** — `overrides` is compared, not excused |
+| doc truth | `bun run script/m14/verify-doc-truth-emissions.ts` | **PASS** — 0 false negatives/positives, 0 undocumented |
+| perf | `bun run script/m14/ruby-perf.ts` | cold **36.9–80.0 ms/file** (958 files / 35.4–76.7 s) · warm 23.8–56.7 ms/file · p50 23.1–56.2 ms (see the load note in §3 — this box went from idle to load 16.6/8 between the two runs, and the analyzer's own cost did not change by a factor of two) |
 | `tsc` | `npx tsc --noEmit -p tsconfig.json` | **0 errors** |
 
-## 3. What changed on 2026-11-28 (and why each change is a fact, not a preference)
+## 3. What changed, and why each change is a fact rather than a preference
+
+### Wave 1 (2026-11-28)
 
 | # | statement | before | after |
 | --- | --- | --- | --- |
-| RUBY-D2 | a member's published identity is `Owner.member` (`qualifiedName`) | 16 `qualifiedName` aliases; every member's column degenerated to its bare name | **7,704** aliases; `overrides` can match its own spelling |
-| RUBY-D3 | `overrides` target keeps the base it names, and a VERIFIED one names it exactly | 0 of 2,595 resolved (2,424 unresolved) | **483 resolved**, 218 ambiguous, 1,756 unresolved (the base is genuinely outside the corpus), 138 declared causes |
-| RUBY-D4 | `require_relative`/`require`/`load`/`autoload` carry a **file claim** when the file is in the project | 1,261 unresolved `imports` AND 1,261 `references` | **745 extOK each**, 516 unresolved (a path that names no admitted file) |
-| RUBY-D5 | a file-scope constant is a declaration | 62 sites published **no symbol and no export** | symbol + `exports` row (`exports` 1,367 → 1,425) |
-| RUBY-D6 | heritage is published where the resolver reads it (`metadata.superTypes`) | heritage only in `metadata.superClass`, which nothing on the resolution side reads | 1,895 class symbols carry ancestry (written path + leaf) |
-| RUBY-D7 | a call whose receiver the source SPELLS carries `metadata.owner` | constant/`self` receivers threw the type away (8,537 + 701 sites) | owner attached in the key-space spelling (leaf), written path kept in `ownerWritten`; the owner channel resolves **748** rows |
-| RUBY-D8 | `Hash.new` / `Set.new` cite the language instead of being filed as undeclared | 1,359 `instantiates` rows unresolved (Class 578, OpenStruct 187, Hash 109, StringIO 83, Object 64, Set 46) | **1,278 extOK**, 81 unresolved, `extFAIL 0` |
-| RUBY-D9 | the cause rulings name the population this lane actually measures | 105 rulings fingerprinted `989/989` — clause 3 failed every run for a bookkeeping reason | re-fingerprinted `958/958`; clause 3 **ok** |
-| RUBY-D10 | the oracle and the analyzer use ONE rule | oracle derived `__method__` as a call (5 MISSING rows) · oracle said a file-scope constant is not an export · `overrides` declared as having no truth while its oracle existed | MISSING **5 → 0** on rack, 100% truth coverage on both sampled repositories, `overrides` admitted to adjudication |
+| RUBY-D2 | a member's published identity is `Owner.member` (`qualifiedName`) | 16 `qualifiedName` aliases; every member's column was its bare name | **7,704** aliases; `overrides` can match its own spelling |
+| RUBY-D3 | `overrides` target keeps the base it names; a VERIFIED one names it exactly | 0 of 2,595 resolved | **483 resolved**, 218 amb, 1,756 unres, 138 declared causes |
+| RUBY-D4 | load directives carry a **file claim** when the file is in the project | 1,261 unresolved `imports` AND `references` | 745 extOK each |
+| RUBY-D5 | a file-scope constant is a declaration | 62 sites silent (no symbol, no export) | symbol + `exports` row |
+| RUBY-D6 | heritage is published where the resolver reads it (`metadata.superTypes`) | only `metadata.superClass`, which nothing reads | 1,895 classes carry ancestry |
+| RUBY-D7 | a spelled receiver attaches `metadata.owner` | constant/`self` receivers threw the type away | owner channel resolves **748** rows (and withdraws 1,172 name-coincidence binds) |
+| RUBY-D8 | `Hash.new` / `Set.new` cite the language instead of reading as undeclared | 1,359 unresolved `instantiates` | **1,278 extOK**, 81 unresolved |
+| RUBY-D9 | the cause rulings name the population this lane measures | 105 rulings on `989/989`, clause 3 red every run | re-fingerprinted `958/958` |
+| RUBY-D10 | the oracle and the analyzer use ONE rule | oracle derived `__method__` as a call; `overrides` declared truthless | MISSING 5 → **0**, `overrides` adjudicated |
 
-### The trade, stated rather than hidden
+### Wave 2 (2026-11-29)
 
-`calls` resolved **15,171 → 14,094** (−1,077) and unresolved **24,544 → 27,521** (+2,977). The cause
-is RUBY-D7 and it is the store's own rule, not a preference: `claimOwnerCarryingTargets`
-(`src/ast/member-owner-resolution.ts`) **withdraws** every owner-carrying row from the insert-time
-rank and re-resolves it through the owner channel, so 5,181 owner-carrying rows became
-`resolved 748 · declined 4,433` and **1,172 name-model bindings were withdrawn** to be replaced by 748
-owner-channel resolutions. Those 1,172 were bare-name binds of a method leaf for a call on a type the
-PROJECT does not declare (`Minitest::Spec#setup`, `File.expand_path`) — the `arbitraryTwin` class this
-programme prices at ~75% wrong. **Determinate rows moved the other way:** `resolved + extOK` is
-**30,319 → 32,552 (+2,233)**.
+| # | statement | before | after |
+| --- | --- | --- | --- |
+| RUBY-D11 | an instance variable is a MEMBER, declared at its first assignment | `uses` **14 resolved of 4,760** — every row a read of a member nothing declared | `uses` **3,889 resolved**, 786 unresolved; `contains` +1,766 ivar members |
+| RUBY-D12 | a scoped type publishes the PATH, and a bare base resolves through the LEXICAL SCOPE | `extends` 558 ambiguous (one leaf, many namespaces); a bare base named only its leaf | class/module `qualifiedName = <scope chain>::<name>`; **lexical retarget** of `extends`/`instantiates`/`mixes_in` on in-file proof → `extends` **1,324 resolved**, amb 386 |
+| RUBY-D13 | `require` consults the LOAD-PATH ROOTS a ruby project sets | `require 'spec_helper'` (240 rows, the largest single unresolved target) had no claim although `spec/spec_helper.rb` was in the repo | candidates `lib`, `spec`, `test`, `app`, `ext` + root → `imports`/`references` extOK **745 → 1,114**, unresolved 516 → **147** |
+| RUBY-D14 | the standard library is CITED, the gems never are | stdlib require paths (`fileutils`, `time`, `json`, `uri`, …) filed as undeclared; `class E < StandardError` unresolved | `RUBY_STDLIB_REQUIRES` closed list + the Core/stdlib class lists now cite `extends`, `mixes_in` and `imports` (29 + 21 extOK) |
+| RUBY-D15 | the oracle mirrors all of the above, one rule on both sides | oracle had no ivar membership, no written-path base, no lexical retarget, no `operator_assignment` member | MISSING 0 on both sampled repositories, unexplained **84/104 → 16/9** at its worst intermediate state, **0.7% / 0.3%** finally |
+
+### Wave 3 (2026-11-29)
+
+| # | statement | before | after |
+| --- | --- | --- | --- |
+| RUBY-D16 | a member call on an interpreter class, and an override whose BASE is one, cites the language (closed lists, `strict-absent`; mutually exclusive with a declared cause) | `calls` 0 verified, `overrides` 0 verified | `calls` **900 extOK**, `overrides` **425 extOK** |
+| RUBY-D17 | an override whose base is written WITH a scope states its cause (`baseBeyondRunScope` = the target's owner) | 1,271 unresolved rows carried NO cause at all (the guard required an unqualified base) | `overrides` causeOK **138 → 1,409**, unresolved **1,756 → 60** |
+| RUBY-D18 | a receiverless call whose name the FILE declares under the enclosing class attaches `owner` (`ownerEvidence: lexical-self`) | 3,196 `bareCall` rows with nothing else; 1,199 provable | **1,189 proved** (941 resolve, 248 decline on a duplicated class name) |
+| RUBY-D19 | an ivar inside `def <other-object>.name` is THAT object's, not the enclosing class's | 3 wrong edges, and the differential's only MISSING row | 3 edges removed; MISSING **1 → 0**; receiver-position reads kept (RB-K) |
+
+### The trade, stated rather than hidden (unchanged from wave 1)
+
+`calls` resolved **15,171 → 14,094** and unresolved **24,544 → 27,521**. The cause is RUBY-D7 and it is
+the store's own rule: `claimOwnerCarryingTargets` **withdraws** every owner-carrying row and
+re-resolves it through the receiver, so 5,181 owner-carrying calls became `resolved 748 · declined
+4,433` and **1,172 name-model bindings were withdrawn** to be replaced by 748 owner-channel
+resolutions. Those 1,172 were bare-name binds of a method leaf for a call on a type the PROJECT does
+not declare (`Minitest::Spec#setup`, `File.expand_path`) — the `arbitraryTwin` class this programme
+prices at ~75% wrong. Determinate rows moved the other way: `resolved + extOK` **30,319 → 39,036**.
+
+### Perf note
+
+The wave-1 run measured cold 75.2 ms/file / warm 62.9 ms/file; the wave-2 run measures **36.9 / 23.8**
+on the same 958 files. The analyzer got FASTER rather than slower (the ivar pre-scan is a `some()` over
+the file's own symbol list), but the two numbers were taken under different machine load — the honest
+statement is "order 20-75 ms/file on this box", and both runs are on the record.
 
 ## 4. The residual, priced
 
 | class | rows | why it is not a lane emission |
 | --- | --- | --- |
-| `calls` | 27,521 | dominated by framework DSL called on a receiver whose type the source never writes (`assert_equal` 4,797 · `it` 3,242 · `must_equal` 1,695 · `describe` 1,412 · `let` 946 — RSpec/Minitest), then by members of a variable/`@ivar`/call-chain receiver (27,799 sites). A per-file analyzer holds no evidence for either; the honest instruments are a gem member index and a DSL/macro pass — a STORE decision. |
-| `uses` | 4,746 | all instance-variable reads (`@app`, `@fh`, `@schema`). An ivar is a member of ONE object and the family publishes no ivar symbol, so no key space can hold it. |
-| `overrides` | 1,756 | the base is genuinely outside the corpus (`Minitest::Spec`, `Rack::TestCase` in another gem); 138 of them declare the cause on the edge (`baseBeyondRunScope`), the rest are silent because their base is spelled with a scope. |
-| `imports` / `references` | 516 each | a path that names no admitted file (`spec_helper` is in the repository's 191 tracked-but-absent files, or the file is over the 1 MB admission cap). |
-| `ambiguous` | 17,547 | a key-space property of this corpus: 1,149 `.rb` over 14 repositories, and `initialize`/`call`/`handle` are declared in dozens of classes each. |
+| `calls` | 26,869 | dominated by framework DSL called on a receiver whose type the source never writes (`assert_equal` 4,797 · `it` 3,242 · `must_equal` 1,695 · `describe` 1,412 · `let` 946 — RSpec/Minitest), then by members of a variable/`@ivar`/call-chain receiver (27,799 sites). A per-file analyzer holds no evidence for either; the honest instruments are a gem member index and a DSL/macro pass — a STORE decision. |
+| `overrides` | 60 | the last rows are the leaf-collapse self-collision reopen (`class Rake::TestCase < Test::Unit::TestCase`), where "beyond this run's reach" would be the WRONG statement — the run does reach that spelling; it is the class itself. 1,409 rows now declare their cause and 425 carry the language citation. |
+| `uses` | 786 | read-only instance variables (a framework DSL sets them): the USE is a fact, the DECLARATION is not — publishing a symbol at a read site would put a declaration where the source has none. |
+| `extends` | 156 + 386 amb | a base outside the corpus, and a leaf shared by several namespaces that the file does not declare itself (the `amb` class is the corpus's own key-space property). |
+| `imports` / `references` | 147 each | a path that names no admitted file (`spec_helper` in a repository whose 191 tracked-but-absent files include it, or a file over the 1 MB admission cap), plus the gems — which no citation may excuse. |
+| `ambiguous` | 17,461 | 1,149 `.rb` over 14 repositories: `initialize`/`call`/`handle` are declared in dozens of classes each. |

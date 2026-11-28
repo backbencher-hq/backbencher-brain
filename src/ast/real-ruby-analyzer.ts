@@ -370,6 +370,58 @@ export const RUBY_STDLIB_CLASSES = new Set<string>([
 ])
 
 /**
+ * THE LOAD-PATH ROOTS a ruby project puts on `$LOAD_PATH`, in the order a require
+ * probe should try them.
+ *
+ * † IT IS A CONVENTION, NOT A LANGUAGE RULE, and it is declared here as one rather than
+ * inferred from the corpus. Ruby resolves `require 'x'` against `$LOAD_PATH`; what a
+ * project puts there is decided by its tooling: rubygems adds `lib` and `ext`, RSpec
+ * adds `spec`, minitest/rake add `test` (with `lib`), Rails adds `app`. So each entry is
+ * a CANDIDATE the file-claim guard has to confirm — existence, an admitted extension,
+ * inside the project, under the 1 MB admission cap — and a root with no such file
+ * contributes nothing at all. MEASURED before this list: `require 'spec_helper'`, 240
+ * rows on the admitted population and the single largest unresolved `imports` target,
+ * carried no claim while `spec/spec_helper.rb` sat in the same repository.
+ */
+export const RUBY_LOAD_PATH_ROOTS = ["lib", "spec", "test", "app", "ext", ""] as const
+
+/**
+ * THE STANDARD LIBRARY'S OWN REQUIRE NAMES — a closed list for the `imports` citation.
+ *
+ * 👤 MEMBERSHIP RULE, so the list cannot grow by convenience: the name is a path the
+ * INTERPRETER's distribution provides — `ruby -r<name>` makes it available with no
+ * Gemfile entry. Anything that has to be installed (`rspec`, `grpc`, `redis`, `rubocop`,
+ * `async`, `rails`) is a GEM and is deliberately absent: no citation may excuse it.
+ * `net/*`, `openssl` and friends are here because they ship with ruby even though they
+ * are written as sub-paths.
+ *
+ * ⚠ IT CITES AND NEVER RESOLVES. The claim is `languageNamespace: [<name>, "stdlib"]` with
+ * `languageNamespacePolicy: "strict-absent"`, so it is read only where the run declares
+ * nothing under that path (a project file shadowing a stdlib name keeps the file claim or
+ * the name model), and a name outside this list carries no claim at all — a `require` of a
+ * gem stays an honest gap. MEASURED on the admitted population, the unresolved `imports`
+ * targets this list can cite are dominated by `fileutils`, `time`, `tempfile`, `uri`,
+ * `pathname`, `json`, `timeout`, `stringio`, `securerandom`, `rubygems`; the gem-shaped
+ * ones (`grpc`, `google/protobuf` — a PROTOBUF package, not ruby's — `rubocop`, `redis`,
+ * `async`, `rails/generators`) stay unresolved.
+ */
+export const RUBY_STDLIB_REQUIRES = new Set<string>([
+  "digest", "digest/md5", "digest/sha1", "digest/sha2",
+  "fileutils", "tempfile", "tmpdir", "time", "timeout", "benchmark", "coverage",
+  "uri", "pathname", "json", "yaml", "psych", "set", "stringio", "strscan",
+  "securerandom", "logger", "csv", "base64", "erb", "shellwords", "optparse",
+  "socket", "openssl", "zlib", "date", "bigdecimal", "matrix", "prime", "ripper",
+  "forwardable", "singleton", "monitor", "observer", "delegate", "weakref",
+  "thread", "fiber", "io/console", "io/wait", "pp", "prettyprint", "English",
+  "rbconfig", "scanf", "ostruct", "open-uri", "rubygems", "etc", "fcntl", "find",
+  "net/http", "net/https", "net/smtp", "net/imap", "net/pop", "net/ftp", "net/telnet",
+  "cgi", "cgi/escape", "cgi/util", "cgi/cookie", "cgi/html", "cgi/session",
+  "resolv", "securerandom", "shell", "syslog", "tracer", "un", "uri/common",
+  "uri/file", "uri/generic", "uri/http", "uri/https", "uri/mailto", "uri/ws",
+  "json/add/core", "yaml/store", "rexml/document", "rss", "did_you_mean",
+])
+
+/**
  * True when a superclass expression is a statically nameable constant /
  * scope path (`Foo`, `::Foo`, `A::B::C`, `A :: B`). Anything else — a call
  * (`Struct.new(...)`, `Class.new(Base)`), an operator expression, a
@@ -608,6 +660,16 @@ export class RealRubyAnalyzer implements ASTEngine.LanguageAnalyzer {
       ownerKind: string | undefined
       visibility: string
       isSingleton: boolean
+      /**
+       * THE SCOPE CHAIN AS THE FILE SPELLS IT (`GraphQL::Schema`), where `owner` holds the LEAF
+       * (`Schema`). It exists for ONE field — a class symbol's `qualifiedName`, which is the name
+       * a source writes when it refers to the type from anywhere (`class X < GraphQL::Schema::Object`)
+       * — and it is carried on the frame rather than derived from `owner` because a leaf chain
+       * cannot recover the qualifier: `rubyReopenIdentity` deliberately collapses to leaf+scope so
+       * the nested and reopened spellings unify, and rebuilding the path from the leaf chain would
+       * yield `Schema::Object` for a type the file calls `GraphQL::Schema::Object`.
+       */
+      scopePath: string | undefined
       // Set when this frame is INSIDE the block of an anonymous dynamic class
       // (`anon = Class.new(Base) do ... end`). See the assignment branch.
       anonBinding?: string
@@ -635,11 +697,12 @@ export class RealRubyAnalyzer implements ASTEngine.LanguageAnalyzer {
       visibility: "public",
       isSingleton: false,
       inSingletonClass: false,
+      scopePath: undefined,
     }]
 
     while (stack.length > 0) {
       const frame = stack.pop()!
-      const { node, owner, ownerKind, visibility, isSingleton, anonBinding, inSingletonClass } = frame
+      const { node, owner, ownerKind, visibility, isSingleton, anonBinding, inSingletonClass, scopePath } = frame
       const type = node.type
 
       // --- Class ---
@@ -659,6 +722,11 @@ export class RealRubyAnalyzer implements ASTEngine.LanguageAnalyzer {
         // enclosing owner -- `rubyReopenIdentity`, the one copy of that rule.
         const { name, owner: effOwner } = rubyReopenIdentity(rawName, owner)
         const sepIdx = rawName.lastIndexOf("::")
+        // THE FULL PATH THE FILE SPELLS (`GraphQL::Schema::Object`), used for the symbol's
+        // `qualifiedName` and carried onto the body frames so a nested declaration can build
+        // its own. `rawName` may itself be qualified (`class Inner::Deep`), which resolves
+        // RELATIVE to the enclosing scope exactly as `rubyReopenIdentity` does.
+        const classFq = (scopePath !== undefined && scopePath.length > 0 ? `${scopePath}::` : "") + rawName.replace(/^::/, "")
 
         const superClass = this.extractSuperclass(node)
         const isRailsModel = this.isRailsModelName(superClass)
@@ -673,6 +741,15 @@ export class RealRubyAnalyzer implements ASTEngine.LanguageAnalyzer {
           kind: ASTEngine.SymbolKind.Class,
           range: this.nodeToRange(node),
           ownerName: effOwner,
+          // THE FULL PATH AS `qualifiedName` (ruby lane, 2026-11-29). A ruby class SYMBOL is
+          // named by its LEAF and its scope lives in `ownerName`, so the store's strategy-1 exact
+          // match could never answer a target spelled as the source writes it
+          // (`GraphQL::Schema::Member`). Publishing the path gives that spelling a key WITHOUT
+          // touching the name model: the bare key is still counted from `name`, so nothing that
+          // resolves today stops resolving. MEASURED before it: 558 `extends` rows were ambiguous
+          // on the admitted population, dominated by exactly this shape (`Schema` 165, `Error` 55,
+          // `InputObject` 46) — each a leaf shared by several namespaces.
+          ...(effOwner !== undefined && effOwner.length > 0 ? { qualifiedName: classFq } : {}),
           metadata: {
             superClass,
             isRailsModel,
@@ -726,17 +803,33 @@ export class RealRubyAnalyzer implements ASTEngine.LanguageAnalyzer {
         // expression text fabricated `extends X -> "Struct.new(:a, :b)"`
         // (master-review 2026-09: extractSuperclass never filtered calls).
         if (superClass && this.isStaticSuperclassName(superClass)) {
-          const leaf = this.leafName(superClass)
           relationships.push({
             source: name,
-            target: leaf,
+            // THE BASE IS SPELLED AS THE SOURCE WRITES IT (ruby lane, 2026-11-29): a scoped base
+            // keeps its path (`GraphQL::Schema::Member`), a bare one is already its leaf. The
+            // previous spelling was the LEAF for every shape, which is a DIFFERENT name from the
+            // one on the line whenever the base is qualified — and the line oracle's own rule is
+            // that an edge's target is what the target node says. It is also the spelling that
+            // resolves: the class publishes `qualifiedName = <scope>::<name>` (see the symbol
+            // above), so the store's exact match answers it where the bare leaf was one of
+            // several declarations (`amb(decl)` 558 → measured after).
+            target: this.rubyWrittenTypePath(superClass),
             type: ASTEngine.RelationshipType.Extends,
             confidence: 1.0,
             // #825: the base type's own node, NOT the `superclass` node — that
             // one starts at `<`, so a wrapped `class X <\n  Base` would stamp the
             // edge one line above the type it names (measured, not assumed).
             line_number: this.nodeLine(this.superclassTargetNode(node)),
-            metadata: {},
+            // A BASE THE INTERPRETER DEFINES CITES THE LANGUAGE (ruby lane, 2026-11-29).
+            // `class MyError < StandardError` and `class Body < Struct` name a class no project
+            // declares, so the row could never resolve; the closed lists say which names the
+            // language itself defines, and `strict-absent` keeps a project declaration winning.
+            // THE CITATION IS KEYED ON THE TARGET'S OWN SPELLING, and that is the whole rule:
+            // `StandardError` is a language name, `GraphQL::Schema::Object` is NOT — its root is
+            // `GraphQL`, a project namespace, and citing it would be REFUTED by the arbiter (the
+            // measurement that caught this: 13 refuted `extends` rows, extFAIL 13 -> 0 once the
+            // citation is asked about the path rather than about its leaf).
+            metadata: { ...this.coreClassClaim(this.rubyWrittenTypePath(superClass)) },
           })
         }
 
@@ -757,6 +850,7 @@ export class RealRubyAnalyzer implements ASTEngine.LanguageAnalyzer {
               ownerKind: "class",
               visibility: bodyVisibility,
               isSingleton: false,
+              scopePath: classFq,
               // A named class declared inside an anonymous block is a REAL
               // class with a real name, so the anonymous binding does not
               // carry into it.
@@ -786,7 +880,7 @@ export class RealRubyAnalyzer implements ASTEngine.LanguageAnalyzer {
             // `call`, so only that type is matched here (`command` /
             // `command_call` are not node types it can produce).
             if (sc && sc.type === "call") {
-              stack.push({ node: sc, owner, ownerKind, visibility, isSingleton: false, inSingletonClass })
+              stack.push({ node: sc, owner, ownerKind, visibility, isSingleton: false, inSingletonClass, scopePath })
             }
           }
         }
@@ -805,8 +899,10 @@ export class RealRubyAnalyzer implements ASTEngine.LanguageAnalyzer {
         const rawName = nameNode.text
         const { name, owner: effOwner } = rubyReopenIdentity(rawName, owner)
         const sepIdx = rawName.lastIndexOf("::")
+        const moduleFq = (scopePath !== undefined && scopePath.length > 0 ? `${scopePath}::` : "") + rawName.replace(/^::/, "")
 
         const sym: ASTEngine.UniversalSymbol = {
+          ...(effOwner !== undefined && effOwner.length > 0 ? { qualifiedName: moduleFq } : {}),
           name,
           kind: ASTEngine.SymbolKind.Module,
           range: this.nodeToRange(node),
@@ -834,6 +930,7 @@ export class RealRubyAnalyzer implements ASTEngine.LanguageAnalyzer {
               owner: name,
               ownerKind: "module",
               visibility: bodyVisibility,
+              scopePath: moduleFq,
               isSingleton: false,
               anonBinding: undefined,
               inSingletonClass: false,
@@ -936,6 +1033,7 @@ export class RealRubyAnalyzer implements ASTEngine.LanguageAnalyzer {
               owner,
               ownerKind: "class",
               visibility: bodyVisibility,
+              scopePath,
               isSingleton: true,
               anonBinding: undefined,
               inSingletonClass: true,
@@ -1003,12 +1101,12 @@ export class RealRubyAnalyzer implements ASTEngine.LanguageAnalyzer {
           if (p0 && c.id === (p0 as any).id && (node.childForFieldName("name") == null)) continue
           relationships.push({
             source: name,
-            target: c.text,
+            target: owner ? `${owner}.${c.text}` : c.text,
             type: ASTEngine.RelationshipType.Uses,
             confidence: 0.9,
             // #825: the member-read node names the edge.
             line_number: this.nodeLine(c),
-            metadata: { memberRead: true },
+            metadata: { memberRead: true, ...(owner ? { owner } : {}) },
           })
         }
         // RB-B default-argument values (see walkParamDefaults above).
@@ -1090,7 +1188,7 @@ export class RealRubyAnalyzer implements ASTEngine.LanguageAnalyzer {
           owner, undefined, visibilityOverrides, anonBinding)
         for (let i = node.namedChildCount - 1; i >= 0; i--) {
           const child = node.namedChild(i)
-          if (child) stack.push({ node: child, owner, ownerKind, visibility, isSingleton: false, anonBinding, inSingletonClass })
+          if (child) stack.push({ node: child, owner, ownerKind, visibility, isSingleton: false, anonBinding, inSingletonClass, scopePath })
         }
         continue
       }
@@ -1101,7 +1199,7 @@ export class RealRubyAnalyzer implements ASTEngine.LanguageAnalyzer {
       if (type === "program") {
         for (let i = node.namedChildCount - 1; i >= 0; i--) {
           const child = node.namedChild(i)
-          if (child) stack.push({ node: child, owner, ownerKind, visibility, isSingleton: false, inSingletonClass })
+          if (child) stack.push({ node: child, owner, ownerKind, visibility, isSingleton: false, inSingletonClass, scopePath })
         }
         continue
       }
@@ -1194,13 +1292,14 @@ export class RealRubyAnalyzer implements ASTEngine.LanguageAnalyzer {
               if (factoryBase && this.isStaticSuperclassName(factoryBase)) {
                 relationships.push({
                   source: left.text,
-                  target: this.leafName(factoryBase),
+                  target: this.rubyWrittenTypePath(factoryBase),
                   type: ASTEngine.RelationshipType.Extends,
                   confidence: 1.0,
                   // #825: the base type's own node names the edge, which is the
                   // first argument of the factory call.
                   line_number: this.nodeLine(factoryBaseNode),
                   metadata: {
+                    ...this.coreClassClaim(this.rubyWrittenTypePath(factoryBase)),
                     // Both ends are WRITTEN — the constant on the left and the
                     // constant in the call — so this is structural evidence with
                     // no inferred name, unlike `instantiates`'
@@ -1254,7 +1353,7 @@ export class RealRubyAnalyzer implements ASTEngine.LanguageAnalyzer {
         // are still surfaced. The assignment node was not otherwise recursed.
         for (let i = node.namedChildCount - 1; i >= 0; i--) {
           const child = node.namedChild(i)
-          if (child) stack.push({ node: child, owner: factoryOwner ?? owner, ownerKind, visibility, isSingleton: false, anonBinding: anonBindingForFrames, inSingletonClass })
+          if (child) stack.push({ node: child, owner: factoryOwner ?? owner, ownerKind, visibility, isSingleton: false, anonBinding: anonBindingForFrames, inSingletonClass, scopePath: factoryOwner !== undefined ? ((scopePath !== undefined && scopePath.length > 0 ? `${scopePath}::` : "") + factoryOwner) : scopePath })
         }
         continue
       }
@@ -1267,15 +1366,20 @@ export class RealRubyAnalyzer implements ASTEngine.LanguageAnalyzer {
       // use, so analyzer and truth stay in parity on spec/DSL-heavy corpora
       // (rack wave: @content_type/@app reads in minitest specs).
       if (type === "instance_variable") {
-        if (!isRubyInstanceVariableWrite(node)) {
+        // An ivar of a FOREIGN singleton receiver (`def @app.called`) belongs to that object, whose
+        // type the file does not write: no member, no read edge — see `rubySelfIsForeignObject`.
+        if (this.rubySelfIsForeignObject(node)) continue
+        if (isRubyInstanceVariableWrite(node)) {
+          this.declareInstanceVariable(node.text, owner, node, symbols)
+        } else {
           relationships.push({
             source: owner || FILE_SCOPE_OWNER,
-            target: node.text,
+            target: owner ? `${owner}.${node.text}` : node.text,
             type: ASTEngine.RelationshipType.Uses,
             confidence: 0.9,
             // #825: the read node names the edge (top-level/DSL member read).
             line_number: this.nodeLine(node),
-            metadata: { memberRead: true },
+            metadata: { memberRead: true, ...(owner ? { owner } : {}) },
           })
         }
       }
@@ -1295,7 +1399,7 @@ export class RealRubyAnalyzer implements ASTEngine.LanguageAnalyzer {
           // inside an anonymous block — which is to say, every member, since
           // the block body is itself a level — went out unmarked and the first
           // implementation of this marker marked nothing at all.
-          if (child) childFrames.push({ node: child, owner, ownerKind, visibility, isSingleton: false, anonBinding, inSingletonClass })
+          if (child) childFrames.push({ node: child, owner, ownerKind, visibility, isSingleton: false, anonBinding, inSingletonClass, scopePath })
         }
         for (const cf of childFrames) stack.push(cf)
       }
@@ -1486,6 +1590,112 @@ export class RealRubyAnalyzer implements ASTEngine.LanguageAnalyzer {
     // arbiter's declared-cause channel, which is a statement and never a resolution — see the
     // override pass below.
 
+    // --- LEXICAL RETARGET: a base or a constructed type the file itself qualifies (2026-11-29) ---
+    //
+    // `class Object < Member` inside `module GraphQL::Schema` names `GraphQL::Schema::Member` —
+    // that is ruby's own constant lookup (lexical scope first), and the file PROVES it here when it
+    // declares the name in that same scope. The edge was published with the bare leaf (`Member`),
+    // which is a different name from the one the resolved declaration carries
+    // (`qualifiedName = GraphQL::Schema::Member`), so the row could only ever be ambiguous.
+    //
+    // ⇒ THE PROOF IS LOCAL AND THE RULE IS NARROW: re-spell ONLY when this file declares a
+    // class-like symbol with the target's name UNDER THE DECLARING CLASS'S OWN SCOPE. A base the
+    // file does not declare keeps its written spelling (the resolver's job, not a guess), and a
+    // name declared in several scopes is left alone. This is the php `retargetCrossFileOverrides`
+    // shape one level down: evidence from the tree, never from a name.
+    {
+      const fqByScopeAndName = new Map<string, string>()
+      const scopeOf = new Map<string, string>()
+      for (const s of symbols) {
+        if (s.kind !== ASTEngine.SymbolKind.Class && s.kind !== ASTEngine.SymbolKind.Module) continue
+        const q = String((s as any).qualifiedName ?? "")
+        if (q.length === 0) continue
+        fqByScopeAndName.set(`${s.ownerName ?? ""}\u0000${s.name}`, q)
+        scopeOf.set(s.name, s.ownerName ?? "")
+      }
+      if (fqByScopeAndName.size > 0) {
+        let retargeted = 0
+        // THE THREE TYPES WHOSE TARGET IS A TYPE NAME, and no others: `extends` (the base),
+        // `instantiates` (the constructed class) and `mixes_in` (the module composed in). A `calls`
+        // or `uses` target is a MEMBER and is handled by the member-identity pass below; a
+        // `contains` target is declared in the owner itself.
+        const RETARGETABLE = new Set<string>([
+          ASTEngine.RelationshipType.Extends,
+          ASTEngine.RelationshipType.Instantiates,
+          ASTEngine.RelationshipType.MixesIn,
+        ])
+        for (const r of relationships) {
+          if (!RETARGETABLE.has(String(r.type ?? ""))) continue
+          const tgt = String(r.target ?? "")
+          if (tgt.length === 0 || tgt.includes("::")) continue
+          const md: any = r.metadata ?? {}
+          // A citation is a statement about the LANGUAGE and must not be re-spelled onto a
+          // project scope; an enclosing-class instantiation names no written type at all.
+          if (md.languageNamespace !== undefined || md.resolvedTarget === "enclosing-class") continue
+          const declaringScope = scopeOf.get(String(r.source ?? ""))
+          if (declaringScope === undefined) continue
+          const fq = fqByScopeAndName.get(`${declaringScope}\u0000${tgt}`)
+          if (fq === undefined || fq === tgt) continue
+          r.target = fq
+          ;(r.metadata ??= {} as any).retargetedBy = "lexical-scope"
+          retargeted++
+        }
+        if (retargeted > 0) (metadata as any).lexicalRetargetedExtends = retargeted
+      }
+    }
+
+    // --- BARE-CALL OWNER BY LOCAL PROOF (ruby lane, 2026-11-29, wave 3) ---
+    //
+    // `def render; helper; end` — a receiverless call inside a method is `self.helper`, and `self`
+    // is an instance of the ENCLOSING CLASS. The analyzer published `bareCall: true` and stopped,
+    // so the row could only ever resolve if the name happened to be unique project-wide — 3,196
+    // bare calls over the corpus, of which **1,199 name a method the SAME FILE declares in the
+    // enclosing class** (measured by `.tmp-rb/probe14.ts` over the whole corpus).
+    //
+    // ⇒ THE PROOF IS LOCAL, and the rule is narrow on purpose: attach `metadata.owner` ONLY when
+    // this file declares a method with that name under the class that encloses the CALL SITE. A
+    // bare call to a mixin's or a parent's method has no local declaration, keeps no owner, and
+    // stays the honest gap it was. The spelling is the owner's LEAF, because that is the key space
+    // `classLikeByName` is filed under (RUBY-D7's rule, applied to the self channel).
+    {
+      const membersByOwner = new Map<string, Set<string>>()
+      const classLike = new Set<string>()
+      for (const s of symbols) {
+        if (s.kind === ASTEngine.SymbolKind.Class || s.kind === ASTEngine.SymbolKind.Module) classLike.add(s.name)
+      }
+      for (const s of symbols) {
+        if (!s.ownerName || !classLike.has(s.ownerName)) continue
+        if (s.kind !== ASTEngine.SymbolKind.Method && s.kind !== ASTEngine.SymbolKind.Function) continue
+        const set = membersByOwner.get(s.ownerName) ?? new Set<string>()
+        set.add(String(s.name))
+        membersByOwner.set(s.ownerName, set)
+      }
+      if (membersByOwner.size > 0) {
+        // Which class encloses each symbol's DECLARATION — a bare call inside `def m` of class `C`
+        // has source `C.m` (or the member of a nested def, whose owner chain still ends at `C`),
+        // so the row's own source is the lookup key.
+        const ownerOfMember = new Map<string, string>()
+        for (const s of symbols) {
+          if (!s.ownerName) continue
+          ownerOfMember.set(`${s.ownerName}.${s.name}`, s.ownerName)
+          if (!ownerOfMember.has(String(s.name))) ownerOfMember.set(String(s.name), s.ownerName)
+        }
+        let proved = 0
+        for (const r of relationships) {
+          if (r.type !== ASTEngine.RelationshipType.Calls) continue
+          const md: any = r.metadata ?? {}
+          if (md.bareCall !== true || md.owner !== undefined) continue
+          const src = String(r.source ?? "")
+          const enclosing = classLike.has(src) ? src : ownerOfMember.get(src)
+          if (enclosing === undefined) continue
+          if (!membersByOwner.get(enclosing)?.has(String(r.target ?? ""))) continue
+          r.metadata = { ...md, owner: enclosing, ownerEvidence: "lexical-self" }
+          proved++
+        }
+        if (proved > 0) (metadata as any).bareCallOwnersProved = proved
+      }
+    }
+
     // --- MEMBER IDENTITY: `qualifiedName = Owner.member` (ruby lane, 2026-11-28) ---
     //
     // The store resolves a relationship target by `qualified_name` EXACT match before any
@@ -1598,6 +1808,13 @@ export class RealRubyAnalyzer implements ASTEngine.LanguageAnalyzer {
           inFileMethods = methodsByOwner.get(`${parent}:${s.isStatic === true ? "singleton" : "instance"}`) ?? new Set<string>()
         }
       }
+      // A base this FILE does not declare but the LANGUAGE does (`StandardError`, `Hash`): the
+      // closed lists can check that statement, so the edge may cite instead of excusing itself.
+      // Measured before this line existed: the probe on `class MyError < StandardError; def to_s`
+      // emitted `baseBeyondRunScope: "StandardError"` and NO citation, because `namespacesByLeaf`
+      // holds only file-declared classes — the language branch could never fire.
+      const languageBase = !baseNamespaces ? this.coreClassClaim(leaf) : {}
+      const coreBase = "languageNamespace" in languageBase
       const companion = qualified || !baseNamespaces
         ? context?.overrideCompanion?.get(qualified ? candidate : leaf)
         : undefined
@@ -1679,8 +1896,26 @@ export class RealRubyAnalyzer implements ASTEngine.LanguageAnalyzer {
             //     spelling — it is the class's own leaf — so "beyond this run's reach" would be
             //     the wrong statement and that edge stays silent;
             //   · it is MUTUALLY EXCLUSIVE with every external marker, by the arbiter's rule.
-            ...(!qualified && leaf !== s.ownerName && !baseNamespaces && isRubyIdentifierShaped(leaf)
+            // A QUALIFIED BASE IS NOT AN EXCUSE EITHER (ruby, 2026-11-29). The guard below used to
+            // require `!qualified`, so `class Secretive < Vendor::Client` produced an unresolved
+            // override row with NO declared cause at all — the arbiter's property 3
+            // (`targetOwner(tgt) === value`) is satisfied by the LEAF of a scoped base exactly as it
+            // is by a bare one, so the same statement is available and was simply not made.
+            ...(leaf !== s.ownerName && !baseNamespaces && !coreBase && isRubyIdentifierShaped(leaf)
               ? { baseBeyondRunScope: leaf }
+              : {}),
+            // THE BASE IS A LANGUAGE CLASS: cite it instead of excusing it (ruby, 2026-11-29).
+            // `class MyError < StandardError; def to_s` — the base is the interpreter's, so the
+            // honest statement is not "beyond this run's reach" (which is a fact about the run) but
+            // "this edge's owner is a standard-library class" (a fact about the language), which
+            // the closed lists can check. `strict-absent`: a project declaration still wins.
+            // Mutually exclusive with every external/cause marker by the arbiter's own rule, so the
+            // two can never co-exist on one row.
+            ...(coreBase && isRubyIdentifierShaped(leaf)
+              ? {
+                  languageNamespace: [`${leaf}.${s.name}`, leaf, (languageBase as any).languageNamespace[1]],
+                  languageNamespacePolicy: "strict-absent",
+                }
               : {}),
           },
         })
@@ -2087,15 +2322,27 @@ export class RealRubyAnalyzer implements ASTEngine.LanguageAnalyzer {
       // mentions, matching every other family member.
       // tree-sitter-ruby node type is `instance_variable`.
       if (type === "instance_variable") {
-        if (!isRubyInstanceVariableWrite(n)) {
+        // A foreign singleton receiver's ivar (`def @app.called`) is that OBJECT's member: the file
+        // writes no type for it, so neither a declaration nor a read edge may name the enclosing
+        // class — see `rubySelfIsForeignObject`.
+        if (this.rubySelfIsForeignObject(n)) continue
+        if (isRubyInstanceVariableWrite(n)) {
+          // THE MEMBER'S DECLARATION SITE — see `declareInstanceVariable`.
+          this.declareInstanceVariable(n.text, owner, n, symbols)
+        } else {
           const src = enclosingMethod || owner || FILE_SCOPE_OWNER
+          // THE TARGET IS `Owner.@ivar` WHEN THE OWNER IS NAMED (ruby lane, 2026-11-29): that is
+          // the spelling the member's own `qualifiedName` uses (`publishMemberIdentity` pass),
+          // so the store's strategy-1 EXACT match answers the row. A file-scope/DSL read keeps
+          // the bare `@x` — its owner is the file scope, which is not a class identity.
+          const ivarTarget = owner ? `${owner}.${n.text}` : n.text
           relationships.push({
             source: src,
-            target: n.text,
+            target: ivarTarget,
             type: ASTEngine.RelationshipType.Uses,
             confidence: 0.9,
             line_number: this.nodeLine(n),
-            metadata: { memberRead: true },
+            metadata: { memberRead: true, ...(owner ? { owner } : {}) },
           })
         }
       }
@@ -2334,7 +2581,13 @@ export class RealRubyAnalyzer implements ASTEngine.LanguageAnalyzer {
     // keyed on the written path could not be checked against a Gemfile without a
     // name-mapping vocabulary. That refusal is recorded in the lane doc.
     const fileClaim = this.requireFileClaim(cleanText)
-    const claimMetadata = fileClaim !== null ? { importProjectFile: fileClaim } : {}
+    // A PROJECT FILE OUTRANKS A CITATION, and the two are mutually exclusive on one row:
+    // the file claim is a statement about THIS checkout, the citation a statement about the
+    // interpreter. `require 'json'` with a `lib/json.rb` in the project is the project's file
+    // (that is what ruby's load path does), so the file claim wins and no citation is emitted.
+    const claimMetadata = fileClaim !== null
+      ? { importProjectFile: fileClaim }
+      : this.stdlibRequireClaim(cleanText)
     imports.push({
       module: cleanText,
       names: [],
@@ -2669,7 +2922,13 @@ export class RealRubyAnalyzer implements ASTEngine.LanguageAnalyzer {
               confidence: 1.0,
               // #825: the mixin CONSTANT's node names the edge.
               line_number: this.nodeLine(arg),
-              metadata: { mixinType: methodName },
+              // `include Forwardable` composes a STANDARD LIBRARY module into the class — a name
+              // the language's own distribution defines, not one the project does. The closed
+              // lists (`RUBY_CORE_CLASSES` / `RUBY_STDLIB_CLASSES`, which include the mixin-shaped
+              // modules — `Enumerable`, `Comparable`, `Forwardable`, `Monitor`, `Observable`) let
+              // the row carry a citation instead of reading as an undeclared name; `strict-absent`
+              // keeps a project module of the same name winning.
+              metadata: { mixinType: methodName, ...this.coreClassClaim(target) },
             })
           }
         }
@@ -3019,6 +3278,16 @@ export class RealRubyAnalyzer implements ASTEngine.LanguageAnalyzer {
       ? writtenReceiverType.replace(/^::/, "")
       : selfReceiver && owner ? owner : undefined
     const ownerKey = writtenOwner !== undefined ? this.leafName(writtenOwner) : undefined
+    // A MEMBER CALL ON A CLASS THE INTERPRETER DEFINES CITES THE LANGUAGE (ruby lane, 2026-11-29).
+    // `File.expand_path`, `Time.now`, `JSON.parse`: the receiver is a class no project declares, so
+    // the row could never resolve, and the only true statement available is that the OWNER is a
+    // language class — which the closed lists can check. The citation names the target too, because
+    // the arbiter matches the target's ROOT against the declared list (`namespaceMatchOf`), and
+    // `strict-absent` keeps a project declaration winning. Emitted ONLY when the receiver was
+    // SPELLED as a constant path (a variable receiver names no type and cites nothing).
+    const coreCall = writtenReceiverType !== undefined && ownerKey !== undefined
+      ? this.coreClassClaim(ownerKey)
+      : {}
     relationships.push({
       source,
       target: methodName,
@@ -3034,6 +3303,9 @@ export class RealRubyAnalyzer implements ASTEngine.LanguageAnalyzer {
             owner: ownerKey,
             ownerEvidence: writtenReceiverType !== undefined ? "written-constant-receiver" : "self-receiver",
             ...(writtenOwner !== ownerKey ? { ownerWritten: writtenOwner } : {}),
+            ...("languageNamespace" in coreCall
+              ? { languageNamespace: [methodName, ownerKey, (coreCall as any).languageNamespace[1]], languageNamespacePolicy: "strict-absent" }
+              : {}),
           }
         : {},
     })
@@ -3130,10 +3402,27 @@ export class RealRubyAnalyzer implements ASTEngine.LanguageAnalyzer {
       })
     // 1. the path exactly as written (`load 'x.rb'`, `require 'a/b.rb'`)
     // 2. the `.rb` spelling of it (`require 'rack/utils'` — ruby writes no extension)
-    // 3. the `lib/`-rooted spelling, ONLY when the written path does not climb
-    //    (` && !bare.includes("..") `) — a climbing path already names its target
-    //    relative to the file and candidate 1 has answered it one way or the other.
-    return attempt(bare) ?? attempt(`${bare}.rb`) ?? (bare.includes("..") ? null : attempt(`lib/${bare}.rb`))
+    // 3. the LOAD-PATH-ROOTED spellings, ONLY when the written path does not climb
+    //    (`!bare.includes("..") `) — a climbing path already names its target relative to the
+    //    file and candidate 1 has answered it one way or the other.
+    //
+    // ⇒ THE ROOT LIST IS A CONVENTION AND IS DECLARED AS ONE (ruby lane, 2026-11-29). `require 'x'`
+    // resolves against `$LOAD_PATH`, and the roots below are the ones a ruby project puts there:
+    // rubygems adds `lib` and `ext`, RSpec adds `spec`, minitest/rake add `test` and `lib`, Rails adds
+    // `app`. MEASURED before they were here: `require 'spec_helper'` — 240 rows on the admitted
+    // population, the single largest unresolved `imports` target — carried NO claim although
+    // `spec/spec_helper.rb` sits in the same repository, because the guard only looked beside the
+    // requiring file and at the project root. Each root is a CANDIDATE, so a root with no file
+    // contributes nothing (no claim, no edge change) and the guard still demands existence, an
+    // admitted extension, no project escape and the 1 MB admission cap — which is what keeps the
+    // convention from becoming a guess.
+    const first = attempt(bare) ?? attempt(`${bare}.rb`)
+    if (first !== null || bare.includes("..")) return first
+    for (const root of RUBY_LOAD_PATH_ROOTS) {
+      const claimed = attempt(`${root}/${bare}.rb`)
+      if (claimed !== null) return claimed
+    }
+    return null
   }
 
   // ========================================================================
@@ -3803,6 +4092,42 @@ private rubyNameFromLiteral(node: Node): string | undefined {
   }
 
   /**
+   * The `languageNamespace` citation for a require path the INTERPRETER's distribution
+   * provides, or `{}` for anything else (a gem, a project-relative name, a path that
+   * climbs).
+   *
+   * The target is spelled exactly as the source wrote it, so the citation's root matches
+   * the target's own root; `strict-absent` keeps the arbiter from using it where the run
+   * declares something under the same name.
+   */
+  private stdlibRequireClaim(written: string): Record<string, unknown> {
+    const name = written.trim()
+    if (name.length === 0 || name.includes("..") || name.startsWith("/")) return {}
+    const bare = name.replace(/\.rb$/, "")
+    if (!RUBY_STDLIB_REQUIRES.has(bare)) return {}
+    return { languageNamespace: [name, "stdlib"], languageNamespacePolicy: "strict-absent" }
+  }
+
+  /**
+   * A written type path as an edge TARGET: leading `::` removed, whitespace removed
+   * (`A :: B` → `A::B`), nothing else changed.
+   *
+   * It exists because a type name on an edge has to be the name the LINE carries (the M59 line
+   * oracle's rule) and because a ruby class publishes `qualifiedName = <scope>::<name>`, so the
+   * path is the spelling the store can answer exactly. A bare base is returned unchanged.
+   */
+  private rubyWrittenTypePath(written: string): string {
+    let out = ""
+    const text = written.trim()
+    for (let i = 0; i < text.length; i++) {
+      const ch = text[i]!
+      if (ch === " " || ch === "\t" || ch === "\n" || ch === "\r") continue
+      out += ch
+    }
+    return out.replace(/^::/, "")
+  }
+
+  /**
    * The `languageNamespace` citation for a constructed CORE or STANDARD LIBRARY class, or
    * `{}` when the name is neither (or is a project-shaped path, which no closed list can
    * certify).
@@ -3822,6 +4147,87 @@ private rubyNameFromLiteral(node: Node): string | undefined {
       : RUBY_STDLIB_CLASSES.has(name) ? "stdlib" : null
     if (namespace === null) return {}
     return { languageNamespace: [name, namespace], languageNamespacePolicy: "strict-absent" }
+  }
+
+  /**
+   * DECLARE AN INSTANCE VARIABLE AS A MEMBER of its class (ruby lane, 2026-11-29).
+   *
+   * 👤 WHY THIS EXISTS, MEASURED: `uses` was the lane's worst label by construction — 4,760
+   * edges, **14 resolved and 4,746 unresolved**, every one an instance-variable read. The
+   * reason was structural rather than hard: an ivar IS a member of exactly one class, and the
+   * class is the file's own lexical scope, but the analyzer published no symbol for it, so no
+   * key space could hold the target and no consumer could answer "what owns @app".
+   *
+   * 👤 THE DECLARATION SITE IS THE FIRST ASSIGNMENT in the file (`@app = …`), which is where
+   * ruby itself says the member comes into being; a read-only ivar — one a framework DSL sets -
+   * gets NO symbol and its `uses` row stays an honest gap. That asymmetry is the rule, not an
+   * accident: publishing a symbol at a READ site would put a declaration where the source has
+   * none, and this lane does not invent declaration sites.
+   *
+   * 👤 DEDUPE IS BY (owner, name): `@app = nil` in two methods of one class is ONE member. The
+   * scan is linear over this file's symbols and runs once per distinct ivar site, so the cost
+   * is bounded by the file's own declaration list rather than by the corpus.
+   */
+  /**
+   * IS `self` SOMETHING OTHER THAN THIS CLASS AT `node`? — a `def obj.name` whose object is not the
+   * literal `self` (`def @app.called`, `def Foo.bar`).
+   *
+   * ⇒ RUBY'S OWN RULE, AND THE REASON THIS EXISTS. Inside `def @app.method_missing`, `@called` is
+   * **`@app`'s** instance variable — not the enclosing class's. The lane published it under the
+   * enclosing class (`TestRakeTopLevelFunctions.@called`, ruby/rake
+   * `test/test_rake_top_level_functions.rb:16`) and the differential's truth, which models the scope
+   * correctly, reported it as the run's only MISSING row. The same reading applies to a `uses` row:
+   * the READ names an ivar of an object whose type the file does not write, so the honest output is
+   * NOTHING rather than the enclosing class — this lane's standing rule is an honest gap over a
+   * confident wrong owner.
+   *
+   * `def self.x` is NOT foreign: `self` is the class object, so `@x` there is the class's own
+   * class-level instance variable and `Owner.@x` is the right spelling.
+   */
+  private rubySelfIsForeignObject(node: Node | null | undefined): boolean {
+    let cur: any = node?.parent ?? null
+    let prev: any = node ?? null
+    let guard = 0
+    while (cur && guard++ < 400) {
+      const t = String(cur.type ?? "")
+      if (t === "singleton_method") {
+        const obj = cur.childForFieldName?.("object") ?? cur.namedChild?.(0) ?? null
+        // RECEIVER POSITION IS THE OUTER SCOPE: in `def @cfg.memo`, the `@cfg` in the def's OWN
+        // object slot is evaluated where the `def` is written — the enclosing class — so it is not
+        // foreign (ruby/second-review's RB-K row pins exactly this). Only a node reached through
+        // the BODY belongs to the object the def names.
+        if (obj !== null && prev !== null && obj.id === prev.id) return false
+        const txt = obj ? String(obj.text ?? "").trim() : ""
+        return txt.length > 0 && txt !== "self"
+      }
+      if (t === "method" || t === "class" || t === "module" || t === "program") return false
+      prev = cur
+      cur = cur.parent ?? null
+    }
+    return false
+  }
+
+  private declareInstanceVariable(
+    name: string,
+    owner: string | undefined,
+    node: Node,
+    symbols: ASTEngine.UniversalSymbol[],
+  ): void {
+    if (name.length < 2 || name.charCodeAt(0) !== 64 /* @ */) return
+    // A foreign object's variable is not this class's member (`def @app.x; @called = 1`).
+    if (this.rubySelfIsForeignObject(node)) return
+    if (name.startsWith("@@")) return
+    for (const s of symbols) {
+      if (s.kind === ASTEngine.SymbolKind.Property && s.name === name && s.ownerName === owner) return
+    }
+    symbols.push({
+      name,
+      kind: ASTEngine.SymbolKind.Property,
+      range: this.nodeToRange(node),
+      ownerName: owner,
+      visibility: "private" as any,
+      metadata: { instanceVariable: true },
+    })
   }
 
   /**

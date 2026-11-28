@@ -21,9 +21,9 @@
     {
       "type": "extends",
       "from": "Namespaced",
-      "target": "DefaultJob",
+      "target": "BenchmarkDriver::DefaultJob",
       "meta.definedBy": "Class.new",
-      "comment": "THE NAMESPACED BASE: `Class.new(BenchmarkDriver::DefaultJob)` publishes the target as the LEAF `DefaultJob` — the last segment of the path — because that is the name a declaration in this project can bind. The spelling is pinned so a mutant that publishes the whole path (`BenchmarkDriver::DefaultJob`) fails here: the relationship is the same, only the SPELLING changed, and that is exactly the defect class L-2026-10-21-07 names."
+      "comment": "THE NAMESPACED BASE (REVERSED 2026-11-29): the target is the path as the source writes it and as ruby resolves it. This fixture used to pin the LEAF (`DefaultJob`) on the argument that a whole path is not a name a declaration can bind — true while classes published no `qualifiedName`; now a class publishes its full path, so the path IS the key that binds, and the leaf is the spelling that is ambiguous. A mutant publishing the path with a dropped qualifier now fails here instead."
     },
     {
       "type": "extends",

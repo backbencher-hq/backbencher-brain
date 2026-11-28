@@ -44,7 +44,7 @@ import { tmpdir } from "node:os"
 import { execFileSync } from "node:child_process"
 import * as path from "node:path"
 import { ASTEngine } from "../../../../src/ast/engine"
-import { RUBY_CORE_CLASSES, RUBY_STDLIB_CLASSES } from "../../../../src/ast/real-ruby-analyzer"
+import { RUBY_CORE_CLASSES, RUBY_STDLIB_CLASSES, RUBY_STDLIB_REQUIRES } from "../../../../src/ast/real-ruby-analyzer"
 
 const failures: string[] = []
 const counts = { fileClaim: 0, memberIdentity: 0, superTypes: 0, coreClaim: 0, decoysChecked: 0 }
@@ -190,6 +190,241 @@ writeFileSync(
 }
 
 // ────────────────────────────────────────────────────────────────────────────────────────────────
+// ──────────────────────────────────────────────────────────────────────────────────────────
+// PROJECT C — IVAR IDENTITY, SCOPED IDENTITIES, THE LEXICAL RETARGET, AND THE STDLIB CITATION.
+// ──────────────────────────────────────────────────────────────────────────────────────────
+const rootC = mkdtempSync(path.join(tmpdir(), "rb-claim-c"))
+writeFileSync(
+  path.join(rootC, "shapes.rb"),
+  [
+    "require \"json\"",                       // a standard-library name -> cited
+    "require \"rspec/core\"",                  // DECOY: a gem -> never cited
+    "require \"no_such_stdlib_module\"",        // DECOY: outside the closed list
+    "module Shop",
+    "  class Base",
+    "  end",
+    "  class Item < Base",                      // lexically retargeted to Shop::Base
+    "    def tag",
+    "      @label",                             // read-only: NO symbol
+    "    end",
+    "    def init",
+    "      @count = 0",                        // declared: a member
+    "    end",
+    "  end",
+    "end",
+    "class Outside < Shop::Item",               // already scoped: untouched
+    "end",
+    "",
+  ].join("\n"),
+)
+{
+  const res = await parse(path.join(rootC, "shapes.rb"), rootC)
+  const symbols: any[] = res.symbols ?? []
+  const rels: any[] = res.relationships ?? []
+
+  // C5 — IVAR IDENTITY, re-derived: an ivar symbol must correspond to a WRITE of that name in the
+  // tree, and a read-only ivar must have no symbol. The census finds the writes itself.
+  const assigned = new Set<string>()
+  {
+    const parser = await (ASTEngine as any).getParser("ruby")
+    const tree = parser.parse(readFileSync(path.join(rootC, "shapes.rb"), "utf8"))
+    const stack = [tree.rootNode]
+    while (stack.length > 0) {
+      const n: any = stack.pop()
+      const t = n.type
+      if (t === "assignment" || t === "operator_assignment") {
+        const left = n.childForFieldName("left")
+        if (left?.type === "instance_variable") assigned.add(String(left.text))
+        if (left?.type === "left_assignment_list") {
+          for (let i = 0; i < left.namedChildCount; i++) {
+            if (left.namedChild(i)?.type === "instance_variable") assigned.add(String(left.namedChild(i).text))
+          }
+        }
+      }
+      for (let i = n.namedChildCount - 1; i >= 0; i--) stack.push(n.namedChild(i))
+    }
+    tree.delete?.()
+  }
+  const ivarSymbols = symbols.filter((s: any) => s.kind === "property" && String(s.name).startsWith("@"))
+  if (ivarSymbols.length === 0) failures.push("C5: no ivar member symbol was published — the census measured nothing")
+  for (const s of ivarSymbols) {
+    if (!assigned.has(String(s.name))) failures.push(`C5: ivar symbol ${s.name} has no assignment in the tree (a symbol at a READ site)`)
+    if (String(s.qualifiedName ?? "") !== `${s.ownerName}.${s.name}`) failures.push(`C5: ivar ${s.name} published qualifiedName ${JSON.stringify(s.qualifiedName)}`)
+    counts.memberIdentity++
+  }
+  counts.decoysChecked++
+  if (ivarSymbols.some((s: any) => String(s.name) === "@label")) {
+    failures.push("C5: a READ-ONLY ivar got a symbol — the declaration site is the assignment, and there is none")
+  }
+  // Every READ of a declared ivar must be spelled Owner.@x (the key the symbol answers to).
+  for (const r of rels) {
+    if (r.type !== "uses" || !String(r.target ?? "").endsWith("@count")) continue
+    counts.memberIdentity++
+    if (String(r.target) !== "Item.@count") failures.push(`C5: ivar read published ${JSON.stringify(r.target)}, expected Item.@count`)
+  }
+
+  // C6 — SCOPED IDENTITY, re-derived from the source's own nesting: `class Item` inside
+  // `module Shop` is `Shop::Item`.
+  const scoped = symbols.filter((s: any) => (s.kind === "class" || s.kind === "module") && s.ownerName)
+  if (scoped.length === 0) failures.push("C6: no scoped class symbol — the census measured nothing")
+  for (const s of scoped) {
+    const want = `${s.ownerName}::${s.name}`
+    if (String(s.qualifiedName ?? "") !== want) failures.push(`C6: ${s.name} published qualifiedName ${JSON.stringify(s.qualifiedName)}, expected ${want}`)
+    else counts.superTypes++
+  }
+
+  // C7 — THE LEXICAL RETARGET, re-derived: an edge that claims it must name a base the file
+  // declares IN THE DECLARING CLASS'S OWN SCOPE.
+  const extendsRows = rels.filter((r: any) => r.type === "extends")
+  const retargeted = extendsRows.filter((r: any) => r.metadata?.retargetedBy === "lexical-scope")
+  if (retargeted.length === 0) failures.push("C7: no lexical retarget fired — the census measured nothing")
+  for (const r of retargeted) {
+    const leaf = String(r.target).slice(String(r.target).lastIndexOf("::") + 2)
+    const owner = String(r.target).slice(0, String(r.target).lastIndexOf("::"))
+    if (!symbols.some((s: any) => s.name === leaf && s.ownerName === owner.split("::").pop())) {
+      failures.push(`C7: retargeted ${r.source} -> ${r.target} names a class this file does not declare in that scope`)
+    } else counts.fileClaim++
+  }
+  counts.decoysChecked++
+  const outside = extendsRows.find((r: any) => r.source === "Outside")
+  if (!outside) failures.push("C7: the `Outside < Shop::Item` control is missing")
+  else if (outside.metadata?.retargetedBy !== undefined) failures.push("C7: a base already spelled with its scope was retargeted")
+  else if (String(outside.target) !== "Shop::Item") failures.push(`C7: the written scoped base read ${JSON.stringify(outside.target)}`)
+
+  // C8 — THE STDLIB CITATION, with its two decoys.
+  const importRows = rels.filter((r: any) => r.type === "imports")
+  const cited = importRows.filter((r: any) => Array.isArray(r.metadata?.languageNamespace))
+  if (cited.length === 0) failures.push("C8: no require citation fired — the census measured nothing")
+  for (const r of cited) {
+    if (!RUBY_STDLIB_REQUIRES.has(String(r.target))) failures.push(`C8: cited ${JSON.stringify(r.target)}, which is not in the stdlib require list`)
+    if (r.metadata?.languageNamespacePolicy !== "strict-absent") failures.push(`C8: ${r.target} cited without strict-absent`)
+    else counts.coreClaim++
+  }
+  for (const decoy of ["rspec/core", "no_such_stdlib_module"]) {
+    counts.decoysChecked++
+    if (cited.some((r: any) => String(r.target) === decoy)) failures.push(`C8: a decoy carried a stdlib citation: ${decoy}`)
+  }
+}
+
+// ──────────────────────────────────────────────────────────────────────────────────────────
+// PROJECT D — MEMBER-LEVEL LANGUAGE CLAIMS AND THE BARE-CALL OWNER.
+// ──────────────────────────────────────────────────────────────────────────────────────────
+const rootD = mkdtempSync(path.join(tmpdir(), "rb-claim-d"))
+writeFileSync(
+  path.join(rootD, "claims.rb"),
+  [
+    "class Helper",
+    "  def self.parse(t)",
+    "    t",
+    "  end",
+    "end",
+    "class MyError < StandardError",
+    "  def to_s",
+    "    helper",                                  // bare call proved in ITS class
+    "    absent_name",                            // DECOY: declared nowhere
+    "    sibling_helper",                         // DECOY: declared in a SIBLING class
+    "  end",
+    "  def helper",
+    "    1",
+    "  end",
+    "end",
+    "class Sibling",
+    "  def sibling_helper",
+    "    2",
+    "  end",
+    "end",
+    "class Gembound < Vendor::Client",
+    "  def call",
+    "    super",
+    "  end",
+    "end",
+    "def touch(p)",
+    "  File.expand_path(p)",                   // cited: File is RUBY_CORE_CLASSES
+    "  Time.now",                              // cited
+    "  Helper.parse(p)",                      // DECOY: project class
+    "  Vendor::Client.call",                   // DECOY: a gem path
+    "  p.size",                                // no constant receiver at all
+    "end",
+    "",
+  ].join("\n"),
+)
+{
+  const res = await parse(path.join(rootD, "claims.rb"), rootD)
+  const symbols: any[] = res.symbols ?? []
+  const rels: any[] = res.relationships ?? []
+  const calls = rels.filter((r: any) => r.type === "calls")
+  const overrides = rels.filter((r: any) => r.type === "overrides")
+
+  // C9 — THE MEMBER-LEVEL CITATION, re-derived: the OWNER must be in one of the two closed sets, and
+  // the row must carry `strict-absent`. The three decoys must stay silent.
+  const citedCalls = calls.filter((r: any) => Array.isArray(r.metadata?.languageNamespace))
+  if (citedCalls.length === 0) failures.push("C9: no member-level citation fired — the census measured nothing")
+  for (const r of citedCalls) {
+    const owner = String(r.metadata?.owner ?? "")
+    if (!RUBY_CORE_CLASSES.has(owner) && !RUBY_STDLIB_CLASSES.has(owner)) {
+      failures.push(`C9: cited ${r.target} with owner ${owner}, which is in neither closed set`)
+    }
+    if (r.metadata?.languageNamespacePolicy !== "strict-absent") failures.push(`C9: ${r.target} cited without strict-absent`)
+    else counts.coreClaim++
+  }
+  for (const [decoy, why] of [
+    ["parse", "a PROJECT class"],
+    ["call", "a GEM path"],
+    ["size", "a variable receiver"],
+  ] as const) {
+    counts.decoysChecked++
+    if (citedCalls.some((r: any) => String(r.target) === decoy)) failures.push(`C9: a decoy carried a citation: ${decoy} (${why})`)
+  }
+
+  // C10 — THE OVERRIDE CLAIM: a citation and a declared cause can never co-exist on one row (the
+  // arbiter refuses that pairing outright), and a language base cannot ALSO be beyond the run's reach.
+  for (const r of overrides) {
+    const md: any = r.metadata ?? {}
+    const cited = Array.isArray(md.languageNamespace)
+    if (cited && md.baseBeyondRunScope !== undefined) failures.push(`C10: ${r.source} -> ${r.target} carries a citation AND a cause`)
+    if (cited) {
+      const base = String(md.languageNamespace[1] ?? "")
+      if (!RUBY_CORE_CLASSES.has(base) && !RUBY_STDLIB_CLASSES.has(base)) failures.push(`C10: ${r.target} cites a base in neither closed set: ${base}`)
+      else counts.coreClaim++
+    }
+    // The cause must name the TARGET's owner, which is the arbiter's property 3.
+    if (md.baseBeyondRunScope !== undefined) {
+      const tgtOwner = String(r.target).includes(".") ? String(r.target).slice(0, String(r.target).lastIndexOf(".")) : String(r.target)
+      if (String(md.baseBeyondRunScope) !== tgtOwner) failures.push(`C10: ${r.source} -> ${r.target} declares cause ${md.baseBeyondRunScope}, not the target's owner`)
+      else counts.fileClaim++
+    }
+  }
+  counts.decoysChecked++
+  const gemOverride = overrides.find((r: any) => String(r.source) === "Gembound.call")
+  if (!gemOverride) failures.push("C10: the gem-base override is missing — the census measured nothing")
+  else if (Array.isArray(gemOverride.metadata?.languageNamespace)) failures.push("C10: a GEM base carried a language citation")
+  else if (gemOverride.metadata?.baseBeyondRunScope !== "Client") failures.push("C10: a QUALIFIED gem base declared no cause (the pre-fix silent row)")
+
+  // C11 — THE BARE-CALL OWNER, re-derived from the tree: an owner may be attached ONLY where the
+  // enclosing class declares that method name in THIS file. The census walks the symbols itself.
+  const membersByOwner = new Map<string, Set<string>>()
+  for (const s of symbols) {
+    if (s.kind !== "method" && s.kind !== "function") continue
+    const own = String(s.ownerName ?? "")
+    if (own.length === 0) continue
+    const set = membersByOwner.get(own) ?? new Set<string>()
+    set.add(String(s.name))
+    membersByOwner.set(own, set)
+  }
+  const selfOwned = calls.filter((r: any) => r.metadata?.ownerEvidence === "lexical-self")
+  if (selfOwned.length === 0) failures.push("C11: no bare-call owner was proved — the census measured nothing")
+  for (const r of selfOwned) {
+    const own = String(r.metadata?.owner ?? "")
+    if (!membersByOwner.get(own)?.has(String(r.target))) {
+      failures.push(`C11: ${r.source} -> ${r.target} claims owner ${own}, which does not declare it in this file`)
+    } else counts.memberIdentity++
+  }
+  for (const decoy of ["absent_name", "sibling_helper"]) {
+    counts.decoysChecked++
+    if (selfOwned.some((r: any) => String(r.target) === decoy)) failures.push(`C11: a decoy got a proved owner: ${decoy}`)
+  }
+}
+
 // C4 — THE CORPUS ARM: every published file claim names a file that is really there.
 // ────────────────────────────────────────────────────────────────────────────────────────────────
 const CORPUS = process.env.BB_CORPUS_ROOT ?? path.join(path.resolve((import.meta as any).dirname ?? ".", "../../../../.."), "bb_tests/repositories")

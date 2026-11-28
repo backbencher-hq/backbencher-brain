@@ -307,12 +307,76 @@ function constantPath(n: Node | null): string | null {
 }
 
 /** The last `::` segment of a constant path. Character scan, no regex. */
+/**
+ * A written type path as an edge TARGET: whitespace removed (`A :: B` -> `A::B`), leading `::`
+ * removed, nothing else changed. The analyzer has one copy of this rule (`rubyWrittenTypePath`);
+ * this is the oracle's, kept identical on purpose — two derivations that spell a target
+ * differently manufacture MISSING and unexplained rows at the same time.
+ */
+function writtenTypePath(written: string): string {
+  return written.replace(/\s+/g, "").replace(/^::/, "")
+}
+
 function leafName(path: string): string {
   let start = 0
   for (let i = 0; i + 1 < path.length; i++) {
     if (path.charAt(i) === ":" && path.charAt(i + 1) === ":") { start = i + 2; i++ }
   }
   return path.slice(start)
+}
+
+/**
+ * THE CLASS A NODE SITS INSIDE, by walking the tree's own parent links.
+ *
+ * The oracle's walk frame resets `cls` to `undefined` inside a method body (`a method body's frame
+ * has no class` — correct for the edges that mean "a member of the class"), but a DECLARATION inside
+ * a method — `@ivar = …`, `X = 1` — is still a member of the enclosing class, which is what the
+ * analyzer publishes (`declareInstanceVariable`). This helper gives the oracle that fact without
+ * widening the frame model: the parent chain is the same evidence the analyzer walks.
+ */
+function enclosingClassLeaf(nd: Node | null): string | undefined {
+  let cur: Node | null = nd
+  let guard = 0
+  while (cur !== null && guard++ < 500) {
+    if (cur.type === "class" || cur.type === "module") {
+      const nameNode = cur.childForFieldName("name")
+      const text = nameNode ? nameNode.text.trim() : ""
+      return text.length > 0 ? leafName(text) : undefined
+    }
+    cur = (cur as any).parent ?? null
+  }
+  return undefined
+}
+
+/**
+ * DOES `self` DENOTE SOMETHING OTHER THAN THE ENCLOSING CLASS AT THIS NODE? — a `def obj.name` whose
+ * object is not the literal `self` (`def @app.called`).
+ *
+ * Ruby's own rule: inside `def @app.method_missing`, `@called` is `@app`'s instance variable, NOT the
+ * enclosing class's. The analyzer published it under the class and this oracle reported the row as
+ * the run's only MISSING entry (rake `test/test_rake_top_level_functions.rb`); BOTH sides now refuse
+ * it, because the object's type is not written anywhere in the file — an honest gap, not an owner.
+ * `def self.x` is not foreign: there `self` IS the class object.
+ */
+function selfIsForeignObject(nd: Node | null): boolean {
+  let cur: Node | null = nd?.parent ?? null
+  let prev: Node | null = nd ?? null
+  let guard = 0
+  while (cur !== null && guard++ < 400) {
+    const t = cur.type
+    if (t === "singleton_method") {
+      const obj = cur.childForFieldName("object") ?? cur.namedChild(0) ?? null
+      // RECEIVER POSITION IS THE OUTER SCOPE (`def @cfg.memo` evaluates `@cfg` where the def is
+      // written) — only a node reached through the BODY is the object's own variable.
+      if (obj !== null && prev !== null && obj.id === prev.id) return false
+      const txt = obj ? obj.text.trim() : ""
+      return txt.length > 0 && txt !== "self"
+    }
+    if (t === "method" || t === "class" || t === "module" || t === "program") return false
+    prev = cur
+    cur = (cur as any).parent ?? null
+  }
+  return false
 }
 
 /** The node types that open a binding scope. */
@@ -396,6 +460,14 @@ interface Frame {
   scopes: number[]
   /** The owner a `contains` edge would name, when it is NAMABLE. */
   cls: string | undefined
+  /**
+   * THE SCOPE CHAIN AS THE FILE SPELLS IT (`GraphQL::Schema`), where `cls` holds the LEAF
+   * (`Schema`). The analyzer carries the same field (`scopePath` in its walk frame) and uses it
+   * for a class symbol's `qualifiedName`; this oracle needs it to mirror the LEXICAL RETARGET of
+   * a base (`class Object < Member` inside `module GraphQL::Schema` names
+   * `GraphQL::Schema::Member` when the file declares it there).
+   */
+  scopePath?: string | undefined
   /** The enclosing method's name, for `from` on some edges. */
   methodId: string | undefined
   /** What `self` denotes here — the oracle's own scope model. */
@@ -578,7 +650,7 @@ export function deriveRubyEdges(root: Node, decisions?: RubyMixinDecision[], fil
     edges.push(from === undefined ? { label, target, line } : { label, target, from, line })
   }
 
-  const stack: Frame[] = [{ n: root, parent: null, suppress: undefined, inBody: false, scopes: [], cls: undefined, methodId: undefined, selfType: "top" }]
+  const stack: Frame[] = [{ n: root, parent: null, suppress: undefined, inBody: false, scopes: [], cls: undefined, methodId: undefined, selfType: "top", scopePath: undefined }]
 
   while (stack.length > 0) {
     const f = stack.pop()!
@@ -678,7 +750,13 @@ export function deriveRubyEdges(root: Node, decisions?: RubyMixinDecision[], fil
       // the error - which is why 4,967 inheritance edges stayed unexplained across two
       // rounds. A probe that reads a field the payload does not use reports absence,
       // not absence in the payload.
-      if (superName) push("extends", leafName(superName), line, clsName)
+      // THE BASE IS SPELLED AS THE SOURCE WRITES IT (ruby lane, 2026-11-29) — a scoped base keeps
+      // its path (`GraphQL::Schema::Member`), a bare one is already its leaf. The analyzer emits the
+      // same spelling, and the class publishes `qualifiedName = <scope>::<name>`, so the store's
+      // exact match answers what the bare leaf (one of several same-named declarations) could not.
+      // One rule, both sides — the leaf spelling here would manufacture MISSING rows for every
+      // qualified base.
+      if (superName) push("extends", writtenTypePath(superName), line, clsName)
 
       for (let i = n.namedChildCount - 1; i >= 0; i--) {
         const c = n.namedChild(i)
@@ -690,6 +768,9 @@ export function deriveRubyEdges(root: Node, decisions?: RubyMixinDecision[], fil
           suppress: f.suppress, inBody: false,
           scopes: isSuper ? f.scopes : [...f.scopes, n.id],
           cls: isSuper ? f.cls : clsName,
+          scopePath: isSuper
+            ? f.scopePath
+            : `${f.scopePath !== undefined && f.scopePath.length > 0 ? `${f.scopePath}::` : ""}${(nameNode ? nameNode.text : "").replace(/^::/, "")}`,
           methodId: f.methodId,
           // A base expression is evaluated in the OUTER scope - `class C < B` runs
           // `B` where the class does not yet exist - so the superclass clause keeps
@@ -873,6 +954,40 @@ export function deriveRubyEdges(root: Node, decisions?: RubyMixinDecision[], fil
       const methodName = right !== null ? (right as any).childForFieldName?.("method")?.text : undefined
       const recv = right !== null ? constantPath((right as any).childForFieldName?.("receiver")) : null
 
+      // A DECLARATION INSIDE A METHOD STILL BELONGS TO THE CLASS, and it is emitted HERE — before
+      // the factory branch below, which `continue`s and would swallow it. That ordering is the
+      // whole defect this rule had on its first attempt: `@tm = Rake::TestCase::TaskManager.new`
+      // is a `new` on the right, so the factory branch took the node and the member never got a
+      // `contains` edge (measured: 14 unexplained `contains` rows on a 60-file rake slice, all of
+      // this shape). `f.cls` is undefined inside a method body BY DESIGN (a member edge's owner is
+      // the class, and the frame model says so), so the owner comes from the tree's parent chain.
+      const declOwner = f.cls ?? enclosingClassLeaf(n)
+      // A FOREIGN SINGLETON RECEIVER'S IVARS ARE NOT THIS CLASS'S MEMBERS (`def @app.x`) — see
+      // `selfIsForeignObject`; the analyzer refuses the same nodes, one rule on both sides.
+      const declRefused = selfIsForeignObject(n)
+      if (left !== null && left.type === "constant" && declOwner !== undefined) {
+        push("contains", left.text, line, declOwner)
+      }
+      // AN INSTANCE VARIABLE ASSIGNED ANYWHERE UNDER A NAMED CLASS IS THAT CLASS'S MEMBER
+      // (ruby lane, 2026-11-29). The analyzer publishes an ivar symbol at its first assignment
+      // (`declareInstanceVariable`) and membership follows from it; without this mirror the ivar
+      // `contains` rows read as unexplained analyzer edges. A read-only ivar gets no symbol and no
+      // edge on EITHER side — the declaration site is the assignment, and no rule invents one.
+      if (left !== null && left.type === "instance_variable" && declOwner !== undefined && !declRefused) {
+        const ivar = left.text
+        if (!ivar.startsWith("@@")) push("contains", ivar, line, declOwner)
+      }
+      // THE MULTIPLE FORM: `@a, @b = 1, 2` puts the targets under a `left_assignment_list`, never
+      // under the `assignment` itself (the same tree shape that defeated the READ/WRITE split once
+      // already — see `isRubyInstanceVariableWrite`).
+      if (left !== null && left.type === "left_assignment_list" && declOwner !== undefined && !declRefused) {
+        for (let i = 0; i < left.namedChildCount; i++) {
+          const t = left.namedChild(i)
+          if (!t || t.type !== "instance_variable" || t.text.startsWith("@@")) continue
+          push("contains", t.text, line, declOwner)
+        }
+      }
+
       if (rightIsCall && methodName === "new" && left !== null && left.type === "constant") {
         // NAMABLE OWNER: a constant on the left names the anonymous class, so
         // members of its block belong to it.
@@ -906,7 +1021,7 @@ export function deriveRubyEdges(root: Node, decisions?: RubyMixinDecision[], fil
           const args = right ? right.childForFieldName("arguments") : null
           const first = args && args.namedChildCount > 0 ? args.namedChild(0) : null
           const basePath = constantPath(first)
-          if (basePath && basePath.indexOf("(") < 0) push("extends", leafName(basePath), line, left.text)
+          if (basePath && basePath.indexOf("(") < 0) push("extends", writtenTypePath(basePath), line, left.text)
         }
         // A constant bound to a factory IS a member of the enclosing scope.
         // PROBED across all four factories: `E = Class.new`, `E = Struct.new(:a)`,
@@ -995,9 +1110,6 @@ export function deriveRubyEdges(root: Node, decisions?: RubyMixinDecision[], fil
       // published nothing - a rule that existed, carried an explanatory comment, and
       // never executed. The same shape as §38's endless-def comment: prose describing
       // behaviour the adjacent code does not have.
-      if (left !== null && left.type === "constant" && f.cls !== undefined) {
-        push("contains", left.text, line, f.cls)
-      }
       void recv
       void methodName
       for (let i = n.namedChildCount - 1; i >= 0; i--) {
@@ -1010,6 +1122,15 @@ export function deriveRubyEdges(root: Node, decisions?: RubyMixinDecision[], fil
     if (t === "operator_assignment") {
       const left = n.childForFieldName("left")
       const right = n.childForFieldName("right")
+      // `@x ||= v` and `@x += v` DECLARE the member just as `@x = v` does — the family gates the
+      // READ (`uses`) for a compound LHS (SCD1) but the write still happens, and the analyzer
+      // declares the ivar from the node. Mirrored here for the same reason as the plain form.
+      if (left !== null && left.type === "instance_variable" && !selfIsForeignObject(n)) {
+        const owner = f.cls ?? enclosingClassLeaf(n)
+        if (owner !== undefined && !left.text.startsWith("@@")) {
+          push("contains", left.text, n.startPosition.row + 1, owner)
+        }
+      }
       for (let i = n.namedChildCount - 1; i >= 0; i--) {
         const c = n.namedChild(i)
         if (!c) continue
@@ -1496,7 +1617,7 @@ export function deriveRubyEdges(root: Node, decisions?: RubyMixinDecision[], fil
       // — **⇒ THAT COMMENT WAS RIGHT ABOUT THE INTENT AND FALSE ABOUT THE EFFECT**, which is the
       // fleet's own recurring defect: a comment stating a fact the code does not bear out. The
       // parity is now REAL, and it is real on the ORACLE's side, which is where it was missing.
-      if (!isWrite && !inMultiWrite) push("uses", n.text, line, callSource)
+      if (!isWrite && !inMultiWrite && !selfIsForeignObject(n)) push("uses", n.text, line, callSource)
       void isReceiver
       continue
     }
@@ -1576,6 +1697,34 @@ export function deriveRubyEdges(root: Node, decisions?: RubyMixinDecision[], fil
     for (const entry of own) {
       const m = entry.slice(entry.indexOf("\0") + 1)
       edges.push({ label: "overrides", from: `${cls}.${m}`, target: `${leaf}.${m}`, line: 0, targetUnverified: true })
+    }
+  }
+
+  // ------------------------------------------------- LEXICAL RETARGET (2026-11-29)
+  // `class Object < Member` inside `module GraphQL::Schema` names `GraphQL::Schema::Member` — ruby's
+  // own constant lookup prefers the lexical scope — and the file PROVES it here when it declares the
+  // name in that same scope. The analyzer re-spells `extends`, `instantiates` and `mixes_in` targets
+  // on exactly that proof; this mirrors it, because a truth that kept the bare leaf would report every
+  // such row as an unexplained analyzer edge AND a missing truth row at once.
+  {
+    const fq = new Map<string, string>()   // `${scope}\0${name}` -> full path
+    const scopeOf = new Map<string, string>() // class leaf -> its scope
+    for (const [name, scopes] of namespaces) {
+      if (scopes.size !== 1) continue
+      const scope = [...scopes][0]!
+      scopeOf.set(name, scope)
+      fq.set(`${scope}\0${name}`, scope.length > 0 ? `${scope}::${name}` : name)
+    }
+    if (fq.size > 0) {
+      for (const e of edges) {
+        if (e.label !== "extends" && e.label !== "instantiates" && e.label !== "mixes_in") continue
+        const tgt = e.target
+        if (tgt.length === 0 || tgt.includes("::")) continue
+        const declaringScope = scopeOf.get(e.from ?? "")
+        if (declaringScope === undefined) continue
+        const full = fq.get(`${declaringScope}\0${tgt}`)
+        if (full !== undefined && full !== tgt) e.target = full
+      }
     }
   }
 
