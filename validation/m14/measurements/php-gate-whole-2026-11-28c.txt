@@ -1,0 +1,276 @@
+[INFO] [16:30:27] [ast-engine] tree-sitter core initialized {"wasmFile":"/tmp/bb-ts-core.wasm"}
+[INFO] [16:30:27] [ast-engine] language grammar allocated {"language":"php"}
+[INFO] [16:30:27] [ast-engine] language parser loaded {"language":"php","wasmPath":"/tmp/bb-wasm_tree-sitter-php_tree-sitter-php.wasm_310519_34rbfh2s5"}
+[INFO] [16:31:29] [ast-engine] language parser loaded {"language":"php","wasmPath":"/tmp/bb-wasm_tree-sitter-php_tree-sitter-php.wasm_310519_35jmlwqo0"}
+[INFO] [16:32:29] [ast-engine] language parser loaded {"language":"php","wasmPath":"/tmp/bb-wasm_tree-sitter-php_tree-sitter-php.wasm_310519_36b332b5u"}
+[INFO] [16:33:59] [ast-engine] language parser loaded {"language":"php","wasmPath":"/tmp/bb-wasm_tree-sitter-php_tree-sitter-php.wasm_310519_37givy4rv"}
+  … 2000/5094 parsed (0 failed, 0 degraded) 261s — MemoryUsage.php
+[INFO] [16:34:47] [ast-engine] language parser loaded {"language":"php","wasmPath":"/tmp/bb-wasm_tree-sitter-php_tree-sitter-php.wasm_310519_382v00prh"}
+[INFO] [16:35:15] [ast-engine] language parser loaded {"language":"php","wasmPath":"/tmp/bb-wasm_tree-sitter-php_tree-sitter-php.wasm_310519_38fd7occh"}
+[INFO] [16:35:44] [ast-engine] language parser loaded {"language":"php","wasmPath":"/tmp/bb-wasm_tree-sitter-php_tree-sitter-php.wasm_310519_38snsrvn6"}
+[INFO] [16:35:54] [ast-engine] language parser loaded {"language":"php","wasmPath":"/tmp/bb-wasm_tree-sitter-php_tree-sitter-php.wasm_310519_38xan4e5j"}
+  … 4000/5094 parsed (0 failed, 0 degraded) 346s — ErrorInSetUpTest.php
+[INFO] [16:36:13] [ast-engine] language parser loaded {"language":"php","wasmPath":"/tmp/bb-wasm_tree-sitter-php_tree-sitter-php.wasm_310519_3961d6ac5"}
+[INFO] [16:36:35] [ast-engine] language parser loaded {"language":"php","wasmPath":"/tmp/bb-wasm_tree-sitter-php_tree-sitter-php.wasm_310519_39g9m7s7o"}
+[INFO] [16:37:22] [ast-engine] language parser loaded {"language":"php","wasmPath":"/tmp/bb-wasm_tree-sitter-php_tree-sitter-php.wasm_310519_3a1n6s2sz"}
+  identity channel (qualified identity, reconcilePhpTypeTargets modelled): 8143 row(s) resolved by an identity that has exactly one declaration
+  owner channel (production rule, modelled): 94512 row(s) carried metadata.owner · resolved 57754 · declined 36758 (direct 52253 · noMember 26291 · inherited 5501 · ownerAmbiguous 5261 · ownerAbsent 2959 · kindAmbiguous 2097 · chainAmbiguous 150)
+  owner channel vs name model: 14380 row(s) the name count called ambiguous/unresolved and the channel resolves; 4123 row(s) the channel DECLINED whose name would have resolved — production holds those NULL (withdrawn binding)
+  qualified-name join: 0 row(s) resolved by the qualified-name join (the name model alone would not have resolved them) — slash branch: 0 of 201 row(s) asked · namespace branch: 0 of 0 row(s) asked (the namespace branch is STRUCTURALLY IMPOSSIBLE in this language: no file publishes a module-kind symbol, so no bare target can be qualified)
+  case fold (project key space): 0 row(s) moved from unresolved to a declaration whose spelling differs only in case (this language is not opt-in: the fold is inert)
+  module-qualified resolution: 0 row(s) retargeted from '<Module>.<name>' to the leaf, because the claimed module's file is the ONE file in the repo declaring that name
+  module channel: 0 row(s) resolved through it — the claimed module's file declares the name once, so the qualified spelling names that declaration even where the bare name is NOT unique project-wide
+  module channel refusals: 0 row(s) where the module's file declares the name NOWHERE (a re-export, an unpublished record selector, or a class-instance name) and 0 where it declares it more than once
+  implements class-like resolution: 0 row(s) resolved by the class-like rule (the key's CLASS declarations under the bare, then the parenthesised, spelling; a member of the same name is not a rival for an `implements` row)
+incoming gate — php
+corpus root: /home/ishaq2321/bb_tests/repositories (OVERRIDDEN by BB_CORPUS_ROOT — a DIFFERENT population from the default <corpus-root>/bb_tests/repositories; a rate measured here is not comparable with a rate measured there)
+population: 5094 parsed of 5094 sampled (corpus has 5094 .php files across 9 repos; stride sample)
+population: admitted extensions = .php (SOURCE: the CALLER'S ARGUMENT (an explicit set — deliberate, and the table's set is printed beside it)) (the ROUTER'S ONE TABLE says: .php, .phpt — *** THIS RUN IS A SUBSET OF THE LANE'S SPELLINGS ***) (ONE spelling) — PLUS a bare BASENAME equal to any of them WHEN THE ROUTER'S OWN DETECTION GIVES IT TO THIS LANE (`Makefile` has no extension to match, and an extension-only rule measured 129 files where the production router admits 5094 for THIS lane in THIS run — but the router's verdict is a LANGUAGE, not a spelling: `dart-sdk/sdk/bin/dart` is a bash script and is NOT this lane's file).
+project index: NOT USED — this is the per-file population, which is NOT the one production parses (re-run with --index to measure that one)
+excluded from that population: 352 tracked-but-absent/unreadable + 0 over the 1 MB cap  — above the cap the engine extracts structurally, not as an analyzer
+parse failures: 0   degraded (regex fallback): 0
+endpoint keys indexed: name + 35230 qualifiedName alias(es). A lane that publishes a file-scoped qualified name and targets that path is measured, not missed.
+empty results: 15 file(s) hold NO CONTENT AT ALL (0 bytes or whitespace). The run missed nothing, the population is COMPLETE, and these are NOT a defect.
+empty results: 27 file(s) hold CONTENT AND RETURNED NOTHING. **THIS COUNTER CANNOT TELL WHICH OF THREE THINGS THEY ARE**: content that cannot declare anything (comments, blank bodies — population COMPLETE), a genuine parse failure or timeout (a HOLE in it), or a file the analyzer declined. Do NOT report them as a hole without reading them.
+    ????? /home/ishaq2321/bb_tests/repositories/caddy/modules/caddyhttp/fileserver/testdata/foo.php.php/index.php
+    ????? /home/ishaq2321/bb_tests/repositories/caddy/modules/caddyhttp/fileserver/testdata/index.php
+    ????? /home/ishaq2321/bb_tests/repositories/caddy/modules/caddyhttp/fileserver/testdata/remote.php
+    ????? /home/ishaq2321/bb_tests/repositories/cloogle.org/frontend/doc/index.php
+    ????? /home/ishaq2321/bb_tests/repositories/cloogle.org/frontend/src/index.php
+ambiguous is counted by DECLARATION here. The kind-count is shown beside it because the fleet's earlier number used it, and the two differ by two orders of magnitude.
+resolution scope: PER PROJECT (the repository a file belongs to) — production's scope. `parallel-indexer.resolveRelationships` fills `target_symbol_id` only from a project-scoped qualified-name exact match, or from a bare name whose count in THAT project is exactly 1 (`_res_name.cnt = 1`, `WHERE s.project_id = ?`). A name that collides with a declaration in ANOTHER project is not ambiguous to production and is not counted as ambiguous here.
+
+TABLE 1 — PER PROJECT, the scope production resolves in (this is the verdict's):
+type          edges    resolved  collRes  amb(decl)  amb(kind)  unresolved  extOK   ext?    extFAIL  bindOK   bind?   bindFAIL  causeOK  causeFAIL
+----------------------------------------------------------------------------------------------------------------------------------------------------
+calls         106717   41817     0         19870      5141       41777       3253    0       0        0        0       0         0        0
+uses          154979   27339     0         3580       1260       3842        1472    0       0        118746   0       0         0        0
+contains      35230    35230     17479     0          0          0           0       0       0        0        0       0         0        0
+imports       28475    18097     0         604        145        3487        6287    0       0        0        0       0         0        0
+references    10296    8700      0         46         4          1186        364     0       0        0        0       0         0        0
+exports       58       58        0         0          0          0           0       0       0        0        0       0         0        0
+extends       3116     2823      0         78         4          175         40      0       0        0        0       0         0        0
+implements    1106     852       0         8          0          167         79      0       0        0        0       0         0        0
+overrides     1        1         0         0          0          0           0       0       0        0        0       0         0        0
+instantiates  13850    12162     0         378        169        304         1006    0       0        0        0       0         0        0
+decorates     0        0         0         0          0          0           0       0       0        0        0       0         0        0
+renders       0        0         0         0          0          0           0       0       0        0        0       0         0        0
+mixes_in      38       16        0         0          0          22          0       0       0        0        0       0         0        0
+part_of       208      4         0         0          0          57          147     0       0        0        0       0         0        0
+---------------------------------------------------------------------------------------------
+TOTAL         354074   147099    17479     24564      6723       51017       12648   0       0        118746   0       0         0        0
+collRes = of `resolved`: the target had MORE THAN ONE declaration, so production's tie-break chose the row — the indexer measures 37,318 of 49,729 such picks as WRONG · extOK = external claim the PROJECT CONFIRMS · ext? = claim no check can reach (no identifier owner, and no project fact for it) · extFAIL = claim the project REFUTES, counted against the lane
+bindOK = a target SPELLED as a binding (`<callable>\u0000<binding>`), which no declaration can answer · bind? = a separator with nothing after it · bindFAIL = marked as a binding but spelled so it CAN name a declaration, counted against the lane
+causeOK = bucket 3: the target names nothing here and the edge DECLARED why (a base beyond the run's reach), so it is stated rather than claimed — NEVER folded into resolved · causeFAIL = a declared cause whose own reason does not check out, counted against the lane
+amb(kind) is a SUBSET of amb(decl), printed beside it for comparison: resolved + amb(decl) + unresolved + bindOK + bind? + bindFAIL + extOK + ext? + extFAIL + causeOK + causeFAIL = the edge count, exactly.
+separator tripwire: 0 published key(s) contain `\u0000` of 354074 edges measured (0 required: a declaration name carrying it would make a binding claim unfalsifiable)
+    of those 12648 verified: 12501 by owner lookup in the key space, 147 against the project's own pubspec files + file list
+EDGES A MARKER SET EXPLAINS — NOT-RESOLVED, PLUS BINDINGS (diagnostic, PER PROJECT scope, up to 5 marker sets per type ordered by amb+unresolved, then any binding-bearing set):
+type          metadata KEYS on the edge                           resolved  amb      unres    extClaim  binding  cause
+--------------------------------------------------------------------------------------------------------------------------
+owner+ownerIdentity+phpMemberReference+phpSpecific+sourceStartIndex  14504     0        28495    0         0        0
+phpMemberReference+phpSpecific+sourceStartIndex     7805      19456    4547     0         0        0
+functionCandidates+phpFunctionReference+phpSpecific+sourceStartIndex  46        17       3551     0         0        0
+owner+ownerIdentity+phpMemberReference+phpSpecific+receiverTypeEvidence+sourceStartIndex  4614      0        3244     0         0        0
+assignedAt+owner+ownerIdentity+phpMemberReference+phpSpecific+receiverTypeEvidence+sourceStartIndex  3352      0        1609     0         0        0
+  ⋯ OMITTED   8 further marker set(s) NOT printed above           602       397      331      3249      0        0
+                ^ add these to the rows above or the type will not
+isMemberRead+phpMemberReference+phpSpecific+sourceStartIndex  2939      3447     540      0         0        0
+isMemberRead+owner+ownerIdentity+phpMemberReference+phpSpecific+resolvedBy+sourceStartIndex  14596     0        2052     0         0        0
+isConstFetch+isMemberRead+owner+ownerIdentity+phpMemberReference+phpSpecific+sourceStartIndex  3769      0        390      0         0        0
+assignedAt+isMemberRead+owner+ownerIdentity+phpMemberReference+phpSpecific+receiverTypeEvidence+sourceStartIndex  410       0        281      0         0        0
+isMemberRead+owner+ownerIdentity+phpMemberReference+phpSpecific+receiverTypeEvidence+sourceStartIndex  1122      0        213      0         0        0
+isLocalRead+localBinding+phpSpecific+sourceStartIndex  0         0        0        0         104340   0
+isSubscriptBase+localBinding+phpSpecific+sourceStartIndex  0         0        0        0         12573    0
+isLocalRead+localBinding+phpSpecific                0         0        0        0         739      0
+isInterpolationRead+localBinding+phpSpecific+sourceStartIndex  0         0        0        0         667      0
+isClosureCapture+localBinding+phpSpecific+sourceStartIndex  0         0        0        0         353      0
+isGlobalRead+localBinding+phpSpecific+sourceStartIndex  0         0        0        0         68       0
+isGlobalRead+localBinding+phpSpecific               0         0        0        0         6        0
+  ⋯ OMITTED   14 further marker set(s) NOT printed above          4372      133      366      55        0        0
+                ^ add these to the rows above or the type will not
+fileLevel+isImport+phpSpecific+phpTypeReference+relationshipType+targetIdentity  17506     216      2889     0         0        0
+fileLevel+functionCandidates+isImport+phpFunctionReference+phpSpecific+relationshipType  29        0        412      0         0        0
+external+externalKind+fileLevel+isImport+phpSpecific+phpTypeReference+relationshipType+targetIdentity  64        307      0        851       0        0
+aliased+fileLevel+isImport+phpSpecific+phpTypeReference+relationshipType+targetIdentity  349       2        105      0         0        0
+fileLevel+isImport+phpSpecific+relationshipType     20        10       63       0         0        0
+  ⋯ OMITTED   10 further marker set(s) NOT printed above          129       69       18       4749      0        0
+                ^ add these to the rows above or the type will not
+declaredOn+phpSpecific+phpTypeReference+relationshipType+targetIdentity  8638      8        1186     0         0        0
+declaredOn+external+externalKind+phpSpecific+phpTypeReference+relationshipType+targetIdentity  37        38       0        364       0        0
+phpSpecific+phpTypeReference+targetIdentity         2809      0        175      0         0        0
+external+externalKind+phpSpecific+phpTypeReference+targetIdentity  14        78       0        40        0        0
+phpSpecific+phpTypeReference+targetIdentity         852       8        167      0         0        0
+external+externalKind+isNew+phpSpecific+phpTypeReference+sourceStartIndex+targetIdentity  7         335      0        994       0        0
+isNew+phpSpecific+phpTypeReference+sourceStartIndex+targetIdentity  12080     40       281      0         0        0
+fileLevel+isNew+phpSpecific+phpTypeReference+targetIdentity  48        1        23       0         0        0
+external+externalKind+fileLevel+isNew+phpSpecific+phpTypeReference+targetIdentity  1         2        0        12        0        0
+isTraitUse+phpSpecific+phpTypeReference+targetIdentity  16        0        22       0         0        0
+fileLevel+includeType+isImport+partRole+phpSpecific+relationshipType  4         0        57       0         0        0
+--------------------------------------------------------------------------------------------------------------------------
+extClaim = a claim on this marker set the project VERIFIED or that no check can reach · binding = edges on this marker set SPELLED as a binding · cause = edges on this marker set whose analyzer DECLARED why it could not reach the base (bucket 3; never a resolution, and its own column so it cannot be mistaken for one). Grouped by KEY only: a value would split one marker into a signature per symbol it names.
+
+TABLE 2 — PER CORPUS (one pooled key space; NOT the verdict's scope, shown because every earlier dart number in this programme was measured this way):
+type          edges    resolved  amb(decl)  unresolved  extFAIL
+-----------------------------------------------------------------
+calls         106717   40555     23914      39242       0
+uses          154979   26707     4308       3762        0
+contains      35230    35230     0          0           0
+imports       28475    17398     2685       2520        0
+references    10296    6499      2380       1119        0
+exports       58       44        14         0           0
+extends       3116     719       2347       37          0
+implements    1106     518       327        182         0
+overrides     1        1         0          0           0
+instantiates  13850    8541      4089       448         0
+decorates     0        0         0          0           0
+renders       0        0         0          0           0
+mixes_in      38       15        1          22          0
+part_of       208      4         0          57          0
+-----------------------------------------------------------------
+TOTAL         354074   136231    40065      47389       0
+
+BINDING INTENT — the EXACT test beside the count model's upper bound (resolvedAmongCollision):
+  intended = a declaration in the edge's OWN FILE ON the edge's own line answers to the target
+  (exact only where the edge line IS the target symbol's line: contains, exports.)
+  For every other type the edge line is the READ SITE, so a same-file row is sameFileUnproven —
+  not wrong and not right; arbitraryTwin is the file-crossing class in both cases.
+  type          edges    intended  sameFileUnproven arbitraryTwin            nothingAnywhere  noTarget
+  calls         106717   0         13153            82969                    10595            0
+  uses          154979   0         18684            15172                    121123           0
+  contains      35230    35230     0                0                        0                0
+  imports       28475    0         48               20035                    8392             0
+  references    10296    0         480              8399                     1417             0
+  exports       58       58        0                0                        0                0
+  extends       3116     0         15               3051                     50               0
+  implements    1106     0         0                845                      261              0
+  overrides     1        0         1                0                        0                0
+  instantiates  13850    0         333              12297                    1220             0
+  mixes_in      38       0         1                15                       22               0
+  part_of       208      0         0                4                        204              0
+  TOTAL         354074   35288     32715            142787                   143284           0
+  INTENT CLOSURE: every row closes — intended+sameFileUnproven+arbitraryTwin+nothingAnywhere+noTarget == edges.
+  COLUMN NAMES SPELL THE MEANING, because a previous name cost a lane 45,967 edges of
+  false alarm: sameFileUnproven = the OWN FILE declares it (line inconclusive here);
+  arbitraryTwin = the OWN FILE DECLARES NOTHING and another file does — THIS is the
+  own-file-absent class; nothingAnywhere = NO FILE IN THE RUN declares it, which is NOT
+  the same question and is two orders of magnitude smaller on nim's calls row.
+  validated against the STORE by validation/m14/fixtures/hcl/tools/store-binding-truth.mts — its
+  own-file+own-line column is this class read off brain_relationship.target_symbol_id.
+CLAIM-CARRYING AMBIGUOUS EDGES — the amb(decl) column is NOT claim-aware. Its claim-carrying
+share, BY CLAIM KIND: 1292 of this lane's 24564 ambiguous edge(s) carry a claim — 0 VERIFIED · 0 NOT verified · 0 REFUTED · 0 CONTRADICTED · 1292 OWN-FILE-SILENT · 0 n/a.
+    owner            VERIFIED 0 · not verified 0 · REFUTED 0 · CONTRADICTED 0 · OWN-FILE-SILENT 1292 · n/a 0
+  ^ 1292 OWN-FILE-SILENT: only ANOTHER file declares the target. **THIS IS NOT A
+    REFUTATION.** css's marker means "THIS FILE declares no --x" (real-css-analyzer.ts:115), and a
+    PER-FILE claim cannot be refuted by another file's declaration — yet the arbiter checked the
+    PROJECT key space and called all 180 of css's ambiguous edges contradicted. Some generic markers
+    are instead about a NAME'S ORIGIN (isStdlib, stdlibModule, nimStdlibModule), which this project
+    declaring a same-named symbol does not falsify either. A per-MARKER scope table would settle it
+    and does not exist, so this class is reported WITH ITS COUNT and NOT as a failure.
+  A CLAIM IS NOT A RESOLUTION: the outcome is deliberately untouched, because an edge can be BOTH
+  ambiguous and file-shaped, and subtracting the claim would HIDE a real collision rather than
+  resolve it. Size the repairable work from the VERIFIED count, not the raw amb(decl) column.
+
+CLAIM-CARRYING RESOLVED EDGES — the tie-break's DISCARDED claims, recorded because they were
+DROPPED. A claim that arrived on a row the OWN FILE already answered is now RECORDED, and it
+moved no count: 17 of this lane's 147099 resolved edge(s) carry a claim the
+tie-break settled — 0 VERIFIED · 0 NOT verified · 0 REFUTED · 17 CONTRADICTED · 0 OWN-FILE-SILENT · 0 n/a.
+    owner            VERIFIED 0 · not verified 0 · REFUTED 0 · CONTRADICTED 17 · OWN-FILE-SILENT 0 · n/a 0
+  A CLAIM IS NOT A RESOLUTION, AND A DISCARDED CLAIM IS NOT A DEFECT: the tie-break IS production's
+  own rule (the own file's declaration is the answer), so the claim is refuted rather than applied.
+  It is counted here so that "how many claim-carrying edges did the name model settle" is READABLE.
+
+AMBIGUOUS / UNRESOLVED TARGETS (worklist; counts sampled per type — don't read a type's absence here as a zero, read TABLE 1):
+  calls
+    amb  name                                       48 declarations  [method|property]
+    amb  then                                       7 declarations  [method]
+    amb  count                                      2 declarations  [method]
+    amb  getFieldNames                              2 declarations  [method]
+    unres  remove_filter
+    unres  add_filter
+    unres  SmartyPants
+    unres  _initDetab
+    ^ amb: showing 4 of 25 collected + **18021 omitted by the 25-name cap and never collected** · unres: showing 4 of 25 collected + **41401 omitted by the cap**. THIS LIST IS A SAMPLE — read TABLE 1 for the full counts.
+  uses
+    amb  kind                                       45 declarations  [property]
+    amb  name                                       48 declarations  [method|property]
+    amb  isAnonymous                                2 declarations  [property]
+    amb  authorId                                   2 declarations  [property]
+    unres  list_level
+    unres  em_relist
+    unres  strong_relist
+    unres  em_strong_relist
+    ^ amb: showing 4 of 25 collected + **2076 omitted by the 25-name cap and never collected** · unres: showing 4 of 25 collected + **3789 omitted by the cap**. THIS LIST IS A SAMPLE — read TABLE 1 for the full counts.
+  imports
+    amb  Foo\Bar                                    2 declarations  [namespace]
+    amb  PhpMyAdmin\Http\Middleware                 32 declarations  [namespace]
+    amb  PhpMyAdmin\Controllers\Database            15 declarations  [namespace]
+    amb  PhpMyAdmin\Controllers\Export              3 declarations  [namespace]
+    unres  Amp\Future
+    unres  Amp\Http\Server\DefaultErrorHandler
+    unres  Amp\Http\Server\Request
+    unres  Amp\Http\Server\RequestHandler\ClosureRequestHandler
+    ^ amb: showing 4 of 25 collected + **440 omitted by the 25-name cap and never collected** · unres: showing 4 of 25 collected + **3352 omitted by the cap**. THIS LIST IS A SAMPLE — read TABLE 1 for the full counts.
+  references
+    amb  Error                                      3 declarations  [class|enum_member|method]
+    amb  Generator                                  2 declarations  [class]
+    amb  ClassLoader                                2 declarations  [class]
+    amb  Exception                                  15 declarations  [class|interface]
+    unres  Future
+    unres  DeferredFuture
+    unres  ResponseInterface
+    unres  StreamInterface
+    ^ amb: showing 4 of 8 collected · unres: showing 4 of 25 collected + **781 omitted by the cap**. THIS LIST IS A SAMPLE — read TABLE 1 for the full counts.
+  extends
+    amb  RuntimeException                           4 declarations  [class]
+    amb  Exception                                  15 declarations  [class|interface]
+    unres  TestCase
+    unres  BaseStub
+    unres  Message
+    unres  Command
+    ^ amb: showing 2 of 2 collected · unres: showing 4 of 17 collected. THIS LIST IS A SAMPLE — read TABLE 1 for the full counts.
+  implements
+    amb  Collector                                  2 declarations  [class]
+    unres  StaticMethodTypeSpecifyingExtension
+    unres  TypeSpecifierAwareExtension
+    unres  T
+    unres  ClockInterface
+    ^ amb: showing 1 of 1 collected · unres: showing 4 of 18 collected. THIS LIST IS A SAMPLE — read TABLE 1 for the full counts.
+  instantiates
+    amb  Error                                      3 declarations  [class|enum_member|method]
+    amb  InvalidArgumentException                   3 declarations  [class]
+    amb  ClassLoader                                2 declarations  [class]
+    amb  RuntimeException                           4 declarations  [class]
+    unres  NullLogger
+    unres  ClosureRequestHandler
+    unres  Response
+    unres  DefaultErrorHandler
+    ^ amb: showing 4 of 14 collected · unres: showing 4 of 25 collected + **238 omitted by the cap**. THIS LIST IS A SAMPLE — read TABLE 1 for the full counts.
+  mixes_in
+    unres  ArraySubsetAsserts
+    unres  T
+    unres  U
+    unres  ProphecyTrait
+    ^ amb: showing 0 of 0 collected · unres: showing 4 of 4 collected. THIS LIST IS A SAMPLE — read TABLE 1 for the full counts.
+  part_of
+    unres  smartypants.php
+    unres  __DIR__/../vendor/autoload.php
+    unres  __DIR__/../../vendor/autoload.php
+    unres  __DIR__/../../../../vendor/autoload.php
+    ^ amb: showing 0 of 0 collected · unres: showing 4 of 25 collected + **12 omitted by the cap**. THIS LIST IS A SAMPLE — read TABLE 1 for the full counts.
+
+VERDICT: FAIL — CLAUSE 1 (every edge resolves, or carries a claim the project verifies) FAILS — 75581 ambiguous/unresolved + 0 refuted claim(s) + 0 claim(s) no check can reach (ext? 0, bind? 0)  --  24564 ambiguous + 51017 unresolved of 354074 edges, resolved against the file's OWN PROJECT (production's scope)
+  clause 1 FAIL — every edge resolves, or carries a claim the project verifies
+           75581 ambiguous/unresolved + 0 refuted claim(s) + 0 claim(s) no check can reach (ext? 0, bind? 0)
+  clause 2 ok   — every ambiguous/unresolved edge classified by a NAMED cause, with a measured count
+           no edge carries a declared cause (residual 75581)
+  clause 3 ok   — each cause fixed over the SAME population, or ruled with a RUN FALSIFIER
+           no declared cause carries a count, so there is nothing to rule
+  clause 4 ok   — extFAIL / bindFAIL / causeFAIL = 0
+           extFAIL 0 · bindFAIL 0 · causeFAIL 0
+  (the same edges under the pooled corpus key space: 40065 ambiguous + 47389 unresolved — that number is about the CORPUS's name collisions, not about resolution as production performs it)
+instrument self-test: PASS (control fired)
+
+Scope of a PASS: this population, this analyzer digest, resolution only. It does NOT
+say the edges point at the RIGHT declaration — that is differential.ts's question.
+EXIT=1

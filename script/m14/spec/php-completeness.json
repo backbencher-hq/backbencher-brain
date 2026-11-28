@@ -652,6 +652,14 @@
         "question": "The page's Regex inventory read 'Zero live regexes', citing a project-wide census. Was that true of the tree?",
         "resolution": "No. Seven regex literals were live in this lane's files: five `replace(/^\\\\/, \"\")` namespace-strip calls in real-php-analyzer.ts and the three store reconcilers, and two `replace(/^\\$/, \"\")` sigil strips added by this pass. They are replaced by char scans (`phpStripLeadingBackslashes`, `phpVariableBareText`, `stripLeadingBackslash`), so the claim is now true. The census's 0-across-50-analyzers figure was a claim about a different tree; a reader could not have caught it without grepping, which is why the page now states the scan it was measured with.",
         "evidence": "grep -nE '\\.(replace|match|test|split|exec)\\(/|new RegExp' src/ast/real-php-analyzer.ts src/ast/php-*.ts -> empty (2026-11-28)."
+      },
+      {
+        "id": "PHPD47",
+        "node_type": "incoming-gate resolution model",
+        "status": "FIXED",
+        "question": "The lane publishes the canonical namespace identity on heritage/type rows (`metadata.targetIdentity`) and production binds by it (`reconcilePhpTypeTargets`), but the incoming gate's name model did not, so it reported an `extends` ambiguity production does not have. Is the instrument wrong, or the lane over-claiming?",
+        "resolution": "The instrument was. The gate now carries `metadata.targetIdentity` on the pending edge, builds a lowercased qualifiedName key space (one count per symbol, and the KIND each identity declares), and resolves a row when exactly one declaration answers to the identity with the kind the label requires (class for instantiates, interface for implements, trait for mixes_in). It counts MOVEMENT only: a row the name model already resolves is not the channel's work. MEASURED on the whole population: 8,143 rows moved (imports +1,652, references +1,739, instantiates +2,886, extends +1,630, implements +235, mixes_in +1); resolved 138,956 -> 147,099, ambiguous 32,344 -> 24,564. Only PHP publishes targetIdentity, so no other lane moves.",
+        "evidence": "validation/m14/measurements/php-gate-whole-2026-11-28c.txt (identity channel line + table); grep -rln targetIdentity src/ast/*.ts -> real-php-analyzer.ts, php-type-resolution.ts only."
       }
     ]
   },
