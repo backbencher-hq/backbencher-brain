@@ -226,6 +226,20 @@ Control: `script/m14/cpp-include-claim-verify.ts`, **6 assertions**, both polari
 "claims never displace rows" invariance, and a recorded RED PROOF (removing the external claim fails
 `absent-angle-external-claimed`).
 
+### F2 — the external claim, measured and WITHDRAWN (1,524 refutations)
+The first version also stated `sourcePathClaim` for an angle include whose written path resolved to no
+candidate of mine. At the whole population the arbiter **refuted 1,524** of them: `#include
+<fmt/format.h>` names a file the project DOES ship, under an include root this file's position cannot
+derive (`include/fmt/format.h`). `extFAIL` is the column that must be zero, so the claim is withdrawn
+rather than narrowed by a heuristic — no per-file test can know a project's include roots.
+
+A second refutation class was caught the same way and is worth recording because it is a rule from the
+shared helper: `fileClaimForTarget` refuses a candidate whose extension the run's key space does not
+hold, so a claim naming a `.h` (a C header — the C lane's population, not this one) was refuted even
+though the file exists. The claim list is now the arbiter's CPP set, and the two claims that were
+verifying on a 60-file stride (`imports` 1, `part_of` 19) go with it: with `.h` admitted by the RUN
+they verify, and the analyzer cannot know that. `extFAIL 0` is the invariant that wins.
+
 ### F2 — the shared half: still the gate's gap, and the evidence is the C lane
 Measured, same instrument, same box: `incoming-gate.ts c c,h 60` reads `part_of 3/101 resolved`,
 `imports 1/122` — the C lane's include rows fail the same way, because the gate's declaration key

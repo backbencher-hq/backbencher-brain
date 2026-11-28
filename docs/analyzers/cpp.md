@@ -433,6 +433,17 @@ candidate files and 269 distinct node types** the fork produced **0**
 template, are the two C++ constructs that state the relation distinctly from
 inheritance, and neither occurs.
 
+> **CORRECTED AT THE CLOSING REVIEW: those five zeros are a small-probe reading, and at the whole
+> population four of them are NOT zero.** `cpp-emission-census.ts --cap=0` over 6,641 admitted files
+> counts **pure_virtual_clause 75** (23 files), **concept_definition 2**, **requires_clause 10** and
+> **requires_expression 2** — `requires_parameter_list`, `constraint_conjunction` and
+> `constraint_disjunction` remain 0 (they are not in the census's node list, so they are unmeasured
+> here rather than measured zero). The RULING does not rest on this leg: legs 2–4 carry it, and the
+> lane EMITS `implements` (373 rows at the whole population) rather than ruling it out. But a leg
+> whose stated evidence is false is not evidence a reader can check, so the counts are corrected
+> here with the command that produces them. What the zeros were measuring is the 162-file probe's own
+> population, not the language.
+
 **Leg 2 — every other lane reads a construct the language provides.** Measured across
 this repository's analyzers by ARM D of the instrument: **24 lanes push
 `RelationshipType.Implements`, over 49 push sites**, and each one reads either a
@@ -1358,10 +1369,14 @@ before printing (`1,282,777 == 411,648 resolved + 871,129 classified + 0 claims 
 sum of class rows == 871,129; unclassified-label 0) and puts every row in exactly one named wall:
 **W1-callable-not-declared-in-run 614,081 · W10-macro-defined-name 114,398 · W11-member-leaf-owner-unresolved
 83,169 · W2-module-path-not-a-symbol 50,915 · W1-type 4,776 · W4-qualified-name 2,771 · W5-export-marker 835 ·
-W9-operator-name 180 · W8-non-class-standard 4.** The `--index` arm was RUN and is a **measured structural
-non-arm**: production's `PROJECT_INDEX_EXTENSIONS` has no C++ spelling, the gate built 0 indexes, the analyzer
-reads no projectIndex, and the A→B delta is 0 in every column (TABLE 1 byte-identical). The lane's resolution
-was never index-assisted — which is why the per-file-model wall W1 dominates. The **census TOTAL and the gate
+W9-operator-name 180 · W8-non-class-standard 4.** The `--index` arm was RUN **and this paragraph was true when it was written; it is not true at this
+tree**, which the closing review measured rather than assumed: `src/ast/parallel-indexer.ts` now lists **nine**
+C++ extensions in `PROJECT_INDEX_EXTENSIONS` (`.cpp .cc .cxx .c++ .hpp .hxx .ipp .inl .cu`) and binds
+`CPP_DECLARATION_SPEC`, so a project index CAN be built for this lane. The `--index` arm at a 60-file stride
+builds 10 repo indexes and still reads TABLE 1 byte-identical to the index-less arm — because an index over a
+STRIDE SAMPLE is incomplete and the analyzer's index-gated receiver arms fail closed on an incomplete index by
+design. The whole-population `--index` run is therefore the measurement that decides whether the index closes
+any of W1, and it is filed as open work rather than reported as a non-arm. The **census TOTAL and the gate
 arm's TOTAL are equal (1,282,777)** — two independent pipelines agreeing over one population.
 Evidence page: `validation/m14/verification/CPP-D3.md`.
 
