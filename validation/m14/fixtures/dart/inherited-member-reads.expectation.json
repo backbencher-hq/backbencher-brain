@@ -1,0 +1,63 @@
+{
+  "fixtureId": "dart/inherited-member-reads",
+  "language": "dart",
+  "authoredBeforeAnalyzerRun": true,
+  "rationale": "A bare read of a member the ENCLOSING type does not declare but inherits published NOTHING: the read arm gated on `membersByOwner.get(owner)` only. The declaration is in the same file (or an applied mixin's body, or — for methods/accessors — another file the project index sees). The target is the DECLARING type: `Base.count` is one symbol, `Child.count` names nothing, and the bare `count` is ambiguous by construction. Confidence stays at the own-member read's 0.6 because the evidence is the same kind of name binding; `qualifier: inherited` (and `inheritedFrom` for a cross-file base) makes the two answers distinguishable. The enclosing type's OWN member keeps the `enclosing` spelling, and the 3-deep chain is walked transitively.",
+  "expectSymbols": [
+    { "name": "inherited-member-reads", "kind": "module" },
+    { "name": "Base", "kind": "class" },
+    { "name": "Mix", "kind": "mixin" },
+    { "name": "Child", "kind": "class" },
+    { "name": "Grand", "kind": "class" }
+  ],
+  "expectRelationships": [
+    {
+      "type": "uses",
+      "from": "go",
+      "target": "Base.count",
+      "line_number": 32,
+      "meta.isBareRead": true,
+      "meta.qualifier": "inherited",
+      "note": "the base-class FIELD read — the shape that published nothing before the fix"
+    },
+    {
+      "type": "uses",
+      "from": "go",
+      "target": "Base.total",
+      "line_number": 33,
+      "meta.qualifier": "inherited",
+      "note": "the inherited GETTER, resolved to the declaring type"
+    },
+    {
+      "type": "uses",
+      "from": "go",
+      "target": "Mix.mixed",
+      "line_number": 34,
+      "meta.qualifier": "inherited",
+      "note": "an APPLIED MIXIN's member: the heritage walk covers `with`, not only `extends`"
+    },
+    {
+      "type": "uses",
+      "from": "go",
+      "target": "Child.own",
+      "line_number": 35,
+      "meta.qualifier": "enclosing",
+      "note": "REGRESSION PIN: the enclosing type's own member keeps its existing enclosing spelling"
+    },
+    {
+      "type": "uses",
+      "from": "go2",
+      "target": "Base.total",
+      "line_number": 41,
+      "meta.qualifier": "inherited",
+      "note": "the inherited member found TRANSITIVELY through Child, with the declaring type still named"
+    }
+  ],
+  "forbidRelationships": [
+    { "type": "uses", "from": "go", "target": "count", "note": "the bare leaf is the ambiguous spelling the declaring-owner name replaces" },
+    { "type": "uses", "from": "go", "target": "total", "note": "same, for the getter" },
+    { "type": "uses", "from": "go", "target": "mixed", "note": "same, for the mixin member" },
+    { "type": "uses", "from": "go2", "target": "total", "note": "same, on the transitive chain" },
+    { "type": "uses", "from": "go", "target": "Child.count", "note": "the ENCLOSING type is the wrong owner: Child does not declare `count`, and a target naming it would point at no symbol" }
+  ]
+}

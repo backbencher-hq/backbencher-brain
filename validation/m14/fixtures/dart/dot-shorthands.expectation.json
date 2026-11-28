@@ -1,0 +1,60 @@
+{
+  "fixtureId": "dart/dot-shorthands",
+  "language": "dart",
+  "authoredBeforeAnalyzerRun": true,
+  "rationale": "Dart's context-typed shorthand (`.red`, `.fromRGB(…)`) published NOTHING: the spec had filed `dot_shorthand` under `internal_silent`, which was a classification error, not a parse gap. The context type IS written in the source — the declaration's type, a named or positional parameter type, a collection literal's single type argument, or the declared type across a switch expression — and the rows below pin the READ (the declaring member), the CONSTRUCTION (a known named constructor) and the static-member CALL. `var inferred = .red;` has NO written context and publishes nothing, which is stated rather than counted because a count would pin every unrelated row.",
+  "expectSymbols": [
+    { "name": "dot-shorthands", "kind": "module" },
+    { "name": "Color", "kind": "enum" },
+    { "name": "red", "kind": "enum_member", "ownerName": "Color" },
+    { "name": "blue", "kind": "enum_member", "ownerName": "Color" },
+    { "name": "Box", "kind": "class" },
+    { "name": "constructor", "kind": "constructor", "ownerName": "Box" },
+    { "name": "make", "kind": "method", "ownerName": "Box" },
+    { "name": "use", "kind": "function" }
+  ],
+  "expectRelationships": [
+    {
+      "type": "uses",
+      "from": "use",
+      "target": "Color.red",
+      "line_number": 35,
+      "meta.isDotShorthand": true,
+      "meta.isMemberRead": true,
+      "meta.dotShorthandContext": "annotation",
+      "note": "the DECLARATION context (`Color first = .red;`); the same read then dedups against the positional, list and switch-expression sites, all of which name the same declaration"
+    },
+    {
+      "type": "uses",
+      "from": "use",
+      "target": "Color.blue",
+      "line_number": 36,
+      "meta.isDotShorthand": true,
+      "meta.dotShorthandContext": "param",
+      "note": "the NAMED-ARGUMENT context (`paint(c: .blue)`), read from the callee's parameter type in the symbol table"
+    },
+    {
+      "type": "instantiates",
+      "from": "use",
+      "target": "Box",
+      "line_number": 40,
+      "meta.isDotShorthand": true,
+      "meta.isNamedConstructor": true,
+      "note": "`.fromRGB(1)` with context Box and an IN-FILE named constructor is a construction, not a member call"
+    },
+    {
+      "type": "calls",
+      "from": "use",
+      "target": "Box.make",
+      "line_number": 41,
+      "meta.isDotShorthand": true,
+      "note": "`.make()` with context Box and a STATIC METHOD of that name is a call; the context only supplies the receiver type"
+    }
+  ],
+  "forbidRelationships": [
+    { "type": "uses", "from": "use", "target": "red", "note": "the bare leaf: the shorthand's whole point is that the SOURCE named the type through context" },
+    { "type": "uses", "from": "use", "target": "blue", "note": "same, for the named/positional/list shapes" },
+    { "type": "calls", "from": "use", "target": "fromRGB", "note": "a dot-shorthand construction must name the class; the member must not survive as a dangling call leaf" },
+    { "type": "calls", "from": "use", "target": "make", "note": "same for the static call — the receiver type is known and must be spelled" }
+  ]
+}

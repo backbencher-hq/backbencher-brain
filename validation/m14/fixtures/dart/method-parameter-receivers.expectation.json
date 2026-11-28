@@ -1,0 +1,73 @@
+{
+  "fixtureId": "dart/method-parameter-receivers",
+  "language": "dart",
+  "authoredBeforeAnalyzerRun": true,
+  "rationale": "The receiver type written in a METHOD parameter (and in a generic bound) is read and used to qualify calls and reads. Before the fix the type reader was handed the `method_signature` wrapper and returned nothing, so every method parameter in the language was untyped; top-level function parameters worked, which is why the defect survived. The generic-bound case resolves the type variable to its written upper bound: `T extends Api` makes `t.load()` = `Api.load`.",
+  "expectSymbols": [
+    { "name": "Api", "kind": "class" },
+    { "name": "Service", "kind": "class" },
+    { "name": "run", "kind": "method", "ownerName": "Service" }
+  ],
+  "expectRelationships": [
+    {
+      "type": "calls",
+      "source": "run",
+      "target": "Api.load",
+      "meta.owner": "Api",
+      "meta.ownerEvidence": "param",
+      "meta.qualifier": "chain",
+      "note": "a method parameter's written type types the receiver"
+    },
+    {
+      "type": "uses",
+      "source": "run",
+      "target": "Api.size",
+      "meta.owner": "Api",
+      "meta.ownerEvidence": "param",
+      "note": "the same type for a getter read"
+    },
+    {
+      "type": "calls",
+      "source": "run",
+      "target": "Other.send",
+      "meta.owner": "Other",
+      "meta.ownerEvidence": "param",
+      "note": "a second parameter keeps its own type"
+    },
+    {
+      "type": "calls",
+      "source": "nullable",
+      "target": "Api.load",
+      "meta.owner": "Api",
+      "note": "a NULLABLE method parameter is the same declaration (`Api?` -> Api)"
+    },
+    {
+      "type": "calls",
+      "source": "genericBound",
+      "target": "Api.load",
+      "meta.owner": "Api",
+      "meta.ownerEvidence": "param",
+      "note": "a parameter typed by a TYPE VARIABLE resolves through its written bound (`T extends Api`)"
+    }
+  ],
+  "forbidRelationships": [
+    {
+      "type": "calls",
+      "source": "run",
+      "target": "load",
+      "note": "the bare leaf is the pre-fix spelling; the written type must be used"
+    },
+    {
+      "type": "uses",
+      "source": "run",
+      "target": "size",
+      "note": "same, for the read"
+    },
+    {
+      "type": "calls",
+      "source": "genericBound",
+      "target": "T.load",
+      "note": "a type variable is not a declaration; the bound is"
+    }
+  ]
+}

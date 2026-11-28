@@ -1,0 +1,42 @@
+{
+  "fixtureId": "dart/switch-case-bindings",
+  "language": "dart",
+  "authoredBeforeAnalyzerRun": true,
+  "rationale": "A pattern binding in an INLINE switch case, an inline if-case, or a switch-expression arm binds for that body, and an inline body is not a `block` — the scope trigger never merged the bindings, so their reads published the plain name instead of the family's binding spelling. The case's pattern subtree is exactly the set of names the body may read; the trigger now includes `switch_statement_case`, `switch_expression_case` and an `if_statement` carrying a pattern.",
+  "expectSymbols": [
+    { "name": "Point", "kind": "class" }
+  ],
+  "expectRelationships": [
+    {
+      "type": "uses",
+      "target": "inlineCase\u0000a",
+      "note": "the record-pattern binding in an inline switch case is a BINDING"
+    },
+    {
+      "type": "uses",
+      "target": "inlineCase\u0000b",
+      "note": "second element of the record pattern"
+    },
+    {
+      "type": "uses",
+      "target": "inlineCase\u0000n",
+      "note": "an object-pattern field binding (`Point(x: var n)`)"
+    },
+    {
+      "type": "uses",
+      "target": "inlineIfCase\u0000n",
+      "note": "an inline `if (o case int n) print(n);`"
+    },
+    {
+      "type": "uses",
+      "target": "inlineSwitchExpr\u0000k",
+      "note": "a switch-expression arm binding"
+    }
+  ],
+  "forbidRelationships": [
+    { "type": "uses", "target": "a", "note": "the bare name is the pre-fix spelling: a binding is not a declaration read" },
+    { "type": "uses", "target": "b", "note": "same" },
+    { "type": "uses", "target": "n", "note": "same" },
+    { "type": "uses", "target": "k", "note": "same" }
+  ]
+}

@@ -1,0 +1,55 @@
+{
+  "fixtureId": "dart/null-assertion-receivers",
+  "language": "dart",
+  "authoredBeforeAnalyzerRun": true,
+  "rationale": "A null-assertion is transparent to receiver typing. `a!.load()` keeps `a`'s declared type and publishes `calls Api.load`; the same for a getter read, and for a chain whose intermediate link is a FIELD with a written type (`h.next!.load()`). Before the fix every `!` receiver published a bare leaf with `receiverUnnamed`/`receiverTypeUnknown`.",
+  "expectSymbols": [
+    { "name": "Api", "kind": "class" },
+    { "name": "Holder", "kind": "class" },
+    { "name": "assertParam", "kind": "function" }
+  ],
+  "expectRelationships": [
+    {
+      "type": "calls",
+      "source": "assertParam",
+      "target": "Api.load",
+      "meta.owner": "Api",
+      "meta.ownerEvidence": "param",
+      "note": "`api!` is still an Api"
+    },
+    {
+      "type": "uses",
+      "source": "assertRead",
+      "target": "Api.size",
+      "meta.owner": "Api",
+      "note": "a null-asserted getter read keeps the receiver type"
+    },
+    {
+      "type": "calls",
+      "source": "assertChain",
+      "target": "Api.load",
+      "meta.qualifier": "chain",
+      "note": "`h.next` is a FIELD with a written type (`Api?`), so the bang is transparent to the chain as well"
+    }
+  ],
+  "forbidRelationships": [
+    {
+      "type": "calls",
+      "source": "assertParam",
+      "target": "load",
+      "note": "the bare leaf is the pre-fix spelling"
+    },
+    {
+      "type": "uses",
+      "source": "assertRead",
+      "target": "size",
+      "note": "same, for the read"
+    },
+    {
+      "type": "calls",
+      "source": "assertChain",
+      "target": "load",
+      "note": "the chain must not lose the intermediate field's type"
+    }
+  ]
+}

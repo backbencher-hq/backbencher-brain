@@ -1,0 +1,48 @@
+{
+  "fixtureId": "dart/mixin-on-receivers",
+  "language": "dart",
+  "authoredBeforeAnalyzerRun": true,
+  "rationale": "A mixin's `on T` clause bounds the type `this` can have, so members of T are reachable unqualified inside the mixin body. The clause is a `references` row (a constraint, not inheritance) and is added ONLY to the member-resolution bases: no extends/mixes_in edge is added, and the `references{isMixinOn}` row is unchanged.",
+  "expectSymbols": [
+    { "name": "Api", "kind": "class" },
+    { "name": "M", "kind": "mixin" },
+    { "name": "Impl", "kind": "class" }
+  ],
+  "expectRelationships": [
+    {
+      "type": "references",
+      "source": "M",
+      "target": "Api",
+      "meta.isMixinOn": true,
+      "note": "the constraint itself is still a reference, never an inheritance edge"
+    },
+    {
+      "type": "calls",
+      "source": "run",
+      "target": "Api.load",
+      "meta.qualifier": "inherited",
+      "meta.inheritedFrom": "Api",
+      "note": "the mixin body reaches the `on` type's member"
+    },
+    {
+      "type": "uses",
+      "source": "run",
+      "target": "Api.size",
+      "note": "and its getter"
+    }
+  ],
+  "forbidRelationships": [
+    {
+      "type": "extends",
+      "source": "M",
+      "target": "Api",
+      "note": "`on` is not inheritance"
+    },
+    {
+      "type": "calls",
+      "source": "run",
+      "target": "load",
+      "note": "the bare leaf must be replaced by the declaring type"
+    }
+  ]
+}

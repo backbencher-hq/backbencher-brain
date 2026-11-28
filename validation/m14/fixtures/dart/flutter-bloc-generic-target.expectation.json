@@ -4,15 +4,41 @@
   "authoredBeforeAnalyzerRun": true,
   "rationale": "Flutter/bloc coverage for the dart lane, which had none. MEASURED 2026-10-07 with `bun validation/m14/fixtures/dart/dump-symbols.mts`: the first version of this expectation asserted `uses` for the two type-argument edges and a bare `build` for the override target, and it FAILED on all three. The dump shows the analyzer was already right and the EXPECTATION was wrong: a type mention is published as `references` at 0.95 (real-dart-analyzer.ts collectTypeMention), and an `overrides` target is owner-qualified (`StatelessWidget.build`). Recorded rather than quietly corrected, because a fixture whose expectations are written from assumption instead of measurement manufactures defects that do not exist - which is what happened here, for three cells, on the first run. The claims now pinned: the bloc/cubit dependency written inside angle brackets IS an edge whose target is the type argument, in both call shapes; the generic static `BlocBase.of<T>()` resolves the same way; `with X` is a mixin application and publishes `uses`; and an in-file framework base is a real target for `extends` and for `overrides`. The framework types are DECLARED IN THE FIXTURE on purpose so this measures the ANALYZER and not the corpus: a real Flutter corpus does not contain packages/flutter (0 files for lib/src/widgets), and that separate population gap is recorded in docs/analyzers/LAPTOP-B-STATUS.md.",
   "expectSymbols": [
-    { "name": "CounterCubit", "kind": "class" },
-    { "name": "CounterBloc", "kind": "class" },
-    { "name": "CounterPage", "kind": "class" },
-    { "name": "CounterText", "kind": "class" },
-    { "name": "CounterState", "kind": "class" },
-    { "name": "SingleTickerProviderStateMixin" },
-    { "name": "BuildContext", "kind": "class" },
-    { "name": "increment", "kind": "method" },
-    { "name": "build", "kind": "method" }
+    {
+      "name": "CounterCubit",
+      "kind": "class"
+    },
+    {
+      "name": "CounterBloc",
+      "kind": "class"
+    },
+    {
+      "name": "CounterPage",
+      "kind": "class"
+    },
+    {
+      "name": "CounterText",
+      "kind": "class"
+    },
+    {
+      "name": "CounterState",
+      "kind": "class"
+    },
+    {
+      "name": "SingleTickerProviderStateMixin"
+    },
+    {
+      "name": "BuildContext",
+      "kind": "class"
+    },
+    {
+      "name": "increment",
+      "kind": "method"
+    },
+    {
+      "name": "build",
+      "kind": "method"
+    }
   ],
   "expectRelationships": [
     {
@@ -32,8 +58,9 @@
     {
       "type": "calls",
       "source": "build",
-      "target": "read",
-      "comment": "the call itself is labelled separately, so the type argument is not double-counted as a use of `read`"
+      "target": "ContextReadX.read",
+      "comment": "the call resolves to the EXTENSION that declares it (`extension ContextReadX on BuildContext`) now that the method parameter's type is read",
+      "meta.qualifier": "extension"
     },
     {
       "type": "references",

@@ -2,7 +2,7 @@
   "fixtureId": "dart/annotation-references",
   "language": "dart",
   "authoredBeforeAnalyzerRun": true,
-  "rationale": "ANNOTATION TYPE REFERENCES (owner ruling 2026-10-18: annotations are owed relationships, not payload). An annotation names a DECLARED TYPE, so it owes a `references` row under the label this lane already uses for every type mention. The pinned tree-sitter-dart grammar gives exactly ONE node type for the construct (`annotation`; there is no Java-style `marker_annotation`), but the annotation's POSITION changes with the declaration kind — a CHILD of class_definition / enum_declaration / enum_constant / formal_parameter / local_variable_declaration, a SIBLING of the declaration inside class_body and program (probed: annotation-shapes-probe.ts, clean parse, raw trees printed there). A rule written for one position misses the others, which is why this fixture pins every position Dart permits. Pre-fix the relationship channel carried 0 rows with isAnnotation. Two spelling rules are pinned as forbids: the `@` sigil and the argument list are not part of the name; and a qualified annotation publishes the LEAF (this lane strips import aliases everywhere — DT-B/DAD1/DAD2 — unlike Java, whose qualifier is a package). The top-level `const int deprecated = 1` makes the annotation-name-is-not-a-read forbid falsifiable: without the gate, the identifier inside `@deprecated` resolves against this file's top-level values and publishes a `uses` row for the annotation's own name.",
+  "rationale": "ANNOTATION TYPE REFERENCES (owner ruling 2026-10-18: annotations are owed relationships, not payload). An annotation names a DECLARED TYPE, so it owes a `references` row under the label this lane already uses for every type mention. The pinned tree-sitter-dart grammar gives exactly ONE node type for the construct (`annotation`; there is no Java-style `marker_annotation`), but the annotation's POSITION changes with the declaration kind \u2014 a CHILD of class_definition / enum_declaration / enum_constant / formal_parameter / local_variable_declaration, a SIBLING of the declaration inside class_body and program (probed: annotation-shapes-probe.ts, clean parse, raw trees printed there). A rule written for one position misses the others, which is why this fixture pins every position Dart permits. Pre-fix the relationship channel carried 0 rows with isAnnotation. Two spelling rules are pinned as forbids: the `@` sigil and the argument list are not part of the name; and a qualified annotation publishes the LEAF (this lane strips import aliases everywhere \u2014 DT-B/DAD1/DAD2 \u2014 unlike Java, whose qualifier is a package). The top-level `const int deprecated = 1` makes the annotation-name-is-not-a-read forbid falsifiable: without the gate, the identifier inside `@deprecated` resolves against this file's top-level values and publishes a `uses` row for the annotation's own name.",
   "expectSymbols": [
     {
       "name": "deprecated",
@@ -70,7 +70,8 @@
     },
     {
       "name": "topVar",
-      "kind": "constant"
+      "kind": "variable",
+      "note": "`int topVar = 5;` is MUTABLE. The old pin said `constant`, which encoded the program-wide modifier bug: `hasModifier(list, 'final')` scanned the whole `program` parent, so any `final`/`const` anywhere marked every top-level variable final/const."
     },
     {
       "name": "topFn",
@@ -112,7 +113,7 @@
       "meta.isAnnotation": true,
       "meta.annotatedKind": "class_definition",
       "meta.evidenceClass": "usage_contextual",
-      "note": "POSITIVE 1 — a CLASS annotation. The annotation is a CHILD of class_definition (probed), not a sibling, so this row is the one a sibling-only rule misses."
+      "note": "POSITIVE 1 \u2014 a CLASS annotation. The annotation is a CHILD of class_definition (probed), not a sibling, so this row is the one a sibling-only rule misses."
     },
     {
       "type": "references",
@@ -121,7 +122,7 @@
       "confidenceMin": 0.95,
       "meta.isAnnotation": true,
       "meta.annotatedKind": "class_definition",
-      "note": "POSITIVE 2 — the FIRST of two annotations on one declaration. Both must publish; a rule that unshifted and overwrote would keep only one."
+      "note": "POSITIVE 2 \u2014 the FIRST of two annotations on one declaration. Both must publish; a rule that unshifted and overwrote would keep only one."
     },
     {
       "type": "references",
@@ -129,7 +130,7 @@
       "target": "pragma",
       "confidenceMin": 0.95,
       "meta.isAnnotation": true,
-      "note": "POSITIVE 3 — the SECOND annotation on the same declaration, with arguments. The argument list is not part of the target name."
+      "note": "POSITIVE 3 \u2014 the SECOND annotation on the same declaration, with arguments. The argument list is not part of the target name."
     },
     {
       "type": "references",
@@ -137,7 +138,7 @@
       "target": "Qualified",
       "confidenceMin": 0.95,
       "meta.isAnnotation": true,
-      "note": "POSITIVE 4 — QUALIFIED annotation (`@prefix.Qualified()`). The target is the LEAF the grammar's `name` field names (a `scoped_identifier`'s name child) — the alias-prefixed spelling `prefix.Qualified` is forbidden below, and the `@`/`()` are never in the target."
+      "note": "POSITIVE 4 \u2014 QUALIFIED annotation (`@prefix.Qualified()`). The target is the LEAF the grammar's `name` field names (a `scoped_identifier`'s name child) \u2014 the alias-prefixed spelling `prefix.Qualified` is forbidden below, and the `@`/`()` are never in the target."
     },
     {
       "type": "references",
@@ -146,7 +147,7 @@
       "confidenceMin": 0.95,
       "meta.isAnnotation": true,
       "meta.annotatedKind": "declaration",
-      "note": "POSITIVE 5 — a FIELD annotation, sibling form inside class_body (`class_body (annotation) (declaration ...)` — probed)."
+      "note": "POSITIVE 5 \u2014 a FIELD annotation, sibling form inside class_body (`class_body (annotation) (declaration ...)` \u2014 probed)."
     },
     {
       "type": "references",
@@ -154,7 +155,7 @@
       "target": "JsonKey",
       "confidenceMin": 0.95,
       "meta.isAnnotation": true,
-      "note": "POSITIVE 6 — a MULTI-DECLARATOR field: one annotation decorates both variables, and the symbol model makes each declarator its own property, so each declarator gets a row (same rule as the Java lane, JLS 8.3's annotation applying to both)."
+      "note": "POSITIVE 6 \u2014 a MULTI-DECLARATOR field: one annotation decorates both variables, and the symbol model makes each declarator its own property, so each declarator gets a row (same rule as the Java lane, JLS 8.3's annotation applying to both)."
     },
     {
       "type": "references",
@@ -162,7 +163,7 @@
       "target": "JsonKey",
       "confidenceMin": 0.95,
       "meta.isAnnotation": true,
-      "note": "POSITIVE 7 — the second declarator of the same annotated field. A rule that attributed the annotation to the declaration's FIRST name only passes POSITIVE 6 and fails this row."
+      "note": "POSITIVE 7 \u2014 the second declarator of the same annotated field. A rule that attributed the annotation to the declaration's FIRST name only passes POSITIVE 6 and fails this row."
     },
     {
       "type": "references",
@@ -171,7 +172,7 @@
       "confidenceMin": 0.95,
       "meta.isAnnotation": true,
       "meta.annotatedKind": "function_signature",
-      "note": "POSITIVE 8 — a METHOD annotation (sibling form: `class_body (annotation) (method_signature (function_signature ...))`). The carrier is the method NAME, because the annotation decorates the declaration that publishes it."
+      "note": "POSITIVE 8 \u2014 a METHOD annotation (sibling form: `class_body (annotation) (method_signature (function_signature ...))`). The carrier is the method NAME, because the annotation decorates the declaration that publishes it."
     },
     {
       "type": "references",
@@ -179,7 +180,7 @@
       "target": "Deprecated",
       "confidenceMin": 0.95,
       "meta.isAnnotation": true,
-      "note": "POSITIVE 9 — an annotation WITH an argument on a method; the carrier is still the method."
+      "note": "POSITIVE 9 \u2014 an annotation WITH an argument on a method; the carrier is still the method."
     },
     {
       "type": "references",
@@ -188,7 +189,7 @@
       "confidenceMin": 0.95,
       "meta.isAnnotation": true,
       "meta.annotatedKind": "parameter_annotation",
-      "note": "POSITIVE 10 — a PARAMETER annotation. The annotation is a CHILD of `formal_parameter` (probed); a parameter publishes no symbol of its own (DARTD8), so the annotation is attributed to the callable that declares it — the same attribution rule the Java lane uses for carrier positions."
+      "note": "POSITIVE 10 \u2014 a PARAMETER annotation. The annotation is a CHILD of `formal_parameter` (probed); a parameter publishes no symbol of its own (DARTD8), so the annotation is attributed to the callable that declares it \u2014 the same attribution rule the Java lane uses for carrier positions."
     },
     {
       "type": "references",
@@ -196,7 +197,7 @@
       "target": "deprecated",
       "confidenceMin": 0.95,
       "meta.isAnnotation": true,
-      "note": "POSITIVE 11 — a GETTER annotation, carrier = the getter's published property name."
+      "note": "POSITIVE 11 \u2014 a GETTER annotation, carrier = the getter's published property name."
     },
     {
       "type": "references",
@@ -204,7 +205,7 @@
       "target": "deprecated",
       "confidenceMin": 0.95,
       "meta.isAnnotation": true,
-      "note": "POSITIVE 12 — a CONSTRUCTOR annotation. A constructor symbol is always named `constructor` (DARTD3), so its annotation edge is sourced to the same name every other constructor row uses."
+      "note": "POSITIVE 12 \u2014 a CONSTRUCTOR annotation. A constructor symbol is always named `constructor` (DARTD3), so its annotation edge is sourced to the same name every other constructor row uses."
     },
     {
       "type": "references",
@@ -213,7 +214,7 @@
       "confidenceMin": 0.95,
       "meta.isAnnotation": true,
       "meta.annotatedKind": "enum_constant",
-      "note": "POSITIVE 13 — an ENUM CONSTANT annotation: annotation is a CHILD of `enum_constant` (probed), carrier = the constant's own symbol name."
+      "note": "POSITIVE 13 \u2014 an ENUM CONSTANT annotation: annotation is a CHILD of `enum_constant` (probed), carrier = the constant's own symbol name."
     },
     {
       "type": "references",
@@ -221,7 +222,7 @@
       "target": "deprecated",
       "confidenceMin": 0.95,
       "meta.isAnnotation": true,
-      "note": "POSITIVE 14 — a TOP-LEVEL VARIABLE annotation (program-level sibling form) attributed to the declared value, not to the module."
+      "note": "POSITIVE 14 \u2014 a TOP-LEVEL VARIABLE annotation (program-level sibling form) attributed to the declared value, not to the module."
     },
     {
       "type": "references",
@@ -229,7 +230,7 @@
       "target": "pragma",
       "confidenceMin": 0.95,
       "meta.isAnnotation": true,
-      "note": "POSITIVE 15 — a TOP-LEVEL FUNCTION annotation. The annotation is a program sibling of `function_signature` (probed)."
+      "note": "POSITIVE 15 \u2014 a TOP-LEVEL FUNCTION annotation. The annotation is a program sibling of `function_signature` (probed)."
     },
     {
       "type": "references",
@@ -238,7 +239,7 @@
       "confidenceMin": 0.95,
       "meta.isAnnotation": true,
       "meta.annotatedKind": "local_variable_declaration",
-      "note": "POSITIVE 16 — a LOCAL VARIABLE annotation. A local publishes no symbol (DARTD8), so the annotation is attributed to the enclosing function — the carrier-position rule again."
+      "note": "POSITIVE 16 \u2014 a LOCAL VARIABLE annotation. A local publishes no symbol (DARTD8), so the annotation is attributed to the enclosing function \u2014 the carrier-position rule again."
     },
     {
       "type": "references",
@@ -247,7 +248,7 @@
       "confidenceMin": 0.95,
       "meta.isAnnotation": true,
       "meta.annotatedKind": "static_final_declaration_list",
-      "note": "INFERRED TOP-LEVEL VARIABLE — `@deprecated final inferredTop = 6;` parses the modifier keyword as its OWN sibling between the annotation and the declarator list, so a carrier walk that took the immediate next sibling found `final_builtin` and published NOTHING. The walk now steps over the grammar's `*_builtin` modifier nodes."
+      "note": "INFERRED TOP-LEVEL VARIABLE \u2014 `@deprecated final inferredTop = 6;` parses the modifier keyword as its OWN sibling between the annotation and the declarator list, so a carrier walk that took the immediate next sibling found `final_builtin` and published NOTHING. The walk now steps over the grammar's `*_builtin` modifier nodes."
     },
     {
       "type": "references",
@@ -255,7 +256,7 @@
       "target": "deprecated",
       "confidenceMin": 0.95,
       "meta.isAnnotation": true,
-      "note": "TYPED const TOP-LEVEL VARIABLE (`const String typedTop`): the annotation's next siblings are `const_builtin`, `type_identifier`, `static_final_declaration_list` — the modifier-skip lands on the type node, whose declarator-list step names the variable."
+      "note": "TYPED const TOP-LEVEL VARIABLE (`const String typedTop`): the annotation's next siblings are `const_builtin`, `type_identifier`, `static_final_declaration_list` \u2014 the modifier-skip lands on the type node, whose declarator-list step names the variable."
     },
     {
       "type": "references",
@@ -273,7 +274,7 @@
       "confidenceMin": 0.95,
       "meta.isAnnotation": true,
       "meta.annotatedKind": "type_alias",
-      "note": "ANNOTATED TYPEDEF — the annotation is a CHILD of the `type_alias` wrapper (probed), a position the child-carrier reader did not cover; the truth oracle derived the row and the corpus gate reported the analyzer as MISSING on generic_metadata_test.dart."
+      "note": "ANNOTATED TYPEDEF \u2014 the annotation is a CHILD of the `type_alias` wrapper (probed), a position the child-carrier reader did not cover; the truth oracle derived the row and the corpus gate reported the analyzer as MISSING on generic_metadata_test.dart."
     },
     {
       "type": "references",
@@ -281,7 +282,7 @@
       "target": "ScopedCarrier",
       "confidenceMin": 0.95,
       "meta.isAnnotation": true,
-      "note": "TYPE-QUALIFIED annotation — `@ScopedCarrier.variant()`: the qualifier is the TYPE (the member selects a named constructor), so the target is `ScopedCarrier`, not the constructor segment. The alias table is what distinguishes this from the aliased case below; both are `scoped_identifier`."
+      "note": "TYPE-QUALIFIED annotation \u2014 `@ScopedCarrier.variant()`: the qualifier is the TYPE (the member selects a named constructor), so the target is `ScopedCarrier`, not the constructor segment. The alias table is what distinguishes this from the aliased case below; both are `scoped_identifier`."
     },
     {
       "type": "references",
@@ -289,7 +290,7 @@
       "target": "deprecated",
       "confidenceMin": 0.95,
       "meta.isAnnotation": true,
-      "note": "ALIAS-QUALIFIED annotation — `@core.deprecated` where `core` is an import alias: the type is the LEAF, because the qualifier is an alias no declaration carries."
+      "note": "ALIAS-QUALIFIED annotation \u2014 `@core.deprecated` where `core` is an import alias: the type is the LEAF, because the qualifier is an alias no declaration carries."
     }
   ],
   "forbidRelationships": [
@@ -317,7 +318,7 @@
     {
       "type": "uses",
       "target": "override",
-      "note": "the same rule for the method annotation name — an annotation is not a read of its own type in value position."
+      "note": "the same rule for the method annotation name \u2014 an annotation is not a read of its own type in value position."
     },
     {
       "type": "imports",
@@ -328,13 +329,13 @@
       "type": "references",
       "target": "deprecated",
       "meta.isAnnotation": null,
-      "note": "THE LABEL IS NOT ENOUGH — every annotation row carries `isAnnotation: true`; a `references` row to an annotation's target without the flag would be indistinguishable from an ordinary type mention and is forbidden so the distinction cannot be dropped silently."
+      "note": "THE LABEL IS NOT ENOUGH \u2014 every annotation row carries `isAnnotation: true`; a `references` row to an annotation's target without the flag would be indistinguishable from an ordinary type mention and is forbidden so the distinction cannot be dropped silently."
     },
     {
       "type": "references",
       "source": "arg",
       "target": "required",
-      "note": "A PARAMETER NAME PUBLISHES NO SYMBOL (DARTD8), so a parameter annotation must not be sourced to the parameter's spelling — it is attributed to the callable (`method`), pinned in the positive row."
+      "note": "A PARAMETER NAME PUBLISHES NO SYMBOL (DARTD8), so a parameter annotation must not be sourced to the parameter's spelling \u2014 it is attributed to the callable (`method`), pinned in the positive row."
     },
     {
       "type": "references",
@@ -346,13 +347,13 @@
       "type": "references",
       "source": "UsesScopedAnnotation",
       "target": "variant",
-      "note": "THE CONSTRUCTOR SEGMENT IS NOT THE TYPE — the leaf-taker this fix removes published `variant`, which answers no declared type. Together with the aliased positive row this pins the alias-table rule in both directions."
+      "note": "THE CONSTRUCTOR SEGMENT IS NOT THE TYPE \u2014 the leaf-taker this fix removes published `variant`, which answers no declared type. Together with the aliased positive row this pins the alias-table rule in both directions."
     },
     {
       "type": "references",
       "source": "AliasedAnnotation",
       "target": "core.deprecated",
-      "note": "THE ALIAS-QUALIFIED SPELLING, forbidden — `core` is an import alias, so the target must be the leaf."
+      "note": "THE ALIAS-QUALIFIED SPELLING, forbidden \u2014 `core` is an import alias, so the target must be the leaf."
     }
   ]
 }
