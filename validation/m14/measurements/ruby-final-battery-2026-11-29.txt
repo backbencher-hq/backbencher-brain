@@ -1,0 +1,52 @@
+RUBY LANE — FINAL GATE BATTERY (2026-11-29, wave 6)
+commit f36420786
+
+== 1. FIXTURES ==
+PASS  ruby/bare-call-owner
+PASS  ruby/callsite-lines-825
+PASS  ruby/core-class-claim
+PASS  ruby/dsl-claim-needs-test-code
+PASS  ruby/dsl-package-claim_test
+PASS  ruby/external-override
+PASS  ruby/file-scope-owner-pins
+PASS  ruby/foreign-singleton-ivar
+PASS  ruby/framework-surface-pins
+PASS  ruby/ivar-identity
+PASS  ruby/ivar-receiver-owner
+PASS  ruby/m60-deep-round
+PASS  ruby/master-review-wave
+PASS  ruby/member-identity
+PASS  ruby/member-language-claim
+PASS  ruby/mixes-in-modules
+PASS  ruby/mixin-discriminator
+PASS  ruby/ontology-factory-and-names
+PASS  ruby/ontology-imports-exports
+PASS  ruby/payload-and-complexity
+PASS  ruby/rack-wave-regressions
+PASS  ruby/receiver-write-is-not-local
+PASS  ruby/scoped-type-identity
+PASS  ruby/second-review
+PASS  ruby/stdlib-requires
+PASS  ruby/variable-receiver-owner
+summary: {"ruby":{"pass":26,"fail":0}}
+
+== 2. MUTANTS ==
+
+all 59 mutants caught - the gates can fail
+
+== 3. CLAIM + IDENTITY CENSUS ==
+corpus arm: 958 file(s) parsed, 1043 file claim(s) re-checked against the disk
+counts: {"fileClaim":7,"memberIdentity":8,"superTypes":3,"coreClaim":11,"decoysChecked":31}
+
+PASS — every claim re-derived from the tree/disk, every decoy silent, every class fired.
+
+== 4. M12 DIFFERENTIAL ==
+[rake] ruby: files=60 tree-truth=4589 file-level-label-target-covered=4589 (100%) MISSING=0 | analyzer-edges=2386 unexplained=2 (0.1%) heuristic=0 hash=a9aa4bec7e9cd15b | unexplained-by-label: calls=2
+[rack] ruby: files=60 tree-truth=7455 file-level-label-target-covered=7455 (100%) MISSING=0 | analyzer-edges=2731 unexplained=5 (0.2%) heuristic=0 hash=2896fb26edaf3516 | unexplained-by-label: calls=4,instantiates=1
+
+== 5. DOC TRUTH + LABEL COVERAGE ==
+doc-truth-emissions: 50 analyzers, FALSE_NEGATIVE=0 FALSE_POSITIVE=0 UNDOCUMENTED=0 MISSING_DOC=0 NO_CLAIM_TABLE=0 -> PASS
+PASS — every emitted label is either compared by the differential or declared in its lane spec.
+
+== 6. TYPE CHECK ==
+tsc errors: 0

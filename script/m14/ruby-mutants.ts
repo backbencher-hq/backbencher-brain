@@ -749,6 +749,69 @@ const narrowStdlibRequireList: Mutant = {
   },
 }
 
+/**
+ * THE FOREIGN-SINGLETON INJECTION — the defect the differential found, re-injected so a FIXTURE fails.
+ *
+ * ⇒ WHY THIS IS AN INJECTION AND NOT A REVERT, stated because the distinction matters. The fix is an
+ * ABSENCE: the analyzer never emits the row, so a transform (which runs after analysis) has nothing to
+ * remove. What this mutant adds is exactly the shape the defect produced on rake
+ * (`TestRakeTopLevelFunctions` claiming `@called`) — its job is to prove the fixture's forbid rows CAN
+ * fail, because a forbid row that can never fire is an assertion that asserts nothing.
+ *
+ * Caught by ruby/foreign-singleton-ivar, while the same fixture's RB-K row keeps the carve-out honest:
+ * `def @cfg.memo` must still read `Watcher.@cfg`.
+ */
+const injectForeignSingletonDefect: Mutant = {
+  id: "ruby/foreign-singleton-ivar-adopted",
+  language: "ruby",
+  defectClass: "wrong-owner",
+  description:
+    "injects the measured defect — the enclosing class claiming `@called`, an ivar of a foreign singleton receiver (`def @app.x`). An INJECTION rather than a revert: the fix is an absence, so the only way to prove the fixture's forbid rows can fail is to add the row they forbid. Caught by ruby/foreign-singleton-ivar.",
+  transform: r => ({
+    ...r,
+    symbols: [
+      ...(r.symbols ?? []),
+      { name: "@called", kind: "property", ownerName: "TestRakeTopLevelFunctions", metadata: { instanceVariable: true } },
+    ],
+    relationships: [
+      ...(r.relationships ?? []),
+      { type: "contains", source: "TestRakeTopLevelFunctions", target: "@called", confidence: 1 },
+      { type: "uses", source: "called", target: "TestRakeTopLevelFunctions.@called", confidence: 0.9 },
+    ],
+  }),
+}
+
+/**
+ * THE TEST-PATH GATE INJECTION — the test-DSL claim pushed onto library code.
+ *
+ * Gate 2 exists because in library code a receiverless `assert_equal` is more likely a project method of
+ * another file than the gem's assertion, and the claim would then explain a name the project owns. The
+ * gate is an ABSENCE too, so this is the injection that proves the fixture's forbids can fail.
+ *
+ * Caught by ruby/dsl-claim-needs-test-code, whose two forbid rows use the same manifest and the same
+ * vocabulary inside a plain class.
+ */
+const injectTestDslOutsideTestCode: Mutant = {
+  id: "ruby/test-dsl-claim-outside-test-code",
+  language: "ruby",
+  defectClass: "claim-laundering",
+  description:
+    "injects the test-DSL `packageScope` claim on every call whose target is in the vocabulary, regardless of where the file lives — gate 2 removed. Caught by ruby/dsl-claim-needs-test-code.",
+  transform: r => {
+    const known: Record<string, string> = { assert_equal: "minitest", must_equal: "minitest", describe: "rspec", it: "rspec" }
+    return {
+      ...r,
+      relationships: (r.relationships ?? []).map((x: any) => {
+        const md = x?.metadata ?? {}
+        if (x?.type !== "calls" || md.packageScope !== undefined) return x
+        const gem = known[String(x.target ?? "")]
+        if (gem === undefined) return x
+        return { ...x, metadata: { ...md, packageScope: { package: gem, name: String(x.target) } } }
+      }),
+    }
+  },
+}
+
 export const RUBY_MUTANTS: Mutant[] = [
   dropImplementsEdge,
   respellMixinKeyword,
@@ -770,4 +833,6 @@ export const RUBY_MUTANTS: Mutant[] = [
   dropVariableReceiverOwner,
   dropIvarReceiverOwner,
   narrowStdlibRequireList,
+  injectForeignSingletonDefect,
+  injectTestDslOutsideTestCode,
 ]
