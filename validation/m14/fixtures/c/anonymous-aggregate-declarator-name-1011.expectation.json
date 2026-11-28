@@ -1,0 +1,42 @@
+{
+  "fixtureId": "c/anonymous-aggregate-declarator-name-1011",
+  "language": "c",
+  "authoredBeforeAnalyzerRun": false,
+  "rationale": "TWO DEFECTS THE 40-FILE SLICE COULD NOT SEE, found by running the lane's own gate over a whole population (sqlite 354 corpus files, redis 747). (#1009) `#ifdef A … #elif B … #else … #endif` NESTS in the pinned grammar -- `#else` is a CHILD of `#elif`, which is a child of the `#ifdef` -- so the walker that descended one level published the `#elif` arm and dropped the `#else` arm. In jemalloc `test/include/test/mtx.h:8-16` the dropped member is `pthread_mutex_t lock`, the POSIX compilation, i.e. the one this box builds; the analyzer published 2 of that type's 3 `lock` members. (#1011) every anonymous aggregate in one body shared the placeholder `anonymous_struct`, so two of them produced ONE owner name with duplicate members and P8 convicted `sqlite3_geopoly_init.anonymous_struct.zName`, `Sqlitetest1_Init.anonymous_struct.zName` and `.xProc` on sqlite. The declarator (`gTab`, `lFirst`, `lSecond`) is the only SOURCE-derived handle an anonymous aggregate has, and the same discipline already applied to inline members (#951) and function-local tags (#961). (#1010) an arm member is marked CONDITIONAL on its edge, because the arms are mutually exclusive and a name repeated across them is legal C in every compilation -- without the mark the two `lock`s looked like two unconditional declarations of one name, which is legal in no compilation. AUTHORED AFTER THE RUN: the rows are the measured output of the production entry.",
+  "expectSymbols": [
+    { "name": "gTab", "kind": "struct", "note": "#1011: the anonymous struct's only name is the object it defines" },
+    { "name": "gTab", "kind": "variable", "note": "the object itself, still a symbol of its own kind" },
+    { "name": "c1011_mtx_t", "kind": "struct" },
+    { "name": "c1011_two.lFirst", "kind": "struct", "note": "#1011: a function-local anonymous aggregate, qualified by function THEN declarator" },
+    { "name": "c1011_two.lSecond", "kind": "struct", "note": "the second one must NOT share the first's name" }
+  ],
+  "forbidSymbols": [
+    { "name": "anonymous_struct", "note": "#1011: a bare placeholder is never published as an owner when the source gives a declarator" }
+  ],
+  "expectRelationships": [
+    { "type": "contains", "from": "gTab", "target": "a", "meta.memberKind": "property" },
+    {
+      "type": "contains",
+      "from": "c1011_mtx_t",
+      "target": "win_lock",
+      "meta.isConditional": true,
+      "note": "#1009/#1010: the `#ifdef` arm, marked conditional"
+    },
+    {
+      "type": "contains",
+      "from": "c1011_mtx_t",
+      "target": "mac_lock",
+      "meta.isConditional": true,
+      "note": "#1009: the `#elif` arm"
+    },
+    {
+      "type": "contains",
+      "from": "c1011_mtx_t",
+      "target": "posix_lock",
+      "meta.isConditional": true,
+      "note": "THE PINNED ROW: the `#else` arm, which the one-level walker dropped entirely"
+    },
+    { "type": "contains", "from": "c1011_two.lFirst", "target": "a" },
+    { "type": "contains", "from": "c1011_two.lSecond", "target": "a" }
+  ]
+}

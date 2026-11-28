@@ -532,17 +532,21 @@ check's own error (the endpoints are now documented in the script).
 
 ---
 
-## 9. CLOSING VERIFICATION SWEEP (final, at commit `f8f0b940a` and later)
+## 9. CLOSING VERIFICATION SWEEP (final, re-run at the closing commit)
 
 Every row is the output of the command beside it at the tree this section is committed in. Nothing here
 is quoted from an earlier run.
 
 | check | command | result |
 | --- | --- | --- |
-| fixtures | `bun run script/m14/run-fixtures.ts --lang c` | **60 pass / 0 fail**, baseline gate: no regressions |
-| lane gate, sqlite | `verify-c-lane.ts --corpus <sqlite> --max-files 40` | **C LANE GATE PASSED — 56/56 live mutants, 5 retired with a reason, 0 property violations** |
-| lane gate, jq | same, `--corpus <jq>` | **PASSED — 56/56, 0 violations** |
-| lane gate, redis | same, `--corpus <redis>` | **PASSED — 56/56, 0 violations** |
+| fixtures | `bun run script/m14/run-fixtures.ts --lang c` | **62 pass / 0 fail**, baseline gate: no regressions |
+| lane gate, sqlite | `verify-c-lane.ts --corpus <sqlite> --max-files 100000` | **C LANE GATE PASSED — 58/58 live mutants, 5 retired with a reason, 0 property violations, P13a 0, P13b 114/416 files** |
+| lane gate, jq | same, `--corpus <jq>` | **PASSED — 58/58, 0 violations, P13a 0, P13b 10/131** |
+| lane gate, redis | same, `--corpus <redis>` | **PASSED — 58/58, 0 violations, P13a 0, P13b 45/809, P8 exempts 5 macro-composed-name rows (C-D28)** |
+
+The three gate rows are run over each corpus's **WHOLE** population (`--max-files 100000`: sqlite 354
+corpus files, jq 69, redis 747), not the 40-file slice, because that is the population the claim is
+about — and raising it is how §10's five defects were found.
 | grammar conformance | `audit-analyzer-grammar.ts c` | **PASS — refs 69, unknown 0, unknownFields 0** |
 | citation contract | `c-citation-probe.ts` | **PASSED** (3 cited; same-file, unlisted, third-party uncited) |
 | lane oracle selftest | `c-oracle-verify.ts --selftest` | **PASSED** (5 cases + comparator control) |
@@ -559,9 +563,15 @@ Closing numbers, in production's key space (artifacts under
 
 | corpus | edges | resolved | ambiguous | unresolved | extOK | extFAIL | path (resolved / external / naming nothing) |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| sqlite 120 `.c` | 60,578 | 41,250 = 68.80% | 10,984 | 3,506 | 4,199 | 20 | 619 (124 / 464 / 31) |
-| jq 45 `.c` | 14,447 | 8,593 = 60.94% | 4,219 | 245 | 1,033 | 10 | 347 (139 / 199 / 9) |
-| redis 120 `.c` | 21,872 | 14,542 = 68.33% | 3,823 | 1,297 | 1,618 | 3 | 589 (471 / 117 / 1) |
+| sqlite 120 `.c` (key space 357 / 19,329) | 60,581 | 41,255 = 68.11% | 10,984 | 3,504 | 4,199 | 20 | 619 (124 / 464 / 31) |
+| jq 45 `.c` (key space 77 / 2,693) | 14,448 | 8,610 = 59.59% | 4,219 | 229 | 1,033 | 10 | 347 (139 / 199 / 9) |
+| redis 120 `.c` (key space 788 / 22,440) | 21,872 | 14,540 = 66.48% | 3,827 | 1,295 | 1,618 | 3 | 589 (471 / 117 / 1) |
+
+Whole-population emission at the closing commit (`c-emission-census.ts --cap=0`, artifact
+`measurements/c-emission-census-whole-population.txt`, control PASS): **5,002 of 5,002 parsed, 0
+failures, 38 repositories, 755 tracked-but-absent, 1 over the 1 MB cap**; `calls` 353,369 · `uses`
+162,229 · `references` 106,614 · `contains` 15,244 · `imports` 9,381 · `part_of` 8,315 · `overrides` 862
+· `instantiates` 182 · `exports` 146.
 
 ### What is NOT done, stated so the word "done" is not a claim it cannot carry
 
@@ -575,3 +585,43 @@ Closing numbers, in production's key space (artifacts under
   cannot be claimed without a charter-level addition. Counted per corpus, not absorbed.
 - **The six-questions table's historical numbers** have no re-runnable instrument and are marked
   historical in the provenance ledger.
+
+## 10. THE SECOND PASS: what raising the gate's population found
+
+The first closing pass ran the lane gate at its documented 40-file slice. This pass ran the SAME gate
+over each corpus's whole population (`--max-files 100000`) — and the properties, which are corpus-wide
+by construction, convicted five defect classes the slice had never reached. Each is fixed with a
+fixture and a caught mutant; the numbers are the runs in §9.
+
+| # | defect (measured) | where | fix | pin |
+| --- | --- | --- | --- | --- |
+| #1008 | a `#define` whose replacement list opens with `{` has no usable `name` field — the grammar binds it to a token FROM the replacement list, so the directive carried no symbol at all | 1 directive at sqlite's whole population, 0 in jq/redis | the name is the first identifier after `#define`, read from the PARSE (a NODE inside the ERROR child), never from text | `c/directive-and-macro-name-in-hard-regions-1007`, mutant `c-lane/991-macro-name-not-after-an-error` |
+| #1009 | `#ifdef A … #elif B … #else … #endif` NESTS (`#else` is a child of the `#elif`), so a one-level arm walk DROPPED the `#else` arm | jemalloc `mtx.h:8-16`: `mtx_t` published 2 of 3 `lock` members, and the missing one is the POSIX arm this box builds | recursive arm walk | `c/anonymous-aggregate-declarator-name-1011`, mutant `c-lane/1009-else-arm-dropped` |
+| #1012 | the same nesting on the UNION path (`lua_bit.c:47-54`: `BitNum` published `n`, never `b`) | redis deps | same walk, union extractor | pinned by `c-lane/957`'s fixture and the differential's `contains` truth |
+| #1010 | a member inside an arm was published UNCONDITIONAL, so two arms naming one member looked like two unconditional declarations — not legal C in any compilation | `mtx_t.lock` | `isInsidePreprocessorArm` marks the member, and the `contains` edge states `isConditional` and `memberKind` | fixture above; the two facts are what let P8 and P12 decide instead of guess |
+| #1011 | every anonymous aggregate in one body shared the placeholder `anonymous_struct`, so two produced ONE owner with duplicate members | sqlite 3 rows (`sqlite3_geopoly_init`, `Sqlitetest1_Init`) | the declarator names the type (`aFunc`, `gTab`, `lFirst`) — the only handle the source gives it | fixture above, mutant `c-lane/1011-anonymous-aggregate-placeholder` |
+
+Two gate instruments were repaired again rather than obeyed:
+
+- **P13** was a count floor recorded at 40 files; at 354 files it read 114 and failed for arithmetic
+  reasons. It is now **P13a**, a ZERO gate ("every `preproc_def`/`preproc_function_def` NODE has a macro
+  symbol", 0 over 416 sqlite files), plus **P13b**, the grammar residual scored as a RATE
+  (114/414 = 0.275/file; 10/129 jq; 45/807 redis), failing only if the rate grows.
+- **P12** (`contains X -> X`) convicted a shape the C standard permits — a member may share its
+  container's tag (`typedef struct size_dist { … size_dist_entry *size_dist; } size_dist;`,
+  redis-cli.c:10761-10766, 1 row). It now fires only when the edge cannot say what its member is, or says
+  its member is a CONTAINER.
+
+**And one fix was written, measured, and DELETED.** #1007 (a `#define` the walk never reaches) looked
+like 106 missing macro symbols at sqlite's whole population. The directives are recovered by the pinned
+wasm as ERROR nodes with no `preproc_def` at all (`call-shaped-declarator-912.c:58` →
+`58:0 ERROR "define BINOP(name)"`), so no extractor can reach them and minting from raw text is refused
+for a measured reason. A whole-tree sweep was implemented anyway and proved INERT: with it disabled,
+P13a still reads 0 over 416 files, because the walk already reaches every directive node the grammar
+produces — including one inside a struct body, which the fixture now pins as a CONTROL. The code is
+gone; the class is reported as P13b.
+
+The one class that stays open is **named and counted**: a macro-composed function name
+(`TEST_BEGIN(test_x) { … }` parses as a function called `TEST_BEGIN`, so two of them in one file are one
+name and their local types collide). 5 rows at redis's whole population, exempted by name in P8 and
+printed on every run, ruling **C-D28**.

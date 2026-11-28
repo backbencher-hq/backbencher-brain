@@ -1,0 +1,279 @@
+{
+  "population": {
+    "cap": 0,
+    "sampled": 5002,
+    "parsed": 5002,
+    "failed": 0,
+    "admitted": 5002,
+    "repos": 38,
+    "absent": 755,
+    "overCap": 1,
+    "exts": [
+      "c"
+    ],
+    "sizeCapBytes": 1048576
+  },
+  "control": {
+    "ok": true,
+    "checked": "published whole-population baseline",
+    "detail": "population 5002 parsed of 5002 admitted (38 repos) · last published readings on record: whole-.c instantiates 182/5,002 files (measurements/probe-c-instantiates-whole.txt) and the 400-file stride calls 32,064 · uses 12,754 · contains 1,123 · imports 1,427 · references 1,591 · overrides 53 · instantiates 19 · exports 9 (c-completeness.json _implemented_measured) — a difference is corpus drift or this turn's emissions, stated rather than averaged"
+  },
+  "perType": {
+    "calls": {
+      "edges": 353369,
+      "files": 3991,
+      "repos": 35
+    },
+    "uses": {
+      "edges": 162229,
+      "files": 3009,
+      "repos": 31
+    },
+    "references": {
+      "edges": 106614,
+      "files": 3499,
+      "repos": 33
+    },
+    "contains": {
+      "edges": 15244,
+      "files": 922,
+      "repos": 24
+    },
+    "imports": {
+      "edges": 9381,
+      "files": 2938,
+      "repos": 36
+    },
+    "part_of": {
+      "edges": 8315,
+      "files": 3628,
+      "repos": 26
+    },
+    "overrides": {
+      "edges": 862,
+      "files": 270,
+      "repos": 13
+    },
+    "instantiates": {
+      "edges": 182,
+      "files": 84,
+      "repos": 8
+    },
+    "exports": {
+      "edges": 146,
+      "files": 14,
+      "repos": 5
+    },
+    "extends": {
+      "edges": 0,
+      "files": 0,
+      "repos": 0
+    },
+    "implements": {
+      "edges": 0,
+      "files": 0,
+      "repos": 0
+    },
+    "decorates": {
+      "edges": 0,
+      "files": 0,
+      "repos": 0
+    },
+    "renders": {
+      "edges": 0,
+      "files": 0,
+      "repos": 0
+    },
+    "mixes_in": {
+      "edges": 0,
+      "files": 0,
+      "repos": 0
+    }
+  },
+  "perMarker": {
+    "c_function_call": {
+      "edges": 353369,
+      "files": 3991,
+      "repos": 35
+    },
+    "field_access": {
+      "edges": 122174,
+      "files": 2326,
+      "repos": 26
+    },
+    "type_reference": {
+      "edges": 106614,
+      "files": 3499,
+      "repos": 33
+    },
+    "identifier_usage": {
+      "edges": 40055,
+      "files": 2087,
+      "repos": 27
+    },
+    "include_dependency": {
+      "edges": 9381,
+      "files": 2938,
+      "repos": 36
+    },
+    "include_part_of": {
+      "edges": 8315,
+      "files": 3628,
+      "repos": 26
+    },
+    "c_redefinition": {
+      "edges": 862,
+      "files": 270,
+      "repos": 13
+    },
+    "c_allocation": {
+      "edges": 182,
+      "files": 84,
+      "repos": 8
+    },
+    "module_export": {
+      "edges": 146,
+      "files": 14,
+      "repos": 5
+    }
+  },
+  "callPayload": {
+    "functionPointer": {
+      "direct": {
+        "edges": 350998,
+        "files": 3988,
+        "repos": 35
+      },
+      "functionPointer": {
+        "edges": 2371,
+        "files": 266,
+        "repos": 15
+      }
+    },
+    "externalClaims": {
+      "iso-c-standard-library-name": {
+        "edges": 38431,
+        "files": 2134,
+        "repos": 30
+      }
+    }
+  },
+  "exportPayload": {
+    "macros": {
+      "JIM_EXPORT": {
+        "edges": 112,
+        "files": 1,
+        "repos": 1
+      },
+      "JEMALLOC_EXPORT": {
+        "edges": 20,
+        "files": 8,
+        "repos": 2
+      },
+      "DART_EXPORT_FIELD": {
+        "edges": 5,
+        "files": 1,
+        "repos": 1
+      },
+      "LUALIB_API": {
+        "edges": 5,
+        "files": 2,
+        "repos": 1
+      },
+      "SQLITE_WASM_EXPORT": {
+        "edges": 3,
+        "files": 1,
+        "repos": 1
+      },
+      "API": {
+        "edges": 1,
+        "files": 1,
+        "repos": 1
+      }
+    },
+    "markerKinds": {
+      "linkage": {
+        "edges": 112,
+        "files": 1,
+        "repos": 1
+      },
+      "convention": {
+        "edges": 31,
+        "files": 12,
+        "repos": 4
+      },
+      "attribute_macro": {
+        "edges": 3,
+        "files": 1,
+        "repos": 1
+      }
+    }
+  },
+  "overridePayload": {
+    "shapes": {
+      "conditional-redefinition": {
+        "edges": 492,
+        "files": 213,
+        "repos": 13
+      },
+      "undef-redefine": {
+        "edges": 370,
+        "files": 69,
+        "repos": 9
+      }
+    }
+  },
+  "instantiatePayload": {
+    "allocators": {
+      "sqlite3_malloc64": {
+        "edges": 66,
+        "files": 30,
+        "repos": 1
+      },
+      "sqlite3_malloc": {
+        "edges": 50,
+        "files": 27,
+        "repos": 1
+      },
+      "calloc": {
+        "edges": 28,
+        "files": 13,
+        "repos": 7
+      },
+      "malloc": {
+        "edges": 19,
+        "files": 17,
+        "repos": 4
+      },
+      "sqlite3_realloc64": {
+        "edges": 18,
+        "files": 10,
+        "repos": 1
+      },
+      "realloc": {
+        "edges": 1,
+        "files": 1,
+        "repos": 1
+      }
+    }
+  },
+  "referencePayload": {
+    "type_reference": {
+      "edges": 106614,
+      "files": 3499,
+      "repos": 33
+    }
+  },
+  "containsPayload": {
+    "property": {
+      "edges": 12672,
+      "files": 883,
+      "repos": 24
+    },
+    "enum_member": {
+      "edges": 2572,
+      "files": 165,
+      "repos": 18
+    }
+  }
+}
