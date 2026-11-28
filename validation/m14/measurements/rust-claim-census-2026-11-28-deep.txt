@@ -1,0 +1,3 @@
+importedName 8 · packageScope 10 · prelude-namespace 5 · std-path-namespace 4 · builtin-namespace 1
+
+PASS — every emitted claim verified by the arbiter's own check, every control passed (C1 fired for all five classes, C2 none refuted, C3 decoys absent, C4 strict-absent, C5 the inline-module mount, C6 every std-path claim states a system root, C7 the local-module decoy carried no claim).
