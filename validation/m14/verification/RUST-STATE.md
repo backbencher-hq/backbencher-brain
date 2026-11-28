@@ -136,10 +136,10 @@ claims**.
 | --- | ---: |
 | admitted files | 2,532 |
 | symbols | **40,492** |
-| relationships | **327,756** |
+| relationships | **327,761** |
 | files carrying a parse-error tree | 525 |
 | macro-argument reads (0.6 class) | 2,326 |
-| refused edges (counted, not silent) | **2,260** (0.689% of edges) |
+| refused edges (counted, not silent) | **2,248** (0.686% of edges) |
 
 **By kind:** function 10,175 (25.1%) · method 8,422 (20.8%) · property 7,892 (19.5%) ·
 enum_member 3,918 (9.7%) · impl 3,256 (8.0%) · struct 2,283 (5.6%) · module 2,125 (5.2%) ·
@@ -151,7 +151,7 @@ super 53 (0.1%).
 **Refusals, by class:** `uses:identifier_read` 1,223 · `calls:macro_invocation` 475 ·
 `decorates:unnamed_declaration` 265 · `decorates:inner_attribute` 202 ·
 `calls:call_expression` 63 · `uses:field_expression` 9 · `part_of:include_non_literal` 1 ·
-`references:keyword_bound_subject` 6 (RUST-D37/D41) · `references:unnameable_impl_source` 12 (RUST-D41) ·
+`references:keyword_bound_subject` 6 (RUST-D37/D41) · `references:unnameable_impl_source` 0 (RUST-D41: the 12 rows with an impl above them are written from `anonymous_impl`) ·
 `contains:self_named_member` 4 (§9.6.4).
 
 **The refusal ledger is the honesty contract in one number: 2,260 edges (0.689%) were
