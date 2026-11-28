@@ -1475,11 +1475,45 @@ export function derivePythonTruth(rootNode: any, moduleName?: string): TruthEdge
     // descended into functions and derived 3,225 class attributes that do not exist,
     // which is the mirror image of PY-6 and just as wrong: every local became a member.
     if (n.type === "function_definition" || n.type === "lambda") return
-    // NOR INTO A COMPREHENSION: it is its own scope, and CPython refuses to compile a walrus in a
-    // comprehension inside a class body at all (`lambda-scope-rejects-comprehension-walrus`), so a
-    // name read out of one is an opinion rather than a fact about the language.
+    // A COMPREHENSION IN A CLASS BODY IS ITS OWN SCOPE — but its CALLS STILL RUN. The walk used to
+    // return here outright, on the (correct) ground that a walrus inside a class-body comprehension
+    // is not even compilable and a name read out of one is an opinion: so nothing about its BINDERS
+    // is a fact. That is not the same question as `get_image_formats()` in
+    //
+    //     format = forms.ChoiceField(choices=[(f.name, f.label) for f in get_image_formats()])
+    //
+    // which is evaluated while the class body runs, exactly like the `ChoiceField(...)` call around
+    // it. Measured on a 1,316-file accuracy run of wagtail: this was the ONE disagreement between
+    // this oracle and the analyzer across 121,712 edges (`images/forms.py ImageInsertionForm ->
+    // get_image_formats`), and the analyzer was right — the oracle simply never looked. So a
+    // comprehension is walked for CALLS ONLY: no `uses`, no `references`, no binders, nothing that
+    // depends on the scope the comprehension opens.
     if (n.type === "list_comprehension" || n.type === "set_comprehension" ||
-        n.type === "dictionary_comprehension" || n.type === "generator_expression") return
+        n.type === "dictionary_comprehension" || n.type === "generator_expression") {
+      const walkCallsOnly = (m: any): void => {
+        if (!m) return
+        if (m.type === "function_definition" || m.type === "lambda" || m.type === "class_definition") return
+        if (m.type === "call") {
+          // the same PY-D17 refusal the class-scope call branch applies: an error-tolerant parse of
+          // a NON-python file under a `.py` name is not evidence of a call.
+          if (m.hasError === true) return
+          let tainted = false
+          for (let anc = m.parent; anc; anc = anc.parent) if (anc.type === "ERROR" || anc.isMissing === true) { tainted = true; break }
+          if (tainted) return
+          const fn = m.childForFieldName("function")
+          for (const leaf of calleeNames(fn)) {
+            if (!leaf || PY_BUILTINS.has(leaf) || isDunder(leaf)) continue
+            if (leaf[0] === leaf[0].toUpperCase() && leaf[0] !== leaf[0].toLowerCase() && classNames.has(leaf))
+              add("instantiates", cls, leaf, m.startPosition.row + 1)
+            else add("calls", cls, leaf, m.startPosition.row + 1)
+          }
+          return
+        }
+        for (let i = 0; i < m.namedChildCount; i++) walkCallsOnly(m.namedChild(i))
+      }
+      walkCallsOnly(n)
+      return
+    }
     // Nor into a NESTED class: `_Multipart._Part`'s members belong to `_Part`, and
     // attributing them to `_Multipart` is how a class ends up owning a member that is
     // one level deeper than the reader is.
