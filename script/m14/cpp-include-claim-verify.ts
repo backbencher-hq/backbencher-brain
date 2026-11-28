@@ -9,15 +9,18 @@
  *     the run's admitted file list; REFUTED (extFAIL) when no candidate is admitted. Emitted only when
  *     `fileClaimForTarget` could STAT the file from the caller's project root, so an absent header can
  *     never refute the lane.
- *   `sourcePathClaim` (SOURCE_PATH_CLAIM_KEY) — the include is ANGLE-form and names no project file,
- *     i.e. it is outside the population. Refuted when a run admits a file whose path answers it.
+ *   `sourcePathClaim` (SOURCE_PATH_CLAIM_KEY) — WITHDRAWN after measurement: emitted for an angle
+ *     include whose path no candidate resolved, and the whole-population arbiter REFUTED 1,524 of them
+ *     (`<fmt/format.h>` names a file the project ships under an include root this file cannot derive).
+ *     The instrument therefore asserts its ABSENCE, which is what keeps it withdrawn.
  *
  * WHAT IS ASSERTED, each able to FAIL:
  *   1. a quoted include of a file that exists → `importProjectFile` with the project-relative path;
  *   2. an ANGLE include of the SAME file → `importProjectFile` too (the form says where the compiler
  *      looks first, not where the file lives — the first draft wrote this claim in the quoted-only
  *      spread and the probe found it missing);
- *   3. an ANGLE include of a file that does NOT exist → `sourcePathClaim` and NO `importProjectFile`;
+ *   3. an ANGLE include of a file that does NOT exist → NEITHER claim (the withdrawn external claim
+ *      must stay withdrawn: 1,524 refutations is the measurement that retired it);
  *   4. a QUOTED include of a file that does NOT exist → NEITHER claim (it is as likely a system header
  *      written in quotes as a missing part, and the two are indistinguishable from this file);
  *   5. no project root (the fixture runner's own call shape) → NEITHER claim, because an unrooted
@@ -86,13 +89,13 @@ for (const [id, target] of [["quoted", "present"], ["angle", "inc/present.h"]] a
     `rows=${rows.length} claim=${JSON.stringify(rows[0]?.metadata?.importProjectFile)}`,
   )
 }
-// 3 — angle + absent → sourcePathClaim, and NOT a file claim
+// 3 — angle + absent → NEITHER claim (the external claim was withdrawn after 1,524 refutations)
 {
   const ext = claimOf(withRoot, "external/absent.h", "sourcePathClaim")
   const file = claimOf(withRoot, "external/absent.h", "importProjectFile")
   check(
-    "absent-angle-external-claimed",
-    ext.length === 1 && Array.isArray(ext[0].metadata.sourcePathClaim) && ext[0].metadata.sourcePathClaim[0] === "external/absent.h" && file.length === 0,
+    "absent-angle-unclaimed",
+    ext.length === 0 && file.length === 0,
     `sourcePath=${ext.length} importProjectFile=${file.length}`,
   )
 }
@@ -117,7 +120,7 @@ check(
     "rows differ with the claims",
   )
 }
-if (PROVE_RED) check("prove-red-control", claimOf(withRoot, "system_like", "sourcePathClaim").length > 0, "deliberately false: the absent QUOTED include must not be claimed")
+if (PROVE_RED) check("prove-red-control", claimOf(withRoot, "inc/present.h", "importProjectFile").length === 0, "deliberately false: the present file IS claimed")
 
 const failures = checks.filter((c) => !c.ok)
 const report = {
@@ -130,7 +133,7 @@ const report = {
 if (TEXT) {
   console.log(`cpp-include-claim-verify — ${checks.length} assertions`)
   for (const c of checks) console.log(`  ${c.ok ? "PASS" : "FAIL"}  ${c.id}${c.ok ? "" : ` — ${c.detail}`}`)
-  console.log(failures.length === 0 ? "PASS — file claims only where the file exists; external claims only for absent ANGLE includes" : `FAIL — ${failures.length} assertion(s) failed`)
+  console.log(failures.length === 0 ? "PASS — file claims only where the file exists; the withdrawn external claim stays withdrawn" : `FAIL — ${failures.length} assertion(s) failed`)
 } else console.log(JSON.stringify(report, null, 1))
 fs.rmSync(proj, { recursive: true, force: true })
 if (failures.length > 0) process.exit(3)
