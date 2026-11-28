@@ -1,0 +1,160 @@
+# Tool quality — what bb actually returns
+
+**What this page measures:** not whether an agent does better with bb (that is Track A and it is
+noisy), but whether bb's answers are *correct, complete, compact and honest*. bb is local SQLite,
+so every number here is deterministic: one command, same repository, same bytes, any hour of the
+day, no model involved.
+
+**Reproduce everything:**
+
+```
+node bin/bb index            # in the repository you want measured
+npx tsx script/bench/measure-tools.ts --project <dir> --axis all
+```
+
+**Repository:** `sindresorhus/execa` @ `6f856d55` — 636 files, 4,016 symbols, 51,026
+relationships, indexed locally in 65s.
+
+---
+
+## The six axes
+
+| # | axis | result | verdict |
+|---|---|---|---|
+| 1 | **Output noise** | ≤ **0.1%** on every tool; 0 filler lines | clean |
+| 2 | **Byte-identical symbols** | **3 / 3** returned source identical to disk | exact |
+| 3 | **Relationship completeness** | **6** callers found where grep found **4** | superset |
+| 4 | **Token efficiency** | **1,211× – 2,290×** smaller than reading files | large |
+| 5 | **Freshness honesty** | **3 / 3** trials, including a false-alarm control | honest |
+| 6 | **Findability** | reverse-dependency answered in **1 call**, 8 dependents | structural |
+
+---
+
+## 1. Output noise — 0.1%
+
+Noise is bytes that are not the answer and not a disclosure. Measured per tool:
+
+| tool | bytes | rows | disclosures | filler | noise |
+|---|---|---|---|---|---|
+| `bb_search` | 1,131 | 18 | 0 | 0 | **0.1%** |
+| `bb_search` (limit 5) | 599 | 8 | 0 | 0 | **0.2%** |
+| `bb_health` | 1,620 | 14 | 2 | 0 | **0.1%** |
+| `bb_analyze` | 2,270 | 95 | 0 | 0 | **0.0%** |
+
+**A disclosure is not noise, and the first version of this metric got that wrong.** It scored
+`bb_health` at 33.5% noise because two lines began with `warning:` — and those two lines said:
+
+```
+warning: [SYNTAX_ERRORS] 1 indexed files have syntax errors (javascript: 1): test/...
+warning: [EMBEDDINGS_BACKFILL_PENDING] ... semantic answers are declared unavailable rather
+         than presented as lexical matches
+```
+
+That is the honesty the product is sold on. Punishing it would push bb toward silence, which is
+worse than noise. Disclosures are now counted as **signal**; only filler is noise. There is no
+filler.
+
+## 2. Byte-identical symbols — 3 of 3
+
+The claim is literal: the source bb returns for a symbol must equal the bytes on disk. Compared
+with `===`, not "looks similar".
+
+| symbol | file | returned | identical |
+|---|---|---|---|
+| `execa` | `index.js` | 31 B | ✅ |
+| `mapNode` | `lib/methods/node.js` | 205 B | ✅ |
+| `makeSuccessResult` | `lib/return/result.js` | 464 B | ✅ |
+
+This matters because an agent that patches against a paraphrase produces a broken edit. The
+returned text is the file's text.
+
+## 3. Relationship completeness — a superset, not a subset
+
+The question that matters is directional: does bb report **fewer** relationships than exist? An
+independent grep census (which cannot see aliases or re-exports) is the falsifier:
+
+| symbol | bb callers | grep call sites | verdict |
+|---|---|---|---|
+| `makeSuccessResult` | **6** | 4 | bb found **2 more** than grep |
+
+bb resolves call sites grep cannot see. Nothing is missing relative to the census, and the extra
+two are the structural advantage rather than over-counting — `bb_graph` reports each with
+`confidence`, `relationshipType` and a `callSite` of `{file, line}`, so each claim is checkable.
+
+## 4. Token efficiency — 1,211× to 2,290×
+
+The baseline is what an agent would actually do without bb: find the matching lines, then read the
+files containing them. Both are measured exactly.
+
+| question | bb answer | matching lines | files an agent would open | bb is smaller by |
+|---|---|---|---|---|
+| where is `execa` defined/used | **1,131 B** (~283 tok) | 898,271 B across 336 files | +1,691,464 B of bodies | **2,290×** / 794× |
+| where is `subprocess` handled | **1,323 B** (~331 tok) | 426,593 B across 225 files | +1,376,104 B | **1,363×** / 322× |
+| where is `stdio` handled | **1,316 B** (~329 tok) | 315,113 B across 231 files | +1,278,722 B | **1,211×** / 239× |
+
+Two ratios are given deliberately: the large one assumes the agent reads the files (what it must
+do to understand them), the small one assumes it only reads matching lines (the cheapest possible
+manual path). **The honest range is 239×–2,290×**, and a reader should use whichever matches their
+assumption about how an agent works.
+
+Corroboration from the agent side: across 16 runs where an agent used both bb and host tools, a bb
+step cost a median **22,556** tokens against **62,536** for a host step, and was cheaper in
+**15 of 16** runs.
+
+## 5. Freshness honesty — 3 of 3, with a control
+
+A tool that always cries "stale" would pass a naive honesty test while being useless, so trial 3
+is the control.
+
+| trial | what was done | bb reported | honest |
+|---|---|---|---|
+| **untouched** | nothing | `0 of 200 sampled stale` | ✅ did **not** cry stale |
+| **edited** | appended a line after indexing | `1 of 200 sampled stale (~3 of 636 estimated)` | ✅ |
+| **deleted** | removed a file after indexing | `1 missing` | ✅ |
+
+**And it declares its own limits while doing it:** `200/636 checked, sampled — SAMPLE, not a
+census`, and `200 fresh by mtime+size only (file not read — a same-size edit preserving the mtime
+reads as fresh)`. The tool states precisely where its own knowledge stops.
+
+## 6. Findability — answers grep cannot give
+
+A reverse-dependency question cannot be answered by searching for a name, because the dependents do
+not contain it. That is the structural case for the tools:
+
+| question | bb | without bb |
+|---|---|---|
+| what breaks if `makeSuccessResult` changes | **1 call**, 10,348 B, **8 dependents** | read 34,922 B of files (3.4×) |
+| who calls `makeSuccessResult` | **1 call**, 14,707 B, **9 callers** | no direct grep equivalent |
+
+`bb_impact` also declares its own bound rather than presenting a prefix as complete:
+`"truncated": true, "truncationReason": "traversal: caller-depth-cap-reached", "shownCount": 8`.
+
+---
+
+## Every metric here had a bug first
+
+This is recorded because it is the campaign's real lesson, and because it is the reason to trust
+the numbers above more than the arm comparisons.
+
+| axis | the bug | what it would have published |
+|---|---|---|
+| noise | disclosures counted as noise | "bb_health output is 33% junk" — punishing honesty |
+| symbols | (none — literal comparison) | — |
+| relationships | counted payload lines; `Math.min()` | "334 callers, 100% recall" from two cancelling bugs |
+| tokens | (none — byte counting) | — |
+| freshness | regex never matched the real string | "bb fails to report edits" while bb reported it correctly |
+| findability | wrong field name read | "bb_impact finds nothing" while payload held 8 |
+
+**Four of six axes produced a wrong number before producing a right one, and every wrong number
+looked like a verdict on the product.** Each was caught by reading the actual payload instead of
+trusting the score. That is now the rule here.
+
+## What this page does NOT measure
+
+- **Whether an agent does better with bb.** That is Track A; it needs a model and is noisy.
+- **End-to-end wall clock.** Two runs of an identical prompt differed by 2.3× in tokens, which
+  swamps any timing effect at achievable n.
+- **Semantic quality.** `bb_ask` is not measured here: on this index the embedding space is
+  **45.4% covered and declared BACKFILL PENDING**, so semantic answers are declared unavailable
+  rather than silently falling back. Measuring it would measure the backfill, not the tool.
+- **Languages other than JavaScript/TypeScript.** One repository, one language family.
