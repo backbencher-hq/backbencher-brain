@@ -1,6 +1,18 @@
 # Benchmarks — what we measured, and what the numbers mean
 
-Read in this order:
+There are two tracks, and they answer different questions. Read the one you came for.
+
+### Track B — is the tool correct, complete and compact? (deterministic)
+
+**`TOOL-QUALITY.md`** — the first measurement of what bb *returns*, as opposed to whether an agent
+does better with it. Seven axes, every number reproducible by one command with no model involved:
+output noise **0.0%**, symbols **3/3 byte-identical**, relationship completeness (bb found **6**
+callers where grep found **4**), token efficiency **1,211×–2,290×**, freshness honesty 3/3 with a
+documented caveat, findability (reverse dependency in 1 call), and degradation honesty under a
+real provider outage. The page also tabulates the **four metric bugs** that produced wrong verdicts
+before the right ones, because that is the reason to trust it.
+
+### Track A — does an agent do better with bb? (needs the model; noisy)
 
 1. **`typescript/TS-LANGUAGE.md`** — the per-language answer. Start here.
 2. `typescript/TS-PROJECT4.md` — the per-project state of the execa corpus.
