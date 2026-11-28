@@ -246,6 +246,24 @@ export function manifestDependenciesIn(dir: string): Set<string> | null {
       }
     }
   }
+  // ── *.gemspec (ruby) — ADDED 2026-11-29, IN THE SAME COMMIT AS THE ANALYSIS SIDE THAT READS IT.
+  //
+  // MEASURED WHY: gql-ruby's Gemfile names NEITHER `rspec` NOR `minitest` (it names `minitest-mock`),
+  // while its gemspec declares `minitest` as a DEVELOPMENT dependency — which is where a library
+  // corpus puts its test framework. With the Gemfile alone the ruby lane's `packageScope` claim
+  // fired on 8,095 rows and the arbiter could verify NONE of them (`ext?  8,095`): unverifiable is
+  // the honest third outcome and not a failure, but a claim no manifest can answer is noise, so the
+  // reader learns the file the framework lives in. THE RULE IS THE SAME ON BOTH SIDES — the analyzer
+  // (`rubyDeclaredGems` in `src/ast/real-ruby-analyzer.ts`) parses the identical three forms, because
+  // a claim the arbiter cannot answer and a claim the analyzer cannot state are the same defect seen
+  // from two ends.
+  for (const entry of (() => { try { return readdirSync(dir) } catch { return [] as string[] } })()) {
+    if (!entry.endsWith(".gemspec")) continue
+    const text = read(entry)
+    if (text === null) continue
+    sawManifest = true
+    for (const m of text.matchAll(/add_(?:runtime_|development_)?dependency\s*\(?\s*['"]([^'"]+)['"]/g)) add(m[1])
+  }
   // ── pom.xml (maven) — ADDED 2026-10-20, same reason. A maven dependency is `group:artifact`, and a
   // claim names the PACKAGE, which is the GROUP (`org.slf4j`), so BOTH spellings are recorded: the
   // coordinate for a coordinate-shaped claim, and the group alone for a package-shaped one.

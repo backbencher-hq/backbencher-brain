@@ -1,0 +1,4 @@
+# A FIXTURE MANIFEST — the test-DSL claim is gated on the PROJECT's own declaration,
+# so the fixture project must declare what its spec file uses.
+gem "minitest"
+gem "rspec"

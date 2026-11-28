@@ -1033,6 +1033,17 @@ async function runLang(runLangLang: string, overrideAnalyzer?: any): Promise<{ p
           overrideCompanion: analyzeContext?.overrideCompanion ?? subIndex.typeMembers,
         }
       }
+      // PROJECT ROOT, OPT-IN PER FIXTURE (`"projectRoot": true`).
+      //
+      // A claim whose evidence is the PROJECT's own manifest (`packageScope` for a test-DSL gem,
+      // ruby's 2026-11-29 wave 4) cannot fire without a root: `rubyDeclaredGems` returns an empty
+      // set, so every such claim would be silently unexercised and a mutant that deleted it would
+      // SURVIVE a green suite. Opt-in for the same reason `crossFileOverride` is: switching it on
+      // globally would change every lane's file-claim and manifest behaviour mid-flight, with no pin
+      // on the change. `dir` IS the fixture directory — the project a fixture describes.
+      if ((exp as any).projectRoot) {
+        analyzeContext = { ...(analyzeContext ?? {}), projectRoot: dir }
+      }
       result = await analyzer.analyze(tree.rootNode, content, `fixtures/${runLangLang}/${src}`, analyzeContext)
     }
     const fixtureFilePath = `fixtures/${runLangLang}/${src}`

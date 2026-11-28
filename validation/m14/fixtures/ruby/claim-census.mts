@@ -44,7 +44,7 @@ import { tmpdir } from "node:os"
 import { execFileSync } from "node:child_process"
 import * as path from "node:path"
 import { ASTEngine } from "../../../../src/ast/engine"
-import { RUBY_CORE_CLASSES, RUBY_STDLIB_CLASSES, RUBY_STDLIB_REQUIRES } from "../../../../src/ast/real-ruby-analyzer"
+import { RUBY_CORE_CLASSES, RUBY_STDLIB_CLASSES, RUBY_STDLIB_REQUIRES, RUBY_TEST_DSL } from "../../../../src/ast/real-ruby-analyzer"
 
 const failures: string[] = []
 const counts = { fileClaim: 0, memberIdentity: 0, superTypes: 0, coreClaim: 0, decoysChecked: 0 }
@@ -423,6 +423,80 @@ writeFileSync(
     counts.decoysChecked++
     if (selfOwned.some((r: any) => String(r.target) === decoy)) failures.push(`C11: a decoy got a proved owner: ${decoy}`)
   }
+}
+
+// ──────────────────────────────────────────────────────────
+// PROJECT E — THE TEST-DSL PACKAGE CLAIM AND ITS MANIFEST GATE.
+// ──────────────────────────────────────────────────────────
+{
+  const rootE = mkdtempSync(path.join(tmpdir(), "rb-claim-e"))
+  writeFileSync(path.join(rootE, "Gemfile"), "gem \"minitest\"\n")
+  mkdirSync(path.join(rootE, "spec"), { recursive: true })
+  mkdirSync(path.join(rootE, "lib"), { recursive: true })
+  writeFileSync(
+    path.join(rootE, "spec", "a_spec.rb"),
+    [
+      "describe \"thing\" do",        // rspec vocabulary — DECOY: the Gemfile declares no rspec
+      "  it \"works\" do",            // same decoy
+      "    assert_equal 1, 1",        // minitest — declared -> claimed
+      "    must_equal 2",             // minitest family -> claimed
+      "    helper_thing",             // not in any vocabulary -> DECOY
+      "  end",
+      "end",
+      "",
+    ].join("\n"),
+  )
+  writeFileSync(
+    path.join(rootE, "lib", "b.rb"),
+    "class B\n  def go\n    assert_equal 1, 1\n  end\nend\n",
+  )
+  const res = await parse(path.join(rootE, "spec", "a_spec.rb"), rootE)
+  const libRes = await parse(path.join(rootE, "lib", "b.rb"), rootE)
+  const calls: any[] = (res.relationships ?? []).filter((r: any) => r.type === "calls")
+  const claimed = calls.filter((r: any) => r.metadata?.packageScope !== undefined)
+  if (claimed.length === 0) failures.push("C12: no test-DSL claim fired — the census measured nothing")
+
+  // C12 — THE CLAIM IS THE MANIFEST'S: the package must be DECLARED in the Gemfile this census just
+  // wrote, the name must be in the analyzer's own vocabulary for that gem, and the row must carry the
+  // exact payload the arbiter reads.
+  for (const r of claimed) {
+    const ps = r.metadata.packageScope
+    if (ps?.package !== "minitest") failures.push(`C12: claimed package ${JSON.stringify(ps?.package)}, which this Gemfile does not declare`)
+    if (String(ps?.name) !== String(r.target)) failures.push(`C12: claim names ${ps?.name} on a row for ${r.target}`)
+    if (!RUBY_TEST_DSL.some((f) => f.gems.includes(String(ps?.package)) && f.names.has(String(r.target)))) {
+      failures.push(`C12: ${r.target} is in no vocabulary family for ${ps?.package}`)
+    } else counts.coreClaim++
+  }
+  for (const decoy of ["describe", "it", "helper_thing"]) {
+    counts.decoysChecked++
+    if (claimed.some((r: any) => String(r.target) === decoy)) {
+      failures.push(`C12: a decoy carried the claim: ${decoy} (rspec is not in this project's Gemfile, and helper_thing is in no list)`)
+    }
+  }
+
+  // GATE 2, re-derived at scale: a LIBRARY file using the same vocabulary carries no claim.
+  counts.decoysChecked++
+  const libClaimed = (libRes.relationships ?? []).filter(
+    (r: any) => r.type === "calls" && r.metadata?.packageScope !== undefined,
+  )
+  if (libClaimed.length > 0) failures.push(`C12: ${libClaimed.length} test-DSL claim(s) in LIBRARY code (gate 2 lost)`)
+
+  // GATE 3, the other half: a gemspec's DEVELOPMENT dependency is where a library corpus declares its
+  // test framework, so it must satisfy the claim too — and a gem in NEITHER manifest still must not.
+  const rootF = mkdtempSync(path.join(tmpdir(), "rb-claim-f"))
+  mkdirSync(path.join(rootF, "spec"), { recursive: true })
+  writeFileSync(
+    path.join(rootF, "claim.gemspec"),
+    "Gem::Specification.new do |s|\n  s.add_development_dependency \"rspec\", \"~> 3.0\"\nend\n",
+  )
+  writeFileSync(path.join(rootF, "spec", "c_spec.rb"), "it \"works\" do\n  1\nend\n")
+  const resF = await parse(path.join(rootF, "spec", "c_spec.rb"), rootF)
+  const claimedF = (resF.relationships ?? []).filter(
+    (r: any) => r.type === "calls" && r.metadata?.packageScope?.package === "rspec",
+  )
+  if (claimedF.length === 0) {
+    failures.push("C12: a gemspec's add_development_dependency \"rspec\" did not satisfy the claim — the manifest side and the analysis side disagree")
+  } else counts.coreClaim++
 }
 
 // C4 — THE CORPUS ARM: every published file claim names a file that is really there.

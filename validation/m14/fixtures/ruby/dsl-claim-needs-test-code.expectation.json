@@ -1,0 +1,15 @@
+{
+  "fixtureId": "ruby/dsl-claim-needs-test-code",
+  "language": "ruby",
+  "authoredBeforeAnalyzerRun": true,
+  "projectRoot": true,
+  "rationale": "Gate 2 of the test-DSL claim. The fixture project's Gemfile declares minitest and rspec and this file uses their vocabulary, but it is LIBRARY code (`lib`-shaped name, no `_test.rb`/`_spec.rb` suffix, not under `spec/` or `test/`) — so no claim fires. Without this gate the claim would be a 'bare call in any file' heuristic, which is exactly the laundering shape the fleet's packageScope doctrine forbids: in library code a receiverless `assert_equal` is more likely a project method of another file, and the claim would then explain a name the project owns.",
+  "expectRelationships": [
+    { "type": "calls", "source": "summarize", "target": "assert_equal", "comment": "the CALL is published — the refusal is about the claim, not the edge" },
+    { "type": "calls", "source": "summarize", "target": "describe" }
+  ],
+  "forbidRelationships": [
+    { "type": "calls", "target": "assert_equal", "meta.packageScope": { "package": "minitest", "name": "assert_equal" }, "note": "library code must not carry the test-DSL claim even though the name and the manifest both qualify" },
+    { "type": "calls", "target": "describe", "meta.packageScope": { "package": "rspec", "name": "describe" }, "note": "same, for the RSpec vocabulary" }
+  ]
+}
