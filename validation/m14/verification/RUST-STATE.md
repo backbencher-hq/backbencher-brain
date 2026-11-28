@@ -338,8 +338,8 @@ lowercased the tag after the analyzer had stopped — fixed this pass).
 
 | gate | command | result |
 | --- | --- | --- |
-| fixtures | `bun script/m14/run-fixtures.ts --lang rust` | **41 pass / 0 fail** (39 after the late pass; new here: `turbofish-callee-is-a-call`, `statement-integrity-impl-extern`, plus an `extends` row and its control in `where-self-bound`) |
-| mutants | `npx tsx script/m14/rust-lane-mutants.ts` (lane-owned battery) | **16/16 caught, 0 survivors** — five added in the final pass (one per RUST-D40…D44), five added or repaired in the late pass, two of those because they had gone STALE (§9.6.3). The shared registry (`mutate-analyzer.ts`, MASTER-owned) keeps its own 47 rust mutants unchanged |
+| fixtures | `bun script/m14/run-fixtures.ts --lang rust` | **43 pass / 0 fail** (41 after the previous pass; new here: `std-path-claim` and `written-receiver-type`) |
+| mutants | `npx tsx script/m14/rust-lane-mutants.ts` (lane-owned battery) | **19/19 caught, 0 survivors** — three added in the deep pass (one per RUST-D45…D47, the third being the decoy stated AS a mutant), five in the pass before (one per RUST-D40…D44), and five added or repaired before that, two of those because they had gone STALE (§9.6.3). The shared registry (`mutate-analyzer.ts`, MASTER-owned) keeps its own 47 rust mutants unchanged |
 | grammar audit | `npx tsx script/m14/audit-analyzer-grammar.ts --lang rust` | **PASS refs=91 unknown=0 unknownFields=0** (caught `optional_type_parameter`, a name this grammar does not declare, before commit) |
 | docs | `npx tsx script/m14/verify-analyzer-docs.ts --lang rust` | see the run below — the page was rewritten to the shipped contract this pass |
 | differential | `--lang rust --sample 60` | **0 missing / 0 unexplained at 100% coverage, five rotations, both corpora** (§4 — three oracle defects fixed to get here) |
@@ -347,11 +347,11 @@ lowercased the tag after the analyzer had stopped — fixed this pass).
 | declaration | `rust-declaration.ts` | 14/14 types close exactly |
 | manifest AST | `bun script/m14/rust-manifest-ast-verify.ts` | **PASS — 746 manifests, 0 disagreements**, comparing the dependency names the `packageScope` claim cites, DERIVED FROM THE TOML AST's `dotted_key` structure — it FAILS against the pre-fix reader (§9.6.2) |
 | claim census | `npx tsx validation/m14/fixtures/rust/claim-census.mts` | **PASS** — every emitted claim re-checked by the ARBITER's own verifiers; C1–C5 controls passed (C5 is new: the inline-module mount reads `""` on the pre-fix arithmetic and `src/util.rs` on the fixed one) |
-| site oracle agreement | `npx tsx script/m14/rust-module-and-bounds-verify.ts --files 0` | **PASS — 2,532 files, 1,885 module rows + 797 bound rows, row-for-row agreement** |
+| site oracle agreement | `npx tsx script/m14/rust-module-and-bounds-verify.ts --files 0` | **PASS — 2,532 files, 1,885 module rows + 798 bound rows, row-for-row agreement** |
 | typecheck | `tsc` on the analyzer | **0 errors in `real-rust-analyzer.ts`** |
-| decision citations | `npx tsx script/m14/rust-decision-citations.ts` | **PASS** — 83 citations of 27 decision ids, 0 phantom, against the **57-entry** register (RUST-D34…D39 added by the late pass, RUST-D40…D44 by this one). Reverting the register to the pre-pass state (`--spec` of `67a496278^`) reads **15 phantom citations, exit 1** — the check demonstrably fails on the defect it exists for |
+| decision citations | `npx tsx script/m14/rust-decision-citations.ts` | **PASS** — 0 phantom against the **61-entry** register (RUST-D34…D39 added by the late-2026-11-27 pass, RUST-D40…D44 by the next, RUST-D45…D48 by the deep pass). Reverting the register to the pre-pass state (`--spec` of `67a496278^`) reads **15 phantom citations, exit 1** — the check demonstrably fails on the defect it exists for |
 | regex census | `bun script/m12/verify-regex-census.ts` | **PASSED** — rust still carries **0** regex literals |
-| whole-population arm | `incoming-gate.ts rust rs 0` | **2,532/2,532, 327,756 edges, closure exact, extFAIL 0, bindFAIL 0, ext? 0, bind? 0** (§9.7) |
+| whole-population arm | `incoming-gate.ts rust rs 0` | **2,532/2,532, 327,761 edges, closure exact, extFAIL 0, bindFAIL 0, ext? 0, bind? 0** (§9.8) |
 
 The grammar audit's repo-wide `dead-literal gate FAILED` line names **javascript** and
 **typescript** (another lane's regressions, not this one); rust's own row is PASS with 0 unknown.
