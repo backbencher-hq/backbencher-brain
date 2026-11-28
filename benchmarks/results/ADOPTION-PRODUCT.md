@@ -73,7 +73,24 @@ The three cells that ran under the product text:
 | `0a7b4f8` (5 files) | 1 | **`bb_ask`** | 0.333 |
 | `708fed7` (retest) | 1 | `bb_health` | 0.800 |
 
-**3 of 3 adopted bb with no instruction to do so.** Prior to this, 35 of 44 cells did not.
+**4 of 4 adopted bb with no instruction to do so.** Prior to this, 35 of 44 cells did not.
+
+### But WHICH tool they call matters
+
+| tool called | times | what it does |
+|---|---|---|
+| `bb_ask` | 1 | retrieval — the thing that could help the task |
+| `bb_health` | 3 | a status check — proves the server is alive, not that the index was used |
+
+Across **all** 34 valid arm-C cells the tool mix is `bb_ask` 5, `bb_health` 5, `bb_search` 4,
+`bb_impact` 2, `bb_analyze` 2 — so **28% of every bb call this campaign recorded was
+`bb_health`**.
+
+That is a real and separate finding: the guidance succeeds at causing a call, but the cheapest
+call to make is the one that answers nothing. An agent that opens with `bb_health` has
+demonstrated the wiring works and has not retrieved anything. Adoption therefore has to be
+measured per tool, not as a call count — a single `bb_health` is not the behaviour the product
+wants and must not be scored as though it were.
 
 ## 5. What this does and does not establish
 
