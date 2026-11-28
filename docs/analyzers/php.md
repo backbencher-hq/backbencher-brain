@@ -20,6 +20,13 @@
   deliberately NOT routed (the extension is ambiguous across languages).
 - Wiring: `ASTEngine.getAnalyzer("php")` → `RealPhpAnalyzer` (`src/ast/engine.ts:2396`)
 
+**About the `file.ts:NNNN` citations in this page.** They name the line at the round that wrote
+the claim, and the file has grown under them since (the receiver pass alone added ~1,400 lines at
+the top of the class). The durable reference is the construct or method named beside the number —
+`memberOwner`, `resolveOverrides`, `emitInclude` — not the offset. Numbers inside a citation are
+kept because they were true when measured; a reader who needs the current offset should grep the
+named symbol.
+
 **Why this lane is more than one file — a convention decision with its evidence (2026-11-28).**
 Nine `src/ast/php-*.ts` modules sit beside the analyzer, and the split is not taste: each of them is
 read by a consumer that runs OUTSIDE a per-file analyzer, where symbols and a database exist.
