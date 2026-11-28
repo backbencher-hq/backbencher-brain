@@ -1,0 +1,23 @@
+{
+  "fixtureId": "ruby/bare-call-owner",
+  "language": "ruby",
+  "authoredBeforeAnalyzerRun": true,
+  "rationale": "A receiverless call is `self.name`, and `self` is an instance of the enclosing class — a LOCAL fact when this file declares that method under that class. Measured over the corpus: 3,196 bare calls, 1,199 naming a method the same file declares in the enclosing class. The analyzer attaches `metadata.owner` with `ownerEvidence: \"lexical-self\"` and nothing else: no owner for a name the file does not declare, none for a name declared in a SIBLING class (a bare call cannot reach one), and none from a top-level `def` (whose self is `main`). The measured cost is disclosed rather than hidden: 248 of the 1,189 provable rows decline in the store because the enclosing class name is duplicated in the repository, which is the honest NULL class.",
+  "expectSymbols": [
+    { "name": "Report", "kind": "class" },
+    { "name": "Other", "kind": "class" },
+    { "name": "render", "kind": "method" },
+    { "name": "helper", "kind": "method" }
+  ],
+  "expectRelationships": [
+    { "type": "calls", "source": "render", "target": "helper", "meta.owner": "Report", "meta.ownerEvidence": "lexical-self", "comment": "`Report` declares `helper` in this very file — the proof is local" },
+    { "type": "calls", "source": "render", "target": "missing_thing", "meta.bareCall": true, "comment": "declared nowhere: the row keeps its gap and gets no owner" },
+    { "type": "calls", "source": "render", "target": "other_helper", "meta.bareCall": true, "comment": "declared in a SIBLING class — a bare call on `self` cannot reach it" },
+    { "type": "calls", "source": "toplevel", "target": "toplevel_helper", "meta.bareCall": true, "comment": "a top-level def has no class for `self`" }
+  ],
+  "forbidRelationships": [
+    { "type": "calls", "source": "render", "target": "missing_thing", "meta.owner": "Report", "note": "an owner attached to a name the class does not declare would be the exact defect this proof exist to avoid: a guess wearing evidence's clothes" },
+    { "type": "calls", "source": "render", "target": "other_helper", "meta.owner": "Report", "note": "the method exists in the FILE but not in the OWNER — file-wide lookup is not the rule, class-scoped proof is" },
+    { "type": "calls", "source": "toplevel", "target": "toplevel_helper", "meta.owner": "Report", "note": "no enclosing class, therefore no self-type to state" }
+  ]
+}

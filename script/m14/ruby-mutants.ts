@@ -408,6 +408,207 @@ const dropTopLevelConstant: Mutant = {
   }),
 }
 
+/**
+ * THE INSTANCE-VARIABLE MEMBER MUTANT — the member symbol dropped, which is the measured pre-fix
+ * state of the lane's worst label (`uses`: 14 resolved of 4,760, all unresolved reads of a member
+ * no key space could hold).
+ *
+ * The mutant removes every `property` symbol whose name starts with `@` (and, with it, the
+ * `contains` edge the symbol produced), so an ivar read is again a name nothing declares.
+ *
+ * Caught by ruby/ivar-identity's `@balance` symbol row.
+ */
+const dropIvarMember: Mutant = {
+  id: "ruby/ivar-member-dropped",
+  language: "ruby",
+  defectClass: "symbol-loss",
+  description:
+    "drops every instance-variable member symbol (`property` whose name starts with `@`), which is the pre-fix state: an ivar is a member of exactly one class, the class is the file's own lexical scope, and the analyzer published nothing for it — so `uses` read 4,760 edges with 14 resolved and 4,746 unresolved. The `contains` edge goes with the symbol because it is derived from the symbol list. Caught by ruby/ivar-identity.",
+  transform: r => ({
+    ...r,
+    symbols: (r.symbols ?? []).filter((s: any) => !(s?.kind === "property" && String(s?.name ?? "").startsWith("@"))),
+    relationships: (r.relationships ?? []).filter(
+      (x: any) => !(x?.type === "contains" && String(x?.target ?? "").startsWith("@")),
+    ),
+  }),
+}
+
+/**
+ * THE SCOPED-IDENTITY MUTANT — a class's `qualifiedName` dropped, so the PATH a source writes has no
+ * key again (558 ambiguous `extends` rows over the admitted population, dominated by
+ * `GraphQL::Schema::Object`-shaped bases).
+ *
+ * Caught by ruby/scoped-type-identity, and caught TWICE over: the leaf-chain retarget also becomes
+ * impossible, so the base falls back to the bare leaf and the fixture's forbid row fires.
+ */
+const dropScopedQualifiedName: Mutant = {
+  id: "ruby/scoped-qualified-name-dropped",
+  language: "ruby",
+  defectClass: "identity-loss",
+  description:
+    "strips `qualifiedName` from class/module symbols declared inside a scope AND un-retargets the edges that the proof produced — the full PRE-FIX output. Measured need for the second half: with only the symbol stripped, the suite reported this mutant SURVIVED (0 → 0 failures), because the transforms run AFTER the analysis, so the edges kept the spelling the (now missing) identity had produced. A mutant that leaves the output self-inconsistent measures an inconsistency no consumer sees; the pre-fix analyzer emitted BOTH defects, so the revert reproduces both. Caught by ruby/scoped-type-identity's forbid on the bare-leaf base.",
+  transform: r => ({
+    ...r,
+    symbols: (r.symbols ?? []).map((s: any) => {
+      if (!s?.qualifiedName) return s
+      if (s.kind !== "class" && s.kind !== "module") return s
+      const { qualifiedName, ...rest } = s
+      return rest
+    }),
+    relationships: (r.relationships ?? []).map((x: any) => {
+      const md = x?.metadata ?? {}
+      if (md.retargetedBy !== "lexical-scope") return x
+      const t = String(x.target ?? "")
+      const cut = t.lastIndexOf("::")
+      if (cut <= 0) return x
+      const { retargetedBy, ...rest } = md
+      return { ...x, target: t.slice(cut + 2), metadata: rest }
+    }),
+  }),
+}
+
+/**
+ * THE LEXICAL-RETARGET MUTANT — the proof dropped while the identity stays.
+ *
+ * `class Item < Base` inside `module Shop` names `Shop::Base` (ruby's constant lookup prefers the
+ * lexical scope, and the file declares it there). The mutant strips `retargetedBy` and puts the
+ * target back to the bare leaf, which is exactly the pre-fix edge: a name that is one of several
+ * project-wide declarations.
+ *
+ * Caught by ruby/scoped-type-identity's forbid row AND its positive row (both spellings of the same
+ * contract, so a mutant cannot satisfy one by breaking the other).
+ */
+const dropLexicalRetarget: Mutant = {
+  id: "ruby/lexical-retarget-dropped",
+  language: "ruby",
+  defectClass: "identity-loss",
+  description:
+    "removes the lexical-scope retarget: an `extends` target that carries `metadata.retargetedBy = \"lexical-scope\"` goes back to the bare leaf, i.e. the pre-fix spelling (`Base` rather than `Shop::Base`) which is ambiguous project-wide. Caught by ruby/scoped-type-identity.",
+  transform: r => ({
+    ...r,
+    relationships: (r.relationships ?? []).map((x: any) => {
+      const md = x?.metadata ?? {}
+      if (md.retargetedBy !== "lexical-scope") return x
+      const t = String(x.target ?? "")
+      const cut = t.lastIndexOf("::")
+      if (cut <= 0) return x
+      const { retargetedBy, ...rest } = md
+      return { ...x, target: t.slice(cut + 2), metadata: rest }
+    }),
+  }),
+}
+
+/**
+ * THE STDLIB-REQUIRE MUTANT — the citation dropped from a load directive whose path the INTERPRETER
+ * provides (`json`, `set`, `fileutils`).
+ *
+ * The gems (`rspec/core`, `grpc`) are untouched by it, which is the point: the mutant reproduces the
+ * measured pre-fix state for the stdlib names without touching the rows that must stay uncited.
+ *
+ * Caught by ruby/stdlib-requires' three positive `meta.languageNamespacePolicy` rows.
+ */
+const dropStdlibRequireClaim: Mutant = {
+  id: "ruby/stdlib-require-claim-dropped",
+  language: "ruby",
+  defectClass: "claim-loss",
+  description:
+    "removes `languageNamespace` / `languageNamespacePolicy` from `imports`/`references` rows, restoring the pre-fix state in which `require \"json\"` was filed as an undeclared path (516 unresolved `imports` rows over the admitted population). Caught by ruby/stdlib-requires.",
+  transform: r => ({
+    ...r,
+    relationships: (r.relationships ?? []).map((x: any) => {
+      if (x?.type !== "imports" && x?.type !== "references") return x
+      const md = x?.metadata ?? {}
+      if (!("languageNamespace" in md)) return x
+      const { languageNamespace, languageNamespacePolicy, ...rest } = md as any
+      return { ...x, metadata: rest }
+    }),
+  }),
+}
+
+/**
+ * THE MEMBER-LEVEL CITATION MUTANT — the claim dropped from a call or an override whose OWNER is a
+ * class the interpreter ships.
+ *
+ * Measured before the citation existed (`ruby-arm-2026-11-29-wave2.log`): `calls` 27,521 unresolved,
+ * of which `expand_path` alone 121 — a member of `File`, a class no project declares — and
+ * `overrides` 1,756 unresolved with `StandardError#to_s` among them.
+ *
+ * Caught by ruby/member-language-claim's three positive rows (a call, an `extends`, an override),
+ * which is why the decoys in the same fixture matter: this mutant must NOT change them.
+ */
+const dropMemberLanguageClaim: Mutant = {
+  id: "ruby/member-language-claim-dropped",
+  language: "ruby",
+  defectClass: "claim-loss",
+  description:
+    "removes `languageNamespace`/`languageNamespacePolicy` from `calls` and `overrides` rows, restoring the state in which `File.expand_path` and `StandardError#to_s` were filed as names the project failed to declare. Caught by ruby/member-language-claim.",
+  transform: r => ({
+    ...r,
+    relationships: (r.relationships ?? []).map((x: any) => {
+      if (x?.type !== "calls" && x?.type !== "overrides") return x
+      const md = x?.metadata ?? {}
+      if (!("languageNamespace" in md)) return x
+      const { languageNamespace, languageNamespacePolicy, ...rest } = md as any
+      return { ...x, metadata: rest }
+    }),
+  }),
+}
+
+/**
+ * THE QUALIFIED-BASE CAUSE MUTANT — the declared cause dropped from an override whose base is a
+ * SCOPED name (`class Secretive < Vendor::Client`).
+ *
+ * The guard used to require an unqualified base, so these rows were unresolved AND silent: a
+ * measured 1,271 rows (causeOK 138 → 1,409 when the statement was made). The mutant puts the guard
+ * back.
+ *
+ * Caught by ruby/member-language-claim's `Secretive.call` positive row.
+ */
+const dropQualifiedBaseCause: Mutant = {
+  id: "ruby/qualified-base-cause-dropped",
+  language: "ruby",
+  defectClass: "claim-loss",
+  description:
+    "drops `baseBeyondRunScope` from every override row, and is the FAITHFUL pre-fix output for the 1,271 rows whose base was written with a scope (a superset: the unqualified rows lose a cause they already carried). It states why this is the smallest honest mutant available: the metadata does not record whether the base was scoped at emission time, and adding a field whose only consumer is a mutant would be instrumentation for the instrument. Caught by ruby/member-language-claim's `Secretive.call -> Client.call` row, whose cause the fixture pins.",
+  transform: r => ({
+    ...r,
+    relationships: (r.relationships ?? []).map((x: any) => {
+      const md = x?.metadata ?? {}
+      if (x?.type !== "overrides" || md.baseBeyondRunScope === undefined) return x
+      const { baseBeyondRunScope, ...rest } = md
+      return { ...x, metadata: rest }
+    }),
+  }),
+}
+
+/**
+ * THE BARE-CALL OWNER MUTANT — the lexical-self proof dropped.
+ *
+ * `def render; helper; end` inside `class Report` is `self.helper`; the file declares `helper` under
+ * `Report`, so the owner is provable. Removing the proof puts the row back to a bare name that can
+ * only be bound by project-wide uniqueness — measured 3,196 such rows before the proof, 1,199 of
+ * them provable.
+ *
+ * Caught by ruby/bare-call-owner's positive row AND its three refuses (the fixture pins both halves,
+ * so a mutant cannot satisfy one by breaking the other).
+ */
+const dropBareCallOwner: Mutant = {
+  id: "ruby/bare-call-owner-dropped",
+  language: "ruby",
+  defectClass: "identity-loss",
+  description:
+    "removes `owner`/`ownerEvidence: \"lexical-self\"` from bare calls, restoring the pre-fix row that could only resolve if the method name were unique project-wide. Caught by ruby/bare-call-owner.",
+  transform: r => ({
+    ...r,
+    relationships: (r.relationships ?? []).map((x: any) => {
+      const md = x?.metadata ?? {}
+      if (md.ownerEvidence !== "lexical-self") return x
+      const { owner, ownerEvidence, ...rest } = md
+      return { ...x, metadata: rest }
+    }),
+  }),
+}
+
 export const RUBY_MUTANTS: Mutant[] = [
   dropImplementsEdge,
   respellMixinKeyword,
@@ -417,4 +618,11 @@ export const RUBY_MUTANTS: Mutant[] = [
   collapseOverrideTarget,
   dropCoreClassClaim,
   dropTopLevelConstant,
+  dropIvarMember,
+  dropScopedQualifiedName,
+  dropLexicalRetarget,
+  dropStdlibRequireClaim,
+  dropMemberLanguageClaim,
+  dropQualifiedBaseCause,
+  dropBareCallOwner,
 ]

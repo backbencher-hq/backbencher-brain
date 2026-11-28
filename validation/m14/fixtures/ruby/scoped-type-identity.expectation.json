@@ -1,0 +1,67 @@
+{
+  "fixtureId": "ruby/scoped-type-identity",
+  "language": "ruby",
+  "authoredBeforeAnalyzerRun": true,
+  "rationale": "Two rules that together make a scoped type answerable. (1) PUBLISH THE PATH: a class or module declared inside a scope publishes `qualifiedName = <scope chain>::<name>`, because that is the name a source writes when it refers to the type from anywhere and the store's strategy-1 exact match is keyed on it — without it 558 `extends` rows were ambiguous over the admitted population, dominated by this shape (`Schema` 165, `Error` 55, `InputObject` 46). (2) LEXICAL RETARGET: `class Item < Base` inside `module Shop` names `Shop::Base` — ruby's constant lookup prefers the lexical scope — and the file PROVES it here by declaring the name in that same scope, so the edge is re-spelled on that proof and marked `retargetedBy: \"lexical-scope\"`. A base the file does not declare keeps its written spelling: the resolver's job, not a guess. `Outside < Shop::Item` is the control — a path written by the source must pass through untouched.",
+  "expectSymbols": [
+    {
+      "name": "Shop",
+      "kind": "module"
+    },
+    {
+      "name": "Base",
+      "kind": "class",
+      "ownerName": "Shop"
+    },
+    {
+      "name": "Item",
+      "kind": "class",
+      "ownerName": "Shop"
+    },
+    {
+      "name": "Outside",
+      "kind": "class"
+    }
+  ],
+  "expectRelationships": [
+    {
+      "type": "extends",
+      "source": "Item",
+      "target": "Shop::Base",
+      "meta.retargetedBy": "lexical-scope",
+      "line_number": 20,
+      "comment": "the base is written bare; the scope the file declares it in is what ruby resolves, and the edge says so"
+    },
+    {
+      "type": "extends",
+      "source": "Outside",
+      "target": "Shop::Item",
+      "line_number": 24,
+      "comment": "it is the written path — the control that the retarget never fires on a spelling that already carries its scope"
+    },
+    {
+      "type": "contains",
+      "source": "Shop",
+      "target": "Base"
+    },
+    {
+      "type": "contains",
+      "source": "Shop",
+      "target": "Item"
+    },
+    {
+      "type": "exports",
+      "source": "scoped-type-identity",
+      "target": "Outside",
+      "meta.resolvedTarget": "file-unit"
+    }
+  ],
+  "forbidRelationships": [
+    {
+      "type": "extends",
+      "source": "Item",
+      "target": "Base",
+      "note": "the bare leaf: ambiguous project-wide, and a different name from the one ruby resolves in this scope"
+    }
+  ]
+}
