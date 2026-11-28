@@ -1,3 +1,8 @@
+/** Char scan: drop a leading namespace separator (R1 — the family carries no regex). */
+function stripLeadingBackslash(value: string): string {
+  return value.charCodeAt(0) === 92 ? value.substring(1) : value
+}
+
 /**
  * Reconcile PHP's implicit class-method overrides against stored declaration
  * identities. Runs after generic name resolution, including incremental repair.
@@ -59,7 +64,7 @@ export function reconcilePhpProjectOverrides(rawDb: any, projectId: string): Php
     WHERE s.project_id=? AND f.language='php' AND s.symbol_type IN ('class','interface','enum')`).all(projectId)) {
     const metadata = objectMetadata(row.annotations)
     if (typeof metadata.fqn !== "string") continue
-    const identity = metadata.fqn.toLowerCase()
+    const identity = stripLeadingBackslash(metadata.fqn).toLowerCase()
     const declarations = hierarchy.get(identity) ?? []
     declarations.push(Array.isArray(metadata.superTypeIdentities) ? metadata.superTypeIdentities : [])
     hierarchy.set(identity, declarations)
@@ -75,7 +80,7 @@ export function reconcilePhpProjectOverrides(rawDb: any, projectId: string): Php
   `).all(projectId)) {
     const metadata = objectMetadata(row.annotations)
     if (typeof metadata.fqn !== "string" || !metadata.fqn) continue
-    const identity = metadata.fqn.replace(/^\\/, "").toLowerCase()
+    const identity = stripLeadingBackslash(metadata.fqn).toLowerCase()
     const type: PhpType = {
       id: row.id, file: row.file_id, name: metadata.fqn, identity,
       parent: typeof metadata.baseIdentity === "string" ? metadata.baseIdentity : undefined,

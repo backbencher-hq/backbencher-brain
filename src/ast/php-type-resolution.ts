@@ -1,3 +1,8 @@
+/** Char scan: drop a leading namespace separator (R1 — the family carries no regex). */
+function stripLeadingBackslash(value: string): string {
+  return value.charCodeAt(0) === 92 ? value.substring(1) : value
+}
+
 /** Bind written PHP class types by canonical namespace identity after name resolution. */
 export interface PhpTypeResolutionResult {
   scanned: number
@@ -16,7 +21,7 @@ export function reconcilePhpTypeTargets(rawDb: any, projectId: string): PhpTypeR
     let name: unknown
     try { name = JSON.parse(row.annotations ?? "{}").fqn } catch { continue }
     if (typeof name !== "string" || !name) continue
-    const key = name.replace(/^\\/, "").toLowerCase()
+    const key = stripLeadingBackslash(name).toLowerCase()
     const list = types.get(key) ?? []
     list.push({ id: row.id, file: row.file_id, kind: row.symbol_type })
     types.set(key, list)
