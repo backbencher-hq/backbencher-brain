@@ -42,6 +42,7 @@
 
 import type { Node } from "web-tree-sitter"
 import { ASTEngine } from "./engine"
+import { fileClaimForTarget, FILE_CLAIM_MAX_BYTES } from "./file-claim"
 
 // ============================================================================
 // RUBY BUILTINS — filtered from call relationships (same contract as JS/Python)
@@ -307,6 +308,67 @@ export const RUBY_BUILTINS = new Set([
 ])
 
 // Rails-specific call targets (emit as property/use edges, not call edges)
+
+/**
+ * THE RUBY CORE CLASSES — defined by the language's own runtime, with no `require`.
+ *
+ * A CLOSED, CHECKED LIST, not a vocabulary grown from the corpus. It exists for one
+ * statement only: `Hash.new` CONSTRUCTS THE CORE `Hash`, and that is a fact about ruby
+ * rather than about this checkout — so the row may carry a citation
+ * (`languageNamespace`) instead of being filed as "a name this project does not
+ * declare". MEASURED over the admitted population before it existed: 578 `instantiates`
+ * rows target `Class`, 187 `OpenStruct`, 109 `Hash`, 83 `StringIO`, 64 `Object`, 46
+ * `Set`, all unresolved by construction because a per-file analyzer cannot see the
+ * language's own runtime in the key space.
+ *
+ * The citation is safe by the arbiter's own rule rather than by this file's word: the
+ * claim carries `languageNamespacePolicy: "strict-absent"`, so it is read ONLY where
+ * the run declares nothing for the target name — a project that declares its own
+ * `Hash` keeps its own answer and the claim falls through. That is the cpp lane's
+ * `std::move` lesson (`NAMESPACE_POLICY_KEY`), applied unchanged.
+ *
+ * Membership rule, so the list cannot grow by convenience: a name is here because
+ * `ruby -e 'p defined?(Name)'` answers without any `require`, i.e. it is part of the
+ * runtime the language ships. Anything that has to be required (`Set`, `OpenStruct`,
+ * `StringIO`, `Logger`, ...) is in RUBY_STDLIB_CLASSES below and cites `stdlib`
+ * instead — a different, equally closed statement ("the standard library that ships
+ * with the interpreter"), which is the same category rust's `std`/`core`/`alloc`
+ * citation covers.
+ */
+export const RUBY_CORE_CLASSES = new Set<string>([
+  "Object", "BasicObject", "Module", "Class", "Kernel",
+  "String", "Symbol", "Integer", "Float", "Rational", "Complex",
+  "Array", "Hash", "Range", "Regexp", "MatchData", "Proc", "Method", "UnboundMethod",
+  "Enumerator",
+  "Exception", "StandardError", "RuntimeError", "ArgumentError", "TypeError",
+  "NameError", "NoMethodError", "KeyError", "IndexError", "RangeError",
+  "IOError", "SystemCallError", "ZeroDivisionError", "FrozenError",
+  "Thread", "ThreadGroup", "Mutex", "Queue", "Fiber", "Binding",
+  "Struct", "Data", "Time", "File", "Dir", "IO", "Process", "Signal",
+  "GC", "ObjectSpace", "Marshal", "Random", "Math", "Comparable", "Enumerable",
+  "TrueClass", "FalseClass", "NilClass", "Encoding", "Enumerator",
+])
+
+/**
+ * THE RUBY STANDARD LIBRARY CLASSES this lane can cite: shipped with the interpreter,
+ * reached by `require` (or by default where ruby pre-loads them). Same closed-list rule
+ * and same membership test as RUBY_CORE_CLASSES — `ruby -r<name>` makes it defined, and
+ * the class is part of the distribution rather than of any project's Gemfile. A gem is
+ * NOT here: a gem is a dependency, and the honest instrument for one is a manifest
+ * check (`packageScope`), which this lane deliberately does not emit — a gem's name and
+ * its require path are different strings (`rspec-core` vs `rspec/core`), so the claim
+ * could not be checked against a Gemfile without a mapping vocabulary.
+ */
+export const RUBY_STDLIB_CLASSES = new Set<string>([
+  "Set", "SortedSet", "OpenStruct", "StringIO", "StringScanner", "Pathname",
+  "Tempfile", "FileUtils", "Logger", "JSON", "YAML", "Psych",
+  "Digest", "Base64", "SecureRandom", "URI", "CSV", "Benchmark",
+  "Timeout", "Socket", "TCPSocket", "UDPSocket", "IPAddr",
+  "Net", "OpenSSL", "Zlib", "GzipReader", "Date", "DateTime",
+  "BigDecimal", "Matrix", "Vector", "Prime", "Coverage", "Ripper",
+  "Erb", "ERB", "Monitor", "Observable", "Forwardable",
+])
+
 /**
  * True when a superclass expression is a statically nameable constant /
  * scope path (`Foo`, `::Foo`, `A::B::C`, `A :: B`). Anything else — a call
@@ -465,12 +527,33 @@ export const RAILS_MACRO_METHODS = new Set([
 // MAIN ANALYZER
 // ============================================================================
 export class RealRubyAnalyzer implements ASTEngine.LanguageAnalyzer {
+  /**
+   * THE FILE BEING ANALYZED, for the two facts a `require` claim needs: where the
+   * requiring file sits (a `require_relative` path resolves against it) and which
+   * PROJECT it sits in (a file claim is verified against the project's admitted
+   * list, so the candidate has to be spelled project-relative).
+   *
+   * INSTANCE STATE rather than a threaded parameter, and the safety argument is a
+   * property of this analyzer rather than a hope: `analyze` is SYNCHRONOUS from its
+   * first statement to its return (no `await`, no callback, no parser load inside),
+   * so nothing can interleave between the assignment below and the last read. Set on
+   * every call — never merged across files — and cleared to `undefined` when the
+   * caller supplies no project root, which is exactly the "this caller does not know
+   * which project this file is in" state `AnalyzeContext.projectRoot` documents.
+   */
+  private claimFilePath: string | undefined
+  private claimProjectRoot: string | undefined
+
   public analyze(
     rootNode: Node,
     content: string,
     filePath: string,
     context?: ASTEngine.AnalyzeContext,
   ): Omit<ASTEngine.ParseResult, "language" | "metadata"> & { metadata?: Partial<ASTEngine.FileMetadata> } {
+    this.claimFilePath = filePath
+    this.claimProjectRoot = typeof context?.projectRoot === "string" && context.projectRoot.length > 0
+      ? context.projectRoot
+      : undefined
     const symbols: ASTEngine.UniversalSymbol[] = []
     const imports: ASTEngine.ImportInfo[] = []
     const exports: ASTEngine.ExportInfo[] = []
@@ -594,6 +677,37 @@ export class RealRubyAnalyzer implements ASTEngine.LanguageAnalyzer {
             superClass,
             isRailsModel,
             isRailsController,
+            // DIRECT SUPER TYPES, PUBLISHED (ruby lane, 2026-11-28).
+            //
+            // `metadata.superTypes` is the field the store copies into
+            // `brain_symbol.super_types`, and that column is the ancestry the resolution
+            // machinery walks: `member-owner-resolution.ts` builds its ancestor frontier
+            // from it, and `script/m14/owner-channel.ts` (the incoming gate's owner
+            // channel) reads the same payload off the parsed symbol. Java published this
+            // key in 2026-11-17 after measuring that attaching an owner to an inherited
+            // member WITHOUT ancestry measurably LOST resolutions (646,596 -> 645,690).
+            //
+            // Ruby carried the heritage in `metadata.superClass` ALONE, which nothing on
+            // the resolution side reads — so the class on the far end of every
+            // `class Child < Parent` had no ancestry in the resolver at all, and an
+            // owner-carrying call could never be resolved through the class that inherits
+            // the member. MEASURED on the admitted population before this key existed:
+            // the gate's `--index` arm is BYTE-IDENTICAL to its no-index arm (0 rows moved
+            // by the project index), which is what a heritage-blind resolver looks like.
+            //
+            // TWO SPELLINGS, because the two readers key differently and neither is a
+            // guess: the WRITTEN path is what the source says (`GraphQL::Schema::Member`),
+            // and the LEAF is what a ruby class SYMBOL is named — `rubyReopenIdentity`
+            // puts the scope path in `ownerName`, so `brain_symbol.name` holds the leaf.
+            // `parentByName`/`parentByKey` look the whole name up first and then the last
+            // segment (split on `\\` for php paths, which does NOT split `::`), so only the
+            // leaf can resolve here; the written path is kept because a consumer reading
+            // `super_types` is entitled to the qualifier the source wrote. The leaf is
+            // added ONLY when it differs, and a leaf with more than one declaration is
+            // left to the resolver's own uniqueness rule (it declines rather than guesses).
+            ...(this.rubySuperTypeNames(superClass) !== undefined
+              ? { superTypes: this.rubySuperTypeNames(superClass) }
+              : {}),
             // A class declared inside a `class << obj` body lands on that object's
             // SINGLETON, so no consumer can reach it by name. The module branch
             // below carries the same marker for the same reason, and the export
@@ -995,9 +1109,13 @@ export class RealRubyAnalyzer implements ASTEngine.LanguageAnalyzer {
       // --- Assignment at module/class level (constants, instance vars) ---
       // Dynamic class/module creation also applies at TOP level (owner
       // undefined) — `Point = Struct.new` almost always sits at file top
-      // level, so gating on owner would miss the common case. Plain
-      // constants keep the existing owner-gated behavior.
-      if (type === "assignment" && (owner || this.isDynamicClassFactoryRhs(node))) {
+      // level, so gating on owner would miss the common case. PLAIN CONSTANTS AT TOP LEVEL
+      // ARE ALSO READ NOW (2026-11-28): the guard used to be `owner ||`, which is what made
+      // `VERSION = "1.0"` at file scope publish nothing at all — measured 62 such sites on the
+      // admitted population, and the lane's own doc claimed the export surface is "top-level
+      // constants and defs". Ruby's top level is a real scope, so a constant there is a
+      // declaration like any other; the symbol branch below publishes it with no owner.
+      if (type === "assignment" && (owner || this.isDynamicClassFactoryRhs(node) || this.isPlainConstantAssignment(node))) {
         const left = node.childForFieldName("left")
         // A dynamic class/module factory's LHS is a NAME for a real class, and
         // the factory's block body executes in that class's scope — so members
@@ -1095,14 +1213,29 @@ export class RealRubyAnalyzer implements ASTEngine.LanguageAnalyzer {
                   },
                 })
               }
-            } else if (owner) {
+            } else {
+              // A CONSTANT IS A DECLARATION AT ANY SCOPE, and the top-level one is the
+              // file's PUBLIC SURFACE. This branch used to require an owner, so
+              // `CONST = value` at file scope published NO symbol at all — and because
+              // the export pass reads the SYMBOL LIST, it published no export either.
+              // MEASURED over the 958-file admitted population: 62 top-level constant
+              // assignments (against 636 inside a class/module, which always published),
+              // silently dropped while the lane's own doc claimed the export surface is
+              // "top-level constants and defs". The doc was writing a cheque the code
+              // did not cash.
+              //
+              // Ruby's top level is a real scope (an instance of Object), so the owner is
+              // absent rather than unknown — the same state a top-level `def` already
+              // publishes as `ownerName: undefined`, and the export pass already admits an
+              // ownerless Constant symbol (its own comment lists `CONST = v` among the
+              // surface). No new mechanism: the missing half was the symbol.
               symbols.push({
                 name: left.text,
                 kind: ASTEngine.SymbolKind.Constant,
                 range: this.nodeToRange(node),
                 ownerName: owner,
                 visibility: visibility as any,
-                metadata: { variableType: "constant" },
+                metadata: { variableType: "constant", ...(owner ? {} : { fileLevelConstant: true }) },
               })
             }
           } else if (leftType === "identifier") {
@@ -1353,6 +1486,38 @@ export class RealRubyAnalyzer implements ASTEngine.LanguageAnalyzer {
     // arbiter's declared-cause channel, which is a statement and never a resolution — see the
     // override pass below.
 
+    // --- MEMBER IDENTITY: `qualifiedName = Owner.member` (ruby lane, 2026-11-28) ---
+    //
+    // The store resolves a relationship target by `qualified_name` EXACT match before any
+    // name count (`parallel-indexer.ts` strategy 1), and `pool-worker` derives that column
+    // from `s.qualifiedName || metadata.fqn || (scope ? scope.name : name)`. Ruby published
+    // NEITHER for a member, so every member's qualified name degenerated to its bare name —
+    // which is why `overrides` (target `Owner.member`) could never match anything, and why a
+    // bare method read resolved to whichever same-named declaration the tie-break picked.
+    // PHP measured both halves of that in its M60 round (`publishMemberIdentity`,
+    // real-php-analyzer.ts: `goDirect -> persist` landing on a class in another file) and the
+    // answer is the same one here.
+    //
+    // Published ONLY for members whose owner is a CLASS or MODULE DECLARED IN THIS FILE —
+    // the identity has to be true, and a method whose owner is another method (`def a; def
+    // b; end; end`) or an anonymous dynamic-class binding has no such name. A top-level def
+    // is left alone: its owner is the file scope, whose identity is the file unit, and a
+    // dotted alias for it would be a second identity for one declaration.
+    const classLikeOwners = new Set<string>()
+    for (const s of symbols) {
+      if (s.kind === ASTEngine.SymbolKind.Class || s.kind === ASTEngine.SymbolKind.Module) {
+        classLikeOwners.add(s.name)
+      }
+    }
+    for (const s of symbols) {
+      if (!s.ownerName || s.ownerName === s.name) continue
+      if (!classLikeOwners.has(s.ownerName)) continue
+      if (s.kind === ASTEngine.SymbolKind.Class || s.kind === ASTEngine.SymbolKind.Module) continue
+      // `as any`: `qualifiedName` is not on the family interface — it is the ad-hoc field
+      // `pool-worker` reads (php, dart, cpp and python set it the same way).
+      ;(s as any).qualifiedName = `${s.ownerName}.${s.name}`
+    }
+
     // --- Override relationships ---
     // Ruby permits implicit overrides; use local declarations first, then the
     // project companion index supplied by the production/differential caller.
@@ -1440,13 +1605,38 @@ export class RealRubyAnalyzer implements ASTEngine.LanguageAnalyzer {
       if (baseMethods?.has(s.name)) {
         relationships.push({
           source: `${s.ownerName}.${s.name}`,
-          target: `${localBase ? declaringLocal : writtenBase}.${s.name}`,
+          // THE TARGET IS `Owner.member` — AND THAT IS ONLY A NAME ONCE THE MEMBERS
+          // PUBLISH ONE. MEASURED before this round: 2,424 of 2,595 `overrides` rows on the
+          // admitted population classified `unresolved`, 0 resolved — 100% of the targets
+          // were dotted (`Base.handle`) and the key space held no such key, because a ruby
+          // member's published name was the BARE name.
+          //
+          // Two ways out, and the choice is the php lane's (`publishMemberIdentity`, M60):
+          // spell the target as the LEAF (java `45b879423`, python, rust) or PUBLISH THE
+          // MEMBER'S QUALIFIED NAME and keep the owner in the target. The leaf was measured
+          // first and bought almost nothing — 16 of 2,595 resolved, 7 ambiguous — because a
+          // ruby method name collides project-wide (`initialize`, `call`, `handle`) and the
+          // name count then refuses it. The php route is the precise one: publishing
+          // `qualifiedName = Owner.member` makes the store's strategy-1 EXACT match answer
+          // the row, and it also stops a bare method read from binding to whichever
+          // same-named declaration sorts first (php measured that silent misbinding on four
+          // fixture files). `leaf` here is the base's leaf BECAUSE that is the spelling the
+          // member's own qualified name uses: the enclosing class frame publishes the class's
+          // LEAF as the member's `ownerName` (`rubyReopenIdentity` keeps the scope path on
+          // the class SYMBOL), so `Rake::TestCase.setup` written as the base matches the key
+          // `TestCase.setup`.
+          target: `${localBase ? declaringLocal : leaf}.${s.name}`,
           type: ASTEngine.RelationshipType.Overrides,
           confidence: inFileMethods ? 0.95 : 0.65,
           // #825: a symbol-named edge carries the SYMBOL's own declaration line,
           // so the edge moves with its symbol.
           line_number: s.range?.startLine,
-          metadata: { isOverride: true, dispatchKind: s.isStatic === true ? "singleton" : "instance", reasonCode: inFileMethods ? "in-file-verified" : "companion-index" },
+          metadata: {
+            isOverride: true,
+            dispatchKind: s.isStatic === true ? "singleton" : "instance",
+            reasonCode: inFileMethods ? "in-file-verified" : "companion-index",
+            overridesOwner: localBase ? declaringLocal : writtenBase,
+          },
         })
       } else if (!inFileMethods && !companion) {
         // Pass 3 (family parity with java/groovy resolveOverrides): the base
@@ -1459,7 +1649,11 @@ export class RealRubyAnalyzer implements ASTEngine.LanguageAnalyzer {
         // external — silently losing every cross-file override.
         relationships.push({
           source: `${s.ownerName}.${s.name}`,
-          target: `${writtenBase}.${s.name}`,
+          // The guess keeps the base it could not reach, spelled by its LEAF — the spelling
+          // the member's qualified name uses (see the verified branch above) — so the declared
+          // cause below stays consistent with the target's own owner, which the arbiter checks
+          // (`targetOwner(tgt) === base`, property 3 of `CAUSE_CLAIM_KEY`).
+          target: `${leaf}.${s.name}`,
           type: ASTEngine.RelationshipType.Overrides,
           confidence: 0.5,
           line_number: s.range?.startLine,
@@ -2110,12 +2304,43 @@ export class RealRubyAnalyzer implements ASTEngine.LanguageAnalyzer {
     // is written against a target that a BROKEN expression receiver produced, and
     // here the receiver is absent and the string is empty.
     if (cleanText.length === 0) return
+    // THE FILE CLAIM (ruby lane, 2026-11-28).
+    //
+    // MEASURED before it existed: `imports` and `references` read 1,303 edges each on
+    // the admitted population, 30 resolved, **1,261 unresolved EACH**, and the dump's
+    // top targets are files inside the repository — `spec_helper` 242, `helper` 39,
+    // `../lib/rack/mock_request` 30, `../lib/rack/lint` 30, `constants` 26. A require
+    // names a FILE and the file is RIGHT THERE; the edge was unresolved because the
+    // analyzer published no evidence that it was, while the arbiter already supports
+    // exactly this claim (`FILE_CLAIM_KEY = "importProjectFile"`, verified against the
+    // run's own admitted file list — php, protobuf, graphql, clean, scss, zig, json and
+    // toml all use it through the shared guard in `src/ast/file-claim.ts`).
+    //
+    // THREE CANDIDATE SPELLINGS, and the guard decides — it returns a path ONLY when the
+    // file exists, is inside the project, is not over the admission cap and carries an
+    // admitted extension, and a claim that does not verify REFUTES the edge, so a
+    // candidate has to be right rather than plausible:
+    //   1. relative to the requiring FILE — the definition of `require_relative`;
+    //   2. relative to the project ROOT — a project file named without `./`;
+    //   3. under `lib/` — ruby's load-path convention, which is where a gem-shaped
+    //      `require 'rack/utils'` lives in the same repository that requires it. This is
+    //      a CONVENTION and is stated as one: it is a candidate, so a file that is not
+    //      there contributes nothing (no claim, no edge change), and a file that IS there
+    //      makes the statement "this target names a project file" true.
+    // `require 'json'` (a gem, or the stdlib) matches none of the three and stays
+    // unresolved with its evidence — which is the honest reading, and NOT a
+    // `packageScope` claim: a gem's name and its require path are not the same string
+    // (`rspec-core` vs `rspec/core`, `activerecord` vs `active_record`), so a claim
+    // keyed on the written path could not be checked against a Gemfile without a
+    // name-mapping vocabulary. That refusal is recorded in the lane doc.
+    const fileClaim = this.requireFileClaim(cleanText)
+    const claimMetadata = fileClaim !== null ? { importProjectFile: fileClaim } : {}
     imports.push({
       module: cleanText,
       names: [],
       range: this.nodeToRange(node),
       isWildcard: true,
-      metadata: { requireMethod: methodName },
+      metadata: { requireMethod: methodName, ...claimMetadata },
     })
     relationships.push({
       // GAD2 twin (groovy wave, standing rule): the require edge's
@@ -2132,7 +2357,7 @@ export class RealRubyAnalyzer implements ASTEngine.LanguageAnalyzer {
       confidence: 0.9,
       // #825: the required path's string node names the edge.
       line_number: this.nodeLine(arg),
-      metadata: { requireMethod: methodName },
+      metadata: { requireMethod: methodName, ...claimMetadata },
     })
     relationships.push({
       source: FILE_SCOPE_OWNER,
@@ -2142,6 +2367,7 @@ export class RealRubyAnalyzer implements ASTEngine.LanguageAnalyzer {
       line_number: this.nodeLine(arg),
       metadata: {
         requireMethod: methodName,
+        ...claimMetadata,
         // The importer is the FILE, not a scope — see the note above.
         fileLevel: true,
         // HOW the path is resolved, which is decidable per method and is the
@@ -2191,6 +2417,24 @@ export class RealRubyAnalyzer implements ASTEngine.LanguageAnalyzer {
     // is an ANONYMOUS target — RB-A uses this to suppress `.new` on it instead
     // of leaking a junk `calls:new` (rack spec_lock.rb wave).
     let hasExpressionReceiver = false
+    // THE RECEIVER THE SOURCE WROTE A TYPE FOR (ruby lane, 2026-11-28).
+    //
+    // `Bar.build`, `GraphQL::Schema.resolve_type` and `::Rack::Utils.escape` name both
+    // the owner and the member — the receiver is a CONSTANT PATH, which in ruby IS a
+    // type spelling (there is no other way to write one). The ordinary call tail threw
+    // that away and published `calls m -> build`, a bare leaf with no owner, so the
+    // arbiter's owner channel (`script/m14/owner-channel.ts`, fed by
+    // `metadata.owner`) never saw a receiver it could walk.
+    //
+    // This is the ruby form of the rule the rust lane measured as RUST-D45: a call is
+    // qualified by the type the SOURCE WRITES, and by nothing inferred. A bare
+    // identifier receiver (`obj.helper`) is NOT a type — it is a local or a method and
+    // can hold anything — so it stays unqualified, which is the honest wall.
+    // MEASURED over the 958-file admitted population: 8,537 calls take a constant
+    // receiver, 701 take `self` (whose type is the enclosing class, and is likewise
+    // written), and 27,799 take an expression or variable receiver.
+    let writtenReceiverType: string | undefined
+    let selfReceiver = false
     const _nc15 = node.namedChildCount
     for (let i = 0; i < _nc15;
  i++) {
@@ -2201,6 +2445,8 @@ export class RealRubyAnalyzer implements ASTEngine.LanguageAnalyzer {
         receiver = child.text
         receiverLeaf = this.leafName(child.text)
         receiverNode = child
+        // Only a CONSTANT path is a written type; a lowercase identifier is a variable.
+        if (child.type !== "identifier") writtenReceiverType = child.text
       } else if (VARIABLE_RECEIVER_TYPES.has(child.type)) {
         // A receiver that is a VARIABLE READ (`@params_class.new`) names no
         // class: the variable holds what was assigned to it, so `.new` on it is
@@ -2224,6 +2470,14 @@ export class RealRubyAnalyzer implements ASTEngine.LanguageAnalyzer {
         // It names no class and no anonymous scope, so it is neither: the
         // receiverless branch below resolves it to the enclosing class, which is
         // the shape the callsite-lines-825 fixture pins.
+        //
+        // It IS a written type for an ordinary member call, though: `self.helper` in an
+        // instance method of `Foo` calls `Foo#helper`, and the class name comes from the
+        // lexical frame rather than from the token. Recorded as `selfReceiver` so the
+        // call tail can attach the owner; the frame's own `owner` is the class only
+        // because the enclosing frame SAID so (a `def` inside a class body), which is
+        // the same evidence the member edges already use for their source.
+        selfReceiver = true
       } else {
         hasExpressionReceiver = true
       }
@@ -2707,7 +2961,31 @@ export class RealRubyAnalyzer implements ASTEngine.LanguageAnalyzer {
           // so the inference is declared instead of left to look like a written
           // name. The M59 oracle reads this marker to classify the claim as
           // structurally uncheckable-by-token rather than as a failed claim.
-          metadata: receiverLeaf ? {} : { resolvedTarget: "enclosing-class" },
+          metadata: {
+            ...(receiverLeaf ? {} : { resolvedTarget: "enclosing-class" }),
+            // THE LANGUAGE-NAMESPACE CITATION (ruby lane, 2026-11-28).
+            //
+            // `Hash.new` constructs the CORE `Hash`; `Set.new` the standard library's
+            // `Set`. Neither is a name this project is expected to declare, and a
+            // per-file analyzer has no way to say so — so 1,359 `instantiates` rows sit
+            // `unresolved` naming classes the interpreter itself defines (Class 578,
+            // OpenStruct 187, Hash 109, StringIO 83, Object 64, Set 46).
+            //
+            // The claim is the fleet's citation mechanism
+            // (`NAMESPACE_CLAIM_KEY = "languageNamespace"`) with the policy marker that
+            // makes it safe: `strict-absent` means the arbiter reads it ONLY where the
+            // run publishes nothing under that name, so a project declaring its own
+            // `Hash` keeps the name model's answer and the citation falls through. The
+            // cpp lane's `std::move` arm is where that marker was measured (12,883
+            // name-model resolutions it must not displace).
+            //
+            // The roots list carries the name ITSELF plus the namespace that defines it,
+            // because the arbiter matches the TARGET's root against the list: `Hash` is
+            // both the target and the name the claim is about, and `Core`/`stdlib` is the
+            // namespace being cited. A name in neither closed list carries NO claim — the
+            // row stays an honest gap, which is what `GraphQL::Schema.new` deserves.
+            ...(receiverLeaf ? this.coreClassClaim(receiverLeaf) : {}),
+          },
         })
         return
       }
@@ -2721,6 +2999,26 @@ export class RealRubyAnalyzer implements ASTEngine.LanguageAnalyzer {
 
     // --- Regular call relationship ---
     const qualified = receiver ? `${receiver}.${methodName}` : methodName
+    // THE WRITTEN OWNER, attached so the arbiter's owner channel can walk it. A constant
+    // receiver is a type the SOURCE SPELLS; `self` is the enclosing class, whose name the
+    // lexical frame carries. Everything else (`obj.m`, `@x.m`, `f().m`) names no type and
+    // attaches nothing — the row stays exactly as it was, which is the honest wall the
+    // rust lane stated as RUST-D45 rather than inferring a receiver type.
+    //
+    // THE OWNER IS SPELLED AS THE KEY SPACE SPELLS IT — the LEAF — and the path the source
+    // wrote rides beside it. MEASURED, and this is the second shape of the same lesson:
+    // with `owner` carrying the written path (`Rack::Utils`) the channel reported
+    // `ownerAbsent` for 3,890 of 5,181 owner-carrying rows, because a ruby class SYMBOL is
+    // named by its leaf (`rubyReopenIdentity` puts the scope in `ownerName`) and the
+    // channel looks `classLikeByName.get(edge.owner)` up EXACTLY. Attaching the path
+    // therefore withdrew 1,681 name-model bindings and returned 218 — a net loss, which is
+    // the same defect java measured from the other side (owner without ancestry: 646,596
+    // -> 645,690). The leaf is what the store can answer; the written path is kept in
+    // `ownerWritten` so nothing the source said is discarded.
+    const writtenOwner = writtenReceiverType !== undefined
+      ? writtenReceiverType.replace(/^::/, "")
+      : selfReceiver && owner ? owner : undefined
+    const ownerKey = writtenOwner !== undefined ? this.leafName(writtenOwner) : undefined
     relationships.push({
       source,
       target: methodName,
@@ -2731,7 +3029,13 @@ export class RealRubyAnalyzer implements ASTEngine.LanguageAnalyzer {
       // #825: the METHOD field's node, never the call node — a call node starts
       // at its receiver, which is the line ABOVE the callee in `a.b.c` chains.
       line_number: this.nodeLine(methodNode),
-      metadata: {},
+      metadata: ownerKey !== undefined && ownerKey.length > 0
+        ? {
+            owner: ownerKey,
+            ownerEvidence: writtenReceiverType !== undefined ? "written-constant-receiver" : "self-receiver",
+            ...(writtenOwner !== ownerKey ? { ownerWritten: writtenOwner } : {}),
+          }
+        : {},
     })
   }
 
@@ -2784,9 +3088,72 @@ export class RealRubyAnalyzer implements ASTEngine.LanguageAnalyzer {
     })
   }
 
+  /**
+   * The project-relative path a `require`/`require_relative`/`load`/`autoload` path
+   * names, or null when no candidate is a file this lane's population can hold.
+   *
+   * Delegates to the SHARED guard (`src/ast/file-claim.ts`) rather than re-deriving
+   * it, because the guard's clauses are the arbiter's own: an extension the admitted
+   * list can hold, a file that exists, a path that does not escape the project, and the
+   * 1 MB admission cap. Its header records the measurement that put the extension
+   * clause inside it: without that clause five lanes produced 392 refutations, with it
+   * 0 — and a wrongly-attached claim does not merely fail to help, it BREAKS an edge
+   * that would otherwise resolve (
+   * `extFAIL` must stay 0).
+   *
+   * Ruby writes the path WITHOUT an extension (`require 'rack/utils'`), so the `.rb`
+   * spelling is an extra CANDIDATE, which is the same shape scss passes for its
+   * `_partial`/`_index` spellings. Nothing here decides which candidate is "the" file:
+   * the guard takes the first that exists, and the claim states only that the target
+   * names a file in this project.
+   */
+  private requireFileClaim(written: string): string | null {
+    const projectRoot = this.claimProjectRoot
+    const filePath = this.claimFilePath
+    if (projectRoot === undefined || filePath === undefined) return null
+    const bare = written.replace(/\/$/, "")
+    if (bare.length === 0) return null
+    // THE GUARD IS THE ONE THAT FOLDS, so every spelling is handed to it as WRITTEN
+    // and comes back joined and normalised — never pre-joined here. MEASURED while this
+    // was being written: a hand-built `lib/../lib/rack/utils.rb` candidate VERIFIED
+    // locally (the file exists at that path) and would have been REFUTED by the gate,
+    // whose file list holds folded repo-relative paths and compares them exactly. That
+    // is the `extFAIL` class, so candidate arithmetic stays on the guard's side of the
+    // line.
+    const attempt = (spelling: string): string | null =>
+      fileClaimForTarget({
+        projectRoot,
+        filePath,
+        written: spelling,
+        admittedExtensions: ["rb"],
+        maxFileSizeBytes: FILE_CLAIM_MAX_BYTES,
+      })
+    // 1. the path exactly as written (`load 'x.rb'`, `require 'a/b.rb'`)
+    // 2. the `.rb` spelling of it (`require 'rack/utils'` — ruby writes no extension)
+    // 3. the `lib/`-rooted spelling, ONLY when the written path does not climb
+    //    (` && !bare.includes("..") `) — a climbing path already names its target
+    //    relative to the file and candidate 1 has answered it one way or the other.
+    return attempt(bare) ?? attempt(`${bare}.rb`) ?? (bare.includes("..") ? null : attempt(`lib/${bare}.rb`))
+  }
+
   // ========================================================================
   // HELPERS
   // ========================================================================
+
+  /**
+   * True when an `assignment` node assigns a PLAIN CONSTANT (`NAME = value`) — the shape whose
+   * LHS is a `constant` node and whose RHS is not a class/module factory.
+   *
+   * It exists for ONE caller: the assignment branch keeps the owner gate for everything else (an
+   * instance variable at class level is noise, and a local's assignment is a binding rather than a
+   * declaration), but a constant declared at FILE scope is the file's importable surface and must
+   * reach the symbol branch. Measured: 62 top-level constant assignments over the admitted
+   * population, published nowhere before this predicate existed.
+   */
+  private isPlainConstantAssignment(node: Node): boolean {
+    const left = node.childForFieldName("left")
+    return left !== null && left.type === "constant"
+  }
 
   /**
    * True when an `assignment` node's RHS is a dynamic class/module factory
@@ -3433,6 +3800,55 @@ private rubyNameFromLiteral(node: Node): string | undefined {
 
   private isStaticSuperclassName(text: string): boolean {
     return isRubyStaticSuperclassName(text)
+  }
+
+  /**
+   * The `languageNamespace` citation for a constructed CORE or STANDARD LIBRARY class, or
+   * `{}` when the name is neither (or is a project-shaped path, which no closed list can
+   * certify).
+   *
+   * The claim is a statement about the LANGUAGE, so the two lists it reads are closed
+   * sets declared above with their membership rule — never a corpus census and never a
+   * spelling heuristic (a "capitalised identifier with no dot" rule would certify
+   * `GraphQL::Schema` as namespace-bound). `strict-absent` is carried beside it so the
+   * arbiter can never use the citation to displace a declaration the project itself
+   * makes.
+   */
+  private coreClassClaim(leaf: string): Record<string, unknown> {
+    const name = leaf.replace(/^::/, "")
+    if (name.includes("::") || name.includes(".")) return {}
+    const namespace = RUBY_CORE_CLASSES.has(name)
+      ? "Core"
+      : RUBY_STDLIB_CLASSES.has(name) ? "stdlib" : null
+    if (namespace === null) return {}
+    return { languageNamespace: [name, namespace], languageNamespacePolicy: "strict-absent" }
+  }
+
+  /**
+   * THE HERITAGE PAYLOAD (`metadata.superTypes`) for a written superclass, or
+   * `undefined` when the base is not a statically nameable constant path.
+   *
+   * Two spellings, and the second is the one that can resolve: `brain_symbol.name`
+   * holds the LEAF for a ruby class or module (the scope path lives in `ownerName`),
+   * so a resolver keyed on symbol names cannot answer `GraphQL::Schema::Member`.
+   * `member-owner-resolution.ts`'s `parentByName` and the incoming gate's
+   * `parentByKey` both try the whole spelling first and then the last segment —
+   * split on `\\` for php paths, which does NOT split `::` — so the leaf must be
+   * present for a ruby base to be found at all, and the written path is kept
+   * because a consumer reading `super_types` is entitled to what the source says.
+   *
+   * A DYNAMIC BASE is refused (`class X < Struct.new(:a)` writes no class name);
+   * the `extends` edge refuses the same shapes through the same predicate, and
+   * the overrides pass uses the same one to decide a first-parent guess.
+   */
+  private rubySuperTypeNames(superClass: string | undefined): string[] | undefined {
+    if (!superClass) return undefined
+    const written = superClass.trim()
+    if (written.length === 0 || !this.isStaticSuperclassName(written)) return undefined
+    const leaf = this.leafName(written)
+    if (leaf.length === 0) return undefined
+    const bare = written.replace(/^::/, "")
+    return bare === leaf ? [leaf] : [bare, leaf]
   }
 
   private isRailsModelName(superClass: string | undefined): boolean {

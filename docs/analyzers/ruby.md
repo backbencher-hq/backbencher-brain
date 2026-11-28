@@ -64,7 +64,7 @@ rather than keep a second copy that can drift.
 | `def self.method(...)` | `method`, `isStatic` | `singleton_method` name field |
 | `class << self` methods | `method`, `isStatic` | `singleton_class` > `method` |
 | `attr_reader` / `attr_writer` / `attr_accessor` | `property` | `simple_symbol` **or `string`** arguments |
-| class-body `CONSTANT = value` | `constant` | `assignment` > `constant` |
+| class-body `CONSTANT = value` **or file-scope `CONSTANT = value`** | `constant` (`fileLevelConstant` at file scope) | `assignment` > `constant` |
 | `define_method(:name)` | `method` (`isDynamicMethod`) | `simple_symbol` or `string` argument; a name containing `#{}` is a **template, not a name**, and is skipped |
 | `has_many` / `belongs_to` / `has_one` / `has_and_belongs_to_many` | `property` (`associationType`) | `simple_symbol`, `string` or `identifier` argument |
 | `scope` / `default_scope` | `method` (`scopeType`) | first `simple_symbol` argument |
@@ -75,6 +75,13 @@ module. Visibility is lexical (`public` / `protected` / `private`) and captured 
 nested class cannot leak its visibility state into a sibling declaration. Per-symbol cyclomatic complexity
 mirrors the file-level node set, including the postfix `*_modifier` forms.
 
+**Two payload fields the RESOLVER reads** (added 2026-11-28, RUBY-D2/RUBY-D6 — see §*The deep round*):
+
+| field | on | value | why it is there |
+| --- | --- | --- | --- |
+| `qualifiedName` | every member of a class/module declared in the same file | `` `${ownerName}.${name}` `` | `pool-worker` copies it into `brain_symbol.qualified_name`, and the store's strategy-1 **exact match** is what a dotted `overrides` target needs. Without it the column degenerated to the bare member name, so `Owner.member` matched nothing and a bare member read could bind to whichever same-named declaration the tie-break picked (php measured the same defect in its M60 round). A member of a METHOD (`def outer; def inner; end; end`) and a top-level `def` carry none: their owner is not a name. |
+| `metadata.superTypes` | every class with a statically nameable superclass | `[written path, leaf]` | the field the store copies into `brain_symbol.super_types`, i.e. the ancestry `member-owner-resolution.ts` and the gate's owner channel walk. The heritage lived only in `metadata.superClass`, which nothing on the resolution side reads. |
+
 ## Relationship ontology
 
 **This table is the claim.** The engine's canonical surface is 14 relationship types, and every
@@ -84,26 +91,28 @@ column against `src/ast/real-ruby-analyzer.ts` (comments and string literals str
 `script/m14/verify-analyzer-docs.ts` reads it for unexplained cells, so the cells are checked by
 two instruments and are written to be read, not admired.
 
-Edge counts in the last column are the **whole-population arm** — `BB_CORPUS_ROOT=$PWD/.corpus
-BB_DUMP_LIMIT=2000000 bun run script/m14/incoming-gate.ts ruby rb 0` over **989 admitted `.rb`
-across 15 repositories, 0 parse failures, `index=no` (arm A)** — preserved at
-`validation/m14/measurements/ruby-gate-postownerless-2026-10-22.txt`. They are edges **emitted**,
-which is a different quantity from the same table's resolution classes: `resolved 29,518 +
-amb(decl) 18,986 + unresolved 33,653 + causeOK 2,945 = 85,102` closes exactly over the arm, with
-`amb(kind) 9,695` and `collRes 5,732` reported beside it and never added.
+Edge counts in the last column are the **whole-population arm** — `BB_CORPUS_ROOT=/home/ishaq2321/bb_tests/repositories
+bun run script/m14/incoming-gate.ts ruby rb 0` over **958 admitted `.rb` across 14 repositories, 0 parse
+failures, `index=no` (arm A)**, measured 2026-11-28 and preserved at
+`validation/m14/measurements/ruby-arm-2026-11-28-deep.log`. They are edges **emitted**, which is a
+different quantity from the same table's resolution classes: `resolved 29,784 + amb(decl) 17,547 +
+unresolved 35,245 + extOK 2,768 + causeOK 138 = 85,482` closes exactly over the arm, with `amb(kind)
+9,461` and `collRes 5,809` reported beside it and never added. (The previous arm in this table was the
+989-file run at `validation/m14/measurements/ruby-gate-postownerless-2026-10-22.txt`; 191 tracked-but-absent
+files made that population unreproducible, so every row here carries the current one.)
 
 | Relationship type | Emitted? | How resolved | Confidence model |
 | --- | --- | --- | --- |
-| `calls` | **yes** — relationship | A `call` node's own method name, published unless the name is in `RUBY_BUILTINS` (the analyzer's suppression list — see the note below the table) or the call is a load directive, which publishes `imports`/`references` instead. Bare identifiers in expression position that are not locally bound are also `calls`, marked `bareCall`. `alias new old` publishes a `calls` edge named by the NEW name whatever the old name's shape — setter and operator aliases included — with `aliasedTo` carrying the old one. Source is the enclosing method, including a nested definition with its own local bindings, else the owner, else the file unit. | `confidence: 0.9` at every `calls` site — the bare-identifier and alias forms are parse-scope inferences, not token facts. Measured **57,324** edges (resolved 14,450 · amb(decl) 18,133 · unresolved 24,741); resolve-through is low because a Ruby call names a framework DSL method no repository in the corpus declares. |
-| `contains` | **yes** — relationship | One edge per owned symbol, `source = ownerName`, after the single post-pass that drops an `exports` pair which would duplicate a `contains` pair. | `confidence: 1.0` — both sides are declarations this file just produced. Measured **10,209** edges, all 10,209 resolved, of which **5,732** are tie-break picks (`collRes`): the target had more than one declaration and production's tie-break chose one. |
-| `exports` | **yes** — relationship + `ExportInfo[]` | Ruby has no export keyword, so a FILE UNIT is the exporting surface: top-level constants and defs publish `exports` with `source` = the path-derived file unit and `resolvedTarget: file-unit`, beside the `ExportInfo[]` payload. Refusals: singleton-class members, `private_constant` deletions, reopens/duplicates collapse to ONE unit, and unnameable symbols. | `confidence: 1.0` — the surface is the file's own declarations. Measured **1,367** edges, 1,365 resolved (2 ambiguous). The payload channel is live too, so a consumer reading `ExportInfo[]` sees the same fact the edge carries. |
-| `imports` | **yes** — relationship + `ImportInfo[]` | `require` / `require_relative` / `load` / `autoload` publish ONE `imports` edge per required path (source = the file unit, `fileLevel`, `requireMethod`, `resolution: file-relative` for `require_relative` and `load-path` for a bare `require`), beside the `references` row AND the `imports[]` payload record — **the same fact in three channels**, which is this family's convention for load directives (`pushLoadFacts`). | `confidence: 1.0` — a literal path in a `call` node. Measured **1,304** edges, 30 resolved (12 ambiguous, 1,262 unresolved): a require target is a PATH, not a symbol, so the graph channels cannot resolve most of them — see the reachability note further down, which is the same fact measured a second way. |
-| `references` | **yes** — relationship | The same load directives as `imports`, in the reference channel: `require` / `require_relative` / `load` / `autoload` string paths with source `Global` (the file unit). | `confidence: 0.9` — the path is structural but the reference channel does not promise a symbol behind it. Measured **1,304** edges, 30 resolved — one-for-one with `imports`, which is the pairing the next section argues for. |
+| `calls` | **yes** — relationship | A `call` node's own method name, published unless the name is in `RUBY_BUILTINS` (the analyzer's suppression list — see the note below the table) or the call is a load directive, which publishes `imports`/`references` instead. Bare identifiers in expression position that are not locally bound are also `calls`, marked `bareCall`. `alias new old` publishes a `calls` edge named by the NEW name whatever the old name's shape — setter and operator aliases included — with `aliasedTo` carrying the old one. Source is the enclosing method, including a nested definition with its own local bindings, else the owner, else the file unit. **A receiver the source SPELLS attaches `metadata.owner`** (RUBY-D7): a constant path (`Rack::Utils.escape`) or `self` (`self.helper`), published in the spelling the key space holds — the LEAF — with the written path beside it in `ownerWritten`, because a ruby class SYMBOL is keyed by its leaf. An identifier, instance-variable or call-chain receiver writes no type and attaches nothing. | `confidence: 0.9` at every `calls` site — the bare-identifier and alias forms are parse-scope inferences, not token facts. Measured **58,091** edges (resolved 14,094 · amb(decl) 16,476 · unresolved 27,521). `resolved` fell by 1,077 when `metadata.owner` was attached, and that is the store's own rule rather than a regression: the owner channel WITHDRAWS every owner-carrying row from the name rank and re-resolves it through the receiver (748 resolved, 1,172 name-coincidence binds withdrawn). |
+| `contains` | **yes** — relationship | One edge per owned symbol, `source = ownerName`, after the single post-pass that drops an `exports` pair which would duplicate a `contains` pair. | `confidence: 1.0` — both sides are declarations this file just produced. Measured **10,289** edges, all 10,289 resolved, of which **5,809** are tie-break picks (`collRes`): the target had more than one declaration and production's tie-break chose one. Since RUBY-D2 the member's `qualifiedName` is `Owner.member`, which is the spelling a containment lookup can key on. |
+| `exports` | **yes** — relationship + `ExportInfo[]` | Ruby has no export keyword, so a FILE UNIT is the exporting surface: top-level constants and defs publish `exports` with `source` = the path-derived file unit and `resolvedTarget: file-unit`, beside the `ExportInfo[]` payload. Refusals: singleton-class members, `private_constant` deletions, reopens/duplicates collapse to ONE unit, and unnameable symbols. **A file-scope `CONSTANT = value` is part of the surface** (RUBY-D5): the export pass always admitted an ownerless `constant` symbol — the missing half was the SYMBOL, whose branch required an owner, so 62 file-scope constants published nothing at all. | `confidence: 1.0` — the surface is the file's own declarations. Measured **1,425** edges, 1,423 resolved (2 ambiguous). The payload channel is live too, so a consumer reading `ExportInfo[]` sees the same fact the edge carries. |
+| `imports` | **yes** — relationship + `ImportInfo[]` | `require` / `require_relative` / `load` / `autoload` publish ONE `imports` edge per required path (source `Global` with `fileLevel: true` — the store rewrites that to the project-relative path, see the note below — plus `requireMethod` and `resolution: file-relative` for `require_relative` and `load-path` for a bare `require`), beside the `references` row AND the `imports[]` payload record — **the same fact in three channels**, which is this family's convention for load directives (`pushLoadFacts`). **When the path names a file in the project the edge carries `importProjectFile`** (RUBY-D4), verified by the arbiter against the run's own admitted file list through the shared guard in `src/ast/file-claim.ts`; candidates are the file-relative, project-relative and `lib/`-rooted spellings, each with and without `.rb`, and the guard confirms existence, extension and the admission cap, so an unconfirmed path carries no claim rather than a wrong one. | `confidence: 1.0` — a literal path in a `call` node. Measured **1,303** edges: 30 resolved, 12 ambiguous, **745 verified by the file claim** and 516 unresolved (the path names no admitted file — a gem, the stdlib, or one of the 191 tracked-but-absent files). |
+| `references` | **yes** — relationship | The same load directives as `imports`, in the reference channel: `require` / `require_relative` / `load` / `autoload` string paths with source `Global` (the file unit; the store rewrites `fileLevel` rows to the project-relative path and keeps the spelling in `metadata.scopeName`). The same `importProjectFile` claim rides here, so the pair agrees one-for-one. | `confidence: 0.9` — the path is structural but the reference channel does not promise a symbol behind it. Measured **1,303** edges: 30 resolved, **745 verified by the file claim**, 516 unresolved — one-for-one with `imports`, which is the pairing the next section argues for. |
 | `uses` | **yes** — relationship | Instance-variable **reads**, marked `memberRead`, including a read OUTSIDE any method body (attributed to the file-level owner — a class-body or DSL-scope `@x` is a real read). Writes stay silent, including compound-assignment LHS and multiple-assignment targets. ActiveRecord association macros publish `uses` marked `activerecordMacro`. | `confidence: 0.9` on a member read, **0.8** on an ActiveRecord macro — the macro names a class the string does not prove. Measured **4,760** edges, 14 resolved and 4,746 unresolved **by construction**: a variable is not a declaration, so this is the one type whose near-100% unresolved share is the correct class rather than a defect. |
-| `overrides` | **yes** — relationship | A subclass method whose name is also declared by a locally identified base or by a project companion entry. An unresolved qualified superclass keeps its written path on the inferred edge. | `confidence: 0.95` for an in-file declaration, **0.65** for a name-only companion match, and **0.5** with `reasonCode: "first-parent-guess"` when the base is external and unverifiable — a declared guess rather than a dropped edge. Measured **3,117** edges: 172 unresolved in scope and **2,945 carrying a DECLARED cause** (`baseBeyondRunScope` — the base is declared in another file, which a per-file scope cannot reach and the arbiter answers with the project). |
+| `overrides` | **yes** — relationship | A subclass method whose name is also declared by a locally identified base or by a project companion entry. **The target keeps the base the edge names, `Owner.member`** (RUBY-D3) — the verified branch uses the declaring class IN THIS FILE, the first-parent guess uses the written base's leaf — and that spelling is answerable only because the member publishes `qualifiedName` (RUBY-D2). The base also rides `metadata.overridesOwner`, so the identity survives a re-spelling. | `confidence: 0.95` for an in-file declaration, **0.65** for a name-only companion match, and **0.5** with `reasonCode: "first-parent-guess"` when the base is external and unverifiable — a declared guess rather than a dropped edge. Measured **2,595** edges: **483 resolved**, 218 ambiguous, 1,756 unresolved (the base is outside the corpus: `Minitest::Spec`, another gem's `TestCase`) and **138 carrying a DECLARED cause** (`baseBeyondRunScope`). Before RUBY-D2/D3 the same rows read `0 resolved` — not one of the 2,595 was answerable. |
 | `extends` | **yes** — relationship | The Ruby superclass (`class Child < Parent`) when the base is a statically nameable constant path, plus the factory spelling `K = Class.new(Base)`. `extend` is NOT here (RUBY-D1): it composes a module into the singleton class and publishes `mixes_in`. | `confidence: 1.0` — the superclass field is a grammar field, and `isRubyStaticSuperclassName` is a character scan exported so the oracle shares it instead of keeping a drifting copy. Measured **1,895** edges = 1,886 nameable superclass clauses + 9 factory superclasses, exactly (see the probe reconciliation in the cell, `validation/m14/verification/RUBY-CELL-2026-10-21.md` §4C). |
 | `implements` | **no** — ruled undecidable | **RULED UNDECIDABLE, rung R1+R2 named and measured.** R1 (bump the grammar package to a build whose inventory has the construct) is **measured unavailable**: npm's newest `tree-sitter-ruby` is 0.23.1 and a build of that source against the wired build has a named-type delta of added 0 / removed 0, so there is no newer inventory to bump to. R2 (clone, patch, `tree-sitter generate`, `tree-sitter build --wasm`) is mechanically available but its fire measurement is **0**: an AST-verified patched conformance rule fires on **0 of the 989 admitted files**, and narrowing to the 11 conformance-shaped node types turns the 69 files that merely contain the TOKEN `implements` into 0 files carrying a conformance NODE. The pinned build declares 0 of 9 candidate conformance node types, with the positive control firing 4/4 in other grammars. | No confidence is claimed, because no edge is emitted. What IS claimed is a **zero over the whole admitted population** (0 rows of 989 files) plus the ruling: Ruby's grammar has no interface/conformance production, duck typing is not declared conformance, and the value this lane used to publish here was a mixin wearing the wrong name — it now publishes `mixes_in`. The rung ladder and its citations are in `validation/m14/verification/RUBY-CELL-2026-10-21.md` §5. |
-| `instantiates` | **yes** — relationship | `X.new` on a constant receiver. A receiverless `new` names the enclosing class and is marked `resolvedTarget: "enclosing-class"`. Expression and variable receivers emit nothing (`X.new(...).new` constructs an anonymous class, and the guard says so). | `confidence: 0.9` — the receiver is a constant path, but whether the class is the caller's enclosing class is an inference. Measured **3,426** edges, 1,831 resolved (235 ambiguous, 1,360 unresolved: the class is usually declared in another file). |
+| `instantiates` | **yes** — relationship | `X.new` on a constant receiver. A receiverless `new` names the enclosing class and is marked `resolvedTarget: "enclosing-class"`. Expression and variable receivers emit nothing (`X.new(...).new` constructs an anonymous class, and the guard says so). **A CORE or STANDARD-LIBRARY class carries a `languageNamespace` citation** (RUBY-D8) with `languageNamespacePolicy: "strict-absent"`, read from two CLOSED sets (`RUBY_CORE_CLASSES` — defined with no `require`; `RUBY_STDLIB_CLASSES` — shipped with the interpreter). A project class and a scoped path carry no citation: the closed list is the guard against a "capitalised identifier" heuristic. | `confidence: 0.9` — the receiver is a constant path, but whether the class is the caller's enclosing class is an inference. Measured **3,425** edges: 1,831 resolved, 235 ambiguous, **1,278 verified by the citation** (Class 578, OpenStruct 187, Hash 109, StringIO 83, Object 64, Set 46 and the rest of the interpreter's own classes), 81 unresolved, `extFAIL 0`. |
 | `mixes_in` | **yes** — relationship | **Canonical mixin composition (RUBY-D1, 2026-10-19).** `include M` / `prepend M` compose M into the class's ancestor chain, `extend M` into its singleton class; source = the composing class/module, target = the mixin, `metadata.mixinType` keeps the keyword spelling. DECIDED BY THE STATIC SELF-TYPE, NOT BY THE NAME: `def self.x` is a `singleton_method` NODE and `def x` a `method` NODE, so whether `self` is the class or an instance is a node-type question. Refused, with the count: a receivered call (`cls.extend(X)`, `self.extend`), an instance `self`, a top-level `self`, a non-constant target (a lower-case identifier is a local, and in RSpec a `let`), a class-answering a name it defines itself, and a call whose enclosing scope names NO class (`Class.new { }` on a local's RHS — 20 rows). | `confidence: 1.0` — a constant-argument composition inside a class body is a token fact once the self-type is read off the node type. Measured **396** published rows: 322 resolved, 34 ambiguous, 40 unresolved. The count moved 543 (first emission surface) → 416 (after the four impostor classes) → **396** (after the named-owner refusal), each step a measured refusal. Located 396 of 396 in the trees by `script/m14/ruby-mixin-impostor-census.ts`, impostors A/B/C all **0**. |
 | `part_of` (canonical) | **no** — ruled undecidable | **RULED UNDECIDABLE, rung R1+R2 named and measured.** Same grammar finding as `implements`, measured separately: R1 unavailable (no newer inventory), and an AST-verified `part_of` rule fires on **0 of 989 files** — the single file that contains a plausible textual marker carries no containment node, so the token census (1 file) and the AST census (0 files) disagree and the AST is the one that counts. The relations Ruby DOES have here are `contains` (a member is part of its owner) and `mixes_in` (a module joins an ancestor chain), and both are already published under their own labels — 0 new-information rows. | No confidence is claimed, because no edge is emitted. Claimed: **0 rows over the whole admitted population**, plus the near-miss census showing the relation is already published under `contains` and `mixes_in` rather than lost. Rung ladder: cell §5. |
 | `renders` | **no** — ruled undecidable | **RULED UNDECIDABLE, rung R1+R2 named and measured.** Ruby has no template/render production in the grammar and no static binding from a render call to a template: `render :show` / `render json: x` name a SYMBOL or a computed value, so any rule would be a name/call filter, which is the impostor test this fleet has already refuted (a filter on the NAME cannot separate a construct from its impostor). Measured: R1 unavailable, and an AST-verified renders rule fires on **0 of 989 files** (36 files contain the token; 0 carry a render node). | No confidence is claimed, because no edge is emitted. Claimed: **0 rows over the whole admitted population**. A `render` call is still published as a `calls` edge to the method name, which is the fact the analyzer can stand behind — the template relation is the part that is not statically decidable. |
@@ -137,6 +146,98 @@ paragraphs are kept below for provenance (their import-payload pairing argument 
 BOTH the edge and the payload exist), but a reader must not take the "silent types" claim from them.
 Also corrected above: `mixes_in` is the canonical mixin value (RUBY-D1 relabel), `implements` is ruled
 not applicable, and `extends` no longer carries `extend`.
+
+## The deep round, 2026-11-28 — what the review found, and what each finding cost
+
+This round began as a review and ended as eight changes. The review's own shape is worth recording,
+because the defects it found were not of one kind.
+
+**What was already good, and is not changed here:** the refusal discipline (a wrong edge is worse than
+a missing one) is real in this file and repeatedly measured — the mixin discriminator's 147 impostors,
+the `Global` attribution refusal, the `define_method` template-name refusal, the `anonymousScopeBinding`
+declaration. The walk's local-binding pre-scan is the reason Ruby's bare-identifier ambiguity does not
+produce fabricated `calls` rows, and it covers `left_assignment_list`, block/lambda parameters,
+`exception_variable`, Ruby-3 pattern bindings and parameter defaults. Zero parse failures over the
+population, 9 empty-result files, all 9 verified as comment-only or a single literal assignment.
+
+**What was wrong was structural, and invisible to every count the lane already had:**
+
+1. **The lane published no member identity.** `qualifiedName` was set only for a reopened class, so
+every member's column degenerated to its bare name. Consequence: `overrides` targets were spelled
+`Base.handle` and **0 of 2,595 resolved** — a naming problem wearing the costume of a resolution
+problem. Fixing it by publishing the LEAF instead (java's, python's and rust's shape) was measured
+first and bought **16 of 2,595**, because a ruby method name collides project-wide. The php lane's
+`publishMemberIdentity` answer — publish `Owner.member`, keep the dotted target — is the one that
+works, and it also stops a bare member read from binding to whichever same-named declaration sorts
+first.
+2. **Heritage was published where no resolver reads it.** `metadata.superClass` is prose; the store
+reads `metadata.superTypes` into `brain_symbol.super_types`, and the gate's owner channel reads the
+same payload. The class on the far end of every `class Child < Parent` therefore had NO ancestry.
+3. **The lane never used the citation machinery at all** — `extOK` was 0 across 85,424 edges while
+1,278 `instantiates` rows named classes the interpreter itself defines and 2,522 `imports`/`references`
+rows named files inside the project.
+4. **A file-scope constant was not a declaration**: 62 sites published neither symbol nor export,
+while this document claimed the export surface is "top-level constants and defs".
+5. **Two spellings for the file scope** — `Global` on calls/uses/references/imports and `rb_<stem>` on
+exports. Both are rewritten by the store for `fileLevel` rows (`source_external = relativePath`, with
+the analyzer's spelling kept in `metadata.scopeName`), so this is a documentation defect rather than a
+graph defect, and the `imports`/`references` cells above now say what the code does.
+6. **105 cause rulings carried a population this lane can no longer reproduce** (`989/989` against a
+958-file admitted set), so clause 3 failed every run for a bookkeeping reason that hid the real
+question. Re-fingerprinted from THIS run.
+7. **The lane has only ever been measured in arm A.** The `--index` arm is byte-identical to the
+`--index`-less one, and the reason is stated in the analyzer: `BB_RUBY_INDEX_CONSUME` is
+**metadata-only** (`verifiedOverrides: 0`) and production never sets it. Production's
+`PROJECT_INDEX_EXTENSIONS` names only `.sol`, so a ruby file is parsed with no context in production
+too — the two arms agreeing is the correct behaviour, and the lane's cross-file mechanism is a
+declared annotation, not a resolution path.
+
+### The four ruled types, re-verified against the grammar
+
+`implements`, `decorates`, `renders` and `part_of` are ruled undecidable at rung R2. The grammar
+inventory was re-scanned for this round, independently of the ruling text: of the **253 node types** in
+`grammars/tree-sitter-ruby/src/node-types.json` (tree-sitter-ruby 0.23.1, the source the wired wasm is
+a build of), **0** match `/interface|implement/`, **0** match `/annotat|decorat|attribute/`, **0** match
+`/render|template|view/` and **0** match `/compos|part_of|aggregat/`. That is grammar-absence, not
+inconvenience — and the DSL-shaped alternative (`belongs_to` as `part_of`, `render :show` as `renders`)
+is refused for the reason RUBY-D1 refused `implements`: a gem's convention is not the language's
+construct, and a filter on the NAME cannot separate a construct from its impostor (147 measured
+impostors on the one type where that was tried).
+
+### The evidence for each change
+
+| id | statement | falsifier that can fail | measured |
+| --- | --- | --- | --- |
+| RUBY-D2 | member identity `Owner.member` | `claim-census.mts` re-derives the owner from its OWN frame walk and refuses a member whose published identity differs, or a member of a METHOD given one | 16 → **7,704** qualified-name aliases |
+| RUBY-D3 | `overrides` target = `Owner.member` | `ruby/member-identity` + `ruby/external-override` forbid the LEAF-only target; mutant `ruby/overrides-target-leaf-collapse` | **0 → 483** resolved |
+| RUBY-D4 | require file claims | `claim-census.mts` stats every claimed path on disk and requires repo-relative POSIX spelling + `.rb`; three decoys (a gem name, a missing file, a `../` escape) must stay silent; the corpus arm re-checks **778** claims | 1,261 → **516** unresolved `imports`, 745 extOK |
+| RUBY-D5 | file-scope constant is a declaration | `ruby/member-identity` pins the symbol AND the export (both halves disappear together); mutant `ruby/toplevel-constant-dropped` | 62 sites; `exports` 1,367 → **1,425** |
+| RUBY-D6 | heritage where the resolver reads it | `claim-census.mts` refuses a class whose `superTypes` lacks the written base's leaf, and refuses a payload on a DYNAMIC base (`Struct.new`) | 1,895 class symbols carry ancestry |
+| RUBY-D7 | a spelled receiver attaches `metadata.owner` | the gate's own owner-channel disclosure (`resolved 748 · declined 4,433`, plus the 1,172 withdrawn bindings it names) | see the trade below |
+| RUBY-D8 | Core/stdlib citation | `ruby/core-class-claim` pins 3 positives and forbids the citation on a project class and on a scoped path; mutant `ruby/core-class-claim-dropped` | 1,359 → **81** unresolved `instantiates`, 1,278 extOK, `extFAIL 0` |
+| RUBY-D9 | cause rulings name the measured population | the gate's clause 3 compares the fingerprint | clause 3 **ok** |
+
+### The trade, stated rather than hidden
+
+`calls` resolved **15,171 → 14,094** and unresolved **24,544 → 27,521**, because RUBY-D7 attaches an
+owner and the store WITHDRAWS every owner-carrying row from the name rank
+(`claimOwnerCarryingTargets`) before re-resolving it through the receiver: 5,181 rows became
+`resolved 748 · declined 4,433`, and **1,172 name-coincidence bindings were withdrawn**. Those 1,172
+were bare-name binds of a method leaf for a call on a type the PROJECT does not declare
+(`Minitest::Spec#setup`, `File.expand_path`) — the `arbitraryTwin` class this programme prices at ~75%
+wrong. Rows the graph can DETERMINE moved the other way: `resolved + extOK` is **30,319 → 32,552
+(+2,233)**, `unresolved` 35,705 → 35,245, and `amb(decl)` 19,229 → 17,547.
+
+### What is left, and why it is not this file's to fix
+
+`calls` 27,521 (framework DSL on an unwritten receiver type: `assert_equal` 4,797 · `it` 3,242 ·
+`must_equal` 1,695 · `describe` 1,412 · `let` 946, then 27,799 variable/ivar/chain receivers),
+`uses` 4,746 (instance variables — an ivar is a member of ONE object and the family publishes no ivar
+symbol), `overrides` 1,756 (a base outside the corpus), `imports`/`references` 516 each (a path naming
+no admitted file). Each needs evidence a per-file analyzer does not hold: a **gem/framework member
+index** in the store, a **macro/DSL expansion pass**, and an **ivar identity** the family does not
+define. That is a store decision, not a lane emission — and the honest alternatives are priced in
+`validation/m14/verification/RUBY-STATE.md` §4 rather than approximated here.
 
 ## Handover provenance, 2026-10-05 — re-measured, and still the record
 
@@ -414,6 +515,9 @@ single post-pass. No nested symbol/relationship scan is used for ordinary extrac
 ## Differential ground truth
 
 - Result `validation/m12/results/ruby-differential.json`: `passed: true`, expected **37**, truePositive 37, falsePositive 0, falseNegative 0, unknown 0, precision 1, recall 1 — over three fixtures (`Service.rb`, `BaseService.rb`, `Negative.rb`), `kind: per_analyzer_differential:ruby`, `truthSource: manual_audit`. **Corrected 2026-10-22:** this line used to cite `r-differential.json`, which is `kind: per_analyzer_differential:r` — the **R language's** file (expected 46), not Ruby's. The section below had always cited the right one, so the page carried the same fact under two filenames and one of them was another language's.
+- **The oracle-vs-analyzer arm, re-derived 2026-11-28** (`bun run script/m14/differential.ts --lang ruby`, journal cleared): rake **100% truth coverage, MISSING 0, 2 unexplained (0.1%)** of 2,769 analyzer edges; rack **100% coverage, MISSING 0, 2 unexplained (0.1%)** of 2,960. Two defects were found by that arm in this round, both in the ORACLE rather than the analyzer, and both were violations of this lane's own rule that the two derivations must use one rule:
+  1. the oracle listed only `__dir__`/`__FILE__` of ruby's pseudo-variable family, so `events << [self, __method__]` (rack `test/spec_events.rb`, **5 rows**) derived a truth edge the analyzer rightly never publishes — the analyzer suppresses EVERY `__…__` name. MISSING 5 → **0**.
+  2. the oracle still said "a PLAIN constant assignment publishes NO export, so the factory form is the only assignment spelling in the surface", which was a description of the ANALYZER's missing symbol (RUBY-D5) rather than of the language; and its external override candidates were spelled with the whole written base while the analyzer now uses the base's LEAF (the spelling a member's `qualifiedName` uses). Both reconciled — a superset here manufactures MISSING rows and a narrower set manufactures unexplained ones, which is exactly what the two changes did in opposite directions before they were fixed.
 
 ## Corpus validation
 

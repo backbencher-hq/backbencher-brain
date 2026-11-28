@@ -21,7 +21,7 @@
     { "type": "contains", "from": "Widget", "target": "greet", "line_number": 30 },
     { "type": "contains", "from": "Widget", "target": "assemble", "line_number": 34 },
     { "type": "extends", "from": "Widget", "target": "Base", "line_number": 29, "comment": "the base type's own line: the declaration opens at 28, the name `Base` is written at 29" },
-    { "type": "overrides", "from": "Widget.greet", "target": "Base.greet", "line_number": 30, "confidenceMin": 0.95, "comment": "in-file verified: Base.greet is declared at 15, so this is a structural override and not a first-parent guess" },
+    { "type": "overrides", "from": "Widget.greet", "target": "Base.greet", "meta.overridesOwner": "Base", "line_number": 30, "confidenceMin": 0.95, "comment": "in-file verified: Base.greet is declared at 15, so this is a structural override and not a first-parent guess. THE DOTTED TARGET IS RIGHT AND THE KEY SPACE WAS WRONG (2026-11-28): `Base.greet` is a NAME only because the member symbol now publishes `qualifiedName = Owner.member` — before that the column degenerated to the bare member name and 2,424 of 2,595 whole-population `overrides` rows read `unresolved` with the base declared two lines away. The LEAF spelling was measured first and bought 16 of 2,595, because ruby method names collide project-wide." },
     { "type": "calls", "from": "assemble", "target": "strip", "line_number": 36 },
     { "type": "calls", "from": "assemble", "target": "upper", "line_number": 37 },
     { "type": "calls", "from": "assemble", "target": "count", "line_number": 38 },
@@ -44,6 +44,7 @@
     { "type": "instantiates", "from": "assemble", "target": "Widget", "line_number": 39, "note": "pre-fix fabrication: `@factory.new` claimed to construct the ENCLOSING class, a name the line does not support" },
     { "type": "extends", "from": "Wide", "note": "`class Wide < Struct.new(:a, :b)` has no base NAME; an extends to the expression must never appear" },
     { "type": "overrides", "from": "Wide.each", "note": "same: no base class exists for a dynamic superclass, so no override can be claimed from its method set" },
-    { "type": "overrides", "from": "Wide.each", "targetEndsWith": ".each", "note": "the pre-fix spelling: the expression text used AS a base class name" }
+    { "type": "overrides", "from": "Wide.each", "targetEndsWith": ".each", "note": "the pre-fix spelling: the expression text used AS a base class name" },
+    { "type": "overrides", "from": "Widget.greet", "target": "greet", "note": "the LEAF-only target measured first: 16 of 2,595 whole-population overrides resolved, because a ruby method name collides project-wide (`initialize`, `call`, `handle`) and the name count then refuses it" }
   ]
 }

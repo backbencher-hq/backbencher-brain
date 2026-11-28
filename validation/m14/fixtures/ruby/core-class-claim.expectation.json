@@ -1,0 +1,21 @@
+{
+  "fixtureId": "ruby/core-class-claim",
+  "language": "ruby",
+  "authoredBeforeAnalyzerRun": true,
+  "rationale": "The language-namespace citation, with its two decoys. Measured over the 958-file admitted population: 1,359 `instantiates` rows read `unresolved` naming classes the interpreter itself defines (Class 578, OpenStruct 187, Hash 109, StringIO 83, Object 64, Set 46). The claim is a CLOSED-LIST statement about the language — `RUBY_CORE_CLASSES` (defined with no `require`) and `RUBY_STDLIB_CLASSES` (shipped with the interpreter) — and it carries `strict-absent`, so it is read only where the run declares nothing for the name. The decoys are what keep it from becoming a spelling heuristic: a project class (`Widget`) and a scoped path (`Other::Thing`) carry NO citation, because a 'capitalised identifier' rule would certify both.",
+  "expectSymbols": [
+    { "name": "Widget", "kind": "class" },
+    { "name": "build", "kind": "function" }
+  ],
+  "expectRelationships": [
+    { "type": "instantiates", "source": "build", "target": "Hash", "meta.languageNamespacePolicy": "strict-absent", "comment": "the CORE `Hash`, cited rather than filed as an undeclared name" },
+    { "type": "instantiates", "source": "build", "target": "Set", "meta.languageNamespacePolicy": "strict-absent", "comment": "the standard library's `Set` — a different closed list, the same mechanism" },
+    { "type": "instantiates", "source": "build", "target": "File", "meta.languageNamespacePolicy": "strict-absent" },
+    { "type": "instantiates", "source": "build", "target": "Widget", "comment": "a project class: no citation, and the name model owns the answer" },
+    { "type": "instantiates", "source": "build", "target": "Thing", "comment": "a scoped path's leaf is NOT a language name — the decoy that a spelling heuristic would certify" }
+  ],
+  "forbidRelationships": [
+    { "type": "instantiates", "source": "build", "target": "Widget", "meta.languageNamespacePolicy": "strict-absent", "note": "a project class carrying a language citation would be the laundering hole: the citation must never explain a name the project itself declares" },
+    { "type": "instantiates", "source": "build", "target": "Thing", "meta.languageNamespacePolicy": "strict-absent", "note": "same, for a scoped path's leaf" }
+  ]
+}

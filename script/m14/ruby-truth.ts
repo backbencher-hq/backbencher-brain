@@ -129,6 +129,16 @@ export const RUBY_BUILTINS = new Set(
     // `File.expand_path('../G', __dir__)` publishes only `calls:expand_path`. These
     // are builtins, so the read is suppressed.
     "__dir__", "__FILE__", "at_exit", "caller_locations", "freeze",
+    // THE REST OF THE PSEUDO-VARIABLE FAMILY (ruby lane, 2026-11-28). The analyzer's
+    // `pushBareCall` suppresses EVERY `__…__` name (`name.startsWith("__") &&
+    // name.endsWith("__")`), because ruby's `__method__`/`__callee__`/`__LINE__`/
+    // `__ENCODING__` are keywords that READ the current frame, not methods any
+    // declaration can answer. This oracle listed only `__dir__` and `__FILE__`, so
+    // `events << [self, __method__]` (rack test/spec_events.rb, 5 rows) derived a truth
+    // edge the analyzer rightly never published — a MISSING row that accused the
+    // analyzer of dropping a call. Both sides now use one rule: the pseudo-variable
+    // family is suppressed.
+    "__method__", "__callee__", "__LINE__", "__ENCODING__", "__id__",
     // Visibility modifiers. PROBED: `def a; end; private :a` publishes `contains:a`
     // and NOTHING for `private` - it is a modifier, not a call. Same for its siblings.
     "private", "public", "protected", "module_function",
@@ -1557,9 +1567,15 @@ export function deriveRubyEdges(root: Node, decisions?: RubyMixinDecision[], fil
       continue
     }
     // External candidates describe the written base while leaving its member unverified.
+    // THE TARGET IS THE BASE'S LEAF (ruby lane, 2026-11-28): the analyzer spells a guess as
+    // `<leaf>.<member>`, because that is the spelling a member's `qualifiedName` uses — the store keys
+    // a member by `Owner.name` where the owner is the enclosing class's LEAF (`rubyReopenIdentity`
+    // keeps the scope path on the class symbol). This oracle mirrored the previous spelling (the whole
+    // written path, `Minitest::Spec.initialize`), so the two derivations disagreed on every guess whose
+    // base was written with a scope. One rule, both sides.
     for (const entry of own) {
       const m = entry.slice(entry.indexOf("\0") + 1)
-      edges.push({ label: "overrides", from: `${cls}.${m}`, target: `${base}.${m}`, line: 0, targetUnverified: true })
+      edges.push({ label: "overrides", from: `${cls}.${m}`, target: `${leaf}.${m}`, line: 0, targetUnverified: true })
     }
   }
 
@@ -1629,6 +1645,16 @@ export function deriveRubyEdges(root: Node, decisions?: RubyMixinDecision[], fil
           if (left && right && factoryLeaf(right)) {
             const lp = constantPath(left)
             if (lp) mark(leafName(lp), line)
+          } else if (left && left.type === "constant") {
+            // RUBY-D5 (2026-11-28): a PLAIN constant assignment at file scope IS part of the
+            // surface. This oracle used to say the opposite — "a PLAIN constant assignment
+            // `PLAIN_CONST = 2` publishes NO export, so the factory form is the only assignment
+            // spelling in the surface" — and that sentence was a description of the ANALYZER's
+            // missing symbol, not of the language. The analyzer now publishes the symbol (the
+            // assignment branch no longer requires an owner) and the export pass, which always
+            // admitted an ownerless `constant`, publishes the surface entry with it. Measured: 62
+            // file-scope constant assignments over the admitted population.
+            mark(left.text.trim(), line)
           }
         } else if (t === "call") {
           const m = n.childForFieldName("method")
