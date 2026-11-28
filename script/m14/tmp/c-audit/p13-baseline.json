@@ -7,8 +7,17 @@
   "notChecked": {
     "/home/sano/ishaq/bb_tests/repositories/curl/lib": 44,
     "/home/sano/ishaq/bb_tests/repositories/redis/deps/jemalloc": 28,
-    "/home/ishaq2321/bb_tests/repositories/jq": 13,
-    "/home/ishaq2321/bb_tests/repositories/redis": 5,
-    "/home/ishaq2321/bb_tests/repositories/sqlite": 5
+    "/home/ishaq2321/bb_tests/repositories/jq": {
+      "count": 10,
+      "files": 131
+    },
+    "/home/ishaq2321/bb_tests/repositories/redis": {
+      "count": 45,
+      "files": 809
+    },
+    "/home/ishaq2321/bb_tests/repositories/sqlite": {
+      "count": 114,
+      "files": 416
+    }
   }
 }

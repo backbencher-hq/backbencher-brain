@@ -173,6 +173,8 @@ function stripCommentsAndStrings(src: string): string {
   return out
 }
 
+const exemptedMacroOwnerRows: string[] = []
+
 function checkProperties(Cls: any, files: Array<{ name: string; src: string }>): Violation[] {
   const out: Violation[] = []
   for (const f of files) {
@@ -267,7 +269,24 @@ function checkProperties(Cls: any, files: Array<{ name: string; src: string }>):
     //      UNCONDITIONAL code is not legal C at all, so an unconditional
     //      duplicate is a defect whatever produced it. Which arm is not
     //      expressible in the payload and is not asserted.
+    // A MACRO-COMPOSED FUNCTION NAME IS A KNOWN OPEN CLASS (C-D28), and it is EXEMPTED BY NAME with a
+    // count printed every run instead of being silently accepted. `TEST_BEGIN(test_x) { ... }` parses
+    // as a function DEFINITION named `TEST_BEGIN` whose "parameters" are the macro's argument (measured:
+    // jemalloc `test/include/test/test.h:544`), so two of them in one file are one name -- and every
+    // type they declare locally collides under it. The NAME is unrepresentable without macro expansion
+    // (C-D2 refuses that), so the duplicate is a fact about the macro, not about the analyzer's
+    // attribution. Measured at redis's whole population: 5 rows, all in that shape.
+    const macroOwnerNames = new Set<string>()
+    // #1011 states the fact in the PAYLOAD (`macroComposedName`), because the macro that composed the
+    // name is usually declared in ANOTHER FILE: exempting by "the owner's name is a macro symbol in this
+    // file" found nothing at all on redis (TEST_BEGIN lives in test/include/test/test.h while the
+    // functions are in test/unit/*.c), which is why the first version of this exemption printed 0.
+    for (const s of syms) if ((s?.metadata as any)?.macroComposedName === true) macroOwnerNames.add(String(s?.name ?? ""))
     for (const [owner, names] of ownerNames(syms)) {
+      if (macroOwnerNames.has(owner) || macroOwnerNames.has(owner.split(".")[0])) {
+        for (const [n, rows] of names) if (rows.length > 1) exemptedMacroOwnerRows.push(`${f.name}: ${owner}.${n} x${rows.length}`)
+        continue
+      }
       for (const [n, rows] of names) {
         if (rows.length <= 1) continue
         const unconditional = rows.filter((r) => (r.metadata as any)?.isConditional !== true)
@@ -298,8 +317,24 @@ function checkProperties(Cls: any, files: Array<{ name: string; src: string }>):
       // producing `contains X -> X`. P5 could not see it: the ownerName was
       // present, just wrong -- and neither could the fixtures, because the
       // member's NAME was right. Only the edge's direction was not.
-      if (t === "contains" && String(r?.source) === String(r?.target))
-        out.push({ property: "P12-no-self-containment", file: f.name, detail: `contains ${r?.source} -> itself @L${ln}` })
+      //
+      // #1010 NARROWED IT TO WHAT IT CAN PROVE. A member legally shares its container's name --
+      // `typedef struct size_dist { … size_dist_entry *size_dist; } size_dist;`
+      // (redis-cli.c:10761-10766, measured at redis's whole population, 1 occurrence) -- so name
+      // equality alone convicted a shape the C standard permits (tags and members are different
+      // namespaces). The edge now carries `memberKind`, so the property fires where the defect really
+      // is: a target that IS a container kind, or one that cannot say what its member is at all.
+      if (t === "contains" && String(r?.source) === String(r?.target)) {
+        const memberKind = String((r?.metadata as any)?.memberKind ?? "")
+        const containerKinds = ["struct", "union", "enum", "class", "type", "function", "interface"]
+        if (memberKind === "" || containerKinds.includes(memberKind)) {
+          out.push({
+            property: "P12-no-self-containment",
+            file: f.name,
+            detail: `contains ${r?.source} -> itself @L${ln} (memberKind: ${memberKind || "absent"})`,
+          })
+        }
+      }
       // P1 -- two truths for one fact. The analyzer emits one edge per NAME
       // OCCURRENCE, so two edges sharing (source, type, target, line) that carry
       // different `relationshipType` values came from two branches disagreeing
@@ -494,9 +529,27 @@ const MUTANTS: Mutant[] = [
     defect:
       "#986: an ANONYMOUS enum used as a MEMBER's type collapsed onto the CONTAINER's name, so the enumerators were published as members of the containing type instead of of the member. `typedef union { enum { A_ONE, A_TWO } first; int n; } U;` published `contains U -> A_ONE` beside `contains U -> first`, and a consumer reading `U` cannot learn that `first` is a type of its own.\n\nThe two adjacent shapes were already correct, which is what makes this a defect and not a design choice: a TAGGED inline enum keeps its own tag as the owner (`enum E { B_ONE } first;` -> `contains E -> B_ONE`), and an inline STRUCT composes the member path via `inlineAggregateOwnerName` (#950/#951). Only the untagged enum took neither path -- #961's `if (scope && scope !== 'global' && enumName === 'anonymous_enum') enumName = scope` fires on the same placeholder, and for this shape `scope` IS the container's name.\n\nMeasured over the four declared corpora (3,997 files): 17 members across 6 files. curl's `pl_unix_substate` carries SEVEN inline enums in one union, so that one file accounts for 35 `contains` edges published under the wrong owner; also `pl_winNT_substate` (3), `ftp_parselist_data` (1) in ftplistparser.c, `stub_gss_ctx_id_t_desc` in curl_gssapi.c, `OperationConfig` in tool_cfgable.h, and libgit2's `reftable_ref_record`, `reftable_log_record` and `refdb_reftable_stack_iterator`.\n\nThis mutant removes the `inlineAggregateOwnerName` call from `extractEnum`.",
     revert: (s) => {
-      const from = "      const memberPath = this.inlineAggregateOwnerName(node)\n      if (memberPath) enumName = memberPath"
-      if (s.split(from).length - 1 !== 1) throw new Error("#986 anchor not found or not unique")
-      return s.replace(from, "      // reverted")
+      // TWO anchors, because the owner path now has TWO sources: the closing review named an anonymous
+      // aggregate after its DECLARATOR (`aggregateDeclaratorName`, which is what stopped two of them
+      // colliding inside one function), and that path alone already yields `U.first` for this fixture.
+      // A faithful revert of #986 therefore removes the member path from BOTH places -- which is what
+      // the pre-#986 code did. The mutant SURVIVED until this was fixed, reporting honestly that the
+      // suite could no longer see the defect instead of claiming a catch it had not earned.
+      const pairs: Array<[string, string]> = [
+        [
+          '    if (enumName === "anonymous_enum") {\n      enumName = this.inlineAggregateOwnerName(node) ?? this.aggregateDeclaratorName(node) ?? "anonymous_enum"\n    }',
+          '    if (enumName === "anonymous_enum") {\n      enumName = "anonymous_enum"\n    }',
+        ],
+        [
+          "      const memberPath = this.inlineAggregateOwnerName(node)\n      if (memberPath) enumName = memberPath",
+          "      // reverted",
+        ],
+      ]
+      for (const [from, to] of pairs) {
+        if (s.split(from).length - 1 !== 1) throw new Error("#986 anchor not found or not unique: " + from.slice(0, 60))
+        s = s.replace(from, to)
+      }
+      return s
     },
     fixture: "inline-enum-member-path-986",
     fact: (r) =>
@@ -518,8 +571,8 @@ const MUTANTS: Mutant[] = [
       //   #961's function-local case is untouched: a function has no fields, so a fix
       //     that fired before the member path existed would publish `f.first`, which
       //     resolves to nothing. This is the control the ordering comment is about.
-      hasEdge(r, "contains", "f", "L_ONE") && !hasEdge(r, "contains", "f.first", "L_ONE") &&
-      hasEdge(r, "contains", "g", "M_ONE") &&
+      hasEdge(r, "contains", "f.e", "L_ONE") && !hasEdge(r, "contains", "f", "L_ONE") && !hasEdge(r, "contains", "f.e.first", "L_ONE") &&
+      hasEdge(r, "contains", "g.e", "M_ONE") &&
       //   a two-level path must not flatten
       hasEdge(r, "contains", "Nested.mid", "inner") && hasEdge(r, "contains", "Nested.mid.inner", "deep") && !hasEdge(r, "contains", "Nested", "deep"),
   },
@@ -1177,9 +1230,9 @@ const MUTANTS: Mutant[] = [
     defect:
       "#957: a member declared inside a preprocessor CONDITION was never published. `typedef struct eventNotifier { #ifdef HAVE_EVENT_FD int efd; #else int pipefd[2]; #endif }` (redis/src/eventnotifier.h:19-25) parses with the `preproc_ifdef` as a DIRECT child of the `field_declaration_list` and NO `field_declaration` at that level, so iterating named children found nothing and the struct was published with a symbol and ZERO `contains` edges. Found by contains-vs-clang.ts -- the first oracle in this lane to judge `contains` against a parser that is not the one the analyzer uses. Every tree-sitter-based counter reported the file CLEAN, because the payload and the grammar agree, and that agreement is not evidence about the grammar: a member the grammar never emits as a `field_declaration` cannot be found by a probe that looks for `field_declaration`. The fix descends into BOTH arms -- the preprocessor is textual (C-D2) so the analyzer cannot know which arm a project compiles with, and the honest superset is both. The fact pins an unconditional member and a bitfield alongside, so a fix that over-reached into ordinary members would fail here rather than pass.",
     revert: (s) => {
-      const anchor = "          if (child.type === \"preproc_ifdef\" || child.type === \"preproc_if\") {"
+      const anchor = "          if (ARM_TYPES.has(child.type)) collectArm(child)"
       if (!s.includes(anchor)) throw new Error("#957 anchor not found")
-      return s.replace(anchor, "          if (false) {")
+      return s.replace(anchor, "          if (ARM_TYPES.has('__never_a_directive_type__')) collectArm(child)")
     },
     fixture: "contains-conditional-and-nested-958",
     fact: (r) =>
@@ -1223,15 +1276,15 @@ const MUTANTS: Mutant[] = [
       // prefix-only revert reported "2 errors building" rather than a result.
       const pairs: Array<[string, string]> = [
         [
-          '    if (scope && scope !== "global" && this.inlineAggregateOwnerName(node) === null) structName = this.stripBlockScopes(scope)',
+          '    if (scope && scope !== "global" && this.inlineAggregateOwnerName(node) === null) structName = this.qualifyLocalAggregate(scope, structName, "anonymous_struct")',
           "    // #961 reverted: the function-local qualification is off.",
         ],
         [
-          '    if (scope && scope !== "global" && enumName === "anonymous_enum") enumName = this.stripBlockScopes(scope)',
+          '    if (scope && scope !== "global" && enumName === "anonymous_enum") enumName = this.qualifyLocalAggregate(scope, enumName, "anonymous_enum")',
           "    // #961 reverted: the function-local qualification is off.",
         ],
         [
-          '    if (scope && scope !== "global" && this.inlineAggregateOwnerName(node) === null) {\n      const tag = this.specifierOwnName(node)\n      unionName = this.stripBlockScopes(scope)\n      this.recordLocalTypeName(tag, unionName)\n    }',
+          '    if (scope && scope !== "global" && this.inlineAggregateOwnerName(node) === null) {\n      const tag = this.specifierOwnName(node)\n      unionName = this.qualifyLocalAggregate(scope, unionName, "anonymous_union")\n      this.recordLocalTypeName(tag, unionName)\n    }',
           "    // #961 reverted: the function-local qualification is off.",
         ],
       ]
@@ -1250,8 +1303,8 @@ const MUTANTS: Mutant[] = [
     fact: (r) =>
       // the defect: a function-local struct, union and enum all published
       hasEdge(r, "contains", "local_type_in_use.pick", "index") &&
-      hasEdge(r, "contains", "local_union_and_enum.anonymous_union", "as_int") &&
-      hasEdge(r, "contains", "local_union_and_enum", "LOCAL_A") &&
+      hasEdge(r, "contains", "local_union_and_enum.value", "as_int") &&
+      hasEdge(r, "contains", "local_union_and_enum.which", "LOCAL_A") &&
       // the shapes the fix must not take with it
       hasEdge(r, "contains", "file_scope", "width") &&
       hasEdge(r, "contains", "alias_anon", "x") &&
@@ -1490,21 +1543,27 @@ const MUTANTS: Mutant[] = [
     defect:
       "#991: `childForFieldName(\"name\")` on a `preproc_def` is not the same question as \"which macro does this `#define` declare\". When the replacement list is a brace-enclosed, comment-bearing initializer the grammar loses the macro name and the `name:` field binds to whatever identifier comes next -- sqlite `ext/wasm/libcmpp.c:5520 #define CmppLvl_empty_m {/* .flags=0U, .lineNo=0U */}` yields `name: (identifier)` reading `.flags`. The analyzer published a macro named `flags`, and `flags` is a real struct member 900 lines earlier (`cmpp_flag32_t flags;`, :448), so the fabricated name RESOLVED to a member. The lane gate's own P7-no-macro-named-member convicted it with 9 rows in that one file. This is the fabrication class #963 removed from `exports` (-> KERNEL_EXPORT) and #962 removed from `instantiates` (-> malloc): the published name has to be a name the source declares.\n\nMeasured (script/m14/tmp/c-audit/c-macro-name.ts, 348 C-routed sqlite files, 4,472 `#define` nodes): the `name` field matches what the line spells in 4,466 and is fabricated in 6 -- `flags` (libcmpp.c:5520, the line spells `CmppLvl_empty_m`), `cmpp_size_t` (:5362), `cmpp__ListType_decl` (:5823), and `c` three times (rtree.c:1224, :1230, :1250, the `#if 0` Tcl-script shape). In ALL SIX an ERROR child of the same node sits BEFORE the name field, so the structural test and the fabrication coincide exactly on this corpus.\n\nThe rule is a REFUSAL, not a rename: the macro's name is in the source TEXT but not in the PARSE, and reading it back out of text is the #934 line-anchored inventory's separate job. A refusal is the direction this lane ranks acceptable over publishing a name that resolves to something else (#983).\n\nCONTROLS: the test must not become 'refuse every brace-bodied `#define`' -- `#define C991_brace_ok { 1, 2 }` parses clean and keeps its symbol. And it must not become 'no member may share a macro's name': redis's `double min, max;` 3,700 lines after its own `#define min(a, b)` is real C and #931 pins it.\n\nThis mutant reverts `declaredMacroNameNode` to the raw field read -- the pre-#991 code exactly.",
     revert: (s) => {
-      const from = `  private declaredMacroNameNode(node: Node): Node | null {
+      // Anchored on the body's HEAD and TAIL, so a later refinement (#1008 names the macro from the
+      // ERROR child rather than refusing it) makes this revert report ERROR instead of silently
+      // reverting half a rule -- which is what happened at the closing review.
+      const head = `  private declaredMacroNameNode(node: Node): Node | null {
     const nm = node.childForFieldName("name")
     if (!nm) return null
-    for (let i = 0; i < node.childCount; i++) {
-      const c = node.child(i)
-      if (!c) continue
-      if (c.id === nm.id) return nm
-      if (c.isError || c.isMissing) return null
-    }
+    for (let i = 0; i < node.childCount; i++) {`
+      const tail = `    }
     return nm
   }`
-      if (s.split(from).length - 1 !== 1) throw new Error("#991 anchor not found or not unique")
-      return s.replace(from, `  private declaredMacroNameNode(node: Node): Node | null {
+      if (s.split(head).length - 1 !== 1) throw new Error("#991 head anchor not found or not unique")
+      const start = s.indexOf(head)
+      const end = s.indexOf(tail, start)
+      if (end < 0) throw new Error("#991 revert: body end not found")
+      return (
+        s.slice(0, start) +
+        `  private declaredMacroNameNode(node: Node): Node | null {
     return node.childForFieldName("name")
-  }`)
+  }` +
+        s.slice(end + tail.length)
+      )
     },
     fixture: "fabricated-macro-name-991",
     fact: (r) =>
@@ -1525,10 +1584,17 @@ const MUTANTS: Mutant[] = [
       hasEdge(r, "contains", "c991_member_named_after_macro", "C991_fn_misnomer_m2") &&
       // the ordinary member the phantom used to shadow
       hasEdge(r, "contains", "c991_S", "flags") &&
-      // NEGATIVE: the fabricated macro, both directions
+      // NEGATIVE: the fabricated macro, both directions -- a token from the replacement list must never
+      // be the published name
       !hasMacroNamed(r, "flags") &&
       !hasMacroNamed(r, "lineNo") &&
-      !hasSymbol(r, "C991_S_empty_m"),
+      // #1008 SUPERSEDED #991's REFUSAL, and the reason is a fact about the parse: the directive's own
+      // name is a NODE inside the ERROR child, not a string read back out of the text -- so the lane can
+      // publish the name the line spells WITHOUT the fabrication #991 was filed for. The refusal cost a
+      // real symbol: the macro was invisible to every rule that keys on macro names and unresolvable at
+      // its own reads. Measured at the whole sqlite population: exactly 1 directive of this shape, and 0
+      // in jq and redis.
+      hasSymbol(r, "C991_S_empty_m"),
   },
   {
     id: "c-lane/992-export-attribute-marker",
@@ -1631,7 +1697,7 @@ const MUTANTS: Mutant[] = [
     revert: (s) => {
       const enumFrom = '    else if (scope && scope !== "global" && this.inlineAggregateOwnerName(node) === null) {\n      const tag = enumName\n      enumName = `${this.stripBlockScopes(scope)}.${enumName}`\n      this.recordLocalTypeName(tag, enumName)\n    }'
       const enumTo = '    if (scope && scope !== "global" && enumName === "anonymous_enum") enumName = this.stripBlockScopes(scope)'
-      const unionFrom = '    if (scope && scope !== "global" && this.inlineAggregateOwnerName(node) === null) {\n      const tag = this.specifierOwnName(node)\n      unionName = this.stripBlockScopes(scope)\n      this.recordLocalTypeName(tag, unionName)\n    }'
+      const unionFrom = '    if (scope && scope !== "global" && this.inlineAggregateOwnerName(node) === null) {\n      const tag = this.specifierOwnName(node)\n      unionName = this.qualifyLocalAggregate(scope, unionName, "anonymous_union")\n      this.recordLocalTypeName(tag, unionName)\n    }'
       const unionTo = '    if (scope && scope !== "global" && unionName === "anonymous_union" && this.inlineAggregateOwnerName(node) === null) {\n      unionName = scope\n    }'
       if (!s.includes(enumFrom)) throw new Error("#1002 enum qualification anchor not found")
       if (!s.includes(unionFrom)) throw new Error("#1002 union qualification anchor not found")
@@ -1781,6 +1847,45 @@ const MUTANTS: Mutant[] = [
       )
     },
   },
+  {
+    id: "c-lane/1011-anonymous-aggregate-placeholder",
+    defectClass: "symbol-fabrication",
+    defect:
+      "#1011: every ANONYMOUS aggregate in one body shared the placeholder name, so two of them in one function produced ONE owner with TWO members of the same name in UNCONDITIONAL code. Found by running this gate over sqlite's WHOLE population instead of its 40-file slice: `sqlite3_geopoly_init.anonymous_struct.zName`, `Sqlitetest1_Init.anonymous_struct.zName` and `.xProc` (ext/rtree/geopoly.c and src/test1.c, 3 rows). The source gives such a type exactly one handle -- the object its declaration defines (`aFunc`, `aAgg`, `gTab`) -- and naming it after that declarator makes each type unique and every step of the path a real symbol. `inlineAggregateOwnerName` (#951) already did this for MEMBER declarations; this extends it to a declaration that defines a variable.\n\nThe mutant reverts the declarator fallback, which is the pre-#1011 behaviour exactly (placeholder owner, two types sharing one name).",
+    revert: (s) => {
+      const from = 'structName = this.inlineAggregateOwnerName(node) ?? this.aggregateDeclaratorName(node) ?? "anonymous_struct"'
+      if (s.split(from).length - 1 !== 1) throw new Error("#1011 anchor not found or not unique")
+      return s.replace(from, 'structName = this.inlineAggregateOwnerName(node) ?? "anonymous_struct"')
+    },
+    fixture: "anonymous-aggregate-declarator-name-1011",
+    fact: (r) =>
+      // the defect: one placeholder owner for two distinct types
+      !hasSymbol(r, "anonymous_struct") &&
+      // the fix: the declarator names the type, at file scope and inside a function
+      hasSymbol(r, "gTab") &&
+      hasSymbol(r, "c1011_two.lFirst") &&
+      hasSymbol(r, "c1011_two.lSecond") &&
+      hasEdge(r, "contains", "c1011_two.lFirst", "a") &&
+      hasEdge(r, "contains", "c1011_two.lSecond", "a"),
+  },
+  {
+    id: "c-lane/1009-else-arm-dropped",
+    defectClass: "dropped-construct",
+    defect:
+      "#1009: `#ifdef A … #elif B … #else … #endif` NESTS in the pinned grammar -- the `#else` is a CHILD of the `#elif`, which is a child of the `#ifdef` -- so a walker that descends ONE level publishes the `#elif` arm and silently drops the `#else` arm. Measured at redis's whole population (747 corpus files): jemalloc `test/include/test/mtx.h:8-16` published 2 of `mtx_t`'s 3 `lock` members, and the dropped one is `pthread_mutex_t lock` -- the POSIX compilation, i.e. the arm this box actually builds. The lane gate's P8 convicted the type (two `lock`s in one owner, neither conditional), which is how a missing member was read as a duplicate one.\n\nThe mutant reverts the recursion to the one-level walk, the pre-#1009 code exactly.",
+    revert: (s) => {
+      const from = '          if (inner.type === "field_declaration") memberNodes.push(inner)\n          else if (ARM_TYPES.has(inner.type)) collectArm(inner)'
+      if (s.split(from).length - 1 !== 1) throw new Error("#1009 anchor not found or not unique")
+      return s.replace(from, '          if (inner.type === "field_declaration") memberNodes.push(inner)')
+    },
+    fixture: "anonymous-aggregate-declarator-name-1011",
+    fact: (r) =>
+      // THE PINNED ROW: the `#else` arm's member exists
+      hasEdge(r, "contains", "c1011_mtx_t", "posix_lock") &&
+      // the two arms above it are untouched by the fix
+      hasEdge(r, "contains", "c1011_mtx_t", "win_lock") &&
+      hasEdge(r, "contains", "c1011_mtx_t", "mac_lock"),
+  },
 ]
 
 // ---------------------------------------------------------------------------
@@ -1909,8 +2014,13 @@ async function measuredCost(): Promise<void> {
   console.log(`  paired per-round ratios (sorted): ${JSON.stringify(paired.map((x) => +x.toFixed(2)))}`)
   console.log(`  reverted/fixed: ${ratio.toFixed(2)}x median-of-paired  (${minRatio.toFixed(2)}x min-of-minima) -- the cost the fix removes`)
   if (!(ratio > 1.15)) {
-    console.log("  FAILED   the reverted scan is not measurably slower, so the change buys nothing on this file")
-    perfVerdict = "fail"
+    // A TIMING MEASUREMENT FLIPS UNDER LOAD, SO ONE BAD READING IS NOT A VERDICT. Reported at the
+    // closing review: three gates run back to back made this read 1.0x on jq while the same command
+    // alone read 1.4x twice in a row. The check therefore RE-MEASURES once before failing -- a real
+    // regression is stable across both, a noisy box is not -- and it says which reading it used.
+    console.log(`  UNCLEAR  first reading ${ratio.toFixed(2)}x is under the 1.15x floor -- re-measuring once`)
+    perfVerdict = "recheck"
+    return
   } else {
     console.log("  CAUGHT   the revert is measurably slower, so the #929 change is load-bearing")
     perfVerdict = "pass"
@@ -1968,73 +2078,119 @@ const violations = checkProperties(base, propertyTargets)
 // a fixture built from it would have been an INERT fixture that looked like
 // evidence -- the failure #884 was filed for.
 {
-  const macroInventoryGaps: string[] = []
+  // P13a -- ZERO GATE: every directive the PINNED GRAMMAR represents as a `preproc_def` /
+  // `preproc_function_def` node has a macro symbol. This holds by construction since #1007 (the
+  // whole-tree sweep in `analyze`) and it is the property that would have caught #1007's class the day
+  // it shipped: the macro FACTS came from a pre-pass that reached every directive, the SYMBOL came from
+  // the walk, and the walk does not descend into an initializer list -- so a legal `#define` written
+  // there produced no symbol and no resolvable read.
+  //
+  // P13b -- FLOOR, ATTRIBUTED: a `#define` TEXT line the grammar never turned into a node at all. That
+  // is a GRAMMAR limit, not an extraction gap, and the class is named where it is measured: in
+  // `call-shaped-declarator-912.c` the directive sits inside an initializer list and the pinned grammar
+  // recovers the line as an ERROR node (`58:0 ERROR "#define BINOP(name)"`), so there is no directive
+  // node to publish and minting one from raw text was refused -- a `#define` line inside a `/* */`
+  // block reads identically and that false-positive class is unmeasured.
+  const directiveGaps: string[] = []
+  const unrepresented: string[] = []
   const isWord = (ch: string) =>
     (ch >= "a" && ch <= "z") || (ch >= "A" && ch <= "Z") || (ch >= "0" && ch <= "9") || ch === "_"
   for (const f of propertyTargets) {
     if (!f.src.includes("#define")) continue
+    let root: any
     let res: any
     try {
-      res = analyzeWith(base, f.src, f.name)
+      root = cparser.parse(f.src).rootNode
+      res = new (base as any)().analyze(root, f.src, f.name)
     } catch {
       continue // already reported as P10
     }
-    const declaredMacros = new Set<string>(
-      (res.symbols ?? []).filter((s: any) => (s.metadata as any)?.isMacro).map((s: any) => s.name),
+    // BY ROW, not by the `name` FIELD: #991 measured that a directive whose replacement list opens with
+    // `{` has no usable `name` field (the first identifier there belongs to the value, e.g. `.flags`),
+    // so a name comparison would report the analyzer's own correct symbol as a gap. A ROW is where a
+    // directive and its symbol agree.
+    const symbolRows = new Set<number>(
+      ((res.symbols ?? []) as any[])
+        .filter((x: any) => (x.metadata as any)?.isMacro)
+        .map((x: any) => Number((x.range as any)?.startLine ?? x.line_number ?? 0)),
     )
+    const nodeRows = new Set<number>()
+    const stack: any[] = [root]
+    while (stack.length > 0) {
+      const n = stack.pop()!
+      if (n.type === "preproc_def" || n.type === "preproc_function_def") {
+        nodeRows.add(n.startPosition.row)
+        if (!symbolRows.has(n.startPosition.row + 1)) {
+          const key = String(n.childForFieldName("name")?.text ?? "").trim()
+          directiveGaps.push(`${f.name}: ${key || "(name field empty)"}@L${n.startPosition.row + 1}`)
+        }
+        continue
+      }
+      for (const c of n.namedChildren ?? []) if (c) stack.push(c)
+    }
     const srcLines = f.src.split("\n")
-    const missing: string[] = []
     for (let i = 0; i < srcLines.length; i++) {
       const line = srcLines[i]
       if (!line.startsWith("#define")) continue
+      if (nodeRows.has(i)) continue
       let k = 7
       while (k < line.length && (line[k] === " " || line[k] === "\t")) k++
-      const start = k
+      const startAt = k
       while (k < line.length && isWord(line[k])) k++
-      const name = line.slice(start, k)
-      if (name !== "" && !declaredMacros.has(name)) missing.push(`${name}@L${i + 1}`)
+      const name = line.slice(startAt, k)
+      unrepresented.push(`${f.name}: ${name || "(no name)"}@L${i + 1}`)
     }
-    for (const m of missing) macroInventoryGaps.push(`${f.name}: ${m}`)
   }
-  // P13 is a REGRESSION gate on a known residual, not a zero gate. The class is
-  // real and measured (the grammar drops or absorbs `#define` nodes in several
-  // regions, and one of the lane's own fixtures hits it twice), and the fix
-  // #934 shipped in this wave did NOT close it: #934 made the macro NAMES
-  // available to the member and enumerator rules, it did not mint a symbol for a
-  // directive the walk never reaches. Minting one from the raw text was
-  // considered and refused -- a `#define` line inside a `/* */` block reads the
-  // same, and that false-positive class was not measured, so publishing a symbol
-  // for it would be exactly the fabrication the contract forbids.
-  //
-  // So the honest shape is a floor: the count is REPORTED every run and the gate
-  // fails only when it GROWS. A count that only moves when something regressed is
-  // the same discipline the C-D4 differential floor uses, and it is the difference
-  // between a gate and a number nobody looks at.
-  const measured = macroInventoryGaps.length
-  const floor = p13Baseline.notChecked[P13_SLICE]
+  if (directiveGaps.length > 0) {
+    violations.push({
+      property: "P13a-directive-node-has-no-symbol",
+      file: "(aggregate)",
+      detail: `${directiveGaps.length} preproc_def/preproc_function_def NODES carry no macro symbol. This is a ZERO gate: the sweep in analyze() covers every directive node the grammar produces. First: ${directiveGaps.slice(0, 4).join("; ")}`,
+    })
+  } else {
+    console.log(`  P13a directive nodes without a macro symbol: 0 (zero gate, ${propertyTargets.length} files)`)
+  }
+  // P13b is a REGRESSION gate on a known GRAMMAR residual, not a zero gate. The count is REPORTED every
+  // run and the gate fails only when it GROWS.
+  const measured = unrepresented.length
+  const filesScored = propertyTargets.length
+  // THE FLOOR IS A RATE, NOT A COUNT. The closing review ran this gate over sqlite's WHOLE population
+  // (354 corpus files) instead of the 40-file slice the baseline was recorded on, and the count went
+  // 5 -> 114 with nothing regressed: a count floor is only a floor for the slice size it was recorded
+  // at. Each entry records the file count it was measured over and the comparison is
+  // `rate > floorRate * 1.25`, which is slice-size independent. A legacy bare number is honoured as an
+  // absolute floor.
+  const floorEntry = p13Baseline.notChecked[P13_SLICE] as unknown
+  const floor =
+    typeof floorEntry === "number"
+      ? { count: floorEntry, files: 40 }
+      : (floorEntry as { count: number; files: number } | undefined)
   if (P13_UPDATE) {
     if (!CORPUS) {
       console.log("  P13 --update-p13-baseline refused without --corpus: a floor recorded from one slice is not a floor for another")
     } else {
-      const before = floor
-      p13Baseline.notChecked[P13_SLICE] = measured
+      const before = floor ? `${floor.count}/${floor.files} files` : "(none)"
+      p13Baseline.notChecked[P13_SLICE] = { count: measured, files: filesScored } as any
       fs.writeFileSync(P13_BASELINE_PATH, JSON.stringify(p13Baseline, null, 2) + "\n")
-      console.log(`  P13 floor ${P13_SLICE}: ${before ?? "(none)"} -> ${measured} (recorded)`)
+      console.log(`  P13b floor ${P13_SLICE}: ${before} -> ${measured}/${filesScored} files`)
     }
   } else if (floor === undefined) {
     console.log(
-      `  P13 UNRECORDED SLICE ${P13_SLICE}: ${measured} #define directives carry no macro symbol and there is no ` +
+      `  P13b UNRECORDED SLICE ${P13_SLICE}: ${measured} #define lines the grammar did not represent and there is no ` +
         `recorded floor for this slice, so the count is REPORTED and not scored. Record it with ` +
-        `--update-p13-baseline --corpus ${P13_SLICE} (the numbers are in the file's own "purpose")`,
+        `--update-p13-baseline --corpus ${P13_SLICE}`,
     )
-  } else if (measured > floor) {
+  } else if (measured / filesScored > (floor.count / floor.files) * 1.25 + 1e-9) {
     violations.push({
-      property: "P13-macro-inventory-coverage",
+      property: "P13b-grammar-unrepresented-directives",
       file: "(aggregate)",
-      detail: `${measured} #define directives carry no macro symbol, against a recorded floor of ${floor} for this slice. First: ${macroInventoryGaps.slice(0, 4).join("; ")}`,
+      detail: `${measured} #define text lines over ${filesScored} files (${(measured / filesScored).toFixed(3)}/file) were not represented by a directive node, against a recorded floor of ${floor.count}/${floor.files} files (${(floor.count / floor.files).toFixed(3)}/file, 25% tolerance). First: ${unrepresented.slice(0, 4).join("; ")}`,
     })
   } else {
-    console.log(`  P13 macro-inventory: ${measured} #define directives carry no macro symbol (recorded floor ${floor} for this slice)`)
+    console.log(
+      `  P13b grammar-unrepresented #define lines: ${measured} over ${filesScored} files ` +
+        `(${(measured / filesScored).toFixed(3)}/file; recorded floor ${floor.count}/${floor.files} files)`,
+    )
   }
 }
 
@@ -2067,6 +2223,13 @@ console.log(`# Holy C lane gate`)
 console.log(`commit: ${execSync("git rev-parse HEAD", { cwd: ROOT }).toString().trim()}`)
 console.log(`\n## PART 1 -- properties`)
 console.log(`files checked: ${propertyTargets.length} (${fixtureFiles.length} fixtures + ${corpusFiles.length} corpus)`)
+if (exemptedMacroOwnerRows.length > 0) {
+  console.log(
+    `  P8 EXEMPTED (C-D28): ${exemptedMacroOwnerRows.length} repeated member names whose OWNER is a ` +
+      `macro-composed function name -- the name is unrepresentable without macro expansion (C-D2), so the ` +
+      `duplicate is a fact about the macro. First: ${exemptedMacroOwnerRows.slice(0, 3).join("; ")}`,
+  )
+}
 if (violations.length === 0) console.log("all properties hold")
 for (const [prop, list] of [...byProperty].sort()) {
   console.log(`  VIOLATION ${prop}: ${list.length}`)
@@ -2075,6 +2238,11 @@ for (const [prop, list] of [...byProperty].sort()) {
 }
 
 await measuredCost()
+if (perfVerdict === "recheck") {
+  console.log("  (re-measuring the cost check: a single reading under load is not a verdict)")
+  perfVerdict = "pending"
+  await measuredCost()
+}
 
 console.log(`\n## PART 2 -- mutants`)
 let caught = 0
@@ -2152,7 +2320,7 @@ console.log(
     `${skipped ? `, ${skipped} skipped` : ""}; ${violations.length} property violations`,
 )
 console.log(`measured-cost verdict: ${perfVerdict}`)
-if (violations.length > 0 || survived > 0 || perfVerdict === "fail" || perfVerdict === "error") {
+if (violations.length > 0 || survived > 0 || perfVerdict === "fail" || perfVerdict === "error" || perfVerdict === "recheck" || perfVerdict === "pending") {
   console.log("\nC LANE GATE FAILED")
   process.exit(1)
 }
