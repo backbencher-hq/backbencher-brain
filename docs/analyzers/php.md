@@ -20,6 +20,62 @@
   deliberately NOT routed (the extension is ambiguous across languages).
 - Wiring: `ASTEngine.getAnalyzer("php")` → `RealPhpAnalyzer` (`src/ast/engine.ts:2396`)
 
+**Why this lane is more than one file — a convention decision with its evidence (2026-11-28).**
+Nine `src/ast/php-*.ts` modules sit beside the analyzer, and the split is not taste: each of them is
+read by a consumer that runs OUTSIDE a per-file analyzer, where symbols and a database exist.
+
+| module | consumer | why it cannot live in the analyzer |
+|---|---|---|
+| `php-internal-symbols.ts` | analyzer **and** `differential.ts` (as DATA) | both sides must read ONE declaration of php-src's surface; a copy in the analyzer would be a second rule |
+| `php-receiver-types.ts`, `php-signature-shape.ts`, `php-signature-variance.ts`, `php-trait-composition.ts` | analyzer | pure helpers over a `Node`; separating them keeps the 4,100-line walk readable and lets each state its own boundary |
+| `php-member-dispatch.ts` | `member-owner-resolution.ts` (store) | resolves a member through class > traits > parent — needs the persisted symbol space, not one file |
+| `php-type-resolution.ts`, `php-function-resolution.ts`, `php-project-overrides.ts` | `parallel-indexer.ts` (store) | post-resolution reconciliation over `brain_symbol`; cannot run before the rows exist |
+
+The alternative — a single file — would either duplicate the shared declarations (the defect the
+internal-symbols header was written against) or move store passes into an analyzer that has no
+database. Other lanes carry helpers for the same reason (`js-builtin-prototypes.ts`,
+`js-runtime-globals.ts`, `go-module.ts`, `go-receiver-types.ts`, `julia-binding-collapse.ts`), so the
+split is the project's shape, not a php exception. What IS php's own is the count: two of the nine
+exist purely because PHP's resolution needs the project (heritage identity, project overrides) and
+the analyzer deliberately refuses to guess across files.
+
+
+## Round 2026-11-28 — the last pass: what the file states about its own receivers
+
+Three changes, each measured before and after, all in this lane's files.
+
+**1. Receiver types from the file, not only from parameters.** `memberOwner` read a parameter's
+declared type and nothing else, so `$v = new C(...)` — the shape this lane's corpora write most —
+published no owner and could not resolve. `stablePhpLocalReceivers` now accepts a variable bound
+**once** in its callable by `new C(...)` (carrying the assignment's byte offset, so a call written
+before the binding is declined), and `$this->prop->m()` uses the property's **single declared type**,
+promoted constructor parameters included. Unions/intersections, a second binding, `new $class`,
+`extract()`/`eval`, by-reference escapes and inherited properties all decline — the negative rows
+are the rule. MEASURED on the phpunit production index (4,860 files): `calls` **23,314 → 25,859
+resolved (+2,545, 51.1% → 56.6%)**, edge count unchanged, 2,113 `stable-local` and 911
+`stable-property` rows (1,895 and 650 of them resolved). Pinned by
+`validation/m14/fixtures/php/receiver-locals` and three mutants
+(`php/drop-local-receiver`, `php/drop-property-receiver`,
+`php/receiver-typed-edge-as-direct-usage`); the lane's mutants read **82/82 caught**.
+
+**2. Seven live regexes were removed.** The Regex inventory claimed zero; the tree carried five
+namespace-strip literals and two sigil-strip literals. They are char scans now, and the scan that
+holds the claim is stated in that section rather than only its number.
+
+**3. The `overrides` finding was corrected.** The page said cross-file overrides could not reach
+production and quoted 1 edge. `reconcilePhpProjectOverrides` has been called by the batch indexer at
+three sites since 2026-11-11; a fresh production index of phpunit carries **593 override rows, 593
+resolved, 588 cross-file**. The analyzer's own conservative path is unchanged; the project pass owns
+the final facts.
+
+**What is deliberately still open.** Clause 1 of the incoming gate fails on the population bar
+(83,724 ambiguous+unresolved of 354,074 at the whole-population scope), and the residue is
+concentrated where a file legitimately states nothing: 21,236 `calls` are made on a receiver whose
+class no statement names (a return value, an array element, a factory result), and the largest
+unresolved targets are PHP's own interfaces and externals. The next receiver source — a local
+assigned from a CALL whose declared return type is a class — is measurable and is not implemented:
+it needs the callee's signature, which is the project's, and this pass stops at what one file
+states.
 
 ## Current namespace and project-resolution scope
 
@@ -164,7 +220,7 @@ no count here is invented.
 | exports | ✅ emitted | file-scope `define('NAME', …)`: the callee must resolve to the GLOBAL `define` (bare name or absolute-FQ `\define`; `Other\define`, `namespace\define` and variable callees are refused); the first argument's value is a string literal read through the `argument` wrapper; no enclosing function/method/class; source `global` → NAME (`:1713`); an `ExportInfo[]` payload is ALSO published (`:1728`); 59 edges / 19 files | 1.0 · `import_based` |
 | contains | ✅ emitted | one edge per owned symbol: a member → its class/interface/trait/enum (`:1394`, `metadata.isContained`) and, since M60, a top-level declaration → its namespace (`ownerKind: Namespace`, `:783`/`:886`/`:916`/`:969`/`:1045`/`:1534`); 35,580 edges / 5,019 files | 1.0 · `structural` |
 | references | ✅ emitted | the R9 declared-type graph ONLY: property types, typed class-constant types (PHP 8.3), parameter types and return types; wrappers descend (`?Dep`, `Dep\|Other`); primitives are silent; `self` → enclosing class and `parent` → declared base; `static` retains unresolved late binding; `metadata.relationshipType` is `declared_type` or `return_type`, `metadata.declaredOn` names the position (`:3711`); 10,376 edges / 2,444 files | 0.9 · `import_based` |
-| overrides | ✅ emitted | Namespace-aware ancestor candidates with modifier, calling-shape, and bounded variance checks. Full/incremental indexing reconciles exact source/declaring-ancestor IDs across files. Unknown type compatibility is declared unchecked. | Local/project: 0.85 inferred; companion: 0.65 inferred |
+| overrides | ✅ emitted | The analyzer publishes verified in-file/companion edges (`resolveOverrides`), and **the project pass `reconcilePhpProjectOverrides` owns the final facts**: it walks the stored hierarchy with modifier, calling-shape and bounded variance checks, writes `reasonCode: project-declaration-hierarchy` at 0.85, and withdraws analyzer rows it cannot confirm. MEASURED on the phpunit production index (2026-11-28): **593 rows, 593 resolved, 588 cross-file**. Unknown type compatibility is declared unchecked. | Local/companion: 0.85/0.65 inferred · project pass: 0.85 inferred |
 | instantiates | ✅ emitted | `object_creation_expression` (`new C(...)`, incl. `new self/static/parent`); `self` → the enclosing class, `parent` → its declared base; `static` is a late-bound candidate with no concrete stored type target; 15,279 edges / 3,067 files in the historical census | 0.9 concrete / 0.65 late-bound inferred |
 | decorates | ❌ **not emitted** | **0** `RelationshipType.Decorates` references in the analyzer (the whole-file grep) and no edge is published: PHP 8 attributes parse and are PASSIVE, lazily-instantiated metadata, not an applied callable. RULED ONTOLOGICAL with the pre-registered counter measured: **0 of 6,507 attributes over 1,799 files** had a call-shaped direct argument (`validation/m14/measurements/php-attribute-census.json`); excluded in `script/m14/spec/php-completeness.json` | — (ruled; no confidence to state) |
 | renders | ❌ **not emitted** | **0** `RelationshipType.Renders` references. RULED GRAMMAR-ABSENCE: **0 of 177** named types are a component/element/render family, R2 has nothing to lex (no component syntax — the EMPTY form), and the near misses are counted: inline HTML `text` **1,407** sites + `text_interpolation` **85** sites over 1,327 files (`validation/m14/measurements/php-emission-census.json`); excluded in the spec | — (ruled; no confidence to state) |
@@ -373,13 +429,21 @@ coverage is now supplied by the canonical project reconciliation described above
 
 ## Regex inventory
 
-**Zero live regexes.** The analyzer contains no regex literal and no `RegExp` constructor doing
-syntax work: names come from grammar fields and node positions, and path composition uses string
-operations. The only regex-shaped text in the file is a comment recording the one that was removed
-(`raw.replace(/^\+/, "")`). Measured project-wide, not by grep: `validation/m12/results/regex-census.json`
-reports **0 regex usages across 50 analyzers**, and its walk counts regex-literal nodes and
-`RegExp` constructors — a naive `.replace(` grep false-positives on a string argument and on a
-comment.
+**Zero live regexes — after 2026-11-28, when the claim was made true.** The page previously said
+"zero live regexes" and cited `validation/m12/results/regex-census.json` ("0 across 50 analyzers"),
+but the tree carried **seven** live literals: five `replace(/^\\/, "")` namespace strips (two in the
+analyzer, one each in `php-function-resolution.ts`, `php-project-overrides.ts`,
+`php-type-resolution.ts`) and two sigil strips added by the receiver pass. They are replaced by char
+scans (`phpStripLeadingBackslashes`, `phpVariableBareText`, `stripLeadingBackslash`), and the scan
+that now holds the claim is:
+
+```
+grep -nE '\.(replace|match|test|split|exec)\(/|new RegExp' src/ast/real-php-analyzer.ts src/ast/php-*.ts
+# (no output)
+```
+
+The census figure was a statement about a different tree, and a reader could not have caught that
+without grepping — which is why this section states its scan rather than only its number.
 
 
 ## Differential ground truth
@@ -396,12 +460,13 @@ comment.
   the lane's 1:1 relabels — an oracle with no entry compares nothing, and an entry with no oracle
   turns every analyzer row into a fabrication.
 - **Scoped probe (a sample, NOT the whole-population claim)** on both php corpora, 60 sealed files
-  each: `bun script/m14/differential.ts --lang php --sample 60` →
-  phpunit: truth **1,772** / covered **1,772 (100%)** / MISSING **0** / analyzer **1,841** /
-  unexplained **0**; phpmyadmin: truth **2,735** / covered **2,735 (100%)** / MISSING **0** /
-  analyzer **3,053** / unexplained **0** — artifact
-  `validation/m14/measurements/php-differential-relabel-smoke-2026-10-23.txt`. A scoped run
-  writes no canonical artifact: the canonical claim is the 60-file, 47-language sweep.
+  each. RE-MEASURED 2026-11-28 after the receiver pass: phpunit truth **2,173** / covered
+  **2,173 (100%)** / MISSING **0** / analyzer **2,916** / unexplained **0**; phpmyadmin truth
+  **3,904** / covered **3,904 (100%)** / MISSING **0** / analyzer **4,750** / unexplained **0** —
+  `validation/m14/measurements/php-differential-2026-11-28.txt`. The earlier arm read phpunit
+  1,772/1,772 and phpmyadmin 2,735/2,735, both 0 MISSING; the draws rotate, so the denominators
+  move while the property (covered = truth, unexplained = 0) is what the comparison claims. A
+  scoped run writes no canonical artifact: the canonical claim is the 60-file, 47-language sweep.
 - The whole-population statement is the incoming gate (see Corpus validation); the differential is
   a sealed sample by construction and its green is about the sample.
 
@@ -409,13 +474,35 @@ comment.
 ## Corpus validation
 
 - **Admitted population** (the git-tracked rule; `.php` + `.phpt`; engine 1 MiB cap; dedup by
-  realpath): **6,424 admitted of 6,780 tracked paths — 5,114 `.php` + 1,310 `.phpt`** across 10
-  repositories carrying an admitted file; 0 over the cap; 356 tracked-but-absent paths named;
-  digest `sha256:aad2f27831987aeb` — `validation/m14/measurements/php-population.json`.
-- **Whole-population arm, 2026-10-23 (one token acquisition)**: parse **6,424 of 6,424 files,
-  0 failed, 87 s** (`validation/m14/measurements/php-emission-census.json`); incoming closure
-  **365,409 edges = 140,540 resolved + 44,275 amb(decl) + 48,378 unresolved + 121,044 bindOK +
-  11,172 extOK + 0 unclassed — EXACT** (`validation/m14/measurements/php-gate-whole-2026-10-23.txt`).
+  realpath): **6,404 admitted of 6,760 tracked paths** across **9** repositories carrying an admitted
+  file; 0 over the cap; **356** tracked-but-absent paths named; digest
+  `sha256:bfb1c43d85952ffd` — `validation/m14/measurements/php-population.json` (regenerated
+  2026-11-28; the previous arm read 6,424 of 6,780 with digest `aad2f27831987aeb`, and the corpus
+  itself moved).
+- **Whole-population arm, 2026-11-28 (CURRENT)**: **354,074 edges = 138,956 resolved + 32,344
+  amb(decl) + 51,380 unresolved + 118,746 bindOK + 12,648 extOK + 0 unclassed — EXACT**;
+  clause 1 FAILS on the population bar (83,724 ambiguous/unresolved, the same bar every lane fails)
+  and clauses 2–4 pass (`validation/m14/measurements/php-gate-whole-2026-11-28.txt`, dump included).
+  The 2026-10-23 arm read **365,409 = 140,540 + 44,275 + 48,378 + 121,044 bindOK + 11,172 extOK**
+  over a 6,424-file population; the corpus has since moved to 6,404 admitted files (digest above),
+  so the two arms are different populations and only the current one is a claim about today; the
+older `php-gate-whole-2026-10-23.txt` is no longer in the tree, which is why its numbers are quoted
+from the arm's record rather than linked.
+- **PRODUCTION ARM (the graph a user queries), 2026-11-28** — the gate above is a MODEL of the
+  analyzer's endpoints; production additionally runs the PHP reconcilers. Fresh index of phpunit
+  (4,860 files, `validation/m14/tmp/php-arm-phpunit`): `calls` 45,653 edges / **25,859 resolved (56.6%)**;
+  `uses` 44,648 / 5,473; `contains` 18,154 / 18,148; `instantiates` 5,512 / 4,746; `references`
+  4,723 / 3,830; `extends` 2,123 / **1,951 (91.9%)**; `implements` 786 / 585; `overrides` 593 /
+  **593 (100%)**; `mixes_in` 288 / 248. The divergence from the gate's `extends` 1,193 of 3,116 is
+  not an analyzer difference: `reconcilePhpTypeTargets` binds by the canonical namespace identity
+  the analyzer already publishes (`metadata.targetIdentity`), and the gate's name model does not
+  model that pass. A lane that quoted the gate for `extends` would understate production by ~64
+  points; both numbers are therefore stated, each with its instrument. phpmyadmin, same arm:
+  `calls` 41,334 / 17,891 resolved, `uses` 80,362 / 17,614, `extends` 695 / 605, `implements` 271 /
+  221, `overrides` 597 / **597**, and the receiver split — `stable-property` 5,462 rows (5,242
+  resolved), `stable-local` 2,067 (1,845), `stable-parameter` 456 (364). Artifacts:
+  `validation/m14/measurements/php-production-phpunit-2026-11-28.json` and
+  `…-phpmyadmin-2026-11-28.json`, produced by `validation/m14/fixtures/php/production-arm.mts`.
 - **Corpus error census** (`validation/m12/results/php-corpus-errors.json`, phpunit
   `c8d6921f`, deterministic first-400 sorted): 3,231 tracked, 400 measured, **errorFiles 0,
   crashFiles 0**.
@@ -1090,34 +1177,40 @@ Spot-checked on the `imports` rows, which name the file: `Google\Protobuf\Intern
 to the declarations the analyzer published — a vendored protobuf runtime, a PSR
 interface, a grammar fixture's own namespace.
 
-### `overrides` — 2 edges is the finding, not a rounding error
+### `overrides` — CORRECTED 2026-11-28: production reconciles them, and the "2 edges" reading was eleven days stale
 
-Both are in **test fixtures**, not application code:
-`nvim-treesitter/tests/query/highlights/php/keywords.php:61` (`B.foo -> A.foo`, a
-tree-sitter highlight-query input) and
-`phpunit/tools/.phpstan/vendor/tomasvotruba/type-coverage/…/SkipConstruct.php:9`
-(`SkipConstruct.__construct -> ParentConstructorClass.__construct`, a vendored
-phpstan fixture). The reason is a **shared-machinery** gap, not an analyzer one,
-and it is a four-link chain, each link read from source:
+This section used to end with "2 edges is the finding" and a four-link chain
+concluding "no analyzer edit can close this". **That is not the shipped state, and
+the sentence was one generation behind the code.**
 
-1. `real-php-analyzer.ts:1777-1778` emits `overrides` when
-   `inFileMethods?.has(name) || context?.overrideCompanion?.get(base)?.has(name)`
-   — the construct **is** read, and the same-file half works
-   (`php/namespace-containment` and `php/cross-file-override` both pin
-   `Circle.__construct -> Base.__construct` at 0.95).
-2. `pool-worker.ts:1212` `contextFor()` returns `{ projectIndex }` and **never**
-   `overrideCompanion`, so the cross-file channel is empty.
-3. `parallel-indexer.ts:1300` `PROJECT_INDEX_EXTENSIONS = { ".sol": "solidity" }`
-   — `.php` is not in it, so no project index is built for PHP at all.
-4. `parallel-indexer.ts:1094` calls `parseFile(file, projectPath)` with no context.
+`reconcilePhpProjectOverrides` (`src/ast/php-project-overrides.ts`) is called from
+the batch indexer at three sites (`src/ast/parallel-indexer.ts:6591`, `:7428`,
+`:10283`). It reads the stored declaration hierarchy, verifies modifiers, calling
+shape and bounded variance, writes `reasonCode: project-declaration-hierarchy`
+rows at 0.85, and **withdraws** every analyzer override row it cannot confirm.
+MEASURED on a fresh production index of phpunit (4,860 files):
 
-The corpus says the same from the other side:
-`validation/m14/fixtures/php/overrides-probe.mts` over all 4,642 files: **2,807**
-classes carry a declared base, **0** of them have that base in the same file (so
-**S = 0** same-file opportunities corpus-wide — 2 is not achievable and 2 is what
-fired), and against a companion built from the whole corpus **C = 0** opportunities,
-so the false-rate is unmeasurable. No analyzer edit can close this; it needs steps
-2–4.
+| reading | value |
+|---|---|
+| `overrides` rows | **593** |
+| resolved | **593** (100%) |
+| cross-file | **588** |
+| rows carrying `reasonCode: project-declaration-hierarchy` | 593 |
+
+The chain the old paragraph described is real **for the analyzer's own path**
+(`resolveOverrides` verifies only in-file bases and, when one is supplied, the
+companion index — which is why `php/cross-file-override` still pins 0.65), and it
+remains the reason the analyzer does not guess across files. But the production
+graph is not built by the analyzer alone: the project pass owns PHP override
+facts, and the graph carries them. The doc's own claim-table row ("Full/incremental
+indexing reconciles exact source/declaring-ancestor IDs across files") was right;
+this section contradicted it.
+
+The historical measurement is kept because it explains why the analyzer path is
+deliberately conservative, not because it is current: the two rows in fixtures
+(`nvim-treesitter`'s highlight-query input and a vendored phpstan fixture) were
+what a per-file analyzer could prove, and everything else needed the project pass
+that now exists.
 
 ### What is not settled, and what needs a shared file
 
@@ -1676,7 +1769,8 @@ three defects in the instruments that measure it. Every number below is over the
 ### 1. The coverage arbiter reports a verdict from the files it happened to walk
 
 `script/m14/ontology-coverage-gate.ts` checkpoints its walk to
-`validation/m14/measurements/walk-php.txt` so a WASM hang cannot cost a corpus walk.
+`validation/m14/measurements/walk-php.txt` so a WASM hang cannot cost a corpus walk (the file is a
+RUN ARTIFACT and is not retained in the tree; any coverage-gate run recreates it).
 The checkpoint records *that* a file was walked. It does not record what that file
 emitted, and `resumableWalk` does not call the walk callback for an index it has
 already done — so `observed`, the map the verdict is computed from, is populated
@@ -1783,8 +1877,9 @@ Cause C's stated mechanism is "mark them external so they stop polluting
 `real-php-analyzer.ts:1669` reads `if (PHP_BUILTINS.has(callName)) return` and
 **deletes** them.
 
-`validation/m14/fixtures/php/builtin-calls-probe.mts --files 5094`, output in
-`validation/m60/php/builtin-calls-probe.txt`:
+`validation/m14/fixtures/php/builtin-calls-probe.mts --files 5094` (output file
+`validation/m60/php/builtin-calls-probe.txt` is not retained in the tree; the command above
+reproduces the table):
 
 | quantity | value |
 | --- | --- |
@@ -2003,7 +2098,8 @@ For `imports`/`exports` the rule is one per file-scope `use` clause and one per
 M12.PHP-OVERRIDE-AUDIT, so it is a no-op that survives forever and dilutes the
 survival count. Its own replacement, `php/re-add-external-override-guess` at `:10842`,
 is caught and is the one that proves anything. Delete the `drop-` entry. Predates
-this round; on record at `validation/m14/measurements/nim/session16-mutants.txt:1743`.
+this round; the historical cross-lane record was `…/nim/session16-mutants.txt:1743`, which is not
+retained in this tree — the mutant id in `script/m14/php-mutants.ts` is the durable reference.
 
 **(e) `src/ast/types.ts` vs `src/ast/engine.ts` disagree on the value of
 `RelationshipType.Imports`** (`brain_import` vs `imports`). Not load-bearing for php

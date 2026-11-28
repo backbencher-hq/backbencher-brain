@@ -628,19 +628,37 @@
         "question": "M14 laptop-B round 2: the unresolved column reads 2,395 at the 60-file sample scope and 14,878 at whole-project scope. How much of the sample figure is key-space BUDGET rather than defect, and what is left at project scope once the budget is removed?",
         "resolution": "Suppress heritage only when the resolved canonical target identity equals the declaration identity. Bare self-reference, fully qualified self-reference, and an alias to self are suppressed. A leading backslash may name a different global type and is not itself evidence of self-inheritance. Corrected against PHP 8.3.6 reflection and execution; three historical same-leaf fixture expectations were corrected with that evidence.",
         "evidence": "npx tsx validation/m14/fixtures/php/project-scope-census.mts phpunit 60 — scope A: claims applied 639 resolved / 54 ambDeclOnly / 81 ambBoth / 2395 unresolved / 88 externalVerified (MATCH vs `php php 60`), claims ignored 2483 unresolved; scope B: 33427 resolved / 27154 ambDeclOnly / 53572 ambBoth / 14878 unresolved / 4437 externalVerified (MATCH vs `php php 0 --repo=phpunit`), claims ignored 19315 unresolved split 172 path-shaped / 0 in-project / 2138 in-another-repo / 17005 nowhere (4241 php-src over 346 names); degraded 0"
+      },
+      {
+        "id": "PHPD44",
+        "node_type": "member_call_expression,member_access_expression",
+        "status": "FIXED",
+        "question": "A receiver whose class the FILE states in a place other than a parameter — `$v = new C(...)` once, or `$this->prop` with a declared/promoted type — published no owner, so every such member call was name-resolved or left unresolved. Is the type recoverable without a guess?",
+        "resolution": "Yes, from two statements the file writes. `stablePhpLocalReceivers` accepts a variable bound ONCE in its callable by `$v = new C(...)` and carries the assignment's byte offset (`assignedAt`) so a call written BEFORE the binding is declined; a second binding of any kind, `new $class`, `clone`, a call result, a by-reference escape and `extract()`/`eval`/`$$name` all disqualify. `$this->prop->m()` uses the property's SINGLE named type, including a promoted constructor parameter; unions/intersections and inherited properties decline. Both publish `metadata.owner` + `ownerIdentity` + `receiverTypeEvidence` (`stable-local` / `stable-property`) and are inferred evidence, the same tier parameters already carried. MEASURED on the phpunit production index (4,860 files): `calls` resolved 23,314 -> 25,859 (+2,545; 51.1% -> 56.6%), edge count unchanged, 2,113 `stable-local` and 911 `stable-property` rows. Pinned by validation/m14/fixtures/php/receiver-locals and mutants php/drop-local-receiver, php/drop-property-receiver, php/receiver-typed-edge-as-direct-usage.",
+        "evidence": "validation/m14/fixtures/php/receiver-locals.expectation.json (negative rows: two bindings, call-before-assignment, untyped property, escaped parameter, branch rebinding); bun run script/m14/run-fixtures.ts --lang php (37/37); bun run script/m14/mutate-analyzer.ts --lang php (82/82 caught)."
+      },
+      {
+        "id": "PHPD45",
+        "node_type": "overrides",
+        "status": "CORRECTED",
+        "question": "The lane's page said cross-file `overrides` could not reach production (a four-link chain ending in 'no analyzer edit can close this') and quoted 1 edge on phpunit plus 0 on phpmyadmin. Is that the shipped state?",
+        "resolution": "No — the statement was one generation behind the code. `reconcilePhpProjectOverrides` (src/ast/php-project-overrides.ts) is called at three sites in src/ast/parallel-indexer.ts (6591, 7428, 10283); it derives the override from the stored declaration hierarchy, verifies modifiers, calling shape and bounded variance, writes `reasonCode: project-declaration-hierarchy` rows and WITHDRAWS analyzer rows it cannot confirm. MEASURED on a fresh phpunit production index: 593 `overrides` rows, 593 resolved, 588 cross-file. The companion-index chain the page describes is real for the ANALYZER path (and remains the reason `resolveOverrides` emits only verified in-file/companion edges), but it is not the production path, and the page's '2 edges is the finding' section now records the corrected number.",
+        "evidence": "fresh index of bb_tests/repositories/phpunit, /tmp/bb-php-after (593/593, 588 cross-file); grep reconcilePhpProjectOverrides src/ast/parallel-indexer.ts; docs/analyzers/php.md section 'overrides — corrected 2026-11-28'."
+      },
+      {
+        "id": "PHPD46",
+        "node_type": "analyzer-hygiene",
+        "status": "FIXED",
+        "question": "The page's Regex inventory read 'Zero live regexes', citing a project-wide census. Was that true of the tree?",
+        "resolution": "No. Seven regex literals were live in this lane's files: five `replace(/^\\\\/, \"\")` namespace-strip calls in real-php-analyzer.ts and the three store reconcilers, and two `replace(/^\\$/, \"\")` sigil strips added by this pass. They are replaced by char scans (`phpStripLeadingBackslashes`, `phpVariableBareText`, `stripLeadingBackslash`), so the claim is now true. The census's 0-across-50-analyzers figure was a claim about a different tree; a reader could not have caught it without grepping, which is why the page now states the scan it was measured with.",
+        "evidence": "grep -nE '\\.(replace|match|test|split|exec)\\(/|new RegExp' src/ast/real-php-analyzer.ts src/ast/php-*.ts -> empty (2026-11-28)."
       }
     ]
   },
   "label_coverage": {
     "_description": "Which relationship labels this lane actually COMPARES, and which admitted labels have no oracle behind them. Measured by script/m14/verify-label-coverage.ts and script/m14/verify-truth-existence.ts.",
     "declared_gaps": [],
-    "declared_no_truth": [
-      {
-        "label": "overrides",
-        "reason": "`overrides` sits in the differential allowlist DEFAULT admitted prefix for every language except csharp/dart/swift/cpp, so it is compared for this lane — but this lane has no overrides oracle, so every analyzer overrides row enters the comparison with no truth to meet and is counted as an unexplained FABRICATION. That number accuses the analyzer of inventing edges when the real gap is that nobody wrote down what it should have produced. Dropping the label instead would hide the analyzer's output, which is the other half of the same silence. Closes when an overrides oracle exists for this language (scala's own cross-file work is recorded as SDJ-8); until then the state is DECLARED rather than counted as a verdict.",
-        "closes_when": "an overrides oracle exists for this language; then admit it and reconcile"
-      }
-    ],
+    "declared_no_truth": [],
     "_closed": [
       {
         "label": "overrides",
@@ -648,7 +666,8 @@
         "was": "`overrides` sits in the differential allowlist DEFAULT admitted prefix for every language except csharp/dart/swift/cpp, so it is compared for this lane — but this lane has no overrides oracle, so every analyzer overrides row enters the comparison with no truth to meet and is counted as an unexplained FABRICATION. That number accuses the analyzer of inventing edges when the real gap is that nobody wrote down what it should have produced. Dropping the label instead would hide the analyzer's output, which is the other half of the same silence. Closes when an overrides oracle exists for this language (scala's own cross-file work is recorded as SDJ-8); until then the state is DECLARED rather than counted as a verdict.",
         "now": "The oracle exists: `script/m14/oracles/php-overrides.ts`, imported and registered in `script/m14/differential.ts`. The label is no longer compared-with-no-truth, so the declaration is withdrawn rather than kept as a stale suppression — a declaration that outlives its defect hides the next one. Complete over its SUBSET and bounded there on purpose: the base must be declared in the SAME FILE, because php keys every edge on the LEAF name (phpunit declares three `TestSuite` classes and two `Assert` classes, one vendored, with different method sets), so a cross-file base is a guess and produces no edge on EITHER side — the fixtures php/cross-file-override and php/external-override pin that. Proof: validation/m14/fixtures/php/overrides-truth-crosscheck.mts sweeps the whole admitted population with the local parser (5,094 files, 3,100 candidates) and compares against `parseFile`: 2 truth edges, 2 analyzer edges, 0 MISSING, 0 unexplained, with the comparator run on pairs one edge apart as positive controls, and with the analyzer's total asserted against `perType.overrides.edges` in validation/m60/php/reason-census.json."
       }
-    ]
+    ],
+    "_declared_no_truth_history": "REMOVED 2026-11-28: `overrides` was declared here with the reason that no php oracle derived it. That stopped being true on 2026-10-08, when script/m14/oracles/php-overrides.ts landed and script/m14/differential.ts imported derivePhpOverridesTruth; the declaration stayed behind and told every reader the label was unverified while the comparison was in fact running. The former entry: [{\"label\": \"overrides\", \"reason\": \"`overrides` sits in the differential allowlist DEFAULT admitted prefix for every language except csharp/dart/swift/cpp, so it is compared for this lane \\u2014 but this lane has no overrides oracle, so every analyzer overrides row enters the comparison with no truth to meet and is counted as an unexplained FABRICATION. That number accuses the analyzer of inventing edges when the real gap is that nobody wrote down what it should have produced. Dropping the label instead would hide the analyzer's output, which is the other half of the same silence. Closes when an overrides oracle exists for this language (scala's own cross-file work is recorded as SDJ-8); until then the state is DECLARED rather than counted as a verdict.\", \"closes_when\": \"an overrides oracle exists for this language; then admit it and reconcile\"}]"
   },
   "coverage": {
     "_implemented_measured": {
