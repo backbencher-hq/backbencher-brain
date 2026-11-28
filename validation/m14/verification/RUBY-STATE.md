@@ -1,6 +1,6 @@
 # RUBY-STATE — the lane's current state, with the numbers that say so
 
-**As of 2026-11-29 (deep round, wave 5).** Every number below was produced by the file named beside it
+**As of 2026-11-29 (deep round, wave 6 — final).** Every number below was produced by the file named beside it
 in this same directory. If a number and its artifact disagree, the artifact is right and this page is
 stale.
 
@@ -12,15 +12,15 @@ grammar `wasm/tree-sitter-ruby.wasm` (sha256 `93a5022855314cdb…`, tree-sitter-
 
 `BB_CORPUS_ROOT=/home/ishaq2321/bb_tests/repositories bun run script/m14/incoming-gate.ts ruby rb 0`
 — **958 admitted `.rb` across 14 repositories, 0 parse failures, 0 degraded, `index=no` (arm A)**.
-Artifact: `validation/m14/measurements/ruby-arm-2026-11-29-wave5.log`.
+Artifact: `validation/m14/measurements/ruby-arm-2026-11-29-wave6.log`.
 
 | type | edges | resolved | collRes | amb(decl) | amb(kind) | unresolved | extOK | causeOK |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| calls | 58,091 | 13,750 | 0 | 16,356 | 9,185 | 18,984 | **8,889** | 0 |
+| calls | 58,091 | 13,726 | 0 | 16,297 | 9,176 | **19,067** | **8,889** | 0 |
 | uses | 4,757 | **3,887** | 0 | 84 | 0 | **786** | 0 | 0 |
 | contains | 12,055 | 12,055 | 6,671 | 0 | 0 | 0 | — | — |
-| imports | 1,303 | 30 | 0 | 12 | 10 | **147** | **1,114** | 0 |
-| references | 1,303 | 30 | 0 | 12 | 10 | **147** | **1,114** | 0 |
+| imports | 1,303 | 30 | 0 | 12 | 10 | **119** | **1,139** | 0 |
+| references | 1,303 | 30 | 0 | 12 | 10 | **119** | **1,139** | 0 |
 | exports | 1,425 | 1,423 | 0 | 2 | 2 | 0 | — | — |
 | extends | 1,895 | **1,324** | 0 | 386 | 2 | 156 | **29** | — |
 | implements | 0 | 0 | 0 | 0 | 0 | 0 | — | — |
@@ -28,31 +28,31 @@ Artifact: `validation/m14/measurements/ruby-arm-2026-11-29-wave5.log`.
 | instantiates | 3,425 | 1,830 | 0 | 236 | 15 | 81 | **1,278** | — |
 | decorates / renders / part_of | 0 | 0 | 0 | 0 | 0 | 0 | — | — |
 | mixes_in | 396 | 322 | 0 | 34 | 10 | **19** | **21** | — |
-| **TOTAL** | **87,245** | **35,134** | 6,671 | **17,340** | 9,234 | **20,380** | **12,870** | **1,409** |
+| **TOTAL** | **87,245** | **35,110** | 6,671 | **17,281** | 9,225 | **20,413** | **12,920** | **1,409** |
 
-The closure is exact once the gate's third external outcome is counted: `35,134 + 17,340 + 20,380 +
-12,870 + 1,409 + 112 unverifiable = 87,245`. The 112 are `packageScope` claims the run could not answer
+The closure is exact once the gate's third external outcome is counted: `35,110 + 17,281 + 20,413 +
+12,920 + 1,409 + 112 unverifiable = 87,245`. The 112 are `packageScope` claims the run could not answer
 (a package no manifest in that repository names) — reported as what they are, never folded into the
 verified column. `amb(kind)` is a subset of
 `amb(decl)` and `collRes` a subset of `resolved`; both are reported beside and never added.
 
 **Verdict:** clause 2 (named cause per gap) **ok**, clause 3 (cause ruled over the SAME population)
 **ok**, clause 4 (`extFAIL / bindFAIL / causeFAIL = 0`) **ok**, clause 1 (everything resolves or
-carries a verified claim) **FAIL** — 37,720 ambiguous/unresolved rows. That is the honest wall and §4
+carries a verified claim) **FAIL** — 37,694 ambiguous/unresolved rows. That is the honest wall and §4
 prices it.
 
 **Against the session's starting point** (85,424 edges / resolved 30,319 / amb 19,229 / unresolved
-35,705 / extOK 0): determinate rows `resolved + extOK + causeOK` **30,319 → 49,413 (+19,094)**,
-unresolved **35,705 → 20,380 (−15,325)**, ambiguity **19,229 → 17,340 (−1,889)**. `calls` resolved is the one
+35,705 / extOK 0): determinate rows `resolved + extOK + causeOK` **30,319 → 49,439 (+19,120)**,
+unresolved **35,705 → 20,413 (−15,292)**, ambiguity **19,229 → 17,281 (−1,948)**. `calls` resolved is the one
 number that FELL (15,171 → 14,094) and that is the store's owner-channel withdrawal, priced in §3.
 
 ## 2. Gates
 
 | gate | command | result |
 | --- | --- | --- |
-| fixtures | `bun run script/m14/run-fixtures.ts --lang ruby` | **24 / 24 pass** (11 new this session) |
-| mutants | `bun run script/m14/mutate-analyzer.ts --lang ruby` | **55 / 55 caught**, 0 survivors |
-| claim + identity census | `npx tsx validation/m14/fixtures/ruby/claim-census.mts` | **PASS** — 9 claim classes re-derived, **25 decoys silent**, **1,025 corpus file claims** re-checked on disk |
+| fixtures | `bun run script/m14/run-fixtures.ts --lang ruby` | **25 / 25 pass** (12 new this session) |
+| mutants | `bun run script/m14/mutate-analyzer.ts --lang ruby` | **57 / 57 caught**, 0 survivors |
+| claim + identity census | `npx tsx validation/m14/fixtures/ruby/claim-census.mts` | **PASS** — 12 claim classes re-derived, **31 decoys silent**, **1,043 corpus file claims** re-checked on disk |
 | M12 oracle arm | `bun run script/m14/differential.ts --lang ruby` | rake/rack **100% truth coverage · MISSING 0**, **0.1% / 0.1%** unexplained (2 and 3 `calls` rows) |
 | label coverage | `bun run script/m14/verify-label-coverage.ts` | **PASS** — `overrides` is compared, not excused |
 | doc truth | `bun run script/m14/verify-doc-truth-emissions.ts` | **PASS** — 0 false negatives/positives, 0 undocumented |
@@ -111,6 +111,14 @@ manifest reader did not read that file either.
 | --- | --- | --- | --- |
 | RUBY-D21 | a call on a VARIABLE whose type the file assigns exactly once (`r = Report.new`) carries `owner` with `ownerEvidence: "local-assignment"` — refused when reassigned, shadowed by a block parameter, or never assigned; a refused row keeps `receiverVar` | `calls` 18,706 unresolved; 2,196 rows take such a receiver with no identity at all | 2,196 proved, **700 resolve** through the owner channel, 1,891 decline on a duplicated class name. Arm `resolved` 13,846 → **13,750** — DISCLOSED: the owner-channel withdrawal RUBY-D7 priced, taken because the previous binding was a name coincidence |
 
+### Wave 6 (2026-11-29) — the last walls that had evidence behind them
+
+| # | statement | before | after |
+| --- | --- | --- | --- |
+| RUBY-D22 | a call on an ivar whose type its own CLASS assigns exactly once carries `owner` (`ownerEvidence: "member-assignment"`), refused on a second assignment and on a read-only ivar; the SCOPE is the class | `calls` 18,984 unresolved | 601 proved, arm `calls` resolved 13,750 → **13,726** (disclosed) |
+| RUBY-D23 | the require candidates include every ANCESTOR directory of the requiring file, and the written spelling is tried before the `.rb`-appended one | `imports`/`references` 147 unresolved, `test_helper` 10 of them | **119 unresolved**, **25 more verified** |
+| RUBY-D24 | the stdlib require list learns the DEFAULT GEMS it was missing (`open3`, `ipaddr`, `abbrev`, `fiddle`, `io/nonblock`, `pstore`, `drb`, `rinda`); a BUNDLED gem (`webrick`) stays uncited | 6 rows uncited | 6 verified, decoy silent |
+
 ### The trade, stated rather than hidden (unchanged from wave 1)
 
 `calls` resolved **15,171 → 14,094** and unresolved **24,544 → 27,521**. The cause is RUBY-D7 and it is
@@ -132,9 +140,9 @@ statement is "order 20-75 ms/file on this box", and both runs are on the record.
 
 | class | rows | why it is not a lane emission |
 | --- | --- | --- |
-| `calls` | 18,984 | the receiver names no type: a call CHAIN (`expect(x).to be(1)`, `Foo.bar.baz`), an instance variable or variable whose assignment the file does not prove, or a bare name whose only declaration is in another file. The test-DSL vocabulary is claimed (RUBY-D20) and the single-assignment variable receivers are proved (RUBY-D21); what remains needs either the receiver's TYPE — which the source never writes — or a gem/framework MEMBER INDEX, which is the store-side instrument and therefore a STORE decision. |
+| `calls` | 19,067 | the receiver names no type: a call CHAIN (`expect(x).to be(1)`, `Foo.bar.baz`), an instance variable or variable whose assignment the file does not prove, or a bare name whose only declaration is in another file. The test-DSL vocabulary is claimed (RUBY-D20) and the single-assignment variable receivers are proved (RUBY-D21); what remains needs either the receiver's TYPE — which the source never writes — or a gem/framework MEMBER INDEX, which is the store-side instrument and therefore a STORE decision. |
 | `overrides` | 60 | the last rows are the leaf-collapse self-collision reopen (`class Rake::TestCase < Test::Unit::TestCase`), where "beyond this run's reach" would be the WRONG statement — the run does reach that spelling; it is the class itself. 1,409 rows now declare their cause and 425 carry the language citation. |
 | `uses` | 786 | read-only instance variables (a framework DSL sets them): the USE is a fact, the DECLARATION is not — publishing a symbol at a read site would put a declaration where the source has none. |
 | `extends` | 156 + 386 amb | a base outside the corpus, and a leaf shared by several namespaces that the file does not declare itself (the `amb` class is the corpus's own key-space property). |
-| `imports` / `references` | 147 each | a path that names no admitted file (`spec_helper` in a repository whose 191 tracked-but-absent files include it, or a file over the 1 MB admission cap), plus the gems — which no citation may excuse. |
+| `imports` / `references` | 119 each | a GEM path (`grpc`, `google/protobuf`, `rails/generators`, `rubocop`, `redis`, `async`, `webrick` — a bundled gem, deliberately uncited), a generated `_pb` file the admission list does not hold, or one of the 191 tracked-but-absent files. |
 | `ambiguous` | 17,340 | 1,149 `.rb` over 14 repositories: `initialize`/`call`/`handle` are declared in dozens of classes each. |

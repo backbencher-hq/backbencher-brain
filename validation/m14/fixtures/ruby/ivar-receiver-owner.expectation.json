@@ -1,0 +1,21 @@
+{
+  "fixtureId": "ruby/ivar-receiver-owner",
+  "language": "ruby",
+  "authoredBeforeAnalyzerRun": true,
+  "rationale": "The instance-variable receiver is the same proof as RUBY-D21 one scope out: the call site names no type, but the CLASS assigns the ivar once. Measured over the corpus: 601 call rows take such a receiver. The scope is the CLASS — an ivar belongs to the object, and the object is that class's instance — so the SAME name in two classes of one file is two members, each proved separately, not a collision. A second assignment (even `= nil`) makes the name ambiguous and the row keeps `receiverVar`; an ivar that is only ever read has no assignment and therefore no owner.",
+  "expectSymbols": [
+    { "name": "Client", "kind": "class" },
+    { "name": "get", "kind": "method" }
+  ],
+  "expectRelationships": [
+    { "type": "calls", "source": "get", "target": "get", "meta.owner": "HTTP", "meta.ownerEvidence": "member-assignment", "meta.ownerWritten": "Net::HTTP", "comment": "the leaf is the key space's spelling and the written path is kept beside it (RUBY-D7's rule, applied to the assignment proof)" },
+    { "type": "calls", "source": "read", "target": "fetch", "meta.owner": "Cache", "meta.ownerWritten": "Cache" },
+    { "type": "calls", "source": "push", "target": "enqueue", "meta.owner": "Queue", "meta.ownerWritten": "Queue", "comment": "`@shared` under a DIFFERENT class is a different member — each class proves its own" },
+    { "type": "calls", "source": "write", "target": "write", "meta.receiverVar": "@conn", "comment": "assigned twice under `Twice` (the second one `= nil`): no owner, and the refusal stays visible" },
+    { "type": "calls", "source": "ghost_reader", "target": "read", "meta.receiverVar": "@ghost", "comment": "read-only: a framework or a parent sets it, and no line in this file does" }
+  ],
+  "forbidRelationships": [
+    { "type": "calls", "source": "write", "target": "write", "meta.owner": "Cable", "note": "a twice-assigned ivar must not be given the first assignment's type" },
+    { "type": "calls", "source": "ghost_reader", "target": "read", "meta.owner": "Queue", "note": "a read-only ivar must not inherit a SIBLING class's proof for the same name" }
+  ]
+}

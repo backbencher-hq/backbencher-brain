@@ -1,0 +1,8 @@
+[INFO] [18:40:27] [ast-engine] tree-sitter core initialized {"wasmFile":"/tmp/bb-ts-core.wasm"}
+[INFO] [18:40:27] [ast-engine] language grammar allocated {"language":"ruby"}
+[INFO] [18:40:27] [ast-engine] language parser loaded {"language":"ruby","wasmPath":"/tmp/bb-wasm_tree-sitter-ruby_tree-sitter-ruby.wasm_762522_5waafgzih"}
+[INFO] [18:40:49] [ast-engine] language parser loaded {"language":"ruby","wasmPath":"/tmp/bb-wasm_tree-sitter-ruby_tree-sitter-ruby.wasm_762522_5wkgi1291"}
+corpus arm: 958 file(s) parsed, 1043 file claim(s) re-checked against the disk
+counts: {"fileClaim":7,"memberIdentity":8,"superTypes":3,"coreClaim":11,"decoysChecked":31}
+
+PASS — every claim re-derived from the tree/disk, every decoy silent, every class fired.

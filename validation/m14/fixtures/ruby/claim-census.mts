@@ -549,6 +549,95 @@ writeFileSync(
   }
 }
 
+// ──────────────────────────────────────────────────────────
+// PROJECT H — THE REQUIRE CANDIDATE ARITHMETIC (wave 6) AND THE IVAR RECEIVER (C14).
+// ──────────────────────────────────────────────────────────
+{
+  const rootH = mkdtempSync(path.join(tmpdir(), "rb-claim-h"))
+  // A NESTED test tree: the ancestor load-path root is the whole point.
+  mkdirSync(path.join(rootH, "spec", "dummy", "test", "channels"), { recursive: true })
+  mkdirSync(path.join(rootH, "lib", "rake"), { recursive: true })
+  writeFileSync(path.join(rootH, "spec", "dummy", "test", "test_helper.rb"), "# the helper\n")
+  writeFileSync(path.join(rootH, "lib", "rake", "clean.rb"), "# the task\n")
+  const deepFile = path.join(rootH, "spec", "dummy", "test", "channels", "x_test.rb")
+  writeFileSync(
+    deepFile,
+    [
+      "require \"test_helper\"",        // ANCESTOR root: spec/dummy/test/test_helper.rb
+      "load \"rake/clean.rb\"",         // the WRITTEN extension: lib/rake/clean.rb
+      "require \"open3\"",              // stdlib default gem -> cited
+      "require \"webrick\"",            // DECOY: bundled gem -> never cited
+      "require \"no_such_module\"",     // DECOY: nothing
+      "class Holder",
+      "  def initialize",
+      "    @db = Store.new",
+      "  end",
+      "  def run",
+      "    @db.read",
+      "  end",
+      "end",
+      "class Twice",
+      "  def initialize",
+      "    @x = Store.new",
+      "  end",
+      "  def swap",
+      "    @x = nil",
+      "  end",
+      "  def go",
+      "    @x.read",
+      "  end",
+      "end",
+      "",
+    ].join("\n"),
+  )
+  const resH = await parse(deepFile, rootH)
+  const relsH: any[] = resH.relationships ?? []
+  const importsH = relsH.filter((r: any) => r.type === "imports")
+  const claimOf = (t: string) => importsH.find((r: any) => String(r.target) === t)?.metadata?.importProjectFile
+
+  // C15 — THE ANCESTOR LOAD-PATH ROOT: the claim must name the file that is really there, spelled
+  // repo-relative, and it must be one NO project-rooted candidate could have produced.
+  counts.decoysChecked++
+  if (claimOf("test_helper") !== "spec/dummy/test/test_helper.rb") {
+    failures.push(`C15: \`require "test_helper"\` claimed ${JSON.stringify(claimOf("test_helper"))} — the ancestor root did not fire`)
+  } else counts.fileClaim++
+
+  // C16 — THE WRITTEN EXTENSION: `load "rake/clean.rb"` must claim `lib/rake/clean.rb`, not
+  // `lib/rake/clean.rb.rb` (a candidate that cannot exist for a file that does).
+  counts.decoysChecked++
+  if (claimOf("rake/clean.rb") !== "lib/rake/clean.rb") {
+    failures.push(`C16: \`load "rake/clean.rb"\` claimed ${JSON.stringify(claimOf("rake/clean.rb"))} — the extension-aware root did not fire`)
+  } else counts.fileClaim++
+
+  // C17 — THE DEFAULT-GEM CITATION, with the bundled gem as the decoy.
+  const open3Meta: any = importsH.find((r: any) => String(r.target) === "open3")?.metadata ?? {}
+  counts.decoysChecked++
+  if (!Array.isArray(open3Meta.languageNamespace)) failures.push("C17: `open3` carries no stdlib citation")
+  else counts.coreClaim++
+  for (const decoy of ["webrick", "no_such_module"]) {
+    counts.decoysChecked++
+    const md: any = importsH.find((r: any) => String(r.target) === decoy)?.metadata ?? {}
+    if (Array.isArray(md.languageNamespace)) failures.push(`C17: a decoy carried a stdlib citation: ${decoy}`)
+  }
+
+  // C14 — THE IVAR RECEIVER, re-derived: an owner is allowed ONLY where the enclosing class assigns
+  // that name exactly once from a constant construction. The census counts the assignments itself.
+  const callsH = relsH.filter((r: any) => r.type === "calls")
+  const provedIvar = callsH.filter((r: any) => r.metadata?.ownerEvidence === "member-assignment")
+  if (provedIvar.length === 0) failures.push("C14: no member-assignment owner was proved — the census measured nothing")
+  for (const r of provedIvar) {
+    if (String(r.metadata?.ownerWritten) !== String(r.metadata?.owner)) {
+      failures.push(`C14: ${r.source} -> ${r.target} wrote ${r.metadata?.ownerWritten} but published ${r.metadata?.owner}`)
+    }
+    if (r.metadata?.receiverVar !== undefined) failures.push("C14: a proved ivar row kept receiverVar")
+    else counts.memberIdentity++
+  }
+  counts.decoysChecked++
+  if (provedIvar.some((r: any) => String(r.source) === "go")) {
+    failures.push("C14: `Twice#go` was proved for an ivar assigned twice (the second one `= nil`)")
+  }
+}
+
 // C4 — THE CORPUS ARM: every published file claim names a file that is really there.
 // ────────────────────────────────────────────────────────────────────────────────────────────────
 const CORPUS = process.env.BB_CORPUS_ROOT ?? path.join(path.resolve((import.meta as any).dirname ?? ".", "../../../../.."), "bb_tests/repositories")

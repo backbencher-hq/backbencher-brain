@@ -690,6 +690,65 @@ const dropVariableReceiverOwner: Mutant = {
   }),
 }
 
+/**
+ * THE IVAR-RECEIVER OWNER MUTANT — the class's-own-single-assignment proof dropped.
+ *
+ * `@http = Net::HTTP.new(...)` in `initialize`, then `@http.get` everywhere: the call site names no
+ * type and the class names it once. MEASURED: 601 such call rows over the corpus.
+ *
+ * Caught by ruby/ivar-receiver-owner's three positive rows and its two refusals (a twice-assigned ivar
+ * and a read-only one), which the fixture pins together so the mutant cannot satisfy one by breaking
+ * the other.
+ */
+const dropIvarReceiverOwner: Mutant = {
+  id: "ruby/ivar-receiver-owner-dropped",
+  language: "ruby",
+  defectClass: "identity-loss",
+  description:
+    "removes the member-assignment owner from instance-variable receivers, restoring a row whose only evidence was the ivar's name. Caught by ruby/ivar-receiver-owner.",
+  transform: r => ({
+    ...r,
+    relationships: (r.relationships ?? []).map((x: any) => {
+      const md = x?.metadata ?? {}
+      if (md.ownerEvidence !== "member-assignment") return x
+      const { owner, ownerEvidence, ownerWritten, ...rest } = md
+      return { ...x, metadata: rest }
+    }),
+  }),
+}
+
+/**
+ * THE STDLIB LIST MUTANT — the DEFAULT GEMS added in wave 6 dropped from the require citation.
+ *
+ * `open3` (4 rows) and `ipaddr` (2) ship with the interpreter, so the citation is the true statement;
+ * `webrick` is a BUNDLED gem and must stay uncited — which is why the fixture's decoy matters: this
+ * mutant removes exactly the eight names added in wave 6 and leaves every other citation alone, so a
+ * suite that only checked "some citation fired" would still pass.
+ *
+ * Caught by ruby/stdlib-requires' `open3` and `ipaddr` rows.
+ */
+const narrowStdlibRequireList: Mutant = {
+  id: "ruby/stdlib-require-list-narrowed",
+  language: "ruby",
+  defectClass: "claim-loss",
+  description:
+    "drops the stdlib citation from the eight default-gem require paths added in wave 6 (open3, ipaddr, abbrev, fiddle, io/nonblock, pstore, drb, rinda). Caught by ruby/stdlib-requires.",
+  transform: r => {
+    const dropped = new Set(["open3", "ipaddr", "abbrev", "fiddle", "io/nonblock", "pstore", "drb", "rinda"])
+    return {
+      ...r,
+      relationships: (r.relationships ?? []).map((x: any) => {
+        if (x?.type !== "imports" && x?.type !== "references") return x
+        if (!dropped.has(String(x.target ?? ""))) return x
+        const md = x?.metadata ?? {}
+        if (!("languageNamespace" in md)) return x
+        const { languageNamespace, languageNamespacePolicy, ...rest } = md as any
+        return { ...x, metadata: rest }
+      }),
+    }
+  },
+}
+
 export const RUBY_MUTANTS: Mutant[] = [
   dropImplementsEdge,
   respellMixinKeyword,
@@ -709,4 +768,6 @@ export const RUBY_MUTANTS: Mutant[] = [
   dropTestDslClaim,
   respellClaimPackage,
   dropVariableReceiverOwner,
+  dropIvarReceiverOwner,
+  narrowStdlibRequireList,
 ]
