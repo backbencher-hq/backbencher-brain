@@ -3880,12 +3880,17 @@ const declaredReturnType = (node: Node | null, declarator: Node | null): string 
               extraCandidates: extra,
             })
           })()
-          // The inverse claim: an ANGLE include whose written path is NOT a project file names
-          // something outside the population. Stated only for the angle form (a quoted include of an
-          // absent file is as likely a missing part as a system header) and only when no candidate
-          // exists on disk, so the statement cannot be refuted by the file the analyzer just stat'ed.
-          const includeExternalClaim: string | null =
-            claimProjectRoot !== "" && isSystem && includeClaim === null ? includePath : null
+          // THE EXTERNAL CLAIM WAS MEASURED, SHIPPED, AND WITHDRAWN — the number is why.
+          //
+          // `sourcePathClaim` ("this include names no project file") was emitted for an angle include
+          // whose path no candidate of MINE resolved. At the WHOLE population the arbiter REFUTED
+          // **1,524** of them: `#include <fmt/format.h>` names a file the project DOES ship, under an
+          // include root this file's position cannot derive (`include/fmt/format.h`), so the claim was
+          // false and clause 4 (`extFAIL = 0`) went red. An unverifiable claim is the laundering vector
+          // the rule exists to stop; a claim that is refuted 1,524 times is that vector with the sign
+          // reversed. It is withdrawn, not narrowed by a heuristic: no per-file test can know a
+          // project's include roots, which is why the FILE claim (which stats a real path) survives and
+          // this one does not.
           const isQuotedPart = !isSystem
           const edgeTarget = isQuotedPart ? cppPartSymbol(includePath) : includePath
           const edgeType = isQuotedPart ? "part_of" : "imports"
@@ -3927,7 +3932,6 @@ const declaredReturnType = (node: Node | null, declarator: Node | null): string 
                 // measured stride showed the claim on `part_of` and never on `imports` — the probe
                 // (`/tmp/incclaim.ts`, a two-include file with a project root) is what caught it.
                 ...(includeClaim !== null ? { importProjectFile: [includeClaim] } : {}),
-                ...(includeExternalClaim !== null ? { sourcePathClaim: [includeExternalClaim] } : {}),
                 // THE MANDATORY PART ROLE (src/ast/types.ts:148-160). "part" is the directive that
                 // NAMES a part (`part 'x.dart'` / `#include "x.h"`); "library" is the directive that
                 // names the library a part belongs to (`part of 'y.dart'`). C++ has only the first
