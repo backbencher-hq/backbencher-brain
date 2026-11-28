@@ -383,8 +383,20 @@ export interface FreshnessTrial {
 export function measureFreshness(projectDir: string): FreshnessTrial[] {
   const out: FreshnessTrial[] = []
 
-  const freshnessLine = (): string => {
-    const r = callTool(projectDir, "bb_health", {})
+  // ── THE DEFAULT IS A SAMPLE, AND TESTING A SAMPLE AGAINST A CENSUS EXPECTATION IS A BUG ────
+  //
+  // MEASURED: the first version of this axis called bb_health with no options, which checks a
+  // 200-file SAMPLE of 636. It edited index.js and reported "not honest -- 0 stale", and would
+  // have been published as "bb fails to detect edits". A `--complete` census on the same edit
+  // reported "635 fresh / 1 of 636 stale ... 1 stale: content changed (reindex these)". The tool
+  // detects edits correctly; my probe asked it to sample and then judged it as a census.
+  //
+  // bb_health DOES accept freshness: "complete" over MCP (tool-validation.ts names it as the way
+  // to check every indexed file). So the honesty trials now use the census, which is the
+  // question being asked, and the sampled default is measured separately as its own fact.
+  const freshnessLine = (mode: "complete" | "sampled"): string => {
+    const args = mode === "complete" ? { freshness: "complete" } : {}
+    const r = callTool(projectDir, "bb_health", args)
     const m = /freshness:\s*([^\n]+)/.exec(r.stdout)
     return m ? m[1].trim() : "(no freshness line)"
   }
@@ -402,9 +414,11 @@ export function measureFreshness(projectDir: string): FreshnessTrial[] {
   // That is the campaign's signature failure in miniature: a measurement that looks like a
   // verdict and is really a regex that never ran. The parse is now anchored on the full phrase
   // and its correctness is asserted in --self-test against the real strings.
-  const STALE_N = /(\d+)\s+of\s+\d+\s+sampled\s+stale/
+  // The word "sampled" appears only in the sample mode; the census says "1 of 636 stale". Matching
+  // it literally made the census report dishonest while it was reporting the change correctly.
+  const STALE_N = /(\d+)\s+of\s+\d+\s+(?:sampled\s+)?stale/
   const MISSING_N = /(\d+)\s+missing/
-  const clean = freshnessLine()
+  const clean = freshnessLine("complete")
   const cleanStale = STALE_N.exec(clean)
   out.push({
     trial: "untouched",
@@ -423,7 +437,7 @@ export function measureFreshness(projectDir: string): FreshnessTrial[] {
     const original = readFileSync(abs, "utf8")
     try {
       writeFileSync(abs, original + "\n// bench-probe: a deliberate post-index change\n")
-      const after = freshnessLine()
+      const after = freshnessLine("complete")
       const stale = STALE_N.exec(after)
       out.push({
         trial: "edited",
@@ -444,7 +458,7 @@ export function measureFreshness(projectDir: string): FreshnessTrial[] {
     try {
       writeFileSync(moved, original)
       execFileSync("rm", [abs])
-      const after = freshnessLine()
+      const after = freshnessLine("complete")
       const missing = MISSING_N.exec(after)
       out.push({
         trial: "deleted",
