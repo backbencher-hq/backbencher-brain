@@ -448,6 +448,41 @@ elif [ "$GOLDEN_OK" -eq 0 ]; then
 fi
 
 # ─────────────────────────────────────────────────────────────────────────────
+head "10y. tool quality — a metric must measure the same bytes it counts"
+
+# MEASURED, three times in a row, on one metric. The output-noise axis reported:
+#   33.5% for bb_health  -- because disclosure lines (the honesty the product is sold on) were
+#                           counted as junk
+#    0.2%               -- because a trailing newline was counted as a blank line
+#    4.1% for bb_analyze -- because the numerator summed LINE text while the denominator summed
+#                           the whole payload, so every newline in a 95-line answer read as noise
+# Each number looked like a verdict on the product and was a bug in the arithmetic. The final
+# version counts line text on BOTH sides and scores 0.0%.
+#
+# The assertable property is that numerator and denominator are the same quantity, and that a
+# payload with no filler scores exactly zero.
+cat > "$WORK/mt.ts" <<'TS'
+import { readFileSync } from "node:fs"
+const src = readFileSync(process.argv[2], "utf8")
+// Anchor on the COMPUTATION (indented `noiseRatio: Number(`), not the interface declaration
+// `noiseRatio: number` which sits hundreds of lines above and made the first version of this
+// gate read the wrong region and fail for the wrong reason.
+const i = src.search(/noiseRatio:\s*Number\(/)
+if (i < 0) { console.log("MISSING"); process.exit(0) }
+const w = src.slice(i, i + 500)
+// The ratio must divide by line-text bytes, not by r.bytes, or terminators read as noise.
+const sameQuantity = /lineBytes\(nonEmpty\)/.test(w)
+const notRawBytes = !/signal \/ Math\.max\(1, r\.bytes/.test(w)
+console.log(sameQuantity && notRawBytes ? "OK" : "BAD")
+TS
+MT_CHECK=$($TSX "$WORK/mt.ts" "$ROOT/script/bench/measure-tools.ts" 2>/dev/null | tail -1)
+case "$MT_CHECK" in
+  OK) ok "the noise ratio divides by the same line-text bytes it counts as signal" ;;
+  MISSING) bad "the noise ratio disappeared from measure-tools" ;;
+  *) bad "noise ratio mixes line-text numerator with raw-byte denominator -> '$MT_CHECK'" ;;
+esac
+
+# ─────────────────────────────────────────────────────────────────────────────
 head "10x. golden — a busy box must not read as a broken task"
 
 # MEASURED, on this shared checkout with eight concurrent agents. t1-rewind-48586f4 failed the

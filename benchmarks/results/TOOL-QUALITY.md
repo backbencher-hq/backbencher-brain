@@ -21,7 +21,7 @@ relationships, indexed locally in 65s.
 
 | # | axis | result | verdict |
 |---|---|---|---|
-| 1 | **Output noise** | ≤ **0.1%** on every tool; 0 filler lines | clean |
+| 1 | **Output noise** | **0.0%** filler on every tool; 0 blank interior lines | clean |
 | 2 | **Byte-identical symbols** | **3 / 3** returned source identical to disk | exact |
 | 3 | **Relationship completeness** | **6** callers found where grep found **4** | superset |
 | 4 | **Token efficiency** | **1,211× – 2,290×** smaller than reading files | large |
@@ -30,15 +30,16 @@ relationships, indexed locally in 65s.
 
 ---
 
-## 1. Output noise — 0.1%
+## 1. Output noise — 0.0% filler
 
-Noise is bytes that are not the answer and not a disclosure. Measured per tool:
+Noise is bytes that are not the answer and not a disclosure. **Every payload accounted for
+exactly: zero filler bytes, zero interior blank lines, on every tool probed.**
 
 | tool | bytes | rows | disclosures | filler | noise |
 |---|---|---|---|---|---|
-| `bb_search` | 1,131 | 18 | 0 | 0 | **0.1%** |
-| `bb_search` (limit 5) | 599 | 8 | 0 | 0 | **0.2%** |
-| `bb_health` | 1,620 | 14 | 2 | 0 | **0.1%** |
+| `bb_search` | 1,131 | 18 | 0 | 0 | **0.0%** |
+| `bb_search` (limit 5) | 599 | 8 | 0 | 0 | **0.0%** |
+| `bb_health` | 1,644 | 14 | 2 | 0 | **0.0%** |
 | `bb_analyze` | 2,270 | 95 | 0 | 0 | **0.0%** |
 
 **A disclosure is not noise, and the first version of this metric got that wrong.** It scored
@@ -138,7 +139,7 @@ the numbers above more than the arm comparisons.
 
 | axis | the bug | what it would have published |
 |---|---|---|
-| noise | disclosures counted as noise | "bb_health output is 33% junk" — punishing honesty |
+| noise | disclosures counted as noise; then newlines counted as noise | "bb_health output is 33% junk" — punishing honesty; then "bb_analyze is 4.1% junk" |
 | symbols | (none — literal comparison) | — |
 | relationships | counted payload lines; `Math.min()` | "334 callers, 100% recall" from two cancelling bugs |
 | tokens | (none — byte counting) | — |
