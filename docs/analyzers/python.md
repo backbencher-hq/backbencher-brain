@@ -445,6 +445,38 @@ Multiplicity disagreement is **5**, all the
 line-continuation shape (PY-22): the store keys a `calls` edge on `(source, type, target,
 line)`, so two calls of one name on one line collapse and the same two on two lines do not.
 
+### Accuracy on a real application: 1,316 files, one disagreement, and the ORACLE was wrong
+
+The fixture corpus is 78 files written to pin rules. On 2026-11-27 the differential was pointed at
+`wagtail/wagtail` instead — **1,316 files, 121,713 edges across all eleven labels** — because a rule
+that survives a fixture and fails an application is not a rule.
+
+Result: **0 missing / 0 unexplained** on every label, with exactly one disagreement on the first run:
+
+```
+images/forms.py   ImageInsertionForm -> get_image_formats      (analyzer: emitted, tree: silent)
+```
+
+The analyzer was right and the ORACLE was blind. The call lives in a class-body keyword argument's
+comprehension:
+
+```python
+format = forms.ChoiceField(choices=[(f.name, f.label) for f in get_image_formats()])
+```
+
+which is evaluated while the class body runs, like the `forms.ChoiceField(...)` call around it. The
+oracle's class-body walk returned outright on every comprehension — right about the comprehension's
+BINDERS (it is its own scope, and CPython refuses to compile a walrus there at all) and wrong about
+its CALLS. It now walks a comprehension **for calls only**, under the same PY-D17 error guard, and
+wagtail reads 0/0 on all eleven labels (`calls` agreed 50,123 → 50,124).
+
+A second application run, on `ansible/lib/ansible` — **590 files, 34,097 edges** — reads **0 missing /
+0 unexplained** on all eleven labels with no change needed.
+
+The lesson is the one this lane keeps paying for: an instrument that agrees with the analyzer
+everywhere has not been tested — it has been matched. The only reason this disagreement was findable
+is that the oracle derives its answer from the tree and never imports the analyzer.
+
 ### Three defects the differential found in this analyzer
 
 | Defect | Kind | Effect |
