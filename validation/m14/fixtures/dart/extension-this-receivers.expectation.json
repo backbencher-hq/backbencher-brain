@@ -1,0 +1,54 @@
+{
+  "fixtureId": "dart/extension-this-receivers",
+  "language": "dart",
+  "authoredBeforeAnalyzerRun": true,
+  "rationale": "Inside an extension or a mixin, `this` has the ON type, so its members are that type's. The on clause is a bound (`references`), not inheritance, and the receiver walk consulted only heritage bases; every `this.member` published a bare leaf though the on type is named in the clause. The fallback now runs in the CALL arm (chain receiver) and the READ arm, for named and unnamed extensions (the unnamed one's published owner is `unnamed_extension_<OnType>`) and for mixins.",
+  "expectSymbols": [
+    { "name": "A", "kind": "class" },
+    { "name": "X", "kind": "extension" }
+  ],
+  "expectRelationships": [
+    {
+      "type": "calls",
+      "source": "go",
+      "target": "A.run",
+      "meta.qualifier": "inherited",
+      "meta.inheritedFrom": "A",
+      "note": "`this.run()` in a named extension"
+    },
+    {
+      "type": "uses",
+      "source": "go",
+      "target": "A.size",
+      "meta.qualifier": "inherited",
+      "note": "and a getter read through `this`"
+    },
+    {
+      "type": "calls",
+      "source": "goUnnamed",
+      "target": "A.run",
+      "meta.qualifier": "inherited",
+      "note": "an UNNAMED extension's owner is synthesized (`unnamed_extension_A`) and resolves the same way"
+    },
+    {
+      "type": "calls",
+      "source": "goMixin",
+      "target": "Api.load",
+      "meta.qualifier": "inherited",
+      "note": "a mixin's `on` bound through an explicit `this`"
+    },
+    {
+      "type": "uses",
+      "source": "goMixin",
+      "target": "Api.total",
+      "meta.qualifier": "inherited",
+      "note": "the mixin getter read"
+    }
+  ],
+  "forbidRelationships": [
+    { "type": "calls", "source": "go", "target": "run", "note": "the bare leaf is the pre-fix spelling" },
+    { "type": "uses", "source": "go", "target": "size", "note": "same, for the read" },
+    { "type": "calls", "source": "go", "target": "X.run", "note": "the extension does not declare the member; the ON type does" },
+    { "type": "extends", "source": "X", "target": "A", "note": "`on` is not inheritance" }
+  ]
+}

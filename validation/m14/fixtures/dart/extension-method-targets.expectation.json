@@ -1,0 +1,65 @@
+{
+  "fixtureId": "dart/extension-method-targets",
+  "language": "dart",
+  "authoredBeforeAnalyzerRun": true,
+  "rationale": "`x.extra()` where the receiver's type does not declare `extra` but an in-scope `extension E on T` does was a bare leaf with `receiverCause: receiverMemberOutsideRun`, although `E.extra` is a published symbol. The lookup is in-file (extension `metadata.targetType` + owned members) and then the project index (an extension's `on` type is its BASE, its members are in `typeMembers`). The receiver owner is withheld on a resolved extension row because `Api.extra` names a member Api does not have. Two refusals are pinned POSITIVELY, because a wider rule would fabricate: two extensions on the same target declaring the same member is a specificity question this pass does not compute (the bare leaf and its cause stand), and a `dynamic` receiver is the absence of a type.",
+  "expectSymbols": [
+    { "name": "extension-method-targets", "kind": "module" },
+    { "name": "Api", "kind": "class" },
+    { "name": "ApiX", "kind": "extension" },
+    { "name": "ApiY", "kind": "extension" },
+    { "name": "ApiZ", "kind": "extension" },
+    { "name": "use", "kind": "function" }
+  ],
+  "expectRelationships": [
+    {
+      "type": "calls",
+      "from": "use",
+      "target": "ApiX.extra",
+      "line_number": 37,
+      "meta.isExtensionMember": true,
+      "meta.qualifier": "extension",
+      "note": "the extension method call, spelled with the extension's own member — the declaration the call reaches"
+    },
+    {
+      "type": "uses",
+      "from": "use",
+      "target": "ApiX.sizeX",
+      "line_number": 38,
+      "meta.isExtensionMember": true,
+      "meta.isMemberRead": true,
+      "note": "an extension GETTER read resolves the same way"
+    },
+    {
+      "type": "calls",
+      "from": "use",
+      "target": "Api.load",
+      "line_number": 36,
+      "meta.owner": "Api",
+      "note": "REGRESSION PIN: a real member of the receiver's type keeps its own spelling and owner; the extension arm must not capture it"
+    },
+    {
+      "type": "calls",
+      "from": "use",
+      "target": "extra2",
+      "line_number": 39,
+      "meta.receiverCause": "receiverMemberOutsideRun",
+      "note": "AMBIGUITY REFUSAL, pinned positively: two extensions declare `extra2` for Api, so no extension is claimed and the bare leaf keeps its cause"
+    },
+    {
+      "type": "calls",
+      "from": "use",
+      "target": "extra",
+      "line_number": 40,
+      "meta.receiverCause": "receiverTypeUnknown",
+      "note": "`dynamic` is the absence of a type: no extension lookup is possible and none is invented"
+    }
+  ],
+  "forbidRelationships": [
+    { "type": "calls", "from": "use", "target": "extra", "line_number": 37, "note": "the old bare leaf for the resolved extension call" },
+    { "type": "uses", "from": "use", "target": "sizeX", "note": "same, for the extension getter" },
+    { "type": "calls", "from": "use", "target": "Api.extra", "note": "the receiver TYPE is the wrong owner for an extension member: Api has no `extra`" },
+    { "type": "calls", "from": "use", "target": "ApiY.extra2", "note": "an ambiguous extension pair must not be tie-broken — neither candidate may be claimed" },
+    { "type": "calls", "from": "use", "target": "ApiZ.extra2", "note": "same, for the other candidate of the ambiguous pair" }
+  ]
+}

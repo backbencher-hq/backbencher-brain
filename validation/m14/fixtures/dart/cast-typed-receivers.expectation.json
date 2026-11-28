@@ -1,0 +1,44 @@
+{
+  "fixtureId": "dart/cast-typed-receivers",
+  "language": "dart",
+  "authoredBeforeAnalyzerRun": true,
+  "rationale": "A cast writes its type in the initializer: `final a = d as Api;` types `a` exactly as `var a = Api()` does. The analyzer did not read it, so `a.load()` published a bare `load` with `receiverCause: receiverTypeUnknown` while `Api` sat three tokens away (3,619 `as` casts in ProxiCall/lib). Only a cast that IS the whole value types the receiver; a parenthesized cast is the same fact and is unwrapped once. The nested cast (`(o as Api).size`) deliberately does NOT type the receiver: the head is a parenthesized expression, no owner is invented, and the bare-call boundary is pinned as a positive row rather than left implicit.",
+  "expectSymbols": [
+    { "name": "cast-typed-receivers", "kind": "module" },
+    { "name": "Api", "kind": "class" },
+    { "name": "use", "kind": "function" }
+  ],
+  "expectRelationships": [
+    {
+      "type": "calls",
+      "from": "use",
+      "target": "Api.load",
+      "line_number": 21,
+      "meta.qualifier": "chain",
+      "meta.owner": "Api",
+      "meta.ownerEvidence": "assignment",
+      "note": "the cast-typed local: the type comes from the initializer, so the evidence class is `assignment`"
+    },
+    {
+      "type": "uses",
+      "from": "use",
+      "target": "Api.size",
+      "line_number": 23,
+      "meta.isMemberRead": true,
+      "meta.owner": "Api",
+      "note": "the parenthesized cast is the same written fact and is unwrapped once"
+    },
+    {
+      "type": "uses",
+      "from": "use",
+      "target": "size",
+      "line_number": 24,
+      "meta.receiverCause": "receiverUnnamed",
+      "note": "BOUNDARY, pinned positively: a cast nested inside a larger expression does not type the receiver, and the honest answer is the bare member with its cause — not an owner the pass did not read"
+    }
+  ],
+  "forbidRelationships": [
+    { "type": "calls", "from": "use", "target": "load", "note": "the old bare leaf for the cast-typed local" },
+    { "type": "uses", "from": "use", "target": "Api.size", "line_number": 24, "note": "the nested cast must NOT be claimed as an Api owner; only the whole-value cast is evidence" }
+  ]
+}

@@ -22,7 +22,8 @@ class Child extends Base {
 
   // (B) receiverTypeUnknown — a lowercase receiver whose declared type this run did not resolve:
   // a VALUE, and no spelling at this site reaches a declaration.
-  void unseenType(ExternalThing ext) {
+  void unseenType() {
+    final ext = configure();
     ext.frob();
   }
 

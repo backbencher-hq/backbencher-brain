@@ -1,0 +1,69 @@
+{
+  "fixtureId": "dart/cascade-receivers",
+  "language": "dart",
+  "authoredBeforeAnalyzerRun": true,
+  "rationale": "A cascade section names no receiver, so every cascade row was a bare leaf — ambiguous by construction, because `write`/`add`/`length` are declared by many classes. MEASURED: 6,202 cascade calls and 3,509 cascade reads over 437 flutter/packages files; 105 + 150 in ProxiCall/lib. The receiver is the expression the section hangs off, and it types the members when it is a SIMPLE value (a parameter/local with a written type) or a CONSTRUCTION. The two refusals are pinned POSITIVELY because they are what a wider rule would fabricate: a cascade on a call result has no type this pass can name (`receiverUnnamed`), and a `dynamic` receiver is the absence of a type (`receiverTypeUnknown`).",
+  "expectSymbols": [
+    { "name": "cascade-receivers", "kind": "module" },
+    { "name": "Buf", "kind": "class" },
+    { "name": "make", "kind": "function" },
+    { "name": "go", "kind": "function" }
+  ],
+  "expectRelationships": [
+    {
+      "type": "calls",
+      "from": "go",
+      "target": "Buf.write",
+      "line_number": 25,
+      "meta.isCascade": true,
+      "meta.qualifier": "chain",
+      "meta.owner": "Buf",
+      "meta.ownerEvidence": "param",
+      "note": "the parameter-typed receiver; the same row covers `Buf()..write('x')` at 28 because the per-edge dedup keeps the first site"
+    },
+    {
+      "type": "calls",
+      "from": "go",
+      "target": "Buf.add",
+      "line_number": 26,
+      "meta.isCascade": true,
+      "meta.qualifier": "chain",
+      "note": "the second cascade section on the same receiver"
+    },
+    {
+      "type": "uses",
+      "from": "go",
+      "target": "Buf.length",
+      "line_number": 27,
+      "meta.isCascade": true,
+      "meta.isMemberRead": true,
+      "meta.owner": "Buf",
+      "note": "a cascade GETTER read, spelled with the receiver's type"
+    },
+    {
+      "type": "calls",
+      "from": "go",
+      "target": "reset",
+      "line_number": 29,
+      "meta.isCascade": true,
+      "meta.receiverCause": "receiverUnnamed",
+      "note": "BOUNDARY, pinned positively: a cascade on a CALL RESULT has no type this pass can name, so the leaf stays bare WITH its cause — no owner is invented from the callee's name"
+    },
+    {
+      "type": "calls",
+      "from": "go",
+      "target": "poke",
+      "line_number": 30,
+      "meta.isCascade": true,
+      "meta.receiverCause": "receiverTypeUnknown",
+      "note": "BOUNDARY: a `dynamic` receiver is the ABSENCE of a type; the cause is recorded, never an owner"
+    }
+  ],
+  "forbidRelationships": [
+    { "type": "calls", "from": "go", "target": "write", "note": "the old bare leaf — the receiver writes `Buf`, so the member must be spelled" },
+    { "type": "calls", "from": "go", "target": "add", "note": "same, for the second section" },
+    { "type": "uses", "from": "go", "target": "length", "note": "same, for the cascade getter" },
+    { "type": "calls", "from": "go", "target": "Buf.reset", "note": "the call-result receiver must NOT be claimed as a Buf: nothing at the site says the result is a Buf" },
+    { "type": "calls", "from": "go", "target": "dynamic.poke", "note": "`dynamic` is the absence of a type and can never be an owner" }
+  ]
+}

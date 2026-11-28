@@ -1,0 +1,118 @@
+{
+  "fixtureId": "dart/type-promotion",
+  "language": "dart",
+  "authoredBeforeAnalyzerRun": true,
+  "rationale": "Dart promotes a local's static type inside the branch a written test guards (`is` for the then-branch, `is!` for the else-branch, and the same for a while condition), and the language guarantees the promoted type is a subtype of the declared one \u2014 so reading it is sound without inference. The analyzer did not, and every call published a bare leaf with `receiverCause: receiverTypeUnknown` while the type was written in the condition (1,415 `is` tests over 299 ProxiCall/lib files). Every branch spelling is pinned, including the plain-else shape (a DIRECT child of the if_statement, not an `else_clause` node) and the ELSE-IF chain whose promoted scope is its own branch. The temporary type ends with the branch: `outside` reads the declared Object and publishes no member row, which is why the promotion is a range and not a rewrite of the local's type.",
+  "expectSymbols": [
+    {
+      "name": "type-promotion",
+      "kind": "module"
+    },
+    {
+      "name": "Api",
+      "kind": "class"
+    },
+    {
+      "name": "Impl",
+      "kind": "class"
+    },
+    {
+      "name": "branchThen",
+      "kind": "function"
+    },
+    {
+      "name": "branchNot",
+      "kind": "function"
+    },
+    {
+      "name": "elseIfChain",
+      "kind": "function"
+    },
+    {
+      "name": "loopWhile",
+      "kind": "function"
+    },
+    {
+      "name": "outside",
+      "kind": "function"
+    }
+  ],
+  "expectRelationships": [
+    {
+      "type": "calls",
+      "from": "branchThen",
+      "target": "Api.load",
+      "line_number": 27,
+      "meta.owner": "Api",
+      "meta.ownerEvidence": "annotation",
+      "note": "`if (o is Api)` then-branch \u2014 the promoted receiver, with the owner channel carrying the promoted type and the written-evidence class"
+    },
+    {
+      "type": "uses",
+      "from": "branchThen",
+      "target": "Api.size",
+      "line_number": 28,
+      "meta.isMemberRead": true,
+      "meta.owner": "Api",
+      "note": "the same promotion for a GETTER read, not only a call"
+    },
+    {
+      "type": "calls",
+      "from": "branchNot",
+      "target": "Api.load",
+      "line_number": 36,
+      "meta.owner": "Api",
+      "note": "`if (o is! Api) { } else { \u2026 }` \u2014 the plain-else shape, where the else branch is a direct child of the if_statement"
+    },
+    {
+      "type": "calls",
+      "from": "elseIfChain",
+      "target": "Api.load",
+      "line_number": 44,
+      "meta.owner": "Api",
+      "note": "the ELSE-IF chain: the promoted scope is the inner branch only, and the outer test (`o is Impl`) must not leak into it"
+    },
+    {
+      "type": "calls",
+      "from": "loopWhile",
+      "target": "Api.load",
+      "line_number": 50,
+      "meta.owner": "Api",
+      "note": "a WHILE condition promotes its body exactly as an if condition does"
+    },
+    {
+      "type": "calls",
+      "from": "negatedElseIf",
+      "target": "Impl.load",
+      "line_number": 67,
+      "meta.owner": "Impl",
+      "note": "`if (o is! Impl) { } else if (o is Api) \u2026` \u2014 the negated test promotes the ELSE branch to `Impl`, and a read there is `Impl.load`. This is the only spelling that produces an `else_clause` child (a plain `else` is a direct child), so the fixture is what makes that read live rather than a dead literal; the inner `is Api` cannot un-promote a receiver the enclosing branch has already narrowed to a SUBTYPE."
+    }
+  ],
+  "forbidRelationships": [
+    {
+      "type": "calls",
+      "from": "branchThen",
+      "target": "load",
+      "note": "the old bare leaf \u2014 the promoted type is written in the condition and must be spelled"
+    },
+    {
+      "type": "uses",
+      "from": "branchThen",
+      "target": "size",
+      "note": "same, for the getter read"
+    },
+    {
+      "type": "calls",
+      "from": "branchNot",
+      "target": "load",
+      "note": "the is!-else promotion must not fall back to the declared Object"
+    },
+    {
+      "type": "calls",
+      "from": "elseIfChain",
+      "target": "load",
+      "note": "the else-if branch must resolve to its own test's type"
+    }
+  ]
+}

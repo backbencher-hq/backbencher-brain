@@ -1,0 +1,42 @@
+{
+  "fixtureId": "dart/super-parameters",
+  "language": "dart",
+  "authoredBeforeAnalyzerRun": true,
+  "rationale": "A super parameter (`Child(super.x)`) constructs the superclass implicitly and publishes the same fact as the explicit `: super(1)` initializer: `instantiates Base`, with `metadata.isSuperParameter` distinguishing the spelling. Before the fix the super-parameter constructor published no construction at all (the explicit control did). The parameter is not a member, so no `contains` row is owed.",
+  "expectSymbols": [
+    { "name": "Base", "kind": "class" },
+    { "name": "Child", "kind": "class" },
+    { "name": "constructor", "kind": "constructor", "ownerName": "Child" }
+  ],
+  "expectRelationships": [
+    {
+      "type": "extends",
+      "source": "Child",
+      "target": "Base",
+      "note": "the heritage edge is unchanged"
+    },
+    {
+      "type": "instantiates",
+      "source": "constructor",
+      "target": "Base",
+      "meta.isSuperParameter": true,
+      "meta.isSuperConstructor": true,
+      "note": "`Child(super.x)` constructs Base"
+    },
+    {
+      "type": "instantiates",
+      "source": "constructor",
+      "target": "Base",
+      "meta.isSuperConstructor": true,
+      "note": "the EXPLICIT `: super(1)` control keeps its own row"
+    }
+  ],
+  "forbidRelationships": [
+    {
+      "type": "uses",
+      "source": "constructor",
+      "target": "x",
+      "note": "a super parameter is a forwarding declaration, not a read of a member"
+    }
+  ]
+}

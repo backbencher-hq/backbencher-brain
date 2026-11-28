@@ -1,0 +1,46 @@
+{
+  "fixtureId": "dart/constructor-spellings",
+  "language": "dart",
+  "authoredBeforeAnalyzerRun": true,
+  "rationale": "Pins the three construction spellings the analyzer did not read: `Holder.new()` (published `calls -> new`, no instantiates), the generic head `Generic<int>.new()` / `Generic<int>.named()` (a `constructor_tearoff` or a `relational_expression`+`dot_shorthand`; the first published only a type mention and the second published NOTHING), and the constructor tear-off `Holder.new` (published `uses -> new`). `.new` is the unnamed constructor's own reserved spelling and cannot name a member, so every invoked `.new` is a construction; a named segment is claimed only when this file declares it. The bare `calls -> new` / `uses -> new` leaves are forbidden in both directions.",
+  "expectSymbols": [
+    { "name": "constructor-spellings", "kind": "module" },
+    { "name": "Holder", "kind": "class" },
+    { "name": "constructor", "kind": "constructor", "ownerName": "Holder" },
+    { "name": "Generic", "kind": "class" },
+    { "name": "constructor", "kind": "constructor", "ownerName": "Generic" },
+    { "name": "use", "kind": "function" }
+  ],
+  "expectRelationships": [
+    {
+      "type": "instantiates",
+      "from": "use",
+      "target": "Holder",
+      "line_number": 32,
+      "meta.isUnnamedConstructorCall": true,
+      "note": "`Holder.new()` — the plain receiver form of the unnamed constructor's reserved spelling"
+    },
+    {
+      "type": "instantiates",
+      "from": "use",
+      "target": "Generic",
+      "line_number": 33,
+      "meta.isConstructorTearoffCall": true,
+      "note": "`Generic<int>.new()` — the grammar's constructor_tearoff head followed by its argument part; the SAME row covers `Generic<int>.named()` at 34 because the per-edge dedup keeps the first site"
+    },
+    {
+      "type": "references",
+      "from": "use",
+      "target": "Generic",
+      "line_number": 33,
+      "meta.typePosition": "constructor_tearoff",
+      "note": "the tear-off's TYPE MENTION is unchanged and rides beside the construction (RULED constructor_tearoff decision)"
+    }
+  ],
+  "forbidRelationships": [
+    { "type": "calls", "from": "use", "target": "new", "note": "the old bare leaf: `new` is reserved and no declaration can carry it" },
+    { "type": "uses", "from": "use", "target": "new", "note": "the old tear-off spelling: a constructor reference is a construction, not a value read" },
+    { "type": "calls", "from": "use", "target": "named", "note": "`Generic<int>.named()` is an in-file named constructor and must be an instantiates, never a dangling call leaf" },
+    { "type": "instantiates", "from": "use", "target": "Generic.named", "note": "the target of a construction is the CLASS; the named SEGMENT lives in metadata, never in the type name" }
+  ]
+}

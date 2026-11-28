@@ -1,0 +1,79 @@
+{
+  "fixtureId": "dart/super-member-reads",
+  "language": "dart",
+  "authoredBeforeAnalyzerRun": true,
+  "rationale": "`super.<member>` READS were invisible: `this.count` parses as `(this) (selector …)` but `super.count` parses as `(super) (unconditional_assignable_selector …)` with NO `selector` wrapper, and the read arm fired only on `selector`. The call half (`super.run()`) was already correct and is pinned here as a regression. The rows below pin the DECLARING owner (`Base.count`, not `Sub.count` and not a bare leaf), the compound-assignment READ, the plain-assignment WRITE (forbidden), the unchanged call, and the receiver spelling plus `baseBeyondRunScope` claim for a base outside this file. Measured before the fix on the two checkouts this lane can walk whole: 412 reads over 225 ProxiCall/lib files and 2,813 over 643 flutter/packages files, every one invisible.",
+  "expectSymbols": [
+    { "name": "super-member-reads", "kind": "module" },
+    { "name": "Base", "kind": "class" },
+    { "name": "count", "kind": "property", "ownerName": "Base" },
+    { "name": "total", "kind": "property", "ownerName": "Base" },
+    { "name": "marks", "kind": "property", "ownerName": "Base" },
+    { "name": "zero", "kind": "property", "ownerName": "Base" },
+    { "name": "run", "kind": "method", "ownerName": "Base" },
+    { "name": "Sub", "kind": "class" },
+    { "name": "reads", "kind": "method", "ownerName": "Sub" },
+    { "name": "writeOnly", "kind": "method", "ownerName": "Sub" },
+    { "name": "callSuper", "kind": "method", "ownerName": "Sub" },
+    { "name": "Shadow", "kind": "class" },
+    { "name": "reads", "kind": "method", "ownerName": "Shadow" }
+  ],
+  "expectRelationships": [
+    { "type": "extends", "from": "Sub", "target": "Base" },
+    { "type": "extends", "from": "Shadow", "target": "ExternalThing" },
+    {
+      "type": "uses",
+      "from": "reads",
+      "target": "Base.count",
+      "line_number": 36,
+      "meta.isMemberRead": true,
+      "meta.qualifier": "head",
+      "note": "the super FIELD read — the shape this fix restores; the target names the DECLARING type, not the subclass"
+    },
+    {
+      "type": "uses",
+      "from": "reads",
+      "target": "Base.total",
+      "line_number": 37,
+      "meta.isMemberRead": true,
+      "note": "the super GETTER read — a getter is a member like any other, and this shape is the same assignable-selector"
+    },
+    {
+      "type": "uses",
+      "from": "reads",
+      "target": "Base.marks",
+      "line_number": 38,
+      "meta.isMemberRead": true,
+      "note": "COMPOUND assignment reads its target (`super.marks += 1`); the write gate admits exactly this and forbids the plain form below"
+    },
+    {
+      "type": "calls",
+      "from": "callSuper",
+      "target": "Base.run",
+      "line_number": 46,
+      "note": "REGRESSION PIN: the invocation half was already correct (a call keeps the `selector` wrapper) and must not move when the read arm is widened"
+    },
+    {
+      "type": "uses",
+      "from": "reads",
+      "target": "ExternalThing.value",
+      "line_number": 52,
+      "meta.isMemberRead": true,
+      "meta.baseBeyondRunScope": "ExternalThing",
+      "note": "a super read whose base this file does not declare: the receiver spelling plus the declared cause, the same contract a receiver-typed read carries"
+    }
+  ],
+  "forbidRelationships": [
+    {
+      "type": "uses",
+      "from": "writeOnly",
+      "target": "Base.zero",
+      "line_number": 42,
+      "note": "a plain `super.zero = 5` is a WRITE: the value is not read, and publishing a use here is the exact over-firing a widened selector arm can cause"
+    },
+    { "type": "uses", "from": "reads", "target": "count", "note": "the OLD bare-leaf spelling is forbidden — the fix exists to name the declaring owner" },
+    { "type": "uses", "from": "reads", "target": "total", "note": "same, for the getter" },
+    { "type": "uses", "from": "reads", "target": "marks", "note": "same, for the compound read" },
+    { "type": "uses", "from": "reads", "target": "value", "note": "same, for the out-of-file base; the claim rides the SPELLED target only" }
+  ]
+}

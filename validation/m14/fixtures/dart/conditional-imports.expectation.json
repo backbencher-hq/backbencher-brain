@@ -1,0 +1,55 @@
+{
+  "fixtureId": "dart/conditional-imports",
+  "language": "dart",
+  "authoredBeforeAnalyzerRun": true,
+  "rationale": "One conditional directive names a dependency PER CONFIGURATION. The analyzer read the first string literal and published one edge, dropping every `if (dart.library.…)` alternative — 27 flutter/packages files carry the construct (0 in ProxiCall), so a web/mobile package's dependency graph was wrong exactly where the feature is used. The grammar puts the default specifier in a direct `uri` child of `configurable_uri` and each alternative in a `configuration_uri > uri` child; both are now read, for imports AND exports. The expected rows for the ALTERNATIVES are what make this fixture red on the old behavior (a missing expected row fails; a forbid row could not express an absent edge). The packages are undeclared by this checkout, so each edge keeps its specifier and its external claim, which also makes the alternatives distinguishable.",
+  "expectSymbols": [
+    { "name": "conditional-imports", "kind": "module" },
+    { "name": "Conditional", "kind": "class" }
+  ],
+  "expectRelationships": [
+    {
+      "type": "imports",
+      "from": "conditional-imports",
+      "target": "package:probe/stub.dart:*",
+      "line_number": 15,
+      "meta.importOutsideProject": true,
+      "note": "the DEFAULT specifier — the only row the old behavior published"
+    },
+    {
+      "type": "imports",
+      "from": "conditional-imports",
+      "target": "package:probe/io.dart:*",
+      "line_number": 16,
+      "meta.importOutsideProject": true,
+      "note": "the `if (dart.library.io)` alternative — DROPPED before the fix"
+    },
+    {
+      "type": "imports",
+      "from": "conditional-imports",
+      "target": "package:probe/html.dart:*",
+      "line_number": 17,
+      "meta.importOutsideProject": true,
+      "note": "the second alternative; its line is the alternative's own specifier line, not the statement's"
+    },
+    {
+      "type": "exports",
+      "from": "conditional-imports",
+      "target": "package:probe/a.dart",
+      "line_number": 19,
+      "meta.importOutsideProject": true,
+      "note": "the export's default specifier"
+    },
+    {
+      "type": "exports",
+      "from": "conditional-imports",
+      "target": "package:probe/b.dart",
+      "line_number": 19,
+      "meta.importOutsideProject": true,
+      "note": "the export's conditional alternative — DROPPED before the fix; exports carry no `:*` suffix"
+    }
+  ],
+  "forbidRelationships": [
+    { "type": "imports", "from": "conditional-imports", "target": "package:probe/io.dart", "note": "an import target always carries the family's `:*` module-leaf marker; the bare specifier is the exports shape and would collapse the two labels" }
+  ]
+}

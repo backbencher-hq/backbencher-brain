@@ -1,0 +1,16 @@
+{
+  "fixtureId": "dart/top-level-variables",
+  "language": "dart",
+  "authoredBeforeAnalyzerRun": true,
+  "rationale": "Each top-level variable is classified from its OWN modifier window. Before the fix the modifier scan read the `program` parent, so a single `final`/`const` in the file marked every top-level variable final+const: `late int x` and `var w` (both mutable) published as `constant`. `late` is an anonymous token at top level and was invisible to a named-sibling walk, so `isLate` was dropped as well.",
+  "expectSymbols": [
+    { "name": "x", "kind": "variable", "note": "`late int x = 0;` is mutable" },
+    { "name": "y", "kind": "constant", "note": "`final y = 1;`" },
+    { "name": "z", "kind": "constant", "note": "`const z = 2;`" },
+    { "name": "w", "kind": "variable", "note": "`var w = 3;` is mutable, not constant" }
+  ],
+  "expectRelationships": [],
+  "forbidRelationships": [
+    { "type": "uses", "target": "x", "note": "a declaration is not a read" }
+  ]
+}
