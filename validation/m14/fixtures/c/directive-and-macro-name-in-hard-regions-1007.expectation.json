@@ -1,0 +1,23 @@
+{
+  "fixtureId": "c/directive-and-macro-name-in-hard-regions-1007",
+  "language": "c",
+  "authoredBeforeAnalyzerRun": false,
+  "rationale": "TWO DIRECTIVES WHOSE MACRO NAME THE PARSE MANGLES, both found by measuring the whole population instead of the 40-file slice. (#1008) A directive whose replacement list opens with `{` has no usable `name` field -- `#define c1007_empty_m {/* the whole list */ .flags = 0U, .lineNo = 0U}` binds `name` to `flags`, a MEMBER of `c1007_s`, so the old rule REFUSED the directive entirely and the macro carried no symbol at all: invisible to every rule that keys on macro names and unresolvable at its own reads. The directive's own grammar is unambiguous (the macro name is the first identifier after `#define`) and that identifier is a NODE inside the ERROR child, so the name is read from the PARSE, not from the text -- which is exactly the fabrication #991 was filed against, avoided rather than accepted. Measured: 1 directive in the whole sqlite population, 0 in jq and redis. (#1007) the missing directives of that class are a GRAMMAR gap, not a walk gap: a whole-tree sweep was written and then DELETED as INERT -- with it disabled the gate's P13a (every `preproc_def` NODE has a macro symbol) still reads 0 over 416 sqlite files. `c1007_in_body_m` is the measurement that proved it: a `#define` inside a STRUCT BODY does produce a `preproc_def` and IS reached by the walk, so it is pinned here as a CONTROL. NEGATIVES, both directions: `flags` and `lineNo` stay REFUSED as macro names (a token from the replacement list is never a declaration), and `c1007_in_body_m` must not be dropped in the other direction. THE GRAMMAR'S OWN GAP IS NOT CLAIMED HERE: a `#define` inside an INITIALIZER LIST is recovered as an ERROR node with no `preproc_def`, which is the lane's P13b class (114 lines over 414 files) and is reported, not asserted. AUTHORED AFTER THE RUN: the rows are the measured output of the production entry.",
+  "expectSymbols": [
+    { "name": "c1007_empty_m", "kind": "constant", "note": "#1008 THE PINNED ROW: the directive the refusal used to drop" },
+    { "name": "c1007_in_body_m", "kind": "macro", "note": "#1007 CONTROL: a directive inside a struct body, which the walk DOES reach -- the measurement that made the sweep unnecessary" },
+    { "name": "c1007_entry", "kind": "struct" },
+    { "name": "c1007_use", "kind": "function" }
+  ],
+  "forbidSymbols": [
+    { "name": "flags", "note": "#991/#1008: a token from the replacement list is never the macro's name" },
+    { "name": "lineNo", "note": "nor is the second one" }
+  ],
+  "expectRelationships": [
+    { "type": "uses", "from": "c1007_use", "target": "c1007_empty_m", "note": "#1008: the read resolves because the symbol now exists" },
+    { "type": "calls", "from": "c1007_use", "target": "c1007_in_body_m", "note": "#1007: a call into the macro declared in a struct body" },
+    { "type": "contains", "from": "c1007_entry", "target": "tag", "note": "CONTROL: the members beside the directive survive on both sides of it" },
+    { "type": "contains", "from": "c1007_entry", "target": "name" },
+    { "type": "uses", "from": "c1007_use", "target": "c1007_table" }
+  ]
+}
