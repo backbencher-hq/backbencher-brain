@@ -2,16 +2,74 @@
   "fixtureId": "ruby/stdlib-requires",
   "language": "ruby",
   "authoredBeforeAnalyzerRun": true,
-  "rationale": "The standard library's own require names carry a `languageNamespace` citation; GEMS do not. MEASURED before 2026-11-29: 516 unresolved `imports` rows whose top targets were `fileutils` 15, `time` 10, `tempfile` 7, `uri` 5, `pathname` 5, `json` 5, `timeout` 4, `stringio` 4, `securerandom` 4 — names the INTERPRETER provides and no project declares. The membership rule is stated so the list cannot grow by convenience: `ruby -r<name>` makes it available with no Gemfile entry. `rspec/core` and `grpc` are GEMS and are the control — a claim on either would be the laundering hole the whole citation design exists to prevent, so they must carry no citation at all. `languageNamespacePolicy: \"strict-absent\"` keeps a project file that shadows a stdlib name winning the row (and a real project file would carry `importProjectFile` instead — see claim-census.mts, which runs WITH a project root and pins that precedence).",
+  "rationale": "The standard library's own require names carry a `languageNamespace` citation; GEMS do not. MEASURED before 2026-11-29: 516 unresolved `imports` rows whose top targets were `fileutils` 15, `time` 10, `tempfile` 7, `uri` 5, `pathname` 5, `json` 5, `timeout` 4, `stringio` 4, `securerandom` 4 — names the INTERPRETER provides and no project declares. The membership rule is stated so the list cannot grow by convenience: `ruby -r<name>` makes it available with no Gemfile entry. `rspec/core` and `grpc` are GEMS and are the control — a claim on either would be the laundering hole the whole citation design exists to prevent, so they must carry no citation at all. `languageNamespacePolicy: \"strict-absent\"` keeps a project file that shadows a stdlib name winning the row (and a real project file would carry `importProjectFile` instead — see claim-census.mts, which runs WITH a project root and pins that precedence). WAVE 6: `open3` and `ipaddr` are default gems the corpus's own requires name and the list missed; `webrick` is the decoy that keeps the boundary at DEFAULT versus BUNDLED.",
   "expectRelationships": [
-    { "type": "imports", "source": "Global", "target": "json", "meta.languageNamespacePolicy": "strict-absent", "meta.requireMethod": "require" },
-    { "type": "imports", "source": "Global", "target": "set", "meta.languageNamespacePolicy": "strict-absent" },
-    { "type": "imports", "source": "Global", "target": "fileutils", "meta.languageNamespacePolicy": "strict-absent" },
-    { "type": "references", "source": "Global", "target": "json", "meta.languageNamespacePolicy": "strict-absent", "comment": "the same fact in the reference channel — the pair is one-for-one by construction" },
-    { "type": "imports", "source": "Global", "target": "rspec/core", "meta.requireMethod": "require", "comment": "a GEM: no citation, so the row stays an honest gap" }
+    {
+      "type": "imports",
+      "source": "Global",
+      "target": "json",
+      "meta.languageNamespacePolicy": "strict-absent",
+      "meta.requireMethod": "require"
+    },
+    {
+      "type": "imports",
+      "source": "Global",
+      "target": "set",
+      "meta.languageNamespacePolicy": "strict-absent"
+    },
+    {
+      "type": "imports",
+      "source": "Global",
+      "target": "fileutils",
+      "meta.languageNamespacePolicy": "strict-absent"
+    },
+    {
+      "type": "references",
+      "source": "Global",
+      "target": "json",
+      "meta.languageNamespacePolicy": "strict-absent",
+      "comment": "the same fact in the reference channel — the pair is one-for-one by construction"
+    },
+    {
+      "type": "imports",
+      "source": "Global",
+      "target": "rspec/core",
+      "meta.requireMethod": "require",
+      "comment": "a GEM: no citation, so the row stays an honest gap"
+    },
+    {
+      "type": "imports",
+      "target": "open3",
+      "meta.languageNamespacePolicy": "strict-absent",
+      "comment": "a DEFAULT GEM the interpreter ships (wave 6): `ruby -ropen3` needs no Gemfile entry, so the citation is true"
+    },
+    {
+      "type": "imports",
+      "target": "ipaddr",
+      "meta.languageNamespacePolicy": "strict-absent",
+      "comment": "same class as open3 — a default gem, 2 rows measured over the corpus"
+    }
   ],
   "forbidRelationships": [
-    { "type": "imports", "source": "Global", "target": "rspec/core", "meta.languageNamespacePolicy": "strict-absent", "note": "a gem cited as the standard library would excuse every dependency the project never declared" },
-    { "type": "imports", "source": "Global", "target": "grpc", "meta.languageNamespacePolicy": "strict-absent", "note": "same" }
+    {
+      "type": "imports",
+      "source": "Global",
+      "target": "rspec/core",
+      "meta.languageNamespacePolicy": "strict-absent",
+      "note": "a gem cited as the standard library would excuse every dependency the project never declared"
+    },
+    {
+      "type": "imports",
+      "source": "Global",
+      "target": "grpc",
+      "meta.languageNamespacePolicy": "strict-absent",
+      "note": "same"
+    },
+    {
+      "type": "imports",
+      "target": "webrick",
+      "meta.languageNamespacePolicy": "strict-absent",
+      "note": "a BUNDLED gem: it ships with the distribution, but a project is expected to declare it in its Gemfile, so the lane must not excuse it"
+    }
   ]
 }

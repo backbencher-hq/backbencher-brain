@@ -1044,7 +1044,14 @@ async function runLang(runLangLang: string, overrideAnalyzer?: any): Promise<{ p
       if ((exp as any).projectRoot) {
         analyzeContext = { ...(analyzeContext ?? {}), projectRoot: dir }
       }
-      result = await analyzer.analyze(tree.rootNode, content, `fixtures/${runLangLang}/${src}`, analyzeContext)
+      // PRODUCTION PARITY FOR THE FILE PATH (ruby lane, 2026-11-29, wave 6). The runner used to hand
+      // the analyzer a PSEUDO path (`fixtures/ruby/<name>`), while production hands it the file's real
+      // path — and ruby's require arithmetic now asks a question about that path's ANCESTORS relative
+      // to the project root. With the pseudo path the answer was always "escapes the project", so a
+      // fixture could never exercise the ancestor load-path root. The real path is what the analyzer
+      // sees in production, so the fixture lane now supplies the same thing (the expectation id still
+      // comes from the logical name, so no fixture's identity changes).
+      result = await analyzer.analyze(tree.rootNode, content, path.join(dir, src), analyzeContext)
     }
     const fixtureFilePath = `fixtures/${runLangLang}/${src}`
     const symbols: Entry[] = result.symbols ?? []

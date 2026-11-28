@@ -541,6 +541,11 @@ export const RUBY_STDLIB_REQUIRES = new Set<string>([
   "resolv", "securerandom", "shell", "syslog", "tracer", "un", "uri/common",
   "uri/file", "uri/generic", "uri/http", "uri/https", "uri/mailto", "uri/ws",
   "json/add/core", "yaml/store", "rexml/document", "rss", "did_you_mean",
+  // ADDED 2026-11-29 (wave 6): the DEFAULT GEMS the corpus's own requires name and this list missed —
+  // `open3` 4 rows and `ipaddr` 2 over the admitted population. Both ship with the interpreter under
+  // the rule stated above, so a citation is the true statement for them; a BUNDLED gem (`webrick`,
+  // `rake`, `minitest`) stays absent because a project is expected to declare it in its Gemfile.
+  "open3", "ipaddr", "abbrev", "fiddle", "io/nonblock", "pstore", "drb", "rinda",
 ])
 
 /**
@@ -1920,6 +1925,104 @@ export class RealRubyAnalyzer implements ASTEngine.LanguageAnalyzer {
           provedLocal++
         }
         if (provedLocal > 0) (metadata as any).variableReceiversProved = provedLocal
+      }
+    }
+
+    // --- INSTANCE-VARIABLE RECEIVER, OWNED BY THE CLASS'S OWN SINGLE ASSIGNMENT (ruby lane, 2026-11-29) ---
+    //
+    // `@client = Net::HTTP.new(...)` in `initialize`, then `@client.get` in twenty methods: the CALL
+    // site names no type, but the CLASS does — once. This is the same shape as RUBY-D21 one scope out,
+    // and the proof is the same kind: a LOCAL DATAFLOW fact whose ambiguity is refused. The scope is
+    // the ENCLOSING CLASS (an ivar is per-object, and the object is that class's instance), so a name
+    // assigned once under `Foo` and once under `Bar` in the same file is proved for each SEPARATELY —
+    // which is the right reading and the reason the map is keyed by the class node rather than by name.
+    //
+    // REFUSED: any second assignment of that name under the same class (whatever its right side — a
+    // `@x ||= …` in another method changes the type just as a plain write does), and any assignment
+    // whose right side is not `Const.new` on a constant path.
+    //
+    // MEASURED before the rule: 601 calls over the admitted corpus take an instance-variable receiver
+    // whose ivar has exactly one `Const.new` assignment in its class (`.tmp-rb/probe23.ts`).
+    {
+      const classNodes: any[] = []
+      const nodeStack: any[] = [rootNode]
+      while (nodeStack.length > 0) {
+        const n: any = nodeStack.pop()
+        if (!n) continue
+        if (n.type === "class" || n.type === "module" || n.type === "singleton_class") classNodes.push(n)
+        for (let i = 0; i < n.namedChildCount; i++) {
+          const c = n.namedChild(i)
+          if (c) nodeStack.push(c)
+        }
+      }
+      const ivarClaims = new Map<any, Map<string, string[]>>()
+      for (const cn of classNodes) {
+        const byName = new Map<string, string[]>()
+        const walk: any[] = [cn]
+        while (walk.length > 0) {
+          const n: any = walk.pop()
+          // A NESTED class is its own scope: its ivars are not this class's.
+          if (n !== cn && (n.type === "class" || n.type === "module" || n.type === "singleton_class")) continue
+          if (n.type === "assignment" || n.type === "operator_assignment") {
+            const left = n.childForFieldName("left")
+            if (left !== null && left.type === "instance_variable") {
+              let ty = ""
+              if (n.type === "assignment") {
+                const right = n.childForFieldName("right")
+                if (right?.type === "call") {
+                  const m = right.childForFieldName("method")
+                  const recv = right.childForFieldName("receiver")
+                  if (String(m?.text ?? "") === "new" && recv !== null &&
+                      (recv.type === "constant" || recv.type === "scope_resolution")) {
+                    ty = String(recv.text ?? "").trim()
+                  }
+                }
+              }
+              const list = byName.get(String(left.text)) ?? []
+              // `""` records "an assignment that proves nothing" — it still counts toward the
+              // uniqueness test, which is what makes the refusal honest.
+              list.push(ty)
+              byName.set(String(left.text), list)
+            }
+          }
+          for (let i = 0; i < n.namedChildCount; i++) {
+            const c = n.namedChild(i)
+            if (c) walk.push(c)
+          }
+        }
+        ivarClaims.set(cn, byName)
+      }
+      if (ivarClaims.size > 0) {
+        let provedIvar = 0
+        for (const r of relationships) {
+          const md: any = r.metadata ?? {}
+          if (md.owner !== undefined) continue
+          const recv = String(md.receiverVar ?? "")
+          if (!recv.startsWith("@") || recv.startsWith("@@")) continue
+          const line = Number(r.line_number ?? 0)
+          if (line <= 0) continue
+          let best: any
+          for (const cn of classNodes) {
+            const s = cn.startPosition.row + 1
+            const e = cn.endPosition.row + 1
+            if (line < s || line > e) continue
+            if (best === undefined || cn.endPosition.row < best.endPosition.row) best = cn
+          }
+          if (best === undefined) continue
+          const list = ivarClaims.get(best)?.get(recv)
+          if (list === undefined || list.length !== 1 || list[0] === "") continue
+          const leaf = this.leafName(list[0])
+          if (leaf.length === 0) continue
+          const { receiverVar, ...restIvar } = md
+          r.metadata = {
+            ...restIvar,
+            owner: leaf,
+            ownerEvidence: "member-assignment",
+            ownerWritten: list[0],
+          }
+          provedIvar++
+        }
+        if (provedIvar > 0) (metadata as any).ivarReceiversProved = provedIvar
       }
     }
 
@@ -3711,8 +3814,34 @@ export class RealRubyAnalyzer implements ASTEngine.LanguageAnalyzer {
     const first = attempt(bare) ?? attempt(`${bare}.rb`)
     if (first !== null || bare.includes("..")) return first
     for (const root of RUBY_LOAD_PATH_ROOTS) {
-      const claimed = attempt(`${root}/${bare}.rb`)
+      // THE `.rb` SPELLING IS NOT ASSUMED: `load "rake/clean.rb"` writes its own extension, and
+      // appending a second one produced `lib/rake/clean.rb.rb` — a candidate that cannot exist, for
+      // a file that does (`rake/lib/rake/clean.rb`, 2 rows measured). The written spelling is tried
+      // first and the appended one second, so neither form shadows the other.
+      const claimed = attempt(`${root}/${bare}`) ?? attempt(`${root}/${bare}.rb`)
       if (claimed !== null) return claimed
+    }
+    // 4. THE ANCESTOR LOAD-PATH ROOTS (ruby lane, 2026-11-29).
+    //
+    // `$LOAD_PATH.unshift(File.expand_path("..", __dir__))` is the idiom every hand-written test
+    // suite uses, so the directory that is on the path is often a DEEPER ancestor than any of the
+    // five conventional roots — gql-ruby's `spec/dummy/test/channels/graphql_channel_test.rb`
+    // requires `test_helper` and the file is `spec/dummy/test/test_helper.rb`, which no
+    // project-rooted candidate can spell. MEASURED: `test_helper` is 10 of the 154 unresolved
+    // `imports` rows left after the conventional roots, and it is the largest single target among
+    // them. Each ancestor is a CANDIDATE and the guard still confirms existence, an admitted
+    // extension, no project escape and the admission cap, so an ancestor with no such file
+    // contributes nothing.
+    {
+      const relDir = path.relative(projectRoot, path.dirname(filePath)).replace(/\\/g, "/")
+      if (!relDir.startsWith("..") && relDir !== ".") {
+        const parts = relDir.split("/").filter((x) => x.length > 0 && x !== ".")
+        for (let i = parts.length; i > 0; i--) {
+          const prefix = parts.slice(0, i).join("/")
+          const claimed = attempt(`${prefix}/${bare}`) ?? attempt(`${prefix}/${bare}.rb`)
+          if (claimed !== null) return claimed
+        }
+      }
     }
     return null
   }
