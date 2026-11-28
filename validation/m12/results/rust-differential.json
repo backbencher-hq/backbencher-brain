@@ -584,8 +584,8 @@
         "bytes": 238656
       },
       "src/ast/real-dart-analyzer.ts": {
-        "sha256": "83181ba190e4755642fef973b8d2ff283b2fa4f3903817c80f842d133e2767ef",
-        "bytes": 380691
+        "sha256": "4a5c2a5392528360b24ae15cf7a603fd3bd5bdef2ff9708f033098beb95a4764",
+        "bytes": 337148
       },
       "src/ast/real-elixir-analyzer.ts": {
         "sha256": "3ba3dc2c48059ea3bed3bfedf93e745b9263f4d44843d941e6677aedce698a26",
@@ -926,11 +926,11 @@
   "measurements": [
     {
       "name": "verify-analyzer:rust",
-      "wallTimeMs": 202.695416,
-      "userCpuMs": 320.609,
-      "systemCpuMs": 31.169,
-      "peakRssBytes": 310325248,
-      "rssDeltaBytes": 20426752,
+      "wallTimeMs": 90.518064,
+      "userCpuMs": 261.693,
+      "systemCpuMs": 27.142,
+      "peakRssBytes": 303329280,
+      "rssDeltaBytes": 20054016,
       "databaseBytes": null,
       "files": null,
       "symbols": null,

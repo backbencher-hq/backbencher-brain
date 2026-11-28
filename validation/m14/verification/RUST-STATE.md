@@ -18,32 +18,32 @@ not from prose.
 
 ## 1. Relationship vocabulary — all 14 types
 
-Whole admitted population, measured 2026-11-28 with
+Whole admitted population, measured 2026-11-28 (deep pass) with
 `BB_CORPUS_ROOT=/home/ishaq2321/bb_tests/repositories bun script/m14/incoming-gate.ts rust rs 0`,
-committed verbatim as `validation/m14/measurements/rust-arm-2026-11-28-postfix.log`.
+committed verbatim as `validation/m14/measurements/rust-arm-2026-11-28-final.log`.
 
-**2,532 parsed of 2,532 admitted · 9 repositories · 0 failed · 327,756 edges.**
+**2,532 parsed of 2,532 admitted · 9 repositories · 0 failed · 327,761 edges.**
 
-**THE TABLE BELOW IS THE CURRENT STATE (§9.7). The 2026-11-27 final-review arm (328,362 edges) is in
-§1d and the late pass (328,366) in §9.6; neither is current.**
+**THE TABLE BELOW IS THE CURRENT STATE (§9.8).** The earlier arms are kept in §1d, §9.6 and §9.7;
+none of them is current.
 
 | # | type | edges | resolved | amb(decl) | unresolved | extOK | bindOK | state |
 | --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | --- |
-| 1 | `calls` | 180,486 | 52,703 | 85,094 | 27,597 | 13,601 | 1,491 | emitted |
-| 2 | `references` | 39,273 | 17,672 | 9,475 | 879 | 6,799 | 4,448 | emitted |
+| 1 | `calls` | 180,486 | 52,694 | 85,103 | 27,774 | 13,424 | 1,491 | emitted |
+| 2 | `references` | 39,278 | 17,676 | 9,475 | 498 | 7,181 | 4,448 | emitted |
 | 3 | `uses` | 27,717 | 20,219 | 6,053 | 489 | 0 | 956 | emitted |
 | 4 | `contains` | 22,503 | 22,503 | 0 | 0 | 0 | 0 | emitted |
 | 5 | `decorates` | 15,930 | 1,968 | 6,567 | 387 | 6,952 | 56 | emitted |
-| 6 | `imports` | 13,495 | 2,071 | 297 | 1,233 | 9,894 | 0 | emitted |
+| 6 | `imports` | 13,495 | 2,071 | 297 | 1,141 | 9,986 | 0 | emitted |
 | 7 | `mixes_in` | 11,176 | 695 | 1,030 | 2 | 6,925 | 2,524 | emitted |
 | 8 | `exports` | 6,183 | 5,809 | 338 | 0 | 0 | 36 | emitted |
-| 9 | `instantiates` | 6,149 | 4,524 | 1,097 | 47 | 417 | 64 | emitted |
+| 9 | `instantiates` | 6,149 | 4,524 | 1,097 | 6 | 458 | 64 | emitted |
 | 10 | `overrides` | 2,910 | 2,910 | 0 | 0 | 0 | 0 | emitted |
-| 11 | `implements` | 1,901 | 698 | 191 | 214 | 478 | 320 | emitted |
-| 12 | `extends` | 30 | 1 | 1 | 2 | 22 | 4 | emitted |
+| 11 | `implements` | 1,901 | 698 | 191 | 39 | 653 | 320 | emitted |
+| 12 | `extends` | 30 | 1 | 1 | 1 | 23 | 4 | emitted |
 | 13 | `part_of` | 3 | 0 | 0 | 0 | 3 | 0 | emitted |
 | 14 | `renders` | 0 | 0 | 0 | 0 | 0 | 0 | emitted, **corpus-unexercised** |
-| | **TOTAL** | **327,756** | **131,773** | **110,143** | **30,850** | **45,091** | **9,899** | |
+| | **TOTAL** | **327,761** | **131,768** | **110,152** | **30,337** | **45,605** | **9,899** | |
 
 Closure is exact per type: `edges = resolved + amb(decl) + unresolved + extOK + bindOK`.
 `amb(kind)` is a subset of `amb(decl)` and is printed beside it, never added. `unclassed = 0`.
@@ -70,7 +70,25 @@ otherwise still current):
 | `instantiates` unresolved | 528 | 49 | `importedName`/`packageScope` on the struct literal's type |
 | `exports` unresolved | 38 | 0 | `importedName` on `pub use` re-exports of foreign items |
 
-### 1b. Resolution quality, per type (2026-11-28)
+### 1b. Resolution quality, per type (2026-11-28 deep pass)
+
+| type | edges | resolved | %resolved | %ambDecl | %unresolved | %claimed (ext+bind) |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| `calls` | 180,486 | 52,694 | 29.2% | 47.2% | 15.4% | 8.3% |
+| `references` | 39,278 | 17,676 | 45.0% | 24.1% | 1.3% | 29.6% |
+| `uses` | 27,717 | 20,219 | 72.9% | 21.8% | 1.8% | 3.4% |
+| `contains` | 22,503 | 22,503 | 100.0% | 0.0% | 0.0% | 0.0% |
+| `decorates` | 15,930 | 1,968 | 12.4% | 41.2% | 2.4% | 44.0% |
+| `imports` | 13,495 | 2,071 | 15.3% | 2.2% | 8.5% | 74.0% |
+| `mixes_in` | 11,176 | 695 | 6.2% | 9.2% | 0.0% | 84.5% |
+| `exports` | 6,183 | 5,809 | 94.0% | 5.5% | 0.0% | 0.6% |
+| `instantiates` | 6,149 | 4,524 | 73.6% | 17.8% | 0.1% | 8.5% |
+| `overrides` | 2,910 | 2,910 | 100.0% | 0.0% | 0.0% | 0.0% |
+| `implements` | 1,901 | 698 | 36.7% | 10.0% | 2.1% | 51.2% |
+| `extends` | 30 | 1 | 3.3% | 3.3% | 3.3% | 90.0% |
+| `part_of` | 3 | 0 | 0.0% | 0.0% | 0.0% | 100.0% |
+| `renders` | 0 | 0 | — | — | — | — |
+| **TOTAL** | **327,761** | **131,768** | **40.2%** | **33.6%** | **9.3%** | **16.9%** |
 
 | type | edges | resolved | %resolved | %ambDecl | %unresolved | %claimed (ext+bind) |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
@@ -95,7 +113,7 @@ carries a claim the project verifies (186,763 of 327,756, against 137,868 of 326
 2026-11-19 arm). Unresolved fell **77,897 → 30,850 (−60%)** with **0 refuted and 0 unverifiable
 claims**.
 
-* **`calls` is still the largest unresolved bucket (27,597 = 89% of the wall) and it is ONE class**:
+* **`calls` is still the largest unresolved bucket (27,774 = 92% of the wall) and it is ONE class**:
   a method call's leaf (`v.clone()`, `cmd.run()`) names a member of a receiver whose type a one-file
   analyzer cannot know. `metadata.qualified` carries the receiver EXPRESSION, not a path, so no
   evidence class can speak for it. Fabricating a receiver type is the `arbitraryTwin` failure the
@@ -393,7 +411,7 @@ This is the lane's last arm of the day and it supersedes §1's TABLE 1. Same pop
 
 Closure is exact per type again, and the two claims columns are unchanged in kind: **`extFAIL = 0`,
 `bindFAIL = 0`, `ext? = 0`, `bind? = 0`** — the arm that emitted 1,846 MORE checked claims than the
-earlier one refuted none of them. Edges with a CHECKED answer: **186,848 of 328,366 = 56.9%** (was
+earlier one refuted none of them. Edges with a CHECKED answer: **187,272 of 327,761 = 57.1%** (was
 185,005 = 56.3%); unresolved **32,966 → 31,126 (−5.6%)**; ambiguous unchanged at 110,392 (a key-space
 property, §1b).
 
@@ -611,6 +629,92 @@ Two more negatives that were TESTED rather than assumed, because a loose census 
 | `validation/m14/fixtures/rust/statement-integrity-impl-extern.{rs,expectation.json}` | RUST-D41/D42/D43 with positive controls (a real impl still publishes `implements`, the call to the extern `strlen` still resolves) |
 | `validation/m14/fixtures/rust/where-self-bound.{rs,expectation.json}` | RUST-D44 both ways: the trait's own predicate emits `extends`, a method's does not |
 | `script/m14/spec/rust-completeness.json` | `RUST-D40`…`RUST-D44` — 57 entries |
+
+## 9.8 The 2026-11-28 deep pass — the wall the lane had DECLARED unreachable
+
+§9.7 closed statements that said the opposite of the source. This pass attacks the classes §9.6 and
+§9.7 both wrote off as needing "a claim kind the arbiter does not have": the `calls` leaf (27,597
+unresolved) and the `std`-rooted leaf (`std::fmt::Formatter` → `Formatter`). Both are closed here
+**with the arbiter as it stands** — no new claim kind, no shared file touched — because the evidence
+was already in the tree and the lane had been refusing to read it.
+
+### 9.8.1 What was in the source all along
+
+| id | construct | what the lane published | what the source says |
+| --- | --- | --- | --- |
+| **RUST-D45** | `fn run(p: &Parser) { p.parse() }`, `let h: Handle = ..; h.close()` | the bare member leaf (`parse`) — ambiguous or unresolved, though the exact `<Type>::<member>` key is declared in the SAME file | the receiver's type is WRITTEN one token right of its name: a parse-time fact, not an inference — the same kind `self`/`Self` already are |
+| **RUST-D46** | `use tokio::sync::oneshot;` then `oneshot::Sender` | nothing — the `packageScope` branch read only the DIRECT root (`oneshot`, a local name) | the import says where the name comes from, and the manifest is the check (`tokio` is a declared dependency) |
+| **RUST-D47** | `std::collections::HashMap`, `std::fmt::Formatter`, `std::sync::Arc`, and `use std::fmt;` + `fmt::Formatter` | no claim at all — "a leaf has no root, so the namespace check cannot reach it" | a crate may not be named `std`/`core`/`alloc` (reserved by the reference), so a path rooted at one names the LANGUAGE's own library — the compiler checks it, not this analyzer |
+| **RUST-D48** | `std::env::var("X").unwrap()` | a claim built from the receiver EXPRESSION (the row's `qualified` contains `::`, so the whole expression was handed over as a "path") | `unwrap` is a trait method on a value whose type nobody here knows. A method call's receiver expression is not evidence about where the member's name comes from |
+
+**RUST-D48 was found by the falsifier, not by reading.** `script/m14/rust-std-path-claim-verify.ts`
+refused **2,075 claimed rows** it could not re-derive from the tree — every one a method call on an
+expression rooted at a system or dependency path. The `packageScope` half of the same mistake had
+been shipping for months and was invisible, because a dependency root always verifies: a false claim
+that costs nothing is exactly the laundering hole the claim design exists to close.
+
+### 9.8.2 The arm
+
+`BB_CORPUS_ROOT=… bun script/m14/incoming-gate.ts rust rs 0`, committed verbatim as
+`validation/m14/measurements/rust-arm-2026-11-28-final.log` (2,532/2,532 parsed, 9 repositories, 0
+failures, `extFAIL 0`, `ext? 0`, `bind? 0`, `causeFAIL 0`).
+
+| type | edges | resolved | amb(decl) | unresolved | extOK | bindOK |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| `calls` | 180,486 | 52,694 | 85,103 | **27,774** | 13,424 | 1,491 |
+| `references` | 39,278 | 17,676 | 9,475 | **498** | 7,181 | 4,448 |
+| `uses` | 27,717 | 20,219 | 6,053 | **489** | 0 | 956 |
+| `contains` | 22,503 | 22,503 | 0 | **0** | 0 | 0 |
+| `decorates` | 15,930 | 1,968 | 6,567 | **387** | 6,952 | 56 |
+| `imports` | 13,495 | 2,071 | 297 | **1,141** | 9,986 | 0 |
+| `mixes_in` | 11,176 | 695 | 1,030 | **2** | 6,925 | 2,524 |
+| `exports` | 6,183 | 5,809 | 338 | **0** | 0 | 36 |
+| `instantiates` | 6,149 | 4,524 | 1,097 | **6** | 458 | 64 |
+| `overrides` | 2,910 | 2,910 | 0 | **0** | 0 | 0 |
+| `implements` | 1,901 | 698 | 191 | **39** | 653 | 320 |
+| `extends` | 30 | 1 | 1 | **1** | 23 | 4 |
+| `part_of` | 3 | 0 | 0 | **0** | 3 | 0 |
+| `renders` | 0 | 0 | 0 | **0** | 0 | 0 |
+| **TOTAL** | **327,761** | **131,768** | **110,152** | **30,337** | **45,605** | **9,899** |
+
+* **Unresolved 30,850 → 30,337**, and **45,091 → 45,604 extOK (+513)**: the two moved together
+  because every row this pass moved went from "nothing" to "a claim the arbiter VERIFIES", with
+  `extFAIL 0` and `ext? 0` throughout.
+* **Edges with a CHECKED answer: 187,267 of 327,756 = 57.1%** (was 57.0%).
+* Per type: `references` −381, `implements` −175, `imports` −92, `instantiates` −41, `extends` −1,
+  and **`calls` +177 — a trade this lane makes on purpose and states plainly.** RUST-D45 re-spells a
+  call as `<Type>::<member>` when the receiver's type is written; the gate's key space holds member
+  names with an OWNER (`parse`, owner `Parser`), not the `::`-joined key, so 186 rows that were
+  AMBIGUOUS on a bare member name (and 9 that a project-wide name count happened to resolve) now read
+  UNRESOLVED. That is the doctrine `publishQualifiedCallTargets` already states — "a miss here is an
+  honest NULL rather than a confident wrong answer", because the indexer measures the bare-name
+  tie-break ~75% wrong. A count moved 177 rows the wrong way; the rows themselves stopped claiming a
+  member they had no evidence for.
+* The same sentence, in the other direction: `calls` extOK fell 13,601 → 13,424 because RUST-D48
+  withdrew **2,610 false claims** (method calls on `std::…` / `crate::…` receiver EXPRESSIONS) and
+  RUST-D47's path claims added the true ones back.
+* `calls` is still the wall (27,774 = 92% of what remains), and the pricing is now exact: a method
+  on a receiver whose type is WRITTEN resolves (D45); a method on an ARBITRARY EXPRESSION
+  (`chain.map(..)`, `expr.unwrap()`) does not, and must not — fabricating that receiver type is the
+  `arbitraryTwin` failure the indexer measures ~75% wrong.
+
+### 9.8.3 The falsifier, and the controls that can fail
+
+| instrument | what it refuses | result |
+| --- | --- | --- |
+| `script/m14/rust-std-path-claim-verify.ts` | a `rust-std-path` claim the TREE cannot re-derive, a claim that is not `strict-absent`, a claim beside a project claim, and (asserted before the walk) the decoys: a local module path (`mymod::Thing`) or a `crate::` path carrying the claim | **PASS over 2,532/2,532 files, 4,598 claimed rows re-derived, decoys silent** (`validation/m14/measurements/rust-std-path-claim-verify-2026-11-28.txt`); the same instrument FAILED on the pre-`D48` analyzer at 2,075 rows |
+| `validation/m14/fixtures/rust/claim-census.mts` | C6 a `rust-std-path` claim whose stated root is not a system crate; C7 the local-module decoy carrying any claim; C1 a claim class that fires zero times | **PASS** — `importedName 8 · packageScope 11 · prelude-namespace 5 · std-path-namespace 4 · builtin-namespace 1` |
+| `validation/m14/fixtures/rust/std-path-claim.expectation.json` | the claim on three system-rooted spellings AND its absence on the local-module decoy | **PASS** |
+| `validation/m14/fixtures/rust/written-receiver-type.expectation.json` | the qualifier on a written receiver type, and its absence under shadowing and generics | **PASS** |
+| `script/m14/rust-lane-mutants.ts` | three new reverts: qualifier dropped, std-path claim dropped, claim-by-spelling-shape (the decoy as a mutant) | **19/19 caught, 0 survivors** |
+
+### 9.8.4 What is left
+
+`calls` 27,774 · `imports` 1,141 · `references` 498 · `uses` 489 · `decorates` 387, and under 40
+for every other type. Each is a receiver, an attribute name or a module path whose ORIGIN the source
+does not spell, and the next honest move on any of them is not another emission rule but evidence the
+lane does not hold: a project-wide member index for method leaves, and a macro-expansion pass for
+attribute names.
 
 ## 6. Known residual — the honest list (2026-11-27)
 

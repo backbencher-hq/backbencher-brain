@@ -1,0 +1,12 @@
+rust std-path claim verify — 2532 file(s) of 2532, 4598 claimed row(s)
+  rows with a system root and NO claim (first 6):
+    Grace/sdk/generated/matrix/openapi-generator/rust/src/apis/mod.rs:19 uses -> fmt [std]
+    Grace/sdk/generated/matrix/openapi-generator/rust/src/apis/mod.rs:20 uses -> fmt [std]
+    Grace/sdk/generated/matrix/openapi-generator/rust/src/apis/mod.rs:31 uses -> error [std]
+    Grace/sdk/generated/matrix/openapi-generator/rust/src/apis/mod.rs:32 uses -> error [std]
+    Grace/sdk/generated/matrix/openapi-generator/rust/src/apis/mod.rs:20 contains -> fmt [std]
+    Grace/sdk/generated/matrix/openapi-generator/rust/src/apis/mod.rs:20 references -> Result [std]
+  system-rooted rows without a claim: 3485
+
+PASS — every rust-std-path claim re-derived from the tree, the decoys stayed silent, and the claim is strict-absent everywhere.
+EXIT=0

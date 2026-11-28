@@ -1,0 +1,64 @@
+{
+  "fixtureId": "rust/written-receiver-type",
+  "language": "rust",
+  "authoredBeforeAnalyzerRun": true,
+  "rationale": "RUST-D45. `selfReceiverImplType` already publishes `<ImplType>::<member>` for `self.m()` / `Self::m()` because that receiver's type is fixed at PARSE time. A local binding's type can be fixed the same way — the source WRITES it (`fn run(p: &Parser)`, `let h: Handle = ..`) — and nothing else is consulted here: no initializer, no return type, no flow analysis. Where the file DECLARES the exact `<Type>::<member>` key, the call edge is re-spelled onto it (the existing `publishQualifiedCallTargets` test), which is what turns an ambiguous member name into a resolution: `parse`, `close` and `read` are declared on many types in any real project. MEASURED 2026-11-28 over the admitted population: 12,502 receiver calls carry a written annotation, of which the file-declares-the-key test admits the resolution. THE TWO REFUSALS ARE THE FIXTURE'S REASON TO EXIST. (a) A SHADOWED name — `let r = other();` after `r: &Reader` — can hold a different type at the call site, so the map records a CONFLICT and the leaf stands; publishing `Reader::read` there would be a confident wrong answer of exactly the class the indexer measures ~75% wrong. (b) A GENERIC PARAMETER (`t: T`) is not a type: `T::parse` puts a parameter in a name slot, which is the RUST-D41 defect on the binding surface. Both are asserted as forbids, so an implementation that resolves every annotated name fails.",
+  "expectSymbols": [
+    { "name": "Parser", "kind": "struct" },
+    { "name": "parse", "kind": "method" },
+    { "name": "Handle", "kind": "struct" },
+    { "name": "close", "kind": "method" },
+    { "name": "Reader", "kind": "struct" },
+    { "name": "read", "kind": "method" },
+    { "name": "run", "kind": "function" },
+    { "name": "go", "kind": "function" },
+    { "name": "shadow", "kind": "function" },
+    { "name": "generic", "kind": "function" }
+  ],
+  "expectRelationships": [
+    {
+      "comment": "a PARAMETER annotation names the receiver's type and this file declares the member",
+      "type": "calls",
+      "from": "run",
+      "target": "Parser::parse",
+      "meta.qualified": "p.parse"
+    },
+    {
+      "comment": "a `let` annotation does the same for a local binding",
+      "type": "calls",
+      "from": "go",
+      "target": "Handle::close"
+    },
+    {
+      "comment": "control: the shadowed call still publishes its `calls` edge — only the QUALIFIER is withheld",
+      "type": "calls",
+      "from": "shadow",
+      "target": "read"
+    },
+    {
+      "comment": "control: the generic-parameter call still publishes its `calls` edge",
+      "type": "calls",
+      "from": "generic",
+      "target": "parse"
+    }
+  ],
+  "forbidRelationships": [
+    {
+      "comment": "the shadowed binding may hold another type at the call site — no qualifier",
+      "type": "calls",
+      "from": "shadow",
+      "target": "Reader::read"
+    },
+    {
+      "comment": "a generic parameter is not a type — `T::parse` must never be published",
+      "type": "calls",
+      "from": "generic",
+      "target": "T::parse"
+    },
+    {
+      "comment": "and a target the file does NOT declare must never be re-spelled onto a key it does not publish",
+      "type": "calls",
+      "target": "Vec::parse"
+    }
+  ]
+}

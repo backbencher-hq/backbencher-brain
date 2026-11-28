@@ -1,0 +1,18 @@
+population: 2532 admitted .rs files under /home/ishaq2321/bb_tests/repositories · sample 2532 (stride 1)
+[INFO] [21:16:35] [ast-engine] tree-sitter core initialized {"wasmFile":"/tmp/bb-ts-core.wasm"}
+[INFO] [21:16:35] [ast-engine] language grammar allocated {"language":"rust"}
+[INFO] [21:16:35] [ast-engine] language parser loaded {"language":"rust","wasmPath":"/tmp/bb-wasm_tree-sitter-rust_tree-sitter-rust.wasm_764062_xy72x4ooj"}
+[INFO] [21:17:00] [ast-engine] language parser loaded {"language":"rust","wasmPath":"/tmp/bb-wasm_tree-sitter-rust_tree-sitter-rust.wasm_764062_xyi5gn940"}
+[INFO] [21:17:54] [ast-engine] language parser loaded {"language":"rust","wasmPath":"/tmp/bb-wasm_tree-sitter-rust_tree-sitter-rust.wasm_764062_xz776cx2w"}
+[INFO] [21:19:18] [ast-engine] language parser loaded {"language":"rust","wasmPath":"/tmp/bb-wasm_tree-sitter-rust_tree-sitter-rust.wasm_764062_y09ueumd9"}
+[INFO] [21:19:26] [ast-engine] language parser loaded {"language":"rust","wasmPath":"/tmp/bb-wasm_tree-sitter-rust_tree-sitter-rust.wasm_764062_y0da4dzj3"}
+[INFO] [21:19:32] [ast-engine] language parser loaded {"language":"rust","wasmPath":"/tmp/bb-wasm_tree-sitter-rust_tree-sitter-rust.wasm_764062_y0g3nmsr1"}
+[INFO] [21:19:40] [ast-engine] language parser loaded {"language":"rust","wasmPath":"/tmp/bb-wasm_tree-sitter-rust_tree-sitter-rust.wasm_764062_y0jsghl0v"}
+[INFO] [21:20:36] [ast-engine] language parser loaded {"language":"rust","wasmPath":"/tmp/bb-wasm_tree-sitter-rust_tree-sitter-rust.wasm_764062_y19ed3xge"}
+[INFO] [21:21:25] [ast-engine] language parser loaded {"language":"rust","wasmPath":"/tmp/bb-wasm_tree-sitter-rust_tree-sitter-rust.wasm_764062_y1vwnji0a"}
+[INFO] [21:22:27] [ast-engine] language parser loaded {"language":"rust","wasmPath":"/tmp/bb-wasm_tree-sitter-rust_tree-sitter-rust.wasm_764062_y2or7w6ln"}
+[INFO] [21:24:19] [ast-engine] language parser loaded {"language":"rust","wasmPath":"/tmp/bb-wasm_tree-sitter-rust_tree-sitter-rust.wasm_764062_y4489c7gi"}
+files 2532 · file-module rows 1885 · generic-bound rows 798
+
+PASS — the analyzer and the lane-owned oracle agree row for row, on both sites, over the declared sample.
+EXIT=0

@@ -241,6 +241,59 @@ const MUTANTS: { id: string; defectClass: string; description: string; transform
       relationships: (r.relationships ?? []).filter(x => !(x.type === "extends" && (x.metadata as any)?.whereSupertrait === true)),
     }),
   },
+  {
+    id: "rust/written-receiver-qualifier-dropped",
+    defectClass: "relationship-loss",
+    description:
+      "RUST-D45 revert: re-spells every qualified call target back to its bare leaf, which is the pre-fix state for a receiver whose type the SOURCE writes (`fn run(p: &Parser) { p.parse() }` -> target `parse`). Caught by rust/written-receiver-type, whose two expectation rows are exactly that shape: a member name is not identifying, and `parse`/`close`/`read` are declared on many types in any real project.",
+    transform: r => ({
+      ...r,
+      relationships: (r.relationships ?? []).map((x: any) => {
+        if (x.type !== "calls") return x
+        const q = String((x.metadata as any)?.qualified ?? "")
+        return /^[A-Za-z_][A-Za-z0-9_]*\.[A-Za-z_][A-Za-z0-9_]*$/.test(q) ? { ...x, target: String(x.target).split("::").pop() } : x
+      }),
+    }),
+  },
+  {
+    id: "rust/std-path-claim-dropped",
+    defectClass: "claim-loss",
+    description:
+      "RUST-D47 revert: removes the `rust-std-path` claim (and its written-root evidence) from every row, which is the pre-fix state — `std::collections::HashMap` published `references -> HashMap` with no claim at all (274 measured rows). Caught by rust/std-path-claim's three expectation rows AND by the claim census, whose C1 fails when a claim class fires zero times.",
+    transform: r => ({
+      ...r,
+      relationships: (r.relationships ?? []).map((x: any) => {
+        const md: any = { ...((x.metadata as any) ?? {}) }
+        if (md.languageClaimSet === "rust-std-path") {
+          delete md.languageNamespace
+          delete md.languageNamespacePolicy
+          delete md.languageClaimSet
+          delete md.languageNamespaceWrittenRoot
+        }
+        return { ...x, metadata: md }
+      }),
+    }),
+  },
+  {
+    id: "rust/claim-by-spelling-shape",
+    defectClass: "fabricated-claim",
+    description:
+      "RUST-D47's DECOY, stated as a mutant: claims every unclaimed `references` row as a system-namespace row, i.e. treats 'this name has no declaration here' as 'this name is the language's'. That is the laundering hole the claim exists inside of — the claim is only honest because the SOURCE SPELLED the system root. Caught twice: rust/std-path-claim's forbid row (the local module `mymod::Thing` must never be claimed) and the claim census's C7 control.",
+    transform: r => ({
+      ...r,
+      relationships: (r.relationships ?? []).map((x: any) => {
+        if (x.type !== "references") return x
+        const md: any = { ...((x.metadata as any) ?? {}) }
+        if (!md.languageClaimSet && !md.packageScope && !md.importedName && !md.projectFile) {
+          md.languageNamespace = [String(x.target), "std", "core", "alloc"]
+          md.languageNamespacePolicy = "strict-absent"
+          md.languageClaimSet = "rust-std-path"
+          md.languageNamespaceWrittenRoot = "std"
+        }
+        return { ...x, metadata: md }
+      }),
+    }),
+  },
 ]
 
 /** The parameter names that DECLARE inside the fn-pointer type aliases of

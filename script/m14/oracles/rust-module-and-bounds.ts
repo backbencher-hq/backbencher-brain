@@ -90,13 +90,39 @@ function implTypeLeaf(typeNode: any): string | null {
 function enclosingSourceName(node: any): string | null {
   for (let p = node.parent; p; p = p.parent) {
     if (!OWNER_ITEM_TYPES.has(String(p.type))) continue
-    if (String(p.type) === "impl_item") return implTypeLeaf(p.childForFieldName?.("type"))
+    if (String(p.type) === "impl_item") {
+      const leaf = implTypeLeaf(p.childForFieldName?.("type"))
+      // A BLANKET IMPL NAMES NO TYPE OF THIS FILE (2026-11-28): when the implemented type is one of
+      // the block's own parameters (`impl<P: Bound> Trait for P`) the parameter may not occupy a
+      // source slot, and the analyzer writes the bound from the family's synthetic CONTAINER
+      // (`anonymous_impl`) instead. The oracle derives the same identity so the two sides stay
+      // comparable row for row.
+      if (leaf === null) return "anonymous_impl"
+      if (implParameterNames(p).has(leaf)) return "anonymous_impl"
+      return leaf
+    }
     const nm = p.childForFieldName?.("name")
     return nm && String(nm.text).length > 0 ? String(nm.text) : null
   }
   return null
 }
 
+/** The generic PARAMETER names an impl block binds. */
+function implParameterNames(implNode: any): Set<string> {
+  const out = new Set<string>()
+  const tp = implNode.childForFieldName?.("type_parameters")
+  if (!tp) return out
+  const stack: any[] = [tp]
+  while (stack.length > 0) {
+    const n = stack.pop()
+    if (String(n.type) === "type_parameter" || String(n.type) === "const_parameter") {
+      const id = n.namedChild(0)
+      if (id) out.add(String(id.text))
+    }
+    for (const c of namedChildren(n)) stack.push(c)
+  }
+  return out
+}
 /** The parameter NAMES an item declares — never the names inside its bounds. */
 function parameterNamesOf(item: any): Set<string> {
   const out = new Set<string>()
