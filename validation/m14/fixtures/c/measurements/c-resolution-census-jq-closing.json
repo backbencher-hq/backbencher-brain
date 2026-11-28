@@ -6,15 +6,15 @@
   {
    "repo": "jq",
    "keyFiles": 77,
-   "keyNames": 2690,
+   "keyNames": 2693,
    "edgeFiles": 45,
    "perType": {
     "calls": {
      "edges": 9145,
-     "resolved": 4188,
+     "resolved": 4204,
      "collRes": 1180,
      "ambiguous": 3815,
-     "unresolved": 148,
+     "unresolved": 132,
      "extOK": 984,
      "extFAIL": 10,
      "path": 0,
@@ -138,9 +138,9 @@
      "ambMixedKind": 0
     },
     "overrides": {
-     "edges": 28,
-     "resolved": 28,
-     "collRes": 17,
+     "edges": 29,
+     "resolved": 29,
+     "collRes": 18,
      "ambiguous": 0,
      "unresolved": 0,
      "extOK": 0,
@@ -235,11 +235,11 @@
     }
    },
    "totals": {
-    "edges": 14447,
-    "resolved": 8593,
-    "collRes": 2053,
+    "edges": 14448,
+    "resolved": 8610,
+    "collRes": 2054,
     "ambiguous": 4219,
-    "unresolved": 245,
+    "unresolved": 229,
     "extOK": 1033,
     "extFAIL": 10,
     "path": 347,
@@ -252,7 +252,6 @@
    },
    "residual": {
     "calls": {
-     "FAIL": 16,
      "strdup": 13,
      "isnan": 7,
      "fileno": 7,
@@ -291,7 +290,8 @@
      "strftime_z": 1,
      "tzfree": 1,
      "unsetenv": 1,
-     "gettimeofday": 1
+     "gettimeofday": 1,
+     "pthread_create": 1
     },
     "references": {
      "opcode": 10,

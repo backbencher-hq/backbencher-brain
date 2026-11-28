@@ -6,15 +6,15 @@
   {
    "repo": "sqlite",
    "keyFiles": 357,
-   "keyNames": 19324,
+   "keyNames": 19329,
    "edgeFiles": 120,
    "perType": {
     "calls": {
      "edges": 27293,
-     "resolved": 13905,
+     "resolved": 13907,
      "collRes": 2186,
      "ambiguous": 7672,
-     "unresolved": 1627,
+     "unresolved": 1625,
      "extOK": 4069,
      "extFAIL": 20,
      "path": 0,
@@ -26,9 +26,9 @@
      "ambMixedKind": 6491
     },
     "uses": {
-     "edges": 18482,
-     "resolved": 16776,
-     "collRes": 7717,
+     "edges": 18484,
+     "resolved": 16778,
+     "collRes": 7726,
      "ambiguous": 1390,
      "unresolved": 316,
      "extOK": 0,
@@ -76,7 +76,7 @@
     "references": {
      "edges": 10885,
      "resolved": 7270,
-     "collRes": 831,
+     "collRes": 832,
      "ambiguous": 1922,
      "unresolved": 1563,
      "extOK": 130,
@@ -138,9 +138,9 @@
      "ambMixedKind": 0
     },
     "overrides": {
-     "edges": 59,
-     "resolved": 59,
-     "collRes": 47,
+     "edges": 60,
+     "resolved": 60,
+     "collRes": 48,
      "ambiguous": 0,
      "unresolved": 0,
      "extOK": 0,
@@ -235,11 +235,11 @@
     }
    },
    "totals": {
-    "edges": 60578,
-    "resolved": 41250,
-    "collRes": 12469,
+    "edges": 60581,
+    "resolved": 41255,
+    "collRes": 12480,
     "ambiguous": 10984,
-    "unresolved": 3506,
+    "unresolved": 3504,
     "extOK": 4199,
     "extFAIL": 20,
     "path": 619,
