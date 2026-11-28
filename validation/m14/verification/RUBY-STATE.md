@@ -132,9 +132,9 @@ statement is "order 20-75 ms/file on this box", and both runs are on the record.
 
 | class | rows | why it is not a lane emission |
 | --- | --- | --- |
-| `calls` | 18,706 | the variable/ivar/chain receivers called on a receiver whose type the source never writes which name no type at all (27,799 sites measured). The test-DSL vocabulary is claimed now (RUBY-D20); what remains needs the receiver's TYPE, which the source never writes — a gem/framework member index is the store-side instrument, and it is a STORE decision. |
+| `calls` | 18,984 | the receiver names no type: a call CHAIN (`expect(x).to be(1)`, `Foo.bar.baz`), an instance variable or variable whose assignment the file does not prove, or a bare name whose only declaration is in another file. The test-DSL vocabulary is claimed (RUBY-D20) and the single-assignment variable receivers are proved (RUBY-D21); what remains needs either the receiver's TYPE — which the source never writes — or a gem/framework MEMBER INDEX, which is the store-side instrument and therefore a STORE decision. |
 | `overrides` | 60 | the last rows are the leaf-collapse self-collision reopen (`class Rake::TestCase < Test::Unit::TestCase`), where "beyond this run's reach" would be the WRONG statement — the run does reach that spelling; it is the class itself. 1,409 rows now declare their cause and 425 carry the language citation. |
 | `uses` | 786 | read-only instance variables (a framework DSL sets them): the USE is a fact, the DECLARATION is not — publishing a symbol at a read site would put a declaration where the source has none. |
 | `extends` | 156 + 386 amb | a base outside the corpus, and a leaf shared by several namespaces that the file does not declare itself (the `amb` class is the corpus's own key-space property). |
 | `imports` / `references` | 147 each | a path that names no admitted file (`spec_helper` in a repository whose 191 tracked-but-absent files include it, or a file over the 1 MB admission cap), plus the gems — which no citation may excuse. |
-| `ambiguous` | 17,461 | 1,149 `.rb` over 14 repositories: `initialize`/`call`/`handle` are declared in dozens of classes each. |
+| `ambiguous` | 17,340 | 1,149 `.rb` over 14 repositories: `initialize`/`call`/`handle` are declared in dozens of classes each. |
