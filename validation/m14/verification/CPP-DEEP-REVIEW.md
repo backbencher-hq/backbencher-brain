@@ -202,7 +202,31 @@ table came out byte-identical, because an index over a stride is incomplete and 
 index-gated arms fail closed by design (measured: `--index` at 60 files == the index-less arm, both
 `calls 10,781 / 1,828 resolved / 8,663 unresolved`).
 
-### F2 — RE-SCOPED: it is the SHARED gate's gap, and the evidence is the C lane
+### F2 — FIXED LANE-SIDE: include claims (file + external), with a red-proven control
+
+The gate's declaration key space has no entry for a FILE, so an include target could never be
+answered. `src/ast/file-claim.ts` already ships the two claims built for exactly this, and the lane
+now states them, each only where it can be CONFIRMED:
+
+| written form | file on disk | claim | arbiter's verdict |
+| --- | --- | --- | --- |
+| quoted `"inc/present.h"` | yes | `importProjectFile: ["inc/present.h"]` | verified against the run's file list |
+| angle `<inc/present.h>` | yes | `importProjectFile` (same) | verified — the FORM says where the compiler looks first, not where the file lives |
+| angle `<external/absent.h>` | no | `sourcePathClaim: ["external/absent.h"]` | verified external; REFUTED if a run admits that path |
+| quoted `"system_like.h"` | no | **no claim** | stays unresolved: a system header written in quotes and a missing part are indistinguishable from this file |
+
+MEASURED on a 60-file stride (`incoming-gate.ts cpp … 60`): `imports` **unresolved 106 → 0**
+(105 external + 1 file claim), `part_of` 321 → **302** with **19 file claims**, `TOTAL` unresolved
+11,624 → 11,375, `extFAIL 0`. Two emission bugs were caught by a two-include probe
+(`/tmp/incclaim.ts`) before the stride: the file claim had been written in the quoted-only spread (so
+`imports` never carried it), and `sourcePathClaim` was emitted as a STRING where the rule reads an
+ARRAY — a claim the arbiter silently ignored.
+
+Control: `script/m14/cpp-include-claim-verify.ts`, **6 assertions**, both polarities plus the
+"claims never displace rows" invariance, and a recorded RED PROOF (removing the external claim fails
+`absent-angle-external-claimed`).
+
+### F2 — the shared half: still the gate's gap, and the evidence is the C lane
 Measured, same instrument, same box: `incoming-gate.ts c c,h 60` reads `part_of 3/101 resolved`,
 `imports 1/122` — the C lane's include rows fail the same way, because the gate's declaration key
 space has no MODULE symbol for a header. On the C++ side a 222-file draw shows **1,047 of 1,223**
