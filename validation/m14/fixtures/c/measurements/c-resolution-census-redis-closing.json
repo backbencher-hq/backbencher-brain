@@ -6,7 +6,7 @@
   {
    "repo": "redis",
    "keyFiles": 788,
-   "keyNames": 22435,
+   "keyNames": 22440,
    "edgeFiles": 120,
    "perType": {
     "calls": {
@@ -27,10 +27,10 @@
     },
     "uses": {
      "edges": 4669,
-     "resolved": 3004,
+     "resolved": 3002,
      "collRes": 703,
-     "ambiguous": 1604,
-     "unresolved": 61,
+     "ambiguous": 1608,
+     "unresolved": 59,
      "extOK": 0,
      "extFAIL": 0,
      "path": 0,
@@ -38,7 +38,7 @@
      "pathExternal": 0,
      "pathUnresolved": 0,
      "cause": 0,
-     "ambSameKind": 1332,
+     "ambSameKind": 1336,
      "ambMixedKind": 272
     },
     "contains": {
@@ -236,10 +236,10 @@
    },
    "totals": {
     "edges": 21872,
-    "resolved": 14542,
+    "resolved": 14540,
     "collRes": 1864,
-    "ambiguous": 3823,
-    "unresolved": 1297,
+    "ambiguous": 3827,
+    "unresolved": 1295,
     "extOK": 1618,
     "extFAIL": 3,
     "path": 589,
@@ -247,7 +247,7 @@
     "pathExternal": 117,
     "pathUnresolved": 1,
     "cause": 0,
-    "ambSameKind": 3394,
+    "ambSameKind": 3398,
     "ambMixedKind": 429
    },
    "residual": {
@@ -300,7 +300,6 @@
      "group_offset": 3,
      "dwHighDateTime": 2,
      "dwLowDateTime": 2,
-     "postponed_next": 2,
      "ai_family": 1,
      "ai_socktype": 1,
      "ai_next": 1,
@@ -486,7 +485,7 @@
    },
    "ambKindSets": {
     "function": 1624,
-    "property": 1353,
+    "property": 1357,
     "macro": 250,
     "property/variable": 146,
     "type": 136,
