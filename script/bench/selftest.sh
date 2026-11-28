@@ -448,6 +448,38 @@ elif [ "$GOLDEN_OK" -eq 0 ]; then
 fi
 
 # ─────────────────────────────────────────────────────────────────────────────
+head "10x. golden — a busy box must not read as a broken task"
+
+# MEASURED, on this shared checkout with eight concurrent agents. t1-rewind-48586f4 failed the
+# golden gate TWICE in a row, and then passed on an isolated run with all 267 tests green and the
+# required test explicitly "ok 77". p-queue's suite is load-sensitive ("intervalCap should be
+# respected with high concurrency" is in the corpus's own flaky list for exactly this reason).
+#
+# A retry-once design cannot distinguish "broken task" from "busy box" when both attempts land in
+# the same load spike -- they agree about the LOAD, not about the task. And a gate that goes red
+# for a reason that is not the harness's fault teaches the reader to ignore red, which is worse
+# than having no gate.
+#
+# So the golden check must make THREE attempts with a PAUSE between them. This asserts both,
+# because the attempt count without the pause still samples one contiguous period.
+cat > "$WORK/gc.ts" <<'TS'
+import { readFileSync } from "node:fs"
+const src = readFileSync(process.argv[2], "utf8")
+const i = src.indexOf("const firstReason = g.reason")
+if (i < 0) { console.log("MISSING"); process.exit(0) }
+const w = src.slice(i, i + 900)
+const threeAttempts = /\[5_000, 20_000\]/.test(w) || /attempts\s*<\s*3/.test(w)
+const hasPause = /setTimeout/.test(w)
+console.log(threeAttempts && hasPause ? "OK" : "BAD")
+TS
+GC_CHECK=$($TSX "$WORK/gc.ts" "$ROOT/script/bench/check-golden.ts" 2>/dev/null | tail -1)
+case "$GC_CHECK" in
+  OK) ok "a golden failure is retried with a pause, so load cannot read as a broken task" ;;
+  MISSING) bad "the golden retry disappeared" ;;
+  *) bad "the golden check retries once without a pause — a load spike defeats it -> '$GC_CHECK'" ;;
+esac
+
+# ─────────────────────────────────────────────────────────────────────────────
 head "10w. corpus — a saturated task may not be used to compare arms"
 
 # MEASURED, and it cost two wrong conclusions. 79% of the graded cells in the execa corpus were

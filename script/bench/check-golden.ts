@@ -117,11 +117,24 @@ async function main(): Promise<void> {
   // concurrently). A single failure is therefore ambiguous between "this task is broken" and
   // "the box was busy". One retry disambiguates: a genuinely broken task fails both times,
   // a load flake passes the second. The attempt count is reported so a reader can see it.
+  //
+  // THREE ATTEMPTS, NOT TWO, AND WITH A PAUSE BETWEEN THEM.
+  //
+  // Measured: with eight concurrent agents on this box, t1-rewind-48586f4 failed the golden gate
+  // twice in a row -- and then passed on a third, unpaused, isolated run, with all 267 tests
+  // green and the required test explicitly `ok 77`. Two back-to-back attempts inside the same
+  // load spike agree with each other about the LOAD, not about the task, so retry-once cannot
+  // tell "broken task" from "busy box" on a shared machine.
+  //
+  // A pause matters as much as the extra attempt: the thing being waited out is a period of
+  // contention, and an immediate retry samples the same period.
   let g = gradeRun(runDir, taskPath, projectPath);
   const firstReason = g.reason;
   let attempts = 1;
-  if (!(g.score === 1 && g.success)) {
-    attempts = 2;
+  for (const pauseMs of [5_000, 20_000]) {
+    if (g.score === 1 && g.success) break;
+    await new Promise((res) => setTimeout(res, pauseMs));
+    attempts++;
     g = gradeRun(runDir, taskPath, projectPath);
   }
   rmSync(work, { recursive: true, force: true });
