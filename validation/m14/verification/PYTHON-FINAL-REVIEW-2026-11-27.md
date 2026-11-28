@@ -271,6 +271,33 @@ Two things in that reading are worth naming rather than leaving to a future read
   fail-closed. The dotted-decorator claim can only move rows on the indexed arm; §3.7 prices the
   sample, and §10 keeps the real number open.
 
+### 3.9 The `contains` residual: 53 → 0, and the widening that was refused
+
+`contains` for a member whose name is a RESERVED endpoint is spelled `Owner.member` (PY-23's fix for a
+member literally named `unknown` colliding with the indexer's synthetic-scope list) — and no symbol was
+ever published under that path, so 53 rows named a declaration that did not exist anywhere. A corpus
+walk confirmed the target was right: 52 such targets, **52 of 52** with a member symbol in their own
+file. Python was the only analyzer here with the qualified TARGET and no qualified IDENTITY.
+
+The first fix published `qualifiedName` for EVERY member. It closed the 53 rows and moved `decorates`
+**1,468 → 1,599** resolved: 27 real (`@_DirectCall.mark` on a module-level instance of a class that
+declares `mark`), the rest rows whose dotted target happens to equal a `Class.member` key in ANOTHER
+file (`@register.init` against a class named `register` declaring `init`). That is a name-model
+coincidence, not a resolution, so the widening was **refused on its own measurement** and the rule
+narrowed to the members whose target the analyzer already spells qualified.
+
+Final whole-population reading with the narrowed rule (`python-gate-contains-fix-2026-11-27.log`):
+
+```
+contains   135,658 edges   resolved 135,605 -> 135,658   unresolved 53 -> 0
+TOTAL                      resolved 578,024 -> 578,077   unresolved 208,627 -> 208,574
+collRes 95,585 -> 95,606   (21 of the 53 landed where the qualified key has >1 declaration)
+every other label byte-identical · extOK 131,318 · ext? 28,749 · extFAIL 0
+```
+
+Probe `member-qualified-identity.mts`, **7 checks**, proved fail-able. Mutants on the same tree: 75
+caught / 0 survived / 0 not applied.
+
 ## 4. The independent differential is clean on all eleven types
 
 `script/m14/oracles/python-truth-diff.ts` derives every label from the tree without importing the

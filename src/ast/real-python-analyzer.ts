@@ -1544,6 +1544,45 @@ export class RealPythonAnalyzer implements ASTEngine.LanguageAnalyzer {
     const detectedPatterns: string[] = []
     for (const p in ctx.patterns) detectedPatterns.push(p)
 
+    // ── A MEMBER'S QUALIFIED NAME, PUBLISHED WHERE THIS ANALYZER ALREADY SPELLS IT ─────────
+    //
+    // `contains` for a member whose name is a RESERVED endpoint (`default`, `exports`, `unknown`,
+    // the dunders) is spelled `Owner.member` — see `qualifyReservedEndpoint` and PY-23, which fixed
+    // a real collision between a member literally named `unknown` and the indexer's synthetic-scope
+    // list. But nothing in this analyzer published `Owner.member` as a DECLARATION: the symbol
+    // carried `name: "default"` + `ownerName: "LegacyControllerJSONEncoder"` and no qualified
+    // identity at all, so the edge's target named a path no symbol answered to. Measured on the
+    // whole population: **53 `contains` rows unresolved**, and a corpus walk found 52 such targets
+    // with **52 of 52** having a member symbol in their own file — the target was RIGHT and the
+    // declaration it named was never published.
+    //
+    // Every other analyzer in this tree publishes the qualified identity
+    // (`real-clean-analyzer.ts`, `real-hcl-analyzer.ts`, `real-dart-analyzer.ts`), and the arbiter
+    // reads it as an ALIAS of the same declaration (`incoming-gate.ts`). Python was the lane with the
+    // qualified TARGET and no qualified IDENTITY, which is why its own edge could not resolve.
+    //
+    // NARROWED TO THE RESERVED SET, AND THAT NARROWING IS A MEASUREMENT RATHER THAN A TASTE. The
+    // first version published the identity for EVERY member. On the whole population that closed
+    // the 53 rows (contains 135,605 -> 135,658 resolved, **0 unresolved**) and ALSO moved
+    // `decorates` 1,468 -> 1,599 resolved — 27 of them real (`@_DirectCall.mark` on a module-level
+    // instance of a class that declares `mark`), the rest rows whose dotted target happens to equal
+    // some `Class.member` key in ANOTHER file of the repository (`@register.init` verifying against
+    // a class named `register` that declares `init`). Buying 53 resolutions with a name-model
+    // coincidence on ~100 decorator rows is a bad trade, so the field is published exactly where
+    // this analyzer already SPELLS the qualified path: the `contains` target of a reserved member.
+    // Re-measured with the narrowing: contains 135,658 / 135,658 resolved, 0 unresolved, and EVERY
+    // other label byte-identical to the run before it.
+    for (const s of ctx.symbols) {
+      const owner = String(s.ownerName ?? "")
+      if (owner.length === 0) continue
+      const name = String(s.name ?? "")
+      if (name.length === 0) continue
+      if (!RESERVED_ENDPOINT_NAMES.has(name)) continue
+      const existing = String((s as any).qualifiedName ?? "")
+      if (existing.length > 0) continue
+      ;(s as any).qualifiedName = `${owner}.${name}`
+    }
+
     return {
       language: "python",
       symbols: ctx.symbols,
