@@ -10672,6 +10672,100 @@ export const MUTANTS: Mutant[] = [
     transform: r => ({ ...r, relationships: (r.relationships ?? []).filter((x: any) => !((x.metadata ?? {}).isCascade && x.type === "calls" && x.source === "make" && String(x.target) === "Sink.transform")) }),
   },
   {
+    id: "dart/method-param-receiver-untyped",
+    language: "dart",
+    defectClass: "relationship-loss",
+    description: "reverts METHOD-parameter typing: the receiver type written in a method signature (`void run(Api api)`) is read and qualifies `api.load()`; the pre-fix state left every method parameter untyped while top-level function parameters were typed",
+    transform: r => ({
+      ...r,
+      relationships: (r.relationships ?? []).map((x: any) =>
+        (x.type === "calls" && (x.metadata ?? {}).ownerEvidence === "param" && String(x.target) === "Api.load")
+          ? { ...x, target: "load", metadata: { ...(x.metadata ?? {}), qualifier: undefined, receiverCause: "receiverTypeUnknown" } }
+          : x,
+      ),
+    }),
+  },
+  {
+    id: "dart/null-assertion-receiver-untyped",
+    language: "dart",
+    defectClass: "relationship-loss",
+    description: "reverts NULL-ASSERTION transparency: `api!.load()` keeps the receiver's declared type; the pre-fix state took the `!` selector as the receiver and published a bare leaf",
+    transform: r => ({
+      ...r,
+      relationships: (r.relationships ?? []).map((x: any) =>
+        (x.type === "calls" && String(x.target) === "Api.load" && (x.metadata ?? {}).ownerEvidence === "param" && x.source === "assertParam")
+          ? { ...x, target: "load", metadata: { ...(x.metadata ?? {}), qualifier: undefined, receiverCause: "receiverUnnamed" } }
+          : x,
+      ),
+    }),
+  },
+  {
+    id: "dart/generic-bound-receiver-dropped",
+    language: "dart",
+    defectClass: "relationship-loss",
+    description: "reverts TYPE-PARAMETER BOUND resolution: `T extends Api` types the receiver as Api; the pre-fix state published `T.load` with the bound unread",
+    transform: r => ({
+      ...r,
+      relationships: (r.relationships ?? []).map((x: any) =>
+        (x.type === "calls" && String(x.target) === "Api.load" && x.source === "genericBound")
+          ? { ...x, target: "T.load", metadata: { ...(x.metadata ?? {}), qualifier: "chain", baseBeyondRunScope: "T" } }
+          : x,
+      ),
+    }),
+  },
+  {
+    id: "dart/mixin-on-resolution-dropped",
+    language: "dart",
+    defectClass: "relationship-loss",
+    description: "reverts the MIXIN `on` resolution bound: a member read inside `mixin M on Api` is `Api.load`; the pre-fix state published a bare leaf with receiverMemberOutsideRun",
+    transform: r => ({
+      ...r,
+      relationships: (r.relationships ?? []).map((x: any) =>
+        (x.type === "calls" && String(x.target) === "Api.load" && x.source === "run" && (x.metadata ?? {}).qualifier === "inherited")
+          ? { ...x, target: "load", metadata: { ...(x.metadata ?? {}), qualifier: undefined, receiverCause: "receiverMemberOutsideRun" } }
+          : x,
+      ),
+    }),
+  },
+  {
+    id: "dart/super-parameter-construction-dropped",
+    language: "dart",
+    defectClass: "relationship-loss",
+    description: "reverts SUPER-PARAMETER construction: `Child(super.x)` constructs Base implicitly; the pre-fix state published no instantiates row for that spelling",
+    transform: r => ({
+      ...r,
+      relationships: (r.relationships ?? []).filter((x: any) => !(x.metadata ?? {}).isSuperParameter),
+    }),
+  },
+  {
+    id: "dart/extension-this-receiver-dropped",
+    language: "dart",
+    defectClass: "relationship-loss",
+    description: "reverts EXTENSION/MIXIN `this` resolution: inside `extension X on A`, `this.run()` is `A.run`; the pre-fix state published a bare `run` even though the on type is named in the clause",
+    transform: r => ({
+      ...r,
+      relationships: (r.relationships ?? []).map((x: any) =>
+        (x.type === "calls" && String(x.target) === "A.run" && x.source === "go")
+          ? { ...x, target: "run", metadata: { ...(x.metadata ?? {}), qualifier: undefined, inheritedFrom: undefined } }
+          : x,
+      ),
+    }),
+  },
+  {
+    id: "dart/switch-case-binding-spelling-dropped",
+    language: "dart",
+    defectClass: "relationship-loss",
+    description: "reverts the inline switch/if-case scope trigger: a pattern binding's read is the family's binding spelling (`inlineCase\0a`); the pre-fix state published the bare name `a` because an inline case body is not a `block`",
+    transform: r => ({
+      ...r,
+      relationships: (r.relationships ?? []).map((x: any) =>
+        (x.type === "uses" && String(x.target) === "inlineCase\u0000a")
+          ? { ...x, target: "a", metadata: { ...(x.metadata ?? {}), isLocalRead: undefined, localBinding: undefined } }
+          : x,
+      ),
+    }),
+  },
+  {
     id: "dart/super-member-read-dropped",
     language: "dart",
     defectClass: "relationship-loss",
