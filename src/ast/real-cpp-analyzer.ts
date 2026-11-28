@@ -40,6 +40,52 @@ const CPP_CITATION_STDLIB_ROOTS: ReadonlySet<string> = new Set([
   "copy", "fill", "count", "abs", "fabs", "sqrt", "pow", "floor", "ceil", "round", "log", "exp",
 ])
 
+/**
+ * THE ISO C LIBRARY VOCABULARY — the SAME COMMITTED LIST the C lane cites (`iso-c-stdlib` in
+ * `script/m14/citations.ts`), and the reason C++ needs its own claim for it.
+ *
+ * C++ SOURCE DOES NOT QUALIFY THE C LIBRARY. `memcpy`, `malloc`, `free`, `assert`, `strlen` are called
+ * unqualified in real C++ (they are in scope through the C headers and `::` is usually omitted), so the
+ * `std`-rooted claim below cannot reach them by construction — its contract is “the source spelling's
+ * ROOT must be `std`”. Measured on a 333-file stride through the production analyzer: of 42,923
+ * `calls`, **510 name an ISO C library symbol** (`memcpy` 133 · `assert` 126 · `strlen` 49 · `free` 38 ·
+ * `memset` 35 · `memcmp` 22 · `strcmp` 19 · `memmove` 13 · `va_end` 10 · `malloc` 6), i.e. ~1.2% of
+ * calls — and every one of them was counted UNRESOLVED while the C lane claims the identical rows as
+ * `extOK` with the identical vocabulary.
+ *
+ * CONTRACT, unchanged from the C lane: cite ONLY a listed symbol, cite EXACTLY it (a single-element
+ * `languageNamespace`), and only for an UNQUALIFIED spelling (`foo::malloc` names someone else's
+ * function, not the C library's). `strict-absent` keeps the name model's answer wherever the run
+ * declares the name itself — a project that defines `free` wins, the discipline that stopped the
+ * `std::move` claim displacing duckdb's own `move`.
+ */
+const CPP_CITATION_ISO_C_ROOTS: ReadonlySet<string> = new Set([
+  "printf", "fprintf", "sprintf", "snprintf", "vprintf", "puts", "putchar", "fputs", "fputc",
+  "getchar", "fgets", "fread", "fwrite", "fopen", "fclose", "fflush", "fseek", "ftell",
+  "fgetc", "scanf", "sscanf", "malloc", "calloc", "realloc", "free", "exit", "abort",
+  "atexit", "getenv", "setenv", "system", "strlen", "strcmp", "strncmp", "strcpy", "strncpy",
+  "strcat", "strncat", "strchr", "strrchr", "strstr", "strdup", "memcpy", "memmove", "memset",
+  "memcmp", "memchr", "atoi", "atol", "atoll", "strtol", "strtoul", "strtoll", "strtod",
+  "strtof", "abs", "labs", "qsort", "bsearch", "pow", "sqrt", "fabs", "floor",
+  "ceil", "round", "trunc", "fmod", "sin", "cos", "tan", "log", "log10",
+  "exp", "ldiv", "div", "assert", "errno", "FILE", "NULL", "size_t", "ssize_t",
+  "ptrdiff_t", "int8_t", "int16_t", "int32_t", "int64_t", "uint8_t", "uint16_t", "uint32_t", "uint64_t",
+  "intptr_t", "uintptr_t", "stdin", "stdout", "stderr", "va_list", "va_start", "va_end", "va_arg",
+  "offsetof", "bool", "true", "false", "stdbool", "intmax_t", "uintmax_t", "wchar_t", "char16_t",
+  "char32_t", "time_t", "clock_t", "div_t", "ldiv_t",
+])
+
+/** A BARE (unqualified) spelling of a committed ISO C library name, or {}. */
+function cppIsoCLibraryCite(qualified: string, leaf: string): Record<string, unknown> {
+  if (process.env.BB_CPP_CITATION === "0") return {}
+  if (leaf === "" || !CPP_CITATION_ISO_C_ROOTS.has(leaf)) return {}
+  // Unqualified ONLY: any `::` in the source spelling means the author named a scope, and a scope's
+  // `free` is not ISO C's.
+  const t = String(qualified ?? "").trim()
+  if (t.includes("::")) return {}
+  return { languageNamespace: [leaf], languageNamespacePolicy: "strict-absent" }
+}
+
 /** `metadata.languageNamespace` for a call this lane may CITE, or {} — see the block above.
  *
  *  SHIPPED 2026-11-16 — the claim is ON by default. It was flag-gated while the §18.27 narrowing
@@ -51,6 +97,8 @@ const CPP_CITATION_STDLIB_ROOTS: ReadonlySet<string> = new Set([
  *  reproducible in one environment variable; the citation verifier exercises both arms. */
 function cppCitationFacts(qualified: string, leaf: string): Record<string, unknown> {
   if (process.env.BB_CPP_CITATION === "0") return {}
+  const isoC = cppIsoCLibraryCite(qualified, leaf)
+  if (Object.keys(isoC).length > 0) return isoC
   if (leaf === "" || !CPP_CITATION_STDLIB_ROOTS.has(leaf)) return {}
   let t = String(qualified ?? "").trim()
   if (t.startsWith("::")) t = t.slice(2)
