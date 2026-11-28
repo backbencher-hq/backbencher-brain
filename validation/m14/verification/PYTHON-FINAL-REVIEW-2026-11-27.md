@@ -402,20 +402,31 @@ cited the review document for the three ruled-absent values; those rows now cite
 
 ## 9. The residual inventory — what is left, with its mechanism and size
 
-Nothing below is a defect any more; each line names WHICH mechanism keeps the row where it is, so
-a reader can tell an unexplained gap from a declared boundary. These are the numbers a future
-round starts from.
+Refreshed against the tree that now ships (`python-gate-conditional-import-2026-11-27.log`,
+11,489 files, 1,327,920 edges, resolved **578,077**, extOK **131,384**, ext? **28,762**, **extFAIL 0**).
+Nothing below is a defect any more; each line names WHICH mechanism keeps the row where it is.
 
 | rows | label | mechanism |
 |---|---|---|
-| 42,241 | imports | `module:item` targets whose module is not a file of the project (third-party, relative, and `import a.b` spellings). The lane's largest residual and the one that needs a store-side module channel, not a wider analyzer rule |
-| 15,317 | decorates | dotted decorators (`@app.route`, `@t.overload`). The route-bound claim is REFUSED here by measurement: on the indexed arm it produced 4,370 refuted claims, because the arbiter checks the target's owner (the MODULE ROOT) against the project key space and `t`, `patch`, `timeout` are common spellings. A project-checked claim (only where the index proves the root unpublished) is the next lever; it is fail-closed and therefore invisible in the no-index arm |
-| 187,835 | uses | `member-read` on a receiver whose type no static evidence pins: a parameter without an annotation, a value from a dict/registry, a call result. Python has no other static proof |
-| 161,969 | calls | the same class on the call side, plus `bare-name-callee` where the name is bound in an enclosing function (`localBinding`, 13,046 rows) or is injected (`pytest` fixtures, C-extension attributes) |
-| 11,802 | calls+uses | rows the OWNER CHANNEL declines although the name model would resolve them (`member-owner-resolution` keeps them NULL after withdrawing the binding). That is a store-side decision, not an analyzer one |
-| 107 | calls | `ownerAmbiguous`: the `super()` declaring class's name is declared more than once in the project, so the owner cannot be disambiguated by name |
-| 2,807 | calls | `super().` sites whose target class is outside this file. Cross-file proof needs `context.projectIndex.typeMembers` on the indexed arm; priced, not implemented |
-| 0 | contains | `class X(IntEnum)` / `(Flag)` / `(StrEnum)` bodies are published through the CLASS-BODY assignment path (kind `property`), not the enum path (kind `enum_member`) — the lane's enum rules key on the base leaf `Enum`. The only consequence that would matter is a `_sunder_`/`__dunder__` assignment in such a body being published as a member, and a corpus walk over every `IntEnum`/`StrEnum`/`Flag`/`IntFlag` class body finds **0** such assignments, so the difference is a KIND label rather than a relationship. Recorded, not changed: a symbol-kind widening across 19 classes with no measured defect behind it is the kind of unverified change this lane's contract forbids |
+| **0** | contains | CLOSED this round (PY-D41). 135,658 / 135,658 resolve; the 53 that did not were reserved-endpoint members whose `Owner.member` target had no published identity |
+| 42,241 | imports | `module:item` targets whose module is not a file of the project (third-party, relative, `import a.b` spellings). Needs a store-side module channel, not a wider analyzer rule |
+| 15,317 | decorates | dotted decorators (`@app.route`, `@t.overload`). PY-D40 gives the qualifying class a `moduleNamespace` claim on the indexed arm (30 of 298 in the sample); the rest have no import-bound root |
+| 99,056 | calls | `bare-name-callee` bound in an enclosing function (`localBinding`, 13,046) or injected (pytest fixtures, C-extension attributes), plus receivers no static evidence types |
+| 49,463 | uses | `member-read` on a receiver whose type no static evidence pins. Python has no other static proof |
+| 28,762 | (all) ext? | claims that could not be checked in this run's key space. 13 of them arrived this round from PY-D42 and read `ext?` rather than a refutation, which is the honest direction |
+| 13 | exports | 4 shipped-submodule + 1 stale `__all__` (PY-D29/D30, each re-checked by `export-residual-gate.mts`) and 8 whose provider is an import the file's `__all__` re-states |
+| 49 | extends | measured families: bases bound by a RELATIVE import alias (`from .json import JSON as _MSJson`, sqlalchemy), bases bound only under `if TYPE_CHECKING:` (requests' `TypedDict`), runtime-assigned bases in tests (`dump_cls`, `cls_`, `mixin_cls`), and 5 in `cython/tests/run/test_patma.py` (a file CPython itself rejects) |
+| 3 | implements | the same cython test file (`Protocol`, `Mapping`, `Sequence`) |
+| 2,353 | references | names whose only provider is outside the run's reach (C-extension attributes, `__datatag__`-style runtime members) |
+| 11,802 | calls+uses | rows the OWNER CHANNEL declines although the name model would resolve them (`member-owner-resolution` withdraws the binding). Store-side, Lead-owned |
+| 107 | calls | `ownerAmbiguous`: the `super()` declaring class's name is declared more than once in the project |
+| 0 | contains (enum kinds) | `class X(IntEnum)`/`(Flag)` bodies publish through the CLASS-BODY path; a corpus walk finds 0 `_sunder_`/`__dunder__` assignments in such bodies, so the difference is a KIND label rather than a relationship |
+
+The `extends` family above is the next real lever and it is measured rather than guessed: a
+relative-import alias needs the item's project identity (`from .json import JSON as _MSJson` — the
+target names `_MSJson`, the declaration is `JSON`), and a `TYPE_CHECKING`-only binding needs a
+declared cause rather than a claim. Both are per-family decisions with their own populations, which
+is why they are listed here instead of being folded into one "extends" rule.
 
 ## 10. What was NOT done, and why
 
