@@ -1,3 +1,8 @@
+/** Char scan: drop a leading namespace separator (R1 — the family carries no regex). */
+function stripLeadingBackslash(value: string): string {
+  return value.charCodeAt(0) === 92 ? value.substring(1) : value
+}
+
 /** Resolve PHP function syntax against function declarations, never same-named methods. */
 export function reconcilePhpFunctionTargets(rawDb: any, projectId: string): {
   scanned: number; changed: number; changedSourceIds: string[]; changedTargetIds: string[]
@@ -11,7 +16,7 @@ export function reconcilePhpFunctionTargets(rawDb: any, projectId: string): {
     let identity = row.qualified_name
     try { identity = JSON.parse(row.annotations ?? "{}").fqn ?? identity } catch { /* use transported FQN */ }
     if (typeof identity !== "string" || !identity) continue
-    const key = identity.replace(/^\\/, "").toLowerCase()
+    const key = stripLeadingBackslash(identity).toLowerCase()
     const list = functions.get(key) ?? []
     list.push({ id: row.id, file: row.file_id })
     functions.set(key, list)
