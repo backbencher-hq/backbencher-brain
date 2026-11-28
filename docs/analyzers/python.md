@@ -1801,6 +1801,44 @@ forbids argument-as-row / leaf-only target / def-line / duplicate rows) and
 `python/decorators-nested-local-emits-nothing` (a bare `{type: decorates}` forbid wildcard — ANY row on a
 local def fails, including re-attribution).
 
+### REFUSED, with its price: the relative-import binding claim (PY-D43, 2026-11-27)
+
+A row whose target is a name bound by a RELATIVE import (`from .utils import urlparse`) names
+something no declaration in its own file answers to — the declaration is in another file of the same
+project. The `importedBinding` claim is the instrument built for that shape (the arbiter verifies it
+from the run's own import edges), and the gate was taught the one fact it needed: a BARE import target
+is a bound name, not only a `module:item` pair.
+
+It was implemented, measured, and **reverted**. On the whole population:
+
+| column | before | after | |
+|---|---|---|---|
+| resolved | **578,077** | **504,786** | **−73,291** |
+| ambiguous (declaration) | 368,156 | 346,602 | −21,554 |
+| unresolved | 208,495 | 205,481 | −3,014 |
+| bindOK | 13,046 | 14,767 | +1,721 |
+| extFAIL | 0 | 0 | unchanged |
+
+and per label the damage is concentrated exactly where the claim fired: `imports` resolved **26,458 →
+614**, `calls` **190,448 → 157,034**, `references` **26,455 → 17,258**, `exports` **2,751 → 1,146**.
+
+**The claim is not additive like the others.** The arbiter treats a verified `importedBinding` claim as
+authoritative OVER the name model (right for a claim that carries evidence), so a row that resolved by
+name starts reporting `bindOK` instead — and a per-file analyzer cannot tell which of its rows the name
+model would have answered. Trading **73,291 resolutions for ~3,000 claims** breaks this lane's first
+rule, so the emission was reverted rather than narrowed, and the revert was verified to restore the
+baseline EXACTLY (1,327,920 · 578,077 · 368,156 · 208,495 · extFAIL 0).
+
+The gate-side half was **kept** and is **proven inert on its own** by that same revert run: with no
+emitter the numbers are the baseline byte for byte. It stays because it can only ever remove a false
+refutation — a lane whose import target is a bare name was being refuted against a map that could not
+hold it.
+
+Pinned by `validation/m14/fixtures/python/relative-import-binding-claim-refused.mts` — **3 checks** that
+assert the claim is ABSENT on a bare and an aliased relative binding while the ordinary imported-name
+claim on an absolute import still fires, so a future round cannot quietly re-introduce an emission
+whose price is written down here.
+
 ### A conditional import proves its name INSIDE its own block (PY-D42, 2026-11-27)
 
 `conditionalImportBindings` refuses an import-evidence claim for every name bound under a
