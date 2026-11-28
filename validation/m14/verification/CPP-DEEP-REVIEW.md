@@ -185,6 +185,23 @@ Red proof run and recorded: with the ISO C arm disabled the verifier fails two a
 (`iso-c-unqualified-memcpy-claimed`, `iso-c-unqualified-strlen-claimed`), so the gate can see the
 defect it was written for.
 
+### F9/F10 — MEASURED CEILINGS: the ambiguity mass is CROSS-FILE, so per-file heuristics cannot close it
+Two ceilings measured on the same 222-file draw (21,341 `calls`), through the production analyzer:
+
+| candidate per-file owner rule | rows it could reach |
+| --- | --- |
+| qualified callee `Owner::member()` where `Owner` is a class declared in the SAME file | **75** (0.35%) — of 3,000 qualified calls |
+| receiver `obj.member()` where `obj`'s declared type is a class declared in the SAME file | **174** (0.8%) — of 9,288 receiver-shaped calls (7,153 have a receiver name declared in the file, but only 209 of those name a same-file class) |
+| owner already attached by the shipped arms | **121** |
+
+So the 286,085 ambiguous `calls` rows are not closable by another per-file heuristic: the receiver's
+type is declared in ANOTHER file of the same project in almost every case. Closing them needs the
+project index's member view, which is why the next measurement is the `--index` arm at the WHOLE
+population. A stride run cannot answer it: the gate built 10 repo indexes for a 60-file sample and the
+table came out byte-identical, because an index over a stride is incomplete and the analyzer's
+index-gated arms fail closed by design (measured: `--index` at 60 files == the index-less arm, both
+`calls 10,781 / 1,828 resolved / 8,663 unresolved`).
+
 ### F2 — RE-SCOPED: it is the SHARED gate's gap, and the evidence is the C lane
 Measured, same instrument, same box: `incoming-gate.ts c c,h 60` reads `part_of 3/101 resolved`,
 `imports 1/122` — the C lane's include rows fail the same way, because the gate's declaration key
