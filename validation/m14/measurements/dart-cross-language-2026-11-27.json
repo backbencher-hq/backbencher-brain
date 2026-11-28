@@ -1,0 +1,93 @@
+{
+  "measurement": "dart-cross-language-binding",
+  "date": "2026-11-27",
+  "instrument": "script/m14/dart-cross-language-census.ts",
+  "database": "~/.bb/projects/7baab08fedaf7aa67a927f3908243a282e890c15/brain.db (ProxiCall index, 2306 dart files)",
+  "question": "Which cross-language edges are stored from Dart sources, and does the shared P02 gate cover their label?",
+  "control": {
+    "shape": "a.dart reads `raw.png` / calls `raw.round()`; b.js declares `png` / `round`",
+    "observed": "calls -> round is refused by gate 4; uses -> png is retained and marked is_cross_language=1 (confidence 0.5, bindingBasis name-only)",
+    "reading": "the same name coincidence is a fact or not depending on the LABEL, which is the defect"
+  },
+  "gate4_coverage": [
+    "imports",
+    "calls",
+    "instantiates"
+  ],
+  "gate4_cross_language_rows_from_dart": 5214,
+  "uncovered_cross_language_rows": 1028,
+  "rows": [
+    {
+      "label": "uses",
+      "target_language": "javascript",
+      "bindingBasis": "name-only",
+      "count": 774
+    },
+    {
+      "label": "uses",
+      "target_language": "python",
+      "bindingBasis": "name-only",
+      "count": 84
+    },
+    {
+      "label": "uses",
+      "target_language": "typescript",
+      "bindingBasis": "name-only",
+      "count": 51
+    },
+    {
+      "label": "renders",
+      "target_language": "typescript",
+      "bindingBasis": "name-only",
+      "count": 43
+    },
+    {
+      "label": "uses",
+      "target_language": "tsx",
+      "bindingBasis": "name-only",
+      "count": 31
+    },
+    {
+      "label": "uses",
+      "target_language": "bash",
+      "bindingBasis": "name-only",
+      "count": 28
+    },
+    {
+      "label": "implements",
+      "target_language": "javascript",
+      "bindingBasis": "name-only",
+      "count": 12
+    },
+    {
+      "label": "uses",
+      "target_language": "sql",
+      "bindingBasis": "name-only",
+      "count": 3
+    },
+    {
+      "label": "renders",
+      "target_language": "tsx",
+      "bindingBasis": "name-only",
+      "count": 1
+    }
+  ],
+  "samples": [
+    "uses | _dev/m95_3006_age_gate_visual_matrix.dart | main -> png | _dev/m96_cta_shots.mjs | 0.5 | name-only",
+    "uses | _dev/m95_3006_age_gate_visual_matrix.dart | main -> round | _dev/m89_2909_payouts_run.sh | 0.5 | name-only",
+    "uses | _dev/m95_3006_age_gate_visual_matrix.dart | main -> rtl | _dev/m96_phase4_matrix.mjs | 0.5 | name-only",
+    "renders | dart source -> typescript (43) \u2014 name-only"
+  ],
+  "conclusion": "The dart analyzer is not the cause: it publishes an unqualified member read (correct within Dart) and the SHARED resolver binds it across languages because gate 4 does not name uses/references/renders/implements/extends. Fix belongs in src/ast/parallel-indexer.ts gate 4 (require import-path/FFI evidence for any cross-language row), which is outside this lane's file scope; recorded here so the number is attributable and the control is reproducible.",
+  "reproduce": "npx tsx script/m14/dart-cross-language-census.ts",
+  "gate4_split": {
+    "marked_refused_but_still_bound": 5214,
+    "no_marker_gate_did_not_run": 0,
+    "reading": "every gate-4 label row carries `bindingPolicy: refused-cross-language-leaf` AND still has a target_symbol_id: the refusal was applied (target_symbol_id=NULL) and something later re-bound the row by name without clearing the marker. This is a SHARED-RESOLVER ordering defect, not a dart emission: the analyzer publishes an unqualified Dart member read and binding it to a JavaScript symbol is the resolver's decision."
+  },
+  "gate4_samples": [
+    "integration_test/ems/ems_push_e2e_test.dart | main -> fail | _dev/e2e_2805_full_flow.js (calls)",
+    "integration_test/user/account_appeal_e2e_test.dart | _env -> fail | _dev/e2e_2805_full_flow.js (calls)",
+    "instantiates -> typescript 491 rows (construction names colliding with TS symbols)"
+  ]
+}

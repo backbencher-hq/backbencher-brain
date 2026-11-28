@@ -1,0 +1,354 @@
+{
+  "measurement": "dart-whole-population-before-after",
+  "date": "2026-11-27",
+  "population": "ProxiCall, 2372 admitted .dart files, per-project scope, project index ON",
+  "instrument": "npx tsx script/m14/incoming-gate.ts dart dart 0 --repo=proxicall --index (BB_CORPUS_ROOT=$PWD/.corpus)",
+  "columns": "edges, resolved, amb(decl), unresolved, extOK, bindOK, causeOK, unresolvedReferencesOnly",
+  "before": {
+    "calls": {
+      "edges": 60087,
+      "resolved": 19878,
+      "ambiguous": 11101,
+      "unresolved": 16014,
+      "extOK": 0,
+      "bindOK": 0,
+      "causeOK": 12652,
+      "unresolvedReferencesOnly": 0
+    },
+    "uses": {
+      "edges": 181789,
+      "resolved": 41792,
+      "ambiguous": 26318,
+      "unresolved": 10313,
+      "extOK": 0,
+      "bindOK": 0,
+      "causeOK": 11456,
+      "unresolvedReferencesOnly": 0
+    },
+    "contains": {
+      "edges": 272406,
+      "resolved": 272406,
+      "ambiguous": 0,
+      "unresolved": 0,
+      "extOK": 0,
+      "bindOK": 0,
+      "causeOK": 0,
+      "unresolvedReferencesOnly": 0
+    },
+    "imports": {
+      "edges": 14523,
+      "resolved": 9492,
+      "ambiguous": 0,
+      "unresolved": 81,
+      "extOK": 4950,
+      "bindOK": 0,
+      "causeOK": 0,
+      "unresolvedReferencesOnly": 0
+    },
+    "references": {
+      "edges": 246899,
+      "resolved": 16610,
+      "ambiguous": 53,
+      "unresolved": 230236,
+      "extOK": 0,
+      "bindOK": 0,
+      "causeOK": 0,
+      "unresolvedReferencesOnly": 0
+    },
+    "extends": {
+      "edges": 4050,
+      "resolved": 691,
+      "ambiguous": 0,
+      "unresolved": 3359,
+      "extOK": 0,
+      "bindOK": 0,
+      "causeOK": 0,
+      "unresolvedReferencesOnly": 0
+    },
+    "implements": {
+      "edges": 1473,
+      "resolved": 1130,
+      "ambiguous": 0,
+      "unresolved": 343,
+      "extOK": 0,
+      "bindOK": 0,
+      "causeOK": 0,
+      "unresolvedReferencesOnly": 0
+    },
+    "overrides": {
+      "edges": 228421,
+      "resolved": 228410,
+      "ambiguous": 2,
+      "unresolved": 8,
+      "extOK": 0,
+      "bindOK": 0,
+      "causeOK": 0,
+      "unresolvedReferencesOnly": 0
+    },
+    "instantiates": {
+      "edges": 25472,
+      "resolved": 8887,
+      "ambiguous": 90,
+      "unresolved": 16495,
+      "extOK": 0,
+      "bindOK": 0,
+      "causeOK": 0,
+      "unresolvedReferencesOnly": 0
+    },
+    "renders": {
+      "edges": 1407,
+      "resolved": 31,
+      "ambiguous": 0,
+      "unresolved": 1376,
+      "extOK": 0,
+      "bindOK": 0,
+      "causeOK": 0,
+      "unresolvedReferencesOnly": 0
+    },
+    "mixes_in": {
+      "edges": 118,
+      "resolved": 77,
+      "ambiguous": 0,
+      "unresolved": 41,
+      "extOK": 0,
+      "bindOK": 0,
+      "causeOK": 0,
+      "unresolvedReferencesOnly": 0
+    },
+    "part_of": {
+      "edges": 48,
+      "resolved": 48,
+      "ambiguous": 0,
+      "unresolved": 0,
+      "extOK": 0,
+      "bindOK": 0,
+      "causeOK": 0,
+      "unresolvedReferencesOnly": 0
+    },
+    "__note": "the baseline table recorded edges/resolved/amb/unresolved/extOK/causeOK only; bindOK and the exports label were NOT recorded, so no delta is claimed for them",
+    "bindOK": null
+  },
+  "after": {
+    "calls": {
+      "edges": 60693,
+      "resolved": 20019,
+      "ambiguous": 10692,
+      "unresolved": 15596,
+      "extOK": 0,
+      "bindOK": 442,
+      "causeOK": 13944,
+      "x": 0
+    },
+    "uses": {
+      "edges": 182290,
+      "resolved": 44407,
+      "ambiguous": 22245,
+      "unresolved": 9749,
+      "extOK": 101,
+      "bindOK": 91910,
+      "causeOK": 13878,
+      "x": 0
+    },
+    "contains": {
+      "edges": 272406,
+      "resolved": 272406,
+      "ambiguous": 0,
+      "unresolved": 0,
+      "extOK": 0,
+      "bindOK": 0,
+      "causeOK": 0,
+      "x": 0
+    },
+    "imports": {
+      "edges": 14523,
+      "resolved": 9492,
+      "ambiguous": 0,
+      "unresolved": 81,
+      "extOK": 4950,
+      "bindOK": 0,
+      "causeOK": 0,
+      "x": 0
+    },
+    "references": {
+      "edges": 246899,
+      "resolved": 16610,
+      "ambiguous": 53,
+      "unresolved": 302,
+      "extOK": 229934,
+      "bindOK": 0,
+      "causeOK": 0,
+      "x": 0
+    },
+    "exports": {
+      "edges": 217,
+      "resolved": 216,
+      "ambiguous": 0,
+      "unresolved": 1,
+      "extOK": 0,
+      "bindOK": 0,
+      "causeOK": 0,
+      "x": 0
+    },
+    "extends": {
+      "edges": 4050,
+      "resolved": 691,
+      "ambiguous": 0,
+      "unresolved": 3359,
+      "extOK": 0,
+      "bindOK": 0,
+      "causeOK": 0,
+      "x": 0
+    },
+    "implements": {
+      "edges": 1473,
+      "resolved": 1130,
+      "ambiguous": 0,
+      "unresolved": 303,
+      "extOK": 40,
+      "bindOK": 0,
+      "causeOK": 0,
+      "x": 0
+    },
+    "overrides": {
+      "edges": 228421,
+      "resolved": 228410,
+      "ambiguous": 2,
+      "unresolved": 8,
+      "extOK": 1,
+      "bindOK": 0,
+      "causeOK": 0,
+      "x": 0
+    },
+    "instantiates": {
+      "edges": 25992,
+      "resolved": 8896,
+      "ambiguous": 90,
+      "unresolved": 15435,
+      "extOK": 1571,
+      "bindOK": 0,
+      "causeOK": 0,
+      "x": 0
+    },
+    "renders": {
+      "edges": 1407,
+      "resolved": 31,
+      "ambiguous": 0,
+      "unresolved": 1376,
+      "extOK": 0,
+      "bindOK": 0,
+      "causeOK": 0,
+      "x": 0
+    },
+    "mixes_in": {
+      "edges": 118,
+      "resolved": 77,
+      "ambiguous": 0,
+      "unresolved": 41,
+      "extOK": 0,
+      "bindOK": 0,
+      "causeOK": 0,
+      "x": 0
+    },
+    "part_of": {
+      "edges": 48,
+      "resolved": 48,
+      "ambiguous": 0,
+      "unresolved": 0,
+      "extOK": 0,
+      "bindOK": 0,
+      "causeOK": 0,
+      "x": 0
+    }
+  },
+  "totals": {
+    "before": {
+      "edges": 1036693,
+      "resolved": 599452,
+      "ambiguous": 37564,
+      "unresolved": 278266,
+      "extOK": 4950,
+      "bindOK": 0,
+      "causeOK": 24108
+    },
+    "after": {
+      "edges": 1038537,
+      "resolved": 602433,
+      "ambiguous": 33082,
+      "unresolved": 46251,
+      "extOK": 236597,
+      "bindOK": 92352,
+      "causeOK": 27822
+    }
+  },
+  "deltas": {
+    "edges": 1844,
+    "resolved": 2981,
+    "ambiguous": -4482,
+    "unresolved": -232015,
+    "extOK": 231647,
+    "bindOK": "not comparable (the baseline table did not record bindOK); after = 92,352",
+    "causeOK": 3714,
+    "references_unresolved": -229934,
+    "instantiates_unresolved": -1060,
+    "uses_unresolved": -564,
+    "calls_unresolved": -418
+  },
+  "new_emissions": {
+    "super_member_reads": "uses rows now name the declaring base (612 occurrences / 225 files measured in review)",
+    "constructor_spellings": "instantiates for Foo.new/Foo<T>.new/Foo<T>.named/tear-off; no uses->new or calls->new",
+    "dot_shorthand": "uses/calls/instantiates from the context type (was zero references in the analyzer)",
+    "conditional_imports": "exports/imports one row per configured URI",
+    "cast_promotion": "receiver-qualified calls/uses",
+    "inherited_reads": "receiver-qualified uses through in-file ancestry and the project index",
+    "cascades": "receiver-qualified calls/uses",
+    "extension_methods": "extension-qualified calls/uses",
+    "citation_claims": "default ON: references unresolved 230236 -> 302, extOK 229934",
+    "error_suppression": "no relationship is published from inside an ERROR/missing node or a body with a direct ERROR child",
+    "bindOK": "92,352 rows are binding-spelled (a local/callable binding, not a declaration) and are counted in their own column, never as resolved",
+    "method_parameter_receivers": "methods whose receiver type is a written parameter now qualify calls/reads (top-level functions already did)",
+    "type_parameter_bounds": "`T extends Base` resolves receivers through the bound",
+    "null_assertion": "`a!.m()` keeps the declared type",
+    "mixin_extension_on": "`on T` bounds resolve `this.member` (named + unnamed extensions, mixins)",
+    "super_parameters": "`Child(super.x)` publishes instantiates Base (518 edges)",
+    "case_bindings": "inline switch/if-case pattern bindings publish the binding spelling",
+    "chain_fields": "multi-link receivers type through intermediate FIELDS with written types"
+  },
+  "gate_columns": {
+    "parse_failures": 0,
+    "degraded": 0,
+    "extFAIL": 0,
+    "bindFAIL": 0,
+    "causeFAIL": 0,
+    "instrument_self_test": "PASS (control fired)"
+  },
+  "gate_clauses": {
+    "clause1": "FAIL \u2014 37,162 ambiguous(decl) + 46,551 unresolved. This clause requires ZERO unresolved on the population; it is a bar no real corpus meets. It failed BEFORE this wave for the same reason (the pre-wave residual was 37,564 + 278,266).",
+    "clause3": "FAIL \u2014 338 named causes, and the ruling instrument (validation/m14/instruments/dart/incoming-declaration.json) is keyed to the SIX-REPOSITORY whole population (33,738 files), so a single-repository run cannot match its population fingerprint. The instrument's causeRulings map is empty; no cause can be ruled by a proxicall-only run. This is a population-scope property of the instrument, not a regression.",
+    "reading": "the lane's own contract columns (extFAIL/bindFAIL/causeFAIL, parse failures) are zero; the clause failures are bars that were failing before the wave and are population-scoped"
+  },
+  "differential": {
+    "sample_25_rotations": 3,
+    "coverage_pct": [
+      100,
+      100,
+      100
+    ],
+    "missing": [
+      0,
+      0,
+      0
+    ],
+    "unexplained": [
+      1,
+      0,
+      0
+    ],
+    "unexplained_cause": "a cross-file inherited read whose base is declared in another file; the one-tree oracle cannot see it (declared in deriveDartBareUses)"
+  },
+  "fixtures": {
+    "dart_pass": 62,
+    "dart_fail": 0
+  },
+  "reproduce": "BB_CORPUS_ROOT=$PWD/.corpus npx tsx script/m14/incoming-gate.ts dart dart 0 --repo=proxicall --index",
+  "columns_note": "the FINAL numbers (receiver wave: method-parameter typing, null-assertion transparency, generic bounds, mixin/extension on, super parameters, inline-case bindings, chain typing). Previous intermediate runs are superseded."
+}

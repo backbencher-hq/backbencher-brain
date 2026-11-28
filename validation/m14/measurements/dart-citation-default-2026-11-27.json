@@ -1,0 +1,36 @@
+{
+  "measurement": "dart-core-citation-claims-default-on",
+  "date": "2026-11-27",
+  "instrument": "script/m14/incoming-gate.ts dart dart 0 --repo=proxicall --index (same population, flag off then on) + script/m14/dart-citation-fixtures.ts",
+  "population": "ProxiCall, 2372 admitted .dart files, per-project scope, index on",
+  "change": "BB_DART_CITATION default flipped from OFF (===1) to ON (===0 opts out); analyzer header, doc and fixture pins updated in the same change",
+  "before_flag_off": {
+    "unresolved_total": 278267,
+    "references_unresolved": 230236,
+    "extOK": 0
+  },
+  "after_flag_on": {
+    "unresolved_total": 46621,
+    "references_unresolved": 302,
+    "extOK": 395932
+  },
+  "rows_moved": 231646,
+  "rows_moved_by_class": {
+    "annotation_rows": 229934,
+    "capitalized_type_shaped_rows": 1571
+  },
+  "invariants": {
+    "edge_count_unchanged": true,
+    "extFAIL": 0,
+    "bindFAIL": 0,
+    "causeFAIL": 0,
+    "every_other_counted_column_unchanged": true
+  },
+  "narrowing": "only (a) annotation rows and (b) CAPITALIZED bare targets are claimed; a lowercase vocabulary entry such as `target` is an ordinary member name and is never marked",
+  "vocabulary": "DART_SDK_CORE in script/m14/citations.ts; the analyzer embed copy is drift-checked against it",
+  "fixtures": {
+    "dart/citation-claims": "default state (claims present, unlisted names unmarked, lowercase narrowing)",
+    "script/m14/dart-citation-fixtures.ts": "drift PASS (52 roots), opt-out identity PASS (12 rows, only claim keys differ), listed claim + policy, unlisted unmarked, lowercase narrowing, invariant on every claimed row"
+  },
+  "reproduce": "bun run script/m14/run-fixtures.ts --lang dart && bun run script/m14/dart-citation-fixtures.ts"
+}
