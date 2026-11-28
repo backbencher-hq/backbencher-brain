@@ -1927,7 +1927,14 @@ export class RealCppAnalyzer implements ASTEngine.LanguageAnalyzer {
     // (the fixture runner does not), and then NO claim is stated — an unrooted path would be a claim
     // about a project the analyzer invented. This is html/css's rule for the same claim.
     const claimProjectRoot = typeof (context as any)?.projectRoot === "string" ? String((context as any).projectRoot) : ""
-    const INCLUDE_CLAIM_EXTS = ["cpp", "cc", "cxx", "c++", "hpp", "hxx", "ipp", "inl", "cu", "h"]
+    // THE EXTENSIONS THE CLAIM MAY NAME, and the list is the ARBITER'S, not the language's. `fileClaimForTarget`
+    // refuses a candidate whose extension the key space does not hold ("the clause that took refutations from
+    // 392 to 0 across five lanes"), and the population a run admits is the CPP extensions — a C header
+    // (`.h`) is admitted by the C lane's population, not this one. Measured at the whole population with
+    // `.h` in this list: **1,524 `importProjectFile` refutations**, because every quoted include of a C
+    // header named a file this run does not admit. Dropping it costs those rows their claim and takes
+    // `extFAIL` back to 0, which is the trade the rule's own docstring prescribes.
+    const INCLUDE_CLAIM_EXTS = ["cpp", "cc", "cxx", "c++", "hpp", "hxx", "ipp", "inl", "cu"]
     const patterns: Record<string, boolean> = {}
     const frameworks: Record<string, boolean> = {}
     let memorySafetyScore = 100
