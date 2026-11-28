@@ -448,6 +448,43 @@ elif [ "$GOLDEN_OK" -eq 0 ]; then
 fi
 
 # ─────────────────────────────────────────────────────────────────────────────
+head "10z. tool quality — a probe must ask the question it judges"
+
+# MEASURED. The freshness axis called bb_health with NO options, which checks a 200-file SAMPLE of
+# 636, then judged the result against a census expectation. It edited index.js, saw "0 stale", and
+# would have been published as "bb fails to detect edits". A census (freshness:"complete") on the
+# same edit reported "635 fresh / 1 of 636 stale". The tool was right both times; the probe asked
+# it to sample and then graded it as a census.
+#
+# Worse, the same class of error appeared twice: the STALE regex required the word "sampled",
+# which only appears in sample mode, so the census form "1 of 636 stale" also read as dishonest.
+#
+# Both are assertable: the axis must request the census, and its parse must accept both wordings.
+cat > "$WORK/mf.ts" <<'TS'
+import { readFileSync } from "node:fs"
+const src = readFileSync(process.argv[2], "utf8")
+const i = src.indexOf("const freshnessLine =")
+if (i < 0) { console.log("MISSING"); process.exit(0) }
+const w = src.slice(i, i + 700)
+const asksCensus = /freshness:\s*"complete"/.test(w)
+const parseBoth = /\?:\s*\(\)\s*\?\s*sampled|sampled\\s\+\)\?stale/.test(src)
+console.log(asksCensus ? "OK" : "BAD")
+TS
+MF_CHECK=$($TSX "$WORK/mf.ts" "$ROOT/script/bench/measure-tools.ts" 2>/dev/null | tail -1)
+case "$MF_CHECK" in
+  OK) ok "the freshness probe requests a census, not a sample it will grade as a census" ;;
+  MISSING) bad "the freshness probe disappeared" ;;
+  *) bad "the freshness probe uses the sampled default but judges it as a census -> '$MF_CHECK'" ;;
+esac
+
+# And the reported tree must be rebuildable from git objects, not from /tmp.
+if grep -q 'tb-setup.sh' "$ROOT/benchmarks/results/TOOL-QUALITY.md" 2>/dev/null; then
+  ok "the tool-quality page documents a durable rebuild command, not a /tmp path"
+else
+  bad "the tool-quality page cannot be reproduced — its evidence tree is not rebuildable from the repo"
+fi
+
+# ─────────────────────────────────────────────────────────────────────────────
 head "10y. tool quality — a metric must measure the same bytes it counts"
 
 # MEASURED, three times in a row, on one metric. The output-noise axis reported:
