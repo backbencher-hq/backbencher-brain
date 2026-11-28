@@ -298,6 +298,23 @@ every other label byte-identical · extOK 131,318 · ext? 28,749 · extFAIL 0
 Probe `member-qualified-identity.mts`, **7 checks**, proved fail-able. Mutants on the same tree: 75
 caught / 0 survived / 0 not applied.
 
+### 3.10 A conditional import proves its name inside its own block — and the fixture found a second bug
+
+The conditional-import refusal is right for a use OUTSIDE the branch and wrong for a use INSIDE it.
+`ansible/_internal/_yaml/_loader.py` imports each parse class in the same branch that extends it, so
+every one of those claims was refused; `action_type` and `TraversableResources` elsewhere were the
+same shape. The refusal is now scoped by the block holding the import.
+
+Writing the probe found a second, older defect: a name bound in BOTH branches carried ONE specifier
+(first-wins, and the walk is LIFO, so "first" is not source order), so `class A(Thing)` inside
+`if FLAG: from ext_one import Thing` was claimed with the **else** branch's module. A claim states a
+specifier, so `importSpecifierAt` now returns the one in force at the use.
+
+Whole-population reading (`python-gate-conditional-import-2026-11-27.log`): unresolved **208,574 →
+208,495**, extOK **131,318 → 131,384**, ext? 28,749 → 28,762, with resolved 578,077, ambiguous
+368,156 and **extFAIL 0** all unchanged. Every moved row left `unresolved` for a verified claim (66)
+or an honest `ext?` (13); none became ambiguous.
+
 ## 4. The independent differential is clean on all eleven types
 
 `script/m14/oracles/python-truth-diff.ts` derives every label from the tree without importing the

@@ -420,6 +420,41 @@ interface PythonContext {
    */
   conditionalImportBindings: Set<string>
   /**
+   * WHERE each CONDITIONAL import binds its name — the line range of the block that holds the
+   * import statement (`if …:` body, `try:` body, `else:` body, `except:` body …).
+   *
+   * WHY A RANGE AND NOT JUST THE NAME. `conditionalImportBindings` refuses an import-evidence claim
+   * for every name bound under a runtime-selected branch, because the binding is not proof that
+   * EVERY execution binds that specifier. But the refusal is too wide where the edge sits INSIDE the
+   * SAME branch that binds the name: `ansible/_internal/_yaml/_loader.py` writes
+   *
+   *     if HAS_LIBYAML:
+   *         from yaml.cyaml import CParser
+   *         class _Parser(CParser): ...
+   *     else:
+   *         from yaml.reader import Reader
+   *         ...
+   *         class _Parser(Reader, Scanner, Parser, Composer): ...
+   *
+   * and measured 4 `extends` rows unresolved (`CParser`, `Reader`, `Scanner`, `Composer`) plus the
+   * `action_type`/`TraversableResources` family — each a TRUE external dependency refused because
+   * the binding it rests on is conditional SOMEWHERE ELSE in the file. A use inside the block that
+   * binds the name is exactly as proven as a use after an unconditional import.
+   *
+   * ABSENT RANGES KEEP THE OLD REFUSAL (`conditionalImportHides` answers `true`).
+   */
+  conditionalImportBindingBlocks?: Map<string, Array<{ start: number; end: number }>>
+  /**
+   * THE SPECIFIER EACH CONDITIONAL BRANCH BINDS, keyed by name and scoped by line range.
+   *
+   * A name bound in BOTH branches of one `if` has two specifiers, while `moduleImportBindings` keeps
+   * ONE (first-wins, and the walk is LIFO — so "first" is not even source order). Measured on this
+   * lane's own fixture: `class A(Thing)` inside `if FLAG: from ext_one import Thing` was claimed with
+   * **ext_two**, the `else` branch's module. A claim states a specifier, so it must state the one IN
+   * FORCE AT THE USE: this map is consulted first, by range, and the flat map is the fallback.
+   */
+  conditionalImportBindingSites?: Map<string, Array<{ module: string; start: number; end: number }>>
+  /**
    * THE COMPLETE PROJECT INDEX'S ANSWER for one imported module: `project-local` (the repo ships
    * the module — resolve, never claim external), `third-party` (the complete index's `modules`
    * says the project does not ship it — claim territory) or `unknown` (a same-named file exists
@@ -1211,6 +1246,8 @@ export class RealPythonAnalyzer implements ASTEngine.LanguageAnalyzer {
     ctx.moduleImportBindings = IMPORT_BINDINGS.bindings
     ctx.moduleImportBindingShape = IMPORT_BINDINGS.shapes
     ctx.conditionalImportBindings = IMPORT_BINDINGS.conditional
+    ctx.conditionalImportBindingBlocks = IMPORT_BINDINGS.conditionalBlocks
+    ctx.conditionalImportBindingSites = IMPORT_BINDINGS.conditionalSites
     // A NAME THIS FILE REBINDS AT MODULE SCOPE IS NOT THE IMPORT'S ANY MORE. `import os` then
     // `os = build_client()` leaves the import statement in the file and the name bound to a VALUE —
     // the exact shape a rule keyed on the import list would certify. `collectGlobalWriteNames`
@@ -5336,9 +5373,42 @@ export class RealPythonAnalyzer implements ASTEngine.LanguageAnalyzer {
     const dataclasses = new Map<string, { kind: "item" | "module"; endIndex: number }>()
     const seenBindings = new Set<string>()
     let hasWildcard = false
+    // THE BLOCK A CONDITIONAL IMPORT LIVES IN, so the refusal can be scoped to uses OUTSIDE it.
+    // The nearest `block` ancestor is the clause body that holds the statement (`if`/`else`/`try`/
+    // `except`/`finally`), which is exactly the region in which the binding is in force.
+    const conditionalBlocks = new Map<string, Array<{ start: number; end: number }>>()
+    // AND WHICH SPECIFIER EACH OF THOSE BLOCKS BINDS. A name bound in BOTH branches of one `if` has
+    // two specifiers, and the map's first-wins value is whichever branch the LIFO walk reached
+    // first — measured: `class A(Thing)` inside `if FLAG: from ext_one import Thing` was claimed with
+    // **ext_two**, the `else` branch's module, because the walk visits the last child first. A claim
+    // must state the specifier IN FORCE AT THE USE, so each conditional binding keeps its own range.
+    const conditionalSites = new Map<string, Array<{ module: string; start: number; end: number }>>()
+    const blockRangeOf = (statement: Node): { start: number; end: number } | undefined => {
+      let n: Node | null = statement.parent
+      while (n) {
+        if (n.type === "block") {
+          return { start: n.startPosition.row + 1, end: n.endPosition.row + 1 }
+        }
+        n = n.parent
+      }
+      return undefined
+    }
     const put = (bound: string, module: string, shape: "item" | "alias" | "namespace", statement: Node, item?: string, isConditional = false): void => {
       if (bound.length === 0 || module.length === 0) return
-      if (isConditional) conditional.add(bound)
+      if (isConditional) {
+        conditional.add(bound)
+        const range = blockRangeOf(statement)
+        if (range) {
+          const list = conditionalBlocks.get(bound) ?? []
+          list.push(range)
+          conditionalBlocks.set(bound, list)
+          if (!module.startsWith(".")) {
+            const sites = conditionalSites.get(bound) ?? []
+            sites.push({ module, start: range.start, end: range.end })
+            conditionalSites.set(bound, sites)
+          }
+        }
+      }
       if (!module.startsWith(".") && !out.has(bound)) { out.set(bound, module); shapes.set(bound, shape) }
       if (seenBindings.has(bound)) dataclasses.delete(bound)
       else if (statement.parent?.id === rootNode.id && module === "dataclasses" && (item === undefined || item === "dataclass")) {
@@ -5422,7 +5492,7 @@ export class RealPythonAnalyzer implements ASTEngine.LanguageAnalyzer {
       }
     }
     if (hasWildcard) dataclasses.clear()
-    return { bindings: out, shapes, dataclasses, conditional }
+    return { bindings: out, shapes, dataclasses, conditional, conditionalBlocks, conditionalSites }
   }
 
   /**
@@ -7427,9 +7497,10 @@ export class RealPythonAnalyzer implements ASTEngine.LanguageAnalyzer {
       // name-model answer, and a row it is emitted on but the arbiter ignores reads exactly as it
       // read before.
       if (index.symbolNames?.has(target) === true) continue
-      const specifier = ctx.moduleImportBindings.get(target)
+      const specifier0 = this.importSpecifierAt(ctx, target, Number((r as any).line_number ?? 0))
+      const specifier = specifier0 === undefined || specifier0.length === 0 ? ctx.moduleImportBindings.get(target) : specifier0
       if (specifier === undefined || specifier.length === 0) continue
-      if (ctx.conditionalImportBindings.has(target)) continue
+      if (this.conditionalImportHides(ctx, target, Number((r as any).line_number ?? 0))) continue
       if (specifier.startsWith(".")) continue
       // THE EVIDENCE SHAPE, AND IT IS THE REFUTATION CLASS. The arbiter verifies this claim against
       // the GATE's import-evidence map, which is built from the run's IMPORT EDGES: the key is the
@@ -7684,6 +7755,42 @@ export class RealPythonAnalyzer implements ASTEngine.LanguageAnalyzer {
     }
   }
 
+  /**
+   * DOES A CONDITIONAL IMPORT OF `name` REFUSE A CLAIM AT `line`?
+   *
+   * `true` — the name is bound only inside a runtime-selected branch and the edge is NOT inside the
+   * block that binds it, so the specifier is not proven for that use (the old, correct refusal).
+   * `false` — the import is unconditional, OR the edge sits inside the very block that binds the
+   * name. `if HAS_LIBYAML: from yaml.cyaml import CParser` followed by `class _Parser(CParser)` in
+   * the SAME branch is as proven as an unconditional import, and refusing it measured 4 `extends`
+   * rows unresolved in ansible's yaml loader plus the `action_type`/`TraversableResources` family.
+   *
+   * ABSENT RANGES ANSWER `true`: a context that did not record blocks gets today's refusal, never a
+   * wider claim. Ranges are 1-based and inclusive, the same convention as the edge's `line_number`.
+   */
+  /**
+   * THE SPECIFIER IN FORCE AT `line` — the branch's own binding where the use sits inside one.
+   *
+   * Falls back to the flat map (unconditional bindings, and conditional names used outside any
+   * branch). Returns `undefined` where this file binds the name not at all.
+   */
+  private importSpecifierAt(ctx: PythonContext, name: string, line: number | undefined): string | undefined {
+    const sites = ctx.conditionalImportBindingSites?.get(name)
+    if (sites && sites.length > 0 && line !== undefined && Number.isFinite(line) && line > 0) {
+      for (const s of sites) if (line >= s.start && line <= s.end) return s.module
+    }
+    return ctx.moduleImportBindings.get(name)
+  }
+
+  private conditionalImportHides(ctx: PythonContext, name: string, line: number | undefined): boolean {
+    if (!ctx.conditionalImportBindings.has(name)) return false
+    const blocks = ctx.conditionalImportBindingBlocks?.get(name)
+    if (!blocks || blocks.length === 0) return true
+    if (line === undefined || !Number.isFinite(line) || line <= 0) return true
+    for (const b of blocks) if (line >= b.start && line <= b.end) return false
+    return true
+  }
+
   private certifyImportEvidenceClaims(ctx: PythonContext): void {
     const bindings = ctx.moduleImportBindings
     if (!bindings || bindings.size === 0) return
@@ -7750,9 +7857,9 @@ export class RealPythonAnalyzer implements ASTEngine.LanguageAnalyzer {
       // exactly where it was — unresolved and honestly so.
       if (label === "decorates" && route.indexOf(".") > 0) {
         if (root.length === 0) continue
-        const specifier = bindings.get(root)
+        const specifier = this.importSpecifierAt(ctx, root, line)
         if (!specifier) continue
-        if (ctx.conditionalImportBindings.has(root)) continue
+        if (this.conditionalImportHides(ctx, root, line)) continue
         if (shadowedAt(line, root)) continue
         if (ctx.projectModuleVerdict?.(specifier) !== "third-party") continue
         md.isExternalTarget = true
@@ -7761,9 +7868,9 @@ export class RealPythonAnalyzer implements ASTEngine.LanguageAnalyzer {
         continue
       }
       if (root.length > 0 && route.indexOf(".") > 0) {
-        const specifier = bindings.get(root)
+        const specifier = this.importSpecifierAt(ctx, root, line)
         if (!specifier) continue
-        if (ctx.conditionalImportBindings.has(root)) continue
+        if (this.conditionalImportHides(ctx, root, line)) continue
         if (shadowedAt(line, root)) continue
         // THE PROJECT-INDEX SUPPRESSION. A claim of externality on this project's OWN code is
         // the one outcome the lane treats as a false statement, and only a complete index can
@@ -7777,9 +7884,9 @@ export class RealPythonAnalyzer implements ASTEngine.LanguageAnalyzer {
         md.externalSpecifier = specifier
         continue
       }
-      const specifier = bindings.get(tgt)
+      const specifier = this.importSpecifierAt(ctx, tgt, line)
       if (!specifier) continue
-      if (ctx.conditionalImportBindings.has(tgt)) continue
+      if (this.conditionalImportHides(ctx, tgt, line)) continue
       if (shadowedAt(line, tgt)) continue
       // The same suppression on the TARGET-BOUND shape (`from a.b import C` -> a read of `C`).
       if (ctx.projectModuleVerdict?.(specifier) === "project-local") continue
