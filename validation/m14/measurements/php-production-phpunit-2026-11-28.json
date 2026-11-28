@@ -1,13 +1,13 @@
 {
   "instrument": "validation/m14/fixtures/php/production-arm.mts",
   "repo": "phpunit",
-  "measured": "2026-11-28T20:55:09.749Z",
+  "measured": "2026-11-28T22:49:26.674Z",
   "scope": "whole project index; every relationship row in the database",
   "labels": {
     "calls": {
       "edges": 45653,
-      "resolved": 25859,
-      "crossFile": 21298
+      "resolved": 25744,
+      "crossFile": 21183
     },
     "uses": {
       "edges": 44648,
@@ -82,13 +82,13 @@
   "receiverEvidence": [
     {
       "evidence": null,
-      "n": 42103,
+      "n": 42240,
       "resolved": 22937
     },
     {
       "evidence": "stable-local",
-      "n": 2113,
-      "resolved": 1895
+      "n": 1976,
+      "resolved": 1780
     },
     {
       "evidence": "stable-parameter",

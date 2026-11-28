@@ -1,18 +1,18 @@
 {
   "instrument": "validation/m14/fixtures/php/production-arm.mts",
   "repo": "phpmyadmin",
-  "measured": "2026-11-28T20:41:48.714Z",
+  "measured": "2026-11-28T22:56:58.255Z",
   "scope": "whole project index; every relationship row in the database",
   "labels": {
     "calls": {
       "edges": 41334,
-      "resolved": 17891,
-      "crossFile": 14788
+      "resolved": 17359,
+      "crossFile": 14256
     },
     "uses": {
       "edges": 78459,
-      "resolved": 17511,
-      "crossFile": 6860
+      "resolved": 17408,
+      "crossFile": 6757
     },
     "contains": {
       "edges": 11457,
@@ -82,13 +82,13 @@
   "receiverEvidence": [
     {
       "evidence": null,
-      "n": 33349,
+      "n": 33895,
       "resolved": 10440
     },
     {
       "evidence": "stable-local",
-      "n": 2067,
-      "resolved": 1845
+      "n": 1521,
+      "resolved": 1313
     },
     {
       "evidence": "stable-parameter",

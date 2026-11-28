@@ -100,10 +100,57 @@ export function stablePhpLocalReceivers(
   if (!body) return new Map()
   type Bind = { at: number; classText?: string }
   const binds = new Map<string, Bind[]>()
+  // A NAME THIS BODY CAN NO LONGER SPEAK FOR. The one-binding test is not enough on its own:
+  // a variable passed to an unknown callee may be REBOUND by reference, and one captured by
+  // reference (`use (&$v)`) can be replaced when the closure runs. Both are the same hazard the
+  // parameter reader already declines, and leaving them out would publish an owner the file does
+  // not guarantee — the one direction this pass treats as worse than no edge.
+  const disqualified = new Set<string>()
+  // CAPTURE BY REFERENCE, PRE-PASS: `use (&$v)` lets the closure replace the local when it runs,
+  // and the closure subtree is skipped by the binding walk (it is a different scope) — so the
+  // clause has to be read before the skip, or a captured local keeps an owner it no longer has.
+  {
+    const stack: Node[] = [body]
+    while (stack.length) {
+      const node = stack.pop()!
+      if (node.type === "anonymous_function_use_clause" && node.text.includes("&")) {
+        // THE GRAMMAR WRAPS A BY-REFERENCE CAPTURE (`by_ref: &$motor`), so the variable is not a
+        // direct child of the clause — a first version looked only at direct children and the
+        // fixture caught it (the owner survived a capture that can replace it).
+        const inner: Node[] = [node]
+        while (inner.length) {
+          const c = inner.pop()!
+          if (c.type === "variable_name") disqualified.add(c.text)
+          for (const g of c.namedChildren) if (g) inner.push(g)
+        }
+      }
+      for (const child of node.namedChildren) if (child) stack.push(child)
+    }
+  }
   const pending: Node[] = [body]
   while (pending.length) {
     const node = pending.pop()!
     const kind = node.type
+    // (the use clause is reached by the WHOLE-BODY pre-pass below, not here: the closure that owns
+    // it is skipped as a different scope, so its clause would never be visited in this walk)
+    if (["argument", "reference_assignment_expression", "update_expression", "global_declaration", "static_variable_declaration"].includes(kind)) {
+      // THE VARIABLE ITSELF, NOT EVERY NAME UNDER THE NODE. `foo($v->m())` passes the RESULT of
+      // the call; `$v` is not exposed to the callee, and disqualifying it made the fixture's
+      // `strlen($obj->viaPlainVariable())` lose an owner it had proved. Only a bare `$v` argument
+      // (or a spread of it) can be rebound by reference.
+      for (const child of node.namedChildren) {
+        const target = child?.type === "spread_element" ? child.namedChild(0) : child
+        if (target?.type === "variable_name") disqualified.add(target.text)
+      }
+    }
+    if (kind === "unset_statement") {
+      const stack: Node[] = [node]
+      while (stack.length) {
+        const c = stack.pop()!
+        if (c.type === "variable_name") disqualified.add(c.text)
+        for (const g of c.namedChildren) if (g) stack.push(g)
+      }
+    }
     if (node !== body && ["anonymous_function", "arrow_function", "function_definition", "method_declaration", "class_declaration", "trait_declaration", "interface_declaration", "enum_declaration"].includes(kind)) continue
     if (kind === "dynamic_variable_name" || kind === "eval_expression") return new Map()
     if (kind === "function_call_expression") {
@@ -129,7 +176,7 @@ export function stablePhpLocalReceivers(
   }
   const types = new Map<string, PhpReceiverType>()
   for (const [name, list] of binds) {
-    if (list.length !== 1) continue
+    if (list.length !== 1 || disqualified.has(name)) continue
     const bind = list[0]!
     if (bind.classText === undefined) continue
     const resolved = resolve(bind.classText)
