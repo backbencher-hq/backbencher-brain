@@ -1767,14 +1767,60 @@ export class RealDartAnalyzer implements ASTEngine.LanguageAnalyzer {
     }
   }
 
+  /**
+   * THE MODIFIERS OF ONE TOP-LEVEL DECLARATION, read from ITS OWN WINDOW.
+   *
+   * A top-level variable is NOT wrapped in a `declaration` node: `late int x = 0;` is
+   * `late`, `type_identifier(int)` and `initialized_identifier_list` as SEPARATE children of
+   * `program`. `hasModifier(list, "final")` therefore found nothing on the list and then
+   * scanned the list's PARENT — the whole program — so a file containing `final y` anywhere
+   * marked EVERY top-level variable final and const. Measured on one file with `late int x`,
+   * `final y`, `const z`, `var w`: all four published as `constant` with
+   * `isFinal:true, isConst:true`. The window is the run of modifier/type siblings written
+   * immediately before the list, which is the only nodes that belong to this declaration.
+   */
+  private topLevelModifiers(list: Node): { isFinal: boolean; isConst: boolean; isLate: boolean } {
+    let isFinal = false
+    let isConst = false
+    let isLate = false
+    const TYPEY = new Set([
+      "type_identifier", "inferred_type", "nullable_type", "void_type", "record_type",
+      "function_type", "late", "final", "const", "final_builtin", "const_builtin",
+    ])
+    // MODIFIER TOKENS ARE ANONYMOUS AT TOP LEVEL. `late int x = 0;` is
+    // `late`(anonymous) + `type_identifier(int)` + list as siblings of `program`, so the
+    // named-sibling walk skipped the one token that says `late`. Walk RAW siblings and
+    // accept the modifier vocabulary the grammar writes there.
+    let sib = list.previousSibling
+    let guard = 0
+    while (sib && guard++ < 10) {
+      const text = String(sib.text ?? "")
+      if (!sib.isNamed) {
+        if (text === "late") isLate = true
+        else if (text === "final") isFinal = true
+        else if (text === "const") isConst = true
+        else if (text !== "var" && text !== "external" && text !== "static") break
+        sib = sib.previousSibling
+        continue
+      }
+      if (sib.type === "final_builtin" || sib.type === "const_builtin") {
+        if (sib.type === "final_builtin" || text.includes("final")) isFinal = true
+        if (sib.type === "const_builtin" || text.includes("const")) isConst = true
+      } else if (!TYPEY.has(sib.type)) {
+        break
+      }
+      sib = sib.previousSibling
+    }
+    return { isFinal, isConst, isLate }
+  }
+
   private processTopLevelVariables(
     node: Node,
     symbols: ASTEngine.UniversalSymbol[],
     scopeStack: DartScopeEntry[],
     nameLines: Map<string, number>,
   ): void {
-    const isFinal = this.hasModifier(node, "final") || this.hasModifier(node.parent!, "final")
-    const isConst = this.hasModifier(node, "const") || this.hasModifier(node.parent!, "const")
+    const { isFinal, isConst, isLate } = this.topLevelModifiers(node)
     const dataType = this.extractFieldType(node, node)
     const declRange = this.nodeToRange(node)
 
@@ -1798,7 +1844,7 @@ export class RealDartAnalyzer implements ASTEngine.LanguageAnalyzer {
         range: declRange,
         scope: scopeString(scopeStack),
         visibility: name.startsWith("_") ? "private" : "public",
-        metadata: { isStatic: false, isFinal, isConst, dataType, isField: false, isTopLevelVariable: true },
+        metadata: { isStatic: false, isFinal, isConst, isLate, dataType, isField: false, isTopLevelVariable: true },
       })
     }
   }
@@ -2980,20 +3026,24 @@ export class RealDartAnalyzer implements ASTEngine.LanguageAnalyzer {
       const st: Node[] = [node]
       while (st.length > 0) {
         const m = st.pop()!
-        if (m.type === "mixin_declaration") {
-          const name = m.namedChildren.find((c) => c?.type === "identifier")?.text
-          if (name) {
-            const onTypes: string[] = []
-            for (const c of m.namedChildren ?? []) {
-              // DIRECT type_identifier children are the `on` clause; a bound inside
-              // `type_parameters` is not (it is nested, not a direct child).
-              if (c && c.type === "type_identifier") onTypes.push(c.text)
-            }
-            if (onTypes.length > 0) {
-              const list = inFileBases.get(name) ?? []
-              for (const b of onTypes) if (!list.includes(b)) list.push(b)
-              inFileBases.set(name, list)
-            }
+        if (m.type === "mixin_declaration" || m.type === "extension_declaration") {
+          const directIds: string[] = []
+          for (const c of m.namedChildren ?? []) {
+            // DIRECT type_identifier children are the `on` clause; a bound inside
+            // `type_parameters` is not (it is nested, not a direct child).
+            if (c && c.type === "type_identifier") directIds.push(c.text)
+          }
+          let name = ""
+          if (m.type === "mixin_declaration") {
+            name = m.namedChildren.find((c) => c?.type === "identifier")?.text ?? ""
+          } else {
+            const own = m.namedChildren.find((c) => c?.type === "identifier")?.text
+            name = own ? own : (directIds[0] ? `${DART_UNNAMED_EXTENSION}_${directIds[0]}` : "")
+          }
+          if (name && directIds.length > 0) {
+            const list = inFileBases.get(name) ?? []
+            for (const b of directIds) if (!list.includes(b)) list.push(b)
+            inFileBases.set(name, list)
           }
         }
         for (let i = m.namedChildCount - 1; i >= 0; i--) { const c = m.namedChild(i); if (c) st.push(c) }
@@ -3429,7 +3479,19 @@ export class RealDartAnalyzer implements ASTEngine.LanguageAnalyzer {
       // Whether a STRICT ancestor's whole subtree has already been collected into
       // `locals`. See the block below for why that makes a re-walk redundant.
       let childInsideCollected = insideCollected
-      if (t === "function_body" || t === "function_expression_body" || t === "block") {
+      // A SWITCH CASE BINDS ITS PATTERN NAMES FOR THE CASE BODY, and an inline case body
+      // (`case (int a, int b): print(a);`) has NO `block` node, so no scope trigger ever
+      // merged the bindings: `a` and `b` read as unknown names and published the BARE
+      // leaves instead of the family's binding spelling. The same shape exists in a
+      // `switch_expression_case` (`int k => k`) and in an inline `if (o case int n) print(n);`.
+      // A case's pattern subtree is exactly the set of names the body may read.
+      // (A pattern TYPE list here is a dead-literal farm: the pinned grammar has no
+      // `logical_or_pattern` node — the fixture-coverage gate named it — and the
+      // vocabulary differs per grammar revision. The suffix test accepts every pattern
+      // node the grammar actually produces without naming one.)
+      const isCaseScope = t === "switch_statement_case" || t === "switch_expression_case" ||
+        (t === "if_statement" && (n.namedChildren ?? []).some((c) => !!c && c.type.endsWith("_pattern")))
+      if (t === "function_body" || t === "function_expression_body" || t === "block" || isCaseScope) {
         // `collectDartLocals(n)` returns the names declared in subtree(n). If a strict
         // ancestor A already had its whole subtree collected, then subtree(n) is a SUBSET
         // of subtree(A), so S(n) ⊆ S(A) — and S(A) was merged into the `locals` this node
@@ -3841,7 +3903,15 @@ export class RealDartAnalyzer implements ASTEngine.LanguageAnalyzer {
               }
               return cur
             }
-            const ownerCand = chainOwner()
+            // A PREFIX-QUALIFIED TYPE IS NOT A FIELD CHAIN. `intl.Intl.pluralLogic(...)` walks
+            // `Intl` -> `pluralLogic`, and `Intl` is a TYPE named after a library PREFIX, not a
+            // field of a value — the field walk refuses it (the head `intl` is lowercase and has
+            // no type), so the target fell back to a bare `pluralLogic` and LOST the claim the
+            // pre-chain spelling carried (`baseBeyondRunScope: Intl`, 2,778 rows measured on the
+            // whole corpus). When the walk cannot type the receiver, the original rule is still
+            // right for a CAPITALIZED second-to-last link: that link names a type.
+            const walked = chainOwner()
+            const ownerCand = walked ?? (links.length > 1 && before !== null && isCapitalized(before) ? before : null)
             const ownMeta = links.length > 1 ? null : receiverOwnerMeta(head, owner, localTypes, localEvidence)
             const q = qualifiedTarget(ownerCand, method)
             // EXTENSION METHOD: the receiver's type does not declare the member, but
@@ -3851,10 +3921,21 @@ export class RealDartAnalyzer implements ASTEngine.LanguageAnalyzer {
             // have, which makes the store's owner resolver withdraw the row's
             // binding. An ambiguous extension pair (two extensions on the same
             // target, same member) is refused in `extensionOwnerFor`.
-            const extOwner = q.target ? null : (ownerCand !== null ? extensionOwnerFor(ownerCand, method) : null)
+            // AN INHERITED/BOUND MEMBER REACHED THROUGH A RECEIVER. `this.run()` inside
+            // `extension X on A` and `this.load()` inside `mixin M on Api` name a member of
+            // the ON type, not of the extension/mixin — `qualifiedTarget("X", …)` correctly
+            // finds no such declaration on X and cuts, and the bare-call arm's inherited
+            // fallback is never reached because the receiver makes this a CHAIN. Same rule,
+            // same `inFileBases` (which now carries the `on` clauses), applied where the
+            // receiver names the container's own `this`.
+            const inheritedChainOwner = q.target ? null : inheritedDeclaringOwner(method, ownerCand)
+            const qFinal = inheritedChainOwner && fileQualified.has(`${inheritedChainOwner}.${method}`)
+              ? { target: `${inheritedChainOwner}.${method}`, cause: null as string | null }
+              : q
+            const extOwner = qFinal.target ? null : (ownerCand !== null ? extensionOwnerFor(ownerCand, method) : null)
             relationships.push({
               source: callSource,
-              target: extOwner ? `${extOwner}.${method}` : (q.target ?? method),
+              target: extOwner ? `${extOwner}.${method}` : (qFinal.target ?? method),
               type: ASTEngine.RelationshipType.Calls,
               confidence: 0.9,
               line_number: this.nodeLine(calleeNode),
@@ -3878,8 +3959,9 @@ export class RealDartAnalyzer implements ASTEngine.LanguageAnalyzer {
                 ...(extOwner
                   ? { isExtensionMember: true, qualifier: "extension" }
                   : {
-                      ...(q.target ? { qualifier: "chain" } : {}),
-                      ...receiverCut(q),
+                      ...(qFinal.target ? { qualifier: inheritedChainOwner ? "inherited" : "chain" } : {}),
+                      ...(inheritedChainOwner ? { inheritedFrom: inheritedChainOwner } : {}),
+                      ...receiverCut(qFinal),
                       // THE STORE'S CHANNEL (see `receiverOwnerMeta`): the exactly-known receiver
                       // type plus the evidence class. Additive — the target spelling above is
                       // unchanged, so nothing here can move an edge. Withheld for an EXTENSION
@@ -3972,24 +4054,32 @@ export class RealDartAnalyzer implements ASTEngine.LanguageAnalyzer {
               const ownMeta = receiverOwnerMeta(head, owner, localTypes, localEvidence)
               const readOwner = headOwner(head, owner, localTypes)
               const q = qualifiedTarget(readOwner, member)
+              // AN INHERITED/BOUND MEMBER READ THROUGH A RECEIVER — `this.size` inside
+              // `mixin M on Api` or `extension X on A` reads the ON type's getter. The call
+              // arm gained the same fallback (same `inFileBases`), and a read has no chain
+              // counter to distinguish it, so the rule is stated here too.
+              const inheritedReadOwner = q.target ? null : inheritedDeclaringOwner(member, readOwner)
+              const qR = inheritedReadOwner && fileQualified.has(`${inheritedReadOwner}.${member}`)
+                ? { target: `${inheritedReadOwner}.${member}`, cause: null as string | null }
+                : q
               // EXTENSION MEMBER READ/TEAR-OFF (`x.extra` on a type whose `extra`
               // is an extension's): the target is the extension's member, and the
               // receiver owner is withheld for the reason the call arm states.
-              const extOwner = q.target ? null : (readOwner !== null ? extensionOwnerFor(readOwner, member) : null)
+              const extOwner = qR.target ? null : (readOwner !== null ? extensionOwnerFor(readOwner, member) : null)
               relationships.push({
                 source: callSource,
-                target: extOwner ? `${extOwner}.${member}` : (q.target ?? member),
+                target: extOwner ? `${extOwner}.${member}` : (qR.target ?? member),
                 type: ASTEngine.RelationshipType.Uses,
                 confidence: 0.9,
                 line_number: this.nodeLine(memberNode),
                 metadata: extOwner
                   ? { isMemberRead: true, isExtensionMember: true, qualifier: "extension" }
-                  : q.target
+                  : qR.target
                     // THE CLAIM TRAVELS WITH THE SPELLING — see `apply-recv-spell.py` #4: this ternary
                     // consulted only `q.target`, so the claim was dropped the moment there was a
                     // target to spell.
-                    ? { isMemberRead: true, qualifier: "head", ...receiverCut(q), ...(ownMeta ?? {}) }
-                    : { isMemberRead: true, ...receiverCut(q), ...(ownMeta ?? {}) },
+                    ? { isMemberRead: true, qualifier: inheritedReadOwner ? "inherited" : "head", ...(inheritedReadOwner ? { inheritedFrom: inheritedReadOwner } : {}), ...receiverCut(qR), ...(ownMeta ?? {}) }
+                    : { isMemberRead: true, ...receiverCut(qR), ...(ownMeta ?? {}) },
               })
             }
           }
