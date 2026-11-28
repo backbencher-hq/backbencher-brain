@@ -15,23 +15,25 @@ has never seen the corpus it claims to describe.
 
 Each entry: the shape, the measurement, the fix, and the thing that keeps it fixed.
 
-### #1007 — a `#define` inside an initializer list carried no macro symbol
+### #1007 — 106 `#define` directives carried no macro symbol, and the CAUSE was the grammar, not the walk (CORRECTED)
 
 `static const struct cfunction function_list[] = { … #define BINOP(name) CFUNC(…) … }` is legal C
-(directives are line-based) and the pinned grammar does represent it as a `preproc_def` node, but the
-ordinary `visit()` walk does not descend into an initializer list, so no macro symbol was minted: the
-name was invisible to every rule that keys on macro names and unresolvable at its own reads. The
-macro FACTS already came from a whole-tree pre-pass; only the symbol came from the walk.
+(directives are line-based). **Measured:** `verify-c-lane.ts --corpus <sqlite> --max-files 100000`
+counted **106** `#define` text lines with no macro symbol over 354 files (the 40-file slice read 5,
+which is why the slice never showed it).
 
-**Measured:** `verify-c-lane.ts --corpus <sqlite> --max-files 100000` counted **106** `#define`
-directives carrying no macro symbol over 354 files (the 40-file slice read 5, which is why the slice
-never showed it).
-
-**Fix:** an additive whole-tree sweep at the end of `analyze()`, reusing `extractMacro`, skipping
-every name already published.
-
-**Kept fixed by:** P13a, a ZERO gate — every `preproc_def` / `preproc_function_def` node must carry a
-macro symbol — which now reads **0 over 416 files** (sqlite), 131 (jq), 809 (redis).
+**THIS PASS GOT THE DIAGNOSIS WRONG AND THE CORRECTION IS RECORDED IN PLACE.** It shipped an additive
+whole-tree sweep on the theory that the `visit()` walk never reaches such a directive. The directive
+is not a `preproc_def` node at all: the pinned wasm recovers the line as an `ERROR`
+(`58:0 ERROR "#define BINOP(name)"`), so nothing can be extracted from the parse and minting a symbol
+from the raw text was refused two waves earlier for a reason that has not changed (a `#define` inside
+a `/* */` block reads identically, and that class is unmeasured). The sweep was therefore **inert**:
+with it disabled, P13a still read 0, because the walk already reaches every directive NODE the
+grammar produces — including one written inside a struct body, which is now pinned as a CONTROL by
+`c/directive-and-macro-name-in-hard-regions-1007`. Inert code that no probe can fail on is not
+evidence, so it was **deleted** (commit `0e3c4c9e2`). What survives is the measurement and the split
+of P13 into a ZERO gate on directive NODES (P13a: 0 over 416 / 131 / 809 files) and a RATE-scored
+grammar residual (P13b: 114/416, 10/131, 45/809).
 
 ### #1008 — the macro's NAME is a node inside the ERROR, not text to be re-read
 
@@ -80,7 +82,7 @@ IS a container kind (or one that cannot say what its member is).
 **Measured:** P8 at redis's whole population: 6 rows → 0, all six now explained by arm membership
 except the five macro-composed ones in §2.
 
-### #1011 — the oracle could not model a macro redefinition, and said so as a defect
+### #1013 — the oracle could not model a macro redefinition, and said so as a defect
 
 `overrides` is derived by TWO walkers (the analyzer's and `script/m14/oracles/c-truth.ts`). They agree
 on function redefinitions and diverge on one macro chain: `libcmpp.c` defines `A` at 3538, `#undef`s
@@ -130,19 +132,33 @@ Spec: `script/m14/spec/c-completeness.json#C-D28`.
 
 | check | command | reading |
 | --- | --- | --- |
-| fixtures | `bun run script/m14/run-fixtures.ts --lang c` | **62/62** |
-| lane gate, sqlite | `verify-c-lane.ts --corpus <sqlite> --max-files 100000` | **PASSED** · 58/58 mutants · 0 violations · P13a 0 · P13b 114/416 |
-| lane gate, jq | same, `<jq>` | **PASSED** · 58/58 · 0 · P13a 0 · P13b 10/131 |
-| lane gate, redis | same, `<redis>` | **PASSED** · 58/58 · 0 · P13a 0 · P13b 45/809 · P8 EXEMPTED 5 (C-D28) |
-| resolution census, sqlite 120 `.c` | `c-resolution-census.ts --repo=sqlite --cap=120` | 60,581 edges · 41,255 resolved = **68.80%** · 10,984 ambiguous · 3,504 unresolved · extOK 4,199 · extFAIL 20 · path 619 |
-| resolution census, jq 45 `.c` | `--repo=jq --cap=45` | 14,448 · 8,610 = **61.06%** · 4,219 · 229 · 1,033 · 10 · 347 |
-| resolution census, redis 120 `.c` | `--repo=redis --cap=120` | 21,872 · 14,540 = **68.32%** · 3,827 · 1,295 · 1,618 · 3 · 589 |
+| fixtures | `bun run script/m14/run-fixtures.ts --lang c` | **63/63** |
+| lane gate, sqlite | `verify-c-lane.ts --corpus <sqlite> --max-files 100000` | **PASSED** · 59/59 mutants · 0 violations · P13a 0 · P13b 114/417 |
+| lane gate, jq | same, `<jq>` | **PASSED** · 59/59 · 0 · P13a 0 · P13b 10/132 |
+| lane gate, redis | same, `<redis>` | **PASSED** · 59/59 · 0 · P13a 0 · P13b 45/810 · P8 EXEMPTED 5 (C-D28) |
+| resolution census, sqlite 120 `.c` | `c-resolution-census.ts --repo=sqlite --cap=120` | 60,581 edges · 41,255 resolved = **68.10% of edges** (68.80% of judged) · 10,984 ambiguous · 3,504 unresolved · extOK 4,199 · extFAIL 20 · path 619 |
+| resolution census, jq 45 `.c` | `--repo=jq --cap=45` | 14,448 · 8,610 = **59.59% of edges** (61.06% of judged) · 4,219 · 229 · 1,033 · 10 · 347 |
+| resolution census, redis 120 `.c` | `--repo=redis --cap=120` | 21,872 · 14,540 = **66.48% of edges** (68.32% of judged) · 3,827 · 1,295 · 1,618 · 3 · 589 |
 | whole population | `c-emission-census.ts --cap=0` | 5,002/5,002 parsed · 0 failures · control PASS · calls 353,369 · uses 162,229 · references 106,614 · contains 15,244 · imports 9,381 · part_of 8,315 · overrides 862 · instantiates 182 · exports 146 |
 | oracle, contains | `c-oracle-verify.ts --repo <each>` | 4,654/4,654 · 404/404 · 1,974/1,974, MISSING 0 |
 | oracle, overrides | same | 54/54 · 23/23 · 83/83, UNEXPLAINED 0, ADMITTED 1+1 macro rows |
 | oracle, exports | same | 66/72 (sqlite) · 6/24 (redis) MISSING — the marker-class symbol gap already ruled in §"exports" of the doc: a prototype whose return type is a marker macro mints no function symbol |
 | applicability | `c-applicable-set.ts --json` | `ok: true`, findings [] |
 | citations | `c-citation-probe.ts` | **PASSED** |
+
+## 5. Reconciliation with the parallel C session (same lane, two agents)
+
+The second closing pass ran in two sessions against one lane. Where the two disagreed, the resolution
+is recorded here rather than averaged:
+
+| point | resolution |
+| --- | --- |
+| #1007's sweep | **Theirs.** It was measured INERT and deleted: `#define` inside an initializer list is an `ERROR`, not a `preproc_def`, and P13a still read 0 with the sweep disabled. The measurement and the deletion stand; the diagnosis in this page's §1 is corrected above, and the struct-body directive is pinned as a CONTROL (`c/directive-and-macro-name-in-hard-regions-1007`). |
+| the anonymous-aggregate declarator naming | **Theirs is the number.** It is `#1011` with a mutant (`c-lane/1011-anonymous-aggregate-placeholder`) and a fixture; this page's macro-redefinition admission was renumbered `#1013` so one number names one defect. |
+| the P8 macro-composed-name exemption | **Theirs is stronger.** Exempting by "the owner's name is a macro symbol IN THIS FILE" finds nothing when the macro lives in another header; the payload now states `macroComposedName` on the function symbol and the gate reads that. |
+| the closing census artifacts | Both sets measured the same run; the uncited duplicates (`resolution-census-{sqlite,jq,redis}.json`) were removed and the doc cites `c-resolution-census-*-closing.json`. |
+| the resolution RATE | Two denominators were in circulation. Both are now printed everywhere: **68.10% of edges** (derivable from the table) and **68.80% of judged** (what the instrument prints). |
+| the union half of the arm walk | **Still this pass's**, and it had NO gate: added as `c-lane/1012-union-arm-members` + `c/union-arm-members-1012`, whose pinned row is the nested `#else` arm. Mutants 58 → **59**, fixtures 62 → **63**. |
 
 **What this pass did NOT measure:** the `curl` / `libgit2` corpora are absent on this box
 (`NOT RE-MEASURED`), and `instantiates` remains a consistency check rather than semantic truth (the

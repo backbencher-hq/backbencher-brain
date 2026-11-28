@@ -383,13 +383,18 @@ vocabulary boundary, not an analyzer gap.
 
 ### 8e. Gates at this tree
 
-`run-fixtures.ts --lang c` **59/59** · `verify-c-lane.ts` **PASSED on sqlite, jq and redis — 54/54
-live mutants, 5 retired with a reason, 0 property violations, P13 scored** ·
+`run-fixtures.ts --lang c` **63/63** · `verify-c-lane.ts` **PASSED on sqlite, jq and redis at their
+WHOLE population — 59/59 live mutants, 5 retired with a reason, 0 property violations, P13a 0 and
+P13b scored as a rate** ·
 `audit-analyzer-grammar.ts c` **PASS refs=69 unknown=0 unknownFields=0** · `c-citation-probe.ts`
 **PASSED** · `c-oracle-verify.ts --selftest` **PASSED** · `m12-truth-drift.ts` 92 pinned facts →
-85 / 3 / 4 with the three classified · `differential.ts --lang c` sqlite **97.9% / MISSING 80 /
-unexplained 340** and jq **95.6% / MISSING 139 / unexplained 226**, every MISSING row one label class
-and every unexplained row a `references` the shared oracle cannot derive ·
+85 / 3 / 4 with the three classified · `differential.ts --lang c` sqlite **98.7% covered / MISSING 122 / unexplained 760** and jq **95.6% /
+MISSING 149 / unexplained 242**. Every unexplained row is a class this lane has measured and named:
+738 + 240 are `references` the shared oracle cannot derive (attributed row-for-row by
+`tmp/c-audit/reference-oracle-attribution.ts`), 22 + 1 are `instantiates`, which the shared differential
+declares TRUTHLESS, and 1 (jq) is a macro redefinition the differential has no model of — the class
+`c-oracle-verify.ts` now ADMITS with a count (#1013). The MISSING rows are the marker-class `exports`
+gap ruled below. ·
 `npx tsc --noEmit -p tsconfig.json` and `-p tsconfig.scripts.json` both **clean**.
 
 ### 8f. Two more defects, and the classes that are NOT defects
@@ -540,9 +545,9 @@ is quoted from an earlier run.
 | check | command | result |
 | --- | --- | --- |
 | fixtures | `bun run script/m14/run-fixtures.ts --lang c` | **62 pass / 0 fail**, baseline gate: no regressions |
-| lane gate, sqlite | `verify-c-lane.ts --corpus <sqlite> --max-files 100000` | **C LANE GATE PASSED — 58/58 live mutants, 5 retired with a reason, 0 property violations, P13a 0, P13b 114/416 files** |
-| lane gate, jq | same, `--corpus <jq>` | **PASSED — 58/58, 0 violations, P13a 0, P13b 10/131** |
-| lane gate, redis | same, `--corpus <redis>` | **PASSED — 58/58, 0 violations, P13a 0, P13b 45/809, P8 exempts 5 macro-composed-name rows (C-D28)** |
+| lane gate, sqlite | `verify-c-lane.ts --corpus <sqlite> --max-files 100000` | **C LANE GATE PASSED — 59/59 live mutants, 5 retired with a reason, 0 property violations, P13a 0, P13b 114/417 files** |
+| lane gate, jq | same, `--corpus <jq>` | **PASSED — 59/59, 0 violations, P13a 0, P13b 10/132** |
+| lane gate, redis | same, `--corpus <redis>` | **PASSED — 59/59, 0 violations, P13a 0, P13b 45/810, P8 exempts 5 macro-composed-name rows (C-D28)** |
 
 The three gate rows are run over each corpus's **WHOLE** population (`--max-files 100000`: sqlite 354
 corpus files, jq 69, redis 747), not the 40-file slice, because that is the population the claim is

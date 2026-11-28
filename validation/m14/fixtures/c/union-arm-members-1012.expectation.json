@@ -1,0 +1,74 @@
+{
+  "fixtureId": "c/union-arm-members-1012",
+  "language": "c",
+  "authoredBeforeAnalyzerRun": true,
+  "rationale": "Pins the UNION half of the arm walk. #957 fixed the STRUCT extractor so a member written inside `#ifdef`/`#else` is published (both arms, because the preprocessor is textual -- C-D2), and the union extractor was left iterating named children and handling only `field_declaration`, so an arm member was silently dropped there: redis/deps/lua/src/lua_bit.c:47-54 published `contains BitNum -> n` and nothing for `b`, which is the POSIX build's own member. Two properties are pinned in one fixture because they fail in different ways: (1) EVERY arm is published, and the arms NEST in the pinned grammar (`#ifdef > #elif > #else`), so the `#else` arm is the row a one-level descent drops -- that is `same`; (2) an arm member is CONDITIONAL, and publishing it with the union's own conditional state makes two arms naming one member look like two unconditional declarations of one name, which is not legal C in any compilation. The controls are a union with no arms at all (untouched by the walk) and the same arms on a STRUCT (the path #957 already covered) -- so a fix that regressed one kind while fixing the other fails here rather than shipping.",
+  "expectSymbols": [
+    { "name": "c1012_num", "kind": "type", "note": "a union symbol is kind `type`, the same as at HEAD" },
+    { "name": "c1012_plain", "kind": "type" },
+    { "name": "c1012_struct", "kind": "struct" },
+    { "name": "num_t", "kind": "type" },
+    { "name": "ubits_t", "kind": "type" },
+    { "name": "c1012_consume", "kind": "function" }
+  ],
+  "expectRelationships": [
+    {
+      "type": "contains",
+      "from": "c1012_num",
+      "target": "n",
+      "note": "CONTROL: the unconditional member before the arms."
+    },
+    {
+      "type": "contains",
+      "from": "c1012_num",
+      "target": "wide",
+      "note": "#1012, arm 1 of 3: the `#ifdef` member. Published before the fix too, which is what made the omission look complete."
+    },
+    {
+      "type": "contains",
+      "from": "c1012_num",
+      "target": "narrow",
+      "note": "#1012, arm 2 of 3: the `#elif` member -- one level deep, so a one-level descent reached THIS arm and stopped."
+    },
+    {
+      "type": "contains",
+      "from": "c1012_num",
+      "target": "same",
+      "note": "#1012, THE PINNED ROW: the `#else` member. In the pinned grammar the arms NEST (`#ifdef > #elif > #else`), so this row is missing from every walker that descends one level -- and in redis's lua_bit.c this is the arm the POSIX build compiles."
+    },
+    {
+      "type": "contains",
+      "from": "c1012_num",
+      "target": "always",
+      "note": "CONTROL: the unconditional member after the arms, so a walk that stopped at the first directive would fail here too."
+    },
+    {
+      "type": "contains",
+      "from": "c1012_plain",
+      "target": "plain",
+      "note": "CONTROL: a union with no arms at all -- the arm walk must not disturb the ordinary path."
+    },
+    {
+      "type": "contains",
+      "from": "c1012_plain",
+      "target": "other"
+    },
+    {
+      "type": "contains",
+      "from": "c1012_struct",
+      "target": "wide",
+      "note": "CONTROL: the STRUCT spelling of the same arms (#957's path). A union-only fix must leave this row where it is."
+    },
+    {
+      "type": "contains",
+      "from": "c1012_struct",
+      "target": "same",
+      "note": "CONTROL: the struct's `#else` arm, published since #957 and re-pinned here so the two kinds cannot drift apart again."
+    },
+    {
+      "type": "contains",
+      "from": "c1012_struct",
+      "target": "always"
+    }
+  ]
+}

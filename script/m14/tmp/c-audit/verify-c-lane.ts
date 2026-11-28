@@ -1886,6 +1886,29 @@ const MUTANTS: Mutant[] = [
       hasEdge(r, "contains", "c1011_mtx_t", "win_lock") &&
       hasEdge(r, "contains", "c1011_mtx_t", "mac_lock"),
   },
+  {
+    id: "c-lane/1012-union-arm-members",
+    defectClass: "dropped-construct",
+    defect:
+      "#1012: THE UNION HALF OF #957 WAS NEVER FIXED. The struct extractor descends into preprocessor arms since #957; the union extractor kept iterating named children and handling only `field_declaration`, so a union's arm members were silently dropped. Measured at redis's whole population: `deps/lua/src/lua_bit.c:47-54 typedef union { lua_Number n; #ifdef LUA_NUMBER_DOUBLE uint64_t b; #else UBits b; #endif } BitNum;` published `contains BitNum -> n` and NOTHING for `b` -- the POSIX build's own member -- and the differential's `contains` truth named the row. The same code also published an arm member with the UNION's conditional state, so two arms naming one member read as two unconditional declarations of one name, which the lane gate's P8 convicts and C forbids.\n\nThe mutant reverts the union walk to named children only, the pre-#1012 code exactly; the struct rows in the fact are its CONTROL, because a fix written once for both kinds must not regress the one that already worked.",
+    revert: (s) => {
+      const from = "        if (ARM_TYPES_U.has(childNode.type)) collectUnionArm(childNode)\n        else unionMemberNodes.push(childNode)"
+      if (s.split(from).length - 1 !== 1) throw new Error("#1012 anchor not found or not unique")
+      return s.replace(from, "        unionMemberNodes.push(childNode)")
+    },
+    fixture: "union-arm-members-1012",
+    fact: (r) =>
+      // THE PINNED ROW: every arm of the union, including the nested `#else`
+      hasEdge(r, "contains", "c1012_num", "wide") &&
+      hasEdge(r, "contains", "c1012_num", "narrow") &&
+      hasEdge(r, "contains", "c1012_num", "same") &&
+      // CONTROL: a union with no arms is untouched by the walk
+      hasEdge(r, "contains", "c1012_plain", "plain") &&
+      hasEdge(r, "contains", "c1012_plain", "other") &&
+      // CONTROL: the STRUCT spelling of the same arms, which #957 already covered
+      hasEdge(r, "contains", "c1012_struct", "wide") &&
+      hasEdge(r, "contains", "c1012_struct", "same"),
+  },
 ]
 
 // ---------------------------------------------------------------------------
