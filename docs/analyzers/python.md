@@ -1769,6 +1769,55 @@ forbids argument-as-row / leaf-only target / def-line / duplicate rows) and
 `python/decorators-nested-local-emits-nothing` (a bare `{type: decorates}` forbid wildcard — ANY row on a
 local def fails, including re-attribution).
 
+### A conditional import proves its name INSIDE its own block (PY-D42, 2026-11-27)
+
+`conditionalImportBindings` refuses an import-evidence claim for every name bound under a
+runtime-selected branch, because such a binding is not proof that EVERY execution binds that
+specifier. That rule is right — and it was applied to uses it does not describe. `ansible/
+_internal/_yaml/_loader.py` writes
+
+```python
+if HAS_LIBYAML:
+    from yaml.cyaml import CParser
+    class _Parser(CParser): ...
+else:
+    from yaml.reader import Reader
+    ...
+    class _Parser(Reader, Scanner, Parser, Composer): ...
+```
+
+where each base is imported in the SAME branch that uses it. Refusing those claims left 4 `extends`
+rows unresolved in that one file, plus `action_type` and `TraversableResources` elsewhere.
+
+The refusal is now scoped by **the block that holds the import** (`conditionalImportHides`): a use
+inside the same clause body is claimed exactly like a use after an unconditional import, and a use
+OUTSIDE every branch keeps the old refusal.
+
+**The fixture then found a second, older defect.** `class A(Thing)` inside `if FLAG: from ext_one
+import Thing` was claimed with **`ext_two`** — the `else` branch's module — because
+`moduleImportBindings` keeps ONE specifier per name, first-wins, and the walk is LIFO so "first" is
+not even source order. A claim states a specifier, so it must state the one IN FORCE AT THE USE:
+`importSpecifierAt` consults the branch's own range first and falls back to the flat map.
+
+Whole-population effect, arbiter, 11,489 files
+(`validation/m14/measurements/python-gate-conditional-import-2026-11-27.log`):
+
+| label | unresolved | extOK | ext? |
+|---|---|---|---|
+| calls | 99,120 → **99,056** | 54,354 → **54,412** | 16,483 → 16,489 |
+| uses | 49,468 → **49,463** | 16,735 → **16,740** | — |
+| references | 2,357 → **2,353** | 20,452 → **20,453** | 6,723 → 6,726 |
+| extends | 55 → **49** | 3,815 → **3,817** | 309 → 313 |
+| **TOTAL** | 208,574 → **208,495** | 131,318 → **131,384** | 28,749 → **28,762** |
+
+Resolved, ambiguous and `extFAIL` are unchanged (0 refuted claims): every moved row left `unresolved`
+for either a verified claim (66) or an honest `ext?` (13), and none of the 79 became ambiguous.
+
+Pinned by `validation/m14/fixtures/python/conditional-import-claim.mts` — **4 checks** (inside the
+block, outside the block, unconditional control, and the second branch claiming ITS OWN specifier),
+proved fail-able in both directions: restoring the blanket refusal fails A and D; falling back to the
+flat specifier map fails A.
+
 ### The `contains` residual: a qualified TARGET with no qualified IDENTITY (PY-D41, 2026-11-27)
 
 `contains` for a member whose name is a RESERVED endpoint (`default`, `exports`, `unknown`, the

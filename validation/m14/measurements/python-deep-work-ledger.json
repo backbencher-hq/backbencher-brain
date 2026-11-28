@@ -34,6 +34,24 @@
     "conditionalImports": "conservative"
   },
     "verified": {
+    "conditionalImportClaim": {
+      "probe": "validation/m14/fixtures/python/conditional-import-claim.mts",
+      "checks": 4,
+      "pass": true,
+      "command": "bun run validation/m14/fixtures/python/conditional-import-claim.mts",
+      "defect": "(1) the conditional-import refusal covered uses INSIDE the block that binds the name; (2) a name bound in BOTH branches carried ONE specifier, so `class A(Thing)` inside `if FLAG: from ext_one import Thing` was claimed with the else branch's module",
+      "arbiter": {
+        "population": "11,489 files",
+        "log": "validation/m14/measurements/python-gate-conditional-import-2026-11-27.log",
+        "totalUnresolved": [208574, 208495],
+        "extOK": [131318, 131384],
+        "extUnverified": [28749, 28762],
+        "resolved": [578077, 578077],
+        "ambiguous": [368156, 368156],
+        "extFAIL": 0
+      },
+      "failAble": "blanket refusal restored -> A and D fail; flat specifier map -> A fails"
+    },
     "memberQualifiedIdentity": {
       "probe": "validation/m14/fixtures/python/member-qualified-identity.mts",
       "checks": 7,
