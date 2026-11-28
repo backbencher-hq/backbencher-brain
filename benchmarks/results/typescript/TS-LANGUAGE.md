@@ -35,6 +35,38 @@ exact set.
 | `2633abb` | 5 | 0.750 (n=1) | — | — |
 | `f5772f3` | 3 | 1.000 (n=1) | — | — |
 
+### `ts-project1` (p-queue) — T1 replay, 30 valid runs
+
+The other project with data. T1 is a different track: apply the fix, graded pass/fail by the
+repository's own tests, not by a file set.
+
+| arm | n | passed | rate | bb calls |
+|---|---|---|---|---|
+| A (no bb) | 5 | 5 | 1.00 | 0 |
+| B (manual only) | 9 | 9 | 1.00 | 0 |
+| C (bb mounted) | 8 | 6 | 0.75 | **0** |
+| D (bb + skills) | 4 | 4 | 1.00 | 0 |
+| E (placebo) | 4 | 4 | 1.00 | 0 |
+
+**Every arm passes essentially everything, and no arm called bb even once.** These are
+single-file replay tasks of a 27-file repository — `grep` is the rational tool and the agent
+correctly never reached for anything else. The corpus is at ceiling and the treatment was never
+delivered.
+
+Arm C's 0.75 is **two failures on one task** (`e9074f0`), not a broad deficit. To be precise
+about what that evidence supports: of the three arm-C runs on that task one passed and two
+failed, while arm A passed 2/2, B 2/2 and D 2/2 on the *same* task. Those two failures
+carry `success: false` with an empty grade block — no test counts and no reason — so **the cause
+is not recorded and is not attributed here**. It may be a genuine bad submission or an
+incomplete grade; the run record does not say, and this page will not guess. What it does not
+support is any claim about bb, because no arm in this project called bb once.
+
+This is the corpus that motivated moving to `ts-project4`'s cross-file shape in the first place.
+It is recorded here so the record shows *both* projects rather than only the one with a result.
+
+`ts-project2` (immer) has 6 tasks and **no runs**. `ts-project3` has no tasks. Neither
+contributes to any figure on this page.
+
 ## 2. Per-language: the arm comparison
 
 ```
