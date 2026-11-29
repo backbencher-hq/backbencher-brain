@@ -1,39 +1,39 @@
-# FSHARP — THE WHOLE-POPULATION ARM (2026-11-29), and what it is NOT
+# FSHARP — THE WHOLE-POPULATION ARM (2026-11-29): **26 of 26 REPOSITORIES, COMPLETE**
 
-**THIS IS A PER-PROJECT SUM. IT IS NEVER A SINGLE-POPULATION VERDICT, AND NOTHING IN THIS ROUND
-READS IT AS ONE.** Two structural reasons, both measured rather than asserted:
+**READ THIS FIRST — WHAT THESE NUMBERS ARE, AND WHAT THEY ARE NOT.** Each of the lane's 26 F#
+repositories is measured WHOLE, then SUMMED. That is the scope production resolves in
+(`parallel-indexer.resolveRelationships` resolves each edge against its OWN PROJECT,
+`WHERE s.project_id = ?`), and every admitted repository is in the table, so the ARITHMETIC is a
+population-level statement. It is still a **per-project SUM** in the one sense that matters: the gate
+computes its VERDICT per population, and its **clause 3** compares each cause ruling against the run's
+population string — so a `--repo=` arm's `VERDICT` line is not the lane's verdict and **none is quoted
+here as one**. Two structural reasons this caveat is not decorative:
 
-1. `script/m14/chunked-incoming.cjs` reads the gate's `TOTAL` row by FIXED COLUMN POSITION, and
-   that parser's own header records the defect it was built to survive: `collRes` was inserted
-   after `resolved` and the list was not updated, so every column after it shifted by one and
-   `extFAIL` silently read `ext?` — a whole-fleet run reported 82 refuted claims where the truth
-   was 0 refuted and 82 unverifiable. A fixed-position parser is a parser that can mislabel.
-2. The gate's VERDICT is computed PER POPULATION, and its **clause 3** compares each named cause's
-   ruling against the run's own population string (`parsed=N/N admitted=N exts=… index=…`). A
-   per-repository arm has `admitted=33`, a cause ruling recorded at `admitted=11809` does not match
-   it, and clause 3 therefore fails for every cause — correctly. So a per-repo arm's VERDICT line is
-   **not** the lane's verdict and must not be quoted as one.
-
-What a per-repo arm IS: the same scope production resolves in. `parallel-indexer.resolveRelationships`
-resolves each edge against its OWN PROJECT (`WHERE s.project_id = ?`), so summing per-project rows is
-the lane's whole-population reading of the columns that are project-scoped. That is what the table
-below is.
+1. The gate's VERDICT is per population, and a cause ruling recorded at `admitted=11809` does not
+   match a run that reports `admitted=544`, so clause 3 fails for every cause — correctly.
+2. `script/m14/chunked-incoming.cjs` reads the `TOTAL` row by FIXED COLUMN POSITION, and its own
+   header records the shift that once made `extFAIL` silently read `ext?`. A fixed-position parser
+   can mislabel; the sum below is re-derived from the ledger by `arm-sum.py`, which refuses a wrong
+   column width, a non-closing row and a missing `TOTAL`.
 
 ## Population, stated exactly
 
 | | count | source |
 |---|---:|---|
-| repositories carrying F# in the corpus | **26** | `git ls-files` per corpus checkout, `.fs`/`.fsi`/`.fsx` |
-| admitted files (whole lane) | **11,809** | the same walk (the gate's own discovery rule: 1 MiB cap, git-tracked) |
-| repositories measured HERE | **25 of 26** (Argu · Bolero · buckaroo · core · dark · Deedle · elmish · equinox · expecto · Fabulous · Fake · Falco · fantomas · FsAutoComplete · FsCheck · Grace · Paket · FSharpPlus · FsToolkit.ErrorHandling · FSharp.Data · suave · FSharp.Formatting · FSharpx.Extras · Saturn · giraffe) | the ledger's own repo column |
-| admitted files measured HERE | **5,181** of 11,809 | the ledger's `parsed of N` per line |
+| repositories carrying F# in the corpus | **26 of 26** | `git ls-files` per corpus checkout, `.fs`/`.fsi`/`.fsx` |
+| admitted files (lane) | **11,809** | the same walk |
+| **parsed by this arm** | **11,807 (99.98%)** | the ledger's `parsed of N` per line |
+| repositories measured | **26 of 26** | the ledger's own repo column |
 
-So this artifact is **NOT the whole population**. It is a complete, per-project measurement of the
-twenty-five projects listed, and ONE repository is still owed (`fsharp` itself), and it is append-only: the arm resumes and never re-does a finished project
-(`.tmp-probe/final/arm.sh`). The raw per-repo lines are beside this file:
-`fsharp-arm-repos-2026-11-29.txt` (one line per project: its own TABLE 1 TOTAL row + its population).
+**The 2-file difference is the gate's own 1 MiB cap, and BOTH FILES ARE NAMED.** The gate prints
+`excluded from that population: 0 tracked-but-absent/unreadable + 1 over the 1 MB cap` for each of the
+two affected repos, and the files are `Grace/src/Grace.CLI.Tests/Watch.Tests.fs` (**1,108,264 B**) and
+`fsharp/tests/FSharp.Core.UnitTests/FSharp.Core/ComparersRegression.fs` (**3,587,873 B**), both read
+directly from disk. Above the cap the engine extracts structurally rather than as an analyzer, which
+is why they are excluded rather than measured. No repository is missing and no file is silently
+dropped.
 
-## The reading (25 of 26 projects, 5,181 of 11,809 files)
+## THE READING — all 26 projects, 11,807 files, 1,304,269 edges
 
 | repo | files | edges | resolved | amb(decl) | unresolved | extOK | ext? | **extFAIL** |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|
@@ -62,123 +62,98 @@ twenty-five projects listed, and ONE repository is still owed (`fsharp` itself),
 | FSharpx.Extras | 76 | 9,802 | 5,081 | 1,023 | 2,641 | 107 | 0 | **0** |
 | Saturn | 75 | 6,804 | 2,476 | 491 | 2,849 | 153 | 0 | **0** |
 | giraffe | 49 | 9,511 | 4,170 | 497 | 3,194 | 216 | 3 | **0** |
-| **SUM** | **5,181** | **818,580** | **356,014 (43.5%)** | **144,374** | **180,127** | **8,420** | **270** | **0** |
+| fsharp | 6,626 | 485,689 | 224,615 | 200,786 | 37,604 | 1607 | 8 | **0** |
+| **SUM** | **11,807** | **1,304,269** | **580,629 (44.5%)** | **345,160** | **217,731** | **10,027** | **278** | **0** |
 
-`collRes` 27,618 · `bindOK` 19,126 · `bindFAIL` 0 · `causeOK` 110,249 · `causeFAIL` 0
+`collRes` 77,899 · `bindOK` 26,711 · `bindFAIL` 0 · `causeOK` 123,733 · `causeFAIL` 0.
 
-**EVERY TOTAL IN THIS FILE IS MACHINE-DERIVED, AND THE DERIVATION PRINTS ITSELF.** The block below
-is `validation/m14/instruments/fsharp/arm-sum.py`'s own output over the committed ledger, pasted
-verbatim — so the headline can be checked against the rows without re-parsing and without trusting a
-hand-written summary:
+**EVERY TOTAL IS MACHINE-DERIVED.** This block is `validation/m14/instruments/fsharp/arm-sum.py`'s
+own paste-ready output over the committed ledger — the headline is the instrument's, and the prose is
+a copy of it:
 
 ```
-projects 25  admitted files 5181 of 11809
-edges 818580  resolved 356014  collRes 27618  amb(decl) 144374  amb(kind) 75102
-unresolved 180127  extOK 8420  ext? 270  extFAIL 0  bindOK 19126  bind? 0  bindFAIL 0
-causeOK 110249  causeFAIL 0
-resolved 43.5%  extOK 8420  extFAIL 0  ext? 270
+projects 26  admitted files 11807 of 11809
+edges 1304269  resolved 580629  collRes 77899  amb(decl) 345160  amb(kind) 160044
+unresolved 217731  extOK 10027  ext? 278  extFAIL 0  bindOK 26711  bind? 0  bindFAIL 0
+causeOK 123733  causeFAIL 0
+resolved 44.5%  extOK 10027  extFAIL 0  ext? 278
 ```
-
-**Why this block exists.** The first version of the 25-project summary reported `amb(decl) 97,808`
-and `unresolved 150,414` while the committed rows sum to `144,374` and `180,127`. Both wrong
-columns were *hand-written deltas* — the instrument's output was correct and was not quoted. The
-total was right, the components were not, and nothing in the file could have caught it because the
-components appeared only in prose. A summary that is not re-derivable from the rows it summarises is
-the defect this block closes: the authoritative numbers are now printed by the instrument, and the
-prose above them is a copy.
 
 **THE PARTITION IS PRINTED SO IT CAN BE CHECKED, not asserted.** `collRes` and `amb(kind)` are
-SUB-COUNTS reported BESIDE their parents and are NOT terms of the identity — adding `collRes` to the
-sum is the arithmetic error a reader will make if the formula is left implicit (the lead made it
-while reviewing this file). The identity this table satisfies, and which `arm-sum.py` refuses the sum
-without:
+SUB-COUNTS reported BESIDE their parents and are NOT terms of the identity — adding `collRes` is the
+arithmetic error a reader will make if the formula is left implicit (the lead made it while reviewing
+an earlier version). The identity `arm-sum.py` refuses the sum without, checked PER PROJECT so no bad
+row can average into a plausible total:
 
 ```
 resolved + amb(decl) + unresolved + bindOK + bind? + bindFAIL
          + extOK + ext? + extFAIL + causeOK + causeFAIL   =   edges
 ```
 
-checked per project, so a single row that does not close aborts the sum rather than averaging into a
-total that looks fine.
+`1,304,269 = 1,304,269` over 26 rows, every row closing on its own.
 
-## The question this run exists to answer: does the claim HOLD at scale, or does it move?
+## Does the externality claim hold at the WHOLE population?
 
-The externality claim (`FS-P21`, `198f519ad`) was priced on ONE project: Argu, 41 verified /
-0 refuted. A claim verified on one 33-file project and refuted at population scale is exactly what
-the pre-registered falsifier exists to catch, so here is the reading on twenty-five whole projects:
+| | Argu alone (where it was priced) | 9 projects | 25 projects | **26 projects (COMPLETE)** |
+|---|---:|---:|---:|---:|
+| verified (`extOK`) | 41 | 1,321 | 8,420 | **10,027** |
+| **refuted (`extFAIL`)** | 0 | 0 | 0 | **0** |
+| uncheckable (`ext?`) | 0 | 21 | 270 | **278** |
 
-| | 15 projects | **25 projects** |
-|---|---:|---:|
-| verified (`extOK`) | 4,932 | **8,420** |
-| **refuted (`extFAIL`)** | 0 | **0** |
-| uncheckable (`ext?`) | 99 | **270** |
+**IT HOLDS: 10,027 verified, 0 refuted, 278 uncheckable, across every repository this lane has.** The
+pre-registered falsifier was "any `extFAIL` REFUTES the emission rule, and the rule is removed rather
+than tuned". It did not fire once. The verified count grew 244× from the single 33-file project the
+rule was priced on, and the refuted count stayed at exactly zero — which is the strongest form this
+claim can take short of a second corpus.
 
-**It HOLDS and it does not move: 8,420 verified, 0 refuted, 270 uncheckable across twenty-five whole
-projects.** The verified count grew 3.4× from the fifteen-project reading and the refuted count stayed at exactly zero — which is the
-direction the falsifier was written to catch the opposite of. The falsifier was "any
-`extFAIL` refutes the rule"; there are none across twenty-five projects, and the uncheckable column is 270
-rather than 0 — which is the honest number rather than a blank: an `ext?` row is a claim some check
-could not reach, and it is reported beside the verified ones exactly so the two are never confused.
+## The unresolved/ambiguous question, answered with the per-project data
 
-The `ext? 270` rows are NOT swept under the sum. They are named in the raw lines, and the reason the
-class exists at all is the contract's: a claim on a target with no identifier-shaped owner cannot be
-verified or denied by any project lookup, so it is neither a pass nor a failure.
+The question stood open while the arm was partial: `amb(decl)` and `unresolved` rose sharply as large
+repositories landed (94,705 → 180,127 at the 25-project mark, co-moving with the edge count). Was that
+a property of those projects, or a real weakening of the lane? **With every project carrying its own
+row, the arm can answer it.**
 
-## What the 311 verified claims actually are
+Whole population: **580,629 resolved (44.5%)** · 345,160 amb(decl) (26.5%) · 217,731 unresolved (16.7%).
 
-The classes that carry the claim are the five bucket-3 classes (`external-type-or-module`,
-`external-namespace`, `module-member`, `base-member-external`, `interface-member-external`), and the
-claim is honoured only under `languageNamespacePolicy: "strict-absent"` — that is, only where the
-run's key space declares NOTHING for the target. So every one of the 8,420 is an edge whose target
-names nothing in its own project, whose root is one of the declared platform roots (`System`,
-`Microsoft`, `FSharp`), and which the project therefore CONFIRMS as outside itself.
+**The residual rate varies by project from 19.4% to 64.2%, and it does not track size:**
 
-**Not claimed, and still in `unresolved`:** `bare-external` (`printfn`, `failwith`, `Some`,
-`ignore` — no root for any list to reach) and the NuGet-dependency surface (Expecto, FsUnit,
-Newtonsoft — a project fact a single-file analyzer cannot know). Those are named causes, not claims.
+| project | files | edges | resolved | residual (amb+unres) |
+|---|---:|---:|---:|---:|
+| fantomas | 312 | 48,803 | 25.0% | 64.2% |
+| Saturn | 75 | 6,804 | 36.4% | 49.1% |
+| fsharp | 6,626 | 485,689 | 46.2% | 49.1% |
+| FsToolkit.ErrorHandling | 161 | 26,679 | 36.0% | 49.0% |
+| Fabulous | 1,045 | 61,315 | 43.6% | 48.9% |
+| FsAutoComplete | 376 | 39,873 | 33.2% | 46.8% |
+| Falco | 31 | 5,372 | 40.6% | 45.4% |
+| Bolero | 57 | 9,719 | 46.6% | 44.7% |
+| equinox | 97 | 15,699 | 46.9% | 42.9% |
+| FSharp.Data | 135 | 22,142 | 40.9% | 42.8% |
+| FSharpPlus | 217 | 31,237 | 47.6% | 42.3% |
+| core | 422 | 93,314 | 43.2% | 41.6% |
+| Argu | 33 | 4,307 | 48.8% | 40.3% |
+| Deedle | 125 | 33,328 | 48.2% | 39.7% |
+| Paket | 283 | 47,062 | 41.8% | 39.2% |
+| giraffe | 49 | 9,511 | 43.8% | 38.8% |
+| suave | 134 | 17,279 | 44.0% | 38.3% |
+| FSharpx.Extras | 76 | 9,802 | 51.8% | 37.4% |
+| FsCheck | 64 | 10,687 | 50.2% | 36.7% |
+| FSharp.Formatting | 79 | 11,596 | 50.4% | 35.2% |
+| elmish | 17 | 1,166 | 48.4% | 35.0% |
+| Grace | 544 | 172,632 | 43.8% | 33.4% |
+| Fake | 447 | 53,085 | 53.5% | 29.8% |
+| dark | 284 | 73,170 | 49.5% | 28.2% |
+| expecto | 41 | 7,636 | 53.3% | 25.5% |
+| buckaroo | 77 | 6,362 | 42.9% | 19.4% |
 
-## One instrument failure this arm produced, recorded rather than deleted
+`fantomas` (312 files) carries the highest residual at 64.2% and `buckaroo` (77 files) the lowest at
+19.4%. **The largest project, `fsharp` at 6,626 files — 56% of the population — sits at 49.1%,
+essentially the population average, not an outlier.** `Grace` at 544 files is 33.4%.
 
-The first attempt at the ten small repositories wrote **ten rows reading
-`population: 0 parsed of 0 sampled (corpus has 0 .fs,fsi,fsx files across 0 repos)`** for projects
-that hold 1,754 F# files between them (Grace 545, Paket 283, FSharpPlus 217, FsToolkit 161,
-FSharp.Data 135, suave 134, FSharp.Formatting 79, FSharpx.Extras 76, Saturn 75, giraffe 49 — all
-real git checkouts at the corpus top level).
-
-**TWO causes, both silent, and the second is the gate's:**
-
-1. **Mine.** That loop did not export `BB_CORPUS_ROOT`, so the gate walked its DEFAULT root and found
-   no F# there. Measured both ways afterwards: with the root exported `--repo=giraffe` reads
-   49/49 admitted and `--repo=Grace` 544/544.
-2. **The gate's, and it is worth naming.** `incoming-gate.ts discoverFiles` validates each candidate
-   with `execFileSync("git", ["-C", dir, "rev-parse", "--git-dir"])` and **silently `continue`s when
-   that call fails**. Under host load a transient `git` failure therefore skips a repository, and the
-   header then prints a confident sentence — "corpus has 0 files across 0 repos" — that is FALSE
-   ABOUT DISK and indistinguishable from an empty repository.
-
-So there are two roads to a zero row, and neither may be written into a population. **The guard is
-in the accumulator rather than the prose** (`validation/m14/instruments/fsharp/arm.sh`): the on-disk
-file count is computed independently with `git -C "$d" ls-files`, and a row whose parsed population
-is 0 while disk says > 0 is REFUSED — `SKIPPED-INSTRUMENT-FAILURE <repo>` goes to stderr and the
-progress log, no row is appended, and the next pass retries it because nothing was recorded. Same
-discipline as `arm-sum.py`'s closure check, and for the same reason: a bad number that reaches the
-ledger becomes permanent.
-
-The ten rows were re-run with the root exported; **every retry read a real population and none was
-refused**, so the guard did not have to fire on a second pass. The committed ledger is 25 rows, all
-with non-zero populations, and the ten zero rows were never committed.
-
-## Reproducing
-
-```bash
-export BB_CORPUS_ROOT=/home/ishaq2321/bb_tests/repositories
-npx tsx script/m14/incoming-gate.ts fsharp fs,fsi,fsx 0 --repo=Argu     # one project = production's scope
-bash .tmp-probe/final/arm.sh                                            # the resumable whole-lane arm
-python3 .tmp-probe/final/arm-sum.py                                     # the SUM, refusing a partial as whole
-```
-
-`npx tsx script/m14/incoming-gate.ts fsharp fs,fsi,fsx 0` (no `--repo`) is the single-population
-form. It was started on 2026-11-29 02:04 and had reached 2,000 of 11,807 files at 865 s when the
-process was lost to a host restart at ~03:00; on this 8-core box under a load average of 25-36 with
-other lanes running, that is a ~1.5-2 hour run. **A single-process whole-population arm is still
-OWED and is named as owed here** rather than implied by the sum.
+**The conclusion the data supports, and its limit.** The aggregate ratio moved because the BATCH
+COMPOSITION moved, and the per-project column is what makes that checkable: if the lane were
+weakening, the rate would drift with the sum's composition rather than sorting by project identity,
+and the largest project would be the worst — it is neither. What the data does NOT say is that every
+project is equally healthy: `fantomas` at 64.2% residual / 25.0% resolved is 48,803 edges far below
+the population reading, and it is the lane's largest single piece of unexplained residual. That is a
+fact about one project worth its own investigation, named here rather than smoothed into the average.
