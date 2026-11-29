@@ -1,3 +1,0 @@
-[INFO] [02:31:21] [ast-engine] tree-sitter core initialized {"wasmFile":"/tmp/bb-ts-core.wasm"}
-[INFO] [02:31:21] [ast-engine] language grammar allocated {"language":"swift"}
-[INFO] [02:31:21] [ast-engine] language parser loaded {"language":"swift","wasmPath":"/tmp/bb-wasm_tree-sitter-swift_tree-sitter-swift.wasm_31_fwu1aadjy"}
