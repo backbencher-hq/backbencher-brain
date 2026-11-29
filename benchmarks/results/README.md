@@ -14,7 +14,9 @@ before the right ones, because that is the reason to trust it.
 
 ### Track A — does an agent do better with bb? (needs the model; noisy)
 
-1. **`typescript/TS-LANGUAGE.md`** — the per-language answer. Start here.
+0. **`typescript/TS-PAIRED.md`** — the discriminating corpus and the first paired A-vs-C result.
+   This is the phase that fixed the saturation problem, and its numbers are current.
+1. **`typescript/TS-LANGUAGE.md`** — the per-language answer from the earlier saturated corpus.
 2. `typescript/TS-PROJECT4.md` — the per-project state of the execa corpus.
 3. `ADOPTION-PRODUCT.md` — why bb went unused, and the product fix that changed it.
 4. `PROVIDER-AVAILABILITY.md` — why so much of two days produced no measurement.
