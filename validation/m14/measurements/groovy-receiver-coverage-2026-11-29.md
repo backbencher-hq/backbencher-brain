@@ -83,6 +83,25 @@ closures). Recovering them needs either cross-module return-type inference (larg
 receiver index) or accepting them as a named, permanent residual. **Recommendation: rule them, don't
 chase them this round.**
 
+## The inert index is PROVEN inert, not asserted
+
+The analyzer's digest changed, so the sign-off gate correctly flagged the instrument STALE. Rather than
+refresh the digest on the strength of a comment, the slice was re-measured and every row compared:
+
+```
+type           edges  resolved    unres   extOK  extFAIL
+calls           7462      1083     5593       0        0   UNCHANGED
+references      3310        71     3160      71        0   UNCHANGED
+uses            1031       175      739       0        0   UNCHANGED
+instantiates     808       151      604       0        0   UNCHANGED
+decorates        608         1      120     486        0   UNCHANGED
+TOTAL          18936      3952    10647    3367        0   UNCHANGED
+```
+
+**Every type byte-identical to the pre-index run.** That is what "inert" has to mean: not that no code
+changed, but that no NUMBER changed. The digest was then refreshed from a measurement rather than from a
+claim.
+
 ## Gates at this commit
 
 fixtures **84/84** · mutants **78/78 CAUGHT, 0 survived** · writer self-test **5/5 PASS** ·
