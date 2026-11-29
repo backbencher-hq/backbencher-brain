@@ -454,16 +454,18 @@ and by vocabulary decisions (std traits in `extends`). Two of those three are ou
 
 Whole population, 6,641 files, this tree, the CURRENT analyzer:
 
-| reading | start of this review | now |
+| reading | start of this review | FINAL (current analyzer) |
 | --- | --- | --- |
-| TOTAL edges | 1,186,215 | 1,186,215 |
-| resolved | 535,074 | **533,659** |
-| ambiguous | 323,910 | 323,909 |
-| unresolved | 322,338 | **317,570** (−4,768) |
+| TOTAL edges | 1,186,215 | 1,185,701 (−514: renamed macro-heading symbols now dedupe) |
+| resolved | 535,074 | **535,596** (+522) |
+| ambiguous | 323,910 | 324,282 (+372) |
+| unresolved | 322,338 | **314,746** (−7,592) |
 | extOK | 4,893 | **11,077** (+6,184) |
 | extFAIL | 0 | **0** |
-| `calls` extOK | 4,893 | 10,797 |
+| `calls` resolved / extOK | 299,596 / 4,893 | **300,282 / 10,797** |
 | name-shape violations on a 45-file draw | 419 of 3,144 | **0** |
+
+(Final run: `incoming-gate.ts cpp cpp,cc,cxx,c++,hpp,hxx,ipp,inl,cu 0` at the closing commit.)
 
 **THE TRADE, stated rather than buried.** The two index-free owner arms (written-type receiver,
 qualified callee) moved **1,415 name-resolutions into owner-declines**: the gate's owner channel is
