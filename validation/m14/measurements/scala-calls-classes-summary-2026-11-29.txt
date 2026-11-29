@@ -1,0 +1,20 @@
+repo cats-effect · residual calls rows 9974 · declared names 3373 · files 462/462
+dump truncated: false · outcome split: {"unresolved":2798,"ambDeclOnly":4147,"ambBoth":3029}
+CLOSURE: sum(classes)=9974 vs rows=9974 -> EXACT
+
+   331   3.32%  A1. undeclared: sbt build-definition DSL (`.sbt`, no project declaration exists)  — 8 distinct
+              exclude(252) settings(23) file(21) dependsOn(16) enablePlugins(13) aggregate(4) settingKey(1) addCompilerPlugin(1)
+   555   5.56%  A2. undeclared: scala/JVM stdlib (the language's own vocabulary)  — 26 distinct
+              assert(336) contains(48) forall(29) foldLeft(26) locally(15) mapN(14) exists(13) collect(11) filterNot(10) mkString(10) drop(7) startsWith(6) Array(4) hashCode(3) endsWith(3)
+   556   5.57%  A4. undeclared: test framework surface (munit/scalatest/scalacheck)  — 6 distinct
+              assertEquals(373) forAll(111) fail(36) intercept(18) property(17) assertNotEquals(1)
+     4   0.04%  A5. undeclared: third-party library member (imported from scala.scalanative.posix.fcntl)  — 1 distinct
+              fcntl(4)
+     1   0.01%  A5. undeclared: third-party library member (imported from scala.scalanative.posix.unistd._exit)  — 1 distinct
+              _exit(1)
+  1257   12.6%  A6. undeclared: member of an external type (leaf names no declaration; no import binds it)  — 335 distinct
+              checkAll(55) until(41) fill(31) fromCString(27) strerror(27) sc(27) trans(25) currentThread(24) k(23) getProperty(22) by(19) setName(15) g(15) stackalloc(14) max(13)
+    94   0.94%  A7. undeclared: `.sbt` script other (named below, not bucketed as unknown)  — 31 distinct
+              url(14) addSbtPlugin(10) filterNot(8) crossProject(8) Run(6) Sbt(5) jsSettings(5) temurin(4) nativeSettings(4) startsWith(3) configure(3) contains(2) Use(2) Public(2) setHeadless(2)
+  7176  71.95%  B1. declared, AMBIGUOUS (the project has N>1 declarations of this name)  — 351 distinct
+              flatMap(673) map(441) pure(321) sleep(274) f(187) raiseError(180) set(168) delay(158) get(156) complete(155) run(147) poll(139) offer(130) as(113) onCancel(103)
