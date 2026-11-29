@@ -1,0 +1,4 @@
+# clean differential — final of the 2026-11-29 contract-reconciliation pass
+# BB_CORPUS_ROOT=/home/ishaq2321/bb_tests/repositories bun run script/m14/differential.ts --lang clean --sample 300
+[Clyde] clean: files=109 tree-truth=7011 file-level-label-target-covered=7009 (100%) MISSING=2 | analyzer-edges=2374 unexplained=50 (2.1%) heuristic=0 hash=a6ac0d1a53505e9c | unexplained-by-label: calls=32,references=17,instantiates=1
+[clean-stdlib] clean: files=74 tree-truth=3017 file-level-label-target-covered=3013 (99.9%) MISSING=4 | analyzer-edges=1144 unexplained=79 (6.9%) heuristic=0 hash=c83d5d35a510a43f | unexplained-by-label: references=53,calls=17,overrides=7,i

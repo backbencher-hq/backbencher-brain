@@ -1,5 +1,41 @@
 # clean.md
 
+> **Status (2026-11-29, the final pass — contract reconciliation).** The differential's red was not
+> the cold-pool rotation: measured on the WHOLE corpus instead of a 60-file draw, the two sides
+> disagreed on **8,200+ rows** of one commit. The cause was contract drift, and both sides were wrong
+> in different places. This pass reconciled them, label by label, against the language:
+>
+> | label | analyzer-only → after | truth-only → after |
+> |---|---:|---:|
+> | references | 6,439 → **272** | 0 → **87** |
+> | calls | 1,378 → **339** | 66 → **230** |
+> | instantiates | 22 → **2** | 962 → **1** |
+> | implements | 172 → **10** | 0 → **11** |
+> | overrides | 199 → **42** | 0 (no oracle) → **56** (an oracle now exists) |
+>
+> Differential on every file of both corpora: **Clyde 2 MISSING / 50 unexplained (2.1%)**,
+> **clean-stdlib 4 / 79 (6.9%)** — against 472/475 and 14/307 at the start of the pass
+> (`validation/m14/measurements/clean-differential-2026-11-29.txt`).
+>
+> Two CONTRACT changes, each with its measured reason:
+> 1. **`imports` names the MODULE, not `<module>:<item>`.** The old spelling named a string no
+>    declaration can carry: **0 of 869** import edges resolved. The imported names stay as
+>    `metadata.importedItems` on the same row.
+> 2. **A class/instance member's identity is `<owner>.<member>`.** Members carried no
+>    `qualifiedName`, so every `overrides` endpoint (`Int.show`, `Show.show`) matched no
+>    declaration: **304 of 306 rows ambiguous, 2 resolved**.
+>
+> Analyzer defects the reconciliation exposed and fixed: a `special` block was attributed to the
+> MODULE instead of the declaration it specialises (`references StdDebug -> Char`), and
+> `enclosingDeclarationName` walked past `type_signature`. Oracle defects fixed in the same pass:
+> uppercase names DECLARED as functions/classes/macros are CALLS not constructions (501 rows),
+> macros are frames, where-locals are pre-collected per frame with `<frame>.<local>` identities,
+> records are `record_field` under `record_definition` (not `field`), instance targets are the last
+> nameable argument, and the overrides pairing is derived from the tree.
+>
+> Gates: fixtures **14/14**, mutants **23/23 caught**, fixture coverage dead-literals **0**,
+> analyzer hygiene clean, **0 regex literals**.
+>
 > **Status (M60 pass 6 — the four EXTENDED values).** `decorates`, `part_of`, `renders` and
 > `mixes_in` published zero rows and carried no ruling: they were absent from the table, which
 > left the lane at **9 implemented / 13 applicable**. Each now has a REGISTERED RULING with a
