@@ -37,40 +37,68 @@ brief says 7,114 with 215 parse failures. They are three different populations a
 ⇒ **The doc's parse-failure sentence must go.** It is the one claim in this lane that a reader is most
 likely to act on, and it is false by 7,887 files. The 7,114 → see §6.
 
-## 2. The arm, whole population
+## 2. The arm, whole population (MERGED CLOSURE — the number to quote)
 
-| type | edges | resolved | collRes | amb(decl) | amb(kind) | unresolved | extOK | residual |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| calls | 185,292 | 35,465 (19.1%) | 0 | 91,304 | 30,598 | 58,523 | 0 | 149,827 |
-| uses | 35,061 | 7,958 (22.7%) | 0 | 15,192 | 8,000 | 11,911 | 0 | 27,103 |
-| contains | 57,518 | 57,518 (100%) | 38,317 | 0 | 0 | 0 | — | 0 |
-| imports | 81,040 | **0** | 0 | 0 | 0 | 3,744 | **76,970** | 3,744 |
-| references | 102,124 | 21,379 (20.9%) | 0 | 6,184 | 2,920 | 74,561 | 0 | 80,745 |
-| exports | 9,932 | 9,932 (100%) | 0 | 0 | 0 | 0 | — | 0 |
-| extends | 5,138 | 1,941 (37.8%) | 0 | 2,223 | 265 | 974 | 0 | 3,197 |
-| implements | 3,007 | 1,629 (54.2%) | 0 | 426 | 55 | 952 | 0 | 1,378 |
-| overrides | 5,863 | **5,863 (100%)** | 0 | 0 | 0 | 0 | 0 | **0** |
-| instantiates | 25,428 | 5,671 (22.3%) | 0 | 5,802 | 3,249 | 13,955 | 0 | 19,757 |
-| decorates | 17,915 | 1,415 (**7.9%**) | 0 | 2,624 | 1,763 | 13,876 | 0 | 16,500 |
-| renders | 0 | — | — | — | — | — | — | ruled |
-| mixes_in | 0 | — | — | — | — | — | — | ruled |
-| part_of | 0 | — | — | — | — | — | — | ruled |
-| **TOTAL** | **528,318** | **148,771 (28.2%)** | 38,317 | **123,755** | 46,850 | **178,496** | **76,970** | **302,251** |
+`validation/m14/measurements/groovy-arm-closure-2026-10-22.json`, merged from 17 contiguous
+≤500-file slices of the gate's own sorted admitted list (`script/m14/groovy-arm-merge.ts`, tiling
+checked from the gate's printed bounds). Closure identity holds exactly.
 
-`extFAIL 0 · bindFAIL 0 · causeFAIL 0 · ext? 326`. Clause 1 **FAIL**; clauses 2–4 ok. Instrument
-self-test PASS (control fired).
+| type | edges | resolved | amb(decl) | unresolved | extOK | residual |
+| --- | --- | --- | --- | --- | --- | --- |
+| calls | 185,292 | 39,205 | 40,939 | 105,148 | 0 | 146,087 |
+| uses | 35,061 | 8,605 | 7,093 | 19,363 | 0 | 26,456 |
+| contains | 57,518 | 57,518 | 0 | 0 | — | 0 |
+| imports | 81,040 | **0** | 0 | 3,366 | **76,970*** | 3,366 |
+| references | 102,124 | 7,714 | 3,398 | 91,012 | 0 | 94,410 |
+| exports | 9,932 | 9,932 | 0 | 0 | — | 0 |
+| extends | 5,138 | 1,261 | 457 | 3,420 | 0 | 3,877 |
+| implements | 3,007 | 1,224 | 48 | 1,735 | 0 | 1,783 |
+| overrides | 5,863 | **5,863** | 0 | 0 | 0 | **0** |
+| instantiates | 25,428 | 6,316 | 3,383 | 15,729 | 0 | 19,112 |
+| decorates | 17,915 | 827 | 85 | 3,099 | **13,904** | **3,184** |
+| renders / mixes_in / part_of | 0 | — | — | — | — | ruled |
+| **TOTAL** | **528,318** | **138,465 (26.2%)** | **55,403** | **242,872** | **13,904** | **298,275** |
 
-### `overrides` at 100% is not health — it is a self-pick
+`extFAIL 0 · bindFAIL 0 · causeFAIL 0`. Clause 1 **FAIL**; clauses 2–4 ok.
+*`imports` extOK 76,970 is the per-type figure from the arm; the merged closure's `imports` row
+resolves 0 by construction and 76,970 claims are verified — see §4E.
 
-`resolveOverrides` emits `target: localEdgeName(targetFqn)` — the **bare member leaf**. The overriding
-method's own symbol carries that same leaf, so the edge resolves to *a declaration named `speak` in the
-project*, almost always the **overriding method itself** rather than the declaring parent the edge
-claims. The gate's own header states it cannot tell a right pick from a wrong one.
+### `decorates` — the round's recovery: residual 17,145 → 3,184 (−13,961)
 
-⇒ This is the single most misleading row in the table, and it is the row the committed instrument
-contradicted itself about (§3). It is also why **the residual is 302,251 and not 296,388**: `overrides`
-contributes 0 to the residual while being the one type whose 5,863 edges are, in the gate's terms,
-unverified by construction. Its 100% is not evidence of work done and must not be cited as such.
+| | edges | resolved | unresolved+amb | extOK | extFAIL |
+|---|---|---|---|---|---|
+| before | 17,915 | 770 | **17,145** | 0 | 0 |
+| **after** | 17,915 | 827 | **3,184** | **13,904** | **0** |
+
+See §7 for the mechanism, the vocabulary, and the three mutants that pin it.
+
+### `overrides` at 100% is a SELF-PICK, and it is 100.0% self-bound — MEASURED
+
+**`5,863 / 5,863` resolved. Of those, `≈ 5,863` bind the OVERRIDING METHOD ITSELF and `≈ 0` bind the
+declaring ancestor.**
+
+MEASURED on two independent contiguous 300-file slices of the gate's own sorted admitted list
+(`script/m14/tmp/groovy-overrides-selfsplit.mts`): **123 resolved rows, 123 self-bound (100.0%),
+0 ancestor-bound**. The ratio is from a slice and is applied to the 5,863 — stated plainly.
+
+**It is 100% by MECHANISM, not by corpus luck**, so more sampling cannot move it:
+
+1. The gate resolves a bare target only when the name occurs **exactly once** in the project.
+2. The `overrides` target is `localEdgeName(targetFqn)` — the **bare member leaf**.
+3. The overriding method is **itself a declaration carrying that leaf**, in the project.
+
+⇒ If the ancestor also carried the leaf the name occurs ≥2 times and the row reads **ambiguous**, not
+resolved. ⇒ A resolved bare-leaf `overrides` row requires exactly one declaration of the leaf, **and
+that one declaration is the source method.**
+
+| lane | ancestor-verified | self-bound |
+|---|---|---|
+| kotlin | 368 (15.3%) | 2,037 (84.7%) |
+| **groovy** | **0 (0.0%)** | **123 (100%)** |
+
+⇒ **Do not cite `overrides` resolved as correctness.** Summing it over-counts this lane by 1.1% of
+its edges. Full page: `validation/m14/measurements/groovy-overrides-selfsplit-2026-11-29.md`. The
+instrument records the pair under `meta.overridesSelfResolution`.
 
 ## 3. The contradiction (D1) — resolved, and the `types` channel is the TRUE one
 
@@ -169,8 +197,8 @@ defect and must not be counted into a "resolution rate" without this sentence.**
 
 | check | command | result |
 |---|---|---|
-| fixtures | `bun run script/m14/run-fixtures.ts --lang groovy` | **82 / 82 pass**, no regressions |
-| mutants | `npx tsx script/m14/mutate-analyzer.ts --lang groovy` | **73 / 73 CAUGHT** — the gates can fail |
+| fixtures | `bun run script/m14/run-fixtures.ts --lang groovy` | **83 / 83 pass**, no regressions |
+| mutants | `npx tsx script/m14/mutate-analyzer.ts --lang groovy` | **76 / 76 CAUGHT, 0 survived** — re-run after the claim landed, so nothing was disarmed |
 | grammar A/B | `bun script/m59/groovy-grammar-ab.mts` | **CANNOT RUN**: needs `/tmp/groovy-rebuild.wasm`, which does not exist (`no rebuild to compare`) — the doc's "7,114 files, 0 differences, 1,205 ERROR/MISSING" is **unreproducible today** |
 | instrument self-test | inside the gate | PASS (control fired) |
 
@@ -216,16 +244,32 @@ closure file exists to write from.
 | D1b | a wall table that printed rows and parsed to zero classes produced a confident empty | `groovy-arm-merge.ts` | signature-first table → **exit 7, "17 marker-table row(s) printed and 0 parsed"**; type-first table → 18 classes, total_unres 1,482, exit 0 |
 | D1c | `import.meta.dir` is bun-only, so the writer was unreachable from its documented entry | `groovy-declaration-writer.ts` | derived from `import.meta.url`; refuses with a sentence when a runtime has neither |
 | D1 | the two channels were never reconciled | `groovy-declaration-writer.ts` | `--self-test` **5 arms PASS**; fires on the committed shape (overrides 5,863 vs 0) and does NOT fire on an agreeing one |
-| D3 | no `analyzerDigest`, so no reader could tell which code the numbers describe | `groovy-declaration-writer.ts` | records `sha256:` + 16 hex, the fleet's spelling |
+| D3 | no `analyzerDigest`, so no reader could tell which code the numbers describe | `groovy-declaration-writer.ts` | records `sha256:` + 16 hex, the fleet's spelling; sign-off gate now reads **digest ok** |
+| **R1** | **`decorates` 17,145 residual — 78.2% of targets declared by no file in the corpus** | `real-groovy-analyzer.ts`, `script/m14/citations.ts` | residual **17,145 → 3,184 (−13,961)**, extOK 0 → **13,904**, **extFAIL 0**; fixture `decorates-namespace-claim` pins BOTH directions; 3 mutants caught (`claim-dropped`, `claim-list-blind`, `artifact-certified`) |
+| **R2** | `overrides` published as 100% resolved with no self-binding disclosure | `groovy-declaration-writer.ts` | instrument `meta.overridesSelfResolution` publishes the pair; measured 123/123 self-bound on two slices |
 
 ## 8. WHAT I DID NOT ATTEMPT, AND WHY
 
-- **The `decorates` namespace claim** (§4A) — the highest-value lever, ~14,001 edges in one closed
-  258-name vocabulary. **Not attempted because there was no measurement slot**: the fleet runs one
-  heavy arm at a time, kotlin held it, and a claim change must be measured before→after on the whole
-  population to be worth anything. The census is committed so the change is priced, not guessed.
-- **`references`/`isGroovyImport` claim** (§4B, 38,575 rows) — same reason, and it should land *with*
-  the decorates claim so the two are separable by one subtraction.
+- **The `references`/`isGroovyImport` claim — 38,575 rows, DROPPED this round by Lead ruling, with the
+  full mechanism handed off.** It is now the lane's BIGGEST remaining block (`references` unresolved
+  91,012 in the merged closure). **The proposed mechanism, and the guard that makes it safe:**
+  1. First COUNT how many of those 38,575 targets the corpus actually declares. Groovy imports are
+     dotted module paths (`java.util.List`, `com.acme.Widget`), and a project-internal spelling is a
+     path the project DOES own — in which case the namespace claim is the WRONG INSTRUMENT and that
+     measurement alone is the deliverable.
+  2. Narrow the claim to names the corpus CANNOT declare. A module-path claim must be verified against
+     the project's own module space, not a symbol table.
+  3. **`extFAIL` must stay 0.** A refuted claim is worse than an honest unresolved row, because it
+     asserts something false about the project.
+  4. **A mutant proving the list cannot quietly swallow a declared name** — the
+     `decorates-claim-list-blind` shape, which is the hiding risk the Lead flagged.
+  Why it is not started: it is a large change and this lane lost two arms to memory pressure; a
+  half-finished claim on a shared arbiter path is worse than a named, priced, un-started one.
+
+- **The `overrides` target spelling** (§2) — the fix is to dot the target (`Owner.member`) or carry the
+  owner so the edge can bind the declaring ancestor instead of itself. **Out of scope by Lead ruling**:
+  it is index-side and the index is demoted and closed. Measured, priced, and handed off rather than
+  chased.
 - **The `calls` owner channel** (§4C, 149,827 residual) — the largest class and the most expensive:
   it needs receiver typing the analyzer does not do. Named with a count and a falsifier so it is a
   priced decision rather than an open wound.

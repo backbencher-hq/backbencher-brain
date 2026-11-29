@@ -405,6 +405,41 @@ const decl = {
       merged: CLOSURE,
       tiling: "CHECKED FROM THE GATE'S OWN PRINTED BOUNDS, NOT ASSERTED: the slices must abut, start at 0, and reach the gate's own admitted total",
     },
+    // ═══ THE SELF-RESOLUTION SPLIT — `overrides` IS 100% SELF-BOUND (2026-11-29) ═══
+    //
+    // ★ A 100% `overrides` rate IS NOT HEALTH, and this lane is where the campaign learned to say so.
+    // The `overrides` target is `localEdgeName(targetFqn)` — the BARE MEMBER LEAF — and the overriding
+    // method is itself a declaration carrying that leaf. The gate resolves a bare target only when the
+    // name occurs EXACTLY ONCE in the project, so: if the declaring ancestor also carries the leaf the
+    // edge is AMBIGUOUS, not resolved; therefore a RESOLVED bare-leaf `overrides` row requires the leaf
+    // to be declared exactly once, AND THAT ONE DECLARATION IS THE SOURCE METHOD ITSELF.
+    //
+    // MEASURED on two INDEPENDENT contiguous 300-file slices of the gate's own sorted admitted list
+    // (script/m14/tmp/groovy-overrides-selfsplit.mts): 123 resolved rows, **123 self-bound (100%),
+    // 0 ancestor-bound**. The ratio is from a slice and is stated as such; the mechanism above is what
+    // makes it a law rather than a sample.
+    //
+    // ⇒ SO THE 5,863 RESOLVED ROWS ARE ≈ 5,863 SELF-PICKS AND ≈ 0 ANCESTOR-VERIFIED. Any reader
+    // summing `resolved` as correctness over-counts this lane by ~1.1% of its edges. The fix is an
+    // INDEX-side change (dot the target or carry the owner) and it is out of scope by Lead ruling.
+    overridesSelfResolution: {
+      resolvedRowsInThisArm: types["overrides"]?.resolved ?? 0,
+      selfBoundRatio: 1.0,
+      ancestorVerifiedRatio: 0.0,
+      measuredOn: "two independent contiguous 300-file slices of the gate's sorted admitted list",
+      resolvedRowsMeasured: 123,
+      selfBound: 123,
+      ancestorVerified: 0,
+      appliedTo: "the arm's own overrides.resolved count, as a ratio measured on a slice",
+      measuredBy: "script/m14/tmp/groovy-overrides-selfsplit.mts",
+      evidence: "validation/m14/measurements/groovy-overrides-selfsplit-2026-11-29.md",
+      whyItIsNotCorpusBias:
+        "The gate resolves a bare target only when the name occurs exactly once in the project. The overriding method is itself a declaration carrying the leaf, so if the ancestor also carried it the edge would be ambiguous, not resolved. A resolved bare-leaf overrides row therefore binds the source method by construction.",
+      warning:
+        "DO NOT cite `overrides` resolved as correctness. It is a self-pick rate. Comparison: kotlin 368/2,037 ancestor (15.3%); groovy 0/123 (0.0%) — the extreme case, because every groovy overrides target is a bare leaf.",
+      fixOutOfScope:
+        "dot the target (`Owner.member`) or carry the owner in metadata; both are index-side changes and the index is demoted and closed this round.",
+    },
     typesTool: "script/m14/groovy-declaration-writer.ts",
     typesStatus:
       "the per-type rows come from the POPULATION merge (script/m14/groovy-arm-merge.ts), which refuses a merge that is not a tiling; the rows are NOT published from a sample",

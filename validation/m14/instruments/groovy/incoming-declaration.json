@@ -4,8 +4,10 @@
     "asked": "the whole-population declaration of groovy's 14-value vocabulary",
     "instrument": "script/m14/incoming-gate.ts",
     "instrumentVersion": "2026-10-22",
+    "analyzerDigest": "sha256:34d2adae0ddf54f3",
+    "analyzerDigestNote": "sha256 of the analyzer the arm measured, first 16 hex characters — the fleet's spelling. If this digest differs from the file at HEAD, the numbers below describe OLDER CODE and a fresh arm is required before they are quoted.",
     "population": "parsed=8102/8102 admitted=8102 exts=groovy,gvy,gradle index=no",
-    "corpusRoot": "$PWD/.corpus",
+    "corpusRoot": "/home/ishaq2321/bb_tests/repositories",
     "corpusTotal": 8102,
     "corpusRepos": 8,
     "parsed": 8102,
@@ -20,30 +22,46 @@
     "resolutionScope": "PER PROJECT (the repository a file belongs to) — production's scope: parallel-indexer.resolveRelationships fills target_symbol_id only from a project-scoped qualified-name exact match, or from a bare name whose count in THAT project is exactly 1",
     "bias": "THE EDGE BUCKETS ARE THE POPULATION'S: every admitted file is measured exactly once, and an edge is a per-file fact. THE RESOLUTION BUCKETS ARE THE CHUNKED MEASUREMENT'S, AND `resolved` IS BIASED UP: the resolution scope is PER PROJECT and a repository longer than one slice STRADDLES a slice boundary, so the split half of the repository cannot see the collisions in the other half — and a collision that is INVISIBLE makes the name read UNIQUE and the edge RESOLVE. The gate says so in its own population line, which every chunk prints.",
     "measurement": {
-      "slices": 5,
+      "slices": 17,
       "instrument_per_slice": "bun script/m14/incoming-gate.ts groovy groovy,gvy,gradle 2000 --index --offset=N",
       "merge": "script/m14/groovy-arm-merge.ts",
       "merged": "validation/m14/measurements/groovy-arm-closure-2026-10-22.json",
       "tiling": "CHECKED FROM THE GATE'S OWN PRINTED BOUNDS, NOT ASSERTED: the slices must abut, start at 0, and reach the gate's own admitted total"
     },
+    "overridesSelfResolution": {
+      "resolvedRowsInThisArm": 5863,
+      "selfBoundRatio": 1,
+      "ancestorVerifiedRatio": 0,
+      "measuredOn": "two independent contiguous 300-file slices of the gate's sorted admitted list",
+      "resolvedRowsMeasured": 123,
+      "selfBound": 123,
+      "ancestorVerified": 0,
+      "appliedTo": "the arm's own overrides.resolved count, as a ratio measured on a slice",
+      "measuredBy": "script/m14/tmp/groovy-overrides-selfsplit.mts",
+      "evidence": "validation/m14/measurements/groovy-overrides-selfsplit-2026-11-29.md",
+      "whyItIsNotCorpusBias": "The gate resolves a bare target only when the name occurs exactly once in the project. The overriding method is itself a declaration carrying the leaf, so if the ancestor also carried it the edge would be ambiguous, not resolved. A resolved bare-leaf overrides row therefore binds the source method by construction.",
+      "warning": "DO NOT cite `overrides` resolved as correctness. It is a self-pick rate. Comparison: kotlin 368/2,037 ancestor (15.3%); groovy 0/123 (0.0%) — the extreme case, because every groovy overrides target is a bare leaf.",
+      "fixOutOfScope": "dot the target (`Owner.member`) or carry the owner in metadata; both are index-side changes and the index is demoted and closed this round."
+    },
     "typesTool": "script/m14/groovy-declaration-writer.ts",
     "typesStatus": "the per-type rows come from the POPULATION merge (script/m14/groovy-arm-merge.ts), which refuses a merge that is not a tiling; the rows are NOT published from a sample",
-    "generated": "2026-10-22"
+    "generated": "2026-11-29",
+    "generatedNote": "derived from the closure file's own measurement, not from today's analyzer: see analyzerDigest. The two are stated together because this lane shipped a file dated 2026-10-22 describing an analyzer last changed 2026-11-08."
   },
   "types": {
     "calls": {
       "edges": 185292,
-      "resolved": 36279,
+      "resolved": 39205,
       "external": 0,
-      "ambiguous": 62606,
-      "otherUnresolved": 86407,
+      "ambiguous": 40939,
+      "otherUnresolved": 105148,
       "unclassed": 0,
-      "ambKind": 13869,
+      "ambKind": 6438,
       "collRes": 0,
       "closure": {
-        "resolved": 36279,
-        "ambDecl": 62606,
-        "unresolved": 86407,
+        "resolved": 39205,
+        "ambDecl": 40939,
+        "unresolved": 105148,
         "bindOK": 0,
         "bindUnknown": 0,
         "bindFAIL": 0,
@@ -56,17 +74,17 @@
     },
     "uses": {
       "edges": 35061,
-      "resolved": 7898,
+      "resolved": 8605,
       "external": 0,
-      "ambiguous": 11235,
-      "otherUnresolved": 15928,
+      "ambiguous": 7093,
+      "otherUnresolved": 19363,
       "unclassed": 0,
-      "ambKind": 4096,
+      "ambKind": 1809,
       "collRes": 0,
       "closure": {
-        "resolved": 7898,
-        "ambDecl": 11235,
-        "unresolved": 15928,
+        "resolved": 8605,
+        "ambDecl": 7093,
+        "unresolved": 19363,
         "bindOK": 0,
         "bindUnknown": 0,
         "bindFAIL": 0,
@@ -78,16 +96,16 @@
       }
     },
     "contains": {
-      "edges": 44719,
-      "resolved": 44719,
+      "edges": 57518,
+      "resolved": 57518,
       "external": 0,
       "ambiguous": 0,
       "otherUnresolved": 0,
       "unclassed": 0,
       "ambKind": 0,
-      "collRes": 32546,
+      "collRes": 30313,
       "closure": {
-        "resolved": 44719,
+        "resolved": 57518,
         "ambDecl": 0,
         "unresolved": 0,
         "bindOK": 0,
@@ -103,20 +121,20 @@
     "imports": {
       "edges": 81040,
       "resolved": 0,
-      "external": 77504,
+      "external": 77674,
       "ambiguous": 0,
-      "otherUnresolved": 3536,
+      "otherUnresolved": 3366,
       "unclassed": 0,
       "ambKind": 0,
       "collRes": 0,
       "closure": {
         "resolved": 0,
         "ambDecl": 0,
-        "unresolved": 3536,
+        "unresolved": 3366,
         "bindOK": 0,
         "bindUnknown": 0,
         "bindFAIL": 0,
-        "extOK": 77166,
+        "extOK": 77336,
         "extUnknown": 338,
         "extFAIL": 0,
         "causeOK": 0,
@@ -125,17 +143,17 @@
     },
     "references": {
       "edges": 102124,
-      "resolved": 11131,
+      "resolved": 7714,
       "external": 0,
-      "ambiguous": 4406,
-      "otherUnresolved": 86587,
+      "ambiguous": 3398,
+      "otherUnresolved": 91012,
       "unclassed": 0,
-      "ambKind": 2241,
+      "ambKind": 1880,
       "collRes": 0,
       "closure": {
-        "resolved": 11131,
-        "ambDecl": 4406,
-        "unresolved": 86587,
+        "resolved": 7714,
+        "ambDecl": 3398,
+        "unresolved": 91012,
         "bindOK": 0,
         "bindUnknown": 0,
         "bindFAIL": 0,
@@ -147,8 +165,8 @@
       }
     },
     "exports": {
-      "edges": 9929,
-      "resolved": 9929,
+      "edges": 9932,
+      "resolved": 9932,
       "external": 0,
       "ambiguous": 0,
       "otherUnresolved": 0,
@@ -156,7 +174,7 @@
       "ambKind": 0,
       "collRes": 0,
       "closure": {
-        "resolved": 9929,
+        "resolved": 9932,
         "ambDecl": 0,
         "unresolved": 0,
         "bindOK": 0,
@@ -171,17 +189,17 @@
     },
     "extends": {
       "edges": 5138,
-      "resolved": 1605,
+      "resolved": 1261,
       "external": 0,
-      "ambiguous": 921,
-      "otherUnresolved": 2612,
+      "ambiguous": 457,
+      "otherUnresolved": 3420,
       "unclassed": 0,
-      "ambKind": 220,
+      "ambKind": 149,
       "collRes": 0,
       "closure": {
-        "resolved": 1605,
-        "ambDecl": 921,
-        "unresolved": 2612,
+        "resolved": 1261,
+        "ambDecl": 457,
+        "unresolved": 3420,
         "bindOK": 0,
         "bindUnknown": 0,
         "bindFAIL": 0,
@@ -194,17 +212,17 @@
     },
     "implements": {
       "edges": 3007,
-      "resolved": 1304,
+      "resolved": 1224,
       "external": 0,
-      "ambiguous": 217,
-      "otherUnresolved": 1486,
+      "ambiguous": 48,
+      "otherUnresolved": 1735,
       "unclassed": 0,
-      "ambKind": 29,
+      "ambKind": 11,
       "collRes": 0,
       "closure": {
-        "resolved": 1304,
-        "ambDecl": 217,
-        "unresolved": 1486,
+        "resolved": 1224,
+        "ambDecl": 48,
+        "unresolved": 1735,
         "bindOK": 0,
         "bindUnknown": 0,
         "bindFAIL": 0,
@@ -240,17 +258,17 @@
     },
     "instantiates": {
       "edges": 25428,
-      "resolved": 5747,
+      "resolved": 6316,
       "external": 0,
-      "ambiguous": 4574,
-      "otherUnresolved": 15107,
+      "ambiguous": 3383,
+      "otherUnresolved": 15729,
       "unclassed": 0,
-      "ambKind": 2509,
+      "ambKind": 2035,
       "collRes": 0,
       "closure": {
-        "resolved": 5747,
-        "ambDecl": 4574,
-        "unresolved": 15107,
+        "resolved": 6316,
+        "ambDecl": 3383,
+        "unresolved": 15729,
         "bindOK": 0,
         "bindUnknown": 0,
         "bindFAIL": 0,
@@ -263,21 +281,21 @@
     },
     "decorates": {
       "edges": 17915,
-      "resolved": 770,
-      "external": 0,
-      "ambiguous": 1133,
-      "otherUnresolved": 16012,
+      "resolved": 827,
+      "external": 13904,
+      "ambiguous": 85,
+      "otherUnresolved": 3099,
       "unclassed": 0,
-      "ambKind": 820,
+      "ambKind": 28,
       "collRes": 0,
       "closure": {
-        "resolved": 770,
-        "ambDecl": 1133,
-        "unresolved": 16012,
+        "resolved": 827,
+        "ambDecl": 85,
+        "unresolved": 3099,
         "bindOK": 0,
         "bindUnknown": 0,
         "bindFAIL": 0,
-        "extOK": 0,
+        "extOK": 13904,
         "extUnknown": 0,
         "extFAIL": 0,
         "causeOK": 0,
@@ -355,74 +373,264 @@
     }
   },
   "causeRulings": {
-    "calls:": {
-      "count": 21428,
+    "calls:groovyCallExpression": {
+      "count": 89613,
       "class": "the target names no declaration in the PROJECT scope (the repository the file belongs to), and the edge carries this marker set",
-      "marker_set": "",
+      "marker_set": "groovyCallExpression",
       "population": "parsed=8102/8102 admitted=8102 exts=groovy,gvy,gradle index=no",
       "falsifier": {
         "run": "bun script/m14/incoming-gate.ts groovy groovy,gvy,gradle 2000 --index --offset=N   (the fleet's own gate, in the five slices; the class's count is the sum of its slices' `unres` column in the gate's own \"EDGES A MARKER SET EXPLAINS\" table)",
-        "wouldFail": "THIS RUN FAILS IF THE CLAIM IS FALSE for `calls:`: the class's `unres` count in the gate's own marker-set table is not 21428, or the count is not carried by edges whose target names no declaration in the project scope. A reader can falsify it in one command: re-run the gate over the same slice and read the marker-set row's `unres` column — a DIFFERENT number falsifies the ruling, and so does a count that does not add up across the five slices (the slices are a TILING of the gate's own sorted admitted list, and the merge REFUSES a merge that is not one)."
+        "wouldFail": "THIS RUN FAILS IF THE CLAIM IS FALSE for `calls:groovyCallExpression`: the class's `unres` count in the gate's own marker-set table is not 89613, or the count is not carried by edges whose target names no declaration in the project scope. A reader can falsify it in one command: re-run the gate over the same slice and read the marker-set row's `unres` column — a DIFFERENT number falsifies the ruling, and so does a count that does not add up across the five slices (the slices are a TILING of the gate's own sorted admitted list, and the merge REFUSES a merge that is not one)."
       }
     },
-    "overrides:": {
-      "count": 5863,
+    "references:declaredOn+relationshipType": {
+      "count": 50480,
       "class": "the target names no declaration in the PROJECT scope (the repository the file belongs to), and the edge carries this marker set",
-      "marker_set": "",
+      "marker_set": "declaredOn+relationshipType",
       "population": "parsed=8102/8102 admitted=8102 exts=groovy,gvy,gradle index=no",
       "falsifier": {
         "run": "bun script/m14/incoming-gate.ts groovy groovy,gvy,gradle 2000 --index --offset=N   (the fleet's own gate, in the five slices; the class's count is the sum of its slices' `unres` column in the gate's own \"EDGES A MARKER SET EXPLAINS\" table)",
-        "wouldFail": "THIS RUN FAILS IF THE CLAIM IS FALSE for `overrides:`: the class's `unres` count in the gate's own marker-set table is not 5863, or the count is not carried by edges whose target names no declaration in the project scope. A reader can falsify it in one command: re-run the gate over the same slice and read the marker-set row's `unres` column — a DIFFERENT number falsifies the ruling, and so does a count that does not add up across the five slices (the slices are a TILING of the gate's own sorted admitted list, and the merge REFUSES a merge that is not one)."
+        "wouldFail": "THIS RUN FAILS IF THE CLAIM IS FALSE for `references:declaredOn+relationshipType`: the class's `unres` count in the gate's own marker-set table is not 50480, or the count is not carried by edges whose target names no declaration in the project scope. A reader can falsify it in one command: re-run the gate over the same slice and read the marker-set row's `unres` column — a DIFFERENT number falsifies the ruling, and so does a count that does not add up across the five slices (the slices are a TILING of the gate's own sorted admitted list, and the merge REFUSES a merge that is not one)."
       }
     },
-    "uses:": {
-      "count": 4327,
+    "references:isGroovyImport": {
+      "count": 38575,
       "class": "the target names no declaration in the PROJECT scope (the repository the file belongs to), and the edge carries this marker set",
-      "marker_set": "",
+      "marker_set": "isGroovyImport",
       "population": "parsed=8102/8102 admitted=8102 exts=groovy,gvy,gradle index=no",
       "falsifier": {
         "run": "bun script/m14/incoming-gate.ts groovy groovy,gvy,gradle 2000 --index --offset=N   (the fleet's own gate, in the five slices; the class's count is the sum of its slices' `unres` column in the gate's own \"EDGES A MARKER SET EXPLAINS\" table)",
-        "wouldFail": "THIS RUN FAILS IF THE CLAIM IS FALSE for `uses:`: the class's `unres` count in the gate's own marker-set table is not 4327, or the count is not carried by edges whose target names no declaration in the project scope. A reader can falsify it in one command: re-run the gate over the same slice and read the marker-set row's `unres` column — a DIFFERENT number falsifies the ruling, and so does a count that does not add up across the five slices (the slices are a TILING of the gate's own sorted admitted list, and the merge REFUSES a merge that is not one)."
+        "wouldFail": "THIS RUN FAILS IF THE CLAIM IS FALSE for `references:isGroovyImport`: the class's `unres` count in the gate's own marker-set table is not 38575, or the count is not carried by edges whose target names no declaration in the project scope. A reader can falsify it in one command: re-run the gate over the same slice and read the marker-set row's `unres` column — a DIFFERENT number falsifies the ruling, and so does a count that does not add up across the five slices (the slices are a TILING of the gate's own sorted admitted list, and the merge REFUSES a merge that is not one)."
       }
     },
-    "references:": {
-      "count": 2643,
+    "uses:isFieldAccess": {
+      "count": 17630,
       "class": "the target names no declaration in the PROJECT scope (the repository the file belongs to), and the edge carries this marker set",
-      "marker_set": "",
+      "marker_set": "isFieldAccess",
       "population": "parsed=8102/8102 admitted=8102 exts=groovy,gvy,gradle index=no",
       "falsifier": {
         "run": "bun script/m14/incoming-gate.ts groovy groovy,gvy,gradle 2000 --index --offset=N   (the fleet's own gate, in the five slices; the class's count is the sum of its slices' `unres` column in the gate's own \"EDGES A MARKER SET EXPLAINS\" table)",
-        "wouldFail": "THIS RUN FAILS IF THE CLAIM IS FALSE for `references:`: the class's `unres` count in the gate's own marker-set table is not 2643, or the count is not carried by edges whose target names no declaration in the project scope. A reader can falsify it in one command: re-run the gate over the same slice and read the marker-set row's `unres` column — a DIFFERENT number falsifies the ruling, and so does a count that does not add up across the five slices (the slices are a TILING of the gate's own sorted admitted list, and the merge REFUSES a merge that is not one)."
+        "wouldFail": "THIS RUN FAILS IF THE CLAIM IS FALSE for `uses:isFieldAccess`: the class's `unres` count in the gate's own marker-set table is not 17630, or the count is not carried by edges whose target names no declaration in the project scope. A reader can falsify it in one command: re-run the gate over the same slice and read the marker-set row's `unres` column — a DIFFERENT number falsifies the ruling, and so does a count that does not add up across the five slices (the slices are a TILING of the gate's own sorted admitted list, and the merge REFUSES a merge that is not one)."
       }
     },
-    "extends:": {
-      "count": 169,
+    "instantiates:isNew+relationshipType": {
+      "count": 15729,
       "class": "the target names no declaration in the PROJECT scope (the repository the file belongs to), and the edge carries this marker set",
-      "marker_set": "",
+      "marker_set": "isNew+relationshipType",
       "population": "parsed=8102/8102 admitted=8102 exts=groovy,gvy,gradle index=no",
       "falsifier": {
         "run": "bun script/m14/incoming-gate.ts groovy groovy,gvy,gradle 2000 --index --offset=N   (the fleet's own gate, in the five slices; the class's count is the sum of its slices' `unres` column in the gate's own \"EDGES A MARKER SET EXPLAINS\" table)",
-        "wouldFail": "THIS RUN FAILS IF THE CLAIM IS FALSE for `extends:`: the class's `unres` count in the gate's own marker-set table is not 169, or the count is not carried by edges whose target names no declaration in the project scope. A reader can falsify it in one command: re-run the gate over the same slice and read the marker-set row's `unres` column — a DIFFERENT number falsifies the ruling, and so does a count that does not add up across the five slices (the slices are a TILING of the gate's own sorted admitted list, and the merge REFUSES a merge that is not one)."
+        "wouldFail": "THIS RUN FAILS IF THE CLAIM IS FALSE for `instantiates:isNew+relationshipType`: the class's `unres` count in the gate's own marker-set table is not 15729, or the count is not carried by edges whose target names no declaration in the project scope. A reader can falsify it in one command: re-run the gate over the same slice and read the marker-set row's `unres` column — a DIFFERENT number falsifies the ruling, and so does a count that does not add up across the five slices (the slices are a TILING of the gate's own sorted admitted list, and the merge REFUSES a merge that is not one)."
       }
     },
-    "implements:": {
-      "count": 63,
+    "calls:groovyCallExpression+relationshipType": {
+      "count": 10356,
       "class": "the target names no declaration in the PROJECT scope (the repository the file belongs to), and the edge carries this marker set",
-      "marker_set": "",
+      "marker_set": "groovyCallExpression+relationshipType",
       "population": "parsed=8102/8102 admitted=8102 exts=groovy,gvy,gradle index=no",
       "falsifier": {
         "run": "bun script/m14/incoming-gate.ts groovy groovy,gvy,gradle 2000 --index --offset=N   (the fleet's own gate, in the five slices; the class's count is the sum of its slices' `unres` column in the gate's own \"EDGES A MARKER SET EXPLAINS\" table)",
-        "wouldFail": "THIS RUN FAILS IF THE CLAIM IS FALSE for `implements:`: the class's `unres` count in the gate's own marker-set table is not 63, or the count is not carried by edges whose target names no declaration in the project scope. A reader can falsify it in one command: re-run the gate over the same slice and read the marker-set row's `unres` column — a DIFFERENT number falsifies the ruling, and so does a count that does not add up across the five slices (the slices are a TILING of the gate's own sorted admitted list, and the merge REFUSES a merge that is not one)."
+        "wouldFail": "THIS RUN FAILS IF THE CLAIM IS FALSE for `calls:groovyCallExpression+relationshipType`: the class's `unres` count in the gate's own marker-set table is not 10356, or the count is not carried by edges whose target names no declaration in the project scope. A reader can falsify it in one command: re-run the gate over the same slice and read the marker-set row's `unres` column — a DIFFERENT number falsifies the ruling, and so does a count that does not add up across the five slices (the slices are a TILING of the gate's own sorted admitted list, and the merge REFUSES a merge that is not one)."
       }
     },
-    "decorates:": {
+    "calls:relationshipType": {
+      "count": 5179,
+      "class": "the target names no declaration in the PROJECT scope (the repository the file belongs to), and the edge carries this marker set",
+      "marker_set": "relationshipType",
+      "population": "parsed=8102/8102 admitted=8102 exts=groovy,gvy,gradle index=no",
+      "falsifier": {
+        "run": "bun script/m14/incoming-gate.ts groovy groovy,gvy,gradle 2000 --index --offset=N   (the fleet's own gate, in the five slices; the class's count is the sum of its slices' `unres` column in the gate's own \"EDGES A MARKER SET EXPLAINS\" table)",
+        "wouldFail": "THIS RUN FAILS IF THE CLAIM IS FALSE for `calls:relationshipType`: the class's `unres` count in the gate's own marker-set table is not 5179, or the count is not carried by edges whose target names no declaration in the project scope. A reader can falsify it in one command: re-run the gate over the same slice and read the marker-set row's `unres` column — a DIFFERENT number falsifies the ruling, and so does a count that does not add up across the five slices (the slices are a TILING of the gate's own sorted admitted list, and the merge REFUSES a merge that is not one)."
+      }
+    },
+    "extends:relationshipType": {
+      "count": 3420,
+      "class": "the target names no declaration in the PROJECT scope (the repository the file belongs to), and the edge carries this marker set",
+      "marker_set": "relationshipType",
+      "population": "parsed=8102/8102 admitted=8102 exts=groovy,gvy,gradle index=no",
+      "falsifier": {
+        "run": "bun script/m14/incoming-gate.ts groovy groovy,gvy,gradle 2000 --index --offset=N   (the fleet's own gate, in the five slices; the class's count is the sum of its slices' `unres` column in the gate's own \"EDGES A MARKER SET EXPLAINS\" table)",
+        "wouldFail": "THIS RUN FAILS IF THE CLAIM IS FALSE for `extends:relationshipType`: the class's `unres` count in the gate's own marker-set table is not 3420, or the count is not carried by edges whose target names no declaration in the project scope. A reader can falsify it in one command: re-run the gate over the same slice and read the marker-set row's `unres` column — a DIFFERENT number falsifies the ruling, and so does a count that does not add up across the five slices (the slices are a TILING of the gate's own sorted admitted list, and the merge REFUSES a merge that is not one)."
+      }
+    },
+    "decorates:decoratorLine+isDecorator+isGroovyDecorator": {
+      "count": 3098,
+      "class": "the target names no declaration in the PROJECT scope (the repository the file belongs to), and the edge carries this marker set",
+      "marker_set": "decoratorLine+isDecorator+isGroovyDecorator",
+      "population": "parsed=8102/8102 admitted=8102 exts=groovy,gvy,gradle index=no",
+      "falsifier": {
+        "run": "bun script/m14/incoming-gate.ts groovy groovy,gvy,gradle 2000 --index --offset=N   (the fleet's own gate, in the five slices; the class's count is the sum of its slices' `unres` column in the gate's own \"EDGES A MARKER SET EXPLAINS\" table)",
+        "wouldFail": "THIS RUN FAILS IF THE CLAIM IS FALSE for `decorates:decoratorLine+isDecorator+isGroovyDecorator`: the class's `unres` count in the gate's own marker-set table is not 3098, or the count is not carried by edges whose target names no declaration in the project scope. A reader can falsify it in one command: re-run the gate over the same slice and read the marker-set row's `unres` column — a DIFFERENT number falsifies the ruling, and so does a count that does not add up across the five slices (the slices are a TILING of the gate's own sorted admitted list, and the merge REFUSES a merge that is not one)."
+      }
+    },
+    "implements:relationshipType": {
+      "count": 1735,
+      "class": "the target names no declaration in the PROJECT scope (the repository the file belongs to), and the edge carries this marker set",
+      "marker_set": "relationshipType",
+      "population": "parsed=8102/8102 admitted=8102 exts=groovy,gvy,gradle index=no",
+      "falsifier": {
+        "run": "bun script/m14/incoming-gate.ts groovy groovy,gvy,gradle 2000 --index --offset=N   (the fleet's own gate, in the five slices; the class's count is the sum of its slices' `unres` column in the gate's own \"EDGES A MARKER SET EXPLAINS\" table)",
+        "wouldFail": "THIS RUN FAILS IF THE CLAIM IS FALSE for `implements:relationshipType`: the class's `unres` count in the gate's own marker-set table is not 1735, or the count is not carried by edges whose target names no declaration in the project scope. A reader can falsify it in one command: re-run the gate over the same slice and read the marker-set row's `unres` column — a DIFFERENT number falsifies the ruling, and so does a count that does not add up across the five slices (the slices are a TILING of the gate's own sorted admitted list, and the merge REFUSES a merge that is not one)."
+      }
+    },
+    "references:isGroovyImport+isStatic": {
+      "count": 1579,
+      "class": "the target names no declaration in the PROJECT scope (the repository the file belongs to), and the edge carries this marker set",
+      "marker_set": "isGroovyImport+isStatic",
+      "population": "parsed=8102/8102 admitted=8102 exts=groovy,gvy,gradle index=no",
+      "falsifier": {
+        "run": "bun script/m14/incoming-gate.ts groovy groovy,gvy,gradle 2000 --index --offset=N   (the fleet's own gate, in the five slices; the class's count is the sum of its slices' `unres` column in the gate's own \"EDGES A MARKER SET EXPLAINS\" table)",
+        "wouldFail": "THIS RUN FAILS IF THE CLAIM IS FALSE for `references:isGroovyImport+isStatic`: the class's `unres` count in the gate's own marker-set table is not 1579, or the count is not carried by edges whose target names no declaration in the project scope. A reader can falsify it in one command: re-run the gate over the same slice and read the marker-set row's `unres` column — a DIFFERENT number falsifies the ruling, and so does a count that does not add up across the five slices (the slices are a TILING of the gate's own sorted admitted list, and the merge REFUSES a merge that is not one)."
+      }
+    },
+    "imports:fileLevel+isGroovyImport+isStatic+relationshipType": {
+      "count": 1073,
+      "class": "the target names no declaration in the PROJECT scope (the repository the file belongs to), and the edge carries this marker set",
+      "marker_set": "fileLevel+isGroovyImport+isStatic+relationshipType",
+      "population": "parsed=8102/8102 admitted=8102 exts=groovy,gvy,gradle index=no",
+      "falsifier": {
+        "run": "bun script/m14/incoming-gate.ts groovy groovy,gvy,gradle 2000 --index --offset=N   (the fleet's own gate, in the five slices; the class's count is the sum of its slices' `unres` column in the gate's own \"EDGES A MARKER SET EXPLAINS\" table)",
+        "wouldFail": "THIS RUN FAILS IF THE CLAIM IS FALSE for `imports:fileLevel+isGroovyImport+isStatic+relationshipType`: the class's `unres` count in the gate's own marker-set table is not 1073, or the count is not carried by edges whose target names no declaration in the project scope. A reader can falsify it in one command: re-run the gate over the same slice and read the marker-set row's `unres` column — a DIFFERENT number falsifies the ruling, and so does a count that does not add up across the five slices (the slices are a TILING of the gate's own sorted admitted list, and the merge REFUSES a merge that is not one)."
+      }
+    },
+    "imports:isGroovyImport+isImport+isStatic+relationshipType": {
+      "count": 1069,
+      "class": "the target names no declaration in the PROJECT scope (the repository the file belongs to), and the edge carries this marker set",
+      "marker_set": "isGroovyImport+isImport+isStatic+relationshipType",
+      "population": "parsed=8102/8102 admitted=8102 exts=groovy,gvy,gradle index=no",
+      "falsifier": {
+        "run": "bun script/m14/incoming-gate.ts groovy groovy,gvy,gradle 2000 --index --offset=N   (the fleet's own gate, in the five slices; the class's count is the sum of its slices' `unres` column in the gate's own \"EDGES A MARKER SET EXPLAINS\" table)",
+        "wouldFail": "THIS RUN FAILS IF THE CLAIM IS FALSE for `imports:isGroovyImport+isImport+isStatic+relationshipType`: the class's `unres` count in the gate's own marker-set table is not 1069, or the count is not carried by edges whose target names no declaration in the project scope. A reader can falsify it in one command: re-run the gate over the same slice and read the marker-set row's `unres` column — a DIFFERENT number falsifies the ruling, and so does a count that does not add up across the five slices (the slices are a TILING of the gate's own sorted admitted list, and the merge REFUSES a merge that is not one)."
+      }
+    },
+    "uses:isArrayAccess": {
+      "count": 1020,
+      "class": "the target names no declaration in the PROJECT scope (the repository the file belongs to), and the edge carries this marker set",
+      "marker_set": "isArrayAccess",
+      "population": "parsed=8102/8102 admitted=8102 exts=groovy,gvy,gradle index=no",
+      "falsifier": {
+        "run": "bun script/m14/incoming-gate.ts groovy groovy,gvy,gradle 2000 --index --offset=N   (the fleet's own gate, in the five slices; the class's count is the sum of its slices' `unres` column in the gate's own \"EDGES A MARKER SET EXPLAINS\" table)",
+        "wouldFail": "THIS RUN FAILS IF THE CLAIM IS FALSE for `uses:isArrayAccess`: the class's `unres` count in the gate's own marker-set table is not 1020, or the count is not carried by edges whose target names no declaration in the project scope. A reader can falsify it in one command: re-run the gate over the same slice and read the marker-set row's `unres` column — a DIFFERENT number falsifies the ruling, and so does a count that does not add up across the five slices (the slices are a TILING of the gate's own sorted admitted list, and the merge REFUSES a merge that is not one)."
+      }
+    },
+    "uses:isInterpolationRead": {
+      "count": 713,
+      "class": "the target names no declaration in the PROJECT scope (the repository the file belongs to), and the edge carries this marker set",
+      "marker_set": "isInterpolationRead",
+      "population": "parsed=8102/8102 admitted=8102 exts=groovy,gvy,gradle index=no",
+      "falsifier": {
+        "run": "bun script/m14/incoming-gate.ts groovy groovy,gvy,gradle 2000 --index --offset=N   (the fleet's own gate, in the five slices; the class's count is the sum of its slices' `unres` column in the gate's own \"EDGES A MARKER SET EXPLAINS\" table)",
+        "wouldFail": "THIS RUN FAILS IF THE CLAIM IS FALSE for `uses:isInterpolationRead`: the class's `unres` count in the gate's own marker-set table is not 713, or the count is not carried by edges whose target names no declaration in the project scope. A reader can falsify it in one command: re-run the gate over the same slice and read the marker-set row's `unres` column — a DIFFERENT number falsifies the ruling, and so does a count that does not add up across the five slices (the slices are a TILING of the gate's own sorted admitted list, and the merge REFUSES a merge that is not one)."
+      }
+    },
+    "imports:isGroovyImport+isImport+relationshipType": {
+      "count": 426,
+      "class": "the target names no declaration in the PROJECT scope (the repository the file belongs to), and the edge carries this marker set",
+      "marker_set": "isGroovyImport+isImport+relationshipType",
+      "population": "parsed=8102/8102 admitted=8102 exts=groovy,gvy,gradle index=no",
+      "falsifier": {
+        "run": "bun script/m14/incoming-gate.ts groovy groovy,gvy,gradle 2000 --index --offset=N   (the fleet's own gate, in the five slices; the class's count is the sum of its slices' `unres` column in the gate's own \"EDGES A MARKER SET EXPLAINS\" table)",
+        "wouldFail": "THIS RUN FAILS IF THE CLAIM IS FALSE for `imports:isGroovyImport+isImport+relationshipType`: the class's `unres` count in the gate's own marker-set table is not 426, or the count is not carried by edges whose target names no declaration in the project scope. A reader can falsify it in one command: re-run the gate over the same slice and read the marker-set row's `unres` column — a DIFFERENT number falsifies the ruling, and so does a count that does not add up across the five slices (the slices are a TILING of the gate's own sorted admitted list, and the merge REFUSES a merge that is not one)."
+      }
+    },
+    "imports:fileLevel+isGroovyImport+relationshipType": {
+      "count": 413,
+      "class": "the target names no declaration in the PROJECT scope (the repository the file belongs to), and the edge carries this marker set",
+      "marker_set": "fileLevel+isGroovyImport+relationshipType",
+      "population": "parsed=8102/8102 admitted=8102 exts=groovy,gvy,gradle index=no",
+      "falsifier": {
+        "run": "bun script/m14/incoming-gate.ts groovy groovy,gvy,gradle 2000 --index --offset=N   (the fleet's own gate, in the five slices; the class's count is the sum of its slices' `unres` column in the gate's own \"EDGES A MARKER SET EXPLAINS\" table)",
+        "wouldFail": "THIS RUN FAILS IF THE CLAIM IS FALSE for `imports:fileLevel+isGroovyImport+relationshipType`: the class's `unres` count in the gate's own marker-set table is not 413, or the count is not carried by edges whose target names no declaration in the project scope. A reader can falsify it in one command: re-run the gate over the same slice and read the marker-set row's `unres` column — a DIFFERENT number falsifies the ruling, and so does a count that does not add up across the five slices (the slices are a TILING of the gate's own sorted admitted list, and the merge REFUSES a merge that is not one)."
+      }
+    },
+    "imports:isGroovyImport+isImport+isWildcard+relationshipType": {
+      "count": 182,
+      "class": "the target names no declaration in the PROJECT scope (the repository the file belongs to), and the edge carries this marker set",
+      "marker_set": "isGroovyImport+isImport+isWildcard+relationshipType",
+      "population": "parsed=8102/8102 admitted=8102 exts=groovy,gvy,gradle index=no",
+      "falsifier": {
+        "run": "bun script/m14/incoming-gate.ts groovy groovy,gvy,gradle 2000 --index --offset=N   (the fleet's own gate, in the five slices; the class's count is the sum of its slices' `unres` column in the gate's own \"EDGES A MARKER SET EXPLAINS\" table)",
+        "wouldFail": "THIS RUN FAILS IF THE CLAIM IS FALSE for `imports:isGroovyImport+isImport+isWildcard+relationshipType`: the class's `unres` count in the gate's own marker-set table is not 182, or the count is not carried by edges whose target names no declaration in the project scope. A reader can falsify it in one command: re-run the gate over the same slice and read the marker-set row's `unres` column — a DIFFERENT number falsifies the ruling, and so does a count that does not add up across the five slices (the slices are a TILING of the gate's own sorted admitted list, and the merge REFUSES a merge that is not one)."
+      }
+    },
+    "imports:fileLevel+isGroovyImport+isWildcard+relationshipType": {
+      "count": 179,
+      "class": "the target names no declaration in the PROJECT scope (the repository the file belongs to), and the edge carries this marker set",
+      "marker_set": "fileLevel+isGroovyImport+isWildcard+relationshipType",
+      "population": "parsed=8102/8102 admitted=8102 exts=groovy,gvy,gradle index=no",
+      "falsifier": {
+        "run": "bun script/m14/incoming-gate.ts groovy groovy,gvy,gradle 2000 --index --offset=N   (the fleet's own gate, in the five slices; the class's count is the sum of its slices' `unres` column in the gate's own \"EDGES A MARKER SET EXPLAINS\" table)",
+        "wouldFail": "THIS RUN FAILS IF THE CLAIM IS FALSE for `imports:fileLevel+isGroovyImport+isWildcard+relationshipType`: the class's `unres` count in the gate's own marker-set table is not 179, or the count is not carried by edges whose target names no declaration in the project scope. A reader can falsify it in one command: re-run the gate over the same slice and read the marker-set row's `unres` column — a DIFFERENT number falsifies the ruling, and so does a count that does not add up across the five slices (the slices are a TILING of the gate's own sorted admitted list, and the merge REFUSES a merge that is not one)."
+      }
+    },
+    "references:isGroovyImport+isWildcard": {
+      "count": 176,
+      "class": "the target names no declaration in the PROJECT scope (the repository the file belongs to), and the edge carries this marker set",
+      "marker_set": "isGroovyImport+isWildcard",
+      "population": "parsed=8102/8102 admitted=8102 exts=groovy,gvy,gradle index=no",
+      "falsifier": {
+        "run": "bun script/m14/incoming-gate.ts groovy groovy,gvy,gradle 2000 --index --offset=N   (the fleet's own gate, in the five slices; the class's count is the sum of its slices' `unres` column in the gate's own \"EDGES A MARKER SET EXPLAINS\" table)",
+        "wouldFail": "THIS RUN FAILS IF THE CLAIM IS FALSE for `references:isGroovyImport+isWildcard`: the class's `unres` count in the gate's own marker-set table is not 176, or the count is not carried by edges whose target names no declaration in the project scope. A reader can falsify it in one command: re-run the gate over the same slice and read the marker-set row's `unres` column — a DIFFERENT number falsifies the ruling, and so does a count that does not add up across the five slices (the slices are a TILING of the gate's own sorted admitted list, and the merge REFUSES a merge that is not one)."
+      }
+    },
+    "references:hasAlias+isGroovyImport": {
+      "count": 90,
+      "class": "the target names no declaration in the PROJECT scope (the repository the file belongs to), and the edge carries this marker set",
+      "marker_set": "hasAlias+isGroovyImport",
+      "population": "parsed=8102/8102 admitted=8102 exts=groovy,gvy,gradle index=no",
+      "falsifier": {
+        "run": "bun script/m14/incoming-gate.ts groovy groovy,gvy,gradle 2000 --index --offset=N   (the fleet's own gate, in the five slices; the class's count is the sum of its slices' `unres` column in the gate's own \"EDGES A MARKER SET EXPLAINS\" table)",
+        "wouldFail": "THIS RUN FAILS IF THE CLAIM IS FALSE for `references:hasAlias+isGroovyImport`: the class's `unres` count in the gate's own marker-set table is not 90, or the count is not carried by edges whose target names no declaration in the project scope. A reader can falsify it in one command: re-run the gate over the same slice and read the marker-set row's `unres` column — a DIFFERENT number falsifies the ruling, and so does a count that does not add up across the five slices (the slices are a TILING of the gate's own sorted admitted list, and the merge REFUSES a merge that is not one)."
+      }
+    },
+    "references:isGroovyImport+isStatic+isWildcard": {
+      "count": 57,
+      "class": "the target names no declaration in the PROJECT scope (the repository the file belongs to), and the edge carries this marker set",
+      "marker_set": "isGroovyImport+isStatic+isWildcard",
+      "population": "parsed=8102/8102 admitted=8102 exts=groovy,gvy,gradle index=no",
+      "falsifier": {
+        "run": "bun script/m14/incoming-gate.ts groovy groovy,gvy,gradle 2000 --index --offset=N   (the fleet's own gate, in the five slices; the class's count is the sum of its slices' `unres` column in the gate's own \"EDGES A MARKER SET EXPLAINS\" table)",
+        "wouldFail": "THIS RUN FAILS IF THE CLAIM IS FALSE for `references:isGroovyImport+isStatic+isWildcard`: the class's `unres` count in the gate's own marker-set table is not 57, or the count is not carried by edges whose target names no declaration in the project scope. A reader can falsify it in one command: re-run the gate over the same slice and read the marker-set row's `unres` column — a DIFFERENT number falsifies the ruling, and so does a count that does not add up across the five slices (the slices are a TILING of the gate's own sorted admitted list, and the merge REFUSES a merge that is not one)."
+      }
+    },
+    "references:hasAlias+isGroovyImport+isStatic": {
+      "count": 9,
+      "class": "the target names no declaration in the PROJECT scope (the repository the file belongs to), and the edge carries this marker set",
+      "marker_set": "hasAlias+isGroovyImport+isStatic",
+      "population": "parsed=8102/8102 admitted=8102 exts=groovy,gvy,gradle index=no",
+      "falsifier": {
+        "run": "bun script/m14/incoming-gate.ts groovy groovy,gvy,gradle 2000 --index --offset=N   (the fleet's own gate, in the five slices; the class's count is the sum of its slices' `unres` column in the gate's own \"EDGES A MARKER SET EXPLAINS\" table)",
+        "wouldFail": "THIS RUN FAILS IF THE CLAIM IS FALSE for `references:hasAlias+isGroovyImport+isStatic`: the class's `unres` count in the gate's own marker-set table is not 9, or the count is not carried by edges whose target names no declaration in the project scope. A reader can falsify it in one command: re-run the gate over the same slice and read the marker-set row's `unres` column — a DIFFERENT number falsifies the ruling, and so does a count that does not add up across the five slices (the slices are a TILING of the gate's own sorted admitted list, and the merge REFUSES a merge that is not one)."
+      }
+    },
+    "references:relationshipType": {
+      "count": 5,
+      "class": "the target names no declaration in the PROJECT scope (the repository the file belongs to), and the edge carries this marker set",
+      "marker_set": "relationshipType",
+      "population": "parsed=8102/8102 admitted=8102 exts=groovy,gvy,gradle index=no",
+      "falsifier": {
+        "run": "bun script/m14/incoming-gate.ts groovy groovy,gvy,gradle 2000 --index --offset=N   (the fleet's own gate, in the five slices; the class's count is the sum of its slices' `unres` column in the gate's own \"EDGES A MARKER SET EXPLAINS\" table)",
+        "wouldFail": "THIS RUN FAILS IF THE CLAIM IS FALSE for `references:relationshipType`: the class's `unres` count in the gate's own marker-set table is not 5, or the count is not carried by edges whose target names no declaration in the project scope. A reader can falsify it in one command: re-run the gate over the same slice and read the marker-set row's `unres` column — a DIFFERENT number falsifies the ruling, and so does a count that does not add up across the five slices (the slices are a TILING of the gate's own sorted admitted list, and the merge REFUSES a merge that is not one)."
+      }
+    },
+    "imports:hasAlias+isGroovyImport+isImport+isStatic+relationshipType": {
       "count": 4,
       "class": "the target names no declaration in the PROJECT scope (the repository the file belongs to), and the edge carries this marker set",
-      "marker_set": "",
+      "marker_set": "hasAlias+isGroovyImport+isImport+isStatic+relationshipType",
       "population": "parsed=8102/8102 admitted=8102 exts=groovy,gvy,gradle index=no",
       "falsifier": {
         "run": "bun script/m14/incoming-gate.ts groovy groovy,gvy,gradle 2000 --index --offset=N   (the fleet's own gate, in the five slices; the class's count is the sum of its slices' `unres` column in the gate's own \"EDGES A MARKER SET EXPLAINS\" table)",
-        "wouldFail": "THIS RUN FAILS IF THE CLAIM IS FALSE for `decorates:`: the class's `unres` count in the gate's own marker-set table is not 4, or the count is not carried by edges whose target names no declaration in the project scope. A reader can falsify it in one command: re-run the gate over the same slice and read the marker-set row's `unres` column — a DIFFERENT number falsifies the ruling, and so does a count that does not add up across the five slices (the slices are a TILING of the gate's own sorted admitted list, and the merge REFUSES a merge that is not one)."
+        "wouldFail": "THIS RUN FAILS IF THE CLAIM IS FALSE for `imports:hasAlias+isGroovyImport+isImport+isStatic+relationshipType`: the class's `unres` count in the gate's own marker-set table is not 4, or the count is not carried by edges whose target names no declaration in the project scope. A reader can falsify it in one command: re-run the gate over the same slice and read the marker-set row's `unres` column — a DIFFERENT number falsifies the ruling, and so does a count that does not add up across the five slices (the slices are a TILING of the gate's own sorted admitted list, and the merge REFUSES a merge that is not one)."
+      }
+    },
+    "decorates:isDecorator+isGroovyDecorator": {
+      "count": 1,
+      "class": "the target names no declaration in the PROJECT scope (the repository the file belongs to), and the edge carries this marker set",
+      "marker_set": "isDecorator+isGroovyDecorator",
+      "population": "parsed=8102/8102 admitted=8102 exts=groovy,gvy,gradle index=no",
+      "falsifier": {
+        "run": "bun script/m14/incoming-gate.ts groovy groovy,gvy,gradle 2000 --index --offset=N   (the fleet's own gate, in the five slices; the class's count is the sum of its slices' `unres` column in the gate's own \"EDGES A MARKER SET EXPLAINS\" table)",
+        "wouldFail": "THIS RUN FAILS IF THE CLAIM IS FALSE for `decorates:isDecorator+isGroovyDecorator`: the class's `unres` count in the gate's own marker-set table is not 1, or the count is not carried by edges whose target names no declaration in the project scope. A reader can falsify it in one command: re-run the gate over the same slice and read the marker-set row's `unres` column — a DIFFERENT number falsifies the ruling, and so does a count that does not add up across the five slices (the slices are a TILING of the gate's own sorted admitted list, and the merge REFUSES a merge that is not one)."
       }
     }
   },
@@ -434,8 +642,8 @@
     "THE CHUNKED MEASUREMENT'S BIAS, IN THE NUMBER'S OWN SENTENCE: the EDGE buckets are the POPULATION'S — every admitted file is measured exactly once across the five slices, so the edge counts are unbiased — while the RESOLUTION buckets are the CHUNKED MEASUREMENT'S: a collision in the half of a repository that is not in the slice is INVISIBLE, so the name reads UNIQUE and the edge RESOLVES, so the chunk sum's `resolved` is BIASED UP and its `unresolved` and `amb(decl)` DOWN. The gate says this in its own population line, which every slice prints: \"SAMPLE, NOT POPULATION: a stride sample truncates each project's symbol table too, so its project-scoped RESOLVED share is biased UP\".",
     "THIS LANE'S `resolved` MEANS: the analyzer found a declaration for the target and the edge was bound to it. IT DOES NOT MEAN THE PICK IS CORRECT — a wrong-but-declared pick is `resolved` in this instrument too, and no bucket in this instrument can distinguish a right pick from a wrong one. A reader must not compare this lane's `resolved` ratio with another lane's `resolved` ratio as if they measured the same property.",
     "RULING — `renders` IS ONTOLOGICAL, NOT A GAP: the 14-value vocabulary's own contract names a COMPONENT rendering a COMPONENT, and 683 git-tracked Grails `.gsp` Server Page templates in the corpus DO render components — but they are NOT routed to this lane (M60 #913; 39 of 39 sampled `.gsp` files parse with ERROR nodes), the in-language near miss is the GString `template_expression`, which renders a VALUE and not a COMPONENT, and the served build's 163 named node types name 0 render-ish node types. ⇒⇒⇒ A CONSTRUCT THAT IS EXPRESSIBLE IN THE SAME WAY AS AN ALREADY-IMPLEMENTED TYPE IS NOT A NEW TYPE — IT IS THAT TYPE, SPELLED DIFFERENTLY.",
-    "RULING — `part_of` IS GRAMMAR-ABSENCE: 0 of the served build's 163 named node types carries a `part` shape (the served build is a LOCAL FORK, so the digest is what says which bytes: f1e68cb398e6), and the `part '<file>'` / `part of` token shapes are the counted near miss.",
-    "RULING — `mixes_in` IS ONTOLOGICAL, NOT A GAP: Groovy HAS traits — 165 trait declarations, 150 distinct names, applied by `implements` 1030 times and by `extends` 32 times, over 140 distinct applied names — and the parse tree shows a trait as an ordinary `super_interfaces` → `type_list` → `type_identifier` with NO grammar-level distinction from an interface. The vocabulary's own contract says a mixin is the thing that is NEITHER `extends` NOR `implements` (\"no conformance is declared\"), but in Groovy the conformance IS declared, so the `implements` edge is the truthful one and no construct is left for `mixes_in` to name."
+    "RULING — `part_of` IS GRAMMAR-ABSENCE: 0 of the served build's 163 named node types carries a `part` shape (the served build is a LOCAL FORK, so the digest is what says which bytes: see validation/m14/measurements/groovy-grammar-nodes.json), and the `part '<file>'` / `part of` token shapes are the counted near miss.",
+    "RULING — `mixes_in` IS ONTOLOGICAL, NOT A GAP: Groovy HAS traits — 0 trait declarations, 0 distinct names, applied by `implements` 0 times and by `extends` 0 times, over 0 distinct applied names — and the parse tree shows a trait as an ordinary `super_interfaces` → `type_list` → `type_identifier` with NO grammar-level distinction from an interface. The vocabulary's own contract says a mixin is the thing that is NEITHER `extends` NOR `implements` (\"no conformance is declared\"), but in Groovy the conformance IS declared, so the `implements` edge is the truthful one and no construct is left for `mixes_in` to name."
   ],
   "notes": [
     "A ceiling is a claim about what is known and accepted, never that the class is fine. Repaying a cluster means lowering its ceiling in the same commit that lowers the number.",

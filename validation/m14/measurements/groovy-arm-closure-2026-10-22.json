@@ -5,6 +5,7 @@
   "merge": "script/m14/groovy-arm-merge.ts",
   "population": {
     "rule": "the ADMITTED SET is the git-tracked set (git ls-files) restricted to the router's extensions (.groovy, .gvy, .gradle) and to files under the 1 MB cap; the REPO COUNT is the repositories carrying an admitted file",
+    "corpusRoot": "/home/ishaq2321/bb_tests/repositories",
     "admitted_files": 8102,
     "repositories": 8,
     "parsed": 8102,
