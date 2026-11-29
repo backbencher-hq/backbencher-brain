@@ -25,15 +25,15 @@ below is.
 |---|---:|---|
 | repositories carrying F# in the corpus | **26** | `git ls-files` per corpus checkout, `.fs`/`.fsi`/`.fsx` |
 | admitted files (whole lane) | **11,809** | the same walk (the gate's own discovery rule: 1 MiB cap, git-tracked) |
-| repositories measured HERE | **15 so far** (Argu · Bolero · buckaroo · core · dark · Deedle · elmish · equinox · expecto · Fabulous · Fake · Falco · fantomas · FsAutoComplete · FsCheck) | the ledger's own repo column |
-| admitted files measured HERE | **3,428** of 11,809 | the ledger's `parsed of N` per line |
+| repositories measured HERE | **25 of 26** (Argu · Bolero · buckaroo · core · dark · Deedle · elmish · equinox · expecto · Fabulous · Fake · Falco · fantomas · FsAutoComplete · FsCheck · Grace · Paket · FSharpPlus · FsToolkit.ErrorHandling · FSharp.Data · suave · FSharp.Formatting · FSharpx.Extras · Saturn · giraffe) | the ledger's own repo column |
+| admitted files measured HERE | **5,181** of 11,809 | the ledger's `parsed of N` per line |
 
 So this artifact is **NOT the whole population**. It is a complete, per-project measurement of the
-fifteen projects listed, and it is append-only: the arm resumes and never re-does a finished project
+twenty-five projects listed, and ONE repository is still owed (`fsharp` itself), and it is append-only: the arm resumes and never re-does a finished project
 (`.tmp-probe/final/arm.sh`). The raw per-repo lines are beside this file:
 `fsharp-arm-repos-2026-11-29.txt` (one line per project: its own TABLE 1 TOTAL row + its population).
 
-## The reading (15 of 26 projects, 3,428 of 11,809 files)
+## The reading (25 of 26 projects, 5,181 of 11,809 files)
 
 | repo | files | edges | resolved | amb(decl) | unresolved | extOK | ext? | **extFAIL** |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|
@@ -46,15 +46,25 @@ fifteen projects listed, and it is append-only: the arm resumes and never re-doe
 | elmish | 17 | 1,166 | 564 | 118 | 290 | 27 | 1 | **0** |
 | equinox | 97 | 15,699 | 7,366 | 2,952 | 3,787 | 106 | 4 | **0** |
 | expecto | 41 | 7,636 | 4,070 | 540 | 1,409 | 69 | 1 | **0** |
-| Fabulous | 1,045 | 61,315 | 26,711 | 14,040 | 15,954 | 2,137 | 41 | **0** |
+| Fabulous | 1,045 | 61,315 | 26,711 | 14,040 | 15,954 | 2137 | 41 | **0** |
 | Fake | 447 | 53,085 | 28,402 | 5,579 | 10,260 | 248 | 16 | **0** |
 | Falco | 31 | 5,372 | 2,179 | 230 | 2,211 | 151 | 6 | **0** |
 | fantomas | 312 | 48,803 | 12,183 | 14,357 | 16,978 | 451 | 9 | **0** |
 | FsAutoComplete | 376 | 39,873 | 13,246 | 11,673 | 6,991 | 547 | 5 | **0** |
 | FsCheck | 64 | 10,687 | 5,368 | 1,518 | 2,399 | 77 | 1 | **0** |
-| **SUM** | **3,428** | **463,836** | **202,039 (43.6%)** | **96,592** | **94,705** | **4,932** | **99** | **0** |
+| Grace | 544 | 172,632 | 75,608 | 22,919 | 34,666 | 1684 | 151 | **0** |
+| Paket | 283 | 47,062 | 19,682 | 6,757 | 11,699 | 305 | 6 | **0** |
+| FSharpPlus | 217 | 31,237 | 14,854 | 6,478 | 6,744 | 167 | 0 | **0** |
+| FsToolkit.ErrorHandling | 161 | 26,679 | 9,609 | 4,634 | 8,434 | 276 | 0 | **0** |
+| FSharp.Data | 135 | 22,142 | 9,046 | 1,270 | 8,213 | 291 | 5 | **0** |
+| suave | 134 | 17,279 | 7,609 | 3,006 | 3,610 | 150 | 3 | **0** |
+| FSharp.Formatting | 79 | 11,596 | 5,840 | 707 | 3,372 | 139 | 3 | **0** |
+| FSharpx.Extras | 76 | 9,802 | 5,081 | 1,023 | 2,641 | 107 | 0 | **0** |
+| Saturn | 75 | 6,804 | 2,476 | 491 | 2,849 | 153 | 0 | **0** |
+| giraffe | 49 | 9,511 | 4,170 | 497 | 3,194 | 216 | 3 | **0** |
+| **SUM** | **5,181** | **818,580** | **356,014 (43.5%)** | **144,374** | **180,127** | **8,420** | **270** | **0** |
 
-`collRes` 21,875 · `bindOK` 11,882 · `bindFAIL` 0 · `causeOK` 53,587 · `causeFAIL` 0.
+`collRes` 27,618 · `bindOK` 19,126 · `bindFAIL` 0 · `causeOK` 110,249 · `causeFAIL` 0
 
 **THE PARTITION IS PRINTED SO IT CAN BE CHECKED, not asserted.** `collRes` and `amb(kind)` are
 SUB-COUNTS reported BESIDE their parents and are NOT terms of the identity — adding `collRes` to the
@@ -74,22 +84,22 @@ total that looks fine.
 
 The externality claim (`FS-P21`, `198f519ad`) was priced on ONE project: Argu, 41 verified /
 0 refuted. A claim verified on one 33-file project and refuted at population scale is exactly what
-the pre-registered falsifier exists to catch, so here is the reading on fifteen whole projects:
+the pre-registered falsifier exists to catch, so here is the reading on twenty-five whole projects:
 
-| | 9 projects | **15 projects** |
+| | 15 projects | **25 projects** |
 |---|---:|---:|
-| verified (`extOK`) | 1,321 | **4,932** |
+| verified (`extOK`) | 4,932 | **8,420** |
 | **refuted (`extFAIL`)** | 0 | **0** |
-| uncheckable (`ext?`) | 21 | **99** |
+| uncheckable (`ext?`) | 99 | **270** |
 
-**It HOLDS and it does not move: 4,932 verified, 0 refuted, 99 uncheckable across fifteen whole
-projects.** The verified count grew 3.7× and the refuted count stayed at exactly zero — which is the
+**It HOLDS and it does not move: 8,420 verified, 0 refuted, 270 uncheckable across twenty-five whole
+projects.** The verified count grew 3.4× from the fifteen-project reading and the refuted count stayed at exactly zero — which is the
 direction the falsifier was written to catch the opposite of. The falsifier was "any
-`extFAIL` refutes the rule"; there are none across fifteen projects, and the uncheckable column is 99
+`extFAIL` refutes the rule"; there are none across twenty-five projects, and the uncheckable column is 270
 rather than 0 — which is the honest number rather than a blank: an `ext?` row is a claim some check
 could not reach, and it is reported beside the verified ones exactly so the two are never confused.
 
-The `ext? 99` rows are NOT swept under the sum. They are named in the raw lines, and the reason the
+The `ext? 270` rows are NOT swept under the sum. They are named in the raw lines, and the reason the
 class exists at all is the contract's: a claim on a target with no identifier-shaped owner cannot be
 verified or denied by any project lookup, so it is neither a pass nor a failure.
 
@@ -98,13 +108,44 @@ verified or denied by any project lookup, so it is neither a pass nor a failure.
 The classes that carry the claim are the five bucket-3 classes (`external-type-or-module`,
 `external-namespace`, `module-member`, `base-member-external`, `interface-member-external`), and the
 claim is honoured only under `languageNamespacePolicy: "strict-absent"` — that is, only where the
-run's key space declares NOTHING for the target. So every one of the 4,932 is an edge whose target
+run's key space declares NOTHING for the target. So every one of the 8,420 is an edge whose target
 names nothing in its own project, whose root is one of the declared platform roots (`System`,
 `Microsoft`, `FSharp`), and which the project therefore CONFIRMS as outside itself.
 
 **Not claimed, and still in `unresolved`:** `bare-external` (`printfn`, `failwith`, `Some`,
 `ignore` — no root for any list to reach) and the NuGet-dependency surface (Expecto, FsUnit,
 Newtonsoft — a project fact a single-file analyzer cannot know). Those are named causes, not claims.
+
+## One instrument failure this arm produced, recorded rather than deleted
+
+The first attempt at the ten small repositories wrote **ten rows reading
+`population: 0 parsed of 0 sampled (corpus has 0 .fs,fsi,fsx files across 0 repos)`** for projects
+that hold 1,754 F# files between them (Grace 545, Paket 283, FSharpPlus 217, FsToolkit 161,
+FSharp.Data 135, suave 134, FSharp.Formatting 79, FSharpx.Extras 76, Saturn 75, giraffe 49 — all
+real git checkouts at the corpus top level).
+
+**TWO causes, both silent, and the second is the gate's:**
+
+1. **Mine.** That loop did not export `BB_CORPUS_ROOT`, so the gate walked its DEFAULT root and found
+   no F# there. Measured both ways afterwards: with the root exported `--repo=giraffe` reads
+   49/49 admitted and `--repo=Grace` 544/544.
+2. **The gate's, and it is worth naming.** `incoming-gate.ts discoverFiles` validates each candidate
+   with `execFileSync("git", ["-C", dir, "rev-parse", "--git-dir"])` and **silently `continue`s when
+   that call fails**. Under host load a transient `git` failure therefore skips a repository, and the
+   header then prints a confident sentence — "corpus has 0 files across 0 repos" — that is FALSE
+   ABOUT DISK and indistinguishable from an empty repository.
+
+So there are two roads to a zero row, and neither may be written into a population. **The guard is
+in the accumulator rather than the prose** (`validation/m14/instruments/fsharp/arm.sh`): the on-disk
+file count is computed independently with `git -C "$d" ls-files`, and a row whose parsed population
+is 0 while disk says > 0 is REFUSED — `SKIPPED-INSTRUMENT-FAILURE <repo>` goes to stderr and the
+progress log, no row is appended, and the next pass retries it because nothing was recorded. Same
+discipline as `arm-sum.py`'s closure check, and for the same reason: a bad number that reaches the
+ledger becomes permanent.
+
+The ten rows were re-run with the root exported; **every retry read a real population and none was
+refused**, so the guard did not have to fire on a second pass. The committed ledger is 25 rows, all
+with non-zero populations, and the ten zero rows were never committed.
 
 ## Reproducing
 
