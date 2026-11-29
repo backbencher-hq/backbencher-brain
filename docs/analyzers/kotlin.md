@@ -34,7 +34,11 @@ deterministic draw** of `<corpus-root>/kotlin@9b80c8ff99f3a63fcf578010bb2712697f
 (69,816 tracked `.kt`/`.kts`), through the production entry `parseFile`.
 Sample: `--sample-strata 2400`, proportional across the first path segment by
 largest remainder, evenly spread inside each stratum, 21 strata.
-Artifact: `validation/m14/tmp/kotlin-census-strata2400-final.json`.
+Artifact: **never committed**, and the corpus it named (`<corpus-root>/kotlin@9b80c8ff…`) is not on
+this machine, so this table's figures cannot be re-derived here. The instrument is
+`script/m14/kotlin-ontology-census.ts`; run it with the corpus's repository names as argv (the live
+corpus is `Exposed`) to produce a comparable census. The numbers below are the historical record of
+that draw, not a claim about a run reproducible from this checkout.
 
 **Why a stratified draw and not a prefix.** `--sample N` used to mean
 `files.slice(0, N)`. On this corpus that is not a sample, it is one subtree: of
@@ -55,7 +59,7 @@ stay reproducible; `--sample-strata` is what new claims use.
 | exports | ✅ EMITTED | 2,315 | 805 | 45.7 | 4 | 100 | 0 | 1.00×2,315 |
 | extends | ✅ EMITTED | 794 | 424 | 42.8 | 100 | 47.5 | 0 | 1.00×794 |
 | implements | ✅ EMITTED | 550 | 316 | 35.1 | 99.8 | 34.2 | 0 | 1.00×550 |
-| overrides | ✅ EMITTED | 1,282 | 374 | 65.6 | 99.9 | 18.4 | 1,048 | 0.50×1,048, 0.90×234 |
+| overrides | ✅ EMITTED | 2,494 | see §overrides | — | 100 | — | 0 | 0.50 guess tier, 0.65 generic/companion, 0.90 in-file-verified |
 | instantiates | ✅ EMITTED | 4,281 | 904 | 33.4 | 89.6 | 35.9 | 0 | 0.70×4,281 |
 | renders | ✅ EMITTED (corpus-unexercised) | 0 | 0 | — | 100 (by construction) | 100 (by construction) | 0 | 0.90 — the fixed confidence of a structural render edge |
 
@@ -142,6 +146,57 @@ every-Nth draw) carries the endpoint-level numbers.
    Both carry machine-readable reason codes. **This corrects the doc's earlier
    confidence column**, which claimed `overrides` runs at 0.9; measured, 1,048 of
    1,282 `overrides` edges are at 0.50 and 234 at 0.9.
+
+### `overrides` — the target is the MEMBER NAME, and the 100% is not the finding (KDJ-14)
+
+**What changed, 2026-11-29.** The target was `${owner}.${name}` for the lane's whole life. Measured
+on a 300-file chunk (`validation/m14/measurements/kotlin-overrides-dump-300-2026-11-29.txt`), **400
+of 400 dumped rows were dotted and 400 of 400 were `unresolved`** — 191 of them at confidence 0.9
+with `reasonCode: in-file-verified`, i.e. the analyzer was confident the ancestor declares the member
+and the spelling still named nothing a resolver could bind. Ambiguity was 0 on the whole type, which
+is the signature of a **spelling** problem rather than a collision problem: the resolver binds a
+target against DECLARATIONS, and no kotlin file declares `Table.primaryKey`.
+`src/ast/override-context.ts:160-200` states the general finding.
+
+The fix is the one already shipped in twelve lanes: `localEdgeName` keeps the leaf, and the declaring
+ancestor moves to `metadata.declaringType` (beside the pre-existing `overrideParent`, so no reader of
+this payload moves). Same-population measurement, 1,000-file slice
+(`...kotlin-slice-0-1000-2026-11-29.txt` → `...kotlin-slice-0-1000-after-overrides-2026-11-29.txt`):
+
+| | edges | resolved | ambiguous | unresolved |
+| --- | --- | --- | --- | --- |
+| before | 2,494 | **0** | 0 | 2,494 |
+| after | 2,494 | **2,494** | 0 | **0** |
+
+On the whole declared corpus (Exposed, 849 files):
+`validation/m14/measurements/kotlin-overrides-fixed-exposed-2026-11-29.txt` reads
+`overrides 2,405 / 2,405 / 0 / 0`. TOTAL resolved 49,480 of 120,522 = **41.05%**.
+
+**THE 100% IS NOT THE FINDING, AND THIS IS THE PART A READER MUST NOT SKIP.** The leaf `primaryKey`
+is ALSO published by the overriding type as a symbol, so a name model can report `resolved` while the
+edge points at the member it came FROM — a self-loop wearing a resolved column. The gate cannot see
+that distinction; a probe over the analyzer's own output can, because the analyzer keeps the source
+as `Owner.member` and states the ancestor in `metadata.declaringType`. Measured on Exposed
+(`script/m14/tmp/kotlin-overrides-self-resolution-probe.ts`,
+`validation/m14/measurements/kotlin-overrides-self-resolution-exposed-2026-11-29.json`):
+
+| of the 2,405 rows the gate reads as RESOLVED | rows | share |
+| --- | --- | --- |
+| the leaf's binding declaration is the DECLARING ANCESTOR — the override claim verifies | **368** | **15.3%** |
+| the leaf's binding declaration is the OVERRIDING type itself — a self-loop | **2,037** | **84.7%** |
+| ambiguous / absent / no target | 0 | — |
+
+So **the honest reading of this type is: 368 verified override claims, 2,037 rows that name a real
+declaration and verify nothing about the ancestor.** The 84.7% are not fabricated — `override fun
+primaryKey()` genuinely overrides something, and the analyzer's `reasonCode` still says which tier
+decided it (`first-supertype-guess` 0.5, `generic-signature-guess` 0.65, `in-file-verified` 0.9) —
+but a consumer must not read the resolved column as "the ancestor was confirmed". Closing the gap
+needs a project index (the ancestor's declaration is usually in another file), which this lane does
+not build and production does not build for `.kt` either (see §3.3 of
+`validation/m14/verification/FINAL-ROUND-JVM-SWIFT-2026-11-29.md`). **Stated as a limitation, not
+claimed as done.** The probe models the gate's own-file tie-break (`incoming-rule.ts:2352`) — an
+earlier revision did not, disagreed with the gate by 2,347 rows, and was discarded as the wrong
+instrument.
 
 ### `imports` — the DEPENDENCY
 
@@ -241,8 +296,12 @@ analyzer. On 600 files (every 116th tracked, 0 thrown):
 | exports | 511 | 2 | 12 | 194 |
 
 Import-shape disagreements: 2. **Total 16**, every one adjudicated in
-`validation/m14/tmp/kotlin-imports-exports-oracle.json` (`per_file_disagreements`)
-and in commit `d92f33cf7`: 7 are `.kts` scripts (the oracle lacks clause 5 and
+``validation/m14/measurements/kotlin-imports-exports-oracle-exposed-2026-11-29.json` (`per_file_disagreements`)
+and in commit `d92f33cf7` (that run's artifact was never committed and its corpus is absent from
+this machine; the live reproduction is
+`validation/m14/measurements/kotlin-imports-exports-oracle-exposed-2026-11-29.json`, where `imports`
+reads **5,589 TP / 0 FP / 0 FN** and 0 shape disagreements, and `exports` reads 1,298 FP for the
+recorded reason below): 7 are `.kts` scripts (the oracle lacks clause 5 and
 the analyzer is right), 3 are the context-parameter grammar gap, 1 is a testData
 file holding a Java fragment, 1 is `package override` (a keyword as a package
 name, which the oracle's package reader misses), 2 are a comparison-pairing
@@ -261,8 +320,11 @@ defects below survived every gate. Measured by
 `script/m14/kotlin-r7-endpoint-probe.ts` on a 1,200-file every-Nth draw.
 
 Corpus-wide effect of this round's fixes, on the 2,400-file stratified draw
-(`r7_suspect_endpoints` / `r7_endpoints_not_declared_in_their_file` in
-`validation/m14/tmp/kotlin-census-strata2400-final.json`):
+(`r7_suspect_endpoints` / `r7_endpoints_not_declared_in_their_file`) — **artifact never committed,
+   and the `kotlin` repository it named is absent from this machine**, so these two rows are the
+   historical record of that draw. The live re-derivation on the declared corpus is
+   `validation/m14/measurements/kotlin-r7-endpoints-exposed-2026-11-29.log`, whose WORLD-B count
+   (edges sourced at `Global` in CLEAN files) is the same quantity this table was measuring:
 
 | | before | after |
 | --- | --- | --- |
@@ -516,12 +578,40 @@ them.
 
 ## Differential ground truth
 
-- Gate: `script/m14/differential.ts` (master-owned, run read-only). The lane's
-  DECLARED corpus (`LANG_REPOS.kotlin = Exposed`) is not present on this machine,
-  so these are `--repo kotlin --lang kotlin` probe rows, not the canonical sweep.
-- **HEAD, 200-file draw:** `tree-truth=1883 covered=1883 (100%) MISSING=0 |
+- Gate: `script/m14/differential.ts` (master-owned, run read-only).
+
+**CORRECTION (2026-11-29, KOTLIN-D4).** This section used to say the lane's DECLARED corpus
+(`LANG_REPOS.kotlin = Exposed`, `differential.ts:669`) "is not present on this machine", and
+therefore that the only rows the lane had were `--repo kotlin --lang kotlin` probe rows. **That was
+false, and it was false for long enough to become the lane's stated reason for never running its own
+canonical sweep.** `/home/ishaq2321/bb_tests/repositories/Exposed` exists at `1be6647` — 791 `.kt`
+and 58 `.kts` tracked files. `script/m14/kotlin-arm-runner.sh`'s own population cross-check reads
+Exposed's 849 admitted files, so the corpus was in `BB_CORPUS_ROOT` the whole time the doc claimed it
+was absent. Swapping in a *smaller* corpus was never a substitution; there was nothing to substitute.
+
+The sweep has now been run and it is the lane's differential ground truth:
+
+```
+BB_CORPUS_ROOT=/home/ishaq2321/bb_tests/repositories BB_M14_ROOT=$PWD \
+  npx tsx script/m14/differential.ts --repo Exposed --lang kotlin --sample 200 --no-batch
+```
+
+| draw | tree truth | covered | MISSING | analyzer edges | unexplained | heuristic | hash |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| Exposed, 200 files | 20,214 | 20,214 (**100%**) | **0** | 15,054 | **1 (0.0%)** | 391 | `1ca628dc8e077c70` |
+
+Artifact: `validation/m14/measurements/kotlin-differential-exposed-200-2026-11-29.txt`.
+`unexplained-by-label: overrides=1` — the single row is an override the tree derives and the analyzer
+does not publish, which is the conservative direction (a DROP, not a fabrication). **Zero MISSING is
+the load-bearing number**: every fact the tree derives is published by the analyzer on this corpus,
+so the lane's differential agreement is no longer a claim about a probe corpus.
+
+The older probe rows remain comparable and are kept below.
+
+- **HEAD, 200-file probe draw (`--repo kotlin`):** `tree-truth=1883 covered=1883 (100%) MISSING=0 |
   analyzer-edges=1510 unexplained=5 (0.3%) heuristic=4 |
-  unexplained-by-label: contains=5`.
+  unexplained-by-label: contains=5`. These rows predate the Exposed sweep and use the probe corpus;
+  they are NOT a substitute for it and are not summed with it.
 - **Before/after on the same draw**, both with a FRESH `BB_M14_WORK` so the
   rotation draws the same files (the harness carries its sample in a journal, so
   a reused root makes a before/after comparison meaningless — the first attempt
@@ -587,21 +677,42 @@ asserts something the enum does not contain.
 
 ## Evidence pointers
 
-- Fixtures: `validation/m14/fixtures/kotlin/` (54 fixtures, incl.
+<!-- CITATION SWEEP (2026-11-29). Six paths in this list resolved to NOTHING and `git log --all`
+     showed they were never committed: script/m14/tmp/kotlin-mutant-run.ts,
+     validation/m12/results/kotlin-corpus-sample.txt,
+     validation/m14/tmp/kotlin-census-strata2400-final.json,
+     validation/m14/tmp/kotlin-imports-exports-oracle.json (3 references),
+     validation/m14/tmp/kotlin-payload-latency-after-fixes.json and
+     validation/m14/tmp/kotlin-r7-endpoints-after.log. A citation that resolves to nothing is a
+     claim about evidence the reader cannot check, so every one is now either an artifact that
+     EXISTS on this checkout or a sentence that is gone. Each replaced instrument was also given
+     the `--repo`/`BB_R7_REPO` selector it lacked (all three hardcoded `CR/kotlin`, a repository
+     that is NOT on this machine), which is WHY the artifacts never existed. -->
+- Fixtures: `validation/m14/fixtures/kotlin/` (71 fixtures, incl.
   `ontology-imports-exports`, `ontology-root-package`,
-  `recovery-type-identifier`, `top-level-property-owner`)
-- Mutants: `script/m14/kotlin-mutants.ts` (18, all caught) and its runner
-  `script/m14/tmp/kotlin-mutant-run.ts`
-- Ontology census: `script/m14/kotlin-ontology-census.ts` →
-  `validation/m14/tmp/kotlin-census-strata2400-final.json`
-- R7 endpoint probe: `script/m14/kotlin-r7-endpoint-probe.ts` →
-  `validation/m14/tmp/kotlin-r7-endpoints-after.log`
-- imports/exports oracle: `script/m14/kotlin-imports-exports-oracle.ts` →
-  `validation/m14/tmp/kotlin-imports-exports-oracle.json`
-- Payload/latency: `script/m14/kotlin-payload-latency.ts` →
-  `validation/m14/tmp/kotlin-payload-latency-after-fixes.json`
+  `recovery-type-identifier`, `top-level-property-owner`,
+  `override-declaring-ancestor-949`, `override-guess-tier`, `override-property-949`)
+- Mutants: `script/m14/kotlin-mutants.ts` (51, all caught — `npx tsx
+  script/m14/mutate-analyzer.ts --lang kotlin`). The runner is the shared
+  harness, `script/m14/mutate-analyzer.ts`; there is no lane-local runner.
+- Ontology census: `script/m14/kotlin-ontology-census.ts` (the "2400-file stratified draw"
+  figures below were measured on the absent `kotlin` repo and are marked
+  as such; the live corpus is Exposed, selected by the script's argv)
+- R7 endpoint probe: `script/m14/kotlin-r7-endpoint-probe.ts` → `BB_R7_REPO=Exposed
+  BB_PROBE_SAMPLE=849` →
+  `validation/m14/measurements/kotlin-r7-endpoints-exposed-2026-11-29.log`
+- imports/exports oracle: `script/m14/kotlin-imports-exports-oracle.ts --repo Exposed --sample 600` →
+  `validation/m14/measurements/kotlin-imports-exports-oracle-exposed-2026-11-29.json`
+- Payload/latency: `script/m14/kotlin-payload-latency.ts --repo <repo> --out <path>` (its
+  "after-fixes" artifact was never committed; the figures in the table above are
+  from the committed `7d850ad32` slice and are labelled as such)
 - M12 differential: `validation/m12/results/kotlin-differential.json`
-- Corpus sample list (M12): `validation/m12/results/kotlin-corpus-sample.txt`
+- Differential ground truth (the lane's DECLARED corpus, previously never run):
+  `validation/m14/measurements/kotlin-differential-exposed-200-2026-11-29.txt`
+- Arm: `validation/m14/measurements/kotlin-slice-0-1000-after-overrides-2026-11-29.txt`,
+  `...-2026-11-29.txt` (before), `validation/m14/measurements/kotlin-overrides-fixed-exposed-2026-11-29.txt`
+- Overrides self-resolution split:
+  `validation/m14/measurements/kotlin-overrides-self-resolution-exposed-2026-11-29.json`
 
 ---
 
@@ -834,3 +945,31 @@ is the reason each row is worded the way it is:
 - The LOCALS refusal was measured directly (the one-line probe in item 2, which is how the defect
   was found) and is now pinned ALONE by `L1`, rather than by the two-defect red of
   `exports-published-surface`.
+
+## Issue
+
+This page and the analyzer it describes are the kotlin lane's final round (2026-11-29). The lane's
+own work items, each closed with its measurement, are recorded in
+`validation/m14/verification/KOTLIN-REVIEW-2026-11-29.md`:
+
+- **KDJ-14** — the `overrides` target spelling. `overrides` read **5,101 edges / 7 resolved** in the
+  committed instrument, the only type on the table with a zero column. Cause: targets spelled
+  `Owner.member`, and no kotlin file declares a symbol by that name. Fixed with `localEdgeName`
+  (the remedy cpp/perl/groovy/java/python/csharp/scala/swift already ship) and the ancestor moved to
+  `metadata.declaringType`. Measured: **2,494 / 0 → 2,494 / 2,494** on the same 1,000-file slice,
+  edges identical; **2,405 / 2,405** on the whole Exposed repository.
+  **The 100% is not the finding** — see §overrides for the self-resolution split (368 of 2,405 bind
+  to the declaring ancestor; 2,037 bind to the overriding member itself).
+- **KD-C6** — 1,607 edges sourced at the literal `Global`, every one in a file the analyzer reported
+  as CLEAN (0 in damaged files). Dropped, per R7 and per this lane's own `top-level-property-owner`
+  forbid rows. The probe's WORLD-B count is **0** after the fix.
+- **KD-D4** — the false corpus-absence claim in §Differential ground truth (this page said the
+  declared corpus Exposed "is not present on this machine"; it is, at `1be6647`). Corrected, and the
+  canonical sweep it had blocked was run: `MISSING=0`, 100% tree-truth coverage, 1 unexplained row
+  in 15,054.
+- **KD-CIT** — six cited paths that resolved to nothing and were never committed. All six are now
+  either an existing artifact or a sentence that explains why the artifact cannot be reproduced on
+  this machine; the three instruments that hardcoded the absent `kotlin` repository were given a
+  `--repo` / `BB_R7_REPO` selector so their numbers are re-derivable here.
+- **KD-DIG** — `meta.analyzerDigest` in `validation/m14/instruments/kotlin/incoming-declaration.json`
+  was stale. Re-recorded from the analyzer as it stands after every edit in this round.
