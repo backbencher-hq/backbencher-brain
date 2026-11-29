@@ -2104,6 +2104,39 @@ export const POWERSHELL_MUTANTS: Mutant[] = [
       return { ...r, relationships: [...(r.relationships ?? []), ...extra] }
     },
   },
+  {
+    id: "powershell/invocation-cmdlet-dropped",
+    language: "powershell",
+    defectClass: "omission",
+    description:
+      "PS-B33 REVERT: a CMDLET INVOKED THROUGH `&` is dropped again. The invocation-operator branch used to skip a Verb-Noun target on the grounds that 'the oracle does not publish `calls` for cmdlet invocations' — which is false: `derivePowershellEdges` publishes `calls -> Get-ChildItem` for BOTH the generic spelling and `& Get-ChildItem`. So the analyzer emitted the edge in command position and silently dropped the same call through the operator, two branches answering one fact differently. MEASURED: `& <Verb-Noun>` is 9 sites across 3 corpus files. The transform re-derives the pre-fix state by REMOVING every `calls` row whose metadata carries `invokationOperator` and whose target looks like a Verb-Noun name — keyed on the SHAPE OF THE NAME and the operator, never on a fixture name, so it cannot be satisfied by a name filter. Caught by invocation-cmdlet-psb33's `& Get-ChildItem` row AND by its `calls == 6` count, which is the half that also catches a fix that silences command position instead.",
+    transform: (r: any) => {
+      const looksCmdlet = (n: string): boolean => {
+        if (n.length < 4) return false
+        const c0 = n.charCodeAt(0)
+        if (c0 < 65 || c0 > 90) return false
+        let i = 1
+        let lowers = 0
+        while (i < n.length) {
+          const c = n.charCodeAt(i)
+          if (c < 97 || c > 122) break
+          lowers++
+          i++
+        }
+        if (lowers === 0) return false
+        if (i >= n.length || n.charCodeAt(i) !== 45) return false
+        const after = n.charCodeAt(i + 1)
+        return (after >= 65 && after <= 90) || (after >= 97 && after <= 122)
+      }
+      const kept = (r.relationships ?? []).filter((x: any) => {
+        if (x.type !== "calls") return true
+        const md = x.metadata ?? {}
+        if (md.invokationOperator !== "&") return true
+        return !looksCmdlet(String(x.target ?? ""))
+      })
+      return { ...r, relationships: kept }
+    },
+  },
 ]
 
 /**

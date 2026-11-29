@@ -387,6 +387,40 @@ const looksLikeRangeLiteral = (name: string): boolean => {
 }
 
 /**
+ * PS-B33 — IS THIS NAME A `Verb-Noun` CMDLET NAME? The ONE fact the invocation operator's
+ * cmdlet test needs, as a character loop rather than a regex.
+ *
+ * The file's own header forbids a regex that decides a fact, and one was deciding this one:
+ * `if (/^[A-Z][a-z]+-/.test(target)) break` at the `&` invocation branch. That is exactly the
+ * shape the policy exists to stop — a source-text match standing in for a property of the name.
+ *
+ * THE PROPERTY, stated once: uppercase letter, then one or more LOWERCASE letters, then a
+ * HYPHEN, then a letter. `Get-ChildItem` is a cmdlet by PowerShell's own naming convention;
+ * `Build` is not (no hyphen), `G-Force` is not (no lowercase run), and `PSGet-Foo` is not
+ * (two leading capitals). This is the same convention the EXTERNALITY reading calls `"cmdlet"`
+ * — see `externalReadingOf` — and the two must agree, or the graph and its claims would use
+ * different definitions of the same word.
+ */
+const looksLikeCmdletName = (name: string): boolean => {
+  // [A-Z][a-z]+-[A-Za-z]
+  if (name.length < 4) return false
+  const c0 = name.charCodeAt(0)
+  if (c0 < 65 || c0 > 90) return false
+  let i = 1
+  let lowers = 0
+  while (i < name.length) {
+    const c = name.charCodeAt(i)
+    if (c < 97 || c > 122) break
+    lowers++
+    i++
+  }
+  if (lowers === 0) return false
+  if (i >= name.length || name.charCodeAt(i) !== 45 /* - */) return false
+  const after = name.charCodeAt(i + 1)
+  return (after >= 65 && after <= 90) || (after >= 97 && after <= 122)
+}
+
+/**
  * PS-B26 — is this member name the CONSTRUCTOR spelling `new`, case-insensitively?
  *
  * The comparison was a regex (`/^new$/i`), and this file's header forbids a regex that decides a
@@ -4441,13 +4475,24 @@ export class RealPowershellAnalyzer implements ASTEngine.LanguageAnalyzer {
               // (`instantiates`), not as a plain `calls` edge. Skip it here to avoid
               // publishing both `calls -> New-Object` and `instantiates -> <type>`.
               if (target.toLowerCase() === "new-object") break
-              // Cmdlet names (Verb-Noun, e.g. `Register-ObjectEvent`, `Get-ChildItem`) are
-              // external commands, not user-defined functions. The oracle does not publish
-              // `calls` for cmdlet invocations, so skip them here to avoid fabricating
-              // `calls` edges that the oracle cannot match.
-              if (/^[A-Z][a-z]+-/.test(target)) break
+              // A CMDLET INVOKED THROUGH `&` IS A CALL, AND THIS BRANCH WAS DROPPING IT.
+              //
+              // The old comment here said "the oracle does not publish `calls` for cmdlet
+              // invocations, so skip them". That was false, and it was false in a way the
+              // instrument could prove: `derivePowershellEdges` publishes `calls ->
+              // Get-ChildItem` for the GENERIC spelling and for `& Get-ChildItem` alike, so
+              // the rule suppressed an edge the oracle derives and the analyzer emits in
+              // command position. The two branches now agree.
+              //
+              // MEASURED: `& <Verb-Noun>` is 9 sites across 3 corpus files
+              // (`Receive-Job` 7, `Get-Command` 1, `Test-FileCatalog` 1). Small, and every one
+              // of them is a call the graph did not have. `looksLikeCmdletName` is a character
+              // loop rather than the regex this branch used to carry, because the file's own
+              // header forbids a regex that decides a fact and the zero-regex gate ENFORCED it:
+              // that gate read 1 operation / 1 literal at HEAD while the page claimed 0/0.
               addRel(top().scope, target, ASTEngine.RelationshipType.Calls, 0.9, nameLine, {
                 powershellSpecific: true, invokationOperator: op.text,
+                ...(looksLikeCmdletName(target) ? { externalTarget: true, externalVia: "cmdlet" } : {}),
               })
             }
             break

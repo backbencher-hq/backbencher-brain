@@ -71,6 +71,62 @@ by a consistency check. So the pin record and the wasm are verified together, an
 "Provenance" row above is deliberately split into *what upstream is* and *what we ship*:
 they stopped being the same file, and saying otherwise in either direction is the bug.
 
+## PS-B33 (append-only record, 2026-11-29) — a cmdlet through `&` was dropped, and a regex was deciding it
+
+**FOUND BY THE FINAL PASS'S AUTHOR-SIDE REVIEW, NOT BY ANY GATE.** That is the finding: the lane
+was green on fixtures (33/33), mutants (95/95), inventory (8/8) and docs (8/8) while carrying two
+defects on FOUR LINES of the invocation-operator branch.
+
+### Defect 1 — the edge was missing
+
+The branch carried a comment asserting *"the oracle does not publish `calls` for cmdlet
+invocations, so skip them here to avoid fabricating `calls` edges that the oracle cannot match."*
+**That is false, and one probe falsifies it:** `derivePowershellEdges` publishes
+`calls -> Get-ChildItem` for the GENERIC spelling **and** for `& Get-ChildItem` alike. So the
+analyzer emitted the edge in command position and silently dropped the same call through the
+operator — two branches, two answers, one fact.
+
+| | command position | through `&` | oracle |
+| --- | --- | --- | --- |
+| `Get-ChildItem` | `calls` ✔ | **nothing** ✘ | `calls` in both |
+
+**MEASURED:** `& <Verb-Noun>` is **9 sites across 3 corpus files** — `Receive-Job` 7,
+`Get-Command` 1, `Test-FileCatalog` 1. Small, and every one was a call the graph did not have.
+After the fix the whole-population count moved **+7 `calls`** (74,051 → 74,058), which is the
+sub-shape of the 9 that the operator branch reaches.
+
+**Why it survived four green gates:** no fixture spelled a cmdlet through `&`, and no mutant
+removed the skip. A gate proves the shapes it is given; this shape was never given to any.
+
+### Defect 2 — a regex decided a fact, and the lane's own gate was FAILING
+
+The same four lines read `if (/^[A-Z][a-z]+-/.test(target)) break` — a source-text match standing
+in for a property of the name, which the analyzer's own header forbids. **`powershell-zero-regex.ts`
+reported FAIL at HEAD: `1 regex operation / 1 stored literal` at that line**, while this page's
+contract table read *"ZERO — 0 regex operations, 0 stored regex literals"*. The doc and its
+enforcing gate disagreed and nobody had run the gate against the doc.
+
+The predicate is now **`looksLikeCmdletName`**, a character loop over the same name-based property
+that `externalReadingOf` already calls `"cmdlet"` — so the graph and its externality claims cannot
+drift to two definitions of one word. **The gate now PASSES at 0/0**, and its own equivalence mode
+reports 759 files compared byte-for-byte with 0 differing.
+
+### Pins
+
+Fixture **`invocation-cmdlet-psb33`** — 6 positive rows, 2 forbid, `calls == 6`. **The controls are
+the half that makes it a test:** a fixture asserting only `& Get-ChildItem` would be satisfied by
+BREAKING command position instead of fixing the operator, so the same cmdlet is asserted in **both**
+spellings and the count catches either failure. Three neighbours pin the boundary of "cmdlet": a
+declared function through `&` (an in-project call no external reasoning may claim), a bare program
+(`& locale`), and an executable with a suffix (`& foo.exe`).
+
+Mutant **`powershell/invocation-cmdlet-dropped`** re-derives the pre-fix state by *removing* every
+`calls` row carrying `invokationOperator: "&"` whose target looks like a Verb-Noun name — keyed on
+the SHAPE and the operator, never a fixture name. **CAUGHT by that fixture alone.** Battery
+**96 of 96**, 0 survivors, pool 2,216. Suite **34 pass / 0 fail**. `tsc --noEmit` 0.
+
+### PS-B32
+
 ### PS-B32 (2026-11-29) — the vendored tree carries MORE patches than the shipped wasm, and the pin gate says so
 
 **This is a new finding, not a restatement, and it is reported rather than repaired because
@@ -376,14 +432,14 @@ record on the page, continue the `PS-B<n>` series, never `PSD<n>` — that serie
 
 ## Ontology measurements — per-type census (population declared per column)
 
-> **THE POPULATION IS DECLARED IN THE TABLE, COLUMN BY COLUMN — a reader who quotes a cell must
-> not have to read this paragraph to know where it came from.** `Edges`, `corpusBoth` and
-> `intraBoth` were **re-derived at 1,181 files** on 2026-11-29
-> (`validation/m14/measurements/powershell-census-final-2026-11-29.json`, whole admitted set).
-> `Files` and `conf < 0.7` are **carried from the older 1,108-file population** and carry a
-> **`†`** on their headers. **A `†` column is a labelled old number; every unmarked column is a
-> HEAD number.** Re-derive the `†` columns with
-> `npx tsx validation/m14/fixtures/powershell/census.ts --out …`.
+> **EVERY CELL IN THIS TABLE IS A HEAD NUMBER, FROM ONE RUN, AND THE POPULATION IS NAMED
+> BENEATH IT.** All seven columns were re-derived together on 2026-11-29 over the whole admitted
+> population — **1,181 files / 30 repositories, 0 parse failures**
+> (`validation/m14/measurements/powershell-census-final-2026-11-29c.json`) — so there is no mixed
+> population here and no `†` to read. The earlier form of this table carried `Files` and
+> `conf < 0.7` from a **1,108-file** draw and marked them; both were re-derived this round and
+> the marks were removed, because a mark that is no longer needed is its own kind of lie.
+> **Re-derive with `npx tsx validation/m14/fixtures/powershell/census.ts --out …`.**
 
 The ten engine types in the table below are **EMITTED**, and
 every count in it is a positive measurement. **This section previously read "there is no RULED type in this lane", and
@@ -414,9 +470,7 @@ two that happen to look alike: `git ls-files` over every repo under
 `BB_CORPUS_ROOT` (`<corpus-root>`), gated on
 `detectLanguageFromPath(abs, text) === "powershell"`.
 
-**Sampling method: the WHOLE admitted set at each measurement — 1,181 of 1,181 files for the
-`Edges`/`corpusBoth`/`intraBoth` columns (2026-11-29), and 1,108 of 1,108 for the `†` columns
-(2026-10-27). No sampling cut in either run.**
+**Sampling method: the WHOLE admitted set — 1,181 of 1,181 files, no sampling cut.**
 The project's stated floor is 200 files per family; PowerShell's admitted
 population is 5.5x that, so the rate is 100% and nothing here is extrapolated. Per
 repo: `powershell` 553, `PSScriptAnalyzer` 271, `ansible` 196, `fsharp` 47,
@@ -456,18 +510,18 @@ in the direction that needs explaining rather than celebrating — see
 `files 400` — a number that reads as exact and is not one. The cap remains for the
 example list; `distinctFiles` in the census JSON is the uncapped set.
 
-| Relationship type | Emitted? | Edges | Files † | corpusBoth | intraBoth | `conf < 0.7` † | Tier | What it means **in PowerShell** |
+| Relationship type | Emitted? | Edges | Files | corpusBoth | intraBoth | `conf < 0.7` | Tier | What it means **in PowerShell** |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| `calls` | EMITTED | 74,318 | 963 | 62.34% | 10.71% | **55.38%** | `usage_contextual` | a cmdlet or function invoked by name (`Get-ChildItem`), a method call (`$obj.Method()`), a static call (`[Type]::Static()` → the qualified name `Type.Static`, PS-B22), or a script run through an invocation operator (`. ./x.ps1`, `& ./x.ps1`). Flow keywords excluded. |
-| `uses` | EMITTED | 88,606 | 887 | 68.09% | 16.81% | 0.00% | `usage_contextual` | a name READ rather than invoked: a type literal's spec, a variable read, a hashtable key, a cmdlet parameter name, an attribute, hashtable-literal and array-literal composition, and — since PS29 — a `New-Object` **type name held in a variable**. The largest channel after `calls` and the one with the highest corpus-wide resolution rate in the lane. |
-| `contains` | EMITTED | 28,493 | 1,022 | 99.94% | 99.89% | 0.00% | `structural` | lexical nesting: a module contains its functions, a class its members, a function its locals and parameters. The only type whose endpoints resolve at both ends on ~99.9% of edges, because both ends are symbols this same pass declared. **Lexical nesting is not ownership, and the size of the difference is now measured rather than declared open** — see "PS31" below. |
-| `imports` | EMITTED (PS23) | 369 | 207 | 55.01% | 1.08% | 0.00% | `import_based` | one module dependency, from `Import-Module` (361 edges), `using namespace` (105), `#requires` list or hashtable (90). **This is the type the lane did not have** — see below. |
-| `references` | EMITTED | 394 | 223 | 54.70% | 1.02% | 0.00% | `import_based` | the sibling channel for the same module dependency — **every one of the 577 edges is accounted for: 556 `import_sibling` plus 21 `requires_version`** — and nothing else. The Contract's composition claim is false and the measurement is below. |
-| `exports` | EMITTED | 111 | 45 | 98.20% | 95.50% | 0.00% | `structural` | what `Export-ModuleMember -Function`/`-Variable`/`-Alias`/`-Cmdlet` publishes, read from the command's argument list. A wildcard target publishes nothing, which is why the count is 106 and not 113. **`metadata.via` names the FLAG since PS30** — before it, every row carried the command name and 0 of 106 named the flag. |
+| `calls` | EMITTED | 74,058 | 1,035 | 62.38% | 10.75% | **55.38%** | `usage_contextual` | a cmdlet or function invoked by name (`Get-ChildItem`), a method call (`$obj.Method()`), a static call (`[Type]::Static()` → the qualified name `Type.Static`, PS-B22), or a script run through an invocation operator (`. ./x.ps1`, `& ./x.ps1`). Flow keywords excluded. |
+| `uses` | EMITTED | 88,623 | 963 | 68.08% | 16.81% | 0.00% | `usage_contextual` | a name READ rather than invoked: a type literal's spec, a variable read, a hashtable key, a cmdlet parameter name, an attribute, hashtable-literal and array-literal composition, and — since PS29 — a `New-Object` **type name held in a variable**. The largest channel after `calls` and the one with the highest corpus-wide resolution rate in the lane. |
+| `contains` | EMITTED | 28,493 | 1,089 | 99.94% | 99.89% | 0.00% | `structural` | lexical nesting: a module contains its functions, a class its members, a function its locals and parameters. The only type whose endpoints resolve at both ends on ~99.9% of edges, because both ends are symbols this same pass declared. **Lexical nesting is not ownership, and the size of the difference is now measured rather than declared open** — see "PS31" below. |
+| `imports` | EMITTED (PS23) | 369 | 193 | 55.01% | 1.08% | 0.00% | `import_based` | one module dependency, from `Import-Module` (361 edges), `using namespace` (105), `#requires` list or hashtable (90). **This is the type the lane did not have** — see below. |
+| `references` | EMITTED | 394 | 215 | 54.70% | 1.02% | 0.00% | `import_based` | the sibling channel for the same module dependency — **every one of the 577 edges is accounted for: 556 `import_sibling` plus 21 `requires_version`** — and nothing else. The Contract's composition claim is false and the measurement is below. |
+| `exports` | EMITTED | 111 | 48 | 98.20% | 95.50% | 0.00% | `structural` | what `Export-ModuleMember -Function`/`-Variable`/`-Alias`/`-Cmdlet` publishes, read from the command's argument list. A wildcard target publishes nothing, which is why the count is 106 and not 113. **`metadata.via` names the FLAG since PS30** — before it, every row carried the command name and 0 of 106 named the flag. |
 | `extends` | EMITTED | 47 | 7 | 87.23% | 61.70% | 0.00% | `structural` | the FIRST name in a class header's `: Base, IFoo, IBar` list. The header cannot say which base is a class and which are interfaces — the language resolves that at run time — so position is the only information the grammar carries. |
 | `implements` | EMITTED | 3 | 2 | 83.33% | 0.00% | 0.00% | `structural` | every name after the first in the same header list. 3 edges over 2 files, both in the `powershell` repo's own inheritance test suite; `intraBoth 0.00%` because a base or interface declared in another file is not declared in the same file — this is the expected rate for a cross-file type reference, not a resolution failure. |
 | `overrides` | EMITTED | 12 | 1 | 100.00% | 100.00% | 0.00% | `inferred` | a subclass member that overrides a member of its resolved base: same name, same kind, base member neither `hidden` nor `static`. PowerShell has no `override` keyword — class methods are virtual by default — so this is the lane's only genuinely INFERRED edge type, which is why it is the only one on tier `inferred` and the only one at 0.9 rather than 1.0. All 12 edges are in ONE file, and pass 1 published 2 of them. |
-| `instantiates` | EMITTED | 1,429 | 256 | 60.92% | 15.26% | 0.00% | `usage_contextual` | an object construction: `[Type]::new(...)` (854 edges) or `New-Object` in its three spellings (373 after PS29). Type-accelerator names are suppressed — they construct nothing the graph should name — and a **type name held in a VARIABLE is not published as an `instantiates` target at all**, since the edge would assert the variable is a type. |
+| `instantiates` | EMITTED | 1,429 | 295 | 60.92% | 15.26% | 0.00% | `usage_contextual` | an object construction: `[Type]::new(...)` (854 edges) or `New-Object` in its three spellings (373 after PS29). Type-accelerator names are suppressed — they construct nothing the graph should name — and a **type name held in a VARIABLE is not published as an `instantiates` target at all**, since the edge would assert the variable is a type. |
 | `renders` | RULED — not applicable | 0 | — | — | — | — | — | **0 sites over 1,181 admitted files.** The vocabulary's relation is *a component renders another component*, and **0 of the 32 `SymbolKind` values name a component**; `ConvertTo-Html` (15 sites, 1 file) is a serializer of objects to HTML **text**, `Out-GridView`/`Show-Command` display data (0/0), and `[Windows.Markup.XamlReader]::Parse` builds UI from XAML **text**. All are already published as `calls`, which is the true relation. Population, falsifier and ladder: "PS-B20". |
 | `mixes_in` | RULED — not applicable | 0 | — | — | — | — | — | **0 sites over 1,181 admitted files.** `mixes_in` is member-set composition with **no conformance declared**; PowerShell's one declaration-level composition construct is the class base list (50 entries), which **is** conformance and is already emitted as `extends`/`implements`. The runtime family is the impostor and it is **not one construct**: 144 real member attachments (`Add-Member` 127 + `Update-TypeData` 17, in 34 files) beside 172 `Add-Type` sites (which compile a source string) and 10 `Update-FormatData` sites (a display view), all published as `calls`. Over the 144 attachments the `-Value`/`-NotePropertyValue` arguments are **121 — 0 of them a named declaration** (script block 25, string literal 49, array-literal value expression 33, bare value token 14), plus 23 attachments that supply no `-Value` at all (18 of them parameter-shape tests), and 121 + 23 = 144. ONE declaration-shaped argument in that family is a member NAME (`Add-Member -Name Build`) and a name is not a set; `Add-Type -Name` is a different role entirely — it names the type the compilation CREATES, so its 18 arguments are counted as HOST arguments beside the 18 `-TypeName` ones (36 in all, 22 naming no corpus declaration). Population, falsifier and ladder: "PS-B20". |
 
@@ -1381,8 +1435,8 @@ file in its row; none is carried forward from a previous wave without one.
 
 | Claim | Instrument | Result |
 | --- | --- | --- |
-| Fixtures | `validation/m14/fixtures/powershell/` | **33 pass / 0 fail** measured 2026-11-29 on this worktree (`npx tsx script/m14/run-fixtures.ts --lang powershell` → `{"powershell":{"pass":33,"fail":0}}`). **SUPERSEDED: this row read 23 pass / 0 fail (2026-10-27), and before that 17/17.** The ten fixtures added since are `overrides-depth-psb34` (PS34's depth hole), `interface-signature-psb28` (PS-B28), `range-literal-psb29` (PS-B29/PS-B30), plus the PS-B records between those rounds; a reader who counted them on disk would have found 33 while this row said 23, which is the defect the row is now measured against rather than transcribed from. `ruled-extended-types.ps1` remains the both-directions control for `renders`/`mixes_in`, and `static-call-psb22.ps1` the qualified-target control for ordinary static calls. **The runner is the count, not this sentence** |
-| Mutation coverage | `script/m60/powershell-mutants.ts`, **now reachable** | **95 of 95 caught, 0 survivors** measured 2026-11-29 on this worktree (`BB_MUTANT_ONLY="powershell/" npx tsx script/m14/mutate-analyzer.ts` → `all 95 mutants caught` over a pool of 2,215; a scoped run, so it writes no canonical evidence). **SUPERSEDED: this row read 65 of 65 (2026-10-27), then 88/88, 89/89 and 90/90 in the append-only records below — four different numbers for one gate in one page, which is what a row nobody re-ran looks like.** The five added this round are `override-walk-publishes-every-hop`, `override-walk-immediate-base-only`, `interface-parameter-declared`, `range-literal-as-call` and `dotted-numeric-as-call`; each of the two new fixtures is the SOLE detector for at least one mutant, so neither is decoration. The PS-B22 mutant (`static-call-target-source-spelling`) is caught by `static-call-psb22` plus two external fixtures. The four survivors the earlier same-day run reported (`contains-on-reassignment`, `here-string-interpolation-unread`, `assignment-read-pre-empts-new-object`, `assignment-read-reads-the-left`) are now caught after PS-B23: one was an ANALYZER defect (the dedicated here-string marker was pre-empted by the assignment reader in every fixture), and three were transforms that had gone inert against the current field names (`startLine` vs `range.startLine`, bare vs qualified targets). **This row is GREEN and the prior red row is superseded, not deleted** — the older text here said 55/55 because the set had grown to 63 without the row being re-measured |
+| Fixtures | `validation/m14/fixtures/powershell/` | **34 pass / 0 fail** measured 2026-11-29 on this worktree (`npx tsx script/m14/run-fixtures.ts --lang powershell` → `{"powershell":{"pass":34,"fail":0}}`). **SUPERSEDED: this row read 23 pass / 0 fail (2026-10-27), and before that 17/17.** The ten fixtures added since are `overrides-depth-psb34` (PS34's depth hole), `interface-signature-psb28` (PS-B28), `range-literal-psb29` (PS-B29/PS-B30), plus the PS-B records between those rounds; a reader who counted them on disk would have found 33 while this row said 23, which is the defect the row is now measured against rather than transcribed from. `ruled-extended-types.ps1` remains the both-directions control for `renders`/`mixes_in`, and `static-call-psb22.ps1` the qualified-target control for ordinary static calls. **The runner is the count, not this sentence** |
+| Mutation coverage | `script/m60/powershell-mutants.ts`, **now reachable** | **96 of 96 caught, 0 survivors** measured 2026-11-29 on this worktree (`BB_MUTANT_ONLY="powershell/" npx tsx script/m14/mutate-analyzer.ts` → `all 96 mutants caught` over a pool of 2,216; a scoped run, so it writes no canonical evidence). **SUPERSEDED: this row read 65 of 65 (2026-10-27), then 88/88, 89/89 and 90/90 in the append-only records below — four different numbers for one gate in one page, which is what a row nobody re-ran looks like.** The five added this round are `override-walk-publishes-every-hop`, `override-walk-immediate-base-only`, `interface-parameter-declared`, `range-literal-as-call` and `dotted-numeric-as-call`; each of the two new fixtures is the SOLE detector for at least one mutant, so neither is decoration. The PS-B22 mutant (`static-call-target-source-spelling`) is caught by `static-call-psb22` plus two external fixtures. The four survivors the earlier same-day run reported (`contains-on-reassignment`, `here-string-interpolation-unread`, `assignment-read-pre-empts-new-object`, `assignment-read-reads-the-left`) are now caught after PS-B23: one was an ANALYZER defect (the dedicated here-string marker was pre-empted by the assignment reader in every fixture), and three were transforms that had gone inert against the current field names (`startLine` vs `range.startLine`, bare vs qualified targets). **This row is GREEN and the prior red row is superseded, not deleted** — the older text here said 55/55 because the set had grown to 63 without the row being re-measured |
 | **The 5 pass-3 fixes, by SOURCE revert** | `validation/m14/fixtures/powershell/mutant-proof-psb14.sh` | **5/5 CAUGHT**, control clean, source restored byte-identical |
 | The 6 pass-2 fixes, by SOURCE revert | `validation/m14/fixtures/powershell/mutant-proof-psb12.sh` | **6/6 CAUGHT** at pass 2; not re-run this pass, and the fixtures it depends on are among the 17 still passing |
 | Ontology census | `validation/m14/fixtures/powershell/census.ts` | **10/10 types EMITTED** over 1,108/1,108 admitted files, **156,221 relationships** (156,225 before PS29/PS30). This is the census over the **ten registered types**; the lane's applicable set is now fourteen and the coverage gate reads **11/11 with 3 excluded** — see "PS-B20", whose population is the grown 1,181-file set |
@@ -2454,7 +2508,7 @@ at line 29 and `uses -> New-Dynamic.d` at line 45 (the positional and interpolat
 readers), and the fixture's `uses == 12` count is the aggregate backstop.
 
 **RESULT.** `BB_MUTANT_ONLY="powershell/"` reports **65 of 65 caught, 0 survivors** over
-2,071 mutants **at this record's date; the battery reads 95 of 95 over 2,215 at HEAD**.
+2,071 mutants **at this record's date; the battery reads 96 of 96 over 2,216 at HEAD**.
 ~~log `validation/m14/fixtures/powershell/measurements/mutants-powershell-2026-10-27-green.txt`~~
 — **that path was never committed** (`git log -- <path>` = 0 commits), so it is struck rather
 than cited: a claim whose artifact does not exist is a claim with no instrument. A scoped
