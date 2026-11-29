@@ -495,9 +495,12 @@ Whole population, 6,641 files, this tree, the CURRENT analyzer:
 | extOK | 4,893 | **11,077** (+6,184) |
 | extFAIL | 0 | **0** |
 | `calls` resolved / extOK | 299,596 / 4,893 | **300,282 / 10,797** |
+| `references` edges / resolved / extOK | 1,882 / 275 / 0 | **410,662 / 130,170 / 8,141** |
 | name-shape violations on a 45-file draw | 419 of 3,144 | **0** |
 
-(Final run: `incoming-gate.ts cpp cpp,cc,cxx,c++,hpp,hxx,ipp,inl,cu 0` at the closing commit.)
+(Final runs: `incoming-gate.ts cpp cpp,cc,cxx,c++,hpp,hxx,ipp,inl,cu 0` at the closing commit — 1,594,494
+edges, resolved **665,469**, extOK **19,218**, extFAIL **0**. The last two rows above are the F7 family,
+which is why the edge total grew by 408,793.)
 
 **THE TRADE, stated rather than buried.** The two index-free owner arms (written-type receiver,
 qualified callee) moved **1,415 name-resolutions into owner-declines**: the gate's owner channel is
