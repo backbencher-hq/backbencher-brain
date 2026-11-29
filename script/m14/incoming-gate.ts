@@ -3915,6 +3915,25 @@ function printReport(rep: Report, control: { ok: boolean; failures: string[] }) 
         .sort((x, y) => y.b.bind + y.b.cause - (x.b.bind + x.b.cause))
       const show = (m: { type: Type; sig: string; b: MarkBucket }) =>
         console.log(
+          // ★ THE TYPE COLUMN, WHICH THE HEADER ABOVE HAS ALWAYS PROMISED AND THIS LINE NEVER
+          // PRINTED (found by the groovy lane, 2026-11-29, and verified here). The header at
+          // `:3896` opens with `w("type", 14)`, so every consumer of this table was told the
+          // first column was the relationship type — and it was the MARKER SIGNATURE instead.
+          //
+          // THE CONSEQUENCE WAS NOT COSMETIC. `groovy-arm-merge.ts:96` reads `m[1]` as the type
+          // and does `if (!TYPES.includes(type)) continue`, so with the signature in that slot
+          // NOTHING matched and `walls.classes` came out EMPTY on every merge. The groovy lane
+          // measured it: of 164 non-resolved marker rows in a 300-file run, 0 matched the merge's
+          // pattern. An empty wall table then flowed into the declaration writer, which derives
+          // the `causeRulings` block from it — so the committed instrument carried a ruling whose
+          // count equalled its type's ENTIRE edge count (5,863 of 5,863), unregenerable and
+          // unreconciled, while `types.overrides` beside it read a clean 100%.
+          //
+          // ⇒ A TABLE WHOSE HEADER LIES ABOUT ITS FIRST COLUMN IS WORSE THAN AN UNFORMATTED ONE:
+          // it makes every downstream parser silently empty rather than loudly broken. The class
+          // of defect is the one this campaign keeps paying for — a shape that parses to "nothing
+          // found" instead of failing.
+          w(m.type, 14) +
           // THE SIGNATURE IS NO LONGER TRUNCATED. It was cut at 47 chars with a `...`, which made a
           // marker-set key like `methodCall+noDeclarationInFile+on+powershellSpe...` unreadable — so
           // the worklist this block exists to be could not be USED as one, which is a defect in the
