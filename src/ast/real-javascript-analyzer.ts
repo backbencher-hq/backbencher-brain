@@ -51,6 +51,23 @@ const JS_CONSOLE_BUILTINS = new Set([
 // Global constructor intrinsics/DOM APIs: `new Promise()` is construction
 // of the RUNTIME, not of a project type — instantiates edges to these are
 // noise (same rationale as the JVM stdlib filters).
+/**
+ * THE HOST GLOBALS — the receivers the LANGUAGE (or the browser/Node host) provides. A member call
+ * on one of these can never resolve against a project declaration, and every such row was previously
+ * withdrawn from name binding with NO reason recorded, which made the largest block of unresolved
+ * `calls` indistinguishable from a genuine gap. This list is closed and cites the platform, not the
+ * corpus: `document`/`window`/`navigator`/`location`/`history`/`localStorage`/`sessionStorage` are
+ * WHATWG HTML's Window/Worker interfaces, `console` is the console specification, `process`/`Buffer`/
+ * `require`/`module`/`exports`/`__dirname`/`__filename` are Node's module and process globals, and
+ * `globalThis`/`self` are ECMA-262's global bindings. A name reaches this list because the platform
+ * defines it, never because the corpus contains it.
+ */
+const JS_HOST_GLOBAL_RECEIVERS: ReadonlySet<string> = new Set([
+  "document", "window", "navigator", "location", "history", "screen", "localStorage",
+  "sessionStorage", "console", "globalThis", "self", "process", "Buffer", "module", "exports",
+  "require", "__dirname", "__filename", "global",
+])
+
 const JS_GLOBAL_CONSTRUCTORS = new Set([
   "Promise", "Date", "Map", "Set", "WeakMap", "WeakSet", "Symbol", "Proxy",
   "Error", "TypeError", "RangeError", "SyntaxError", "URIError", "EvalError",
@@ -3330,9 +3347,23 @@ export class RealJavaScriptAnalyzer implements ASTEngine.LanguageAnalyzer {
                   // preact 206, nomad 2,772, react 17,391 member calls carried no owner and no
                   // withdrawal — the exact at-risk surface.
                   if (!recv && JS_WITHDRAWAL_RECEIVER_TYPES.has(stripped.type)) {
-                    return { javascriptUnresolvedReceiver: true }
+                    // A HOST GLOBAL IS A NAMED REASON, NOT A MYSTERY. `document.querySelector(…)`,
+                    // `window.addEventListener(…)`, `console.log(…)` name a receiver the LANGUAGE
+                    // provides; no project declaration can ever answer them, so the row is not a
+                    // defect and not a gap — it is a host-vocabulary row. Without this distinction
+                    // the wall's 1,255 unresolved `calls` in a 400-file draw carried NO reason at all
+                    // (both dump reason columns `-`), and a row that says nothing about why it failed
+                    // cannot be dispositioned by anyone.
+                    const hostName = stripped.type === "identifier" && JS_HOST_GLOBAL_RECEIVERS.has(stripped.text) ? stripped.text : ""
+                    return {
+                      javascriptUnresolvedReceiver: true,
+                      bindReason: hostName ? "host-global-receiver" : "receiver-type-unknown",
+                      ...(hostName ? { hostGlobal: hostName } : {}),
+                    }
                   }
-                  return recv ? { owner: recv.type, ownerEvidence: recv.evidence } : {}
+                  return recv
+                    ? { owner: recv.type, ownerEvidence: recv.evidence, bindReason: "owner-member" }
+                    : { bindReason: "receiver-not-typable" }
                 })() : {}),
               },
             })
@@ -4644,6 +4675,15 @@ export class RealJavaScriptAnalyzer implements ASTEngine.LanguageAnalyzer {
                       isFieldAccess: true,
                       ...(cur?.type === "identifier" && head ? { receiverRoot: head } : {}),
                       ...(recvOwner ? { owner: recvOwner.type, ownerEvidence: recvOwner.evidence } : {}),
+                      // THE SAME REASON VOCABULARY THE CALL SITE USES, so a `uses` wall row is as
+                      // diagnosable as a `calls` one. MEASURED after the call site got its reasons:
+                      // 328 unresolved `uses` rows in a 400-file draw still carried `-` in BOTH reason
+                      // columns, i.e. the read half of the member wall was entirely undescribed.
+                      bindReason: recvOwner
+                        ? "owner-member"
+                        : (cur?.type === "identifier" && JS_HOST_GLOBAL_RECEIVERS.has(String(cur.text))
+                            ? "host-global-receiver"
+                            : "receiver-type-unknown"),
                     },
                   })
                 }

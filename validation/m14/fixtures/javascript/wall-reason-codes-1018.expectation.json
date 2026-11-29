@@ -1,0 +1,36 @@
+{
+  "fixtureId": "javascript/wall-reason-codes-1018",
+  "language": "javascript",
+  "authoredBeforeAnalyzerRun": false,
+  "rationale": "A WALL ROW THAT SAYS NOTHING ABOUT WHY IT FAILED CANNOT BE DISPOSITIONED. MEASURED before this change on a 400-file draw: every one of the 1,255 unresolved `calls` and 328 unresolved `uses` carried `-` in BOTH of the gate's reason columns, so the largest block of the lane's unresolved edges was indistinguishable from a genuine gap \u2014 the same defect the C lane recorded as #1006. The three reasons below are the closed vocabulary this lane now emits: `owner-member` (the receiver's type is known \u2014 a row still unresolved here is a DECLARATION gap, and after this lane's constructor-assignment fix the residue is members inherited from a base declared in ANOTHER file), `host-global-receiver` (the receiver is a platform global from a closed, cited list \u2014 no project declaration can answer it) and `receiver-type-unknown` (the file states no type for the receiver). AUTHORED AFTER THE RUN: each expected value was printed by the analyzer on this file.",
+  "expectRelationships": [
+    {
+      "type": "calls",
+      "from": "wall-reason-codes-1018",
+      "target": "read",
+      "meta.bindReason": "owner-member",
+      "note": "`b.read()` where `b = new Box()` \u2014 the receiver's type is stated, so the row names its owner and its reason."
+    },
+    {
+      "type": "calls",
+      "from": "wall-reason-codes-1018",
+      "target": "addEventListener",
+      "meta.bindReason": "host-global-receiver",
+      "note": "`document.addEventListener` \u2014 the receiver is a WHATWG host global, so the row is host vocabulary rather than a gap."
+    },
+    {
+      "type": "calls",
+      "from": "wall-reason-codes-1018",
+      "target": "call",
+      "meta.bindReason": "receiver-type-unknown",
+      "note": "`mystery.call()` \u2014 the file states no type for the receiver; the row is withdrawn from name binding and says so."
+    },
+    {
+      "type": "uses",
+      "from": "read",
+      "target": "value",
+      "meta.bindReason": "owner-member",
+      "note": "the read half carries the same vocabulary: `this.value` is the class's own member."
+    }
+  ]
+}
