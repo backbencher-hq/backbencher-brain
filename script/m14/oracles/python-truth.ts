@@ -1184,6 +1184,65 @@ export function derivePythonTruth(rootNode: any, moduleName?: string): TruthEdge
       }
       return null
     }
+    // PY-D44 mirror: WHICH LOCAL NAMES ARE `typing`'S OWN. Derived from the file's own import
+    // statements rather than from the analyzer's binding map — the point of this file is that the
+    // two answers come from two derivations, so sharing the map would delete the check.
+    const typingCallees = new Set<string>()
+    const typingNamespaces = new Set<string>()
+    {
+      const scan = (n: any): void => {
+        if (!n) return
+        if (n.type === "function_definition" || n.type === "class_definition" || n.type === "lambda") return
+        if (n.type === "import_statement") {
+          for (let i = 0; i < n.namedChildCount; i++) {
+            const c = n.namedChild(i)
+            if (!c || (c.type !== "dotted_name" && c.type !== "aliased_import")) continue
+            let mod = c.text
+            let bound: string | null = null
+            if (c.type === "aliased_import") {
+              const m = c.childForFieldName("name") || c.namedChild(0)
+              const a = c.childForFieldName("alias") || c.namedChild(c.namedChildCount - 1)
+              if (m) mod = m.text
+              if (a) bound = a.text
+            }
+            if (mod === "typing" || mod === "typing_extensions") typingNamespaces.add(bound ?? mod)
+          }
+        } else if (n.type === "import_from_statement") {
+          let mod = ""
+          let seenImport = false
+          for (let i = 0; i < n.namedChildCount; i++) {
+            const c = n.namedChild(i)
+            if (!c) continue
+            if (c.type === "import") { seenImport = true; continue }
+            if ((c.type === "relative_import" || c.type === "dotted_name") && !seenImport && mod === "") { mod = c.text; continue }
+            if (!seenImport || mod === "") continue
+            if (mod !== "typing" && mod !== "typing_extensions") continue
+            if (c.type === "aliased_import") {
+              const a = c.childForFieldName("alias") || c.namedChild(c.namedChildCount - 1)
+              if (a) typingCallees.add(a.text)
+            } else if (c.type === "dotted_name" || c.type === "identifier") {
+              typingCallees.add(c.text)
+            }
+          }
+        }
+        for (let i = 0; i < n.namedChildCount; i++) scan(n.namedChild(i))
+      }
+      scan(rootNode)
+    }
+    /** `cast` / `TypeVar` when the callee is PROVEN to be typing's, else undefined. */
+    const typingCalleeOf = (fn: any): "cast" | "TypeVar" | undefined => {
+      if (!fn) return undefined
+      if (fn.type === "identifier") return typingCallees.has(fn.text) && (fn.text === "cast" || fn.text === "TypeVar") ? (fn.text as any) : undefined
+      if (fn.type === "attribute") {
+        const obj = fn.childForFieldName("object") || fn.namedChild(0)
+        const attr = fn.childForFieldName("attribute") || fn.namedChild(fn.namedChildCount - 1)
+        if (!obj || !attr || obj.type !== "identifier") return undefined
+        if (!typingNamespaces.has(obj.text)) return undefined
+        if (attr.text !== "cast" && attr.text !== "TypeVar") return undefined
+        return attr.text as any
+      }
+      return undefined
+    }
     const emitRefs = (source: string, roots: any[], kind: string): void => {
       for (const r of roots) {
         if (!r) continue
@@ -1225,6 +1284,30 @@ export function derivePythonTruth(rootNode: any, moduleName?: string): TruthEdge
           const args = n.childForFieldName("arguments")
           if (args && args.namedChildCount >= 2) {
             emitRefs(resolveSource(n), [args.namedChild(args.namedChildCount - 1)], "isinstance")
+          }
+        }
+        // PY-D44 mirror — the two CALL positions that name a type. Paired with the analyzer in the
+        // same change, because an unmirrored rule is a differential full of false MISSING rows.
+        const callee = typingCalleeOf(fn)
+        if (callee !== undefined) {
+          const args = n.childForFieldName("arguments")
+          if (args) {
+            if (callee === "cast") {
+              const first = args.namedChild(0)
+              if (first && first.type !== "keyword_argument") emitRefs(resolveSource(n), [first], "cast_type")
+            } else {
+              for (let i = 0; i < args.namedChildCount; i++) {
+                const a = args.namedChild(i)
+                if (!a) continue
+                if (a.type === "keyword_argument") {
+                  const label = a.childForFieldName("name") || a.namedChild(0)
+                  const value = a.childForFieldName("value") || a.namedChild(a.namedChildCount - 1)
+                  if (label && label.text === "bound" && value) emitRefs(resolveSource(n), [value], "typevar_bound")
+                  continue
+                }
+                if (i > 0) emitRefs(resolveSource(n), [a], "typevar_bound")
+              }
+            }
           }
         }
       }

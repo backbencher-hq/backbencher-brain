@@ -1811,6 +1811,39 @@ forbids argument-as-row / leaf-only target / def-line / duplicate rows) and
 `python/decorators-nested-local-emits-nothing` (a bare `{type: decorates}` forbid wildcard — ANY row on a
 local def fails, including re-attribution).
 
+### Two CALL positions name a type: `cast` and `TypeVar(bound=)` (PY-D44, 2026-11-27)
+
+An annotation is not the only place python writes a type. `cast(Foo, x)` and
+`TypeVar("T", bound=Foo)` name one as an ARGUMENT, so the annotation walk never saw them: measured
+over the whole corpus, **1,103 `cast(` calls of which 302 name a bare non-primitive identifier**, and
+332 `TypeVar(` calls — every one produced **no `references` edge at all**. A consumer asking "what
+types does this module name" was blind to a third of its casts.
+
+Both now emit `references` with their own reason codes (`cast-type`, `typevar-bound`), and the
+reading is narrow by construction:
+
+| read | what it takes |
+|---|---|
+| `cast` | the FIRST positional argument, and nothing else |
+| `TypeVar` | the `bound=` VALUE, plus every positional AFTER the name (constraints are types too) |
+
+**Both callees must be PROVEN to come from `typing`** — the name bound by `from typing import cast`,
+or a namespace alias bound to typing (`import typing as t` → `t.cast`). A project function called
+`cast` proves nothing, and that refusal is pinned three ways: a bare `def cast` in a file with no
+typing import, `from mylib import cast`, and the named case in the probe below. Deduplication is the
+annotation rule: one row per (source, type name), so a name already published for that source keeps
+its first line rather than gaining a second row.
+
+The oracle mirrors the rule in the same change — an unmirrored rule is a differential full of false
+`missing` rows — and derives the typing bindings from the file's own imports rather than from the
+analyzer's map, because sharing the map would delete the check.
+
+Verified: flat fixtures 78/78; the independent differential over `ansible/lib/ansible` reads
+`references` **3,445 → 3,466** with 0 missing / 0 unexplained (the 21 new rows agreed by both
+instruments). Pinned by `cast-and-typevar-type-references.mts` — **12 checks**, proved fail-able:
+disabling the branch fails 7 checks, publishing the keyword LABEL fails 4, and removing the binding
+proof fails exactly the two import cases.
+
 ### REFUSED, with its price: the relative-import binding claim (PY-D43, 2026-11-27)
 
 A row whose target is a name bound by a RELATIVE import (`from .utils import urlparse`) names

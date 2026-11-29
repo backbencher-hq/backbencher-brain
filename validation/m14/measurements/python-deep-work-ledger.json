@@ -34,6 +34,24 @@
     "conditionalImports": "conservative"
   },
     "verified": {
+    "castAndTypeVarTypeReferences": {
+      "probe": "validation/m14/fixtures/python/cast-and-typevar-type-references.mts",
+      "checks": 12,
+      "pass": true,
+      "defect": "`cast(Foo, x)` and `TypeVar(\"T\", bound=Foo)` name a type as an ARGUMENT, so the annotation walk never saw them: 1,103 cast calls (302 with a bare non-primitive identifier) and 332 TypeVar calls produced no `references` edge",
+      "arbiter": {
+        "population": "11,489 files",
+        "log": "validation/m14/measurements/python-gate-cast-typevar-2026-11-27.log",
+        "referencesEdges": [61955, 62489],
+        "referencesResolved": [26455, 26679],
+        "totalResolved": [578077, 578301],
+        "totalEdges": [1327920, 1328454],
+        "extFAIL": 0,
+        "otherLabels": "byte-identical"
+      },
+      "oracleMirror": "python-truth.ts derives the same rule from the file's own imports (sharing the analyzer's map would delete the check); ansible/lib/ansible differential reads references 3,445 -> 3,466 with 0 missing / 0 unexplained",
+      "failAble": "branch disabled -> 7 checks fail; keyword LABEL published -> 4 fail; binding proof removed -> exactly the two import cases fail"
+    },
     "relativeImportClaimRefused": {
       "probe": "validation/m14/fixtures/python/relative-import-binding-claim-refused.mts",
       "checks": 3,

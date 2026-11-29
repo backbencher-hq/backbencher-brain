@@ -829,6 +829,12 @@ const PY_REFERENCE_REASON: Record<string, string> = {
   declared_type: "annotation-type",
   return_type: "return-annotation",
   instanceof_check: "instanceof-check",
+  // PY-D44: the two CALL positions that name a type rather than a value. `cast(Foo, x)` and
+  // `TypeVar("T", bound=Foo)` are type references by the language's own convention, and neither is
+  // an annotation — a consumer that filters on "the author wrote a type here" wants them apart from
+  // `x: Foo`, so they get their own codes rather than borrowing `annotation-type`.
+  cast_type: "cast-type",
+  typevar_bound: "typevar-bound",
 }
 
 /**
@@ -1540,7 +1546,7 @@ export class RealPythonAnalyzer implements ASTEngine.LanguageAnalyzer {
     // swift/objc all do — python was the only managedoo analyzer with none).
     // classifyEvidenceTier runs LAST so every edge — including declared-type
     // refs and member uses created above — leaves with an evidenceClass.
-    this.extractDeclaredTypeRefs(rootNode, ctx.relationships, phantomDefs, ctx.moduleName, ctx.functionLocals)
+    this.extractDeclaredTypeRefs(rootNode, ctx.relationships, phantomDefs, ctx.moduleName, ctx.functionLocals, ctx)
     this.extractMemberUses(rootNode, ctx, phantomDefs)
     this.extractVirtualRegistrations(rootNode, ctx)
     // DECORATORS — `decorates` rows (declaration -> decorator name as written). Emitted
@@ -3739,7 +3745,38 @@ export class RealPythonAnalyzer implements ASTEngine.LanguageAnalyzer {
    * scalar types (str/int/float/bool/bytes) are excluded from names; unions
    * (T | U), optionals, and generics descend via their children.
    */
-  private extractDeclaredTypeRefs(rootNode: Node, relationships: ASTEngine.UniversalRelationship[], phantoms: Set<string>, moduleName: string, functionLocals: Map<string, Set<string>>): void {
+  /**
+   * WHICH `typing` CALLEE THIS IS — `cast`, `TypeVar`, or undefined — PROVEN FROM THE FILE'S OWN IMPORTS.
+   *
+   * A project function named `cast` proves nothing about a type argument, and guessing from the
+   * spelling is how this lane's false bindings started. Two proven shapes only: the name bound by
+   * `from typing import cast` (`bindings.get("cast") === "typing"`), and a namespace alias bound to
+   * typing (`import typing as t` → `bindings.get("t") === "typing"`, then `t.cast(...)`).
+   * `typing_extensions` re-exports both and is accepted for the same reason the interface rule
+   * accepts it: it declares the same object.
+   */
+  private typingCalleeName(fn: Node | null | undefined, ctx?: PythonContext): "cast" | "TypeVar" | undefined {
+    if (!fn || !ctx) return undefined
+    const bindings = ctx.moduleImportBindings
+    if (!bindings || bindings.size === 0) return undefined
+    const fromTyping = (mod: string | undefined): boolean => mod === "typing" || mod === "typing_extensions"
+    if (fn.type === "identifier") {
+      if (fn.text !== "cast" && fn.text !== "TypeVar") return undefined
+      if (!fromTyping(bindings.get(fn.text))) return undefined
+      return fn.text === "cast" ? "cast" : "TypeVar"
+    }
+    if (fn.type === "attribute") {
+      const obj = fn.childForFieldName("object") ?? fn.namedChild(0)
+      const attr = fn.childForFieldName("attribute") ?? fn.namedChild(fn.namedChildCount - 1)
+      if (!obj || !attr || obj.type !== "identifier" || attr.type !== "identifier") return undefined
+      if (attr.text !== "cast" && attr.text !== "TypeVar") return undefined
+      if (!fromTyping(bindings.get(obj.text))) return undefined
+      return attr.text === "cast" ? "cast" : "TypeVar"
+    }
+    return undefined
+  }
+
+  private extractDeclaredTypeRefs(rootNode: Node, relationships: ASTEngine.UniversalRelationship[], phantoms: Set<string>, moduleName: string, functionLocals: Map<string, Set<string>>, ctx?: PythonContext): void {
     const emitted = new Set<string>()
     const PRIMITIVES = new Set(["str", "int", "float", "complex", "bool", "bytes", "object", "None", "Any", "self", "cls"])
 
@@ -3977,6 +4014,47 @@ export class RealPythonAnalyzer implements ASTEngine.LanguageAnalyzer {
           if (fn && (fn.text === "isinstance" || fn.text === "issubclass")) {
             const args = n.childForFieldName?.("arguments")
             if (args && args.namedChildCount >= 2) emit(resolveSource(n), [args.namedChild(args.namedChildCount - 1)], "instanceof_check")
+          }
+          // ── PY-D44: THE TWO CALL POSITIONS THAT NAME A TYPE ─────────────────────────
+          //
+          // `cast(Foo, x)` and `TypeVar("T", bound=Foo)` write a type as an ARGUMENT, so the
+          // annotation walk never sees it: measured on the whole corpus, **1,103 `cast(` calls of
+          // which 302 name a bare non-primitive identifier**, and 332 `TypeVar(` calls — every one
+          // of them produced no `references` edge at all. A graph consumer asking "what types does
+          // this module name" was blind to a third of its casts.
+          //
+          // IT IS NOT FIRE-AND-FORGET ON ANY CALL NAMED `cast`. Both callees must be proven to come
+          // from `typing`: the name bound by `from typing import cast`, or a namespace alias bound to
+          // `typing` (`import typing as t` → `t.cast`). A project function called `cast` proves
+          // nothing, and guessing from the spelling is how `@property`-style false bindings start.
+          //
+          // THE ARGUMENT READ IS NARROW BY CONSTRUCTION: the first positional of `cast`, and the
+          // `bound=` VALUE plus every positional AFTER the TypeVar's own name (its constraints, which
+          // are types too). Everything else is left alone, and the collector refuses string forms
+          // (`cast("Foo", x)`) and primitives exactly as it does in an annotation.
+          const callee = this.typingCalleeName(fn, ctx)
+          if (callee !== undefined) {
+            const args = n.childForFieldName?.("arguments")
+            if (args) {
+              if (callee === "cast") {
+                const first = args.namedChild(0)
+                if (first && first.type !== "keyword_argument") emit(resolveSource(n), [first], "cast_type")
+              } else {
+                for (let i = 0; i < args.namedChildCount; i++) {
+                  const a = args.namedChild(i)
+                  if (!a) continue
+                  if (a.type === "keyword_argument") {
+                    const label = a.childForFieldName?.( "name") ?? a.namedChild(0)
+                    const value = a.childForFieldName?.( "value") ?? a.namedChild(a.namedChildCount - 1)
+                    if (label?.text === "bound" && value) emit(resolveSource(n), [value], "typevar_bound")
+                    continue
+                  }
+                  // positional 0 is the TypeVar's own NAME (a string) — skipped by the collector;
+                  // positionals 1.. are CONSTRAINTS, which are types.
+                  if (i > 0) emit(resolveSource(n), [a], "typevar_bound")
+                }
+              }
+            }
           }
           break
         }
