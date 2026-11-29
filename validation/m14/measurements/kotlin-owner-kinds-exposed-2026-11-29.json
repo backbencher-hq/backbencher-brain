@@ -1,0 +1,96 @@
+{
+  "repo": "Exposed",
+  "files": 849,
+  "allSymbolKinds": [
+    [
+      "method",
+      6512
+    ],
+    [
+      "property",
+      6168
+    ],
+    [
+      "class",
+      2954
+    ],
+    [
+      "function",
+      1066
+    ],
+    [
+      "constructor",
+      727
+    ],
+    [
+      "enum_member",
+      166
+    ],
+    [
+      "interface",
+      70
+    ],
+    [
+      "enum",
+      44
+    ],
+    [
+      "type",
+      3
+    ]
+  ],
+  "ownerKinds": [
+    [
+      "class",
+      8752
+    ],
+    [
+      "constructor",
+      4614
+    ],
+    [
+      "(owner not in file)",
+      2559
+    ],
+    [
+      "method",
+      1099
+    ],
+    [
+      "interface",
+      526
+    ],
+    [
+      "enum",
+      106
+    ],
+    [
+      "function",
+      17
+    ]
+  ],
+  "OWNER_CLASS_LIKE": [
+    "class",
+    "interface",
+    "trait",
+    "enum"
+  ],
+  "invisibleOwnerKinds": [
+    [
+      "constructor",
+      4614
+    ],
+    [
+      "(owner not in file)",
+      2559
+    ],
+    [
+      "method",
+      1099
+    ],
+    [
+      "function",
+      17
+    ]
+  ]
+}

@@ -1,0 +1,110 @@
+{
+  "at": "2026-11-29T19:49:12.655Z",
+  "repo": "Exposed",
+  "dumpPath": "validation/m14/measurements/kotlin-calls-dump-exposed-2026-11-29.txt",
+  "instrument": "script/m14/tmp/kotlin-calls-classify.ts",
+  "population": {
+    "filesParsed": 849
+  },
+  "declaredNames": 5750,
+  "residualRows": 41131,
+  "outcomeSplit": {
+    "unresolved": 8383,
+    "ambDeclOnly": 18258,
+    "ambBoth": 14490
+  },
+  "claimKeysOnResidual": [
+    "-"
+  ],
+  "reasonCodesOnResidual": [
+    "-"
+  ],
+  "causes": {
+    "B1. declared, AMBIGUOUS (the project has N>1 declarations of this name)": {
+      "rows": 32748,
+      "distinct": 623,
+      "share": 0.7962,
+      "top": [
+        "assertEquals(4357)",
+        "selectAll(1975)",
+        "where(1328)",
+        "withTables(1132)",
+        "insert(1055)",
+        "append(892)",
+        "assertTrue(847)",
+        "integer(711)",
+        "select(697)",
+        "count(688)",
+        "map(595)",
+        "varchar(581)",
+        "inProperCase(519)",
+        "new(484)",
+        "exec(376)"
+      ]
+    },
+    "A2. undeclared: Kotlin/JVM stdlib (the language's own vocabulary)": {
+      "rows": 4456,
+      "distinct": 83,
+      "share": 0.1083,
+      "top": [
+        "single(1293)",
+        "toList(523)",
+        "let(432)",
+        "lazy(155)",
+        "isNotEmpty(138)",
+        "singleOrNull(138)",
+        "startsWith(131)",
+        "toInt(122)",
+        "also(110)",
+        "joinToString(104)",
+        "firstOrNull(87)",
+        "toSet(81)",
+        "takeIf(74)",
+        "lowercase(67)",
+        "filter(67)"
+      ]
+    },
+    "A6. undeclared: member of an external type (leaf names no declaration; 0 imports bind it)": {
+      "rows": 3168,
+      "distinct": 470,
+      "share": 0.077,
+      "top": [
+        "buildString(86)",
+        "orEmpty(85)",
+        "assumeTrue(82)",
+        "parse(75)",
+        "of(67)",
+        "warn(59)",
+        "randomUUID(58)",
+        "setDefault(56)",
+        "block(55)",
+        "toDeprecatedInstant(55)",
+        "body(46)",
+        "floatArrayOf(46)",
+        "systemDefault(45)",
+        "flatten(44)",
+        "getTimeZone(40)"
+      ]
+    },
+    "A4. undeclared: test framework surface (JUnit/kotlin.test/mockk/coroutines-test)": {
+      "rows": 759,
+      "distinct": 13,
+      "share": 0.0185,
+      "top": [
+        "assertNotNull(230)",
+        "assertNull(193)",
+        "assertContentEquals(65)",
+        "assertFailsWith(63)",
+        "runTest(62)",
+        "fail(47)",
+        "assertFails(29)",
+        "assertNotEquals(27)",
+        "assertThrows(17)",
+        "expect(12)",
+        "assertSame(8)",
+        "assertIs(4)",
+        "assertDoesNotThrow(2)"
+      ]
+    }
+  }
+}
