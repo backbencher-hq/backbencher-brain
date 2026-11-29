@@ -14554,6 +14554,78 @@ export const MUTANTS: Mutant[] = [
     }),
   },
   {
+    id: "elixir/part-of-file-claim-dropped",
+    language: "elixir",
+    defectClass: "payload-loss",
+    description: "E11: the `part_of` row for a literal `Code.require_file` loses its `importProjectFile` claim, so the include names a path the arbiter cannot check and falls back to unresolved. Pinned by file-part-of.",
+    transform: r => ({
+      ...r,
+      relationships: (r.relationships ?? []).map((x: any) => {
+        if (x.type !== "part_of" || !x.metadata) return x
+        const m = { ...x.metadata }
+        delete m.importProjectFile
+        return { ...x, metadata: m }
+      }),
+    }),
+  },
+  {
+    id: "elixir/renders-file-claim-dropped",
+    language: "elixir",
+    defectClass: "payload-loss",
+    description: "E9: the `renders` row loses its `importProjectFile` claim, so a template render names a path with nothing for the arbiter to check. Pinned by template-renders.",
+    transform: r => ({
+      ...r,
+      relationships: (r.relationships ?? []).map((x: any) => {
+        if (x.type !== "renders" || !x.metadata) return x
+        const m = { ...x.metadata }
+        delete m.importProjectFile
+        return { ...x, metadata: m }
+      }),
+    }),
+  },
+  {
+    id: "elixir/struct-field-owner-absent",
+    language: "elixir",
+    defectClass: "payload-loss",
+    description: "E7: a struct-field read loses `memberOwner`, so the row can no longer say WHICH struct's field it named - the pre-E7 state that left keeps 2,591 rows ambiguous. Pinned by ontology-uses.",
+    transform: r => ({
+      ...r,
+      relationships: (r.relationships ?? []).map((x: any) => {
+        if (x.type !== "uses" || !x.metadata || !("memberOwner" in x.metadata)) return x
+        const m = { ...x.metadata }
+        delete m.memberOwner
+        delete m.memberOwnerEvidence
+        return { ...x, metadata: m }
+      }),
+    }),
+  },
+  {
+    id: "elixir/uses-owner-spelled-into-target",
+    language: "elixir",
+    defectClass: "identity-corruption",
+    description: "E7 (the MEASURED mistake, kept as a mutant): the owner is spelled into the `uses` target instead of travelling beside it. With a qualified target this lane resolved 100 owner-carrying reads to nothing, because the store's owner channel re-binds `owner + member`. Pinned by ontology-uses.",
+    transform: r => ({
+      ...r,
+      relationships: (r.relationships ?? []).map((x: any) =>
+        x.type === "uses" && x.metadata?.memberOwner ? { ...x, target: `${x.metadata.memberOwner}.${x.target}` } : x,
+      ),
+    }),
+  },
+  {
+    id: "elixir/arity-dropped-from-qualified-name",
+    language: "elixir",
+    defectClass: "identity-corruption",
+    description: "E3: a function symbol publishes `Owner.name` instead of `Owner.name/arity`, so every arity-overloaded name reads as several declarations of one name (855 names, 6,915 ambiguous call rows before E3). Pinned by the arity fixtures.",
+    transform: r => ({
+      ...r,
+      symbols: (r.symbols ?? []).map((s: any) => {
+        if (typeof s.qualifiedName !== "string" || !/\/\d+$/.test(s.qualifiedName)) return s
+        if (String(s.kind) !== "function" && String(s.kind) !== "macro" && String(s.kind) !== "method") return s
+        return { ...s, qualifiedName: s.qualifiedName.replace(/\/\d+$/, "") }
+      }),
+    }),
+  },
+  {
     id: "elixir/struct-field-marker-dropped",
     language: "elixir",
     defectClass: "payload-loss",
