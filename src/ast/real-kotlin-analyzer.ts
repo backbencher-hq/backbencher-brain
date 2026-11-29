@@ -33,7 +33,7 @@ function someSymbol(arr: any[], predicate: (s: any) => boolean): boolean {
 
 import type { Node } from "web-tree-sitter"
 import { ASTEngine } from "./engine"
-import { findDeclaringParent } from "./override-context"
+import { findDeclaringParent, localEdgeName } from "./override-context"
 
 /**
  * #949: does a parameter signature carry a GENERIC TYPE VARIABLE — Kotlin's
@@ -1003,9 +1003,47 @@ export class RealKotlinAnalyzer implements ASTEngine.LanguageAnalyzer {
           }
         }
         if (overrideParent) {
+          // KDJ-14 (2026-11-29): THE `overrides` TARGET IS THE MEMBER NAME, NOT `Owner.member`.
+          //
+          // MEASURED, and it was the whole of this type's zero column: the committed instrument
+          // (validation/m14/instruments/kotlin/incoming-declaration.json) reads `overrides` at
+          // **5,101 edges / 7 resolved / 5,094 otherUnresolved** — the only type on the table whose
+          // resolved column is a rounding error. Row-level proof, the first 400 rows of a 300-file
+          // chunk (`validation/m14/measurements/kotlin-overrides-dump-300-2026-11-29.txt`):
+          // **400 of 400 dumped rows are dotted `Owner.member`, and 400 of 400 are `unresolved`** —
+          // 191 of them at confidence 0.9 with reasonCode `in-file-verified`, i.e. the analyzer was
+          // CONFIDENT the ancestor declares the member and the spelling still named nothing the
+          // resolver could bind. That split (no ambiguity at all, all unresolved) is the signature of
+          // a SPELLING problem rather than a name-collision problem.
+          //
+          // WHY THE SPELLING IS THE CAUSE. Resolution binds a target against DECLARATIONS, and a
+          // declaration is keyed by its own `name` (and by its `qualifiedName`, which for a kotlin
+          // member is the CONTAINER CHAIN `pkg.Type.member` — never `Parent.member`). No kotlin file
+          // declares a symbol named `Table.primaryKey`. `override-context.ts:160-200` states the
+          // finding verbatim: "100% of `overrides` targets are dotted `Owner.member`, 100% of them
+          // have their LEAF declared in the edge's OWN FILE, and 100% classify as `unresolved`".
+          //
+          // THE REMEDY IS THE ONE TWELVE OTHER LANES ALREADY SHIP: commit 9dbbbd52a (cpp/perl/
+          // groovy), and java 33,720/33,720, python 33,541/33,541, csharp 14,514/14,514, scala
+          // 1,415/1,415 and swift at 100% after the same change today. `localEdgeName` derives the
+          // leaf AFTER `localEdgeLabel` deletes balanced parenthesised groups, so a dotted parameter
+          // list cannot be cut into a non-name — the shared rule, not a `split(".").pop()`.
+          //
+          // THE OWNER IS REAL IDENTITY AND IS NOT LOST: it moves to `metadata.declaringType`
+          // (java's :3403 and scala's 706280143 spelling), where a consumer asks "which ancestor
+          // declares this member" without needing a target no declaration can answer to. The
+          // pre-existing `overrideParent` key carries the same value and is kept unchanged, so no
+          // current reader of this payload moves.
+          //
+          // SELF-RESOLUTION GUARD (the groovy lane's rule, 2026-11-29): a 100% rate is not health if
+          // the leaf binds to the OVERRIDING member itself. `localEdgeName(s.name)` is a leaf and the
+          // overriding symbol is published under that same leaf, so where the ancestor is NOT in this
+          // file the two are indistinguishable to a name model — measured rather than assumed, see
+          // the arm in docs/analyzers/kotlin.md §overrides.
+          const overrideTarget = localEdgeName(s.name)
           relationships.push({
             source: `${s.ownerName}.${s.name}`,
-            target: `${overrideParent}.${s.name}`,
+            ...(overrideTarget ? { target: overrideTarget } : {}),
             type: ASTEngine.RelationshipType.Overrides,
             confidence,
             // (#825): the override occurs at the OVERRIDING declaration.
@@ -1013,6 +1051,7 @@ export class RealKotlinAnalyzer implements ASTEngine.LanguageAnalyzer {
             metadata: {
               isOverride: true,
               overrideParent,
+              declaringType: overrideParent,
               reasonCode,
               evidenceClass: evidence,
               overrideSig,
@@ -1221,6 +1260,53 @@ export class RealKotlinAnalyzer implements ASTEngine.LanguageAnalyzer {
     // the two measured guards, and the arbiter branch that makes the marker inert on any
     // edge whose target IS a project declaration.
     this.markPlatformTargets(relationships, symbols, imports)
+
+    // KD-C6 (2026-11-29): AN EDGE SOURCED AT `Global` NAMES NO DECLARER, AND IT IS DROPPED HERE.
+    //
+    // MEASURED, on the lane's DECLARED corpus (Exposed, 849 admitted files, probe
+    // `script/m14/kotlin-r7-endpoint-probe.ts`, artifact
+    // `validation/m14/measurements/kotlin-r7-endpoints-exposed-2026-11-29.log`):
+    // **1,607 edges carry `source: "Global"` and every one of them is in a file the analyzer
+    // reported as CLEAN** — 1,591 `calls`, 10 `uses`, 6 `references`. That is the WORLD-B class the
+    // probe exists to separate from WORLD A (the fallback standing in for a genuinely broken file):
+    // **WORLD A is 0**. So the literal is not covering for damage; it is fabrication on well-formed
+    // source.
+    //
+    // The lane ALREADY forbids it: `validation/m14/fixtures/kotlin/top-level-property-owner`
+    // carries `forbidRelationships` rows for `source: "Global"` and `target: "Global"` on ALL TEN
+    // types — and those rows pass, because the fixture's own files never reach this state. The
+    // corpus does, through a path the fixture cannot express: a `.kts` SCRIPT has no enclosing
+    // declaration for its top-level statements, so the three attribution resolvers
+    // (`resolveCallSource`, the declared-type `references` resolver, the `uses` resolver) walk to
+    // `source_file` and have nothing to name. 1,591 of the 1,607 rows are exactly that shape.
+    //
+    // WHY ABSENCE RATHER THAN A NAME. Standing rule R7: a placeholder literal in a name-bearing
+    // field is a defect, and the lane has already applied that rule to `root`, to `constructor`,
+    // and to `anonymous_object`. `Global` is the same failure one spelling over: it is a symbol name
+    // no kotlin file can declare, so the row exists in `brain_relationship` and identifies no
+    // participant — `source_symbol_id = NULL` with `source_external = 'Global'`, a graph node every
+    // consumer must special-case. The Gradle script's statement is real but it belongs to NO
+    // declaration, and the honest publication of that fact is no edge, not an edge on a fiction.
+    //
+    // WHAT IS LOST, counted rather than smoothed over: a `.kts` import statement is still published
+    // (its source is rewritten to the compilation-unit identity below, not left at `root`/`Global`),
+    // and the file's own `imports[]`/`exports[]` channels are untouched. The dropped rows are
+    // statements inside a build script — `plugins {}`, `dependencies {}` — which no consumer can
+    // attribute to a symbol anyway. This is a DROP, so no resolution column can improve on it; the
+    // movement it causes is measured before/after in the lane's review page.
+    //
+    // The fixture pairing is `validation/m14/fixtures/kotlin/global-source-is-dropped`, and the
+    // mutant that must stay CAUGHT is `kotlin/global-attribution`.
+    for (let i = relationships.length - 1; i >= 0; i--) {
+      const r = relationships[i]
+      if (r?.source === "Global") {
+        relationships.splice(i, 1)
+        continue
+      }
+      // THE TARGET HALF IS NOT DROPPED AND THE REASON IS MEASURED: the probe reports 0 edges whose
+      // TARGET is `Global` on this corpus, so a target filter would be a branch with no input —
+      // and the fixture's `target: "Global"` forbid rows already pin that zero.
+    }
 
     if (importClaimEnabled) {
       this.attachKotlinImportedBindingClaims(relationships, symbols, imports)

@@ -255,4 +255,53 @@ export const KOTLIN_MUTANTS: KotlinMutant[] = [
       }),
     }),
   },
+  // ═══════════════════════════════════════════════════════════════════════
+  // KDJ-14 (2026-11-29) — the `overrides` leaf spelling
+  // ═══════════════════════════════════════════════════════════════════════
+  {
+    id: "kotlin/overrides-target-is-owner-qualified",
+    language: "kotlin",
+    defectClass: "unnameable-target-spelling",
+    description:
+      "The PRE-FIX state exactly: every `overrides` target is spelled `Owner.member` again, which is " +
+      "what this lane emitted until 2026-11-29. The resolver binds a target against DECLARATIONS, and " +
+      "no kotlin file declares a symbol named `IRenderer.render` — measured on the whole population at " +
+      "5,101 edges / 7 resolved, and row-level on a 300-file chunk at 400 of 400 dotted rows unresolved " +
+      "with 191 of them at confidence 0.9 (`in-file-verified`). " +
+      "Caught by the THREE override fixtures (kotlin/override-declaring-ancestor-949, " +
+      "kotlin/override-guess-tier, kotlin/override-property-949), each of which now pins the LEAF and " +
+      "carries the ancestor in `meta.declaringType` — so this mutant fails them on the target AND the " +
+      "payload, which is the pair the fix moved.",
+    transform: (r: any) => ({
+      ...r,
+      relationships: (r.relationships ?? []).map((x: any) => {
+        if (String(x.type ?? "") !== "overrides") return x
+        const declaring = x.metadata?.declaringType ?? x.metadata?.overrideParent
+        if (!declaring || !x.target) return x
+        return { ...x, target: `${declaring}.${x.target}` }
+      }),
+    }),
+  },
+  {
+    id: "kotlin/overrides-owner-not-carried",
+    language: "kotlin",
+    defectClass: "payload-loss",
+    description:
+      "The leaf fix applied WITHOUT the owner being carried: the target is the member leaf (so the edge " +
+      "resolves) and `metadata.declaringType` is dropped, which loses the declaring-ancestor identity the " +
+      "dotted spelling used to encode. This is the trap the swift lane documented — a fix that moves the " +
+      "target and forgets where the owner went turns real identity into a lost fact, and no resolution " +
+      "column can see it because resolution only improves. " +
+      "Caught by the `meta.declaringType` constraints in the three override fixtures.",
+    transform: (r: any) => ({
+      ...r,
+      relationships: (r.relationships ?? []).map((x: any) => {
+        if (String(x.type ?? "") !== "overrides") return x
+        if (!x.metadata || x.metadata.declaringType === undefined) return x
+        const md = { ...x.metadata }
+        delete md.declaringType
+        return { ...x, metadata: md }
+      }),
+    }),
+  },
 ]

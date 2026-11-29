@@ -37,36 +37,40 @@
     {
       "type": "overrides",
       "from": "GuessesCallable.call",
-      "target": "Callable.call",
+      "target": "call",
       "confidence": 0.5,
       "meta.reasonCode": "first-supertype-guess",
       "meta.evidenceClass": "inferred",
       "line_number": 53,
-      "note": "PASS 3, POSITIVE: Callable is imported, so nothing in this file declares `call` and the tier names the first supertype. The confidence and the reasonCode are BOTH asserted — a consumer must be able to tell a guess from a verified edge without hard-coding 0.5"
+      "note": "PASS 3, POSITIVE: Callable is imported, so nothing in this file declares `call` and the tier names the first supertype. The confidence and the reasonCode are BOTH asserted — a consumer must be able to tell a guess from a verified edge without hard-coding 0.5",
+      "meta.declaringType": "Callable"
     },
     {
       "type": "overrides",
       "from": "VerifiesInFile.handle",
-      "target": "DeclaredHere.handle",
+      "target": "handle",
       "confidence": 0.9,
       "meta.reasonCode": "in-file-verified",
       "meta.evidenceClass": "structural",
       "line_number": 77,
-      "note": "PASS 1, POSITIVE: the supertype is declared IN THIS FILE, so the BFS verifies the declarer and the edge rises to 0.9. No guess is involved, and this row is what proves the two tiers are distinguishable rather than one tier that always fires"
+      "note": "PASS 1, POSITIVE: the supertype is declared IN THIS FILE, so the BFS verifies the declarer and the edge rises to 0.9. No guess is involved, and this row is what proves the two tiers are distinguishable rather than one tier that always fires",
+      "meta.declaringType": "DeclaredHere"
     }
   ],
   "forbidRelationships": [
     {
       "type": "overrides",
       "from": "AlsoCallable.call",
-      "target": "Callable.call",
-      "note": "PASS 3, NEGATIVE, and the load-bearing half: no `override` modifier, so no tier fires. The gate is `kind === Method && ownerName && !isPhantom && modifiers.includes(\"override\")`. Guessing here would fabricate an override that is really an overload — java closed the same shape as a two-corpus finding"
+      "target": "call",
+      "note": "PASS 3, NEGATIVE, and the load-bearing half: no `override` modifier, so no tier fires. The gate is `kind === Method && ownerName && !isPhantom && modifiers.includes(\"override\")`. Guessing here would fabricate an override that is really an overload — java closed the same shape as a two-corpus finding",
+      "meta.declaringType": "Callable"
     },
     {
       "type": "overrides",
       "from": "NoOverrideModifier.handle",
-      "target": "DeclaredHere.handle",
-      "note": "PASS 1, NEGATIVE: the in-file supertype IS declared and DOES declare `handle`, so this is the case where a guess would look correct by accident. Only the `override` modifier distinguishes it from a real override, and without the gate the edge would be published for an ordinary method that merely shares a name"
+      "target": "handle",
+      "note": "PASS 1, NEGATIVE: the in-file supertype IS declared and DOES declare `handle`, so this is the case where a guess would look correct by accident. Only the `override` modifier distinguishes it from a real override, and without the gate the edge would be published for an ordinary method that merely shares a name",
+      "meta.declaringType": "DeclaredHere"
     }
   ]
 }
