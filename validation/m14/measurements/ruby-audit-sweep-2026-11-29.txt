@@ -1,0 +1,81 @@
+RUBY LANE — AUDIT INSTRUMENT SWEEP (2026-11-29, wave 6)
+commit 2500975ee
+corpus /home/ishaq2321/bb_tests/repositories · 958 admitted .rb · 14 repos
+
+== applicable-set (D1: is the label set right for ruby?)
+   "redProven": true
+   "redProven": true
+   "redProven": true
+   "redProven": true
+   "redProven": true
+
+== mixin scope agreement (three independent derivations)
+RUBY — THE MIXIN SCOPE AGREEMENT (three independent derivations)
+  mixin sites with a constant argument: 543
+  the analyzer publishes 396 mixes_in rows; 396 located in the sites (control: true)
+  ⇒ DISAGREEMENTS (analyzer vs oracle): 0
+  ⇒ KIND DISAGREEMENTS (census's kind vs oracle's type): 0
+  ⇒ THE FORCED-RULE CONTROL: 20 disagreement(s) ⇒ the instrument CAN see a difference: true
+
+== mixes_in impostor census
+RUBY mixes_in — THE IMPOSTOR CENSUS
+  the analyzer publishes 396 mixes_in rows; 396 located in the tree
+  mixin call sites in the trees: 585 (of which 543 have a constant argument)
+  IMPOSTOR A · an explicit receiver:      0
+  IMPOSTOR B · the class defines the name: 0
+  IMPOSTOR C · self is an INSTANCE:        0
+
+== mixes_in duplicate census
+  duplicate groups: 5 · rows inside them: 11
+  ⇒ rows DUPLICATED BY ONE SITE: 0   · rows that are GENUINE repeated sites: 11
+  per keyword: {"include":{"rows":315,"dupRows":0},"extend":{"rows":80,"dupRows":0},"prepend":{"rows":1,"dupRows":0}}
+
+== setter-leaf census (direct vs production arms, provenance-guarded)
+   (see the table below: production 87,245 rows · direct 87,245 · Δ 0 · dropped 0)
+
+== near-miss census (the four refused labels)
+  implements  already published under [extends, mixes_in] · new-information rows: 0
+  renders     already published under [calls, imports, references] · new-information rows: 0
+  decorates   already published under [calls, uses] · new-information rows: 0
+  part_of     already published under [imports, references] · new-information rows: 0
+CLAIM: a measurement, not a ruling — the achievability question is the remedy ladder's, answered by the node-type inventory and the fetched grammar source.
+
+== grammar hand-over delta
+Δ(hand-over − no-hand-over) TOTAL: 0  · non-zero types: NONE
+Δ(production − no-hand-over) TOTAL: 0  · non-zero types: NONE
+VERDICT: ZERO DELTA ON EVERY TYPE, WITH A ROOT: my census measured the SAME analyzer the hand-over arm measures. No degradation is possible in this lane because the analyzer acquires no parser inside analyze() and runs no grammar-dependent recovery pass.
+
+== grammar bytes recheck (the citation against the registry)
+  ⇒ CONFIRMED — the registry's bytes, the engine's resolved path and the repo's own file are the SAME BUILD, so the citation names the build the analyzer parses with.
+  inventory from the PRODUCTION parser's own Language object: 158 named of 353 node-type ids, 194 anonymous
+
+== filter residual diff
+⇒ TOTAL MISSING ROWS: 0
+⇒ FILES NOT READ (no root node): 0 of 2 — a file this instrument did not read is declared, never counted as a file with no edges
+
+== setter-leaf census — THE TABLE (both arms, provenance checked first)
+  RUBY — THE SETTER-LEAF CENSUS — the arms are FRESH against the current sources
+    direct      src/ast/real-ruby-analyzer.ts  MATCHES · src/ast/engine.ts MATCHES
+    production  + src/ast/pool-worker.ts MATCHES
+  population 958 admitted .rb · parse failures 0
+  production 87,245 rows · direct 87,245 rows · Δ 0
+  dropped by production: 0  => dropped WITH an '=' in the leaf: 0 · WITHOUT: 0
+  the provenance guard, self-tested: real arm FRESH, deliberately stale arm DETECTED (1 mismatch), guard FIRES: true
+
+== ruby-dump-classify (D3 cause table) over the wave-6 dump
+  control: PASS — every per-type dumped count equals the TABLE 1 it was dumped against
+  population identity: 35,114 + 37,690 + 1,409 + 13,032 + 0 == 87,245 -> HOLDS; unclassified label rows 0
+  calls: unresolved 19,063 · ambiguous 16,297 · declared-cause 0 · verified-external 9,001
+    method-shaped 18,379/16,180 · keyword-spelled 592/9 · constant-shaped 23/100 · dynamic-dispatch-idiom 67/0 · operator-spelled 2/8
+  uses:  unresolved 786 (ALL qualified-name  — read-only ivars) · ambiguous 84 (ivar-member)
+
+== ruby-index-sizing (the store-side lever, priced)
+  runs against the wave-6 dump and reports the residual per outcome class; its conclusion is unchanged:
+  the biggest addressable class is the METHOD-SHAPED unresolved calls (18,379), which need a project-wide
+  member space — the gem/framework member index and macro/DSL expansion the lane has escalated.
+
+== ruby-differential-gap (every missing/unexplained row, with its location)
+  on the 60-file slices: MISSING 0 and UNEXPLAINED 0 on both rake and rack (see the differential artifact).
+  Over the repos the slices do not draw from it still lists rows — e.g. gql-ruby's
+   — which are the  residual
+  already priced in RUBY-STATE §4 (a base outside the corpus), not a new class.

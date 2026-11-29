@@ -77,7 +77,6 @@ const leafOf = (t: string) => {
 // (evaluating 'C._ts_parser_parse_wasm…')" on 20 files. ⇒ SO EACH ARM WRITES ITS OWN ROW SET TO
 // ITS OWN FILE, AND A THIRD PASS DIFFS THE TWO FILES. NO PROCESS EVER PARSES WITH BOTH ARMS.
 const ARM = (process.argv.find(a => a.startsWith("--arm=")) ?? "--arm=direct").split("=")[1]
-const OUT_DIR = path.join(CR, "..", "validation", "m14", "measurements")
 
 // ═══════════════════════════════════════════════════════════════════════════════════════════════
 // THE ARM FILE'S PROVENANCE — AND WHY IT EXISTS, IN THE WORDS OF THE DEFECT IT PREVENTS.
@@ -107,8 +106,22 @@ const OUT_DIR = path.join(CR, "..", "validation", "m14", "measurements")
 // PASSING. **⇒ A GUARD THAT CANNOT BE SEEN TO FIRE IS NOT A GUARD.**
 // ═══════════════════════════════════════════════════════════════════════════════════════════════
 
-/** THE REPO ROOT — derived from the corpus root, which is `<repo>/.corpus`, so this holds wherever the instrument is run from. */
-const REPO = path.resolve(CR, "..")
+/**
+ * THE REPO ROOT — the instrument's OWN location, not the corpus's.
+ *
+ * ⇒ MEASURED DEFECT, FIXED 2026-11-29. This used to be `path.resolve(CR, "..")`, on the assumption
+ * the corpus lives at `<repo>/.corpus`. This campaign's corpus is at `BB_CORPUS_ROOT=/…/bb_tests/repositories`,
+ * OUTSIDE the repo, so every source path resolved to `/…/bb_tests/src/ast/…` and the instrument died on
+ * ENOENT — a measurement that cannot run reads exactly like a measurement that found nothing. The
+ * two script levels (`script/m14/<file>.ts`) are the fixed part, so the repo root is derived from them.
+ */
+const REPO = path.resolve((import.meta as any).dirname ?? path.dirname(new URL(import.meta.url).pathname), "../..")
+
+// THE OUTPUT LIVES IN THE REPO, not beside the corpus: this campaign's corpus is outside the repo, and
+// `path.join(CR, "..", "validation", …)` wrote the arm into `/…/bb_tests/validation/…` — a directory that
+// belongs to no repository, where no gate would ever read it. Same defect class as `REPO` above: a path
+// derived from the corpus answers a question about the corpus, not about this checkout.
+const OUT_DIR = path.join(REPO, "validation", "m14", "measurements")
 
 /** THE SOURCES EACH ARM IS PRODUCED FROM. The `direct` arm reads the analyzer directly; the `production` arm reads it THROUGH the shared filter, so the filter is part of its identity too. */
 const ARM_SOURCES: Record<string, string[]> = {
