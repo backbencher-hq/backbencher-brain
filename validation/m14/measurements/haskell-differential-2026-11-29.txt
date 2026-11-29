@@ -1,4 +1,4 @@
 # haskell differential — final after the 2026-11-29 deep-review pass (60 files per corpus)
 # BB_CORPUS_ROOT=/home/ishaq2321/bb_tests/repositories bun run script/m14/differential.ts --lang haskell --sample 60
-[cabal] haskell: files=60 tree-truth=2285 file-level-label-target-covered=2285 (100%) MISSING=0 | analyzer-edges=1567 unexplained=0 (0%) heuristic=0 hash=8ddfc4e0b8239af9
-[hledger] haskell: files=60 tree-truth=8536 file-level-label-target-covered=8536 (100%) MISSING=0 | analyzer-edges=5175 unexplained=0 (0%) heuristic=0 hash=44c8bed6e07501c1
+[cabal] haskell: files=60 tree-truth=2061 file-level-label-target-covered=2061 (100%) MISSING=0 | analyzer-edges=1342 unexplained=0 (0%) heuristic=0 hash=0800c7f88d3a34ff
+[hledger] haskell: files=60 tree-truth=8641 file-level-label-target-covered=8641 (100%) MISSING=0 | analyzer-edges=5257 unexplained=0 (0%) heuristic=0 hash=d1c3ed0e861d118d

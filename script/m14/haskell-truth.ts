@@ -87,7 +87,13 @@ export const HASKELL_TRUTH_LABELS: ReadonlyArray<HaskellTruthLabel> = [
 
 /** Labels for which from === target is a fact about the language rather than an
  *  artefact of the derivation. Empty of effect today (see `push`), stated on purpose. */
-const SELF_TARGET_LABELS: ReadonlySet<string> = new Set(["calls"])
+// LABELS WHERE `from === target` IS A REAL FACT, not a self-edge artifact:
+//   calls    — Haskell self-recursion is a genuine call edge, and the analyzer emits it on purpose.
+//   exports  — a module may export a DECLARATION that shares its own name (`module Step (Step (..))`
+//              in cabal's cabal-validate/src/Step.hs). The pair is (module, declaration), two different
+//              symbols that happen to be spelled alike, so the blanket no-self rule dropped a true row
+//              and the analyzer's edge read as unexplained on the whole-corpus scan.
+const SELF_TARGET_LABELS: ReadonlySet<string> = new Set(["calls", "exports"])
 
 export interface HaskellTruthEdge {
   label: HaskellTruthLabel
@@ -362,7 +368,12 @@ export function deriveHaskellSurfaceEdges(root: Node, symbols: Array<{ name?: st
           if (nm) push("exports", moduleName, nm)
         } else if (e.type === "module_export") {
           const mod = named(e, ["module", "module_id"])
-          if (mod) push("exports", moduleName, moduleNameOf(mod))
+          const m = mod ? moduleNameOf(mod) : ""
+          // `module M (module M, …)` RE-EXPORTS THE DECLARING MODULE — the idiom for "everything defined
+          // here". It is not a dependency on another module, and the analyzer declines it by rule
+          // (15 rows on cabal). A declaration named like its module (`module Step (Step (..))`) is a
+          // DIFFERENT pair and stays an `exports` row.
+          if (m && m !== moduleName) push("exports", moduleName, m)
         }
       }
     }
