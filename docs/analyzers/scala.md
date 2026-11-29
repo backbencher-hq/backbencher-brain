@@ -47,11 +47,11 @@ grammar) and loads through the engine's real `getParser` path.
 | extends | ✅ | `extends_clause` → first type child (type_identifier / generic_type) — v0.26.2 has direct children (no `compound_type` wrapper). ★ 2026-10-21 — **the analyzer now reads THROUGH an `annotated_type`**: `extends AnyRef @MyAnnotation(...)` names the supertype `AnyRef`, and the annotation is a MODIFIER on the type, not the type. MEASURED over the admitted population with the lane's heritage blind-spot probe: 35 `extends_clause` clauses name a REAL supertype only through an `annotated_type` (22 whose only direct named child is one, 13 with two) and EVERY ONE OF THEM PUBLISHED NO EDGE before the fix. Rung R3 — `annotated_type` is already a named node type of the pinned build, so no grammar change is taken. Fixture `validation/m14/fixtures/scala/annotated-supertype.*`; RED PROOF `script/m14/scala-implements-red-proof.ts` (1/5 asserted rows without the change, 5/5 with it) | 1.0 |
 | implements | ✅ | **`self_type` → the type named after the `:`** — Scala's conformance-without-composition (`this: Logging =>` says the declaring trait can only exist as part of something that IS a Logging). Rung R3 (2026-10-21): the construct is already expressible in the wired grammar (`self_type` is a named node type of the pinned build), so NO grammar change is taken. The `extends_clause`'s later positions are **`mixes_in`**, not `implements` (Fleet MIXIN RULING 2026-10-19, option (b)). A self type with no `:` binds a NAME and publishes nothing; a type ARGUMENT is not descended into; a structural type names no target; an X → X row publishes nothing (the information test — the corpus decides it: `transparent trait Pure extends Any: this: Pure =>` names itself). Measured over the admitted population: 1,017 self-type sites in 636 files, 669 of them carrying a required type. Fixture `validation/m14/fixtures/scala/self-type-implements.*`; RED PROOF `script/m14/scala-implements-red-proof.ts` (0 rows without the emission block, 6 with it) | 1.0 |
 | instantiates | ✅ | `instance_expression` (`new Type(...)` — v0.26.2 models constructors as `type_identifier` + `arguments`, NOT a wrapped `call_expression`) and capitalized companion-apply calls (`Point(...)`, `Map(...)`) → Instantiates instead of Calls (Kotlin contract) | 0.7–0.9 |
-| mixes_in | ✅ | **Fleet MIXIN RULING (2026-10-19, Lead) — IMPLEMENTED.** In a supertype list, position 0 is the single supertype and publishes `extends`; **every position ≥ 1 is MIXIN COMPOSITION and publishes `mixes_in`**, the canonical value for `class A with M` (Ruby `include`/`extend`/`prepend`, Dart `with`, Scala `with`). One row per mixin: source = the declaring type, target = the mixin's name, `line_number` = the parent's OWN line (M59 #825), `metadata.isTrait: i > 0` — so the mixin rows are self-describing and a reader never has to re-derive which row was position 0. **It is NOT `implements` conformance**: the `implements` value is ruled NOT-APPLICABLE for scala, and the false-negative-if-conformance-without-composition falsifier lives in `validation/m14/verification/SCALA-CENSUS.md`. FOUR emission sites, one per handler — `handleClass` (`real-scala-analyzer.ts:3601`), `handleObject` (`:3681`), `handleTrait` (`:3742`), `handleEnum` (`:3790`) — and **the object handler is the one place the line is the CLAUSE's opening line rather than the parent's own** (`extendsClause.startPosition.row + 1`), measured on a probe: `object O extends Base\n  with Mixin` publishes `mixes_in O -> Mixin` on the clause's line, not Mixin's. Fixtures `validation/m14/fixtures/scala/mixin-class-with.*`, `mixin-object-enum.*`, `mixin-trait-extends-trait.*`. Measured over the whole admitted population (`validation/m14/measurements/scala-arm-whole-2026-10-23.txt`): **5,742 `mixes_in` edges — 4,556 resolved, 781 ambiguous by declaration, 399 unresolved, 6 external-OK** | 1.0 — explicit structural confidence: the `with` list is a grammar field, so a position ≥ 1 naming a type is a token fact. Written literally (`confidence: 1.0`) rather than left `undefined` for the classifier to default, because downstream filters at ≥ 0.7 read the field directly |
+| mixes_in | ✅ | **Fleet MIXIN RULING (2026-10-19, Lead) — IMPLEMENTED.** In a supertype list, position 0 is the single supertype and publishes `extends`; **every position ≥ 1 is MIXIN COMPOSITION and publishes `mixes_in`**, the canonical value for `class A with M` (Ruby `include`/`extend`/`prepend`, Dart `with`, Scala `with`). One row per mixin: source = the declaring type, target = the mixin's name, `line_number` = the parent's OWN line (M59 #825), `metadata.isTrait: i > 0` — so the mixin rows are self-describing and a reader never has to re-derive which row was position 0. **It is NOT `implements` conformance**: the `implements` value is ruled NOT-APPLICABLE for scala, and the false-negative-if-conformance-without-composition falsifier is MEASURED and recorded in §2.2 and the `implements` row below (the `self_type` census: 1,017 sites in 636 files, 669 carrying a required type — `validation/m14/measurements/scala-construct-census.json`); the `SCALA-CENSUS.md` this sentence used to cite was never committed. FOUR emission sites, one per handler — `handleClass` (`real-scala-analyzer.ts:3601`), `handleObject` (`:3681`), `handleTrait` (`:3742`), `handleEnum` (`:3790`) — and **the object handler is the one place the line is the CLAUSE's opening line rather than the parent's own** (`extendsClause.startPosition.row + 1`), measured on a probe: `object O extends Base\n  with Mixin` publishes `mixes_in O -> Mixin` on the clause's line, not Mixin's. Fixtures `validation/m14/fixtures/scala/mixin-class-with.*`, `mixin-object-enum.*`, `mixin-trait-extends-trait.*`. Measured over the whole admitted population — the numbers ARE the committed instrument's own `types.mixes_in` row (`validation/m14/instruments/scala/incoming-declaration.json`: `{edges 5742, resolved 4556, ambiguous 781, otherUnresolved 399, external 6}`), which is the authoritative transcription; the `scala-arm-whole-2026-10-23.txt` this sentence used to cite was NEVER committed (`git log --all` for it is empty) and a citation to an artifact that does not exist presents a measurement as checkable when it is not | 1.0 — explicit structural confidence: the `with` list is a grammar field, so a position ≥ 1 naming a type is a token fact. Written literally (`confidence: 1.0`) rather than left `undefined` for the classifier to default, because downstream filters at ≥ 0.7 read the field directly |
 | uses | ✅ | two producers, both 0.9: an identifier/field READ in expression position (`relationshipType: "expression_use"`) and an `extension (x: T)` receiver TYPE (`scala_extension_method`, `isExtension: true` — measured over 400 files: scala3's 131 extension blocks hold 648 defs, and this gate published 237 of them before the receiver edge landed). This row read "❌ (not emitted)" until 2026-10-16, and its reason was true of the defect it described, not of the kind: what was removed is the old analyzer leaking PARAMETER NAMES as `uses` targets. Writes are still refused — an assignment LHS (`=` and the compound-assign ops) is a write, not a read, while the RHS of `h.value = h.value + 1` still emits; `_` is refused as a target (`*`/`?` are legal method names and still emit) | 0.9 |
 | imports | ✅ | `import_declaration` → identifier chain + `namespace_selectors` / `namespace_wildcard` / `as_renamed_identifier` → module path + specifiers | — |
-| exports | ✅ | non-private top-level classes/traits/objects/enums/functions | — |
-| overrides | ✅ | `override` modifier + enclosing class supertypes → owner-qualified source, declaring-parent target via companion index (`override-context.ts`, shared with Java/Kotlin); without context → first hierarchy parent (deterministic per-file default) | 0.9 |
+| exports | ✅ | **TWO producers, SIX emission sites.** (a) the FILE SURFACE: non-private top-level classes/traits/objects/enums/functions, from `(file)` with `metadata.isScalaExport`; (b) the Scala 3 `export` CLAUSE: `export a.b.{C, D => Renamed}` / `export a.b.*`, from the declaring type with `metadata.isExportClause` + `exportKind` (`named`/`renamed`/`all_members`). MEASURED on the committed instrument: **57,557 edges, 57,136 resolved (99.3%)**, 246 ambiguous, 174 unresolved, 1 external. Fixtures `validation/m14/fixtures/scala/incoming-scala-export-surface.*`, `exports-surface.*`, `export-clause.*` | 1.0 explicit / 0.65 wildcard |
+| overrides | ✅ | `override` modifier + enclosing class supertypes. **THE TARGET IS THE MEMBER NAME, NOT `Owner.member`** (SDJ-14, 2026-11-29). Source stays `Owner.member`; target is the bare leaf via `localEdgeName` (`override-context.ts:175`) and the declaring ancestor travels in `metadata.declaringType`. Three emission sites (1045, 1084, 1108), all `target: localEdgeName(s.name)`. The declaring parent is found by `findDeclaringAncestor` — a signature-exact in-file walk (tier `exact-in-file`, confidence 1.0) — with a companion-index tier where context exists, else the deterministic first-supertype GUESS (confidence 0.5). **THE SPELLING WAS THE WHOLE OF THE LANE'S ZERO COLUMN**: it published 15,601 edges and resolved 0, because a declaration is keyed by its own name and its container-chain `qualifiedName`, never `DeclaringType.member`. Fixed -> 1,415/1,415 on a 729-file arm. **`resolved` IS NOT ancestor-correctness**: the measured split is **1,110 ancestor-verified (78.4%) / 305 self-bound (21.6%)**, all 888 `exact-in-file` rows being ancestor-verified by construction and the self-bound residue being entirely the guess tiers (external JDK ancestors like `ThreadLocal`/`Thread`/`ClassValue`, inherited `equals`/`hashCode` from `Any`). Per-file only — no project index, so an ancestor in another file reads self-bound; 305 is a CEILING | 1.0 exact / 0.9 companion / 0.5 guess |
 | references | ✅ | imports → source `(script)` sentinel, target = dotted module path. **An import whose module path cannot be resolved publishes no edge** (SDJ-11) — see invariants below | 0.9 |
 | contains | ✅ | owner → owned members via `ownerName` only (top-level declarations never self-contain) | 1.0 |
 | depends | ✅ | imports → References | 0.9 |
@@ -180,7 +180,10 @@ over the (tiny) hierarchy. No O(n²) or per-symbol O(n) scans.
 - Ground truth: `validation/m12/ground-truth/scala.json`
 - Differential: `validation/m12/results/scala-differential.json`
 - Complexity: `validation/m12/results/scala-complexity.json`
-- Corpus sample: `validation/m12/results/scala-corpus-sample.txt`
+- Corpus sample: `validation/m12/results/scala-corpus-errors.json` (the committed per-file parse/error
+  record for the 400-file sample; the `scala-corpus-sample.txt` this line used to cite was NEVER
+  committed — `git log --all -- validation/m12/results/scala-corpus-sample.txt` is empty — so the
+  citation is redirected to the artifact that exists rather than left pointing at nothing)
 - Docs: this file
 
 ## Issue
@@ -212,7 +215,14 @@ Sample: code-bearing `.scala` from `<corpus-root>/scala` (dotty, 18,965
 defect — `ParseResult` carries imports on a separate channel (`types.ts:206-216`)
 and `parallel-indexer` writes them to the `brain_import` TABLE, never to
 `brain_relationship` rows (REVIEW-2026-10-04.md §1). `imports` is judged on that
-channel. `exports` is a relationship-channel type and IS silent — that is the gap.
+channel.
+
+**`exports` in that `silent:` list is a LIMIT OF THIS 200-FILE BASELINE, NOT OF THE LANE**
+(corrected 2026-11-29). `firing-check-v2` samples 200 files drawn from `project/` — dotty build
+definitions — and an export row needs a top-level declaration against which a public surface exists;
+the instrument's whole-population reading is **57,557 `exports` edges, 57,136 resolved (99.3%)**, so
+"silent" here means "silent on this draw". A 200-file stride is not a population, and this page now
+says which of the two a number came from.
 
 ## scala IS among the DERIVATION findings — three of the 104
 
@@ -264,25 +274,64 @@ sources. `compiler/` is 722 and `library/` is 894. A draw that starts in
 | uses | EMITTED | 59,799 | 7,370 | 58,603 | 51,400 (86.0%) | 0.9 | 9 |
 | instantiates | EMITTED | 59,148 | 8,753 | 35,615 | 55,611 (94.0%) | 0.9 | 14 |
 | extends | EMITTED | 21,753 | 7,965 | 18,438 | 19,519 (89.7%) | 1.0 | 0 |
-| overrides | EMITTED | 14,231 | 2,565 | 13,526 | 0 (0.0%) — see below | 0.9 / unset | 0 |
+| overrides | EMITTED | 15,601 (instrument) | — | — | **1,415/1,415 on the 729-file post-fix arm**; the 14,231/0 in this row was the PRE-FIX spelling, see below | 1.0 / 0.9 / 0.5 | 0 |
 | implements | EMITTED | 4,453 | 818 | 4,392 | 4,289 (96.3%) | 1.0 | 0 |
 | imports | GAP (carrier note) | 0 on relationships | 0 | 0 | — | — | — |
-| exports | **GAP** | 0 on relationships | 0 | 0 | — | — | — |
+| exports | EMITTED | 57,557 (instrument) | — | — | 57,136 (99.3%) | 1.0 / 0.65 | 8 |
 
 Total: **852,481 relationship edges, 233,490 symbols, 73,072 distinct symbol
 names.** Off-vocabulary relationship types emitted: **0** — every edge the analyzer
 publishes carries one of the ten production values (`engine.ts:445-466`).
 
-### `overrides` resolves at 0.0% against symbol NAMES, and that is a shape not a defect
+### `overrides` resolved at 0.0% — and THIS SECTION'S OLD READING WAS WRONG (corrected 2026-11-29)
 
-`overrides` targets are **owner-qualified**: `AutoPlugin.requires` (190),
-`Iterator.hasNext` (157), `Foo___.f` (120). The corpus symbol names are BARE
-(`requires`, `hasNext`, `f`), so a name-set lookup returns 0 for every one of the
-14,231. The leaf of each target is a real declaration — the shape is
-`DeclaringParent.member`, which is the shape `override-context.ts` produces
-deliberately. The honest reading is that the number in this column measures "does the
-target equal a published bare name", which is the wrong question for `overrides`; the
-right one is measured separately below.
+**WHAT THIS SAID, AND WHY IT WAS WRONG.** It read: "`overrides` targets are owner-qualified …
+the honest reading is that the number in this column measures 'does the target equal a published
+bare name', which is the wrong question for `overrides`". That is a true sentence about the
+MEASUREMENT and a false conclusion about the ANALYZER: it treated a broken target spelling as a
+measurement artefact. It was neither. The target spelling was the defect, and it was the only
+IMMEDIATE fix available to this lane: a declaration is keyed by its own `name` and by its
+container-chain `qualifiedName` (`Outer.Inner.member`), and **never** by `DeclaringType.member`,
+so no gate — and no production store — could ever answer the old spelling. 15,601 edges, 0
+resolved.
+
+**THE FIX (SDJ-14).** `target: localEdgeName(s.name)` at all three emission sites
+(`real-scala-analyzer.ts:1045`, `:1084`, `:1108`; the SEARCH-side row was already the leaf), with
+the declaring ancestor moved to `metadata.declaringType`. This is the remedy already shipped for
+cpp/perl/groovy (`9dbbbd52a`) and standard on java (33,720/33,720 resolved), python (33,541/33,541)
+and csharp. `grep -n "RelationshipType.Overrides"` returns exactly 3 sites — a fourth appearing
+without that count moving is the regression.
+
+**MEASURED.** cats-effect + gql-sangria, 729 files, same invocation, both sides:
+
+| | overrides edges | resolved |
+| --- | --- | --- |
+| before | 15,601 (whole population) / 1,415 (this arm) | **0** |
+| after (this arm) | 1,415 | **1,415** |
+
+**AND `resolved` IS NOT ANCESTOR-CORRECTNESS — the split is the number that matters.** With the
+target now the bare leaf, the gate binds it against declarations keyed by name, and the overriding
+member is always one of them. A post-pass over the published rows, using the `metadata.declaringType`
+the payload carries, splits them:
+
+| repo | rows | ancestor-verified | self-bound |
+| --- | --- | --- | --- |
+| cats-effect | 1,012 | 762 (75.3%) | 250 (24.7%) |
+| gql-sangria | 403 | 348 (86.4%) | 55 (13.6%) |
+| **combined = the arm** | **1,415** | **1,110 (78.4%)** | **305 (21.6%)** |
+
+By `reasonCode`: **all 888 `exact-in-file` rows are ancestor-verified by construction** (the tier
+matches on the signature), and the self-bound residue is entirely the 527 guess-tier rows (222
+verified, 305 self-bound) — external JDK ancestors and inherited `equals`/`hashCode` a per-file walk
+cannot see a declaration for. **LIMIT, stated not hidden:** per-file only, no project index, so an
+ancestor declared in ANOTHER file reads self-bound — 305 is a CEILING on the true self-bound count.
+Measured by `script/m14/tmp/scala-overrides-split.ts`; artefacts
+`validation/m14/measurements/scala-overrides-split-cats-effect-2026-11-29.txt` and
+`…-gql-sangria-2026-11-29.txt`.
+
+(For contrast: kotlin's split under the SAME remedy is 15.3% ancestor / 84.7% self-bound. Scala is
+the inverse because it has the signature-exact in-file resolver; the remedy's shape is shared, and
+what differs is how much each lane can verify without an index.)
 
 ### R7: 1,221 edges carry a placeholder-LITERAL-shaped endpoint, and the set needs adjudicating
 
@@ -313,31 +362,32 @@ consumers confirm the channel is the real one: `import-resolution.ts:381` select
 `DEFAULT_REL_TYPES` where a traversal reads the union of both. **Verdict on the
 imports carrier: EMITTED, 1.000 per declaration.**
 
-### `exports` — a GAP, and the analyzer already computes the data and then throws it away
+### `exports` — WAS a gap, and the SUPERSESSION is measured (2026-11-29)
 
-Three separate measurements converge:
+**THE ROW ABOVE WAS STALE, AND THE DIRECTION OF THE ERROR MATTERED: it UNDERSTATED the lane.**
+This section used to say `exports` published **0 rows on the relationship channel** and that the
+export surface was "dropped at the persistence boundary". The analyzer publishes it at **six** sites
+and the committed instrument counts **57,557 edges / 57,136 resolved**. Corrected 2026-11-29 against a
+fresh instrument run; the three measurements the old text rested on, re-read:
 
-1. **The construct exists.** `export_declaration` = **277 nodes in 158 files**;
-   the `export` token = 277 in 158. `namespace_selectors` 2,610/1,563,
-   `as_renamed_identifier` 289/184, `arrow_renamed_identifier` 697/446,
-   `namespace_wildcard` 10,974/5,021.
-2. **The analyzer produces an export surface — on a channel nobody persists.**
-   `exports[]` = **47,350 `ExportInfo` in 18,737 files**, 0 empty names, 8
-   placeholder-shaped names. Grepped every writer: **no code path inserts
-   `ExportInfo` anywhere.** `pool-worker.ts:1110` and `engine.ts:1801` only forward
-   it.
-3. **Consumers ask for `exports` as a RELATIONSHIP.** `graph-engine.ts:45` lists it
-   in `DEFAULT_REL_TYPES`; `parallel-indexer.ts:3451` and `:3463` carry a
-   dedicated defensive filter `if (relType === "exports")`; and
-   `import-resolution.ts:404` selects
-   `brain_relationship ... WHERE relationship_type = 'exports' AND target_external IS NOT NULL`
-   to build the export surface. That query returns **nothing** for a Scala project,
-   because 0 rows of that type are ever written.
+1. **The construct exists** — unchanged and still true: `export_declaration` = **277 nodes in 158
+   files**; `namespace_selectors` 2,610/1,563, `as_renamed_identifier` 289/184,
+   `arrow_renamed_identifier` 697/446, `namespace_wildcard` 10,974/5,021.
+2. **The export surface IS published as RELATIONSHIPS, from six emission sites**
+   (`real-scala-analyzer.ts:1328`, `:1599`, `:1619`, `:2780`, `:4114`, `:4139`). The old text's
+   claim that "no code path inserts `ExportInfo` anywhere" was true of the **`exports[]` CHANNEL**
+   (`ExportInfo`) and false of the **RELATIONSHIP channel** — the two were conflated, and the
+   relationship channel is the one `graph-engine.ts:45` and `import-resolution.ts:404` read. That is
+   the exact class of error this page exists to avoid: a carrier absent and a label absent are
+   different facts, and only one of them was measured.
+3. **The fixture proves both producers.** `incoming-scala-export-surface.expectation.json` pins the
+   clause half (`meta.isExportClause`, `exportKind` named/renamed/all_members) and the file half
+   (`metadata.isScalaExport`, `exportKind` type/interface/…), and it is green.
 
-So Scala HAS the construct (277 measured declarations), the analyzer reads it well
-enough to name 47,350 exports, and the export surface is dropped at the persistence
-boundary. That is a GAP, and it is the same shape as the 15-of-20-lanes `exports`
-finding in REVIEW-2026-10-04.md §4.
+**What remains true and is NOT a gap:** the `exports[]` / `ExportInfo` channel is still not persisted
+by any writer — but nothing reads it either (both consumers read the relationship channel), so that
+is a dead arm of the payload, not a missing capability. Recorded here rather than deleted, because a
+future reader who greps for `ExportInfo` will find the same absence and should find this note with it.
 
 ## Two MEASURED dead branches in the main walk
 
