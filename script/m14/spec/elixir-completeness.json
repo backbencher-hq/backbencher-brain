@@ -253,21 +253,93 @@
         "status": "RULED",
         "question": "After EX-D25/EX-D26, what does 'every relationship is covered' mean, measured how, and what does the instrument itself get wrong?",
         "resolution": "RULED (2026-09-29): two claims, each with its own instrument, both run per corpus on a fixed 60-file sample. CLAIM 1 (line contract, M60): 0 line-less edges and every `contains` edge's line equals the member's own declaration line, checked EXACTLY per label (a call names its callee's line, a directive names the target node's line, an `instantiates` names the struct/exception's first argument) \u2014 no window, after the \u00b12-line heuristic of the earlier deep audit was replaced. CLAIM 2 (per-site identity): every naming construct in the file produced the edge it names \u2014 use/import/alias/require, %Mod{}, raise/reraise, struct/struct!, @behaviour, @derive, defimpl, Mod.fun(). Measured 2026-09-29 over 360 files of six corpora: 2,290/2,290 (100.00%), with the DECLARED silences counted and reported rather than assumed \u2014 1,466 struct literals in pattern position (EX-D5/X2), 57 naming constructs inside a declaration attribute value (EX-D25) and self-directives (ELXD8). The instrument's own defects are part of the record, because an audit that cannot name a rule reports its own ignorance as analyzer loss: (1) it did not implement the pattern rule and reported 167 phantom missing `instantiates` in a 60-file slice, every one a def-head pattern; (2) its def-head half then compared web-tree-sitter node wrappers by IDENTITY (`.parent` returns a fresh wrapper per access), so the walk ran past the def into its do_block and returned false \u2014 43 more phantoms; (3) its `=` rule returned its answer either way, so a default-bound struct in a signature (`insert_all(query = %Ecto.Query{}, _counter)`) looked like code; (4) it collected module spans from a direct `alias` child of the defmodule call when the name sits in its `arguments`, so the ELXD8 self-alias check could never fire. All four are fixed in the instrument, and CLAIM 2 stands at 100% only after they were \u2014 a number produced by a broken falsifier is not evidence. NOT claimed: that the six corpora are the whole of Elixir; that a name is extractable where the grammar yields none (the 21 `Unknown` placeholders over 1,586 files are all genuinely dynamic \u2014 `defmacro unquote(verb)(\u2026)` names nothing static); that F5's per-file `catch { continue }` is safe (R4); or that the residual list R1-R7/R30 is closed."
+      },
+      {
+        "id": "EX-D28",
+        "node_type": "defstruct",
+        "status": "FIXED",
+        "question": "Is a struct a SECOND entity beside its module?",
+        "resolution": "FIXED (E1, 2026-11-29): NO. A struct IS its module \u2014 `defstruct` publishes no second symbol, the module carries `metadata.hasStruct`/`metadata.isException`, and the fields stay `Property` symbols it owns. MEASURED before: 303 names published twice as module+struct over 1,363 files, which is why `%ArgumentError{}` (362 rows) and `%Duration{}` (112) could never resolve; `instantiates` read 1,567 ambiguous of 1,834 (85%). After: 0 duplicate names, instantiates 1,625 resolved of 1,834 (88.6%)."
+      },
+      {
+        "id": "EX-D29",
+        "node_type": "defimpl",
+        "status": "FIXED",
+        "question": "What is a `defimpl`'s NAME?",
+        "resolution": "FIXED (E2, 2026-11-29): `Protocol.Type`, the module the runtime really creates \u2014 not the type. MEASURED before: 175 defimpl symbols, 81 of them duplicating a module/class name, `Date` published four times. The `implements` edge still names the PAIR with the type as its source (Tuple -> Sized), and `metadata.forType`/`metadata.protocol` keep both halves."
+      },
+      {
+        "id": "EX-D30",
+        "node_type": "call",
+        "status": "FIXED",
+        "question": "Is a function's identity its name, or its name AND arity?",
+        "resolution": "FIXED (E3/E4, 2026-11-29): `Owner.name/arity` on both sides \u2014 the declaration publishes it as `qualifiedName` and a qualified call's target is spelled the same way (`Enum.map/2`). Elixir dispatches on name+arity; the bare-name identity counted every overload as several declarations of one name. MEASURED: 855 of 15,316 qualified names declared more than once (`Path.join` 2, `Enum.reduce` 2, `Process.get` 2, `Kernel.raise` 2) = 6,915 of 9,250 ambiguous call rows. A call whose arity is not syntactically present (a pipe-fed or dynamic callee) keeps the bare name and stays unresolved rather than guessing an arity."
+      },
+      {
+        "id": "EX-D31",
+        "node_type": "call",
+        "status": "FIXED",
+        "question": "Does a default argument create a second callable?",
+        "resolution": "FIXED (E3b, 2026-11-29): YES, the compiler does \u2014 so the lower arities are published as their own symbols (`metadata.generatedByDefaultArg`, `generatedFromArity`, `heads: 0`) and `contains`/`exports` SKIP them, because those surfaces are about the DECLARATION and a member is declared once. MEASURED: 735 default-argument heads in the admitted corpus."
+      },
+      {
+        "id": "EX-D32",
+        "node_type": "call",
+        "status": "FIXED",
+        "question": "When a target names the Elixir standard library, what does the lane OWE the reader?",
+        "resolution": "FIXED (E5, 2026-11-29): a CITATION, not a resolution. `languageNamespace: [<module path>, \"elixir\"]` with `strict-absent`, keyed on the TARGET'S OWN SPELLING (never its leaf), over a closed list of 400 modules measured from the language's own sources through this analyzer's parse \u2014 a text grep cannot tell a `@doc` example (`defmodule Adder`) from a declaration. MEASURED: 13,132 non-resolved call rows named a stdlib module; 4,887 of them outside `elixir/`. A project that declares the same module keeps its own answer (strict-absent)."
+      },
+      {
+        "id": "EX-D33",
+        "node_type": "call",
+        "status": "FIXED",
+        "question": "And when the target is an Erlang module (`:lists`, `:crypto`, `:gen_server`)?",
+        "resolution": "FIXED (E6, 2026-11-29): the same citation shape with `\"erlang\"`, over 110 OTP/ERTS modules plus Elixir's own Erlang-compiled ones (`:elixir_module` \u2026). The root is spelled WITHOUT the leading `:`, because that colon is a syntax marker and `namespaceMatchOf` splits on it \u2014 with the colon the claim matched ZERO of its 3,236 rows (measured). MEASURED EXCLUSIONS, each written down: `:telemetry` (43 rows), `:ranch`, `:json`, `:absinthe_parser`, `:sample`, `:module_does_not_exist`, `:git_rebar`, `:rebar_dep` are hex packages or project code and are deliberately ABSENT \u2014 a claim would be FALSE for them, so they stay honest gaps. The list was built from the corpus's own 118 distinct non-resolved `:atom` roots, not from memory."
+      },
+      {
+        "id": "EX-D34",
+        "node_type": "call",
+        "status": "FIXED",
+        "question": "A struct-field READ (`u.status`) \u2014 can it name the field it reads?",
+        "resolution": "FIXED (E7/E8, 2026-11-29): YES, when the owner is PROVED, and only then. Field symbols publish `qualifiedName = Owner.field`; a read cites `Owner.field` on one of two proofs, recorded in `metadata.memberOwnerEvidence`: `struct-pattern` (this very definition bound the receiver to that struct \u2014 `%User{} = u`, alias-resolved in the frame where the binding happens) or `file-struct` (this file declares the leaf on exactly ONE struct). A receiver whose type is merely likely keeps the bare leaf and stays the ambiguous/unresolved row it is. MEASURED, TWICE WRONG BEFORE IT WAS RIGHT: with `metadata.owner` set, the gate's owner channel is authoritative and its pool holds `class/interface/trait/enum` only \u2014 an Elixir MODULE is not one, so 455 of 458 owner rows came back `declined: ownerAbsent` and were held NULL by design. The working spelling is the qualified target with the proof under `memberOwner`, which resolves through the qualified-name alias key (the same channel `json` uses). uses resolved 599 -> 1,247."
+      },
+      {
+        "id": "EX-D35",
+        "node_type": "call",
+        "status": "FIXED",
+        "question": "Is `renders` really ABSENT from this language?",
+        "resolution": "NO \u2014 the exclusion was wrong about its own evidence, so it is IMPLEMENTED (E9, 2026-11-29). The corpus carries 164 `.eex` templates and Phoenix/Mix consume them. The rule: a template-consuming API (`EEx.eval_file`, `Mix.Generator.create_file|copy_file`, `render/2`) with a LITERAL path is confirmed ON DISK and published with an `importProjectFile` claim, so the arbiter can check it and can never refute it. Refused and counted (`renderUnconfirmed`): an interpolated path, an API outside the set, a path that exists nowhere. MEASURED ON THIS CORPUS: 15 `render(conn, \"\u2026\")` sites, 0 of them naming a template file (the framework's own tests render inline strings), 34 template-API sites, 0 literal-confirmable. So the label reads 0 here for a MEASURED reason, and the mechanism is pinned by a fixture with two confirmed rows and three refusals."
+      },
+      {
+        "id": "EX-D36",
+        "node_type": "call",
+        "status": "FIXED",
+        "question": "And `part_of` \u2014 does Elixir have a file-inclusion relationship?",
+        "resolution": "YES, and the old ruling measured the wrong instrument (0 include tokens \u2014 a token grep cannot see a CALL). IMPLEMENTED (E11, 2026-11-29): `Code.require_file|compile_file|eval_file` with a LITERAL path is the QUOTED INCLUDE the fleet publishes as `part_of` (c/cpp/css rule: a quoted include of the project's own file is `part_of`, an angle include stays `imports`); the `require`/`import` DIRECTIVES keep their `imports` rows. MEASURED: 252 literal-path sites; 247 rows published, 247 verified by the file claim, 0 unresolved, extFAIL 0."
+      },
+      {
+        "id": "EX-D37",
+        "node_type": "unary_operator",
+        "status": "RULED",
+        "question": "`decorates` \u2014 do module attributes decorate their declarations?",
+        "resolution": "RULED, with JAVA's falsifier (annotation on a declaration), because the earlier ruling rested on RUST's (an applied callable \u2014 `@derive`'s arguments contain 0 calls, which proves nothing about the shape). MEASURED (E10, 2026-11-29): the SHAPE is everywhere \u2014 **3,128 attributes sit directly above a declaration** (`@spec` 1,771, `@doc` 562, `@impl` 297, `@deprecated` 173, `@enforce_keys` 57, `@compile` 34, `@derive` 24 \u2026) \u2014 and the falsifier is about the TARGET: their values are DATA (`expr` 1,948, `boolean` 710, `string` 184, `none` 113, `list` 71, `tuple` 60, `alias` 35, `number` 6, `struct` 1) and NO attribute NAME is a declared symbol, so there is nothing an edge could name. The 35 alias-valued attributes are `@derive`/`@behaviour` contracts, already published as `implements` with their own reason codes. Cause: `no-addressable-target`. The falsifier that would overturn this: one attribute whose name is a declared entity \u2014 0 of 3,128 today."
       }
     ]
   },
   "coverage": {
     "implemented": [
       "calls",
-      "uses",
       "contains",
-      "imports",
-      "references",
       "exports",
       "implements",
-      "overrides",
+      "imports",
       "instantiates",
-      "mixes_in"
+      "mixes_in",
+      "overrides",
+      "part_of",
+      "references",
+      "renders",
+      "uses"
     ],
     "excluded": [
       {
@@ -278,8 +350,8 @@
       },
       {
         "label": "decorates",
-        "evidence": "ontological",
-        "from": "ELX-M14 (2026-10-24) \u2014 ONTOLOGICAL, java's class and NOT rust's, and the falsifier measurement is the deciding half (Form 16 checked in BOTH directions). The rust/nim 'decorates = applied callable' falsifier does NOT fire in Elixir: measured over the whole admitted population (parsed=1368/1368 admitted=1368 exts=ex,exs index=no) by validation/m14/elixir/elixir-extended-types-census.ts, the module-attribute application surface is @derive 28 sites / 9 files whose argument shapes close EXACTLY \u2014 0 call \u00b7 2 alias \u00b7 19 tuple \u00b7 7 list \u00b7 0 other \u2014 so NO attribute argument is an applied callable (java's JLS-9.7.1 constant-expression class, measured the same way: 0 calls, 0 lambdas). Every @derive argument names a PROTOCOL (Inspect 15, JSON.Encoder, Phoenix.Param, Derivable, WithAny \u2014 15 of the 28; the rest are :a/:b opt keys), 0 of the 28 name a declared defmacro, and the deriving is done by Protocol.__derive__/3 at RUNTIME EXPANSION (elixir's own runtime source: lib/elixir/lib/protocol.ex:439, the defmacro derive/3 hook), not by a syntactically applied callable. @before_compile 15 sites; 0 of its targets (GenServer, Protocol, Phoenix.*, ExUnit.Callbacks) declare __before_compile__ anywhere in the corpus. The R1 grammar half is measured too: 0 of the served build's 45 distinct named types carries a decor/derive stem (validation/m14/measurements/elixir-grammar-nodes.json, served digest ed99093c548c12d4\u2026 read from the resolver's own choice per \u00a76, = tree-sitter-elixir@0.3.5 the NEWEST published build, so R1 is closed with nothing newer to move to). The java precedent transfers because its falsifier was measured HERE and did not fire; the rust one was measured HERE and did not fire either.",
+        "evidence": "no-addressable-target",
+        "from": "E10 measured census (validation/m14/fixtures/... census script): 3,128 module attributes sit DIRECTLY above a declaration; their values are data (expr 1,948 / boolean 710 / string 184 / none 113 / list 71 / tuple 60 / alias 35 / number 6 / struct 1) and no attribute name is a declared symbol, so no edge target exists. The 35 alias-valued ones are @derive/@behaviour contracts, already published as implements.",
         "quote": "0 of 28 @derive argument sites is a call form and 0 names a declared macro \u2014 the applied-callable falsifier does not fire in Elixir",
         "count": {
           "attributeDeriveSites": 28,
@@ -288,33 +360,6 @@
         },
         "population": "parsed=1368/1368 admitted=1368 exts=ex,exs index=no",
         "falsifier": "an @derive/@before_compile argument that is a call or names a locally declared defmacro (measured 0/28 and 0/15); the counted construct is validation/m14/measurements/elixir-extended-types-census.json decorates.*",
-        "artifact": "validation/m14/measurements/elixir-extended-types-census.json"
-      },
-      {
-        "label": "renders",
-        "evidence": "grammar-absence",
-        "from": "ELX-M14 (2026-10-24) \u2014 GRAMMAR-ABSENCE measured on the served build's own inventory (validation/m14/measurements/elixir-grammar-nodes.json, served digest ed99093c548c12d4\u2026 = tree-sitter-elixir@0.3.5, the newest published): 0 of the 45 distinct named types is a render/component production, and the sigil census over the whole admitted population (parsed=1368/1368 admitted=1368 exts=ex,exs index=no) finds 0 ~H/~L/~e template sigils and 0 component-tag names inside sigil content \u2014 .ex files carry no component DSL. THE ONTOLOGICAL FACT IS PUBLISHED BESIDE THE RULING, groovy's .gsp precedent: 164 git-tracked .eex template files exist in the corpus (phoenix 161 \u00b7 elixir 3) and 0 .heex, and the ONE TABLE (script/m14/language-extensions.ts) routes no eex/heex spelling to this lane \u2014 a construct expressible in files NOT routed here is an honest disclosure, not a blind spot, and adopting it would be routing work, not analyzer work. R2 would have to INVENT a component DSL the language does not have in .ex files.",
-        "quote": "0 of the served grammar's 45 distinct named types is a render production; 0 template sigils in .ex; 164 unrouted .eex files disclosed beside the ruling",
-        "count": {
-          "eexSigilsInEx": 0,
-          "eexTemplateFilesNotRouted": 164,
-          "heexTemplateFilesNotRouted": 0
-        },
-        "population": "parsed=1368/1368 admitted=1368 exts=ex,exs index=no",
-        "falsifier": "a ~H/~L/~e sigil or a component-tag name inside any .ex file of the population (measured 0), or an eex/heex spelling appearing in the ONE table's elixir row",
-        "artifact": "validation/m14/measurements/elixir-extended-types-census.json"
-      },
-      {
-        "label": "part_of",
-        "evidence": "grammar-absence",
-        "from": "ELX-M14 (2026-10-24) \u2014 GRAMMAR-ABSENCE, measured against the fleet's UNANIMOUS implemented set: every implemented part_of is a TEXTUAL FILE-INCLUSION DIRECTIVE (cpp #include \u00b7 fsharp #load \u00b7 php include/require \u00b7 erlang -include \u00b7 nim include \u00b7 typescript /// <reference path>), and Elixir has none \u2014 0 of the served build's 45 distinct named types carries an include/part stem (validation/m14/measurements/elixir-grammar-nodes.json, served digest ed99093c548c12d4\u2026), and the whole-population census (parsed=1368/1368 admitted=1368 exts=ex,exs index=no) counts 0 include-tokens. The near miss is Code.eval_file at 6 sites / 4 files \u2014 a RUNTIME function call that evaluates a file's code at execution time, not a compile-time inclusion directive: it creates a NEW binding scope per eval, the opposite of the contract's 'a part shares the library's single scope, imports nothing'. The rust mod precedent (L-2026-10-21-06) applies the same way: module composition is ownership, not textual part-of. R2 would have to INVENT syntax the language does not have.",
-        "quote": "0 include-tokens in the whole population; Code.eval_file (6 sites) is a runtime call, and the fleet's implemented part_of set is unanimously textual-inclusion directives",
-        "count": {
-          "includeTokens": 0,
-          "codeEvalFile": 6
-        },
-        "population": "parsed=1368/1368 admitted=1368 exts=ex,exs index=no",
-        "falsifier": "a file-inclusion directive spelling in the population (measured 0 include-tokens); Code.eval_file is the counted near miss and is runtime evaluation",
         "artifact": "validation/m14/measurements/elixir-extended-types-census.json"
       }
     ],
