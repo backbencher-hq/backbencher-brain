@@ -1120,6 +1120,119 @@ export class RealSwiftAnalyzer implements ASTEngine.LanguageAnalyzer {
   // Declaration handlers
   // ==========================================================================
 
+  /**
+   * TYPE PARAMETER SYMBOLS — a generic parameter IS a declaration, and this analyzer published none.
+   *
+   * THE DEFECT, MEASURED. `grep -c isTypeParameter real-swift-analyzer.ts` returned **0**: the analyzer
+   * reads `type_parameters` (for `hasGenerics`) but a parameter like `Element`, `T`, `K`, `V` existed
+   * only as TEXT. So every `references`/`uses`/`calls` edge naming one pointed at a declaration the
+   * store does not hold and CANNOT resolve — a closed, provable gap, not a coverage question.
+   *
+   * THE PRECEDENT AND ITS MEASUREMENT: java's `emitJavaTypeParameterSymbols`
+   * (real-java-analyzer.ts:6885) records 1,588 `references` rows naming a declaration that existed
+   * nowhere (V 815 / K 773); scala did the identical fix on 2026-11-29 and moved 3,963 of a predicted
+   * 4,019 rows (98.6%), its fixture count 84 -> 85 with NO existing fixture moving.
+   *
+   * WHY THIS IS THE SAFEST KIND OF CHANGE: it is PURELY ADDITIVE — symbols this lane does not publish
+   * today, no target spelling changes, no resolution displaced. It cannot make the resolution rate
+   * worse; it can only give previously-unresolvable rows a declaration to bind to.
+   *
+   * THE GRAMMAR WAS PROBED, NOT ASSUMED (this is exactly how scala earned its win — its
+   * `type_parameters` is a FLAT list with bounds as SIBLING nodes, so a naive reader published
+   * `AnyRef`/`Null`/`Ordering` as parameters). Swift's shape, measured through the pinned wasm:
+   *
+   *     type_parameters
+   *       type_parameter
+   *         type_identifier   "T"          <- THE VARIABLE, always the first named child
+   *         user_type         "Equatable"  <- an OPTIONAL BOUND, a CHILD of the parameter
+   *       type_parameter
+   *         type_identifier   "K"
+   *
+   * and a `where` clause is a SEPARATE `type_constraints` sibling of `type_parameters`, never inside
+   * it (`struct Where<T> where T: Hashable` → `type_constraints > type_constraint`). So the bound is
+   * INSIDE the parameter and the where-clause is OUTSIDE the whole node — the reader below takes only
+   * the `type_identifier` child of each `type_parameter` and never walks the bound, which is what
+   * keeps `Equatable` and `Hashable` from being published as parameters.
+   *
+   * `some`/`any` ARE NOT PARAMETERS and cannot reach here: they parse as `opaque_type`, a different
+   * node entirely (probe-verified: `var v: some View` produces `opaque_type > user_type`).
+   *
+   * THE NAME STAYS BARE (`Element`, never `Array<Element>.Element`) because the edges already spell
+   * the leaf — java's comment records that a qualified symbol leaves them unresolved again.
+   */
+  private emitSwiftTypeParameterSymbols(
+    declNode: Node,
+    ownerSymbol: ASTEngine.UniversalSymbol,
+    declaredOn: string,
+    symbols: ASTEngine.UniversalSymbol[],
+  ): void {
+    const typeParamsNode = this.findChildByType(declNode, "type_parameters")
+    if (!typeParamsNode) return
+    for (let i = 0; i < typeParamsNode.namedChildCount; i++) {
+      const tp = typeParamsNode.namedChild(i)
+      if (!tp || tp.type !== "type_parameter") continue
+      // THE VARIABLE IS THE FIRST `type_identifier` CHILD — AND THAT MUST BE A DIRECT CHILD.
+      //
+      // MEASURED, and this is the exact trap scala warned about. `findChildByType` DESCENDS, so on
+      // `type_parameter > type_identifier "T"` + sibling `user_type > type_identifier "Equatable"`
+      // a descending lookup can return the BOUND when it runs first — the fixture caught it by
+      // publishing `Equatable:type`. The variable is the FIRST *DIRECT* named child and is typed
+      // `type_identifier`; the bound is a `user_type` direct child. Iterating DIRECT children is what
+      // makes the two impossible to confuse.
+      //
+      // ★ AND `childForFieldName("name")` MUST NOT BE CONSULTED FIRST — MEASURED, and this is the bug
+      // the fixture caught by publishing `Equatable:type`. The field exists and it is NOT the
+      // variable: on `struct Bounded<T: Equatable>` the pinned wasm answers
+      //
+      //     childForFieldName("name") -> "Equatable" [user_type]   (the BOUND)
+      //     direct child[0] type_identifier "T"                    (the VARIABLE)
+      //     direct child[1] user_type "Equatable"                  (the BOUND)
+      //
+      // so an `if (!nameNode)` fallback NEVER REACHES the direct-child walk: the field is truthy and
+      // it is the wrong node. Java's reader (`real-java-analyzer.ts:6901`) can prefer the field safely
+      // because java's `type_parameter` has no NAME FIELD ON THE BOUND; Swift's does, and that is
+      // exactly the per-grammar difference that makes a copied reader wrong. The direct-child walk is
+      // now the ONLY rule, and the bound is read separately below as metadata, where it belongs.
+      let nameNode: Node | null = null
+      for (let c = 0; c < tp.namedChildCount; c++) {
+        const ch = tp.namedChild(c)
+        if (ch && ch.type === "type_identifier") { nameNode = ch; break }
+      }
+      if (!nameNode) continue
+      const tpName = this.stripNameQuoting(nameNode.text)
+      if (!tpName) continue
+      // A bound, if written, is the parameter's `user_type`/`type_identifier` sibling — carried as
+      // metadata so a reader can see WHICH constraint narrowed the variable. Never a symbol.
+      const bound = this.findChildByType(tp, "user_type") ?? null
+      symbols.push({
+        name: tpName,
+        kind: ASTEngine.SymbolKind.Type,
+        // The VARIABLE's OWN line, so this symbol and the `contains` edge naming it cannot disagree
+        // (M59 #825 applied to position). Built the same way createSymbol builds a range, because
+        // this lane has no shared nodeToRange helper.
+        range: {
+          startLine: nameNode.startPosition.row + 1,
+          startColumn: nameNode.startPosition.column + 1,
+          endLine: nameNode.endPosition.row + 1,
+          endColumn: nameNode.endPosition.column + 1,
+          startIndex: nameNode.startIndex,
+          endIndex: nameNode.endIndex,
+        },
+        parentId: ownerSymbol.id,
+        ownerName: ownerSymbol.name,
+        parent: ownerSymbol.name,
+        ownerKind: ownerSymbol.kind,
+        metadata: {
+          nodeType: "type_parameter",
+          isTypeParameter: true,
+          declaredOn,
+          declarationOrder: i,
+          ...(bound ? { bound: String(bound.text ?? "").trim() } : {}),
+        },
+      } as ASTEngine.UniversalSymbol)
+    }
+  }
+
   private handleProtocol(
     node: Node,
     symbols: ASTEngine.UniversalSymbol[],
@@ -1140,6 +1253,9 @@ export class RealSwiftAnalyzer implements ASTEngine.LanguageAnalyzer {
     if (meta.hasGenerics) patternsObj["Generics"] = true
     const vis = this.getVisibility(node)
     const symbol = this.createSymbol(nameNode.text, ASTEngine.SymbolKind.Interface, nameNode, parent, symbols, meta, vis, this.getDeclaredVisibility(node), localScope)
+    // A protocol is generic too (`protocol Container<Element>` / `protocol P<T>`), so its parameters
+    // are declarations by the same rule — the separate path must not be the blind spot.
+    this.emitSwiftTypeParameterSymbols(node, symbol, nameNode.text, symbols)
 
     // Protocol inheritance IS materialized as extends edges (family
     // contract, probe-verified 2026-09: csharp `interface IX : IA` ->
@@ -1249,6 +1365,12 @@ export class RealSwiftAnalyzer implements ASTEngine.LanguageAnalyzer {
     }
 
     const symbol = this.createSymbol(rawName, kind, nameNode, parent, symbols, meta, vis, this.getDeclaredVisibility(node), localScope)
+
+    // TYPE PARAMETER SYMBOLS (see emitSwiftTypeParameterSymbols). Purely additive: a generic parameter
+    // is a DECLARATION, and without it every `references`/`uses` edge naming `Element`/`T`/`K`/`V`
+    // names a declaration the store does not hold. Java measured 1,588 such rows; scala moved 3,963 of
+    // a predicted 4,019. Locals are skipped for the same reason they are not symbols at all.
+    this.emitSwiftTypeParameterSymbols(node, symbol, rawName, symbols)
 
     const baseSites = this.extractBaseSites(node)
     const bases = baseSites.map((b) => b.name)
@@ -1506,6 +1628,14 @@ export class RealSwiftAnalyzer implements ASTEngine.LanguageAnalyzer {
     if (funcAttrs.length > 0) meta.annotations = funcAttrs
 
     const symbol = this.createSymbol(opName ?? nameNode!.text, kind, opName ? node : nameNode!, parent, symbols, meta, vis, this.getDeclaredVisibility(node), localScope)
+    // TYPE PARAMETER SYMBOLS — THE FUNCTION PATH, which is the one a class-only reader misses.
+    //
+    // A function is a declaration too, so `func identity<U>(_ x: U) -> U` declares `U` exactly as
+    // `struct Box<T>` declares `T`. Java has the identical pair of call sites (`real-java-analyzer.ts`
+    // :1667 for functions/methods beside the type path) because the omission is easy to make on either
+    // side. Here the free-function case is not hypothetical: it is the shape the fixture caught as an
+    // expected-but-absent symbol after the type paths were already wired.
+    this.emitSwiftTypeParameterSymbols(node, symbol, opName ?? nameNode!.text, symbols)
     // Keep the name's start for navigation and the full body for stored caller ownership.
     symbol.range = {
       ...symbol.range,

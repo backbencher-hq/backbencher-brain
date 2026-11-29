@@ -1,0 +1,69 @@
+{
+  "fixtureId": "swift/type-parameters",
+  "language": "swift",
+  "authoredBeforeAnalyzerRun": true,
+  "rationale": "TYPE PARAMETER SYMBOLS \u2014 a generic parameter IS a declaration, and this analyzer published NONE (`grep -c isTypeParameter` returned 0), so every `references`/`uses`/`calls` edge naming `Element`/`T`/`K`/`V` pointed at a declaration the store does not hold and cannot resolve. Java's emitJavaTypeParameterSymbols records the same defect and its measurement (1,588 references rows naming a declaration that existed nowhere, V 815 / K 773); scala did this identical fix on 2026-11-29 and moved 3,963 of a predicted 4,019 rows (98.6%), its fixture count 84 -> 85 with NO existing fixture moving. The change is PURELY ADDITIVE: symbols this lane does not publish today, no target spelling changes, no resolution displaced \u2014 it cannot make the resolution rate worse. THE GRAMMAR WAS PROBED FIRST because scala's win came from doing that: Swift nests the BOUND INSIDE the type_parameter (`type_parameter > type_identifier \"T\"` plus a sibling `user_type \"Equatable\"`), while a WHERE clause is a SEPARATE `type_constraints` sibling of the whole `type_parameters` node. A naive named-children reader would publish Equatable and Hashable as parameters; the reader takes only the first type_identifier of each type_parameter. The name stays BARE (java's rule: the edges already spell the leaf, so a qualified symbol leaves them unresolved again).",
+  "expectSymbols": [
+    {
+      "name": "T",
+      "kind": "type",
+      "note": "shape 1 \u2014 bare parameter on a struct"
+    },
+    {
+      "name": "T",
+      "kind": "type",
+      "note": "shape 2 \u2014 parameter WITH a bound; the bound is a sibling inside the parameter, not a symbol"
+    },
+    {
+      "name": "K",
+      "kind": "type",
+      "note": "shape 3 \u2014 first of two parameters"
+    },
+    {
+      "name": "V",
+      "kind": "type",
+      "note": "shape 3 \u2014 second of two; the multi-parameter case must publish BOTH"
+    },
+    {
+      "name": "T",
+      "kind": "type",
+      "note": "shape 4 \u2014 where-clause constraint; Hashable lives in a `type_constraints` SIBLING and must not be published"
+    },
+    {
+      "name": "U",
+      "kind": "type",
+      "note": "shape 5 \u2014 GENERIC FREE FUNCTION: a function is a declaration too, so its parameter is one. This shape has no type container to hang the symbol on and is the one a class-only reader misses."
+    },
+    {
+      "name": "Element",
+      "kind": "type",
+      "note": "shape 6 \u2014 GENERIC PROTOCOL. Protocols take a separate code path (handleProtocol), so this row pins that the path is not a blind spot."
+    }
+  ],
+  "forbidSymbols": [
+    {
+      "name": "Equatable",
+      "note": "THE BOUND IS NOT A PARAMETER. This is scala's exact trap in the other direction: its flat type_parameters list made a naive reader publish AnyRef/Null/Ordering as parameters. Swift nests the bound inside the type_parameter, so a reader walking named children would publish it. Measured shape: `type_parameter > type_identifier \"T\"` + `user_type > type_identifier \"Equatable\"`."
+    },
+    {
+      "name": "Hashable",
+      "note": "THE WHERE-CLAUSE CONSTRAINT IS NOT A PARAMETER, and it is not even inside `type_parameters` \u2014 it is a `type_constraints` SIBLING. A reader that walked the declaration node broadly would reach it."
+    },
+    {
+      "name": "View",
+      "note": "`some View` is an `opaque_type`, a different node entirely \u2014 probe-verified (`property_declaration > type_annotation > opaque_type > user_type`). It must never be published as a type parameter."
+    },
+    {
+      "name": "Int",
+      "note": "the where-clause's `Element == Int` operand: a CONCRETE type in a constraint, not a parameter"
+    },
+    {
+      "name": "T.Element",
+      "note": "THE QUALIFIED SPELLING IS FORBIDDEN. Java's rule: the edges already spell the bare leaf, so a qualified symbol leaves exactly the rows this change exists to fix unresolved again. An associated-type reference is not a type parameter either."
+    },
+    {
+      "name": "some Element",
+      "note": "a compound/opaque spelling is not a parameter name"
+    }
+  ]
+}
