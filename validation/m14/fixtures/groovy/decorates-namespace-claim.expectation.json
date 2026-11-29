@@ -1,0 +1,87 @@
+{
+  "fixtureId": "groovy/decorates-namespace-claim",
+  "language": "groovy",
+  "authoredBeforeAnalyzerRun": true,
+  "rationale": "PINS the `decorates` external citation in BOTH DIRECTIONS, because a claim that can only fire is decoration and a claim that fires on project code is a fabrication. THE MEASUREMENT THAT MOTIVATED IT: over the whole admitted population (8,078 files, 17,915 `decorates` edges, 258 distinct targets) 14,001 edges — 78.2% — name an annotation that NO file in the corpus declares, while 3,914 (21.8%) name one the corpus DOES declare. Census: validation/m14/measurements/groovy-decorates-cause-2026-11-29.txt. The analyzer emitted no claim of any kind before this (languageNamespace/isExternalTarget/isStdlib/externalTarget all occurred ZERO times in src/ast/real-groovy-analyzer.ts), so the 78.2% landed on the unresolved wall. THE MECHANISM IS THE ARBITER'S `namespace` CLAIM KIND (script/m14/incoming-rule.ts NAMESPACE_CLAIM_KEY), whose LIST IS PART OF THE CLAIM: roots are matched against the target and a target outside the list is REFUTED into extFAIL, so the claim can fail and the arm measures whether it did. THE VOCABULARY is `groovy-annotation-libraries` in script/m14/citations.ts, built FROM the census's complement — every entry a name measured as declared by no file in the population — with the three parser artifacts `package`/`class`/`name` deliberately excluded (error recovery lexes those keywords as annotation names; certifying them would launder a parse defect into extOK, the fabrication this campaign forbids). `languageNamespacePolicy: strict-absent` is the safety property: the arbiter honours the claim ONLY where the run declares nothing for the target, so a project's OWN @interface still resolves to its own declaration and the claim falls through. THIS FIXTURE ASSERTS THE POSITIVE HALF (a library annotation is claimed), THE NEGATIVE HALF (a project-declared annotation carries NO claim), and that the claim is precisely the list-checkable kind rather than a generic external flag.",
+  "expectSymbols": [
+    {
+      "name": "Cited",
+      "kind": "class"
+    },
+    {
+      "name": "toString"
+    },
+    {
+      "name": "owned"
+    },
+    {
+      "name": "libraryToo"
+    }
+  ],
+  "expectDecorators": [
+    {
+      "symbol": "toString",
+      "contains": "Override"
+    },
+    {
+      "symbol": "owned",
+      "contains": "ProjectMarker"
+    },
+    {
+      "symbol": "libraryToo",
+      "contains": "Deprecated"
+    }
+  ],
+  "expectRelationships": [
+    {
+      "type": "decorates",
+      "from": "toString",
+      "target": "Override",
+      "meta.languageNamespace": [
+        "Override"
+      ],
+      "meta.languageNamespacePolicy": "strict-absent",
+      "comment": "THE POSITIVE HALF: `@Override` is declared nowhere in this project (it is a JVM language annotation), so the edge carries the list-checkable namespace claim with the strict-absent policy. The arbiter then verifies it as extOK/verifiedBy=namespace."
+    },
+    {
+      "type": "decorates",
+      "from": "libraryToo",
+      "target": "Deprecated",
+      "meta.languageNamespace": [
+        "Deprecated"
+      ],
+      "meta.languageNamespacePolicy": "strict-absent",
+      "comment": "Same claim for a second vocabulary member, so the assertion is about the MECHANISM and not about one lucky name."
+    },
+    {
+      "type": "decorates",
+      "from": "owned",
+      "target": "ProjectMarker",
+      "meta.languageNamespace": null,
+      "comment": "THE NEGATIVE HALF — THE ONE THAT MAKES THIS A CLAIM RATHER THAN AN EXCUSE. ProjectMarker IS declared by this file (`@interface ProjectMarker`), so it is project code and must carry NO claim at all: the name model must be free to bind it. A list-blind rule that certified every `decorates` target would pass the two rows above and fail this one.",
+      "meta.languageNamespacePolicy": null
+    }
+  ],
+  "forbidRelationships": [
+    {
+      "type": "decorates",
+      "target": "package",
+      "comment": "THE PARSER-ARTIFACT GUARD: error recovery lexes the `package` keyword as an annotation name (3 edges in the census). Not an annotation type in any Groovy program; it must never appear as a decorates target, and must certainly never be certified external."
+    },
+    {
+      "type": "decorates",
+      "target": "class",
+      "comment": "Same artefact class (`class` lexed as an annotation name, 3 edges in the census)."
+    },
+    {
+      "type": "decorates",
+      "target": "name",
+      "comment": "Same artefact class (`name` lexed as an annotation name, 3 edges in the census)."
+    },
+    {
+      "type": "decorates",
+      "target": "String",
+      "comment": "a declaration's TYPE is not a decorator"
+    }
+  ]
+}
