@@ -146,6 +146,68 @@ Measured by `script/m12/measure-analyzer.ts` (results in
 - All loops single-pass over per-file structures. Owner lookups (GenServer/
   Supervisor marking) use an O(1) `symbolByName` map — no per-def O(n) scans.
 
+## Verification state — 2026-11-29 DEEP PASS (this section SUPERSEDES the numbers below it)
+
+Every number in this section was re-derived on 2026-11-29. The tables under it are kept as the
+record of their own date and their counts (files, fixtures, mutants) are NOT the current ones.
+
+**POPULATION — stated first, because the first measurement of this pass was wrong about it.** The
+lane's extensions are `ex,exs` (`script/m14/language-extensions.ts`). A run with `ex` alone admits
+**676 files / 51,266 edges** and prints a clean table — half the population, silently. The correct
+population is **1,368 admitted files across 5 repos** (elixir 568 · gql-absinthe 552 · phoenix 205 ·
+otp 42 · rebar3 1), 0 parse failures. `script/m14/elixir-perf.ts` pins the extension list in one
+place so the next instrument cannot get it wrong.
+
+| gate | result (2026-11-29) |
+| --- | --- |
+| Fixtures (`run-fixtures.ts --lang elixir`) | **86/86 PASS** |
+| Mutants (`mutate-analyzer.ts --lang elixir`) | **112/112 CAUGHT** — five of them pin the mechanisms below, including the *measured mistake* `elixir/uses-owner-spelled-into-target` |
+| Arm (`incoming-gate.ts elixir ex,exs 0`) | **94,100 edges · resolved 78,216 · amb 4,573 · unresolved 2,101 · extOK 9,210 · extFAIL/bindFAIL/causeFAIL 0** · clauses 2–4 ok, clause 1 FAIL (the honest wall) |
+| Determinate | **92.9%** (87,426 of 94,100) — the review measured 73.1% on the same population |
+| Differential (60-file draws) | elixir: truth 4,692 · covered 4,690 (100%) · **MISSING 2** · unexplained **1 (0%)**; phoenix: truth 2,616 · covered 2,616 (100%) · **MISSING 0** · unexplained **4 (0.2%)** |
+| Whole-population oracle verify | `script/m14/verify-elixir/oracle-verify.ts` — both directions over all 1,368 files |
+| Perf (`elixir-perf.ts`) | cold **113.52 ms/file**, warm **64.95 ms/file**, p50 53.6 · p90 250.7 · p99 819.0 ms over 12.0 MB |
+
+### The eleven mechanisms this pass added (E1–E11)
+
+| id | mechanism | what it fixed, measured |
+| --- | --- | --- |
+| E1 | **one entity, one declaration** | A struct IS its module: `defstruct` no longer publishes a second symbol named after the module (the module carries `meta.hasStruct`/`meta.isException`; fields stay `property`s it owns). 303 names were published twice, which is why `%Mod{}` could never resolve. After: 0. |
+| E2 | **`defimpl` identity = `Protocol.Type`** | The module the runtime really creates. It used to be named after the TYPE, so 81 of 175 impl symbols duplicated a module name (`Date` was published four times). The `implements` edge still names the pair with the type as its source. |
+| E3 | **identity is `Owner.name/arity`** | Elixir dispatches on name+arity. 855 of 15,316 qualified names were declared more than once (`Path.join` 2, `Enum.reduce` 2, `Process.get` 2, `Kernel.raise` 2) — 6,915 of 9,250 ambiguous call rows. |
+| E3b | **default arguments publish the generated arities** | 735 such heads in the corpus. Each lower arity is its own symbol (`meta.generatedByDefaultArg`), and `contains`/`exports` SKIP those rows so a member is declared once on the membership surfaces. |
+| E4 | **a qualified call's target carries arity** | `Enum.map/2`, pipe-aware; the same spelling on both sides of the identity. `defdelegate` follows (`M.f/1`). |
+| E5 | **the Elixir standard library citation** | A closed list of **400 modules measured from the language's own sources** (through this analyzer's parse, because a `@doc` heredoc contains example modules a text grep cannot tell from declarations), `strict-absent`. 13,132 call rows named a stdlib module and had no claim. |
+| E6 | **the Erlang half of the language** | 110 OTP/ERTS modules plus Elixir's own Erlang-compiled ones, claimed as `languageNamespace: [<root>, "erlang"]`. `:telemetry`, `:ranch`, `:json`, `:absinthe_parser` and a project's own `:my_app` are deliberately ABSENT — the list was built from the corpus's 118 distinct `:atom` roots with every exclusion written down. 3,236 rows claimed, 0 refuted. |
+| E7/E8 | **a struct field is addressable** | Field symbols publish `qualifiedName = Owner.field`; a `uses` read cites `Owner.field` only when the owner is PROVED — `struct-pattern` (`%User{} = u` in this very definition, alias-resolved) or `file-struct` (this file declares the leaf on exactly one struct). The proof travels in `meta.memberOwner`/`meta.memberOwnerEvidence`. `uses` resolved 599 → 1,247. |
+| E9 | **`renders`** | A template-consuming API (`EEx.eval_file`, `Mix.Generator.create_file/copy_file`, `render/2`) with a LITERAL path is resolved on disk and published with an `importProjectFile` claim. Corpus rows: **0** — every template path in this corpus is either compile-time interpolated or names a generated runtime file. The claim is now the measured one, not "grammar-absence". |
+| E10 | **`decorates` — ruled, with java's falsifier** | The shape exists (**3,128 attributes directly above a declaration**: `@spec` 1,771, `@doc` 562, `@impl` 297, `@deprecated` 173 …) and the truth is about the TARGET, not the shape: their values are data (`expr` 1,948, `boolean` 710, `string` 184, `none` 113, `list` 71, `tuple` 60, `alias` 35), and **no attribute name is a declared symbol**, so there is nothing to name. The 35 alias-valued attributes are `@derive`/`@behaviour` contracts, already published as `implements`. Cause: `no-addressable-target`. |
+| E11 | **`part_of` — the quoted include** | `Code.require_file\|compile_file\|eval_file("literal")` is the quoted-include form the fleet publishes as `part_of` (c/cpp/css: a quoted include of the project's own file). The old ruling ("0 include tokens") was measured with a token grep — a grep cannot see a CALL: **252 literal-path sites**. 247 rows, 247 verified by the file claim, 0 unresolved. |
+
+### Two instrument defects this pass found OUTSIDE the analyzer
+
+1. **`namespaceMatchOf` could not match an `:atom` root.** Elixir's `:lists.map/2` split into
+   `["", "lists", "map/2"]`, so every candidate began with a dot and NO root could match: the E6
+   claim covered 3,236 rows and verified **zero** (`declined: ownerAbsent` on 455 of 458 owner rows
+   was the sibling finding). Empty segments are now dropped; the pre-registered falsifier was "any
+   `extFAIL` introduced by this line refutes it" — measured after: extFAIL 0, claim verifies 3,236.
+2. **The differential did not know the arity identity.** After E3/E4 it read MISSING 1,197 /
+   unexplained 1,088 (36.9%) because `normTarget` kept the `/1`. Three further truth-side defects
+   fell out of the same audit: a declaration head is not an evaluation, an attribute read is not a
+   call, a directive-shaped call in a declaration position is not a directive. All four are
+   documented at their sites in `script/m14/differential.ts` and
+   `script/m14/oracles/elixir-gap-truth.ts`.
+
+### Known, named, and priced rather than tuned away
+
+- **`uses` residual (3,015 ambiguous + 827 unresolved)** is the receiver-type class: a struct field
+  read through a receiver the function does not prove. The lane refuses to guess; the missing
+  ingredient is a framework/gem member index, which is a store-side decision (the same one
+  `validation/m14/verification/RUBY-STORE-PROPOSAL.md` prices for ruby).
+- **2 MISSING rows** remain in the elixir draw, both truth-side artifacts on DELIBERATELY INVALID
+  code — `defmodule(RemoteUsage, do: defguard(Remote.call(is_bad)))` sits inside
+  `assert_compile_error`. A truth told to agree with the analyzer on malformed input is not a truth.
+
 ## Verification state (2026-09-28, `reviews/elixir/deep-review-2026-09-28.md`)
 
 | gate | result |

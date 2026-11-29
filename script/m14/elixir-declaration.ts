@@ -65,7 +65,11 @@ import { createHash } from "node:crypto"
 import { execFileSync } from "node:child_process"
 import * as os from "node:os"
 
-const ROOT = resolve(import.meta.dir, "../..")
+// E24 (2026-11-29): `import.meta.dir` is BUN's spelling and is undefined under tsx/Node, so this
+// script died on `resolve(undefined, ...)` before doing any work — un-runnable and therefore unmeasured.
+// tsx provides `import.meta.dirname`; the fallback keeps a Bun run working.
+const SELF_DIR = (import.meta as any).dirname ?? (import.meta as any).dir
+const ROOT = resolve(SELF_DIR, "../..")
 const OUT_PATH = resolve(ROOT, "validation/m14/instruments/elixir/incoming-declaration.json")
 const ANALYZER = resolve(ROOT, "src/ast/real-elixir-analyzer.ts")
 const EXTS = "ex,exs"

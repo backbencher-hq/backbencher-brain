@@ -3607,7 +3607,14 @@ private recordInstantiates(structName: string, ctx: ElixirContext, currentScope:
             }
             const hit = candidates.find((c) => { try { return existsSync(c) && statSync(c).isFile() } catch { return false } })
             if (!hit) { ctx.renderUnconfirmed++; continue }
-            const target = root ? path.relative(root, hit).split(path.sep).join("/") : hit
+            // A FILE CLAIM MUST BE REPO-RELATIVE, OR IT IS NOT A CLAIM (2026-11-29). `facts.files` is
+            // spelled repo-relative POSIX, so an ABSOLUTE candidate can never verify - it names a path
+            // that is specific to the machine that produced it, and a reader who re-runs the lane
+            // elsewhere sees a claim nobody can check. MEASURED: without a project root the census read
+            // 247 claims, all of them absolute, and NONE of them verifiable. With no root the row keeps
+            // its path target and carries NO claim, and the refusal is counted.
+            if (!root) { ctx.renderUnconfirmed++; continue }
+            const target = path.relative(root, hit).split(path.sep).join("/")
             const line = n.startPosition.row + 1
             const source = scopeAt(line) || "Global"
             const key = `${source}|${target}`
@@ -3639,7 +3646,8 @@ private recordInstantiates(structName: string, ctx: ElixirContext, currentScope:
             for (let up = 0; up < 6; up++) { candidates.push(path.join(cur, lit)); cur = path.dirname(cur) }
             const hit = candidates.find((c) => { try { return existsSync(c) && statSync(c).isFile() } catch { return false } })
             if (!hit) { ctx.renderUnconfirmed++; continue }
-            const target = root ? path.relative(root, hit).split(path.sep).join("/") : hit
+            if (!root) { ctx.renderUnconfirmed++; continue }
+            const target = path.relative(root, hit).split(path.sep).join("/")
             const line = n.startPosition.row + 1
             const source = scopeAt(line) || "Global"
             const key = `part_of|${source}|${target}`
