@@ -242,7 +242,7 @@ Every figure below was re-run by the Lead. A lane's report is a claim; this row 
 
 | lane | Phase 0 review | clause-1 before | clause-1 after | doc↔instrument | dead cites | contract 11/11 | mutants | digest | verdict |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| scala | **delivered** (SCALA-REVIEW-2026-11-29.md) | 49.3% (committed, `analyzerDigestAtClosure` 348a48e3afbfd0c9) | overrides **0 → 1,415/1,415** on the 729-file arm, of which **1,110 (78.4%) ancestor-verified / 305 (21.6%) self-bound**; TOTAL unresolved 37,324 → **35,918**; type params now published (`references` −4,019 class) | **exports row FIXED** (was a stale GAP; 57,557/57,136 = 99.3%), six emission sites recorded | **0** | **11/11** | **48/48** | **ok** (4b7ed91cf998e1bd) | **PASS on the four arbiter conditions** |
+| scala | **delivered** (SCALA-REVIEW-2026-11-29.md) | 49.3% (committed, `analyzerDigestAtClosure` 348a48e3afbfd0c9) | overrides **0 → 1,415/1,415** on the 729-file arm, of which **1,110 (78.4%) ancestor-verified / 305 (21.6%) self-bound**; TOTAL unresolved 37,324 → **35,918**; type params now published (`references` −4,019 class) | **exports row FIXED** (was a stale GAP; 57,557/57,136 = 99.3%), six emission sites recorded | **0** | **11/11** | **48/48** | **ok** (a003da8ae1460b8a) | **PASS on the four arbiter conditions** |
 | kotlin | **delivered** (KOTLIN-REVIEW-2026-11-29.md) | 38.2% (committed, `analyzerDigestAtClosure` 62ec3a744aaec78f) | **41.05%** on whole Exposed; overrides **5,101/7 → 2,405/2,405** on the same slice, +2,494 resolved — of which **368 (15.3%) bind the ancestor and 2,037 (84.7%) self-bind** | **0 dead cites**, `## Issue` added, false corpus-absence replaced by a real sweep (100% covered, MISSING 0) | **0** | **11/11** | **51/51** | **ok** (0df8858c1b721de6) | **PASS on the four arbiter conditions; clause 1 still 41.05%** |
 | swift | **delivered** (SWIFT-REVIEW-2026-11-29.md) | **53.7%** from the arm (§9.2), not the instrument's 35.5% | overrides **0 → bindable**; receiver typing published (40,207-row class); **extends 452/1,336 wrong labels now disclosed** | contradiction FIXED, duplicates consolidated | **0** | **11/11** | **75/75** | **ok** | **PASS on the four arbiter conditions** |
 | groovy | D1 evidence delivered | 24.3% | not yet measured; D1 resolved (table true, ruling false) and the writer now REFUSES the shape | open | 1 | 11/11 | 73/73 | recorded | **in progress** |
@@ -1037,3 +1037,37 @@ returned zero, so the census stood and nothing was mis-certified.
 put project code into an external vocabulary and certified the project's own classes as external — the
 hiding risk that `extFAIL` and the `*-claim-list-blind` mutants exist to catch. The lane audited its own
 near-miss and published it; that is worth more than the 2,506 rows.
+
+---
+
+## 19. ARBITER STATUS — all four lanes PASS the four conditions this gate owns
+
+```
+  lane     sections   dead cites  dup headings  digest
+  scala    11/11      0           0             ok
+  kotlin   11/11      0           0             ok
+  swift    11/11      0           0             ok
+  groovy   11/11      0           0             ok
+```
+
+Re-run by the Lead after the last digest fix. What this means, and what it does NOT:
+
+- **CONDITION 5 (template's 11 sections): PASS ×4.** The gate reads `docs/analyzers/TEMPLATE.md` itself
+  rather than a copy, so the day the template grows a twelfth section this gate fails without anyone
+  editing it — the docs gate asserts eight, which is why 44 of 50 fleet pages are short and
+  `docs/analyzers/README.md:112` still prints `fully complete 50/50`.
+- **CONDITION 6 (no dead citations): PASS ×4**, from 20 dead citations at the start (scala 3, kotlin 6,
+  swift 10, groovy 1) to 0. Every one was a path that had **never been committed** — the artifacts did
+  not exist and no reader could have produced them.
+- **CONDITION 7 (no duplicate headings): PASS ×4**, from 2 (swift's `## Corpus validation` and
+  `## Complexity envelope`) to 0. A duplicated contract is one a reader can satisfy twice and violate
+  once.
+- **CONDITION 8 (digest matches the analyzer): PASS ×4.** Swift went stale twice mid-round, groovy was
+  ABSENT, scala and kotlin were stale — each time because the lane changed the analyzer after recording
+  the digest, which is exactly the drift this condition exists to catch.
+
+**AND NONE OF THIS MEANS THE LANGUAGES ARE SOLVED.** The gate states it in its own output: *"A lane can
+pass here with a wrong analyzer and fail here with a right one."* Clause 1 still FAILS all four lanes,
+and that is the honest end state of this round — the residuals are now **named, counted and
+correctly-attributed** rather than aggregate numbers, which is the difference between a floor and a
+mystery.
