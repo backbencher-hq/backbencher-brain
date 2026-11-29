@@ -201,6 +201,26 @@ defect and must not be counted into a "resolution rate" without this sentence.**
 | mutants | `npx tsx script/m14/mutate-analyzer.ts --lang groovy` | **76 / 76 CAUGHT, 0 survived** — re-run after the claim landed, so nothing was disarmed |
 | grammar A/B | `bun script/m59/groovy-grammar-ab.mts` | **CANNOT RUN**: needs `/tmp/groovy-rebuild.wasm`, which does not exist (`no rebuild to compare`) — the doc's "7,114 files, 0 differences, 1,205 ERROR/MISSING" is **unreproducible today** |
 | instrument self-test | inside the gate | PASS (control fired) |
+| sign-off gate | `npx tsx script/m14/verify-final-round-signoff.ts --lang groovy` | **PASS** — 11/11 sections, 0 dead cites, 0 dup headings, digest **ok** |
+| writer self-test | `bun script/m14/groovy-declaration-writer.ts --self-test` | **5/5 arms PASS**, including the committed D1 shape (overrides 5,863 claimed, 0 available) |
+
+### A PRACTICE WORTH KEEPING: how "inert" was proven
+
+The receiver-type index changed the analyzer's digest while emitting nothing. The easy move was to
+refresh the digest on the strength of the comment saying it was inert. **That is a plausible revert, not
+a verified one.** Instead the slice was re-measured and every row compared to the pre-index run:
+
+```
+calls 7462/1083/5593 · references 3310/71/3160/71 · uses 1031/175/739
+instantiates 808/151/604 · decorates 608/1/120/486 · TOTAL 18936/3952/10647/3367
+ALL UNCHANGED — byte-identical
+```
+
+> **Inert means no NUMBER changed, not that no code changed.**
+
+The digest was then refreshed *from that measurement*. This is the same discipline swift used to prove a
+negative the hard way with its A/B, and it is the difference between knowing a change was harmless and
+believing it was.
 
 ## 6. Doc vs instrument — the divergences, all measured
 
@@ -354,16 +374,17 @@ this same false positive.
   owner so the edge can bind the declaring ancestor instead of itself. **Out of scope by Lead ruling**:
   it is index-side and the index is demoted and closed. Measured, priced, and handed off rather than
   chased.
-- **The `calls` receiver/owner channel — BUILT, MEASURED, AND STOPPED. The index landed inert; the
-  proof case does not exist.** `buildReceiverTypeIndex` is committed (`40f4eb350`) and carries swift's
-  four refusals (no `self`/`super`, no chain deeper than one segment, no name with two conflicting types
-  in one file, pooled-callsite disagreement withdraws). It **publishes nothing** — verified, not
-  asserted: every type in a 300-file re-measurement is **byte-identical** to the pre-index run, and the
-  digest was refreshed from that measurement rather than from a claim.
+- **`calls` — A NAMED PERMANENT RESIDUAL, with a priced handoff. Ruled by the Lead; the arm was NOT run
+  and the 300 reachable rows were deliberately NOT shipped.**
 
-  **The lead's gate was: measure the one proof file, and if it does not move, stop — a 486-row proof
-  case that does not move is cheaper than an arm that does not move.** It does not move; it does not
-  *exist*:
+  **What is in the tree.** `buildReceiverTypeIndex` (`40f4eb350`) — a per-file map of local name →
+  declared type, from four facts the file states (a declared parameter type, a declared field/property
+  type, a `def x = new Foo()` binding, a cast), carrying swift's four refusals: no `self`/`super`, no
+  chain deeper than one segment, no name with two conflicting types in one file (a CONFLICT is recorded
+  instead of the first winning), and pooled-callsite disagreement withdraws. **It is INERT and publishes
+  nothing.**
+
+  **WHY THE RESIDUAL IS NOT CHASED — the measurement, on the proof file and the slice.**
 
   ```
   RestfulResourceMappingSpec.groovy — calls edges 804
@@ -372,23 +393,58 @@ this same false positive.
     top targets: matchAll(486) link(99) find(42) getUrlMappingsHolder(25) size(25)
   ```
 
-  The 486 `matchAll` rows are unreachable because `urlMappingsHolder` is bound to a **call**, not a
-  constructor — `def urlMappingsHolder = getUrlMappingsHolder { ... }` — and `getUrlMappingsHolder` is
-  declared in a **different module** (`grails-testing-support-web/.../UrlMappingsUnitTest.groovy:91`,
-  returning `UrlMappingsHolder`). Its type is knowable only by **cross-module method-return inference**,
-  which is a different and much larger instrument than a receiver index.
+  The 486 `matchAll` rows are unreachable because the receiver is bound to a **CALL**, not a constructor:
 
-  The slice census agrees: of 3,228 bare `calls`, **2,028 (62.9%) are not even single-segment
-  receivers**, 898 (27.8%) have a receiver with no written type, and only **300 (9.3%)** are reachable.
-  Typed samples prove the positive class is real: `project:Project -> configure`,
-  `includedManuals:ListProperty -> addAll`, `versions:String -> each`.
+  ```groovy
+  def urlMappingsHolder = getUrlMappingsHolder { ... }   // grails-web-url-mappings/.../RestfulResourceMappingSpec.groovy:51
+  urlMappingsHolder.matchAll('/api/work', 'GET')         // receiver has no WRITTEN type
+  ```
 
-  ⇒ **This is kotlin's finding on groovy, and worse.** Kotlin measured 79.6% true ambiguity on a fluent
-  DSL and ruled a receiver index cannot move it. So **the 65.9% corpus-declared figure is NOT a
-  receiver-typing deficit** — it is a dynamic-DSL surface where Groovy deliberately writes no receiver
-  type (`def x = factory { ... }`, builder DSLs, `Mock(...)`, Spock/Gradle closures). **The arm was not
-  run.** Recommendation: rule it a named permanent residual; recovering it needs cross-module return-type
-  inference, a larger instrument than this round's scope.
+  `getUrlMappingsHolder(Closure)` is declared **in other modules** — e.g.
+  `grails-test-suite-uber/.../BaseDomainClassRendererSpec.groovy:155`
+  (`protected UrlMappingsHolder getUrlMappingsHolder(Closure mappings)`), and again in
+  `grails-rest-transforms`, `grails-web-url-mappings/src/test-cli`. **Several competing declarations
+  across module boundaries**, so the receiver's type is knowable only by **cross-module method-return
+  inference**.
+
+  The slice census agrees, and this is the number that generalises:
+
+  | bare `calls` | rows | share |
+  | --- | --- | --- |
+  | **not even a single-segment receiver** (chain / literal / free call) | **2,028** | **62.9%** |
+  | receiver present, **no written type** in file | 898 | 27.8% |
+  | **reachable** (receiver type written in-file) | **300** | **9.3%** |
+
+  **THE MECHANISM IS SOUND; THE CORPUS IS DYNAMIC-DSL.** The typed positives prove the channel is real,
+  not hypothetical — without them this entry would read as though the channel could never have worked:
+
+  ```
+  project:Project            -> configure
+  includedManuals:ListProperty -> addAll
+  versions:String            -> each
+  baseExtension:BaseExtension -> isSnapshot
+  ```
+
+  **⇒ THE 65.9% CORPUS-DECLARED FIGURE WAS NEVER A RECEIVER-TYPING DEFICIT.** It is a dynamic-DSL
+  surface: Groovy deliberately writes no receiver type (`def x = factory { ... }`, builder DSLs,
+  `Mock(...)`, Spock/Gradle closures). **The real wall is the 62.9% not-single-segment figure, not
+  "no receiver type"** — and saying so is what stops the next round from building the same cheap
+  instrument expecting a different answer.
+
+  **WHY THE 300 WERE NOT SHIPPED — the campaign's own rule, applied evenly.** 9.3% reachable, where a
+  wrong attribution produces a **false binding** rather than an honest unresolved row. That is the same
+  trade refused everywhere else this round: scala refusing the `scala` dotted root (§13), `extFAIL 0` on
+  every claim, and the `*-claim-list-blind` mutant existing at all. **A channel that reaches a tenth of a
+  class and lies when it reaches wrong is worse than a named floor.**
+
+  > **Three claims at `extFAIL 0` beat one that lies about receivers.**
+
+  **THE HANDOFF.** Remedy: **cross-module method-return inference** — assign a receiver bound to a call
+  the return type of the resolved callee, across project (and here, across module) boundaries. **Out of
+  scope for this round with its own budget.** Priced here so a later round can size that instrument
+  rather than re-derive why the cheap one fails: the ceiling of the cheap instrument is measured (300 of
+  3,228 bare calls on this slice), and the cheap instrument is already in the tree and inert, so the next
+  round starts from a working index rather than from zero.
 
 - **Re-running the grammar A/B** — blocked on an artifact (`/tmp/groovy-rebuild.wasm`) that does not
   exist and that this lane did not build.
