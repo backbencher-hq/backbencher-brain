@@ -2868,6 +2868,91 @@ export class RealFsharpAnalyzer implements ASTEngine.LanguageAnalyzer {
       md.baseBeyondRunScope = base
     }
 
+    // ── FS-P21 (2026-11-29, final round): THE LANGUAGE-NAMESPACE CLAIM.
+    //
+    // THE DEFECT THIS ANSWERS, and it is the one the workstream's standard forbids outright: on
+    // this lane a genuinely-external target (FSharp.Core, `System.*`) and a BROKEN EDGE were the
+    // same shape. The gate read 42,116 edges / 28,862 unresolved and **0 marked, 0 extOK, 0
+    // extFAIL** — every column that could separate "outside the project" from "resolves to
+    // nothing" was zero, so nobody downstream could tell them apart.
+    //
+    // FS-P8 shipped the GENERIC marker for this and was RETIRED (2026-10-09) with its number
+    // recorded: verified by the target's OWNER in the project key space, a blanket marker ran
+    // 42.8%, and even the shipped "foreign root" narrowing refuted 30% at PROJECT scope. The
+    // reason is F# itself — a project routinely declares its own `Seq`/`List`/`Array` (type
+    // extensions are the idiom) and its own `System` namespace (FSharp.Compiler.System IS one),
+    // so "the owner is not in the project" is a claim a sibling file refutes.
+    //
+    // ⇒ SO THE CLAIM IS NOT ABOUT THE OWNER. It is about the ROOT, checked against a CLOSED
+    // LIST the analyzer DECLARES, and never against the symbol table — the `languageNamespace`
+    // claim kind (`incoming-rule.ts:369-421`, the design four lanes converged on: toml 10 ·
+    // yaml 833 · protobuf 2,621 · hcl 65,771). The verifier's polarity is what makes this SAFE
+    // where the owner test was not: a target whose root is NOT in the list reads
+    // `externalRefuted`, so widening the list is a visible, reviewable act and a target this
+    // file cannot place is NEVER sheltered by the claim.
+    //
+    // `languageNamespacePolicy: "strict-absent"` is the cpp/clojure guard, and it is the second
+    // half of the safety: the claim is honoured ONLY where the run's key space declares nothing
+    // for the target (`decls === 0`), so it can never displace a name-model answer. A row the
+    // project DOES declare keeps its resolution and this claim falls through.
+    //
+    // THE LIST IS CLOSED AND CORPUS-INDEPENDENT — the constructor the clojure lane states and
+    // this lane adopts verbatim: a list grown to cover whatever the corpus contains is a
+    // laundered constant. These are the ROOTS OF THE F# PLATFORM — the namespace roots the
+    // language itself puts in scope without any reference, plus the three .NET roots that are
+    // the same kind of fact. Nothing from a NuGet package is here, deliberately: whether a
+    // project references `FSharpPlus` or `Expecto` is a PROJECT fact this single-file analyzer
+    // cannot know, and claiming it would be exactly the laundering the arbiter exists to stop.
+    //
+    // NO `namespace` ROOT IS NOT MARKED BY NAME — an edge that already carries one of the
+    // retired FS-P8 keys would be `causeRefuted` for stating two books on one edge, so the
+    // EXTERNAL_CLAIM_KEYS test below runs first and the same list gates both.
+    const LANGUAGE_NAMESPACE_ROOTS = [
+      "System", "Microsoft", "FSharp",
+    ]
+    // MIRRORS `incoming-rule.ts namespaceMatchOf` EXACTLY (split on `.`, `::`, `:`, drop empty
+    // segments, test prefixes LONGEST-FIRST). A claim attached only where a prefix matches
+    // cannot be refuted by the verifier's own rule, and a claim attached where the verifier
+    // would NOT match is a claim that buys nothing.
+    const namespaceRootOf = (target: string): string | null => {
+      if (target.length === 0) return null
+      const segs = target.split(/\.|::|:/).filter((x) => x.length > 0)
+      for (let n = segs.length; n >= 1; n--) {
+        const cand = segs.slice(0, n).join(".")
+        if (LANGUAGE_NAMESPACE_ROOTS.includes(cand)) return cand
+      }
+      return null
+    }
+    // WHICH CLASSES CARRY IT — a NAMED, priced set, not every unresolved row. These are the
+    // classes whose reason ALREADY says "this is a path into somebody else's tree" (the same
+    // set the bucket-3 base cause reads), and the claim is the machine-checkable form of that
+    // reason. An unresolved `bare-external` (`printfn`, `failwith`, `Some`) is NOT here: it has
+    // no root at all, so no root list can reach it, and the honest statement for it is the
+    // missing CORE-MEMBER claim kind pass 13 named rather than a namespace claim that does not
+    // apply.
+    for (const rel of relationships) {
+      const md = rel.metadata as Record<string, any> | undefined
+      if (!md) continue
+      if (!CAUSE_BASE_CLASSES.has(String(md.targetResolution ?? ""))) continue
+      if (md.projectIndexRefined === true) continue
+      if (EXTERNAL_CLAIM_KEYS.some((k) => md[k] === true || (Array.isArray(md[k]) && md[k].length > 0))) continue
+      if (md.baseBeyondRunScope !== undefined) continue
+      const target = String(rel.target ?? "")
+      const root = namespaceRootOf(target)
+      if (root === null) continue
+      // THE RUN'S REACH, the same test the base cause applies: a root this file published,
+      // named as a module/namespace header, opened, or bound as a local was NOT out of reach.
+      // (This is a per-FILE test and it is deliberately CONSERVATIVE: it can only REMOVE a
+      // claim the list would otherwise allow, never add one.)
+      if (
+        publishedNames.has(root) || publishedQnames.has(root) || publishedTypeNames.has(root) ||
+        moduleNames.has(root) || namespaceNames.has(root) ||
+        openedScopes.has(root) || localNames.has(root)
+      ) continue
+      md.languageNamespace = [root]
+      md.languageNamespacePolicy = "strict-absent"
+    }
+
     // FS-P8 — THE EXTERNAL CLAIM, and it is a claim the incoming gate can REFUTE.
     //
     // `incoming-gate.ts fsharp fs` asked this lane's incoming question for the first time on
