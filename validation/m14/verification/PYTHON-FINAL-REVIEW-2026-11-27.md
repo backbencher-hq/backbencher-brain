@@ -414,6 +414,32 @@ checkout:
 exits non-zero if any of it fails; the two slow instruments and the two cross-lane ones are named here
 rather than folded in.
 
+### 3.15 The ORACLE now has mutants of its own, and two of them survived until the corpus could see them
+
+Every mutant in this lane until now mutated the ANALYZER or the INDEXER, because the fixture suite reads
+the analyzer's return value. The independent differential is the only instrument that can see the ORACLE
+be wrong — and it had no mutants at all, which is how its class-body comprehension gap survived to a
+4,333-file application.
+
+The harness gained a third target (`oracle`) and a third checker (`differential`: run
+`python-truth-diff.ts` over the fixture corpus and count every label with a non-zero `missing` or
+`unexplained`), plus **five mutants of the oracle's own rules**:
+
+| mutant | caught by |
+|---|---|
+| `oracle/contains-target-always-bare` | contains(missing=2,unexplained=2), uses(missing=2,unexplained=2) |
+| `oracle/class-body-comprehension-walk-removed` | calls(unexplained=1) |
+| `oracle/enum-descriptor-exclusion-everywhere` | contains(unexplained=1) |
+| `oracle/type-alias-value-not-read` | references(unexplained=1) |
+| `oracle/cast-mirror-disabled` | references(unexplained=2) |
+
+**Two of the five SURVIVED on the first run**, and both for the same honest reason: the fixture corpus
+had no shape that could tell a working mirror from a disabled one. A descriptor in an ORDINARY class
+(`active_history = property(...)`) existed nowhere, and no `.py` fixture called `cast`. Two fixtures were
+added (`call-type-positions-and-descriptors.py`, plus the class-body comprehension case lifted from
+wagtail) and the suite reads **5 caught / 0 survived / 0 not applied**; the full suite is 80 mutants with
+the same zero.
+
 ## 4. The independent differential is clean on all eleven types
 
 `script/m14/oracles/python-truth-diff.ts` derives every label from the tree without importing the

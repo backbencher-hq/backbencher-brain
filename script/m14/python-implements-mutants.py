@@ -22,6 +22,7 @@ Usage:  python3 script/m14/python-implements-mutants.py [--verbose]
 """
 import hashlib
 import json
+import re
 import subprocess
 import sys
 from pathlib import Path
@@ -32,7 +33,8 @@ TARGET = ROOT / "src" / "ast" / "real-python-analyzer.ts"
 # mutates: the store's row model is in the INDEXER, and every python fixture reads the analyzer's
 # return value. `target` names the file to mutate and `checker` names the gate that can see it.
 INDEXER = ROOT / "src" / "ast" / "parallel-indexer.ts"
-TARGETS = {"analyzer": TARGET, "indexer": INDEXER}
+ORACLE = ROOT / "script" / "m14" / "oracles" / "python-truth.ts"
+TARGETS = {"analyzer": TARGET, "indexer": INDEXER, "oracle": ORACLE}
 PIN = ROOT / "validation" / "m14" / "fixtures" / "python" / "import-bound-name-seam.mts"
 
 MUTANTS = [
@@ -696,6 +698,11 @@ MUTANTS = [
     if (headerScope !== undefined) {  // MUTANT round19""",
         "expect": "CAUGHT",
     },
+    {"id": "oracle/contains-target-always-bare", "target": "oracle", "checker": "differential", "what": "the oracle stops qualifying a RESERVED member name in a `contains` target, so every such row disagrees with the analyzer that spells `Owner.member`", "old": "RESERVED_CONTAINS_ENDPOINTS.has(name) ? `${owner}.${name}` : name", "new": "name", "expect": "CAUGHT"},
+    {"id": "oracle/class-body-comprehension-walk-removed", "target": "oracle", "checker": "differential", "what": "the oracle's class-body walk returns on a comprehension again, so a call evaluated inside one is never derived (the wagtail defect, 149 rows)", "old": "      walkCallsOnly(n)", "new": "      void walkCallsOnly", "expect": "CAUGHT"},
+    {"id": "oracle/enum-descriptor-exclusion-everywhere", "target": "oracle", "checker": "differential", "what": "the descriptor exclusion stops being gated on an ENUM class, so `active_history = property(...)` in an ordinary class loses its `contains` row in the oracle", "old": "        if (!(isEnumClass && descriptorValue) && !reservedEnumName) {", "new": "        if (!descriptorValue && !reservedEnumName) {", "expect": "CAUGHT"},
+    {"id": "oracle/type-alias-value-not-read", "target": "oracle", "checker": "differential", "what": "the oracle stops reading a PEP 695 alias VALUE, so the class an alias names has no `references` row on its side (PY-D45's mirror)", "old": "        if (value) emitRefs(resolveSource(n), [value], \"type_alias_value\")", "new": "        void value", "expect": "CAUGHT"},
+    {"id": "oracle/cast-mirror-disabled", "target": "oracle", "checker": "differential", "what": "the oracle stops deriving cast/TypeVar type references (PY-D44's mirror) - the shape whose first version was DEAD CODE", "old": "        const callee = typingCalleeOf(fn)", "new": "        const callee = undefined as any", "expect": "CAUGHT"},
 ]
 
 
@@ -737,7 +744,39 @@ def run_seam_pin() -> tuple[int, list[str]]:
     return (1, ids) if ids else (1, [f"seam pin exit {proc.returncode}"])
 
 
-CHECKERS = {"fixtures": run_fixtures, "seam-pin": run_seam_pin}
+def run_differential() -> tuple[int, list[str]]:
+    """THE THIRD CHECKER — for the ORACLE's own rules.
+
+    The fixture suite reads the ANALYZER's return value, so it cannot see the independent oracle even
+    when the oracle is the wrong side: the corpus expectation is written from the analyzer, and the
+    oracle is compared by a DIFFERENT instrument. This runs that instrument
+    (`script/m14/oracles/python-truth-diff.ts`) over the fixture corpus and counts every label with a
+    non-zero `missing` or `unexplained` column. A mutant of the oracle is caught when the differential
+    disagrees with the analyzer in either direction.
+
+    WHY IT MATTERS, MEASURED: the oracle's class-body walk returned on every comprehension, so a call
+    evaluated inside one was never derived — and a 4,333-file application read 149 rows the oracle
+    could not explain before anyone noticed. The oracle is the instrument that makes every other claim
+    in this lane checkable, so it needs mutants of its own.
+    """
+    proc = subprocess.run(
+        ["bun", "script/m14/oracles/python-truth-diff.ts", "validation/m14/fixtures/python"],
+        cwd=ROOT, capture_output=True, text=True, timeout=1800,
+    )
+    bad: list[str] = []
+    for line in proc.stdout.splitlines():
+        m = re.match(r"^(calls|uses|contains|imports|references|exports|extends|implements|overrides|instantiates|decorates)\s+(\d+)\s+(\d+)\s+(\d+)\s*$", line.strip())
+        if not m:
+            continue
+        label, missing, unexplained = m.group(1), int(m.group(3)), int(m.group(4))
+        if missing or unexplained:
+            bad.append(f"{label}(missing={missing},unexplained={unexplained})")
+    if proc.returncode != 0 and not bad:
+        bad.append(f"differential exit={proc.returncode}")
+    return len(bad), bad
+
+
+CHECKERS = {"fixtures": run_fixtures, "seam-pin": run_seam_pin, "differential": run_differential}
 
 
 def main() -> int:
