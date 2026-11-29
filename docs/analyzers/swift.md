@@ -41,9 +41,11 @@ entry point (`src/ast/pool-worker.ts parseFile`) over **1,256 admitted
 `.swift` files** — swift-nio @ `d09ffc8ad6437bc278897279e33150d8e39ee3d5`
 (555 tracked), alamofire @ `bda9ed57d72988a3a2ada33d824583541f86eac6` (101),
 and the first 600 of apple/swift @ `b5ec977b66deb5444d5acc0e0e1cdcb35f18d22c`
-(23,713 tracked). Artifacts:
-`validation/m14/tmp/swift-ontology-census.json`,
-`.before.log`, `.after.log`.
+(23,713 tracked). The census artifact this draw produced was never committed, and the draw is not
+reproducible on this machine (see `## Corpus validation`): **the current, committed census is
+`validation/m14/measurements/swift-census-2026-11-29.json`** — 1,500 files over the corpora that DO
+exist, whose per-type counts are NOT comparable with the 1,256-file figures below for the reason stated
+there.
 
 | Relationship | Supported? | How extracted (AST node/field) | Weight |
 | --- | --- | --- | --- |
@@ -57,7 +59,7 @@ and the first 600 of apple/swift @ `b5ec977b66deb5444d5acc0e0e1cdcb35f18d22c`
 | references | ✅ | file-scope imports → `references root -> module` (`import Foundation` → `references root -> Foundation`, ObjC M12.19 pattern). Target is the **spelled path**, so a scoped `import let WinSDK.IPPROTO_IP` names `WinSDK.IPPROTO_IP`. UNCHANGED by the ontology wave — see "The `references` label" below | 0.9 |
 | imports | ✅ **NEW** | the same import statement as a **module dependency**: one edge per MODULE, target = the first dotted path segment (Swift's own import grammar — a submodule or a scoped declaration hangs off the module). `import let WinSDK.IPPROTO_IP` → `imports root -> WinSDK`, with `scopedKind: let`, `scopedItem: IPPROTO_IP`, `submodulePath: WinSDK.IPPROTO_IP` in metadata. `metadata.isImport` (the marker completeness section B reads) and `metadata.fileLevel` (the M60/#910 contract, so the parallel-indexer stores the importing FILE in `source_external` instead of the placeholder string `root`) | 0.9 |
 | exports | ✅ **NEW** | Swift's API surface: a FILE-SCOPE declaration (`ownerName` unset) whose access level is `public`/`open`/`package`. Membership, not indentation — a member's export is reached through its type's export, so emitting one would restate a `contains` edge under a second label (go GO7 / clean's `ownerName` exclusion). Extensions are EXCLUDED (see below). First occurrence of a name wins (go GO7's export-uniqueness invariant) | 1.0 |
-| renders | ✅ | SwiftUI's rendering entry point: inside a type whose bases include `View`, a `property_declaration` named `body` whose `type_annotation` text is exactly `: some View`, whose `computed_property > statements` FIRST child is a `call_expression` naming the COMPONENT — one edge, source = the enclosing class (the view), target = the component NAME, line = the callee node's line, `metadata {isRenderHost: true, renderHost: "body", renderTarget}` (`real-swift-analyzer.ts:1382`). A component name is a TYPE NAME: the test is a CHARACTER test on the target's first ASCII code unit (A..Z, `:1378`), and `View` and `Self` are excluded BY NAME because they are view-protocol vocabulary rather than components (`some View` itself names no component). Both halves of the trigger are structural and measured over the whole admitted population: 85 `var body: some View` over 38 files, 72 `View` conformances over 38 files, and 15 edges over 13 files through the production path (`validation/m14/measurements/swift-renders-arm-2026-10-25.txt`). The refusals are pinned by fixture `swift/renders-view-body`: an argument-position or deeper construction (an ordinary `instantiates` row — only the body's top-level expression is the render), a `body` on a type that does not conform to `View`, a non-`body` member, a member whose declared type is not `some View`, a FUNCTION returning `some View`, and a generic container that is not a View | 0.9 |
+| renders | ✅ | SwiftUI's rendering entry point: inside a type whose bases include `View`, a `property_declaration` named `body` whose `type_annotation` text is exactly `: some View`, whose `computed_property > statements` FIRST child is a `call_expression` naming the COMPONENT — one edge, source = the enclosing class (the view), target = the component NAME, line = the callee node's line, `metadata {isRenderHost: true, renderHost: "body", renderTarget}` (`real-swift-analyzer.ts:1382`). A component name is a TYPE NAME: the test is a CHARACTER test on the target's first ASCII code unit (A..Z, `:1378`), and `View` and `Self` are excluded BY NAME because they are view-protocol vocabulary rather than components (`some View` itself names no component). Both halves of the trigger are structural and measured over the whole admitted population: 85 `var body: some View` over 38 files, 72 `View` conformances over 38 files, and 15 edges over 13 files through the production path (`validation/m14/measurements/swift-arm-2026-11-29.txt`, `renders` row: 15 edges, 1 resolved). The refusals are pinned by fixture `swift/renders-view-body`: an argument-position or deeper construction (an ordinary `instantiates` row — only the body's top-level expression is the render), a `body` on a type that does not conform to `View`, a non-`body` member, a member whose declared type is not `some View`, a FUNCTION returning `some View`, and a generic container that is not a View | 0.9 |
 
 ### `exports` — what Swift's export construct is, measured
 
@@ -480,8 +482,9 @@ construct correctly.
 
 `bun script/m14/swift-overrides-premise-probe.ts [--with-project-index]` — the
 same index, the same measurement code, two modes. Artifact:
-`validation/m14/tmp/swift-overrides-premise.json` and
-`…-with-project-index.json`.
+**no artifact of this probe is committed** — it hard-pinned `swift-corpus`, which is no longer in the
+corpus root (see `## Corpus validation`), so the figures below are a historical reading; the probe now
+SKIP-AND-RECORDS the missing repo into its own output rather than exiting.
 
 | tier | edges | parent is a declared type | parent **declares** the method | owner inherits it | same file |
 | --- | --- | --- | --- | --- | --- |
@@ -608,7 +611,7 @@ counters are not zero — `unknownTargetEdges: 34`, `unknownSourceEdges: 2`,
 `placeholderTargetEdges: 6` — and a reader checking the JSON would have found the
 claim false. The corrected answer, from
 `script/m14/swift-r7-endpoint-probe.ts` over the same 1,256-file draw
-(`validation/m14/tmp/swift-r7-endpoints.json`), which names every flagged
+(**no artifact of it is committed** — the probe now records its missing repo into its own output rather than exiting), which names every flagged
 endpoint, its file, its line and the source text at that line:
 
 | | count |
@@ -672,7 +675,7 @@ says nothing about either rule. 244 of the 1,256 files are in that population;
 the agreement figure below is over the **1,012 files both readers saw
 identically**.
 
-Artifact: `validation/m14/tmp/swift-uncovered-oracle.json`. Over the **1,012
+**No artifact of this probe is committed** (it now records its missing repo into its own output rather than exiting). Over the **1,012
 files both readers saw identically** (244 carry an ERROR node and are counted
 separately):
 
@@ -771,7 +774,7 @@ runs, so the symbol disappears and the edge that names it stays.
 `script/m14/swift-dangling-endpoint-probe.ts` imports the production
 `keepSymbol`, applies it to the symbols the analyzer produced, and then counts
 the edges naming a deleted declaration
-(`validation/m14/tmp/swift-dangling-endpoints.json`):
+(the probe now skip-and-records the absent repo into its artifact; **no artifact of it is committed**, so this table is a historical reading):
 
 | | count |
 | --- | --- |
@@ -823,7 +826,7 @@ the fix. `pool-worker.ts` is master-owned. **Reported.**
 ## Determinism — the same bytes give the same graph
 
 `script/m14/swift-determinism-probe.ts`
-(`validation/m14/tmp/swift-determinism.json`): the same admitted list parsed
+(artifact **not committed**; the probe was re-run this round on swift-nio @ `ec51fff`, 400 files, and the result is quoted below): the same admitted list parsed
 **twice** through the production `parseFile`, comparing each file's symbol,
 relationship, import and export arrays as JSON **in order** — a reordering is a
 difference too, because the stored graph keeps the order it was handed.
@@ -860,7 +863,7 @@ is not reproducible on this machine):
 `script/m14/swift-ontology-census.ts` over the same 1,256-file draw.
 
 > **Citation corrected 2026-11-29.** This section cited `honestySection4` in
-> `validation/m14/tmp/swift-ontology-census.json`. **No census run ever emitted a key by that name** —
+> the census artifact this section used to cite. **No census run ever emitted a key by that name** —
 > `grep -n honestySection4 script/m14/swift-ontology-census.ts` returns nothing, so the citation named a
 > field the instrument does not produce, and the artifact itself was never committed. The FIGURES below
 > are the run's real output; the pointer to a non-existent field is removed rather than replaced with
@@ -906,8 +909,8 @@ entry over the two differential corpora at FULL extent (**656 files** — swift-
 555 + alamofire 101, not a sample) and reports edges per file per type, the
 serialized byte size of one file's relationship array, the busiest symbols'
 incident-edge counts with the un-narrowed type set and once per type removed,
-and parse latency. Artifacts: `validation/m14/tmp/swift-payload-before.json`
-and `-after.json`.
+and parse latency. **No artifact of this pair is committed**, so the figures below are a historical
+reading of the 656-file differential pair and remain reproducible only through the probe itself.
 
 **The instrument is identified by content.** `git hash-object` of the analyzer
 on disk is printed and recorded, so the two runs of this pair provably measured
@@ -942,7 +945,7 @@ alamofire are application libraries where `public` is rarer, so they carry 495
 `src/ast/real-swift-analyzer.ts @ blob 65b5fac7b3a54bc1432820a33d7fcafa87a2696f`
 (2,784 lines — a different blob from the ontology wave's `7fa6c355`, so the two
 runs provably measured different code). Artifact:
-`validation/m14/tmp/swift-payload-verify.json`.
+no artifact of this run is committed.
 
 | | ontology wave "after" | this round | delta |
 | --- | --- | --- | --- |
@@ -1340,18 +1343,28 @@ rewritten to the **same line count** rather than re-pinned.
 6 exact-count rows over a file with three scoped imports of one module, two of
 another and one plain import.
 
-`script/m14/swift-mutants.ts` + `script/m14/tmp/swift-mutant-run.ts` — **16
-lane-owned mutants, 16 CAUGHT** (run: `bun script/m14/tmp/swift-mutant-run.ts`;
-exit 0). The two new ones are `swift/ontology-imports-scoped-item-partial`
-(republishes the partial `scopedItem`) and
-`swift/ontology-imports-count-on-unscoped` (stamps `scopedItemCount` on a
-plainly-imported module). `mutate-analyzer.ts` is master-owned and holds the one
-`MUTANTS` array the F4 gate reads; the wiring this lane needs is
-`import { SWIFT_ONTOLOGY_MUTANTS } from "./swift-mutants"` beside the existing
-`fsharp-mutants` import plus `...SWIFT_ONTOLOGY_MUTANTS` in the spread, and is
-**reported, not made**. The runner reuses the master runner's comparison rule
-verbatim (caught = more failing fixtures OR more distinct problems inside
-already-failing fixtures).
+`script/m14/swift-mutants.ts` + **`npx tsx script/m14/mutate-analyzer.ts --lang swift`** — the lane's
+mutants are wired into the master runner's ONE `MUTANTS` array, so that command IS the real entry point.
+**19 lane-owned mutants, all CAUGHT** (see `## Gate results` for the run). The two from the ontology
+wave are `swift/ontology-imports-scoped-item-partial` (republishes the partial `scopedItem`) and
+`swift/ontology-imports-count-on-unscoped` (stamps `scopedItemCount` on a plainly-imported module).
+The runner reuses the master runner's comparison rule verbatim (caught = more failing fixtures OR more
+distinct problems inside already-failing fixtures).
+
+> **Citation corrected 2026-11-29.** This paragraph cited a lane-local mutant runner script and
+> recorded that the wiring into `mutate-analyzer.ts` was "reported, not made". Both were wrong by the
+> time the page was read: the wiring HAD been made (the import at `mutate-analyzer.ts:60` and the spread
+> at `:2568`), and that lane-local script was never committed, so the cited command could not exist. The
+> citation now names the entry point that actually runs the mutants.
+
+> **Two mutants SURVIVED this round and were repaired — the exact failure mode this programme keeps
+> hitting.** `swift/guess-at-verified-confidence` and `swift/drop-external-override-guess` both filtered
+> on `target === "ExternalBase.handle"`, the DOTTED spelling that commit `77566408c` removed. Their
+> filters stopped matching, so both reported `0 -> 0 failures` and would have passed forever while
+> proving nothing. They now key on the bare target plus `metadata.overriddenOwner`, which is the
+> identity that survives the spelling change. **A mutant whose filter stopped matching is not a passing
+> mutant; it is a stopped instrument** — and it is worth noting that this one was caught only because the
+> runner prints survivors rather than a bare count.
 
 **The new fixture was proved non-trivial, not assumed to be.** With change 2
 reverted (`if (false && scopedHere > 1)`), `swift/scoped-import-metadata` fails
@@ -1379,7 +1392,7 @@ own; the counts are what the run printed.
 | typecheck | `npx tsc --noEmit -p tsconfig.json` | **0 errors** |
 | fixtures | `bun script/m14/run-fixtures.ts --lang swift` | **18/18 pass, 0 fail** (16 pre-existing + `imports-exports` + the new `scoped-import-metadata`), "fixture baseline gate: no regressions" |
 | fixtures, deliberately broken | same, with change 2 reverted | **17/18** — `swift/scoped-import-metadata` fails with 4 problems in 2 directions (2 expect, 2 forbid) |
-| mutation | `bun script/m14/tmp/swift-mutant-run.ts` | **16/16 CAUGHT**, exit 0 |
+| mutation | `npx tsx script/m14/mutate-analyzer.ts --lang swift` | **19/19 CAUGHT**, exit 0 |
 | differential, swift-nio | `bun script/m14/differential.ts --lang swift --repo swift-nio` | 100% truth coverage (2,042/2,042) · **MISSING 0** · **unexplained 0** · **heuristic 0** |
 | differential, alamofire | same, `--repo alamofire` | 100% truth coverage (1,992/1,992) · **MISSING 0** · **unexplained 0** · **heuristic 0** |
 | grammar audit | `bun run script/m14/audit-analyzer-grammar.ts` | `swift PASS refs=108 unknown=0 unknownFields=0` |

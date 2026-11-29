@@ -335,6 +335,56 @@ const ONTOLOGY_MUTANTS: SwiftMutant[] = [
       }),
     }),
   },
+  // ── THE OVERRIDES TARGET-SPELLING DEFECT (2026-11-29) ────────────────────────────────────────────
+  {
+    id: "swift/overrides-target-dotted-owner",
+    language: "swift",
+    defectClass: "target-spelling",
+    description:
+      "OVERRIDES regression: re-spells every `overrides` target as `Owner.member` instead of the declared member name. MEASURED on the whole 1,507-file population before the fix: 820 edges, 0 resolved, 0 ambiguous, 820 unresolved — and ZERO ambiguity is the whole diagnostic, because a name-collision problem produces ambiguity while a uniform miss means the target spelling is not in the key space at all. This is the shape the four-lane fix (9dbbbd52a) removed from cpp/perl/groovy and that java (33,720/33,720) and python (33,541/33,541) reach 100% with. Caught by swift/external-override's two forbid rows (`overrides -> LocalBase.handle`, `overrides -> ExternalBase.handle`) and by swift/payload-and-complexity's target pin — proved by reverting the analyzer line and reading 21/22",
+    transform: (r: any) => ({
+      ...r,
+      relationships: rels(r).map((x: any) => {
+        if (type(x) !== "overrides") return x
+        const owner = x?.metadata?.overriddenOwner
+        if (!owner) return x
+        return { ...x, target: `${owner}.${String(x.target ?? "")}` }
+      }),
+    }),
+  },
+  // ── RECEIVER TYPING (2026-11-29) ────────────────────────────────────────────────────────────────
+  {
+    id: "swift/receiver-typing-claim-dropped",
+    language: "swift",
+    defectClass: "payload-loss",
+    description:
+      "RECEIVER TYPING regression: drops metadata.owner/ownerEvidence from every edge that carries them, so a consumer again cannot tell which type declares the member a leaf names. MEASURED motivation: 40,207 ambiguous rows over the 1,507-file arm (calls 21,320 · uses 13,494 · instantiates 5,393), with `request` alone declared on 189 types. Caught by swift/receiver-typing's meta.owner expect rows",
+    transform: (r: any) => ({
+      ...r,
+      relationships: rels(r).map((x: any) => {
+        if (!x?.metadata?.owner) return x
+        const md = { ...x.metadata }
+        delete md.owner
+        delete md.ownerEvidence
+        return { ...x, metadata: md }
+      }),
+    }),
+  },
+  {
+    id: "swift/receiver-typing-first-wins-conflict",
+    language: "swift",
+    defectClass: "fabricated-payload",
+    description:
+      "RECEIVER TYPING regression: publishes the FIRST site's owner on a pool whose sites name DIFFERENT receivers. The dedupe emits one edge for both sites, so a first-wins claim is FALSE for half the sites that row covers — the exact overclaim the conflict block exists to prevent. Caught by swift/receiver-typing's `target: decode, meta.owner: Handler` forbid row",
+    transform: (r: any) => ({
+      ...r,
+      relationships: rels(r).map((x: any) => {
+        // Re-claim a handler-typed owner on the `decode` leaf, which the conflict block withdrew.
+        if (type(x) !== "calls" || String(x?.target ?? "") !== "decode") return x
+        return { ...x, metadata: { ...(x?.metadata ?? {}), owner: "Handler", ownerEvidence: "param" } }
+      }),
+    }),
+  },
 ]
 
 export const SWIFT_ONTOLOGY_MUTANTS: SwiftMutant[] = ONTOLOGY_MUTANTS
