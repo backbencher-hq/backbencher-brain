@@ -1,6 +1,6 @@
 {
   "generatedFrom": {
-    "analyzerSha256": "5ff0ceaa0eb805c1beb1fb5dceb80e173ea10a5710ebcb42e95950550be28d09",
+    "analyzerSha256": "ff9c426ef54d04ace0677e62bad97ab64ae71d93354432db703acead9042d99d",
     "corpusRoot": "/home/ishaq2321/bb_tests/repositories",
     "extensions": [
       ".clj",
