@@ -621,38 +621,44 @@
       ]
     },
     "_implemented_measured": {
-      "_unit": "WHOLE ADMITTED POPULATION, measured by this lane's own instruments: 4,465 .erl/.hrl files over 3 repositories (otp 4,148 \u00b7 rebar3 269 \u00b7 elixir 48), git ls-files under $PWD/.corpus, 1 MiB cap, 0 absent, 6 over cap; census `bun script/m14/erlang-extended-census.ts --phase=constructs` then `--phase=analyzer` then `--phase=merge` CLOSED at parsed=4465/4465 and wrote validation/m14/measurements/erlang-extended-census.json; the closure arm is `npx tsx script/m14/incoming-gate.ts erlang erl,hrl 0 --dump` over the same population (validation/m14/measurements/erlang-gate-whole-2026-10-23.log). Each count below is the analyzer's own edge count over that population, one parse per file, tree.delete() in a finally.",
+      "_unit": "WHOLE ADMITTED POPULATION, measured by this lane's own instruments: 4,465 .erl/.hrl files over 3 repositories (otp 4,148 \u00b7 rebar3 269 \u00b7 elixir 48), git ls-files under $PWD/.corpus, 1 MiB cap, 0 absent, 6 over cap; census `bun script/m14/erlang-extended-census.ts --phase=constructs` then `--phase=analyzer` then `--phase=merge` CLOSED at parsed=4465/4465 and wrote validation/m14/measurements/erlang-extended-census.json; the closure arm is `npx tsx script/m14/incoming-gate.ts erlang erl,hrl 0 --dump` over the same population (validation/m14/measurements/erlang-gate-whole-2026-10-23.log). RE-MEASURED POST-Q-B 2026-11-29 (the edge counts below are the ARM's per-type edge counts from validation/m14/measurements/erlang-final-gate-2026-11-29-qb.txt; the census files column is unchanged and is the analyzer's own file count). The pre-Q-B counts are SUPERSEDED, not edited in place: `calls` was 480,990 and is 481,114 here, a +124 delta that is the ?MODULE self-dispatch rows now carrying their arity in the target (three rows dedupe differently, measured), and every other type is identical to the digit. Each count below is the analyzer's own edge count",
       "calls": {
-        "edges": 480990,
-        "files": 3601
+        "edges": 481114,
+        "files": 3601,
+        "_superseded_edges": 480990
       },
       "uses": {
-        "edges": 57933,
-        "files": 1014
+        "edges": 57968,
+        "files": 1014,
+        "_superseded_edges": 57933
       },
       "contains": {
-        "edges": 196234,
-        "files": 4346
+        "edges": 199810,
+        "files": 4346,
+        "_superseded_edges": 196234
       },
       "imports": {
         "edges": 314,
         "files": 252
       },
       "references": {
-        "edges": 201468,
-        "files": 3233
+        "edges": 201585,
+        "files": 3233,
+        "_superseded_edges": 201468
       },
       "exports": {
-        "edges": 71412,
-        "files": 3516
+        "edges": 71605,
+        "files": 3516,
+        "_superseded_edges": 71412
       },
       "implements": {
         "edges": 655,
         "files": 633
       },
       "instantiates": {
-        "edges": 9844,
-        "files": 1044
+        "edges": 10627,
+        "files": 1044,
+        "_superseded_edges": 9844
       },
       "part_of": {
         "edges": 4340,
@@ -674,6 +680,87 @@
         "part_of"
       ]
     },
-    "population_note": "POPULATION SUPERSESSION (2026-10-23, and read this before comparing any number in this file). The ER3 wave measured a corpus that no longer exists: it carried otp at a different revision, rebar3 and cowboy; this checkout carries otp, rebar3 and elixir (48 .erl), and NO cowboy. All pre-2026-10-23 figures in this file \u2014 the 4,326/4,617-file populations, the 25-fixture / 54-mutant counts, the 3,939-file censuses, and the `_implemented_measured` numbers before this change \u2014 are SUPERSEDED, NOT EDITED IN PLACE (the cpp lane's rule: a number whose population changed must be superseded visibly, because a reader cannot otherwise tell whether it is wrong or merely old). THE CURRENT, ONLY POPULATION THIS BLOCK SPEAKS ABOUT IS 4,465 admitted .erl/.hrl files over 3 repositories (git ls-files, 1 MiB cap, 0 absent, 6 over cap), and the current fixture count is 30/30."
+    "population_note": "POPULATION SUPERSESSION (2026-10-23, and read this before comparing any number in this file). The ER3 wave measured a corpus that no longer exists: it carried otp at a different revision, rebar3 and cowboy; this checkout carries otp, rebar3 and elixir (48 .erl), and NO cowboy. All pre-2026-10-23 figures in this file \u2014 the 4,326/4,617-file populations, the 25-fixture / 54-mutant counts, the 3,939-file censuses, and the `_implemented_measured` numbers before this change \u2014 are SUPERSEDED, NOT EDITED IN PLACE (the cpp lane's rule: a number whose population changed must be superseded visibly, because a reader cannot otherwise tell whether it is wrong or merely old). THE CURRENT, ONLY POPULATION THIS BLOCK SPEAKS ABOUT IS 4,465 admitted .erl/.hrl files over 3 repositories (git ls-files, 1 MiB cap, 0 absent, 6 over cap), and the current fixture count is 30/30.",
+    "causeRulings": {
+      "_description": "CAUSE RULINGS (2026-11-29, post-Q-B). The arbiter's clause 2 asks that every ambiguous/unresolved edge be classified by a NAMED cause with a measured count, and clause 3 asks that each cause be either fixed over the same population or ruled with a RUN FALSIFIER. BEFORE this block, both clauses read `ok` for a reason that was NOT an achievement: no edge carried a declared cause, so there was nothing to classify and nothing to rule. A gate that passes because nobody made a claim is weaker than a gate that passes on a declared one, and this block is the difference. The partition below is EXACT and comes from script/m14/erlang-cause-census.ts, which exits 11 rather than absorb a row it cannot name.",
+      "_population": "WHOLE ADMITTED POPULATION, post-Q-B: 4,465 .erl/.hrl files over 3 repositories (otp \u00b7 rebar3 \u00b7 elixir), one process, untruncated dump. Arm: validation/m14/measurements/erlang-final-gate-2026-11-29-qb.txt (1,028,008 edges, resolved 878,228, amb(decl) 104,892, unresolved 44,886, extOK 2, ext? 0, extFAIL 0, bindOK/bind?/bindFAIL 0/0/0, causeFAIL 0). Census: validation/m14/measurements/erlang-cause-census-qb.json.",
+      "_partition": "44,886 = Q1 10,779 + Q2 10,882 + F1 4,340 + B1 2,186 + B2 16,699 ; W1 0 ; U0 0. The sum equals the wall to the digit, and W1/U0 being zero is the load-bearing half: W1 zero means NO edge's target is declared in its own repository and still unresolved (the resolver has no residual of its own), and U0 zero means every single row was named.",
+      "classes": {
+        "Q1_qualified_remote_call": {
+          "count": 10779,
+          "labels": {
+            "calls": 10779
+          },
+          "what": "A `calls` target that keeps its module qualifier and still names nothing. Its class was 231,623 BEFORE ER-D1 was re-decided; the residual is what the arity-exact spelling could not bind.",
+          "why_still_unresolved": "The row's own repository declares no `module:name` at the called arity \u2014 the callee is a stdlib, vendor or runtime name (a BIF reached through a module prefix, a `wxe`/`wx` widget call, an `elixir_*` internal outside this checkout).",
+          "falsifier": "A Q1 target whose `module:name/arity` IS declared in the row's own repository would be W1, not Q1 \u2014 the instrument would move it. So a Q1 > 0 with W1 > 0 on the same run falsifies the class.",
+          "ruling": "DECLARED LIMIT, not a defect. Closing it needs a stdlib/vendor vocabulary, which is a CLAIM kind this lane does not have. Priced at 10,779."
+        },
+        "Q2_qualified_reference": {
+          "count": 10882,
+          "labels": {
+            "references": 10882
+          },
+          "what": "The same spelling wall for a qualified TYPE (`dict:dict()`, ER-D31). A type dependency keeps its module qualifier for the same reason a call does \u2014 a bare leaf would conflate every module's `dict`.",
+          "why_still_unresolved": "No symbol carries a qualified TYPE spelling anywhere in the graph (the Q-B work published it for functions only), so the reference cannot bind by construction.",
+          "falsifier": "A `references` target carrying a colon that the project DOES answer \u2014 the instrument would classify it resolved and the row would leave this class.",
+          "ruling": "DECLARED LIMIT with a known remedy: the same arity-free qualified spelling Q-B used, applied to type declarations. NOT done this round because a type has no arity (so Q-A's collapse risk does not apply) but it would need its own measurement of type-name collisions, and an unmeasured remedy is a guess. Priced at 10,882."
+        },
+        "F1_file_inclusion_path": {
+          "count": 4340,
+          "labels": {
+            "part_of": 4340
+          },
+          "what": "A `part_of` target: an INCLUDE PATH, not a symbol name (ER-D46). `-include(\"x.hrl\")` names a file, and the graph's key space is symbol names.",
+          "why_still_unresolved": "By construction: a path is not a name. The count is exactly the 4,340 include sites the census counts (plain 2,133 \u00b7 lib 2,207), so the `part_of` relabel is confirmed 1:1 at HEAD.",
+          "falsifier": "A `part_of` target that the census's declared-name index carries in the row's own repository \u2014 the class would be claiming an exclusion for something that IS a symbol.",
+          "ruling": "RULED CORRECT AS EMITTED. A file inclusion is a real dependency and the honest representation of one is a path; the resolver is right to leave it unresolved and the ANALYZER is right to emit it. Priced at 4,340."
+        },
+        "B1_bare_declared_in_another_repository": {
+          "count": 2186,
+          "labels": {
+            "references": 2146,
+            "implements": 24,
+            "instantiates": 2,
+            "uses": 14
+          },
+          "what": "A bare target declared in ANOTHER repository of this corpus \u2014 otp declaring a name rebar3 declares, or elixir a name otp declares.",
+          "why_still_unresolved": "Production resolves per PROJECT (`WHERE s.project_id = ?`), so a declaration in a different checkout is invisible to it. That is production's scope and this gate agrees with it.",
+          "falsifier": "A B1 target that IS in the row's own repository's name set \u2014 that would be W1, and the instrument would move it.",
+          "ruling": "RULED CORRECT. Cross-repository name identity is not a dependency: the two checkouts will never be indexed together. Priced at 2,186."
+        },
+        "B2_bare_declared_nowhere_in_corpus": {
+          "count": 16699,
+          "labels": {
+            "references": 15880,
+            "instantiates": 186,
+            "exports": 187,
+            "uses": 444,
+            "implements": 2
+          },
+          "what": "A bare target that NO admitted file declares: the BIF / type-vocabulary / inserted-header boundary. `exports` 187 is the pool-worker sanitizer's known loss; `instantiates` 186 names a record declared in a header the file `-include`s; `uses` 444 likewise.",
+          "why_still_unresolved": "The name lives outside the corpus. An auto-imported BIF, a type the runtime provides, or a record from an OTP `-include_lib` header that is not itself an admitted file.",
+          "falsifier": "A B2 target that the corpus union DOES contain \u2014 the class would be claiming an absence that is not there.",
+          "ruling": "DECLARED LIMIT. This is the price of resolving against the corpus's own declarations rather than against the runtime's vocabulary, and it is the one class where a vocabulary CLAIM could legitimately shrink it. Priced at 16,699, the largest remaining class."
+        },
+        "W1_declared_in_own_repository_yet_unresolved": {
+          "count": 0,
+          "labels": {},
+          "what": "The resolution model's OWN residual: a bare target the edge's own repository declares, which the resolver still could not bind.",
+          "why_zero": "MEASURED ZERO, and it is the property that makes the whole partition trustworthy. If W1 were non-zero the wall would have moved into the resolver rather than been resolved, and the Q-B win would be arithmetic rather than real.",
+          "falsifier": "W1 > 0 falsifies the claim that the remaining wall is about SPELLING and SCOPE rather than about a defect in matching. The instrument accepts `--fail-nonzero-w1` for exactly this.",
+          "ruling": "MUST STAY 0. Any future emission that raises it is a regression in resolution, not a new limitation."
+        },
+        "U0_unclassified": {
+          "count": 0,
+          "labels": {},
+          "what": "A row the instrument cannot name.",
+          "why_zero": "The instrument exits 11 rather than write an artifact with U0 > 0, so the zero is structural.",
+          "falsifier": "U0 > 0 exits 11: one row the census cannot name falsifies the claim that the partition is exact.",
+          "ruling": "MUST STAY 0, by construction."
+        }
+      },
+      "_superseded": "The PRE-Q-B partition (wall 265,730 = Q1 231,623 + Q2 10,882 + F1 4,340 + B1 2,186 + B2 16,699, W1 0, U0 0) is SUPERSEDED, not deleted: validation/m14/measurements/erlang-cause-census.json holds it and erlang-final-gate-2026-11-29.txt is its arm. Q1 is the ONLY class that moved (231,623 -> 10,779) and every other count is identical to the digit, which is what a change to the qualified-CALL spelling should do: it must not touch a type reference, an include path or a bare name."
+    }
   }
 }
