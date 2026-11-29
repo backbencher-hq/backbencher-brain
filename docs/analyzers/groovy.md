@@ -426,8 +426,8 @@ Merged closure over **528,318 edges / 8,102 files**
 | calls | 185,292 | 39,205 | 40,939 | 105,148 | 0 | 146,087 |
 | uses | 35,061 | 8,605 | 7,093 | 19,363 | 0 | 26,456 |
 | contains | 57,518 | 57,518 | 0 | 0 | — | 0 |
-| imports | 81,040 | 0 | 0 | 3,366 | 76,970 | 3,366 |
-| references | 102,124 | 7,714 | 3,398 | 91,012 | 0 | 94,410 |
+| imports | 81,040 | 0 | 0 | 3,366 | 77,336 | 3,366 |
+| references | 102,124 | 7,714 | 3,398 | 88,506 | **2,506** | 91,904 |
 | exports | 9,932 | 9,932 | 0 | 0 | — | 0 |
 | extends | 5,138 | 1,261 | 457 | 3,420 | 0 | 3,877 |
 | implements | 3,007 | 1,224 | 48 | 1,735 | 0 | 1,783 |
@@ -435,7 +435,7 @@ Merged closure over **528,318 edges / 8,102 files**
 | instantiates | 25,428 | 6,316 | 3,383 | 15,729 | 0 | 19,112 |
 | decorates | 17,915 | 827 | 85 | 3,099 | **13,904** | **3,184** |
 | renders / mixes_in / part_of | 0 | — | — | — | — | ruled |
-| **TOTAL** | **528,318** | **138,465 (26.2%)** | **55,403** | **242,872** | **13,904** | **298,275** |
+| **TOTAL** | **528,318** | **138,465 (26.2%)** | **55,403** | **240,366** | **93,746** | **295,769** |
 
 `extFAIL 0 · bindFAIL 0 · causeFAIL 0`. `imports` resolves 0 **by construction** — its target is a
 module path and the row is sourced at the package / `(script)` sentinel precisely so
@@ -489,6 +489,34 @@ Result: **unresolved+amb 17,145 → 3,184 (−13,961), extOK 0 → 13,904, extFA
 17,915 and `resolved` unchanged for every type the claim does not touch. Three mutants pin it:
 `decorates-claim-dropped` (the pre-fix shape), `decorates-claim-list-blind` (certifies a project's own
 `@interface` — the hiding risk), `decorates-artifact-certified` (the parse-artifact leak).
+
+### `references` — the reserved-platform-root citation, 71 rows on a slice and **2,506 on the population**
+
+`references` carried **extOK 0** against 91,012 unresolved: the same asymmetry that made `decorates`
+recoverable, one kind over. The census (`groovy-residual-census-2026-11-29.md`) classified every dotted
+`references` row by whether its root is a package the corpus DECLARES — all 8,078 files scanned:
+
+| | rows | share |
+| --- | --- | --- |
+| dotted root the corpus **DECLARES** | **1,161** | 77.5% |
+| dotted root it does **NOT** declare | 346 | 22.9% |
+
+The top roots — `org` 706 · `grails` 256 · `spock` 154 · `groovy` 89 · `graphql` 85 · `geb` 47 — are
+**all packages this corpus declares**. ⇒ **A blanket namespace claim on the dotted half would have
+certified 1,161 rows of the project's own code as external.** So the claim is root-by-root:
+**`java` / `javax` / `jakarta` only** (JLS §6.1 / JPMS, reserved to the platform by specification);
+`org`/`grails`/`spock`/`groovy`/`graphql`/`geb`/`liquibase`/`com`/`io` are **excluded by name**. The
+exclusion list is evidence, not taste — and the sentence that governs, against any future reader who
+wants to "simplify" it, is the census's own: a blanket claim *"would have looked like a 1,903-row win
+and cost 3,682 hidden rows"*, and the same trade at `references` scale is 346 won for 1,161 hidden.
+
+Bare targets are **not** claimed: `TimeUnit` has no leading segment for `namespaceMatchOf` to match, and
+the census measured `calls`/`uses`/`instantiates` at 99.9% / 100% / 97.9% **bare** — which is why no
+claim was built for those kinds at all.
+
+Result: **`references` extOK 0 → 2,506, unresolved 91,012 → 88,506, `extFAIL` 0**, with edges (528,318)
+and resolved (138,465) **invariant** — the claim adds no edge, removes none, and displaces no
+resolution, because every candidate row was already unresolved.
 
 ## Differential ground truth
 
