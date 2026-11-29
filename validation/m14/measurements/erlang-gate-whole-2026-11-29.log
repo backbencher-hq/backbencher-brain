@@ -1,0 +1,269 @@
+[INFO] [02:34:31] [ast-engine] tree-sitter core initialized {"wasmFile":"/tmp/bb-ts-core.wasm"}
+[INFO] [02:34:31] [ast-engine] language grammar allocated {"language":"erlang"}
+[INFO] [02:34:31] [ast-engine] language parser loaded {"language":"erlang","wasmPath":"/tmp/bb-wasm_tree-sitter-erlang_tree-sitter-erlang.wasm_28_fz9k9ux3h"}
+[INFO] [02:36:16] [ast-engine] language parser loaded {"language":"erlang","wasmPath":"/tmp/bb-wasm_tree-sitter-erlang_tree-sitter-erlang.wasm_28_g0llb5z90"}
+[INFO] [02:37:17] [ast-engine] language parser loaded {"language":"erlang","wasmPath":"/tmp/bb-wasm_tree-sitter-erlang_tree-sitter-erlang.wasm_28_g1dvfe4i9"}
+[INFO] [02:38:57] [ast-engine] language parser loaded {"language":"erlang","wasmPath":"/tmp/bb-wasm_tree-sitter-erlang_tree-sitter-erlang.wasm_28_g2nhn702j"}
+  … 2000/4465 parsed (0 failed, 0 degraded) 357s — httpd.hrl
+[INFO] [02:40:27] [ast-engine] language parser loaded {"language":"erlang","wasmPath":"/tmp/bb-wasm_tree-sitter-erlang_tree-sitter-erlang.wasm_28_g3t2hjqsc"}
+[INFO] [02:45:02] [ast-engine] language parser loaded {"language":"erlang","wasmPath":"/tmp/bb-wasm_tree-sitter-erlang_tree-sitter-erlang.wasm_28_g7be2cjox"}
+[INFO] [02:47:18] [ast-engine] language parser loaded {"language":"erlang","wasmPath":"/tmp/bb-wasm_tree-sitter-erlang_tree-sitter-erlang.wasm_28_g91r0k1tn"}
+[INFO] [02:50:51] [ast-engine] language parser loaded {"language":"erlang","wasmPath":"/tmp/bb-wasm_tree-sitter-erlang_tree-sitter-erlang.wasm_28_gbrnpf4p6"}
+  … 4000/4465 parsed (0 failed, 0 degraded) 1192s — wxListbook.erl
+[INFO] [02:54:22] [ast-engine] language parser loaded {"language":"erlang","wasmPath":"/tmp/bb-wasm_tree-sitter-erlang_tree-sitter-erlang.wasm_28_geglwkkrt"}
+DUMP	calls	unresolved	win32reg:open	/home/ishaq2321/bb_tests/repositories/elixir/lib/elixir/scripts/windows_installer/update_system_path.erl:9	-	-	-	-
+DUMP	calls	unresolved	win32reg:change_key	/home/ishaq2321/bb_tests/repositories/elixir/lib/elixir/scripts/windows_installer/update_system_path.erl:10	-	-	-	-
+DUMP	calls	unresolved	win32reg:value	/home/ishaq2321/bb_tests/repositories/elixir/lib/elixir/scripts/windows_installer/update_system_path.erl:11	-	-	-	-
+DUMP	calls	unresolved	lists:foldl	/home/ishaq2321/bb_tests/repositories/elixir/lib/elixir/scripts/windows_installer/update_system_path.erl:14	-	-	-	-
+DUMP	calls	unresolved	string:replace	/home/ishaq2321/bb_tests/repositories/elixir/lib/elixir/scripts/windows_installer/update_system_path.erl:19	-	-	-	-
+DUMP	calls	unresolved	string:split	/home/ishaq2321/bb_tests/repositories/elixir/lib/elixir/scripts/windows_installer/update_system_path.erl:22	-	-	-	-
+DUMP	calls	unresolved	win32reg:set_value	/home/ishaq2321/bb_tests/repositories/elixir/lib/elixir/scripts/windows_installer/update_system_path.erl:25	-	-	-	-
+DUMP	calls	unresolved	win32reg:open	/home/ishaq2321/bb_tests/repositories/elixir/lib/elixir/scripts/windows_installer/update_system_path.erl:29	-	-	-	-
+DUMP	calls	unresolved	win32reg:change_key	/home/ishaq2321/bb_tests/repositories/elixir/lib/elixir/scripts/windows_installer/update_system_path.erl:30	-	-	-	-
+DUMP	calls	unresolved	win32reg:value	/home/ishaq2321/bb_tests/repositories/elixir/lib/elixir/scripts/windows_installer/update_system_path.erl:31	-	-	-	-
+DUMP	calls	unresolved	lists:foldl	/home/ishaq2321/bb_tests/repositories/elixir/lib/elixir/scripts/windows_installer/update_system_path.erl:34	-	-	-	-
+DUMP	calls	unresolved	string:replace	/home/ishaq2321/bb_tests/repositories/elixir/lib/elixir/scripts/windows_installer/update_system_path.erl:38	-	-	-	-
+DUMP	calls	unresolved	string:split	/home/ishaq2321/bb_tests/repositories/elixir/lib/elixir/scripts/windows_installer/update_system_path.erl:41	-	-	-	-
+DUMP	calls	unresolved	win32reg:set_value	/home/ishaq2321/bb_tests/repositories/elixir/lib/elixir/scripts/windows_installer/update_system_path.erl:44	-	-	-	-
+DUMP	part_of	unresolved	elixir.hrl	/home/ishaq2321/bb_tests/repositories/elixir/lib/elixir/src/elixir.erl:16	-	-	-	-
+DUMP	references	ambBoth	string	/home/ishaq2321/bb_tests/repositories/elixir/lib/elixir/src/elixir.erl:23	-	-	-	-
+DUMP	references	ambBoth	string	/home/ishaq2321/bb_tests/repositories/elixir/lib/elixir/src/elixir.erl:24	-	-	-	-
+DUMP	references	unresolved	nonempty_string	/home/ishaq2321/bb_tests/repositories/elixir/lib/elixir/src/elixir.erl:25	-	-	-	-
+DUMP	references	unresolved	any	/home/ishaq2321/bb_tests/repositories/elixir/lib/elixir/src/elixir.erl:27	-	-	-	-
+DUMP	references	unresolved	any	/home/ishaq2321/bb_tests/repositories/elixir/lib/elixir/src/elixir.erl:29	-	-	-	-
+DUMP	calls	unresolved	io:setopts	/home/ishaq2321/bb_tests/repositories/elixir/lib/elixir/src/elixir.erl:36	-	-	-	-
+DUMP	calls	unresolved	file:native_name_encoding	/home/ishaq2321/bb_tests/repositories/elixir/lib/elixir/src/elixir.erl:37	-	-	-	-
+DUMP	calls	unresolved	init:get_argument	/home/ishaq2321/bb_tests/repositories/elixir/lib/elixir/src/elixir.erl:39	-	-	-	-
+DUMP	calls	unresolved	code:add_pathsa	/home/ishaq2321/bb_tests/repositories/elixir/lib/elixir/src/elixir.erl:41	-	-	-	-
+DUMP	calls	unresolved	application:get_env	/home/ishaq2321/bb_tests/repositories/elixir/lib/elixir/src/elixir.erl:53	-	-	-	-
+DUMP	calls	unresolved	application:get_env	/home/ishaq2321/bb_tests/repositories/elixir/lib/elixir/src/elixir.erl:58	-	-	-	-
+DUMP	calls	unresolved	application:set_env	/home/ishaq2321/bb_tests/repositories/elixir/lib/elixir/src/elixir.erl:63	-	-	-	-
+DUMP	calls	unresolved	prim_tty:isatty	/home/ishaq2321/bb_tests/repositories/elixir/lib/elixir/src/elixir.erl:63	-	-	-	-
+DUMP	calls	unresolved	code:ensure_loaded	/home/ishaq2321/bb_tests/repositories/elixir/lib/elixir/src/elixir.erl:66	-	-	-	-
+DUMP	calls	unresolved	elixir_config:static	/home/ishaq2321/bb_tests/repositories/elixir/lib/elixir/src/elixir.erl:104	-	-	-	-
+DUMP	calls	unresolved	elixir_config:new	/home/ishaq2321/bb_tests/repositories/elixir/lib/elixir/src/elixir.erl:105	-	-	-	-
+DUMP	calls	unresolved	elixir_sup:start_link	/home/ishaq2321/bb_tests/repositories/elixir/lib/elixir/src/elixir.erl:107	-	-	-	-
+DUMP	calls	unresolved	elixir_config:delete	/home/ishaq2321/bb_tests/repositories/elixir/lib/elixir/src/elixir.erl:111	-	-	-	-
+DUMP	calls	unresolved	elixir_config:delete	/home/ishaq2321/bb_tests/repositories/elixir/lib/elixir/src/elixir.erl:116	-	-	-	-
+DUMP	calls	unresolved	code:ensure_loaded	/home/ishaq2321/bb_tests/repositories/elixir/lib/elixir/src/elixir.erl:124	-	-	-	-
+DUMP	calls	unresolved	code:ensure_loaded	/home/ishaq2321/bb_tests/repositories/elixir/lib/elixir/src/elixir.erl:125	-	-	-	-
+DUMP	calls	unresolved	string:to_integer	/home/ishaq2321/bb_tests/repositories/elixir/lib/elixir/src/elixir.erl:130	-	-	-	-
+DUMP	calls	unresolved	erlang:system_info	/home/ishaq2321/bb_tests/repositories/elixir/lib/elixir/src/elixir.erl:130	-	-	-	-
+DUMP	calls	unresolved	code:ensure_loaded	/home/ishaq2321/bb_tests/repositories/elixir/lib/elixir/src/elixir.erl:132	-	-	-	-
+DUMP	calls	unresolved	erlang:function_exported	/home/ishaq2321/bb_tests/repositories/elixir/lib/elixir/src/elixir.erl:132	-	-	-	-
+DUMP	BOUND	REACHED	40	-	-	-	-	-
+DUMP TRUNCATED at the 40-row bound — THIS DUMP IS NOT THE WHOLE NON-RESOLVED SET, and a reconciler over it will under-count the movement.
+  qualified-name join: 0 row(s) resolved by the qualified-name join (the name model alone would not have resolved them) — slash branch: 0 of 2284 row(s) asked · namespace branch: 0 of 988485 row(s) asked
+  case fold (project key space): 0 row(s) moved from unresolved to a declaration whose spelling differs only in case (this language is not opt-in: the fold is inert)
+  module-qualified resolution: 0 row(s) retargeted from '<Module>.<name>' to the leaf, because the claimed module's file is the ONE file in the repo declaring that name
+  module channel: 0 row(s) resolved through it — the claimed module's file declares the name once, so the qualified spelling names that declaration even where the bare name is NOT unique project-wide
+  module channel refusals: 0 row(s) where the module's file declares the name NOWHERE (a re-export, an unpublished record selector, or a class-instance name) and 0 where it declares it more than once
+  implements class-like resolution: 0 row(s) resolved by the class-like rule (the key's CLASS declarations under the bare, then the parenthesised, spelling; a member of the same name is not a rival for an `implements` row)
+incoming gate — erlang
+corpus root: /home/ishaq2321/bb_tests/repositories (OVERRIDDEN by BB_CORPUS_ROOT — a DIFFERENT population from the default <corpus-root>/bb_tests/repositories; a rate measured here is not comparable with a rate measured there)
+population: 4465 parsed of 4465 sampled (corpus has 4465 .erl,hrl files across 3 repos; stride sample)
+population: admitted extensions = .erl, .hrl (SOURCE: the CALLER'S ARGUMENT (an explicit set — deliberate, and the table's set is printed beside it)) (the ROUTER'S ONE TABLE says: .erl, .hrl — SAME as this run) (2 spellings) — PLUS a bare BASENAME equal to any of them WHEN THE ROUTER'S OWN DETECTION GIVES IT TO THIS LANE (`Makefile` has no extension to match, and an extension-only rule measured 129 files where the production router admits 4465 for THIS lane in THIS run — but the router's verdict is a LANGUAGE, not a spelling: `dart-sdk/sdk/bin/dart` is a bash script and is NOT this lane's file).
+project index: NOT USED — this is the per-file population, which is NOT the one production parses (re-run with --index to measure that one)
+excluded from that population: 0 tracked-but-absent/unreadable + 6 over the 1 MB cap (largest 1.7 MB) — above the cap the engine extracts structurally, not as an analyzer
+parse failures: 0   degraded (regex fallback): 0
+endpoint keys indexed: name + 0 qualifiedName alias(es). A lane that publishes a file-scoped qualified name and targets that path is measured, not missed.
+empty results: 3 file(s) hold NO CONTENT AT ALL (0 bytes or whitespace). The run missed nothing, the population is COMPLETE, and these are NOT a defect.
+empty results: 20 file(s) hold CONTENT AND RETURNED NOTHING. **THIS COUNTER CANNOT TELL WHICH OF THREE THINGS THEY ARE**: content that cannot declare anything (comments, blank bodies — population COMPLETE), a genuine parse failure or timeout (a HOLE in it), or a file the analyzer declined. Do NOT report them as a hole without reading them.
+    ????? /home/ishaq2321/bb_tests/repositories/otp/bootstrap/lib/stdlib/include/ms_transform.hrl
+    ????? /home/ishaq2321/bb_tests/repositories/otp/bootstrap/lib/stdlib/include/qlc.hrl
+    ????? /home/ishaq2321/bb_tests/repositories/otp/erts/test/erlc_SUITE_data/src/enable.hrl
+    ????? /home/ishaq2321/bb_tests/repositories/otp/erts/test/erlc_SUITE_data/src/foo.erl
+    ????? /home/ishaq2321/bb_tests/repositories/otp/lib/compiler/src/core_parse.hrl
+ambiguous is counted by DECLARATION here. The kind-count is shown beside it because the fleet's earlier number used it, and the two differ by two orders of magnitude.
+resolution scope: PER PROJECT (the repository a file belongs to) — production's scope. `parallel-indexer.resolveRelationships` fills `target_symbol_id` only from a project-scoped qualified-name exact match, or from a bare name whose count in THAT project is exactly 1 (`_res_name.cnt = 1`, `WHERE s.project_id = ?`). A name that collides with a declaration in ANOTHER project is not ambiguous to production and is not counted as ambiguous here.
+
+TABLE 1 — PER PROJECT, the scope production resolves in (this is the verdict's):
+type          edges    resolved  collRes  amb(decl)  amb(kind)  unresolved  extOK   ext?    extFAIL  bindOK   bind?   bindFAIL  causeOK  causeFAIL
+----------------------------------------------------------------------------------------------------------------------------------------------------
+calls         481107   249419    0         65         47         231623      0       0       0        0        0       0         0        0
+uses          57968    36216     0         21294      17035      458         0       0       0        0        0       0         0        0
+contains      199810   199810    123617    0          0          0           0       0       0        0        0       0         0        0
+imports       314      93        0         219        155        0           2       0       0        0        0       0         0        0
+references    201585   108573    0         64104      45471      28908       0       0       0        0        0       0         0        0
+exports       71605    71125     0         293        170        187         0       0       0        0        0       0         0        0
+extends       0        0         0         0          0          0           0       0       0        0        0       0         0        0
+implements    655      151       0         478        468        26          0       0       0        0        0       0         0        0
+overrides     0        0         0         0          0          0           0       0       0        0        0       0         0        0
+instantiates  10627    5950      0         4489       3748       188         0       0       0        0        0       0         0        0
+decorates     0        0         0         0          0          0           0       0       0        0        0       0         0        0
+renders       0        0         0         0          0          0           0       0       0        0        0       0         0        0
+mixes_in      0        0         0         0          0          0           0       0       0        0        0       0         0        0
+part_of       4340     0         0         0          0          4340        0       0       0        0        0       0         0        0
+---------------------------------------------------------------------------------------------
+TOTAL         1028011  671337    123617    90942      67094      265730      2       0       0        0        0       0         0        0
+collRes = of `resolved`: the target had MORE THAN ONE declaration, so production's tie-break chose the row — the indexer measures 37,318 of 49,729 such picks as WRONG · extOK = external claim the PROJECT CONFIRMS · ext? = claim no check can reach (no identifier owner, and no project fact for it) · extFAIL = claim the project REFUTES, counted against the lane
+bindOK = a target SPELLED as a binding (`<callable>\u0000<binding>`), which no declaration can answer · bind? = a separator with nothing after it · bindFAIL = marked as a binding but spelled so it CAN name a declaration, counted against the lane
+causeOK = bucket 3: the target names nothing here and the edge DECLARED why (a base beyond the run's reach), so it is stated rather than claimed — NEVER folded into resolved · causeFAIL = a declared cause whose own reason does not check out, counted against the lane
+amb(kind) is a SUBSET of amb(decl), printed beside it for comparison: resolved + amb(decl) + unresolved + bindOK + bind? + bindFAIL + extOK + ext? + extFAIL + causeOK + causeFAIL = the edge count, exactly.
+separator tripwire: 0 published key(s) contain `\u0000` of 1028011 edges measured (0 required: a declaration name carrying it would make a binding claim unfalsifiable)
+    of those 2 verified: 2 by owner lookup in the key space, 0 against the project's own pubspec files + file list
+EDGES A MARKER SET EXPLAINS — NOT-RESOLVED, PLUS BINDINGS (diagnostic, PER PROJECT scope, up to 5 marker sets per type ordered by amb+unresolved, then any binding-bearing set):
+type          metadata KEYS on the edge                           resolved  amb      unres    extClaim  binding  cause
+--------------------------------------------------------------------------------------------------------------------------
+callArity+context+erlangSpecific                    249419    0        34       0         0        0
+context+erlangSpecific                              102834    2        3        0         0        0
+erlangSpecific+isFileInclusion+isInclude+partRole   0         0        1        0         0        0
+--------------------------------------------------------------------------------------------------------------------------
+extClaim = a claim on this marker set the project VERIFIED or that no check can reach · binding = edges on this marker set SPELLED as a binding · cause = edges on this marker set whose analyzer DECLARED why it could not reach the base (bucket 3; never a resolution, and its own column so it cannot be mistaken for one). Grouped by KEY only: a value would split one marker into a signature per symbol it names.
+
+TABLE 2 — PER CORPUS (one pooled key space; NOT the verdict's scope, shown because every earlier dart number in this programme was measured this way):
+type          edges    resolved  amb(decl)  unresolved  extFAIL
+-----------------------------------------------------------------
+calls         481107   82431     166988     34          0
+uses          57968    8052      28164      0           0
+contains      199810   199810    0          0           0
+imports       314      90        3          0           0
+references    201585   49563     59015      0           0
+exports       71605    14845     56280      0           0
+extends       0        0         0          0           0
+implements    655      147       4          0           0
+overrides     0        0         0          0           0
+instantiates  10627    2884      3066       0           0
+decorates     0        0         0          0           0
+renders       0        0         0          0           0
+mixes_in      0        0         0          0           0
+part_of       4340     0         0          1           0
+-----------------------------------------------------------------
+TOTAL         1028011  357822    313520     35          0
+
+BINDING INTENT — the EXACT test beside the count model's upper bound (resolvedAmongCollision):
+  intended = a declaration in the edge's OWN FILE ON the edge's own line answers to the target
+  (exact only where the edge line IS the target symbol's line: contains, exports.)
+  For every other type the edge line is the READ SITE, so a same-file row is sameFileUnproven —
+  not wrong and not right; arbitraryTwin is the file-crossing class in both cases.
+  type          edges    intended  sameFileUnproven arbitraryTwin            nothingAnywhere  noTarget
+  calls         481107   0         249419           0                        34               0
+  uses          57968    0         32452            3764                     0                0
+  contains      199810   199774    36               0                        0                0
+  imports       314      0         3                90                       0                0
+  references    201585   0         76836            31742                    0                0
+  exports       71605    0         71100            25                       0                0
+  implements    655      0         3                148                      0                0
+  instantiates  10627    0         4117             1833                     0                0
+  part_of       4340     0         0                0                        1                0
+  TOTAL         1028011  199774    433966           37602                    35               0
+  INTENT CLOSURE: ** 8 ROW(S) DO NOT CLOSE ** — type and the unaccounted edge count: calls 231654 · uses 21752 · imports 221 · references 93007 · exports 480 · implements 504 · instantiates 4677 · part_of 4339. A class is missing from the classification.
+  COLUMN NAMES SPELL THE MEANING, because a previous name cost a lane 45,967 edges of
+  false alarm: sameFileUnproven = the OWN FILE declares it (line inconclusive here);
+  arbitraryTwin = the OWN FILE DECLARES NOTHING and another file does — THIS is the
+  own-file-absent class; nothingAnywhere = NO FILE IN THE RUN declares it, which is NOT
+  the same question and is two orders of magnitude smaller on nim's calls row.
+  validated against the STORE by validation/m14/fixtures/hcl/tools/store-binding-truth.mts — its
+  own-file+own-line column is this class read off brain_relationship.target_symbol_id.
+CLAIM-CARRYING AMBIGUOUS EDGES — the amb(decl) column is NOT claim-aware. Its claim-carrying
+share, BY CLAIM KIND: 219 of this lane's 90942 ambiguous edge(s) carry a claim — 0 VERIFIED · 0 NOT verified · 0 REFUTED · 0 CONTRADICTED · 219 OWN-FILE-SILENT · 0 n/a.
+    owner            VERIFIED 0 · not verified 0 · REFUTED 0 · CONTRADICTED 0 · OWN-FILE-SILENT 219 · n/a 0
+  ^ 219 OWN-FILE-SILENT: only ANOTHER file declares the target. **THIS IS NOT A
+    REFUTATION.** css's marker means "THIS FILE declares no --x" (real-css-analyzer.ts:115), and a
+    PER-FILE claim cannot be refuted by another file's declaration — yet the arbiter checked the
+    PROJECT key space and called all 180 of css's ambiguous edges contradicted. Some generic markers
+    are instead about a NAME'S ORIGIN (isStdlib, stdlibModule, nimStdlibModule), which this project
+    declaring a same-named symbol does not falsify either. A per-MARKER scope table would settle it
+    and does not exist, so this class is reported WITH ITS COUNT and NOT as a failure.
+  A CLAIM IS NOT A RESOLUTION: the outcome is deliberately untouched, because an edge can be BOTH
+  ambiguous and file-shaped, and subtracting the claim would HIDE a real collision rather than
+  resolve it. Size the repairable work from the VERIFIED count, not the raw amb(decl) column.
+
+CLAIM-CARRYING RESOLVED EDGES — the tie-break's DISCARDED claims, recorded because they were
+DROPPED. A claim that arrived on a row the OWN FILE already answered is now RECORDED, and it
+moved no count: 3 of this lane's 671337 resolved edge(s) carry a claim the
+tie-break settled — 0 VERIFIED · 0 NOT verified · 0 REFUTED · 3 CONTRADICTED · 0 OWN-FILE-SILENT · 0 n/a.
+    owner            VERIFIED 0 · not verified 0 · REFUTED 0 · CONTRADICTED 3 · OWN-FILE-SILENT 0 · n/a 0
+  A CLAIM IS NOT A RESOLUTION, AND A DISCARDED CLAIM IS NOT A DEFECT: the tie-break IS production's
+  own rule (the own file's declaration is the answer), so the claim is refuted rather than applied.
+  It is counted here so that "how many claim-carrying edges did the name model settle" is READABLE.
+
+AMBIGUOUS / UNRESOLVED TARGETS (worklist; counts sampled per type — don't read a type's absence here as a zero, read TABLE 1):
+  calls
+    amb  'MACRO-def'                                2 declarations  [function]
+    amb  'MACRO-defmacro'                           2 declarations  [function]
+    amb  'try'                                      5 declarations  [function|struct]
+    amb  'CellSetupRequestFDD'                      2 declarations  [function|struct]
+    unres  win32reg:open
+    unres  win32reg:change_key
+    unres  win32reg:value
+    unres  lists:foldl
+    ^ amb: showing 4 of 21 collected · unres: showing 4 of 25 collected + **221157 omitted by the cap**. THIS LIST IS A SAMPLE — read TABLE 1 for the full counts.
+  uses
+    amb  stacktrace                                 2 declarations  [property]
+    amb  caller                                     4 declarations  [function|property]
+    amb  elixir_erl                                 2 declarations  [module|struct]
+    amb  context                                    2 declarations  [property]
+    unres  f60
+    unres  f61
+    unres  f62
+    unres  f63
+    ^ amb: showing 4 of 25 collected + **20453 omitted by the 25-name cap and never collected** · unres: showing 4 of 25 collected + **401 omitted by the cap**. THIS LIST IS A SAMPLE — read TABLE 1 for the full counts.
+  imports
+    amb  lists                                      9 declarations  [function|module]
+    amb  asn1ct_gen                                 2 declarations  [module]
+    amb  cerl                                       8 declarations  [module|property|type]
+    amb  string                                     52 declarations  [function|macro|module|property|type]
+    ^ amb: showing 4 of 17 collected · unres: showing 0 of 0 collected. THIS LIST IS A SAMPLE — read TABLE 1 for the full counts.
+  references
+    amb  string                                     2 declarations  [constant|function]
+    amb  line                                       3 declarations  [function|macro|property]
+    amb  var_context                                2 declarations  [constant|function]
+    amb  generated                                  4 declarations  [function|macro|property]
+    unres  nonempty_string
+    unres  any
+    unres  elixir:eval_local_handler
+    unres  MODULE
+    ^ amb: showing 4 of 25 collected + **43699 omitted by the 25-name cap and never collected** · unres: showing 4 of 25 collected + **16155 omitted by the cap**. THIS LIST IS A SAMPLE — read TABLE 1 for the full counts.
+  exports
+    amb  'MACRO-def'                                2 declarations  [function]
+    amb  'MACRO-defmacro'                           2 declarations  [function]
+    amb  '-'                                        2 declarations  [function]
+    amb  '+'                                        2 declarations  [function]
+    unres  driver_system_info_base_ver
+    unres  driver_system_info_prev_ver
+    unres  character
+    unres  snprintf
+    ^ amb: showing 4 of 25 collected + **258 omitted by the 25-name cap and never collected** · unres: showing 4 of 25 collected + **162 omitted by the cap**. THIS LIST IS A SAMPLE — read TABLE 1 for the full counts.
+  implements
+    amb  gen_event                                  2 declarations  [function|module]
+    amb  application                                22 declarations  [constant|function|module|property|struct|type]
+    amb  gen_server                                 2 declarations  [function|module]
+    amb  ct_hooks                                   4 declarations  [module|property|type]
+    unres  gen_server
+    unres  supervisor
+    unres  mnesia_access
+    unres  not_a_behaviour
+    ^ amb: showing 4 of 16 collected · unres: showing 4 of 7 collected. THIS LIST IS A SAMPLE — read TABLE 1 for the full counts.
+  instantiates
+    amb  elixir_erl                                 2 declarations  [module|struct]
+    amb  elixir_tokenizer                           2 declarations  [module|struct]
+    amb  event                                      34 declarations  [constant|function|method|property|struct|type]
+    amb  empty                                      15 declarations  [function|property|struct]
+    unres  file_info
+    unres  frotz
+    unres  t_bs_matchable
+    unres  cg_break
+    ^ amb: showing 4 of 25 collected + **4014 omitted by the 25-name cap and never collected** · unres: showing 4 of 25 collected + **113 omitted by the cap**. THIS LIST IS A SAMPLE — read TABLE 1 for the full counts.
+  part_of
+    unres  elixir.hrl
+    unres  elixir_tokenizer.hrl
+    unres  kernel/include/file.hrl
+    unres  eunit/include/eunit.hrl
+    ^ amb: showing 0 of 0 collected · unres: showing 4 of 25 collected + **2868 omitted by the cap**. THIS LIST IS A SAMPLE — read TABLE 1 for the full counts.
+
+DUMP TRUNCATED — 356634 eligible row(s) were NOT dumped (the 40-row bound was reached). The dump above is NOT the whole non-resolved set.
+VERDICT: FAIL — CLAUSE 1 (every edge resolves, or carries a claim the project verifies) FAILS — 356672 ambiguous/unresolved + 0 refuted claim(s) + 0 claim(s) no check can reach (ext? 0, bind? 0)  --  90942 ambiguous + 265730 unresolved of 1028011 edges, resolved against the file's OWN PROJECT (production's scope)
+  clause 1 FAIL — every edge resolves, or carries a claim the project verifies
+           356672 ambiguous/unresolved + 0 refuted claim(s) + 0 claim(s) no check can reach (ext? 0, bind? 0)
+  clause 2 ok   — every ambiguous/unresolved edge classified by a NAMED cause, with a measured count
+           no edge carries a declared cause (residual 356672)
+  clause 3 ok   — each cause fixed over the SAME population, or ruled with a RUN FALSIFIER
+           no declared cause carries a count, so there is nothing to rule
+  clause 4 ok   — extFAIL / bindFAIL / causeFAIL = 0
+           extFAIL 0 · bindFAIL 0 · causeFAIL 0
+  (the same edges under the pooled corpus key space: 313520 ambiguous + 35 unresolved — that number is about the CORPUS's name collisions, not about resolution as production performs it)
+instrument self-test: PASS (control fired)
+
+Scope of a PASS: this population, this analyzer digest, resolution only. It does NOT
+say the edges point at the RIGHT declaration — that is differential.ts's question.

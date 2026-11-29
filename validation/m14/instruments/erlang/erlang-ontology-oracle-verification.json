@@ -1,0 +1,66 @@
+{
+  "at": "2026-11-29T08:00:10.096Z",
+  "script": "verify-erlang-ontology-oracle",
+  "corpus": {
+    "root": "<corpus-root>/bb_tests/repositories",
+    "repos": [
+      "otp",
+      "elixir"
+    ],
+    "fixtures": 30,
+    "corpusFiles": 0
+  },
+  "agreement": {
+    "exports": {
+      "truth": 70,
+      "analyzer": 70,
+      "missing": 0,
+      "unexplained": 0,
+      "detailMismatch": 0,
+      "exMissing": [],
+      "exUnexplained": [],
+      "exDetail": []
+    },
+    "imports": {
+      "truth": 4,
+      "analyzer": 4,
+      "missing": 0,
+      "unexplained": 0,
+      "detailMismatch": 0,
+      "exMissing": [],
+      "exUnexplained": [],
+      "exDetail": []
+    }
+  },
+  "reachability": {
+    "exports": 70,
+    "imports": 4
+  },
+  "abilityToFail": [
+    {
+      "name": "broken/export-type-read-as-export",
+      "verdict": "the broken copy WAS detected",
+      "detail": [
+        "exports: truth 70 MISSING 0 unexplained 0 identity 10   live: MISSING 0 unexplained 0 identity 0",
+        "imports: truth 4 MISSING 0 unexplained 0 identity 0   live: MISSING 0 unexplained 0 identity 0"
+      ]
+    },
+    {
+      "name": "broken/fa-arity-read-as-zero",
+      "verdict": "the broken copy WAS detected",
+      "detail": [
+        "exports: truth 70 MISSING 0 unexplained 0 identity 93   live: MISSING 0 unexplained 0 identity 0",
+        "imports: truth 4 MISSING 0 unexplained 0 identity 0   live: MISSING 0 unexplained 0 identity 0"
+      ]
+    },
+    {
+      "name": "broken/import-module-atom-not-read",
+      "verdict": "the broken copy WAS detected",
+      "detail": [
+        "exports: truth 70 MISSING 0 unexplained 0 identity 0   live: MISSING 0 unexplained 0 identity 0",
+        "imports: truth 0 MISSING 0 unexplained 4 identity 0   live: MISSING 0 unexplained 0 identity 0"
+      ]
+    }
+  ],
+  "failures": 0
+}
