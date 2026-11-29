@@ -1,3 +1,0 @@
-[INFO] [02:04:05] [ast-engine] tree-sitter core initialized {"wasmFile":"/tmp/bb-ts-core.wasm"}
-[INFO] [02:04:05] [ast-engine] language grammar allocated {"language":"kotlin"}
-[INFO] [02:04:05] [ast-engine] language parser loaded {"language":"kotlin","wasmPath":"/tmp/bb-wasm_tree-sitter-kotlin_tree-sitter-kotlin.wasm_28_fbygshg3r"}
