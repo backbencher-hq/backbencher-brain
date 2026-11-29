@@ -288,6 +288,27 @@
         "ruling": "A `type_definition` with no body is not a definition and publishes no symbol.",
         "reason": "A `:: Int -> Int` stranded after a `foreign export` line re-parses as a type_definition and made the lane declare a type named `Int` in a file that declares none.",
         "evidence": "validation/m14/fixtures/clean/macro-operator-ffi (forbidSymbols Int); mutant clean/bodyless-type-definition-published"
+      },
+      {
+        "id": "CL-D14",
+        "node_type": "parameters",
+        "ruling": "A parameter in scope SHADOWS every module callable: a higher-order application is not a call to a declaration.",
+        "reason": "`takeWhile f [a:x] | f a = …` published `calls takeWhile -> f` because the lookup fell through to the module table (302 corpus rows). The frame's pattern-bound names are collected in the pre-pass (`frameParams`).",
+        "evidence": "differential calls 1,378 -> 160; fixtures 15/15; mutants 26/26"
+      },
+      {
+        "id": "CL-D15",
+        "node_type": "braced class body",
+        "ruling": "A class body comes in two shapes — `class_member` wrappers and a BRACED body whose members are type_signatures directly — and both declare members.",
+        "reason": "`class List .l e where { _cons :: …; _decons :: …; };` had no member set, so its instances' overrides could not be paired by the oracle.",
+        "evidence": "oracle overrides rule; differential overrides 199 -> 30 analyzer-only"
+      },
+      {
+        "id": "CL-D16",
+        "node_type": "polymorphic instance",
+        "ruling": "A polymorphic instance (last argument a TYPE VARIABLE) collapses its owner to the class and publishes no self-override.",
+        "reason": "Composing `<target>.<member>` for `instance List [!] a` asserts a declaration overrides itself; the analyzer declines it by rule and the oracle now mirrors that.",
+        "evidence": "oracle overrides rule"
       }
     ],
     "rulings_without_a_bucket": {
