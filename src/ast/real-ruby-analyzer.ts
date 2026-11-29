@@ -3707,6 +3707,43 @@ export class RealRubyAnalyzer implements ASTEngine.LanguageAnalyzer {
   }
 
   /**
+   * THE CLASS A BARE `new` CONSTRUCTS, or `undefined` when it constructs none.
+   *
+   * A receiverless `new` is `self.new`, and what `self` IS decides everything: in a singleton method
+   * (`def self.x`) or a class body, `self` is the class and the row is an instantiation of it; in an
+   * INSTANCE method `new` would be a call on the object and names no class at all.
+   *
+   * ⇒ MEASURED, AND THIS IS THE SHAPE THAT WAS MISSING. `new` with no receiver and no arguments
+   * parses as an IDENTIFIER, so it reached `pushBareCall` and became `calls:new` — a call to a symbol
+   * no project declares, on a line that constructs the enclosing class (`def self.make_params; new;
+   * end`). The differential's truth had no rule for it either, so both sides were silent in different
+   * ways and the row only showed up in `ruby-oracle-verify.ts`'s whole-corpus run. Now both publish the
+   * instantiation, and the `calls:new` row is gone.
+   */
+  private rubyBareNewOwner(node: Node | null, owner: string | undefined): string | undefined {
+    let cur: any = node?.parent ?? null
+    let prev: any = node ?? null
+    let guard = 0
+    while (cur && guard++ < 400) {
+      const t = String(cur.type ?? "")
+      if (t === "singleton_method") {
+        const obj = cur.childForFieldName?.("object") ?? cur.namedChild?.(0) ?? null
+        if (obj !== null && prev !== null && obj.id === prev.id) return undefined
+        const txt = obj ? String(obj.text ?? "").trim() : ""
+        if (txt === "self") return owner
+        if (txt.length > 0) return this.leafName(txt)
+        return undefined
+      }
+      if (t === "method") return undefined
+      if (t === "class" || t === "module") return owner
+      if (t === "program") return undefined
+      prev = cur
+      cur = cur.parent ?? null
+    }
+    return undefined
+  }
+
+  /**
    * Emit a calls relationship for a bare identifier used as a method call
    * (tree-sitter-ruby parses `foo` with no receiver/args as an identifier).
    * Mirrors processCall's regular-call tail: builtins are skipped and the
@@ -3720,6 +3757,28 @@ export class RealRubyAnalyzer implements ASTEngine.LanguageAnalyzer {
     relationships: ASTEngine.UniversalRelationship[],
   ): void {
     if (RUBY_BUILTINS.has(name)) return
+    // A BARE `new` IS `self.new` (ruby lane, 2026-11-29, wave 6) — see `rubyBareNewOwner`. Handled
+    // BEFORE the builtin/suppression tests, because `new` is intrinsic and would otherwise be dropped
+    // as an unknown bare name: the row it deserves is an `instantiates` of the enclosing class (in a
+    // class context) and nothing at all (in an instance context, where `self` names no class).
+    if (name === "new" || name === "allocate") {
+      if (name === "new") {
+        const bareNewTarget = this.rubyBareNewOwner(nameNode, owner)
+        if (bareNewTarget !== undefined && bareNewTarget.length > 0) {
+          relationships.push({
+            source: enclosingMethod || owner || FILE_SCOPE_OWNER,
+            target: bareNewTarget,
+            fromSymbol: enclosingMethod || owner || FILE_SCOPE_OWNER,
+            toSymbol: bareNewTarget,
+            type: ASTEngine.RelationshipType.Instantiates,
+            line_number: this.nodeLine(nameNode),
+            confidence: 0.9,
+            metadata: { resolvedTarget: "enclosing-class" },
+          })
+        }
+      }
+      return
+    }
     if (name === "self" || name === "nil" || name === "true" || name === "false") return
     // A BARE `private` / `protected` / `public` is a visibility directive, not a
     // call. The parenthesised/symbol-list form (`private :helper`) reaches

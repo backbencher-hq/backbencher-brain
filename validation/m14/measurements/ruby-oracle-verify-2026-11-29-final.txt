@@ -1,0 +1,18 @@
+[INFO] [19:28:01] [ast-engine] tree-sitter core initialized {"wasmFile":"/tmp/bb-ts-core.wasm"}
+[INFO] [19:28:01] [ast-engine] language grammar allocated {"language":"ruby"}
+[INFO] [19:28:01] [ast-engine] language parser loaded {"language":"ruby","wasmPath":"/tmp/bb-wasm_tree-sitter-ruby_tree-sitter-ruby.wasm_844031_6wpj8c264"}
+ruby-oracle-verify — rack: 95 parsed of 95 sampled (95 discovered), failed 0
+match key = label + normTarget(target); imports = label + EXACT target
+
+calls: truth 2005 · covered 2005 · MISSING 0 · analyzerEdges 2005 · UNEXPLAINED 0
+contains: truth 1126 · covered 1126 · MISSING 0 · analyzerEdges 1126 · UNEXPLAINED 0
+exports: truth 155 · covered 155 · MISSING 0 · analyzerEdges 155 · UNEXPLAINED 0
+extends: truth 29 · covered 29 · MISSING 0 · analyzerEdges 29 · UNEXPLAINED 0
+imports: truth 341 · covered 341 · MISSING 0 · analyzerEdges 341 · UNEXPLAINED 0
+instantiates: truth 255 · covered 255 · MISSING 0 · analyzerEdges 255 · UNEXPLAINED 0
+mixes_in: truth 15 · covered 15 · MISSING 0 · analyzerEdges 15 · UNEXPLAINED 0
+overrides: truth 114 · covered 114 · MISSING 0 · analyzerEdges 114 · UNEXPLAINED 0
+references: truth 341 · covered 341 · MISSING 0 · analyzerEdges 341 · UNEXPLAINED 0
+uses: truth 177 · covered 177 · MISSING 0 · analyzerEdges 177 · UNEXPLAINED 0
+
+AGREED on this population (both directions)

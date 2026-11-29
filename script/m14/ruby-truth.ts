@@ -379,6 +379,35 @@ function selfIsForeignObject(nd: Node | null): boolean {
   return false
 }
 
+/**
+ * THE FULL LEXICAL PATH OF A CLASS/MODULE NODE — `module Rack; class Files; class Iterator` gives
+ * `Rack::Files::Iterator` for the innermost node.
+ *
+ * ⇒ WHY A PARENT WALK AND NOT THE WALK FRAME. The frame carries `scopePath`, and I added it in wave 2
+ * so the truth could mirror the analyzer's scoped identity — but only the class/module branch SETS it;
+ * every other push site (defs, blocks, mixin bodies, assignments) forwards `cls` and not `scopePath`,
+ * so by the time a nested class is visited the field is gone. MEASURED with a debug print on
+ * rack/lib/rack/files.rb: the truth recorded EVERY class scope as `""`, which made the lexical
+ * retarget produce `Files::BaseIterator` where the analyzer publishes `Rack::Files::BaseIterator`.
+ * One rule, two spellings, and the verify run reports that as a MISSING truth row AND an unexplained
+ * analyzer row at once — the signature the differential is built to show. The tree is the same
+ * evidence and cannot lose it.
+ */
+function lexicalPathOf(nd: Node | null): string {
+  const parts: string[] = []
+  let cur: Node | null = nd
+  let guard = 0
+  while (cur !== null && guard++ < 500) {
+    if (cur.type === "class" || cur.type === "module") {
+      const nameNode = cur.childForFieldName("name")
+      const nm = nameNode ? nameNode.text.trim().replace(/^::/, "") : ""
+      if (nm.length > 0) parts.unshift(nm)
+    }
+    cur = (cur as any).parent ?? null
+  }
+  return parts.join("::")
+}
+
 /** The node types that open a binding scope. */
 function isScopeNode(t: string): boolean {
   return t === "method" || t === "singleton_method" || t === "block" || t === "lambda" || t === "do_block"
@@ -642,6 +671,9 @@ export function deriveRubyEdges(root: Node, decisions?: RubyMixinDecision[], fil
 
   const bases = new Map<string, string>()
   const namespaces = new Map<string, Set<string>>()
+  /** Full lexical path per class/module NAME, and `${ownerLeaf}\0${name}` → that path (the retarget). */
+  const fullPathOf = new Map<string, string>()
+  const fqByScopeAndName = new Map<string, string>()
   /** Members declared by each class in THIS file, for implicit `overrides`. */
   const members = new Map<string, Set<string>>()
 
@@ -721,9 +753,24 @@ export function deriveRubyEdges(root: Node, decisions?: RubyMixinDecision[], fil
       }
       const superNode = n.childForFieldName("superclass")
       const superName = constantPath(superNode)
+      // THE FULL PATH IS RECORDED FOR THE LEXICAL RETARGET (2026-11-29, wave 6) — separately from
+      // `namespaces`, whose values the overrides pass already consumes with the OWNER-LEAF meaning.
+      const ownFullPath = clsName ? lexicalPathOf(n) : ""
+      if (clsName && ownFullPath.length > 0) {
+        fullPathOf.set(clsName, ownFullPath)
+        const ownerLeaf = ownFullPath.includes("::") ? ownFullPath.slice(0, ownFullPath.lastIndexOf("::")) : ""
+        const leafOfOwner = ownerLeaf.includes("::") ? ownerLeaf.slice(ownerLeaf.lastIndexOf("::") + 2) : ownerLeaf
+        fqByScopeAndName.set(`${scopePrefix ?? leafOfOwner}\u0000${clsName}`, ownFullPath)
+      }
       if (t === "class" && clsName) {
         const declarations = namespaces.get(clsName) ?? new Set<string>()
-        declarations.add(scopePrefix ?? f.cls ?? "")
+        // THE DECLARING SCOPE IS THE FULL PATH, not the parent's leaf (2026-11-29, wave 6).
+        // `class Iterator < BaseIterator` inside `module Rack; class Files` re-spells to
+        // `Rack::Files::BaseIterator` — that is what the analyzer publishes, because its frame carries
+        // the whole `scopePath`. Recording only `f.cls` (`Files`) here produced `Files::BaseIterator`,
+        // and the verify run reported the same two `extends` rows as BOTH missing truth and unexplained
+        // analyzer edges — the signature of two derivations of one rule that disagree about spelling.
+        declarations.add(scopePrefix ?? (f.scopePath !== undefined && f.scopePath.length > 0 ? f.scopePath : ""))
         namespaces.set(clsName, declarations)
       }
       if (clsName && superName) bases.set(clsName, superName)
@@ -1070,10 +1117,25 @@ export function deriveRubyEdges(root: Node, decisions?: RubyMixinDecision[], fil
         // A LOCAL left: the receiver is still instantiated, but nothing is named.
         const recv0 = constantPath(right ? right.childForFieldName("receiver") : null)
         if (recv0) push("instantiates", leafName(recv0), line, callSource)
+        else if (right !== null && right.childForFieldName("receiver") === null &&
+                 (f.selfType === "class" || f.selfType === "singleton")) {
+          // `parser = new(boundary, …)` inside `def self.parse` — a LOCAL left with a RECEIVERLESS
+          // right. `self` IS the class here, so this is an instantiation of the enclosing class, which
+          // is what the analyzer publishes (`resolvedTarget: "enclosing-class"`). rack's
+          // `lib/rack/multipart/parser.rb:155` was the verify run's last unexplained `instantiates`.
+          const enclosing0 = f.cls ?? enclosingClassLeaf(n)
+          if (enclosing0 !== undefined) push("instantiates", enclosing0, line, callSource)
+        }
         for (let i = n.namedChildCount - 1; i >= 0; i--) {
           const c = n.namedChild(i)
           if (!c) continue
-          stack.push({ n: c, parent: n, suppress: f.suppress, inBody: false, scopes: f.scopes, cls: f.cls, methodId: f.methodId, selfType: f.selfType })
+          // `inBody: f.inBody` — NOT `false` (2026-11-29, wave 6). The call being assigned is in
+          // the same body as the assignment, so its ARGUMENTS are call sites there too:
+          // `app = Rack::Auth::Basic.new(unprotected_app) { … }` publishes `calls:new` and
+          // `instantiates:Basic`, and it must also publish `calls:unprotected_app`. With `false`
+          // the bare-identifier rule below was gated off and rack's `test/spec_auth_basic.rb:23`
+          // was an unexplained analyzer row.
+          stack.push({ n: c, parent: n, suppress: f.suppress, inBody: f.inBody, scopes: f.scopes, cls: f.cls, methodId: f.methodId, selfType: f.selfType })
         }
         continue
       }
@@ -1296,6 +1358,28 @@ export function deriveRubyEdges(root: Node, decisions?: RubyMixinDecision[], fil
         if (!inFactoryAssignment) {
           if (recv) push("instantiates", leafName(recv), line, callSource)
           else if ((!recvNode || recvNode.type === "self") && f.cls) push("instantiates", f.cls, line, callSource)
+          // A BARE `new` IS `self.new` (2026-11-29, wave 6). In a SINGLETON context `self` IS the
+          // class, so a receiverless `new` constructs the enclosing class — the analyzer publishes
+          // exactly that (`instantiates <enclosing>`, `resolvedTarget: "enclosing-class"`). The
+          // oracle had no rule at all here (`f.cls` is undefined inside a method body by design),
+          // which is why rack's `def self.parse ... new(boundary, …)` read as an unexplained
+          // analyzer row. In an INSTANCE context `new` would be a call on the instance, which
+          // names no class, so nothing is published — the same refusal the analyzer makes.
+          else if (!recvNode && (f.selfType === "class" || f.selfType === "singleton")) {
+            const enclosing = f.cls ?? enclosingClassLeaf(n)
+            if (enclosing !== undefined) push("instantiates", enclosing, line, callSource)
+          }
+        }
+        // A NON-CONSTANT, NON-EXPRESSION RECEIVER keeps `calls:new` — `@x.new(r)` gives
+        // `calls:new uses:@x`, `x.new` gives `calls:new`, and the analyzer's call tail publishes the
+        // same row for both (its own comment says so: "Lowercase receivers (`task_class.new`) still
+        // fall through — that is a genuine member call"). MEASURED: this branch used to push only for
+        // an `identifier` receiver, so every `@x.new` in the corpus was an unexplained analyzer row
+        // (rack's `lib/rack/query_parser.rb:203`, `@params_class.new`).
+        if (!inFactoryAssignment && recvNode !== null && recv === null && recvNode.type !== "self" &&
+            (recvNode.type === "identifier" || recvNode.type === "instance_variable" ||
+             recvNode.type === "class_variable" || recvNode.type === "global_variable")) {
+          push("calls", "new", line, callSource)
         }
       }
       if (methodName === "include" || methodName === "extend" || methodName === "prepend") {
@@ -1551,7 +1635,33 @@ export function deriveRubyEdges(root: Node, decisions?: RubyMixinDecision[], fil
         parent.parent.childForFieldName("left")?.id === parent.id
       if (isIndexOperand) continue
       const callReceiver = parentType === "call" && parent?.childForFieldName("receiver")?.id === n.id
-      if (f.inBody && !parentIsNameField && (callReceiver || !NON_BARE_PARENTS.has(parentType)) &&
+      // A DEFAULT PARAMETER VALUE IS A CALL SITE (2026-11-29, wave 6). `def m(a = helper)` evaluates
+      // `helper` every time the method is called without the argument, so it is a call in the same
+      // body — but the walk pushes the parameters subtree with `inBody: false`, which gated the rule
+      // off. rack's `def unauthorized(www_authenticate = challenge)` was an unexplained analyzer row.
+      // The parameter's NAME (`a` itself) is the FIRST named child and must stay unpublished, so the
+      // rule is on the VALUE's position, not on the node type alone.
+      const inOptionalParam = parent !== null && parent.type === "optional_parameter"
+      const isParamName = inOptionalParam && parent!.namedChild(0)?.id === n.id
+      const inParamDefault = inOptionalParam && !isParamName
+      // A BARE `new` IS `self.new` (2026-11-29, wave 6), and it must be handled BEFORE the builtin
+      // test below — which suppresses the NAME. `new` with no receiver and no arguments parses as an
+      // IDENTIFIER, so it never reached the call branch's `new` rule and rack's
+      // `def self.make_params; new; end` stayed an unexplained analyzer row. In a SINGLETON or class
+      // context `self` IS the class, so the row is an instantiation of the enclosing class (what the
+      // analyzer publishes, with `resolvedTarget: "enclosing-class"`); in an INSTANCE context `new`
+      // would be a call on the instance and names no class, so nothing is published here and the
+      // analyzer's bare `calls:new` row stays its own (pinned by ruby/bare-call-owner's refuses).
+      const isCallMethodName = parent !== null && parent.type === "call" &&
+        parent.childForFieldName("method")?.id === n.id
+      if ((text === "new" || text === "allocate") && !parentIsNameField && !isCallMethodName) {
+        if (f.selfType === "class" || f.selfType === "singleton") {
+          const enclosingBare = f.cls ?? enclosingClassLeaf(n)
+          if (enclosingBare !== undefined) push("instantiates", enclosingBare, line, caller)
+          continue
+        }
+      }
+      if ((f.inBody || inParamDefault) && !parentIsNameField && (callReceiver || !NON_BARE_PARENTS.has(parentType)) &&
           !RUBY_BUILTINS.has(text) && !isBound(bindings, f.scopes, text)) {
         push("calls", text, line, caller)
       }
@@ -1707,22 +1817,21 @@ export function deriveRubyEdges(root: Node, decisions?: RubyMixinDecision[], fil
   // on exactly that proof; this mirrors it, because a truth that kept the bare leaf would report every
   // such row as an unexplained analyzer edge AND a missing truth row at once.
   {
-    const fq = new Map<string, string>()   // `${scope}\0${name}` -> full path
-    const scopeOf = new Map<string, string>() // class leaf -> its scope
-    for (const [name, scopes] of namespaces) {
-      if (scopes.size !== 1) continue
-      const scope = [...scopes][0]!
-      scopeOf.set(name, scope)
-      fq.set(`${scope}\0${name}`, scope.length > 0 ? `${scope}::${name}` : name)
-    }
-    if (fq.size > 0) {
+    // THE MAPS COME FROM THE TREE'S OWN PARENT CHAIN (`lexicalPathOf`), not from the walk frame: the
+    // frame's `scopePath` is set only in the class/module branch and every other push site forwards
+    // `cls` without it, so the field read `undefined` at every class node. MEASURED on
+    // rack/lib/rack/files.rb: the truth recorded EVERY scope as `""` and re-spelled
+    // `Files::BaseIterator` while the analyzer publishes `Rack::Files::BaseIterator`.
+    if (fullPathOf.size > 0) {
       for (const e of edges) {
         if (e.label !== "extends" && e.label !== "instantiates" && e.label !== "mixes_in") continue
         const tgt = e.target
         if (tgt.length === 0 || tgt.includes("::")) continue
-        const declaringScope = scopeOf.get(e.from ?? "")
-        if (declaringScope === undefined) continue
-        const full = fq.get(`${declaringScope}\0${tgt}`)
+        const srcFull = fullPathOf.get(e.from ?? "")
+        if (srcFull === undefined) continue
+        const ownerPath = srcFull.includes("::") ? srcFull.slice(0, srcFull.lastIndexOf("::")) : ""
+        const ownerLeaf = ownerPath.includes("::") ? ownerPath.slice(ownerPath.lastIndexOf("::") + 2) : ownerPath
+        const full = fqByScopeAndName.get(`${ownerLeaf}\u0000${tgt}`)
         if (full !== undefined && full !== tgt) e.target = full
       }
     }
