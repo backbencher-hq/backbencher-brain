@@ -161,6 +161,83 @@ export const DOTNET_PLATFORM_LIBRARIES: CitationVocabulary = {
   ],
 }
 
+/**
+ * GROOVY / GRADLE / JVM ANNOTATION LIBRARIES — the ANNOTATION TYPES a Groovy project is not expected
+ * to declare. SYMBOL-LEVEL, for the dart vocabulary's reason: Groovy annotations are written BARE
+ * (`@Override`, `@CompileStatic`) and a bare name has no prefix segment for a namespace root to
+ * match, so the roots are the symbols themselves.
+ *
+ * ★ WHY THIS LIST EXISTS, MEASURED RATHER THAN PROPOSED. The groovy lane's `decorates` edges target
+ * the annotation's NAME LEAF, and it had NO claim mechanism at all — `languageNamespace`,
+ * `isExternalTarget`, `isStdlib` and `externalTarget` occurred ZERO times in
+ * `src/ast/real-groovy-analyzer.ts` while java emitted them on the same JVM family. So every
+ * annotation a project does not declare itself landed on the unresolved wall. Measured over the whole
+ * admitted population (8,078 files, 17,915 `decorates` edges, 258 distinct targets):
+ *
+ *     DECLARED in corpus :  3,914 edges (21.8%)   — these CAN resolve, and must not be claimed
+ *     UNDECLARED anywhere: 14,001 edges (78.2%)   — this list, 191 distinct names
+ *
+ * The top of the measured ranking is `@Override` 6,010, `@CompileStatic` 1,996, `@Unroll` 572,
+ * `@Shared` 559, `@Issue` 461, `@Generated` 366 — overwhelmingly Groovy's own AST transforms
+ * (`groovy.transform.*`), the Gradle worker/input vocabulary, JUnit/Spock test metadata and Spring
+ * stereotypes. Census: validation/m14/measurements/groovy-decorates-cause-2026-11-29.txt.
+ *
+ * ★ WHAT IS DELIBERATELY NOT HERE, and it is the whole safety argument:
+ *   · THE THREE PARSER ARTIFACTS `package`, `class`, `name` — error recovery lexes those keywords as
+ *     annotation names (9 edges). They are not annotation types in any Groovy program, and certifying
+ *     them would launder a parse defect into `extOK`, which is the fabrication the campaign forbids.
+ *   · EVERY NAME THE CORPUS DECLARES (the 21.8% half) — a project's own `@interface` is exactly what
+ *     the name model should bind, and `strict-absent` would fall through to it anyway; it is excluded
+ *     here so the list cannot even look like it is claiming project code.
+ *   · Any name NOT measured in the census. A lane may not invent namespaces; this list is the
+ *     census's own complement, transcribed.
+ *
+ * VENDORING CAVEAT, recorded rather than hidden (the dotnet/cpp precedent): a project that VENDORS one
+ * of these types under the same name would have its own declaration claimed external. The
+ * `strict-absent` policy marker is what prevents that — the claim is honoured ONLY where the run
+ * declares nothing for the target, so a vendored `@Override` in the project still resolves to the
+ * project's declaration and the claim falls through. That is why the analyzer emits
+ * `languageNamespacePolicy: "strict-absent"` beside every one of these rows.
+ */
+export const GROOVY_ANNOTATION_LIBRARIES: CitationVocabulary = {
+  id: "groovy-annotation-libraries",
+  source: "Groovy AST transforms (groovy.transform.*) · Gradle worker/input/plugin API · JUnit 4/5 + Spock test metadata · Spring/Servlet stereotypes · GORM/JPA annotations. Every entry is a name the whole-population census measured as declared NOWHERE in the corpus (8,078 files).",
+  roots: [
+    "Override", "CompileStatic", "Unroll", "Shared", "Issue", "Generated",
+    "Autowired", "Transactional", "AutoCleanup", "SuppressWarnings", "Slf4j", "CompileDynamic",
+    "Artefact", "Delegate", "ToString", "EqualsAndHashCode", "InheritConstructors", "Inject",
+    "Subject", "RestoreSystemProperties", "ReadOnly", "Internal", "Input", "Builder",
+    "Retention", "Ignore", "Deprecated", "Target", "TempDir", "AutoFinal",
+    "Stepwise", "GroovyASTTransformation", "IgnoreIf", "BeforeEach", "AutoClone", "Value",
+    "Where", "Requires", "Id", "PathSensitive", "Memoized", "Get",
+    "Cacheable", "Inherited", "GroovyASTTransformationClass", "CacheEvict", "AfterEach", "PackageScope",
+    "PostConstruct", "Immutable", "Narrative", "TaskAction", "Qualifier", "Singleton",
+    "PluginSource", "PendingFeature", "TagLib", "Optional", "Client", "Canonical",
+    "AutoConfiguration", "ConfigurationProperties", "ConditionalOnMissingBean", "Transient", "GeneratedValue", "Async",
+    "CacheableTask", "InputFiles", "ApplyDetachedCriteriaTransform", "Nested", "SpringBootTest", "Documented",
+    "OneToMany", "BindUsing", "BindingFormat", "WithoutTenant", "NotYetImplemented", "PreAuthorize",
+    "EventListener", "Digits", "RequestMapping", "InputDirectory", "LastModifiedDate", "Lazy",
+    "OutputFile", "FunctionalInterface", "Primary", "EnableAutoConfiguration", "CreatedDate", "MicronautTest",
+    "DirtiesContext", "OutputDirectory", "Nullable", "ActiveProfiles", "SpringBootApplication", "RestController",
+    "SelfType", "Scaffold", "Action", "BeforeAll", "InputFile", "AstTransformer",
+    "AutoConfigureAfter", "Join", "Tenant", "ExtensionAnnotation", "Testcontainers", "Before",
+    "EnableConfigurationProperties", "Rollup", "EnableMicronaut", "RegisterExtension", "RepeatUntilFailure", "Enhances",
+    "GrailsBeans", "TupleConstructor", "ConditionalOnClass", "AutoConfigureBefore", "Import", "JpaEntity",
+    "OneToOne", "ConditionalOnWebApplication", "Header", "ComponentScan", "AfterAll", "NamedVariant",
+    "After", "ExtendWith", "MapConstructor", "AnnotationCollector", "ConditionalOnBean", "Suite",
+    "SelectClasses", "Embeddable", "CreatedBy", "LastModifiedBy", "Sortable", "DisableCachingByDefault",
+    "GrailsPlugin", "CachePut", "Title", "BeforeMethod", "IgnoreEmptyDirectories", "PreDestroy",
+    "Timeout", "TypeChecked", "AutoConfigureOrder", "NotBlank", "DatabaseChange", "ImportAutoConfiguration",
+    "GormASTTransformationClass", "TailRecursive", "ConditionalOnProperty", "EnableWebMvc", "Interceptor", "PostFilter",
+    "ManagedEntity", "Delete", "ClassRule", "Rule", "Execution", "ParameterizedTest",
+    "ValueSource", "AfterMethod", "Classpath", "ConditionalOnBooleanProperty", "RunWith", "SuiteClasses",
+    "BindInitializer", "PendingFeatureIf", "LocalState", "NotATag", "ConfineMetaClassChanges", "EnabledOnJre",
+    "TestPropertySource", "Validated", "ResponseBody", "Version", "Patch", "Head",
+    "Put", "FixMethodOrder", "Disabled", "Virtual", "Filter", "Retry",
+    "JsonIgnoreProperties", "BeforeClass", "AfterClass", "BeforeGroups", "See",
+  ],
+}
+
 export const CITATION_VOCABULARIES: readonly CitationVocabulary[] = [
-  JLS_JPMS, JAVA_PLATFORM_LIBRARIES, DART_SDK_CORE, ISO_C_STDLIB, PYTHON_STDLIB, ISO_CPP_STDLIB, DOTNET_PLATFORM_LIBRARIES,
+  JLS_JPMS, JAVA_PLATFORM_LIBRARIES, DART_SDK_CORE, ISO_C_STDLIB, PYTHON_STDLIB, ISO_CPP_STDLIB, DOTNET_PLATFORM_LIBRARIES, GROOVY_ANNOTATION_LIBRARIES,
 ]

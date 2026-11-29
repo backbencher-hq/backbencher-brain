@@ -57,11 +57,16 @@ type Row = Record<string, number>
 
 function parseChunk(path: string): {
   rows: Map<string, Row>; slice: [number, number] | null; admitted: number | null
-  parsed: number | null; degraded: number | null; parseFailures: number | null; repos: number | null
+  parsed: number | null; degraded: number | null; parseFailures: number | null; repos: number | null; corpusRoot: string | null
   walls: Map<string, { type: string; sig: string; resolved: number; amb: number; unres: number; extClaim: number; binding: number; cause: number }>
 } {
   const text = readFileSync(path, "utf8")
   const rows = new Map<string, Row>()
+  // THE CORPUS ROOT THE GATE PRINTED, not a default this file assumes. The gate states which
+  // population it measured in its own header, and a rate is only comparable to another rate measured
+  // on the same root — so the merge carries the gate's sentence rather than a guess.
+  const rootM = /^corpus root: (\S+)/m.exec(text)
+  const corpusRoot: string | null = rootM ? rootM[1] : null
   const sliceM = /admitted files \[(\d+), (\d+)\)/.exec(text)
   const slice: [number, number] | null = sliceM ? [Number(sliceM[1]), Number(sliceM[2])] : null
   const admM = /corpus has (\d+) [^\n]*? files across (\d+) repos/.exec(text)
@@ -155,7 +160,7 @@ function parseChunk(path: string): {
     COLS.forEach((c, i) => { row[c] = Number(parts[i + 1]) })
     rows.set(type, row)
   }
-  return { rows, slice, admitted, parsed, degraded, parseFailures, repos, walls }
+  return { rows, slice, admitted, parsed, degraded, parseFailures, repos, corpusRoot, walls }
 }
 
 const sum: Map<string, Row> = new Map()
@@ -163,6 +168,7 @@ for (const t of TYPES) sum.set(t, { type: 0 } as unknown as Row)
 const chunks: unknown[] = []
 let admittedTotal: number | null = null
 let reposTotal: number | null = null
+let corpusRootSeen: string | null = null
 let parsedTotal = 0
 let degradedTotal = 0
 let parseFailuresTotal = 0
@@ -179,6 +185,7 @@ for (const off of CHUNKS) {
     degraded: c.degraded, parse_failures: c.parseFailures, types: c.rows.size,
   })
   if (c.slice) coverage.push(c.slice)
+  if (c.corpusRoot != null) corpusRootSeen = c.corpusRoot
   if (c.admitted != null) admittedTotal = c.admitted
   if (c.repos != null) reposTotal = c.repos
   parsedTotal += c.parsed ?? 0
@@ -238,6 +245,7 @@ const out = {
   merge: "script/m14/groovy-arm-merge.ts",
   population: {
     rule: "the ADMITTED SET is the git-tracked set (git ls-files) restricted to the router's extensions (.groovy, .gvy, .gradle) and to files under the 1 MB cap; the REPO COUNT is the repositories carrying an admitted file",
+    corpusRoot: corpusRootSeen ?? "(the gate printed no corpus root; a rate here is comparable to no other run)",
     admitted_files: admittedTotal,
     repositories: reposTotal,
     parsed: parsedTotal,

@@ -416,6 +416,80 @@ recursion depth risk); `symbolMap` (Map) gives O(1) owner/name lookups;
 override resolution uses the shared `findDeclaringParent` BFS over the
 (tiny) hierarchy. No O(n²) or per-symbol O(n) scans.
 
+## Resolution — the whole-population arm, and the `overrides` trap
+
+Merged closure over **528,318 edges / 8,102 files**
+(`validation/m14/measurements/groovy-arm-closure-2026-10-22.json`, 17 contiguous ≤500-file slices):
+
+| type | edges | resolved | amb(decl) | unresolved | extOK | residual |
+| --- | --- | --- | --- | --- | --- | --- |
+| calls | 185,292 | 39,205 | 40,939 | 105,148 | 0 | 146,087 |
+| uses | 35,061 | 8,605 | 7,093 | 19,363 | 0 | 26,456 |
+| contains | 57,518 | 57,518 | 0 | 0 | — | 0 |
+| imports | 81,040 | 0 | 0 | 3,366 | 76,970 | 3,366 |
+| references | 102,124 | 7,714 | 3,398 | 91,012 | 0 | 94,410 |
+| exports | 9,932 | 9,932 | 0 | 0 | — | 0 |
+| extends | 5,138 | 1,261 | 457 | 3,420 | 0 | 3,877 |
+| implements | 3,007 | 1,224 | 48 | 1,735 | 0 | 1,783 |
+| overrides | 5,863 | **5,863** | 0 | 0 | 0 | 0 |
+| instantiates | 25,428 | 6,316 | 3,383 | 15,729 | 0 | 19,112 |
+| decorates | 17,915 | 827 | 85 | 3,099 | **13,904** | **3,184** |
+| renders / mixes_in / part_of | 0 | — | — | — | — | ruled |
+| **TOTAL** | **528,318** | **138,465 (26.2%)** | **55,403** | **242,872** | **13,904** | **298,275** |
+
+`extFAIL 0 · bindFAIL 0 · causeFAIL 0`. `imports` resolves 0 **by construction** — its target is a
+module path and the row is sourced at the package / `(script)` sentinel precisely so
+`source_symbol_id` stays NULL and `parallel-indexer` writes `source_external`. Its 0% is not a defect
+and must not be folded into a "resolution rate" without that sentence.
+
+### ★ `overrides` AT 100% IS NOT HEALTH — IT IS A SELF-PICK
+
+**Of the 5,863 resolved `overrides` rows, ≈ 5,863 bind the OVERRIDING METHOD ITSELF and ≈ 0 bind the
+declaring ancestor.**
+
+Measured on two independent contiguous 300-file slices of the gate's own sorted admitted list:
+**123 resolved rows, 123 self-bound (100.0%), 0 ancestor-bound**
+(`validation/m14/measurements/groovy-overrides-selfsplit-2026-11-29.md`). It is 100% **by mechanism**,
+so more sampling cannot move it:
+
+1. The gate resolves a bare target only when the name occurs **exactly once** in the project.
+2. This lane's `overrides` target is `localEdgeName(targetFqn)` — the **bare member leaf**.
+3. The overriding method is **itself a declaration carrying that leaf**.
+
+⇒ If the ancestor also carried the leaf the name would occur ≥2 times and the row would read
+**ambiguous**, not resolved. ⇒ A resolved bare-leaf `overrides` row requires exactly one declaration of
+the leaf, **and that one declaration is the source method.** The edge's *claim* (Sub.speak overrides
+Base.speak) is true; the *binding* proves nothing about it.
+
+⇒ **Never cite this lane's `overrides` resolved count as correctness.** Comparison: kotlin 15.3%
+ancestor-verified / 84.7% self-bound; groovy 0.0% / 100%. The instrument publishes the pair under
+`meta.overridesSelfResolution`. The real fix is an index-side target spelling (`Owner.member`) and is
+out of scope this round.
+
+### `decorates` — 17,145 residual → 3,184, via the `groovy-annotation-libraries` citation
+
+The `decorates` target is a bare annotation NAME, and the census over the whole admitted population
+found **78.2% of the 17,915 edges name an annotation that no file in the corpus declares**
+(`validation/m14/measurements/groovy-decorates-cause-2026-11-29.txt`). The lane emitted **no claim of
+any kind** before this round — `languageNamespace`/`isExternalTarget`/`isStdlib`/`externalTarget` all
+occurred zero times, while java emits them on the same JVM family.
+
+The claim is the arbiter's **`namespace` kind** (`languageNamespace` + `languageNamespacePolicy:
+"strict-absent"`), whose root list is the `groovy-annotation-libraries` vocabulary in
+`script/m14/citations.ts` — built from the census's **complement**, so every entry is a name measured
+as declared by no file in the population. `strict-absent` is the safety property: the arbiter honours
+the claim **only where the run declares nothing for the target**, so a project that vendors its own
+`@Override` still resolves to its own declaration.
+
+**Deliberately NOT certified: `package`, `class`, `name`.** Error recovery lexes those keywords as
+annotation names (9 edges in the census); they are not annotation types in any Groovy program, and a
+citation on one would launder a parse defect into `extOK`.
+
+Result: **unresolved+amb 17,145 → 3,184 (−13,961), extOK 0 → 13,904, extFAIL 0**, edges invariant at
+17,915 and `resolved` unchanged for every type the claim does not touch. Three mutants pin it:
+`decorates-claim-dropped` (the pre-fix shape), `decorates-claim-list-blind` (certifies a project's own
+`@interface` — the hiding risk), `decorates-artifact-certified` (the parse-artifact leak).
+
 ## Differential ground truth
 
 - Ground truth: `validation/m12/ground-truth/groovy.json`
