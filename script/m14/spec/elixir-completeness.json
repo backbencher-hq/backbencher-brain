@@ -337,6 +337,13 @@
         "status": "FIXED",
         "question": "A bare LOCAL call \u2014 does its identity carry the owner?",
         "resolution": "FIXED (E13, 2026-11-29): YES, when the arity is syntactically known: a call to `f/1` inside `defmodule X` is `X.f/1`, and the bare spelling handed the gate a name every module in the project could answer. MEASURED: 1,224 non-resolved bare-name call rows (916 ambDeclOnly, 289 ambBoth, 19 unresolved = 1.3% of the arm). After: calls resolved 49,496 -> 50,090, ambiguous 1,750 -> 892. THE ARITY IS REQUIRED: `defp helper, do: :ok` has no argument list, so a qualified `Owner.helper` matches nothing while the declaration publishes `Owner.helper/0` \u2014 measured the hard way (1,275 rows unresolved and a NET LOSS of 676 determinate calls before the guard; the arity-less rows keep the bare spelling). An import-resolved call (`import M, only: ...`) now carries its arity too."
+      },
+      {
+        "id": "EX-D40",
+        "node_type": "contains",
+        "status": "RULED",
+        "question": "Should `contains`/`exports` targets carry the member's arity, like every other identity?",
+        "resolution": "NO \u2014 RULED OUT BY MEASUREMENT, and the reason is the INSTRUMENT, not the language. The identity `Owner.name/arity` (EX-D30) is published as the symbol's `qualifiedName`, so the gate's key space answers to `Owner.f/1`; it does NOT answer to a bare `f/1`, and a `contains` target carries no owner (the owner is the edge's SOURCE). MEASURED, both ways: appending the arity to member targets turned 8,008 tie-break resolutions and 378 ambiguous export rows into **11,427 + 5,838 UNRESOLVED** rows in one arm (TOTAL resolved 78,810 -> 61,841) \u2014 because `contains Mod -> f/1` names nothing. The membership surfaces can only be made exact by teaching the gate's key space to accept `name/arity` as a MEMBER alias; that is an instrument change, priced in validation/m14/verification/ELIXIR-STATE.md \u00a79, not a lane decision. The lane keeps the bare member spelling and the tie-break it implies, and counts it."
       }
     ]
   },

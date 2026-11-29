@@ -1,0 +1,7 @@
+  [cold-pool] elixir:elixir: 60/60 fresh (rot 7, corpus 567)
+[elixir] elixir: files=60 tree-truth=4895 file-level-label-target-covered=4894 (100%) MISSING=1 | analyzer-edges=3864 unexplained=11 (0.3%) heuristic=0 hash=15ddb961b36ae369 | unexplained-by-label: contains=5,exports=5,calls=1
+  [cold-pool] phoenix:elixir: 0/60 fresh (rot 7, corpus 205)
+[phoenix] elixir: files=60 tree-truth=2609 file-level-label-target-covered=2609 (100%) MISSING=0 | analyzer-edges=2183 unexplained=4 (0.2%) heuristic=0 hash=734a2188d33c3f44 | unexplained-by-label: calls=3,uses=1
+  [elixir] 1 MISSING / undefined truth — samples:
+    calls inspect -> concat   (lib/elixir/lib/stream.ex)
+probe run (--lang elixir): measured 2 lane(s) — M14.0.F5 NOT written. The artifact belongs to the canonical 60-file, 50-language sweep; a scoped run is for inspecting lanes, and writing it here would replace that claim with a smaller one.

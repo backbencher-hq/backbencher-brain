@@ -46,7 +46,7 @@ clause 1 ("every edge resolves, or carries a claim the project verifies") — 2,
 | --- | --- |
 | fixtures | **86/86 PASS** |
 | mutants | **112/112 CAUGHT** |
-| differential (60-file draws) | elixir: truth 4,692 · covered **4,690 (100%)** · MISSING **2** · unexplained **1 (0%)** · phoenix: truth 2,616 · covered **2,616 (100%)** · MISSING **0** · unexplained **4 (0.2%)** |
+| differential (60-file draws) | elixir: truth 4,895 · covered **4,894 (100%)** · MISSING **1** · unexplained **11 (0.3%)** · phoenix: truth 2,609 · covered **2,609 (100%)** · MISSING **0** · unexplained **4 (0.2%)** |
 | whole-population oracle verify | `script/m14/verify-elixir/oracle-verify.ts` — **1,368 files, 0 parse failures, both directions: truth 58,104 · edges 94,100 · MISSING 24 · UNEXPLAINED 172** (0.04% / 0.18%); the residual is the operator-macro boundary in `kernel.ex` (`..`, `>`, `==`) and one map-gate row; `mixes_in`/`part_of` are reported as UNAUDITED because no truth derivation exists for them — an instrument may not convict a lane of a label it never derived |
 | claim census | `validation/m14/fixtures/elixir/claim-census.mts` — **ALL CLASSES PASS**: C1 34,714 stdlib citations (root is a prefix of the target's own module path AND in the closed list) · C2 3,265 erlang citations (no colon, in the OTP list) · C3 247 file claims (every one exists on disk) · C4a/b/c decoys silent (no hex package cited, no claim on an empty target, no project module cited as stdlib) |
 | audit instruments | `verify-elixir/firing.ts` runs (559 files, 200 sampled, 0 parse errors); `elixir-declaration.ts` was UN-RUNNABLE (`import.meta.dir` is Bun's spelling, undefined under tsx) and now runs its own self-test 4/4; `elixir-arm-classify.ts` / `elixir-mismatch-classify.ts` are argument-taking and documented; `elixir-truth.ts` is a LIBRARY (superseded by `oracles/elixir-gap-truth.ts` for the differential), not an instrument |
@@ -93,6 +93,23 @@ spec) and `decorates` by `no-addressable-target` (0 of 3,128 attributes names a 
   population is `.ex`/`.exs`** — an Erlang declaration is indexed by the ERLANG lane. The store's
   cross-language channel is name-based (`src/lsp/cross_language_hover.ts`), so an elixir→erlang
   binding appears only once the erlang lane has indexed the other side. This lane does not claim it.
+
+## 9. Escalations — priced, measured, and NOT taken by this lane
+
+**9.1 The gate's key space has no MEMBER alias, so `contains`/`exports` cannot carry arity.**
+The identity this lane publishes is `Owner.name/arity`, and it is what the key space answers to. A
+`contains`/`exports` target carries no owner (the owner is the edge's SOURCE), so `f/1` there names
+nothing. MEASURED both ways in one arm: appending the arity turned 8,008 tie-break picks and 378
+ambiguous export rows into **11,427 + 5,838 UNRESOLVED** (TOTAL resolved 78,810 → 61,841). The price of
+the fix is on the INSTRUMENT: the gate must accept `name/arity` as a member alias of the symbol whose
+`qualifiedName` is `Owner.name/arity`. Until then this lane keeps the bare member spelling and the
+tie-break the indexer itself measures as 37,318-of-49,729 wrong — counted, not excused.
+
+**9.2 `uses` needs a member index, not a better proof rule.** 2,601 ambiguous + 827 unresolved reads
+remain. The two proofs this lane owns (`struct-pattern`, `file-struct`) are exhausted: `@spec`-typed
+heads are **4 sites in the whole corpus** (measured), and the dominant shape is a receiver whose type
+no function body states. The missing ingredient is a framework/gem member index keyed
+`(package, owner, member)` — the same escalation ruby priced in `RUBY-STORE-PROPOSAL.md`.
 
 ## 7. How to reproduce every number
 
