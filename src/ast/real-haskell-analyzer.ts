@@ -129,6 +129,8 @@ const HASKELL_TYPE_BEARING_NODES = new Set([
   "class", "instance", "strict_field", "field_pattern", "forall",
   "quantified_variables", "promoted", "type_params", "constraint", "context",
   "deriving_strategy", "via", "kind_signature", "arity", "kind", "children",
+  // `@(T a b)` — a VISIBLE TYPE APPLICATION. Its subtree is a type, not an expression.
+  "type_application",
 ])
 
 export class RealHaskellAnalyzer implements ASTEngine.LanguageAnalyzer {
@@ -348,9 +350,19 @@ export class RealHaskellAnalyzer implements ASTEngine.LanguageAnalyzer {
           // constructors belong to the FAMILY and are published here, where the shape is known.
           const family = this.findNamedChildByType(node, ["name"])?.text
           const currentScope = scopeStack.length > 0 ? scopeStack[scopeStack.length - 1] : undefined
+          const instanceCtors: Node[] = []
           for (const group of ["data_constructors", "gadt_constructors"]) {
             for (const container of this.collectNamedChildrenByType(node, [group])) {
-              for (const ctor of container.namedChildren) {
+              for (const ctor of container.namedChildren) if (ctor) instanceCtors.push(ctor)
+            }
+          }
+          // A `newtype instance` wraps a `newtype`, whose constructors are DIRECT children (the
+          // `data_constructors` container only exists for `data`). Missing them dropped the instance's
+          // selector symbols and their type edges (cabal Rule.hs: `userStaticKey :: StaticKey`).
+          for (const ctor of this.collectNamedChildrenByType(node, ["newtype_constructor"])) instanceCtors.push(ctor)
+          {
+            {
+              for (const ctor of instanceCtors) {
                 if (!ctor) continue
                 const ctorName = this.extractConstructorName(ctor) ?? this.firstCtorLeaf(ctor)
                 if (!ctorName) continue
@@ -363,6 +375,30 @@ export class RealHaskellAnalyzer implements ASTEngine.LanguageAnalyzer {
                   visibility: "public",
                   metadata: { haskellSpecific: true, isDataInstanceConstructor: true, family },
                 })
+                // HSA24 (2026-11-29) — THE INSTANCE CONSTRUCTOR'S RECORD FIELDS ARE SELECTORS TOO.
+                // `newtype instance Static System fnTy = SystemStatic { userStaticKey :: StaticKey }`
+                // declares the selector and its type; this branch published the constructor and stopped,
+                // so the field had neither a symbol nor a type dependency (the truth oracle, whose field
+                // walk is generic, derived the `uses` row and read as a MISSING one).
+                const recordNode = this.findNamedChildByType(ctor, ["record"])
+                if (recordNode) {
+                  for (const field of this.collectFields(recordNode)) {
+                    const fNameNode = this.findNamedChildByType(field, ["field_name"])
+                    const fText = fNameNode?.text.trim()
+                    if (!fText) continue
+                    ctx.symbols.push({
+                      name: fText,
+                      kind: ASTEngine.SymbolKind.Property,
+                      range: this.nodeToRange(field),
+                      scope: currentScope?.name || "",
+                      ownerName: family,
+                      ownerKind: ASTEngine.SymbolKind.Type,
+                      visibility: "public",
+                      metadata: { haskellSpecific: true, isRecordField: true, isDataInstanceField: true, family },
+                    })
+                    this.pushTypeUses(ctx, fText, field, fNameNode, { isFieldType: true, isDataInstanceField: true })
+                  }
+                }
               }
             }
           }
@@ -380,6 +416,8 @@ export class RealHaskellAnalyzer implements ASTEngine.LanguageAnalyzer {
         pushedScope = this.processTypeFamilyInstance(node, ctx, scopeStack)
       } else if (node.type === "pattern_synonym") {
         pushedScope = this.processPatternSynonym(node, ctx)
+      } else if (node.type === "foreign_export") {
+        this.processForeignExport(node, ctx)
       } else if (node.type === "foreign_import") {
         pushedScope = this.processForeignImport(node, ctx, scopeStack)
       } else if (node.type === "deriving_instance") {
@@ -458,6 +496,13 @@ export class RealHaskellAnalyzer implements ASTEngine.LanguageAnalyzer {
             this.lineOf(ctor),
           )
         }
+        // HSA18 (2026-11-29) — the `field_update` names inside a construction OR an update. See
+        // `processRecordFields`: 2,704 sites per 400 cabal files had no edge of any kind.
+        this.processRecordFields(node, ctx)
+      } else if (node.type === "right_section" || node.type === "left_section") {
+        this.processSection(node, ctx, scopeStack)
+      } else if (node.type === "view_pattern") {
+        this.processViewPattern(node, ctx, scopeStack)
       } else if (node.type === "apply") {
         this.extractApplyCall(node, ctx, scopeStack)
       } else if (node.type === "infix") {
@@ -800,6 +845,11 @@ export class RealHaskellAnalyzer implements ASTEngine.LanguageAnalyzer {
     // demotes to `ext?` and can never refute.
     if (type === ASTEngine.RelationshipType.Imports && target.length > 0) {
       if (ctx.declaredTypes.has(target) || ctx.declaredFunctions.has(target)) return {}
+      // HSA21 ATTEMPTED AND REVERTED (2026-11-29) — narrowing this claim to single-token modules so the
+      // arbiter's own inferred `importPath` claim could decide a dotted module. MEASURED on cabal:
+      // `imports` unresolved went 0 → 737 while ext? did not fall (470), because `importPath` is NULLED
+      // when the module's owner is a declared name (`Test.Hspec` in a repo declaring `Test`). The lane
+      // claim exists for exactly that case, so it stays on EVERY import.
       return { externalTarget: true, externalReason: "module-namespace", externalSpecifier: target }
     }
     // HSA11 — A QUALIFIED CLASS IN AN INSTANCE HEAD NAMES ITS MODULE THROUGH THE ALIAS TOO.
@@ -831,6 +881,25 @@ export class RealHaskellAnalyzer implements ASTEngine.LanguageAnalyzer {
       }
       if (ctx.declaredTypes.has(target) || ctx.declaredFunctions.has(target)) return {}
       return { externalTarget: true, externalVia: "type" }
+    }
+    // HSA23 (2026-11-29) — A RECORD FIELD THE FILE DOES NOT DECLARE IS A LIBRARY SELECTOR.
+    // `w { lensField = 1 }` names a selector declared by the record's defining module; when that record
+    // comes from another package the target has no declaration anywhere, and MEASURED 222 `references`
+    // rows sat unresolved for exactly this shape. A field is a LOWER-CASE identifier (Haskell
+    // constructors are upper-case), the file's own field table keeps its own records in, and the claim
+    // is consulted only where the name model has nothing — so a project-declared field keeps its
+    // answer and cannot be refuted here.
+    if (type === ASTEngine.RelationshipType.References) {
+      if (!target) return {}
+      const c0 = target.charCodeAt(0)
+      if (!(c0 >= 97 && c0 <= 122) && c0 !== 95) return {}
+      for (let i = 1; i < target.length; i++) {
+        const c = target.charCodeAt(i)
+        const ok = (c >= 97 && c <= 122) || (c >= 65 && c <= 90) || (c >= 48 && c <= 57) || c === 95 || c === 39
+        if (!ok) return {}
+      }
+      if (ctx.declaredFunctions.has(target)) return {}
+      return { externalTarget: true, externalVia: "record-field" }
     }
     // HSA6 — A QUALIFIED CONSTRUCTOR NAMES ITS MODULE THROUGH THE ALIAS, exactly as a qualified
     // call does (HSA2). `Schema.VInt` and `J.String` are constructor applications through an import
@@ -1313,6 +1382,17 @@ export class RealHaskellAnalyzer implements ASTEngine.LanguageAnalyzer {
       // NO early return in any case: nested local_binds (where/let) hold more
       // declared callables — where-locals must resolve as call targets.
     }
+    // HSA17 (2026-11-29) — A RECORD FIELD IS A SELECTOR FUNCTION. `data P = P { a :: Int }` declares
+    // `a :: P -> Int`, so `a p` is a CALL and `p { a = 1 }` names the same declaration. The field was
+    // published as a Property symbol and nothing could ever target it; registering the name as a
+    // callable is what makes the selector application an edge (measured: 16 fields in one hledger
+    // module, 2,704 `field_update` per 400 cabal files).
+    if (node.type === "field") {
+      const fName = this.findNamedChildByType(node, ["field_name"])
+      // `field_name` is a LEAF in the pinned grammar (its text is the field, it has no named child)
+      const fText = fName?.text.trim()
+      if (fText) out.add(fText)
+    }
     if (node.type === "signature") {
       // HSD17 prepass: only DECLARATION signatures declare callables, and
       // only via their child-0 variable. The parens form `(e :: T)` annotates
@@ -1327,7 +1407,13 @@ export class RealHaskellAnalyzer implements ASTEngine.LanguageAnalyzer {
       // The `variable`-only test skipped it, so a file's OWN operators were not resolvable call
       // targets: measured on cabal's Lens.hs, 6 calls (`^.`, `.=`, `?=`, `%=`, ...) were missing
       // while the truth derived them from the same declaration.
-      if (first && (first.type === "prefix_id" || first.type === "infix")) {
+      // ONLY A BARE OPERATOR IN THE NAME SLOT IS A DECLARATION: `(^.) :: …` / `(<!>) :: …` parse as
+      // `prefix_id` with the operator as its only named child. An `infix` in that slot with OPERANDS is
+      // an expression that happens to carry a `::`, and registering its operator as a callable made
+      // that operator resolvable everywhere in the file — MEASURED: `strip = lstrip . rstrip` published
+      // `calls strip -> .` because a sibling `dropWhile (…) . reverse . dropWhile (…)` line declared "."
+      // as a callable (hledger String.hs).
+      if (first && (first.type === "prefix_id" || (first.type === "infix" && first.namedChildCount === 1))) {
         const op = this.findNamedChildByType(first, ["operator"])
         if (op?.text) out.add(op.text)
       }
@@ -1781,6 +1867,25 @@ export class RealHaskellAnalyzer implements ASTEngine.LanguageAnalyzer {
       }
     }
 
+    // HSA12 (2026-11-29) — A SIGNATURE NAMES THE TYPES IT TALKS ABOUT. `f :: Map String Int -> IO ()`
+    // depends on Map and IO exactly as a type synonym's right-hand side does; only the synonym was
+    // read, so the whole corpus published 882 `uses` rows while a single 300-file draw writes 3,678
+    // type-name leaves in signatures alone. Source is the DECLARED name (a method signature's source
+    // is the method), and a type VARIABLE is skipped by `typeDependencyLeaves`.
+    // THE TYPE IS THE LAST CHILD, and that is the whole rule: a signature is
+    // `variable + type-expression`, but the type-expression is spelled `function` for a plain type,
+    // `context` for `x :: Monad m => …`, `list` for `x :: [Dependency]`, and `apply`/`prefix` for the
+    // rest. Searching a fixed list of type node names missed `context` entirely — every
+    // constraint-carrying signature (`checkPVPs :: Monad m => …`) published no type dependency at all,
+    // which is most signatures in this corpus. The NAME is child 0 and must be a variable: an applied
+    // head (`concatMap snd fads :: [Dependency]`) names no single declaration, so it is skipped.
+    const srcNode = node.namedChildCount > 0 ? node.namedChild(0) : null
+    const sigTypeNode = node.namedChildCount > 1 ? node.namedChild(node.namedChildCount - 1) : null
+    if (srcNode && srcNode.type === "variable" && sigTypeNode) {
+      this.pushTypeUses(ctx, srcNode.text, sigTypeNode, null, { isSignatureType: true })
+    }
+    void nameNode
+
     // Interface/class method declarations: `class Mergeable s where merge :: ...`
     // — the signature inside a class body is a Method symbol owned by the
     // interface, matching C#/Rust/Elixir interface member handling.
@@ -2039,6 +2144,61 @@ export class RealHaskellAnalyzer implements ASTEngine.LanguageAnalyzer {
   // position is a type PARAMETER (`f a`), not a type, and publishing `a` as a
   // use of some type named `a` is exactly the fabrication the declared-type
   // contract forbids.
+  /**
+   * THE TYPE CONSTRUCTORS A TYPE EXPRESSION NAMES, in source order.
+   *
+   * A Haskell TYPE VARIABLE is lower-case (`a`, `f`, `m`) and is NOT a declaration, so it is not a
+   * dependency the graph can resolve; only an upper-case constructor (or a qualified `M.T`) names a
+   * type. This distinction is why a signature like `f :: a -> Maybe a` depends on `Maybe` and on
+   * nothing else.
+   */
+  private typeDependencyLeaves(node: Node, skip: Node | null): Node[] {
+    const out: Node[] = []
+    for (const leaf of this.collectTypeNameLeafNodes(node, skip)) {
+      const t = leaf.text.trim()
+      if (!t) continue
+      const first = t.charCodeAt(0)
+      const upper = first >= 65 && first <= 90
+      if (!upper && t.indexOf(".") < 0) continue
+      out.push(leaf)
+    }
+    return out
+  }
+
+  /** Publish `uses source -> T` for every type constructor written in `node`. */
+  private pushTypeUses(
+    ctx: HaskellContext,
+    source: string,
+    node: Node,
+    skip: Node | null,
+    meta: Record<string, any> = {},
+  ): void {
+    if (!source) return
+    // A QUALIFIED SOURCE MUST NOT REPUBLISH ITS OWN LEAF (`uses Lazy.StateT -> StateT`): the leaf is
+    // the source's last segment, so the row says nothing and the truth oracle declines it. Text-level
+    // because the skip node is the node the target was read FROM, and a qualified target's constructor
+    // is a DIFFERENT node under it.
+    const sourceLeaf = source.indexOf(".") >= 0 ? source.slice(source.lastIndexOf(".") + 1) : null
+    // A bare `name`/`constructor` IS the type: `deriving (MonadError E)`'s argument is a name NODE,
+    // and walking only its children found nothing (the first version emitted no edge for it).
+    const leaves =
+      node.type === "name" || node.type === "constructor" ? [node] : this.typeDependencyLeaves(node, skip)
+    for (const leaf of leaves) {
+      const target = leaf.text.trim()
+      if (!target || target === source) continue
+      if (sourceLeaf !== null && target === sourceLeaf) continue
+      this.pushRel(
+        ctx,
+        source,
+        target,
+        ASTEngine.RelationshipType.Uses,
+        1.0,
+        { evidenceClass: "declared_type", ...meta },
+        this.lineOf(leaf),
+      )
+    }
+  }
+
   private collectTypeNameLeafNodes(node: Node, skip: Node | null, out: Node[] = []): Node[] {
     for (let i = 0; i < node.namedChildCount; i++) {
       const c = node.namedChild(i)
@@ -2230,6 +2390,13 @@ private processPatternSynonym(node: Node, ctx: HaskellContext): boolean {
     })
     const owner = currentScope?.name || ctx.currentModule
     if (owner) {
+      // HSA12 (2026-11-29) — THE FFI SIGNATURE'S TYPES ARE DEPENDENCIES. `foreign import ccall "…"
+      // meaning_of_life_pgmc :: CInt` names CInt; every other signature form publishes it, and this one
+      // did not (the differential's single cabal residual).
+      if (sig) {
+        const sigTypeNode = sig.namedChildCount > 1 ? sig.namedChild(sig.namedChildCount - 1) : null
+        if (sigTypeNode) this.pushTypeUses(ctx, name, sigTypeNode, null, { isForeignSignatureType: true })
+      }
       this.pushRel(
         ctx,
         owner,
@@ -2261,6 +2428,54 @@ private processPatternSynonym(node: Node, ctx: HaskellContext): boolean {
       }
     }
     return true
+  }
+
+  /**
+   * HSA22 (2026-11-29) — `foreign export` IS THE ONE OUTGOING CROSS-LANGUAGE EDGE HASKELL HAS.
+   *
+   * `foreign export ccall sayHi :: IO ()` makes a Haskell function callable from C. Nothing matched
+   * `foreign_export` — the node was walked and never read, so the module's C API surface was invisible
+   * (11 such sites in cabal, every one a real export).
+   *
+   * Two facts are published, mirroring `foreign import`:
+   *   · `exports <module> -> <hsName>` — the module now offers that name to a C consumer. Skipped when
+   *     the module header already exports it (the header list is the normal case), because the same
+   *     source → target pair twice would read as two different facts.
+   *   · `references <hsName> -> <entity>` — the C symbol it answers to, when the declaration spells one
+   *     (`foreign export ccall "say_hi" sayHi`). The entity is the LAST token of the string, the same
+   *     rule the import side follows.
+   */
+  private processForeignExport(node: Node, ctx: HaskellContext): void {
+    const sig = this.findNamedChildByType(node, ["signature"])
+    const nameNode = sig ? this.findNamedChildByType(sig, ["variable"]) : undefined
+    const name = nameNode?.text
+    if (!name) return
+    const entityRaw = this.readForeignEntity(node)
+    const convention = this.findNamedChildByType(node, ["calling_convention"])?.text ?? ""
+    const entity = entityRaw ? this.foreignEntityName(entityRaw, convention) : undefined
+    const already = ctx.exports.some((e) => e.name === name)
+    if (!already && ctx.currentModule) {
+      this.pushRel(
+        ctx,
+        ctx.currentModule,
+        name,
+        ASTEngine.RelationshipType.Exports,
+        1.0,
+        { evidenceClass: "structural", isForeignExport: true },
+        this.lineOf(node),
+      )
+    }
+    if (entity && entity !== name) {
+      this.pushRel(
+        ctx,
+        name,
+        entity,
+        ASTEngine.RelationshipType.References,
+        0.9,
+        { evidenceClass: "foreign_symbol", isForeignEntity: true, isForeignExport: true },
+        this.lineOf(node),
+      )
+    }
   }
 
   private processData(node: Node, ctx: HaskellContext, scopeStack: Scope[]): boolean {
@@ -2341,6 +2556,13 @@ private processPatternSynonym(node: Node, ctx: HaskellContext): boolean {
           metadata: { isDataConstructor: true },
         })
       }
+      // HSA13 (2026-11-29) — A GADT CONSTRUCTOR IS A SIGNATURE. `MkG :: Int -> G Int` names Int and G
+      // and had no type edge at all; the type leaf walk is the signature walk.
+      if (cNode.type === "gadt_constructor" && cName) {
+        this.pushTypeUses(ctx, cName, cNode, this.findNamedChildByType(cNode, ["constructor", "name"]), {
+          isGadtConstructorSignature: true,
+        })
+      }
       // Record fields → Property symbols owned by the constructor/type
       const recordNode = this.findNamedChildByType(cNode, ["record"])
       if (recordNode) {
@@ -2359,6 +2581,9 @@ private processPatternSynonym(node: Node, ctx: HaskellContext): boolean {
               visibility: "public",
               metadata: { haskellSpecific: true, isRecordField: true },
             })
+            // HSA13 — the FIELD's type is a dependency of the field, the same rule a signature follows
+            // (`fa :: Map String Bool` → `uses fa -> Map`). 702 such type leaves per 300 files.
+            this.pushTypeUses(ctx, varNode.text, field, fNameNode, { isFieldType: true })
           }
         }
       }
@@ -2395,6 +2620,13 @@ private processPatternSynonym(node: Node, ctx: HaskellContext): boolean {
             if (h?.text) {
               derived.push(h.text)
               derivedNodes.push(h)
+              // HSA15 (2026-11-29) — `deriving (MonadError SessionError)` NAMES SessionError: the head
+              // is the derived CLASS (implements), the ARGUMENT is a type the declaration depends on.
+              // Only the head was published, so the argument had no edge anywhere in the graph.
+              for (let k = 1; k < c.namedChildCount; k++) {
+                const arg = c.namedChild(k)
+                if (arg) this.pushTypeUses(ctx, name, arg, null, { isDerivingArgumentType: true })
+              }
             }
           } else if (c.type === "parens") grab(c)
         }
@@ -2599,6 +2831,17 @@ private processPatternSynonym(node: Node, ctx: HaskellContext): boolean {
     return cur?.text || undefined
   }
 
+  /** The class of an instance head: the first `name` child AFTER a `context`, else the first. */
+  private instanceClassNode(node: Node): Node | undefined {
+    // DIRECT children only: a recursive search finds the CONSTRAINT's class first
+    // (`instance HasAmounts b => HasAmounts (PeriodicReport a b)` named the instance HasAmounts).
+    for (let i = 0; i < node.namedChildCount; i++) {
+      const c = node.namedChild(i)
+      if (c?.type === "name") return c
+    }
+    return undefined
+  }
+
   private processInstance(node: Node, ctx: HaskellContext, scopeStack: Scope[]): boolean {
     let className = ""
     let targetType = ""
@@ -2614,7 +2857,12 @@ private processPatternSynonym(node: Node, ctx: HaskellContext): boolean {
     let targetNode: Node | null = null
 
     // Shape: [context?, name(class), type_patterns?, instance_declarations?]
-    const classNode = this.findNamedChildByType(node, ["name"])
+    //
+    // HSA26 (2026-11-29) - THE CLASS NAME IS THE FIRST `name` AFTER THE CONTEXT. In
+    // `instance HasAmounts b => HasAmounts (PeriodicReport a b)` the first readable name belongs to the
+    // CONSTRAINT, so the instance was named after the context's class and its type arguments attached to
+    // the wrong owner (hledger ReportTypes.hs). A context-less head keeps the first name.
+    const classNode = this.instanceClassNode(node)
     const tpNode = this.findNamedChildByType(node, ["type_patterns"])
     if (classNode?.text) className = classNode.text
     if (tpNode) {
@@ -2718,6 +2966,14 @@ private processPatternSynonym(node: Node, ctx: HaskellContext): boolean {
     const name = targetType || className
     if (!name || name === " ") return false
 
+    // HSA14 (2026-11-29) — THE INSTANCE HEAD'S TYPE ARGUMENTS ARE DEPENDENCIES. `instance C (Maybe a)`
+    // names Maybe; only the BASE target was read, so an instance over a container type published no
+    // type edge to the container at all. The base itself is skipped (source === target), and a type
+    // VARIABLE is skipped by the same rule every other type walk follows.
+    if (tpNode) {
+      this.pushTypeUses(ctx, name, tpNode, targetNode, { isInstanceHeadType: true })
+    }
+
     const currentScope = scopeStack.length > 0 ? scopeStack[scopeStack.length - 1] : undefined
     const instRange = this.nodeToRange(node)
     if (targetNode) {
@@ -2805,7 +3061,100 @@ private processPatternSynonym(node: Node, ctx: HaskellContext): boolean {
   // ==========================================================================
   // Call extraction — apply nodes in body position.
   // ==========================================================================
+  /**
+   * HSA18 (2026-11-29) — RECORD CONSTRUCTION AND FIELD UPDATE.
+   *
+   * `P { a = x }` CONSTRUCTS a P and names the field `a`; `p { a = 1 }` updates the field of an
+   * existing value. Neither produced ANY edge: `record` and `field_update` were mentioned nowhere in
+   * this file, so 2,704 field-update sites per 400 cabal files were invisible, and record syntax is how
+   * most Haskell records are built.
+   *
+   * The construction head is the first child (`constructor` or `qualified`), the update head is the
+   * updated VALUE (`variable`) and must not claim a construction. Each `field_update`'s `field_name`
+   * is a REFERENCE to the field's selector declaration — the same target a selector application calls.
+   */
+  private processRecordFields(node: Node, ctx: HaskellContext) {
+    const fn = ctx.currentFunction
+    if (!fn) return
+    // A RECORD PATTERN (`f (P { a = x }) = …`) names fields too, and a reference is a true statement
+    // in either position, so no pattern gate is applied here — unlike `instantiates`, which is a
+    // construction and is gated by the caller.
+    for (const upd of this.collectNamedChildrenByType(node, ["field_update"])) {
+      const fName = this.findNamedChildByType(upd, ["field_name"])
+      const fText = fName?.text.trim()
+      if (!fName || !fText) continue
+      // A FIELD NAMED LIKE THE ENCLOSING FUNCTION is not a reference to itself (`buildInfo x =
+      // x { buildInfo = … }`); a self-edge states nothing.
+      if (fText === fn) continue
+      this.pushRel(ctx, fn, fText, ASTEngine.RelationshipType.References, 0.9,
+        { haskellSpecific: true, isRecordFieldReference: true, fieldName: fText }, this.lineOf(fName))
+    }
+  }
+
+  /**
+   * HSA19 (2026-11-29) — AN OPERATOR SECTION IS A PARTIAL APPLICATION. ``(`elem` xs)`` is `\x -> elem x xs`
+   * and `(1 `elem`)` is `\ys -> elem 1 ys`: both apply the operator. 157 right sections and 95 left
+   * sections per 400 cabal files, and the section node's operator/backtick name was never read.
+   */
+  private processSection(node: Node, ctx: HaskellContext, scopeStack: Scope[]) {
+    const fn = ctx.currentFunction
+    if (!fn) return
+    const op = this.findNamedChildByType(node, ["operator"])
+    if (op?.text && op.text !== "$") {
+      const target = this.resolveCallableTarget(op.text, scopeStack, ctx)
+      if (target !== undefined) {
+        this.pushRel(ctx, fn, target, ASTEngine.RelationshipType.Calls, 0.9,
+          { haskellSpecific: true, context: "operator section" }, this.lineOf(op))
+      }
+      return
+    }
+    const backtick = this.findNamedChildByType(node, ["infix_id"])
+    const name = backtick ? this.findNamedChildByType(backtick, ["variable"]) : undefined
+    if (name?.text) {
+      const target = this.resolveCallableTarget(name.text, scopeStack, ctx)
+      if (target !== undefined) {
+        this.pushRel(ctx, fn, target, ASTEngine.RelationshipType.Calls, 0.9,
+          { haskellSpecific: true, context: "backtick section" }, this.lineOf(name))
+      }
+    }
+  }
+
+  /**
+   * HSA20 (2026-11-29) — A VIEW PATTERN APPLIES A FUNCTION. `view (f -> x) = x` runs `f` on the
+   * scrutinee; the node is `view_pattern`, its first child is the function (a variable, or an `apply`
+   * whose head is one). 25 sites per 400 cabal files, none read.
+   */
+  private processViewPattern(node: Node, ctx: HaskellContext, scopeStack: Scope[]) {
+    const fn = ctx.currentFunction
+    if (!fn) return
+    const first = node.namedChildCount > 0 ? node.namedChild(0) : null
+    if (!first) return
+    let head: Node | null = first
+    if (first.type === "apply") head = first.namedChildCount > 0 ? first.namedChild(0) : null
+    if (!head) return
+    if (head.type === "variable") {
+      const target = this.resolveCallableTarget(head.text, scopeStack, ctx)
+      if (target !== undefined) {
+        this.pushRel(ctx, fn, target, ASTEngine.RelationshipType.Calls, 0.9,
+          { haskellSpecific: true, context: "view pattern" }, this.lineOf(head))
+      }
+    } else if (head.type === "qualified") {
+      const mod = this.findNamedChildByType(head, ["module"])
+      const func = this.findNamedChildByType(head, ["variable"])
+      const modText = mod ? this.stripTrailingDot(mod.text) : ""
+      if (modText && func?.text) {
+        this.pushRel(ctx, fn, `${modText}.${func.text}`, ASTEngine.RelationshipType.Calls, 0.9,
+          { haskellSpecific: true, isQualifiedCall: true, context: "view pattern" }, this.lineOf(head))
+      }
+    }
+  }
+
   private extractApplyCall(node: Node, ctx: HaskellContext, scopeStack: Scope[]) {
+    // HSA25 (2026-11-29) — A TYPE APPLICATION IS TYPE TERRITORY. `ruleCmd <- get @(ruleCmd User arg (IO ()))`
+    // contains an `apply` node SPELLED LIKE an application, so the generic walk published
+    // `calls get -> ruleCmd` — a call to a type VARIABLE, on lines that apply `get` to a TYPE. The
+    // `@(…)` subtree is a type expression and hosts no calls at all.
+    if (this.isTypePosition(node)) return
     const head = node.namedChildCount > 0 ? node.namedChild(0) : null
     if (!head) return
     const fn = ctx.currentFunction
