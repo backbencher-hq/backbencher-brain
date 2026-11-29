@@ -1,0 +1,20 @@
+{
+  "fixtureId": "haskell/foreign-export",
+  "language": "haskell",
+  "authoredBeforeAnalyzerRun": true,
+  "expectNoParseErrors": true,
+  "rationale": "HSA22 (2026-11-29) — `foreign export` was matched by NOTHING: the node type appears in the pinned grammar and the walk descended through it while no branch read it. It is Haskell's only OUTGOING cross-language edge (a Haskell function made callable from C), and cabal carries 11 sites, every one a real export.\n\nTwo facts are pinned: a foreign export the module header does NOT list still publishes an `exports` row (that is the C API surface, and it is the row that proves the marker rather than the header), and a declaration that spells its C entity publishes the `references` bridge (`sayBye -> say_bye`). The header-listed exports stay header facts — the emission is skipped when the header already names the function, so the same source/target pair is not published twice.",
+  "expectSymbols": [
+    { "name": "Foreign.Export", "kind": "module" },
+    { "name": "sayHello", "kind": "function", "ownerName": "Foreign.Export" }
+  ],
+  "expectRelationships": [
+    { "type": "exports", "source": "Foreign.Export", "target": "sayHello", "meta.isForeignExport": true, "comment": "(1) exported ONLY by the foreign declaration — the header does not list it" },
+    { "type": "references", "source": "sayBye", "target": "say_bye", "meta.isForeignEntity": true, "meta.isForeignExport": true, "comment": "(2) the cross-language bridge: the C symbol the Haskell function answers to" },
+    { "type": "exports", "source": "Foreign.Export", "target": "sayHi", "comment": "(3) the header's own export stays a header fact" }
+  ],
+  "forbidRelationships": [
+    { "type": "references", "source": "sayHello", "target": "sayHello", "comment": "(N1) a declaration with no spelled entity is not a reference to itself" },
+    { "type": "contains", "source": "sayBye", "target": "say_bye", "comment": "(N2) the C entity is a reference, not containment" }
+  ]
+}
