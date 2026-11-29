@@ -8,6 +8,14 @@
 > absent from this box since 2026-09-29; what is here now is the GHC source tree,
 > which is neither corpus. See `## VERIFY_HS9 — verdict table` at the foot.
 
+> **LANE STATE 2026-11-28 — the final pass.** `cabal` (2,151 `.hs`) and `hledger` (186 `.hs`) are
+> PRESENT on this box again (`/home/ishaq2321/bb_tests/repositories`), so the "absent since
+> 2026-09-29" caveat above is historical, not current. The lane oracle is wired, 12 labels are
+> compared, and the 60-file differential draw reads **0 MISSING / 0 unexplained** on both corpora
+> (see `## 2026-09-03 re-review wave` → "The lane oracle is WIRED"). Fixtures **13/13**, mutants
+> **33/33 caught**, fixture coverage dead-literals **0**. Four declared boundaries, each with a count,
+> in `validation/m14/measurements/haskell-done-audit-2026-11-28.md`. This lane is shipped.
+
 ## Language
 
 - Analyzer file: `src/ast/real-haskell-analyzer.ts`
@@ -185,6 +193,63 @@ uses (syntax, not calls), record-field selector calls (field reads).
 - Ground truth: `validation/m12/ground-truth/haskell.json` — `truthSource: manual_audit`.
 - Result `validation/m12/results/haskell-differential.json`: `passed: false`, expected 75, truePositive 75, falsePositive 2, falseNegative 0, unknown 0, precision 0.9740, recall 1 — 2 false positives are the lane's open defect class, not a documentation claim.
 - (The lane's `## Verification state` section records the deeper re-review history; the canonical gate row above is the one that counts.)
+
+### The lane oracle is WIRED, and the comparison now sees twelve labels (2026-11-28)
+
+`script/m14/haskell-truth.ts` derives six labels the differential's own `deriveHaskellEdges` does not
+(contains, uses, imports, exports, references, overrides). It was written, measured, and imported by
+**nothing**: the differential compared five labels, and because `deriveHaskellEdges` derives no
+`overrides`, every override row read as 100% fabrication while the six surface labels were compared
+against a zero truth.
+
+The module is now imported and called; the six labels joined the comparison set. MEASURED, 60 files
+per corpus (`validation/m14/measurements/haskell-differential-2026-11-28.txt`):
+
+| corpus | truth | covered | MISSING | analyzer edges | unexplained |
+|---|---:|---:|---:|---:|---:|
+| cabal | 1,770 | 1,770 (100%) | **0** | 1,527 | **0** |
+| hledger | 5,133 | 5,133 (100%) | **0** | 4,107 | **0** |
+
+Wiring it exposed four defects, three in the oracle and one in the analyzer, each now fixed:
+
+1. **The oracle read module names from named children only**, so a single-token name
+   (`module Foo`) returned `""`: imports truth was ZERO (cabal's 40-file draw: 572 analyzer rows) and
+   every export was filed under `Main`.
+2. **`contains` did not require the owner to be declared in the file**, so instance methods owned by
+   IMPORTED classes were expected as containment (112 false MISSING on a 40-file draw). The guard now
+   mirrors the analyzer's, including `interface` as the kind a Haskell class publishes.
+3. **Operator applications were underived** — symbolic application (`a <<>> b`), parenthesised
+   constructor application (`(:*:) <$> …`), infix constructor application, and operators declared by a
+   top-level SIGNATURE. Added, with the analyzer's own exclusions (definition heads, `$`, pattern and
+   type territory), which removed 41 `calls` + 67 `instantiates` unexplained rows on the 40-file draw.
+4. **The analyzer published bare prefix ids in value position as applications** —
+   `(>>) = (*>)` became `calls >> -> *>` and `maybe id (:) xs` became `instantiates … -> :` (five rows
+   on cabal, all constructing nothing). A prefix id is an application only as an `apply` head; the
+   emission moved there. Its own top-level operator SIGNATURES were also not registered as callables,
+   so 6 calls the truth derives (`^.`, `.=`, `?=`, `%=`) were never emitted; both fixed.
+
+### HS-G3 / HS-G9 closed in the same pass
+
+`type family` / `data family` declarations are now Type symbols with `uses` edges for the types they
+name; a `type instance` / `data instance` publishes the types its equation writes as `uses` from the
+family, and a `data instance` publishes its constructors under the family owner (the grammar wraps the
+declaration: `data_instance → data_type → data_constructors → data_constructor → prefix → constructor`,
+which the first implementation missed entirely). The nested `data_type`/`type_synomym` child of an
+instance is pruned so nothing is published twice. `deriving (C) via T` keeps its `implements` edge per
+class and now publishes `uses type -> T` for the carrier. Pinned by
+`validation/m14/fixtures/haskell/type-families` (+3 mutants) and `deriving-via` (+1 mutant); the lane
+reads **33/33 mutants caught**.
+
+**Two self-edge classes removed with the same evidence:** `module Foo (module Foo, …)` re-exports the
+declaring module and is not a dependency on another module (15 rows), and a `foreign import` whose
+Haskell name equals its C entity stated a mapping, not a reference (13 rows). The truth oracle
+declines both by rule.
+
+**The one residual, declared:** a `where`/`let`-LOCAL operator definition (`(\\) = deleteFirstsBy …`
+in PackageIndex.hs) is resolved by the analyzer's lexical model and is NOT derived by the truth
+oracle, which deliberately skips local blocks for module-level declarations. Whole-corpus reading:
+`calls` 1 MISSING / 7 unexplained of 15,970. It is a boundary of the oracle's scope, stated with its
+count rather than folded into silence.
 
 ## 2026-09-03 re-review wave (HSD11–HSD19, corpus-expanded)
 
@@ -693,8 +758,10 @@ application nor an infix/ticked constructor application, so the new edges land i
 `unexplained` — which the harness counts as confident fabrication at confidence
 0.9. It is NOT fixed by lowering confidence below 0.7: an edge measured to be a
 real call, downgraded so a gate stays green, is exactly the dishonesty the M14
-contract exists to prevent. **Master's need:** wire `hs9-oracle-operator.ts`'s
-`deriveOperatorTruth` into `deriveHaskellEdges` (master-owned).
+contract exists to prevent. **DONE 2026-11-28:** the operator derivations now live in `deriveHaskellEdges` (symbolic application,
+parenthesised/infix constructor application, operator signatures, definition-head and reference
+guards). `hs9-oracle-operator.ts` was a git-excluded run artifact and is not retained; its rules were
+re-derived from the grammar and measured against the analyzer at 0 MISSING / 0 unexplained.
 
 Note also what the same run prints, and that it is not new:
 `haskell: COMPARED WITH NO TRUTH: overrides (19 comparable, 0 truth)` — the
