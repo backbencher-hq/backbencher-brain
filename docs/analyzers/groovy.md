@@ -518,6 +518,41 @@ Result: **`references` extOK 0 → 2,506, unresolved 91,012 → 88,506, `extFAIL
 and resolved (138,465) **invariant** — the claim adds no edge, removes none, and displaces no
 resolution, because every candidate row was already unresolved.
 
+### Type parameters are published as SYMBOLS
+
+`class Box<T>`, `class Bounded<T extends Comparable>`, `class Pair<K, V extends Number>` and
+`<T> T identity(T x)` each declare a type-parameter **variable**, and this analyzer publishes it:
+`name` bare (`T`, never `Box.T`), `kind: Type`, `metadata.isTypeParameter: true`,
+`metadata.declaredOn`, `metadata.bound` when a bound is written, `ownerName`/`ownerKind` set, and the
+range on the **variable's own line**. A `contains` edge (`Box → T`) makes it reachable from its owner.
+
+Before this, the lane published **no** type-parameter symbol — `genericParameters` carried the names as
+text only — so every `references`/`calls` edge naming `T`/`E`/`K`/`V` pointed at a declaration the store
+did not hold. Purely additive: measured on a 300-file slice, `references` **edges invariant (+0)** with
+**resolved +11**, and `contains` +13 for the new owner→parameter edges.
+
+**The grammar was probed against the pinned wasm, not copied from another lane** — and Groovy has none of
+swift's trap, where `childForFieldName("name")` answered the *bound*:
+
+```
+type_parameter "T extends Comparable"  → child[0] type_identifier "T"      (the VARIABLE)
+                                        child[1] type_bound "extends Comparable"
+childForFieldName("name")              → null
+```
+
+So the variable is read structurally as `child[0]`, which is what keeps the bound out. **A wildcard is
+structurally excluded too:** on this grammar `?` lives in `type_arguments` and never in
+`type_parameters`, so it cannot reach the emitting path (scala removed 230 fabricated `?` rows).
+
+**Two measured limitations, recorded rather than hidden:**
+
+1. **`enum E<T> { A }` does not parse on the pinned grammar** (`ERROR` node, no enum declaration). A
+   grammar limitation, not an analyzer defect. **0 generic enums exist in the corpus**, so it costs
+   nothing measurable today.
+2. **`def <T> T id(T x)` mis-parses as a `field_declaration`** — with **0 ERROR nodes** and no
+   `type_parameters`, so nothing looks wrong while the generic method silently becomes a field. The
+   spelling that parses is `<T> T id(T x)`; the method path is wired to that, and the fixture pins it.
+
 ### KNOWN PERMANENT RESIDUAL — `calls` on dynamic-DSL receivers
 
 `calls` is the lane's largest unresolved block and it is **named rather than chased**. The remedy is

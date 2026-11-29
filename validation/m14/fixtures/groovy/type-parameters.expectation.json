@@ -1,0 +1,39 @@
+{
+  "fixtureId": "groovy/type-parameters",
+  "language": "groovy",
+  "authoredBeforeAnalyzerRun": true,
+  "rationale": "PINS TYPE PARAMETERS AS DECLARATIONS. Before this fix the lane published NO type-parameter symbol (`grep -c isTypeParameter` = 0) while its `genericParameters` reader collected them as TEXT only, so every `references`/`calls` edge naming `T`/`E`/`K`/`V` pointed at a declaration the store did not hold — with `references` at 91,012 unresolved and `calls` at 105,148. Scala moved 3,963 of 4,019 (98.6%) with the same fix; java's precedent is real-java-analyzer.ts:6916. THIS IS PURELY ADDITIVE: a symbol published that was not published before, no target spelling changed, nothing displaced — and the fixture count confirms it, 0 of 84 existing fixtures moved. THE SHAPES ARE PROBED AGAINST THE PINNED WASM (script/m14/tmp/groovy-tp-shape2.mts), NOT COPIED FROM ANOTHER LANE. Swift's trap was `childForFieldName(\"name\")` answering the BOUND (`Equatable`) instead of the variable with the field truthy, so a fallback behind `if (!nameNode)` never ran. Groovy does NOT have that shape: `type_parameter \"T extends Comparable\"` has child[0] `type_identifier \"T\"` and child[1] `type_bound \"extends Comparable\"`, and `childForFieldName(\"name\")` returns null — so reading child[0] STRUCTURALLY is what excludes the bound, and there is no fallback to get wrong. THE WILDCARD SINK IS STRUCTURALLY EXCLUDED, not text-tested: on this grammar a wildcard lives in `type_arguments` and NEVER in `type_parameters` (probed: `List<? extends Foo>` puts `wildcard` under `type_arguments`, and a class cannot even declare `<? ...>`), so `?` cannot reach this code path. Scala removed 230 fabricated rows of that shape. THE GENERIC-METHOD PATH IS WIRED SEPARATELY and its spelling is PINNED TO WHAT PARSES: `def <T> T id(T x)` MIS-PARSES on the pinned wasm as a `field_declaration` with 0 ERROR nodes and NO `type_parameters`, so claiming it would be a lie; `<T> T id(T x)` parses as `method_declaration type_parameters: ...` and is what this fixture uses. The misparse is recorded in the analyzer rather than silently producing a field symbol.",
+  "expectSymbols": [
+    { "name": "Box", "kind": "class" },
+    { "name": "Bounded", "kind": "class" },
+    { "name": "Pair", "kind": "class" },
+    { "name": "WildcardHolder", "kind": "class" },
+    { "name": "GenericMethodHost", "kind": "class" },
+    { "name": "T", "kind": "type", "ownerName": "Box", "meta.isTypeParameter": true, "meta.declaredOn": "class_declaration" },
+    { "name": "T", "kind": "type", "ownerName": "Bounded", "meta.isTypeParameter": true, "meta.bound": "Comparable" },
+    { "name": "K", "kind": "type", "ownerName": "Pair", "meta.isTypeParameter": true },
+    { "name": "V", "kind": "type", "ownerName": "Pair", "meta.isTypeParameter": true, "meta.bound": "Number" },
+    { "name": "T", "kind": "type", "ownerName": "identity", "meta.isTypeParameter": true, "meta.declaredOn": "method_declaration" }
+  ],
+  "forbidSymbols": [
+    {
+      "name": "Comparable",
+      "comment": "SWIFT'S TRAP, PINNED AS A FORBIDDEN ROW: a BOUND published as if it were a parameter. `T extends Comparable` declares ONE variable (`T`); `Comparable` is a TYPE REFERENCE, and publishing it as a type-parameter symbol would fabricate a declaration that no code declares. The analyzer reads child[0] structurally so this cannot happen; the row exists so a future refactor that switches to a field lookup fails here instead of in the store."
+    },
+    {
+      "name": "?",
+      "comment": "THE WILDCARD SINK: `?` is a placeholder, never a declaration. Scala removed 230 fabricated rows of exactly this shape. A wildcard lives in `type_arguments` on this grammar and can never reach the `type_parameter` path, so this row is a guard against a refactor that starts reading type ARGUMENTS as if they were parameters."
+    },
+    {
+      "name": "Box.T",
+      "comment": "THE QUALIFIED SPELLING: a type parameter is published with a BARE name. A `Box.T` symbol would never match the `T` a `references`/`calls` edge names, so it would add a symbol that resolves nothing while looking like coverage — the exact opposite of this fix's purpose (`ownerName: Box` already carries the ownership)."
+    },
+    {
+      "name": "extends",
+      "comment": "ERROR-RECOVERY DEGRADATION: `class Box<T extends>` yields `type_parameter \"T extends\"` whose child[1] is a bare `type_bound \"extends\"` with no type. The bound TEXT is stripped to empty and dropped rather than published as a bound named `extends`; this row pins that the degraded fragment never becomes a symbol either."
+    }
+  ],
+  "expectRelationships": [
+    { "type": "contains", "from": "Box", "target": "T", "comment": "The parameter is CONTAINED BY the type that declares it, so the symbol is reachable from its owner rather than floating in the name index." }
+  ]
+}
