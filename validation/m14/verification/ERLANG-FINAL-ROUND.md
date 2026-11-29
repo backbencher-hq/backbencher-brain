@@ -29,6 +29,100 @@ Population for this round (unchanged, re-verified from the corpus root at HEAD):
 | A3 cited verifiers | **CLOSED** | the three `script/m14/verify-erlang-*.ts` | `verify-erlang-identity` PASS exit 0, 19 mutations caught · `verify-erlang-contains` PASS · `verify-erlang-ontology-oracle` PASS, "each of the three broken copies was detected". The doc's claim that identity FAILS was FALSE and its prescribed fix was FALSIFIED (apply it → the check fails). Corrected in the doc |
 | E2 header/spec | **CLOSED** (first pass) | `completeness-inventory.ts --lang erlang` | header said requiredKinds is "the eight"; it is NINE. Spec said "28 in internal_silent"; the bucket holds 30 and the gate prints `134 types classified`. Both corrected, superseded not deleted |
 
+## LANE CLOSED — 2026-11-29, verified state
+
+**Every item in this file is closed, declined-and-priced, or reported to the lead. Nothing is open.**
+The ledger below was written before the work; this block is the state a fresh reader needs, and each
+figure names the instrument that printed it.
+
+### Gates, as verified at close
+
+| gate | command | state |
+|---|---|---|
+| typecheck | `npx tsc --noEmit -p tsconfig.json` | clean, exit 0 |
+| fixtures | `npx tsx script/m14/run-fixtures.ts --lang erlang` | **30/30**, baseline gate: no regressions |
+| mutants | `BB_MUTANT_ONLY="erlang/" npx tsx script/m14/mutate-analyzer.ts` | **54/54** (`filtered 2210 -> 54`) |
+| ontology mutants | `npx tsx script/m14/erlang-ontology-mutants.ts` | 11/11 CAUGHT, 0 survived |
+| source reverts | `npx tsx script/m14/erlang-source-revert.ts` | 3/3 CAUGHT, 0 missed |
+| inventory | `npx tsx script/m14/completeness-inventory.ts --lang erlang` | **134 types**, lane-pass **8/8** |
+| docs | `npx tsx script/m14/verify-analyzer-docs.ts` | 8 sections 50/50 · no unexplained cells 50/50 · FULLY complete 50/50 |
+| grammar audit | `npx tsx script/m14/audit-analyzer-grammar.ts` | erlang PASS, refs 39, unknown 0 |
+| identity | `npx tsx script/m14/verify-erlang-identity.ts` | PASS, exit 0, 19 mutations caught |
+| contains | `npx tsx script/m14/verify-erlang-contains.ts` | PASS |
+| ontology oracle | `npx tsx script/m14/verify-erlang-ontology-oracle.ts` | PASS, all three broken copies detected |
+| file-scope class | `npx tsx script/m14/verify-erlang-filescope-export.ts` | 313 module-less / 9 with exports / 21 rows |
+| grammar table | `npx tsx script/m14/verify-erlang-grammar-table.ts` | 132 distinct named, all five RULED labels 0 hits |
+
+### The incoming gate — the round's headline
+
+`BB_CORPUS_ROOT=/home/ishaq2321/bb_tests/repositories npx tsx script/m14/incoming-gate.ts erlang erl,hrl 0 --dump`
+over the **whole** admitted population (4,465 `.erl`/`.hrl` across otp · rebar3 · elixir), one process,
+untruncated dump:
+
+```
+VERDICT: FAIL on CLAUSE 1 only.
+  clause 1 FAIL  356,672 -> 149,778 ambiguous+unresolved  (the wall)
+  clause 4 ok    extFAIL 0 · bindFAIL 0 · causeFAIL 0
+```
+
+**The wall fell 265,730 -> 44,886** (edges 1,028,011 -> 1,028,008; resolved 671,337 -> 878,228;
+amb(decl) 90,942 -> 104,892, the honest rise: ambiguous is more information than "nothing found").
+
+### The residual, partitioned EXACTLY — every class ruled, priced, falsifiable
+
+```
+44,886 = Q1_qualified_remote_call                 10,779
+       + Q2_qualified_reference                   10,882
+       + F1_file_inclusion_path                    4,340
+       + B1_bare_declared_in_another_repository    2,186
+       + B2_bare_declared_nowhere_in_corpus       16,699
+       + W1_declared_in_own_repo_yet_unresolved        0
+       + U0_unclassified                              0
+```
+
+Sum equals the wall to the digit (`erlang-cause-census-qb.json`). **W1 = 0 is the load-bearing
+number**: the resolver has no residual of its own, so the remaining wall is about SPELLING and
+SCOPE, not about a defect in matching. U0 = 0 is structural (the instrument exits 11 rather than
+write an unclassified row). Rulings live in `script/m14/spec/erlang-completeness.json`
+§`coverage.causeRulings` — so the arbiter's clauses 2/3 pass on a DECLARED cause rather than on the
+absence of a claim.
+
+### The one substantive ruling this round overturned
+
+**ER-D1 re-decided by measurement.** Its composition half survives (a remote target keeps its
+module qualifier — flattening would conflate every module's `map/2`); its arity-losing half is
+overturned. `Q-A` (`module:name`) resolved 101,554 but AMBIGUATED 119,624 — net negative, rejected.
+`Q-B` (`module:name/arity`) resolves 221,181 of 231,702 (95.46%) at **zero ambiguity by
+construction**, because arity is in the key. Decided by 15,039 qualified spellings declared at more
+than one arity. Implemented at `qualifiedCallTarget`; the declaration side publishes the same
+spelling via `metadata.fqn`.
+
+### What was declined, and each with its number
+
+- **Q2's remedy** (the same qualified spelling for TYPES, 10,882 rows): a type has no arity so Q-A's
+  collapse risk does not transfer — but it still needs its own collision measurement, and an
+  unmeasured remedy is a guess. Named and priced instead.
+- **B2's vocabulary claim**: measured X 16,248 / Y 0 / Z 2,637 with a live refutation control, and
+  declined because 67.9% of the claimable set is `?MODULE` — the file's OWN module, an internal
+  edge — and the genuine external part is 1,338 rows (3.0% of the wall). The decline carries four
+  reasons and three runnable falsifiers.
+- **The 4,617-file dual lens and the ER3 corpora** (4,326 files, cowboy): SUPERSEDED, not deleted;
+  the artifacts still describe their own populations correctly.
+
+### Shared machinery reported to the lead, not routed around
+
+1. `script/m14/run-fixtures.ts` `isFileScopeUnit` compared a real-path `ownerName` against a logical
+   fixture spelling, so the clause admitted nothing — **fixed in this branch (commit `51915eecb`),
+   lead-approved and re-verified across four lanes**; class priced at 313 files / 9 with exports.
+2. `script/m14/differential.ts` — `LANG_REPOS.erlang` still names `rebar3`; the differential's
+   default draw does not reflect the admitted population.
+3. `script/m14/differential.ts` — `deriveErlangContainsTruth` is imported and never called while
+   `contains` sits inside the audited-label set.
+4. The store layer persists no `ParseResult.exports` rows; the `exports` RELATIONSHIP is the
+   persisted surface and the `ExportInfo[]` payload reaches one consumer (`lsp/graph_usages.ts:523`).
+5. The arm's `INTENT CLOSURE` collapsibility gap (8 rows do not close) is a fleet-wide arbiter
+   artifact, not lane data — every lane's dump reports it.
+
 ## GROUP A — RED GATES (nothing below counts until these are green)
 
 ### A1. `erlang/modname-unresolvable-er3` fails the F3 export invariant at HEAD
