@@ -188,7 +188,7 @@
     {
       "type": "references",
       "from": "ext",
-      "target": "dict:dict",
+      "target": "dict:dict/0",
       "meta.context": "type reference",
       "line_number": 37,
       "note": "a remote type keeps its module qualification (ER-D1: bare `dict` hashes away which module's dict)"

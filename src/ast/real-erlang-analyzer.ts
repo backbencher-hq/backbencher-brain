@@ -825,6 +825,18 @@ export class RealErlangAnalyzer implements ASTEngine.LanguageAnalyzer {
     return `${moduleColonName}/${arity}`
   }
 
+  /**
+   * ER-D31 + Q2: a qualified TYPE target spells `<module>:<name>/<arity>`.
+   *
+   * The arity is the application's argument count at the SITE, read through the same `countArgs`
+   * the call path uses, so a type's identity and a function's identity are counted by ONE counter
+   * (ER-D2). A parameterised type is `-type dict(K, V)`; its application is `dict(atom(), term())`;
+   * `countArgs` returns 2 for both, which is why the two ends can be compared at all.
+   */
+  private qualifiedTypeTarget(moduleColonName: string, callNode: Node): string {
+    return `${moduleColonName}/${this.countArgs(this.getChildByType(callNode, "expr_args"))}`
+  }
+
   /** The module a qualified spelling may name, or undefined when the file declares none (ER-D32). */
   private qualifiedModuleOf(ctx: ErlangContext): string | undefined {
     return ctx.moduleName && ctx.moduleName.length > 0 ? ctx.moduleName : undefined
@@ -1282,6 +1294,16 @@ export class RealErlangAnalyzer implements ASTEngine.LanguageAnalyzer {
         isNominal: type === "nominal",
         arity: this.countArgs(params),
         line: (nameNode ?? typeNameNode ?? node).startPosition.row + 1,
+        // Q2 (2026-11-29): the DECLARATION side of the arity-exact qualified TYPE spelling,
+        // the same contract `makeFunctionSymbol` publishes for functions and for the same
+        // reason: production's strategy 1 joins `target_external = qualified_name`, so a
+        // target spelled `mod:type/2` must meet a declaration spelled identically or the
+        // reference names nothing and the wall merely moves. Rides `metadata.fqn`, which
+        // `pool-worker.ts:1694` already normalises into `qualifiedName` and
+        // `incoming-gate.ts:1604` already reads.
+        ...(this.qualifiedModuleOf(ctx)
+          ? { fqn: `${this.qualifiedModuleOf(ctx)}:${typeName}/${this.countArgs(params)}` }
+          : {}),
       },
     })
     // Every type name in the BODY belongs to this type, and the body is a type
@@ -2066,7 +2088,21 @@ export class RealErlangAnalyzer implements ASTEngine.LanguageAnalyzer {
             const modAtom = remoteModule ? this.getChildByType(remoteModule, "atom") : undefined
             const fnAtom = this.getChildByType(remote, "atom")
             if (modAtom?.text && fnAtom?.text) {
-              name = `${modAtom.text}:${fnAtom.text}`
+              // ER-D31 + the Q2 arity decision (2026-11-29): a QUALIFIED type reference
+              // spells `<module>:<name>/<arity>`, the same arity-exact shape a qualified CALL
+              // now carries (ER-D1, re-decided). The arity is the application's own argument
+              // count, which is visible HERE at the site — `dict(atom(), term())` applies
+              // `dict/2` — so no new derivation is needed and none was added.
+              //
+              // MEASURED before adopting it (script/m14/verify-erlang-qualified-type.ts): of
+              // the 10,882 Q2 rows, 8,982 name a `module:name` their own repository declares at
+              // EXACTLY ONE arity and only 211 name one declared at more than one. So unlike
+              // CALLS -- where the arity-free spelling was net-NEGATIVE (101,554 resolved
+              // against 119,624 ambiguated) -- a type spelling is net-positive, because a
+              // parameterised type's arity is REAL and most type names are declared once.
+              // The arity-exact form is chosen anyway: it costs nothing, binds the same rows,
+              // and cannot collapse `maps:iterator/0` with `maps:iterator/2`.
+              name = this.qualifiedTypeTarget(`${modAtom.text}:${fnAtom.text}`, node)
               nameNode = fnAtom
             }
           } else {

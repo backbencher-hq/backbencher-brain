@@ -79,7 +79,7 @@
     {
       "type": "references",
       "from": "logger",
-      "target": "io:format",
+      "target": "io:format/0",
       "meta.context": "type reference",
       "line_number": 13,
       "note": "a callback's signature names types, qualified ones included"
@@ -87,7 +87,7 @@
     {
       "type": "references",
       "from": "opts",
-      "target": "cowboy_middleware:env",
+      "target": "cowboy_middleware:env/0",
       "meta.context": "type reference",
       "line_number": 14,
       "note": "ER-D31: the qualification is the type's name"
