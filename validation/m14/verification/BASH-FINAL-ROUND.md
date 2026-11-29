@@ -33,7 +33,7 @@ A count from one is never quoted as the other.
 
 | # | item | why it exists | instrument that proves it | status |
 |---|---|---|---|---|
-| B1 | Decode the `--dump` residue into NAMED classes with counts at HEAD | the done condition requires every non-resolution to be a named, priced cause | the committed dump + `validation/m14/fixtures/bash/probe-bash-*.mts` | TODO |
+| B1 | Decode the `--dump` residue into NAMED classes with counts at HEAD | the done condition requires every non-resolution to be a named, priced cause | the committed dump + `probe-bash-residue-classes.mts` | **DONE** — 23 classes over 48,270 dumped rows, partition EXACT; C 5,366 / P 34,359 / I 8,545. See `validation/m14/measurements/bash-residue-classes-2026-11-29.md` |
 | B2 | Re-verify the ambiguity column (doc claims **42,392** on the ARM population) | a doc number nobody re-ran is a claim, not a measurement | gate's own VERDICT line + `probe-bash-ambiguity-scope-split.mts --nf 0` | TODO |
 | B3 | Re-verify `part_of`/`source` (spec claims **470** edges / 346 files; **522** sites = 470 + 18 child-process + 34 expression-last-segment) | the 3-way site reconciliation is a published arithmetic identity | `probe-bash-part-of-sites.mts` + `probe-bash-silent-types.mts --corpus` | TODO |
 | B4 | Re-measure the bare-identifier external class at the FULL ARM population and re-decide the PSD-style widening | the ruling rests on 443 verified vs 75 refuted measured at `--nf 60`, i.e. a 60-file stride — **a sample, not the declared population** | `probe-bash-wide-marker-cost.mts --nf 0` | TODO |
