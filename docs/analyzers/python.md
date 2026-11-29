@@ -363,6 +363,26 @@ is a getter/setter pair — both `def`s are real symbols, and one `contains` edg
 the setter was unreachable from its class. 6 missing `contains` over 120 files before the fix,
 0 after.
 
+## One command verifies the lane
+
+Every instrument this lane owns is reachable from one entry point:
+
+```bash
+bash script/m14/python-verify-all.sh                 # fast half, ~10 min
+bash script/m14/python-verify-all.sh --with-mutants  # + the mutation sweep
+bash script/m14/python-verify-all.sh --with-arbiter  # + the whole-population arbiter
+```
+
+It runs the fixture corpus, the independent differential, the seven per-record probes, the four gates
+that read the committed verdict artefact and the match-parse parity instrument, printing one line each
+and exiting non-zero if ANY of them fails. The expensive halves (mutation sweep, whole-population
+arbiter) are opt-in and NAMED as not-run by default, because a checklist that silently omits half its
+work is worse than none.
+
+It paid for itself on its first run: the verdict gate refused with STALE ARTEFACT, because two later
+records had changed the analyzer after the artefact was written — the drift a human checklist loses
+track of. With the artefact regenerated the same command reads `GREEN — 14 instrument(s) passed`.
+
 ## Differential ground truth
 
 `validation/m12/results/python-differential.json` is a **mirror** (`truthSource:

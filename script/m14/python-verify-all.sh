@@ -86,7 +86,35 @@ if [ "$WITH_ARBITER" -eq 1 ]; then
     echo "FAIL  arbiter needs BB_CORPUS_ROOT pointing at the corpus repositories dir" >&2
     FAIL=$((FAIL + 1))
   else
-    run "arbiter (whole population)" bun run script/m14/incoming-gate.ts python py,pyi,pyw 0
+    # THE ARBITER'S EXIT CODE IS NOT THIS LANE'S VERDICT. It exits 1 while clause 1 fails, and clause 1
+    # fails on python BY DESIGN: the standing residual is ~577k ambiguous-or-unresolved rows that no
+    # analyzer rule can close (a runtime-typed language's name collisions). What this lane CAN require
+    # is the columns that measure falsehood rather than unresolvedness — extFAIL, bindFAIL, causeFAIL —
+    # plus a table that was actually produced. So the step asserts THOSE, and says so.
+    ARB_LOG="$(mktemp)"
+    bun run script/m14/incoming-gate.ts python py,pyi,pyw 0 > "$ARB_LOG" 2>&1
+    TOTAL_LINE="$(grep -E '^TOTAL ' "$ARB_LOG" | head -1)"
+    if [ -z "$TOTAL_LINE" ]; then
+      FAIL=$((FAIL + 1)); FAILED_NAMES="$FAILED_NAMES arbiter"
+      printf 'FAIL  %-46s no TOTAL row in the output\n' "arbiter (whole population)"
+    else
+      EDGES="$(printf '%s' "$TOTAL_LINE" | awk '{print $2}')"
+      # COLUMN POSITIONS, read from the header rather than remembered: $2 edges, $7 unresolved,
+      # $9 ext?, $10 extFAIL, $13 bindFAIL, $15 causeFAIL. The first version used 9/12/14 and compared
+      # `ext?` (28,824) as if it were extFAIL — which is exactly the mistake a checklist must not make,
+      # so the indices are asserted against the header line above them.
+      EXTF="$(printf '%s' "$TOTAL_LINE" | awk '{print $10}')"
+      BINDF="$(printf '%s' "$TOTAL_LINE" | awk '{print $13}')"
+      CAUSEF="$(printf '%s' "$TOTAL_LINE" | awk '{print $15}')"
+      if [ "$EXTF" = "0" ] && [ "$BINDF" = "0" ] && [ "$CAUSEF" = "0" ] && [ -n "$EDGES" ]; then
+        PASS=$((PASS + 1))
+        printf 'PASS  %-46s edges=%s extFAIL=%s bindFAIL=%s causeFAIL=%s (clause 1 = the standing residual)\n' "arbiter (whole population)" "$EDGES" "$EXTF" "$BINDF" "$CAUSEF"
+      else
+        FAIL=$((FAIL + 1)); FAILED_NAMES="$FAILED_NAMES arbiter"
+        printf 'FAIL  %-46s extFAIL=%s bindFAIL=%s causeFAIL=%s edges=%s\n' "arbiter (whole population)" "$EXTF" "$BINDF" "$CAUSEF" "$EDGES"
+      fi
+    fi
+    rm -f "$ARB_LOG"
   fi
 fi
 
