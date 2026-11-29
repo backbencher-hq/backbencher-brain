@@ -352,39 +352,20 @@ const ONTOLOGY_MUTANTS: SwiftMutant[] = [
       }),
     }),
   },
-  // ── RECEIVER TYPING (2026-11-29) ────────────────────────────────────────────────────────────────
-  {
-    id: "swift/receiver-typing-claim-dropped",
-    language: "swift",
-    defectClass: "payload-loss",
-    description:
-      "RECEIVER TYPING regression: drops metadata.owner/ownerEvidence from every edge that carries them, so a consumer again cannot tell which type declares the member a leaf names. MEASURED motivation: 40,207 ambiguous rows over the 1,507-file arm (calls 21,320 · uses 13,494 · instantiates 5,393), with `request` alone declared on 189 types. Caught by swift/receiver-typing's meta.owner expect rows",
-    transform: (r: any) => ({
-      ...r,
-      relationships: rels(r).map((x: any) => {
-        if (!x?.metadata?.owner) return x
-        const md = { ...x.metadata }
-        delete md.owner
-        delete md.ownerEvidence
-        return { ...x, metadata: md }
-      }),
-    }),
-  },
-  {
-    id: "swift/receiver-typing-first-wins-conflict",
-    language: "swift",
-    defectClass: "fabricated-payload",
-    description:
-      "RECEIVER TYPING regression: publishes the FIRST site's owner on a pool whose sites name DIFFERENT receivers. The dedupe emits one edge for both sites, so a first-wins claim is FALSE for half the sites that row covers — the exact overclaim the conflict block exists to prevent. Caught by swift/receiver-typing's `target: decode, meta.owner: Handler` forbid row",
-    transform: (r: any) => ({
-      ...r,
-      relationships: rels(r).map((x: any) => {
-        // Re-claim a handler-typed owner on the `decode` leaf, which the conflict block withdrew.
-        if (type(x) !== "calls" || String(x?.target ?? "") !== "decode") return x
-        return { ...x, metadata: { ...(x?.metadata ?? {}), owner: "Handler", ownerEvidence: "param" } }
-      }),
-    }),
-  },
+  // ── RECEIVER TYPING: WITHDRAWN, SO ITS MUTANTS ARE WITHDRAWN WITH IT ───────────────────────────
+  //
+  // Two mutants lived here (`swift/receiver-typing-claim-dropped`,
+  // `swift/receiver-typing-first-wins-conflict`) and both pinned the `swift/receiver-typing` fixture.
+  // The channel was MEASURED net-negative and removed (see the analyzer's block above
+  // `crossFileTables`: -164 resolved, -648 ambiguous, +812 unresolved on a same-analyzer 98-file
+  // A/B), so the fixture is gone and these mutants have nothing to fail on.
+  //
+  // THEY ARE REMOVED RATHER THAN LEFT INERT, because a mutant whose fixture does not exist SURVIVES
+  // and proves nothing — the exact trap this round has already hit twice. When the channel returns
+  // (it needs `OWNER_CLASS_LIKE` widened in a shared file first), these two mutants and their fixture
+  // must come back with it; the cases they pinned are recorded in
+  // validation/m14/measurements/swift-owner-channel-2026-11-29.md so nothing is lost.
+
   // ── BASE-KIND PRESUMPTION (2026-11-29) ─────────────────────────────────────────────────────────
   {
     id: "swift/base-kind-presumption-undisclosed",
