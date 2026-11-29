@@ -67,7 +67,7 @@ VERDICT: ZERO DELTA ON EVERY TYPE, WITH A ROOT: my census measured the SAME anal
   population identity: 35,114 + 37,690 + 1,409 + 13,032 + 0 == 87,245 -> HOLDS; unclassified label rows 0
   calls: unresolved 19,063 · ambiguous 16,297 · declared-cause 0 · verified-external 9,001
     method-shaped 18,379/16,180 · keyword-spelled 592/9 · constant-shaped 23/100 · dynamic-dispatch-idiom 67/0 · operator-spelled 2/8
-  uses:  unresolved 786 (ALL qualified-name  — read-only ivars) · ambiguous 84 (ivar-member)
+  uses:  unresolved 786 (ALL qualified-name `Owner.@ivar` — read-only ivars) · ambiguous 84 (ivar-member)
 
 == ruby-index-sizing (the store-side lever, priced)
   runs against the wave-6 dump and reports the residual per outcome class; its conclusion is unchanged:
@@ -77,5 +77,5 @@ VERDICT: ZERO DELTA ON EVERY TYPE, WITH A ROOT: my census measured the SAME anal
 == ruby-differential-gap (every missing/unexplained row, with its location)
   on the 60-file slices: MISSING 0 and UNEXPLAINED 0 on both rake and rack (see the differential artifact).
   Over the repos the slices do not draw from it still lists rows — e.g. gql-ruby's
-   — which are the  residual
+  `overrides AsyncDataloader.active_run -> Dataloader.active_run` — which are the `overrides` residual
   already priced in RUBY-STATE §4 (a base outside the corpus), not a new class.

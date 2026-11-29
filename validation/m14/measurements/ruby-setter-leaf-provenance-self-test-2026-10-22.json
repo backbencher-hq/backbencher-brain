@@ -1,0 +1,8 @@
+{
+  "realArmMismatches": 0,
+  "deliberatelyStaleArmMismatches": 1,
+  "staleArmReadBackFromDiskMismatches": 1,
+  "theGuardFires": true,
+  "theRealArmIsFresh": true,
+  "instrument": "script/m14/ruby-setter-leaf-census.ts --arm=provenance-self-test"
+}
