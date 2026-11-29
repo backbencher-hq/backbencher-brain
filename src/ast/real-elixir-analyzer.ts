@@ -1125,6 +1125,14 @@ export class RealElixirAnalyzer implements ASTEngine.LanguageAnalyzer {
         // E3b: a default argument's GENERATED arity is a dispatch entry, not a second member — the
         // declaration is published once on the membership surfaces.
         && (s.metadata as any)?.generatedByDefaultArg !== true) {
+        // ⚠ THE MEMBER SPELLING ON `contains`/`exports` STAYS BARE — and this is MEASURED, not a
+        // preference. The identity `Owner.name/arity` (E3) is published as the symbol's `qualifiedName`,
+        // so the key space answers to `Owner.f/1`; it does NOT answer to a bare `f/1`. Appending the arity
+        // to a MEMBER target (which carries no owner — the owner is the edge's SOURCE) turned 8,008
+        // tie-break resolutions and 378 ambiguous export rows into **11,427 + 5,838 UNRESOLVED** rows in
+        // one arm. The membership surfaces can only be made exact by teaching the gate's key space to
+        // accept `name/arity` as a member alias — an instrument change, priced in
+        // validation/m14/verification/ELIXIR-STATE.md §9, not a lane decision.
         this.pushRel(ctx, _owner, s.name, ASTEngine.RelationshipType.Contains, 1.0, { reasonCode: "elixir_symbol_owner_ownership" }, s.range.startLine)
       }
     }
@@ -1183,6 +1191,7 @@ export class RealElixirAnalyzer implements ASTEngine.LanguageAnalyzer {
       // E3b: same rule on the export surface — one publish row per declared function, not one per
       // arity the compiler generates from a default argument.
       if ((s.metadata as any)?.generatedByDefaultArg === true) continue
+      // and the same on the export surface, for the same measured reason (see the contains note above).
       this.pushRel(ctx, owner, s.name, ASTEngine.RelationshipType.Exports, 1.0,
         { elixirSpecific: true, exportKind: String(s.kind), exportForm: String(s.kind) === "macro" ? "macro" : String(s.kind) === "method" ? "method" : String(s.kind) === "module" ? "module" : String(s.kind) === "type" ? "type" : "function", evidenceClass: "structural",
           // `exports-public-surface`: a behaviour surface declared with `@callback`

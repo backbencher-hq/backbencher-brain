@@ -164,7 +164,7 @@ place so the next instrument cannot get it wrong.
 | Mutants (`mutate-analyzer.ts --lang elixir`) | **114/114 CAUGHT** — five of them pin the mechanisms below, including the *measured mistake* `elixir/uses-owner-spelled-into-target` |
 | Arm (`incoming-gate.ts elixir ex,exs 0`) | **94,100 edges · resolved 78,810 · amb 3,810 · unresolved 2,025 · extOK 9,455 · extFAIL/bindFAIL/causeFAIL 0** · clauses 2–4 ok, clause 1 FAIL (the honest wall) |
 | Determinate | **93.8%** (88,265 of 94,100) — the review measured 73.1% on the same population |
-| Differential (60-file draws) | elixir: truth 4,692 · covered 4,690 (100%) · **MISSING 2** · unexplained **1 (0%)**; phoenix: truth 2,616 · covered 2,616 (100%) · **MISSING 0** · unexplained **4 (0.2%)** |
+| Differential (60-file draws) | elixir: truth 4,895 · covered 4,894 (100%) · **MISSING 1** · unexplained **11 (0.3%)**; phoenix: truth 2,609 · covered 2,609 (100%) · **MISSING 0** · unexplained **4 (0.2%)** |
 | Whole-population oracle verify | `script/m14/verify-elixir/oracle-verify.ts` — both directions over all 1,368 files |
 | Claim census | `validation/m14/fixtures/elixir/claim-census.mts` — C1 34,714 stdlib · C2 3,265 erlang · C3 247 file · C5 321 package-scope citations, **ALL CLASSES PASS** |
 | Perf (`elixir-perf.ts`) | cold **113.52 ms/file**, warm **64.95 ms/file**, p50 53.6 · p90 250.7 · p99 819.0 ms over 12.0 MB |
