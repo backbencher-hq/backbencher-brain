@@ -511,6 +511,23 @@ project symbol merely sharing a name). So the answer to "price the owner-channel
 BOUGHT 4,724 resolutions the name count could not make and 47,139 refusals that would otherwise have been
 guesses, and the only way to "recover" the 11,802 is to lie on purpose.
 
+### 3.20 The one wall behind four declined levers
+
+Four levers were priced this round and declined, and they are the SAME wall seen from four sides:
+
+| lever | population | why it cannot land |
+|---|---|---|
+| `importedBinding` for a RELATIVE import (PY-D43) | 3,163 rows | an unconditional claim cost **−73,291 resolutions**; the model has already answered those rows |
+| `# type:` comments (PY-D46) | 304 sites (≈60 project types) | not in the tree — both instruments would share one text scan |
+| the qualified `extends` base (PY-D47) | **1,461** of 2,640 ambiguous | `metadata.qualified` is already there; using it only where the row is ambiguous needs the project key space |
+| a claim for a FUNCTION-LOCAL import (PY-D48) | 23 rows (+5 in a CPython-rejected file) | same unconditional-claim wall, for a 23-row class |
+
+The statement they share: **an import-evidence or module claim is AUTHORITATIVE over the name model at
+the arbiter, so it may only be emitted where the model has nothing — and a per-file analyzer cannot know
+which rows those are.** That is why every one of these becomes correct on the indexed arm and none of
+them is correct before it. Recording the wall once, with four populations, is worth more than four
+paragraphs that make the same point separately.
+
 ## 4. The independent differential is clean on all eleven types
 
 `script/m14/oracles/python-truth-diff.ts` derives every label from the tree without importing the
