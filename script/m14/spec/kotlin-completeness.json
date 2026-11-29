@@ -2,17 +2,21 @@
   "language": "kotlin",
   "grammar": "tree-sitter-kotlin.wasm",
   "coverage": {
-    "implemented": ["calls", "uses", "contains", "imports", "references", "exports", "extends", "implements", "overrides", "instantiates", "renders"],
+    "implemented": [
+      "calls",
+      "uses",
+      "contains",
+      "imports",
+      "references",
+      "exports",
+      "extends",
+      "implements",
+      "overrides",
+      "instantiates",
+      "renders",
+      "decorates"
+    ],
     "excluded": [
-      {
-        "label": "decorates",
-        "evidence": "ontological",
-        "count": 10333,
-        "population": "parsed=2346/2346 admitted=2346 exts=kt,kts index=no",
-        "design_decision": "KOTLIN-D1",
-        "from": "KOTLIN-D1 (2026-10-25) — ONTOLOGICAL, and the inventory proves it is not a grammar absence: the served build's own 152 named node-type ids (142 unique names) carry the annotation family (annotation, file_annotation, annotated_lambda — validation/m14/measurements/kotlin-grammar-nodes.json, served digest abe1b9bdb746cbd8622250ec71e1a125e7cacda228a3ceb96fd4c24e60008bb9), and the newest published build tree-sitter-kotlin@0.3.8 (tarball sha256 e2da896c8316af1d491afc69b49173da97373bb757d07f11c455a0963c62e6b0, grammars/tree-sitter-kotlin/PROVENANCE.md) carries 0 of its 134 named types in a decorator-application family (grammars/tree-sitter-kotlin/src/node-types.json) while carrying the SAME 3 annotation types. THE REASON IS THE ADJUDICATED ONTOLOGY, NOT THE GRAMMAR: an annotation is PASSIVE METADATA and a decorator is an APPLIED CALLABLE (src/ast/types.ts:121-144), and kotlin has no construct that applies a callable to a declaration. MEASURED over the WHOLE admitted population (validation/m14/measurements/kotlin-extended-types-census.json — parsed=2346/2346 admitted=2346 exts=kt,kts index=no, 8 repos, 0 failed): 10,333 annotation sites (10,092 annotation + 241 file_annotation) and 21,985 annotation-argument nodes. THE FALSIFIER IS COUNTED IN KOTLIN'S OWN FORM, and kotlin differs from java in a way that makes the test FINER rather than weaker: java's JLS 9.7.1 forbids calls in annotation arguments (0 measured), but kotlin ALLOWS nested annotation instances as annotation arguments, so ReplaceWith(...) inside @Deprecated parses as a call_expression — the census therefore partitions every call-shaped annotation argument BY CALLEE NAME: 250 total, ReplaceWith 248 in 39 files and Param 2 in 1 file (Lincheck's @Param.Params(Param(...), Param(...)) container), and EVERY ONE is a NESTED ANNOTATION CONSTRUCTOR, passive metadata one level down — 0 lambdas and 0 anonymous objects among the 21,985 argument nodes. R3 IS TAKEN AND THE PUBLICATION IS ALREADY THERE: annotations publish as symbol metadata decorators/annotations (src/ast/real-kotlin-analyzer.ts extractAnnotations), never as an edge — the csharp precedent. R1 measured: 0.3.8 adds no decorator family. R2 available as a mechanism but a patched node would still name the same annotation application, which the vocabulary does not credit.",
-        "falsifier": "a Kotlin construct that APPLIES a runtime callable to a declaration: the census's call-shaped-annotation-argument partition would show a callee that is NOT a nested annotation constructor (measured 0 of 250), or a lambda/anonymous object in an annotation argument (measured 0 of 21,985 argument nodes), or an annotation-argument callee naming a runtime function"
-      },
       {
         "label": "mixes_in",
         "evidence": "ontological",
@@ -43,20 +47,86 @@
         "design_decision": "KOTLIN-D4"
       }
     ],
-    "_from": "ELEVEN OF FOURTEEN IMPLEMENTED + THREE RULED, MEASURED OVER THE WHOLE ADMITTED POPULATION (2026-10-25): the ten canonical types plus `renders` at R3 (corpus-unexercised, the csharp shape — 0 Composable sites and 0 androidx.compose imports over the whole population while the DSL parses as real nodes; THE EMISSION IS LANDED — the analyzer publishes compose_render rows, MEASURED 0 over the whole population by validation/m14/measurements/kotlin-renders-emission-census.json — and the fixture validation/m14/fixtures/kotlin/composable-renders.kt pins the emission behaviourally, with two expected renders edges and three forbidden impostor shapes), and the three remaining extended types RULED with a class, a count, a falsifier and the owner's ladder walked: `decorates` ONTOLOGICAL (10,333 annotation sites; 250 call-shaped annotation arguments partitioned by callee name — ReplaceWith 248, Param 2, every one a nested annotation constructor; 0 lambdas, 0 anonymous objects), `mixes_in` ONTOLOGICAL (50 explicit_delegation + 611 property_delegate; every explicit_delegation under delegation_specifier in the SUPERTYPE CLAUSE, so conformance IS declared; 240 interface default members measured as implements), `part_of` GRAMMAR-ABSENCE (0 part family on both inventories; 14,047 import_header and 103 Gradle include() near misses counted). THE ARITHMETIC: implemented 11, excluded 3 ⇒ applicable 11 ⇒ 11/11. THE POPULATION of both the census and this declaration: git-tracked ∧ present ∧ ≤1 MiB, extensions kt,kts — parsed=2346/2346 admitted=2346 exts=kt,kts index=no over 8 repos (23 tracked-but-absent, 0 over cap) — validation/m14/measurements/kotlin-extended-types-census.json, served grammar sha256 abe1b9bdb746cbd8622250ec71e1a125e7cacda228a3ceb96fd4c24e60008bb9 = validation/m14/measurements/kotlin-grammar-nodes.json (152 named node-type ids, 142 unique names). THE TEN-TYPE PER-TYPE TOTALS below are the 2026-10-24 whole-population reading through the production path (2,346 files, 0 failures): calls 110,928 edges in 2,098 files · references 53,701 in 2,125 · contains 31,636 in 1,714 · imports 28,094 in 1,972 · uses 21,481 in 1,703 · instantiates 11,124 in 1,328 · exports 10,297 in 1,638 · overrides 5,101 in 754 · extends 2,391 in 1,273 · implements 563 in 320 — the smallest, implements, non-zero, which is the point of reading rather than inferring. THIS BLOCK AGREES WITH gap.gaps: all nine kotlin entries (K1..K9) carry status CLOSED, each a NODE-LEVEL fix inside a type this walk measured firing. THE ONE MEASUREMENT CAVEAT: the analyzer reads context.overrideCompanion (src/ast/real-kotlin-analyzer.ts:815), a companion index the differential harness supplies and this walk did not, so the 5,101 overrides edges are the analyzer's own output without companion-assisted verification — an edge count unaffected by the missing companion, the component K9 names. THE FIRING LOG ROW IS CONSISTENT AND THE EARLIER STALE READING IS CORRECTED HERE: validation/m14/results/firing-laptop-b.current.log reads `KOTLIN 10 types fired 2346/2369 parsed of 2369 admitted (WHOLE population, no cap)` with SILENT: none — a real corpus row at this HEAD (the earlier `NO CORPUS` row quoted in this block was stale), consistent with the ten implemented canonical types; `renders` is IMPLEMENTED at R3 above and its absence from that ten-type row is EXPECTED, not a silence: the firing log predates the emission, and the emission census measures 0 rendered rows over the whole population because the corpus carries 0 @Composable sites (a corpus property, not an analyzer gap) — the fixture is what proves the emission works, and it is green.",
+    "_from": "TWELVE OF FOURTEEN IMPLEMENTED + TWO RULED, AS OF 2026-11-29 (this line supersedes the 2026-10-25 'eleven of fourteen + three ruled' reading, which counted `decorates` as EXCLUDED/ONTOLOGICAL; that ruling was STALE and its own falsifier had not fired — see coverage.superseded. `decorates` is now IMPLEMENTED at R3 with 3,701 measured edges on Exposed). THE REMAINING TWO extended types are RULED with a class, a count and a falsifier: `mixes_in` ONTOLOGICAL and `part_of` GRAMMAR-ABSENCE. THE ARITHMETIC IS NOW: implemented 12, excluded 2 ⇒ applicable 12 ⇒ 12/12. ---- THE SUPERSEDED 2026-10-25 TEXT FOLLOWS VERBATIM ---- ELEVEN OF FOURTEEN IMPLEMENTED + THREE RULED, MEASURED OVER THE WHOLE ADMITTED POPULATION (2026-10-25): the ten canonical types plus `renders` at R3 (corpus-unexercised, the csharp shape — 0 Composable sites and 0 androidx.compose imports over the whole population while the DSL parses as real nodes; THE EMISSION IS LANDED — the analyzer publishes compose_render rows, MEASURED 0 over the whole population by validation/m14/measurements/kotlin-renders-emission-census.json — and the fixture validation/m14/fixtures/kotlin/composable-renders.kt pins the emission behaviourally, with two expected renders edges and three forbidden impostor shapes), and the three remaining extended types RULED with a class, a count, a falsifier and the owner's ladder walked: `decorates` ONTOLOGICAL (10,333 annotation sites; 250 call-shaped annotation arguments partitioned by callee name — ReplaceWith 248, Param 2, every one a nested annotation constructor; 0 lambdas, 0 anonymous objects), `mixes_in` ONTOLOGICAL (50 explicit_delegation + 611 property_delegate; every explicit_delegation under delegation_specifier in the SUPERTYPE CLAUSE, so conformance IS declared; 240 interface default members measured as implements), `part_of` GRAMMAR-ABSENCE (0 part family on both inventories; 14,047 import_header and 103 Gradle include() near misses counted). THE ARITHMETIC: implemented 11, excluded 3 ⇒ applicable 11 ⇒ 11/11. THE POPULATION of both the census and this declaration: git-tracked ∧ present ∧ ≤1 MiB, extensions kt,kts — parsed=2346/2346 admitted=2346 exts=kt,kts index=no over 8 repos (23 tracked-but-absent, 0 over cap) — validation/m14/measurements/kotlin-extended-types-census.json, served grammar sha256 abe1b9bdb746cbd8622250ec71e1a125e7cacda228a3ceb96fd4c24e60008bb9 = validation/m14/measurements/kotlin-grammar-nodes.json (152 named node-type ids, 142 unique names). THE TEN-TYPE PER-TYPE TOTALS below are the 2026-10-24 whole-population reading through the production path (2,346 files, 0 failures): calls 110,928 edges in 2,098 files · references 53,701 in 2,125 · contains 31,636 in 1,714 · imports 28,094 in 1,972 · uses 21,481 in 1,703 · instantiates 11,124 in 1,328 · exports 10,297 in 1,638 · overrides 5,101 in 754 · extends 2,391 in 1,273 · implements 563 in 320 — the smallest, implements, non-zero, which is the point of reading rather than inferring. THIS BLOCK AGREES WITH gap.gaps: all nine kotlin entries (K1..K9) carry status CLOSED, each a NODE-LEVEL fix inside a type this walk measured firing. THE ONE MEASUREMENT CAVEAT: the analyzer reads context.overrideCompanion (src/ast/real-kotlin-analyzer.ts:815), a companion index the differential harness supplies and this walk did not, so the 5,101 overrides edges are the analyzer's own output without companion-assisted verification — an edge count unaffected by the missing companion, the component K9 names. THE FIRING LOG ROW IS CONSISTENT AND THE EARLIER STALE READING IS CORRECTED HERE: validation/m14/results/firing-laptop-b.current.log reads `KOTLIN 10 types fired 2346/2369 parsed of 2369 admitted (WHOLE population, no cap)` with SILENT: none — a real corpus row at this HEAD (the earlier `NO CORPUS` row quoted in this block was stale), consistent with the ten implemented canonical types; `renders` is IMPLEMENTED at R3 above and its absence from that ten-type row is EXPECTED, not a silence: the firing log predates the emission, and the emission census measures 0 rendered rows over the whole population because the corpus carries 0 @Composable sites (a corpus property, not an analyzer gap) — the fixture is what proves the emission works, and it is green.",
     "_implemented_measured": {
       "_unit": "edges published through the production path over the WHOLE admitted kotlin population — 2,346 files (2,067 .kt + 279 .kts) across 8 repos, 2,346 parsed of 2,346, 0 parse failures, 0 analyze throws. Instrument .tmp-covb/census.mts --lane kotlin, which constructs the PRODUCTION parser (engine.getParser) and enumerates the grammar through that parser's own Language.",
-      "calls": { "edges": 110928, "files": 2098 },
-      "references": { "edges": 53701, "files": 2125 },
-      "contains": { "edges": 31636, "files": 1714 },
-      "imports": { "edges": 28094, "files": 1972 },
-      "uses": { "edges": 21481, "files": 1703 },
-      "instantiates": { "edges": 11124, "files": 1328 },
-      "exports": { "edges": 10297, "files": 1638 },
-      "overrides": { "edges": 5101, "files": 754 },
-      "extends": { "edges": 2391, "files": 1273 },
-      "implements": { "edges": 563, "files": 320 }
-    }
+      "calls": {
+        "edges": 110928,
+        "files": 2098
+      },
+      "references": {
+        "edges": 53701,
+        "files": 2125
+      },
+      "contains": {
+        "edges": 31636,
+        "files": 1714
+      },
+      "imports": {
+        "edges": 28094,
+        "files": 1972
+      },
+      "uses": {
+        "edges": 21481,
+        "files": 1703
+      },
+      "instantiates": {
+        "edges": 11124,
+        "files": 1328
+      },
+      "exports": {
+        "edges": 10297,
+        "files": 1638
+      },
+      "overrides": {
+        "edges": 5101,
+        "files": 754
+      },
+      "extends": {
+        "edges": 2391,
+        "files": 1273
+      },
+      "implements": {
+        "edges": 563,
+        "files": 320
+      },
+      "decorates": {
+        "edges": 3701,
+        "files": null,
+        "corpus": "Exposed (the lane's DECLARED corpus), 849 admitted files, production entry",
+        "measured_on": "2026-11-29",
+        "artifact": "validation/m14/measurements/kotlin-exposed-after-decorates-2026-11-29.txt",
+        "resolved": 65,
+        "ambiguous": 16,
+        "external": 8,
+        "unresolved": 3620,
+        "note": "This row was 0 until 2026-11-29 because NO EMITTER EXISTED, not because kotlin lacks the construct: the annotations were already on the payload. The 3,620 unresolved are the platform-annotation half and are NOT claimed as an external vocabulary."
+      }
+    },
+    "superseded": [
+      {
+        "label": "decorates",
+        "superseded_on": "2026-11-29",
+        "was": "excluded / ontological / KOTLIN-D1",
+        "now": "implemented / R3 (the node types already existed; an EMITTER was missing)",
+        "measurement": "decorates 0 -> 3,701 edges on Exposed (849 admitted files), production entry: 3701 edges / 65 resolved / 16 ambiguous / 8 external-verified / 3,620 unresolved. Artifact validation/m14/measurements/kotlin-exposed-after-decorates-2026-11-29.txt, analyzer at commit 2f4ab396f.",
+        "why_the_ruling_was_stale": "KOTLIN-D1's own falsifier DID NOT FIRE, which is the whole lesson. It reasoned that an annotation is 'passive metadata' and therefore could not be a decorator edge because the vocabulary requires an APPLIED CALLABLE. That argument describes an IMPLEMENTATION CHOICE (this lane published the annotations on the symbol payload and built no edge) and then treats it as a LANGUAGE FACT. The reusable rule: a ruling that rests on 'the analyzer does not emit this' is falsified the moment the PAYLOAD for it exists and no edge does. Measured at the source before the fix: grep -c RelationshipType.Decorates = 0 while grep -c extractAnnotations = 13.",
+        "what_actually_settles_it": "The family contract in src/ast/types.ts: source = the DECORATED declaration, target = the DECORATOR. Kotlin writes annotations in a declaration's header and the grammar exposes them as real nodes (annotation > user_type > type_identifier, with arguments as a SIBLING under constructor_invocation), so the construct is a first-class decoration of a declaration. python (real-python-analyzer.ts:6991), javascript (:2953), scala (07f88114e) and swift (6ab0ae935) all emit that edge; kotlin was the only lane of the five reading the same node and publishing no edge.",
+        "target_spelling": "the SHORT name leaf (kotlinShortAnnotationName's normalisation), because the `symbol.decorators` payload this lane already publishes is normalised — a dotted edge target would make the two channels disagree about one fact",
+        "NOT_claimed": "the 3,620 unresolved rows are the platform-annotation half (@Deprecated/@Test/@JvmStatic/...), whose decorator names are library declarations no project file holds. NOT claimed as an external vocabulary: that needs a census proving the corpus declares none of the names, strict-absent, extFAIL 0, edges+resolved invariant, and a mutant proving the list cannot swallow a declared name. Recorded as a count, which is what scala did for its 343.",
+        "fixture": "validation/m14/fixtures/kotlin/decorates-annotations.kt (+ .expectation.json) — 9 expected edges and six forbid rows (dotted spelling, @-sigil spelling, the string argument, the class-reference argument, a TYPE-USE annotation, the annotated type). Written first and proven RED before the emitter.",
+        "mutants": "kotlin/decorates-not-emitted, kotlin/decorates-target-qualified, kotlin/decorates-argument-as-target — all three CAUGHT; suite 54 -> 57 caught, 0 survived.",
+        "superseded_text": {
+          "label": "decorates",
+          "evidence": "ontological",
+          "count": 10333,
+          "population": "parsed=2346/2346 admitted=2346 exts=kt,kts index=no",
+          "design_decision": "KOTLIN-D1",
+          "from": "KOTLIN-D1 (2026-10-25) — ONTOLOGICAL, and the inventory proves it is not a grammar absence: the served build's own 152 named node-type ids (142 unique names) carry the annotation family (annotation, file_annotation, annotated_lambda — validation/m14/measurements/kotlin-grammar-nodes.json, served digest abe1b9bdb746cbd8622250ec71e1a125e7cacda228a3ceb96fd4c24e60008bb9), and the newest published build tree-sitter-kotlin@0.3.8 (tarball sha256 e2da896c8316af1d491afc69b49173da97373bb757d07f11c455a0963c62e6b0, grammars/tree-sitter-kotlin/PROVENANCE.md) carries 0 of its 134 named types in a decorator-application family (grammars/tree-sitter-kotlin/src/node-types.json) while carrying the SAME 3 annotation types. THE REASON IS THE ADJUDICATED ONTOLOGY, NOT THE GRAMMAR: an annotation is PASSIVE METADATA and a decorator is an APPLIED CALLABLE (src/ast/types.ts:121-144), and kotlin has no construct that applies a callable to a declaration. MEASURED over the WHOLE admitted population (validation/m14/measurements/kotlin-extended-types-census.json — parsed=2346/2346 admitted=2346 exts=kt,kts index=no, 8 repos, 0 failed): 10,333 annotation sites (10,092 annotation + 241 file_annotation) and 21,985 annotation-argument nodes. THE FALSIFIER IS COUNTED IN KOTLIN'S OWN FORM, and kotlin differs from java in a way that makes the test FINER rather than weaker: java's JLS 9.7.1 forbids calls in annotation arguments (0 measured), but kotlin ALLOWS nested annotation instances as annotation arguments, so ReplaceWith(...) inside @Deprecated parses as a call_expression — the census therefore partitions every call-shaped annotation argument BY CALLEE NAME: 250 total, ReplaceWith 248 in 39 files and Param 2 in 1 file (Lincheck's @Param.Params(Param(...), Param(...)) container), and EVERY ONE is a NESTED ANNOTATION CONSTRUCTOR, passive metadata one level down — 0 lambdas and 0 anonymous objects among the 21,985 argument nodes. R3 IS TAKEN AND THE PUBLICATION IS ALREADY THERE: annotations publish as symbol metadata decorators/annotations (src/ast/real-kotlin-analyzer.ts extractAnnotations), never as an edge — the csharp precedent. R1 measured: 0.3.8 adds no decorator family. R2 available as a mechanism but a patched node would still name the same annotation application, which the vocabulary does not credit.",
+          "falsifier": "a Kotlin construct that APPLIES a runtime callable to a declaration: the census's call-shaped-annotation-argument partition would show a callee that is NOT a nested annotation constructor (measured 0 of 250), or a lambda/anonymous object in an annotation argument (measured 0 of 21,985 argument nodes), or an annotation-argument callee naming a runtime function"
+        }
+      }
+    ]
   },
   "handled_verified": {
     "types": [
