@@ -1,0 +1,41 @@
+{
+  "schemaVersion": 1,
+  "fixture": "powershell/overrides-depth-psb34.ps1",
+  "authoredFrom": "PS34 — `overrides` was recorded as UNTESTED AT DEPTH. PSD8's corpus census found 26 classes whose base chain resolves in-file (22 at depth 1, 4 at depth 2), **0 at depth 3 or more**, and **0 transitive pairs**, so the chain walk's hop-2+ branch had never run on real code. That is a statement about the corpus, not about the matcher, and the matcher had already produced one FALSE POSITIVE when a probe walked the chain the wrong way (PS34's record: the probe recorded a pair at every matching hop, so `class D : C : A` with `GetName` on both C and A produced `D -> A`). This fixture is the missing test: a four-storey chain built so that each of the three plausible WRONG matchers fails on a different row.\n\nThe contract it pins is the nearest-hop rule. PowerShell resolves `D.GetName()` to the NEAREST declaration in the chain, so an `overrides` edge naming a grandparent when the parent declares the same member describes a binding the language does not perform. `Root` declares `GetName` and `Shared`; `Mid : Root` redeclares `Shared` and does NOT declare `GetName`; `Leaf : Mid` overrides both. The asymmetry inside ONE class pair is the discriminator: one member must shadow at hop 1 and the other must climb past it.\n\n(1) MATCH ONLY THE IMMEDIATE BASE would lose `Leaf -> Root`/GetName and `Deeper -> Root`/GetName — the two hop-2+ positives — and the fixture fails. (2) WALK THE WHOLE CHAIN AND PUBLISH AT EVERY MATCHING HOP (the probe's own defect) adds `Leaf -> Root`/Shared and `Deeper -> Root`/Shared, and the two forbid rows fail. (3) KEEP THE LAST MATCH INSTEAD OF THE FIRST publishes `Leaf -> Root`/Shared instead of `Leaf -> Mid`/Shared, and the forbid row fails while the positive still passes, which is why both sides are pinned rather than just the count.\n\n`Deep : Leaf` exists with NO members so the walk has to pass THROUGH a memberless class without stopping there and without being reset by it — the same shape as PS28's redeclaration reset, from the other direction. `Deeper -> Leaf` is the published row for `GetName` because `Leaf` declares it; that is hop 2 of the SOURCE class's own chain, and the hop-3 climb is what makes the walk pass through `Deep`.\n\nAll rows were read off the analyzer's own output for this file before being written down.",
+  "expectSymbols": [
+    { "name": "overrides-depth-psb34.ps1", "kind": "module" },
+    { "name": "Root", "kind": "class", "ownerName": "overrides-depth-psb34.ps1" },
+    { "name": "GetName", "kind": "method", "ownerName": "Root" },
+    { "name": "Shared", "kind": "method", "ownerName": "Root" },
+    { "name": "Mid", "kind": "class", "ownerName": "overrides-depth-psb34.ps1" },
+    { "name": "Shared", "kind": "method", "ownerName": "Mid" },
+    { "name": "Leaf", "kind": "class", "ownerName": "overrides-depth-psb34.ps1" },
+    { "name": "Shared", "kind": "method", "ownerName": "Leaf" },
+    { "name": "GetName", "kind": "method", "ownerName": "Leaf" },
+    { "name": "Deep", "kind": "class", "ownerName": "overrides-depth-psb34.ps1" },
+    { "name": "Deeper", "kind": "class", "ownerName": "overrides-depth-psb34.ps1" },
+    { "name": "Shared", "kind": "method", "ownerName": "Deeper" },
+    { "name": "GetName", "kind": "method", "ownerName": "Deeper" }
+  ],
+  "expectRelationships": [
+    { "type": "extends", "from": "Mid", "target": "Root", "meta.evidenceClass": "structural" },
+    { "type": "extends", "from": "Leaf", "target": "Mid", "meta.evidenceClass": "structural" },
+    { "type": "extends", "from": "Deep", "target": "Leaf", "comment": "THE MEMBERLESS LINK. The chain walk has to cross a class that declares nothing without stopping on it — the case a `if (!inherited) break` guard would silently truncate." },
+    { "type": "extends", "from": "Deeper", "target": "Deep" },
+
+    { "type": "overrides", "from": "Mid", "target": "Root", "meta.overridesMember": "Shared", "meta.evidenceClass": "inferred", "comment": "HOP 1 control: the nearest hop, and the row that makes an empty matcher fail." },
+    { "type": "overrides", "from": "Leaf", "target": "Mid", "meta.overridesMember": "Shared", "meta.evidenceClass": "inferred", "comment": "HOP 1 THE ROW. `Mid` declares `Shared`, so the walk must STOP here. A matcher that keeps the LAST match publishes `Leaf -> Root` instead and this row fails; a matcher that publishes at every matching hop publishes BOTH and the forbid row below fails." },
+    { "type": "overrides", "from": "Leaf", "target": "Root", "meta.overridesMember": "GetName", "meta.evidenceClass": "inferred", "comment": "HOP 2 THE ROW. `Mid` declares no `GetName`, so the walk has to climb past a base that declares SOMETHING to one that declares nothing of this name. An immediate-base-only matcher loses this and fails." },
+    { "type": "overrides", "from": "Deeper", "target": "Leaf", "meta.overridesMember": "Shared", "meta.evidenceClass": "inferred", "comment": "HOP 2 through the memberless `Deep`." },
+    { "type": "overrides", "from": "Deeper", "target": "Leaf", "meta.overridesMember": "GetName", "meta.evidenceClass": "inferred", "comment": "HOP 2 through `Deep`, on the member `Mid` and `Root` disagree about — so this row can only exist if the walk crossed `Deep` and kept looking after `Mid` had nothing to offer." }
+  ],
+  "forbidRelationships": [
+    { "type": "overrides", "from": "Leaf", "target": "Root", "meta.overridesMember": "Shared", "comment": "DEFECT: the nearest-hop rule broken in the shadowing direction. `Mid` declares `Shared`, so PowerShell binds `Leaf.Shared` to `Mid`; a row naming `Root` describes a binding the language does not perform. This is also the exact edge the PS34 probe's false walk manufactured." },
+    { "type": "overrides", "from": "Deeper", "target": "Root", "meta.overridesMember": "Shared", "comment": "DEFECT: the same rule at hop 2 — `Leaf` declares `Shared`, so nothing above it may be named for that member." },
+    { "type": "overrides", "from": "Deeper", "target": "Root", "meta.overridesMember": "GetName", "comment": "DEFECT: `Leaf` declares `GetName`, so the nearest declaration is `Leaf`, not `Root`. A walk that kept climbing past a match would publish this." },
+    { "type": "overrides", "from": "Deep", "target": "Leaf", "comment": "DEFECT BENCH: `Deep` declares NO members at all. A matcher that treated an empty member set as a wildcard — 'the base is inherited, so anything in the derived class overrides something' — publishes here, and this row is what catches it." }
+  ],
+  "expectRelationshipCount": [
+    { "type": "overrides", "equals": 5, "comment": "PS34, and the count is the assertion. Five overrides: Mid/Shared, Leaf/Shared, Leaf/GetName, Deeper/Shared, Deeper/GetName. There are four `extends` edges and three class pairs, so a count is the only statement that separates 'matched at the right hop' from 'matched at every hop' — three of the five above have a forbid twin whose defect would ADD rather than remove a row." }
+  ]
+}

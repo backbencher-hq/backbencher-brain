@@ -1690,8 +1690,20 @@ export class RealPowershellAnalyzer implements ASTEngine.LanguageAnalyzer {
     // `calls`/`uses`/`overrides` edge is sourced from). They differ exactly
     // inside a class: a method's owner is the CLASS (containment) while its
     // scope is the METHOD (attribution).
-    interface Frame { owner: string; scope: string; containerLine: number }
-    const frames: Frame[] = [{ owner: fileName, scope: fileName, containerLine: 1 }]
+    // PS-B28 — `signature` is a frame that declares NO locals. An
+    // `interface IShape { [int] Area([int] $scale) }` body is a list of
+    // SIGNATURES: the grammar has no node for the construct, so the body parses
+    // as recovered expressions and `$scale` arrives through the ordinary
+    // assignment reader as a `variable` declaration owned by the interface.
+    // Measured on a controlled file (`interface IShape` + one parameterised
+    // signature): `contains IShape -> scale` and `uses IShape -> IShape.scale`
+    // were BOTH published, so the graph named a local binding in a declaration
+    // that has no body to bind it in. A parameter's binding lifetime in a
+    // signature is the CALLEE's, which this file does not contain, so the honest
+    // record here is nothing — the same ruling PS26 applies to a `hidden`
+    // member and PSD13 applies to a quoted NAME key.
+    interface Frame { owner: string; scope: string; containerLine: number; signature: boolean }
+    const frames: Frame[] = [{ owner: fileName, scope: fileName, containerLine: 1, signature: false }]
     const top = (): Frame => frames[frames.length - 1]
     const atFileScope = (): boolean => frames.length === 1
 
@@ -2206,6 +2218,16 @@ export class RealPowershellAnalyzer implements ASTEngine.LanguageAnalyzer {
         if (n.type === "variable" || n.type === "braced_variable") {
           if (seen.has(n.startIndex)) continue
           seen.add(n.startIndex)
+          // PS-B28 — a SIGNATURE frame has no code, so nothing in it is a read.
+          // The declaration guard above already refuses to DECLARE a recovered
+          // interface parameter; this is the read half of the same fact, and
+          // without it `interface IShape { [int] Area([int] $scale) }` published
+          // `uses IShape -> scale` — a read of a binding that does not exist in a
+          // declaration that has no body. Measured on a controlled file before the
+          // fix: `contains IShape -> scale` AND `uses IShape -> scale`, both from
+          // one bodiless signature. The whole admitted population carries 0
+          // interfaces, so the corpus delta is 0 and the pin is the fixture.
+          if (top().signature) continue
           // F9: SPLATTING. The grammar models `@name` as a `variable` node whose
           // text is `@name` — no sigil — so `stripDollar` left it alone and
           // `New-PSOptions @OptionsArguments` published `uses -> @OptionsArguments`.
@@ -3079,7 +3101,7 @@ export class RealPowershellAnalyzer implements ASTEngine.LanguageAnalyzer {
             returnType: "any",
             parameterForm,
           }, params)
-          frames.push({ owner: fnName, scope: fnName, containerLine: line })
+          frames.push({ owner: fnName, scope: fnName, containerLine: line, signature: false })
           // PS-B21 — A FUNCTION'S PARAMETERS ARE DECLARATIONS IN THE FUNCTION'S OWN
           // SCOPE, and until now they were only METADATA on the function symbol. The
           // lane's own `contains` contract says "a function its locals and parameters",
@@ -3189,7 +3211,7 @@ export class RealPowershellAnalyzer implements ASTEngine.LanguageAnalyzer {
             ...(baseClass ? { baseClass } : {}),
             docstring: this.docstringAbove(names[0].startPosition.row, lines),
           })
-          frames.push({ owner: className, scope: className, containerLine: declLine })
+          frames.push({ owner: className, scope: className, containerLine: declLine, signature: false })
           break
         }
 
@@ -3201,7 +3223,7 @@ export class RealPowershellAnalyzer implements ASTEngine.LanguageAnalyzer {
           declareSymbol(nameNode.text, ASTEngine.SymbolKind.Enum, node, line, {
             docstring: this.docstringAbove(nameNode.startPosition.row, lines),
           })
-          frames.push({ owner: nameNode.text, scope: nameNode.text, containerLine: line })
+          frames.push({ owner: nameNode.text, scope: nameNode.text, containerLine: line, signature: false })
           break
         }
 
@@ -3259,7 +3281,7 @@ export class RealPowershellAnalyzer implements ASTEngine.LanguageAnalyzer {
           }
           // PS3 — the method is now the SCOPE. Its OWNER stays the class, so a
           // `contains` edge from inside still names the class.
-          frames.push({ owner: className, scope: symName, containerLine: line })
+          frames.push({ owner: className, scope: symName, containerLine: line, signature: false })
           // PS-B21 (the class-method half) — MEASURED AND REFUSED, NOT OVERLOOKED.
           // A class method's parameters are not declarations today, so `$a` in
           // `[void] M([int]$a)` is read with no declaration to bind to: on the
@@ -3403,7 +3425,9 @@ export class RealPowershellAnalyzer implements ASTEngine.LanguageAnalyzer {
               // `declareSymbol` stays this branch's job only.
             } else {
               const varNode = findDescendantVariable(left)
-              if (varNode && isDeclarableVariable(varNode.text)) {
+              // PS-B28 — same guard on the assignment path: an interface body's
+              // recovered `$scale` must not become a class-owned local either.
+              if (varNode && !top().signature && isDeclarableVariable(varNode.text)) {
                 const line = varNode.startPosition.row + 1
                 // PS8 — a suppressed name (an automatic variable) is not a
                 // declaration, so it must not become a contained child either.
@@ -3738,6 +3762,14 @@ export class RealPowershellAnalyzer implements ASTEngine.LanguageAnalyzer {
             }
             break
           }
+          // PS-B28 — a SIGNATURE frame declares no locals. See the `Frame.signature`
+          // note: inside an `interface` body the grammar's recovery turns a
+          // parameterised signature into an assignment, and declaring it put a
+          // local in a declaration that has no body. Measured before: `contains
+          // IShape -> scale` plus `uses IShape -> IShape.scale` on a controlled
+          // file; the whole admitted population carries 0 interfaces, so the
+          // corpus delta is 0 and this is pinned by fixture and mutant.
+          if (top().signature) break
           if (!isDeclarableVariable(varNode.text)) break
           const line = varNode.startPosition.row + 1
           const declared = typeSpecText(node)
@@ -4142,7 +4174,7 @@ export class RealPowershellAnalyzer implements ASTEngine.LanguageAnalyzer {
                 docstring: this.docstringAbove(ifaceName.startPosition.row, lines),
               })
               interfaceBlocks.add(nodeKey(node))
-              frames.push({ owner: ifaceName.text, scope: ifaceName.text, containerLine: ifaceLine })
+              frames.push({ owner: ifaceName.text, scope: ifaceName.text, containerLine: ifaceLine, signature: true })
             }
             break
           }
@@ -4197,7 +4229,7 @@ export class RealPowershellAnalyzer implements ASTEngine.LanguageAnalyzer {
               dscDepth++
               dscBlocks.add(nodeKey(node))
               dscOwner.set(nodeKey(node), declared.text)
-              frames.push({ owner: declared.text, scope: declared.text, containerLine: line })
+              frames.push({ owner: declared.text, scope: declared.text, containerLine: line, signature: false })
             }
             break
           }
@@ -4214,7 +4246,7 @@ export class RealPowershellAnalyzer implements ASTEngine.LanguageAnalyzer {
               dscDepth++
               dscBlocks.add(nodeKey(node))
               dscOwner.set(nodeKey(node), firstToken.text)
-              frames.push({ owner: firstToken.text, scope: firstToken.text, containerLine: line })
+              frames.push({ owner: firstToken.text, scope: firstToken.text, containerLine: line, signature: false })
               break
             }
             if (isAssignmentForm) {

@@ -1,0 +1,138 @@
+{
+  "schemaVersion": 1,
+  "fixture": "powershell/interface-signature-psb28.ps1",
+  "authoredFrom": "PS-B28 — a bodiless interface signature published a LOCAL BINDING. The corpus is why this was never found: the whole admitted population carries **0 interface declarations** (`grep -rlE '^[[:space:]]*interface[[:space:]]' ` over all 1,181 admitted files = 0 files), so every gate the lane runs — the census, the differential, the incoming gate, the extended-type censuses — is silent on this construct by construction. The two fixtures that mention `interface` (`class-inherit-psa2`, `ruled-extended-types`) then could not have caught it either: `class-inherit-psa2`'s interface carries `[string] Describe()` with NO parameters, and a bodiless signature with no parameter never reaches the `cast_expression` branch. So the defect required a parameterised signature AND a probe, and this fixture is that probe frozen.\n\nThe defect, measured on a controlled file before the fix: `interface IShape { [int] Area([int] $scale) }` published `contains IShape -> scale` and `uses IShape -> IShape.scale`. The grammar recovers the parameter as a typed declaration (`[int] $scale` parses as `cast_expression > type_literal + unary > variable` — the shape a typed LOCAL has), so the ordinary declaration reader handled it and the ordinary read pass read it back. Neither is wrong code; what is wrong is the FRAME. An interface body has no body, so a name introduced there has no binding lifetime, and the callable that does the binding is in the implementer, which this file does not contain.\n\nThe fix is a `signature` flag on the frame stack: the interface frame is pushed with it, and the two declaration sites and the read pass refuse to publish inside it. That is the same shape PS26 used for a `hidden` member — the construct is real, the fact asserted about it is not.\n\nWhat this fixture deliberately does NOT claim: the interface's MEMBERS. A bodiless `[int] Area([int] $scale)` is a signature; a property asserts data and a method with a body asserts code. Publishing `Area` as a member of `IShape` would say the interface holds a method, and it does not — it holds a signature. That distinction is recorded in the spec's `coverage.corpusUnexercised` rather than rounded off here, so the reader sees a gap that is named rather than a gap that was quietly filled.\n\nAll rows were read off the analyzer's own output for this file before being written down.",
+  "expectSymbols": [
+    {
+      "name": "interface-signature-psb28.ps1",
+      "kind": "module"
+    },
+    {
+      "name": "IShape",
+      "kind": "interface",
+      "ownerName": "interface-signature-psb28.ps1",
+      "comment": "PS-A2: the interface SYMBOL is real and stays. The grammar has no node for the construct, so it is declared from a `command` named `interface` plus a first positional argument plus a script block."
+    },
+    {
+      "name": "Impl",
+      "kind": "class",
+      "ownerName": "interface-signature-psb28.ps1"
+    },
+    {
+      "name": "Radius",
+      "kind": "property",
+      "ownerName": "Impl",
+      "comment": "CONTROL: a real class property still declares. A fix that silenced the whole `cast_expression` branch would drop this and fail here."
+    },
+    {
+      "name": "Area",
+      "kind": "method",
+      "ownerName": "Impl"
+    },
+    {
+      "name": "Describe",
+      "kind": "method",
+      "ownerName": "Impl"
+    },
+    {
+      "name": "Get-Probe",
+      "kind": "function",
+      "ownerName": "interface-signature-psb28.ps1"
+    },
+    {
+      "name": "local",
+      "kind": "variable",
+      "ownerName": "Get-Probe",
+      "comment": "CONTROL at file level: an ordinary function local still declares. The signature guard is scoped to the interface frame and must not leak."
+    }
+  ],
+  "expectRelationships": [
+    {
+      "type": "contains",
+      "from": "interface-signature-psb28.ps1",
+      "target": "IShape",
+      "comment": "The interface is contained by the file, as before."
+    },
+    {
+      "type": "extends",
+      "from": "Impl",
+      "target": "IShape",
+      "comment": "POSITIONAL RULE (PSD/Contract): `Impl : IShape` has ONE name in its base list and PowerShell cannot say whether it is a class or an interface, so the first name goes to `extends`. That is the lane's documented rule and this row pins it staying, not changing."
+    },
+    {
+      "type": "uses",
+      "from": "Area",
+      "target": "scale",
+      "comment": "CONTROL — the IMPLEMENTER's parameter is a real read. `Area` has a body, so `$scale` binds there. Measured at line 15."
+    },
+    {
+      "type": "uses",
+      "from": "Area",
+      "target": "Radius",
+      "comment": "CONTROL — the member read survives."
+    },
+    {
+      "type": "uses",
+      "from": "Get-Probe",
+      "target": "Get-Probe.local",
+      "comment": "CONTROL — an ordinary local read, fully qualified, unaffected by the signature guard."
+    },
+    {
+      "type": "contains",
+      "from": "Get-Probe",
+      "target": "local"
+    }
+  ],
+  "forbidRelationships": [
+    {
+      "type": "contains",
+      "from": "IShape",
+      "target": "scale",
+      "comment": "DEFECT PS-B28, the declaration half: a local owned by an INTERFACE. The body is a signature, so there is no binding lifetime for a local to have. Measured present before the fix."
+    },
+    {
+      "type": "uses",
+      "from": "IShape",
+      "target": "scale",
+      "comment": "DEFECT PS-B28, the read half: the read of that local. Measured present before the fix, on the same line as the declaration."
+    },
+    {
+      "type": "uses",
+      "from": "IShape",
+      "target": "IShape.scale",
+      "comment": "DEFECT PS-B28, the QUALIFIED read half. Stated separately because the two spellings travel together and a revert of either has to fail on a row that names it — the same reason `variable-reads-psa4` forbids both `{braced}` and `@splatArgs` in both forms."
+    },
+    {
+      "type": "calls",
+      "from": "interface-signature-psb28.ps1",
+      "target": "interface",
+      "comment": "PS-A2 REVERT GUARD: the `interface` keyword must never come back as a call edge. Kept here as well as in class-inherit-psa2 because this fixture declares TWO members inside the block, and a recovery change that started treating a signature as a command would show up here first."
+    }
+  ],
+  "forbidSymbols": [
+    {
+      "name": "scale",
+      "kind": "variable",
+      "ownerName": "IShape",
+      "comment": "The symbol half of the same defect, forbidden so a revert cannot satisfy the edge rows by changing only the owner."
+    },
+    {
+      "name": "Area",
+      "kind": "method",
+      "ownerName": "IShape",
+      "comment": "THE GAP, FORBIDDEN. `IShape.Area` is a bodiless signature, not a method, and the analyzer does not publish members for an interface. This row is the honest half: it makes the gap FAIL LOUDLY if a later change starts publishing interface members without a decision — which is the right way round, because the current state is 'no member is emitted' and that state is what the doc records."
+    }
+  ],
+  "expectRelationshipCount": [
+    {
+      "type": "contains",
+      "equals": 7,
+      "comment": "file->IShape, file->Impl, Impl->Radius, Impl->Area, Impl->Describe, file->Get-Probe, Get-Probe->local. Seven, and the count is the assertion: the pre-fix state reads 8 (the extra is IShape->scale) and a fix that over-reached by silencing the class's own declarations reads lower."
+    },
+    {
+      "type": "uses",
+      "equals": 3,
+      "comment": "Area->scale, Area->Radius and Get-Probe->Get-Probe.local. THREE, and the count was WRITTEN AS FOUR on the first run and went red — which is the third time this lane has been caught writing a count from reasoning instead of from the analyzer's own output, and the reason this field carries its derivation. The pre-fix count is 4 (the extra is IShape->scale, the defect's read half); a fix that removed the read pass wholesale reads 2. So the three values are pre-fix 4, correct 3, over-reach 2, and each is a different failure."
+    }
+  ]
+}
