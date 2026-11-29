@@ -1,0 +1,257 @@
+[INFO] [02:20:22] [ast-engine] tree-sitter core initialized {"wasmFile":"/tmp/bb-ts-core.wasm"}
+[INFO] [02:20:22] [ast-engine] language grammar allocated {"language":"kotlin"}
+[INFO] [02:20:22] [ast-engine] language parser loaded {"language":"kotlin","wasmPath":"/tmp/bb-wasm_tree-sitter-kotlin_tree-sitter-kotlin.wasm_27_fof90e7ed"}
+[INFO] [02:23:14] [ast-engine] language parser loaded {"language":"kotlin","wasmPath":"/tmp/bb-wasm_tree-sitter-kotlin_tree-sitter-kotlin.wasm_27_fqme4eua3"}
+DUMP	imports	externalVerified	com.vanniktech.maven.publish.MavenPublishBaseExtension	/home/ishaq2321/bb_tests/repositories/Exposed/build.gradle.kts:1	importPath	-	-	declared-import-path
+DUMP	imports	externalVerified	io.gitlab.arturbosch.detekt.Detekt	/home/ishaq2321/bb_tests/repositories/Exposed/build.gradle.kts:2	importPath	-	-	declared-import-path
+DUMP	calls	unresolved	plugins	/home/ishaq2321/bb_tests/repositories/Exposed/build.gradle.kts:7	-	-	-	-
+DUMP	calls	unresolved	kotlin	/home/ishaq2321/bb_tests/repositories/Exposed/build.gradle.kts:8	-	-	-	-
+DUMP	calls	ambDeclOnly	id	/home/ishaq2321/bb_tests/repositories/Exposed/build.gradle.kts:9	-	-	-	-
+DUMP	calls	ambBoth	get	/home/ishaq2321/bb_tests/repositories/Exposed/build.gradle.kts:9	-	-	-	-
+DUMP	calls	ambBoth	alias	/home/ishaq2321/bb_tests/repositories/Exposed/build.gradle.kts:10	-	-	-	-
+DUMP	calls	ambDeclOnly	id	/home/ishaq2321/bb_tests/repositories/Exposed/build.gradle.kts:11	-	-	-	-
+DUMP	calls	ambBoth	get	/home/ishaq2321/bb_tests/repositories/Exposed/build.gradle.kts:11	-	-	-	-
+DUMP	calls	ambBoth	alias	/home/ishaq2321/bb_tests/repositories/Exposed/build.gradle.kts:13	-	-	-	-
+DUMP	calls	ambBoth	alias	/home/ishaq2321/bb_tests/repositories/Exposed/build.gradle.kts:14	-	-	-	-
+DUMP	calls	ambBoth	alias	/home/ishaq2321/bb_tests/repositories/Exposed/build.gradle.kts:15	-	-	-	-
+DUMP	calls	unresolved	dokka	/home/ishaq2321/bb_tests/repositories/Exposed/build.gradle.kts:18	-	-	-	-
+DUMP	calls	unresolved	html	/home/ishaq2321/bb_tests/repositories/Exposed/build.gradle.kts:19	-	-	-	-
+DUMP	calls	ambBoth	set	/home/ishaq2321/bb_tests/repositories/Exposed/build.gradle.kts:20	-	-	-	-
+DUMP	calls	unresolved	file	/home/ishaq2321/bb_tests/repositories/Exposed/build.gradle.kts:20	-	-	-	-
+DUMP	calls	ambBoth	dependencies	/home/ishaq2321/bb_tests/repositories/Exposed/build.gradle.kts:24	-	-	-	-
+DUMP	calls	unresolved	dokka	/home/ishaq2321/bb_tests/repositories/Exposed/build.gradle.kts:25	-	-	-	-
+DUMP	calls	unresolved	dokka	/home/ishaq2321/bb_tests/repositories/Exposed/build.gradle.kts:26	-	-	-	-
+DUMP	calls	unresolved	dokka	/home/ishaq2321/bb_tests/repositories/Exposed/build.gradle.kts:27	-	-	-	-
+DUMP	calls	unresolved	dokka	/home/ishaq2321/bb_tests/repositories/Exposed/build.gradle.kts:28	-	-	-	-
+DUMP	calls	unresolved	dokka	/home/ishaq2321/bb_tests/repositories/Exposed/build.gradle.kts:29	-	-	-	-
+DUMP	calls	unresolved	dokka	/home/ishaq2321/bb_tests/repositories/Exposed/build.gradle.kts:30	-	-	-	-
+DUMP	calls	unresolved	dokka	/home/ishaq2321/bb_tests/repositories/Exposed/build.gradle.kts:31	-	-	-	-
+DUMP	calls	unresolved	dokka	/home/ishaq2321/bb_tests/repositories/Exposed/build.gradle.kts:32	-	-	-	-
+DUMP	calls	unresolved	dokka	/home/ishaq2321/bb_tests/repositories/Exposed/build.gradle.kts:33	-	-	-	-
+DUMP	calls	unresolved	dokka	/home/ishaq2321/bb_tests/repositories/Exposed/build.gradle.kts:34	-	-	-	-
+DUMP	calls	unresolved	dokka	/home/ishaq2321/bb_tests/repositories/Exposed/build.gradle.kts:35	-	-	-	-
+DUMP	calls	unresolved	dokka	/home/ishaq2321/bb_tests/repositories/Exposed/build.gradle.kts:36	-	-	-	-
+DUMP	calls	unresolved	dokka	/home/ishaq2321/bb_tests/repositories/Exposed/build.gradle.kts:37	-	-	-	-
+DUMP	calls	unresolved	dokka	/home/ishaq2321/bb_tests/repositories/Exposed/build.gradle.kts:38	-	-	-	-
+DUMP	calls	unresolved	dokka	/home/ishaq2321/bb_tests/repositories/Exposed/build.gradle.kts:39	-	-	-	-
+DUMP	calls	unresolved	dokka	/home/ishaq2321/bb_tests/repositories/Exposed/build.gradle.kts:40	-	-	-	-
+DUMP	calls	unresolved	dokka	/home/ishaq2321/bb_tests/repositories/Exposed/build.gradle.kts:41	-	-	-	-
+DUMP	calls	unresolved	dokka	/home/ishaq2321/bb_tests/repositories/Exposed/build.gradle.kts:42	-	-	-	-
+DUMP	calls	unresolved	dokka	/home/ishaq2321/bb_tests/repositories/Exposed/build.gradle.kts:43	-	-	-	-
+DUMP	calls	unresolved	dokka	/home/ishaq2321/bb_tests/repositories/Exposed/build.gradle.kts:44	-	-	-	-
+DUMP	calls	unresolved	kover	/home/ishaq2321/bb_tests/repositories/Exposed/build.gradle.kts:48	-	-	-	-
+DUMP	calls	ambDeclOnly	project	/home/ishaq2321/bb_tests/repositories/Exposed/build.gradle.kts:48	-	-	-	-
+DUMP	calls	unresolved	kover	/home/ishaq2321/bb_tests/repositories/Exposed/build.gradle.kts:49	-	-	-	-
+DUMP	BOUND	REACHED	40	-	-	-	-	-
+DUMP TRUNCATED at the 40-row bound — THIS DUMP IS NOT THE WHOLE NON-RESOLVED SET, and a reconciler over it will under-count the movement.
+  qualified-name join: 0 row(s) resolved by the qualified-name join (the name model alone would not have resolved them) — slash branch: 0 of 0 row(s) asked · namespace branch: 0 of 0 row(s) asked (the namespace branch is STRUCTURALLY IMPOSSIBLE in this language: no file publishes a module-kind symbol, so no bare target can be qualified)
+  case fold (project key space): 0 row(s) moved from unresolved to a declaration whose spelling differs only in case (this language is not opt-in: the fold is inert)
+  module-qualified resolution: 0 row(s) retargeted from '<Module>.<name>' to the leaf, because the claimed module's file is the ONE file in the repo declaring that name
+  module channel: 0 row(s) resolved through it — the claimed module's file declares the name once, so the qualified spelling names that declaration even where the bare name is NOT unique project-wide
+  module channel refusals: 0 row(s) where the module's file declares the name NOWHERE (a re-export, an unpublished record selector, or a class-instance name) and 0 where it declares it more than once
+  implements class-like resolution: 1 row(s) resolved by the class-like rule (the key's CLASS declarations under the bare, then the parenthesised, spelling; a member of the same name is not a rival for an `implements` row)
+incoming gate — kotlin
+corpus root: /home/ishaq2321/bb_tests/repositories (OVERRIDDEN by BB_CORPUS_ROOT — a DIFFERENT population from the default <corpus-root>/bb_tests/repositories; a rate measured here is not comparable with a rate measured there)
+population: 1000 parsed of 1000 sampled (corpus has 2346 .kt,kts files across 8 repos; CHUNK)
+population: ★ THIS RUN IS A CHUNK, NOT A POPULATION — admitted files [0, 1000) of 2346, and 1000 of them were measured.
+population: the chunk is a SLICE of the admitted set, not a stride of it, so it is DISJOINT from a chunk at another offset and the chunks COVER the population when walked from offset 0.
+population: admitted extensions = .kt, .kts (SOURCE: the CALLER'S ARGUMENT (an explicit set — deliberate, and the table's set is printed beside it)) (the ROUTER'S ONE TABLE says: .kt, .kts — SAME as this run) (2 spellings) — PLUS a bare BASENAME equal to any of them WHEN THE ROUTER'S OWN DETECTION GIVES IT TO THIS LANE (`Makefile` has no extension to match, and an extension-only rule measured 129 files where the production router admits 2346 for THIS lane in THIS run — but the router's verdict is a LANGUAGE, not a spelling: `dart-sdk/sdk/bin/dart` is a bash script and is NOT this lane's file).
+project index: NOT USED — this is the per-file population, which is NOT the one production parses (re-run with --index to measure that one)
+excluded from that population: 23 tracked-but-absent/unreadable + 0 over the 1 MB cap  — above the cap the engine extracts structurally, not as an analyzer
+parse failures: 0   degraded (regex fallback): 0
+endpoint keys indexed: name + 20118 qualifiedName alias(es). A lane that publishes a file-scoped qualified name and targets that path is measured, not missed.
+empty results: 12 file(s) hold CONTENT AND RETURNED NOTHING. **THIS COUNTER CANNOT TELL WHICH OF THREE THINGS THEY ARE**: content that cannot declare anything (comments, blank bodies — population COMPLETE), a genuine parse failure or timeout (a HOLE in it), or a file the analyzer declined. Do NOT report them as a hole without reading them.
+    ????? /home/ishaq2321/bb_tests/repositories/Exposed/documentation-website/Writerside/snippets/exposed-spring/settings.gradle.kts
+    ????? /home/ishaq2321/bb_tests/repositories/Exposed/samples/exposed-ktor-r2dbc/settings.gradle.kts
+    ????? /home/ishaq2321/bb_tests/repositories/Exposed/samples/springboot3-exposed-r2dbc/settings.gradle.kts
+    ????? /home/ishaq2321/bb_tests/repositories/flutter-packages/packages/camera/camera_android/android/settings.gradle.kts
+    ????? /home/ishaq2321/bb_tests/repositories/flutter-packages/packages/camera/camera_android_camerax/android/settings.gradle.kts
+ambiguous is counted by DECLARATION here. The kind-count is shown beside it because the fleet's earlier number used it, and the two differ by two orders of magnitude.
+SAMPLE, NOT POPULATION: 1000 of 2346 files. A stride sample truncates each project's symbol table too, so its project-scoped RESOLVED share is biased UP — a name whose collision lives in an unsampled file of the same repository reads unique here. Run with maxFiles 0 for a number about the corpus.
+resolution scope: PER PROJECT (the repository a file belongs to) — production's scope. `parallel-indexer.resolveRelationships` fills `target_symbol_id` only from a project-scoped qualified-name exact match, or from a bare name whose count in THAT project is exactly 1 (`_res_name.cnt = 1`, `WHERE s.project_id = ?`). A name that collides with a declaration in ANOTHER project is not ambiguous to production and is not counted as ambiguous here.
+
+TABLE 1 — PER PROJECT, the scope production resolves in (this is the verdict's):
+type          edges    resolved  collRes  amb(decl)  amb(kind)  unresolved  extOK   ext?    extFAIL  bindOK   bind?   bindFAIL  causeOK  causeFAIL
+----------------------------------------------------------------------------------------------------------------------------------------------------
+calls         58024    11299     0         33432      14687      13293       0       0       0        0        0       0         0        0
+uses          9813     6863      0         658        272        2292        0       0       0        0        0       0         0        0
+contains      17303    17303     15323     0          0          0           0       0       0        0        0       0         0        0
+imports       8974     4350      0         939        0          1445        2218    22      0        0        0       0         0        0
+references    27821    8235      0         5518       4311       11110       2958    0       0        0        0       0         0        0
+exports       4118     4118      0         0          0          0           0       0       0        0        0       0         0        0
+extends       1410     516       0         831        785        51          12      0       0        0        0       0         0        0
+implements    256      182       0         6          1          64          4       0       0        0        0       0         0        0
+overrides     2494     0         0         0          0          2494        0       0       0        0        0       0         0        0
+instantiates  5081     1347      0         2190       2158       1352        192     0       0        0        0       0         0        0
+decorates     0        0         0         0          0          0           0       0       0        0        0       0         0        0
+renders       0        0         0         0          0          0           0       0       0        0        0       0         0        0
+mixes_in      0        0         0         0          0          0           0       0       0        0        0       0         0        0
+part_of       0        0         0         0          0          0           0       0       0        0        0       0         0        0
+---------------------------------------------------------------------------------------------
+TOTAL         135294   54213     15323     43574      22214      32101       5384    22      0        0        0       0         0        0
+collRes = of `resolved`: the target had MORE THAN ONE declaration, so production's tie-break chose the row — the indexer measures 37,318 of 49,729 such picks as WRONG · extOK = external claim the PROJECT CONFIRMS · ext? = claim no check can reach (no identifier owner, and no project fact for it) · extFAIL = claim the project REFUTES, counted against the lane
+bindOK = a target SPELLED as a binding (`<callable>\u0000<binding>`), which no declaration can answer · bind? = a separator with nothing after it · bindFAIL = marked as a binding but spelled so it CAN name a declaration, counted against the lane
+causeOK = bucket 3: the target names nothing here and the edge DECLARED why (a base beyond the run's reach), so it is stated rather than claimed — NEVER folded into resolved · causeFAIL = a declared cause whose own reason does not check out, counted against the lane
+amb(kind) is a SUBSET of amb(decl), printed beside it for comparison: resolved + amb(decl) + unresolved + bindOK + bind? + bindFAIL + extOK + ext? + extFAIL + causeOK + causeFAIL = the edge count, exactly.
+separator tripwire: 0 published key(s) contain `\u0000` of 135294 edges measured (0 required: a declaration name carrying it would make a binding claim unfalsifiable)
+    of those 5384 verified: 5384 by owner lookup in the key space, 0 against the project's own pubspec files + file list
+EDGES A MARKER SET EXPLAINS — NOT-RESOLVED, PLUS BINDINGS (diagnostic, PER PROJECT scope, up to 5 marker sets per type ordered by amb+unresolved, then any binding-bearing set):
+type          metadata KEYS on the edge                           resolved  amb      unres    extClaim  binding  cause
+--------------------------------------------------------------------------------------------------------------------------
+kotlinSpecific                                      11299     11       27       0         0        0
+--------------------------------------------------------------------------------------------------------------------------
+extClaim = a claim on this marker set the project VERIFIED or that no check can reach · binding = edges on this marker set SPELLED as a binding · cause = edges on this marker set whose analyzer DECLARED why it could not reach the base (bucket 3; never a resolution, and its own column so it cannot be mistaken for one). Grouped by KEY only: a value would split one marker into a signature per symbol it names.
+
+TABLE 2 — PER CORPUS (one pooled key space; NOT the verdict's scope, shown because every earlier dart number in this programme was measured this way):
+type          edges    resolved  amb(decl)  unresolved  extFAIL
+-----------------------------------------------------------------
+calls         58024    5074      6236       27          0
+uses          9813     1951      4912       0           0
+contains      17303    17303     0          0           0
+imports       8974     4350      0          0           0
+references    27821    7028      1207       0           0
+exports       4118     958       3160       0           0
+extends       1410     365       151        0           0
+implements    256      175       7          0           0
+overrides     2494     0         0          0           0
+instantiates  5081     501       846        0           0
+decorates     0        0         0          0           0
+renders       0        0         0          0           0
+mixes_in      0        0         0          0           0
+part_of       0        0         0          0           0
+-----------------------------------------------------------------
+TOTAL         135294   37705     16519      27          0
+
+BINDING INTENT — the EXACT test beside the count model's upper bound (resolvedAmongCollision):
+  intended = a declaration in the edge's OWN FILE ON the edge's own line answers to the target
+  (exact only where the edge line IS the target symbol's line: contains, exports.)
+  For every other type the edge line is the READ SITE, so a same-file row is sameFileUnproven —
+  not wrong and not right; arbitraryTwin is the file-crossing class in both cases.
+  type          edges    intended  sameFileUnproven arbitraryTwin            nothingAnywhere  noTarget
+  calls         58024    0         7186             4124                     27               0
+  uses          9813     0         6636             227                      0                0
+  contains      17303    16322     981              0                        0                0
+  imports       8974     0         1                4349                     2                0
+  references    27821    0         1390             6845                     0                0
+  exports       4118     4118      0                0                        0                0
+  extends       1410     0         199              317                      0                0
+  implements    256      0         74               108                      0                0
+  instantiates  5081     0         959              388                      0                0
+  TOTAL         132800   20440     17426            16358                    29               0
+  INTENT CLOSURE: ** 7 ROW(S) DO NOT CLOSE ** — type and the unaccounted edge count: calls 46687 · uses 2950 · imports 4622 · references 19586 · extends 894 · implements 74 · instantiates 3734. A class is missing from the classification.
+  COLUMN NAMES SPELL THE MEANING, because a previous name cost a lane 45,967 edges of
+  false alarm: sameFileUnproven = the OWN FILE declares it (line inconclusive here);
+  arbitraryTwin = the OWN FILE DECLARES NOTHING and another file does — THIS is the
+  own-file-absent class; nothingAnywhere = NO FILE IN THE RUN declares it, which is NOT
+  the same question and is two orders of magnitude smaller on nim's calls row.
+  validated against the STORE by validation/m14/fixtures/hcl/tools/store-binding-truth.mts — its
+  own-file+own-line column is this class read off brain_relationship.target_symbol_id.
+CLAIM-CARRYING AMBIGUOUS EDGES — the amb(decl) column is NOT claim-aware. Its claim-carrying
+share, BY CLAIM KIND: 0 of this lane's 43574 ambiguous edge(s) carry a claim — 0 VERIFIED · 0 NOT verified · 0 REFUTED · 0 CONTRADICTED · 0 OWN-FILE-SILENT · 0 n/a.
+    (none of this lane's 43574 ambiguous edge(s) carries a claim — NONE OF 43574, not zero of
+     a zero. A MEASURED zero of the claim-carrying class, not an absent lane.)
+  A CLAIM IS NOT A RESOLUTION: the outcome is deliberately untouched, because an edge can be BOTH
+  ambiguous and file-shaped, and subtracting the claim would HIDE a real collision rather than
+  resolve it. Size the repairable work from the VERIFIED count, not the raw amb(decl) column.
+
+CLAIM-CARRYING RESOLVED EDGES — the tie-break's DISCARDED claims, recorded because they were
+DROPPED. A claim that arrived on a row the OWN FILE already answered is now RECORDED, and it
+moved no count: 0 of this lane's 54213 resolved edge(s) carry a claim the
+tie-break settled — 0 VERIFIED · 0 NOT verified · 0 REFUTED · 0 CONTRADICTED · 0 OWN-FILE-SILENT · 0 n/a.
+    (none of this lane's 54213 resolved edge(s) carries a claim the tie-break settled — a
+     MEASURED zero of the class, not an absent block.)
+  A CLAIM IS NOT A RESOLUTION, AND A DISCARDED CLAIM IS NOT A DEFECT: the tie-break IS production's
+  own rule (the own file's declaration is the answer), so the claim is refuted rather than applied.
+  It is counted here so that "how many claim-carrying edges did the name model settle" is READABLE.
+
+AMBIGUOUS / UNRESOLVED TARGETS (worklist; counts sampled per type — don't read a type's absence here as a zero, read TABLE 1):
+  calls
+    amb  id                                         367 declarations  [property]
+    amb  get                                        19 declarations  [function|method]
+    amb  alias                                      9 declarations  [function|property]
+    amb  set                                        22 declarations  [method|property]
+    unres  plugins
+    unres  kotlin
+    unres  dokka
+    unres  html
+    ^ amb: showing 4 of 25 collected + **30194 omitted by the 25-name cap and never collected** · unres: showing 4 of 25 collected + **12563 omitted by the cap**. THIS LIST IS A SAMPLE — read TABLE 1 for the full counts.
+  uses
+    amb  Project                                    8 declarations  [class|constructor]
+    amb  dialect                                    10 declarations  [property]
+    amb  id                                         367 declarations  [property]
+    amb  director                                   13 declarations  [property]
+    unres  rootDir
+    unres  MavenPom
+    unres  Test
+    unres  home
+    ^ amb: showing 4 of 25 collected + **381 omitted by the 25-name cap and never collected** · unres: showing 4 of 25 collected + **1871 omitted by the cap**. THIS LIST IS A SAMPLE — read TABLE 1 for the full counts.
+  imports
+    amb  org.example.tables.ActorsTable             2 declarations  [class]
+    amb  org.example.tables.DirectorsTable          2 declarations  [class]
+    amb  org.example.tables.StarWarsFilmsTable      3 declarations  [class]
+    amb  org.example.tables.UserRatingsTable        2 declarations  [class]
+    unres  org.gradle.kotlin.dsl.apply
+    unres  org.gradle.kotlin.dsl.configure
+    unres  org.gradle.kotlin.dsl.dependencies
+    unres  org.gradle.kotlin.dsl.named
+    ^ amb: showing 4 of 25 collected + **588 omitted by the 25-name cap and never collected** · unres: showing 4 of 25 collected + **1101 omitted by the cap**. THIS LIST IS A SAMPLE — read TABLE 1 for the full counts.
+  references
+    amb  Project                                    8 declarations  [class|constructor]
+    amb  EntityID                                   3 declarations  [class|constructor]
+    amb  org.example.tables.ActorsTable             2 declarations  [class]
+    amb  CompositeID                                2 declarations  [class|constructor]
+    unres  MavenPublishBaseExtension
+    unres  com.vanniktech.maven.publish.MavenPublishBaseExtension
+    unres  io.gitlab.arturbosch.detekt.Detekt
+    unres  io.gitlab.arturbosch.detekt.DetektPlugin
+    ^ amb: showing 4 of 25 collected + **4132 omitted by the 25-name cap and never collected** · unres: showing 4 of 25 collected + **9842 omitted by the cap**. THIS LIST IS A SAMPLE — read TABLE 1 for the full counts.
+  extends
+    amb  IntEntity                                  2 declarations  [class|constructor]
+    amb  CompositeEntity                            2 declarations  [class|constructor]
+    amb  IntIdTable                                 2 declarations  [class|constructor]
+    amb  Table                                      2 declarations  [class|constructor]
+    unres  PGobject
+    unres  SQLException
+    unres  ExceptionInInitializerError
+    unres  AutoCloseable
+    ^ amb: showing 4 of 25 collected + **145 omitted by the 25-name cap and never collected** · unres: showing 4 of 20 collected. THIS LIST IS A SAMPLE — read TABLE 1 for the full counts.
+  implements
+    amb  SizedIterable                              2 declarations  [interface]
+    amb  UserService                                6 declarations  [class|constructor|interface]
+    unres  ApplicationRunner
+    unres  Comparable
+    unres  Op.OpBoolean
+    unres  ReadWriteProperty
+    ^ amb: showing 2 of 2 collected · unres: showing 4 of 25 collected + **6 omitted by the cap**. THIS LIST IS A SAMPLE — read TABLE 1 for the full counts.
+  overrides
+    unres  Table.primaryKey
+    unres  CompositeIdTable.primaryKey
+    unres  IntEntity.searchQuery
+    unres  IntEntity.delete
+    ^ amb: showing 0 of 0 collected · unres: showing 4 of 25 collected + **1928 omitted by the cap**. THIS LIST IS A SAMPLE — read TABLE 1 for the full counts.
+  instantiates
+    amb  SizedCollection                            6 declarations  [class|constructor]
+    amb  PrimaryKey                                 3 declarations  [class|constructor]
+    amb  CreateExamples                             2 declarations  [class]
+    amb  ReadExamples                               2 declarations  [class]
+    unres  List
+    unres  String
+    unres  Json
+    unres  DateTime
+    ^ amb: showing 4 of 25 collected + **1460 omitted by the 25-name cap and never collected** · unres: showing 4 of 25 collected + **596 omitted by the cap**. THIS LIST IS A SAMPLE — read TABLE 1 for the full counts.
+
+DUMP TRUNCATED — 81041 eligible row(s) were NOT dumped (the 40-row bound was reached). The dump above is NOT the whole non-resolved set.
+VERDICT: FAIL — CLAUSE 1 (every edge resolves, or carries a claim the project verifies) FAILS — 75675 ambiguous/unresolved + 0 refuted claim(s) + 22 claim(s) no check can reach (ext? 22, bind? 0)  --  43574 ambiguous + 32101 unresolved of 135294 edges, resolved against the file's OWN PROJECT (production's scope); 22 external claim(s) unverifiable (5384 verified + 22 unverifiable external)
+  clause 1 FAIL — every edge resolves, or carries a claim the project verifies
+           75675 ambiguous/unresolved + 0 refuted claim(s) + 22 claim(s) no check can reach (ext? 22, bind? 0)
+  clause 2 ok   — every ambiguous/unresolved edge classified by a NAMED cause, with a measured count
+           no edge carries a declared cause (residual 75675)
+  clause 3 ok   — each cause fixed over the SAME population, or ruled with a RUN FALSIFIER
+           no declared cause carries a count, so there is nothing to rule
+  clause 4 ok   — extFAIL / bindFAIL / causeFAIL = 0
+           extFAIL 0 · bindFAIL 0 · causeFAIL 0
+  (the same edges under the pooled corpus key space: 16519 ambiguous + 27 unresolved — that number is about the CORPUS's name collisions, not about resolution as production performs it)
+instrument self-test: PASS (control fired)
+
+Scope of a PASS: this population, this analyzer digest, resolution only. It does NOT
+say the edges point at the RIGHT declaration — that is differential.ts's question.

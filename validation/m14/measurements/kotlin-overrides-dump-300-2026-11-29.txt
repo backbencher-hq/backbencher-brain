@@ -1,0 +1,624 @@
+[INFO] [02:29:30] [ast-engine] tree-sitter core initialized {"wasmFile":"/tmp/bb-ts-core.wasm"}
+[INFO] [02:29:30] [ast-engine] language grammar allocated {"language":"kotlin"}
+[INFO] [02:29:30] [ast-engine] language parser loaded {"language":"kotlin","wasmPath":"/tmp/bb-wasm_tree-sitter-kotlin_tree-sitter-kotlin.wasm_27_fvf81gjxh"}
+DUMP	overrides	unresolved	Table.primaryKey	/home/ishaq2321/bb_tests/repositories/Exposed/documentation-website/Writerside/snippets/exposed-dao-relationships/src/main/kotlin/org/example/tables/ActorsTable.kt:16	-	-	-	first-supertype-guess
+DUMP	overrides	unresolved	CompositeIdTable.primaryKey	/home/ishaq2321/bb_tests/repositories/Exposed/documentation-website/Writerside/snippets/exposed-dao-relationships/src/main/kotlin/org/example/tables/DirectorsTable.kt:19	-	-	-	first-supertype-guess
+DUMP	overrides	unresolved	Table.primaryKey	/home/ishaq2321/bb_tests/repositories/Exposed/documentation-website/Writerside/snippets/exposed-dao-relationships/src/main/kotlin/org/example/tables/StarWarsFilmsTable.kt:22	-	-	-	first-supertype-guess
+DUMP	overrides	unresolved	IntEntity.searchQuery	/home/ishaq2321/bb_tests/repositories/Exposed/documentation-website/Writerside/snippets/exposed-dao/src/main/kotlin/org/example/entities/StarWarsFilmWithRankEntity.kt:20	-	-	-	first-supertype-guess
+DUMP	overrides	unresolved	IntEntity.delete	/home/ishaq2321/bb_tests/repositories/Exposed/documentation-website/Writerside/snippets/exposed-dao/src/main/kotlin/org/example/entities/UserEntityWithOverride.kt:14	-	-	-	first-supertype-guess
+DUMP	overrides	unresolved	IdTable.id	/home/ishaq2321/bb_tests/repositories/Exposed/documentation-website/Writerside/snippets/exposed-dao/src/main/kotlin/org/example/tables/DirectorsCustomTable.kt:11	-	-	-	first-supertype-guess
+DUMP	overrides	unresolved	IdTable.primaryKey	/home/ishaq2321/bb_tests/repositories/Exposed/documentation-website/Writerside/snippets/exposed-dao/src/main/kotlin/org/example/tables/DirectorsCustomTable.kt:14	-	-	-	first-supertype-guess
+DUMP	overrides	unresolved	CompositeIdTable.primaryKey	/home/ishaq2321/bb_tests/repositories/Exposed/documentation-website/Writerside/snippets/exposed-dao/src/main/kotlin/org/example/tables/DirectorsTable.kt:14	-	-	-	first-supertype-guess
+DUMP	overrides	unresolved	CompositeIdTable.primaryKey	/home/ishaq2321/bb_tests/repositories/Exposed/documentation-website/Writerside/snippets/exposed-dao/src/main/kotlin/org/example/tables/DirectorsWithGuildRefTable.kt:16	-	-	-	first-supertype-guess
+DUMP	overrides	unresolved	Table.primaryKey	/home/ishaq2321/bb_tests/repositories/Exposed/documentation-website/Writerside/snippets/exposed-data-types/src/main/kotlin/org/example/examples/BasicTypesExamples.kt:26	-	-	-	first-supertype-guess
+DUMP	overrides	unresolved	Table.primaryKey	/home/ishaq2321/bb_tests/repositories/Exposed/documentation-website/Writerside/snippets/exposed-data-types/src/main/kotlin/org/example/examples/BinaryExamples.kt:24	-	-	-	first-supertype-guess
+DUMP	overrides	unresolved	Table.primaryKey	/home/ishaq2321/bb_tests/repositories/Exposed/documentation-website/Writerside/snippets/exposed-data-types/src/main/kotlin/org/example/examples/JavaTimeExamples.kt:41	-	-	-	first-supertype-guess
+DUMP	overrides	unresolved	Table.primaryKey	/home/ishaq2321/bb_tests/repositories/Exposed/documentation-website/Writerside/snippets/exposed-data-types/src/main/kotlin/org/example/examples/JodaTimeExamples.kt:32	-	-	-	first-supertype-guess
+DUMP	overrides	unresolved	Table.primaryKey	/home/ishaq2321/bb_tests/repositories/Exposed/documentation-website/Writerside/snippets/exposed-data-types/src/main/kotlin/org/example/examples/KotlinDateTimeExamples.kt:45	-	-	-	first-supertype-guess
+DUMP	overrides	unresolved	Query.prepareSQL	/home/ishaq2321/bb_tests/repositories/Exposed/documentation-website/Writerside/snippets/exposed-dsl/src/main/kotlin/org/example/examples/CustomSelectExamples.kt:30	-	-	-	first-supertype-guess
+DUMP	overrides	unresolved	Query.copy	/home/ishaq2321/bb_tests/repositories/Exposed/documentation-website/Writerside/snippets/exposed-dsl/src/main/kotlin/org/example/examples/CustomSelectExamples.kt:36	-	-	-	first-supertype-guess
+DUMP	overrides	unresolved	Table.primaryKey	/home/ishaq2321/bb_tests/repositories/Exposed/documentation-website/Writerside/snippets/exposed-dsl/src/main/kotlin/org/example/examples/ReplaceExamples.kt:23	-	-	-	first-supertype-guess
+DUMP	overrides	unresolved	Table.primaryKey	/home/ishaq2321/bb_tests/repositories/Exposed/documentation-website/Writerside/snippets/exposed-gradle-plugin/src/main/kotlin/org/example/tables/UsersTable.kt:14	-	-	-	first-supertype-guess
+DUMP	overrides	unresolved	Table.primaryKey	/home/ishaq2321/bb_tests/repositories/Exposed/documentation-website/Writerside/snippets/exposed-maven-plugin/src/main/kotlin/org/example/tables/UsersTable.kt:14	-	-	-	first-supertype-guess
+DUMP	overrides	unresolved	Table.primaryKey	/home/ishaq2321/bb_tests/repositories/Exposed/documentation-website/Writerside/snippets/exposed-migrations/src/main/kotlin/org/example/tables/UsersTable.kt:11	-	-	-	first-supertype-guess
+DUMP	overrides	unresolved	ApplicationRunner.run	/home/ishaq2321/bb_tests/repositories/Exposed/documentation-website/Writerside/snippets/exposed-spring/src/main/kotlin/com/example/exposedspring/SchemaInitialize.kt:13	-	-	-	first-supertype-guess
+DUMP	overrides	unresolved	Function.toQueryBuilder	/home/ishaq2321/bb_tests/repositories/Exposed/documentation-website/Writerside/snippets/exposed-sql-functions/src/main/kotlin/org/example/examples/CustomTrimFunction.kt:16	-	-	-	first-supertype-guess
+DUMP	overrides	unresolved	Table.primaryKey	/home/ishaq2321/bb_tests/repositories/Exposed/documentation-website/Writerside/snippets/exposed-transactions/src/main/kotlin/org/example/tables/FilmsTable.kt:13	-	-	-	first-supertype-guess
+DUMP	overrides	unresolved	IntEntity.toString	/home/ishaq2321/bb_tests/repositories/Exposed/documentation-website/Writerside/snippets/get-started-with-exposed-dao/src/main/kotlin/org/example/Task.kt:25	-	-	-	first-supertype-guess
+DUMP	overrides	unresolved	Statement.arguments	/home/ishaq2321/bb_tests/repositories/Exposed/exposed-core/src/main/kotlin/org/jetbrains/exposed/v1/core/AbstractQuery.kt:80	-	-	-	first-supertype-guess
+DUMP	overrides	unresolved	Statement.prepareSQL	/home/ishaq2321/bb_tests/repositories/Exposed/exposed-core/src/main/kotlin/org/jetbrains/exposed/v1/core/AbstractQuery.kt:203	-	-	-	first-supertype-guess
+DUMP	overrides	unresolved	Table.tableName	/home/ishaq2321/bb_tests/repositories/Exposed/exposed-core/src/main/kotlin/org/jetbrains/exposed/v1/core/Alias.kt:14	-	-	-	first-supertype-guess
+DUMP	overrides	unresolved	Table.fields	/home/ishaq2321/bb_tests/repositories/Exposed/exposed-core/src/main/kotlin/org/jetbrains/exposed/v1/core/Alias.kt:41	-	-	-	first-supertype-guess
+DUMP	overrides	unresolved	Table.columns	/home/ishaq2321/bb_tests/repositories/Exposed/exposed-core/src/main/kotlin/org/jetbrains/exposed/v1/core/Alias.kt:43	-	-	-	first-supertype-guess
+DUMP	overrides	unresolved	Table.primaryKey	/home/ishaq2321/bb_tests/repositories/Exposed/exposed-core/src/main/kotlin/org/jetbrains/exposed/v1/core/Alias.kt:45	-	-	-	first-supertype-guess
+DUMP	overrides	unresolved	Table.createStatement	/home/ishaq2321/bb_tests/repositories/Exposed/exposed-core/src/main/kotlin/org/jetbrains/exposed/v1/core/Alias.kt:50	-	-	-	first-supertype-guess
+DUMP	overrides	unresolved	Table.dropStatement	/home/ishaq2321/bb_tests/repositories/Exposed/exposed-core/src/main/kotlin/org/jetbrains/exposed/v1/core/Alias.kt:52	-	-	-	first-supertype-guess
+DUMP	overrides	unresolved	Table.modifyStatement	/home/ishaq2321/bb_tests/repositories/Exposed/exposed-core/src/main/kotlin/org/jetbrains/exposed/v1/core/Alias.kt:54	-	-	-	first-supertype-guess
+DUMP	overrides	unresolved	Table.equals	/home/ishaq2321/bb_tests/repositories/Exposed/exposed-core/src/main/kotlin/org/jetbrains/exposed/v1/core/Alias.kt:56	-	-	-	first-supertype-guess
+DUMP	overrides	unresolved	Table.hashCode	/home/ishaq2321/bb_tests/repositories/Exposed/exposed-core/src/main/kotlin/org/jetbrains/exposed/v1/core/Alias.kt:61	-	-	-	first-supertype-guess
+DUMP	overrides	unresolved	Table.mapIdComparison	/home/ishaq2321/bb_tests/repositories/Exposed/exposed-core/src/main/kotlin/org/jetbrains/exposed/v1/core/Alias.kt:76	-	-	-	first-supertype-guess
+DUMP	overrides	unresolved	Table.mapIdOperator	/home/ishaq2321/bb_tests/repositories/Exposed/exposed-core/src/main/kotlin/org/jetbrains/exposed/v1/core/Alias.kt:99	-	-	-	first-supertype-guess
+DUMP	overrides	unresolved	Function.toQueryBuilder	/home/ishaq2321/bb_tests/repositories/Exposed/exposed-core/src/main/kotlin/org/jetbrains/exposed/v1/core/Alias.kt:140	-	-	-	first-supertype-guess
+DUMP	overrides	unresolved	Expression.toQueryBuilder	/home/ishaq2321/bb_tests/repositories/Exposed/exposed-core/src/main/kotlin/org/jetbrains/exposed/v1/core/Alias.kt:143	-	-	-	first-supertype-guess
+DUMP	overrides	unresolved	Expression.toQueryBuilder	/home/ishaq2321/bb_tests/repositories/Exposed/exposed-core/src/main/kotlin/org/jetbrains/exposed/v1/core/Alias.kt:152	-	-	-	first-supertype-guess
+DUMP	overrides	unresolved	ExpressionWithColumnType.columnType	/home/ishaq2321/bb_tests/repositories/Exposed/exposed-core/src/main/kotlin/org/jetbrains/exposed/v1/core/Alias.kt:160	-	-	-	first-supertype-guess
+DUMP	overrides	unresolved	ExpressionWithColumnType.toQueryBuilder	/home/ishaq2321/bb_tests/repositories/Exposed/exposed-core/src/main/kotlin/org/jetbrains/exposed/v1/core/Alias.kt:163	-	-	-	first-supertype-guess
+DUMP	overrides	unresolved	ColumnSet.describe	/home/ishaq2321/bb_tests/repositories/Exposed/exposed-core/src/main/kotlin/org/jetbrains/exposed/v1/core/Alias.kt:168	-	-	-	first-supertype-guess
+DUMP	overrides	unresolved	ColumnSet.fields	/home/ishaq2321/bb_tests/repositories/Exposed/exposed-core/src/main/kotlin/org/jetbrains/exposed/v1/core/Alias.kt:174	-	-	-	first-supertype-guess
+DUMP	overrides	unresolved	ColumnSet.columns	/home/ishaq2321/bb_tests/repositories/Exposed/exposed-core/src/main/kotlin/org/jetbrains/exposed/v1/core/Alias.kt:191	-	-	-	first-supertype-guess
+DUMP	overrides	unresolved	ColumnSet.join	/home/ishaq2321/bb_tests/repositories/Exposed/exposed-core/src/main/kotlin/org/jetbrains/exposed/v1/core/Alias.kt:213	-	-	-	first-supertype-guess
+DUMP	overrides	unresolved	ColumnSet.innerJoin	/home/ishaq2321/bb_tests/repositories/Exposed/exposed-core/src/main/kotlin/org/jetbrains/exposed/v1/core/Alias.kt:223	-	-	-	first-supertype-guess
+DUMP	overrides	unresolved	ColumnSet.leftJoin	/home/ishaq2321/bb_tests/repositories/Exposed/exposed-core/src/main/kotlin/org/jetbrains/exposed/v1/core/Alias.kt:225	-	-	-	first-supertype-guess
+DUMP	overrides	unresolved	ColumnSet.rightJoin	/home/ishaq2321/bb_tests/repositories/Exposed/exposed-core/src/main/kotlin/org/jetbrains/exposed/v1/core/Alias.kt:227	-	-	-	first-supertype-guess
+DUMP	overrides	unresolved	ColumnSet.fullJoin	/home/ishaq2321/bb_tests/repositories/Exposed/exposed-core/src/main/kotlin/org/jetbrains/exposed/v1/core/Alias.kt:229	-	-	-	first-supertype-guess
+DUMP	overrides	unresolved	ColumnSet.crossJoin	/home/ishaq2321/bb_tests/repositories/Exposed/exposed-core/src/main/kotlin/org/jetbrains/exposed/v1/core/Alias.kt:231	-	-	-	first-supertype-guess
+DUMP	overrides	unresolved	Expression.toQueryBuilder	/home/ishaq2321/bb_tests/repositories/Exposed/exposed-core/src/main/kotlin/org/jetbrains/exposed/v1/core/Alias.kt:324	-	-	-	first-supertype-guess
+DUMP	overrides	unresolved	ExpressionWithColumnType.toQueryBuilder	/home/ishaq2321/bb_tests/repositories/Exposed/exposed-core/src/main/kotlin/org/jetbrains/exposed/v1/core/Column.kt:49	-	-	-	first-supertype-guess
+DUMP	overrides	unresolved	ExpressionWithColumnType.createStatement	/home/ishaq2321/bb_tests/repositories/Exposed/exposed-core/src/main/kotlin/org/jetbrains/exposed/v1/core/Column.kt:79	-	-	-	first-supertype-guess
+DUMP	overrides	unresolved	ExpressionWithColumnType.modifyStatement	/home/ishaq2321/bb_tests/repositories/Exposed/exposed-core/src/main/kotlin/org/jetbrains/exposed/v1/core/Column.kt:109	-	-	-	first-supertype-guess
+DUMP	overrides	unresolved	ExpressionWithColumnType.dropStatement	/home/ishaq2321/bb_tests/repositories/Exposed/exposed-core/src/main/kotlin/org/jetbrains/exposed/v1/core/Column.kt:111	-	-	-	first-supertype-guess
+DUMP	overrides	unresolved	ExpressionWithColumnType.compareTo	/home/ishaq2321/bb_tests/repositories/Exposed/exposed-core/src/main/kotlin/org/jetbrains/exposed/v1/core/Column.kt:221	-	-	-	first-supertype-guess
+DUMP	overrides	unresolved	ExpressionWithColumnType.equals	/home/ishaq2321/bb_tests/repositories/Exposed/exposed-core/src/main/kotlin/org/jetbrains/exposed/v1/core/Column.kt:223	-	-	-	first-supertype-guess
+DUMP	overrides	unresolved	ExpressionWithColumnType.hashCode	/home/ishaq2321/bb_tests/repositories/Exposed/exposed-core/src/main/kotlin/org/jetbrains/exposed/v1/core/Column.kt:233	-	-	-	first-supertype-guess
+DUMP	overrides	unresolved	ExpressionWithColumnType.toString	/home/ishaq2321/bb_tests/repositories/Exposed/exposed-core/src/main/kotlin/org/jetbrains/exposed/v1/core/Column.kt:235	-	-	-	first-supertype-guess
+DUMP	overrides	unresolved	IColumnType.toString	/home/ishaq2321/bb_tests/repositories/Exposed/exposed-core/src/main/kotlin/org/jetbrains/exposed/v1/core/ColumnType.kt:124	-	-	-	first-supertype-guess
+DUMP	overrides	unresolved	IColumnType.equals	/home/ishaq2321/bb_tests/repositories/Exposed/exposed-core/src/main/kotlin/org/jetbrains/exposed/v1/core/ColumnType.kt:125	-	-	-	first-supertype-guess
+DUMP	overrides	unresolved	IColumnType.hashCode	/home/ishaq2321/bb_tests/repositories/Exposed/exposed-core/src/main/kotlin/org/jetbrains/exposed/v1/core/ColumnType.kt:134	-	-	-	first-supertype-guess
+DUMP	overrides	unresolved	IColumnType.sqlType	/home/ishaq2321/bb_tests/repositories/Exposed/exposed-core/src/main/kotlin/org/jetbrains/exposed/v1/core/ColumnType.kt:252	-	-	-	in-file-verified
+DUMP	overrides	unresolved	ColumnType.notNullValueToDB	/home/ishaq2321/bb_tests/repositories/Exposed/exposed-core/src/main/kotlin/org/jetbrains/exposed/v1/core/ColumnType.kt:254	-	-	-	first-supertype-guess
+DUMP	overrides	unresolved	ColumnType.nonNullValueToString	/home/ishaq2321/bb_tests/repositories/Exposed/exposed-core/src/main/kotlin/org/jetbrains/exposed/v1/core/ColumnType.kt:256	-	-	-	first-supertype-guess
+DUMP	overrides	unresolved	IColumnType.valueFromDB	/home/ishaq2321/bb_tests/repositories/Exposed/exposed-core/src/main/kotlin/org/jetbrains/exposed/v1/core/ColumnType.kt:259	-	-	-	in-file-verified
+DUMP	overrides	unresolved	IColumnType.readObject	/home/ishaq2321/bb_tests/repositories/Exposed/exposed-core/src/main/kotlin/org/jetbrains/exposed/v1/core/ColumnType.kt:267	-	-	-	in-file-verified
+DUMP	overrides	unresolved	ColumnType.equals	/home/ishaq2321/bb_tests/repositories/Exposed/exposed-core/src/main/kotlin/org/jetbrains/exposed/v1/core/ColumnType.kt:269	-	-	-	in-file-verified
+DUMP	overrides	unresolved	ColumnType.hashCode	/home/ishaq2321/bb_tests/repositories/Exposed/exposed-core/src/main/kotlin/org/jetbrains/exposed/v1/core/ColumnType.kt:275	-	-	-	in-file-verified
+DUMP	overrides	unresolved	ColumnTransformer.unwrap	/home/ishaq2321/bb_tests/repositories/Exposed/exposed-core/src/main/kotlin/org/jetbrains/exposed/v1/core/ColumnType.kt:301	-	-	-	in-file-verified
+DUMP	overrides	unresolved	ColumnTransformer.wrap	/home/ishaq2321/bb_tests/repositories/Exposed/exposed-core/src/main/kotlin/org/jetbrains/exposed/v1/core/ColumnType.kt:302	-	-	-	in-file-verified
+DUMP	overrides	unresolved	IColumnType.sqlType	/home/ishaq2321/bb_tests/repositories/Exposed/exposed-core/src/main/kotlin/org/jetbrains/exposed/v1/core/ColumnType.kt:357	-	-	-	in-file-verified
+DUMP	overrides	unresolved	ColumnType.nullable	/home/ishaq2321/bb_tests/repositories/Exposed/exposed-core/src/main/kotlin/org/jetbrains/exposed/v1/core/ColumnType.kt:359	-	-	-	in-file-verified
+DUMP	overrides	unresolved	IColumnType.valueFromDB	/home/ishaq2321/bb_tests/repositories/Exposed/exposed-core/src/main/kotlin/org/jetbrains/exposed/v1/core/ColumnType.kt:365	-	-	-	in-file-verified
+DUMP	overrides	unresolved	IColumnType.valueToDB	/home/ishaq2321/bb_tests/repositories/Exposed/exposed-core/src/main/kotlin/org/jetbrains/exposed/v1/core/ColumnType.kt:369	-	-	-	generic-signature-guess
+DUMP	overrides	unresolved	IColumnType.notNullValueToDB	/home/ishaq2321/bb_tests/repositories/Exposed/exposed-core/src/main/kotlin/org/jetbrains/exposed/v1/core/ColumnType.kt:373	-	-	-	in-file-verified
+DUMP	overrides	unresolved	IColumnType.readObject	/home/ishaq2321/bb_tests/repositories/Exposed/exposed-core/src/main/kotlin/org/jetbrains/exposed/v1/core/ColumnType.kt:377	-	-	-	in-file-verified
+DUMP	overrides	unresolved	IColumnType.setParameter	/home/ishaq2321/bb_tests/repositories/Exposed/exposed-core/src/main/kotlin/org/jetbrains/exposed/v1/core/ColumnType.kt:379	-	-	-	in-file-verified
+DUMP	overrides	unresolved	IColumnType.parameterMarker	/home/ishaq2321/bb_tests/repositories/Exposed/exposed-core/src/main/kotlin/org/jetbrains/exposed/v1/core/ColumnType.kt:383	-	-	-	generic-signature-guess
+DUMP	overrides	unresolved	ColumnWithTransform.unwrapRecursive	/home/ishaq2321/bb_tests/repositories/Exposed/exposed-core/src/main/kotlin/org/jetbrains/exposed/v1/core/ColumnType.kt:416	-	-	-	in-file-verified
+DUMP	overrides	unresolved	ColumnWithTransform.valueFromDB	/home/ishaq2321/bb_tests/repositories/Exposed/exposed-core/src/main/kotlin/org/jetbrains/exposed/v1/core/ColumnType.kt:424	-	-	-	in-file-verified
+DUMP	overrides	unresolved	ColumnWithTransform.valueToDB	/home/ishaq2321/bb_tests/repositories/Exposed/exposed-core/src/main/kotlin/org/jetbrains/exposed/v1/core/ColumnType.kt:428	-	-	-	in-file-verified
+DUMP	overrides	unresolved	IColumnType.valueToString	/home/ishaq2321/bb_tests/repositories/Exposed/exposed-core/src/main/kotlin/org/jetbrains/exposed/v1/core/ColumnType.kt:433	-	-	-	generic-signature-guess
+DUMP	overrides	unresolved	IColumnType.sqlType	/home/ishaq2321/bb_tests/repositories/Exposed/exposed-core/src/main/kotlin/org/jetbrains/exposed/v1/core/ColumnType.kt:444	-	-	-	in-file-verified
+DUMP	overrides	unresolved	IColumnType.valueFromDB	/home/ishaq2321/bb_tests/repositories/Exposed/exposed-core/src/main/kotlin/org/jetbrains/exposed/v1/core/ColumnType.kt:446	-	-	-	in-file-verified
+DUMP	overrides	unresolved	IColumnType.valueToDB	/home/ishaq2321/bb_tests/repositories/Exposed/exposed-core/src/main/kotlin/org/jetbrains/exposed/v1/core/ColumnType.kt:453	-	-	-	generic-signature-guess
+DUMP	overrides	unresolved	IColumnType.sqlType	/home/ishaq2321/bb_tests/repositories/Exposed/exposed-core/src/main/kotlin/org/jetbrains/exposed/v1/core/ColumnType.kt:471	-	-	-	in-file-verified
+DUMP	overrides	unresolved	IColumnType.valueFromDB	/home/ishaq2321/bb_tests/repositories/Exposed/exposed-core/src/main/kotlin/org/jetbrains/exposed/v1/core/ColumnType.kt:473	-	-	-	in-file-verified
+DUMP	overrides	unresolved	IColumnType.setParameter	/home/ishaq2321/bb_tests/repositories/Exposed/exposed-core/src/main/kotlin/org/jetbrains/exposed/v1/core/ColumnType.kt:483	-	-	-	in-file-verified
+DUMP	overrides	unresolved	ColumnType.notNullValueToDB	/home/ishaq2321/bb_tests/repositories/Exposed/exposed-core/src/main/kotlin/org/jetbrains/exposed/v1/core/ColumnType.kt:491	-	-	-	first-supertype-guess
+DUMP	overrides	unresolved	IColumnType.sqlType	/home/ishaq2321/bb_tests/repositories/Exposed/exposed-core/src/main/kotlin/org/jetbrains/exposed/v1/core/ColumnType.kt:498	-	-	-	in-file-verified
+DUMP	overrides	unresolved	IColumnType.valueFromDB	/home/ishaq2321/bb_tests/repositories/Exposed/exposed-core/src/main/kotlin/org/jetbrains/exposed/v1/core/ColumnType.kt:499	-	-	-	in-file-verified
+DUMP	overrides	unresolved	IColumnType.sqlType	/home/ishaq2321/bb_tests/repositories/Exposed/exposed-core/src/main/kotlin/org/jetbrains/exposed/v1/core/ColumnType.kt:514	-	-	-	in-file-verified
+DUMP	overrides	unresolved	IColumnType.valueFromDB	/home/ishaq2321/bb_tests/repositories/Exposed/exposed-core/src/main/kotlin/org/jetbrains/exposed/v1/core/ColumnType.kt:515	-	-	-	in-file-verified
+DUMP	overrides	unresolved	IColumnType.setParameter	/home/ishaq2321/bb_tests/repositories/Exposed/exposed-core/src/main/kotlin/org/jetbrains/exposed/v1/core/ColumnType.kt:525	-	-	-	in-file-verified
+DUMP	overrides	unresolved	ColumnType.notNullValueToDB	/home/ishaq2321/bb_tests/repositories/Exposed/exposed-core/src/main/kotlin/org/jetbrains/exposed/v1/core/ColumnType.kt:533	-	-	-	first-supertype-guess
+DUMP	overrides	unresolved	IColumnType.sqlType	/home/ishaq2321/bb_tests/repositories/Exposed/exposed-core/src/main/kotlin/org/jetbrains/exposed/v1/core/ColumnType.kt:540	-	-	-	in-file-verified
+DUMP	overrides	unresolved	IColumnType.valueFromDB	/home/ishaq2321/bb_tests/repositories/Exposed/exposed-core/src/main/kotlin/org/jetbrains/exposed/v1/core/ColumnType.kt:541	-	-	-	in-file-verified
+DUMP	overrides	unresolved	IColumnType.sqlType	/home/ishaq2321/bb_tests/repositories/Exposed/exposed-core/src/main/kotlin/org/jetbrains/exposed/v1/core/ColumnType.kt:557	-	-	-	in-file-verified
+DUMP	overrides	unresolved	IColumnType.valueFromDB	/home/ishaq2321/bb_tests/repositories/Exposed/exposed-core/src/main/kotlin/org/jetbrains/exposed/v1/core/ColumnType.kt:558	-	-	-	in-file-verified
+DUMP	overrides	unresolved	IColumnType.setParameter	/home/ishaq2321/bb_tests/repositories/Exposed/exposed-core/src/main/kotlin/org/jetbrains/exposed/v1/core/ColumnType.kt:568	-	-	-	in-file-verified
+DUMP	overrides	unresolved	ColumnType.notNullValueToDB	/home/ishaq2321/bb_tests/repositories/Exposed/exposed-core/src/main/kotlin/org/jetbrains/exposed/v1/core/ColumnType.kt:576	-	-	-	first-supertype-guess
+DUMP	overrides	unresolved	IColumnType.sqlType	/home/ishaq2321/bb_tests/repositories/Exposed/exposed-core/src/main/kotlin/org/jetbrains/exposed/v1/core/ColumnType.kt:583	-	-	-	in-file-verified
+DUMP	overrides	unresolved	IColumnType.valueFromDB	/home/ishaq2321/bb_tests/repositories/Exposed/exposed-core/src/main/kotlin/org/jetbrains/exposed/v1/core/ColumnType.kt:584	-	-	-	in-file-verified
+DUMP	overrides	unresolved	IColumnType.sqlType	/home/ishaq2321/bb_tests/repositories/Exposed/exposed-core/src/main/kotlin/org/jetbrains/exposed/v1/core/ColumnType.kt:596	-	-	-	in-file-verified
+DUMP	overrides	unresolved	IColumnType.valueFromDB	/home/ishaq2321/bb_tests/repositories/Exposed/exposed-core/src/main/kotlin/org/jetbrains/exposed/v1/core/ColumnType.kt:597	-	-	-	in-file-verified
+DUMP	overrides	unresolved	ColumnType.notNullValueToDB	/home/ishaq2321/bb_tests/repositories/Exposed/exposed-core/src/main/kotlin/org/jetbrains/exposed/v1/core/ColumnType.kt:616	-	-	-	first-supertype-guess
+DUMP	overrides	unresolved	IColumnType.sqlType	/home/ishaq2321/bb_tests/repositories/Exposed/exposed-core/src/main/kotlin/org/jetbrains/exposed/v1/core/ColumnType.kt:635	-	-	-	in-file-verified
+DUMP	overrides	unresolved	IColumnType.valueFromDB	/home/ishaq2321/bb_tests/repositories/Exposed/exposed-core/src/main/kotlin/org/jetbrains/exposed/v1/core/ColumnType.kt:636	-	-	-	in-file-verified
+DUMP	overrides	unresolved	ColumnType.nonNullValueAsDefaultString	/home/ishaq2321/bb_tests/repositories/Exposed/exposed-core/src/main/kotlin/org/jetbrains/exposed/v1/core/ColumnType.kt:643	-	-	-	first-supertype-guess
+DUMP	overrides	unresolved	IColumnType.sqlType	/home/ishaq2321/bb_tests/repositories/Exposed/exposed-core/src/main/kotlin/org/jetbrains/exposed/v1/core/ColumnType.kt:660	-	-	-	in-file-verified
+DUMP	overrides	unresolved	IColumnType.valueFromDB	/home/ishaq2321/bb_tests/repositories/Exposed/exposed-core/src/main/kotlin/org/jetbrains/exposed/v1/core/ColumnType.kt:661	-	-	-	in-file-verified
+DUMP	overrides	unresolved	ColumnType.nonNullValueAsDefaultString	/home/ishaq2321/bb_tests/repositories/Exposed/exposed-core/src/main/kotlin/org/jetbrains/exposed/v1/core/ColumnType.kt:670	-	-	-	first-supertype-guess
+DUMP	overrides	unresolved	IColumnType.sqlType	/home/ishaq2321/bb_tests/repositories/Exposed/exposed-core/src/main/kotlin/org/jetbrains/exposed/v1/core/ColumnType.kt:692	-	-	-	in-file-verified
+DUMP	overrides	unresolved	IColumnType.valueFromDB	/home/ishaq2321/bb_tests/repositories/Exposed/exposed-core/src/main/kotlin/org/jetbrains/exposed/v1/core/ColumnType.kt:694	-	-	-	in-file-verified
+DUMP	overrides	unresolved	ColumnType.equals	/home/ishaq2321/bb_tests/repositories/Exposed/exposed-core/src/main/kotlin/org/jetbrains/exposed/v1/core/ColumnType.kt:718	-	-	-	in-file-verified
+DUMP	overrides	unresolved	ColumnType.hashCode	/home/ishaq2321/bb_tests/repositories/Exposed/exposed-core/src/main/kotlin/org/jetbrains/exposed/v1/core/ColumnType.kt:731	-	-	-	in-file-verified
+DUMP	overrides	unresolved	IColumnType.sqlType	/home/ishaq2321/bb_tests/repositories/Exposed/exposed-core/src/main/kotlin/org/jetbrains/exposed/v1/core/ColumnType.kt:749	-	-	-	in-file-verified
+DUMP	overrides	unresolved	IColumnType.valueFromDB	/home/ishaq2321/bb_tests/repositories/Exposed/exposed-core/src/main/kotlin/org/jetbrains/exposed/v1/core/ColumnType.kt:750	-	-	-	in-file-verified
+DUMP	overrides	unresolved	ColumnType.notNullValueToDB	/home/ishaq2321/bb_tests/repositories/Exposed/exposed-core/src/main/kotlin/org/jetbrains/exposed/v1/core/ColumnType.kt:757	-	-	-	first-supertype-guess
+DUMP	overrides	unresolved	ColumnType.nonNullValueToString	/home/ishaq2321/bb_tests/repositories/Exposed/exposed-core/src/main/kotlin/org/jetbrains/exposed/v1/core/ColumnType.kt:759	-	-	-	first-supertype-guess
+DUMP	overrides	unresolved	IColumnType.valueFromDB	/home/ishaq2321/bb_tests/repositories/Exposed/exposed-core/src/main/kotlin/org/jetbrains/exposed/v1/core/ColumnType.kt:778	-	-	-	in-file-verified
+DUMP	overrides	unresolved	ColumnType.nonNullValueToString	/home/ishaq2321/bb_tests/repositories/Exposed/exposed-core/src/main/kotlin/org/jetbrains/exposed/v1/core/ColumnType.kt:784	-	-	-	first-supertype-guess
+DUMP	overrides	unresolved	ColumnType.equals	/home/ishaq2321/bb_tests/repositories/Exposed/exposed-core/src/main/kotlin/org/jetbrains/exposed/v1/core/ColumnType.kt:790	-	-	-	in-file-verified
+DUMP	overrides	unresolved	ColumnType.hashCode	/home/ishaq2321/bb_tests/repositories/Exposed/exposed-core/src/main/kotlin/org/jetbrains/exposed/v1/core/ColumnType.kt:800	-	-	-	in-file-verified
+DUMP	overrides	unresolved	IColumnType.sqlType	/home/ishaq2321/bb_tests/repositories/Exposed/exposed-core/src/main/kotlin/org/jetbrains/exposed/v1/core/ColumnType.kt:823	-	-	-	in-file-verified
+DUMP	overrides	unresolved	IColumnType.validateValueBeforeUpdate	/home/ishaq2321/bb_tests/repositories/Exposed/exposed-core/src/main/kotlin/org/jetbrains/exposed/v1/core/ColumnType.kt:830	-	-	-	generic-signature-guess
+DUMP	overrides	unresolved	StringColumnType.equals	/home/ishaq2321/bb_tests/repositories/Exposed/exposed-core/src/main/kotlin/org/jetbrains/exposed/v1/core/ColumnType.kt:839	-	-	-	in-file-verified
+DUMP	overrides	unresolved	StringColumnType.hashCode	/home/ishaq2321/bb_tests/repositories/Exposed/exposed-core/src/main/kotlin/org/jetbrains/exposed/v1/core/ColumnType.kt:852	-	-	-	in-file-verified
+DUMP	overrides	unresolved	IColumnType.sqlType	/home/ishaq2321/bb_tests/repositories/Exposed/exposed-core/src/main/kotlin/org/jetbrains/exposed/v1/core/ColumnType.kt:869	-	-	-	in-file-verified
+DUMP	overrides	unresolved	IColumnType.validateValueBeforeUpdate	/home/ishaq2321/bb_tests/repositories/Exposed/exposed-core/src/main/kotlin/org/jetbrains/exposed/v1/core/ColumnType.kt:876	-	-	-	generic-signature-guess
+DUMP	overrides	unresolved	StringColumnType.equals	/home/ishaq2321/bb_tests/repositories/Exposed/exposed-core/src/main/kotlin/org/jetbrains/exposed/v1/core/ColumnType.kt:885	-	-	-	in-file-verified
+DUMP	overrides	unresolved	StringColumnType.hashCode	/home/ishaq2321/bb_tests/repositories/Exposed/exposed-core/src/main/kotlin/org/jetbrains/exposed/v1/core/ColumnType.kt:895	-	-	-	in-file-verified
+DUMP	overrides	unresolved	IColumnType.sqlType	/home/ishaq2321/bb_tests/repositories/Exposed/exposed-core/src/main/kotlin/org/jetbrains/exposed/v1/core/ColumnType.kt:913	-	-	-	in-file-verified
+DUMP	overrides	unresolved	IColumnType.readObject	/home/ishaq2321/bb_tests/repositories/Exposed/exposed-core/src/main/kotlin/org/jetbrains/exposed/v1/core/ColumnType.kt:920	-	-	-	in-file-verified
+DUMP	overrides	unresolved	TextColumnType.preciseType	/home/ishaq2321/bb_tests/repositories/Exposed/exposed-core/src/main/kotlin/org/jetbrains/exposed/v1/core/ColumnType.kt:934	-	-	-	in-file-verified
+DUMP	overrides	unresolved	TextColumnType.preciseType	/home/ishaq2321/bb_tests/repositories/Exposed/exposed-core/src/main/kotlin/org/jetbrains/exposed/v1/core/ColumnType.kt:941	-	-	-	in-file-verified
+DUMP	overrides	unresolved	IColumnType.sqlType	/home/ishaq2321/bb_tests/repositories/Exposed/exposed-core/src/main/kotlin/org/jetbrains/exposed/v1/core/ColumnType.kt:950	-	-	-	in-file-verified
+DUMP	overrides	unresolved	IColumnType.parameterMarker	/home/ishaq2321/bb_tests/repositories/Exposed/exposed-core/src/main/kotlin/org/jetbrains/exposed/v1/core/ColumnType.kt:952	-	-	-	generic-signature-guess
+DUMP	overrides	unresolved	IColumnType.valueFromDB	/home/ishaq2321/bb_tests/repositories/Exposed/exposed-core/src/main/kotlin/org/jetbrains/exposed/v1/core/ColumnType.kt:957	-	-	-	in-file-verified
+DUMP	overrides	unresolved	ColumnType.nonNullValueToString	/home/ishaq2321/bb_tests/repositories/Exposed/exposed-core/src/main/kotlin/org/jetbrains/exposed/v1/core/ColumnType.kt:966	-	-	-	first-supertype-guess
+DUMP	overrides	unresolved	BasicBinaryColumnType.sqlType	/home/ishaq2321/bb_tests/repositories/Exposed/exposed-core/src/main/kotlin/org/jetbrains/exposed/v1/core/ColumnType.kt:976	-	-	-	in-file-verified
+DUMP	overrides	unresolved	IColumnType.validateValueBeforeUpdate	/home/ishaq2321/bb_tests/repositories/Exposed/exposed-core/src/main/kotlin/org/jetbrains/exposed/v1/core/ColumnType.kt:978	-	-	-	generic-signature-guess
+DUMP	overrides	unresolved	ColumnType.equals	/home/ishaq2321/bb_tests/repositories/Exposed/exposed-core/src/main/kotlin/org/jetbrains/exposed/v1/core/ColumnType.kt:987	-	-	-	in-file-verified
+DUMP	overrides	unresolved	ColumnType.hashCode	/home/ishaq2321/bb_tests/repositories/Exposed/exposed-core/src/main/kotlin/org/jetbrains/exposed/v1/core/ColumnType.kt:997	-	-	-	in-file-verified
+DUMP	overrides	unresolved	IColumnType.sqlType	/home/ishaq2321/bb_tests/repositories/Exposed/exposed-core/src/main/kotlin/org/jetbrains/exposed/v1/core/ColumnType.kt:1011	-	-	-	in-file-verified
+DUMP	overrides	unresolved	IColumnType.valueFromDB	/home/ishaq2321/bb_tests/repositories/Exposed/exposed-core/src/main/kotlin/org/jetbrains/exposed/v1/core/ColumnType.kt:1017	-	-	-	in-file-verified
+DUMP	overrides	unresolved	ColumnType.nonNullValueToString	/home/ishaq2321/bb_tests/repositories/Exposed/exposed-core/src/main/kotlin/org/jetbrains/exposed/v1/core/ColumnType.kt:1026	-	-	-	first-supertype-guess
+DUMP	overrides	unresolved	IColumnType.readObject	/home/ishaq2321/bb_tests/repositories/Exposed/exposed-core/src/main/kotlin/org/jetbrains/exposed/v1/core/ColumnType.kt:1032	-	-	-	in-file-verified
+DUMP	overrides	unresolved	IColumnType.setParameter	/home/ishaq2321/bb_tests/repositories/Exposed/exposed-core/src/main/kotlin/org/jetbrains/exposed/v1/core/ColumnType.kt:1039	-	-	-	in-file-verified
+DUMP	overrides	unresolved	IColumnType.sqlType	/home/ishaq2321/bb_tests/repositories/Exposed/exposed-core/src/main/kotlin/org/jetbrains/exposed/v1/core/ColumnType.kt:1059	-	-	-	in-file-verified
+DUMP	overrides	unresolved	IColumnType.nonNullValueToString	/home/ishaq2321/bb_tests/repositories/Exposed/exposed-core/src/main/kotlin/org/jetbrains/exposed/v1/core/ColumnType.kt:1061	-	-	-	in-file-verified
+DUMP	overrides	unresolved	IColumnType.readObject	/home/ishaq2321/bb_tests/repositories/Exposed/exposed-core/src/main/kotlin/org/jetbrains/exposed/v1/core/ColumnType.kt:1064	-	-	-	in-file-verified
+DUMP	overrides	unresolved	IColumnType.valueFromDB	/home/ishaq2321/bb_tests/repositories/Exposed/exposed-core/src/main/kotlin/org/jetbrains/exposed/v1/core/ColumnType.kt:1083	-	-	-	in-file-verified
+DUMP	overrides	unresolved	BasicUuidColumnType.notNullValueToDB	/home/ishaq2321/bb_tests/repositories/Exposed/exposed-core/src/main/kotlin/org/jetbrains/exposed/v1/core/ColumnType.kt:1093	-	-	-	first-supertype-guess
+DUMP	overrides	unresolved	IColumnType.sqlType	/home/ishaq2321/bb_tests/repositories/Exposed/exposed-core/src/main/kotlin/org/jetbrains/exposed/v1/core/ColumnType.kt:1104	-	-	-	in-file-verified
+DUMP	overrides	unresolved	IColumnType.valueFromDB	/home/ishaq2321/bb_tests/repositories/Exposed/exposed-core/src/main/kotlin/org/jetbrains/exposed/v1/core/ColumnType.kt:1106	-	-	-	in-file-verified
+DUMP	overrides	unresolved	ColumnType.nonNullValueToString	/home/ishaq2321/bb_tests/repositories/Exposed/exposed-core/src/main/kotlin/org/jetbrains/exposed/v1/core/ColumnType.kt:1112	-	-	-	first-supertype-guess
+DUMP	overrides	unresolved	ColumnType.notNullValueToDB	/home/ishaq2321/bb_tests/repositories/Exposed/exposed-core/src/main/kotlin/org/jetbrains/exposed/v1/core/ColumnType.kt:1115	-	-	-	first-supertype-guess
+DUMP	overrides	unresolved	IColumnType.sqlType	/home/ishaq2321/bb_tests/repositories/Exposed/exposed-core/src/main/kotlin/org/jetbrains/exposed/v1/core/ColumnType.kt:1136	-	-	-	in-file-verified
+DUMP	overrides	unresolved	IColumnType.valueFromDB	/home/ishaq2321/bb_tests/repositories/Exposed/exposed-core/src/main/kotlin/org/jetbrains/exposed/v1/core/ColumnType.kt:1140	-	-	-	in-file-verified
+DUMP	overrides	unresolved	IColumnType.notNullValueToDB	/home/ishaq2321/bb_tests/repositories/Exposed/exposed-core/src/main/kotlin/org/jetbrains/exposed/v1/core/ColumnType.kt:1146	-	-	-	generic-signature-guess
+DUMP	overrides	unresolved	ColumnType.equals	/home/ishaq2321/bb_tests/repositories/Exposed/exposed-core/src/main/kotlin/org/jetbrains/exposed/v1/core/ColumnType.kt:1148	-	-	-	in-file-verified
+DUMP	overrides	unresolved	ColumnType.hashCode	/home/ishaq2321/bb_tests/repositories/Exposed/exposed-core/src/main/kotlin/org/jetbrains/exposed/v1/core/ColumnType.kt:1158	-	-	-	in-file-verified
+DUMP	overrides	unresolved	IColumnType.sqlType	/home/ishaq2321/bb_tests/repositories/Exposed/exposed-core/src/main/kotlin/org/jetbrains/exposed/v1/core/ColumnType.kt:1175	-	-	-	in-file-verified
+DUMP	overrides	unresolved	IColumnType.valueFromDB	/home/ishaq2321/bb_tests/repositories/Exposed/exposed-core/src/main/kotlin/org/jetbrains/exposed/v1/core/ColumnType.kt:1178	-	-	-	in-file-verified
+DUMP	overrides	unresolved	IColumnType.notNullValueToDB	/home/ishaq2321/bb_tests/repositories/Exposed/exposed-core/src/main/kotlin/org/jetbrains/exposed/v1/core/ColumnType.kt:1187	-	-	-	generic-signature-guess
+DUMP	overrides	unresolved	IColumnType.nonNullValueToString	/home/ishaq2321/bb_tests/repositories/Exposed/exposed-core/src/main/kotlin/org/jetbrains/exposed/v1/core/ColumnType.kt:1189	-	-	-	generic-signature-guess
+DUMP	overrides	unresolved	IColumnType.validateValueBeforeUpdate	/home/ishaq2321/bb_tests/repositories/Exposed/exposed-core/src/main/kotlin/org/jetbrains/exposed/v1/core/ColumnType.kt:1195	-	-	-	in-file-verified
+DUMP	overrides	unresolved	ColumnType.equals	/home/ishaq2321/bb_tests/repositories/Exposed/exposed-core/src/main/kotlin/org/jetbrains/exposed/v1/core/ColumnType.kt:1204	-	-	-	in-file-verified
+DUMP	overrides	unresolved	ColumnType.hashCode	/home/ishaq2321/bb_tests/repositories/Exposed/exposed-core/src/main/kotlin/org/jetbrains/exposed/v1/core/ColumnType.kt:1214	-	-	-	in-file-verified
+DUMP	overrides	unresolved	IColumnType.sqlType	/home/ishaq2321/bb_tests/repositories/Exposed/exposed-core/src/main/kotlin/org/jetbrains/exposed/v1/core/ColumnType.kt:1244	-	-	-	in-file-verified
+DUMP	overrides	unresolved	IColumnType.valueFromDB	/home/ishaq2321/bb_tests/repositories/Exposed/exposed-core/src/main/kotlin/org/jetbrains/exposed/v1/core/ColumnType.kt:1247	-	-	-	in-file-verified
+DUMP	overrides	unresolved	IColumnType.notNullValueToDB	/home/ishaq2321/bb_tests/repositories/Exposed/exposed-core/src/main/kotlin/org/jetbrains/exposed/v1/core/ColumnType.kt:1249	-	-	-	generic-signature-guess
+DUMP	overrides	unresolved	IColumnType.nonNullValueToString	/home/ishaq2321/bb_tests/repositories/Exposed/exposed-core/src/main/kotlin/org/jetbrains/exposed/v1/core/ColumnType.kt:1251	-	-	-	generic-signature-guess
+DUMP	overrides	unresolved	IColumnType.sqlType	/home/ishaq2321/bb_tests/repositories/Exposed/exposed-core/src/main/kotlin/org/jetbrains/exposed/v1/core/ColumnType.kt:1301	-	-	-	in-file-verified
+DUMP	overrides	unresolved	IColumnType.notNullValueToDB	/home/ishaq2321/bb_tests/repositories/Exposed/exposed-core/src/main/kotlin/org/jetbrains/exposed/v1/core/ColumnType.kt:1322	-	-	-	generic-signature-guess
+DUMP	overrides	unresolved	IColumnType.valueFromDB	/home/ishaq2321/bb_tests/repositories/Exposed/exposed-core/src/main/kotlin/org/jetbrains/exposed/v1/core/ColumnType.kt:1332	-	-	-	in-file-verified
+DUMP	overrides	unresolved	IColumnType.readObject	/home/ishaq2321/bb_tests/repositories/Exposed/exposed-core/src/main/kotlin/org/jetbrains/exposed/v1/core/ColumnType.kt:1345	-	-	-	in-file-verified
+DUMP	overrides	unresolved	IColumnType.setParameter	/home/ishaq2321/bb_tests/repositories/Exposed/exposed-core/src/main/kotlin/org/jetbrains/exposed/v1/core/ColumnType.kt:1347	-	-	-	in-file-verified
+DUMP	overrides	unresolved	IColumnType.nonNullValueToString	/home/ishaq2321/bb_tests/repositories/Exposed/exposed-core/src/main/kotlin/org/jetbrains/exposed/v1/core/ColumnType.kt:1356	-	-	-	generic-signature-guess
+DUMP	overrides	unresolved	IColumnType.nonNullValueAsDefaultString	/home/ishaq2321/bb_tests/repositories/Exposed/exposed-core/src/main/kotlin/org/jetbrains/exposed/v1/core/ColumnType.kt:1365	-	-	-	generic-signature-guess
+DUMP	overrides	unresolved	IColumnType.parameterMarker	/home/ishaq2321/bb_tests/repositories/Exposed/exposed-core/src/main/kotlin/org/jetbrains/exposed/v1/core/ColumnType.kt:1394	-	-	-	generic-signature-guess
+DUMP	overrides	unresolved	IColumnType.sqlType	/home/ishaq2321/bb_tests/repositories/Exposed/exposed-core/src/main/kotlin/org/jetbrains/exposed/v1/core/ColumnType.kt:1443	-	-	-	in-file-verified
+DUMP	overrides	unresolved	IColumnType.readObject	/home/ishaq2321/bb_tests/repositories/Exposed/exposed-core/src/main/kotlin/org/jetbrains/exposed/v1/core/ColumnType.kt:1465	-	-	-	in-file-verified
+DUMP	overrides	unresolved	IColumnType.nonNullValueToString	/home/ishaq2321/bb_tests/repositories/Exposed/exposed-core/src/main/kotlin/org/jetbrains/exposed/v1/core/ColumnType.kt:1474	-	-	-	in-file-verified
+DUMP	overrides	unresolved	IColumnType.parameterMarker	/home/ishaq2321/bb_tests/repositories/Exposed/exposed-core/src/main/kotlin/org/jetbrains/exposed/v1/core/ColumnType.kt:1483	-	-	-	in-file-verified
+DUMP	overrides	unresolved	IColumnType.setParameter	/home/ishaq2321/bb_tests/repositories/Exposed/exposed-core/src/main/kotlin/org/jetbrains/exposed/v1/core/ColumnType.kt:1488	-	-	-	in-file-verified
+DUMP	overrides	unresolved	BasicVectorColumnType.sqlType	/home/ishaq2321/bb_tests/repositories/Exposed/exposed-core/src/main/kotlin/org/jetbrains/exposed/v1/core/ColumnType.kt:1507	-	-	-	in-file-verified
+DUMP	overrides	unresolved	BasicVectorColumnType.readObject	/home/ishaq2321/bb_tests/repositories/Exposed/exposed-core/src/main/kotlin/org/jetbrains/exposed/v1/core/ColumnType.kt:1514	-	-	-	in-file-verified
+DUMP	overrides	unresolved	BasicVectorColumnType.formatToString	/home/ishaq2321/bb_tests/repositories/Exposed/exposed-core/src/main/kotlin/org/jetbrains/exposed/v1/core/ColumnType.kt:1519	-	-	-	generic-signature-guess
+DUMP	overrides	unresolved	IColumnType.valueFromDB	/home/ishaq2321/bb_tests/repositories/Exposed/exposed-core/src/main/kotlin/org/jetbrains/exposed/v1/core/ColumnType.kt:1522	-	-	-	in-file-verified
+DUMP	overrides	unresolved	BasicVectorColumnType.setParameter	/home/ishaq2321/bb_tests/repositories/Exposed/exposed-core/src/main/kotlin/org/jetbrains/exposed/v1/core/ColumnType.kt:1530	-	-	-	in-file-verified
+DUMP	overrides	unresolved	BasicVectorColumnType.sqlType	/home/ishaq2321/bb_tests/repositories/Exposed/exposed-core/src/main/kotlin/org/jetbrains/exposed/v1/core/ColumnType.kt:1548	-	-	-	in-file-verified
+DUMP	overrides	unresolved	BasicVectorColumnType.readObject	/home/ishaq2321/bb_tests/repositories/Exposed/exposed-core/src/main/kotlin/org/jetbrains/exposed/v1/core/ColumnType.kt:1555	-	-	-	in-file-verified
+DUMP	overrides	unresolved	BasicVectorColumnType.formatToString	/home/ishaq2321/bb_tests/repositories/Exposed/exposed-core/src/main/kotlin/org/jetbrains/exposed/v1/core/ColumnType.kt:1560	-	-	-	generic-signature-guess
+DUMP	overrides	unresolved	IColumnType.valueFromDB	/home/ishaq2321/bb_tests/repositories/Exposed/exposed-core/src/main/kotlin/org/jetbrains/exposed/v1/core/ColumnType.kt:1563	-	-	-	in-file-verified
+DUMP	overrides	unresolved	BasicVectorColumnType.setParameter	/home/ishaq2321/bb_tests/repositories/Exposed/exposed-core/src/main/kotlin/org/jetbrains/exposed/v1/core/ColumnType.kt:1571	-	-	-	in-file-verified
+DUMP	overrides	unresolved	Expression.toQueryBuilder	/home/ishaq2321/bb_tests/repositories/Exposed/exposed-core/src/main/kotlin/org/jetbrains/exposed/v1/core/CompositeColumn.kt:28	-	-	-	first-supertype-guess
+DUMP	overrides	unresolved	CompositeColumn.getRealColumns	/home/ishaq2321/bb_tests/repositories/Exposed/exposed-core/src/main/kotlin/org/jetbrains/exposed/v1/core/CompositeColumn.kt:49	-	-	-	in-file-verified
+DUMP	overrides	unresolved	CompositeColumn.getRealColumnsWithValues	/home/ishaq2321/bb_tests/repositories/Exposed/exposed-core/src/main/kotlin/org/jetbrains/exposed/v1/core/CompositeColumn.kt:51	-	-	-	in-file-verified
+DUMP	overrides	unresolved	CompositeColumn.restoreValueFromParts	/home/ishaq2321/bb_tests/repositories/Exposed/exposed-core/src/main/kotlin/org/jetbrains/exposed/v1/core/CompositeColumn.kt:59	-	-	-	in-file-verified
+DUMP	overrides	unresolved	DdlAware.createStatement	/home/ishaq2321/bb_tests/repositories/Exposed/exposed-core/src/main/kotlin/org/jetbrains/exposed/v1/core/Constraints.kt:171	-	-	-	in-file-verified
+DUMP	overrides	unresolved	DdlAware.modifyStatement	/home/ishaq2321/bb_tests/repositories/Exposed/exposed-core/src/main/kotlin/org/jetbrains/exposed/v1/core/Constraints.kt:180	-	-	-	in-file-verified
+DUMP	overrides	unresolved	DdlAware.dropStatement	/home/ishaq2321/bb_tests/repositories/Exposed/exposed-core/src/main/kotlin/org/jetbrains/exposed/v1/core/Constraints.kt:182	-	-	-	in-file-verified
+DUMP	overrides	unresolved	DdlAware.toString	/home/ishaq2321/bb_tests/repositories/Exposed/exposed-core/src/main/kotlin/org/jetbrains/exposed/v1/core/Constraints.kt:202	-	-	-	first-supertype-guess
+DUMP	overrides	unresolved	DdlAware.createStatement	/home/ishaq2321/bb_tests/repositories/Exposed/exposed-core/src/main/kotlin/org/jetbrains/exposed/v1/core/Constraints.kt:219	-	-	-	in-file-verified
+DUMP	overrides	unresolved	DdlAware.modifyStatement	/home/ishaq2321/bb_tests/repositories/Exposed/exposed-core/src/main/kotlin/org/jetbrains/exposed/v1/core/Constraints.kt:228	-	-	-	in-file-verified
+DUMP	overrides	unresolved	DdlAware.dropStatement	/home/ishaq2321/bb_tests/repositories/Exposed/exposed-core/src/main/kotlin/org/jetbrains/exposed/v1/core/Constraints.kt:230	-	-	-	in-file-verified
+DUMP	overrides	unresolved	DdlAware.createStatement	/home/ishaq2321/bb_tests/repositories/Exposed/exposed-core/src/main/kotlin/org/jetbrains/exposed/v1/core/Constraints.kt:308	-	-	-	in-file-verified
+DUMP	overrides	unresolved	DdlAware.modifyStatement	/home/ishaq2321/bb_tests/repositories/Exposed/exposed-core/src/main/kotlin/org/jetbrains/exposed/v1/core/Constraints.kt:309	-	-	-	in-file-verified
+DUMP	overrides	unresolved	DdlAware.dropStatement	/home/ishaq2321/bb_tests/repositories/Exposed/exposed-core/src/main/kotlin/org/jetbrains/exposed/v1/core/Constraints.kt:310	-	-	-	in-file-verified
+DUMP	overrides	unresolved	DdlAware.equals	/home/ishaq2321/bb_tests/repositories/Exposed/exposed-core/src/main/kotlin/org/jetbrains/exposed/v1/core/Constraints.kt:317	-	-	-	first-supertype-guess
+DUMP	overrides	unresolved	DdlAware.hashCode	/home/ishaq2321/bb_tests/repositories/Exposed/exposed-core/src/main/kotlin/org/jetbrains/exposed/v1/core/Constraints.kt:328	-	-	-	first-supertype-guess
+DUMP	overrides	unresolved	DdlAware.toString	/home/ishaq2321/bb_tests/repositories/Exposed/exposed-core/src/main/kotlin/org/jetbrains/exposed/v1/core/Constraints.kt:335	-	-	-	first-supertype-guess
+DUMP	overrides	unresolved	DatabaseConfig.sqlLogger	/home/ishaq2321/bb_tests/repositories/Exposed/exposed-core/src/main/kotlin/org/jetbrains/exposed/v1/core/DatabaseConfig.kt:210	-	-	-	in-file-verified
+DUMP	overrides	unresolved	DatabaseConfig.useNestedTransactions	/home/ishaq2321/bb_tests/repositories/Exposed/exposed-core/src/main/kotlin/org/jetbrains/exposed/v1/core/DatabaseConfig.kt:212	-	-	-	in-file-verified
+DUMP	overrides	unresolved	DatabaseConfig.defaultFetchSize	/home/ishaq2321/bb_tests/repositories/Exposed/exposed-core/src/main/kotlin/org/jetbrains/exposed/v1/core/DatabaseConfig.kt:214	-	-	-	in-file-verified
+DUMP	overrides	unresolved	DatabaseConfig.defaultIsolationLevel	/home/ishaq2321/bb_tests/repositories/Exposed/exposed-core/src/main/kotlin/org/jetbrains/exposed/v1/core/DatabaseConfig.kt:216	-	-	-	in-file-verified
+DUMP	overrides	unresolved	DatabaseConfig.defaultMaxAttempts	/home/ishaq2321/bb_tests/repositories/Exposed/exposed-core/src/main/kotlin/org/jetbrains/exposed/v1/core/DatabaseConfig.kt:218	-	-	-	in-file-verified
+DUMP	overrides	unresolved	DatabaseConfig.defaultMinRetryDelay	/home/ishaq2321/bb_tests/repositories/Exposed/exposed-core/src/main/kotlin/org/jetbrains/exposed/v1/core/DatabaseConfig.kt:220	-	-	-	in-file-verified
+DUMP	overrides	unresolved	DatabaseConfig.defaultMaxRetryDelay	/home/ishaq2321/bb_tests/repositories/Exposed/exposed-core/src/main/kotlin/org/jetbrains/exposed/v1/core/DatabaseConfig.kt:222	-	-	-	in-file-verified
+DUMP	overrides	unresolved	DatabaseConfig.defaultReadOnly	/home/ishaq2321/bb_tests/repositories/Exposed/exposed-core/src/main/kotlin/org/jetbrains/exposed/v1/core/DatabaseConfig.kt:224	-	-	-	in-file-verified
+DUMP	overrides	unresolved	DatabaseConfig.defaultQueryTimeout	/home/ishaq2321/bb_tests/repositories/Exposed/exposed-core/src/main/kotlin/org/jetbrains/exposed/v1/core/DatabaseConfig.kt:226	-	-	-	in-file-verified
+DUMP	overrides	unresolved	DatabaseConfig.warnLongQueriesDuration	/home/ishaq2321/bb_tests/repositories/Exposed/exposed-core/src/main/kotlin/org/jetbrains/exposed/v1/core/DatabaseConfig.kt:228	-	-	-	in-file-verified
+DUMP	overrides	unresolved	DatabaseConfig.maxEntitiesToStoreInCachePerEntity	/home/ishaq2321/bb_tests/repositories/Exposed/exposed-core/src/main/kotlin/org/jetbrains/exposed/v1/core/DatabaseConfig.kt:230	-	-	-	in-file-verified
+DUMP	overrides	unresolved	DatabaseConfig.keepLoadedReferencesOutOfTransaction	/home/ishaq2321/bb_tests/repositories/Exposed/exposed-core/src/main/kotlin/org/jetbrains/exposed/v1/core/DatabaseConfig.kt:232	-	-	-	in-file-verified
+DUMP	overrides	unresolved	DatabaseConfig.explicitDialect	/home/ishaq2321/bb_tests/repositories/Exposed/exposed-core/src/main/kotlin/org/jetbrains/exposed/v1/core/DatabaseConfig.kt:234	-	-	-	in-file-verified
+DUMP	overrides	unresolved	DatabaseConfig.defaultSchema	/home/ishaq2321/bb_tests/repositories/Exposed/exposed-core/src/main/kotlin/org/jetbrains/exposed/v1/core/DatabaseConfig.kt:236	-	-	-	in-file-verified
+DUMP	overrides	unresolved	DatabaseConfig.logTooMuchResultSetsThreshold	/home/ishaq2321/bb_tests/repositories/Exposed/exposed-core/src/main/kotlin/org/jetbrains/exposed/v1/core/DatabaseConfig.kt:238	-	-	-	in-file-verified
+DUMP	overrides	unresolved	DatabaseConfig.dispatcher	/home/ishaq2321/bb_tests/repositories/Exposed/exposed-core/src/main/kotlin/org/jetbrains/exposed/v1/core/DatabaseConfig.kt:240	-	-	-	in-file-verified
+DUMP	overrides	unresolved	DatabaseConfig.preserveKeywordCasing	/home/ishaq2321/bb_tests/repositories/Exposed/exposed-core/src/main/kotlin/org/jetbrains/exposed/v1/core/DatabaseConfig.kt:244	-	-	-	in-file-verified
+DUMP	overrides	unresolved	DatabaseConfig.preserveIdentifierCasing	/home/ishaq2321/bb_tests/repositories/Exposed/exposed-core/src/main/kotlin/org/jetbrains/exposed/v1/core/DatabaseConfig.kt:247	-	-	-	in-file-verified
+DUMP	overrides	unresolved	SQLException.getSQLState	/home/ishaq2321/bb_tests/repositories/Exposed/exposed-core/src/main/kotlin/org/jetbrains/exposed/v1/core/Exceptions.kt:40	-	-	-	first-supertype-guess
+DUMP	overrides	unresolved	SQLException.getErrorCode	/home/ishaq2321/bb_tests/repositories/Exposed/exposed-core/src/main/kotlin/org/jetbrains/exposed/v1/core/Exceptions.kt:42	-	-	-	first-supertype-guess
+DUMP	overrides	unresolved	SQLException.toString	/home/ishaq2321/bb_tests/repositories/Exposed/exposed-core/src/main/kotlin/org/jetbrains/exposed/v1/core/Exceptions.kt:44	-	-	-	first-supertype-guess
+DUMP	overrides	unresolved	Statement.arguments	/home/ishaq2321/bb_tests/repositories/Exposed/exposed-core/src/main/kotlin/org/jetbrains/exposed/v1/core/ExplainQuery.kt:19	-	-	-	first-supertype-guess
+DUMP	overrides	unresolved	Statement.prepareSQL	/home/ishaq2321/bb_tests/repositories/Exposed/exposed-core/src/main/kotlin/org/jetbrains/exposed/v1/core/ExplainQuery.kt:21	-	-	-	first-supertype-guess
+DUMP	overrides	unresolved	Function.toQueryBuilder	/home/ishaq2321/bb_tests/repositories/Exposed/exposed-core/src/main/kotlin/org/jetbrains/exposed/v1/core/Function.kt:27	-	-	-	first-supertype-guess
+DUMP	overrides	unresolved	Function.toQueryBuilder	/home/ishaq2321/bb_tests/repositories/Exposed/exposed-core/src/main/kotlin/org/jetbrains/exposed/v1/core/Function.kt:46	-	-	-	first-supertype-guess
+DUMP	overrides	unresolved	Function.toQueryBuilder	/home/ishaq2321/bb_tests/repositories/Exposed/exposed-core/src/main/kotlin/org/jetbrains/exposed/v1/core/Function.kt:62	-	-	-	first-supertype-guess
+DUMP	overrides	unresolved	Function.toQueryBuilder	/home/ishaq2321/bb_tests/repositories/Exposed/exposed-core/src/main/kotlin/org/jetbrains/exposed/v1/core/Function.kt:79	-	-	-	first-supertype-guess
+DUMP	overrides	unresolved	Function.toQueryBuilder	/home/ishaq2321/bb_tests/repositories/Exposed/exposed-core/src/main/kotlin/org/jetbrains/exposed/v1/core/Function.kt:91	-	-	-	first-supertype-guess
+DUMP	overrides	unresolved	Function.toQueryBuilder	/home/ishaq2321/bb_tests/repositories/Exposed/exposed-core/src/main/kotlin/org/jetbrains/exposed/v1/core/Function.kt:101	-	-	-	first-supertype-guess
+DUMP	overrides	unresolved	Function.toQueryBuilder	/home/ishaq2321/bb_tests/repositories/Exposed/exposed-core/src/main/kotlin/org/jetbrains/exposed/v1/core/Function.kt:113	-	-	-	first-supertype-guess
+DUMP	overrides	unresolved	Function.toQueryBuilder	/home/ishaq2321/bb_tests/repositories/Exposed/exposed-core/src/main/kotlin/org/jetbrains/exposed/v1/core/Function.kt:131	-	-	-	first-supertype-guess
+DUMP	overrides	unresolved	Function.toQueryBuilder	/home/ishaq2321/bb_tests/repositories/Exposed/exposed-core/src/main/kotlin/org/jetbrains/exposed/v1/core/Function.kt:145	-	-	-	first-supertype-guess
+DUMP	overrides	unresolved	Function.toQueryBuilder	/home/ishaq2321/bb_tests/repositories/Exposed/exposed-core/src/main/kotlin/org/jetbrains/exposed/v1/core/Function.kt:157	-	-	-	first-supertype-guess
+DUMP	overrides	unresolved	Function.toQueryBuilder	/home/ishaq2321/bb_tests/repositories/Exposed/exposed-core/src/main/kotlin/org/jetbrains/exposed/v1/core/Function.kt:164	-	-	-	first-supertype-guess
+DUMP	overrides	unresolved	Function.toQueryBuilder	/home/ishaq2321/bb_tests/repositories/Exposed/exposed-core/src/main/kotlin/org/jetbrains/exposed/v1/core/Function.kt:178	-	-	-	first-supertype-guess
+DUMP	overrides	unresolved	Function.over	/home/ishaq2321/bb_tests/repositories/Exposed/exposed-core/src/main/kotlin/org/jetbrains/exposed/v1/core/Function.kt:180	-	-	-	first-supertype-guess
+DUMP	overrides	unresolved	Function.toQueryBuilder	/home/ishaq2321/bb_tests/repositories/Exposed/exposed-core/src/main/kotlin/org/jetbrains/exposed/v1/core/Function.kt:193	-	-	-	first-supertype-guess
+DUMP	overrides	unresolved	Function.over	/home/ishaq2321/bb_tests/repositories/Exposed/exposed-core/src/main/kotlin/org/jetbrains/exposed/v1/core/Function.kt:195	-	-	-	first-supertype-guess
+DUMP	overrides	unresolved	Function.toQueryBuilder	/home/ishaq2321/bb_tests/repositories/Exposed/exposed-core/src/main/kotlin/org/jetbrains/exposed/v1/core/Function.kt:208	-	-	-	first-supertype-guess
+DUMP	overrides	unresolved	Function.over	/home/ishaq2321/bb_tests/repositories/Exposed/exposed-core/src/main/kotlin/org/jetbrains/exposed/v1/core/Function.kt:210	-	-	-	first-supertype-guess
+DUMP	overrides	unresolved	Function.toQueryBuilder	/home/ishaq2321/bb_tests/repositories/Exposed/exposed-core/src/main/kotlin/org/jetbrains/exposed/v1/core/Function.kt:223	-	-	-	first-supertype-guess
+DUMP	overrides	unresolved	Function.over	/home/ishaq2321/bb_tests/repositories/Exposed/exposed-core/src/main/kotlin/org/jetbrains/exposed/v1/core/Function.kt:225	-	-	-	first-supertype-guess
+DUMP	overrides	unresolved	Function.toQueryBuilder	/home/ishaq2321/bb_tests/repositories/Exposed/exposed-core/src/main/kotlin/org/jetbrains/exposed/v1/core/Function.kt:239	-	-	-	first-supertype-guess
+DUMP	overrides	unresolved	Function.over	/home/ishaq2321/bb_tests/repositories/Exposed/exposed-core/src/main/kotlin/org/jetbrains/exposed/v1/core/Function.kt:246	-	-	-	first-supertype-guess
+DUMP	overrides	unresolved	Function.toQueryBuilder	/home/ishaq2321/bb_tests/repositories/Exposed/exposed-core/src/main/kotlin/org/jetbrains/exposed/v1/core/Function.kt:262	-	-	-	first-supertype-guess
+DUMP	overrides	unresolved	Function.over	/home/ishaq2321/bb_tests/repositories/Exposed/exposed-core/src/main/kotlin/org/jetbrains/exposed/v1/core/Function.kt:272	-	-	-	first-supertype-guess
+DUMP	overrides	unresolved	Function.toQueryBuilder	/home/ishaq2321/bb_tests/repositories/Exposed/exposed-core/src/main/kotlin/org/jetbrains/exposed/v1/core/Function.kt:286	-	-	-	first-supertype-guess
+DUMP	overrides	unresolved	Function.over	/home/ishaq2321/bb_tests/repositories/Exposed/exposed-core/src/main/kotlin/org/jetbrains/exposed/v1/core/Function.kt:296	-	-	-	first-supertype-guess
+DUMP	overrides	unresolved	Function.toQueryBuilder	/home/ishaq2321/bb_tests/repositories/Exposed/exposed-core/src/main/kotlin/org/jetbrains/exposed/v1/core/Function.kt:310	-	-	-	first-supertype-guess
+DUMP	overrides	unresolved	Function.over	/home/ishaq2321/bb_tests/repositories/Exposed/exposed-core/src/main/kotlin/org/jetbrains/exposed/v1/core/Function.kt:320	-	-	-	first-supertype-guess
+DUMP	overrides	unresolved	Function.toQueryBuilder	/home/ishaq2321/bb_tests/repositories/Exposed/exposed-core/src/main/kotlin/org/jetbrains/exposed/v1/core/Function.kt:334	-	-	-	first-supertype-guess
+DUMP	overrides	unresolved	Function.over	/home/ishaq2321/bb_tests/repositories/Exposed/exposed-core/src/main/kotlin/org/jetbrains/exposed/v1/core/Function.kt:344	-	-	-	first-supertype-guess
+DUMP	overrides	unresolved	Function.toQueryBuilder	/home/ishaq2321/bb_tests/repositories/Exposed/exposed-core/src/main/kotlin/org/jetbrains/exposed/v1/core/Function.kt:360	-	-	-	first-supertype-guess
+DUMP	overrides	unresolved	ExpressionWithColumnType.columnType	/home/ishaq2321/bb_tests/repositories/Exposed/exposed-core/src/main/kotlin/org/jetbrains/exposed/v1/core/Function.kt:392	-	-	-	first-supertype-guess
+DUMP	overrides	unresolved	ExpressionWithColumnType.toQueryBuilder	/home/ishaq2321/bb_tests/repositories/Exposed/exposed-core/src/main/kotlin/org/jetbrains/exposed/v1/core/Function.kt:397	-	-	-	first-supertype-guess
+DUMP	overrides	unresolved	BaseCaseWhen.cases	/home/ishaq2321/bb_tests/repositories/Exposed/exposed-core/src/main/kotlin/org/jetbrains/exposed/v1/core/Function.kt:494	-	-	-	first-supertype-guess
+DUMP	overrides	unresolved	BaseCaseWhen.expressions	/home/ishaq2321/bb_tests/repositories/Exposed/exposed-core/src/main/kotlin/org/jetbrains/exposed/v1/core/Function.kt:576	-	-	-	in-file-verified
+DUMP	overrides	unresolved	BaseCaseWhen.expressions	/home/ishaq2321/bb_tests/repositories/Exposed/exposed-core/src/main/kotlin/org/jetbrains/exposed/v1/core/Function.kt:596	-	-	-	in-file-verified
+DUMP	overrides	unresolved	BaseCaseWhen.cases	/home/ishaq2321/bb_tests/repositories/Exposed/exposed-core/src/main/kotlin/org/jetbrains/exposed/v1/core/Function.kt:627	-	-	-	first-supertype-guess
+DUMP	overrides	unresolved	BaseCaseWhen.expressions	/home/ishaq2321/bb_tests/repositories/Exposed/exposed-core/src/main/kotlin/org/jetbrains/exposed/v1/core/Function.kt:654	-	-	-	in-file-verified
+DUMP	overrides	unresolved	BaseCaseWhen.expressions	/home/ishaq2321/bb_tests/repositories/Exposed/exposed-core/src/main/kotlin/org/jetbrains/exposed/v1/core/Function.kt:693	-	-	-	in-file-verified
+DUMP	overrides	unresolved	Function.toQueryBuilder	/home/ishaq2321/bb_tests/repositories/Exposed/exposed-core/src/main/kotlin/org/jetbrains/exposed/v1/core/Function.kt:707	-	-	-	first-supertype-guess
+DUMP	overrides	unresolved	Function.toQueryBuilder	/home/ishaq2321/bb_tests/repositories/Exposed/exposed-core/src/main/kotlin/org/jetbrains/exposed/v1/core/Function.kt:726	-	-	-	first-supertype-guess
+DUMP	overrides	unresolved	Function.toQueryBuilder	/home/ishaq2321/bb_tests/repositories/Exposed/exposed-core/src/main/kotlin/org/jetbrains/exposed/v1/core/Function.kt:739	-	-	-	first-supertype-guess
+DUMP	overrides	unresolved	ExpressionWithColumnType.toQueryBuilder	/home/ishaq2321/bb_tests/repositories/Exposed/exposed-core/src/main/kotlin/org/jetbrains/exposed/v1/core/LiteralOp.kt:13	-	-	-	first-supertype-guess
+DUMP	overrides	unresolved	Op.toQueryBuilder	/home/ishaq2321/bb_tests/repositories/Exposed/exposed-core/src/main/kotlin/org/jetbrains/exposed/v1/core/Op.kt:38	-	-	-	first-supertype-guess
+DUMP	overrides	unresolved	Op.toQueryBuilder	/home/ishaq2321/bb_tests/repositories/Exposed/exposed-core/src/main/kotlin/org/jetbrains/exposed/v1/core/Op.kt:55	-	-	-	first-supertype-guess
+DUMP	overrides	unresolved	Op.toQueryBuilder	/home/ishaq2321/bb_tests/repositories/Exposed/exposed-core/src/main/kotlin/org/jetbrains/exposed/v1/core/Op.kt:65	-	-	-	first-supertype-guess
+DUMP	overrides	unresolved	Op.toQueryBuilder	/home/ishaq2321/bb_tests/repositories/Exposed/exposed-core/src/main/kotlin/org/jetbrains/exposed/v1/core/Op.kt:80	-	-	-	first-supertype-guess
+DUMP	overrides	unresolved	Op.toQueryBuilder	/home/ishaq2321/bb_tests/repositories/Exposed/exposed-core/src/main/kotlin/org/jetbrains/exposed/v1/core/Op.kt:99	-	-	-	first-supertype-guess
+DUMP	overrides	unresolved	Op.toQueryBuilder	/home/ishaq2321/bb_tests/repositories/Exposed/exposed-core/src/main/kotlin/org/jetbrains/exposed/v1/core/Op.kt:127	-	-	-	first-supertype-guess
+DUMP	overrides	unresolved	Op.toQueryBuilder	/home/ishaq2321/bb_tests/repositories/Exposed/exposed-core/src/main/kotlin/org/jetbrains/exposed/v1/core/Op.kt:173	-	-	-	first-supertype-guess
+DUMP	overrides	unresolved	Op.toQueryBuilder	/home/ishaq2321/bb_tests/repositories/Exposed/exposed-core/src/main/kotlin/org/jetbrains/exposed/v1/core/Op.kt:183	-	-	-	first-supertype-guess
+DUMP	overrides	unresolved	Op.toQueryBuilder	/home/ishaq2321/bb_tests/repositories/Exposed/exposed-core/src/main/kotlin/org/jetbrains/exposed/v1/core/Op.kt:193	-	-	-	first-supertype-guess
+DUMP	overrides	unresolved	Op.toQueryBuilder	/home/ishaq2321/bb_tests/repositories/Exposed/exposed-core/src/main/kotlin/org/jetbrains/exposed/v1/core/Op.kt:204	-	-	-	first-supertype-guess
+DUMP	overrides	unresolved	Op.toQueryBuilder	/home/ishaq2321/bb_tests/repositories/Exposed/exposed-core/src/main/kotlin/org/jetbrains/exposed/v1/core/Op.kt:222	-	-	-	first-supertype-guess
+DUMP	overrides	unresolved	ExpressionWithColumnType.toQueryBuilder	/home/ishaq2321/bb_tests/repositories/Exposed/exposed-core/src/main/kotlin/org/jetbrains/exposed/v1/core/Op.kt:310	-	-	-	first-supertype-guess
+DUMP	overrides	unresolved	ExpressionWithColumnType.toQueryBuilder	/home/ishaq2321/bb_tests/repositories/Exposed/exposed-core/src/main/kotlin/org/jetbrains/exposed/v1/core/Op.kt:373	-	-	-	first-supertype-guess
+DUMP	overrides	unresolved	ExpressionWithColumnType.toQueryBuilder	/home/ishaq2321/bb_tests/repositories/Exposed/exposed-core/src/main/kotlin/org/jetbrains/exposed/v1/core/Op.kt:399	-	-	-	first-supertype-guess
+DUMP	overrides	unresolved	ExpressionWithColumnType.toQueryBuilder	/home/ishaq2321/bb_tests/repositories/Exposed/exposed-core/src/main/kotlin/org/jetbrains/exposed/v1/core/Op.kt:426	-	-	-	first-supertype-guess
+DUMP	overrides	unresolved	ComparisonOp.toQueryBuilder	/home/ishaq2321/bb_tests/repositories/Exposed/exposed-core/src/main/kotlin/org/jetbrains/exposed/v1/core/Op.kt:452	-	-	-	in-file-verified
+DUMP	overrides	unresolved	Op.toQueryBuilder	/home/ishaq2321/bb_tests/repositories/Exposed/exposed-core/src/main/kotlin/org/jetbrains/exposed/v1/core/Op.kt:474	-	-	-	first-supertype-guess
+DUMP	overrides	unresolved	Op.toQueryBuilder	/home/ishaq2321/bb_tests/repositories/Exposed/exposed-core/src/main/kotlin/org/jetbrains/exposed/v1/core/Op.kt:488	-	-	-	first-supertype-guess
+DUMP	overrides	unresolved	Op.toQueryBuilder	/home/ishaq2321/bb_tests/repositories/Exposed/exposed-core/src/main/kotlin/org/jetbrains/exposed/v1/core/Op.kt:502	-	-	-	first-supertype-guess
+DUMP	overrides	unresolved	Op.toQueryBuilder	/home/ishaq2321/bb_tests/repositories/Exposed/exposed-core/src/main/kotlin/org/jetbrains/exposed/v1/core/Op.kt:518	-	-	-	first-supertype-guess
+DUMP	overrides	unresolved	ExpressionWithColumnType.toQueryBuilder	/home/ishaq2321/bb_tests/repositories/Exposed/exposed-core/src/main/kotlin/org/jetbrains/exposed/v1/core/Op.kt:576	-	-	-	first-supertype-guess
+DUMP	overrides	unresolved	ExpressionWithColumnType.toQueryBuilder	/home/ishaq2321/bb_tests/repositories/Exposed/exposed-core/src/main/kotlin/org/jetbrains/exposed/v1/core/QueryParameter.kt:19	-	-	-	first-supertype-guess
+DUMP	overrides	unresolved	SqlLogger.log	/home/ishaq2321/bb_tests/repositories/Exposed/exposed-core/src/main/kotlin/org/jetbrains/exposed/v1/core/SQLLog.kt:22	-	-	-	in-file-verified
+DUMP	overrides	unresolved	SqlLogger.log	/home/ishaq2321/bb_tests/repositories/Exposed/exposed-core/src/main/kotlin/org/jetbrains/exposed/v1/core/SQLLog.kt:34	-	-	-	in-file-verified
+DUMP	overrides	unresolved	SqlLogger.log	/home/ishaq2321/bb_tests/repositories/Exposed/exposed-core/src/main/kotlin/org/jetbrains/exposed/v1/core/SQLLog.kt:56	-	-	-	in-file-verified
+DUMP	overrides	unresolved	SqlLogger.afterExecution	/home/ishaq2321/bb_tests/repositories/Exposed/exposed-core/src/main/kotlin/org/jetbrains/exposed/v1/core/SQLLog.kt:62	-	-	-	first-supertype-guess
+DUMP	overrides	unresolved	FieldSet.source	/home/ishaq2321/bb_tests/repositories/Exposed/exposed-core/src/main/kotlin/org/jetbrains/exposed/v1/core/Table.kt:70	-	-	-	in-file-verified
+DUMP	overrides	unresolved	FieldSet.fields	/home/ishaq2321/bb_tests/repositories/Exposed/exposed-core/src/main/kotlin/org/jetbrains/exposed/v1/core/Table.kt:74	-	-	-	in-file-verified
+DUMP	overrides	unresolved	ColumnSet.columns	/home/ishaq2321/bb_tests/repositories/Exposed/exposed-core/src/main/kotlin/org/jetbrains/exposed/v1/core/Table.kt:215	-	-	-	in-file-verified
+DUMP	overrides	unresolved	ColumnSet.fields	/home/ishaq2321/bb_tests/repositories/Exposed/exposed-core/src/main/kotlin/org/jetbrains/exposed/v1/core/Table.kt:220	-	-	-	in-file-verified
+DUMP	overrides	unresolved	ColumnSet.describe	/home/ishaq2321/bb_tests/repositories/Exposed/exposed-core/src/main/kotlin/org/jetbrains/exposed/v1/core/Table.kt:259	-	-	-	in-file-verified
+DUMP	overrides	unresolved	ColumnSet.join	/home/ishaq2321/bb_tests/repositories/Exposed/exposed-core/src/main/kotlin/org/jetbrains/exposed/v1/core/Table.kt:266	-	-	-	in-file-verified
+DUMP	overrides	unresolved	ColumnSet.innerJoin	/home/ishaq2321/bb_tests/repositories/Exposed/exposed-core/src/main/kotlin/org/jetbrains/exposed/v1/core/Table.kt:282	-	-	-	in-file-verified
+DUMP	overrides	unresolved	ColumnSet.leftJoin	/home/ishaq2321/bb_tests/repositories/Exposed/exposed-core/src/main/kotlin/org/jetbrains/exposed/v1/core/Table.kt:284	-	-	-	in-file-verified
+DUMP	overrides	unresolved	ColumnSet.rightJoin	/home/ishaq2321/bb_tests/repositories/Exposed/exposed-core/src/main/kotlin/org/jetbrains/exposed/v1/core/Table.kt:286	-	-	-	in-file-verified
+DUMP	overrides	unresolved	ColumnSet.fullJoin	/home/ishaq2321/bb_tests/repositories/Exposed/exposed-core/src/main/kotlin/org/jetbrains/exposed/v1/core/Table.kt:288	-	-	-	in-file-verified
+DUMP	overrides	unresolved	ColumnSet.crossJoin	/home/ishaq2321/bb_tests/repositories/Exposed/exposed-core/src/main/kotlin/org/jetbrains/exposed/v1/core/Table.kt:290	-	-	-	in-file-verified
+DUMP	overrides	unresolved	ColumnSet.columns	/home/ishaq2321/bb_tests/repositories/Exposed/exposed-core/src/main/kotlin/org/jetbrains/exposed/v1/core/Table.kt:466	-	-	-	in-file-verified
+DUMP	overrides	unresolved	ColumnSet.describe	/home/ishaq2321/bb_tests/repositories/Exposed/exposed-core/src/main/kotlin/org/jetbrains/exposed/v1/core/Table.kt:557	-	-	-	in-file-verified
+DUMP	overrides	unresolved	ColumnSet.join	/home/ishaq2321/bb_tests/repositories/Exposed/exposed-core/src/main/kotlin/org/jetbrains/exposed/v1/core/Table.kt:565	-	-	-	in-file-verified
+DUMP	overrides	unresolved	ColumnSet.innerJoin	/home/ishaq2321/bb_tests/repositories/Exposed/exposed-core/src/main/kotlin/org/jetbrains/exposed/v1/core/Table.kt:574	-	-	-	in-file-verified
+DUMP	overrides	unresolved	ColumnSet.leftJoin	/home/ishaq2321/bb_tests/repositories/Exposed/exposed-core/src/main/kotlin/org/jetbrains/exposed/v1/core/Table.kt:576	-	-	-	in-file-verified
+DUMP	overrides	unresolved	ColumnSet.rightJoin	/home/ishaq2321/bb_tests/repositories/Exposed/exposed-core/src/main/kotlin/org/jetbrains/exposed/v1/core/Table.kt:578	-	-	-	in-file-verified
+DUMP	overrides	unresolved	ColumnSet.fullJoin	/home/ishaq2321/bb_tests/repositories/Exposed/exposed-core/src/main/kotlin/org/jetbrains/exposed/v1/core/Table.kt:580	-	-	-	in-file-verified
+DUMP	overrides	unresolved	ColumnSet.crossJoin	/home/ishaq2321/bb_tests/repositories/Exposed/exposed-core/src/main/kotlin/org/jetbrains/exposed/v1/core/Table.kt:582	-	-	-	in-file-verified
+DUMP	overrides	unresolved	ColumnSet.createStatement	/home/ishaq2321/bb_tests/repositories/Exposed/exposed-core/src/main/kotlin/org/jetbrains/exposed/v1/core/Table.kt:1886	-	-	-	first-supertype-guess
+DUMP	overrides	unresolved	ColumnSet.modifyStatement	/home/ishaq2321/bb_tests/repositories/Exposed/exposed-core/src/main/kotlin/org/jetbrains/exposed/v1/core/Table.kt:1960	-	-	-	first-supertype-guess
+DUMP	overrides	unresolved	ColumnSet.dropStatement	/home/ishaq2321/bb_tests/repositories/Exposed/exposed-core/src/main/kotlin/org/jetbrains/exposed/v1/core/Table.kt:1963	-	-	-	first-supertype-guess
+DUMP	overrides	unresolved	ColumnSet.equals	/home/ishaq2321/bb_tests/repositories/Exposed/exposed-core/src/main/kotlin/org/jetbrains/exposed/v1/core/Table.kt:1983	-	-	-	first-supertype-guess
+DUMP	overrides	unresolved	ColumnSet.hashCode	/home/ishaq2321/bb_tests/repositories/Exposed/exposed-core/src/main/kotlin/org/jetbrains/exposed/v1/core/Table.kt:1992	-	-	-	first-supertype-guess
+DUMP	overrides	unresolved	TableOption.toSQL	/home/ishaq2321/bb_tests/repositories/Exposed/exposed-core/src/main/kotlin/org/jetbrains/exposed/v1/core/Table.kt:2036	-	-	-	in-file-verified
+DUMP	overrides	unresolved	TableOption.toSQL	/home/ishaq2321/bb_tests/repositories/Exposed/exposed-core/src/main/kotlin/org/jetbrains/exposed/v1/core/Table.kt:2055	-	-	-	in-file-verified
+DUMP	overrides	unresolved	TableOption.toSQL	/home/ishaq2321/bb_tests/repositories/Exposed/exposed-core/src/main/kotlin/org/jetbrains/exposed/v1/core/Table.kt:2076	-	-	-	in-file-verified
+DUMP	overrides	unresolved	TableStorageParameter.toSQL	/home/ishaq2321/bb_tests/repositories/Exposed/exposed-core/src/main/kotlin/org/jetbrains/exposed/v1/core/Table.kt:2149	-	-	-	in-file-verified
+DUMP	overrides	unresolved	TableStorageParameter.toSQL	/home/ishaq2321/bb_tests/repositories/Exposed/exposed-core/src/main/kotlin/org/jetbrains/exposed/v1/core/Table.kt:2167	-	-	-	in-file-verified
+DUMP	overrides	unresolved	TableStorageParameter.toSQL	/home/ishaq2321/bb_tests/repositories/Exposed/exposed-core/src/main/kotlin/org/jetbrains/exposed/v1/core/Table.kt:2190	-	-	-	in-file-verified
+DUMP	overrides	unresolved	TableStorageParameter.toSQL	/home/ishaq2321/bb_tests/repositories/Exposed/exposed-core/src/main/kotlin/org/jetbrains/exposed/v1/core/Table.kt:2206	-	-	-	in-file-verified
+DUMP	overrides	unresolved	ExpressionWithColumnType.toQueryBuilder	/home/ishaq2321/bb_tests/repositories/Exposed/exposed-core/src/main/kotlin/org/jetbrains/exposed/v1/core/WindowFunction.kt:117	-	-	-	first-supertype-guess
+DUMP	overrides	unresolved	WindowFrameBound.toQueryBuilder	/home/ishaq2321/bb_tests/repositories/Exposed/exposed-core/src/main/kotlin/org/jetbrains/exposed/v1/core/WindowFunction.kt:240	-	-	-	in-file-verified
+DUMP	overrides	unresolved	WindowFrameBound.toQueryBuilder	/home/ishaq2321/bb_tests/repositories/Exposed/exposed-core/src/main/kotlin/org/jetbrains/exposed/v1/core/WindowFunction.kt:263	-	-	-	in-file-verified
+DUMP	overrides	unresolved	WindowFrameBound.toQueryBuilder	/home/ishaq2321/bb_tests/repositories/Exposed/exposed-core/src/main/kotlin/org/jetbrains/exposed/v1/core/WindowFunction.kt:280	-	-	-	in-file-verified
+DUMP	overrides	unresolved	WindowFunction.toQueryBuilder	/home/ishaq2321/bb_tests/repositories/Exposed/exposed-core/src/main/kotlin/org/jetbrains/exposed/v1/core/WindowFunction.kt:296	-	-	-	in-file-verified
+DUMP	overrides	unresolved	WindowFunction.over	/home/ishaq2321/bb_tests/repositories/Exposed/exposed-core/src/main/kotlin/org/jetbrains/exposed/v1/core/WindowFunction.kt:300	-	-	-	in-file-verified
+DUMP	overrides	unresolved	WindowFunction.toQueryBuilder	/home/ishaq2321/bb_tests/repositories/Exposed/exposed-core/src/main/kotlin/org/jetbrains/exposed/v1/core/WindowFunction.kt:310	-	-	-	in-file-verified
+DUMP	overrides	unresolved	WindowFunction.over	/home/ishaq2321/bb_tests/repositories/Exposed/exposed-core/src/main/kotlin/org/jetbrains/exposed/v1/core/WindowFunction.kt:314	-	-	-	in-file-verified
+DUMP	overrides	unresolved	WindowFunction.toQueryBuilder	/home/ishaq2321/bb_tests/repositories/Exposed/exposed-core/src/main/kotlin/org/jetbrains/exposed/v1/core/WindowFunction.kt:324	-	-	-	in-file-verified
+DUMP	overrides	unresolved	WindowFunction.over	/home/ishaq2321/bb_tests/repositories/Exposed/exposed-core/src/main/kotlin/org/jetbrains/exposed/v1/core/WindowFunction.kt:328	-	-	-	in-file-verified
+DUMP	overrides	unresolved	WindowFunction.toQueryBuilder	/home/ishaq2321/bb_tests/repositories/Exposed/exposed-core/src/main/kotlin/org/jetbrains/exposed/v1/core/WindowFunction.kt:339	-	-	-	in-file-verified
+DUMP	overrides	unresolved	WindowFunction.over	/home/ishaq2321/bb_tests/repositories/Exposed/exposed-core/src/main/kotlin/org/jetbrains/exposed/v1/core/WindowFunction.kt:343	-	-	-	in-file-verified
+DUMP	overrides	unresolved	WindowFunction.toQueryBuilder	/home/ishaq2321/bb_tests/repositories/Exposed/exposed-core/src/main/kotlin/org/jetbrains/exposed/v1/core/WindowFunction.kt:354	-	-	-	in-file-verified
+DUMP	overrides	unresolved	WindowFunction.over	/home/ishaq2321/bb_tests/repositories/Exposed/exposed-core/src/main/kotlin/org/jetbrains/exposed/v1/core/WindowFunction.kt:358	-	-	-	in-file-verified
+DUMP	overrides	unresolved	WindowFunction.toQueryBuilder	/home/ishaq2321/bb_tests/repositories/Exposed/exposed-core/src/main/kotlin/org/jetbrains/exposed/v1/core/WindowFunction.kt:368	-	-	-	in-file-verified
+DUMP	overrides	unresolved	WindowFunction.over	/home/ishaq2321/bb_tests/repositories/Exposed/exposed-core/src/main/kotlin/org/jetbrains/exposed/v1/core/WindowFunction.kt:372	-	-	-	in-file-verified
+DUMP	overrides	unresolved	WindowFunction.toQueryBuilder	/home/ishaq2321/bb_tests/repositories/Exposed/exposed-core/src/main/kotlin/org/jetbrains/exposed/v1/core/WindowFunction.kt:389	-	-	-	in-file-verified
+DUMP	overrides	unresolved	WindowFunction.over	/home/ishaq2321/bb_tests/repositories/Exposed/exposed-core/src/main/kotlin/org/jetbrains/exposed/v1/core/WindowFunction.kt:395	-	-	-	in-file-verified
+DUMP	overrides	unresolved	WindowFunction.toQueryBuilder	/home/ishaq2321/bb_tests/repositories/Exposed/exposed-core/src/main/kotlin/org/jetbrains/exposed/v1/core/WindowFunction.kt:412	-	-	-	in-file-verified
+DUMP	overrides	unresolved	WindowFunction.over	/home/ishaq2321/bb_tests/repositories/Exposed/exposed-core/src/main/kotlin/org/jetbrains/exposed/v1/core/WindowFunction.kt:418	-	-	-	in-file-verified
+DUMP	overrides	unresolved	WindowFunction.toQueryBuilder	/home/ishaq2321/bb_tests/repositories/Exposed/exposed-core/src/main/kotlin/org/jetbrains/exposed/v1/core/WindowFunction.kt:428	-	-	-	in-file-verified
+DUMP	overrides	unresolved	WindowFunction.over	/home/ishaq2321/bb_tests/repositories/Exposed/exposed-core/src/main/kotlin/org/jetbrains/exposed/v1/core/WindowFunction.kt:432	-	-	-	in-file-verified
+DUMP	overrides	unresolved	WindowFunction.toQueryBuilder	/home/ishaq2321/bb_tests/repositories/Exposed/exposed-core/src/main/kotlin/org/jetbrains/exposed/v1/core/WindowFunction.kt:442	-	-	-	in-file-verified
+DUMP	overrides	unresolved	WindowFunction.over	/home/ishaq2321/bb_tests/repositories/Exposed/exposed-core/src/main/kotlin/org/jetbrains/exposed/v1/core/WindowFunction.kt:446	-	-	-	in-file-verified
+DUMP	overrides	unresolved	WindowFunction.toQueryBuilder	/home/ishaq2321/bb_tests/repositories/Exposed/exposed-core/src/main/kotlin/org/jetbrains/exposed/v1/core/WindowFunction.kt:461	-	-	-	in-file-verified
+DUMP	overrides	unresolved	WindowFunction.over	/home/ishaq2321/bb_tests/repositories/Exposed/exposed-core/src/main/kotlin/org/jetbrains/exposed/v1/core/WindowFunction.kt:465	-	-	-	in-file-verified
+DUMP	overrides	unresolved	EntityIDFactory.createEntityID	/home/ishaq2321/bb_tests/repositories/Exposed/exposed-core/src/main/kotlin/org/jetbrains/exposed/v1/core/dao/id/IdTable.kt:20	-	-	-	in-file-verified
+DUMP	overrides	unresolved	IdTable.id	/home/ishaq2321/bb_tests/repositories/Exposed/exposed-core/src/main/kotlin/org/jetbrains/exposed/v1/core/dao/id/IdTable.kt:71	-	-	-	first-supertype-guess
+DUMP	overrides	unresolved	IdTable.primaryKey	/home/ishaq2321/bb_tests/repositories/Exposed/exposed-core/src/main/kotlin/org/jetbrains/exposed/v1/core/dao/id/IdTable.kt:72	-	-	-	first-supertype-guess
+DUMP	overrides	unresolved	IdTable.id	/home/ishaq2321/bb_tests/repositories/Exposed/exposed-core/src/main/kotlin/org/jetbrains/exposed/v1/core/dao/id/IdTable.kt:84	-	-	-	first-supertype-guess
+DUMP	overrides	unresolved	IdTable.primaryKey	/home/ishaq2321/bb_tests/repositories/Exposed/exposed-core/src/main/kotlin/org/jetbrains/exposed/v1/core/dao/id/IdTable.kt:85	-	-	-	first-supertype-guess
+DUMP	overrides	unresolved	IdTable.id	/home/ishaq2321/bb_tests/repositories/Exposed/exposed-core/src/main/kotlin/org/jetbrains/exposed/v1/core/dao/id/IdTable.kt:97	-	-	-	first-supertype-guess
+DUMP	overrides	unresolved	IdTable.primaryKey	/home/ishaq2321/bb_tests/repositories/Exposed/exposed-core/src/main/kotlin/org/jetbrains/exposed/v1/core/dao/id/IdTable.kt:98	-	-	-	first-supertype-guess
+DUMP	overrides	unresolved	IdTable.id	/home/ishaq2321/bb_tests/repositories/Exposed/exposed-core/src/main/kotlin/org/jetbrains/exposed/v1/core/dao/id/IdTable.kt:110	-	-	-	first-supertype-guess
+DUMP	overrides	unresolved	IdTable.primaryKey	/home/ishaq2321/bb_tests/repositories/Exposed/exposed-core/src/main/kotlin/org/jetbrains/exposed/v1/core/dao/id/IdTable.kt:111	-	-	-	first-supertype-guess
+DUMP	overrides	unresolved	IdTable.id	/home/ishaq2321/bb_tests/repositories/Exposed/exposed-core/src/main/kotlin/org/jetbrains/exposed/v1/core/dao/id/IdTable.kt:146	-	-	-	first-supertype-guess
+DUMP	overrides	unresolved	IdTable.primaryKey	/home/ishaq2321/bb_tests/repositories/Exposed/exposed-core/src/main/kotlin/org/jetbrains/exposed/v1/core/dao/id/IdTable.kt:147	-	-	-	first-supertype-guess
+DUMP	overrides	unresolved	IdTable.id	/home/ishaq2321/bb_tests/repositories/Exposed/exposed-core/src/main/kotlin/org/jetbrains/exposed/v1/core/dao/id/IdTable.kt:157	-	-	-	first-supertype-guess
+DUMP	overrides	unresolved	ColumnType.sqlType	/home/ishaq2321/bb_tests/repositories/Exposed/exposed-core/src/main/kotlin/org/jetbrains/exposed/v1/core/dao/id/IdTable.kt:164	-	-	-	first-supertype-guess
+DUMP	overrides	unresolved	ColumnType.valueFromDB	/home/ishaq2321/bb_tests/repositories/Exposed/exposed-core/src/main/kotlin/org/jetbrains/exposed/v1/core/dao/id/IdTable.kt:165	-	-	-	first-supertype-guess
+DUMP	overrides	unresolved	IdTable.mapIdComparison	/home/ishaq2321/bb_tests/repositories/Exposed/exposed-core/src/main/kotlin/org/jetbrains/exposed/v1/core/dao/id/IdTable.kt:174	-	-	-	first-supertype-guess
+DUMP	overrides	unresolved	IdTable.mapIdOperator	/home/ishaq2321/bb_tests/repositories/Exposed/exposed-core/src/main/kotlin/org/jetbrains/exposed/v1/core/dao/id/IdTable.kt:189	-	-	-	first-supertype-guess
+DUMP	overrides	unresolved	IdTable.id	/home/ishaq2321/bb_tests/repositories/Exposed/exposed-core/src/main/kotlin/org/jetbrains/exposed/v1/core/dao/id/java/UUIDTable.kt:20	-	-	-	first-supertype-guess
+DUMP	overrides	unresolved	IdTable.primaryKey	/home/ishaq2321/bb_tests/repositories/Exposed/exposed-core/src/main/kotlin/org/jetbrains/exposed/v1/core/dao/id/java/UUIDTable.kt:21	-	-	-	first-supertype-guess
+DUMP	overrides	unresolved	ColumnType.sqlType	/home/ishaq2321/bb_tests/repositories/Exposed/exposed-core/src/main/kotlin/org/jetbrains/exposed/v1/core/datetime/DurationColumnType.kt:23	-	-	-	first-supertype-guess
+DUMP	overrides	unresolved	ColumnType.nonNullValueToString	/home/ishaq2321/bb_tests/repositories/Exposed/exposed-core/src/main/kotlin/org/jetbrains/exposed/v1/core/datetime/DurationColumnType.kt:25	-	-	-	first-supertype-guess
+DUMP	overrides	unresolved	ColumnType.valueFromDB	/home/ishaq2321/bb_tests/repositories/Exposed/exposed-core/src/main/kotlin/org/jetbrains/exposed/v1/core/datetime/DurationColumnType.kt:37	-	-	-	first-supertype-guess
+DUMP	overrides	unresolved	ColumnType.notNullValueToDB	/home/ishaq2321/bb_tests/repositories/Exposed/exposed-core/src/main/kotlin/org/jetbrains/exposed/v1/core/datetime/DurationColumnType.kt:39	-	-	-	first-supertype-guess
+DUMP	overrides	unresolved	ColumnType.hasTimePart	/home/ishaq2321/bb_tests/repositories/Exposed/exposed-core/src/main/kotlin/org/jetbrains/exposed/v1/core/datetime/InstantColumnType.kt:43	-	-	-	first-supertype-guess
+DUMP	overrides	unresolved	ColumnType.sqlType	/home/ishaq2321/bb_tests/repositories/Exposed/exposed-core/src/main/kotlin/org/jetbrains/exposed/v1/core/datetime/InstantColumnType.kt:45	-	-	-	first-supertype-guess
+DUMP	overrides	unresolved	ColumnType.nonNullValueToString	/home/ishaq2321/bb_tests/repositories/Exposed/exposed-core/src/main/kotlin/org/jetbrains/exposed/v1/core/datetime/InstantColumnType.kt:47	-	-	-	first-supertype-guess
+DUMP	overrides	unresolved	ColumnType.valueFromDB	/home/ishaq2321/bb_tests/repositories/Exposed/exposed-core/src/main/kotlin/org/jetbrains/exposed/v1/core/datetime/InstantColumnType.kt:95	-	-	-	first-supertype-guess
+DUMP	overrides	unresolved	ColumnType.readObject	/home/ishaq2321/bb_tests/repositories/Exposed/exposed-core/src/main/kotlin/org/jetbrains/exposed/v1/core/datetime/InstantColumnType.kt:99	-	-	-	first-supertype-guess
+DUMP	overrides	unresolved	ColumnType.notNullValueToDB	/home/ishaq2321/bb_tests/repositories/Exposed/exposed-core/src/main/kotlin/org/jetbrains/exposed/v1/core/datetime/InstantColumnType.kt:103	-	-	-	first-supertype-guess
+DUMP	overrides	unresolved	ColumnType.nonNullValueAsDefaultString	/home/ishaq2321/bb_tests/repositories/Exposed/exposed-core/src/main/kotlin/org/jetbrains/exposed/v1/core/datetime/InstantColumnType.kt:124	-	-	-	first-supertype-guess
+DUMP	overrides	unresolved	ColumnType.hasTimePart	/home/ishaq2321/bb_tests/repositories/Exposed/exposed-core/src/main/kotlin/org/jetbrains/exposed/v1/core/datetime/LocalDateColumnType.kt:47	-	-	-	first-supertype-guess
+DUMP	overrides	unresolved	ColumnType.sqlType	/home/ishaq2321/bb_tests/repositories/Exposed/exposed-core/src/main/kotlin/org/jetbrains/exposed/v1/core/datetime/LocalDateColumnType.kt:49	-	-	-	first-supertype-guess
+DUMP	overrides	unresolved	ColumnType.nonNullValueToString	/home/ishaq2321/bb_tests/repositories/Exposed/exposed-core/src/main/kotlin/org/jetbrains/exposed/v1/core/datetime/LocalDateColumnType.kt:51	-	-	-	first-supertype-guess
+DUMP	overrides	unresolved	ColumnType.valueFromDB	/home/ishaq2321/bb_tests/repositories/Exposed/exposed-core/src/main/kotlin/org/jetbrains/exposed/v1/core/datetime/LocalDateColumnType.kt:72	-	-	-	first-supertype-guess
+DUMP	overrides	unresolved	ColumnType.notNullValueToDB	/home/ishaq2321/bb_tests/repositories/Exposed/exposed-core/src/main/kotlin/org/jetbrains/exposed/v1/core/datetime/LocalDateColumnType.kt:81	-	-	-	first-supertype-guess
+DUMP	overrides	unresolved	ColumnType.nonNullValueAsDefaultString	/home/ishaq2321/bb_tests/repositories/Exposed/exposed-core/src/main/kotlin/org/jetbrains/exposed/v1/core/datetime/LocalDateColumnType.kt:91	-	-	-	first-supertype-guess
+DUMP	overrides	unresolved	ColumnType.readObject	/home/ishaq2321/bb_tests/repositories/Exposed/exposed-core/src/main/kotlin/org/jetbrains/exposed/v1/core/datetime/LocalDateColumnType.kt:98	-	-	-	first-supertype-guess
+DUMP	BOUND	REACHED	400	-	-	-	-	-
+DUMP TRUNCATED at the 400-row bound — THIS DUMP IS NOT THE WHOLE NON-RESOLVED SET, and a reconciler over it will under-count the movement.
+  qualified-name join: 0 row(s) resolved by the qualified-name join (the name model alone would not have resolved them) — slash branch: 0 of 0 row(s) asked · namespace branch: 0 of 0 row(s) asked (the namespace branch is STRUCTURALLY IMPOSSIBLE in this language: no file publishes a module-kind symbol, so no bare target can be qualified)
+  case fold (project key space): 0 row(s) moved from unresolved to a declaration whose spelling differs only in case (this language is not opt-in: the fold is inert)
+  module-qualified resolution: 0 row(s) retargeted from '<Module>.<name>' to the leaf, because the claimed module's file is the ONE file in the repo declaring that name
+  module channel: 0 row(s) resolved through it — the claimed module's file declares the name once, so the qualified spelling names that declaration even where the bare name is NOT unique project-wide
+  module channel refusals: 0 row(s) where the module's file declares the name NOWHERE (a re-export, an unpublished record selector, or a class-instance name) and 0 where it declares it more than once
+  implements class-like resolution: 0 row(s) resolved by the class-like rule (the key's CLASS declarations under the bare, then the parenthesised, spelling; a member of the same name is not a rival for an `implements` row)
+incoming gate — kotlin
+corpus root: /home/ishaq2321/bb_tests/repositories (OVERRIDDEN by BB_CORPUS_ROOT — a DIFFERENT population from the default <corpus-root>/bb_tests/repositories; a rate measured here is not comparable with a rate measured there)
+population: 300 parsed of 300 sampled (corpus has 2346 .kt,kts files across 8 repos; CHUNK)
+population: ★ THIS RUN IS A CHUNK, NOT A POPULATION — admitted files [0, 300) of 2346, and 300 of them were measured.
+population: the chunk is a SLICE of the admitted set, not a stride of it, so it is DISJOINT from a chunk at another offset and the chunks COVER the population when walked from offset 0.
+population: admitted extensions = .kt, .kts (SOURCE: the CALLER'S ARGUMENT (an explicit set — deliberate, and the table's set is printed beside it)) (the ROUTER'S ONE TABLE says: .kt, .kts — SAME as this run) (2 spellings) — PLUS a bare BASENAME equal to any of them WHEN THE ROUTER'S OWN DETECTION GIVES IT TO THIS LANE (`Makefile` has no extension to match, and an extension-only rule measured 129 files where the production router admits 2346 for THIS lane in THIS run — but the router's verdict is a LANGUAGE, not a spelling: `dart-sdk/sdk/bin/dart` is a bash script and is NOT this lane's file).
+project index: NOT USED — this is the per-file population, which is NOT the one production parses (re-run with --index to measure that one)
+excluded from that population: 23 tracked-but-absent/unreadable + 0 over the 1 MB cap  — above the cap the engine extracts structurally, not as an analyzer
+parse failures: 0   degraded (regex fallback): 0
+endpoint keys indexed: name + 5257 qualifiedName alias(es). A lane that publishes a file-scoped qualified name and targets that path is measured, not missed.
+empty results: 1 file(s) hold CONTENT AND RETURNED NOTHING. **THIS COUNTER CANNOT TELL WHICH OF THREE THINGS THEY ARE**: content that cannot declare anything (comments, blank bodies — population COMPLETE), a genuine parse failure or timeout (a HOLE in it), or a file the analyzer declined. Do NOT report them as a hole without reading them.
+    ????? /home/ishaq2321/bb_tests/repositories/Exposed/documentation-website/Writerside/snippets/exposed-spring/settings.gradle.kts
+ambiguous is counted by DECLARATION here. The kind-count is shown beside it because the fleet's earlier number used it, and the two differ by two orders of magnitude.
+SAMPLE, NOT POPULATION: 300 of 2346 files. A stride sample truncates each project's symbol table too, so its project-scoped RESOLVED share is biased UP — a name whose collision lives in an unsampled file of the same repository reads unique here. Run with maxFiles 0 for a number about the corpus.
+resolution scope: PER PROJECT (the repository a file belongs to) — production's scope. `parallel-indexer.resolveRelationships` fills `target_symbol_id` only from a project-scoped qualified-name exact match, or from a bare name whose count in THAT project is exactly 1 (`_res_name.cnt = 1`, `WHERE s.project_id = ?`). A name that collides with a declaration in ANOTHER project is not ambiguous to production and is not counted as ambiguous here.
+
+TABLE 1 — PER PROJECT, the scope production resolves in (this is the verdict's):
+type          edges    resolved  collRes  amb(decl)  amb(kind)  unresolved  extOK   ext?    extFAIL  bindOK   bind?   bindFAIL  causeOK  causeFAIL
+----------------------------------------------------------------------------------------------------------------------------------------------------
+calls         8786     2661      0         2820       1367       3305        0       0       0        0        0       0         0        0
+uses          2198     1711      0         152        72         335         0       0       0        0        0       0         0        0
+contains      4089     4089      3092      0          0          0           0       0       0        0        0       0         0        0
+imports       1550     728       0         82         0          321         417     2       0        0        0       0         0        0
+references    9109     2392      0         1654       1566       4324        739     0       0        0        0       0         0        0
+exports       1698     1698      0         0          0          0           0       0       0        0        0       0         0        0
+extends       419      201       0         194        194        20          4       0       0        0        0       0         0        0
+implements    112      87        0         0          0          25          0       0       0        0        0       0         0        0
+overrides     971      0         0         0          0          971         0       0       0        0        0       0         0        0
+instantiates  1316     322       0         650        639        303         41      0       0        0        0       0         0        0
+decorates     0        0         0         0          0          0           0       0       0        0        0       0         0        0
+renders       0        0         0         0          0          0           0       0       0        0        0       0         0        0
+mixes_in      0        0         0         0          0          0           0       0       0        0        0       0         0        0
+part_of       0        0         0         0          0          0           0       0       0        0        0       0         0        0
+---------------------------------------------------------------------------------------------
+TOTAL         30248    13889     3092      5552       3838       9604        1201    2       0        0        0       0         0        0
+collRes = of `resolved`: the target had MORE THAN ONE declaration, so production's tie-break chose the row — the indexer measures 37,318 of 49,729 such picks as WRONG · extOK = external claim the PROJECT CONFIRMS · ext? = claim no check can reach (no identifier owner, and no project fact for it) · extFAIL = claim the project REFUTES, counted against the lane
+bindOK = a target SPELLED as a binding (`<callable>\u0000<binding>`), which no declaration can answer · bind? = a separator with nothing after it · bindFAIL = marked as a binding but spelled so it CAN name a declaration, counted against the lane
+causeOK = bucket 3: the target names nothing here and the edge DECLARED why (a base beyond the run's reach), so it is stated rather than claimed — NEVER folded into resolved · causeFAIL = a declared cause whose own reason does not check out, counted against the lane
+amb(kind) is a SUBSET of amb(decl), printed beside it for comparison: resolved + amb(decl) + unresolved + bindOK + bind? + bindFAIL + extOK + ext? + extFAIL + causeOK + causeFAIL = the edge count, exactly.
+separator tripwire: 0 published key(s) contain `\u0000` of 30248 edges measured (0 required: a declaration name carrying it would make a binding claim unfalsifiable)
+    of those 1201 verified: 1201 by owner lookup in the key space, 0 against the project's own pubspec files + file list
+EDGES A MARKER SET EXPLAINS — NOT-RESOLVED, PLUS BINDINGS (diagnostic, PER PROJECT scope, up to 5 marker sets per type ordered by amb+unresolved, then any binding-bearing set):
+type          metadata KEYS on the edge                           resolved  amb      unres    extClaim  binding  cause
+--------------------------------------------------------------------------------------------------------------------------
+kotlinSpecific                                      2661      2820     3296     0         0        0
+callExpression+constructorReceiver+relationshipType  0         0        9        0         0        0
+relationshipType                                    114       94       263      0         0        0
+isExtension+relationshipType                        33        58       72       0         0        0
+importShape+isImport+isKotlinImport+reasonCode+relationshipType  722       79       235      391       0        0
+importShape+isImport+isKotlinImport+isWildcard+isWildcardImport+reasonCode+relationshipType  0         0        81       0         0        0
+importShape+isImport+isKotlinImport+reasonCode+relationshipType+rootPackageFile  5         0        5        21        0        0
+alias+importShape+isImport+isKotlinImport+reasonCode+relationshipType  1         3        0        7         0        0
+declaredOn+relationshipType                         1664      1572     3584     0         0        0
+isImportDep                                         728       82       740      0         0        0
+relationshipType                                    201       194      20       0         0        0
+relationshipType                                    87        0        25       0         0        0
+isOverride+overrideMemberKind+overrideParent+overrideSig+reasonCode  0         0        400      0         0        0
+isInstantiation+kotlinSpecific                      322       650      303      0         0        0
+--------------------------------------------------------------------------------------------------------------------------
+extClaim = a claim on this marker set the project VERIFIED or that no check can reach · binding = edges on this marker set SPELLED as a binding · cause = edges on this marker set whose analyzer DECLARED why it could not reach the base (bucket 3; never a resolution, and its own column so it cannot be mistaken for one). Grouped by KEY only: a value would split one marker into a signature per symbol it names.
+
+TABLE 2 — PER CORPUS (one pooled key space; NOT the verdict's scope, shown because every earlier dart number in this programme was measured this way):
+type          edges    resolved  amb(decl)  unresolved  extFAIL
+-----------------------------------------------------------------
+calls         8786     1837      3644       3305        0
+uses          2198     701       1162       335         0
+contains      4089     4089      0          0           0
+imports       1550     728       82         321         0
+references    9109     2208      1838       4324        0
+exports       1698     676       1022       0           0
+extends       419      85        310        20          0
+implements    112      87        0          25          0
+overrides     971      0         0          400         0
+instantiates  1316     161       811        303         0
+decorates     0        0         0          0           0
+renders       0        0         0          0           0
+mixes_in      0        0         0          0           0
+part_of       0        0         0          0           0
+-----------------------------------------------------------------
+TOTAL         30248    10572     8869       9033        0
+
+BINDING INTENT — the EXACT test beside the count model's upper bound (resolvedAmongCollision):
+  intended = a declaration in the edge's OWN FILE ON the edge's own line answers to the target
+  (exact only where the edge line IS the target symbol's line: contains, exports.)
+  For every other type the edge line is the READ SITE, so a same-file row is sameFileUnproven —
+  not wrong and not right; arbitraryTwin is the file-crossing class in both cases.
+  type          edges    intended  sameFileUnproven arbitraryTwin            nothingAnywhere  noTarget
+  calls         8786     0         1393             4088                     3305             0
+  uses          2198     0         1669             194                      335              0
+  contains      4089     3920      169              0                        0                0
+  imports       1550     0         0                810                      740              0
+  references    9109     0         321              3725                     5063             0
+  exports       1698     1698      0                0                        0                0
+  extends       419      0         155              240                      24               0
+  implements    112      0         53               34                       25               0
+  overrides     971      0         0                0                        400              0
+  instantiates  1316     0         199              773                      344              0
+  TOTAL         30248    5618      3959             9864                     10236            0
+  INTENT CLOSURE: ** 1 ROW(S) DO NOT CLOSE ** — type and the unaccounted edge count: overrides 571. A class is missing from the classification.
+  COLUMN NAMES SPELL THE MEANING, because a previous name cost a lane 45,967 edges of
+  false alarm: sameFileUnproven = the OWN FILE declares it (line inconclusive here);
+  arbitraryTwin = the OWN FILE DECLARES NOTHING and another file does — THIS is the
+  own-file-absent class; nothingAnywhere = NO FILE IN THE RUN declares it, which is NOT
+  the same question and is two orders of magnitude smaller on nim's calls row.
+  validated against the STORE by validation/m14/fixtures/hcl/tools/store-binding-truth.mts — its
+  own-file+own-line column is this class read off brain_relationship.target_symbol_id.
+CLAIM-CARRYING AMBIGUOUS EDGES — the amb(decl) column is NOT claim-aware. Its claim-carrying
+share, BY CLAIM KIND: 0 of this lane's 5552 ambiguous edge(s) carry a claim — 0 VERIFIED · 0 NOT verified · 0 REFUTED · 0 CONTRADICTED · 0 OWN-FILE-SILENT · 0 n/a.
+    (none of this lane's 5552 ambiguous edge(s) carries a claim — NONE OF 5552, not zero of
+     a zero. A MEASURED zero of the claim-carrying class, not an absent lane.)
+  A CLAIM IS NOT A RESOLUTION: the outcome is deliberately untouched, because an edge can be BOTH
+  ambiguous and file-shaped, and subtracting the claim would HIDE a real collision rather than
+  resolve it. Size the repairable work from the VERIFIED count, not the raw amb(decl) column.
+
+CLAIM-CARRYING RESOLVED EDGES — the tie-break's DISCARDED claims, recorded because they were
+DROPPED. A claim that arrived on a row the OWN FILE already answered is now RECORDED, and it
+moved no count: 0 of this lane's 13889 resolved edge(s) carry a claim the
+tie-break settled — 0 VERIFIED · 0 NOT verified · 0 REFUTED · 0 CONTRADICTED · 0 OWN-FILE-SILENT · 0 n/a.
+    (none of this lane's 13889 resolved edge(s) carries a claim the tie-break settled — a
+     MEASURED zero of the class, not an absent block.)
+  A CLAIM IS NOT A RESOLUTION, AND A DISCARDED CLAIM IS NOT A DEFECT: the tie-break IS production's
+  own rule (the own file's declaration is the answer), so the claim is refuted rather than applied.
+  It is counted here so that "how many claim-carrying edges did the name model settle" is READABLE.
+
+AMBIGUOUS / UNRESOLVED TARGETS (worklist; counts sampled per type — don't read a type's absence here as a zero, read TABLE 1):
+  calls
+    amb  id                                         33 declarations  [property]
+    amb  get                                        15 declarations  [function|method]
+    amb  alias                                      9 declarations  [function|property]
+    amb  set                                        16 declarations  [method|property]
+    unres  plugins
+    unres  kotlin
+    unres  dokka
+    unres  html
+    ^ amb: showing 4 of 25 collected + **2046 omitted by the 25-name cap and never collected** · unres: showing 4 of 25 collected + **3092 omitted by the cap**. THIS LIST IS A SAMPLE — read TABLE 1 for the full counts.
+  uses
+    amb  Project                                    2 declarations  [class|constructor]
+    amb  dialect                                    2 declarations  [property]
+    amb  id                                         33 declarations  [property]
+    amb  director                                   13 declarations  [property]
+    unres  rootDir
+    unres  MavenPom
+    unres  Test
+    unres  home
+    ^ amb: showing 4 of 25 collected + **43 omitted by the 25-name cap and never collected** · unres: showing 4 of 25 collected + **243 omitted by the cap**. THIS LIST IS A SAMPLE — read TABLE 1 for the full counts.
+  imports
+    amb  org.example.tables.ActorsTable             2 declarations  [class]
+    amb  org.example.tables.DirectorsTable          2 declarations  [class]
+    amb  org.example.tables.StarWarsFilmsTable      3 declarations  [class]
+    amb  org.example.tables.UserRatingsTable        2 declarations  [class]
+    unres  org.gradle.kotlin.dsl.apply
+    unres  org.gradle.kotlin.dsl.configure
+    unres  org.gradle.kotlin.dsl.dependencies
+    unres  org.gradle.kotlin.dsl.named
+    ^ amb: showing 4 of 25 collected + **9 omitted by the 25-name cap and never collected** · unres: showing 4 of 25 collected + **159 omitted by the cap**. THIS LIST IS A SAMPLE — read TABLE 1 for the full counts.
+  references
+    amb  Project                                    2 declarations  [class|constructor]
+    amb  EntityID                                   3 declarations  [class|constructor]
+    amb  org.example.tables.ActorsTable             2 declarations  [class]
+    amb  CompositeID                                2 declarations  [class|constructor]
+    unres  MavenPublishBaseExtension
+    unres  com.vanniktech.maven.publish.MavenPublishBaseExtension
+    unres  io.gitlab.arturbosch.detekt.Detekt
+    unres  io.gitlab.arturbosch.detekt.DetektPlugin
+    ^ amb: showing 4 of 25 collected + **1050 omitted by the 25-name cap and never collected** · unres: showing 4 of 25 collected + **3431 omitted by the cap**. THIS LIST IS A SAMPLE — read TABLE 1 for the full counts.
+  extends
+    amb  IntEntity                                  2 declarations  [class|constructor]
+    amb  CompositeEntity                            2 declarations  [class|constructor]
+    amb  IntIdTable                                 2 declarations  [class|constructor]
+    amb  Table                                      2 declarations  [class|constructor]
+    unres  PGobject
+    unres  Query
+    unres  SQLException
+    unres  ExceptionInInitializerError
+    ^ amb: showing 4 of 25 collected + **1 omitted by the 25-name cap and never collected** · unres: showing 4 of 12 collected. THIS LIST IS A SAMPLE — read TABLE 1 for the full counts.
+  implements
+    unres  ApplicationRunner
+    unres  Comparable
+    unres  Op.OpBoolean
+    unres  ReadWriteProperty
+    ^ amb: showing 0 of 0 collected · unres: showing 4 of 11 collected. THIS LIST IS A SAMPLE — read TABLE 1 for the full counts.
+  overrides
+    unres  Table.primaryKey
+    unres  CompositeIdTable.primaryKey
+    unres  IntEntity.searchQuery
+    unres  IntEntity.delete
+    ^ amb: showing 0 of 0 collected · unres: showing 4 of 25 collected + **862 omitted by the cap**. THIS LIST IS A SAMPLE — read TABLE 1 for the full counts.
+  instantiates
+    amb  PrimaryKey                                 3 declarations  [class|constructor]
+    amb  CreateExamples                             2 declarations  [class]
+    amb  ReadExamples                               2 declarations  [class]
+    amb  UpdateExamples                             2 declarations  [class]
+    unres  SizedCollection
+    unres  KotlinLocalDateColumnType
+    unres  List
+    unres  String
+    ^ amb: showing 4 of 25 collected + **457 omitted by the 25-name cap and never collected** · unres: showing 4 of 25 collected + **48 omitted by the cap**. THIS LIST IS A SAMPLE — read TABLE 1 for the full counts.
+
+DUMP TRUNCATED — 571 eligible row(s) were NOT dumped (the 400-row bound was reached). The dump above is NOT the whole non-resolved set.
+VERDICT: FAIL — CLAUSE 1 (every edge resolves, or carries a claim the project verifies) FAILS — 15156 ambiguous/unresolved + 0 refuted claim(s) + 2 claim(s) no check can reach (ext? 2, bind? 0)  --  5552 ambiguous + 9604 unresolved of 30248 edges, resolved against the file's OWN PROJECT (production's scope); 2 external claim(s) unverifiable (1201 verified + 2 unverifiable external)
+  clause 1 FAIL — every edge resolves, or carries a claim the project verifies
+           15156 ambiguous/unresolved + 0 refuted claim(s) + 2 claim(s) no check can reach (ext? 2, bind? 0)
+  clause 2 ok   — every ambiguous/unresolved edge classified by a NAMED cause, with a measured count
+           no edge carries a declared cause (residual 15156)
+  clause 3 ok   — each cause fixed over the SAME population, or ruled with a RUN FALSIFIER
+           no declared cause carries a count, so there is nothing to rule
+  clause 4 ok   — extFAIL / bindFAIL / causeFAIL = 0
+           extFAIL 0 · bindFAIL 0 · causeFAIL 0
+  (the same edges under the pooled corpus key space: 8869 ambiguous + 9033 unresolved — that number is about the CORPUS's name collisions, not about resolution as production performs it)
+instrument self-test: PASS (control fired)
+
+Scope of a PASS: this population, this analyzer digest, resolution only. It does NOT
+say the edges point at the RIGHT declaration — that is differential.ts's question.

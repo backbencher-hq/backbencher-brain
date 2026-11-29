@@ -1,0 +1,17 @@
+  [cold-pool] grails-core:groovy: 60/60 fresh (rot 1, corpus 4014)
+  [grails-core] groovy: COMPARED WITH NO TRUTH BUT DECLARED BY THE LANE (1) — a RULING, not a hole:
+      overrides (33 comparable, 0 truth) — closes when: an overrides oracle exists for this language; then admit it and reconcile
+        reason: `overrides` sits in the differential allowlist DEFAULT admitted prefix for every language except csharp/dart/swift/cpp, so it is compared for this lane — but this lane has no overrides oracle, so every analyzer overrides row enters the comparison with no truth to meet and is counted as an unexplained FABRICATION. That number accuses the analyzer of inventing edges when the real gap is that nobody wrote down what it should have produced. Dropping the label instead would hide the analyzer's output, which is the other half of the same silence. Closes when an overrides oracle exists for this language (scala's own cross-file work is recorded as SDJ-8); until then the state is DECLARED rather than counted as a verdict.
+  ⇒⇒⇒ the rows above land in `heuristic` (the analyzer's own declared suspicion), which is NOT coverage and NOT a fabrication.
+  ⇒⇒⇒ the oracle's SCOPE is part of the ruling: read the reason above before treating a zero as a hole.
+[grails-core] groovy: files=60 tree-truth=852 file-level-label-target-covered=852 (100%) MISSING=0 | analyzer-edges=888 unexplained=4 (0.5%) heuristic=33 hash=05f479fd007b734c | unexplained-by-label: uses=4
+  [cold-pool] geb:groovy: 60/60 fresh (rot 1, corpus 668)
+  [geb] groovy: COMPARED WITH NO TRUTH BUT DECLARED BY THE LANE (1) — a RULING, not a hole:
+      overrides (15 comparable, 0 truth) — closes when: an overrides oracle exists for this language; then admit it and reconcile
+        reason: `overrides` sits in the differential allowlist DEFAULT admitted prefix for every language except csharp/dart/swift/cpp, so it is compared for this lane — but this lane has no overrides oracle, so every analyzer overrides row enters the comparison with no truth to meet and is counted as an unexplained FABRICATION. That number accuses the analyzer of inventing edges when the real gap is that nobody wrote down what it should have produced. Dropping the label instead would hide the analyzer's output, which is the other half of the same silence. Closes when an overrides oracle exists for this language (scala's own cross-file work is recorded as SDJ-8); until then the state is DECLARED rather than counted as a verdict.
+  ⇒⇒⇒ the rows above land in `heuristic` (the analyzer's own declared suspicion), which is NOT coverage and NOT a fabrication.
+  ⇒⇒⇒ the oracle's SCOPE is part of the ruling: read the reason above before treating a zero as a hole.
+[geb] groovy: files=60 tree-truth=781 file-level-label-target-covered=780 (99.9%) MISSING=1 | analyzer-edges=804 unexplained=16 (2%) heuristic=15 hash=64fae4a36e5f2d8a | unexplained-by-label: uses=16
+  [geb:groovy] 1 MISSING / undefined truth — samples:
+    uses (expr) -> &get   (integration/geb-gradle/src/main/groovy/geb/gradle/cloud/CloudBrowsersExtension.groovy)
+probe run (--lang groovy): measured 2 lane(s) — M14.0.F5 NOT written. The artifact belongs to the canonical 60-file, 50-language sweep; a scoped run is for inspecting lanes, and writing it here would replace that claim with a smaller one.

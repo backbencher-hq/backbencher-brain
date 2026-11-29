@@ -1,0 +1,12 @@
+41 | async function main(): Promise<void> {
+42 |   const positional = process.argv.slice(2).filter(a => !a.startsWith("--"))
+43 |   const topIdx = process.argv.indexOf("--top")
+44 |   const top = topIdx >= 0 ? Number(process.argv[topIdx + 1]) : 15
+45 |   const REBUILT = positional[0] ?? "/tmp/groovy-rebuild.wasm"
+46 |   if (!fs.existsSync(REBUILT)) throw new Error(`no rebuild to compare: ${REBUILT}`)
+                                              ^
+error: no rebuild to compare: /tmp/groovy-rebuild.wasm
+      at main (/home/ishaq2321/mcp/backbencher-brain/script/m59/groovy-grammar-ab.mts:46:42)
+      at /home/ishaq2321/mcp/backbencher-brain/script/m59/groovy-grammar-ab.mts:100:1
+
+RC=1

@@ -1,0 +1,41 @@
+[INFO] [02:33:56] [ast-engine] tree-sitter core initialized {"wasmFile":"/tmp/bb-ts-core.wasm"}
+[INFO] [02:33:56] [ast-engine] language grammar allocated {"language":"groovy"}
+[INFO] [02:33:56] [ast-engine] language parser loaded {"language":"groovy","wasmPath":"/tmp/bb-wasm_tree-sitter-groovy_tree-sitter-groovy.wasm_4_xs7yvx"}
+inputs: 140 file(s), digest 931571e392dd
+=== groovy (5 fixtures) ===
+expected=130 observedResolved=189 TP=111 FP=78 FN=19 unknown=0 unsupported=0
+precision=0.587 recall=0.854 fpRate=0.413 fnRate=0.146 unknownRate=0.000
+earliestFailingLayer=ast_extraction parseErrors=0
+--- false negatives ---
+  FN rel:Features.groovy:contains:Color:constructor
+  FN rel:Features.groovy:contains:Robot:constructor
+  FN rel:Negative.groovy:contains:Counter:constructor
+  FN rel:UserService.groovy:contains:User:constructor
+  FN rel:UserService.groovy:contains:UserService:constructor
+  FN rel:UserService.groovy:overrides:User.getId:Entity.getId
+  FN rel:UserService.groovy:overrides:User.getName:Entity.getName
+  FN rel:UserService.groovy:overrides:UserService.format:BaseService.format
+  FN rel:UserService.groovy:overrides:UserService.save:Repository.save
+  FN symbol:Features.groovy:20:constructor:constructor
+  FN symbol:Features.groovy:9:constructor:constructor
+  FN symbol:Negative.groovy:18:class:Counter
+  FN symbol:Negative.groovy:23:constructor:constructor
+  FN symbol:UserService.groovy:13:constructor:constructor
+  FN symbol:UserService.groovy:16:method:format
+--- false positives ---
+  FP rel:BaseService.groovy:exports:com.example.base:Audited
+  FP rel:BaseService.groovy:exports:com.example.base:BaseService
+  FP rel:BaseService.groovy:exports:com.example.base:Entity
+  FP rel:BaseService.groovy:imports:com.example.base:java.util.List
+  FP rel:BaseService.groovy:imports:com.example.base:java.util.Optional
+  FP rel:BaseService.groovy:references:Audited:Date
+  FP rel:BaseService.groovy:references:BaseService:String
+  FP rel:BaseService.groovy:references:findAll:List
+  FP rel:BaseService.groovy:references:findAll:T
+  FP rel:BaseService.groovy:references:findByFilter:List
+  FP rel:BaseService.groovy:references:findByFilter:String
+  FP rel:BaseService.groovy:references:findByFilter:T
+  FP rel:BaseService.groovy:references:format:String
+  FP rel:BaseService.groovy:references:getId:String
+  FP rel:BaseService.groovy:references:getName:String
+wrote /home/ishaq2321/mcp/backbencher-brain/validation/m12/results/groovy-differential.json
