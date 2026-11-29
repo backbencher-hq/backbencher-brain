@@ -183,6 +183,7 @@ import { deriveErlangExportsTruth } from "./oracles/erlang-exports-imports"
 // "COMPARED WITH NO TRUTH". The lane oracle derives all ten from the tree by python's own
 // rules; see its header for the per-label policy and the independence argument.
 import { derivePythonTruth } from "./oracles/python-truth"
+import { deriveHaskellSurfaceEdges } from "./haskell-truth"
 // TS LANE-OWNED IMPORT/EXPORT TRUTH (2026-10-18, commit b57785641): the last two typescript labels the
 // coverage gate charged as DERIVATION debt. The module's contract check passed (12/12 synthetic shapes,
 // 106/106 lane fixtures agree, negative control fired) and it found three real export-emission gaps in
@@ -16366,6 +16367,9 @@ export function deriveHaskellEdges(root: any): { label: string; from: string; ta
           const head = n.namedChildCount > 0 ? n.namedChild(0) : null
           if (head?.type === "variable") declared.add(head.text)
           else if (head && (head.type === "infix" || head.type === "prefix_id")) {
+            // ANY enclosing scope: an operator defined in an instance body is still declared in
+            // THIS FILE, and the analyzer's flat declaredFunctions set resolves it (symmetry).
+            {
             const op = head.namedChildren.find((c: any) => c.type === "operator")
             // HSD19 mirror: backtick-operator definitions declare the
             // infix_id's variable; constructor/tuple-pattern heads declare
@@ -16377,6 +16381,7 @@ export function deriveHaskellEdges(root: any): { label: string; from: string; ta
               callable = tv?.text
             }
             if (callable) declaredOps.add(callable)
+            }
           }
         }
       }
@@ -16392,6 +16397,15 @@ export function deriveHaskellEdges(root: any): { label: string; from: string; ta
       if (p2 === "declarations" || p2 === "local_binds" || p2 === "class" || p2 === "instance" || p2 === "class_declarations" || p2 === "instance_declarations" || p2 === "foreign_import") {
         const nameNode = n.namedChildCount > 0 ? n.namedChild(0) : null
         if (nameNode?.type === "variable") declared.add(nameNode.text)
+        else if (nameNode) {
+          // AN OPERATOR DECLARATION: `(<>) :: a -> a -> a` names a callable, and the analyzer
+          // resolves operator applications against it. Without this the truth derived no call for
+          // a locally DEFINED operator — measured on cabal's 40-file draw: 41 `<<>>` applications
+          // were charged as fabrication because `(<<>>) :: …` was never registered here.
+          const op = nameNode.namedChildren?.find?.((c: any) => c.type === "operator")
+            ?? nameNode.namedChildren?.flatMap?.((c: any) => c.namedChildren ?? [])?.find?.((c: any) => c.type === "operator")
+          if (op?.text) declaredOps.add(op.text)
+        }
       }
     }
     if (t === "class") {
@@ -16560,6 +16574,14 @@ export function deriveHaskellEdges(root: any): { label: string; from: string; ta
             const func = head.namedChildren.find((c: any) => c.type === "variable")
             if (modText && func?.text) push("calls", fn, `${modText}.${func.text}`)
           }
+        } else if (head?.type === "prefix_id") {
+          // `(:*:) <$> …` applies a PARENTHESISED CONSTRUCTOR OPERATOR; the analyzer reads this
+          // as a construction and this derivation did not (5 unexplained on the cabal draw).
+          const op = head.namedChildren.find((c: any) => c.type === "constructor_operator")
+            ?? head.namedChildren.find((c: any) => c.type === "operator")
+          if (op?.text && inBody && !isPatternPos(n) && (op.type === "constructor_operator" || op.text.startsWith(":"))) {
+            push("instantiates", fn, op.text)
+          }
         } else if (head?.type === "constructor" || head?.type === "prefix") {
           // Body-position constructor application → instantiates. Pattern-
           // position applies (inside `patterns`) are excluded — mirror the
@@ -16567,8 +16589,23 @@ export function deriveHaskellEdges(root: any): { label: string; from: string; ta
           if (inBody && !isPatternPos(n)) push("instantiates", fn, head.text)
         }
       } else if (t === "infix" && fn) {
+        // A DEFINITION HEAD (`s ^. l = getConst …`) names the callable being defined; it is not a
+        // call. The analyzer's isPatternPosition covers this, and the truth's first operator
+        // branch did not — 12 such heads on the cabal draw read as calls the analyzer "missed".
+        const headParent = n.parent
+        const isDefHead = !!headParent && (headParent.type === "function" || headParent.type === "bind") &&
+          headParent.namedChildCount > 0 && headParent.namedChild(0)?.startIndex === n.startIndex
+        if (isDefHead) { for (let i = 0; i < n.namedChildCount; i++) stack2.push({ n: n.namedChild(i), fn, inBody, locals }); continue }
         const infixId = n.namedChildren.find((c: any) => c.type === "infix_id")
         const opNode = n.namedChildren.find((c: any) => c.type === "operator")
+        // A CONSTRUCTOR operator in body position constructs a value (`x : xs`,
+        // `a :*: b`) — the analyzer's instantiates branch, which this derivation lacked.
+        const ctorOp = n.namedChildren.find((c: any) => c.type === "constructor_operator")
+        if (ctorOp?.text && inBody && !isPatternPos(n)) push("instantiates", fn, ctorOp.text)
+        // A parenthesised operator in ARGUMENT position (`(:*:) <$> a <*> b`) is a REFERENCE, not
+        // a construction: only an apply HEAD applies it. This loop used to derive an instantiates
+        // for every prefix_id child of an infix, which the analyzer rightly does not emit.
+
         if (infixId) {
           // HSD19 mirror: infix DEFINITION heads are pattern territory — the
           // head's own infix_id names the callable being defined, not a call.
@@ -16576,9 +16613,22 @@ export function deriveHaskellEdges(root: any): { label: string; from: string; ta
             // fall through: no call emission from a definition head
           } else {
             const target = infixId.namedChildren.find((c: any) => c.type === "variable")
-            const tg = target?.text !== undefined ? haskellResolveTarget(target.text, locals, declared, declaredOps) : undefined
-            if (tg !== undefined) push("calls", fn, tg)
+            const ctorTarget = infixId.namedChildren.find((c: any) => c.type === "constructor")
+            if (ctorTarget?.text) {
+              // `a :| b` — a TICKED constructor application is a construction, the same shape the
+              // analyzer's instantiates branch reads.
+              if (inBody && !isPatternPos(n)) push("instantiates", fn, ctorTarget.text)
+            } else {
+              const tg = target?.text !== undefined ? haskellResolveTarget(target.text, locals, declared, declaredOps) : undefined
+              if (tg !== undefined) push("calls", fn, tg)
+            }
           }
+        } else if (opNode?.text && opNode.text !== "$") {
+          // A SYMBOLIC OPERATOR APPLICATION (`a <<>> b`), not a backtick. The analyzer has read this
+          // shape since VERIFY_HS9 (`infix` → `operator` field); this derivation had no branch for
+          // it, so every such call was unexplained (41 on cabal's 40-file draw).
+          const tg = haskellResolveTarget(opNode.text, locals, declared, declaredOps)
+          if (tg !== undefined) push("calls", fn, tg)
         } else if (opNode?.text === "$") {
           for (let i = 0; i < n.namedChildCount; i++) {
             const c = n.namedChild(i)
@@ -16594,6 +16644,22 @@ export function deriveHaskellEdges(root: any): { label: string; from: string; ta
               if (modText && func?.text) push("calls", fn, `${modText}.${func.text}`)
             }
             break
+          }
+        }
+      } else if (t === "prefix_id" && fn && n.parent?.type === "apply" && n.parent.namedChild(0)?.startIndex === n.startIndex) {
+        // A PARENTHESISED OPERATOR APPLICATION in body position: `(>>) = (*>)` applies `*>`, and
+        // `(<+>) a b` applies a prefix operator. The analyzer reads this node (VERIFY_HS9); the
+        // truth had no branch, so such a call was unexplained (1 on the cabal draw).
+        const headParent2 = n.parent
+        const isDefHead2 = !!headParent2 && (headParent2.type === "function" || headParent2.type === "bind") &&
+          headParent2.namedChildCount > 0 && headParent2.namedChild(0)?.startIndex === n.startIndex
+        if (!isDefHead2 && !isPatternPos(n)) {
+          const op = n.namedChildren.find((c: any) => c.type === "operator")
+          const ctorOp = n.namedChildren.find((c: any) => c.type === "constructor_operator")
+          if (ctorOp?.text) push("instantiates", fn, ctorOp.text)
+          else if (op?.text && op.text !== "$") {
+            const tg = haskellResolveTarget(op.text, locals, declared, declaredOps)
+            if (tg !== undefined) push("calls", fn, tg)
           }
         }
       } else if (t === "record" && fn && inBody) {
@@ -26192,6 +26258,13 @@ async function main() {
         for (const e of deriveHaskellEdges(root)) {
           ;(truth as any[]).push(e)
         }
+        // THE LANE-OWNED ORACLE HALF, wired 2026-11-28. `haskell-truth.ts` derives the six labels
+        // `deriveHaskellEdges` does not (contains, uses, imports, exports, references, overrides);
+        // it was written, measured and imported by nothing, so those labels were compared against a
+        // zero truth and every `overrides` row read as fabrication. The adapter is shape-only.
+        for (const e of deriveHaskellSurfaceEdges(root, (result as any)?.symbols ?? [])) {
+          ;(truth as any[]).push({ label: e.label, from: e.from, target: e.target })
+        }
       }
       if (lang === "elixir") {
         // #274 F5: dedicated elixir calls/instantiates/implements/references
@@ -26445,7 +26518,7 @@ async function main() {
       // strict superset of the exclusion: it drops `overrides` from the compared set for
       // dart and go as well as csharp/swift/cpp. Taking the local list would have
       // re-admitted two lanes whose override oracles were deliberately left unwired.
-      }))      .filter((r: any) => ["extends", "implements", "instantiates", "renders", ...(lang !== "dart" && lang !== "swift" && lang !== "cpp" ? ["overrides"] : []), ...(lang === "hcl" ? ["calls", "uses", "references", "imports", "exports"] : []), ...(lang === "c" || lang === "cpp" || lang === "rust" || lang === "go" || lang === "dart" || lang === "objc" || lang === "php" || lang === "ruby" || lang === "python" || lang === "haskell" || lang === "elixir" || lang === "erlang" || lang === "java" || lang === "kotlin" || lang === "scala" || lang === "groovy" || lang === "typescript" || lang === "vue" || lang === "svelte" || lang === "javascript" || lang === "clojure" || lang === "clean" || lang === "fsharp" || lang === "bash" || lang === "perl" ? ["calls"] : []),          // Rust joins the uses-audited set (#798 R1): its read oracle now
+      }))      .filter((r: any) => ["extends", "implements", "instantiates", "renders", ...(lang !== "dart" && lang !== "swift" && lang !== "cpp" ? ["overrides"] : []), ...(lang === "hcl" ? ["calls", "uses", "references", "imports", "exports"] : []), ...(lang === "haskell" ? ["uses", "contains", "imports", "exports", "references"] : []), ...(lang === "c" || lang === "cpp" || lang === "rust" || lang === "go" || lang === "dart" || lang === "objc" || lang === "php" || lang === "ruby" || lang === "python" || lang === "haskell" || lang === "elixir" || lang === "erlang" || lang === "java" || lang === "kotlin" || lang === "scala" || lang === "groovy" || lang === "typescript" || lang === "vue" || lang === "svelte" || lang === "javascript" || lang === "clojure" || lang === "clean" || lang === "fsharp" || lang === "bash" || lang === "perl" ? ["calls"] : []),          // Rust joins the uses-audited set (#798 R1): its read oracle now
           // exists, so the label is comparable and the corpus audits rust
           // reads for the first time. Before this, the allowlist dropped the
           // whole class from the ANALYZER side — the same harness gap the
