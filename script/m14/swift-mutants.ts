@@ -401,6 +401,40 @@ const ONTOLOGY_MUTANTS: SwiftMutant[] = [
       }),
     }),
   },
+  // ── THE SWIFT ATTRIBUTE CITATION (2026-11-29) ─────────────────────────────────────────────────
+  {
+    id: "swift/attribute-claim-list-blind",
+    language: "swift",
+    defectClass: "fabricated-payload",
+    description:
+      "CITATION regression: makes the attribute vocabulary BLIND — it cites EVERY attribute name including ones the corpus declares (`State`, `available`, `unknown`, `unchecked`, `main`), and strips the `strict-absent` policy that would have made it fall through. The hiding risk made real: a project's own `State` type would be certified external. MEASURED motivation: of 10,334 attribute occurrences across the five admitted repos, 1,488 name an attribute the corpus DECLARES and are therefore excluded from the citation; the remaining 8,846 across 25 names are claimable. Caught by swift/decorates-attributes' forbid rows",
+    transform: (r: any) => ({
+      ...r,
+      relationships: rels(r).map((x: any) => {
+        if (x?.type !== "decorates") return x
+        const md = { ...(x.metadata ?? {}) }
+        delete md.languageNamespacePolicy
+        return { ...x, metadata: { ...md, languageNamespace: [String(x.target)] } }
+      }),
+    }),
+  },
+  {
+    id: "swift/attribute-claim-dropped",
+    language: "swift",
+    defectClass: "relationship-loss",
+    description:
+      "CITATION regression: drops the attribute citation entirely, so the 8,846 claimable decorates rows go back to being unresolvable BY CONSTRUCTION (the state the census measured). Caught by swift/decorates-attributes' citation-policy expects",
+    transform: (r: any) => ({
+      ...r,
+      relationships: rels(r).map((x: any) => {
+        if (!x?.metadata?.isSwiftAttribute) return x
+        const md = { ...x.metadata }
+        delete md.languageNamespace
+        delete md.languageNamespacePolicy
+        return { ...x, metadata: md }
+      }),
+    }),
+  },
   // ── BASE-KIND PRESUMPTION (2026-11-29) ─────────────────────────────────────────────────────────
   {
     id: "swift/base-kind-presumption-undisclosed",

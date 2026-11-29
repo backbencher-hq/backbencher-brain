@@ -2,7 +2,7 @@
   "fixtureId": "swift/decorates-attributes",
   "language": "swift",
   "authoredBeforeAnalyzerRun": true,
-  "rationale": "THE MISSING EMITTER. `grep -c decorates src/ast/real-swift-analyzer.ts` returned **0** for the entire analyzer, so the gate read `decorates 0` on a language where Swift ATTRIBUTES are everywhere. That was an absence of CODE, not an absence of fact. The proving census over alamofire's tracked Source/ files counts **567 attribute occurrences across 11 distinct names** (@escaping 153, @Sendable 152, @available 82, @discardableResult 68, @preconcurrency 67, @unchecked 23, @autoclosure 9, @_disfavoredOverload 6, @_spi 5, @unknown 1, @_exported 1); a SwiftUI project adds @State/@Published/@ObservedObject/@EnvironmentObject/@MainActor/@propertyWrapper/@objc/@IBOutlet. Groovy recovered 13,961 rows by giving this label a citation; swift's first defect was simpler and larger \u2014 no edge existed at all. THE GRAMMAR WAS PROBED, NOT ASSUMED (.swtmp/deco.swift through the pinned wasm): an attribute is `declaration > modifiers > attribute > user_type > type_identifier`, so the NAME is the type_identifier and an argument list lives INSIDE the attribute. THE CONTRACT IS THE FAMILY'S (groovy src/ast/real-groovy-analyzer.ts decorates block, javascript real-javascript-analyzer.ts:3003, python real-python-analyzer.ts:6112): source = the DECORATED declaration, target = the decorator's NAME LEAF, metadata {isDecorator, decoratorLine}, tier `structural` and confidence 1.0 because a decorator is WRITTEN in the declaration header \u2014 a declaration fact read directly, not inferred. FOUR WRONG SHAPES ARE PINNED AS FORBIDS: (1) the argument list must not become the target (@available(iOS 15.0, *) names `available`, never `iOS` or `15.0`); (2) the '@' sigil must not survive into the target; (3) a PARAMETER-level attribute (@escaping, the corpus'smost common at 153) must not fabricate an edge, because Swift parameters are not symbols in this lane; (4) the bound of a generic must not be decorated.",
+  "rationale": "THE MISSING EMITTER. `grep -c decorates src/ast/real-swift-analyzer.ts` returned **0** for the entire analyzer, so the gate read `decorates 0` on a language where Swift ATTRIBUTES are everywhere. That was an absence of CODE, not an absence of fact. The proving census over alamofire's tracked Source/ files counts **567 attribute occurrences across 11 distinct names** (@escaping 153, @Sendable 152, @available 82, @discardableResult 68, @preconcurrency 67, @unchecked 23, @autoclosure 9, @_disfavoredOverload 6, @_spi 5, @unknown 1, @_exported 1); a SwiftUI project adds @State/@Published/@ObservedObject/@EnvironmentObject/@MainActor/@propertyWrapper/@objc/@IBOutlet. Groovy recovered 13,961 rows by giving this label a citation; swift's first defect was simpler and larger \u2014 no edge existed at all. THE GRAMMAR WAS PROBED, NOT ASSUMED (.swtmp/deco.swift through the pinned wasm): an attribute is `declaration > modifiers > attribute > user_type > type_identifier`, so the NAME is the type_identifier and an argument list lives INSIDE the attribute. THE CONTRACT IS THE FAMILY'S (groovy src/ast/real-groovy-analyzer.ts decorates block, javascript real-javascript-analyzer.ts:3003, python real-python-analyzer.ts:6112): source = the DECORATED declaration, target = the decorator's NAME LEAF, metadata {isDecorator, decoratorLine}, tier `structural` and confidence 1.0 because a decorator is WRITTEN in the declaration header \u2014 a declaration fact read directly, not inferred. FOUR WRONG SHAPES ARE PINNED AS FORBIDS: (1) the argument list must not become the target (@available(iOS 15.0, *) names `available`, never `iOS` or `15.0`); (2) the '@' sigil must not survive into the target; (3) a PARAMETER-level attribute (@escaping, the corpus'smost common at 153) must not fabricate an edge, because Swift parameters are not symbols in this lane; (4) the bound of a generic must not be decorated. THE CITATION (added after the emitter was measured): the decorates residual is claimed with SWIFT_ATTRIBUTE_RESERVED + `languageNamespacePolicy: strict-absent`. THE CENSUS THAT BUILT THE LIST, over swift-nio/alamofire/duckdb/ghostty/flutter-packages: 10,334 attribute occurrences, of which 1,488 name an attribute the corpus DECLARES (unchecked 142, State 43, available 1,185, unknown 32, main 86) and are therefore EXCLUDED, leaving 8,846 occurrences across 25 names claimable. Measured on --repo=alamofire: decorates edges 1,913 -> 1,913 (INVARIANT), unresolved 1,911 -> 338, extOK 0 -> 1,573, extFAIL 0. The property that makes it safe: the citation can only turn an UNRESOLVED decorates row into a project-confirmed external one; it has NO direction in which it can displace a resolution.",
   "expectRelationships": [
     {
       "type": "decorates",
@@ -73,6 +73,13 @@
       "from": "Direction",
       "target": "frozen",
       "note": "ENUM path: `@frozen` must not be a blind spot tied to the class/struct paths only"
+    },
+    {
+      "type": "decorates",
+      "from": "Store",
+      "target": "MainActor",
+      "meta.languageNamespacePolicy": "strict-absent",
+      "note": "CITATION POSITIVE: `MainActor` is measured declared-nowhere across the corpus, so the row carries the claim and the strict-absent policy. The arbiter honours it only where the run declares nothing."
     }
   ],
   "forbidRelationships": [
@@ -100,6 +107,12 @@
       "type": "decorates",
       "target": "Equatable",
       "comment": "a generic BOUND is not a decorator: `struct S<T: Equatable>` writes no attribute, so no decorates edge may name the constraint"
+    },
+    {
+      "type": "decorates",
+      "target": "available",
+      "meta.languageNamespace": "[available]",
+      "comment": "THE HIDING RISK FOR THE DECORATES CITATION. `available` is DECLARED 4 times across the five admitted repos, so it is deliberately NOT in SWIFT_ATTRIBUTE_RESERVED. A languageNamespace on this row would certify a project's own declaration as external. Same shape as the XCTest list's `wait` exclusion, which is measured at 4 real declarations too."
     }
   ]
 }
