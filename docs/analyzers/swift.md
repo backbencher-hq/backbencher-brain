@@ -140,23 +140,107 @@ consumer can tell them apart.
 
 ## Supported constructs
 
-Swift's supported constructs map to the ontology in `## Per-type verdict table — all ten, with the number behind each`: calls, contains, exports, imports, references and uses are emitted; extends/implements/overrides/instantiates are ruled absent on measurement. No separate constructs table exists; the verdict table is the contract.
+Ten of the eleven labels are **EMITTED**, and each is pinned by a fixture and counted in the arm named
+beside it. The eleventh (`decorates`) is ruled absent. There is no separate constructs table — the
+per-type verdict table below IS the contract, and this table is its summary:
+
+| construct | verdict | Swift construct it is read from | fixture | arm count |
+| --- | --- | --- | --- | --- |
+| `calls` | EMITTED | a `call_expression`'s callee: leaf for a member call, bare for a free call | `swift/edges-and-patterns` | 48,024 |
+| `uses` | EMITTED | four handlers — `self.x`, non-self navigation reads, key-path members, and bare reads of a DECLARED member | `swift/bare-member-read-uses`, `swift/member-value-reads` | 41,985 |
+| `contains` | EMITTED | real ownership: a member symbol carries `ownerName` | `swift/edges-and-patterns` | 30,737 |
+| `imports` | EMITTED | an `import_declaration`'s module (first dotted segment) | `swift/imports-exports`, `swift/scoped-import-metadata` | 3,703 |
+| `references` | EMITTED | the same `import_declaration`, as a name brought into scope | `swift/imports-exports` | 3,953 |
+| `exports` | EMITTED | a FILE-SCOPE `public`/`open`/`package` declaration, plus `public import` / `@_exported import` re-exports | `swift/exports-visibility`, `swift/reexported-import` | 592 |
+| `extends` | EMITTED | a `class`'s FIRST base when it is a class, and a protocol's inherited protocols | `swift/inheritance-conformance-fixes` | 1,713 |
+| `implements` | EMITTED | every other base: struct/actor/extension bases, enum bases after a stdlib raw type, and a class's non-first bases | `swift/inheritance-conformance-fixes` | 2,744 |
+| `overrides` | EMITTED | the `override` keyword, resolved through the class hierarchy | `swift/external-override` | 820 |
+| `instantiates` | EMITTED | a bare CAPITALIZED call (`User(...)`) and `self.init`/`super.init`/enum-case construction | `swift/single-letter-construction`, `swift/init-delegation`, `swift/enum-construction-splice` | 15,666 |
+| `renders` | EMITTED | a View type's `var body: some View` naming the component its body renders | `swift/renders-view-body` | 15 |
+| `decorates` | **RULED ABSENT** | — no Swift construct applies; see `## Unsupported / explicit-unknown constructs` | — | 0 |
+
+The counts are the whole-population arm
+(`validation/m14/measurements/swift-arm-2026-11-29.txt`, 1,507 files / 14 repos). **They are NOT the
+census's counts**: the census table below ran on a 1,500-file prefix and a different measurement pass,
+so the two tables differ and each states its own population. Quote neither as the other.
+
+> **Correction, 2026-11-29.** This paragraph read *"extends/implements/overrides/instantiates are ruled
+> absent on measurement"* while the table 40 lines below published 1,336 / 2,977 / 281 / 10,754 edges
+> for those exact four labels. The sentence was false in both directions — it denied constructs the
+> analyzer emits, and it was contradicted by its own page. It is replaced above. The sentence's origin
+> is a real stale read: an early survey found no `extends`/`implements` node types in the grammar and
+> concluded absence of the RELATIONSHIP, when Swift spells inheritance as `inheritance_specifier`
+> children of the declaration. The verdict that survived is the measured one.
 
 ## Regex inventory
 
-The analyzer contains no source-text regex doing syntax work; names come from grammar fields and node positions.
+The analyzer contains **no source-text regex** doing syntax work; names come from grammar fields and
+node positions. Zero regex literals, zero `new RegExp`, zero assignments to a RegExp across every
+revision of the file (M12.01 baseline 0 → M12.21 pure-AST rewrite 0 → ontology wave 0 → 2026-11-29 0).
+
+`bun run script/m12/verify-regex-census.ts` reports **0 swift lines**. That gate nevertheless exits
+non-zero, on `MISSING` rows for css/julia and `STALE` rows for clean/fsharp/javascript/python/svelte/
+typescript — pre-existing findings in other lanes, identical on the shared base, and not this lane's to
+fix. It also prints `working-tree drift (disclosed, not fatal)` for this lane whenever
+`real-swift-analyzer.ts` has uncommitted edits, which is a disclosure rather than a finding.
+
+> **Consolidation, 2026-11-29.** This was two sections (`## Regex inventory` at :145 and `## Regex
+> census` at :1027) saying the same thing with different amounts of detail. There is one fact here and
+> now one section.
 
 ## Differential ground truth
 
 - Ground truth: `validation/m12/ground-truth/swift.json` — manual audit of Swift fixtures.
 - Result `validation/m12/results/swift-differential.json`: `passed: true`, expected 85, truePositive 82, falsePositive 0, falseNegative 0, unknown 3, precision 1, recall 1 — 3 unknown are the lane's open defect class.
+- **A lane-scoped run needs `--repo <name>`.** The differential's corpus-existence precheck is NOT
+  language-scoped: it requires every OTHER lane's corpus repo to be present and throws
+  `corpus repo missing: …/element-plus` otherwise. All per-language work in this page was run with
+  `--repo swift-nio` and `--repo alamofire` for that reason. See `## Differential verification` for the
+  per-corpus results — that section is the MEASUREMENT, this one is the artifact registry.
 
 ## Corpus validation
 
 - Corpus `validation/m12/results/swift-corpus-errors.json`: corpus `alamofire`, extensions `*.swift`, 10 error files, 0 crash files.
-- Complexity `validation/m12/results/swift-complexity.json`: fixtures 2 files / 37 symbols / 43 relationships / 320.2 ms; corpus subset 400 files / 13,464 symbols / 31,189 relationships / 28,414.1 ms / peak 374.3 MiB.
+- Complexity `validation/m12/results/swift-complexity.json`: see `## Complexity envelope` (one table, not a second copy).
+- **The arm's population, which is what this page's current numbers describe**:
+  `validation/m14/measurements/swift-arm-2026-11-29.txt` — **1,507 admitted files, 14 repos, 0 parse
+  failures, 0 degraded**, all corpus revisions pinned (`swift-nio @ ec51fff`, `alamofire @ 0455bfb`,
+  `duckdb @ fc9d6e93`, `ghostty @ 822e842`, `flutter-packages @ 10cde9a`).
+
+### The apple/swift corpus is GONE, and every 1,256-file figure below is unreproducible
+
+The census, the lane's oracles, the R7 probe, the dangling-endpoint probe and the payload pair were all
+measured over a draw that included **apple/swift @ `b5ec977b` (23,713 tracked `.swift` files)** as
+`swift-corpus`. **That repository is not in the corpus root today.** Measured 2026-11-29: 199 repo
+directories under `$BB_CORPUS_ROOT`, and no repo there holds more than 5,000 tracked Swift files — the
+largest are flutter-packages (577) and swift-nio (554). `git -C $BB_CORPUS_ROOT/swift-corpus` fails: the
+directory does not exist.
+
+Consequences, stated rather than smoothed:
+
+1. **The five probes pinned it and HARD-EXITED on its absence** (`process.exit(2)` on an empty repo), so
+   a reader following this page's citations got **no artifact at all** and could not tell a missing
+   corpus from a broken probe. All five now SKIP-AND-RECORD instead: the artifact's
+   `corpus.missingRepos` names what it could not measure. This is the honest form — a probe that
+   silently shrinks its population is worse than one that refuses, and one that names the gap is better
+   than both.
+2. **Every count in this page produced over that draw (1,256 files, 40,921 symbols, 128,506
+   relationships, 3,656-file construct draw, the 2,610/2,834 exports/imports pair, the 15,601-row
+   overrides tier table) is a HISTORICAL READING.** It was measured on real files by real code, and it
+   is kept because deleting a measurement destroys evidence — but it cannot be re-derived on this
+   machine, and no reader should treat it as current. The current population is 1,507 files.
+3. **The apple/swift draw explained a real skew that the current population does not have.** Its test
+   corpus carries a large share of the `public` and `import` sites, which is why the page's
+   `exports`/`imports` figures were "2,610 and 2,834 where swift-nio+alamofire carry 495 and 1,710".
+   That comparison is now a comparison against a corpus this machine cannot reproduce.
 
 ## Per-type verdict table — all ten, with the number behind each
+
+> **Population warning, 2026-11-29.** This table is the **1,256-file apple/swift-inclusive draw**
+> described above, i.e. the HISTORICAL reading. The current arm is 1,507 files and its per-type counts
+> are in `## Supported constructs` and `validation/m14/measurements/swift-arm-2026-11-29.txt`. **Quote
+> one or the other, never a mix** — the census counts ten labels in one pass, the arm counts the gate's
+> full vocabulary, and the two differ by ~2× for that reason alone.
 
 `bun script/m14/swift-ontology-census.ts`, production `parseFile`, 1,256 files,
 40,921 symbols, 128,506 relationships (123,062 before the ontology wave). The
@@ -767,13 +851,26 @@ committed census artifact by exactly those two edges.
 
 §4 requires every relationship below confidence 1.0 to carry a
 **machine-readable reason code**, and requires the heuristic/deterministic ratio
-to be countable. Measured over the 1,256-file draw
-(`honestySection4` in `validation/m14/tmp/swift-ontology-census.json`):
+to be countable. Measured over the 1,256-file draw (the HISTORICAL apple/swift-inclusive population —
+see `## Corpus validation`; the artifact named here is cited for the run that produced these figures and
+is not reproducible on this machine):
 
 ## Honesty contract §4 — reason-code coverage
 
-`script/m14/swift-ontology-census.ts`, `honestySection4` in
-`validation/m14/tmp/swift-ontology-census.json`, over the same 1,256-file draw.
+`script/m14/swift-ontology-census.ts` over the same 1,256-file draw.
+
+> **Citation corrected 2026-11-29.** This section cited `honestySection4` in
+> `validation/m14/tmp/swift-ontology-census.json`. **No census run ever emitted a key by that name** —
+> `grep -n honestySection4 script/m14/swift-ontology-census.ts` returns nothing, so the citation named a
+> field the instrument does not produce, and the artifact itself was never committed. The FIGURES below
+> are the run's real output; the pointer to a non-existent field is removed rather than replaced with
+> another pointer that does not resolve. What this round CAN re-derive is the equivalent distribution
+> from the current 1,500-file census:
+> `validation/m14/measurements/swift-census-2026-11-29.json` →
+> `relationshipChannel.<type>.confidence` / `.evidenceClass`. That artifact also newly reports
+> `filesFallback`/`relsFromFallback`, because two of its `calls` confidence buckets (0.4, 0.5) are NOT
+> values this analyzer can emit — they are `extractFallback`'s regex extractor — so a confidence census
+> over raw `parseFile` counts a population the analyzer did not produce unless that column is subtracted.
 
 | | count |
 | --- | --- |
@@ -801,16 +898,6 @@ shortfall in this lane, measured rather than asserted. Fixing it means writing
 a reason code on the majority of the lane's edges, which changes every stored
 `calls` row and is not this wave's work; it is declared in Known limitations
 instead.
-
-## Complexity envelope
-
-- Complexity `validation/m12/results/swift-complexity.json`: fixtures 2 files / 37 symbols / 43 relationships / 320.2 ms; corpus subset 400 files / 13,464 symbols / 31,189 relationships / 28,414.1 ms / peak 374.3 MiB.
-
-## Corpus validation
-
-- Corpus `validation/m12/results/swift-corpus-errors.json`: corpus `alamofire`, extensions `*.swift`, 10 error files, 0 crash files.
-- Differential `validation/m12/results/swift-differential.json`: `passed: true`, expected 85, truePositive 82, falsePositive 0, falseNegative 0, unknown 3, precision 1, recall 1 — 3 unknown are the lane's open defect class.
-- Complexity `validation/m12/results/swift-complexity.json`: fixtures 2 files / 37 symbols / 43 relationships / 320.2 ms; corpus subset 400 files / 13,464 symbols / 31,189 relationships / 28,414.1 ms / peak 374.3 MiB.
 
 ## Payload and latency
 
@@ -1024,31 +1111,33 @@ lane-scoped invocation therefore needs `--repo <name>` on any machine that does
 not hold all 40+ corpora. The per-language work below was all done with
 `--repo swift-nio` and `--repo alamofire` for that reason.
 
-## Regex census
-
-Baseline at M12.01: **0 usages** — the Swift analyzer was already regex-free.
-After M12.21 (pure-AST rewrite): **0 usages**. After the ontology wave: **0
-usages**, unchanged. A direct scan of the file finds no regex literal and no
-`RegExp`. Note that `bun run script/m12/verify-regex-census.ts` currently
-reports **0 swift lines** and nevertheless exits non-zero, on `MISSING` rows for
-css and julia and `STALE` rows for clean, fsharp, javascript, python, svelte
-and typescript — pre-existing findings in other lanes, identical on the shared
-base. Not this lane's to fix.
-
 ## Complexity envelope
 
 Measured by `script/m12/measure-analyzer.ts` (results in
 `validation/m12/results/swift-complexity.json`):
 
-- Fixtures: 2 files, 37 symbols, 43 relationships, 320 ms (predates the ontology
-  wave; the wave's fixture is `validation/m14/fixtures/swift/imports-exports.swift`)
-- Corpus subset: 400 files (swift-nio @ ec51fff0, deterministic first-400 of
-  520 tracked `.swift` files ≥ 1KB), **13,464 symbols, 31,189 relationships,
-  28.4 s** — 474 symbols/s, 1,098 relationships/s
-- All hot paths are single-pass or bounded-BFS (error scan, main iterative
-  walk, per-task override BFS, tree helpers) — no O(n²). The ontology wave adds
-  two single passes over arrays the walk already built (`symbols`, `imports`)
-  and no new traversal.
+| Run | files | symbols | relationships | wall ms | symbols/s | relationships/s | peak RSS |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| Fixtures | 2 | 37 | 43 | 320 | 116 | 134 | — |
+| Corpus subset (swift-nio @ ec51fff0) | 400 | 13,464 | 31,189 | 28,414 | 474 | 1,098 | 374.3 MiB |
+
+- The corpus subset is the deterministic first-400 of 520 tracked `.swift` files ≥ 1KB in swift-nio @
+  `ec51fff0`.
+- **The fixture row predates the ontology wave.** That wave's own fixture is
+  `validation/m14/fixtures/swift/imports-exports.swift`, which the 2-file figure does not include; the
+  fixture COUNT in this table is therefore a historical reading, not today's suite size.
+- **Declared budget: none is asserted.** The lane has never published a wall-clock or memory ceiling,
+  so this table is a measurement rather than a gate, and no row above can fail.
+- Hot-path audit: all paths are single-pass or bounded-BFS (the error scan, the main iterative walk,
+  the per-task override BFS, and the tree helpers) — no O(n²) and no per-symbol O(n) scan. The ontology
+  wave adds two single passes over arrays the walk already built (`symbols`, `imports`) and no new
+  traversal. The lookup structures are `Map`/`Set` keyed on `(owner, name)` or `(source, target, line)`,
+  which is what keeps the dedupes O(1) per edge.
+
+> **Consolidation, 2026-11-29.** This section appeared TWICE (:805 and :1038 in the pre-edit page) with
+> the same numbers, and a THIRD time as a one-line duplicate inside `## Corpus validation` (:809). The
+> three are now one table. The duplicate is not harmless: a reader editing one copy leaves two
+> contradicting readings of the same run, which is the shape this page was already carrying at :143.
 
 ## Differential verification
 
@@ -1379,3 +1468,81 @@ which would have imported another lane's state into this branch.
     because which convention is right is a family decision, not a lane one.
 
 Closes M12.21 (GitHub issue #160).
+
+## Unsupported / explicit-unknown constructs
+
+Every label and construct this lane does NOT emit, with the reason and the evidence — declared here
+rather than silently dropped. A construct absent from this table and from `## Supported constructs` is
+an oversight, not a ruling.
+
+| construct | status | why | falsifier / evidence |
+| --- | --- | --- | --- |
+| `decorates` | **RULED ABSENT** | Swift has no annotation-on-declaration construct that decorates a symbol the graph holds. `@available`, `@objc`, `@inlinable`, `@State`, `@Published`, `@MainActor` and property wrappers are read into SYMBOL and FILE metadata (`metadata.annotations`, `metadata.detectedFrameworks`, the `Property Wrappers` pattern) and name no target a declaration answers to. This is the rust/`@derive` shape, not java's | 0 edges on the 1,507-file arm; the construct census reads 0 anonymous `export`/decorator tokens. `swift/edges-and-patterns` pins the metadata half |
+| `mixes_in` | **RULED ABSENT** | Swift has no mixin/trait-inclusion construct. Protocol conformance is IS-A and is published as `implements`; there is no `include`-style verb | 0 edges; grammar inventory has no mixin production |
+| `part_of` | **RULED ABSENT** | Swift has no compile-time file-inclusion directive. `import` is a module dependency, published as `imports`/`references`. SwiftPM's target composition lives in `Package.swift`, which is not a construct of the TYPE system the edge would describe | 0 edges; no `part`/`include` token exists |
+| parameters | **NOT SYMBOLS** | function parameters are never symbols (C# M12.07 `ParamsAreNotSymbols` negative contract) | `swift/write-gate` pins the forbid |
+| locals | **NOT SYMBOLS** | a `let`/`var` inside any BODY is a local (SWIFT4b `LOCAL_SCOPE_BODIES`), never a member and never a module declaration. Measured pre-fix: 220+ fabricated `contains Type -> local` edges | `swift/member-value-reads`; the census's `localFunctionContains` residual |
+| closure/lambda parameters | **NOT SYMBOLS** | `LambdaParamsAreNotSymbols` (C# precedent) | — |
+| `deinit` / `subscript` | **NOT SYMBOLS** | ObjC `dealloc` / C# indexer precedent: neither is materialized as a symbol, so neither produces `contains` | `swift/edges-and-patterns` |
+| enum uses in `switch` | **NOT SYMBOLS** | a `case` inside a `switch_statement` is a pattern, not an `enum_entry`; only an entry inside an `enum` BODY publishes `enum_member` | `swift/case-pattern-recovery` (the SW-D21 recovery gate) |
+| superclass vs adoption (cross-file) | **DEGRADED WITHOUT AN INDEX** | a first base declared in ANOTHER FILE defaults to `class`, so the base is published as `extends` when it may be an adoption. This is a declared limitation, not a silent one, and it is why `Swift declaration spec` below exists | `swift-extends-split-probe.ts`: 452 of 1,336 `extends` edges name a type the corpus declares as a PROTOCOL |
+| macro expansions | **EXPLICIT-UNKNOWN** | `#expect`/`#require`/`#isolation` error-recover in the pinned grammar, so a macro body is a region neither the analyzer nor any oracle reads. The construct IS expressible in Swift; it is the GRAMMAR that cannot, which makes this an unknown rather than an absence | 244 of 1,256 corpus files carry an ERROR node; the lane's oracle counts them separately rather than averaging them in |
+| `@_exported` re-export TARGET bindability | **DEGRADED** | the module a file re-exports is not a symbol in any graph, so the `exports` edge's target resolves to nothing by construction. Published because the construct is real; admitted by `run-fixtures` through `ImportInfo.metadata.reExport` | `swift/reexported-import`, `swift/module-exports` |
+
+### The Swift declaration spec — the one construct this page used to omit
+
+`src/ast/swift-declaration-spec.ts` (new, 2026-11-29) is the project index's reading of Swift. It is
+**not** an analyzer feature: it is the missing input to two mechanisms the analyzer already carries and
+has never been able to use — `resolveOverrides` Pass 2 (a companion index) and
+`handleDeclaration`'s `crossFileKinds` (the superclass-vs-adoption decision). Both read
+`AnalyzeContext.projectIndex`; with no index supplied the analyzer is inert on both, which is why the
+`extends` mislabelling above and `overrides`' `first-parent-guess` are the two largest evidence debts in
+this lane. The spec is the Swift reading of `DeclarationSpec` — the grammar spells the nominal kind as an
+anonymous keyword token and the name outside a `name` field, so `kindResolver` and `nameResolver` carry
+those two rules, exactly as the analyzer's private helpers do.
+
+**It changes nothing until the Lead wires it.** `INDEX_SPECS` (`script/m14/incoming-gate.ts:996`) has no
+`swift` entry, so every recorded arm — including the one in this page — ran `index=no`. The wiring is
+Lead-owned; this lane authored the spec and reports it.
+
+## Evidence pointers
+
+| artifact | path | what it establishes |
+| --- | --- | --- |
+| The arm (whole population) | `validation/m14/measurements/swift-arm-2026-11-29.txt` | 1,507 files / 14 repos, 149,952 edges, TABLE 1 per-type resolution, intent closure, dump |
+| The instrument (derived) | `validation/m14/instruments/swift/incoming-declaration.json` | the declared resolution numbers, with `meta.analyzerDigest` naming the code they describe |
+| The census | `validation/m14/measurements/swift-census-2026-11-29.json` | per-type emission over a 1,500-file prefix, confidence/evidenceClass distribution, import/export channels, export-construct probe |
+| Fixtures | `validation/m14/fixtures/swift/` | 22 fixture pairs; every mechanism above has a positive AND a forbid row |
+| Mutants | `script/m14/swift-mutants.ts` + `script/m14/mutate-analyzer.ts --lang swift` | 70/70 caught |
+| Grammar audit | `script/m14/audit-analyzer-grammar.ts` | 115 node refs, 0 unknown, 0 unknown fields |
+| The lane's own oracles | `script/m14/swift-{uncovered-oracle,extends-split-probe,overrides-premise-probe,dangling-endpoint-probe,r7-endpoint-probe,determinism-probe}.ts` | the four types the shared differential cannot see |
+| Differential | `script/m14/differential.ts --lang swift --repo <name>` | the two differential corpora; the m14 oracle |
+| This round's review | `validation/m14/verification/SWIFT-REVIEW-2026-11-29.md` | the defects, measured, with the command beside every number |
+| The campaign rubric | `validation/m14/verification/FINAL-ROUND-JVM-SWIFT-2026-11-29.md` | the eight sign-off conditions and the lane's ledger row |
+| Spec | `script/m14/spec/swift-completeness.json` | required kinds and docs rows |
+
+**Version identification.** The analyzer is identified by content, never by a label: the digest is
+`sha256(src/ast/real-swift-analyzer.ts)` truncated to 16 hex characters, recorded in the instrument's
+`meta.analyzerDigest`. A reader comparing a number in this page against a run must compare that digest
+first; a mismatch means the number describes different code and neither figure is wrong — they are two
+measurements of two analyzers.
+
+## Issue
+
+- **Owner / tracking.** M12.21 (`#160`) closed the original lane. The ontology wave opened the
+  eleven-label contract, and this round (2026-11-29) is the final pass.
+- **Open — Lead-owned wiring, not this lane's file.** Two shared-file changes would realise gains this
+  lane has already measured and cannot deliver alone:
+  1. `INDEX_SPECS` (`script/m14/incoming-gate.ts:996`) needs `swift` →
+     `src/ast/swift-declaration-spec.ts`. Without it every arm runs `index=no` and the `overrides`
+     companion and the `extends` kind lookup are both unreachable.
+  2. `pool-worker.ts`'s `keepSymbol` universal denylist deletes 40 legitimate Swift declarations
+     (`unknown`, `root`, `self`, `destructor` are ordinary Swift names), leaving 111 dangling edges.
+     The denylist is already language-scoped for the JS globals, so the shape of the fix exists.
+- **Open — this lane, and named rather than hidden.** `overrides` resolves only once the index exists
+  (the target spelling is now correct, which makes the rows *bindable*, but Pass 2 still needs the
+  companion). `extends`'s 452 mislabelled adoptions need `typeKinds`. Both are counted in
+  `## Known limitations` and in the review page's residual arithmetic.
+- **Closed, this round.** `overrides`' dotted target spelling (`Owner.method` → the declared member
+  name, with `metadata.overriddenOwner` carrying the owner) — 820 edges at 0 resolved was a spelling
+  defect, not a resolution ceiling; the fixture `swift/external-override` pins it in both directions.
