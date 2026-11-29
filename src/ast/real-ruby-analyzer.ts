@@ -407,8 +407,38 @@ export const RUBY_LOAD_PATH_ROOTS = ["lib", "spec", "test", "app", "ext", ""] as
  * into the example group by a gem no admission of `.rb` files can see.
  */
 export const RUBY_TEST_DSL: ReadonlyArray<{ gems: readonly string[]; names: ReadonlySet<string> }> = [
+  // THE SHARED EXAMPLE-GROUP VOCABULARY, FIRST AND FOREMOST (2026-11-29, wave 6).
+  //
+  // `describe` / `it` / `let` / `before` / `subject` are defined by BOTH frameworks' spec layers —
+  // RSpec's core DSL and `minitest/spec`. Binding them to rspec alone was a MEASURED defect: the
+  // biggest single class of unresolved `calls` left after the test-DSL claim was `it` 3,242 ·
+  // `describe` 1,412 · `let` 946, living in repositories that declare **minitest** and nothing else
+  // (gql-ruby's `spec/spec_helper.rb` requires `minitest/autorun`; rack's gemspec declares
+  // `minitest`), so the claim could never fire there.
+  //
+  // THE CLAIM IS VOCABULARY MEMBERSHIP, NOT DISPATCH — the arbiter's own semantics for `packageScope`.
+  // "`it` is a member of minitest's vocabulary" is TRUE, and the manifest proves the project depends
+  // on minitest. When a project declares MORE THAN ONE gem that defines the name, the claim names the
+  // FIRST DECLARED gem in the order below (rspec before minitest), which keeps the statement true and
+  // makes the emission deterministic; the list order is part of the rule, not an accident.
   {
-    gems: ["minitest", "minitest-reporters"],
+    gems: ["rspec", "rspec-core", "minitest", "minitest-spec"],
+    names: new Set<string>([
+      "describe", "context", "feature", "it", "specify", "example", "xdescribe", "xit", "xspecify",
+      "fdescribe", "fit", "let", "let!", "subject", "subject!", "before", "after", "around",
+      "shared_examples", "shared_examples_for", "shared_context", "include_examples", "include_context",
+      "it_behaves_like", "it_should_behave_like", "pending", "skip", "aggregate_failures",
+    ]),
+  },
+  {
+    // THE ASSERTION VOCABULARY IS SHARED TOO (2026-11-29). `assert_equal`, `assert_match`,
+    // `assert_raise` and the `refute_*` family are defined by **Minitest::Assertions AND
+    // Test::Unit::Assertions** — Minitest's assertions were derived from test-unit's, and the two API
+    // surfaces still agree on those names. MEASURED: binding them to minitest alone left rake's whole
+    // suite unclaimed (1,017 rows), because `rake.gemspec` declares `test-unit` and nothing else —
+    // the same defect one framework further along, found the same way (by listing the residual by
+    // name and asking which manifest could answer it).
+    gems: ["minitest", "minitest-reporters", "test-unit"],
     names: new Set<string>([
       "assert", "assert_empty", "assert_equal", "assert_in_delta", "assert_in_epsilon",
       "assert_includes", "assert_instance_of", "assert_kind_of", "assert_match", "assert_nil",

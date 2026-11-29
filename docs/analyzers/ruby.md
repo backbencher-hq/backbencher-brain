@@ -281,6 +281,7 @@ all — whose are they?**
 
 | id | statement | how it is checked | measured |
 | --- | --- | --- | --- |
+| RUBY-D28 | THE TEST VOCABULARY IS SHARED BETWEEN FRAMEWORKS — `describe`/`it`/`let`/`before` are defined by `minitest/spec` as well as by RSpec, and `assert_*`/`refute_*` by `Test::Unit::Assertions` as well as by `Minitest::Assertions` | `claim-census.mts` C12 now REQUIRES the shared names to be claimed in a minitest-only project and keeps `expect`/`eq` (rspec-exclusive) as the decoy — a census that still called them decoys would have pinned the defect as the contract | `calls` unresolved **19,063 → 12,070**, verified **8,889 → 15,882** (+6,993 rows claimed by the manifest the repository actually has) |
 | RUBY-D20 | a receiverless call in TEST code whose name is in a test gem's own vocabulary carries `packageScope = {package, name}`, gated on the name, the file's test path, and the PROJECT's manifest (Gemfile or `*.gemspec` **development** dependency); a gem's module as receiver (`RSpec.describe`) is the same claim with `position: "receiver"` | `dsl-package-claim_test` pins five exact payloads plus two refuses; `dsl-claim-needs-test-code` pins gate 2 (the same vocabulary in library code carries nothing); `claim-census.mts` C12 re-reads the Gemfile/gemspec it wrote and refuses a package it does not declare, with `describe`/`it`/`helper_thing` decoys; mutants `ruby/test-dsl-claim-dropped` and `ruby/test-dsl-claim-wrong-package` | `calls` unresolved **26,869 → 18,706**, verified by the claim **8,889**, unverifiable **112**, refuted **0** |
 
 **TWO MEASUREMENTS MADE THE DIFFERENCE, and both came from running the gate rather than reasoning about
@@ -367,9 +368,9 @@ missed all nine.
 
 ### What is left, and why it is not this file's to fix
 
-`calls` **19,063** (the receiver names no type: a call chain, an ivar or variable whose single
-assignment the file does not prove, or a bare name whose only declaration is in another file — the
-test-DSL vocabulary these once dominated is claimed by RUBY-D20, and the provable variable/ivar
+`calls` **12,070** (the receiver names no type: a call chain, an ivar or variable whose single
+assignment the file does not prove, or a bare name whose only declaration is in another FILE — the
+test-DSL vocabulary these once dominated is claimed by RUBY-D20/D28, and the provable variable/ivar
 receivers by RUBY-D21/D22),
 `overrides` **60** (the leaf-collapse reopen, where "beyond this run's reach" would be the wrong
 statement), `uses` **786** (read-only instance variables — the USE is a fact, the DECLARATION is not),
@@ -378,8 +379,9 @@ the file does not declare), `imports`/`references` **119 each** (a gem path — 
 and stays uncited — a generated `_pb` file the admission list does not hold, or one of the 191
 tracked-but-absent files). Each needs evidence a per-file analyzer does not hold: a **gem/framework
 member index** in the store and a **macro/DSL expansion pass**. That is a store decision, not a lane
-emission — and the honest alternatives are priced in
-`validation/m14/verification/RUBY-STATE.md` §4 rather than approximated here.
+emission — and the ask is written out, with its acceptance test and its refusals, in
+`validation/m14/verification/RUBY-STORE-PROPOSAL.md`; the honest alternatives are priced in
+`validation/m14/verification/RUBY-STATE.md` §4.
 
 ## Handover provenance, 2026-10-05 — re-measured, and still the record
 

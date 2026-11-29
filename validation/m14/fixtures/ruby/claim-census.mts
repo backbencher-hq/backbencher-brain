@@ -436,10 +436,11 @@ writeFileSync(
   writeFileSync(
     path.join(rootE, "spec", "a_spec.rb"),
     [
-      "describe \"thing\" do",        // rspec vocabulary — DECOY: the Gemfile declares no rspec
-      "  it \"works\" do",            // same decoy
-      "    assert_equal 1, 1",        // minitest — declared -> claimed
-      "    must_equal 2",             // minitest family -> claimed
+      "describe \"thing\" do",        // SHARED example-group vocabulary: minitest declares it too
+      "  it \"works\" do",            // same family
+      "    assert_equal 1, 1",        // minitest assertion -> claimed
+      "    must_equal 2",             // minitest/spec expectation -> claimed
+      "    expect(1).to eq(1)",       // rspec-EXCLUSIVE vocabulary -> DECOY: no rspec here
       "    helper_thing",             // not in any vocabulary -> DECOY
       "  end",
       "end",
@@ -467,7 +468,20 @@ writeFileSync(
       failures.push(`C12: ${r.target} is in no vocabulary family for ${ps?.package}`)
     } else counts.coreClaim++
   }
-  for (const decoy of ["describe", "it", "helper_thing"]) {
+  // THE SHARED EXAMPLE-GROUP VOCABULARY MUST BE CLAIMED FOR MINITEST TOO (2026-11-29): `describe`,
+  // `it`, `let` are defined by `minitest/spec` as well as by RSpec, and the repositories whose
+  // manifests declare only minitest were the biggest single class of unresolved `calls` left
+  // (it 3,242 · describe 1,412 · let 946). A census that still called them decoys would pin the
+  // DEFECT as the contract.
+  for (const shared of ["describe", "it"]) {
+    counts.decoysChecked++
+    const row = claimed.find((r: any) => String(r.target) === shared)
+    if (row === undefined) failures.push(`C12: the SHARED example-group name ${shared} carried no claim in a minitest project`)
+    else if (String(row.metadata?.packageScope?.package) !== "minitest") {
+      failures.push(`C12: ${shared} claimed ${JSON.stringify(row.metadata?.packageScope?.package)}, not the gem this project declares`)
+    }
+  }
+  for (const decoy of ["eq", "helper_thing"]) {
     counts.decoysChecked++
     if (claimed.some((r: any) => String(r.target) === decoy)) {
       failures.push(`C12: a decoy carried the claim: ${decoy} (rspec is not in this project's Gemfile, and helper_thing is in no list)`)
