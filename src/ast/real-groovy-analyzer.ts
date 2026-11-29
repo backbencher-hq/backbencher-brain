@@ -60,6 +60,49 @@ interface OverrideTask {
   line?: number
 }
 
+/**
+ * THE RECEIVER-TYPE INDEX — WHAT A LOCAL NAME'S DECLARED TYPE IS, PER FILE.
+ *
+ * ★ THIS STRUCTURE IS INERT. It is built during the walk and published NOWHERE: no edge carries
+ * `metadata.owner`, and no resolution changes. It exists so the next commit can attach a receiver's
+ * DECLARED TYPE to a call edge without also changing how the file is walked — one change per commit,
+ * so a reader can tell which one moved a number. A build that emits nothing is the only kind of
+ * first step that cannot be confused with an effect.
+ *
+ * ★ WHY THE RECEIVER'S TYPE AND NOT THE RECEIVER'S NAME. The arbiter's owner channel
+ * (`script/m14/owner-channel.ts`, `ownerChannelVerdict`) resolves an edge by looking up
+ * `classLikeByFileAndName.get(srcFile).get(edge.owner)` — it wants a name it can find a CLASS-LIKE
+ * DECLARATION for, then walks that class's own members and its ancestor chain (`MAX_DEPTH 16`). So
+ * `metadata.owner` must be a TYPE (`RestfulResourceMapping`), never the variable (`urlMappingsHolder`):
+ * a variable name matches no class-like declaration and the channel would answer `ownerAbsent`.
+ *
+ * ★ THE FOUR REFUSALS — inherited from swift's channel, which lost 1,583 rows without them:
+ *   1. `self`/`super` receivers are NOT recorded. The enclosing type is already the edge's `source`,
+ *      so claiming it as the owner would make the row a self-reference.
+ *   2. A chain deeper than ONE segment is refused (`a.b.cmd()` records nothing). Attributing the
+ *      HEAD's type to the wrong receiver is worse than an unresolved row: it is a false binding.
+ *   3. A name declared with TWO DIFFERENT types in one file is never recorded. The index keeps a
+ *      CONFLICT marker instead, so a later reader can see the ambiguity rather than inherit a guess.
+ *   4. Pooled call sites: two sites sharing a leaf on DIFFERENT receivers collapse into one edge under
+ *      the existing dedupe, so a disagreement must WITHDRAW the claim rather than take the first
+ *      sighting. That rule belongs to the emitting commit; this index only records what each sighting
+ *      saw, faithfully, so the emitter CAN notice the disagreement.
+ *
+ * ★ WHERE THE TYPE COMES FROM — only facts the file already states, cheapest first:
+ *   a declared parameter (`Foo f`, `def f(Foo f)`), a declared field/property type (`Foo f;`), a
+ *   `def x = new Foo()` binding, and a cast. NOTHING IS INFERRED from a name's shape, a method's
+ *   return type, or a convention: a receiver whose type is not written down stays unknown, which is
+ *   the honest answer and the one swift's measurement says most groovy DSL receivers will get.
+ */
+interface ReceiverTypeIndex {
+  /** name -> declared type, for names whose type EVERY sighting in this file agrees on. */
+  readonly types: Map<string, string>
+  /** name -> the 2+ distinct types seen for it. Present means the name is AMBIGUOUS, never claimed. */
+  readonly conflicts: Map<string, string[]>
+  /** How many declarations were read, per source, so the build can be audited rather than trusted. */
+  readonly sightings: { parameter: number; field: number; binding: number; cast: number }
+}
+
 interface StackItem {
   node: Node
   parentContext?: Scope
@@ -149,6 +192,17 @@ const INTERPOLATION_OWNED_BY_MEMBER_WALK = new Set([
  * authority named, not a second opinion.
  */
 const GROOVY_RESERVED_PLATFORM_ROOTS: ReadonlySet<string> = new Set(["java", "javax", "jakarta"])
+
+/**
+ * THE TYPE NODE KINDS a declaration can write. One list so the receiver-type index and any future
+ * reader cannot disagree about what a "declared type" is; `scoped_type_identifier` and `generic_type`
+ * are included because this lane's own `baseTypeName` doctrine already accepts them everywhere else
+ * (the M60 R10 parameter fix was precisely a missing node kind in one extractor).
+ */
+const TYPE_NODE_TYPES: ReadonlySet<string> = new Set([
+  "type_identifier", "scoped_type_identifier", "generic_type",
+  "integral_type", "floating_point_type", "boolean_type", "void_type",
+])
 
 const GROOVY_ANNOTATION_LIBRARIES: ReadonlySet<string> = new Set([
   "Override", "CompileStatic", "Unroll", "Shared", "Issue", "Generated", "Autowired", "Transactional",
@@ -747,6 +801,17 @@ export class RealGroovyAnalyzer implements ASTEngine.LanguageAnalyzer {
       md.languageNamespacePolicy = "strict-absent"
     }
 
+    // ── BUILD THE RECEIVER-TYPE INDEX (INERT — see the interface's own comment) ────────────────
+    //
+    // ★ THIS LINE PUBLISHES NOTHING. `receiverTypes` is read by no emitter in this commit; it exists
+    // so the next commit can attach a receiver's declared type to a call edge as a SEPARABLE change.
+    // A first step that emits nothing is the only kind that cannot be mistaken for an effect, and
+    // this lane has been killed mid-step six times — an inert build is what survives a kill.
+    //
+    // The count is carried on the result metadata so the build is AUDITABLE: a reader can see how many
+    // declarations were read and from which source, and compare that to the population's call volume
+    // without trusting this comment.
+    const receiverTypes = this.buildReceiverTypeIndex(rootNode)
     this.classifyEvidenceTier(relationships)
 
     return {
@@ -768,6 +833,17 @@ export class RealGroovyAnalyzer implements ASTEngine.LanguageAnalyzer {
         // count travels with the result. Non-zero means the file had a parse that did not
         // happen, which is worth knowing even when the symbol list looks clean.
         emptyNameRefusals: walk.emptyNameRefusals ?? 0,
+        // THE RECEIVER-TYPE INDEX (INERT). Built and published for auditability; NOTHING consumes it
+        // in this commit — no edge carries `metadata.owner`. The next change attaches it to call
+        // edges, and keeping the build separate is what makes the two separable in a diff and
+        // survivable across a kill.
+        receiverTypeIndex: {
+          names: receiverTypes.types.size,
+          conflicts: receiverTypes.conflicts.size,
+          sightings: { ...receiverTypes.sightings },
+          inert: true,
+          note: "BUILT AND NOT USED: no edge carries metadata.owner in this commit.",
+        },
         currentPackage: walk.currentPackage,
         // DERIV_EXPORTS_GROOVY3: exportable units this file HAS but did not
         // publish as an edge, because it declares no package and so has no
@@ -3133,6 +3209,131 @@ export class RealGroovyAnalyzer implements ASTEngine.LanguageAnalyzer {
       }
     }
     return text
+  }
+
+  /**
+   * BUILD THE RECEIVER-TYPE INDEX — name -> declared type, from facts the file already states.
+   *
+   * INERT: see `ReceiverTypeIndex` for why this publishes nothing yet, and for the four refusals
+   * (self/super, chains, conflicting types, pooled call sites) this build is designed around.
+   *
+   * FOUR SOURCES, cheapest first, and NOTHING inferred:
+   *   1. a declared PARAMETER type      — `void go(Foo f)` / `def go(Foo f)` / `Foo... rest`
+   *   2. a declared FIELD/PROPERTY type — `Foo f` / `Foo f = ...` / `@Inject Foo f`
+   *   3. a `def x = new Foo()` BINDING  — the type is written at the construction site
+   *   4. a CAST                        — `(Foo) x`
+   *
+   * A name's type is recorded only when EVERY sighting in the file agrees. Two different types record
+   * a CONFLICT (kept, counted, and never claimable) rather than the first one winning — the rule that
+   * stops a claim from lying about half the sites it covers.
+   */
+  private buildReceiverTypeIndex(rootNode: Node): ReceiverTypeIndex {
+    const types = new Map<string, string>()
+    const conflicts = new Map<string, string[]>()
+    const sightings = { parameter: 0, field: 0, binding: 0, cast: 0 }
+
+    // A TYPE NAME a class-like declaration can be found for. Dotted/scoped types keep their FULL text
+    // (this lane's own convention, `baseTypeName`): the channel lowercases and leaves the rest alone,
+    // and splitting a package path into segments would invent a type that is not declared anywhere.
+    const typeOf = (n: Node | null): string | null => {
+      if (!n) return null
+      if (n.type === "type_identifier" || n.type === "identifier" || n.type === "scoped_type_identifier" ||
+          n.type === "generic_type" || n.type === "integral_type" || n.type === "floating_point_type" ||
+          n.type === "boolean_type" || n.type === "void_type") {
+        const t = this.baseTypeName(n)
+        return t && t.length > 0 ? t : null
+      }
+      return null
+    }
+
+    const record = (name: string | null | undefined, type: string | null, source: keyof typeof sightings): void => {
+      if (!name || !type) return
+      const rawName = name.trim()
+      if (rawName.length === 0) return
+      // REFUSAL 1: `self`/`super` are the enclosing type, which is already the edge's source.
+      if (rawName === "self" || rawName === "this" || rawName === "super") return
+      // REFUSAL 2: a dotted RECEIVER name is a chain, not a local binding.
+      if (rawName.includes(".")) return
+      // A type that is a bare lowercase word is `def`/dynamic — no declared type to publish.
+      if (!/^[A-Za-z_$]/.test(type)) return
+      sightings[source]++
+      const prior = types.get(rawName)
+      if (prior === undefined) {
+        const conflict = conflicts.get(rawName)
+        if (conflict) { if (!conflict.includes(type)) conflict.push(type); return }
+        types.set(rawName, type)
+        return
+      }
+      if (prior === type) return
+      // REFUSAL 3: two different types for one name in one file -> CONFLICT, never a claim.
+      types.delete(rawName)
+      conflicts.set(rawName, [prior, type])
+    }
+
+    // ONE PASS over the tree. `walk` is the tree-sitter cursor API the rest of this file uses.
+    const cursor = rootNode.walk()
+    let visiting = true
+    while (visiting) {
+      const node = cursor.currentNode
+
+      // ── 1. DECLARED PARAMETERS ───────────────────────────────────────────────────────────────
+      if (node.type === "formal_parameter" || node.type === "spread_parameter") {
+        const isSpread = node.type === "spread_parameter"
+        // The type is a type node child; the NAME is an identifier (spread: inside variable_declarator).
+        let pName: Node | null = null
+        if (isSpread) {
+          const decl = this.findChild(node, (n) => n.type === "variable_declarator")
+          pName = decl ? this.findChild(decl, (n) => n.type === "identifier") : null
+        } else {
+          pName = this.findChild(node, (n) => n.type === "identifier")
+        }
+        const pType = this.findChild(node, (n) => TYPE_NODE_TYPES.has(n.type))
+        record(pName?.text, typeOf(pType), "parameter")
+      }
+
+      // ── 2. DECLARED FIELDS / PROPERTIES ──────────────────────────────────────────────────────
+      if (node.type === "field_declaration" || node.type === "constant_declaration" ||
+          node.type === "property_declaration") {
+        const fType = this.findChild(node, (n) => TYPE_NODE_TYPES.has(n.type))
+        const decls: Node[] = []
+        for (let i = 0; i < node.namedChildCount; i++) {
+          const c = node.namedChild(i)
+          if (c && c.type === "variable_declarator") decls.push(c)
+        }
+        const t = typeOf(fType)
+        if (t) {
+          for (const d of decls) {
+            const id = this.findChild(d, (n) => n.type === "identifier")
+            record(id?.text, t, "field")
+          }
+        }
+      }
+
+      // ── 3. `def x = new Foo()` AND 4. CASTS ──────────────────────────────────────────────────
+      if (node.type === "variable_declarator" || node.type === "assignment_expression") {
+        const lhs = node.type === "variable_declarator"
+          ? this.findChild(node, (n) => n.type === "identifier")
+          : node.namedChild(0)
+        const rhs = node.namedChild(node.type === "variable_declarator" ? node.namedChildCount - 1 : 1)
+        if (lhs && lhs.type === "identifier" && rhs) {
+          if (rhs.type === "object_creation_expression") {
+            const created = this.findChild(rhs, (n) => n.type === "type_identifier" || n.type === "scoped_type_identifier" || n.type === "generic_type")
+            record(lhs.text, typeOf(created), "binding")
+          } else if (rhs.type === "cast_expression") {
+            const castType = this.findChild(rhs, (n) => TYPE_NODE_TYPES.has(n.type))
+            record(lhs.text, typeOf(castType), "cast")
+          }
+        }
+      }
+
+      if (cursor.gotoFirstChild()) continue
+      while (!cursor.gotoNextSibling()) {
+        if (!cursor.gotoParent()) { visiting = false; break }
+      }
+    }
+    cursor.delete?.()
+
+    return { types, conflicts, sightings }
   }
 
   private baseTypeName(node: Node): string {
