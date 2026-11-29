@@ -553,6 +553,66 @@ structurally excluded too:** on this grammar `?` lives in `type_arguments` and n
    `type_parameters`, so nothing looks wrong while the generic method silently becomes a field. The
    spelling that parses is `<T> T id(T x)`; the method path is wired to that, and the fixture pins it.
 
+### PINNED-GRAMMAR LIMITS A READER MUST KNOW (measured against the shipped wasm)
+
+These are limitations of `wasm/tree-sitter-groovy.wasm`, not analyzer choices. Each was probed, each is
+counted, and each is recorded so a reader does not mistake the consequence for a defect.
+
+**1. A generic ENUM does not parse.** `enum E<T> { A }` produces an `ERROR` node — the grammar cannot
+represent a generic enum, so no enum declaration is emitted at all. **0 generic enums exist in the
+corpus**, so this costs nothing measurable today; it is a limit, not a gap.
+
+**2. `def` before a type-parameter list destroys the METHOD parse — silently.** `def <T> T f(T x)`
+produces **zero ERROR nodes** and parses as:
+
+```
+field_declaration "def <T> T"
+  generic_type { type_identifier "def", type_arguments { type_identifier "T" } }
+  variable_declarator "T"
+constructor_declaration "f(T x) { x }"      ← the real method, mislabelled
+```
+
+An `ERROR`-count check cannot see this. Two damages followed and both are now refused structurally
+(`def` can never be a type name, so a `generic_type` headed by `def` is a parse artefact):
+
+| damage | measured before the fix |
+| --- | --- |
+| fabricated field/property symbols named after the type parameter | **43** |
+| `references <owner> -> <type-parameter>` edges attributed to the CLASS | **169** |
+
+Corpus scale: **95 `def`-form declarations in 56 files**. The form that DOES parse is `<T> T f(T x)`
+(**507** declarations), and its type parameters are published normally — so the fixture
+`groovy/def-generic-misparse` pins both halves: the misparse's fabrications forbidden, the parseable
+form's type parameter required.
+
+**The transferable lesson, recorded because it cost this round real work:** a grammar with an optional
+keyword before type parameters can lose the whole generic-method path silently, and only a structural
+assert on the node type catches it. A related trap found in the same investigation: **tree-sitter's
+`namedChild(i)` returns a fresh JavaScript wrapper on every call**, so `a === b` is `false` for the same
+node while `a.id === b.id` is `true` — a `Set<Node>` guard NEVER matches. Identity must be compared by
+`id`.
+
+**3. The three zero relationship values are REAL ABSENCE, not missing emitters.** `mixes_in`: Groovy
+composes a trait with `implements` (3,182 clauses, already emitted), and `@Mixin` was removed from the
+language in Groovy 2.3 (0 occurrences). `part_of`: a Dart directive; Groovy has no part-file mechanism.
+`renders`: the value denotes JSX/TSX element creation; Groovy builds markup imperatively
+(`MarkupBuilder`, 83 sites) with no component identity to point at. Full verdicts:
+`validation/m14/measurements/groovy-three-zeros-2026-11-29.md`.
+
+### READING THE INSTRUMENT'S `types` BLOCK
+
+Two columns mislead an honest reader if summed without this note, and the artifact carries the same
+note in `meta.columnMeanings` / `meta.twoAccountingTraps`:
+
+- **`resolved`** means bound to a declaration in the file's own project. It does **NOT** include
+  certified-external rows — that is the `external` column (94,084 across the lane). For `imports`,
+  `resolved` is **0 by construction** (dotted module path, sourced so `source_symbol_id` stays NULL)
+  while `external` is 77,674; summing `resolved` alone under-reports that type by 95%.
+- **`answered = resolved + external`** is the count of non-residual rows. It is a counting aid, **not
+  correctness**: it includes `overrides`' 5,863 self-picks and every verified citation.
+- **`overrides` at 5,863/5,863 is 100% self-bound by mechanism** and must never be cited as health.
+  `meta.overridesSelfResolution` publishes the measured pair.
+
 ### KNOWN PERMANENT RESIDUAL — `calls` on dynamic-DSL receivers
 
 `calls` is the lane's largest unresolved block and it is **named rather than chased**. The remedy is
