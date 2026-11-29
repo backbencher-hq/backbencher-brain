@@ -1,5 +1,5 @@
-RUBY LANE — FINAL GATE BATTERY (2026-11-29, wave 6)
-commit f36420786
+RUBY LANE — FINAL GATE BATTERY (2026-11-29, wave 6 close)
+commit 84abe4f3d
 
 == 1. FIXTURES ==
 PASS  ruby/bare-call-owner
@@ -40,13 +40,18 @@ counts: {"fileClaim":7,"memberIdentity":8,"superTypes":3,"coreClaim":11,"decoysC
 
 PASS — every claim re-derived from the tree/disk, every decoy silent, every class fired.
 
-== 4. M12 DIFFERENTIAL ==
-[rake] ruby: files=60 tree-truth=4589 file-level-label-target-covered=4589 (100%) MISSING=0 | analyzer-edges=2386 unexplained=2 (0.1%) heuristic=0 hash=a9aa4bec7e9cd15b | unexplained-by-label: calls=2
-[rack] ruby: files=60 tree-truth=7455 file-level-label-target-covered=7455 (100%) MISSING=0 | analyzer-edges=2731 unexplained=5 (0.2%) heuristic=0 hash=2896fb26edaf3516 | unexplained-by-label: calls=4,instantiates=1
+== 4. M12 DIFFERENTIAL (60-file slices) ==
+[rake] ruby: files=60 tree-truth=4565 file-level-label-target-covered=4565 (100%) MISSING=0 | analyzer-edges=2399 unexplained=0 (0%) heuristic=0 hash=e532d99042ff3217
+[rack] ruby: files=60 tree-truth=7261 file-level-label-target-covered=7261 (100%) MISSING=0 | analyzer-edges=2671 unexplained=0 (0%) heuristic=0 hash=b8be29c936c70b86
 
-== 5. DOC TRUTH + LABEL COVERAGE ==
+== 5. M12 ORACLE VERIFY (rack, EVERY file, both directions) ==
+calls: truth 2005 · covered 2005 · MISSING 0 · analyzerEdges 2005 · UNEXPLAINED 0
+uses: truth 177 · covered 177 · MISSING 0 · analyzerEdges 177 · UNEXPLAINED 0
+AGREED on this population (both directions)
+
+== 6. DOC TRUTH + LABEL COVERAGE ==
 doc-truth-emissions: 50 analyzers, FALSE_NEGATIVE=0 FALSE_POSITIVE=0 UNDOCUMENTED=0 MISSING_DOC=0 NO_CLAIM_TABLE=0 -> PASS
 PASS — every emitted label is either compared by the differential or declared in its lane spec.
 
-== 6. TYPE CHECK ==
+== 7. TYPE CHECK ==
 tsc errors: 0
