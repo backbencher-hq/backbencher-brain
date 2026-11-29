@@ -244,6 +244,57 @@ const XCTEST_RESERVED_NAMES = new Set([
 // firing, and the fixture's own XCTFail line is the standing proof that XCT* reaches no edge.
 
 // ============================================================================
+// C LIBRARY FUNCTIONS — the capitalized family the construction rule gets wrong.
+// ============================================================================
+//
+// MEASURED DEFECT (`instantiates`, --repo=alamofire): 50 of the 194 unresolved rows name a
+// C FUNCTION, not a type, and the capitalized-call construction rule published each as
+// `instantiates` — a construction that does not exist in the source. The families, all
+// probe-verified against the corpus:
+//
+//     NSLog 44, NSTemporaryDirectory 5, CACurrentMediaTime 1        (Foundation/QuartzCore)
+//     SecTrust*/SecPolicy*/SecCertificate* 29                        (Security.framework)
+//     SCNetworkReachability* 7                                       (SystemConfiguration)
+//     CFWriteStream* 1, UTTypeCopy*/UTTypeCreate* 4                  (CoreFoundation/UTType)
+//
+// `SecTrustSetPolicies(type, policy)` is a CALL, and the source says so — see
+// Source/Features/ServerTrustEvaluation.swift:532. It is not `SecTrustSetPolicies(...)`
+// syntax that Swift could read as a constructor with an inferred type.
+//
+// THE RULE IS THE FUNCTION-SHAPED NAME, NOT A VOCABULARY. These are C APIs, so their names
+// are `Prefix + Verb + Noun` in UpperCamel with the family prefix glued on: `SecTrust` +
+// `SetPolicies`. A Swift TYPE in the same namespace would be `SecTrust`, `SecPolicy`,
+// `UTType` — the prefix ALONE, with no verb after it. So the test is: the family prefix
+// FOLLOWED BY a capitalized word. `SecTrust(...)` (no verb) stays a construction and is
+// left alone; `SecTrustSetPolicies(...)` is a call.
+//
+// THIS IS NOT AN EXCLUSION LIST AND NOT A CLAIM. It changes no resolution and turns no row
+// external: it stops the analyzer FABRICATING a construction, which is the defect class
+// INCOMING_SWIFT JOB 2 forbids. The genuinely type-shaped names in the same population
+// (`SecTrust`, `SecPolicy`, `UTType`, `DispatchWorkItem`, `URLSession`, …) keep their
+// `instantiates` rows untouched.
+const C_FUNCTION_FAMILIES = /^(Sec|SC|CF|UTType)(?=[A-Z][a-z])/
+
+/**
+ * THE NS/CA NAMESPACES CANNOT BE DECIDED BY PREFIX, so they are an explicit list.
+ *
+ * MEASURED, and this is why the rule is split. `NS`/`CA` carry BOTH platform FUNCTIONS and
+ * real TYPES: the corpus itself declares `NSNullFieldTests`, `NSObjectImpl`,
+ * `NSObjectProxyAPIDelegate`, `NSPasteboardOpinionatedContentsTests` and friends, so any
+ * prefix regex over `NS` would either swallow genuine project types or leave `NSLog`
+ * published as a construction. Toolchains past and present also ship `NSData`,
+ * `NSNull`, `NSURL`, `NSNumber` as TYPES. A prefix test is simply not evidence here.
+ *
+ * The three names below are the ONLY `NS`/`CA` functions in the measured 194-row population,
+ * and each is a documented free FUNCTION with no type of that spelling anywhere in the
+ * corpus (census: 0 declarations for all three):
+ *     NSLog 44 rows · NSTemporaryDirectory 5 · CACurrentMediaTime 1
+ * They are listed by name so the rule can be audited, and a fourth one appearing later is a
+ * census update rather than a regex guess.
+ */
+const NS_CA_FUNCTIONS = new Set(["NSLog", "NSTemporaryDirectory", "CACurrentMediaTime"])
+
+// ============================================================================
 // THE SWIFT ATTRIBUTE CITATION — the `decorates` residual's claim.
 // ============================================================================
 //
@@ -1993,6 +2044,10 @@ export class RealSwiftAnalyzer implements ASTEngine.LanguageAnalyzer {
     // (8,226 occurrences, 59% of all capitalized bare calls, per the swift-nio
     // census). They are not types; filtered like builtins (no edge).
     if (target.startsWith("XCT")) return
+    // C LIBRARY FUNCTIONS: a `SecTrustSetPolicies(...)` call is not a construction. See
+    // C_FUNCTION_FAMILIES for the 50 measured rows and the prefix-then-verb rule that
+    // separates them from the type-shaped names sharing the same namespace.
+    if (C_FUNCTION_FAMILIES.test(target) || NS_CA_FUNCTIONS.has(target)) return
 
     const firstChar = target.charCodeAt(0)
     // SWIFTD17 (OO family closure #613 family sweep): the `length > 1` carve

@@ -1,0 +1,1211 @@
+[INFO] [18:11:38] [ast-engine] tree-sitter core initialized {"wasmFile":"/tmp/bb-ts-core.wasm"}
+[INFO] [18:11:38] [ast-engine] language grammar allocated {"language":"swift"}
+[INFO] [18:11:38] [ast-engine] language parser loaded {"language":"swift","wasmPath":"/tmp/bb-wasm_tree-sitter-swift_tree-sitter-swift.wasm_30_zwrvlzknd"}
+DUMP	instantiates	unresolved	NumberFormatter	/home/ishaq2321/bb_tests/repositories/alamofire/Example/Source/DetailViewController.swift:55	-	-	-	-
+DUMP	instantiates	unresolved	CACurrentMediaTime	/home/ishaq2321/bb_tests/repositories/alamofire/Example/Source/DetailViewController.swift:82	-	-	-	-
+DUMP	instantiates	unresolved	Package	/home/ishaq2321/bb_tests/repositories/alamofire/Package.swift:28	-	-	-	-
+DUMP	instantiates	unresolved	Package	/home/ishaq2321/bb_tests/repositories/alamofire/Package@swift-6.0.swift:28	-	-	-	-
+DUMP	instantiates	unresolved	Package	/home/ishaq2321/bb_tests/repositories/alamofire/Package@swift-6.1.swift:28	-	-	-	-
+DUMP	instantiates	unresolved	Package	/home/ishaq2321/bb_tests/repositories/alamofire/Package@swift-6.2.swift:28	-	-	-	-
+DUMP	instantiates	ambBoth	Protected	/home/ishaq2321/bb_tests/repositories/alamofire/Source/Core/DataRequest.swift:41	-	-	-	-
+DUMP	instantiates	ambBoth	Request	/home/ishaq2321/bb_tests/repositories/alamofire/Source/Core/DataRequest.swift:64	-	-	-	-
+DUMP	instantiates	ambBoth	DataResponse	/home/ishaq2321/bb_tests/repositories/alamofire/Source/Core/DataRequest.swift:227	-	-	-	-
+DUMP	instantiates	ambBoth	Result	/home/ishaq2321/bb_tests/repositories/alamofire/Source/Core/DataRequest.swift:250	-	-	-	-
+DUMP	instantiates	ambBoth	DataResponse	/home/ishaq2321/bb_tests/repositories/alamofire/Source/Core/DataRequest.swift:263	-	-	-	-
+DUMP	instantiates	ambBoth	Protected	/home/ishaq2321/bb_tests/repositories/alamofire/Source/Core/DataStreamRequest.swift:105	-	-	-	-
+DUMP	instantiates	ambBoth	Request	/home/ishaq2321/bb_tests/repositories/alamofire/Source/Core/DataStreamRequest.swift:137	-	-	-	-
+DUMP	instantiates	ambBoth	Result	/home/ishaq2321/bb_tests/repositories/alamofire/Source/Core/DataStreamRequest.swift:385	-	-	-	-
+DUMP	instantiates	ambBoth	Protected	/home/ishaq2321/bb_tests/repositories/alamofire/Source/Core/DownloadRequest.swift:112	-	-	-	-
+DUMP	instantiates	ambBoth	Request	/home/ishaq2321/bb_tests/repositories/alamofire/Source/Core/DownloadRequest.swift:161	-	-	-	-
+DUMP	instantiates	ambBoth	DownloadResponse	/home/ishaq2321/bb_tests/repositories/alamofire/Source/Core/DownloadRequest.swift:355	-	-	-	-
+DUMP	instantiates	ambBoth	Result	/home/ishaq2321/bb_tests/repositories/alamofire/Source/Core/DownloadRequest.swift:379	-	-	-	-
+DUMP	instantiates	ambBoth	DownloadResponse	/home/ishaq2321/bb_tests/repositories/alamofire/Source/Core/DownloadRequest.swift:391	-	-	-	-
+DUMP	instantiates	unresolved	JSONEncoder	/home/ishaq2321/bb_tests/repositories/alamofire/Source/Core/ParameterEncoder.swift:50	-	-	-	-
+DUMP	instantiates	unresolved	JSONEncoder	/home/ishaq2321/bb_tests/repositories/alamofire/Source/Core/ParameterEncoder.swift:71	-	-	-	-
+DUMP	instantiates	unresolved	JSONEncoder	/home/ishaq2321/bb_tests/repositories/alamofire/Source/Core/ParameterEncoder.swift:103	-	-	-	-
+DUMP	instantiates	unresolved	Progress	/home/ishaq2321/bb_tests/repositories/alamofire/Source/Core/Request.swift:165	-	-	-	-
+DUMP	instantiates	ambBoth	Protected	/home/ishaq2321/bb_tests/repositories/alamofire/Source/Core/Request.swift:286	-	-	-	-
+DUMP	instantiates	unresolved	URLCredential	/home/ishaq2321/bb_tests/repositories/alamofire/Source/Core/Request.swift:805	-	-	-	-
+DUMP	instantiates	ambBoth	Interceptor	/home/ishaq2321/bb_tests/repositories/alamofire/Source/Core/Request.swift:998	-	-	-	-
+DUMP	instantiates	ambBoth	Interceptor	/home/ishaq2321/bb_tests/repositories/alamofire/Source/Core/Request.swift:1026	-	-	-	-
+DUMP	instantiates	ambBoth	Interceptor	/home/ishaq2321/bb_tests/repositories/alamofire/Source/Core/Request.swift:1053	-	-	-	-
+DUMP	instantiates	unresolved	URLProtectionSpace	/home/ishaq2321/bb_tests/repositories/alamofire/Source/Core/Request.swift:1191	-	-	-	-
+DUMP	instantiates	ambBoth	HTTPHeaders	/home/ishaq2321/bb_tests/repositories/alamofire/Source/Core/Request.swift:1219	-	-	-	-
+DUMP	instantiates	ambBoth	Protected	/home/ishaq2321/bb_tests/repositories/alamofire/Source/Core/Session.swift:98	-	-	-	-
+DUMP	instantiates	ambDeclOnly	DispatchQueue	/home/ishaq2321/bb_tests/repositories/alamofire/Source/Core/Session.swift:155	-	-	-	-
+DUMP	instantiates	ambBoth	SessionDelegate	/home/ishaq2321/bb_tests/repositories/alamofire/Source/Core/Session.swift:202	-	-	-	-
+DUMP	instantiates	ambDeclOnly	DispatchQueue	/home/ishaq2321/bb_tests/repositories/alamofire/Source/Core/Session.swift:203	-	-	-	-
+DUMP	instantiates	unresolved	URLSession	/home/ishaq2321/bb_tests/repositories/alamofire/Source/Core/Session.swift:219	-	-	-	-
+DUMP	instantiates	ambDeclOnly	URLRequest	/home/ishaq2321/bb_tests/repositories/alamofire/Source/Core/Session.swift:295	-	-	-	-
+DUMP	instantiates	ambDeclOnly	URLRequest	/home/ishaq2321/bb_tests/repositories/alamofire/Source/Core/Session.swift:345	-	-	-	-
+DUMP	instantiates	ambBoth	DataRequest	/home/ishaq2321/bb_tests/repositories/alamofire/Source/Core/Session.swift:396	-	-	-	-
+DUMP	instantiates	ambBoth	DataStreamRequest	/home/ishaq2321/bb_tests/repositories/alamofire/Source/Core/Session.swift:505	-	-	-	-
+DUMP	instantiates	ambBoth	WebSocketRequest	/home/ishaq2321/bb_tests/repositories/alamofire/Source/Core/Session.swift:557	-	-	-	-
+DUMP	instantiates	ambBoth	WebSocketRequest	/home/ishaq2321/bb_tests/repositories/alamofire/Source/Core/Session.swift:576	-	-	-	-
+DUMP	instantiates	ambBoth	DownloadRequest	/home/ishaq2321/bb_tests/repositories/alamofire/Source/Core/Session.swift:682	-	-	-	-
+DUMP	instantiates	ambBoth	DownloadRequest	/home/ishaq2321/bb_tests/repositories/alamofire/Source/Core/Session.swift:719	-	-	-	-
+DUMP	instantiates	ambDeclOnly	URLRequest	/home/ishaq2321/bb_tests/repositories/alamofire/Source/Core/Session.swift:742	-	-	-	-
+DUMP	instantiates	ambBoth	MultipartFormData	/home/ishaq2321/bb_tests/repositories/alamofire/Source/Core/Session.swift:979	-	-	-	-
+DUMP	instantiates	ambBoth	MultipartFormData	/home/ishaq2321/bb_tests/repositories/alamofire/Source/Core/Session.swift:1021	-	-	-	-
+DUMP	instantiates	ambBoth	MultipartUpload	/home/ishaq2321/bb_tests/repositories/alamofire/Source/Core/Session.swift:1076	-	-	-	-
+DUMP	instantiates	ambBoth	MultipartUpload	/home/ishaq2321/bb_tests/repositories/alamofire/Source/Core/Session.swift:1116	-	-	-	-
+DUMP	instantiates	ambBoth	Interceptor	/home/ishaq2321/bb_tests/repositories/alamofire/Source/Core/Session.swift:1317	-	-	-	-
+DUMP	instantiates	ambBoth	Interceptor	/home/ishaq2321/bb_tests/repositories/alamofire/Source/Core/Session.swift:1325	-	-	-	-
+DUMP	instantiates	unresolved	URLCredential	/home/ishaq2321/bb_tests/repositories/alamofire/Source/Core/SessionDelegate.swift:144	-	-	-	-
+DUMP	instantiates	ambBoth	DataRequest	/home/ishaq2321/bb_tests/repositories/alamofire/Source/Core/UploadRequest.swift:80	-	-	-	-
+DUMP	instantiates	unresolved	Self	/home/ishaq2321/bb_tests/repositories/alamofire/Source/Core/WebSocketRequest.swift:92	-	-	-	-
+DUMP	instantiates	unresolved	Self	/home/ishaq2321/bb_tests/repositories/alamofire/Source/Core/WebSocketRequest.swift:95	-	-	-	-
+DUMP	instantiates	unresolved	Self	/home/ishaq2321/bb_tests/repositories/alamofire/Source/Core/WebSocketRequest.swift:99	-	-	-	-
+DUMP	instantiates	unresolved	Self	/home/ishaq2321/bb_tests/repositories/alamofire/Source/Core/WebSocketRequest.swift:103	-	-	-	-
+DUMP	instantiates	ambBoth	Protected	/home/ishaq2321/bb_tests/repositories/alamofire/Source/Core/WebSocketRequest.swift:141	-	-	-	-
+DUMP	instantiates	ambBoth	Request	/home/ishaq2321/bb_tests/repositories/alamofire/Source/Core/WebSocketRequest.swift:162	-	-	-	-
+DUMP	instantiates	ambBoth	Result	/home/ishaq2321/bb_tests/repositories/alamofire/Source/Core/WebSocketRequest.swift:203	-	-	-	-
+DUMP	instantiates	unresolved	DispatchWorkItem	/home/ishaq2321/bb_tests/repositories/alamofire/Source/Core/WebSocketRequest.swift:314	-	-	-	-
+DUMP	instantiates	unresolved	TimeInterval	/home/ishaq2321/bb_tests/repositories/alamofire/Source/Core/WebSocketRequest.swift:331	-	-	-	-
+DUMP	instantiates	ambBoth	Result	/home/ishaq2321/bb_tests/repositories/alamofire/Source/Core/WebSocketRequest.swift:501	-	-	-	-
+DUMP	instantiates	unresolved	Self	/home/ishaq2321/bb_tests/repositories/alamofire/Source/Core/WebSocketRequest.swift:521	-	-	-	-
+DUMP	instantiates	ambDeclOnly	DispatchQueue	/home/ishaq2321/bb_tests/repositories/alamofire/Source/Features/AuthenticationInterceptor.swift:243	-	-	-	-
+DUMP	instantiates	ambBoth	Protected	/home/ishaq2321/bb_tests/repositories/alamofire/Source/Features/AuthenticationInterceptor.swift:262	-	-	-	-
+DUMP	instantiates	ambBoth	Protected	/home/ishaq2321/bb_tests/repositories/alamofire/Source/Features/Combine.swift:101	-	-	-	-
+DUMP	instantiates	ambBoth	Protected	/home/ishaq2321/bb_tests/repositories/alamofire/Source/Features/Combine.swift:321	-	-	-	-
+DUMP	instantiates	ambBoth	Protected	/home/ishaq2321/bb_tests/repositories/alamofire/Source/Features/Combine.swift:470	-	-	-	-
+DUMP	instantiates	unresolved	Task	/home/ishaq2321/bb_tests/repositories/alamofire/Source/Features/Concurrency.swift:204	-	-	-	-
+DUMP	instantiates	unresolved	Task	/home/ishaq2321/bb_tests/repositories/alamofire/Source/Features/Concurrency.swift:351	-	-	-	-
+DUMP	instantiates	unresolved	Task	/home/ishaq2321/bb_tests/repositories/alamofire/Source/Features/Concurrency.swift:562	-	-	-	-
+DUMP	instantiates	unresolved	Task	/home/ishaq2321/bb_tests/repositories/alamofire/Source/Features/Concurrency.swift:726	-	-	-	-
+DUMP	instantiates	ambDeclOnly	DispatchQueue	/home/ishaq2321/bb_tests/repositories/alamofire/Source/Features/EventMonitor.swift:331	-	-	-	-
+DUMP	instantiates	ambBoth	Protected	/home/ishaq2321/bb_tests/repositories/alamofire/Source/Features/EventMonitor.swift:333	-	-	-	-
+DUMP	instantiates	unresolved	InputStream	/home/ishaq2321/bb_tests/repositories/alamofire/Source/Features/MultipartFormData.swift:150	-	-	-	-
+DUMP	instantiates	unresolved	InputStream	/home/ishaq2321/bb_tests/repositories/alamofire/Source/Features/MultipartFormData.swift:261	-	-	-	-
+DUMP	instantiates	unresolved	OutputStream	/home/ishaq2321/bb_tests/repositories/alamofire/Source/Features/MultipartFormData.swift:356	-	-	-	-
+DUMP	instantiates	unresolved	UTType	/home/ishaq2321/bb_tests/repositories/alamofire/Source/Features/MultipartFormData.swift:554	-	-	-	-
+DUMP	instantiates	unresolved	UTTypeCreatePreferredIdentifierForTag	/home/ishaq2321/bb_tests/repositories/alamofire/Source/Features/MultipartFormData.swift:557	-	-	-	-
+DUMP	instantiates	unresolved	UTTypeCopyPreferredTagWithClass	/home/ishaq2321/bb_tests/repositories/alamofire/Source/Features/MultipartFormData.swift:558	-	-	-	-
+DUMP	instantiates	unresolved	UTTypeCreatePreferredIdentifierForTag	/home/ishaq2321/bb_tests/repositories/alamofire/Source/Features/MultipartFormData.swift:575	-	-	-	-
+DUMP	instantiates	unresolved	UTTypeCopyPreferredTagWithClass	/home/ishaq2321/bb_tests/repositories/alamofire/Source/Features/MultipartFormData.swift:576	-	-	-	-
+DUMP	instantiates	ambBoth	Result	/home/ishaq2321/bb_tests/repositories/alamofire/Source/Features/MultipartUpload.swift:34	-	-	-	-
+DUMP	instantiates	ambBoth	Protected	/home/ishaq2321/bb_tests/repositories/alamofire/Source/Features/MultipartUpload.swift:53	-	-	-	-
+DUMP	instantiates	ambDeclOnly	DispatchQueue	/home/ishaq2321/bb_tests/repositories/alamofire/Source/Features/NetworkReachabilityManager.swift:93	-	-	-	-
+DUMP	instantiates	unresolved	SCNetworkReachabilityGetFlags	/home/ishaq2321/bb_tests/repositories/alamofire/Source/Features/NetworkReachabilityManager.swift:99	-	-	-	-
+DUMP	instantiates	ambBoth	Protected	/home/ishaq2321/bb_tests/repositories/alamofire/Source/Features/NetworkReachabilityManager.swift:121	-	-	-	-
+DUMP	instantiates	unresolved	SCNetworkReachabilityCreateWithName	/home/ishaq2321/bb_tests/repositories/alamofire/Source/Features/NetworkReachabilityManager.swift:132	-	-	-	-
+DUMP	instantiates	unresolved	SCNetworkReachabilityCreateWithAddress	/home/ishaq2321/bb_tests/repositories/alamofire/Source/Features/NetworkReachabilityManager.swift:146	-	-	-	-
+DUMP	instantiates	unresolved	SCNetworkReachabilityContext	/home/ishaq2321/bb_tests/repositories/alamofire/Source/Features/NetworkReachabilityManager.swift:183	-	-	-	-
+DUMP	instantiates	unresolved	UnsafeRawPointer	/home/ishaq2321/bb_tests/repositories/alamofire/Source/Features/NetworkReachabilityManager.swift:190	-	-	-	-
+DUMP	instantiates	unresolved	SCNetworkReachabilitySetDispatchQueue	/home/ishaq2321/bb_tests/repositories/alamofire/Source/Features/NetworkReachabilityManager.swift:211	-	-	-	-
+DUMP	instantiates	unresolved	SCNetworkReachabilitySetCallback	/home/ishaq2321/bb_tests/repositories/alamofire/Source/Features/NetworkReachabilityManager.swift:212	-	-	-	-
+DUMP	instantiates	unresolved	SCNetworkReachabilitySetCallback	/home/ishaq2321/bb_tests/repositories/alamofire/Source/Features/NetworkReachabilityManager.swift:226	-	-	-	-
+DUMP	instantiates	unresolved	SCNetworkReachabilitySetDispatchQueue	/home/ishaq2321/bb_tests/repositories/alamofire/Source/Features/NetworkReachabilityManager.swift:227	-	-	-	-
+DUMP	instantiates	ambDeclOnly	DispatchQueue	/home/ishaq2321/bb_tests/repositories/alamofire/Source/Features/OfflineRetrier.swift:49	-	-	-	-
+DUMP	instantiates	unresolved	NWPathMonitor	/home/ishaq2321/bb_tests/repositories/alamofire/Source/Features/OfflineRetrier.swift:72	-	-	-	-
+DUMP	instantiates	ambBoth	Protected	/home/ishaq2321/bb_tests/repositories/alamofire/Source/Features/OfflineRetrier.swift:75	-	-	-	-
+DUMP	instantiates	unresolved	NWPathMonitor	/home/ishaq2321/bb_tests/repositories/alamofire/Source/Features/OfflineRetrier.swift:90	-	-	-	-
+DUMP	instantiates	unresolved	NWPathMonitor	/home/ishaq2321/bb_tests/repositories/alamofire/Source/Features/OfflineRetrier.swift:106	-	-	-	-
+DUMP	instantiates	ambBoth	Protected	/home/ishaq2321/bb_tests/repositories/alamofire/Source/Features/OfflineRetrier.swift:112	-	-	-	-
+DUMP	instantiates	unresolved	DispatchWorkItem	/home/ishaq2321/bb_tests/repositories/alamofire/Source/Features/OfflineRetrier.swift:164	-	-	-	-
+DUMP	instantiates	unresolved	NWPathMonitor	/home/ishaq2321/bb_tests/repositories/alamofire/Source/Features/OfflineRetrier.swift:195	-	-	-	-
+DUMP	instantiates	unresolved	NSNull	/home/ishaq2321/bb_tests/repositories/alamofire/Source/Features/ResponseSerialization.swift:392	-	-	-	-
+DUMP	instantiates	ambDeclOnly	URL	/home/ishaq2321/bb_tests/repositories/alamofire/Source/Features/ServerTrustEvaluation.swift:477	-	-	-	-
+DUMP	instantiates	unresolved	SecCertificateCreateWithData	/home/ishaq2321/bb_tests/repositories/alamofire/Source/Features/ServerTrustEvaluation.swift:478	-	-	-	-
+DUMP	instantiates	unresolved	SecTrustSetPolicies	/home/ishaq2321/bb_tests/repositories/alamofire/Source/Features/ServerTrustEvaluation.swift:532	-	-	-	-
+DUMP	instantiates	unresolved	SecTrustEvaluateWithError	/home/ishaq2321/bb_tests/repositories/alamofire/Source/Features/ServerTrustEvaluation.swift:550	-	-	-	-
+DUMP	instantiates	unresolved	SecTrustEvaluate	/home/ishaq2321/bb_tests/repositories/alamofire/Source/Features/ServerTrustEvaluation.swift:568	-	-	-	-
+DUMP	instantiates	unresolved	SecTrustSetAnchorCertificates	/home/ishaq2321/bb_tests/repositories/alamofire/Source/Features/ServerTrustEvaluation.swift:581	-	-	-	-
+DUMP	instantiates	unresolved	SecTrustSetAnchorCertificatesOnly	/home/ishaq2321/bb_tests/repositories/alamofire/Source/Features/ServerTrustEvaluation.swift:588	-	-	-	-
+DUMP	instantiates	unresolved	SecTrustCopyCertificateChain	/home/ishaq2321/bb_tests/repositories/alamofire/Source/Features/ServerTrustEvaluation.swift:603	-	-	-	-
+DUMP	instantiates	unresolved	SecTrustGetCertificateCount	/home/ishaq2321/bb_tests/repositories/alamofire/Source/Features/ServerTrustEvaluation.swift:605	-	-	-	-
+DUMP	instantiates	unresolved	SecTrustGetCertificateAtIndex	/home/ishaq2321/bb_tests/repositories/alamofire/Source/Features/ServerTrustEvaluation.swift:606	-	-	-	-
+DUMP	instantiates	unresolved	SecPolicyCreateSSL	/home/ishaq2321/bb_tests/repositories/alamofire/Source/Features/ServerTrustEvaluation.swift:649	-	-	-	-
+DUMP	instantiates	unresolved	SecPolicyCreateSSL	/home/ishaq2321/bb_tests/repositories/alamofire/Source/Features/ServerTrustEvaluation.swift:657	-	-	-	-
+DUMP	instantiates	unresolved	SecPolicyCreateRevocation	/home/ishaq2321/bb_tests/repositories/alamofire/Source/Features/ServerTrustEvaluation.swift:668	-	-	-	-
+DUMP	instantiates	unresolved	SecCertificateCopyData	/home/ishaq2321/bb_tests/repositories/alamofire/Source/Features/ServerTrustEvaluation.swift:680	-	-	-	-
+DUMP	instantiates	unresolved	SecPolicyCreateBasicX509	/home/ishaq2321/bb_tests/repositories/alamofire/Source/Features/ServerTrustEvaluation.swift:696	-	-	-	-
+DUMP	instantiates	unresolved	SecTrustCreateWithCertificates	/home/ishaq2321/bb_tests/repositories/alamofire/Source/Features/ServerTrustEvaluation.swift:698	-	-	-	-
+DUMP	instantiates	unresolved	SecTrustCopyKey	/home/ishaq2321/bb_tests/repositories/alamofire/Source/Features/ServerTrustEvaluation.swift:703	-	-	-	-
+DUMP	instantiates	unresolved	SecTrustCopyPublicKey	/home/ishaq2321/bb_tests/repositories/alamofire/Source/Features/ServerTrustEvaluation.swift:705	-	-	-	-
+DUMP	instantiates	unresolved	ISO8601DateFormatter	/home/ishaq2321/bb_tests/repositories/alamofire/Source/Features/URLEncodedFormEncoder.swift:131	-	-	-	-
+DUMP	instantiates	unresolved	KeyedEncodingContainer	/home/ishaq2321/bb_tests/repositories/alamofire/Source/Features/URLEncodedFormEncoder.swift:516	-	-	-	-
+DUMP	instantiates	unresolved	KeyedEncodingContainer	/home/ishaq2321/bb_tests/repositories/alamofire/Source/Features/URLEncodedFormEncoder.swift:793	-	-	-	-
+DUMP	instantiates	unresolved	KeyedEncodingContainer	/home/ishaq2321/bb_tests/repositories/alamofire/Source/Features/URLEncodedFormEncoder.swift:1022	-	-	-	-
+DUMP	instantiates	ambDeclOnly	DispatchQueue	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/AuthenticationInterceptorTests.swift:67	-	-	-	-
+DUMP	instantiates	ambBoth	Session	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/AuthenticationInterceptorTests.swift:153	-	-	-	-
+DUMP	instantiates	ambDeclOnly	DispatchQueue	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/AuthenticationInterceptorTests.swift:181	-	-	-	-
+DUMP	instantiates	ambBoth	Session	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/AuthenticationInterceptorTests.swift:187	-	-	-	-
+DUMP	instantiates	ambBoth	Session	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/AuthenticationInterceptorTests.swift:228	-	-	-	-
+DUMP	instantiates	ambBoth	Session	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/AuthenticationInterceptorTests.swift:272	-	-	-	-
+DUMP	instantiates	ambBoth	Session	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/AuthenticationInterceptorTests.swift:310	-	-	-	-
+DUMP	instantiates	ambBoth	Session	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/AuthenticationInterceptorTests.swift:345	-	-	-	-
+DUMP	instantiates	ambDeclOnly	URLRequest	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/AuthenticationInterceptorTests.swift:389	-	-	-	-
+DUMP	instantiates	ambDeclOnly	URL	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/AuthenticationInterceptorTests.swift:389	-	-	-	-
+DUMP	instantiates	ambBoth	Session	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/AuthenticationInterceptorTests.swift:390	-	-	-	-
+DUMP	instantiates	ambBoth	Session	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/AuthenticationInterceptorTests.swift:425	-	-	-	-
+DUMP	instantiates	ambBoth	Session	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/AuthenticationInterceptorTests.swift:460	-	-	-	-
+DUMP	instantiates	ambBoth	Session	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/AuthenticationInterceptorTests.swift:504	-	-	-	-
+DUMP	instantiates	ambBoth	Interceptor	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/AuthenticationInterceptorTests.swift:507	-	-	-	-
+DUMP	instantiates	ambBoth	Session	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/AuthenticationInterceptorTests.swift:558	-	-	-	-
+DUMP	instantiates	ambBoth	Interceptor	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/AuthenticationInterceptorTests.swift:561	-	-	-	-
+DUMP	instantiates	ambBoth	Interceptor	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/AuthenticationInterceptorTests.swift:595	-	-	-	-
+DUMP	instantiates	ambBoth	Session	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/AuthenticationInterceptorTests.swift:597	-	-	-	-
+DUMP	instantiates	ambBoth	Interceptor	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/AuthenticationInterceptorTests.swift:634	-	-	-	-
+DUMP	instantiates	ambBoth	Session	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/AuthenticationInterceptorTests.swift:636	-	-	-	-
+DUMP	instantiates	ambBoth	Session	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/AuthenticationInterceptorTests.swift:668	-	-	-	-
+DUMP	instantiates	ambBoth	Session	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/AuthenticationInterceptorTests.swift:709	-	-	-	-
+DUMP	instantiates	ambBoth	Session	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/AuthenticationInterceptorTests.swift:752	-	-	-	-
+DUMP	instantiates	ambBoth	Session	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/AuthenticationInterceptorTests.swift:804	-	-	-	-
+DUMP	instantiates	ambBoth	Interceptor	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/AuthenticationInterceptorTests.swift:814	-	-	-	-
+DUMP	instantiates	ambBoth	Interceptor	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/AuthenticationInterceptorTests.swift:859	-	-	-	-
+DUMP	instantiates	ambBoth	Session	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/AuthenticationInterceptorTests.swift:861	-	-	-	-
+DUMP	instantiates	ambBoth	Session	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/AuthenticationInterceptorTests.swift:895	-	-	-	-
+DUMP	instantiates	ambBoth	Session	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/AuthenticationInterceptorTests.swift:941	-	-	-	-
+DUMP	instantiates	ambBoth	Session	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/AuthenticationInterceptorTests.swift:982	-	-	-	-
+DUMP	instantiates	ambBoth	Session	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/AuthenticationInterceptorTests.swift:1027	-	-	-	-
+DUMP	instantiates	ambBoth	Interceptor	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/AuthenticationInterceptorTests.swift:1034	-	-	-	-
+DUMP	instantiates	ambBoth	Session	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/AuthenticationInterceptorTests.swift:1084	-	-	-	-
+DUMP	instantiates	ambBoth	Interceptor	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/AuthenticationInterceptorTests.swift:1095	-	-	-	-
+DUMP	instantiates	ambBoth	Session	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/AuthenticationInterceptorTests.swift:1134	-	-	-	-
+DUMP	instantiates	ambBoth	Session	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/AuthenticationInterceptorTests.swift:1188	-	-	-	-
+DUMP	instantiates	ambBoth	Interceptor	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/AuthenticationInterceptorTests.swift:1242	-	-	-	-
+DUMP	instantiates	ambBoth	Session	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/AuthenticationInterceptorTests.swift:1243	-	-	-	-
+DUMP	instantiates	ambBoth	Session	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/AuthenticationInterceptorTests.swift:1279	-	-	-	-
+DUMP	instantiates	ambBoth	Interceptor	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/AuthenticationInterceptorTests.swift:1286	-	-	-	-
+DUMP	instantiates	ambBoth	Session	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/AuthenticationInterceptorTests.swift:1343	-	-	-	-
+DUMP	instantiates	ambBoth	Session	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/AuthenticationInterceptorTests.swift:1383	-	-	-	-
+DUMP	instantiates	ambBoth	Session	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/AuthenticationInterceptorTests.swift:1424	-	-	-	-
+DUMP	instantiates	ambBoth	Interceptor	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/AuthenticationInterceptorTests.swift:1436	-	-	-	-
+DUMP	instantiates	ambBoth	Session	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/AuthenticationInterceptorTests.swift:1475	-	-	-	-
+DUMP	instantiates	ambBoth	Session	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/AuthenticationTests.swift:33	-	-	-	-
+DUMP	instantiates	ambBoth	Session	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/AuthenticationTests.swift:60	-	-	-	-
+DUMP	instantiates	ambBoth	Session	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/AuthenticationTests.swift:88	-	-	-	-
+DUMP	instantiates	unresolved	URLCredential	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/AuthenticationTests.swift:96	-	-	-	-
+DUMP	instantiates	ambBoth	Session	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/AuthenticationTests.swift:122	-	-	-	-
+DUMP	instantiates	ambBoth	Session	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/AuthenticationTests.swift:153	-	-	-	-
+DUMP	instantiates	ambBoth	Session	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/AuthenticationTests.swift:180	-	-	-	-
+DUMP	instantiates	unresolved	URLCache	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/CacheTests.swift:72	-	-	-	-
+DUMP	instantiates	unresolved	NSTemporaryDirectory	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/CacheTests.swift:74	-	-	-	-
+DUMP	instantiates	ambBoth	Session	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/CacheTests.swift:89	-	-	-	-
+DUMP	instantiates	unresolved	DispatchGroup	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/CacheTests.swift:113	-	-	-	-
+DUMP	instantiates	ambDeclOnly	DispatchQueue	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/CacheTests.swift:114	-	-	-	-
+DUMP	instantiates	ambBoth	Endpoint	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/CacheTests.swift:144	-	-	-	-
+DUMP	instantiates	ambBoth	ResponseCacher	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/CachedResponseHandlerTests.swift:83	-	-	-	-
+DUMP	instantiates	unresolved	CachedURLResponse	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/CachedResponseHandlerTests.swift:84	-	-	-	-
+DUMP	instantiates	ambBoth	ResponseCacher	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/CachedResponseHandlerTests.swift:150	-	-	-	-
+DUMP	instantiates	unresolved	CachedURLResponse	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/CachedResponseHandlerTests.swift:151	-	-	-	-
+DUMP	instantiates	unresolved	URLCache	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/CachedResponseHandlerTests.swift:207	-	-	-	-
+DUMP	instantiates	unresolved	NSTemporaryDirectory	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/CachedResponseHandlerTests.swift:209	-	-	-	-
+DUMP	instantiates	ambBoth	Session	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/CombineTests.swift:37	-	-	-	-
+DUMP	instantiates	ambBoth	Session	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/CombineTests.swift:62	-	-	-	-
+DUMP	instantiates	ambBoth	Session	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/CombineTests.swift:85	-	-	-	-
+DUMP	instantiates	ambBoth	Session	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/CombineTests.swift:108	-	-	-	-
+DUMP	instantiates	ambBoth	Session	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/CombineTests.swift:129	-	-	-	-
+DUMP	instantiates	ambBoth	Session	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/CombineTests.swift:152	-	-	-	-
+DUMP	instantiates	ambBoth	Session	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/CombineTests.swift:179	-	-	-	-
+DUMP	instantiates	ambBoth	Session	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/CombineTests.swift:203	-	-	-	-
+DUMP	instantiates	ambBoth	Session	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/CombineTests.swift:227	-	-	-	-
+DUMP	instantiates	ambBoth	Endpoint	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/CombineTests.swift:233	-	-	-	-
+DUMP	instantiates	ambBoth	Session	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/CombineTests.swift:258	-	-	-	-
+DUMP	instantiates	ambBoth	Session	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/CombineTests.swift:288	-	-	-	-
+DUMP	instantiates	ambDeclOnly	DispatchQueue	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/CombineTests.swift:291	-	-	-	-
+DUMP	instantiates	ambBoth	Session	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/CombineTests.swift:319	-	-	-	-
+DUMP	instantiates	ambDeclOnly	DispatchQueue	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/CombineTests.swift:322	-	-	-	-
+DUMP	instantiates	ambBoth	Session	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/CombineTests.swift:350	-	-	-	-
+DUMP	instantiates	ambDeclOnly	DispatchQueue	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/CombineTests.swift:353	-	-	-	-
+DUMP	instantiates	ambBoth	Session	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/CombineTests.swift:385	-	-	-	-
+DUMP	instantiates	ambBoth	Session	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/CombineTests.swift:412	-	-	-	-
+DUMP	instantiates	ambBoth	Session	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/CombineTests.swift:440	-	-	-	-
+DUMP	instantiates	ambBoth	Session	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/CombineTests.swift:472	-	-	-	-
+DUMP	instantiates	ambBoth	Endpoint	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/CombineTests.swift:485	-	-	-	-
+DUMP	instantiates	ambBoth	Session	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/CombineTests.swift:512	-	-	-	-
+DUMP	instantiates	ambBoth	Session	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/CombineTests.swift:543	-	-	-	-
+DUMP	instantiates	ambBoth	Session	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/CombineTests.swift:570	-	-	-	-
+DUMP	instantiates	ambBoth	Session	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/CombineTests.swift:599	-	-	-	-
+DUMP	instantiates	ambBoth	Session	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/CombineTests.swift:628	-	-	-	-
+DUMP	instantiates	ambBoth	Session	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/CombineTests.swift:668	-	-	-	-
+DUMP	instantiates	ambBoth	Session	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/CombineTests.swift:694	-	-	-	-
+DUMP	instantiates	ambBoth	Session	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/CombineTests.swift:721	-	-	-	-
+DUMP	instantiates	ambBoth	Session	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/CombineTests.swift:747	-	-	-	-
+DUMP	instantiates	ambBoth	Session	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/CombineTests.swift:777	-	-	-	-
+DUMP	instantiates	ambBoth	Session	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/CombineTests.swift:813	-	-	-	-
+DUMP	instantiates	ambDeclOnly	DispatchQueue	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/CombineTests.swift:816	-	-	-	-
+DUMP	instantiates	ambBoth	Session	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/CombineTests.swift:847	-	-	-	-
+DUMP	instantiates	ambDeclOnly	DispatchQueue	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/CombineTests.swift:850	-	-	-	-
+DUMP	instantiates	ambBoth	Session	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/CombineTests.swift:881	-	-	-	-
+DUMP	instantiates	ambDeclOnly	DispatchQueue	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/CombineTests.swift:884	-	-	-	-
+DUMP	instantiates	ambBoth	Session	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/CombineTests.swift:919	-	-	-	-
+DUMP	instantiates	ambBoth	Session	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/CombineTests.swift:945	-	-	-	-
+DUMP	instantiates	ambBoth	Session	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/CombineTests.swift:972	-	-	-	-
+DUMP	instantiates	ambBoth	Session	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/CombineTests.swift:1004	-	-	-	-
+DUMP	instantiates	ambBoth	Session	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/CombineTests.swift:1039	-	-	-	-
+DUMP	instantiates	ambBoth	Session	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/CombineTests.swift:1064	-	-	-	-
+DUMP	instantiates	ambBoth	Session	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/CombineTests.swift:1085	-	-	-	-
+DUMP	instantiates	ambBoth	Session	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/CombineTests.swift:1108	-	-	-	-
+DUMP	instantiates	ambBoth	Session	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/CombineTests.swift:1131	-	-	-	-
+DUMP	instantiates	ambBoth	Session	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/CombineTests.swift:1154	-	-	-	-
+DUMP	instantiates	ambBoth	Session	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/CombineTests.swift:1177	-	-	-	-
+DUMP	instantiates	ambBoth	Session	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/CombineTests.swift:1204	-	-	-	-
+DUMP	instantiates	ambBoth	Session	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/CombineTests.swift:1228	-	-	-	-
+DUMP	instantiates	ambBoth	Session	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/CombineTests.swift:1264	-	-	-	-
+DUMP	instantiates	ambBoth	Session	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/CombineTests.swift:1289	-	-	-	-
+DUMP	instantiates	ambDeclOnly	DispatchQueue	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/CombineTests.swift:1292	-	-	-	-
+DUMP	instantiates	ambBoth	Session	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/CombineTests.swift:1320	-	-	-	-
+DUMP	instantiates	ambDeclOnly	DispatchQueue	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/CombineTests.swift:1323	-	-	-	-
+DUMP	instantiates	ambBoth	Session	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/CombineTests.swift:1351	-	-	-	-
+DUMP	instantiates	ambDeclOnly	DispatchQueue	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/CombineTests.swift:1354	-	-	-	-
+DUMP	instantiates	ambBoth	Session	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/CombineTests.swift:1386	-	-	-	-
+DUMP	instantiates	ambBoth	Session	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/CombineTests.swift:1413	-	-	-	-
+DUMP	instantiates	ambBoth	Session	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/CombineTests.swift:1441	-	-	-	-
+DUMP	instantiates	ambBoth	Session	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/CombineTests.swift:1473	-	-	-	-
+DUMP	instantiates	ambBoth	Endpoint	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/CombineTests.swift:1486	-	-	-	-
+DUMP	instantiates	ambBoth	Session	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/ConcurrencyTests.swift:34	-	-	-	-
+DUMP	instantiates	ambBoth	Session	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/ConcurrencyTests.swift:48	-	-	-	-
+DUMP	instantiates	unresolved	Task	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/ConcurrencyTests.swift:53	-	-	-	-
+DUMP	instantiates	ambBoth	Session	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/ConcurrencyTests.swift:77	-	-	-	-
+DUMP	instantiates	ambBoth	Session	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/ConcurrencyTests.swift:90	-	-	-	-
+DUMP	instantiates	ambBoth	Session	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/ConcurrencyTests.swift:101	-	-	-	-
+DUMP	instantiates	ambBoth	Session	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/ConcurrencyTests.swift:112	-	-	-	-
+DUMP	instantiates	ambBoth	Session	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/ConcurrencyTests.swift:123	-	-	-	-
+DUMP	instantiates	ambBoth	Session	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/ConcurrencyTests.swift:134	-	-	-	-
+DUMP	instantiates	ambBoth	Session	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/ConcurrencyTests.swift:145	-	-	-	-
+DUMP	instantiates	ambBoth	Session	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/ConcurrencyTests.swift:160	-	-	-	-
+DUMP	instantiates	ambBoth	Session	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/ConcurrencyTests.swift:175	-	-	-	-
+DUMP	instantiates	unresolved	Task	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/ConcurrencyTests.swift:179	-	-	-	-
+DUMP	instantiates	ambBoth	Session	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/ConcurrencyTests.swift:194	-	-	-	-
+DUMP	instantiates	unresolved	Task	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/ConcurrencyTests.swift:198	-	-	-	-
+DUMP	instantiates	ambBoth	Session	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/ConcurrencyTests.swift:213	-	-	-	-
+DUMP	instantiates	unresolved	Task	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/ConcurrencyTests.swift:217	-	-	-	-
+DUMP	instantiates	ambBoth	Session	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/ConcurrencyTests.swift:238	-	-	-	-
+DUMP	instantiates	unresolved	Task	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/ConcurrencyTests.swift:242	-	-	-	-
+DUMP	instantiates	ambBoth	Session	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/ConcurrencyTests.swift:266	-	-	-	-
+DUMP	instantiates	ambBoth	Session	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/ConcurrencyTests.swift:279	-	-	-	-
+DUMP	instantiates	ambBoth	Session	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/ConcurrencyTests.swift:290	-	-	-	-
+DUMP	instantiates	ambBoth	Session	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/ConcurrencyTests.swift:301	-	-	-	-
+DUMP	instantiates	ambBoth	Session	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/ConcurrencyTests.swift:312	-	-	-	-
+DUMP	instantiates	ambBoth	Session	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/ConcurrencyTests.swift:323	-	-	-	-
+DUMP	instantiates	ambBoth	Session	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/ConcurrencyTests.swift:334	-	-	-	-
+DUMP	instantiates	ambBoth	Session	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/ConcurrencyTests.swift:345	-	-	-	-
+DUMP	instantiates	ambBoth	Session	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/ConcurrencyTests.swift:360	-	-	-	-
+DUMP	instantiates	ambBoth	Session	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/ConcurrencyTests.swift:374	-	-	-	-
+DUMP	instantiates	unresolved	Task	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/ConcurrencyTests.swift:378	-	-	-	-
+DUMP	instantiates	ambBoth	Session	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/ConcurrencyTests.swift:393	-	-	-	-
+DUMP	instantiates	unresolved	Task	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/ConcurrencyTests.swift:397	-	-	-	-
+DUMP	instantiates	ambBoth	Session	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/ConcurrencyTests.swift:412	-	-	-	-
+DUMP	instantiates	unresolved	Task	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/ConcurrencyTests.swift:416	-	-	-	-
+DUMP	instantiates	ambBoth	Session	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/ConcurrencyTests.swift:437	-	-	-	-
+DUMP	instantiates	unresolved	Task	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/ConcurrencyTests.swift:441	-	-	-	-
+DUMP	instantiates	ambBoth	Session	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/ConcurrencyTests.swift:465	-	-	-	-
+DUMP	instantiates	ambBoth	Session	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/ConcurrencyTests.swift:482	-	-	-	-
+DUMP	instantiates	ambBoth	Session	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/ConcurrencyTests.swift:508	-	-	-	-
+DUMP	instantiates	ambBoth	Session	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/ConcurrencyTests.swift:535	-	-	-	-
+DUMP	instantiates	ambBoth	Session	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/ConcurrencyTests.swift:570	-	-	-	-
+DUMP	instantiates	ambBoth	Session	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/ConcurrencyTests.swift:586	-	-	-	-
+DUMP	instantiates	ambBoth	Session	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/ConcurrencyTests.swift:603	-	-	-	-
+DUMP	instantiates	ambBoth	Session	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/ConcurrencyTests.swift:625	-	-	-	-
+DUMP	instantiates	ambBoth	Session	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/ConcurrencyTests.swift:647	-	-	-	-
+DUMP	instantiates	ambBoth	Session	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/ConcurrencyTests.swift:671	-	-	-	-
+DUMP	instantiates	ambBoth	Session	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/ConcurrencyTests.swift:707	-	-	-	-
+DUMP	instantiates	unresolved	CFWriteStreamSetDispatchQueue	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/ConcurrencyTests.swift:723	-	-	-	-
+DUMP	instantiates	ambBoth	Session	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/ConcurrencyTests.swift:800	-	-	-	-
+DUMP	instantiates	ambBoth	Session	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/ConcurrencyTests.swift:816	-	-	-	-
+DUMP	instantiates	ambBoth	Session	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/ConcurrencyTests.swift:831	-	-	-	-
+DUMP	instantiates	ambBoth	Session	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/DataStreamTests.swift:32	-	-	-	-
+DUMP	instantiates	ambBoth	Session	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/DataStreamTests.swift:78	-	-	-	-
+DUMP	instantiates	ambDeclOnly	DispatchQueue	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/DataStreamTests.swift:83	-	-	-	-
+DUMP	instantiates	ambBoth	Session	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/DataStreamTests.swift:124	-	-	-	-
+DUMP	instantiates	ambBoth	Session	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/DataStreamTests.swift:178	-	-	-	-
+DUMP	instantiates	ambBoth	Session	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/DataStreamTests.swift:230	-	-	-	-
+DUMP	instantiates	ambBoth	Session	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/DataStreamTests.swift:276	-	-	-	-
+DUMP	instantiates	ambBoth	Session	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/DataStreamTests.swift:349	-	-	-	-
+DUMP	instantiates	ambBoth	Session	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/DataStreamTests.swift:426	-	-	-	-
+DUMP	instantiates	unresolved	XMLParser	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/DataStreamTests.swift:443	-	-	-	-
+DUMP	instantiates	ambBoth	Session	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/DataStreamTests.swift:453	-	-	-	-
+DUMP	instantiates	ambBoth	Session	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/DataStreamTests.swift:484	-	-	-	-
+DUMP	instantiates	ambBoth	Session	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/DataStreamTests.swift:512	-	-	-	-
+DUMP	instantiates	ambBoth	Session	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/DataStreamTests.swift:545	-	-	-	-
+DUMP	instantiates	ambBoth	Session	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/DataStreamTests.swift:576	-	-	-	-
+DUMP	instantiates	ambBoth	Session	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/DataStreamTests.swift:606	-	-	-	-
+DUMP	instantiates	ambBoth	Session	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/DataStreamTests.swift:653	-	-	-	-
+DUMP	instantiates	ambBoth	Session	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/DataStreamTests.swift:697	-	-	-	-
+DUMP	instantiates	ambBoth	Session	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/DataStreamTests.swift:735	-	-	-	-
+DUMP	instantiates	ambDeclOnly	DispatchQueue	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/DataStreamTests.swift:738	-	-	-	-
+DUMP	instantiates	ambBoth	Session	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/DataStreamTests.swift:769	-	-	-	-
+DUMP	instantiates	ambBoth	Session	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/DataStreamTests.swift:811	-	-	-	-
+DUMP	instantiates	ambDeclOnly	DispatchQueue	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/DataStreamTests.swift:815	-	-	-	-
+DUMP	instantiates	ambBoth	Session	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/DataStreamTests.swift:849	-	-	-	-
+DUMP	instantiates	ambBoth	Session	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/DataStreamTests.swift:896	-	-	-	-
+DUMP	instantiates	ambBoth	Session	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/DataStreamTests.swift:942	-	-	-	-
+DUMP	instantiates	ambBoth	Session	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/DataStreamTests.swift:981	-	-	-	-
+DUMP	instantiates	ambBoth	Redirector	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/DataStreamTests.swift:988	-	-	-	-
+DUMP	instantiates	ambBoth	Session	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/DataStreamTests.swift:1029	-	-	-	-
+DUMP	instantiates	ambBoth	ResponseCacher	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/DataStreamTests.swift:1036	-	-	-	-
+DUMP	instantiates	ambDeclOnly	DispatchQueue	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/DataStreamTests.swift:1080	-	-	-	-
+DUMP	instantiates	ambBoth	Session	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/DataStreamTests.swift:1083	-	-	-	-
+DUMP	instantiates	ambDeclOnly	DispatchQueue	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/DataStreamTests.swift:1164	-	-	-	-
+DUMP	instantiates	ambBoth	Session	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/DataStreamTests.swift:1166	-	-	-	-
+DUMP	instantiates	ambBoth	Session	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/DataStreamTests.swift:1238	-	-	-	-
+DUMP	instantiates	ambBoth	Session	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/DataStreamTests.swift:1325	-	-	-	-
+DUMP	instantiates	ambBoth	Session	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/DownloadTests.swift:33	-	-	-	-
+DUMP	instantiates	ambBoth	Session	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/DownloadTests.swift:54	-	-	-	-
+DUMP	instantiates	ambBoth	Session	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/DownloadTests.swift:85	-	-	-	-
+DUMP	instantiates	ambBoth	Session	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/DownloadTests.swift:125	-	-	-	-
+DUMP	instantiates	ambBoth	Session	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/DownloadTests.swift:152	-	-	-	-
+DUMP	instantiates	ambBoth	Session	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/DownloadTests.swift:179	-	-	-	-
+DUMP	instantiates	ambBoth	Session	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/DownloadTests.swift:224	-	-	-	-
+DUMP	instantiates	ambBoth	Session	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/DownloadTests.swift:262	-	-	-	-
+DUMP	instantiates	ambBoth	Session	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/DownloadTests.swift:299	-	-	-	-
+DUMP	instantiates	ambBoth	Session	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/DownloadTests.swift:326	-	-	-	-
+DUMP	instantiates	ambBoth	Session	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/DownloadTests.swift:352	-	-	-	-
+DUMP	instantiates	ambBoth	Session	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/DownloadTests.swift:385	-	-	-	-
+DUMP	instantiates	ambBoth	Session	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/DownloadTests.swift:422	-	-	-	-
+DUMP	instantiates	ambBoth	Session	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/DownloadTests.swift:477	-	-	-	-
+DUMP	instantiates	ambBoth	Session	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/DownloadTests.swift:530	-	-	-	-
+DUMP	instantiates	ambBoth	Session	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/DownloadTests.swift:565	-	-	-	-
+DUMP	instantiates	ambBoth	Session	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/DownloadTests.swift:597	-	-	-	-
+DUMP	instantiates	ambBoth	Session	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/DownloadTests.swift:635	-	-	-	-
+DUMP	instantiates	ambBoth	Session	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/DownloadTests.swift:674	-	-	-	-
+DUMP	instantiates	ambBoth	Session	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/DownloadTests.swift:736	-	-	-	-
+DUMP	instantiates	ambBoth	Session	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/DownloadTests.swift:780	-	-	-	-
+DUMP	instantiates	ambBoth	Session	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/DownloadTests.swift:809	-	-	-	-
+DUMP	instantiates	ambBoth	Session	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/DownloadTests.swift:840	-	-	-	-
+DUMP	instantiates	ambBoth	Session	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/DownloadTests.swift:869	-	-	-	-
+DUMP	instantiates	ambBoth	Session	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/DownloadTests.swift:904	-	-	-	-
+DUMP	instantiates	ambBoth	Session	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/DownloadTests.swift:933	-	-	-	-
+DUMP	instantiates	ambBoth	Session	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/DownloadTests.swift:966	-	-	-	-
+DUMP	instantiates	ambBoth	Session	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/DownloadTests.swift:995	-	-	-	-
+DUMP	instantiates	ambBoth	Session	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/DownloadTests.swift:1021	-	-	-	-
+DUMP	instantiates	ambBoth	Session	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/DownloadTests.swift:1055	-	-	-	-
+DUMP	instantiates	unresolved	NSTemporaryDirectory	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/FileManager+AlamofireTests.swift:31	-	-	-	-
+DUMP	instantiates	ambDeclOnly	URL	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/FileManager+AlamofireTests.swift:35	-	-	-	-
+DUMP	instantiates	ambBoth	HTTPHeaders	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/HTTPHeadersTests.swift:32	-	-	-	-
+DUMP	instantiates	ambBoth	HTTPHeader	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/HTTPHeadersTests.swift:33	-	-	-	-
+DUMP	instantiates	ambBoth	HTTPHeader	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/HTTPHeadersTests.swift:56	-	-	-	-
+DUMP	instantiates	ambBoth	HTTPHeaders	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/HTTPHeadersTests.swift:59	-	-	-	-
+DUMP	instantiates	ambDeclOnly	DispatchQueue	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/InspectorEventMonitor.swift:48	-	-	-	-
+DUMP	instantiates	ambBoth	Session	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/InternalRequestTests.swift:32	-	-	-	-
+DUMP	instantiates	unresolved	FileHandle	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/LeaksTests.swift:40	-	-	-	-
+DUMP	instantiates	unresolved	Process	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/LeaksTests.swift:44	-	-	-	-
+DUMP	instantiates	unresolved	FileHandle	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/LeaksTests.swift:76	-	-	-	-
+DUMP	instantiates	unresolved	Process	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/LeaksTests.swift:80	-	-	-	-
+DUMP	instantiates	ambBoth	MultipartFormData	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/MultipartFormDataTests.swift:60	-	-	-	-
+DUMP	instantiates	ambBoth	MultipartFormData	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/MultipartFormDataTests.swift:72	-	-	-	-
+DUMP	instantiates	ambBoth	MultipartFormData	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/MultipartFormDataTests.swift:93	-	-	-	-
+DUMP	instantiates	ambBoth	MultipartFormData	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/MultipartFormDataTests.swift:127	-	-	-	-
+DUMP	instantiates	ambBoth	MultipartFormData	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/MultipartFormDataTests.swift:174	-	-	-	-
+DUMP	instantiates	ambBoth	MultipartFormData	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/MultipartFormDataTests.swift:209	-	-	-	-
+DUMP	instantiates	ambBoth	MultipartFormData	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/MultipartFormDataTests.swift:253	-	-	-	-
+DUMP	instantiates	unresolved	InputStream	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/MultipartFormDataTests.swift:257	-	-	-	-
+DUMP	instantiates	ambBoth	MultipartFormData	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/MultipartFormDataTests.swift:295	-	-	-	-
+DUMP	instantiates	unresolved	InputStream	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/MultipartFormDataTests.swift:299	-	-	-	-
+DUMP	instantiates	ambBoth	MultipartFormData	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/MultipartFormDataTests.swift:352	-	-	-	-
+DUMP	instantiates	unresolved	InputStream	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/MultipartFormDataTests.swift:360	-	-	-	-
+DUMP	instantiates	ambBoth	MultipartFormData	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/MultipartFormDataTests.swift:418	-	-	-	-
+DUMP	instantiates	ambBoth	MultipartFormData	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/MultipartFormDataTests.swift:453	-	-	-	-
+DUMP	instantiates	ambBoth	MultipartFormData	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/MultipartFormDataTests.swift:501	-	-	-	-
+DUMP	instantiates	ambBoth	MultipartFormData	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/MultipartFormDataTests.swift:539	-	-	-	-
+DUMP	instantiates	ambBoth	MultipartFormData	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/MultipartFormDataTests.swift:586	-	-	-	-
+DUMP	instantiates	unresolved	InputStream	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/MultipartFormDataTests.swift:594	-	-	-	-
+DUMP	instantiates	ambBoth	MultipartFormData	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/MultipartFormDataTests.swift:633	-	-	-	-
+DUMP	instantiates	unresolved	InputStream	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/MultipartFormDataTests.swift:637	-	-	-	-
+DUMP	instantiates	ambBoth	MultipartFormData	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/MultipartFormDataTests.swift:678	-	-	-	-
+DUMP	instantiates	unresolved	InputStream	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/MultipartFormDataTests.swift:682	-	-	-	-
+DUMP	instantiates	ambBoth	MultipartFormData	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/MultipartFormDataTests.swift:738	-	-	-	-
+DUMP	instantiates	unresolved	InputStream	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/MultipartFormDataTests.swift:746	-	-	-	-
+DUMP	instantiates	unresolved	NSURL	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/MultipartFormDataTests.swift:803	-	-	-	-
+DUMP	instantiates	ambBoth	MultipartFormData	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/MultipartFormDataTests.swift:804	-	-	-	-
+DUMP	instantiates	ambDeclOnly	URL	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/MultipartFormDataTests.swift:825	-	-	-	-
+DUMP	instantiates	ambBoth	MultipartFormData	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/MultipartFormDataTests.swift:826	-	-	-	-
+DUMP	instantiates	unresolved	NSTemporaryDirectory	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/MultipartFormDataTests.swift:846	-	-	-	-
+DUMP	instantiates	ambDeclOnly	URL	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/MultipartFormDataTests.swift:847	-	-	-	-
+DUMP	instantiates	ambBoth	MultipartFormData	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/MultipartFormDataTests.swift:848	-	-	-	-
+DUMP	instantiates	ambDeclOnly	URL	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/MultipartFormDataTests.swift:869	-	-	-	-
+DUMP	instantiates	unresolved	NSTemporaryDirectory	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/MultipartFormDataTests.swift:869	-	-	-	-
+DUMP	instantiates	ambBoth	MultipartFormData	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/MultipartFormDataTests.swift:870	-	-	-	-
+DUMP	instantiates	ambBoth	MultipartFormData	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/MultipartFormDataTests.swift:900	-	-	-	-
+DUMP	instantiates	ambDeclOnly	URL	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/MultipartFormDataTests.swift:921	-	-	-	-
+DUMP	instantiates	ambBoth	MultipartFormData	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/MultipartFormDataTests.swift:923	-	-	-	-
+DUMP	instantiates	ambBoth	MultipartFormData	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/MultipartFormDataTests.swift:943	-	-	-	-
+DUMP	instantiates	ambDeclOnly	DispatchQueue	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/NSLoggingEventMonitor.swift:29	-	-	-	-
+DUMP	instantiates	unresolved	NSLog	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/NSLoggingEventMonitor.swift:34	-	-	-	-
+DUMP	instantiates	unresolved	NSLog	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/NSLoggingEventMonitor.swift:38	-	-	-	-
+DUMP	instantiates	unresolved	NSLog	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/NSLoggingEventMonitor.swift:46	-	-	-	-
+DUMP	instantiates	unresolved	NSLog	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/NSLoggingEventMonitor.swift:50	-	-	-	-
+DUMP	instantiates	unresolved	NSLog	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/NSLoggingEventMonitor.swift:57	-	-	-	-
+DUMP	instantiates	unresolved	NSLog	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/NSLoggingEventMonitor.swift:61	-	-	-	-
+DUMP	instantiates	unresolved	NSLog	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/NSLoggingEventMonitor.swift:65	-	-	-	-
+DUMP	instantiates	unresolved	NSLog	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/NSLoggingEventMonitor.swift:69	-	-	-	-
+DUMP	instantiates	unresolved	NSLog	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/NSLoggingEventMonitor.swift:73	-	-	-	-
+DUMP	instantiates	unresolved	NSLog	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/NSLoggingEventMonitor.swift:79	-	-	-	-
+DUMP	instantiates	unresolved	NSLog	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/NSLoggingEventMonitor.swift:86	-	-	-	-
+DUMP	instantiates	unresolved	NSLog	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/NSLoggingEventMonitor.swift:94	-	-	-	-
+DUMP	instantiates	unresolved	NSLog	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/NSLoggingEventMonitor.swift:100	-	-	-	-
+DUMP	instantiates	unresolved	NSLog	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/NSLoggingEventMonitor.swift:104	-	-	-	-
+DUMP	instantiates	unresolved	NSLog	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/NSLoggingEventMonitor.swift:108	-	-	-	-
+DUMP	instantiates	unresolved	NSLog	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/NSLoggingEventMonitor.swift:112	-	-	-	-
+DUMP	instantiates	unresolved	NSLog	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/NSLoggingEventMonitor.swift:116	-	-	-	-
+DUMP	instantiates	unresolved	NSLog	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/NSLoggingEventMonitor.swift:120	-	-	-	-
+DUMP	instantiates	unresolved	NSLog	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/NSLoggingEventMonitor.swift:124	-	-	-	-
+DUMP	instantiates	unresolved	NSLog	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/NSLoggingEventMonitor.swift:128	-	-	-	-
+DUMP	instantiates	unresolved	NSLog	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/NSLoggingEventMonitor.swift:132	-	-	-	-
+DUMP	instantiates	unresolved	NSLog	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/NSLoggingEventMonitor.swift:136	-	-	-	-
+DUMP	instantiates	unresolved	NSLog	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/NSLoggingEventMonitor.swift:140	-	-	-	-
+DUMP	instantiates	unresolved	NSLog	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/NSLoggingEventMonitor.swift:144	-	-	-	-
+DUMP	instantiates	unresolved	NSLog	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/NSLoggingEventMonitor.swift:148	-	-	-	-
+DUMP	instantiates	unresolved	NSLog	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/NSLoggingEventMonitor.swift:152	-	-	-	-
+DUMP	instantiates	unresolved	NSLog	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/NSLoggingEventMonitor.swift:156	-	-	-	-
+DUMP	instantiates	unresolved	NSLog	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/NSLoggingEventMonitor.swift:160	-	-	-	-
+DUMP	instantiates	unresolved	NSLog	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/NSLoggingEventMonitor.swift:164	-	-	-	-
+DUMP	instantiates	unresolved	NSLog	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/NSLoggingEventMonitor.swift:168	-	-	-	-
+DUMP	instantiates	unresolved	NSLog	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/NSLoggingEventMonitor.swift:172	-	-	-	-
+DUMP	instantiates	unresolved	NSLog	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/NSLoggingEventMonitor.swift:176	-	-	-	-
+DUMP	instantiates	unresolved	NSLog	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/NSLoggingEventMonitor.swift:180	-	-	-	-
+DUMP	instantiates	unresolved	NSLog	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/NSLoggingEventMonitor.swift:184	-	-	-	-
+DUMP	instantiates	unresolved	NSLog	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/NSLoggingEventMonitor.swift:188	-	-	-	-
+DUMP	instantiates	unresolved	NSLog	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/NSLoggingEventMonitor.swift:192	-	-	-	-
+DUMP	instantiates	unresolved	NSLog	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/NSLoggingEventMonitor.swift:196	-	-	-	-
+DUMP	instantiates	unresolved	NSLog	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/NSLoggingEventMonitor.swift:200	-	-	-	-
+DUMP	instantiates	unresolved	NSLog	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/NSLoggingEventMonitor.swift:204	-	-	-	-
+DUMP	instantiates	unresolved	NSLog	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/NSLoggingEventMonitor.swift:208	-	-	-	-
+DUMP	instantiates	unresolved	NSLog	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/NSLoggingEventMonitor.swift:212	-	-	-	-
+DUMP	instantiates	unresolved	NSLog	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/NSLoggingEventMonitor.swift:216	-	-	-	-
+DUMP	instantiates	unresolved	NSLog	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/NSLoggingEventMonitor.swift:220	-	-	-	-
+DUMP	instantiates	unresolved	NSLog	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/NSLoggingEventMonitor.swift:224	-	-	-	-
+DUMP	instantiates	ambBoth	Session	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/OfflineRetrierTests.swift:11	-	-	-	-
+DUMP	instantiates	ambBoth	Protected	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/OfflineRetrierTests.swift:12	-	-	-	-
+DUMP	instantiates	ambBoth	PathMonitor	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/OfflineRetrierTests.swift:13	-	-	-	-
+DUMP	instantiates	ambBoth	Session	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/OfflineRetrierTests.swift:38	-	-	-	-
+DUMP	instantiates	ambBoth	Protected	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/OfflineRetrierTests.swift:39	-	-	-	-
+DUMP	instantiates	ambBoth	PathMonitor	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/OfflineRetrierTests.swift:40	-	-	-	-
+DUMP	instantiates	ambBoth	Session	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/OfflineRetrierTests.swift:65	-	-	-	-
+DUMP	instantiates	ambBoth	Protected	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/OfflineRetrierTests.swift:66	-	-	-	-
+DUMP	instantiates	ambBoth	PathMonitor	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/OfflineRetrierTests.swift:68	-	-	-	-
+DUMP	instantiates	unresolved	DispatchWorkItem	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/OfflineRetrierTests.swift:69	-	-	-	-
+DUMP	instantiates	ambBoth	Protected	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/OfflineRetrierTests.swift:95	-	-	-	-
+DUMP	instantiates	ambBoth	PathMonitor	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/OfflineRetrierTests.swift:97	-	-	-	-
+DUMP	instantiates	unresolved	DispatchWorkItem	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/OfflineRetrierTests.swift:98	-	-	-	-
+DUMP	instantiates	ambBoth	Session	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/OfflineRetrierTests.swift:109	-	-	-	-
+DUMP	instantiates	ambBoth	Protected	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/OfflineRetrierTests.swift:128	-	-	-	-
+DUMP	instantiates	ambBoth	PathMonitor	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/OfflineRetrierTests.swift:130	-	-	-	-
+DUMP	instantiates	unresolved	DispatchWorkItem	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/OfflineRetrierTests.swift:131	-	-	-	-
+DUMP	instantiates	ambBoth	Session	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/OfflineRetrierTests.swift:142	-	-	-	-
+DUMP	instantiates	ambBoth	Protected	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/OfflineRetrierTests.swift:173	-	-	-	-
+DUMP	instantiates	ambBoth	PathMonitor	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/OfflineRetrierTests.swift:175	-	-	-	-
+DUMP	instantiates	unresolved	DispatchWorkItem	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/OfflineRetrierTests.swift:176	-	-	-	-
+DUMP	instantiates	ambBoth	Session	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/OfflineRetrierTests.swift:187	-	-	-	-
+DUMP	instantiates	ambBoth	Protected	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/OfflineRetrierTests.swift:206	-	-	-	-
+DUMP	instantiates	ambBoth	PathMonitor	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/OfflineRetrierTests.swift:208	-	-	-	-
+DUMP	instantiates	ambBoth	Endpoint	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/ParameterEncoderTests.swift:32	-	-	-	-
+DUMP	instantiates	ambBoth	Endpoint	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/ParameterEncoderTests.swift:45	-	-	-	-
+DUMP	instantiates	unresolved	JSONEncoder	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/ParameterEncoderTests.swift:58	-	-	-	-
+DUMP	instantiates	ambBoth	Endpoint	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/ParameterEncoderTests.swift:61	-	-	-	-
+DUMP	instantiates	ambBoth	Endpoint	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/ParameterEncoderTests.swift:78	-	-	-	-
+DUMP	instantiates	ambBoth	Endpoint	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/ParameterEncoderTests.swift:93	-	-	-	-
+DUMP	instantiates	ambBoth	Endpoint	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/ParameterEncoderTests.swift:113	-	-	-	-
+DUMP	instantiates	ambBoth	Endpoint	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/ParameterEncoderTests.swift:130	-	-	-	-
+DUMP	instantiates	ambBoth	Endpoint	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/ParameterEncoderTests.swift:143	-	-	-	-
+DUMP	instantiates	ambBoth	Endpoint	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/ParameterEncoderTests.swift:158	-	-	-	-
+DUMP	instantiates	ambBoth	Endpoint	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/ParameterEncoderTests.swift:171	-	-	-	-
+DUMP	instantiates	ambBoth	Endpoint	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/ParameterEncoderTests.swift:184	-	-	-	-
+DUMP	instantiates	unresolved	DateFormatter	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/ParameterEncoderTests.swift:730	-	-	-	-
+DUMP	instantiates	unresolved	TimeZone	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/ParameterEncoderTests.swift:732	-	-	-	-
+DUMP	instantiates	unresolved	Calendar	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/ParameterEncoderTests.swift:733	-	-	-	-
+DUMP	instantiates	ambBoth	Endpoint	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/ParameterEncodingTests.swift:30	-	-	-	-
+DUMP	instantiates	ambDeclOnly	URL	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/ParameterEncodingTests.swift:439	-	-	-	-
+DUMP	instantiates	ambDeclOnly	URLRequest	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/ParameterEncodingTests.swift:443	-	-	-	-
+DUMP	instantiates	ambDeclOnly	URL	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/ParameterEncodingTests.swift:451	-	-	-	-
+DUMP	instantiates	ambDeclOnly	URLRequest	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/ParameterEncodingTests.swift:455	-	-	-	-
+DUMP	instantiates	ambDeclOnly	URL	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/ParameterEncodingTests.swift:464	-	-	-	-
+DUMP	instantiates	ambDeclOnly	URLRequest	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/ParameterEncodingTests.swift:468	-	-	-	-
+DUMP	instantiates	ambBoth	Endpoint	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/ParameterEncodingTests.swift:590	-	-	-	-
+DUMP	instantiates	ambBoth	Result	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/ParameterEncodingTests.swift:608	-	-	-	-
+DUMP	instantiates	ambBoth	Result	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/ParameterEncodingTests.swift:620	-	-	-	-
+DUMP	instantiates	ambBoth	Protected	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/ProtectedTests.swift:62	-	-	-	-
+DUMP	instantiates	ambBoth	Protected	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/ProtectedTests.swift:109	-	-	-	-
+DUMP	instantiates	ambDeclOnly	DispatchQueue	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/ProtectedTests.swift:155	-	-	-	-
+DUMP	instantiates	ambDeclOnly	DispatchQueue	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/ProtectedTests.swift:211	-	-	-	-
+DUMP	instantiates	ambBoth	Session	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/RedirectHandlerTests.swift:40	-	-	-	-
+DUMP	instantiates	ambBoth	Session	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/RedirectHandlerTests.swift:66	-	-	-	-
+DUMP	instantiates	ambBoth	Session	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/RedirectHandlerTests.swift:92	-	-	-	-
+DUMP	instantiates	ambBoth	Redirector	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/RedirectHandlerTests.swift:99	-	-	-	-
+DUMP	instantiates	ambBoth	Session	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/RedirectHandlerTests.swift:123	-	-	-	-
+DUMP	instantiates	ambBoth	Session	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/RedirectHandlerTests.swift:149	-	-	-	-
+DUMP	instantiates	ambBoth	Redirector	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/RedirectHandlerTests.swift:177	-	-	-	-
+DUMP	instantiates	ambBoth	Session	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/RedirectHandlerTests.swift:178	-	-	-	-
+DUMP	instantiates	ambBoth	Session	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/RedirectHandlerTests.swift:206	-	-	-	-
+DUMP	instantiates	ambBoth	Endpoint	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/RequestInterceptorTests.swift:89	-	-	-	-
+DUMP	instantiates	ambBoth	Session	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/RequestInterceptorTests.swift:90	-	-	-	-
+DUMP	instantiates	ambBoth	Endpoint	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/RequestInterceptorTests.swift:111	-	-	-	-
+DUMP	instantiates	ambBoth	Session	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/RequestInterceptorTests.swift:112	-	-	-	-
+DUMP	instantiates	unresolved	ObjectIdentifier	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/RequestInterceptorTests.swift:130	-	-	-	-
+DUMP	instantiates	ambBoth	Session	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/RequestInterceptorTests.swift:136	-	-	-	-
+DUMP	instantiates	ambBoth	Endpoint	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/RequestInterceptorTests.swift:153	-	-	-	-
+DUMP	instantiates	ambBoth	Session	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/RequestInterceptorTests.swift:154	-	-	-	-
+DUMP	instantiates	ambBoth	Session	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/RequestInterceptorTests.swift:182	-	-	-	-
+DUMP	instantiates	ambBoth	Endpoint	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/RequestInterceptorTests.swift:200	-	-	-	-
+DUMP	instantiates	ambBoth	Session	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/RequestInterceptorTests.swift:201	-	-	-	-
+DUMP	instantiates	ambBoth	Session	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/RequestInterceptorTests.swift:217	-	-	-	-
+DUMP	instantiates	ambBoth	Endpoint	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/RequestInterceptorTests.swift:303	-	-	-	-
+DUMP	instantiates	ambBoth	Session	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/RequestInterceptorTests.swift:304	-	-	-	-
+DUMP	instantiates	ambBoth	Endpoint	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/RequestInterceptorTests.swift:320	-	-	-	-
+DUMP	instantiates	ambBoth	Session	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/RequestInterceptorTests.swift:321	-	-	-	-
+DUMP	instantiates	ambBoth	Endpoint	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/RequestInterceptorTests.swift:339	-	-	-	-
+DUMP	instantiates	ambBoth	Session	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/RequestInterceptorTests.swift:340	-	-	-	-
+DUMP	instantiates	ambBoth	Endpoint	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/RequestInterceptorTests.swift:359	-	-	-	-
+DUMP	instantiates	ambBoth	Session	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/RequestInterceptorTests.swift:360	-	-	-	-
+DUMP	instantiates	ambBoth	Endpoint	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/RequestInterceptorTests.swift:380	-	-	-	-
+DUMP	instantiates	ambBoth	Session	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/RequestInterceptorTests.swift:381	-	-	-	-
+DUMP	instantiates	ambBoth	Session	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/RequestInterceptorTests.swift:405	-	-	-	-
+DUMP	instantiates	ambBoth	Session	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/RequestInterceptorTests.swift:422	-	-	-	-
+DUMP	instantiates	ambBoth	Session	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/RequestInterceptorTests.swift:440	-	-	-	-
+DUMP	instantiates	ambBoth	Session	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/RequestInterceptorTests.swift:459	-	-	-	-
+DUMP	instantiates	ambBoth	Session	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/RequestInterceptorTests.swift:482	-	-	-	-
+DUMP	instantiates	ambBoth	Session	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/RequestInterceptorTests.swift:504	-	-	-	-
+DUMP	instantiates	ambBoth	Session	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/RequestInterceptorTests.swift:527	-	-	-	-
+DUMP	instantiates	ambBoth	Session	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/RequestInterceptorTests.swift:555	-	-	-	-
+DUMP	instantiates	ambBoth	Protected	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/RequestInterceptorTests.swift:671	-	-	-	-
+DUMP	instantiates	unresolved	ObjectIdentifier	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/RequestInterceptorTests.swift:675	-	-	-	-
+DUMP	instantiates	unresolved	ObjectIdentifier	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/RequestInterceptorTests.swift:689	-	-	-	-
+DUMP	instantiates	ambBoth	Protected	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/RequestInterceptorTests.swift:720	-	-	-	-
+DUMP	instantiates	ambBoth	Endpoint	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/RequestInterceptorTests.swift:726	-	-	-	-
+DUMP	instantiates	ambBoth	Session	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/RequestModifierTests.swift:34	-	-	-	-
+DUMP	instantiates	ambBoth	Session	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/RequestModifierTests.swift:53	-	-	-	-
+DUMP	instantiates	ambBoth	Session	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/RequestModifierTests.swift:75	-	-	-	-
+DUMP	instantiates	ambBoth	Session	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/RequestModifierTests.swift:99	-	-	-	-
+DUMP	instantiates	ambBoth	Session	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/RequestModifierTests.swift:121	-	-	-	-
+DUMP	instantiates	ambBoth	Session	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/RequestModifierTests.swift:141	-	-	-	-
+DUMP	instantiates	ambBoth	Session	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/RequestModifierTests.swift:163	-	-	-	-
+DUMP	instantiates	ambBoth	Session	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/RequestModifierTests.swift:187	-	-	-	-
+DUMP	instantiates	ambBoth	Session	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/RequestTests.swift:34	-	-	-	-
+DUMP	instantiates	ambBoth	Session	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/RequestTests.swift:58	-	-	-	-
+DUMP	instantiates	ambBoth	Session	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/RequestTests.swift:89	-	-	-	-
+DUMP	instantiates	ambBoth	Session	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/RequestTests.swift:121	-	-	-	-
+DUMP	instantiates	ambBoth	Session	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/RequestTests.swift:154	-	-	-	-
+DUMP	instantiates	ambBoth	Session	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/RequestTests.swift:200	-	-	-	-
+DUMP	instantiates	ambBoth	Session	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/RequestTests.swift:237	-	-	-	-
+DUMP	instantiates	ambDeclOnly	DispatchQueue	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/RequestTests.swift:289	-	-	-	-
+DUMP	instantiates	ambBoth	Session	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/RequestTests.swift:290	-	-	-	-
+DUMP	instantiates	ambDeclOnly	DispatchQueue	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/RequestTests.swift:309	-	-	-	-
+DUMP	instantiates	ambBoth	Session	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/RequestTests.swift:311	-	-	-	-
+DUMP	instantiates	ambDeclOnly	DispatchQueue	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/RequestTests.swift:330	-	-	-	-
+DUMP	instantiates	ambBoth	Session	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/RequestTests.swift:332	-	-	-	-
+DUMP	instantiates	ambBoth	Session	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/RequestTests.swift:358	-	-	-	-
+DUMP	instantiates	ambBoth	Session	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/RequestTests.swift:379	-	-	-	-
+DUMP	instantiates	ambBoth	Session	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/RequestTests.swift:400	-	-	-	-
+DUMP	instantiates	ambBoth	Session	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/RequestTests.swift:424	-	-	-	-
+DUMP	instantiates	ambBoth	Session	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/RequestTests.swift:451	-	-	-	-
+DUMP	instantiates	ambBoth	Session	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/RequestTests.swift:478	-	-	-	-
+DUMP	instantiates	ambBoth	Session	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/RequestTests.swift:508	-	-	-	-
+DUMP	instantiates	ambBoth	Session	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/RequestTests.swift:538	-	-	-	-
+DUMP	instantiates	ambBoth	Session	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/RequestTests.swift:568	-	-	-	-
+DUMP	instantiates	ambBoth	Session	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/RequestTests.swift:598	-	-	-	-
+DUMP	instantiates	ambBoth	Session	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/RequestTests.swift:628	-	-	-	-
+DUMP	instantiates	ambBoth	Session	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/RequestTests.swift:655	-	-	-	-
+DUMP	instantiates	ambDeclOnly	DispatchQueue	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/RequestTests.swift:683	-	-	-	-
+DUMP	instantiates	ambBoth	Session	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/RequestTests.swift:685	-	-	-	-
+DUMP	instantiates	ambBoth	Session	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/RequestTests.swift:719	-	-	-	-
+DUMP	instantiates	ambBoth	Session	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/RequestTests.swift:751	-	-	-	-
+DUMP	instantiates	ambBoth	Session	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/RequestTests.swift:785	-	-	-	-
+DUMP	instantiates	ambBoth	Session	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/RequestTests.swift:838	-	-	-	-
+DUMP	instantiates	ambBoth	Session	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/RequestTests.swift:885	-	-	-	-
+DUMP	instantiates	ambBoth	Session	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/RequestTests.swift:918	-	-	-	-
+DUMP	instantiates	ambBoth	Session	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/RequestTests.swift:956	-	-	-	-
+DUMP	instantiates	ambBoth	Endpoint	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/RequestTests.swift:989	-	-	-	-
+DUMP	instantiates	ambBoth	Session	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/RequestTests.swift:990	-	-	-	-
+DUMP	instantiates	ambBoth	Session	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/RequestTests.swift:1025	-	-	-	-
+DUMP	instantiates	ambBoth	Session	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/RequestTests.swift:1042	-	-	-	-
+DUMP	instantiates	ambBoth	Endpoint	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/RequestTests.swift:1057	-	-	-	-
+DUMP	instantiates	ambBoth	Endpoint	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/RequestTests.swift:1079	-	-	-	-
+DUMP	instantiates	ambBoth	Endpoint	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/RequestTests.swift:1103	-	-	-	-
+DUMP	instantiates	ambBoth	Endpoint	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/RequestTests.swift:1128	-	-	-	-
+DUMP	instantiates	ambBoth	Endpoint	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/RequestTests.swift:1155	-	-	-	-
+DUMP	instantiates	ambBoth	Endpoint	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/RequestTests.swift:1175	-	-	-	-
+DUMP	instantiates	unresolved	HTTPCookie	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/RequestTests.swift:1261	-	-	-	-
+DUMP	instantiates	unresolved	HTTPCookie	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/RequestTests.swift:1289	-	-	-	-
+DUMP	instantiates	ambBoth	Session	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/RequestTests.swift:1372	-	-	-	-
+DUMP	instantiates	ambBoth	Session	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/RequestTests.swift:1391	-	-	-	-
+DUMP	instantiates	ambBoth	Session	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/RequestTests.swift:1414	-	-	-	-
+DUMP	instantiates	ambBoth	Session	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/RequestTests.swift:1435	-	-	-	-
+DUMP	instantiates	ambBoth	Session	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/RequestTests.swift:1456	-	-	-	-
+DUMP	instantiates	ambBoth	Session	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/RequestTests.swift:1482	-	-	-	-
+DUMP	instantiates	ambBoth	Session	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/RequestTests.swift:1498	-	-	-	-
+DUMP	instantiates	ambBoth	Session	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/RequestTests.swift:1523	-	-	-	-
+DUMP	instantiates	ambBoth	Session	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/RequestTests.swift:1549	-	-	-	-
+DUMP	instantiates	ambBoth	Session	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/RequestTests.swift:1572	-	-	-	-
+DUMP	instantiates	ambBoth	Session	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/RequestTests.swift:1608	-	-	-	-
+DUMP	instantiates	ambBoth	Session	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/RequestTests.swift:1624	-	-	-	-
+DUMP	instantiates	ambBoth	Session	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/RequestTests.swift:1645	-	-	-	-
+DUMP	instantiates	ambDeclOnly	DispatchQueue	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/RequestTests.swift:1663	-	-	-	-
+DUMP	instantiates	ambBoth	Session	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/RequestTests.swift:1665	-	-	-	-
+DUMP	instantiates	ambDeclOnly	DispatchQueue	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/RequestTests.swift:1692	-	-	-	-
+DUMP	instantiates	ambBoth	Session	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/RequestTests.swift:1695	-	-	-	-
+DUMP	instantiates	ambDeclOnly	DispatchQueue	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/RequestTests.swift:1727	-	-	-	-
+DUMP	instantiates	ambBoth	Session	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/RequestTests.swift:1730	-	-	-	-
+DUMP	instantiates	ambBoth	Session	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/RequestTests.swift:1784	-	-	-	-
+DUMP	instantiates	ambBoth	Session	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/RequestTests.swift:1805	-	-	-	-
+DUMP	instantiates	ambBoth	Session	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/RequestTests.swift:1828	-	-	-	-
+DUMP	instantiates	ambBoth	Session	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/RequestTests.swift:1851	-	-	-	-
+DUMP	instantiates	ambBoth	Session	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/RequestTests.swift:1873	-	-	-	-
+DUMP	instantiates	ambBoth	Session	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/RequestTests.swift:1896	-	-	-	-
+DUMP	instantiates	ambBoth	Result	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/ResponseSerializationTests.swift:42	-	-	-	-
+DUMP	instantiates	ambBoth	Result	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/ResponseSerializationTests.swift:55	-	-	-	-
+DUMP	instantiates	ambBoth	Result	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/ResponseSerializationTests.swift:69	-	-	-	-
+DUMP	instantiates	ambBoth	Result	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/ResponseSerializationTests.swift:84	-	-	-	-
+DUMP	instantiates	ambBoth	Endpoint	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/ResponseSerializationTests.swift:96	-	-	-	-
+DUMP	instantiates	ambBoth	Result	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/ResponseSerializationTests.swift:100	-	-	-	-
+DUMP	instantiates	ambBoth	Endpoint	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/ResponseSerializationTests.swift:112	-	-	-	-
+DUMP	instantiates	ambBoth	Result	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/ResponseSerializationTests.swift:116	-	-	-	-
+DUMP	instantiates	ambBoth	Endpoint	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/ResponseSerializationTests.swift:128	-	-	-	-
+DUMP	instantiates	ambBoth	Result	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/ResponseSerializationTests.swift:132	-	-	-	-
+DUMP	instantiates	ambBoth	Result	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/ResponseSerializationTests.swift:148	-	-	-	-
+DUMP	instantiates	ambBoth	Result	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/ResponseSerializationTests.swift:162	-	-	-	-
+DUMP	instantiates	ambBoth	Result	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/ResponseSerializationTests.swift:176	-	-	-	-
+DUMP	instantiates	ambBoth	Result	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/ResponseSerializationTests.swift:189	-	-	-	-
+DUMP	instantiates	ambBoth	Result	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/ResponseSerializationTests.swift:203	-	-	-	-
+DUMP	instantiates	ambBoth	Result	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/ResponseSerializationTests.swift:217	-	-	-	-
+DUMP	instantiates	ambBoth	Result	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/ResponseSerializationTests.swift:234	-	-	-	-
+DUMP	instantiates	ambBoth	Result	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/ResponseSerializationTests.swift:249	-	-	-	-
+DUMP	instantiates	ambBoth	Result	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/ResponseSerializationTests.swift:264	-	-	-	-
+DUMP	instantiates	ambBoth	Endpoint	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/ResponseSerializationTests.swift:276	-	-	-	-
+DUMP	instantiates	ambBoth	Result	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/ResponseSerializationTests.swift:280	-	-	-	-
+DUMP	instantiates	ambBoth	Endpoint	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/ResponseSerializationTests.swift:292	-	-	-	-
+DUMP	instantiates	ambBoth	Result	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/ResponseSerializationTests.swift:296	-	-	-	-
+DUMP	instantiates	ambBoth	Endpoint	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/ResponseSerializationTests.swift:308	-	-	-	-
+DUMP	instantiates	ambBoth	Result	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/ResponseSerializationTests.swift:312	-	-	-	-
+DUMP	instantiates	ambBoth	Result	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/ResponseSerializationTests.swift:329	-	-	-	-
+DUMP	instantiates	ambBoth	Result	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/ResponseSerializationTests.swift:344	-	-	-	-
+DUMP	instantiates	ambBoth	Result	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/ResponseSerializationTests.swift:360	-	-	-	-
+DUMP	instantiates	ambBoth	Result	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/ResponseSerializationTests.swift:375	-	-	-	-
+DUMP	instantiates	ambBoth	Result	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/ResponseSerializationTests.swift:391	-	-	-	-
+DUMP	instantiates	ambBoth	Result	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/ResponseSerializationTests.swift:407	-	-	-	-
+DUMP	instantiates	ambBoth	Endpoint	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/ResponseSerializationTests.swift:420	-	-	-	-
+DUMP	instantiates	ambBoth	Result	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/ResponseSerializationTests.swift:424	-	-	-	-
+DUMP	instantiates	unresolved	NSNull	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/ResponseSerializationTests.swift:430	-	-	-	-
+DUMP	instantiates	ambBoth	Endpoint	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/ResponseSerializationTests.swift:437	-	-	-	-
+DUMP	instantiates	ambBoth	Result	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/ResponseSerializationTests.swift:441	-	-	-	-
+DUMP	instantiates	unresolved	NSNull	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/ResponseSerializationTests.swift:447	-	-	-	-
+DUMP	instantiates	ambBoth	Endpoint	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/ResponseSerializationTests.swift:454	-	-	-	-
+DUMP	instantiates	ambBoth	Result	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/ResponseSerializationTests.swift:458	-	-	-	-
+DUMP	instantiates	unresolved	NSNull	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/ResponseSerializationTests.swift:464	-	-	-	-
+DUMP	instantiates	ambBoth	Endpoint	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/ResponseSerializationTests.swift:523	-	-	-	-
+DUMP	instantiates	ambDeclOnly	URL	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/ResponseSerializationTests.swift:525	-	-	-	-
+DUMP	instantiates	ambBoth	Result	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/ResponseSerializationTests.swift:528	-	-	-	-
+DUMP	instantiates	ambBoth	Endpoint	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/ResponseSerializationTests.swift:540	-	-	-	-
+DUMP	instantiates	ambBoth	Result	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/ResponseSerializationTests.swift:545	-	-	-	-
+DUMP	instantiates	ambBoth	Endpoint	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/ResponseSerializationTests.swift:557	-	-	-	-
+DUMP	instantiates	ambBoth	Result	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/ResponseSerializationTests.swift:561	-	-	-	-
+DUMP	instantiates	ambBoth	Result	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/ResponseSerializationTests.swift:596	-	-	-	-
+DUMP	instantiates	ambBoth	Result	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/ResponseSerializationTests.swift:610	-	-	-	-
+DUMP	instantiates	ambBoth	Result	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/ResponseSerializationTests.swift:625	-	-	-	-
+DUMP	instantiates	ambBoth	Result	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/ResponseSerializationTests.swift:640	-	-	-	-
+DUMP	instantiates	ambBoth	Result	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/ResponseSerializationTests.swift:653	-	-	-	-
+DUMP	instantiates	ambBoth	Result	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/ResponseSerializationTests.swift:668	-	-	-	-
+DUMP	instantiates	ambBoth	Result	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/ResponseSerializationTests.swift:683	-	-	-	-
+DUMP	instantiates	ambBoth	Result	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/ResponseSerializationTests.swift:697	-	-	-	-
+DUMP	instantiates	ambBoth	Endpoint	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/ResponseSerializationTests.swift:708	-	-	-	-
+DUMP	instantiates	ambBoth	Result	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/ResponseSerializationTests.swift:712	-	-	-	-
+DUMP	instantiates	ambBoth	Endpoint	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/ResponseSerializationTests.swift:723	-	-	-	-
+DUMP	instantiates	ambBoth	Result	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/ResponseSerializationTests.swift:727	-	-	-	-
+DUMP	instantiates	ambBoth	Endpoint	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/ResponseSerializationTests.swift:738	-	-	-	-
+DUMP	instantiates	ambBoth	Result	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/ResponseSerializationTests.swift:742	-	-	-	-
+DUMP	instantiates	ambBoth	Result	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/ResponseSerializationTests.swift:756	-	-	-	-
+DUMP	instantiates	ambBoth	Result	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/ResponseSerializationTests.swift:770	-	-	-	-
+DUMP	instantiates	ambDeclOnly	URL	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/ResponseSerializationTests.swift:795	-	-	-	-
+DUMP	instantiates	ambBoth	Result	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/ResponseSerializationTests.swift:804	-	-	-	-
+DUMP	instantiates	ambBoth	Result	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/ResponseSerializationTests.swift:817	-	-	-	-
+DUMP	instantiates	ambBoth	Result	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/ResponseSerializationTests.swift:831	-	-	-	-
+DUMP	instantiates	ambBoth	Result	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/ResponseSerializationTests.swift:845	-	-	-	-
+DUMP	instantiates	ambBoth	Result	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/ResponseSerializationTests.swift:859	-	-	-	-
+DUMP	instantiates	ambBoth	Result	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/ResponseSerializationTests.swift:874	-	-	-	-
+DUMP	instantiates	ambBoth	Result	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/ResponseSerializationTests.swift:889	-	-	-	-
+DUMP	instantiates	ambBoth	Result	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/ResponseSerializationTests.swift:905	-	-	-	-
+DUMP	instantiates	ambBoth	Result	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/ResponseSerializationTests.swift:919	-	-	-	-
+DUMP	instantiates	ambBoth	Result	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/ResponseSerializationTests.swift:933	-	-	-	-
+DUMP	instantiates	ambBoth	Result	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/ResponseSerializationTests.swift:947	-	-	-	-
+DUMP	instantiates	ambBoth	Result	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/ResponseSerializationTests.swift:960	-	-	-	-
+DUMP	instantiates	ambBoth	Result	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/ResponseSerializationTests.swift:974	-	-	-	-
+DUMP	instantiates	ambBoth	Result	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/ResponseSerializationTests.swift:987	-	-	-	-
+DUMP	instantiates	ambBoth	Result	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/ResponseSerializationTests.swift:1003	-	-	-	-
+DUMP	instantiates	ambBoth	Result	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/ResponseSerializationTests.swift:1018	-	-	-	-
+DUMP	instantiates	ambBoth	Result	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/ResponseSerializationTests.swift:1033	-	-	-	-
+DUMP	instantiates	ambBoth	Result	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/ResponseSerializationTests.swift:1048	-	-	-	-
+DUMP	instantiates	ambBoth	Result	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/ResponseSerializationTests.swift:1065	-	-	-	-
+DUMP	instantiates	ambBoth	Result	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/ResponseSerializationTests.swift:1080	-	-	-	-
+DUMP	instantiates	ambBoth	Result	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/ResponseSerializationTests.swift:1095	-	-	-	-
+DUMP	instantiates	ambBoth	Result	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/ResponseSerializationTests.swift:1110	-	-	-	-
+DUMP	instantiates	ambBoth	Result	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/ResponseSerializationTests.swift:1124	-	-	-	-
+DUMP	instantiates	ambBoth	Result	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/ResponseSerializationTests.swift:1140	-	-	-	-
+DUMP	instantiates	ambBoth	Result	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/ResponseSerializationTests.swift:1156	-	-	-	-
+DUMP	instantiates	ambBoth	Result	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/ResponseSerializationTests.swift:1172	-	-	-	-
+DUMP	instantiates	unresolved	NSNull	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/ResponseSerializationTests.swift:1179	-	-	-	-
+DUMP	instantiates	ambBoth	Session	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/ResponseSerializationTests.swift:1187	-	-	-	-
+DUMP	instantiates	ambBoth	Result	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/ResponseSerializationTests.swift:1232	-	-	-	-
+DUMP	instantiates	ambBoth	Result	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/ResponseSerializationTests.swift:1247	-	-	-	-
+DUMP	instantiates	ambBoth	Result	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/ResponseSerializationTests.swift:1262	-	-	-	-
+DUMP	instantiates	ambBoth	Result	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/ResponseSerializationTests.swift:1277	-	-	-	-
+DUMP	instantiates	ambBoth	Result	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/ResponseSerializationTests.swift:1293	-	-	-	-
+DUMP	instantiates	ambBoth	Result	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/ResponseSerializationTests.swift:1309	-	-	-	-
+DUMP	instantiates	ambBoth	Result	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/ResponseSerializationTests.swift:1324	-	-	-	-
+DUMP	instantiates	ambBoth	Result	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/ResponseSerializationTests.swift:1339	-	-	-	-
+DUMP	instantiates	ambBoth	Result	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/ResponseSerializationTests.swift:1355	-	-	-	-
+DUMP	instantiates	ambBoth	Result	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/ResponseSerializationTests.swift:1367	-	-	-	-
+DUMP	instantiates	ambBoth	Result	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/ResponseSerializationTests.swift:1379	-	-	-	-
+DUMP	instantiates	ambBoth	Endpoint	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/ResponseSerializationTests.swift:1404	-	-	-	-
+DUMP	instantiates	ambBoth	Session	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/ResponseTests.swift:33	-	-	-	-
+DUMP	instantiates	ambBoth	Session	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/ResponseTests.swift:57	-	-	-	-
+DUMP	instantiates	ambBoth	Session	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/ResponseTests.swift:87	-	-	-	-
+DUMP	instantiates	ambBoth	Session	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/ResponseTests.swift:112	-	-	-	-
+DUMP	instantiates	ambBoth	Session	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/ResponseTests.swift:142	-	-	-	-
+DUMP	instantiates	ambBoth	Session	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/ResponseTests.swift:167	-	-	-	-
+DUMP	instantiates	ambBoth	Session	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/ResponseTests.swift:198	-	-	-	-
+DUMP	instantiates	ambBoth	Session	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/ResponseTests.swift:223	-	-	-	-
+DUMP	instantiates	ambBoth	Session	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/ResponseTests.swift:249	-	-	-	-
+DUMP	instantiates	ambBoth	Session	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/ResponseTests.swift:282	-	-	-	-
+DUMP	instantiates	ambBoth	Session	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/ResponseTests.swift:317	-	-	-	-
+DUMP	instantiates	ambBoth	Endpoint	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/ResponseTests.swift:318	-	-	-	-
+DUMP	instantiates	ambBoth	Session	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/ResponseTests.swift:343	-	-	-	-
+DUMP	instantiates	ambBoth	Endpoint	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/ResponseTests.swift:344	-	-	-	-
+DUMP	instantiates	ambBoth	Session	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/ResponseTests.swift:369	-	-	-	-
+DUMP	instantiates	ambBoth	Session	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/ResponseTests.swift:399	-	-	-	-
+DUMP	instantiates	ambBoth	Session	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/ResponseTests.swift:427	-	-	-	-
+DUMP	instantiates	ambBoth	Session	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/ResponseTests.swift:457	-	-	-	-
+DUMP	instantiates	ambBoth	Session	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/ResponseTests.swift:485	-	-	-	-
+DUMP	instantiates	ambBoth	Session	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/ResponseTests.swift:521	-	-	-	-
+DUMP	instantiates	ambBoth	Session	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/ResponseTests.swift:563	-	-	-	-
+DUMP	instantiates	ambBoth	Session	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/ResponseTests.swift:593	-	-	-	-
+DUMP	instantiates	ambBoth	Session	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/ResponseTests.swift:621	-	-	-	-
+DUMP	instantiates	ambBoth	Session	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/ResponseTests.swift:645	-	-	-	-
+DUMP	instantiates	ambBoth	Session	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/ResponseTests.swift:677	-	-	-	-
+DUMP	instantiates	ambBoth	DataRequest	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/RetryPolicyTests.swift:51	-	-	-	-
+DUMP	instantiates	ambBoth	Session	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/RetryPolicyTests.swift:67	-	-	-	-
+DUMP	instantiates	ambBoth	Endpoint	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/RetryPolicyTests.swift:69	-	-	-	-
+DUMP	instantiates	unresolved	URLError	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/RetryPolicyTests.swift:71	-	-	-	-
+DUMP	instantiates	ambDeclOnly	HTTPURLResponse	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/RetryPolicyTests.swift:142	-	-	-	-
+DUMP	instantiates	unresolved	NSError	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/RetryPolicyTests.swift:149	-	-	-	-
+DUMP	instantiates	ambBoth	Session	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/RetryPolicyTests.swift:164	-	-	-	-
+DUMP	instantiates	unresolved	URLError	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/RetryPolicyTests.swift:288	-	-	-	-
+DUMP	instantiates	unresolved	URLError	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/RetryPolicyTests.swift:319	-	-	-	-
+DUMP	instantiates	ambDeclOnly	URL	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/ServerTrustEvaluatorTests.swift:55	-	-	-	-
+DUMP	instantiates	unresolved	SecCertificateCreateWithData	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/ServerTrustEvaluatorTests.swift:56	-	-	-	-
+DUMP	instantiates	unresolved	SecPolicyCreateBasicX509	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/ServerTrustEvaluatorTests.swift:129	-	-	-	-
+DUMP	instantiates	unresolved	SecTrustCreateWithCertificates	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/ServerTrustEvaluatorTests.swift:131	-	-	-	-
+DUMP	instantiates	unresolved	SecTrustSetAnchorCertificates	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/ServerTrustEvaluatorTests.swift:141	-	-	-	-
+DUMP	instantiates	unresolved	SecTrustSetAnchorCertificatesOnly	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/ServerTrustEvaluatorTests.swift:142	-	-	-	-
+DUMP	instantiates	ambBoth	Result	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/ServerTrustEvaluatorTests.swift:154	-	-	-	-
+DUMP	instantiates	unresolved	SecPolicyCreateBasicX509	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/ServerTrustEvaluatorTests.swift:212	-	-	-	-
+DUMP	instantiates	unresolved	SecTrustSetPolicies	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/ServerTrustEvaluatorTests.swift:213	-	-	-	-
+DUMP	instantiates	unresolved	SecPolicyCreateSSL	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/ServerTrustEvaluatorTests.swift:258	-	-	-	-
+DUMP	instantiates	unresolved	SecTrustSetPolicies	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/ServerTrustEvaluatorTests.swift:259	-	-	-	-
+DUMP	instantiates	unresolved	SecPolicyCreateSSL	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/ServerTrustEvaluatorTests.swift:297	-	-	-	-
+DUMP	instantiates	unresolved	SecTrustSetPolicies	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/ServerTrustEvaluatorTests.swift:298	-	-	-	-
+DUMP	instantiates	unresolved	SecPolicyCreateSSL	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/ServerTrustEvaluatorTests.swift:338	-	-	-	-
+DUMP	instantiates	unresolved	SecTrustSetPolicies	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/ServerTrustEvaluatorTests.swift:339	-	-	-	-
+DUMP	instantiates	ambBoth	Result	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/ServerTrustEvaluatorTests.swift:373	-	-	-	-
+DUMP	instantiates	ambBoth	Result	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/ServerTrustEvaluatorTests.swift:401	-	-	-	-
+DUMP	instantiates	ambBoth	Result	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/ServerTrustEvaluatorTests.swift:415	-	-	-	-
+DUMP	instantiates	ambBoth	Result	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/ServerTrustEvaluatorTests.swift:445	-	-	-	-
+DUMP	instantiates	ambBoth	Result	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/ServerTrustEvaluatorTests.swift:459	-	-	-	-
+DUMP	instantiates	ambBoth	Result	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/ServerTrustEvaluatorTests.swift:487	-	-	-	-
+DUMP	instantiates	ambBoth	Result	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/ServerTrustEvaluatorTests.swift:501	-	-	-	-
+DUMP	instantiates	ambBoth	Result	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/ServerTrustEvaluatorTests.swift:536	-	-	-	-
+DUMP	instantiates	ambBoth	Result	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/ServerTrustEvaluatorTests.swift:564	-	-	-	-
+DUMP	instantiates	ambBoth	Result	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/ServerTrustEvaluatorTests.swift:578	-	-	-	-
+DUMP	instantiates	ambBoth	Result	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/ServerTrustEvaluatorTests.swift:608	-	-	-	-
+DUMP	instantiates	ambBoth	Result	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/ServerTrustEvaluatorTests.swift:622	-	-	-	-
+DUMP	instantiates	ambBoth	Result	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/ServerTrustEvaluatorTests.swift:650	-	-	-	-
+DUMP	instantiates	ambBoth	Result	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/ServerTrustEvaluatorTests.swift:664	-	-	-	-
+DUMP	instantiates	ambBoth	Result	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/ServerTrustEvaluatorTests.swift:686	-	-	-	-
+DUMP	instantiates	ambBoth	Result	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/ServerTrustEvaluatorTests.swift:702	-	-	-	-
+DUMP	instantiates	ambBoth	Result	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/ServerTrustEvaluatorTests.swift:718	-	-	-	-
+DUMP	instantiates	ambBoth	Result	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/ServerTrustEvaluatorTests.swift:734	-	-	-	-
+DUMP	instantiates	ambBoth	Result	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/ServerTrustEvaluatorTests.swift:748	-	-	-	-
+DUMP	instantiates	ambBoth	Result	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/ServerTrustEvaluatorTests.swift:762	-	-	-	-
+DUMP	instantiates	ambBoth	Result	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/ServerTrustEvaluatorTests.swift:776	-	-	-	-
+DUMP	instantiates	ambBoth	Result	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/ServerTrustEvaluatorTests.swift:836	-	-	-	-
+DUMP	instantiates	ambBoth	Result	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/ServerTrustEvaluatorTests.swift:850	-	-	-	-
+DUMP	instantiates	ambBoth	Result	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/ServerTrustEvaluatorTests.swift:864	-	-	-	-
+DUMP	instantiates	ambBoth	Result	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/ServerTrustEvaluatorTests.swift:878	-	-	-	-
+DUMP	instantiates	ambBoth	Result	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/ServerTrustEvaluatorTests.swift:896	-	-	-	-
+DUMP	instantiates	ambBoth	Result	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/ServerTrustEvaluatorTests.swift:912	-	-	-	-
+DUMP	instantiates	ambBoth	Result	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/ServerTrustEvaluatorTests.swift:928	-	-	-	-
+DUMP	instantiates	ambBoth	Result	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/ServerTrustEvaluatorTests.swift:944	-	-	-	-
+DUMP	instantiates	ambBoth	Result	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/ServerTrustEvaluatorTests.swift:960	-	-	-	-
+DUMP	instantiates	ambBoth	Result	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/ServerTrustEvaluatorTests.swift:976	-	-	-	-
+DUMP	instantiates	ambBoth	Result	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/ServerTrustEvaluatorTests.swift:992	-	-	-	-
+DUMP	instantiates	ambBoth	Result	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/ServerTrustEvaluatorTests.swift:1008	-	-	-	-
+DUMP	instantiates	ambBoth	Result	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/ServerTrustEvaluatorTests.swift:1031	-	-	-	-
+DUMP	instantiates	ambBoth	Result	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/ServerTrustEvaluatorTests.swift:1097	-	-	-	-
+DUMP	instantiates	ambBoth	Result	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/ServerTrustEvaluatorTests.swift:1174	-	-	-	-
+DUMP	instantiates	ambBoth	Result	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/ServerTrustEvaluatorTests.swift:1208	-	-	-	-
+DUMP	instantiates	ambBoth	Result	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/ServerTrustEvaluatorTests.swift:1225	-	-	-	-
+DUMP	instantiates	ambBoth	Result	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/ServerTrustEvaluatorTests.swift:1242	-	-	-	-
+DUMP	instantiates	ambBoth	Result	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/ServerTrustEvaluatorTests.swift:1259	-	-	-	-
+DUMP	instantiates	ambBoth	Result	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/ServerTrustEvaluatorTests.swift:1276	-	-	-	-
+DUMP	instantiates	ambBoth	Result	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/ServerTrustEvaluatorTests.swift:1293	-	-	-	-
+DUMP	instantiates	ambBoth	Result	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/ServerTrustEvaluatorTests.swift:1310	-	-	-	-
+DUMP	instantiates	ambBoth	Result	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/ServerTrustEvaluatorTests.swift:1323	-	-	-	-
+DUMP	instantiates	ambBoth	Result	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/ServerTrustEvaluatorTests.swift:1359	-	-	-	-
+DUMP	instantiates	ambBoth	Result	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/ServerTrustEvaluatorTests.swift:1375	-	-	-	-
+DUMP	instantiates	ambBoth	Session	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/SessionDelegateTests.swift:35	-	-	-	-
+DUMP	instantiates	ambBoth	Endpoint	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/SessionDelegateTests.swift:36	-	-	-	-
+DUMP	instantiates	ambBoth	Session	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/SessionDelegateTests.swift:64	-	-	-	-
+DUMP	instantiates	ambBoth	Session	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/SessionDelegateTests.swift:90	-	-	-	-
+DUMP	instantiates	ambBoth	Endpoint	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/SessionDelegateTests.swift:91	-	-	-	-
+DUMP	instantiates	ambBoth	Session	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/SessionDelegateTests.swift:121	-	-	-	-
+DUMP	instantiates	ambBoth	Session	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/SessionDelegateTests.swift:176	-	-	-	-
+DUMP	instantiates	ambBoth	Protected	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/SessionTests.swift:36	-	-	-	-
+DUMP	instantiates	ambBoth	Result	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/SessionTests.swift:46	-	-	-	-
+DUMP	instantiates	ambBoth	Protected	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/SessionTests.swift:63	-	-	-	-
+DUMP	instantiates	ambBoth	Result	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/SessionTests.swift:73	-	-	-	-
+DUMP	instantiates	ambBoth	Protected	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/SessionTests.swift:120	-	-	-	-
+DUMP	instantiates	ambBoth	Result	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/SessionTests.swift:134	-	-	-	-
+DUMP	instantiates	ambBoth	Protected	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/SessionTests.swift:201	-	-	-	-
+DUMP	instantiates	ambBoth	Result	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/SessionTests.swift:215	-	-	-	-
+DUMP	instantiates	ambBoth	Session	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/SessionTests.swift:247	-	-	-	-
+DUMP	instantiates	ambBoth	SessionDelegate	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/SessionTests.swift:259	-	-	-	-
+DUMP	instantiates	ambBoth	Session	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/SessionTests.swift:263	-	-	-	-
+DUMP	instantiates	ambBoth	SessionDelegate	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/SessionTests.swift:276	-	-	-	-
+DUMP	instantiates	ambDeclOnly	DispatchQueue	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/SessionTests.swift:277	-	-	-	-
+DUMP	instantiates	unresolved	URLSession	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/SessionTests.swift:281	-	-	-	-
+DUMP	instantiates	ambBoth	Session	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/SessionTests.swift:285	-	-	-	-
+DUMP	instantiates	ambBoth	SessionDelegate	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/SessionTests.swift:295	-	-	-	-
+DUMP	instantiates	ambDeclOnly	DispatchQueue	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/SessionTests.swift:296	-	-	-	-
+DUMP	instantiates	unresolved	URLSession	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/SessionTests.swift:300	-	-	-	-
+DUMP	instantiates	ambBoth	Session	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/SessionTests.swift:306	-	-	-	-
+DUMP	instantiates	ambDeclOnly	DispatchQueue	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/SessionTests.swift:321	-	-	-	-
+DUMP	instantiates	ambBoth	Session	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/SessionTests.swift:322	-	-	-	-
+DUMP	instantiates	ambBoth	Session	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/SessionTests.swift:400	-	-	-	-
+DUMP	instantiates	ambBoth	Session	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/SessionTests.swift:442	-	-	-	-
+DUMP	instantiates	ambBoth	Endpoint	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/SessionTests.swift:444	-	-	-	-
+DUMP	instantiates	ambDeclOnly	URLRequest	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/SessionTests.swift:445	-	-	-	-
+DUMP	instantiates	ambBoth	Session	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/SessionTests.swift:469	-	-	-	-
+DUMP	instantiates	ambBoth	Endpoint	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/SessionTests.swift:471	-	-	-	-
+DUMP	instantiates	ambDeclOnly	URLRequest	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/SessionTests.swift:472	-	-	-	-
+DUMP	instantiates	ambBoth	Session	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/SessionTests.swift:498	-	-	-	-
+DUMP	instantiates	ambDeclOnly	URLRequest	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/SessionTests.swift:501	-	-	-	-
+DUMP	instantiates	ambBoth	Session	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/SessionTests.swift:528	-	-	-	-
+DUMP	instantiates	ambBoth	Endpoint	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/SessionTests.swift:530	-	-	-	-
+DUMP	instantiates	ambDeclOnly	URLRequest	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/SessionTests.swift:531	-	-	-	-
+DUMP	instantiates	ambBoth	Session	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/SessionTests.swift:563	-	-	-	-
+DUMP	instantiates	ambBoth	Session	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/SessionTests.swift:595	-	-	-	-
+DUMP	instantiates	ambBoth	Session	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/SessionTests.swift:614	-	-	-	-
+DUMP	instantiates	ambBoth	Session	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/SessionTests.swift:640	-	-	-	-
+DUMP	instantiates	ambBoth	Session	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/SessionTests.swift:667	-	-	-	-
+DUMP	instantiates	ambBoth	Session	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/SessionTests.swift:693	-	-	-	-
+DUMP	instantiates	ambDeclOnly	URL	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/SessionTests.swift:700	-	-	-	-
+DUMP	instantiates	ambBoth	Session	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/SessionTests.swift:719	-	-	-	-
+DUMP	instantiates	unresolved	InputStream	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/SessionTests.swift:726	-	-	-	-
+DUMP	instantiates	ambBoth	Endpoint	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/SessionTests.swift:747	-	-	-	-
+DUMP	instantiates	ambBoth	Session	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/SessionTests.swift:753	-	-	-	-
+DUMP	instantiates	ambBoth	Endpoint	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/SessionTests.swift:779	-	-	-	-
+DUMP	instantiates	ambBoth	Session	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/SessionTests.swift:785	-	-	-	-
+DUMP	instantiates	ambBoth	Session	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/SessionTests.swift:818	-	-	-	-
+DUMP	instantiates	ambDeclOnly	URL	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/SessionTests.swift:844	-	-	-	-
+DUMP	instantiates	ambBoth	Session	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/SessionTests.swift:851	-	-	-	-
+DUMP	instantiates	unresolved	InputStream	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/SessionTests.swift:877	-	-	-	-
+DUMP	instantiates	ambBoth	Session	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/SessionTests.swift:884	-	-	-	-
+DUMP	instantiates	ambBoth	Endpoint	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/SessionTests.swift:910	-	-	-	-
+DUMP	instantiates	ambBoth	Session	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/SessionTests.swift:916	-	-	-	-
+DUMP	instantiates	ambBoth	Session	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/SessionTests.swift:947	-	-	-	-
+DUMP	instantiates	ambBoth	Session	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/SessionTests.swift:982	-	-	-	-
+DUMP	instantiates	ambBoth	Session	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/SessionTests.swift:1021	-	-	-	-
+DUMP	instantiates	ambBoth	Session	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/SessionTests.swift:1058	-	-	-	-
+DUMP	instantiates	ambBoth	Session	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/SessionTests.swift:1095	-	-	-	-
+DUMP	instantiates	ambBoth	Session	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/SessionTests.swift:1135	-	-	-	-
+DUMP	instantiates	ambBoth	Session	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/SessionTests.swift:1171	-	-	-	-
+DUMP	instantiates	ambBoth	Session	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/SessionTests.swift:1209	-	-	-	-
+DUMP	instantiates	ambBoth	Session	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/SessionTests.swift:1247	-	-	-	-
+DUMP	instantiates	ambBoth	Session	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/SessionTests.swift:1292	-	-	-	-
+DUMP	instantiates	ambBoth	Session	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/SessionTests.swift:1330	-	-	-	-
+DUMP	instantiates	ambBoth	Session	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/SessionTests.swift:1387	-	-	-	-
+DUMP	instantiates	ambBoth	Session	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/SessionTests.swift:1445	-	-	-	-
+DUMP	instantiates	ambBoth	Session	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/SessionTests.swift:1503	-	-	-	-
+DUMP	instantiates	ambBoth	Session	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/SessionTests.swift:1560	-	-	-	-
+DUMP	instantiates	ambBoth	Session	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/SessionTests.swift:1583	-	-	-	-
+DUMP	instantiates	ambBoth	Session	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/SessionTests.swift:1626	-	-	-	-
+DUMP	instantiates	ambBoth	Session	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/SessionTests.swift:1649	-	-	-	-
+DUMP	instantiates	ambBoth	Endpoint	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/SessionTests.swift:1650	-	-	-	-
+DUMP	instantiates	ambBoth	Session	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/SessionTests.swift:1681	-	-	-	-
+DUMP	instantiates	ambBoth	Session	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/SessionTests.swift:1711	-	-	-	-
+DUMP	instantiates	ambBoth	Session	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/SessionTests.swift:1742	-	-	-	-
+DUMP	instantiates	ambBoth	Session	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/SessionTests.swift:1790	-	-	-	-
+DUMP	instantiates	ambBoth	Session	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/SessionTests.swift:1838	-	-	-	-
+DUMP	instantiates	ambBoth	Session	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/SessionTests.swift:1886	-	-	-	-
+DUMP	instantiates	ambBoth	Session	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/SessionTests.swift:1931	-	-	-	-
+DUMP	instantiates	ambDeclOnly	DispatchQueue	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/SessionTests.swift:1985	-	-	-	-
+DUMP	instantiates	ambBoth	Session	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/SessionTests.swift:1987	-	-	-	-
+DUMP	instantiates	ambBoth	Session	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/SessionTests.swift:2065	-	-	-	-
+DUMP	instantiates	ambDeclOnly	URL	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/TLSEvaluationTests.swift:40	-	-	-	-
+DUMP	instantiates	unresolved	SecCertificateCreateWithData	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/TLSEvaluationTests.swift:41	-	-	-	-
+DUMP	instantiates	ambBoth	Session	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/TLSEvaluationTests.swift:72	-	-	-	-
+DUMP	instantiates	ambBoth	Session	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/TLSEvaluationTests.swift:101	-	-	-	-
+DUMP	instantiates	ambBoth	Session	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/TLSEvaluationTests.swift:129	-	-	-	-
+DUMP	instantiates	ambBoth	Session	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/TLSEvaluationTests.swift:168	-	-	-	-
+DUMP	instantiates	ambBoth	Session	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/TLSEvaluationTests.swift:201	-	-	-	-
+DUMP	instantiates	ambBoth	Session	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/TLSEvaluationTests.swift:240	-	-	-	-
+DUMP	instantiates	ambBoth	Session	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/TLSEvaluationTests.swift:281	-	-	-	-
+DUMP	instantiates	ambBoth	Session	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/TLSEvaluationTests.swift:321	-	-	-	-
+DUMP	instantiates	ambBoth	Session	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/TLSEvaluationTests.swift:357	-	-	-	-
+DUMP	instantiates	ambBoth	Session	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/TLSEvaluationTests.swift:382	-	-	-	-
+DUMP	instantiates	ambBoth	Session	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/TLSEvaluationTests.swift:407	-	-	-	-
+DUMP	instantiates	ambBoth	Session	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/TLSEvaluationTests.swift:438	-	-	-	-
+DUMP	instantiates	ambBoth	Session	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/TLSEvaluationTests.swift:474	-	-	-	-
+DUMP	instantiates	ambBoth	Session	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/TLSEvaluationTests.swift:499	-	-	-	-
+DUMP	instantiates	ambBoth	Session	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/TLSEvaluationTests.swift:524	-	-	-	-
+DUMP	instantiates	ambBoth	Session	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/TLSEvaluationTests.swift:553	-	-	-	-
+DUMP	instantiates	unresolved	URLQueryItem	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/TestHelpers.swift:217	-	-	-	-
+DUMP	instantiates	unresolved	URLQueryItem	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/TestHelpers.swift:224	-	-	-	-
+DUMP	instantiates	ambDeclOnly	URLRequest	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/TestHelpers.swift:305	-	-	-	-
+DUMP	instantiates	unresolved	URLSession	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/URLProtocolTests.swift:44	-	-	-	-
+DUMP	instantiates	ambBoth	Session	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/URLProtocolTests.swift:140	-	-	-	-
+DUMP	instantiates	ambBoth	Session	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/UploadTests.swift:33	-	-	-	-
+DUMP	instantiates	ambBoth	Session	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/UploadTests.swift:55	-	-	-	-
+DUMP	instantiates	ambBoth	Session	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/UploadTests.swift:86	-	-	-	-
+DUMP	instantiates	ambBoth	Session	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/UploadTests.swift:107	-	-	-	-
+DUMP	instantiates	ambBoth	Session	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/UploadTests.swift:137	-	-	-	-
+DUMP	instantiates	unresolved	InputStream	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/UploadTests.swift:140	-	-	-	-
+DUMP	instantiates	ambBoth	Session	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/UploadTests.swift:160	-	-	-	-
+DUMP	instantiates	unresolved	InputStream	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/UploadTests.swift:164	-	-	-	-
+DUMP	instantiates	ambBoth	Session	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/UploadTests.swift:192	-	-	-	-
+DUMP	instantiates	ambBoth	Session	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/UploadTests.swift:217	-	-	-	-
+DUMP	instantiates	ambBoth	Session	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/UploadTests.swift:284	-	-	-	-
+DUMP	instantiates	ambBoth	Session	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/UploadTests.swift:325	-	-	-	-
+DUMP	instantiates	ambBoth	Session	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/UploadTests.swift:372	-	-	-	-
+DUMP	instantiates	ambBoth	MultipartFormData	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/UploadTests.swift:375	-	-	-	-
+DUMP	instantiates	ambBoth	Session	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/UploadTests.swift:406	-	-	-	-
+DUMP	instantiates	ambBoth	Session	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/UploadTests.swift:446	-	-	-	-
+DUMP	instantiates	ambBoth	Session	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/UploadTests.swift:479	-	-	-	-
+DUMP	instantiates	ambBoth	Session	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/UploadTests.swift:519	-	-	-	-
+DUMP	instantiates	ambBoth	Session	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/UploadTests.swift:552	-	-	-	-
+DUMP	instantiates	ambBoth	Session	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/UploadTests.swift:593	-	-	-	-
+DUMP	instantiates	ambDeclOnly	URL	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/UploadTests.swift:594	-	-	-	-
+DUMP	instantiates	ambBoth	Session	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/UploadTests.swift:619	-	-	-	-
+DUMP	instantiates	ambBoth	MultipartFormData	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/UploadTests.swift:621	-	-	-	-
+DUMP	instantiates	ambBoth	Session	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/UploadTests.swift:674	-	-	-	-
+DUMP	instantiates	ambBoth	Session	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/UploadTests.swift:722	-	-	-	-
+DUMP	instantiates	ambBoth	Endpoint	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/UploadTests.swift:793	-	-	-	-
+DUMP	instantiates	ambBoth	Session	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/UploadTests.swift:799	-	-	-	-
+DUMP	instantiates	ambBoth	Session	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/UploadTests.swift:825	-	-	-	-
+DUMP	instantiates	ambBoth	Session	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/UploadTests.swift:868	-	-	-	-
+DUMP	instantiates	ambBoth	Session	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/ValidationTests.swift:33	-	-	-	-
+DUMP	instantiates	ambBoth	Session	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/ValidationTests.swift:67	-	-	-	-
+DUMP	instantiates	ambBoth	Session	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/ValidationTests.swift:106	-	-	-	-
+DUMP	instantiates	ambBoth	Session	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/ValidationTests.swift:149	-	-	-	-
+DUMP	instantiates	ambBoth	Session	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/ValidationTests.swift:187	-	-	-	-
+DUMP	instantiates	ambBoth	Session	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/ValidationTests.swift:225	-	-	-	-
+DUMP	instantiates	ambBoth	Session	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/ValidationTests.swift:265	-	-	-	-
+DUMP	instantiates	ambBoth	Session	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/ValidationTests.swift:339	-	-	-	-
+DUMP	instantiates	ambBoth	Session	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/ValidationTests.swift:379	-	-	-	-
+DUMP	instantiates	ambBoth	Session	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/ValidationTests.swift:417	-	-	-	-
+DUMP	instantiates	ambBoth	Session	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/ValidationTests.swift:453	-	-	-	-
+DUMP	instantiates	ambBoth	Session	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/ValidationTests.swift:494	-	-	-	-
+DUMP	instantiates	ambBoth	Session	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/ValidationTests.swift:540	-	-	-	-
+DUMP	instantiates	ambBoth	Session	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/ValidationTests.swift:570	-	-	-	-
+DUMP	instantiates	ambBoth	Session	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/ValidationTests.swift:609	-	-	-	-
+DUMP	instantiates	ambBoth	Session	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/ValidationTests.swift:639	-	-	-	-
+DUMP	instantiates	ambBoth	Session	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/ValidationTests.swift:672	-	-	-	-
+DUMP	instantiates	ambBoth	Session	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/ValidationTests.swift:750	-	-	-	-
+DUMP	instantiates	ambBoth	Endpoint	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/ValidationTests.swift:751	-	-	-	-
+DUMP	instantiates	ambBoth	Session	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/ValidationTests.swift:796	-	-	-	-
+DUMP	instantiates	ambBoth	Endpoint	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/ValidationTests.swift:797	-	-	-	-
+DUMP	instantiates	ambBoth	Session	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/ValidationTests.swift:832	-	-	-	-
+DUMP	instantiates	ambBoth	Endpoint	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/ValidationTests.swift:833	-	-	-	-
+DUMP	instantiates	ambBoth	Session	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/ValidationTests.swift:866	-	-	-	-
+DUMP	instantiates	ambBoth	Endpoint	/home/ishaq2321/bb_tests/repositories/alamofire/Tests/ValidationTests.swift:867	-	-	-	-
+DUMP	instantiates	unresolved	VStack	/home/ishaq2321/bb_tests/repositories/alamofire/watchOS Example/watchOS Example WatchKit Extension/ContentView.swift:32	-	-	-	-
+DUMP	instantiates	unresolved	Button	/home/ishaq2321/bb_tests/repositories/alamofire/watchOS Example/watchOS Example WatchKit Extension/ContentView.swift:33	-	-	-	-
+DUMP	instantiates	unresolved	Text	/home/ishaq2321/bb_tests/repositories/alamofire/watchOS Example/watchOS Example WatchKit Extension/ContentView.swift:34	-	-	-	-
+  qualified-name join: 0 row(s) resolved by the qualified-name join (the name model alone would not have resolved them) — slash branch: 0 of 0 row(s) asked · namespace branch: 0 of 0 row(s) asked (the namespace branch is STRUCTURALLY IMPOSSIBLE in this language: no file publishes a module-kind symbol, so no bare target can be qualified)
+  case fold (project key space): 0 row(s) moved from unresolved to a declaration whose spelling differs only in case (this language is not opt-in: the fold is inert)
+  module-qualified resolution: 0 row(s) retargeted from '<Module>.<name>' to the leaf, because the claimed module's file is the ONE file in the repo declaring that name
+  module channel: 0 row(s) resolved through it — the claimed module's file declares the name once, so the qualified spelling names that declaration even where the bare name is NOT unique project-wide
+  module channel refusals: 0 row(s) where the module's file declares the name NOWHERE (a re-export, an unpublished record selector, or a class-instance name) and 0 where it declares it more than once
+  implements class-like resolution: 0 row(s) resolved by the class-like rule (the key's CLASS declarations under the bare, then the parenthesised, spelling; a member of the same name is not a rival for an `implements` row)
+incoming gate — swift
+corpus root: /home/ishaq2321/bb_tests/repositories (OVERRIDDEN by BB_CORPUS_ROOT — a DIFFERENT population from the default <corpus-root>/bb_tests/repositories; a rate measured here is not comparable with a rate measured there)
+population: 98 parsed of 98 sampled (corpus has 98 .swift files across 1 repos; stride sample)
+population: admitted extensions = .swift (SOURCE: the CALLER'S ARGUMENT (an explicit set — deliberate, and the table's set is printed beside it)) (the ROUTER'S ONE TABLE says: .swift — SAME as this run) (ONE spelling) — PLUS a bare BASENAME equal to any of them WHEN THE ROUTER'S OWN DETECTION GIVES IT TO THIS LANE (`Makefile` has no extension to match, and an extension-only rule measured 129 files where the production router admits 98 for THIS lane in THIS run — but the router's verdict is a LANGUAGE, not a spelling: `dart-sdk/sdk/bin/dart` is a bash script and is NOT this lane's file).
+project index: NOT USED — this is the per-file population, which is NOT the one production parses (re-run with --index to measure that one)
+excluded from that population: 0 tracked-but-absent/unreadable + 0 over the 1 MB cap  — above the cap the engine extracts structurally, not as an analyzer
+parse failures: 0   degraded (regex fallback): 0
+endpoint keys indexed: name + 0 qualifiedName alias(es). A lane that publishes a file-scoped qualified name and targets that path is measured, not missed.
+ambiguous is counted by DECLARATION here. The kind-count is shown beside it because the fleet's earlier number used it, and the two differ by two orders of magnitude.
+resolution scope: PER PROJECT (the repository a file belongs to) — production's scope. `parallel-indexer.resolveRelationships` fills `target_symbol_id` only from a project-scoped qualified-name exact match, or from a bare name whose count in THAT project is exactly 1 (`_res_name.cnt = 1`, `WHERE s.project_id = ?`). A name that collides with a declaration in ANOTHER project is not ambiguous to production and is not counted as ambiguous here.
+
+TABLE 1 — PER PROJECT, the scope production resolves in (this is the verdict's):
+type          edges    resolved  collRes  amb(decl)  amb(kind)  unresolved  extOK   ext?    extFAIL  bindOK   bind?   bindFAIL  causeOK  causeFAIL
+----------------------------------------------------------------------------------------------------------------------------------------------------
+calls         5421     1853      0         2186       931        654         728     0       0        0        0       0         0        0
+uses          5187     2278      0         2488       1258       421         0       0       0        0        0       0         0        0
+contains      3017     3017      1469      0          0          0           0       0       0        0        0       0         0        0
+imports       182      0         0         0          0          0           182     0       0        0        0       0         0        0
+references    183      0         0         0          0          0           183     0       0        0        0       0         0        0
+exports       101      100       0         0          0          0           1       0       0        0        0       0         0        0
+extends       186      116       0         23         23         47          0       0       0        0        0       0         0        0
+implements    220      60        0         30         30         130         0       0       0        0        0       0         0        0
+overrides     41       41        0         0          0          0           0       0       0        0        0       0         0        0
+instantiates  1903     893       0         816        748        194         0       0       0        0        0       0         0        0
+decorates     1913     0         0         2          2          338         1573    0       0        0        0       0         0        0
+renders       1        0         0         0          0          1           0       0       0        0        0       0         0        0
+mixes_in      0        0         0         0          0          0           0       0       0        0        0       0         0        0
+part_of       0        0         0         0          0          0           0       0       0        0        0       0         0        0
+---------------------------------------------------------------------------------------------
+TOTAL         18355    8358      1469      5545       2992       1785        2667    0       0        0        0       0         0        0
+collRes = of `resolved`: the target had MORE THAN ONE declaration, so production's tie-break chose the row — the indexer measures 37,318 of 49,729 such picks as WRONG · extOK = external claim the PROJECT CONFIRMS · ext? = claim no check can reach (no identifier owner, and no project fact for it) · extFAIL = claim the project REFUTES, counted against the lane
+bindOK = a target SPELLED as a binding (`<callable>\u0000<binding>`), which no declaration can answer · bind? = a separator with nothing after it · bindFAIL = marked as a binding but spelled so it CAN name a declaration, counted against the lane
+causeOK = bucket 3: the target names nothing here and the edge DECLARED why (a base beyond the run's reach), so it is stated rather than claimed — NEVER folded into resolved · causeFAIL = a declared cause whose own reason does not check out, counted against the lane
+amb(kind) is a SUBSET of amb(decl), printed beside it for comparison: resolved + amb(decl) + unresolved + bindOK + bind? + bindFAIL + extOK + ext? + extFAIL + causeOK + causeFAIL = the edge count, exactly.
+separator tripwire: 0 published key(s) contain `\u0000` of 18355 edges measured (0 required: a declaration name carrying it would make a binding claim unfalsifiable)
+    of those 2667 verified: 2667 by owner lookup in the key space, 0 against the project's own pubspec files + file list
+EDGES A MARKER SET EXPLAINS — NOT-RESOLVED, PLUS BINDINGS (diagnostic, PER PROJECT scope, up to 5 marker sets per type ordered by amb+unresolved, then any binding-bearing set):
+type          metadata KEYS on the edge                           resolved  amb      unres    extClaim  binding  cause
+--------------------------------------------------------------------------------------------------------------------------
+calls         sourceDeclarationLine                               1853      2186     654      0         0        0
+uses          isMemberRead                                        1357      2463     420      0         0        0
+uses          isFieldAccess                                       67        25       1        0         0        0
+extends       reasonCode                                          91        22       25       0         0        0
+extends       (no marker)                                         25        1        22       0         0        0
+implements    isImplements                                        60        30       130      0         0        0
+instantiates  isInstantiation                                     872       810      194      0         0        0
+instantiates  isSuperInit                                         1         6        0        0         0        0
+decorates     decoratedDeclaration+decoratorLine+isDecorator+isSwiftAttribute  0         2        338      0         0        0
+renders       isRenderHost+renderHost+renderTarget                0         0        1        0         0        0
+--------------------------------------------------------------------------------------------------------------------------
+extClaim = a claim on this marker set the project VERIFIED or that no check can reach · binding = edges on this marker set SPELLED as a binding · cause = edges on this marker set whose analyzer DECLARED why it could not reach the base (bucket 3; never a resolution, and its own column so it cannot be mistaken for one). Grouped by KEY only: a value would split one marker into a signature per symbol it names.
+
+TABLE 2 — PER CORPUS (one pooled key space; NOT the verdict's scope, shown because every earlier dart number in this programme was measured this way):
+type          edges    resolved  amb(decl)  unresolved  extFAIL
+-----------------------------------------------------------------
+calls         5421     1040      2999       654         0
+uses          5187     1155      3611       421         0
+contains      3017     3017      0          0           0
+imports       182      0         0          0           0
+references    183      0         0          0           0
+exports       101      63        37         0           0
+extends       186      112       27         47          0
+implements    220      19        71         130         0
+overrides     41       8         33         0           0
+instantiates  1903     746       963        194         0
+decorates     1913     0         2          338         0
+renders       1        0         0          1           0
+mixes_in      0        0         0          0           0
+part_of       0        0         0          0           0
+-----------------------------------------------------------------
+TOTAL         18355    6160      7743       1785        0
+
+BINDING INTENT — the EXACT test beside the count model's upper bound (resolvedAmongCollision):
+  intended = a declaration in the edge's OWN FILE ON the edge's own line answers to the target
+  (exact only where the edge line IS the target symbol's line: contains, exports.)
+  For every other type the edge line is the READ SITE, so a same-file row is sameFileUnproven —
+  not wrong and not right; arbitraryTwin is the file-crossing class in both cases.
+  type          edges    intended  sameFileUnproven arbitraryTwin            nothingAnywhere  noTarget
+  calls         5421     0         1237             2802                     1382             0
+  uses          5187     0         1769             2997                     421              0
+  contains      3017     3017      0                0                        0                0
+  imports       182      0         0                0                        182              0
+  references    183      0         0                0                        183              0
+  exports       101      99        1                0                        1                0
+  extends       186      0         26               113                      47               0
+  implements    220      0         51               39                       130              0
+  overrides     41       0         41               0                        0                0
+  instantiates  1903     0         423              1286                     194              0
+  decorates     1913     0         0                2                        1911             0
+  renders       1        0         0                0                        1                0
+  TOTAL         18355    3116      3548             7239                     4452             0
+  INTENT CLOSURE: every row closes — intended+sameFileUnproven+arbitraryTwin+nothingAnywhere+noTarget == edges.
+  COLUMN NAMES SPELL THE MEANING, because a previous name cost a lane 45,967 edges of
+  false alarm: sameFileUnproven = the OWN FILE declares it (line inconclusive here);
+  arbitraryTwin = the OWN FILE DECLARES NOTHING and another file does — THIS is the
+  own-file-absent class; nothingAnywhere = NO FILE IN THE RUN declares it, which is NOT
+  the same question and is two orders of magnitude smaller on nim's calls row.
+  validated against the STORE by validation/m14/fixtures/hcl/tools/store-binding-truth.mts — its
+  own-file+own-line column is this class read off brain_relationship.target_symbol_id.
+CLAIM-CARRYING AMBIGUOUS EDGES — the amb(decl) column is NOT claim-aware. Its claim-carrying
+share, BY CLAIM KIND: 0 of this lane's 5545 ambiguous edge(s) carry a claim — 0 VERIFIED · 0 NOT verified · 0 REFUTED · 0 CONTRADICTED · 0 OWN-FILE-SILENT · 0 n/a.
+    (none of this lane's 5545 ambiguous edge(s) carries a claim — NONE OF 5545, not zero of
+     a zero. A MEASURED zero of the claim-carrying class, not an absent lane.)
+  A CLAIM IS NOT A RESOLUTION: the outcome is deliberately untouched, because an edge can be BOTH
+  ambiguous and file-shaped, and subtracting the claim would HIDE a real collision rather than
+  resolve it. Size the repairable work from the VERIFIED count, not the raw amb(decl) column.
+
+CLAIM-CARRYING RESOLVED EDGES — the tie-break's DISCARDED claims, recorded because they were
+DROPPED. A claim that arrived on a row the OWN FILE already answered is now RECORDED, and it
+moved no count: 0 of this lane's 8358 resolved edge(s) carry a claim the
+tie-break settled — 0 VERIFIED · 0 NOT verified · 0 REFUTED · 0 CONTRADICTED · 0 OWN-FILE-SILENT · 0 n/a.
+    (none of this lane's 8358 resolved edge(s) carries a claim the tie-break settled — a
+     MEASURED zero of the class, not an absent block.)
+  A CLAIM IS NOT A RESOLUTION, AND A DISCARDED CLAIM IS NOT A DEFECT: the tie-break IS production's
+  own rule (the own file's declaration is the answer), so the claim is refuted rather than applied.
+  It is counted here so that "how many claim-carrying edges did the name model settle" is READABLE.
+
+AMBIGUOUS / UNRESOLVED TARGETS (worklist; counts sampled per type — don't read a type's absence here as a zero, read TABLE 1):
+  calls
+    amb  cancel                                     17 declarations  [enum_member|method]
+    amb  responseString                             2 declarations  [method]
+    amb  data                                       9 declarations  [enum_member|method|property]
+    amb  removeItem                                 2 declarations  [method]
+    unres  endRefreshing
+    unres  removeAll
+    unres  addTarget
+    unres  beginRefreshing
+    ^ amb: showing 4 of 25 collected + **1370 omitted by the 25-name cap and never collected** · unres: showing 4 of 25 collected + **455 omitted by the cap**. THIS LIST IS A SAMPLE — read TABLE 1 for the full counts.
+  uses
+    amb  request                                    189 declarations  [enum_member|method|property]
+    amb  description                                9 declarations  [method|property]
+    amb  response                                   14 declarations  [method|property]
+    amb  result                                     13 declarations  [method|property]
+    unres  rootViewController
+    unres  last
+    unres  viewControllers
+    unres  displayModeButtonItem
+    ^ amb: showing 4 of 25 collected + **1111 omitted by the 25-name cap and never collected** · unres: showing 4 of 25 collected + **236 omitted by the cap**. THIS LIST IS A SAMPLE — read TABLE 1 for the full counts.
+  extends
+    amb  Request                                    9 declarations  [class|extension]
+    amb  EventMonitor                               2 declarations  [extension|interface]
+    amb  DataRequest                                7 declarations  [class|extension]
+    amb  URLRequestConvertible                      3 declarations  [extension|interface]
+    unres  UIResponder
+    unres  UITableViewController
+    unres  Sendable
+    unres  NSObject
+    ^ amb: showing 4 of 7 collected · unres: showing 4 of 10 collected. THIS LIST IS A SAMPLE — read TABLE 1 for the full counts.
+  implements
+    amb  URLRequestConvertible                      3 declarations  [extension|interface]
+    amb  AlamofireExtended                          2 declarations  [extension|interface]
+    amb  Error                                      7 declarations  [enum|extension|struct]
+    amb  RequestRetrier                             2 declarations  [extension|interface]
+    unres  UIApplicationDelegate
+    unres  UISplitViewControllerDelegate
+    unres  Sendable
+    unres  LocalizedError
+    ^ amb: showing 4 of 6 collected · unres: showing 4 of 25 collected + **17 omitted by the cap**. THIS LIST IS A SAMPLE — read TABLE 1 for the full counts.
+  instantiates
+    amb  Protected                                  6 declarations  [class|extension]
+    amb  Request                                    9 declarations  [class|extension]
+    amb  DataResponse                               3 declarations  [extension|struct]
+    amb  Result                                     3 declarations  [enum|extension]
+    unres  NumberFormatter
+    unres  CACurrentMediaTime
+    unres  Package
+    unres  JSONEncoder
+    ^ amb: showing 4 of 24 collected · unres: showing 4 of 25 collected + **118 omitted by the cap**. THIS LIST IS A SAMPLE — read TABLE 1 for the full counts.
+  decorates
+    amb  unknown                                    2 declarations  [enum_member|property]
+    unres  main
+    unres  unchecked
+    unres  available
+    ^ amb: showing 1 of 1 collected · unres: showing 3 of 3 collected. THIS LIST IS A SAMPLE — read TABLE 1 for the full counts.
+  renders
+    unres  VStack
+    ^ amb: showing 0 of 0 collected · unres: showing 1 of 1 collected. THIS LIST IS A SAMPLE — read TABLE 1 for the full counts.
+
+VERDICT: FAIL — CLAUSE 1 (every edge resolves, or carries a claim the project verifies) FAILS — 7330 ambiguous/unresolved + 0 refuted claim(s) + 0 claim(s) no check can reach (ext? 0, bind? 0)  --  5545 ambiguous + 1785 unresolved of 18355 edges, resolved against the file's OWN PROJECT (production's scope)
+  clause 1 FAIL — every edge resolves, or carries a claim the project verifies
+           7330 ambiguous/unresolved + 0 refuted claim(s) + 0 claim(s) no check can reach (ext? 0, bind? 0)
+  clause 2 ok   — every ambiguous/unresolved edge classified by a NAMED cause, with a measured count
+           no edge carries a declared cause (residual 7330)
+  clause 3 ok   — each cause fixed over the SAME population, or ruled with a RUN FALSIFIER
+           no declared cause carries a count, so there is nothing to rule
+  clause 4 ok   — extFAIL / bindFAIL / causeFAIL = 0
+           extFAIL 0 · bindFAIL 0 · causeFAIL 0
+  (the same edges under the pooled corpus key space: 7743 ambiguous + 1785 unresolved — that number is about the CORPUS's name collisions, not about resolution as production performs it)
+instrument self-test: PASS (control fired)
+
+Scope of a PASS: this population, this analyzer digest, resolution only. It does NOT
+say the edges point at the RIGHT declaration — that is differential.ts's question.

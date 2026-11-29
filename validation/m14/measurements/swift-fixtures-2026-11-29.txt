@@ -3,6 +3,7 @@ SCOPED run (swift of 50 lanes): results are printed here and NO evidence is writ
 PASS  swift/attributed-enum-case
 PASS  swift/bare-member-read-uses
 PASS  swift/base-kind-presumption
+PASS  swift/c-functions-not-constructions
 PASS  swift/case-pattern-recovery
 PASS  swift/decorates-attributes
 PASS  swift/edges-and-patterns
@@ -27,7 +28,7 @@ PASS  swift/unwrap-write-gate
 PASS  swift/write-gate
 PASS  swift/xctest-citation
 
-summary: {"swift":{"pass":26,"fail":0}}
+summary: {"swift":{"pass":27,"fail":0}}
 (baseline gate covers only the 1 lane(s) this scoped run selected; a full run is the milestone's gate)
 fixture baseline gate: no regressions
 
