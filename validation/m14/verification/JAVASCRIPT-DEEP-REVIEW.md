@@ -92,3 +92,50 @@ re-measurement until it is fixed**, and it is not this lane's file to patch.
 - the 100,533 `ambiguousByDecl` (is it same-name-per-class, i.e. the member view, or real collisions?)
 - `uses` 162,867 unresolved and `calls` 281,989 unresolved by target shape
 - the doc-truth pass over `docs/analyzers/javascript.md` (F1 already falsifies one row)
+
+---
+
+## F6 — the unresolved `calls` wall is HOST AND FRAMEWORK vocabulary, not project names
+
+Draw: 400 files per repo, `--dump` with a 4,000-row bound (**not truncated** — the marker did not fire),
+4,000 rows captured, classified by label × outcome:
+
+| label | outcome | rows |
+| --- | --- | --- |
+| calls | unresolved | **1,255** |
+| uses | bindingVerified | 963 |
+| calls | externalVerified | 569 |
+| calls | bindingVerified | 419 |
+| uses | unresolved | **347** |
+| imports | unresolved | 179 |
+
+**Every one of the 1,255 unresolved `calls` carries no `reasonCode` and no `bindReason`** (`-` in both
+the 8th and 9th dump columns), so the row says nothing about why it failed. Their targets, by count:
+
+`querySelector` 127 · `addEventListener` 101 · `join` 79 · `toEqual` 55 · `equal` 51 ·
+`toHaveClass` 49 · `click` 35 · `then` 33 · `getAttribute` 33 · `get` 30 · `dispatchEvent` 26 ·
+`toggle` 21
+
+Three vocabularies, none of them the project's: the **DOM/browser** (`querySelector`, `addEventListener`,
+`getAttribute`, `dispatchEvent`, `click`, `toggle`), **ECMAScript builtins** (`join`, `then`, `get`) and a
+**test framework** (`toEqual`, `equal`, `toHaveClass`). No admitted file can declare them, so the name
+model can never bind them — the same shape as cpp's 79,969 all-caps macro calls and ruby's 4,797
+`assert_equal`.
+
+The available instrument is the arbiter's `namespace` claim (a CLOSED, cited vocabulary, the cpp `std::`
+precedent) — and it must be gated by RECEIVER EVIDENCE, or a project method that happens to be named
+`join` would be claimed as a host builtin. That gating is the part this round has not measured yet.
+
+## F7 — the doc's default-import claim is contradicted by the arbiter, and the store is where to settle it
+
+`src/ast/real-javascript-analyzer.ts` publishes, for `import Widget from "./b.js"`:
+`target = "./b.js:Widget"`, `metadata.declaredKind = "default"` (probed directly). The PRODUCTION store
+has a rule keyed on exactly that value (`src/ast/import-resolution.ts:452`, `defaultExportByFile`), so
+the lane's spelling is the one that rule reads. The ARBITER does not read `declaredKind` at all
+(`grep -c declaredKind script/m14/incoming-rule.ts` → 0), so in every gate run these rows read
+`unresolved` no matter how well they resolve in production.
+
+That makes F1 an **instrument disagreement**, not a lane defect — and it must be settled in the store
+(`validation/m14/fixtures/javascript/store-resolution-census.mts`) before anything is changed in the
+analyzer. Changing the row to satisfy the gate would be the "satisfy the instrument" defect this lane's
+own history is full of.
