@@ -10,7 +10,7 @@
   "population": "parsed=19347/19347 admitted=19347 exts=scala,sc,sbt index=no",
   "metric": "ambiguous counted by DECLARATIONS (distinct-file declarations), not distinct kinds",
   "analyzer": "src/ast/real-scala-analyzer.ts",
-  "analyzerDigest": "sha256:4b7ed91cf998e1bd",
+  "analyzerDigest": "sha256:a003da8ae1460b8a",
   "generated": "2026-10-23",
   "measurementForm": "one arm run over the whole admitted population",
   "populationNote": "THE POPULATION IS THE WHOLE ADMITTED SET. MEASURED over BB_CORPUS_ROOT=$PWD/.corpus on 2026-10-22: 19347 admitted files of 19347 paths, 4 repositories (scala3 18,616 \u00b7 cats-effect 462 \u00b7 gql-sangria 267 \u00b7 pixie 2), 199 symlinked directories followed over 202 corpus entries, 0 files over the 1 MiB cap. THE RULE: the admitted set is the GIT-TRACKED set, `git ls-files` per repository under the cap, extensions .scala/.sc/.sbt \u2014 NOT a disk walk. THE SCOPE: index=no, the PER-FILE population: resolution is per project (the repository a file belongs to), which is production's scope. THE ARM PARSED 19347 OF 19347 FILES, so the whole population was measured and no stride or subsample is involved. \u21d2 THE PREVIOUS DECLARATION'S corpusTotal: 18964 IS SUPERSEDED: it was generated 2026-10-10 with corpusRepos: 2, and the 383-file delta is the net of corpus growth that this lane does not decompose from a number alone.",
