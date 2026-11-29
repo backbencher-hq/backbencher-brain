@@ -366,6 +366,41 @@ const ONTOLOGY_MUTANTS: SwiftMutant[] = [
   // must come back with it; the cases they pinned are recorded in
   // validation/m14/measurements/swift-owner-channel-2026-11-29.md so nothing is lost.
 
+  // ── THE XCTEST RESERVED-NAME CITATION (2026-11-29) ─────────────────────────────────────────────
+  {
+    id: "swift/xctest-citation-list-blind",
+    language: "swift",
+    defectClass: "fabricated-payload",
+    description:
+      "CITATION regression: makes the reserved-name list BLIND — it claims a name even when the project DECLARES it, i.e. the hiding risk made real. With `strict-absent` gone, `wait` (4 real declarations corpus-wide) and a project's own `expectation` would be certified external, so the project's own code reads as framework API. MEASURED motivation: 781 rows (20.9% of the alamofire calls residual) from 4 distinct XCTest names, against a vocabulary where `func wait`=4 and `func measure`=5 are real project functions. Caught by swift/xctest-citation's forbid rows",
+    transform: (r: any) => ({
+      ...r,
+      relationships: rels(r).map((x: any) => {
+        // Strip the policy marker: the claim stays but stops falling through on a declared name.
+        if (!x?.metadata?.languageNamespacePolicy) return x
+        const md = { ...x.metadata }
+        delete md.languageNamespacePolicy
+        return { ...x, metadata: md }
+      }),
+    }),
+  },
+  {
+    id: "swift/xctest-citation-dropped",
+    language: "swift",
+    defectClass: "relationship-loss",
+    description:
+      "CITATION regression: drops the reserved-name citation entirely, so the lane is back to emitting NO claim of any kind and every framework-only target is unresolvable BY CONSTRUCTION (the state that made 781 XCTest rows residual). Caught by swift/xctest-citation's citation expects",
+    transform: (r: any) => ({
+      ...r,
+      relationships: rels(r).map((x: any) => {
+        if (!x?.metadata?.languageNamespace) return x
+        const md = { ...x.metadata }
+        delete md.languageNamespace
+        delete md.languageNamespacePolicy
+        return { ...x, metadata: md }
+      }),
+    }),
+  },
   // ── BASE-KIND PRESUMPTION (2026-11-29) ─────────────────────────────────────────────────────────
   {
     id: "swift/base-kind-presumption-undisclosed",
