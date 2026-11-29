@@ -337,7 +337,7 @@ not a cpp emission defect.
 | F9 | per-file owner evidence was two shapes | **EXTENDED** | written-type receiver + qualified callee (`Widget::f()`); the fixture's typed-local negative became a POSITIVE because it was pinning a limitation as a contract, with a new `auto` negative in its place |
 | F1 | 646,248 rows carry no declared cause | **OPEN — needs the index** | a per-file cause is refuted wherever the name IS declared; the honest cause needs `indexUsable` + an index-absent answer |
 | F11/F12 | instantiates 28.4%, extends 66.3% | **TRIAGED (stride)** | on a 120-file dump every non-resolved target is a PROJECT type (`Value`, `EwxSizerItem`, `DartReturnInstr`, `FunctionData`, `Rule`), 0 `std::` — so the whole-population triage is the next step, not a claim-class fix |
-| new | the three ruled-out values had **no written RULED decision** in the spec and no attestation | **FIXED** | added CP13/CP14/CP15 (language-semantic, with the measured near-misses) + `validation/m14/fixtures/cpp/ruling-attestation.json` citing the artefact that EXISTS (`validation/cpp-audit/relationship-coverage.json`: 1,425 attribute sites, 763 render-verb calls, 3,695 base clauses) |
+| new | the three ruled-out values had **no written RULED decision** in the spec and no attestation | **FIXED — the arbiter now certifies all three** | added CP13/CP14/CP15 (language-semantic, with the measured near-misses) + `validation/m14/fixtures/cpp/ruling-attestation.json` citing the artefact that EXISTS (`validation/cpp-audit/relationship-coverage.json`: 1,425 attribute sites, 763 render-verb calls, 3,695 base clauses) |
 | new | two duplicate-text defects in the doc | **FIXED** | the superseded "715 classes" R1 bullet now appears once, after the measured 23; the exact-duplicate "what was deliberately not done" paragraph is gone (0 exact duplicates) |
 
 ### Open, in the order the measurements argue for
@@ -347,3 +347,23 @@ not a cpp emission defect.
 3. **Re-run both arms** (index-less and `--index`) with the current analyzer so the owner arms' effect is measured rather than assumed.
 4. **F7** — the owner's decision on type-position `references`.
 5. **The narrowed `part_of` remainder** (25,326 unresolved at whole population) — 86% of targets name a file that IS in the population, but the claim cannot name a `.h` without being refuted by a run that admits the C lane's population. This is a SHARED-gate finding (the gate's file list should admit a language's headers), filed rather than patched here.
+
+### The arbiter's verdict on the ruled-out set (final, after three corrections)
+
+`BB_CORPUS_ROOT=… bun run script/m14/ontology-coverage-gate.ts cpp --fresh` over 9,725 admitted files:
+
+```
+emitted 11/14   ruled-sound 3   FALSIFIED 0   ruled-without-justification 0   ruled-unknown 0
+decorates  RULED-SOUND  … 0 construct sites … Written ruling: script/m14/spec/cpp-completeness.json#CP13
+mixes_in   RULED-SOUND  … 0 construct sites … Written ruling: script/m14/spec/cpp-completeness.json#CP15
+renders    RULED-SOUND  … 0 construct sites … Written ruling: script/m14/spec/cpp-completeness.json#CP14
+```
+
+It took three corrections, and each one was the instrument being right:
+
+1. **no attestation** → the gate cannot distinguish "measured zero" from "never measured";
+2. **near-miss counts in `constructSites`** → the gate read 763 render-verb calls as 763 rendered
+   components and FALSIFIED `renders`. `constructSites` counts sites of the RULED CONSTRUCT (0 for
+   each value here); the near-misses are evidence FOR the ruling and live in the notes;
+3. **the value's name in the `question` field instead of the `resolution`** → two written rulings
+   read as "no written ruling was found", because `rulingFor()` matches the body text.
