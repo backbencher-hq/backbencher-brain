@@ -1,52 +1,22 @@
-RUBY LANE — FINAL GATE BATTERY (2026-11-29, wave 6 close)
-commit 84abe4f3d
+RUBY LANE — FINAL GATE BATTERY (2026-11-29, wave 6 close, RUBY-D28 included)
+commit c6b31348c
 
 == 1. FIXTURES ==
-PASS  ruby/bare-call-owner
-PASS  ruby/callsite-lines-825
-PASS  ruby/core-class-claim
-PASS  ruby/dsl-claim-needs-test-code
-PASS  ruby/dsl-package-claim_test
-PASS  ruby/external-override
-PASS  ruby/file-scope-owner-pins
-PASS  ruby/foreign-singleton-ivar
-PASS  ruby/framework-surface-pins
-PASS  ruby/ivar-identity
-PASS  ruby/ivar-receiver-owner
-PASS  ruby/m60-deep-round
-PASS  ruby/master-review-wave
-PASS  ruby/member-identity
-PASS  ruby/member-language-claim
-PASS  ruby/mixes-in-modules
-PASS  ruby/mixin-discriminator
-PASS  ruby/ontology-factory-and-names
-PASS  ruby/ontology-imports-exports
-PASS  ruby/payload-and-complexity
-PASS  ruby/rack-wave-regressions
-PASS  ruby/receiver-write-is-not-local
-PASS  ruby/scoped-type-identity
-PASS  ruby/second-review
-PASS  ruby/stdlib-requires
-PASS  ruby/variable-receiver-owner
 summary: {"ruby":{"pass":26,"fail":0}}
 
 == 2. MUTANTS ==
-
 all 59 mutants caught - the gates can fail
 
 == 3. CLAIM + IDENTITY CENSUS ==
-corpus arm: 958 file(s) parsed, 1043 file claim(s) re-checked against the disk
-counts: {"fileClaim":7,"memberIdentity":8,"superTypes":3,"coreClaim":11,"decoysChecked":31}
+counts: {"fileClaim":7,"memberIdentity":8,"superTypes":3,"coreClaim":13,"decoysChecked":32}
 
 PASS — every claim re-derived from the tree/disk, every decoy silent, every class fired.
 
-== 4. M12 DIFFERENTIAL (60-file slices) ==
-[rake] ruby: files=60 tree-truth=4565 file-level-label-target-covered=4565 (100%) MISSING=0 | analyzer-edges=2399 unexplained=0 (0%) heuristic=0 hash=e532d99042ff3217
-[rack] ruby: files=60 tree-truth=7261 file-level-label-target-covered=7261 (100%) MISSING=0 | analyzer-edges=2671 unexplained=0 (0%) heuristic=0 hash=b8be29c936c70b86
+== 4. M12 DIFFERENTIAL ==
+[rake] ruby: files=60 tree-truth=4637 file-level-label-target-covered=4637 (100%) MISSING=0 | analyzer-edges=2429 unexplained=0 (0%) heuristic=0 hash=7fdee43484b6abc5
+[rack] ruby: files=60 tree-truth=8119 file-level-label-target-covered=8119 (100%) MISSING=0 | analyzer-edges=2770 unexplained=0 (0%) heuristic=0 hash=fae9e4cc75fee3d7
 
-== 5. M12 ORACLE VERIFY (rack, EVERY file, both directions) ==
-calls: truth 2005 · covered 2005 · MISSING 0 · analyzerEdges 2005 · UNEXPLAINED 0
-uses: truth 177 · covered 177 · MISSING 0 · analyzerEdges 177 · UNEXPLAINED 0
+== 5. M12 ORACLE VERIFY (rack, every file, both directions) ==
 AGREED on this population (both directions)
 
 == 6. DOC TRUTH + LABEL COVERAGE ==

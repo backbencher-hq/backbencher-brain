@@ -12,11 +12,11 @@ grammar `wasm/tree-sitter-ruby.wasm` (sha256 `93a5022855314cdb…`, tree-sitter-
 
 `BB_CORPUS_ROOT=/home/ishaq2321/bb_tests/repositories bun run script/m14/incoming-gate.ts ruby rb 0`
 — **958 admitted `.rb` across 14 repositories, 0 parse failures, 0 degraded, `index=no` (arm A)**.
-Artifact: `validation/m14/measurements/ruby-arm-2026-11-29-wave6-final.log`.
+Artifact: `validation/m14/measurements/ruby-arm-2026-11-29-final.log`.
 
 | type | edges | resolved | collRes | amb(decl) | amb(kind) | unresolved | extOK | causeOK |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| calls | 58,087 | 13,726 | 0 | 16,297 | 9,176 | **19,063** | **8,889** | 0 |
+| calls | 58,087 | 13,726 | 0 | 16,297 | 9,176 | **12,070** | **15,882** | 0 |
 | uses | 4,757 | **3,887** | 0 | 84 | 0 | **786** | 0 | 0 |
 | contains | 12,055 | 12,055 | 6,671 | 0 | 0 | 0 | — | — |
 | imports | 1,303 | 30 | 0 | 12 | 10 | **119** | **1,139** | 0 |
@@ -28,22 +28,22 @@ Artifact: `validation/m14/measurements/ruby-arm-2026-11-29-wave6-final.log`.
 | instantiates | 3,429 | 1,834 | 0 | 236 | 15 | 81 | **1,278** | — |
 | decorates / renders / part_of | 0 | 0 | 0 | 0 | 0 | 0 | — | — |
 | mixes_in | 396 | 322 | 0 | 34 | 10 | **19** | **21** | — |
-| **TOTAL** | **87,245** | **35,114** | 6,671 | **17,281** | 9,225 | **20,409** | **12,920** | **1,409** |
+| **TOTAL** | **87,245** | **35,114** | 6,671 | **17,281** | 9,225 | **13,416** | **19,913** | **1,409** |
 
-The closure is exact once the gate's third external outcome is counted: `35,114 + 17,281 + 20,409 +
-12,920 + 1,409 + 112 unverifiable = 87,245`. The 112 are `packageScope` claims the run could not answer
+The closure is exact once the gate's third external outcome is counted: `35,114 + 17,281 + 13,416 +
+19,913 + 1,409 + 112 unverifiable = 87,245`. The 112 are `packageScope` claims the run could not answer
 (a package no manifest in that repository names) — reported as what they are, never folded into the
 verified column. `amb(kind)` is a subset of
 `amb(decl)` and `collRes` a subset of `resolved`; both are reported beside and never added.
 
 **Verdict:** clause 2 (named cause per gap) **ok**, clause 3 (cause ruled over the SAME population)
 **ok**, clause 4 (`extFAIL / bindFAIL / causeFAIL = 0`) **ok**, clause 1 (everything resolves or
-carries a verified claim) **FAIL** — 37,690 ambiguous/unresolved rows. That is the honest wall and §4
+carries a verified claim) **FAIL** — 30,697 ambiguous/unresolved rows. That is the honest wall and §4
 prices it.
 
 **Against the session's starting point** (85,424 edges / resolved 30,319 / amb 19,229 / unresolved
-35,705 / extOK 0): determinate rows `resolved + extOK + causeOK` **30,319 → 49,443 (+19,124)**,
-unresolved **35,705 → 20,409 (−15,296)**, ambiguity **19,229 → 17,281 (−1,948)**. `calls` resolved is the one
+35,705 / extOK 0): determinate rows `resolved + extOK + causeOK` **30,319 → 56,436 (+26,117)**,
+unresolved **35,705 → 13,416 (−22,289)**, ambiguity **19,229 → 17,281 (−1,948)**. `calls` resolved is the one
 number that FELL (15,171 → 14,094) and that is the store's owner-channel withdrawal, priced in §3.
 
 ## 2. Gates
@@ -157,6 +157,12 @@ manifest reader did not read that file either.
 | RUBY-D26 | five truth-side drifts found by the whole-corpus verify: the retarget's full path, `new`'s four spellings, a default-parameter value, a local-left factory's arguments, `@x.new` | `ruby-oracle-verify.ts` on rack: nine disagreements → **AGREED in both directions** on all ten labels | differential slices **0%** unexplained |
 | RUBY-D24 | the stdlib require list learns the DEFAULT GEMS it was missing (`open3`, `ipaddr`, `abbrev`, `fiddle`, `io/nonblock`, `pstore`, `drb`, `rinda`); a BUNDLED gem (`webrick`) stays uncited | 6 rows uncited | 6 verified, decoy silent |
 
+### Wave 6 close (2026-11-29) — the vocabulary was shared and the list said otherwise
+
+| # | statement | before | after |
+| --- | --- | --- | --- |
+| RUBY-D28 | `describe`/`it`/`let`/`before` are defined by `minitest/spec` as well as RSpec, and `assert_*`/`refute_*` by `Test::Unit::Assertions` as well as `Minitest::Assertions` — the claim names the framework the manifest ACTUALLY declares | `calls` 19,063 unresolved, dominated by `it` 3,242 · `describe` 1,412 · `let` 946 · `assert_equal` 821 in projects declaring minitest or test-unit and NOT rspec | `calls` unresolved **12,070**, verified **15,882** (+6,993) |
+
 ### The trade, stated rather than hidden (unchanged from wave 1)
 
 `calls` resolved **15,171 → 14,094** and unresolved **24,544 → 27,521**. The cause is RUBY-D7 and it is
@@ -178,7 +184,7 @@ statement is "order 20-75 ms/file on this box", and both runs are on the record.
 
 | class | rows | why it is not a lane emission |
 | --- | --- | --- |
-| `calls` | 19,067 | the receiver names no type: a call CHAIN (`expect(x).to be(1)`, `Foo.bar.baz`), an instance variable or variable whose assignment the file does not prove, or a bare name whose only declaration is in another file. The test-DSL vocabulary is claimed (RUBY-D20) and the single-assignment variable receivers are proved (RUBY-D21); what remains needs either the receiver's TYPE — which the source never writes — or a gem/framework MEMBER INDEX, which is the store-side instrument and therefore a STORE decision. |
+| `calls` | 12,070 | the receiver names no type: a call CHAIN (`expect(x).to be(1)`, `Foo.bar.baz`), an instance variable or variable whose assignment the file does not prove, or a bare name whose only declaration is in another file. The test-DSL vocabulary is claimed (RUBY-D20) and the single-assignment variable receivers are proved (RUBY-D21); what remains needs either the receiver's TYPE — which the source never writes — or a gem/framework MEMBER INDEX, which is the store-side instrument and therefore a STORE decision. |
 | `overrides` | 60 | the last rows are the leaf-collapse self-collision reopen (`class Rake::TestCase < Test::Unit::TestCase`), where "beyond this run's reach" would be the WRONG statement — the run does reach that spelling; it is the class itself. 1,409 rows now declare their cause and 425 carry the language citation. |
 | `uses` | 786 | read-only instance variables (a framework DSL sets them): the USE is a fact, the DECLARATION is not — publishing a symbol at a read site would put a declaration where the source has none. |
 | `extends` | 156 + 386 amb | a base outside the corpus, and a leaf shared by several namespaces that the file does not declare itself (the `amb` class is the corpus's own key-space property). |
