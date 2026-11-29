@@ -25,7 +25,7 @@ canonical pages.
 | Completeness spec | [`script/m14/spec/powershell-completeness.json`](../../../script/m14/spec/powershell-completeness.json) |
 | Fixtures | `validation/m14/fixtures/powershell/` — 33 `.ps1`/`.psm1` + 33 expectation files |
 | Mutants | [`script/m60/powershell-mutants.ts`](../../../script/m60/powershell-mutants.ts) — 95 |
-| Measurements | `validation/m14/measurements/powershell-*.json` |
+| Measurements | seven files, each cited by its own name in §8 — a glob is not a citation: it resolves to nothing a reader can open |
 
 **Population, at every number in this page:** the whole admitted set, **1,181 files over 30
 repositories**, discovered the way the arbiter discovers it — a `git` checkout under
@@ -296,6 +296,7 @@ Collected because each one cost this lane a wrong number at least once.
 | `validation/m14/measurements/powershell-psd10-claim-census-2026-11-29.json` | the PSD10 both-arms trade, before the PS-B29/B30 fixes |
 | `validation/m14/measurements/powershell-psd10-claim-census-after-range-fix.json` | the same trade after, 325 → 101 candidates |
 | `validation/m14/measurements/powershell-grammar-nodes.json` | the served wasm's surface: 154 named / 429 ids / 14 fields |
-| `validation/m14/measurements/powershell-{decorates,extended}-census.json` | the `decorates` and extended-type populations behind §3's rulings |
+| `validation/m14/measurements/powershell-decorates-census.json` | the `decorates` population behind §3's ruling: **6,421** attribute sites over **421** files, 2,825 arguments, and **`sitesNamingDeclaredCallable` = 2** — both same-file validation/completion REGISTRATIONS already published as `calls`, which is why the ruling reads "**0** arguments that apply a declared callable **at declaration creation**" rather than a bare 0. The qualifier is the claim: quote the field, not the headline |
+| `validation/m14/measurements/powershell-extended-census.json` | the extended-type population behind `renders`/`mixes_in`: the runtime member-attachment family, the `-Value` argument census, and the falsifier list. Both files are **whole-population: 1,181 admitted / 1,181 parsed / 0 failed**, so no `†` is needed here |
 | `validation/m14/verification/POWERSHELL-FINAL-ROUND.md` | the final round's worklist, every number with the command that produced it |
 | `validation/m14/results/archive/powershell-lane-record.json` | why the perf figure is 50.7 ms/file at load 39.42 and is NOT a lane budget |
