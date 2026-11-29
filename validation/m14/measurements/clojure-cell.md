@@ -1,11 +1,11 @@
 ## §3 · THE CELL — CLOJURE, THE WHOLE ADMITTED POPULATION
 
 **THE VIEW**
-- the analyzer: `src/ast/real-clojure-analyzer.ts` · sha256 `e254e7ef0d82fe1776f8e0ec8b70d8b7b41ab8a0220b4349b3c115e9a85d2131`
-- the gate: `script/m14/incoming-gate.ts` · sha256 `7da7a2d862b98a3e88c75a6ae58cf2df8004ca423ccf3e81ed1a6a980a8148e1`
+- the analyzer: `src/ast/real-clojure-analyzer.ts` · sha256 `ff9c426ef54d04ace0677e62bad97ab64ae71d93354432db703acead9042d99d`
+- the gate: `script/m14/incoming-gate.ts` · sha256 `35ccc6e95a1b2d28b14edc4009aaf40d4377987d57177cc4123461c0f1305fa2`
 - the arbiter: `script/m14/incoming-rule.ts` · sha256 `9965df35342a6c336e715936fa2e4d27b2b313b62068d1a7f8a1738f260e18fc`
-- the spec: `script/m14/spec/clojure-completeness.json` · sha256 `54ae713e6788a4c70ec26b216bfbb920efeb203fb4c8b547ba9cd4db6cb45881`
-- **THE TREE AS A COMMIT: `5f5312328492051675a450067864c8f7be2b46a7`** — elixir: the arity identity reaches the instrument, and the truth stops convicting its own spelling
+- the spec: `script/m14/spec/clojure-completeness.json` · sha256 `2990c3d6e1977b16cd9bdf32cc58e97c4beb8c110efc9cbb693a03e35c5868a7`
+- **THE TREE AS A COMMIT: `de58a434aebaf9305ae9237c34ab4f53427d8ba8`** — clojure: the owner's six DONE conditions, read from committed artifacts
 - **THE ABSOLUTE CORPUS ROOT: `/home/ishaq2321/bb_tests/repositories`**
 - **THE POPULATION: 646 file(s) in 3 repositories** (the arm's own line: population: 646 parsed of 646 sampled (corpus has 646 .clj,cljs,cljc,edn files across 3 repos; stride sample))
 
@@ -18,24 +18,24 @@
 **THE MEASURES — TWO NAMED CLASSES**
 | edges | resolved | collRes | amb(decl) | amb(kind) | unresolved | extOK | ext? | extFAIL | bindOK | bind? | bindFAIL | causeOK | causeFAIL |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| 43304 | 30161 | 2048 | 760 | 119 | 2520 | 8031 | 852 | 0 | 980 | 0 | 0 | 0 | 0 |
+| 43413 | 30227 | 2049 | 770 | 121 | 2530 | 8051 | 852 | 0 | 983 | 0 | 0 | 0 | 0 |
 
-- **THE RESIDUAL = amb(decl) + unresolved = 760 + 2520 = 3280** (the gate's own verdict line) ⇒ **7.57% of the edges**
-- **resolved% = 69.65**
-- **THE VERIFIED CLASS = (resolved + extOK + bindOK)/edges = 90.46%** — **A SECOND, NAMED MEASURE** (bindOK = 0 on this lane, so it coincides numerically with (resolved + extOK)/edges, and the bindOK it read is printed above ✓✓)
-- **THE CLOSURE: resolved + amb(decl) + unresolved + extOK + ext? + extFAIL + bindOK + bind? + bindFAIL + causeOK + causeFAIL = 43304 = edges ✓✓** — and **amb(kind) = 119 IS REPORTED BESIDE amb(decl) AND NEVER ADDED ✓✓**
+- **THE RESIDUAL = amb(decl) + unresolved = 770 + 2530 = 3300** (the gate's own verdict line) ⇒ **7.60% of the edges**
+- **resolved% = 69.63**
+- **THE VERIFIED CLASS = (resolved + extOK + bindOK)/edges = 90.44%** — **A SECOND, NAMED MEASURE** (bindOK = 0 on this lane, so it coincides numerically with (resolved + extOK)/edges, and the bindOK it read is printed above ✓✓)
+- **THE CLOSURE: resolved + amb(decl) + unresolved + extOK + ext? + extFAIL + bindOK + bind? + bindFAIL + causeOK + causeFAIL = 43413 = edges ✓✓** — and **amb(kind) = 121 IS REPORTED BESIDE amb(decl) AND NEVER ADDED ✓✓**
 
 **THE NON-RESOLVED ROWS, NAMED SIDE BY SIDE**
 | rule | rows | share of the edges |
 |---|---|---|
-| **amb(decl)** — the name model finds more than one declaration | 760 | 1.76% |
-| **unresolved** — no declaration the rule can reach | 2520 | 5.82% |
-| **ext?** — a claim no check can reach | 852 | 1.97% |
+| **amb(decl)** — the name model finds more than one declaration | 770 | 1.77% |
+| **unresolved** — no declaration the rule can reach | 2530 | 5.83% |
+| **ext?** — a claim no check can reach | 852 | 1.96% |
 | **extFAIL / bindFAIL / causeFAIL** | 0 / 0 / 0 | — |
-| **THE RESIDUAL (the gate's own verdict line)** | **3280** | **7.57%** |
+| **THE RESIDUAL (the gate's own verdict line)** | **3300** | **7.60%** |
 
 **THE JOIN's OWN PRICE — BOTH BRANCHES, WITH THEIR ASKED COUNTS**
-- the gate's own line: 
+- the gate's own line: slash 0 of 16587 asked · namespace 703 of 26826 asked
 - **THE PRICE IS 994 ON THE GATE'S OWN ROWS** (the GATE's own pending rows, in the GATE's own key space (the analyzer's name + qualifiedName), on the whole admitted population)
 - **UNDER THE PRODUCTION's NAMESPACE SOURCE, ON THE SAME ROWS: null ⇒ THE NAMESPACE SOURCE's EFFECT: null ROWS**
 - **THE ANSWERING KEY IS QUALIFIED IN null OF null ROWS** ⇒ **NO SPELLING-COINCIDENCE CLASS IN THIS LANE's JOIN ✓✓** · RIGHT undefined · GUESSED undefined (null)
@@ -49,8 +49,8 @@
 | arm | edges | resolved | amb(decl) | amb(kind) | unresolved | extOK | ext? |
 |---|---|---|---|---|---|---|---|
 | BEFORE (the pre-join tree) | 43334 | 29921 | 1143 | 484 | 4245 | 7173 | 852 |
-| AFTER (the tree as it ships) | 43304 | 30161 | 760 | 119 | 2520 | 8031 | 852 |
-| **THE MOVE** | 0 | **240** | **-383** | -365 | -1725 | 858 | 0 |
+| AFTER (the tree as it ships) | 43413 | 30227 | 770 | 121 | 2530 | 8051 | 852 |
+| **THE MOVE** | 0 | **306** | **-373** | -363 | -1715 | 878 | 0 |
 
 **the resolved movement EQUALS the gate's own join counter; the NON-SUBSET columns do not move; `amb(kind)` is a SUBSET of `amb(decl)` and may move inside it ✓✓**
 

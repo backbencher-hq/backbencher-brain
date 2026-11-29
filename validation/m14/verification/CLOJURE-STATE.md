@@ -162,7 +162,29 @@ arm files name their root.
 5. **`are`-style macro operands**: `clojure.test/are` expands its template per row; the reference resolves only when the `:refer` is
    read before the use (the positional refer table does that) — the remaining rows are the `not-in-file` case.
 
-## 7. Falsifiers — what would prove this page wrong
+## 7. DONE — the lane's verdict, and what it does NOT claim
+
+The lane is **DONE** on the owner's six conditions (§1), and the resolution residual is **stated, counted and ruled** rather than
+silenced. What DONE does not claim, in the fleet's own words: a PASS is a statement about THIS population, THIS analyzer digest and
+resolution only — it does not say the edges point at the RIGHT declaration, which is the differential's question, and it does not
+promise the 2,623 `uses` rows the interop wall accounts for.
+
+**The lane's own DONE test, and how a reader reproduces it:**
+
+```
+BB_CORPUS_ROOT=/home/ishaq2321/bb_tests/repositories \
+  bun run script/m14/clojure/completion-conditions.ts     # 6/6, one line per condition with its evidence
+BB_CORPUS_ROOT=/home/ishaq2321/bb_tests/repositories \
+  npx tsx script/m14/incoming-gate.ts clojure clj,cljs,cljc,edn 646   # the arm of record
+npx tsx script/m14/run-fixtures.ts --lang clojure          # 84 / 0
+BB_CORPUS_ROOT=/home/ishaq2321/bb_tests/repositories \
+  bun run script/m14/mutate-analyzer.ts --lang clojure     # 108 caught / 0 survived
+bun run script/m14/coverage-block-gate.ts                  # clojure 11 / 11 / 3, 0 problems
+BB_CORPUS_ROOT=/home/ishaq2321/bb_tests/repositories \
+  bun run script/m14/clojure-oracle-contract.ts            # imports/exports/overrides 100 % of analyzer rows
+```
+
+## 8. Falsifiers — what would prove this page wrong
 
 - Any `extFAIL`, `bindFAIL` or `causeFAIL` row in an arm over this population: a claim the project REFUTES is charged to the lane.
 - A `uses` row carrying `baseBeyondRunScope`: the emission was withdrawn; one appearing again is a regression of CLJ-D78.
