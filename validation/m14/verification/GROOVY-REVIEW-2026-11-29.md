@@ -319,6 +319,43 @@ The census stands as measured. Recorded here because a lane that audits its own 
 more than one that only reports successes, and because the next agent to build a vocabulary will meet
 this same false positive.
 
+## 6c. THE BOOM-ROUND REVIEW — every one of the 15 vocabulary values has a verdict
+
+| value | verdict |
+| --- | --- |
+| calls, uses, contains, imports, exports, references, extends, implements, overrides, instantiates, decorates | **EMITTING** — 11 values, all with edges and a per-type row in §2 |
+| `mixes_in` | **REAL ABSENCE** — Groovy composes a trait with `implements` (3,182 clauses, already emitted); `@Mixin` was REMOVED from the language in Groovy 2.3 (0 in corpus); the scala/dart `with`-clause matches 0 lines |
+| `part_of` | **REAL ABSENCE** — a Dart directive; Groovy has no part-file mechanism (the 1 apparent hit is `part = part.trim()`) |
+| `renders` | **REAL ABSENCE** — the value denotes JSX/TSX element creation; Groovy builds markup imperatively (83 `MarkupBuilder` sites) with no component identity. A TagLib emitter was **examined and REFUSED**: a taglib declares tags the GSP layer invokes, so every target would be a symbol this analyzer never sees — an unsatisfiable gate, not a missing emitter |
+| `depends` | **NOT APPLICABLE** — not a vocabulary value; `DependsOn` was removed from the enum 2026-10-17 and exists only as the engine's DERIVED `DependsOnDerived` |
+
+Full verdicts with counts: `validation/m14/measurements/groovy-three-zeros-2026-11-29.md`.
+
+### Every residual class, named with a count
+
+| class | residual (population) | named cause | instrument that would move it |
+| --- | --- | --- | --- |
+| `calls` | 146,087 | **FLOOR** — dynamic-DSL receivers; 62.9% not even single-segment, 9.3% reachable | cross-module method-return inference (**out of scope, own budget**) |
+| `references` | 91,904 | 77.5% dotted roots the corpus declares (project code); `isGroovyImport` bulk is name-model work | 2,506 certified by the reserved-root claim; the rest needs the name model, not a citation |
+| `uses` | 26,456 | **FLOOR** — 98.4% of the bare residual is FIELD/PROPERTY names on receivers, i.e. the same DSL floor as `calls` | same receiver inference |
+| `instantiates` | 19,112 | 67.2% names a class declared nowhere (library types) | a SYMBOL-LEVEL library-type vocabulary — a new vocabulary class, **refused on the arithmetic** (§4c) |
+| `extends` | 3,877 | 66.0% absent-everywhere, tops `Specification`(76) `Plugin`(5) | same; refused for the same reason |
+| `imports` | 3,366 | **89.4% names a package the corpus DECLARES** — the claim is the wrong instrument | static-member imports (10 rows) need a BINDING, not a citation |
+| `decorates` | 3,184 | 3,914 edges name a corpus-declared annotation (correct, name model); 13,904 certified | landed this round (−13,961) |
+| `implements` | 1,783 | 63.9% corpus-declared | name-model work |
+| `overrides` | 0 | resolves 100% — **all self-bound by mechanism** | index-side target spelling, out of scope |
+
+### Grammar audit and fallback rate — measured, not assumed
+
+- `audit-analyzer-grammar.ts --lang groovy` → **PASS, refs=79, unknown=0, unknownFields=0**. Every node
+  shape this lane reads is a node the grammar has. The audit also caught **dead code I had added**:
+  `property_declaration` is not a node in this grammar (`groovy-grammar-nodes.json` confirms), so the
+  literal was removed and the slice re-measured **byte-identical**.
+- **Fallback rate: 4.50%** of 800 files produce trees with `ERROR` nodes, 0.38% with `MISSING` nodes,
+  0 analyzer throws. The errors are LOCALIZED (a single `ERROR` on one expression, one missing
+  identifier), not whole-file failures — so files are not falling back to the 0.4/0.5-confidence path
+  wholesale. That matters because a fallback emits SUCCESSFUL edges no gate can see.
+
 ## 7. Repairs landed this round
 
 | # | defect | file | proof it can fail |
