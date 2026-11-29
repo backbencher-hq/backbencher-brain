@@ -19315,11 +19315,15 @@ export function deriveCleanEdges(root: any): { label: string; from: string; targ
     } else if (node.type === "identifier" || node.type === "constructor") {
       // A MACRO MENTIONED AS A VALUE is a reference (mirror of `emitMacroReference`).
       const text = String(node.text ?? "")
-      if (currentFunction && declaredMacros.has(text)) {
+      if (declaredMacros.has(text)) {
         const parent = node.parent
         const isHead = parent?.type === "application" && parent.childForFieldName?.("function")?.startIndex === node.startIndex
         const isDefinitionName = parent?.type === "macro_definition"
-        if (!isHead && !isDefinitionName && !isPatternPosition(node)) push("references", currentFunction, text)
+        // The analyzer attributes a macro mention to the enclosing frame OR to the MODULE when no frame
+        // is open (a `.dcl` interface class body, a module-level initialiser). Requiring a frame here
+        // made every such row read as fabrication (65 rows, source `StdClass`).
+        const src = currentFunction ?? currentModule
+        if (src && !isHead && !isDefinitionName && !isPatternPosition(node)) push("references", src, text)
       }
     } else if (node.type === "application") {
       const head = (node.namedChildCount ?? 0) > 0 ? node.namedChild(0) : null
