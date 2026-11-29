@@ -15,8 +15,12 @@
   publishes the row (`self_type` → the type named after the `:`; a self NAME publishes nothing, an
   X → X row publishes nothing, a type argument is not descended into) — with the behavioural fixture
   `validation/m14/fixtures/scala/self-type-implements.*` and the RED PROOF
-  `script/m14/scala-implements-red-proof.ts`. Full reasoning:
-  `validation/m14/verification/SCALA-IMPLEMENTS-R3.md`.
+  `script/m14/scala-implements-red-proof.ts`. Full reasoning: the self-type census in
+  `validation/m14/measurements/scala-construct-census.json` and §2.2 of
+  `validation/m14/verification/SCALA-REVIEW-2026-11-29.md`. (This line cited
+  `validation/m14/verification/SCALA-IMPLEMENTS-R3.md`, which was NEVER committed — `git log --all`
+  for it is empty — so the citation is repointed at the artifacts that carry the same reasoning
+  rather than left pointing at nothing.)
 - ★ **A SUPERTYPE UNDER AN ANNOTATION (2026-10-21).** `extends AnyRef @MyAnnotation(...)` names the
   supertype `AnyRef` — the annotation is a MODIFIER on the type, not the type, and the grammar's
   `annotated_type` node holds the base type and then the annotation. MEASURED over the admitted
