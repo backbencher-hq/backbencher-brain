@@ -1,0 +1,44 @@
+{
+  "fixtureId": "scala/type-parameter-symbols",
+  "language": "scala",
+  "authoredBeforeAnalyzerRun": false,
+  "authoredNote": "Written FROM the post-fix run (script/m14/tmp/scala-tp-fixture-dump.ts), so every line_number and spelling below is measured rather than predicted. The rows are the behaviour SDJ-15 introduced; the forbids are the wrong shapes a too-eager fix produces.",
+  "rationale": "SDJ-15 (2026-11-29) — a TYPE PARAMETER IS A DECLARATION, and until this fix the analyzer published it only as `symbol.metadata.typeParameters`, a STRING LIST, while the declared-type walk emitted `references` edges TO those strings. The declaration existed as metadata and every edge naming it pointed at nothing that could ever resolve. MEASURED as the largest fixable class inside the lane's largest non-resolved block: 4,019 of 14,600 non-resolved `references` rows on the cats-effect population (27.5%) name a target shaped like a type parameter — `F` 1,271, `A` 1,229, `B` 454, `E` 371. The remedy is a copy of java's shipped `emitJavaTypeParameterSymbols` (real-java-analyzer.ts:6885), whose own comment records the identical defect on that lane (1,588 references rows naming a declaration that existed nowhere, V 815 / K 773). THREE decisions are java's and are pinned here: the name stays BARE (the edges already spell `A`, so `Box.A` would leave them unresolved again), the range is the VARIABLE's own line so a symbol and its `contains` edge cannot disagree (M59 #825), and `ownerName` is set so these behave like ordinary members. THE SCALA NODE SHAPE IS NOT JAVA'S and is probe-verified (script/m14/tmp/scala-tp-shape.ts): `type_parameters` is a FLAT list of `identifier` / `covariant_type_parameter` / `contravariant_type_parameter`, and a BOUND is a SIBLING that follows the parameter it constrains — `upper_bound`, `lower_bound`, `context_bound` — never a child of it. That is why the forbids below exist: a reader that took type_parameters' named children as parameters would publish `AnyRef`, `Null` and `Ordering` as type parameters of these classes, and would publish `+C` and `-T` WITH their syntax.",
+  "expectSymbols": [
+    { "name": "Box", "kind": "class" },
+    { "name": "Service", "kind": "interface" },
+
+    { "name": "A", "kind": "type", "ownerName": "Box", "comment": "the plain form: a bare `identifier` child of type_parameters" },
+    { "name": "B", "kind": "type", "ownerName": "Box", "comment": "carries a LOWER bound; the bound is a following sibling, not a child, and must not become a parameter itself" },
+    { "name": "C", "kind": "type", "ownerName": "Box", "comment": "the covariance syntax `+C` is on the BINDING: the name is `C`, the variance is metadata.variance" },
+    { "name": "D", "kind": "type", "ownerName": "map", "comment": "a METHOD's own type parameter, owned by the method" },
+    { "name": "E", "kind": "type", "ownerName": "rank", "comment": "an UPPER bound `<: AnyRef` — the bound text is metadata, AnyRef is not a parameter" },
+    { "name": "T", "kind": "type", "ownerName": "Votes", "comment": "a CONTEXT bound `: Ordering` — the bound is a sibling and Ordering is not a parameter" },
+    { "name": "F", "kind": "type", "ownerName": "Service", "comment": "higher-kinded `F[_]`: the name is F; the `[_]` is its own type_parameters child" },
+    { "name": "G", "kind": "type", "ownerName": "run" }
+  ],
+  "expectRelationships": [
+    { "type": "references", "from": "map", "target": "A", "line_number": 22, "comment": "THE DEFECT THIS FIX CLOSES: before SDJ-15 this row named a declaration the analyzer never published, so the store could not resolve it" },
+    { "type": "references", "from": "map", "target": "D", "line_number": 22 },
+    { "type": "references", "from": "rank", "target": "E", "line_number": 23 },
+    { "type": "references", "from": "run", "target": "F", "line_number": 29 },
+    { "type": "references", "from": "run", "target": "G", "line_number": 29 },
+
+    { "type": "contains", "from": "Box", "target": "A", "line_number": 21, "comment": "ownerName is set, so the ordinary contains post-pass publishes the edge — no second spelling of containment. The line is the PARAMETER's own, which is also the symbol's range" },
+    { "type": "contains", "from": "Box", "target": "C", "line_number": 21 },
+    { "type": "contains", "from": "map", "target": "D", "line_number": 22 },
+    { "type": "contains", "from": "Service", "target": "F", "line_number": 28 }
+  ],
+  "forbidSymbols": [
+    { "name": "AnyRef", "comment": "an UPPER BOUND's type name, not a parameter of Rank" },
+    { "name": "Null", "comment": "a LOWER BOUND's type name, not a parameter of Box" },
+    { "name": "Ordering", "comment": "a CONTEXT BOUND's type name, not a parameter of Votes" },
+    { "name": "+C", "comment": "variance is syntax on the BINDING, not part of the NAME — createSymbol's quoting rule applied to the variance markers" },
+    { "name": "Box.A", "comment": "THE NAME STAYS BARE. Java states the reason in its own comment: the edges already spell `A`, so a qualified symbol would leave every one of them unresolved again — the defect being fixed" }
+  ],
+  "forbidRelationships": [
+    { "type": "contains", "from": "Box", "target": "AnyRef" },
+    { "type": "contains", "from": "Votes", "target": "Ordering" },
+    { "type": "references", "from": "map", "target": "Box.A", "comment": "a qualified reference target would be a different (and unresolved) spelling" }
+  ]
+}
