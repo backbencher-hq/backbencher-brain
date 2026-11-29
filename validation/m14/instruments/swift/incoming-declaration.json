@@ -10,8 +10,8 @@
       "rule": "the admitted set is the GIT-TRACKED set: per-checkout `git ls-files` over $PWD/.corpus, extensions swift from the router's one table, files present on disk and at most 1 MiB"
     },
     "analyzer": "src/ast/real-swift-analyzer.ts",
-    "analyzerDigest": "sha256:7fe4b3f69ad67a66",
-    "analyzerDigestNote": "sha256(src/ast/real-swift-analyzer.ts)[:16], RECORDED AS THE LAST STEP after the analyzer change it describes. THIS DECLARATION IS A PRE-FIX READING: the overrides target spelling (77566408c), the base-kind presumption disclosure (95a339e5a), the receiver-typing REVERT (f28e32740) and the XCTest reserved-name citation (this round) all landed AFTER these counts. So types.overrides (820 edges, 0 resolved) is that fix's BEFORE, no type carries owner/ownerEvidence, and the citation that reaches the XCTest names is not reflected here. The current arm is validation/m14/measurements/swift-arm-2026-11-29.txt (149,952 edges over the same 1,507 files).",
+    "analyzerDigest": "sha256:764d713a581c119f",
+    "analyzerDigestNote": "sha256(src/ast/real-swift-analyzer.ts)[:16], RECORDED AS THE LAST STEP after the analyzer change it describes. THIS DECLARATION IS A PRE-FIX READING: the overrides target spelling (77566408c), the base-kind presumption disclosure (95a339e5a), the receiver-typing REVERT (f28e32740), the XCTest reserved-name citation and the TYPE-PARAMETER symbols (48df06994) all landed AFTER these counts. So types.overrides (820 edges, 0 resolved) is that fix's BEFORE, no type carries owner/ownerEvidence, the citation that reaches the XCTest names is not reflected here, and no generic parameter appears as a symbol in these numbers although the analyzer now publishes one. The current arm is validation/m14/measurements/swift-arm-2026-11-29.txt (149,952 edges over the same 1,507 files).",
     "resolvedScope": "the file's OWN PROJECT (production's scope; index=no \u2014 the analyzer sees one file at a time, and the arbiter holds the project)",
     "measuredEdges": 139595,
     "slices": 1,
