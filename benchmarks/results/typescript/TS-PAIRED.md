@@ -72,6 +72,27 @@ useful than a number with an n that cannot support it.
 
 ---
 
+## Cells excluded, and why that matters
+
+Not every run counts. Of the cells attempted in this wave, **four were excluded** — and the
+reasons are the guards doing their job rather than failures:
+
+| reason | count | what it means |
+|---|---|---|
+| `turn ended with reason "error"` | 3 | provider dropped mid-session → `infra_error`, **not a measurement of the arm** |
+| `network/install: "github.com"` | 1 | the agent tried to fetch upstream instead of reading the workspace → **benchmark-contaminated**, discarded |
+
+The contamination catch is worth naming. The task prompt forbids network access because the answer
+must come from reading the repository, not from looking up the upstream commit; a run that fetches
+GitHub is not solving the task we set. That cell was invalidated automatically, not manually.
+
+The `bb-leak` guard is the same idea in the other direction: an **arm A** run that invokes the bb
+CLI is not a control, and `run-arm.ts` invalidates it rather than letting it quietly bias the
+baseline. Neither guard fired falsely in this wave.
+
+**A cell excluded is a cell not counted.** All means here are over valid cells only; the counts on
+this page are what the guards allowed through.
+
 ## Findings worth keeping
 
 1. **Corpus shape is the lever.** 5–10 source files produces a 0.00–0.95 spread on the control arm;
