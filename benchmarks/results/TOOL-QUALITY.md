@@ -213,6 +213,27 @@ the failure is visible to the caller.
 
 ---
 
+## Audit — every claim above re-derived from a fresh run
+
+This page's numbers were independently re-measured after publication, on a tree rebuilt from git
+objects by `tb-setup.sh`, and every one matched:
+
+| claim | published | re-measured | match |
+|---|---|---|---|
+| token ratios | 1,211×–2,290× | 1,211.1×–2,289.8× | ✅ |
+| symbols identical | 3/3 | 3/3 | ✅ |
+| noise | 0.0% | 0.00% max | ✅ |
+| freshness honest | 3/3 | 3/3 | ✅ |
+| bb callers vs grep | 6 vs 4 | 6 vs 4 | ✅ |
+| bb_impact dependents | 8, 34,922 B manual | 8, 34,922 B | ✅ |
+| degradation declared | both, no confident score | unusable ✅ fallback ✅ confident ❌ | ✅ |
+
+The audit was worth running: it caught **two** wrong figures in the first draft (noise `≤0.1%`
+when one probe measured 0.2%, and freshness `3/3` when the probe was testing a sample against a
+census expectation). Both are recorded above rather than quietly corrected.
+
+---
+
 ## What this page does NOT measure
 
 - **Whether an agent does better with bb.** That is Track A; it needs a model and is noisy.
