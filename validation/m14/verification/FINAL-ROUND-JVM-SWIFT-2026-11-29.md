@@ -243,7 +243,7 @@ Every figure below was re-run by the Lead. A lane's report is a claim; this row 
 | lane | Phase 0 review | clause-1 before | clause-1 after | doc↔instrument | dead cites | contract 11/11 | mutants | digest | verdict |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | scala | **delivered** (SCALA-REVIEW-2026-11-29.md) | 49.3% (committed) | overrides **0 → 1,415/1,415** on the 729-file arm; TOTAL unresolved 37,324 → **35,918** (−1,406) | exports row still stale (D3 open) | 3 | 11/11 | **48/48** (+SDJ-14) | STALE | **in progress** |
-| kotlin | pending | 38.2% (committed) | not yet measured (overrides 5,101 / 7) | open | 6 | 10/11 | 49/49 | STALE | **in progress** |
+| kotlin | **delivered** (KOTLIN-REVIEW-2026-11-29.md) | 38.2% (committed, `analyzerDigestAtClosure` 62ec3a744aaec78f) | **41.05%** on whole Exposed; overrides **5,101/7 → 2,405/2,405** on the same slice, +2,494 resolved — of which **368 (15.3%) bind the ancestor and 2,037 (84.7%) self-bind** | **0 dead cites**, `## Issue` added, false corpus-absence replaced by a real sweep (100% covered, MISSING 0) | **0** | **11/11** | **51/51** | **ok** (0df8858c1b721de6) | **PASS on the four arbiter conditions; clause 1 still 41.05%** |
 | swift | **delivered** (SWIFT-REVIEW-2026-11-29.md) | **53.7%** from the arm (§9.2), not the instrument's 35.5% | overrides **0 → bindable**; receiver typing published (40,207-row class); **extends 452/1,336 wrong labels now disclosed** | contradiction FIXED, duplicates consolidated | **0** | **11/11** | **75/75** | **ok** | **PASS on the four arbiter conditions** |
 | groovy | D1 evidence delivered | 24.3% | not yet measured; D1 resolved (table true, ruling false) and the writer now REFUSES the shape | open | 1 | 11/11 | 73/73 | recorded | **in progress** |
 
@@ -608,3 +608,61 @@ Bought: a production defect that was invisible from inside any single lane — t
 and the analyzer was right, and only a whole-population measurement with the reason breakdown showed
 that the *shared* rule cannot see the language's dominant owner form. **A lane that had "fixed" its
 own analyzer to make this number move would have hidden the real defect.**
+
+---
+
+## 12. KOTLIN CLOSED — and the self-resolution split is the campaign's most important number
+
+Kotlin is complete: sign-off **PASS** (11/11 sections, 0 dead cites, 0 dup headings, digest ok),
+fixtures **71/0**, mutants **51/51**, grammar audit PASS, and the declared-corpus differential run for
+the first time ever (200 files, tree truth 20,214, 100% covered, MISSING 0, 1 unexplained in 15,054).
+All four of those I re-ran myself.
+
+### 12.1 KDJ-14, the overrides lever, with a clean isolation delta
+
+Same 1,000-file slice, **edges identical at 135,294 and ambiguity identical at 43,574**, so only the
+spelling moved: `overrides 2,494/0 → 2,494/2,494`, total resolved `54,213 → 56,707`. Whole Exposed:
+`2,405/2,405` and total **49,480/120,522 = 41.05%**. Red proof both directions: reverted 68 pass/3 fail,
+fixed 71/0.
+
+### 12.2 THE NUMBER THAT REFRAMES THE WHOLE LEVER
+
+Kotlin measured what no other lane did: of the **2,405 rows the gate reads resolved**, only
+**368 (15.3%) bind to the declaring ancestor**; **2,037 (84.7%) bind to the overriding member itself.**
+
+⇒ This is §10.2 proven rather than argued. The four-language overrides lever recovers ~21,515 edges of
+*spelling*, and for the majority of them the binding is a **self-loop** — the row "resolves" to the very
+method that declared it. Scala's 1,415/1,415 and groovy's 5,863/5,863 have not been split this way yet,
+and on this evidence they should be assumed to contain the same mixture until measured.
+
+**The gate was never wrong to count them resolved** — production's resolver does bind them. What was
+wrong was reading the number as correctness. Closing the 2,037 needs a project index to name the
+ancestor, and kotlin independently confirmed the index is demoted (no `.kt` in
+`PROJECT_INDEX_EXTENSIONS`, zero `context.projectIndex` reads). So this residue is a **known, measured,
+correctly-attributed limit**, not an open defect — and the page says so where a reader will see it.
+
+### 12.3 Two rulings I gave kotlin
+
+1. **The ledger records BOTH numbers side by side** (`2,405/2,405` and `368 verified claims`), exactly as
+   the lane recommended. One column would let the lane be credited for a self-resolved column; the pair
+   tells a reader what was gained and what it means. Recorded that way in §6.
+2. **The two historical tables stay LABELLED, not re-derived.** They were measured on a `kotlin` repo
+   that is absent from this box; relabelling a measurement as a historical record is honest, and
+   spending a slot to re-derive tables nobody's conclusion now depends on is not how a final round
+   should spend its last hours.
+
+### 12.4 Kotlin's own new defect — a DROP, correctly claimed as one
+
+**KD-C6**: 1,607 edges sourced at the literal `Global`, **every one in a file the analyzer reported
+CLEAN**. That is fabrication on well-formed source, not damage cover — all 1,591 of them `.kts` script
+statements with no enclosing declaration. The lane's fixture already forbade `Global` on all ten types;
+the fixture's files simply never reached that state. Dropped; WORLD B now 0.
+**No resolution column improves and the lane does not claim one.** That distinction — a fix that removes
+lies without inflating a metric — is exactly what this round is for.
+
+### 12.5 The dead-citation root cause, which is shared
+
+Three of four instruments hardcoded `CR/kotlin`, so their artifacts **could never have been produced on
+this box** regardless of who ran them. The same class of defect as D4 (the page claiming the corpus was
+absent when it was present) and as the `<corpus-root>` placeholder across 811 scripts. Two instruments
+now take a repo selector and were re-run on Exposed; the citations resolve to real artifacts.
