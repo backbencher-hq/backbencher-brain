@@ -368,7 +368,7 @@
   },
   "coverage": {
     "_implemented_measured": {
-      "_unit": "the lane's own per-type emission table in docs/analyzers/powershell.md (the `type | status | edges | files | corpusBoth | intraBoth | tier` table), left over the WHOLE admitted set as it stood when that table was built — 1,108 files over 20 repositories. IT IS NOT TODAY'S POPULATION AND MUST NOT BE READ AS ONE: the lane's admitted set has since grown to 1,181 files over 30 repositories, which is the population every exclusion above and the whole-population arm carry. The per-type table is that older draw's own count and is not re-derived here; where the two disagree it is the POPULATION that moved, not the analyzer, and the arm over 1,181 files is the number to use for a resolution claim.",
+      "_unit": "READ THE POPULATION OFF THE TABLE'S OWN COLUMN HEADERS, NOT OFF THIS NOTE. The lane's per-type table in docs/analyzers/powershell.md now declares a population PER COLUMN: `Edges`, `corpusBoth` and `intraBoth` are re-derived over the WHOLE admitted set as it stands now — 1,181 files over 30 repositories (2026-11-29, validation/m14/measurements/powershell-census-final-2026-11-29.json) — while `Files` and `conf < 0.7` are carried from the older 1,108-file / 20-repository draw and carry a `†` on their headers. THIS NOTE USED TO SAY the whole table was the older draw and that any disagreement was the POPULATION moving; that is no longer the shape, and it was superseded on 2026-11-29 rather than rewritten, because a note that describes a table which has since changed is the failure mode it was written to prevent. A resolution claim must use a `corpusBoth`/`intraBoth` cell (1,181), never a `†` column.",
       "implements": {
         "edges": 3,
         "files": 2
@@ -380,7 +380,7 @@
       "part_of": {
         "edges": 38,
         "files": 37,
-        "_unit": "the WHOLE admitted population (1,181 files / 30 repos), production parseFile, artifact validation/m14/measurements/powershell-dot-source-census-after.json — the dot-source half of the 153 invocation-operator edges, all 38 carrying partRole:\"library\" and partPath, 37 of them naming an admitted project file. Before the relabel the same 38 were `calls` (powershell-dot-source-census-before.json); the AMP half (115 edges) stayed `calls` and the TOTAL did not move."
+        "_unit": "the WHOLE admitted population (1,181 files / 30 repos), production parseFile, instrument validation/m14/fixtures/powershell/dot-source-census.mts (the artifacts powershell-dot-source-census-{before,after}.json were NEVER COMMITTED — `git log -- <path>` = 0 commits — so the re-runnable instrument is cited instead of a file that does not exist) — the dot-source half of the 153 invocation-operator edges, all 38 carrying partRole:\"library\" and partPath, 37 of them naming an admitted project file. Before the relabel the same 38 were `calls` (powershell-dot-source-census-before.json); the AMP half (115 edges) stayed `calls` and the TOTAL did not move."
       }
     },
     "implemented": [

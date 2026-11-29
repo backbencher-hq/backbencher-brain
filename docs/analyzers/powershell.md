@@ -1353,17 +1353,41 @@ meaningless, and the restore comparison refuses empty strings.
 
 ### Completeness (M14.0.SPEC)
 
-`script/m14/spec/powershell-completeness.json` classifies every one of the **154 named
-node types** (`validation/m14/measurements/powershell-grammar-nodes.json` reads
-`namedTypes: 154`; the 152 this file carried was a miscount, and the number is now read off
-the live registry rather than remembered); the gate reports **0 unclassified**. Its three
-type buckets are **mutually disjoint**: **50 handled**, **86 internal-silent**, and **18**
-classified by the **13 `design_decision` rows** — 50 + 86 + 18 = **154**, the arithmetic that
-closes. The **8 recorded gap records** (10 node types, every one already inside the handled or
+**THE ARITHMETIC, RE-DERIVED FROM THE SPEC AND THE REGISTRY AT HEAD (2026-11-29) — and the
+`152` this section used to call "a miscount" is NOT a miscount. It is a different denominator,
+and the difference is exactly two types.**
+
+```
+50 handled + 86 internal_silent + 18 design_decision-carried = 154   ← closes
+```
+
+- **`handled_verified.types`** = **50**; **`internal_silent.types`** = **86**;
+  **`design_decision.decisions`** = **14**, carrying **18** node types between them
+  (`comment`, `flow_control_statement,empty_statement`,
+  `inlinescript_statement,parallel_statement,sequence_statement`,
+  `redirection,redirections,file_redirection_operator,merging_redirection_operator,redirected_file_name`,
+  `stop_parsing,verbatim_command_argument`,
+  `data_command,data_commands_allowed,data_commands_list,data_name,data_statement`).
+- **Pairwise disjoint, measured, not asserted:** `handled ∩ silent` = 0,
+  `handled ∩ decision` = 0, `silent ∩ decision` = 0; the union is **154** and every one of the
+  154 registry-named types appears in exactly one bucket.
+- **The `152` is `namedTypeNames`.** `validation/m14/measurements/powershell-grammar-nodes.json`
+  carries BOTH numbers: `namedTypes: 154` and a `namedTypeNames` array of **152**. The two
+  missing entries are **`ERROR`** and **`MISSING`** — the resolver's error-recovery pseudo-types,
+  which the id table counts and the named-type LIST does not emit. So `152` was a correct count
+  of the wrong array, the `154` is a correct count of the denominators that matter here, and
+  **the two are compatible rather than one being an error.** That distinction is the whole
+  point: an earlier draft wrote "50 + 86 + 18 = 152, classified exactly once" AND a later draft
+  wrote "the 152 was a miscount" — both wrong, in opposite directions, and neither was checked
+  against the file's own two fields.
+
+**Pinned so it cannot drift again:** the buckets must sum to `namedTypes` **and** their union
+must equal the registry's own set, so a type that is silently dropped fails a sum rather than
+requiring a reader to notice.
+
+The **8 recorded gap records** (10 node types, every one already inside the handled or
 internal-silent bucket) are CLOSED defects, not a fourth bucket: all eight were fixed, each
-with a fixture row and a mutant. An earlier draft of this file wrote "50 + 86 + 18 = 152,
-classified exactly once", which was wrong in the total AND in the addends; the sentence is
-kept here only to say so.
+with a fixture row and a mutant. `50 + 86 + 18 + gaps` would double-count, and does not.
 
 Sections A–D, G, H **pass**. Two sections do not, and the lane is not closed while they
 do not:
@@ -2409,7 +2433,9 @@ it, restated here so the citation carries its own claim rather than pointing at 
 Two new mutants — `powershell/dotnet-shorthand-root-unclaimed` and
 `powershell/letterless-target-marked` — both CAUGHT: **67 of 67 caught, 0 survivors at this record's date — 95/95 at HEAD**
 (`BB_MUTANT_ONLY="powershell/" npx tsx script/m14/mutate-analyzer.ts`). Suite **25 pass / 0 fail**.
-Zero-regex PASS (0 operations / 0 literals). Spec-shape audit PASS (152 named types).
+Zero-regex PASS (0 operations / 0 literals). Spec-shape audit PASS — **the audit read 152
+`namedTypeNames` entries at this record's date; the id table's `namedTypes` is 154, and the two
+extra are `ERROR` and `MISSING` (see "Completeness (M14.0.SPEC)" for the re-derivation).**
 
 ## PS-B28 (append-only record, 2026-10-28) — a numeric index is not a dependency, and the 2,377 "resolutions" it produced were FALSE BINDINGS
 
