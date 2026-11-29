@@ -304,4 +304,61 @@ export const KOTLIN_MUTANTS: KotlinMutant[] = [
       }),
     }),
   },
+  // ═══════════════════════════════════════════════════════════════════════
+  // KDJ-21 (2026-11-29) — `decorates` was a MISSING EMITTER
+  // ═══════════════════════════════════════════════════════════════════════
+  {
+    id: "kotlin/decorates-not-emitted",
+    language: "kotlin",
+    defectClass: "missing-emitter",
+    description:
+      "The PRE-FIX state exactly: NO `decorates` edge at all. Before 2026-11-29 this lane emitted zero " +
+      "decorator edges while carrying the annotations in thirteen places on the payload " +
+      "(`symbol.decorators`, `metadata.annotations`) — a missing emitter, not an absence, which is why " +
+      "the instrument's `decorates 0` was a defect and not a ruling. " +
+      "Caught by kotlin/decorates-annotations (9 expected edges, all of which vanish).",
+    transform: (r: any) => ({
+      ...r,
+      relationships: (r.relationships ?? []).filter((x: any) => String(x.type ?? "") !== "decorates"),
+    }),
+  },
+  {
+    id: "kotlin/decorates-target-qualified",
+    language: "kotlin",
+    defectClass: "target-spelling",
+    description:
+      "The target carries the QUALIFIED spelling instead of the short leaf (`org.junit.Test` rather " +
+      "than `Test`). This is the spelling the fixture's forbid row `target: \"org.junit.Test\"` pins, and " +
+      "it is the wrong shape for a reason that is not taste: the `decorators` payload this lane already " +
+      "publishes is normalised by kotlinShortAnnotationName, so a dotted edge target makes the two " +
+      "channels disagree about the same fact and names a spelling the file rarely imports. " +
+      "Caught by kotlin/decorates-annotations.",
+    transform: (r: any) => ({
+      ...r,
+      relationships: (r.relationships ?? []).map((x: any) => {
+        if (String(x.type ?? "") !== "decorates") return x
+        if (String(x.target ?? "") !== "Test") return x
+        return { ...x, target: "org.junit.Test" }
+      }),
+    }),
+  },
+  {
+    id: "kotlin/decorates-argument-as-target",
+    language: "kotlin",
+    defectClass: "wrong-node-as-name",
+    description:
+      "The annotation's ARGUMENT is published as the decorator: `@Suppress(\"X\", \"Y\")` decorates " +
+      "with `X` instead of `Suppress`. This is the shape a reader takes when it grabs the annotation " +
+      "node's TEXT (or its value_argument) instead of walking to the `user_type`'s was type_identifier " +
+      "leaf — the same class of mistake as swift's `childForFieldName(\"name\")` answering the BOUND. " +
+      "Caught by kotlin/decorates-annotations, which pins `Suppress` as the target and forbids `X`.",
+    transform: (r: any) => ({
+      ...r,
+      relationships: (r.relationships ?? []).map((x: any) => {
+        if (String(x.type ?? "") !== "decorates") return x
+        if (String(x.target ?? "") !== "Suppress") return x
+        return { ...x, target: "X" }
+      }),
+    }),
+  },
 ]

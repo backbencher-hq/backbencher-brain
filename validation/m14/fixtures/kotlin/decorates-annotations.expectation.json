@@ -1,0 +1,48 @@
+{
+  "fixtureId": "kotlin/decorates-annotations",
+  "language": "kotlin",
+  "authoredBeforeAnalyzerRun": true,
+  "rationale": "THE `decorates` VALUE FOR KOTLIN, AND THE DEFECT IT WAS MISSING FOR. Measured 2026-11-29 at the source: `grep -c RelationshipType.Decorates src/ast/real-kotlin-analyzer.ts` = 0 while `grep -c extractAnnotations` = 13 — the PAYLOAD carried the data in thirteen places (`symbol.decorators`, `metadata.annotations`, already normalised by kotlinShortAnnotationName) and NO EDGE EXISTED. So `decorates 0` in the instrument was not a real absence: it was a MISSING EMITTER (the second of the three things a zero can mean). The vocabulary contract (src/ast/types.ts) and the family's shipped emitters (python real-python-analyzer.ts:6991, javascript :2953, scala 07f88114e, swift 6ab0ae935) all agree on the direction: source = the DECORATED declaration, target = the DECORATOR's short name leaf. THE GRAMMAR (probed on the pinned build before writing the reader, .lead-probe/ann-shape.ts): an annotation sits at `declaration > modifiers > annotation > user_type > type_identifier`; an annotation WITH ARGUMENTS is `annotation > constructor_invocation > user_type + value_arguments`, so the ARGUMENT is a sibling of the name and must never become the target; a fully-qualified annotation's `user_type` carries one type_identifier PER SEGMENT, so the leaf is the LAST one. THE JUDGMENT CALL, RECORDED RATHER THAN ACCIDENTAL: a TYPE-USE annotation (`List<@Suppress(\"raw\") String>`) does NOT emit a `decorates` edge. It parses under `type_modifiers`, it annotates a TYPE OCCURRENCE rather than a declaration, and it has no declaration to be an edge's source — the forbid entry below pins that decision so it cannot change by accident.",
+  "expectSymbols": [
+    { "name": "SingleAnnotated", "kind": "class" },
+    { "name": "TwoAnnotated", "kind": "class" },
+    { "name": "FullyQualified", "kind": "class" },
+    { "name": "WithArguments", "kind": "class" },
+    { "name": "WithClassArgument", "kind": "class" },
+    { "name": "MemberHost", "kind": "class" },
+    { "name": "decoratedMember", "kind": "method" },
+    { "name": "decoratedProperty", "kind": "property" },
+    { "name": "annotatedTopLevel", "kind": "property" },
+    { "name": "takesTypeUse", "kind": "function" }
+  ],
+  "expectRelationships": [
+    { "type": "decorates", "from": "SingleAnnotated", "target": "Test" },
+    { "type": "decorates", "from": "TwoAnnotated", "target": "SingleAnnotated" },
+    { "type": "decorates", "from": "TwoAnnotated", "target": "Deprecated" },
+    { "type": "decorates", "from": "FullyQualified", "target": "Test" },
+    { "type": "decorates", "from": "WithArguments", "target": "Suppress" },
+    { "type": "decorates", "from": "WithClassArgument", "target": "OptIn" },
+    { "type": "decorates", "from": "decoratedMember", "target": "JvmStatic" },
+    { "type": "decorates", "from": "decoratedProperty", "target": "Deprecated" },
+    { "type": "decorates", "from": "annotatedTopLevel", "target": "Deprecated" }
+  ],
+  "expectRelationshipCount": [
+    { "type": "decorates", "from": "TwoAnnotated", "target": "SingleAnnotated", "equals": 1 },
+    { "type": "decorates", "from": "TwoAnnotated", "target": "Deprecated", "equals": 1 },
+    { "type": "decorates", "from": "SingleAnnotated", "target": "Test", "equals": 1 },
+    { "type": "decorates", "from": "FullyQualified", "target": "Test", "equals": 1 },
+    { "type": "decorates", "from": "WithArguments", "target": "Suppress", "equals": 1 },
+    { "type": "decorates", "from": "WithClassArgument", "target": "OptIn", "equals": 1 },
+    { "type": "decorates", "from": "decoratedMember", "target": "JvmStatic", "equals": 1 },
+    { "type": "decorates", "from": "decoratedProperty", "target": "Deprecated", "equals": 1 },
+    { "type": "decorates", "from": "annotatedTopLevel", "target": "Deprecated", "equals": 1 }
+  ],
+  "forbidRelationships": [
+    { "type": "decorates", "target": "org.junit.Test", "note": "the target is the SHORT name leaf, never the qualified spelling: the decorators payload is already normalised, so a dotted target would make the two channels disagree" },
+    { "type": "decorates", "target": "@Test", "note": "the target is the annotation's NAME, never its source text with the @ sigil" },
+    { "type": "decorates", "target": "X", "note": "an annotation ARGUMENT is never the target: Suppress(\"X\", \"Y\") decorates with `Suppress`, not with the string it suppresses" },
+    { "type": "decorates", "target": "ExperimentalApi", "note": "a CLASS-REFERENCE argument (ExperimentalApi::class in @OptIn(...)) is never the target; the decorator is OptIn" },
+    { "type": "decorates", "target": "NonNull", "note": "a TYPE-USE annotation is not a declaration decorator; if one ever appears as an edge target this forbid fires" },
+    { "type": "decorates", "target": "String", "note": "the type being annotated is not the decorator" }
+  ]
+}
