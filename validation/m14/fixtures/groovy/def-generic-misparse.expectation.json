@@ -1,0 +1,21 @@
+{
+  "fixtureId": "groovy/def-generic-misparse",
+  "language": "groovy",
+  "authoredBeforeAnalyzerRun": true,
+  "rationale": "PINS THE `def <T>` MISPARSE AND ITS TWO DAMAGES. On the pinned wasm `def <T> T f(T x)` does not parse as a method at all; with ZERO ERROR nodes it becomes `field_declaration(\"def <T> T\") { generic_type{ type_identifier \"def\", type_arguments{ type_identifier \"T\" } }, variable_declarator \"T\" }` plus `constructor_declaration(\"f(T x)\")`. The analyzer therefore saw a FIELD whose declared TYPE is `def` and whose NAME is the type parameter, and published (1) a fabricated property/field symbol named `T`, and (2) a `references <owner> -> T` edge attributed to the CLASS, asserting that the class mentions a type parameter it does not declare. MEASURED over the corpus before the fix: **43 fabricated field symbols and 169 references edges** whose target is a type parameter, from 95 `def`-form declarations in 56 files. The guard is STRUCTURAL rather than heuristic: `def` is a Groovy keyword and can never be a type name, so a `generic_type` whose head identifier is literally `def` cannot be a real field type — the prior guard caught the same misparse only when the phantom field was NAMED `def`, which is why this shape slipped through. THE POSITIVE HALF of this fixture (`<T> T plain(T value)`) proves the guard does not suppress the form that DOES parse: its type parameter must still be published, so the fix cannot be 'refuse every type parameter'. The counter `metadata.phantomDefGenericRefusals` is surfaced so the refusal is auditable rather than silent.",
+  "expectSymbols": [
+    { "name": "MisparseHost", "kind": "class" },
+    { "name": "identity", "kind": "method" },
+    { "name": "plain", "kind": "method" },
+    { "name": "T", "kind": "type", "ownerName": "plain", "meta.isTypeParameter": true,
+      "comment": "THE POSITIVE HALF: the `<T> T plain(...)` form parses, so its type parameter IS a declaration and must be published. A guard that refused this would be a regression in the other direction." }
+  ],
+  "forbidSymbols": [
+    { "name": "T", "kind": "property", "comment": "THE FABRICATED FIELD: the misparse's variable_declarator is the type parameter's name, so the analyzer published a property named `T` on the class. No source declares a property `T`." },
+    { "name": "T", "kind": "field", "comment": "Same fabrication under the other field kind." },
+    { "name": "identity", "kind": "constructor", "comment": "THE MISLABELLED METHOD: the grammar turns `def <T> T f(T x)` into a constructor_declaration named `f`. The lane recovers the real method as a method symbol, so `identity` must never be published as a constructor." }
+  ],
+  "forbidRelationships": [
+    { "type": "references", "from": "MisparseHost", "target": "T", "comment": "THE MISATTRIBUTED EDGE: the phantom field's type was descended by the type-usage pass, publishing `references MisparseHost -> T` — a claim that the class mentions a type parameter only `identity` declares. 169 of these existed corpus-wide. The legitimate `references identity -> T` (the parameter's type) must SURVIVE, so this pins the source, not the target." }
+  ]
+}

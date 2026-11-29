@@ -280,6 +280,8 @@ interface GroovyWalkState {
   content: string
   /** Declarations refused because the name was empty (a MISSING node from error recovery). */
   emptyNameRefusals?: number
+  /** `def <T>` misparse: fabricated fields refused (a count, so the refusal is auditable). */
+  phantomDefGenericRefusals?: number
   symbols: ASTEngine.UniversalSymbol[]
   relationships: ASTEngine.UniversalRelationship[]
   imports: ASTEngine.ImportInfo[]
@@ -471,7 +473,7 @@ export class RealGroovyAnalyzer implements ASTEngine.LanguageAnalyzer {
     // instanceof targets, as-casts, return types. Absent until M14 because
     // the corpus oracle never checked it. `def` is a type_identifier token
     // in this grammar but is not a type — excluded by name.
-    this.collectDeclaredTypeRefs(rootNode, relationships)
+    const phantomDefTypeRefusals = this.collectDeclaredTypeRefs(rootNode, relationships)
 
     const fw = this.detectGroovyFrameworks(content, symbols, imports)
 
@@ -833,6 +835,9 @@ export class RealGroovyAnalyzer implements ASTEngine.LanguageAnalyzer {
         // count travels with the result. Non-zero means the file had a parse that did not
         // happen, which is worth knowing even when the symbol list looks clean.
         emptyNameRefusals: walk.emptyNameRefusals ?? 0,
+        // Fabricated fields/type-refs refused from the `def <T>` misparse. Surfaced so the refusal is
+        // auditable: a count of 0 on a corpus that writes that form would mean the guard never fired.
+        phantomDefGenericRefusals: (walk.phantomDefGenericRefusals ?? 0) + phantomDefTypeRefusals,
         // THE RECEIVER-TYPE INDEX (INERT). Built and published for auditability; NOTHING consumes it
         // in this commit — no edge carries `metadata.owner`. The next change attaches it to call
         // edges, and keeping the build separate is what makes the two separable in a diff and
@@ -1559,6 +1564,40 @@ export class RealGroovyAnalyzer implements ASTEngine.LanguageAnalyzer {
           // legitimately carries the SQUEEZED METHOD's calls, which attribute
           // to the enclosing class context below.
       if (idNode.text === "def") continue
+          // ═══ THE `def <T>` MISPARSE — A FABRICATED FIELD, MEASURED AND REFUSED (2026-11-29) ═══
+          //
+          // ★ THE SHAPE, PROBED (script/m14/tmp/groovy-defnode.mts). A generic method written with a
+          // leading `def` — `def <T> T f(T x)` — does not parse as a method AT ALL on the pinned wasm.
+          // With ZERO ERROR nodes it becomes:
+          //
+          //     field_declaration "def <T> T"
+          //       generic_type { type_identifier "def", type_arguments { type_identifier "T" } }
+          //       variable_declarator "T"
+          //     constructor_declaration "f(T x) { x }"        ← the real method, mislabelled
+          //
+          // The analyzer therefore saw a FIELD whose declared TYPE is `def` and whose NAME is `T`, and
+          // published a `property`/`field` symbol named after the type parameter — plus a
+          // `references <owner> -> T` edge attributed to the CLASS. MEASURED over the corpus:
+          // **43 fabricated field symbols and 169 references edges** whose target is a type parameter,
+          // from 95 `def`-form declarations in 56 files.
+          //
+          // ★ WHY `def`-AS-A-TYPE IS A SOUND GUARD, not a heuristic: `def` is a Groovy KEYWORD and can
+          // never be a type name, so a `generic_type` whose head identifier is literally `def` cannot be
+          // a real field type. The prior guard caught the same misparse only when the phantom field was
+          // NAMED `def`; this shape names it after the parameter, which is why it slipped through.
+          //
+          // The REAL METHOD is still published (as a constructor_declaration, recovered by the family's
+          // own squeeze handling), so suppressing the phantom field loses no declaration — it removes a
+          // symbol that no source declares and an edge pointing at a declaration the store should have
+          // held only through the type-parameter path.
+          const phantomDefType = this.findChild(node, (n) => n.type === "generic_type")
+          if (phantomDefType) {
+            const headTypeId = this.findChild(phantomDefType, (n) => n.type === "type_identifier")
+            if (headTypeId && headTypeId.text === "def") {
+              s.phantomDefGenericRefusals = (s.phantomDefGenericRefusals ?? 0) + 1
+              continue
+            }
+          }
           // M59 (#825) follow-up, measured on grails-core Sphere.groovy:
           // `static Sphere valueOf(...)` parses as BOTH a
           // constructor_declaration (the real method) AND a phantom
@@ -2198,8 +2237,10 @@ export class RealGroovyAnalyzer implements ASTEngine.LanguageAnalyzer {
    * closures, blocks) so initializer contents are never mistaken for the
    * declared type clause.
    */
-  private collectDeclaredTypeRefs(rootNode: Node, relationships: ASTEngine.UniversalRelationship[]): void {
+  private collectDeclaredTypeRefs(rootNode: Node, relationships: ASTEngine.UniversalRelationship[]): number {
     const emitted = new Set<string>()
+    /** `def <T>` misparse refusals from the type-usage pass — returned so the count is auditable. */
+    let phantomDefTypeRefusals = 0
     const TYPE_STOP = new Set(["variable_declarator", "closure", "block", "closure_expression"])
 
     // M59 (#825): collects the NAME TOGETHER WITH ITS NODE, so the reference
@@ -2519,10 +2560,37 @@ export class RealGroovyAnalyzer implements ASTEngine.LanguageAnalyzer {
           // position was simply absent from the graph. Admitted as a COMPLETE
           // type, never descended into — its nested type_identifiers are
           // package/class segments, the rule collectTypeNodes already documents.
+          // ═══ THE SAME `def <T>` MISPARSE, IN THE TYPE-USAGE PASS (2026-11-29) ═══
+          //
+          // The phantom field the declaration handler now refuses ALSO reaches this pass, and here it
+          // does damage the field guard cannot prevent: the absorbed type is
+          // `generic_type { type_identifier "def", type_arguments { type_identifier "T" } }`, which is
+          // a legal-looking root, so `emit` descends it and publishes
+          // **`references <owner> -> T` attributed to the CLASS** — an edge that says the class
+          // mentions a type parameter it does not declare. MEASURED over the corpus: 169 such
+          // references edges whose target is a type parameter, from 95 `def`-form declarations.
+          //
+          // `def` cannot be a type name (it is a Groovy keyword), so a `generic_type` whose head
+          // identifier is literally `def` is a parse artefact with no source truth behind it. Refusing
+          // the ROOT here rather than filtering names below keeps the rule at one site.
+          // ★★ IDENTITY BY `id`, NOT BY OBJECT — a measured trap. tree-sitter's `namedChild(i)`
+          // returns a FRESH JavaScript wrapper on every call, so two calls for the same node give
+          // `a === b` FALSE while `a.id === b.id` is true. A `Set<Node>` therefore NEVER matches, and
+          // the first version of this guard fired its counter and still let the root through — the
+          // edge stayed and only the count moved. Found by instrumenting `emit`, which showed
+          // `roots=generic_type:def <T>` on a path the guard had already "caught".
+          const phantomRootIds = new Set<number>()
+          for (let i = 0; i < n.namedChildCount; i++) {
+            const c = n.namedChild(i)
+            if (!c || c.type !== "generic_type") continue
+            const head = this.findChild(c, (x) => x.type === "type_identifier")
+            if (head && head.text === "def") phantomRootIds.add(c.id)
+          }
           const roots: Node[] = []
           for (let i = 0; i < n.namedChildCount; i++) {
             const c = n.namedChild(i)
             if (!c || TYPE_STOP.has(c.type)) continue
+            if (phantomRootIds.has(c.id)) { phantomDefTypeRefusals++; continue }
             if (c.type.endsWith("type") || c.type === "type_identifier" || c.type === "scoped_type_identifier") roots.push(c)
           }
           if (roots.length) emit(n, roots, n.type)
@@ -2639,6 +2707,7 @@ export class RealGroovyAnalyzer implements ASTEngine.LanguageAnalyzer {
       }
     }
     walk(rootNode)
+    return phantomDefTypeRefusals
   }
 
   private collectFieldAccessUses(
