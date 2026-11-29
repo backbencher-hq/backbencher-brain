@@ -1,0 +1,133 @@
+{
+  "fixtureId": "cpp/type-position-references-1016",
+  "language": "cpp",
+  "authoredBeforeAnalyzerRun": true,
+  "rationale": "Pins the type-position `references` class (deep review F7). The value's own definition is 'a mention of a name that is not a call, a use or a containment', and a type named in a declaration is exactly that; until this change the lane emitted `references` only for `using`-dependencies (1,882 rows whole-population), so field types, parameter types, local types and return types were mentions the graph did not carry, while the C lane emits them (its #1003 class). MEASURED before emitting: 13,859 sites over a 167-file draw (17.8% naming a symbol declared in the same file, 79% a type declared elsewhere). The negatives are the four ways the rule could over-reach and each one was a real emission bug on the way in: a BUILTIN names no declaration; a non-class standard typedef is the same case; a MACRO INVOCATION's arguments parse as bare type_identifiers in parameter slots and are not type mentions (the probe showed `TEST(my_case, keeps_its_locals)` inventing two references); and a TYPEDEF's declarator name is the name being DECLARED, not a type (`typedef Point PointAlias;` parses both children as type_identifier, and reading both invented a reference to PointAlias). A BASE CLASS is deliberately not re-emitted: `extends` already carries it, and a second label on one construct is the double-count this lane refuses.",
+  "expectSymbols": [
+    {
+      "name": "Point",
+      "kind": "class"
+    },
+    {
+      "name": "Holder",
+      "kind": "class"
+    },
+    {
+      "name": "Derived",
+      "kind": "class"
+    },
+    {
+      "name": "PointAlias",
+      "kind": "type"
+    },
+    {
+      "name": "distance",
+      "kind": "function"
+    },
+    {
+      "name": "make",
+      "kind": "function"
+    },
+    {
+      "name": "use_local",
+      "kind": "function"
+    }
+  ],
+  "expectRelationships": [
+    {
+      "type": "references",
+      "from": "Holder",
+      "target": "Point",
+      "line_number": 30,
+      "meta.typePosition": "field",
+      "note": "FIELD POSITION: `Point *p;` inside Holder."
+    },
+    {
+      "type": "references",
+      "from": "Derived",
+      "target": "Point",
+      "line_number": 36,
+      "meta.typePosition": "field",
+      "note": "The field `Point *q` of a class that ALSO derives from Point. The base clause is not re-emitted \u2014 see the forbid row below."
+    },
+    {
+      "type": "references",
+      "from": "global",
+      "target": "Point",
+      "line_number": 39,
+      "meta.typePosition": "alias",
+      "note": "ALIAS POSITION: the `type` field of `typedef Point PointAlias;`. The alias NAME is the thing being declared and is not a mention."
+    },
+    {
+      "type": "references",
+      "from": "distance",
+      "target": "Point",
+      "line_number": 41,
+      "meta.typePosition": "parameter",
+      "note": "PARAMETER POSITION: both parameters are `Point`, and two mentions on one line are deduped to one row \u2014 the same split `imports` and `uses` make between occurrences and dependencies."
+    },
+    {
+      "type": "references",
+      "from": "make",
+      "target": "Point",
+      "line_number": 43,
+      "meta.typePosition": "return",
+      "note": "RETURN POSITION."
+    },
+    {
+      "type": "references",
+      "from": "use_local",
+      "target": "Point",
+      "line_number": 46,
+      "meta.typePosition": "local",
+      "note": "LOCAL POSITION."
+    },
+    {
+      "type": "references",
+      "from": "my_case",
+      "target": "Point",
+      "line_number": 51,
+      "meta.typePosition": "local",
+      "note": "A real local inside a macro-declared body still is a type mention \u2014 the source is the macro heading's derived identifier (`my_case`), which is what the #919/F14 rule names it."
+    },
+    {
+      "type": "extends",
+      "from": "Derived",
+      "target": "Point",
+      "note": "CONTROL: the BASE is an `extends` row and is NOT also a reference."
+    }
+  ],
+  "forbidRelationships": [
+    {
+      "type": "references",
+      "from": "Holder",
+      "target": "int",
+      "note": "BUILTIN: a keyword names no declaration."
+    },
+    {
+      "type": "references",
+      "from": "Derived",
+      "target": "Point",
+      "meta.typePosition": "base",
+      "note": "NO DOUBLE LABEL: the base clause is `extends` and must not be re-emitted as a reference."
+    },
+    {
+      "type": "references",
+      "from": "global",
+      "target": "PointAlias",
+      "note": "TYPEDEF DECLARATOR: the alias name is being DECLARED, not mentioned as a type."
+    },
+    {
+      "type": "references",
+      "from": "my_case",
+      "target": "keeps_its_locals",
+      "note": "MACRO ARGUMENT: the invocation's arguments parse as parameter_declaration/type_identifier and are not type mentions."
+    },
+    {
+      "type": "references",
+      "from": "my_case",
+      "target": "my_case",
+      "note": "MACRO ARGUMENT, the first one \u2014 same rule."
+    }
+  ]
+}
