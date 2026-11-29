@@ -1,6 +1,6 @@
 {
   "generatedFrom": {
-    "analyzerSha256": "92135f052954755d1c08210ceba44eca30ab77a8708826bc95e9753eba5fa04e",
+    "analyzerSha256": "40d6118bbedb890e85f47be274282fc4602b5ba791fb14d56311f66dfc3189f6",
     "corpusRoot": "/home/ishaq2321/bb_tests/repositories",
     "extensions": [
       ".clj",
@@ -28,18 +28,18 @@
   },
   "perType": {
     "calls": {
-      "own-file": 6411,
+      "own-file": 6432,
       "same-namespace": 159,
-      "refer": 541,
+      "refer": 545,
       "member": 0,
       "binding": 1049,
       "owner-declined": 0,
-      "required-ns-unreferred": 8,
-      "foreign-only": 421,
+      "required-ns-unreferred": 0,
+      "foreign-only": 427,
       "collision": 20,
-      "no-decl": 91,
-      "qualified-or-shaped": 12035,
-      "WRONG": 449
+      "no-decl": 90,
+      "qualified-or-shaped": 12043,
+      "WRONG": 447
     },
     "exports": {
       "own-file": 0,
@@ -52,7 +52,7 @@
       "foreign-only": 0,
       "collision": 0,
       "no-decl": 0,
-      "qualified-or-shaped": 4752,
+      "qualified-or-shaped": 4750,
       "WRONG": 0
     },
     "extends": {
@@ -77,11 +77,11 @@
       "binding": 0,
       "owner-declined": 0,
       "required-ns-unreferred": 0,
-      "foreign-only": 27,
+      "foreign-only": 1,
       "collision": 0,
-      "no-decl": 2,
-      "qualified-or-shaped": 155,
-      "WRONG": 27
+      "no-decl": 0,
+      "qualified-or-shaped": 183,
+      "WRONG": 1
     },
     "instantiates": {
       "own-file": 236,
@@ -93,8 +93,8 @@
       "required-ns-unreferred": 0,
       "foreign-only": 0,
       "collision": 0,
-      "no-decl": 10,
-      "qualified-or-shaped": 720,
+      "no-decl": 2,
+      "qualified-or-shaped": 728,
       "WRONG": 0
     },
     "overrides": {
@@ -131,16 +131,16 @@
       "refer": 0,
       "member": 0,
       "binding": 0,
-      "owner-declined": 2577,
+      "owner-declined": 2575,
       "required-ns-unreferred": 0,
       "foreign-only": 0,
       "collision": 0,
       "no-decl": 0,
-      "qualified-or-shaped": 706,
+      "qualified-or-shaped": 708,
       "WRONG": 0
     }
   },
-  "wrongTotal": 513,
+  "wrongTotal": 485,
   "usesBoundKind": {
     "class": 11,
     "variable": 15,
@@ -194,16 +194,8 @@
       "clj-kondo/inlined/clj_kondo/impl/toolsreader/v1v2v2/clojure/tools/reader/reader_types.clj:75 uses close -> close "
     ],
     "instantiates/no-decl": [
-      "clj-kondo/src/clj_kondo/impl/utils.clj:167 instantiates bytes->hex -> BigInteger ",
       "clj-kondo/src/clj_kondo/impl/utils.clj:488 instantiates eduction -> Eduction ",
-      "clj-kondo/inlined/clj_kondo/impl/toolsreader/v1v2v2/clojure/tools/reader/impl/commons.clj:63 instantiates match-int -> BigInteger ",
-      "clj-kondo/inlined/clj_kondo/impl/toolsreader/v1v2v2/clojure/tools/reader/impl/commons.clj:84 instantiates match-float -> BigDecimal ",
-      "clojure/src/clj/clojure/repl/deps.clj:33 instantiates add-loader-url -> IllegalAccessError ",
-      "clojure/src/clj/clojure/core.clj:3654 instantiates bigint -> BigInteger ",
-      "clojure/src/clj/clojure/core.clj:3668 instantiates biginteger -> BigInteger ",
-      "clojure/src/clj/clojure/core.clj:3678 instantiates bigdec -> BigDecimal ",
-      "clojure/src/clj/clojure/core.clj:3680 instantiates bigdec -> BigDecimal ",
-      "clojure/src/clj/clojure/core.clj:3682 instantiates bigdec -> BigDecimal "
+      "clojure/src/clj/clojure/repl/deps.clj:33 instantiates add-loader-url -> IllegalAccessError "
     ],
     "calls/no-decl": [
       "clj-kondo/src/clj_kondo/impl/config.clj:393 calls lambda_389_14 -> check-fn ",
@@ -211,11 +203,11 @@
       "clj-kondo/corpus/macroexpand.clj:63 calls quux -> with-mixin ",
       "clj-kondo/corpus/macroexpand.clj:64 calls quux -> with-mixin ",
       "clj-kondo/corpus/macroexpand.clj:75 calls quux -> stateful ",
+      "clj-kondo/corpus/cljc/datascript.cljc:9 calls datascript -> seqable? ",
       "clj-kondo/corpus/deftest.cljc:29 calls deftest -> async ",
-      "clj-kondo/corpus/rename.cljc:4 calls rename -> core-update ",
-      "clj-kondo/corpus/rename.cljc:5 calls rename -> core-update ",
       "clj-kondo/corpus/deftype.cljs:6 calls toString -> pr-str* ",
-      "clj-kondo/corpus/deftype.cljs:8 calls equiv -> -equiv "
+      "clj-kondo/corpus/deftype.cljs:8 calls equiv -> -equiv ",
+      "clj-kondo/corpus/macro-from-source-hook-error/src/failing_macro.clj:6 calls broken -> undefined-helper "
     ],
     "implements/own-file": [
       "clj-kondo/corpus/defrecord.clj:8 implements Dude -> IFoo ",
@@ -334,31 +326,17 @@
       "clojure/src/clj/clojure/core/reducers.clj:312 calls lambda_308_6 -> f1 [clojure.test-clojure.errors/f1@clojure/test/clojure/test_clojure/errors.clj:17 clojure.test-clojure.protocols.other.PrimHinted/f1@clojure/test/clojure/test_clojure/protocols.clj:712 test-prim-ret-hints-ignored/f1@clojure/test/clojure/test_clojure/protocols.clj:720]",
       "clojure/src/clj/clojure/core/protocols.clj:77 calls coll-reduce -> f [clojure.test-clojure.metadata/f@clojure/test/clojure/test_clojure/metadata.clj:225 clojure.test-clojure.metadata/f@clojure/test/clojure/test_clojure/metadata.clj:230 clojure.test-clojure.metadata/f@clojure/test/clojure/test_clojure/metadata.clj:234 clojure.test-clojure.metadata/f@clojure/test/clojure/test_clojure/metadata.clj:238]"
     ],
-    "implements/no-decl": [
-      "clj-kondo/corpus/deftype.cljs:16 implements LazySeq2 -> IPending ",
-      "clj-kondo/inlined/clj_kondo/impl/toolsreader/v1v2v2/cljs/tools/reader/impl/utils.cljs:36 implements ReaderConditional -> IPrintWithWriter "
-    ],
-    "implements/foreign-only": [
-      "clj-kondo/parser/clj_kondo/impl/rewrite_clj/node/coerce.clj:59 implements Object -> NodeCoerceable [clj-kondo.impl.rewrite-clj.node.protocols/NodeCoerceable@clj-kondo/parser/clj_kondo/impl/rewrite_clj/node/protocols.clj:79]",
-      "clj-kondo/parser/clj_kondo/impl/rewrite_clj/node/coerce.clj:66 implements nil -> NodeCoerceable [clj-kondo.impl.rewrite-clj.node.protocols/NodeCoerceable@clj-kondo/parser/clj_kondo/impl/rewrite_clj/node/protocols.clj:79]",
-      "clj-kondo/parser/clj_kondo/impl/rewrite_clj/node/coerce.clj:71 implements String -> NodeCoerceable [clj-kondo.impl.rewrite-clj.node.protocols/NodeCoerceable@clj-kondo/parser/clj_kondo/impl/rewrite_clj/node/protocols.clj:79]",
-      "clj-kondo/parser/clj_kondo/impl/rewrite_clj/node/coerce.clj:78 implements clojure.lang.Keyword -> NodeCoerceable [clj-kondo.impl.rewrite-clj.node.protocols/NodeCoerceable@clj-kondo/parser/clj_kondo/impl/rewrite_clj/node/protocols.clj:79]",
-      "clj-kondo/parser/clj_kondo/impl/rewrite_clj/node/coerce.clj:94 implements clojure.lang.IPersistentVector -> NodeCoerceable [clj-kondo.impl.rewrite-clj.node.protocols/NodeCoerceable@clj-kondo/parser/clj_kondo/impl/rewrite_clj/node/protocols.clj:79]",
-      "clj-kondo/parser/clj_kondo/impl/rewrite_clj/node/coerce.clj:97 implements clojure.lang.IPersistentList -> NodeCoerceable [clj-kondo.impl.rewrite-clj.node.protocols/NodeCoerceable@clj-kondo/parser/clj_kondo/impl/rewrite_clj/node/protocols.clj:79]",
-      "clj-kondo/parser/clj_kondo/impl/rewrite_clj/node/coerce.clj:100 implements clojure.lang.LazySeq -> NodeCoerceable [clj-kondo.impl.rewrite-clj.node.protocols/NodeCoerceable@clj-kondo/parser/clj_kondo/impl/rewrite_clj/node/protocols.clj:79]",
-      "clj-kondo/parser/clj_kondo/impl/rewrite_clj/node/coerce.clj:103 implements clojure.lang.Cons -> NodeCoerceable [clj-kondo.impl.rewrite-clj.node.protocols/NodeCoerceable@clj-kondo/parser/clj_kondo/impl/rewrite_clj/node/protocols.clj:79]",
-      "clj-kondo/parser/clj_kondo/impl/rewrite_clj/node/coerce.clj:106 implements clojure.lang.IPersistentSet -> NodeCoerceable [clj-kondo.impl.rewrite-clj.node.protocols/NodeCoerceable@clj-kondo/parser/clj_kondo/impl/rewrite_clj/node/protocols.clj:79]",
-      "clj-kondo/parser/clj_kondo/impl/rewrite_clj/node/coerce.clj:136 implements clojure.lang.IPersistentMap -> NodeCoerceable [clj-kondo.impl.rewrite-clj.node.protocols/NodeCoerceable@clj-kondo/parser/clj_kondo/impl/rewrite_clj/node/protocols.clj:79]"
-    ],
-    "calls/required-ns-unreferred": [
-      "clj-kondo/parser/clj_kondo/impl/rewrite_clj/node/coerce.clj:62 calls coerce -> token-node [clj-kondo.impl.rewrite-clj.node/token-node]",
-      "clj-kondo/parser/clj_kondo/impl/rewrite_clj/node/coerce.clj:68 calls coerce -> token-node [clj-kondo.impl.rewrite-clj.node/token-node]",
-      "clj-kondo/parser/clj_kondo/impl/rewrite_clj/node/coerce.clj:127 calls record-node -> reader-macro-node [clj-kondo.impl.rewrite-clj.node/reader-macro-node]",
-      "clj-kondo/parser/clj_kondo/impl/rewrite_clj/node/coerce.clj:128 calls record-node -> token-node [clj-kondo.impl.rewrite-clj.node/token-node]",
-      "clj-kondo/parser/clj_kondo/impl/rewrite_clj/node/coerce.clj:129 calls record-node -> map-node [clj-kondo.impl.rewrite-clj.node/map-node]",
-      "clj-kondo/parser/clj_kondo/impl/rewrite_clj/node/coerce.clj:141 calls coerce -> map-node [clj-kondo.impl.rewrite-clj.node/map-node]",
-      "clj-kondo/parser/clj_kondo/impl/rewrite_clj/node/coerce.clj:152 calls coerce -> token-node [clj-kondo.impl.rewrite-clj.node/token-node]",
-      "clj-kondo/parser/clj_kondo/impl/rewrite_clj/node/coerce.clj:154 calls coerce -> var-node [clj-kondo.impl.rewrite-clj.node/var-node]"
+    "calls/foreign-only": [
+      "clj-kondo/corpus/cond_without_else.clj:14 calls cond-without-else2 -> cond [cljs.core/cond@clj-kondo/corpus/cond_without_else/core.cljc:4]",
+      "clj-kondo/corpus/cond_without_else.clj:19 calls cond-without-else2 -> cond [cljs.core/cond@clj-kondo/corpus/cond_without_else/core.cljc:4]",
+      "clj-kondo/corpus/cond_without_else.cljs:14 calls cond-without-else2 -> cond [cljs.core/cond@clj-kondo/corpus/cond_without_else/core.cljc:4]",
+      "clj-kondo/corpus/cond_without_else.cljs:19 calls cond-without-else2 -> cond [cljs.core/cond@clj-kondo/corpus/cond_without_else/core.cljc:4]",
+      "clj-kondo/corpus/cond_without_else.cljc:14 calls cond-without-else2 -> cond [cljs.core/cond@clj-kondo/corpus/cond_without_else/core.cljc:4]",
+      "clj-kondo/corpus/cond_without_else.cljc:19 calls cond-without-else2 -> cond [cljs.core/cond@clj-kondo/corpus/cond_without_else/core.cljc:4]",
+      "clojure/test/clojure/test_clojure/pprint/test_pretty.clj:23 calls clojure.test-clojure.pprint -> simple-tests [clojure.test-clojure.pprint.test-helper/simple-tests@clojure/test/clojure/test_clojure/pprint/test_helper.clj:23]",
+      "clojure/test/clojure/test_clojure/pprint/test_pretty.clj:27 calls clojure.test-clojure.pprint -> cl-format [clojure.pprint/cl-format@clojure/src/clj/clojure/pprint/cl_format.clj:27]",
+      "clojure/test/clojure/test_clojure/pprint/test_pretty.clj:33 calls clojure.test-clojure.pprint -> cl-format [clojure.pprint/cl-format@clojure/src/clj/clojure/pprint/cl_format.clj:27]",
+      "clojure/test/clojure/test_clojure/pprint/test_pretty.clj:37 calls clojure.test-clojure.pprint -> simple-tests [clojure.test-clojure.pprint.test-helper/simple-tests@clojure/test/clojure/test_clojure/pprint/test_helper.clj:23]"
     ],
     "implements/same-namespace": [
       "clojure/src/clj/clojure/reflect/java.clj:22 implements clojure.lang.Symbol -> TypeReference [clojure.reflect/TypeReference]",
@@ -371,17 +349,8 @@
     "extends/own-file": [
       "clojure/test/clojure/test_clojure/proxy/examples.clj:28 extends clojure.test-clojure.proxy.examples -> A "
     ],
-    "calls/foreign-only": [
-      "clojure/test/clojure/test_clojure/pprint/test_pretty.clj:23 calls clojure.test-clojure.pprint -> simple-tests [clojure.test-clojure.pprint.test-helper/simple-tests@clojure/test/clojure/test_clojure/pprint/test_helper.clj:23]",
-      "clojure/test/clojure/test_clojure/pprint/test_pretty.clj:27 calls clojure.test-clojure.pprint -> cl-format [clojure.pprint/cl-format@clojure/src/clj/clojure/pprint/cl_format.clj:27]",
-      "clojure/test/clojure/test_clojure/pprint/test_pretty.clj:33 calls clojure.test-clojure.pprint -> cl-format [clojure.pprint/cl-format@clojure/src/clj/clojure/pprint/cl_format.clj:27]",
-      "clojure/test/clojure/test_clojure/pprint/test_pretty.clj:37 calls clojure.test-clojure.pprint -> simple-tests [clojure.test-clojure.pprint.test-helper/simple-tests@clojure/test/clojure/test_clojure/pprint/test_helper.clj:23]",
-      "clojure/test/clojure/test_clojure/pprint/test_pretty.clj:40 calls clojure.test-clojure.pprint -> cl-format [clojure.pprint/cl-format@clojure/src/clj/clojure/pprint/cl_format.clj:27]",
-      "clojure/test/clojure/test_clojure/pprint/test_pretty.clj:45 calls clojure.test-clojure.pprint -> cl-format [clojure.pprint/cl-format@clojure/src/clj/clojure/pprint/cl_format.clj:27]",
-      "clojure/test/clojure/test_clojure/pprint/test_pretty.clj:48 calls clojure.test-clojure.pprint -> simple-tests [clojure.test-clojure.pprint.test-helper/simple-tests@clojure/test/clojure/test_clojure/pprint/test_helper.clj:23]",
-      "clojure/test/clojure/test_clojure/pprint/test_pretty.clj:49 calls clojure.test-clojure.pprint -> cl-format [clojure.pprint/cl-format@clojure/src/clj/clojure/pprint/cl_format.clj:27]",
-      "clojure/test/clojure/test_clojure/pprint/test_pretty.clj:58 calls clojure.test-clojure.pprint -> simple-tests [clojure.test-clojure.pprint.test-helper/simple-tests@clojure/test/clojure/test_clojure/pprint/test_helper.clj:23]",
-      "clojure/test/clojure/test_clojure/pprint/test_pretty.clj:61 calls clojure.test-clojure.pprint -> cl-format [clojure.pprint/cl-format@clojure/src/clj/clojure/pprint/cl_format.clj:27]"
+    "implements/foreign-only": [
+      "clojure/test/clojure/test_clojure/compilation.clj:451 implements CLJ-2945 -> reify [clojure.core/reify@clojure/src/clj/clojure/core_deftype.clj:83]"
     ],
     "implements/refer": [
       "clojure/test/clojure/test_clojure/protocols.clj:70 implements protocols-test -> ExampleProtocol [clojure.test-clojure.protocols.examples/ExampleProtocol]",

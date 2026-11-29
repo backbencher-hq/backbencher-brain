@@ -1,0 +1,15 @@
+{
+  "issue": "CLJ-D89",
+  "note": "CLJ-D89 (2026-11-29): `(:refer-clojure :exclude …)` / `:only` / `:rename` EDIT the core surface for that namespace, and the edit is binding. An EXCLUDED name is no longer clojure.core's, so a call to it IS a relationship (silencing it loses a real edge — the opposite defect to a fabricated row, and invisible to every count that only looks for extra rows); a RENAMED name (`core-map` = clojure.core's `map`) IS a core call, so it must publish nothing. Measured on the population: 93 exclude sites, 1 only, 1 rename. The table is POSITIONAL (a file with two ns forms has two exclusion sets). BOTH DIRECTIONS ARE PINNED, and the truth oracle mirrors the rule (`coreExclusionTimeline`) so the parity instrument cannot bless the old behaviour.",
+  "expectRelationships": [
+    { "type": "calls", "from": "use-excluded", "target": "replace", "line_number": 21 },
+    { "type": "calls", "from": "lambda_31_12", "target": "replace", "line_number": 32 }
+  ],
+  "forbidRelationships": [
+    { "type": "calls", "target": "core-map" },
+    { "type": "calls", "target": "inc" },
+    { "type": "calls", "target": "count" },
+    { "type": "calls", "from": "use-renamed", "target": "map" },
+    { "type": "calls", "target": "clojure.core/replace" }
+  ]
+}

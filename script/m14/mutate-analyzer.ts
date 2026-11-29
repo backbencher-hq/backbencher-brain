@@ -3933,6 +3933,32 @@ export const MUTANTS: Mutant[] = [
   // pass. They are written against the FIXTURES that pin the rule, and each is red in BOTH
   // directions where the fixture states both (an operator is not a call AND its arguments still are).
   {
+    id: "clojure/default-imports-dropped",
+    language: "clojure",
+    defectClass: "spelling",
+    description: "CLJ-D91 regression (fixture core-identities): `BigInteger`/`BigDecimal` go back to the written leaf, which no project declaration answers — 3 corpus files construct them with no import (clojure's own core.clj included)",
+    transform: r => ({
+      ...r,
+      relationships: (r.relationships ?? []).map((x: any) =>
+        x.type === "instantiates" && typeof x.target === "string" && x.target.startsWith("java.math.")
+          ? { ...x, target: x.target.slice("java.math.".length) }
+          : x),
+    }),
+  },
+  {
+    id: "clojure/referred-protocol-left-bare",
+    language: "clojure",
+    defectClass: "spelling",
+    description: "CLJ-D92/D92b regression (fixture core-identities): a REFERRED protocol's target drops back to the bare name, so `implements` binds a stranger — 45 rows in clj-kondo's inlined rewrite-clj tree, which is written entirely with prefix-list refers",
+    transform: r => ({
+      ...r,
+      relationships: (r.relationships ?? []).map((x: any) =>
+        x.type === "implements" && typeof x.target === "string" && x.target.includes("/")
+          ? { ...x, target: x.target.slice(x.target.lastIndexOf("/") + 1) }
+          : x),
+    }),
+  },
+  {
     id: "clojure/core-exclusion-ignored",
     language: "clojure",
     defectClass: "relationship-loss",
@@ -10096,6 +10122,27 @@ export const MUTANTS: Mutant[] = [
     defectClass: "payload-corruption",
     description: "G3-ruling regression: re-emits member exports (trait member greet as an export again, pre-ruling behavior) — trait-exports forbidExports pin catches it",
     transform: r => ({ ...r, exports: [...(r.exports ?? []), { name: "greet", isDefault: false }] }),
+  },
+  {
+    id: "groovy/def-generic-phantom-field",
+    language: "groovy",
+    defectClass: "false-positive",
+    description: "THE `def <T>` MISPARSE DAMAGE, restored in both halves: publish a FABRICATED property named after the type parameter AND a `references <owner> -> type-parameter` edge attributed to the CLASS. On the pinned wasm `def <T> T f(T x)` parses as field_declaration(\"def <T> T\") + constructor_declaration(\"f(T x)\"); the analyzer saw a field whose TYPE is `def` and whose NAME is `T`. Measured before the fix: 43 fabricated field symbols and 169 misattributed references edges corpus-wide, from 95 declarations in 56 files. Caught by groovy/def-generic-misparse, whose forbidSymbols pin the property and whose forbidRelationships pins `references MisparseHost -> T` while REQUIRING the legitimate `references identity -> T` to survive.",
+    transform: r => {
+      const syms: any[] = r.symbols ?? []
+      const rels: any[] = r.relationships ?? []
+      const out: any[] = [...syms]
+      for (const s of syms) {
+        if (String(s.metadata?.nodeType ?? "") !== "class_declaration") continue
+        // The phantom field: a property named after any type parameter the class's methods declare.
+        const tps = syms.filter((x: any) => x.metadata?.isTypeParameter && x.ownerName && x.ownerName !== s.name)
+        for (const tp of tps) {
+          out.push({ name: tp.name, kind: "property", ownerName: s.name, metadata: { nodeType: "field_declaration" } })
+          rels.push({ source: s.name, target: tp.name, type: "references", confidence: 0.95, metadata: { relationshipType: "declared_type", declaredOn: "field_declaration" } })
+        }
+      }
+      return { ...r, symbols: out, relationships: rels }
+    },
   },
   {
     id: "groovy/type-parameter-symbol-dropped",
