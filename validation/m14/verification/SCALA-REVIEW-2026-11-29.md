@@ -350,6 +350,67 @@ target by hand instead of trusting the aggregate:
 | **A5** (5) | negligible; scala-native posix C bindings. |
 | **B2** (0) | **nothing to fix.** |
 
+### 2.2.3 `imports` — the census says NO CLAIM IS POSSIBLE, and the reason is a SHARED ROOT
+
+`imports` was the most suspicious type in the lane: 31,635 edges, only **2,057 resolved**, 17,078
+residual. Dotted module paths look claimable — groovy proved that shape and certified 2,506 rows with
+both invariants held — so the question was whether scala could do the same. **It cannot, and the
+measurement says why.**
+
+```
+BB_DUMP_LABEL=imports BB_DUMP_LIMIT=25000 BB_CORPUS_ROOT=/home/ishaq2321/bb_tests/repositories \
+  npx tsx script/m14/incoming-gate.ts scala scala,sc,sbt 0 --repo=cats-effect --dump
+npx tsx script/m14/tmp/scala-imports-census.ts
+```
+
+Population: cats-effect, 2,136 import rows, **701 residual** (the rest resolved or already external).
+Closure **EXACT: 701 of 701**.
+
+| class | rows | share |
+| --- | --- | --- |
+| **C3. root `cats` is a PACKAGE ROOT THIS PROJECT DECLARES (423 package headers)** | **322** | **45.9%** |
+| **C3. root `scala` is declared by ANOTHER ADMITTED CORPUS (scala3, 1,019 headers)** | **206** | **29.4%** |
+| **C3. root `org` is declared by ANOTHER ADMITTED CORPUS (scala3, 14)** | **58** | 8.3% |
+| C1. bare single-segment module path (names a PACKAGE, not a symbol) | 53 | 7.6% |
+| C3b. root is a TYPE this project declares (a companion being named, not a namespace) | 26 | 3.7% |
+| C3. root `syntax`/`unsafe`/`de` — project or another corpus declares it | 27 | 3.9% |
+| **C5. root declared NOWHERE in the admitted population — CLAIMABLE** | **9** | **1.3%** |
+
+#### THE FINDING: `cats` IS A SHARED ROOT, AND THAT IS THE WHOLE ANSWER
+
+The 322 `cats.*` rows are not external at all. Measured over the project's own package headers:
+
+```
+cats(423 files) · std(46) · unsafe(40) · effect(38) · laws(33) · fix(20)   <- the project's own roots
+grep -rhoE "^package cats\.[a-z]+" --include=*.scala   ->   package cats.effect      (ONLY)
+ls core/shared/src/main/scala/cats                 ->   effect
+```
+
+⇒ **cats-effect owns `cats.effect`; cats-core owns `cats.syntax` and `cats.implicits`.** The two
+libraries SHARE the `cats` root, so a root-level claim cannot separate them: certifying `cats.syntax.all`
+external — which is CORRECT, it is cats-core — would also certify `cats.effect.kernel` external, which
+is THIS PROJECT. **A root claim trades 124 correct rows for 198 wrong ones.** That is the same structural
+refusal as the `scala` platform root (SDJ-16) and it is why groovy's result does not transfer: groovy's
+claimable roots (`java`/`javax`/`jakarta`) are roots no JVM project can ever declare, while `cats` is a
+root two Scala libraries split between them.
+
+`scala` (206) and `org` (58) fall to the scala3 falsifier already recorded in §2.5 — 1,015 files declare
+`package scala.*`, so those roots are not claimable either.
+
+**The remaining 9 claimable rows are not worth a claim**: `sbtcrossproject.CrossPlugin`, `ScalafixPlugin`,
+and seven rows naming project companions (`Platform.static`, `MonadCancel.*`, `Resource.ExitCase`,
+`Queue.UnsafeBounded`, `TestContext.*`, `CallbackList.Node`, `WeakList.Node`) that the package-root-only
+test called claimable and the TYPE test correctly refuses.
+
+#### A DEFECT FOUND IN MY OWN CENSUS BY CHECKING THE CLAIMABLE ROWS
+
+The first run reported **38** "claimable" rows, including `MonadCancel`, `Resource`, `Queue` and
+`TestContext` — which are cats-effect's OWN types. The test was package-root-only, so a companion being
+named (`Resource.ExitCase` is not a namespace import at all) looked like an undeclared namespace. Adding
+the TYPE-NAME measure dropped claimable from 38 to 9 and moved 26 rows into C3b. **A claim built on the
+first census would have certified 26 project declarations as external — the exact hiding risk the
+`strict-absent` policy exists to prevent, caught by reading the rows instead of trusting the total.**
+
 ### 2.3 Dead citations and the stale digest — FIXED, with the gate as the witness
 
 The sign-off gate has a before and an after, and both are gate output:

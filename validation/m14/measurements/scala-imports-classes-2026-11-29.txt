@@ -1,0 +1,64 @@
+SCALA imports — CAUSE TABLE (populated from /home/ishaq2321/mcp/backbencher-brain/validation/m14/measurements/scala-imports-census-cats-effect-2026-11-29.txt)
+  repo: cats-effect · other corpora: scala3, gql-sangria
+  project-declared roots: cats(423) std(46) unsafe(40) effect(38) laws(33) fix(20)
+  project-declared types: 656 distinct names
+  residual rows: 701 of 2136 total (the rest are resolved or external)
+
+  322   45.9%  C3. root 'cats' IS A PACKAGE ROOT THIS PROJECT DECLARES (423 package headers) — project-internal, NOT claimable
+            cats.syntax.all(124) cats.laws.discipline.arbitrary(30) cats.effect.unsafe.implicits.global(28) cats.effect.kernel.testkit.pure(20) cats.effect.kernel(16) cats.implicits(11)
+  206   29.4%  C3. root 'scala' IS DECLARED BY ANOTHER ADMITTED CORPUS (scala3:1019) — NOT claimable, the scala-root falsifier
+            scala.concurrent.duration(84) scala.scalajs.js(27) scala.annotation.tailrec(23) scala.collection.mutable(7) scala.scalanative.unsafe(6) scala.concurrent.blocking(5)
+   58    8.3%  C3. root 'org' IS DECLARED BY ANOTHER ADMITTED CORPUS (scala3:14) — NOT claimable, the scala-root falsifier
+            org.openjdk.jmh.annotations(25) org.scalacheck.Prop.forAll(10) org.scalacheck.Arbitrary.arbitrary(8) org.scalacheck(7) org.typelevel.scalaccompat.annotation(5) org.typelevel.scalaccompat.annotation.unused(1)
+   53    7.6%  C1. bare single-segment module path (no namespace to claim, names a PACKAGE not a symbol)
+            cats(13) OutcomeGenerators(9) TracingConstants(8) SyncTypeGenerators(8) TimeUnit(4) Outcome(4)
+   13    1.9%  C3b. root 'Platform' IS A TYPE THIS PROJECT DECLARES (4 declarations) — a companion being named, NOT a namespace; certifying it would HIDE a project declaration
+            Platform.static(10) Platform.volatileNative(2) Platform.safePublish(1)
+    8    1.1%  C3. root 'syntax' IS A PACKAGE ROOT THIS PROJECT DECLARES (1 package headers) — project-internal, NOT claimable
+            syntax.temporal(2) syntax.concurrent(1) syntax.monadCancel(1) syntax.spawn(1) syntax.async(1) syntax.resource(1)
+    5    0.7%  C3b. root 'MonadCancel' IS A TYPE THIS PROJECT DECLARES (3 declarations) — a companion being named, NOT a namespace; certifying it would HIDE a project declaration
+            MonadCancel.EitherTMonadCancel(1) MonadCancel.IorTMonadCancel(1) MonadCancel.KleisliMonadCancel(1) MonadCancel.OptionTMonadCancel(1) MonadCancel.WriterTMonadCancel(1)
+    4    0.6%  C3b. root 'TestContext' IS A TYPE THIS PROJECT DECLARES (3 declarations) — a companion being named, NOT a namespace; certifying it would HIDE a project declaration
+            TestContext.ConcurrentState(1) TestContext.Encoder(1) TestContext.State(1) TestContext.Task(1)
+    3    0.4%  C3b. root 'CallbackStack' IS A TYPE THIS PROJECT DECLARES (4 declarations) — a companion being named, NOT a namespace; certifying it would HIDE a project declaration
+            CallbackStack.Handle(2) CallbackStack.Node(1)
+    3    0.4%  C3. root 'unsafe' IS A PACKAGE ROOT THIS PROJECT DECLARES (40 package headers) — project-internal, NOT claimable
+            unsafe.IORuntime(3)
+    3    0.4%  C3b. root 'Outcome' IS A TYPE THIS PROJECT DECLARES (3 declarations) — a companion being named, NOT a namespace; certifying it would HIDE a project declaration
+            Outcome.Canceled(1) Outcome.Errored(1) Outcome.Succeeded(1)
+    2    0.3%  C5. root 'WorkerThread' declared NOWHERE in the admitted population (no package, no type) — CLAIMABLE
+            WorkerThread.Metrics(1) WorkerThread.TransferState(1)
+    2    0.3%  C3b. root 'Sync' IS A TYPE THIS PROJECT DECLARES (3 declarations) — a companion being named, NOT a namespace; certifying it would HIDE a project declaration
+            Sync.Type(2)
+    2    0.3%  C3. root 'laws' IS A PACKAGE ROOT THIS PROJECT DECLARES (33 package headers) — project-internal, NOT claimable
+            laws.F(2)
+    2    0.3%  C5. root 'scalafix' declared NOWHERE in the admitted population (no package, no type) — CLAIMABLE
+            scalafix.v1(2)
+    2    0.3%  C5. root 'inspector' declared NOWHERE in the admitted population (no package, no type) — CLAIMABLE
+            inspector.log(2)
+    2    0.3%  C3. root 'Prop' IS DECLARED BY ANOTHER ADMITTED CORPUS (scala3:3) — NOT claimable, the scala-root falsifier
+            Prop.forAll(2)
+    1    0.1%  C3b. root 'MapCallsBenchmark' IS A TYPE THIS PROJECT DECLARES (2 declarations) — a companion being named, NOT a namespace; certifying it would HIDE a project declaration
+            MapCallsBenchmark.test(1)
+    1    0.1%  C3b. root 'MapStreamBenchmark' IS A TYPE THIS PROJECT DECLARES (2 declarations) — a companion being named, NOT a namespace; certifying it would HIDE a project declaration
+            MapStreamBenchmark.streamTest(1)
+    1    0.1%  C3. root 'com' IS DECLARED BY ANOTHER ADMITTED CORPUS (scala3:4) — NOT claimable, the scala-root falsifier
+            com.typesafe.tools.mima.core(1)
+    1    0.1%  C5. root 'PlatformStatics' declared NOWHERE in the admitted population (no package, no type) — CLAIMABLE
+            PlatformStatics.VM_MaxArraySize(1)
+    1    0.1%  C3b. root 'IOFiberConstants' IS A TYPE THIS PROJECT DECLARES (1 declarations) — a companion being named, NOT a namespace; certifying it would HIDE a project declaration
+            IOFiberConstants.TrackFiberContext(1)
+    1    0.1%  C3b. root 'WeakList' IS A TYPE THIS PROJECT DECLARES (2 declarations) — a companion being named, NOT a namespace; certifying it would HIDE a project declaration
+            WeakList.Node(1)
+    1    0.1%  C3. root 'de' IS DECLARED BY ANOTHER ADMITTED CORPUS (scala3:1) — NOT claimable, the scala-root falsifier
+            de.heikoseeberger.sbtheader.HeaderPlugin.autoImport(1)
+    1    0.1%  C5. root 'ScalafixPlugin' declared NOWHERE in the admitted population (no package, no type) — CLAIMABLE
+            ScalafixPlugin.autoImport(1)
+    1    0.1%  C5. root 'sbtcrossproject' declared NOWHERE in the admitted population (no package, no type) — CLAIMABLE
+            sbtcrossproject.CrossPlugin.autoImport(1)
+    1    0.1%  C3b. root 'Resource' IS A TYPE THIS PROJECT DECLARES (3 declarations) — a companion being named, NOT a namespace; certifying it would HIDE a project declaration
+            Resource.ExitCase(1)
+    1    0.1%  C3b. root 'Queue' IS A TYPE THIS PROJECT DECLARES (2 declarations) — a companion being named, NOT a namespace; certifying it would HIDE a project declaration
+            Queue.UnsafeBounded(1)
+
+CLOSURE: 701 of 701 -> EXACT
