@@ -966,3 +966,74 @@ resolve, `def *` is declared in Char.scala"*. That was **true of the method and 
 position** — a method `*` arrives via `method_value` and never reaches that branch. A justification can
 be correct when written and silently stop applying to the branch it guards; that is a defect class worth
 looking for in any long-lived comment that explains an absence.
+
+---
+
+## 18. THE THIRD WAVE — two more claims at population scale, and both floors proven
+
+### 18.1 groovy: the references claim at POPULATION scale — 2,506 rows, both invariants held
+
+```
+references  edges 102,124 (INVARIANT)   resolved 7,714 (INVARIANT)
+            unresolved 91,012 → 88,506   extOK 0 → 2,506   extFAIL 0
+TOTAL       edges 528,318 (invariant)   residual 298,275 → 295,769
+```
+Fresh 17-chunk whole-population arm, because the analyzer changed and the digest went STALE — which is
+the sign-off gate doing exactly its job.
+
+**The slice projection was LOW** (predicted ~1,900 by density, measured 2,506). The lane recorded the
+reason rather than smoothing it: its census slice's alphabetical head is test-heavy and loads `java.*`
+less than the corpus's full tail. *A projection from a slice is a hypothesis; the population is the
+measurement, and where they disagree the disagreement is a finding about the slice.*
+
+### 18.2 scala: the bare platform names — 3,023 certified, and why this is safe where the dotted root was refused
+
+```
+references  edges 17,772 (INVARIANT)   resolved 7,365 (INVARIANT)
+            extOK 0 → 3,023   extFAIL 0   unresolved 7,979 → 4,956
+```
+Closed list, spelling by spelling: `Unit · Int · Long · Throwable · Boolean · String · Any · Nothing ·
+Byte · AnyRef · Double · Short · Float · Char`. **0 of the 2,865 census rows were declared in the
+project** — which is the whole difference from §13's refused `scala` DOTTED root: scala3 declares inside
+`scala.*` in 1,001 files, so a dotted claim would hide real resolutions, while **no project can declare
+`Int`**. Same mechanism, opposite answer, and the difference is a measurement.
+
+### 18.3 Both lanes' floors: `calls` has NO analyzer-defect class in either language
+
+Scala's census, built kotlin's way (gate dump JOINED against a declared-name census over the same repo),
+cats-effect 462/462 files, 9,974 rows, classes summing exactly with no unclassified bucket:
+
+```
+B1  declared, AMBIGUOUS            7,176  71.95%
+A6  undeclared: external member    1,257  12.60%
+A4  undeclared: test framework       556   5.57%
+A2  undeclared: scala/JVM stdlib     555   5.56%
+A1  undeclared: sbt build DSL        331   3.32%
+A7  undeclared: .sbt script other     94   0.94%
+A5  undeclared: third-party            5   0.05%
+B2  declared, single decl, BIND FAILED 0    ← ZERO, as on kotlin's Exposed
+```
+
+**Two independent languages, two independent corpora, the same zero.** The class this campaign was
+aimed at — "the name is declared exactly once and the edge still fails to bind" — does not exist in
+either. So no spelling fix, no resolver fix, and no analyzer change can move `calls` in these lanes.
+
+And the top-ten verification is what makes the floor credible rather than a shrug. Scala's B1 is
+**one method implemented once per typeclass instance**, which is what a tagless-final library IS:
+`flatMap 673 = 22 declarations over 22 owners` (IO, IOAsync, SyncIO, OptionTAsync, EitherTAsync,
+KleisliAsync, …), `pure 321 = 26/25`, `raiseError 180 = 23/23`, `sleep 274 = 24`. Kotlin's is the same
+diagnosis on a fluent DSL (`assertEquals`/`selectAll` = its own test helpers and query DSL).
+
+⇒ **The separating information is the receiver's INFERRED type, and a per-file model cannot supply it
+at these call sites.** That is a named, priced, correctly-attributed limit — not an open defect.
+
+### 18.4 A near-miss that is worth more than a win
+
+Groovy almost reported three `instantiates` names as "declared nowhere". A grep found hits — but they
+were **file names** (`SchemaTraverserTest.groovy`), not declarations. The exact-declaration check
+returned zero, so the census stood and nothing was mis-certified.
+
+**"grep on a name is not evidence of a declaration."** That is the exact failure shape that would have
+put project code into an external vocabulary and certified the project's own classes as external — the
+hiding risk that `extFAIL` and the `*-claim-list-blind` mutants exist to catch. The lane audited its own
+near-miss and published it; that is worth more than the 2,506 rows.
