@@ -14,11 +14,16 @@
 // (references + `mod:fn` calls) · usage_contextual (bare calls + uses).  Where docs, spec, fixtures and
 // validations live: docs/analyzers/erlang.md ·
 // script/m14/spec/erlang-completeness.json · validation/m14/fixtures/erlang/** ·
-// `bun run script/m14/run-fixtures.ts --lang erlang` · ERLANG-STATE.md under validation/m14/verification/.
+// `bun run script/m14/run-fixtures.ts --lang erlang` · validation/m14/verification/ERLANG-STATE.md (the
+// supersession table and the current measured state) · validation/m14/verification/ERLANG-FINAL-ROUND.md
+// (the round's work list and what it proved) · docs/analyzers/history/erlang-lane-notes.md (the lane's
+// accumulated history — the three `reviews/erlang/` records live there now, because `reviews/` was emptied
+// by the open-source sanitation commit and this header used to cite two paths under it that did not exist).
 // CO-EDIT WHEN THIS FILE CHANGES: the spec's node-type buckets · the fixtures pinning a changed edge · the docs
 // · script/m14/differential.ts (`deriveErlangEdges` — the TRUTH side; an emission the oracle does not derive
 // lands as MISSING/UNEXPLAINED) · script/m14/completeness-inventory.ts (`erlang` LANG_CONFIG: requiredKinds is
-// exactly the eight above) · src/ast/engine.ts (getAnalyzer + wasm) · src/ast/language-detection.ts  (`.erl`/`.hrl`) · the BEAM sibling src/ast/real-elixir-analyzer.ts.
+// exactly the NINE above — this comment said "eight" for two waves after `part_of` made it nine, which is the
+// drift a co-edit list exists to stop) · src/ast/engine.ts (getAnalyzer + wasm) · src/ast/language-detection.ts  (`.erl`/`.hrl`) · the BEAM sibling src/ast/real-elixir-analyzer.ts.
 // Grammar: tree-sitter-erlang (wasm/tree-sitter-erlang.wasm; engine.ts resolves node_modules/tree-sitter-erlang).
 
 import type { Node } from "web-tree-sitter"
@@ -28,13 +33,20 @@ import { ASTEngine } from "./engine"
 // Erlang / BEAM analyzer — the OTP surface, in full.
 //
 // Every grammar fact below was MEASURED on the pinned
-// `wasm/tree-sitter-erlang.wasm` over 4,326 corpus files (otp 3,874 / rebar3
-// 264 / cowboy 188) with `script/m14/tmp/erlang-grammar-census.ts` (205 node
-// types, 122 named) and the shape probes beside it. Nothing in this file
-// branches on a node type the census did not observe, and no node type the
-// census observed is left without a decision — the full classification lives in
-// `script/m14/spec/erlang-completeness.json` (handled / silent / ruled) and the
-// evidence in `reviews/erlang/`.
+// `wasm/tree-sitter-erlang.wasm`. The PRODUCTION population is now 4,465 admitted
+// `.erl`/`.hrl` files over 3 repositories (otp 4,148 · rebar3 269 · elixir 48;
+// `BB_CORPUS_ROOT=/home/ishaq2321/bb_tests/repositories`, git ls-files, 1 MiB cap,
+// 0 absent, 6 over cap) and the whole-population artifacts are
+// `validation/m14/measurements/erlang-extended-census.json` and
+// `validation/m14/measurements/erlang-gate-whole-2026-11-29.log`.
+// The FIRST census was over 4,326 files (otp 3,874 / rebar3 264 / cowboy 188) and is
+// SUPERSEDED, not deleted: cowboy is no longer in the corpus at all and elixir is.
+// A figure below that still names 4,326 or 4,617 is that superseded reading, kept so a
+// reader can tell an old number from a wrong one.
+// Nothing in this file branches on a node type the census did not observe, and no node
+// type the census observed is left without a decision — the full classification lives in
+// `script/m14/spec/erlang-completeness.json` (handled / silent / ruled) and the evidence
+// in `validation/m14/verification/ERLANG-STATE.md`.
 //
 // Pure AST: symbols and relationships derive from Tree-sitter nodes only. The
 // string helpers at the bottom are pure char scans — there is no RegExp

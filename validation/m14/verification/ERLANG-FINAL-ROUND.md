@@ -1,0 +1,248 @@
+# ERLANG — FINAL ROUND (work list, kept live)
+
+Lane: `erlang` (`.erl`/`.hrl`) · branch `analyzer/ERLANG-final` · worktree
+`.agents/worktrees/erlang` · owner of `src/ast/real-erlang-analyzer.ts`,
+`docs/analyzers/erlang.md`, `script/m14/spec/erlang-completeness.json`, the four
+`script/m14/erlang-*` instruments, the two `script/m14/verify-erlang-*` gates,
+`validation/m14/fixtures/erlang/**`, `validation/m14/instruments/erlang/**` and every
+`validation/**` artifact this lane writes.
+
+This file is the round's supervision surface: it is written BEFORE source is touched,
+and every item carries (a) why it exists and (b) the instrument that proves it fixed.
+Nothing here is claimed done until the instrument's own output is quoted beside it.
+
+Population for this round (unchanged, re-verified from the corpus root at HEAD):
+
+```
+/  home/ishaq2321/bb_tests/repositories:  otp 4154 · rebar3 269 · elixir 48  =  4,471 git-tracked
+   .erl/.hrl  →  admitted 4,465  (6 over the 1 MiB full-AST cap, 0 absent)
+```
+
+---
+
+## GROUP A — RED GATES (nothing below counts until these are green)
+
+### A1. `erlang/modname-unresolvable-er3` fails the F3 export invariant at HEAD
+**State at review start:** RED. `npx tsx script/m14/run-fixtures.ts --lang erlang`
+prints `{"pass":29,"fail":1}` / exit 4, with
+`export invariant violated: export(s) ["helper"] do not resolve to a top-level symbol`.
+
+**Measured cause (not the one in the brief).** The invariant itself is unchanged and
+correct. The runner's `isFileScopeUnit` clause (`script/m14/run-fixtures.ts:1803`) admits
+a symbol as top-level when `ownerName === fixtures/<lang>/<file>` — the runner's LOGICAL
+path — while the analyzer is handed the REAL path (production parity, same file, :1056).
+The two can never be equal, so the clause is DEAD for every fixture. It does not show on
+`fragment-er3` because that fixture carries no `-export` *by its own authoring note*
+("pinning that here would make the fixture depend on a change in the shared fixture
+runner"); `modname-unresolvable-er3` is the first file-scope-unit export the lane ever
+pinned, and it lands on the dead clause.
+
+**Decision owed by measurement, not by prose.** Two readings, and the fixture is the
+only witness:
+  (i) *analyzer hole* — a `-module` form that is not handled; or
+  (ii) *fixture pins the wrong contract*.
+Probe: `validation/m14/fixtures/erlang/modname-unresolvable-er3.erl` emits NO module
+symbol (correct, ER-D32/ER-D34) and emits `exports helper` sourced to the file path. If
+the analyzer is right, the export IS a file-scope unit's public name and the RUNNER's
+clause must be fixed (shared file — reported to the lead, with the measured one-line
+repair). If the fixture is wrong, the fixture must be changed and the reason recorded.
+
+**Proof instrument:** `npx tsx script/m14/run-fixtures.ts --lang erlang` → `{"pass":30,"fail":0}`.
+
+### A2. Mutation suites green at HEAD
+`BB_MUTANT_ONLY="erlang/" npx tsx script/m14/mutate-analyzer.ts` → `all 54 mutants caught`
+(the count is the registry's, and the run prints its own filter: 2210 → 54). The lane's
+own two registries must be green as well: `script/m14/erlang-ontology-mutants.ts` (11)
+and `script/m14/erlang-source-revert.ts` (3), each with its `--self-test` demonstrating
+that it CAN go red.
+**Proof instrument:** the three scripts' own summary lines, quoted.
+
+### A3. Every cited verification script actually runs
+`script/m14/verify-erlang-identity.ts` — **measured at this review: PASS, exit 0, 19
+mutation classes CAUGHT.** The doc (line ~1479) says it FAILS at HEAD on an `endIndex`
+assertion; measured, the assertion at `:58` reads
+`"pick(0) -> zero;\npick(X) -> X."` — already the exclusive-end expectation — and the
+final line prints `nineteen output mutations`. **The doc is stale, not the script**; the
+claim is corrected in Group C, and the script is re-run after every analyzer edit.
+`script/m14/verify-erlang-contains.ts` and `script/m14/verify-erlang-ontology-oracle.ts`:
+same treatment.
+**Proof instrument:** each script's exit code + summary line.
+
+### A4. Gate clauses: incoming gate over the WHOLE admitted population
+`BB_CORPUS_ROOT=/home/ishaq2321/bb_tests/repositories npx tsx script/m14/incoming-gate.ts erlang erl,hrl 0 --dump`
+must close: `extFAIL` 0, `bindFAIL` 0, `causeFAIL` 0, `unclassed` 0, and the five buckets
+must sum to the edge count per type. **This is the round's headline measurement.**
+**Proof instrument:** the gate's own TABLE 1 + verdict line, committed as a log under
+`validation/m14/measurements/`.
+
+### A5. Grammar audit + completeness inventory + docs gate green for erlang
+- `npx tsx script/m14/audit-analyzer-grammar.ts` → `erlang PASS refs=39 unknown=0` (measured at review).
+- `npx tsx script/m14/completeness-inventory.ts --lang erlang` → `134 types classified; lane-pass 8/8` (measured at review).
+- `npx tsx script/m14/verify-analyzer-docs.ts` → `all 8 sections 50/50`, `no unexplained cells 50/50` (measured at review).
+**Proof instrument:** the three gates' summary lines.
+
+---
+
+## GROUP B — RESOLUTION (incoming and outgoing)
+
+### B1. Re-verify the `part_of` 1:1 claim at HEAD (ER-D46)
+Claim in the doc/spec: 4,340 `part_of` rows = 4,340 include sites (plain 2,133 · lib 2,207),
+and `references` fell by exactly that. Measured on the 4,465-file population.
+**Proof instrument:** `script/m14/erlang-extended-census.json` construct counters vs the
+arm's `part_of` edge count, printed side by side; a non-zero difference is a finding.
+
+### B2. Re-verify the five RULED types against the pinned grammar's own node table
+`extends` · `overrides` · `decorates` · `renders` · `mixes_in` — each has a corpus count and
+a falsifier in the spec's `coverage.excluded`. Confirm each falsifier (a) names a probe that
+exists, (b) still fires, and (c) that the grammar table still has 0 of the probed
+productions. `overrides` additionally re-checks ER-D50 (the cross-file member channel is
+ruled unnecessary) against the contract's direction.
+**Proof instrument:** `validation/m14/measurements/erlang-grammar-nodes.json` (grammar
+inventory) + `script/m14/incoming-gate.ts erlang …` firing on the same population + the
+cross-grammar positive controls named in the spec.
+
+### B3. Every non-resolution becomes a NAMED cause with a measured count
+The arm's `unresolved` column is the wall. It must be partitioned exactly by
+`script/m14/erlang-cause-census.ts` into Q1/Q2/F1/B1/B2/W1/U0 with U0 = 0, and each class
+must be present in the spec with a count and a run falsifier.
+**Proof instrument:** `validation/m14/measurements/erlang-cause-census.json` — an exact
+partition (sum == wall) or the instrument exits 11.
+
+### B4. External claims production can verify
+`extOK` must be non-zero and every `extOK` row must be a claim the project verifies
+(`verifyExternalClaim`), never a blanket marker. `extFAIL` must be 0.
+**Proof instrument:** the arm's `extVerified` / `extRefuted` / `extUnverified` columns.
+
+### B5. Ambiguity is counted by DECLARATION, never by kind
+The declaration must report `amb(decl)` as the verdict and `amb(kind)` beside it as a
+SUBSET that is never added to any bucket.
+**Proof instrument:** `script/m14/arm-declaration.ts`'s own refusal rules.
+
+---
+
+## GROUP C — CONTRACT & DOCS (the biggest truth-repair job in this lane)
+
+### C1. One measured truth across doc / spec / analyzer header
+Measured contradictions at review start:
+| where | claim | measured truth at HEAD |
+|---|---|---|
+| spec `handled_verified._description` | "25 fixtures … (25/25 pass), 54 mutants" | **30 fixtures, 30/30** |
+| spec `handled_verified._description` | "104 here, 28 in internal_silent" | **104 here, 30 in internal_silent** |
+| spec `handled_verified._description` | population 4,617 / 209,247 symbols / 1,098,788 rels | superseded by 4,465 / 203,984 / 1,023,190 |
+| analyzer header `:21` | "`requiredKinds` is exactly the **eight** above" | the list has **nine**, `part_of` included |
+| analyzer header `:12` | "structural (contains/exports/implements/instantiates) · … `part_of` per ER-D46" | consistent — keep, but the header must state the NINE in one place |
+| doc `:1479` | identity verifier FAILS at HEAD | **PASSES, 19/19** (see A3) |
+| doc | "the ten-type reading is current" vs the 14-value vocabulary | one vocabulary statement, one supersession table |
+Rule: **supersede, never delete.** Every superseded figure keeps its number, gains its
+population, and points at the row that replaced it.
+**Proof instrument:** a re-read of each file against the gates' printed numbers, plus
+`npx tsx script/m14/verify-analyzer-docs.ts` staying green.
+
+### C2. Every citation resolves to a file that exists
+Measured dangling (11 in the doc, 2 in the spec, 1 in the analyzer header):
+```
+reviews/erlang/m49-er1-arity-lines-dual-lens.md      reviews/erlang/m49-er2-done-bar.md
+reviews/erlang/m49-er3-grammar-truth.md              reviews/functional-family/m60-grammar-pins.md
+validation/m14/verification/ERLANG-STATE.md          validation/m14/measurements/erlang-gate-whole-2026-10-23.log
+validation/m14/tmp/erlang-construct-probe.json       validation/m14/tmp/erlang-ontology-census.json
+validation/m14/tmp/erlang-override-construct-probe.json  validation/m14/tmp/erlang-parsefile-drop.json
+validation/m14/tmp/erlang-lane-payload-AFTER-VERIFY.json
+```
+Fixes, in preference order: (1) the artifacts this round RE-PRODUCES are written at their
+cited paths and the citation stands; (2) a citation naming a script that exists under a
+different path is repointed (`script/m14/tmp/erlang-construct-probe.ts` →
+`script/m60/erlang-construct-probe.ts` etc., measured: all five exist under `m60/`);
+(3) `reviews/` was emptied by the open-source sanitation commit — those three review
+records are the lane's history and their content moves into
+`docs/analyzers/history/erlang-lane-notes.md` (Group E) with the citations repointed
+there; (4) `validation/m14/verification/ERLANG-STATE.md` is CREATED — it is the lane's
+declared home for the supersession table and the doc/spec/header already point at it.
+**Proof instrument:** the citation sweep re-run (`grep` for path-shaped citations, each
+path `test -e`'d), printing `0 dangling`.
+
+### C3. Fixtures must pin CONTRACTS, not today's behaviour
+Audit all 30 fixtures: every `forbidRelationships` row must be able to fail (assert a
+label, or a label under `from`/`target` — never a name that cannot occur), and every
+`expectRelationships` row must be justified from the language or the pinned grammar, not
+from analyzer output. Two rows already measured to be weak: the `instantiates` and
+`contains sample_behaviour` rows in `ontology-no-inheritance` (both are satisfied by a
+file that declares no record and no member — they cannot fail). Repair by making them
+falsifiable or by recording why they cannot be.
+**Proof instrument:** a `--self-test`-style inversion per repaired row (plant the defect,
+require the fixture to go red).
+
+### C4. Doc page vs the analyzer-docs gate's 8 sections + the ontology table's
+no-unexplained-cell rule. Measured green at review; keep it green after every edit.
+**Proof instrument:** `npx tsx script/m14/verify-analyzer-docs.ts`.
+
+---
+
+## GROUP D — VALIDATION EVIDENCE (re-pin under `validation/m14/`)
+
+### D1. Re-generate the whole-population census artifact
+`bun script/m14/erlang-extended-census.ts --phase=constructs|--phase=analyzer|--phase=merge`
+over the 4,465 admitted files, writing `validation/m14/measurements/erlang-extended-census.json`
+with the three denominators (PATHS · DISTINCT FILES · ADMITTED) named and never mixed.
+**Proof instrument:** the artifact's own `population` block, `parsed == admitted`.
+
+### D2. Re-generate the arm log the declaration transcribes
+The declaration (`validation/m14/instruments/erlang/incoming-declaration.json`) is a
+TRANSCRIPTION; the log at `validation/m14/measurements/erlang-gate-whole-2026-10-23.log` is
+its evidence and does not exist at HEAD. Write the log this round's arm produces, and
+require `script/m14/arm-declaration.ts` to accept it (it refuses a sample, a non-closing
+row, a partition that does not sum, an unclassified row, a census/arm disagreement).
+**Proof instrument:** `arm-declaration.ts` exits 0 and rewrites the declaration from the
+log — the declaration must be a machine transcription, not a hand copy.
+
+### D3. Re-pin the identity / contains / ontology-oracle instruments
+Each must print a summary line with the mutation count it CAUGHT, so a green run is
+evidence the mutations die (not evidence the loop runs).
+**Proof instrument:** the three scripts' summaries + their `--self-test` exits.
+
+---
+
+## GROUP E — HYGIENE
+
+### E1. `docs/analyzers/history/erlang-lane-notes.md` — CREATE
+This is the only place the lane's accumulated knowledge can live and it does not exist
+(every other mature lane has one). It must carry: the population supersessions (4,326 →
+4,617 → 4,465 and what changed each time), the rulings that survived with their falsifiers,
+the defects that were found by measurement rather than by reading, and the standing
+shared-machinery requests. The three `reviews/erlang/` records the doc cites move here
+(Group C2) so their citations still resolve.
+**Proof instrument:** the file exists, every number in it is one this round reproduced, and
+the doc/spec citations to it resolve.
+
+### E2. Spec node-type buckets, co-edit lists, analyzer header
+- `internal_silent` must hold the grammar-table count, not a count two short (30 vs 28).
+- `symbol_kind_audit` must reconcile 8 emitted + 17 ruled = 25 distinct enum values.
+- The analyzer's CO-EDIT list must name the NINE `requiredKinds` (not eight) and every file
+  a change here can break.
+**Proof instrument:** `npx tsx script/m14/completeness-inventory.ts --lang erlang`
+(section A derives the buckets from the wasm's own table) + a read of the header against
+`src/ast/real-erlang-analyzer.ts`'s own emission sites (`_emissionSites`, verified line by
+line at review: 21/21 cite a `pushRel` whose `RelationshipType` matches its bucket).
+
+### E3. Report, do not fix, the shared-machinery defects this lane hits
+Measured at review and OUTSIDE this lane's write set:
+1. `script/m14/run-fixtures.ts:1803` — `isFileScopeUnit` compares a symbol's real-path
+   `ownerName` with the runner's logical fixture path, so the clause never fires (A1).
+2. `script/m14/differential.ts` — `LANG_REPOS.erlang` still names `rebar3`, and the
+   differential's default draw therefore does not reflect the admitted population.
+3. `script/m14/differential.ts` — `deriveErlangContainsTruth` is imported and never
+   called, while `contains` is inside the erlang audited-label set: a label audited by an
+   allowlist entry with nothing behind it.
+4. The store layer does not persist `ParseResult.exports` as rows anywhere; the `exports`
+   RELATIONSHIP is the persisted surface. The `ExportInfo[]` payload is produced and read
+   only by `src/lsp/graph_usages.ts`'s file-level section — measured, not asserted.
+5. `script/m14/residual-gate.ts --lane erlang` reads nothing unless `BB_CORPUS_ROOT` is
+   exported; with it unset it correctly refuses rather than printing a clean zero
+   (measured: "THE POPULATION IS EMPTY — THIS IS A CONTROL FAILURE, NOT A FINDING").
+   Each of these is written into the return report with its file:line and its measurement.
+
+---
+
+## ORDER OF WORK (this round)
+
+A1 → A3 → A2 → (start the A4 arm; it is the long pole) → C2 → C1 → E1 → B1..B5 (from the
+arm's own numbers) → D1..D3 → C3 → E2 → E3 → final gate sweep.
