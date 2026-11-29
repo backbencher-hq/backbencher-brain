@@ -3928,6 +3928,80 @@ export const MUTANTS: Mutant[] = [
       ],
     }),
   },
+  // ── THE 2026-11-29 WAVE'S OWN MUTANTS ────────────────────────────────────────────────────────────
+  // Each of these rules shipped without a mutant, so the battery could not tell a regression from a
+  // pass. They are written against the FIXTURES that pin the rule, and each is red in BOTH
+  // directions where the fixture states both (an operator is not a call AND its arguments still are).
+  {
+    id: "clojure/operator-head-called",
+    language: "clojure",
+    defectClass: "false-relationship",
+    description: "CLJ-D76 regression (fixture assert-operators): the `is` operator is published as a call again — the 315 fabricated `calls -> thrown?` rows the rule removed, of which `thrown?` alone was 257",
+    transform: r => ({
+      ...r,
+      relationships: [...(r.relationships ?? []), { type: "calls", source: "thrown-operators", target: "thrown?", confidence: 0.9, metadata: { clojureSpecific: true, isGeneralCall: true }, line_number: 24 }],
+    }),
+  },
+  {
+    id: "clojure/operator-arguments-dropped",
+    language: "clojure",
+    defectClass: "relationship-loss",
+    description: "CLJ-D76 regression, the OTHER direction: the operator's subtree is skipped whole, so the exception body's own call (`boom`) is lost — the defect the first implementation shipped and the measurement caught (4 calls on the fixture, and it is invisible to any count that only looks for fabricated rows)",
+    transform: r => ({
+      ...r,
+      relationships: (r.relationships ?? []).filter(x => !(x.type === "calls" && x.target === "boom")),
+    }),
+  },
+  {
+    id: "clojure/record-factory-as-call",
+    language: "clojure",
+    defectClass: "relationship-kind",
+    description: "CLJ-D72 regression (fixture record-factory): `(map->Rec …)` publishes `calls` again instead of `instantiates` — 44 dangling factory calls on the 3-repo arm",
+    transform: r => ({
+      ...r,
+      relationships: (r.relationships ?? []).map(x =>
+        x.type === "instantiates" && (x.metadata as any)?.isRecordFactory ? { ...x, type: "calls" } : x),
+    }),
+  },
+  {
+    id: "clojure/local-binding-bare-spelling",
+    language: "clojure",
+    defectClass: "spelling",
+    description: "CLJ-D73 regression (fixture core-gate): a call to a LOCAL binding loses the family spelling and is published as the bare name — 980 rows the gate re-read as ambiguous/unresolved before the rule",
+    transform: r => ({
+      ...r,
+      relationships: (r.relationships ?? []).map(x =>
+        (x.metadata as any)?.localBinding === true && typeof x.target === "string"
+          ? { ...x, target: x.target.slice(x.target.lastIndexOf("\u0000") + 1) }
+          : x),
+    }),
+  },
+  {
+    id: "clojure/export-target-is-leaf",
+    language: "clojure",
+    defectClass: "spelling",
+    description: "CLJ-IN1b regression (fixture exports): an `exports` target is published as the bare leaf again instead of the exported name's own identity (`ns/name`), which made every export of a name two namespaces carry read ambiguous (69 rows)",
+    transform: r => ({
+      ...r,
+      relationships: (r.relationships ?? []).map(x =>
+        x.type === "exports" && typeof x.target === "string" && x.target.includes("/")
+          ? { ...x, target: x.target.slice(x.target.lastIndexOf("/") + 1) }
+          : x),
+    }),
+  },
+  {
+    id: "clojure/override-dot-separator",
+    language: "clojure",
+    defectClass: "spelling",
+    description: "CLJ-D61 regression (fixture override-members): an `overrides` endpoint is published with the DOT separator (`Owner.member`) instead of the language's member identity (`ns.Type/member`) — a spelling no symbol in the project answers, which left 86 of 128 override rows unresolved",
+    transform: r => ({
+      ...r,
+      relationships: (r.relationships ?? []).map(x =>
+        x.type === "overrides"
+          ? { ...x, source: String(x.source).replace("/", "."), target: String(x.target).replace("/", ".") }
+          : x),
+    }),
+  },
   {
     id: "clojure/static-interop-class-edge-dropped",
     language: "clojure",
@@ -3935,7 +4009,11 @@ export const MUTANTS: Mutant[] = [
     description: "CLJ-D32: the class edge is dropped, so a static access records the member but not WHICH CLASS — the one fact the static form carries and the instance form does not",
     transform: r => ({
       ...r,
-      relationships: (r.relationships ?? []).filter(x => !(x.type === "uses" && x.target === "String" && x.source === "static-call")),
+      // 2026-11-29: the target spelling moved with CLJ-D70 — the class edge is `java.lang.String`
+      // now, not the written leaf, so this filter was matching NOTHING and the mutant SURVIVED
+      // (0 -> 0 failures) while reporting as coverage. A mutant that no longer mutates is worse
+      // than an absent one, and the fixture (static-interop) already pins the new spelling.
+      relationships: (r.relationships ?? []).filter(x => !(x.type === "uses" && x.target === "java.lang.String" && x.source === "static-call")),
     }),
   },
   {
@@ -15125,6 +15203,41 @@ export const MUTANTS: Mutant[] = [
   },
   // M60 clean `.dcl` ruling (the declaration contract, the operator callable, and
   // the export surface). Seven mutants, each a revert of a measured state.
+  {
+    id: "clean/operator-application-not-a-call",
+    language: "clean",
+    defectClass: "relationship-loss",
+    description:
+      "2026-11-29 revert: an application of an operator THIS FILE declares stops being a call (`f x = x <+> 1` beside `(<+>) a b = a + b`). Measured pre-fix: 65 binary/unary corpus sites applied an in-file operator and none emitted. Caught by clean/macro-operator-ffi's `calls f -> <+>`.",
+    transform: r => ({ ...r, relationships: (r.relationships ?? []).filter((x: any) => x?.metadata?.context !== "operator application") }),
+  },
+  {
+    id: "clean/macro-mention-not-a-reference",
+    language: "clean",
+    defectClass: "relationship-loss",
+    description:
+      "2026-11-29 revert: a macro mentioned as a VALUE stops being a reference (`h n = n + Mac` with `Mac :== 3`). Measured pre-fix: 583 macro declarations, ~1,812 mentions, no edge. Caught by clean/macro-operator-ffi's `references h -> Mac`.",
+    transform: r => ({ ...r, relationships: (r.relationships ?? []).filter((x: any) => !x?.metadata?.isMacroReference) }),
+  },
+  {
+    id: "clean/bodyless-type-definition-published",
+    language: "clean",
+    defectClass: "symbol-fabrication",
+    description:
+      "2026-11-29 revert: a bodyless `:: Int -> Int` (a signature stranded after a foreign export line) is published as a TYPE DEFINITION again, so the lane declares a type named after the signature's first type. Caught by clean/macro-operator-ffi's forbidSymbols entry for `Int`.",
+    transform: r => {
+      const line = (r.symbols ?? []).find((s: any) => s?.name === "exported")
+      const at = line?.range?.startLine ?? 1
+      return {
+        ...r,
+        symbols: [...(r.symbols ?? []), {
+          name: "Int", kind: "type", range: { startLine: at, startColumn: 0, endLine: at, endColumn: 0 },
+          visibility: "public", scope: line?.ownerName, ownerName: line?.ownerName,
+          metadata: { cleanSpecific: true },
+        }],
+      }
+    },
+  },
   {
     id: "clean/declarations-not-published",
     language: "clean",

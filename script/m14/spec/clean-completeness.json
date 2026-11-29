@@ -267,6 +267,27 @@
         "ruling": "A where/let-local's body attributes to `<frame>.<local>`, and its binders are visible in the whole right-hand side (pre-collected per frame).",
         "reason": "The analyzer publishes the scoped identity and resolves the local lexically; the oracle's former 'closure boundary' made 1,340 real call rows look like fabrication.",
         "evidence": "differential calls column, 1,378 -> 339"
+      },
+      {
+        "id": "CL-D11",
+        "node_type": "operator application",
+        "ruling": "An application of an operator the FILE declares is a `calls` edge (binary_expression/unary_expression whose operator is in the file's declared-operator set).",
+        "reason": "65 corpus sites applied an in-file operator and the analyzer emitted nothing; an operator the file does not declare stays silent, which is the lane's standing rule for imported/Prelude names.",
+        "evidence": "validation/m14/fixtures/clean/macro-operator-ffi; mutant clean/operator-application-not-a-call"
+      },
+      {
+        "id": "CL-D12",
+        "node_type": "macro mention",
+        "ruling": "A macro mentioned as a VALUE is a `references` edge; a macro used as an application head is a `calls` edge.",
+        "reason": "A macro is a compile-time value substituted by name. 583 declarations and ~1,812 identifier mentions corpus-wide had no edge pointing at the published macro symbol.",
+        "evidence": "validation/m14/fixtures/clean/macro-operator-ffi; mutant clean/macro-mention-not-a-reference"
+      },
+      {
+        "id": "CL-D13",
+        "node_type": "bodyless type_definition",
+        "ruling": "A `type_definition` with no body is not a definition and publishes no symbol.",
+        "reason": "A `:: Int -> Int` stranded after a `foreign export` line re-parses as a type_definition and made the lane declare a type named `Int` in a file that declares none.",
+        "evidence": "validation/m14/fixtures/clean/macro-operator-ffi (forbidSymbols Int); mutant clean/bodyless-type-definition-published"
       }
     ],
     "rulings_without_a_bucket": {

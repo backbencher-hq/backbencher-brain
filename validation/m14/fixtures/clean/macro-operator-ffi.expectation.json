@@ -1,0 +1,29 @@
+{
+  "fixtureId": "clean/macro-operator-ffi",
+  "language": "clean",
+  "authoredBeforeAnalyzerRun": true,
+  "expectNoParseErrors": true,
+  "rationale": "The 2026-11-29 final pass added three emission classes the node census proved were missing, and this fixture pins all three with their negatives:\n\n  * AN OPERATOR APPLICATION OF AN OPERATOR THIS FILE DECLARES IS A CALL (`f x = x <+> 1` beside `(<+>) a b = a + b`). Measured: 65 binary/unary corpus sites apply an in-file operator, and the analyzer emitted NOTHING for any of them — the dispatch had no branch for `binary_expression`/`unary_expression`. An operator the file does NOT declare stays silent (the lane's standing rule for imported/Prelude names).\n\n  * A MACRO MENTIONED AS A VALUE IS A REFERENCE (`Mac :== 3`, `h n = n + Mac`). A macro is a compile-time VALUE substituted by name, so its mention is `references`, not `calls`. Measured: 583 macro declarations and ~1,812 identifier mentions, with the macro SYMBOL published and nothing pointing at it.\n\n  * `foreign export exported` marks a Haskell function as part of the C API. Clean's export form has NO `::` clause — the one time this fixture was written with `::` (the Haskell spelling) the pinned grammar STRANDED the type and the rest of the file vanished from the tree, which is why the fixture now uses the language's own form and forbids the two damage symbols that form produced (`function ->`, and a bodyless `type Int`).",
+  "expectSymbols": [
+    { "name": "MacroOperatorFFI", "kind": "module" },
+    { "name": "<+>", "kind": "function", "ownerName": "MacroOperatorFFI" },
+    { "name": "Mac", "kind": "macro", "ownerName": "MacroOperatorFFI" },
+    { "name": "exported", "kind": "function", "ownerName": "MacroOperatorFFI" },
+    { "name": "f", "kind": "function", "ownerName": "MacroOperatorFFI" },
+    { "name": "h", "kind": "function", "ownerName": "MacroOperatorFFI" }
+  ],
+  "forbidSymbols": [
+    { "name": "->", "comment": "(N1) the arrow is not a declaration name; it is what a stranded `::` type re-reads as" },
+    { "name": "Int", "kind": "type", "comment": "(N2) a bodyless `:: Int -> Int` is a signature, not a type definition" }
+  ],
+  "expectRelationships": [
+    { "type": "calls", "source": "f", "target": "<+>", "meta.context": "operator application", "comment": "(1) a declared operator applied in the body is a call" },
+    { "type": "references", "source": "h", "target": "Mac", "meta.isMacroReference": true, "comment": "(2) a macro mentioned as a value is a name reference" }
+  ],
+  "forbidRelationships": [
+    { "type": "calls", "source": "f", "target": "+", "comment": "(N3) `+` is not declared in this file, so the lane's rule declines it (no imported/Prelude call edges)" },
+    { "type": "instantiates", "source": "f", "target": "<+>", "comment": "(N4) an operator application constructs nothing" },
+    { "type": "calls", "source": "h", "target": "Mac", "comment": "(N5) a macro mention is a reference, never a call" },
+    { "type": "references", "source": "exported", "target": "exported", "comment": "(N6) the foreign export declares no self-reference" }
+  ]
+}

@@ -213,6 +213,10 @@ interface CleanContext {
   /** Every callable/macro/type name the file declares, so a call resolves even
    *  to a LATER-defined function (Clean forward references are pervasive). */
   declaredFunctions: Set<string>
+  /** Macro VALUE names this file declares - a reference to one is a name mention (`references`). */
+  declaredMacros: Set<string>
+  /** Operators this file declares (definition or signature) - an application of one is a call. */
+  declaredOperators: Set<string>
   /** See `declarationKey`. -> symbol index, for the declaration merge and the
    *  multi-clause merge. */
   functionSymbolIndex: Record<string, number>
@@ -442,7 +446,18 @@ function unquoteText(text: string): string {
  * symbol is worse than carrying a rare fabricated one. `library` is the FCI
  * item keyword this lane's own grammar wave added.
  */
+// A NAME THAT IS ONLY PUNCTUATION IS PARSE DAMAGE, NOT A DECLARATION. `foreign export f :: Int -> Int`
+// re-reads the trailing type as a `function_declaration` whose "name" is the arrow token, and the lane
+// published `function ->` (with `qualifiedName "T.->"`) beside the real export. Legitimate Clean
+// operators (`<+>`, `%.`, `!`) carry at least one non-punctuation character or a distinct spelling, so
+// this set is the arrow/definition/visibility tokens the grammar can strand.
+const PUNCTUATION_DECLARATION_NAMES = new Set([
+  "->", "=", "::", ":=", "=>", "|", "\\", "..", "...", "<-", "=",
+])
 const RESERVED_DECLARATION_NAMES = new Set([
+  // `default` is a CLASS-BODY KEYWORD (`default (==) _ _ = False`): it names no declaration, and
+  // publishing it made the lane declare a function called `default` (17 corpus sites).
+  "default",
   "as", "case", "class", "code", "definition", "derive", "else", "export",
   "foreign", "from", "generic", "if", "implementation", "import", "in",
   "infix", "infixl", "infixr", "instance", "let", "module", "of", "qualified",
@@ -451,7 +466,8 @@ const RESERVED_DECLARATION_NAMES = new Set([
 
 /** A declared name that is a reserved word is damage; see the set above. */
 function isReservedDeclarationName(name: string | null | undefined): boolean {
-  return name !== null && name !== undefined && RESERVED_DECLARATION_NAMES.has(name)
+  if (name === null || name === undefined) return false
+  return RESERVED_DECLARATION_NAMES.has(name) || PUNCTUATION_DECLARATION_NAMES.has(name)
 }
 
 /** The operator leaf node types an import item list or a constraint can carry.
@@ -639,6 +655,8 @@ export class RealCleanAnalyzer implements ASTEngine.LanguageAnalyzer {
       patterns: {},
       fixities: [],
       declaredFunctions: new Set(),
+      declaredMacros: new Set(),
+      declaredOperators: new Set(),
       functionSymbolIndex: Object.create(null),
       signatures: new Map(),
       signaturesByNode: new Map(),
@@ -808,6 +826,14 @@ export class RealCleanAnalyzer implements ASTEngine.LanguageAnalyzer {
           break
         case "application":
           this.extractApplication(node, ctx, scopeStack)
+          break
+        case "binary_expression":
+        case "unary_expression":
+          this.emitDeclaredOperatorCall(node, ctx)
+          break
+        case "identifier":
+        case "constructor":
+          this.emitMacroReference(node, ctx)
           break
         case "field_access":
           this.emitFieldUse(node, ctx, "field_read")
@@ -1500,7 +1526,14 @@ export class RealCleanAnalyzer implements ASTEngine.LanguageAnalyzer {
         }
         case "macro_definition": {
           const name = this.normalizeParenthesized(n.childForFieldName("name"))
-          if (name) { ctx.declaredFunctions.add(name); ctx.declaredTypeNames.add(name) }
+          if (name) { ctx.declaredFunctions.add(name); ctx.declaredTypeNames.add(name); ctx.declaredMacros.add(name) }
+          break
+        }
+        case "operator_definition": {
+          // A DECLARED OPERATOR: an application of it is a call, and the lane emitted none at all
+          // (65 corpus sites apply an operator this file defines).
+          const opName = this.operatorDefinitionName(n)
+          if (opName) ctx.declaredOperators.add(opName)
           break
         }
         case "foreign_export": {
@@ -2133,6 +2166,10 @@ export class RealCleanAnalyzer implements ASTEngine.LanguageAnalyzer {
 
   private processTypeDefinition(node: Node, ctx: CleanContext, scopeStack: Scope[]): boolean {
     if (this.isSignatureRecoveryTypeDefinition(node)) return false
+    // A TYPE DEFINITION HAS A BODY (`= …` / `=: …`). A bare `:: Int -> Int` stranded after a
+    // `foreign export` line is a SIGNATURE, not a definition, and publishing it made the lane declare a
+    // type named after the signature's first type (`type Int`, exported, on a file that declares none).
+    if (!node.childForFieldName("body") && !this.unnamedChildOfType(node, "type_definition_body")) return false
     // The name comes from the `name` FIELD. The old version used
     // `findChild(node, n => n.type === "constructor")`, which reads the FIRST
     // constructor child; 5 `type_definition`s carry an `rhs` constructor as a
@@ -3511,6 +3548,58 @@ export class RealCleanAnalyzer implements ASTEngine.LanguageAnalyzer {
    * `qualified_identifier`), so the 265 `field_access` / `single_quoted_name` /
    * `parenthesized_operator` heads produced no edge at all.
    */
+  /**
+   * AN OPERATOR APPLICATION OF AN OPERATOR THIS FILE DECLARES IS A CALL (`a <+> b`).
+   *
+   * Measured: 65 binary/unary sites in the corpus apply an operator defined in the same file, and the
+   * analyzer emitted NOTHING for any of them — `f x = x <+> 1` beside `(<+>) a b = a + b` produced no
+   * edge at all. The operator is only emitted when the file declares it (the lane's standing rule for
+   * imported/Prelude names), and a pattern or type position is declined.
+   */
+  private emitDeclaredOperatorCall(node: Node, ctx: CleanContext): void {
+    const owner = this.relationshipSource(ctx)
+    if (!owner) return
+    if (ctx.declaredOperators.size === 0) return
+    if (this.isPatternPosition(node)) return
+    let opNode: Node | null = null
+    for (const c of node.namedChildren) {
+      if (c && (c.type === "operator" || c.type === "parenthesized_operator")) { opNode = c; break }
+    }
+    if (!opNode?.text) return
+    const op = this.unparenthesize(opNode.text) ?? opNode.text
+    if (!ctx.declaredOperators.has(op)) return
+    this.pushRel(ctx, owner, op, ASTEngine.RelationshipType.Calls, 0.9, {
+      cleanSpecific: true,
+      context: "operator application",
+    }, this.lineOf(opNode))
+  }
+
+  /**
+   * A MACRO MENTIONED AS A VALUE IS A REFERENCE (`Mac :== 3` … `n + Mac`).
+   *
+   * A macro is a compile-time VALUE substituted by name, so its mention is a `references` edge — the
+   * label this lane uses for a name that is read without being applied. Measured: 583 macro
+   * declarations and ~1,812 identifier mentions in the corpus, and the analyzer published the macro
+   * SYMBOL with nothing pointing at it. The guards keep the definition's own name slot, an application
+   * head (already a `calls`) and pattern territory out.
+   */
+  private emitMacroReference(node: Node, ctx: CleanContext): void {
+    if (ctx.declaredMacros.size === 0) return
+    const text = node.text
+    if (!text || !ctx.declaredMacros.has(text)) return
+    const owner = this.relationshipSource(ctx)
+    if (!owner) return
+    const parent = node.parent
+    if (parent?.type === "application" && parent.childForFieldName("function")?.startIndex === node.startIndex) return
+    if (parent?.type === "macro_definition") return
+    if (this.isPatternPosition(node)) return
+    this.pushRel(ctx, owner, text, ASTEngine.RelationshipType.References, 0.9, {
+      cleanSpecific: true,
+      relationshipType: "macro_reference",
+      isMacroReference: true,
+    }, this.lineOf(node))
+  }
+
   private extractApplication(node: Node, ctx: CleanContext, scopeStack: Scope[]): void {
     const head = node.childForFieldName("function")
     if (!head) return

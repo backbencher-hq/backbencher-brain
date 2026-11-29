@@ -18945,21 +18945,32 @@ export function deriveCleanEdges(root: any): { label: string; from: string; targ
   // FUNCTION, 65 a declared CONSTRUCTOR and 565 a name declared in another module.
   const declaredCtors = new Set<string>()
   const declaredClasses = new Set<string>()
+  const declaredMacros = new Set<string>()
+  const declaredOperators = new Set<string>()
   const declaredTypeNames = new Set<string>()
   {
     const stack: any[] = [root]
     while (stack.length > 0) {
       const n = stack.pop()
       if (n.type === "function_declaration") { const nm = declName(n); if (nm) declared.add(nm); continue }
-      if (n.type === "type_signature") { const nm = sigDeclName(n); if (nm) declared.add(nm); continue }
-      if (n.type === "operator_definition") { const nm = operatorName(n); if (nm) declared.add(nm); continue }
+      if (n.type === "type_signature") {
+        const nm = sigDeclName(n)
+        if (nm) declared.add(nm)
+        if (nm && /^[^A-Za-z0-9_]/.test(nm)) declaredOperators.add(nm)
+        continue
+      }
+      if (n.type === "operator_definition") {
+        const nm = operatorName(n)
+        if (nm) { declared.add(nm); declaredOperators.add(nm) }
+        continue
+      }
       // A MACRO IS A CALLABLE this file declares (`IsLower c :== …`, `Mac :== 3`): the analyzer resolves
       // an uppercase application through `declaredFunctions`, which the macro pass fills. Without this
       // the oracle read every macro application as a construction or as nothing — 398 of the 943
       // analyzer-only `calls` on clean-stdlib alone.
       if (n.type === "macro_definition") {
         const nm = n.childForFieldName?.("name")?.text ?? firstOf(n, "identifier")?.text ?? firstOf(n, "constructor")?.text
-        if (nm) declared.add(nm)
+        if (nm) { declared.add(nm); declaredMacros.add(nm) }
       }
       if (n.type === "class_declaration") {
         const nm = n.childForFieldName?.("name")?.text ?? firstOf(n, "identifier")?.text
@@ -19051,7 +19062,10 @@ export function deriveCleanEdges(root: any): { label: string; from: string; targ
         if (nm) next = frame ? `${frame}.${nm}` : nm
       }
       if (isFrame && next) {
-        for (const wb of allNamedNodes(n, "where_block")) {
+        // ONLY the frame's OWN where block: a nested function's block belongs to that nested frame, and
+        // taking the first one in the subtree gave the outer frame the INNER local's identity
+        // (`step -> step.DATEtoDateTime` missing while `step.inner.DATEtoDateTime` did not exist).
+        for (const wb of kids(n).filter((c: any) => c.type === "where_block")) {
           const binders = new Map<string, string>()
           for (const b of kids(wb)) {
             const def = b.type === "local_binding" ? (kids(b)[0] ?? null) : b
@@ -19234,6 +19248,26 @@ export function deriveCleanEdges(root: any): { label: string; from: string; targ
       // only marks where-local territory for the frame bookkeeping.
       scopeStack.push({ node, name: "local", kind: "namespace" })
       pushedScope = true
+    } else if (node.type === "binary_expression" || node.type === "unary_expression") {
+      // An operator application of an operator this file declares is a CALL (mirror of
+      // `emitDeclaredOperatorCall`).
+      if (currentFunction) {
+        let opNode: any = null
+        for (const c of kids(node)) {
+          if (c.type === "operator" || c.type === "parenthesized_operator") { opNode = c; break }
+        }
+        const opName = opNode?.text ? String(opNode.text).replace(/^\(/, "").replace(/\)$/, "") : ""
+        if (opName && declaredOperators.has(opName) && !isPatternPosition(node)) push("calls", currentFunction, opName)
+      }
+    } else if (node.type === "identifier" || node.type === "constructor") {
+      // A MACRO MENTIONED AS A VALUE is a reference (mirror of `emitMacroReference`).
+      const text = String(node.text ?? "")
+      if (currentFunction && declaredMacros.has(text)) {
+        const parent = node.parent
+        const isHead = parent?.type === "application" && parent.childForFieldName?.("function")?.startIndex === node.startIndex
+        const isDefinitionName = parent?.type === "macro_definition"
+        if (!isHead && !isDefinitionName && !isPatternPosition(node)) push("references", currentFunction, text)
+      }
     } else if (node.type === "application") {
       const head = (node.namedChildCount ?? 0) > 0 ? node.namedChild(0) : null
       if (head && currentFunction) {
