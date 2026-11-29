@@ -13,7 +13,10 @@
  * `deriveHaskellEdges` derives FOUR of those five (calls, extends, implements,
  * instantiates) and emits ZERO `overrides` rows. So the lane audits five classes
  * and can actually see four, and the six classes below are emitted by the analyzer
- * and compared against nothing at all.
+ * and compared against nothing at all.  **[WIRED 2026-11-28: the module is now imported by
+ * `differential.ts`, the six labels joined the comparison set, and the numbers below are the
+ * BEFORE state that motivated the wiring — kept as the measurement, not as the current one.
+ * The current arm reads 0 MISSING / 0 unexplained on both corpora.]**
  *
  * MEASURED over a 1,200-file stride draw of the 14,066-file corpus
  * (`script/m14/tmp/hs-oracle-agreement.ts`, the harness's own published rule —
@@ -113,6 +116,11 @@ function allNamed(node: Node, types: string[]): Node[] {
   return out
 }
 function moduleNameOf(node: Node): string {
+  // A module node whose dotted name is a SINGLE TOKEN (`module Foo`) has no named children: the
+  // grammar keeps the text on the node. The first version walked children only and returned "",
+  // which made the oracle derive ZERO imports (target "") and file every export under "Main" —
+  // measured: cabal's 40-file draw read imports truth 0 against the analyzer's 572.
+  if (node.namedChildCount === 0) return node.text
   let out = ""
   for (let i = 0; i < node.namedChildCount; i++) {
     const c = node.namedChild(i)
@@ -176,8 +184,15 @@ function foreignEntity(node: Node): string | undefined {
     const c = node.namedChild(i)
     if (c?.type === "entity") found = c
   }
-  const t = found?.text ?? ""
-  return t.length >= 2 && t[0] === '"' && t[t.length - 1] === '"' ? t.slice(1, -1) : t || undefined
+  const raw = found?.text ?? ""
+  const t = raw.length >= 2 && raw[0] === '"' && raw[raw.length - 1] === '"' ? raw.slice(1, -1) : raw
+  if (!t) return undefined
+  // THE C ENTITY IS THE LAST TOKEN: `foreign import capi "shlobj.h SHGetFolderPathW"` names a
+  // HEADER and an ENTITY in one string. The analyzer reads the entity; this oracle published the
+  // whole string, so 16 real edges read as MISSING and the analyzer's entity rows read as
+  // fabrication. Splitting on whitespace is the spec's own shape, not the analyzer's rule.
+  const parts = t.trim().split(/\s+/)
+  return parts[parts.length - 1] || undefined
 }
 
 /** Type-name leaves in a type expression, skipping type VARIABLES (`a`, `f`). */
@@ -330,6 +345,22 @@ export function deriveHaskellSurfaceEdges(root: Node, symbols: Array<{ name?: st
     if (hs && ent) push("references", hs, ent)
   })
 
+  // ── uses: a family's kind/equation types (HS-G3) ─────────────────────────
+  // `type family F a :: Type` and `type instance F Int = Bool` state type dependencies the analyzer
+  // publishes as `uses` from the family. The oracle derived only type SYNONYMS, so every family row
+  // was unexplained (38 on the whole cabal corpus, measured 2026-11-28).
+  walk(root, (n) => {
+    if (n.type !== "type_family" && n.type !== "data_family" && n.type !== "abstract_family" &&
+        n.type !== "type_instance" && n.type !== "data_instance" && n.type !== "newtype_instance") return
+    const nameNode = named(n, ["name"])
+    const family = nameNode?.text
+    if (!family) return
+    for (const leaf of typeNameLeaves(n, nameNode)) {
+      const target = leaf.text.trim()
+      if (target && target !== family) push("uses", family, target)
+    }
+  })
+
   // ── uses: a type synonym's right-hand side ───────────────────────────────
   // The grammar's node is spelled `type_synomym` (the upstream typo is in the
   // NODE NAME). Its shape is `name` + RHS, so the name is the first `name` child
@@ -378,6 +409,18 @@ export function deriveHaskellSurfaceEdges(root: Node, symbols: Array<{ name?: st
   // See the header: this half is not independent, and says so. It takes each
   // published symbol's owner as given and checks the edge that follows from it,
   // so a dropped, duplicated or self-named edge fails and an ownership bug cannot.
+  // THE OWNER MUST BE DECLARED HERE, which the analyzer's contains post-loop already enforces and
+  // this arithmetic did not: an instance method's owner is the CLASS (`instance Arbitrary Foo`
+  // publishes `arbitrary` under `Arbitrary`), and that class is imported, not declared. Without
+  // the guard the oracle expected `Arbitrary -> arbitrary` and charged the analyzer's silence as
+  // 112 MISSING rows on a 40-file cabal draw — the oracle's error, not the analyzer's.
+  const localOwners = new Set<string>()
+  for (const s of symbols) {
+    const kind = String((s as any).kind ?? "")
+    if (kind === "class" || kind === "interface" || kind === "data" || kind === "type" || kind === "newtype" || kind === "instance") {
+      if (s.name) localOwners.add(s.name)
+    }
+  }
   for (const s of symbols) {
     const owner = s.ownerName || (s.scope && s.scope !== moduleName ? s.scope : undefined)
     if (!owner || !s.name) continue
@@ -387,6 +430,7 @@ export function deriveHaskellSurfaceEdges(root: Node, symbols: Array<{ name?: st
       // would claim the module DECLARES that type.
       if ((s as any).kind === "instance") continue
     }
+    if (owner !== moduleName && !localOwners.has(owner)) continue
     if (owner !== s.name) push("contains", owner, s.name)
   }
 

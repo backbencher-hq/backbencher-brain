@@ -339,9 +339,45 @@ export class RealHaskellAnalyzer implements ASTEngine.LanguageAnalyzer {
       } else if (node.type === "instance") {
         pushedScope = this.processInstance(node, ctx, scopeStack)
       } else if (node.type === "data_type" || node.type === "newtype") {
+        // A `data_instance` CONTAINS a `data_type` child with the same text: the instance branch
+        // already published its constructors and its uses edges, so descending here would publish
+        // the family a second time as a Type symbol (measured: `data instance Slot Int = …` read
+        // `type Slot` twice and `contains X -> Slot` twice).
+        if (node.parent?.type === "data_instance") {
+          // The INSTANCE wraps the declaration (data_instance -> data_type -> constructors); the
+          // constructors belong to the FAMILY and are published here, where the shape is known.
+          const family = this.findNamedChildByType(node, ["name"])?.text
+          const currentScope = scopeStack.length > 0 ? scopeStack[scopeStack.length - 1] : undefined
+          for (const group of ["data_constructors", "gadt_constructors"]) {
+            for (const container of this.collectNamedChildrenByType(node, [group])) {
+              for (const ctor of container.namedChildren) {
+                if (!ctor) continue
+                const ctorName = this.extractConstructorName(ctor) ?? this.firstCtorLeaf(ctor)
+                if (!ctorName) continue
+                ctx.symbols.push({
+                  name: ctorName,
+                  kind: ASTEngine.SymbolKind.Constructor,
+                  range: this.nodeToRange(ctor),
+                  scope: currentScope?.name || "",
+                  ownerName: family,
+                  visibility: "public",
+                  metadata: { haskellSpecific: true, isDataInstanceConstructor: true, family },
+                })
+              }
+            }
+          }
+          continue
+        }
         pushedScope = this.processData(node, ctx, scopeStack)
       } else if (node.type === "type_synomym") {
+        // Same nesting for a family equation: `type instance F Int = Bool` contains a
+        // `type_synomym` child, and letting it through emitted every RHS dependency twice.
+        if (node.parent?.type === "type_instance") continue
         pushedScope = this.processTypeSynonym(node, ctx, scopeStack)
+      } else if (node.type === "type_family" || node.type === "data_family" || node.type === "abstract_family") {
+        pushedScope = this.processTypeFamily(node, ctx, scopeStack)
+      } else if (node.type === "type_instance" || node.type === "data_instance") {
+        pushedScope = this.processTypeFamilyInstance(node, ctx, scopeStack)
       } else if (node.type === "pattern_synonym") {
         pushedScope = this.processPatternSynonym(node, ctx)
       } else if (node.type === "foreign_import") {
@@ -1286,8 +1322,15 @@ export class RealHaskellAnalyzer implements ASTEngine.LanguageAnalyzer {
       // identifier (e.g. treeFromPaths in hledger Account.hs).
       if (node.parent?.type === "parens") return
       const first = node.namedChildCount > 0 ? node.namedChild(0) : null
-      if (first?.type !== "variable") return
-      out.add(first.text)
+      if (first?.type === "variable") { out.add(first.text); return }
+      // AN OPERATOR SIGNATURE declares a callable too — `(^.) :: s -> Getting a s a -> a`.
+      // The `variable`-only test skipped it, so a file's OWN operators were not resolvable call
+      // targets: measured on cabal's Lens.hs, 6 calls (`^.`, `.=`, `?=`, `%=`, ...) were missing
+      // while the truth derived them from the same declaration.
+      if (first && (first.type === "prefix_id" || first.type === "infix")) {
+        const op = this.findNamedChildByType(first, ["operator"])
+        if (op?.text) out.add(op.text)
+      }
       return
     }
     for (let i = 0; i < node.namedChildCount; i++) {
@@ -1505,15 +1548,21 @@ export class RealHaskellAnalyzer implements ASTEngine.LanguageAnalyzer {
           // `T(A, B)` is normalised to `T` by readExportName, which is the type
           // the module exports; the constructor list is a visibility detail of T,
           // not a second exported name.
-          this.pushRel(
-            ctx,
-            moduleName,
-            exportName,
-            ASTEngine.RelationshipType.Exports,
-            1.0,
-            { evidenceClass: "structural", ...(isReExport ? { isReExport: true } : {}) },
-            this.lineOf(anchor),
-          )
+          // `module M` re-exporting the declaring module ITSELF (`module Foo (module Foo, x)`)
+          // means "everything defined here" — it is not a dependency on another module, and a
+          // self-edge is a fabrication in every lane (the truth oracle declines it by rule).
+          // Measured on cabal: 15 such rows read as unexplained.
+          if (!(isReExport && exportName === moduleName)) {
+            this.pushRel(
+              ctx,
+              moduleName,
+              exportName,
+              ASTEngine.RelationshipType.Exports,
+              1.0,
+              { evidenceClass: "structural", ...(isReExport ? { isReExport: true } : {}) },
+              this.lineOf(anchor),
+            )
+          }
         }
       }
     }
@@ -1932,6 +1981,56 @@ export class RealHaskellAnalyzer implements ASTEngine.LanguageAnalyzer {
     return true
   }
 
+  // A TYPE/DATA FAMILY is a declaration — `type family F a where …` names a type-level function other
+  // code annotates with, and the spec carried it as an open gap (HS-G3) with a measured population
+  // (cabal: type_family 3, data_family 2, type_instance 4). Publishing the family as a Type symbol
+  // gives every use of the name something to resolve to; `uses` records the types it is defined in
+  // terms of, the same rule a type synonym follows.
+  private processTypeFamily(node: Node, ctx: HaskellContext, scopeStack: Scope[]): boolean {
+    ctx.patterns["Type Families"] = true
+    const nameNode = this.findNamedChildByType(node, ["name"])
+    const name = nameNode?.text ?? ""
+    if (!name) return false
+    const currentScope = scopeStack.length > 0 ? scopeStack[scopeStack.length - 1] : undefined
+    ctx.symbols.push({
+      name,
+      kind: ASTEngine.SymbolKind.Type,
+      range: this.nodeToRange(node),
+      scope: currentScope?.name || "",
+      ownerName: currentScope?.name || ctx.currentModule,
+      visibility: "public",
+      metadata: { haskellSpecific: true, isTypeFamily: true, familyFlavour: node.type },
+    })
+    if (currentScope) {
+      this.pushRel(ctx, currentScope.name, name, ASTEngine.RelationshipType.Contains, 1.0, { evidenceClass: "structural" }, this.lineOf(node))
+    }
+    if (nameNode) {
+      for (const leaf of this.collectTypeNameLeafNodes(node, nameNode)) {
+        const target = leaf.text.trim()
+        if (!target || target === name) continue
+        this.pushRel(ctx, name, target, ASTEngine.RelationshipType.Uses, 1.0, { evidenceClass: "declared_type", isTypeFamilyDefinition: true }, this.lineOf(leaf))
+      }
+    }
+    return false
+  }
+
+  // A TYPE/DATA INSTANCE is an EQUATION of a family, not a declaration of its own name. The types it
+  // writes are dependencies of the family, so the edges are `uses` from the family to each type the
+  // equation names (the family itself is the source; naming it again would be a self-edge).
+  private processTypeFamilyInstance(node: Node, ctx: HaskellContext, scopeStack: Scope[]): boolean {
+    ctx.patterns["Type Families"] = true
+    const nameNode = this.findNamedChildByType(node, ["name"])
+    const family = nameNode?.text ?? ""
+    if (!family) return false
+    const currentScope = scopeStack.length > 0 ? scopeStack[scopeStack.length - 1] : undefined
+    for (const leaf of this.collectTypeNameLeafNodes(node, nameNode)) {
+      const target = leaf.text.trim()
+      if (!target || target === family) continue
+      this.pushRel(ctx, family, target, ASTEngine.RelationshipType.Uses, 1.0, { evidenceClass: "declared_type", isTypeFamilyInstance: true }, this.lineOf(leaf))
+    }
+    return false
+  }
+
   // Type-name leaves reachable in a subtree, skipping the subtree rooted at
   // `skip`, returned as NODES so a caller can cite each one's own line.
   // Haskell type expressions nest arbitrarily (`Map.Map ByteString ByteString`
@@ -2146,7 +2245,10 @@ private processPatternSynonym(node: Node, ctx: HaskellContext): boolean {
         { evidenceClass: "structural", isForeignImport: true, ...(entity ? { foreignEntity: entity } : {}) },
         this.lineOf(node),
       )
-      if (entity) {
+      // A BINDING NAMED EXACTLY LIKE ITS C ENTITY states a mapping, not a reference to another
+      // declaration: a self-edge is a fabrication in every lane, and the truth oracle declines one
+      // by rule (measured: 13 such rows on cabal's whole corpus).
+      if (entity && entity !== name) {
         this.pushRel(
           ctx,
           name,
@@ -2311,6 +2413,19 @@ private processPatternSynonym(node: Node, ctx: HaskellContext): boolean {
           this.lineOf(derivedNodes[i]),
         )
       }
+      // DERIVING VIA (HS-G9): `deriving (Eq) via Int` obtains the instance THROUGH a carrier type.
+      // The `implements` edge above says which class is obtained; the CARRIER is a type the
+      // declaration depends on, which is `uses` (the synonym/family rule) — it is not `extends`
+      // (no inheritance) and not `implements` (the class is Eq, not Int).
+      const via = this.findNamedChildByType(deriving, ["via"])
+      if (via) {
+        for (const leaf of this.collectTypeNameLeafNodes(via, null)) {
+          const target = leaf.text.trim()
+          if (!target || target === name) continue
+          this.pushRel(ctx, name, target, ASTEngine.RelationshipType.Uses, 1.0,
+            { evidenceClass: "declared_type", isDerivingViaCarrier: true }, this.lineOf(leaf))
+        }
+      }
     }
 
     scopeStack.push({ node, name, kind: ASTEngine.SymbolKind.Type })
@@ -2318,6 +2433,20 @@ private processPatternSynonym(node: Node, ctx: HaskellContext): boolean {
   }
 
   // data_constructor → prefix → constructor "Node" | record → constructor "Rect"
+  /** The first `constructor` leaf in a subtree - a data instance nests it under `prefix`. */
+  private firstCtorLeaf(node: Node): string | undefined {
+    const stack: Node[] = [node]
+    while (stack.length) {
+      const n = stack.pop()!
+      if (n.type === "constructor") return n.text
+      for (let i = n.namedChildCount - 1; i >= 0; i--) {
+        const c = n.namedChild(i)
+        if (c) stack.push(c)
+      }
+    }
+    return undefined
+  }
+
   private extractConstructorName(node: Node): string | undefined {
     const prefix = this.findNamedChildByType(node, ["prefix"])
     if (prefix) {
@@ -2751,6 +2880,29 @@ private processPatternSynonym(node: Node, ctx: HaskellContext): boolean {
       return
     }
 
+    // A PARENTHESISED OPERATOR HEAD (`(<+>) x 1`, `(:) x xs`) is an application of that operator:
+    // the apply node is what makes it one. Previously emitOperatorApplication published the
+    // prefix_id NODE itself, which also fired for a bare reference in value position
+    // (`maybe id (:) xs`) — five `instantiates … -> :` rows on cabal that construct nothing.
+    if (head.type === "prefix_id") {
+      if (this.isPatternPosition(node)) return
+      const ctorOp = this.findNamedChildByType(head, ["constructor_operator"])
+      if (ctorOp?.text) {
+        this.pushRel(ctx, fn, ctorOp.text, ASTEngine.RelationshipType.Instantiates, 0.9,
+          { haskellSpecific: true, isPrefixConstructorApplication: true }, this.lineOf(ctorOp))
+        return
+      }
+      const op = this.findNamedChildByType(head, ["operator"])
+      if (op?.text && op.text !== "$") {
+        const target = this.resolveCallableTarget(op.text, scopeStack, ctx)
+        if (target !== undefined) {
+          this.pushRel(ctx, fn, target, ASTEngine.RelationshipType.Calls, 0.9,
+            { haskellSpecific: true, context: "operator application" }, this.lineOf(op))
+        }
+      }
+      return
+    }
+
     // Local call: variable/identifier head → leaf target, only when declared
     // in this file (FP-family resolution: imported/Prelude functions and type
     // variables produce no edge). Self-recursion IS emitted. A VISIBLE local
@@ -2979,6 +3131,10 @@ private processPatternSynonym(node: Node, ctx: HaskellContext): boolean {
   private emitOperatorApplication(node: Node, ctx: HaskellContext, scopeStack: Scope[]): void {
     const fn = ctx.currentFunction
     if (!fn) return
+    // A prefix_id reached on its own is a VALUE (a reference), never an application: the apply node
+    // is what carries arguments, and `extractApplyCall` handles a prefix_id head. `infix` nodes are
+    // the only self-contained applications here.
+    if (node.type === "prefix_id") return
     // Pattern territory and type territory are both non-expression: a matched
     // `a :+: b` constructs nothing, and a type-level operator is not a call.
     if (this.isPatternPosition(node) || this.isTypePosition(node)) return
@@ -3006,7 +3162,14 @@ private processPatternSynonym(node: Node, ctx: HaskellContext): boolean {
       )
       return
     }
-    if (head.type !== "operator") return
+    // A BARE PREFIX ID in VALUE POSITION IS A REFERENCE, NOT AN APPLICATION — for BOTH kinds:
+    // `(>>) = (*>)` names the callable the left side is defined as (a call would be wrong), and
+    // `maybe id (:) xs` passes the CONSTRUCTOR `(:)` as a function (an `instantiates` would claim a
+    // construction that does not happen). Measured on cabal: `calls >> -> *>` on ParseResult.hs and
+    // `instantiates … -> :` on five files; the truth declined all of them. An application has an
+    // `apply` (or another infix) above it; a match RHS alone is not one.
+    if (node.type === "prefix_id" && node.parent?.type === "match") return
+    if (head.type !== "operator" && head.type !== "constructor_operator") return
     // `$` is handled by its own branch above: it applies the LEFT operand, not
     // itself, so resolving `$` as a declared callable would be a different
     // (and wrong) edge.
