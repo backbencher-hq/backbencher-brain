@@ -42,7 +42,10 @@ Upstream latest is **0.26.4** (2026-05-04, `airbus-cert/tree-sitter-powershell`)
 fetched, **rebuilt from source with tree-sitter CLI 0.26.9, and the rebuild reproduced the
 published prebuilt byte-for-byte** (`796124137f0500e5…`, 1,088,467 B) — so the artifact
 adjudicated below is provably upstream's. It closes **0 of the named reproducible grammar
-limits** on this lane (`reviews/m60-powershell-grammar-0264-refused.md`).
+limits** on this lane. ~~`reviews/m60-powershell-grammar-0264-refused.md`~~ — **never committed**
+(`git log -- <path>` = 0 commits), struck rather than left dangling; the limits themselves are the
+table under "Declared limitations" below, and the current grammar record including the
+source-vs-binary gap is **PS-B32**.
 
 **The pin has since moved off 0.25.10, and the current pin is NOT an upstream artifact.**
 The lane now ships a **local rebuild from vendored 0.26.4 source with 8 patches applied**:
@@ -321,8 +324,11 @@ cell that was never filled.
 
 `part_of` is implemented as well — which is why the gate reads 11/11 — and it is **not
 one of the ten rows below**; its count is reported in the canonical claim table above and
-in `validation/m14/measurements/powershell-dot-source-census-after.json` (38 edges over 37
-files, whole admitted population).
+at **38 edges over 37 files** on the whole admitted population **(carried from the 1,108-file
+population by `validation/m14/fixtures/powershell/dot-source-census.mts`; NOT re-derived at 1,181,
+and the artifact that once held it,
+~~`validation/m14/measurements/powershell-dot-source-census-after.json`~~ **was never committed**
+(`git log -- <path>` = 0 commits), so the instrument is cited rather than a file)**.
 
 **Instrument, corpus, admission.** `validation/m14/fixtures/powershell/census.ts`, run
 through production `parseFile` from `src/ast/pool-worker.ts` (not `analyze()`, which is a
@@ -1229,7 +1235,10 @@ limit is a build boundary, not a grammar gap. A behavioural probe
 (`script/m60/powershell-patch-liveness.ts`) reports **8 of 9 claimed patches live and
 G10 absent**, and exits non-zero. The pin record claims G10; the pin gate cannot see the
 disagreement because this lane has no vendored-source entry, so its source↔wasm check
-does not run. See `reviews/powershell/grammar-worklist.md`.
+does not run. ~~`reviews/powershell/grammar-worklist.md`~~ — **never committed** (`git log -- <path>`
+= 0 commits), struck rather than left dangling. The current grammar record, including the
+source-vs-binary gap and the reason no rebuild was taken, is **PS-B32** below and
+[`history/powershell-lane-notes.md`](history/powershell-lane-notes.md) §5.
 
 ### Fixed, and no longer listed as limitations
 
@@ -1931,8 +1940,12 @@ unclassified, 0 stale**, of which 18 are classified by the 13 decision rows.
 the same shape as lua's sentence-valued `gaps[].node_type`, one bucket over. Harmless only because all
 154 types were already covered, and fixed anyway: the four `node_type` fields were removed while the
 rulings remain intact in each record's `question`/`resolution`, and the spec records the removal in
-`_spec_shape_2026_10_17`. Section A is unchanged after the edit. Full record:
-`validation/m14/verification/POWERSHELL-STATE.md`.
+`_spec_shape_2026_10_17`. Section A is unchanged after the edit. **Full record:** this page's Evidence and Differential
+sections plus `script/m14/spec/powershell-completeness.json` itself (`_spec_shape_2026_10_17` is the
+record of that edit, and `handled_verified` / `internal_silent` / `design_decision` are the buckets it
+describes). ~~`validation/m14/verification/POWERSHELL-STATE.md`~~ — **that path was never committed**
+(`git log -- <path>` = 0 commits), so the citation is struck rather than left pointing at nothing.
+The lane's orientation page is [`history/powershell-lane-notes.md`](history/powershell-lane-notes.md).
 
 ---
 
@@ -1976,8 +1989,10 @@ publishes false claims and discards true ones.
 CONSTANT-KEY ELEMENT ACCESS, published UNQUOTED), **8 of the 9 FLIP** between the 2026-10-19 rule and
 this one, and the 9th is a control that does not. Two mutants, both CAUGHT, each failing only that
 fixture: `relative-path-psb18-escape-narrowed` (the 2026-10-19 rule VERBATIM) and
-`relative-path-psb18-escape-widened`. Arms, the row-level reconciliation and the wall dispositions:
-`validation/m14/verification/POWERSHELL-VERDICT-2026-10-20.md`.
+`relative-path-psb18-escape-widened`. Arms, the row-level reconciliation and the wall dispositions: `validation/m14/fixtures/powershell/row-reconciliation.mts`
+(re-runnable) and `validation/m14/fixtures/powershell/refutation-row-probe.mts` (per-row, with the
+claim kind and the metadata keys). ~~`validation/m14/verification/POWERSHELL-VERDICT-2026-10-20.md`~~
+— **never committed** (`git log -- <path>` = 0 commits), struck rather than left dangling.
 
 ## PS-B20 (append-only record, 2026-10-27) — `renders` and `mixes_in` RULED, and the lane reads 11/11
 
@@ -2341,7 +2356,9 @@ claim kind it does not model); the lane-side fixes that remain possible are the 
 list and a quoted-literal provenance check, and both are recorded here rather than taken, because
 each needs its own measurement. The structural fix — an `owner` claim refutable only by a
 declaration that could BE an owner (a TYPE) — is **the shared instrument's**, and it is filed with a
-patch rather than taken (`validation/m14/verification/POWERSHELL-DEPTH-PASS-2026-10-28.md` §4).
+patch rather than taken. ~~`validation/m14/verification/POWERSHELL-DEPTH-PASS-2026-10-28.md` §4~~ —
+**never committed** (`git log -- <path>` = 0 commits); the proposal's content is the sentence above
+it, restated here so the citation carries its own claim rather than pointing at nothing.
 
 **PINS.** New fixture `dotnet-shorthand-psb27` (4 positive rows, 3 negative twins: an uncarried root
 `Foo.Bar`, a letter-bearing command that keeps both keys, and a withhold row for the bare owner).
