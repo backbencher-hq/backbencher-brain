@@ -242,10 +242,10 @@ Every figure below was re-run by the Lead. A lane's report is a claim; this row 
 
 | lane | Phase 0 review | clause-1 before | clause-1 after | doc↔instrument | dead cites | contract 11/11 | mutants | digest | verdict |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| scala | **delivered** (SCALA-REVIEW-2026-11-29.md) | 49.3% (committed) | overrides **0 → 1,415/1,415** on the 729-file arm; TOTAL unresolved 37,324 → **35,918** (−1,406) | exports row still stale (D3 open) | 3 | 11/11 | 47/47 | STALE | **in progress** |
+| scala | **delivered** (SCALA-REVIEW-2026-11-29.md) | 49.3% (committed) | overrides **0 → 1,415/1,415** on the 729-file arm; TOTAL unresolved 37,324 → **35,918** (−1,406) | exports row still stale (D3 open) | 3 | 11/11 | **48/48** (+SDJ-14) | STALE | **in progress** |
 | kotlin | pending | 38.2% (committed) | not yet measured (overrides 5,101 / 7) | open | 6 | 10/11 | 49/49 | STALE | **in progress** |
 | swift | **delivered** (SWIFT-REVIEW-2026-11-29.md) | **53.7%** from the arm (§9.2), not the instrument's 35.5% | overrides **0 → bindable** (fix landed; arm re-run pending) | contradiction FIXED, duplicates consolidated | 9 (was 10) | **11/11** | 70/70 | **ok** | **in progress** |
-| groovy | D1 evidence delivered | 24.3% | not yet measured; D1 resolved (table true, ruling false) | open | 1 | 11/11 | 73/73 | ABSENT | **in progress** |
+| groovy | D1 evidence delivered | 24.3% | not yet measured; D1 resolved (table true, ruling false) and the writer now REFUSES the shape | open | 1 | 11/11 | 73/73 | recorded | **in progress** |
 
 ### 6.1 What has actually moved (verified, not reported)
 
@@ -257,6 +257,8 @@ Every figure below was re-run by the Lead. A lane's report is a claim; this row 
 | marker table prints the `type` column its header promised — unblocked every merge's wall table | `643a9c71b` | Lead, 0/2 rows parsed before vs 2/2 after |
 | sign-off arbiter + this rubric | `643a9c71b` | self-test 7/7 arms |
 | four lanes' evidence preserved across OOM deaths | `77d43f532` | Lead, artifacts in tree |
+| groovy writer+merge: the two channels must agree (rules ⊆ ambiguous+unresolved), a parser that matches nothing must REFUSE, bun-only ROOT fixed, digest recorded | `d092c24ac` | Lead, `--self-test` = **5/5 arms**, incl. the committed 5,863-vs-0 shape firing |
+| scala's SDJ-14 mutant + swift's two rekeyed mutants, both proven | `5f280ad97` | Lead, `--lang scala` **48/48**, `--lang swift` **71/71** |
 
 ### 6.2 Known-open, and who owns each
 
