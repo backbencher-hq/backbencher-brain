@@ -544,3 +544,25 @@ does not state which, and the fixtures PIN the first. So this is recorded with i
 than inverted unilaterally: **330 rows, plus a type whose two shapes disagree about what the target
 means.** A consumer asking "what does this file export?" gets a marker for one shape and a name for the
 other. The decision belongs with the ontology owner; the measurement is here so it can be made.
+
+---
+
+## Final gate state at the closing commit
+
+| gate | command | reading |
+| --- | --- | --- |
+| fixtures | `run-fixtures.ts --lang cpp` | **65 pass / 0 fail** |
+| regression mutants | `mutate-analyzer.ts --lang cpp` | **"all 74 mutants caught — the gates can fail", exit 0** |
+| grammar inventory | `audit-analyzer-grammar.ts cpp` | **PASS refs=106 unknown=0 unknownFields=0** |
+| citation claim | `cpp-citation-verify.ts` | **17 assertions, pass** (incl. the ISO C arm and its red proof) |
+| include claims | `cpp-include-claim-verify.ts` | **7 assertions, pass** (incl. the `.h` refusal the 1,524 refutations taught) |
+| name shape | `cpp-name-shape-audit.ts --stride=150` | **PASS — 0 violations**, `--prove-red` verified |
+| ruled-out set | `ontology-coverage-gate.ts cpp --fresh` | **emitted 11/14 · ruled-sound 3 · FALSIFIED 0 · ruled-without-justification 0** |
+| whole population | `incoming-gate.ts cpp … 0` | **1,594,494 edges · resolved 665,469 · extOK 19,218 · extFAIL 0** |
+| types | `tsc --noEmit -p tsconfig.json` | **0 errors naming any cpp file** |
+
+Every remaining non-resolved row is measured and attributed, and the attribution names the file that
+owns the fix: the member-leaf wall (`calls` 440k bare → the project index's member view), the
+test-macro class (79,969 all-caps → an ontology decision), `part_of`'s `.h` claims (→ the shared gate's
+file list), declared causes (→ the shared arbiter's owner-shaped cause contract), `exports`' marker
+target (→ the ontology owner), and std type traits (→ the master-owned vocabulary).
