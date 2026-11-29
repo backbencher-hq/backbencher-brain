@@ -1,0 +1,39 @@
+{
+  "fixtureId": "groovy/references-reserved-root",
+  "language": "groovy",
+  "authoredBeforeAnalyzerRun": true,
+  "rationale": "PINS the reserved-platform-root citation on `references` import-MENTION rows, in BOTH directions, because a claim that can only fire is decoration and a claim that fires on project code is a fabrication. WHAT IT FIXES, MEASURED: `decorates` recovered 13,961 residual edges by carrying a citation, and `references` read extOK 0 with 91,012 unresolved in the merged closure — the same asymmetry. The census (validation/m14/measurements/groovy-residual-census-2026-11-29.md, 300 files, 14,984 non-resolved rows) then found that of 1,499 DOTTED reference rows, 1,161 (77.5%) name a root the corpus DECLARES (org 706 · grails 256 · spock 154 · groovy 89 · graphql 85 · geb 47) and only 346 name one it does not. A blanket namespace claim would therefore have certified project code as external; ROOT-BY-ROOT is the whole safety argument. The safe set is the JLS §6.1 / JPMS reserved roots `java`/`javax`/`jakarta`, measured at 71 rows on the slice ALL of them `unresolved` — so the claim can only replace an unresolved row with a verified one and can never displace a resolution. THE MECHANISM is the arbiter's `namespace` claim kind (script/m14/incoming-rule.ts NAMESPACE_CLAIM_KEY) with `languageNamespacePolicy: strict-absent`, exactly as the lane's decorates vocabulary uses: the arbiter honours the claim ONLY where the run declares nothing for the target, so a project that vendors its own class under a reserved root still resolves to its own declaration. THE ROW SHAPE IT ATTACHES TO is the import MENTION — `handleImportDeclaration` pushes both a `references` row and an `imports` row for the same construct; the `imports` sibling is already claimed (76,970 extOK) and the `references` mention was not. A BARE target is NOT claimed: `TimeUnit` has no prefix segment for a root to match, which is the census's own finding for calls/uses/instantiates (99.9%/100%/97.9% bare).",
+  "expectSymbols": [
+    {
+      "name": "ClaimSubject",
+      "kind": "class"
+    }
+  ],
+  "expectRelationships": [
+    {
+      "type": "references",
+      "from": "ClaimSubject",
+      "target": "java.util.concurrent.TimeUnit",
+      "meta.languageNamespace": [
+        "java"
+      ],
+      "meta.languageNamespacePolicy": "strict-absent",
+      "comment": "THE POSITIVE HALF: `java.` is reserved to the Java platform by JLS 6.1, so no Groovy project can declare under it. The dotted target carries the list-checkable claim; the arbiter verifies it as extOK / verifiedBy=namespace."
+    },
+    {
+      "type": "references",
+      "from": "ClaimSubject",
+      "target": "org.grails.datastore.mapping.model.PersistentEntity",
+      "meta.languageNamespace": null,
+      "comment": "THE NEGATIVE HALF — THE ONE THAT MAKES THIS A CLAIM RATHER THAN AN EXCUSE. `org` is the single biggest dotted root in the residual (706 rows) and the corpus DECLARES it (org.grails.*), so it is project code and must carry NO claim. A blanket-root rule would pass the positive row above and fail this one. (Whether this particular target resolves is the name model's business; what is pinned is that no citation may be attached.)"
+    },
+    {
+      "type": "references",
+      "from": "ClaimSubject",
+      "target": "TimeUnit",
+      "meta.languageNamespace": null,
+      "comment": "The bare declared-type row for the same import. It must exist (the name model binds it) and must carry NO root claim — the claim belongs on the dotted mention, not on the leaf."
+    }
+  ],
+  "forbidRelationships": []
+}
