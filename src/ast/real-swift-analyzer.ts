@@ -326,6 +326,15 @@ export class RealSwiftAnalyzer implements ASTEngine.LanguageAnalyzer {
     const inFileKinds = new Map<string, string>()
     this.collectDeclaredKinds(rootNode, inFileKinds)
 
+    // RECEIVER TYPING (see buildReceiverTypeIndex): the declared type of every name the FILE states
+    // one for, so a member call/read can record WHICH type's member it names. Additive metadata
+    // only — no target spelling changes — so it cannot move a resolution or ambiguity count.
+    const receiverTypes = this.buildReceiverTypeIndex(rootNode)
+    // Per-pool receiver-type sightings, so a pool whose sites name DIFFERENT owners withdraws the
+    // claim instead of publishing the first site's (see emitCall's conflict block).
+    const ownerSeen = new Map<string, string>()
+    const ownerConflicts = new Set<string>()
+
     // The PROJECT's cross-file declaration tables, when a caller supplied one.
     // See `crossFileTables` for what it reads and why it is inert when absent.
     const cross = this.crossFileTables(context, classHierarchy)
@@ -474,14 +483,14 @@ export class RealSwiftAnalyzer implements ASTEngine.LanguageAnalyzer {
           this.createSymbol(nameNode.text, ASTEngine.SymbolKind.Type, curr, parentSymbol, symbols, { isAssociatedType: true }, this.getVisibility(curr), this.getDeclaredVisibility(curr), localScope)
         }
       } else if (curr.type === "call_expression") {
-        this.handleCall(curr, relationships, parentSymbol, emittedCalls, enumCtorCandidates, superByClass, callSiteCounts, callSiteLines)
+        this.handleCall(curr, relationships, parentSymbol, emittedCalls, enumCtorCandidates, superByClass, callSiteCounts, callSiteLines, receiverTypes, ownerSeen, ownerConflicts)
       } else if (curr.type === "navigation_expression") {
         // `self.x` member READ -> uses (source = enclosing type, target = leaf).
         this.handleSelfUse(curr, relationships, newTypeName, parentSymbol, emittedUses)
         // SW-A (ultimate review): NON-self member reads (`store.items`,
         // `a.b.c` links, `C.shared`) — the self rule and the bare-member
         // rule both miss them. Suffix members read unless callee/write.
-        this.handleMemberUses(curr, relationships, parentSymbol, newTypeName, emittedUses)
+        this.handleMemberUses(curr, relationships, parentSymbol, newTypeName, emittedUses, receiverTypes)
       } else if (curr.type === "key_path_expression") {
         // SW-D (ultimate review): key-path members (`\.name`, `\C.name`)
         // always read the member identity (even `obj[keyPath: \.x] = v`
@@ -1539,6 +1548,9 @@ export class RealSwiftAnalyzer implements ASTEngine.LanguageAnalyzer {
     superByClass?: Map<string, string>,
     callSiteCounts?: Map<string, number>,
     callSiteLines?: Map<string, number[]>,
+    receiverTypes?: Map<string, { type: string; evidence: string }>,
+    ownerSeen?: Map<string, string>,
+    ownerConflicts?: Set<string>,
   ) {
     // SW-D21 (#938): a switch-case PATTERN with an associated value does not
     // reduce in the pinned grammar — `case .websocket(let x):` recovers as a
@@ -1648,7 +1660,13 @@ export class RealSwiftAnalyzer implements ASTEngine.LanguageAnalyzer {
       // `static var get: Endpoint { method(.get) }` silently lost its call to
       // `Endpoint.method` because a property initializer elsewhere in the type
       // called `Path.method(.get)`.
-      this.emitCall(relationships, source, leaf, emittedCalls, callSiteCounts, this.nodeLine(this.navigationLeafNode(funcNode)), callSiteLines, parent?.range?.startLine)
+      {
+        // RECEIVER TYPING: the declared type of THIS call's receiver, when the file states it —
+        // the fact that makes `buf.readInteger()` say ByteBuffer.readInteger instead of a bare
+        // `readInteger` that 8 types could own.
+        const owner = receiverTypes ? this.receiverOwnerType(funcNode, receiverTypes) : null
+        this.emitCall(relationships, source, leaf, emittedCalls, callSiteCounts, this.nodeLine(this.navigationLeafNode(funcNode)), callSiteLines, parent?.range?.startLine, owner ?? undefined, ownerSeen, ownerConflicts)
+      }
       if (enumCtorCandidates) {
         const chain = this.navigationChain(funcNode)
         const receiver = chain.length >= 2 ? chain[chain.length - 2] : null
@@ -1719,6 +1737,9 @@ export class RealSwiftAnalyzer implements ASTEngine.LanguageAnalyzer {
     line?: number,
     callSiteLines?: Map<string, number[]>,
     declarationLine?: number,
+    owner?: { type: string; evidence: string },
+    ownerSeen?: Map<string, string>,
+    ownerConflicts?: Set<string>,
   ) {
     // #942: count every SITE, including the ones the dedupe below absorbs — the
     // post-walk needs sites, not edges.
@@ -1732,6 +1753,29 @@ export class RealSwiftAnalyzer implements ASTEngine.LanguageAnalyzer {
       }
     }
     const key = `${source}\u0000calls\u0000${target}\u0000${declarationLine ?? ""}`
+    // RECEIVER-TYPING CONFLICT, caught before the dedupe can publish an overclaim.
+    //
+    // `emittedCalls` keeps ONE edge per (source, leaf, declaration), so two sites in one scope that
+    // call the same leaf on DIFFERENT receivers collapse into that single row. Recording the first
+    // site's owner would then assert "this leaf's owner is ByteBuffer" about a row that also stands
+    // for a Decoder call — a claim that is false for half the sites it covers. So every site's owner
+    // is recorded under the pool key, and a pool that saw two DIFFERENT owners withdraws the claim
+    // entirely (and clears it from the row already emitted). A withdrawn claim is honest; a
+    // first-wins claim is not.
+    if (ownerSeen && ownerConflicts) {
+      if (owner) {
+        const prior = ownerSeen.get(key)
+        if (prior === undefined) ownerSeen.set(key, owner.type)
+        else if (prior !== owner.type) {
+          ownerConflicts.add(key)
+          for (const r of relationships) {
+            if (r.type !== ASTEngine.RelationshipType.Calls) continue
+            if (`${r.source}\u0000calls\u0000${String(r.target)}\u0000${r.metadata?.sourceDeclarationLine ?? ""}` !== key) continue
+            if (r.metadata) { delete (r.metadata as any).owner; delete (r.metadata as any).ownerEvidence }
+          }
+        }
+      }
+    }
     if (emittedCalls.has(key)) return
     emittedCalls.add(key)
     relationships.push({
@@ -1743,7 +1787,13 @@ export class RealSwiftAnalyzer implements ASTEngine.LanguageAnalyzer {
       confidence: 0.95,
       // The CALLEE node's own line — the site a reader checks.
       ...(typeof line === "number" ? { line_number: line } : {}),
-      metadata: { sourceDeclarationLine: declarationLine },
+      metadata: {
+        sourceDeclarationLine: declarationLine,
+        // RECEIVER TYPING (see buildReceiverTypeIndex): WHICH type declares the member this edge
+        // names, when the file states it. Additive — the target spelling is untouched. Withheld
+        // when this pool's sites disagree (see the conflict block above).
+        ...(owner && !(ownerConflicts?.has(key)) ? { owner: owner.type, ownerEvidence: owner.evidence } : {}),
+      },
     })
   }
 
@@ -2098,6 +2148,165 @@ export class RealSwiftAnalyzer implements ASTEngine.LanguageAnalyzer {
    * existed. Nothing here decides anything on its own: it only supplies the
    * cross-file answers the file cannot see.
    */
+  /**
+   * RECEIVER TYPING — the declared type of a receiver, when the FILE ITSELF states it.
+   *
+   * THE PROBLEM, WITH THE NUMBER. The arm
+   * (`validation/m14/measurements/swift-arm-2026-11-29.txt`, TABLE 1) reads **40,207 AMBIGUOUS rows
+   * across `calls` (21,320), `uses` (13,494) and `instantiates` (5,393)** — 65% of the whole
+   * residual — and the arm's own worklist names the mechanism:
+   *
+   *     calls  amb  request 189 declarations [enum_member|method|property]
+   *            amb  response 14 · description 9 · result 13
+   *
+   * Swift dispatches a member call on its RECEIVER's type, and this analyzer publishes the LEAF
+   * (`self.cancel()` -> `calls cancel`). `cancel` is declared on many types project-wide, so the
+   * arbiter sees several declarations and the row is ambiguous. **The receiver's type is frequently
+   * WRITTEN IN THE SAME FILE** — `let buf = ByteBuffer()` binds `buf` to `ByteBuffer`, a parameter's
+   * `: Type` annotation states its type, a property's declared type states it — and the analyzer has
+   * always dropped that fact.
+   *
+   * THE CONTRACT IS ADDITIVE METADATA ONLY, exactly as the java lane's RECEIVER TYPING contract
+   * (`real-java-analyzer.ts:499`, owner contract 2026-10-18) established for the fleet:
+   *
+   *     metadata.owner          = the declared type's name, as written
+   *     metadata.ownerEvidence  = WHICH declaration stated it
+   *
+   * **No target spelling changes.** The leaf target stays (that is the family's contract and the
+   * oracle's), so this CANNOT move a resolution or an ambiguity count on its own — it records what
+   * the syntax already says, which is what a downstream consumer needs to disambiguate the row and
+   * what a future resolver needs to bind it. A measurement that changed the counts by claiming a
+   * resolution the analyzer cannot prove would be the overclaim this programme exists to remove.
+   *
+   * WHAT IS DELIBERATELY NOT CLAIMED, each because the evidence is not in the file:
+   *   · an implicit `this.method()` receiver — the enclosing type is already the edge's SOURCE, so
+   *     `owner` would be a second spelling of the same fact;
+   *   · a TYPE-qualified static call (`Foo.bar()`) — the receiver names its owner in the call
+   *     expression, so the leaf target lost nothing;
+   *   · `super.method()` — the declaring type is the SUPERCLASS, which this file may not name;
+   *   · a chained receiver through an untyped value (`a.b.c()` where `a.b` has no declared type),
+   *     an `Optional`/collection ELEMENT, a closure parameter, and any `var` whose initializer
+   *     states no nominal type — the file cannot state their type, and "probably" is what this
+   *     metadata must not say.
+   *
+   * WHY A PRE-PASS AND NOT A DEPTH SEARCH. A call site is visited before the declarations later in
+   * the file (the walk is a stack), so resolving a receiver by searching at the use site would miss
+   * every `let` declared after its call. One pass over the tree builds the table, then the walk reads
+   * it — the java lane's `JavaReceiverTypeIndex` for the same reason.
+   */
+  private buildReceiverTypeIndex(rootNode: Node): Map<string, { type: string; evidence: string }> {
+    const out = new Map<string, { type: string; evidence: string }>()
+    // A LOCAL SHADOWS A MEMBER, so the table must not record a member's type under a name a local
+    // in the same body binds. Rather than model scopes exactly (which needs the frame the walk
+    // already has), the pre-pass records the FIRST declaration by document order for a name and
+    // marks a name AMBIGUOUS when it is declared with two DIFFERENT types anywhere in the file —
+    // and an ambiguous name is never claimed. That is the conservative direction: a name with two
+    // declared types in one file cannot be resolved without scope, so claiming either would be a
+    // guess.
+    const conflicts = new Set<string>()
+    const record = (name: string, type: string | null, evidence: string): void => {
+      if (!name || !type) return
+      const clean = this.stripNameQuoting(type)
+      if (!clean) return
+      const prior = out.get(name)
+      if (prior && prior.type !== clean) { conflicts.add(name); return }
+      if (!prior) out.set(name, { type: clean, evidence })
+    }
+
+    // A parameter's declared type: `parameter > type_annotation`. The parameter's NAME is its
+    // `external_name`/`name` field; Swift may spell an external and an internal label
+    // (`func f(using buf: ByteBuffer)` binds `buf`), and the INTERNAL one is the binding.
+    const paramType = (p: Node): { name: string; type: string } | null => {
+      const ann = this.findChildByType(p, "type_annotation")
+      if (!ann) return null
+      const tn = this.findDescendantTypeIdentifier(ann) ?? this.firstDescendantOfType(ann, "simple_identifier")
+      const nameNode = p.childForFieldName("name") ?? this.findChildByType(p, "simple_identifier")
+      if (!tn || !nameNode) return null
+      return { name: nameNode.text, type: tn.text }
+    }
+
+    // A binding's declared type: `let x: Foo = …` states it in the pattern's type_annotation;
+    // `let x = Foo()` states it in the initializer's CONSTRUCTION. Both are the file saying it.
+    const bindingType = (node: Node): { name: string; type: string; evidence: string } | null => {
+      for (let i = 0; i < node.namedChildCount; i++) {
+        const pat = node.namedChild(i)
+        if (!pat || pat.type !== "pattern") continue
+        const idNode = this.findChildByType(pat, "simple_identifier") ?? this.findChildByType(pat, "identifier")
+        if (!idNode) continue
+        // 1. The written annotation (`let x: Foo`).
+        const ann = this.findChildByType(node, "type_annotation") ?? this.findChildByType(pat, "type_annotation")
+        if (ann) {
+          const tn = this.findDescendantTypeIdentifier(ann) ?? this.firstDescendantOfType(ann, "simple_identifier")
+          if (tn) return { name: idNode.text, type: tn.text, evidence: "annotation" }
+        }
+        // 2. A construction initializer (`let x = Foo()`), the ONLY inference this channel accepts:
+        //    the type is SPELLED at the construction site rather than inferred from an expression.
+        const init = this.findChildByType(node, "call_expression")
+        if (init) {
+          const callee = this.findChildByType(init, "simple_identifier") ?? this.findChildByType(init, "identifier")
+          if (callee) {
+            const t = this.stripNameQuoting(callee.text)
+            const first = t.length > 0 ? t.charCodeAt(0) : 0
+            if (first >= 65 && first <= 90 && !BUILTIN_BARE_CALLS.has(t) && !t.startsWith("XCT")) {
+              return { name: idNode.text, type: t, evidence: "initializer" }
+            }
+          }
+        }
+        // 3. A typed tuple/collection is NOT a nominal owner — refused rather than half-claimed.
+        return null
+      }
+      return null
+    }
+
+    const stack: Node[] = [rootNode]
+    while (stack.length > 0) {
+      const n = stack.pop()!
+      switch (n.type) {
+        case "parameter": {
+          const p = paramType(n)
+          if (p) record(p.name, p.type, "param")
+          break
+        }
+        case "property_declaration":
+        case "protocol_property_declaration": {
+          const b = bindingType(n)
+          if (b) record(b.name, b.type, b.evidence === "annotation" ? "field" : "initializer")
+          break
+        }
+        default:
+          break
+      }
+      for (let i = n.namedChildCount - 1; i >= 0; i--) {
+        const c = n.namedChild(i)
+        if (c) stack.push(c)
+      }
+    }
+    for (const name of conflicts) out.delete(name)
+    return out
+  }
+
+  /**
+   * The declared type of a call's RECEIVER, from the receiver-type index.
+   *
+   * `navigation_expression` spells its receiver as the child BEFORE the last `navigation_suffix`
+   * (`buf.readInteger()` -> receiver `buf`; `self.x.f()` -> receiver chain ending `x`). Returns null
+   * when the receiver is `self`/`super` (the enclosing type is already the edge's source, and the
+   * superclass is not this file's to name) or when the file does not state the type.
+   */
+  private receiverOwnerType(funcNode: Node, index: Map<string, { type: string; evidence: string }>): { type: string; evidence: string } | null {
+    if (funcNode.type !== "navigation_expression") return null
+    const recv = this.navigationReceiver(funcNode)
+    if (!recv || recv === "self" || recv === "super" || recv === "Self" || recv === "this") return null
+    // ONLY A DIRECT MEMBER ACCESS QUALIFIES. `a.b.c()` where `a.b` is not typed is a chain through
+    // an untyped value; the immediate receiver of the call is `a.b`, whose type the file does not
+    // state. `navigationReceiver` returns the CHAIN HEAD, so a chain deeper than one segment is
+    // refused rather than attributing the head's type to the wrong receiver.
+    const chain = this.navigationChain(funcNode)
+    if (chain.length > 2) return null
+    const hit = index.get(recv)
+    return hit ?? null
+  }
+
   private crossFileTables(
     context: ASTEngine.AnalyzeContext | undefined,
     classHierarchy: Map<string, string[]>,
@@ -3314,6 +3523,7 @@ export class RealSwiftAnalyzer implements ASTEngine.LanguageAnalyzer {
     parent: ASTEngine.UniversalSymbol | null,
     typeName: string | null,
     emittedUses: Set<string>,
+    receiverTypes?: Map<string, { type: string; evidence: string }>,
   ): void {
     if (this.hasSelfReceiver(node)) return
     const source =
@@ -3361,6 +3571,8 @@ export class RealSwiftAnalyzer implements ASTEngine.LanguageAnalyzer {
       const key = `${source}\u0000uses\u0000${member}\u0000${this.relationshipDeclarationLine(node)}`
       if (emittedUses.has(key)) continue
       emittedUses.add(key)
+      // RECEIVER TYPING: which type declares this member — the fact `uses` has never carried.
+      const readOwner = receiverTypes ? this.receiverOwnerType(node, receiverTypes) : null
       relationships.push({
         type: ASTEngine.RelationshipType.Uses,
         source,
@@ -3370,7 +3582,7 @@ export class RealSwiftAnalyzer implements ASTEngine.LanguageAnalyzer {
         confidence: 0.9,
         // The member identifier node inside this suffix.
         line_number: this.nodeLine(m),
-        metadata: { isMemberRead: true },
+        metadata: { isMemberRead: true, ...(readOwner ? { owner: readOwner.type, ownerEvidence: readOwner.evidence } : {}) },
       })
     }
   }

@@ -1,0 +1,50 @@
+{
+  "fixtureId": "swift/receiver-typing",
+  "language": "swift",
+  "authoredBeforeAnalyzerRun": true,
+  "rationale": "RECEIVER TYPING (2026-11-29): Swift dispatches a member call on its RECEIVER's type and the analyzer published the LEAF only, which is why 40,207 rows are ambiguous over the whole 1,507-file arm — calls 21,320, uses 13,494, instantiates 5,393 — with the arm's own worklist naming `request` (189 declarations), `response` (14), `description` (9), `result` (13). The receiver's type is frequently WRITTEN IN THE SAME FILE, and the analyzer dropped it. The contract is ADDITIVE METADATA ONLY, exactly as the java lane's RECEIVER TYPING contract (real-java-analyzer.ts:499) established: metadata.owner = the declared type as written, metadata.ownerEvidence = WHICH declaration stated it. NO TARGET SPELLING CHANGES, so this cannot move a resolution or ambiguity count by itself — it records what the syntax already says and gives a consumer the fact needed to disambiguate. Every expect row below is a POSITIVE (a form that states a type); every forbid row is a REFUSAL (a form that does not, where a guess would be wrong). The last forbid is the one that matters most: two sites sharing a leaf on DIFFERENT receivers withdraw the claim, because the dedupe publishes ONE edge for both and a first-wins claim would be false for half the sites it covers.",
+  "expectRelationships": [
+    {
+      "type": "calls",
+      "source": "run",
+      "target": "readInteger",
+      "meta.owner": "ByteBuffer",
+      "note": "TWO sites (`buf` a property initializer, `other` a parameter annotation) call the same leaf on the same type, so the dedupe publishes ONE row and the owner is a fact about both. ownerEvidence names the FIRST site's declaration form."
+    },
+    {
+      "type": "calls",
+      "source": "run",
+      "target": "decode",
+      "meta.owner": "Decoder",
+      "note": "two sites (`local` a local with a construction initializer, `written` a local with an annotation) — same type, so the claim holds for both"
+    },
+    {
+      "type": "uses",
+      "source": "run",
+      "target": "readerIndex",
+      "meta.owner": "ByteBuffer",
+      "note": "a member READ names its owner by the same rule the call does"
+    }
+  ],
+  "forbidRelationships": [
+    {
+      "type": "calls",
+      "target": "readInteger",
+      "meta.owner": "Decoder",
+      "comment": "the owner is never another type's name — a claim invented from a neighbouring declaration is the failure mode this channel must not have"
+    },
+    {
+      "type": "calls",
+      "source": "run",
+      "target": "readInteger",
+      "meta.ownerEvidence": "param",
+      "comment": "the FIRST site's evidence is the property's (`field`); evidence is not re-derived per absorbed site, because the row stands for all of them and naming one site's form would be arbitrary"
+    },
+    {
+      "type": "calls",
+      "target": "decode",
+      "meta.owner": "Handler",
+      "comment": "THE PROTOCOL-PARAM CASE IS REFUSED IN THIS FIXTURE: `handler` and `local`/`written` share the leaf `decode` on DIFFERENT receivers, so the dedupe's single row must not carry either type's name. The conflict block withdraws the claim entirely."
+    }
+  ]
+}
