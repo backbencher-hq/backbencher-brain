@@ -14,6 +14,9 @@ before the right ones, because that is the reason to trust it.
 
 ### Track A — does an agent do better with bb? (needs the model; noisy)
 
+0. **`typescript/TS-ANSWER.md`** — **the answer.** 13 tasks, both arms, pooled and paired: no
+   measurable effect (mean Δ −0.049, p=0.33, CI [−0.138, +0.039]), and the sign is stable under
+   every single-pair removal. Read its Limits section before quoting any number.
 0. **`typescript/TS-WHY.md`** — **why bb did not make the agent better.** Six mechanisms measured
    from the transcripts; four rejected, one confirmed, one supported. Read this before deciding what
    to build next — it says the corpus, not the product, is what has been measured wrong.
