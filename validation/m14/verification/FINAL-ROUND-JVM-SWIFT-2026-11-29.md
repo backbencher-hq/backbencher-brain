@@ -666,3 +666,30 @@ Three of four instruments hardcoded `CR/kotlin`, so their artifacts **could neve
 this box** regardless of who ran them. The same class of defect as D4 (the page claiming the corpus was
 absent when it was present) and as the `<corpus-root>` placeholder across 811 scripts. Two instruments
 now take a repo selector and were re-run on Exposed; the citations resolve to real artifacts.
+
+---
+
+## 13. A CLAIM'S ROOTS MUST BE NAMESPACES THE CORPUS CANNOT DECLARE
+
+Scala reversed my ruling on widening `SCALA_JVM_PLATFORM_ROOTS` to `scala`, and **the reversal is
+correct — my ruling was wrong.** I had conditioned it on the invariant "0 resolved-or-ambiguous among the
+candidate rows", measured on cats-effect where it holds. The owner checked the corpus where the ROOT
+lives, which is the check I skipped:
+
+- **1,001 files** under scala3 declare `package scala.*`.
+- `library/src/scala/collection/immutable/List.scala` opens `package scala / package collection /
+  package immutable` — the corpus declares inside the very namespace the claim would mark external.
+- **309 files** name `scala.collection.immutable` while sitting outside the library, and guard 4 cannot
+  refuse them: `ownModuleHead` comes from the EDGE'S OWN FILE (`real-scala-analyzer.ts:2992-2996`), so a
+  compiler file with `package dotty.tools` passes the guard and then certifies a name its own project
+  declares.
+
+⇒ **THE RULE, and it outranks the invariant test I wrote: a claim's roots must be namespaces the
+admitted corpus CANNOT declare.** `java`/`javax`/`sun` pass on scala3 (one file writes `package java.lang`,
+which guard 4 does refuse). `scala` fails by a thousand files. Cost of omitting it: 358 honest
+unresolved rows on one corpus. Cost of adding it: a class of hidden resolutions across 309 files on the
+largest corpus in the lane.
+
+**This is the second lane-correction of the round** (swift's owner channel was the first), and both were
+worth more than the instruction they overrode. The pattern to keep: a Lead condition stated on one corpus
+is not a condition — the invariant has to be tested where the mechanism is most dangerous.
