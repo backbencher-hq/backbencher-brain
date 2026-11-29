@@ -1,0 +1,30 @@
+{
+  "question": "Is the sha256 this lane's citation names the digest of the BYTES THE REGISTRY SERVES for ruby, or of a file found by PATH?",
+  "why": "The Lead's ruling session measured two of the Lead's own grammar rulings wrong, and named the fleet-wide trap: the engine's 'language parser loaded' log prints a path that is NOT the file the bytes came from, so a lane citing the log cites the wrong build. The mechanism is src/util/bb-data-dir.ts:28 — the repo's own wasm/ directory is first in the candidate list for every spelling, so path and bytes agree. This instrument measures the SERVED BYTES rather than trusting that agreement.",
+  "measurements": {
+    "registryBytes": {
+      "sha256": "93a5022855314cdb45458c7bb026a24a0ebc3a5ff6439e542e881f14dfa13a39",
+      "byteLength": 2106447
+    },
+    "resolvedPath": {
+      "path": "/home/ishaq2321/mcp/backbencher-brain/wasm/tree-sitter-ruby.wasm",
+      "sha256": "93a5022855314cdb45458c7bb026a24a0ebc3a5ff6439e542e881f14dfa13a39",
+      "relativeToRepo": "wasm/tree-sitter-ruby.wasm"
+    },
+    "repoFile": {
+      "path": "wasm/tree-sitter-ruby.wasm",
+      "sha256": "93a5022855314cdb45458c7bb026a24a0ebc3a5ff6439e542e881f14dfa13a39"
+    }
+  },
+  "agree": true,
+  "verdict": "CONFIRMED — the registry's bytes, the engine's resolved path and the repo's own file are the SAME BUILD, so the citation names the build the analyzer parses with.",
+  "inventory": {
+    "source": "ASTEngine.getParser('ruby').language.nodeTypeForId — the PRODUCTION parser's own Language object",
+    "namedCount": 158,
+    "anonymousCount": 194,
+    "totalCount": 353,
+    "grammarWasm": "wasm/tree-sitter-ruby.wasm",
+    "grammarWasmSha256": "93a5022855314cdb45458c7bb026a24a0ebc3a5ff6439e542e881f14dfa13a39"
+  },
+  "instrument": "script/m14/ruby-grammar-bytes-recheck.ts"
+}

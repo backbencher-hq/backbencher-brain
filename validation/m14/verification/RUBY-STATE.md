@@ -60,6 +60,37 @@ number that FELL (15,171 → 14,094) and that is the store's owner-channel withd
 | perf | `bun run script/m14/ruby-perf.ts` | cold **35.1–44.7 ms/file** (958 files / 33.6–42.9 s) · warm 28.0–45.2 ms/file · p50 20.5–26.2 ms — measured three times across the session at load 3.6–16.6 on 8 cores, and the spread is the BOX, not the analyzer (see §3) |
 | `tsc` | `npx tsc --noEmit -p tsconfig.json` | **0 errors** |
 
+### 2b. The audit instruments, all of them
+
+The gates above answer "does every edge resolve". The lane also ships a set of AUDIT instruments, and
+this round ran EVERY one of them, because an instrument that cannot run reads exactly like an instrument
+that found nothing. Results are recorded in
+`validation/m14/measurements/ruby-audit-sweep-2026-11-29.txt`.
+
+| instrument | question | result |
+| --- | --- | --- |
+| `ruby-applicable-set` | is this lane's label set the right one for ruby? | `ok: true`, `findings: []`, every label's red proof fires |
+| `ruby-emission-census` | does every construct EMIT (D2), by site? | 958/958 parsed, per-type counts identical to the arm (calls 58,087 · contains 12,055 · uses 4,757 …) |
+| `ruby-mixin-scope-agreement` | do three independent derivations agree, site by site? | 543 constant-argument sites · 396 published · **0 disagreements**, and the forced-rule control sees a difference |
+| `ruby-mixin-impostor-census` | are any of the 396 mixin rows an impostor? | 396/396 located · impostors A/B/C all **0** |
+| `ruby-mixin-duplicate-census` | is one site published twice? | duplicate groups 5 · rows **duplicated by one site: 0** · genuine repeats 11 |
+| `ruby-setter-leaf-census` | does the `=` shape test drop anything, and is the arm's provenance real? | production **87,245** = direct **87,245** (Δ 0) · dropped **0** · provenance guard FIRES on a deliberately stale arm |
+| `ruby-near-miss-census` | would the four refused labels carry anything new? | implements/renders/decorates/part_of: **new-information rows 0** |
+| `ruby-grammar-handover-delta` | does grammar hand-over change the graph? | **ZERO DELTA on every type**, with the root stated (the analyzer acquires no parser inside `analyze`) |
+| `ruby-grammar-bytes-recheck` | does the cited grammar MATCH the bytes the engine parses with? | **CONFIRMED** — registry, engine path and the repo's file are one sha256 (`93a5022855…`), 158 named of 353 node-type ids |
+| `ruby-grammar-inventory` | is the refused construct really absent from the grammar? | implements/decorates/part_of recovered only as `program`/`call`/`identifier` fragments — **not the construct**; the positive control fires |
+| `ruby-filter-residual-diff` | does the shared filter eat anything the lane means to publish? | **TOTAL MISSING 0** · files not read 0 of 2, declared |
+| `ruby-dump-classify` | what ARE the residual rows (D3), by shape? | control PASS · **population identity holds** (35,114+37,690+1,409+13,032+0 = 87,245) · unclassified rows 0 · calls: method-shaped 18,379 unres / 16,180 amb, keyword-spelled 592/9, constant-shaped 23/100, dynamic-dispatch 67/0, operator 2/8 · `uses` 786 unresolved are ALL `Owner.@ivar` read-only |
+| `ruby-index-sizing` | what would a project-wide declaration space decide? | runs against the wave-6 dump; the addressable class is the method-shaped `calls` residual (18,379), which is the store-side lever already escalated |
+| `ruby-differential-gap` | every missing/unexplained row WITH its location | gives the per-row list; on the verified slices both directions are empty |
+
+**Two defects the sweep found in the instruments themselves**, both fixed here: `ruby-setter-leaf-census`
+derived the repo root as `path.resolve(BB_CORPUS_ROOT, "..")` and wrote its arm into
+`/…/bb_tests/validation/…` — a directory belonging to no repository — so it died on ENOENT and read as a
+measurement that found nothing; both paths now come from the instrument's own location. That is the
+`"a measurement that cannot distinguish what it measured"` class the instrument itself documents, found
+by running it instead of trusting it.
+
 Artifact for the whole battery: `validation/m14/measurements/ruby-final-battery-2026-11-29.txt`
 (fixtures, mutants, census, differential, doc-truth, label-coverage and `tsc` in one run, with the
 commit it was taken at).
