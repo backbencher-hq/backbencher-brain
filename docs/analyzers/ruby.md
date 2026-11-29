@@ -357,12 +357,15 @@ missed all nine.
 
 ### What is left, and why it is not this file's to fix
 
-`calls` 18,706 (the variable/ivar/chain receivers, which name no type at all: 27,799 sites measured;
-the test-DSL vocabulary these once dominated is now claimed by RUBY-D20),
-`overrides` 60 (the leaf-collapse reopen, where "beyond this run's reach" would be the wrong
-statement), `uses` 786 (read-only instance variables — the USE is a fact, the DECLARATION is not),
-`extends` 156 + 386 ambiguous (a base outside the corpus, and a leaf shared by several namespaces the
-file does not declare), `imports`/`references` 147 each (a gem path, and one of the 191
+`calls` **19,063** (the receiver names no type: a call chain, an ivar or variable whose single
+assignment the file does not prove, or a bare name whose only declaration is in another file — the
+test-DSL vocabulary these once dominated is claimed by RUBY-D20, and the provable variable/ivar
+receivers by RUBY-D21/D22),
+`overrides` **60** (the leaf-collapse reopen, where "beyond this run's reach" would be the wrong
+statement), `uses` **786** (read-only instance variables — the USE is a fact, the DECLARATION is not),
+`extends` **156 + 386 ambiguous** (a base outside the corpus, and a leaf shared by several namespaces
+the file does not declare), `imports`/`references` **119 each** (a gem path — `webrick` is a BUNDLED gem
+and stays uncited — a generated `_pb` file the admission list does not hold, or one of the 191
 tracked-but-absent files). Each needs evidence a per-file analyzer does not hold: a **gem/framework
 member index** in the store and a **macro/DSL expansion pass**. That is a store decision, not a lane
 emission — and the honest alternatives are priced in
