@@ -837,6 +837,49 @@ export class RealErlangAnalyzer implements ASTEngine.LanguageAnalyzer {
     return `${moduleColonName}/${this.countArgs(this.getChildByType(callNode, "expr_args"))}`
   }
 
+  /**
+   * D-2 (2026-11-29, found in the final review pass): a REMOTE record `#mod:rec{}`.
+   *
+   * The pinned grammar has no production for it. `#mod:rec{x = 1}` parses as a `record_expr`
+   * whose first named child is `record_name "#mod"` followed by an `ERROR ":rec"` — so reading
+   * the `record_name`'s atom (what `processRecordExpr` did) names **the MODULE** and publishes
+   * `instantiates -> mod`, a claim that the module is the instantiated type while the record's
+   * own name never reaches the graph. Measured on `-record(item,{id,name})` +
+   * `make() -> #other:item{id = 1}`: `instantiates -> other` and the declaration becomes a bare
+   * `contains`. That is a fabrication in the strict sense — an edge whose target names something
+   * the edge does not claim.
+   *
+   * Corpus reach: 117 occurrences in 11 files, effectively all of
+   * `otp/erts/emulator/test/native_record_SUITE.erl` (OTP 28's remote-record feature test). Small,
+   * but it is the kind of small that is entirely wrong rather than partly right.
+   *
+   * THE SPELLING IS `<module>:<record>`, ARITY-FREE, and the reason is the identity of the thing:
+   * a record is a named tuple, not an applied declaration — unlike a type (`dict(K,V)`) and unlike
+   * a function (`map/2`), it has NO arity to carry. So the qualified record spelling takes the
+   * qualifier and stops, which is exactly the shape ER-D31 gives a qualified type whose
+   * application carries no arguments.
+   *
+   * Returns undefined for a LOCAL record, so `#rec{}` keeps its bare-name target and the fixtures
+   * that pin it are untouched.
+   */
+  private remoteRecordName(node: Node): { module: string; record: string } | undefined {
+    const first = this.getChildByType(node, "record_name")
+    if (!first?.text?.startsWith("#")) return undefined
+    // The qualifier and the name are SPLIT across two siblings by the grammar error recovery:
+    // `record_name "#mod"` then `ERROR ":rec"`. Read the ERROR sibling's text rather than
+    // re-parsing the parent's whole text, so a field list can never leak into the name.
+    for (let i = 0; i < node.namedChildCount; i++) {
+      const sib = node.namedChild(i)
+      if (!sib || sib.type !== "ERROR") continue
+      const raw = sib.text ?? ""
+      if (!raw.startsWith(":")) continue
+      const rec = raw.slice(1).trim()
+      if (!/^[a-zA-Z_][A-Za-z0-9_]*$/.test(rec)) continue
+      return { module: first.text.slice(1), record: rec }
+    }
+    return undefined
+  }
+
   /** The module a qualified spelling may name, or undefined when the file declares none (ER-D32). */
   private qualifiedModuleOf(ctx: ErlangContext): string | undefined {
     return ctx.moduleName && ctx.moduleName.length > 0 ? ctx.moduleName : undefined
@@ -1788,10 +1831,14 @@ export class RealErlangAnalyzer implements ASTEngine.LanguageAnalyzer {
   private processRecordExpr(node: Node, ctx: ErlangContext) {
     const nameNode = this.getChildByType(node, "record_name")
     const atom = nameNode ? this.getChildByType(nameNode, "atom") : undefined
-    if (!atom?.text) return
+    // D-2: a REMOTE record names `mod:rec`, not the module. Checked before the atom is read,
+    // because for `#mod:rec{}` the atom IS the module and reading it is the defect.
+    const remote = this.remoteRecordName(node)
+    const recordTarget = remote ? `${remote.module}:${remote.record}` : atom?.text
+    if (!recordTarget) return
     const source = this.currentSource(ctx)
     if (!source) return
-    const line = atom.startPosition.row + 1
+    const line = (atom ?? nameNode ?? node).startPosition.row + 1
     if (ctx.typeDepth > 0) {
       // `#state{}` inside a -type/-spec is a type dependency, not a
       // construction — and it is the most valuable edge the record graph has: it
@@ -1799,7 +1846,7 @@ export class RealErlangAnalyzer implements ASTEngine.LanguageAnalyzer {
       this.pushRel(
         ctx,
         source,
-        atom.text,
+        recordTarget,
         ASTEngine.RelationshipType.References,
         1.0,
         // The context is the generic type-dependency label so the whole family
@@ -1816,10 +1863,10 @@ export class RealErlangAnalyzer implements ASTEngine.LanguageAnalyzer {
     this.pushRel(
       ctx,
       source,
-      atom.text,
+      recordTarget,
       ASTEngine.RelationshipType.Instantiates,
       1.0,
-      { erlangSpecific: true, isRecordExpr: true },
+      { erlangSpecific: true, isRecordExpr: true, ...(remote ? { isRemoteRecord: true } : {}) },
       line,
     )
   }
@@ -1836,15 +1883,20 @@ export class RealErlangAnalyzer implements ASTEngine.LanguageAnalyzer {
     const source = this.currentSource(ctx)
     if (!source) return
     const recordAtom = this.atomIn(this.getChildByType(node, "record_name"))
-    if (recordAtom) {
+    // D-2, second site: the READ path had the same defect as the construction path.
+    // `R#other:item.id` parses as `record_name "#other"` + `ERROR ":item"`, so reading the
+    // atom published `uses -> other` — the MODULE, as if it were the record being read.
+    const remoteRead = this.remoteRecordName(node)
+    const readTarget = remoteRead ? `${remoteRead.module}:${remoteRead.record}` : recordAtom?.text
+    if (readTarget) {
       this.pushRel(
         ctx,
         source,
-        recordAtom.text,
+        readTarget,
         ASTEngine.RelationshipType.Uses,
         1.0,
-        { erlangSpecific: true, context: "record member read" },
-        recordAtom.startPosition.row + 1,
+        { erlangSpecific: true, context: "record member read", ...(remoteRead ? { isRemoteRecord: true } : {}) },
+        (recordAtom ?? node).startPosition.row + 1,
       )
     }
     const fieldAtom = this.atomIn(this.getChildByType(node, "record_field_name"))
