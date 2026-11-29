@@ -4164,7 +4164,7 @@ export const MUTANTS: Mutant[] = [
     language: "elixir",
     defectClass: "metadata-integrity",
     description: "ELX-ADV X6: pipe steps report the WRITTEN arity — `x |> f(1)` states f/1 while invoking f/2 (thread-adjusted arity is the fix)",
-    transform: r => ({ ...r, relationships: (r.relationships ?? []).map(x => (x.type === "calls" && x.source === "EPipe.run/1" && x.target === "f" ? { ...x, metadata: { ...(x.metadata ?? {}), callArity: 1 } } : x)) }),
+    transform: r => ({ ...r, relationships: (r.relationships ?? []).map(x => (x.type === "calls" && x.source === "EPipe.run/1" && x.target === "EPipe.f/2" ? { ...x, metadata: { ...(x.metadata ?? {}), callArity: 1 } } : x)) }),
   },
   {
     id: "elixir/module-literal-target",
@@ -4211,7 +4211,7 @@ export const MUTANTS: Mutant[] = [
     language: "elixir",
     defectClass: "relationship-loss",
     description: "ELX-ADV X13: arity outside the dedupe key — `{f(1), f(2, 3)}` collapses to one edge, losing f/2 (the name+arity contract says both survive)",
-    transform: r => ({ ...r, relationships: (r.relationships ?? []).filter(x => !(x.type === "calls" && x.source === "ES.run/0" && x.target === "f" && x.metadata?.callArity === 2)) }),
+    transform: r => ({ ...r, relationships: (r.relationships ?? []).filter(x => !(x.type === "calls" && x.source === "ES.run/0" && x.target === "ES.f/2" && x.metadata?.callArity === 2)) }),
   },
   {
     id: "elixir/proto-complexity-inflated",
@@ -4332,7 +4332,7 @@ export const MUTANTS: Mutant[] = [
     language: "elixir",
     defectClass: "relationship-loss",
     description: "ELXD1: drops calls to the locally declared delegate after incorrect declaration-set resolution",
-    transform: r => ({ ...r, relationships: (r.relationships ?? []).filter(x => !(String(x.type) === "calls" && x.target === "local_name")) }),
+    transform: r => ({ ...r, relationships: (r.relationships ?? []).filter(x => !(String(x.type) === "calls" && (x.target === "local_name" || x.target === "DelegateIdentity.local_name/1"))) }),
   },
   {
     id: "elixir/delegate-remote-head-merge",
@@ -4430,14 +4430,14 @@ export const MUTANTS: Mutant[] = [
     language: "elixir",
     defectClass: "relationship-loss",
     description: "ELXD17: :only-imported calls lose their module qualification (last-wins order included)",
-    transform: r => ({ ...r, relationships: (r.relationships ?? []).filter(x => !(String(x.type) === "calls" && (x.target === "Enum.map" || x.target === "Beta.go"))) }),
+    transform: r => ({ ...r, relationships: (r.relationships ?? []).filter(x => !(String(x.type) === "calls" && (String(x.target).startsWith("Enum.map") || String(x.target).startsWith("Beta.go")))) }),
   },
   {
     id: "elixir/drop-remote-ref-calls",
     language: "elixir",
     defectClass: "relationship-loss",
     description: "ELXD18: bare remote references (&Mod.fun/2, Mod.fun) disappear while member access stays silent",
-    transform: r => ({ ...r, relationships: (r.relationships ?? []).filter(x => !(String(x.type) === "calls" && (x.target === "Enum.map" || x.target === "Enum.reverse"))) }),
+    transform: r => ({ ...r, relationships: (r.relationships ?? []).filter(x => !(String(x.type) === "calls" && (String(x.target).startsWith("Enum.map") || String(x.target).startsWith("Enum.reverse")))) }),
   },
   {
     id: "elixir/emit-member-access-call",
@@ -10022,6 +10022,33 @@ export const MUTANTS: Mutant[] = [
     transform: r => ({ ...r, exports: [...(r.exports ?? []), { name: "greet", isDefault: false }] }),
   },
   {
+    id: "groovy/type-parameter-symbol-dropped",
+    language: "groovy",
+    defectClass: "payload-corruption",
+    description: "THE PRE-FIX SHAPE, which is also this lane's actual state before the fix: NO type-parameter symbol published at all (`grep -c isTypeParameter` was 0). Every `references`/`calls` edge naming T/E/K/V then points at a declaration the store does not hold — references 91,012 unresolved, calls 105,148. Caught by groovy/type-parameters, whose expectSymbols name T under Box, T under Bounded, K and V under Pair, and T under the generic method `identity`. Simulated faithfully from the output alone: the symbols are removed, which is exactly what the analyzer emitted before this round.",
+    transform: r => ({ ...r, symbols: (r.symbols ?? []).filter((s: any) => !s.metadata?.isTypeParameter) }),
+  },
+  {
+    id: "groovy/type-parameter-bound-as-variable",
+    language: "groovy",
+    defectClass: "false-positive",
+    description: "SWIFT'S TRAP, ON GROOVY: publish the BOUND as if it were the parameter — `class Box<T extends Comparable>` would emit a type-parameter symbol named `Comparable`. Swift hit exactly this because `childForFieldName(\"name\")` answered the bound with the field truthy, so a fallback behind `if (!nameNode)` never ran. Groovy's probe shows the bound is child[1] (`type_bound`) and the variable child[0], so reading child[0] structurally excludes it — this mutant simulates the refactor that stops doing so. Caught by groovy/type-parameters' forbidSymbols on `Comparable`; the positive rows still pass, which is why the fixture needs both halves.",
+    transform: r => ({ ...r, symbols: (r.symbols ?? []).flatMap((s: any) => {
+      if (!s.metadata?.isTypeParameter) return [s]
+      const bound = s.metadata.bound
+      if (!bound) return [s]
+      // The pre-fix/incorrect shape: the bound is published INSTEAD of nothing, aliased to the owner.
+      return [{ ...s, name: bound, metadata: { ...(s.metadata), bound: undefined } }]
+    }) }),
+  },
+  {
+    id: "groovy/type-parameter-wildcard-fabricated",
+    language: "groovy",
+    defectClass: "false-positive",
+    description: "THE WILDCARD SINK: publish `?` as a type-parameter symbol. Scala removed 230 fabricated rows of exactly this shape. On this grammar a wildcard lives in `type_arguments` and can never reach the `type_parameter` path, so the structural exclusion is what prevents it — this mutant simulates a refactor that starts reading type ARGUMENTS as parameters. Caught by groovy/type-parameters' forbidSymbols on `?`.",
+    transform: r => ({ ...r, symbols: [...(r.symbols ?? []), { name: "?", kind: "type", metadata: { isTypeParameter: true, declaredOn: "type_arguments" } }] }),
+  },
+  {
     id: "groovy/refs-claim-dropped",
     language: "groovy",
     defectClass: "payload-corruption",
@@ -14496,7 +14523,7 @@ export const MUTANTS: Mutant[] = [
     language: "elixir",
     defectClass: "relationship-loss",
     description: "EX2 regression: a function-scoped `import only:` becomes unresolvable again — the in-def Enum.map call is dropped (ex2-import-scope pins ImpFun.run -> Enum.map)",
-    transform: r => ({ ...r, relationships: (r.relationships ?? []).filter((x: any) => !(String(x.type ?? x.relationshipType) === "calls" && x.source === "ImpFun.run/0" && x.target === "Enum.map")) }),
+    transform: r => ({ ...r, relationships: (r.relationships ?? []).filter((x: any) => !(String(x.type ?? x.relationshipType) === "calls" && x.source === "ImpFun.run/0" && String(x.target).startsWith("Enum.map"))) }),
   },
   {
     id: "elixir/capture-dropped",
@@ -14718,6 +14745,35 @@ export const MUTANTS: Mutant[] = [
         delete m.forType
         return { ...s, metadata: m }
       }),
+    }),
+  },
+  {
+    id: "elixir/package-scope-claim-dropped",
+    language: "elixir",
+    defectClass: "payload-loss",
+    description: "E12: the `packageScope` citation is stripped, so a name the PROJECT's own mix.exs declares falls back to unresolved — the pre-E12 state on 271 rows. Pinned by package-scope-dep.",
+    transform: r => ({
+      ...r,
+      relationships: (r.relationships ?? []).map((x: any) => {
+        if (!x.metadata || !("packageScope" in x.metadata)) return x
+        const m = { ...x.metadata }
+        delete m.packageScope
+        return { ...x, metadata: m }
+      }),
+    }),
+  },
+  {
+    id: "elixir/local-call-owner-unqualified",
+    language: "elixir",
+    defectClass: "identity-corruption",
+    description: "E13: a locally resolved call goes back to its BARE spelling, handing the gate a target any module in the project could answer (1,750 ambiguous call rows before E13). Pinned by same-line-arity and pipe-arity.",
+    transform: r => ({
+      ...r,
+      relationships: (r.relationships ?? []).map((x: any) =>
+        x.type === "calls" && x.metadata?.ownerEvidence === "lexical-self" && typeof x.target === "string" && x.target.includes(".")
+          ? { ...x, target: x.target.slice(x.target.lastIndexOf(".") + 1) }
+          : x,
+      ),
     }),
   },
   {

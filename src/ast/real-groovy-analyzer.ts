@@ -1154,6 +1154,10 @@ export class RealGroovyAnalyzer implements ASTEngine.LanguageAnalyzer {
       symbols.push(sym)
       symbolMap.set(fqn, sym)
       symbolMap.set(name, sym)
+      // TYPE PARAMETERS ARE DECLARATIONS (`class Box<T>` declares `T`). Published as bare-name symbols
+      // so a `references`/`calls` edge naming `T` lands on a declaration the store holds. Additive:
+      // nothing about `sym` or any edge changes.
+      for (const tps of this.collectTypeParameterSymbols(node, name, kind, type)) symbols.push(tps)
 
       if (type === "record_declaration") {
             // Record components are constructor-backed properties (Groovy 4
@@ -1492,6 +1496,21 @@ export class RealGroovyAnalyzer implements ASTEngine.LanguageAnalyzer {
       }
       symbols.push(sym)
       symbolMap.set(fqn, sym)
+          // ── PATH 2: GENERIC METHODS (`<T> T id(T x)`) ────────────────────────────────────────────
+          //
+          // A type-parameter VARIABLE can be declared by a METHOD with no type container at all, so
+          // this path exists and is wired separately from the class-like one — it is the path swift's
+          // fixture caught late, and it is the one whose absence leaves a same-named edge pointing at a
+          // declaration the store does not hold.
+          //
+          // ★ PROBED (script/m14/tmp/groovy-tp-method2.mts), and the probe changed the shape of this
+          // fix: `def <T> T id(T x)` MIS-PARSES on the pinned wasm — the `def` before the parameter
+          // list makes the whole thing a `field_declaration` (0 ERROR nodes, so nothing looks wrong),
+          // and no `type_parameters` is emitted at all. The spelling that parses is `<T> T id(T x)`
+          // → `method_declaration type_parameters: (type_parameters (type_parameter ...))`. So this
+          // reads the node the grammar actually produces and claims nothing about the `def` form; the
+          // misparse is recorded here rather than silently producing a field symbol instead.
+      for (const tps of this.collectTypeParameterSymbols(node, memberName, ASTEngine.SymbolKind.Method, type)) symbols.push(tps)
           // Raw `Owner.method(signature)` key so the override BFS (which walks
           // raw parent names) can match in-file declarations.
       const rawKey = ownerName ? `${ownerName}.${memberName}${signature}` : `${memberName}${signature}`
@@ -3376,6 +3395,91 @@ export class RealGroovyAnalyzer implements ASTEngine.LanguageAnalyzer {
    * Generic type-parameter extraction from type_parameters nodes.
    * Previously groovy symbols carried NO generic information (#383 fix).
    */
+  /**
+   * PUBLISH TYPE PARAMETERS AS SYMBOLS — bare name, `kind: Type`, `metadata.isTypeParameter`.
+   *
+   * ★ WHY THIS EXISTS, measured rather than argued. This lane published NO type-parameter symbol
+   * (`grep -c isTypeParameter` = 0) while its `genericParameters` reader collected them as TEXT only.
+   * So every `references`/`calls` edge naming `T`/`E`/`K`/`V` pointed at a declaration the store does
+   * not hold: `references` 91,012 unresolved and `calls` 105,148. Scala moved 3,963 of 4,019 (98.6%)
+   * with the same fix; java's precedent is `real-java-analyzer.ts:6916`. This is PURELY ADDITIVE — a
+   * symbol published that was not published before, no target spelling changed, nothing displaced.
+   *
+   * ★ PROBED AGAINST THE PINNED WASM RATHER THAN COPIED (script/m14/tmp/groovy-tp-shape2.mts). Swift's
+   * trap was `childForFieldName("name")` answering the BOUND (`Equatable`) instead of the variable,
+   * with the field truthy so a fallback behind `if (!nameNode)` never ran. **Groovy does not have that
+   * shape**, and the probe says why:
+   *
+   *     type_parameter "T"                        → child[0] type_identifier "T"
+   *     type_parameter "T extends Comparable"     → child[0] type_identifier "T"
+   *                                                 child[1] type_bound "extends Comparable"
+   *
+   * i.e. the bound is a CHILD (`type_bound`) and the VARIABLE is always child[0], and
+   * `childForFieldName("name")` returns null. Reading child[0] structurally is therefore what keeps the
+   * bound out — there is no fallback to get wrong.
+   *
+   * ★ THE WILDCARD SINK, PROBED AND STRUCTURALLY EXCLUDED. Scala removed 230 fabricated rows whose
+   * target was a literal wildcard placeholder. On this grammar a wildcard lives in `type_arguments`
+   * and NEVER in `type_parameters` (probed: `List<? extends Foo>` puts `wildcard` under
+   * `type_arguments`; `class Holder<? extends Foo>` produces no `type_parameters` at all). Because this
+   * function reads ONLY `type_parameter` children, `?` can never become a symbol. That is the reason
+   * this is a structural exclusion rather than a text test on `"?"`.
+   *
+   * ★ AN ERROR-RECOVERY CASE IS REFUSED TOO: `class Box<T extends>` yields `type_parameter "T extends"`
+   * with child[0] `type_identifier "T"` — still the variable, so the name is right and only the bound
+   * text is degraded; the symbol is published with no `bound` rather than with garbage.
+   */
+  private collectTypeParameterSymbols(
+    node: Node,
+    ownerName: string,
+    ownerKind: ASTEngine.SymbolKind,
+    declaredOn: string,
+  ): ASTEngine.UniversalSymbol[] {
+    const tpNodes = node.namedChildren.filter((c: any) => c.type === "type_parameters")
+    if (tpNodes.length === 0) return []
+    const out: ASTEngine.UniversalSymbol[] = []
+    for (const tpNode of tpNodes) {
+      for (let i = 0; i < tpNode.namedChildCount; i++) {
+        const tp = tpNode.namedChild(i)
+        // ONLY `type_parameter`. `type_bound` and `wildcard` can never reach here.
+        if (!tp || tp.type !== "type_parameter") continue
+        // THE VARIABLE IS CHILD[0] — probed, and the bound is a `type_bound` SIBLING at child[1].
+        let nameNode: Node | null = null
+        for (let j = 0; j < tp.namedChildCount; j++) {
+          const c = tp.namedChild(j)
+          if (!c) continue
+          if (c.type === "type_identifier" || c.type === "identifier") { nameNode = c; break }
+        }
+        if (!nameNode) continue
+        const tpName = nameNode.text.trim()
+        // A bare name only (never `Box.T`), and never a wildcard placeholder.
+        if (tpName.length === 0 || tpName === "?" || tpName.includes(".")) continue
+        // The BOUND, carried for readers that want it — a `type_bound` child, whose text starts with
+        // `extends`. Degraded recovery (`T extends` with no bound type) yields `"extends"` alone, which
+        // is not a bound, so it is dropped rather than published as one.
+        const bound = tp.namedChildren.find((c: any) => c && c.type === "type_bound")
+        const boundText = bound ? String(bound.text).replace(/^extends\s*/, "").trim() : ""
+        out.push({
+          name: tpName,
+          kind: ASTEngine.SymbolKind.Type,
+          // THE VARIABLE'S OWN LINE (M59 #825's rule), so the symbol and the `contains` edge that names
+          // it cannot disagree about position.
+          range: this.nodeToRange(nameNode),
+          ownerName,
+          ownerKind,
+          metadata: {
+            nodeType: "type_parameter",
+            isTypeParameter: true,
+            declaredOn,
+            declarationOrder: i,
+            ...(boundText.length > 0 ? { bound: boundText } : {}),
+          },
+        })
+      }
+    }
+    return out
+  }
+
   private extractGroovyTypeParameters(node: Node): string[] {
     const tpNode = node.namedChildren.find((c: any) => c.type === "type_parameters")
     if (!tpNode) return []
