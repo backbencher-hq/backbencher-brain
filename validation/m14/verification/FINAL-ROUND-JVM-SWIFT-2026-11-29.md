@@ -549,3 +549,62 @@ re-run its FULL mutant suite** — not just the new mutant — and rekey any sur
   widening to BARE platform words is **refused** — a bare target cannot be distinguished from a project
   declaration by spelling, and the hiding risk makes an external claim worse than an honest unresolved
   row.
+
+---
+
+## 11. THE OWNER CHANNEL IS NET-NEGATIVE FOR SWIFT — a negative result, verified, and it is a PRODUCTION defect
+
+Swift measured the receiver channel on a whole repository (554 of 554 swift-nio files, no stride) and
+the answer is negative. I asked for this measurement after correcting a 45-file run that could not
+support its conclusion; the corrected run is what produced the finding.
+
+| | count |
+| --- | --- |
+| rows carrying `metadata.owner` | 6,905 |
+| resolved by the owner channel | **0** |
+| declined | 6,905 (`noMember` 3,406 · `ownerAbsent` 3,288 · `ownerAmbiguous` 211) |
+| **name-resolved rows the channel makes UNRESOLVED** | **1,583** |
+
+So the channel is **−1,583 with no compensating gain**, and the 40,207 ambiguous rows it was meant to
+attack are not reduced by one. Shipping it as a win would be exactly the unmeasured claim this round
+exists to remove.
+
+### 11.1 The causes are in PRODUCTION, not only in the model
+
+The gate's `OWNER_CLASS_LIKE` (`script/m14/owner-channel.ts:57`) is `{class, interface, trait, enum}`.
+Swift publishes **struct, actor and extension** as symbol kinds (`real-swift-analyzer.ts:114-119`), and
+measured over a 45-file production-parser sample of another repo, **173 of 210 type declarations
+(82.4%) were kinds the channel cannot see** (extension 124 · struct 49 · class 20 · enum 15 ·
+interface 2).
+
+**I verified this is production's own list, not an artefact of the model:** `src/ast/member-owner-
+resolution.ts:69` declares `const CLASS_LIKE = ["class", "interface", "trait", "enum"] as const`, and
+`:263-273` selects owner candidates with `symbol_type IN (…)` over exactly that set. So for Swift the
+production owner pass cannot see 82% of the types that own members, and the model is faithful to it.
+
+**Blast radius, measured, not assumed:** twelve analyzers publish `struct`/`actor`/`extension` kinds
+(c, cpp, csharp, dart, elixir, erlang, fsharp, go, nim, objective-c, rust, solidity) plus swift and
+kotlin. Any of those languages whose owners are typically structs is exposed the same way.
+
+### 11.2 RULING — reported, not fixed, and why that is the right call
+
+Swift declined to widen the shared set and brought me the evidence instead. **That was correct, and I
+am not widening it in this round either.** `FILTER_KINDS`' own comment records the reason the list must
+not drift casually: it is *"MIRRORED from `validation/m14/fixtures/php/reason-census.mts`'s
+`FILTER_KINDS` rather than re-derived, because that table is what the 24,223 + 2,756 were priced with:
+a pass whose filter differed from the price would move a DIFFERENT number than the one the lane
+published, and the difference would look like a measurement."* Adding three strings to a set that php,
+dart, python and the TS lanes also read would silently re-price every one of their published numbers.
+
+⇒ This is a **fleet decision with a fleet re-measure attached**, filed here with its falsifier
+(`script/m14/tmp/swift-owner-probe.ts --repo=swift-nio`, which runs the same data through the model
+twice — as shipped, and with `{struct, actor, extension}` added — and prints both reason breakdowns).
+It is deliberately NOT done inside a four-language final round.
+
+### 11.3 What this cost, and what it bought
+
+Cost: one lane's receiver-typing work is recorded fact with a net-negative consumer for now.
+Bought: a production defect that was invisible from inside any single lane — the gate said `declined`
+and the analyzer was right, and only a whole-population measurement with the reason breakdown showed
+that the *shared* rule cannot see the language's dominant owner form. **A lane that had "fixed" its
+own analyzer to make this number move would have hidden the real defect.**
