@@ -3407,9 +3407,44 @@ const declaredReturnType = (node: Node | null, declarator: Node | null): string 
       // `this->m()` — the receiver is the enclosing class object by the grammar itself. `this` is
       // its own node type in this grammar; `(*this).m()`/`this.m` are NOT this shape (a parenthesized
       // or member-access receiver is opaque here) and fall through to "".
+      // A QUALIFIED CALLEE STATES ITS OWNER. `Widget::shapeStatic()` names the class in the source, so
+      // the owner is a SYNTACTIC FACT, not an inference — the index was required only because the
+      // index arm also checks the member table. Emitted under `ownerFromSpelling`, and the post-pass
+      // attaches it only when THIS FILE declares the owner with that member (the same guard the
+      // implicit-this arm uses), so no claim can dangle outside the file.
+      if (callee.type === "qualified_identifier") {
+        const txt = String(callee.text ?? "")
+        const parts = txt.split("::").filter((x) => x.length > 0)
+        if (parts.length >= 2) {
+          const owner = parts[parts.length - 2].replace(/<.*$/, "").trim()
+          if (isIdentifierShapeWithDollar(owner)) return owner
+        }
+      }
       if (callee.type === "field_expression") {
         const obj = callee.childForFieldName?.("argument") ?? callee.namedChild(0)
         if (obj && String(obj.type) === "this" && enclosingFunctionScope() !== null) return enclosingClassForOwner()
+        // THE THIRD INDEX-FREE RECEIVER SHAPE (deep review F9): a receiver whose TYPE IS WRITTEN IN
+        // THIS FILE — `Interval other; … other.end()` or `DartScope *scope; scope->decls()`. The
+        // written type is read from the enclosing function's own declarations (no index, no control
+        // flow, no inference), and the post-pass still verifies that THIS FILE declares a class-like
+        // `owner` with the callable member before attaching anything — so a receiver whose type lives
+        // in another file is not claimed here (that is the index arm's job), and a name that happens
+        // to match a type but was declared `auto` is refused by construction ('' type text).
+        //
+        // MEASURED CEILING of this arm on a 222-file draw: 174 rows of 21,341 calls (0.8%), because
+        // only 209 of 9,288 receiver-shaped calls name a type the SAME FILE declares. It is small and
+        // it is certain; the large class is cross-file and belongs to the index.
+        if (obj && String(obj.type) === "identifier") {
+          const written = writtenTypeOfReceiver(String(obj.text ?? "").trim())
+          if (written !== "") {
+            const holder = typeLeafOf(written)
+            if (holder !== "" && OWNER_WRAPPER_TYPES.has(holder)) {
+              const pointee = templatePointeeOf(written)
+              if (pointee !== "") return pointee
+            }
+            if (holder !== "") return holder
+          }
+        }
       }
       return ""
     }

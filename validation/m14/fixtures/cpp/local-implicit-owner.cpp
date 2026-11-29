@@ -21,8 +21,8 @@
 //   * `helper()` inside a member body — a name the class does NOT declare;
 //   * `shared()` from `freeCaller` — a name that IS a Widget member, called with no
 //     enclosing class, so there is no anchor;
-//   * `w.shapeUnknown()` — a receiver whose type the index-free analyzer cannot
-//     know (the typed-local shape is the INDEX arm's job);
+//   * `w2.shapeUnknown()` with `w2` declared `auto` — a DEDUCED type, no written type
+//     to read (this slot held `Widget& w` until the deep review; see the review page).
 //   * a LOCAL lambda named `shapeBare` shadows the member inside `withShadow()` —
 //     block scope hides class scope, so the call names the lambda;
 //   * a block-scope `using std::swap;` in `withUsing()` introduces `swap` and HIDES
@@ -80,7 +80,7 @@ void Widget::withUsing() {
 }
 
 void takeRef(Widget& w) {
-    w.shapeUnknown();       // receiver type unknown to the index-free analyzer
+    w.shapeUnknown();       // POSITIVE: the receiver's WRITTEN type is Widget.
 }
 
 void shared() { }
@@ -106,3 +106,8 @@ public:
     void other() const { }
 };
 }  // namespace beta
+
+void takeDeduced() {
+    auto w2 = makeWidget();
+    w2.shapeUnknown();      // NEGATIVE: `auto` is a deduced type, so nothing is written to read.
+}
