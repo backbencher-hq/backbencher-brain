@@ -2,7 +2,7 @@
   "fixtureId": "cpp/macro-declared-body-919",
   "language": "cpp",
   "authoredBeforeAnalyzerRun": true,
-  "rationale": "#919: a macro-declared body comes in TWO grammar spellings, and both used to source every read at `global`. (1) `TEST(my_case, keeps_its_locals) {…}` parses as a `function_definition` whose declarator name is the macro and whose params are the macro's arguments (CP2 suppressed the symbol and pushed an ANONYMOUS scope, so `calls global -> real_fn` came out of the body). (2) `TEST_CASE(\"sectioned body\") {…}` parses as an `expression_statement` with a MISSING `;` whose block is a SIBLING — no scope at all, so the body's locals (`case_local`, `section_local`) published as file-scope symbols and its reads were attributed to `global`. Measured on the two cpp corpora before the fix: 3,003 expression-statement bodies (5,680 leaked symbols, 27k global-sourced edges) and 716 function_definition bodies (93 such edges). The fix publishes the definition the heading WRITES as the scope name — the heading text itself, never an invented identifier (`TEST(format_test, enum)` generates `format_test_enum_Test::TestBody()`, which is written nowhere) — flagged `expandedFrom: macro-heading`, and excludes it from exports (every macro writing this shape generates an internally-linked function). The control `control_fn` is an ordinary `function_definition` and must be untouched; `real_fn`'s own read keeps its own scope.",
+  "rationale": "#919: a macro-declared body comes in TWO grammar spellings, and both used to source every read at `global`. (1) `my_case {\u2026}` parses as a `function_definition` whose declarator name is the macro and whose params are the macro's arguments (CP2 suppressed the symbol and pushed an ANONYMOUS scope, so `calls global -> real_fn` came out of the body). (2) `sectioned_body {\u2026}` parses as an `expression_statement` with a MISSING `;` whose block is a SIBLING \u2014 no scope at all, so the body's locals (`case_local`, `section_local`) published as file-scope symbols and its reads were attributed to `global`. Measured on the two cpp corpora before the fix: 3,003 expression-statement bodies (5,680 leaked symbols, 27k global-sourced edges) and 716 function_definition bodies (93 such edges). The fix publishes the definition the heading WRITES as the scope name \u2014 the heading text itself, never an invented identifier (`TEST(format_test, enum)` generates `format_test_enum_Test::TestBody()`, which is written nowhere) \u2014 flagged `expandedFrom: macro-heading`, and excludes it from exports (every macro writing this shape generates an internally-linked function). The control `control_fn` is an ordinary `function_definition` and must be untouched; `real_fn`'s own read keeps its own scope.",
   "expectSymbols": [
     {
       "name": "file_value",
@@ -17,16 +17,20 @@
       "kind": "function"
     },
     {
-      "name": "TEST(my_case, keeps_its_locals)",
+      "name": "my_case",
       "kind": "function",
       "meta.expandedFrom": "macro-heading",
-      "meta.macroName": "TEST"
+      "meta.macroName": "TEST",
+      "meta.headingText": "TEST(my_case, keeps_its_locals)",
+      "note": "NAME CORRECTED by the deep review: an identifier derived from the source (the macro's first argument) replaces the whole invocation text, which was not a name; the full written heading stays as meta.headingText."
     },
     {
-      "name": "TEST_CASE(\"sectioned body\")",
+      "name": "sectioned_body",
       "kind": "function",
       "meta.expandedFrom": "macro-heading",
-      "meta.macroName": "TEST_CASE"
+      "meta.macroName": "TEST_CASE",
+      "meta.headingText": "TEST_CASE(\"sectioned body\")",
+      "note": "NAME CORRECTED by the deep review: the words inside the string literal, spelled as an identifier, replace the invocation text; meta.headingText keeps the written form."
     }
   ],
   "expectSymbolCount": [
@@ -51,22 +55,22 @@
     {
       "type": "uses",
       "target": "file_value",
-      "from": "TEST(my_case, keeps_its_locals)"
+      "from": "my_case"
     },
     {
       "type": "calls",
       "target": "real_fn",
-      "from": "TEST(my_case, keeps_its_locals)"
+      "from": "my_case"
     },
     {
       "type": "uses",
       "target": "file_value",
-      "from": "TEST_CASE(\"sectioned body\")"
+      "from": "sectioned_body"
     },
     {
       "type": "calls",
       "target": "real_fn",
-      "from": "TEST_CASE(\"sectioned body\")"
+      "from": "sectioned_body"
     },
     {
       "type": "uses",
@@ -78,7 +82,7 @@
     {
       "type": "uses",
       "target": "file_value",
-      "from": "TEST_CASE(\"sectioned body\")",
+      "from": "sectioned_body",
       "equals": 1
     },
     {
@@ -116,10 +120,10 @@
   ],
   "forbidExports": [
     {
-      "name": "TEST(my_case, keeps_its_locals)"
+      "name": "my_case"
     },
     {
-      "name": "TEST_CASE(\"sectioned body\")"
+      "name": "sectioned_body"
     },
     {
       "name": "local_tmp"

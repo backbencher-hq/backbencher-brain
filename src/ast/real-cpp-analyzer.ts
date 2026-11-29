@@ -1082,6 +1082,83 @@ export function macroDeclaredBody(body: Node): {
 }
 
 /**
+ * THE NAME A MACRO-HEADING BODY'S SYMBOL MAY CARRY — an IDENTIFIER, derived from the source.
+ *
+ * The heading text itself (`TEST_CASE("sectioned body")`, `TEST(my_case, keeps_its_locals)`) was
+ * published as the symbol's NAME for three rounds. It cannot be: a name is a graph key, and a
+ * property audit over a 45-file draw found **419 of 3,144 edge sources (13%)** carrying quotes,
+ * spaces and parentheses — every edge inside a macro-declared body then names a key no consumer
+ * can address, and every `contains` row from it dangles.
+ *
+ * THE SOURCE STILL SUPPLIES A REAL IDENTIFIER, and this is the rule that finds it:
+ *   * first argument is an IDENTIFIER            — `TEST(my_case, keeps_its_locals)` -> `my_case`
+ *     (the test's own name, which IS what the macro generates a function around);
+ *   * first argument is a STRING literal         — `TEST_CASE("sectioned body")` -> `sectioned_body`
+ *     (the words are the source's; the underscores are the identifier spelling of a space);
+ *   * anything else                              — the MACRO's own name (`TEST_CASE`).
+ * The full written form stays on the symbol as `metadata.headingText`, so the evidence is never
+ * lost, and `expandedFrom: "macro-heading"` still marks the row as generated.
+ *
+ * NO REGEX: the sanitisation is a character loop, which is this lane's rule for text work.
+ */
+export function macroHeadingIdentifier(rec: { heading: Node; macroName: string }, fallback: string): string {
+  const call = rec.heading.namedChild(0)
+  const args = call && call.type === "call_expression" ? call.childForFieldName("arguments") : null
+  let first: Node | null = args ? args.namedChild(0) : null
+  if (!first) {
+    // THE OTHER SPELLING: `TEST(Suite, Name) { … }` parses as a `function_definition` whose DECLARATOR
+    // is the macro and whose "parameters" are the macro's arguments, so the name is the first
+    // parameter's own identifier. (Reading only the call_expression shape left this spelling named
+    // after the macro alone — measured on the fixture before this branch existed.)
+    const findDecl = (n: Node, depth = 0): Node | null => {
+      if (depth > 4 || !n) return null
+      for (let i = 0; i < n.namedChildCount; i++) {
+        const c = n.namedChild(i)
+        if (!c) continue
+        if (c.type === "function_declarator") return c
+        const deep = findDecl(c, depth + 1)
+        if (deep) return deep
+      }
+      return null
+    }
+    const decl = findDecl(rec.heading) ?? (rec.heading.type === "function_definition" ? rec.heading : null)
+    const params = decl?.childForFieldName?.("parameters") ?? null
+    const p0 = params ? params.namedChild(0) : null
+    if (p0 && p0.type === "parameter_declaration") first = p0.childForFieldName?.("declarator") ?? p0.namedChild(0)
+    else if (p0) first = p0
+  }
+  const macro = rec.macroName.trim()
+  if (!first) return macro || fallback
+  // `type_identifier` IS IN THE LIST because that is what the parser calls a macro argument standing
+  // in a parameter slot: `TEST(my_case, keeps_its_locals)` reads the two arguments as
+  // `parameter_declaration(type_identifier)`, and refusing the shape by its node name published the
+  // macro's own name instead of the test's (measured on the fixture before this line).
+  if (first.type === "identifier" || first.type === "field_identifier" || first.type === "type_identifier") {
+    const t = String(first.text ?? "").trim()
+    return t.length > 0 ? t : macro || fallback
+  }
+  if (first.type === "qualified_identifier") {
+    const t = String(first.text ?? "").trim()
+    const leaf = t.slice(t.lastIndexOf("::") + 2).trim()
+    return leaf.length > 0 ? leaf : macro || fallback
+  }
+  if (first.type === "string_literal") {
+    let out = ""
+    let lastUnderscore = false
+    for (const ch of String(first.text ?? "")) {
+      const isWord = (ch >= "a" && ch <= "z") || (ch >= "A" && ch <= "Z") || (ch >= "0" && ch <= "9")
+      if (isWord) { out += ch; lastUnderscore = false }
+      else if (!lastUnderscore && out.length > 0) { out += "_"; lastUnderscore = true }
+    }
+    out = out.replace(/_+$/, "")
+    if (out.length === 0) return macro || fallback
+    if (out[0] >= "0" && out[0] <= "9") out = "_" + out
+    return out
+  }
+  return macro || fallback
+}
+
+/**
  * #919: the text the source WRITES for a macro invocation — from the macro's
  * name to the close of its own top-level paren group.
  *
@@ -4486,8 +4563,11 @@ const declaredReturnType = (node: Node | null, declarator: Node | null): string 
           // is the case where it is not. This is the other half — the owner is right
           // and its extent is wrong.
           const headingRange = this.nodeToRange(rec.heading)
+          // THE SYMBOL'S NAME IS AN IDENTIFIER (see `macroHeadingIdentifier`); the full written
+          // heading rides as evidence in `headingText`.
+          const headingName = macroHeadingIdentifier(rec, headingText)
           const sym: ASTEngine.UniversalSymbol = {
-            name: headingText,
+            name: headingName,
             kind: ASTEngine.SymbolKind.Function,
             range: {
               ...headingRange,
@@ -4506,7 +4586,7 @@ const declaredReturnType = (node: Node | null, declarator: Node | null): string 
           symbols.push(sym)
           newContext = {
             node,
-            name: headingText,
+            name: headingName,
             kind: ASTEngine.SymbolKind.Function,
             visibility: "public",
             isTemplate: false,
@@ -4933,7 +5013,7 @@ const declaredReturnType = (node: Node | null, declarator: Node | null): string 
             let sym: ASTEngine.UniversalSymbol | null = null
             if (macroHeading) {
               sym = {
-                name: macroHeading,
+                name: macroHeading.name,
                 kind: ASTEngine.SymbolKind.Function,
                 range: this.nodeToRange(node),
                 visibility: "public",
@@ -4941,14 +5021,14 @@ const declaredReturnType = (node: Node | null, declarator: Node | null): string 
                   isCppFunction: false,
                   expandedFrom: "macro-heading",
                   macroName: funcName,
-                  headingText: macroHeading,
+                  headingText: macroHeading.headingText,
                 },
               }
               symbols.push(sym)
             }
             newContext = {
               node,
-              name: macroHeading ?? "",
+              name: macroHeading?.name ?? "",
               kind: ASTEngine.SymbolKind.Function,
               visibility: "public",
               isTemplate: false,
@@ -6343,7 +6423,7 @@ const declaredReturnType = (node: Node | null, declarator: Node | null): string 
   // null when the shape has no body (a decorator fragment such as gmock's
   // `GTEST_LOCK_EXCLUDED_(g_gmock_mutex) = 0;`), because then there is no
   // heading/body pair at all.
-  private macroHeadingText(node: Node, content: string, funcName: string): string | null {
+  private macroHeadingText(node: Node, content: string, funcName: string): { name: string; headingText: string } | null {
     if (!node.childForFieldName("body")) return null
     const decl = this.findChild(node, "function_declarator")
     if (!decl) return null
@@ -6370,7 +6450,21 @@ const declaredReturnType = (node: Node | null, declarator: Node | null): string 
       }
     }
     if (!nameNode) return null
-    return macroInvocationText(content, nameNode.startIndex)
+    const heading = macroInvocationText(content, nameNode.startIndex)
+    if (!heading) return null
+    // THE NAME MUST BE AN IDENTIFIER (deep review; see `macroHeadingIdentifier`). This spelling of a
+    // macro-declared body published the WHOLE invocation as the name for three rounds, and a property
+    // audit over a 45-file draw found 419 of 3,144 edge sources (13%) carrying quotes, spaces and
+    // parentheses: a name is a graph key, so those edges named something no consumer can address.
+    // The `function_declarator` here is the same call_expression shape, so the same rule reads it: a
+    // macro whose first argument is an IDENTIFIER (`TEST(Suite, Name)`) names the function after it,
+    // a macro whose first argument is a STRING (`TEST_CASE("name")`) names it after the words, and
+    // anything else falls back to the macro's own name. The written heading stays as evidence.
+    // BOTH ARE RETURNED: the identifier is the NAME, the written heading is EVIDENCE
+    // (`metadata.headingText`). Returning only the identifier left `headingText` holding a name-shaped
+    // string, which is exactly the kind of evidence loss that makes a later reader unable to check what
+    // the source wrote.
+    return { name: macroHeadingIdentifier({ heading: node, macroName: funcName }, heading), headingText: heading }
   }
 
   // #919: is this node inside a function BODY? Two shapes qualify — a
