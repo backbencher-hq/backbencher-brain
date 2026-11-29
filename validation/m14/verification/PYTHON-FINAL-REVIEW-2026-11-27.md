@@ -390,6 +390,30 @@ The owner split is also the useful half for a consumer: 987 of these rows carry 
 therefore immune to a name-model mis-binding, and the 8,015 without one are exactly the class the
 store's name model has to arbitrate.
 
+### 3.14 The twelve lane instruments, smoke-run on this checkout
+
+A rule that survives a fixture and fails an application is not a rule; an instrument that cannot RUN is
+not an instrument. Each of this lane's twelve stand-alone instruments was executed on the current
+checkout:
+
+| instrument | result |
+|---|---|
+| `python-firing-check.mts` | **11/11 production relationship types fired** at NFILES=500 |
+| `python-construct-census.mts` | ran to completion over 11,330 files |
+| `python-ontology-census.ts` | ran; 203 distinct node types |
+| `python-ruled.ts` | ran (its table is superseded and says so) |
+| `python-star-axis.ts` | ran |
+| `verify-python-oracle-labels.ts` | **PASS — declared == observed, both directions, 400 files** |
+| `python-guess-accuracy.ts` | runs with `--limit 60 --workers 4` (it spawns one interpreter per file; the default is 1 worker and the whole population does not finish in 15 minutes) |
+| `python-heritage-probe.ts`, `python-heritage-source-spelling-probe.ts` | whole-population and slow by design (no `--limit`); both produce output, neither was run to completion here |
+| `python-declaration-gen.py` | runs, but **rewrites EVERY lane's declaration under `validation/m14/instruments/`** — the two files it touched outside this lane (clojure, swift) were reverted; that cross-lane write is a defect of the generator, recorded rather than fixed |
+| `preservation-audit.py` | **exits 2**: the checkout carries a corrupt agent ref (`refs/agents/cd2f75e3-…/checkpoints/turn/0` points at a missing object, so `git rev-list --objects --all` fails). Not this lane's state to delete |
+| `py-resolution-classify.ts` | **three defects, all fixed this round** — an outcome it did not know (`bindingVerified`, 13,046 rows), a NUL strip that corrupted exactly those targets (join misses 13,046 → 0), and a two-way partition where the gate's is three-way (`claim-reported-on-ambiguous`, 66,443 rows). All three controls now PASS |
+
+`bash script/m14/python-verify-all.sh` runs the fast half of everything above that is lane-owned and
+exits non-zero if any of it fails; the two slow instruments and the two cross-lane ones are named here
+rather than folded in.
+
 ## 4. The independent differential is clean on all eleven types
 
 `script/m14/oracles/python-truth-diff.ts` derives every label from the tree without importing the
