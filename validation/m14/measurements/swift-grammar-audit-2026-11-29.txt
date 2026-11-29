@@ -1,0 +1,53 @@
+swift GRAMMAR AUDIT — the unread nodes, each given a verdict (2026-11-29, boom round)
+=====================================================================================
+Population: validation/m14/measurements/swift-grammar-nodes.json (178 named grammar types,
+the SERVED wasm's own inventory), cross-checked against every `type === "..."` test in
+src/ast/real-swift-analyzer.ts.
+
+THE METHOD: a node type the grammar serves but the analyzer never tests is either (a) a
+DECLARATION we are dropping, or (b) an EXPRESSION that carries no edge. The distinction is
+the finding, so each of the 20 unread declaration/expression nodes is ruled below.
+
+── REAL DECLARATION-NODE GAPS: ZERO (both candidates measured to have no corpus instances)
+
+  operator_declaration       0 instances corpus-wide, AND the mechanism is already complete.
+  precedence_group_declaration   `^(infix |prefix |postfix )?operator ` matches ZERO lines
+                             across swift-nio/alamofire/duckdb/ghostty/flutter-packages, and
+                             `^precedencegroup ` matches ZERO. Swift's operator declarations
+                             are a PROTOCOL-CONFORMANCE form used by very large codebases;
+                             this corpus does not use it.
+
+  AND THE REASON IT DOES NOT MATTER is the better half of the finding: Swift's operator
+  IMPLEMENTATIONS are ordinary `static func` declarations, and this analyzer ALREADY
+  publishes them correctly. Measured on a probe (`.swtmp/op.swift`, through the pinned wasm):
+      301 `static func <operator>` sites across the five repos, and each one becomes a
+      `method` symbol with the right owner:
+          struct       name="V"           owner=-
+          method       name="operator +"  owner=V
+          method       name="operator ==" owner=V
+          method       name="operator -"  owner=V
+  THE `operator ` PREFIX IS THE FLEET'S CONVENTION, not a defect — dart's analyzer
+  (`real-dart-analyzer.ts:6467`) returns the identical `operator ${opTok.text}` spelling.
+  The grammar gives an operator function NO name node (probe: the FUNCTION's named children
+  are `parameter`/`parameter`/`user_type`/`function_body` — there is no identifier), which is
+  exactly why `operatorName` exists and why it must synthesise the prefix.
+  The recorded DEFECT this guards is different and is already fixed: named `custom_operator`
+  forms (`~=`, `!==`) used to fall through to the parameter comma and mint `operator ,` —
+  measured in the corpus on swift-corpus/…/ApplySite.swift. `operatorName` now accepts
+  `custom_operator` and nothing else named, and a `simple_identifier` returns null.
+
+── EXPRESSION NODES: 18, none of which can carry a declared endpoint
+     as_expression, check_expression, comparison_expression, constructor_expression,
+     equality_expression, infix_expression, interpolated_expression,
+     key_path_string_expression, multiplicative_expression, nil_coalescing_expression,
+     open_end_range_expression, open_start_range_expression, range_expression,
+     selector_expression, try_expression, tuple_expression, modify_specifier, _expression
+  Each is a site where a NAME IS READ, and name reads are already emitted by the walkers
+  (`handleBareUses`/`handleMemberUses`/`handleCall`) which test the leaf, not the wrapper.
+  A wrapper node needs no edge of its own: emitting one would duplicate the leaf's row.
+  RULED: no emission warranted, and no corpus construct is dropped by their absence.
+
+VERDICT: the grammar audit closes with ZERO unread DECLARATION nodes. The two nodes the
+audit flagged by name (`operator_declaration`, `precedence_group_declaration`) have no
+corpus instances, and the construct everyone means by "operator declaration" — a static
+func with an operator token — is published correctly today.
