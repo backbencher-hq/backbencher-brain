@@ -1,0 +1,50 @@
+{
+  "fixtureId": "python/class-body-comprehension-call",
+  "language": "python",
+  "authoredBeforeAnalyzerRun": false,
+  "rationale": "A call inside a COMPREHENSION in a class body runs while the class body is evaluated, so the class depends on it exactly as it depends on the outer call beside it. The shape is lifted from wagtail's images/forms.py (`format = forms.ChoiceField(choices=[... for f in get_image_formats()])`), where a 1,316-file accuracy run found it as the ONE disagreement in 121,712 edges \u2014 and the ORACLE was the wrong side, because its class-body walk returned on every comprehension (right about the comprehension's binders, which belong to its own scope, and wrong about its calls). The fixture exists so the corpus can catch that mirror if it ever goes stale again, which the fixture corpus alone could not do: it had no such shape.",
+  "expectRelationships": [
+    {
+      "type": "calls",
+      "source": "Holder",
+      "target": "helper",
+      "line_number": 17,
+      "note": "THE ROW THE ORACLE COULD NOT DERIVE. The comprehension's iterable `range(3)` and element `helper()` both evaluate at class-definition time, so the CLASS is the source. A walk that stops at the comprehension publishes nothing here and the differential reads the analyzer's row as unexplained \u2014 which is exactly what happened on wagtail before the oracle was fixed."
+    },
+    {
+      "type": "calls",
+      "source": "run",
+      "target": "helper",
+      "line_number": 20,
+      "note": "the control: the same call inside a METHOD is attributed to the method, not to the class \u2014 so the class-body rule is about where the statement sits, not about the callee."
+    },
+    {
+      "type": "contains",
+      "source": "Holder",
+      "target": "values",
+      "line_number": 17,
+      "note": "the class-body binding itself."
+    },
+    {
+      "type": "contains",
+      "source": "Holder",
+      "target": "run",
+      "line_number": 19,
+      "note": "and the method it also declares."
+    }
+  ],
+  "forbidRelationships": [
+    {
+      "type": "calls",
+      "source": "holder",
+      "target": "helper",
+      "note": "no lower-cased module-style source may carry the class-body call."
+    },
+    {
+      "type": "calls",
+      "source": "values",
+      "target": "helper",
+      "note": "the call is not a member of the BINDING `values`; it is what the binding's expression runs, and the class is the declaration that depends on it."
+    }
+  ]
+}

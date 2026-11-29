@@ -1,0 +1,51 @@
+{
+  "fixtureId": "python/call-type-positions-and-descriptors",
+  "language": "python",
+  "authoredBeforeAnalyzerRun": false,
+  "rationale": "Two shapes whose only purpose is to be derivable INDEPENDENTLY by the oracle, because a mutant that disabled each mirror SURVIVED the fixture corpus until these existed. (1) `cast(Payload, v)` and `TypeVar(\"T\", bound=Payload)` name a type as an ARGUMENT (PY-D44), so the annotation walk cannot see them. (2) `active_history = property(lambda self: 1)` in an ORDINARY class is a member: the descriptor exclusion belongs to ENUM classes, where `_EnumDict` routes a descriptor to the method surface, and applying it everywhere turned sqlalchemy's two correct `contains` edges into unexplained rows.",
+  "expectRelationships": [
+    {
+      "type": "references",
+      "source": "use_cast",
+      "target": "Payload",
+      "line_number": 24,
+      "meta.reasonCode": "cast-type",
+      "note": "PY-D44: the FIRST positional of `cast` is a type. The line is the ARGUMENT's, which is the same line as the call here because the call is written on one line."
+    },
+    {
+      "type": "references",
+      "source": "call_type_positions_and_descriptors",
+      "target": "Payload",
+      "line_number": 27,
+      "meta.reasonCode": "typevar-bound",
+      "note": "PY-D44: the `bound=` VALUE of a TypeVar. The source is the MODULE because the assignment is module-level."
+    },
+    {
+      "type": "contains",
+      "source": "Plain",
+      "target": "active_history",
+      "line_number": 20,
+      "note": "a descriptor in an ordinary class is still a member \u2014 the exclusion is enum-only, and this row is what catches the oracle applying it everywhere."
+    }
+  ],
+  "forbidRelationships": [
+    {
+      "type": "references",
+      "source": "use_cast",
+      "target": "cast",
+      "note": "the callee ITSELF is not a type reference; only its first argument is."
+    },
+    {
+      "type": "references",
+      "source": "call_type_positions_and_descriptors",
+      "target": "bound",
+      "note": "the keyword LABEL is not a type (the round-6 rule, re-pinned here for the TypeVar shape)."
+    },
+    {
+      "type": "contains",
+      "source": "Plain",
+      "target": "property",
+      "note": "the descriptor's own name is not a member of the class; `active_history` is."
+    }
+  ]
+}

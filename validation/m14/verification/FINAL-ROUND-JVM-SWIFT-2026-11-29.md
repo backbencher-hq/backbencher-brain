@@ -886,3 +886,83 @@ relationship channel is the one `graph-engine.ts:45` and `import-resolution.ts:4
 `SCALA-IMPLEMENTS-R3.md` is still cited in the lane's NOTES and was not repointed (the sign-off gate
 does not scan that file). Recorded rather than quietly ignored — **a dead citation is dead wherever it is
 written**, and a future reader of the notes will hit it.
+
+---
+
+## 17. THE SECOND WAVE — claims that hold, a feature that was correctly reverted, and two floors worth knowing
+
+Everything below is verified by the Lead: the gate output re-run, or the source read directly.
+
+### 17.1 groovy: the reserved-root claim holds exactly, and the shape of its safety is the reusable part
+
+```
+references  edges 3,310 (INVARIANT)  resolved 71 → 71  unresolved 3,231 → 3,160
+            extOK 0 → 71            extFAIL 0 → 0
+TOTAL       edges 18,936 → 18,936    resolved 3,952 → 3,952
+```
+The census predicted **71 rows**; the claim certified **71 rows**. Every other type byte-identical.
+
+**The safety argument is the sentence to reuse in any future external-claim review:** *a claim that can
+only replace an UNRESOLVED row with a verified external one has no direction in which it can displace a
+resolution.* Measured difference from the owner channel, which turned **1,583 of swift's resolved rows
+into unresolved** (`§11`). Resolved-unchanged-and-edges-invariant is what a safe claim looks like;
+resolved-up may be a win or may be a displacement, and the two are indistinguishable without an A/B.
+
+The claim is **root-by-root, not blanket**: `java`/`javax`/`jakarta` only. The census measured that
+**77.5% of the dotted half names roots this corpus declares** (`org` 706 · `grails` 256 · `spock` 154 ·
+`groovy` 89 · `graphql` 85 · `geb` 47), so a blanket claim would have certified **1,161 rows of the
+project's own code** as external. The exclusion list is evidence, not taste.
+
+### 17.2 swift: a feature built, measured NET-NEGATIVE, and reverted — the discipline worth naming
+
+Receiver typing moved **812 rows ambiguous → unresolved** and **lost 164 resolved rows**, on a clean
+same-analyzer / same-98-file A/B: `delta -164 resolved · -648 ambiguous · +812 unresolved`. The lane
+reverted it and kept the reasoning in a source comment so the next engineer does not rebuild the same
+losing feature.
+
+Almost nobody ships the revert. This is the second time swift measured its own work to a negative
+result and landed it honestly (`§11` was the first), and both times the negative was worth more than a
+manufactured gain would have been.
+
+### 17.3 kotlin: `calls` has NO analyzer-defect class — and the reason is the domain's shape
+
+41,131 residual `calls` rows, Exposed, 849 whole files, joined against a declared-name census:
+
+```
+B1. declared, AMBIGUOUS             32,748  79.6%
+A2. undeclared: Kotlin/JVM stdlib    4,456  10.8%
+A6. undeclared: external member      3,168   7.7%
+A4. undeclared: test framework         759   1.8%
+B2. declared, single decl, BIND FAILED   0   ← the class the round was aimed at DOES NOT EXIST
+```
+
+Classes sum exactly; no unclassified bucket. **The zero is the finding**: the analyzer-defect class does
+not exist on this corpus, so the receiver channel has nothing to fix here.
+
+And the best sentence in the census came from verifying the top targets by per-target dump rather than
+inferring from the aggregate: `assertEquals`/`selectAll` looked like ordinary name collisions until the
+lane checked and found they are **Exposed's own test helpers and query DSL** — so the ambiguity is the
+*domain shape* (every fluent call an extension on a common receiver), not a name-collision artifact. A
+receiver-type index cannot separate them, because on such a DSL the receiver usually carries no written
+type at all. I verified `assertEquals` myself: 4 declaration sites, all extension functions in
+Exposed's own `Assert.kt`.
+
+⇒ `calls` is a **measured floor** for kotlin, not an open defect. That is a complete answer.
+
+### 17.4 scala: `*` was 230 fabricated rows, fixed without moving a single resolution
+
+`*` is the **kind-projector placeholder** (`Kleisli[F, B, *]`) — the third spelling of the same wildcard
+as `?` and `_`. It parsed as a bare `type_identifier "*"`, so the existing wildcard guard never saw it.
+230 rows, and the project declares `*` **nowhere**.
+
+```
+references 18,002 → 17,772 edges   resolved UNCHANGED at 7,365
+```
+Edges down 230, resolution unmoved — the signature of a defect fix rather than a metric move. Scala said
+so explicitly instead of claiming a win.
+
+**The stale-comment lesson is general:** the old comment justified omitting `*` because *"193 `*` targets
+resolve, `def *` is declared in Char.scala"*. That was **true of the method and applied to the wrong
+position** — a method `*` arrives via `method_value` and never reaches that branch. A justification can
+be correct when written and silently stop applying to the branch it guards; that is a defect class worth
+looking for in any long-lived comment that explains an absence.
