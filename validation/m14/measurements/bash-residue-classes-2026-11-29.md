@@ -74,3 +74,59 @@ owns and can close** — `bashFileScopeOf` already exists and is unused.
   contradict each other.
 - **Class 14** (72): a gate-side `:`/path-shape question — reported to the lead, never worked around
   in the analyzer.
+
+---
+
+## CLASS 3 CLOSED — the file-scope identity fix (2026-11-29, later the same day)
+
+**What changed.** A top-level declaration's `scope` is the SCRIPT NAME, and `pool-worker.ts` derives
+`qualifiedName` from it — so two files called `git_push.sh` in one repository published the *same*
+identity for their top-level declarations, and the edge respelling targeted that shared key. The
+analyzer now sets `qualifiedName = <repo-relative path, sanitised>.<name>` on every non-module symbol
+whose scope is the script, and respells the edge to match. Owner/`contains` are untouched (BD2 still
+holds the module as owner), so this is purely the identity a TARGET can answer to.
+
+**BEFORE / AFTER, same probe, same rule, both dumps untruncated:**
+
+| class | before | after | delta |
+|---|---|---|---|
+| 3 `uses` same-file-declared + collides | 4,757 | **2,038** | **−2,719** |
+| 8 `exports` same-file-declared + collides | 269 | **44** | **−225** |
+| 9 `calls` same-file-declared + collides | 200 | **200** | 0 |
+| 21 `part_of` same-file-declared + collides | 6 | **6** | 0 |
+| 22 `overrides` same-file-declared + collides | 2 | **2** | 0 |
+| **class-3 family total** | **5,234** | **2,290** | **−2,944** |
+| 1 `calls` bare id nowhere in project | 27,254 | **27,254** | **0 — UNCHANGED, as required** |
+| 2 `uses` bare id nowhere in project | 7,935 | **7,935** | **0 — UNCHANGED, as required** |
+
+Classes 1 and 2 are byte-identical: the change moved nothing outside the class it targeted. Partition
+still EXACT (45,331 = 45,331). A new `uses|path-relative` row (5) appears, which is the same edges
+under a path-shaped owner after respelling — recorded rather than hidden.
+
+**FULL-POPULATION GATE, before → after** (`incoming-gate.ts bash sh,bash,zsh 0`):
+
+| | before | after |
+|---|---|---|
+| edges | 150,981 | 150,981 |
+| resolved | 102,711 | **105,650** |
+| ambiguous | 11,487 | **8,548** |
+| unresolved | 35,636 | **35,636** (unchanged) |
+| extOK / ext? / extFAIL | 1,057 / 90 / 0 | 1,057 / 90 / 0 |
+| **residual (clause 1)** | **47,123** | **44,184** |
+
+**−2,939 ambiguous, +2,939 resolved, zero unresolved movement, zero refutations.**
+
+**Gates after the change:** fixtures **36/36 PASS**, mutants **23/23 CAUGHT**, `tsc --noEmit` clean,
+differential MISSING 0 / unexplained 0 (hash `93dbe4539798b0ca`).
+
+**THE REMAINING 2,290 ARE NOT THE SAME CLASS**, and the measurement says so: the surviving owners are
+FUNCTION names (`main` 185, `retry` 95, `defines` 60, `start_consul` 60, `extract_metric` 67) and
+per-repo colliding function names, plus 3,467 rows whose owner is a function rather than a file. A
+function's identity is `<function>.<name>` for every file that defines a function of that name, so
+the collision is now between FILES THAT EACH DECLARE THE SAME FUNCTION NAME — a different question
+(same-file-multi / cross-file-only), already BD15's ruled territory, and NOT the basename defect this
+round closed. Named here so the next round cannot read 2,290 as "class 3 unfinished".
+
+**Fixtures respelled: 22 files, 63 target rows.** They pinned `<basename>.<name>` — the collision key
+itself — so a fixture that would pass on the old spelling is a fixture pinning the defect. The respell
+was mechanical (exact-prefix, JSON-validated before write) and the suite is 36/36 after it.

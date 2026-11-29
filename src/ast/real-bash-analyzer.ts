@@ -1110,6 +1110,29 @@ export class RealBashAnalyzer implements ASTEngine.LanguageAnalyzer {
     // identity is unchanged: a shell identifier never contains a dot.
     const fileScope = bashFileScopeOf(filePath)
     if (fileScope !== "") {
+      // ── THE IDENTITY THE FILE ALREADY KNOWS HOW TO MAKE UNIQUE ────────────────────────────────
+      // A top-level declaration's `scope` is the SCRIPT NAME, and `pool-worker.ts` derives its
+      // `qualifiedName` from that (`s.qualifiedName || s.metadata?.fqn || (s.scope ? `${s.scope}.
+      // ${s.name}` : s.name)`) — so two files called `git_push.sh` in one repository published the
+      // SAME identity for their top-level declarations. The edge respelling below then targeted that
+      // shared identity, and the collision was not the gate's to fix: the analyzer was publishing an
+      // identity it already knew how to make unique.
+      //
+      // MEASURED (whole ARM population, `probe-bash-residue-classes.mts` over the gate's own dump):
+      // 5,234 edges — `uses` 4,757, `exports` 269, `calls` 200, `part_of` 6, `overrides` 2 — sat in
+      // the class "same-file-declared-ALSO-COLLIDES". 765 distinct targets, dominated by repeated
+      // tooling basenames (`cc.sh`, `ld.sh`, `runme.sh`, `git_push.sh`).
+      //
+      // THE FIX RIDES `qualifiedName`, not `scope`/`ownerName`: the module is still the owner (BD2),
+      // so `contains`/`ownerName` are untouched and every fixture that pins an owner still passes.
+      // Only the identity a TARGET can answer to changes, and it changes to the one spelling the
+      // file's own path makes unique inside its project — the rule css-D15 uses, and the rule this
+      // lane's own `bashFileScopeOf` was written for.
+      for (const sym of symbols) {
+        if (sym.kind === ASTEngine.SymbolKind.Module) continue
+        if (String((sym as { scope?: string }).scope ?? "") !== scriptName) continue
+        sym.qualifiedName = `${fileScope}.${String(sym.name ?? "")}`
+      }
       const occurrences = new Map<string, number>()
       for (const sym of symbols) {
         const n = String(sym.name ?? "")
@@ -1155,7 +1178,11 @@ export class RealBashAnalyzer implements ASTEngine.LanguageAnalyzer {
         // worker's alias carries the FUNCTION as the owner (`kube::util::wait_for_url.times`) and my
         // file scope does not. The alias exists for every published symbol, so this reaches what the
         // store can bind, and a name the worker keeps no alias for cannot be reached at all.
-        const owner = r.owner.length > 0 ? r.owner : scriptName
+        // A TOP-LEVEL DECLARATION IS OWNED BY A FILE-SCOPED IDENTITY, not by the basename it shares
+        // with every other script of that name; a declaration inside a function is owned by the
+        // FUNCTION, whose own name is already unique inside the file. The two branches name exactly
+        // what the symbol above publishes, so the spelling and the key space cannot drift apart.
+        const owner = r.owner.length > 0 && r.owner !== scriptName ? r.owner : fileScope
         rel.target = `${owner}.${target}`
       }
     }

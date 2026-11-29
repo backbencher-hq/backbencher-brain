@@ -17,14 +17,14 @@
   {
    "type": "uses",
    "from": "recovered-region-guard-bd5.sh",
-   "target": "recovered-region-guard-bd5.sh.value",
+   "target": "validation/m14/fixtures/bash/recovered-region-guard-bd5_sh.value",
    "line_number": 8,
    "meta.isVariableReference": true
   },
   {
    "type": "uses",
    "from": "recovered-region-guard-bd5.sh",
-   "target": "recovered-region-guard-bd5.sh.value",
+   "target": "validation/m14/fixtures/bash/recovered-region-guard-bd5_sh.value",
    "line_number": 9,
    "meta.isVariableReference": true
   },

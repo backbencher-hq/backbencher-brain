@@ -37,14 +37,14 @@
   {
    "type": "exports",
    "from": "export-edges-bd7.sh",
-   "target": "export-edges-bd7.sh.EXPORTED_PLAIN",
+   "target": "validation/m14/fixtures/bash/export-edges-bd7_sh.EXPORTED_PLAIN",
    "line_number": 6,
    "meta.exportForm": "variable"
   },
   {
    "type": "exports",
    "from": "export-edges-bd7.sh",
-   "target": "export-edges-bd7.sh.EXPORTED_WITH_VALUE",
+   "target": "validation/m14/fixtures/bash/export-edges-bd7_sh.EXPORTED_WITH_VALUE",
    "line_number": 7,
    "meta.exportForm": "variable"
   },

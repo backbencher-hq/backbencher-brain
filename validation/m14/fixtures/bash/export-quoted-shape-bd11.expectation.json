@@ -32,21 +32,21 @@
   {
    "type": "exports",
    "from": "export-quoted-shape-bd11.sh",
-   "target": "export-quoted-shape-bd11.sh.QUOTED_STATIC",
+   "target": "validation/m14/fixtures/bash/export-quoted-shape-bd11_sh.QUOTED_STATIC",
    "line_number": 17,
    "meta.exportForm": "variable"
   },
   {
    "type": "exports",
    "from": "export-quoted-shape-bd11.sh",
-   "target": "export-quoted-shape-bd11.sh.QUOTED_BARE",
+   "target": "validation/m14/fixtures/bash/export-quoted-shape-bd11_sh.QUOTED_BARE",
    "line_number": 20,
    "meta.exportForm": "variable"
   },
   {
    "type": "exports",
    "from": "export-quoted-shape-bd11.sh",
-   "target": "export-quoted-shape-bd11.sh.PLAIN_UNQUOTED",
+   "target": "validation/m14/fixtures/bash/export-quoted-shape-bd11_sh.PLAIN_UNQUOTED",
    "line_number": 23,
    "meta.exportForm": "variable"
   },
@@ -65,7 +65,7 @@
   {
    "type": "uses",
    "from": "export-quoted-shape-bd11.sh",
-   "target": "export-quoted-shape-bd11.sh.ucname",
+   "target": "validation/m14/fixtures/bash/export-quoted-shape-bd11_sh.ucname",
    "line_number": 27
   }
  ],
