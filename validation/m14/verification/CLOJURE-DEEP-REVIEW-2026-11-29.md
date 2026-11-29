@@ -104,3 +104,29 @@ Resolution counts (the arm of record): 43,413 edges · 30,227 resolved · 8,051 
 Correctness counts (this page): **1,325 of the 41,760 non-external rows bind to a declaration the file's own scope cannot reach**,
 plus **235 row-level endpoint violations**. The two sets are disjoint measurements of the same edges: the arm says a target was
 found, this page says whether the target could have been the right one.
+
+
+## 7 · WHAT THIS REVIEW FIXED (pass one, committed)
+
+Six rules, each with a fixture in both directions and a mutant:
+
+| rule | what it fixes | measured |
+|---|---|---|
+| **CLJ-D82** | a qualified defining macro defines what the core spelling defines — `(s/defrecord RecordSchema …)` published NO class, field, contains or export while `(RecordSchema. …)` still emitted `instantiates` | 6 sites; `instantiates.bare-class-not-imported` 18 → 10 |
+| **CLJ-D83** | `(import-vars [ns a b])` declares those names HERE (potemkin and its twins) | 49 names minted in one file of the corpus; the largest source of the foreign-only `calls` |
+| **CLJ-D84** | destructuring is NESTED — `(for [[n f m] xs] (f m))`, `[[a b]]` params, `{:keys [x y]}` — only DIRECT children of a binding vector were seen | **1,026 calls** moved into the binding channel |
+| **CLJ-D85** | a method implementation's param vector binds locals (`(m [this] …)`), and `are` binds its template names | 12 rows |
+| **CLJ-D86** | a static member is a member OF A CLASS and is spelled so (`java.lang.String/toUpperCase`; `ns.Rec/field` when the receiver is `this`) | `uses` resolved-by-coincidence 861 → 826, extOK 334 → 672, unresolved 2,295 → 1,998 |
+| **CLJ-D87** | a member read on an UNWRITTEN receiver carries `ownerAbsent`, so the owner channel DECLINES it (`incoming-rule.ts:2048`) instead of binding one of 20 unrelated `toString`s | **2,577 rows refused**; `uses` WRONG **517 → 0** |
+
+**The numbers that matter, before → after:**
+
+| measure | before | after |
+|---|---|---|
+| rows bound to a declaration the file's scope cannot reach | 1,325 | **513** |
+| `uses` wrong-bound | 517 | **0** |
+| `calls` wrong-bound | 630 | **449** |
+| row-level endpoint violations (audited) | 235 | **122** |
+| arm: resolved / ambiguous / unresolved / extOK / bindOK | 30,227 / 770 / 2,530 / 8,051 / 983 | **30,012 / 555 / 2,785 / 8,398 / 1,044** |
+
+**The arm moved DOWN on `resolved` and that is the point**: 608 rows that the name model had bound to a stranger are now honest NULLs, 347 member reads became verified-external (they now name their class), and 61 calls became binding-spelled. A lane that trades wrong edges for NULLs is more useful than one that trades NULLs for edges.
