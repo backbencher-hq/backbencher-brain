@@ -192,8 +192,8 @@
         "collRes": 0,
         "ambDecl": 3398,
         "ambKind": 1880,
-        "unresolved": 91012,
-        "extOK": 0,
+        "unresolved": 88506,
+        "extOK": 2506,
         "extUnknown": 0,
         "extFAIL": 0,
         "bindOK": 0,
@@ -201,7 +201,7 @@
         "bindFAIL": 0,
         "causeOK": 0,
         "causeFAIL": 0,
-        "residual": 94410,
+        "residual": 91904,
         "closure_ok": true
       },
       {
@@ -383,8 +383,8 @@
       "collRes": 30313,
       "ambDecl": 55403,
       "ambKind": 12350,
-      "unresolved": 242872,
-      "extOK": 91240,
+      "unresolved": 240366,
+      "extOK": 93746,
       "extUnknown": 338,
       "extFAIL": 0,
       "bindOK": 0,
@@ -392,7 +392,7 @@
       "bindFAIL": 0,
       "causeOK": 0,
       "causeFAIL": 0,
-      "residual": 298275,
+      "residual": 295769,
       "closure_ok": true
     },
     "reporting_rule": "amb(kind) is a SUBSET of amb(decl) and is reported BESIDE, never added. collRes is a subset of resolved and is likewise reported beside."
@@ -419,7 +419,7 @@
         "sig": "declaredOn+relationshipType",
         "resolved": 7713,
         "amb": 3398,
-        "unres": 50480,
+        "unres": 50433,
         "extClaim": 0,
         "binding": 0,
         "cause": 0
@@ -429,7 +429,7 @@
         "sig": "isGroovyImport",
         "resolved": 0,
         "amb": 0,
-        "unres": 38575,
+        "unres": 36209,
         "extClaim": 0,
         "binding": 0,
         "cause": 0
@@ -509,7 +509,7 @@
         "sig": "isGroovyImport+isStatic",
         "resolved": 0,
         "amb": 0,
-        "unres": 1579,
+        "unres": 1530,
         "extClaim": 0,
         "binding": 0,
         "cause": 0
@@ -599,7 +599,7 @@
         "sig": "isGroovyImport+isWildcard",
         "resolved": 0,
         "amb": 0,
-        "unres": 176,
+        "unres": 135,
         "extClaim": 0,
         "binding": 0,
         "cause": 0
@@ -609,7 +609,7 @@
         "sig": "hasAlias+isGroovyImport",
         "resolved": 0,
         "amb": 0,
-        "unres": 90,
+        "unres": 87,
         "extClaim": 0,
         "binding": 0,
         "cause": 0
@@ -619,7 +619,17 @@
         "sig": "isGroovyImport+isStatic+isWildcard",
         "resolved": 0,
         "amb": 0,
-        "unres": 57,
+        "unres": 55,
+        "extClaim": 0,
+        "binding": 0,
+        "cause": 0
+      },
+      {
+        "type": "references",
+        "sig": "relationshipType",
+        "resolved": 1,
+        "amb": 0,
+        "unres": 9,
         "extClaim": 0,
         "binding": 0,
         "cause": 0
@@ -630,16 +640,6 @@
         "resolved": 0,
         "amb": 0,
         "unres": 9,
-        "extClaim": 0,
-        "binding": 0,
-        "cause": 0
-      },
-      {
-        "type": "references",
-        "sig": "relationshipType",
-        "resolved": 1,
-        "amb": 0,
-        "unres": 5,
         "extClaim": 0,
         "binding": 0,
         "cause": 0
@@ -675,7 +675,7 @@
         "cause": 0
       }
     ],
-    "total_unres": 242811
+    "total_unres": 240307
   },
   "missing_chunks": []
 }

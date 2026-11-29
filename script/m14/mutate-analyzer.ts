@@ -3933,6 +3933,18 @@ export const MUTANTS: Mutant[] = [
   // pass. They are written against the FIXTURES that pin the rule, and each is red in BOTH
   // directions where the fixture states both (an operator is not a call AND its arguments still are).
   {
+    id: "clojure/qualified-defining-head-dropped",
+    language: "clojure",
+    defectClass: "symbol-loss",
+    description: "CLJ-D82 regression (fixture qualified-defs): the dispatch reads the WHOLE head again, so `(s/defrecord …)` / `(s/defprotocol …)` publish nothing — 6 measured sites, and every `(Rec. …)` in them names a class no symbol answers (18 such instantiates rows)",
+    transform: r => ({
+      ...r,
+      symbols: (r.symbols ?? []).filter((s: any) =>
+        !(s.metadata?.isRecord || s.metadata?.isType || s.metadata?.isInterfaceMethod) ||
+        !/^clj\.fixture\.qualified-defs/.test(String(s.scope ?? ""))),
+    }),
+  },
+  {
     id: "clojure/operator-head-called",
     language: "clojure",
     defectClass: "false-relationship",
@@ -10008,6 +10020,31 @@ export const MUTANTS: Mutant[] = [
     defectClass: "payload-corruption",
     description: "G3-ruling regression: re-emits member exports (trait member greet as an export again, pre-ruling behavior) — trait-exports forbidExports pin catches it",
     transform: r => ({ ...r, exports: [...(r.exports ?? []), { name: "greet", isDefault: false }] }),
+  },
+  {
+    id: "groovy/refs-claim-dropped",
+    language: "groovy",
+    defectClass: "payload-corruption",
+    description: "THE references CITATION REGRESSION — the pre-fix shape: no claim on any references row, so every import mention of a reserved platform namespace lands on the unresolved wall (measured before the fix: references extOK 0 with 91,012 unresolved in the merged closure). Caught by groovy/references-reserved-root, whose positive row pins meta.languageNamespace [\"java\"] + languageNamespacePolicy strict-absent on the dotted mention. Simulated faithfully from the output alone: the claim keys are stripped, which is exactly what the analyzer emitted before this round.",
+    transform: r => ({ ...r, relationships: (r.relationships ?? []).map((x: any) => {
+      if (String(x.type) !== "references") return x
+      const md = { ...(x.metadata ?? {}) }
+      delete md.languageNamespace
+      delete md.languageNamespacePolicy
+      return { ...x, metadata: md }
+    }) }),
+  },
+  {
+    id: "groovy/refs-claim-list-blind",
+    language: "groovy",
+    defectClass: "false-positive",
+    description: "THE OVER-CLAIM DIRECTION — the hiding risk, and the reason this list is three roots instead of a namespace heuristic. A list-BLIND rule certifies EVERY dotted references target as external, including `org.grails.datastore.mapping.model.PersistentEntity`, whose root the corpus DECLARES (the census measured org at 706 rows, the single biggest dotted root, and 1,161 of 1,499 dotted rows name a root the corpus declares). Certifying those is declaring the project's own code external — the fabrication extFAIL exists to catch. Caught by groovy/references-reserved-root's NEGATIVE row (meta.languageNamespace: null on the org.grails row) — the positive row passes under this mutant, which is why the fixture needs both arms.",
+    transform: r => ({ ...r, relationships: (r.relationships ?? []).map((x: any) => {
+      if (String(x.type) !== "references") return x
+      const t = String(x.target ?? "")
+      if (!t.includes(".")) return x
+      return { ...x, metadata: { ...(x.metadata ?? {}), languageNamespace: [t.slice(0, t.indexOf("."))], languageNamespacePolicy: "strict-absent" } }
+    }) }),
   },
   {
     id: "groovy/decorates-claim-dropped",
