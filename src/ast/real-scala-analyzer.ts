@@ -2388,6 +2388,33 @@ export class RealScalaAnalyzer implements ASTEngine.LanguageAnalyzer {
         // this repository declares elsewhere.
         const bare = stripScalaQuoting(n.text)
         if ((bare === "?" || bare === "_") && !declaredNames.has(bare)) return
+        // SDJ-17 (2026-11-29): `*` IS THE THIRD SPELLING OF THE SAME WILDCARD, and it was left
+        // out on a measurement that stopped one case short.
+        //
+        // THE OLD REASONING, quoted so its error is visible: "193 `*` targets also resolve:
+        // `def *(x: Byte): Int` is declared six times over in library/src/scala/Char.scala. A
+        // literal ban here would delete 210 real edges". That is true of METHOD-NAMED `*`, which
+        // arrives through a `method_value`/`field_expression` position and never reaches THIS
+        // branch. It is NOT true of `*` in a TYPE position, which is the KIND-PROJECTOR
+        // type-lambda placeholder and names nothing at all.
+        //
+        // MEASURED on cats-effect, whole project (462 files), from the gate's own dump
+        // (`validation/m14/measurements/scala-refs-classC-cats-effect-2026-11-29.txt`):
+        // **230 `references` rows have the target `*` and the project declares `*` NOWHERE**
+        // (projectDecls(*)=0). Every one is a type position such as
+        // `Kleisli[F, B, *] ~> F` (Resource.scala:243), `Outcome[Resource[F, *], Throwable, A]`
+        // (:594) — 30 in Resource.scala alone, across 6+ files. The pinned grammar parses the
+        // placeholder as a bare `type_identifier "*"` (probe: script/m14/tmp/scala-star-shape.ts),
+        // NOT as a `wildcard`, so neither `isScalaPlaceholderFragment` nor the `restype` walk
+        // ever sees it.
+        //
+        // THE GUARD IS THE `?`/`_` GUARD, unchanged in SHAPE and in SAFETY: refuse only when this
+        // FILE declares no such name. A file that declares `def *(...)` or `type *` keeps its
+        // edges, exactly as a file declaring `type ?[A]` does — which is why the earlier blanket
+        // ban on `?` was itself a defect (fixture scala/qmark-declared-is-a-name). `*` is the one
+        // spelling of the three whose METHOD form is common enough to have been mistaken for its
+        // only form.
+        if (bare === "*" && !declaredNames.has(bare)) return
         push(n.text)
         return
       }

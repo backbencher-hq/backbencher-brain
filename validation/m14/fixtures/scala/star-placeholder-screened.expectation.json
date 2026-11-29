@@ -1,0 +1,23 @@
+{
+  "fixtureId": "scala/star-placeholder-screened",
+  "language": "scala",
+  "authoredBeforeAnalyzerRun": false,
+  "authoredNote": "Written FROM the post-fix run (script/m14/tmp/scala-star-fixture-dump.ts), so the forbids below are a measured zero rather than an assumed one.",
+  "rationale": "SDJ-17 (2026-11-29) — `*` IS THE THIRD SPELLING OF THE SAME WILDCARD as `?` and `_`, and it was left out of the guard on a measurement that stopped one case short. The analyzer's own comment recorded the evidence for not touching it: '193 `*` targets also resolve: `def *(x: Byte): Int` is declared six times over in library/src/scala/Char.scala. A literal ban here would delete 210 real edges.' THAT IS TRUE OF THE METHOD NAMED `*` AND FALSE OF THE PLACEHOLDER: a method `*` arrives through a method_value / field_expression position and never reaches the type_identifier branch, while the KIND-PROJECTOR placeholder arrives exactly there — the pinned grammar parses it as a bare `type_identifier \"*\"` (probe: script/m14/tmp/scala-star-shape.ts), NOT as a `wildcard`, so neither isScalaPlaceholderFragment nor the restype walk ever sees it. MEASURED on cats-effect, whole project (462 files), from the gate's own dump: 230 `references` rows carry the target `*` and the project declares `*` NOWHERE (projectDecls=0) — 30 in Resource.scala alone, e.g. `Kleisli[F, B, *] ~> F` at :243 and `Outcome[Resource[F, *], Throwable, A]` at :594. THE GUARD KEEPS THE `?`/`_` GUARD'S SHAPE AND SAFETY: file-scoped, refusing only when this file declares no such name — which is why the other half lives in star-placeholder-declared.scala and must SURVIVE.",
+  "expectSymbols": [
+    { "name": "Holder", "kind": "class" },
+    { "name": "widen", "kind": "method" }
+  ],
+  "expectRelationships": [
+    { "type": "references", "from": "widen", "target": "Kleisli", "line_number": 22, "comment": "the type lambda's HEAD is a real name and keeps its edge — the fix suppresses the placeholder, not the type" },
+    { "type": "references", "from": "widen", "target": "B", "line_number": 22 },
+    { "type": "references", "from": "self", "target": "F", "line_number": 23, "comment": "`F[*]`: F survives, its argument does not" }
+  ],
+  "forbidRelationships": [
+    { "type": "references", "target": "*", "comment": "THE DEFECT: before SDJ-17 every one of these published `references -> *`, a target the project declares nowhere and no declaration can ever answer. Measured 230 such rows on cats-effect." },
+    { "type": "contains", "target": "*" }
+  ],
+  "forbidSymbols": [
+    { "name": "*", "comment": "a placeholder is not a declaration either" }
+  ]
+}

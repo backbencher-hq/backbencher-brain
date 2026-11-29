@@ -7439,6 +7439,16 @@ export const MUTANTS: Mutant[] = [
     transform: r => ({ ...r, relationships: (r.relationships ?? []).filter(x => !(x.type === "instantiates" && x.target.includes("."))) }),
   },
   {
+    id: "scala/star-placeholder-revert",
+    language: "scala",
+    defectClass: "target-spelling",
+    description: "SDJ-17 (2026-11-29) regression: the kind-projector `*` in a type position is published as a `references` target again — the exact pre-fix state, MEASURED at 230 rows on cats-effect across 6+ files with the project declaring `*` NOWHERE, so no declaration could ever answer them. The grammar parses the placeholder as a bare `type_identifier \"*\"` (never as a `wildcard`), so neither isScalaPlaceholderFragment nor the restype walk sees it. Caught by scala/star-placeholder-screened, which forbids a `references`/`contains` target of `*` and is measured 0 rows post-fix; scala/star-placeholder-declared is the other half and pins that a REAL `def *` keeps its edges.",
+    transform: r => ({ ...r, relationships: [
+      ...(r.relationships ?? []),
+      { type: "references", source: "widen", target: "*", fromSymbol: "widen", toSymbol: "*", confidence: 0.95, metadata: { relationshipType: "return_type" } },
+    ] }),
+  },
+  {
     id: "scala/overrides-target-revert-dotted",
     language: "scala",
     defectClass: "target-spelling",
