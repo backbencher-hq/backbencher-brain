@@ -33,8 +33,16 @@
 > records are `record_field` under `record_definition` (not `field`), instance targets are the last
 > nameable argument, and the overrides pairing is derived from the tree.
 >
-> Gates: fixtures **14/14**, mutants **23/23 caught**, fixture coverage dead-literals **0**,
-> analyzer hygiene clean, **0 regex literals**.
+> Three further emission classes were missing outright, found by the node census and fixed in the same
+> pass: an application of an operator THIS FILE DECLARES is a `calls` edge (**65** binary/unary corpus
+> sites, none emitted), a macro mentioned as a value is a `references` edge (**583** declarations,
+> ~**1,812** mentions, the symbol published and nothing pointing at it), and a bodyless `:: T` stranded
+> after a `foreign export` line is no longer published as a type definition (it declared a type named
+> after the signature's first type). `foreign export` keeps its FFI marker on the merged symbol, which
+> is the fact Clean's own form (`foreign export f`, no `::` clause) supports.
+>
+> Gates: fixtures **15/15**, mutants **26/26 caught** (three added for the classes above), fixture
+> coverage dead-literals **0**, analyzer hygiene clean, **0 regex literals**.
 >
 > **Status (M60 pass 6 — the four EXTENDED values).** `decorates`, `part_of`, `renders` and
 > `mixes_in` published zero rows and carried no ruling: they were absent from the table, which
