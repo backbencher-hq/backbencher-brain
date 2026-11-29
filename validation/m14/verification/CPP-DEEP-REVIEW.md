@@ -303,3 +303,29 @@ space has no MODULE symbol for a header. On the C++ side a 222-file draw shows *
 `part_of` targets name a stem that IS a file in the population (86%) — so these are project-internal
 edges that the gate cannot see, not external ones. This is a finding against the shared instrument,
 not a cpp emission defect.
+
+---
+
+## Round 2 — what landed, with the measurement that justifies each
+
+| # | finding | state | evidence |
+| --- | --- | --- | --- |
+| F8 | census printed artifact hid the ruled-out zeros | **FIXED** | all 14 values print; fixtures 64/64 |
+| F3 | C++ could not cite ISO C bare names | **FIXED** | whole population `calls` extOK **4,893 → 10,797**, unresolved **264,527 → 258,623**, extFAIL 0; verifier 18 assertions + red proof |
+| F2 | include targets had no claim channel | **PARTLY FIXED** | `importProjectFile` for files the claim helper can STAT; part_of extOK 280. The external claim was **shipped, measured (1,524 refutations) and WITHDRAWN**; a `.h` claim refuted because the run admits the C lane's population → the claim list is the arbiter's CPP set |
+| F4 | doc said the index arm was a "structural non-arm" | **CORRECTED + MEASURED** | whole-population `--index` moves **60,129 rows**: +19,403 resolved, −40,726 ambiguous. The doc's sentence was the opposite of the measurement |
+| F5 | `implements` leg 1 claimed five zeros | **CORRECTED** | this census reads pure_virtual_clause **75**, concept_definition **2**, requires_clause **10**, requires_expression **2** |
+| F7 | type-position `references` unaddressed | **MEASURED, decision framed** | 13,859 sites / 167 files ⇒ ≈551k rows; 17.8% same-file, 79% cross-file |
+| F9 | per-file owner evidence was two shapes | **EXTENDED** | written-type receiver + qualified callee (`Widget::f()`); the fixture's typed-local negative became a POSITIVE because it was pinning a limitation as a contract, with a new `auto` negative in its place |
+| F1 | 646,248 rows carry no declared cause | **OPEN — needs the index** | a per-file cause is refuted wherever the name IS declared; the honest cause needs `indexUsable` + an index-absent answer |
+| F11/F12 | instantiates 28.4%, extends 66.3% | **TRIAGED (stride)** | on a 120-file dump every non-resolved target is a PROJECT type (`Value`, `EwxSizerItem`, `DartReturnInstr`, `FunctionData`, `Rule`), 0 `std::` — so the whole-population triage is the next step, not a claim-class fix |
+| new | the three ruled-out values had **no written RULED decision** in the spec and no attestation | **FIXED** | added CP13/CP14/CP15 (language-semantic, with the measured near-misses) + `validation/m14/fixtures/cpp/ruling-attestation.json` citing the artefact that EXISTS (`validation/cpp-audit/relationship-coverage.json`: 1,425 attribute sites, 763 render-verb calls, 3,695 base clauses) |
+| new | two duplicate-text defects in the doc | **FIXED** | the superseded "715 classes" R1 bullet now appears once, after the measured 23; the exact-duplicate "what was deliberately not done" paragraph is gone (0 exact duplicates) |
+
+### Open, in the order the measurements argue for
+
+1. **Whole-population triage with a full dump** (all types) — the only way to price F1/F11/F12 honestly.
+2. **F1 causes under the index** — attach `cause` only when the index answers "not declared", then read `causeOK`/`causeFAIL`.
+3. **Re-run both arms** (index-less and `--index`) with the current analyzer so the owner arms' effect is measured rather than assumed.
+4. **F7** — the owner's decision on type-position `references`.
+5. **The narrowed `part_of` remainder** (25,326 unresolved at whole population) — 86% of targets name a file that IS in the population, but the claim cannot name a `.h` without being refuted by a run that admits the C lane's population. This is a SHARED-gate finding (the gate's file list should admit a language's headers), filed rather than patched here.
