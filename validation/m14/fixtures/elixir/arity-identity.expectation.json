@@ -1,0 +1,14 @@
+{
+  "expectSymbols": [
+    { "name": "fetch", "kind": "function", "ownerName": "ArityIdentity", "qualifiedName": "ArityIdentity.fetch/2" },
+    { "name": "fetch", "kind": "function", "ownerName": "ArityIdentity", "qualifiedName": "ArityIdentity.fetch/1", "meta.generatedByDefaultArg": true },
+    { "name": "twice", "kind": "macro", "ownerName": "ArityIdentity", "qualifiedName": "ArityIdentity.twice/1" },
+    { "name": "same_name", "kind": "function", "ownerName": "ArityIdentity", "qualifiedName": "ArityIdentity.same_name/1" },
+    { "name": "same_name", "kind": "function", "ownerName": "ArityIdentity", "qualifiedName": "ArityIdentity.same_name/2" }
+  ],
+  "forbidRelationships": [
+    { "type": "exports", "target": "fetch/1", "note": "E3b: a compiler-generated default arity is not its own export surface" },
+    { "type": "contains", "target": "fetch/1", "note": "E3b: and not a second member either" }
+  ],
+  "note": "E3/E3b: the qualified name IS the identity and it carries the arity; two definitions of one name with different arities are two identities, and the generated default arity is published as a symbol (`generatedByDefaultArg`) but kept off contains/exports."
+}

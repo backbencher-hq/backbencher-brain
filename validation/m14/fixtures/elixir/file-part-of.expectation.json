@@ -1,0 +1,25 @@
+{
+  "projectRoot": true,
+  "expectRelationships": [
+    {
+      "type": "part_of",
+      "from": "FilePartOf.load_helpers/0",
+      "target": "templates/helpers.exs",
+      "meta.includeForm": "quoted",
+      "meta.importProjectFile": "templates/helpers.exs"
+    }
+  ],
+  "forbidRelationships": [
+    {
+      "type": "part_of",
+      "from": "FilePartOf.load_dynamic/1",
+      "note": "an interpolated include path is a runtime value"
+    },
+    {
+      "type": "part_of",
+      "from": "FilePartOf.load_absent/0",
+      "note": "a path that does not exist is refused and counted, never claimed"
+    }
+  ],
+  "note": "E11: part_of is IMPLEMENTED as the quoted include. The target is a project file confirmed on disk and the row carries a projectFile claim. Interpolated and non-existent paths are refused and counted; the require/import directives keep their imports rows."
+}

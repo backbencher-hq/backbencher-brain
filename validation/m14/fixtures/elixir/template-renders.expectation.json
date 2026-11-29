@@ -1,0 +1,37 @@
+{
+  "projectRoot": true,
+  "expectRelationships": [
+    {
+      "type": "renders",
+      "from": "TemplateRenders.render_demo/1",
+      "target": "templates/demo.html.eex",
+      "meta.isRenderHost": true,
+      "meta.importProjectFile": "templates/demo.html.eex"
+    },
+    {
+      "type": "renders",
+      "from": "TemplateRenders.render_gitignore/1",
+      "target": "templates/gitignore.eex",
+      "meta.isRenderHost": true,
+      "meta.importProjectFile": "templates/gitignore.eex"
+    }
+  ],
+  "forbidRelationships": [
+    {
+      "type": "renders",
+      "from": "TemplateRenders.render_dynamic/1",
+      "note": "an interpolated path is a value this pass cannot know"
+    },
+    {
+      "type": "renders",
+      "from": "TemplateRenders.open_file/0",
+      "note": "File.read names a file, not a render \u2014 the API set is closed"
+    },
+    {
+      "type": "renders",
+      "from": "TemplateRenders.render_missing/0",
+      "note": "a path that does not exist is refused and counted, never claimed"
+    }
+  ],
+  "note": "E9: renders is IMPLEMENTED, not ruled absent. The target is a template path confirmed on disk and the row carries a projectFile claim the arbiter checks against the project's own file list."
+}

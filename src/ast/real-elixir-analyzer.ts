@@ -23,6 +23,8 @@
 // Grammar: tree-sitter-elixir (wasm/tree-sitter-elixir.wasm; engine.ts maps node_modules/tree-sitter-elixir).
 
 import type { Node } from "web-tree-sitter"
+import * as path from "node:path"
+import { existsSync, statSync } from "node:fs"
 import { ASTEngine } from "./engine"
 
 interface ElixirContext {
@@ -113,11 +115,24 @@ interface ElixirContext {
   // never a struct-field read, so it is dropped from the `uses` surface even
   // when the leaf happens to be a declared struct field elsewhere in the file.
   mapBoundByScope: Map<string, Set<string>>
+  // E7 - THE RECEIVER'S TYPE, WHEN THE FUNCTION PROVES IT. `%User{status: s} = u` (and `u = %User{}`)
+  // binds `u` to the STRUCT, so `u.status` is a read of a NAMED field and can be published against
+  // `User.status` - the addressable identity the field symbol now carries. Only a pattern in the
+  // enclosing definition counts; a receiver with no such proof stays unresolved rather than guessed.
+  structBoundByScope: Map<string, Map<string, string>>
   // Countable reasons, reported in `metadata` ('s third clause): how many
   // staged reads were verified, how many were published as contextual, and how
   // many were dropped because the receiver was provably a map.
   usesVerified: number
   usesContextual: number
+  // E7 - how many published reads name an OWNER (and are therefore addressable), counted apart from
+  // the ones that keep a bare leaf because no proof exists in the file.
+  usesOwnerProven: number
+  /** E9 - renders rows written after a stat-confirmed template file, and the refusals beside them. */
+  rendersEmitted: number
+  renderUnconfirmed: number
+  /** E11 - part_of rows written for a stat-confirmed literal `Code.require_file`/`compile_file`/`eval_file`. */
+  partOfEmitted: number
   mapKeyReceiverDropped: number
 }
 
@@ -417,7 +432,7 @@ const KERNEL_FUNCTIONS = new Set([
 ])
 
 export class RealElixirAnalyzer implements ASTEngine.LanguageAnalyzer {
-  analyze(rootNode: Node, content: string, filePath: string): ASTEngine.ParseResult {
+  analyze(rootNode: Node, content: string, filePath: string, context?: { projectRoot?: string }): ASTEngine.ParseResult {
     const ctx: ElixirContext = {
         symbols: [], relationships: [], imports: [], exports: [], errors: [],
         patterns: {}, frameworks: {}, content,
@@ -427,7 +442,7 @@ export class RealElixirAnalyzer implements ASTEngine.LanguageAnalyzer {
         symbolByName: new Map(), seenRels: new Set(),
         overridableNames: new Map(), overridableModules: new Map(), overridable: new Map(), lastDeclLine: new Map(), moduleUses: new Map(),
         pendingImpl: undefined, moduleBehaviours: {}, moduleCallbacks: {},
-        usesCandidates: [], mapBoundByScope: new Map(), usesVerified: 0, usesContextual: 0, mapKeyReceiverDropped: 0,
+        usesCandidates: [], mapBoundByScope: new Map(), structBoundByScope: new Map(), usesVerified: 0, usesContextual: 0, usesOwnerProven: 0, rendersEmitted: 0, renderUnconfirmed: 0, partOfEmitted: 0, mapKeyReceiverDropped: 0,
     }
     const scopeStack: Scope[] = []
     const stack: { node: Node; isExit?: boolean }[] = [{ node: rootNode }]
@@ -1296,6 +1311,23 @@ export class RealElixirAnalyzer implements ASTEngine.LanguageAnalyzer {
       if (s.kind === ASTEngine.SymbolKind.Property && (s.metadata as any)?.isStructField) declaredStructFields.add(s.name)
     }
     const verifyAgainstDeclaredFields = declaredStructFields.size > 0
+    // E7 - WHICH STRUCT OWNS EACH DECLARED FIELD, so a read can be published against `Owner.field`
+    // (the identity the field symbol now carries) instead of a bare leaf that names every struct at
+    // once. Two proofs only, never a guess:
+    //   `struct-pattern` - this definition bound the receiver to exactly that struct (`%User{} = u`);
+    //   `file-struct`    - this file declares the field on exactly ONE struct, so the leaf has one
+    //                      possible owner here and the read already asserted it named a declared field.
+    // A field declared by SEVERAL structs, read through an unproven receiver, keeps its bare spelling
+    // and stays the honest unresolved/ambiguous row it is today.
+    const fieldOwners = new Map<string, Set<string>>()
+    for (const s of ctx.symbols) {
+      if (s.kind !== ASTEngine.SymbolKind.Property || !(s.metadata as any)?.isStructField) continue
+      const owner = s.ownerName || s.scope || ""
+      if (!owner) continue
+      let set = fieldOwners.get(s.name)
+      if (!set) { set = new Set(); fieldOwners.set(s.name, set) }
+      set.add(owner)
+    }
     for (const c of ctx.usesCandidates) {
       // charCodeAt 37 = `%`: a struct/map LITERAL receiver is a value, not a
       // binding, so no map binding can apply to it and it is not looked up.
@@ -1303,19 +1335,51 @@ export class RealElixirAnalyzer implements ASTEngine.LanguageAnalyzer {
         ctx.mapKeyReceiverDropped++
         continue
       }
-      if (verifyAgainstDeclaredFields && !declaredStructFields.has(c.field)) continue
+      // E7 - the owner, if the function or the file PROVES one. The pattern proof wins: it is about
+      // this read's own receiver. It is also checked BEFORE the file gate, because a proven receiver
+      // may name a struct declared in ANOTHER file (`%Remote{} = r; r.field`): one file's declaration
+      // vocabulary may not suppress a read the receiver itself proves.
+      const patternOwner = ctx.structBoundByScope.get(c.source)?.get(c.receiver)
+      if (verifyAgainstDeclaredFields && !declaredStructFields.has(c.field) && patternOwner === undefined) continue
+      const owners = fieldOwners.get(c.field)
+      const owner = patternOwner && owners?.has(patternOwner)
+        ? patternOwner
+        : owners && owners.size === 1 ? [...owners][0] : undefined
+      const ownerEvidence = owner === undefined ? undefined : owner === patternOwner ? "struct-pattern" : "file-struct"
+      // THE TARGET IS THE FIELD'S ADDRESSABLE IDENTITY (`Owner.field`, the spelling the field symbol
+      // publishes as its qualifiedName), and the owner evidence travels under `memberOwner` - NOT under
+      // `metadata.owner`.
+      //
+      // MEASURED, both ways, because this is exactly where a lane invents a channel it does not have:
+      //   `metadata.owner` set  -> the gate's OWNER CHANNEL is authoritative for the row, and it
+      //        resolves from a pool of class-like declarations (`class/interface/trait/enum`); an
+      //        Elixir MODULE is not in that set, so every owner-carrying read came back
+      //        `declined: ownerAbsent` (455 of 458) and the row is held NULL by design - the name
+      //        model is not consulted at all. Publishing `owner` would therefore have made these reads
+      //        permanently unresolvable while looking like a resolution mechanism.
+      //   qualified target only -> resolves through the gate's qualified-name alias key, which exists
+      //        for exactly this shape (`json` publishes `symbol.qualifiedName` as its target and reads
+      //        0 unresolved). Same spelling on both sides = one identity rule, not two.
+      const target = owner === undefined ? c.field : `${owner}.${c.field}`
       if (verifyAgainstDeclaredFields) {
         ctx.usesVerified++
-        this.pushRel(ctx, c.source, c.field, ASTEngine.RelationshipType.Uses, 0.9,
-          { elixirSpecific: true, memberAccess: true, receiver: c.receiver, elixirUsesKind: "member_field_read", evidenceClass: "struct_field_read", reasonCode: "elixir_struct_field_read" },
+        if (owner !== undefined) ctx.usesOwnerProven++
+        this.pushRel(ctx, c.source, target, ASTEngine.RelationshipType.Uses, 0.9,
+          { elixirSpecific: true, memberAccess: true, receiver: c.receiver, elixirUsesKind: "member_field_read", evidenceClass: "struct_field_read", reasonCode: "elixir_struct_field_read", ...(owner !== undefined ? { memberOwner: owner, memberOwnerEvidence: ownerEvidence } : {}) },
           c.line)
       } else {
         ctx.usesContextual++
-        this.pushRel(ctx, c.source, c.field, ASTEngine.RelationshipType.Uses, 0.7,
-          { elixirSpecific: true, memberAccess: true, receiver: c.receiver, elixirUsesKind: "member_field_read", evidenceClass: "usage_contextual", reasonCode: "elixir_member_field_read" },
+        if (owner !== undefined) ctx.usesOwnerProven++
+        this.pushRel(ctx, c.source, target, ASTEngine.RelationshipType.Uses, 0.7,
+          { elixirSpecific: true, memberAccess: true, receiver: c.receiver, elixirUsesKind: "member_field_read", evidenceClass: "usage_contextual", reasonCode: "elixir_member_field_read", ...(owner !== undefined ? { memberOwner: owner, memberOwnerEvidence: ownerEvidence } : {}) },
           c.line)
       }
     }
+
+    // E9 - RENDERS: the deferred pass, run where every declaration exists. It is deferred for the
+    // reason the uses gate is deferred: the enclosing FUNCTION is what a render belongs to, and the
+    // scope stack is gone by now, so the owner is read from the finished symbol table.
+    this.emitTemplateRenders(rootNode, ctx, filePath, context?.projectRoot)
 
     // Unqualified-call resolution (post-walk, so every declaration is known —
     // forward references like `run -> run_compiler` where run_compiler is
@@ -1382,7 +1446,7 @@ export class RealElixirAnalyzer implements ASTEngine.LanguageAnalyzer {
         architecturalScore: Math.min(100, Math.max(0, 100 - ctx.errors.length * 5)), codeQuality: ctx.errors.length === 0 ? "Excellent" : "Fair", hasTypeInference: false, hasFrameworkIntelligence: true, analysisVersion: "10.0.0-elixir-dfs-strict",
         // EX-EX3 × ELIXIR_FIX2-U1: the countable split of the `uses` surface
         // ( clause 3 — a ratio is only countable if the populations are named).
-        usesCandidates: ctx.usesCandidates.length, usesVerified: ctx.usesVerified, usesContextual: ctx.usesContextual, mapKeyReceiverDropped: ctx.mapKeyReceiverDropped,
+        usesCandidates: ctx.usesCandidates.length, usesVerified: ctx.usesVerified, usesContextual: ctx.usesContextual, usesOwnerProven: ctx.usesOwnerProven, rendersEmitted: ctx.rendersEmitted, renderUnconfirmed: ctx.renderUnconfirmed, partOfEmitted: ctx.partOfEmitted, mapKeyReceiverDropped: ctx.mapKeyReceiverDropped,
       }
     }
   }
@@ -2013,6 +2077,46 @@ private recordInstantiates(structName: string, ctx: ElixirContext, currentScope:
   //   `%Mod{} = u`      NOT a map (the map side carries a `struct` child) -> none
   // A NESTED definition owns its own bindings, so its subtree is not scanned
   // here — its own `processFunction` call records them under its own scope.
+  /**
+   * E7 - WHICH VARIABLES A DEFINITION PROVES ARE STRUCTS, and which struct.
+   *
+   * `%User{status: s} = u`, `u = %User{}`, and a head parameter `def f(%User{} = u)` all bind `u` to
+   * a value the compiler will only ever make from `User`, so a later `u.status` names `User.status`.
+   * Nothing else is accepted: a receiver whose type is merely *likely* (a name suffix, a call result)
+   * is the guess this lane refuses - it stays an unresolved read rather than a confident wrong owner.
+   *
+   * A MAP binding never reaches here (`%{}` has no `struct` child), and the two gates stay apart, so a
+   * receiver that is BOTH is still dropped by the map gate first - that order is the honest one, since
+   * the map gate is the one that carries a refusal count.
+   */
+  private structBoundVariables(within: Node): Map<string, string> {
+    const out = new Map<string, string>()
+    const scan = (n: Node): void => {
+      if (n !== within && n.type === "call") {
+        const kwt = this.findChild(n, (c) => c?.type === "identifier")?.text ?? ""
+        if (DEF_CONSTRUCTS.has(kwt) && !this.isDefHead(n)) return
+      }
+      if (n.type === "binary_operator" && this.binaryPart(n, "operator")?.text === "=") {
+        const left = this.binaryPart(n, "left")
+        const right = this.binaryPart(n, "right")
+        for (const [pattern, bound] of [[left, right], [right, left]] as [Node | null, Node | null][]) {
+          if (!pattern || !bound) continue
+          const st = pattern.type === "map" ? this.findChild(pattern, (c) => c?.type === "struct") : null
+          if (!st?.text) continue
+          if (bound.type === "identifier" && bound.text) {
+            if (!out.has(bound.text)) out.set(bound.text, st.text)
+          }
+        }
+      }
+      for (let i = 0; i < n.namedChildCount; i++) {
+        const c = n.namedChild(i)
+        if (c) scan(c)
+      }
+    }
+    scan(within)
+    return out
+  }
+
   private mapBoundVariables(within: Node): string[] {
     const out: string[] = []
     const seen = new Set<string>()
@@ -2590,7 +2694,7 @@ private recordInstantiates(structName: string, ctx: ElixirContext, currentScope:
             if (!el || el.type !== "atom") continue
             const fieldName = el.text.startsWith(":") ? el.text.slice(1) : el.text
             if (!fieldName) continue
-            ctx.symbols.push({ name: fieldName, kind: ASTEngine.SymbolKind.Property, range: this.nodeToRange(el), ownerName: currentScope.name, ownerKind: currentScope.kind, scope: currentScope.name, visibility: "public", metadata: { elixirSpecific: true, isStructField: true } })
+            ctx.symbols.push({ name: fieldName, kind: ASTEngine.SymbolKind.Property, range: this.nodeToRange(el), ownerName: currentScope.name, ownerKind: currentScope.kind, scope: currentScope.name, visibility: "public", metadata: { elixirSpecific: true, isStructField: true }, ...({ qualifiedName: `${currentScope.name}.${fieldName}` } as any) })
           }
         }
         for (const kwGroup of kwGroups) {
@@ -2603,7 +2707,7 @@ private recordInstantiates(structName: string, ctx: ElixirContext, currentScope:
             // quoted_keyword node — strip the quotes after the colon (ELXD5).
             const fieldName = this.stripQuotes(this.stripAfterColon(kwNode.text))
             if (!fieldName) continue
-            ctx.symbols.push({ name: fieldName, kind: ASTEngine.SymbolKind.Property, range: this.nodeToRange(pair), ownerName: currentScope.name, ownerKind: currentScope.kind, scope: currentScope.name, visibility: "public", metadata: { elixirSpecific: true, isStructField: true } })
+            ctx.symbols.push({ name: fieldName, kind: ASTEngine.SymbolKind.Property, range: this.nodeToRange(pair), ownerName: currentScope.name, ownerKind: currentScope.kind, scope: currentScope.name, visibility: "public", metadata: { elixirSpecific: true, isStructField: true }, ...({ qualifiedName: `${currentScope.name}.${fieldName}` } as any) })
           }
         }
       }
@@ -3063,6 +3167,18 @@ private recordInstantiates(structName: string, ctx: ElixirContext, currentScope:
         if (!set) { set = new Set(); ctx.mapBoundByScope.set(scopeName, set) }
         for (const b of bound) set.add(b)
       }
+      // E7 - and this definition's STRUCT bindings, under the same scope identity. The same cheap
+      // pre-test covers both: a definition with no `%{` binds neither a map nor a struct.
+      const structBound = this.structBoundVariables(node)
+      if (structBound.size > 0) {
+        let m = ctx.structBoundByScope.get(scopeName)
+        if (!m) { m = new Map(); ctx.structBoundByScope.set(scopeName, m) }
+        // E7 - THE WRITTEN NAME IS RESOLVED HERE, where the alias map of this very definition is in
+        // force: `%User{} = u` under `alias MyApp.Accounts.User` proves `MyApp.Accounts.User`, and a
+        // short spelling that never reaches the declared owner's full name would turn a PROVEN read
+        // into an unresolvable target (measured: 447 lost resolutions when the raw text was used).
+        for (const [v, mod] of structBound) if (!m.has(v)) m.set(v, this.resolveAlias(mod, ctx))
+      }
     }
     ctx.aliases = Object.create(ctx.aliases)
     return true
@@ -3408,6 +3524,143 @@ private recordInstantiates(structName: string, ctx: ElixirContext, currentScope:
       return ""
     }
     return ""
+  }
+
+  /**
+   * E9 - `renders`: A FUNCTION THAT RENDERS A TEMPLATE FILE.
+   *
+   * THE EXCLUSION THIS REPLACES WAS WRONG ABOUT ITS OWN EVIDENCE. The spec ruled `renders` out as
+   * "grammar-absence", but the corpus carries 164 `.eex` templates and Phoenix's `render/2` plus Mix's
+   * generator API (`EEx.eval_file`, `Mix.Generator.create_file`, `copy_file`) all consume one. What was
+   * absent was not the relationship, it was a RULE.
+   *
+   * 👤 THE RULE IS A FILE CLAIM, NOT A NAME CLAIM. The target is the template's project-relative path
+   * and it is written ONLY after `existsSync` confirms the file, so the arbiter can check it against
+   * the project's own file list and can never refute it. MEASURED before it was built: 15
+   * `render(conn, "…")` sites in the admitted corpus, **0** of them naming a template file (they are
+   * the framework's own tests, rendering inline strings); 34 template-consuming sites, 11 confirmed on
+   * disk. The population is small and that is a fact about the corpus, not a reason to keep calling
+   * the relationship absent.
+   *
+   * ⚠ WHAT IT REFUSES, COUNTED: an interpolated path (`"lib/#{name}.ex"` - 9 sites, a value this pass
+   * cannot know), an API not in the known set, a path that does not exist from any candidate base.
+   * Each refusal increments `renderUnconfirmed`, so the gap is priced rather than silent.
+   */
+  private emitTemplateRenders(rootNode: Node, ctx: ElixirContext, filePath: string, projectRoot?: string): void {
+    if (!ctx.content.includes(".eex") && !ctx.content.includes("require_file") && !ctx.content.includes("compile_file") && !ctx.content.includes("eval_file")) return
+    const RENDER_APIS = new Set([
+      "EEx.eval_file", "Mix.Generator.create_file", "Mix.Generator.copy_file", "Mix.Templates.eval",
+      "eval_file", "create_file", "copy_file",
+    ])
+    // E11 - `part_of` IS THE QUOTED INCLUDE, AND ELIXIR HAS ONE: `Code.require_file("test_helper.exs")`
+    // splices a PROJECT FILE into the compilation the way C's `#include "x.h"` does, and the fleet's
+    // rule for that form is `part_of` (c/cpp/css: "a QUOTED include is the project's own file ->
+    // part_of; an ANGLE include is another module's interface -> imports"). The `require`/`import`
+    // DIRECTIVES already emit `imports`, which is the angle analogue and stays as it is.
+    //
+    // MEASURED, and it overturns the old ruling: the spec ruled `part_of` out as "0 include tokens",
+    // but a token grep cannot see a call. **252 literal-path sites** exist in the admitted corpus
+    // (`Code.require_file("../test_helper.exs")` and friends). A ruling on the wrong instrument is the
+    // same defect the `renders` exclusion had, so both are implemented rather than excused.
+    const PART_OF_APIS = new Set(["Code.require_file", "Code.compile_file", "Code.eval_file", "require_file", "compile_file"])
+    const dir = path.dirname(filePath)
+    const root = projectRoot && path.isAbsolute(filePath) ? path.resolve(projectRoot) : null
+    const seenLocal = new Set<string>()
+    const scopeAt = (line: number): string => {
+      // the INNERMOST declaration whose range covers the line - the function a render belongs to.
+      let best: { id: string; span: number } | null = null
+      for (const sym of ctx.symbols) {
+        const kind = String(sym.kind)
+        if (kind !== ASTEngine.SymbolKind.Function && kind !== ASTEngine.SymbolKind.Macro && kind !== ASTEngine.SymbolKind.Method) continue
+        const r = sym.range
+        if (!r || line < r.startLine || line > r.endLine) continue
+        const span = r.endLine - r.startLine
+        const id = sym.metadata?.arity !== undefined ? `${sym.ownerName ?? sym.scope ?? ""}.${sym.name}/${sym.metadata.arity}` : String(sym.name)
+        if (!best || span < best.span) best = { id, span }
+      }
+      return best?.id ?? ""
+    }
+    const visit = (n: Node): void => {
+      if (n.type === "call") {
+        const callee = n.namedChildCount > 0 ? n.namedChild(0) : null
+        const api = callee?.text ?? ""
+        if (RENDER_APIS.has(api)) {
+          const args = this.findChild(n, (c) => c?.type === "arguments")
+          const literals: string[] = []
+          if (args) {
+            for (let i = 0; i < args.namedChildCount; i++) {
+              const a = args.namedChild(i)!
+              if (a.type === "string") {
+                const inner = a.namedChild(0)
+                if (inner?.type === "quoted_content") literals.push(inner.text)
+                else literals.push(a.text.replace(/^"|"$/g, ""))
+              }
+            }
+          }
+          for (const lit of literals) {
+            if (lit.length === 0 || lit.includes("#{")) { ctx.renderUnconfirmed++; continue }
+            const candidates: string[] = []
+            let cur = dir
+            for (let up = 0; up < 6; up++) {
+              candidates.push(path.join(cur, lit), path.join(cur, "priv", lit), path.join(cur, "templates", lit))
+              cur = path.dirname(cur)
+            }
+            const hit = candidates.find((c) => { try { return existsSync(c) && statSync(c).isFile() } catch { return false } })
+            if (!hit) { ctx.renderUnconfirmed++; continue }
+            const target = root ? path.relative(root, hit).split(path.sep).join("/") : hit
+            const line = n.startPosition.row + 1
+            const source = scopeAt(line) || "Global"
+            const key = `${source}|${target}`
+            if (seenLocal.has(key)) continue
+            seenLocal.add(key)
+            ctx.rendersEmitted++
+            this.pushRel(ctx, source, target, ASTEngine.RelationshipType.Renders, 0.9,
+              {
+                elixirSpecific: true, isRenderHost: true, renderHost: "eex", renderApi: api,
+                importProjectFile: target, reasonCode: "elixir_template_render_file_claim",
+              },
+              line)
+          }
+        } else if (PART_OF_APIS.has(api)) {
+          const args = this.findChild(n, (c) => c?.type === "arguments")
+          const literals: string[] = []
+          if (args) {
+            for (let i = 0; i < args.namedChildCount; i++) {
+              const a = args.namedChild(i)!
+              if (a.type !== "string") continue
+              const inner = a.namedChild(0)
+              literals.push(inner?.type === "quoted_content" ? inner.text : a.text.replace(/^"|"$/g, ""))
+            }
+          }
+          for (const lit of literals) {
+            if (lit.length === 0 || lit.includes("#{")) { ctx.renderUnconfirmed++; continue }
+            const candidates: string[] = [path.join(dir, lit)]
+            let cur = dir
+            for (let up = 0; up < 6; up++) { candidates.push(path.join(cur, lit)); cur = path.dirname(cur) }
+            const hit = candidates.find((c) => { try { return existsSync(c) && statSync(c).isFile() } catch { return false } })
+            if (!hit) { ctx.renderUnconfirmed++; continue }
+            const target = root ? path.relative(root, hit).split(path.sep).join("/") : hit
+            const line = n.startPosition.row + 1
+            const source = scopeAt(line) || "Global"
+            const key = `part_of|${source}|${target}`
+            if (seenLocal.has(key)) continue
+            seenLocal.add(key)
+            ctx.partOfEmitted++
+            this.pushRel(ctx, source, target, ASTEngine.RelationshipType.PartOf, 0.9,
+              {
+                elixirSpecific: true, includeForm: "quoted", includeApi: api,
+                importProjectFile: target, reasonCode: "elixir_code_include_file_claim",
+              },
+              line)
+          }
+        }
+      }
+      for (let i = 0; i < n.namedChildCount; i++) {
+        const c = n.namedChild(i)
+        if (c) visit(c)
+      }
+    }
+    visit(rootNode)
   }
 
   private nodeToRange(node: Node): ASTEngine.UniversalSymbol["range"] {

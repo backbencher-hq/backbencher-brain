@@ -1,38 +1,48 @@
 {
   "issue": "EX-EX3",
-  "note": "The lane ruled `uses` out on prose (\"member access on structs is a field read \u2014 no edge, fields already have contains ownership\") with no corpus measurement, while six lanes publish exactly this edge for the same construct and ERLANG \u2014 Elixir's nearest neighbour, whose records are Elixir's structs \u2014 publishes it as `uses -> <field>`. Measured: 2,157 live member reads in 177 of 568 corpus files, 1,009 of which name a field some struct in the corpus declares. The gate is a DECLARED field of the same file AND (EX-EX12) a receiver that is not bound to a MAP in the enclosing definition; four silences are pinned because each is where a guessed target could have been published: a map-key read (`opts.domain`) is the same syntax with no type information behind it, a method call is a CALL not a read, a CAPITALIZED receiver is a module reference not a field read, and a chained read takes the LEAF. `@doc`-style `contains` ownership is not a substitute for the read edge \u2014 it says who owns the field, not who reads it. `meta.evidenceClass` is pinned on the read edge for the same reason as the exports fixture.",
+  "note": "E7: the target is the field's ADDRESSABLE identity `OntoUser.field` - the spelling the field symbol publishes as its qualifiedName - so a read that names a declared field resolves by identity instead of by a leaf every struct shares. The proof travels under `meta.memberOwner` + `meta.memberOwnerEvidence`: `struct-pattern` when this very definition bound the receiver to that struct, `file-struct` when the file declares the leaf on exactly one struct. Deliberately NOT `meta.owner`: that key makes the store's owner channel authoritative, and its pool is class-like declarations only, so an Elixir module owner declines and the row is held NULL (measured 455 of 458 before this spelling).",
   "expectRelationships": [
     {
       "type": "uses",
       "from": "OntoUses.show/1",
-      "target": "name",
-      "meta.evidenceClass": "struct_field_read"
+      "target": "OntoUser.name",
+      "meta.evidenceClass": "struct_field_read",
+      "meta.memberOwner": "OntoUser",
+      "meta.memberOwnerEvidence": "file-struct"
     },
     {
       "type": "uses",
       "from": "OntoUses.ident/1",
-      "target": "id",
-      "meta.evidenceClass": "struct_field_read"
+      "target": "OntoUser.id",
+      "meta.evidenceClass": "struct_field_read",
+      "meta.memberOwner": "OntoUser",
+      "meta.memberOwnerEvidence": "file-struct"
     },
     {
       "type": "uses",
       "from": "OntoUses.literal_read/0",
-      "target": "name",
-      "meta.evidenceClass": "struct_field_read"
+      "target": "OntoUser.name",
+      "meta.evidenceClass": "struct_field_read",
+      "meta.memberOwner": "OntoUser",
+      "meta.memberOwnerEvidence": "file-struct"
     },
     {
       "type": "uses",
       "from": "OntoUses.chained/1",
-      "target": "name",
+      "target": "OntoUser.name",
       "note": "a CHAIN publishes its leaf \u2014 `u.profile.name` reads `name`",
-      "meta.evidenceClass": "struct_field_read"
+      "meta.evidenceClass": "struct_field_read",
+      "meta.memberOwner": "OntoUser",
+      "meta.memberOwnerEvidence": "file-struct"
     },
     {
       "type": "uses",
       "from": "OntoUses.struct_bound_read/1",
-      "target": "id",
+      "target": "OntoUser.id",
       "note": "EX-EX12: `%Mod{} = u` binds a STRUCT, so the read through it IS a struct-field read \u2014 the map gate must not swallow it",
-      "meta.evidenceClass": "struct_field_read"
+      "meta.evidenceClass": "struct_field_read",
+      "meta.memberOwner": "OntoUser",
+      "meta.memberOwnerEvidence": "struct-pattern"
     }
   ],
   "forbidRelationships": [
