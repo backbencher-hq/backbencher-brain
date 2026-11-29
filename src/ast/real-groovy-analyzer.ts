@@ -114,6 +114,42 @@ const INTERPOLATION_OWNED_BY_MEMBER_WALK = new Set([
  * still resolves to its own declaration and the claim falls through. Without that marker the list
  * would be an excuse rather than a citation.
  */
+/**
+ * THE RESERVED PLATFORM ROOTS — the `java` / `jakarta` / `javax` namespaces, and ONLY those.
+ *
+ * ★ ROOT-BY-ROOT IS THE WHOLE SAFETY ARGUMENT, AND IT IS EVIDENCE RATHER THAN TASTE.
+ *
+ * The census over a 300-file slice (`validation/m14/measurements/groovy-residual-census-2026-11-29.md`)
+ * classified every non-resolved `references` row by whether its dotted root is a package THIS CORPUS
+ * DECLARES — all 8,078 corpus files scanned for `package` declarations:
+ *
+ *     dotted references naming a root the corpus DECLARES : 1,161  (77.5%)
+ *     dotted references naming a root it does NOT declare :   346  (22.9%)
+ *
+ * The top roots are `org` (706), `grails` (256), `spock` (154), `groovy` (89), `graphql` (85),
+ * `geb` (47) — ALL packages this corpus declares. A blanket namespace claim on the dotted half would
+ * therefore have certified 1,161 rows of the PROJECT'S OWN CODE as external: the `decorates-claim-list-blind`
+ * hiding failure at four times the scale, and exactly what `extFAIL` exists to catch.
+ *
+ * Within the 22.9% that is claimable, only the JLS/JPMS-reserved roots are safe to name here, because
+ * they are reserved to the Java platform BY SPECIFICATION and no Groovy project can legitimately
+ * declare under them. Measured safe set on the same slice: **71 rows** (`java` 53 · `jakarta` 15 ·
+ * `javax` 3), ALL of them `unresolved` — so the claim can only ever replace an unresolved row with a
+ * verified one, never displace a resolution.
+ *
+ * ⇒ THE LIST IS DELIBERATELY TINY. `org`, `grails`, `spock`, `groovy`, `graphql`, `geb`, `liquibase`,
+ * `com`, `io` and the rest of the measured 346 are EXCLUDED BY NAME — `com`/`io` because this corpus
+ * declares them, the rest because they are the project's own packages. A future reader who is tempted
+ * to "simplify" this to a broader list should read the census first: the sentence that governs is
+ * **"it would have looked like a 1,903-row win and cost 3,682 hidden rows"**, and the same trade at
+ * `references` scale is 346 won for 1,161 hidden.
+ *
+ * MIRRORS `RESERVED_PLATFORM_NAMESPACES` (script/m14/incoming-rule.ts) — the arbiter's own reserved
+ * list, JLS §6.1 / JPMS. `src/ast` must not import from `script/`, so this is a transcription with the
+ * authority named, not a second opinion.
+ */
+const GROOVY_RESERVED_PLATFORM_ROOTS: ReadonlySet<string> = new Set(["java", "javax", "jakarta"])
+
 const GROOVY_ANNOTATION_LIBRARIES: ReadonlySet<string> = new Set([
   "Override", "CompileStatic", "Unroll", "Shared", "Issue", "Generated", "Autowired", "Transactional",
   "AutoCleanup", "SuppressWarnings", "Slf4j", "CompileDynamic", "Artefact", "Delegate", "ToString", "EqualsAndHashCode",
@@ -658,6 +694,57 @@ export class RealGroovyAnalyzer implements ASTEngine.LanguageAnalyzer {
           },
         })
       }
+    }
+
+    // ── THE RESERVED-PLATFORM-ROOT CITATION ON `references` (2026-11-29) ──────────
+    //
+    // ★ THE SAME ASYMMETRY THAT MADE `decorates` RECOVERABLE, one kind over. `decorates` recovered
+    // 13,961 residual edges by carrying a citation; `references` read extOK 0 with 91,012 unresolved in
+    // the merged closure — because this lane emitted NO claim of any kind, while java emits them on the
+    // same JVM family.
+    //
+    // ⇒ ROOT-BY-ROOT IS THE WHOLE SAFETY ARGUMENT, AND IT IS EVIDENCE RATHER THAN TASTE. The census
+    // (validation/m14/measurements/groovy-residual-census-2026-11-29.md, 300 files, 14,984 non-resolved
+    // rows, no truncation) classified every dotted `references` row by whether its root is a package
+    // THIS CORPUS DECLARES — all 8,078 corpus files scanned for `package` declarations:
+    //
+    //     naming a root the corpus DECLARES      : 1,161  (77.5%)
+    //     naming a root it does NOT declare      :   346  (22.9%)
+    //
+    // and the top roots are `org` 706 · `grails` 256 · `spock` 154 · `groovy` 89 · `graphql` 85 ·
+    // `geb` 47 — ALL of them packages this corpus declares. A blanket namespace claim on the dotted
+    // half would have certified **1,161 rows of the project's own code as external** — the
+    // `decorates-claim-list-blind` hiding failure at four times the scale, and precisely what
+    // `extFAIL` exists to catch. That is why this list is three roots and not a namespace heuristic.
+    //
+    // ⇒ IT CAN ONLY EVER REPLACE AN UNRESOLVED ROW. Measured: 0 of the 1,161 candidate dotted rows were
+    // resolved — every one was already unresolved — so attaching the claim cannot displace a resolution.
+    // It is safe where an owner channel is not, and the difference is exactly this measurement.
+    //
+    // WHY THE EDGE AND NOT A FLAG: `languageNamespace` is the arbiter's own list-checkable claim kind
+    // (`script/m14/incoming-rule.ts` NAMESPACE_CLAIM_KEY): the roots ARE the claim, a target outside
+    // them is REFUTED into `extFAIL`, and the arm measures whether that happened. A generic
+    // `isExternal: true` would be an assertion nobody can check.
+    //
+    // WHY `strict-absent`: the arbiter honours the claim ONLY where the run declares nothing for the
+    // target, so a project that vendors its own class under a reserved root still resolves to its own
+    // declaration and the claim falls through — the same policy marker the decorates vocabulary uses.
+    //
+    // WHY DOTTED ONLY: a bare target (`TimeUnit`) has no leading segment for `namespaceMatchOf` to
+    // match, so a root claim on one is vacuous. The census measured calls/uses/instantiates at
+    // 99.9%/100%/97.9% BARE, which is why no claim was built for those kinds at all.
+    for (const rel of relationships) {
+      if (rel.type !== ASTEngine.RelationshipType.References) continue
+      const md = rel.metadata as Record<string, unknown> | undefined
+      if (!md || typeof md !== "object") continue
+      if (md.languageNamespace !== undefined) continue
+      const target = String(rel.target ?? "")
+      const dot = target.indexOf(".")
+      if (dot <= 0) continue // bare: not claim-shaped
+      const root = target.slice(0, dot)
+      if (!GROOVY_RESERVED_PLATFORM_ROOTS.has(root)) continue
+      md.languageNamespace = [root]
+      md.languageNamespacePolicy = "strict-absent"
     }
 
     this.classifyEvidenceTier(relationships)
