@@ -19,13 +19,20 @@ cited from here, and nothing that lives only in a chat transcript is treated as 
 
 ## 1. Where the lane stands
 
+**THE OWNER'S SIX DONE CONDITIONS: 6 of 6 PASS** — `bun run script/m14/clojure/completion-conditions.ts` reads each one from a
+committed artifact and prints the evidence that answered it (A implemented 11/11 · B whole population 646/646, one population string
+across all 10 cause rulings · C the per-type buckets sum to the arm's TOTAL 43,413 · D 10/10 walls carry a count AND a falsifier ·
+E fixtures 84/0 · F zero regex literals). `completion-gate.ts` answers the same six with the same code, and it cannot print ANY row
+today because its positive control is pinned to the ruby lane's live declaration (`completion-gate.ts:656`) and that lane is
+mid-flight; the gate is re-read at closure, and this instrument exists so a lane's verdict is not unreadable because of another lane.
+
 | measure | value | instrument |
 |---|---|---|
 | applicable / implemented / excluded vocabulary | **11 / 11 / 3** (`decorates`, `mixes_in`, `part_of` ruled) | `coverage-block-gate.ts`, 0 block problems |
 | fixtures | **84 pass / 0 fail** | `run-fixtures.ts --lang clojure` |
 | mutants | **108 caught / 0 survived** | `mutate-analyzer.ts --lang clojure` |
 | core-surface derivation | **655 derived + 70 extras = 725**, 0 MISSING / 0 UNDECLARED / 0 STALE | `m49/verify-clj-core-list.ts` |
-| regex in the analyzer | **0** | `reviews/regex-policy.md`, `regex-census.json` |
+| regex in the analyzer | **0** | `script/m14/no-regex-gate.sh`, `validation/m12/results/regex-census.json` (regenerated from HEAD) — **this wave's own defect, caught by the census: the CLJ-D70 class table shipped 3 literals** (`/^.*\./` twice, `/[A-Z]/` once). `completion-gate`'s condition F fails on ONE, so they became `lastSegmentOf` / `startsUppercase` scans, and the field-marker lookahead in the dot form became `stripFieldMarker`. Equivalence proven by population, not by reading: the class-import census still reports 470 rows / 333 classes |
 | arm: edges | **43,413** | `incoming-gate.ts` (whole population, below) |
 | arm: resolved / external / ambiguous / unresolved | **30,227 / 9,886 / 770 / 2,530** (the five classes sum to 43,413; `amb(kind)` 121 is a SUBCOUNT of the 770, carried beside it and never added) | same |
 | arm: ambiguous + unresolved | **3,300** (was **5,388** at the same population before this wave; 3,280 before the last two fixes) | same |
