@@ -1,0 +1,82 @@
+{
+  "fixtureId": "swift/base-kind-presumption",
+  "language": "swift",
+  "authoredBeforeAnalyzerRun": true,
+  "rationale": "BASE-KIND PRESUMPTION (2026-11-29). Measured defect: 452 of 1,336 `extends` edges (33.8%) name a type the corpus declares as a PROTOCOL, because the first-base kind rule falls back to `\"class\"` when the base is declared in another file — and the resulting edge carried confidence 1.0 / evidenceClass `structural`, indistinguishable from a verified superclass. A WRONG LABEL IS WORSE THAN A MISSING ONE because a consumer acts on it. The fix is DISCLOSURE, not a different coin flip: the deterministic label still stands (Swift requires SOME answer for a class's first base), but an unknown kind now publishes confidence 0.6 and reasonCode `base-kind-presumed-class`, which tiers it `inferred` below the 0.7 line. Guessing `implements` instead would mislabel every genuine cross-file superclass — the same defect in the other direction — so the label is deliberately unchanged and only the CLAIM is corrected. The fixture pins all three states: known-class (extends, 1.0, no reason), known-protocol (implements, 1.0, no reason), and unknown (label kept, disclosure added).",
+  "expectRelationships": [
+    {
+      "type": "extends",
+      "source": "Verified",
+      "target": "LocalBase",
+      "confidenceMin": 1.0,
+      "note": "KNOWN AND A CLASS — declared in this file, so the superclass label is a FACT and carries no reasonCode"
+    },
+    {
+      "type": "implements",
+      "source": "Adopter",
+      "target": "LocalProtocol",
+      "confidenceMin": 1.0,
+      "note": "KNOWN AND A PROTOCOL — declared in this file, so the first base is an ADOPTION. This row is the one the 452-edge defect got wrong for cross-file bases."
+    },
+    {
+      "type": "extends",
+      "source": "Presumed",
+      "target": "ExternalBase",
+      "confidenceMax": 0.6,
+      "note": "UNKNOWN TO THIS FILE — the deterministic label stands (Swift needs an answer), but the row discloses that the kind was presumed"
+    },
+    {
+      "type": "extends",
+      "source": "Presumed",
+      "target": "ExternalBase",
+      "meta.reasonCode": "base-kind-presumed-class"
+    },
+    {
+      "type": "extends",
+      "source": "MislabelCandidate",
+      "target": "ExternalProto",
+      "confidenceMax": 0.6,
+      "note": "THE 452-EDGE CASE: this base is a protocol in the wider corpus. The file cannot know that, so publishing `extends` is correct behaviour — but only WITH the disclosure. This row is what makes the residue countable from the store instead of only from a probe."
+    },
+    {
+      "type": "extends",
+      "source": "MislabelCandidate",
+      "target": "ExternalProto",
+      "meta.reasonCode": "base-kind-presumed-class"
+    }
+  ],
+  "forbidRelationships": [
+    {
+      "type": "extends",
+      "source": "Presumed",
+      "target": "ExternalBase",
+      "confidenceMin": 0.9,
+      "comment": "THE DEFECT: a presumed base must never publish at the verified tier. Before this fix the row read 1.0/structural, which is exactly what made 452 wrong labels invisible to any threshold."
+    },
+    {
+      "type": "extends",
+      "source": "MislabelCandidate",
+      "target": "ExternalProto",
+      "confidenceMin": 0.9
+    },
+    {
+      "type": "extends",
+      "source": "Adopter",
+      "target": "LocalProtocol",
+      "comment": "A KNOWN protocol must never be published as a superclass — the label error in the direction the disclosure fix must not introduce"
+    },
+    {
+      "type": "implements",
+      "source": "Presumed",
+      "target": "ExternalBase",
+      "comment": "and the label must not flip to implements on a presumption — that would mislabel every genuine cross-file superclass, the same defect inverted"
+    },
+    {
+      "type": "extends",
+      "source": "Verified",
+      "target": "LocalBase",
+      "meta.reasonCode": "base-kind-presumed-class",
+      "comment": "a KNOWN kind must never carry the presumption marker — the disclosure has to mean something"
+    }
+  ]
+}

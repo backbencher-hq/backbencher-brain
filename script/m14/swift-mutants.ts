@@ -385,6 +385,37 @@ const ONTOLOGY_MUTANTS: SwiftMutant[] = [
       }),
     }),
   },
+  // ── BASE-KIND PRESUMPTION (2026-11-29) ─────────────────────────────────────────────────────────
+  {
+    id: "swift/base-kind-presumption-undisclosed",
+    language: "swift",
+    defectClass: "confidence-corruption",
+    description:
+      "BASE-KIND regression: republishes a PRESUMED first-base kind at the verified tier (1.0, structural, no reasonCode). MEASURED on the 1,256-file draw: 452 of 1,336 `extends` edges (33.8%) name a type the corpus declares as a PROTOCOL, and at 1.0 they are indistinguishable from a verified superclass — so a consumer acts on a wrong label. Caught by swift/base-kind-presumption's two confidenceMin:0.9 forbid rows and its reasonCode expects",
+    transform: (r: any) => ({
+      ...r,
+      relationships: rels(r).map((x: any) => {
+        if (!x?.metadata?.reasonCode || x.metadata.reasonCode !== "base-kind-presumed-class") return x
+        const md = { ...x.metadata }
+        delete md.reasonCode
+        return { ...x, confidence: 1.0, metadata: { ...md, evidenceClass: "structural" } }
+      }),
+    }),
+  },
+  {
+    id: "swift/base-kind-label-flipped-to-implements",
+    language: "swift",
+    defectClass: "relationship-mislabelling",
+    description:
+      "BASE-KIND regression: 'fixes' a presumed superclass by guessing `implements` instead — the same defect INVERTED, since it mislabels every genuine cross-file superclass. The disclosure is the fix; the label is deliberately unchanged. Caught by swift/base-kind-presumption's `implements Presumed -> ExternalBase` forbid row",
+    transform: (r: any) => ({
+      ...r,
+      relationships: rels(r).map((x: any) => {
+        if (type(x) !== "extends" || x?.metadata?.reasonCode !== "base-kind-presumed-class") return x
+        return { ...x, type: "implements", metadata: { ...x.metadata, isImplements: true } }
+      }),
+    }),
+  },
 ]
 
 export const SWIFT_ONTOLOGY_MUTANTS: SwiftMutant[] = ONTOLOGY_MUTANTS

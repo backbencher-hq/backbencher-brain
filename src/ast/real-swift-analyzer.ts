@@ -1211,13 +1211,47 @@ export class RealSwiftAnalyzer implements ASTEngine.LanguageAnalyzer {
       // sides; unknown externals keep the deterministic Swift rule: first
       // base = superclass (extends) when the kind is a class, else implements.
       // Structs and actors have NO superclass, so every base is implements.
+      // THE KIND OF THE FIRST BASE, AND WHETHER THIS FILE KNOWS IT.
+      //
+      // MEASURED DEFECT (`swift-extends-split-probe.ts` over the 1,256-file draw): **452 of 1,336
+      // `extends` edges (33.8%) name a type the corpus declares as a PROTOCOL** — an adoption
+      // wearing the superclass label. The mechanism is the `?? "class"` fallback below: a first base
+      // declared in ANOTHER FILE is unknown to this file, so it was silently presumed a class and
+      // published as `extends`. A WRONG LABEL IS WORSE THAN A MISSING ONE, because a consumer acts
+      // on it — that is why this is fixed rather than only recorded.
+      //
+      // THE FIX IS HONESTY, NOT A GUESS IN THE OTHER DIRECTION. The label stays whatever the
+      // deterministic Swift rule says (an unknown first base is presumed a class — the language
+      // requires SOME answer), but the edge now SAYS it is a presumption, exactly as this lane's
+      // `overrides` Pass-3 does (`reasonCode: "first-parent-guess"`, confidence 0.5, tier
+      // `inferred`) and as java/groovy's Pass 3 records. A consumer that thresholds at 0.7 no
+      // longer acts on a coin flip, and the 452 rows are countable from the stored graph instead of
+      // only from a probe.
+      const firstBaseKind = bases.length > 0
+        ? (inFileKinds.get(bases[0]) ?? crossFileKinds?.get(bases[0]))
+        : "class"
+      const firstBaseKindKnown = firstBaseKind !== undefined
       const firstIsSuperclass =
         kind === ASTEngine.SymbolKind.Class &&
-        (bases.length > 0 ? (inFileKinds.get(bases[0]) ?? crossFileKinds?.get(bases[0]) ?? "class") === "class" : true)
+        (bases.length > 0 ? (firstBaseKind ?? "class") === "class" : true)
       for (let i = 0; i < bases.length; i++) {
         const base = bases[i]
         parents.push(base)
         const isExtends = firstIsSuperclass && i === 0
+        // THE PRESUMPTION IS DISCLOSED ON THE ROW. Only the FIRST base can carry it (i === 0 is the
+        // only slot the class-kind rule decides); every later base is an adoption by grammar, not by
+        // inference, and stays at 1.0.
+        // ONLY A CLASS's first base is decided BY THE KIND RULE, so only that slot can be a
+        // PRESUMPTION. A struct's or actor's first base is an adoption by GRAMMAR (Swift gives them
+        // no superclass at all), and an enum's is an adoption by the raw-value rule — their label is
+        // not inferred from a kind, so disclosing a presumption on them would be a false marker.
+        // Measured: applying it to every i === 0 relabelled `struct Order: Equatable` as inferred
+        // and broke swift/payload-and-complexity's structural pin, which is the fixture doing its job.
+        const presumed =
+          i === 0 &&
+          bases.length > 0 &&
+          !firstBaseKindKnown &&
+          kind === ASTEngine.SymbolKind.Class
         if (isExtends && superByClass) superByClass.set(symbol.name, base)
         relationships.push({
           type: isExtends ? ASTEngine.RelationshipType.Extends : ASTEngine.RelationshipType.Implements,
@@ -1225,9 +1259,13 @@ export class RealSwiftAnalyzer implements ASTEngine.LanguageAnalyzer {
           target: base,
           isExternal: true,
           weight: isExtends ? 1 : 0.9,
-          confidence: 1.0,
+          confidence: presumed ? 0.6 : 1.0,
           line_number: this.nodeLine(baseSites[i].node),
-          metadata: { isImplements: !isExtends },
+          metadata: {
+            isImplements: !isExtends,
+            // Read by classifyEvidenceTier (below 0.9 -> `inferred`) and countable from the store.
+            ...(presumed ? { reasonCode: "base-kind-presumed-class" } : {}),
+          },
         })
       }
       if (parents.length > 0) classHierarchy.set(symbol.name, parents)
@@ -2166,17 +2204,40 @@ export class RealSwiftAnalyzer implements ASTEngine.LanguageAnalyzer {
    * `: Type` annotation states its type, a property's declared type states it — and the analyzer has
    * always dropped that fact.
    *
-   * THE CONTRACT IS ADDITIVE METADATA ONLY, exactly as the java lane's RECEIVER TYPING contract
-   * (`real-java-analyzer.ts:499`, owner contract 2026-10-18) established for the fleet:
+   * THE CONTRACT IS THE FLEET'S RECEIVER TYPING CONTRACT (`real-java-analyzer.ts:499`, owner contract
+   * 2026-10-18) applied to Swift:
    *
    *     metadata.owner          = the declared type's name, as written
    *     metadata.ownerEvidence  = WHICH declaration stated it
    *
-   * **No target spelling changes.** The leaf target stays (that is the family's contract and the
-   * oracle's), so this CANNOT move a resolution or an ambiguity count on its own — it records what
-   * the syntax already says, which is what a downstream consumer needs to disambiguate the row and
-   * what a future resolver needs to bind it. A measurement that changed the counts by claiming a
-   * resolution the analyzer cannot prove would be the overclaim this programme exists to remove.
+   * **THE TARGET SPELLING DOES NOT CHANGE** — the leaf stays, because that is the family contract and
+   * the differential oracle mirrors it. But **THIS IS NOT "METADATA ONLY", AND AN EARLIER VERSION OF
+   * THIS COMMENT SAID IT WAS.** The claim "it cannot move a resolution or ambiguity count" was
+   * asserted rather than measured, and it is false: `script/m14/incoming-gate.ts:2073` reads this very
+   * key —
+   *
+   *     const ownerVerdict = e.owner !== null && (e.label === "calls" || e.label === "uses")
+   *       ? ownerChannelVerdict(ownerPools.get(e.repo) ?? EMPTY_OWNER_POOLS, …)
+   *
+   * — and the gate's own comment at `:2071-2073` states the rule: *"For those rows the channel is
+   * AUTHORITATIVE: the store withdraws the name binding, so a name-count outcome is not what
+   * production holds — it is what production deliberately discarded."* A row carrying an owner STOPS
+   * being counted by the name model and is re-bound by `script/m14/owner-channel.ts`, whose verdict is
+   * one of `resolved` (the owner's pool holds exactly one admissible member) or `declined` (absent,
+   * ambiguous, or not a direct member). **A DECLINE IS NOT A RESOLUTION** — production withdrew the
+   * binding, so a declined row is `unresolved`, and reading "owner present ⇒ resolved" would inflate
+   * the rate exactly the way the bare-leaf overrides spelling inflated nothing and hid everything.
+   *
+   * THE MEASURED RESULT IS NOT YET A WIN, and this comment says so rather than shipping a claim. On
+   * `--repo=duckdb` (45 files) 137 rows carried an owner: the channel resolved **0**, declined **137**
+   * (`ownerAbsent` 118 · `noMember` 19), and **80 rows that the name model had resolved are now
+   * `unresolved`** because the channel is authoritative and declines them. The cause is named and it is
+   * not in this file: `script/m14/owner-channel.ts:57`'s `OWNER_CLASS_LIKE` is
+   * `{class, interface, trait, enum}` — **no `struct`, no `actor`, no `extension`** — while duckdb
+   * declares 121 extensions + 25 structs against 19 classes, so ~88% of its type declarations never
+   * enter the pool. THE CHANNEL IS A PREREQUISITE THAT IS CURRENTLY NET-NEGATIVE. Extending that set is
+   * a SHARED-file change needing a fleet-wide re-measure, so it is reported, never made here. Full
+   * measurement, cause and falsifier: `validation/m14/measurements/swift-owner-channel-2026-11-29.md`.
    *
    * WHAT IS DELIBERATELY NOT CLAIMED, each because the evidence is not in the file:
    *   · an implicit `this.method()` receiver — the enclosing type is already the edge's SOURCE, so
