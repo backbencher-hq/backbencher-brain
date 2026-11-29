@@ -15,6 +15,7 @@
 | --- | --- | --- |
 | name | ✅ | `class_declaration` → `name` identifier; `function_declaration`/`generator_function_declaration` → `name` identifier; `method_definition` → `name` property_identifier (constructor → `constructor`); `field_definition` → `property` (private `#x` → `x`); module-scope `variable_declarator` → `name` identifier (function-valued → Function, const → Constant, let/var → Variable); module-scope destructuring bindings → `collectPatternPairs`, **and only when the name is writable** (JSD35) |
 | kind | ✅ | class → Class; function/generator/async → Function; method → Method; accessor (`get`/`set` token child) → Property; field → Property; `new`-only constructors → Constructor; prototype method (`X.prototype.m = fn`) → Method; module-scope const → Constant, let/var → Variable |
+| constructor-assigned members | ✅ (2026-11-29) | `this.<name> = …` inside a class body publishes a `property` symbol with `ownerName` = the enclosing class, **once per (owner, name), at the first assignment**, `metadata.constructorAssigned`. A member the class ALSO declares as a field is left to the field (no duplicate), and `this.x` outside a class or `w.x` on another object publishes nothing. MEASURED on a 529-file draw: rows that already carry `metadata.owner` but whose member the file never published fell **2,678/4,182 (64.0%) → 1,801/4,182 (43.1%)**, and gate `contains` grew 837 → 976 while staying 100% resolved. Pinned by `javascript/constructor-assigned-members-1017` |
 | qualified/container name | ✅ | `scope` = enclosing chain (module → class → function) joined; `ownerName`/`ownerKind` from the nearest class scope, **except for an object literal's member, whose owner is the literal's binding** (JSD37) |
 | range (start/end line + column) | ✅ | `node.startPosition`/`endPosition` via `nodeToRange` |
 | parameters | ✅ | `formal_parameters` → identifier / `assignment_pattern` left / destructured patterns (recorded but never symbols) / `rest_pattern` inner identifier |
@@ -59,7 +60,7 @@ has been run since they landed.
 | extends | **EMITTED** | svelte 15 / 14; ts corpus 3,575 / 1,031; **lodash 0** (ES5 has no `class`) | `class_heritage` → base class leaf name | 1.0 |
 | implements | **EMITTED** (2026-11-13) — via **JSDoc `@implements`**, the only way JavaScript states conformance. The earlier RULED verdict is **SUPERSEDED**: its six instruments correctly proved the language has no `implements` CLAUSE and no analyzer path emitted the label, but neither asked how JS code states the relationship. Measured in real production code: `svelte/.../compile_diagnostic.js` carries `@typedef {{…}} ICompileDiagnostic` then `@implements {ICompileDiagnostic}` on `export class CompileDiagnostic` | svelte 600-file draw: truth **1** / analyzer **1** / covered **1** / FABRIC **0** | the JSDoc block preceding a `class_declaration`; text-scan (no regex); forms `{IFoo}`, bare `IFoo`, `{Iterable<T>}`→`Iterable`, `{A\|B}`→both, `{ns.IFoo}`→leaf. Source = the class, target = the interface name, `viaJSDoc: true`, resolved later by the store exactly as a base is | 1.0 |
 | instantiates | **EMITTED** | svelte 140 / 72; lodash 586 / 21; ts corpus 6,415 / 1,264 | `new_expression` → constructor leaf name; 55 global runtime constructors filtered (`JS_GLOBAL_CONSTRUCTORS`) | 0.95 |
-| imports | **EMITTED** | svelte 7,120 / 3,317; lodash 78 / 27; ts corpus 12,842 / 2,030 | ESM `import_statement` → per item. **A LOCAL relative/absolute module's NAMED specifier targets the DECLARED name** (`import { draw as render } from "./lib"` → `draw`), because the local binding is a name in THIS file and publishing it lets the store's name pass attach the row to an unrelated same-named declaration (measured: it bound `Widget.render`). The local binding is kept in `imports[]` and `metadata.declaredName`. **A LOCAL DEFAULT specifier keeps `<module>:<binding>`** (`import Def from "./lib"` → `./lib:Def`) so the module-aware resolver can reach the target module's default export; it resolves (`Def → Main`) through the wired `resolveImportTargets`. **A namespace specifier keeps `<module>:*`**. An EXTERNAL specifier keeps `<specifier>:<binding>`. **A named re-export now publishes ONE row per written member** (`export { readFile as read } from "fs"` → `fs:readFile` at 1.0 with `metadata {isReExport, declaredName, exportedAs}`), and `export *` / `export * as ns` / `export {}` keep `<module>:*` at 0.6, marked `unresolved`, discriminated by `metadata.starForm` (`all` vs `namespace`). Re-export and `exports` rows are sourced at the family sentinel `(file)` with `metadata.fileLevel`, not the module basename (a basename is a legal identifier; 155 of the first 250 admitted files declare a symbol equal to their module name — `visitors/Attribute.js` → `function Attribute`). **DEBT, stated: the differential's import oracle still spells the OLD contract and is master-owned — see Open finding §5** | 1.0 named/default, 0.6 for a `*` leaf (JD-J12: `*` names no symbol) |
+| imports | **EMITTED** | svelte 7,120 / 3,317; lodash 78 / 27; ts corpus 12,842 / 2,030 | ESM `import_statement` → per item. **A LOCAL relative/absolute module's NAMED specifier targets the DECLARED name** (`import { draw as render } from "./lib"` → `draw`), because the local binding is a name in THIS file and publishing it lets the store's name pass attach the row to an unrelated same-named declaration (measured: it bound `Widget.render`). The local binding is kept in `imports[]` and `metadata.declaredName`. **A LOCAL DEFAULT specifier keeps `<module>:<binding>`** (`import Def from "./lib"` → `./lib:Def`) plus `metadata.declaredKind = "default"`, which is the exact key the production store's default-export rule reads (`src/ast/import-resolution.ts:452`). ⚠ **CORRECTED 2026-11-29 (deep review F1/F7): the arbiter does not read `declaredKind` at all** (`grep -c declaredKind script/m14/incoming-rule.ts` → 0), so in every GATE run these rows read `unresolved` however well they resolve in production. The two-file proof: `import { Named } from "./b.js"` resolves and `import Widget from "./b.js"` does not, in the same file, against the same module. Scale: 354 default imports per 529-file draw (≈8,300 whole population). The row is NOT respelled to satisfy the gate — the disagreement is the store's to settle (`validation/m14/verification/JAVASCRIPT-DEEP-REVIEW.md`, F1/F7). **A namespace specifier keeps `<module>:*`**. An EXTERNAL specifier keeps `<specifier>:<binding>`. **A named re-export now publishes ONE row per written member** (`export { readFile as read } from "fs"` → `fs:readFile` at 1.0 with `metadata {isReExport, declaredName, exportedAs}`), and `export *` / `export * as ns` / `export {}` keep `<module>:*` at 0.6, marked `unresolved`, discriminated by `metadata.starForm` (`all` vs `namespace`). Re-export and `exports` rows are sourced at the family sentinel `(file)` with `metadata.fileLevel`, not the module basename (a basename is a legal identifier; 155 of the first 250 admitted files declare a symbol equal to their module name — `visitors/Attribute.js` → `function Attribute`). **DEBT, stated: the differential's import oracle still spells the OLD contract and is master-owned — see Open finding §5** | 1.0 named/default, 0.6 for a `*` leaf (JD-J12: `*` names no symbol) |
 | exports | **EMITTED** | svelte 4,856 / 3,404; lodash 60 / 12; ts corpus 26,043 / 3,148 | ESM `export` statements (declaration, export_clause, default); CJS `module.exports = { … }` (object keys), `exports.x = …` → exported name. **Source is `(file)` + `metadata.fileLevel`.** **The export record's own metadata is carried through** (`{isDefault, ...item.metadata}`), so a NAMED default declaration's row carries `metadata.localName` (`export default class Main` → `localName: "Main"`); `loadImportInputs` uses it to recover the declaration, which is what lets `import Def from "./lib"` resolve to `Main` (JSD53, m40 JD2.4) | 1.0 |
 | overrides | **EMITTED** | svelte 52 / 7 files (all at 0.5); ts corpus **630 / 148** `[re-measured, was 644 / 158]`; **lodash 0** | derived member matching base-class member name, over METHODS, CONSTRUCTORS and ACCESSOR PAIRS; an accessor pair is a prototype member, so `get x()`/`set x(v)` shadow a base accessor too, and the pair collapses to ONE edge (J10). Symbol kinds are unchanged by that widening — accessors are still kinded `property`. A `#private` name can neither be declared by a base nor shadowed by a subclass, so it is always silent (J9). Base resolved via extends + cross-file harness companion (`User.format → BaseService.format`) | 0.95 in-file verified, 0.5 first-parent guess |
 | contains | **EMITTED** | svelte 654 / 63; lodash 16 / 8; ts corpus **23,121 / 3,483** `[re-measured, was 23,209]` | computed from `ownerName` on symbols (single pass) — class members, object-literal members, prototype methods | 1.0 |
@@ -990,3 +991,52 @@ Two corpus facts that decide how these numbers may be read:
 ## Issue
 
 Closes M12.10 (GitHub issue #149). Ontology round: `docs/analyzers/ONTOLOGY-WORKSTREAM.md`.
+
+## Deep review 2026-11-29 — the wall, named
+
+Whole population at this commit (`incoming-gate.ts --json javascript js,mjs,cjs,jsx 0`,
+corpus root excluding the two Elixir repos — see the shared-instrument blocker below):
+**12,368 files / 92 repos / 0 parse failures**, 1,645,455 edges, **resolved 229,503 (13.9%)**,
+ambiguousByDecl 104,913, unresolved 467,667, externalVerified 102,609, **bindingVerified 740,763**.
+
+### The buckets are not one number
+
+The largest bucket is **not** unresolved. `bindingVerified` at **740,763 rows (45% of every edge)** is
+the analyzer's own proof that a lexical binding answers the name at that site
+(`localBindingTarget` → `source\0name`); the arbiter verifies the SPELLING and the fleet rule counts a
+declared binding as non-resolved. Whether a local variable deserves a published symbol is an ontology
+question, not a resolution bug, and it is recorded as one rather than "fixed" by respelling rows.
+
+### Every untypable member row now says why
+
+`metadata.bindReason` ∈ {`owner-member`, `host-global-receiver`, `receiver-type-unknown`,
+`receiver-not-typable`}, on `calls` AND `uses`. Before this, **all 1,255 unresolved `calls` and 328
+unresolved `uses` in a 400-file draw carried `-` in both of the gate's reason columns**, so the largest
+block of the lane's unresolved edges could not be dispositioned. Measured after: calls 1,058 / 112 / 76
+/ 22 and uses 282 / 22 / 12. `host-global-receiver` uses a CLOSED, PLATFORM-CITED list (WHATWG
+Window/Worker, the console spec, Node's module/process globals, ECMA-262 `globalThis`/`self`), never the
+corpus. Pinned by `javascript/wall-reason-codes-1018`.
+
+The `owner-member` residue (76 calls, 22 uses) is measured to be members **inherited from a base class
+declared in another file** (`toggle` 21, `show` 14, `_element` 13, `hide` 11): the lane's owner channel
+walks in-file ancestors only, and cross-file inheritance closure belongs to the store.
+
+`receiver-type-unknown` is measured, not assumed, and is **not fixable per file**: sampled rows are
+`target.closest("details")`, `e.setAttribute(…)`, `$(me).removeClass(…)` — DOM and jQuery members on
+locals and parameters whose type the file never states. JSDoc `@returns` inference was measured as a
+candidate and rejected on size: **247 tags in 529 files (24 files)**.
+
+### Imports: three classes, none safely claimable (measured before writing anything)
+
+Of 1,962 import rows in a 529-file draw: **1,213 (62%)** name a bare package specifier, 684 are
+relative, 37 are namespace. A blanket `packageScope` claim would **verify 616 and REFUTE 582** against
+the nearest `package.json` (the refutations are `@ember/*` build-supplied imports and bundler-alias paths
+like `root/constants`); a `projectFile` claim on the relative rows would verify 487 and **refute 197**
+(targets are `.tsx`/`.ts`/`.vue` files the population does not admit, and bundler aliases). Neither was
+written: a claim refuted by a run is worse than no claim.
+
+### Shared-instrument blocker (reported, not patched)
+
+`script/m14/manifest-reader.ts:376` raises `ReferenceError: camel is not defined` (an uncommitted
+parallel edit). Any gate run whose corpus contains a `mix.exs` aborts in
+`manifestDependenciesIn`, so the whole-population number above is a 92-repo corpus rather than 94.
