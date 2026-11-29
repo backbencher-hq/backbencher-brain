@@ -403,3 +403,47 @@ count, because a sample must say what it sampled.
 
 Fixtures **64/64** after three expectation files were corrected to the new names, with `meta.headingText`
 pinning the written form the name is derived from.
+
+---
+
+## Round 4 — the whole-population triage (652,556 non-resolved rows, classified)
+
+`incoming-gate.ts cpp … 0 --dump` over 6,641 files, every non-resolved row classified by the SHAPE of
+its target. This is the evidence F11/F12 needed, and it changes what the fix list should be.
+
+| type | std-qualified | std-unqualified | all-caps (macro) | scope-qualified | bare | non-resolved |
+| --- | --- | --- | --- | --- | --- | --- |
+| calls | 0 | 25,846 | **79,969** | 0 | **440,308** | 546,123 |
+| uses | 0 | 1,049 | 527 | 1 | **47,035** | 48,612 |
+| part_of | 0 | 1,225 | 0 | 0 | **31,028** | 32,253 |
+| imports | 0 | 1,036 | 0 | 0 | **8,015** | 9,051 |
+| instantiates | 0 | 49 | 13 | 0 | 2,075 | 2,137 |
+| references | 77 | 16 | 0 | 1,170 | 344 | 1,607 |
+| extends | 0 | 5 | 5 | 0 | 1,317 | 1,327 |
+| exports | 0 | 0 | 330 | 0 | 0 | 330 |
+| overrides | 0 | 0 | 0 | 0 | 39 | 39 |
+
+**What the shapes say:**
+
+* **`calls` is a MEMBER-LEAF wall, not a standard-library one** — `size` 13,369 · `push_back` 7,237 ·
+  `get` 6,213 · `Handle` 8,076 · `Cast` 6,166 · `make_uniq` 5,510. These are members of project types
+  whose receiver the per-file model cannot type; only the index (or an owner claim) can. That is the
+  same wall the ceiling measurements priced at 174 rows per 21,341 for per-file heuristics.
+* **Test-framework macros are a named class of their own**: `EXPECT_EQ` 14,006 · `ASSERT` 12,059 ·
+  `CHECK` 8,089 (`all-caps` 79,969 rows in total). A macro invocation is published as a `calls` row,
+  which is what the family does everywhere, but no per-file model can know a macro it never saw defined.
+* **`instantiates` and `extends` are almost entirely PROJECT types** (`Value` 321, `Regexp`, `LogicalType`;
+  `true_type`/`false_type` 235, `Test`, `MessageGlobalsBase`, `PhysicalOperator`) — i.e. types declared
+  in a file outside the run's key space, not `std::` names. The fix is the index/file space, not a claim.
+* **`part_of` is the include-part stem wall** (`exception` 340, `globals` 306, `client_context` 299 …):
+  86% of these name a file that IS in the population, and the file claim cannot name a `.h` without
+  being refuted by a run that admits the C lane's population — the shared-gate finding recorded at F2.
+* **`references` is namespace-shaped** (`duckdb` 226, `nlohmann::literals` 50, `grpc::Status` 46): these
+  are `using namespace` / `using` dependencies, i.e. the type's own contract, and the targets are
+  namespaces the population does not declare as symbols.
+* **`exports` 330 non-resolved are marker names themselves** (`DART_EXPORT` 277, `GTEST_API_` 27) — the
+  export-marker class, already ruled and priced.
+
+**Consequence for the fix order.** The largest rows are not closable by claims or by per-file rules; they
+are closable by the project index's member view (calls/uses), by the gate's file space (part_of/imports)
+and by vocabulary decisions (std traits in `extends`). Two of those three are outside this lane's files.
