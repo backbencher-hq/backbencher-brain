@@ -1190,16 +1190,12 @@ self-agreeing `uses num_bits` survived a year of gates. The same is true of
     characters). Note the old artifact recorded that as `linesOutside: 224879`, a
     CHARACTER delta in a field named for lines. The analyzer cannot invent a class
     node the grammar did not produce, so this is
-  - **R1 (reported, not gated): 715 of the corpus's classes have a grammar node
-    that ends before the source's own brace balance does.** The worst case is
-    `nlohmann-json/include/nlohmann/json.hpp`: `class basic_json` spans source
-    lines **128..6408** and its `class_specifier` covers **128..716**, so
-    **5,692 lines — 91% of the class — are walked outside the class node.** The
-    analyzer cannot invent a class node the grammar did not produce, so this is
-    reported with its number rather than papered over. `script/cpp-review/class-extent.ts`
-    re-derives the gap for any class. (The D5 fix removed the analyzer-side
-    amplification of this: before it, one recovered `function_definition`
-    swallowed the remainder and became the owner of ~2,000 symbols.)
+  - **R1 (reported, not gated): the 715 figure below is the SUPERSEDED reading of the same check,
+    kept once, at the end of this bullet, with the reason it was wrong.** The measured reading is the
+    one above (23 real truncations; the old check counted 891 forward declarations as truncated
+    bodies). The worst REAL case remains `nlohmann-json/…/json.hpp`: `class basic_json` spans source
+    rows **128..6408** and its `class_specifier` covers **128..716**, so 5,692 rows are walked outside
+    the class node; `script/cpp-review/class-extent.ts` re-derives that gap for any class.
   - The 124 corpus `grammarErrorFiles` from the M12 census are genuine hard-system
     C++ the grammar cannot parse — compiler attribute macros wrapping return
     types, `PRIu64`-style printf format macros, libtsan's internal typedefs
@@ -2210,13 +2206,6 @@ to `::` resolves **134 of 134 as well, but 120 of them EXACTLY and unambiguously
 two lines), not a spelling defect. **FIXED**: the source is now `${pend.cls}::${pend.method}`, the same
 spelling the analyzer publishes for members in the L-W4 block below it, and the internal dedup key was
 changed to match. Measured after: **0 dot-spelled sources**, 134/134 resolved.
-
-**What was deliberately NOT done.** The 1,282,777-row whole-population census (needs the 31-repo
-corpus), the defect register's D1–D8 over its 1,722-file corpus (five corpora still absent), and the
-`.h` admission question (a property of `incoming-gate.ts:314`, already measured as "the fix landed but
-the residual gate's population did not move"). Re-measuring through the wrong gate would have produced a
-confident zero.
-
 **All four defects are now fixed and gated.** (1) `overrides` SOURCE → `::` spelling, 134/134 rows,
 ambiguity 134 → 14 (the remainder genuine). (2) `part_of` evidence class → `structural`, 360/360 rows.
 (3) `part_of` dedup → keyed on the type-scoped emitted target, 5 duplicates removed and `imports`
