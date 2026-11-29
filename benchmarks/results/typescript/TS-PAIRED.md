@@ -1,0 +1,96 @@
+# Track A — the discriminating corpus, and the first paired result
+
+**Status: in progress.** This page records what is measured so far so nothing is lost, and states
+plainly what is not yet measured. It will be updated as cells complete.
+
+---
+
+## The problem this phase fixed
+
+The previous corpus could not detect an effect. 79% of graded cells were perfect, so a task was
+solved four times in five whatever the agent did — a saturated instrument. `discriminating.ts`
+classified only **3 of 12** tasks as able to move.
+
+The corpus was rebuilt from commits touching **5–10 source files** instead of 1–2. Those are the
+tasks where a naive reader has to make decisions: which files matter, and which of the touched
+files are tests, docs or incidental. Measured on the same arm A (no bb), the new tasks spread
+across the whole range instead of clustering at 1.0:
+
+| task | source files | arm A f1 | wave | verdict |
+|---|---|---|---|---|
+| `t3-filemap-08eb743` | 7 | **0.000** | TA1W | discriminating |
+| `t3-filemap-d3ec10d` | 10 | **0.444** | TA1W | discriminating |
+| `t3-filemap-5f80cde` | 7 | **0.667** | TA2W | discriminating |
+| `t3-filemap-0a13f2b` | 7 | **0.824** | TA2W | near ceiling |
+| `t3-filemap-2ef9186` | 9 | **0.947** | TA2W | near ceiling |
+
+The `wave` column is not decoration: `d3ec10d`'s arm-A result comes from the **TA1W** baseline wave,
+not the paired wave. Its TA2W cells both ended `infra_error`, so it contributes a corpus-difficulty
+data point and **no pair**. Mixing waves without saying so would be the same class of error as
+reading a stale grade as a current one.
+
+**Task size predicts difficulty; commit subject does not.** That is the measurable finding, and it
+is why the rebuild worked: 1–2 file commits are mechanical, 5–10 file commits require judgement.
+
+---
+
+## The first paired arm comparison
+
+Same model, same prompt, same task, arm A (no bb) against arm C (bb available). Paired so each
+task is its own control.
+
+| task | arm A f1 | arm C f1 | Δ (C−A) | bb calls in C |
+|---|---|---|---|---|
+| `t3-filemap-08eb743` | 0.0000 | 0.0000 | **+0.0000** | 3 |
+| `t3-filemap-2ef9186` | 0.9474 | 0.9474 | **+0.0000** | 1 |
+| `t3-filemap-5f80cde` | 0.6667 | 0.5600 | **−0.1067** | 4 |
+| **mean (n=3)** | **0.538** | **0.502** | **−0.036** | — |
+
+**Two exact ties and one where bb did worse.** In all three, arm C used bb (1–4 calls), so this is
+not the old "treatment never delivered" failure — the tool was used and did not change the answer.
+
+### What this does and does not mean
+
+- **Does:** on tasks that genuinely discriminate, with the treatment actually delivered, **no
+  benefit is visible in three pairs**, and the one non-tie favours the control.
+- **Does not:** establish harm. n=3 pairs cannot distinguish −0.04 from 0. A single pair moves the
+  mean by 0.36. The sign is *not* the result; the absence of any positive pair is the observation.
+
+`0a13f2b` has an arm-C result (0.824) and its arm-A pair is still running, so it is excluded from
+the means above rather than compared against a missing row.
+
+---
+
+## Why the sample is small
+
+Each cell is a real agent session with a **5,100–5,400 second** budget (a 10-file task legitimately
+takes 20–40 minutes). The provider also drops: `grind.sh` counts **7 valid cells in roughly three
+hours**, with outages it waits out rather than burning.
+
+Reaching n≥10 pairs at this rate is a multi-day job, not an afternoon. Saying so here is more
+useful than a number with an n that cannot support it.
+
+---
+
+## Findings worth keeping
+
+1. **Corpus shape is the lever.** 5–10 source files produces a 0.00–0.95 spread on the control arm;
+   1–2 files produces all 1.000. Any future language starts at 5+ files.
+2. **Adoption is solved; benefit is not.** Arm C uses bb in every cell here (1–4 calls) after the
+   guidance fix. The earlier campaign could not even get the tool called.
+3. **Agent variance exceeds the effect.** `5f80cde` differs by 0.107 between arms while `2ef9186`
+   matches to four decimals — both with bb used. That pattern is what a small true effect plus
+   large per-run variance looks like, and it is why n≥10 was the target rather than n=3.
+
+---
+
+## Reproduce
+
+```
+bash script/bench/grind.sh \
+  --tasks benchmarks/.work/TA2/tasks --arms A,C --wave TA2W --passes 90 --sleep 60
+npx tsx script/bench/discriminating.ts
+```
+
+Raw evidence: `benchmarks/.work/TA2W/runs/<cell>/` — each contains `run-record.json`,
+`grade.json`, `trace.ndjson` (the full agent transcript) and `prompt.txt`.
