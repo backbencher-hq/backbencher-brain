@@ -1,8 +1,8 @@
 {
   "bbSeal": {
     "alg": "sha256",
-    "contentSha256": "c44cb6f2b75e7cacb99cc00d61390f2582585d58709aaff669c40ae67b80f02f",
-    "sealedAt": "2026-11-20T23:59:10.000Z"
+    "contentSha256": "74485d3adec76b0567997068a7ffa630e1bd03ea65f73b33388a21a232b7ef41",
+    "sealedAt": "2026-11-29T06:29:03.000Z"
   },
   "checks": [
     {
@@ -18,8 +18,8 @@
       "status": "pass"
     },
     {
-      "description": "per-literal shrink-only register with reasons (49/50 languages pass)",
-      "detail": "unregistered javascript type \"implements_clause\"; unregistered javascript type \"implements_clause\"; unregistered javascript type \"generic_type\"; regression javascript 0->3",
+      "description": "per-literal shrink-only register with reasons (47/50 languages pass)",
+      "detail": "unregistered elixir type \"defexception\"; unregistered javascript type \"non_null_expression\"; unregistered javascript type \"as_expression\"; unregistered javascript type \"type_assertion\"; unregistered javascript type \"satisfies_expression\"; unregistered javascript type \"type_identifier\"; unregistered javascript type \"implements_clause\"; unregistered javascript type \"implements_clause\"; unregistered javascript type \"generic_type\"; unregistered typescript type \"type_only_import\"",
       "id": "dead-literal-gate",
       "status": "fail"
     },
@@ -30,16 +30,26 @@
     }
   ],
   "claimLevel": "L2",
-  "commit": "234cf58204cdea74ef581fbaa05e48fb1817106e",
-  "committedAt": "2026-11-20T18:59:10-05:00",
+  "commit": "e81e7f3073324debfdbb40906ec9a5a2915fe845",
+  "committedAt": "2026-11-29T01:29:03-05:00",
   "data": {
     "deadLiteralRegister": {
       "adjudication": {
         "countRegressions": [
           {
             "from": 0,
+            "lang": "elixir",
+            "to": 1
+          },
+          {
+            "from": 0,
             "lang": "javascript",
-            "to": 3
+            "to": 8
+          },
+          {
+            "from": 0,
+            "lang": "typescript",
+            "to": 1
           }
         ],
         "ok": false,
@@ -47,25 +57,74 @@
         "shrunk": [],
         "unregistered": [
           {
+            "context": "real-elixir-analyzer.ts:comparison",
+            "kind": "type",
+            "lang": "elixir",
+            "line": 2666,
+            "literal": "defexception"
+          },
+          {
+            "context": "real-javascript-analyzer.ts:comparison",
+            "kind": "type",
+            "lang": "javascript",
+            "line": 733,
+            "literal": "non_null_expression"
+          },
+          {
+            "context": "real-javascript-analyzer.ts:comparison",
+            "kind": "type",
+            "lang": "javascript",
+            "line": 743,
+            "literal": "as_expression"
+          },
+          {
+            "context": "real-javascript-analyzer.ts:comparison",
+            "kind": "type",
+            "lang": "javascript",
+            "line": 743,
+            "literal": "type_assertion"
+          },
+          {
+            "context": "real-javascript-analyzer.ts:comparison",
+            "kind": "type",
+            "lang": "javascript",
+            "line": 743,
+            "literal": "satisfies_expression"
+          },
+          {
+            "context": "real-javascript-analyzer.ts:comparison",
+            "kind": "type",
+            "lang": "javascript",
+            "line": 747,
+            "literal": "type_identifier"
+          },
+          {
             "context": "real-javascript-analyzer.ts:findChildByType",
             "kind": "type",
             "lang": "javascript",
-            "line": 1036,
+            "line": 1106,
             "literal": "implements_clause"
           },
           {
             "context": "real-javascript-analyzer.ts:findChildByType",
             "kind": "type",
             "lang": "javascript",
-            "line": 1037,
+            "line": 1107,
             "literal": "implements_clause"
           },
           {
             "context": "real-javascript-analyzer.ts:comparison",
             "kind": "type",
             "lang": "javascript",
-            "line": 1043,
+            "line": 1113,
             "literal": "generic_type"
+          },
+          {
+            "context": "real-typescript-analyzer.ts:comparison",
+            "kind": "type",
+            "lang": "typescript",
+            "line": 812,
+            "literal": "type_only_import"
           }
         ]
       },
@@ -210,37 +269,37 @@
         "waivedFindings": [
           {
             "justification": "real-cpp-analyzer.ts OWNER_WRAPPER_TYPES (line 2968): a table of C++ LIBRARY TYPE NAMES (unique_ptr, shared_ptr, weak_ptr, auto_ptr, optional, reference_wrapper, atomic) used to recognise an owner-wrapper by its callee's template name. They are identifiers from headers, not parse-tree node types; the auditor's const-initializer heuristic treats the array as a node-type set, and this one is semantic vocabulary (same class as swift's \"String\" entry).",
-            "line": 3233,
+            "line": 3376,
             "literal": "unique_ptr"
           },
           {
             "justification": "real-cpp-analyzer.ts OWNER_WRAPPER_TYPES (line 2968): a table of C++ LIBRARY TYPE NAMES (unique_ptr, shared_ptr, weak_ptr, auto_ptr, optional, reference_wrapper, atomic) used to recognise an owner-wrapper by its callee's template name. They are identifiers from headers, not parse-tree node types; the auditor's const-initializer heuristic treats the array as a node-type set, and this one is semantic vocabulary (same class as swift's \"String\" entry).",
-            "line": 3233,
+            "line": 3376,
             "literal": "shared_ptr"
           },
           {
             "justification": "real-cpp-analyzer.ts OWNER_WRAPPER_TYPES (line 2968): a table of C++ LIBRARY TYPE NAMES (unique_ptr, shared_ptr, weak_ptr, auto_ptr, optional, reference_wrapper, atomic) used to recognise an owner-wrapper by its callee's template name. They are identifiers from headers, not parse-tree node types; the auditor's const-initializer heuristic treats the array as a node-type set, and this one is semantic vocabulary (same class as swift's \"String\" entry).",
-            "line": 3233,
+            "line": 3376,
             "literal": "weak_ptr"
           },
           {
             "justification": "real-cpp-analyzer.ts OWNER_WRAPPER_TYPES (line 2968): a table of C++ LIBRARY TYPE NAMES (unique_ptr, shared_ptr, weak_ptr, auto_ptr, optional, reference_wrapper, atomic) used to recognise an owner-wrapper by its callee's template name. They are identifiers from headers, not parse-tree node types; the auditor's const-initializer heuristic treats the array as a node-type set, and this one is semantic vocabulary (same class as swift's \"String\" entry).",
-            "line": 3233,
+            "line": 3376,
             "literal": "auto_ptr"
           },
           {
             "justification": "real-cpp-analyzer.ts OWNER_WRAPPER_TYPES (line 2968): a table of C++ LIBRARY TYPE NAMES (unique_ptr, shared_ptr, weak_ptr, auto_ptr, optional, reference_wrapper, atomic) used to recognise an owner-wrapper by its callee's template name. They are identifiers from headers, not parse-tree node types; the auditor's const-initializer heuristic treats the array as a node-type set, and this one is semantic vocabulary (same class as swift's \"String\" entry).",
-            "line": 3233,
+            "line": 3376,
             "literal": "optional"
           },
           {
             "justification": "real-cpp-analyzer.ts OWNER_WRAPPER_TYPES (line 2968): a table of C++ LIBRARY TYPE NAMES (unique_ptr, shared_ptr, weak_ptr, auto_ptr, optional, reference_wrapper, atomic) used to recognise an owner-wrapper by its callee's template name. They are identifiers from headers, not parse-tree node types; the auditor's const-initializer heuristic treats the array as a node-type set, and this one is semantic vocabulary (same class as swift's \"String\" entry).",
-            "line": 3233,
+            "line": 3376,
             "literal": "reference_wrapper"
           },
           {
             "justification": "real-cpp-analyzer.ts OWNER_WRAPPER_TYPES (line 2968): a table of C++ LIBRARY TYPE NAMES (unique_ptr, shared_ptr, weak_ptr, auto_ptr, optional, reference_wrapper, atomic) used to recognise an owner-wrapper by its callee's template name. They are identifiers from headers, not parse-tree node types; the auditor's const-initializer heuristic treats the array as a node-type set, and this one is semantic vocabulary (same class as swift's \"String\" entry).",
-            "line": 3233,
+            "line": 3376,
             "literal": "atomic"
           }
         ],
@@ -296,24 +355,24 @@
         "oracleGrammars": 1,
         "oracleNodeTypeCount": 517,
         "referencedFieldLiterals": 5,
-        "referencedTypeLiterals": 113,
+        "referencedTypeLiterals": 130,
         "status": "pass",
         "unknownFields": [],
         "unknownNodeTypes": [],
         "waivedFindings": [
           {
             "justification": "Compared against a RELATIONSHIP RECORD's type (`r.type`/`type` of a relationship row), not against a parse-tree node: the literal is a canonical relationship-kind name this lane emits/metadata-tiers, and no grammar declares node types with these spellings. The auditor's comparison extractor cannot tell the two receivers apart, which is why the finding exists; the code is live and its fixtures pin the tier it assigns.",
-            "line": 2048,
+            "line": 2217,
             "literal": "mixes_in"
           },
           {
             "justification": "Compared against a RELATIONSHIP RECORD's type (`r.type`/`type` of a relationship row), not against a parse-tree node: the literal is a canonical relationship-kind name this lane emits/metadata-tiers, and no grammar declares node types with these spellings. The auditor's comparison extractor cannot tell the two receivers apart, which is why the finding exists; the code is live and its fixtures pin the tier it assigns.",
-            "line": 4362,
+            "line": 5325,
             "literal": "part_of"
           },
           {
             "justification": "Compared against a RELATIONSHIP RECORD's type (`r.type`/`type` of a relationship row), not against a parse-tree node: the literal is a canonical relationship-kind name this lane emits/metadata-tiers, and no grammar declares node types with these spellings. The auditor's comparison extractor cannot tell the two receivers apart, which is why the finding exists; the code is live and its fixtures pin the tier it assigns.",
-            "line": 4382,
+            "line": 5345,
             "literal": "renders"
           }
         ],
@@ -331,10 +390,16 @@
         "oracleGrammars": 1,
         "oracleNodeTypeCount": 204,
         "referencedFieldLiterals": 2,
-        "referencedTypeLiterals": 37,
-        "status": "pass",
+        "referencedTypeLiterals": 38,
+        "status": "fail",
         "unknownFields": [],
-        "unknownNodeTypes": [],
+        "unknownNodeTypes": [
+          {
+            "context": "real-elixir-analyzer.ts:comparison",
+            "line": 2666,
+            "literal": "defexception"
+          }
+        ],
         "waivedFindings": [],
         "wasm": [
           "tree-sitter-elixir.wasm"
@@ -445,7 +510,7 @@
         "oracleGrammars": 1,
         "oracleNodeTypeCount": 452,
         "referencedFieldLiterals": 3,
-        "referencedTypeLiterals": 73,
+        "referencedTypeLiterals": 84,
         "status": "pass",
         "unknownFields": [],
         "unknownNodeTypes": [],
@@ -549,23 +614,48 @@
         "oracleGrammars": 1,
         "oracleNodeTypeCount": 261,
         "referencedFieldLiterals": 17,
-        "referencedTypeLiterals": 74,
+        "referencedTypeLiterals": 81,
         "status": "fail",
         "unknownFields": [],
         "unknownNodeTypes": [
           {
+            "context": "real-javascript-analyzer.ts:comparison",
+            "line": 733,
+            "literal": "non_null_expression"
+          },
+          {
+            "context": "real-javascript-analyzer.ts:comparison",
+            "line": 743,
+            "literal": "as_expression"
+          },
+          {
+            "context": "real-javascript-analyzer.ts:comparison",
+            "line": 743,
+            "literal": "type_assertion"
+          },
+          {
+            "context": "real-javascript-analyzer.ts:comparison",
+            "line": 743,
+            "literal": "satisfies_expression"
+          },
+          {
+            "context": "real-javascript-analyzer.ts:comparison",
+            "line": 747,
+            "literal": "type_identifier"
+          },
+          {
             "context": "real-javascript-analyzer.ts:findChildByType",
-            "line": 1036,
+            "line": 1106,
             "literal": "implements_clause"
           },
           {
             "context": "real-javascript-analyzer.ts:findChildByType",
-            "line": 1037,
+            "line": 1107,
             "literal": "implements_clause"
           },
           {
             "context": "real-javascript-analyzer.ts:comparison",
-            "line": 1043,
+            "line": 1113,
             "literal": "generic_type"
           }
         ],
@@ -1243,20 +1333,20 @@
         "oracleFieldCount": 31,
         "oracleGrammars": 1,
         "oracleNodeTypeCount": 407,
-        "referencedFieldLiterals": 7,
-        "referencedTypeLiterals": 87,
+        "referencedFieldLiterals": 8,
+        "referencedTypeLiterals": 88,
         "status": "pass",
         "unknownFields": [],
         "unknownNodeTypes": [],
         "waivedFindings": [
           {
             "justification": "Compared against a RELATIONSHIP RECORD's type (`r.type`/`type` of a relationship row), not against a parse-tree node: the literal is a canonical relationship-kind name this lane emits/metadata-tiers, and no grammar declares node types with these spellings. The auditor's comparison extractor cannot tell the two receivers apart, which is why the finding exists; the code is live and its fixtures pin the tier it assigns.",
-            "line": 4010,
+            "line": 4117,
             "literal": "part_of"
           },
           {
             "justification": "Compared against a RELATIONSHIP RECORD's type (`r.type`/`type` of a relationship row), not against a parse-tree node: the literal is a canonical relationship-kind name this lane emits/metadata-tiers, and no grammar declares node types with these spellings. The auditor's comparison extractor cannot tell the two receivers apart, which is why the finding exists; the code is live and its fixtures pin the tier it assigns.",
-            "line": 4019,
+            "line": 4126,
             "literal": "mixes_in"
           }
         ],
@@ -2313,7 +2403,7 @@
         "oracleGrammars": 1,
         "oracleNodeTypeCount": 266,
         "referencedFieldLiterals": 16,
-        "referencedTypeLiterals": 85,
+        "referencedTypeLiterals": 78,
         "status": "pass",
         "unknownFields": [],
         "unknownNodeTypes": [],
@@ -2374,7 +2464,7 @@
         "waivedFindings": [
           {
             "justification": "Compared against a RELATIONSHIP RECORD's type (`r.type`/`type` of a relationship row), not against a parse-tree node: the literal is a canonical relationship-kind name this lane emits/metadata-tiers, and no grammar declares node types with these spellings. The auditor's comparison extractor cannot tell the two receivers apart, which is why the finding exists; the code is live and its fixtures pin the tier it assigns.",
-            "line": 3281,
+            "line": 4447,
             "literal": "mixes_in"
           }
         ],
@@ -2392,7 +2482,7 @@
         "oracleGrammars": 1,
         "oracleNodeTypeCount": 329,
         "referencedFieldLiterals": 16,
-        "referencedTypeLiterals": 88,
+        "referencedTypeLiterals": 93,
         "status": "pass",
         "unknownFields": [],
         "unknownNodeTypes": [],
@@ -2650,14 +2740,20 @@
         "oracleGrammars": 3,
         "oracleNodeTypeCount": 394,
         "referencedFieldLiterals": 27,
-        "referencedTypeLiterals": 124,
-        "status": "pass",
+        "referencedTypeLiterals": 125,
+        "status": "fail",
         "unknownFields": [],
-        "unknownNodeTypes": [],
+        "unknownNodeTypes": [
+          {
+            "context": "real-typescript-analyzer.ts:comparison",
+            "line": 812,
+            "literal": "type_only_import"
+          }
+        ],
         "waivedFindings": [
           {
             "justification": "M14 TS wave (real-typescript-analyzer.ts:5008, extractExportRelations): this is an ExportInfo `type` TAG THE ANALYZER WRITES ITSELF — the anonymous-default branch of extractExports sets it — not a parse-tree node reference. It is NOT a typescript grammar node type: the pinned grammar emits `export_statement` for every `export default` form, confirmed by parsing `export default f`, `export default function g(){}` and `export default 42`. The comparison suppresses the `module -> default` edge for an anonymous default export, whose target no index could ever join. Same shape as the swift String/Int entries above: a literal in a comparison against an analyzer-owned payload, making no grammar conformance claim. The name reads like a node type, which is why this tolerance is written down rather than left to look like dead code.",
-            "line": 8926,
+            "line": 11216,
             "literal": "default_export_expression"
           }
         ],
@@ -2792,10 +2888,10 @@
       }
     },
     "summary": {
-      "fail": 1,
+      "fail": 3,
       "languagesAudited": 50,
-      "pass": 49,
-      "totalUnknownReferences": 3
+      "pass": 47,
+      "totalUnknownReferences": 10
     }
   },
   "governance": "docs/M14-HONESTY-CONTRACT.md",
@@ -2823,8 +2919,8 @@
       "description": "REGISTERED RESIDUAL (2026-09-16, #863): with the oracle real, lua (5 sites), perl (1 site, no fallback) and r (1 site) report field literals their pinned grammar cannot resolve. Their baseline counts hold those findings; the JVM and web families are strictly clean (0 unknown field literals each)"
     }
   ],
-  "regeneratedAt": "2026-11-20T18:59:10-05:00",
-  "regeneratedAtCommit": "234cf58204cdea74ef581fbaa05e48fb1817106e",
+  "regeneratedAt": "2026-11-29T01:29:03-05:00",
+  "regeneratedAtCommit": "e81e7f3073324debfdbb40906ec9a5a2915fe845",
   "runtime": "node v22.22.1",
   "schemaVersion": 2,
   "title": "Grammar-conformance auditor"

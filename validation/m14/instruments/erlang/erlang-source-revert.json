@@ -1,0 +1,46 @@
+{
+  "at": "2026-11-29T08:02:12.716Z",
+  "script": "erlang-source-revert",
+  "method": "the analyzer's own source is reverted, the fixture battery runs in a CHILD PROCESS (ESM caches the module by URL), the bytes are restored and re-read, and a NAMED fixture must fail",
+  "why": "a result-transform mutant can only remove rows, so it cannot reproduce a defect whose symptom is a row that was never produced — ER-D45 emitted MORE edges before the fix. The transform that claimed to reproduce it removed valid edges instead and was caught by a fixture pinning a different bug",
+  "selfTest": false,
+  "rows": [
+    {
+      "id": "symbols/local-call-gated-on-bare-name",
+      "verdict": "CAUGHT",
+      "needleFound": true,
+      "failingFixtures": [
+        "erlang/arity-local-resolution"
+      ],
+      "expectedFixtureFailed": true,
+      "bytesRestoredIdentical": true,
+      "reads": "A local call resolves when the file declares the callee's NAME, whatever its arity: `get(D)` in a file that declares `get/2` is a call to the local `get`, and the arity in `metadata.callArity` describes the site rather than taking part in resolution.",
+      "measured": "Erlang's identity is (name, arity) — ER-D2, and `erlc` itself: `get/1` beside a local `get/2` is the auto-imported process-dictionary BIF, not the file's own function. Measured over the 3,939-file corpus at the bare-name gate: 618 published `calls` edges in 40 files named a (name, arity) the file does not declare — `get/1` at 100 sites, then `projection/2` 45, `setelement/3` 43, `drestriction/3` 40, `restriction/3` 39, `sort/1` 36. At the arity-exact gate the class measures 0. The shared oracle already gated on name/arity, which is why those rows sat in `unexplained` with no available explanation."
+    },
+    {
+      "id": "symbols/function-range-initial-from-clause",
+      "verdict": "CAUGHT",
+      "needleFound": true,
+      "failingFixtures": [
+        "erlang/arity-distinct-calls",
+        "erlang/clause-merge-range"
+      ],
+      "expectedFixtureFailed": true,
+      "bytesRestoredIdentical": true,
+      "reads": "A function symbol's range should start from the `function_clause`, since that is the clause: `nodeToRange` publishes tree-sitter's EXCLUSIVE end, so a clause's end index excludes the clause-terminating `.`.",
+      "measured": "On the pinned grammar `fun_decl` and `function_clause` differ by exactly the `.` — measured for `erlang/arity-distinct-calls.erl`, `pick/1` is fun_decl [685,698) against function_clause [685,697) — and `source.slice(startIndex, endIndex)` reproduces whichever node was passed, so a symbol's own text came back with its final character missing. `nodeToRange` is a verbatim pass-through (`startIndex: node.startIndex, endIndex: node.endIndex`), so EXCLUSIVITY says nothing about WHICH node was chosen; the explanation the previous wave recorded named the wrong mechanism. Corpus reach: one character off the end of every function symbol in 3,939 files. This is the symbol's CONSTRUCTION path, which is what a single-clause function uses, and it is the half `erlang/arity-distinct-calls` pins."
+    },
+    {
+      "id": "symbols/function-range-merge-from-clause",
+      "verdict": "CAUGHT",
+      "needleFound": true,
+      "failingFixtures": [
+        "erlang/clause-merge-range"
+      ],
+      "expectedFixtureFailed": true,
+      "bytesRestoredIdentical": true,
+      "reads": "When a later clause of the same (name, arity) folds into an existing symbol, the range should be extended to that clause rather than to the `fun_decl` that contains it.",
+      "measured": "On this grammar every `;`-separated clause opens its OWN `fun_decl` and the `;` is a child of the EARLIER one — `pick(0) -> zero;` is fun_decl [32,48) and `pick(X) -> X.` is fun_decl [49,62), against function_clause [32,47) and [49,61) — so every multi-clause function IS the merge path, and extending to the clause ends the merged symbol one character before its final `.`. The lane's own `script/m14/verify-erlang-identity.ts` asserts `source.slice(startIndex, endIndex) === 'pick(0) -> zero;\npick(X) -> X.'` and failed before the fix. This half had NO fixture until `erlang/clause-merge-range` was written for it: `erlang/arity-distinct-calls` declares only single-clause functions, so reverting the merge left it green — measured, and it is why this revert is registered separately from the construction one."
+    }
+  ]
+}
