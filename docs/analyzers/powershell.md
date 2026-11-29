@@ -307,7 +307,16 @@ removal. The helper-presence assertion exists because a zero-regex gate is trivi
 satisfiable by deleting the work, and a green "zero regex" meaning "nothing left to be
 wrong about" is the vacuous pass this repo refuses elsewhere.
 
-## Ontology measurements — per-type census (1,108-file population)
+## Ontology measurements — per-type census (population declared per column)
+
+> **THE POPULATION IS DECLARED IN THE TABLE, COLUMN BY COLUMN — a reader who quotes a cell must
+> not have to read this paragraph to know where it came from.** `Edges`, `corpusBoth` and
+> `intraBoth` were **re-derived at 1,181 files** on 2026-11-29
+> (`validation/m14/measurements/powershell-census-final-2026-11-29.json`, whole admitted set).
+> `Files` and `conf < 0.7` are **carried from the older 1,108-file population** and carry a
+> **`†`** on their headers. **A `†` column is a labelled old number; every unmarked column is a
+> HEAD number.** Re-derive the `†` columns with
+> `npx tsx validation/m14/fixtures/powershell/census.ts --out …`.
 
 The ten engine types in the table below are **EMITTED**, and
 every count in it is a positive measurement. **This section previously read "there is no RULED type in this lane", and
@@ -338,7 +347,9 @@ two that happen to look alike: `git ls-files` over every repo under
 `BB_CORPUS_ROOT` (`<corpus-root>`), gated on
 `detectLanguageFromPath(abs, text) === "powershell"`.
 
-**Sampling method: the WHOLE admitted set — 1,108 of 1,108 files, no sampling cut.**
+**Sampling method: the WHOLE admitted set at each measurement — 1,181 of 1,181 files for the
+`Edges`/`corpusBoth`/`intraBoth` columns (2026-11-29), and 1,108 of 1,108 for the `†` columns
+(2026-10-27). No sampling cut in either run.**
 The project's stated floor is 200 files per family; PowerShell's admitted
 population is 5.5x that, so the rate is 100% and nothing here is extrapolated. Per
 repo: `powershell` 553, `PSScriptAnalyzer` 271, `ansible` 196, `fsharp` 47,
@@ -378,24 +389,24 @@ in the direction that needs explaining rather than celebrating — see
 `files 400` — a number that reads as exact and is not one. The cap remains for the
 example list; `distinctFiles` in the census JSON is the uncapped set.
 
-| Relationship type | Emitted? | Edges | Files | corpusBoth | intraBoth | `conf < 0.7` | Tier | What it means **in PowerShell** |
+| Relationship type | Emitted? | Edges | Files † | corpusBoth | intraBoth | `conf < 0.7` † | Tier | What it means **in PowerShell** |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| `calls` | EMITTED | 67,344 | 963 | 60.66% | 8.23% | **55.38%** | `usage_contextual` | a cmdlet or function invoked by name (`Get-ChildItem`), a method call (`$obj.Method()`), a static call (`[Type]::Static()` → the qualified name `Type.Static`, PS-B22), or a script run through an invocation operator (`. ./x.ps1`, `& ./x.ps1`). Flow keywords excluded. |
-| `uses` | EMITTED | 64,599 | 887 | 92.87% | 55.96% | 0.00% | `usage_contextual` | a name READ rather than invoked: a type literal's spec, a variable read, a hashtable key, a cmdlet parameter name, an attribute, hashtable-literal and array-literal composition, and — since PS29 — a `New-Object` **type name held in a variable**. The largest channel after `calls` and the one with the highest corpus-wide resolution rate in the lane. |
-| `contains` | EMITTED | 21,750 | 1,022 | 99.87% | 99.73% | 0.00% | `structural` | lexical nesting: a module contains its functions, a class its members, a function its locals and parameters. The only type whose endpoints resolve at both ends on ~99.9% of edges, because both ends are symbols this same pass declared. **Lexical nesting is not ownership, and the size of the difference is now measured rather than declared open** — see "PS31" below. |
-| `imports` | EMITTED (PS23) | 556 | 207 | 69.42% | 37.77% | 0.00% | `import_based` | one module dependency, from `Import-Module` (361 edges), `using namespace` (105), `#requires` list or hashtable (90). **This is the type the lane did not have** — see below. |
-| `references` | EMITTED | 577 | 223 | 68.98% | 36.40% | 0.00% | `import_based` | the sibling channel for the same module dependency — **every one of the 577 edges is accounted for: 556 `import_sibling` plus 21 `requires_version`** — and nothing else. The Contract's composition claim is false and the measurement is below. |
-| `exports` | EMITTED | 106 | 45 | 98.11% | 95.28% | 0.00% | `structural` | what `Export-ModuleMember -Function`/`-Variable`/`-Alias`/`-Cmdlet` publishes, read from the command's argument list. A wildcard target publishes nothing, which is why the count is 106 and not 113. **`metadata.via` names the FLAG since PS30** — before it, every row carried the command name and 0 of 106 named the flag. |
+| `calls` | EMITTED | 74,318 | 963 | 62.34% | 10.71% | **55.38%** | `usage_contextual` | a cmdlet or function invoked by name (`Get-ChildItem`), a method call (`$obj.Method()`), a static call (`[Type]::Static()` → the qualified name `Type.Static`, PS-B22), or a script run through an invocation operator (`. ./x.ps1`, `& ./x.ps1`). Flow keywords excluded. |
+| `uses` | EMITTED | 88,606 | 887 | 68.09% | 16.81% | 0.00% | `usage_contextual` | a name READ rather than invoked: a type literal's spec, a variable read, a hashtable key, a cmdlet parameter name, an attribute, hashtable-literal and array-literal composition, and — since PS29 — a `New-Object` **type name held in a variable**. The largest channel after `calls` and the one with the highest corpus-wide resolution rate in the lane. |
+| `contains` | EMITTED | 28,493 | 1,022 | 99.94% | 99.89% | 0.00% | `structural` | lexical nesting: a module contains its functions, a class its members, a function its locals and parameters. The only type whose endpoints resolve at both ends on ~99.9% of edges, because both ends are symbols this same pass declared. **Lexical nesting is not ownership, and the size of the difference is now measured rather than declared open** — see "PS31" below. |
+| `imports` | EMITTED (PS23) | 369 | 207 | 55.01% | 1.08% | 0.00% | `import_based` | one module dependency, from `Import-Module` (361 edges), `using namespace` (105), `#requires` list or hashtable (90). **This is the type the lane did not have** — see below. |
+| `references` | EMITTED | 394 | 223 | 54.70% | 1.02% | 0.00% | `import_based` | the sibling channel for the same module dependency — **every one of the 577 edges is accounted for: 556 `import_sibling` plus 21 `requires_version`** — and nothing else. The Contract's composition claim is false and the measurement is below. |
+| `exports` | EMITTED | 111 | 45 | 98.20% | 95.50% | 0.00% | `structural` | what `Export-ModuleMember -Function`/`-Variable`/`-Alias`/`-Cmdlet` publishes, read from the command's argument list. A wildcard target publishes nothing, which is why the count is 106 and not 113. **`metadata.via` names the FLAG since PS30** — before it, every row carried the command name and 0 of 106 named the flag. |
 | `extends` | EMITTED | 47 | 7 | 87.23% | 61.70% | 0.00% | `structural` | the FIRST name in a class header's `: Base, IFoo, IBar` list. The header cannot say which base is a class and which are interfaces — the language resolves that at run time — so position is the only information the grammar carries. |
-| `implements` | EMITTED | 3 | 2 | 83.33% | **0.00%** | 0.00% | `structural` | every name after the first in the same header list. 3 edges over 2 files, both in the `powershell` repo's own inheritance test suite; `intraBoth 0.00%` because a base or interface declared in another file is not declared in the same file — this is the expected rate for a cross-file type reference, not a resolution failure. |
+| `implements` | EMITTED | 3 | 2 | 83.33% | 0.00% | 0.00% | `structural` | every name after the first in the same header list. 3 edges over 2 files, both in the `powershell` repo's own inheritance test suite; `intraBoth 0.00%` because a base or interface declared in another file is not declared in the same file — this is the expected rate for a cross-file type reference, not a resolution failure. |
 | `overrides` | EMITTED | 12 | 1 | 100.00% | 100.00% | 0.00% | `inferred` | a subclass member that overrides a member of its resolved base: same name, same kind, base member neither `hidden` nor `static`. PowerShell has no `override` keyword — class methods are virtual by default — so this is the lane's only genuinely INFERRED edge type, which is why it is the only one on tier `inferred` and the only one at 0.9 rather than 1.0. All 12 edges are in ONE file, and pass 1 published 2 of them. |
-| `instantiates` | EMITTED | 1,227 | 256 | 61.53% | 15.97% | 0.00% | `usage_contextual` | an object construction: `[Type]::new(...)` (854 edges) or `New-Object` in its three spellings (373 after PS29). Type-accelerator names are suppressed — they construct nothing the graph should name — and a **type name held in a VARIABLE is not published as an `instantiates` target at all**, since the edge would assert the variable is a type. |
+| `instantiates` | EMITTED | 1,429 | 256 | 60.92% | 15.26% | 0.00% | `usage_contextual` | an object construction: `[Type]::new(...)` (854 edges) or `New-Object` in its three spellings (373 after PS29). Type-accelerator names are suppressed — they construct nothing the graph should name — and a **type name held in a VARIABLE is not published as an `instantiates` target at all**, since the edge would assert the variable is a type. |
 | `renders` | RULED — not applicable | 0 | — | — | — | — | — | **0 sites over 1,181 admitted files.** The vocabulary's relation is *a component renders another component*, and **0 of the 32 `SymbolKind` values name a component**; `ConvertTo-Html` (15 sites, 1 file) is a serializer of objects to HTML **text**, `Out-GridView`/`Show-Command` display data (0/0), and `[Windows.Markup.XamlReader]::Parse` builds UI from XAML **text**. All are already published as `calls`, which is the true relation. Population, falsifier and ladder: "PS-B20". |
 | `mixes_in` | RULED — not applicable | 0 | — | — | — | — | — | **0 sites over 1,181 admitted files.** `mixes_in` is member-set composition with **no conformance declared**; PowerShell's one declaration-level composition construct is the class base list (50 entries), which **is** conformance and is already emitted as `extends`/`implements`. The runtime family is the impostor and it is **not one construct**: 144 real member attachments (`Add-Member` 127 + `Update-TypeData` 17, in 34 files) beside 172 `Add-Type` sites (which compile a source string) and 10 `Update-FormatData` sites (a display view), all published as `calls`. Over the 144 attachments the `-Value`/`-NotePropertyValue` arguments are **121 — 0 of them a named declaration** (script block 25, string literal 49, array-literal value expression 33, bare value token 14), plus 23 attachments that supply no `-Value` at all (18 of them parameter-shape tests), and 121 + 23 = 144. ONE declaration-shaped argument in that family is a member NAME (`Add-Member -Name Build`) and a name is not a set; `Add-Type -Name` is a different role entirely — it names the type the compilation CREATES, so its 18 arguments are counted as HOST arguments beside the 18 `-TypeName` ones (36 in all, 22 naming no corpus declaration). Population, falsifier and ladder: "PS-B20". |
 
-`corpusBoth` is the share of edges whose BOTH endpoints name a symbol declared in ANY of
-the 1,108 sampled files; `intraBoth` is the share whose both endpoints are declared in
-the SAME file. The second is the rate the analyzer is answerable for (its own symbol
+`corpusBoth` is the share of edges whose BOTH endpoints name a symbol declared in ANY of the
+admitted files of THIS row's population (1,181 for the unmarked columns, 1,108 for a `†`
+column); `intraBoth` is the share whose both endpoints are declared in the SAME file. The second is the rate the analyzer is answerable for (its own symbol
 table); the first is the rate a corpus-wide consumer sees. CSS `references` at 66.8% on both ends
 is the project's reference point, and this lane's `references` sits at 68.98% corpus-wide
 — 2.2 points above it.
@@ -1170,19 +1181,46 @@ a 31-site same-scope control. The gap is real, it is sized, and it is not fixed,
 fixing it needs a synthetic scope symbol the Contract forbids. The full table is under
 "PS31".
 
-### DERIVATION findings: 1 by the gate's definition, 3 by the measurement — re-measured at HEAD, unchanged
+### DERIVATION findings: ZERO — this section was WRONG in every part and is superseded
 
-**By `script/m60/rel-type-coverage-gate.ts` CHECK 1's own definition — an emitted type
-absent from the language's audited set — the count is 1: `imports`.** The gate prints
-`powershell 1 un-audited: ["imports"]`, and that is **re-measured at HEAD and unchanged**.
-CHECKS 2, 3 and 4 are clean for this lane.
+> **SUPERSEDED 2026-11-29. The paragraph below claimed 1 finding by the gate's definition and
+> 3 by measurement; both numbers are false and so is every supporting fact, and all four were
+> re-measured at HEAD rather than re-argued.** The section is kept verbatim because an absence
+> claim that turns out to be false is the more instructive record — the rule it produced is
+> **"an absence claim is a claim and needs the same evidence as a presence claim; 'the file does
+> not contain this string' is not evidence."**
+>
+> **1. The gate is SILENT on this lane — 0 un-audited, not 1.**
+> `npx tsx script/m60/rel-type-coverage-gate.ts --lang powershell` prints no powershell row in
+> CHECK 1 at all. `readAuditedSets(["powershell"])` returns
+> `calls, contains, exports, extends, implements, imports, instantiates, overrides, part_of,
+> references, renders, uses` — the whole emitted set. (The old claim was `1 un-audited:
+> ["imports"]`.)
+>
+> **2. `derivePowershellEdges` pushes ELEVEN labels, not seven.** Read at
+> `script/m14/differential.ts:28759-30429` (the old citation, `:24297-24813`, points at a
+> different function entirely): `calls` 4, `uses` 7, `contains` 5, `imports` 3, `references` 7,
+> `exports` 3, `extends` 1, `implements` 1, `overrides` 2, `instantiates` 3, `part_of` 1 — by
+> `push("…")` count over the function body.
+>
+> **3. It emits `extends`, `implements` AND `imports`.** Executed, not scanned:
+> `derivePowershellEdges` on `class Dog : Animal, IRunnable` returns `extends Dog -> Animal` and
+> `implements Dog -> IRunnable` (`:30066-30067`); on `Import-Module Foo` + `using namespace
+> System.IO` it returns `imports -> Foo`, `imports -> System.IO` and their `references` siblings.
+> The old text said "zero of each" because it searched the file for those strings and, finding
+> them in a different shape, concluded absence.
+>
+> **The lesson, which is the shared one:** the gate reads the audited set by EVALUATING
+> `differential.ts`'s filter expression (`new Function(...)`), so it executes the oracle's own
+> allowlist; the prose read the file for literal `push("extends"` text and inferred. One of those
+> is a measurement. The three lanes that filed similar absence claims this round all made the
+> same move.
 
-**By measurement, it is 3, and the gate cannot see two of them.**
-`derivePowershellEdges` (`script/m14/differential.ts:24297-24813`, 517 lines) pushes
-exactly seven labels — `contains` (9 sites), `uses` (5), `calls` (4), `instantiates` (2),
-`exports` (2), `references` (1), `overrides` (1), by `push("…")` count over the function
-body — and pushes **zero** `extends`, **zero** `implements`, **zero** `imports`.
-PowerShell's audited set nevertheless contains 9 of the 10 types. So `extends` and
+**HISTORICAL (superseded — kept verbatim, NOT a claim about HEAD):** the count was said to be 1
+(`imports`), and by measurement 3.
+`derivePowershellEdges` was said to push exactly seven labels — `contains` (9 sites), `uses` (5),
+`calls` (4), `instantiates` (2), `exports` (2), `references` (1), `overrides` (1) — and **zero**
+`extends`, **zero** `implements`, **zero** `imports`. So `extends` and
 `implements` are **audited in name only**: declared comparable, with no derivation behind
 the declaration, which is why the differential prints `COMPARED WITH NO TRUTH` for them
 and why their edges land in `unexplained` as confidently as an invented edge would.
@@ -1516,21 +1554,27 @@ and pass 3 adds one of its own (finding 7). `script/m14/differential.ts`,
    that record literal. This lane's ten-type table above was produced by running a copy of
    the gate with exactly that one change, in `/tmp`, with the real corpus admission and the
    real `parseFile`. **Unchanged at HEAD.**
-4. **OPEN — 3 of the 10 types have no oracle, and the coverage gate can see only 1 of
-   the 3.** `script/m60/rel-type-coverage-gate.ts` CHECK 1 prints
-   `powershell 1 un-audited: ["imports"]` — correct, and incomplete.
-   `derivePowershellEdges` (`script/m14/differential.ts:24297-24813`, 517 lines) pushes
-   exactly seven labels — `contains` (9 `push` sites), `uses` (5), `calls` (4),
-   `instantiates` (2), `exports` (2), `references` (1), `overrides` (1) — and pushes
-   **zero** `extends`, **zero** `implements`, **zero** `imports`. PowerShell's audited set
-   nevertheless contains 9 of the 10 types, so **`extends` (47 edges) and `implements` (3)
-   are audited IN NAME ONLY**: declared comparable with no derivation behind the
-   declaration. **606 edges across 3 types are stored and compared against nothing**, and
-   pass 3 re-derived the seven-label count from the source rather than carrying pass 2's
-   figure forward. The fix is one derivation per label in `derivePowershellEdges`
-   (shared), and the gate fix is to compare the audited SET against the labels the oracle
-   actually pushes rather than against a hand-maintained list, so an audited label with no
-   derivation cannot read as covered. **Unchanged at HEAD.**
+4. ~~**OPEN — 3 of the 10 types have no oracle, and the coverage gate can see only 1 of
+   the 3.**~~ **WITHDRAWN 2026-11-29 — this finding is FALSE in every part, and it is kept
+   struck rather than deleted because a withdrawn filing that is silently removed teaches
+   nobody.** Re-measured at HEAD: the gate prints **no powershell row in CHECK 1 at all**
+   (0 un-audited, not 1 — `readAuditedSets(["powershell"])` returns the whole emitted set
+   including `imports`); `derivePowershellEdges` lives at
+   `script/m14/differential.ts:28759-30429` (not `:24297-24813`, which is a different
+   function) and pushes **eleven** labels (not seven); and it **emits** `extends`,
+   `implements` and `imports`, which was verified by EXECUTING it —
+   `class Dog : Animal, IRunnable` returns `extends Dog -> Animal` and `implements Dog ->
+   IRunnable` at `:30066-30067`, and `Import-Module Foo` + `using namespace System.IO`
+   return both `imports` rows. So there are no 606 unaudited edges, `extends` (47) and
+   `implements` (3) are NOT audited in name only, and no derivation needs adding.
+   **THE MECHANISM OF THE ERROR, which is the shared lesson and not the lane's:** the gate
+   reads a lane's audited set by EVALUATING `differential.ts`'s filter expression
+   (`readAuditedSets` → `new Function(...)`), i.e. it executes the oracle's own allowlist;
+   the prose above read the file for the literal `push("extends"` spelling and inferred
+   absence from not finding it in the expected shape. **An absence claim is a claim and
+   needs the same evidence as a presence claim.** The same move produced false filings on
+   three lanes this round. Nothing was taken: no analyzer change, no edit to
+   `differential.ts`.
 5. **OPEN — `script/m14/verify-doc-truth-emissions.ts` drops the first row of every claim
    table.** `parseClaimTable` skips the header with `if (i === chosen.at) continue`, skips
    the `---` rule with `if (isRuleRow(cs)) continue`, and then has a third guard —
