@@ -478,6 +478,23 @@ everything this round changed, in both directions:
   `ownerEvidence` for `self`/annotation/assignment/field/`super` receivers — the "resolution basis" that
   document rests on.
 
+### 3.18 `extends` ambiguity: 55% of it is evidence the analyzer already publishes
+
+2,640 `extends` rows are ambiguous. Joined row by row against the analyzer's own output on the same
+files:
+
+| shape | rows | what it means |
+|---|---|---|
+| **QUALIFIED** — the source wrote `_legacy.Encoder`, `multiprocessing_context.Process`, `datetime.date`, `unittest.TestCase` | **1,461 (55%)** | `metadata.qualified` ALREADY carries the spelling; the resolution channel does not read it for this label |
+| **BARE** — `class CLI(CLI)` written as a bare name | 1,179 | this file has nothing more to say |
+
+So the next lever here is a channel, not a rule — with one measured constraint that rules out the
+obvious implementation: a claim is authoritative over the name model at the arbiter (PY-D43 priced that
+at **−73,291 resolutions**), so claiming a QUALIFIED base unconditionally would displace the real
+resolution of every dotted base whose leaf is declared once. Using the qualifier only where the row is
+**ambiguous** requires the project key space — a COMPLETE index — which is the same wall as §3.16 and
+§3.17.
+
 ## 4. The independent differential is clean on all eleven types
 
 `script/m14/oracles/python-truth-diff.ts` derives every label from the tree without importing the
