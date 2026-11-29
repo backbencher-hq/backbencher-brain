@@ -10,8 +10,8 @@
       "rule": "the admitted set is the GIT-TRACKED set: per-checkout `git ls-files` over $PWD/.corpus, extensions swift from the router's one table, files present on disk and at most 1 MiB"
     },
     "analyzer": "src/ast/real-swift-analyzer.ts",
-    "analyzerDigest": "sha256:8bf3c6ea50a4fa10",
-    "analyzerDigestNote": "sha256(src/ast/real-swift-analyzer.ts)[:16]. THIS DECLARATION IS A PRE-FIX READING IN TWO WAYS, and the digest names the code the numbers describe rather than the code on disk: (1) the overrides target spelling (77566408c) and (2) the receiver-typing channel (1c749c69d) both landed AFTER these counts were taken, so types.overrides (820 edges, 0 resolved) is that fix's BEFORE and no type carries owner/ownerEvidence. The current arm is validation/m14/measurements/swift-arm-2026-11-29.txt: 149,952 edges over the same 1,507 files. A reader comparing a number in docs/analyzers/swift.md against a run must compare this digest first.",
+    "analyzerDigest": "sha256:e687ba56b3693d29",
+    "analyzerDigestNote": "sha256(src/ast/real-swift-analyzer.ts)[:16]. THIS DECLARATION IS A PRE-FIX READING: the overrides target spelling (77566408c), the base-kind presumption disclosure (95a339e5a), and the REVERT of receiver typing (f28e32740) all landed AFTER these counts were taken. So types.overrides (820 edges, 0 resolved) is that fix's BEFORE, no type carries owner/ownerEvidence, and no extends row carries a base-kind presumption marker. The current arm is validation/m14/measurements/swift-arm-2026-11-29.txt: 149,952 edges over the same 1,507 files. The revert is the one to read first: receiver typing was MEASURED net-negative (-164 resolved, -648 ambiguous, +812 unresolved on a same-analyzer 98-file A/B) and removed, so a reader who finds no owner key in a fresh run is seeing intended behaviour, not a regression.",
     "resolvedScope": "the file's OWN PROJECT (production's scope; index=no \u2014 the analyzer sees one file at a time, and the arbiter holds the project)",
     "measuredEdges": 139595,
     "slices": 1,

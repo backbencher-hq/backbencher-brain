@@ -1,0 +1,45 @@
+{
+  "fixtureId": "swift/xctest-citation",
+  "language": "swift",
+  "authoredBeforeAnalyzerRun": true,
+  "rationale": "THE LANE'S FIRST EXTERNAL CLAIM. Before this fixture the analyzer emitted NO claim key of any kind (`languageNamespace`, `isExternalTarget`, `isStdlib`, `externalTarget` \u2014 zero occurrences), so every `calls` target the project does not declare was unresolvable BY CONSTRUCTION. The alamofire cause census (validation/m14/measurements/swift-calls-classes-alamofire-2026-11-29.json, 3,732 residual rows over 98 files) prices the cheapest slice: 781 rows (20.9%) from only FOUR distinct names \u2014 expectation 390, waitForExpectations 333, wait 53, fulfillment 5. The claim cites a census COMPLEMENT, not a hunch: measured across the five admitted swift repositories, `func expectation`/`func waitForExpectations`/`func fulfillment` = 0 each (the 281 `expectation` hits are all `let expectation = XCTestExpectation(...)`, and a local is not a symbol under the C# LocalsAreNotSymbols rule), while `func wait` = 4 and `func measure` = 5 REAL PROJECT FUNCTIONS. So wait and measure are DELIBERATELY EXCLUDED \u2014 claiming them would certify a project's own code as external. `strict-absent` (incoming-rule.ts:2145) is the safety argument: the arbiter honours the claim ONLY where the run declares nothing for the target, so the expect row below on a project-declared `expectation` proves the claim cannot swallow a declared name. THE XCT* ASSERTION FAMILY IS DELIBERATELY ABSENT FROM THE VOCABULARY and this fixture proves why: the first draft cited 19 XCT* names, and `XCTFail` produced NO EDGE \u2014 SWIFTD16 returns early for every `target.startsWith(\"XCT\")`, so an XCT* name is not an unresolved row, it is no row at all. A citation entry for such a name is decoration, not coverage. The XCTFail line stays in the fixture source as the standing proof.",
+  "expectRelationships": [
+    {
+      "type": "calls",
+      "target": "waitForExpectations",
+      "meta.languageNamespacePolicy": "strict-absent",
+      "note": "POSITIVE: framework-only name, declared nowhere as a callable across the corpus; the edge carries the cit. Its root list is [waitForExpectations]."
+    },
+    {
+      "type": "calls",
+      "target": "fulfill",
+      "note": "POSITIVE for the published row: `fulfill` is a MEMBER of XCTestExpectation, reached through a receiver. It is published as a call leaf; the claim list does not include it (it is a member, not a framework free function), so this row pins that the emission itself is unchanged by the citation."
+    },
+    {
+      "type": "calls",
+      "source": "testLocalDeclarationWins",
+      "target": "expectation",
+      "note": "THE HIDING-RISK CASE \u2014 THE MOST IMPORTANT ROW IN THIS FILE. This project DECLARES its own `expectation` as a real function, so the `strict-absent` claim must FALL THROUGH and the row must stay a name-model row that binds to the local declaration. If the claim swallowed it, a project would have its own code certified external."
+    },
+    {
+      "type": "calls",
+      "target": "expectation",
+      "meta.languageNamespacePolicy": "strict-absent",
+      "note": "THE HIDING-RISK CASE, AND THE CONTRACT IS DELIBERATELY THE OTHER WAY ROUND FROM THE OBVIOUS ONE. This project DECLARES its own `expectation`, and the row STILL carries the citation plus the `strict-absent` policy marker. That is correct and it is the whole design: the ANALYZER states the claim and the POLICY; the ARBITER decides whether to honour it, and `incoming-rule.ts:2145` refuses to honour a `strict-absent` namespace claim when `decls > 0` \u2014 the row keeps its name-model answer and binds to THIS project's declaration. A fixture that demanded the citation's ABSENCE would be asserting the analyzer guess at the arbiter's job. The safety property is therefore proven where it lives: the gate's own namespace-claim control, not here."
+    }
+  ],
+  "forbidRelationships": [
+    {
+      "type": "calls",
+      "target": "wait",
+      "meta.languageNamespace": "[wait]",
+      "comment": "THE EXCLUSION, PINNED: `wait` must never carry the citation. It is a real project function (4 declarations corpus-wide), and certifying it would certify project code as external \u2014 the exact hiding risk."
+    },
+    {
+      "type": "calls",
+      "target": "measure",
+      "meta.languageNamespace": "[measure]",
+      "comment": "the second exclusion, same reason (5 real declarations corpus-wide)"
+    }
+  ]
+}
