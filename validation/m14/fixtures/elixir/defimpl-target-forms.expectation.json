@@ -5,18 +5,14 @@
       "kind": "module"
     },
     {
-      "name": "SingleArgImpl",
-      "kind": "class"
-    },
-    {
       "name": "to_string",
       "kind": "method",
-      "ownerName": "SingleArgImpl"
+      "ownerName": "String.Chars.SingleArgImpl"
     },
     {
       "name": "into",
       "kind": "method",
-      "ownerName": "SingleArgImpl"
+      "ownerName": "Collectable.SingleArgImpl"
     },
     {
       "name": "SelfAlias",
@@ -37,7 +33,7 @@
       "ownerName": "ImplMacroHead"
     },
     {
-      "name": "Integer",
+      "name": "W23Multi.Integer",
       "kind": "class",
       "meta.isProtocolImplementation": true,
       "meta.forType": [
@@ -52,7 +48,7 @@
       "meta.forType": "Float"
     },
     {
-      "name": "SingleArgImpl",
+      "name": "String.Chars.SingleArgImpl",
       "kind": "class",
       "meta.forType": "SingleArgImpl"
     }
@@ -61,7 +57,7 @@
     {
       "name": "to_string",
       "kind": "method",
-      "ownerName": "SingleArgImpl",
+      "ownerName": "String.Chars.SingleArgImpl",
       "equals": 1
     },
     {
@@ -71,9 +67,14 @@
       "equals": 1
     },
     {
-      "name": "SingleArgImpl",
+      "name": "String.Chars.SingleArgImpl",
       "kind": "class",
-      "equals": 2
+      "equals": 1
+    },
+    {
+      "name": "Collectable.SingleArgImpl",
+      "kind": "class",
+      "equals": 1
     }
   ],
   "forbidSymbols": [
@@ -83,6 +84,10 @@
     },
     {
       "name": "Unknown"
+    },
+    {
+      "name": "SingleArgImpl",
+      "kind": "class"
     }
   ],
   "expectExports": [
@@ -99,12 +104,7 @@
       "kind": "module"
     }
   ],
-  "forbidExports": [
-    {
-      "name": "SingleArgImpl",
-      "kind": "class"
-    }
-  ],
+  "forbidExports": [],
   "expectRelationships": [
     {
       "type": "implements",
@@ -119,7 +119,7 @@
     {
       "type": "calls",
       "from": "SelfAlias.who/0",
-      "target": "SelfAlias.who"
+      "target": "SelfAlias.who/0"
     },
     {
       "type": "implements",
@@ -159,5 +159,5 @@
       "target": "[Integer, Float]"
     }
   ],
-  "note": " EX-A12 (2026-09-28): the single-argument `defimpl P do` form recorded `forType: \"Unknown\"` \u2014 a PLACEHOLDER LITERAL in the payload while the implementation's own NAME held the real answer (the enclosing module), which the same fixture already forbids as a symbol name (`forbidSymbols: [{name: Unknown}]`). forType is now the resolved type, and ABSENT when no type is derivable at all. Pinned by meta.forType above; mutant elixir/defimpl-fortype-dropped (which also survived before these pins) catches the strip."
+  "note": "EX-A12 (2026-09-28): the single-argument `defimpl P do` form recorded `forType: \"Unknown\"` — a PLACEHOLDER LITERAL in the payload while the implementation's own NAME held the real answer (the enclosing module), which the same fixture already forbids as a symbol name (`forbidSymbols: [{name: Unknown}]`). forType is now the resolved type, and ABSENT when no type is derivable at all. Pinned by meta.forType above; mutant elixir/defimpl-fortype-dropped (which also survived before these pins) catches the strip. E2 (2026-11-29) THE IMPLEMENTATION HAS ITS OWN NAME: `defimpl P, for: T` creates the module `P.T` at runtime, so the symbol is named `P.T` and the body's functions are owned by it; the implements edge still names the PAIR with the TYPE as its source (`T -> P`). Before this, the implementation was named after the TYPE, which published a second declaration carrying a module's own name (175 impl symbols, 81 duplicating a module/class name, `Date` four times) and made every `%T{}` ambiguous. E2 also moves the DEFECT into a forbid row: no `class` may carry a module's own name (`SingleArgImpl`), which is exactly the duplicate that made the key space ambiguous; each implementation is asserted once under its runtime name. E4 (2026-11-29): a qualified call's target carries its ARITY (`Enum.map/2`) — Elixir dispatches on name/arity, the declaration side publishes `Owner.name/arity`, and the 1 row(s) here were re-spelled to the arity this fixture's SOURCE actually calls."
 }

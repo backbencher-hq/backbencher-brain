@@ -1,10 +1,18 @@
 {
   "issue": "ELX-ADV X5",
-  "note": "`__MODULE__.raise` resolves to the enclosing module (ELXD21 parity) — the literal prefix matched no symbol (5+8 corpus sites).",
+  "note": "`__MODULE__.raise` resolves to the enclosing module (ELXD21 parity) — the literal prefix matched no symbol (5+8 corpus sites). E4 (2026-11-29): a qualified call's target carries its ARITY (`Enum.map/2`) — Elixir dispatches on name/arity, the declaration side publishes `Owner.name/arity`, and the 1 row(s) here were re-spelled to the arity this fixture's SOURCE actually calls.",
   "expectRelationships": [
-    { "type": "calls", "from": "ESelf.run/1", "target": "ESelf.raise", "line_number": 3 }
+    {
+      "type": "calls",
+      "from": "ESelf.run/1",
+      "target": "ESelf.raise/1",
+      "line_number": 3
+    }
   ],
   "forbidRelationships": [
-    { "type": "calls", "target": "__MODULE__.raise" }
+    {
+      "type": "calls",
+      "target": "__MODULE__.raise"
+    }
   ]
 }

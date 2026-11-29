@@ -4209,8 +4209,19 @@ export const MUTANTS: Mutant[] = [
     id: "elixir/export-owned-struct",
     language: "elixir",
     defectClass: "export-duplication",
-    description: "ELXD3: an owned struct is exported again under its module name",
-    transform: r => ({ ...r, exports: [...(r.exports ?? []), ...(r.symbols ?? []).filter(s => s.kind === "struct" && s.ownerName === s.name).map(s => ({ name: s.name, kind: s.kind, range: s.range, visibility: s.visibility }))] }),
+    // RE-AIMED 2026-11-29 (E1). The defect it pinned — "an owned struct is exported again under its
+    // module name" — became IMPOSSIBLE when the struct stopped being a second symbol, so the transform
+    // went silent and the mutant SURVIVED. The invariant it was protecting is still exactly what E1
+    // needs: ONE ENTITY, ONE DECLARATION means one EXPORT row per declared name. The mutant now
+    // duplicates a module's export, which is the same defect at the same place and can fail again.
+    description: "E1/E2 regression, re-aimed: a declared module is EXPORTED TWICE (the duplicate declaration that made the old struct symbol ambiguous, at the export surface). Caught by defexception-forms' export count.",
+    transform: r => ({
+      ...r,
+      exports: [
+        ...(r.exports ?? []),
+        ...(r.symbols ?? []).filter((s: any) => s.kind === "module" && !s.ownerName).slice(0, 1).map((s: any) => ({ name: s.name, kind: s.kind, range: s.range, visibility: s.visibility })),
+      ],
+    }),
   },
   {
     id: "elixir/emit-defhead-struct",
@@ -13363,6 +13374,86 @@ export const MUTANTS: Mutant[] = [
     transform: r => ({ ...r, relationships: (r.relationships ?? []).filter((x: any) => !x?.metadata?.isDerivingViaCarrier) }),
   },
   {
+    id: "haskell/drop-signature-type-uses",
+    language: "haskell",
+    defectClass: "relationship-loss",
+    description:
+      "HSA12 REVERT: a signature keeps its symbol and loses every type dependency it states (`widgetSize :: Widget -> Int` names both). Caught by haskell/type-uses' signature rows, including the CONTEXT-carrying one.",
+    transform: r => ({ ...r, relationships: (r.relationships ?? []).filter((x: any) => !x?.metadata?.isSignatureType) }),
+  },
+  {
+    id: "haskell/drop-field-type-uses",
+    language: "haskell",
+    defectClass: "relationship-loss",
+    description:
+      "HSA13 REVERT: a record field keeps its Property symbol and loses the type it stores (`parts :: Map String Int`). Caught by haskell/type-uses' field rows.",
+    transform: r => ({ ...r, relationships: (r.relationships ?? []).filter((x: any) => !x?.metadata?.isFieldType) }),
+  },
+  {
+    id: "haskell/drop-gadt-signature-uses",
+    language: "haskell",
+    defectClass: "relationship-loss",
+    description:
+      "HSA13 REVERT (GADT half): `MkGizmo :: Int -> Gizmo Int` keeps its constructor symbol and loses the types its signature names. Caught by haskell/type-uses' GADT rows.",
+    transform: r => ({ ...r, relationships: (r.relationships ?? []).filter((x: any) => !x?.metadata?.isGadtConstructorSignature) }),
+  },
+  {
+    id: "haskell/drop-instance-head-uses",
+    language: "haskell",
+    defectClass: "relationship-loss",
+    description:
+      "HSA14 REVERT: an instance head's non-target type arguments stop being dependencies — `instance C (Maybe a)` names Maybe nowhere. Caught by the instance-head pin in haskell/instance-shapes.",
+    transform: r => ({ ...r, relationships: (r.relationships ?? []).filter((x: any) => !x?.metadata?.isInstanceHeadType) }),
+  },
+  {
+    id: "haskell/drop-deriving-argument-uses",
+    language: "haskell",
+    defectClass: "relationship-loss",
+    description:
+      "HSA15 REVERT: `deriving (MonadError SessionError)` keeps the implements edge for MonadError and drops SessionError, the type the instance is parameterised by. Caught by haskell/deriving-via's argument pin.",
+    transform: r => ({ ...r, relationships: (r.relationships ?? []).filter((x: any) => !x?.metadata?.isDerivingArgumentType) }),
+  },
+  {
+    id: "haskell/drop-record-construction",
+    language: "haskell",
+    defectClass: "relationship-loss",
+    description:
+      "HSA18 REVERT: `Widget { … }` stops constructing a Widget. Record syntax is how most Haskell records are built, so this loses a construction class rather than one row. Caught by haskell/type-uses.",
+    transform: r => ({ ...r, relationships: (r.relationships ?? []).filter((x: any) => !x?.metadata?.isRecordConstruction) }),
+  },
+  {
+    id: "haskell/drop-record-field-references",
+    language: "haskell",
+    defectClass: "relationship-loss",
+    description:
+      "HSA18 REVERT (names half): the field names written in a construction or an update stop referring to the selector they name. Caught by haskell/type-uses' reference rows.",
+    transform: r => ({ ...r, relationships: (r.relationships ?? []).filter((x: any) => !x?.metadata?.isRecordFieldReference) }),
+  },
+  {
+    id: "haskell/drop-operator-section-call",
+    language: "haskell",
+    defectClass: "relationship-loss",
+    description:
+      "HSA19 REVERT: an operator section ``(`f` x)`` is a partial application and stops being a call. Caught by haskell/type-uses' section pin.",
+    transform: r => ({ ...r, relationships: (r.relationships ?? []).filter((x: any) => x?.metadata?.context !== "operator section" && x?.metadata?.context !== "backtick section") }),
+  },
+  {
+    id: "haskell/drop-view-pattern-call",
+    language: "haskell",
+    defectClass: "relationship-loss",
+    description:
+      "HSA20 REVERT: a view pattern `(f -> x)` applies f and stops being a call. Caught by haskell/type-uses' view-pattern pin.",
+    transform: r => ({ ...r, relationships: (r.relationships ?? []).filter((x: any) => x?.metadata?.context !== "view pattern") }),
+  },
+  {
+    id: "haskell/drop-foreign-export",
+    language: "haskell",
+    defectClass: "relationship-loss",
+    description:
+      "HSA22 REVERT: `foreign export ccall sayHi :: IO ()` stops publishing the export — Haskell's only outgoing cross-language edge. Caught by haskell/foreign-export.",
+    transform: r => ({ ...r, relationships: (r.relationships ?? []).filter((x: any) => !x?.metadata?.isForeignExport) }),
+  },
+  {
     id: "haskell/drop-type-family-symbol",
     language: "haskell",
     defectClass: "relationship-loss",
@@ -14251,9 +14342,12 @@ export const MUTANTS: Mutant[] = [
     id: "elixir/contains-self-loop",
     language: "elixir",
     defectClass: "relationship-fabrication",
-    description: "EX3 regression: struct self-ownership forges X -> X contains edges again (ex3-no-self-and-implied forbidRelationships catches both modules)",
+    // RE-AIMED 2026-11-29 (E1): it keyed on `kind === "struct"` symbols, which no longer exist, so it
+    // went silent and SURVIVED. The defect it names — an entity owning itself — is unchanged; it now
+    // keys on the MODULE symbols that carry a struct, which is where the old duplicate lived.
+    description: "EX3 regression, re-aimed: struct self-ownership forges X -> X contains edges again — now from the module that carries `hasStruct` (ex3-no-self-and-implied forbidRelationships catches both).",
     transform: r => {
-      const loops = (r.symbols ?? []).filter((s: any) => s.kind === "struct" && typeof s.name === "string")
+      const loops = (r.symbols ?? []).filter((s: any) => (s.metadata ?? {}).hasStruct === true && typeof s.name === "string")
         .map((s: any) => ({ type: "contains", source: s.name, target: s.name, confidence: 1, metadata: {} }))
       return { ...r, relationships: [...(r.relationships ?? []), ...loops] }
     },
@@ -17007,7 +17101,9 @@ export const MUTANTS: Mutant[] = [
     transform: r => ({
       ...r,
       relationships: (r.relationships ?? []).map((x: any) =>
-        x.type === "calls" && x.source === "LowerMultiAlias.go/0" && x.target === "Helper.make" ? { ...x, target: "make" } : x,
+        // RE-AIMED 2026-11-29 (E4): the edge now carries its arity (`Helper.make/0`), so the old
+        // spelling matched nothing and the mutant went silent. A survivor is a hole in the suite.
+        x.type === "calls" && x.source === "LowerMultiAlias.go/0" && String(x.target).startsWith("Helper.make") ? { ...x, target: "make" } : x,
       ),
     }),
   },

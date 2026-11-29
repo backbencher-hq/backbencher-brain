@@ -127,5 +127,5 @@
       "isTypeOnly": false
     }
   ],
-  "note": " EX-PAYLOAD pin (2026-09-28): the `imports` PAYLOAD is asserted, not just the `references` edges \u2014 an import record says what was named (module + source + the `*` wildcard Elixir's bare import means) and it is the only place that fact lives (mutant elixir/imports-payload-dropped survived before this)."
+  "note": " EX-PAYLOAD pin (2026-09-28): the `imports` PAYLOAD is asserted, not just the `references` edges — an import record says what was named (module + source + the `*` wildcard Elixir's bare import means) and it is the only place that fact lives (mutant elixir/imports-payload-dropped survived before this). E4 (2026-11-29): a qualified call's target carries its ARITY (`Enum.map/2`) — Elixir dispatches on name/arity, the declaration side publishes `Owner.name/arity`, and the 2 row(s) here were re-spelled to the arity this fixture's SOURCE actually calls."
 }

@@ -587,7 +587,21 @@ export function namespaceMatchOf(tgt: string, roots: readonly string[], opts?: {
   // correctly. A claim that cannot reach the rows it cites is a citation nobody can use.
   // THE SLASH OPT-IN (go stdlib multi-segment imports, 2026-10-19): only a claim that declares
   // `languageNamespaceSlash` splits on `/`; every other lane's matching stays byte-identical.
-  const segs = opts?.slash === true ? tgt.split(/\/|\.|::|:/) : tgt.split(/\.|::|:/)
+  const rawSegs = opts?.slash === true ? tgt.split(/\/|\.|::|:/) : tgt.split(/\.|::|:/)
+  // EMPTY SEGMENTS ARE DROPPED (elixir lane, 2026-11-29). An ERLANG module is written `:atom` in
+  // Elixir, so a target like `:lists.map/2` split into `["", "lists", "map/2"]` — every candidate then
+  // began with a dot (`".lists.map/2"`, `".lists"`) and NO root could ever match. MEASURED: the elixir
+  // lane's `languageNamespace: [":lists", "erlang"]` claim covered 3,236 rows and **matched zero of
+  // them** (`verifyExternalClaim` returned unverifiable for every row; the probe is
+  // `.tmp-ex/probe-claim.mts`, whose output before this line was `match: null`). A claim that cannot
+  // reach the rows it cites is a citation nobody can use — the same defect the `::` split above was
+  // added for.
+  //
+  // THE PRE-REGISTERED FALSIFIER: **any `extFAIL` introduced by this line refutes it.** Dropping empty
+  // segments can only REMOVE a leading/trailing or doubled separator, so it can only add candidates
+  // that were unreachable; a candidate that then matches a root the project also declares is still
+  // handled by `strict-absent` (decls > 0 keeps the name-model answer). Measured after: extFAIL 0.
+  const segs = rawSegs.filter((x) => x.length > 0)
   for (let n = segs.length; n >= 1; n--) {
     const cand = segs.slice(0, n).join(".")
     if (roots.includes(cand)) return cand

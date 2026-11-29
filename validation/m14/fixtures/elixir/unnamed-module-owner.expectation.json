@@ -1,6 +1,6 @@
 {
   "issue": "ELIXIR_FIX2-P6",
-  "note": "A `defmodule`/`defprotocol` whose name is not an `alias` node (`defmodule name do` names a module after a VARIABLE; `defmodule Module.concat(A, B) do` after a computed expression) has no name to own anything. `declarationName` already refused to invent one (P3), but the scope stack then kept the ENCLOSING module, so every declaration inside was attributed to it. Measured before the fix: 10 declarations in 5 corpus files and the wrong edges it published \u2014 `contains ExceptionTest -> foo`, `exports ExceptionTest -> foo`, `contains MapTest -> name/age/hello/world`, `contains ModuleTest -> hello`. The rule now pushes an UNNAMED scope: the member symbols are still published (a declaration is a declaration) but carry no owner, so `contains` and `exports` cannot name one. A `defstruct` inside an un-nameable module is NOT published either, because a struct's name IS its module's name. Falsifiers: mutants elixir/unnamed-module-scope-dropped, elixir/unnamed-module-scope-leaked, elixir/unnamed-module-struct-kept.",
+  "note": "A `defmodule`/`defprotocol` whose name is not an `alias` node (`defmodule name do` names a module after a VARIABLE; `defmodule Module.concat(A, B) do` after a computed expression) has no name to own anything. `declarationName` already refused to invent one (P3), but the scope stack then kept the ENCLOSING module, so every declaration inside was attributed to it. Measured before the fix: 10 declarations in 5 corpus files and the wrong edges it published — `contains ExceptionTest -> foo`, `exports ExceptionTest -> foo`, `contains MapTest -> name/age/hello/world`, `contains ModuleTest -> hello`. The rule now pushes an UNNAMED scope: the member symbols are still published (a declaration is a declaration) but carry no owner, so `contains` and `exports` cannot name one. A `defstruct` inside an un-nameable module is NOT published either, because a struct's name IS its module's name. Falsifiers: mutants elixir/unnamed-module-scope-dropped, elixir/unnamed-module-scope-leaked, elixir/unnamed-module-struct-kept. E1 (2026-11-29) ONE ENTITY, ONE DECLARATION: a struct/exception IS its module, so there is no second symbol named after the module — the module carries `meta.hasStruct` (or `meta.isException`), and the field properties stay owned by it. Every row below that used to assert `kind: struct` now asserts the module and its marker, and the `equals: 1` rows became a STRONGER claim than before: exactly one declaration carries the name, which is what makes `%Mod{}` resolvable (measured before: 303 names published twice, instantiates 85% ambiguous).",
   "expectSymbols": [
     {
       "name": "Cc1.Host",
@@ -31,8 +31,8 @@
     },
     {
       "name": "Cc1.Host.Named",
-      "kind": "struct",
-      "ownerName": "Cc1.Host.Named"
+      "kind": "module",
+      "meta.hasStruct": true
     },
     {
       "name": "named_field",

@@ -6,8 +6,8 @@
     },
     {
       "name": "NoSelf",
-      "kind": "struct",
-      "ownerName": "NoSelf"
+      "kind": "module",
+      "meta.hasStruct": true
     },
     {
       "name": "Wrap",
@@ -19,8 +19,8 @@
     },
     {
       "name": "Wrap.Inner",
-      "kind": "struct",
-      "ownerName": "Wrap.Inner"
+      "kind": "module",
+      "meta.hasStruct": true
     }
   ],
   "expectRelationships": [
@@ -53,6 +53,19 @@
       "type": "contains",
       "from": "Wrap.Inner",
       "target": "Wrap.Inner"
+    },
+    {
+      "type": "contains",
+      "from": "NoSelf",
+      "target": "NoSelf",
+      "note": "E1: a struct IS its module, so a self-ownership loop is the defect the old struct symbol used to make possible"
+    },
+    {
+      "type": "contains",
+      "from": "Wrap.Inner",
+      "target": "Wrap.Inner",
+      "note": "E1: a struct IS its module, so a self-ownership loop is the defect the old struct symbol used to make possible"
     }
-  ]
+  ],
+  "note": "E1 (2026-11-29) ONE ENTITY, ONE DECLARATION: a struct/exception IS its module, so there is no second symbol named after the module — the module carries `meta.hasStruct` (or `meta.isException`), and the field properties stay owned by it. Every row below that used to assert `kind: struct` now asserts the module and its marker, and the `equals: 1` rows became a STRONGER claim than before: exactly one declaration carries the name, which is what makes `%Mod{}` resolvable (measured before: 303 names published twice, instantiates 85% ambiguous)."
 }

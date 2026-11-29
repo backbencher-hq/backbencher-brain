@@ -11,7 +11,7 @@
       "ownerName": "Sized"
     },
     {
-      "name": "Tuple",
+      "name": "Sized.Tuple",
       "kind": "class",
       "meta.isProtocolImplementation": true,
       "meta.forType": "Tuple"
@@ -19,7 +19,7 @@
     {
       "name": "size",
       "kind": "method",
-      "ownerName": "Tuple"
+      "ownerName": "Sized.Tuple"
     }
   ],
   "expectComments": [
@@ -47,9 +47,9 @@
     },
     {
       "type": "contains",
-      "from": "Tuple",
+      "from": "Sized.Tuple",
       "target": "size"
     }
   ],
-  "note": " EX-PAYLOAD pins (2026-09-28): the protocol-side markers (`meta.isProtocol`, `meta.isProtocolImplementation`) and the implementation's own `meta.forType` are asserted (mutants elixir/protocol-metadata-dropped and elixir/defimpl-fortype-dropped survived before this). The Implements edge names the PAIR; nothing in the edge payload says which side of the protocol a symbol is."
+  "note": "EX-PAYLOAD pins (2026-09-28): the protocol-side markers (`meta.isProtocol`, `meta.isProtocolImplementation`) and the implementation's own `meta.forType` are asserted (mutants elixir/protocol-metadata-dropped and elixir/defimpl-fortype-dropped survived before this). The Implements edge names the PAIR; nothing in the edge payload says which side of the protocol a symbol is. E2 (2026-11-29) THE IMPLEMENTATION HAS ITS OWN NAME: `defimpl P, for: T` creates the module `P.T` at runtime, so the symbol is named `P.T` and the body's functions are owned by it; the implements edge still names the PAIR with the TYPE as its source (`T -> P`). Before this, the implementation was named after the TYPE, which published a second declaration carrying a module's own name (175 impl symbols, 81 duplicating a module/class name, `Date` four times) and made every `%T{}` ambiguous."
 }
