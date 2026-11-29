@@ -264,17 +264,119 @@ claim landed. Extending the closed list by one measured root is the same shape a
 history, and unlike the bare-name case it carries the claim's existing guards (dotted-only, not
 declared in this file, no second claim, file not writing in the platform namespace).
 
-### 2.3 Dead citations, stale digest — measured, not yet fixed
+### 2.3 Dead citations and the stale digest — FIXED, with the gate as the witness
+
+The sign-off gate has a before and an after, and both are gate output:
 
 ```
-npx tsx script/m14/verify-final-round-signoff.ts --lang scala
-  scala    11/11      3           0             STALE
+BEFORE:  scala    11/11      3           0             STALE
+AFTER:   scala    11/11      0           0             current
+         VERDICT: PASS on the four conditions this gate owns.
 ```
 
-`validation/m12/results/scala-corpus-sample.txt` · `validation/m14/measurements/scala-arm-whole-2026-10-23.txt` ·
-`validation/m14/verification/SCALA-CENSUS.md`. Plus `SCALA-IMPLEMENTS-R3.md`, cited by
-`docs/analyzers/history/scala-lane-notes.md` (the sign-off gate does not count it because it is not on
-the canonical page, but a dead citation is dead wherever it is written).
+All three were **never committed** (`git log --all -- <path>` is empty for each), so "produce the
+artifact" was impossible and "redirect to what exists" was the honest repair. Each sentence was still
+true, so none was deleted:
 
-## 3. What this review did NOT attempt
-*(filled at the end; see the honest-limits clause in FINAL-ROUND-JVM-SWIFT-2026-11-29.md §2)*
+| dead citation | redirected to |
+| --- | --- |
+| `validation/m12/results/scala-corpus-sample.txt` | `validation/m12/results/scala-corpus-errors.json` (the committed per-file parse/error record for the same 400-file sample) |
+| `validation/m14/measurements/scala-arm-whole-2026-10-23.txt` | the instrument's own `types.mixes_in` row — the authoritative transcription of the same measurement |
+| `validation/m14/verification/SCALA-CENSUS.md` | the `self_type` census in `validation/m14/measurements/scala-construct-census.json` |
+
+`SCALA-IMPLEMENTS-R3.md` remains cited by `docs/analyzers/history/scala-lane-notes.md`. The sign-off
+gate does not count it (it reads the canonical page), and this review does not claim it fixed: a dead
+citation in the lane notes is still dead. It is recorded here rather than quietly dropped, because a
+reader who follows it will find nothing.
+
+**The digest, with kotlin's practice.** `analyzerDigestAtClosure` keeps
+`sha256:348a48e3afbfd0c9` — the digest the closure numbers were MEASURED under — beside the current
+`sha256:4b7ed91cf998e1bd`, and `analyzerDigestMeaning` states plainly that the 513,138 resolved must
+not be attributed to today's code. Overwriting the old digest would have attributed a pre-fix
+measurement to post-fix code, which is the defect the field exists to prevent.
+
+### 2.4 The doc was wrong in TWO places, and one of them was wrong about the analyzer
+
+Beyond the `exports` contradiction the Lead named, `scala.md` carried a second, worse error in the same
+family: a section titled **"`overrides` resolves at 0.0% against symbol NAMES, and that is a shape not
+a defect"**. That is a true sentence about the MEASUREMENT and a false conclusion about the ANALYZER —
+it treated a broken target spelling as a measurement artefact and told every future reader the 0 was
+expected. The spelling WAS the defect, and it was fixable in the lane's own file.
+
+Both are now visible supersessions, not silent rewrites: the old text is quoted, why it was wrong is
+stated, and the corrected numbers are beside it. A reader who remembers the old claim can see what
+happened to it.
+
+### 2.5 The `scala` platform root — CONSIDERED AND REFUSED, with the falsifier recorded
+
+The lane's `languageNamespace` claim (`certifyJvmPlatformTargets`, `SCALA_JVM_PLATFORM_ROOTS`) covers
+`java`/`javax`/`sun` and is **dotted-only by construction**. The obvious next entry is `scala`: on the
+cats-effect population 358 non-resolved `references` rows lead with it and **0 of the 768 dotted rows
+under that root read resolved or ambiguous** — so on THAT corpus the extension looks free.
+
+**The other corpus kills it.** `scala3` IS the Scala standard library, so the library declares inside
+the very namespace the claim would mark external:
+
+```
+cd /home/ishaq2321/bb_tests/repositories/scala3
+  tracked files declaring `package scala.*`                      1,015
+  files OUTSIDE library/ naming `scala.collection.<lower>.Type`    331
+```
+
+Guard 4 CANNOT help and this is the point: `ownModuleHead` is read from the EDGE'S OWN FILE, so a
+compiler file rooted at `package dotty.tools` passes the guard cleanly and then certifies
+`scala.collection.immutable.List` as external — a name the project itself declares at
+`library/src/scala/collection/immutable/List.scala`. Spot-measured over a 2,000-file slice of
+`compiler/`: `scala.collection.immutable.VectorBuilder` 40, `...Seq` 11, `...Nil` 6, `...List` 4.
+
+⇒ **THE RULE, and it generalises past scala: a namespace claim's roots must be namespaces the
+ADMITTED CORPUS cannot declare.** `java`/`javax`/`sun` pass on scala3 (1 file writes `package
+java.lang`, which guard 4 refuses). `scala` fails by 1,015 declaring files. Cost of leaving it out:
+358 honest unresolved rows on one corpus. Cost of putting it in: a class of hidden resolutions on the
+largest corpus in the lane. The Lead's first ruling was YES and was withdrawn on this evidence; the
+acceptance test that ruling set ("0 resolved-or-ambiguous on the 358") HOLDS on cats-effect and was
+the reason it looked safe — **necessary and not sufficient, because it was checked on the corpus
+where the root does not live.** The candidate is named in a comment beside the constant so the next
+reader sees it was priced, not overlooked.
+
+---
+
+## 3. Gates — every one run, on this checkout, at this commit
+
+| gate | command | result |
+| --- | --- | --- |
+| fixtures | `npx tsx script/m14/run-fixtures.ts --lang scala` | **85/85 PASS** (was 84) |
+| mutants | `npx tsx script/m14/mutate-analyzer.ts --lang scala` | **48/48 caught** (was 47) |
+| grammar audit | `npx tsx script/m14/audit-analyzer-grammar.ts` | **scala PASS, refs 95, unknown 0, unknownFields 0** |
+| docs gate | `npx tsx script/m14/verify-analyzer-docs.ts --lang scala` | no unexplained cells 1/1 · FULLY complete 1/1 · count contract holds |
+| **sign-off** | `npx tsx script/m14/verify-final-round-signoff.ts --lang scala` | **11/11 sections · 0 dead cites · 0 dup headings · digest current · VERDICT PASS** |
+
+**One mutant found a defect in the fix itself, and the way it was found is the point.** SDJ-14's
+change disarmed two PRE-EXISTING mutants — `scala/drop-keywordless-abstract-impl` and
+`scala/first-supertype-guess-override` both filtered on the dotted spelling, so they read
+`SURVIVED (0 -> 0)` the moment the target became a leaf. They were found only by re-running the WHOLE
+suite rather than the new mutant alone, which is the same trap this repo has recorded before and the
+reason the overrides remedy must be audited lane by lane as it propagates.
+
+## 4. What this review did NOT attempt, and why
+
+Named so "done" cannot quietly expand.
+
+| not attempted | why | where it is tracked |
+| --- | --- | --- |
+| **re-running the 19,347-file whole-population arm** | the box cannot hold it: `MemTotal 15.8 GB`, 4 concurrent walks is an OOM by arithmetic, and three lane sessions died on it. The post-fix numbers here are from 462- and 729-file `--repo=` arms, and every one is labelled with its population. | §7 of `validation/m14/verification/FINAL-ROUND-JVM-SWIFT-2026-11-29.md`; the instrument's `finalRound20261129.notRerun` |
+| **the `scala` platform root** | REFUSED on measurement, not skipped — see §2.5. 1,015 declaring files and 331 naming files the guard cannot reach. | `SCALA_JVM_PLATFORM_ROOTS` comment, `real-scala-analyzer.ts` |
+| **bare platform names (`Unit`, `Int`, `String` — 3,608 rows)** | the Lead and this lane agreed: a bare target cannot be told from a project declaration by spelling, and a hidden resolution is worse than an honest unresolved row. Needs a real scope mechanism, not a spelling rule. | §2.2 class B |
+| **the companion-object ambiguity (class C, 2,328 rows)** | a `class IO` beside an `object IO` publishes the name twice, so the name model reports a genuine ambiguity. Closing it needs the owner/kind identity channel — the same open question the doc records as SDJ-12, not a lane-local patch. | `docs/analyzers/scala.md` "Known identity limits" |
+| **ancestor verification for the 305 self-bound `overrides` rows** | needs a project index. `PROJECT_INDEX_EXTENSIONS` (`parallel-indexer.ts:1754`) carries no `.scala` and the analyzer has ZERO `context.projectIndex` reads, so authoring a `DeclarationSpec` would move the GATE's number without moving the product — the fake-green shape this repo rejects. The Lead demoted this lever for the round. | §2.1.1; this lane's brief correction |
+| **the shared differential / oracle wiring** | `script/m14/differential.ts` is the Lead's file and out of scope for this round. | round page §5 |
+| `SCALA-IMPLEMENTS-R3.md` (lane notes) | the artifact was never committed and the claim it supports is already evidenced by the construct census and the red proof; producing a page to satisfy a citation would be writing a document to match a reference. | §2.3 |
+
+### The stop state, in one line
+
+`overrides` moved from **0 resolved of 15,601** to **1,415 of 1,415** on the measured arm, with the
+honest split published beside it (**1,110 ancestor-verified / 305 self-bound**); `references` on
+cats-effect moved **3,402 -> 7,365 resolved with the edge count unchanged**, 98.6% of its predicted
+class and the 56-row remainder named; three dead citations closed; the digest made truthful in both
+directions; four gates green; and every residual class either fixed or carrying a named cause, a
+count, and a run-falsifier.
