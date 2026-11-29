@@ -13355,6 +13355,52 @@ export const MUTANTS: Mutant[] = [
     },
   },
   {
+    id: "haskell/drop-deriving-via-carrier",
+    language: "haskell",
+    defectClass: "relationship-loss",
+    description:
+      "HS-G9 REVERT: `deriving (Eq) via Int` keeps its implements edges but loses the carrier edge — the declaration still claims Eq and no longer says what it depends on. Caught by haskell/deriving-via's `uses Meters -> Int` row.",
+    transform: r => ({ ...r, relationships: (r.relationships ?? []).filter((x: any) => !x?.metadata?.isDerivingViaCarrier) }),
+  },
+  {
+    id: "haskell/drop-type-family-symbol",
+    language: "haskell",
+    defectClass: "relationship-loss",
+    description:
+      "HS-G3 REVERT: a `type family` / `data family` declaration publishes no Type symbol again — every use of a family name then has nothing to resolve to. Caught by haskell/type-families' Payload/Size/Slot symbol rows.",
+    transform: r => ({ ...r, symbols: (r.symbols ?? []).filter((s: any) => !(s?.metadata?.isTypeFamily)) }),
+  },
+  {
+    id: "haskell/drop-family-uses",
+    language: "haskell",
+    defectClass: "relationship-loss",
+    description:
+      "HS-G3 REVERT: drops the `uses` edges a family's kind/RHS and its equations write — the declaration still exists, but its dependencies disappear. Caught by haskell/type-families' uses rows.",
+    transform: r => ({ ...r, relationships: (r.relationships ?? []).filter((x: any) => !(x?.metadata?.isTypeFamilyDefinition || x?.metadata?.isTypeFamilyInstance)) }),
+  },
+  {
+    id: "haskell/drop-data-instance-constructor",
+    language: "haskell",
+    defectClass: "relationship-loss",
+    description:
+      "HS-G3 REVERT: a `data instance`'s constructor publishes no symbol again (the nested `data_instance -> data_type -> data_constructors` shape the first implementation missed entirely). Caught by haskell/type-families' SlotInt symbol + `contains Slot -> SlotInt`.",
+    transform: r => ({
+      ...r,
+      symbols: (r.symbols ?? []).filter((s: any) => !(s?.metadata?.isDataInstanceConstructor)),
+      relationships: (r.relationships ?? []).filter((x: any) => !(x.type === "contains" && x.source === "Slot" && x.target === "SlotInt")),
+    }),
+  },
+  {
+    id: "haskell/prefix-operator-reference-as-call",
+    language: "haskell",
+    defectClass: "relationship-fabrication",
+    description:
+      "re-publishes a bare prefix operator in VALUE position (`aliasPlus = (<+>)`) as a call — the last unexplained row on the cabal draw (`(>>) = (*>)`). Caught by haskell/operator-application's NEGATIVE (e) forbid row.",
+    transform: r => (r?.symbols ?? []).some((s: any) => s?.name === "aliasPlus")
+      ? { ...r, relationships: [...(r?.relationships ?? []), { type: "calls", source: "aliasPlus", target: "<+>", confidence: 0.9, metadata: { haskellSpecific: true, context: "operator application" } }] }
+      : r,
+  },
+  {
     id: "haskell/drop-tuple-superclass",
     language: "haskell",
     defectClass: "relationship-loss",

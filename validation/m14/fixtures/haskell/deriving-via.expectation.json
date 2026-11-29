@@ -1,0 +1,21 @@
+{
+  "fixtureId": "haskell/deriving-via",
+  "language": "haskell",
+  "authoredBeforeAnalyzerRun": true,
+  "expectNoParseErrors": true,
+  "rationale": "HS-G9 — DERIVING VIA, closed 2026-11-28. `deriving (Eq, Show) via Int` obtains both instances THROUGH the carrier type Int, and the spec carried the class as an open gap. The analyzer already emitted the `implements` edges (the derived-class rule); what was missing is the CARRIER: the declaration depends on Int and nothing in the graph said so. It is `uses` — a type dependency, the same label a type synonym's right-hand side uses — not `extends` (a carrier is not a superclass) and not `implements` (the class obtained is Eq/Show, not Int).\n\nPinned: two implements (Eq, Show), one uses for the carrier, and the negatives that keep the carrier from being mistaken for a superclass or a class.",
+  "expectSymbols": [
+    { "name": "Data.DerivingVia", "kind": "module" },
+    { "name": "Meters", "kind": "type", "ownerName": "Data.DerivingVia" },
+    { "name": "Meters", "kind": "constructor", "ownerName": "Meters" }
+  ],
+  "expectRelationships": [
+    { "type": "implements", "source": "Meters", "target": "Eq", "meta.derived": true },
+    { "type": "implements", "source": "Meters", "target": "Show", "meta.derived": true },
+    { "type": "uses", "source": "Meters", "target": "Int", "meta.isDerivingViaCarrier": true, "comment": "(2) the carrier is a type dependency" }
+  ],
+  "forbidRelationships": [
+    { "type": "extends", "source": "Meters", "target": "Int", "comment": "(3) a carrier is not a superclass" },
+    { "type": "implements", "source": "Meters", "target": "Int", "comment": "(3) the instance obtained is Eq/Show, not the carrier" }
+  ]
+}

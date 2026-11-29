@@ -1,0 +1,135 @@
+{
+  "fixtureId": "haskell/type-families",
+  "language": "haskell",
+  "authoredBeforeAnalyzerRun": true,
+  "expectNoParseErrors": true,
+  "rationale": "HS-G3 — TYPE/DATA FAMILIES, closed 2026-11-28. The spec held this class as an open gap with a measured population (cabal: type_family 3, data_family 2, type_instance 4), and the analyzer emitted nothing for any of them: a family declaration is annotatable, so leaving it out left every use of the name with nothing to resolve to.\n\nTHE RULES PINNED HERE. (1) `type family` / `data family` is a Type SYMBOL, owned by the module, with a `contains` edge. (2) The result kind and any type the family names are `uses` edges from the family, the same rule a type synonym follows. (3) A `type instance` / `data instance` is an EQUATION, not a declaration of its own name: the types it writes are `uses` edges FROM the family (naming the family again would be a self-edge). (4) A `data instance` DOES declare constructors, published under the family as owner — the grammar wraps the whole declaration (`data_instance -> data_type -> data_constructors -> data_constructor -> prefix -> constructor`), which is why the first implementation found no constructor at all. (5) A family is not a class: no `implements`, no `extends`.\n\nAlso pinned: the nesting must not double-publish. The instance node contains a `data_type`/`type_synomym` child with the SAME text; letting the walk reach it published the family twice (`type Slot` twice, `contains` twice) and every equation's RHS dependency twice. The guard is in the dispatch, not in a comment.\n\nMEASURED on the cabal 40-file draw after the change: 0 MISSING / 0 UNEXPLAINED against the lane oracle with all twelve labels compared.\n\nUPDATED 2026-11-28: a `newtype instance` added, so the instance handler's `newtype_instance` literal is exercised (the fixture-coverage gate read it as a DEAD literal until then).\n\nCORRECTION 2026-11-28: a `newtype instance` was added to exercise a `newtype_instance` literal; the tree shows the grammar folds it into `data_instance` with a `newtype` child, so that literal was DEAD and has been removed from the analyzer (the fixture addition is reverted). The fixture-coverage gate's dead-literal row is the evidence.",
+  "expectSymbols": [
+    {
+      "name": "Data.TypeFamilies",
+      "kind": "module"
+    },
+    {
+      "name": "Payload",
+      "kind": "type",
+      "ownerName": "Data.TypeFamilies"
+    },
+    {
+      "name": "Size",
+      "kind": "type",
+      "ownerName": "Data.TypeFamilies"
+    },
+    {
+      "name": "Slot",
+      "kind": "type",
+      "ownerName": "Data.TypeFamilies"
+    },
+    {
+      "name": "SlotInt",
+      "kind": "constructor",
+      "ownerName": "Slot"
+    },
+    {
+      "name": "Sized",
+      "kind": "interface",
+      "ownerName": "Data.TypeFamilies"
+    },
+    {
+      "name": "measure",
+      "kind": "method",
+      "ownerName": "Sized"
+    }
+  ],
+  "expectRelationships": [
+    {
+      "type": "exports",
+      "source": "Data.TypeFamilies",
+      "target": "Payload"
+    },
+    {
+      "type": "exports",
+      "source": "Data.TypeFamilies",
+      "target": "Size"
+    },
+    {
+      "type": "exports",
+      "source": "Data.TypeFamilies",
+      "target": "Slot"
+    },
+    {
+      "type": "contains",
+      "source": "Data.TypeFamilies",
+      "target": "Payload"
+    },
+    {
+      "type": "contains",
+      "source": "Data.TypeFamilies",
+      "target": "Size"
+    },
+    {
+      "type": "contains",
+      "source": "Data.TypeFamilies",
+      "target": "Slot"
+    },
+    {
+      "type": "contains",
+      "source": "Slot",
+      "target": "SlotInt",
+      "comment": "(4) the data instance's constructor, owned by the FAMILY"
+    },
+    {
+      "type": "contains",
+      "source": "Data.TypeFamilies",
+      "target": "Sized"
+    },
+    {
+      "type": "contains",
+      "source": "Sized",
+      "target": "measure"
+    },
+    {
+      "type": "uses",
+      "source": "Payload",
+      "target": "Type",
+      "comment": "(2) the family's result kind"
+    },
+    {
+      "type": "uses",
+      "source": "Size",
+      "target": "Int",
+      "comment": "(2) the closed family's equation writes Int"
+    },
+    {
+      "type": "uses",
+      "source": "Payload",
+      "target": "Int",
+      "comment": "(3) equation argument"
+    },
+    {
+      "type": "uses",
+      "source": "Payload",
+      "target": "Bool",
+      "comment": "(3) equation right-hand side"
+    }
+  ],
+  "forbidRelationships": [
+    {
+      "type": "implements",
+      "source": "Slot",
+      "target": "SlotInt",
+      "comment": "(5) a data instance is not an implements edge"
+    },
+    {
+      "type": "extends",
+      "source": "Slot",
+      "target": "Payload",
+      "comment": "(5) families are not superclasses"
+    },
+    {
+      "type": "uses",
+      "source": "Size",
+      "target": "Size",
+      "comment": "no self-edge: the equation names the family on its LHS, which is the SOURCE of the edge, not a target"
+    }
+  ]
+}
