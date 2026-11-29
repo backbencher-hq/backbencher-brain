@@ -1210,3 +1210,82 @@ own line so the symbol and its `contains` edge cannot disagree (M59 #825 applied
 **A fixture written before the code caught two bugs the code's author believed were handled. That is what
 a pin is for — and it is why "the suite is green" is only evidence when the suite was written by someone
 trying to break the change.**
+
+---
+
+## 22. KOTLIN — the same defect, a DIFFERENT grammar, and the guard that was deliberately not ported
+
+Landed by the Lead after five kills on the probe. fixtures **72/72**, mutants **54/54** (51 prior + 3 new,
+none rekeyed), A/B on Exposed (849 files).
+
+### 22.1 The defect, identical in shape to java's, scala's and swift's
+
+`extractTypeParameters` returned a `string[]` used only as metadata, so `class Box<T>` declared **no
+symbol named `T`** — every `references`/`calls`/`uses` edge naming `T`/`E`/`K`/`V` pointed at a declaration
+the store could not hold. Java measured **1,588** such rows; scala moved **3,963 of 4,019**; swift landed
+the same fix in §21. Four of the four lanes in this round had it.
+
+### 22.2 ★ The grammar was probed, and the answer CONTRADICTED the precedent
+
+Swift's first attempt preferred `type_parameter.childForFieldName("name")`, and the pinned wasm answered
+**the bound** — truthy and wrong — so its fallback walk never ran and `Equatable` became a parameter.
+Kotlin's field is **null**, and its shape differs in the same direction:
+
+```
+class Plain<T>          type_parameter > type_identifier "T"                    field(name) = null
+class Bounded<T : Any>  type_parameter > type_identifier "T" + user_type "Any"   (bound is a CHILD)
+class Box<out T>        type_parameter > variance_modifier "out" + type_identifier "T"
+fun star(x: List<*>)    type_projection "*"   — never a `type_parameter` at all
+fun <T> f() where T : Comparable<T>   `type_constraint` is a SIBLING of the declaration node
+```
+
+⇒ **Swift's guard was deliberately NOT ported: there is no condition here to guard.** Adding a guard
+against a trap a grammar does not have is how a reader acquires rules nobody can justify later. The
+variable is the first DIRECT `type_identifier`; the bound is a `user_type` child never consulted; variance
+is a separate modifier child, so `out T` cannot come out as `outT`; and wildcards are excluded
+**structurally** rather than by a `"?"` string test, which is what stops scala's 230-row
+fabricated-placeholder class from reappearing under any spelling.
+
+### 22.3 A/B — additive signature holds
+
+```
+references  edges 24,749 → 24,749 (INVARIANT)   resolved 7,678 → 9,507
+uses        edges  8,322 →  8,322 (INVARIANT)   resolved 5,494 → 5,596
+contains    edges 15,114 → 16,641 (+1,527 — the new Box → T rows)
+calls       unchanged
+TOTAL       ambiguous+unresolved 65,084 → 63,157 (−1,927)
+```
+`references` and `uses` edges **invariant with resolved up** — nothing displaced. Measured by disabling all
+five call sites, running the gate, restoring, verifying the restore byte-identical, re-running.
+
+### 22.4 Two honest notes, and one of them is a fleet finding
+
+1. **NO GENERIC OBJECT SHAPE EXISTS.** Kotlin forbids a type parameter on an `object`, and the pinned wasm
+   parses `object O<T>` as a `call_expression` with an ERROR node — the grammar agreeing with the spec. The
+   object path is wired for symmetry; the fixture documents why it cannot be exercised. This was found by
+   writing the fixture, not by reading the spec.
+2. **A lane whose grammar has an optional keyword before type parameters can lose the whole generic-method
+   path SILENTLY.** Groovy found this on its own grammar: `def <T> T id(T x)` mis-parses as a
+   `field_declaration` with **ZERO ERROR nodes**, so the declaration becomes a field and nothing looks
+   wrong — an ERROR-count check cannot catch it, only a structural assert on the node type. **That is a
+   fleet-level hazard, not a groovy defect**, and it belongs beside §9.1's fallback-contamination entry as
+   a class of failure no gate currently sees.
+
+### 22.5 The fixtures that pin the forbids
+
+Eleven expected symbols, six forbids — and the forbids are the valuable half: `Any` and `Comparable` (the
+bound, including the **recursive** `T : Comparable<T>` case where the parameter's own name sits inside its
+own bound), `outT`/`inT` (variance leaking into the name), `*` (the star-projection sink), and `Box.T` (a
+qualified spelling, which would leave every edge unresolved again). Three mutants restore the three failure
+shapes: symbol dropped (invisible in any resolution count, because the store simply lacks the declaration),
+bound-as-variable, and wildcard-fabricated.
+
+### 22.6 A staging race, recorded because it will happen again
+
+This commit's content was swept into another lane's commit (`bd8c72c6a`, an elixir change) by a concurrent
+`git add` on a shared index. **Nothing was lost** — the files are in HEAD, verified by grep, and the fixtures
+and sign-off pass from HEAD — but the attribution is wrong and no future reader should trust commit
+boundaries in this repository as authorship boundaries. The mechanism is worth naming: explicit-path
+`git add` narrows what a lane stages, but it cannot stop a DIFFERENT process from committing the index
+underneath it. **On a shared checkout with eight concurrent lanes, commit-to-lane attribution is advisory,
+and file contents are the only authority.**
