@@ -29,39 +29,25 @@
         "node-types",
         "attribute-keys"
       ],
-      "constructSites": 1425,
-      "pointer": [
-        "nearMisses",
-        "decorates",
-        "attributeSites"
-      ],
-      "note": "1,425 attribute sites over 7,778 parsed files, of which 28 carry a CALL expression inside the attribute argument. Every one is emitted under its honest value: an attribute-argument call is a `calls` row (fixture cpp/ruled-decorates-attribute), an export attribute is `exports`. C++ has no construct that names a callable and APPLIES it to a declaration at construction time, which is the value's contract — the ruling is language-semantic, and the grammar ladder was walked: no grammar change can create a construct the language does not have."
+      "constructSites": 0,
+      "note": "0 sites of the ruled construct: no C++ construct that names a callable and APPLIES it to a declaration at construction time. The 1,425 near-misses are ATTRIBUTES ([dcl.attr]) \u2014 compiler metadata, evaluated inside the attribute's own grammar, applying nothing; 28 of them carry a call-shaped argument, emitted as `calls`. Evidence at validation/cpp-audit/relationship-coverage.json#nearMisses.decorates."
     },
     "renders": {
       "spaces": [
         "node-types",
         "attribute-keys"
       ],
-      "constructSites": 763,
-      "pointer": [
-        "nearMisses",
-        "renders",
-        "calls"
-      ],
-      "note": "763 callee calls whose NAME is a render verb (Draw 185 · Render 175 · Paint 150 · AddChild 91 · paint 57 · Show 40 · …), every one emitted as `calls` — what the source says. No element type, renderer hook or standard semantics distinguishes a rendering from any other call (fixture cpp/ruled-renders-verb-calls)."
+      "constructSites": 0,
+      "note": "0 sites of the ruled construct: no C++ construct in which a callable produces a declared COMPONENT TYPE as output. The 763 near-misses are ordinary callee calls whose NAME is a render verb (Draw 185 \u00b7 Render 175 \u00b7 Paint 150 \u00b7 AddChild 91 \u00b7 paint 57 \u00b7 Show 40), every one emitted as `calls` \u2014 what the source says. A name is not a construct. The near-miss count lives at validation/cpp-audit/relationship-coverage.json#nearMisses.renders and is evidence FOR the ruling, not against it."
     },
     "mixes_in": {
       "spaces": [
         "node-types",
         "attribute-keys"
       ],
-      "constructSites": 3695,
-      "pointer": [
-        "nearMisses",
-        "mixesIn",
-        "baseClauses"
-      ],
-      "note": "3,695 base clauses / 3,790 bases over the same population, of which 66 clauses declare more than one base and 59 are CRTP (a base template specialised on the derived class — the C++ mixin IDIOM). Every one is emitted as `extends`, the language's honest value (fixture cpp/ruled-mixes-in-crtp): C++ has exactly one supertype-composition construct and every entry DECLARES A BASE CLASS, so the canonical value's contract (composition that does not declare a base) has no spelling."
+      "constructSites": 0,
+      "note": "0 sites of the ruled construct: C++ has no composition that does NOT declare a base. The 3,695 near-misses are base clauses (66 multi-base, 59 CRTP), every one emitted as `extends` \u2014 the language's honest value. Evidence at validation/cpp-audit/relationship-coverage.json#nearMisses.mixesIn."
     }
-  }
+  },
+  "constructSitesNote": "`constructSites` counts SITES OF THE RULED CONSTRUCT, which is what makes a ruling checkable: if a site existed, the value would be DERIVABLE and no ruling could certify it absent. It is NOT the near-miss count \u2014 the first draft of this file put the near-misses here and the gate read 763 render-verb calls as 763 rendered components and (correctly) FALSIFIED the ruling."
 }
