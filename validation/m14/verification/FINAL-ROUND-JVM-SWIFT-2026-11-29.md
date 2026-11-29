@@ -747,3 +747,73 @@ repos, coverage OK, closure "ADDS UP EXACTLY" per type, **27 wall classes**. Tha
 drifted unobserved — nobody could re-run the instrument — and it is now re-derivable from committed
 chunks. The 27 classes are the first honest wall table this lane has had, because the gate's marker
 table never printed the type column its header promised (fixed in `643a9c71b`).
+
+---
+
+## 15. GROOVY CLOSED — and its self-resolution is 100% BY MECHANISM, which means sampling cannot move it
+
+Sign-off **PASS** (11/11 · 0 dead cites · 0 dup · digest **ok**, `sha256:34d2adae0ddf54f3` now that the
+instrument finally regenerates), fixtures **83/83**, mutants **76/76 caught 0 survived**, writer
+self-test **5/5**.
+
+### 15.1 The split, and why it is the extreme of kotlin's finding
+
+Two INDEPENDENT contiguous 300-file slices (not strides), 123 resolved rows sampled:
+
+```
+slice    [0, 300)      28 resolved → 28 self-bound (100.0%), 0 ancestor
+slice [3000, 3300)     95 resolved → 95 self-bound (100.0%), 0 ancestor
+```
+
+And the owner gave the reason it is exactly 100%, which I verified in the arbiter rather than accepting:
+
+1. the gate resolves a bare target only when the name occurs **exactly once** in the project
+   (`incoming-rule.ts`, the `decls > 1` ambiguity branch, with `decls <= 1` returning `resolved`);
+2. this lane's target is `localEdgeName(targetFqn)` — the **bare member leaf**;
+3. the overriding method is itself a declaration carrying that leaf.
+
+⇒ If the ancestor ALSO carried the leaf, the name would occur ≥2 times and the row would read
+**ambiguous, not resolved**. So a resolved bare-leaf `overrides` row *requires* exactly one declaration
+of that leaf, and that declaration IS the source method. **Self-binding is the only route to `resolved`
+for this edge shape** — so more sampling cannot change the ratio, and the population was not needed.
+
+kotlin measured 15.3%/84.7% because some of its rows still carry `Owner.member`; groovy's never do.
+Same defect, two mixtures, and the ratio is a **property of the target's spelling**, not of the corpus.
+
+Published in three places as required: instrument `meta.overridesSelfResolution` (with
+`measuredOn`/`resolvedRowsMeasured` so the ratio's basis travels with it), the review page §2, and a new
+doc section titled "`overrides` AT 100% IS NOT HEALTH".
+
+### 15.2 The correction groovy made to MY merged figure, and it is accepted
+
+I recorded TOTAL `138,465 resolved`. Groovy pointed out that figure **includes the 5,863 self-picks**,
+so the honest "verified resolution" figure is **≈132,600**. That correction stands and this page carries
+it: *"resolved" is what the gate measured; it is not a count of verified bindings.* Every lane's total in
+§6 should be read with that same caveat — kotlin 41.05% and scala's arm figure each include their own
+self-picks.
+
+⇒ **New rule for any future summary of this campaign: never quote a `resolved` total without saying how
+much of it is ancestor-verified.** That is the single most important lesson of the round, and it came
+from a lane volunteering a correction against its own credit.
+
+### 15.3 D1b closed from both ends
+
+Your printer fix (`643a9c71b`), groovy's merge refusal, and the writer reconciliation now agree: the
+instrument regenerates, carries 27 wall classes / **26 rulings with a count, a population and a
+falsifier**, records the digest, and records **the corpus root the gate itself printed** rather than a
+default the merge assumed — *a rate is only comparable to another on the same root.* The pre-fix digest
+is preserved at `validation/m14/measurements/groovy-instrument-prefix-2026-11-29.json` so the isolation
+is auditable.
+
+### 15.4 Dropped with a real handoff, not a gap
+
+The import-mention channel (`references`/`isGroovyImport` **38,575**; `references` unresolved 91,012) is
+NOT attempted. It is in the page's "did NOT attempt" section with its count, its proposed mechanism, and
+the guard stated verbatim: count how many targets the corpus DOES declare first (for dotted module paths
+the namespace claim may be the wrong instrument, and that measurement is itself the deliverable), narrow
+to names the corpus cannot declare, hold `extFAIL` at 0, and add a mutant proving the list cannot
+swallow a declared name — the `decorates-claim-list-blind` shape.
+
+**Why it was dropped rather than started:** the lane lost two arms to the box, and a half-finished claim
+is worse than a named, priced, un-started one. A priced handoff is a deliverable; a truncated claim is a
+lie with a number attached.
