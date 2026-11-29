@@ -440,6 +440,44 @@ added (`call-type-positions-and-descriptors.py`, plus the class-body comprehensi
 wagtail) and the suite reads **5 caught / 0 survived / 0 not applied**; the full suite is 80 mutants with
 the same zero.
 
+### 3.16 The 42,241 `imports` residual, classified row by row against the corpus
+
+The 2026-10-17 proposal asked for a module-namespace claim over 64,462 unresolved `imports` edges. That
+claim LANDED (`externalReason: "module-namespace"`, 22,243 `imports` rows now read `extOK`), and the
+residual is 42,241. Every one of those rows was classified by the only question that decides whether
+anything can still be claimed: **does the row's own repository ship that module as a file?**
+
+| bucket | rows | what it means |
+|---|---|---|
+| absent from the repo | **36,648** (86.8%) | a genuine external dependency — and the module-namespace claim that would say so requires a COMPLETE index, which this arm does not build |
+| the repo ships it | **5,458** (12.9%) | project-local: no external claim is true, and the row needs the STORE's module channel |
+| relative | 130 | a bare local item (`from . import x`); not a module claim at all |
+| stdlib root | 5 | **mis-bucketed**: bare local items that happen to be spelled like stdlib modules (`_json`, `typing`, `_collections`) |
+
+So the class is **index-dependent end to end**: the external 86.8% cannot be claimed without the
+complete index that proves the project does not ship the module, and the internal 12.9% is a store-side
+resolution, not an analyzer rule. That is why no further in-lane rule was written — and the five
+"stdlib" rows are recorded because they LOOKED like a defect for exactly one measurement and were not
+one.
+
+### 3.17 The fleet documents need no change, and that is a finding rather than an omission
+
+`docs/analyzers/EXPORTS-CONTAINS-RULING.md` and `docs/analyzers/INBOUND-EDGE-MODEL.md` were read against
+everything this round changed, in both directions:
+
+- **The exports ruling stands as written.** Its clause 4 says the unresolved column keeps its number:
+  an export name with no symbol cannot resolve against a symbol key space. Python's 13 unresolved
+  `exports` rows are exactly that class (4 shipped-submodule + 1 stale `__all__` + 8 whose provider is an
+  import the file re-states), each re-checked by `export-residual-gate.mts` against CPython's `ast`.
+- **The contains ruling is STRENGTHENED, not contradicted.** Its clause 1 calls `contains` membership —
+  membership of a DECLARATION — and PY-D41 makes the reserved-endpoint member's `Owner.member` target
+  name a published identity instead of a spelling nothing answers to. 135,658 of 135,658 `contains` rows
+  now resolve.
+- **The inbound model needs nothing either**, and this round feeds it: the store's reverse walk keys on
+  identity, and PY-D41 publishes `qualifiedName`, while PY-D36/PY-D39 publish `metadata.owner` +
+  `ownerEvidence` for `self`/annotation/assignment/field/`super` receivers — the "resolution basis" that
+  document rests on.
+
 ## 4. The independent differential is clean on all eleven types
 
 `script/m14/oracles/python-truth-diff.ts` derives every label from the tree without importing the
