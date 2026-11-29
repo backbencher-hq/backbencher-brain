@@ -1475,8 +1475,20 @@ stated rather than smoothed, because the alternative is the failure this lane ke
 | where | missing | unexplained | `sampleSetHash` |
 | --- | ---: | ---: | --- |
 | `differential-baseline.json` (the row the gate reads) | **130** | **45** | `stratified-50-file-sample-low-load` — **prose, not a hash** |
-| committed `results/M14.0.F5.lane-measurements.json` | **150** | **33** | `3009d2b23fc3da21` |
+| committed `results/M14.0.F5.lane-measurements.json` | **189** | **33** | `5efe5830b476d136` |
 | HEAD sweep, `differential.ts --lang powershell` | **150** | **33** | `3009d2b23fc3da21` |
+
+**Two of these three rows were WRONG in the first version of this table**, and the lead caught it by
+opening the file. It claimed the committed record and the HEAD sweep "agree independently on 150/33";
+they do not agree. The committed record reads **189 missing / 33 unexplained / hash `5efe5830b476d136`**,
+and `3009d2b23fc3da21` — the hash the table attributed to it — **appears nowhere in the tree**. The
+sweep's own line is the third row, and it is a *different draw* from the committed one.
+
+What actually survives, and it is the part the floor rests on: **`unexplained` = 33 on both real
+measurements**, on draws with different hashes and different `missing`. So the stable column is
+`unexplained`, and `missing` travels 130 → 189 → 150 across three draws. The table's conclusion was
+right; two of its cells were not, and a table whose cells cannot be reproduced row-by-row is exactly the
+shape this lane keeps finding.
 
 **130/45 has no producing artifact anywhere in the tree**, and its `sampleSetHash` is the only
 non-hex value among all 198 baseline rows — every machine-written row carries a 16-hex draw
