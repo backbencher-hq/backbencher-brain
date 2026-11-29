@@ -66,6 +66,27 @@ twenty-five projects listed, and ONE repository is still owed (`fsharp` itself),
 
 `collRes` 27,618 · `bindOK` 19,126 · `bindFAIL` 0 · `causeOK` 110,249 · `causeFAIL` 0
 
+**EVERY TOTAL IN THIS FILE IS MACHINE-DERIVED, AND THE DERIVATION PRINTS ITSELF.** The block below
+is `validation/m14/instruments/fsharp/arm-sum.py`'s own output over the committed ledger, pasted
+verbatim — so the headline can be checked against the rows without re-parsing and without trusting a
+hand-written summary:
+
+```
+projects 25  admitted files 5181 of 11809
+edges 818580  resolved 356014  collRes 27618  amb(decl) 144374  amb(kind) 75102
+unresolved 180127  extOK 8420  ext? 270  extFAIL 0  bindOK 19126  bind? 0  bindFAIL 0
+causeOK 110249  causeFAIL 0
+resolved 43.5%  extOK 8420  extFAIL 0  ext? 270
+```
+
+**Why this block exists.** The first version of the 25-project summary reported `amb(decl) 97,808`
+and `unresolved 150,414` while the committed rows sum to `144,374` and `180,127`. Both wrong
+columns were *hand-written deltas* — the instrument's output was correct and was not quoted. The
+total was right, the components were not, and nothing in the file could have caught it because the
+components appeared only in prose. A summary that is not re-derivable from the rows it summarises is
+the defect this block closes: the authoritative numbers are now printed by the instrument, and the
+prose above them is a copy.
+
 **THE PARTITION IS PRINTED SO IT CAN BE CHECKED, not asserted.** `collRes` and `amb(kind)` are
 SUB-COUNTS reported BESIDE their parents and are NOT terms of the identity — adding `collRes` to the
 sum is the arithmetic error a reader will make if the formula is left implicit (the lead made it
