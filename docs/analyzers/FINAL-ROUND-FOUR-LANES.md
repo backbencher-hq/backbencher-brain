@@ -940,3 +940,36 @@ bash fixtures stayed **36/36**, `tsc` clean.
 of a clean label. This defect, the dead `isFileScopeUnit` clause, the `rel-type-coverage-gate` allowlist,
 and the arm's zero-population rows are all the same shape — an instrument reporting health on a path it
 cannot see.
+
+## WORK-AUDIT (2026-11-29, owner-requested): nothing is lost
+
+The owner asked for proof that no lane's work was lost before the last pass. Audited directly.
+
+**Topology.** All four lanes are on their own branches, all based on `e81e7f307`, none merged to main:
+
+| lane | branch | commits | tip | vs main |
+| --- | --- | ---: | --- | --- |
+| bash | `analyzer/BASH-final` | **14** | `55d5544fc` | 132 behind, 14 ahead |
+| powershell | `analyzer/POWERSHELL-final` | **13** | `4ae1d9a0a` | 132 behind, 13 ahead |
+| fsharp | `analyzer/FSHARP-final` | **9** | `4ba628e78` | 132 behind, 9 ahead |
+| erlang | `analyzer/ERLANG-final` | **15** | `4327c286d` | 132 behind, 15 ahead |
+
+**51 commits, all present and reachable.** They are unmerged rather than lost — main has moved 132
+commits under other lanes, so a plain merge would be a rebase problem, not a recovery problem.
+
+**Safety refs pinned** so no future operation on main can orphan them:
+```
+refs/boom/bash       -> 55d5544fc
+refs/boom/powershell -> 4ae1d9a0a
+refs/boom/fsharp     -> 4ba628e78
+refs/boom/erlang     -> 4327c286d
+```
+
+**Working trees clean** except powershell's `.lane-brief.md` and `.scratch/`, both scratch. Every lane's
+analyzer, doc, spec and fixture suite present (bash 159 fixtures, powershell 92, fsharp 62, erlang 65).
+All four `*-FINAL-ROUND.md` worklists committed. The lead's shared `pool-worker.ts` fix is on **main**
+(`b90a307ec`) and cherry-picked into bash (`3dac6180f`), so it is not at risk from any lane branch.
+
+**The lead's own supervision ledger was untracked until now** — committed as `5f6f18d65`. That was the
+one real exposure in this audit: the round's decisions lived only in an untracked file, and an untracked
+file is one `git clean` from gone.
