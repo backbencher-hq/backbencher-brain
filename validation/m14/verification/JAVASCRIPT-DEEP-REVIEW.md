@@ -139,3 +139,62 @@ That makes F1 an **instrument disagreement**, not a lane defect — and it must 
 (`validation/m14/fixtures/javascript/store-resolution-census.mts`) before anything is changed in the
 analyzer. Changing the row to satisfy the gate would be the "satisfy the instrument" defect this lane's
 own history is full of.
+
+---
+
+## Round 2 — two defects fixed, both gated
+
+### F8 FIXED — a class that assigns its members in the constructor declares them
+
+`this._root = el` inside a class is a member declaration, and the lane published nothing for it, so
+every `this._root` read named a member the file never declares. Now published once per (owner, name),
+at the first assignment, kind `property`, `metadata.constructorAssigned` — **before** the containment
+walk (the fixture caught the missing `contains` rows when it ran after).
+
+| reading (529-file draw) | before | after |
+| --- | --- | --- |
+| rows carrying `owner` whose member the file never publishes | 2,678 / 4,182 (**64.0%**) | 1,801 / 4,182 (**43.1%**) |
+| — of those, the constructor-assigned class | `_element` 95, `_config` 91 | `_element` 75, … |
+| gate draw, `contains` edges | 837 (100% resolved) | **976 (100% resolved)** |
+| `this.x = …` assignments in the draw | 1,318, none publishing | published |
+
+The residue is measured, and it is not a declaration gap: `Map.set` 243 · `RegExp.exec` 192 ·
+`Map.get` 181 · `Map.has` 107 are members of types the project does not declare.
+
+### F9 FIXED — every untypable member row now carries a REASON
+
+Before: **every** unresolved `calls` (1,255) and `uses` (328) in a 400-file draw carried `-` in both
+reason columns. After, from the same run:
+
+| row class | reason | count |
+| --- | --- | --- |
+| calls | `receiver-type-unknown` | 1,058 |
+| calls | `receiver-not-typable` | 112 |
+| calls | `owner-member` | **76** |
+| calls | `host-global-receiver` | 22 |
+| uses | `receiver-type-unknown` | 282 |
+| uses | `owner-member` | 22 |
+| uses | `host-global-receiver` | 12 |
+
+The host-global list is closed and cites the platform (WHATWG Window/Worker, the console spec,
+Node's module/process globals, ECMA-262's `globalThis`/`self`), never the corpus.
+
+**The `owner-member` residue is the next finding, and it is the store's:** sampled rows are
+`toggle` 21 · `show` 14 · `_element` 13 · `hide` 11 — members **inherited from a base class declared in
+another file**. The lane's owner channel walks in-file ancestors only; the store owns cross-file
+inheritance closure. Recorded, not patched.
+
+**And `receiver-type-unknown` is not fixable per file, measured rather than assumed:** sampled rows are
+`target.closest("details")`, `e.setAttribute(…)`, `me.setAttribute(…)`, `$(me).removeClass(…)` — DOM and
+jQuery members on locals and parameters whose type the file never states. There is no claim kind for
+"member of an unknown receiver", and inventing one would be a blanket excuse. `@returns`-based
+inference was measured as a candidate and rejected on size: **247 `@returns` tags in 529 files (24
+files)**, far too rare to matter in this corpus.
+
+### Fixtures added (authored after the runs, every expected value printed by the analyzer)
+
+- `javascript/constructor-assigned-members-1017` — the member exists; the field-declared member is
+  published once, not twice; `this.x` outside a class and `w.x` on another object are not members.
+- `javascript/wall-reason-codes-1018` — one row per reason, so the vocabulary cannot silently vanish.
+
+Suite: **103 pass / 0 fail** (from 101).
