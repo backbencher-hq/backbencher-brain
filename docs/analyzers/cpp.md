@@ -1355,6 +1355,17 @@ template_instantiation 267 vs instantiates 3,093 (CPP-R2); lambda_expression 5,6
 operator_name 3,335; **multiple inheritance 114 classes with more than one base in 58 files/5 repos** (CPP-R4).
 Evidence page: `validation/m14/verification/CPP-D2.md`.
 
+> **SCOPE NOTE, added by the closing review: those numbers are that run's population, and the
+> population is not the one this box admits.** Re-measured here with the SAME command
+> (`cpp-emission-census.ts --cap=0 --json`): **6,641 admitted files · 30 repos · 0 parse failures ·
+> 2,071 tracked-but-absent · 8 over the cap**, **TOTAL 1,186,215 rows** — calls 855,101 · contains
+> 162,076 · uses 110,834 · part_of 36,320 · imports 9,312 · extends 3,933 · instantiates 2,984 ·
+> references 1,882 · overrides 1,874 · exports 1,526 · **implements 373**. The differences are the
+> corpus (one fewer repository and fewer files), not a regression: `imports` 51,143 → 9,312 is the same
+> class in a smaller population. Every D2/D3 cell in this section should be read as "the 7,435-file
+> run"; the review page carries the 6,641-file readings beside them, and a reader who needs one number
+> should take it from the artifact named with it.
+
 **D3 — what the emitted edges RESOLVE to, and every non-resolution in a named class.**
 `BB_CORPUS_ROOT=$PWD/.corpus BB_DUMP_LIMIT=2000000 bun run script/m14/incoming-gate.ts cpp
 cpp,cc,cxx,c++,hpp,hxx,ipp,inl,cu 0 --dump` over the SAME 7,435 files: **TOTAL 1,282,777 = resolved 411,648 +
