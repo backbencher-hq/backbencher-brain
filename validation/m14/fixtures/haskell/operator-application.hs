@@ -114,3 +114,9 @@ lengthOf SnocEnd = 0
 lengthOf (_ `Snoc` rest) = 1 + lengthOf rest
 lengthOf2 :: SnocChain -> Int
 lengthOf2 xs = 1 + sizeOf xs
+-- NEGATIVE (e) A BARE PREFIX OPERATOR IN VALUE POSITION is a REFERENCE, not an application:
+-- `aliasPlus = (<+>)` names the callable it is defined as. The analyzer used to publish
+-- `calls aliasPlus -> <+>` here (measured on cabal's ParseResult.hs, `(>>) = (*>)`), and the
+-- truth oracle declined it. The rule: an application has an `apply` (or an infix) above it.
+aliasPlus :: Int -> Int -> Int
+aliasPlus = (<+>)
