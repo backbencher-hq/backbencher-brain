@@ -116,7 +116,7 @@
     {
       "type": "implements",
       "from": "Widget",
-      "target": "Object"
+      "target": "java.lang.Object"
     }
   ],
   "forbidRelationships": [

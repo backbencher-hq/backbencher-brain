@@ -14,8 +14,10 @@
   "forbidRelationships": [
     { "type": "contains", "target": "unknown" },
     { "type": "exports", "target": "unknown" },
+    { "type": "exports", "target": "clj.fixture.placeholder-def/unknown" },
     { "type": "contains", "target": "1" },
     { "type": "exports", "target": "1" },
+    { "type": "exports", "target": "clj.fixture.placeholder-def/1" },
     { "type": "calls", "target": "unknown" }
   ]
 }

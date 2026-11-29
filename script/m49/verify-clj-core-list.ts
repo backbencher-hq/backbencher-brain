@@ -117,7 +117,20 @@ export const DECLARED_EXTRAS: Record<string, readonly string[]> = {
 const CORE_NAMESPACES = new Set(["clojure.core", "clojure.core.protocols", "clojure.core.reducers"])
 // Types are excluded ON PURPOSE: a `deftype`/`defrecord` name is a TYPE, and a
 // bare `(Vec …)` head is not a thing a Clojure program writes.
-const DEF_HEADS = new Set(["def", "defn", "defn-", "defmacro", "definline", "defonce", "declare"])
+// ── CLJ-D79 (2026-11-29): `defmulti` IS A DEFINING HEAD. ──────────────────────────────────────
+//
+// A multimethod is a VAR: `(defmulti print-method …)` at clojure/core.clj:3686 interns
+// `print-method` in clojure.core, and `(print-method x w)` in any namespace is a call to THE
+// LANGUAGE — the same fact `defn` carries. Leaving `defmulti` out of this set meant the derivation
+// could not see nine core multimethods at all, so they were absent from the shipped suppression
+// list and the analyzer published `calls -> print-method`, `calls -> print-dup`,
+// `calls -> list-provider`, `calls -> table-model`, `calls -> get-child` … as calls to PROJECT
+// symbols. Measured on the 3-repo arm: `print-method` alone was the largest residual `calls` target
+// (40 rows) after every other fix in the wave.
+//
+// `defmethod` is deliberately NOT here: it adds a dispatch entry to an EXISTING var and interns no
+// name of its own (CLJ-D59's ruling, the same one the analyzer applies).
+const DEF_HEADS = new Set(["def", "defn", "defn-", "defmacro", "definline", "defonce", "declare", "defmulti"])
 const TYPE_HEADS = new Set<string>([])
 
 export interface CoreSurface {

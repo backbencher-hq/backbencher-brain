@@ -11,7 +11,7 @@
     {
       "type": "exports",
       "from": "fixture.non-symbol-names",
-      "target": "ok-name",
+      "target": "fixture.non-symbol-names/ok-name",
       "line_number": 10
     },
     {

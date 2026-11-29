@@ -17,7 +17,7 @@
     {
       "type": "exports",
       "from": "fixture.dynamic-require",
-      "target": "load-it",
+      "target": "fixture.dynamic-require/load-it",
       "line_number": 8
     }
   ],

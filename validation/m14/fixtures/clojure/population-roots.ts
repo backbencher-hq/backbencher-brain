@@ -314,7 +314,7 @@ if (!out.compare.sameFileSet) {
 // divergence between them would mean the population below is not the population the ROUTER
 // defines — so it FAILS here rather than printing a comparison of two different populations.
 //
-// **This is a correction to the lane's own page.** `CLOJURE-VERDICT-2026-10-20.md` §0.1 said
+// **This is a correction to the lane's own page.** `CLOJURE-STATE.md` §1 said
 // "the instrument exits 4 if they ever stop agreeing", and the instrument PRINTED the agreement
 // and exited on something else. The page's claim was the right CLAIM and the code was not
 // implementing it — which is the shape of defect the page is otherwise about, and it was found by

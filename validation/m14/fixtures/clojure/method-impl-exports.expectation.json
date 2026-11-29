@@ -15,19 +15,19 @@
     {
       "type": "exports",
       "from": "fixture.method-impl-exports",
-      "target": "Box",
+      "target": "fixture.method-impl-exports/Box",
       "line_number": 13
     },
     {
       "type": "exports",
       "from": "fixture.method-impl-exports",
-      "target": "render",
+      "target": "fixture.method-impl-exports/render",
       "line_number": 15
     },
     {
       "type": "exports",
       "from": "fixture.method-impl-exports",
-      "target": "impl-target",
+      "target": "fixture.method-impl-exports/impl-target",
       "line_number": 18
     },
     {
@@ -50,7 +50,15 @@
     },
     {
       "type": "exports",
+      "target": "fixture.method-impl-exports/print-method"
+    },
+    {
+      "type": "exports",
       "target": "toString"
+    },
+    {
+      "type": "exports",
+      "target": "fixture.method-impl-exports/toString"
     }
   ]
 }
