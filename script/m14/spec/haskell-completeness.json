@@ -2,7 +2,20 @@
   "language": "haskell",
   "grammar": "tree-sitter-haskell.wasm",
   "coverage": {
-    "implemented": ["calls", "uses", "contains", "imports", "references", "exports", "extends", "implements", "overrides", "instantiates", "decorates", "part_of"],
+    "implemented": [
+      "calls",
+      "uses",
+      "contains",
+      "imports",
+      "references",
+      "exports",
+      "extends",
+      "implements",
+      "overrides",
+      "instantiates",
+      "decorates",
+      "part_of"
+    ],
     "excluded": [
       {
         "label": "renders",
@@ -21,18 +34,54 @@
     "_from": "TEN OF TEN, MEASURED OVER THE WHOLE ADMITTED POPULATION, and this lane needs no exclusion. Reading: .tmp-covb/census.mts --lane haskell, a walk through the production path (engine.getParser -> RealHaskellAnalyzer.analyze) over 3,702 .hs/.lhs files (3,695 .hs + 7 .lhs) across 6 repos — 3,702 parsed of 3,702, 0 read failures, 0 parse throws, 0 analyze throws. Per-type totals: calls 57,682 edges in 1,777 files · contains 45,507 in 3,488 · imports 32,704 in 3,240 · instantiates 26,466 in 1,613 · exports 16,341 in 2,041 · implements 13,721 in 974 · uses 2,172 in 356 · overrides 1,274 in 91 · extends 189 in 64 · references 32 in 21. THE TWO SMALLEST, `references` (32) and `extends` (189), ARE SMALL AND MEASURED, NOT ZERO AND NOT ASSUMED: `extends` is the class-context constraint (6124 `=>` sites corpus-wide by the independent source-text probe, 189 of which became edges — the difference is the construct's other uses, not a failure of the count), and `references` is the qualified-name reference pass at 32 edges over 21 files. THIS BLOCK AGREES WITH `gap.gaps` RATHER THAN OVERRIDING IT: HS-G1..HS-G10 are node-type gaps in advanced GHC-extension surfaces (type synonyms, GADTs, type/data families, FFI, Template Haskell, pattern synonyms, class defaults/fundeps, anonymous lambdas, deriving via, mdo) and NONE of them removes a relationship type; HS-G9 is the sharpest case and is a PARTIAL gap in an IMPLEMENTED type — `implements` fires 13,721 edges over 974 files while deriving-via strategies alone are not resolved. AND THE FIRING LOG'S ROW IS NOT A CONTRADICTION: validation/m14/results/firing-laptop-b.current.log reads `HASKELL 0 types fired  NO CORPUS under haskell` with all ten SILENT, a claim about the pin `haskell` (it admits 0 files at this HEAD) and not about the 3,702-file population measured here. DECORATES IS THE ELEVENTH IMPLEMENTED TYPE AND IT IS AN R3 EMISSION ON EXISTING NODE TYPES (the served grammar has `top_splice`, `splice`, `th_quoted_name`, `pragma`; validation/m14/measurements/haskell-grammar-nodes.json, served digest 37a6b07b1a83, 253 named of 552 ids). Template Haskell runs code at COMPILE TIME, so a DECLARATION-position splice is a real decorator application: `top_splice` whose expression applies a callable to a `th_quoted_name` naming a declaration THIS FILE declares. MEASURED over the whole admitted population by both instruments on the same 3,702 files: script/m14/haskell-extended-census.ts (all 420 rows inspected; validation/m14/measurements/haskell-extended-census.json) = 420 declaration-position splices, 344 with a callable head, 210 carrying a quote, 177 whose quote names an in-file declaration; the PRODUCTION PATH (getParser -> RealHaskellAnalyzer.analyze over 3,702/3,702 parsed, 0 failures) emits 177 decorates rows over 66 files — 1:1 with the census. THE DISCRIMINATOR IS ON THE DECORATED DECLARATION, NEVER ON THE HEAD: TH decorators are library functions (`makeLenses`, `makePrisms`, `deriveJSON`) exactly as python's `@dataclass` is imported, so requiring an in-file head would exclude the construct; the census measured 0 in-file heads and 177 in-file decorated declarations, and 33 splices quoting an imported declaration are deliberately silent. THE DIRECTION IS THE LANE'S BRIEF: source = the enclosing module scope, target = the DECORATED declaration's own symbol, and the external decorator name rides in `metadata.decoratorName` so no edge targets a name nothing declares. `{-# ANN #-}` IS NOT THIS CONSTRUCT: 30 sites in 24 files (21 target `module`, 9 target a declared declaration) attach passive metadata and apply no callable, so they publish no edge and are disclosed as `metadata.annPragmaSites`. PART_OF IS THE TWELFTH IMPLEMENTED TYPE AND IT IS AN R3 EMISSION ON AN EXISTING NODE TYPE (the served grammar's `cpp` node; validation/m14/measurements/haskell-grammar-nodes.json, digest 37a6b07b1a83, 253 named of 552 ids — so R1 and R2 are UNNECESSARY and not taken, which is why this is an implementation and not a ruling). Haskell has no textual include of its own: `import Module` is a MODULE LOAD (it creates binding scope and is resolvable as `Module.item`), the OPPOSITE of a fragment, and stays `imports` (32,704 rows). The ONE textual-inclusion construct a Haskell file can carry is the C preprocessor's `#include` under `{-# LANGUAGE CPP #-}`: the named file's text is spliced into this module BEFORE parsing, it shares the module's single scope, and it has no module identity — the contract's part_of verbatim, and the fleet's implemented part_of set is unanimously textual file inclusion (cpp `#include`, fsharp `#load`, php include/require, erlang `-include`, typescript reference directives). MEASURED over the whole admitted population by inspection of every hit and by the production path (3,702/3,702 parsed, 0 failures): FOUR real directive sites, every one a quoted `#include `MachDeps.h`` (three Cabal Cmm test-suite Demo.hs files at :8, one hasura-engine Data/Atomic.hs at :19), and the production path emits exactly 4 part_of rows over 4 files — 1:1 with the census. The SEVEN other `#include` strings in the corpus are NOT directives and emit nothing (string-built include lines and the `-#include` ghc flag as a string, a Haddock mention, a JSON quasiquote body), all pinned as negatives by validation/m14/fixtures/haskell/part-of-cpp-include.hs. THE TARGET IS THE PART'S MODULE SYMBOL (the file STEM, symbol-shaped so the arbiter can bind it) and the written path is kept in `metadata.partPath`; every row carries the mandatory partRole library because this file is the unit and the directive names its part. `MachDeps.h` is a GHC system header, so its stem resolves to nothing in the admitted set — the system-header case the cpp lane handles, and the rows read unresolved/ext? rather than wrong. RENDERS AND MIXES_IN ARE THE TWO RULINGS ON THIS LANE (2026-10-27), each with a count over the same population and a measured falsifier, so the lane reads 12 of 12 applicable: `renders` has no component model (0 template-loader sites, and 4,201 quasiquote sites are markup producers rather than component renders); `mixes_in` has no member-set composition (0 of the 174 distinct named grammar types, and the 12,451 instances, 7,454 deriving clauses and 493 DerivingVia sites are conformance, which this lane already publishes as extends/implements/overrides). Both are pinned IN BOTH DIRECTIONS by validation/m14/fixtures/haskell/ruled-extended-types.hs, whose 0-count rows fail if a future rule fires on the shapes the language really has.",
     "_implemented_measured": {
       "_unit": "edges published through the production path over the WHOLE admitted haskell population — 3,702 files (3,695 .hs + 7 .lhs) across 6 repos, 3,702 parsed of 3,702, 0 parse failures, 0 analyze throws. Instrument .tmp-covb/census.mts --lane haskell, which constructs the PRODUCTION parser (engine.getParser) and enumerates the grammar through that parser's own Language.",
-      "calls": { "edges": 57682, "files": 1777 },
-      "contains": { "edges": 45507, "files": 3488 },
-      "imports": { "edges": 32704, "files": 3240 },
-      "instantiates": { "edges": 26466, "files": 1613 },
-      "exports": { "edges": 16341, "files": 2041 },
-      "implements": { "edges": 13721, "files": 974 },
-      "uses": { "edges": 2172, "files": 356 },
-      "overrides": { "edges": 1274, "files": 91 },
-      "extends": { "edges": 189, "files": 64 },
-      "references": { "edges": 32, "files": 21 },
-      "decorates": { "edges": 177, "files": 66 },
-      "part_of": { "edges": 4, "files": 4 }
+      "calls": {
+        "edges": 57682,
+        "files": 1777
+      },
+      "contains": {
+        "edges": 45507,
+        "files": 3488
+      },
+      "imports": {
+        "edges": 32704,
+        "files": 3240
+      },
+      "instantiates": {
+        "edges": 26466,
+        "files": 1613
+      },
+      "exports": {
+        "edges": 16341,
+        "files": 2041
+      },
+      "implements": {
+        "edges": 13721,
+        "files": 974
+      },
+      "uses": {
+        "edges": 2172,
+        "files": 356
+      },
+      "overrides": {
+        "edges": 1274,
+        "files": 91
+      },
+      "extends": {
+        "edges": 189,
+        "files": 64
+      },
+      "references": {
+        "edges": 32,
+        "files": 21
+      },
+      "decorates": {
+        "edges": 177,
+        "files": 66
+      },
+      "part_of": {
+        "edges": 4,
+        "files": 4
+      }
     }
   },
   "handled_verified": {
@@ -193,59 +242,59 @@
       "ERROR",
       "MISSING"
     ],
-    "_anonymous_tokens_note": "THE 48-WAY SPLIT, MEASURED FROM THE PIN (2026-10-17): enumerating wasm/tree-sitter-haskell.wasm gives 552 node-type slots = 174 distinct NAMED + 293 distinct ANONYMOUS. 48 rows that had been sitting in `internal_silent.types` are, every one, in the ANONYMOUS set \u2014 the grammar produces them as literal tokens, not as named nodes \u2014 so none can be a section-A classification row. ZERO of the 48 is grammar DRIFT (no case/underscore-normalised spelling of any appears in the pin's named set) and ZERO is a spelling problem. Breakdown: 31 punctuation/operator literals, 14 keyword literals (data/type/foreign/hiding/where/of/if/then/else/in/stock/anyclass/nominal/default \u2014 tree-sitter spells keywords as anonymous literals), 3 single-letter anonymous tokens (d/e/p; `d` is a machinist template delimiter, see _m60hk_note). The analyzer never receives any of them as a named node; the construct is reached through the ENCLOSING named node (e.g. the wildcard `_` through the pattern node's own kind). They were removed from `types` and recorded in `_removed` because a row naming an anonymous token is not a classification of the grammar's named surface.",
+    "_anonymous_tokens_note": "THE 48-WAY SPLIT, MEASURED FROM THE PIN (2026-10-17): enumerating wasm/tree-sitter-haskell.wasm gives 552 node-type slots = 174 distinct NAMED + 293 distinct ANONYMOUS. 48 rows that had been sitting in `internal_silent.types` are, every one, in the ANONYMOUS set — the grammar produces them as literal tokens, not as named nodes — so none can be a section-A classification row. ZERO of the 48 is grammar DRIFT (no case/underscore-normalised spelling of any appears in the pin's named set) and ZERO is a spelling problem. Breakdown: 31 punctuation/operator literals, 14 keyword literals (data/type/foreign/hiding/where/of/if/then/else/in/stock/anyclass/nominal/default — tree-sitter spells keywords as anonymous literals), 3 single-letter anonymous tokens (d/e/p; `d` is a machinist template delimiter, see _m60hk_note). The analyzer never receives any of them as a named node; the construct is reached through the ENCLOSING named node (e.g. the wildcard `_` through the pattern node's own kind). They were removed from `types` and recorded in `_removed` because a row naming an anonymous token is not a classification of the grammar's named surface.",
     "_m60hk_note": "M60-HK: `$`/`$$`/`d`/`ERROR` were classified after restoring the cabal corpus. `$` is the ordinary apply operator; `$$` and `d` are machinist template delimiters that appear because cabal ships .template.hs files, which are NOT valid Haskell (`$$name$$` placeholders); `ERROR` is the defensive parse-error node and only fires on those same 13 template/macro files. All four emit nothing, which is correct.",
     "_m60hk_note2": "M60-HK, measured over the restored three-corpus sweep: %=65 '=34 stock=17 anyclass=17 ''=11 #=9 nominal=4 default=2 e=2 p=1. `%` and `'` are operators and type-level ticks and declare nothing. stock/anyclass/nominal are DeriveAnyClass strategies -- the same family as HS-G9's unhandled `via`, and likewise no symbol by design. `default` is a class default signature (HS-G7). ''/#/e/p occur only in cabal's machinist template files, which are not valid Haskell at all.",
     "_removed": {
-      "_": "REMOVED 2026-10-12: no symbol the pinned haskell wasm declares carries the spelling `_` (checked against every id, named and anonymous), and the analyzer reads it 0 times. A row naming a symbol the grammar does not declare is not a classification; the wildcard is a pattern-level construct the analyzer reaches through the pattern node's own kind. ALSO 2026-10-17: `_` measured as an ANONYMOUS token of the pinned wasm (552 slots = 174 named + 293 anonymous) and removed from `internal_silent.types` — see _anonymous_tokens_note."
-    ,
-      "data": "REMOVED 2026-10-17: a grammar KEYWORD literal in the PINNED wasm, never a named node type (552 node-type slots = 174 named + 293 anonymous) \u2014 section A classifies the pin's NAMED types, so this row can never be one. NOT drift: no spelling of it appears among the pin's 174 named types. See _anonymous_tokens_note.",
-      "type": "REMOVED 2026-10-17: a grammar KEYWORD literal in the PINNED wasm, never a named node type (552 node-type slots = 174 named + 293 anonymous) \u2014 section A classifies the pin's NAMED types, so this row can never be one. NOT drift: no spelling of it appears among the pin's 174 named types. See _anonymous_tokens_note.",
-      "foreign": "REMOVED 2026-10-17: a grammar KEYWORD literal in the PINNED wasm, never a named node type (552 node-type slots = 174 named + 293 anonymous) \u2014 section A classifies the pin's NAMED types, so this row can never be one. NOT drift: no spelling of it appears among the pin's 174 named types. See _anonymous_tokens_note.",
-      "hiding": "REMOVED 2026-10-17: a grammar KEYWORD literal in the PINNED wasm, never a named node type (552 node-type slots = 174 named + 293 anonymous) \u2014 section A classifies the pin's NAMED types, so this row can never be one. NOT drift: no spelling of it appears among the pin's 174 named types. See _anonymous_tokens_note.",
-      ".": "REMOVED 2026-10-17: a grammar PUNCTUATION/OPERATOR literal in the PINNED wasm, never a named node type (552 node-type slots = 174 named + 293 anonymous) \u2014 section A classifies the pin's NAMED types, so this row can never be one. NOT drift: no spelling of it appears among the pin's 174 named types. See _anonymous_tokens_note.",
-      "(": "REMOVED 2026-10-17: a grammar PUNCTUATION/OPERATOR literal in the PINNED wasm, never a named node type (552 node-type slots = 174 named + 293 anonymous) \u2014 section A classifies the pin's NAMED types, so this row can never be one. NOT drift: no spelling of it appears among the pin's 174 named types. See _anonymous_tokens_note.",
-      ")": "REMOVED 2026-10-17: a grammar PUNCTUATION/OPERATOR literal in the PINNED wasm, never a named node type (552 node-type slots = 174 named + 293 anonymous) \u2014 section A classifies the pin's NAMED types, so this row can never be one. NOT drift: no spelling of it appears among the pin's 174 named types. See _anonymous_tokens_note.",
-      "=": "REMOVED 2026-10-17: a grammar PUNCTUATION/OPERATOR literal in the PINNED wasm, never a named node type (552 node-type slots = 174 named + 293 anonymous) \u2014 section A classifies the pin's NAMED types, so this row can never be one. NOT drift: no spelling of it appears among the pin's 174 named types. See _anonymous_tokens_note.",
-      ",": "REMOVED 2026-10-17: a grammar PUNCTUATION/OPERATOR literal in the PINNED wasm, never a named node type (552 node-type slots = 174 named + 293 anonymous) \u2014 section A classifies the pin's NAMED types, so this row can never be one. NOT drift: no spelling of it appears among the pin's 174 named types. See _anonymous_tokens_note.",
-      "[": "REMOVED 2026-10-17: a grammar PUNCTUATION/OPERATOR literal in the PINNED wasm, never a named node type (552 node-type slots = 174 named + 293 anonymous) \u2014 section A classifies the pin's NAMED types, so this row can never be one. NOT drift: no spelling of it appears among the pin's 174 named types. See _anonymous_tokens_note.",
-      "]": "REMOVED 2026-10-17: a grammar PUNCTUATION/OPERATOR literal in the PINNED wasm, never a named node type (552 node-type slots = 174 named + 293 anonymous) \u2014 section A classifies the pin's NAMED types, so this row can never be one. NOT drift: no spelling of it appears among the pin's 174 named types. See _anonymous_tokens_note.",
-      "{": "REMOVED 2026-10-17: a grammar PUNCTUATION/OPERATOR literal in the PINNED wasm, never a named node type (552 node-type slots = 174 named + 293 anonymous) \u2014 section A classifies the pin's NAMED types, so this row can never be one. NOT drift: no spelling of it appears among the pin's 174 named types. See _anonymous_tokens_note.",
-      "}": "REMOVED 2026-10-17: a grammar PUNCTUATION/OPERATOR literal in the PINNED wasm, never a named node type (552 node-type slots = 174 named + 293 anonymous) \u2014 section A classifies the pin's NAMED types, so this row can never be one. NOT drift: no spelling of it appears among the pin's 174 named types. See _anonymous_tokens_note.",
-      "->": "REMOVED 2026-10-17: a grammar PUNCTUATION/OPERATOR literal in the PINNED wasm, never a named node type (552 node-type slots = 174 named + 293 anonymous) \u2014 section A classifies the pin's NAMED types, so this row can never be one. NOT drift: no spelling of it appears among the pin's 174 named types. See _anonymous_tokens_note.",
-      "|": "REMOVED 2026-10-17: a grammar PUNCTUATION/OPERATOR literal in the PINNED wasm, never a named node type (552 node-type slots = 174 named + 293 anonymous) \u2014 section A classifies the pin's NAMED types, so this row can never be one. NOT drift: no spelling of it appears among the pin's 174 named types. See _anonymous_tokens_note.",
-      "`": "REMOVED 2026-10-17: a grammar PUNCTUATION/OPERATOR literal in the PINNED wasm, never a named node type (552 node-type slots = 174 named + 293 anonymous) \u2014 section A classifies the pin's NAMED types, so this row can never be one. NOT drift: no spelling of it appears among the pin's 174 named types. See _anonymous_tokens_note.",
-      "::": "REMOVED 2026-10-17: a grammar PUNCTUATION/OPERATOR literal in the PINNED wasm, never a named node type (552 node-type slots = 174 named + 293 anonymous) \u2014 section A classifies the pin's NAMED types, so this row can never be one. NOT drift: no spelling of it appears among the pin's 174 named types. See _anonymous_tokens_note.",
-      "|]": "REMOVED 2026-10-17: a grammar PUNCTUATION/OPERATOR literal in the PINNED wasm, never a named node type (552 node-type slots = 174 named + 293 anonymous) \u2014 section A classifies the pin's NAMED types, so this row can never be one. NOT drift: no spelling of it appears among the pin's 174 named types. See _anonymous_tokens_note.",
-      "<-": "REMOVED 2026-10-17: a grammar PUNCTUATION/OPERATOR literal in the PINNED wasm, never a named node type (552 node-type slots = 174 named + 293 anonymous) \u2014 section A classifies the pin's NAMED types, so this row can never be one. NOT drift: no spelling of it appears among the pin's 174 named types. See _anonymous_tokens_note.",
-      "where": "REMOVED 2026-10-17: a grammar KEYWORD literal in the PINNED wasm, never a named node type (552 node-type slots = 174 named + 293 anonymous) \u2014 section A classifies the pin's NAMED types, so this row can never be one. NOT drift: no spelling of it appears among the pin's 174 named types. See _anonymous_tokens_note.",
-      "\\": "REMOVED 2026-10-17: a grammar PUNCTUATION/OPERATOR literal in the PINNED wasm, never a named node type (552 node-type slots = 174 named + 293 anonymous) \u2014 section A classifies the pin's NAMED types, so this row can never be one. NOT drift: no spelling of it appears among the pin's 174 named types. See _anonymous_tokens_note.",
-      "of": "REMOVED 2026-10-17: a grammar KEYWORD literal in the PINNED wasm, never a named node type (552 node-type slots = 174 named + 293 anonymous) \u2014 section A classifies the pin's NAMED types, so this row can never be one. NOT drift: no spelling of it appears among the pin's 174 named types. See _anonymous_tokens_note.",
-      "if": "REMOVED 2026-10-17: a grammar KEYWORD literal in the PINNED wasm, never a named node type (552 node-type slots = 174 named + 293 anonymous) \u2014 section A classifies the pin's NAMED types, so this row can never be one. NOT drift: no spelling of it appears among the pin's 174 named types. See _anonymous_tokens_note.",
-      "then": "REMOVED 2026-10-17: a grammar KEYWORD literal in the PINNED wasm, never a named node type (552 node-type slots = 174 named + 293 anonymous) \u2014 section A classifies the pin's NAMED types, so this row can never be one. NOT drift: no spelling of it appears among the pin's 174 named types. See _anonymous_tokens_note.",
-      "else": "REMOVED 2026-10-17: a grammar KEYWORD literal in the PINNED wasm, never a named node type (552 node-type slots = 174 named + 293 anonymous) \u2014 section A classifies the pin's NAMED types, so this row can never be one. NOT drift: no spelling of it appears among the pin's 174 named types. See _anonymous_tokens_note.",
-      "@": "REMOVED 2026-10-17: a grammar PUNCTUATION/OPERATOR literal in the PINNED wasm, never a named node type (552 node-type slots = 174 named + 293 anonymous) \u2014 section A classifies the pin's NAMED types, so this row can never be one. NOT drift: no spelling of it appears among the pin's 174 named types. See _anonymous_tokens_note.",
-      "in": "REMOVED 2026-10-17: a grammar KEYWORD literal in the PINNED wasm, never a named node type (552 node-type slots = 174 named + 293 anonymous) \u2014 section A classifies the pin's NAMED types, so this row can never be one. NOT drift: no spelling of it appears among the pin's 174 named types. See _anonymous_tokens_note.",
-      "=>": "REMOVED 2026-10-17: a grammar PUNCTUATION/OPERATOR literal in the PINNED wasm, never a named node type (552 node-type slots = 174 named + 293 anonymous) \u2014 section A classifies the pin's NAMED types, so this row can never be one. NOT drift: no spelling of it appears among the pin's 174 named types. See _anonymous_tokens_note.",
-      "!": "REMOVED 2026-10-17: a grammar PUNCTUATION/OPERATOR literal in the PINNED wasm, never a named node type (552 node-type slots = 174 named + 293 anonymous) \u2014 section A classifies the pin's NAMED types, so this row can never be one. NOT drift: no spelling of it appears among the pin's 174 named types. See _anonymous_tokens_note.",
-      "*": "REMOVED 2026-10-17: a grammar PUNCTUATION/OPERATOR literal in the PINNED wasm, never a named node type (552 node-type slots = 174 named + 293 anonymous) \u2014 section A classifies the pin's NAMED types, so this row can never be one. NOT drift: no spelling of it appears among the pin's 174 named types. See _anonymous_tokens_note.",
-      ";": "REMOVED 2026-10-17: a grammar PUNCTUATION/OPERATOR literal in the PINNED wasm, never a named node type (552 node-type slots = 174 named + 293 anonymous) \u2014 section A classifies the pin's NAMED types, so this row can never be one. NOT drift: no spelling of it appears among the pin's 174 named types. See _anonymous_tokens_note.",
-      "..": "REMOVED 2026-10-17: a grammar PUNCTUATION/OPERATOR literal in the PINNED wasm, never a named node type (552 node-type slots = 174 named + 293 anonymous) \u2014 section A classifies the pin's NAMED types, so this row can never be one. NOT drift: no spelling of it appears among the pin's 174 named types. See _anonymous_tokens_note.",
-      "-": "REMOVED 2026-10-17: a grammar PUNCTUATION/OPERATOR literal in the PINNED wasm, never a named node type (552 node-type slots = 174 named + 293 anonymous) \u2014 section A classifies the pin's NAMED types, so this row can never be one. NOT drift: no spelling of it appears among the pin's 174 named types. See _anonymous_tokens_note.",
-      "~": "REMOVED 2026-10-17: a grammar PUNCTUATION/OPERATOR literal in the PINNED wasm, never a named node type (552 node-type slots = 174 named + 293 anonymous) \u2014 section A classifies the pin's NAMED types, so this row can never be one. NOT drift: no spelling of it appears among the pin's 174 named types. See _anonymous_tokens_note.",
-      "$": "REMOVED 2026-10-17: grammar operator literals (`$` apply / `$$` machinist template delimiter per _m60hk_note) in the PINNED wasm, never a named node type (552 node-type slots = 174 named + 293 anonymous) \u2014 section A classifies the pin's NAMED types, so this row can never be one. NOT drift: no spelling of it appears among the pin's 174 named types. See _anonymous_tokens_note.",
-      "$$": "REMOVED 2026-10-17: grammar operator literals (`$` apply / `$$` machinist template delimiter per _m60hk_note) in the PINNED wasm, never a named node type (552 node-type slots = 174 named + 293 anonymous) \u2014 section A classifies the pin's NAMED types, so this row can never be one. NOT drift: no spelling of it appears among the pin's 174 named types. See _anonymous_tokens_note.",
-      "d": "REMOVED 2026-10-17: a single-letter ANONYMOUS token (`d` is also a machinist template delimiter per _m60hk_note) in the PINNED wasm, never a named node type (552 node-type slots = 174 named + 293 anonymous) \u2014 section A classifies the pin's NAMED types, so this row can never be one. NOT drift: no spelling of it appears among the pin's 174 named types. See _anonymous_tokens_note.",
-      "%": "REMOVED 2026-10-17: a grammar PUNCTUATION/OPERATOR literal in the PINNED wasm, never a named node type (552 node-type slots = 174 named + 293 anonymous) \u2014 section A classifies the pin's NAMED types, so this row can never be one. NOT drift: no spelling of it appears among the pin's 174 named types. See _anonymous_tokens_note.",
-      "'": "REMOVED 2026-10-17: a grammar PUNCTUATION/OPERATOR literal in the PINNED wasm, never a named node type (552 node-type slots = 174 named + 293 anonymous) \u2014 section A classifies the pin's NAMED types, so this row can never be one. NOT drift: no spelling of it appears among the pin's 174 named types. See _anonymous_tokens_note.",
-      "''": "REMOVED 2026-10-17: a grammar PUNCTUATION/OPERATOR literal in the PINNED wasm, never a named node type (552 node-type slots = 174 named + 293 anonymous) \u2014 section A classifies the pin's NAMED types, so this row can never be one. NOT drift: no spelling of it appears among the pin's 174 named types. See _anonymous_tokens_note.",
-      "#": "REMOVED 2026-10-17: a grammar PUNCTUATION/OPERATOR literal in the PINNED wasm, never a named node type (552 node-type slots = 174 named + 293 anonymous) \u2014 section A classifies the pin's NAMED types, so this row can never be one. NOT drift: no spelling of it appears among the pin's 174 named types. See _anonymous_tokens_note.",
-      "stock": "REMOVED 2026-10-17: a grammar KEYWORD literal in the PINNED wasm, never a named node type (552 node-type slots = 174 named + 293 anonymous) \u2014 section A classifies the pin's NAMED types, so this row can never be one. NOT drift: no spelling of it appears among the pin's 174 named types. See _anonymous_tokens_note.",
-      "anyclass": "REMOVED 2026-10-17: a grammar KEYWORD literal in the PINNED wasm, never a named node type (552 node-type slots = 174 named + 293 anonymous) \u2014 section A classifies the pin's NAMED types, so this row can never be one. NOT drift: no spelling of it appears among the pin's 174 named types. See _anonymous_tokens_note.",
-      "nominal": "REMOVED 2026-10-17: a grammar KEYWORD literal in the PINNED wasm, never a named node type (552 node-type slots = 174 named + 293 anonymous) \u2014 section A classifies the pin's NAMED types, so this row can never be one. NOT drift: no spelling of it appears among the pin's 174 named types. See _anonymous_tokens_note.",
-      "default": "REMOVED 2026-10-17: a grammar KEYWORD literal in the PINNED wasm, never a named node type (552 node-type slots = 174 named + 293 anonymous) \u2014 section A classifies the pin's NAMED types, so this row can never be one. NOT drift: no spelling of it appears among the pin's 174 named types. See _anonymous_tokens_note.",
-      "e": "REMOVED 2026-10-17: a single-letter ANONYMOUS token (`d` is also a machinist template delimiter per _m60hk_note) in the PINNED wasm, never a named node type (552 node-type slots = 174 named + 293 anonymous) \u2014 section A classifies the pin's NAMED types, so this row can never be one. NOT drift: no spelling of it appears among the pin's 174 named types. See _anonymous_tokens_note.",
-      "p": "REMOVED 2026-10-17: a single-letter ANONYMOUS token (`d` is also a machinist template delimiter per _m60hk_note) in the PINNED wasm, never a named node type (552 node-type slots = 174 named + 293 anonymous) \u2014 section A classifies the pin's NAMED types, so this row can never be one. NOT drift: no spelling of it appears among the pin's 174 named types. See _anonymous_tokens_note."},
+      "_": "REMOVED 2026-10-12: no symbol the pinned haskell wasm declares carries the spelling `_` (checked against every id, named and anonymous), and the analyzer reads it 0 times. A row naming a symbol the grammar does not declare is not a classification; the wildcard is a pattern-level construct the analyzer reaches through the pattern node's own kind. ALSO 2026-10-17: `_` measured as an ANONYMOUS token of the pinned wasm (552 slots = 174 named + 293 anonymous) and removed from `internal_silent.types` — see _anonymous_tokens_note.",
+      "data": "REMOVED 2026-10-17: a grammar KEYWORD literal in the PINNED wasm, never a named node type (552 node-type slots = 174 named + 293 anonymous) — section A classifies the pin's NAMED types, so this row can never be one. NOT drift: no spelling of it appears among the pin's 174 named types. See _anonymous_tokens_note.",
+      "type": "REMOVED 2026-10-17: a grammar KEYWORD literal in the PINNED wasm, never a named node type (552 node-type slots = 174 named + 293 anonymous) — section A classifies the pin's NAMED types, so this row can never be one. NOT drift: no spelling of it appears among the pin's 174 named types. See _anonymous_tokens_note.",
+      "foreign": "REMOVED 2026-10-17: a grammar KEYWORD literal in the PINNED wasm, never a named node type (552 node-type slots = 174 named + 293 anonymous) — section A classifies the pin's NAMED types, so this row can never be one. NOT drift: no spelling of it appears among the pin's 174 named types. See _anonymous_tokens_note.",
+      "hiding": "REMOVED 2026-10-17: a grammar KEYWORD literal in the PINNED wasm, never a named node type (552 node-type slots = 174 named + 293 anonymous) — section A classifies the pin's NAMED types, so this row can never be one. NOT drift: no spelling of it appears among the pin's 174 named types. See _anonymous_tokens_note.",
+      ".": "REMOVED 2026-10-17: a grammar PUNCTUATION/OPERATOR literal in the PINNED wasm, never a named node type (552 node-type slots = 174 named + 293 anonymous) — section A classifies the pin's NAMED types, so this row can never be one. NOT drift: no spelling of it appears among the pin's 174 named types. See _anonymous_tokens_note.",
+      "(": "REMOVED 2026-10-17: a grammar PUNCTUATION/OPERATOR literal in the PINNED wasm, never a named node type (552 node-type slots = 174 named + 293 anonymous) — section A classifies the pin's NAMED types, so this row can never be one. NOT drift: no spelling of it appears among the pin's 174 named types. See _anonymous_tokens_note.",
+      ")": "REMOVED 2026-10-17: a grammar PUNCTUATION/OPERATOR literal in the PINNED wasm, never a named node type (552 node-type slots = 174 named + 293 anonymous) — section A classifies the pin's NAMED types, so this row can never be one. NOT drift: no spelling of it appears among the pin's 174 named types. See _anonymous_tokens_note.",
+      "=": "REMOVED 2026-10-17: a grammar PUNCTUATION/OPERATOR literal in the PINNED wasm, never a named node type (552 node-type slots = 174 named + 293 anonymous) — section A classifies the pin's NAMED types, so this row can never be one. NOT drift: no spelling of it appears among the pin's 174 named types. See _anonymous_tokens_note.",
+      ",": "REMOVED 2026-10-17: a grammar PUNCTUATION/OPERATOR literal in the PINNED wasm, never a named node type (552 node-type slots = 174 named + 293 anonymous) — section A classifies the pin's NAMED types, so this row can never be one. NOT drift: no spelling of it appears among the pin's 174 named types. See _anonymous_tokens_note.",
+      "[": "REMOVED 2026-10-17: a grammar PUNCTUATION/OPERATOR literal in the PINNED wasm, never a named node type (552 node-type slots = 174 named + 293 anonymous) — section A classifies the pin's NAMED types, so this row can never be one. NOT drift: no spelling of it appears among the pin's 174 named types. See _anonymous_tokens_note.",
+      "]": "REMOVED 2026-10-17: a grammar PUNCTUATION/OPERATOR literal in the PINNED wasm, never a named node type (552 node-type slots = 174 named + 293 anonymous) — section A classifies the pin's NAMED types, so this row can never be one. NOT drift: no spelling of it appears among the pin's 174 named types. See _anonymous_tokens_note.",
+      "{": "REMOVED 2026-10-17: a grammar PUNCTUATION/OPERATOR literal in the PINNED wasm, never a named node type (552 node-type slots = 174 named + 293 anonymous) — section A classifies the pin's NAMED types, so this row can never be one. NOT drift: no spelling of it appears among the pin's 174 named types. See _anonymous_tokens_note.",
+      "}": "REMOVED 2026-10-17: a grammar PUNCTUATION/OPERATOR literal in the PINNED wasm, never a named node type (552 node-type slots = 174 named + 293 anonymous) — section A classifies the pin's NAMED types, so this row can never be one. NOT drift: no spelling of it appears among the pin's 174 named types. See _anonymous_tokens_note.",
+      "->": "REMOVED 2026-10-17: a grammar PUNCTUATION/OPERATOR literal in the PINNED wasm, never a named node type (552 node-type slots = 174 named + 293 anonymous) — section A classifies the pin's NAMED types, so this row can never be one. NOT drift: no spelling of it appears among the pin's 174 named types. See _anonymous_tokens_note.",
+      "|": "REMOVED 2026-10-17: a grammar PUNCTUATION/OPERATOR literal in the PINNED wasm, never a named node type (552 node-type slots = 174 named + 293 anonymous) — section A classifies the pin's NAMED types, so this row can never be one. NOT drift: no spelling of it appears among the pin's 174 named types. See _anonymous_tokens_note.",
+      "`": "REMOVED 2026-10-17: a grammar PUNCTUATION/OPERATOR literal in the PINNED wasm, never a named node type (552 node-type slots = 174 named + 293 anonymous) — section A classifies the pin's NAMED types, so this row can never be one. NOT drift: no spelling of it appears among the pin's 174 named types. See _anonymous_tokens_note.",
+      "::": "REMOVED 2026-10-17: a grammar PUNCTUATION/OPERATOR literal in the PINNED wasm, never a named node type (552 node-type slots = 174 named + 293 anonymous) — section A classifies the pin's NAMED types, so this row can never be one. NOT drift: no spelling of it appears among the pin's 174 named types. See _anonymous_tokens_note.",
+      "|]": "REMOVED 2026-10-17: a grammar PUNCTUATION/OPERATOR literal in the PINNED wasm, never a named node type (552 node-type slots = 174 named + 293 anonymous) — section A classifies the pin's NAMED types, so this row can never be one. NOT drift: no spelling of it appears among the pin's 174 named types. See _anonymous_tokens_note.",
+      "<-": "REMOVED 2026-10-17: a grammar PUNCTUATION/OPERATOR literal in the PINNED wasm, never a named node type (552 node-type slots = 174 named + 293 anonymous) — section A classifies the pin's NAMED types, so this row can never be one. NOT drift: no spelling of it appears among the pin's 174 named types. See _anonymous_tokens_note.",
+      "where": "REMOVED 2026-10-17: a grammar KEYWORD literal in the PINNED wasm, never a named node type (552 node-type slots = 174 named + 293 anonymous) — section A classifies the pin's NAMED types, so this row can never be one. NOT drift: no spelling of it appears among the pin's 174 named types. See _anonymous_tokens_note.",
+      "\\": "REMOVED 2026-10-17: a grammar PUNCTUATION/OPERATOR literal in the PINNED wasm, never a named node type (552 node-type slots = 174 named + 293 anonymous) — section A classifies the pin's NAMED types, so this row can never be one. NOT drift: no spelling of it appears among the pin's 174 named types. See _anonymous_tokens_note.",
+      "of": "REMOVED 2026-10-17: a grammar KEYWORD literal in the PINNED wasm, never a named node type (552 node-type slots = 174 named + 293 anonymous) — section A classifies the pin's NAMED types, so this row can never be one. NOT drift: no spelling of it appears among the pin's 174 named types. See _anonymous_tokens_note.",
+      "if": "REMOVED 2026-10-17: a grammar KEYWORD literal in the PINNED wasm, never a named node type (552 node-type slots = 174 named + 293 anonymous) — section A classifies the pin's NAMED types, so this row can never be one. NOT drift: no spelling of it appears among the pin's 174 named types. See _anonymous_tokens_note.",
+      "then": "REMOVED 2026-10-17: a grammar KEYWORD literal in the PINNED wasm, never a named node type (552 node-type slots = 174 named + 293 anonymous) — section A classifies the pin's NAMED types, so this row can never be one. NOT drift: no spelling of it appears among the pin's 174 named types. See _anonymous_tokens_note.",
+      "else": "REMOVED 2026-10-17: a grammar KEYWORD literal in the PINNED wasm, never a named node type (552 node-type slots = 174 named + 293 anonymous) — section A classifies the pin's NAMED types, so this row can never be one. NOT drift: no spelling of it appears among the pin's 174 named types. See _anonymous_tokens_note.",
+      "@": "REMOVED 2026-10-17: a grammar PUNCTUATION/OPERATOR literal in the PINNED wasm, never a named node type (552 node-type slots = 174 named + 293 anonymous) — section A classifies the pin's NAMED types, so this row can never be one. NOT drift: no spelling of it appears among the pin's 174 named types. See _anonymous_tokens_note.",
+      "in": "REMOVED 2026-10-17: a grammar KEYWORD literal in the PINNED wasm, never a named node type (552 node-type slots = 174 named + 293 anonymous) — section A classifies the pin's NAMED types, so this row can never be one. NOT drift: no spelling of it appears among the pin's 174 named types. See _anonymous_tokens_note.",
+      "=>": "REMOVED 2026-10-17: a grammar PUNCTUATION/OPERATOR literal in the PINNED wasm, never a named node type (552 node-type slots = 174 named + 293 anonymous) — section A classifies the pin's NAMED types, so this row can never be one. NOT drift: no spelling of it appears among the pin's 174 named types. See _anonymous_tokens_note.",
+      "!": "REMOVED 2026-10-17: a grammar PUNCTUATION/OPERATOR literal in the PINNED wasm, never a named node type (552 node-type slots = 174 named + 293 anonymous) — section A classifies the pin's NAMED types, so this row can never be one. NOT drift: no spelling of it appears among the pin's 174 named types. See _anonymous_tokens_note.",
+      "*": "REMOVED 2026-10-17: a grammar PUNCTUATION/OPERATOR literal in the PINNED wasm, never a named node type (552 node-type slots = 174 named + 293 anonymous) — section A classifies the pin's NAMED types, so this row can never be one. NOT drift: no spelling of it appears among the pin's 174 named types. See _anonymous_tokens_note.",
+      ";": "REMOVED 2026-10-17: a grammar PUNCTUATION/OPERATOR literal in the PINNED wasm, never a named node type (552 node-type slots = 174 named + 293 anonymous) — section A classifies the pin's NAMED types, so this row can never be one. NOT drift: no spelling of it appears among the pin's 174 named types. See _anonymous_tokens_note.",
+      "..": "REMOVED 2026-10-17: a grammar PUNCTUATION/OPERATOR literal in the PINNED wasm, never a named node type (552 node-type slots = 174 named + 293 anonymous) — section A classifies the pin's NAMED types, so this row can never be one. NOT drift: no spelling of it appears among the pin's 174 named types. See _anonymous_tokens_note.",
+      "-": "REMOVED 2026-10-17: a grammar PUNCTUATION/OPERATOR literal in the PINNED wasm, never a named node type (552 node-type slots = 174 named + 293 anonymous) — section A classifies the pin's NAMED types, so this row can never be one. NOT drift: no spelling of it appears among the pin's 174 named types. See _anonymous_tokens_note.",
+      "~": "REMOVED 2026-10-17: a grammar PUNCTUATION/OPERATOR literal in the PINNED wasm, never a named node type (552 node-type slots = 174 named + 293 anonymous) — section A classifies the pin's NAMED types, so this row can never be one. NOT drift: no spelling of it appears among the pin's 174 named types. See _anonymous_tokens_note.",
+      "$": "REMOVED 2026-10-17: grammar operator literals (`$` apply / `$$` machinist template delimiter per _m60hk_note) in the PINNED wasm, never a named node type (552 node-type slots = 174 named + 293 anonymous) — section A classifies the pin's NAMED types, so this row can never be one. NOT drift: no spelling of it appears among the pin's 174 named types. See _anonymous_tokens_note.",
+      "$$": "REMOVED 2026-10-17: grammar operator literals (`$` apply / `$$` machinist template delimiter per _m60hk_note) in the PINNED wasm, never a named node type (552 node-type slots = 174 named + 293 anonymous) — section A classifies the pin's NAMED types, so this row can never be one. NOT drift: no spelling of it appears among the pin's 174 named types. See _anonymous_tokens_note.",
+      "d": "REMOVED 2026-10-17: a single-letter ANONYMOUS token (`d` is also a machinist template delimiter per _m60hk_note) in the PINNED wasm, never a named node type (552 node-type slots = 174 named + 293 anonymous) — section A classifies the pin's NAMED types, so this row can never be one. NOT drift: no spelling of it appears among the pin's 174 named types. See _anonymous_tokens_note.",
+      "%": "REMOVED 2026-10-17: a grammar PUNCTUATION/OPERATOR literal in the PINNED wasm, never a named node type (552 node-type slots = 174 named + 293 anonymous) — section A classifies the pin's NAMED types, so this row can never be one. NOT drift: no spelling of it appears among the pin's 174 named types. See _anonymous_tokens_note.",
+      "'": "REMOVED 2026-10-17: a grammar PUNCTUATION/OPERATOR literal in the PINNED wasm, never a named node type (552 node-type slots = 174 named + 293 anonymous) — section A classifies the pin's NAMED types, so this row can never be one. NOT drift: no spelling of it appears among the pin's 174 named types. See _anonymous_tokens_note.",
+      "''": "REMOVED 2026-10-17: a grammar PUNCTUATION/OPERATOR literal in the PINNED wasm, never a named node type (552 node-type slots = 174 named + 293 anonymous) — section A classifies the pin's NAMED types, so this row can never be one. NOT drift: no spelling of it appears among the pin's 174 named types. See _anonymous_tokens_note.",
+      "#": "REMOVED 2026-10-17: a grammar PUNCTUATION/OPERATOR literal in the PINNED wasm, never a named node type (552 node-type slots = 174 named + 293 anonymous) — section A classifies the pin's NAMED types, so this row can never be one. NOT drift: no spelling of it appears among the pin's 174 named types. See _anonymous_tokens_note.",
+      "stock": "REMOVED 2026-10-17: a grammar KEYWORD literal in the PINNED wasm, never a named node type (552 node-type slots = 174 named + 293 anonymous) — section A classifies the pin's NAMED types, so this row can never be one. NOT drift: no spelling of it appears among the pin's 174 named types. See _anonymous_tokens_note.",
+      "anyclass": "REMOVED 2026-10-17: a grammar KEYWORD literal in the PINNED wasm, never a named node type (552 node-type slots = 174 named + 293 anonymous) — section A classifies the pin's NAMED types, so this row can never be one. NOT drift: no spelling of it appears among the pin's 174 named types. See _anonymous_tokens_note.",
+      "nominal": "REMOVED 2026-10-17: a grammar KEYWORD literal in the PINNED wasm, never a named node type (552 node-type slots = 174 named + 293 anonymous) — section A classifies the pin's NAMED types, so this row can never be one. NOT drift: no spelling of it appears among the pin's 174 named types. See _anonymous_tokens_note.",
+      "default": "REMOVED 2026-10-17: a grammar KEYWORD literal in the PINNED wasm, never a named node type (552 node-type slots = 174 named + 293 anonymous) — section A classifies the pin's NAMED types, so this row can never be one. NOT drift: no spelling of it appears among the pin's 174 named types. See _anonymous_tokens_note.",
+      "e": "REMOVED 2026-10-17: a single-letter ANONYMOUS token (`d` is also a machinist template delimiter per _m60hk_note) in the PINNED wasm, never a named node type (552 node-type slots = 174 named + 293 anonymous) — section A classifies the pin's NAMED types, so this row can never be one. NOT drift: no spelling of it appears among the pin's 174 named types. See _anonymous_tokens_note.",
+      "p": "REMOVED 2026-10-17: a single-letter ANONYMOUS token (`d` is also a machinist template delimiter per _m60hk_note) in the PINNED wasm, never a named node type (552 node-type slots = 174 named + 293 anonymous) — section A classifies the pin's NAMED types, so this row can never be one. NOT drift: no spelling of it appears among the pin's 174 named types. See _anonymous_tokens_note."
+    },
     "_notes": {
       "MISSING": "produced by every tree-sitter parser and not a construct: tree-sitter marks an ABSENT required token with `isMissing` on the TOKEN'S OWN type, so the string \"MISSING\" is never a node type a fixture can contain — a `handled_verified` row would read `uncovered: MISSING` forever. The lane's error walk does read `isMissing` off the whole tree (real-haskell-analyzer.ts:132-133); every lane in the fleet records that read with this same row, so the class is named here rather than claimed. A node type that no fixture can witness is not evidence, and a bucket has to say which of the two it means."
     }
@@ -257,62 +306,82 @@
         "id": "HS-G1",
         "severity": "medium",
         "node_type": "type_synomym",
-        "missing": "type aliases (`type Alias = Text`) emit no Type symbol — verified against the fixture probe"
+        "missing": "type aliases (`type Alias = Text`) emit no Type symbol — verified against the fixture probe",
+        "status": "CLOSED",
+        "closure": "type synonyms are published as Type symbols with `uses` edges to their RHS types (`processTypeSynonym`); the gap entry predates the implementation."
       },
       {
         "id": "HS-G2",
         "severity": "medium",
         "node_type": "gadt_constructors,gadt_constructor",
-        "missing": "GADT-style data declarations emit no constructors/fields"
+        "missing": "GADT-style data declarations emit no constructors/fields",
+        "status": "CLOSED",
+        "closure": "GADT constructors are collected from `gadt_constructors` in `processData`; pinned by validation/m14/fixtures/haskell/gadt-constructors."
       },
       {
         "id": "HS-G3",
         "severity": "low",
         "node_type": "type_family,type_instance,abstract_family,data_family,data_instance,associated_type,type_family_result,type_family_injectivity,equations,family,infixl,infixr",
-        "missing": "type/data family machinery emits no symbols or edges The restored `cabal` corpus has family=5, infixl=8, infixr=5 — the type-family keyword and its injectivity annotations, which the postgrest substitute never exercised."
+        "missing": "type/data family machinery emits no symbols or edges The restored `cabal` corpus has family=5, infixl=8, infixr=5 — the type-family keyword and its injectivity annotations, which the postgrest substitute never exercised.",
+        "status": "FIXED 2026-11-28",
+        "closure": "type/data family DECLARATIONS are Type symbols; their kind/RHS and their equations' types are `uses` edges; a `data instance` publishes its constructors under the family owner and the nested `data_type`/`type_synomym` child is pruned so nothing is published twice. Pinned by validation/m14/fixtures/haskell/type-families (+3 mutants)."
       },
       {
         "id": "HS-G4",
         "severity": "low",
         "node_type": "foreign_import,foreign_export",
-        "missing": "FFI declarations emit no function symbols"
+        "missing": "FFI declarations emit no function symbols",
+        "status": "CLOSED",
+        "closure": "FFI declarations are published by `processForeignImport`; pinned by validation/m14/fixtures/haskell/exports-and-ffi."
       },
       {
         "id": "HS-G5",
         "severity": "low",
         "node_type": "splice,top_splice,quasiquote,quote,typed_quote,quoted_decls,quoter,th_quoted_name,quoted_expression,quoted_pattern,quoted_type",
-        "missing": "Template Haskell splices/quotes: spliced declarations are invisible to the analyzer"
+        "missing": "Template Haskell splices/quotes: spliced declarations are invisible to the analyzer",
+        "status": "RULED",
+        "closure": "a splice that decorates a NAMED declaration publishes `decorates` (the derivable fact). The EXPANSION a splice produces is not in the tree, so declarations it generates are not derivable from the source - a boundary of the tree, not of the analyzer."
       },
       {
         "id": "HS-G6",
         "severity": "low",
         "node_type": "pattern_synonym,binding_list,constructor_synonym,constructor_synonyms,pattern",
-        "missing": "pattern synonyms emit no symbols The restored `cabal` corpus has 96 `pattern` nodes across 50 files — the earlier \"0 occurrences\" was an artefact of the postgrest SUBSTITUTE corpus, which contains no pattern synonyms at all."
+        "missing": "pattern synonyms emit no symbols The restored `cabal` corpus has 96 `pattern` nodes across 50 files — the earlier \"0 occurrences\" was an artefact of the postgrest SUBSTITUTE corpus, which contains no pattern synonyms at all.",
+        "status": "CLOSED",
+        "closure": "pattern synonyms are published by `publishPatternSynonym` (verified 2026-11-28: `pattern P = A` yields the symbol P)."
       },
       {
         "id": "HS-G7",
         "severity": "low",
         "node_type": "default_signature,default_types,fundep,fundeps,role_annotation,type_role,kind_signature,role,representational",
-        "missing": "class defaults/fundeps/roles/kind signatures carry no metadata The grammar also emits the bare `role` and `representational` tokens (1 each), which HS-G7 did not list. The grammar also emits the bare `role` and `representational` tokens (1 each), which HS-G7 did not list."
+        "missing": "class defaults/fundeps/roles/kind signatures carry no metadata The grammar also emits the bare `role` and `representational` tokens (1 each), which HS-G7 did not list. The grammar also emits the bare `role` and `representational` tokens (1 each), which HS-G7 did not list.",
+        "status": "RULED",
+        "closure": "class defaults/fundeps/roles/kind signatures are METADATA about a declaration; none of them names another declaration, so none is a relationship. Silent by language, not by omission."
       },
       {
         "id": "HS-G8",
         "severity": "low",
         "node_type": "lambda_case,lambda_cases,multi_way_if",
-        "missing": "anonymous case/if lambdas emit no function symbol; their internal complexity is only counted in the module total"
+        "missing": "anonymous case/if lambdas emit no function symbol; their internal complexity is only counted in the module total",
+        "status": "RULED",
+        "closure": "a lambda-case / multi-way-if is an anonymous body: it publishes no symbol, and its calls/reads are attributed to the enclosing callable - the same rule the lane applies to any anonymous function."
       },
       {
         "id": "HS-G9",
         "severity": "low",
         "node_type": "deriving_instance,via",
-        "missing": "deriving via strategies are not resolved as implements edges"
+        "missing": "deriving via strategies are not resolved as implements edges",
+        "status": "FIXED 2026-11-28",
+        "closure": "`deriving (C) via T` keeps its `implements` edge per class and now publishes `uses type -> T` for the carrier - a type dependency, not `extends` and not `implements`. Pinned by validation/m14/fixtures/haskell/deriving-via (+1 mutant)."
       },
       {
         "id": "HS-G10",
         "severity": "low",
         "node_type": "mdo",
         "missing": "recursive do notation (`mdo`) emits no symbol; 3 occurrences in the postgrest corpus. Same class as HS-G8's anonymous lambdas.",
-        "verified": "2026-09-29 census over 208 .hs files: mdo=3, declared by no bucket."
+        "verified": "2026-09-29 census over 208 .hs files: mdo=3, declared by no bucket.",
+        "status": "RULED",
+        "closure": "`mdo` is recursive-do SYNTAX on the same statements the lane already walks; the body edges are attributed to the enclosing callable and no symbol is warranted."
       }
     ]
   },
@@ -397,6 +466,30 @@
         "question": "M60-HK: both registered haskell corpora (cabal, hledger) are absent from this machine, so the differential could not run at all and every coverage claim was unfalsifiable.",
         "resolution": "Primary corpus re-registered to `postgrest` — the only checkout on this box with any Haskell (207 tracked .hs files: the hasql library plus postgrest's own src). DISCLOSED AS A SUBSTITUTE, not a replacement: it is smaller than the 637 cabal files the lane originally measured and its .hs surface is a vendored database library, so it exercises less dialect. The second corpus is DECLARED ABSENT rather than retargeted, because postgrest is the only Haskell checkout and pointing both entries at it would count one corpus twice. haskell therefore runs single-corpus, the same position fsharp records for itself. What that costs: a defect with zero occurrences in postgrest cannot be exercised by a second dialect. Restoring cabal or hledger is the M12/M60 owner's call.",
         "evidence": "With the corpus registered the lane runs: postgrest 60-file sample, 2,120 truth edges, 2,120 covered (100%), 0 MISSING, 1 unexplained (0.1%). Whole-file oracle-vs-analyzer comparison over 209 files: 8,302 of 8,304 truth rows (99.98%), nine of ten labels at exactly zero discrepancy."
+      },
+      {
+        "id": "HS-ORACLE-WIRED",
+        "node_type": "differential oracle",
+        "status": "FIXED",
+        "question": "`script/m14/haskell-truth.ts` derives six labels (contains, uses, imports, exports, references, overrides) and nothing imported it. Were those labels compared against anything?",
+        "resolution": "No. The differential's haskell arm compared only extends/implements/instantiates/overrides/calls, and `deriveHaskellEdges` derives no overrides, so the lane's override rows read as fabrication while six emitted labels were compared against a ZERO truth. The module is now imported and called; the six labels joined the comparison set. MEASURED on the 40-file draws: truth grew from 428 -> 860 (cabal) and 1,163 -> 3,071 (hledger), and the comparison now reads 0 MISSING / 0 UNEXPLAINED on both.",
+        "evidence": "script/m14/differential.ts (haskell branch + allowlist); validation/m14/measurements/haskell-differential-2026-11-28.txt"
+      },
+      {
+        "id": "HS-ORACLE-BUGS",
+        "node_type": "oracle derivation",
+        "status": "FIXED",
+        "question": "Once wired, the oracle disagreed with the analyzer on module names, contains ownership and operator shapes. Which side was wrong?",
+        "resolution": "The oracle, three times, and the analyzer twice. (a) `moduleNameOf` read only named children, so a single-token module name returned an empty string - imports truth was ZERO (cabal 40-file draw: 572 analyzer rows) and every export was filed under Main. (b) contains did not require the owner to be declared in the file, so imported classes' instance methods were expected as containment (112 false MISSING; the symbol kind for a haskell class is `interface`, which the guard had to learn). (c) operator shapes were underived (see HS-TRUTH-OPERATORS). Analyzer side: a top-level operator SIGNATURE did not declare the callable, so 6 calls the truth derives were never emitted; and a bare prefix operator in value position (`(>>) = (*>)`) was published as a call, which it is not. Both fixed and pinned.",
+        "evidence": "script/m14/haskell-truth.ts; src/ast/real-haskell-analyzer.ts; validation/m14/fixtures/haskell/operator-application (NEGATIVE (e))"
+      },
+      {
+        "id": "HS-TRUTH-OPERATORS",
+        "node_type": "operator application",
+        "status": "FIXED",
+        "question": "Are the VERIFY_HS9 operator shapes (calls and constructor instantiates) derivable by the truth, or were they charged as fabrication?",
+        "resolution": "They were. `deriveHaskellEdges` handled backtick infix, the apply operator and apply heads, but not a symbolic operator application (`a <<>> b`), a parenthesised constructor application (`(:*:) <$> ...`), a constructor operator in infix position, or an operator declared by a top-level signature. All four derivations added; definition heads (`s ^. l = ...`) and bare value-position references excluded. MEASURED on the cabal 40-file draw: calls truth 685 -> 705, instantiates truth 322 -> 374, unexplained 41 + 67 -> 0 + 0.",
+        "evidence": "script/m14/differential.ts (haskell operator derivations); validation/m14/fixtures/haskell/operator-application"
       }
     ]
   }
