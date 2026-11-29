@@ -4067,7 +4067,13 @@ const declaredReturnType = (node: Node | null, declarator: Node | null): string 
                       isQuotedInclude: true,
                       // THE PATH IS EVIDENCE, THE STEM IS THE TARGET. Keeping both is what makes the
                       // difference between them checkable rather than a reader's inference.
-                      partPath: cppPartTargetPath(filePath, includePath),
+                      // THE CONFIRMED FILE WINS OVER THE FIRST CANDIDATE. `cppPartTargetPath` joins the
+                      // includer's directory onto the written spelling, which is what a compiler tries
+                      // FIRST — but for `#include "inc/present.hpp"` written root-relatively that names
+                      // `src/inc/present.hpp`, a file that does not exist, while the claim has already
+                      // confirmed `inc/present.hpp`. Evidence that names a path nobody can open is the
+                      // defect this lane convicts elsewhere, so the claim's path is used when there is one.
+                      partPath: includeClaim ?? cppPartTargetPath(filePath, includePath),
                       partSymbol: cppPartSymbol(includePath),
                       // DEEP REVIEW F2: THE FILE THE PART NAMES, AS A CLAIM THE PROJECT VERIFIES.
                       // The target is a module STEM (`Service`), and the arbiter's declaration key
