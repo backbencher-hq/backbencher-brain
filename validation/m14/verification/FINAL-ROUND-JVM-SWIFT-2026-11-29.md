@@ -1144,3 +1144,69 @@ one carrying a fixture pinning both directions and a mutant proving the list can
 name.
 
 **A lane that stops when its own measurement says stop is the most useful thing in a campaign like this.**
+
+---
+
+## 21. A DECLARED TYPE PARAMETER THAT EXISTS NOWHERE — and the per-grammar trap that made the first fix wrong
+
+Found by the Lead after four lane kills on the same change, and finished here so it stopped being
+re-attempted. **swift fixture `swift/type-parameters` now 25/25; mutants 75/75; A/B measured on
+swift-nio (554 files).**
+
+### 21.1 The defect is the same one java measured and scala fixed
+
+`hasGenerics` read `type_parameters`, but **no `SymbolKind.Type` symbol was ever published for `T` /
+`Element` / `K` / `V`**. Every `references`/`uses` edge naming one pointed at a declaration the store did
+not hold. Java measured **1,588** such rows (`real-java-analyzer.ts:6885`); scala moved **3,963 of a
+predicted 4,019 (98.6%)** with the identical fix (`fb78f4ca0`).
+
+### 21.2 ★ The trap: `childForFieldName("name")` answers the BOUND on this grammar
+
+The first attempt preferred `tp.childForFieldName("name")` with a direct-child walk as its fallback —
+which is what java's reader does. The pinned wasm answers:
+
+```
+struct Bounded<T: Equatable>
+  childForFieldName("name") -> "Equatable" [user_type]   <- THE BOUND
+  direct child[0]  type_identifier "T"                    <- THE VARIABLE
+  direct child[1]  user_type "Equatable"                  <- THE BOUND
+```
+
+The field is **truthy and wrong**, so `if (!nameNode)` never reached the fallback and `Equatable` was
+published as a type parameter. Java can prefer that field safely because **java's `type_parameter` carries
+no name field on the bound**; Swift's does. **That single per-grammar difference is why a copied reader is
+wrong even when it was right for the language it was copied from** — and why "copy the precedent" is not
+the same instruction as "port the precedent".
+
+### 21.3 Second shape: a generic FREE FUNCTION is a declaration too
+
+`func identity<U>(_ x: U) -> U` declares `U` exactly as `struct Box<T>` declares `T`, and it has no type
+container to hang the symbol on — the one shape a class-only reader misses. Java has the identical pair of
+call sites (`:1667` functions, `:6885` types) for precisely this reason. The fixture caught it as
+"expected symbol not found: U" *after* the type paths were green, which is the fixture doing its job a
+second time in one run.
+
+### 21.4 A/B: additive, measured, and honestly small
+
+```
+uses        edges 17,043 → 17,108 (+65, ALL resolved)   resolved 9,456 → 9,521
+calls       edges 26,050 → 26,050 (invariant)           resolved 8,558 → 8,562
+references  edges  1,751 →  1,751 (invariant)           resolved     3 →     3
+```
+Measured by disabling the three call sites, running the gate, restoring the file, verifying the restore
+byte-identical, and re-running. **Small numbers, stated as measured rather than projected**: swift-nio
+declares few generics relative to its size, and the win is *correctness of the store* — a declared type
+parameter that now EXISTS — not a percentage.
+
+### 21.5 The fixture earned its pins
+
+`swift/type-parameters` pins nine shapes and caught **two real bugs in one run** — the bound leak and the
+missed free function — before either could be committed. Covered: `<T>`, `<T: Equatable>`, multi-param
+`<T: Equatable, U: Hashable>`, the bound must NOT be a parameter, `where` clauses (`type_constraints` is a
+**sibling** of `type_parameters`, never inside it), generic free functions, `init<T>`, `subscript<T>`, and
+nested generics. Names stay **bare** because the edges already spell the leaf; the range is the variable's
+own line so the symbol and its `contains` edge cannot disagree (M59 #825 applied to position).
+
+**A fixture written before the code caught two bugs the code's author believed were handled. That is what
+a pin is for — and it is why "the suite is green" is only evidence when the suite was written by someone
+trying to break the change.**
