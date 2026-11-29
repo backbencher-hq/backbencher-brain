@@ -22,21 +22,21 @@ clause 1 ("every edge resolves, or carries a claim the project verifies") — 2,
 
 | | edges | resolved | amb(decl) | amb(kind) | unresolved | extOK | extFAIL |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| calls | 60,537 | 49,496 | 1,460 | 290 | 1,119 | 8,462 | 0 |
+| calls | 60,537 | 50,090 | 697 | 195 | 1,106 | 8,644 | 0 |
 | uses | 4,675 | 1,247 | 2,601 | 1,665 | 827 | 0 | 0 |
 | contains | 14,488 | 14,488 | 0 | 0 | 0 | 0 | 0 (collRes 8,008) |
 | imports | 377 | 285 | 26 | 1 | 2 | 64 | 0 |
-| references | 2,566 | 2,265 | 33 | 6 | 72 | 196 | 0 |
+| references | 2,566 | 2,265 | 33 | 6 | 48 | 220 | 0 |
 | exports | 7,550 | 7,172 | 378 | 42 | 0 | 0 | 0 |
-| implements | 285 | 257 | 0 | 0 | 15 | 13 | 0 |
+| implements | 285 | 257 | 0 | 0 | 14 | 14 | 0 |
 | overrides | 174 | 150 | 4 | 4 | 16 | 4 | 0 |
-| instantiates | 1,834 | 1,625 | 71 | 66 | 39 | 99 | 0 |
-| mixes_in | 1,367 | 1,231 | 0 | 0 | 11 | 125 | 0 |
+| instantiates | 1,834 | 1,625 | 71 | 66 | 11 | 127 | 0 |
+| mixes_in | 1,367 | 1,231 | 0 | 0 | 1 | 135 | 0 |
 | part_of | 247 | 0 | 0 | 0 | 0 | 247 | 0 |
 | renders · extends · decorates | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
-| **TOTAL** | **94,100** | **78,216** | **4,573** | **2,074** | **2,101** | **9,210** | **0** |
+| **TOTAL** | **94,100** | **78,810** | **3,810** | **1,979** | **2,025** | **9,455** | **0** |
 
-- **determinate 87,426 / 94,100 = 92.9%** (the review measured 73.1% on the same population)
+- **determinate 88,265 / 94,100 = 93.8%** (the review measured 73.1% on the same population)
 - clauses 2, 3, 4 **ok** · clause 1 **FAIL**, cause named in §5
 - bindOK / bind? / bindFAIL / causeOK / causeFAIL = 0 · separator tripwire 0 of 94,100
 
@@ -61,10 +61,12 @@ E1 one entity one declaration · E2 `defimpl` identity `Protocol.Type` · E3 ide
 8 measured exclusions) · E7/E8 addressable struct fields with a proved owner · E9 `renders`
 (implemented — 0 rows in this corpus, for a measured reason) · E10 `decorates` ruled with java's
 falsifier (3,128 attribute-above-declaration sites, 0 addressable targets) · E11 `part_of` (the quoted
-include; 247 rows, 247 verified).
+include; 247 rows, 247 verified) · **E12 the project's own dependencies** (`mix.exs` → `packageScope`;
+321 citations, 0 refuted) · **E13 a local call's identity is `Owner.name/arity`** (1,224 rows moved;
+the arity is required or the row is left bare).
 
 Full statements: `docs/analyzers/elixir.md` §"Verification state — 2026-11-29 DEEP PASS" and
-`script/m14/spec/elixir-completeness.json` (EX-D28…EX-D37).
+`script/m14/spec/elixir-completeness.json` (EX-D28…EX-D39).
 
 ## 5. The residual, named and priced
 

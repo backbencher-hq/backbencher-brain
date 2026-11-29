@@ -3,7 +3,7 @@
     {
       "type": "calls",
       "from": "Caps.run/0",
-      "target": "double",
+      "target": "Caps.double/1",
       "line_number": 2,
       "meta.callArity": 1
     },

@@ -3,12 +3,12 @@
     {
       "type": "calls",
       "from": "ImpFun.run/0",
-      "target": "Enum.map"
+      "target": "Enum.map/2"
     },
     {
       "type": "calls",
       "from": "ImpMod.run/0",
-      "target": "Enum.map"
+      "target": "Enum.map/2"
     }
   ],
   "note": " E4 (2026-11-29): a qualified call's target carries its ARITY (`Enum.map/2`) — Elixir dispatches on name/arity, the declaration side publishes `Owner.name/arity`, and the 2 row(s) here were re-spelled to the arity this fixture's SOURCE actually calls."

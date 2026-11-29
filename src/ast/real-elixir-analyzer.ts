@@ -24,7 +24,7 @@
 
 import type { Node } from "web-tree-sitter"
 import * as path from "node:path"
-import { existsSync, statSync } from "node:fs"
+import { existsSync, statSync, readFileSync } from "node:fs"
 import { ASTEngine } from "./engine"
 
 interface ElixirContext {
@@ -433,6 +433,8 @@ const KERNEL_FUNCTIONS = new Set([
 
 export class RealElixirAnalyzer implements ASTEngine.LanguageAnalyzer {
   analyze(rootNode: Node, content: string, filePath: string, context?: { projectRoot?: string }): ASTEngine.ParseResult {
+    this.currentFilePath = filePath
+    this.currentProjectRoot = context?.projectRoot ?? null
     const ctx: ElixirContext = {
         symbols: [], relationships: [], imports: [], exports: [], errors: [],
         patterns: {}, frameworks: {}, content,
@@ -1403,8 +1405,47 @@ export class RealElixirAnalyzer implements ASTEngine.LanguageAnalyzer {
     const filteredRels: ASTEngine.UniversalRelationship[] = []
     for (const r of ctx.relationships) {
       if (r.type === ASTEngine.RelationshipType.Calls && typeof r.target === "string" && r.target.indexOf(".") === -1) {
+        // THE ORIGINAL BARE SPELLING IS KEPT FOR THE DECISIONS BELOW: the rewrite to
+        // `Owner.name/arity` must not change the test that decides WHICH branch this row belongs to
+        // (measuring that mistake cost 68 fixture failures — a rewritten target is no longer in the
+        // declared-name set, so the row fell through to the import path and was dropped).
+        const bareTarget = r.target
         const declaredScope = (r.metadata as any)?._declaredScope
-        if (typeof declaredScope === "string" && declaredScope !== "" && !(declaredByScope.get(declaredScope)?.has(r.target))) {
+        // E13 (2026-11-29) - A LOCAL CALL'S IDENTITY IS ALSO `Owner.name/arity`.
+        //
+        // The rule E3/E4 already state for qualified calls applies to a bare one too: a call to `f/1`
+        // written inside `defmodule X` IS `X.f/1`, and publishing the bare name handed the gate a target
+        // that every module in the PROJECT could answer — MEASURED: **1,224 non-resolved bare-name call
+        // rows** (916 `ambDeclOnly`, 289 `ambBoth`, 19 unresolved), i.e. 1.3% of the whole arm, lost to a
+        // name that was knowable at emission time. The enclosing declaring scope is exactly what
+        // `_declaredScope` carries, and the arity is exactly what `callArity` carries.
+        //
+        // The bare spelling is NOT deleted: the rewrite happens only when this file DECLARES the name in
+        // that scope (`declaredByScope`), so a name the file cannot see is never attributed to it — the
+        // import path below keeps its own rules.
+        if (typeof declaredScope === "string" && declaredScope !== "" && (declaredByScope.get(declaredScope)?.has(bareTarget))) {
+          // ⚠ THE ARITY MUST BE KNOWN, OR THE QUALIFIED SPELLING IS A LIE. `defp helper, do: :ok` has no
+          // argument list, so the call site's syntactic arity is undefined and the declaration publishes
+          // `Owner.helper/0` while a guessed `Owner.helper` matches nothing. MEASURED, both ways: with the
+          // arity-less rows qualified, 1,275 rows sat unresolved behind `ownerEvidence` and the arm LOST
+          // 676 determinate calls while removing 11,052 ambiguities — a trade that is not a gain.
+          const ar = (r.metadata as any)?.callArity
+          if (typeof ar === "number" && ar >= 0) {
+            r.target = `${declaredScope}.${bareTarget}/${ar}`
+            if (r.metadata && typeof r.metadata === "object") {
+              // A CLAIM IS KEYED ON THE SPELLING IT DESCRIBES, so a rewrite must not carry one over: the
+              // target is now a PROJECT member, and a `packageScope`/`languageNamespace` that was computed
+              // for the old spelling would be a citation nobody can check (the census class C5 caught the
+              // stale ones: `dataloader`, `plug` ×4).
+              delete (r.metadata as any).packageScope
+              delete (r.metadata as any).languageNamespace
+              delete (r.metadata as any).languageNamespacePolicy
+              ;(r.metadata as any).ownerEvidence = "lexical-self"
+              ;(r.metadata as any).reasonCode = "elixir_local_call_owner_qualified"
+            }
+          }
+        }
+        if (typeof declaredScope === "string" && declaredScope !== "" && !(declaredByScope.get(declaredScope)?.has(bareTarget))) {
           // ELXD17: not a local — but possibly an :only-imported function.
           // EX2-U5: the import may be lexically scoped to the calling
           // function (`import Enum, only: …` inside a def body) — it is
@@ -1412,9 +1453,12 @@ export class RealElixirAnalyzer implements ASTEngine.LanguageAnalyzer {
           // the module scope OR the call-site function scope (last import
           // wins across both, mirroring Elixir).
           const callScope = typeof (r.metadata as any)?._callScope === "string" ? (r.metadata as any)._callScope : undefined
-          const resolved = this.resolveImport(ctx, declaredScope, r.target, callScope)
+          const resolved = this.resolveImport(ctx, declaredScope, bareTarget, callScope)
           if (resolved) {
-            r.target = resolved
+            // E13: the arity travels with the qualified spelling here too — `Enum.map` and `Enum.map/2`
+            // are not the same row, and the importer already knows which one it wrote.
+            const ar = (r.metadata as any)?.callArity
+            r.target = typeof ar === "number" && ar >= 0 ? `${resolved}/${ar}` : resolved
             // The class must describe the edge that is PUBLISHED. The callee was
             // spelled BARE and resolved through an `:only`-constrained import, so
             // the published target is a name resolved through the import table
@@ -3474,6 +3518,115 @@ private recordInstantiates(structName: string, ctx: ElixirContext, currentScope:
    * this reason (see `ELIXIR_STDLIB_MODULES`), so the rule is "the module path is one the distribution
    * defines", not "the name looks like a module".
    */
+  /** The file being analyzed, and its project root (the claim's manifest evidence). */
+  private currentFilePath = ""
+  private currentProjectRoot: string | null = null
+
+  /**
+   * E12 (2026-11-29) - THE PROJECT'S OWN DEPENDENCIES, as `module root spelling -> package name`.
+   *
+   * This is the `packageScope` evidence, and it is read from the SAME manifest the arbiter reads
+   * (`script/m14/manifest-reader.ts`'s mix.exs rule) with the SAME three spellings per dependency, so the
+   * two sides cannot disagree about what a package is called — a disagreement is an `extFAIL`, which is
+   * the falsifier this mechanism is held to.
+   *
+   * MEASURED BEFORE IT WAS BUILT: **271 non-resolved rows** in the admitted corpus name a dependency the
+   * project's own mix.exs declares (calls 189, instantiates 28, references 24, imports 10, mixes_in 10,
+   * uses 5, implements 5) — `Plug` 174, `:telemetry` 43, `Phoenix.View` 12, `Decimal` 11, `Mint` 8 …
+   * It also closes the one exclusion the E6 OTP list made ON PURPOSE: `:telemetry` is a hex package, not
+   * an OTP module, so it could not be claimed as OTP — and here it is claimed by the project's own
+   * manifest, which is the true statement about it.
+   *
+   * Cached per directory: the walk from a file to its governing manifest costs one stat per ancestor,
+   * once per directory for the whole run.
+   */
+  private mixDepCache = new Map<string, Map<string, string> | null>()
+
+  private mixDependencyRoots(dir: string): Map<string, string> | null {
+    const cached = this.mixDepCache.get(dir)
+    if (cached !== undefined) return cached
+    let out: Map<string, string> | null = null
+    const manifestPath = `${dir}/mix.exs`
+    try {
+      if (existsSync(manifestPath) && statSync(manifestPath).isFile()) {
+        const text = readFileSync(manifestPath, "utf8")
+        // THE SAME TWO RESTRICTIONS THE ARBITER'S READER CARRIES, because the two must agree:
+        // only the `deps` function body, and no commented entries.
+        const head = /(^|\n)([ \t]*)(defp?\s+deps\s+do)\b/.exec(text)
+        let live = text
+        if (head) {
+          const start = head.index + (head[1] ? 1 : 0)
+          const indent = head[2] ?? ""
+          const rest = text.slice(start)
+          const endMatch = new RegExp(`\\n${indent}end\\b`).exec(rest)
+          live = endMatch ? rest.slice(0, endMatch.index) : rest
+        }
+        live = live
+          .split(/\r?\n/)
+          .filter((ln: string) => { const t = ln.trimStart(); return t.length > 0 && t.charAt(0) !== "#" })
+          .join("\n")
+        out = new Map<string, string>()
+        const seen = new Set<string>()
+        for (const m of live.matchAll(/\{\s*:("?)([A-Za-z0-9_?!]+)\1\s*,/g)) {
+          const name = m[2]
+          if (name.length === 0 || seen.has(name)) continue
+          seen.add(name)
+          const parts = name.split("_").filter((p: string) => p.length > 0)
+          const concat = parts.map((p: string) => p.charAt(0).toUpperCase() + p.slice(1)).join("")
+          const dotted = parts.map((p: string) => p.charAt(0).toUpperCase() + p.slice(1)).join(".")
+          out.set(name, name)
+          out.set(concat, name)
+          out.set(dotted, name)
+        }
+      }
+    } catch { out = null }
+    this.mixDepCache.set(dir, out)
+    return out
+  }
+
+  /** The governing manifest's dependency roots for THIS file: nearest ancestor `mix.exs`. */
+  private governingMixDeps(): Map<string, string> | null {
+    if (this.currentFilePath.length === 0) return null
+    const stop = this.currentProjectRoot === null ? null : path.resolve(this.currentProjectRoot)
+    let dir = path.dirname(path.resolve(this.currentFilePath))
+    for (let i = 0; i < 16; i++) {
+      const deps = this.mixDependencyRoots(dir)
+      if (deps !== null) return deps
+      if (stop !== null && dir === stop) return null
+      const up = path.dirname(dir)
+      if (up === dir) return null
+      dir = up
+    }
+    return null
+  }
+
+  /**
+   * E12 - THE PACKAGE-SCOPE CITATION. One rule, asked in one place, so every emitter that cites a
+   * namespace can also cite a PACKAGE: the longest module-root prefix of the target that the governing
+   * mix.exs declares, mapped to that dependency's own name.
+   *
+   * ⚠ IT NEVER DISPLACES THE NAMESPACE CLAIM. A name that the language itself owns (`Enum`, `:lists`) is
+   * cited as a namespace, not as a package — the stdlib check runs first at every call site.
+   */
+  private elixirPackageClaim(target: string): Record<string, unknown> {
+    const bare = String(target ?? "").replace(/\/\d+$/, "")
+    if (bare.length === 0) return {}
+    // ⚠ A BARE NAME IS NEVER A PACKAGE MEMBER. `dataloader(...)` inside a module is a LOCAL call, and the
+    // first version of this rule matched its single segment against a dependency named `dataloader` — the
+    // census convicted it (5 rows: `dataloader`, `plug` ×4) as a citation keyed on a spelling that is not
+    // a module path. The claim requires a qualified target: a dot, or an Erlang `:atom`.
+    if (!bare.startsWith(":") && bare.indexOf(".") === -1) return {}
+    const deps = this.governingMixDeps()
+    if (deps === null || deps.size === 0) return {}
+    const segs = bare.replace(/^:/, "").split(".")
+    for (let n = Math.min(segs.length, 4); n >= 1; n--) {
+      const cand = segs.slice(0, n).join(".")
+      const pkg = deps.get(cand)
+      if (pkg !== undefined) return { packageScope: { package: pkg, name: cand } }
+    }
+    return {}
+  }
+
   private elixirStdlibClaim(target: string): Record<string, unknown> {
     const bare = String(target ?? "").replace(/\/\d+$/, "")
     // E6: THE OTHER HALF OF THE LANGUAGE. An Erlang module is written `:atom` in Elixir and the module
@@ -3488,13 +3641,16 @@ private recordInstantiates(structName: string, ctx: ElixirContext, currentScope:
         // ZERO of its 3,236 rows; without it, `:lists.map/2` yields the segment `lists` and matches.
         return { languageNamespace: [root.slice(1), "erlang"], languageNamespacePolicy: "strict-absent" }
       }
-      return {}
+      // E12: an atom target that is not OTP may still be a DEPENDENCY the project declares
+      // (`:telemetry`), and the project's own manifest is the evidence for that, not a vocabulary.
+      return this.elixirPackageClaim(target)
     }
     const dot = bare.lastIndexOf(".")
     const modPath = dot > 0 ? bare.slice(0, dot) : bare
     if (modPath.length === 0) return {}
-    if (!ELIXIR_STDLIB_MODULES.has(modPath)) return {}
-    return { languageNamespace: [modPath, "elixir"], languageNamespacePolicy: "strict-absent" }
+    if (ELIXIR_STDLIB_MODULES.has(modPath)) return { languageNamespace: [modPath, "elixir"], languageNamespacePolicy: "strict-absent" }
+    // E12: and a project module that is not stdlib may be a declared DEPENDENCY's module root.
+    return this.elixirPackageClaim(target)
   }
 
   private isPlaceholderName(name: string): boolean {

@@ -323,6 +323,20 @@
         "status": "RULED",
         "question": "`decorates` \u2014 do module attributes decorate their declarations?",
         "resolution": "RULED, with JAVA's falsifier (annotation on a declaration), because the earlier ruling rested on RUST's (an applied callable \u2014 `@derive`'s arguments contain 0 calls, which proves nothing about the shape). MEASURED (E10, 2026-11-29): the SHAPE is everywhere \u2014 **3,128 attributes sit directly above a declaration** (`@spec` 1,771, `@doc` 562, `@impl` 297, `@deprecated` 173, `@enforce_keys` 57, `@compile` 34, `@derive` 24 \u2026) \u2014 and the falsifier is about the TARGET: their values are DATA (`expr` 1,948, `boolean` 710, `string` 184, `none` 113, `list` 71, `tuple` 60, `alias` 35, `number` 6, `struct` 1) and NO attribute NAME is a declared symbol, so there is nothing an edge could name. The 35 alias-valued attributes are `@derive`/`@behaviour` contracts, already published as `implements` with their own reason codes. Cause: `no-addressable-target`. The falsifier that would overturn this: one attribute whose name is a declared entity \u2014 0 of 3,128 today."
+      },
+      {
+        "id": "EX-D38",
+        "node_type": "call",
+        "status": "FIXED",
+        "question": "A name the PROJECT depends on (`Absinthe.Schema`, `Plug.Conn`, `:telemetry`) \u2014 what may the lane say about it?",
+        "resolution": "FIXED (E12, 2026-11-29): a `packageScope: {package, name}` CITATION, verified against the PROJECT's OWN mix.exs \u2014 a checkout fact, not a lane-maintained vocabulary. MEASURED BEFORE: 271 non-resolved rows named a declared dependency (calls 189, instantiates 28, references 24, imports 10, mixes_in 10, uses 5, implements 5; Plug 174, :telemetry 43, Phoenix.View 12, Decimal 11, Mint 8) and NO claim could be verified for any of them because no reader existed for this manifest. After: 321 citations, 0 refuted. It also closes the ONE exclusion the E6 OTP list made on purpose \u2014 `:telemetry` is a hex package, not an OTP module, so the OTP list refuses it and the project's manifest claims it. THE RULE IS SPELLED IDENTICALLY ON BOTH SIDES (the arbiter's reader and the analyzer's), because a disagreement is an extFAIL: the `deps` function body only (a `{:name, ...}` tuple elsewhere is an option \u2014 absinthe's `plt_file: {:no_warn, ...}` produced a phantom package until the restriction), no commented entries, and BOTH hex CamelCase conventions (`nimble_options` -> `NimbleOptions`, `phoenix_html` -> `Phoenix.Html`). A claim is refused for a BARE name: `dataloader(...)` is a local call, not a package member (the census convicted 5 such rows)."
+      },
+      {
+        "id": "EX-D39",
+        "node_type": "call",
+        "status": "FIXED",
+        "question": "A bare LOCAL call \u2014 does its identity carry the owner?",
+        "resolution": "FIXED (E13, 2026-11-29): YES, when the arity is syntactically known: a call to `f/1` inside `defmodule X` is `X.f/1`, and the bare spelling handed the gate a name every module in the project could answer. MEASURED: 1,224 non-resolved bare-name call rows (916 ambDeclOnly, 289 ambBoth, 19 unresolved = 1.3% of the arm). After: calls resolved 49,496 -> 50,090, ambiguous 1,750 -> 892. THE ARITY IS REQUIRED: `defp helper, do: :ok` has no argument list, so a qualified `Owner.helper` matches nothing while the declaration publishes `Owner.helper/0` \u2014 measured the hard way (1,275 rows unresolved and a NET LOSS of 676 determinate calls before the guard; the arity-less rows keep the bare spelling). An import-resolved call (`import M, only: ...`) now carries its arity too."
       }
     ]
   },

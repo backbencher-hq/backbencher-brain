@@ -308,6 +308,75 @@ export function manifestDependenciesIn(dir: string): Set<string> | null {
       }
     }
   }
+  // ── mix.exs (Elixir) — ADDED 2026-11-29 (elixir lane). A hex dependency is declared as a TUPLE in
+  // the `deps` list: `{:plug, "~> 1.14"}`, `{:phoenix_html, "~> 4.0", only: :dev}`. The NAME is the
+  // atom's text, and the reader records it in the three spellings a claim may cite, because the
+  // arbiter's matcher is EXACT:
+  //     `phoenix_html`           the manifest's own spelling
+  //     `Phoenix.HTML`           the module root the package conventionally provides (CamelCase of the
+  //                              underscored name — Elixir's own convention, and the spelling an
+  //                              analyzer sees in `Phoenix.HTML.Form`)
+  //     `Phoenix`                the LEADING module segment, which is what a single-word package names
+  //                              (`plug` -> `Plug.Cowboy` is `Plug`'s module root, not `plug_cowboy`'s)
+  // MEASURED before this reader existed: the elixir lane's non-resolved rows named `Absinthe`,
+  // `Plug`, `Ecto`, `Jason`, `Telemetry` … and NO claim could be verified for any of them, because the
+  // gate had no dependency set for an Elixir project at all (`packageScope` would have been
+  // UNVERIFIABLE on every row — the honest answer then, and a hole now).
+  //
+  // ⚠ THE OPTIONS ARE NOT NAME SOURCES. A `{:dep, path: "../local"}` or `git:`/`github:` entry is still
+  // a dependency NAMED by its first element; the reader does not read the option values, so a path
+  // dependency is claimed by name like any other — which is what the manifest itself says.
+  {
+    const text = read("mix.exs")
+    if (text !== null) {
+      sawManifest = true
+      // `{:name, ...}` at the head of any tuple that also carries a version or option keyword. The
+      // first element is an ATOM literal, so the name is `[A-Za-z0-9_?!]+` after the colon; a quoted
+      // atom (`:"ex_doc"`) is the same name.
+      const seen = new Set<string>()
+      // A COMMENTED DEPENDENCY IS NOT A DEPENDENCY, and two decoys proved it on the corpus:
+      // `# {:no_warn_undefined, ...}` in absinthe's mix.exs produced a package named `no_warn`, whose
+      // CamelCase root `No.Warn` — and, under the leading-segment rule, plain `No` — would have been
+      // claimable. Elixir deps are written one per line, so a line whose first non-space character is
+      // `#` is dropped before matching.
+      // AND ONLY INSIDE THE `deps` FUNCTION. A `{:name, "…"}` TUPLE IS NOT A DEPENDENCY ANYWHERE ELSE:
+      // absinthe's mix.exs carries `plt_file: {:no_warn, "priv/plts/project.plt"}` in its dialyzer
+      // options, and matching it added the "package" `no_warn` (module roots `No.Warn`/`No`). MEASURED
+      // before the restriction: two phantom packages on one corpus repo. The body is taken from the
+      // `defp deps`/`def deps` head to the next `end` at the function's own indent.
+      const depsHead = /(^|\n)([ \t]*)(defp?\s+deps\s+do)\b/.exec(text)
+      let live = text
+      if (depsHead) {
+        const start = depsHead.index + (depsHead[1] ? 1 : 0)
+        const indent = depsHead[2] ?? ""
+        const rest = text.slice(start)
+        const endMatch = new RegExp(`\\n${indent}end\\b`).exec(rest)
+        live = endMatch ? rest.slice(0, endMatch.index) : rest
+      }
+      live = live.split(/\r?\n/).filter((ln) => { const t = ln.trimStart(); return t.length > 0 && t.charAt(0) !== "#" }).join("\n")
+      for (const m of live.matchAll(/\{\s*:("?)([A-Za-z0-9_?!]+)\1\s*,/g)) {
+        const name = m[2]
+        if (name.length === 0 || seen.has(name)) continue
+        seen.add(name)
+        add(name)
+        // THE TWO CAMELCASE CONVENTIONS A HEX PACKAGE REALLY USES, both recorded because both are real
+        // and the claim must not miss half of them: `nimble_options` -> `NimbleOptions` (concatenated, the
+        // spelling hex's own `NimbleOptions` uses) and `phoenix_html` -> `Phoenix.Html` (dotted). MEASURED
+        // on the first run of this reader: with the dotted form only, `NimbleOptions.validate/1` got NO
+        // claim while `Acme.Ledger.post/1` did — one convention is not the language's.
+        const parts = name.split("_").filter((p: string) => p.length > 0)
+        const concat = parts.map((p: string) => p.charAt(0).toUpperCase() + p.slice(1)).join("")
+        const dotted = parts.map((p: string) => p.charAt(0).toUpperCase() + p.slice(1)).join(".")
+        add(concat)
+        add(dotted)
+        // THE LEADING SEGMENT, FOR A SINGLE-WORD PACKAGE ONLY. `plug` -> `Plug.Cowboy` is `Plug`'s module
+        // root, so `Plug` must match; but `ex_doc`'s CamelCase root is `Ex.Doc`, and its leading segment
+        // `Ex` is ELIXIR'S OWN MODULE — publishing `Ex` as a package root would let the citation claim a
+        // stdlib name. One-word names only, measured against the corpus's own roots.
+        if (parts.length === 1) add(concat)
+      }
+    }
+  }
   // ── *.csproj (.NET) — ADDED 2026-10-20, same reason. `<PackageReference Include="Newtonsoft.Json" />`
   // — and the claim names the NAMESPACE, which is the Include value.
   try {

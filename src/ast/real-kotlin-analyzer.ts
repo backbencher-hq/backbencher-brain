@@ -1945,6 +1945,8 @@ export class RealKotlinAnalyzer implements ASTEngine.LanguageAnalyzer {
     }
 
     symbols.push(symbol)
+    // TYPE PARAMETER SYMBOLS — additive: a generic parameter is a DECLARATION (see the reader).
+    this.emitKotlinTypeParameterSymbols(node as any, symbol, symbols, ctx)
   }
 
   /**
@@ -2168,6 +2170,8 @@ export class RealKotlinAnalyzer implements ASTEngine.LanguageAnalyzer {
     }
 
     symbols.push(symbol)
+    // TYPE PARAMETER SYMBOLS — additive: a generic parameter is a DECLARATION (see the reader).
+    this.emitKotlinTypeParameterSymbols(node as any, symbol, symbols, ctx)
 
     // Push class to stack for member extraction
   }
@@ -2209,6 +2213,8 @@ export class RealKotlinAnalyzer implements ASTEngine.LanguageAnalyzer {
     }
 
     symbols.push(symbol)
+    // TYPE PARAMETER SYMBOLS — additive: a generic parameter is a DECLARATION (see the reader).
+    this.emitKotlinTypeParameterSymbols(node as any, symbol, symbols, ctx)
   }
 
   /**
@@ -2898,6 +2904,7 @@ export class RealKotlinAnalyzer implements ASTEngine.LanguageAnalyzer {
     }
 
     symbols.push(symbol)
+    this.emitKotlinTypeParameterSymbols(node, symbol, symbols, ctx)
   }
 
   /**
@@ -2944,6 +2951,7 @@ export class RealKotlinAnalyzer implements ASTEngine.LanguageAnalyzer {
     }
 
     symbols.push(symbol)
+    this.emitKotlinTypeParameterSymbols(node, symbol, symbols, ctx)
 
     // Extract enum values as symbols with the enum_entry node range
     const enumBody = this.findChildByType(node, ["enum_class_body", "class_body"])
@@ -3477,6 +3485,80 @@ export class RealKotlinAnalyzer implements ASTEngine.LanguageAnalyzer {
     }
 
     return typeParameters
+  }
+  /**
+   * TYPE PARAMETER SYMBOLS — a generic parameter is a DECLARATION, not just metadata.
+   *
+   * ## The defect this closes
+   * `extractTypeParameters` returns a `string[]` that lands in `metadata.typeParameters` /
+   * `genericParameters` only, so `class Box<T>` declares no symbol named `T`. Every `references` /
+   * `calls` / `uses` edge whose target is `T`/`E`/`K`/`V` therefore names a declaration the store does
+   * not hold and cannot resolve. Java measured 1,588 such rows (`real-java-analyzer.ts:6885`); scala
+   * moved 3,963 of a predicted 4,019 (fb78f4ca0); swift landed the same fix (48df06994).
+   *
+   * ## The grammar, PROBED rather than assumed
+   * Swift's first attempt preferred `type_parameter.childForFieldName("name")` and the pinned wasm
+   * answered **the BOUND** (`struct Bounded<T: Equatable>` -> `"Equatable" [user_type]`), which is
+   * truthy and wrong, so its fallback walk never ran. Kotlin does NOT have that trap:
+   *
+   *     class Plain<T>            type_parameter > type_identifier "T"      field(name) = null
+   *     class Bounded<T : Any>    type_parameter > type_identifier "T"  +   user_type "Any"   (CHILD)
+   *     class Box<out T>          type_parameter > variance_modifier "out" + type_identifier "T"
+   *     fun star(x: List<*>)      type_projection "*"   — NOT a type_parameter at all
+   *     where T : Comparable<T>   type_constraint (a SIBLING of the class/function node)
+   *
+   * So: the variable is the first DIRECT `type_identifier` child, the bound is a `user_type` child that
+   * must never become a symbol, variance is a separate modifier child (so the name can never come out
+   * as `outT`), and a star projection never reaches this code because it is not a type_parameter.
+   *
+   * ## Why three call sites
+   * A generic CLASS, a generic OBJECT and a generic FUNCTION all declare parameters, and the function
+   * case has no type container to hang the symbol on — the one shape a class-only reader misses (it is
+   * the bug swift's fixture caught as "expected symbol not found: U" after its type paths were green).
+   */
+  private emitKotlinTypeParameterSymbols(
+    declNode: Node,
+    ownerSymbol: ASTEngine.UniversalSymbol,
+    symbols: ASTEngine.UniversalSymbol[],
+    ctx: KotlinContext,
+  ): void {
+    const typeParamList = this.findChildByType(declNode, ["type_parameters"])
+    if (!typeParamList) return
+    for (let i = 0; i < typeParamList.namedChildCount; i++) {
+      const tp = typeParamList.namedChild(i)
+      if (!tp || tp.type !== "type_parameter") continue
+      // THE VARIABLE: first DIRECT `type_identifier`. The bound is a `user_type` child and variance is a
+      // `variance_modifier` child, so neither can be mistaken for the name.
+      let nameNode: Node | null = null
+      for (let c = 0; c < tp.namedChildCount; c++) {
+        const ch = tp.namedChild(c)
+        if (ch && ch.type === "type_identifier") { nameNode = ch; break }
+      }
+      if (!nameNode) continue
+      const tpName = nameNode.text
+      if (!tpName || this.isKotlinTypeNameKeyword(tpName)) continue
+      // THE BOUND is metadata, never a symbol.
+      const boundNode = this.findChildByType(tp, ["user_type"])
+      const variance = tp.namedChildren.find((c: any) => c?.type === "variance_modifier")?.text
+      symbols.push({
+        name: tpName,
+        kind: ASTEngine.SymbolKind.Type,
+        // The VARIABLE's OWN line, so this symbol and its `contains` edge cannot disagree (#825).
+        range: this.nodeToRange(nameNode),
+        scope: this.currentScope(ctx),
+        visibility: "public",
+        ownerName: ownerSymbol.name,
+        ownerKind: ownerSymbol.kind,
+        metadata: {
+          isTypeParameter: true,
+          declaredOn: ownerSymbol.name,
+          // The declaredOnKind lets a reader tell `class Box<T>` from `fun <T> f()` without the owner.
+          ...(boundNode ? { typeParameterBound: boundNode.text } : {}),
+          ...(variance ? { variance } : {}),
+          kotlinSpecific: true,
+        },
+      })
+    }
   }
   /**
    * Kotlin Method Counting — DIRECT members only.

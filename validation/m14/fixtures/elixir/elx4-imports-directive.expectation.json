@@ -23,7 +23,7 @@
     {
       "type": "calls",
       "from": "ELX4.ImportsDirective.run/1",
-      "target": "Enum.map"
+      "target": "Enum.map/2"
     },
     {
       "type": "mixes_in",

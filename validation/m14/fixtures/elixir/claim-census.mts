@@ -15,6 +15,9 @@
  *                        nothing).
  *   C3 file claim        `importProjectFile: <path>` — the path must EXIST under the repo root. A claim
  *                        naming a file that is not there is a false claim, not a typo.
+ *   C5 package scope     `packageScope: {package, name}` — the package must BE declared by the
+ *                        manifest that governs the file, the cited scope must be a prefix of the
+ *                        target's own spelling, and an OTP module must never be cited as a package.
  *   C4 decoys            (a) a hex/project module must NOT be cited as stdlib or OTP;
  *                        (b) a claim must never be attached to a target that names nothing (an empty or
  *                            placeholder target);
@@ -39,6 +42,7 @@ const { ELIXIR_STDLIB_MODULES, ELIXIR_OTP_MODULES } = await import("../../../../
 // and reported all 3,265 OTP citations as violations.
 const OTP_NAMES = new Set<string>([...ELIXIR_OTP_MODULES].map((x: string) => x.replace(/^:/, "")))
 const { parseFile } = await import("../../../../src/ast/pool-worker")
+const { manifestDependenciesIn } = await import("../../../../script/m14/manifest-reader")
 
 function admit(rel: string): boolean {
   const base = rel.slice(rel.lastIndexOf("/") + 1).toLowerCase()
@@ -61,8 +65,29 @@ for (const name of entries.sort()) {
   for (const rel of tracked) if (admit(rel)) files.push(path.join(dir, rel))
 }
 
-const fails: Record<string, string[]> = { C1: [], C2: [], C3: [], C4a: [], C4b: [], C4c: [] }
-const counts: Record<string, number> = { C1: 0, C2: 0, C3: 0, rows: 0, files: files.length }
+const fails: Record<string, string[]> = { C1: [], C2: [], C3: [], C4a: [], C4b: [], C4c: [], C5: [] }
+const counts: Record<string, number> = { C1: 0, C2: 0, C3: 0, C5: 0, rows: 0, files: files.length }
+// C5 — THE PACKAGE-SCOPE CLAIM's evidence is the manifest that GOVERNS THE FILE. Recomputed here from
+// disk, through the shared reader, so the census asks the arbiter's own question rather than trusting
+// the analyzer's cache.
+const depCache = new Map<string, Set<string> | null>()
+const depsForFile = (abs: string, repoRoot: string): Set<string> | null => {
+  const stop = path.resolve(repoRoot)
+  let dir = path.dirname(path.resolve(abs))
+  for (let i = 0; i < 16; i++) {
+    const cached = depCache.get(dir)
+    if (cached !== undefined) { if (cached !== null) return cached } else {
+      const d = manifestDependenciesIn(dir)
+      depCache.set(dir, d)
+      if (d !== null) return d
+    }
+    if (dir === stop) return null
+    const up = path.dirname(dir)
+    if (up === dir) return null
+    dir = up
+  }
+  return null
+}
 const decoyPool = new Set(["telemetry", "ranch", "json", "absinthe_parser", "jason", "plug", "phoenix", "absinthe", "ecto"])
 
 for (const abs of files) {
@@ -106,6 +131,21 @@ for (const abs of files) {
         if (decoyPool.has(root)) fails.C4a.push(`${rel}: ${target} cites "${root}" as OTP — that is a hex package / project module`)
       }
     }
+    // ── C5: THE PACKAGE-SCOPE CLAIM ─────────────────────────────────────────────────────────────
+    const ps = md.packageScope
+    if (ps && typeof ps === "object" && typeof ps.package === "string" && typeof ps.name === "string") {
+      counts.C5++
+      const deps = depsForFile(abs, repoRoot)
+      if (deps === null) fails.C5.push(`${rel}: ${target} claims package "${ps.package}" with NO governing manifest`)
+      else if (!deps.has(ps.package)) fails.C5.push(`${rel}: ${target} claims package "${ps.package}" which the governing manifest does NOT declare`)
+      // the cited scope must be the target's own spelling, never a re-spelling of something else
+      const stripped = String(target).replace(/\/\d+$/, "").replace(/^:/, "")
+      if (!(stripped === ps.name || stripped.startsWith(String(ps.name) + "."))) {
+        fails.C5.push(`${rel}: ${target} claims scope "${ps.name}" which is NOT a prefix of the target's own spelling`)
+      }
+      // decoy: the package must never be one the OTP list owns (that is a language fact, not a checkout fact)
+      if (OTP_NAMES.has(String(ps.package).replace(/^:/, ""))) fails.C5.push(`${rel}: ${target} claims "${ps.package}" as a PACKAGE although it is an OTP module`)
+    }
     const fp = md.importProjectFile
     if (typeof fp === "string" && fp.length > 0) {
       counts.C3++
@@ -123,6 +163,6 @@ for (const [k, list] of Object.entries(fails)) {
   if (list.length > 8) console.log(`        … ${list.length - 8} more`)
 }
 console.log("")
-console.log(`population: ${counts.files} files · ${counts.rows} edge(s) · C1 stdlib citations ${counts.C1} · C2 erlang citations ${counts.C2} · C3 file claims ${counts.C3}`)
+console.log(`population: ${counts.files} files · ${counts.rows} edge(s) · C1 stdlib citations ${counts.C1} · C2 erlang citations ${counts.C2} · C3 file claims ${counts.C3} · C5 package-scope citations ${counts.C5}`)
 console.log(bad === 0 ? "claim census: ALL CLASSES PASS" : `claim census: ${bad} CLASS(ES) FAILED`)
 process.exit(bad === 0 ? 0 : 1)

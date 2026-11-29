@@ -5,13 +5,13 @@
     {
       "type": "calls",
       "from": "ScopeArity.call_one/1",
-      "target": "one_hop",
+      "target": "ScopeArity.one_hop/1",
       "line_number": 3
     },
     {
       "type": "calls",
       "from": "ScopeArity.call_two/2",
-      "target": "two_hop",
+      "target": "ScopeArity.two_hop/2",
       "line_number": 7
     },
     {

@@ -35,7 +35,7 @@
     {
       "type": "calls",
       "from": "OntoDirectives.run/1",
-      "target": "Onto.Narrow.thing",
+      "target": "Onto.Narrow.thing/1",
       "meta.evidenceClass": "reference_qualified",
       "note": "the emission was an unqualified local call; the post-walk :only-import resolution named the remote target, and the reason code is re-stated to match the published edge (honesty §4.1)"
     }

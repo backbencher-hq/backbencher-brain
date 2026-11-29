@@ -1,0 +1,29 @@
+{
+  "projectRoot": true,
+  "expectRelationships": [
+    {
+      "type": "calls",
+      "from": "PackageScopeDep.post/1",
+      "target": "Acme.Ledger.post/1",
+      "meta.packageScope": { "package": "acme_ledger", "name": "Acme.Ledger" }
+    },
+    {
+      "type": "calls",
+      "from": "PackageScopeDep.plan/1",
+      "target": "Acme.Ledger.plan/1",
+      "meta.packageScope": { "package": "acme_ledger", "name": "Acme.Ledger" }
+    },
+    {
+      "type": "calls",
+      "from": "PackageScopeDep.opts/1",
+      "target": "NimbleOptions.validate/1",
+      "meta.packageScope": { "package": "nimble_options", "name": "NimbleOptions" }
+    }
+  ],
+  "forbidRelationships": [
+    { "type": "calls", "target": "Acme.Unknown.fetch/1", "meta.packageScope": {}, "note": "no dependency root matches — no claim is invented" },
+    { "type": "calls", "target": "GhostPkg.run/1", "meta.packageScope": {}, "note": "a COMMENTED dep is not a dependency" },
+    { "type": "calls", "target": "No.Warn.check/1", "meta.packageScope": {}, "note": "a `{:name, ...}` tuple outside the deps body is an option, not a dep" }
+  ],
+  "note": "E12: the packageScope claim cites the PROJECT's own manifest (mix.exs), the longest declared module-root prefix of the target, mapped back to the dependency's own name. It never displaces the stdlib/OTP namespace citation, and it is refused for a root the manifest does not declare, a commented dep, and a tuple outside the deps body."
+}

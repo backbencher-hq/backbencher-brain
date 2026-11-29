@@ -71,12 +71,12 @@
     {
       "type": "calls",
       "from": "DelegateIdentity.run/1",
-      "target": "local_name"
+      "target": "DelegateIdentity.local_name/1"
     },
     {
       "type": "calls",
       "from": "DelegateIdentity.run/1",
-      "target": "unchanged"
+      "target": "DelegateIdentity.unchanged/1"
     },
     {
       "type": "calls",
@@ -86,12 +86,12 @@
     {
       "type": "calls",
       "from": "DelegateCollision.run/1",
-      "target": "rstrip"
+      "target": "DelegateCollision.rstrip/1"
     },
     {
       "type": "calls",
       "from": "DelegateCollision.run/1",
-      "target": "trim_trailing"
+      "target": "DelegateCollision.trim_trailing/1"
     }
   ],
   "forbidRelationships": [

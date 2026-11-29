@@ -43,7 +43,7 @@
     {
       "type": "calls",
       "from": "OnlyUser.run/1",
-      "target": "Enum.map"
+      "target": "Enum.map/2"
     },
     {
       "type": "references",
@@ -58,7 +58,7 @@
     {
       "type": "calls",
       "from": "LastWins.run/1",
-      "target": "Beta.go"
+      "target": "Beta.go/1"
     },
     {
       "type": "contains",

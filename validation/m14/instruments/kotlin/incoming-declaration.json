@@ -22,7 +22,7 @@
     "qualifiedNameAliases": 0,
     "metric": "ambiguous counted by DECLARATIONS (distinct-file declarations), not distinct kinds",
     "analyzer": "src/ast/real-kotlin-analyzer.ts",
-    "analyzerDigest": "0df8858c1b721de6",
+    "analyzerDigest": "4dc91577530c6798",
     "closureArtifact": "validation/m14/results/kotlin-whole-population-closure.json",
     "closureDigest": "sha256:cc8ea728f074f1e3",
     "wallCensus": "validation/m14/measurements/kotlin-wall-census-2026-10-25.json",

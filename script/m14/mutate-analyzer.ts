@@ -6377,6 +6377,45 @@ export const MUTANTS: Mutant[] = [
     transform: stampPhantomContainmentLine,
   },
   {
+    id: "kotlin/type-parameter-symbol-dropped",
+    language: "kotlin",
+    defectClass: "symbol-absence",
+    description:
+      "THE PRE-FIX SHAPE, restored: a generic parameter is published as metadata only and no `SymbolKind.Type` symbol is created for it. That is exactly the state kotlin was in before 2026-11-29, and it is not visible in any resolution COUNT — the store simply does not hold the declaration, so every `references`/`calls`/`uses` edge naming `T`/`K`/`V` is unresolvable by construction and nothing looks broken. Caught by kotlin/type-parameters (11 expected type symbols across class, interface, bound, variance and free-function shapes). Java measured 1,588 rows of this; scala moved 3,963 with the fix.",
+    transform: r => ({
+      ...r,
+      symbols: (r.symbols ?? []).filter((x: any) => x?.metadata?.isTypeParameter !== true),
+    }),
+  },
+  {
+    id: "kotlin/type-parameter-bound-as-variable",
+    language: "kotlin",
+    defectClass: "symbol-fabrication",
+    description:
+      "SWIFT'S TRAP, ON KOTLIN'S GRAMMAR: the reader walks named children of `type_parameter` and publishes the bound as a parameter, so `T : Any` yields a symbol named `Any` and `T : Comparable<T>` yields `Comparable`. Kotlin puts the bound in a `user_type` CHILD, so a reader that takes any `type_identifier` it finds (rather than the first DIRECT one) produces exactly this. Caught by kotlin/type-parameters, whose forbid entries name Any and Comparable.",
+    transform: r => ({
+      ...r,
+      symbols: [
+        ...(r.symbols ?? []),
+        { name: "Any", kind: "type", range: (r.symbols?.[0] as any)?.range, metadata: { isTypeParameter: true, fabricatedBound: true } },
+      ],
+    }),
+  },
+  {
+    id: "kotlin/type-parameter-wildcard-fabricated",
+    language: "kotlin",
+    defectClass: "symbol-fabrication",
+    description:
+      "SCALA'S 230-ROW PLACEHOLDER CLASS, ON KOTLIN: a star projection is published as a declaration named `*`. Scala removed exactly 230 such fabricated rows whose target was the kind-projector `Kleisli[F, B, *]` placeholder; on kotlin the wildcard is excluded STRUCTURALLY because `List<*>` yields `type_projection` under `type_arguments` and never a `type_parameter`, so this mutant restores the failure that structure prevents. Caught by kotlin/type-parameters, which forbids a symbol named `*`.",
+    transform: r => ({
+      ...r,
+      symbols: [
+        ...(r.symbols ?? []),
+        { name: "*", kind: "type", range: (r.symbols?.[0] as any)?.range, metadata: { isTypeParameter: true, fabricatedWildcard: true } },
+      ],
+    }),
+  },
+  {
     id: "kotlin/phantom-uncontained",
     language: "kotlin",
     defectClass: "edge-absence",
