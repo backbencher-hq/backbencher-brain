@@ -8,7 +8,15 @@
 > absent from this box since 2026-09-29; what is here now is the GHC source tree,
 > which is neither corpus. See `## VERIFY_HS9 — verdict table` at the foot.
 
-> **LANE STATE 2026-11-28 — the final pass.** `cabal` (2,151 `.hs`) and `hledger` (186 `.hs`) are
+> **LANE STATE 2026-11-29 — the second deep review.** The 2026-11-28 pass closed the shapes the oracle
+> and the analyzer BOTH derived. The second pass asked the other question — which constructs carry a
+> relationship the analyzer never emits — by censusing every named node type over a 400-file cabal draw
+> and crossing it against the node types this analyzer mentions. It found six real classes; all six are
+> now emitted, derived independently by the oracle, and pinned by fixtures and mutants. See
+> `## 2026-11-29 deep review` below. Fixtures **15**, mutants **43/43 caught**, differential
+> **0 MISSING / 0 unexplained** on both corpora.
+>
+> **LANE STATE 2026-11-28 — the oracle pass.** `cabal` (2,151 `.hs`) and `hledger` (186 `.hs`) are
 > PRESENT on this box again (`/home/ishaq2321/bb_tests/repositories`), so the "absent since
 > 2026-09-29" caveat above is historical, not current. The lane oracle is wired, 12 labels are
 > compared, and the 60-file differential draw reads **0 MISSING / 0 unexplained** on both corpora
@@ -193,6 +201,96 @@ uses (syntax, not calls), record-field selector calls (field reads).
 - Ground truth: `validation/m12/ground-truth/haskell.json` — `truthSource: manual_audit`.
 - Result `validation/m12/results/haskell-differential.json`: `passed: false`, expected 75, truePositive 75, falsePositive 2, falseNegative 0, unknown 0, precision 0.9740, recall 1 — 2 false positives are the lane's open defect class, not a documentation claim.
 - (The lane's `## Verification state` section records the deeper re-review history; the canonical gate row above is the one that counts.)
+
+## 2026-11-29 deep review — the constructs the green did not cover
+
+A differential cannot see a construct NEITHER side derives. So the second review used a third
+instrument: every named node type the pinned grammar produces over a 400-file cabal draw, crossed
+against the node types `real-haskell-analyzer.ts` mentions, with every unmentioned type that carries a
+real count either proved with a probe file or ruled with its number
+(`validation/m14/measurements/haskell-deep-review-2026-11-29.md`).
+
+Six classes were missing outright. Each is now emitted (HSA12–HSA23), derived independently by the
+oracle, and pinned by a fixture and a mutant:
+
+| class | the construct | measured before |
+|---|---|---|
+| **type `uses`** | a signature's types, a record field's type, a GADT constructor's signature, an instance head's other arguments, a deriving clause's class argument | 882 `uses` for 2,151 files; a 300-file draw carries **3,602 signatures / 3,678 type leaves + 702 field leaves** |
+| **record construction** | `P { a = x }` constructs a P | `record`/`field_update` mentioned NOWHERE |
+| **field references** | the field names in a construction or an update | **2,704 `field_update`** per 400 files, no edge of any kind |
+| **selector application** | `a p` applies the field's selector function | Property symbols existed and no call could target one |
+| **operator sections** | ``(`elem` xs)``, ``(1 `elem`)`` | **157 right + 95 left** sections per 400 files |
+| **view patterns** | `view (f -> x)` applies `f` | **25** per 400 files |
+| **`foreign export`** | the C API a module publishes — Haskell's only outgoing cross-language edge | **11** sites in cabal, zero edges |
+
+The rules, each with the reason it is the language's own:
+
+- **HSA12 — a signature names the types it talks about.** Source is the declared name, target is every
+  type CONSTRUCTOR in the type expression. The type expression is the signature's LAST child, not a
+  name from a fixed list: `x :: Monad m => …` puts it in a `context` node with no `function` child, and
+  that shape published nothing at all (the largest single class of the first measurement).
+- **HSA13 — a field's type and a GADT constructor's signature are dependencies too**, the same rule.
+- **HSA14 — an instance head's other type arguments are dependencies** of the instance's target type.
+- **HSA15 — a deriving clause's class ARGUMENT is a type dependency**: `deriving (MonadError SessionError)`
+  obtains MonadError (implements) and depends on SessionError (uses). Only the head was published.
+- **HSA17/HSA18 — a record field is a selector FUNCTION.** It joins the callable set, `P { … }`
+  instantiates, and each field name in a construction or update is a `references` row to the selector.
+- **HSA19/HSA20 — a section and a view pattern are applications** and publish `calls` when the applied
+  name is declared in the file (the lane's standing rule for imported/Prelude names).
+- **HSA22 — `foreign export` publishes `exports module -> hsName`** when the header does not already
+  list the function, plus `references hsName -> entity` when a C entity is spelled.
+- **HSA23 — a record field the file does not declare is a library selector**, published as an external
+  claim (lower-case identifiers only, and consulted by the arbiter only where the name model has
+  nothing). MEASURED: 222 `references` rows were unresolved for exactly this shape.
+
+Both sides had to move. Wiring the new classes exposed six ORACLE defects, each fixed: context
+signatures, bare-name types (`acctsep :: Text` is a `name` NODE, not a wrapper), qualified instance
+heads, the applied-head spelling of an instance target (`(M1 i c f)` names M1), field declarations
+inside `data` (the pass `continue`s there), and the local-binding identity
+(`<callable>\u0000<binding>`, which the analyzer writes and the oracle did not).
+
+Three more defects surfaced only when the whole corpus was scanned rather than a 60-file draw, and each
+is fixed:
+
+- **HSA24 — a `newtype instance`'s record fields are selectors too.** The data-instance branch published
+  the CONSTRUCTOR and stopped, so `newtype instance Static System fnTy = SystemStatic { userStaticKey :: StaticKey }`
+  had no field symbol and no type edge (the truth's field walk is generic and read the row as missing).
+- **HSA25 — a visible TYPE application is type territory.** `ruleCmd <- get @(ruleCmd User arg (IO ()))`
+  contains an `apply` spelled exactly like a call, so the walk published `calls get -> ruleCmd`: a call
+  to a type VARIABLE. `@(…)` subtrees are types and host no calls; both sides skip them now.
+- **HSA26 — an instance's class is the first `name` AFTER its context.** In
+  `instance HasAmounts b => HasAmounts (PeriodicReport a b)` a recursive name search found the
+  CONSTRAINT's class first, so the instance and its type arguments attached to the wrong owner.
+
+**Before → after, same population** (`incoming-gate.ts haskell hs 0 --repo=cabal,hledger`, 2,337 files):
+
+| label | edges before | edges after | resolved after | notes |
+|---|---:|---:|---:|---|
+| uses | 882 | **38,886** | 13,501 | 6,293 external, 19,089 ambiguous (bare type names collide project-wide) |
+| references | 13 | **7,984** | 6,984 | field selectors + FFI entities |
+| calls | 21,283 | 22,965 | 13,306 | sections, view patterns, selector applications |
+| exports | 7,454 | 7,458 | 6,880 | `foreign export` |
+| **total** | **76,748** | **124,399** | **73,341** | unresolved 425 → **191**; extFAIL 0, bindFAIL 0 |
+
+Differential after the pass: **0 MISSING / 0 unexplained** on both corpora (cabal 2,285/2,285 truth
+covered, hledger 8,536/8,536). Fixtures 15/15, mutants 43/43 caught, fixture coverage dead-literals 0,
+analyzer hygiene clean, regex literals 0.
+
+**Residuals, stated with their counts rather than smoothed:**
+
+1. `imports` **ext? 467**. The lane's module-namespace claim is consulted where the name model has
+   nothing, and the arbiter fails closed when the project carries the module. Narrowing the claim to
+   single-token modules so the arbiter's own `importPath` claim could decide was IMPLEMENTED AND
+   REVERTED: `imports` unresolved went 0 → 737 while `ext?` did not fall, because `importPath` is
+   NULLED when the module's owner is a declared name (`Test.Hspec` in a repo declaring `Test`). The
+   lane claim exists for exactly that case (HS-G15).
+2. `uses` **19,089 ambiguous of 38,886**. Bare type names genuinely collide project-wide (`Config`,
+   `Options`, `Int` declared in many files); production's project-scope tie-break resolves among them
+   and the column records that.
+3. `decorates` has no oracle rule (10 rows), and `part_of` (3 CPP includes) resolves 0 — declared
+   boundaries from the 2026-11-28 audit, unchanged.
+4. `type_role` (3), `fundep` (5), `prefix_tuple` (17), standalone kind signatures (0 in a 300-file
+   draw) are RULED with those counts: none names a declaration another declaration depends on.
 
 ### The lane oracle is WIRED, and the comparison now sees twelve labels (2026-11-28)
 

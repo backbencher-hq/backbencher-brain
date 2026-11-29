@@ -1,0 +1,45 @@
+# haskell population gate — final, 2026-11-29 (cabal+hledger, 2337 files)
+# BB_CORPUS_ROOT=/home/ishaq2321/bb_tests/repositories npx tsx script/m14/incoming-gate.ts haskell hs 0 --repo=cabal,hledger
+population: 2337 parsed of 2337 sampled (corpus has 2337 .hs files across 2 repos; stride sample)
+population: admitted extensions = .hs (SOURCE: the CALLER'S ARGUMENT (an explicit set — deliberate, and the table's set is printed beside it)) (the ROUTER'S ONE TABLE says: .hs, .lhs — *** THIS RU
+TABLE 1 — PER PROJECT, the scope production resolves in (this is the verdict's):
+type          edges    resolved  collRes  amb(decl)  amb(kind)  unresolved  extOK   ext?    extFAIL  bindOK   bind?   bindFAIL  causeOK  causeFAIL
+----------------------------------------------------------------------------------------------------------------------------------------------------
+calls         22965    13306     0         389        4          36          3243    1238    0        4753     0       0         0        0
+uses          38886    13501     0         19089      15071      3           6293    0       0        0        0       0         0        0
+contains      19233    19233     4785      0          0          0           0       0       0        0        0       0         0        0
+imports       13202    8055      0         403        93         0           4277    467     0        0        0       0         0        0
+references    7984     6984      0         778        614        6           216     0       0        0        0       0         0        0
+exports       7458     6880      0         374        292        71          133     0       0        0        0       0         0        0
+extends       24       6         0         3          3          5           10      0       0        0        0       0         0        0
+implements    4340     418       0         540        540        0           3382    0       0        0        0       0         0        0
+overrides     414      296       0         118        0          0           0       0       0        0        0       0         0        0
+instantiates  9880     4652      0         2212       2067       67          2858    91      0        0        0       0         0        0
+decorates     10       10        0         0          0          0           0       0       0        0        0       0         0        0
+renders       0        0         0         0          0          0           0       0       0        0        0       0         0        0
+mixes_in      0        0         0         0          0          0           0       0       0        0        0       0         0        0
+part_of       3        0         0         0          0          3           0       0       0        0        0       0         0        0
+---------------------------------------------------------------------------------------------
+TOTAL         124399   73341     4785      23906      18684      191         20412   1796    0        4753     0       0         0        0
+type          metadata KEYS on the edge                           resolved  amb      unres    extClaim  binding  cause
+--------------------------------------------------------------------------------------------------------------------------
+--------------------------------------------------------------------------------------------------------------------------
+type          edges    resolved  amb(decl)  unresolved  extFAIL
+-----------------------------------------------------------------
+calls         22965    10055     2688       36          0
+uses          38886    5804      27983      3           0
+contains      19233    19233     0          0           0
+imports       13202    8112      445        0           0
+references    7984     6587      1178       6           0
+exports       7458     5455      1804       71          0
+extends       24       5         4          5           0
+implements    4340     686       765        0           0
+overrides     414      278       136        0           0
+instantiates  9880     3465      3384       67          0
+decorates     10       5         5          0           0
+renders       0        0         0          0           0
+mixes_in      0        0         0          0           0
+part_of       3        0         0          3           0
+-----------------------------------------------------------------
+TOTAL         124399   59685     38392      191         0
+VERDICT: FAIL — CLAUSE 1 (every edge resolves, or carries a claim the project verifies) FAILS — 24097 ambiguous/unresolved + 0 refuted claim(s) + 1796 claim(s) no check can reach (ext? 1796, bind?

@@ -382,6 +382,48 @@
         "verified": "2026-09-29 census over 208 .hs files: mdo=3, declared by no bucket.",
         "status": "RULED",
         "closure": "`mdo` is recursive-do SYNTAX on the same statements the lane already walks; the body edges are attributed to the enclosing callable and no symbol is warranted."
+      },
+      {
+        "id": "HS-G11",
+        "title": "Type-level `uses` from every type-bearing declaration",
+        "status": "FIXED 2026-11-29",
+        "detail": "A signature's types, a record field's type, a GADT constructor's signature, an instance head's other type arguments and a deriving clause's class ARGUMENT are type dependencies. Before this pass `uses` was emitted from five sites only (synonyms, families, family instances, deriving-via): 882 rows for 2,151 files while a 300-file draw carries 3,602 signature nodes with 3,678 type-name leaves and 702 field leaves. Now emitted with a type-VARIABLE filter (lower-case names are not declarations) and the target's own line; the signature's type is the LAST child so the `context` shape (`x :: Monad m => …`) is covered.",
+        "evidence": "cabal+hledger whole population: `uses` 882 -> 38,907 (resolved 13,505, extOK 6,307); fixture haskell/type-uses; mutants drop-signature-type-uses, drop-field-type-uses, drop-gadt-signature-uses, drop-instance-head-uses, drop-deriving-argument-uses"
+      },
+      {
+        "id": "HS-G12",
+        "title": "Record construction, field references and selector application",
+        "status": "FIXED 2026-11-29",
+        "detail": "`record` and `field_update` were mentioned nowhere in the analyzer: record construction published no `instantiates`, the field names in a construction/update published nothing, and a record field could never be a call target even though Property symbols exist. A field is a selector FUNCTION in Haskell, so the field name now joins the callable set, `P { … }` instantiates, each `field_update` publishes a `references` row to the selector, and a bare selector application is a `calls` edge.",
+        "evidence": "2,704 field_update sites per 400 cabal files; `references` 13 -> 7,985 (resolved 6,985); fixtures haskell/type-uses; mutants drop-record-construction, drop-record-field-references"
+      },
+      {
+        "id": "HS-G13",
+        "title": "Operator sections and view patterns",
+        "status": "FIXED 2026-11-29",
+        "detail": "`(`elem` xs)` and `(1 `elem`)` apply the operator; `view (f -> x)` applies f. 157 right + 95 left sections and 25 view patterns per 400 cabal files, none read. Both are `calls` edges when the applied name is declared in the file (the lane's standing rule for imported/Prelude names).",
+        "evidence": "fixture haskell/type-uses (section + view pattern pins); mutants drop-operator-section-call, drop-view-pattern-call"
+      },
+      {
+        "id": "HS-G14",
+        "title": "`foreign export` — the outgoing cross-language edge",
+        "status": "FIXED 2026-11-29",
+        "detail": "`foreign export` was matched by nothing (11 sites in cabal). It publishes the module's `exports` row for a function the header does not list, and the `references` bridge to the C entity when one is spelled.",
+        "evidence": "fixture haskell/foreign-export; mutant drop-foreign-export"
+      },
+      {
+        "id": "HS-G15",
+        "title": "`imports` ext? after the module-namespace claim",
+        "status": "CLOSED 2026-11-29 (RULED: cannot be fixed in-lane)",
+        "detail": "Every import carries the lane's `module-namespace` claim, and the arbiter fails closed when the project carries the module: 467 `imports` rows read `ext?`. Narrowing the claim to single-token modules so the arbiter's own `importPath` claim decides was IMPLEMENTED AND REVERTED: `imports` unresolved went 0 -> 737 while ext? did not fall, because `importPath` is NULLED when the module's owner is a declared name (`Test.Hspec` in a repo declaring `Test`). The lane claim exists for exactly that case.",
+        "evidence": "gate runs 2026-11-29: imports unresolved 0 -> 737 on the reverted experiment; 467 ext? unchanged"
+      },
+      {
+        "id": "HS-G16",
+        "title": "`type_role`, `fundep`, `prefix_tuple`, `kind_signature`",
+        "status": "RULED 2026-11-29 (not applicable)",
+        "detail": "The census counts them and the counts are the reason they are ruled: type_role 3 / role_annotation 1, fundep 5 / fundeps 3, prefix_tuple 17, standalone kind signatures 0 in a 300-file draw. None names a declaration another declaration depends on (a role constrains variance, a fundep relates type VARIABLES, `(,)` is the tuple constructor used as a value), so no product relationship is lost by not emitting one.",
+        "evidence": "`/tmp/hs2/nodetypes.mts` census over 400 cabal files"
       }
     ]
   },
@@ -490,6 +532,30 @@
         "question": "Are the VERIFY_HS9 operator shapes (calls and constructor instantiates) derivable by the truth, or were they charged as fabrication?",
         "resolution": "They were. `deriveHaskellEdges` handled backtick infix, the apply operator and apply heads, but not a symbolic operator application (`a <<>> b`), a parenthesised constructor application (`(:*:) <$> ...`), a constructor operator in infix position, or an operator declared by a top-level signature. All four derivations added; definition heads (`s ^. l = ...`) and bare value-position references excluded. MEASURED on the cabal 40-file draw: calls truth 685 -> 705, instantiates truth 322 -> 374, unexplained 41 + 67 -> 0 + 0.",
         "evidence": "script/m14/differential.ts (haskell operator derivations); validation/m14/fixtures/haskell/operator-application"
+      },
+      {
+        "id": "HS-TYPE-USES",
+        "decision": "Type dependencies are published from every declaration that names a type (signature, record field, GADT constructor, instance head, deriving argument), with a case filter: an upper-case or qualified name is a type constructor, a lower-case one is a type VARIABLE and is not a declaration.",
+        "reason": "Measured: 882 uses for 2,151 files against 3,602 signatures with 3,678 type leaves in 300 files. The filter is the language's own distinction, not a heuristic.",
+        "measured": "uses 882 -> 38,907; 0 MISSING / 0 unexplained on the 60-file differential draw of both corpora"
+      },
+      {
+        "id": "HS-RECORD-SELECTORS",
+        "decision": "A record field is registered as a callable and its name is the target of a selector application, a construction's field names and an update's field names.",
+        "reason": "In Haskell a field is a function `a :: P -> Int`. Property symbols existed and were unreachable; 2,704 field updates per 400 files published nothing.",
+        "measured": "references 13 -> 7,985; 0 MISSING / 0 unexplained on both corpora"
+      },
+      {
+        "id": "HS-ORACLE-PARITY",
+        "decision": "Every new emission class is derived independently in `haskell-truth.ts` / `deriveHaskellEdges` before the differential is trusted, including the local-binding identity (`<callable>\\u0000<binding>`) and the applied-head spelling of an instance target.",
+        "reason": "The differential compares two readings; a class only one side derives reads as fabrication. Wiring the new uses classes exposed six oracle defects (context signatures, bare-name types, qualified instance heads, applied-head spelling, field declarations inside data, local identities) that are listed in the docs.",
+        "measured": "60-file draw: cabal 3,593/3,593 truth covered, 0 MISSING / 0 unexplained; hledger 8,657/8,657, 0 / 0"
+      },
+      {
+        "id": "HS-TAIL-SHAPES",
+        "decision": "Three shapes found only by a whole-corpus scan are fixed rather than declared: a `newtype instance`'s record fields are published as selectors with their type edges; a visible TYPE application `@(T a b)` is type territory and hosts no calls; an instance's class is the first `name` AFTER its context.",
+        "reason": "Each was measured, not assumed: the data-instance field row read MISSING against the generic oracle (cabal Rule.hs); `calls get -> ruleCmd` applied a TYPE VARIABLE because an `apply` sits inside `@(…)` (Rule.hs:1060); and `instance HasAmounts b => HasAmounts (PeriodicReport a b)` named the instance after the CONSTRAINT's class (hledger ReportTypes.hs).",
+        "measured": "cabal 400-file and hledger 200-file scans read 0 unexplained after the fixes; the only residual is a tuple-headed instance's method containment in hledger, stated as a boundary."
       }
     ]
   }
