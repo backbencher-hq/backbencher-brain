@@ -3933,6 +3933,16 @@ export const MUTANTS: Mutant[] = [
   // pass. They are written against the FIXTURES that pin the rule, and each is red in BOTH
   // directions where the fixture states both (an operator is not a call AND its arguments still are).
   {
+    id: "clojure/core-exclusion-ignored",
+    language: "clojure",
+    defectClass: "relationship-loss",
+    description: "CLJ-D89 regression (fixture core-exclusion): an EXCLUDED core name is silenced again, losing every call to a name the namespace took out of clojure.core (93 exclude sites measured) — the loss direction, which no count of extra rows can see",
+    transform: r => ({
+      ...r,
+      relationships: (r.relationships ?? []).filter((x: any) => !(x.type === "calls" && x.target === "replace")),
+    }),
+  },
+  {
     id: "clojure/import-vars-names-dropped",
     language: "clojure",
     defectClass: "symbol-loss",
@@ -7508,6 +7518,13 @@ export const MUTANTS: Mutant[] = [
     defectClass: "relationship-loss",
     description: "M49.S1 regression: handleInstantiation reverts to dropping qualified constructor targets (TrieMapLike.MangledHashing) — companion-qualified constructions vanish from the graph",
     transform: r => ({ ...r, relationships: (r.relationships ?? []).filter(x => !(x.type === "instantiates" && x.target.includes("."))) }),
+  },
+  {
+    id: "scala/decorates-emitter-drop",
+    language: "scala",
+    defectClass: "missing-emitter",
+    description: "SDJ-20 (2026-11-29) regression: the `decorates` emitter is removed, returning the lane to the pre-fix state where the instrument read `decorates: 0 edges` for a construct the analyzer already read on 359 declarations in cats-effect alone. The payload (symbol.decorators / metadata.annotations) is untouched, so this mutant proves the EDGE is what the fixture pins — not the payload. Caught by scala/decorates, whose expectRelationships include five measured rows and whose forbids pin the DOTTED spelling, a declaration with no annotation, and the MODIFIERS that must never become decorates.",
+    transform: r => ({ ...r, relationships: (r.relationships ?? []).filter((x: any) => x.type !== "decorates") }),
   },
   {
     id: "scala/star-placeholder-revert",

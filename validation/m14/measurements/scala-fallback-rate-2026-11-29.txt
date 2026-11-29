@@ -1,0 +1,23 @@
+SCALA — FALLBACK / DEGRADED-PATH RATE  (pool-worker.ts three paths)
+  repo         : /home/ishaq2321/bb_tests/repositories/cats-effect
+  files walked : 462 of 462 on disk (ALL)
+
+  AST path (analyzer really ran)        :   462  100.00%
+  empty result, >5MB (ZERO symbols)     :     0  0.00%
+  structural, >1MB (256KB prefix only)  :     0  0.00%
+  engine THREW -> regex fallback        :     0  0.00%
+  ---------------------------------------------------------------
+  DEGRADED TOTAL                        :     0  0.00%
+
+  parsed cleanly but published 0 symbols : 3
+  files with ERROR nodes                 : 0  (0 error nodes total)
+
+  largest files (the population that would cross the 1 MB / 5 MB limits first):
+         81 KB  core/shared/src/main/scala/cats/effect/IO.scala
+         68 KB  tests/shared/src/test/scala/cats/effect/IOSuite.scala
+         56 KB  kernel/shared/src/main/scala/cats/effect/kernel/Resource.scala
+         56 KB  build.sbt
+         52 KB  core/shared/src/main/scala/cats/effect/IOFiber.scala
+
+  => NO file took a degraded path. This population is 100% analyzer output, so the
+     lanes' numbers measured here are uncontaminated.

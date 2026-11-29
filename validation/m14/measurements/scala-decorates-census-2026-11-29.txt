@@ -1,0 +1,29 @@
+declarations: 10585 · carrying >=1 annotation: 359
+=> a decorates emitter would publish 359 edges on this repo
+
+by declaration kind:
+    222  method
+     38  variable
+     38  function
+     31  class
+     15  constant
+     10  module
+      3  interface
+      2  property
+
+top decorator names:
+     83  Benchmark
+     56  tailrec
+     51  deprecated
+     42  static
+     39  inline
+     26  Param
+     25  State
+     25  BenchmarkMode
+     25  OutputTimeUnit
+     11  volatile
+      9  extern
+      6  nowarn212
+      3  nowarn
+      3  volatileNative
+      3  implicitNotFound

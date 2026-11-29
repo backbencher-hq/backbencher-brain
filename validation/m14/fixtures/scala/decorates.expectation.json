@@ -1,0 +1,26 @@
+{
+  "fixtureId": "scala/decorates",
+  "language": "scala",
+  "authoredBeforeAnalyzerRun": false,
+  "authoredNote": "Written FROM the post-fix run (script/m14/tmp/scala-decorates-fixture-dump.ts), so every target and line is measured.",
+  "rationale": "SDJ-20 (2026-11-29) — `decorates` was a MISSING EMITTER, not a real absence, and the brief's rule is that proving which is the finding. Three measurements settle it: the grammar HAS the `annotation` node type (validation/m14/measurements/scala-grammar-inventory.json, 189 named of 455 node types); the analyzer ALREADY reads annotations into symbol.decorators and metadata.annotations since M14, so the PAYLOAD carried the data while no EDGE did; and the construct is common rather than exotic — 359 declarations carry at least one annotation on cats-effect alone (@Benchmark 83, @tailrec 56, @deprecated 51, @static 42, @inline 39, @Param 26; validation/m14/measurements/scala-decorates-census-2026-11-29.txt). Publishing 0 edges for a construct read on 359 declarations in one repo is exactly the shape the brief calls out. THE DIRECTION IS THE FLEET'S, not invented here: types.ts states it (corrected 2026-10-21 against three agreeing sources) as source = the DECORATED declaration, target = the DECORATOR name, and python (real-python-analyzer.ts:6991) and javascript (:2953) both emit that way. THE TARGET IS THE SHORT NAME because annotationShortName already normalises the decorators payload that way and the two channels must not disagree about one annotation; a dotted target would also name something the file rarely imports. Confidence is 1.0 for the same reason mixin rows are: an annotation is a GRAMMAR FIELD, so 'this declaration carries this annotation' is a token fact rather than an inference.",
+  "expectSymbols": [
+    { "name": "OldThing", "kind": "class" },
+    { "name": "loop", "kind": "method" },
+    { "name": "fast", "kind": "method" },
+    { "name": "flag", "kind": "variable" },
+    { "name": "QualifiedAnnotated", "kind": "class" }
+  ],
+  "expectRelationships": [
+    { "type": "decorates", "from": "OldThing", "target": "deprecated", "line_number": 22, "comment": "the decorators payload and the edge agree: OldThing=[deprecated]" },
+    { "type": "decorates", "from": "loop", "target": "tailrec", "line_number": 24 },
+    { "type": "decorates", "from": "fast", "target": "inline", "line_number": 26 },
+    { "type": "decorates", "from": "flag", "target": "volatile", "line_number": 28, "comment": "an annotation on a `var`, not only on defs/classes" },
+    { "type": "decorates", "from": "QualifiedAnnotated", "target": "Qualified", "line_number": 34, "comment": "`@org.example.Qualified(\"x\")` -> the SHORT name, matching the decorators payload exactly" }
+  ],
+  "forbidRelationships": [
+    { "type": "decorates", "target": "org.example.Qualified", "comment": "the DOTTED spelling would make the edge and the decorators payload disagree about one annotation, and would name something this file never imports" },
+    { "type": "decorates", "from": "plain", "comment": "a declaration with no annotation publishes none — an empty decorators list must not become an edge" },
+    { "type": "decorates", "target": "final", "comment": "`final`/`private`/`override` are MODIFIERS, not annotations; publishing them as decorates would inflate the type with things the fleet vocabulary does not mean by it" }
+  ]
+}

@@ -1497,6 +1497,8 @@ export class RealScalaAnalyzer implements ASTEngine.LanguageAnalyzer {
     // oracle never checked it.
     this.collectDeclaredTypeRefs(rootNode, relationships, symbols)
     this.collectExpressionUses(rootNode, relationships)
+    // SDJ-20 (2026-11-29): `decorates` was a MISSING EMITTER, not an absence — see the method.
+    this.collectDecorates(relationships, symbols)
 
     this.classifyEvidenceTier(relationships)
     // AFTER the tier pass, so nothing downstream can be re-keyed by a marker it never saw — the same
@@ -3176,6 +3178,78 @@ export class RealScalaAnalyzer implements ASTEngine.LanguageAnalyzer {
       certified++
     }
     return certified
+  }
+
+  /**
+   * SDJ-20 (2026-11-29): `decorates` — A MISSING EMITTER, NOT AN ABSENCE.
+   *
+   * ## The question the brief asks, and the answer for scala
+   *
+   * The instrument read `decorates: 0 edges`. The brief says a `0` is either a real absence (the
+   * language has no such concept) or a MISSING EMITTER, and proving which is the finding. For scala it
+   * is the second, and every part of the evidence is a measurement:
+   *
+   *   * The grammar HAS the node: `annotation` is a named node type of the pinned build
+   *     (`validation/m14/measurements/scala-grammar-inventory.json`).
+   *   * The analyzer ALREADY READS them: `collectAnnotations` puts them on `symbol.decorators` and
+   *     `metadata.annotations`, and has since M14 — the payload carried the data while no edge did.
+   *   * The construct is COMMON, not exotic: on cats-effect (462 files) **359 declarations carry at
+   *     least one annotation** — `@Benchmark` 83, `@tailrec` 56, `@deprecated` 51, `@static` 42,
+   *     `@inline` 39, `@Param` 26 (`validation/m14/measurements/scala-decorates-census-2026-11-29.txt`).
+   *
+   * So scala publishes 0 `decorates` edges for a construct it reads on 359 declarations in ONE repo.
+   * That is exactly the shape the brief calls out.
+   *
+   * ## The direction is the FLEET's, not invented here
+   *
+   * `types.ts` states it, corrected 2026-10-21 against three agreeing sources: **source = the DECORATED
+   * declaration, target = the DECORATOR's name**. Python (`real-python-analyzer.ts:6991`) and
+   * javascript (`:2953`) emit both ways; this follows them.
+   *
+   * ## The target is the SHORT name, and that is a decision with a reason
+   *
+   * `@tailrec` -> `tailrec`, `@org.example.Benchmark` -> `Benchmark`. The analyzer's
+   * `annotationShortName` already normalises this for the `decorators` payload, and the edge uses the
+   * SAME spelling so the two channels cannot disagree about one annotation. A fully-qualified target
+   * would also be unresolved in practice: an annotation's import is usually absent (`@tailrec` comes
+   * from `scala.annotation`, imported only sometimes), so the dotted spelling would name something the
+   * file never imports.
+   *
+   * ## What is deliberately NOT emitted
+   *
+   * No edge for a declaration whose `decorators` is empty, and none for the compiler's own
+   * non-annotation modifiers (`private`, `final`, `override`) — those are `modifiers` and publishing
+   * them as `decorates` would inflate the type with things the fleet vocabulary does not mean by it.
+   */
+  private collectDecorates(
+    relationships: ASTEngine.UniversalRelationship[],
+    symbols: ASTEngine.UniversalSymbol[],
+  ): void {
+    for (const s of symbols) {
+      const dec = (s as { decorators?: string[] }).decorators
+      if (!dec || dec.length === 0) continue
+      const source = s.name
+      if (!source) continue
+      const seen = new Set<string>()
+      for (const d of dec) {
+        const target = String(d ?? "").trim()
+        if (!target || seen.has(target)) continue
+        seen.add(target)
+        relationships.push({
+          type: ASTEngine.RelationshipType.Decorates,
+          source: String(source),
+          target,
+          confidence: 1.0,
+          line_number: s.range?.startLine,
+          metadata: {
+            // Structural confidence, same reasoning as `mixes_in`: an annotation is a GRAMMAR FIELD,
+            // so "this declaration carries this annotation" is a token fact, not an inference.
+            scalaSpecific: true,
+            isDecorator: true,
+          },
+        } as ASTEngine.UniversalRelationship)
+      }
+    }
   }
 
   private classifyEvidenceTier(relationships: ASTEngine.UniversalRelationship[]): void {
