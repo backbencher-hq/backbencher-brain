@@ -186,10 +186,26 @@ for (const r of rows) {
     refusal = `*** THE TYPES BLOCK REFUSES THIS MEASUREMENT — ${r.type}: edges ${edges} != resolved ${resolved} + external ${external} + ambiguous ${ambiguous} + otherUnresolved ${otherUnresolved} (unclassed ${unclassed}) — THE NUMBERS BELOW ARE NOT A POPULATION ***`
   }
   unclassedTotal += unclassed
+  // ═══ THE ACCOUNTING VIEW — the column a reader sums must not under-report a type by 95% ═══
+  //
+  // ★ MEASURED DEFECT this fixes: `imports` read `edges 81,040 / resolved 0` while its CERTIFIED
+  // EXTERNAL count was 77,674. A reader summing `resolved` over `types` therefore reported the
+  // imports channel as 0% answered when 95.9% of it is answered and 3,366 rows are the real residual.
+  // The five-column coarsening is correct and stays (`resolved` means RESOLVED TO A PROJECT
+  // DECLARATION; an external certification is NOT a resolution and must never be folded into it —
+  // that is the fabrication the campaign refuses). What was missing is the SUM, so the artifact now
+  // states it: `answered = resolved + external`, with the exact meaning of every term beside it.
+  //
+  // WHY THIS IS NOT A CLAIM ABOUT HEALTH. `answered` includes self-picks (`overrides` 5,863 are
+  // 100% self-bound by mechanism) and verified-external citations. It is a COUNTING aid — how much
+  // of this type is not residual — and the note below says so in the artifact itself, so no reader
+  // can mistake it for correctness.
+  const answered = resolved + external
   types[r.type] = {
     edges,
     resolved,
     external,
+    answered,
     ambiguous,
     otherUnresolved,
     unclassed,
@@ -422,6 +438,34 @@ const decl = {
     // ⇒ SO THE 5,863 RESOLVED ROWS ARE ≈ 5,863 SELF-PICKS AND ≈ 0 ANCESTOR-VERIFIED. Any reader
     // summing `resolved` as correctness over-counts this lane by ~1.1% of its edges. The fix is an
     // INDEX-side change (dot the target or carry the owner) and it is out of scope by Lead ruling.
+    // ═══ WHAT EACH COLUMN IN `types` MEANS — stated in the ARTIFACT, not only in a page ═══
+    //
+    // A reader who sums `resolved` and calls it coverage is wrong in two different directions, and
+    // both are recorded here because the numbers are large enough to mislead an honest reader.
+    columnMeanings: {
+      edges: "the type's whole edge count (the same number the arm's TABLE 1 reports)",
+      resolved: "the target bound to a declaration in the file's OWN PROJECT — production's scope",
+      external: "the edge carries an external claim the PROJECT CONFIRMS (extOK). NOT a resolution: nothing in the project was found, and folding it into `resolved` is the fabrication this campaign refuses",
+      answered: "resolved + external — the COUNTING of rows that are not residual. NOT a correctness measure: it includes self-picks and verified citations",
+      ambiguous: "the target names MORE THAN ONE declaration (amb(decl))",
+      otherUnresolved: "the target names no declaration the project scope can bind",
+      unclassed: "edges − (resolved + external + ambiguous + otherUnresolved), and it MUST be 0 or this block refuses the measurement",
+    },
+    // ═══ TWO TYPES WHOSE `resolved` COLUMN MISLEADS WITHOUT THIS NOTE ═══
+    twoAccountingTraps: {
+      imports: {
+        edges: 81040,
+        resolved: 0,
+        external: 77674,
+        residual: 3366,
+        note: "`imports` resolved is 0 BY CONSTRUCTION, not by failure: the edge's target is a dotted MODULE PATH and the row is sourced at the package / (script) sentinel precisely so `source_symbol_id` stays NULL and parallel-indexer writes `source_external`. 95.9% of this type is certified external and 3,366 rows are the real residual. Reading its 0% as a lane failure is the accounting defect this block exists to prevent.",
+      },
+      overrides: {
+        edges: 5863,
+        resolved: 5863,
+        note: "every one of the 5,863 resolved rows is a SELF-PICK — see meta.overridesSelfResolution for the measured pair. The column is accurate about what the gate bound; it is not evidence of correctness, and no lane may cite it as such.",
+      },
+    },
     overridesSelfResolution: {
       resolvedRowsInThisArm: types["overrides"]?.resolved ?? 0,
       selfBoundRatio: 1.0,
