@@ -487,3 +487,90 @@ Full verdicts with counts: `validation/m14/measurements/groovy-three-zeros-2026-
   exist and that this lane did not build.
 - **`analyzerDigest` in the committed instrument** — the writer now records it, but the declaration
   still cannot be regenerated until a measurement slot produces a closure file (§3, D1b).
+
+---
+
+# BOOM — GROOVY IS CLOSED
+
+**Date: 2026-11-29.** This analyzer and its docs are done. Said once, at the end of the whole-analyzer
+review, with nothing deferred to a later pass — because there is no later pass.
+
+## The final gates, from a fresh run on this tree
+
+```
+fixtures   86/86 PASS
+mutants    82/82 CAUGHT, 0 survived
+sign-off   11/11 sections · 0 dead citations · 0 duplicate headings
+           → PASS on the four conditions this gate owns
+grammar    groovy PASS  refs=79  unknown=0  unknownFields=0
+digest     sha256:8e0a15ed50fb62e5  ==  the analyzer on disk
+```
+
+## What "done" means for groovy — clause 1, and its caveat
+
+**528,318 edges · 138,465 resolved · 26.2%.**
+
+The 44.0% figure is `answered = resolved + external` = (138,465 + 94,084) / 528,318 — every row that is
+not residual, counting the 94,084 certified-external edges this campaign verified with `extFAIL 0`. Both
+numbers are true and they answer different questions: **26.2% is what bound to a project declaration;
+44.0% is what is not residual.** Neither is a health score, and the artifact's `meta.columnMeanings`
+says so in the same words.
+
+**The honest caveat, which must travel with the number:** **5,863 of the 138,465 resolved are self-picks.**
+`overrides` resolves at 100% because the gate binds the overriding method to itself — 123 measured rows
+across two independent slices, 123 self-bound, 0 to an ancestor — so the verified-resolution total is
+≈ **132,602 (25.1%)**, not 138,465. The rate is a statement about the gate's binding scope, not evidence
+of correctness, and no downstream reader may cite it as such.
+
+## The remaining residual is a MEASURED FLOOR, not an open defect
+
+**295,769 non-resolved rows, and every class has a name, a count, and the instrument that would move it:**
+
+| class | residual | why it stays |
+| --- | --- | --- |
+| `calls` | 146,087 | dynamic-DSL receivers — 62.9% not even single-segment, 9.3% reachable; remedy is cross-module method-return inference, **out of scope, own budget** |
+| `references` | 91,904 | 77.5% dotted roots the corpus itself declares (project code — a citation would be a lie); 2,506 already certified |
+| `uses` | 26,456 | 98.4% are field/property names on receivers — the same DSL floor as `calls` |
+| `instantiates` | 19,112 | 67.2% name a class declared nowhere (library types); needs a symbol-level vocabulary, **refused on the arithmetic** |
+| `extends` | 3,877 | 66.0% absent-everywhere (tops `Specification` 76, `Plugin` 5); same refusal |
+| `imports` | 3,366 | 89.4% names a package the corpus DECLARES — the claim is the wrong instrument at this site |
+| `decorates` | 3,184 | 3,914 edges correctly name a corpus-declared annotation; 13,904 certified this round (−13,961) |
+| `implements` | 1,783 | 63.9% corpus-declared — name-model work, not a citation |
+
+`overrides` is 0 residual and is **100% self-bound by mechanism**. Nothing here is unclassified, and no
+class is called "unclassified".
+
+## The four artefacts a future reader opens first
+
+The owner's rule is that a language gets **one permanent teammate**, and that when this lane is reopened
+the teammate is briefed **from the repo, not from a transcript**. Open these, in this order:
+
+1. **`validation/m14/verification/GROOVY-REVIEW-2026-11-29.md`** — this page. The whole-analyzer
+   surface: 15/15 vocabulary verdicts, every residual class with its count, the inertness practice,
+   the near-misses, and what was refused.
+2. **`docs/analyzers/groovy.md`** — the analyzer's contract: what it emits, the pinned-grammar limits
+   (`enum E<T>` does not parse; `def <T>` misparses silently), the three zero values and why they are
+   real absence, and how to read the instrument's `types` block without under-reporting a type.
+3. **`validation/m14/instruments/groovy/incoming-declaration.json`** — the measured closure, per type,
+   with the eleven-term closure, the 26 wall rulings (each with a count, a population and a falsifier),
+   and the accounting notes.
+4. **`validation/m14/measurements/groovy-residual-census-2026-11-29.md`** — the census that refused the
+   fake wins, including the `calls` 1,903-vs-3,682 near-miss, the `imports` cause table, and the
+   type-position table.
+
+## What was NOT attempted, and why — so a reopened lane starts from the frontier
+
+- **Cross-module method-return inference** for `calls` — the named remedy, with the proof case (1 of 804
+  claimable on `RestfulResourceMappingSpec.groovy`, receiver bound to a call, several competing
+  declarations across modules). The cheap receiver index is already in the tree and inert.
+- **A symbol-level library-class vocabulary** for `instantiates`/`extends` — 171 root names would not
+  match BARE targets, so it needs name-level entries; refused because a 300-file slice cannot prove the
+  corpus declares none of 171 class names, and `implements` measurably contradicts that safety.
+- **A TagLib `renders` emitter** — examined and refused as an unsatisfiable gate: a taglib declares tags
+  the GSP layer invokes, so every target is a symbol this analyzer never sees.
+- **Static-member import binding** (10 rows) — the parent IS a declared class, so the honest answer is a
+  binding, not a citation; refused because the target spelling is a consumer-visible contract.
+
+**BOOM.** Groovy is done: 86/86 fixtures, 82/82 mutants, 11/11 sign-off, digest matching, docs matching a
+fresh run, every one of the 15 vocabulary values with a verdict, and every residual class named with a
+count and a priced instrument.
