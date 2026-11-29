@@ -367,3 +367,39 @@ It took three corrections, and each one was the instrument being right:
    each value here); the near-misses are evidence FOR the ruling and live in the notes;
 3. **the value's name in the `question` field instead of the `resolution`** → two written rulings
    read as "no written ruling was found", because `rulingFor()` matches the body text.
+
+---
+
+## Round 3 — a defect no fixture could see, found by a property audit
+
+### F14 — 13% of edge sources were not names at all
+
+A property audit over a 45-file draw (3,144 relationship rows) found **419 rows (13%) whose endpoint
+carried quotes, spaces and parentheses**: every macro-declared body's symbol was named after the WHOLE
+INVOCATION — `TEST_CASE("sectioned body")`, `TEST(my_case, keeps_its_locals)` — because the lane's #919
+rule published "the heading text itself". A name is a graph key, so every edge inside such a body and
+every `contains` row from it named something no consumer can address.
+
+**Why no fixture saw it:** each fixture pins a handful of symbols, and three of them pinned the
+invocation text as the expected CONTRACT (`macro-declared-body-919`, `m60-annotation-macro`,
+`macro-heading-owner-range`). A fixture that pins a bad name certifies the defect.
+
+**The rule, and it is source-derived rather than invented:**
+
+| heading shape | name | evidence kept |
+| --- | --- | --- |
+| `TEST(my_case, keeps_its_locals)` — first argument is an identifier (`type_identifier` in the parse) | `my_case` | `metadata.headingText` = the written invocation |
+| `TEST_CASE("sectioned body")` — first argument is a string literal | `sectioned_body` | same |
+| anything else | the macro's own name | same |
+
+**Measured after:** the same draw reads **0** violations (the remaining 6 rows were `operator new` /
+`operator delete`, the language's own function names, and the audit carves them out).
+
+**Gated:** `script/m14/cpp-name-shape-audit.ts` — every published symbol name and relationship endpoint
+must be identifier-shaped, with three measured carve-outs (operator spellings; `imports` targets are
+written paths by contract; `references` may be namespace-qualified and `part_of` names a file). It has
+`--prove-red` (verified: exit 3 with the control row) and prints its stride, its file count and its row
+count, because a sample must say what it sampled.
+
+Fixtures **64/64** after three expectation files were corrected to the new names, with `meta.headingText`
+pinning the written form the name is derived from.
