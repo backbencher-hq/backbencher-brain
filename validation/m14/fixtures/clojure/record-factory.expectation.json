@@ -1,0 +1,20 @@
+{
+  "issue": "CLJ-D72",
+  "note": "CLJ-D72 (2026-11-29): `(map->Rec …)` is a CONSTRUCTOR, not a call. A `defrecord` compiles `->Rec` / `map->Rec` into the record's namespace; `->Rec` was already `instantiates`, while `map->Rec` took the generic-call branch and published `calls -> map->Rec` — a target no file declares (44 sites on the 3-repo arm, the largest class of record-constructor miss). The identity is the RECORD's, so this file's factory names `Rec` and the metadata records which spelling produced it. Two-direction: both factories are `instantiates`, and NEITHER may appear as a `calls` target (that negative half is what makes the mutation battery's `clojure/record-factory-as-call` red-able). A foreign record's factory (`other.ns/map->Other`) stays a CALL: the analyzer cannot verify that another namespace's cluster exists, and emitting `instantiates other.ns/Other` for the ~20 such sites in the corpus would add 15 unresolved edges to buy 2 (measured by grep over the 3-repo population: the resolvable ones are clojure's own `clojure.core/->Eduction` and friends) — the same trade CLJ-D80 measured and lost. `my-map->Rec` is an ordinary function whose NAME merely contains the factory prefix and must stay a call.",
+  "expectSymbols": [
+    { "name": "Rec", "kind": "class", "qualifiedName": "clj.fixture.record-factory/Rec" }
+  ],
+  "expectRelationships": [
+    { "type": "instantiates", "from": "build-map", "target": "Rec", "line_number": 20 },
+    { "type": "instantiates", "from": "build-positional", "target": "Rec", "line_number": 22 },
+    { "type": "calls", "from": "not-a-factory", "target": "my-map->Rec", "line_number": 30 },
+    { "type": "calls", "from": "build-foreign", "target": "other.ns/map->Other", "line_number": 26 }
+  ],
+  "forbidRelationships": [
+    { "type": "calls", "target": "map->Rec" },
+    { "type": "calls", "target": "->Rec" },
+    { "type": "calls", "target": "Rec" },
+    { "type": "instantiates", "target": "map->Rec" },
+    { "type": "instantiates", "target": "other.ns/Other" }
+  ]
+}

@@ -1,6 +1,6 @@
 {
   "issue": "A4",
-  "note": "A4 (task-35 Part B): `(declare …)` is a forward declaration, not a definition (CLJ-D23), so it has NO contains edge (and no export). Before this fix contains published the declared name (25 rows whole population). Two-direction: a declared-then-DEFINED var keeps its containment from the defining form (fwd, defined at line 8), and the unfulfilled declare (*x*) publishes nothing.",
+  "note": "A4 (task-35 Part B): `(declare \u2026)` is a forward declaration, not a definition (CLJ-D23), so it has NO contains edge (and no export). Before this fix contains published the declared name (25 rows whole population). Two-direction: a declared-then-DEFINED var keeps its containment from the defining form (fwd, defined at line 8), and the unfulfilled declare (*x*) publishes nothing. 2026-11-29: `expectSymbols` pins the UNFULFILLED forward declaration's own SYMBOL (`*x*`, variable, `isForwardDeclaration`). The relationships above cannot see it \u2014 a dropped symbol changes no edge in this file, because `fwd` is defined later \u2014 which is exactly how the mutation battery's `clojure/declare-var-dropped` mutant SURVIVED (0 -> 0 failures) until this row existed. A symbol-loss defect needs a symbol assertion.",
   "expectRelationships": [
     {
       "type": "contains",
@@ -17,7 +17,7 @@
     {
       "type": "exports",
       "from": "fixture.declare-containing",
-      "target": "fwd",
+      "target": "fixture.declare-containing/fwd",
       "line_number": 8
     }
   ],
@@ -29,6 +29,17 @@
     {
       "type": "exports",
       "target": "*x*"
+    },
+    {
+      "type": "exports",
+      "target": "fixture.declare-containing/*x*"
+    }
+  ],
+  "expectSymbols": [
+    {
+      "name": "*x*",
+      "kind": "variable",
+      "meta.isForwardDeclaration": true
     }
   ]
 }

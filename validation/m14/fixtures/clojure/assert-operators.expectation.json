@@ -1,0 +1,18 @@
+{
+  "issue": "CLJ-D76",
+  "note": "CLJ-D76 (2026-11-29): the `is` OPERATORS are not calls, and their ARGUMENTS are. `(is (thrown? Exception (boom)))` is clojure.test's assertion form: `thrown?`, `thrown-with-msg?`, `thrown-with-cause-msg?` and clj-kondo's own `fails-with-cause?` are dispatched by `assert-expr` multimethods, never vars the program calls. The analyzer published `calls -> thrown?` (315 rows on the 3-repo arm, the third-largest residual calls class). The suppression is per HEAD, not per subtree — the first implementation `continue`d and dropped the whole form, losing the real `(boom)` call the assertion exists to provoke (measured on this fixture: 4 lost calls), so BOTH halves are pinned here: each operator spelling has NO call edge, and each form's `boom` call is still published. `is` itself IS a var (referred above) and stays a call.",
+  "expectRelationships": [
+    { "type": "calls", "from": "thrown-operators", "target": "boom", "line_number": 24 },
+    { "type": "calls", "from": "thrown-operators", "target": "boom", "line_number": 25 },
+    { "type": "calls", "from": "thrown-operators", "target": "boom", "line_number": 26 },
+    { "type": "calls", "from": "thrown-operators", "target": "boom", "line_number": 27 },
+    { "type": "calls", "from": "thrown-operators", "target": "clojure.test/is", "line_number": 24 }
+  ],
+  "forbidRelationships": [
+    { "type": "calls", "target": "thrown?" },
+    { "type": "calls", "target": "thrown-with-msg?" },
+    { "type": "calls", "target": "thrown-with-cause-msg?" },
+    { "type": "calls", "target": "fails-with-cause?" },
+    { "type": "uses", "target": "thrown?" }
+  ]
+}

@@ -18,27 +18,36 @@
     { "name": "WithMembers", "kind": "class" }
   ],
   "expectRelationships": [
-    { "type": "exports", "from": "clj.fixture.exports", "target": "public-fn", "line_number": 13 },
-    { "type": "exports", "from": "clj.fixture.exports", "target": "public-var", "line_number": 14 },
-    { "type": "exports", "from": "clj.fixture.exports", "target": "PublicRec", "line_number": 15 },
-    { "type": "exports", "from": "clj.fixture.exports", "target": "PublicProto", "line_number": 16 },
-    { "type": "exports", "from": "clj.fixture.exports", "target": "public-mm", "line_number": 17 },
+    { "type": "exports", "from": "clj.fixture.exports", "target": "clj.fixture.exports/public-fn", "line_number": 13 },
+    { "type": "exports", "from": "clj.fixture.exports", "target": "clj.fixture.exports/public-var", "line_number": 14 },
+    { "type": "exports", "from": "clj.fixture.exports", "target": "clj.fixture.exports/PublicRec", "line_number": 15 },
+    { "type": "exports", "from": "clj.fixture.exports", "target": "clj.fixture.exports/PublicProto", "line_number": 16 },
+    { "type": "exports", "from": "clj.fixture.exports", "target": "clj.fixture.exports/public-mm", "line_number": 17 },
     { "type": "exports", "from": "clj.fixture.exports", "target": ":clj.fixture.exports/tagged", "line_number": 18 },
-    { "type": "exports", "from": "clj.fixture.exports", "target": "lone-spec", "line_number": 19 },
-    { "type": "exports", "from": "clj.fixture.exports", "target": "forward-declared", "line_number": 33 },
-    { "type": "exports", "from": "clj.fixture.exports", "target": "both-a-spec-and-a-fn", "line_number": 38 },
-    { "type": "exports", "from": "clj.fixture.exports", "target": "overloaded", "line_number": 41 },
-    { "type": "exports", "from": "clj.fixture.exports", "target": "WithMembers", "line_number": 44 }
+    { "type": "exports", "from": "clj.fixture.exports", "target": "clj.fixture.exports/lone-spec", "line_number": 19 },
+    { "type": "exports", "from": "clj.fixture.exports", "target": "clj.fixture.exports/forward-declared", "line_number": 33 },
+    { "type": "exports", "from": "clj.fixture.exports", "target": "clj.fixture.exports/both-a-spec-and-a-fn", "line_number": 38 },
+    { "type": "exports", "from": "clj.fixture.exports", "target": "clj.fixture.exports/overloaded", "line_number": 41 },
+    { "type": "exports", "from": "clj.fixture.exports", "target": "clj.fixture.exports/WithMembers", "line_number": 44 }
   ],
   "forbidRelationships": [
     { "type": "exports", "target": "private-suffix" },
+    { "type": "exports", "target": "clj.fixture.exports/private-suffix" },
     { "type": "exports", "target": "private-meta" },
+    { "type": "exports", "target": "clj.fixture.exports/private-meta" },
     { "type": "exports", "target": "private-var" },
+    { "type": "exports", "target": "clj.fixture.exports/private-var" },
     { "type": "exports", "target": "clj.fixture.exports" },
+    { "type": "exports", "target": "clj.fixture.exports/clj.fixture.exports" },
     { "type": "exports", "target": "pm" },
+    { "type": "exports", "target": "clj.fixture.exports/pm" },
     { "type": "exports", "target": "field" },
+    { "type": "exports", "target": "clj.fixture.exports/field" },
     { "type": "exports", "target": "toString" },
+    { "type": "exports", "target": "clj.fixture.exports/toString" },
     { "type": "exports", "target": "a" },
-    { "type": "exports", "target": "b" }
+    { "type": "exports", "target": "clj.fixture.exports/a" },
+    { "type": "exports", "target": "b" },
+    { "type": "exports", "target": "clj.fixture.exports/b" }
   ]
 }

@@ -3,7 +3,7 @@
  *
  * ## WHAT THIS INSTRUMENT IS
  *
- * The 768 genuinely-ambiguous rows (§3.1 of `CLOJURE-VERDICT-2026-10-20.md`) are bare names the
+ * The 768 genuinely-ambiguous rows (§4 of `validation/m14/verification/CLOJURE-STATE.md`) are bare names the
  * project declares 2+ times, so the gate's name-keyed count model cannot bind them. **A PROJECT
  * INDEX IS THE ONLY INSTRUMENT THAT CAN ANSWER THEM**, and the answer is Clojure-specific: a name
  * is qualified by its NAMESPACE, so `helper` in `ns.a` and `helper` in `ns.b` are two different

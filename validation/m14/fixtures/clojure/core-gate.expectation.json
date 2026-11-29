@@ -1,6 +1,6 @@
 {
-  "issue": "M60 clojure deep round \u2014 CLJ-D17/D2",
-  "note": "THE CORE-CALL SUPPRESSION GATE. `CLOJURE_CORE_BUILTINS` was a 437-name hand transcription and the F5 oracle IMPORTED it by reference, so every name missing from the list was a MIRRORED fabrication no gate could see \u2014 measured 2,525 such `calls` edges in the clojure corpus (30% of all 8,391 call edges), 999 in clj-kondo, 151 in core.async. The list is now the surface DERIVED from clojure/clojure's own core.clj (723 entries, derivation printed by script/m14/tmp/clj-core-derive.ts), and `isCoreCallSuppressed` is the one gate every suppression site uses, with three exemptions this fixture pins. All the heads below are real clojure.core vars: `mapcat`, `ex-info`, `with-meta`, `transduce`, `dedupe`, `run!`, `identity`, `comp`, `max`, `count`, `re-find`.",
+  "issue": "M60 clojure deep round — CLJ-D17/D2",
+  "note": "THE CORE-CALL SUPPRESSION GATE. `CLOJURE_CORE_BUILTINS` was a 437-name hand transcription and the F5 oracle IMPORTED it by reference, so every name missing from the list was a MIRRORED fabrication no gate could see — measured 2,525 such `calls` edges in the clojure corpus (30% of all 8,391 call edges), 999 in clj-kondo, 151 in core.async. The list is now the surface DERIVED from clojure/clojure's own core.clj (723 entries, derivation printed by script/m14/tmp/clj-core-derive.ts), and `isCoreCallSuppressed` is the one gate every suppression site uses, with three exemptions this fixture pins. All the heads below are real clojure.core vars: `mapcat`, `ex-info`, `with-meta`, `transduce`, `dedupe`, `run!`, `identity`, `comp`, `max`, `count`, `re-find`. CLJ-D73 (2026-11-29): the `map` this form calls is the PARAMETER, not clojure.core's var and not a var of this file — a call to a BINDING. It is published as `region-bound\\u0000map` with `metadata.localBinding` (the family binding channel), which is what the edge always meant; the bare `map` it used to carry could never resolve to a declaration because no project declares a parameter. The gate being pinned is unchanged: the call is EMITTED (the core suppression did not fire), only its spelling now says what it is.",
   "expectSymbols": [
     {
       "name": "max",
@@ -34,8 +34,9 @@
     {
       "type": "calls",
       "from": "region-bound",
-      "target": "map",
-      "line_number": 37
+      "target": "region-bound\u0000map",
+      "line_number": 37,
+      "meta.localBinding": true
     },
     {
       "type": "calls",

@@ -1447,7 +1447,7 @@ export const FSHARP_DECLARATION_SPEC: DeclarationSpec = {
  *
  * ## WHAT THE SPEC IS FOR, AND THE NUMBER THAT DECIDES IT
  *
- * The 768 genuinely-ambiguous rows (§3.1 of CLOJURE-VERDICT-2026-10-20.md) are BARE NAMES that
+ * The 768 genuinely-ambiguous rows (§4 of validation/m14/verification/CLOJURE-STATE.md) are BARE NAMES that
  * the project declares 2+ times, so the gate's name-keyed count model cannot bind them. **THE ONLY
  * INSTRUMENT THAT CAN ANSWER THEM IS A PROJECT INDEX**, and the answer is a CLOJURE-SPECIFIC one:
  * a Clojure name is qualified by its NAMESPACE, so `helper` declared in `ns.a` and `helper` in

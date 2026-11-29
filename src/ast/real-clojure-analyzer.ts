@@ -1,18 +1,24 @@
-// CLOJURE LANE — the pure-AST analyzer for Clojure (.clj/.cljc/.cljs).
+// CLOJURE LANE — the pure-AST analyzer for Clojure (.clj/.cljc/.cljs/.edn).
 // Author: Muhammad Ishaq Khan
 // What this file is: parses the pinned tree-sitter-clojure grammar and publishes
-// the lane's symbols and the TEN canonical relationship types: calls, uses, contains,
-// imports, references, exports, extends, implements, overrides and instantiates
-// (tagged-constructor forms; CLJ-D1 rules the rest out). Reader payloads are never
-// walked as code.
-// NOT the four extended vocabulary values — decorates, renders, mixes_in, part_of.
-// This analyzer emits none of them, and the reason is a MEASURED ruling, not an omission:
-// the pinned grammar's own node-type inventory (35 named types) has no node that can
-// produce any of the four constructs, and the whole admitted population (646 files,
-// 3 repositories, 0 parse errors) publishes 0 rows of each.
-// Where that evidence lives: script/m14/clojure-census.ts (the lane's own whole-population
-// census) → validation/m14/measurements/clojure-census-whole.json, and the ruling with
-// its falsifiers in validation/m14/verification/CLOJURE-VERDICT-2026-10-20.md §2.2.
+// the lane's symbols and ELEVEN relationship values — the ten canonical types
+// (calls, uses, contains, imports, references, exports, extends, implements,
+// overrides and instantiates; tagged-constructor forms per CLJ-D1) plus `renders`
+// (CLJ-R1, the Hiccup component relation, resolved against this file's own
+// callables). Reader payloads are never walked as code.
+//
+// NOT the other three extended values — decorates, mixes_in, part_of — and the
+// reason is a MEASURED ruling, not an omission: each has a count over the whole
+// admitted population, a citation to an existing artifact and a falsifier
+// (script/m14/spec/clojure-completeness.json, `coverage.excluded`). The pinned
+// grammar's own inventory (35 named types) is not the reason:  the constructs are
+// expressible and the LANGUAGE has no such relation (passive metadata is not an
+// applied callable; there is no mixin composition and no part unit).
+// Where the evidence lives: script/m14/clojure-census.ts (the lane's own
+// whole-population census, all fourteen values) →
+// validation/m14/measurements/clojure-census-whole.json, the resolution arm →
+// validation/m14/measurements/clojure-gate-cap0-2026-11-29.txt, and the rulings
+// with their falsifiers → validation/m14/verification/CLOJURE-STATE.md.
 // Grammar: wasm/tree-sitter-clojure.wasm
 // (sha256 90f8866b74d04e1643ed73cce25720c732df2aaa38b45da9dcc773bae8181c27).
 // Docs / spec / fixtures / validations: docs/analyzers/clojure.md ·
@@ -119,7 +125,7 @@ export const CLOJURE_CORE_BUILTINS = (function(){ const r: Record<string, boolea
   "ns-name", "ns-publics", "ns-refers", "ns-resolve", "ns-unalias", "ns-unmap", "nth", "nthnext", "nthrest", "num", "number?", "numerator",
   "object-array", "odd?", "or", "parents", "parse-boolean", "parse-double", "parse-long", "parse-uuid", "partial", "partition", "partition-all", "partition-by",
   "partitionv", "partitionv-all", "pcalls", "peek", "persistent!", "pmap", "pool", "pop", "pop!", "pop-thread-bindings", "pos-int?", "pos?",
-  "pr", "pr-on", "pr-str", "prefer-method", "prefers", "primitives-classnames", "print", "print-ctor", "print-simple", "print-str", "printf", "println",
+  "pr", "pr-on", "pr-str", "prefer-method", "prefers", "print-dup", "print-method", "primitives-classnames", "print", "print-ctor", "print-simple", "print-str", "printf", "println",
   "println-str", "prn", "prn-str", "process-annotation", "promise", "promise?", "proxy", "proxy-call-with-super", "proxy-mappings", "proxy-name", "proxy-super", "push-thread-bindings",
   "pvalues", "qualified-ident?", "qualified-keyword?", "qualified-symbol?", "quot", "quote", "rand", "rand-int", "rand-nth", "random-sample", "random-uuid", "range",
   "ratio?", "rational?", "rationalize", "re-find", "re-groups", "re-matcher", "re-matches", "re-pattern", "re-seq", "read", "read+string", "read-line",
@@ -159,6 +165,49 @@ const IMPURE_BUILTINS = (function(){ const r: Record<string, boolean> = Object.c
 // impl rule and consume its body's calls as "method definitions" (found by
 // the F5 clj-kondo lane: 12 MISSING edges across rewrite-clj node files).
 const METHOD_IMPL_PARENT_FORMS = (function(){ const r: Record<string, boolean> = Object.create(null); const arr = ["defrecord", "deftype", "reify", "extend-type", "extend-protocol", "proxy", "defprotocol", "definterface"]; for(let i=0;i<arr.length;i++) r[arr[i]] = true; return r; })();
+
+/**
+ * ── CLJ-D70 (2026-11-29): THE `java.lang` CLASSES — A CLOSED, CORPUS-INDEPENDENT LIST. ─────────────
+ *
+ * WHAT THIS IS. Clojure imports `java.lang.*` into every namespace before a line of user code runs
+ * (the reader's own DEFAULT_IMPORTS), so a bare capitalised class name in a Clojure file names a
+ * `java.lang` class unless the file imported its own or the project declares one. This analyzer
+ * published such names as written — `instantiates String`, `implements Object` — which the arbiter
+ * cannot resolve and which say LESS than the truth: the class has a package, and the package is what
+ * makes the edge checkable (`java.lang.String` carries the `languageNamespace` root `java`, so the
+ * CLIAM verifies the externality the edge actually has).
+ *
+ * HOW THE LIST WAS BUILT, AND WHY IT IS CLOSED RATHER THAN "ANY CAPITALISED NAME". Over 586 files
+ * (`clj-kondo` 444 + `clojure` 142) this lane's edges carry **909** bare capitalised class targets,
+ * **234** distinct. Of those, the ones NEITHER imported by their own file NOR declared in it number
+ * 909-minus-imported. A census of exactly that set (`script/m14/clojure/bare-class-census.ts`) shows
+ * BOTH `java.lang` names (`IllegalArgumentException` 59, `Object` 49, `Exception` 49 …) AND names
+ * from OTHER packages (`LinkedBlockingQueue`, `Writer`, `Method`) and from OTHER files of the project
+ * (`NodeCoerceable`, `GeneratorAdapter`). ⇒ A blanket "bare capitalised ⇒ java.lang" rule would mint
+ * `java.lang.LinkedBlockingQueue` for a `java.util` class — a WRONG package on 100+ real rows. So the
+ * mapping is a CLOSED LIST of java.lang's own public classes, and every name outside it keeps its
+ * written spelling: an unresolved-but-true bare name is better than a resolved-but-false package.
+ *
+ * The list is the JDK's `java.lang` package, restricted to the classes a Clojure program writes
+ * bare — measured above, plus the siblings a reviewer expects beside them (the whole exception
+ * family, the wrapper types, the thread/runtime machinery). It is a CLOSED set for the same reason
+ * `LANGUAGE_NAMESPACE_ROOTS` is: a corpus-derived list would be a laundered constant.
+ */
+const CLOJURE_JAVA_LANG: ReadonlySet<string> = new Set([
+  "Object", "String", "CharSequence", "StringBuilder", "StringBuffer", "Number", "Integer", "Long",
+  "Double", "Float", "Short", "Byte", "Character", "Boolean", "Void", "Math", "StrictMath",
+  "System", "Runtime", "Thread", "ThreadGroup", "ThreadLocal", "Runnable", "Class", "ClassLoader",
+  "Enum", "Iterable", "Comparable", "Cloneable", "AutoCloseable", "Appendable", "Readable",
+  "Throwable", "Exception", "RuntimeException", "Error", "AssertionError", "IllegalArgumentException",
+  "IllegalStateException", "UnsupportedOperationException", "IndexOutOfBoundsException",
+  "ArrayIndexOutOfBoundsException", "NullPointerException", "NumberFormatException",
+  "ClassCastException", "ArithmeticException", "InterruptedException", "CloneNotSupportedException",
+  "SecurityException", "NoSuchMethodException", "IllegalAccessException", "InstantiationException",
+  "ReflectiveOperationException", "LinkageError", "VirtualMachineError", "OutOfMemoryError",
+  "StackOverflowError", "ExceptionInInitializerError", "NoClassDefFoundError", "UnsatisfiedLinkError",
+  "Process", "ProcessBuilder", "StackTraceElement", "Package", "Module", "Deprecated", "Override",
+  "SuppressWarnings", "SafeVarargs", "FunctionalInterface", "Record", "ClassValue", "CharacterData",
+])
 
 /**
  * CLJ-D30 — does this head DEFINE a name, whatever it is called?
@@ -238,12 +287,25 @@ function defNameNodeOf(node: Node): Node | null {
  */
 export function isPublishableName(name: string): boolean {
   if (name.length === 0) return false
+  // A LEADING READER MARKER IS NOT A NAME. `#?@(:clj [seqable?] :cljs [^boolean seqable?])` in the
+  // name position is a reader conditional and `"bad docstring"` is a string literal; the READER
+  // would consume both before any symbol is read, so the construct they came from declares nothing a
+  // name can reach. Clojure's reader starts a dispatch or a string on these characters, so a name
+  // beginning with one cannot be a symbol.
+  const c0 = name.charCodeAt(0)
+  if (c0 === 35 /* # */ || c0 === 34 /* " */) return false
   for (let i = 0; i < name.length; i++) {
     const c = name.charCodeAt(i)
     // whitespace
     if (c === 32 || c === 9 || c === 10 || c === 13) return false
-    // " ( ) [ ] { } # ;  — reader/string syntax
-    if (c === 34 || c === 40 || c === 41 || c === 91 || c === 93 || c === 123 || c === 125 || c === 35 || c === 59) return false
+    // " ( ) [ ] { } ;  — the reader's TERMINATING characters (they end a token wherever they appear)
+    if (c === 34 || c === 40 || c === 41 || c === 91 || c === 93 || c === 123 || c === 125 || c === 59) return false
+    // `#` IS NOT ONE OF THEM, AND TREATING IT AS ONE DROPPED A LEGAL VAR (CLJ-D65, 2026-11-29).
+    // Clojure's `isTerminatingMacro` excludes `#`, `'` and `%`, so these characters are legal INSIDE
+    // a symbol — `clojure/test_clojure/errors.clj:20` defines `(defn f2:+><->!#%&*|b [x] x)` to test
+    // name demunging, and this test published NO symbol and NO export for it (measured: 1 MISSING
+    // row against the lane's own truth, which derives the definition from the tree). A `#` in a MIDDLE
+    // position is a legal symbol character; only a LEADING one starts a reader dispatch.
   }
   return true
 }
@@ -502,6 +564,31 @@ export class RealClojureAnalyzer implements ASTEngine.LanguageAnalyzer {
     // `"function toString() { [native code] }/f"` (and the oracle's Map
     // emitted the honest `toString/f` — a latent MISSING/unexplained pair).
     let namespaceAliases: Record<string, string> = Object.create(null)
+    // ── CLJ-D70 (2026-11-29): THE FILE'S OWN CLASS TABLE. ────────────────────────────────────────
+    //
+    // Clojure resolves a bare class name through, in order: the namespace's imports, then
+    // `java.lang.*`, then the project's own classes. This analyzer read the first of those three
+    // and NOTHING else, so every ctor, heritage clause and static interop edge carried the WRITTEN
+    // leaf (`instantiates Date`, `instantiates String`) — a name with no package, which the arbiter
+    // cannot place and which says less than the source does. The imports are the source's own
+    // evidence for the package, so they are recorded here: `(:import [java.util Date UUID])` makes
+    // `Date` mean `java.util.Date` for the REST OF THE FILE (and a second import of the same simple
+    // name replaces the first — the reader's own rule).
+    //
+    // The table is cleared at each `ns` form, exactly like the alias table: an import is namespace
+    // state, and a file with two namespaces has two import lists.
+    let classAliases: Record<string, string> = Object.create(null)
+    /** THE CLASS A WRITTEN NAME DENOTES: the file's own import, else `java.lang`, else the name as
+     *  written. A name that already carries a package (`java.util.Date`, `clj.kondo.X`) is kept: the
+     *  source stated its package and no table can improve on that. */
+    const classIdentityOf = (written: string): string => {
+      if (!written) return written
+      if (written.includes(".") || written.includes("/")) return resolveQualified(written)
+      const imported = classAliases[written]
+      if (imported) return imported
+      if (CLOJURE_JAVA_LANG.has(written)) return `java.lang.${written}`
+      return written
+    }
     // W24-mr2: `:refer`-ed names (ns `:refer [a b]` / `:only` / `:rename` /
     // top-level require) — a CONFIRMED call target, resolved to its source lib
     // (last libspec wins).
@@ -1084,7 +1171,11 @@ export class RealClojureAnalyzer implements ASTEngine.LanguageAnalyzer {
           } else if (part.type === "sym_lit") {
             // (:import [java.util Date UUID]) — symbols after the package are
             // imported class names, not part of the lib name.
-            subNames.push(symName(part))
+            const cls = symName(part)
+            subNames.push(cls)
+            // CLJ-D70: the import IS the package evidence. `[java.util Date UUID]` makes `Date` mean
+            // `java.util.Date` for the rest of the namespace.
+            if (cls) classAliases[cls.replace(/^.*\./, "")] = `${libName}.${cls.includes(".") ? cls.slice(cls.lastIndexOf(".") + 1) : cls}`
           } else if (part.type === "vec_lit") {
             // PREFIX-LIST spec: `[prefix [sub :as a] [sub2 :as b]]` — each
             // nested vector requires prefix.sub with its own alias (F5-cert:
@@ -1159,7 +1250,10 @@ export class RealClojureAnalyzer implements ASTEngine.LanguageAnalyzer {
             if (full !== currentNamespace) pushRel(currentNamespace, full, ASTEngine.RelationshipType.References, 0.9, { clojureSpecific: true, isLibraryDep: true }, cls.startPosition.row + 1)
             pushImport(currentNamespace, full, cls.startPosition.row + 1)
           } else if (cls.type === "sym_lit") {
-            imports.push({ module: pkg, items: [symName(cls)], type: "named", isExternal: true, line: cls.startPosition.row + 1 })
+            const clsName = symName(cls)
+            imports.push({ module: pkg, items: [clsName], type: "named", isExternal: true, line: cls.startPosition.row + 1 })
+            // CLJ-D70: `(:import (java.util Date))` makes `Date` mean `java.util.Date`.
+            if (clsName) classAliases[clsName.replace(/^.*\./, "")] = `${pkg}.${clsName.includes(".") ? clsName.slice(clsName.lastIndexOf(".") + 1) : clsName}`
             patterns["Java Interoperability"] = true
           }
         }
@@ -1167,6 +1261,11 @@ export class RealClojureAnalyzer implements ASTEngine.LanguageAnalyzer {
         const libName = symName(spec)
         if (libName) {
           imports.push({ module: libName, items: ["*"], type: "named", isExternal: true, line: spec.startPosition.row + 1 })
+          // CLJ-D70: `(import 'java.util.Date)` / `(:import java.util.Date)` names ONE class, so the
+          // simple name becomes the class's alias in this namespace.
+          if (libName.includes(".") && /[A-Z]/.test(libName.slice(libName.lastIndexOf(".") + 1, libName.lastIndexOf(".") + 2))) {
+            classAliases[libName.slice(libName.lastIndexOf(".") + 1)] = libName
+          }
           if (libName !== currentNamespace) pushRel(currentNamespace, libName, ASTEngine.RelationshipType.References, 0.9, { clojureSpecific: true, isLibraryDep: true }, spec.startPosition.row + 1)
           pushImport(currentNamespace, libName, spec.startPosition.row + 1)
           for (const [needle, fw] of REQUIRED_LIB_PATTERNS) {
@@ -1311,7 +1410,7 @@ export class RealClojureAnalyzer implements ASTEngine.LanguageAnalyzer {
     // turned `defprotocol`, `join`, `trim` and `hashCode` into call sites in
     // the oracle while the analyzer (name-aware) suppressed them. The first
     // post-change F5 run read 26 MISSING / 11 UNEXPLAINED for exactly that.
-    const shadowRanges: Array<{ name: string; start: number; end: number }> = []
+    const shadowRanges: Array<{ name: string; start: number; end: number; local: boolean }> = []
     // PERF (2026-09-30). `isShadowedAt` is called at EVERY call site, so the
     // shadow table's shape is the analyzer's hot loop. It was a linear scan over
     // EVERY range for EVERY site, which makes a file O(sites × ranges) — quadratic
@@ -1327,11 +1426,11 @@ export class RealClojureAnalyzer implements ASTEngine.LanguageAnalyzer {
     // ranges for that name, which is almost always zero. No semantic change — the
     // same predicate, asked of less data. The array is kept because the range
     // COUNT is part of what the census reports.
-    const shadowIndex = new Map<string, Array<{ start: number; end: number }>>()
-    const indexShadowRange = (name: string, start: number, end: number): void => {
+    const shadowIndex = new Map<string, Array<{ start: number; end: number; local: boolean }>>()
+    const indexShadowRange = (name: string, start: number, end: number, local: boolean): void => {
       const list = shadowIndex.get(name)
-      if (list) list.push({ start, end })
-      else shadowIndex.set(name, [{ start, end }])
+      if (list) list.push({ start, end, local })
+      else shadowIndex.set(name, [{ start, end, local }])
     }
     const DEF_NAME_HEADS: Record<string, boolean> = Object.create(null)
     // CLJ-D18: `defmethod` and `deftest` bind a var of the multimethod's / test's
@@ -1349,7 +1448,21 @@ export class RealClojureAnalyzer implements ASTEngine.LanguageAnalyzer {
     for (const h of ["let", "let*", "loop", "loop*", "when-let", "if-let", "when-some", "if-some", "when-first", "binding", "for", "doseq", "dotimes", "with-open", "with-local-vars", "with-bindings", "letfn"]) BINDING_VEC_HEADS[h] = true
     const FN_PARAM_HEADS: Record<string, boolean> = Object.create(null)
     for (const h of ["fn", "defn", "defn-", "defmacro", "defmethod", "deftest"]) FN_PARAM_HEADS[h] = true
-    const shadowRangeOf = (candidate: Node): { name: string; start: number; end: number } | null => {
+    // ── CLJ-D73 (2026-11-29): A RANGE KNOWS WHETHER IT IS A VAR OR A LOCAL. ─────────────────────
+    //
+    // The table answers two different questions with one spelling: "is this name the file's own
+    // VAR?" (a def-family name) and "is this name a LOCAL binding?" (a parameter, a `let` binding,
+    // a `letfn` spec). The first is a call to a var the project declares; the second is a call to
+    // whatever VALUE the binding holds, and the family contract publishes no symbol for a binding
+    // (DARTD8). They must not be published the same way: a var call can resolve, a binding call
+    // cannot, and the arbiter has a spelling for the second (`BINDING_SEP`, `metadata.localBinding`).
+    //
+    // MEASURED on the 3-repo arm: **2,109** `calls` rows name a bare name no declaration in the
+    // project carries, and the dominant shapes are `(f x)` where `f` is a parameter or a `let`
+    // binding of a higher-order function (`reify`/`proxy`/`deftype` method impls are written this
+    // way throughout clojure.core). Those rows are not gaps — they are calls to a BINDING, and the
+    // instrument for saying so already exists.
+    const shadowRangeOf = (candidate: Node): { name: string; start: number; end: number; local: boolean } | null => {
       const nm = symName(candidate)
       const parent = candidate.parent
       if (!parent) return null
@@ -1358,7 +1471,7 @@ export class RealClojureAnalyzer implements ASTEngine.LanguageAnalyzer {
         // a `(comment …)` inside this form's own init is still the macro.
         const head = formNameOf(parent)
         if (DEF_NAME_HEADS[head] && parent.namedChild(1)?.startIndex === candidate.startIndex) {
-          return { name: nm, start: parent.endIndex, end: Infinity }
+          return { name: nm, start: parent.endIndex, end: Infinity, local: false }
         }
         // W24-mr1: a letfn fn-spec head — `[(comment [args] body) …]` — binds
         // the name for the whole enclosing letfn form (specs are mutually
@@ -1369,7 +1482,7 @@ export class RealClojureAnalyzer implements ASTEngine.LanguageAnalyzer {
             const letfnForm = specVec.parent
             if (letfnForm && letfnForm.type === "list_lit" && formNameOf(letfnForm) === "letfn"
                 && letfnForm.namedChild(1)?.startIndex === specVec.startIndex) {
-              return { name: nm, start: letfnForm.startIndex, end: letfnForm.endIndex }
+              return { name: nm, start: letfnForm.startIndex, end: letfnForm.endIndex, local: false }
             }
           }
           // CLJ-D19: a protocol/interface SIGNATURE head — `(format-value [this
@@ -1379,7 +1492,7 @@ export class RealClojureAnalyzer implements ASTEngine.LanguageAnalyzer {
           const declForm = parent.parent
           if (declForm && declForm.type === "list_lit" && PROTO_SIG_PARENTS[formNameOf(declForm)]
               && declForm.namedChild(0)?.startIndex !== parent.startIndex) {
-            return { name: nm, start: declForm.endIndex, end: Infinity }
+            return { name: nm, start: declForm.endIndex, end: Infinity, local: false }
           }
         }
         return null
@@ -1391,19 +1504,19 @@ export class RealClojureAnalyzer implements ASTEngine.LanguageAnalyzer {
         if (FN_PARAM_HEADS[head]) {
           for (let i = 0; i < gp.namedChildCount; i++) {
             const c = gp.namedChild(i)
-            if (c?.type === "vec_lit") return c.startIndex === parent.startIndex ? { name: nm, start: gp.startIndex, end: gp.endIndex } : null
+            if (c?.type === "vec_lit") return c.startIndex === parent.startIndex ? { name: nm, start: gp.startIndex, end: gp.endIndex, local: true } : null
           }
           return null
         }
         if (BINDING_VEC_HEADS[head] && gp.namedChild(1)?.startIndex === parent.startIndex) {
-          return { name: nm, start: gp.startIndex, end: gp.endIndex }
+          return { name: nm, start: gp.startIndex, end: gp.endIndex, local: true }
         }
         // Multi-arity clause: the vec is the FIRST named child of a list
         // whose parent is a fn/defn form — the param covers that clause.
         if (gp.namedChild(0)?.startIndex === parent.startIndex) {
           const ggp = gp.parent
           if (ggp && ggp.type === "list_lit" && FN_PARAM_HEADS[formNameOf(ggp)]) {
-            return { name: nm, start: gp.startIndex, end: gp.endIndex }
+            return { name: nm, start: gp.startIndex, end: gp.endIndex, local: true }
           }
         }
         // W24-mr1b: a letfn fn-spec PARAM vector — `[(f [comment] …)]` — the
@@ -1414,7 +1527,7 @@ export class RealClojureAnalyzer implements ASTEngine.LanguageAnalyzer {
             const letfnForm = specVec.parent
             if (letfnForm && letfnForm.type === "list_lit" && formNameOf(letfnForm) === "letfn"
                 && letfnForm.namedChild(1)?.startIndex === specVec.startIndex) {
-              return { name: nm, start: gp.startIndex, end: gp.endIndex }
+              return { name: nm, start: gp.startIndex, end: gp.endIndex, local: true }
             }
           }
         }
@@ -1432,9 +1545,16 @@ export class RealClojureAnalyzer implements ASTEngine.LanguageAnalyzer {
       // this bare head the standard library or the file's own var?". One
       // mechanism, two consumers, and both are order-aware and region-scoped.
       // The gate is one null-prototype Set lookup, so the hot path is unchanged.
-      if (candidate.type === "sym_lit" && CLOJURE_CORE_BUILTINS[symName(candidate)]) {
+      //
+      // CLJ-D73: EVERY binding is recorded, not only a CORE-named one. The table was built to answer
+      // "is this bare head the standard library or the file's own var?", so it only had to hold names
+      // that collide with the core surface. The second consumer — "is this call a call to a LOCAL
+      // binding?" — needs the LOCAL names too, and they are the ones a Clojure program calls most.
+      // The index is keyed by name, so the extra ranges cost one entry each and the lookup stays one
+      // map seek plus that name's own ranges (never a scan).
+      if (candidate.type === "sym_lit") {
         const range = shadowRangeOf(candidate)
-        if (range) { shadowRanges.push(range); indexShadowRange(range.name, range.start, range.end) }
+        if (range) { shadowRanges.push(range); indexShadowRange(range.name, range.start, range.end, range.local) }
       }
       for (let i = 0; i < candidate.namedChildCount; i++) {
         const child = candidate.namedChild(i)
@@ -1445,6 +1565,13 @@ export class RealClojureAnalyzer implements ASTEngine.LanguageAnalyzer {
       const list = shadowIndex.get(name)
       if (list === undefined) return false
       for (let i = 0; i < list.length; i++) { const r = list[i]!; if (pos >= r.start && pos < r.end) return true }
+      return false
+    }
+    /** Is this name bound by a LOCAL (a parameter, a `let` binding, a `letfn` spec) at this byte? */
+    const isLocallyBoundAt = (name: string, pos: number): boolean => {
+      const list = shadowIndex.get(name)
+      if (list === undefined) return false
+      for (let i = 0; i < list.length; i++) { const r = list[i]!; if (r.local && pos >= r.start && pos < r.end) return true }
       return false
     }
     // ── The one suppression gate (CLJ-D17/CLJ-D18/D2) ───────────────────────────────
@@ -1475,6 +1602,34 @@ export class RealClojureAnalyzer implements ASTEngine.LanguageAnalyzer {
     // F13: threading step lists already emitted their thread-adjusted call
     // at the macro site — their own walk must not re-emit the written arity.
     const threadedSteps = new Set<number>()
+    // ── CLJ-D76 (2026-11-29): `thrown?` / `thrown-with-msg?` ARE NOT CALLS. ──────────────────────
+    //
+    // `(is (thrown? Exception (f)))` is the ordinary way to assert an exception. The list inside
+    // `is` looks exactly like a call, and this analyzer published one — but `thrown?` is not a var
+    // in any namespace and cannot be called: clojure.test's `is` macro dispatches on the OPERATOR
+    // through its `assert-expr` multimethod (`clojure/test.clj:506` `(defmethod assert-expr
+    // 'thrown? ...)`, `:520` for `thrown-with-msg?`), and the body is expanded from there. The two
+    // spellings are a CLOSED set, taken from that file rather than from memory, and a list headed by
+    // one of them emits no relationship whatever its position.
+    // MEASURED on the 3-repo arm: 315 residual `calls` rows — the single largest class left — of
+    // which `thrown?` is 257 and `thrown-with-msg?` 58.
+    //
+    // THE SET IS FIVE, not two, and the other three are the ones a corpus with its OWN test helpers
+    // adds: `clojure/test/clojure/test_helper.clj:134` defines `assert-expr` for
+    // `thrown-with-cause-msg?` and `:47` for `fails-with-cause?`, and clj-kondo's corpus uses
+    // `thrown-with-cause-msg?` the same way. They are OPERATORS of `is` in exactly the same sense —
+    // `defmethod assert-expr '<op>` is the definition of the operator, not of a callable var — so the
+    // closure is "every op a `defmethod assert-expr` in the corpus declares", which is a fact about
+    // the language's assertion protocol rather than a list of names I remembered.
+    const CLOJURE_TEST_IS_OPERATORS = new Set(["thrown?", "thrown-with-msg?", "thrown-with-cause-msg?", "fails-with-cause?"])
+    /** CLJ-D74: the `(method args)` lists of a `(. target (method args))` form — member invocations,
+     *  consumed by the dot-form branch and never walked as calls. */
+    const dotFormMemberLists = new Set<number>()
+    /** CLJ-D77: every list under a `gen-class`/`gen-interface` `:annotations` value — data. */
+    const genAnnotationLists = new Set<number>()
+    /** CLJ-D76: lists headed by an `is` OPERATOR — the head is not a call, but the ARGUMENTS are
+     *  code and must still be walked. */
+    const operatorHeadLists = new Set<number>()
 
     // ── Walk ──────────────────────────────────────────────────────────────
     const walkStack: Array<{ node: Node; isExit: boolean; previousActiveFunction: any; quoteDepth: number }> = [{ node: rootNode, isExit: false, previousActiveFunction: activeFunction, quoteDepth: 0 }]
@@ -1574,7 +1729,7 @@ export class RealClojureAnalyzer implements ASTEngine.LanguageAnalyzer {
           const c0 = lastSeg.charCodeAt(0)
           if (c0 >= 65 && c0 <= 90) {
             const src = activeFunction ? activeFunction.name : currentNamespace
-            pushRel(src, resolveQualified(tag), ASTEngine.RelationshipType.Instantiates, 0.8, { clojureSpecific: true, isCtorLiteral: true, ...(activeFunction ? {} : { isTopLevel: true }) }, tagNode ? tagNode.startPosition.row + 1 : undefined, payload.type === "vec_lit" ? payload.namedChildCount : undefined)
+            pushRel(src, classIdentityOf(tag), ASTEngine.RelationshipType.Instantiates, 0.8, { clojureSpecific: true, isCtorLiteral: true, ...(activeFunction ? {} : { isTopLevel: true }) }, tagNode ? tagNode.startPosition.row + 1 : undefined, payload.type === "vec_lit" ? payload.namedChildCount : undefined)
           }
         }
         continue
@@ -1606,6 +1761,15 @@ export class RealClojureAnalyzer implements ASTEngine.LanguageAnalyzer {
       }
       if (node.type === "list_lit") {
         const form = formNameOf(node)
+        // CLJ-D76: an `is` operator is not a call (see the set's declaration) — but the form's
+        // ARGUMENTS are still evaluated, so this SKIPS THE HEAD, NOT THE SUBTREE.
+        //
+        // 2026-11-29: this was a `continue`, which dropped the operator's whole subtree from the
+        // walk. `(is (thrown? Exception (boom)))` lost the real call to `boom` that the exception
+        // assertion exists to provoke — trading a fabricated edge for a lost one, in the direction
+        // nobody measures. The fixture `assert-operators` pins BOTH halves: no `calls -> thrown?`
+        // AND a `calls -> boom` for each of the four operator spellings.
+        if (CLOJURE_TEST_IS_OPERATORS.has(form)) operatorHeadLists.add(node.startIndex)
         // F10 (adversarial): the data-form skip is SPELLING-independent —
         // `clojure.core/quote` and an aliased `c/comment` (`[clojure.core :as
         // c]`) walked their bodies as code before this canonicalisation.
@@ -1756,6 +1920,9 @@ export class RealClojureAnalyzer implements ASTEngine.LanguageAnalyzer {
               const resolvedNs = namespaceAliases[q.alias] || q.alias
               pushRel(name, q.target, ASTEngine.RelationshipType.Calls, 0.9, { clojureSpecific: true, isGeneralCall: true, isAnonShorthand: true }, line, arity, anonHead.startIndex)
               if (resolvedNs !== currentNamespace) pushRel(currentNamespace, resolvedNs, ASTEngine.RelationshipType.References, 0.8, { clojureSpecific: true, isLibraryDep: true }, line)
+            } else if (isLocallyBoundAt(hName, anonHead.startIndex)) {
+              // CLJ-D73 in the shorthand: `#(f %)` inside a scope that binds `f` calls the BINDING.
+              pushRel(name, `${name}\u0000${hName}`, ASTEngine.RelationshipType.Calls, 0.9, { clojureSpecific: true, isGeneralCall: true, isAnonShorthand: true, localBinding: true }, line, arity, anonHead.startIndex)
             } else {
               pushRel(name, hName, ASTEngine.RelationshipType.Calls, 0.9, { clojureSpecific: true, isGeneralCall: true, isAnonShorthand: true }, line, arity, anonHead.startIndex)
             }
@@ -1821,6 +1988,10 @@ export class RealClojureAnalyzer implements ASTEngine.LanguageAnalyzer {
           if (formName === "ns") {
             // F3: null-prototype reset (see the declaration).
             namespaceAliases = Object.create(null)
+            // CLJ-D70: the class table is namespace state for the same reason — an `:import` lives
+            // in the namespace that wrote it (`(ns a (:import [java.util Date]))` then `(in-ns 'b)`
+            // does not carry the import), so a new `ns` starts with the reader's own defaults only.
+            classAliases = Object.create(null)
             // CLJ-D24: the refer table is namespace state for the same reason the
             // alias table is. The previous segment CLOSES at this form — a
             // `(comment …)` or a docstring before it still resolves against the
@@ -1932,7 +2103,18 @@ export class RealClojureAnalyzer implements ASTEngine.LanguageAnalyzer {
           // CLJ-D56: past any leading metadata, or this read the MACRO and invented a
           // symbol called `deftest`.
           const testNameNode = defNameNodeOf(node)
-          const name = (testNameNode ? symName(testNameNode) : "") || `test_${node.startPosition.row}`
+          // ── CLJ-D68 (2026-11-29): A NAMELESS `deftest` DEFINES NOTHING. ───────────────────────
+          // `(deftest)` — clj-kondo's `corpus/redefined_deftest.clj` carries one to pin
+          // reader recovery — used to mint a symbol called `test_<row>`, which is a PLACEHOLDER
+          // LITERAL in a name-bearing field (standing rule R7, the same rule CLJ-D57 applies to
+          // `unknown`) and was then EXPORTED: `exports redefined-deftest -> redefined-deftest/test_3`.
+          // No such var exists in any namespace, so nothing can navigate to it. A test form with no
+          // name publishes no symbol, no export and no containment — the pattern is still recorded.
+          const testName = testNameNode ? symName(testNameNode) : ""
+          const name = isPublishableName(testName) ? testName : ""
+          if (!name) {
+            if (patterns) patterns["Testing"] = true
+          } else {
           const testSym: ASTEngine.UniversalSymbol = {
             name, kind: ASTEngine.SymbolKind.Function,
             range: this.nodeToRange(node), scope: currentNamespace, ownerName: currentNamespace,
@@ -1942,6 +2124,7 @@ export class RealClojureAnalyzer implements ASTEngine.LanguageAnalyzer {
           symbols.push(testSym)
           activeFunction = testSym
           attachDocs(testSym, node, "fn")
+          }
         }
         // ── defprotocol ──────────────────────────────────────────────────
         else if (formName === "defprotocol") {
@@ -2065,7 +2248,7 @@ export class RealClojureAnalyzer implements ASTEngine.LanguageAnalyzer {
             if (!protoNode || protoNode.type !== "sym_lit") continue
             const protoName = resolveQualified(symName(protoNode))
             if (protoName) {
-              pushRel(name, protoName, ASTEngine.RelationshipType.Implements, 0.85, { clojureSpecific: true, isRecord: formName === "defrecord" }, protoNode.startPosition.row + 1)
+              pushRel(name, classIdentityOf(protoName), ASTEngine.RelationshipType.Implements, 0.85, { clojureSpecific: true, isRecord: formName === "defrecord" }, protoNode.startPosition.row + 1)
             }
           }
         }
@@ -2083,7 +2266,7 @@ export class RealClojureAnalyzer implements ASTEngine.LanguageAnalyzer {
               const c = node.namedChild(i)
               if (c && c.type === "sym_lit") {
                 const proto = resolveQualified(symName(c))
-                if (proto) pushRel(ctxName, proto, ASTEngine.RelationshipType.Implements, 0.85, { clojureSpecific: true, isReify: true, ...topMeta }, c.startPosition.row + 1)
+                if (proto) pushRel(ctxName, classIdentityOf(proto), ASTEngine.RelationshipType.Implements, 0.85, { clojureSpecific: true, isReify: true, ...topMeta }, c.startPosition.row + 1)
               }
             }
             patterns["Protocol-based Polymorphism"] = true
@@ -2097,7 +2280,7 @@ export class RealClojureAnalyzer implements ASTEngine.LanguageAnalyzer {
               // so was absent from every file that wrote it.
               const type = typeNameOf(c)
               if (type && proto) {
-                pushRel(type, proto, ASTEngine.RelationshipType.Implements, 0.85, { clojureSpecific: true, isExtendProtocol: true }, c!.startPosition.row + 1)
+                pushRel(type, classIdentityOf(proto), ASTEngine.RelationshipType.Implements, 0.85, { clojureSpecific: true, isExtendProtocol: true }, c!.startPosition.row + 1)
               }
             }
             patterns["Protocol-based Polymorphism"] = true
@@ -2107,7 +2290,7 @@ export class RealClojureAnalyzer implements ASTEngine.LanguageAnalyzer {
               const c = node.namedChild(i)
               if (c && c.type === "sym_lit") {
                 const proto = resolveQualified(symName(c))
-                if (proto && typeName) pushRel(typeName, proto, ASTEngine.RelationshipType.Implements, 0.85, { clojureSpecific: true, isExtendType: true }, c.startPosition.row + 1)
+                if (proto && typeName) pushRel(typeName, classIdentityOf(proto), ASTEngine.RelationshipType.Implements, 0.85, { clojureSpecific: true, isExtendType: true }, c.startPosition.row + 1)
               }
             }
             patterns["Protocol-based Polymorphism"] = true
@@ -2120,7 +2303,7 @@ export class RealClojureAnalyzer implements ASTEngine.LanguageAnalyzer {
                 const c = ifaces.namedChild(i)
                 if (c && c.type === "sym_lit") {
                   const iface = resolveQualified(symName(c))
-                  if (iface) pushRel(ctxName, iface, i === 0 ? ASTEngine.RelationshipType.Extends : ASTEngine.RelationshipType.Implements, 0.8, { clojureSpecific: true, isProxy: true, ...topMeta }, c.startPosition.row + 1)
+                  if (iface) pushRel(ctxName, classIdentityOf(iface), i === 0 ? ASTEngine.RelationshipType.Extends : ASTEngine.RelationshipType.Implements, 0.8, { clojureSpecific: true, isProxy: true, ...topMeta }, c.startPosition.row + 1)
                 }
               }
             }
@@ -2180,6 +2363,19 @@ export class RealClojureAnalyzer implements ASTEngine.LanguageAnalyzer {
             if (kw === "name" && val.type === "sym_lit") genName = symName(val)
             else if (kw === "extends") extendsNode = val
             else if (kw === "implements") implementsNode = val
+            else if (kw === "annotations") {
+              // ── CLJ-D77 (2026-11-29): `:annotations` IS DATA. ─────────────────────────────────
+              // `(gen-class :annotations [(WebServiceRef {:name "fred" :type String}) ...])` names
+              // JAVA ANNOTATION CLASSES with their parameters — a descriptor list the AOT compiler
+              // reads, not code this file evaluates. The walk descended into it and published
+              // `calls -> WebServiceRef` (12 rows on the 3-repo arm), a call to a class name. Every
+              // list under the value is marked as consumed so nothing below is read as a call.
+              const collect = (n: Node): void => {
+                if (n.type === "list_lit") genAnnotationLists.add(n.startIndex)
+                for (let k = 0; k < n.namedChildCount; k++) { const c = n.namedChild(k); if (c) collect(c) }
+              }
+              collect(val)
+            }
           }
           const genMeta = { clojureSpecific: true, isGenClass: true, ...(genName ? { genClassName: genName } : {}), ...topMeta }
           if (extendsNode) {
@@ -2190,7 +2386,7 @@ export class RealClojureAnalyzer implements ASTEngine.LanguageAnalyzer {
               : (extendsNode.type === "sym_lit" ? [extendsNode] : [])
             for (const c of targets) {
               const superName = resolveQualified(symName(c))
-              if (superName) pushRel(ctxName, superName, ASTEngine.RelationshipType.Extends, 0.8, genMeta, c.startPosition.row + 1)
+              if (superName) pushRel(ctxName, classIdentityOf(superName), ASTEngine.RelationshipType.Extends, 0.8, genMeta, c.startPosition.row + 1)
             }
             patterns["Java Interoperability"] = true
           }
@@ -2199,7 +2395,7 @@ export class RealClojureAnalyzer implements ASTEngine.LanguageAnalyzer {
               const c = implementsNode.namedChild(k2)
               if (!c || c.type !== "sym_lit") continue
               const iface = resolveQualified(symName(c))
-              if (iface) pushRel(ctxName, iface, ASTEngine.RelationshipType.Implements, 0.85, genMeta, c.startPosition.row + 1)
+              if (iface) pushRel(ctxName, classIdentityOf(iface), ASTEngine.RelationshipType.Implements, 0.85, genMeta, c.startPosition.row + 1)
             }
           }
           if (genName) patterns["AOT Compilation"] = true
@@ -2395,7 +2591,22 @@ export class RealClojureAnalyzer implements ASTEngine.LanguageAnalyzer {
           // var, and nothing can ever resolve it, so it is a placeholder
           // identity in a table whose whole contract is that every name in it is
           // referable. Skipped rather than invented.
-          if (!specName || child.type === "num_lit" || child.type === "str_lit" || child.type === "bool_lit" || child.type === "char_lit") {
+          //
+          // ── CLJ-D67 (2026-11-29): A FOREIGN-QUALIFIED SPEC ANNOTATES SOMEBODY ELSE'S VAR. ─────
+          // `(s/fdef str/starts-with? :args …)` does not register a spec in this namespace: it
+          // attaches one to `clojure.string`'s var, and the same holds for `(s/fdef xstr/… )` where
+          // `xstr` is an alias the file never declared. The branch published both as symbols of
+          // THIS file (`spec-syntax/str/starts-with?`) and, through the export pass, as exports of
+          // this namespace — measured: two exports rows on `corpus/spec_syntax.clj` that the lane's
+          // own truth refuses, because the namespace does not own the name. A spec is this
+          // namespace's entity only when its qualifier IS this namespace.
+          const specQualifier = (() => {
+            const slash = specName.indexOf("/")
+            if (slash <= 0) return ""
+            return specName.startsWith(":") ? specName.slice(1, slash) : specName.slice(0, slash)
+          })()
+          const specIsForeign = specQualifier.length > 0 && specQualifier !== currentNamespace
+          if (!specName || specIsForeign || child.type === "num_lit" || child.type === "str_lit" || child.type === "bool_lit" || child.type === "char_lit") {
             // fall through to the generic-call branch, which records the spec
             // expression's own call relationships and nothing else
           } else {
@@ -2425,14 +2636,32 @@ export class RealClojureAnalyzer implements ASTEngine.LanguageAnalyzer {
             if (mName) {
               const owner = methodImplOwner(node, parentForm)
               const isRecord = parentForm === "defrecord" || parentForm === "deftype"
+              // ── CLJ-D62 (2026-11-29): A FOREIGN TYPE IS NOT A MEMBER OF THIS NAMESPACE. ──
+              //
+              // `owner` is the type the implementation is supplied FOR. When that type is a
+              // record/type/protocol this FILE declares, its member identity really is
+              // `<ns>.<Type>/<method>` (the Class symbol above carries the same scope). When it is a
+              // FOREIGN type — `(extend-type java.util.Date P (m …))`, `(extend-protocol P String …)`
+              // — the file declares no such type, and qualifying the member with THIS namespace
+              // invented a type: `clj.fixture.override-members.String/close` claims the file declares
+              // a `String` type, which it does not. The written spelling is the only identity the
+              // source states, so it is the one published — the same rule the `implements` edge
+              // already follows for the type end (`implements String -> Ext`, fixture `extend-reify`).
+              //
+              // The test is a lookup in THIS FILE's own type table, not a naming convention: a
+              // capitalised name is not evidence of anything on its own.
+              const ownerDeclaredHere = owner.length > 0 && symbols.some(
+                (s) => (s.kind === ASTEngine.SymbolKind.Class || s.kind === ASTEngine.SymbolKind.Interface) && s.name === owner,
+              )
+              const implScope = owner.length > 0 && ownerDeclaredHere ? `${currentNamespace}.${owner}` : (owner || currentNamespace)
               const methodSym: ASTEngine.UniversalSymbol = {
                 name: mName, kind: ASTEngine.SymbolKind.Function,
                 range: this.nodeToRange(node),
-                scope: owner ? `${currentNamespace}.${owner}` : currentNamespace,
+                scope: implScope,
                 ownerName: owner || currentNamespace,
                 visibility: "public",
                 parameters: extractParams(node),
-                metadata: { clojureSpecific: true, isProtocolMethodImpl: true, ...(isRecord ? { isRecordMethod: true } : {}) }
+                metadata: { clojureSpecific: true, isProtocolMethodImpl: true, ...(isRecord ? { isRecordMethod: true } : {}), ...(ownerDeclaredHere ? {} : { isForeignTypeImpl: true }) }
               }
               symbols.push(methodSym)
               activeFunction = methodSym
@@ -2470,6 +2699,32 @@ export class RealClojureAnalyzer implements ASTEngine.LanguageAnalyzer {
             activeFunction = fnSym
           }
         }
+        // ── CLJ-D72 (2026-11-29): THE RECORD FACTORY `map->Rec` IS A CONSTRUCTOR TOO. ─────────────
+        //
+        // `(defrecord Rec [a b])` makes THREE names, not one: the type `Rec` and the factory fns
+        // `->Rec` (positional) and `map->Rec` (keyword). The ctor branch already read `->Rec`, but
+        // `map->Rec` fell through to the generic-call branch and published `calls -> map->Rec` — a
+        // target that no declaration in any namespace can carry, because the factory is GENERATED.
+        // MEASURED on the 3-repo arm: 44 `map->Name` sites, every one a dangling `calls` edge
+        // (`corpus/defrecord.clj:16`, `schema/defprotocol.clj:37-45`, `clojure_walk.clj:47`, …).
+        //
+        // The discriminator is the WRITTEN NAME and nothing else: `map->` followed by a name whose
+        // FINAL segment starts upper-case is the reader's own record/map constructor spelling (a
+        // lower-case tail is an ordinary var a project may well define — `map->thing`). The edge is
+        // `instantiates` with `isRecordFactory`, the same relation the positional factory gets.
+        else if (formName.startsWith("map->") && formName.length > 5) {
+          const cls = formName.slice(5)
+          const namePart = cls.includes("/") ? cls.slice(cls.lastIndexOf("/") + 1) : cls
+          const lastSeg = namePart.includes(".") ? namePart.slice(namePart.lastIndexOf(".") + 1) : namePart
+          const c0 = lastSeg.charCodeAt(0)
+          if (c0 >= 65 && c0 <= 90) {
+            const src = activeFunction ? activeFunction.name : currentNamespace
+            const headNode = executionHead(node)
+            pushRel(src, classIdentityOf(cls), ASTEngine.RelationshipType.Instantiates, 0.8,
+              { clojureSpecific: true, isConstructor: true, isRecordFactory: true, ...(activeFunction ? {} : { isTopLevel: true }) },
+              headNode ? headNode.startPosition.row + 1 : undefined, callArityOf(node))
+          }
+        }
         // ── constructor idioms ──────────────────────────────────────────
         // `(->ClassName …)` / `(ClassName. …)` / `(new ClassName …)` — the
         // capitalisation rule is FINAL-SEGMENT uppercase (aligned with the
@@ -2486,7 +2741,7 @@ export class RealClojureAnalyzer implements ASTEngine.LanguageAnalyzer {
           if (c0 >= 65 && c0 <= 90) {
             const src = activeFunction ? activeFunction.name : currentNamespace
             const headNode = executionHead(node)
-            pushRel(src, resolveQualified(cls), ASTEngine.RelationshipType.Instantiates, 0.8, { clojureSpecific: true, isConstructor: true, ...(activeFunction ? {} : { isTopLevel: true }) }, headNode ? headNode.startPosition.row + 1 : undefined, callArityOf(node))
+            pushRel(src, classIdentityOf(cls), ASTEngine.RelationshipType.Instantiates, 0.8, { clojureSpecific: true, isConstructor: true, ...(activeFunction ? {} : { isTopLevel: true }) }, headNode ? headNode.startPosition.row + 1 : undefined, callArityOf(node))
           }
         } else if (formName === "new") {
           // `(new ClassName args…)` (F14): an invocation of the class ctor —
@@ -2497,7 +2752,7 @@ export class RealClojureAnalyzer implements ASTEngine.LanguageAnalyzer {
           const clsName = symName(clsNode)
           if (clsName) {
             const src = activeFunction ? activeFunction.name : currentNamespace
-            pushRel(src, resolveQualified(clsName), ASTEngine.RelationshipType.Instantiates, 0.8, { clojureSpecific: true, isJavaInterop: true, ...(activeFunction ? {} : { isTopLevel: true }) }, clsNode ? clsNode.startPosition.row + 1 : undefined, Math.max(0, node.namedChildCount - 2))
+            pushRel(src, classIdentityOf(clsName), ASTEngine.RelationshipType.Instantiates, 0.8, { clojureSpecific: true, isJavaInterop: true, ...(activeFunction ? {} : { isTopLevel: true }) }, clsNode ? clsNode.startPosition.row + 1 : undefined, Math.max(0, node.namedChildCount - 2))
             patterns["Java Interoperability"] = true
             if (activeFunction?.metadata) activeFunction.metadata.isPure = false
           }
@@ -2505,7 +2760,7 @@ export class RealClojureAnalyzer implements ASTEngine.LanguageAnalyzer {
           const cls = resolveQualified(formName.slice(0, -1))
           const src = activeFunction ? activeFunction.name : currentNamespace
           const headNode = executionHead(node)
-          pushRel(src, cls, ASTEngine.RelationshipType.Instantiates, 0.8, { clojureSpecific: true, isJavaInterop: true, ...(activeFunction ? {} : { isTopLevel: true }) }, headNode ? headNode.startPosition.row + 1 : undefined, callArityOf(node))
+          pushRel(src, classIdentityOf(cls), ASTEngine.RelationshipType.Instantiates, 0.8, { clojureSpecific: true, isJavaInterop: true, ...(activeFunction ? {} : { isTopLevel: true }) }, headNode ? headNode.startPosition.row + 1 : undefined, callArityOf(node))
           patterns["Java Interoperability"] = true
         }
         // ── Java member/field access: (.method obj) / (.-field obj) ──────
@@ -2513,6 +2768,43 @@ export class RealClojureAnalyzer implements ASTEngine.LanguageAnalyzer {
         // emit `uses -> "."` (garbage identity; the `uses` label has no
         // oracle truth for clojure, so no gate could see it). `..` falls
         // through to the builtin branch (it is a core form).
+        // ── CLJ-D74 (2026-11-29): `(. target (method args))` — THE MEMBER LISTS ARE NOT CALLS. ──
+        //
+        // Clojure's canonical instance interop is the DOT FORM: `(. gen (visitCode))`, `(. meth
+        // (getName))`, `(. dest (getReturnType))`. The `.` head is a special form, so this analyzer
+        // suppressed it — and then WALKED ITS CHILDREN, where `(visitCode)` is a `list_lit` whose head
+        // is a symbol. The generic-call branch therefore published `calls -> visitCode`, `calls ->
+        // loadThis`, `calls -> getMethod`, `calls -> endMethod`, `calls -> returnValue`, `calls ->
+        // do-copy` … — calls to Java METHOD NAMES that no namespace can declare. MEASURED on the
+        // 3-repo arm: 1,290 residual `calls` rows, of which the dot-form method heads are the
+        // second-largest class after clojure.test's `is` operators.
+        //
+        // The member is what the source names, so the member is what the edge names: `uses`, the
+        // same label the `(.method obj)` spelling gets (CLJ-D32/F6). The inner lists are recorded in
+        // `dotFormMemberLists` so their own walk never re-reads them as calls.
+        else if (formName === ".") {
+          const src = activeFunction ? activeFunction.name : currentNamespace
+          const topMeta = activeFunction ? {} : { isTopLevel: true }
+          // (. target member) — children: `.`, target, member-or-method-list
+          for (let i = 2; i < node.namedChildCount; i++) {
+            const c = node.namedChild(i)
+            if (!c) continue
+            if (c.type === "sym_lit") {
+              const m = symName(c).replace(/^-(?=[A-Za-z_])/, "")
+              if (m) pushRel(src, m, ASTEngine.RelationshipType.Uses, 0.7, { clojureSpecific: true, isFieldAccess: true, isDotForm: true, memberClass: "interop-receiver-not-written", ...topMeta }, c.startPosition.row + 1, 0)
+              continue
+            }
+            if (c.type === "list_lit") {
+              dotFormMemberLists.add(c.startIndex)
+              const mh = executionHead(c)
+              if (!mh || mh.type !== "sym_lit") continue
+              const m = symName(mh).replace(/^-(?=[A-Za-z_])/, "")
+              if (!m) continue
+              pushRel(src, m, ASTEngine.RelationshipType.Uses, 0.7, { clojureSpecific: true, isFieldAccess: true, isDotForm: true, memberClass: "interop-receiver-not-written", ...topMeta }, mh.startPosition.row + 1, callArityOf(c))
+            }
+          }
+          patterns["Java Interoperability"] = true
+        }
         else if (formName.startsWith(".") && formName !== "..") {
           const target = formName.startsWith(".-") ? formName.slice(2) : formName.slice(1)
           const src = activeFunction ? activeFunction.name : currentNamespace
@@ -2542,6 +2834,40 @@ export class RealClojureAnalyzer implements ASTEngine.LanguageAnalyzer {
         // `(Integer/parseInt "1")` and `(Math/abs -1)` are unaffected — those are
         // the uncurried interop statics already declared in the core list, and
         // the suppression gate above still catches them by their whole head name.
+        // ── CLJ-D71 (2026-11-29): `Class/member` WITHOUT A DOT IS A STATIC MEMBER ACCESS. ────────
+        //
+        // Clojure writes a static call three ways and two of them carry a dot (CLJ-D32). The third —
+        // `System/getenv`, `Instant/now`, `ManagementFactory/getThreadMXBean`, `Boolean/valueOf` — has
+        // the same shape as a namespace-qualified call, and the lane's first ruling left it as a
+        // `calls` edge because promoting every such head would turn `clojure.string/trim` into a
+        // member read.
+        //
+        // THE ALIAS TABLE IS WHAT MAKES IT DECIDABLE, and it was not consulted. A namespace is
+        // lowercase by convention AND the file states its aliases, so: an upper-case prefix that is
+        // NOT a registered alias is a CLASS, and `Class/member` is a static member access — published
+        // as `uses` for the member and `uses` for the class, exactly like the dotted form.
+        // MEASURED on the 3-repo arm BEFORE this branch: **350** `calls` edges whose target was
+        // `Upper/member` and whose prefix was never an alias or a required lib (of 512 bare
+        // namespace-qualified residual calls, the other 162 WERE lowercase namespace calls). Every
+        // one of the 350 was a call to a var that no namespace declares — a dangling edge the
+        // `calls` truth also derived, so the differential could not see it.
+        //
+        // The alias table is consulted FIRST and unconditionally, so a file that really does alias a
+        // namespace to an upper-case name keeps its `calls` edge.
+        else if (formName.indexOf("/") > 0 && !formName.slice(formName.indexOf("/")).startsWith("/.") && !formName.slice(0, formName.indexOf("/")).endsWith(".") && !namespaceAliases[formName.slice(0, formName.indexOf("/"))] && /^[A-Z]/.test(formName.slice(0, formName.indexOf("/"))) && !isCoreCallSuppressed(formName, headStartIndex(node))) {
+          const slashAt = formName.indexOf("/")
+          const clsWritten = formName.slice(0, slashAt)
+          const member = formName.slice(slashAt + 1)
+          const src = activeFunction ? activeFunction.name : currentNamespace
+          const headNode = executionHead(node)
+          const line = headNode ? headNode.startPosition.row + 1 : undefined
+          const topMeta = activeFunction ? {} : { isTopLevel: true }
+          if (member) {
+            pushRel(src, member, ASTEngine.RelationshipType.Uses, 0.7, { clojureSpecific: true, isFieldAccess: true, isStaticInterop: true, memberClass: classIdentityOf(clsWritten), ...topMeta }, line, callArityOf(node))
+          }
+          pushRel(src, classIdentityOf(clsWritten), ASTEngine.RelationshipType.Uses, 0.8, { clojureSpecific: true, isStaticInteropClass: true, ...topMeta }, line, 0)
+          patterns["Java Interoperability"] = true
+        }
         else if (staticInteropMember(formName) !== null) {
           const member = staticInteropMember(formName)!
           const clsName = staticInteropClass(formName)
@@ -2550,11 +2876,11 @@ export class RealClojureAnalyzer implements ASTEngine.LanguageAnalyzer {
           const line = headNode ? headNode.startPosition.row + 1 : undefined
           const topMeta = activeFunction ? {} : { isTopLevel: true }
           if (member) {
-            pushRel(src, member, ASTEngine.RelationshipType.Uses, 0.7, { clojureSpecific: true, isFieldAccess: true, isStaticInterop: true, ...topMeta }, line, callArityOf(node))
+            pushRel(src, member, ASTEngine.RelationshipType.Uses, 0.7, { clojureSpecific: true, isFieldAccess: true, isStaticInterop: true, memberClass: classIdentityOf(clsName ?? ""), ...topMeta }, line, callArityOf(node))
           }
           if (clsName) {
             const clsNode = headNode
-            pushRel(src, resolveQualified(clsName), ASTEngine.RelationshipType.Uses, 0.8, { clojureSpecific: true, isStaticInteropClass: true, ...topMeta }, clsNode ? clsNode.startPosition.row + 1 : undefined, 0)
+            pushRel(src, classIdentityOf(clsName), ASTEngine.RelationshipType.Uses, 0.8, { clojureSpecific: true, isStaticInteropClass: true, ...topMeta }, clsNode ? clsNode.startPosition.row + 1 : undefined, 0)
           }
           patterns["Java Interoperability"] = true
         }
@@ -2593,7 +2919,8 @@ export class RealClojureAnalyzer implements ASTEngine.LanguageAnalyzer {
               // CLJ-D28: `hName` already carries its resolved namespace when the
               // caller read the head's fields, so `resolveQualified` is applied
               // only to the unqualified form.
-              pushRel(tSrc, alias ? hName : resolveQualified(hName), ASTEngine.RelationshipType.Calls, 0.9, { clojureSpecific: true, isGeneralCall: true, isThreadedStep: true, ...(bare ? { isBareStep: true } : {}), ...tTop }, line, arity, stepPos)
+              const boundAtStep = !alias && isLocallyBoundAt(hName, stepPos)
+              pushRel(tSrc, boundAtStep ? `${tSrc}\u0000${hName}` : (alias ? hName : resolveQualified(hName)), ASTEngine.RelationshipType.Calls, 0.9, { clojureSpecific: true, isGeneralCall: true, isThreadedStep: true, ...(bare ? { isBareStep: true } : {}), ...(boundAtStep ? { localBinding: true } : {}), ...tTop }, line, arity, stepPos)
               if (alias) {
                 const resolvedNs = namespaceAliases[alias] || alias
                 if (resolvedNs !== currentNamespace) pushRel(currentNamespace, resolvedNs, ASTEngine.RelationshipType.References, 0.8, { clojureSpecific: true, isLibraryDep: true }, line)
@@ -2618,6 +2945,15 @@ export class RealClojureAnalyzer implements ASTEngine.LanguageAnalyzer {
         // fall through to the builtin tracking below).
         else if (threadedSteps.has(node.startIndex) && formName && !isCoreCallSuppressed(formName, node.startIndex)) {
         }
+        // CLJ-D74: the member list of a `(. target (method args))` form was already published as a
+        // `uses` edge by the dot-form branch; walking it again would fabricate `calls -> method`.
+        else if (dotFormMemberLists.has(node.startIndex)) {
+        }
+        else if (genAnnotationLists.has(node.startIndex)) {
+        }
+        // CLJ-D76: the operator is not a callable var; its arguments were walked as code.
+        else if (operatorHeadLists.has(node.startIndex)) {
+        }
         // ── generic function calls (non-builtin form symbols) ────────────
         // C8: calls OUTSIDE any function (def/defonce initializers, top-level
         // side effects) attribute to the namespace — the load-time context
@@ -2638,6 +2974,15 @@ export class RealClojureAnalyzer implements ASTEngine.LanguageAnalyzer {
             // never a self-loop references edge (F5-cert).
             if (resolvedNs !== currentNamespace) pushRel(currentNamespace, resolvedNs, ASTEngine.RelationshipType.References, 0.8, { clojureSpecific: true, isLibraryDep: true }, line)
             if (q.name.endsWith("!") && activeFunction) activeFunction.metadata!.isPure = false
+          } else if (isLocallyBoundAt(formName, headStartIndex(node))) {
+            // ── CLJ-D73: A CALL TO A BINDING IS NOT A CALL TO A VAR. ───────────────────────────
+            // The target is spelled `<caller> <local>` and marked `localBinding: true` — the
+            // family's binding channel (`BINDING_SEP`, `incoming-rule.ts:605`), which is verified by
+            // the SPELLING itself and refuted the moment a declaration answers to the name. The
+            // bare name it replaces could never resolve (no project declares a parameter), and it
+            // read as an unresolved EDGE rather than as what it is.
+            pushRel(src, `${src} ${formName}`, ASTEngine.RelationshipType.Calls, 0.9, { clojureSpecific: true, isGeneralCall: true, localBinding: true, ...topMeta }, line, arity, headStartIndex(node))
+            if (formName.endsWith("!") && activeFunction) activeFunction.metadata!.isPure = false
           } else {
             pushRel(src, formName, ASTEngine.RelationshipType.Calls, 0.9, { clojureSpecific: true, isGeneralCall: true, ...topMeta }, line, arity, headStartIndex(node))
             if (formName.endsWith("!") && activeFunction) activeFunction.metadata!.isPure = false
@@ -2799,6 +3144,23 @@ export class RealClojureAnalyzer implements ASTEngine.LanguageAnalyzer {
     // It is a sweep and not a skip-in-the-branch on purpose: an absence is
     // cheaper to guarantee than an absence spread over six sites, and a name that
     // is not a name cannot be a symbol whatever produced it.
+    //
+    // THE ONE QUALIFIED-IDENTITY RULE (CLJ-IN1b, 2026-11-29). A member's identity is
+    // `<scope>/<name>`, and it is read from HERE so every emitter of a qualified target — the
+    // symbols' own `qualifiedName` (CLJ-IN1), `exports` (CLJ-IN1b) and `overrides` (CLJ-D61) —
+    // speaks one spelling. Two rules that must agree are two instruments, and this lane has already
+    // paid for that defect class twice.
+    //
+    // The two exemptions are not cosmetic: a symbol with NO scope (the namespace/module symbol, and
+    // an anonymous local) has no namespace to qualify with, and a name that ALREADY carries its
+    // namespace (a spec's `:ns/kw`, a `defmethod` on `a.b/m`) is its own identity.
+    const qualifiedIdentityOf = (s: ASTEngine.UniversalSymbol): string => {
+      const sc = typeof s.scope === "string" ? s.scope : ""
+      const nm = typeof s.name === "string" ? s.name : ""
+      if (nm.length === 0 || nm.includes("/")) return nm
+      if (sc.length === 0 || sc === nm) return nm
+      return `${sc}/${nm}`
+    }
     const PLACEHOLDER_NAMES = new Set(["unknown", "unnamed", "anonymous", "<unknown>"])
     {
       const isPlaceholder = (n: unknown): boolean => typeof n !== "string" || n.trim() === "" || PLACEHOLDER_NAMES.has(n.trim().toLowerCase())
@@ -2838,6 +3200,40 @@ export class RealClojureAnalyzer implements ASTEngine.LanguageAnalyzer {
         const live = new Set(symbols.map((s) => s as object))
         if (activeFunction && !live.has(activeFunction as object)) activeFunction = null
       }
+    }
+
+    // ── CLJ-D75 (2026-11-29): A FORWARD DECLARATION IS NOT A SECOND DECLARATION. ────────────────
+    //
+    // `(declare analyze-expression**)` in clj-kondo's analyzer.clj, then the real `(defn
+    // analyze-expression** …)` a few hundred lines down: ONE var. The analyzer publishes a symbol
+    // for each (CLJ-D23 keeps the forward declaration because it is a call TARGET), so the project's
+    // key space holds TWO declarations of the name — and production resolves a bare name only when
+    // its count is exactly 1, so every call to that var read AMBIGUOUS. MEASURED on the 3-repo arm:
+    // this class is the largest single source of `amb(decl)` on calls (`analyze-expression**` 41,
+    // `read*` 39, `print-method` 40, `extract-bindings` 22, …), and the same mechanism affects the
+    // store's tie-break picks.
+    //
+    // The sweep runs BEFORE the containers/exports passes and drops the forward-declaration SYMBOL
+    // only where the same file defines the same name at ns level — the definition is the one node a
+    // reader or an edge needs, and a promise of a name the file itself keeps is not a declaration.
+    // A `(declare x)` whose definition lives in ANOTHER file keeps its symbol: there the project
+    // really does have one declaration, and this file's promise is the only node it publishes.
+    {
+      const definedHere = new Set<string>()
+      for (const s of symbols) {
+        if (s.metadata?.isForwardDeclaration === true) continue
+        if (s.metadata?.isSpec === true) continue
+        if (s.ownerName && s.ownerName === s.scope && typeof s.name === "string") definedHere.add(`${s.ownerName}\u0000${s.name}`)
+      }
+      let droppedForwards = 0
+      for (let i = symbols.length - 1; i >= 0; i--) {
+        const s = symbols[i]!
+        if (s.metadata?.isForwardDeclaration !== true) continue
+        if (!definedHere.has(`${s.ownerName}\u0000${s.name}`)) continue
+        symbols.splice(i, 1)
+        droppedForwards++
+      }
+      void droppedForwards
     }
 
     // ── Post-loop: the `renders` RESOLUTION PASS ───────────────────────────
@@ -3033,6 +3429,19 @@ export class RealClojureAnalyzer implements ASTEngine.LanguageAnalyzer {
       // it is a dispatch entry, and the lane's own probe counts 233 of them as a
       // DIFFERENT construct from a redefinition.
       if (s.metadata?.isMethodImpl === true) return false
+      // CLJ-D63 (2026-11-29): A MEMBER IMPLEMENTATION IS NOT A NAMESPACE-LEVEL DEFINITION.
+      //
+      // `(reify I (deref [_] …) (deref [_ a b] …))` publishes TWO impl symbols named `deref`
+      // under one owner, and a `deftype`/`defrecord` may supply the same protocol method for
+      // several arities the same way. That is ONE definition with overloaded arities, not a
+      // redefinition, and the two symbols are not namespace-level vars at all. Found by the
+      // whole-file self-check on clojure/core.clj: `(defn future-call … (reify IDeref
+      // (deref [_] …) IBlockingDeref (deref [_ t v] …)))` published `overrides future-call ->
+      // deref` with `redefinition: true` — a row about a non-existent var named `deref` in
+      // namespace `future-call`. `defmethod` was excluded for the same reason (its impl symbols
+      // are the multimethod's, not a new var); the protocol/record/foreign-type impls are the
+      // other three producers of member symbols and they were missing.
+      if (s.metadata?.isProtocolMethodImpl === true || s.metadata?.isRecordMethod === true || s.metadata?.isForeignTypeImpl === true) return false
       // NAMESPACE-LEVEL, and the test is the owner's own scope rather than a name
       // list: a top-level form's owner IS the namespace in force where it was written
       // (`scope === ownerName`), while a protocol method's owner is the protocol and a
@@ -3121,7 +3530,19 @@ export class RealClojureAnalyzer implements ASTEngine.LanguageAnalyzer {
       if (s.metadata?.isMethodImpl === true || s.metadata?.isProtocolMethodImpl === true || s.metadata?.isRecordMethod === true) continue
       // A3: a non-identifier name is not publishable.
       if (!isPublishableName(s.name)) continue
-      const isNSLevel = !s.scope || s.scope === currentNamespace || (s.ownerName === currentNamespace)
+      const isNSLevel = !s.scope || s.scope === s.ownerName
+      // ── CLJ-D64 (2026-11-29): NAMESPACE-LEVEL MEANS THE SYMBOL'S OWN NAMESPACE. ────────────
+      //
+      // This test used to read `s.scope === currentNamespace`, where `currentNamespace` is the
+      // namespace in force at the END of the walk. A file with TWO `ns`/`in-ns` forms therefore
+      // exported only the LAST namespace's definitions: `clojure/test_clojure/ns_libs.clj` declares
+      // `clojure.test-clojure.ns-libs`, then switches to `temp-ns`, and its seven `deftest`s under
+      // the first namespace were not exported — measured as 7 MISSING rows against the lane's own
+      // truth, which reads each form's namespace at its own position. `scope === ownerName` is the
+      // same fact for every top-level form (both are the declaring namespace) and stays FALSE for a
+      // protocol method (`scope = ns.Proto`), a record field or a member impl, which is exactly the
+      // set this test exists to exclude. The EXPORT LIST's namespace attribution already reads the
+      // symbol's own owner (CLJ-D60), so the list and the edge now agree by construction.
       // CLJ-D23: a `(declare …)` var is public in its namespace but NOT defined
       // here, so it is not an export of this file. Without the exclusion the
       // declared name and the real `defn` of the same name are two public
@@ -3130,7 +3551,16 @@ export class RealClojureAnalyzer implements ASTEngine.LanguageAnalyzer {
       if (s.metadata?.isForwardDeclaration) continue
       if (s.metadata?.isSpec && definedNames.has(s.name)) continue
       if (isNSLevel && s.visibility === "public" && exportedKinds.has(s.kind)) {
-        const key = `${s.name}|${s.kind}`
+        // ── CLJ-D69 (2026-11-29): A NAME EXPORTED BY TWO NAMESPACES IS TWO EXPORTS. ──────────────
+        //
+        // The key was `name|kind`, i.e. FILE-scoped. A file with two `ns`/`in-ns` forms that defines
+        // the same name in each — clj-kondo's `corpus/cond_without_else.clj:6` `(def n …)` under
+        // `cond-without-else1` and `:12` `(def n …)` under `cond-without-else2` — therefore exported
+        // ONE `n` and silently dropped the other namespace's, measured as 3 MISSING rows (the .clj,
+        // .cljc and .cljs twins) against the lane's own truth. The identity of an export is the
+        // (namespace, name) PAIR, and the namespace is already computed below for the edge.
+        const exportNs = s.ownerName ? s.ownerName : s.kind === ASTEngine.SymbolKind.Module ? s.name : currentNamespace
+        const key = `${exportNs}|${s.name}|${s.kind}`
         if (seenExports.has(key)) continue
         seenExports.add(key)
         finalExports.push({ name: s.name, kind: s.kind, range: s.range, visibility: s.visibility })
@@ -3163,11 +3593,12 @@ export class RealClojureAnalyzer implements ASTEngine.LanguageAnalyzer {
       // — 415 functions and 68 variables over the 143-file clojure corpus.)
       if (e.visibility && e.visibility !== "public") continue
       if (!isPublishableName(e.name)) continue
-      const key = `${e.name}|${e.kind}`
+      const eNs = exportNamespaces[_i] ?? currentNamespace
+      const key = `${eNs}|${e.name}|${e.kind}`
       if (seenExports.has(key)) continue
       seenExports.add(key)
       finalExports.push(e)
-      finalExportNs.push(exportNamespaces[_i] ?? currentNamespace)
+      finalExportNs.push(eNs)
     }
     exports.length = 0
     exports.push(...finalExports)
@@ -3200,10 +3631,24 @@ export class RealClojureAnalyzer implements ASTEngine.LanguageAnalyzer {
       // and the `Module` row above is how the module reaches the graph at all,
       // as a SYMBOL, which is what `contains` and every traversal already use.
       if (ns === e.name) continue
-      const key = `${ns}->${e.name}`
+      // ── CLJ-IN1b (2026-11-29): THE TARGET IS THE EXPORTED NAME'S OWN IDENTITY, NOT ITS LEAF. ──
+      //
+      // `exports ns -> name` is the pair (namespace, member), and a Clojure member's identity is
+      // `ns/name` — the SAME spelling every symbol already publishes as its qualifiedName. The
+      // LEAF made the edge depend on a project-wide count: measured on the 3-repo arm (587 files),
+      // **69 exports edges read `amb(decl)`** because a name like `thread-bean` is exported by two
+      // or three namespaces of the same project. The member is not ambiguous — the namespace that
+      // exports it is what disambiguates it, and that IS the edge's own source. Production
+      // resolves exact qualifiedName first, so the qualified target lands on the one declaration
+      // the edge means.
+      //
+      // A name that ALREADY carries its namespace (a spec's `:my.ns/kw`) is not re-qualified: it is
+      // its own identity, and `ns/:ns/kw` is a name no reader can write.
+      const target = e.name.includes("/") ? e.name : `${ns}/${e.name}`
+      const key = `${ns}->${target}`
       if (exportEdgeSeen.has(key)) continue
       exportEdgeSeen.add(key)
-      pushRel(ns, e.name, ASTEngine.RelationshipType.Exports, 1.0,
+      pushRel(ns, target, ASTEngine.RelationshipType.Exports, 1.0,
         { clojureSpecific: true, isNamespaceExport: true, evidenceClass: "structural" }, e.range?.startLine ?? 0)
     }
 
@@ -3247,21 +3692,91 @@ export class RealClojureAnalyzer implements ASTEngine.LanguageAnalyzer {
       const cur = protoBySimple.get(seg)
       if (cur) cur.push(pn); else protoBySimple.set(seg, [pn])
     }
+    // ── CLJ-D61 (2026-11-29): BOTH ENDS OF AN OVERRIDE ARE MEMBER IDENTITIES, SPELLED THE
+    // LANGUAGE'S WAY. ────────────────────────────────────────────────────────────────────────────
+    //
+    // This pass used to publish `Owner.member` with a DOT (`Box.close -> Sealed.close`), copying the
+    // Haskell and Java lanes' separator. Clojure has no such identity: a protocol method is a member
+    // of the TYPE (`(defprotocol P (m [this]))` declares `m` under `P`), the analyzer already
+    // publishes that member as `ns.Type/method` (its `scope` is `ns.Type`), and the project's key
+    // space therefore answers `ns.Type/method` and NOT `Box.close`.
+    //
+    // MEASURED on the 3-repo arm (587 files): of 128 `overrides` edges, **86 were unresolved** and
+    // every one was a protocol-method override whose target was the dotted spelling; the 40 that
+    // resolved were the redefinition rows (which target a bare var name). The dot was not a cosmetic
+    // difference — it was the whole residual of the class.
+    //
+    // The identity is read from the SYMBOL the walk published, through ONE helper
+    // (`qualifiedIdentityOf`), so the override endpoints and the symbols' own `qualifiedName`
+    // cannot drift. A type or protocol this file does not declare (a Java class in `extend-type`, a
+    // protocol from another file) has no published symbol; its written spelling is kept
+    // (`java.util.Date/close`), because an invented namespace would be a worse claim than an
+    // unresolved edge.
+    const memberIdentityOf = new Map<string, string>()
+    for (const s of symbols) {
+      const owner = s.ownerName
+      if (!owner) continue
+      if (!(s.metadata?.isProtocolMethod || s.metadata?.isInterfaceMethod || s.metadata?.isProtocolMethodImpl || s.metadata?.isRecordMethod)) continue
+      memberIdentityOf.set(`${owner}\u0000${s.name}`, qualifiedIdentityOf(s))
+    }
     const overrideSeen = new Set<string>()
     for (const cand of overrideCandidates) {
-      // resolve the protocol: written name first, then the unique last segment
+      // ── CLJ-D66 (2026-11-29): THE PROTOCOL IS THE ONE THAT DECLARES THIS METHOD. ────────────
+      //
+      // The reader used to take the FIRST named protocol that this file declares, and only then ask
+      // whether it declares the method. A type that names two protocols — `(deftype PushbackReader
+      // [...] Reader (read-char …) IPushbackReader (unread …))` — therefore resolved `unread` to
+      // `Reader`, found it undeclared there, and DROPPED THE EDGE, even though `IPushbackReader`
+      // right beside it declares `unread` and the file is the only evidence needed. Measured on the
+      // clj-kondo corpus: cljs/tools/reader/reader_types.cljs loses both `PushbackReader/unread` and
+      // `IndexingPushbackReader/unread` this way, and the lane's own truth derives both.
+      //
+      // The join is also STRONGER now, not looser: “the protocol this implementation supplies” is
+      // exactly the listed protocol that declares the method, which is what Clojure requires at
+      // compile time. A listed protocol that declares nothing of the sort is not a candidate.
       let proto = ""
       for (const p of cand.protos) {
-        if (protoDeclares.has(p)) { proto = p; break }
-        if (p.indexOf(".") < 0) continue
-        const cands = protoBySimple.get(p.slice(p.lastIndexOf(".") + 1)) ?? []
-        if (cands.length === 1) { proto = cands[0]!; break }
+        const written = protoDeclares.has(p)
+          ? p
+          : (p.indexOf(".") >= 0
+              ? ((protoBySimple.get(p.slice(p.lastIndexOf(".") + 1)) ?? []).length === 1
+                  ? protoBySimple.get(p.slice(p.lastIndexOf(".") + 1))![0]!
+                  : "")
+              : "")
+        if (!written) continue
+        if (protoDeclares.get(written)?.has(cand.method)) { proto = written; break }
       }
+      // ── CLJ-D80 (2026-11-29): THE CROSS-FILE PROTOCOL OVERRIDE — IMPLEMENTED, MEASURED, WITHDRAWN. ──
+      //
+      // The hypothesis was worth implementing: a file that supplies `p/Proto`'s method names the
+      // protocol's namespace through its OWN `:as`/`:refer`/`:import` tables, so `<ns>.Proto/m` is
+      // written down in the file and is exactly the key the project publishes. The branch was built
+      // (alias -> libspec namespace, `:refer`ed protocol -> its libspec, `:import`ed interface ->
+      // the class table; 0.85 with `protocolDeclaredElsewhere: true`, since the other file's
+      // method list cannot be read per file) and run over the whole admitted population.
+      //
+      // MEASURED (arm `clojure-gate-final-confirm-2026-11-29.txt` -> the P1.7 arm):
+      //   overrides 144 -> 386 rows · resolved 140 -> 150 (+10) · extOK 0 -> 73 · UNRESOLVED 0 -> 159
+      //   TOTAL unresolved 2,520 -> 2,679.
+      // The +159 are protocols from libraries the corpus does not carry (`potemkin`, `schema.core`,
+      // `supplemental`): a target no project declaration answers and no claim can reach, because the
+      // closed language-root list does not include a third-party root. Ten rows were bought with a
+      // hundred and fifty-nine, and the gate's clause 1 counts them equally. WITHDRAWN, and the
+      // ruling stands on the measurement rather than on the prose that used to carry it.
+      //
+      // WHAT WOULD CHANGE THE ANSWER, stated so the next attempt is not blind: a claim that cites the
+      // PROJECT's own manifest (the fleet's `packageScope` channel, which needs the dependency list a
+      // manifest reader supplies) would make those 159 rows checkable. That is an index/manifest arm,
+      // not a per-file act, and this lane does not declare a dependency list it cannot verify.
       if (!proto) continue
+      // THE JOIN IS THE VERIFIED ONE: the protocol is this file's, AND it declares the method.
+      // (`CLJ-D66` picks the protocol that declares it; a listed protocol that declares nothing of
+      // the sort is not a candidate, and a protocol from another file is not a candidate at all —
+      // see CLJ-D80 above for the arm that measured the alternative and lost.)
       const declares = protoDeclares.get(proto)
       if (!declares || !declares.has(cand.method)) continue
-      const src = `${cand.type}.${cand.method}`
-      const tgt = `${proto}.${cand.method}`
+      const src = memberIdentityOf.get(`${cand.type}\u0000${cand.method}`) ?? `${cand.type}/${cand.method}`
+      const tgt = memberIdentityOf.get(`${proto}\u0000${cand.method}`) ?? `${proto}/${cand.method}`
       // CLJ-D59: a non-`calls` edge whose two ends are the same name carries no
       // information, and the lane's own ruling says so — the `exports` pass above
       // refuses `ns === e.name` for exactly this reason. Before `nil` was read as
@@ -3393,11 +3908,41 @@ export class RealClojureAnalyzer implements ASTEngine.LanguageAnalyzer {
     // attribution (and the store reads it separately). Only the SPELLING of the
     // qualified name moves, and only where there is a scope to qualify with —
     // a file-scope-less symbol (the module/namespace symbol) keeps its name.
+    // CLJ-IN1b: A NAME THAT ALREADY CARRIES ITS NAMESPACE IS NOT RE-QUALIFIED. Two producers write
+    // such a name: `(s/def ::email …)` publishes `:my.ns/email` (CLJ-D26) and a `defmethod` on a
+    // qualified multimethod publishes `proto/method`. Concatenating the scope onto either produced
+    // `my.ns/:my.ns/email` — a name no reader can write and no lookup can ask for. The identity of
+    // a qualified name IS that name.
     for (const s of symbols) {
-      const sc = typeof s.scope === "string" ? s.scope : ""
-      if (sc.length === 0 || sc === s.name) continue
-      s.qualifiedName = `${sc}/${s.name}`
+      const q = qualifiedIdentityOf(s)
+      if (q !== s.name) s.qualifiedName = q
     }
+
+    // ── CLJ-D78 (2026-11-29): THE INTEROP WALL, AND WHY THE CAUSE CHANNEL CANNOT SPELL IT. ──────
+    //
+    // WHAT THE WALL IS, MEASURED. This lane's residual is now dominated by ONE class: `uses` rows
+    // whose targets are Java MEMBER NAMES — `getenv`, `append`, `getName`, `getPath`, `charAt`,
+    // `startsWith` … A member read names a member of a TYPE, and the type is not a declaration: for
+    // the instance spellings `(.method obj)` and `(. obj (method))` the receiver's class is not
+    // written anywhere in the source, so no per-file analyzer can name it. On the 3-repo arm the
+    // class is 2,286 unresolved + 271 ambiguous rows after every other fix in this wave.
+    //
+    // THE FLEET'S INSTRUMENT FOR A ROW LIKE THIS IS BUCKET 3 (`metadata.baseBeyondRunScope`,
+    // `incoming-rule.ts` `CAUSE_CLAIM_KEY`), AND IT WAS TRIED AND IT CANNOT EXPRESS IT — a MEASURED
+    // ruling, not a preference. Property 3 of that channel requires `targetOwner(target) === base`,
+    // where `targetOwner` is "everything before the FINAL DOT" (`incoming-rule.ts:1234`). A Clojure
+    // interop target is a BARE MEMBER (`getenv`) or a BARE CLASS (`java.lang.System`), so it has no
+    // owner-dot at all: the claim is REFUTED before its reason is read. The arm recorded exactly
+    // that — **2,314 declared causes, all 2,314 REFUTED** (causeFAIL 2,314, clause 4 FAIL) — which is
+    // the laundering shape the contract refuses, so the emission was WITHDRAWN rather than tuned.
+    //
+    // WHAT THE LANE DOES INSTEAD. It states the wall where a statement can be checked: the number,
+    // the class, and the falsifier live in `docs/analyzers/clojure.md` and in the lane's declaration
+    // (`causeRulings` is NOT where it goes — a cause the arbiter cannot verify is worse than the
+    // honest gap), and the arbiter's own `resolution_caveats` block carries it for a reader. The
+    // rows stay UNRESOLVED: that is the true state of a per-file analyzer reading a language whose
+    // interop does not write its receiver's type, and a claim no check can reach is not a fix.
+    void 0
 
     // ── CLJ-EX2 (2026-10-20): THE LANGUAGE-NAMESPACE CLAIM IS THE INSTRUMENT THIS LANE'S
     // REASON EXISTS FOR.

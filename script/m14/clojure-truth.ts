@@ -48,6 +48,59 @@ function executionHead(list: Node): Node | null {
   }
   return null
 }
+
+/** The heads of the DEPENDENCY-DIRECTIVE lists. A list inside one of these is a LIBSPEC or a NAME
+ *  LIST — data the directive consumes — never a declaration or a call.
+ *
+ *  WHY THE ORACLE NEEDS IT (measured 2026-11-29): `clojure/test_clojure/pprint.clj:14` writes
+ *  `(:use [clojure.test :only (deftest is are run-tests)])`, and the truth's export walk read the
+ *  NAME LIST `(deftest is are run-tests)` as a `deftest` FORM, deriving `exports ns -> ns/is` and
+ *  `-> ns/are` for two names the file never declares. Two rows on the clojure corpus, both charged
+ *  to the analyzer as MISSING. The ANALYZER has had this guard since CLJ-D22 (`site` in the walk);
+ *  the truth did not, which is the one-sided shape this file's header exists to avoid. */
+const DIRECTIVE_HEADS = new Set(["require", "use", "import", "refer", "refer-clojure", "require-macros", "use-macros", "refer-macros"])
+function inDirectiveSite(node: Node): boolean {
+  for (let p: Node | null = node.parent; p; p = p.parent) {
+    if (p.type !== "list_lit") continue
+    const h = executionHead(p)
+    if (!h) continue
+    const name = h.type === "sym_lit"
+      ? (h.childForFieldName("name")?.text ?? h.text)
+      : (h.type === "kwd_lit" ? (h.childForFieldName("name")?.text ?? "").replace(/^:/, "") : "")
+    if (DIRECTIVE_HEADS.has(name)) return true
+  }
+  return false
+}
+
+/** The indices of `case` children that are CONSTANT GROUPS — the analyzer's CLJ-D36 parity.
+ *
+ *  `(case x (def defonce defmulti) …)` names a GROUP of unevaluated constants; it does not call
+ *  `def`. The analyzer has skipped those lists since CLJ-D36 (`caseSkip`), and the truth must skip
+ *  the same ones or it derives declarations the language never evaluates: measured on
+ *  clj-kondo/src/clj_kondo/impl/analyzer.clj:3566, whose `case` constant groups are written
+ *  `(def defonce defmulti goog-define)` and `(defn defn- defmacro definline)` — four one-sided
+ *  `exports` rows, all of a namespace "exporting" the name `defn-`. The parity is computed over
+ *  EXECUTABLE children (comments and discards are not positions) and the trailing default is never
+ *  a constant, exactly as the analyzer counts it. */
+function caseConstantIndices(list: Node): Set<number> {
+  const exec: number[] = []
+  for (let i = 0; i < list.namedChildCount; i++) {
+    const c = list.namedChild(i)
+    if (!c || c.type === "comment" || c.type === "dis_expr") continue
+    exec.push(i)
+  }
+  const hasDefault = exec.length % 2 === 1
+  const defaultIdx = hasDefault ? exec[exec.length - 1]! : -1
+  const skip = new Set<number>()
+  for (let pos = 2; pos < exec.length; pos += 2) {
+    const idx = exec[pos]!
+    if (idx === defaultIdx) continue
+    const c = list.namedChild(idx)
+    if (c && c.type === "list_lit") skip.add(idx)
+  }
+  return skip
+}
+
 function callArityOf(list: Node): number {
   const head = executionHead(list)
   if (!head) return 0
@@ -181,7 +234,10 @@ function namespaceTimeline(root: Node): NsCtx[] {
         if (v) out.push({ at: n.startIndex, name: v, aliases: aliasTableOf(n, v) })
       }
     }
-    for (let i = 0; i < n.namedChildCount; i++) { const c = n.namedChild(i); if (c) rec(c, depth) }
+    const caseSkipKids = n.type === "list_lit" && (() => { const h = executionHead(n); return h && h.type === "sym_lit" && (h.childForFieldName("name")?.text ?? h.text) === "case" })()
+      ? caseConstantIndices(n)
+      : null
+    for (let i = 0; i < n.namedChildCount; i++) { if (caseSkipKids?.has(i)) continue; const c = n.namedChild(i); if (c) rec(c, depth) }
   }
   rec(root, 0)
   out.sort((a, b) => a.at - b.at)
@@ -970,11 +1026,39 @@ export function deriveClojureUsesTruth(root: Node): TruthEdge[] {
 export function deriveClojureStaticUsesTruth(root: Node, isSuppressed: (head: string) => boolean): TruthEdge[] {
   const out: TruthEdge[] = []
   const seen = new Set<string>()
+  const classTable = classTableOf(root)
+  const aliasTl = aliasTimelineOf(root)
   walk(root, (node, owner) => {
     const head = executionHead(node)
     if (!head || head.type !== "sym_lit") return
     const formName = symName(head)
     if (NON_CODE_HEADS.has(formName)) return
+    // ── CLJ-D74 PARITY: `(. target (method args))` — THE DOT FORM. ────────────────────────────
+    // The canonical instance interop: the member is the head of a child LIST, and it is a MEMBER
+    // READ (`uses`), never a call. The analyzer's dot-form branch publishes it, so a truth that
+    // does not derive it reports the analyzer's own correct rows as unexplained.
+    if (formName === ".") {
+      const line = head.startPosition.row + 1
+      for (let i = 2; i < node.namedChildCount; i++) {
+        const c = node.namedChild(i)
+        if (!c) continue
+        let m = ""
+        if (c.type === "sym_lit") m = symName(c)
+        else if (c.type === "list_lit") { const mh = executionHead(c); m = mh && mh.type === "sym_lit" ? symName(mh) : "" }
+        m = m.replace(/^-(?=[A-Za-z_])/, "")
+        if (!m) continue
+        const e = { source: owner, target: m, type: ASTEngine.RelationshipType.Uses, line, callArity: c.type === "list_lit" ? callArityOf(c) : 0 } as TruthEdge
+        const k = edgeKey(e)
+        if (seen.has(k)) continue
+        seen.add(k)
+        out.push(e)
+      }
+      return
+    }
+    // THE SUPPRESSION CHECK COMES AFTER THE DOT FORM, and the order is the whole fix: `.` is IN the
+    // core list, so asking "is this the language?" first returned before the member could be read —
+    // measured on the clojure repo: `uses -> creator` and `uses -> setMacro` (the two canonical
+    // dot-form members in core.clj's bootstrap) read UNEXPLAINED with the branch below the check.
     if (isSuppressed(formName)) return
     // A static head is `Class/.member` — it does NOT start with a dot, which is
     // what distinguishes it from the instance form. The `/.` test below is the
@@ -991,9 +1075,20 @@ export function deriveClojureStaticUsesTruth(root: Node, isSuppressed: (head: st
     // `calls -> java.io.File./getName`.
     const afterDot = formName.charCodeAt(slash + 1) === 46
     const beforeDot = formName.charCodeAt(slash - 1) === 46
-    if (!afterDot && !beforeDot) return
+    // ── CLJ-D71 PARITY (2026-11-29): THE THIRD SPELLING, `Class/member`. ─────────────────────────
+    // No dot at all, so this reader returned — and the analyzer used to publish it as a `calls`
+    // edge to a var no namespace declares (350 rows on the 3-repo arm). The discriminator is the
+    // ALIAS TABLE: an upper-case prefix that is not a registered alias is a CLASS (namespaces are
+    // lower-case by convention, and the file states its aliases). Measured: of 512 bare
+    // `Upper-or-lower/member` residual calls, 350 had an upper-case, non-alias prefix and 162 were
+    // ordinary lower-case namespace calls.
+    const aliasesHere = aliasesInForce(aliasTl, node.startIndex)
+    const prefix = formName.slice(0, slash)
+    const noDotSpelling = !afterDot && !beforeDot && /^[A-Z]/.test(prefix) && !aliasesHere.has(prefix)
+    if (!afterDot && !beforeDot && !noDotSpelling) return
     const member = afterDot ? formName.slice(slash + 2) : formName.slice(slash + 1)
-    const cls = afterDot ? formName.slice(0, slash) : formName.slice(0, slash - 1)
+    const clsWritten = afterDot ? formName.slice(0, slash) : beforeDot ? formName.slice(0, slash - 1) : prefix
+    const cls = classIdentityOf(clsWritten, classTable)
     if (!member || !cls) return
     const line = head.startPosition.row + 1
     for (const e of [
@@ -1471,6 +1566,16 @@ function ctorClassOf(node: Node): string | null {
     const c0 = lastSeg.charCodeAt(0)
     if (c0 >= 65 && c0 <= 90) return cls
   }
+  // CLJ-D72 parity: `(defrecord Rec …)` also generates `map->Rec`, and the analyzer publishes that
+  // spelling as `instantiates Rec`. A `map->` head whose final segment is NOT capitalised is an
+  // ordinary var a project may define and stays a call.
+  if (form.startsWith("map->") && form.length > 5) {
+    const cls = form.slice(5)
+    const namePart = cls.includes("/") ? cls.slice(cls.lastIndexOf("/") + 1) : cls
+    const lastSeg = namePart.includes(".") ? namePart.slice(namePart.lastIndexOf(".") + 1) : namePart
+    const c0 = lastSeg.charCodeAt(0)
+    if (c0 >= 65 && c0 <= 90) return cls
+  }
   return null
 }
 
@@ -1505,6 +1610,7 @@ export function deriveClojureInstantiatesTruth(root: Node): RelEdge[] {
   const out: RelEdge[] = []
   const seen = new Set<string>()
   const tl = namespaceTimeline(root)
+  const classTable = classTableOf(root)
   const activeFn = activeFunctionOf(root)
   walk(root, (node, owner) => {
     if (node.type !== "list_lit") return
@@ -1515,7 +1621,7 @@ export function deriveClojureInstantiatesTruth(root: Node): RelEdge[] {
     if (form === "comment" || form === "quote") return
     const cls0 = ctorClassOf(node)
     if (!cls0) return
-    const cls = resolveAlias(cls0, aliasesAt(tl, node.startIndex))
+    const cls = classIdentityOf(resolveAlias(cls0, aliasesAt(tl, node.startIndex)), classTable)
     const line = h.startPosition.row + 1
     // CLJ-D48, THE `instantiates` HALF: the source is the analyzer's `activeFunction`
     // and not `walk`'s owner. 299 edges, and the three positions that differ are listed
@@ -1599,7 +1705,11 @@ export function deriveClojureTypeRelationTruth(root: Node): RelEdge[] {
     // The analyzer resolves EVERY protocol and type name through
     // `resolveQualified`, so the truth must too — see `aliasTableOf`.
     const al = aliasesAt(tl, node.startIndex)
-    const R = (n: string): string => resolveAlias(n, al)
+    // CLJ-D70 parity: `Object` in a `deftype` clause is `java.lang.Object`, and an imported
+    // interface (`FileNameMap`) is its package's — the analyzer resolves both through its class
+    // table, so the mirror must read the same table.
+    const ct = classTableOf(root)
+    const R = (n: string): string => classIdentityOf(resolveAlias(n, al), ct)
     // A `reify`/`proxy` builds an ANONYMOUS type, and the analyzer's C9 branch
     // walks their bodies with `previousActiveFunction: null`, so its `ctxName`
     // falls back to the NAMESPACE rather than the enclosing function. Observed:
@@ -1849,6 +1959,83 @@ const SPECIAL_FORM_HEADS = new Set([
   ".", "&",
 ])
 
+
+/**
+ * ── CLJ-D70 PARITY (2026-11-29): THE CLASS A BARE NAME DENOTES. ─────────────────────────────────
+ *
+ * The analyzer resolves a bare capitalised class name through the file's own imports, then
+ * `java.lang`, then the project. The oracle must read the SAME three sources or the two disagree
+ * about the package on every ctor/heritage/interop row — measured on the 3-repo arm: 909 bare
+ * class targets, 234 distinct, of which the java.lang names alone are ~330 rows.
+ *
+ * The list is CLOSED and identical to the analyzer's `CLOJURE_JAVA_LANG`: a bare name outside it
+ * keeps its written spelling, because `java.lang.LinkedBlockingQueue` (a `java.util` class) is a
+ * resolved-but-FALSE package, and a bare unresolved name is better than that.
+ */
+const JAVA_LANG_CLASSES: ReadonlySet<string> = new Set([
+  "Object", "String", "CharSequence", "StringBuilder", "StringBuffer", "Number", "Integer", "Long",
+  "Double", "Float", "Short", "Byte", "Character", "Boolean", "Void", "Math", "StrictMath",
+  "System", "Runtime", "Thread", "ThreadGroup", "ThreadLocal", "Runnable", "Class", "ClassLoader",
+  "Enum", "Iterable", "Comparable", "Cloneable", "AutoCloseable", "Appendable", "Readable",
+  "Throwable", "Exception", "RuntimeException", "Error", "AssertionError", "IllegalArgumentException",
+  "IllegalStateException", "UnsupportedOperationException", "IndexOutOfBoundsException",
+  "ArrayIndexOutOfBoundsException", "NullPointerException", "NumberFormatException",
+  "ClassCastException", "ArithmeticException", "InterruptedException", "CloneNotSupportedException",
+  "SecurityException", "NoSuchMethodException", "IllegalAccessException", "InstantiationException",
+  "ReflectiveOperationException", "LinkageError", "VirtualMachineError", "OutOfMemoryError",
+  "StackOverflowError", "ExceptionInInitializerError", "NoClassDefFoundError", "UnsatisfiedLinkError",
+  "Process", "ProcessBuilder", "StackTraceElement", "Package", "Module", "Deprecated", "Override",
+  "SuppressWarnings", "SafeVarargs", "FunctionalInterface", "Record", "ClassValue", "CharacterData",
+])
+
+/** THE FILE'S IMPORT TABLE — simple class name -> fully-qualified, read from `(:import …)` and
+ *  `(import …)` sites. The analyzer reads the same nodes (`handleLibNode`), so the two cannot drift. */
+function classTableOf(root: Node): Map<string, string> {
+  const table = new Map<string, string>()
+  const rec = (n: Node): void => {
+    if (n.type === "list_lit") {
+      const h = executionHead(n)
+      const hn = h === null ? "" : (h.type === "kwd_lit"
+        ? `:${h.childForFieldName("name")?.text ?? ""}`
+        : (h.type === "sym_lit" ? symName(h) : ""))
+      if (hn === ":import" || hn === "import") {
+        for (let i = 1; i < n.namedChildCount; i++) {
+          const spec = n.namedChild(i)
+          if (!spec) continue
+          if (spec.type === "sym_lit") {
+            const full = symName(spec)
+            const leaf = full.slice(full.lastIndexOf(".") + 1)
+            if (leaf.length > 0 && full.includes(".")) table.set(leaf, full)
+          } else if (spec.type === "vec_lit" || spec.type === "list_lit") {
+            const pkg = spec.namedChild(0)
+            const pkgName = pkg && pkg.type === "sym_lit" ? symName(pkg) : ""
+            for (let k = 1; k < spec.namedChildCount; k++) {
+              const cls = spec.namedChild(k)
+              if (!cls || cls.type !== "sym_lit") continue
+              const nm = symName(cls)
+              const leaf = nm.slice(nm.lastIndexOf(".") + 1)
+              if (pkgName && leaf) table.set(leaf, `${pkgName}.${leaf}`)
+            }
+          }
+        }
+      }
+    }
+    for (let i = 0; i < n.namedChildCount; i++) { const c = n.namedChild(i); if (c) rec(c) }
+  }
+  rec(root)
+  return table
+}
+
+/** THE PACKAGE A WRITTEN CLASS NAME DENOTES: the file's import, else `java.lang`, else as written. */
+function classIdentityOf(written: string, table: Map<string, string>): string {
+  if (!written) return written
+  if (written.includes(".") || written.includes("/")) return written
+  const imported = table.get(written)
+  if (imported) return imported
+  if (JAVA_LANG_CLASSES.has(written)) return `java.lang.${written}`
+  return written
+}
+
 /** The member of a static-interop head, or null — both dot positions (CLJ-D32). */
 function staticInteropMemberOf(head: string): string | null {
   const slash = head.lastIndexOf("/")
@@ -1861,12 +2048,21 @@ function staticInteropMemberOf(head: string): string | null {
   return afterDot ? head.slice(slash + 2) : member
 }
 
+/** The `is` OPERATORS — `defmethod assert-expr '<op>` declarations, not vars (CLJ-D76 parity). */
+const IS_OPERATORS = new Set(["thrown?", "thrown-with-msg?", "thrown-with-cause-msg?", "fails-with-cause?"])
+
 /** Does a `->Class` head's final segment begin uppercase? The ctor test. */
 function ctorIsUppercase(form: string): boolean {
   const cls = form.slice(2)
   const namePart = cls.includes("/") ? cls.slice(cls.indexOf("/") + 1) : cls
   const lastSeg = namePart.includes(".") ? namePart.slice(namePart.lastIndexOf(".") + 1) : namePart
   return lastSeg.charCodeAt(0) >= 65 && lastSeg.charCodeAt(0) <= 90
+}
+
+/** The head's byte offset — the position a suppression/binding test is asked about. */
+function pos0(list: Node): number {
+  const h = executionHead(list)
+  return h ? h.startIndex : list.startIndex
 }
 
 /** The head's name for a list, or "" — the truth's own reader, not the analyzer's. */
@@ -1877,7 +2073,7 @@ function formNameOf(list: Node): string {
 }
 
 /** The `(name, span)` a symbol binds, or null — a mirror of `shadowRangeOf`. */
-function shadowRangeOf(candidate: Node): { name: string; start: number; end: number } | null {
+function shadowRangeOf(candidate: Node): { name: string; start: number; end: number; local: boolean } | null {
   const nm = symName(candidate)
   if (!nm) return null
   const parent = candidate.parent
@@ -1888,7 +2084,7 @@ function shadowRangeOf(candidate: Node): { name: string; start: number; end: num
     // a def-family NAME binds when the form COMPLETES, so a `(comment …)` inside
     // this form's own init is still the macro
     if (SHADOW_DEF_NAME_HEADS.has(hn) && parent.namedChild(1)?.startIndex === candidate.startIndex) {
-      return { name: nm, start: parent.endIndex, end: Infinity }
+      return { name: nm, start: parent.endIndex, end: Infinity, local: false }
     }
     // a letfn fn-spec head: `[(comment [args] body) …]` binds for the whole letfn
     if (parent.namedChild(0)?.startIndex === candidate.startIndex) {
@@ -1896,13 +2092,13 @@ function shadowRangeOf(candidate: Node): { name: string; start: number; end: num
       if (specVec && specVec.type === "vec_lit") {
         const letfnForm = specVec.parent
         if (letfnForm && letfnForm.type === "list_lit" && formNameOf(letfnForm) === "letfn" && letfnForm.namedChild(1)?.startIndex === specVec.startIndex) {
-          return { name: nm, start: letfnForm.startIndex, end: letfnForm.endIndex }
+          return { name: nm, start: letfnForm.startIndex, end: letfnForm.endIndex, local: false }
         }
       }
       // a protocol/interface SIGNATURE head (CLJ-D19)
       const declForm = parent.parent
       if (declForm && declForm.type === "list_lit" && SHADOW_PROTO_SIG_PARENTS.has(formNameOf(declForm)) && declForm.namedChild(0)?.startIndex !== parent.startIndex) {
-        return { name: nm, start: declForm.endIndex, end: Infinity }
+        return { name: nm, start: declForm.endIndex, end: Infinity, local: false }
       }
     }
     return null
@@ -1914,19 +2110,19 @@ function shadowRangeOf(candidate: Node): { name: string; start: number; end: num
     if (SHADOW_FN_PARAM_HEADS.has(head)) {
       for (let i = 0; i < gp.namedChildCount; i++) {
         const c = gp.namedChild(i)
-        if (c?.type === "vec_lit") return c.startIndex === parent.startIndex ? { name: nm, start: gp.startIndex, end: gp.endIndex } : null
+        if (c?.type === "vec_lit") return c.startIndex === parent.startIndex ? { name: nm, start: gp.startIndex, end: gp.endIndex, local: true } : null
       }
       return null
     }
     if (SHADOW_BINDING_VEC_HEADS.has(head) && gp.namedChild(1)?.startIndex === parent.startIndex) {
-      return { name: nm, start: gp.startIndex, end: gp.endIndex }
+      return { name: nm, start: gp.startIndex, end: gp.endIndex, local: true }
     }
     // a multi-arity clause: the vec is the FIRST named child of a list whose
     // parent is a fn/defn form, so the param covers that clause
     if (gp.namedChild(0)?.startIndex === parent.startIndex) {
       const ggp = gp.parent
       if (ggp && ggp.type === "list_lit" && SHADOW_FN_PARAM_HEADS.has(formNameOf(ggp))) {
-        return { name: nm, start: gp.startIndex, end: gp.endIndex }
+        return { name: nm, start: gp.startIndex, end: gp.endIndex, local: true }
       }
     }
     // a letfn fn-spec PARAM vector covers its own spec form only
@@ -1935,7 +2131,7 @@ function shadowRangeOf(candidate: Node): { name: string; start: number; end: num
       if (specVec && specVec.type === "vec_lit") {
         const letfnForm = specVec.parent
         if (letfnForm && letfnForm.type === "list_lit" && formNameOf(letfnForm) === "letfn" && letfnForm.namedChild(1)?.startIndex === specVec.startIndex) {
-          return { name: nm, start: gp.startIndex, end: gp.endIndex }
+          return { name: nm, start: gp.startIndex, end: gp.endIndex, local: true }
         }
       }
     }
@@ -2097,7 +2293,7 @@ export function deriveClojureCallsTruth(
 
   // PRE-PASS: every name the file binds, and where. Collected before the walk so
   // the gate can ask about a position that has not been visited yet.
-  const shadowIndex = new Map<string, Array<{ start: number; end: number }>>()
+  const shadowIndex = new Map<string, Array<{ start: number; end: number; local: boolean }>>()
   {
     const st: Node[] = [root]
     while (st.length > 0) {
@@ -2115,12 +2311,15 @@ export function deriveClojureCallsTruth(
       //    isolation, and wrong in aggregate: it turns a non-core local into a
       //    shadowed one, and the walk publishes it down a path the analyzer's
       //    suppression gate never even reaches.
-      if (n.type === "sym_lit" && isCore(symName(n))) {
+      // CLJ-D73 parity: EVERY binding is recorded, not only a CORE-named one — the second consumer
+      // ("is this call a call to a LOCAL binding?") needs the local names, which are the ones a
+      // Clojure program calls most. The analyzer's table was widened in the same wave.
+      if (n.type === "sym_lit") {
         const r = shadowRangeOf(n)
         if (r) {
           const list = shadowIndex.get(r.name)
-          if (list) list.push({ start: r.start, end: r.end })
-          else shadowIndex.set(r.name, [{ start: r.start, end: r.end }])
+          if (list) list.push({ start: r.start, end: r.end, local: r.local })
+          else shadowIndex.set(r.name, [{ start: r.start, end: r.end, local: r.local }])
         }
       }
       for (let i = 0; i < n.namedChildCount; i++) { const c = n.namedChild(i); if (c) st.push(c) }
@@ -2130,6 +2329,13 @@ export function deriveClojureCallsTruth(
     const list = shadowIndex.get(name)
     if (list === undefined) return false
     for (let i = 0; i < list.length; i++) { const r = list[i]!; if (pos >= r.start && pos < r.end) return true }
+    return false
+  }
+  /** CLJ-D73 parity: is this name bound by a LOCAL (parameter, let binding, letfn spec) here? */
+  const isLocallyBoundAt = (name: string, pos: number): boolean => {
+    const list = shadowIndex.get(name)
+    if (list === undefined) return false
+    for (let i = 0; i < list.length; i++) { const r = list[i]!; if (r.local && pos >= r.start && pos < r.end) return true }
     return false
   }
   // The core list is passed IN rather than imported, for the reason the calls
@@ -2218,7 +2424,46 @@ export function deriveClojureCallsTruth(
     if (form.startsWith(".") && form !== "..") return
     if (form.endsWith(".") && form.length > 1 && !form.startsWith(".")) return
     if (staticInteropMemberOf(form) !== null) return
+    // ── CLJ-D74/D76/D77 PARITY (2026-11-29) ────────────────────────────────────────────────────
+    // Three shapes the analyzer stopped publishing as `calls` in this wave, each measured:
+    //   · the `(method args)` list of a `(. target (method args))` form — a MEMBER INVOCATION
+    //     (`(. gen (visitCode))` is the canonical Clojure instance interop, and the analyzer's
+    //     dot-form branch publishes it as `uses`, so a `calls -> visitCode` here is a one-sided row);
+    //   · a `thrown?` / `thrown-with-msg?` operator of clojure.test's `is` — not a var at all
+    //     (`assert-expr` methods), 315 analyzer rows before the fix;
+    //   · every list under a `gen-class`/`gen-interface` `:annotations` value — JAVA ANNOTATION
+    //     descriptors the AOT compiler reads (`(WebServiceRef {:name …})`), never evaluated.
+    {
+      const parent = node.parent
+      if (parent && parent.type === "list_lit") {
+        const ph = executionHead(parent)
+        const phName = ph && ph.type === "sym_lit" ? symName(ph) : ""
+        if (phName === ".") return
+        if (phName === "gen-class" || phName === "gen-interface") {
+          // only the `:annotations` VALUE, found by walking the option pairs
+          for (let i = 1; i < parent.namedChildCount; i++) {
+            const k = parent.namedChild(i)
+            if (!k || k.type !== "kwd_lit") continue
+            if ((k.childForFieldName("name")?.text ?? "") !== "annotations") continue
+            const v = parent.namedChild(i + 1)
+            let anc: Node | null = node
+            while (anc && anc !== v) anc = anc.parent
+            if (anc === v) return
+          }
+        }
+      }
+    }
+    if (IS_OPERATORS.has(form)) return
+    if (form.startsWith("map->") && form.length > 5 && ctorIsUppercase(`->${form.slice(5)}`)) return
     if (form.startsWith("->") && form.length > 2 && form !== "->>" && ctorIsUppercase(form)) return
+    // CLJ-D71/D72 parity: `Class/member` with an upper-case prefix that is NOT an alias is a STATIC
+    // MEMBER ACCESS (`uses`), and `map->Rec` is a record CONSTRUCTOR (`instantiates`) — neither is a
+    // call to a var. Both are derived by their own oracles from the same tree.
+    {
+      const sl = form.indexOf("/")
+      if (sl > 0 && /^[A-Z]/.test(form.slice(0, sl)) && !aliasesInForce(aliasTl, node.startIndex).has(form.slice(0, sl))) return
+      if (form.startsWith("map->") && form.length > 5 && ctorIsUppercase(`->${form.slice(5)}`)) return
+    }
     const pos = h.startIndex
     if (suppressed(form, pos)) return
     const slash = form.indexOf("/")
@@ -2261,6 +2506,21 @@ export function deriveClojureCallsTruth(
     // The minimal reproduction that found it is four lines: `(defn first [x] x)`
     // then `(first x)`. The analyzer publishes it; this did not.
     if (SPECIAL_FORM_HEADS.has(form)) return
+    // ── CLJ-D73 PARITY: A CALL TO A BINDING IS SPELLED AS A BINDING. ─────────────────────────────
+    // The analyzer publishes a call to a parameter/`let` binding as `<caller>\u0000<name>` with
+    // `localBinding: true` (the family's `BINDING_SEP` channel). The truth must spell it the same
+    // way or the comparison reads one edge as two — measured on the clojure repo: 339 MISSING and
+    // 719 unexplained before this mirror.
+    if (isLocallyBoundAt(form, pos0(h))) {
+      // THE SOURCE IN THE SPELLING IS THE ANALYZER'S SOURCE. The target embeds the caller, so the
+      // caller must be read the way the analyzer reads it (`activeFunction`, else the namespace in
+      // force) — NOT `walk`'s owner, which tracks `def` as well. Measured: without this the same
+      // edge read `gen-math\u0000body` from the truth and `emit-fn\u0000body` from the analyzer.
+      const af = activeFunctionOf(root).get(node.startIndex)
+      const src = af || nsAt(namespaceTimeline(root), node.startIndex) || "user"
+      push(src, `${src}\u0000${form}`)
+      return
+    }
     // CLJ-D47: AN EDGE WITH NO ATTRIBUTABLE OWNER IS STILL A REAL CALL.
     //
     // `push` drops any edge whose `from` is empty, on the reasonable-sounding
@@ -2424,7 +2684,10 @@ export function deriveClojureImportsTruth(root: Node): RelEdge[] {
       }
     }
     // A list inside quote/syntax-quote/#_ is DATA: its forms are not dependencies of this file.
-    for (let i = 0; i < n.namedChildCount; i++) { const c = n.namedChild(i); if (c) rec(c, depth) }
+    const caseSkipKids = n.type === "list_lit" && (() => { const h = executionHead(n); return h && h.type === "sym_lit" && (h.childForFieldName("name")?.text ?? h.text) === "case" })()
+      ? caseConstantIndices(n)
+      : null
+    for (let i = 0; i < n.namedChildCount; i++) { if (caseSkipKids?.has(i)) continue; const c = n.namedChild(i); if (c) rec(c, depth) }
   }
   rec(root, 0)
   return out
@@ -2442,6 +2705,9 @@ export function deriveClojureExportsTruth(root: Node): RelEdge[] {
   const out: RelEdge[] = []
   const timeline = namespaceTimeline(root)
   const exportsByName = new Map<string, { ns: string; name: string; line: number }>()
+  /** the SPEC annotations, held apart until the definitions are known: a spec annotates a var and is
+   *  not a second public entity when a definition claims the name (CLJ-D38). */
+  const specsByName = new Map<string, { ns: string; name: string; line: number }>()
 
   const privateMeta = (n: Node): boolean => {
     // METADATA-ONLY MATCHING. The first version searched the first three children's TEXT for the
@@ -2489,6 +2755,8 @@ export function deriveClojureExportsTruth(root: Node): RelEdge[] {
     return false
   }
   // DATA IS NOT CODE: a definition inside quote/comment/#_ is a value, not this file's export.
+  // AND A LIBSPEC SITE IS DATA TOO (see `inDirectiveSite`): a `:only`/`:refer` name list is a
+  // directive's argument, never a form of this file.
   const rec = (n: Node, data: number): void => {
     if (n.type === "dis_expr" || n.type === "quoting_lit") return
     let depth = data
@@ -2498,7 +2766,41 @@ export function deriveClojureExportsTruth(root: Node): RelEdge[] {
       const h = executionHead(n)
       const head = h && h.type === "sym_lit" ? symName(h) : ""
       if (head === "comment") return
-      const defnSpelling = /^(?:s|mu)\/defn-?$/.test(head)
+      if (DIRECTIVE_HEADS.has(head) || inDirectiveSite(n)) {
+        const caseSkipKids = n.type === "list_lit" && (() => { const h = executionHead(n); return h && h.type === "sym_lit" && (h.childForFieldName("name")?.text ?? h.text) === "case" })()
+      ? caseConstantIndices(n)
+      : null
+    for (let i = 0; i < n.namedChildCount; i++) { if (caseSkipKids?.has(i)) continue; const c = n.namedChild(i); if (c) rec(c, depth) }
+        return
+      }
+      // A defining macro may be NAMESPACE-QUALIFIED: `s/defn`, `mu/defn`, `schema.core/defn`
+      // (clj-kondo corpus/schema/defs.clj:30). The analyzer reads the BARE head (CLJ-D55), so the
+      // mirror must too or it loses the export of every `schema.core/defn` function.
+      const defnHead = head.includes("/") ? head.slice(head.lastIndexOf("/") + 1) : head
+      const defnSpelling = /^defn-?$/.test(defnHead)
+      // ── A SPEC NAMES A PUBLIC ENTITY TOO (CLJ-D26/D38 parity) ────────────────────────────────
+      // `(s/def ::email :string?)` and `(s/fdef foo :args …)` register a spec under a name this
+      // namespace owns, and the analyzer publishes that name as an export when no definition claims
+      // it. The truth derived no spec at all, so `corpus/spec_syntax.clj` alone reported six
+      // one-sided rows. The identity rules are the analyzer's: `::kw` is qualified against the
+      // namespace (`:ns/kw`), and a name written with ANOTHER namespace's qualifier (`str/starts-with?`)
+      // is an annotation of that namespace's var, not an export of this file.
+      if (head === "s/def" || head === "s/fdef" || head === "clojure.spec.alpha/def" || head === "clojure.spec.alpha/fdef") {
+        const argNode = n.namedChild(1)
+        if (argNode && argNode.type !== "num_lit" && argNode.type !== "str_lit" && argNode.type !== "bool_lit" && argNode.type !== "char_lit") {
+          const raw = argNode.type === "kwd_lit" ? (argNode.text ?? "") : symName(argNode)
+          const ns = nsAt(timeline, n.startIndex) || "user"
+          let specName = raw
+          if (argNode.type === "kwd_lit" && raw.startsWith("::")) specName = `:${ns}/${raw.slice(2)}`
+          const slash = specName.indexOf("/")
+          const qualifier = slash > 0 ? specName.slice(0, slash) : ""
+          const foreignQualified = qualifier.length > 0 && qualifier !== ns && !qualifier.startsWith(":") ? true : (qualifier.startsWith(":") && slash > 0 ? specName.slice(1, slash) !== ns : false)
+          if (specName && !foreignQualified && specName !== ns) {
+            const key = `${ns}->${specName}`
+            if (!specsByName.has(key)) specsByName.set(key, { ns, name: specName, line: n.startPosition.row + 1 })
+          }
+        }
+      }
       if ((isDefLikeHead(head) || defnSpelling) && head !== "defmethod") {
         const name = defNameOf(n)
         const ns = nsAt(timeline, n.startIndex) || "user"
@@ -2516,11 +2818,21 @@ export function deriveClojureExportsTruth(root: Node): RelEdge[] {
         }
       }
     }
-    for (let i = 0; i < n.namedChildCount; i++) { const c = n.namedChild(i); if (c) rec(c, depth) }
+    const caseSkipKids = n.type === "list_lit" && (() => { const h = executionHead(n); return h && h.type === "sym_lit" && (h.childForFieldName("name")?.text ?? h.text) === "case" })()
+      ? caseConstantIndices(n)
+      : null
+    for (let i = 0; i < n.namedChildCount; i++) { if (caseSkipKids?.has(i)) continue; const c = n.namedChild(i); if (c) rec(c, depth) }
   }
   rec(root, 0)
+  // CLJ-D38: a spec ANNOTATES a var. Where a definition claims the name, the definition is the
+  // export and the annotation is not a second entity; where nothing claims it, the spec stands on
+  // its own (`(s/def ::email :string?)` with no `defn` at all).
+  for (const [key, row] of specsByName) if (!exportsByName.has(key)) exportsByName.set(key, row)
   for (const { ns, name, line } of exportsByName.values()) {
-    if (ns && name && ns !== name) out.push({ label: "exports", from: ns, to: name, line })
+    // CLJ-IN1b parity (2026-11-29): the edge names the exported NAME'S OWN IDENTITY (`ns/name`),
+    // which is the spelling every symbol publishes as its qualifiedName, not the bare leaf. A name
+    // that already carries its namespace (a spec's `:my.ns/kw`) is its own identity.
+    if (ns && name && ns !== name) out.push({ label: "exports", from: ns, to: name.includes("/") ? name : `${ns}/${name}`, line })
   }
   return out
 }
@@ -2547,8 +2859,16 @@ export function deriveClojureOverridesTruth(root: Node): RelEdge[] {
   // simple name (Clojure qualifies at use, unqualifies at declaration).
   const protoMethods = new Map<string, Set<string>>() // protocol name as declared -> method names
   const protoSimple = new Map<string, string[]>() // simple name -> protocol names declared under it
+  /** protocol name as declared -> the namespace that declares it (CLJ-D61: the member identity is
+   *  `<ns>.<Proto>/<method>`). */
+  const protoNs = new Map<string, string>()
+  /** a record/type/protocol name THIS FILE declares -> its namespace (CLJ-D62: an in-file type's
+   *  member is `<ns>.<Type>/<method>`; a FOREIGN type keeps its written spelling). */
+  const typeNs = new Map<string, string>()
   const addProtocol = (name: string, form: Node): void => {
     if (!name) return
+    typeNs.set(name, nsAt(timeline, form.startIndex) || "user")
+    if (!protoNs.has(name)) protoNs.set(name, nsAt(timeline, form.startIndex) || "user")
     const methods = new Set<string>()
     for (let i = 1; i < form.namedChildCount; i++) {
       const c = form.namedChild(i)
@@ -2577,8 +2897,14 @@ export function deriveClojureOverridesTruth(root: Node): RelEdge[] {
     if (!proto) return
     const declares = protoMethods.get(proto)
     if (!declares || !declares.has(method)) return
-    const src = `${type}.${method}`
-    const tgt = `${proto}.${method}`
+    // CLJ-D61/D62: `<qualifier>/<method>`, the language's identity. The protocol is always declared
+    // in this file (the join requires it), so its qualifier is its declaring namespace; a type the
+    // FILE declares is qualified the same way, and a foreign type (String, java.util.Date, nil)
+    // keeps the written spelling because no namespace of this file declares it.
+    const protoIdent = `${protoNs.get(proto) ?? "user"}.${proto.includes("/") ? proto.slice(proto.lastIndexOf("/") + 1) : proto}`
+    const typeIdent = typeNs.has(type) ? `${typeNs.get(type)!}.${type}` : type
+    const src = `${typeIdent}/${method}`
+    const tgt = `${protoIdent}/${method}`
     if (src === tgt) return
     const key = `${src}->${tgt}`
     if (seen.has(key)) return
@@ -2610,8 +2936,23 @@ export function deriveClojureOverridesTruth(root: Node): RelEdge[] {
       if (head === "defprotocol" || head === "definterface") addProtocol(defNameOf(n), n)
       else if (head === "defrecord" || head === "deftype") {
         const type = defNameOf(n)
-        // children: head, name, FIELDS VECTOR, then protocols, then implementation lists
-        const protos = protocolsOf(n, 3)
+        if (type) typeNs.set(type, nsHere(n.startIndex))
+        // ALL protocol symbols AFTER the fields vector — not "the symbols before the first method
+        // list". A file may name a protocol BELOW implementation lists:
+        // `(deftype Vec […] Object (equals [this o] …) … clojure.lang.Sequential clojure.core.IVecImpl
+        // (tailoff [_] …))` (clojure/gvec.clj:170-346, measured: 6 overrides rows). The old reader
+        // stopped at the first list_lit, so every protocol declared below one was invisible, and the
+        // ANALYZER (whose `protocolsOfExtendingForm` reads every sym_lit after the vec) emitted rows
+        // this mirror could not derive — a one-sided residual on a label whose join is the same rule.
+        const protos: string[] = []
+        let sawFields = false
+        for (let pi = 1; pi < n.namedChildCount; pi++) {
+          const pc = n.namedChild(pi)
+          if (!pc) continue
+          if (!sawFields) { if (pc.type === "vec_lit") sawFields = true; continue }
+          if (pc.type === "sym_lit") { const pn = symName(pc); if (pn) protos.push(pn) }
+        }
+        // children: head, name, FIELDS VECTOR, then protocols and implementation lists, interleaved
         for (let i = 3; i < n.namedChildCount; i++) {
           const c = n.namedChild(i)
           if (c && c.type === "list_lit") {
@@ -2623,7 +2964,16 @@ export function deriveClojureOverridesTruth(root: Node): RelEdge[] {
       } else if (head === "extend-type") {
         const typeNode = n.namedChild(1)
         const type = typeNode && typeNode.type === "sym_lit" ? symName(typeNode) : ""
-        const protos = protocolsOf(n, 2)
+        // ALL protocol symbols after the TYPE, for the same reason as `deftype` above: an
+        // implementation list may sit between two protocol names
+        // (`(extend-type java.io.PushbackReader Reader (read-char …) IPushbackReader (unread …))`,
+        // clj-kondo's vendored reader_types.clj:153-168), and the reader that stopped at the first
+        // list could not derive the `unread` row the analyzer emits.
+        const protos: string[] = []
+        for (let pi = 2; pi < n.namedChildCount; pi++) {
+          const pc = n.namedChild(pi)
+          if (pc && pc.type === "sym_lit") { const pn = symName(pc); if (pn) protos.push(pn) }
+        }
         for (let i = 2; i < n.namedChildCount; i++) {
           const c = n.namedChild(i)
           if (c && c.type === "list_lit") {
@@ -2654,7 +3004,10 @@ export function deriveClojureOverridesTruth(root: Node): RelEdge[] {
       // ── class 2: a REDEFINITION of one namespace-level definition by a later one, outside the
       // same reader conditional (CLJ-D59). Grouped by (ns, name, reader-conditional offset).
     }
-    for (let i = 0; i < n.namedChildCount; i++) { const c = n.namedChild(i); if (c) rec(c, depth) }
+    const caseSkipKids = n.type === "list_lit" && (() => { const h = executionHead(n); return h && h.type === "sym_lit" && (h.childForFieldName("name")?.text ?? h.text) === "case" })()
+      ? caseConstantIndices(n)
+      : null
+    for (let i = 0; i < n.namedChildCount; i++) { if (caseSkipKids?.has(i)) continue; const c = n.namedChild(i); if (c) rec(c, depth) }
   }
   rec(root, 0)
   // class 2: redefinitions
@@ -2685,7 +3038,10 @@ export function deriveClojureOverridesTruth(root: Node): RelEdge[] {
         }
       }
     }
-    for (let i = 0; i < n.namedChildCount; i++) { const c = n.namedChild(i); if (c) recDefs(c, depth) }
+    const caseSkipDefs = n.type === "list_lit" && (() => { const h = executionHead(n); return h && h.type === "sym_lit" && (h.childForFieldName("name")?.text ?? h.text) === "case" })()
+      ? caseConstantIndices(n)
+      : null
+    for (let i = 0; i < n.namedChildCount; i++) { if (caseSkipDefs?.has(i)) continue; const c = n.namedChild(i); if (c) recDefs(c, depth) }
   }
   recDefs(root, 0)
   const byKey = new Map<string, Map<string, Def>>()

@@ -12,7 +12,7 @@
     {
       "type": "exports",
       "from": "fixture.private-spellings",
-      "target": "public-fn",
+      "target": "fixture.private-spellings/public-fn",
       "line_number": 11
     }
   ],
@@ -23,7 +23,15 @@
     },
     {
       "type": "exports",
+      "target": "fixture.private-spellings/hidden-multi"
+    },
+    {
+      "type": "exports",
       "target": "hidden-fn"
+    },
+    {
+      "type": "exports",
+      "target": "fixture.private-spellings/hidden-fn"
     },
     {
       "type": "exports",
@@ -31,7 +39,15 @@
     },
     {
       "type": "exports",
+      "target": "fixture.private-spellings/hidden-macro"
+    },
+    {
+      "type": "exports",
       "target": "hidden-var"
+    },
+    {
+      "type": "exports",
+      "target": "fixture.private-spellings/hidden-var"
     }
   ]
 }

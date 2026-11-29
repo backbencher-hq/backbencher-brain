@@ -7,7 +7,7 @@
   ],
   "expectRelationships": [
     { "type": "contains", "from": "error-recovery", "target": "intact", "line_number": 12 },
-    { "type": "exports", "from": "error-recovery", "target": "intact", "line_number": 12 }
+    { "type": "exports", "from": "error-recovery", "target": "error-recovery/intact", "line_number": 12 }
   ],
   "forbidSymbols": [
     { "name": "damaged" }
