@@ -8,14 +8,15 @@
 > | label | analyzer-only → after | truth-only → after |
 > |---|---:|---:|
 > | references | 6,439 → **86** | 0 → **101** |
-> | calls | 1,378 → **160** | 66 → **67** |
+> | calls | 1,378 → **160** | 66 → **69** |
 > | instantiates | 22 → **2** | 962 → **1** |
 > | implements | 172 → **10** | 0 → **11** |
-> | overrides | 199 → **30** | 0 (no oracle) → **44** (an oracle now exists) |
+> | overrides | 199 → **30** | 0 (no oracle) → **20** (an oracle now exists) |
 >
-> Differential on every file of both corpora: **Clyde 2 MISSING / 47 unexplained (1.9%)**,
-> **clean-stdlib 4 / 32 (2.7%)** — against 472/475 and 14/307 at the start of the pass
-> (`validation/m14/measurements/clean-differential-2026-11-29.txt`).
+> Differential on every file of both corpora: **Clyde 2 MISSING / 46 unexplained (1.9%)**,
+> **clean-stdlib 0 / 32 (2.7%)** — against 472/475 and 14/307 at the start of the pass
+> (`validation/m14/measurements/clean-differential-2026-11-29.txt`). The residuals are enumerated with
+> their counts in `validation/m14/measurements/clean-done-audit-2026-11-29.md`.
 >
 > Two CONTRACT changes, each with its measured reason:
 > 1. **`imports` names the MODULE, not `<module>:<item>`.** The old spelling named a string no

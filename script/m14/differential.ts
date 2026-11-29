@@ -19326,6 +19326,12 @@ export function deriveCleanEdges(root: any): { label: string; from: string; targ
       if (head && currentFunction) {
         if (head.type === "qualified_identifier") {
           push("calls", currentFunction, head.text)
+        } else if (head.type === "single_quoted_name") {
+          // `'SP'.callProcess` — the corpus's qualified-call form (233 sites): the quotes wrap the
+          // MODULE, so the target is the name with them removed (`SP.callProcess`), the same
+          // normalization the analyzer's `qualifiedTarget` applies.
+          const target = String(head.text ?? "").replace(/^'/, "").replace(/'$/, "")
+          if (target) push("calls", currentFunction, target)
         } else if (head.type === "constructor") {
           // The analyzer's branches, in its order (real-clean-analyzer.ts `extractApplication`):
           // a CONSTRUCTOR this file declares constructs; a declared uppercase FUNCTION or a declared
@@ -19380,17 +19386,29 @@ export function deriveCleanEdges(root: any): { label: string; from: string; targ
           const cn = firstOf(n, "class_name")?.text
           if (cn) {
             const members = new Set<string>()
-            for (const m of allNamedNodes(n, "class_member")) {
-              for (const sig of allNamedNodes(m, "type_signature")) {
-                const nm = sigDeclName(sig)
-                if (nm) members.add(nm)
-                break
-              }
-              for (const def of [...allNamedNodes(m, "function_declaration"), ...allNamedNodes(m, "operator_definition")]) {
-                const nm = def.type === "operator_definition" ? operatorName(def) : declName(def)
-                if (nm) members.add(nm)
+            // A class body comes in TWO shapes: `class C a where` with `class_member` wrappers, and a
+            // BRACED body (`class List .l e where { _cons :: …; _decons :: …; };`) whose members are
+            // type_signatures DIRECTLY. Scanning only `class_member` lost the braced classes' member
+            // sets, so their instances' overrides could not be paired (a._cons -> List._cons).
+            const collectMember = (m: any) => {
+              for (const sig of allNamedNodes(m, "type_signature")) { const nm = sigDeclName(sig); if (nm) members.add(nm); break }
+              for (const def of allNamedNodes(m, "function_declaration")) { const nm = declName(def); if (nm) members.add(nm) }
+              for (const def of allNamedNodes(m, "operator_definition")) { const nm = operatorName(def); if (nm) members.add(nm) }
+            }
+            for (const m of allNamedNodes(n, "class_member")) collectMember(m)
+            const walkBody = (x: any) => {
+              for (let i = 0; i < (x.namedChildCount ?? 0); i++) {
+                const c = x.namedChild(i)
+                if (!c) continue
+                if (c.type === "class_member") continue // handled above
+                if (c.type === "class_declaration" || c.type === "instance_declaration") continue
+                if (c.type === "type_signature") { const nm = sigDeclName(c); if (nm) members.add(nm); continue }
+                if (c.type === "function_declaration") { const nm = declName(c); if (nm) members.add(nm); continue }
+                if (c.type === "operator_definition") { const nm = operatorName(c); if (nm) members.add(nm); continue }
+                walkBody(c)
               }
             }
+            walkBody(n)
             if (members.size > 0) classMembers.set(cn, members)
           }
           continue
@@ -19423,7 +19441,12 @@ export function deriveCleanEdges(root: any): { label: string; from: string; targ
         const cn = firstOf(n, "instance_class")?.text
         const members = cn ? classMembers.get(cn) : undefined
         const target = cleanInstanceTarget(n)
-        if (cn && members && members.size > 0 && target && target !== cn) {
+        // A POLYMORPHIC INSTANCE COLLAPSES ITS OWNER TO THE CLASS: the analyzer's `frameOwner` is the
+        // class name when the last argument is a type VARIABLE, so composing `<target>.<member>` would
+        // assert a declaration overrides itself and the edge is declined by rule. Mirror it here.
+        const lastArg = (n.childrenForFieldName?.("argument") ?? []).filter(Boolean).slice(-1)[0]
+        const polymorphic = lastArg?.type === "type_variable"
+        if (cn && members && members.size > 0 && target && target !== cn && !polymorphic) {
           for (const m of allNamedNodes(n, "instance_member")) {
             const defs = [...allNamedNodes(m, "function_declaration"), ...allNamedNodes(m, "operator_definition")]
             for (const def of defs) {

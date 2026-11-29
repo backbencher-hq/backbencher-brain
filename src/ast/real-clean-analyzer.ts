@@ -3918,11 +3918,11 @@ export class RealCleanAnalyzer implements ASTEngine.LanguageAnalyzer {
     return ctx.declaredFunctions.has(name) ? name : undefined
   }
 
-  /** The value names a callable's patterns bind. A `type_variable`/`type_parameter` binds a TYPE. */
+  /** The value names a callable's patterns bind. A `type_variable` binds a TYPE, not a value. */
   private frameParameterNames(n: Node): Set<string> {
     const out = new Set<string>()
     const collect = (x: Node): void => {
-      if (x.type === "type_variable" || x.type === "type_parameter" || x.type === "type_application") return
+      if (x.type === "type_variable" || x.type === "type_application") return
       if (x.type === "identifier") { if (x.text) out.add(x.text); return }
       for (const c of x.namedChildren) if (c) collect(c)
     }
