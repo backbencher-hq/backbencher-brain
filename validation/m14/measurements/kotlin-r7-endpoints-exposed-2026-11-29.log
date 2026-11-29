@@ -1,0 +1,158 @@
+[INFO] [03:53:59] [ast-engine] tree-sitter core initialized {"wasmFile":"/tmp/bb-ts-core.wasm"}
+[INFO] [03:53:59] [ast-engine] language grammar allocated {"language":"kotlin"}
+[INFO] [03:53:59] [ast-engine] language parser loaded {"language":"kotlin","wasmPath":"/tmp/bb-wasm_tree-sitter-kotlin_tree-sitter-kotlin.wasm_28_ho3q1q731"}
+[INFO] [03:55:30] [ast-engine] language parser loaded {"language":"kotlin","wasmPath":"/tmp/bb-wasm_tree-sitter-kotlin_tree-sitter-kotlin.wasm_28_hp9q1dct2"}
+kotlin R7 endpoint probe — 849/849 files parsed (0 threw)
+draw: every 1th tracked file of bb_tests/repositories/Exposed (849 tracked)
+damaged files (analyzer reported >=1 parse error): 17
+clean files: 832
+
+WORLD A — `Global` source in a file the analyzer reported as DAMAGED
+  (none)
+
+WORLD B — `Global` source in a CLEAN file (the live-fabrication world)
+    1591 edges /  1591 files   calls
+           e.g. Exposed/build.gradle.kts:7 source=Global
+           e.g. Exposed/build.gradle.kts:8 source=Global
+    1591 edges /  1591 files   calls [.kts]
+      10 edges /    10 files   uses
+           e.g. Exposed/documentation-website/Writerside/snippets/exposed-modules-kotlin-gradle/build.gradle.kts:17 source=Global
+           e.g. Exposed/documentation-website/Writerside/snippets/exposed-modules-kotlin-gradle/build.gradle.kts:20 source=Global
+      10 edges /    10 files   uses [.kts]
+       6 edges /     6 files   references
+           e.g. Exposed/documentation-website/Writerside/snippets/exposed-migrations/src/main/kotlin/org/example/GenerateMigrationScript.kt:1 source=Global
+           e.g. Exposed/exposed-bom/build.gradle.kts:15 source=Global
+       4 edges /     4 files   references [.kt]
+       2 edges /     2 files   references [.kts]
+
+EMPTY endpoints by label (the definition-of-done class)
+  (none)
+
+GENERATED symbol names matching ^(anonymous|global|root|unknown|unnamed|placeholder|synthetic)
+     544 symbols,    544 of them NOT written in their own file   anonymous_Table
+           e.g. Exposed/exposed-java-time/src/test/kotlin/org/jetbrains/exposed/v1/javatime/DefaultsTest.kt:? kind=class writtenInFile=false
+           e.g. Exposed/exposed-java-time/src/test/kotlin/org/jetbrains/exposed/v1/javatime/DefaultsTest.kt:? kind=class writtenInFile=false
+     358 symbols,    358 of them NOT written in their own file   anonymous_IntIdTable
+           e.g. Exposed/exposed-crypt/src/test/kotlin/org/jetbrains/exposed/v1/crypt/EncryptedColumnTests.kt:? kind=class writtenInFile=false
+           e.g. Exposed/exposed-crypt/src/test/kotlin/org/jetbrains/exposed/v1/crypt/EncryptedColumnTests.kt:? kind=class writtenInFile=false
+      63 symbols,     63 of them NOT written in their own file   anonymous_IdTable
+           e.g. Exposed/exposed-migration-jdbc/src/test/kotlin/org/jetbrains/exposed/v1/migration/jdbc/DatabaseMigrationTests.kt:? kind=class writtenInFile=false
+           e.g. Exposed/exposed-migration-jdbc/src/test/kotlin/org/jetbrains/exposed/v1/migration/jdbc/DatabaseMigrationTests.kt:? kind=class writtenInFile=false
+      54 symbols,     54 of them NOT written in their own file   anonymous_LongIdTable
+           e.g. Exposed/exposed-migration-jdbc/src/test/kotlin/org/jetbrains/exposed/v1/migration/jdbc/DatabaseMigrationTests.kt:? kind=class writtenInFile=false
+           e.g. Exposed/exposed-migration-jdbc/src/test/kotlin/org/jetbrains/exposed/v1/migration/jdbc/DatabaseMigrationTests.kt:? kind=class writtenInFile=false
+      22 symbols,     22 of them NOT written in their own file   anonymous_UuidTable
+           e.g. Exposed/exposed-java-time/src/test/kotlin/org/jetbrains/exposed/v1/javatime/sqlserver/SQLServerDefaultsTest.kt:? kind=class writtenInFile=false
+           e.g. Exposed/exposed-kotlin-datetime/src/test/kotlin/org/jetbrains/exposed/v1/datetime/sqlserver/SQLServerDefaultsTest.kt:? kind=class writtenInFile=false
+      10 symbols,     10 of them NOT written in their own file   anonymous_CustomFunction
+           e.g. Exposed/exposed-java-time/src/test/kotlin/org/jetbrains/exposed/v1/javatime/DefaultsTest.kt:? kind=class writtenInFile=false
+           e.g. Exposed/exposed-jodatime/src/test/kotlin/org/jetbrains/exposed/v1/jodatime/JodaTimeDefaultsTest.kt:? kind=class writtenInFile=false
+      10 symbols,     10 of them NOT written in their own file   anonymous_ExpressionWithColumnType
+           e.g. Exposed/exposed-java-time/src/test/kotlin/org/jetbrains/exposed/v1/javatime/DefaultsTest.kt:? kind=class writtenInFile=false
+           e.g. Exposed/exposed-java-time/src/test/kotlin/org/jetbrains/exposed/v1/javatime/sqlserver/SQLServerDefaultsTest.kt:? kind=class writtenInFile=false
+       8 symbols,      8 of them NOT written in their own file   anonymous_Expression
+           e.g. Exposed/exposed-core/src/main/kotlin/org/jetbrains/exposed/v1/core/Alias.kt:? kind=class writtenInFile=false
+           e.g. Exposed/exposed-core/src/main/kotlin/org/jetbrains/exposed/v1/core/Alias.kt:? kind=class writtenInFile=false
+       8 symbols,      8 of them NOT written in their own file   anonymous_UUIDTable
+           e.g. Exposed/exposed-migration-jdbc/src/test/kotlin/org/jetbrains/exposed/v1/migration/jdbc/DatabaseMigrationTests.kt:? kind=class writtenInFile=false
+           e.g. Exposed/exposed-migration-r2dbc/src/test/kotlin/org/jetbrains/exposed/v1/migration/r2dbc/DatabaseMigrationTests.kt:? kind=class writtenInFile=false
+       6 symbols,      6 of them NOT written in their own file   anonymous_EntityTable
+           e.g. Exposed/exposed-r2dbc-tests/src/test/kotlin/org/jetbrains/exposed/v1/r2dbc/sql/tests/shared/DDLTests.kt:? kind=class writtenInFile=false
+           e.g. Exposed/exposed-r2dbc-tests/src/test/kotlin/org/jetbrains/exposed/v1/r2dbc/sql/tests/shared/DDLTests.kt:? kind=class writtenInFile=false
+       4 symbols,      4 of them NOT written in their own file   anonymous_UIntIdTable
+           e.g. Exposed/exposed-migration-jdbc/src/test/kotlin/org/jetbrains/exposed/v1/migration/jdbc/DatabaseMigrationTests.kt:? kind=class writtenInFile=false
+           e.g. Exposed/exposed-migration-r2dbc/src/test/kotlin/org/jetbrains/exposed/v1/migration/r2dbc/DatabaseMigrationTests.kt:? kind=class writtenInFile=false
+       4 symbols,      4 of them NOT written in their own file   anonymous_ULongIdTable
+           e.g. Exposed/exposed-migration-jdbc/src/test/kotlin/org/jetbrains/exposed/v1/migration/jdbc/DatabaseMigrationTests.kt:? kind=class writtenInFile=false
+           e.g. Exposed/exposed-migration-r2dbc/src/test/kotlin/org/jetbrains/exposed/v1/migration/r2dbc/DatabaseMigrationTests.kt:? kind=class writtenInFile=false
+       3 symbols,      3 of them NOT written in their own file   anonymous_ColumnTransformer
+           e.g. Exposed/exposed-core/src/main/kotlin/org/jetbrains/exposed/v1/core/ColumnType.kt:? kind=class writtenInFile=false
+           e.g. Exposed/exposed-r2dbc-tests/src/test/kotlin/org/jetbrains/exposed/v1/r2dbc/sql/tests/shared/dml/ColumnWithTransformTest.kt:? kind=class writtenInFile=false
+       3 symbols,      3 of them NOT written in their own file   anonymous_MigrationLogger
+           e.g. Exposed/exposed-gradle-plugin/src/main/kotlin/org/jetbrains/exposed/v1/gradle/plugin/GenerateMigrationsWorker.kt:? kind=class writtenInFile=false
+           e.g. Exposed/exposed-maven-plugin/src/main/kotlin/org/jetbrains/exposed/v1/maven/plugin/GenerateMigrationsMojo.kt:? kind=class writtenInFile=false
+       3 symbols,      3 of them NOT written in their own file   anonymous_Statement
+           e.g. Exposed/exposed-jdbc/src/main/kotlin/org/jetbrains/exposed/v1/jdbc/JdbcTransaction.kt:? kind=class writtenInFile=false
+           e.g. Exposed/exposed-jdbc/src/main/kotlin/org/jetbrains/exposed/v1/jdbc/statements/jdbc/JdbcConnectionImpl.kt:? kind=class writtenInFile=false
+       3 symbols,      0 of them NOT written in their own file   GlobalStatementInterceptorWrapper
+           e.g. Exposed/exposed-r2dbc/src/main/kotlin/org/jetbrains/exposed/v1/r2dbc/statements/SuspendStatementInterceptor.kt:? kind=class writtenInFile=true
+           e.g. Exposed/exposed-r2dbc/src/main/kotlin/org/jetbrains/exposed/v1/r2dbc/statements/SuspendStatementInterceptor.kt:? kind=constructor writtenInFile=true
+       3 symbols,      3 of them NOT written in their own file   anonymous_IntEntityClass
+           e.g. Exposed/exposed-tests/src/test/kotlin/org/jetbrains/exposed/v1/tests/shared/DDLTests.kt:? kind=class writtenInFile=false
+           e.g. Exposed/exposed-tests/src/test/kotlin/org/jetbrains/exposed/v1/tests/shared/ddl/EnumerationTests.kt:? kind=class writtenInFile=false
+       2 symbols,      2 of them NOT written in their own file   anonymous_LazySizedIterable
+           e.g. Exposed/exposed-jdbc/src/main/kotlin/org/jetbrains/exposed/v1/jdbc/IterableEx.kt:? kind=class writtenInFile=false
+           e.g. Exposed/exposed-r2dbc/src/main/kotlin/org/jetbrains/exposed/v1/r2dbc/IterableEx.kt:? kind=class writtenInFile=false
+       2 symbols,      0 of them NOT written in their own file   globalInterceptors
+           e.g. Exposed/exposed-jdbc/src/main/kotlin/org/jetbrains/exposed/v1/jdbc/JdbcTransaction.kt:? kind=property writtenInFile=true
+           e.g. Exposed/exposed-r2dbc/src/main/kotlin/org/jetbrains/exposed/v1/r2dbc/R2dbcTransaction.kt:? kind=property writtenInFile=true
+       2 symbols,      2 of them NOT written in their own file   anonymous_DatabasesManagerImpl
+           e.g. Exposed/exposed-jdbc/src/main/kotlin/org/jetbrains/exposed/v1/jdbc/transactions/TransactionManager.kt:? kind=class writtenInFile=false
+           e.g. Exposed/exposed-r2dbc/src/main/kotlin/org/jetbrains/exposed/v1/r2dbc/transactions/TransactionManager.kt:? kind=class writtenInFile=false
+       2 symbols,      2 of them NOT written in their own file   anonymous_TransactionManagersContainerImpl
+           e.g. Exposed/exposed-jdbc/src/main/kotlin/org/jetbrains/exposed/v1/jdbc/transactions/TransactionManager.kt:? kind=class writtenInFile=false
+           e.g. Exposed/exposed-r2dbc/src/main/kotlin/org/jetbrains/exposed/v1/r2dbc/transactions/TransactionManager.kt:? kind=class writtenInFile=false
+       2 symbols,      2 of them NOT written in their own file   anonymous_CoroutineContext
+           e.g. Exposed/exposed-jdbc/src/main/kotlin/org/jetbrains/exposed/v1/jdbc/transactions/TransactionManager.kt:? kind=class writtenInFile=false
+           e.g. Exposed/exposed-r2dbc/src/main/kotlin/org/jetbrains/exposed/v1/r2dbc/transactions/TransactionManager.kt:? kind=class writtenInFile=false
+       2 symbols,      2 of them NOT written in their own file   anonymous_MavenProject
+           e.g. Exposed/exposed-maven-plugin/src/test/kotlin/org/jetbrains/exposed/v1/maven/plugin/integrations/MigrationsIntegrationTest.kt:? kind=class writtenInFile=false
+           e.g. Exposed/exposed-maven-plugin/src/test/kotlin/org/jetbrains/exposed/v1/maven/plugin/migrations/GenerateMigrationsMojoTest.kt:? kind=class writtenInFile=false
+       2 symbols,      0 of them NOT written in their own file   unnamedTable
+           e.g. Exposed/exposed-r2dbc-tests/src/test/kotlin/org/jetbrains/exposed/v1/r2dbc/sql/tests/shared/DDLTests.kt:? kind=property writtenInFile=true
+           e.g. Exposed/exposed-tests/src/test/kotlin/org/jetbrains/exposed/v1/tests/shared/DDLTests.kt:? kind=property writtenInFile=true
+       2 symbols,      0 of them NOT written in their own file   unnamedTableWithQuotesSQL
+           e.g. Exposed/exposed-r2dbc-tests/src/test/kotlin/org/jetbrains/exposed/v1/r2dbc/sql/tests/shared/DDLTests.kt:? kind=method writtenInFile=true
+           e.g. Exposed/exposed-tests/src/test/kotlin/org/jetbrains/exposed/v1/tests/shared/DDLTests.kt:? kind=method writtenInFile=true
+       2 symbols,      2 of them NOT written in their own file   anonymous_Continuation
+           e.g. Exposed/exposed-r2dbc-tests/src/test/kotlin/org/jetbrains/exposed/v1/r2dbc/sql/tests/shared/TransactionCoroutineContextTests.kt:? kind=class writtenInFile=false
+           e.g. Exposed/exposed-tests/src/test/kotlin/org/jetbrains/exposed/v1/tests/shared/TransactionCoroutineContextTests.kt:? kind=class writtenInFile=false
+       1 symbols,      1 of them NOT written in their own file   anonymous_Function
+           e.g. Exposed/exposed-core/src/main/kotlin/org/jetbrains/exposed/v1/core/Alias.kt:? kind=class writtenInFile=false
+       1 symbols,      1 of them NOT written in their own file   anonymous_EntityIDFactory
+           e.g. Exposed/exposed-core/src/main/kotlin/org/jetbrains/exposed/v1/core/dao/id/IdTable.kt:? kind=class writtenInFile=false
+       1 symbols,      1 of them NOT written in their own file   anonymous_ColumnType
+           e.g. Exposed/exposed-core/src/main/kotlin/org/jetbrains/exposed/v1/core/dao/id/IdTable.kt:? kind=class writtenInFile=false
+       1 symbols,      0 of them NOT written in their own file   GlobalStatementInterceptor
+           e.g. Exposed/exposed-core/src/main/kotlin/org/jetbrains/exposed/v1/core/statements/StatementInterceptor.kt:? kind=interface writtenInFile=true
+       1 symbols,      1 of them NOT written in their own file   anonymous_java
+           e.g. Exposed/exposed-core/src/main/kotlin/org/jetbrains/exposed/v1/core/statements/api/IdentifierManagerApi.kt:? kind=class writtenInFile=false
+       1 symbols,      1 of them NOT written in their own file   anonymous_MutableIterator
+           e.g. Exposed/exposed-dao/src/main/kotlin/org/jetbrains/exposed/v1/dao/LinkedIdentityHashSet.kt:? kind=class writtenInFile=false
+       1 symbols,      1 of them NOT written in their own file   anonymous_Iterator
+           e.g. Exposed/exposed-jdbc/src/main/kotlin/org/jetbrains/exposed/v1/jdbc/IterableEx.kt:? kind=class writtenInFile=false
+       1 symbols,      1 of them NOT written in their own file   anonymous_Iterable
+           e.g. Exposed/exposed-jdbc/src/main/kotlin/org/jetbrains/exposed/v1/jdbc/Query.kt:? kind=class writtenInFile=false
+       1 symbols,      1 of them NOT written in their own file   anonymous_JdbcPreparedStatementApi
+           e.g. Exposed/exposed-jdbc/src/main/kotlin/org/jetbrains/exposed/v1/jdbc/statements/jdbc/JdbcConnectionImpl.kt:? kind=class writtenInFile=false
+       1 symbols,      1 of them NOT written in their own file   anonymous_R2dbcTransactionInterface
+           e.g. Exposed/exposed-r2dbc-tests/src/test/kotlin/org/jetbrains/exposed/v1/r2dbc/sql/tests/shared/CustomTransactionManagerTest.kt:? kind=class writtenInFile=false
+       1 symbols,      1 of them NOT written in their own file   anonymous_R2dbcTransaction
+           e.g. Exposed/exposed-r2dbc-tests/src/test/kotlin/org/jetbrains/exposed/v1/r2dbc/sql/tests/shared/CustomTransactionManagerTest.kt:? kind=class writtenInFile=false
+       1 symbols,      1 of them NOT written in their own file   anonymous_TypeMapper
+           e.g. Exposed/exposed-r2dbc-tests/src/test/kotlin/org/jetbrains/exposed/v1/r2dbc/sql/tests/shared/TypeMapperPerformanceContractTests.kt:? kind=class writtenInFile=false
+       1 symbols,      1 of them NOT written in their own file   anonymous_Flow
+           e.g. Exposed/exposed-r2dbc/src/main/kotlin/org/jetbrains/exposed/v1/r2dbc/Query.kt:? kind=class writtenInFile=false
+       1 symbols,      0 of them NOT written in their own file   GlobalSuspendStatementInterceptor
+           e.g. Exposed/exposed-r2dbc/src/main/kotlin/org/jetbrains/exposed/v1/r2dbc/statements/SuspendStatementInterceptor.kt:? kind=interface writtenInFile=true
+       1 symbols,      0 of them NOT written in their own file   unnamedTableWithQuotesSQLInSQLite
+           e.g. Exposed/exposed-tests/src/test/kotlin/org/jetbrains/exposed/v1/tests/shared/DDLTests.kt:? kind=method writtenInFile=true
+       1 symbols,      1 of them NOT written in their own file   anonymous_JdbcTransactionInterface
+           e.g. Exposed/exposed-tests/src/test/kotlin/org/jetbrains/exposed/v1/tests/shared/CustomTransactionManagerTest.kt:? kind=class writtenInFile=false
+       1 symbols,      1 of them NOT written in their own file   anonymous_JdbcTransaction
+           e.g. Exposed/exposed-tests/src/test/kotlin/org/jetbrains/exposed/v1/tests/shared/CustomTransactionManagerTest.kt:? kind=class writtenInFile=false
+       1 symbols,      1 of them NOT written in their own file   anonymous_CompositeIdTable
+           e.g. Exposed/exposed-tests/src/test/kotlin/org/jetbrains/exposed/v1/tests/shared/entities/CompositeIdTableEntityTest.kt:? kind=class writtenInFile=false
+       1 symbols,      1 of them NOT written in their own file   anonymous_StatementInterceptor
+           e.g. Exposed/exposed-tests/src/test/kotlin/org/jetbrains/exposed/v1/tests/shared/entities/OrderedReferenceTest.kt:? kind=class writtenInFile=false
+
+`root` source by package presence
+
+(root sources)
+  (none)
+
+--- verdict inputs ---
+A (damaged only) : 0 edges
+B (clean files)  : 1607 edges
+GENERATED-UNWRITTEN anonymous_Function: 1
+B is NON-ZERO — the fallback fires on well-formed kotlin and is a live fabrication

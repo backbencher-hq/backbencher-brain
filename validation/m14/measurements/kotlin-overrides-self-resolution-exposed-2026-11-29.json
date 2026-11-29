@@ -1,0 +1,44 @@
+{
+  "probe": "kotlin overrides self-resolution",
+  "repo": "Exposed",
+  "population": {
+    "admitted": 849,
+    "measured": 849,
+    "parsed": 849,
+    "failed": 0
+  },
+  "overrides": {
+    "edges": 2405,
+    "resolvedLike": 2405,
+    "ancestor": 368,
+    "self": 2037,
+    "namesake": 0,
+    "ambiguous": 0,
+    "absent": 0,
+    "noTarget": 0,
+    "noDeclaringType": 0,
+    "ancestorShare": 0.153
+  },
+  "ancestorExamples": [
+    "EntityIDColumnType.sqlType -> sqlType [ancestor IColumnType declared IN FILE] exposed-core/src/main/kotlin/org/jetbrains/exposed/v1/core/ColumnType.kt",
+    "EntityIDColumnType.valueFromDB -> valueFromDB [ancestor IColumnType declared IN FILE] exposed-core/src/main/kotlin/org/jetbrains/exposed/v1/core/ColumnType.kt",
+    "EntityIDColumnType.readObject -> readObject [ancestor IColumnType declared IN FILE] exposed-core/src/main/kotlin/org/jetbrains/exposed/v1/core/ColumnType.kt",
+    "EntityIDColumnType.equals -> equals [ancestor ColumnType declared IN FILE] exposed-core/src/main/kotlin/org/jetbrains/exposed/v1/core/ColumnType.kt",
+    "EntityIDColumnType.hashCode -> hashCode [ancestor ColumnType declared IN FILE] exposed-core/src/main/kotlin/org/jetbrains/exposed/v1/core/ColumnType.kt",
+    "anonymous_ColumnTransformer.unwrap -> unwrap [ancestor ColumnTransformer declared IN FILE] exposed-core/src/main/kotlin/org/jetbrains/exposed/v1/core/ColumnType.kt",
+    "anonymous_ColumnTransformer.wrap -> wrap [ancestor ColumnTransformer declared IN FILE] exposed-core/src/main/kotlin/org/jetbrains/exposed/v1/core/ColumnType.kt",
+    "ColumnWithTransform.sqlType -> sqlType [ancestor IColumnType declared IN FILE] exposed-core/src/main/kotlin/org/jetbrains/exposed/v1/core/ColumnType.kt"
+  ],
+  "selfExamples": [
+    "SELF-LOOP StarWarsFilmActorsTable.primaryKey -> primaryKey [owner StarWarsFilmActorsTable, ancestor Table] documentation-website/Writerside/snippets/exposed-dao-relationships/src/main/kotlin/org/example/tables/ActorsTable.kt",
+    "SELF-LOOP DirectorsCompositeIdTable.primaryKey -> primaryKey [owner DirectorsCompositeIdTable, ancestor CompositeIdTable] documentation-website/Writerside/snippets/exposed-dao-relationships/src/main/kotlin/org/example/tables/DirectorsTable.kt",
+    "SELF-LOOP StarWarsFilmRelationsTable.primaryKey -> primaryKey [owner StarWarsFilmRelationsTable, ancestor Table] documentation-website/Writerside/snippets/exposed-dao-relationships/src/main/kotlin/org/example/tables/StarWarsFilmsTable.kt",
+    "SELF-LOOP StarWarsFilmWithRankEntity.searchQuery -> searchQuery [owner StarWarsFilmWithRankEntity, ancestor IntEntity] documentation-website/Writerside/snippets/exposed-dao/src/main/kotlin/org/example/entities/StarWarsFilmWithRankEntity.kt",
+    "SELF-LOOP UserEntityWithOverride.delete -> delete [owner UserEntityWithOverride, ancestor IntEntity] documentation-website/Writerside/snippets/exposed-dao/src/main/kotlin/org/example/entities/UserEntityWithOverride.kt",
+    "SELF-LOOP DirectorsCustomTable.id -> id [owner DirectorsCustomTable, ancestor IdTable] documentation-website/Writerside/snippets/exposed-dao/src/main/kotlin/org/example/tables/DirectorsCustomTable.kt",
+    "SELF-LOOP DirectorsCustomTable.primaryKey -> primaryKey [owner DirectorsCustomTable, ancestor IdTable] documentation-website/Writerside/snippets/exposed-dao/src/main/kotlin/org/example/tables/DirectorsCustomTable.kt",
+    "SELF-LOOP DirectorsTable.primaryKey -> primaryKey [owner DirectorsTable, ancestor CompositeIdTable] documentation-website/Writerside/snippets/exposed-dao/src/main/kotlin/org/example/tables/DirectorsTable.kt"
+  ],
+  "namesakeExamples": [],
+  "note": "ancestor = the leaf's unique declaration is owned by metadata.declaringType (the override claim verifies). self = the leaf's unique declaration is owned by the edge's own source owner, OR by a third type — the gate resolves it and it verifies NOTHING about the ancestor. A 100% gate rate with a low ancestorShare is a self-resolved column, not verified overrides."
+}
