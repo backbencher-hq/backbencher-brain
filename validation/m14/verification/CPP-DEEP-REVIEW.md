@@ -222,6 +222,25 @@ Red proof run and recorded: with the ISO C arm disabled the verifier fails two a
 (`iso-c-unqualified-memcpy-claimed`, `iso-c-unqualified-strlen-claimed`), so the gate can see the
 defect it was written for.
 
+### F4 — MEASURED AT LAST: the index arm is NOT inert, and the doc said it was
+`incoming-gate.ts cpp … 0 --index` over the same 6,641 files (whole-population indexes, not a
+stride):
+
+| | index-less | with index | movement |
+| --- | --- | --- | --- |
+| `calls` resolved | 299,596 | **318,999** | **+19,403** |
+| `calls` ambiguous | 286,085 | 245,359 | **−40,726** |
+| `calls` unresolved | 258,623 | 279,946 | +21,323 |
+| TOTAL resolved | 535,074 | **554,477** | **+19,403** |
+| TOTAL ambiguous | 323,910 | 283,184 | **−40,726** |
+| TOTAL unresolved | 316,153 | 337,477 | +21,323 |
+
+So the index moves **60,129 rows**: 40,726 leave the ambiguity column, 19,403 of them land as
+RESOLVED and 21,323 become unresolved — which is the index being *narrower* than the name model
+(a leaf that collides project-wide is either bound through the owner or found to name nothing). The
+doc's paragraph calling this arm a "measured structural non-arm" is not merely stale: it is the
+opposite of the measurement. Corrected in the doc, with these numbers.
+
 ### F9/F10 — MEASURED CEILINGS: the ambiguity mass is CROSS-FILE, so per-file heuristics cannot close it
 Two ceilings measured on the same 222-file draw (21,341 `calls`), through the production analyzer:
 

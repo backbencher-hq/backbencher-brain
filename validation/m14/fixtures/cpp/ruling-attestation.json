@@ -1,0 +1,67 @@
+{
+  "lane": "cpp",
+  "instrument": "script/cpp-audit/relationship-coverage.ts",
+  "artefact": "validation/cpp-audit/relationship-coverage.json",
+  "spacesProbed": [
+    "node-types",
+    "attribute-keys"
+  ],
+  "spaceEvidence": {
+    "node-types": {
+      "pointer": [
+        "corpus",
+        "parsed"
+      ],
+      "observed": 7778
+    },
+    "attribute-keys": {
+      "pointer": [
+        "nearMisses",
+        "decorates",
+        "attributeSites"
+      ],
+      "observed": 1425
+    }
+  },
+  "rulings": {
+    "decorates": {
+      "spaces": [
+        "node-types",
+        "attribute-keys"
+      ],
+      "constructSites": 1425,
+      "pointer": [
+        "nearMisses",
+        "decorates",
+        "attributeSites"
+      ],
+      "note": "1,425 attribute sites over 7,778 parsed files, of which 28 carry a CALL expression inside the attribute argument. Every one is emitted under its honest value: an attribute-argument call is a `calls` row (fixture cpp/ruled-decorates-attribute), an export attribute is `exports`. C++ has no construct that names a callable and APPLIES it to a declaration at construction time, which is the value's contract — the ruling is language-semantic, and the grammar ladder was walked: no grammar change can create a construct the language does not have."
+    },
+    "renders": {
+      "spaces": [
+        "node-types",
+        "attribute-keys"
+      ],
+      "constructSites": 763,
+      "pointer": [
+        "nearMisses",
+        "renders",
+        "calls"
+      ],
+      "note": "763 callee calls whose NAME is a render verb (Draw 185 · Render 175 · Paint 150 · AddChild 91 · paint 57 · Show 40 · …), every one emitted as `calls` — what the source says. No element type, renderer hook or standard semantics distinguishes a rendering from any other call (fixture cpp/ruled-renders-verb-calls)."
+    },
+    "mixes_in": {
+      "spaces": [
+        "node-types",
+        "attribute-keys"
+      ],
+      "constructSites": 3695,
+      "pointer": [
+        "nearMisses",
+        "mixesIn",
+        "baseClauses"
+      ],
+      "note": "3,695 base clauses / 3,790 bases over the same population, of which 66 clauses declare more than one base and 59 are CRTP (a base template specialised on the derived class — the C++ mixin IDIOM). Every one is emitted as `extends`, the language's honest value (fixture cpp/ruled-mixes-in-crtp): C++ has exactly one supertype-composition construct and every entry DECLARES A BASE CLASS, so the canonical value's contract (composition that does not declare a base) has no spelling."
+    }
+  }
+}
