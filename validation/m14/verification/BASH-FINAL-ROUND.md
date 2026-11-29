@@ -45,7 +45,7 @@ A count from one is never quoted as the other.
 
 | # | item | why it exists | instrument that proves it | status |
 |---|---|---|---|---|
-| C1 | Diff EVERY number in `docs/analyzers/bash.md` against a fresh HEAD run; supersede stale ones VISIBLY | 4,536 lines of claims; docs are claims, gates are truth | the Group A instruments | TODO |
+| C1 | Diff EVERY number in `docs/analyzers/bash.md` against a fresh HEAD run; supersede stale ones VISIBLY | 4,536 lines of claims; docs are claims, gates are truth | the Group A instruments | **DONE** — Round 23 added (fix + refusal, both with before/after); module-identity row corrected for the class-3 respelling; the population move 3,479→3,367 stated with older figures left labelled as history. Docs gate 8/8, 0 unexplained cells |
 | C2 | Fix the dangling `validation/m14/verification/BASH-STATE.md` citation in the analyzer header (2 sites) and §SECTION B (1 site) | a citation that does not resolve is a broken claim | `test -f` on every cited path | TODO |
 | C3 | Audit the 24 `design_decision` rulings against what the analyzer actually does at HEAD | a ruling that no longer describes the code is worse than no ruling | re-read `src/ast/real-bash-analyzer.ts` against each ruling | TODO |
 | C4 | Audit the 36 fixture expectation files: does each pin a CONTRACT or today's behaviour? do the forbid rows actually forbid? | a fixture that passes on a wrong analyzer is a hole | `mutate-analyzer.ts` (each mutant must fail a named fixture) | TODO |
