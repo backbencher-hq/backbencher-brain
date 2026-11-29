@@ -27,7 +27,7 @@
  */
 import type { Node } from "web-tree-sitter"
 import { ASTEngine } from "./engine"
-import { findDeclaringParent, type OverrideCompanion } from "./override-context"
+import { findDeclaringParent, localEdgeLabel, localEdgeName, type OverrideCompanion } from "./override-context"
 
 // ============================================================================
 // M12.21 — SWIFT ANALYZER (Systems family)
@@ -2242,15 +2242,44 @@ export class RealSwiftAnalyzer implements ASTEngine.LanguageAnalyzer {
       }
 
       if (targetFqn) {
+        // THE TARGET IS THE DECLARED MEMBER NAME, NOT `Owner.member`.
+        //
+        // MEASURED, and it was the whole of this type's 0%: over the whole 1,507-file population
+        // (`validation/m14/measurements/swift-arm-2026-11-29.txt`, TABLE 1) `overrides` reads
+        // **820 edges, 0 resolved, 0 ambiguous, 820 unresolved**. Not a single row was ambiguous,
+        // which is the signature of a spelling problem rather than a name-collision problem: the
+        // resolver binds a target against DECLARATIONS, and no declaration in any Swift file is
+        // named `Parent.method`. The dotted spelling named the OWNER, which is real identity but
+        // is not what the arbiter's key space holds.
+        //
+        // This is the four-lane fix (9dbbbd52a, 2026-10-12) that cpp/perl/groovy shipped and java
+        // and python took to 100% (java 33,720/33,720, python 33,541/33,541). Swift never got it:
+        // `localEdgeName` had ZERO references in this file. The owner is NOT dropped — it moves
+        // into `metadata.overriddenOwner`, where a consumer that needs the declaring type reads it
+        // (the java and groovy sites carry it the same way, and groovy's comment records why the
+        // fix needed the field it did not have).
+        //
+        // `localEdgeName` is used rather than `targetFqn.split(".").pop()` because the label
+        // helper DELETES balanced parenthesised groups first — a Swift method name never carries a
+        // dotted parameter list, but the helper is the shared rule and a naive split on a name that
+        // did (a generic `Parent.handle<A.B>()`) would cut a non-name.
+        const targetLabel = localEdgeLabel(targetFqn)
         relationships.push({
           type: ASTEngine.RelationshipType.Overrides,
           source: task.fqn,
-          target: targetFqn,
+          target: localEdgeName(targetFqn),
           isExternal: true,
           weight: 0.8,
           confidence,
           ...(typeof task.line === "number" ? { line_number: task.line } : {}),
-          metadata: { relationshipType: "method_override", isSwiftOverride: true, ...(reasonCode ? { reasonCode } : {}) },
+          metadata: {
+            relationshipType: "method_override",
+            isSwiftOverride: true,
+            ...(reasonCode ? { reasonCode } : {}),
+            ...(targetLabel.includes(".")
+              ? { overriddenOwner: targetLabel.slice(0, targetLabel.lastIndexOf(".")) }
+              : {}),
+          },
         })
       }
     }

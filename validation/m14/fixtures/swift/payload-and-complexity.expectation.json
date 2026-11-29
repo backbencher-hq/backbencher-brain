@@ -34,7 +34,7 @@
     { "type": "implements", "source": "OrderRepositoryImpl", "target": "OrderRepository", "meta.isImplements": true, "meta.evidenceClass": "structural" },
     { "type": "extends", "source": "BaseStore", "target": "ObservableObject", "meta.evidenceClass": "structural" },
     { "type": "extends", "source": "OrderStore", "target": "BaseStore", "meta.evidenceClass": "structural" },
-    { "type": "overrides", "source": "OrderStore.prepare", "target": "BaseStore.prepare", "meta.isSwiftOverride": true, "meta.evidenceClass": "structural" },
+    { "type": "overrides", "source": "OrderStore.prepare", "target": "prepare", "meta.isSwiftOverride": true, "meta.evidenceClass": "structural", "meta.overriddenOwner": "BaseStore", "note": "TARGET SPELLING (2026-11-29): the target is the DECLARED MEMBER NAME, not `Owner.member` — the dotted spelling resolved 0 of 820 edges on the whole population and is the four-lane fix (9dbbbd52a). The owner rides metadata.overriddenOwner." },
     { "type": "implements", "source": "Order", "target": "Equatable", "meta.isImplements": true, "meta.evidenceClass": "structural" },
     { "type": "contains", "source": "OrderRepository", "target": "createOrder", "meta.evidenceClass": "structural" },
     { "type": "contains", "source": "OrderState", "target": "initial", "meta.evidenceClass": "structural" },
