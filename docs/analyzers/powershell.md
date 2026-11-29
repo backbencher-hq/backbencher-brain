@@ -307,6 +307,73 @@ removal. The helper-presence assertion exists because a zero-regex gate is trivi
 satisfiable by deleting the work, and a green "zero regex" meaning "nothing left to be
 wrong about" is the vacuous pass this repo refuses elsewhere.
 
+## THE TWO ID SCHEMES — a translation table, and the collisions it cannot remove
+
+**This lane names its rulings with TWO id spaces, and until this table existed a reader could not
+tell which one a bare `PSD<n>` belonged to.** Both schemes are load-bearing and neither may be
+renumbered: every artifact, fixture note and commit message that already cites an id would be
+silently re-pointed at a different ruling.
+
+| scheme | shape | home | authority for |
+| --- | --- | --- | --- |
+| **Design decisions** | `PSD1` … `PSD13`, plus `PSD10-FINAL` | `script/m14/spec/powershell-completeness.json` → `design_decision.decisions` | a RULING about what the analyzer should emit — the kind of thing the completeness gate reads |
+| **Lane records** | `PS-B1` … `PS-B32` **and separately** `PSD10` … `PSD21`, `PSD18b` | `docs/analyzers/powershell.md`, append-only sections | the MEASUREMENT and the fix history behind a ruling |
+
+**Authority is split, not shared:** the spec is authority for *what was decided*; the page is
+authority for *what was measured and why*. Where the two disagree the measurement wins and the
+decision is corrected — that has happened twice this round (PSD10 → PSD10-FINAL, and the PS-B31
+re-measurement).
+
+### The collisions, named
+
+`PSD10`–`PSD13` exist in BOTH schemes and mean **different things**. This is not two views of one
+ruling; the numbers coincide and the subjects do not.
+
+| id | the SPEC's `PSD<n>` (authority: the decision) | the PAGE's `## PSD<n>` (authority: the record) | verdict |
+| --- | --- | --- | --- |
+| `PSD10` | the refused externality widening (superseded by `PSD10-FINAL`) | "the command-position reading, and the 28,597 rows of wall it names" | **COLLISION — different subjects** |
+| `PSD11` | a dot-sourced path is a PROJECT FILE reference (the relative-path rule) | "`$env:NAME` is a NAMESPACE root, and the 855 claims no check could reach" | **COLLISION — different subjects** |
+| `PSD12` | the DOT-SOURCE operator: `part_of` or `calls`? | "a static call names the TYPE it reaches, and 2,172 claims become checkable" | **COLLISION — different subjects** |
+| `PSD13` | the ATTRIBUTE construct: `decorates`? | "the module claim, the `using:` scope, and the key that is DATA" | **COLLISION — different subjects** |
+
+**And the page cites the SPEC meaning of all four while its own headings carry the other.** This is
+the intra-file form of the defect, and it is the one that actually misleads a reader:
+
+- page `:1962` — "The path rows are exactly the class **PSD11** rules out of the reading" — refers to
+  the SPEC's `PSD11` (relative paths), whose real page record is **`PS-B18`**, not the page's
+  `## PSD11` (`$env:NAME`).
+- page `:1995` — "the dot-source relabel (**PSD12**, 38 edges over 37 files)" — refers to the SPEC's
+  `PSD12` (the dot-source operator), whose page record is **`PSD14`'s neighbours**, not the page's
+  `## PSD12` (static calls).
+- page `:181` — "`decorates` … RULED ONTOLOGICAL (**PSD13**)" — refers to the SPEC's `PSD13`
+  (attributes), not the page's `## PSD13` (the module claim).
+- page `:1926` — "Ruled in **PSD10** with the gain recorded" — refers to the SPEC's `PSD10`.
+
+### What the table resolves, and the ceiling
+
+**Resolved:** every spec id `PSD1`–`PSD9` is unambiguous — the page carries no `## PSD<n>` record for
+1–9, so a citation of `PSD7`, `PSD8` or `PSD9` can only mean the spec's ruling (and those three
+citations say so in words: "Ruled in `script/m14/spec/powershell-completeness.json` PSD9"). **The
+spec ids `PSD1`–`PSD6` are never cited from the page at all** (0 occurrences each), and the page has
+no record for their subjects — `--%`, redirection file names, DSC names, workflow keywords, flow
+keywords, comments are all stated inline in the contract table or RULED rows instead. A reader
+following `PSD4` from anywhere must therefore go to the SPEC.
+
+**The ceiling, stated rather than papered over:** a FULL reconciliation is impossible, because the
+page's `PSD10`–`PSD21` sequence was authored later, from a different starting point, and its numbers
+land on subjects the spec had already used those numbers for. There is no function from one scheme
+onto the other — `PSD11`→`PS-B18` and `PSD12`→(no page record) and `PSD13`→(no page record) are not
+one formula. So the table above lists the **collisions** and the **unambiguous** cases, and that is
+the honest maximum; a bidirectional mapping would require inventing have-no-record entries that no
+measurement supports.
+
+**The rule for a future reader, and the reason renumbering was refused:** a bare `PSD<n>` in this
+lane means **the SPEC's decision** unless it is preceded by `##` (a page heading) or by the words
+"the record". When a page citation needs the spec's meaning, quote the spec id; when writing a NEW
+record on the page, continue the `PS-B<n>` series, never `PSD<n>` — that series is full.
+
+---
+
 ## Ontology measurements — per-type census (population declared per column)
 
 > **THE POPULATION IS DECLARED IN THE TABLE, COLUMN BY COLUMN — a reader who quotes a cell must
@@ -2561,6 +2628,10 @@ by that forbid row: **68 of 68 caught, 0 survivors**. Suite **25 pass / 0 fail**
 
 ## PSD10 (append-only record, 2026-10-28) — the command-position reading, and the 28,597 rows of wall it names
 
+> **SCHEME NOTE: this is the PAGE's `PSD10`, which is NOT the spec's `PSD10`** (the spec's is the
+> refused externality widening, now `PSD10-FINAL`). See "THE TWO ID SCHEMES" for the table; a bare
+> `PSD10` in body text means the SPEC's meaning unless it points at a `##` heading.
+
 **THE GAP WAS THE LANE'S OWN, RECORDED AS "NOT DONE" AND NOW MEASURED.** The externality reading was
 SHAPE-based: a Verb-Noun spelling (`Get-ChildItem`) or a qualifier byte (`System.IO.Path`,
 `./build.psm1`). Both are correct tests for *"this name cannot be a local declaration"*, and both are
@@ -2616,6 +2687,10 @@ reading and one that extends it to member calls: **70 of 70 caught, 0 survivors*
 0 fail**, `tsc` 0.
 
 ## PSD11 (append-only record, 2026-10-28) — `$env:NAME` is a NAMESPACE root, and the 855 claims no check could reach
+
+> **SCHEME NOTE: this is the PAGE's `PSD11`, which is NOT the spec's `PSD11`** (the spec's is the
+> relative-path rule, measured on this page as **PS-B18**). A body-text citation of `PSD11` for the
+> path rule means the SPEC's.
 
 **THE CLAIM WAS TRUE AND UNCHECKABLE, WHICH IS A CLAUSE-1 DEBT IN ITS OWN RIGHT.** PSD10's table ends
 with `ext? 3,362` — rows carrying a marker that the arbiter cannot turn into a verdict. 855 of them
@@ -2673,6 +2748,10 @@ type at all (`string.IsNullOrWhiteSpace`, `IO.Path.Combine`, `powershell.Create`
 next target, not this one's.
 
 ## PSD12 (append-only record, 2026-10-28) — a static call names the TYPE it reaches, and 2,172 claims become checkable
+
+> **SCHEME NOTE: this is the PAGE's `PSD12`, which is NOT the spec's `PSD12`** (the spec's is the
+> dot-source `part_of`/`calls` ruling). A body-text citation of `PSD12` for dot-sourcing means the
+> SPEC's.
 
 **THE LARGEST CLAIM DEBT IN THE LANE WAS A TARGET SPELLING, NOT A MISSING CLAIM.** PSD11's table ends
 with `ext? 2,507`; **2,256 of those were `ownerMemberAbsent`** — a claim that says *"the owner is
@@ -2739,6 +2818,9 @@ module-qualified COMMAND name and a Pester DSL key are not paths, which is a rea
 The 83 are the static calls whose literal resolution is not documented (`Path.Combine` 16 and 67 more).
 
 ## PSD13 (append-only record, 2026-10-28) — the module claim, the `using:` scope, and the key that is DATA
+
+> **SCHEME NOTE: this is the PAGE's `PSD13`, which is NOT the spec's `PSD13`** (the spec's is the
+> ATTRIBUTE/`decorates` ruling). A body-text citation of `PSD13` for attributes means the SPEC's.
 
 **THE LAST 334 `ext?` ROWS WERE THREE SPELLINGS AND ONE NOISE CLASS, and every one of them had a false
 or unanswerable claim rather than a missing mechanism.** Split by the construct that produced them
