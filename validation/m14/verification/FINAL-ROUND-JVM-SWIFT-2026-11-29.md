@@ -1,0 +1,410 @@
+# FINAL ROUND — scala · kotlin · swift · groovy (2026-11-29)
+
+The owner's instruction, verbatim: *"we are here to work one last time on these languages and then we
+will never work on them until any issues is reported by the community, so we will do all the workable
+work now, all the doable work now or never."*
+
+This page is the campaign's **rubric and ledger**, not a narrative. It defines what "done" means for
+each of the four lanes before any of them was allowed to start, so that a lane cannot be signed off on
+a feeling. Every row is filled from gate output the Lead re-ran, never from an agent's report.
+
+Four lanes run concurrently, one permanent teammate per language (the owner's standing rule: a language
+gets ONE teammate, never a fork). The Lead owns the shared files and the sign-off.
+
+---
+
+## 1. Files the Lead owns (lanes may not edit these)
+
+| File | Why it is shared | Who edits |
+| --- | --- | --- |
+| `src/ast/project-index.ts` | holds every `DeclarationSpec`; one file, four pending specs | Lead, wiring the four lane-authored spec files |
+| `script/m14/incoming-gate.ts` | `INDEX_SPECS` registry + the resolution arbiter for all 50 lanes | Lead |
+| `script/m14/language-extensions.ts` | THE router's extension table, read (never copied) by every instrument | Lead |
+| `docs/analyzers/README.md` | the 50-page index and the measured docs-debt tables | Lead |
+| `script/m14/differential.ts` | the shared differential for all lanes | Lead (out of scope for this round) |
+
+Each lane writes **its own new spec file** (`src/ast/<lang>-declaration-spec.ts`) and asks the Lead to
+wire it. This keeps the four `write_scopes` genuinely disjoint instead of advisory.
+
+---
+
+## 2. The rubric — a lane is DONE only when all eight hold, with numbers
+
+Every item is a measurement, and the command is named so a reader can falsify it.
+
+| # | Condition | Evidence required | How the Lead checks |
+| --- | --- | --- | --- |
+| 1 | **Population closed** — every admitted file parsed, 0 failures, 0 size-capped, 0 missed | the arm's own TOTAL row + the discovery count | re-run the gate; compare the two counts |
+| 2 | **Every non-resolved edge carries a NAMED CAUSE with a count** — no undifferentiated residual | one row per cause class, with the row count | `--dump`, read the classes |
+| 3 | **Each cause is either FIXED or RULED with a run falsifier** — a ruling without a command that could refute it is prose | the falsifier command verbatim | run at least one falsifier per lane |
+| 4 | **Doc ↔ instrument agreement at zero** — every number and every supported/absent verdict in `docs/analyzers/<lang>.md` matches a fresh run | the diff, claim by claim | spot-check 10 claims per lane + the ones in §3 below |
+| 5 | **Dead citations at zero** — every `validation/…` / `script/…` path cited by the page exists in the tree, or the sentence is gone | `grep` of cited paths vs `test -e` | re-run the citation sweep |
+| 6 | **Contract complete** — the page carries all 11 `TEMPLATE.md` sections, not only the 8 the docs gate asserts | the section list | read `TEMPLATE.md` headings vs the page |
+| 7 | **Fixtures + mutants green, and every FIXED defect has a RED PROOF** — a fixture or mutant that fails before the fix and passes after | the mutant id and its CAUGHT line | run `mutate-analyzer.ts --lang <l>` |
+| 8 | **Provenance recorded** — the instrument names the analyzer digest it describes | `meta.analyzerDigest` = `sha256(analyzer)[:16]` | `sha256sum` vs the instrument |
+
+Plus the honest-limits clause: **the review page must state what was NOT attempted and why.** A lane
+that cannot reach clause 1 of the incoming gate says so with its residual arithmetic; it does not
+imply a PASS it did not earn.
+
+---
+
+## 3. Starting state, measured by the Lead on this checkout (2026-11-29)
+
+These are the numbers the lanes start from. They are the baseline the sign-off is compared against — a
+lane that ends worse than this has regressed, regardless of what it fixed.
+
+### 3.1 Gates that are already green (so greenness is not the signal)
+
+| Gate | scala | kotlin | swift | groovy |
+| --- | --- | --- | --- | --- |
+| `run-fixtures.ts --lang` | 84 / 0 | 71 / 0 | 22 / 0 | 82 / 0 |
+| `mutate-analyzer.ts --lang` | **47/47 caught** | **49/49** | **70/70** | **73/73** |
+| `audit-analyzer-grammar.ts` | PASS (94 refs) | PASS (74) | PASS (115) | PASS (75) |
+| `verify-analyzer-docs.ts --lang` (its 8 sections) | PASS | PASS | PASS | PASS |
+| `coverage-block-gate.ts` | 11 impl / 11 appl / 3 excl | same | same | same |
+
+239 mutants, all caught. The frontier is therefore not "is it wired" but **"is what it publishes true,
+and does the evidence still describe the code"**.
+
+### 3.2 The open gate — clause 1 FAILS on all four
+
+`validation/m14/instruments/<lang>/incoming-declaration.json`:
+
+| | edges | resolved | ambiguous | other unresolved | resolved % |
+| --- | --- | --- | --- | --- | --- |
+| scala | 1,039,857 | 513,138 | 390,565 | 120,487 | **49.3%** |
+| kotlin | 257,582 | 98,335 | 66,478 | 81,879 | **38.2%** |
+| swift | 139,595 | 49,501 | 63,086 | 19,395 | **35.5%** |
+| groovy | 515,516 | 125,245 | 85,092 | 227,675 | **24.3%** |
+
+Largest recoverable blocks, by non-resolved count:
+
+- **scala** — references 249,556 · calls 123,226 · instantiates 50,346 · uses 46,012 · imports 17,078
+- **kotlin** — calls 86,240 · references 34,740 · instantiates 8,006 · imports 6,271
+- **swift** — calls 35,818 · uses 30,738 · instantiates 10,973 · implements 2,435 · extends 1,270
+- **groovy** — calls 149,013 · references 90,993 · uses 27,163 · instantiates 19,681 · decorates 17,145
+
+`overrides` is the special case: **15,601 / 5,101 / 820 / 5,863** edges at **0 / 7 / 0 / 5,863**
+resolved. Every lane spells the target `Owner.method → Parent.method`; the gate's key space is bare
+names, so a name-set lookup returns 0 for all of them. This is a shape question that needs the project
+index (below), not a spelling patch.
+
+### 3.3 CORRECTION (2026-11-29, same day) — the index arm is NOT the lever, and the first brief was wrong
+
+The brief originally handed to the four lanes said production builds a project index for these four
+and that the only reason the gate could not measure it was a missing `INDEX_SPECS` entry. **That was
+wrong, and it was checked before any of it was acted on.** The facts, from the two files that decide:
+
+- `PROJECT_INDEX_EXTENSIONS` (`src/ast/parallel-indexer.ts:1754`) carries
+  `.sol .fs .proto .scss .java .dart .py .ts .tsx .js .jsx .mjs .cjs .cpp .cc .cxx .c++ .hpp .hxx .ipp
+  .inl .cu .rb .clj .cljs .cljc` — **`.scala`, `.kt`, `.swift`, `.groovy` are absent.**
+- `specByLang` (`:1820`) therefore has no entry for them either.
+- Only 12 analyzers read `context.projectIndex` at all, and **scala, kotlin and groovy are not among
+  them** (`real-swift-analyzer.ts` is — it already reads the channel and goes inert when absent).
+
+So adding an `INDEX_SPECS` entry for these four would build an index that **production never builds**
+and **three of the four analyzers never read**. It would change the gate's number without changing the
+product, which is precisely the "a lane wired in the instrument only" shape this repo treats as a fake
+green. It is **demoted, not forbidden**: a lane may still author a spec if it can show the index moves
+rows through a code path it actually consumes, and the Lead will not wire a spec that only moves the
+gate.
+
+### 3.3b The REAL structural lever: three lanes never received the 2026-10-12 override-leaf fix
+
+`overrides` is the one type where the difference between lanes is not a modelling question but a
+**finished, committed, proven remedy that three of our four lanes never received.**
+
+| lane | `overrides` edges | resolved | `localEdgeName` adopted? |
+| --- | --- | --- | --- |
+| java | 33,720 | 33,720 (**100%**) | yes |
+| python | 33,541 | 33,541 (**100%**) | yes |
+| **groovy** | 5,863 | 5,863 (**100%**) | **yes — commit `9dbbbd52a`, 2026-10-12** |
+| csharp | 14,514 | 14,514 | yes |
+| **scala** | 15,601 | **0** | **no** |
+| **kotlin** | 5,101 | **7** | **no** |
+| **swift** | 820 | **0** | **no** |
+
+`src/ast/override-context.ts:175` documents the whole finding: *"across javascript (1,012 edges), python
+(3,433) and java (4,728), 100% of `overrides` targets are dotted `Owner.member` … and 100% classify as
+`unresolved` … A naming problem, not a mechanism problem."* `localEdgeName` strips the owner and keeps
+the leaf, carrying the owner in `metadata.declaringType`. Commit `9dbbbd52a` — *"fix(overrides,cpp,perl,
+groovy): the leaf spelling in three more lanes, WITH the owner carried in metadata"* — applied it to
+groovy, cpp and perl. **scala, kotlin and swift were never in that commit**, and they still spell the
+target `${owner}.${name}`:
+
+```
+scala   real-scala-analyzer.ts:1023, :1062, :1086   target: `${declaringInFile}.${s.name}`
+kotlin  (same shape)
+swift   (same shape — swift.md:197 records "every `overrides` edge is spelled `Owner.method ->
+         Parent.method`" and calls it "a problem with the probe, not the graph")
+```
+
+That last line is itself a defect worth quoting: swift's page concluded the *gate* was wrong. The gate
+was reading bare names because the other twelve lanes had been fixed to publish bare leaves. **The
+defect was in the analyzer, and it was recorded as a defect in the instrument.**
+
+**Recoverable: 15,601 + 5,094 + 820 = 21,515 edges**, against a documented, already-reviewed remedy
+with a per-lane precedent and a metadata contract to copy. This is the campaign's largest single
+lever, it needs no shared-file edit, and it is entirely inside three lanes' own write scopes.
+
+### 3.4 Evidence staleness — the actual theme of this round
+
+| | analyzer last changed | instrument generated | `analyzerDigest` claimed | matches today? |
+| --- | --- | --- | --- | --- |
+| scala | 2026-11-01 | 2026-10-23 | `sha256:348a48e3afbfd0c9` | **STALE** (now `77110709484f8a97`) |
+| kotlin | 2026-11-10 | 2026-10-26 | `sha256:62ec3a744aaec78f` | **STALE** (now `135b0bee30331845`) |
+| swift | 2026-11-12 | — (undated) | **none recorded** | unverifiable |
+| groovy | 2026-11-08 | 2026-10-22 | **none recorded** | unverifiable |
+
+**20 cited paths across the four pages do not exist anywhere**, and `git log --all -- <path>` shows
+they were **never committed** — every `validation/m14/tmp/*` provenance artifact plus both scala
+verification pages:
+
+```
+scala  (3): validation/m12/results/scala-corpus-sample.txt
+            validation/m14/measurements/scala-arm-whole-2026-10-23.txt
+            validation/m14/verification/SCALA-CENSUS.md
+            validation/m14/verification/SCALA-IMPLEMENTS-R3.md
+kotlin (6): script/m14/tmp/kotlin-mutant-run.ts
+            validation/m12/results/kotlin-corpus-sample.txt
+            validation/m14/tmp/kotlin-census-strata2400-final.json
+            validation/m14/tmp/kotlin-imports-exports-oracle.json
+            validation/m14/tmp/kotlin-payload-latency-after-fixes.json
+            validation/m14/tmp/kotlin-r7-endpoints-after.log
+swift (10): script/m14/tmp/swift-mutant-run.ts
+            validation/m14/measurements/swift-renders-arm-2026-10-25.txt
+            validation/m14/tmp/{swift-dangling-endpoints,swift-determinism,
+              swift-ontology-census,swift-overrides-premise,swift-payload-before,
+              swift-payload-verify,swift-r7-endpoints,swift-uncovered-oracle}.json
+groovy (1): validation/m12/results/groovy-corpus-sample.txt
+```
+
+`.gitignore:111-112` (`.tmp-*/`, `.tmp-*`) does not cover `validation/m14/tmp/`, so these were simply
+never added. None of the four lanes has a `validation/m14/verification/` page, while 12 other lanes do.
+
+### 3.5 Gates that are green without reading anything
+
+`coverage-block-gate.ts` prints
+`NO CORPUS (entry present, run had nothing to read) 19: … groovy … kotlin … scala … swift …` — the
+default corpus root is the literal placeholder `<corpus-root>/bb_tests/repositories`
+(`incoming-gate.ts:310`, 811 scripts carry it), and `.corpus/` in this checkout holds only 23 JS
+libraries. So the four lanes' `11/11` is a declaration check, not a population check. Every population
+run in this round MUST pass `BB_CORPUS_ROOT=/home/ishaq2321/bb_tests/repositories`.
+
+### 3.6 Docs-gate scope mismatch
+
+`docs/analyzers/TEMPLATE.md` prescribes **11** sections; `verify-analyzer-docs.ts:90` asserts **8**.
+Measured across the 50 canonical pages, **44 are short of all 11** while `docs/analyzers/README.md:112`
+prints `fully complete 50/50`. Inside this round's four:
+
+| lane | sections short (of 11) | duplicate headings |
+| --- | --- | --- |
+| scala | — | — |
+| kotlin | `## Issue` | — |
+| groovy | — | — |
+| **swift** | `Unsupported / explicit-unknown`, `Evidence pointers`, `Issue` | **Corpus validation** (:154,:809) · **Complexity envelope** (:805,:1038) · regex/differential ×3 |
+
+---
+
+## 4. Defects found by the Lead before the lanes started (handed to the owners to verify)
+
+These are starting points, not settled findings — a lane verifies each one and reports back.
+
+| # | lane | defect | evidence |
+| --- | --- | --- | --- |
+| D1 | groovy | the instrument's `overrides` row and its `causeRulings["overrides:"]` entry ARE FROM DIFFERENT RUNS — see the refinement in §4.1, which downgrades this from "logical contradiction" to "provenance mismatch" | `types.overrides` = `{edges 5863, resolved 5863}` vs `causeRulings["overrides:"].count` = 5863, i.e. the ruling's count equals the type's ENTIRE edge count; and the ruling's falsifier names `--index` while the declared population is `index=no` |
+| D2 | swift | one page, two contradictory contracts, four lines apart | `swift.md:143` "extends/implements/overrides/instantiates are ruled absent on measurement" vs `:183-186` publishing 1,336 / 2,977 / 281 / 10,754 |
+| D3 | scala | `exports` is a GAP with 0 edges in one table and a supported contract in another, while the instrument counts 57,557 | `scala.md:53` ✅ vs `:270` GAP vs instrument `exports {edges 57557, resolved 57136}`; the analyzer pushes `RelationshipType.Exports` at two sites |
+| D4 | kotlin | the doc's reason for not running the canonical differential is false | `kotlin.md:520` "Exposed … is not present on this machine"; `/home/ishaq2321/bb_tests/repositories/Exposed` exists @ `1be6647` |
+
+---
+
+## 5. Out of scope for this round, and why
+
+Named here so "done" cannot quietly expand to include them.
+
+| Excluded | Why | Where it is tracked |
+| --- | --- | --- |
+| `script/m14/differential.ts` oracle wiring for the untested labels (`contains`, `imports`, `exports`, `references`, `uses`) | the shared master for all 50 lanes; four lanes inside it would serialise everyone | `validation/m60/rel-type-coverage-baseline.json` (107 DERIVATION findings; 9 are our four) |
+| the fleet-wide `verify-orphaned-mutants` failure (`TS_DERIV_MUTANTS`, 3 mutants, never run) | not our lanes | `script/m14/verify-orphaned-mutants.ts` |
+| the `<corpus-root>` placeholder across 811 scripts | fleet infrastructure, not a lane | this page §3.5 |
+| the 8-of-11 docs-gate scope, fleet-wide | needs one shared decision + a full re-baseline of 44 pages | this page §3.6 — the Lead fixes our four pages, not the gate |
+
+Each lane's own review page must repeat this list with its lane-scoped slice, so no reader mistakes an
+exclusion for an oversight.
+
+---
+
+## 6. Ledger (filled by the Lead from gate output; lanes never self-sign)
+
+| lane | Phase 0 review | clause-1 before | clause-1 after | doc↔instrument | dead cites | contract 11/11 | mutants | digest | verdict |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| scala | pending | 513,138 / 1,039,857 (49.3%) | — | — | 4 | 11/11 | 47/47 | stale | — |
+| kotlin | pending | 98,335 / 257,582 (38.2%) | — | — | 6 | 10/11 | 49/49 | stale | — |
+| swift | pending | 49,501 / 139,595 (35.5%) | — | — | 10 | 8/11 | 70/70 | absent | — |
+| groovy | pending | 125,245 / 515,516 (24.3%) | — | — | 1 | 11/11 | 73/73 | absent | — |
+
+Populated as each phase closes.
+
+---
+
+## 7. MEASUREMENT DISCIPLINE (added 2026-11-29 after three agent deaths)
+
+**THREE OF THE FOUR LANE SESSIONS DIED IN PHASE 0, and the cause was the box, not the work.**
+`/proc/meminfo` at the time: `MemTotal 15.8 GB · MemAvailable 370–610 MB · Swap used 9.8 GB of 19.9`.
+Node's default heap is 4.1 GB and each whole-population arm holds a project key space in memory, so
+**four concurrent whole-population walks on a 15.8 GB box is an OOM, not a race.** The three deaths:
+
+| lane | died on | left behind |
+| --- | --- | --- |
+| scala (×2) | arm started, nothing written | `.scala-tmp/arm-noidx.txt` (0 bytes) |
+| kotlin | arm started, nothing written | `validation/m14/measurements/kotlin-gate-whole-2026-11-29.txt` (3 lines, startup only) |
+| swift | arm started, nothing written | a **260-line arm** + a **330-line draft spec** — real work, recovered |
+
+⇒ **THE RULE, and it is not optional:**
+
+1. **Never run a whole-corpus arm.** `merge-arm-slices.ts` records the measured ceiling: *"width 2,000
+   -> DIED … width 1,000 -> DIED … width 500 -> OK"*. Use `--offset=N` slices of **≤500 files** and
+   `merge-arm-slices.ts` to turn them into a closure, or `--repo=` to measure named repositories
+   (measured working: scala `--repo=cats-effect,gql-sangria` = 729 files, 111,583 edges, self-test
+   PASS). A stride of `40` also completes (swift, 2,378 edges, self-test PASS) and is the cheap probe.
+2. **Write to disk as the run prints.** `... | tee validation/m14/measurements/<lane>-arm-...txt`.
+   A run whose output exists only in a transcript is a run that did not happen.
+3. **At most TWO lanes measure at once.** The other two read source, write docs, and author fixtures.
+4. **The Lead stops running gates while two lanes measure.** My own `incoming-gate` invocations
+   competed with the agents for the same memory and made their deaths more likely.
+
+Recovered work that survives and must not be redone: swift's arm at
+`validation/m14/measurements/swift-arm-2026-11-29.txt` (1,507 files, **149,952 edges, 61,837
+ambiguous+unresolved**, and — importantly — it is a **NEWER population than the committed instrument**,
+which recorded 139,595 edges), plus a draft `src/ast/swift-declaration-spec.ts`.
+
+### 4.1 D1 REFINED — my first reading of the groovy contradiction was too strong
+
+I first reported that groovy publishes the same 5,863 `overrides` edges as fully resolved AND fully
+unresolved. That is the arithmetic, but **the mechanism is provenance, not a live contradiction**, and
+the difference decides who fixes what. Measured:
+
+- `types.overrides` = `{edges 5863, resolved 5863, ambiguous 0, otherUnresolved 0}` — a lane at **100%**.
+- `causeRulings["overrides:"].count` = **5863** — exactly the type's ENTIRE edge count, which is
+  suspicious on its face: a wall class is a SUBSET of unresolved rows, so a class count that equals the
+  whole type's edge count can only be true if the type were 100% unresolved.
+- The ruling's own falsifier names `bun script/m14/incoming-gate.ts groovy groovy,gvy,gradle 2000 --index
+  --offset=N`, while the declaration's own `meta.population` line says **`index=no`**.
+
+⇒ **The causeRulings block was derived from an INDEXED run and the types table from a non-indexed one**,
+or one of the two was never regenerated. The writer builds both from a single `arm` object
+(`groovy-declaration-writer.ts:113-128`), so a single run cannot produce both shapes — the file on disk
+is a **mix of two runs**, and nothing in it says so. The five-bucket closure check at `:73` passes
+because both halves are internally consistent; the defect is that they are not the SAME measurement.
+
+**Consequence for groovy's owner:** do not "reconcile" the two numbers by editing one. Re-derive both
+from one run and record the population line and the digest. And the check to add to the writer is not
+"do the buckets sum" (they do) but "does any ruling's count exceed that type's unresolved+ambiguous
+total" — which is exactly this defect and would have caught it.
+
+### 4.2 THE OVERRIDES LEVER, TESTED ACROSS ALL 39 INSTRUMENTS
+
+Rather than trust the three-lane anecdote, I tested the hypothesis against every instrument in the tree:
+**does target spelling predict override resolution?** Result — it is near-binary:
+
+```
+java        33,720 /  33,720   100.0%     python     33,541 /  33,541   100.0%
+groovy       5,863 /   5,863   100.0%     csharp     14,514 /  14,514   100.0%
+rust         2,910 /   2,910   100.0%     c            4,763 /   4,552    95.6%
+cpp          5,784 /   5,534    95.7%     dart       288,840 / 273,191   94.6%
+------------------------------------------------------------------ the cliff
+perl         1,419 /       9     0.6%     kotlin      5,101 /       7    0.1%
+scala       15,601 /       0     0.0%     swift         820 /       0    0.0%
+go           1,001 /       0     0.0%     objc          786 /       0    0.0%
+yaml            32 /       0     0.0%
+```
+
+Nothing sits between 0.6% and 94.6%. A lane is either publishing bare leaves (≈100%) or dotted
+`Owner.member` targets (≈0%). **Seven lanes are on the wrong side; four of them are in this round or
+adjacent to it, and the remedy already exists and has shipped twice**: `localEdgeName()` in
+`src/ast/override-context.ts:175`, commit `9dbbbd52a` (2026-10-12) for cpp/perl/groovy and the older
+java/csharp/python/rust wave.
+
+**Total recoverable across the fleet: 24,744 edges** (`scala 15,601 · kotlin 5,094 · perl 1,410 ·
+go 1,001 · swift 820 · objc 786 · yaml 32`). Inside this round's four lanes: **21,515**.
+
+`perl`, `go`, `objc` and `yaml` are NOT this round's lanes and are not assigned here — but this table
+is the evidence a future owner needs, and leaving it in the campaign record is cheaper than
+re-deriving it.
+
+---
+
+## 8. LANE FINDINGS THAT SURVIVED THEIR SESSION'S DEATH
+
+Recorded here because four sessions were killed by the box (§7) and their evidence would otherwise be
+lost with the transcript. Each is stated with the command that produced it, and each is the LANE's
+finding, not the Lead's.
+
+### 8.1 kotlin — the overrides defect, proven from the raw dump (D1-confirming)
+
+`BB_CORPUS_ROOT=/home/ishaq2321/bb_tests/repositories bun script/m14/incoming-gate.ts kotlin kt,kts 300 --dump`
+→ `validation/m14/measurements/kotlin-overrides-dump-300-2026-11-29.txt`, **403 rows**:
+
+```
+dotted targets 400 / 403      (99.3%)
+outcome        unresolved 400   (+1 "REACHED" row, 2 blank)
+reasonCode     first-supertype-guess on the sampled head
+```
+
+Every dotted target is `Owner.member` (`Table.primaryKey`, `IntEntity.searchQuery`, …), and 191 of them
+carry `in-file-verified` at confidence **0.9** — i.e. the analyzer is confident and the spelling is
+still unnameable. This is §4.2's cliff measured directly inside the lane, and it replaces inference
+with a dump.
+
+### 8.2 kotlin — the Exposed differential RAN, and the doc's excuse was false
+
+```
+[Exposed] kotlin: files=200 tree-truth=20214 covered=20214 (100%) MISSING=0
+         analyzer-edges=15054 unexplained=1 (0%) heuristic=391  hash=1ca628dc8e077c70
+         unexplained-by-label: overrides=1
+```
+`validation/m14/measurements/kotlin-differential-exposed-200-2026-11-29.txt`
+
+`docs/analyzers/kotlin.md:520` says the declared corpus is "not present on this machine" and therefore
+that only probe rows exist. **It is present and the sweep runs**: 100% coverage, 0 MISSING, 1
+unexplained edge in 15,054 (0.007%). D4 is confirmed and the page's escape hatch can be deleted.
+
+### 8.3 swift — the arm that must replace the committed instrument
+
+`validation/m14/measurements/swift-arm-2026-11-29.txt`, 1,507 files / 14 repos:
+**149,952 edges**, 41,133 ambiguous + 20,704 unresolved = **61,837**, self-test PASS.
+
+- **`renders` is NOT zero**: the arm reads `renders 15, resolved 0, otherUnresolved 1`. The committed
+  instrument says 0; the page says 15 edges / 13 files and cites an artifact that was never committed.
+  The PAGE was right and the COMMITTED INSTRUMENT is stale — the reverse of what a reader would assume.
+- **INTENT CLOSURE FAILS**: 9 types carry unaccounted edges (`calls 29,636 · uses 18,006 · imports
+  3,697 · references 3,947 · exports 21 · extends 1,232 · implements 2,258 · instantiates 9,779 ·
+  renders 14`) and the gate itself says *"A class is missing from the classification."* That is an
+  instrument defect, and it is worth more than a resolution point.
+
+### 8.4 groovy — D1 resolved, and it overturns my own first reading
+
+The groovy owner proved the two channels are not both live: `types.overrides` is TRUE (197/197 on a
+300-file probe, 100% at every file count tried) and `causeRulings["overrides:"]` is FALSE. The
+mechanism it found — and I verified the first link in `script/m14/incoming-gate.ts` — is three broken
+links:
+
+- **D1a (Lead's file, confirmed)**: the `EDGES A MARKER SET EXPLAINS` header (`incoming-gate.ts:3905`)
+  declares a `type` column, and `show()` (`:3917-3929`) **never prints one** — it emits `w(m.sig, …)`
+  first. `groovy-arm-merge.ts:96` then reads `m[1]` as the type and rejects it unless it is in `TYPES`,
+  so **`walls.classes` is always `[]`**. The gate's own promise is unmet and every merge written
+  against this table inherits the blind spot.
+- **D1b**: the closure file the writer reads
+  (`validation/m14/measurements/groovy-arm-closure-2026-10-22.json`) is not in HEAD or history — only
+  `groovy-grammar-nodes.json` is tracked. **The committed groovy instrument is unregenerable**, which
+  is why the ruling drifted unobserved.
+- **D1c**: `groovy-declaration-writer.ts:30` uses bun-only `import.meta.dir`, so the writer is
+  unreachable from its documented entry.
+
+⇒ **D1 is WITHDRAWN as a "logical contradiction"** and replaced by the above. The lesson is the one
+this campaign keeps relearning: a lane that resolves 100% of `overrides` is not healthy if the target
+is a bare leaf, because the leaf resolves to the OVERRIDING method itself — the gate's header already
+says it "cannot tell a right pick from a wrong one". **A high overrides rate is not evidence of
+progress on this type, in any lane.**
