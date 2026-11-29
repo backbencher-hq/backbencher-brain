@@ -3754,7 +3754,23 @@ const declaredReturnType = (node: Node | null, declarator: Node | null): string 
           }
           continue
         }
-        const typeId = this.findChild(node, "type_identifier")
+        // THE NAME BEING DECLARED IS THE DECLARATOR'S, NOT THE UNDERLYING TYPE'S. This read
+        // `findChild(node, "type_identifier")`, which returns the FIRST type_identifier — and in
+        // `typedef Point PointAlias;` that is `Point`. Every typedef was therefore published under the
+        // name of the type it aliases, so the alias's own name never existed as a symbol and nothing
+        // could resolve to it (measured on fixture cpp/type-position-references-1016: the typedef
+        // published `type Point`). The declarator field holds the new name; the old read stays only as
+        // a fallback for a shape with no declarator identifier.
+        // THE DECLARED NAME IS THE LAST `type_identifier`, and the field lookup cannot find it: this
+        // grammar gives `typedef Point PointAlias;` NO `type`/`declarator` FIELDS — just two
+        // `type_identifier` children in source order (probed). C's syntax puts the underlying type
+        // first and the new name last, so the LAST one is the name being declared.
+        const nameCandidates: Node[] = []
+        for (let i = 0; i < node.namedChildCount; i++) {
+          const c = node.namedChild(i)
+          if (c && c.type === "type_identifier") nameCandidates.push(c)
+        }
+        const typeId = nameCandidates.length > 0 ? nameCandidates[nameCandidates.length - 1] : this.findChild(node, "type_identifier")
         if (typeId && isCppSpelledName(typeId.text)) {
           symbols.push({
             name: typeId.text,
@@ -6341,6 +6357,125 @@ const declaredReturnType = (node: Node | null, declarator: Node | null): string 
         const md = (cand.rel as any).metadata
         if (!md || typeof md.owner === "string") continue
         if (declaresCallableMemberInside(cand.owner, cand.leaf)) md.owner = cand.owner
+      }
+    }
+
+    // ═══════════════════════════════════════════════════════════════════════════════════════════
+    // TYPE-POSITION `references` (deep review F7) — the ontology's definition, read literally.
+    //
+    // `references` is "a mention of a name that is not a call, a use or a containment". A type named
+    // in a declaration is exactly that, and until now this lane emitted `references` ONLY for
+    // `using`-dependencies (1,882 rows whole-population), so a field's type, a parameter's type, a
+    // local's type and a return type were mentions the graph did not carry. The C lane emits exactly
+    // these (its #1003 class), and the applicability question was never answered for C++ — the deep
+    // review measured the class before writing this: **13,859 sites over a 167-file draw** (≈551k
+    // whole population), 17.8% naming a symbol declared in the SAME file, 79% a type declared
+    // elsewhere (resolvable through the project key space when that file is in the run).
+    //
+    // SCOPE AND HONESTY, each measured rather than assumed:
+    //   * the SOURCE is the enclosing function/class/method's published name, or `global` at file
+    //     scope — the same owner discipline every other family here uses;
+    //   * `base_class_clause` positions are NOT re-emitted: `extends` already carries that fact, and
+    //     a second label on one construct is the double-count this lane refuses;
+    //   * builtin keywords and the non-class standard typedefs are skipped (`int`, `size_t`), because
+    //     a keyword names no declaration and a claim about one would be a fact about nothing;
+    //   * a row is deduped on (source, leaf, line): two mentions on one line are one mention for the
+    //     graph, the same split `imports` and `uses` make between occurrences and dependencies.
+    {
+      const TYPE_POSITIONS: Record<string, string> = {
+        field_declaration: "field",
+        parameter_declaration: "parameter",
+        declaration: "local",
+        function_definition: "return",
+        type_definition: "alias",
+      }
+      /** A `declaration` whose declarator is a FUNCTION is a prototype: its type field is a RETURN type. */
+      const isPrototypeReturn = (decl: Node): boolean => {
+        const d = decl.childForFieldName?.("declarator")
+        if (!d) return false
+        const t = String(d.type)
+        if (t !== "function_declarator" && t !== "pointer_declarator" && t !== "reference_declarator") return false
+        return String(d.text ?? "").includes("(")
+      }
+      const scopeByStartLine = new Map<number, string>()
+      for (const sym of symbols) {
+        const k = String((sym as any)?.kind ?? "")
+        if (k !== "function" && k !== "method" && k !== "class" && k !== "struct" && k !== "constructor") continue
+        const r = (sym as any)?.range
+        if (r && typeof r.startLine === "number" && !scopeByStartLine.has(r.startLine)) scopeByStartLine.set(r.startLine, String((sym as any).name ?? ""))
+      }
+      const seenTypeRef = new Set<string>()
+      const stack: Node[] = [rootNode]
+      while (stack.length > 0) {
+        const n = stack.pop()!
+        const parent = n.parent
+        if (parent && (n.type === "type_identifier" || n.type === "qualified_identifier" || n.type === "template_type")) {
+          const position = TYPE_POSITIONS[parent.type] === "local" && isPrototypeReturn(parent) ? "return" : TYPE_POSITIONS[parent.type]
+          // A MACRO INVOCATION'S "PARAMETERS" ARE NOT TYPE MENTIONS. `TEST(my_case, keeps_its_locals)`
+          // parses as a function_declarator whose parameter_declarations hold the macro's ARGUMENTS as
+          // bare type_identifiers, so without this guard the emission invents two references to names
+          // the declaration never mentions (probe, fixture cpp/macro-declared-body-919). A real
+          // parameter that is UNNAMED (`void f(Foo)`) is the one shape this refuses with them, and that
+          // cost is stated rather than hidden.
+          const macroArgumentShape = parent.type === "parameter_declaration" && parent.childForFieldName?.("declarator") == null
+          // A TYPEDEF'S DECLARATOR NAME IS THE NEW NAME, NOT A TYPE MENTION. `typedef Point PointAlias;`
+          // parses both children as `type_identifier`, so reading every type_identifier under a
+          // `type_definition` invented a reference to `PointAlias` — the name being DECLARED. Only the
+          // `type` field names a type.
+          const typedefDeclaratorName =
+            parent.type === "type_definition" &&
+            (parent.childForFieldName?.("type")?.startIndex ?? -1) !== n.startIndex
+          if (position !== undefined && !macroArgumentShape && !typedefDeclaratorName) {
+            // the LEAF, from the node's own structure: a template_type's name child, otherwise the
+            // last `::` segment. Pure String work on the node's text (this lane's no-regex rule).
+            let written = String(n.text ?? "").trim()
+            if (n.type === "template_type") {
+              const nameNode = n.childForFieldName?.("name") ?? n.namedChild(0)
+              written = String(nameNode?.text ?? written).trim()
+            }
+            const lt = written.indexOf("<")
+            if (lt > 0) written = written.slice(0, lt)
+            // OFF-BY-ONE THAT ONLY A PROBE CATCHES: `lastIndexOf("::")` is -1 when the spelling has no
+            // scope, and `slice(-1 + 2)` = `slice(1)` silently dropped the first character of every
+            // unqualified type (`my_case` -> `y_case`). Found by reading the emitted rows on the
+            // fixture, not by a fixture: no expectation pins a reference yet.
+            const sep = written.lastIndexOf("::")
+            const leaf = (sep >= 0 ? written.slice(sep + 2) : written).trim()
+            const isNameShape = leaf.length > 0 && !CPP_BUILTIN_TYPE_KEYWORDS.has(leaf) && !CPP_NON_CLASS_STANDARD_TYPES.has(leaf)
+            if (isNameShape) {
+              let owner = "global"
+              let cur: Node | null = parent
+              while (cur) {
+                const nm = scopeByStartLine.get(cur.startPosition.row + 1)
+                if (nm !== undefined && nm !== "") { owner = nm; break }
+                cur = cur.parent
+              }
+              const line = this.nodeLine(n)
+              const key = `${owner}\u0000${leaf}\u0000${line}`
+              if (!seenTypeRef.has(key)) {
+                seenTypeRef.add(key)
+                relationships.push({
+                  source: owner,
+                  target: leaf,
+                  type: ASTEngine.RelationshipType.References,
+                  confidence: 1.0,
+                  line_number: line,
+                  metadata: {
+                    relationshipType: "type_reference",
+                    typePosition: position,
+                    reasonCode: "type-named-in-a-declaration",
+                    // A `std::`-qualified TYPE in a declaration is claimable with the SAME committed
+                    // vocabulary the calls arm uses (`iso-cpp-stdlib`), and the arbiter verifies it the
+                    // same way: `languageNamespace` names the leaf, `strict-absent` keeps the name
+                    // model's answer where the run declares the name itself.
+                    ...(written.startsWith("std::") ? cppCitationFacts(written, leaf) : {}),
+                  },
+                })
+              }
+            }
+          }
+        }
+        for (let i = n.namedChildCount - 1; i >= 0; i--) { const c = n.namedChild(i); if (c) stack.push(c) }
       }
     }
 
