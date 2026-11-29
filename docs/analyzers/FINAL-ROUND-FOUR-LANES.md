@@ -1076,3 +1076,26 @@ guess" is correct — but it obliges someone, eventually, to take the measuremen
 Implementation both halves, as the Q-B work established: reference side spells `<module>:<name>/<arity>`
 through the SAME `countArgs` the call path uses (ER-D2, one counter), and the declaration side publishes
 the identical string in `metadata.fqn`, only where the module is known (ER-D32).
+
+### R33 — one of powershell's five shared filings was already fixed; the other four stand
+
+Powershell filed five shared-machinery defects. The lead checked each for a fix before accepting the
+filing, and one is stale:
+
+| filing | status |
+| --- | --- |
+| **`verify-doc-truth-emissions.ts` first-row bug** | **ALREADY FIXED** — the `!started` skip is gone, and the code's own comment records the cost (`javascript`'s `calls` row, "the largest type by volume"). Verified at HEAD: powershell reports **0** `UNDOCUMENTED` rows, so its `calls` row is visible. |
+| item 12 — `rel-type-coverage-gate` allowlist reads 12 where the oracle pushes 11 (`renders` phantom) | **STANDS** — re-verified by the lead by execution |
+| PS-B32 — grammar source ahead of shipped bytes (G14/G15 leave ERROR nodes) | **STANDS** — re-verified by the lead by probing the wasm |
+| `--check` mode for `completeness-inventory.ts` | **STANDS** — 4 occurrences this round |
+| `headCommentOf()` path resolution (R21) | **STANDS** — verified at `:1719` |
+
+**The lesson is about filings, not about powershell.** A lane that files a shared defect should check
+whether someone has already fixed it, because a stale filing costs the lead a verification round and can
+send a later reader to re-fix working code. The correct filing shape is defect + measurement +
+`git log -- <file>` to show it is still live — which is what made the other four checkable in one pass.
+
+Also noted: the gate is FLEET-wide and currently reports 13 `UNDOCUMENTED` rows across other languages
+(clojure among them). That is outside this round's four lanes and is recorded rather than taken — the
+round's mandate is four analyzers, and expanding it now would be the "all the work" trap the owner's
+scope excludes.
