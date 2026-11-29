@@ -1362,3 +1362,142 @@ would be needed".
 outputs were three things it refused: a receiver channel that would have lied about 803 of 804 rows, a
 companion narrowing that would have made the gate green while the product stayed NULL, and an import
 claim that would have looked like a 1,903-row win and hidden 3,682 rows of the project's own code.**
+
+---
+
+## 24. THE BOOM ROUND — the zeros were the work
+
+The owner's framing: *"we will never work on these languages again until someone reports issues, so we
+either do all the work now or never."* The brief (`BOOM-ROUND-BRIEF-2026-11-29.md`) reframed the pass from
+"reduce the residual" to **"review the whole analyzer"** — and the instruction that found the most was:
+
+> **A `0` in the instrument is one of three things, and you must prove which: a real absence, a MISSING
+> EMITTER, or an UNSATISFIABLE GATE.**
+
+Before this round, all four lanes carried `decorates: 0`. All four now emit it.
+
+### 24.1 `decorates` was a missing emitter in ALL FOUR lanes
+
+| lane | before | after | proof |
+| --- | --- | --- | --- |
+| scala | 0 | **416** | `07f88114e` (SDJ-20), cats-effect, 359 annotated declarations |
+| swift | 0 | **1,913** | `6ab0ae935`, alamofire; census 567 attribute occurrences / 11 names |
+| kotlin | 0 | **3,701** | `2f4ab396f` + `80d8143ae`, Exposed 849 files |
+| groovy | 13,904 extOK | (already emitted) | the mechanism every other lane copied |
+
+**The diagnosis was identical in three lanes and it is the round's reusable sentence** (scala's words):
+*the PAYLOAD carried the data while no EDGE did.* `grep -c "RelationshipType.Decorates"` returned **0** in
+the analyzer while `extractAnnotations` was called **13 times** in kotlin's. A `0` read off an instrument
+that only counts edges cannot distinguish "the language has no such concept" from "nobody built the edge".
+
+Kotlin's extra insight is worth keeping as a technique: **take the edge's source from the published
+`symbols` list rather than spelling it from the tree**, so "the metadata and the edge agree" is a
+guarantee rather than a coincidence.
+
+### 24.2 ★ I WAS WRONG ABOUT KOTLIN'S `renders`, AND THE LANE PROVED IT WITH A RED FIXTURE
+
+I diagnosed kotlin's `renders` as an **unsatisfiable gate**, reasoning that `composableNames` is built from
+`symbols` already emitted so a forward reference could not match. **Kotlin wrote the fixture that would
+prove it — two components declared AFTER the renderer — and it PASSED FIRST RUN.** The phase order refutes
+me: `:651-653` runs **PHASE 1 `extractSymbolsWithScoping` (the whole symbol list)** before **PHASE 2
+`analyzeRelationships`** emits edges. Measured 3/3: `ForwardScreen->LaterHeader`, `->LaterBadge`,
+`BackwardUser->LaterHeader`.
+
+**The real limit is narrower and different:** the composable set is **per-file**, so an *imported* or
+*cross-file* component can never match (probed: 0 edges across a file boundary). And the whole corpus
+carries **0 `androidx.compose` imports and 0 `@Composable` sites** — I verified both independently. So
+`renders` is **class (1), real absence**, with an implemented and behaviourally-proven emitter.
+
+**The lane did not build the cross-file channel, and that was the right call:** it could not be verified
+against a single real row. *An unverifiable emitter is worse than a recorded absence.* The correction is
+kept inside the fixture as `superseded_diagnosis {claim · measured · real_limit · why_not_fixed}` rather
+than deleted — **the red proof that turned green is itself the evidence.**
+
+### 24.3 And I was wrong a second time — on scala's `renders` count
+
+I reported scala's `renders` as a real absence after grepping **`scalajs-dom`** (the artifact name) and
+getting 1 hit. **Scala disagreed and was right.** Re-measured against the package name `scalajs.dom`:
+**13 files**, and one of them is genuine rendering code (`scaladoc-js/.../SearchbarComponent.scala` imports
+`utils.HTML._` and declares `def toHTML`). The honest scale is small — **3 `def toHTML` declarations across
+22 `scaladoc-js` files, out of 19,182 corpus files** — so the verdict may still be "recorded absence", but
+the *number* I gave was measured against the wrong string.
+
+⇒ **Two failures of the same kind, in one round, by the Lead: a measurement that reads the wrong thing
+produces a defect that isn't there, and an absence that isn't one.** Kotlin hit the identical trap on its
+own census (`withRange 0.0%` — it was reading `s.range.startLine` when the analyzer uses `startLine` at top
+level) and **corrected it before writing any finding up**.
+
+**The rule, now with three witnesses: a count is evidence only for exactly the query that produced it.**
+`grep "scalajs-dom"` is not `grep "scalajs.dom"`; `s.range` is not `s.startLine`; a `0` for `decorates` is
+not a fact about the language. **State the query beside the count, always.**
+
+### 24.4 groovy: all 15 vocabulary values now have a verdict
+
+```
+EMITTING (11): calls uses contains imports exports references extends implements overrides instantiates decorates
+REAL ABSENCE (3): mixes_in · part_of · renders        NOT APPLICABLE (1): depends
+```
+And each absence is proven by **the language's own mechanism**, not by a zero count:
+- **`mixes_in`** — Groovy composes a trait with `implements` (3,182 clauses, **already emitted as
+  `implements`**), and `@Mixin` was **removed from the language in Groovy 2.3** (0 occurrences). Emitting
+  `mixes_in` for the same clause would **double-count one construct under two values**.
+- **`part_of`** — a **Dart** directive (`types.ts:162-190`); Groovy has no part-file mechanism. Its one
+  apparent hit is ordinary code (`part = part.trim()`).
+- **`renders`** — the value is JSX/TSX element creation; Groovy builds markup imperatively (83
+  MarkupBuilder sites) with no component identity to point at. **A TagLib emitter was examined and
+  refused**: the GSP layer invokes tags the analyzer never sees, so every target would be a symbol the
+  store cannot hold — an unsatisfiable gate, not a missing emitter.
+- **`depends`** — `DependsOn` was **removed from the enum on 2026-10-17**; it exists only as the engine's
+  derived `DependsOnDerived`. **Fleet-wide: 0 emitters in any analyzer.**
+
+### 24.5 groovy's type-position census — a claim REFUSED on its own arithmetic
+
+```
+instantiates  604 unres ·  184 (30.5%) declared · 406 (67.2%) absent
+extends       191 unres ·   65 (34.0%) declared · 126 (66.0%) absent
+implements    108 unres ·   69 (63.9%) declared ·  37 (34.3%) absent
+uses          739 unres ·   12 ( 1.6%) declared · 727 (98.4%) absent
+```
+`instantiates`/`extends` look claimable — but **the instrument does not exist and was refused rather than
+invented**: `languageNamespace` matches namespace **ROOTS**, and these targets are **bare** (`File`,
+`Specification`), which a root list cannot match. The only thing that could reach them is a 171-name
+**symbol-level library-class vocabulary** — a new vocabulary class proposed on the last day of a round whose
+bar is a census proving the corpus declares none of the names. **The census proves the opposite for
+`implements` (63.9% declared), and it is a 300-file slice for the rest. Priced and refused rather than
+shipped on partial evidence.**
+
+`uses` is stated plainly as the opposite: **98.4% of its residual names no class-like declaration** because
+its targets are field/property names on receivers — the same dynamic-DSL floor `calls` sits on, not a
+citation opportunity.
+
+### 24.6 Engineering hygiene the round actually enforced
+
+- **A dead grammar literal caught by the audit.** groovy had added `property_declaration` to its
+  receiver-index field arm; the pinned inventory has **only `field_declaration` and
+  `constant_declaration`** — the node does not exist in that grammar. Removed; audit then reads
+  `groovy PASS refs=79 unknown=0 unknownFields=0`. **An audit run against the grammar inventory caught code
+  that reviewed clean.**
+- **Fallback rate measured, not assumed.** groovy: 800 files → **764 clean (95.50%)**, 36 with ERROR nodes
+  (4.50%), 3 MISSING (0.38%), **0 analyzer throws**; errors are LOCALIZED (one ERROR node on one
+  expression), so files are not falling back wholesale to the 0.4/0.5-confidence path. kotlin: **fallback
+  rate 0.000%** on Exposed, so `filesFailed: 0` is truthful there — plus **17 files with 61 ERROR nodes that
+  do NOT fall back**, i.e. partial parses worth one line in the doc.
+- **A ruling re-ruled when its own falsifier had not fired.** KOTLIN-D1 ruled `decorates`
+  EXCLUDED-ONTOLOGICAL because annotations are "passive metadata, published on the symbol, never as an
+  edge" — which describes an *implementation*, not a language fact. Re-ruled to R3-implemented
+  (`a6b6dd00e`) with the old text kept under `coverage.superseded`. **The lesson: a ruling that rests on
+  "the analyzer does not emit this" is falsified the moment the payload exists and no edge does.**
+
+### 24.7 A near-miss worth more than a win: the `def <T>` misparse (groovy)
+
+`def <T> T f(T x)` **does not parse as a method** on the pinned wasm — with **ZERO ERROR NODES** it becomes
+`field_declaration "def <T> T"` + `constructor_declaration "f(T x)"`. The analyzer published a FIELD whose
+declared type is `def` and whose NAME is the type parameter, plus a `references <owner> -> T` edge.
+**Measured: 43 fabricated field symbols and 169 references edges, from 95 declarations in 56 files.** The
+guard is sound rather than heuristic: **`def` is a Groovy keyword and can never be a type name.** The
+prior guard caught the same misparse only when the phantom field was NAMED `def` — this shape names it
+after the parameter, which is exactly why it slipped through.
+
+⇒ **FLEET-LEVEL HAZARD: a grammar with an optional keyword before type parameters can lose the whole
+generic-method path SILENTLY, and an ERROR-count check cannot see it — only a structural assert on the node
+type catches it.** Any lane whose grammar puts an optional token where a type would go must test this.
