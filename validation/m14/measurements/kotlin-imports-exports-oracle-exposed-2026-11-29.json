@@ -1,0 +1,3102 @@
+{
+ "lane": "kotlin",
+ "instrument": "script/m14/kotlin-imports-exports-oracle.ts",
+ "purpose": "independent second opinion for the two labels differential.ts does not derive for kotlin",
+ "corpus_root": "/home/ishaq2321/bb_tests/repositories",
+ "pinned_rev": "1be664715fc581cda0ec6141b2914908dabe184e",
+ "draw": "every 1th tracked file",
+ "files_measured": 600,
+ "files_parsed": 600,
+ "files_threw": 0,
+ "labels": {
+  "imports": {
+   "tp": 5589,
+   "fp": 0,
+   "fn": 0,
+   "files": 548,
+   "fp_examples": [],
+   "fn_examples": []
+  },
+  "exports": {
+   "tp": 1679,
+   "fp": 1298,
+   "fn": 0,
+   "files": 546,
+   "fp_examples": [
+    "exports UNEXPECTED exports|signPublicationIfKeyPresent {\"source\":\"build.gradle\",\"target\":\"signPublicationIfKeyPresent\",\"type\":\"exports\",\"confidence\":1,\"line_number\":203,\"metadata\":{\"kotlinSpecifi",
+    "exports UNEXPECTED exports|delegatedTo {\"source\":\"TestDb\",\"target\":\"delegatedTo\",\"type\":\"exports\",\"confidence\":1,\"line_number\":187,\"metadata\":{\"isKotlinExport\":true,\"relationshipT",
+    "exports UNEXPECTED exports|testDb {\"source\":\"TestDb\",\"target\":\"testDb\",\"type\":\"exports\",\"confidence\":1,\"line_number\":55,\"metadata\":{\"isKotlinExport\":true,\"relationshipType\":\"",
+    "exports UNEXPECTED exports|TestDb {\"source\":\"TestDb\",\"target\":\"TestDb\",\"type\":\"exports\",\"confidence\":1,\"line_number\":18,\"metadata\":{\"isKotlinExport\":true,\"relationshipType\":\""
+   ],
+   "fn_examples": []
+  }
+ },
+ "import_shape_disagreements": {
+  "n": 0,
+  "examples": []
+ },
+ "total_disagreements": 1298,
+ "per_file_disagreements": [
+  {
+   "file": "exposed-kotlin-datetime/src/main/kotlin/org/jetbrains/exposed/v1/datetime/KotlinDateFunctions.kt",
+   "kind": "FP",
+   "n": 108,
+   "sample": "exports CustomDurationFunction"
+  },
+  {
+   "file": "exposed-core/src/main/kotlin/org/jetbrains/exposed/v1/core/ColumnType.kt",
+   "kind": "FP",
+   "n": 46,
+   "sample": "exports resolveVectorColumnType"
+  },
+  {
+   "file": "exposed-core/src/main/kotlin/org/jetbrains/exposed/v1/core/Op.kt",
+   "kind": "FP",
+   "n": 41,
+   "sample": "exports LikePattern"
+  },
+  {
+   "file": "exposed-java-time/src/main/kotlin/org/jetbrains/exposed/v1/javatime/JavaDateFunctions.kt",
+   "kind": "FP",
+   "n": 39,
+   "sample": "exports CustomDurationFunction"
+  },
+  {
+   "file": "exposed-core/src/main/kotlin/org/jetbrains/exposed/v1/core/Function.kt",
+   "kind": "FP",
+   "n": 32,
+   "sample": "exports CastToJson"
+  },
+  {
+   "file": "exposed-jodatime/src/main/kotlin/org/jetbrains/exposed/v1/jodatime/DateFunctions.kt",
+   "kind": "FP",
+   "n": 30,
+   "sample": "exports CustomTimestampWithTimeZoneFunction"
+  },
+  {
+   "file": "exposed-core/src/main/kotlin/org/jetbrains/exposed/v1/core/WindowFunction.kt",
+   "kind": "FP",
+   "n": 26,
+   "sample": "exports NthValue"
+  },
+  {
+   "file": "exposed-core/src/main/kotlin/org/jetbrains/exposed/v1/core/QueryParameter.kt",
+   "kind": "FP",
+   "n": 21,
+   "sample": "exports wrap"
+  },
+  {
+   "file": "exposed-core/src/main/kotlin/org/jetbrains/exposed/v1/core/LiteralOp.kt",
+   "kind": "FP",
+   "n": 19,
+   "sample": "exports asLiteral"
+  },
+  {
+   "file": "exposed-core/src/main/kotlin/org/jetbrains/exposed/v1/core/Table.kt",
+   "kind": "FP",
+   "n": 14,
+   "sample": "exports targetTables"
+  },
+  {
+   "file": "exposed-kotlin-datetime/src/main/kotlin/org/jetbrains/exposed/v1/datetime/KotlinDateColumnType.kt",
+   "kind": "FP",
+   "n": 14,
+   "sample": "exports duration"
+  },
+  {
+   "file": "exposed-core/src/main/kotlin/org/jetbrains/exposed/v1/core/Alias.kt",
+   "kind": "FP",
+   "n": 13,
+   "sample": "exports wrapAsExpression"
+  },
+  {
+   "file": "exposed-java-time/src/main/kotlin/org/jetbrains/exposed/v1/javatime/JavaDateColumnType.kt",
+   "kind": "FP",
+   "n": 12,
+   "sample": "exports duration"
+  },
+  {
+   "file": "documentation-website/Writerside/snippets/exposed-data-types/src/main/kotlin/org/example/examples/JSONandJSONBExamples.kt",
+   "kind": "FP",
+   "n": 10,
+   "sample": "exports JsonCastTable"
+  },
+  {
+   "file": "exposed-core/src/main/kotlin/org/jetbrains/exposed/v1/core/functions/math/TrigonometricalFunctions.kt",
+   "kind": "FP",
+   "n": 10,
+   "sample": "exports TanFunction"
+  },
+  {
+   "file": "exposed-maven-plugin/src/test/kotlin/org/jetbrains/exposed/v1/maven/plugin/integrations/helpers/MavenProjectGeneration.kt",
+   "kind": "FP",
+   "n": 10,
+   "sample": "exports TestMavenProject"
+  },
+  {
+   "file": "exposed-core/src/main/kotlin/org/jetbrains/exposed/v1/core/dao/id/IdTable.kt",
+   "kind": "FP",
+   "n": 9,
+   "sample": "exports CompositeIdTable"
+  },
+  {
+   "file": "exposed-dao/src/main/kotlin/org/jetbrains/exposed/v1/dao/EntityHook.kt",
+   "kind": "FP",
+   "n": 9,
+   "sample": "exports withHook"
+  },
+  {
+   "file": "exposed-jdbc/src/main/kotlin/org/jetbrains/exposed/v1/jdbc/SetOperations.kt",
+   "kind": "FP",
+   "n": 9,
+   "sample": "exports except"
+  },
+  {
+   "file": "exposed-r2dbc/src/main/kotlin/org/jetbrains/exposed/v1/r2dbc/SetOperations.kt",
+   "kind": "FP",
+   "n": 9,
+   "sample": "exports except"
+  },
+  {
+   "file": "documentation-website/Writerside/snippets/exposed-data-types/src/main/kotlin/org/example/examples/EnumerationExamples.kt",
+   "kind": "FP",
+   "n": 8,
+   "sample": "exports EnumerationExamples"
+  },
+  {
+   "file": "exposed-core/src/main/kotlin/org/jetbrains/exposed/v1/core/functions/math/MathFunctions.kt",
+   "kind": "FP",
+   "n": 8,
+   "sample": "exports SqrtFunction"
+  },
+  {
+   "file": "exposed-jodatime/src/main/kotlin/org/jetbrains/exposed/v1/jodatime/DateColumnType.kt",
+   "kind": "FP",
+   "n": 8,
+   "sample": "exports timestampWithTimeZone"
+  },
+  {
+   "file": "exposed-json/src/test/kotlin/org/jetbrains/exposed/v1/json/JsonTestsData.kt",
+   "kind": "FP",
+   "n": 8,
+   "sample": "exports UserGroup"
+  },
+  {
+   "file": "exposed-r2dbc-tests/src/test/kotlin/org/jetbrains/exposed/v1/r2dbc/sql/tests/json/JsonTestsData.kt",
+   "kind": "FP",
+   "n": 8,
+   "sample": "exports UserGroup"
+  },
+  {
+   "file": "exposed-java-time/src/test/kotlin/org/jetbrains/exposed/v1/javatime/JavaTimeTests.kt",
+   "kind": "FP",
+   "n": 7,
+   "sample": "exports DateTimeSerializer"
+  },
+  {
+   "file": "exposed-jdbc/src/main/kotlin/org/jetbrains/exposed/v1/jdbc/IterableEx.kt",
+   "kind": "FP",
+   "n": 7,
+   "sample": "exports mapLazy"
+  },
+  {
+   "file": "exposed-jodatime/src/test/kotlin/org/jetbrains/exposed/v1/jodatime/JodaTimeTests.kt",
+   "kind": "FP",
+   "n": 7,
+   "sample": "exports DateTimeSerializer"
+  },
+  {
+   "file": "exposed-r2dbc/src/main/kotlin/org/jetbrains/exposed/v1/r2dbc/IterableEx.kt",
+   "kind": "FP",
+   "n": 7,
+   "sample": "exports mapLazy"
+  },
+  {
+   "file": "exposed-core/src/main/kotlin/org/jetbrains/exposed/v1/core/Constraints.kt",
+   "kind": "FP",
+   "n": 6,
+   "sample": "exports Index"
+  },
+  {
+   "file": "exposed-core/src/main/kotlin/org/jetbrains/exposed/v1/core/statements/Statement.kt",
+   "kind": "FP",
+   "n": 6,
+   "sample": "exports StatementResult"
+  },
+  {
+   "file": "exposed-dao/src/main/kotlin/org/jetbrains/exposed/v1/dao/References.kt",
+   "kind": "FP",
+   "n": 6,
+   "sample": "exports load"
+  },
+  {
+   "file": "exposed-r2dbc-tests/src/test/kotlin/org/jetbrains/exposed/v1/r2dbc/sql/tests/javatime/JavaTimeTests.kt",
+   "kind": "FP",
+   "n": 6,
+   "sample": "exports DateTimeSerializer"
+  },
+  {
+   "file": "exposed-r2dbc-tests/src/test/kotlin/org/jetbrains/exposed/v1/r2dbc/sql/tests/jodatime/JodaTimeTests.kt",
+   "kind": "FP",
+   "n": 6,
+   "sample": "exports DateTimeSerializer"
+  },
+  {
+   "file": "documentation-website/Writerside/snippets/exposed-dao-relationships/src/main/kotlin/org/example/tables/StarWarsFilmsTable.kt",
+   "kind": "FP",
+   "n": 5,
+   "sample": "exports StarWarsFilmsWithCompositeRefTable"
+  },
+  {
+   "file": "documentation-website/Writerside/snippets/exposed-sql-functions/src/main/kotlin/org/example/tables/FilmBoxOfficeTable.kt",
+   "kind": "FP",
+   "n": 5,
+   "sample": "exports FilmBoxOfficeTable"
+  },
+  {
+   "file": "exposed-core/src/main/kotlin/org/jetbrains/exposed/v1/core/Expression.kt",
+   "kind": "FP",
+   "n": 5,
+   "sample": "exports ExpressionWithColumnType"
+  },
+  {
+   "file": "exposed-core/src/main/kotlin/org/jetbrains/exposed/v1/core/SQLLog.kt",
+   "kind": "FP",
+   "n": 5,
+   "sample": "exports CompositeSqlLogger"
+  },
+  {
+   "file": "exposed-core/src/main/kotlin/org/jetbrains/exposed/v1/core/ops/AllAnyOps.kt",
+   "kind": "FP",
+   "n": 5,
+   "sample": "exports AllAnyFromExpressionOp"
+  },
+  {
+   "file": "exposed-core/src/main/kotlin/org/jetbrains/exposed/v1/core/ops/InListOps.kt",
+   "kind": "FP",
+   "n": 5,
+   "sample": "exports MultipleInListOp"
+  },
+  {
+   "file": "exposed-jdbc/src/main/kotlin/org/jetbrains/exposed/v1/jdbc/Query.kt",
+   "kind": "FP",
+   "n": 5,
+   "sample": "exports orWhere"
+  },
+  {
+   "file": "exposed-json/src/main/kotlin/org/jetbrains/exposed/v1/json/JsonConditions.kt",
+   "kind": "FP",
+   "n": 5,
+   "sample": "exports exists"
+  },
+  {
+   "file": "exposed-kotlin-datetime/src/test/kotlin/org/jetbrains/exposed/v1/datetime/KotlinTimeTests.kt",
+   "kind": "FP",
+   "n": 5,
+   "sample": "exports ModifierData"
+  },
+  {
+   "file": "exposed-r2dbc-tests/src/test/kotlin/org/jetbrains/exposed/v1/r2dbc/sql/tests/kotlindatetime/KotlinTimeTests.kt",
+   "kind": "FP",
+   "n": 5,
+   "sample": "exports ModifierData"
+  },
+  {
+   "file": "exposed-r2dbc/src/main/kotlin/org/jetbrains/exposed/v1/r2dbc/Query.kt",
+   "kind": "FP",
+   "n": 5,
+   "sample": "exports orWhere"
+  },
+  {
+   "file": "exposed-r2dbc/src/main/kotlin/org/jetbrains/exposed/v1/r2dbc/statements/api/R2dbcResult.kt",
+   "kind": "FP",
+   "n": 5,
+   "sample": "exports metadata"
+  },
+  {
+   "file": "buildSrc/src/main/kotlin/org/jetbrains/exposed/gradle/TestDbDsl.kt",
+   "kind": "FP",
+   "n": 4,
+   "sample": "exports delegatedTo"
+  },
+  {
+   "file": "documentation-website/Writerside/snippets/exposed-dao-relationships/src/main/kotlin/org/example/tables/DirectorsTable.kt",
+   "kind": "FP",
+   "n": 4,
+   "sample": "exports DirectorsCompositeIdTable"
+  },
+  {
+   "file": "documentation-website/Writerside/snippets/exposed-dao-relationships/src/main/kotlin/org/example/tables/ActorsTable.kt",
+   "kind": "FP",
+   "n": 4,
+   "sample": "exports ActorToActors"
+  },
+  {
+   "file": "documentation-website/Writerside/snippets/exposed-dao/src/main/kotlin/org/example/examples/ReadExamples.kt",
+   "kind": "FP",
+   "n": 4,
+   "sample": "exports ReadExamples"
+  },
+  {
+   "file": "documentation-website/Writerside/snippets/exposed-data-types/src/main/kotlin/org/example/examples/ArrayExamples.kt",
+   "kind": "FP",
+   "n": 4,
+   "sample": "exports ArrayExamples"
+  },
+  {
+   "file": "documentation-website/Writerside/snippets/exposed-databases-jdbc/src/main/kotlin/org/example/App.kt",
+   "kind": "FP",
+   "n": 4,
+   "sample": "exports openTransactionWithParams"
+  },
+  {
+   "file": "exposed-core/src/main/kotlin/org/jetbrains/exposed/v1/core/Exceptions.kt",
+   "kind": "FP",
+   "n": 4,
+   "sample": "exports LongQueryException"
+  },
+  {
+   "file": "exposed-java-time/src/test/kotlin/org/jetbrains/exposed/v1/javatime/MiscTableTest.kt",
+   "kind": "FP",
+   "n": 4,
+   "sample": "exports checkRowDates"
+  },
+  {
+   "file": "exposed-jodatime/src/test/kotlin/org/jetbrains/exposed/v1/jodatime/JodaTimeMiscTableTest.kt",
+   "kind": "FP",
+   "n": 4,
+   "sample": "exports checkRowDates"
+  },
+  {
+   "file": "exposed-json/src/main/kotlin/org/jetbrains/exposed/v1/json/JsonFunctions.kt",
+   "kind": "FP",
+   "n": 4,
+   "sample": "exports castToJson"
+  },
+  {
+   "file": "exposed-kotlin-datetime/src/test/kotlin/org/jetbrains/exposed/v1/datetime/MiscTableTest.kt",
+   "kind": "FP",
+   "n": 4,
+   "sample": "exports checkRowDates"
+  },
+  {
+   "file": "exposed-r2dbc-tests/src/test/kotlin/org/jetbrains/exposed/v1/r2dbc/sql/tests/demo/sql/SamplesSQL.kt",
+   "kind": "FP",
+   "n": 4,
+   "sample": "exports SamplesSQL"
+  },
+  {
+   "file": "exposed-r2dbc-tests/src/test/kotlin/org/jetbrains/exposed/v1/r2dbc/sql/tests/javatime/MiscTableTest.kt",
+   "kind": "FP",
+   "n": 4,
+   "sample": "exports checkRowDates"
+  },
+  {
+   "file": "exposed-r2dbc-tests/src/test/kotlin/org/jetbrains/exposed/v1/r2dbc/sql/tests/jodatime/JodaTimeMiscTableTest.kt",
+   "kind": "FP",
+   "n": 4,
+   "sample": "exports checkRowDates"
+  },
+  {
+   "file": "exposed-r2dbc-tests/src/test/kotlin/org/jetbrains/exposed/v1/r2dbc/sql/tests/kotlindatetime/MiscTableTest.kt",
+   "kind": "FP",
+   "n": 4,
+   "sample": "exports checkRowDates"
+  },
+  {
+   "file": "exposed-r2dbc-tests/src/test/kotlin/org/jetbrains/exposed/v1/r2dbc/sql/tests/shared/dml/DMLTestsData.kt",
+   "kind": "FP",
+   "n": 4,
+   "sample": "exports withSalesAndSomeAmounts"
+  },
+  {
+   "file": "documentation-website/Writerside/snippets/exposed-dao-relationships/src/main/kotlin/org/example/entities/StarWarsFilmEntity.kt",
+   "kind": "FP",
+   "n": 3,
+   "sample": "exports StarWarsFilmWithCompositeRefEntity"
+  },
+  {
+   "file": "documentation-website/Writerside/snippets/exposed-dao-relationships/src/main/kotlin/org/example/entities/UserEntity.kt",
+   "kind": "FP",
+   "n": 3,
+   "sample": "exports UserWithSingleRatingEntity"
+  },
+  {
+   "file": "documentation-website/Writerside/snippets/exposed-dao-relationships/src/main/kotlin/org/example/examples/OneToManyExamples.kt",
+   "kind": "FP",
+   "n": 3,
+   "sample": "exports OneToManyExamples"
+  },
+  {
+   "file": "documentation-website/Writerside/snippets/exposed-dao/src/main/kotlin/org/example/examples/CreateExamples.kt",
+   "kind": "FP",
+   "n": 3,
+   "sample": "exports CreateExamples"
+  },
+  {
+   "file": "documentation-website/Writerside/snippets/exposed-dao/src/main/kotlin/org/example/tables/DirectorsCustomTable.kt",
+   "kind": "FP",
+   "n": 3,
+   "sample": "exports DirectorsCustomTable"
+  },
+  {
+   "file": "documentation-website/Writerside/snippets/exposed-dao/src/main/kotlin/org/example/tables/DirectorsTable.kt",
+   "kind": "FP",
+   "n": 3,
+   "sample": "exports DirectorsTable"
+  },
+  {
+   "file": "documentation-website/Writerside/snippets/exposed-dsl/src/main/kotlin/org/example/examples/CustomSelectExamples.kt",
+   "kind": "FP",
+   "n": 3,
+   "sample": "exports CustomSelectExamples"
+  },
+  {
+   "file": "documentation-website/Writerside/snippets/exposed-dsl/src/main/kotlin/org/example/tables/TableWithCustomName.kt",
+   "kind": "FP",
+   "n": 3,
+   "sample": "exports MAX_VARCHAR_LENGTH"
+  },
+  {
+   "file": "documentation-website/Writerside/snippets/exposed-gradle-plugin/src/main/kotlin/org/example/tables/UsersTable.kt",
+   "kind": "FP",
+   "n": 3,
+   "sample": "exports UsersTable"
+  },
+  {
+   "file": "documentation-website/Writerside/snippets/exposed-maven-plugin/src/main/kotlin/org/example/tables/UsersTable.kt",
+   "kind": "FP",
+   "n": 3,
+   "sample": "exports UsersTable"
+  },
+  {
+   "file": "documentation-website/Writerside/snippets/exposed-modules-kotlin-gradle/build.gradle.kts",
+   "kind": "FP",
+   "n": 3,
+   "sample": "exports exposed"
+  },
+  {
+   "file": "documentation-website/Writerside/snippets/exposed-sql-functions/src/main/kotlin/org/example/examples/CustomTrimFunction.kt",
+   "kind": "FP",
+   "n": 3,
+   "sample": "exports customTrim"
+  },
+  {
+   "file": "exposed-core/src/main/kotlin/org/jetbrains/exposed/v1/core/Annotations.kt",
+   "kind": "FP",
+   "n": 3,
+   "sample": "exports InternalApi"
+  },
+  {
+   "file": "exposed-core/src/main/kotlin/org/jetbrains/exposed/v1/core/Transaction.kt",
+   "kind": "FP",
+   "n": 3,
+   "sample": "exports Transaction"
+  },
+  {
+   "file": "exposed-core/src/main/kotlin/org/jetbrains/exposed/v1/core/statements/MergeStatement.kt",
+   "kind": "FP",
+   "n": 3,
+   "sample": "exports MergeSelectStatement"
+  },
+  {
+   "file": "exposed-core/src/main/kotlin/org/jetbrains/exposed/v1/core/statements/UpsertStatement.kt",
+   "kind": "FP",
+   "n": 3,
+   "sample": "exports insertValue"
+  },
+  {
+   "file": "exposed-core/src/main/kotlin/org/jetbrains/exposed/v1/core/transactions/TransactionScope.kt",
+   "kind": "FP",
+   "n": 3,
+   "sample": "exports TransactionStore"
+  },
+  {
+   "file": "exposed-core/src/main/kotlin/org/jetbrains/exposed/v1/core/vendors/DatabaseDialect.kt",
+   "kind": "FP",
+   "n": 3,
+   "sample": "exports inProperCase"
+  },
+  {
+   "file": "exposed-dao/src/main/kotlin/org/jetbrains/exposed/v1/dao/EntityCache.kt",
+   "kind": "FP",
+   "n": 3,
+   "sample": "exports flushCache"
+  },
+  {
+   "file": "exposed-dao/src/main/kotlin/org/jetbrains/exposed/v1/dao/EntityClass.kt",
+   "kind": "FP",
+   "n": 3,
+   "sample": "exports ImmutableCachedEntityClass"
+  },
+  {
+   "file": "exposed-jdbc/src/main/kotlin/org/jetbrains/exposed/v1/jdbc/Database.kt",
+   "kind": "FP",
+   "n": 3,
+   "sample": "exports name"
+  },
+  {
+   "file": "exposed-json/src/main/kotlin/org/jetbrains/exposed/v1/json/JsonBColumnType.kt",
+   "kind": "FP",
+   "n": 3,
+   "sample": "exports jsonb"
+  },
+  {
+   "file": "exposed-json/src/main/kotlin/org/jetbrains/exposed/v1/json/JsonColumnType.kt",
+   "kind": "FP",
+   "n": 3,
+   "sample": "exports json"
+  },
+  {
+   "file": "exposed-money/src/main/kotlin/org/jetbrains/exposed/v1/money/CompositeMoneyColumn.kt",
+   "kind": "FP",
+   "n": 3,
+   "sample": "exports nullable"
+  },
+  {
+   "file": "exposed-money/src/test/kotlin/org/jetbrains/exposed/v1/money/MoneyTests.kt",
+   "kind": "FP",
+   "n": 3,
+   "sample": "exports Account"
+  },
+  {
+   "file": "exposed-r2dbc-tests/src/main/kotlin/org/jetbrains/exposed/v1/r2dbc/tests/shared/ForeignKeyTables.kt",
+   "kind": "FP",
+   "n": 3,
+   "sample": "exports Item"
+  },
+  {
+   "file": "exposed-r2dbc-tests/src/main/kotlin/org/jetbrains/exposed/v1/r2dbc/tests/shared/MiscTable.kt",
+   "kind": "FP",
+   "n": 3,
+   "sample": "exports checkInsert"
+  },
+  {
+   "file": "exposed-r2dbc/src/main/kotlin/org/jetbrains/exposed/v1/r2dbc/mappers/R2dbcTypeMapping.kt",
+   "kind": "FP",
+   "n": 3,
+   "sample": "exports R2dbcRegistryTypeMappingImpl"
+  },
+  {
+   "file": "exposed-r2dbc/src/main/kotlin/org/jetbrains/exposed/v1/r2dbc/mappers/ValueContainer.kt",
+   "kind": "FP",
+   "n": 3,
+   "sample": "exports PresentValueContainer"
+  },
+  {
+   "file": "exposed-spring-boot-starter/src/test/kotlin/org/jetbrains/exposed/v1/spring/boot/autoconfigure/ExposedAutoConfigurationTest.kt",
+   "kind": "FP",
+   "n": 3,
+   "sample": "exports AsyncExposedService"
+  },
+  {
+   "file": "exposed-spring-boot-starter/src/test/kotlin/org/jetbrains/exposed/v1/spring/boot/jdbc_template/AuthorTable.kt",
+   "kind": "FP",
+   "n": 3,
+   "sample": "exports Book"
+  },
+  {
+   "file": "documentation-website/Writerside/snippets/exposed-dao-relationships/src/main/kotlin/org/example/entities/DirectorEntity.kt",
+   "kind": "FP",
+   "n": 2,
+   "sample": "exports DirectorCompositeIDEntity"
+  },
+  {
+   "file": "documentation-website/Writerside/snippets/exposed-dao-relationships/src/main/kotlin/org/example/entities/UserRatingEntity.kt",
+   "kind": "FP",
+   "n": 2,
+   "sample": "exports UserRatingWithOptionalUserEntity"
+  },
+  {
+   "file": "documentation-website/Writerside/snippets/exposed-dao-relationships/src/main/kotlin/org/example/examples/ManyToManyExamples.kt",
+   "kind": "FP",
+   "n": 2,
+   "sample": "exports ManyToManyExamples"
+  },
+  {
+   "file": "documentation-website/Writerside/snippets/exposed-dao-relationships/src/main/kotlin/org/example/tables/UserRatingsTable.kt",
+   "kind": "FP",
+   "n": 2,
+   "sample": "exports UserRatingsWithOptionalUserTable"
+  },
+  {
+   "file": "documentation-website/Writerside/snippets/exposed-dao-relationships/src/main/kotlin/org/example/tables/UsersTable.kt",
+   "kind": "FP",
+   "n": 2,
+   "sample": "exports UsersTable"
+  },
+  {
+   "file": "documentation-website/Writerside/snippets/exposed-dao/src/main/kotlin/org/example/entities/EntityWithBase64.kt",
+   "kind": "FP",
+   "n": 2,
+   "sample": "exports EntityWithBase64"
+  },
+  {
+   "file": "documentation-website/Writerside/snippets/exposed-dao/src/main/kotlin/org/example/entities/EntityWithUInt.kt",
+   "kind": "FP",
+   "n": 2,
+   "sample": "exports EntityWithUInt"
+  },
+  {
+   "file": "documentation-website/Writerside/snippets/exposed-dao/src/main/kotlin/org/example/tables/DirectorsWithGuildRefTable.kt",
+   "kind": "FP",
+   "n": 2,
+   "sample": "exports DirectorsWithGuildRefTable"
+  },
+  {
+   "file": "documentation-website/Writerside/snippets/exposed-dao/src/main/kotlin/org/example/tables/CitiesTable.kt",
+   "kind": "FP",
+   "n": 2,
+   "sample": "exports CitiesTable"
+  },
+  {
+   "file": "documentation-website/Writerside/snippets/exposed-dao/src/main/kotlin/org/example/tables/StarWarsFilmsWithRankTable.kt",
+   "kind": "FP",
+   "n": 2,
+   "sample": "exports StarWarsFilmsWithRankTable"
+  },
+  {
+   "file": "documentation-website/Writerside/snippets/exposed-dao/src/main/kotlin/org/example/tables/StarWarsFilmsTable.kt",
+   "kind": "FP",
+   "n": 2,
+   "sample": "exports StarWarsFilmsTable"
+  },
+  {
+   "file": "documentation-website/Writerside/snippets/exposed-dao/src/main/kotlin/org/example/tables/UsersTable.kt",
+   "kind": "FP",
+   "n": 2,
+   "sample": "exports UsersTable"
+  },
+  {
+   "file": "documentation-website/Writerside/snippets/exposed-databases-jdbc/src/main/kotlin/org/example/Databases.kt",
+   "kind": "FP",
+   "n": 2,
+   "sample": "exports Databases"
+  },
+  {
+   "file": "documentation-website/Writerside/snippets/exposed-dsl/src/main/kotlin/org/example/examples/ModifiedRowsExamples.kt",
+   "kind": "FP",
+   "n": 2,
+   "sample": "exports ModifiedRowsExamples"
+  },
+  {
+   "file": "documentation-website/Writerside/snippets/exposed-dsl/src/main/kotlin/org/example/examples/ReplaceExamples.kt",
+   "kind": "FP",
+   "n": 2,
+   "sample": "exports ReplaceExamples"
+  },
+  {
+   "file": "documentation-website/Writerside/snippets/exposed-dsl/src/main/kotlin/org/example/tables/ActorsIntIdTable.kt",
+   "kind": "FP",
+   "n": 2,
+   "sample": "exports ActorsIntIdTable"
+  },
+  {
+   "file": "documentation-website/Writerside/snippets/exposed-dsl/src/main/kotlin/org/example/tables/ActorsTable.kt",
+   "kind": "FP",
+   "n": 2,
+   "sample": "exports ActorsTable"
+  },
+  {
+   "file": "documentation-website/Writerside/snippets/exposed-dsl/src/main/kotlin/org/example/tables/CitiesTable.kt",
+   "kind": "FP",
+   "n": 2,
+   "sample": "exports CitiesTable"
+  },
+  {
+   "file": "documentation-website/Writerside/snippets/exposed-dsl/src/main/kotlin/org/example/tables/RolesTable.kt",
+   "kind": "FP",
+   "n": 2,
+   "sample": "exports RolesTable"
+  },
+  {
+   "file": "documentation-website/Writerside/snippets/exposed-dsl/src/main/kotlin/org/example/tables/StarWarsFilmsTable.kt",
+   "kind": "FP",
+   "n": 2,
+   "sample": "exports StarWarsFilmsTable"
+  },
+  {
+   "file": "documentation-website/Writerside/snippets/exposed-dsl/src/main/kotlin/org/example/tables/UsersTable.kt",
+   "kind": "FP",
+   "n": 2,
+   "sample": "exports UsersTable"
+  },
+  {
+   "file": "documentation-website/Writerside/snippets/exposed-migrations/src/main/kotlin/org/example/tables/UsersTable.kt",
+   "kind": "FP",
+   "n": 2,
+   "sample": "exports UsersTable"
+  },
+  {
+   "file": "documentation-website/Writerside/snippets/exposed-spring/src/main/kotlin/com/example/exposedspring/ExposedSpringApplication.kt",
+   "kind": "FP",
+   "n": 2,
+   "sample": "exports main"
+  },
+  {
+   "file": "documentation-website/Writerside/snippets/exposed-spring/src/main/kotlin/com/example/exposedspring/Message.kt",
+   "kind": "FP",
+   "n": 2,
+   "sample": "exports MessageId"
+  },
+  {
+   "file": "documentation-website/Writerside/snippets/exposed-transactions/src/main/kotlin/org/example/tables/FilmsTable.kt",
+   "kind": "FP",
+   "n": 2,
+   "sample": "exports FilmsTable"
+  },
+  {
+   "file": "documentation-website/Writerside/snippets/get-started-with-exposed-dao/src/main/kotlin/org/example/Task.kt",
+   "kind": "FP",
+   "n": 2,
+   "sample": "exports Task"
+  },
+  {
+   "file": "documentation-website/Writerside/snippets/get-started-with-exposed/src/main/kotlin/org/example/Task.kt",
+   "kind": "FP",
+   "n": 2,
+   "sample": "exports MAX_VARCHAR_LENGTH"
+  },
+  {
+   "file": "exposed-core/src/main/kotlin/org/jetbrains/exposed/v1/core/CompositeColumn.kt",
+   "kind": "FP",
+   "n": 2,
+   "sample": "exports BiCompositeColumn"
+  },
+  {
+   "file": "exposed-core/src/main/kotlin/org/jetbrains/exposed/v1/core/DatabaseConfig.kt",
+   "kind": "FP",
+   "n": 2,
+   "sample": "exports DatabaseConfigImpl"
+  },
+  {
+   "file": "exposed-core/src/main/kotlin/org/jetbrains/exposed/v1/core/ExplainQuery.kt",
+   "kind": "FP",
+   "n": 2,
+   "sample": "exports ExplainResultRow"
+  },
+  {
+   "file": "exposed-core/src/main/kotlin/org/jetbrains/exposed/v1/core/SQLExpressionBuilder.kt",
+   "kind": "FP",
+   "n": 2,
+   "sample": "exports SqlExpressionBuilder"
+  },
+  {
+   "file": "exposed-core/src/main/kotlin/org/jetbrains/exposed/v1/core/SchemaUtilityApi.kt",
+   "kind": "FP",
+   "n": 2,
+   "sample": "exports TableUtils"
+  },
+  {
+   "file": "exposed-core/src/main/kotlin/org/jetbrains/exposed/v1/core/functions/array/ArrayFunctions.kt",
+   "kind": "FP",
+   "n": 2,
+   "sample": "exports ArraySlice"
+  },
+  {
+   "file": "exposed-core/src/main/kotlin/org/jetbrains/exposed/v1/core/functions/vector/VectorFunctions.kt",
+   "kind": "FP",
+   "n": 2,
+   "sample": "exports VectorDistance"
+  },
+  {
+   "file": "exposed-core/src/main/kotlin/org/jetbrains/exposed/v1/core/java/UUIDColumnType.kt",
+   "kind": "FP",
+   "n": 2,
+   "sample": "exports javaUUID"
+  },
+  {
+   "file": "exposed-core/src/main/kotlin/org/jetbrains/exposed/v1/core/statements/BatchInsertStatement.kt",
+   "kind": "FP",
+   "n": 2,
+   "sample": "exports BatchInsertStatement"
+  },
+  {
+   "file": "exposed-core/src/main/kotlin/org/jetbrains/exposed/v1/core/statements/ReplaceStatement.kt",
+   "kind": "FP",
+   "n": 2,
+   "sample": "exports ReplaceSelectStatement"
+  },
+  {
+   "file": "exposed-core/src/main/kotlin/org/jetbrains/exposed/v1/core/statements/StatementBuilder.kt",
+   "kind": "FP",
+   "n": 2,
+   "sample": "exports buildStatement"
+  },
+  {
+   "file": "exposed-core/src/main/kotlin/org/jetbrains/exposed/v1/core/statements/StatementInterceptor.kt",
+   "kind": "FP",
+   "n": 2,
+   "sample": "exports GlobalStatementInterceptor"
+  },
+  {
+   "file": "exposed-core/src/main/kotlin/org/jetbrains/exposed/v1/core/statements/api/ResultApi.kt",
+   "kind": "FP",
+   "n": 2,
+   "sample": "exports RowApi"
+  },
+  {
+   "file": "exposed-core/src/main/kotlin/org/jetbrains/exposed/v1/core/transactions/DatabasesManager.kt",
+   "kind": "FP",
+   "n": 2,
+   "sample": "exports DatabasesManagerImpl"
+  },
+  {
+   "file": "exposed-core/src/main/kotlin/org/jetbrains/exposed/v1/core/transactions/TransactionsHolder.kt",
+   "kind": "FP",
+   "n": 2,
+   "sample": "exports TransactionsHolderProvider"
+  },
+  {
+   "file": "exposed-core/src/main/kotlin/org/jetbrains/exposed/v1/core/transactions/suspend/TransactionContextHolder.kt",
+   "kind": "FP",
+   "n": 2,
+   "sample": "exports TransactionContextHolderImpl"
+  },
+  {
+   "file": "exposed-core/src/main/kotlin/org/jetbrains/exposed/v1/core/utils/CachableMapWithDefault.kt",
+   "kind": "FP",
+   "n": 2,
+   "sample": "exports CachableMapWithDefault"
+  },
+  {
+   "file": "exposed-core/src/main/kotlin/org/jetbrains/exposed/v1/core/utils/CachableMapWithSuspendableDefault.kt",
+   "kind": "FP",
+   "n": 2,
+   "sample": "exports CachableMapWithSuspendableDefault"
+  },
+  {
+   "file": "exposed-core/src/main/kotlin/org/jetbrains/exposed/v1/core/vendors/H2.kt",
+   "kind": "FP",
+   "n": 2,
+   "sample": "exports h2Mode"
+  },
+  {
+   "file": "exposed-core/src/main/kotlin/org/jetbrains/exposed/v1/core/vendors/PostgreSQL.kt",
+   "kind": "FP",
+   "n": 2,
+   "sample": "exports PostgreSQLNGDialect"
+  },
+  {
+   "file": "exposed-crypt/src/main/kotlin/org/jetbrains/exposed/v1/crypt/EncryptedVarCharColumnType.kt",
+   "kind": "FP",
+   "n": 2,
+   "sample": "exports StringEncryptionTransformer"
+  },
+  {
+   "file": "exposed-crypt/src/main/kotlin/org/jetbrains/exposed/v1/crypt/EncryptedBinaryColumnType.kt",
+   "kind": "FP",
+   "n": 2,
+   "sample": "exports ByteArrayEncryptionTransformer"
+  },
+  {
+   "file": "exposed-crypt/src/main/kotlin/org/jetbrains/exposed/v1/crypt/Hasher.kt",
+   "kind": "FP",
+   "n": 2,
+   "sample": "exports Hashed"
+  },
+  {
+   "file": "exposed-crypt/src/main/kotlin/org/jetbrains/exposed/v1/crypt/HashingTransformer.kt",
+   "kind": "FP",
+   "n": 2,
+   "sample": "exports NullableHashingTransformer"
+  },
+  {
+   "file": "exposed-dao/src/main/kotlin/org/jetbrains/exposed/v1/dao/CompositeEntity.kt",
+   "kind": "FP",
+   "n": 2,
+   "sample": "exports CompositeEntityClass"
+  },
+  {
+   "file": "exposed-dao/src/main/kotlin/org/jetbrains/exposed/v1/dao/Entity.kt",
+   "kind": "FP",
+   "n": 2,
+   "sample": "exports Entity"
+  },
+  {
+   "file": "exposed-dao/src/main/kotlin/org/jetbrains/exposed/v1/dao/IntEntity.kt",
+   "kind": "FP",
+   "n": 2,
+   "sample": "exports IntEntityClass"
+  },
+  {
+   "file": "exposed-dao/src/main/kotlin/org/jetbrains/exposed/v1/dao/LongEntity.kt",
+   "kind": "FP",
+   "n": 2,
+   "sample": "exports LongEntityClass"
+  },
+  {
+   "file": "exposed-dao/src/main/kotlin/org/jetbrains/exposed/v1/dao/UIntEntity.kt",
+   "kind": "FP",
+   "n": 2,
+   "sample": "exports UIntEntityClass"
+  },
+  {
+   "file": "exposed-dao/src/main/kotlin/org/jetbrains/exposed/v1/dao/UuidEntity.kt",
+   "kind": "FP",
+   "n": 2,
+   "sample": "exports UuidEntityClass"
+  },
+  {
+   "file": "exposed-dao/src/main/kotlin/org/jetbrains/exposed/v1/dao/ULongEntity.kt",
+   "kind": "FP",
+   "n": 2,
+   "sample": "exports ULongEntityClass"
+  },
+  {
+   "file": "exposed-dao/src/main/kotlin/org/jetbrains/exposed/v1/dao/java/UUIDEntity.kt",
+   "kind": "FP",
+   "n": 2,
+   "sample": "exports UUIDEntityClass"
+  },
+  {
+   "file": "exposed-jdbc/src/main/kotlin/org/jetbrains/exposed/v1/jdbc/ExplainBlockingExecutable.kt",
+   "kind": "FP",
+   "n": 2,
+   "sample": "exports explain"
+  },
+  {
+   "file": "exposed-jdbc/src/main/kotlin/org/jetbrains/exposed/v1/jdbc/JdbcTransaction.kt",
+   "kind": "FP",
+   "n": 2,
+   "sample": "exports withTransactionContext"
+  },
+  {
+   "file": "exposed-jdbc/src/main/kotlin/org/jetbrains/exposed/v1/jdbc/statements/BatchInsertBlockingExecutable.kt",
+   "kind": "FP",
+   "n": 2,
+   "sample": "exports SQLServerBatchInsertBlockingExecutable"
+  },
+  {
+   "file": "exposed-jdbc/src/main/kotlin/org/jetbrains/exposed/v1/jdbc/statements/BlockingExecutable.kt",
+   "kind": "FP",
+   "n": 2,
+   "sample": "exports toExecutable"
+  },
+  {
+   "file": "exposed-jdbc/src/main/kotlin/org/jetbrains/exposed/v1/jdbc/statements/jdbc/JdbcResult.kt",
+   "kind": "FP",
+   "n": 2,
+   "sample": "exports origin"
+  },
+  {
+   "file": "exposed-jdbc/src/main/kotlin/org/jetbrains/exposed/v1/jdbc/transactions/JdbcTransactionInterface.kt",
+   "kind": "FP",
+   "n": 2,
+   "sample": "exports transactionManager"
+  },
+  {
+   "file": "exposed-jdbc/src/main/kotlin/org/jetbrains/exposed/v1/jdbc/transactions/JdbcTransactionManager.kt",
+   "kind": "FP",
+   "n": 2,
+   "sample": "exports currentOrNull"
+  },
+  {
+   "file": "exposed-jdbc/src/main/kotlin/org/jetbrains/exposed/v1/jdbc/vendors/DatabaseDialectMetadata.kt",
+   "kind": "FP",
+   "n": 2,
+   "sample": "exports currentDialectMetadata"
+  },
+  {
+   "file": "exposed-jdbc/src/main/kotlin/org/jetbrains/exposed/v1/jdbc/vendors/PostgreSQLDialectMetadata.kt",
+   "kind": "FP",
+   "n": 2,
+   "sample": "exports PostgreSQLNGDialectMetadata"
+  },
+  {
+   "file": "exposed-kotlin-datetime/src/test/kotlin/org/jetbrains/exposed/v1/datetime/DefaultsTest.kt",
+   "kind": "FP",
+   "n": 2,
+   "sample": "exports DefaultsTest"
+  },
+  {
+   "file": "exposed-maven-plugin/build.gradle.kts",
+   "kind": "FP",
+   "n": 2,
+   "sample": "exports testProcess"
+  },
+  {
+   "file": "exposed-money/src/main/kotlin/org/jetbrains/exposed/v1/money/CurrencyColumnType.kt",
+   "kind": "FP",
+   "n": 2,
+   "sample": "exports currency"
+  },
+  {
+   "file": "exposed-r2dbc-tests/src/main/kotlin/org/jetbrains/exposed/v1/r2dbc/tests/R2dbcDatabaseTestsBase.kt",
+   "kind": "FP",
+   "n": 2,
+   "sample": "exports R2dbcDatabaseTestsBase"
+  },
+  {
+   "file": "exposed-r2dbc-tests/src/test/kotlin/org/jetbrains/exposed/v1/r2dbc/sql/tests/money/MoneyTests.kt",
+   "kind": "FP",
+   "n": 2,
+   "sample": "exports Account"
+  },
+  {
+   "file": "exposed-r2dbc-tests/src/test/kotlin/org/jetbrains/exposed/v1/r2dbc/sql/tests/shared/dml/MergeBaseTest.kt",
+   "kind": "FP",
+   "n": 2,
+   "sample": "exports MergeBaseTest"
+  },
+  {
+   "file": "exposed-r2dbc/src/main/kotlin/org/jetbrains/exposed/v1/r2dbc/ExplainSuspendExecutable.kt",
+   "kind": "FP",
+   "n": 2,
+   "sample": "exports explain"
+  },
+  {
+   "file": "exposed-r2dbc/src/main/kotlin/org/jetbrains/exposed/v1/r2dbc/R2dbcDatabase.kt",
+   "kind": "FP",
+   "n": 2,
+   "sample": "exports name"
+  },
+  {
+   "file": "exposed-r2dbc/src/main/kotlin/org/jetbrains/exposed/v1/r2dbc/R2dbcDatabaseConfig.kt",
+   "kind": "FP",
+   "n": 2,
+   "sample": "exports R2dbcDatabaseConfigImpl"
+  },
+  {
+   "file": "exposed-r2dbc/src/main/kotlin/org/jetbrains/exposed/v1/r2dbc/R2dbcTransaction.kt",
+   "kind": "FP",
+   "n": 2,
+   "sample": "exports withTransactionContext"
+  },
+  {
+   "file": "exposed-r2dbc/src/main/kotlin/org/jetbrains/exposed/v1/r2dbc/statements/BatchInsertSuspendExecutable.kt",
+   "kind": "FP",
+   "n": 2,
+   "sample": "exports SQLServerBatchInsertSuspendExecutable"
+  },
+  {
+   "file": "exposed-r2dbc/src/main/kotlin/org/jetbrains/exposed/v1/r2dbc/statements/SuspendExecutable.kt",
+   "kind": "FP",
+   "n": 2,
+   "sample": "exports toExecutable"
+  },
+  {
+   "file": "exposed-r2dbc/src/main/kotlin/org/jetbrains/exposed/v1/r2dbc/statements/SuspendStatementInterceptor.kt",
+   "kind": "FP",
+   "n": 2,
+   "sample": "exports GlobalSuspendStatementInterceptor"
+  },
+  {
+   "file": "exposed-r2dbc/src/main/kotlin/org/jetbrains/exposed/v1/r2dbc/transactions/R2dbcTransactionInterface.kt",
+   "kind": "FP",
+   "n": 2,
+   "sample": "exports transactionManager"
+  },
+  {
+   "file": "exposed-r2dbc/src/main/kotlin/org/jetbrains/exposed/v1/r2dbc/transactions/R2dbcTransactionManager.kt",
+   "kind": "FP",
+   "n": 2,
+   "sample": "exports currentOrNull"
+  },
+  {
+   "file": "exposed-r2dbc/src/main/kotlin/org/jetbrains/exposed/v1/r2dbc/vendors/DatabaseDialectMetadata.kt",
+   "kind": "FP",
+   "n": 2,
+   "sample": "exports currentDialectMetadata"
+  },
+  {
+   "file": "exposed-spring-boot-starter/src/main/kotlin/org/jetbrains/exposed/v1/spring/boot/DatabaseInitializer.kt",
+   "kind": "FP",
+   "n": 2,
+   "sample": "exports discoverExposedTables"
+  },
+  {
+   "file": "build.gradle.kts",
+   "kind": "FP",
+   "n": 1,
+   "sample": "exports signPublicationIfKeyPresent"
+  },
+  {
+   "file": "documentation-website/Writerside/snippets/exposed-dao-relationships/src/main/kotlin/org/example/entities/ActorEntity.kt",
+   "kind": "FP",
+   "n": 1,
+   "sample": "exports ActorEntity"
+  },
+  {
+   "file": "documentation-website/Writerside/snippets/exposed-dao-relationships/src/main/kotlin/org/example/examples/EagerLoadingExamples.kt",
+   "kind": "FP",
+   "n": 1,
+   "sample": "exports EagerLoadingExamples"
+  },
+  {
+   "file": "documentation-website/Writerside/snippets/exposed-dao-relationships/src/main/kotlin/org/example/examples/ParentChildExamples.kt",
+   "kind": "FP",
+   "n": 1,
+   "sample": "exports ParentChildExamples"
+  },
+  {
+   "file": "documentation-website/Writerside/snippets/exposed-dao/src/main/kotlin/org/example/entities/BaseEntity.kt",
+   "kind": "FP",
+   "n": 1,
+   "sample": "exports BaseEntity"
+  },
+  {
+   "file": "documentation-website/Writerside/snippets/exposed-dao/src/main/kotlin/org/example/entities/BaseEntityClass.kt",
+   "kind": "FP",
+   "n": 1,
+   "sample": "exports BaseEntityClass"
+  },
+  {
+   "file": "documentation-website/Writerside/snippets/exposed-dao/src/main/kotlin/org/example/entities/CityEntity.kt",
+   "kind": "FP",
+   "n": 1,
+   "sample": "exports CityEntity"
+  },
+  {
+   "file": "documentation-website/Writerside/snippets/exposed-dao/src/main/kotlin/org/example/entities/DirectorCustomEntity.kt",
+   "kind": "FP",
+   "n": 1,
+   "sample": "exports DirectorCustomEntity"
+  },
+  {
+   "file": "documentation-website/Writerside/snippets/exposed-dao/src/main/kotlin/org/example/entities/DirectorEntity.kt",
+   "kind": "FP",
+   "n": 1,
+   "sample": "exports DirectorEntity"
+  },
+  {
+   "file": "documentation-website/Writerside/snippets/exposed-dao/src/main/kotlin/org/example/entities/StarWarsFilmEntity.kt",
+   "kind": "FP",
+   "n": 1,
+   "sample": "exports StarWarsFilmEntity"
+  },
+  {
+   "file": "documentation-website/Writerside/snippets/exposed-dao/src/main/kotlin/org/example/entities/StarWarsFilmWithRankEntity.kt",
+   "kind": "FP",
+   "n": 1,
+   "sample": "exports StarWarsFilmWithRankEntity"
+  },
+  {
+   "file": "documentation-website/Writerside/snippets/exposed-dao/src/main/kotlin/org/example/entities/UserEntityWithOverride.kt",
+   "kind": "FP",
+   "n": 1,
+   "sample": "exports UserEntityWithOverride"
+  },
+  {
+   "file": "documentation-website/Writerside/snippets/exposed-dao/src/main/kotlin/org/example/entities/UserEntity.kt",
+   "kind": "FP",
+   "n": 1,
+   "sample": "exports UserEntity"
+  },
+  {
+   "file": "documentation-website/Writerside/snippets/exposed-dao/src/main/kotlin/org/example/entities/UserRatingEntity.kt",
+   "kind": "FP",
+   "n": 1,
+   "sample": "exports UserRatingEntity"
+  },
+  {
+   "file": "documentation-website/Writerside/snippets/exposed-dao/src/main/kotlin/org/example/examples/DeleteExamples.kt",
+   "kind": "FP",
+   "n": 1,
+   "sample": "exports DeleteExamples"
+  },
+  {
+   "file": "documentation-website/Writerside/snippets/exposed-dao/src/main/kotlin/org/example/examples/UpdateExamples.kt",
+   "kind": "FP",
+   "n": 1,
+   "sample": "exports UpdateExamples"
+  },
+  {
+   "file": "documentation-website/Writerside/snippets/exposed-dao/src/main/kotlin/org/example/tables/BaseTable.kt",
+   "kind": "FP",
+   "n": 1,
+   "sample": "exports BaseTable"
+  },
+  {
+   "file": "documentation-website/Writerside/snippets/exposed-dao/src/main/kotlin/org/example/tables/UserRatingsTable.kt",
+   "kind": "FP",
+   "n": 1,
+   "sample": "exports UserRatingsTable"
+  },
+  {
+   "file": "documentation-website/Writerside/snippets/exposed-dao/src/main/kotlin/org/example/tables/GuildsTable.kt",
+   "kind": "FP",
+   "n": 1,
+   "sample": "exports GuildsTable"
+  },
+  {
+   "file": "documentation-website/Writerside/snippets/exposed-data-types/src/main/kotlin/org/example/examples/BasicTypesExamples.kt",
+   "kind": "FP",
+   "n": 1,
+   "sample": "exports BasicTypesExamples"
+  },
+  {
+   "file": "documentation-website/Writerside/snippets/exposed-data-types/src/main/kotlin/org/example/examples/BinaryExamples.kt",
+   "kind": "FP",
+   "n": 1,
+   "sample": "exports BinaryExamples"
+  },
+  {
+   "file": "documentation-website/Writerside/snippets/exposed-data-types/src/main/kotlin/org/example/examples/JavaTimeExamples.kt",
+   "kind": "FP",
+   "n": 1,
+   "sample": "exports JavaTimeExamples"
+  },
+  {
+   "file": "documentation-website/Writerside/snippets/exposed-data-types/src/main/kotlin/org/example/examples/JodaTimeExamples.kt",
+   "kind": "FP",
+   "n": 1,
+   "sample": "exports JodaTimeExamples"
+  },
+  {
+   "file": "documentation-website/Writerside/snippets/exposed-data-types/src/main/kotlin/org/example/examples/KotlinDateTimeExamples.kt",
+   "kind": "FP",
+   "n": 1,
+   "sample": "exports KotlinDateTimeExamples"
+  },
+  {
+   "file": "documentation-website/Writerside/snippets/exposed-databases-r2dbc/src/main/kotlin/org/example/R2DBCDatabases.kt",
+   "kind": "FP",
+   "n": 1,
+   "sample": "exports R2DBCDatabases"
+  },
+  {
+   "file": "documentation-website/Writerside/snippets/exposed-databases-r2dbc/src/main/kotlin/org/example/UsersTable.kt",
+   "kind": "FP",
+   "n": 1,
+   "sample": "exports UsersTable"
+  },
+  {
+   "file": "documentation-website/Writerside/snippets/exposed-dsl/src/main/kotlin/org/example/examples/AliasExamples.kt",
+   "kind": "FP",
+   "n": 1,
+   "sample": "exports AliasExamples"
+  },
+  {
+   "file": "documentation-website/Writerside/snippets/exposed-dsl/src/main/kotlin/org/example/examples/CreateExamples.kt",
+   "kind": "FP",
+   "n": 1,
+   "sample": "exports CreateExamples"
+  },
+  {
+   "file": "documentation-website/Writerside/snippets/exposed-dsl/src/main/kotlin/org/example/examples/BuildStatementExamples.kt",
+   "kind": "FP",
+   "n": 1,
+   "sample": "exports BuildStatementExamples"
+  },
+  {
+   "file": "documentation-website/Writerside/snippets/exposed-dsl/src/main/kotlin/org/example/examples/DeleteExamples.kt",
+   "kind": "FP",
+   "n": 1,
+   "sample": "exports DeleteExamples"
+  },
+  {
+   "file": "documentation-website/Writerside/snippets/exposed-dsl/src/main/kotlin/org/example/examples/InsertSelectExamples.kt",
+   "kind": "FP",
+   "n": 1,
+   "sample": "exports InsertSelectExamples"
+  },
+  {
+   "file": "documentation-website/Writerside/snippets/exposed-dsl/src/main/kotlin/org/example/examples/JoinExamples.kt",
+   "kind": "FP",
+   "n": 1,
+   "sample": "exports JoinExamples"
+  },
+  {
+   "file": "documentation-website/Writerside/snippets/exposed-dsl/src/main/kotlin/org/example/examples/QueryingExamples.kt",
+   "kind": "FP",
+   "n": 1,
+   "sample": "exports QueryingExamples"
+  },
+  {
+   "file": "documentation-website/Writerside/snippets/exposed-dsl/src/main/kotlin/org/example/examples/ReadExamples.kt",
+   "kind": "FP",
+   "n": 1,
+   "sample": "exports ReadExamples"
+  },
+  {
+   "file": "documentation-website/Writerside/snippets/exposed-dsl/src/main/kotlin/org/example/examples/UpdateExamples.kt",
+   "kind": "FP",
+   "n": 1,
+   "sample": "exports UpdateExamples"
+  },
+  {
+   "file": "documentation-website/Writerside/snippets/exposed-dsl/src/main/kotlin/org/example/examples/UpdateOrInsertExamples.kt",
+   "kind": "FP",
+   "n": 1,
+   "sample": "exports UpdateOrInsertExamples"
+  },
+  {
+   "file": "documentation-website/Writerside/snippets/exposed-dsl/src/main/kotlin/org/example/tables/StarWarsFilmsIntIdTable.kt",
+   "kind": "FP",
+   "n": 1,
+   "sample": "exports StarWarsFilmsIntIdTable"
+  },
+  {
+   "file": "documentation-website/Writerside/snippets/exposed-gradle-plugin/build.gradle.kts",
+   "kind": "FP",
+   "n": 1,
+   "sample": "exports dbFile"
+  },
+  {
+   "file": "documentation-website/Writerside/snippets/exposed-spring/src/main/kotlin/com/example/exposedspring/MessageController.kt",
+   "kind": "FP",
+   "n": 1,
+   "sample": "exports MessageController"
+  },
+  {
+   "file": "documentation-website/Writerside/snippets/exposed-spring/src/main/kotlin/com/example/exposedspring/MessageEntity.kt",
+   "kind": "FP",
+   "n": 1,
+   "sample": "exports MessageEntity"
+  },
+  {
+   "file": "documentation-website/Writerside/snippets/exposed-spring/src/main/kotlin/com/example/exposedspring/MessageService.kt",
+   "kind": "FP",
+   "n": 1,
+   "sample": "exports MessageService"
+  },
+  {
+   "file": "documentation-website/Writerside/snippets/exposed-spring/src/main/kotlin/com/example/exposedspring/SchemaInitialize.kt",
+   "kind": "FP",
+   "n": 1,
+   "sample": "exports SchemaInitialize"
+  },
+  {
+   "file": "documentation-website/Writerside/snippets/exposed-sql-functions/src/main/kotlin/org/example/examples/AggregateFuncExamples.kt",
+   "kind": "FP",
+   "n": 1,
+   "sample": "exports AggregateFuncExamples"
+  },
+  {
+   "file": "documentation-website/Writerside/snippets/exposed-sql-functions/src/main/kotlin/org/example/examples/CustomFuncExamples.kt",
+   "kind": "FP",
+   "n": 1,
+   "sample": "exports CustomFuncExamples"
+  },
+  {
+   "file": "documentation-website/Writerside/snippets/exposed-sql-functions/src/main/kotlin/org/example/examples/StringFuncExamples.kt",
+   "kind": "FP",
+   "n": 1,
+   "sample": "exports StringFuncExamples"
+  },
+  {
+   "file": "documentation-website/Writerside/snippets/exposed-sql-functions/src/main/kotlin/org/example/examples/WindowFuncExamples.kt",
+   "kind": "FP",
+   "n": 1,
+   "sample": "exports WindowFuncExamples"
+  },
+  {
+   "file": "documentation-website/Writerside/snippets/exposed-transactions/src/main/kotlin/org/example/examples/ExecExamples.kt",
+   "kind": "FP",
+   "n": 1,
+   "sample": "exports ExecExamples"
+  },
+  {
+   "file": "documentation-website/Writerside/snippets/exposed-transactions/src/main/kotlin/org/example/examples/ExecMySQLExamples.kt",
+   "kind": "FP",
+   "n": 1,
+   "sample": "exports ExecMySQLExamples"
+  },
+  {
+   "file": "documentation-website/Writerside/snippets/exposed-transactions/src/main/kotlin/org/example/examples/SavepointExample.kt",
+   "kind": "FP",
+   "n": 1,
+   "sample": "exports SavepointExample"
+  },
+  {
+   "file": "exposed-core/src/main/kotlin/org/jetbrains/exposed/v1/core/AbstractQuery.kt",
+   "kind": "FP",
+   "n": 1,
+   "sample": "exports AbstractQuery"
+  },
+  {
+   "file": "exposed-core/src/main/kotlin/org/jetbrains/exposed/v1/core/Column.kt",
+   "kind": "FP",
+   "n": 1,
+   "sample": "exports Column"
+  },
+  {
+   "file": "exposed-core/src/main/kotlin/org/jetbrains/exposed/v1/core/ColumnDiff.kt",
+   "kind": "FP",
+   "n": 1,
+   "sample": "exports ColumnDiff"
+  },
+  {
+   "file": "exposed-core/src/main/kotlin/org/jetbrains/exposed/v1/core/DatabaseApi.kt",
+   "kind": "FP",
+   "n": 1,
+   "sample": "exports DatabaseApi"
+  },
+  {
+   "file": "exposed-core/src/main/kotlin/org/jetbrains/exposed/v1/core/ResultRow.kt",
+   "kind": "FP",
+   "n": 1,
+   "sample": "exports ResultRow"
+  },
+  {
+   "file": "exposed-core/src/main/kotlin/org/jetbrains/exposed/v1/core/Schema.kt",
+   "kind": "FP",
+   "n": 1,
+   "sample": "exports Schema"
+  },
+  {
+   "file": "exposed-core/src/main/kotlin/org/jetbrains/exposed/v1/core/Sequence.kt",
+   "kind": "FP",
+   "n": 1,
+   "sample": "exports Sequence"
+  },
+  {
+   "file": "exposed-core/src/main/kotlin/org/jetbrains/exposed/v1/core/SortOrder.kt",
+   "kind": "FP",
+   "n": 1,
+   "sample": "exports SortOrder"
+  },
+  {
+   "file": "exposed-core/src/main/kotlin/org/jetbrains/exposed/v1/core/Version.kt",
+   "kind": "FP",
+   "n": 1,
+   "sample": "exports Version"
+  },
+  {
+   "file": "exposed-core/src/main/kotlin/org/jetbrains/exposed/v1/core/dao/id/CompositeID.kt",
+   "kind": "FP",
+   "n": 1,
+   "sample": "exports CompositeID"
+  },
+  {
+   "file": "exposed-core/src/main/kotlin/org/jetbrains/exposed/v1/core/dao/id/EntityID.kt",
+   "kind": "FP",
+   "n": 1,
+   "sample": "exports EntityID"
+  },
+  {
+   "file": "exposed-core/src/main/kotlin/org/jetbrains/exposed/v1/core/dao/id/java/UUIDTable.kt",
+   "kind": "FP",
+   "n": 1,
+   "sample": "exports UUIDTable"
+  },
+  {
+   "file": "exposed-core/src/main/kotlin/org/jetbrains/exposed/v1/core/datetime/InstantColumnType.kt",
+   "kind": "FP",
+   "n": 1,
+   "sample": "exports InstantColumnType"
+  },
+  {
+   "file": "exposed-core/src/main/kotlin/org/jetbrains/exposed/v1/core/datetime/DurationColumnType.kt",
+   "kind": "FP",
+   "n": 1,
+   "sample": "exports DurationColumnType"
+  },
+  {
+   "file": "exposed-core/src/main/kotlin/org/jetbrains/exposed/v1/core/datetime/LocalDateColumnType.kt",
+   "kind": "FP",
+   "n": 1,
+   "sample": "exports LocalDateColumnType"
+  },
+  {
+   "file": "exposed-core/src/main/kotlin/org/jetbrains/exposed/v1/core/datetime/LocalDateTimeColumnType.kt",
+   "kind": "FP",
+   "n": 1,
+   "sample": "exports LocalDateTimeColumnType"
+  },
+  {
+   "file": "exposed-core/src/main/kotlin/org/jetbrains/exposed/v1/core/datetime/LocalTimeColumnType.kt",
+   "kind": "FP",
+   "n": 1,
+   "sample": "exports LocalTimeColumnType"
+  },
+  {
+   "file": "exposed-core/src/main/kotlin/org/jetbrains/exposed/v1/core/datetime/OffsetDateTimeColumnType.kt",
+   "kind": "FP",
+   "n": 1,
+   "sample": "exports OffsetDateTimeColumnType"
+  },
+  {
+   "file": "exposed-core/src/main/kotlin/org/jetbrains/exposed/v1/core/ops/InTableOp.kt",
+   "kind": "FP",
+   "n": 1,
+   "sample": "exports InTableOp"
+  },
+  {
+   "file": "exposed-core/src/main/kotlin/org/jetbrains/exposed/v1/core/statements/BatchReplaceStatement.kt",
+   "kind": "FP",
+   "n": 1,
+   "sample": "exports BatchReplaceStatement"
+  },
+  {
+   "file": "exposed-core/src/main/kotlin/org/jetbrains/exposed/v1/core/statements/BatchUpdateStatement.kt",
+   "kind": "FP",
+   "n": 1,
+   "sample": "exports BatchUpdateStatement"
+  },
+  {
+   "file": "exposed-core/src/main/kotlin/org/jetbrains/exposed/v1/core/statements/BatchUpsertStatement.kt",
+   "kind": "FP",
+   "n": 1,
+   "sample": "exports BatchUpsertStatement"
+  },
+  {
+   "file": "exposed-core/src/main/kotlin/org/jetbrains/exposed/v1/core/statements/DeleteStatement.kt",
+   "kind": "FP",
+   "n": 1,
+   "sample": "exports DeleteStatement"
+  },
+  {
+   "file": "exposed-core/src/main/kotlin/org/jetbrains/exposed/v1/core/statements/InsertSelectStatement.kt",
+   "kind": "FP",
+   "n": 1,
+   "sample": "exports InsertSelectStatement"
+  },
+  {
+   "file": "exposed-core/src/main/kotlin/org/jetbrains/exposed/v1/core/statements/InsertStatement.kt",
+   "kind": "FP",
+   "n": 1,
+   "sample": "exports InsertStatement"
+  },
+  {
+   "file": "exposed-core/src/main/kotlin/org/jetbrains/exposed/v1/core/statements/ReturningStatement.kt",
+   "kind": "FP",
+   "n": 1,
+   "sample": "exports ReturningStatement"
+  },
+  {
+   "file": "exposed-core/src/main/kotlin/org/jetbrains/exposed/v1/core/statements/SQLServerBatchInsertStatement.kt",
+   "kind": "FP",
+   "n": 1,
+   "sample": "exports SQLServerBatchInsertStatement"
+  },
+  {
+   "file": "exposed-core/src/main/kotlin/org/jetbrains/exposed/v1/core/statements/UpdateBuilder.kt",
+   "kind": "FP",
+   "n": 1,
+   "sample": "exports UpdateBuilder"
+  },
+  {
+   "file": "exposed-core/src/main/kotlin/org/jetbrains/exposed/v1/core/statements/UpdateStatement.kt",
+   "kind": "FP",
+   "n": 1,
+   "sample": "exports UpdateStatement"
+  },
+  {
+   "file": "exposed-core/src/main/kotlin/org/jetbrains/exposed/v1/core/statements/api/ExposedBlob.kt",
+   "kind": "FP",
+   "n": 1,
+   "sample": "exports ExposedBlob"
+  },
+  {
+   "file": "exposed-core/src/main/kotlin/org/jetbrains/exposed/v1/core/statements/api/ExposedDatabaseMetadata.kt",
+   "kind": "FP",
+   "n": 1,
+   "sample": "exports ExposedDatabaseMetadata"
+  },
+  {
+   "file": "exposed-core/src/main/kotlin/org/jetbrains/exposed/v1/core/statements/api/ExposedMetadataUtils.kt",
+   "kind": "FP",
+   "n": 1,
+   "sample": "exports ExposedMetadataUtils"
+  },
+  {
+   "file": "exposed-core/src/main/kotlin/org/jetbrains/exposed/v1/core/statements/api/ExposedSavepoint.kt",
+   "kind": "FP",
+   "n": 1,
+   "sample": "exports ExposedSavepoint"
+  },
+  {
+   "file": "exposed-core/src/main/kotlin/org/jetbrains/exposed/v1/core/statements/api/IdentifierManagerApi.kt",
+   "kind": "FP",
+   "n": 1,
+   "sample": "exports IdentifierManagerApi"
+  },
+  {
+   "file": "exposed-core/src/main/kotlin/org/jetbrains/exposed/v1/core/statements/api/PreparedStatementApi.kt",
+   "kind": "FP",
+   "n": 1,
+   "sample": "exports PreparedStatementApi"
+  },
+  {
+   "file": "exposed-core/src/main/kotlin/org/jetbrains/exposed/v1/core/transactions/TransactionInterface.kt",
+   "kind": "FP",
+   "n": 1,
+   "sample": "exports TransactionInterface"
+  },
+  {
+   "file": "exposed-core/src/main/kotlin/org/jetbrains/exposed/v1/core/transactions/TransactionManagerApi.kt",
+   "kind": "FP",
+   "n": 1,
+   "sample": "exports TransactionManagerApi"
+  },
+  {
+   "file": "exposed-core/src/main/kotlin/org/jetbrains/exposed/v1/core/transactions/TransactionManagersContainer.kt",
+   "kind": "FP",
+   "n": 1,
+   "sample": "exports TransactionManagersContainerImpl"
+  },
+  {
+   "file": "exposed-core/src/main/kotlin/org/jetbrains/exposed/v1/core/transactions/suspend/TransactionContextElement.kt",
+   "kind": "FP",
+   "n": 1,
+   "sample": "exports TransactionContextElement"
+  },
+  {
+   "file": "exposed-core/src/main/kotlin/org/jetbrains/exposed/v1/core/vendors/ColumnMetadata.kt",
+   "kind": "FP",
+   "n": 1,
+   "sample": "exports ColumnMetadata"
+  },
+  {
+   "file": "exposed-core/src/main/kotlin/org/jetbrains/exposed/v1/core/vendors/DataTypeProvider.kt",
+   "kind": "FP",
+   "n": 1,
+   "sample": "exports DataTypeProvider"
+  },
+  {
+   "file": "exposed-core/src/main/kotlin/org/jetbrains/exposed/v1/core/vendors/ForUpdateOption.kt",
+   "kind": "FP",
+   "n": 1,
+   "sample": "exports ForUpdateOption"
+  },
+  {
+   "file": "exposed-core/src/main/kotlin/org/jetbrains/exposed/v1/core/vendors/FunctionProvider.kt",
+   "kind": "FP",
+   "n": 1,
+   "sample": "exports FunctionProvider"
+  },
+  {
+   "file": "exposed-core/src/main/kotlin/org/jetbrains/exposed/v1/core/vendors/MariaDBDialect.kt",
+   "kind": "FP",
+   "n": 1,
+   "sample": "exports MariaDBDialect"
+  },
+  {
+   "file": "exposed-core/src/main/kotlin/org/jetbrains/exposed/v1/core/vendors/MysqlDialect.kt",
+   "kind": "FP",
+   "n": 1,
+   "sample": "exports MysqlDialect"
+  },
+  {
+   "file": "exposed-core/src/main/kotlin/org/jetbrains/exposed/v1/core/vendors/OracleDialect.kt",
+   "kind": "FP",
+   "n": 1,
+   "sample": "exports OracleDialect"
+  },
+  {
+   "file": "exposed-core/src/main/kotlin/org/jetbrains/exposed/v1/core/vendors/SQLiteDialect.kt",
+   "kind": "FP",
+   "n": 1,
+   "sample": "exports SQLiteDialect"
+  },
+  {
+   "file": "exposed-core/src/main/kotlin/org/jetbrains/exposed/v1/core/vendors/SQLServerDialect.kt",
+   "kind": "FP",
+   "n": 1,
+   "sample": "exports SQLServerDialect"
+  },
+  {
+   "file": "exposed-core/src/main/kotlin/org/jetbrains/exposed/v1/core/vendors/PrimaryKeyMetadata.kt",
+   "kind": "FP",
+   "n": 1,
+   "sample": "exports PrimaryKeyMetadata"
+  },
+  {
+   "file": "exposed-core/src/main/kotlin/org/jetbrains/exposed/v1/core/vendors/SchemaMetadata.kt",
+   "kind": "FP",
+   "n": 1,
+   "sample": "exports SchemaMetadata"
+  },
+  {
+   "file": "exposed-core/src/main/kotlin/org/jetbrains/exposed/v1/core/vendors/VendorDialect.kt",
+   "kind": "FP",
+   "n": 1,
+   "sample": "exports VendorDialect"
+  },
+  {
+   "file": "exposed-crypt/src/main/kotlin/org/jetbrains/exposed/v1/crypt/Algorithms.kt",
+   "kind": "FP",
+   "n": 1,
+   "sample": "exports Algorithms"
+  },
+  {
+   "file": "exposed-crypt/src/main/kotlin/org/jetbrains/exposed/v1/crypt/Argon2Hasher.kt",
+   "kind": "FP",
+   "n": 1,
+   "sample": "exports Argon2Hasher"
+  },
+  {
+   "file": "exposed-crypt/src/main/kotlin/org/jetbrains/exposed/v1/crypt/BCryptHasher.kt",
+   "kind": "FP",
+   "n": 1,
+   "sample": "exports BCryptHasher"
+  },
+  {
+   "file": "exposed-crypt/src/main/kotlin/org/jetbrains/exposed/v1/crypt/Encryptor.kt",
+   "kind": "FP",
+   "n": 1,
+   "sample": "exports Encryptor"
+  },
+  {
+   "file": "exposed-crypt/src/main/kotlin/org/jetbrains/exposed/v1/crypt/PasswordEncoderHasher.kt",
+   "kind": "FP",
+   "n": 1,
+   "sample": "exports PasswordEncoderHasher"
+  },
+  {
+   "file": "exposed-crypt/src/main/kotlin/org/jetbrains/exposed/v1/crypt/SCryptHasher.kt",
+   "kind": "FP",
+   "n": 1,
+   "sample": "exports SCryptHasher"
+  },
+  {
+   "file": "exposed-crypt/src/main/kotlin/org/jetbrains/exposed/v1/crypt/Pbkdf2Hasher.kt",
+   "kind": "FP",
+   "n": 1,
+   "sample": "exports Pbkdf2Hasher"
+  },
+  {
+   "file": "exposed-crypt/src/test/kotlin/org/jetbrains/exposed/v1/crypt/EncryptedColumnTests.kt",
+   "kind": "FP",
+   "n": 1,
+   "sample": "exports EncryptedColumnTests"
+  },
+  {
+   "file": "exposed-crypt/src/test/kotlin/org/jetbrains/exposed/v1/crypt/EncryptedColumnDaoTests.kt",
+   "kind": "FP",
+   "n": 1,
+   "sample": "exports EncryptedColumnDaoTests"
+  },
+  {
+   "file": "exposed-crypt/src/test/kotlin/org/jetbrains/exposed/v1/crypt/HashedColumnTests.kt",
+   "kind": "FP",
+   "n": 1,
+   "sample": "exports HashedColumnTests"
+  },
+  {
+   "file": "exposed-crypt/src/test/kotlin/org/jetbrains/exposed/v1/crypt/HashedColumnDaoTests.kt",
+   "kind": "FP",
+   "n": 1,
+   "sample": "exports HashedColumnDaoTests"
+  },
+  {
+   "file": "exposed-dao/src/main/kotlin/org/jetbrains/exposed/v1/dao/DaoEntityID.kt",
+   "kind": "FP",
+   "n": 1,
+   "sample": "exports DaoEntityID"
+  },
+  {
+   "file": "exposed-dao/src/main/kotlin/org/jetbrains/exposed/v1/dao/DaoEntityIDFactory.kt",
+   "kind": "FP",
+   "n": 1,
+   "sample": "exports DaoEntityIDFactory"
+  },
+  {
+   "file": "exposed-dao/src/main/kotlin/org/jetbrains/exposed/v1/dao/EntityBatchUpdate.kt",
+   "kind": "FP",
+   "n": 1,
+   "sample": "exports EntityBatchUpdate"
+  },
+  {
+   "file": "exposed-dao/src/main/kotlin/org/jetbrains/exposed/v1/dao/EntityLifecycleInterceptor.kt",
+   "kind": "FP",
+   "n": 1,
+   "sample": "exports EntityLifecycleInterceptor"
+  },
+  {
+   "file": "exposed-dao/src/main/kotlin/org/jetbrains/exposed/v1/dao/InnerTableLink.kt",
+   "kind": "FP",
+   "n": 1,
+   "sample": "exports InnerTableLink"
+  },
+  {
+   "file": "exposed-dao/src/main/kotlin/org/jetbrains/exposed/v1/dao/View.kt",
+   "kind": "FP",
+   "n": 1,
+   "sample": "exports View"
+  },
+  {
+   "file": "exposed-dao/src/main/kotlin/org/jetbrains/exposed/v1/dao/exceptions/EntityNotFoundException.kt",
+   "kind": "FP",
+   "n": 1,
+   "sample": "exports EntityNotFoundException"
+  },
+  {
+   "file": "exposed-gradle-plugin/src/main/kotlin/org/jetbrains/exposed/v1/gradle/plugin/ExposedExtension.kt",
+   "kind": "FP",
+   "n": 1,
+   "sample": "exports ExposedExtension"
+  },
+  {
+   "file": "exposed-gradle-plugin/src/main/kotlin/org/jetbrains/exposed/v1/gradle/plugin/ExposedGradlePlugin.kt",
+   "kind": "FP",
+   "n": 1,
+   "sample": "exports ExposedGradlePlugin"
+  },
+  {
+   "file": "exposed-gradle-plugin/src/main/kotlin/org/jetbrains/exposed/v1/gradle/plugin/GenerateMigrationsParameters.kt",
+   "kind": "FP",
+   "n": 1,
+   "sample": "exports GenerateMigrationsParameters"
+  },
+  {
+   "file": "exposed-gradle-plugin/src/main/kotlin/org/jetbrains/exposed/v1/gradle/plugin/GenerateMigrationsTask.kt",
+   "kind": "FP",
+   "n": 1,
+   "sample": "exports GenerateMigrationsTask"
+  },
+  {
+   "file": "exposed-gradle-plugin/src/main/kotlin/org/jetbrains/exposed/v1/gradle/plugin/GenerateMigrationsWorker.kt",
+   "kind": "FP",
+   "n": 1,
+   "sample": "exports GenerateMigrationsWorker"
+  },
+  {
+   "file": "exposed-gradle-plugin/src/main/kotlin/org/jetbrains/exposed/v1/gradle/plugin/MigrationsExtension.kt",
+   "kind": "FP",
+   "n": 1,
+   "sample": "exports MigrationsExtension"
+  },
+  {
+   "file": "exposed-gradle-plugin/src/test/kotlin/org/jetbrains/exposed/v1/gradle/plugin/integrations/IntegrationTestBase.kt",
+   "kind": "FP",
+   "n": 1,
+   "sample": "exports IntegrationTestBase"
+  },
+  {
+   "file": "exposed-gradle-plugin/src/test/kotlin/org/jetbrains/exposed/v1/gradle/plugin/integrations/ExposedPluginIntegrationTest.kt",
+   "kind": "FP",
+   "n": 1,
+   "sample": "exports ExposedPluginIntegrationTest"
+  },
+  {
+   "file": "exposed-gradle-plugin/src/test/kotlin/org/jetbrains/exposed/v1/gradle/plugin/ExposedGradlePluginTest.kt",
+   "kind": "FP",
+   "n": 1,
+   "sample": "exports ExposedGradlePluginTest"
+  },
+  {
+   "file": "exposed-gradle-plugin/src/test/kotlin/org/jetbrains/exposed/v1/gradle/plugin/integrations/MigrationsIntegrationTest.kt",
+   "kind": "FP",
+   "n": 1,
+   "sample": "exports MigrationsIntegrationTest"
+  },
+  {
+   "file": "exposed-gradle-plugin/src/test/kotlin/org/jetbrains/exposed/v1/gradle/plugin/migrations/MigrationsExtensionTest.kt",
+   "kind": "FP",
+   "n": 1,
+   "sample": "exports MigrationsExtensionTest"
+  },
+  {
+   "file": "exposed-java-time/src/test/kotlin/org/jetbrains/exposed/v1/javatime/DefaultsTest.kt",
+   "kind": "FP",
+   "n": 1,
+   "sample": "exports DefaultsTest"
+  },
+  {
+   "file": "exposed-java-time/src/test/kotlin/org/jetbrains/exposed/v1/javatime/DateTimeLiteralTest.kt",
+   "kind": "FP",
+   "n": 1,
+   "sample": "exports DateTimeLiteralTest"
+  },
+  {
+   "file": "exposed-java-time/src/test/kotlin/org/jetbrains/exposed/v1/javatime/sqlserver/SQLServerDefaultsTest.kt",
+   "kind": "FP",
+   "n": 1,
+   "sample": "exports SQLServerDefaultsTest"
+  },
+  {
+   "file": "exposed-jdbc-r2dbc-tests/src/main/kotlin/org/jetbrains/exposed/v1/test/mixed/MixedDatabaseTestsBase.kt",
+   "kind": "FP",
+   "n": 1,
+   "sample": "exports MixedDatabaseTestsBase"
+  },
+  {
+   "file": "exposed-jdbc-r2dbc-tests/src/test/kotlin/org/jetbrains/exposed/v1/test/mixed/MixedDatabasesConnectionTests.kt",
+   "kind": "FP",
+   "n": 1,
+   "sample": "exports MixedDatabasesConnectionTests"
+  },
+  {
+   "file": "exposed-jdbc/src/main/kotlin/org/jetbrains/exposed/v1/jdbc/ExposedConnectionImpl.kt",
+   "kind": "FP",
+   "n": 1,
+   "sample": "exports ExposedConnectionImpl"
+  },
+  {
+   "file": "exposed-jdbc/src/main/kotlin/org/jetbrains/exposed/v1/jdbc/SchemaUtils.kt",
+   "kind": "FP",
+   "n": 1,
+   "sample": "exports SchemaUtils"
+  },
+  {
+   "file": "exposed-jdbc/src/main/kotlin/org/jetbrains/exposed/v1/jdbc/statements/BatchUpsertBlockingExecutable.kt",
+   "kind": "FP",
+   "n": 1,
+   "sample": "exports BatchUpsertBlockingExecutable"
+  },
+  {
+   "file": "exposed-jdbc/src/main/kotlin/org/jetbrains/exposed/v1/jdbc/statements/BatchUpdateBlockingExecutable.kt",
+   "kind": "FP",
+   "n": 1,
+   "sample": "exports BatchUpdateBlockingExecutable"
+  },
+  {
+   "file": "exposed-jdbc/src/main/kotlin/org/jetbrains/exposed/v1/jdbc/statements/DeleteBlockingExecutable.kt",
+   "kind": "FP",
+   "n": 1,
+   "sample": "exports DeleteBlockingExecutable"
+  },
+  {
+   "file": "exposed-jdbc/src/main/kotlin/org/jetbrains/exposed/v1/jdbc/statements/InsertBlockingExecutable.kt",
+   "kind": "FP",
+   "n": 1,
+   "sample": "exports InsertBlockingExecutable"
+  },
+  {
+   "file": "exposed-jdbc/src/main/kotlin/org/jetbrains/exposed/v1/jdbc/statements/MergeBlockingExecutable.kt",
+   "kind": "FP",
+   "n": 1,
+   "sample": "exports MergeBlockingExecutable"
+  },
+  {
+   "file": "exposed-jdbc/src/main/kotlin/org/jetbrains/exposed/v1/jdbc/statements/InsertSelectBlockingExecutable.kt",
+   "kind": "FP",
+   "n": 1,
+   "sample": "exports InsertSelectBlockingExecutable"
+  },
+  {
+   "file": "exposed-jdbc/src/main/kotlin/org/jetbrains/exposed/v1/jdbc/statements/ReturningBlockingExecutable.kt",
+   "kind": "FP",
+   "n": 1,
+   "sample": "exports ReturningBlockingExecutable"
+  },
+  {
+   "file": "exposed-jdbc/src/main/kotlin/org/jetbrains/exposed/v1/jdbc/statements/UpdateBlockingExecutable.kt",
+   "kind": "FP",
+   "n": 1,
+   "sample": "exports UpdateBlockingExecutable"
+  },
+  {
+   "file": "exposed-jdbc/src/main/kotlin/org/jetbrains/exposed/v1/jdbc/statements/UpsertBlockingExecutable.kt",
+   "kind": "FP",
+   "n": 1,
+   "sample": "exports UpsertBlockingExecutable"
+  },
+  {
+   "file": "exposed-jdbc/src/main/kotlin/org/jetbrains/exposed/v1/jdbc/statements/api/ExposedConnection.kt",
+   "kind": "FP",
+   "n": 1,
+   "sample": "exports ExposedConnection"
+  },
+  {
+   "file": "exposed-jdbc/src/main/kotlin/org/jetbrains/exposed/v1/jdbc/statements/api/JdbcExposedDatabaseMetadata.kt",
+   "kind": "FP",
+   "n": 1,
+   "sample": "exports JdbcExposedDatabaseMetadata"
+  },
+  {
+   "file": "exposed-jdbc/src/main/kotlin/org/jetbrains/exposed/v1/jdbc/statements/api/JdbcPreparedStatementApi.kt",
+   "kind": "FP",
+   "n": 1,
+   "sample": "exports JdbcPreparedStatementApi"
+  },
+  {
+   "file": "exposed-jdbc/src/main/kotlin/org/jetbrains/exposed/v1/jdbc/statements/jdbc/JdbcConnectionImpl.kt",
+   "kind": "FP",
+   "n": 1,
+   "sample": "exports JdbcConnectionImpl"
+  },
+  {
+   "file": "exposed-jdbc/src/main/kotlin/org/jetbrains/exposed/v1/jdbc/statements/jdbc/JdbcDatabaseMetadataImpl.kt",
+   "kind": "FP",
+   "n": 1,
+   "sample": "exports JdbcDatabaseMetadataImpl"
+  },
+  {
+   "file": "exposed-jdbc/src/main/kotlin/org/jetbrains/exposed/v1/jdbc/statements/jdbc/JdbcPreparedStatementImpl.kt",
+   "kind": "FP",
+   "n": 1,
+   "sample": "exports JdbcPreparedStatementImpl"
+  },
+  {
+   "file": "exposed-jdbc/src/main/kotlin/org/jetbrains/exposed/v1/jdbc/statements/jdbc/JdbcSavepoint.kt",
+   "kind": "FP",
+   "n": 1,
+   "sample": "exports JdbcSavepoint"
+  },
+  {
+   "file": "exposed-jdbc/src/main/kotlin/org/jetbrains/exposed/v1/jdbc/transactions/TransactionManager.kt",
+   "kind": "FP",
+   "n": 1,
+   "sample": "exports TransactionManager"
+  },
+  {
+   "file": "exposed-jdbc/src/main/kotlin/org/jetbrains/exposed/v1/jdbc/vendors/MariaDBDialectMetadata.kt",
+   "kind": "FP",
+   "n": 1,
+   "sample": "exports MariaDBDialectMetadata"
+  },
+  {
+   "file": "exposed-jdbc/src/main/kotlin/org/jetbrains/exposed/v1/jdbc/vendors/H2DialectMetadata.kt",
+   "kind": "FP",
+   "n": 1,
+   "sample": "exports H2DialectMetadata"
+  },
+  {
+   "file": "exposed-jdbc/src/main/kotlin/org/jetbrains/exposed/v1/jdbc/vendors/MysqlDialectMetadata.kt",
+   "kind": "FP",
+   "n": 1,
+   "sample": "exports MysqlDialectMetadata"
+  },
+  {
+   "file": "exposed-jdbc/src/main/kotlin/org/jetbrains/exposed/v1/jdbc/vendors/OracleDialectMetadata.kt",
+   "kind": "FP",
+   "n": 1,
+   "sample": "exports OracleDialectMetadata"
+  },
+  {
+   "file": "exposed-jdbc/src/main/kotlin/org/jetbrains/exposed/v1/jdbc/vendors/SQLServerDialectMetadata.kt",
+   "kind": "FP",
+   "n": 1,
+   "sample": "exports SQLServerDialectMetadata"
+  },
+  {
+   "file": "exposed-jdbc/src/main/kotlin/org/jetbrains/exposed/v1/jdbc/vendors/SQLiteDialectMetadata.kt",
+   "kind": "FP",
+   "n": 1,
+   "sample": "exports SQLiteDialectMetadata"
+  },
+  {
+   "file": "exposed-jodatime/src/test/kotlin/org/jetbrains/exposed/v1/jodatime/JodaDateTimeLiteralTest.kt",
+   "kind": "FP",
+   "n": 1,
+   "sample": "exports JodaDateTimeLiteralTest"
+  },
+  {
+   "file": "exposed-jodatime/src/test/kotlin/org/jetbrains/exposed/v1/jodatime/JodaTimeDefaultsTest.kt",
+   "kind": "FP",
+   "n": 1,
+   "sample": "exports JodaTimeDefaultsTest"
+  },
+  {
+   "file": "exposed-json/src/test/kotlin/org/jetbrains/exposed/v1/json/JsonBColumnTests.kt",
+   "kind": "FP",
+   "n": 1,
+   "sample": "exports JsonBColumnTests"
+  },
+  {
+   "file": "exposed-json/src/test/kotlin/org/jetbrains/exposed/v1/json/JsonColumnTests.kt",
+   "kind": "FP",
+   "n": 1,
+   "sample": "exports JsonColumnTests"
+  },
+  {
+   "file": "exposed-kotlin-datetime/src/test/kotlin/org/jetbrains/exposed/v1/datetime/DateTimeLiteralTest.kt",
+   "kind": "FP",
+   "n": 1,
+   "sample": "exports DateTimeLiteralTest"
+  },
+  {
+   "file": "exposed-kotlin-datetime/src/test/kotlin/org/jetbrains/exposed/v1/datetime/sqlserver/SQLServerDefaultsTest.kt",
+   "kind": "FP",
+   "n": 1,
+   "sample": "exports SQLServerDefaultsTest"
+  },
+  {
+   "file": "exposed-maven-plugin/src/main/kotlin/org/jetbrains/exposed/v1/maven/plugin/GenerateMigrationsMojo.kt",
+   "kind": "FP",
+   "n": 1,
+   "sample": "exports GenerateMigrationsMojo"
+  },
+  {
+   "file": "exposed-maven-plugin/src/test/kotlin/org/jetbrains/exposed/v1/maven/plugin/integrations/MavenProcessTest.kt",
+   "kind": "FP",
+   "n": 1,
+   "sample": "exports MavenProcessTest"
+  },
+  {
+   "file": "exposed-maven-plugin/src/test/kotlin/org/jetbrains/exposed/v1/maven/plugin/integrations/MigrationsIntegrationTest.kt",
+   "kind": "FP",
+   "n": 1,
+   "sample": "exports MigrationsIntegrationTest"
+  },
+  {
+   "file": "exposed-maven-plugin/src/test/kotlin/org/jetbrains/exposed/v1/maven/plugin/migrations/GenerateMigrationsMojoTest.kt",
+   "kind": "FP",
+   "n": 1,
+   "sample": "exports GenerateMigrationsMojoTest"
+  },
+  {
+   "file": "exposed-maven-plugin/src/test/resources/template/sourceFiles/Cities.kt",
+   "kind": "FP",
+   "n": 1,
+   "sample": "exports Cities"
+  },
+  {
+   "file": "exposed-maven-plugin/src/test/resources/template/sourceFiles/Users.kt",
+   "kind": "FP",
+   "n": 1,
+   "sample": "exports Users"
+  },
+  {
+   "file": "exposed-migration-core/src/main/kotlin/org/jetbrains/exposed/v1/migration/core/MigrationUtilityApi.kt",
+   "kind": "FP",
+   "n": 1,
+   "sample": "exports MigrationUtilityApi"
+  },
+  {
+   "file": "exposed-migration-jdbc/src/main/kotlin/org/jetbrains/exposed/v1/migration/jdbc/MigrationUtils.kt",
+   "kind": "FP",
+   "n": 1,
+   "sample": "exports MigrationUtils"
+  },
+  {
+   "file": "exposed-migration-jdbc/src/test/kotlin/org/jetbrains/exposed/v1/migration/jdbc/ColumnCommentMigrationTests.kt",
+   "kind": "FP",
+   "n": 1,
+   "sample": "exports ColumnCommentMigrationTests"
+  },
+  {
+   "file": "exposed-migration-jdbc/src/test/kotlin/org/jetbrains/exposed/v1/migration/jdbc/GenerateScriptTests.kt",
+   "kind": "FP",
+   "n": 1,
+   "sample": "exports GenerateScriptTests"
+  },
+  {
+   "file": "exposed-migration-jdbc/src/test/kotlin/org/jetbrains/exposed/v1/migration/jdbc/DatabaseMigrationTests.kt",
+   "kind": "FP",
+   "n": 1,
+   "sample": "exports DatabaseMigrationTests"
+  },
+  {
+   "file": "exposed-migration-jdbc/src/test/kotlin/org/jetbrains/exposed/v1/migration/jdbc/IndexConstraintsTests.kt",
+   "kind": "FP",
+   "n": 1,
+   "sample": "exports IndexConstraintsTests"
+  },
+  {
+   "file": "exposed-migration-jdbc/src/test/kotlin/org/jetbrains/exposed/v1/migration/jdbc/MigrationTestsData.kt",
+   "kind": "FP",
+   "n": 1,
+   "sample": "exports MigrationTestsData"
+  },
+  {
+   "file": "exposed-migration-jdbc/src/test/kotlin/org/jetbrains/exposed/v1/migration/jdbc/SequenceAutoIncrementTests.kt",
+   "kind": "FP",
+   "n": 1,
+   "sample": "exports SequenceAutoIncrementTests"
+  },
+  {
+   "file": "exposed-migration-r2dbc/src/main/kotlin/org/jetbrains/exposed/v1/migration/r2dbc/MigrationUtils.kt",
+   "kind": "FP",
+   "n": 1,
+   "sample": "exports MigrationUtils"
+  },
+  {
+   "file": "exposed-migration-r2dbc/src/test/kotlin/org/jetbrains/exposed/v1/migration/r2dbc/ColumnCommentMigrationTests.kt",
+   "kind": "FP",
+   "n": 1,
+   "sample": "exports ColumnCommentMigrationTests"
+  },
+  {
+   "file": "exposed-migration-r2dbc/src/test/kotlin/org/jetbrains/exposed/v1/migration/r2dbc/DatabaseMigrationTests.kt",
+   "kind": "FP",
+   "n": 1,
+   "sample": "exports DatabaseMigrationTests"
+  },
+  {
+   "file": "exposed-migration-r2dbc/src/test/kotlin/org/jetbrains/exposed/v1/migration/r2dbc/IndexConstraintsTests.kt",
+   "kind": "FP",
+   "n": 1,
+   "sample": "exports IndexConstraintsTests"
+  },
+  {
+   "file": "exposed-migration-r2dbc/src/test/kotlin/org/jetbrains/exposed/v1/migration/r2dbc/GenerateScriptTests.kt",
+   "kind": "FP",
+   "n": 1,
+   "sample": "exports GenerateScriptTests"
+  },
+  {
+   "file": "exposed-migration-r2dbc/src/test/kotlin/org/jetbrains/exposed/v1/migration/r2dbc/MigrationTestsData.kt",
+   "kind": "FP",
+   "n": 1,
+   "sample": "exports MigrationTestsData"
+  },
+  {
+   "file": "exposed-migration-r2dbc/src/test/kotlin/org/jetbrains/exposed/v1/migration/r2dbc/SequenceAutoIncrementTests.kt",
+   "kind": "FP",
+   "n": 1,
+   "sample": "exports SequenceAutoIncrementTests"
+  },
+  {
+   "file": "exposed-money/src/test/kotlin/org/jetbrains/exposed/v1/money/MoneyDefaultsTest.kt",
+   "kind": "FP",
+   "n": 1,
+   "sample": "exports MoneyDefaultsTest"
+  },
+  {
+   "file": "exposed-plugin-core/src/main/kotlin/org/jetbrains/exposed/v1/plugin/core/migration/MigrationConfig.kt",
+   "kind": "FP",
+   "n": 1,
+   "sample": "exports MigrationConfig"
+  },
+  {
+   "file": "exposed-plugin-core/src/main/kotlin/org/jetbrains/exposed/v1/plugin/core/migration/MigrationGenerator.kt",
+   "kind": "FP",
+   "n": 1,
+   "sample": "exports MigrationGenerator"
+  },
+  {
+   "file": "exposed-plugin-core/src/main/kotlin/org/jetbrains/exposed/v1/plugin/core/migration/MigrationLogger.kt",
+   "kind": "FP",
+   "n": 1,
+   "sample": "exports MigrationLogger"
+  },
+  {
+   "file": "exposed-plugin-core/src/main/kotlin/org/jetbrains/exposed/v1/plugin/core/migration/VersionFormat.kt",
+   "kind": "FP",
+   "n": 1,
+   "sample": "exports VersionFormat"
+  },
+  {
+   "file": "exposed-plugin-core/src/test/kotlin/org/jetbrains/exposed/v1/plugin/core/migration/migrations/FileVersionGeneratorTest.kt",
+   "kind": "FP",
+   "n": 1,
+   "sample": "exports FileVersionGeneratorTest"
+  },
+  {
+   "file": "exposed-plugin-core/src/test/kotlin/org/jetbrains/exposed/v1/plugin/core/migration/migrations/StatementToFileDescriptionGeneratorTest.kt",
+   "kind": "FP",
+   "n": 1,
+   "sample": "exports StatementToFileDescriptionGeneratorTest"
+  },
+  {
+   "file": "exposed-r2dbc-tests/src/main/kotlin/org/jetbrains/exposed/v1/r2dbc/tests/LogDbInTestName.kt",
+   "kind": "FP",
+   "n": 1,
+   "sample": "exports LogDbInTestName"
+  },
+  {
+   "file": "exposed-r2dbc-tests/src/main/kotlin/org/jetbrains/exposed/v1/r2dbc/tests/TestDB.kt",
+   "kind": "FP",
+   "n": 1,
+   "sample": "exports TestDB"
+  },
+  {
+   "file": "exposed-r2dbc-tests/src/test/kotlin/org/jetbrains/exposed/v1/r2dbc/sql/tests/crypt/EncryptedColumnTests.kt",
+   "kind": "FP",
+   "n": 1,
+   "sample": "exports EncryptedColumnTests"
+  },
+  {
+   "file": "exposed-r2dbc-tests/src/test/kotlin/org/jetbrains/exposed/v1/r2dbc/sql/tests/crypt/HashedColumnTests.kt",
+   "kind": "FP",
+   "n": 1,
+   "sample": "exports HashedColumnTests"
+  },
+  {
+   "file": "exposed-r2dbc-tests/src/test/kotlin/org/jetbrains/exposed/v1/r2dbc/sql/tests/h2/ConnectionPoolTests.kt",
+   "kind": "FP",
+   "n": 1,
+   "sample": "exports ConnectionPoolTests"
+  },
+  {
+   "file": "exposed-r2dbc-tests/src/test/kotlin/org/jetbrains/exposed/v1/r2dbc/sql/tests/h2/H2Tests.kt",
+   "kind": "FP",
+   "n": 1,
+   "sample": "exports H2Tests"
+  },
+  {
+   "file": "exposed-r2dbc-tests/src/test/kotlin/org/jetbrains/exposed/v1/r2dbc/sql/tests/h2/MultiDatabaseTest.kt",
+   "kind": "FP",
+   "n": 1,
+   "sample": "exports MultiDatabaseTest"
+  },
+  {
+   "file": "exposed-r2dbc-tests/src/test/kotlin/org/jetbrains/exposed/v1/r2dbc/sql/tests/javatime/DateTimeLiteralTest.kt",
+   "kind": "FP",
+   "n": 1,
+   "sample": "exports DateTimeLiteralTest"
+  },
+  {
+   "file": "exposed-r2dbc-tests/src/test/kotlin/org/jetbrains/exposed/v1/r2dbc/sql/tests/javatime/DefaultsTest.kt",
+   "kind": "FP",
+   "n": 1,
+   "sample": "exports DefaultsTest"
+  },
+  {
+   "file": "exposed-r2dbc-tests/src/test/kotlin/org/jetbrains/exposed/v1/r2dbc/sql/tests/javatime/sqlserver/SQLServerDefaultsTest.kt",
+   "kind": "FP",
+   "n": 1,
+   "sample": "exports SQLServerDefaultsTest"
+  },
+  {
+   "file": "exposed-r2dbc-tests/src/test/kotlin/org/jetbrains/exposed/v1/r2dbc/sql/tests/jodatime/JodaDateTimeLiteralTest.kt",
+   "kind": "FP",
+   "n": 1,
+   "sample": "exports JodaDateTimeLiteralTest"
+  },
+  {
+   "file": "exposed-r2dbc-tests/src/test/kotlin/org/jetbrains/exposed/v1/r2dbc/sql/tests/jodatime/JodaTimeDefaultsTest.kt",
+   "kind": "FP",
+   "n": 1,
+   "sample": "exports JodaTimeDefaultsTest"
+  },
+  {
+   "file": "exposed-r2dbc-tests/src/test/kotlin/org/jetbrains/exposed/v1/r2dbc/sql/tests/json/JsonBColumnTests.kt",
+   "kind": "FP",
+   "n": 1,
+   "sample": "exports JsonBColumnTests"
+  },
+  {
+   "file": "exposed-r2dbc-tests/src/test/kotlin/org/jetbrains/exposed/v1/r2dbc/sql/tests/json/JsonColumnTests.kt",
+   "kind": "FP",
+   "n": 1,
+   "sample": "exports JsonColumnTests"
+  },
+  {
+   "file": "exposed-r2dbc-tests/src/test/kotlin/org/jetbrains/exposed/v1/r2dbc/sql/tests/kotlindatetime/DateTimeLiteralTest.kt",
+   "kind": "FP",
+   "n": 1,
+   "sample": "exports DateTimeLiteralTest"
+  },
+  {
+   "file": "exposed-r2dbc-tests/src/test/kotlin/org/jetbrains/exposed/v1/r2dbc/sql/tests/kotlindatetime/DefaultsTest.kt",
+   "kind": "FP",
+   "n": 1,
+   "sample": "exports DefaultsTest"
+  },
+  {
+   "file": "exposed-r2dbc-tests/src/test/kotlin/org/jetbrains/exposed/v1/r2dbc/sql/tests/kotlindatetime/sqlserver/SQLServerDefaultsTest.kt",
+   "kind": "FP",
+   "n": 1,
+   "sample": "exports SQLServerDefaultsTest"
+  },
+  {
+   "file": "exposed-r2dbc-tests/src/test/kotlin/org/jetbrains/exposed/v1/r2dbc/sql/tests/mysql/MysqlTests.kt",
+   "kind": "FP",
+   "n": 1,
+   "sample": "exports MysqlTests"
+  },
+  {
+   "file": "exposed-r2dbc-tests/src/test/kotlin/org/jetbrains/exposed/v1/r2dbc/sql/tests/oracle/OracleTests.kt",
+   "kind": "FP",
+   "n": 1,
+   "sample": "exports OracleTests"
+  },
+  {
+   "file": "exposed-r2dbc-tests/src/test/kotlin/org/jetbrains/exposed/v1/r2dbc/sql/tests/postgresql/ConnectionPoolTests.kt",
+   "kind": "FP",
+   "n": 1,
+   "sample": "exports ConnectionPoolTests"
+  },
+  {
+   "file": "exposed-r2dbc-tests/src/test/kotlin/org/jetbrains/exposed/v1/r2dbc/sql/tests/postgresql/PostgresqlTests.kt",
+   "kind": "FP",
+   "n": 1,
+   "sample": "exports PostgresqlTests"
+  },
+  {
+   "file": "exposed-r2dbc-tests/src/test/kotlin/org/jetbrains/exposed/v1/r2dbc/sql/tests/shared/ConnectionExceptions.kt",
+   "kind": "FP",
+   "n": 1,
+   "sample": "exports ConnectionExceptions"
+  },
+  {
+   "file": "exposed-r2dbc-tests/src/test/kotlin/org/jetbrains/exposed/v1/r2dbc/sql/tests/shared/AliasesTests.kt",
+   "kind": "FP",
+   "n": 1,
+   "sample": "exports AliasesTests"
+  },
+  {
+   "file": "exposed-r2dbc-tests/src/test/kotlin/org/jetbrains/exposed/v1/r2dbc/sql/tests/shared/ConnectionTests.kt",
+   "kind": "FP",
+   "n": 1,
+   "sample": "exports ConnectionTests"
+  },
+  {
+   "file": "exposed-r2dbc-tests/src/test/kotlin/org/jetbrains/exposed/v1/r2dbc/sql/tests/shared/ConnectionTimeoutTest.kt",
+   "kind": "FP",
+   "n": 1,
+   "sample": "exports ConnectionTimeoutTest"
+  },
+  {
+   "file": "exposed-r2dbc-tests/src/test/kotlin/org/jetbrains/exposed/v1/r2dbc/sql/tests/shared/CoroutineTests.kt",
+   "kind": "FP",
+   "n": 1,
+   "sample": "exports CoroutineTests"
+  },
+  {
+   "file": "exposed-r2dbc-tests/src/test/kotlin/org/jetbrains/exposed/v1/r2dbc/sql/tests/shared/DDLTests.kt",
+   "kind": "FP",
+   "n": 1,
+   "sample": "exports DDLTests"
+  },
+  {
+   "file": "exposed-r2dbc-tests/src/test/kotlin/org/jetbrains/exposed/v1/r2dbc/sql/tests/shared/CustomTransactionManagerTest.kt",
+   "kind": "FP",
+   "n": 1,
+   "sample": "exports CustomTransactionManagerTest"
+  },
+  {
+   "file": "exposed-r2dbc-tests/src/test/kotlin/org/jetbrains/exposed/v1/r2dbc/sql/tests/shared/NestedTransactionsTest.kt",
+   "kind": "FP",
+   "n": 1,
+   "sample": "exports NestedTransactionsTest"
+  },
+  {
+   "file": "exposed-r2dbc-tests/src/test/kotlin/org/jetbrains/exposed/v1/r2dbc/sql/tests/shared/ParameterizationTests.kt",
+   "kind": "FP",
+   "n": 1,
+   "sample": "exports ParameterizationTests"
+  },
+  {
+   "file": "exposed-r2dbc-tests/src/test/kotlin/org/jetbrains/exposed/v1/r2dbc/sql/tests/shared/QueryTimeoutTest.kt",
+   "kind": "FP",
+   "n": 1,
+   "sample": "exports QueryTimeoutTest"
+  },
+  {
+   "file": "exposed-r2dbc-tests/src/test/kotlin/org/jetbrains/exposed/v1/r2dbc/sql/tests/shared/ReadOnlyTests.kt",
+   "kind": "FP",
+   "n": 1,
+   "sample": "exports ReadOnlyTests"
+  },
+  {
+   "file": "exposed-r2dbc-tests/src/test/kotlin/org/jetbrains/exposed/v1/r2dbc/sql/tests/shared/RollbackTransactionTest.kt",
+   "kind": "FP",
+   "n": 1,
+   "sample": "exports RollbackTransactionTest"
+  },
+  {
+   "file": "exposed-r2dbc-tests/src/test/kotlin/org/jetbrains/exposed/v1/r2dbc/sql/tests/shared/StatementInterceptorTests.kt",
+   "kind": "FP",
+   "n": 1,
+   "sample": "exports StatementInterceptorTests"
+  },
+  {
+   "file": "exposed-r2dbc-tests/src/test/kotlin/org/jetbrains/exposed/v1/r2dbc/sql/tests/shared/SchemaTests.kt",
+   "kind": "FP",
+   "n": 1,
+   "sample": "exports SchemaTests"
+  },
+  {
+   "file": "exposed-r2dbc-tests/src/test/kotlin/org/jetbrains/exposed/v1/r2dbc/sql/tests/shared/TransactionCoroutineContextTests.kt",
+   "kind": "FP",
+   "n": 1,
+   "sample": "exports TransactionCoroutineContextTests"
+  },
+  {
+   "file": "exposed-r2dbc-tests/src/test/kotlin/org/jetbrains/exposed/v1/r2dbc/sql/tests/shared/TransactionIsolationTest.kt",
+   "kind": "FP",
+   "n": 1,
+   "sample": "exports TransactionIsolationTest"
+  },
+  {
+   "file": "exposed-r2dbc-tests/src/test/kotlin/org/jetbrains/exposed/v1/r2dbc/sql/tests/shared/TransactionStackCorruptionTest.kt",
+   "kind": "FP",
+   "n": 1,
+   "sample": "exports TransactionStackCorruptionTest"
+  },
+  {
+   "file": "exposed-r2dbc-tests/src/test/kotlin/org/jetbrains/exposed/v1/r2dbc/sql/tests/shared/TransactionExecTests.kt",
+   "kind": "FP",
+   "n": 1,
+   "sample": "exports TransactionExecTests"
+  },
+  {
+   "file": "exposed-r2dbc-tests/src/test/kotlin/org/jetbrains/exposed/v1/r2dbc/sql/tests/shared/TypeMapperPerformanceContractTests.kt",
+   "kind": "FP",
+   "n": 1,
+   "sample": "exports TypeMapperPerformanceContractTests"
+  },
+  {
+   "file": "exposed-r2dbc-tests/src/test/kotlin/org/jetbrains/exposed/v1/r2dbc/sql/tests/shared/ddl/ColumnCommentTests.kt",
+   "kind": "FP",
+   "n": 1,
+   "sample": "exports ColumnCommentTests"
+  },
+  {
+   "file": "exposed-r2dbc-tests/src/test/kotlin/org/jetbrains/exposed/v1/r2dbc/sql/tests/shared/ddl/ColumnDefinitionTests.kt",
+   "kind": "FP",
+   "n": 1,
+   "sample": "exports ColumnDefinitionTests"
+  },
+  {
+   "file": "exposed-r2dbc-tests/src/test/kotlin/org/jetbrains/exposed/v1/r2dbc/sql/tests/shared/UserCreatedTransactionsTests.kt",
+   "kind": "FP",
+   "n": 1,
+   "sample": "exports UserCreatedTransactionsTests"
+  },
+  {
+   "file": "exposed-r2dbc-tests/src/test/kotlin/org/jetbrains/exposed/v1/r2dbc/sql/tests/shared/ddl/CreateDatabaseTest.kt",
+   "kind": "FP",
+   "n": 1,
+   "sample": "exports CreateDatabaseTest"
+  },
+  {
+   "file": "exposed-r2dbc-tests/src/test/kotlin/org/jetbrains/exposed/v1/r2dbc/sql/tests/shared/ddl/CreateTableTests.kt",
+   "kind": "FP",
+   "n": 1,
+   "sample": "exports CreateTableTests"
+  },
+  {
+   "file": "exposed-r2dbc-tests/src/test/kotlin/org/jetbrains/exposed/v1/r2dbc/sql/tests/shared/ddl/CreateMissingTablesAndColumnsTests.kt",
+   "kind": "FP",
+   "n": 1,
+   "sample": "exports CreateMissingTablesAndColumnsTests"
+  },
+  {
+   "file": "exposed-r2dbc-tests/src/test/kotlin/org/jetbrains/exposed/v1/r2dbc/sql/tests/shared/ddl/CreateIndexTests.kt",
+   "kind": "FP",
+   "n": 1,
+   "sample": "exports CreateIndexTests"
+  },
+  {
+   "file": "exposed-r2dbc-tests/src/test/kotlin/org/jetbrains/exposed/v1/r2dbc/sql/tests/shared/ddl/EnumerationTests.kt",
+   "kind": "FP",
+   "n": 1,
+   "sample": "exports EnumerationTests"
+  },
+  {
+   "file": "exposed-r2dbc-tests/src/test/kotlin/org/jetbrains/exposed/v1/r2dbc/sql/tests/shared/ddl/ReplaceColumnTests.kt",
+   "kind": "FP",
+   "n": 1,
+   "sample": "exports ReplaceColumnTests"
+  },
+  {
+   "file": "exposed-r2dbc-tests/src/test/kotlin/org/jetbrains/exposed/v1/r2dbc/sql/tests/shared/ddl/SequencesTests.kt",
+   "kind": "FP",
+   "n": 1,
+   "sample": "exports SequencesTests"
+  },
+  {
+   "file": "exposed-r2dbc-tests/src/test/kotlin/org/jetbrains/exposed/v1/r2dbc/sql/tests/shared/ddl/WhereConditionsTests.kt",
+   "kind": "FP",
+   "n": 1,
+   "sample": "exports WhereConditionsTests"
+  },
+  {
+   "file": "exposed-r2dbc-tests/src/test/kotlin/org/jetbrains/exposed/v1/r2dbc/sql/tests/shared/dml/ArithmeticTests.kt",
+   "kind": "FP",
+   "n": 1,
+   "sample": "exports ArithmeticTests"
+  },
+  {
+   "file": "exposed-r2dbc-tests/src/test/kotlin/org/jetbrains/exposed/v1/r2dbc/sql/tests/shared/dml/AdjustQueryTests.kt",
+   "kind": "FP",
+   "n": 1,
+   "sample": "exports AdjustQueryTests"
+  },
+  {
+   "file": "exposed-r2dbc-tests/src/test/kotlin/org/jetbrains/exposed/v1/r2dbc/sql/tests/shared/dml/ColumnCaseSensitivityTests.kt",
+   "kind": "FP",
+   "n": 1,
+   "sample": "exports ColumnCaseSensitivityTests"
+  },
+  {
+   "file": "exposed-r2dbc-tests/src/test/kotlin/org/jetbrains/exposed/v1/r2dbc/sql/tests/shared/dml/ColumnWithTransformTest.kt",
+   "kind": "FP",
+   "n": 1,
+   "sample": "exports ColumnWithTransformTest"
+  },
+  {
+   "file": "exposed-r2dbc-tests/src/test/kotlin/org/jetbrains/exposed/v1/r2dbc/sql/tests/shared/dml/ConditionsTests.kt",
+   "kind": "FP",
+   "n": 1,
+   "sample": "exports ConditionsTests"
+  },
+  {
+   "file": "exposed-r2dbc-tests/src/test/kotlin/org/jetbrains/exposed/v1/r2dbc/sql/tests/shared/dml/CountTests.kt",
+   "kind": "FP",
+   "n": 1,
+   "sample": "exports CountTests"
+  },
+  {
+   "file": "exposed-r2dbc-tests/src/test/kotlin/org/jetbrains/exposed/v1/r2dbc/sql/tests/shared/dml/DeleteTests.kt",
+   "kind": "FP",
+   "n": 1,
+   "sample": "exports DeleteTests"
+  },
+  {
+   "file": "exposed-r2dbc-tests/src/test/kotlin/org/jetbrains/exposed/v1/r2dbc/sql/tests/shared/dml/DistinctOnTests.kt",
+   "kind": "FP",
+   "n": 1,
+   "sample": "exports DistinctOnTests"
+  },
+  {
+   "file": "exposed-r2dbc-tests/src/test/kotlin/org/jetbrains/exposed/v1/r2dbc/sql/tests/shared/dml/DualTableTest.kt",
+   "kind": "FP",
+   "n": 1,
+   "sample": "exports DualTableTest"
+  },
+  {
+   "file": "exposed-r2dbc-tests/src/test/kotlin/org/jetbrains/exposed/v1/r2dbc/sql/tests/shared/dml/ExistsTests.kt",
+   "kind": "FP",
+   "n": 1,
+   "sample": "exports ExistsTests"
+  },
+  {
+   "file": "exposed-r2dbc-tests/src/test/kotlin/org/jetbrains/exposed/v1/r2dbc/sql/tests/shared/dml/FetchBatchedResultsTests.kt",
+   "kind": "FP",
+   "n": 1,
+   "sample": "exports FetchBatchedResultsTests"
+  },
+  {
+   "file": "exposed-r2dbc-tests/src/test/kotlin/org/jetbrains/exposed/v1/r2dbc/sql/tests/shared/dml/ExplainTests.kt",
+   "kind": "FP",
+   "n": 1,
+   "sample": "exports ExplainTests"
+  },
+  {
+   "file": "exposed-r2dbc-tests/src/test/kotlin/org/jetbrains/exposed/v1/r2dbc/sql/tests/shared/dml/GroupByTests.kt",
+   "kind": "FP",
+   "n": 1,
+   "sample": "exports GroupByTests"
+  },
+  {
+   "file": "exposed-r2dbc-tests/src/test/kotlin/org/jetbrains/exposed/v1/r2dbc/sql/tests/shared/dml/InsertSelectTests.kt",
+   "kind": "FP",
+   "n": 1,
+   "sample": "exports InsertSelectTests"
+  },
+  {
+   "file": "exposed-r2dbc-tests/src/test/kotlin/org/jetbrains/exposed/v1/r2dbc/sql/tests/shared/dml/JoinTests.kt",
+   "kind": "FP",
+   "n": 1,
+   "sample": "exports JoinTests"
+  },
+  {
+   "file": "exposed-r2dbc-tests/src/test/kotlin/org/jetbrains/exposed/v1/r2dbc/sql/tests/shared/dml/InsertTests.kt",
+   "kind": "FP",
+   "n": 1,
+   "sample": "exports InsertTests"
+  },
+  {
+   "file": "exposed-r2dbc-tests/src/test/kotlin/org/jetbrains/exposed/v1/r2dbc/sql/tests/shared/dml/LateralJoinTests.kt",
+   "kind": "FP",
+   "n": 1,
+   "sample": "exports LateralJoinTests"
+  },
+  {
+   "file": "exposed-r2dbc-tests/src/test/kotlin/org/jetbrains/exposed/v1/r2dbc/sql/tests/shared/dml/LikeTests.kt",
+   "kind": "FP",
+   "n": 1,
+   "sample": "exports LikeTests"
+  },
+  {
+   "file": "exposed-r2dbc-tests/src/test/kotlin/org/jetbrains/exposed/v1/r2dbc/sql/tests/shared/dml/MergeSelectTest.kt",
+   "kind": "FP",
+   "n": 1,
+   "sample": "exports MergeSelectTest"
+  },
+  {
+   "file": "exposed-r2dbc-tests/src/test/kotlin/org/jetbrains/exposed/v1/r2dbc/sql/tests/shared/dml/MergeTableTest.kt",
+   "kind": "FP",
+   "n": 1,
+   "sample": "exports MergeTableTest"
+  },
+  {
+   "file": "exposed-r2dbc-tests/src/test/kotlin/org/jetbrains/exposed/v1/r2dbc/sql/tests/shared/dml/OrderByTests.kt",
+   "kind": "FP",
+   "n": 1,
+   "sample": "exports OrderByTests"
+  },
+  {
+   "file": "exposed-r2dbc-tests/src/test/kotlin/org/jetbrains/exposed/v1/r2dbc/sql/tests/shared/dml/ReplaceTests.kt",
+   "kind": "FP",
+   "n": 1,
+   "sample": "exports ReplaceTests"
+  },
+  {
+   "file": "exposed-r2dbc-tests/src/test/kotlin/org/jetbrains/exposed/v1/r2dbc/sql/tests/shared/dml/ReturningTests.kt",
+   "kind": "FP",
+   "n": 1,
+   "sample": "exports ReturningTests"
+  },
+  {
+   "file": "exposed-r2dbc-tests/src/test/kotlin/org/jetbrains/exposed/v1/r2dbc/sql/tests/shared/dml/SelectTests.kt",
+   "kind": "FP",
+   "n": 1,
+   "sample": "exports SelectTests"
+  },
+  {
+   "file": "exposed-r2dbc-tests/src/test/kotlin/org/jetbrains/exposed/v1/r2dbc/sql/tests/shared/dml/UnionTests.kt",
+   "kind": "FP",
+   "n": 1,
+   "sample": "exports UnionTests"
+  },
+  {
+   "file": "exposed-r2dbc-tests/src/test/kotlin/org/jetbrains/exposed/v1/r2dbc/sql/tests/shared/dml/UpdateTests.kt",
+   "kind": "FP",
+   "n": 1,
+   "sample": "exports UpdateTests"
+  },
+  {
+   "file": "exposed-r2dbc-tests/src/test/kotlin/org/jetbrains/exposed/v1/r2dbc/sql/tests/shared/dml/UpsertTests.kt",
+   "kind": "FP",
+   "n": 1,
+   "sample": "exports UpsertTests"
+  },
+  {
+   "file": "exposed-r2dbc-tests/src/test/kotlin/org/jetbrains/exposed/v1/r2dbc/sql/tests/shared/entities/EntityTests.kt",
+   "kind": "FP",
+   "n": 1,
+   "sample": "exports EntityTestsData"
+  },
+  {
+   "file": "exposed-r2dbc-tests/src/test/kotlin/org/jetbrains/exposed/v1/r2dbc/sql/tests/shared/functions/FunctionsTests.kt",
+   "kind": "FP",
+   "n": 1,
+   "sample": "exports FunctionsTests"
+  },
+  {
+   "file": "exposed-r2dbc-tests/src/test/kotlin/org/jetbrains/exposed/v1/r2dbc/sql/tests/shared/functions/FunctionsTestBase.kt",
+   "kind": "FP",
+   "n": 1,
+   "sample": "exports FunctionsTestBase"
+  },
+  {
+   "file": "exposed-r2dbc-tests/src/test/kotlin/org/jetbrains/exposed/v1/r2dbc/sql/tests/shared/functions/MathFunctionTests.kt",
+   "kind": "FP",
+   "n": 1,
+   "sample": "exports MathFunctionTests"
+  },
+  {
+   "file": "exposed-r2dbc-tests/src/test/kotlin/org/jetbrains/exposed/v1/r2dbc/sql/tests/shared/functions/StatisticsFunctionTests.kt",
+   "kind": "FP",
+   "n": 1,
+   "sample": "exports StatisticsFunctionTests"
+  },
+  {
+   "file": "exposed-r2dbc-tests/src/test/kotlin/org/jetbrains/exposed/v1/r2dbc/sql/tests/shared/functions/TrigonometricalFunctionTests.kt",
+   "kind": "FP",
+   "n": 1,
+   "sample": "exports TrigonometricalFunctionTests"
+  },
+  {
+   "file": "exposed-r2dbc-tests/src/test/kotlin/org/jetbrains/exposed/v1/r2dbc/sql/tests/shared/functions/WindowFunctionsTests.kt",
+   "kind": "FP",
+   "n": 1,
+   "sample": "exports WindowFunctionsTests"
+  },
+  {
+   "file": "exposed-r2dbc-tests/src/test/kotlin/org/jetbrains/exposed/v1/r2dbc/sql/tests/shared/types/ArrayColumnTypeTests.kt",
+   "kind": "FP",
+   "n": 1,
+   "sample": "exports ArrayColumnTypeTests"
+  },
+  {
+   "file": "exposed-r2dbc-tests/src/test/kotlin/org/jetbrains/exposed/v1/r2dbc/sql/tests/shared/types/BlobColumnTypeTests.kt",
+   "kind": "FP",
+   "n": 1,
+   "sample": "exports BlobColumnTypeTests"
+  },
+  {
+   "file": "exposed-r2dbc-tests/src/test/kotlin/org/jetbrains/exposed/v1/r2dbc/sql/tests/shared/types/CharColumnType.kt",
+   "kind": "FP",
+   "n": 1,
+   "sample": "exports CharColumnType"
+  },
+  {
+   "file": "exposed-r2dbc-tests/src/test/kotlin/org/jetbrains/exposed/v1/r2dbc/sql/tests/shared/types/BooleanColumnTypeTests.kt",
+   "kind": "FP",
+   "n": 1,
+   "sample": "exports BooleanColumnTypeTests"
+  },
+  {
+   "file": "exposed-r2dbc-tests/src/test/kotlin/org/jetbrains/exposed/v1/r2dbc/sql/tests/shared/types/DoubleColumnTypeTests.kt",
+   "kind": "FP",
+   "n": 1,
+   "sample": "exports DoubleColumnTypeTests"
+  },
+  {
+   "file": "exposed-r2dbc-tests/src/test/kotlin/org/jetbrains/exposed/v1/r2dbc/sql/tests/shared/types/JavaUUIDColumnTypeTests.kt",
+   "kind": "FP",
+   "n": 1,
+   "sample": "exports JavaUUIDColumnTypeTests"
+  },
+  {
+   "file": "exposed-r2dbc-tests/src/test/kotlin/org/jetbrains/exposed/v1/r2dbc/sql/tests/shared/types/UnsignedColumnTypeTests.kt",
+   "kind": "FP",
+   "n": 1,
+   "sample": "exports UnsignedColumnTypeTests"
+  },
+  {
+   "file": "exposed-r2dbc-tests/src/test/kotlin/org/jetbrains/exposed/v1/r2dbc/sql/tests/shared/types/NumericColumnTypesTests.kt",
+   "kind": "FP",
+   "n": 1,
+   "sample": "exports NumericColumnTypesTests"
+  },
+  {
+   "file": "exposed-r2dbc-tests/src/test/kotlin/org/jetbrains/exposed/v1/r2dbc/sql/tests/shared/types/UuidColumnTypeTests.kt",
+   "kind": "FP",
+   "n": 1,
+   "sample": "exports UuidColumnTypeTests"
+  },
+  {
+   "file": "exposed-r2dbc-tests/src/test/kotlin/org/jetbrains/exposed/v1/r2dbc/sql/tests/shared/types/VectorColumnTypeTests.kt",
+   "kind": "FP",
+   "n": 1,
+   "sample": "exports VectorColumnTypeTests"
+  },
+  {
+   "file": "exposed-r2dbc/src/main/kotlin/org/jetbrains/exposed/v1/r2dbc/ExposedR2dbcException.kt",
+   "kind": "FP",
+   "n": 1,
+   "sample": "exports ExposedR2dbcException"
+  },
+  {
+   "file": "exposed-r2dbc/src/main/kotlin/org/jetbrains/exposed/v1/r2dbc/SchemaUtils.kt",
+   "kind": "FP",
+   "n": 1,
+   "sample": "exports SchemaUtils"
+  },
+  {
+   "file": "exposed-r2dbc/src/main/kotlin/org/jetbrains/exposed/v1/r2dbc/mappers/ArrayTypeMapper.kt",
+   "kind": "FP",
+   "n": 1,
+   "sample": "exports ArrayTypeMapper"
+  },
+  {
+   "file": "exposed-r2dbc/src/main/kotlin/org/jetbrains/exposed/v1/r2dbc/mappers/BinaryTypeMapper.kt",
+   "kind": "FP",
+   "n": 1,
+   "sample": "exports BinaryTypeMapper"
+  },
+  {
+   "file": "exposed-r2dbc/src/main/kotlin/org/jetbrains/exposed/v1/r2dbc/mappers/DateTimeMySqlTypeMapper.kt",
+   "kind": "FP",
+   "n": 1,
+   "sample": "exports DateTimeMySqlTypeMapper"
+  },
+  {
+   "file": "exposed-r2dbc/src/main/kotlin/org/jetbrains/exposed/v1/r2dbc/mappers/DateTimeNullTypeMapper.kt",
+   "kind": "FP",
+   "n": 1,
+   "sample": "exports DateTimeNullTypeMapper"
+  },
+  {
+   "file": "exposed-r2dbc/src/main/kotlin/org/jetbrains/exposed/v1/r2dbc/mappers/DateTimeOracleTypeMapper.kt",
+   "kind": "FP",
+   "n": 1,
+   "sample": "exports DateTimeOracleTypeMapper"
+  },
+  {
+   "file": "exposed-r2dbc/src/main/kotlin/org/jetbrains/exposed/v1/r2dbc/mappers/DateTimeTypeMapper.kt",
+   "kind": "FP",
+   "n": 1,
+   "sample": "exports DateTimeTypeMapper"
+  },
+  {
+   "file": "exposed-r2dbc/src/main/kotlin/org/jetbrains/exposed/v1/r2dbc/mappers/DefaultTypeMapper.kt",
+   "kind": "FP",
+   "n": 1,
+   "sample": "exports DefaultTypeMapper"
+  },
+  {
+   "file": "exposed-r2dbc/src/main/kotlin/org/jetbrains/exposed/v1/r2dbc/mappers/ExposedColumnTypeMapper.kt",
+   "kind": "FP",
+   "n": 1,
+   "sample": "exports ExposedColumnTypeMapper"
+  },
+  {
+   "file": "exposed-r2dbc/src/main/kotlin/org/jetbrains/exposed/v1/r2dbc/mappers/PostgresSpecificTypeMapper.kt",
+   "kind": "FP",
+   "n": 1,
+   "sample": "exports PostgresSpecificTypeMapper"
+  },
+  {
+   "file": "exposed-r2dbc/src/main/kotlin/org/jetbrains/exposed/v1/r2dbc/mappers/PrimitiveTypeMapper.kt",
+   "kind": "FP",
+   "n": 1,
+   "sample": "exports PrimitiveTypeMapper"
+  },
+  {
+   "file": "exposed-r2dbc/src/main/kotlin/org/jetbrains/exposed/v1/r2dbc/mappers/TypeMapper.kt",
+   "kind": "FP",
+   "n": 1,
+   "sample": "exports TypeMapper"
+  },
+  {
+   "file": "exposed-r2dbc/src/main/kotlin/org/jetbrains/exposed/v1/r2dbc/mappers/ValueTypeMapper.kt",
+   "kind": "FP",
+   "n": 1,
+   "sample": "exports ValueTypeMapper"
+  },
+  {
+   "file": "exposed-r2dbc/src/main/kotlin/org/jetbrains/exposed/v1/r2dbc/mappers/VectorTypeMapper.kt",
+   "kind": "FP",
+   "n": 1,
+   "sample": "exports VectorTypeMapper"
+  },
+  {
+   "file": "exposed-r2dbc/src/main/kotlin/org/jetbrains/exposed/v1/r2dbc/statements/BatchUpdateSuspendExecutable.kt",
+   "kind": "FP",
+   "n": 1,
+   "sample": "exports BatchUpdateSuspendExecutable"
+  },
+  {
+   "file": "exposed-r2dbc/src/main/kotlin/org/jetbrains/exposed/v1/r2dbc/statements/BatchUpsertSuspendExecutable.kt",
+   "kind": "FP",
+   "n": 1,
+   "sample": "exports BatchUpsertSuspendExecutable"
+  },
+  {
+   "file": "exposed-r2dbc/src/main/kotlin/org/jetbrains/exposed/v1/r2dbc/statements/DeleteSuspendExecutable.kt",
+   "kind": "FP",
+   "n": 1,
+   "sample": "exports DeleteSuspendExecutable"
+  },
+  {
+   "file": "exposed-r2dbc/src/main/kotlin/org/jetbrains/exposed/v1/r2dbc/statements/InsertSelectSuspendExecutable.kt",
+   "kind": "FP",
+   "n": 1,
+   "sample": "exports InsertSelectSuspendExecutable"
+  },
+  {
+   "file": "exposed-r2dbc/src/main/kotlin/org/jetbrains/exposed/v1/r2dbc/statements/InsertSuspendExecutable.kt",
+   "kind": "FP",
+   "n": 1,
+   "sample": "exports InsertSuspendExecutable"
+  },
+  {
+   "file": "exposed-r2dbc/src/main/kotlin/org/jetbrains/exposed/v1/r2dbc/statements/MergeSuspendExecutable.kt",
+   "kind": "FP",
+   "n": 1,
+   "sample": "exports MergeSuspendExecutable"
+  },
+  {
+   "file": "exposed-r2dbc/src/main/kotlin/org/jetbrains/exposed/v1/r2dbc/statements/R2dbcConnectionImpl.kt",
+   "kind": "FP",
+   "n": 1,
+   "sample": "exports R2dbcConnectionImpl"
+  },
+  {
+   "file": "exposed-r2dbc/src/main/kotlin/org/jetbrains/exposed/v1/r2dbc/statements/R2dbcPreparedStatementImpl.kt",
+   "kind": "FP",
+   "n": 1,
+   "sample": "exports R2dbcPreparedStatementImpl"
+  },
+  {
+   "file": "exposed-r2dbc/src/main/kotlin/org/jetbrains/exposed/v1/r2dbc/statements/ReturningSuspendExecutable.kt",
+   "kind": "FP",
+   "n": 1,
+   "sample": "exports ReturningSuspendExecutable"
+  },
+  {
+   "file": "exposed-r2dbc/src/main/kotlin/org/jetbrains/exposed/v1/r2dbc/statements/UpdateSuspendExecutable.kt",
+   "kind": "FP",
+   "n": 1,
+   "sample": "exports UpdateSuspendExecutable"
+  },
+  {
+   "file": "exposed-r2dbc/src/main/kotlin/org/jetbrains/exposed/v1/r2dbc/statements/UpsertSuspendExecutable.kt",
+   "kind": "FP",
+   "n": 1,
+   "sample": "exports UpsertSuspendExecutable"
+  },
+  {
+   "file": "exposed-r2dbc/src/main/kotlin/org/jetbrains/exposed/v1/r2dbc/statements/api/R2dbcDatabaseMetadataImpl.kt",
+   "kind": "FP",
+   "n": 1,
+   "sample": "exports R2dbcDatabaseMetadataImpl"
+  },
+  {
+   "file": "exposed-r2dbc/src/main/kotlin/org/jetbrains/exposed/v1/r2dbc/statements/api/R2dbcExposedConnection.kt",
+   "kind": "FP",
+   "n": 1,
+   "sample": "exports R2dbcExposedConnection"
+  },
+  {
+   "file": "exposed-r2dbc/src/main/kotlin/org/jetbrains/exposed/v1/r2dbc/statements/api/R2dbcExposedDatabaseMetadata.kt",
+   "kind": "FP",
+   "n": 1,
+   "sample": "exports R2dbcExposedDatabaseMetadata"
+  },
+  {
+   "file": "exposed-r2dbc/src/main/kotlin/org/jetbrains/exposed/v1/r2dbc/statements/api/R2dbcLocalMetadataImpl.kt",
+   "kind": "FP",
+   "n": 1,
+   "sample": "exports R2dbcLocalMetadataImpl"
+  },
+  {
+   "file": "exposed-r2dbc/src/main/kotlin/org/jetbrains/exposed/v1/r2dbc/statements/api/R2dbcPreparedStatementApi.kt",
+   "kind": "FP",
+   "n": 1,
+   "sample": "exports R2dbcPreparedStatementApi"
+  },
+  {
+   "file": "exposed-r2dbc/src/main/kotlin/org/jetbrains/exposed/v1/r2dbc/statements/api/R2dbcSavepoint.kt",
+   "kind": "FP",
+   "n": 1,
+   "sample": "exports R2dbcSavepoint"
+  },
+  {
+   "file": "exposed-r2dbc/src/main/kotlin/org/jetbrains/exposed/v1/r2dbc/transactions/TransactionManager.kt",
+   "kind": "FP",
+   "n": 1,
+   "sample": "exports TransactionManager"
+  },
+  {
+   "file": "exposed-r2dbc/src/main/kotlin/org/jetbrains/exposed/v1/r2dbc/vendors/H2DialectMetadata.kt",
+   "kind": "FP",
+   "n": 1,
+   "sample": "exports H2DialectMetadata"
+  },
+  {
+   "file": "exposed-r2dbc/src/main/kotlin/org/jetbrains/exposed/v1/r2dbc/vendors/MariaDBDialectMetadata.kt",
+   "kind": "FP",
+   "n": 1,
+   "sample": "exports MariaDBDialectMetadata"
+  },
+  {
+   "file": "exposed-r2dbc/src/main/kotlin/org/jetbrains/exposed/v1/r2dbc/vendors/MysqlDialectMetadata.kt",
+   "kind": "FP",
+   "n": 1,
+   "sample": "exports MysqlDialectMetadata"
+  },
+  {
+   "file": "exposed-r2dbc/src/main/kotlin/org/jetbrains/exposed/v1/r2dbc/vendors/OracleDialectMetadata.kt",
+   "kind": "FP",
+   "n": 1,
+   "sample": "exports OracleDialectMetadata"
+  },
+  {
+   "file": "exposed-r2dbc/src/main/kotlin/org/jetbrains/exposed/v1/r2dbc/vendors/PostgreSQLDialectMetadata.kt",
+   "kind": "FP",
+   "n": 1,
+   "sample": "exports PostgreSQLDialectMetadata"
+  },
+  {
+   "file": "exposed-r2dbc/src/main/kotlin/org/jetbrains/exposed/v1/r2dbc/vendors/SQLServerDialectMetadata.kt",
+   "kind": "FP",
+   "n": 1,
+   "sample": "exports SQLServerDialectMetadata"
+  },
+  {
+   "file": "exposed-spring-boot-starter/src/main/kotlin/org/jetbrains/exposed/v1/spring/boot/ExposedAotContribution.kt",
+   "kind": "FP",
+   "n": 1,
+   "sample": "exports ExposedAotContribution"
+  },
+  {
+   "file": "exposed-spring-boot-starter/src/test/kotlin/org/jetbrains/exposed/v1/spring/boot/DatabaseInitializerTest.kt",
+   "kind": "FP",
+   "n": 1,
+   "sample": "exports DatabaseInitializerTest"
+  },
+  {
+   "file": "exposed-spring-boot-starter/src/main/kotlin/org/jetbrains/exposed/v1/spring/boot/autoconfigure/ExposedAutoConfiguration.kt",
+   "kind": "FP",
+   "n": 1,
+   "sample": "exports ExposedAutoConfiguration"
+  },
+  {
+   "file": "exposed-spring-boot-starter/src/test/kotlin/org/jetbrains/exposed/v1/spring/boot/Application.kt",
+   "kind": "FP",
+   "n": 1,
+   "sample": "exports Application"
+  },
+  {
+   "file": "exposed-spring-boot-starter/src/test/kotlin/org/jetbrains/exposed/v1/spring/boot/jdbc_template/BookService.kt",
+   "kind": "FP",
+   "n": 1,
+   "sample": "exports BookService"
+  }
+ ],
+ "oracle_scope": "second walker over the SAME pinned grammar: a shared grammar bug is invisible to BOTH paths, so this closes the emission-rule class, not the parse-coverage class"
+}
