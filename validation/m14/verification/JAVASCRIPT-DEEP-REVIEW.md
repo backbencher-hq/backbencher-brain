@@ -198,3 +198,25 @@ files)**, far too rare to matter in this corpus.
 - `javascript/wall-reason-codes-1018` — one row per reason, so the vocabulary cannot silently vanish.
 
 Suite: **103 pass / 0 fail** (from 101).
+
+---
+
+## Whole-population re-measurement after rounds 1–2
+
+`bun run script/m14/incoming-gate.ts --json javascript js,mjs,cjs,jsx 0` with
+`BB_CORPUS_ROOT=/tmp/corpus-noelixir` (92 repos, 12,368 files, **0 parse failures**; the two Elixir
+repos are excluded because the shared manifest reader currently crashes — F5).
+
+| reading | before | after | delta |
+| --- | --- | --- | --- |
+| edges | 1,651,433 | 1,645,455 | −5,978 (population −26 files) |
+| **resolved** | 219,099 | **229,503** | **+10,404** |
+| ambiguousByDecl | 100,533 | 104,913 | +4,380 |
+| **unresolved** | 484,076 | **467,667** | **−16,409** |
+| externalVerified | 103,871 | 102,609 | −1,262 |
+| bindingVerified | 743,854 | 740,763 | −3,091 |
+| **contains** | 27,788 | **31,042** | **+3,254, still 100% resolved** |
+
+The ambiguity rise is the expected price of publishing 3,254 more member declarations into a key space
+that is still name-based; the resolved and unresolved movements are the gain. Every number above is one
+run of one command.
