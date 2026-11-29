@@ -37,6 +37,18 @@
  * ---------------------------------------------------------------------------
  */
 import type { Node } from "web-tree-sitter"
+// THE LANGUAGE FACT IS SHARED, THE DERIVATION IS NOT.
+//
+// Both sides must agree on WHICH NAMES BELONG TO THE LANGUAGE rather than being a project symbol. A
+// builtin list that drifts makes every entry's presence or absence a MISSING or an UNEXPLAINED row, and
+// this lane already shares one such fact deliberately (`isRubyStaticSuperclassName`, exported from the
+// analyzer "so the oracle shares it instead of keeping a drifting copy"). MEASURED when this was two
+// lists: the analyzer held 173 names and the truth 152, with 32 names on one side only — the
+// pseudo-variables and `define_method` suppressed by the truth alone, the Core class names held by the
+// analyzer alone. ZERO disagreements survived that only because the sampled slices did not contain the
+// difference, which is luck rather than parity. What stays INDEPENDENT is the DERIVATION: how a row's
+// source, target and spelling are decided.
+import { RUBY_BUILTINS as ANALYZER_BUILTINS } from "../../src/ast/real-ruby-analyzer"
 
 /**
  * The label set this oracle can emit, exported so the repository-wide
@@ -102,7 +114,18 @@ export interface RubyTruthEdge {
  * Names that are part of the language rather than a call to a user symbol.
  * Kept as an explicit set, character-split, no regex.
  */
-export const RUBY_BUILTINS = new Set(
+export const RUBY_BUILTINS = new Set<string>([
+  ...ANALYZER_BUILTINS,
+  // THE ORACLE-ONLY SUPPRESSIONS: names the ANALYZER handles with a separate predicate rather than
+  // through its list — `__dir__`/`__FILE__`/`__method__` and friends by the `__…__` rule, `private`/
+  // `public`/`protected` by `isRubyVisibilityDirectiveName`, and `new`/`allocate` by the constructor
+  // rule. They belong here because the truth asks ONE question — "is this a call to a user symbol" —
+  // and for these the answer is no.
+  "__dir__", "__FILE__", "__LINE__", "__ENCODING__", "__method__", "__callee__", "__id__",
+  "at_exit", "private", "public", "protected", "define_method", "new", "allocate",
+])
+/** The analyzer's own list, when a caller needs the language fact WITHOUT the oracle-only additions. */
+export const RUBY_BUILTINS_SPELLED = new Set(
   [
     "puts", "print", "p", "pp", "p$", "print_flush", "putc",
     "raise", "fail", "exit", "exit!", "abort", "warn",

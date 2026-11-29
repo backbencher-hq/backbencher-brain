@@ -9,9 +9,9 @@
 
 CAUGHT  ruby/drop-implements-edge  (0 -> 4 failures; new failures: ruby/file-scope-owner-pins, ruby/mixes-in-modules, ruby/mixin-discriminator, ruby/payload-and-complexity)
 CAUGHT  ruby/respell-mixin-keyword  (0 -> 4 failures; new failures: ruby/file-scope-owner-pins, ruby/mixes-in-modules, ruby/mixin-discriminator, ruby/payload-and-complexity)
-[INFO] [19:23:22] [ast-engine] tree-sitter core initialized {"wasmFile":"/tmp/bb-ts-core.wasm"}
-[INFO] [19:23:22] [ast-engine] language grammar allocated {"language":"ruby"}
-[INFO] [19:23:22] [ast-engine] language parser loaded {"language":"ruby","wasmPath":"/tmp/bb-wasm_tree-sitter-ruby_tree-sitter-ruby.wasm_839139_6t5i9xgx7"}
+[INFO] [20:28:20] [ast-engine] tree-sitter core initialized {"wasmFile":"/tmp/bb-ts-core.wasm"}
+[INFO] [20:28:20] [ast-engine] language grammar allocated {"language":"ruby"}
+[INFO] [20:28:20] [ast-engine] language parser loaded {"language":"ruby","wasmPath":"/tmp/bb-wasm_tree-sitter-ruby_tree-sitter-ruby.wasm_890522_86w3v2bdg"}
 CAUGHT  ruby/mixes-in-accept-explicit-receiver  (0 -> 3 failures; new failures: ruby/callsite-lines-825, ruby/file-scope-owner-pins, ruby/mixin-discriminator)
 CAUGHT  ruby/mixes-in-accept-instance-self  (0 -> 3 failures; new failures: ruby/callsite-lines-825, ruby/file-scope-owner-pins, ruby/mixin-discriminator)
 CAUGHT  ruby/mixes-in-accept-ownerless-factory  (0 -> 2 failures; new failures: ruby/file-scope-owner-pins, ruby/mixin-discriminator)

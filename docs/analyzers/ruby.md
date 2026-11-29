@@ -349,6 +349,16 @@ disagreements across four labels, and they resolved into one spelling defect and
 statement this lane can make: two independent derivations (a frame-based walk and an AST-driven rule
 set), one population, nothing left on either side.
 
+**One list, two derivations (RUBY-D27).** The analyzer and the oracle each carried their own list of
+names that belong to the LANGUAGE rather than to a project symbol, and they had drifted: 173 names
+against 152, with 32 present on only one side. Zero disagreements survived that only because the sampled
+slices never contained the difference — luck, not parity. The truth now imports the analyzer's exported
+list and adds only the names it suppresses that the analyzer handles through a separate predicate
+(`__dir__` and the other pseudo-variables, the visibility directives, `new`/`allocate`), each with that
+predicate named in the comment. **A language FACT may be shared; a DERIVATION may not** — how a row's
+source, target and spelling are decided stays two independent implementations, which is what makes the
+agreement mean anything. Precedent: `isRubyStaticSuperclassName` was exported for the same reason.
+
 **What the two instruments are for, so neither is mistaken for the other.** The DIFFERENTIAL samples,
 so it survives corpora too large to verify and keeps a permanent regression baseline; the VERIFY run
 covers every file of ONE repository, so it can catch a rare shape (six of the nine disagreements were

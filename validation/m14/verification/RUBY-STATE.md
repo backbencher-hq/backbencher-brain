@@ -51,9 +51,9 @@ number that FELL (15,171 → 14,094) and that is the store's owner-channel withd
 | gate | command | result |
 | --- | --- | --- |
 | fixtures | `bun run script/m14/run-fixtures.ts --lang ruby` | **26 / 26 pass** (13 new this session) |
-| mutants | `bun run script/m14/mutate-analyzer.ts --lang ruby` | **59 / 59 caught**, 0 survivors |
+| mutants | `bun run script/m14/mutate-analyzer.ts --lang ruby` | **59 / 59 caught**, 0 survivors (the two wave-6 additions are INJECTIONS: the fixes they pin are absences, so the only way to prove the fixtures' forbid rows can fail is to add the row they forbid) |
 | M12 whole-corpus oracle | `bun run script/m14/ruby-oracle-verify.ts` | rack's **95 files AGREE in both directions** on all ten labels (2,005 calls · 1,126 contains · 155 exports · 29 extends · 341 imports · 254 instantiates · 15 mixes_in · 114 overrides · 341 references · 177 uses) |
-| claim + identity census | `npx tsx validation/m14/fixtures/ruby/claim-census.mts` | **PASS** — 12 claim classes re-derived, **31 decoys silent**, **1,043 corpus file claims** re-checked on disk |
+| claim + identity census | `npx tsx validation/m14/fixtures/ruby/claim-census.mts` | **PASS** — 12 claim classes re-derived, **31 decoys silent**, **1,043 corpus file claims** re-checked on disk; six of its checks exist ONLY here (C15/C16 require trees the fixture runner cannot describe) |
 | M12 oracle arm | `bun run script/m14/differential.ts --lang ruby` | rake/rack **100% truth coverage · MISSING 0**, **0% / 0%** unexplained — the sampled draw is clean on both slices |
 | label coverage | `bun run script/m14/verify-label-coverage.ts` | **PASS** — `overrides` is compared, not excused |
 | doc truth | `bun run script/m14/verify-doc-truth-emissions.ts` | **PASS** — 0 false negatives/positives, 0 undocumented |
