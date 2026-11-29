@@ -19,3 +19,10 @@ if tot["extFAIL"]>0: print(f"!! THE FALSIFIER FIRED: {tot['extFAIL']} refuted cl
 print(f"projects {len(rows)}  admitted files {files} of {admitted_total}")
 print(json.dumps({k:v for k,v in tot.items()}, indent=0))
 print(f"resolved {100*tot['resolved']/tot['edges']:.1f}%  extOK {tot['extOK']}  extFAIL {tot['extFAIL']}  ext? {tot['extQ']}")
+# THE PASTE-READY BLOCK: the exact text the artifact quotes, so prose and instrument cannot drift.
+print("--- paste into FSHARP-GATE-ARM-<date>.md ---")
+print(f"projects {len(rows)}  admitted files {files} of {admitted_total}")
+print(f"edges {tot['edges']}  resolved {tot['resolved']}  collRes {tot['collRes']}  amb(decl) {tot['amb']}  amb(kind) {tot['ambKind']}")
+print(f"unresolved {tot['unres']}  extOK {tot['extOK']}  ext? {tot['extQ']}  extFAIL {tot['extFAIL']}  bindOK {tot['bindOK']}  bind? {tot['bindQ']}  bindFAIL {tot['bindFAIL']}")
+print(f"causeOK {tot['causeOK']}  causeFAIL {tot['causeFAIL']}")
+print(f"resolved {100*tot['resolved']/tot['edges']:.1f}%  extOK {tot['extOK']}  extFAIL {tot['extFAIL']}  ext? {tot['extQ']}")
