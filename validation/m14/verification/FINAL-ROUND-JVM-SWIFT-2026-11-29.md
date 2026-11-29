@@ -693,3 +693,57 @@ largest corpus in the lane.
 **This is the second lane-correction of the round** (swift's owner channel was the first), and both were
 worth more than the instruction they overrode. The pattern to keep: a Lead condition stated on one corpus
 is not a condition — the invariant has to be tested where the mechanism is most dangerous.
+
+---
+
+## 14. GROOVY'S `decorates` LEVER — the largest single recovery of the round, and it is a CITED VOCABULARY
+
+`decorates` was the lane's second-largest residual: 17,915 edges, 770 resolved. The census split it
+**21.8% declared / 78.2% declared-nowhere** (Override 6,010 · CompileStatic 1,996 · Unroll 572 …), and
+the lane emitted **zero** claim keys of any kind while java emits them on the same JVM family.
+
+MEASURED over the whole admitted population (17 contiguous 500-file chunks, 8,102 files, merged):
+
+```
+decorates  edges 17,915  resolved 827  unresolved 3,099  extOK 13,904  extFAIL 0
+unresolved+amb  17,145  ->  3,184        (-13,961)
+TOTAL      edges 528,318  resolved 138,465  residual 298,275
+```
+
+### 14.1 Why this one is safe, when a namespace claim usually is not
+
+Three properties, each of which a reader should check before trusting the number:
+
+1. **The list is the census's COMPLEMENT, not a guess.** Every name in it was measured as declared by
+   no file in the population; the 21.8% that IS declared is deliberately absent, so the list cannot
+   even look like it claims project code.
+2. **It is emitted `strict-absent`** (`incoming-rule.ts:715`): honoured ONLY where the run declares
+   nothing for the target. A project that vendors its own `@Override` still resolves to its own
+   declaration and the claim falls through. Without that marker the list would be an excuse rather than
+   a citation.
+3. **`extFAIL` is 0** — the pre-registered falsifier. A claim that REFUTES rows would be worse than the
+   gap it fills.
+
+And three names are excluded on purpose: `package`, `class`, `name` are error-recovery artefacts lexed
+as annotation names, and certifying them would launder a parse defect into `extOK`. This is the line
+between a citation and a fabrication.
+
+Contrast with §13: the `scala` platform root was REFUSED because the corpus declares inside that
+namespace. Here the corpus provably declares outside it. **Same mechanism, opposite answer, and the
+difference is the measurement, not the taste.**
+
+### 14.2 The mutant that matters
+
+Three mutants, all caught (76/76 total): claim dropped · claim list blind · artifact certified. The
+middle one is the hiding risk — **a name the corpus DOES declare added to the list** — pinned so the
+list cannot silently grow into project code. Any future lane adding a name to this vocabulary has to
+get past that mutant.
+
+### 14.3 D1b closed, and the closure is now regenerable
+
+The merge produced the artifact the committed instrument was derived from and that had **never existed
+in HEAD**: `validation/m14/measurements/groovy-arm-closure-2026-10-22.json`, 8,102 files across 8
+repos, coverage OK, closure "ADDS UP EXACTLY" per type, **27 wall classes**. That is why the D1 ruling
+drifted unobserved — nobody could re-run the instrument — and it is now re-derivable from committed
+chunks. The 27 classes are the first honest wall table this lane has had, because the gate's marker
+table never printed the type column its header promised (fixed in `643a9c71b`).
