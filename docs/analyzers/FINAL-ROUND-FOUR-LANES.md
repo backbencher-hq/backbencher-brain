@@ -1099,3 +1099,37 @@ Also noted: the gate is FLEET-wide and currently reports 13 `UNDOCUMENTED` rows 
 (clojure among them). That is outside this round's four lanes and is recorded rather than taken — the
 round's mandate is four analyzers, and expanding it now would be the "all the work" trap the owner's
 scope excludes.
+
+### R34 — D-2 fixed (`4f8268cf5`), and the ROOT CAUSE is a grammar gap, not a reading bug
+
+Confirmed by the lane by reading the analyzer, then re-confirmed by the lead **by execution**:
+
+The pinned grammar has **no production** for `#mod:rec{}`. It splits into `record_name "#mod"` +
+`ERROR ":rec"`, so reading the `record_name`'s atom named **the module** as the instantiated type. The
+read path had it too (`R#other:item.id` → `uses -> other`). Both are fixed through one resolver read by
+both paths.
+
+```
+-record(item, {id, name}).
+local()       -> #item{id = 1}.          instantiates -> item        <- local control HOLDS
+remote()      -> #other:item{id = 1}.    instantiates -> other:item  <- was -> other (the MODULE)
+remote_read(#other:item{id = X}) -> X.   (read path, same resolver)
+```
+
+**Spelling `<module>:<record>`, arity-free — and the difference from Q2/Q-B is deliberate and stated:**
+a record is a *named tuple* with no arity to carry, so the qualifier is the whole story. The lane chose to
+make that difference **visible in the fixtures rather than smoothed over**, which is the right call: an
+inconsistency you can see is a ruling, an inconsistency you cannot is a bug waiting to be found.
+
+**The fixture is a CONTROL SET, not an expectation list** — a local `#item{}` proving it did not simply
+rename everything, two remote sites, and two forbid rows asserting the module is never named on either
+path. Without the local control this could have passed by accident, which is exactly the failure mode the
+round has caught five times.
+
+Gates: `tsc` clean · fixtures **31/31** (30 + D-2) · mutants **54/54, no survivor**.
+
+**Q2's arm is still outstanding and the lane's handling of it is correct:** two runs died mid-flight
+producing three log lines, it **deleted the partial file rather than committing something that would read
+as a measurement**, and it is moving to a detached background job writing to its own file so a death costs
+time rather than the run. That is the same discipline as deleting a zero-population row — a partial arm is
+not an arm.
