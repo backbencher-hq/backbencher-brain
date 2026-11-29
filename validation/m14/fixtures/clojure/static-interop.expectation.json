@@ -1,11 +1,11 @@
 {
   "issue": "CLJ-D32",
-  "note": "STATIC interop is a MEMBER ACCESS, not a call to a function named `Class/.member`. It used to fall through to the generic-call branch and produce `f -[calls]-> String/.toUpperCase` — an edge whose target is not a symbol in the file, is not an export, and is in no `contains`: a dangling relationship, the one thing the \"all extracted, resolved and emitted\" contract exists to prevent. Invisible to F5 by construction, because the `calls` truth derives calls, the analyzer emitted a call, and the two agreed perfectly on an edge that pointed at nothing. TWO edges, because the static form carries one fact the instance form does not: WHICH CLASS — `(.method obj)` gets it from the receiver. THREE spellings exist and the fixture is what found the second one missing (`java.io.File./getName` was still emitting a dangling `calls -> java.io.File./getName`, a dot BEFORE the slash). The third, `String/toUpperCase`, is deliberately left as a CALL: it is identical in shape to `str/join` and `clojure.string/trim`, so promoting it would fabricate a member access for every namespace-qualified call in the corpus. The instance form keeps its single edge, which is exactly what makes the static form's second edge meaningful, and `Class.` with a trailing dot stays a constructor `instantiates`. CLJ-D70/D71 (2026-11-29) UPDATE: the class end is now the CLASS'S OWN IDENTITY — `java.lang.String` / `java.lang.Integer` for the `java.lang` closed list, `java.io.File` where the source wrote the package — instead of the written leaf; and the third spelling `String/toUpperCase` (no dot at all) is no longer left as a call: the file's own ALIAS TABLE decides, so an upper-case prefix that is not a registered alias is a class and the edge is `uses` (measured: 350 dangling `calls -> Upper/member` edges on the 3-repo arm).",
+  "note": "STATIC interop is a MEMBER ACCESS, not a call to a function named `Class/.member`. It used to fall through to the generic-call branch and produce `f -[calls]-> String/.toUpperCase` \u2014 an edge whose target is not a symbol in the file, is not an export, and is in no `contains`: a dangling relationship, the one thing the \"all extracted, resolved and emitted\" contract exists to prevent. Invisible to F5 by construction, because the `calls` truth derives calls, the analyzer emitted a call, and the two agreed perfectly on an edge that pointed at nothing. TWO edges, because the static form carries one fact the instance form does not: WHICH CLASS \u2014 `(.method obj)` gets it from the receiver. THREE spellings exist and the fixture is what found the second one missing (`java.io.File./getName` was still emitting a dangling `calls -> java.io.File./getName`, a dot BEFORE the slash). The third, `String/toUpperCase`, is deliberately left as a CALL: it is identical in shape to `str/join` and `clojure.string/trim`, so promoting it would fabricate a member access for every namespace-qualified call in the corpus. The instance form keeps its single edge, which is exactly what makes the static form's second edge meaningful, and `Class.` with a trailing dot stays a constructor `instantiates`. CLJ-D70/D71 (2026-11-29) UPDATE: the class end is now the CLASS'S OWN IDENTITY \u2014 `java.lang.String` / `java.lang.Integer` for the `java.lang` closed list, `java.io.File` where the source wrote the package \u2014 instead of the written leaf; and the third spelling `String/toUpperCase` (no dot at all) is no longer left as a call: the file's own ALIAS TABLE decides, so an upper-case prefix that is not a registered alias is a class and the edge is `uses` (measured: 350 dangling `calls -> Upper/member` edges on the 3-repo arm). CLJ-D86 (2026-11-29) UPDATE: the MEMBER row now carries the class the source wrote (`java.lang.String/toUpperCase`, `java.lang.Integer/parseInt`, `java.io.File/getName`) instead of the bare member name, which the project's name model bound to whatever declaration shared it (measured: 415 uses rows bound to a FUNCTION, 261 to a foreign declaration, 244 to a collision). Both halves are pinned: the class-qualified target IS expected, and the bare member from a static site is FORBIDDEN. The INSTANCE form keeps its bare member (`instance-call -> toUpperCase`): its receiver's type is not written anywhere, so there is no class to qualify it with \u2014 that is the wall, not a spelling choice.",
   "expectRelationships": [
     {
       "type": "uses",
       "from": "static-call",
-      "target": "toUpperCase",
+      "target": "java.lang.String/toUpperCase",
       "line_number": 18
     },
     {
@@ -17,7 +17,7 @@
     {
       "type": "uses",
       "from": "static-with-args",
-      "target": "parseInt",
+      "target": "java.lang.Integer/parseInt",
       "line_number": 21
     },
     {
@@ -29,7 +29,7 @@
     {
       "type": "uses",
       "from": "static-qualified",
-      "target": "getName",
+      "target": "java.io.File/getName",
       "line_number": 25
     },
     {
@@ -74,6 +74,16 @@
       "type": "uses",
       "from": "instance-call",
       "target": "s"
+    },
+    {
+      "type": "uses",
+      "from": "static-call",
+      "target": "toUpperCase"
+    },
+    {
+      "type": "uses",
+      "from": "static-qualified",
+      "target": "getName"
     }
   ]
 }
