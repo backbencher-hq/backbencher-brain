@@ -2,28 +2,84 @@
   "schemaVersion": 1,
   "milestone": "M12",
   "purpose": "ast_driven_regex_census_across_wired_analyzers",
-  "generatedAt": "2026-11-18T18:47:15.977Z",
+  "generatedAt": "2026-11-29T01:24:35.928Z",
   "describes": "HEAD blobs (git show HEAD:src/ast/...)",
   "parser": "tree-sitter-typescript (project WASM pipeline)",
   "methodology": "parse analyzer source with tree-sitter; walk for regex literal nodes and RegExp constructors; record location, operation, receiver category, and preliminary classification",
-  "totalRegexUsages": 8,
+  "totalRegexUsages": 21,
   "analyzersScanned": 50,
   "byClassification": {
-    "needs_review": 6,
+    "needs_review": 19,
     "normalization": 2
   },
   "byReceiverCategory": {
-    "identifier": 6,
+    "other": 3,
+    "identifier": 16,
     "node_text": 2
   },
   "perFile": [
     {
       "file": "real-ruby-analyzer.ts",
-      "count": 3,
+      "count": 17,
       "usages": [
         {
           "file": "real-ruby-analyzer.ts",
-          "line": 1401,
+          "line": 495,
+          "column": 37,
+          "source": "/\\r?\\n/",
+          "operation": "split",
+          "receiver": "text",
+          "receiverCategory": "identifier",
+          "classification": "needs_review",
+          "justification": ""
+        },
+        {
+          "file": "real-ruby-analyzer.ts",
+          "line": 496,
+          "column": 19,
+          "source": "/^\\s*gem\\s*[( ]\\s*['\"]([^'\"]+)['\"]/",
+          "operation": "test",
+          "receiver": "line",
+          "receiverCategory": "identifier",
+          "classification": "needs_review",
+          "justification": ""
+        },
+        {
+          "file": "real-ruby-analyzer.ts",
+          "line": 503,
+          "column": 37,
+          "source": "/add_(?:runtime_|development_)?dependency\\s*\\(?\\s*['\"]([^'\"]+)['\"]/g",
+          "operation": "other",
+          "receiver": "text",
+          "receiverCategory": "identifier",
+          "classification": "needs_review",
+          "justification": ""
+        },
+        {
+          "file": "real-ruby-analyzer.ts",
+          "line": 856,
+          "column": 117,
+          "source": "/^::/",
+          "operation": "replace",
+          "receiver": "rawName",
+          "receiverCategory": "identifier",
+          "classification": "needs_review",
+          "justification": ""
+        },
+        {
+          "file": "real-ruby-analyzer.ts",
+          "line": 1029,
+          "column": 118,
+          "source": "/^::/",
+          "operation": "replace",
+          "receiver": "rawName",
+          "receiverCategory": "identifier",
+          "classification": "needs_review",
+          "justification": ""
+        },
+        {
+          "file": "real-ruby-analyzer.ts",
+          "line": 2106,
           "column": 27,
           "source": "/^::/",
           "operation": "replace",
@@ -34,7 +90,7 @@
         },
         {
           "file": "real-ruby-analyzer.ts",
-          "line": 1412,
+          "line": 2117,
           "column": 45,
           "source": "/^::/",
           "operation": "replace",
@@ -45,7 +101,62 @@
         },
         {
           "file": "real-ruby-analyzer.ts",
-          "line": 3256,
+          "line": 3608,
+          "column": 37,
+          "source": "/^::/",
+          "operation": "replace",
+          "receiver": "writtenReceiverType",
+          "receiverCategory": "identifier",
+          "classification": "needs_review",
+          "justification": ""
+        },
+        {
+          "file": "real-ruby-analyzer.ts",
+          "line": 3680,
+          "column": 63,
+          "source": "/\\\\/g",
+          "operation": "replace",
+          "receiver": "String(this.claimFilePath ?? \"\")",
+          "receiverCategory": "other",
+          "classification": "needs_review",
+          "justification": ""
+        },
+        {
+          "file": "real-ruby-analyzer.ts",
+          "line": 3699,
+          "column": 42,
+          "source": "/^::/",
+          "operation": "replace",
+          "receiver": "writtenReceiver",
+          "receiverCategory": "identifier",
+          "classification": "needs_review",
+          "justification": ""
+        },
+        {
+          "file": "real-ruby-analyzer.ts",
+          "line": 3840,
+          "column": 34,
+          "source": "/\\/$/",
+          "operation": "replace",
+          "receiver": "written",
+          "receiverCategory": "identifier",
+          "classification": "needs_review",
+          "justification": ""
+        },
+        {
+          "file": "real-ruby-analyzer.ts",
+          "line": 3895,
+          "column": 81,
+          "source": "/\\\\/g",
+          "operation": "replace",
+          "receiver": "path.relative(projectRoot, path.dirname(filePath))",
+          "receiverCategory": "other",
+          "classification": "needs_review",
+          "justification": ""
+        },
+        {
+          "file": "real-ruby-analyzer.ts",
+          "line": 4392,
           "column": 61,
           "source": "/^::/",
           "operation": "replace",
@@ -53,31 +164,47 @@
           "receiverCategory": "identifier",
           "classification": "needs_review",
           "justification": ""
-        }
-      ]
-    },
-    {
-      "file": "real-php-analyzer.ts",
-      "count": 2,
-      "usages": [
+        },
         {
-          "file": "real-php-analyzer.ts",
-          "line": 3110,
-          "column": 67,
-          "source": "/^\\\\/",
+          "file": "real-ruby-analyzer.ts",
+          "line": 4586,
+          "column": 31,
+          "source": "/\\.rb$/",
           "operation": "replace",
-          "receiver": "fqn",
+          "receiver": "name",
           "receiverCategory": "identifier",
           "classification": "needs_review",
           "justification": ""
         },
         {
-          "file": "real-php-analyzer.ts",
-          "line": 3139,
-          "column": 81,
-          "source": "/^\\\\/",
+          "file": "real-ruby-analyzer.ts",
+          "line": 4607,
+          "column": 24,
+          "source": "/^::/",
           "operation": "replace",
-          "receiver": "fqn",
+          "receiver": "out",
+          "receiverCategory": "identifier",
+          "classification": "needs_review",
+          "justification": ""
+        },
+        {
+          "file": "real-ruby-analyzer.ts",
+          "line": 4623,
+          "column": 31,
+          "source": "/^::/",
+          "operation": "replace",
+          "receiver": "leaf",
+          "receiverCategory": "identifier",
+          "classification": "needs_review",
+          "justification": ""
+        },
+        {
+          "file": "real-ruby-analyzer.ts",
+          "line": 4736,
+          "column": 34,
+          "source": "/^::/",
+          "operation": "replace",
+          "receiver": "written",
           "receiverCategory": "identifier",
           "classification": "needs_review",
           "justification": ""
@@ -108,6 +235,23 @@
           "receiver": "this.findReturnType(node)?.text",
           "receiverCategory": "node_text",
           "classification": "normalization",
+          "justification": ""
+        }
+      ]
+    },
+    {
+      "file": "real-cpp-analyzer.ts",
+      "count": 1,
+      "usages": [
+        {
+          "file": "real-cpp-analyzer.ts",
+          "line": 3419,
+          "column": 57,
+          "source": "/<.*$/",
+          "operation": "replace",
+          "receiver": "parts[parts.length - 2]",
+          "receiverCategory": "other",
+          "classification": "needs_review",
           "justification": ""
         }
       ]
