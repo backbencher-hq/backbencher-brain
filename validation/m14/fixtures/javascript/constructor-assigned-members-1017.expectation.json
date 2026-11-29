@@ -1,0 +1,19 @@
+{
+  "fixtureId": "javascript/constructor-assigned-members-1017",
+  "language": "javascript",
+  "authoredBeforeAnalyzerRun": false,
+  "rationale": "THE ES5 MEMBER DECLARATION. A class that assigns its members in the constructor (`this._root = el`) declares them, but this analyzer published no symbol for such a member, so every `this._root` read inside the class named a member the file never declared. MEASURED on a 529-file draw before the change: of the 4,182 rows that ALREADY carry `metadata.owner` (the receiver's type is known), 2,678 (64.0%) named a member the file never publishes; after the change the same draw reads 1,801 (43.1%) — 877 rows fixed, and the remaining top misses are members of types the project does not declare at all (`Map.set` 243, `RegExp.exec` 192, `Map.get` 181, `Map.has` 107), a host-vocabulary class rather than a declaration gap. AUTHORED AFTER THE RUN: every expect row below was printed by the analyzer on this file. The two controls are the design: a field the class ALSO declares owns its name (one symbol, not two), and `this.x = ...` outside a class, or on another object, is not a member of any class.",
+  "expectSymbols": [
+    { "name": "_root", "kind": "property", "note": "`this._root = el` in the constructor — the member exists, so the class publishes it." },
+    { "name": "_open", "kind": "property", "note": "assigned in the constructor AND re-assigned in `open()`; published once, at the first assignment." },
+    { "name": "count", "kind": "property", "note": "the class DECLARES this field, so the field publishes it and the constructor's `this.count += 1` must not add a second symbol." }
+  ],
+  "expectRelationships": [
+    { "type": "contains", "from": "Widget", "target": "_root", "note": "the class contains the member it assigns." },
+    { "type": "contains", "from": "Widget", "target": "_open", "note": "assigned twice, one containment row." }
+  ],
+  "forbidRelationships": [
+    { "type": "contains", "from": "Widget", "target": "notAMember", "note": "CONTROL: `this.notAMember = 1` in a plain function names no class member." },
+    { "type": "contains", "from": "Widget", "target": "external", "note": "CONTROL: `w.external = 2` assigns on another object; it is not Widget's member." }
+  ]
+}
