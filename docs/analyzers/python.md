@@ -1811,6 +1811,27 @@ forbids argument-as-row / leaf-only target / def-line / duplicate rows) and
 `python/decorators-nested-local-emits-nothing` (a bare `{type: decorates}` forbid wildcard — ANY row on a
 local def fails, including re-attribution).
 
+### A PEP 695 alias names a type in its VALUE (PY-D45, 2026-11-27)
+
+`type Vec = list[Payload]` publishes the symbol `Vec` (kind `type`) and, before this rule, **no
+relationship at all** — 15 aliases across 4 corpus files, and the classes they name read as unused
+because the alias value was the only place naming them.
+
+The trap is the statement's shape: it carries **two `type` children**, the alias NAME first and the
+VALUE second, and the annotation reader returns the first. Reading it here would publish a class
+referencing its own alias — the same fabrication the class-header rule (PY-D36) exists to stop — so the
+value is read as the LAST `type` child and the name is never walked as a reference.
+
+Deduplication is the annotation rule (one row per source and type name), so an alias whose type is
+already published for that source adds no second row: `type Vec = list[Payload]` then `type Plain =
+Payload` yields `Payload` once. The probe pins that too, because a missing row and a deduped row look
+identical from the outside.
+
+Verified: flat fixtures 78/78; a differential over the four corpus files that carry aliases reads
+**0 missing / 0 unexplained** on all eleven labels (references 187 agreed), and the 78-file corpus stays
+0/0. Pinned by `type-alias-value-references.mts` — **6 checks**, proved fail-able: disabling the branch
+fails 5, and reading the FIRST `type` child instead of the last fails 5 including the no-self-edge check.
+
 ### Two CALL positions name a type: `cast` and `TypeVar(bound=)` (PY-D44, 2026-11-27)
 
 An annotation is not the only place python writes a type. `cast(Foo, x)` and

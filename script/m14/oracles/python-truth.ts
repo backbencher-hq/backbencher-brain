@@ -1282,6 +1282,16 @@ export function derivePythonTruth(rootNode: any, moduleName?: string): TruthEdge
         emitRefs(resolveSource(n), [typeClauseOf(n)], "declared_type")
       } else if (n.type === "function_definition") {
         emitRefs(resolveSource(n), [typeClauseOf(n)], "return_type")
+      } else if (n.type === "type_alias_statement") {
+        // PY-D45 mirror — a PEP 695 alias names a type in its VALUE. The statement carries TWO `type`
+        // children: the alias NAME first, the VALUE second. `typeClauseOf` returns the first, which
+        // would make a class reference its own alias, so the value is the LAST one.
+        let value: any = null
+        for (let i = n.namedChildCount - 1; i >= 0; i--) {
+          const c = n.namedChild(i)
+          if (c && c.type === "type") { value = c; break }
+        }
+        if (value) emitRefs(resolveSource(n), [value], "type_alias_value")
       } else if (n.type === "call") {
         const fn = n.childForFieldName("function")
         if (fn && (fn.text === "isinstance" || fn.text === "issubclass")) {
