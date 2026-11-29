@@ -14,6 +14,9 @@ before the right ones, because that is the reason to trust it.
 
 ### Track A — does an agent do better with bb? (needs the model; noisy)
 
+0. **`typescript/TS-WHY.md`** — **why bb did not make the agent better.** Six mechanisms measured
+   from the transcripts; four rejected, one confirmed, one supported. Read this before deciding what
+   to build next — it says the corpus, not the product, is what has been measured wrong.
 0. **`typescript/TS-PAIRED.md`** — the discriminating corpus and the first paired A-vs-C result.
    This is the phase that fixed the saturation problem, and its numbers are current.
 1. **`typescript/TS-LANGUAGE.md`** — the per-language answer from the earlier saturated corpus.
