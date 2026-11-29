@@ -34,6 +34,24 @@
     "conditionalImports": "conservative"
   },
     "verified": {
+    "typeAliasValueReferences": {
+      "probe": "validation/m14/fixtures/python/type-alias-value-references.mts",
+      "checks": 6,
+      "pass": true,
+      "defect": "a PEP 695 alias `type Vec = list[Payload]` published the symbol and NO relationship, so the classes an alias names read as unused: 15 aliases in 4 corpus files",
+      "trap": "the statement carries TWO `type` children (the alias NAME first, the VALUE second) and the annotation reader returns the FIRST; reading it here would publish a class referencing its own alias",
+      "arbiter": {
+        "population": "11,489 files",
+        "log": "validation/m14/measurements/python-gate-type-alias-2026-11-27.log",
+        "referencesEdges": [62489, 62499],
+        "referencesResolved": [26679, 26682],
+        "totalResolved": [578301, 578304],
+        "extFAIL": 0,
+        "otherLabels": "byte-identical"
+      },
+      "oracleMirror": "python-truth.ts reads the LAST `type` child too; the four alias-bearing corpus files read 0 missing / 0 unexplained (references 187 agreed)",
+      "failAble": "branch disabled -> 5 checks fail; reading the FIRST `type` child -> 5 fail including the no-self-edge check"
+    },
     "castAndTypeVarTypeReferences": {
       "probe": "validation/m14/fixtures/python/cast-and-typevar-type-references.mts",
       "checks": 12,

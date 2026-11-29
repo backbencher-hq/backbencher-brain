@@ -835,6 +835,9 @@ const PY_REFERENCE_REASON: Record<string, string> = {
   // `x: Foo`, so they get their own codes rather than borrowing `annotation-type`.
   cast_type: "cast-type",
   typevar_bound: "typevar-bound",
+  // PY-D45: the VALUE of a PEP 695 alias — `type Vec = list[Payload]` writes `Payload` in a type
+  // position and the statement is not an assignment, so no existing branch saw it.
+  type_alias_value: "type-alias-value",
 }
 
 /**
@@ -4005,6 +4008,26 @@ export class RealPythonAnalyzer implements ASTEngine.LanguageAnalyzer {
         }
         case "function_definition": {
           emit(resolveSource(n), [typeClauseOf(n)], "return_type")
+          break
+        }
+        case "type_alias_statement": {
+          // PY-D45 — A PEP 695 ALIAS NAMES A TYPE IN ITS VALUE, AND NOTHING READ IT.
+          //
+          // `type Vec = list[Payload]` publishes the symbol `Vec` (kind `type`) and, before this
+          // branch, NO relationship at all: measured on the corpus, 15 aliases in 4 files, and the
+          // classes they name read as unused because the only place naming them was this value.
+          //
+          // THE STATEMENT HAS TWO `type` CHILDREN AND THEY MEAN OPPOSITE THINGS: the first is the
+          // ALIAS NAME being declared (`Vec`), the second is the VALUE. `typeClauseOf` returns the
+          // FIRST, which here would publish a class referencing its own alias — the exact fabrication
+          // the class-header rule exists to stop — so the value is read as the LAST `type` child and
+          // the name is never walked as a reference.
+          let value: Node | null = null
+          for (let i = n.namedChildCount - 1; i >= 0; i--) {
+            const c = n.namedChild(i)
+            if (c && c.type === "type") { value = c; break }
+          }
+          if (value) emit(resolveSource(n), [value], "type_alias_value")
           break
         }
         case "call": {
