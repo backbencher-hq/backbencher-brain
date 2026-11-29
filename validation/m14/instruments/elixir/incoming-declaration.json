@@ -19,110 +19,110 @@
     "qualifiedNameAliases": 0,
     "metric": "ambiguous counted by DECLARATIONS (distinct-file declarations), not distinct kinds",
     "analyzer": "src/ast/real-elixir-analyzer.ts",
-    "analyzerDigest": "sha256:2c5f3ca0f463a092",
-    "armLog": "validation/m14/measurements/elixir-gate-whole-2026-10-25.txt",
-    "armLogDigest": "sha256:c093df471a10781c",
-    "generated": "2026-10-25T22:04:51.952Z",
+    "analyzerDigest": "sha256:2c3333c8cd03c4b1",
+    "armLog": "validation/m14/measurements/elixir-arm-2026-11-29-final2.log",
+    "armLogDigest": "sha256:e9e3242985be1b4c",
+    "generated": "2026-11-29T22:46:09.508Z",
     "generator": "script/m14/elixir-declaration.ts",
     "direction": "resolved/external are FLOORS (may not decrease). ambiguous/otherUnresolved/unclassed are CEILINGS (may not increase). The classes are siblings that partition the edges: edges = resolved + ambiguous + otherUnresolved + external + unclassed, and the last of those is checked to be 0 rather than assumed.",
     "runEnvironment": {
       "host": "pop-os",
       "cpus": 8,
       "totalMemMb": 15861,
-      "freeMemMb": 1862,
-      "generatedAt": "2026-10-25T22:04:51.952Z"
+      "freeMemMb": 6185,
+      "generatedAt": "2026-11-29T22:46:09.509Z"
     }
   },
   "population": "parsed=1368/1368 admitted=1368 exts=ex,exs index=no",
   "closure": {
-    "edges": 93669,
-    "resolved": 68509,
-    "ambDecl": 14318,
-    "unresolved": 10798,
+    "edges": 94100,
+    "resolved": 78810,
+    "ambDecl": 3810,
+    "unresolved": 2025,
     "bindOK": 0,
     "bind?": 0,
     "bindFAIL": 0,
-    "extOK": 44,
+    "extOK": 9455,
     "ext?": 0,
     "extFAIL": 0,
     "causeOK": 0,
     "causeFAIL": 0,
-    "collRes": 7327,
-    "ambKind": 4731,
+    "collRes": 8008,
+    "ambKind": 1979,
     "check": "the ELEVEN TERMS sum to edges EXACTLY (checked before this file was written)"
   },
   "types": {
     "calls": {
-      "edges": 60543,
-      "resolved": 41932,
-      "ambiguous": 9250,
-      "otherUnresolved": 9361,
-      "external": 0,
+      "edges": 60537,
+      "resolved": 50090,
+      "ambiguous": 697,
+      "otherUnresolved": 1106,
+      "external": 8644,
       "unclassed": 0,
       "_collRes": 0,
-      "_ambKind": 920,
+      "_ambKind": 195,
       "collRes": 0,
-      "ambKind": 920
+      "ambKind": 195
     },
     "uses": {
-      "edges": 4665,
-      "resolved": 1253,
-      "ambiguous": 2586,
-      "otherUnresolved": 826,
+      "edges": 4675,
+      "resolved": 1247,
+      "ambiguous": 2601,
+      "otherUnresolved": 827,
       "external": 0,
       "unclassed": 0,
       "_collRes": 0,
-      "_ambKind": 1658,
+      "_ambKind": 1665,
       "collRes": 0,
-      "ambKind": 1658
+      "ambKind": 1665
     },
     "contains": {
-      "edges": 14398,
-      "resolved": 14398,
+      "edges": 14488,
+      "resolved": 14488,
       "ambiguous": 0,
       "otherUnresolved": 0,
       "external": 0,
       "unclassed": 0,
-      "_collRes": 7327,
+      "_collRes": 8008,
       "_ambKind": 0,
-      "collRes": 7327,
+      "collRes": 8008,
       "ambKind": 0
     },
     "imports": {
       "edges": 377,
-      "resolved": 261,
-      "ambiguous": 50,
-      "otherUnresolved": 22,
-      "external": 44,
+      "resolved": 285,
+      "ambiguous": 26,
+      "otherUnresolved": 2,
+      "external": 64,
       "unclassed": 0,
       "_collRes": 0,
-      "_ambKind": 25,
+      "_ambKind": 1,
       "collRes": 0,
-      "ambKind": 25
+      "ambKind": 1
     },
     "references": {
       "edges": 2566,
-      "resolved": 1879,
-      "ambiguous": 419,
-      "otherUnresolved": 268,
-      "external": 0,
+      "resolved": 2265,
+      "ambiguous": 33,
+      "otherUnresolved": 48,
+      "external": 220,
       "unclassed": 0,
       "_collRes": 0,
-      "_ambKind": 392,
+      "_ambKind": 6,
       "collRes": 0,
-      "ambKind": 392
+      "ambKind": 6
     },
     "exports": {
-      "edges": 7460,
-      "resolved": 7055,
-      "ambiguous": 405,
+      "edges": 7550,
+      "resolved": 7172,
+      "ambiguous": 378,
       "otherUnresolved": 0,
       "external": 0,
       "unclassed": 0,
       "_collRes": 0,
-      "_ambKind": 133,
+      "_ambKind": 42,
       "collRes": 0,
-      "ambKind": 133
+      "ambKind": 42
     },
     "extends": {
       "edges": 0,
@@ -138,22 +138,22 @@
     },
     "implements": {
       "edges": 285,
-      "resolved": 251,
-      "ambiguous": 6,
-      "otherUnresolved": 28,
-      "external": 0,
+      "resolved": 257,
+      "ambiguous": 0,
+      "otherUnresolved": 14,
+      "external": 14,
       "unclassed": 0,
       "_collRes": 0,
-      "_ambKind": 6,
+      "_ambKind": 0,
       "collRes": 0,
-      "ambKind": 6
+      "ambKind": 0
     },
     "overrides": {
       "edges": 174,
-      "resolved": 147,
-      "ambiguous": 8,
-      "otherUnresolved": 19,
-      "external": 0,
+      "resolved": 150,
+      "ambiguous": 4,
+      "otherUnresolved": 16,
+      "external": 4,
       "unclassed": 0,
       "_collRes": 0,
       "_ambKind": 4,
@@ -162,15 +162,15 @@
     },
     "instantiates": {
       "edges": 1834,
-      "resolved": 129,
-      "ambiguous": 1567,
-      "otherUnresolved": 138,
-      "external": 0,
+      "resolved": 1625,
+      "ambiguous": 71,
+      "otherUnresolved": 11,
+      "external": 127,
       "unclassed": 0,
       "_collRes": 0,
-      "_ambKind": 1566,
+      "_ambKind": 66,
       "collRes": 0,
-      "ambKind": 1566
+      "ambKind": 66
     },
     "decorates": {
       "edges": 0,
@@ -198,22 +198,22 @@
     },
     "mixes_in": {
       "edges": 1367,
-      "resolved": 1204,
-      "ambiguous": 27,
-      "otherUnresolved": 136,
-      "external": 0,
+      "resolved": 1231,
+      "ambiguous": 0,
+      "otherUnresolved": 1,
+      "external": 135,
       "unclassed": 0,
       "_collRes": 0,
-      "_ambKind": 27,
+      "_ambKind": 0,
       "collRes": 0,
-      "ambKind": 27
+      "ambKind": 0
     },
     "part_of": {
-      "edges": 0,
+      "edges": 247,
       "resolved": 0,
       "ambiguous": 0,
       "otherUnresolved": 0,
-      "external": 0,
+      "external": 247,
       "unclassed": 0,
       "_collRes": 0,
       "_ambKind": 0,
@@ -225,58 +225,58 @@
     "calls·nowhere-declared": {
       "cause": "nowhere-declared",
       "label": "calls",
-      "count": 17131,
+      "count": 10080,
       "population": "parsed=1368/1368 admitted=1368 exts=ex,exs index=no",
       "falsifier": {
-        "run": "bun run script/m14/elixir-arm-classify.ts validation/m14/measurements/elixir-gate-whole-2026-10-25.txt --json — the classifier's own nowhere-declared count for calls is re-derived and compared to this ruling's 17131; the instrument exits non-zero on a disagreement",
+        "run": "bun run script/m14/elixir-arm-classify.ts validation/m14/measurements/elixir-arm-2026-11-29-final2.log --json — the classifier's own nowhere-declared count for calls is re-derived and compared to this ruling's 10080; the instrument exits non-zero on a disagreement",
         "wouldFail": "a calls row classified into nowhere-declared whose target is ALSO declared in the edge's own file (for same-file-intended the reverse: a row the classifier calls same-file-intended whose name the file does NOT declare), or a class total that does not sum to the arm's non-resolved calls row count"
       },
       "artifact": "validation/m14/measurements/elixir-wall-census-2026-10-25.json",
       "note": "the class the corpus cannot answer: the target is declared by NO file of its own repository (library/erlang/BIF surface)"
     },
-    "calls·kind-mismatch": {
-      "cause": "kind-mismatch",
-      "label": "calls",
-      "count": 631,
-      "population": "parsed=1368/1368 admitted=1368 exts=ex,exs index=no",
-      "falsifier": {
-        "run": "bun run script/m14/elixir-arm-classify.ts validation/m14/measurements/elixir-gate-whole-2026-10-25.txt --json — the classifier's own kind-mismatch count for calls is re-derived and compared to this ruling's 631; the instrument exits non-zero on a disagreement",
-        "wouldFail": "a calls row classified into kind-mismatch whose target is ALSO declared in the edge's own file (for same-file-intended the reverse: a row the classifier calls same-file-intended whose name the file does NOT declare), or a class total that does not sum to the arm's non-resolved calls row count"
-      },
-      "artifact": "validation/m14/measurements/elixir-wall-census-2026-10-25.json",
-      "note": "declarations exist but of a kind the label does not accept — a resolution-model boundary, counted"
-    },
-    "calls·same-file-intended": {
-      "cause": "same-file-intended",
-      "label": "calls",
-      "count": 533,
-      "population": "parsed=1368/1368 admitted=1368 exts=ex,exs index=no",
-      "falsifier": {
-        "run": "bun run script/m14/elixir-arm-classify.ts validation/m14/measurements/elixir-gate-whole-2026-10-25.txt --json — the classifier's own same-file-intended count for calls is re-derived and compared to this ruling's 533; the instrument exits non-zero on a disagreement",
-        "wouldFail": "a calls row classified into same-file-intended whose target is ALSO declared in the edge's own file (for same-file-intended the reverse: a row the classifier calls same-file-intended whose name the file does NOT declare), or a class total that does not sum to the arm's non-resolved calls row count"
-      },
-      "artifact": "validation/m14/measurements/elixir-wall-census-2026-10-25.json",
-      "note": "THE WALL THAT IS OURS: the edge's own file declares the target name and the analyzer still did not resolve it (a name/owner model gap)"
-    },
     "calls·cross-file-declared": {
       "cause": "cross-file-declared",
       "label": "calls",
-      "count": 316,
+      "count": 340,
       "population": "parsed=1368/1368 admitted=1368 exts=ex,exs index=no",
       "falsifier": {
-        "run": "bun run script/m14/elixir-arm-classify.ts validation/m14/measurements/elixir-gate-whole-2026-10-25.txt --json — the classifier's own cross-file-declared count for calls is re-derived and compared to this ruling's 316; the instrument exits non-zero on a disagreement",
+        "run": "bun run script/m14/elixir-arm-classify.ts validation/m14/measurements/elixir-arm-2026-11-29-final2.log --json — the classifier's own cross-file-declared count for calls is re-derived and compared to this ruling's 340; the instrument exits non-zero on a disagreement",
         "wouldFail": "a calls row classified into cross-file-declared whose target is ALSO declared in the edge's own file (for same-file-intended the reverse: a row the classifier calls same-file-intended whose name the file does NOT declare), or a class total that does not sum to the arm's non-resolved calls row count"
       },
       "artifact": "validation/m14/measurements/elixir-wall-census-2026-10-25.json",
       "note": "the gate's arbitraryTwin class: declared, but only in ANOTHER file — an index/import-aware resolver could bind it; the no-index arm cannot"
     },
+    "calls·same-file-intended": {
+      "cause": "same-file-intended",
+      "label": "calls",
+      "count": 26,
+      "population": "parsed=1368/1368 admitted=1368 exts=ex,exs index=no",
+      "falsifier": {
+        "run": "bun run script/m14/elixir-arm-classify.ts validation/m14/measurements/elixir-arm-2026-11-29-final2.log --json — the classifier's own same-file-intended count for calls is re-derived and compared to this ruling's 26; the instrument exits non-zero on a disagreement",
+        "wouldFail": "a calls row classified into same-file-intended whose target is ALSO declared in the edge's own file (for same-file-intended the reverse: a row the classifier calls same-file-intended whose name the file does NOT declare), or a class total that does not sum to the arm's non-resolved calls row count"
+      },
+      "artifact": "validation/m14/measurements/elixir-wall-census-2026-10-25.json",
+      "note": "THE WALL THAT IS OURS: the edge's own file declares the target name and the analyzer still did not resolve it (a name/owner model gap)"
+    },
+    "calls·kind-mismatch": {
+      "cause": "kind-mismatch",
+      "label": "calls",
+      "count": 1,
+      "population": "parsed=1368/1368 admitted=1368 exts=ex,exs index=no",
+      "falsifier": {
+        "run": "bun run script/m14/elixir-arm-classify.ts validation/m14/measurements/elixir-arm-2026-11-29-final2.log --json — the classifier's own kind-mismatch count for calls is re-derived and compared to this ruling's 1; the instrument exits non-zero on a disagreement",
+        "wouldFail": "a calls row classified into kind-mismatch whose target is ALSO declared in the edge's own file (for same-file-intended the reverse: a row the classifier calls same-file-intended whose name the file does NOT declare), or a class total that does not sum to the arm's non-resolved calls row count"
+      },
+      "artifact": "validation/m14/measurements/elixir-wall-census-2026-10-25.json",
+      "note": "declarations exist but of a kind the label does not accept — a resolution-model boundary, counted"
+    },
     "uses·cross-file-declared": {
       "cause": "cross-file-declared",
       "label": "uses",
-      "count": 2577,
+      "count": 2751,
       "population": "parsed=1368/1368 admitted=1368 exts=ex,exs index=no",
       "falsifier": {
-        "run": "bun run script/m14/elixir-arm-classify.ts validation/m14/measurements/elixir-gate-whole-2026-10-25.txt --json — the classifier's own cross-file-declared count for uses is re-derived and compared to this ruling's 2577; the instrument exits non-zero on a disagreement",
+        "run": "bun run script/m14/elixir-arm-classify.ts validation/m14/measurements/elixir-arm-2026-11-29-final2.log --json — the classifier's own cross-file-declared count for uses is re-derived and compared to this ruling's 2751; the instrument exits non-zero on a disagreement",
         "wouldFail": "a uses row classified into cross-file-declared whose target is ALSO declared in the edge's own file (for same-file-intended the reverse: a row the classifier calls same-file-intended whose name the file does NOT declare), or a class total that does not sum to the arm's non-resolved uses row count"
       },
       "artifact": "validation/m14/measurements/elixir-wall-census-2026-10-25.json",
@@ -285,70 +285,58 @@
     "uses·nowhere-declared": {
       "cause": "nowhere-declared",
       "label": "uses",
-      "count": 826,
+      "count": 666,
       "population": "parsed=1368/1368 admitted=1368 exts=ex,exs index=no",
       "falsifier": {
-        "run": "bun run script/m14/elixir-arm-classify.ts validation/m14/measurements/elixir-gate-whole-2026-10-25.txt --json — the classifier's own nowhere-declared count for uses is re-derived and compared to this ruling's 826; the instrument exits non-zero on a disagreement",
+        "run": "bun run script/m14/elixir-arm-classify.ts validation/m14/measurements/elixir-arm-2026-11-29-final2.log --json — the classifier's own nowhere-declared count for uses is re-derived and compared to this ruling's 666; the instrument exits non-zero on a disagreement",
         "wouldFail": "a uses row classified into nowhere-declared whose target is ALSO declared in the edge's own file (for same-file-intended the reverse: a row the classifier calls same-file-intended whose name the file does NOT declare), or a class total that does not sum to the arm's non-resolved uses row count"
       },
       "artifact": "validation/m14/measurements/elixir-wall-census-2026-10-25.json",
       "note": "the class the corpus cannot answer: the target is declared by NO file of its own repository (library/erlang/BIF surface)"
     },
+    "uses·kind-mismatch": {
+      "cause": "kind-mismatch",
+      "label": "uses",
+      "count": 10,
+      "population": "parsed=1368/1368 admitted=1368 exts=ex,exs index=no",
+      "falsifier": {
+        "run": "bun run script/m14/elixir-arm-classify.ts validation/m14/measurements/elixir-arm-2026-11-29-final2.log --json — the classifier's own kind-mismatch count for uses is re-derived and compared to this ruling's 10; the instrument exits non-zero on a disagreement",
+        "wouldFail": "a uses row classified into kind-mismatch whose target is ALSO declared in the edge's own file (for same-file-intended the reverse: a row the classifier calls same-file-intended whose name the file does NOT declare), or a class total that does not sum to the arm's non-resolved uses row count"
+      },
+      "artifact": "validation/m14/measurements/elixir-wall-census-2026-10-25.json",
+      "note": "declarations exist but of a kind the label does not accept — a resolution-model boundary, counted"
+    },
     "uses·same-file-intended": {
       "cause": "same-file-intended",
       "label": "uses",
-      "count": 9,
+      "count": 1,
       "population": "parsed=1368/1368 admitted=1368 exts=ex,exs index=no",
       "falsifier": {
-        "run": "bun run script/m14/elixir-arm-classify.ts validation/m14/measurements/elixir-gate-whole-2026-10-25.txt --json — the classifier's own same-file-intended count for uses is re-derived and compared to this ruling's 9; the instrument exits non-zero on a disagreement",
+        "run": "bun run script/m14/elixir-arm-classify.ts validation/m14/measurements/elixir-arm-2026-11-29-final2.log --json — the classifier's own same-file-intended count for uses is re-derived and compared to this ruling's 1; the instrument exits non-zero on a disagreement",
         "wouldFail": "a uses row classified into same-file-intended whose target is ALSO declared in the edge's own file (for same-file-intended the reverse: a row the classifier calls same-file-intended whose name the file does NOT declare), or a class total that does not sum to the arm's non-resolved uses row count"
       },
       "artifact": "validation/m14/measurements/elixir-wall-census-2026-10-25.json",
       "note": "THE WALL THAT IS OURS: the edge's own file declares the target name and the analyzer still did not resolve it (a name/owner model gap)"
     },
-    "instantiates·cross-file-declared": {
-      "cause": "cross-file-declared",
-      "label": "instantiates",
-      "count": 1322,
-      "population": "parsed=1368/1368 admitted=1368 exts=ex,exs index=no",
-      "falsifier": {
-        "run": "bun run script/m14/elixir-arm-classify.ts validation/m14/measurements/elixir-gate-whole-2026-10-25.txt --json — the classifier's own cross-file-declared count for instantiates is re-derived and compared to this ruling's 1322; the instrument exits non-zero on a disagreement",
-        "wouldFail": "a instantiates row classified into cross-file-declared whose target is ALSO declared in the edge's own file (for same-file-intended the reverse: a row the classifier calls same-file-intended whose name the file does NOT declare), or a class total that does not sum to the arm's non-resolved instantiates row count"
-      },
-      "artifact": "validation/m14/measurements/elixir-wall-census-2026-10-25.json",
-      "note": "the gate's arbitraryTwin class: declared, but only in ANOTHER file — an index/import-aware resolver could bind it; the no-index arm cannot"
-    },
-    "instantiates·same-file-intended": {
+    "exports·same-file-intended": {
       "cause": "same-file-intended",
-      "label": "instantiates",
-      "count": 245,
+      "label": "exports",
+      "count": 378,
       "population": "parsed=1368/1368 admitted=1368 exts=ex,exs index=no",
       "falsifier": {
-        "run": "bun run script/m14/elixir-arm-classify.ts validation/m14/measurements/elixir-gate-whole-2026-10-25.txt --json — the classifier's own same-file-intended count for instantiates is re-derived and compared to this ruling's 245; the instrument exits non-zero on a disagreement",
-        "wouldFail": "a instantiates row classified into same-file-intended whose target is ALSO declared in the edge's own file (for same-file-intended the reverse: a row the classifier calls same-file-intended whose name the file does NOT declare), or a class total that does not sum to the arm's non-resolved instantiates row count"
+        "run": "bun run script/m14/elixir-arm-classify.ts validation/m14/measurements/elixir-arm-2026-11-29-final2.log --json — the classifier's own same-file-intended count for exports is re-derived and compared to this ruling's 378; the instrument exits non-zero on a disagreement",
+        "wouldFail": "a exports row classified into same-file-intended whose target is ALSO declared in the edge's own file (for same-file-intended the reverse: a row the classifier calls same-file-intended whose name the file does NOT declare), or a class total that does not sum to the arm's non-resolved exports row count"
       },
       "artifact": "validation/m14/measurements/elixir-wall-census-2026-10-25.json",
       "note": "THE WALL THAT IS OURS: the edge's own file declares the target name and the analyzer still did not resolve it (a name/owner model gap)"
     },
-    "instantiates·nowhere-declared": {
-      "cause": "nowhere-declared",
-      "label": "instantiates",
-      "count": 138,
-      "population": "parsed=1368/1368 admitted=1368 exts=ex,exs index=no",
-      "falsifier": {
-        "run": "bun run script/m14/elixir-arm-classify.ts validation/m14/measurements/elixir-gate-whole-2026-10-25.txt --json — the classifier's own nowhere-declared count for instantiates is re-derived and compared to this ruling's 138; the instrument exits non-zero on a disagreement",
-        "wouldFail": "a instantiates row classified into nowhere-declared whose target is ALSO declared in the edge's own file (for same-file-intended the reverse: a row the classifier calls same-file-intended whose name the file does NOT declare), or a class total that does not sum to the arm's non-resolved instantiates row count"
-      },
-      "artifact": "validation/m14/measurements/elixir-wall-census-2026-10-25.json",
-      "note": "the class the corpus cannot answer: the target is declared by NO file of its own repository (library/erlang/BIF surface)"
-    },
     "references·cross-file-declared": {
       "cause": "cross-file-declared",
       "label": "references",
-      "count": 418,
+      "count": 213,
       "population": "parsed=1368/1368 admitted=1368 exts=ex,exs index=no",
       "falsifier": {
-        "run": "bun run script/m14/elixir-arm-classify.ts validation/m14/measurements/elixir-gate-whole-2026-10-25.txt --json — the classifier's own cross-file-declared count for references is re-derived and compared to this ruling's 418; the instrument exits non-zero on a disagreement",
+        "run": "bun run script/m14/elixir-arm-classify.ts validation/m14/measurements/elixir-arm-2026-11-29-final2.log --json — the classifier's own cross-file-declared count for references is re-derived and compared to this ruling's 213; the instrument exits non-zero on a disagreement",
         "wouldFail": "a references row classified into cross-file-declared whose target is ALSO declared in the edge's own file (for same-file-intended the reverse: a row the classifier calls same-file-intended whose name the file does NOT declare), or a class total that does not sum to the arm's non-resolved references row count"
       },
       "artifact": "validation/m14/measurements/elixir-wall-census-2026-10-25.json",
@@ -357,71 +345,83 @@
     "references·nowhere-declared": {
       "cause": "nowhere-declared",
       "label": "references",
-      "count": 268,
+      "count": 88,
       "population": "parsed=1368/1368 admitted=1368 exts=ex,exs index=no",
       "falsifier": {
-        "run": "bun run script/m14/elixir-arm-classify.ts validation/m14/measurements/elixir-gate-whole-2026-10-25.txt --json — the classifier's own nowhere-declared count for references is re-derived and compared to this ruling's 268; the instrument exits non-zero on a disagreement",
+        "run": "bun run script/m14/elixir-arm-classify.ts validation/m14/measurements/elixir-arm-2026-11-29-final2.log --json — the classifier's own nowhere-declared count for references is re-derived and compared to this ruling's 88; the instrument exits non-zero on a disagreement",
         "wouldFail": "a references row classified into nowhere-declared whose target is ALSO declared in the edge's own file (for same-file-intended the reverse: a row the classifier calls same-file-intended whose name the file does NOT declare), or a class total that does not sum to the arm's non-resolved references row count"
       },
       "artifact": "validation/m14/measurements/elixir-wall-census-2026-10-25.json",
       "note": "the class the corpus cannot answer: the target is declared by NO file of its own repository (library/erlang/BIF surface)"
     },
-    "references·same-file-intended": {
-      "cause": "same-file-intended",
-      "label": "references",
-      "count": 1,
-      "population": "parsed=1368/1368 admitted=1368 exts=ex,exs index=no",
-      "falsifier": {
-        "run": "bun run script/m14/elixir-arm-classify.ts validation/m14/measurements/elixir-gate-whole-2026-10-25.txt --json — the classifier's own same-file-intended count for references is re-derived and compared to this ruling's 1; the instrument exits non-zero on a disagreement",
-        "wouldFail": "a references row classified into same-file-intended whose target is ALSO declared in the edge's own file (for same-file-intended the reverse: a row the classifier calls same-file-intended whose name the file does NOT declare), or a class total that does not sum to the arm's non-resolved references row count"
-      },
-      "artifact": "validation/m14/measurements/elixir-wall-census-2026-10-25.json",
-      "note": "THE WALL THAT IS OURS: the edge's own file declares the target name and the analyzer still did not resolve it (a name/owner model gap)"
-    },
-    "exports·same-file-intended": {
-      "cause": "same-file-intended",
-      "label": "exports",
-      "count": 405,
-      "population": "parsed=1368/1368 admitted=1368 exts=ex,exs index=no",
-      "falsifier": {
-        "run": "bun run script/m14/elixir-arm-classify.ts validation/m14/measurements/elixir-gate-whole-2026-10-25.txt --json — the classifier's own same-file-intended count for exports is re-derived and compared to this ruling's 405; the instrument exits non-zero on a disagreement",
-        "wouldFail": "a exports row classified into same-file-intended whose target is ALSO declared in the edge's own file (for same-file-intended the reverse: a row the classifier calls same-file-intended whose name the file does NOT declare), or a class total that does not sum to the arm's non-resolved exports row count"
-      },
-      "artifact": "validation/m14/measurements/elixir-wall-census-2026-10-25.json",
-      "note": "THE WALL THAT IS OURS: the edge's own file declares the target name and the analyzer still did not resolve it (a name/owner model gap)"
-    },
-    "mixes_in·nowhere-declared": {
+    "part_of·nowhere-declared": {
       "cause": "nowhere-declared",
-      "label": "mixes_in",
-      "count": 136,
+      "label": "part_of",
+      "count": 247,
       "population": "parsed=1368/1368 admitted=1368 exts=ex,exs index=no",
       "falsifier": {
-        "run": "bun run script/m14/elixir-arm-classify.ts validation/m14/measurements/elixir-gate-whole-2026-10-25.txt --json — the classifier's own nowhere-declared count for mixes_in is re-derived and compared to this ruling's 136; the instrument exits non-zero on a disagreement",
-        "wouldFail": "a mixes_in row classified into nowhere-declared whose target is ALSO declared in the edge's own file (for same-file-intended the reverse: a row the classifier calls same-file-intended whose name the file does NOT declare), or a class total that does not sum to the arm's non-resolved mixes_in row count"
+        "run": "bun run script/m14/elixir-arm-classify.ts validation/m14/measurements/elixir-arm-2026-11-29-final2.log --json — the classifier's own nowhere-declared count for part_of is re-derived and compared to this ruling's 247; the instrument exits non-zero on a disagreement",
+        "wouldFail": "a part_of row classified into nowhere-declared whose target is ALSO declared in the edge's own file (for same-file-intended the reverse: a row the classifier calls same-file-intended whose name the file does NOT declare), or a class total that does not sum to the arm's non-resolved part_of row count"
       },
       "artifact": "validation/m14/measurements/elixir-wall-census-2026-10-25.json",
       "note": "the class the corpus cannot answer: the target is declared by NO file of its own repository (library/erlang/BIF surface)"
     },
+    "instantiates·cross-file-declared": {
+      "cause": "cross-file-declared",
+      "label": "instantiates",
+      "count": 166,
+      "population": "parsed=1368/1368 admitted=1368 exts=ex,exs index=no",
+      "falsifier": {
+        "run": "bun run script/m14/elixir-arm-classify.ts validation/m14/measurements/elixir-arm-2026-11-29-final2.log --json — the classifier's own cross-file-declared count for instantiates is re-derived and compared to this ruling's 166; the instrument exits non-zero on a disagreement",
+        "wouldFail": "a instantiates row classified into cross-file-declared whose target is ALSO declared in the edge's own file (for same-file-intended the reverse: a row the classifier calls same-file-intended whose name the file does NOT declare), or a class total that does not sum to the arm's non-resolved instantiates row count"
+      },
+      "artifact": "validation/m14/measurements/elixir-wall-census-2026-10-25.json",
+      "note": "the gate's arbitraryTwin class: declared, but only in ANOTHER file — an index/import-aware resolver could bind it; the no-index arm cannot"
+    },
+    "instantiates·nowhere-declared": {
+      "cause": "nowhere-declared",
+      "label": "instantiates",
+      "count": 39,
+      "population": "parsed=1368/1368 admitted=1368 exts=ex,exs index=no",
+      "falsifier": {
+        "run": "bun run script/m14/elixir-arm-classify.ts validation/m14/measurements/elixir-arm-2026-11-29-final2.log --json — the classifier's own nowhere-declared count for instantiates is re-derived and compared to this ruling's 39; the instrument exits non-zero on a disagreement",
+        "wouldFail": "a instantiates row classified into nowhere-declared whose target is ALSO declared in the edge's own file (for same-file-intended the reverse: a row the classifier calls same-file-intended whose name the file does NOT declare), or a class total that does not sum to the arm's non-resolved instantiates row count"
+      },
+      "artifact": "validation/m14/measurements/elixir-wall-census-2026-10-25.json",
+      "note": "the class the corpus cannot answer: the target is declared by NO file of its own repository (library/erlang/BIF surface)"
+    },
+    "instantiates·same-file-intended": {
+      "cause": "same-file-intended",
+      "label": "instantiates",
+      "count": 4,
+      "population": "parsed=1368/1368 admitted=1368 exts=ex,exs index=no",
+      "falsifier": {
+        "run": "bun run script/m14/elixir-arm-classify.ts validation/m14/measurements/elixir-arm-2026-11-29-final2.log --json — the classifier's own same-file-intended count for instantiates is re-derived and compared to this ruling's 4; the instrument exits non-zero on a disagreement",
+        "wouldFail": "a instantiates row classified into same-file-intended whose target is ALSO declared in the edge's own file (for same-file-intended the reverse: a row the classifier calls same-file-intended whose name the file does NOT declare), or a class total that does not sum to the arm's non-resolved instantiates row count"
+      },
+      "artifact": "validation/m14/measurements/elixir-wall-census-2026-10-25.json",
+      "note": "THE WALL THAT IS OURS: the edge's own file declares the target name and the analyzer still did not resolve it (a name/owner model gap)"
+    },
     "mixes_in·cross-file-declared": {
       "cause": "cross-file-declared",
       "label": "mixes_in",
-      "count": 27,
+      "count": 125,
       "population": "parsed=1368/1368 admitted=1368 exts=ex,exs index=no",
       "falsifier": {
-        "run": "bun run script/m14/elixir-arm-classify.ts validation/m14/measurements/elixir-gate-whole-2026-10-25.txt --json — the classifier's own cross-file-declared count for mixes_in is re-derived and compared to this ruling's 27; the instrument exits non-zero on a disagreement",
+        "run": "bun run script/m14/elixir-arm-classify.ts validation/m14/measurements/elixir-arm-2026-11-29-final2.log --json — the classifier's own cross-file-declared count for mixes_in is re-derived and compared to this ruling's 125; the instrument exits non-zero on a disagreement",
         "wouldFail": "a mixes_in row classified into cross-file-declared whose target is ALSO declared in the edge's own file (for same-file-intended the reverse: a row the classifier calls same-file-intended whose name the file does NOT declare), or a class total that does not sum to the arm's non-resolved mixes_in row count"
       },
       "artifact": "validation/m14/measurements/elixir-wall-census-2026-10-25.json",
       "note": "the gate's arbitraryTwin class: declared, but only in ANOTHER file — an index/import-aware resolver could bind it; the no-index arm cannot"
     },
-    "imports·nowhere-declared": {
+    "mixes_in·nowhere-declared": {
       "cause": "nowhere-declared",
-      "label": "imports",
-      "count": 66,
+      "label": "mixes_in",
+      "count": 11,
       "population": "parsed=1368/1368 admitted=1368 exts=ex,exs index=no",
       "falsifier": {
-        "run": "bun run script/m14/elixir-arm-classify.ts validation/m14/measurements/elixir-gate-whole-2026-10-25.txt --json — the classifier's own nowhere-declared count for imports is re-derived and compared to this ruling's 66; the instrument exits non-zero on a disagreement",
-        "wouldFail": "a imports row classified into nowhere-declared whose target is ALSO declared in the edge's own file (for same-file-intended the reverse: a row the classifier calls same-file-intended whose name the file does NOT declare), or a class total that does not sum to the arm's non-resolved imports row count"
+        "run": "bun run script/m14/elixir-arm-classify.ts validation/m14/measurements/elixir-arm-2026-11-29-final2.log --json — the classifier's own nowhere-declared count for mixes_in is re-derived and compared to this ruling's 11; the instrument exits non-zero on a disagreement",
+        "wouldFail": "a mixes_in row classified into nowhere-declared whose target is ALSO declared in the edge's own file (for same-file-intended the reverse: a row the classifier calls same-file-intended whose name the file does NOT declare), or a class total that does not sum to the arm's non-resolved mixes_in row count"
       },
       "artifact": "validation/m14/measurements/elixir-wall-census-2026-10-25.json",
       "note": "the class the corpus cannot answer: the target is declared by NO file of its own repository (library/erlang/BIF surface)"
@@ -429,23 +429,23 @@
     "imports·cross-file-declared": {
       "cause": "cross-file-declared",
       "label": "imports",
-      "count": 50,
+      "count": 65,
       "population": "parsed=1368/1368 admitted=1368 exts=ex,exs index=no",
       "falsifier": {
-        "run": "bun run script/m14/elixir-arm-classify.ts validation/m14/measurements/elixir-gate-whole-2026-10-25.txt --json — the classifier's own cross-file-declared count for imports is re-derived and compared to this ruling's 50; the instrument exits non-zero on a disagreement",
+        "run": "bun run script/m14/elixir-arm-classify.ts validation/m14/measurements/elixir-arm-2026-11-29-final2.log --json — the classifier's own cross-file-declared count for imports is re-derived and compared to this ruling's 65; the instrument exits non-zero on a disagreement",
         "wouldFail": "a imports row classified into cross-file-declared whose target is ALSO declared in the edge's own file (for same-file-intended the reverse: a row the classifier calls same-file-intended whose name the file does NOT declare), or a class total that does not sum to the arm's non-resolved imports row count"
       },
       "artifact": "validation/m14/measurements/elixir-wall-census-2026-10-25.json",
       "note": "the gate's arbitraryTwin class: declared, but only in ANOTHER file — an index/import-aware resolver could bind it; the no-index arm cannot"
     },
-    "implements·nowhere-declared": {
+    "imports·nowhere-declared": {
       "cause": "nowhere-declared",
-      "label": "implements",
-      "count": 28,
+      "label": "imports",
+      "count": 27,
       "population": "parsed=1368/1368 admitted=1368 exts=ex,exs index=no",
       "falsifier": {
-        "run": "bun run script/m14/elixir-arm-classify.ts validation/m14/measurements/elixir-gate-whole-2026-10-25.txt --json — the classifier's own nowhere-declared count for implements is re-derived and compared to this ruling's 28; the instrument exits non-zero on a disagreement",
-        "wouldFail": "a implements row classified into nowhere-declared whose target is ALSO declared in the edge's own file (for same-file-intended the reverse: a row the classifier calls same-file-intended whose name the file does NOT declare), or a class total that does not sum to the arm's non-resolved implements row count"
+        "run": "bun run script/m14/elixir-arm-classify.ts validation/m14/measurements/elixir-arm-2026-11-29-final2.log --json — the classifier's own nowhere-declared count for imports is re-derived and compared to this ruling's 27; the instrument exits non-zero on a disagreement",
+        "wouldFail": "a imports row classified into nowhere-declared whose target is ALSO declared in the edge's own file (for same-file-intended the reverse: a row the classifier calls same-file-intended whose name the file does NOT declare), or a class total that does not sum to the arm's non-resolved imports row count"
       },
       "artifact": "validation/m14/measurements/elixir-wall-census-2026-10-25.json",
       "note": "the class the corpus cannot answer: the target is declared by NO file of its own repository (library/erlang/BIF surface)"
@@ -453,22 +453,34 @@
     "implements·cross-file-declared": {
       "cause": "cross-file-declared",
       "label": "implements",
-      "count": 6,
+      "count": 13,
       "population": "parsed=1368/1368 admitted=1368 exts=ex,exs index=no",
       "falsifier": {
-        "run": "bun run script/m14/elixir-arm-classify.ts validation/m14/measurements/elixir-gate-whole-2026-10-25.txt --json — the classifier's own cross-file-declared count for implements is re-derived and compared to this ruling's 6; the instrument exits non-zero on a disagreement",
+        "run": "bun run script/m14/elixir-arm-classify.ts validation/m14/measurements/elixir-arm-2026-11-29-final2.log --json — the classifier's own cross-file-declared count for implements is re-derived and compared to this ruling's 13; the instrument exits non-zero on a disagreement",
         "wouldFail": "a implements row classified into cross-file-declared whose target is ALSO declared in the edge's own file (for same-file-intended the reverse: a row the classifier calls same-file-intended whose name the file does NOT declare), or a class total that does not sum to the arm's non-resolved implements row count"
       },
       "artifact": "validation/m14/measurements/elixir-wall-census-2026-10-25.json",
       "note": "the gate's arbitraryTwin class: declared, but only in ANOTHER file — an index/import-aware resolver could bind it; the no-index arm cannot"
     },
+    "implements·nowhere-declared": {
+      "cause": "nowhere-declared",
+      "label": "implements",
+      "count": 15,
+      "population": "parsed=1368/1368 admitted=1368 exts=ex,exs index=no",
+      "falsifier": {
+        "run": "bun run script/m14/elixir-arm-classify.ts validation/m14/measurements/elixir-arm-2026-11-29-final2.log --json — the classifier's own nowhere-declared count for implements is re-derived and compared to this ruling's 15; the instrument exits non-zero on a disagreement",
+        "wouldFail": "a implements row classified into nowhere-declared whose target is ALSO declared in the edge's own file (for same-file-intended the reverse: a row the classifier calls same-file-intended whose name the file does NOT declare), or a class total that does not sum to the arm's non-resolved implements row count"
+      },
+      "artifact": "validation/m14/measurements/elixir-wall-census-2026-10-25.json",
+      "note": "the class the corpus cannot answer: the target is declared by NO file of its own repository (library/erlang/BIF surface)"
+    },
     "overrides·nowhere-declared": {
       "cause": "nowhere-declared",
       "label": "overrides",
-      "count": 23,
+      "count": 20,
       "population": "parsed=1368/1368 admitted=1368 exts=ex,exs index=no",
       "falsifier": {
-        "run": "bun run script/m14/elixir-arm-classify.ts validation/m14/measurements/elixir-gate-whole-2026-10-25.txt --json — the classifier's own nowhere-declared count for overrides is re-derived and compared to this ruling's 23; the instrument exits non-zero on a disagreement",
+        "run": "bun run script/m14/elixir-arm-classify.ts validation/m14/measurements/elixir-arm-2026-11-29-final2.log --json — the classifier's own nowhere-declared count for overrides is re-derived and compared to this ruling's 20; the instrument exits non-zero on a disagreement",
         "wouldFail": "a overrides row classified into nowhere-declared whose target is ALSO declared in the edge's own file (for same-file-intended the reverse: a row the classifier calls same-file-intended whose name the file does NOT declare), or a class total that does not sum to the arm's non-resolved overrides row count"
       },
       "artifact": "validation/m14/measurements/elixir-wall-census-2026-10-25.json",
@@ -480,7 +492,7 @@
       "count": 4,
       "population": "parsed=1368/1368 admitted=1368 exts=ex,exs index=no",
       "falsifier": {
-        "run": "bun run script/m14/elixir-arm-classify.ts validation/m14/measurements/elixir-gate-whole-2026-10-25.txt --json — the classifier's own kind-mismatch count for overrides is re-derived and compared to this ruling's 4; the instrument exits non-zero on a disagreement",
+        "run": "bun run script/m14/elixir-arm-classify.ts validation/m14/measurements/elixir-arm-2026-11-29-final2.log --json — the classifier's own kind-mismatch count for overrides is re-derived and compared to this ruling's 4; the instrument exits non-zero on a disagreement",
         "wouldFail": "a overrides row classified into kind-mismatch whose target is ALSO declared in the edge's own file (for same-file-intended the reverse: a row the classifier calls same-file-intended whose name the file does NOT declare), or a class total that does not sum to the arm's non-resolved overrides row count"
       },
       "artifact": "validation/m14/measurements/elixir-wall-census-2026-10-25.json",
@@ -492,14 +504,14 @@
     "collResSubset": "`collRes` is a SUBSET of `resolved` — a resolved edge whose target has MORE THAN ONE declaration in the project, so production's own-file tie-break chose the row. It is NEVER added to `resolved`. The fleet's own indexer measures 37,318 of 49,729 such picks as WRONG, so this lane's resolved column is a FLOOR on correctness, not a count of correct edges; the per-row number is published so a reader can discount it rather than admire it.",
     "ambKindSubset": "`amb(kind)` is a SUBSET of `amb(decl)` (distinct KINDS among colliding declarations vs distinct DECLARATIONS), reported beside it and never added. The two are different numbers for the same edges, and only the by-declaration count is in the closure.",
     "mixesInRelabel": "★ `mixes_in` IS A 1:1 RELABEL OF THE USE-DIRECTIVE `uses` ROWS, NOT A NEW EMISSION (2026-10-24, rung R3, no grammar change). `use Mod` was published as `uses{isMixin:true}`; it is `mixes_in` now, with the same source (the using module), target, line and confidence, and `metadata.isMixin` is kept. THE MEMBER-READ `uses` ROWS ARE UNTOUCHED and still counted under `uses` — the contract's mixin is a composition into the declaring module, which `Mod.__using__/1` performs at compile time (gen_server.ex:899), and no conformance is declared by the module (@behaviour is a separate construct and stays `implements`). Measured construct basis: 1,368 `use` call-shaped sites outside quote blocks over 855 files (validation/m14/measurements/elixir-extended-types-census.json); the arm's TABLE 1 carries 1,367 `mixes_in` rows, and THE ONE-ROW DELTA IS RECONCILED, not rounded: the missing site is the DEFINITION of `use` itself, `defmacro use(module, opts \\\\ [])` at lib/elixir/lib/kernel.ex:6133 — a declaration head, correctly silent by EX-D4 (def-head calls never emit). Per-file reconciliation measured over all 855 files: exactly 1 file disagrees (kernel.ex sites=1 rows=0); the other 854 agree one-for-one.",
-    "eexNotRouted": "★ `renders` IS RULED GRAMMAR-ABSENCE AND THE ONTOLOGICAL FACT IS PUBLISHED BESIDE IT (groovy-.gsp precedent): 164 git-tracked `.eex` template files exist in the corpus (phoenix 161 · elixir 3) and 0 `.heex`, and the ONE TABLE (script/m14/language-extensions.ts) routes no eex/heex spelling to this lane. A construct expressible in files NOT routed here is an honest disclosure, not a blind spot; adopting it is routing work, not analyzer work.",
-    "decoratesOntological": "★ `decorates` IS ONTOLOGICAL (java's class, not rust's): measured over the whole admitted population, @derive 28 sites whose argument shapes are 0 call · 2 alias · 19 tuple · 7 list — NO argument is an applied callable, every one names a PROTOCOL, and deriving is `Protocol.__derive__/3` at runtime expansion (lib/elixir/lib/protocol.ex:439). The rust/nim applied-callable falsifier was measured and does NOT fire (Form 16, both directions).",
-    "partOfRuntime": "★ `part_of` IS GRAMMAR-ABSENCE: 0 include-tokens over the whole population; `Code.eval_file` (6 sites) is a RUNTIME function call that creates a new binding scope per eval — the opposite of the contract's \"a part shares the library's single scope\". The fleet's implemented part_of set is unanimously textual file-inclusion directives.",
-    "populationRule": "★ THE POPULATION IS THE GIT-TRACKED SET, NOT THE DISK: `git ls-files` per repository under `.corpus`, .ex/.exs admitted, 1 MiB cap. MEASURED 2026-10-25: 1368 admitted over 5 repositories carrying an admitted file. This generator REFUSES to write when the arm's own population line disagrees with the walk. The arm log is validation/m14/measurements/elixir-gate-whole-2026-10-25.txt.",
-    "armLog": "THE ARM: validation/m14/measurements/elixir-gate-whole-2026-10-25.txt"
+    "eexNotRouted": "★ `renders` IS NOW IMPLEMENTED (E9, 2026-11-29) AND THIS CAVEAT USED TO SAY THE OPPOSITE (\"ruled grammar-absence\") — a stale disclosure is how a lane keeps claiming a hole it has closed. The mechanism: a template-consuming API (`EEx.eval_file`, `Mix.Generator.create_file|copy_file`, `render/2`) with a LITERAL path is confirmed ON DISK and published with an `importProjectFile` claim. MEASURED ON THIS CORPUS: 15 `render(conn, \"…\")` sites and 0 that name a template file (the framework's own tests render inline strings); 34 template-API sites, 0 literal-confirmable, because Mix's own templates are compile-time interpolated (`priv/templates/#{name}`). So the LABEL READS 0 HERE FOR A MEASURED REASON, and the mechanism is pinned by fixture template-renders (two confirmed rows, three refusals).",
+    "decoratesOntological": "★ `decorates` IS RULED BY `no-addressable-target` (E10, 2026-11-29), and the falsifier was CHANGED to java's (annotation on a declaration) because the earlier one was rust's (an applied callable) and answered a question this language does not ask. MEASURED over the whole admitted population: **3,128 module attributes sit DIRECTLY above a declaration** (@spec 1,771 · @doc 562 · @impl 297 · @deprecated 173 · @enforce_keys 57 · @compile 34 · @derive 24 …) and their VALUES are data (expr 1,948 · boolean 710 · string 184 · none 113 · list 71 · tuple 60 · alias 35 · number 6 · struct 1). NO attribute NAME is a declared symbol, so no edge target exists; the 35 alias-valued ones are @derive/@behaviour contracts, already published as `implements`.",
+    "partOfRuntime": "★ `part_of` IS NOW IMPLEMENTED (E11, 2026-11-29) AND THIS CAVEAT USED TO SAY \"0 include-tokens, grammar-absence\" — that ruling was measured with a TOKEN GREP, and a grep cannot see a CALL: **252 literal-path `Code.require_file|compile_file|eval_file` sites** exist in the admitted corpus. The quoted include is the fleet's `part_of` (c/cpp/css rule); the `require`/`import` DIRECTIVES keep their `imports` rows. MEASURED: 247 rows published, 247 verified by the file claim, 0 unresolved.",
+    "populationRule": "★ THE POPULATION IS THE GIT-TRACKED SET, NOT THE DISK: `git ls-files` per repository under `.corpus`, .ex/.exs admitted, 1 MiB cap. MEASURED 2026-10-25: 1368 admitted over 5 repositories carrying an admitted file. This generator REFUSES to write when the arm's own population line disagrees with the walk. The arm log is validation/m14/measurements/elixir-arm-2026-11-29-final2.log.",
+    "armLog": "THE ARM: validation/m14/measurements/elixir-arm-2026-11-29-final2.log"
   },
   "sources": [
-    "arm: validation/m14/measurements/elixir-gate-whole-2026-10-25.txt (whole population, 1368 of 1368 parsed, 0 sample)",
+    "arm: validation/m14/measurements/elixir-arm-2026-11-29-final2.log (whole population, 1368 of 1368 parsed, 0 sample)",
     "population walk: this generator's own `git ls-files` pass (the fleet's population rule)",
     "extended types: validation/m14/measurements/elixir-extended-types-census.json (1,368 files)",
     "grammar inventory: validation/m14/measurements/elixir-grammar-nodes.json (served ed99093c…, 45 distinct named types)",

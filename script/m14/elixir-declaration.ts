@@ -325,19 +325,28 @@ const caveats = (admitted: number, repos: number, armLog: string) => ({
     "declaration head, correctly silent by EX-D4 (def-head calls never emit). Per-file reconciliation measured over " +
     "all 855 files: exactly 1 file disagrees (kernel.ex sites=1 rows=0); the other 854 agree one-for-one.",
   eexNotRouted:
-    "★ `renders` IS RULED GRAMMAR-ABSENCE AND THE ONTOLOGICAL FACT IS PUBLISHED BESIDE IT (groovy-.gsp precedent): " +
-    "164 git-tracked `.eex` template files exist in the corpus (phoenix 161 · elixir 3) and 0 `.heex`, and the ONE " +
-    "TABLE (script/m14/language-extensions.ts) routes no eex/heex spelling to this lane. A construct expressible in " +
-    "files NOT routed here is an honest disclosure, not a blind spot; adopting it is routing work, not analyzer work.",
+    "★ `renders` IS NOW IMPLEMENTED (E9, 2026-11-29) AND THIS CAVEAT USED TO SAY THE OPPOSITE (\"ruled " +
+    "grammar-absence\") — a stale disclosure is how a lane keeps claiming a hole it has closed. The mechanism: a " +
+    "template-consuming API (`EEx.eval_file`, `Mix.Generator.create_file|copy_file`, `render/2`) with a LITERAL path " +
+    "is confirmed ON DISK and published with an `importProjectFile` claim. MEASURED ON THIS CORPUS: 15 " +
+    "`render(conn, \"…\")` sites and 0 that name a template file (the framework's own tests render inline strings); " +
+    "34 template-API sites, 0 literal-confirmable, because Mix's own templates are compile-time interpolated " +
+    "(`priv/templates/#{name}`). So the LABEL READS 0 HERE FOR A MEASURED REASON, and the mechanism is pinned by " +
+    "fixture template-renders (two confirmed rows, three refusals).",
   decoratesOntological:
-    "★ `decorates` IS ONTOLOGICAL (java's class, not rust's): measured over the whole admitted population, @derive 28 " +
-    "sites whose argument shapes are 0 call · 2 alias · 19 tuple · 7 list — NO argument is an applied callable, every " +
-    "one names a PROTOCOL, and deriving is `Protocol.__derive__/3` at runtime expansion (lib/elixir/lib/protocol.ex:439). " +
-    "The rust/nim applied-callable falsifier was measured and does NOT fire (Form 16, both directions).",
+    "★ `decorates` IS RULED BY `no-addressable-target` (E10, 2026-11-29), and the falsifier was CHANGED to java's " +
+    "(annotation on a declaration) because the earlier one was rust's (an applied callable) and answered a question " +
+    "this language does not ask. MEASURED over the whole admitted population: **3,128 module attributes sit DIRECTLY " +
+    "above a declaration** (@spec 1,771 · @doc 562 · @impl 297 · @deprecated 173 · @enforce_keys 57 · @compile 34 · " +
+    "@derive 24 …) and their VALUES are data (expr 1,948 · boolean 710 · string 184 · none 113 · list 71 · tuple 60 · " +
+    "alias 35 · number 6 · struct 1). NO attribute NAME is a declared symbol, so no edge target exists; the 35 " +
+    "alias-valued ones are @derive/@behaviour contracts, already published as `implements`.",
   partOfRuntime:
-    "★ `part_of` IS GRAMMAR-ABSENCE: 0 include-tokens over the whole population; `Code.eval_file` (6 sites) is a " +
-    "RUNTIME function call that creates a new binding scope per eval — the opposite of the contract's \"a part shares " +
-    "the library's single scope\". The fleet's implemented part_of set is unanimously textual file-inclusion directives.",
+    "★ `part_of` IS NOW IMPLEMENTED (E11, 2026-11-29) AND THIS CAVEAT USED TO SAY \"0 include-tokens, " +
+    "grammar-absence\" — that ruling was measured with a TOKEN GREP, and a grep cannot see a CALL: **252 " +
+    "literal-path `Code.require_file|compile_file|eval_file` sites** exist in the admitted corpus. The quoted " +
+    "include is the fleet's `part_of` (c/cpp/css rule); the `require`/`import` DIRECTIVES keep their `imports` " +
+    "rows. MEASURED: 247 rows published, 247 verified by the file claim, 0 unresolved.",
   populationRule:
     `★ THE POPULATION IS THE GIT-TRACKED SET, NOT THE DISK: \`git ls-files\` per repository under \`.corpus\`, ` +
     `.ex/.exs admitted, 1 MiB cap. MEASURED 2026-10-25: ${admitted} admitted over ${repos} repositories carrying an ` +
