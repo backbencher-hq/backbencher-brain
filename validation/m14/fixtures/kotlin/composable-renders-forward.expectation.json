@@ -1,0 +1,95 @@
+{
+  "fixtureId": "kotlin/composable-renders-forward",
+  "language": "kotlin",
+  "authoredBeforeAnalyzerRun": true,
+  "rationale": "THE `renders` GATE'S SATISFIABILITY, PINNED — AND THE CORRECTION OF A WRONG DIAGNOSIS. This fixture was written to be RED against a reported defect: the emitter at real-kotlin-analyzer.ts builds its `composableNames` set from `symbols` AS THE WALK SEES THEM, which looked like it could only see components declared EARLIER in the same file, making a FORWARD reference invisible. MEASURED: that diagnosis is WRONG, and the fixture passed on its first run. `analyze()` runs in phases — PHASE 1 `extractSymbolsWithScoping` completes the WHOLE symbol list, THEN PHASE 2 `analyzeRelationships` emits edges (real-kotlin-analyzer.ts:651-653) — so `symbols` is already complete when the renders emitter reads it and a forward reference resolves exactly like a backward one. Verified directly: ForwardScreen->LaterHeader (line 16), ForwardScreen->LaterBadge (line 17), BackwardUser->LaterHeader (line 41) = 3 edges. THE REAL LIMIT IS A DIFFERENT ONE and it is NOT in-file ordering: the composable set is built from THIS FILE's symbols only, so an IMPORTED component (`Text(...)` from androidx.compose) can never match, and a composable declared in ANOTHER FILE is invisible. Measured on a two-file probe: 0 renders edges across the file boundary. That limit is CORPUS-UNEXERCISED rather than repaired — the whole admitted corpus carries 0 `androidx.compose` imports and 0 `@Composable` sites, so an imported-component channel could not be verified against a single real row, and an emitter that cannot be verified is worse than a recorded absence. This fixture stays as the REGRESSION PIN that in-file forward references keep working, and it re-pins the impostor stops so no future widening of the gate can turn a plain function into a render.",
+  "expectSymbols": [
+    {
+      "name": "ForwardScreen",
+      "kind": "function"
+    },
+    {
+      "name": "LaterHeader",
+      "kind": "function"
+    },
+    {
+      "name": "LaterBadge",
+      "kind": "function"
+    },
+    {
+      "name": "ForwardPlainUser",
+      "kind": "function"
+    },
+    {
+      "name": "LaterPlain",
+      "kind": "function"
+    },
+    {
+      "name": "BackwardUser",
+      "kind": "function"
+    }
+  ],
+  "expectRelationships": [
+    {
+      "type": "renders",
+      "from": "ForwardScreen",
+      "target": "LaterHeader"
+    },
+    {
+      "type": "renders",
+      "from": "ForwardScreen",
+      "target": "LaterBadge"
+    },
+    {
+      "type": "renders",
+      "from": "BackwardUser",
+      "target": "LaterHeader"
+    }
+  ],
+  "expectRelationshipCount": [
+    {
+      "type": "renders",
+      "from": "ForwardScreen",
+      "target": "LaterHeader",
+      "equals": 1
+    },
+    {
+      "type": "renders",
+      "from": "ForwardScreen",
+      "target": "LaterBadge",
+      "equals": 1
+    },
+    {
+      "type": "renders",
+      "from": "BackwardUser",
+      "target": "LaterHeader",
+      "equals": 1
+    }
+  ],
+  "forbidRelationships": [
+    {
+      "type": "renders",
+      "from": "ForwardPlainUser",
+      "target": "LaterPlain",
+      "note": "a FORWARD reference to a PLAIN function is not a render: the two-pass fix corrects VISIBILITY, it does not remove the marker requirement. If this fires, the fix widened the gate instead of correcting it"
+    },
+    {
+      "type": "renders",
+      "from": "ForwardPlainUser",
+      "target": "LaterHeader",
+      "note": "a plain function renders nothing at all"
+    },
+    {
+      "type": "renders",
+      "from": "LaterHeader",
+      "target": "LaterHeader",
+      "note": "no self edge: recursion is not a render"
+    }
+  ],
+  "superseded_diagnosis": {
+    "claim": "the renders gate is structurally unsatisfiable because composableNames is built from symbols already published",
+    "measured": "FALSE. PHASE 1 extracts every symbol before PHASE 2 emits relationships, so in-file forward references resolve. 3/3 expected edges emitted.",
+    "real_limit": "cross-file and imported components: the composable set is per-file, so a component declared in another file, or imported from androidx.compose, cannot match. Probed: 0 edges across a file boundary.",
+    "why_not_fixed": "the corpus carries 0 androidx.compose imports and 0 @Composable sites (measured across every repository in the corpus root), so the channel cannot be verified on a single real row. Recorded as a corpus-unexercised absence, which is the astute call the lead's own rule prescribes for the zero case."
+  }
+}
