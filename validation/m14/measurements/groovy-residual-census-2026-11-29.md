@@ -181,6 +181,39 @@ consumer-visible contract change (the `imports-dependency` and `imports-dependen
 dotted-path shape, and `parallel-indexer` relies on the NULL source for `source_external`). Priced, not
 attempted.
 
+## 4c. THE TYPE-POSITION CLASSES — `instantiates`, `extends`, `implements`, `uses`
+
+The four classes with no table yet. Same discriminating question, applied to CLASS-LIKE declarations
+only (7,755 across 8,078 files), because these types' targets are type names by construction.
+
+| label | unresolved | corpus DECLARES | absent everywhere | dotted |
+| --- | --- | --- | --- | --- |
+| instantiates | 604 | 184 (30.5%) | **406 (67.2%)** | 14 |
+| extends | 191 | 65 (34.0%) | **126 (66.0%)** | 0 |
+| implements | 108 | 69 (63.9%) | 37 (34.3%) | 2 |
+| uses | 739 | 12 (1.6%) | **727 (98.4%)** | 0 |
+
+**`instantiates` and `extends` are the CLAIMABLE end** — two thirds of each names a class declared
+nowhere in the corpus, and the tops are library types: `SchemaTraverser`(25) `File`(18)
+`StringWriter`(13) `URL`(11) `UnsupportedOperationException`(10) for instantiates; `Specification`(76)
+`Plugin`(5) for extends. These are the shapes a type-position citation could certify.
+
+**BUT THE VOCABULARY FOR THEM DOES NOT EXIST, AND INVENTING IT WOULD BE THE FABRICATION THIS ROUND
+REFUSES.** The claim mechanism is `languageNamespace` — a list of namespace ROOTS matched against a
+target's segments. These targets are BARE (`File`, `Specification`), so a root list cannot match them;
+the only list that could is a 171-name symbol-level vocabulary of library CLASSES. That would be a
+different instrument from the one the four lanes validated, its safety would rest entirely on the census
+being complete, and the `groovy-annotation-libraries` precedent shows it is possible — but it is a NEW
+vocabulary class (library types, not annotation types) proposed on the last day of a round, where the
+bar is a census proving the corpus declares none of the names. **This census proves the opposite for
+`implements` (63.9% declared) and is silent on the population scale for the rest.** Priced, refused,
+recorded — not shipped on a slice.
+
+**`uses` is the opposite and worth stating plainly: 98.4% of its bare residual names something no
+class-like declaration matches.** That is not a citation opportunity — its targets are FIELD/PROPERTY
+names (`projectDirectory` 16, `path` 8, `associatedEntity` 8, `session` 7), i.e. value reads on
+receivers, which is the same dynamic-DSL floor `calls` sits on. Named, not chased.
+
 ## 5. THE RULING THIS CENSUS BUYS
 
 1. **Do NOT build the import/namespace claim for `calls`/`uses`/`instantiates`.** 99.9% / 100% / 97.9%
