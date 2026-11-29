@@ -111,6 +111,24 @@ baseline. Neither guard fired falsely in this wave.
 **A cell excluded is a cell not counted.** All means here are over valid cells only; the counts on
 this page are what the guards allowed through.
 
+## Run-to-run variance is the same size as the effect
+
+The same task, run **twice with the same arm A**, produced:
+
+| task | run 1 | run 2 | difference |
+|---|---|---|---|
+| `t3-filemap-d3ec10d` | **0.4444** (TA1W) | **0.3750** (TA2W) | **0.069** |
+
+This is the single most important number on the page, because **0.069 is the size of the entire
+A-vs-C mean difference reported above (−0.036)**. Two identical control runs differ by twice the
+effect being measured.
+
+The consequence is blunt: with one run per cell, a difference of this size cannot be distinguished
+from noise, and neither can a difference of the opposite sign. That is not a reason to prefer one
+arm — it is the reason **n≥10 was the target and n=3 is called preliminary**. Any reader tempted to
+read the −0.036 as evidence against bb should read this table first; it says the instrument cannot
+yet resolve differences of that magnitude.
+
 ## Findings worth keeping
 
 1. **Corpus shape is the lever.** 5–10 source files produces a 0.00–0.95 spread on the control arm;
