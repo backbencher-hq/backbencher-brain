@@ -1396,7 +1396,19 @@ export function normTarget(t: string): string {
   const s = t.trim()
   const cut = s.search(/[[<]/)
   const head = cut > 0 ? s.slice(0, cut) : s
-  return lastSegment(head)
+  // A TRAILING `/arity` IS AN IDENTITY SUFFIX, NOT PART OF THE NAME (elixir lane, 2026-11-29).
+  // Elixir dispatches on name+arity, so the elixir analyzer publishes `Owner.name/arity` as the
+  // qualified identity and spells a qualified call's target the same way (`Enum.map/2`). THIS
+  // INSTRUMENT COMPARES NAMES, not identities: the leaf is what a truth row can express, and the
+  // arity identity is measured by the gate's key space, not here. MEASURED before the strip: the
+  // elixir lane read MISSING 1,197 / unexplained 1,088 (36.9%) against 5 MISSING before E3/E4 -
+  // every `NaiveDateTime.to_string/1` edge failed to match the truth's `to_string`, which is a
+  // finding about this comparison, not about the lane. After: see the differential artifact.
+  //
+  // The strip is anchored and requires digits, so a name that merely contains a slash is untouched,
+  // and no other lane's targets end this way (checked: the fleet's other identities are dotted
+  // paths, and a member literally named `foo/1` is not a name any served grammar produces).
+  return lastSegment(head).replace(/\/\d+$/, "")
 }
 /**
  * LOCAL-BINDING AUDIT TARGET (depth campaign, 2026-10-19).
@@ -17076,7 +17088,13 @@ export function deriveElixirEdges(root: any): { label: string; from: string; tar
       // ELIXIR fleet-phase fix (2026-10-19): the analyzer's extractDirectiveName accepts an ATOM as
       // the first argument (`import :lists, as: MyList`), so the truth must too — the text fallback
       // composed ":lists, as: MyList" and surfaced as a permanent MISSING (measured: 1 on the draw).
-      if (f?.type === "alias" || f?.type === "identifier" || f?.type === "dot" || f?.type === "atom") return f.text
+      // A BOOLEAN LITERAL NAMES ITSELF (elixir lane, 2026-11-29). `alias true, as: True` is Elixir's
+      // own test of alias-ing a non-module value, and `true` parses as a `boolean` node, not an
+      // `atom`. The fallback then composed the WHOLE argument list into a target — the truth published
+      // `references Kernel.ExpansionTest -> "true, as: True"`, which is not a name anything can
+      // resolve, and the analyzer (which refuses the directive) was convicted of a MISSING row for
+      // being right. Same defect class as the brace-import row: the truth's spelling, not the lane's.
+      if (f?.type === "alias" || f?.type === "identifier" || f?.type === "dot" || f?.type === "atom" || f?.type === "boolean" || f?.type === "integer" || f?.type === "float") return f.text
     }
     let out = ""
     for (const ch of args.text) { if (ch === "(" || ch === ")") continue; out += ch }
@@ -17304,7 +17322,14 @@ export function deriveElixirEdges(root: any): { label: string; from: string; tar
             aliasFrames.push(fnMfr)
             pushed = true
           }
-        } else if (DIRECTIVES.has(target)) {
+        } else if (DIRECTIVES.has(target) && !isHead(n) && !isAttr(n)) {
+          // A DIRECTIVE-SHAPED CALL IN A DECLARATION POSITION IS NOT A DIRECTIVE (elixir lane,
+          // 2026-11-29). `@spec require([Path.t()], require_opts())` and
+          // `defmacro use(module, opts \\ [])` are the language DEFINING `require`/`use`, and the
+          // truth read both as applications: it published `references Kernel.ParallelCompiler ->
+          // "[Path.t], require_opts"` (the raw argument text, which is not a name) and
+          // `references require -> files`. The analyzer refuses both — this is the same guard the
+          // generic call branch above now carries, applied to the branch that was still missing it.
           const args = find(n, (c) => c.type !== "identifier")
           if (args) {
             const rawModuleName = modName(args)
@@ -17650,7 +17675,19 @@ export function deriveElixirEdges(root: any): { label: string; from: string; tar
             }
             if (modScope) push("instantiates", stack.length > 0 ? innerOf(stack) : "Global", modScope)
           }
-        } else if (target && !DECL_KW.has(target) && !DIRECTIVES.has(target) && !DEFS.has(target)) {
+        } else if (target && !DECL_KW.has(target) && !DIRECTIVES.has(target) && !DEFS.has(target) && !isHead(n) && !isAttr(n)) {
+          // A DECLARATION HEAD IS NOT AN EVALUATION, AND AN ATTRIBUTE READ IS NOT A CALL (elixir lane,
+          // 2026-11-29). Two truth-side false positives were live here, both found by the differential's
+          // own MISSING rows and reproduced minimally:
+          //   `def session_config(overrides \\ [])` - the head's inner `call` node (the declared NAME)
+          //       reached this branch and pushed `calls Endpoint -> session_config`. The analyzer refuses
+          //       it (`isDefHead`), correctly: nothing is invoked.
+          //   `def f do @available_compiler_options end` - an attribute READ parses as `@` applied to a
+          //       CALL, so the read form pushed `calls Code -> available_compiler_options`. The analyzer
+          //       refuses it too.
+          // The `\\`-RHS escape inside `isHead` keeps a default-value expression an evaluation, so
+          // `def f(x \\ g())` still derives `g()`, and `isAttr` is false for a call INSIDE an attribute
+          // value (EX-A17: `@section %Spark.Dsl.Section{build: Spark.Dsl.build(:thing)}` still derives).
           if (!skipCall(n, target)) emitCall(n, target, stack)
         }
       } else if (t === "unary_operator" && n.childCount > 0 && n.child(0)?.text === "&") {
@@ -18797,6 +18834,19 @@ export function deriveClojureEdges(root: any): { label: string; from: string; ta
 // (patterns are constructor_pattern/paren_pattern nodes, never applications)
 // but it is mirrored so a future grammar that app-lifts a pattern cannot
 // silently start fabricating instantiates.
+/** Every named descendant of `type` under `n` (walk order, own collection). */
+function allNamedNodes(n: any, type: string): any[] {
+  const out: any[] = []
+  const stack: any[] = [n]
+  while (stack.length > 0) {
+    const x = stack.pop()
+    if (!x) continue
+    if (x.type === type) { out.push(x); continue }
+    for (let i = 0; i < (x.namedChildCount ?? 0); i++) stack.push(x.namedChild(i))
+  }
+  return out
+}
+
 export function deriveCleanEdges(root: any): { label: string; from: string; target: string }[] {
   const edges: { label: string; from: string; target: string }[] = []
   const seen = new Set<string>()
@@ -18809,6 +18859,9 @@ export function deriveCleanEdges(root: any): { label: string; from: string; targ
     // oracle must derive the same edge or report a phantom MISSING (measured:
     // 19 such edges across Clyde, e.g. UtilStrictLists.icl).
     if (!from || !target) return
+    // A TYPE THAT NAMES ITSELF states nothing (`Files -> Files`, `TC__Unit -> TC__Unit` are
+    // constructor-named-like-their-type spellings). Self-loops are real only for `calls`.
+    if (label === "references" && from === target) return
     const k = `${label}|${from}|${target}`
     if (seen.has(k)) return
     seen.add(k)
@@ -18884,6 +18937,15 @@ export function deriveCleanEdges(root: any): { label: string; from: string; targ
   // a declaration's body is not descended, so a where-local's name is never
   // declared (and its body therefore attributes to nothing).
   const declared = new Set<string>()
+  // THE NAME-SPACE SPLIT the analyzer's `collectNames` builds, and the reason the first version of
+  // this oracle mislabelled 501 constructions as real: Clean types an UPPERCASE FUNCTION `constructor`
+  // exactly as it types a data constructor, so "uppercase head ⇒ instantiates" is not the language's
+  // rule — the FILE's own declarations are. MEASURED on the whole corpus, split by target
+  // (`/tmp/clean-probe/split.mts`): of the 962 truth-only `instantiates`, 501 named a declared
+  // FUNCTION, 65 a declared CONSTRUCTOR and 565 a name declared in another module.
+  const declaredCtors = new Set<string>()
+  const declaredClasses = new Set<string>()
+  const declaredTypeNames = new Set<string>()
   {
     const stack: any[] = [root]
     while (stack.length > 0) {
@@ -18891,6 +18953,38 @@ export function deriveCleanEdges(root: any): { label: string; from: string; targ
       if (n.type === "function_declaration") { const nm = declName(n); if (nm) declared.add(nm); continue }
       if (n.type === "type_signature") { const nm = sigDeclName(n); if (nm) declared.add(nm); continue }
       if (n.type === "operator_definition") { const nm = operatorName(n); if (nm) declared.add(nm); continue }
+      // A MACRO IS A CALLABLE this file declares (`IsLower c :== …`, `Mac :== 3`): the analyzer resolves
+      // an uppercase application through `declaredFunctions`, which the macro pass fills. Without this
+      // the oracle read every macro application as a construction or as nothing — 398 of the 943
+      // analyzer-only `calls` on clean-stdlib alone.
+      if (n.type === "macro_definition") {
+        const nm = n.childForFieldName?.("name")?.text ?? firstOf(n, "identifier")?.text ?? firstOf(n, "constructor")?.text
+        if (nm) declared.add(nm)
+      }
+      if (n.type === "class_declaration") {
+        const nm = n.childForFieldName?.("name")?.text ?? firstOf(n, "identifier")?.text
+        if (nm) declaredClasses.add(nm)
+      }
+      if (n.type === "type_definition") {
+        const nm = n.childForFieldName?.("name")?.text ?? firstOf(n, "constructor")?.text
+        if (nm) declaredTypeNames.add(nm)
+        // The constructors sit under the DEFINITION BODY (`type_definition → constructor(name) +
+        // type_definition_body → data_constructors → data_constructor → constructor`), so a scan of the
+        // declaration's direct children finds the TYPE's name and never a constructor.
+        const body = firstOf(n, "type_definition_body") ?? n
+        {
+          const dst: any[] = [body]
+          while (dst.length > 0) {
+            const x = dst.pop()
+            if (x.type === "data_constructor") {
+              const ctor = firstOf(x, "constructor")
+              if (ctor?.text) declaredCtors.add(ctor.text.trim())
+              continue
+            }
+            for (const c of kids(x)) dst.push(c)
+          }
+        }
+      }
       for (const c of kids(n)) stack.push(c)
     }
   }
@@ -18945,7 +19039,8 @@ export function deriveCleanEdges(root: any): { label: string; from: string; targ
         node.type === "operator_definition" ||
         node.type === "type_definition" ||
         node.type === "class_declaration" ||
-        node.type === "instance_declaration"
+        node.type === "instance_declaration" ||
+        node.type === "macro_definition"
       ) currentFunction = undefined
       if (scopeStack.length > 0 && scopeStack[scopeStack.length - 1].node === node) scopeStack.pop()
       continue
@@ -18972,7 +19067,26 @@ export function deriveCleanEdges(root: any): { label: string; from: string; targ
       if (nameNode?.text) { scopeStack.push({ node, name: nameNode.text, kind: "interface" }); pushedScope = true }
     } else if (node.type === "instance_declaration") {
       const className = firstOf(node, "instance_class")?.text || ""
-      const targetType = firstOf(node, "constructor")?.text || ""
+      // THE TARGET IS THE LAST NAMEABLE ARGUMENT (mirror of `instanceTargetName`): `instance fromBool
+      // {#Char}` targets `{#Char}`, `instance toString (List a)` targets `List` (a type application's
+      // name is its HEAD, never the whole spelling), and `instance length [!]` targets `[!]` with the
+      // source's layout whitespace removed. Reading only the first `constructor` child gave the wrong
+      // target for every unboxed/list/application head — 172 analyzer-only `implements` rows.
+      const targetOf = (arg: any): string | null => {
+        if (!arg) return null
+        if (arg.type === "constructor" || arg.type === "type_function" || arg.type === "dotted_type") return arg.text
+        if (arg.type === "tuple_type" || arg.type === "list_type") return String(arg.text ?? "").replace(/\s+/g, "")
+        if (arg.type === "type_application") {
+          const head = arg.namedChild(0)
+          const hn = targetOf(head)
+          if (!hn) return arg.text
+          return hn.replace(/^\(/, "").replace(/\)$/, "")
+        }
+        return null
+      }
+      const args = (node.childrenForFieldName?.("argument") ?? []).filter(Boolean)
+      const names = args.map(targetOf).filter((x: any) => !!x)
+      const targetType = names.length > 0 ? names[names.length - 1] : (firstOf(node, "constructor")?.text ?? "")
       if (className && targetType) {
         push("implements", targetType, className)
         scopeStack.push({ node, name: targetType, kind: "class" })
@@ -19016,6 +19130,23 @@ export function deriveCleanEdges(root: any): { label: string; from: string; targ
           pushedScope = true
         }
       }
+    } else if (node.type === "macro_definition") {
+      // A MACRO'S BODY IS A FRAME: `IsAlpha c :== IsUpper c || IsLower c` attributes both applications
+      // to `IsAlpha`. The analyzer's `currentFrame` covers macro definitions, and this walk did not, so
+      // 1,345 `local function call` rows and 203 `uppercase function application` rows inside macro
+      // bodies had no truth (the largest single `calls` class on the corpus).
+      if (currentScope?.kind === "namespace") {
+        stack.push({ node, exit: true, hasRestore: true, restore: currentFunction })
+        currentFunction = undefined
+        scopeStack.push({ node, name: "local", kind: "namespace" })
+      } else {
+        const nm = node.childForFieldName?.("name")?.text ?? firstOf(node, "identifier")?.text ?? firstOf(node, "constructor")?.text
+        if (nm) {
+          currentFunction = nm
+          scopeStack.push({ node, name: nm, kind: "function" })
+          pushedScope = true
+        }
+      }
     } else if (node.type === "where_block") {
       // where-locals: scoped noise (the current function is NOT cleared here —
       // only the local's own function_declaration clears it).
@@ -19027,7 +19158,18 @@ export function deriveCleanEdges(root: any): { label: string; from: string; targ
         if (head.type === "qualified_identifier") {
           push("calls", currentFunction, head.text)
         } else if (head.type === "constructor") {
-          if (!isPatternPosition(node)) push("instantiates", currentFunction, head.text)
+          // The analyzer's branches, in its order (real-clean-analyzer.ts `extractApplication`):
+          // a CONSTRUCTOR this file declares constructs; a declared uppercase FUNCTION or a declared
+          // CLASS is a CALL; a declared TYPE name is a `(User "x")` coercion and emits nothing; a name
+          // this file cannot classify is DECLINED (counted by the analyzer, never guessed).
+          const nm = head.text
+          if (isPatternPosition(node)) {
+            // pattern territory: no construction
+          } else if (declaredCtors.has(nm)) {
+            push("instantiates", currentFunction, nm)
+          } else if (declared.has(nm) || declaredClasses.has(nm)) {
+            push("calls", currentFunction, nm)
+          }
         } else if (head.type === "identifier") {
           if (declared.has(head.text)) push("calls", currentFunction, head.text)
         }
@@ -19042,6 +19184,148 @@ export function deriveCleanEdges(root: any): { label: string; from: string; targ
     const children = kids(node)
     for (let i = children.length - 1; i >= 0; i--) stack.push({ node: children[i] })
   }
+  // ── references: the lane's TYPE / CONTEXT / MEMBER contract ──────────────
+  // The analyzer publishes a `references` edge for every type a declaration NAMES (a signature's
+  // types, a record field's type, a data constructor's argument types, a type synonym's right-hand
+  // side, a class/instance context, a `special` member's type). This oracle had NO rule for any of
+  // them, so 6,439 analyzer rows — two thirds of the label — had no truth and every one of them read
+  // as fabrication. The rules below mirror the analyzer's own collector
+  // (`collectTypeRefs`/`readClassContext`), not its edge list: a TYPE VARIABLE is a binding, not a
+  // reference; a `dotted_type` (`.Int`) is the base type with a marker; a `single_quoted_name` is a
+  // module-qualified type whose quotes are notation.
+  const typeRefsOf = (n: any, out: string[] = []): string[] => {
+    if (!n) return out
+    if (n.type === "type_variable") return out
+    if (n.type === "constructor") { if (n.text?.trim()) out.push(n.text.trim()); return out }
+    if (n.type === "single_quoted_name") {
+      const t = String(n.text ?? "").replace(/^'/, "").replace(/'$/, "")
+      if (t) out.push(t)
+      return out
+    }
+    if (n.type === "unique_var_type") {
+      for (let i = 0; i < n.namedChildCount; i++) {
+        const c = n.namedChild(i)
+        if (!c || c.type === "type_variable") continue
+        if (c.startIndex > n.startIndex) typeRefsOf(c, out)
+      }
+      return out
+    }
+    for (let i = 0; i < n.namedChildCount; i++) typeRefsOf(n.namedChild(i), out)
+    return out
+  }
+  const OPERATOR_CONSTRAINT_TYPES = new Set([
+    "operator_compare", "operator_add", "operator_mul", "operator_div", "operator_sub",
+    "operator_equals", "operator_plus", "operator_minus", "operator_times",
+  ])
+  const contextClassesOf = (context: any): string[] => {
+    const out: string[] = []
+    if (!context) return out
+    let expectName = true
+    for (let i = 0; i < context.childCount; i++) {
+      const c = context.child(i)
+      if (!c) continue
+      if (!c.isNamed) {
+        if (c.type === "," || c.type === "&") expectName = true
+        continue
+      }
+      if (!expectName) continue
+      expectName = false
+      if (c.type === "constructor" || c.type === "identifier" || OPERATOR_CONSTRAINT_TYPES.has(c.type)) {
+        if (c.text?.trim()) out.push(c.text.trim())
+      }
+    }
+    return out
+  }
+  {
+    const stackR: any[] = [root]
+    while (stackR.length > 0) {
+      const n = stackR.pop()
+      if (n.type === "type_signature") {
+        const source = sigDeclName(n)
+        if (source) {
+          // The grammar puts a signature's constraint in a `class_context` child (a definition's is
+          // `context`), and a `special` block as a `special_block` child. Both were falling through to
+          // the type walk, which published their types as `declared_type` instead of the lane's own
+          // labels (`class_context` / `special_type`) — 138 + 117 analyzer-only rows, and the same
+          // count truth-only in the other direction.
+          const ctxNode = firstOf(n, "context") ?? firstOf(n, "class_context")
+          for (const cls of contextClassesOf(ctxNode)) if (cls !== source) push("references", source, cls)
+          for (let i = 0; i < n.namedChildCount; i++) {
+            const c = n.namedChild(i)
+            if (!c) continue
+            if (c.type === "signature_name" || c.type === "context" || c.type === "class_context") continue
+            if (c.type === "special_block") {
+              for (const m of kids(c)) {
+                if (m.type !== "special_member") continue
+                for (let k = 0; k < m.namedChildCount; k++) {
+                  const mc = m.namedChild(k)
+                  if (!mc || mc.type === "type_variable") continue
+                  for (const r of typeRefsOf(mc)) if (r !== source) push("references", source, r)
+                }
+              }
+              continue
+            }
+            for (const r of typeRefsOf(c)) if (r !== source) push("references", source, r)
+          }
+        }
+        continue // a signature's subtree is a type tree; nothing else lives there
+      }
+      if (n.type === "type_definition") {
+        const nm = n.childForFieldName?.("name")?.text ?? firstOf(n, "constructor")?.text
+        const body = firstOf(n, "type_definition_body")
+        if (nm && body) {
+          const ctors = allNamedNodes(body, "data_constructor")
+          // The pinned grammar spells a record member `record_field` under a `record_definition`
+          // (`record_definition → record_field → identifier + type`), NOT `field`; the first version of
+          // this rule looked for `field` and derived nothing, so all 583 record-field type references
+          // read as fabrication.
+          const fields = [...allNamedNodes(body, "record_field"), ...allNamedNodes(body, "field")]
+          if (fields.length > 0) {
+            for (const f of fields) {
+              const fNameNode = firstOf(f, "field_name") ?? firstOf(f, "identifier")
+              const fName = fNameNode?.text?.trim()
+              if (!fName) continue
+              for (let i = 0; i < f.namedChildCount; i++) {
+                const c = f.namedChild(i)
+                if (!c || c === fNameNode) continue
+                for (const r of typeRefsOf(c)) push("references", fName, r)
+              }
+            }
+          } else if (ctors.length > 0) {
+            for (const ctor of ctors) {
+              const cName = firstOf(ctor, "constructor")?.text?.trim()
+              if (!cName) continue
+              for (let i = 0; i < ctor.namedChildCount; i++) {
+                const c = ctor.namedChild(i)
+                if (!c || c === firstOf(ctor, "constructor")) continue
+                for (const r of typeRefsOf(c)) push("references", cName, r)
+              }
+            }
+          } else {
+            for (let i = 0; i < body.namedChildCount; i++) {
+              const c = body.namedChild(i)
+              if (!c) continue
+              for (const r of typeRefsOf(c)) push("references", nm, r)
+            }
+          }
+        }
+        continue
+      }
+      if (n.type === "class_declaration") {
+        const nm = firstOf(n, "class_name")?.text
+        if (nm) for (const cls of contextClassesOf(firstOf(n, "context"))) push("references", nm, cls)
+        // its members are signatures, handled above
+        continue
+      }
+      if (n.type === "instance_declaration") {
+        const target = firstOf(n, "constructor")?.text
+        if (target) for (const cls of contextClassesOf(firstOf(n, "context"))) push("references", target, cls)
+      }
+      for (let i = 0; i < n.namedChildCount; i++) stackR.push(n.namedChild(i))
+    }
+  }
+
+
   return edges
 }
 
