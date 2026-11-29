@@ -291,6 +291,11 @@ analyzer hygiene clean, regex literals 0.
    boundaries from the 2026-11-28 audit, unchanged.
 4. `type_role` (3), `fundep` (5), `prefix_tuple` (17), standalone kind signatures (0 in a 300-file
    draw) are RULED with those counts: none names a declaration another declaration depends on.
+5. A `part_of` CPP include targets `MachDeps.h`, a header GHC GENERATES — it exists nowhere in the
+   repository, so "unresolved" is the true answer for those 3 rows, not a gap.
+6. An instance's methods are contained only when the owner is a class/type DECLARED in the file; an
+   instance's own name (the type it instantiates) does not license containment. This is the analyzer's
+   long-standing rule and the oracle now mirrors it instead of expecting one more row.
 
 ### The lane oracle is WIRED, and the comparison now sees twelve labels (2026-11-28)
 
