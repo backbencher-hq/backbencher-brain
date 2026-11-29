@@ -2880,6 +2880,15 @@ export class RealCleanAnalyzer implements ASTEngine.LanguageAnalyzer {
       md.scopedName = scopedName
     }
     if (node.type === "generic_case_definition") this.addCaseKind(md, node)
+    // A CLASS OR INSTANCE MEMBER IS ADDRESSED AS `<owner>.<member>` — the spelling the lane's own
+    // `overrides` and `contains` edges already use (`Int.show`, `Show.show`). Members carried NO
+    // qualifiedName, so those endpoints matched no declaration and every one of the lane's 306
+    // `overrides` rows read ambiguous (2 resolved). The owner is the scope a member is declared in:
+    // the class for a class body, the instance's target type for an instance body.
+    const symOwner = isLocal ? this.localOwner(ctx) : currentScope?.name || ctx.currentModule
+    const memberQn = !scopedName && !isLocal && (kind === ASTEngine.SymbolKind.Method || kind === ASTEngine.SymbolKind.Property) && currentScope?.name
+      ? `${currentScope.name}.${name}`
+      : undefined
     const sym: ASTEngine.UniversalSymbol = {
       name,
       kind,
@@ -2888,8 +2897,8 @@ export class RealCleanAnalyzer implements ASTEngine.LanguageAnalyzer {
       // The store's `qualified_name`, which is what relationship endpoints are
       // resolved against. A module-level symbol needs none: its name is already
       // unique in the file, and the store falls back to `name`.
-      ...(scopedName ? { qualifiedName: scopedName } : {}),
-      ownerName: isLocal ? this.localOwner(ctx) : currentScope?.name || ctx.currentModule,
+      ...(scopedName ? { qualifiedName: scopedName } : memberQn ? { qualifiedName: memberQn } : {}),
+      ownerName: symOwner,
       ownerKind: isLocal ? ASTEngine.SymbolKind.Function : currentScope?.kind,
       // A callable reached only through an ERROR region has no knowable scope, so it
       // is not part of the module's API and must not claim to be exported.
@@ -3248,7 +3257,13 @@ export class RealCleanAnalyzer implements ASTEngine.LanguageAnalyzer {
       kind,
       range: this.nodeToRange(node),
       scope: currentScope?.name,
-      ...(isLocal ? { qualifiedName: ctx.currentFrame === undefined ? name : `${ctx.currentFrame}.${name}` } : {}),
+      // A CLASS MEMBER'S ADDRESS IS `<class>.<member>` — the spelling the lane's `overrides` endpoints
+      // use. Without it `Show.show` matched no declaration and every override row was ambiguous.
+      ...(isLocal
+        ? { qualifiedName: ctx.currentFrame === undefined ? name : `${ctx.currentFrame}.${name}` }
+        : isMember && currentScope?.name
+          ? { qualifiedName: `${currentScope.name}.${name}` }
+          : {}),
       ownerName: isLocal ? this.localOwner(ctx) : currentScope?.name || ctx.currentModule,
       ownerKind: isLocal ? ASTEngine.SymbolKind.Function : currentScope?.kind,
       // A callable reached only through an ERROR region has no knowable scope, so it
@@ -3335,7 +3350,13 @@ export class RealCleanAnalyzer implements ASTEngine.LanguageAnalyzer {
    * those are real `references` edges.
    */
   private processSpecialBlock(node: Node, ctx: CleanContext): void {
-    const owner = this.relationshipSource(ctx) ?? this.enclosingDeclarationName(node)
+    // THE SPECIALISED DECLARATION IS THE OWNER, NOT THE MODULE. `relationshipSource` returns
+    // `currentFrame ?? currentModule`, and `currentModule` is never undefined, so the `??` never reached
+    // `enclosingDeclarationName` — every `special` block published its types against the MODULE and the
+    // declaration itself (the signature the block belongs to) got nothing. MEASURED: StdDebug.dcl read
+    // `references StdDebug -> Char/Int`, and StdList.dcl's `avg :: … special a=Int` published no edge
+    // at all, because the two files differ in whether a frame happened to be current.
+    const owner = this.enclosingDeclarationName(node) ?? this.relationshipSource(ctx)
     if (!owner) return
     ctx.patterns["Specialised Members"] = true
     for (let i = 0; i < node.namedChildCount; i++) {
@@ -3792,6 +3813,10 @@ export class RealCleanAnalyzer implements ASTEngine.LanguageAnalyzer {
     let p: Node | null = node.parent
     while (p) {
       if (CALLABLE_NODE_TYPES.has(p.type)) return this.callableDeclaredName(p)
+      // A SIGNATURE IS A DECLARATION with a name: a `special` block inside `avg :: … special a=Int`
+      // belongs to `avg`, not to the module. `type_signature` was not in the callable set (it declares a
+      // type, not a body), so the climb walked past it and the block's owner became the module.
+      if (p.type === "type_signature") return this.declarationName(p) ?? undefined
       if (p.type === "class_declaration" || p.type === "instance_declaration" || p.type === "type_definition" || p.type === "generic_declaration") {
         return p.childForFieldName("name")?.text
       }

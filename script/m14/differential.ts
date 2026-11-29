@@ -19027,12 +19027,25 @@ export function deriveCleanEdges(root: any): { label: string; from: string; targ
   // `currentFunction` is the enclosing function a call attributes to.
   let currentModule: string | undefined
   let currentFunction: string | undefined
+  // LEXICAL LOCAL IDENTITIES (`<frame>.<local>`), the analyzer's `resolveCallableTarget`: a where-local
+  // SHADOWS the module callable of the same name, so a call inside its body targets the local's scoped
+  // identity. Without this the oracle attributed those calls to the module name and the analyzer's
+  // scoped rows read as fabrication (704 + 282 rows on the corpus).
+  const localsStack: Map<string, string>[] = []
+  const lookupLocal = (name: string): string | undefined => {
+    for (let i = localsStack.length - 1; i >= 0; i--) {
+      const hit = localsStack[i].get(name)
+      if (hit !== undefined) return hit
+    }
+    return undefined
+  }
   const scopeStack: { node: any; name: string; kind: string }[] = []
   const stack: { node: any; exit?: boolean; restore?: string; hasRestore?: boolean }[] = [{ node: root }]
   while (stack.length > 0) {
     const frame = stack.pop()!
     const node = frame.node
     if (frame.exit) {
+      if (frame.popLocals) localsStack.pop()
       if (frame.hasRestore) currentFunction = frame.restore
       else if (
         node.type === "function_declaration" ||
@@ -19095,11 +19108,14 @@ export function deriveCleanEdges(root: any): { label: string; from: string; targ
     } else if (node.type === "function_declaration") {
       const localScope = scopeStack.length > 0 ? scopeStack[scopeStack.length - 1] : undefined
       if (localScope?.kind === "namespace") {
-        // Where-local function: scoped noise — its internals attribute to
-        // nothing (M11.11 closure boundary), and the enclosing function is
-        // restored afterwards.
+        // A WHERE-LOCAL IS A SCOPED CALLABLE, NOT SILENCE. The analyzer publishes `f.g` as the local's
+        // identity (its symbol carries `qualifiedName: "f.g"`) and attributes the local's body to that
+        // identity, so a call inside it reads `calls f.g -> target`. This walk cleared the frame
+        // instead, which made 1,340 `local function call` rows (the largest remaining class) look like
+        // edges the analyzer invented.
+        const nm = declName(node)
         stack.push({ node, exit: true, hasRestore: true, restore: currentFunction })
-        currentFunction = undefined
+        currentFunction = nm && currentFunction ? `${currentFunction}.${nm}` : (nm ?? currentFunction)
         scopeStack.push({ node, name: "local", kind: "namespace" })
       } else {
         const nm = declName(node)
@@ -19148,10 +19164,23 @@ export function deriveCleanEdges(root: any): { label: string; from: string; targ
         }
       }
     } else if (node.type === "where_block") {
-      // where-locals: scoped noise (the current function is NOT cleared here —
-      // only the local's own function_declaration clears it).
+      // Register the block's binders under the ENCLOSING frame, then walk it; the exit frame pops them.
       scopeStack.push({ node, name: "local", kind: "namespace" })
       pushedScope = true
+      const binders = new Map<string, string>()
+      // A where block's binders are wrapped: `where_block → local_binding → function_declaration`.
+      for (const b of kids(node)) {
+        const def = b.type === "local_binding" ? (kids(b)[0] ?? null) : b
+        if (!def) continue
+        const nm = def.type === "function_declaration" ? declName(def)
+          : def.type === "operator_definition" ? operatorName(def)
+          : def.type === "macro_definition" ? (def.childForFieldName?.("name")?.text ?? null)
+          : null
+        if (!nm) continue
+        binders.set(nm, currentFunction ? `${currentFunction}.${nm}` : nm)
+      }
+      localsStack.push(binders)
+      stack.push({ node, exit: true, hasRestore: true, restore: currentFunction, popLocals: true } as any)
     } else if (node.type === "application") {
       const head = (node.namedChildCount ?? 0) > 0 ? node.namedChild(0) : null
       if (head && currentFunction) {
@@ -19167,11 +19196,15 @@ export function deriveCleanEdges(root: any): { label: string; from: string; targ
             // pattern territory: no construction
           } else if (declaredCtors.has(nm)) {
             push("instantiates", currentFunction, nm)
+          } else if (lookupLocal(nm)) {
+            push("calls", currentFunction, lookupLocal(nm) as string)
           } else if (declared.has(nm) || declaredClasses.has(nm)) {
             push("calls", currentFunction, nm)
           }
         } else if (head.type === "identifier") {
-          if (declared.has(head.text)) push("calls", currentFunction, head.text)
+          const loc = lookupLocal(head.text)
+          if (loc) push("calls", currentFunction, loc)
+          else if (declared.has(head.text)) push("calls", currentFunction, head.text)
         }
       }
     } else if (node.type === "type_signature") {
@@ -19184,6 +19217,67 @@ export function deriveCleanEdges(root: any): { label: string; from: string; targ
     const children = kids(node)
     for (let i = children.length - 1; i >= 0; i--) stack.push({ node: children[i] })
   }
+  // ── overrides: the instance member against the class member it supplies ──
+  // The docs declared this label "COMPARED WITH NO TRUTH" because an oracle that reads the analyzer's
+  // rule would be a mirror. This rule is derived from the TREE instead: a class body's signatures name
+  // the members a class declares, and an instance body's definitions name the members it supplies; the
+  // pair is an override when the names are equal and both are written in this file. The analyzer's own
+  // guard is mirrored (a polymorphic instance whose owner collapses to the class names nothing).
+  {
+    const classMembers = new Map<string, Set<string>>()
+    const classOf = new Map<string, string>() // instance node id -> class name
+    const stackO: any[] = [root]
+    while (stackO.length > 0) {
+      const n = stackO.pop()
+      if (n.type === "class_declaration") {
+        const cn = firstOf(n, "class_name")?.text
+        const members = new Set<string>()
+        if (cn) {
+          for (const m of allNamedNodes(n, "class_member")) {
+            for (const sig of allNamedNodes(m, "type_signature")) {
+              const nm = sigDeclName(sig)
+              if (nm) members.add(nm)
+              break
+            }
+          }
+          classMembers.set(cn, members)
+        }
+      }
+      if (n.type === "instance_declaration") {
+        const cn = firstOf(n, "instance_class")?.text
+        if (cn) classOf.set(n.id, cn)
+      }
+      for (let i = 0; i < n.namedChildCount; i++) stackO.push(n.namedChild(i))
+    }
+    const stackI: any[] = [root]
+    while (stackI.length > 0) {
+      const n = stackI.pop()
+      if (n.type === "instance_declaration") {
+        const cn = classOf.get(n.id)
+        const members = cn ? classMembers.get(cn) : undefined
+        const args = (n.childrenForFieldName?.("argument") ?? []).filter(Boolean)
+        const names: string[] = []
+        for (const a of args) {
+          const nm = a?.type === "constructor" || a?.type === "type_function" || a?.type === "dotted_type"
+            ? a.text
+            : a?.type === "type_application" ? (a.namedChild(0)?.text ?? null) : null
+          if (nm) names.push(String(nm).replace(/[()]/g, ""))
+        }
+        const target = names.length > 0 ? names[names.length - 1] : (firstOf(n, "constructor")?.text ?? "")
+        if (cn && members && members.size > 0 && target && target !== cn) {
+          for (const m of allNamedNodes(n, "instance_member")) {
+            const def = firstOf(m, "function_declaration") ?? firstOf(m, "operator_definition")
+            const mn = def ? (def.type === "operator_definition" ? operatorName(def) : declName(def)) : null
+            if (!mn || !members.has(mn)) continue
+            push("overrides", `${target}.${mn}`, `${cn}.${mn}`)
+          }
+        }
+        continue
+      }
+      for (let i = 0; i < n.namedChildCount; i++) stackI.push(n.namedChild(i))
+    }
+  }
+
   // ── references: the lane's TYPE / CONTEXT / MEMBER contract ──────────────
   // The analyzer publishes a `references` edge for every type a declaration NAMES (a signature's
   // types, a record field's type, a data constructor's argument types, a type synonym's right-hand
