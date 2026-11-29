@@ -1,0 +1,4 @@
+# haskell differential — 2026-11-28, sample 60 per corpus, LANE ORACLE WIRED (12 labels compared)
+# BB_CORPUS_ROOT=/home/ishaq2321/bb_tests/repositories bun run script/m14/differential.ts --lang haskell --sample 60
+[cabal] haskell: files=60 tree-truth=1770 file-level-label-target-covered=1770 (100%) MISSING=0 | analyzer-edges=1527 unexplained=0 (0%) heuristic=0 hash=4dd9c57978839a32
+[hledger] haskell: files=60 tree-truth=5133 file-level-label-target-covered=5133 (100%) MISSING=0 | analyzer-edges=4107 unexplained=0 (0%) heuristic=0 hash=44c8bed6e07501c1

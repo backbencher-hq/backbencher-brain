@@ -1,6 +1,6 @@
-[INFO] [19:28:01] [ast-engine] tree-sitter core initialized {"wasmFile":"/tmp/bb-ts-core.wasm"}
-[INFO] [19:28:01] [ast-engine] language grammar allocated {"language":"ruby"}
-[INFO] [19:28:01] [ast-engine] language parser loaded {"language":"ruby","wasmPath":"/tmp/bb-wasm_tree-sitter-ruby_tree-sitter-ruby.wasm_844031_6wpj8c264"}
+[INFO] [20:33:16] [ast-engine] tree-sitter core initialized {"wasmFile":"/tmp/bb-ts-core.wasm"}
+[INFO] [20:33:16] [ast-engine] language grammar allocated {"language":"ruby"}
+[INFO] [20:33:16] [ast-engine] language parser loaded {"language":"ruby","wasmPath":"/tmp/bb-wasm_tree-sitter-ruby_tree-sitter-ruby.wasm_891409_8ao5j2rjz"}
 ruby-oracle-verify — rack: 95 parsed of 95 sampled (95 discovered), failed 0
 match key = label + normTarget(target); imports = label + EXACT target
 
