@@ -588,10 +588,16 @@ export function deriveHaskellSurfaceEdges(root: Node, symbols: Array<{ name?: st
   // publishes `arbitrary` under `Arbitrary`), and that class is imported, not declared. Without
   // the guard the oracle expected `Arbitrary -> arbitrary` and charged the analyzer's silence as
   // 112 MISSING rows on a 40-file cabal draw — the oracle's error, not the analyzer's.
+  // A DECLARED OWNER IS A CLASS/TYPE DECLARATION, NOT AN INSTANCE. The analyzer's
+  // `declaredHere` set is Class/Type/Interface/Enum only: an Instance is NAMED after the type it
+  // instantiates, so admitting it here made `instance HasAmounts b => HasAmounts (Text, …)` license
+  // `contains HasAmounts -> styleAmounts` — a row the analyzer declines because the name it would use
+  // as the owner is a TYPE, not a declaration this module makes. One row on hledger, and it was the
+  // oracle's error, exactly as the guard's own comment says for the imported-class case.
   const localOwners = new Set<string>()
   for (const s of symbols) {
     const kind = String((s as any).kind ?? "")
-    if (kind === "class" || kind === "interface" || kind === "data" || kind === "type" || kind === "newtype" || kind === "instance") {
+    if (kind === "class" || kind === "interface" || kind === "data" || kind === "type" || kind === "newtype") {
       if (s.name) localOwners.add(s.name)
     }
   }
