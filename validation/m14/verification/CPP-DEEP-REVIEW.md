@@ -115,7 +115,39 @@ Doc: 7,435 files / 31 repos / TOTAL 1,282,777. Here: 6,641 / 30 / 1,186,215. Bot
 reader cannot tell which tree a cell came from. **Fix:** re-measure the closing table at this tree
 and carry a population line on every block that quotes a number.
 
-### F7 — MEASURED, decision framed: type-position `references` would be ~551k rows
+### F7 — IMPLEMENTED (the measurement said the class is real, so it is emitted)
+`references` now carries TYPE POSITIONS: field, parameter, local, return and alias, with the base
+clause deliberately excluded (`extends` already carries it — one construct, one label). Four guards
+came from real emission bugs found while landing it, each visible in the fixture:
+
+* a BUILTIN (`int`) names no declaration;
+* a non-class standard typedef (`size_t`) is the same case;
+* a MACRO INVOCATION's arguments parse as bare `type_identifier`s in parameter slots
+  (`TEST(my_case, keeps_its_locals)` invented two references) — refused;
+* a TYPEDEF's declarator name is the name being DECLARED, not a type mention (the grammar gives
+  `typedef A B;` no `type`/`declarator` FIELDS at all — probed).
+
+Whole population, 6,641 files, at this tree:
+
+| reading | before F7 | after F7 |
+| --- | --- | --- |
+| `references` edges | 1,882 | **410,249** |
+| `references` resolved | 275 | **129,975** |
+| `references` extOK (`std::` type claims) | 0 | **8,141** |
+| TOTAL edges | 1,185,701 | 1,594,081 |
+| TOTAL resolved | 535,596 | **665,274** (+129,678) |
+| TOTAL unresolved | 314,746 | 464,562 (+149,816) |
+| TOTAL extOK | 11,077 | **19,218** (+8,141) |
+| resolved / total | 45.2% | **41.7%** |
+
+**The RATE falls and that is the honest reading, not a regression:** the new family is 31.7% resolved
+by nature (79% of type-position names are declared in a file outside the run), so a 408k-row family at
+that rate pulls the average down while adding **138,116 facts the graph did not carry** (129,975
+resolutions + 8,141 verified claims). The denominator grew by 408,380 rows; comparing the two rates as
+if they measured the same population is exactly the "rate read without its population" defect this lane
+convicts elsewhere.
+
+### F7 (superseded measurement) — what the class looked like before emitting
 Probe over a 167-file draw (stride 40), counting `type_identifier` / `qualified_identifier` /
 `template_type` nodes in declaration type positions: **13,859 sites** (≈83 per file ⇒ ~551k at the
 whole population), split
