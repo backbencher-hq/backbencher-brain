@@ -7,14 +7,14 @@
 >
 > | label | analyzer-only → after | truth-only → after |
 > |---|---:|---:|
-> | references | 6,439 → **272** | 0 → **87** |
-> | calls | 1,378 → **339** | 66 → **230** |
+> | references | 6,439 → **86** | 0 → **101** |
+> | calls | 1,378 → **160** | 66 → **67** |
 > | instantiates | 22 → **2** | 962 → **1** |
 > | implements | 172 → **10** | 0 → **11** |
-> | overrides | 199 → **42** | 0 (no oracle) → **56** (an oracle now exists) |
+> | overrides | 199 → **30** | 0 (no oracle) → **44** (an oracle now exists) |
 >
-> Differential on every file of both corpora: **Clyde 2 MISSING / 50 unexplained (2.1%)**,
-> **clean-stdlib 4 / 79 (6.9%)** — against 472/475 and 14/307 at the start of the pass
+> Differential on every file of both corpora: **Clyde 2 MISSING / 47 unexplained (1.9%)**,
+> **clean-stdlib 4 / 32 (2.7%)** — against 472/475 and 14/307 at the start of the pass
 > (`validation/m14/measurements/clean-differential-2026-11-29.txt`).
 >
 > Two CONTRACT changes, each with its measured reason:

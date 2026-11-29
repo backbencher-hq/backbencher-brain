@@ -18834,6 +18834,34 @@ export function deriveClojureEdges(root: any): { label: string; from: string; ta
 // (patterns are constructor_pattern/paren_pattern nodes, never applications)
 // but it is mirrored so a future grammar that app-lifts a pattern cannot
 // silently start fabricating instantiates.
+/** The instance target both the overrides and the references rules use: the LAST nameable argument
+ *  (`instance fromBool {#Char}` targets `{#Char}`, `(List a)` targets `List`, a type variable targets
+ *  its inner name). */
+function cleanInstanceTarget(node: any): string {
+  const args = (node.childrenForFieldName?.("argument") ?? []).filter(Boolean)
+  const targetOf = (arg: any): string | null => {
+    if (!arg) return null
+    if (arg.type === "constructor" || arg.type === "type_function" || arg.type === "dotted_type") return arg.text
+    if (arg.type === "tuple_type" || arg.type === "list_type") return String(arg.text ?? "").replace(/\s+/g, "")
+    if (arg.type === "type_application") {
+      const hn = targetOf(arg.namedChild(0))
+      return hn ? hn.replace(/^\(/, "").replace(/\)$/, "") : arg.text
+    }
+    if (arg.type === "question_type") return arg.namedChild(0)?.text || arg.text
+    if (arg.type === "type_variable") return arg.namedChild(0)?.text ?? arg.text
+    if (arg.type === "type_paren" || arg.type === "array_type" || arg.type === "uniqueness_type" || arg.type === "unique_var_type") {
+      for (let i = 0; i < arg.namedChildCount; i++) {
+        const nm = targetOf(arg.namedChild(i))
+        if (nm) return nm
+      }
+      return ""
+    }
+    return arg.text
+  }
+  const names = args.map(targetOf).filter((x: any) => !!x)
+  return names.length > 0 ? String(names[names.length - 1]) : (node.namedChildren?.find((c: any) => c.type === "constructor")?.text ?? "")
+}
+
 /** Every named descendant of `type` under `n` (walk order, own collection). */
 function allNamedNodes(n: any, type: string): any[] {
   const out: any[] = []
@@ -19192,6 +19220,21 @@ export function deriveCleanEdges(root: any): { label: string; from: string; targ
             localsStack.push(fb)
             stack.push({ node, exit: true, hasRestore: true, restore: undefined, popLocals: true } as any)
           }
+          // A FRAME'S PATTERN NAMES SHADOW MODULE CALLABLES (mirror of `frameParams`): `takeWhile f [a:x]
+          // | f a = ...` applies the function ARGUMENT. They resolve to a marker that names no edge.
+          const params = new Map<string, string>()
+          {
+            const collect = (x: any): void => {
+              if (!x) return
+              if (x.type === "type_variable" || x.type === "type_parameter" || x.type === "type_application") return
+              if (x.type === "identifier") { if (x.text) params.set(x.text, "\u0000param"); return }
+              for (let i = 0; i < x.namedChildCount; i++) collect(x.namedChild(i))
+            }
+            for (const field of ["pattern", "patterns", "parameter", "argument"]) {
+              for (const p of (node.childrenForFieldName?.(field) ?? [])) collect(p)
+            }
+          }
+          if (params.size > 0) localsStack.push(params)
         }
       }
     } else if (node.type === "generic_case_definition") {
@@ -19224,6 +19267,11 @@ export function deriveCleanEdges(root: any): { label: string; from: string; targ
           const kind = currentScope && (currentScope.kind === "interface" || currentScope.kind === "class") ? "method" : "function"
           scopeStack.push({ node, name: nm, kind })
           pushedScope = true
+          const fb = frameBinders.get(node.id)
+          if (fb) {
+            localsStack.push(fb)
+            stack.push({ node, exit: true, hasRestore: true, restore: undefined, popLocals: true } as any)
+          }
         }
       }
     } else if (node.type === "macro_definition") {
@@ -19241,6 +19289,11 @@ export function deriveCleanEdges(root: any): { label: string; from: string; targ
           currentFunction = nm
           scopeStack.push({ node, name: nm, kind: "function" })
           pushedScope = true
+          const fb = frameBinders.get(node.id)
+          if (fb) {
+            localsStack.push(fb)
+            stack.push({ node, exit: true, hasRestore: true, restore: undefined, popLocals: true } as any)
+          }
         }
       }
     } else if (node.type === "where_block") {
@@ -19283,6 +19336,8 @@ export function deriveCleanEdges(root: any): { label: string; from: string; targ
             // pattern territory: no construction
           } else if (declaredCtors.has(nm)) {
             push("instantiates", currentFunction, nm)
+          } else if (lookupLocal(nm) === "\u0000param") {
+            // a pattern-bound name: no edge
           } else if (lookupLocal(nm)) {
             push("calls", currentFunction, lookupLocal(nm) as string)
           } else if (declared.has(nm) || declaredClasses.has(nm)) {
@@ -19290,8 +19345,13 @@ export function deriveCleanEdges(root: any): { label: string; from: string; targ
           }
         } else if (head.type === "identifier") {
           const loc = lookupLocal(head.text)
-          if (loc) push("calls", currentFunction, loc)
-          else if (declared.has(head.text)) push("calls", currentFunction, head.text)
+          if (loc === "\u0000param") {
+            // a pattern-bound name: no edge
+          } else if (loc) {
+            push("calls", currentFunction, loc)
+          } else if (declared.has(head.text)) {
+            push("calls", currentFunction, head.text)
+          }
         }
       }
     } else if (node.type === "type_signature") {
@@ -19362,10 +19422,7 @@ export function deriveCleanEdges(root: any): { label: string; from: string; targ
       if (n.type === "instance_declaration") {
         const cn = firstOf(n, "instance_class")?.text
         const members = cn ? classMembers.get(cn) : undefined
-        const args = (n.childrenForFieldName?.("argument") ?? []).filter(Boolean)
-        const names: string[] = []
-        for (const a of args) { const nm = targetOf(a); if (nm) names.push(nm) }
-        const target = names.length > 0 ? names[names.length - 1] : (firstOf(n, "constructor")?.text ?? "")
+        const target = cleanInstanceTarget(n)
         if (cn && members && members.size > 0 && target && target !== cn) {
           for (const m of allNamedNodes(n, "instance_member")) {
             const defs = [...allNamedNodes(m, "function_declaration"), ...allNamedNodes(m, "operator_definition")]
@@ -19411,9 +19468,13 @@ export function deriveCleanEdges(root: any): { label: string; from: string; targ
     for (let i = 0; i < n.namedChildCount; i++) typeRefsOf(n.namedChild(i), out)
     return out
   }
+  // The analyzer's `OPERATOR_LEAF_TYPES`, verbatim: a constraint can name an OPERATOR CLASS too
+  // (`class Ord a | Eq a`, `class PlusMin a | + a, - a`), and a set of invented spellings
+  // (`operator_equals`, `operator_div`) shares no member with the grammar's names.
   const OPERATOR_CONSTRAINT_TYPES = new Set([
-    "operator_compare", "operator_add", "operator_mul", "operator_div", "operator_sub",
-    "operator_equals", "operator_plus", "operator_minus", "operator_times",
+    "operator", "operator_add", "operator_and", "operator_compare", "operator_cons",
+    "operator_cons_strict", "operator_dot", "operator_exp", "operator_mul", "operator_or",
+    "operator_pipe", "monad_bind", "backtick_operator", "uniqueness_star", "parenthesized_operator",
   ])
   const contextClassesOf = (context: any): string[] => {
     const out: string[] = []
@@ -19511,13 +19572,18 @@ export function deriveCleanEdges(root: any): { label: string; from: string; targ
       }
       if (n.type === "class_declaration") {
         const nm = firstOf(n, "class_name")?.text
-        if (nm) for (const cls of contextClassesOf(firstOf(n, "context"))) push("references", nm, cls)
-        // its members are signatures, handled above
-        continue
+        if (nm) for (const cls of contextClassesOf(firstOf(n, "context") ?? firstOf(n, "class_context"))) push("references", nm, cls)
+        // DESCEND: a class body's members are type_signatures (`class_member -> type_signature`), and
+        // `continue` skipped every one of them — `(<>) infix 4 :: !a !a -> Bool` published no reference
+        // to Bool while the analyzer's did (120 rows on clean-stdlib alone).
+
       }
       if (n.type === "instance_declaration") {
-        const target = firstOf(n, "constructor")?.text
-        if (target) for (const cls of contextClassesOf(firstOf(n, "context"))) push("references", target, cls)
+        // THE CONTEXT BELONGS TO THE INSTANCE'S TARGET, and the target is the last nameable argument -
+        // a type variable (`instance UList a`), an unboxed type, a list or an application. Reading only
+        // the first `constructor` child lost every polymorphic instance's context (107 rows).
+        const target = cleanInstanceTarget(n)
+        if (target) for (const cls of contextClassesOf(firstOf(n, "context") ?? firstOf(n, "class_context"))) push("references", target, cls)
       }
       for (let i = 0; i < n.namedChildCount; i++) stackR.push(n.namedChild(i))
     }

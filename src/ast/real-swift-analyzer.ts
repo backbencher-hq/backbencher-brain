@@ -187,6 +187,63 @@ const BUILTIN_BARE_CALLS = new Set([
 ])
 
 // ============================================================================
+// THE XCTEST RESERVED-NAME CITATION — the lane's FIRST external claim mechanism.
+// ============================================================================
+//
+// WHY THIS EXISTS, MEASURED. This lane emitted NO claim of any kind: `languageNamespace`,
+// `isExternalTarget`, `isStdlib` and `externalTarget` appeared ZERO times in this file, so every
+// `calls` target whose name this project does not declare was unresolvable BY CONSTRUCTION. The
+// alamofire cause census (`validation/m14/measurements/swift-calls-classes-alamofire-2026-11-29.json`,
+// 3,732 residual rows over 98 files) prices the cheapest slice of that: **781 rows (20.9%) from only
+// FOUR distinct names** — `expectation` 390, `waitForExpectations` 333, `wait` 53, `fulfillment` 5.
+// That rows-to-names ratio is the highest in the lane.
+//
+// THE LIST IS A CENSUS COMPLEMENT, NOT A HUNCH. Measured over the five admitted swift repositories
+// (swift-nio, alamofire, duckdb, ghostty, flutter-packages):
+//
+//     func expectation            0     func wait            4   <- REAL PROJECT FUNCTIONS
+//     func waitForExpectations    0     func measure         5   <- REAL PROJECT FUNCTIONS
+//     func fulfillment            0
+//     var/let expectation       281   <- ALL of them `let expectation = XCTestExpectation(...)`
+//
+// THE 281 IS THE TRAP AND IT IS WHY `wait` AND `measure` ARE NOT IN THIS SET. A local `let` is not a
+// symbol (handleVariable returns early on localScope, by the C# LocalsAreNotSymbols rule), so
+// `expectation` is declared NOWHERE as a callable — probe-verified: a class using all three XCTest
+// helpers publishes `SYMBOLS: class:T method:testIt` and `CALLS: waitForExpectations fulfill wait`,
+// with no symbol named expectation. `wait` AND `measure` ARE declared (4 and 5 real functions), so
+// claiming them would certify a project's own code as external. THEY ARE EXCLUDED DELIBERATELY.
+//
+// `strict-absent` IS THE SAFETY ARGUMENT, NOT DECORATION (`incoming-rule.ts:2145`): with it the
+// arbiter honours the claim ONLY where the run declares nothing for the target, so a project that
+// ships its own `expectation` still resolves to its own declaration and the claim falls through.
+// That is also why this cannot displace a name-model answer: it has no direction in which it can.
+const XCTEST_RESERVED_NAMES = new Set([
+  // XCTest's expectation/wait family. Verified declared-nowhere as CALLABLES across the corpus, and
+  // each one verified to actually REACH this emission (see the note below).
+  "expectation", "waitForExpectations", "fulfillment",
+])
+
+// ── WHY THE XCT* ASSERTION FAMILY IS *NOT* IN THE VOCABULARY, THOUGH IT LOOKS LIKE THE OBVIOUS FIT
+//
+// The first draft of this set listed 19 XCT* names (XCTFail, XCTAssertEqual, XCTUnwrap, …). **Not one
+// of them can ever fire**, and the fixture suite proved it rather than the reasoning: `XCTFail` did
+// not appear on ANY edge, so a citation could never be attached to it. The cause is SWIFTD16, ~90
+// lines below in `handleCall`:
+//
+//     if (target.startsWith("XCT")) return          // no edge is emitted at all
+//
+// That filter exists for a real reason (the capitalized-call construction rule would fabricate
+// `instantiates -> XCTAssertEqual` — 8,226 occurrences, 59% of capitalized bare calls). The
+// consequence is that an XCT* name is NOT an unresolved `calls` row: it is NO row. A citation entry
+// for it is DECORATION, not coverage, and a vocabulary that names names it cannot reach is the
+// "claim nobody can use" this round has already removed once (the elixir `:lists` claim that matched
+// zero of 3,236 rows).
+//
+// So the set carries exactly the three names the census measured as (a) declared nowhere as callables
+// and (b) actually emitted as `calls` leaves. Both halves are tested: the expects pin the citation
+// firing, and the fixture's own XCTFail line is the standing proof that XCT* reaches no edge.
+
+// ============================================================================
 // CONV-SW-3 (#838/#836): framework detection — the family contract (CONV-CS-2,
 // java sibling) reached through this lane's existing markers.
 // ============================================================================
@@ -1784,7 +1841,18 @@ export class RealSwiftAnalyzer implements ASTEngine.LanguageAnalyzer {
       confidence: 0.95,
       // The CALLEE node's own line — the site a reader checks.
       ...(typeof line === "number" ? { line_number: line } : {}),
-      metadata: { sourceDeclarationLine: declarationLine },
+      metadata: {
+        sourceDeclarationLine: declarationLine,
+        // ── THE XCTEST RESERVED-NAME CITATION (`strict-absent`) ──────────────────────────────────
+        // See XCTEST_RESERVED_NAMES for the census, the four measured names and why `wait` and
+        // `measure` are deliberately EXCLUDED (they are real project functions). `strict-absent`
+        // means the arbiter honours this ONLY where the run declares nothing for the target, so a
+        // project shipping its own `expectation` still binds to its own declaration and the claim
+        // falls through — the claim has no direction in which it can displace a resolution.
+        ...(XCTEST_RESERVED_NAMES.has(target)
+          ? { languageNamespace: [target], languageNamespacePolicy: "strict-absent" }
+          : {}),
+      },
     })
   }
 

@@ -335,6 +335,16 @@ interface CleanContext {
   detachedLocals: number
   /** Scoped frame identity -> decision points counted inside it. */
   frameComplexity: Map<string, number>
+  /**
+   * FRAME NODE -> the value NAMES its patterns bind (its parameters).
+   *
+   * A parameter SHADOWS a module callable of the same name: in
+   * `takeWhile f [a:x] | f a = ...` the head `f` is the FUNCTION ARGUMENT, not a call to some `f` the
+   * file happens to define elsewhere. Without this set the lookup fell through to the module table and
+   * published `calls takeWhile -> f` - a higher-order application misattributed to an unrelated
+   * declaration (302 corpus rows of this shape).
+   */
+  frameParams: Map<number, Set<string>>
 }
 
 /**
@@ -680,6 +690,7 @@ export class RealCleanAnalyzer implements ASTEngine.LanguageAnalyzer {
       foreignCodeImports: { count: 0, objects: [] },
       detachedLocals: 0,
       frameComplexity: new Map(),
+      frameParams: new Map(),
     }
     const scopeStack: Scope[] = []
     const stack: StackEntry[] = [{ node: rootNode }]
@@ -1609,6 +1620,8 @@ export class RealCleanAnalyzer implements ASTEngine.LanguageAnalyzer {
       // one: its binders and its body's attribution are its own.
       const callableName = this.callableDeclaredName(n)
       if (callableName !== undefined) {
+        const params = this.frameParameterNames(n)
+        if (params.size > 0) ctx.frameParams.set(n.id, params)
         // Every callable name is a call target EXCEPT a type name: a `type_definition`
         // declares a type, and a `::` signature declares a name that may be either, so
         // the signature is admitted and the type declaration is not. That is the exact
@@ -3895,7 +3908,28 @@ export class RealCleanAnalyzer implements ASTEngine.LanguageAnalyzer {
       const hit = locals.get(name)
       if (hit !== undefined) return hit
     }
+    // A PARAMETER IN SCOPE SHADOWS EVERY MODULE CALLABLE: `takeWhile f [a:x] | f a = ...` applies the
+    // function ARGUMENT. Returning undefined is the correct answer - the target is a value bound by the
+    // enclosing frame, not a declaration this edge can name.
+    for (let i = scopeStack.length - 1; i >= 0; i--) {
+      const params = ctx.frameParams.get(scopeStack[i].node.id)
+      if (params?.has(name)) return undefined
+    }
     return ctx.declaredFunctions.has(name) ? name : undefined
+  }
+
+  /** The value names a callable's patterns bind. A `type_variable`/`type_parameter` binds a TYPE. */
+  private frameParameterNames(n: Node): Set<string> {
+    const out = new Set<string>()
+    const collect = (x: Node): void => {
+      if (x.type === "type_variable" || x.type === "type_parameter" || x.type === "type_application") return
+      if (x.type === "identifier") { if (x.text) out.add(x.text); return }
+      for (const c of x.namedChildren) if (c) collect(c)
+    }
+    for (const field of ["pattern", "patterns", "parameters", "parameter", "argument", "arguments"]) {
+      for (const p of this.fields(n, field)) collect(p)
+    }
+    return out
   }
 
   /**
