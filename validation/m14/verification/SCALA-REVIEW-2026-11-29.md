@@ -411,6 +411,54 @@ the TYPE-NAME measure dropped claimable from 38 to 9 and moved 26 rows into C3b.
 first census would have certified 26 project declarations as external — the exact hiding risk the
 `strict-absent` policy exists to prevent, caught by reading the rows instead of trusting the total.**
 
+### 2.2.4 `instantiates` / `uses` / `extends` — three censuses, and D2 is ZERO in all three
+
+The three blocks with no cause table, classified by the same join used for `references` and `calls`:
+the gate dump joined against a declared-name census over the same repository, where "declared" counts
+every symbol name the way the gate and production count it (`_res_name`, members included).
+
+```
+npx tsx script/m14/tmp/scala-three-census.ts
+```
+
+| type | residual | **D2 (analyzer defect)** | D1 collision | stdlib bare | floor | claimable |
+| --- | --- | --- | --- | --- | --- | --- |
+| **instantiates** | 2,745 | **0** | 1,215 (44.3%) | 1,006 (36.6%) | 498 (18.1%) | 11 (0.4%) |
+| **uses** | 1,358 | **0** | 663 (48.8%) | — | 695 (51.2%) | 0 |
+| **extends** | 415 | **0** | 201 (48.4%) | 116 (28.0%) | 63 (15.2%) | 3 (0.7%) |
+| **closure** | | | **EXACT: 2,745 / 1,358 / 415** | | | |
+
+#### **D2 IS ZERO IN ALL THREE. Like `calls`, these are not analyzer defects.**
+
+There is no name in the residual of any of the three that is declared exactly once and left unbound. So
+no spelling fix, no resolution change, and no emitter change can move these blocks — the same verdict
+`calls` reached (B2 = 0), now measured on three more types.
+
+#### What each class ACTUALLY is, verified rather than inferred
+
+- **D1 (collision, 44–49%)**: `instantiates` top target is `IO` at **837 rows** — and `IO` is declared
+  twice, class + companion, the Class C shape recorded in §2.2 (a measured PRODUCT limit: production's
+  `_res_name.cnt = 1` leaves it NULL). `extends` top target is `BaseSuite` (85) — a munit suite base
+  that every test class extends from several modules. `uses` is `f`/`fa`/`name`/`fiber`/`self`/`state`:
+  local-value reads across 30+ owners. These are genuine collisions, not defects.
+- **E1b stdlib bare (28–37%)**: `Some(252)`, `Right(144)`, `List(125)`, `Left(114)`, `Array(109)`,
+  `Seq(65)`, `Try(42)` — the language's own vocabulary, declared nowhere in cats-effect. This is a
+  **claim candidate, and it is NOT the SDJ-19 platform list**: conflating a collection type with an
+  `Int` would put names under a claim whose census never covered them. It needs its own census.
+- **E4 floor (15–51%)**: `js`(26), `d`(21), `s`(19) in `uses` — short local names with no declaration
+  anywhere; third-party member leaves. Separating information does not exist in a per-file model.
+- **E2b (project COMPANION named, 10 rows)**: `Unique.Token`, `WorkerThread.Metrics`, `IOLocal.*`,
+  `SecureRandom.*`, `Console.*`, `IOApp.Simple`. **`X.Y` where X is a declared PROJECT TYPE is a
+  companion being named, not a namespace** — the same C3b defect the `imports` census found in my own
+  classifier, caught here because the fix was carried forward instead of re-learned.
+
+#### THE CLAIMABLE RESIDUE ACROSS ALL THREE IS 14 ROWS, AND IT IS NOT WORTH A CLAIM
+
+`js.Date`/`js.Promise`/`js.Array` (scala.js facades), `juc.Semaphore`, `WorkerThread.TransferState`,
+`TracingEvent.StackTrace`. Fourteen rows across three types would need a full census, a `strict-absent`
+marker, a fixture each way and a mutant — for a volume that cannot be measured to be worth it. **It is
+recorded as claimable-and-refused, priced at 14 rows, rather than silently omitted.**
+
 ### 2.3 Dead citations and the stale digest — FIXED, with the gate as the witness
 
 The sign-off gate has a before and an after, and both are gate output:

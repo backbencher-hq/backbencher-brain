@@ -1,0 +1,63 @@
+
+### INSTANTIATES — 2745 residual rows
+   1215   44.3%  D1. declared, AMBIGUOUS (N>1 declarations — a collision)
+              IO(837) UnsafeNonFatal(45) IORuntimeConfig(36) Map(24) Cont(23) CountDownLatch(22) IORuntime(16)
+   1006   36.6%  E1b. undeclared, bare SCALA STDLIB type/method (the language's own vocabulary)
+              Some(252) Right(144) List(125) Left(114) Array(109) Seq(65) Try(42)
+    498   18.1%  E4. undeclared, bare name declared nowhere — third-party member leaf, FLOOR
+              Arbitrary(27) IOException(25) Kleisli(20) AtomicBoolean(17) OptionT(16) Promise(16) Prop(16)
+      7    0.3%  E3. undeclared, dotted under root 'js' declared NOWHERE in the admitted population — CLAIMABLE
+              js.Date(2) js.Promise(2) js.Array(1) js.WeakRef(1) js.FinalizationRegistry(1)
+      7    0.3%  E2b. undeclared, root 'Unique' IS A TYPE THIS PROJECT DECLARES — a COMPANION being named, not a namespace
+              Unique.Token(7)
+      2    0.1%  E3. undeclared, dotted under root 'WorkerThread' declared NOWHERE in the admitted population — CLAIMABLE
+              WorkerThread.Metrics(1) WorkerThread.TransferState(1)
+      1    0.0%  E3. undeclared, dotted under root 'juc' declared NOWHERE in the admitted population — CLAIMABLE
+              juc.Semaphore(1)
+      1    0.0%  E2b. undeclared, root 'IOLocal' IS A TYPE THIS PROJECT DECLARES — a COMPANION being named, not a namespace
+              IOLocal.IOLocalLens(1)
+      1    0.0%  E3. undeclared, dotted under root 'TracingEvent' declared NOWHERE in the admitted population — CLAIMABLE
+              TracingEvent.StackTrace(1)
+      1    0.0%  E2b. undeclared, root 'SecureRandom' IS A TYPE THIS PROJECT DECLARES — a COMPANION being named, not a namespace
+              SecureRandom.JavaSecureRandom(1)
+      1    0.0%  E2b. undeclared, root 'AtomicCell' IS A TYPE THIS PROJECT DECLARES — a COMPANION being named, not a namespace
+              AtomicCell.ConcurrentImpl(1)
+      1    0.0%  E2b. undeclared, root 'Console' IS A TYPE THIS PROJECT DECLARES — a COMPANION being named, not a namespace
+              Console.MapKConsole(1)
+      1    0.0%  E2b. undeclared, root 'Registration' IS A TYPE THIS PROJECT DECLARES — a COMPANION being named, not a namespace
+              Registration.Primary(1)
+      1    0.0%  E2b. undeclared, root 'Random' IS A TYPE THIS PROJECT DECLARES — a COMPANION being named, not a namespace
+              Random.TranslatedRandom(1)
+      1    0.0%  E2b. undeclared, root 'UUIDGen' IS A TYPE THIS PROJECT DECLARES — a COMPANION being named, not a namespace
+              UUIDGen.TranslatedUUIDGen(1)
+      1    0.0%  E2. undeclared, dotted under PROJECT root 'unsafe' — project-internal, not claimable
+              unsafe.Scheduler(1)
+  CLOSURE: 2745 of 2745 -> EXACT
+
+### USES — 1358 residual rows
+    695   51.2%  E4. undeclared, bare name declared nowhere — third-party member leaf, FLOOR
+              js(26) d(21) s(19) sbool(14) cats(12) java(9) underlying(9)
+    663   48.8%  D1. declared, AMBIGUOUS (N>1 declarations — a collision)
+              f(52) fa(46) name(33) fiber(31) self(31) state(30) ref(22)
+  CLOSURE: 1358 of 1358 -> EXACT
+
+### EXTENDS — 415 residual rows
+    201   48.4%  D1. declared, AMBIGUOUS (N>1 declarations — a collision)
+              BaseSuite(85) IOApp(22) PollingSystem(6) Ref(5) QueueSink(4) PollerMetrics(3) AllSyntax(3)
+    116   28.0%  E1b. undeclared, bare SCALA STDLIB type/method (the language's own vocabulary)
+              RuntimeException(76) Serializable(20) Product(8) AtomicReference(6) Exception(5) IllegalStateException(1)
+     63   15.2%  E4. undeclared, bare name declared nowhere — third-party member leaf, FLOOR
+              DisciplineSuite(21) FunSuite(5) ExecutionContext(3) Semigroup(3) AtomicBoolean(2) ExecutionContextExecutor(2) SemigroupK(2)
+     13    3.1%  E2b. undeclared, root 'IOApp' IS A TYPE THIS PROJECT DECLARES — a COMPANION being named, not a namespace
+              IOApp.Simple(13)
+     11    2.7%  E2. undeclared, dotted under PROJECT root 'kernel' — project-internal, not claimable
+              kernel.instances.GenSpawnInstances(2) kernel.Async(1) kernel.syntax.AllSyntax(1) kernel.syntax.MonadCancelSyntax(1) kernel.syntax.GenSpawnSyntax(1) kernel.syntax.GenConcurrentSyntax(1) kernel.syntax.GenTemporalSyntax(1)
+      5    1.2%  E2. undeclared, dotted under root 'scala' which corpus 'scala3' DECLARES — shared-root, not claimable
+              scala.annotation.Annotation(5)
+      3    0.7%  E3. undeclared, dotted under root 'js' declared NOWHERE in the admitted population — CLAIMABLE
+              js.Object(2) js.Any(1)
+      2    0.5%  E2. undeclared, dotted under PROJECT root 'syntax' — project-internal, not claimable
+              syntax.AllSyntax(2)
+      1    0.2%  E2. undeclared, dotted under PROJECT root 'std' — project-internal, not claimable
+              std.syntax.SupervisorSyntax(1)
+  CLOSURE: 415 of 415 -> EXACT
