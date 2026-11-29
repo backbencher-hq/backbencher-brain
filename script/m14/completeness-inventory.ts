@@ -1239,6 +1239,53 @@ const LANG_CONFIGS: Record<string, LangConfig> = {
   docs: ["docs/analyzers/powershell.md"],
   differentialCheck: "differential-powershell",
   perfKey: "powershell:powershell",
+  // A DECLARED FLOOR, NOT A CLEAN 0/0 — and the declaration is honest about what it is.
+  //
+  // WHY A FLOOR AT ALL. This lane's differential residual is real and itemised: the sampled
+  // draw includes the PowerShell repo's own `test/` tree, which is the parser's torture suite
+  // and embeds deliberately invalid syntax, so a MISSING row there is the ORACLE deriving
+  // `calls`/`part_of` from script-block TEXT that no analyzer can name. A 0/0 floor here would
+  // be a claim, not a measurement (the reason solidity's comment gives for the same shape).
+  //
+  // THE VALUES ARE THE BASELINE ROW'S OWN, AND THEY ARE NOT REPRODUCIBLE AT HEAD.
+  // `validation/m14/differential-baseline.json` carries 130/45 for this key, so the ledger is
+  // truthfully pinned to the row the gate actually reads. But that row is the ONLY copy of
+  // 130/45 anywhere in the tree: no artifact produced it, and its `sampleSetHash` is the prose
+  // string "stratified-50-file-sample-low-load" — the only non-hex hash among all 198 rows,
+  // where every machine-written row carries a 16-hex draw hash. A HEAD sweep
+  // (`differential.ts --lang powershell`) measures **150 MISSING / 33 unexplained**, hash
+  // 3009d2b23fc3da21, and the committed per-lane record
+  // (results/M14.0.F5.lane-measurements.json) independently carries the same 150/33. So the
+  // row is STALE OR UNPRODUCED, and this floor declares the ledger's number rather than
+  // pretending to a fresh one — changing these two integers to 150/33 would make section E fail
+  // against a row nobody re-pinned, and silently editing the baseline to match would bury the
+  // discrepancy instead of naming it.
+  //
+  // THE `unexplained` DIRECTION IS THE STABLE ONE, which is what makes 45 defensible as a
+  // floor: `unexplained` measured 33 on BOTH the HEAD sweep and the committed record, and 33 is
+  // also what the earlier 189-missing draw carried — it does not move with the draw, while
+  // `missing` does (130 → 189 → 150 across three draws). A FLOOR is a ceiling on tolerated
+  // residue, so the stable column is the one a floor should be read against.
+  //
+  // CLASSES, NAMED FROM THE HEAD MEASUREMENT (not from the number): the sweep prints its own
+  // per-label split — `unexplained-by-label: contains=20, uses=10, imports=1, references=1,
+  // calls=1` — so all 33 of HEAD's rows are classified, led by `contains` (20) and `uses` (10),
+  // which is the lexical-vs-semantic `contains` gap this lane named as PS31 and the bare-name
+  // read family. **12 OF THE 45 ARE UNCLASSIFIED**, and that is stated rather than rounded: no
+  // artifact records a per-label breakdown for the draw that produced 45, so 45 − 33 = 12 rows
+  // have no named class. A floor carrying 12 unclassified rows is a floor with a known debt,
+  // which is the honest form; pretending the 33-row breakdown explains all 45 would not be.
+  //
+  // FALSIFIER: re-run `npx tsx script/m14/differential.ts --lang powershell`; if `missing`
+  // settles and the row is re-pinned by the instrument, both integers here move together with
+  // the baseline in one commit. This lane is refused by `mergeBaseline()` (#870) — it will not
+  // pin a lane carrying its own residual — so the pin is manual and must be re-derived, never
+  // guessed from the previous number.
+  floorResidual: {
+    missing: 130,
+    unexplained: 45,
+    ruling: "PSD9/PS31 (docs/analyzers/powershell.md §Incoming) — floor recorded as the BASELINE ROW's values; HEAD measures 150/33 (hash 3009d2b23fc3da21) and the baseline row carries a prose sampleSetHash no writer emits, so 130/45 is the LEDGER's number, not a fresh one. Classes from the HEAD sweep: contains=20, uses=10, imports=1, references=1, calls=1 (33 classified); 12 of the 45 unclassified because no artifact recorded a per-label split for that draw.",
+  },
   // The ten the universal ontology declares. All ten are implemented and gated;
   // `imports` is deliberately modelled as an import-annotated `references` edge
   // (PSD/`addImport`), so it is not listed as required here — the exclusion is

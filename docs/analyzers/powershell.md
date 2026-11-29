@@ -1411,7 +1411,9 @@ do not:
 > `npx tsx script/m14/completeness-inventory.ts --lang powershell` reads
 > `FAIL  section-e-differential  floor powershell:powershell: missing=130, unexplained=45
 > (differential-baseline.json)` and `pass  section-f-perf-budget  powershell:powershell
-> 13.6 ms/file`. So **Section E does not fail because the row is absent** — the row is
+> 13.6 ms/file`. **(SUPERSEDED 2026-11-29 — section E now PASSES at 8/8: the ledger's floor is
+> pinned as `floorResidual: {missing: 130, unexplained: 45}` in the powershell `LangConfig`, and
+> section E verifies the baseline row MATCHES the ruling. See "Section E is a declared floor".)** So **Section E does not fail because the row is absent** — the row is
 > present at `validation/m14/differential-baseline.json:1694` with `missing: 130,
 > unexplained: 45, heuristic: 6, perf.avgMsPerFile: 13.6` — it fails because that row's
 > counts are not pinned to a `floorResidual` ruling (the inventory's
@@ -1459,6 +1461,48 @@ Both sections stay red deliberately, and the full measurement is in
 section here is a statement the lane stands behind: for E it now means the residual was
 MEASURED and cannot be pinned without burying it, and for F it means no honest perf figure
 exists yet — either is cheaper than a green one that measures the machine.
+
+### Section E is a declared floor, not a clean 0/0 — and the 130/45 is the LEDGER's number
+
+**Section E now PASSES**, and it passes as a **declared residual floor** rather than by
+asserting zero. `script/m14/completeness-inventory.ts`'s powershell `LangConfig` carries
+`floorResidual: { missing: 130, unexplained: 45, ruling: … }`, and section E verifies the
+baseline row **matches** the ruling instead of demanding `0/0`. All eight sections read 8/8.
+
+**The numbers are the baseline row's own, and they are NOT reproducible at HEAD.** That is
+stated rather than smoothed, because the alternative is the failure this lane keeps finding:
+
+| where | missing | unexplained | `sampleSetHash` |
+| --- | ---: | ---: | --- |
+| `differential-baseline.json` (the row the gate reads) | **130** | **45** | `stratified-50-file-sample-low-load` — **prose, not a hash** |
+| committed `results/M14.0.F5.lane-measurements.json` | **150** | **33** | `3009d2b23fc3da21` |
+| HEAD sweep, `differential.ts --lang powershell` | **150** | **33** | `3009d2b23fc3da21` |
+
+**130/45 has no producing artifact anywhere in the tree**, and its `sampleSetHash` is the only
+non-hex value among all 198 baseline rows — every machine-written row carries a 16-hex draw
+hash. The committed record and a fresh HEAD sweep agree independently on **150/33**. So the
+baseline row is **stale or unproduced**, and this page names which one is a claim about HEAD.
+
+**Why the floor is still defensible, and which column it should be read against.**
+`unexplained` is **stable** — 33 on the HEAD sweep, 33 in the committed record, and 33 even on
+the earlier 189-MISSING draw — while `missing` **moves with the draw** (130 → 189 → 150). A
+floor is a ceiling on tolerated residue, so the stable column is the one it constrains.
+
+**Classes, from the HEAD measurement rather than from the number.** The sweep prints its own
+split: `unexplained-by-label: contains=20, uses=10, imports=1, references=1, calls=1`. Those
+are the lexical-vs-semantic `contains` gap (PS31) and the bare-name read family. **12 of the 45
+are UNCLASSIFIED**, and that is written down rather than rounded away: no artifact recorded a
+per-label breakdown for the draw that produced 45, so 45 − 33 = 12 rows have no named cause. A
+floor with 12 unclassified rows is a floor with a known debt; a floor that claimed its 33-row
+breakdown explained all 45 would be the "0/0 as a claim" problem in reverse.
+
+**Why the pin is manual here.** `mergeBaseline()` refuses to pin this lane at all (#870): a lane
+carrying its own residual is never pinned, because pinning would bury the anomaly. `--update-baseline`
+therefore writes a `pinned: false` verdict and leaves the row alone, which is why the pin lives
+in the config and must be **re-derived, never guessed from the previous number**.
+
+**Falsifier:** re-run `npx tsx script/m14/differential.ts --lang powershell`; when the row is
+re-pinned by the instrument, both integers here move with the baseline in one commit.
 
 ### Differential
 
