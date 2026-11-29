@@ -486,3 +486,24 @@ The +6,184 `extOK` and −4,768 `unresolved` are the ISO C citation (F3) and the
 | `instantiates`/`extends` unresolved (2,137 / 1,327, almost all PROJECT types) | needs the run's file/index space, not a claim | round 4 triage |
 | std type traits in `extends` (`true_type`/`false_type`, 235 rows) | **master-owned** `script/m14/citations.ts` vocabulary addition | round 4 triage |
 | type-position `references` (≈551k-row decision) | **owner's call** | F7 |
+
+---
+
+## Round 6 — one more semantic question the triage exposed (F15), recorded not changed
+
+**`exports` has TWO target semantics, and one of them can never resolve.** The triage's 330 non-resolved
+`exports` rows are all marker names (`DART_EXPORT` 277, `GTEST_API_` 27). They come from the class-head /
+specifier shapes, which publish
+
+```
+source = <the exported declaration>   target = <the marker macro>        (fixture cpp/exports-marker-910)
+```
+
+while the file-scope shape publishes `source = "global"`, `target = <the exported name>` — the second
+shape resolves, the first cannot, because a marker macro is not a declaration in the run.
+
+Both readings are defensible ("X is exported via M" vs "the unit exports X"), the doc's ontology table
+does not state which, and the fixtures PIN the first. So this is recorded with its measured cost rather
+than inverted unilaterally: **330 rows, plus a type whose two shapes disagree about what the target
+means.** A consumer asking "what does this file export?" gets a marker for one shape and a name for the
+other. The decision belongs with the ontology owner; the measurement is here so it can be made.
