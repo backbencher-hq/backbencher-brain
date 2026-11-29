@@ -10,11 +10,24 @@
 // because F# has only one of Dart's two forms: the file carrying the directive is the host
 // that INCLUDES the part.
 //
-// The expected target is "fixtures/fsharp/part-of-load/Other.fs" — the synthetic path the
-// harness hands `analyze()`, exactly as the dart lane's `part-of` fixture records. The corpus
-// runs pass REAL paths and the rule is the same one. "Other.fs" does not need to exist for
-// the rule to hold: a specifier that names a file this checkout cannot place stays
-// UNRESOLVED and visible, which is the store's question, not the analyzer's.
+// THE TARGET SPELLING WAS CORRECTED ON 2026-11-29 (final round), AND THE OLD ONE WAS NOT A
+// PREFERENCE — IT WAS UNPRODUCIBLE. This fixture used to expect
+// "fixtures/fsharp/part-of-load/Other.fs" (the harness's own pseudo path for `analyze()`).
+// `run-fixtures.ts` stopped handing that pseudo path to the analyzer when the ruby lane made
+// the runner pass PRODUCTION PARITY (`run-fixtures.ts:1036-1060`, 2026-11-28, commit
+// `962f73d13`): the analyzer now receives an ABSOLUTE real path, so no real call can produce a
+// `fixtures/...` spelling and the row went MISSING. The expectation is therefore the TRUE
+// project-relative path of a real file in this directory, and `Other.fs` EXISTS now — a target
+// that resolves, rather than a path string the store may or may not place.
+//
+// The fixture opts into `"projectRoot": true` and the runner supplies the file's own logical
+// path (`fixtures/fsharp/part-of-load/host.fs`) beside that root. That pair is what makes the
+// row publishable at all: with the root alone and an absolute path the two spellings cancel
+// (`FS-P1b`, `real-fsharp-analyzer.ts` `fsharpTerminatedPath`), which was measured before it
+// was fixed (`.tmp-probe/final/ab-projectroot.mts`).
+//
+// THE FORBID ROWS ARE THE POINT. A relabel that ADDS `part_of` without REMOVING the `imports`
+// row would pass an expect-only fixture, and it would be wrong: one construct, two labels.
 //
 // THE MODULE COMES FIRST, and that is not a style choice: the wired grammar MIS-LEXES
 // `#load` BEFORE a module declaration — `#load "a.fs"` then `module M` parses as

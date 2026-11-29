@@ -1,0 +1,21 @@
+{
+  "fixtureId": "fsharp/part-of-load/Other",
+  "language": "fsharp",
+  "authoredBeforeAnalyzerRun": false,
+  "rationale": "THE INCLUDED PART, pinned for its own sake. It exists because `host`'s `part_of` row must name a file the checkout can PLACE, and this is that file. Its own pin is small on purpose and it is the fact `#load` asserts: the part's declaration is published at the FILE's scope with NO OWNER (a top-level `let` in F# is a value of the compilation unit), and it carries the file-scoped module symbol whose qualifiedName IS this file's project-relative path — the symbol the host's `part_of` target binds to.",
+  "expectSymbols": [
+    { "name": "loadedPartValue", "kind": "variable" },
+    { "name": "Other", "kind": "module" }
+  ],
+  "expectRelationships": [],
+  "forbidRelationships": [
+    {
+      "type": "part_of",
+      "note": "THIS FILE CARRIES NO `#load`, so it is not the host of anything. A `part_of` row here would claim a directive that does not exist in the source. (F# has no `part of` form either, so there is no role for this file to take: Dart's two directions have one spelling in F#.)"
+    },
+    {
+      "type": "imports",
+      "note": "nothing in this file imports anything, and the `#load` that NAMES it belongs to the HOST file — publishing an `imports` row here would be the host's fact recorded on the part."
+    }
+  ]
+}
