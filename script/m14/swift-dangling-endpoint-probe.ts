@@ -73,9 +73,18 @@ function admittedFiles(repo: string, cap: number): string[] {
 interface FileRef { repo: string; rel: string; abs: string; dir: string }
 const files: FileRef[] = []
 const pins: Record<string, string> = {}
+// A REPO THE CORPUS ROOT NO LONGER HOLDS IS SKIPPED AND NAMED, never a hard exit.
+//
+// MEASURED 2026-11-29: `swift-corpus` (apple/swift @ b5ec977b, the third pin this probe was written
+// against) is NOT in /home/ishaq2321/bb_tests/repositories — 199 repo directories, none of them it,
+// and no repo there holds apple/swift's 23,713 tracked `.swift` files. The probe used to `exit 2` on
+// that, so a reader following the doc's citation got NO artifact at all and had no way to tell a
+// missing corpus from a broken probe. Skipping-with-a-named-line keeps the measurement honest and
+// keeps the population it DID measure stated: the artifact records which pins were present.
+const missingRepos: string[] = []
 for (const { repo, cap } of REPOS) {
   const rels = admittedFiles(repo, cap)
-  if (rels.length === 0) { console.error(`! corpus missing or empty: ${repo}`); process.exit(2) }
+  if (rels.length === 0) { console.error(`! corpus missing or empty, SKIPPED and recorded: ${repo}`); missingRepos.push(repo); continue }
   try { pins[repo] = execFileSync("git", ["-C", path.join(CR, repo), "rev-parse", "HEAD"], { encoding: "utf8" }).trim() } catch { pins[repo] = "unknown" }
   for (const rel of rels) files.push({ repo, rel, abs: path.join(CR, repo, rel), dir: path.join(CR, repo) })
 }
@@ -169,7 +178,7 @@ await Promise.all(Array.from({ length: 8 }, () => worker()))
 const out = {
   at: new Date().toISOString(),
   instrument: "script/m14/swift-dangling-endpoint-probe.ts",
-  corpus: { root: CR, repos: Object.entries(pins).map(([repo, pin]) => ({ repo, pin })), files: files.length },
+  corpus: { root: CR, repos: Object.entries(pins).map(([repo, pin]) => ({ repo, pin })), files: files.length, missingRepos },
   question: "how many relationship endpoints name a symbol the production entry point deleted?",
   where: "src/ast/pool-worker.ts `keepSymbol` — the UNIVERSAL denylist, which is MASTER-owned. This lane measured it and did not change it.",
   totals: {

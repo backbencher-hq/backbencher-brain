@@ -318,6 +318,20 @@ const exportChannel = { n: 0, files: 0 }
 const failures: Array<{ file: string; err: string }> = []
 let filesParsed = 0
 let filesFailed = 0
+// A FILE WHOSE RESULT CAME FROM `extractFallback` IS NOT THIS ANALYZER'S OUTPUT, and the census used
+// to mix it in silently.
+//
+// MEASURED 2026-11-29 on the 1,500-file draw: `calls` carried confidences {0.95: 16,703, 0.5: 5,404,
+// 0.4: 1,158} — and the Swift ANALYZER can emit exactly ONE value for a call, 0.95 (`emitCall` and the
+// two construction sites). 0.4 and 0.5 are `src/ast/pool-worker.ts`'s `extractFallback` values, a REGEX
+// extractor used when a file is over the 1 MB FULL_AST_LIMIT or when the grammar crashes. So 6,562
+// `calls` edges in this census were not produced by the analyzer the census exists to measure.
+//
+// The count is carried here so a reader can subtract it, and the artifact states it at the top level
+// (`fallbackFiles` / `fallbackRelationships`). It is NOT folded into `filesFailed`: a fallback is a
+// DEGRADED parse, not a failure, and conflating them is how a population hole reads as a clean run.
+let filesFallback = 0
+let relsFromFallback = 0
 let symbolsTotal = 0
 let relTotal = 0
 let linesWithEdge = 0
@@ -333,6 +347,10 @@ for (const f of sample) {
   let r: any
   try {
     r = await parseFile(f.abs, f.dir)
+    if ((r as any)?.fallback === true) {
+      filesFallback++
+      relsFromFallback += Array.isArray((r as any).relationships) ? (r as any).relationships.length : 0
+    }
   } catch (e) {
     filesFailed++
     if (failures.length < 10) failures.push({ file: label, err: String(e).slice(0, 160) })
@@ -451,6 +469,8 @@ const out: any = {
   sampleSize: sample.length,
   filesParsed,
   filesFailed,
+  filesFallback,
+  relsFromFallback,
   filesWithSymbols,
   filesWithRelationships,
   symbolsTotal,
@@ -484,7 +504,7 @@ const out: any = {
 }
 
 writeFileSync(outPath, JSON.stringify(out, null, 1))
-console.error(`parsed ${filesParsed}/${sample.length} (${filesFailed} failed) -> ${outPath}`)
+console.error(`parsed ${filesParsed}/${sample.length} (${filesFailed} failed, ${filesFallback} FALLBACK/regex — not this analyzer's output) -> ${outPath}`)
 
 // ---------------------------------------------------------------------------
 // merge
@@ -499,6 +519,8 @@ function mergeCensus(ins: string[]): any {
     sampleSize: parts.reduce((a: number, p: any) => a + (p.sampleSize ?? 0), 0),
     filesParsed: parts.reduce((a: number, p: any) => a + (p.filesParsed ?? 0), 0),
     filesFailed: parts.reduce((a: number, p: any) => a + (p.filesFailed ?? 0), 0),
+    filesFallback: parts.reduce((a: number, p: any) => a + (p.filesFallback ?? 0), 0),
+    relsFromFallback: parts.reduce((a: number, p: any) => a + (p.relsFromFallback ?? 0), 0),
     filesWithSymbols: parts.reduce((a: number, p: any) => a + (p.filesWithSymbols ?? 0), 0),
     filesWithRelationships: parts.reduce((a: number, p: any) => a + (p.filesWithRelationships ?? 0), 0),
     symbolsTotal: parts.reduce((a: number, p: any) => a + (p.symbolsTotal ?? 0), 0),

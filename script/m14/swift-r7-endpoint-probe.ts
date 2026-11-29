@@ -67,9 +67,10 @@ function admittedFiles(repo: string, cap: number): string[] {
 interface FileRef { repo: string; rel: string; abs: string; dir: string }
 const files: FileRef[] = []
 const pins: Record<string, string> = {}
+const missingRepos: string[] = []
 for (const { repo, cap } of REPOS) {
   const rels = admittedFiles(repo, cap)
-  if (rels.length === 0) { console.error(`! corpus missing or empty: ${repo}`); process.exit(2) }
+  if (rels.length === 0) { console.error(`! corpus missing or empty, SKIPPED and recorded: ${repo}`); missingRepos.push(repo); continue }
   try { pins[repo] = execFileSync("git", ["-C", path.join(CR, repo), "rev-parse", "HEAD"], { encoding: "utf8" }).trim() } catch { pins[repo] = "unknown" }
   for (const rel of rels) files.push({ repo, rel, abs: path.join(CR, repo, rel), dir: path.join(CR, repo) })
 }
@@ -143,7 +144,7 @@ const r7LiteralHits = hits.filter((h) => h.flag === "r7-literal")
 const out = {
   at: new Date().toISOString(),
   instrument: "script/m14/swift-r7-endpoint-probe.ts",
-  corpus: { root: CR, repos: Object.entries(pins).map(([repo, pin]) => ({ repo, pin })), files: files.length },
+  corpus: { root: CR, repos: Object.entries(pins).map(([repo, pin]) => ({ repo, pin })), files: files.length, missingRepos },
   question: "R7: are there unknown symbols, empty names, or placeholder-literal edge endpoints?",
   counts: {
     emptySourceEndpoints: emptySource,

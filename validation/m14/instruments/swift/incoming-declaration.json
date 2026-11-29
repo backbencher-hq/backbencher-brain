@@ -1,7 +1,7 @@
 {
   "meta": {
     "lang": "swift",
-    "instrument": "script/m14/incoming-gate.ts over ONE WHOLE-POPULATION PROCESS (no slices, no merge — the run's own TOTAL row IS the closure); this declaration is DERIVED from that TABLE 1 by script/m14/sliced-declaration.ts, which refuses on any non-closure",
+    "instrument": "script/m14/incoming-gate.ts over ONE WHOLE-POPULATION PROCESS (no slices, no merge \u2014 the run's own TOTAL row IS the closure); this declaration is DERIVED from that TABLE 1 by script/m14/sliced-declaration.ts, which refuses on any non-closure",
     "sample": 1507,
     "corpusTotal": 1507,
     "parsed": 1507,
@@ -9,7 +9,10 @@
     "populationRule": {
       "rule": "the admitted set is the GIT-TRACKED set: per-checkout `git ls-files` over $PWD/.corpus, extensions swift from the router's one table, files present on disk and at most 1 MiB"
     },
-    "resolvedScope": "the file's OWN PROJECT (production's scope; index=no — the analyzer sees one file at a time, and the arbiter holds the project)",
+    "analyzer": "src/ast/real-swift-analyzer.ts",
+    "analyzerDigest": "sha256:218e71869e3843a0",
+    "analyzerDigestNote": "sha256(src/ast/real-swift-analyzer.ts)[:16]. THIS DECLARATION MEASURES PRE-FIX CODE: the analyzer was edited at 77566408c (the overrides target spelling) AFTER these counts were taken, so `types.overrides` (820 edges, 0 resolved) is that fix's BEFORE and its digest names the code the numbers describe, not the code on disk. The current arm is validation/m14/measurements/swift-arm-2026-11-29.txt: 149,952 edges over the same 1,507 files.",
+    "resolvedScope": "the file's OWN PROJECT (production's scope; index=no \u2014 the analyzer sees one file at a time, and the arbiter holds the project)",
     "measuredEdges": 139595,
     "slices": 1,
     "closure": {
@@ -392,87 +395,87 @@
     "calls_targets_not_decidable_from_the_published_name": {
       "population": "parsed=1507/1507 admitted=1507 exts=swift index=no",
       "count": 35818,
-      "what": "calls: 7069 of 42887 edges resolved; the remaining 35818 are 28116 ambiguous + 7702 unresolved + 0 spelled as a binding + 0 with a declared cause (TABLE 1's own columns, summed over 1 slices — EXACT, not sampled). a call edge whose target is a NAME ONLY (`Clone`, `Errorf`, `Encode`, `Do`): the language lets many types declare the same method name and a call is disambiguated by its RECEIVER, which the published target spelling does not carry — so the arbiter sees several declarations of that name and the row is ambiguous, not wrong. The unresolved tail is calls into packages outside the admitted set. The arm's worklist samples the ambiguous/unresolved names for this type: `cancel`, `awakeFromNib`, `refresh`, `responseString`, `trimmingCharacters`, `lowercased`, `cString`, `lengthOfBytes`.",
+      "what": "calls: 7069 of 42887 edges resolved; the remaining 35818 are 28116 ambiguous + 7702 unresolved + 0 spelled as a binding + 0 with a declared cause (TABLE 1's own columns, summed over 1 slices \u2014 EXACT, not sampled). a call edge whose target is a NAME ONLY (`Clone`, `Errorf`, `Encode`, `Do`): the language lets many types declare the same method name and a call is disambiguated by its RECEIVER, which the published target spelling does not carry \u2014 so the arbiter sees several declarations of that name and the row is ambiguous, not wrong. The unresolved tail is calls into packages outside the admitted set. The arm's worklist samples the ambiguous/unresolved names for this type: `cancel`, `awakeFromNib`, `refresh`, `responseString`, `trimmingCharacters`, `lowercased`, `cString`, `lengthOfBytes`.",
       "falsifier": {
-        "run": "npx tsx script/m14/incoming-gate.ts swift 0 (the whole population in one process) — TABLE 1's ambiguous + unresolved + bindOK + causeOK columns for calls are the count",
-        "wouldFail": "a run in which one of those 35818 edges resolves (the count falls) or one of the sampled names resolves to a SINGLE declaration — either would mean the wall was the run's scope, not the corpus's name collisions."
+        "run": "npx tsx script/m14/incoming-gate.ts swift 0 (the whole population in one process) \u2014 TABLE 1's ambiguous + unresolved + bindOK + causeOK columns for calls are the count",
+        "wouldFail": "a run in which one of those 35818 edges resolves (the count falls) or one of the sampled names resolves to a SINGLE declaration \u2014 either would mean the wall was the run's scope, not the corpus's name collisions."
       }
     },
     "uses_targets_not_decidable_from_the_published_name": {
       "population": "parsed=1507/1507 admitted=1507 exts=swift index=no",
       "count": 30738,
-      "what": "uses: 7232 of 37970 edges resolved; the remaining 30738 are 26423 ambiguous + 4315 unresolved + 0 spelled as a binding + 0 with a declared cause (TABLE 1's own columns, summed over 1 slices — EXACT, not sampled). a `uses` edge whose target name is declared in several files of the project or in none of them (a field or package-level name read across files): the analyzer's scope is PER FILE, so a name it cannot see declared here is stated rather than resolved. The arm's worklist samples the ambiguous/unresolved names for this type: `queryItem`, `request`, `description`, `refresh`, `whitespaces`, `utf8`, `Encoding`, `scale`.",
+      "what": "uses: 7232 of 37970 edges resolved; the remaining 30738 are 26423 ambiguous + 4315 unresolved + 0 spelled as a binding + 0 with a declared cause (TABLE 1's own columns, summed over 1 slices \u2014 EXACT, not sampled). a `uses` edge whose target name is declared in several files of the project or in none of them (a field or package-level name read across files): the analyzer's scope is PER FILE, so a name it cannot see declared here is stated rather than resolved. The arm's worklist samples the ambiguous/unresolved names for this type: `queryItem`, `request`, `description`, `refresh`, `whitespaces`, `utf8`, `Encoding`, `scale`.",
       "falsifier": {
-        "run": "npx tsx script/m14/incoming-gate.ts swift 0 (the whole population in one process) — TABLE 1's ambiguous + unresolved + bindOK + causeOK columns for uses are the count",
-        "wouldFail": "a run in which one of those 30738 edges resolves (the count falls) or one of the sampled names resolves to a SINGLE declaration — either would mean the wall was the run's scope, not the corpus's name collisions."
+        "run": "npx tsx script/m14/incoming-gate.ts swift 0 (the whole population in one process) \u2014 TABLE 1's ambiguous + unresolved + bindOK + causeOK columns for uses are the count",
+        "wouldFail": "a run in which one of those 30738 edges resolves (the count falls) or one of the sampled names resolves to a SINGLE declaration \u2014 either would mean the wall was the run's scope, not the corpus's name collisions."
       }
     },
     "imports_targets_not_decidable_from_the_published_name": {
       "population": "parsed=1507/1507 admitted=1507 exts=swift index=no",
       "count": 29,
-      "what": "imports: 3 of 3703 edges resolved; the remaining 29 are 29 ambiguous + 0 unresolved + 0 spelled as a binding + 0 with a declared cause (TABLE 1's own columns, summed over 1 slices — EXACT, not sampled). an import specifier naming a package the admitted set does not carry (a standard-library or third-party module path): an import names a MODULE and creates binding scope, so no per-file declaration can answer it. The arm's worklist samples the ambiguous/unresolved names for this type: `Ghostty`, `System`.",
+      "what": "imports: 3 of 3703 edges resolved; the remaining 29 are 29 ambiguous + 0 unresolved + 0 spelled as a binding + 0 with a declared cause (TABLE 1's own columns, summed over 1 slices \u2014 EXACT, not sampled). an import specifier naming a package the admitted set does not carry (a standard-library or third-party module path): an import names a MODULE and creates binding scope, so no per-file declaration can answer it. The arm's worklist samples the ambiguous/unresolved names for this type: `Ghostty`, `System`.",
       "falsifier": {
-        "run": "npx tsx script/m14/incoming-gate.ts swift 0 (the whole population in one process) — TABLE 1's ambiguous + unresolved + bindOK + causeOK columns for imports are the count",
-        "wouldFail": "a run in which one of those 29 edges resolves (the count falls) or one of the sampled names resolves to a SINGLE declaration — either would mean the wall was the run's scope, not the corpus's name collisions."
+        "run": "npx tsx script/m14/incoming-gate.ts swift 0 (the whole population in one process) \u2014 TABLE 1's ambiguous + unresolved + bindOK + causeOK columns for imports are the count",
+        "wouldFail": "a run in which one of those 29 edges resolves (the count falls) or one of the sampled names resolves to a SINGLE declaration \u2014 either would mean the wall was the run's scope, not the corpus's name collisions."
       }
     },
     "references_targets_not_decidable_from_the_published_name": {
       "population": "parsed=1507/1507 admitted=1507 exts=swift index=no",
       "count": 29,
-      "what": "references: 3 of 3953 edges resolved; the remaining 29 are 29 ambiguous + 0 unresolved + 0 spelled as a binding + 0 with a declared cause (TABLE 1's own columns, summed over 1 slices — EXACT, not sampled). a reference whose target name is declared several times in the project, or nowhere in it: the read is a NAME, and the file-scoped analyzer can only answer for names it can see. The arm's worklist samples the ambiguous/unresolved names for this type: `Ghostty`, `System`.",
+      "what": "references: 3 of 3953 edges resolved; the remaining 29 are 29 ambiguous + 0 unresolved + 0 spelled as a binding + 0 with a declared cause (TABLE 1's own columns, summed over 1 slices \u2014 EXACT, not sampled). a reference whose target name is declared several times in the project, or nowhere in it: the read is a NAME, and the file-scoped analyzer can only answer for names it can see. The arm's worklist samples the ambiguous/unresolved names for this type: `Ghostty`, `System`.",
       "falsifier": {
-        "run": "npx tsx script/m14/incoming-gate.ts swift 0 (the whole population in one process) — TABLE 1's ambiguous + unresolved + bindOK + causeOK columns for references are the count",
-        "wouldFail": "a run in which one of those 29 edges resolves (the count falls) or one of the sampled names resolves to a SINGLE declaration — either would mean the wall was the run's scope, not the corpus's name collisions."
+        "run": "npx tsx script/m14/incoming-gate.ts swift 0 (the whole population in one process) \u2014 TABLE 1's ambiguous + unresolved + bindOK + causeOK columns for references are the count",
+        "wouldFail": "a run in which one of those 29 edges resolves (the count falls) or one of the sampled names resolves to a SINGLE declaration \u2014 either would mean the wall was the run's scope, not the corpus's name collisions."
       }
     },
     "exports_targets_not_decidable_from_the_published_name": {
       "population": "parsed=1507/1507 admitted=1507 exts=swift index=no",
       "count": 369,
-      "what": "exports: 202 of 592 edges resolved; the remaining 369 are 369 ambiguous + 0 unresolved + 0 spelled as a binding + 0 with a declared cause (TABLE 1's own columns, summed over 1 slices — EXACT, not sampled). an export whose target name collides across the project: the exported declaration exists, but the arbiter cannot pick which one the name means. The arm's worklist samples the ambiguous/unresolved names for this type: `AFError`, `DataRequest`, `DataStreamRequest`, `DataStreamSerializer`.",
+      "what": "exports: 202 of 592 edges resolved; the remaining 369 are 369 ambiguous + 0 unresolved + 0 spelled as a binding + 0 with a declared cause (TABLE 1's own columns, summed over 1 slices \u2014 EXACT, not sampled). an export whose target name collides across the project: the exported declaration exists, but the arbiter cannot pick which one the name means. The arm's worklist samples the ambiguous/unresolved names for this type: `AFError`, `DataRequest`, `DataStreamRequest`, `DataStreamSerializer`.",
       "falsifier": {
-        "run": "npx tsx script/m14/incoming-gate.ts swift 0 (the whole population in one process) — TABLE 1's ambiguous + unresolved + bindOK + causeOK columns for exports are the count",
-        "wouldFail": "a run in which one of those 369 edges resolves (the count falls) or one of the sampled names resolves to a SINGLE declaration — either would mean the wall was the run's scope, not the corpus's name collisions."
+        "run": "npx tsx script/m14/incoming-gate.ts swift 0 (the whole population in one process) \u2014 TABLE 1's ambiguous + unresolved + bindOK + causeOK columns for exports are the count",
+        "wouldFail": "a run in which one of those 369 edges resolves (the count falls) or one of the sampled names resolves to a SINGLE declaration \u2014 either would mean the wall was the run's scope, not the corpus's name collisions."
       }
     },
     "extends_targets_not_decidable_from_the_published_name": {
       "population": "parsed=1507/1507 admitted=1507 exts=swift index=no",
       "count": 1270,
-      "what": "extends: 443 of 1713 edges resolved; the remaining 1270 are 495 ambiguous + 775 unresolved + 0 spelled as a binding + 0 with a declared cause (TABLE 1's own columns, summed over 1 slices — EXACT, not sampled). the target names nothing this file declares. The arm's worklist samples the ambiguous/unresolved names for this type: `Request`, `EventMonitor`, `DataRequest`, `URLRequestConvertible`, `UIResponder`, `UIViewController`, `UICollectionViewCell`, `UITableViewController`.",
+      "what": "extends: 443 of 1713 edges resolved; the remaining 1270 are 495 ambiguous + 775 unresolved + 0 spelled as a binding + 0 with a declared cause (TABLE 1's own columns, summed over 1 slices \u2014 EXACT, not sampled). the target names nothing this file declares. The arm's worklist samples the ambiguous/unresolved names for this type: `Request`, `EventMonitor`, `DataRequest`, `URLRequestConvertible`, `UIResponder`, `UIViewController`, `UICollectionViewCell`, `UITableViewController`.",
       "falsifier": {
-        "run": "npx tsx script/m14/incoming-gate.ts swift 0 (the whole population in one process) — TABLE 1's ambiguous + unresolved + bindOK + causeOK columns for extends are the count",
-        "wouldFail": "a run in which one of those 1270 edges resolves (the count falls) or one of the sampled names resolves to a SINGLE declaration — either would mean the wall was the run's scope, not the corpus's name collisions."
+        "run": "npx tsx script/m14/incoming-gate.ts swift 0 (the whole population in one process) \u2014 TABLE 1's ambiguous + unresolved + bindOK + causeOK columns for extends are the count",
+        "wouldFail": "a run in which one of those 1270 edges resolves (the count falls) or one of the sampled names resolves to a SINGLE declaration \u2014 either would mean the wall was the run's scope, not the corpus's name collisions."
       }
     },
     "implements_targets_not_decidable_from_the_published_name": {
       "population": "parsed=1507/1507 admitted=1507 exts=swift index=no",
       "count": 2435,
-      "what": "implements: 309 of 2744 edges resolved; the remaining 2435 are 582 ambiguous + 1853 unresolved + 0 spelled as a binding + 0 with a declared cause (TABLE 1's own columns, summed over 1 slices — EXACT, not sampled). the target names nothing this file declares. The arm's worklist samples the ambiguous/unresolved names for this type: `Error`, `DataStreamSerializer`, `ParameterEncoder`, `Lock`, `UIApplicationDelegate`, `UICollectionViewDataSource`, `UICollectionViewDelegate`, `UISplitViewControllerDelegate`.",
+      "what": "implements: 309 of 2744 edges resolved; the remaining 2435 are 582 ambiguous + 1853 unresolved + 0 spelled as a binding + 0 with a declared cause (TABLE 1's own columns, summed over 1 slices \u2014 EXACT, not sampled). the target names nothing this file declares. The arm's worklist samples the ambiguous/unresolved names for this type: `Error`, `DataStreamSerializer`, `ParameterEncoder`, `Lock`, `UIApplicationDelegate`, `UICollectionViewDataSource`, `UICollectionViewDelegate`, `UISplitViewControllerDelegate`.",
       "falsifier": {
-        "run": "npx tsx script/m14/incoming-gate.ts swift 0 (the whole population in one process) — TABLE 1's ambiguous + unresolved + bindOK + causeOK columns for implements are the count",
-        "wouldFail": "a run in which one of those 2435 edges resolves (the count falls) or one of the sampled names resolves to a SINGLE declaration — either would mean the wall was the run's scope, not the corpus's name collisions."
+        "run": "npx tsx script/m14/incoming-gate.ts swift 0 (the whole population in one process) \u2014 TABLE 1's ambiguous + unresolved + bindOK + causeOK columns for implements are the count",
+        "wouldFail": "a run in which one of those 2435 edges resolves (the count falls) or one of the sampled names resolves to a SINGLE declaration \u2014 either would mean the wall was the run's scope, not the corpus's name collisions."
       }
     },
     "overrides_targets_not_decidable_from_the_published_name": {
       "population": "parsed=1507/1507 admitted=1507 exts=swift index=no",
       "count": 820,
-      "what": "overrides: 0 of 820 edges resolved; the remaining 820 are 0 ambiguous + 820 unresolved + 0 spelled as a binding + 0 with a declared cause (TABLE 1's own columns, summed over 1 slices — EXACT, not sampled). an override whose target names a method declared on several types. The arm's worklist samples the ambiguous/unresolved names for this type: `UIViewController.viewDidLoad`, `UIViewController.didReceiveMemoryWarning`, `UICollectionViewCell.prepareForReuse`, `UITableViewController.awakeFromNib`.",
+      "what": "overrides: 0 of 820 edges resolved; the remaining 820 are 0 ambiguous + 820 unresolved + 0 spelled as a binding + 0 with a declared cause (TABLE 1's own columns, summed over 1 slices \u2014 EXACT, not sampled). an override whose target names a method declared on several types. The arm's worklist samples the ambiguous/unresolved names for this type: `UIViewController.viewDidLoad`, `UIViewController.didReceiveMemoryWarning`, `UICollectionViewCell.prepareForReuse`, `UITableViewController.awakeFromNib`.",
       "falsifier": {
-        "run": "npx tsx script/m14/incoming-gate.ts swift 0 (the whole population in one process) — TABLE 1's ambiguous + unresolved + bindOK + causeOK columns for overrides are the count",
-        "wouldFail": "a run in which one of those 820 edges resolves (the count falls) or one of the sampled names resolves to a SINGLE declaration — either would mean the wall was the run's scope, not the corpus's name collisions."
+        "run": "npx tsx script/m14/incoming-gate.ts swift 0 (the whole population in one process) \u2014 TABLE 1's ambiguous + unresolved + bindOK + causeOK columns for overrides are the count",
+        "wouldFail": "a run in which one of those 820 edges resolves (the count falls) or one of the sampled names resolves to a SINGLE declaration \u2014 either would mean the wall was the run's scope, not the corpus's name collisions."
       }
     },
     "instantiates_targets_not_decidable_from_the_published_name": {
       "population": "parsed=1507/1507 admitted=1507 exts=swift index=no",
       "count": 10973,
-      "what": "instantiates: 3611 of 14584 edges resolved; the remaining 10973 are 7043 ambiguous + 3930 unresolved + 0 spelled as a binding + 0 with a declared cause (TABLE 1's own columns, summed over 1 slices — EXACT, not sampled). the target names nothing this file declares. The arm's worklist samples the ambiguous/unresolved names for this type: `Protected`, `Request`, `DataResponse`, `Result`, `CC_LONG`, `CC_MD5`, `URLQueryItem`, `URLComponents`.",
+      "what": "instantiates: 3611 of 14584 edges resolved; the remaining 10973 are 7043 ambiguous + 3930 unresolved + 0 spelled as a binding + 0 with a declared cause (TABLE 1's own columns, summed over 1 slices \u2014 EXACT, not sampled). the target names nothing this file declares. The arm's worklist samples the ambiguous/unresolved names for this type: `Protected`, `Request`, `DataResponse`, `Result`, `CC_LONG`, `CC_MD5`, `URLQueryItem`, `URLComponents`.",
       "falsifier": {
-        "run": "npx tsx script/m14/incoming-gate.ts swift 0 (the whole population in one process) — TABLE 1's ambiguous + unresolved + bindOK + causeOK columns for instantiates are the count",
-        "wouldFail": "a run in which one of those 10973 edges resolves (the count falls) or one of the sampled names resolves to a SINGLE declaration — either would mean the wall was the run's scope, not the corpus's name collisions."
+        "run": "npx tsx script/m14/incoming-gate.ts swift 0 (the whole population in one process) \u2014 TABLE 1's ambiguous + unresolved + bindOK + causeOK columns for instantiates are the count",
+        "wouldFail": "a run in which one of those 10973 edges resolves (the count falls) or one of the sampled names resolves to a SINGLE declaration \u2014 either would mean the wall was the run's scope, not the corpus's name collisions."
       }
     }
   },
   "resolution_caveats": [
-    "A CAUSE IS STATED, NOT RESOLVED: unresolved rows live in otherUnresolved (which also holds the binding-spelled and declared-cause rows), never in resolved, and the analyzer's scope is PER FILE with index=no — a target declared in another file of the project is genuinely out of its reach and the arbiter (which holds the project) is what answers it.",
+    "A CAUSE IS STATED, NOT RESOLVED: unresolved rows live in otherUnresolved (which also holds the binding-spelled and declared-cause rows), never in resolved, and the analyzer's scope is PER FILE with index=no \u2014 a target declared in another file of the project is genuinely out of its reach and the arbiter (which holds the project) is what answers it.",
     "THE POPULATION IS ONE WHOLE-POPULATION PROCESS, not a union of slices: every admitted file was measured by a single run, and that run's own TOTAL row is the closure the per-type sums are checked against.",
     "`collRes` IS A SUBSET OF `resolved` AND IS NEVER ADDED: a resolved edge whose target had more than one declaration in the project, so production's own-file tie-break chose the row. The resolved column is a FLOOR on correct resolution, not a count of correct edges.",
     "`amb(kind)` IS A SUBSET OF `amb(decl)`: it counts distinct KINDS among the colliding declarations, while amb(decl) counts distinct DECLARATIONS.",

@@ -84,9 +84,10 @@ function admittedFiles(repo: string, cap: number): string[] {
 interface FileRef { repo: string; rel: string; abs: string; dir: string }
 const files: FileRef[] = []
 const pins: Record<string, string> = {}
+const missingRepos: string[] = []
 for (const { repo, cap } of REPOS) {
   const rels = admittedFiles(repo, cap)
-  if (rels.length === 0) { console.error(`! corpus missing or empty: ${repo}`); process.exit(2) }
+  if (rels.length === 0) { console.error(`! corpus missing or empty, SKIPPED and recorded: ${repo}`); missingRepos.push(repo); continue }
   try { pins[repo] = execFileSync("git", ["-C", path.join(CR, repo), "rev-parse", "HEAD"], { encoding: "utf8" }).trim() } catch { pins[repo] = "unknown" }
   for (const rel of rels) files.push({ repo, rel, abs: path.join(CR, repo, rel), dir: path.join(CR, repo) })
 }
@@ -340,7 +341,7 @@ const out = {
   at: new Date().toISOString(),
   instrument: "script/m14/swift-overrides-premise-probe.ts",
   mode: WITH_PROJECT_INDEX ? "with-project-index" : "per-file (production today: no caller supplies a project index for .swift)",
-  corpus: { root: CR, repos: REPOS.map((r) => ({ repo: r.repo, cap: r.cap, pin: pins[r.repo] })), files: files.length },
+  corpus: { root: CR, repos: REPOS.map((r) => ({ repo: r.repo, cap: r.cap, pin: pins[r.repo] })), files: files.length, missingRepos },
   index: { distinctTypes: declaredTypes.size, typeMemberPairs: [...members.values()].reduce((a, s) => a + s.size, 0), grammarErrorFiles },
   edges: edges.length,
   tiers,

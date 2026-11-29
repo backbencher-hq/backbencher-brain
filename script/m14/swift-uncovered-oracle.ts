@@ -96,9 +96,10 @@ function admittedFiles(repo: string, cap: number): string[] {
 interface FileRef { repo: string; rel: string; abs: string; dir: string }
 const files: FileRef[] = []
 const pins: Record<string, string> = {}
+const missingRepos: string[] = []
 for (const { repo, cap } of REPOS) {
   const rels = admittedFiles(repo, cap)
-  if (rels.length === 0) { console.error(`! corpus missing or empty: ${repo}`); process.exit(2) }
+  if (rels.length === 0) { console.error(`! corpus missing or empty, SKIPPED and recorded: ${repo}`); missingRepos.push(repo); continue }
   try { pins[repo] = execFileSync("git", ["-C", path.join(CR, repo), "rev-parse", "HEAD"], { encoding: "utf8" }).trim() } catch { pins[repo] = "unknown" }
   for (const rel of rels) files.push({ repo, rel, abs: path.join(CR, repo, rel), dir: path.join(CR, repo) })
 }
@@ -524,7 +525,7 @@ const out = {
   instrument: "script/m14/swift-uncovered-oracle.ts",
   what: "an independent tree walker vs the production parseFile, for the four types the m14 differential never audits (three of them here; overrides has its own premise probe)",
   sharedLimit: "second walker over the SAME pinned tree-sitter-swift grammar — a grammar bug present in both paths is invisible to this comparison, exactly as for the differential's own oracle",
-  corpus: { root: CR, repos: REPOS.map((r) => ({ repo: r.repo, cap: r.cap, pin: pins[r.repo] })), files: files.length, compared: filesCompared, crashes: crashFiles },
+  corpus: { root: CR, repos: REPOS.map((r) => ({ repo: r.repo, cap: r.cap, pin: pins[r.repo] })), files: files.length, compared: filesCompared, crashes: crashFiles, missingRepos },
   filesWithGrammarErrors,
   grammarErrorFilesNote: "files whose tree rootNode.hasError are counted in `grammarErrorTypes` instead of `types`: the analyzer models ERROR recovery and this oracle does not, so the two sides are not reading the same tree there. `types` is therefore the agreement figure over files both readers saw identically.",
   types: stats,
