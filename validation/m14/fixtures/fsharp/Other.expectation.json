@@ -1,0 +1,21 @@
+{
+  "fixtureId": "fsharp/Other",
+  "language": "fsharp",
+  "authoredBeforeAnalyzerRun": false,
+  "rationale": "THE INCLUDED SCRIPT — the file `import-and-use.fs` names with `#load \"Other.fsx\"`. It is a fixture in its own right because the runner enumerates every `.fs`/`.fsi`/`.fsx` in the language directory as a project member, and a member with no expectation is a failure (`missing expectation file`). Its own pin is the fact `#load` asserts about the INCLUDED side: a script's top level IS its program, so `let scriptValue = 42` is a value of the compilation unit with NO OWNER, and the file-scoped module symbol carries this file's project-relative path — the symbol the host's `part_of` target binds to. It declares exactly one value on purpose: a declaration here joins the HOST's scope, so a module or a type would create a name of its own and could be mistaken for a separate compilation unit, which is the one thing `part_of` exists to say this file is not.",
+  "expectSymbols": [
+    { "name": "scriptValue", "kind": "variable" },
+    { "name": "Other", "kind": "module" }
+  ],
+  "expectRelationships": [],
+  "forbidRelationships": [
+    {
+      "type": "part_of",
+      "note": "THIS FILE CARRIES NO `#load`, so it is not the host of anything. A `part_of` row here would claim a directive the source does not contain. (F# has no `part of` form either: Dart's two directions have one spelling in F#.)"
+    },
+    {
+      "type": "imports",
+      "note": "nothing in this file imports anything. The `#load` that NAMES it belongs to the HOST file — publishing an `imports` row here would record the host's fact on the part."
+    }
+  ]
+}
