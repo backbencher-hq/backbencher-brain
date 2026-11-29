@@ -62,7 +62,7 @@
     {
       "type": "calls",
       "from": "state",
-      "target": "erlang:make_ref",
+      "target": "erlang:make_ref/0",
       "meta.context": "remote function call",
       "meta.callArity": 0,
       "line_number": 13,
