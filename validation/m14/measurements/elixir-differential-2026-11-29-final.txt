@@ -1,0 +1,8 @@
+  [cold-pool] elixir:elixir: 60/60 fresh (rot 6, corpus 567)
+[elixir] elixir: files=60 tree-truth=4692 file-level-label-target-covered=4690 (100%) MISSING=2 | analyzer-edges=3664 unexplained=1 (0%) heuristic=0 hash=ed53266273993dde | unexplained-by-label: instantiates=1
+  [cold-pool] phoenix:elixir: 0/60 fresh (rot 6, corpus 205)
+[phoenix] elixir: files=60 tree-truth=2616 file-level-label-target-covered=2616 (100%) MISSING=0 | analyzer-edges=2175 unexplained=4 (0.2%) heuristic=0 hash=09d335017ab4dff4 | unexplained-by-label: calls=3,uses=1
+  [elixir] 2 MISSING / undefined truth — samples:
+    contains Kernel.GuardTest.RemoteUsage -> Remote.call   (lib/elixir/test/elixir/kernel/guard_test.exs)
+    exports Kernel.GuardTest.RemoteUsage -> Remote.call   (lib/elixir/test/elixir/kernel/guard_test.exs)
+probe run (--lang elixir): measured 2 lane(s) — M14.0.F5 NOT written. The artifact belongs to the canonical 60-file, 50-language sweep; a scoped run is for inspecting lanes, and writing it here would replace that claim with a smaller one.

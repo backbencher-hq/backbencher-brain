@@ -252,8 +252,24 @@ export function deriveElixirImportsTruth(root: any): OracleEdge[] {
         const modArg = args ? kids(args)[0] : null
         if (modArg && (modArg.type === "alias" || modArg.type === "atom" || modArg.type === "dot")) {
           const raw = String(modArg.text)
-          const resolved = resolveAliasName(raw, frames as any)
-          pushRow(definitionScope(frames as any), resolved)
+          // A BRACE LIST IS SEVERAL MODULES, NOT ONE NAME (elixir lane, 2026-11-29). Elixir's
+          // `import A.B.{C, D}` imports BOTH `A.B.C` and `A.B.D` — Elixir's own docs spell the form
+          // out — and the analyzer publishes two rows. The truth took the patch's raw text and
+          // emitted ONE row named `Module.Types.{Helpers, Descr}`, which is not a module anybody can
+          // import: it read as a permanent MISSING against an analyzer that was RIGHT. Measured: 1
+          // such row per draw (`lib/elixir/lib/module/types/of.ex:9`).
+          const brace = /^(.*?)\.\{\s*(.*?)\s*\}$/.exec(raw)
+          if (brace) {
+            const prefix = resolveAliasName(brace[1]!, frames as any)
+            for (const member of brace[2]!.split(",")) {
+              const leaf = member.trim()
+              if (leaf.length === 0) continue
+              pushRow(definitionScope(frames as any), prefix.length > 0 ? `${prefix}.${leaf}` : leaf)
+            }
+          } else {
+            const resolved = resolveAliasName(raw, frames as any)
+            pushRow(definitionScope(frames as any), resolved)
+          }
         }
         return // do not descend into import arguments (only the module matters)
       }
