@@ -129,6 +129,54 @@ SUBSET that is never added to any bucket.
 
 ---
 
+### B0. ER-D1 RE-DECISION — the qualified-call spelling wall (87% of the whole residual)
+
+**Why this exists.** The cause census prices `Q1_qualified_remote_call` at **231,623** of a
+**265,730** wall (87%). ER-D1 rules that a remote call KEEPS its module qualifier on the EDGE
+(`calls target="lists:map"`) and that **no symbol carries a `qualifiedName` alias** — "recorded
+so nobody fixes it". That ruling is now the single largest cost in the lane, and the owner's
+standing rule is that overturning a ruling is allowed ONLY with a measurement showing it now
+costs more than it saves. This item is that measurement.
+
+**The mechanism, confirmed in the code rather than assumed** (measured 2026-11-29):
+| site | what it says |
+|---|---|
+| `src/ast/real-erlang-analyzer.ts` | 0 `qualifiedName` assignments — the header states the ruling and the code honours it |
+| `script/m14/incoming-gate.ts:1611` | `const genuineQual = symQual && symQual !== name ? symQual : ""` — a qualified key is indexed only when it DIFFERS from the name |
+| `script/m14/incoming-gate.ts:1636` | the alias key is counted only when `q !== name` |
+| `src/ast/parallel-indexer.ts:6407` | production strategy 1: `WHERE brain_relationship.target_external = _res_qname.qualified_name` |
+| `src/ast/parallel-indexer.ts:6396` | `_res_qname` is keyed on `qualified_name` alone, `GROUP BY qualified_name` — so the qualified key space is FLAT: two symbols sharing a qualified_name collapse to `MIN(id)` |
+
+So a `lists:map` target can bind to nothing today **by construction**, and 231,623 edges are
+unresolved for that reason alone.
+
+**THE ARITY QUESTION, stated so the decision cannot dodge it.** Erlang identity is
+`(name, arity)` (ER-D2) — `lists:map/2` and a hypothetical `map/3` are different functions, and
+`collRes` on this lane already measures 123,617 `contains` rows whose tie-break picked among
+several declarations. A `qualifiedName` of `"lists:map"` carries NO arity, so it would:
+  (a) bind every `lists:map` target — the gain; and
+  (b) make `m:f` with arity 2 and `m:f` with arity 3 the SAME key — the risk.
+Three shapes are on the table and each is priced by the instrument:
+  · **Q-A** `qualifiedName = "module:name"` (arity in `metadata.callArity` only, as today's edges already carry it).
+  · **Q-B** `qualifiedName = "module:name/arity"` — arity-exact, but the EDGE TARGET is `module:name` without arity, so a naive join stops matching; it needs the edge to spell the arity too.
+  · **Q-C** do nothing: ER-D1 stands and 231,623 unresolved edges are the declared price.
+
+**What the instrument must measure to decide it** (`script/m14/verify-erlang-qualified-call.ts`):
+1. how many distinct `(module, name)` pairs the corpus declares at MORE THAN ONE arity — the
+   collision count that makes Q-A ambiguous rather than resolved (this is the number that
+   decides between Q-A and Q-B);
+2. how many of the 231,623 Q1 targets name a `(module, name)` the row's own repository declares
+   — the cases Q-A would actually bind (a target naming a module NOT in the repo is a
+   stdlib/vendor name and stays unresolved whatever the spelling);
+3. the same for Q-B, and how many edges would need an arity added to their target to make it
+   bind;
+4. a falsifier per shape: what measurement would prove the chosen spelling collapses two
+   functions.
+
+**Acceptance test if ER-D1 is overturned** (owner-set, not negotiable): fixtures stay 30/30,
+mutants 54/54, and a re-run census shows `Q1` COLLAPSING while `W1` and `U0` stay 0. If Q1
+collapses but W1 rises, the alias has moved the wall into the resolver and the ruling stands.
+
 ## GROUP C — CONTRACT & DOCS (the biggest truth-repair job in this lane)
 
 ### C1. One measured truth across doc / spec / analyzer header
