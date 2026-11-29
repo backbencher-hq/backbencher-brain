@@ -1371,12 +1371,26 @@ and the difference is exactly two types.**
 - **Pairwise disjoint, measured, not asserted:** `handled ∩ silent` = 0,
   `handled ∩ decision` = 0, `silent ∩ decision` = 0; the union is **154** and every one of the
   154 registry-named types appears in exactly one bucket.
-- **The `152` is `namedTypeNames`.** `validation/m14/measurements/powershell-grammar-nodes.json`
-  carries BOTH numbers: `namedTypes: 154` and a `namedTypeNames` array of **152**. The two
-  missing entries are **`ERROR`** and **`MISSING`** — the resolver's error-recovery pseudo-types,
-  which the id table counts and the named-type LIST does not emit. So `152` was a correct count
-  of the wrong array, the `154` is a correct count of the denominators that matter here, and
-  **the two are compatible rather than one being an error.** That distinction is the whole
+- **The `152` is a count of UNIQUE SPELLINGS, and the array holds 154 ENTRIES.** Corrected by the
+  lead against the file's bytes, because the first version of this paragraph explained the
+  difference with two entries that are not there. `validation/m14/measurements/powershell-grammar-nodes.json`
+  carries a `namedTypeNames` array of **154** entries and a `namedTypes: 154` field; its
+  **unique** spellings are **152**, because TWO NAMES ARE EACH LISTED TWICE —
+  **`generic_token`** (indices 73, 74) and **`param_block`** (indices 100, 101). Measured:
+
+  ```
+  len(namedTypeNames)  = 154
+  len(set(...))        = 152
+  duplicates           = { generic_token: 2, param_block: 2 }
+  'ERROR' in list      = False
+  'MISSING' in list    = False
+  ```
+
+  So neither `ERROR` nor `MISSING` is the missing pair — they are absent from the named list
+  entirely, exactly as the file's own note says the named accessor defines it. **The two
+  denominators are: 154 registry ids, 152 distinct SPELLINGS.** `154` is what the buckets must
+  sum to, and `152` was always a correct count of distinct names, not a miscount and not a count
+  of a "wrong array". That distinction is the whole
   point: an earlier draft wrote "50 + 86 + 18 = 152, classified exactly once" AND a later draft
   wrote "the 152 was a miscount" — both wrong, in opposite directions, and neither was checked
   against the file's own two fields.
