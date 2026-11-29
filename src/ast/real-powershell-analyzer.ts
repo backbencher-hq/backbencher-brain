@@ -12,10 +12,36 @@
 // powershell/ruled-extended-types.
 // Where its scripts and validations live: script/m14/spec/powershell-completeness.json · fixtures
 // validation/m14/fixtures/powershell/** (`bun run script/m14/run-fixtures.ts --lang powershell`).
-// WHEN THIS FILE CHANGES, EDIT THESE TOO (the co-edit list): docs/analyzers/powershell.md,
-// the spec JSON's emission sites, and every fixture/expectation pinning an edge whose type or target
-// moved. A kind this file emits must be named in the contract row, or the reverse check fails.
-// Grammar: tree-sitter-powershell (wasm/tree-sitter-powershell.wasm).
+// WHEN THIS FILE CHANGES, EDIT THESE TOO (the co-edit list). It is written as a CHECKLIST A
+// CONTRIBUTOR CAN RUN, because the gate only tests that a co-edit list EXISTS
+// (`completeness-inventory.ts` `headCommentOf` matches a heading with a regex) and never that it
+// is ACCURATE -- so a stale list here is invisible to every gate and misdirects the next editor.
+// Each line names the file and what in it moves:
+//
+//   1. docs/analyzers/powershell.md            -- the per-type census table (edges, corpusBoth,
+//                                                 intraBoth are re-derived per column; `Files` and
+//                                                 `conf < 0.7` are carried and marked `†`), the
+//                                                 Evidence table's fixture/mutant counts, and a NEW
+//                                                 append-only PS-B record for the change itself.
+//   2. script/m14/spec/powershell-completeness.json -- the emission sites, any node type whose
+//                                                 bucket moves, and a design_decisions row when the
+//                                                 change is a RULING rather than a fix.
+//   3. validation/m14/fixtures/powershell/*.expectation.json -- every pin on an edge whose TYPE or
+//                                                 TARGET moved. An expectation is a claim about the
+//                                                 analyzer's output, so it moves WITH the output.
+//   4. script/m60/powershell-mutants.ts         -- a transform that re-derives the defect from the
+//                                                 SOURCE TEXT, never one keyed on a fixture name.
+//                                                 A mutant keyed on a name dies the moment the
+//                                                 fixture is renamed and looks like coverage.
+//   5. docs/analyzers/history/powershell-lane-notes.md -- the open-items table and the instrument
+//                                                 list when a count or a command moves.
+//
+// A kind this file emits must be named in the contract row, or the reverse check fails. Every
+// path above is verified present at HEAD on 2026-11-29; if one has moved, fix the path here in the
+// same commit that moves it, because nothing else will notice.
+// Grammar: tree-sitter-powershell (wasm/tree-sitter-powershell.wasm). PS-B32 records the
+// source-vs-binary gap: grammar.js carries 14 patch labels, the pin registry records 8, and G14/G15
+// are in the tree but not in the shipped bytes. Do NOT rebuild the wasm as part of a source edit.
 
 import type { Node } from "web-tree-sitter"
 import { ASTEngine } from "./engine"
