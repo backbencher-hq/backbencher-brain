@@ -1289,3 +1289,76 @@ boundaries in this repository as authorship boundaries. The mechanism is worth n
 `git add` narrows what a lane stages, but it cannot stop a DIFFERENT process from committing the index
 underneath it. **On a shared checkout with eight concurrent lanes, commit-to-lane attribution is advisory,
 and file contents are the only authority.**
+
+---
+
+## 23. THE ROUND'S FINAL STATE — measured, and honest about what is NOT done
+
+Everything below was re-verified from HEAD by the Lead after the last commit, not accumulated from lane
+reports.
+
+### 23.1 The four gates, all four lanes
+
+```
+fixtures   scala 87/87   kotlin 72/72   swift 25/25   groovy 85/85      all green
+signoff    scala 11/11   kotlin 11/11   swift 11/11   groovy 11/11       PASS x4
+           0 dead citations · 0 duplicate headings · 0 stale/absent digests
+```
+
+### 23.2 What the round actually changed — every number measured, none projected
+
+| lane | lever | measured result | falsifier |
+| --- | --- | --- | --- |
+| **groovy** | `decorates` citation | residual **17,145 → 3,184** (−13,961) | extFAIL 0 |
+| groovy | `references` reserved roots | unresolved **91,012 → 88,506** (−2,506) | edges + resolved both **invariant**, extFAIL 0 |
+| groovy | type-parameter symbols | `references` resolved **+11**, edges invariant; `contains` +13 | — |
+| **scala** | `overrides` target spelling | **0 → 1,415/1,415**; TOTAL unresolved 37,324 → 35,918 | 1,110 ancestor / 305 self-bound disclosed |
+| scala | `*` kind-projector placeholder | **230 fabricated rows removed**, resolved **unchanged** | edges −230, resolution unmoved |
+| scala | bare platform names | extOK **0 → 3,023** | edges + resolved **invariant**, extFAIL 0 |
+| scala | type-parameter symbols | moved **3,963 of 4,019** (98.6%) | — |
+| **swift** | `overrides` target spelling | **0 → 820/820** on its arm | — |
+| swift | receiver typing | **BUILT, MEASURED NET-NEGATIVE, REVERTED** (−164 resolved, +812 unresolved) | honest negative |
+| swift | type-parameter symbols | `uses` +65 edges all resolved, `calls` +4 | edges invariant |
+| **kotlin** | `overrides` target spelling | **7 → 2,405/2,405** | **368 ancestor / 2,037 self-bound** |
+| kotlin | `Global` fabricated rows | **1,607 dropped** | — |
+| kotlin | type-parameter symbols | `references` resolved **7,678 → 9,507**, edges invariant | — |
+| **all four** | type parameters | a declared parameter that **existed nowhere** now exists | additive, nothing displaced |
+
+### 23.3 The load-bearing findings of the round
+
+1. **§10.2 — a 100% `overrides` rate is not health.** kotlin: of 2,405 rows the gate reads RESOLVED, **368 (15.3%) bind the declaring ancestor, 2,037 (84.7%) self-bind**. groovy is **100% self-bound by mechanism** (a resolved bare-leaf row *requires* exactly one declaration of the leaf, and that one is the source). scala is **78.4% ancestor-verified** because its `exact-in-file` tier matches on the SIGNATURE.
+   ⇒ **Never quote a `resolved` total without saying how much of it is ancestor-verified.** groovy volunteered this correction against its own credit.
+2. **§7 — the box is the binding constraint.** Four whole-population arms took MemAvailable to 370 MB and killed four lane sessions. Discipline that worked: contiguous ≤500-file chunks, ≤2 lanes measuring at once, tee everything, commit after each unit.
+3. **Two claims that hold, one that would have lied.** Safe claims report **edges invariant, resolved invariant, extOK up, extFAIL 0** — *a claim that can only replace an unresolved row with a verified external one has no direction in which it can displace a resolution.* The owner channel is the opposite: **authoritative in both directions**, and swift measured it turning **1,583 resolved rows into unresolved**. A claim is safe because of its structure, not its motivation.
+4. **`calls` has NO analyzer-defect class in any lane.** kotlin (Exposed) and scala (cats-effect) independently found **"declared, single declaration, bind failed" = ZERO**, with 79.6% / 71.95% true ambiguity. The ambiguity is **the domain's shape** — a fluent DSL / tagless-final library where every call is an extension on a common receiver. **The separating information is the receiver's inferred type, and a per-file model cannot supply it at those call sites.** `calls` is a **named, priced, permanent residual** in both lanes.
+5. **The receiver channel is a negative the round paid for and got right.** groovy's proof case: **1 of 804** calls edges claimable; the 486 `matchAll` rows are bound to a cross-module call with no written type. **The 65.9% "corpus-declared" figure was never a receiver-typing deficit** — 62.9% of the residual is not even single-segment receivers. The 300 reachable rows were **refused**, because a wrong attribution produces a false binding rather than an honest gap.
+6. **A justification can be correct when written and silently wrong about its branch.** scala's comment justified omitting `*` because *"193 `*` targets resolve, `def *` is declared in Char.scala"* — true of the METHOD, applied to the wrong POSITION. 230 fabricated rows resulted.
+7. **`grep` on a name is not evidence of a declaration.** groovy nearly certified three project classes as external because the hits were **file names** (`SchemaTraverserTest.groovy`), not declarations.
+8. **"Inert" means no NUMBER changed.** groovy proved its receiver index inert by comparing every row of a re-measured slice, not by asserting it in a comment. swift proved receiver typing harmful by a same-analyzer A/B and reverted it.
+
+### 23.4 ★ CLAUSE 1 STILL FAILS ALL FOUR LANES — and that is the honest end state
+
+| lane | edges | residual | resolved share |
+| --- | --- | --- | --- |
+| scala | 1,039,857 | 511,052 | **50.9%** |
+| kotlin | 257,582 | 148,357 | **42.4%** |
+| swift | 139,595 | 82,481 | **40.9%** |
+| groovy | 528,318 | 295,769 | **44.0%** |
+
+**No lane is resolved, and no gate in this round can make it so.** What changed is that every residual is
+now **named, counted, and correctly attributed** — a measured floor rather than an aggregate mystery.
+That is the difference between "we do not know" and "we know exactly why, and here is the instrument that
+would be needed".
+
+### 23.5 What was NOT attempted, named rather than implied
+
+- **Scoping the cross-module return-type instrument** (groovy's remedy for `calls`): real work, needs its own budget. The cheap index is in the tree and inert, so a later round starts from a working base.
+- **Widening the shared `OWNER_CLASS_LIKE`** (falsifier: `script/m14/tmp/swift-owner-probe.ts`): a fleet decision that re-prices php/dart/python. swift and kotlin both measured their exposure and **reported rather than edited**, which is the correct boundary.
+- **Ancestor verification for scala** (needs an index production does not build), **companion narrowing** (refused: production's `_res_name.cnt = 1` leaves those rows NULL, so a gate-only fix would report resolved rows the product still leaves NULL — the fake-green shape), and **`swift-declaration-spec.ts` wiring / `differential.ts` oracle / the `<corpus-root>` placeholder across 811 scripts / the fleet 8-of-11 docs-gate scope** — all outside this round and recorded in each lane's page.
+
+### 23.6 The round in one sentence
+
+**Four lanes went from aggregate residual numbers to measured floors, and the round's most valuable
+outputs were three things it refused: a receiver channel that would have lied about 803 of 804 rows, a
+companion narrowing that would have made the gate green while the product stayed NULL, and an import
+claim that would have looked like a 1,903-row win and hidden 3,682 rows of the project's own code.**
