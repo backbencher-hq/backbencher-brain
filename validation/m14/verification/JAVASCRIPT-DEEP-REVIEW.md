@@ -1,0 +1,94 @@
+# JavaScript deep review — round 1 (measurement only)
+
+Whole-population baseline: `bun run script/m14/incoming-gate.ts --json javascript js,mjs,cjs,jsx 0`
+→ **12,394 files / 93 repos / 0 parse failures**, 1,651,433 edges, resolved 219,099 (13.3%),
+ambiguousByDecl 100,533, unresolved 484,076, extOK 103,871, **bindOK 743,854**.
+
+Every diagnostic below was taken on a **529-file draw** (`i % 25 === 0` over the admitted set), because
+the extractor is per-file and the draw is enough to size a class. The draw's own scale factors are
+stated with each number; **a draw count is not a population count**.
+
+---
+
+## F1 — a DEFAULT import never resolves, whatever the binding is called
+
+Two-file proof (`BB_CORPUS_ROOT=/tmp/js-mini2`, `src/b.js` declaring `export default class Widget`
+and `export class Named`):
+
+| source line | import row | gate outcome |
+| --- | --- | --- |
+| `import { Named } from "./b.js"` | `./b.js:Named` | **resolved** |
+| `import Widget from "./b.js"` | `./b.js:Widget` | **unresolved** |
+| `import W from "./b.js"` | `./b.js:W` | **unresolved** |
+| `import { Renamed } from "./b.js"` | `Renamed` | unresolved (correct — not exported) |
+
+The named arm resolves against a declaration that exists in the target module, and the default arm
+does not — even when the local binding name is *identical* to the class the module default-exports.
+So the failure is not a name mismatch and not the module→file mapping (the same module resolves in the
+named arm); it is the **default surface**, which the module's named-export map does not carry.
+
+**Scale:** 354 default imports per 529-file draw against 788 named — **≈8,300 whole population**
+(×23.4). The lane doc claims the opposite ("A LOCAL DEFAULT specifier keeps `<module>:<binding>` …
+it resolves (`Def → Main`) through the wired `resolveImportTargets`"), so **this row of the doc is
+falsified by the measurement** and the claim must be corrected or the rule repaired.
+
+## F2 — package-specifier imports carry NO claim, and cannot safely carry a blanket one
+
+Of 1,962 import rows in the draw, **1,213 (62%) name a bare package specifier** (`react:React`,
+`react-dom/client:ReactDOM`, `ember-classic-decorator:classic`). The analyzer publishes no claim on
+any of them (0 of 1,962 carry any claim key).
+
+The obvious repair is a `packageScope` claim (the arbiter's manifest-verified kind, which the ruby and
+dart lanes already use). **It was measured before being written, and it does not hold:**
+
+| nearest `package.json` says | rows |
+| --- | --- |
+| the dependency is declared → claim VERIFIES | **616** |
+| the dependency is NOT declared → claim would be REFUTED | **582** |
+| no manifest above the file → claim UNVERIFIABLE | 15 |
+
+Half the class would be refuted, and the refutations are real, not noise: `@ember/*` imports that
+ember's build system supplies without a manifest entry, and **bundler-alias imports** that look like
+packages but are paths (`root/constants`, `components/VarItem`, `root/App.module.css`). A blanket
+claim would put ~582 `extFAIL` rows on this draw alone. `extFAIL 0` is the invariant that outranks
+recall here, so **the claim is not written** — the class needs either a project-aware resolver or a
+claim shape the arbiter can verify without the extractor reading a manifest it cannot see.
+
+## F3 — relative imports: a file claim is 71% right and 29% refuted
+
+Same draw, 684 relative/absolute rows (`./`, `../`, `/`). Candidate spellings (the specifier plus the
+lane's admitted extensions, `index.*` forms, `.json`), checked against the **whole** admitted file set:
+
+| outcome | rows |
+| --- | --- |
+| a candidate IS an admitted project file (claim would verify) | **487 (71.2%)** |
+| no candidate admitted (claim would be REFUTED) | **197 (28.8%)** |
+
+The 29% are imports of files the population does not admit (`.tsx`/`.ts`/`.vue` targets) and
+bundler-alias paths. A `projectFile` claim is therefore **not** safe either, and for the same reason
+cpp's external include claim was withdrawn after 1,524 refutations.
+
+## F4 — namespace imports are unresolvable by construction (≈870 rows)
+
+`import * as ns from "./b.js"` publishes `<module>:*`, and `*` names no symbol — the lane documents
+this (JD-J12). 37 per draw → ≈870 whole population. This is a stated contract, not a defect.
+
+## F5 — BLOCKER owned outside this lane: the shared manifest reader crashes the gate
+
+`script/m14/manifest-reader.ts:376` → `ReferenceError: camel is not defined` (`add(camel)` survived a
+rewrite that renamed the variable to `concat`). The file is **modified in the working tree but
+uncommitted** (`git status`: ` M script/m14/manifest-reader.ts`), so a parallel session is mid-edit.
+Any gate run whose corpus contains a `mix.exs` aborts on the first file of such a repo
+(`projectFactsForFiles` → `manifestResolutionForFile` → `manifestDependenciesIn`).
+
+Workaround used for every measurement above: a corpus root of symlinks that excludes the two Elixir
+repos (`gql-absinthe`, `phoenix`) — 197 of 199 repos. **This blocks a whole-population javascript
+re-measurement until it is fixed**, and it is not this lane's file to patch.
+
+---
+
+## What this round did NOT yet measure
+
+- the 100,533 `ambiguousByDecl` (is it same-name-per-class, i.e. the member view, or real collisions?)
+- `uses` 162,867 unresolved and `calls` 281,989 unresolved by target shape
+- the doc-truth pass over `docs/analyzers/javascript.md` (F1 already falsifies one row)
