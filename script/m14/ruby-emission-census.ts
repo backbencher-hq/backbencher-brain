@@ -201,9 +201,11 @@ if (CAP > 0) {
       `population ${parsed} parsed of ${total} admitted (${repos} repos) · last published reading on record: ` +
       `958/958 files · 14 repos · TOTAL 84,865 (calls 56,953 · uses 4,760 · contains 10,201 · imports 1,303 · ` +
       `references 1,303 · exports 1,367 · extends 2,010 · implements 428 · overrides 3,115 · instantiates 3,425; ` +
-      `ruby-completeness.json _from, 2026-10-14) — a difference is corpus growth (a repo appeared since: 989 files ` +
-      `/ 15 repos today), the RUBY-D1 relabel (implements 428 -> 0, extends loses the extend rows, mixes_in gains ` +
-      `both), or this turn's emissions; stated rather than averaged`,
+      `ruby-completeness.json _from, 2026-10-14, kept as PROVENANCE — that block has since been RE-DERIVED ` +
+      `(2026-11-29) and now carries the current closure: resolved 35,114 + amb(decl) 17,281 + unresolved 20,409 ` +
+      `+ extOK 12,920 + causeOK 1,409 + unverifiable 112 = 87,245). A difference against THIS run is corpus ` +
+      `growth, the RUBY-D1 relabel (implements 428 -> 0, extends loses the extend rows, mixes_in gains both) or ` +
+      `the deep round's emissions; stated rather than averaged`,
   }
 }
 
