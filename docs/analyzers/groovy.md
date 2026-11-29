@@ -6,13 +6,32 @@
 - Parser: patched `tree-sitter-groovy` (WASM in `wasm/tree-sitter-groovy.wasm`; grammar source vendored at `grammars/tree-sitter-groovy/`; also mirrored to `~/.bb/wasm`)
 - Build toolchain (verified, replaces an earlier unverified claim): **`tree-sitter-cli` 0.25.1 + `tree-sitter-java` 0.23.5**, then `tree-sitter generate && tree-sitter build --wasm`. No emscripten: the CLI's bundled WASI toolchain is sufficient. `grammar.js` does `require("tree-sitter-java/grammar.js")`, so the grammar **cannot be generated at all** without that package installed.
 - Shipped wasm sha256: `f1e68cb398e63f3498c63b1675bb65496a33bd194efb65ec461bb3f589cece04`.
-  Current corpus baseline: **215 of 7,114 files** fail to parse, 1,205 ERROR/MISSING nodes.
+  **Corpus baseline (re-measured 2026-11-29): 0 of 8,102 files fail to parse** — `parse failures: 0
+  degraded (regex fallback): 0` over the whole admitted population
+  (`validation/m14/measurements/groovy-baseline-full-2026-11-29.txt:8`).
+  The sentence that used to sit here — "215 of 7,114 files fail to parse" — is **withdrawn**: it named a
+  population nothing on this host produces (see *Corpus pin* below) and it is contradicted by every run
+  of the gate at every file count tried (10, 60, 300, 500, 4,000, 6,000, 8,102).
 - **Reproducibility check — CORRECTED.** This doc previously repeated the lane's older claim that `tree-sitter build --wasm` is *not* byte-reproducible (two builds of identical source differ). That was measured with the historical emscripten toolchain. With the pinned toolchain above it **is** byte-reproducible: two independent builds and the committed artifact all produce sha256 `f1e68cb398e63f3498c63b1675bb65496a33bd194efb65ec461bb3f589cece04`. So a hash comparison is now a valid first check.
-  Behaviour is still the check that matters, because it is the one that survives a toolchain change: `script/m59/groovy-grammar-ab.mts` parses every corpus file with both wasms and compares the ERROR/MISSING count and a hash of the node-type sequence. Current result: **7,114 files, 7,114 identical parse trees, 0 differences, 1,205 ERROR/MISSING on both sides.** Run it before trusting any grammar change:
+  Behaviour is still the check that matters, because it is the one that survives a toolchain change:
+  `script/m59/groovy-grammar-ab.mts` parses every corpus file with both wasms and compares the
+  ERROR/MISSING count and a hash of the node-type sequence.
+  **Current state of that check (2026-11-29): it CANNOT RUN on this host.** Its first positional
+  argument (or `/tmp/groovy-rebuild.wasm` by default) is the rebuild to compare, and no such artifact
+  exists — the script exits with `no rebuild to compare: /tmp/groovy-rebuild.wasm`. The claim that used
+  to sit here ("7,114 files, 7,114 identical parse trees, 0 differences, 1,205 ERROR/MISSING on both
+  sides") is therefore **unreproducible today**, and it is quoted as history rather than as a current
+  result. Build a rebuild first, then run it:
   ```
   npx tsx script/m59/groovy-grammar-ab.mts /tmp/rebuild.wasm
   ```
-- Parse-error triage: `script/m59/groovy-parse-triage.mts` groups the 218 corpus failures by normalised first-error signature, separating templates from real source. Current split: 56 template / 159 real-source files, 437 / 768 ERROR/MISSING nodes, 100 distinct signatures.
+  (`GROOVY_CORPUS` overrides the corpus; it defaults to `<corpus-root>/bb_tests/xml/repos/grails-core`,
+  which is not present on this host — pass `GROOVY_CORPUS=/home/ishaq2321/bb_tests/repositories/grails-core`.)
+- Parse-error triage: `script/m59/groovy-parse-triage.mts` groups corpus failures by normalised
+  first-error signature, separating templates from real source. **The 56-template / 159-real-source
+  split it used to report is withdrawn with the population it was measured on**: with 0 parse failures
+  over 8,102 files there is no file population left for it to triage. ERROR/MISSING *nodes* can still
+  occur inside files that recover cleanly, which is a different measurement and is not counted here.
 - Language detection: extension `.groovy` / `.gradle` → `language-detection.ts`
 - Wired in: `engine.ts getAnalyzer` → `RealGroovyAnalyzer`
 
@@ -400,11 +419,33 @@ override resolution uses the shared `findDeclaringParent` BFS over the
 ## Differential ground truth
 
 - Ground truth: `validation/m12/ground-truth/groovy.json`
-  (authority: `manual_audit`)
+  (authority: `manual_audit`, 130 facts across 5 fixtures — 4 positive + 1 negative)
 - Result: `validation/m12/results/groovy-differential.json`
-- Precision / recall / FP / FN / unknown rates:
-  **1.000 / 1.000 / 0 / 0 / 0** — 130/130 facts across 5 fixtures (4
-  positive + 1 negative), zero parse errors.
+- **Measured 2026-11-29** (`bun script/m12/verify-analyzer.ts groovy`,
+  `validation/m14/measurements/groovy-m12-verify-2026-11-29.txt`):
+
+  | | value |
+  |---|---|
+  | expected facts | 130 |
+  | observed resolved | 189 |
+  | TP / FP / FN | **111 / 78 / 19** |
+  | precision / recall | **0.587 / 0.854** |
+  | unknown / unsupported | 0 / 0 |
+
+  **The differential does NOT pass.** The committed artifact says so in its own words:
+  `validation/m12/results/groovy-differential.json` carries `passing.passed: false` and the same
+  111/78/19 counts, with `earliestFailingLayer: "ast_extraction"`.
+
+- **Withdrawn claim.** This section used to read "**1.000 / 1.000 / 0 / 0 / 0** — 130/130 facts ...
+  zero parse errors". That is false, and it was false against the repository's own committed evidence:
+  the artifact it cites has said `passed: false` since it was last written. A reader checking either
+  the doc or the artifact alone was misled, and the doc is the one read first. The residual is not
+  noise and it has a shape: the FPs are dominated by `exports`/`imports`/`references` rows the
+  hand-audited truth does not contain (the truth predates the DERIV_EXPORTS_GROOVY3 export surface and
+  the declared-type reference graph), and the FNs are dominated by constructor identity
+  (`symbol:*:constructor:constructor`, 5 rows) plus the four dotted-parent `overrides` rows
+  (`UserService.format:BaseService.format` and siblings) — the same bare-leaf target problem recorded
+  under `overrides` in the resolution section.
 
 ## Corpus validation
 
@@ -439,11 +480,20 @@ override resolution uses the shared `findDeclaringParent` BFS over the
 
 | | TP | FP | FN | precision | recall |
 |---|---|---|---|---|---|
-| before | 111 | 46 | 19 | 0.707 | 0.854 |
-| now | **130** | **3** | **0** | **0.977** | **1.000** |
+| at HEAD (2026-06-29 record) | 111 | 46 | 19 | 0.707 | 0.854 |
+| **measured 2026-11-29** | **111** | **78** | **19** | **0.587** | **0.854** |
 
-All 130 expected facts are matched. The 3 residual false positives are **not** defects, and
-each is recorded at its emission site in the analyzer rather than deleted:
+**The "now" row this table used to carry — TP 130 / FP 3 / FN 0, precision 0.977, recall 1.000 — is
+WITHDRAWN.** It never matched the committed artifact beside it, which has recorded
+`passing.passed: false` with 111/78/19 since it was last written. Re-measured on 2026-11-29 the counts
+are identical to HEAD: recall is unchanged at 0.854 across 19 FNs, and the false positives have grown
+from 46 to 78 because the analyzer acquired the DERIV_EXPORTS_GROOVY3 export surface and the
+declared-type reference graph after the truth file was pinned — those rows are real emissions the
+hand audit never recorded.
+
+The residual false positives are **not** analysed here as a defect list; the emission sites hold
+their own rulings, and two of them are worth keeping visible because they are the lane's only
+truth-vs-analyzer contract disagreements:
 
 - `Features.groovy:uses:describe:name` and `Negative.groovy:uses:bump:count` — reads of
   `${name}` / `${count}` inside a GString. The G7 contract is that an interpolated name **is**
@@ -459,31 +509,76 @@ each is recorded at its emission site in the analyzer rather than deleted:
   deliberate java JAO1 parity and stops a missing annotation from erasing a real edge.
 
 Resolving either would trade real corpus coverage for 1–2 fixture rows, which is a lane-owner
-decision, not a bug fix.
+decision, not a bug fix. Note that these two rows are 2 of the 78 false positives, not "3 residual
+false positives" — the withdrawn table counted them as if they were the whole remainder.
 
 ### Corpus pin and declared exclusions
 
 The corpus is pinned by absolute path to a real checkout,
-`<fixture-root>/xml/repos/grails-core` (7,114 tracked `.groovy` files). The earlier
-pin named a directory that did not exist, so the lane audited **0 files** and reported a clean
-result over an empty measurement; the audit now fails on a zero-file universe.
+`<corpus-root>/bb_tests/repositories/grails-core` at revision `a83f8748`, which holds
+**6,564 tracked `.groovy` files** (7,018 including `.gradle`). The earlier pin named a directory
+that did not exist, so the lane audited **0 files** and reported a clean result over an empty
+measurement; the audit now fails on a zero-file universe.
+
+**Corpus pin corrected 2026-11-29.** This sentence used to claim **7,114 tracked `.groovy` files**, and
+no checkout on this host produces that number: grails-core at its pinned revision has 6,564 `.groovy`,
+and its `.groovy`+`.gradle` total is 7,018. The lane's *whole-population* admitted set is a different
+and larger thing again — 8,102 files across 8 repositories (`grails-core` 7,018 · `geb` 693 ·
+`graphql-java` 367 · `dart-http` 13 · `pb-grpc` 6 · `flutter-packages` 6 · `fmt` 1 · `Exposed` 1), less
+3 tracked-but-absent files. Three numbers were in circulation for one population; the arithmetically
+reproducible one is 8,102 and it is the one the gate prints.
 
 `excludeDirs` in `script/m14/differential.ts` declares the non-source population — Grails
 scaffolding templates and every `skeleton/` root (all seven profile skeletons plus the
 `grails-spring-security` test-app skeletons). The excluded count is reported beside the lane's
-numbers so a quietly-emptied universe stays visible. `geb` was named as this lane's second
-corpus and has no checkout anywhere on this machine; the pin was removed, so **the groovy lane
-is single-corpus and its two-corpus gate is not running.**
+numbers so a quietly-emptied universe stays visible.
+
+**Second corpus: `geb`, present and measured (corrected 2026-11-29).** This paragraph used to say
+geb "has no checkout anywhere on this machine; the pin was removed, so the groovy lane is
+single-corpus and its two-corpus gate is not running." All three clauses are false: `geb` **is**
+checked out (646 `.groovy` files), it **is** declared as this lane's second corpus at
+`script/m14/differential.ts:892` (`groovy: "geb"`), and a scoped run measures **both** corpora:
+
+```
+BB_CORPUS_ROOT=/home/ishaq2321/bb_tests/repositories bun script/m14/differential.ts --lang groovy
+→ validation/m14/measurements/groovy-differential-2026-11-29.txt
+```
+```
+[grails-core] groovy: files=60 tree-truth=852 covered=852 (100%) MISSING=0 | analyzer-edges=888 unexplained=4 (0.5%) | unexplained-by-label: uses=4
+[geb]         groovy: files=60 tree-truth=781 covered=780 (99.9%) MISSING=1 | analyzer-edges=804 unexplained=16 (2%) | unexplained-by-label: uses=16
+```
+
+The single MISSING row is `uses (expr) -> @href` — a GString interpolation read in
+`gebScript.groovy`, the `punktuated`/interpolated-identifier class the lane already documents. Both
+corpora also carry `overrides (33 / 15 comparable, 0 truth)` as a **declared ruling**: the lane has no
+`overrides` oracle, so those rows land in `heuristic` (the analyzer's own declared suspicion) rather
+than being counted as fabrication. That is a stated gap, not a hidden one.
 
 ## Evidence pointers
 
-- Fixtures: `validation/m12/fixtures/groovy/`
+- Fixtures: `validation/m14/fixtures/groovy/` (82 fixtures, 82 pass) and the M12 suite at
+  `validation/m12/fixtures/groovy/`
 - Ground truth: `validation/m12/ground-truth/groovy.json`
 - Differential: `validation/m12/results/groovy-differential.json`
 - Complexity: `validation/m12/results/groovy-complexity.json`
-- Corpus sample: `validation/m12/results/groovy-corpus-sample.txt`
+- Whole-population arm: `validation/m14/measurements/groovy-baseline-full-2026-11-29.txt`
+  — 8,102 files, 528,318 edges, 148,771 resolved (28.2%)
+- Differential (both corpora): `validation/m14/measurements/groovy-differential-2026-11-29.txt`
+- M12 verify run: `validation/m14/measurements/groovy-m12-verify-2026-11-29.txt`
+- `decorates` cause census: `validation/m14/measurements/groovy-decorates-cause-2026-11-29.txt`
+- The lane instrument: `validation/m14/instruments/groovy/incoming-declaration.json`
+  (records `meta.analyzerDigest`; dated 2026-10-22 and **not** regenerable until a measurement slot
+  produces its closure file — see the review page)
+- Review: `validation/m14/verification/GROOVY-REVIEW-2026-11-29.md`
 - Grammar source: `grammars/tree-sitter-groovy/`
 - Docs: this file
+
+**Dead citation removed 2026-11-29.** This list used to cite a "Corpus sample" file under
+`validation/m12/results/` (`groovy-corpus-sample.txt`). That file **never existed in this
+repository**: a `git log --all` for the path returns nothing and `git ls-files` refuses it as unknown.
+It was a citation to an artifact that was never committed, so it is deleted rather than produced —
+the population claim it stood for is now carried by the whole-population arm above, which is
+re-derivable with one command.
 
 ## Issue
 

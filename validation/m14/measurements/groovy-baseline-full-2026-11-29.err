@@ -1,0 +1,53 @@
+[INFO] [02:14:00] [ast-engine] tree-sitter core initialized {"wasmFile":"/tmp/bb-ts-core.wasm"}
+[INFO] [02:14:00] [ast-engine] language grammar allocated {"language":"groovy"}
+[INFO] [02:14:00] [ast-engine] language parser loaded {"language":"groovy","wasmPath":"/tmp/bb-wasm_tree-sitter-groovy_tree-sitter-groovy.wasm_5_zl3h972"}
+[INFO] [02:15:13] [ast-engine] language parser loaded {"language":"groovy","wasmPath":"/tmp/bb-wasm_tree-sitter-groovy_tree-sitter-groovy.wasm_5_1xes59dk"}
+[INFO] [02:17:33] [ast-engine] language parser loaded {"language":"groovy","wasmPath":"/tmp/bb-wasm_tree-sitter-groovy_tree-sitter-groovy.wasm_5_3pdo1tkp"}
+[INFO] [02:18:37] [ast-engine] language parser loaded {"language":"groovy","wasmPath":"/tmp/bb-wasm_tree-sitter-groovy_tree-sitter-groovy.wasm_5_4j4z7et8"}
+  … 2000/8102 parsed (0 failed, 0 degraded) 360s — SimpleValueColumnFetcherSpec.groovy
+[INFO] [02:19:58] [ast-engine] language parser loaded {"language":"groovy","wasmPath":"/tmp/bb-wasm_tree-sitter-groovy_tree-sitter-groovy.wasm_5_5ke03gbu"}
+[INFO] [02:21:03] [ast-engine] language parser loaded {"language":"groovy","wasmPath":"/tmp/bb-wasm_tree-sitter-groovy_tree-sitter-groovy.wasm_5_6e2le943"}
+[INFO] [02:22:05] [ast-engine] language parser loaded {"language":"groovy","wasmPath":"/tmp/bb-wasm_tree-sitter-groovy_tree-sitter-groovy.wasm_5_76qgiclc"}
+[INFO] [02:23:22] [ast-engine] language parser loaded {"language":"groovy","wasmPath":"/tmp/bb-wasm_tree-sitter-groovy_tree-sitter-groovy.wasm_5_85xf119s"}
+  … 4000/8102 parsed (0 failed, 0 degraded) 640s — Sitemesh3AutoConfigurationSpec.groovy
+[INFO] [02:24:38] [ast-engine] language parser loaded {"language":"groovy","wasmPath":"/tmp/bb-wasm_tree-sitter-groovy_tree-sitter-groovy.wasm_5_94xz9zjs"}
+[INFO] [02:26:40] [ast-engine] language parser loaded {"language":"groovy","wasmPath":"/tmp/bb-wasm_tree-sitter-groovy_tree-sitter-groovy.wasm_5_ap0jrdvn"}
+[INFO] [02:27:45] [ast-engine] language parser loaded {"language":"groovy","wasmPath":"/tmp/bb-wasm_tree-sitter-groovy_tree-sitter-groovy.wasm_5_bim1vtck"}
+[INFO] [02:28:46] [ast-engine] language parser loaded {"language":"groovy","wasmPath":"/tmp/bb-wasm_tree-sitter-groovy_tree-sitter-groovy.wasm_5_cawe5n2c"}
+  … 6000/8102 parsed (0 failed, 0 degraded) 949s — SubControllerSpec.groovy
+[INFO] [02:29:47] [ast-engine] language parser loaded {"language":"groovy","wasmPath":"/tmp/bb-wasm_tree-sitter-groovy_tree-sitter-groovy.wasm_5_d2u1nlfx"}
+[INFO] [02:30:47] [ast-engine] language parser loaded {"language":"groovy","wasmPath":"/tmp/bb-wasm_tree-sitter-groovy_tree-sitter-groovy.wasm_5_ducqxq00"}
+[INFO] [02:31:45] [ast-engine] language parser loaded {"language":"groovy","wasmPath":"/tmp/bb-wasm_tree-sitter-groovy_tree-sitter-groovy.wasm_5_ekz7cna3"}
+[INFO] [02:33:16] [ast-engine] language parser loaded {"language":"groovy","wasmPath":"/tmp/bb-wasm_tree-sitter-groovy_tree-sitter-groovy.wasm_5_fqksb5gk"}
+  … 8000/8102 parsed (0 failed, 0 degraded) 1279s — ExecutableStarWarsSchemaTest.groovy
+[INFO] [02:35:17] [ast-engine] language parser loaded {"language":"groovy","wasmPath":"/tmp/bb-wasm_tree-sitter-groovy_tree-sitter-groovy.wasm_5_hadf1i3o"}
+  qualified-name join: 0 row(s) resolved by the qualified-name join (the name model alone would not have resolved them) — slash branch: 0 of 102 row(s) asked · namespace branch: 0 of 0 row(s) asked (the namespace branch is STRUCTURALLY IMPOSSIBLE in this language: no file publishes a module-kind symbol, so no bare target can be qualified)
+  case fold (project key space): 0 row(s) moved from unresolved to a declaration whose spelling differs only in case (this language is not opt-in: the fold is inert)
+  module-qualified resolution: 0 row(s) retargeted from '<Module>.<name>' to the leaf, because the claimed module's file is the ONE file in the repo declaring that name
+  module channel: 0 row(s) resolved through it — the claimed module's file declares the name once, so the qualified spelling names that declaration even where the bare name is NOT unique project-wide
+  module channel refusals: 0 row(s) where the module's file declares the name NOWHERE (a re-export, an unpublished record selector, or a class-instance name) and 0 where it declares it more than once
+  implements class-like resolution: 0 row(s) resolved by the class-like rule (the key's CLASS declarations under the bare, then the parenthesised, spelling; a member of the same name is not a rival for an `implements` row)
+Command exited with non-zero status 1
+	Command being timed: "bun script/m14/incoming-gate.ts groovy groovy,gvy,gradle 0"
+	User time (seconds): 302.87
+	System time (seconds): 38.62
+	Percent of CPU this job got: 24%
+	Elapsed (wall clock) time (h:mm:ss or m:ss): 23:34.01
+	Average shared text size (kbytes): 0
+	Average unshared data size (kbytes): 0
+	Average stack size (kbytes): 0
+	Average total size (kbytes): 0
+	Maximum resident set size (kbytes): 1305168
+	Average resident set size (kbytes): 0
+	Major (requiring I/O) page faults: 166147
+	Minor (reclaiming a frame) page faults: 2588898
+	Voluntary context switches: 376233
+	Involuntary context switches: 353250
+	Swaps: 0
+	File system inputs: 1829240
+	File system outputs: 200
+	Socket messages sent: 0
+	Socket messages received: 0
+	Signals delivered: 0
+	Page size (bytes): 4096
+	Exit status: 1

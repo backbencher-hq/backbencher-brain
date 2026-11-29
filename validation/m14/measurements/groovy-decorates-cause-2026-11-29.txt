@@ -1,0 +1,30 @@
+files analysed: 8078   decorates edges: 17915   distinct targets: 258
+  DECLARED in corpus : 3914 edges (21.8%)
+  UNDECLARED anywhere: 14001 edges (78.2%)  <- the namespace/external class
+
+top 25 UNDECLARED targets:
+     6010  Override
+     1996  CompileStatic
+      572  Unroll
+      559  Shared
+      461  Issue
+      366  Generated
+      313  Autowired
+      308  Transactional
+      270  AutoCleanup
+      198  SuppressWarnings
+      182  Slf4j
+      163  CompileDynamic
+      163  Artefact
+      113  Delegate
+       89  ToString
+       86  EqualsAndHashCode
+       79  InheritConstructors
+       73  Inject
+       70  Subject
+       69  RestoreSystemProperties
+       68  ReadOnly
+       65  Internal
+       62  Input
+       62  Builder
+       56  Retention
