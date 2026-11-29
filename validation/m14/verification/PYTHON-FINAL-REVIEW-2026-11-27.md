@@ -4,6 +4,43 @@ Scope: `src/ast/real-python-analyzer.ts`, its decision record, its instruments a
 This is the last review of the lane. Everything below is a measurement with the command that
 produced it; nothing is asserted from a document that is not in this checkout (see §8).
 
+## 0. Where the lane stands, in one screen (read this first)
+
+**Numbers on the tree that ships** — arbiter over 11,489 files (`python-gate-type-alias-2026-11-27.log`):
+
+| | |
+|---|---|
+| edges | **1,328,464** |
+| resolved | **578,304** |
+| ambiguous (declaration-level) | 368,245 |
+| unresolved | 208,546 |
+| extOK / ext? / **extFAIL** | 131,499 / 28,824 / **0** |
+| bindOK / bind? / **bindFAIL** | 13,046 / 0 / **0** |
+| causeOK / **causeFAIL** | 0 / **0** |
+
+**Accuracy, not just resolution** — the independent oracle over five real applications:
+`wagtail` 1,316 files · `gql-saleor` 4,333 · `ansible` 590 · `sqlalchemy` 258 · `cython/Cython` 125 —
+**0 missing / 0 unexplained in every label, ~550,000 edges**, plus the 80-file fixture corpus and
+`requests/src`.
+
+**Closed this round, each with its price**: PY-D36 (four emission rules) · PY-D37/38 (`case` binders, the
+match-parse boundary) · PY-D39 (cross-file `super()`) · PY-D40 (dotted decorators) · PY-D41 (`contains`
+identity, **53 → 0**) · PY-D42 (conditional imports, 79 rows) · PY-D44 (`cast`/`TypeVar`, **+534 edges**)
+· PY-D45 (PEP 695 aliases) · three instrument repairs (verdict staleness, mutant pre-flight, the D3
+classifier) · one-command verification.
+
+**Declined with their populations** — PY-D43 (relative-import claim: **−73,291 resolutions** measured) ·
+PY-D46 (type comments: not in the tree) · PY-D47 (qualified `extends`: 1,461 of 2,640 rows, index-gated) ·
+PY-D48 (function-local imports: 23 rows). §3.20 states the single wall behind all four.
+
+**What is blocked, and on what**: the indexed arm. Every lever left needs the project's key space to
+scope a claim to rows the name model cannot answer; without it, a claim is authoritative over the model
+and takes resolutions away (§3.16, §3.20). `#8` (withholding a `super()` owner on a doubly-declared
+class) and the 42,241-row `imports` residual are the same blocker.
+
+**How to verify any of this in one command**: `bash script/m14/python-verify-all.sh`
+(`--with-mutants`, `--with-arbiter` for the expensive halves) → `GREEN — 14 instrument(s) passed`.
+
 ## 1. The population, and why two runs are enough
 
 | | |
