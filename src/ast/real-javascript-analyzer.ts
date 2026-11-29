@@ -868,6 +868,21 @@ export class RealJavaScriptAnalyzer implements ASTEngine.LanguageAnalyzer {
     context?: ASTEngine.AnalyzeContext
   ): ASTEngine.ParseResult & { metadata: Partial<ASTEngine.FileMetadata> } {
     const symbols: ASTEngine.UniversalSymbol[] = []
+    // CONSTRUCTOR-ASSIGNED MEMBERS, collected during the walk and published after it. A class that
+    // declares its members the ES5 way — `constructor() { this._element = null }` — publishes no
+    // field symbol today, so every `this._element` read inside that class names a member the file
+    // never declares. MEASURED on a 529-file draw: rows that ALREADY carry `metadata.owner` (the
+    // receiver's type is known) number 4,182, and **2,678 of them (64%) name a member the file never
+    // publishes**; of those, `_element` 95 and `_config` 91 are the constructor-assigned class, and
+    // the rest are members of types the project does not declare (`Map.set` 243, `RegExp.exec` 192,
+    // `Map.get` 181, `Map.has` 107) — a host-vocabulary class, not this one. 1,318 `this.x = …`
+    // assignments appear in that draw, none of which published anything.
+    //
+    // WHY A MAP AND NOT A DIRECT PUSH: a class may assign the same member in several methods, and a
+    // field may also be DECLARED (`field_definition`) earlier or later in source order. The pass below
+    // runs after the whole walk, so "the file already declares this member" is answerable for the
+    // whole class rather than for the part of it the walk has reached.
+    const ctorAssignedMembers = new Map<string, { owner: string; name: string; node: Node }>()
     const relationships: ASTEngine.UniversalRelationship[] = []
     const imports: ASTEngine.ImportInfo[] = []
     const exports: ASTEngine.ExportInfo[] = []
@@ -1639,6 +1654,22 @@ export class RealJavaScriptAnalyzer implements ASTEngine.LanguageAnalyzer {
               const objText = obj ? obj.text : ""
               const propText = prop ? prop.text : ""
 
+              // `this.<name> = …` INSIDE A CLASS: the member is declared by this assignment. Collected
+              // here (the walk knows the enclosing class scope) and published after the walk, where
+              // "the file already declares it" can be answered against the finished symbol set.
+              if (objText === "this" && prop) {
+                // `writtenSegment` returns the NODE; `segmentName` spells it (a quoted index reads as
+                // its contents, which is why the name is read through the same helper the export
+                // surface uses rather than `prop.text`).
+                const segNode = writtenSegment(prop, left)
+                const memberName = segNode ? segmentName(segNode) : ""
+                const cls = scopeOwnerName(scopeStack)
+                if (memberName && cls) {
+                  const key = `${cls}\u0000${memberName}`
+                  if (!ctorAssignedMembers.has(key)) ctorAssignedMembers.set(key, { owner: cls, name: memberName, node })
+                }
+              }
+
               if (objText === "module" && propText === "exports") {
                 patterns["CommonJS Exports"] = true
                 this.collectModuleExports(right, exports, node, true, "module-exports")
@@ -2299,6 +2330,32 @@ export class RealJavaScriptAnalyzer implements ASTEngine.LanguageAnalyzer {
     // --- Relationship passes -------------------------------------------------
     // THE POSITIONAL SCOPE MODEL is built at the TOP of analyze (see the assignment there): the
     // class heritage emission runs before this point and needs it. It is built ONCE.
+    // ── THE CONSTRUCTOR-ASSIGNED MEMBERS, PUBLISHED HERE SO CONTAINMENT SEES THEM ───────────────
+    // This pass MUST run before `addContainmentRelationships`: that walk is what publishes
+    // `contains Owner -> member`, and a symbol appended after it is a member with no containment
+    // row. MEASURED on the fixture that pins this change: the members were published and the two
+    // `contains` rows were missing, which is exactly what the fixture caught.
+    // ── THE CONSTRUCTOR-ASSIGNED MEMBERS, PUBLISHED ─────────────────────────────────────────────
+    // A member the class assigns (`this.x = …`) and nowhere declares is still a member of that class:
+    // the owner channel can then resolve `this.x` / `new C().x` to it instead of naming a member no
+    // declaration answers to. Published ONCE per (owner, name), at the FIRST assignment, kind
+    // `property` — the same kind `field_definition` publishes, so consumers need no new branch.
+    // A member the class ALSO declares as a field is left to the field (nothing duplicated).
+    for (const { owner, name, node } of ctorAssignedMembers.values()) {
+      const declared = symbols.some((s) => (s.ownerName ?? "") === owner && String(s.name) === name)
+      if (declared) continue
+      symbols.push({
+        name,
+        kind: ASTEngine.SymbolKind.Property,
+        range: this.nodeToRange(node),
+        scope: owner,
+        ownerName: owner,
+        ownerKind: ASTEngine.SymbolKind.Class,
+        visibility: name.startsWith("#") ? "private" : "public",
+        metadata: { isPrivate: name.startsWith("#"), constructorAssigned: true },
+      })
+    }
+
     this.addContainmentRelationships(symbols, relationships)
     this.extractOverrideRelationships(symbols, relationships, context?.overrideCompanion)
     // ONE COLLECTION PER FILE: both walks consume the same receiver-type map, so a member call
