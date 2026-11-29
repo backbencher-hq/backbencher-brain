@@ -448,6 +448,84 @@ elif [ "$GOLDEN_OK" -eq 0 ]; then
 fi
 
 # ─────────────────────────────────────────────────────────────────────────────
+head "10ab. why.ts — the tool prefix, and a verdict that cannot contradict its own numbers"
+
+# TWO MEASURED BUGS IN THE MECHANISM ANALYSIS, both of which produced a confident false verdict:
+#
+# 1. TOOL PREFIX. Transcripts name MCP tools `mcp__bb__bb_search`, not `bb_search`. The first run
+#    therefore counted ZERO bb calls across 42 cells and announced "arm C never called bb at all --
+#    the treatment was never delivered". That is the most dramatic possible finding and was pure
+#    fiction, produced by a parser that never matched.
+#
+# 2. M4 VERDICT. The branch tested `mr - mw < 0.05`, which is true for any LARGE NEGATIVE
+#    difference, so "bb was right and the score was WORSE" fell into the "no difference" branch and
+#    the text read "f1 barely differs" beside a 0.244 gap. The comparison was also confounded --
+#    no task appeared on both sides -- so the honest answer is UNDETERMINED, not a sign.
+#
+# Asserts: the normaliser exists and maps the prefix, and the M4 verdict refuses to report a sign
+# without a task contributing to both sides.
+cat > "$WORK/why-check.py" <<'PYEOF'
+import sys
+src = open(sys.argv[1]).read()
+ok_norm = ("normaliseTool" in src) and ("mcp__" in src)
+ok_conf = ("sharedTasks" in src) and ("CONFOUNDED" in src)
+print("OK" if (ok_norm and ok_conf) else ("NORM" if not ok_norm else "CONF"))
+PYEOF
+WHY_CHECK=$(python3 "$WORK/why-check.py" "$ROOT/script/bench/why.ts" 2>/dev/null | tail -1)
+case "$WHY_CHECK" in
+  OK) ok "the mechanism analysis normalises MCP tool prefixes and refuses a confounded sign" ;;
+  NORM) bad "why.ts lost its tool-name normaliser — every bb call would be counted as zero" ;;
+  CONF) bad "why.ts lost its M4 confound guard — it would report a sign from different tasks" ;;
+  *) bad "why.ts check failed -> '$WHY_CHECK'" ;;
+esac
+
+# ─────────────────────────────────────────────────────────────────────────────
+
+head "10aa. prompts — a PR number in the prompt invites the agent to look up the answer"
+
+# MEASURED: two cells were invalidated for touching github.com, and the PROMPT was the cause.
+# Commits routinely carry a PR reference and the anchor passed the subject through verbatim:
+#
+#     Fix the type of the return value (#1007)
+#
+# A "#1007" is a direct invitation to fetch the upstream PR, which contains the exact file list the
+# task asks the agent to reconstruct. The prompt forbids network use, but prohibiting a thing and
+# not tempting it are different jobs -- and a forbidden-but-tempting instruction turns a clean
+# measurement into an invalidated cell, wasting a 10-40 minute run.
+#
+# Two asserts: the anchor must strip the reference when it builds a prompt, and no emitted prompt
+# file may contain one.
+cat > "$WORK/pr.py" <<'PY'
+import sys, os, re
+root = sys.argv[1]
+anchor = open(os.path.join(root, "script/bench/t3-anchor.ts")).read()
+# The anchor holds the regex source with escaped parens: \\(#\\d+\\) -- match those bytes.
+strips = ("subjectClean" in anchor) and (r"\(#\d+\)" in anchor)
+pdir = os.path.join(root, "benchmarks/typescript/project4/prompts")
+leaked = []
+if os.path.isdir(pdir):
+    for f in os.listdir(pdir):
+        if not f.endswith(".md"):
+            continue
+        if re.search(r"\(#\d+\)", open(os.path.join(pdir, f)).read()):
+            leaked.append(f)
+if not strips:
+    print("ANCHOR")
+elif leaked:
+    print("LEAK:" + ",".join(leaked))
+else:
+    print("OK")
+PY
+TS
+PR_CHECK=$(python3 "$WORK/pr.py" "$ROOT" 2>/dev/null | tail -1)
+case "$PR_CHECK" in
+  OK) ok "the anchor strips PR references, and no emitted prompt carries one" ;;
+  ANCHOR) bad "t3-anchor no longer strips (#NNN) from the subject — prompts will invite an upstream lookup" ;;
+  LEAK:*) bad "prompt(s) still carry a PR reference: ${PR_CHECK#LEAK:}" ;;
+  *) bad "prompt PR-reference check failed -> '$PR_CHECK'" ;;
+esac
+
+# ─────────────────────────────────────────────────────────────────────────────
 head "10z. tool quality — a probe must ask the question it judges"
 
 # MEASURED. The freshness axis called bb_health with NO options, which checks a 200-file SAMPLE of
