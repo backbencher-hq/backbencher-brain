@@ -51,7 +51,25 @@ concentrated in `calls`, `part_of`, `imports`, `instantiates`, `uses`, `referenc
 
 ## Findings
 
-### F1 — the unresolved mass has no declared cause, so clause 2 cannot be scored
+### F1 — MEASURED: the shared cause key cannot express this lane's gaps, and that is the finding
+The only declared-cause channel is `metadata.baseBeyondRunScope`, and its contract (property 3,
+`script/m14/incoming-rule.ts`) checks the reason against the target's OWNER: `base` must be
+identifier-shaped AND `targetOwner(target)` must equal it. `targetOwner` splits on the last `.`, so a
+BARE target — which is what a cpp `extends` (`Benchmark`), `calls` (`malloc`) and `instantiates`
+(`Value`) row names — has no owner, and any cause attached to it is `causeRefuted` by construction.
+Two consequences, both measured rather than argued:
+
+* the lane cannot declare a cause for the 646,248 non-resolved rows it can honestly describe, so
+  clause 2 of the gate passes VACUOUSLY ("no edge carries a declared cause");
+* the class most obviously expressible — an `extends` base beyond the run's reach — is the one the
+  key was DESIGNED for (fsharp uses it for `Base.member`) and is unreachable for cpp because the base
+  is published bare.
+
+This is a shared-instrument gap, not a cpp emission defect: a cause kind for a bare, not-declared name
+(a statement the project can check — "no declaration answers this string") is the missing piece. Filed
+as a need for the arbiter; the lane does not fake it, because a refuted claim is a defect.
+
+### F1 (context) — the unresolved mass has no declared cause, so clause 2 cannot be scored
 646,248 rows (323,910 ambiguous + 322,338 unresolved) carry **no** classification. The gate's
 clause 2 passes vacuously ("no edge carries a declared cause (residual 646248)"). The lane's own
 wall ledger (`cpp-dump-classify.ts`, doc D3) names walls on a *dump*, but the EMITTED edges carry no
