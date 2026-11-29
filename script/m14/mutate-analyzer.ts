@@ -7228,18 +7228,18 @@ export const MUTANTS: Mutant[] = [
     id: "scala/drop-keywordless-abstract-impl",
     language: "scala",
     defectClass: "relationship-loss",
-    description: "ScalaD-A regression: re-gates overrides behind the `override` keyword (keywordless ImplA.value/ImplB.value implementations of abstract BaseTrait.value lose their edges) — implicit-overrides fixture pins",
+    description: "ScalaD-A regression: re-gates overrides behind the `override` keyword (keywordless ImplA.value/ImplB.value implementations of abstract BaseTrait.value lose their edges) — implicit-overrides fixture pins. REKEYED for SDJ-14 (706280143): the target is the member NAME and the owner lives in metadata.declaringType, so the dotted filter `target === \"BaseTrait.value\"` STOPPED MATCHING and this mutant SURVIVED (0 -> 0) — the trap this file's own header warns about. Keying on the bare target plus declaringType restores what it was written to prove.",
     transform: r => ({ ...r, relationships: (r.relationships ?? []).filter((x: any) =>
-      !((x.type === "overrides" && (x.source === "ImplA.value" || x.source === "ImplB.value") && x.target === "BaseTrait.value"))) }),
+      !((x.type === "overrides" && (x.source === "ImplA.value" || x.source === "ImplB.value") && x.target === "value" && x.metadata?.declaringType === "BaseTrait"))) }),
   },
   {
     id: "scala/first-supertype-guess-override",
     language: "scala",
     defectClass: "fabrication",
-    description: "ScalaD-B regression: injects the old first-supertype GUESS (keyworded ImplB.doubled -> Mid.doubled @0.5 even though Mid never declares doubled) — implicit-overrides forbid pin",
+    description: "ScalaD-B regression: injects the old first-supertype GUESS (keyworded ImplB.doubled -> Mid.doubled @0.5 even though Mid never declares doubled) — implicit-overrides forbid pin. REKEYED for SDJ-14 (706280143): the injected row now spells the TARGET as the member name with declaringType Mid, because the fixture's forbid is stated on (target, meta.declaringType) — injecting the old dotted target would be a row no fixture could forbid, so it SURVIVED (0 -> 0) and proved nothing.",
     transform: r => ({ ...r, relationships: [
       ...(r.relationships ?? []),
-      { type: "overrides", source: "ImplB.doubled", target: "Mid.doubled", fromSymbol: "ImplB.doubled", toSymbol: "Mid.doubled", confidence: 0.5, metadata: { isOverride: true, overrideParent: "Mid", reasonCode: "first-supertype-guess", evidenceClass: "inferred" } },
+      { type: "overrides", source: "ImplB.doubled", target: "doubled", fromSymbol: "ImplB.doubled", toSymbol: "doubled", confidence: 0.5, metadata: { isOverride: true, overrideParent: "Mid", declaringType: "Mid", reasonCode: "first-supertype-guess", evidenceClass: "inferred" } },
     ] }),
   },
   {
