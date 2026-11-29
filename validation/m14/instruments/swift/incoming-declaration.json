@@ -10,7 +10,7 @@
       "rule": "the admitted set is the GIT-TRACKED set: per-checkout `git ls-files` over $PWD/.corpus, extensions swift from the router's one table, files present on disk and at most 1 MiB"
     },
     "analyzer": "src/ast/real-swift-analyzer.ts",
-    "analyzerDigest": "sha256:e63e0d07c90ebd0e",
+    "analyzerDigest": "sha256:8bf3c6ea50a4fa10",
     "analyzerDigestNote": "sha256(src/ast/real-swift-analyzer.ts)[:16]. THIS DECLARATION IS A PRE-FIX READING IN TWO WAYS, and the digest names the code the numbers describe rather than the code on disk: (1) the overrides target spelling (77566408c) and (2) the receiver-typing channel (1c749c69d) both landed AFTER these counts were taken, so types.overrides (820 edges, 0 resolved) is that fix's BEFORE and no type carries owner/ownerEvidence. The current arm is validation/m14/measurements/swift-arm-2026-11-29.txt: 149,952 edges over the same 1,507 files. A reader comparing a number in docs/analyzers/swift.md against a run must compare this digest first.",
     "resolvedScope": "the file's OWN PROJECT (production's scope; index=no \u2014 the analyzer sees one file at a time, and the arbiter holds the project)",
     "measuredEdges": 139595,
