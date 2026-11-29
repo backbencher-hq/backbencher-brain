@@ -15,7 +15,7 @@ CAUGHT  swift/ontology-drop-exports  (0 -> 4 failures; new failures: swift/expor
 CAUGHT  swift/ontology-exports-internal-too  (0 -> 3 failures; new failures: swift/exports-visibility, swift/imports-exports, swift/module-exports)
 CAUGHT  swift/ontology-exports-members-too  (0 -> 1 failures; new failures: swift/imports-exports)
 CAUGHT  swift/ontology-exports-extension-target  (0 -> 1 failures; new failures: swift/exports-visibility)
-CAUGHT  swift/ontology-exports-module-reexport  (0 -> 24 failures; new failures: swift/attributed-enum-case, swift/bare-member-read-uses, swift/base-kind-presumption, swift/case-pattern-recovery, swift/decorates-attributes, swift/edges-and-patterns, swift/enum-construction-splice, swift/error-recovery-nominal, swift/external-override, swift/framework-surface-pins, swift/inheritance-conformance-fixes, swift/init-delegation, swift/master-review-w2-regressions, swift/member-value-reads, swift/module-exports, swift/payload-and-complexity, swift/reexported-import, swift/renders-view-body, swift/scoped-import-metadata, swift/single-letter-construction, swift/type-parameters, swift/unwrap-write-gate, swift/write-gate, swift/xctest-citation)
+CAUGHT  swift/ontology-exports-module-reexport  (0 -> 25 failures; new failures: swift/attributed-enum-case, swift/bare-member-read-uses, swift/base-kind-presumption, swift/c-functions-not-constructions, swift/case-pattern-recovery, swift/decorates-attributes, swift/edges-and-patterns, swift/enum-construction-splice, swift/error-recovery-nominal, swift/external-override, swift/framework-surface-pins, swift/inheritance-conformance-fixes, swift/init-delegation, swift/master-review-w2-regressions, swift/member-value-reads, swift/module-exports, swift/payload-and-complexity, swift/reexported-import, swift/renders-view-body, swift/scoped-import-metadata, swift/single-letter-construction, swift/type-parameters, swift/unwrap-write-gate, swift/write-gate, swift/xctest-citation)
 CAUGHT  swift/ontology-exports-tier-import-based  (0 -> 4 failures; new failures: swift/exports-visibility, swift/imports-exports, swift/module-exports, swift/reexported-import)
 CAUGHT  swift/ontology-relabel-imports-to-references  (0 -> 2 failures; new failures: swift/imports-exports, swift/scoped-import-metadata)
 CAUGHT  swift/ontology-references-relabelled  (0 -> 7 failures; new failures: swift/edges-and-patterns, swift/exports-visibility, swift/imports-exports, swift/module-exports, swift/payload-and-complexity, swift/reexported-import, swift/scoped-import-metadata)
@@ -28,6 +28,7 @@ CAUGHT  swift/xctest-citation-list-blind  (0 -> 2 failures; new failures: swift/
 CAUGHT  swift/xctest-citation-dropped  (0 -> 2 failures; new failures: swift/decorates-attributes, swift/xctest-citation)
 CAUGHT  swift/attribute-claim-list-blind  (0 -> 1 failures; new failures: swift/decorates-attributes)
 CAUGHT  swift/attribute-claim-dropped  (0 -> 1 failures; new failures: swift/decorates-attributes)
+CAUGHT  swift/c-function-fabricated-construction  (0 -> 1 failures; new failures: swift/c-functions-not-constructions)
 CAUGHT  swift/base-kind-presumption-undisclosed  (0 -> 2 failures; new failures: swift/base-kind-presumption, swift/payload-and-complexity)
 CAUGHT  swift/base-kind-label-flipped-to-implements  (0 -> 4 failures; new failures: swift/base-kind-presumption, swift/external-override, swift/master-review-w2-regressions, swift/payload-and-complexity)
 CAUGHT  swift/drop-bare-member-reads  (0 -> 3 failures; new failures: swift/bare-member-read-uses, swift/member-value-reads, swift/unwrap-write-gate)
@@ -85,4 +86,4 @@ CAUGHT  swift/framework-walk-order  (0 -> 1 failures; new failures: swift/framew
 CAUGHT  swift/framework-primary-pick-dropped  (0 -> 1 failures; new failures: swift/framework-surface-pins)
 CAUGHT  swift/framework-patterns-dropped  (0 -> 1 failures; new failures: swift/framework-surface-pins)
 
-all 77 mutants caught - the gates can fail
+all 78 mutants caught - the gates can fail

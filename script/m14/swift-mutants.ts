@@ -435,6 +435,30 @@ const ONTOLOGY_MUTANTS: SwiftMutant[] = [
       }),
     }),
   },
+  // ── C LIBRARY FUNCTIONS ARE NOT CONSTRUCTIONS (2026-11-29) ────────────────────────────────────
+  {
+    id: "swift/c-function-fabricated-construction",
+    language: "swift",
+    defectClass: "fabricated-payload",
+    description:
+      "FABRICATION regression: disables the C-function guard, so every `SecTrustSetPolicies(...)` / `NSLog(...)` call is published as an `instantiates` edge — a construction the source does not contain. MEASURED motivation: 94 of the 194 unresolved `instantiates` rows on --repo=alamofire named a C function (SecTrust*/SecPolicy*/SC*/CF*/UTType* 44 by family regex, NSLog 44 + NSTemporaryDirectory 5 + CACurrentMediaTime 1 by name). Caught by swift/c-functions-not-constructions' forbid rows",
+    // A SOURCE-LEVEL defect reverted at the OUTPUT: with the guard disabled the analyzer
+    // fabricates an `instantiates` edge for each C-function call, so the faithful revert is to
+    // ADD those rows back. The names are the measured population, so the transform reproduces
+    // exactly the defect the guard prevents rather than a guess at it.
+    transform: (r: any) => ({
+      ...r,
+      relationships: [
+        ...rels(r),
+        ...[["securityCalls", "SecTrustSetPolicies"], ["securityCalls", "NSLog"],
+            ["securityCalls", "NSTemporaryDirectory"], ["securityCalls", "CACurrentMediaTime"]]
+          .map(([source, target]) => ({
+            type: "instantiates", source, target, weight: 1, confidence: 1,
+            metadata: { isBareCapitalizedConstruction: true },
+          })),
+      ],
+    }),
+  },
   // ── BASE-KIND PRESUMPTION (2026-11-29) ─────────────────────────────────────────────────────────
   {
     id: "swift/base-kind-presumption-undisclosed",

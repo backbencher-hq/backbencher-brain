@@ -1,0 +1,85 @@
+{
+  "fixtureId": "swift/c-functions-not-constructions",
+  "language": "swift",
+  "authoredBeforeAnalyzerRun": true,
+  "rationale": "A C LIBRARY FUNCTION IS NOT A CONSTRUCTION. The capitalized-call rule publishes `instantiates` for any bare capitalized call \u2014 right for `User(...)`, wrong for `NSLog(...)`. MEASURED on --repo=alamofire's unresolved `instantiates`: 50 of 194 rows (65 distinct targets) name a C function and were published as constructions the source does not contain \u2014 NSLog 44, NSTemporaryDirectory 5, CACurrentMediaTime 1 (Foundation/QuartzCore); SecTrust*/SecPolicy*/SecCertificate* 29 (Security); SCNetworkReachability* 7 (SystemConfiguration); CFWriteStream* 1, UTTypeCopy*/UTTypeCreate* 4 (CoreFoundation/UTType). Source proof: ServerTrustEvaluation.swift:532 writes `SecTrustSetPolicies(type, policy)` \u2014 a call, not a constructor. THE RULE IS THE FUNCTION-SHAPED NAME, NOT A VOCABULARY: a C API is `Prefix + Verb + Noun` in UpperCamel (`SecTrust` + `SetPolicies`), while a Swift TYPE in the same namespace is the PREFIX ALONE (`SecTrust`, `SecPolicy`, `UTType`) with no verb. Hence the regex `^(Sec|SC|CF|UTType)(?=[A-Z][a-z])` \u2014 family prefix followed by a capitalized word. THIS IS NOT AN EXCLUSION LIST AND NOT A CLAIM: it changes no resolution and turns no row external, it stops a FABRICATION, which is the defect class INCOMING_SWIFT JOB 2 forbids. The type-shaped names in the same populations keep their rows untouched, and the `SecTrust` control below proves the guard did not degenerate into filtering every `Sec` name.",
+  "forbidRelationships": [
+    {
+      "type": "instantiates",
+      "target": "SecPolicyCreateSSL",
+      "comment": "THE PRIMARY FABRICATION: a Security.framework C function. `SecPolicyCreateSSL(true, nil)` constructs nothing \u2014 the real defect this fixture exists for."
+    },
+    {
+      "type": "instantiates",
+      "target": "SecTrustSetPolicies",
+      "comment": "Security.framework function; the source calls it with a policy object (ServerTrustEvaluation.swift:532)"
+    },
+    {
+      "type": "instantiates",
+      "target": "SecTrustEvaluateWithError",
+      "comment": "Security.framework function, verb after the prefix"
+    },
+    {
+      "type": "instantiates",
+      "target": "SecCertificateCreateWithData",
+      "comment": "Security.framework function"
+    },
+    {
+      "type": "instantiates",
+      "target": "SCNetworkReachabilityCreateWithName",
+      "comment": "SystemConfiguration C function \u2014 `SC` + capitalized verb"
+    },
+    {
+      "type": "instantiates",
+      "target": "CFWriteStreamSetDispatchQueue",
+      "comment": "CoreFoundation C function"
+    },
+    {
+      "type": "instantiates",
+      "target": "UTTypeCopyPreferredTagWithClass",
+      "comment": "UniformTypeIdentifiers C function"
+    },
+    {
+      "type": "instantiates",
+      "target": "NSLog",
+      "comment": "THE MOST FREQUENT ONE \u2014 44 measured rows. `NSLog(...)` is a Foundation C function; there is no NSLog type."
+    },
+    {
+      "type": "instantiates",
+      "target": "NSTemporaryDirectory",
+      "comment": "Foundation C function returning a path; 5 measured rows"
+    },
+    {
+      "type": "instantiates",
+      "target": "CACurrentMediaTime",
+      "comment": "QuartzCore C function returning a CFTimeInterval"
+    },
+    {
+      "type": "instantiates",
+      "target": "SecTrustCreateWithCertificates",
+      "comment": "THE SHARPEST CONTROL, expressed as a forbid: a `Sec`-prefixed name that is a FUNCTION (verb `CreateWithCertificates` after the prefix). It proves the guard is a regex on prefix-then-verb, not a blanket rejection of every name starting with `Sec`."
+    }
+  ],
+  "expectRelationships": [
+    {
+      "type": "instantiates",
+      "target": "JSONEncoder",
+      "note": "CONTROL \u2014 a REAL construction, and the fix must not touch it. Proves the guard is narrow."
+    },
+    {
+      "type": "instantiates",
+      "target": "URLSession",
+      "note": "CONTROL \u2014 `URLSession(configuration:)` is a real construction with an initializer"
+    },
+    {
+      "type": "instantiates",
+      "target": "DateFormatter",
+      "note": "CONTROL \u2014 a real Foundation TYPE construction"
+    },
+    {
+      "type": "instantiates",
+      "target": "UnsafeRawPointer",
+      "note": "CONTROL \u2014 a stdlib type whose construction is real, and whose name is capitalized like the C families"
+    }
+  ]
+}
