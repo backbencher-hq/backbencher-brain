@@ -242,7 +242,7 @@ Every figure below was re-run by the Lead. A lane's report is a claim; this row 
 
 | lane | Phase 0 review | clause-1 before | clause-1 after | doc↔instrument | dead cites | contract 11/11 | mutants | digest | verdict |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| scala | **delivered** (SCALA-REVIEW-2026-11-29.md) | 49.3% (committed) | overrides **0 → 1,415/1,415** on the 729-file arm; TOTAL unresolved 37,324 → **35,918** (−1,406) | exports row still stale (D3 open) | 3 | 11/11 | **48/48** (+SDJ-14) | STALE | **in progress** |
+| scala | **delivered** (SCALA-REVIEW-2026-11-29.md) | 49.3% (committed, `analyzerDigestAtClosure` 348a48e3afbfd0c9) | overrides **0 → 1,415/1,415** on the 729-file arm, of which **1,110 (78.4%) ancestor-verified / 305 (21.6%) self-bound**; TOTAL unresolved 37,324 → **35,918**; type params now published (`references` −4,019 class) | **exports row FIXED** (was a stale GAP; 57,557/57,136 = 99.3%), six emission sites recorded | **0** | **11/11** | **48/48** | **ok** (4b7ed91cf998e1bd) | **PASS on the four arbiter conditions** |
 | kotlin | **delivered** (KOTLIN-REVIEW-2026-11-29.md) | 38.2% (committed, `analyzerDigestAtClosure` 62ec3a744aaec78f) | **41.05%** on whole Exposed; overrides **5,101/7 → 2,405/2,405** on the same slice, +2,494 resolved — of which **368 (15.3%) bind the ancestor and 2,037 (84.7%) self-bind** | **0 dead cites**, `## Issue` added, false corpus-absence replaced by a real sweep (100% covered, MISSING 0) | **0** | **11/11** | **51/51** | **ok** (0df8858c1b721de6) | **PASS on the four arbiter conditions; clause 1 still 41.05%** |
 | swift | **delivered** (SWIFT-REVIEW-2026-11-29.md) | **53.7%** from the arm (§9.2), not the instrument's 35.5% | overrides **0 → bindable**; receiver typing published (40,207-row class); **extends 452/1,336 wrong labels now disclosed** | contradiction FIXED, duplicates consolidated | **0** | **11/11** | **75/75** | **ok** | **PASS on the four arbiter conditions** |
 | groovy | D1 evidence delivered | 24.3% | not yet measured; D1 resolved (table true, ruling false) and the writer now REFUSES the shape | open | 1 | 11/11 | 73/73 | recorded | **in progress** |
@@ -817,3 +817,72 @@ swallow a declared name — the `decorates-claim-list-blind` shape.
 **Why it was dropped rather than started:** the lane lost two arms to the box, and a half-finished claim
 is worse than a named, priced, un-started one. A priced handoff is a deliverable; a truncated claim is a
 lie with a number attached.
+
+---
+
+## 16. SCALA CLOSED — the highest ancestor-verified share of the four, and the doc reversal that matters most
+
+Sign-off **PASS** (11/11 · 0 dead cites · 0 dup · digest ok `4b7ed91cf998e1bd`), fixtures **85/85**,
+mutants **48/48**. Verified independently: the 729-file arm reads `overrides 1,415 / 1,415 / 0 / 0`.
+
+### 16.1 The split is 78.4% ancestor-verified — the best of the four lanes
+
+```
+1,415 resolved → 1,110 ancestor-verified (78.4%) / 305 self-bound (21.6%)
+```
+
+And the mechanism is principled rather than lucky: **all 888 `exact-in-file` rows are ancestor-verified
+by construction** (the tier matches on the SIGNATURE, so the ancestor really declares that member), and
+the self-bound residue is entirely the 527 guess-tier rows (222 verified, 305 self-bound) — external JDK
+ancestors (`ThreadLocal`, `Thread`, `ClassValue`) and inherited `equals`/`hashCode` from `Any` that a
+per-file walk cannot see. The owner labels 305 a **CEILING**, not a floor, which is the right direction.
+
+Compare the four and the number stops being a curiosity and becomes a diagnosis:
+
+| lane | ancestor-verified | self-bound | why |
+| --- | --- | --- | --- |
+| **scala** | **78.4%** | 21.6% | keeps a signature-exact tier, so the ancestor is provable in-file |
+| kotlin | 15.3% | 84.7% | mixed target shapes |
+| **groovy** | **0.0%** | 100% | 100% **by mechanism** — §15.1: a resolved bare-leaf row *requires* exactly one declaration of the leaf, and that one is the source |
+
+⇒ **The lesson is not "self-binding is bad" — it is that the RATIO IS A PROPERTY OF THE TIER STRUCTURE.**
+A lane that resolves overrides by signature can prove the ancestor; a lane that resolves by bare name
+cannot, and no amount of resolution-rate improvement will change that. Scala's 78.4% is the argument for
+why its `exact-in-file` tier should be preserved, and groovy's 0.0% is the argument for why its rate must
+never be quoted as correctness.
+
+### 16.2 The doc reversal that mattered most — the analyzer was blamed for the instrument's defect
+
+`scala.md` said `overrides` "resolves at 0.0% against symbol NAMES, and that is a shape not a defect",
+reasoning that the column measured "does the target equal a published bare name", which is "the wrong
+question for `overrides`". **That is a true sentence about the MEASUREMENT and a false conclusion about
+the ANALYZER.** The target spelling WAS the defect: a declaration is keyed by its own name and its
+container-chain `qualifiedName` (`Outer.Inner.member`), never `DeclaringType.member`, so **no gate and no
+production store could ever have answered the old spelling.**
+
+This is the third time this round a lane found the page blaming the instrument for an analyzer defect
+(swift's `swift.md:197` did the same for its overrides, and kotlin's page blamed an absent corpus). The
+owner rewrote the section as a visible **supersession** with the old reading kept — a correction a reader
+can see beats a silent rewrite, because the reader can then check the reasoning, not just the conclusion.
+
+Also fixed: the `exports **GAP** | 0 on relationships` row. The analyzer publishes `exports` at **six**
+emission sites and the instrument counts **57,557 / 57,136 (99.3%)**. The old text conflated the absent
+`exports[]`/`ExportInfo` **channel** with the absent **label** — only one of them was ever true, and the
+relationship channel is the one `graph-engine.ts:45` and `import-resolution.ts:404` actually read.
+
+### 16.3 Scala's two self-corrections, both accepted
+
+1. **Class B reversed on measurement** (§13): the `scala` platform root is refused because scala3
+   declares inside that namespace in 1,001 files, and 331 files outside `library/` name
+   `scala.collection.<lower>.Type` where guard 4 cannot reach. My initial YES was withdrawn.
+2. **The three dead citations were REDIRECTED, not deleted**, because the sentences were still true:
+   `scala-corpus-sample.txt` → `validation/m12/results/scala-corpus-errors.json`;
+   `scala-arm-whole-2026-10-23.txt` → the instrument's own `types.mixes_in` row (authoritative);
+   `SCALA-CENSUS.md` → the `self_type` census in `validation/m14/measurements/scala-construct-census.json`.
+   Repointing a true sentence at a real artifact is better than deleting a true sentence.
+
+### 16.4 One residual left deliberately, and it is named
+
+`SCALA-IMPLEMENTS-R3.md` is still cited in the lane's NOTES and was not repointed (the sign-off gate
+does not scan that file). Recorded rather than quietly ignored — **a dead citation is dead wherever it is
+written**, and a future reader of the notes will hit it.
