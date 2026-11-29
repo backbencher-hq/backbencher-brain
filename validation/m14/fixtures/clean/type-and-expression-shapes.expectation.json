@@ -1,5 +1,5 @@
 {
-  "comment": "The TYPE and EXPRESSION shapes the pinned grammar has and no clean fixture exercised. Every line is real Clean copied from the corpus, because the grammar's surface for these is wide and a fixture written to look right pins a mis-parse instead. The rule this fixture satisfies is F6: every node type the analyzer HANDLES must be exercised by a fixture, or the `handled_verified` claim in script/m14/spec/clean-completeness.json is a claim with nothing behind it. The 31 types it adds were exactly the ones the round's analyzer handled but nothing reached, which is how a type can be handled and unverified at once. It also pins the OPEN-SUBSET import markers, which the round's first implementation published as import targets: `class Enum (..)` parses as `class`, `constructor Enum`, `parenthesized_operator (..)`, and emitting that marker produced the target `StdClass:(..)` \u2014 a string that names no symbol in any file and can never resolve, which is the very defect the per-item import edge exists to remove. A marker is now recorded on the item it qualifies (`metadata.openItems`) and emits no edge.",
+  "comment": "The TYPE and EXPRESSION shapes the pinned grammar has and no clean fixture exercised. Every line is real Clean copied from the corpus, because the grammar's surface for these is wide and a fixture written to look right pins a mis-parse instead. The rule this fixture satisfies is F6: every node type the analyzer HANDLES must be exercised by a fixture, or the `handled_verified` claim in script/m14/spec/clean-completeness.json is a claim with nothing behind it. The 31 types it adds were exactly the ones the round's analyzer handled but nothing reached, which is how a type can be handled and unverified at once. It also pins the OPEN-SUBSET import markers, which the round's first implementation published as import targets: `class Enum (..)` parses as `class`, `constructor Enum`, `parenthesized_operator (..)`, and emitting that marker produced the target `StdClass:(..)` — a string that names no symbol in any file and can never resolve, which is the very defect the per-item import edge exists to remove. A marker is now recorded on the item it qualifies (`metadata.openItems`) and emits no edge.",
   "expectSymbols": [
     {
       "name": "chainPath",
@@ -10,7 +10,7 @@
       "name": "shapes",
       "kind": "function",
       "ownerName": "CleanTypeShapes",
-      "comment": "a signature whose RESULT is a 4-tuple of a strict type, a LIST type, an ARRAY type and a QUESTION type \u2014 the whole type spine in one node"
+      "comment": "a signature whose RESULT is a 4-tuple of a strict type, a LIST type, an ARRAY type and a QUESTION type — the whole type spine in one node"
     },
     {
       "name": "takePair",
@@ -50,7 +50,7 @@
       "name": "bits",
       "kind": "function",
       "ownerName": "CleanTypeShapes",
-      "comment": "an ARRAY comprehension, the `{# \u2026 \\\\ n <- nibs}` form"
+      "comment": "an ARRAY comprehension, the `{# … \\\\ n <- nibs}` form"
     },
     {
       "name": "cached",
@@ -62,13 +62,13 @@
       "name": "doubled",
       "kind": "function",
       "ownerName": "cached",
-      "comment": "the `let` expression's OWN binder, owned by the frame that encloses it and NOT exported \u2014 the same rule as a where/with binder, and the shape the round's where-local work had to cover for `let` too"
+      "comment": "the `let` expression's OWN binder, owned by the frame that encloses it and NOT exported — the same rule as a where/with binder, and the shape the round's where-local work had to cover for `let` too"
     },
     {
       "name": "strlen",
       "kind": "function",
       "ownerName": "CleanTypeShapes",
-      "comment": "a `foreign export` whose body is an inline `code { \u2026 }` machine-code block"
+      "comment": "a `foreign export` whose body is an inline `code { … }` machine-code block"
     },
     {
       "name": "Sized2",
@@ -110,7 +110,7 @@
       "name": "strictBind",
       "kind": "function",
       "ownerName": "CleanTypeShapes",
-      "comment": "a `strict_binding_pattern` (`stale=:{fresh}`) \u2014 the target AND the pattern's names are bound"
+      "comment": "a `strict_binding_pattern` (`stale=:{fresh}`) — the target AND the pattern's names are bound"
     },
     {
       "name": "consPattern",
@@ -129,13 +129,13 @@
       "kind": "function",
       "ownerName": "CleanTypeShapes",
       "returnType": "a",
-      "comment": "`prod :: !.[a] -> a` \u2014 the `operator_dot` hidden-type spelling, and a result that is a bare TYPE VARIABLE, which is a binding and therefore a `genericParameter` and never a `references` target"
+      "comment": "`prod :: !.[a] -> a` — the `operator_dot` hidden-type spelling, and a result that is a bare TYPE VARIABLE, which is a binding and therefore a `genericParameter` and never a `references` target"
     },
     {
       "name": "multiplies",
       "kind": "function",
       "ownerName": "CleanTypeShapes",
-      "comment": "`a % b` \u2014 Clean's multiplication is `%`, and `*` is the generic `operator` node; two node types over real corpus code, so the fixture writes the one the grammar names"
+      "comment": "`a % b` — Clean's multiplication is `%`, and `*` is the generic `operator` node; two node types over real corpus code, so the fixture writes the one the grammar names"
     },
     {
       "name": "exps",
@@ -146,31 +146,31 @@
       "name": "pipes",
       "kind": "function",
       "ownerName": "CleanTypeShapes",
-      "comment": "`a <|- b` \u2014 the `operator_pipe` alternative"
+      "comment": "`a <|- b` — the `operator_pipe` alternative"
     },
     {
       "name": "unboxedMaybe",
       "kind": "function",
       "ownerName": "CleanTypeShapes",
-      "comment": "`u:(?# Int)` \u2014 a `builtin_question_type` in signature position"
+      "comment": "`u:(?# Int)` — a `builtin_question_type` in signature position"
     },
     {
       "name": "compoundOp",
       "kind": "function",
       "ownerName": "CleanTypeShapes",
-      "comment": "`a +++. b` \u2014 a compound `operator_dot`"
+      "comment": "`a +++. b` — a compound `operator_dot`"
     },
     {
       "name": "bareQuestion",
       "kind": "function",
       "ownerName": "CleanTypeShapes",
-      "comment": "`?` alone \u2014 the bare `builtin_question_type`"
+      "comment": "`?` alone — the bare `builtin_question_type`"
     },
     {
       "name": "onOff",
       "kind": "function",
       "ownerName": "CleanTypeShapes",
-      "comment": "`f \\`on\\` b` \u2014 a `backtick_operator` application; the backticked name is resolved against the declared set like any other callee"
+      "comment": "`f \\`on\\` b` — a `backtick_operator` application; the backticked name is resolved against the declared set like any other callee"
     },
     {
       "name": "f",
@@ -198,7 +198,7 @@
       "name": "unboxedHead",
       "kind": "function",
       "ownerName": "CleanTypeShapes",
-      "comment": "a `unboxed_pattern` (`?Just v`) in a function-head PATTERN, and a function with NO signature \u2014 so no return type and no parameters, which is the honest absence rather than a fabricated default. The unboxed BUILD spelling has no readable form in this grammar (`?Just 0` in a body is an ERROR), so only the pattern direction is pinnable."
+      "comment": "a `unboxed_pattern` (`?Just v`) in a function-head PATTERN, and a function with NO signature — so no return type and no parameters, which is the honest absence rather than a fabricated default. The unboxed BUILD spelling has no readable form in this grammar (`?Just 0` in a body is an ERROR), so only the pattern direction is pinnable."
     },
     {
       "name": "strictList",
@@ -222,7 +222,7 @@
     {
       "symbol": "shapes",
       "returnType": "(!Int, ![*Int], {# !Char}, ?Int)",
-      "comment": "the four-element tuple type is the RESULT node verbatim \u2014 a nested `type_application`/`tuple_type` spine read structurally, never reconstructed from text"
+      "comment": "the four-element tuple type is the RESULT node verbatim — a nested `type_application`/`tuple_type` spine read structurally, never reconstructed from text"
     },
     {
       "symbol": "bits",
@@ -266,7 +266,7 @@
           "type": "(!Int, !Int)"
         }
       ],
-      "comment": "A destructuring pattern is ONE parameter named by its own text, not two. The round's first implementation collected the names bound INSIDE each pattern, so this published `a` and `b` as two parameters against a ONE-type domain \u2014 a positional join that paired `a` with the tuple type and then ran out. One `pattern` field is one parameter; a pattern that binds no single target is named by what the source calls that slot."
+      "comment": "A destructuring pattern is ONE parameter named by its own text, not two. The round's first implementation collected the names bound INSIDE each pattern, so this published `a` and `b` as two parameters against a ONE-type domain — a positional join that paired `a` with the tuple type and then ran out. One `pattern` field is one parameter; a pattern that binds no single target is named by what the source calls that slot."
     },
     {
       "symbol": "headOrZero",
@@ -351,7 +351,7 @@
         "Ok",
         "fromError"
       ],
-      "comment": "the SELECTIVE list of `from Data.Error import fromOk, isError, :: MaybeError (Ok), fromError` \u2014 five names, including the constructor the `(Ok)` subset restricts to. The order is the source order and the matcher compares the sorted set."
+      "comment": "the SELECTIVE list of `from Data.Error import fromOk, isError, :: MaybeError (Ok), fromError` — five names, including the constructor the `(Ok)` subset restricts to. The order is the source order and the matcher compares the sorted set."
     },
     {
       "module": "StdClass",
@@ -360,7 +360,7 @@
         "zero",
         "Ord"
       ],
-      "comment": "`class Enum (..), class zero(zero), class Ord (..)` \u2014 the three CLASSES. The `(..)` and `(zero)` markers publish no item: a marker names no symbol."
+      "comment": "`class Enum (..), class zero(zero), class Ord (..)` — the three CLASSES. The `(..)` and `(zero)` markers publish no item: a marker names no symbol."
     },
     {
       "module": "Directory",
@@ -368,7 +368,7 @@
         "FileInfo",
         "DirError"
       ],
-      "comment": "`::FileInfo{pi_fileInfo}, ::DirError(..)` \u2014 the two types, with both subset markers filtered"
+      "comment": "`::FileInfo{pi_fileInfo}, ::DirError(..)` — the two types, with both subset markers filtered"
     }
   ],
   "expectRelationships": [
@@ -388,9 +388,16 @@
     {
       "type": "imports",
       "from": "CleanTypeShapes",
-      "target": "Data.Error:Ok",
+      "target": "Data.Error",
       "line_number": 116,
-      "comment": "the constructor a `(Ok)` subset restricts to IS an imported name, so it gets the same `<module>:<item>` edge as a plain name"
+      "comment": "the SELECTIVE import's names ride the module-level row as `metadata.importedItems` (CONTRACT CHANGE 2026-11-29): the edge names `Data.Error`, and the names it binds are evidence on that row. `(Ok)` is the subset marker on `MaybeError`, so it is not a separate item.",
+      "meta.importedItems": [
+        "fromOk",
+        "isError",
+        "MaybeError",
+        "Ok",
+        "fromError"
+      ]
     },
     {
       "type": "contains",
@@ -404,7 +411,7 @@
       "from": "firstOfEach",
       "target": "x",
       "line_number": 161,
-      "comment": "`rec.x` \u2014 a record field read, and `x` is a field `Pair2` declares in THIS file, so the edge is provable"
+      "comment": "`rec.x` — a record field read, and `x` is a field `Pair2` declares in THIS file, so the edge is provable"
     },
     {
       "type": "uses",
@@ -430,7 +437,7 @@
       "type": "references",
       "from": "Pair",
       "target": "a",
-      "comment": "a type VARIABLE is a binding, not a type reference. `:: Pair a b = { fst :: a, snd :: b }` is polymorphic and names no type at all; `genericParameters` is where `a` and `b` belong, and they are the reason this fixture exists \u2014 the previous round published neither."
+      "comment": "a type VARIABLE is a binding, not a type reference. `:: Pair a b = { fst :: a, snd :: b }` is polymorphic and names no type at all; `genericParameters` is where `a` and `b` belong, and they are the reason this fixture exists — the previous round published neither."
     },
     {
       "type": "references",
@@ -454,7 +461,7 @@
       "type": "calls",
       "from": "clamp",
       "target": "lo",
-      "comment": "an `if` branch's VALUE is not a call \u2014 `if (n < lo) lo \u2026` reads `lo`, it does not call it"
+      "comment": "an `if` branch's VALUE is not a call — `if (n < lo) lo …` reads `lo`, it does not call it"
     },
     {
       "type": "instantiates",
@@ -481,7 +488,7 @@
       "from": "swapPair",
       "target": "fst",
       "equals": 1,
-      "comment": "`{ fst = p.snd, snd = p.fst }` READS `fst` once and WRITES it once, on the same line. Dedupe is by source|type|target|line, so the two sites collapse to ONE edge \u2014 the same rule every other lane applies, and pinned here so a change to it cannot pass silently."
+      "comment": "`{ fst = p.snd, snd = p.fst }` READS `fst` once and WRITES it once, on the same line. Dedupe is by source|type|target|line, so the two sites collapse to ONE edge — the same rule every other lane applies, and pinned here so a change to it cannot pass silently."
     }
   ],
   "expectMetadata": [
@@ -506,7 +513,7 @@
     {
       "symbol": "total",
       "contains": "This block comment belongs to `total`",
-      "comment": "a `block_comment` is a declaration's documentation when it is the LEADING comment. The trailing `//` on the same signature line is a remark about the line, not the entity, and does not become the docstring \u2014 the first implementation of the comment collector promoted it, so `initAppDelegate` was documented with `createAppDelegate`'s comment."
+      "comment": "a `block_comment` is a declaration's documentation when it is the LEADING comment. The trailing `//` on the same signature line is a remark about the line, not the entity, and does not become the docstring — the first implementation of the comment collector promoted it, so `initAppDelegate` was documented with `createAppDelegate`'s comment."
     }
   ],
   "expectComments": [
@@ -524,5 +531,6 @@
       "name": "Nil",
       "comment": "a `cons_pattern`'s tail constructor is a PATTERN, not a declaration: nothing is constructed and no symbol is published for it"
     }
-  ]
+  ],
+  "rationale": "CONTRACT CHANGE 2026-11-29: an `imports` edge names the MODULE (`Data.Error`), not `<module>:<item>`. The old spelling named a string no declaration can carry, and MEASURED on the lane's 312-file population: 0 of 869 import edges resolved through it. The imported NAMES are still published — as `metadata.importedItems` on the same row — because they are evidence, not the endpoint."
 }
