@@ -19032,6 +19032,44 @@ export function deriveCleanEdges(root: any): { label: string; from: string; targ
   // identity. Without this the oracle attributed those calls to the module name and the analyzer's
   // scoped rows read as fabrication (704 + 282 rows on the corpus).
   const localsStack: Map<string, string>[] = []
+  // A WHERE BLOCK IS VISIBLE IN THE WHOLE RIGHT-HAND SIDE, so its binders must exist BEFORE the body is
+  // walked (Clean writes `f … = body where g …`, and the body precedes the block in the tree). The
+  // analyzer achieves this with `collectLocalScopes`; this oracle collected them at the block instead,
+  // so every call from the body to its own where-local was missing (651 rows, the largest `calls`
+  // class left). Pre-pass: binders of each frame, keyed by the frame node.
+  const frameBinders = new Map<number, Map<string, string>>()
+  {
+    const walkBinders = (n: any, frame: string | undefined) => {
+      let next = frame
+      const isFrame = n.type === "function_declaration" || n.type === "operator_definition" ||
+        n.type === "macro_definition" || n.type === "generic_case_definition"
+      if (isFrame) {
+        const nm = n.type === "function_declaration" ? declName(n)
+          : n.type === "operator_definition" ? operatorName(n)
+          : n.type === "generic_case_definition" ? (n.childForFieldName?.("name")?.text ?? null)
+          : (n.childForFieldName?.("name")?.text ?? firstOf(n, "identifier")?.text ?? null)
+        if (nm) next = frame ? `${frame}.${nm}` : nm
+      }
+      if (isFrame && next) {
+        for (const wb of allNamedNodes(n, "where_block")) {
+          const binders = new Map<string, string>()
+          for (const b of kids(wb)) {
+            const def = b.type === "local_binding" ? (kids(b)[0] ?? null) : b
+            if (!def) continue
+            const nm = def.type === "function_declaration" ? declName(def)
+              : def.type === "operator_definition" ? operatorName(def)
+              : def.type === "macro_definition" ? (def.childForFieldName?.("name")?.text ?? null)
+              : null
+            if (nm) binders.set(nm, `${next}.${nm}`)
+          }
+          if (binders.size > 0) frameBinders.set(n.id, binders)
+          break
+        }
+      }
+      for (const c of kids(n)) walkBinders(c, next)
+    }
+    walkBinders(root, undefined)
+  }
   const lookupLocal = (name: string): string | undefined => {
     for (let i = localsStack.length - 1; i >= 0; i--) {
       const hit = localsStack[i].get(name)
@@ -19095,7 +19133,18 @@ export function deriveCleanEdges(root: any): { label: string; from: string; targ
           if (!hn) return arg.text
           return hn.replace(/^\(/, "").replace(/\)$/, "")
         }
-        return null
+        if (arg.type === "question_type") return arg.namedChild(0)?.text || arg.text
+        if (arg.type === "type_variable") return arg.namedChild(0)?.text ?? arg.text
+        if (arg.type === "type_paren" || arg.type === "array_type" || arg.type === "uniqueness_type" || arg.type === "unique_var_type") {
+          for (let i = 0; i < arg.namedChildCount; i++) {
+            const inner = arg.namedChild(i)
+            if (!inner) continue
+            const nm2 = targetOf(inner)
+            if (nm2) return nm2
+          }
+          return null
+        }
+        return arg.text
       }
       const args = (node.childrenForFieldName?.("argument") ?? []).filter(Boolean)
       const names = args.map(targetOf).filter((x: any) => !!x)
@@ -19124,6 +19173,23 @@ export function deriveCleanEdges(root: any): { label: string; from: string; targ
           const kind = currentScope && (currentScope.kind === "interface" || currentScope.kind === "class") ? "method" : "function"
           scopeStack.push({ node, name: nm, kind })
           pushedScope = true
+          const fb = frameBinders.get(node.id)
+          if (fb) {
+            localsStack.push(fb)
+            stack.push({ node, exit: true, hasRestore: true, restore: undefined, popLocals: true } as any)
+          }
+        }
+      }
+    } else if (node.type === "generic_case_definition") {
+      const nm = node.childForFieldName?.("name")?.text
+      if (nm) {
+        currentFunction = nm
+        scopeStack.push({ node, name: nm, kind: "function" })
+        pushedScope = true
+        const fb = frameBinders.get(node.id)
+        if (fb) {
+          localsStack.push(fb)
+          stack.push({ node, exit: true, hasRestore: true, restore: undefined, popLocals: true } as any)
         }
       }
     } else if (node.type === "operator_definition") {
@@ -19164,23 +19230,10 @@ export function deriveCleanEdges(root: any): { label: string; from: string; targ
         }
       }
     } else if (node.type === "where_block") {
-      // Register the block's binders under the ENCLOSING frame, then walk it; the exit frame pops them.
+      // The binders were registered when the enclosing FRAME started (see `frameBinders`); this block
+      // only marks where-local territory for the frame bookkeeping.
       scopeStack.push({ node, name: "local", kind: "namespace" })
       pushedScope = true
-      const binders = new Map<string, string>()
-      // A where block's binders are wrapped: `where_block → local_binding → function_declaration`.
-      for (const b of kids(node)) {
-        const def = b.type === "local_binding" ? (kids(b)[0] ?? null) : b
-        if (!def) continue
-        const nm = def.type === "function_declaration" ? declName(def)
-          : def.type === "operator_definition" ? operatorName(def)
-          : def.type === "macro_definition" ? (def.childForFieldName?.("name")?.text ?? null)
-          : null
-        if (!nm) continue
-        binders.set(nm, currentFunction ? `${currentFunction}.${nm}` : nm)
-      }
-      localsStack.push(binders)
-      stack.push({ node, exit: true, hasRestore: true, restore: currentFunction, popLocals: true } as any)
     } else if (node.type === "application") {
       const head = (node.namedChildCount ?? 0) > 0 ? node.namedChild(0) : null
       if (head && currentFunction) {
@@ -19225,51 +19278,68 @@ export function deriveCleanEdges(root: any): { label: string; from: string; targ
   // guard is mirrored (a polymorphic instance whose owner collapses to the class names nothing).
   {
     const classMembers = new Map<string, Set<string>>()
-    const classOf = new Map<string, string>() // instance node id -> class name
-    const stackO: any[] = [root]
-    while (stackO.length > 0) {
-      const n = stackO.pop()
-      if (n.type === "class_declaration") {
-        const cn = firstOf(n, "class_name")?.text
-        const members = new Set<string>()
-        if (cn) {
-          for (const m of allNamedNodes(n, "class_member")) {
-            for (const sig of allNamedNodes(m, "type_signature")) {
-              const nm = sigDeclName(sig)
-              if (nm) members.add(nm)
-              break
+    {
+      const stackC: any[] = [root]
+      while (stackC.length > 0) {
+        const n = stackC.pop()
+        if (n.type === "class_declaration") {
+          const cn = firstOf(n, "class_name")?.text
+          if (cn) {
+            const members = new Set<string>()
+            for (const m of allNamedNodes(n, "class_member")) {
+              for (const sig of allNamedNodes(m, "type_signature")) {
+                const nm = sigDeclName(sig)
+                if (nm) members.add(nm)
+                break
+              }
+              for (const def of [...allNamedNodes(m, "function_declaration"), ...allNamedNodes(m, "operator_definition")]) {
+                const nm = def.type === "operator_definition" ? operatorName(def) : declName(def)
+                if (nm) members.add(nm)
+              }
             }
+            if (members.size > 0) classMembers.set(cn, members)
           }
-          classMembers.set(cn, members)
+          continue
         }
+        for (let i = 0; i < n.namedChildCount; i++) stackC.push(n.namedChild(i))
       }
-      if (n.type === "instance_declaration") {
-        const cn = firstOf(n, "instance_class")?.text
-        if (cn) classOf.set(n.id, cn)
+    }
+    const targetOf = (arg: any): string | null => {
+      if (!arg) return null
+      if (arg.type === "constructor" || arg.type === "type_function" || arg.type === "dotted_type") return arg.text
+      if (arg.type === "tuple_type" || arg.type === "list_type") return String(arg.text ?? "").replace(/\s+/g, "")
+      if (arg.type === "type_application") {
+        const hn = targetOf(arg.namedChild(0))
+        return hn ? hn.replace(/^\(/, "").replace(/\)$/, "") : arg.text
       }
-      for (let i = 0; i < n.namedChildCount; i++) stackO.push(n.namedChild(i))
+      if (arg.type === "type_variable") return arg.namedChild(0)?.text ?? arg.text
+      if (arg.type === "type_paren" || arg.type === "array_type" || arg.type === "uniqueness_type" || arg.type === "unique_var_type") {
+        for (let i = 0; i < arg.namedChildCount; i++) {
+          const nm = targetOf(arg.namedChild(i))
+          if (nm) return nm
+        }
+        return null
+      }
+      return arg.text
     }
     const stackI: any[] = [root]
     while (stackI.length > 0) {
       const n = stackI.pop()
       if (n.type === "instance_declaration") {
-        const cn = classOf.get(n.id)
+        const cn = firstOf(n, "instance_class")?.text
         const members = cn ? classMembers.get(cn) : undefined
         const args = (n.childrenForFieldName?.("argument") ?? []).filter(Boolean)
         const names: string[] = []
-        for (const a of args) {
-          const nm = a?.type === "constructor" || a?.type === "type_function" || a?.type === "dotted_type"
-            ? a.text
-            : a?.type === "type_application" ? (a.namedChild(0)?.text ?? null) : null
-          if (nm) names.push(String(nm).replace(/[()]/g, ""))
-        }
+        for (const a of args) { const nm = targetOf(a); if (nm) names.push(nm) }
         const target = names.length > 0 ? names[names.length - 1] : (firstOf(n, "constructor")?.text ?? "")
         if (cn && members && members.size > 0 && target && target !== cn) {
           for (const m of allNamedNodes(n, "instance_member")) {
-            const def = firstOf(m, "function_declaration") ?? firstOf(m, "operator_definition")
-            const mn = def ? (def.type === "operator_definition" ? operatorName(def) : declName(def)) : null
-            if (!mn || !members.has(mn)) continue
-            push("overrides", `${target}.${mn}`, `${cn}.${mn}`)
+            const defs = [...allNamedNodes(m, "function_declaration"), ...allNamedNodes(m, "operator_definition")]
+            for (const def of defs) {
+              const mn = def.type === "operator_definition" ? operatorName(def) : declName(def)
+              if (!mn || !members.has(mn)) continue
+              push("overrides", `${target}.${mn}`, `${cn}.${mn}`)
+            }
           }
         }
         continue

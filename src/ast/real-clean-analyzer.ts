@@ -1057,19 +1057,30 @@ export class RealCleanAnalyzer implements ASTEngine.LanguageAnalyzer {
             }
             continue
           }
-          const key = `${edgeSource}|${it.module}:${it.name}|${it.line}`
+          // THE EDGE NAMES THE MODULE, NOT A `<module>:<item>` SPELLING NO SYMBOL CAN CARRY.
+          // MEASURED: 0 of the lane's 869 `imports` edges resolved, because the target was
+          // `StdList:map` — a string no declaration answers to — while the lane already publishes a
+          // MODULE symbol per file that `StdList` WOULD resolve to. The imported NAMES are evidence, not
+          // the endpoint: they travel in `importedItems`/`itemKind`, and the module-level row is what the
+          // product's "A imports B" means (python's `imports` edge names `typing`, never `typing:Any`).
+          //
+          // The stdlib claim still rides the row: it is about the MODULE, and the arbiter verifies it
+          // against the project's module space exactly as before.
+          const key = `${edgeSource}|${it.module}|${it.line}`
           if (importEdges.has(key)) continue
           importEdges.add(key)
+          const siblings = items.filter((x) => x.module === it.module && x.line === it.line).map((x) => x.name)
           this.pushRel(
             ctx,
             edgeSource,
-            `${it.module}:${it.name}`,
+            it.module,
             ASTEngine.RelationshipType.Imports,
             1.0,
             {
               cleanSpecific: true,
               module: it.module,
               itemKind: it.kind,
+              importedItems: siblings,
               isInstanceImport: it.kind === "instance",
               isClassImport: it.kind === "class",
               // ★ THE STDLIB CLAIM, emitted where the evidence exists (2026-10-28). The target of an
@@ -1162,7 +1173,7 @@ export class RealCleanAnalyzer implements ASTEngine.LanguageAnalyzer {
               this.pushRel(
                 ctx,
                 edgeSource,
-                `${modName}:*`,
+                modName,
                 ASTEngine.RelationshipType.Imports,
                 1.0,
                 {
