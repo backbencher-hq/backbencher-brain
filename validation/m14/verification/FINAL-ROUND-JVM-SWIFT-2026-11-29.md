@@ -244,7 +244,7 @@ Every figure below was re-run by the Lead. A lane's report is a claim; this row 
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | scala | **delivered** (SCALA-REVIEW-2026-11-29.md) | 49.3% (committed) | overrides **0 → 1,415/1,415** on the 729-file arm; TOTAL unresolved 37,324 → **35,918** (−1,406) | exports row still stale (D3 open) | 3 | 11/11 | **48/48** (+SDJ-14) | STALE | **in progress** |
 | kotlin | pending | 38.2% (committed) | not yet measured (overrides 5,101 / 7) | open | 6 | 10/11 | 49/49 | STALE | **in progress** |
-| swift | **delivered** (SWIFT-REVIEW-2026-11-29.md) | **53.7%** from the arm (§9.2), not the instrument's 35.5% | overrides **0 → bindable** (fix landed; arm re-run pending) | contradiction FIXED, duplicates consolidated | 9 (was 10) | **11/11** | 70/70 | **ok** | **in progress** |
+| swift | **delivered** (SWIFT-REVIEW-2026-11-29.md) | **53.7%** from the arm (§9.2), not the instrument's 35.5% | overrides **0 → bindable**; receiver typing published (40,207-row class); **extends 452/1,336 wrong labels now disclosed** | contradiction FIXED, duplicates consolidated | **0** | **11/11** | **75/75** | **ok** | **PASS on the four arbiter conditions** |
 | groovy | D1 evidence delivered | 24.3% | not yet measured; D1 resolved (table true, ruling false) and the writer now REFUSES the shape | open | 1 | 11/11 | 73/73 | recorded | **in progress** |
 
 ### 6.1 What has actually moved (verified, not reported)
@@ -259,6 +259,9 @@ Every figure below was re-run by the Lead. A lane's report is a claim; this row 
 | four lanes' evidence preserved across OOM deaths | `77d43f532` | Lead, artifacts in tree |
 | groovy writer+merge: the two channels must agree (rules ⊆ ambiguous+unresolved), a parser that matches nothing must REFUSE, bun-only ROOT fixed, digest recorded | `d092c24ac` | Lead, `--self-test` = **5/5 arms**, incl. the committed 5,863-vs-0 shape firing |
 | scala's SDJ-14 mutant + swift's two rekeyed mutants, both proven | `5f280ad97` | Lead, `--lang scala` **48/48**, `--lang swift` **71/71** |
+| swift: receiver typing (the receiver's declared type, with four refusals + a conflict-withdraws rule) | `1c749c69d` | Played forward honestly — but its "cannot move a count" claim was WRONG (§10.1) |
+| swift: the base-kind presumption disclosed — 452 of 1,336 `extends` edges were PROTOCOL types wearing the superclass label at confidence 1.0 | `95a339e5a` | Lead: signoff PASS, fixtures 24/24, mutants **75/75** |
+| groovy: the page claimed a differential pass its OWN cited artifact denies (TP 111 / FP 78 / FN 19, precision 0.587, `passed: false`) | `229d86d73` | Lead, read the artifact directly |
 
 ### 6.2 Known-open, and who owns each
 
@@ -497,3 +500,52 @@ That is `incoming-gate.ts`, i.e. mine, and it is queued.
 
 Note the sequencing: swift's overrides fix makes those 820 rows *bindable*; the intent table must then
 actually count them. Two different defects that happened to wear the same number.
+
+---
+
+## 10. LEAD RULINGS THIS ROUND (so a later reader does not re-litigate them)
+
+### 10.1 The owner channel IS authoritative — a lane may not claim "metadata only"
+
+Swift's receiver-typing commit initially said the change "cannot move a resolution or ambiguity count
+because no target spelling changes". That is wrong, and I sent the correction: `incoming-gate.ts:2074`
+routes every `calls`/`uses` row carrying `metadata.owner` through `ownerChannelVerdict`, and `:1778`
+reads `md.owner`. The rule at `:2071-2073` is explicit — for those rows *"the channel is AUTHORITATIVE:
+the store withdraws the name binding, so a name-count outcome is not what production holds."*
+
+So publishing the receiver can move rows in **both** directions: UP where the owner disambiguates a
+collision, and **DOWN** where production deliberately nulls a row whose owner does not own the member.
+The second direction is the one a lane would be tempted to omit, and it is legitimate for this lane's
+headline number to get *slightly worse* while the graph gets more correct.
+
+**A 45-file stride run cannot test this.** The owner pools are filled from the files a run PARSED
+(`:1646-1658`), so a sample starves them: swift's first attempt read `declined 137, ownerAbsent 118` —
+the sample missing the owner, not production declining it. The gate discloses the bias itself at
+`:3759`. Owner-channel questions need whole repositories or contiguous chunks, never strides.
+
+### 10.2 A 100% `overrides` rate is not health in ANY lane
+
+Groovy established it and the whole campaign now carries it: after `localEdgeName`, the target is the
+bare member leaf, and the overriding method publishes under that same leaf. So the edge can resolve to
+**the overriding method itself** — a self-pick. Every lane's page must say which it has:
+`scala 1,415/1,415` and `groovy 5,863/5,863` are 100% and are NOT evidence of correctness; the gate's
+own header has always said it *"cannot tell a right pick from a wrong one."*
+
+### 10.3 Adopting `localEdgeName` disarms mutants, and the suite still reads green
+
+Scala found two of its OWN mutants reporting `SURVIVED (0 -> 0)` after the fix, because they filtered
+on the dotted spelling; swift's two had the same shape. **Every lane that adopts the leaf spelling must
+re-run its FULL mutant suite** — not just the new mutant — and rekey any survivor onto (bare target,
+`metadata`-carried owner). Broadcast to all four lanes; scala 48/48, swift 75/75 verified after rekey.
+
+### 10.4 Scala's two decisions
+
+- **Class A (type parameters): GO.** Verified the probe myself — 6 declared, 0 published as symbols,
+  10 of 12 `references` rows naming one. Java's `emitJavaTypeParameterSymbols` (`:6885`) is the shipped
+  precedent, including its own measurement (1,588 rows naming a declaration that existed nowhere).
+  Conditions: name stays BARE, `kind: Type`, range on the variable's own line, and fixture movement
+  reported with reasons rather than silently absorbed.
+- **Class B (platform roots): split.** `scala` joins `SCALA_JVM_PLATFORM_ROOTS` (keeps all four guards);
+  widening to BARE platform words is **refused** — a bare target cannot be distinguished from a project
+  declaration by spelling, and the hiding risk makes an external claim worse than an honest unresolved
+  row.
