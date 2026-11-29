@@ -1,0 +1,229 @@
+{
+  "schemaVersion": 1,
+  "kind": "erlang-cause-census",
+  "lane": "erlang",
+  "generatedAt": "2026-11-29T20:30:08.430Z",
+  "instrument": "script/m14/erlang-cause-census.ts (reads the arm log through script/m14/erlang-arm-log.ts + the extended census; no second parse)",
+  "command": "bun script/m14/erlang-cause-census.ts --arm validation/m14/measurements/erlang-final-gate-2026-11-29-qb.txt --census validation/m14/measurements/erlang-extended-census.json --out validation/m14/measurements/erlang-cause-census-qb.json",
+  "population": "parsed=4465/4465 admitted=4465 exts=erl,hrl index=no",
+  "populationRule": {
+    "rule": "GIT-TRACKED set per repository: every entry of the corpus root is considered, symlinked directories are followed, only real git checkouts are corpus, the file set is git ls-files -z, extension admission is extensionsFor(\"erlang\") = the router's ONE table, the cap is the engine's FULL_AST_LIMIT 1 MiB, and paths are deduplicated by realpath into DISTINCT FILES.",
+    "root": "/home/ishaq2321/bb_tests/repositories",
+    "exts": [
+      "erl",
+      "hrl"
+    ],
+    "corpusEntries": 199,
+    "symlinkedDirEntriesFollowed": 1,
+    "paths": 4465,
+    "distinctFiles": 4451,
+    "admitted": 4465,
+    "absent": 0,
+    "overCap": 6,
+    "overCapLargest": 1824427,
+    "repos": 3,
+    "repoPaths": {
+      "elixir": 48,
+      "otp": 4148,
+      "rebar3": 269
+    },
+    "repoDistinct": {
+      "elixir": 48,
+      "otp": 4134,
+      "rebar3": 269
+    },
+    "sample": 4465,
+    "cap": 0,
+    "index": "no — there is no INDEX_SPECS entry for erlang, so the arm's (and this census's) resolution scope is the arm's own per-repository declaration table, not a production project index"
+  },
+  "arm": {
+    "log": "validation/m14/measurements/erlang-final-gate-2026-11-29-qb.txt",
+    "edges": 1028008,
+    "wall": 44886,
+    "nonWallTerms": {
+      "resolved": 878228,
+      "collRes": 123617,
+      "ambDecl": 104892,
+      "ambKind": 67094,
+      "extOK": 2,
+      "extUnk": 0,
+      "extFAIL": 0,
+      "bindOK": 0,
+      "bindUnk": 0,
+      "bindFAIL": 0,
+      "causeOK": 0,
+      "causeFAIL": 0
+    },
+    "note": "the wall this partition dispositions is TABLE 1's `unresolved` column. amb(decl)/amb(kind)/collRes and the external/binding/cause columns are NOT the wall: they live in their own TABLE-1 columns and are reported in nonWallTerms. The closure block below is the arm's own eleven-term row, so the declaration inherits it verbatim instead of recomputing it.",
+    "closure": {
+      "edges": 1028008,
+      "resolved": 878228,
+      "collRes": 123617,
+      "ambDecl": 104892,
+      "ambKind": 67094,
+      "unresolved": 44886,
+      "extOK": 2,
+      "extUnk": 0,
+      "extFAIL": 0,
+      "bindOK": 0,
+      "bindUnk": 0,
+      "bindFAIL": 0,
+      "causeOK": 0,
+      "causeFAIL": 0
+    }
+  },
+  "partition": {
+    "rule": "Every unresolved row is in EXACTLY ONE class. Q1/Q2 target a qualified spelling; F1 targets an include path (a file, not a symbol); B1/B2/W1 look the bare target up in the census's declared-name index (own repository, corpus union). U0 must be 0 — the instrument refuses to write otherwise.",
+    "sum": 44886,
+    "wall": 44886,
+    "classes": {
+      "Q1_qualified_remote_call": {
+        "count": 10779,
+        "labels": {
+          "calls": 10779
+        },
+        "examples": [
+          "/home/ishaq2321/bb_tests/repositories/elixir/lib/elixir/scripts/windows_installer/update_system_path.erl:9 calls -> win32reg:open/1",
+          "/home/ishaq2321/bb_tests/repositories/elixir/lib/elixir/scripts/windows_installer/update_system_path.erl:10 calls -> win32reg:change_key/2",
+          "/home/ishaq2321/bb_tests/repositories/elixir/lib/elixir/scripts/windows_installer/update_system_path.erl:11 calls -> win32reg:value/2",
+          "/home/ishaq2321/bb_tests/repositories/elixir/lib/elixir/scripts/windows_installer/update_system_path.erl:14 calls -> lists:foldl/3",
+          "/home/ishaq2321/bb_tests/repositories/elixir/lib/elixir/scripts/windows_installer/update_system_path.erl:19 calls -> string:replace/4",
+          "/home/ishaq2321/bb_tests/repositories/elixir/lib/elixir/scripts/windows_installer/update_system_path.erl:22 calls -> string:split/3",
+          "/home/ishaq2321/bb_tests/repositories/elixir/lib/elixir/scripts/windows_installer/update_system_path.erl:25 calls -> win32reg:set_value/3",
+          "/home/ishaq2321/bb_tests/repositories/elixir/lib/elixir/scripts/windows_installer/update_system_path.erl:29 calls -> win32reg:open/1",
+          "/home/ishaq2321/bb_tests/repositories/elixir/lib/elixir/scripts/windows_installer/update_system_path.erl:30 calls -> win32reg:change_key/2",
+          "/home/ishaq2321/bb_tests/repositories/elixir/lib/elixir/scripts/windows_installer/update_system_path.erl:31 calls -> win32reg:value/2",
+          "/home/ishaq2321/bb_tests/repositories/elixir/lib/elixir/scripts/windows_installer/update_system_path.erl:34 calls -> lists:foldl/3",
+          "/home/ishaq2321/bb_tests/repositories/elixir/lib/elixir/scripts/windows_installer/update_system_path.erl:38 calls -> string:replace/4"
+        ]
+      },
+      "Q2_qualified_reference": {
+        "count": 10882,
+        "labels": {
+          "references": 10882
+        },
+        "examples": [
+          "/home/ishaq2321/bb_tests/repositories/elixir/lib/elixir/src/elixir.erl:348 references -> elixir:eval_local_handler",
+          "/home/ishaq2321/bb_tests/repositories/elixir/lib/elixir/src/elixir.erl:349 references -> elixir:eval_external_handler",
+          "/home/ishaq2321/bb_tests/repositories/elixir/lib/elixir/src/elixir_bitstring.erl:25 references -> elixir_expand:expand_arg",
+          "/home/ishaq2321/bb_tests/repositories/elixir/lib/elixir/src/elixir_clauses.erl:49 references -> maps:merge",
+          "/home/ishaq2321/bb_tests/repositories/elixir/lib/elixir/src/elixir_clauses.erl:213 references -> elixir_expand:expand_args",
+          "/home/ishaq2321/bb_tests/repositories/elixir/lib/elixir/src/elixir_clauses.erl:216 references -> elixir_expand:expand_args",
+          "/home/ishaq2321/bb_tests/repositories/elixir/lib/elixir/src/elixir_clauses.erl:276 references -> elixir_expand:expand_args",
+          "/home/ishaq2321/bb_tests/repositories/elixir/lib/elixir/src/elixir_clauses.erl:302 references -> elixir_expand:expand_args",
+          "/home/ishaq2321/bb_tests/repositories/elixir/lib/elixir/src/elixir_clauses.erl:444 references -> elixir_expand:expand",
+          "/home/ishaq2321/bb_tests/repositories/elixir/lib/elixir/src/elixir_clauses.erl:453 references -> elixir_expand:expand",
+          "/home/ishaq2321/bb_tests/repositories/elixir/lib/elixir/src/elixir_clauses.erl:457 references -> elixir_expand:expand",
+          "/home/ishaq2321/bb_tests/repositories/elixir/lib/elixir/src/elixir_erl.erl:280 references -> elixir_erl_pass:translate_args"
+        ]
+      },
+      "F1_file_inclusion_path": {
+        "count": 4340,
+        "labels": {
+          "part_of": 4340
+        },
+        "examples": [
+          "/home/ishaq2321/bb_tests/repositories/elixir/lib/elixir/src/elixir.erl:16 part_of -> elixir.hrl",
+          "/home/ishaq2321/bb_tests/repositories/elixir/lib/elixir/src/elixir_aliases.erl:8 part_of -> elixir.hrl",
+          "/home/ishaq2321/bb_tests/repositories/elixir/lib/elixir/src/elixir_bitstring.erl:8 part_of -> elixir.hrl",
+          "/home/ishaq2321/bb_tests/repositories/elixir/lib/elixir/src/elixir_clauses.erl:12 part_of -> elixir.hrl",
+          "/home/ishaq2321/bb_tests/repositories/elixir/lib/elixir/src/elixir_compiler.erl:8 part_of -> elixir.hrl",
+          "/home/ishaq2321/bb_tests/repositories/elixir/lib/elixir/src/elixir_def.erl:10 part_of -> elixir.hrl",
+          "/home/ishaq2321/bb_tests/repositories/elixir/lib/elixir/src/elixir_dispatch.erl:14 part_of -> elixir.hrl",
+          "/home/ishaq2321/bb_tests/repositories/elixir/lib/elixir/src/elixir_env.erl:6 part_of -> elixir.hrl",
+          "/home/ishaq2321/bb_tests/repositories/elixir/lib/elixir/src/elixir_erl.erl:10 part_of -> elixir.hrl",
+          "/home/ishaq2321/bb_tests/repositories/elixir/lib/elixir/src/elixir_erl_clauses.erl:9 part_of -> elixir.hrl",
+          "/home/ishaq2321/bb_tests/repositories/elixir/lib/elixir/src/elixir_erl_compiler.erl:7 part_of -> elixir.hrl",
+          "/home/ishaq2321/bb_tests/repositories/elixir/lib/elixir/src/elixir_erl_for.erl:7 part_of -> elixir.hrl"
+        ]
+      },
+      "B1_bare_declared_in_another_repository": {
+        "count": 2186,
+        "labels": {
+          "references": 2146,
+          "implements": 24,
+          "instantiates": 2,
+          "uses": 14
+        },
+        "examples": [
+          "/home/ishaq2321/bb_tests/repositories/elixir/lib/elixir/src/elixir.erl:25 references -> nonempty_string",
+          "/home/ishaq2321/bb_tests/repositories/elixir/lib/elixir/src/elixir.erl:27 references -> any",
+          "/home/ishaq2321/bb_tests/repositories/elixir/lib/elixir/src/elixir.erl:29 references -> any",
+          "/home/ishaq2321/bb_tests/repositories/elixir/lib/elixir/src/elixir_clauses.erl:484 references -> is_atom",
+          "/home/ishaq2321/bb_tests/repositories/elixir/lib/elixir/src/elixir_code_server.erl:9 implements -> gen_server",
+          "/home/ishaq2321/bb_tests/repositories/elixir/lib/elixir/src/elixir_config.erl:11 implements -> gen_server",
+          "/home/ishaq2321/bb_tests/repositories/elixir/lib/elixir/src/elixir_dispatch.erl:15 references -> ordsets",
+          "/home/ishaq2321/bb_tests/repositories/elixir/lib/elixir/src/elixir_erl_pass.erl:641 references -> is_atom",
+          "/home/ishaq2321/bb_tests/repositories/elixir/lib/elixir/src/elixir_erl_pass.erl:649 references -> atom_to_binary",
+          "/home/ishaq2321/bb_tests/repositories/elixir/lib/elixir/src/elixir_erl_pass.erl:650 references -> atom_to_list",
+          "/home/ishaq2321/bb_tests/repositories/elixir/lib/elixir/src/elixir_errors.erl:19 references -> non_neg_integer",
+          "/home/ishaq2321/bb_tests/repositories/elixir/lib/elixir/src/elixir_errors.erl:251 references -> binary"
+        ]
+      },
+      "B2_bare_declared_nowhere_in_corpus": {
+        "count": 16699,
+        "labels": {
+          "references": 15880,
+          "instantiates": 186,
+          "exports": 187,
+          "uses": 444,
+          "implements": 2
+        },
+        "examples": [
+          "/home/ishaq2321/bb_tests/repositories/elixir/lib/elixir/src/elixir.erl:348 references -> MODULE",
+          "/home/ishaq2321/bb_tests/repositories/elixir/lib/elixir/src/elixir.erl:349 references -> MODULE",
+          "/home/ishaq2321/bb_tests/repositories/elixir/lib/elixir/src/elixir.erl:437 references -> MODULE",
+          "/home/ishaq2321/bb_tests/repositories/elixir/lib/elixir/src/elixir.hrl:9 references -> MODULE",
+          "/home/ishaq2321/bb_tests/repositories/elixir/lib/elixir/src/elixir_aliases.erl:144 references -> MODULE",
+          "/home/ishaq2321/bb_tests/repositories/elixir/lib/elixir/src/elixir_aliases.erl:162 references -> MODULE",
+          "/home/ishaq2321/bb_tests/repositories/elixir/lib/elixir/src/elixir_bitstring.erl:93 references -> MODULE",
+          "/home/ishaq2321/bb_tests/repositories/elixir/lib/elixir/src/elixir_bitstring.erl:96 references -> MODULE",
+          "/home/ishaq2321/bb_tests/repositories/elixir/lib/elixir/src/elixir_bitstring.erl:111 references -> MODULE",
+          "/home/ishaq2321/bb_tests/repositories/elixir/lib/elixir/src/elixir_bitstring.erl:170 references -> MODULE",
+          "/home/ishaq2321/bb_tests/repositories/elixir/lib/elixir/src/elixir_bitstring.erl:217 references -> MODULE",
+          "/home/ishaq2321/bb_tests/repositories/elixir/lib/elixir/src/elixir_bitstring.erl:225 references -> MODULE"
+        ]
+      },
+      "W1_declared_in_own_repository_yet_unresolved": {
+        "count": 0,
+        "labels": {},
+        "examples": []
+      },
+      "U0_unclassified": {
+        "count": 0,
+        "labels": {},
+        "examples": []
+      }
+    }
+  },
+  "falsifiers": {
+    "Q1_qualified_remote_call": {
+      "run": "bun script/m14/erlang-cause-census.ts --arm <arm log> --census <erlang-extended-census.json>",
+      "wouldFail": "a `calls` unresolved target WITHOUT a colon landing in this class, or an erlang ANALYZER symbol carrying a non-empty `qualifiedName` (ER-D1: the analyzer sets none; the ARBITER's own population counter `qualifiedNameAliases` read 0 in the lane's prior declaration; the parseFile projection derives one for every symbol and is explicitly not used — see the census's analyzerQualifiedNameNote) — either would mean the target COULD be resolved by name, so the class would be a defect and not a spelling wall."
+    },
+    "Q2_qualified_reference": {
+      "run": "bun script/m14/erlang-cause-census.ts --arm <arm log> --census <erlang-extended-census.json>",
+      "wouldFail": "a non-calls unresolved target WITHOUT a colon landing in this class; the class is defined by the spelling, so a bare target here would falsify it."
+    },
+    "F1_file_inclusion_path": {
+      "run": "bun script/m14/erlang-cause-census.ts --arm <arm log> --census <erlang-extended-census.json>",
+      "wouldFail": "a `part_of` target that the census's declared-name index carries in the row's own repository — that would mean the target is a declaration and the file-inclusion label is wrong; or a `part_of` row that resolves in TABLE 1 while this class counts it."
+    },
+    "B1_bare_declared_in_another_repository": {
+      "run": "bun script/m14/erlang-cause-census.ts --arm <arm log> --census <erlang-extended-census.json>",
+      "wouldFail": "a B1 target that IS in the row's own repository's name set (it would be W1 and the under-report would move the row, not disappear), or a target absent from the corpus union (it would be B2)."
+    },
+    "B2_bare_declared_nowhere_in_corpus": {
+      "run": "bun script/m14/erlang-cause-census.ts --arm <arm log> --census <erlang-extended-census.json>",
+      "wouldFail": "a B2 target that the corpus union DOES contain — the class would be claiming an external boundary for a name the corpus declares."
+    },
+    "W1_declared_in_own_repository_yet_unresolved": {
+      "run": "bun script/m14/erlang-cause-census.ts --arm <arm log> --census <erlang-extended-census.json> --fail-nonzero-w1",
+      "wouldFail": "W1 > 0: a name declared in the edge's own repository that the arm still left unresolved is a resolution-model gap, and the --fail-nonzero-w1 run is the falsifier-as-exit-code."
+    },
+    "U0_unclassified": {
+      "run": "bun script/m14/erlang-cause-census.ts --arm <arm log> --census <erlang-extended-census.json>",
+      "wouldFail": "U0 > 0 exits 11: a row this instrument cannot name falsifies the claim that the partition is exact."
+    }
+  }
+}
