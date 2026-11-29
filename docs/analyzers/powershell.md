@@ -1710,7 +1710,15 @@ went on missing it after 120 did. The hop-2+ branch of the chain walk and
 derived-property-over-base-property remain UNEXERCISED (0 sites each) and P15 reports them as
 untested rather than correct. No analyzer change was made for this type. Ruled in PSD8.
 
-### 4. What was NOT marked, and why
+### 4. What was NOT marked, and why — and the re-measurement that replaced the argument
+
+> **SUPERSEDED 2026-11-29 (PSD10-FINAL).** The paragraph below is kept verbatim because it is
+> what was measured and decided on a 60-file sample, and rewriting a superseded measurement
+> destroys the comparison. **Two of its premises are now false**: the population is 1,181 files
+> over 30 repositories, and `externalTarget`/`externalVia` are now IN `EXTERNAL_KEYS`
+> (`incoming-rule.ts:56`), so the claim this section calls unreadable is directly readable by
+> the arbiter. The re-measurement follows the boxed text, and its ruling is **PSD10-FINAL** in
+> `script/m14/spec/powershell-completeness.json`.
 
 The re-spelling leaves 3,988 unresolved. The obvious widening — mark the 2,104 command-position
 `calls` edges carrying `noDeclarationInFile` — measures well (2,099 would verify, 5 unverifiable,
@@ -1721,6 +1729,61 @@ shape evidence (`dotnet`, `WriteLine`, `Describe`, `It`, `Should`), and 74 of it
 name a declaration the same repository publishes, which the analyzer cannot see from one file.
 Ruled in PSD10 with the gain recorded (unresolved would fall to ~1,884) so a later round can
 take it deliberately rather than by accident.
+
+#### PS-B31 (2026-11-29) — the re-measurement, and the two publishing defects it found
+
+**The wrong number was not the only thing wrong with the refusal, and the right number is not
+2,104.** `script/m14/powershell-withheld-claim-census.ts` runs BOTH ARMS on every row over the
+**whole admitted population — 1,181 files / 30 repos, 0 parse failures, no stride** — through the
+arbiter's own `classifyEdge` and `verifyExternalClaim`, imported from `incoming-rule.ts` rather
+than copied. Artifacts: `validation/m14/measurements/powershell-psd10-claim-census-2026-11-29.json`
+(before) and `…-after-range-fix.json` (after).
+
+| | rows | VERIFIED | **REFUTED** | unverifiable |
+|---|---:|---:|---:|---:|
+| the candidate class, as the widening would take it | 325 | 245 | **6** | 74 |
+| …after PS-B29 and PS-B30 | **101** | 21 | **6** | 74 |
+
+**224 of the 325 candidates — and 224 of the 245 "verified" — were RANGE LITERALS.** `1..3` (48
+rows), `1..1` (41), `1..2` (35), `1..10` (34), `%` (13): 34 distinct spellings. A project that
+declares nothing of a spelling is not evidence the spelling is *external*; it is evidence the
+spelling **is not a name**. The verified count was the defect announcing itself, and a widening
+shipped on that number would have published 224 false externality claims over fabricated
+callees. That is the whole argument for measuring a class before believing its arithmetic.
+
+Two publishing defects, both fixed with a fixture **and** a mutant rather than papered over:
+
+- **PS-B29 — a range literal was published as a command.** The pinned grammar has no
+  `range_expression` for the bare spelling: `foreach ($i in 1..3) {}` parses as
+  `command > command_name '1..3'`, and `isPlausibleSymbolName` permits `.` (a *declared* name may
+  contain one). The guard tests the **name**, not the parent, because `$a = 0..255` parses the
+  same text under a different parent. Its second half was found by *writing the fixture*: the
+  grammar puts the whole range in ONE `command_name` token, so `1..$limit` has no `variable`
+  child and silencing the call edge also silenced the true **read** of `$limit` — the endpoints
+  are now published as reads under `isRangeEndpoint`.
+- **PS-B30 — a dotted numeric run was published as a callee.** `1.2.3.4` in command position is
+  numeric-literal recovery, the same class as PS-B24's member leaf one channel over. The
+  externality pass already **withheld the claim** there (`hasLetter`), which is precisely why
+  the rows arrived at the census as unclaimed-and-verifiable — a withheld claim with a **kept
+  edge** still names the thing.
+
+**The six refutations are the deciding number**, and they are four distinct classes, each a
+claim the project can *prove* false: 3 relative script paths the project admits
+(`fsharp/tests/AheadOfTime/check.ps1:3,4,5` → `Equality\check.ps1`, `Trimming\check.ps1`,
+`NativeAOT\check.ps1`), 1 relative program path (`docker/hack/make.ps1:486`), and 2 native
+programs (`powershell.exe`, `ModulePath.Tests.ps1:167,175`). The path rows are exactly the class
+PSD11 rules out of the reading for admitted spellings, so a blanket widening would re-admit them
+through the command channel; the program rows belong to the `sourcePath` claim PSD14 already
+publishes. And the 21 verified are not one class either: `%` 13 and `?` 2 are PowerShell
+**aliases** (`ForEach-Object`/`Where-Object`) already in the graph as `calls` and needing no new
+claim, and the rest were the numeric rows PS-B30 removed.
+
+**So the ruling is a NARROWING, not a widening.** The command-position reading stays exactly as
+shipped (bare command names, with the three PS-B18 refusals), and the two defect classes it was
+hiding are gone from the graph. **Falsifier for a future round:** re-run the census; if the
+candidate class grows past ~200 rows at a refutation rate under 1%, the widening is worth another
+look — the instrument decides it, never a sample. The original "3,988 → ~1,884" figure is
+superseded: it describes neither this population nor the class that exists at HEAD.
 
 ## #419 completeness inventory (2026-10-17) — the reading
 
