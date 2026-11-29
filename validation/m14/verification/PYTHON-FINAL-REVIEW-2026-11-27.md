@@ -565,6 +565,39 @@ which rows those are.** That is why every one of these becomes correct on the in
 them is correct before it. Recording the wall once, with four populations, is worth more than four
 paragraphs that make the same point separately.
 
+### 3.21 THE INDEXED ARM, run: +10,100 resolutions, extFAIL still 0
+
+The one measurement this lane kept deferring — because a whole-population `--index` was assumed to need a
+resource slot — turns out to be cheap when scoped: `--repo=ansible,sqlalchemy` re-measures TWO whole
+repositories, and the indexed arm finishes in about 25 minutes. Same population, 2,536 files:
+
+| column | no index | `--index` | |
+|---|---|---|---|
+| resolved | 241,211 | **251,311** | **+10,100** |
+| ambiguous (declaration) | 160,964 | 152,775 | −8,189 |
+| unresolved | 57,578 | **56,125** | −1,453 |
+| extOK | 30,679 | 31,534 | +855 |
+| ext? | 12,210 | **4,752** | **−7,458** |
+| bindOK | 6,047 | 12,349 | +6,302 |
+| **extFAIL** | **0** | **0** | — |
+
+and the per-label attribution says which lever earned what:
+
+| label | movement | lever |
+|---|---|---|
+| `imports` | resolved 5,938 → **9,165**, unresolved 14,361 → 10,158 | the `projectIndex` item retarget |
+| `decorates` | unresolved 5,775 → **4,790**, extOK 4,004 → **4,989**, ext? 597 → **0** | **PY-D40**'s module claim, exactly as designed |
+| `references` | ext? 5,731 → 1,055, bindOK 0 → **4,504** | the `importedName` claim |
+| `calls` / `uses` | resolved 72,978 → 76,425 / 56,997 → 60,423 | the owner + import channels |
+
+One asymmetry is recorded rather than smoothed: `calls` unresolved rises 10,737 → 12,858 because the
+`imports` retarget changes a few target spellings; the lane total falls by 1,453, so the arm is a net
+improvement and the per-label rise is stated.
+
+Both logs are committed (`python-indexed-arm-{noidx,idx}-ansible-sqlalchemy-2026-11-27.log`), so the
+claim "the index-gated levers work and never refute" is now a measurement on real repositories rather
+than a design argument — and the four levers declined in §3.20 can be implemented against this arm.
+
 ## 4. The independent differential is clean on all eleven types
 
 `script/m14/oracles/python-truth-diff.ts` derives every label from the tree without importing the
