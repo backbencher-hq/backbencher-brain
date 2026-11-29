@@ -1,0 +1,21 @@
+{
+  "fixtureId": "scala/star-placeholder-declared",
+  "language": "scala",
+  "authoredBeforeAnalyzerRun": false,
+  "authoredNote": "Written FROM the post-fix run. This file exists to prove the fix cost nothing — the half that must SURVIVE.",
+  "rationale": "SDJ-17 (2026-11-29) — the OTHER HALF of the star fix, and the reason the guard is FILE-SCOPED rather than a blanket ban. `def *` is a perfectly legal Scala NAME; this file declares it, so every `*` here is a name and its edges must survive. The old comment's evidence for not touching `*` at all was `def *(x: Byte): Int` declared six times in src/library/scala/Char.scala — that evidence was RIGHT ABOUT THE METHOD and was applied to the WRONG POSITION. This fixture is that method. The earlier blanket ban on `?` had exactly this defect and it was a real bug, recorded in the lane's own history: a file declaring `type ?[A]` (legal Scala 3) lost its real `references -> ?` edges, and the fix was to make the guard per-file (fixture scala/qmark-declared-is-a-name). The same shape is deliberate here: a rule broad enough to suppress the placeholder everywhere would trade 230 fabrications for the loss of every genuinely-declared `*`.",
+  "expectSymbols": [
+    { "name": "Scalable", "kind": "class" },
+    { "name": "*", "kind": "method", "comment": "a REAL method named `*` — the name the placeholder guard must not swallow" },
+    { "name": "product", "kind": "method" }
+  ],
+  "expectRelationships": [
+    { "type": "references", "from": "*", "target": "Scalable", "line_number": 14, "comment": "the method's own return type" },
+    { "type": "references", "from": "*", "target": "Int", "line_number": 14 },
+    { "type": "references", "from": "product", "target": "Scalable", "line_number": 15 },
+    { "type": "references", "from": "take", "target": "Star", "line_number": 20 }
+  ],
+  "forbidRelationships": [
+    { "type": "references", "target": "*", "comment": "even here, where a method `*` IS declared, a TARGET of `*` would be the defect — the declaration is the source, never the referenced type. Pinned as a forbid rather than left implicit because the two halves must be distinguishable." }
+  ]
+}
