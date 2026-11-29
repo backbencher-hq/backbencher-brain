@@ -22,14 +22,14 @@
   {
    "type": "uses",
    "from": "dynamic-command-bd4.sh",
-   "target": "dynamic-command-bd4.sh.dotnetPath",
+   "target": "validation/m14/fixtures/bash/dynamic-command-bd4_sh.dotnetPath",
    "line_number": 9,
    "meta.isVariableReference": true
   },
   {
    "type": "uses",
    "from": "dynamic-command-bd4.sh",
-   "target": "dynamic-command-bd4.sh.pkg_mgr",
+   "target": "validation/m14/fixtures/bash/dynamic-command-bd4_sh.pkg_mgr",
    "line_number": 10,
    "meta.isVariableReference": true
   },

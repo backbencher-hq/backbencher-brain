@@ -33,7 +33,7 @@
   {
    "type": "uses",
    "from": "source-path-resolution-bd9.sh",
-   "target": "source-path-resolution-bd9.sh.scriptroot",
+   "target": "validation/m14/fixtures/bash/source-path-resolution-bd9_sh.scriptroot",
    "line_number": 26
   },
   {

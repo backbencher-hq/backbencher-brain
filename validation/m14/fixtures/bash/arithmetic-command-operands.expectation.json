@@ -28,7 +28,7 @@
   {
    "type": "uses",
    "from": "arithmetic-command-operands.sh",
-   "target": "arithmetic-command-operands.sh.count",
+   "target": "validation/m14/fixtures/bash/arithmetic-command-operands_sh.count",
    "line_number": 45,
    "meta.isVariableReference": true,
    "meta.evidenceClass": "usage_contextual"
@@ -36,7 +36,7 @@
   {
    "type": "uses",
    "from": "arithmetic-command-operands.sh",
-   "target": "arithmetic-command-operands.sh.limit",
+   "target": "validation/m14/fixtures/bash/arithmetic-command-operands_sh.limit",
    "line_number": 45,
    "meta.isVariableReference": true,
    "meta.evidenceClass": "usage_contextual"
@@ -44,7 +44,7 @@
   {
    "type": "uses",
    "from": "arithmetic-command-operands.sh",
-   "target": "arithmetic-command-operands.sh.count",
+   "target": "validation/m14/fixtures/bash/arithmetic-command-operands_sh.count",
    "line_number": 46,
    "meta.isVariableReference": true,
    "meta.evidenceClass": "usage_contextual"
@@ -52,7 +52,7 @@
   {
    "type": "uses",
    "from": "arithmetic-command-operands.sh",
-   "target": "arithmetic-command-operands.sh.count",
+   "target": "validation/m14/fixtures/bash/arithmetic-command-operands_sh.count",
    "line_number": 47,
    "meta.isVariableReference": true,
    "meta.evidenceClass": "usage_contextual"
@@ -60,7 +60,7 @@
   {
    "type": "uses",
    "from": "arithmetic-command-operands.sh",
-   "target": "arithmetic-command-operands.sh.arr",
+   "target": "validation/m14/fixtures/bash/arithmetic-command-operands_sh.arr",
    "line_number": 48,
    "meta.isVariableReference": true,
    "meta.evidenceClass": "usage_contextual"
@@ -68,7 +68,7 @@
   {
    "type": "uses",
    "from": "arithmetic-command-operands.sh",
-   "target": "arithmetic-command-operands.sh.count",
+   "target": "validation/m14/fixtures/bash/arithmetic-command-operands_sh.count",
    "line_number": 48,
    "meta.isVariableReference": true,
    "meta.evidenceClass": "usage_contextual"
@@ -76,7 +76,7 @@
   {
    "type": "uses",
    "from": "arithmetic-command-operands.sh",
-   "target": "arithmetic-command-operands.sh.count",
+   "target": "validation/m14/fixtures/bash/arithmetic-command-operands_sh.count",
    "line_number": 49,
    "meta.isVariableReference": true,
    "meta.evidenceClass": "usage_contextual"
@@ -84,7 +84,7 @@
   {
    "type": "uses",
    "from": "arithmetic-command-operands.sh",
-   "target": "arithmetic-command-operands.sh.limit",
+   "target": "validation/m14/fixtures/bash/arithmetic-command-operands_sh.limit",
    "line_number": 49,
    "meta.isVariableReference": true,
    "meta.evidenceClass": "usage_contextual"
@@ -92,7 +92,7 @@
   {
    "type": "uses",
    "from": "arithmetic-command-operands.sh",
-   "target": "arithmetic-command-operands.sh.count",
+   "target": "validation/m14/fixtures/bash/arithmetic-command-operands_sh.count",
    "line_number": 52,
    "meta.isVariableReference": true,
    "meta.evidenceClass": "usage_contextual"
@@ -100,7 +100,7 @@
   {
    "type": "uses",
    "from": "arithmetic-command-operands.sh",
-   "target": "arithmetic-command-operands.sh.count",
+   "target": "validation/m14/fixtures/bash/arithmetic-command-operands_sh.count",
    "line_number": 54,
    "meta.isVariableReference": true,
    "meta.evidenceClass": "usage_contextual"
@@ -108,7 +108,7 @@
   {
    "type": "uses",
    "from": "arithmetic-command-operands.sh",
-   "target": "arithmetic-command-operands.sh.limit",
+   "target": "validation/m14/fixtures/bash/arithmetic-command-operands_sh.limit",
    "line_number": 54,
    "meta.isVariableReference": true,
    "meta.evidenceClass": "usage_contextual"
@@ -116,7 +116,7 @@
   {
    "type": "uses",
    "from": "arithmetic-command-operands.sh",
-   "target": "arithmetic-command-operands.sh.count",
+   "target": "validation/m14/fixtures/bash/arithmetic-command-operands_sh.count",
    "line_number": 55,
    "meta.isVariableReference": true,
    "meta.evidenceClass": "usage_contextual",
@@ -180,25 +180,25 @@
  "expectRelationshipCount": [
   {
    "type": "uses",
-   "target": "arithmetic-command-operands.sh.count",
+   "target": "validation/m14/fixtures/bash/arithmetic-command-operands_sh.count",
    "equals": 8,
    "note": "lines 45,46,47,48,49,52,54,55"
   },
   {
    "type": "uses",
-   "target": "arithmetic-command-operands.sh.limit",
+   "target": "validation/m14/fixtures/bash/arithmetic-command-operands_sh.limit",
    "equals": 3,
    "note": "lines 45,49,54"
   },
   {
    "type": "uses",
-   "target": "arithmetic-command-operands.sh.arr",
+   "target": "validation/m14/fixtures/bash/arithmetic-command-operands_sh.arr",
    "equals": 1,
    "note": "line 48"
   },
   {
    "type": "uses",
-   "target": "arithmetic-command-operands.sh.count",
+   "target": "validation/m14/fixtures/bash/arithmetic-command-operands_sh.count",
    "line_number": 52,
    "equals": 1,
    "note": "`(( count++ )); (( count++ ))` is TWO statements naming ONE variable on ONE line, and `addRel`'s key carries no statement identity, so it is ONE edge. This is the row the lane's own prediction probe contradicted first — it counted 72 candidates against a measured 70 — and the probe now dedupes per FILE for this reason. | RETARGETED 2026-10-11 to the FILE-SCOPED spelling: the analyzer now reaches the declaration this file holds (`bindingInEffect`), so all 8 `uses -> count` edges are spelled `<scope>::count`; this row still pins ONE edge at line 52 for two statements, which is what it was written for."

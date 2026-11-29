@@ -136,7 +136,7 @@
   {
    "type": "uses",
    "from": "read_the_variable",
-   "target": "call-target-resolution.sh.shared_name",
+   "target": "validation/m14/fixtures/bash/call-target-resolution_sh.shared_name",
    "meta.targetLine": 85,
    "meta.targetKind": "variable",
    "meta.targetResolution": "readCannotBeAFunction",
@@ -171,7 +171,7 @@
   {
    "type": "uses",
    "from": "read_the_other",
-   "target": "call-target-resolution.sh.command_name",
+   "target": "validation/m14/fixtures/bash/call-target-resolution_sh.command_name",
    "meta.targetLine": 128,
    "meta.targetKind": "variable",
    "meta.targetResolution": "readCannotBeAFunction",
@@ -180,7 +180,7 @@
   {
    "type": "exports",
    "from": "call-target-resolution.sh",
-   "target": "call-target-resolution.sh.EXPORTED_NAME",
+   "target": "validation/m14/fixtures/bash/call-target-resolution_sh.EXPORTED_NAME",
    "meta.targetLine": 150,
    "meta.targetKind": "variable",
    "meta.targetResolution": "innermostScope",

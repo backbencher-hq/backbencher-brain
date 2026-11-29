@@ -14,7 +14,7 @@
   {
    "type": "uses",
    "from": "unbound-read-published.sh",
-   "target": "unbound-read-published.sh.BOUNDARY_FIXTURE_SINGLE",
+   "target": "validation/m14/fixtures/bash/unbound-read-published_sh.BOUNDARY_FIXTURE_SINGLE",
    "meta.variableDeclaredInFile": true,
    "meta.isVariableReference": true
   },

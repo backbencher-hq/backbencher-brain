@@ -106,13 +106,13 @@
   {
    "type": "uses",
    "from": "function-declared-in-damaged-span.sh",
-   "target": "function-declared-in-damaged-span.sh.journal",
+   "target": "validation/m14/fixtures/bash/function-declared-in-damaged-span_sh.journal",
    "note": "Read three times and declared once — `journal=$(readlink -f \"$1\")`. Asserted as the dedup fact: three `uses` edges, one symbol."
   },
   {
    "type": "uses",
    "from": "function-declared-in-damaged-span.sh",
-   "target": "function-declared-in-damaged-span.sh.cmd"
+   "target": "validation/m14/fixtures/bash/function-declared-in-damaged-span_sh.cmd"
   }
  ],
  "_targetSpelling": "THE OWNER-QUALIFIED IDENTITY (2026-10-11, third spelling and the one that binds): a target naming a declaration THIS file holds is spelled `<OWNER>.<name>` — the alias `pool-worker.ts:1175` derives as `${scope}.${name}` — because THAT is the key a store built through `parseFile` can answer. The analyzer reaches it only where its own scope chain says the declaration is IN EFFECT at the edge's line and its KIND is one the edge can denote (a command resolves to a function or to PATH, never to a variable). A target naming nothing in this file keeps its bare spelling."
