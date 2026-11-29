@@ -11,13 +11,32 @@ sources, verified under milestone **M12.40** (issue #179).
 
 ## Provenance
 
-`wasm/tree-sitter-powershell.wasm` is `sha256
-1d30b5a21866354aa2eb94845556f1e19126ff00e3335048719a0e6435b1c154`, 983,236 B, and it is
+> **THE ARTIFACT THAT SHIPS, MEASURED AT HEAD (2026-11-29) — this paragraph was FALSE and is
+> superseded, not rewritten.** `sha256sum wasm/tree-sitter-powershell.wasm` on this worktree
+> prints `df867849137e4e87d326a52dc88d502d366efddd19fff4dce6c83522eccbdfc6`, size `1,168,838 B`,
+> and `validation/m14/grammar-pins.json` (`lanes.powershell.wired`) records the same hash and
+> the same byte count. That is **not** any npm tarball's artifact, so the "byte-for-byte
+> 0.25.10" claim below is contradicted by the file it describes. **The artifact is authority
+> for what the analyzer runs; the pin file is authority for how it was produced**, and the two
+> agree with each other and disagree with the prose below.
+>
+> **AND THE PROSE IS WRONG IN THE SECOND DIRECTION TOO, which the same check exposed: the
+> `## Language` bullet said the shipped artifact "is byte-identical to upstream
+> `tree-sitter-powershell@0.25.10`'s prebuilt wasm". Both directions of the error are now
+> removed.** What the lane ships is a **local rebuild from vendored 0.26.4 source**
+> (`grammars/tree-sitter-powershell/`), kind `local-rebuild-from-vendored-source`, ABI 15,
+> 429 ids / 154 named / 14 fields — every one of those quoted from
+> `validation/m14/grammar-pins.json` and `validation/m14/measurements/powershell-grammar-nodes.json`
+> (`measuredAt: 2026-11-22T20:13:15.284Z`), not from memory.
+
+**HISTORICAL (superseded — kept so the identity chain is visible, NOT as a claim about HEAD):**
+`wasm/tree-sitter-powershell.wasm` was once `sha256
+1d30b5a21866354aa2eb94845556f1e19126ff00e3335048719a0e6435b1c154`, 983,236 B, and it was
 **byte-for-byte** the `tree-sitter-powershell.wasm` inside the `tree-sitter-powershell@0.25.10`
-npm tarball. Neighbouring versions do not match: `0.25.9` is `2a46fff0…` / 944,125 B and
-`0.26.3` is `192fc7a4…` / 1,080,493 B. So the identity is 0.25.10 and the check is
-re-runnable with `npm pack tree-sitter-powershell@<v>` and a `sha256sum` of the extracted
-wasm — no build required, because upstream publishes the artifact we ship.
+npm tarball. Neighbouring versions did not match: `0.25.9` is `2a46fff0…` / 944,125 B and
+`0.26.3` is `192fc7a4…` / 1,080,493 B. That identity was true of the artifact the lane
+**started** with and is false of the artifact it **ships**; the check itself is re-runnable
+with `npm pack tree-sitter-powershell@<v>` and a `sha256sum` of the extracted wasm.
 
 Upstream latest is **0.26.4** (2026-05-04, `airbus-cert/tree-sitter-powershell`). It was
 fetched, **rebuilt from source with tree-sitter CLI 0.26.9, and the rebuild reproduced the
@@ -49,10 +68,67 @@ by a consistency check. So the pin record and the wasm are verified together, an
 "Provenance" row above is deliberately split into *what upstream is* and *what we ship*:
 they stopped being the same file, and saying otherwise in either direction is the bug.
 
+### PS-B32 (2026-11-29) — the vendored tree carries MORE patches than the shipped wasm, and the pin gate says so
+
+**This is a new finding, not a restatement, and it is reported rather than repaired because
+the wasm is a shared artifact this lane may not rebuild unilaterally.**
+
+`grammars/tree-sitter-powershell/grammar.js` carries **fourteen** labelled patch sites
+(`grep -oE '^\s*// (G[0-9]+[a-c]?) \(M60 #[0-9]+\)' grammars/tree-sitter-powershell/grammar.js`
+→ G1, G5a, G5c, G6, G7, G8, G9, G10, **G12, G13, G14, G15** and two further G12/G13 sites).
+`validation/m14/grammar-pins.json` (`decisions.powershell.provenance.patches`) records
+**eight** — G5a/b, G5c, G1, G6, G7, G8, G9, G10. **So the source is ahead of the binary**, and
+four patches the tree documents are not in the bytes the analyzer runs.
+
+Probed on the shipped wasm through production `getParser("powershell")`, counting ERROR and
+MISSING nodes:
+
+| patch | reproduction | shipped wasm |
+| --- | --- | --- |
+| G12 (`/` in `path_command_name`) | `& '/usr/bin/pwsh' -v` | **clean (0)** — present |
+| G13 (case-insensitive numeric multiplier) | `$a = 1KB` | **clean (0)** — present |
+| G14 (`using` + attribute + `param`) | `using namespace System.IO` / `[CmdletBinding()]` / `param([string]$p)` | **1 ERROR — ABSENT** |
+| G15 (digit in a parameter name) | `Get-Thing -A1 $x` | **1 ERROR — ABSENT** |
+
+So `G12` and `G13` ARE in the artifact and their absence from the pin record's patch list is
+a *record* gap; `G14` and `G15` are in the source tree and NOT in the artifact, which is a
+*code* gap. Both are the failure mode the paragraph above describes, caught this time before
+anything was rebuilt.
+
+**And `verify-grammar-pins.ts` already refuses this lane, on a third defect.**
+`bun script/m14/verify-grammar-pins.ts` at HEAD reports **82 drifts across the crane**, of
+which **7 are powershell**:
+
+```
+PIN FAILURE powershell: vendored source tree drifted (e390e020… → 1392879975…)
+PIN FAILURE powershell: vendored file removed: src/grammar.json
+PIN FAILURE powershell: vendored file removed: src/node-types.json
+PIN FAILURE powershell: vendored file removed: src/parser.c
+PIN FAILURE powershell: vendored file removed: src/tree_sitter/alloc.h
+PIN FAILURE powershell: vendored file removed: src/tree_sitter/array.h
+PIN FAILURE powershell: vendored file removed: src/tree_sitter/parser.h
+```
+
+`git ls-files grammars/tree-sitter-powershell/src/` returns **`scanner.c` alone**, and the
+main checkout reads the same, so this is not a worktree artefact: the generated parser files
+were never committed, while `grammar-pins.json` records their hashes. That is why the
+`vendored` digest cannot match and why the provenance record cannot be re-derived from the
+tree alone.
+
+**What this lane did NOT do, and why.** It did not rebuild the wasm (a shared artifact, and
+the round's rule is to write the case and report it), and it did not edit `grammar-pins.json`
+(the pin registry is verified by a cross-lane gate, so a lane-local edit would move the
+registry without moving the artifact). **The case for the lead:** either commit the generated
+parser sources so the pin record is reproducible, or pin `G12`–`G15` into the patch list and
+rebuild the artifact from the tree that already carries them — and note that rebuilding would
+change `namedTypes`/`totalIds`, which every docs count on this page quotes. Until one of those
+happens, **`namedIds: 154` and `ids: 429` describe the SHIPPED wasm and remain correct**, while
+the grammar.js beside them describes a slightly newer tree.
+
 ## Language
 
 - Analyzer file: `src/ast/real-powershell-analyzer.ts`
-- Parser: `tree-sitter-powershell` — a local rebuild from vendored upstream 0.26.4 source with 8 patches (WASM at `wasm/tree-sitter-powershell.wasm`); the shipped artifact is byte-identical to upstream `tree-sitter-powershell@0.25.10`'s prebuilt wasm
+- Parser: `tree-sitter-powershell` — a **local rebuild from vendored upstream 0.26.4 source** (`grammars/tree-sitter-powershell/`), WASM at `wasm/tree-sitter-powershell.wasm`, `sha256 df867849137e4e87d326a52dc88d502d366efddd19fff4dce6c83522eccbdfc6`, 1,168,838 B (`sha256sum` at HEAD). **It is NOT byte-identical to any upstream tarball** — this bullet previously said it was, contradicting the paragraph below it; see "Provenance" for the measured artifact and PS-B32 for the drift between the vendored tree and these bytes
 - Language detection: extensions `.ps1` / `.psm1` / `.psd1`
 - Wired in: `engine.ts` `getAnalyzer` → `RealPowerShellAnalyzer`
 
@@ -1191,8 +1267,8 @@ file in its row; none is carried forward from a previous wave without one.
 
 | Claim | Instrument | Result |
 | --- | --- | --- |
-| Fixtures | `validation/m14/fixtures/powershell/` | **23 pass / 0 fail** measured 2026-10-27 (`script/m14/run-fixtures.ts --lang powershell`). The ledger at PS-B20 read **17/17** (15 at pass 2, plus `new-object-variable-psb14` (PS29) and `export-flag-psb15` (PS30)); `ruled-extended-types.ps1` is the both-directions control for `renders`/`mixes_in`, and `static-call-psb22.ps1` is the qualified-target control for ordinary static calls. The runner is the count, not this sentence |
-| Mutation coverage | `script/m60/powershell-mutants.ts`, **now reachable** | **65 of 65 caught, 0 survivors** measured 2026-10-27 (`BB_MUTANT_ONLY="powershell/" npx tsx script/m14/mutate-analyzer.ts`; a scoped run, so it writes no canonical evidence; log `validation/m14/fixtures/powershell/measurements/mutants-powershell-2026-10-27-green.txt`). The PS-B22 mutant (`static-call-target-source-spelling`) is caught by `static-call-psb22` plus two external fixtures. The four survivors the earlier same-day run reported (`contains-on-reassignment`, `here-string-interpolation-unread`, `assignment-read-pre-empts-new-object`, `assignment-read-reads-the-left`) are now caught after PS-B23: one was an ANALYZER defect (the dedicated here-string marker was pre-empted by the assignment reader in every fixture), and three were transforms that had gone inert against the current field names (`startLine` vs `range.startLine`, bare vs qualified targets). **This row is GREEN and the prior red row is superseded, not deleted** — the older text here said 55/55 because the set had grown to 63 without the row being re-measured |
+| Fixtures | `validation/m14/fixtures/powershell/` | **33 pass / 0 fail** measured 2026-11-29 on this worktree (`npx tsx script/m14/run-fixtures.ts --lang powershell` → `{"powershell":{"pass":33,"fail":0}}`). **SUPERSEDED: this row read 23 pass / 0 fail (2026-10-27), and before that 17/17.** The ten fixtures added since are `overrides-depth-psb34` (PS34's depth hole), `interface-signature-psb28` (PS-B28), `range-literal-psb29` (PS-B29/PS-B30), plus the PS-B records between those rounds; a reader who counted them on disk would have found 33 while this row said 23, which is the defect the row is now measured against rather than transcribed from. `ruled-extended-types.ps1` remains the both-directions control for `renders`/`mixes_in`, and `static-call-psb22.ps1` the qualified-target control for ordinary static calls. **The runner is the count, not this sentence** |
+| Mutation coverage | `script/m60/powershell-mutants.ts`, **now reachable** | **95 of 95 caught, 0 survivors** measured 2026-11-29 on this worktree (`BB_MUTANT_ONLY="powershell/" npx tsx script/m14/mutate-analyzer.ts` → `all 95 mutants caught` over a pool of 2,215; a scoped run, so it writes no canonical evidence). **SUPERSEDED: this row read 65 of 65 (2026-10-27), then 88/88, 89/89 and 90/90 in the append-only records below — four different numbers for one gate in one page, which is what a row nobody re-ran looks like.** The five added this round are `override-walk-publishes-every-hop`, `override-walk-immediate-base-only`, `interface-parameter-declared`, `range-literal-as-call` and `dotted-numeric-as-call`; each of the two new fixtures is the SOLE detector for at least one mutant, so neither is decoration. The PS-B22 mutant (`static-call-target-source-spelling`) is caught by `static-call-psb22` plus two external fixtures. The four survivors the earlier same-day run reported (`contains-on-reassignment`, `here-string-interpolation-unread`, `assignment-read-pre-empts-new-object`, `assignment-read-reads-the-left`) are now caught after PS-B23: one was an ANALYZER defect (the dedicated here-string marker was pre-empted by the assignment reader in every fixture), and three were transforms that had gone inert against the current field names (`startLine` vs `range.startLine`, bare vs qualified targets). **This row is GREEN and the prior red row is superseded, not deleted** — the older text here said 55/55 because the set had grown to 63 without the row being re-measured |
 | **The 5 pass-3 fixes, by SOURCE revert** | `validation/m14/fixtures/powershell/mutant-proof-psb14.sh` | **5/5 CAUGHT**, control clean, source restored byte-identical |
 | The 6 pass-2 fixes, by SOURCE revert | `validation/m14/fixtures/powershell/mutant-proof-psb12.sh` | **6/6 CAUGHT** at pass 2; not re-run this pass, and the fixtures it depends on are among the 17 still passing |
 | Ontology census | `validation/m14/fixtures/powershell/census.ts` | **10/10 types EMITTED** over 1,108/1,108 admitted files, **156,221 relationships** (156,225 before PS29/PS30). This is the census over the **ten registered types**; the lane's applicable set is now fourteen and the coverage gate reads **11/11 with 3 excluded** — see "PS-B20", whose population is the grown 1,181-file set |
@@ -1245,6 +1321,21 @@ kept here only to say so.
 Sections A–D, G, H **pass**. Two sections do not, and the lane is not closed while they
 do not:
 
+> **SUPERSEDED 2026-11-29 — the two bullets below are WRONG ABOUT THE BASELINE in both
+> directions, and the correction is measured, not argued.** Run at HEAD on this worktree:
+> `npx tsx script/m14/completeness-inventory.ts --lang powershell` reads
+> `FAIL  section-e-differential  floor powershell:powershell: missing=130, unexplained=45
+> (differential-baseline.json)` and `pass  section-f-perf-budget  powershell:powershell
+> 13.6 ms/file`. So **Section E does not fail because the row is absent** — the row is
+> present at `validation/m14/differential-baseline.json:1694` with `missing: 130,
+> unexplained: 45, heuristic: 6, perf.avgMsPerFile: 13.6` — it fails because that row's
+> counts are not pinned to a `floorResidual` ruling (the inventory's
+> `section-e-differential` check compares the row against `cfg.floorResidual` when one
+> exists, and falls back to `missing === 0 && unexplained === 0` when it does not). And
+> **Section F PASSES**: `13.6 ms/file` is in the baseline and the check's only requirement
+> is a positive number. The bullets are kept verbatim below because they are what was
+> measured and reasoned in an earlier pass; a reader should take the run above as HEAD.
+
 - **Section E — `section-e-differential`:** no baseline floor row for
   `powershell:powershell`, and **the lane-scoped sweep has now been run to find out whether
   one can be pinned: it cannot, and the reason is a measurement rather than an absent
@@ -1270,6 +1361,13 @@ do not:
   `loadAvg1` 39.42 on 8 cores with `loadAvgRetried: true`** — contention at 4–5× load, not
   a lane budget. (For calibration: the baseline's own `loadContext` reads 41.85 → 39.16,
   so its existing 182 rows were themselves pinned at ~5× load.)
+  **CORRECTED AT HEAD: this bullet is false.** The baseline carries
+  `avgMsPerFile: 13.6` for `powershell:powershell` and section F **passes**; the 50.7 figure
+  came from `validation/m14/results/archive/powershell-lane-record.json` (section F,
+  `measuredAvgMsPerFile: 50.7`, `loadContext.loadAvgStart: 41.85`) and was never the value
+  the gate reads. The 13.6 is the inventory's own reported number at HEAD, not a fresh perf
+  run: this round did not re-time the lane, so it is quoted AS THE GATE REPORTS IT rather
+  than as a budget anyone should plan against.
 
 Both sections stay red deliberately, and the full measurement is in
 `validation/m14/results/archive/powershell-lane-record.json` and in the 2026-10-27 run below. A red
@@ -1998,7 +2096,7 @@ param-block function calling a declared function, `ConvertTo-Html` **and**
 **forbidden** as `mixes_in`). `expectRelationshipCount` pins **0** `renders`,
 **0** `mixes_in`, and **exactly 1** `extends` / **1** `implements` — the last two
 stop a rule that reads every base-list entry as a superclass. Suite:
-**23 pass / 0 fail** (`bun run script/m14/run-fixtures.ts --lang powershell`).
+**23 pass / 0 fail** (`bun run script/m14/run-fixtures.ts --lang powershell`) — **this is the count ON THIS RECORD'S DATE; the suite reads 33/33 at HEAD.** Append-only records are not rewritten, so the live figure is the Evidence table's.
 
 ## PS-B22 (append-only record, 2026-10-27) — a static member call targets `Type.Member`, not `Type::Member`
 
@@ -2078,7 +2176,7 @@ owner IS the function, so its parameters are already unique (PS-B21).
 and the BCL twin `System.Math.Max`; its FORBID rows name `Counter::Add`, `Counter::Zero`
 and `System.Math::Max`, so a revert to the old spelling goes red in every direction, and a
 fourth negative forbids the generic external key on the in-file owner. Suite:
-**23 pass / 0 fail**. The external-claim fixtures whose static targets were spelled with
+**23 pass / 0 fail at this record's date — 33/33 at HEAD**. The external-claim fixtures whose static targets were spelled with
 `::` (`externality-arbiter-psb17`, `ruled-extended-types`) were re-pinned to the dot
 spelling; their source-syntax comments are unchanged.
 
@@ -2136,8 +2234,12 @@ at line 29 and `uses -> New-Dynamic.d` at line 45 (the positional and interpolat
 readers), and the fixture's `uses == 12` count is the aggregate backstop.
 
 **RESULT.** `BB_MUTANT_ONLY="powershell/"` reports **65 of 65 caught, 0 survivors** over
-2,071 mutants; log
-`validation/m14/fixtures/powershell/measurements/mutants-powershell-2026-10-27-green.txt`.
+2,071 mutants **at this record's date; the battery reads 95 of 95 over 2,215 at HEAD**.
+~~log `validation/m14/fixtures/powershell/measurements/mutants-powershell-2026-10-27-green.txt`~~
+— **that path was never committed** (`git log -- <path>` = 0 commits), so it is struck rather
+than cited: a claim whose artifact does not exist is a claim with no instrument. A scoped
+`BB_MUTANT_ONLY` run writes no canonical evidence by design, which is why there is nothing to
+point at — the re-runnable command is the instrument, not the log.
 The lesson recorded for other lanes: a `0 -> 0` survivor is not proof the fixture is weak.
 Three of these four were instrument bugs, and the fourth was a real analyzer defect the
 instrument could not see. Reading the transform against the shape `runLang` passes is the
@@ -2169,7 +2271,7 @@ receiver is unchanged — it is still not published, per the family leaf contrac
 **PINS.** `member-reads-psb5` gained form 7 (both spellings) and three `forbidRelationships`
 rows for `2.3`, `3.4` and `1.2`; its `uses == 6` count would become 9 on a re-add. The new
 mutant `powershell/member-numeric-leaf-published` re-derives the pre-fix rows from the
-source text and is CAUGHT by that fixture (`0 -> 1`). Suite: **23 pass / 0 fail**. Mutation:
+source text and is CAUGHT by that fixture (`0 -> 1`). Suite: **23 pass / 0 fail at this record's date — 33/33 at HEAD**. Mutation:
 **65 of 65 caught, 0 survivors** over 2,071.
 
 **WHAT REMAINS, STATED RATHER THAN IMPLIED.** The re-run after this fix reads **82** refuted
@@ -2244,7 +2346,7 @@ patch rather than taken (`validation/m14/verification/POWERSHELL-DEPTH-PASS-2026
 **PINS.** New fixture `dotnet-shorthand-psb27` (4 positive rows, 3 negative twins: an uncarried root
 `Foo.Bar`, a letter-bearing command that keeps both keys, and a withhold row for the bare owner).
 Two new mutants — `powershell/dotnet-shorthand-root-unclaimed` and
-`powershell/letterless-target-marked` — both CAUGHT: **67 of 67 caught, 0 survivors**
+`powershell/letterless-target-marked` — both CAUGHT: **67 of 67 caught, 0 survivors at this record's date — 95/95 at HEAD**
 (`BB_MUTANT_ONLY="powershell/" npx tsx script/m14/mutate-analyzer.ts`). Suite **25 pass / 0 fail**.
 Zero-regex PASS (0 operations / 0 literals). Spec-shape audit PASS (152 named types).
 
