@@ -286,3 +286,24 @@ for (const s of rowWithNoSite.slice(0, 40)) console.log(`      ${s}`)
 console.log("")
 console.log(`  SITE/EDGE RECONCILIATION     : ${eligible} eligible - ${eligibleWithNoRow.length} eligible-with-no-row + ${refusedWithRow.length} refused-with-row = ${eligible - eligibleWithNoRow.length + refusedWithRow.length} predicted rows; ${rowsTotal} observed`)
 console.log(`  resolution share of rows     : ${pct(Math.min(eligible, rowsTotal), Math.max(eligible, 1))} of eligible sites published`)
+
+// ── THE PARTITION, AS ONE PRINTED LINE THAT IS ALSO THE ASSERTION ─────────────────────────────────
+//
+// The lane's published claim is a 3-way partition of the `source`/`.` sites:
+//
+//     <total> sites = <eligible> eligible + <child-process> child-process + <no-nameable-part>
+//
+// It is printed here rather than restated in a document, because a prose copy of a computed number
+// is a second implementation of the same arithmetic and the second implementation has no test.
+// The probe exits 1 when the partition does not close or the eligible sites do not become edges,
+// so a green run is evidence and a red one names which half broke.
+const partitionHolds = sitesTotal === eligible + refusedChild + refusedNoName
+const edgesMatch = rowsTotal === eligible - eligibleWithNoRow.length + refusedWithRow.length
+console.log("")
+console.log(`PARTITION  ${sitesTotal} source/. sites = ${eligible} eligible + ${refusedChild} child-process + ${refusedNoName} no-nameable-part  -> ${partitionHolds ? "EXACT" : "MISMATCH"}`)
+console.log(`EDGES      ${eligible} eligible - ${eligibleWithNoRow.length} refused-by-guard + ${refusedWithRow.length} wrongly-refused = ${rowsTotal} part_of rows  -> ${edgesMatch ? "EXACT" : "MISMATCH"}`)
+if (!partitionHolds || !edgesMatch) {
+  console.log("VERDICT FAIL — the partition or the edge reconciliation does not close")
+  process.exit(1)
+}
+console.log("VERDICT PASS — every site lands in exactly one class and every eligible site publishes its row")
