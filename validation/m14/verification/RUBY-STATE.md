@@ -12,11 +12,11 @@ grammar `wasm/tree-sitter-ruby.wasm` (sha256 `93a5022855314cdb…`, tree-sitter-
 
 `BB_CORPUS_ROOT=/home/ishaq2321/bb_tests/repositories bun run script/m14/incoming-gate.ts ruby rb 0`
 — **958 admitted `.rb` across 14 repositories, 0 parse failures, 0 degraded, `index=no` (arm A)**.
-Artifact: `validation/m14/measurements/ruby-arm-2026-11-29-wave6.log`.
+Artifact: `validation/m14/measurements/ruby-arm-2026-11-29-wave6-final.log`.
 
 | type | edges | resolved | collRes | amb(decl) | amb(kind) | unresolved | extOK | causeOK |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| calls | 58,091 | 13,726 | 0 | 16,297 | 9,176 | **19,067** | **8,889** | 0 |
+| calls | 58,087 | 13,726 | 0 | 16,297 | 9,176 | **19,063** | **8,889** | 0 |
 | uses | 4,757 | **3,887** | 0 | 84 | 0 | **786** | 0 | 0 |
 | contains | 12,055 | 12,055 | 6,671 | 0 | 0 | 0 | — | — |
 | imports | 1,303 | 30 | 0 | 12 | 10 | **119** | **1,139** | 0 |
@@ -25,12 +25,12 @@ Artifact: `validation/m14/measurements/ruby-arm-2026-11-29-wave6.log`.
 | extends | 1,895 | **1,324** | 0 | 386 | 2 | 156 | **29** | — |
 | implements | 0 | 0 | 0 | 0 | 0 | 0 | — | — |
 | overrides | 2,595 | 483 | 0 | 218 | 0 | **60** | **425** | **1,409** |
-| instantiates | 3,425 | 1,830 | 0 | 236 | 15 | 81 | **1,278** | — |
+| instantiates | 3,429 | 1,834 | 0 | 236 | 15 | 81 | **1,278** | — |
 | decorates / renders / part_of | 0 | 0 | 0 | 0 | 0 | 0 | — | — |
 | mixes_in | 396 | 322 | 0 | 34 | 10 | **19** | **21** | — |
-| **TOTAL** | **87,245** | **35,110** | 6,671 | **17,281** | 9,225 | **20,413** | **12,920** | **1,409** |
+| **TOTAL** | **87,245** | **35,114** | 6,671 | **17,281** | 9,225 | **20,409** | **12,920** | **1,409** |
 
-The closure is exact once the gate's third external outcome is counted: `35,110 + 17,281 + 20,413 +
+The closure is exact once the gate's third external outcome is counted: `35,114 + 17,281 + 20,409 +
 12,920 + 1,409 + 112 unverifiable = 87,245`. The 112 are `packageScope` claims the run could not answer
 (a package no manifest in that repository names) — reported as what they are, never folded into the
 verified column. `amb(kind)` is a subset of
@@ -38,12 +38,12 @@ verified column. `amb(kind)` is a subset of
 
 **Verdict:** clause 2 (named cause per gap) **ok**, clause 3 (cause ruled over the SAME population)
 **ok**, clause 4 (`extFAIL / bindFAIL / causeFAIL = 0`) **ok**, clause 1 (everything resolves or
-carries a verified claim) **FAIL** — 37,694 ambiguous/unresolved rows. That is the honest wall and §4
+carries a verified claim) **FAIL** — 37,690 ambiguous/unresolved rows. That is the honest wall and §4
 prices it.
 
 **Against the session's starting point** (85,424 edges / resolved 30,319 / amb 19,229 / unresolved
-35,705 / extOK 0): determinate rows `resolved + extOK + causeOK` **30,319 → 49,439 (+19,120)**,
-unresolved **35,705 → 20,413 (−15,292)**, ambiguity **19,229 → 17,281 (−1,948)**. `calls` resolved is the one
+35,705 / extOK 0): determinate rows `resolved + extOK + causeOK` **30,319 → 49,443 (+19,124)**,
+unresolved **35,705 → 20,409 (−15,296)**, ambiguity **19,229 → 17,281 (−1,948)**. `calls` resolved is the one
 number that FELL (15,171 → 14,094) and that is the store's owner-channel withdrawal, priced in §3.
 
 ## 2. Gates
@@ -52,8 +52,9 @@ number that FELL (15,171 → 14,094) and that is the store's owner-channel withd
 | --- | --- | --- |
 | fixtures | `bun run script/m14/run-fixtures.ts --lang ruby` | **26 / 26 pass** (13 new this session) |
 | mutants | `bun run script/m14/mutate-analyzer.ts --lang ruby` | **59 / 59 caught**, 0 survivors |
+| M12 whole-corpus oracle | `bun run script/m14/ruby-oracle-verify.ts` | rack's **95 files AGREE in both directions** on all ten labels (2,005 calls · 1,126 contains · 155 exports · 29 extends · 341 imports · 254 instantiates · 15 mixes_in · 114 overrides · 341 references · 177 uses) |
 | claim + identity census | `npx tsx validation/m14/fixtures/ruby/claim-census.mts` | **PASS** — 12 claim classes re-derived, **31 decoys silent**, **1,043 corpus file claims** re-checked on disk |
-| M12 oracle arm | `bun run script/m14/differential.ts --lang ruby` | rake/rack **100% truth coverage · MISSING 0**, **0.1% / 0.1%** unexplained (2 and 3 `calls` rows) |
+| M12 oracle arm | `bun run script/m14/differential.ts --lang ruby` | rake/rack **100% truth coverage · MISSING 0**, **0% / 0%** unexplained — the sampled draw is clean on both slices |
 | label coverage | `bun run script/m14/verify-label-coverage.ts` | **PASS** — `overrides` is compared, not excused |
 | doc truth | `bun run script/m14/verify-doc-truth-emissions.ts` | **PASS** — 0 false negatives/positives, 0 undocumented |
 | perf | `bun run script/m14/ruby-perf.ts` | cold **35.1–44.7 ms/file** (958 files / 33.6–42.9 s) · warm 28.0–45.2 ms/file · p50 20.5–26.2 ms — measured three times across the session at load 3.6–16.6 on 8 cores, and the spread is the BOX, not the analyzer (see §3) |
@@ -121,6 +122,8 @@ manifest reader did not read that file either.
 | --- | --- | --- | --- |
 | RUBY-D22 | a call on an ivar whose type its own CLASS assigns exactly once carries `owner` (`ownerEvidence: "member-assignment"`), refused on a second assignment and on a read-only ivar; the SCOPE is the class | `calls` 18,984 unresolved | 601 proved, arm `calls` resolved 13,750 → **13,726** (disclosed) |
 | RUBY-D23 | the require candidates include every ANCESTOR directory of the requiring file, and the written spelling is tried before the `.rb`-appended one | `imports`/`references` 147 unresolved, `test_helper` 10 of them | **119 unresolved**, **25 more verified** |
+| RUBY-D25 | a bare `new` is `self.new`: in a singleton method or class body it publishes `instantiates <enclosing>` (and no `calls` row); in an instance method it stays an honest `calls:new` | verify run on rack (5 unexplained calls + 1 unexplained instantiates, same family) | 4 rows moved from `calls` to `instantiates`, all resolved |
+| RUBY-D26 | five truth-side drifts found by the whole-corpus verify: the retarget's full path, `new`'s four spellings, a default-parameter value, a local-left factory's arguments, `@x.new` | `ruby-oracle-verify.ts` on rack: nine disagreements → **AGREED in both directions** on all ten labels | differential slices **0%** unexplained |
 | RUBY-D24 | the stdlib require list learns the DEFAULT GEMS it was missing (`open3`, `ipaddr`, `abbrev`, `fiddle`, `io/nonblock`, `pstore`, `drb`, `rinda`); a BUNDLED gem (`webrick`) stays uncited | 6 rows uncited | 6 verified, decoy silent |
 
 ### The trade, stated rather than hidden (unchanged from wave 1)
@@ -160,6 +163,7 @@ npx tsx script/m14/run-fixtures.ts --lang ruby           # §2 — the fixtures
 npx tsx script/m14/mutate-analyzer.ts --lang ruby        # §2 — the mutants
 npx tsx validation/m14/fixtures/ruby/claim-census.mts    # §2 — the claims, re-derived from tree and disk
 npx tsx script/m14/differential.ts --lang ruby           # §2 — the oracle, on 60-file slices per repo
+npx tsx script/m14/ruby-oracle-verify.ts                 # §2 — the oracle, on EVERY file of one repo, both directions
 npx tsx script/m14/verify-doc-truth-emissions.ts         # §2 — the doc's table against the analyzer
 npx tsx script/m14/verify-label-coverage.ts --lang ruby  # §2 — every label compared or declared
 npx tsx script/m14/ruby-perf.ts                          # §2 — perf over the admitted population
