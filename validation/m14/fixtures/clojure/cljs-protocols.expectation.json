@@ -1,0 +1,28 @@
+{
+  "issue": "CLJ-D90",
+  "note": "CLJ-D90 (2026-11-29): `cljs.core` is referred into every ClojureScript namespace implicitly, so a BARE cljs.core protocol is the LANGUAGE's (`cljs.core/IPending`), not the project's. The written leaf bound to whatever same-named declaration the project held \u2014 measured as 45 `implements` rows on the population. The list is cljs.core's own protocol surface (40 names) and is applied only in a .cljs/.cljc file: a .clj file's `IPending` is not cljs.core's. BOTH DIRECTIONS: the identity is named, and the bare spelling is forbidden.",
+  "expectRelationships": [
+    {
+      "type": "implements",
+      "from": "PendingThing",
+      "target": "cljs.core/IPending",
+      "line_number": 8
+    },
+    {
+      "type": "implements",
+      "from": "Writer",
+      "target": "cljs.core/IPrintWithWriter",
+      "line_number": 12
+    }
+  ],
+  "forbidRelationships": [
+    {
+      "type": "implements",
+      "target": "IPending"
+    },
+    {
+      "type": "implements",
+      "target": "IPrintWithWriter"
+    }
+  ]
+}

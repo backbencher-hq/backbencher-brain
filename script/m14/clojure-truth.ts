@@ -2341,11 +2341,23 @@ export function deriveClojureCallsTruth(
   // The core list is passed IN rather than imported, for the reason the calls
   // derivation takes it as a predicate: two copies of the list are two answers.
   const referSegs = referTimeline(root, _coreNames)
+  const coreExcl = coreExclusionTimeline(root)
+  /** CLJ-D89: is this name clojure.core's at THIS byte, after the namespace's own edits? */
+  const coreIsAt = (name: string, pos: number): boolean => {
+    let seg: CoreExclusionSeg | null = null
+    for (const s2 of coreExcl) if (s2.start <= pos) seg = s2
+    if (seg !== null) {
+      if (seg.renamed.has(name)) return true
+      if (seg.only !== null && !seg.only.has(name)) return false
+      if (seg.excluded.has(name)) return false
+    }
+    return isCore(name)
+  }
   const nsTl = namespaceTimeline(root)
   const aliasTl = aliasTimelineOf(root)
   // The one suppression gate, asked by every site.
   const suppressed = (name: string, pos: number): boolean =>
-    isCore(name) && !isShadowedAt(name, pos) && referAt(referSegs, name, pos) === ""
+    coreIsAt(name, pos) && !isShadowedAt(name, pos) && referAt(referSegs, name, pos) === ""
 
   walk(root, (node, owner) => {
     // CLJ-D45: the shorthand's first child is the CALLEE — unless it is `%`/`%1`,
@@ -2546,10 +2558,59 @@ export function deriveClojureCallsTruth(
     if (shadowed) { push(src, form); return }
     const ref = referAt(referSegs, form, pos)
     if (ref) { push(src, ref.includes("/") ? ref : `${ref}/${form}`); return }
-    if (isCore(form)) return
+    if (coreIsAt(form, pos)) return
     push(src, form)
   })
   return edges
+}
+
+/**
+ * CLJ-D89 parity: `(:refer-clojure :exclude …)` takes names OUT of the core surface, `:only`
+ * restricts the surface to a list, and `:rename {old new}` makes the NEW spelling a core var.
+ *
+ * The analyzer reads the clause at its ns form and scopes it POSITIONALLY (a file with two `ns`
+ * forms has two exclusion sets). A truth that kept suppressing excluded names would call every call
+ * to an excluded name a MISSING row — the parity instrument would then report the analyzer's fixed
+ * behaviour as a defect, which is how a truth becomes the bug.
+ */
+type CoreExclusionSeg = { start: number; excluded: Set<string>; only: Set<string> | null; renamed: Set<string> }
+function coreExclusionTimeline(root: Node): CoreExclusionSeg[] {
+  const segs: CoreExclusionSeg[] = []
+  walk(root, (n) => {
+    if (n.type !== "list_lit") return
+    const h = executionHead(n)
+    const hn = h && h.type === "sym_lit" ? symName(h) : ""
+    if (hn !== "ns" && hn !== "in-ns") return
+    let seg: CoreExclusionSeg | null = null
+    for (let ci = 1; ci < n.namedChildCount; ci++) {
+      const clause = n.namedChild(ci)
+      if (!clause || clause.type !== "list_lit") continue
+      const ck = executionHead(clause)
+      if (!ck || ck.type !== "kwd_lit") continue
+      if ((ck.childForFieldName("name")?.text ?? "") !== "refer-clojure") continue
+      seg = seg ?? { start: n.startIndex, excluded: new Set(), only: null, renamed: new Set() }
+      for (let k = 1; k < clause.namedChildCount; k++) {
+        const c = clause.namedChild(k)
+        if (!c || c.type !== "kwd_lit") continue
+        const opt = c.childForFieldName("name")?.text ?? ""
+        const v = clause.namedChild(k + 1)
+        if (!v) continue
+        if (opt === "exclude" && (v.type === "vec_lit" || v.type === "list_lit")) {
+          for (let j = 0; j < v.namedChildCount; j++) { const x = v.namedChild(j); if (x && x.type === "sym_lit") seg.excluded.add(symName(x)) }
+        } else if (opt === "only" && (v.type === "vec_lit" || v.type === "list_lit")) {
+          seg.only = new Set<string>()
+          for (let j = 0; j < v.namedChildCount; j++) { const x = v.namedChild(j); if (x && x.type === "sym_lit") seg.only!.add(symName(x)) }
+        } else if (opt === "rename" && v.type === "map_lit") {
+          for (let j = 0; j + 1 < v.namedChildCount; j += 2) {
+            const nw = v.namedChild(j + 1)
+            if (nw && nw.type === "sym_lit") seg.renamed.add(symName(nw))
+          }
+        }
+      }
+    }
+    if (seg !== null) segs.push(seg)
+  })
+  return segs.sort((a, b) => a.start - b.start)
 }
 
 // ── M60 LABEL-COVERAGE CLOSURE (2026-10-20, D4) ────────────────────────────────────────────────

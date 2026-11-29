@@ -219,6 +219,42 @@ const METHOD_IMPL_PARENT_FORMS = (function(){ const r: Record<string, boolean> =
  * family, the wrapper types, the thread/runtime machinery). It is a CLOSED set for the same reason
  * `LANGUAGE_NAMESPACE_ROOTS` is: a corpus-derived list would be a laundered constant.
  */
+/**
+ * CLJ-D90 (2026-11-29): THE cljs CORE PROTOCOLS ARE A LANGUAGE NAMESPACE, NOT A PROJECT ONE.
+ *
+ * In ClojureScript, `cljs.core` is referred into every namespace implicitly, so `(deftype T [] IPending
+ * …)` writes the protocol BARE and means `cljs.core/IPending`. The analyzer kept the written spelling,
+ * and the row then bound to whatever same-named declaration the project held — MEASURED as 45
+ * `implements` rows whose target is a bare name this file neither imports nor declares
+ * (`IPending`, `IPrintWithWriter`, `ISeqable`, …). Naming the identity is not a guess: the list below
+ * is cljs.core's own protocol surface, and a target under the `cljs` root is what the language claim
+ * already verifies.
+ */
+/**
+ * CLJ-D91 (2026-11-29): CLOJURE'S OWN DEFAULT IMPORTS, not just `java.lang`.
+ *
+ * `clojure.lang.RT` imports `java.lang.*` — which CLJ-D70 already carried as a closed list — and ALSO
+ * `java.math.BigInteger` and `java.math.BigDecimal`, which is why `(BigInteger. 1)` compiles in a file
+ * with no `:import` at all. MEASURED on the population: 3 files use a bare `(BigInteger. …)` and NONE
+ * of them imports `java.math` — including clojure's own `core.clj`, whose `bigint` is written
+ * `(BigInteger. x)`. The analyzer published the written leaf, so those constructors named nothing.
+ */
+const CLOJURE_DEFAULT_IMPORTS: Readonly<Record<string, string>> = {
+  BigInteger: "java.math.BigInteger",
+  BigDecimal: "java.math.BigDecimal",
+}
+
+const CLJS_CORE_PROTOCOLS: Readonly<Record<string, boolean>> = (function () {
+  const r: Record<string, boolean> = Object.create(null)
+  const arr = ["IPending", "IPrintWithWriter", "ISeqable", "IIndexed", "ICollection", "ICounted", "ILookup",
+    "IAssociative", "IMap", "IVector", "ISet", "IStack", "IList", "IFn", "IReduce", "IKVReduce", "IEquiv",
+    "IHash", "IMeta", "IWithMeta", "INamed", "IAtom", "IDeref", "IWatchable", "IWriter", "IReader", "IUUID",
+    "IEncodeClojure", "IMultiFn", "IVolatile", "ICached", "IDrop", "ISequential", "ISorted", "IReversible",
+    "INext", "ICloneable", "IRecord", "IChunkedSeq", "IChunkedNext"]
+  for (let i = 0; i < arr.length; i++) r[arr[i]] = true
+  return r
+})()
+
 const CLOJURE_JAVA_LANG: ReadonlySet<string> = new Set([
   "Object", "String", "CharSequence", "StringBuilder", "StringBuffer", "Number", "Integer", "Long",
   "Double", "Float", "Short", "Byte", "Character", "Boolean", "Void", "Math", "StrictMath",
@@ -530,6 +566,8 @@ export function splitOnNamespaceSeparators(s: string): string[] {
 
 export class RealClojureAnalyzer implements ASTEngine.LanguageAnalyzer {
   analyze(rootNode: Node, content: string, filePath: string): ASTEngine.ParseResult {
+    // CLJ-D90: the file's own dialect decides whether a bare cljs.core protocol is the language's.
+    const cljsDialectFile = /\.clj[sc]$/i.test(String(filePath ?? ""))
     // ── CLJ-EX3 (2026-10-20, Lead ruling): EDN IS DATA, NOT CODE ─────────────
     //
     // MEASURED BEFORE THE RULE: the production router sends `.edn` to this lane
@@ -646,6 +684,11 @@ export class RealClojureAnalyzer implements ASTEngine.LanguageAnalyzer {
       if (written.includes(".") || written.includes("/")) return resolveQualified(written)
       const imported = classAliases[written]
       if (imported) return imported
+      // CLJ-D90: in a cljs/cljc file, a bare cljs.core protocol IS `cljs.core/<Name>` — the
+      // language's own implicit refer, and a root the namespace claim can verify.
+      if (cljsDialectFile && CLJS_CORE_PROTOCOLS[written]) return `cljs.core/${written}`
+      const dflt = CLOJURE_DEFAULT_IMPORTS[written]
+      if (dflt) return dflt
       if (CLOJURE_JAVA_LANG.has(written)) return `java.lang.${written}`
       return written
     }
@@ -680,6 +723,37 @@ export class RealClojureAnalyzer implements ASTEngine.LanguageAnalyzer {
     // A libspec before any `ns` form (a bare `(require '[x :refer [y]])` at the
     // top of a file) opens a segment at 0.
     let referTable: Record<string, string> = openReferSegment(0)
+    /** CLJ-D92b: libspecs this file brings in with `:refer :all` — every public name is in scope. */
+    const referAllLibs = new Set<string>()
+    // ── CLJ-D89 (2026-11-29): `(:refer-clojure :exclude …)` TAKES NAMES OUT OF THE CORE SURFACE. ──
+    //
+    // The clause was consumed as DATA (its name list must not be read as a libspec — adversarial F2
+    // fixed exactly that) — but its meaning was then dropped: `isCoreCallSuppressed` answers "is this
+    // head a clojure.core var?" from the CORE LIST alone, so in a namespace that excludes a name and
+    // then uses it, the call was SILENCED. `(:refer-clojure :exclude [replace reverse] …)` is how
+    // `clojure.string` takes `replace` for itself; after the exclusion, `(replace s m r)` is a call to
+    // clojure.string's own var, and publishing nothing loses the edge — the OPPOSITE defect to a
+    // fabricated one, and invisible in every count that only looks for extra rows.
+    //
+    // MEASURED on the 646-file population: 93 `:refer-clojure :exclude` sites, 1 `:only` site and 1
+    // `:rename` site. The table is POSITIONAL for the same reason the refer table is: a file with two
+    // `ns` forms has two exclusion sets, and a call in the first namespace must not be read against
+    // the second namespace's list.
+    const coreExcludeSegments: Array<{ start: number; excluded: Set<string>; only: Set<string> | null; renamed: Set<string> }> = []
+    const openCoreExclusionSegment = (start: number): { excluded: Set<string>; only: Set<string> | null; renamed: Set<string> } => {
+      let seg = coreExcludeSegments[coreExcludeSegments.length - 1]
+      if (!seg || seg.start !== start) {
+        seg = { start, excluded: new Set<string>(), only: null, renamed: new Set<string>() }
+        coreExcludeSegments.push(seg)
+      }
+      return seg
+    }
+    /** The exclusion in force at this byte: the LAST segment that starts at or before it. */
+    const coreExclusionAt = (pos: number): { excluded: Set<string>; only: Set<string> | null; renamed: Set<string> } | null => {
+      let best: { start: number; excluded: Set<string>; only: Set<string> | null; renamed: Set<string> } | null = null
+      for (const seg of coreExcludeSegments) if (seg.start <= pos && (best === null || seg.start >= best.start)) best = seg
+      return best
+    }
     const referAt = (name: string, pos: number): string => {
       for (const seg of referSegments) if (pos >= seg.start && pos < seg.end) return seg.names[name] || ""
       return ""
@@ -953,6 +1027,30 @@ export class RealClojureAnalyzer implements ASTEngine.LanguageAnalyzer {
       const rest = name.slice(slash + 1)
       const resolved = namespaceAliases[alias]
       return resolved ? `${resolved}/${rest}` : name
+    }
+
+    /**
+     * CLJ-D92: THE IDENTITY OF A PROTOCOL/INTERFACE NAMED BY A HERITAGE SITE.
+     *
+     * Three spellings reach these sites and each means something different:
+     *   `p/Proto`            an ALIAS — resolved through the alias table;
+     *   `some.ns.Proto`      a fully-qualified identity — kept;
+     *   `Proto` with no dot  REFERRED (`:refer`/`:only`/`:rename`) or a default import — the refer
+     *                        table answers, and a name it knows is `<lib>/<Proto>`. A name it does
+     *                        not know falls through to the class table (`java.lang`, `java.math`,
+     *                        `cljs.core`), which is CLJ-D70/D90/D91.
+     *
+     * Measured before this helper: 45 `implements` rows in clj-kondo's inlined rewrite-clj tree bound
+     * `NodeCoerceable` (referred from another namespace) to whatever the project held by that name.
+     */
+    const protocolIdentityOf = (node: Node | null, written: string): string => {
+      if (!written) return written
+      if (written.includes("/") || written.includes(".")) return classIdentityOf(written)
+      if (node && node.type === "sym_lit") {
+        const lib = referAt(written, node.startIndex)
+        if (lib) return `${lib}/${written}`
+      }
+      return classIdentityOf(written)
     }
 
     // ── CLJ-D28: the ONE qualified-callee resolver ──────────────────────────
@@ -1251,9 +1349,38 @@ export class RealClojureAnalyzer implements ASTEngine.LanguageAnalyzer {
             let subAlias = ""
             for (let q = 1; q < part.namedChildCount; q++) {
               const pp = part.namedChild(q)
-              if (pp && pp.type === "kwd_lit" && (pp.childForFieldName("name")?.text || "") === "as") {
+              if (!pp || pp.type !== "kwd_lit") continue
+              const kw = pp.childForFieldName("name")?.text || ""
+              if (kw === "as") {
                 const av = part.namedChild(q + 1)
                 if (av) subAlias = symName(av)
+              }
+              // ── CLJ-D92b (2026-11-29): A PREFIX LIST'S SUB-SPEC REFERS NAMES TOO. ─────────────
+              //
+              // `[clj-kondo.impl.rewrite-clj.node [protocols :as node :refer [NodeCoerceable
+              // coerce]]]` refers `NodeCoerceable` from `...node.protocols`. The prefix branch read
+              // `:as` and dropped every other option, so the refer table never learned those names
+              // and every later use of them went unqualified — MEASURED as the 45 `implements` rows
+              // of `rewrite-clj/node/coerce.clj`, which is written entirely in this form.
+              if (kw === "refer" || kw === "only" || kw === "use") {
+                const v = part.namedChild(q + 1)
+                if (v && v.type === "kwd_lit" && (v.childForFieldName("name")?.text || "") === "all") {
+                  referAllLibs.add(full)
+                } else if (v && (v.type === "vec_lit" || v.type === "list_lit")) {
+                  for (let j = 0; j < v.namedChildCount; j++) {
+                    const rn = symName(v.namedChild(j))
+                    if (rn) referTable[rn] = full
+                  }
+                }
+              }
+              if (kw === "rename") {
+                const v = part.namedChild(q + 1)
+                if (v && v.type === "map_lit") {
+                  for (let j = 0; j + 1 < v.namedChildCount; j += 2) {
+                    const nw = symName(v.namedChild(j + 1))
+                    if (nw) referTable[nw] = full
+                  }
+                }
               }
             }
             if (subAlias) namespaceAliases[subAlias] = full
@@ -1724,7 +1851,17 @@ export class RealClojureAnalyzer implements ASTEngine.LanguageAnalyzer {
     // alone are silenced by a name collision, and every `:refer` of a
     // core-shaped name would vanish.
     const isCoreCallSuppressed = (name: string, pos: number): boolean => {
-      if (!name || !CLOJURE_CORE_BUILTINS[name]) return false
+      if (!name) return false
+      const excl = coreExclusionAt(pos)
+      if (excl !== null) {
+        // a RENAMED core var is still clojure.core's — the local spelling is a core call
+        if (excl.renamed.has(name)) return true
+        // `:only [a b]` restricts the core surface to those names
+        if (excl.only !== null && !excl.only.has(name)) return false
+        // an EXCLUDED name is not clojure.core's in this namespace
+        if (excl.excluded.has(name)) return false
+      }
+      if (!CLOJURE_CORE_BUILTINS[name]) return false
       if (referAt(name, pos)) return false
       return !isShadowedAt(name, pos)
     }
@@ -2190,6 +2327,39 @@ export class RealClojureAnalyzer implements ASTEngine.LanguageAnalyzer {
               }
             }
           }
+          // CLJ-D89: the `:refer-clojure` clause's OPTIONS are the namespace's statement about the
+          // core surface — the one place the language lets a file change it.
+          for (const clause of clauses) {
+            const rcType = clauseNameOf(clause)
+            if (rcType !== "refer-clojure") continue
+            const seg = openCoreExclusionSegment(node.startIndex)
+            for (let k = 1; k < clause.namedChildCount; k++) {
+              const c = clause.namedChild(k)
+              if (!c || c.type !== "kwd_lit") continue
+              const opt = c.childForFieldName("name")?.text ?? ""
+              const value = clause.namedChild(k + 1)
+              if (!value) continue
+              if (opt === "exclude" && (value.type === "vec_lit" || value.type === "list_lit")) {
+                for (let j = 0; j < value.namedChildCount; j++) {
+                  const nm = symName(value.namedChild(j))
+                  if (nm) seg.excluded.add(nm)
+                }
+              } else if (opt === "only" && (value.type === "vec_lit" || value.type === "list_lit")) {
+                seg.only = new Set<string>()
+                for (let j = 0; j < value.namedChildCount; j++) {
+                  const nm = symName(value.namedChild(j))
+                  if (nm) seg.only.add(nm)
+                }
+              } else if (opt === "rename" && value.type === "map_lit") {
+                // `:rename {map core-map}` — the NEW spelling is a core var under a local name, so a
+                // call to it is a core call (suppressed) and must not be published as a bare call.
+                for (let j = 0; j + 1 < value.namedChildCount; j += 2) {
+                  const nw = symName(value.namedChild(j + 1))
+                  if (nw) seg.renamed.add(nw)
+                }
+              }
+            }
+          }
           for (const clause of clauses) {
             const clauseType = clauseNameOf(clause)
             if (clauseType !== "require" && clauseType !== "use" && clauseType !== "import" && clauseType !== "require-macros") continue
@@ -2447,7 +2617,13 @@ export class RealClojureAnalyzer implements ASTEngine.LanguageAnalyzer {
             if (!protoNode || protoNode.type !== "sym_lit") continue
             const protoName = resolveQualified(symName(protoNode))
             if (protoName) {
-              pushRel(name, classIdentityOf(protoName), ASTEngine.RelationshipType.Implements, 0.85, { clojureSpecific: true, isRecord: defHeadOf(formName) === "defrecord" }, protoNode.startPosition.row + 1)
+              // ── CLJ-D92 (2026-11-29): A REFERRED PROTOCOL IS THAT NAMESPACE'S TYPE. ──────────────
+              // `(:require [… [protocols :as node :refer [NodeCoerceable coerce]]])` brings the
+              // protocol into scope by name, so `(extend-protocol NodeCoerceable Object …)` names
+              // `clj-kondo.impl.rewrite-clj.node.protocols/NodeCoerceable`. The written BARE name was
+              // kept, and the row then bound to whatever same-named thing the project held —
+              // MEASURED as 45 `implements` rows in one corpus tree (all of `rewrite-clj/node/coerce.clj`).
+              pushRel(name, protocolIdentityOf(protoNode, protoName), ASTEngine.RelationshipType.Implements, 0.85, { clojureSpecific: true, isRecord: defHeadOf(formName) === "defrecord" }, protoNode.startPosition.row + 1)
             }
           }
         }
@@ -2465,12 +2641,13 @@ export class RealClojureAnalyzer implements ASTEngine.LanguageAnalyzer {
               const c = node.namedChild(i)
               if (c && c.type === "sym_lit") {
                 const proto = resolveQualified(symName(c))
-                if (proto) pushRel(ctxName, classIdentityOf(proto), ASTEngine.RelationshipType.Implements, 0.85, { clojureSpecific: true, isReify: true, ...topMeta }, c.startPosition.row + 1)
+                if (proto) pushRel(ctxName, protocolIdentityOf(c, proto), ASTEngine.RelationshipType.Implements, 0.85, { clojureSpecific: true, isReify: true, ...topMeta }, c.startPosition.row + 1)
               }
             }
             patterns["Protocol-based Polymorphism"] = true
           } else if (formName === "extend-protocol") {
-            const proto = resolveQualified(symName(node.namedChild(1)))
+            const protoNode = node.namedChild(1)
+            const proto = resolveQualified(symName(protoNode))
             for (let i = 2; i < node.namedChildCount; i++) {
               const c = node.namedChild(i)
               // CLJ-D59: read the child as a TYPE, so `nil` — the one type this
@@ -2479,7 +2656,7 @@ export class RealClojureAnalyzer implements ASTEngine.LanguageAnalyzer {
               // so was absent from every file that wrote it.
               const type = typeNameOf(c)
               if (type && proto) {
-                pushRel(type, classIdentityOf(proto), ASTEngine.RelationshipType.Implements, 0.85, { clojureSpecific: true, isExtendProtocol: true }, c!.startPosition.row + 1)
+                pushRel(type, protocolIdentityOf(protoNode, proto), ASTEngine.RelationshipType.Implements, 0.85, { clojureSpecific: true, isExtendProtocol: true }, c!.startPosition.row + 1)
               }
             }
             patterns["Protocol-based Polymorphism"] = true
@@ -2489,7 +2666,7 @@ export class RealClojureAnalyzer implements ASTEngine.LanguageAnalyzer {
               const c = node.namedChild(i)
               if (c && c.type === "sym_lit") {
                 const proto = resolveQualified(symName(c))
-                if (proto && typeName) pushRel(typeName, classIdentityOf(proto), ASTEngine.RelationshipType.Implements, 0.85, { clojureSpecific: true, isExtendType: true }, c.startPosition.row + 1)
+                if (proto && typeName) pushRel(typeName, protocolIdentityOf(c, proto), ASTEngine.RelationshipType.Implements, 0.85, { clojureSpecific: true, isExtendType: true }, c.startPosition.row + 1)
               }
             }
             patterns["Protocol-based Polymorphism"] = true
@@ -2502,7 +2679,7 @@ export class RealClojureAnalyzer implements ASTEngine.LanguageAnalyzer {
                 const c = ifaces.namedChild(i)
                 if (c && c.type === "sym_lit") {
                   const iface = resolveQualified(symName(c))
-                  if (iface) pushRel(ctxName, classIdentityOf(iface), i === 0 ? ASTEngine.RelationshipType.Extends : ASTEngine.RelationshipType.Implements, 0.8, { clojureSpecific: true, isProxy: true, ...topMeta }, c.startPosition.row + 1)
+                  if (iface) pushRel(ctxName, protocolIdentityOf(c, iface), i === 0 ? ASTEngine.RelationshipType.Extends : ASTEngine.RelationshipType.Implements, 0.8, { clojureSpecific: true, isProxy: true, ...topMeta }, c.startPosition.row + 1)
                 }
               }
             }
@@ -2594,7 +2771,7 @@ export class RealClojureAnalyzer implements ASTEngine.LanguageAnalyzer {
               const c = implementsNode.namedChild(k2)
               if (!c || c.type !== "sym_lit") continue
               const iface = resolveQualified(symName(c))
-              if (iface) pushRel(ctxName, classIdentityOf(iface), ASTEngine.RelationshipType.Implements, 0.85, genMeta, c.startPosition.row + 1)
+              if (iface) pushRel(ctxName, protocolIdentityOf(c, iface), ASTEngine.RelationshipType.Implements, 0.85, genMeta, c.startPosition.row + 1)
             }
           }
           if (genName) patterns["AOT Compilation"] = true
@@ -2805,6 +2982,19 @@ export class RealClojureAnalyzer implements ASTEngine.LanguageAnalyzer {
             return specName.startsWith(":") ? specName.slice(1, slash) : specName.slice(0, slash)
           })()
           const specIsForeign = specQualifier.length > 0 && specQualifier !== currentNamespace
+          // ── CLJ-D88 (2026-11-29): A KEYWORD SPEC KEY IS A REGISTRATION, NOT A DECLARATION. ──────
+          //
+          // `(s/def ::email :string?)` REGISTERS a spec in the global registry under the keyword
+          // `:ns/email`. It defines no var: there is nothing to export, nothing to contain, and no
+          // symbol a consumer can name. The branch published it anyway — an Interface symbol named
+          // `:spec-syntax/a`, EXPORTED as `:spec-syntax/a` — because the foreign test asks whether the
+          // qualifier is another namespace, and a keyword's qualifier is THIS one. MEASURED on the
+          // population: 6 `(s/def ::x …)` sites publishing keyword-named declarations, and the
+          // row-level audit flagged the export as `exports.foreign-namespace` (the exported "name"
+          // was `:spec-syntax/a`, which is not a name).
+          //
+          // A SYMBOL key is a different thing — `(s/def my-spec :int?)` defines a VAR holding a spec —
+          // and it keeps its symbol and export.
           if (!specName || specIsForeign || child.type === "num_lit" || child.type === "str_lit" || child.type === "bool_lit" || child.type === "char_lit") {
             // fall through to the generic-call branch, which records the spec
             // expression's own call relationships and nothing else
@@ -3404,7 +3594,13 @@ export class RealClojureAnalyzer implements ASTEngine.LanguageAnalyzer {
     const qualifiedIdentityOf = (s: ASTEngine.UniversalSymbol): string => {
       const sc = typeof s.scope === "string" ? s.scope : ""
       const nm = typeof s.name === "string" ? s.name : ""
-      if (nm.length === 0 || nm.includes("/")) return nm
+      // `(defn / …)` defines the DIVISION var, whose name IS `/` — `qualifiedIdentityOf` read any
+      // name containing a slash as ALREADY QUALIFIED and returned it unchanged, so its export was
+      // published as `/` while the symbol's own identity is `<ns>//` (`CLJ-D28`'s `h2x//` rule).
+      // A name is pre-qualified only when something precedes its FIRST slash.
+      if (nm.length === 0) return nm
+      const slashAt = nm.indexOf("/")
+      if (slashAt > 0) return nm
       if (sc.length === 0 || sc === nm) return nm
       return `${sc}/${nm}`
     }
@@ -3797,6 +3993,14 @@ export class RealClojureAnalyzer implements ASTEngine.LanguageAnalyzer {
       // invariant fires — the fixture caught exactly that.
       if (s.metadata?.isForwardDeclaration) continue
       if (s.metadata?.isSpec && definedNames.has(s.name)) continue
+      // ── CLJ-D88 (2026-11-29): A KEYWORD SPEC KEY IS AN ENTITY, NOT AN EXPORTED NAME. ──────────
+      //
+      // CLJ-D26 is right that `(s/def ::email …)` names a real thing and that its identity is the
+      // reader-resolved `:ns/email` — the symbol and its `contains` row stay. But `exports` is the
+      // namespace's NAME surface, and a registry key is not a name an importer writes: the row-level
+      // audit reported these as `exports.foreign-namespace` because a keyword is not
+      // `<namespace>/<name>`, and the fleet's export-side claims cannot verify a registry key.
+      if (s.metadata?.isSpec && String(s.name).startsWith(":")) continue
       if (isNSLevel && s.visibility === "public" && exportedKinds.has(s.kind)) {
         // ── CLJ-D69 (2026-11-29): A NAME EXPORTED BY TWO NAMESPACES IS TWO EXPORTS. ──────────────
         //
