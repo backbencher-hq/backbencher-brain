@@ -81,6 +81,24 @@ reasons are the guards doing their job rather than failures:
 |---|---|---|
 | `turn ended with reason "error"` | 3 | provider dropped mid-session → `infra_error`, **not a measurement of the arm** |
 | `network/install: "github.com"` | 1 | the agent tried to fetch upstream instead of reading the workspace → **benchmark-contaminated**, discarded |
+| `budget: wall clock exceeded` | 1 | the run used its full 3,900s and had not answered → discarded, **not** scored as a wrong answer |
+
+### The budget exclusion is a measurement caveat, not just a discard
+
+The excluded run (`6925cc3` arm A) consumed **3,900.1s** and **10.5M input tokens** against a 700K
+token budget — 15× over — before hitting the wall-clock limit. For scale, across the valid cells of
+this wave:
+
+```
+n=8   median 342s   max 1,901s   budget 3,900s
+```
+
+So the budget is not obviously too tight (the median cell finishes in under six minutes), but the
+**tail is long**: one control run genuinely ran 3,900s without answering. That run is excluded
+rather than counted as f1=0, because "did not finish in an hour" and "answered wrongly" are
+different facts and scoring the first as the second would bias the comparison against whichever arm
+happens to run long. The cost is that the exclusion is not random — a slow, thrashing run is
+plausibly a *worse* run — so this is stated rather than hidden.
 
 The contamination catch is worth naming. The task prompt forbids network access because the answer
 must come from reading the repository, not from looking up the upstream commit; a run that fetches
