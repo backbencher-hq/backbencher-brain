@@ -448,6 +448,35 @@ elif [ "$GOLDEN_OK" -eq 0 ]; then
 fi
 
 # ─────────────────────────────────────────────────────────────────────────────
+head "10ac. grind.sh — --reps must scale the completion target, not just the wave"
+
+# MEASURED BUG. grind.sh passed no --reps to run-wave and computed its completion target as
+# tasks x arms. run-wave supports --reps N (N independent runs per task per arm), which is the only
+# way to get a paired comparison to n>=10 per arm when the corpus has 2-6 tasks. Using a bare
+# run-wave instead of the grind lost the PROVIDER PREFLIGHT: it launched into an outage and burned
+# 9 attempts for 0 valid cells, where the grind waits the outage out.
+#
+# Two asserts: the flag is parsed, and the target multiplies by it. A target that ignores --reps
+# declares a wave complete at tasks x arms, which is 4 cells where 24 were wanted -- the failure
+# mode where the harness reports success while having measured a sixth of the work.
+
+GRIND_SRC="$ROOT/script/bench/grind.sh"
+grind_parses=$(grep -c -- '--reps)' "$GRIND_SRC" 2>/dev/null || echo 0)
+grind_scales=$(grep -c 'TARGET=$((NTASKS \* NARMS \* REPS))' "$GRIND_SRC" 2>/dev/null || echo 0)
+grind_passes=$(grep -c 'run-wave.ts.*--reps' "$GRIND_SRC" 2>/dev/null || echo 0)
+
+if [ "$grind_parses" -eq 0 ]; then
+  bad "grind.sh does not parse --reps — every rep would run with the default 1"
+elif [ "$grind_scales" -eq 0 ]; then
+  bad "grind.sh has a target (currently $grind_scales) that ignores --reps — it would call the wave complete at tasks x arms"
+elif [ "$grind_passes" -eq 0 ]; then
+  bad "grind.sh does not forward --reps to run-wave — the flag would be parsed and then dropped"
+else
+  ok "grind.sh parses --reps, scales its completion target by it, and forwards it to run-wave"
+fi
+
+# ─────────────────────────────────────────────────────────────────────────────
+
 head "10ab. why.ts — the tool prefix, and a verdict that cannot contradict its own numbers"
 
 # TWO MEASURED BUGS IN THE MECHANISM ANALYSIS, both of which produced a confident false verdict:

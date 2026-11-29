@@ -10,12 +10,17 @@
 # else -- it never edits, never grades, never invents a result.
 #
 # USAGE
-#   grind.sh --tasks <dir> --arms A,C --wave NAME [--passes 40] [--sleep 90]
+#   grind.sh --tasks <dir> --arms A,C --wave NAME [--reps 1] [--passes 40] [--sleep 90]
+#
+# --reps N asks run-wave for N independent runs of every (task, arm) cell. It is here because a
+# paired comparison needs n>=10 PER ARM, and one run per cell gives n = number of tasks, which is
+# 2-6. Without this the grind's completion target (tasks x arms) is also wrong by a factor of N:
+# it would declare the wave complete after 4 cells when 24 were wanted.
 
 set -uo pipefail
 cd "$(dirname "$0")/../.." || exit 1
 
-TASKS=""; ARMS="A,C"; WAVE=""; PASSES=40; SLEEP=90
+TASKS=""; ARMS="A,C"; WAVE=""; PASSES=40; SLEEP=90; REPS=1
 while [ $# -gt 0 ]; do
   case "$1" in
     --tasks) TASKS="$2"; shift 2 ;;
@@ -23,6 +28,7 @@ while [ $# -gt 0 ]; do
     --wave) WAVE="$2"; shift 2 ;;
     --passes) PASSES="$2"; shift 2 ;;
     --sleep) SLEEP="$2"; shift 2 ;;
+    --reps) REPS="$2"; shift 2 ;;
     *) echo "grind: unknown arg $1"; exit 2 ;;
   esac
 done
@@ -35,8 +41,12 @@ mkdir -p "benchmarks/.work/$WAVE"
 # eyeballed. One task file per cell per arm.
 NTASKS=$(ls "$TASKS"/*.json 2>/dev/null | wc -l)
 NARMS=$(echo "$ARMS" | tr ',' '\n' | wc -l)
-TARGET=$((NTASKS * NARMS))
-echo "[$(date '+%H:%M')] grind: $NTASKS task(s) x $NARMS arm(s) = $TARGET target cell(s) for $WAVE" | tee -a "$LOG"
+TARGET=$((NTASKS * NARMS * REPS))
+if [ "$REPS" -gt 1 ]; then
+  echo "[$(date '+%H:%M')] grind: $NTASKS task(s) x $NARMS arm(s) x $REPS rep(s) = $TARGET target cell(s) for $WAVE" | tee -a "$LOG"
+else
+  echo "[$(date '+%H:%M')] grind: $NTASKS task(s) x $NARMS arm(s) = $TARGET target cell(s) for $WAVE" | tee -a "$LOG"
+fi
 
 for pass in $(seq 1 "$PASSES"); do
   # Count valid cells. This is the ONLY criterion for stopping: an infra_error is not progress.
@@ -66,7 +76,7 @@ PY
     continue
   fi
 
-  npx tsx script/bench/run-wave.ts --tasks "$TASKS" --arms "$ARMS" --wave "$WAVE" --jobs 1 2>&1 \
+  npx tsx script/bench/run-wave.ts --tasks "$TASKS" --arms "$ARMS" --wave "$WAVE" --reps "$REPS" --jobs 1 2>&1 \
     | grep -vE 'npm notice' | tail -3 | tee -a "$LOG"
   sleep 10
 done
