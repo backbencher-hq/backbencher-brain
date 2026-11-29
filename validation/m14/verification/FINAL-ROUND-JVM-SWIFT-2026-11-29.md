@@ -1071,3 +1071,76 @@ pass here with a wrong analyzer and fail here with a right one."* Clause 1 still
 and that is the honest end state of this round — the residuals are now **named, counted and
 correctly-attributed** rather than aggregate numbers, which is the difference between a floor and a
 mystery.
+
+---
+
+## 20. GROOVY CLOSED — and the receiver channel is a NEGATIVE the round paid for and got right
+
+Sign-off **PASS** (11/11 · 0 dead cites · 0 dup · digest ok), fixtures **84/84**, mutants **78/78**, writer
+self-test **5/5**. Lane clean, nothing uncommitted.
+
+### 20.1 The receiver channel does not exist on this corpus, and the proof case settled it in one file
+
+```
+RestfulResourceMappingSpec.groovy — 804 calls edges
+  claimable (receiver type written in-file) :   1
+  not claimable                            : 803
+  top targets: matchAll(486) link(99) find(42) getUrlMappingsHolder(25) size(25)
+```
+The 486 `matchAll` rows are unreachable and three lines of source say why:
+```groovy
+def urlMappingsHolder = getUrlMappingsHolder { ... }   // bound to a CALL, not `new Foo()`
+urlMappingsHolder.matchAll('/api/work', 'GET')         // the receiver has no WRITTEN type
+```
+I verified this directly. And the owner strengthened it: `getUrlMappingsHolder` is declared in **several
+competing modules** with the same signature (`BaseDomainClassRendererSpec:155`,
+`HalJsonRendererSpec:932`, `VndErrorRenderingSpec:143`, `AnsiConsoleUrlMappingsRendererSpec:126`), so even
+a return-type instrument faces an **ambiguity-resolution problem on top of the reachability one**.
+
+Slice confirms it: of 3,228 bare `calls`, **2,028 (62.9%) are not even single-segment receivers** (chains,
+literals, free calls), **898 (27.8%)** have a receiver with no written type, **300 (9.3%)** are reachable.
+
+⇒ **THE 65.9% "corpus-declared" FIGURE WAS NEVER A RECEIVER-TYPING DEFICIT.** It is a dynamic-DSL surface
+where Groovy deliberately writes no receiver type: `def x = factory { ... }`, builder DSLs, `Mock(...)`,
+Spock/Gradle closures. **The real wall is that most receivers are not single-segment at all.** That
+sentence exists to stop a future round building the same cheap instrument.
+
+### 20.2 The 300 reachable rows were REFUSED, deliberately
+
+9.3% reachable, where a wrong attribution produces a **false binding** rather than an honest unresolved
+row. That is the same trade refused everywhere else this round (§13's `scala` root, every claim's
+`extFAIL 0` requirement, the `*-claim-list-blind` mutants). **Three claims at `extFAIL 0` beat one that
+lies about receivers.**
+
+The index is in the tree and INERT, so a later round starts from a working base rather than from zero.
+`calls` is a **named permanent residual** with its remedy precisely identified — *cross-module
+method-return inference* — and named **out of scope with its own budget**.
+
+### 20.3 A new practice, proven rather than asserted: "inert" means no NUMBER changed
+
+The index changed the analyzer hash, so the digest went STALE — correct behaviour. The lane did not
+refresh it on the strength of a comment; it **re-measured the slice and compared every row**:
+
+```
+calls 7462/1083/5593 · references 3310/71/3160/71 · uses 1031/175/739
+instantiates 808/151/604 · decorates 608/1/120/486 · TOTAL 18936/3952/10647/3367
+ALL UNCHANGED — byte-identical
+```
+That is the difference between a verified revert and a plausible one, and it is the second lane (with
+swift's receiver-typing A/B) to prove a negative the hard way rather than asserting it.
+
+### 20.4 Groovy's final account
+
+| | change | proof |
+| --- | --- | --- |
+| `decorates` | residual 17,145 → **3,184** (−13,961) | extOK 0 → 13,904, extFAIL 0, 3 mutants |
+| `overrides` | 100% published **as a self-pick, not health** | 123/123 self-bound, 0 ancestor, by mechanism |
+| `references` | unresolved 91,012 → **88,506** (−2,506) | edges AND resolved both invariant, extFAIL 0, 2 mutants |
+| D1 channels | both closed | writer self-test 5/5, merge refusal exit 7 |
+
+Plus the census that **refused a fake win** ("would have looked like a 1,903-row win and cost 3,682 hidden
+rows"), the **grep-is-not-a-declaration** near-miss, and the priced `calls` handoff. Four claims, every
+one carrying a fixture pinning both directions and a mutant proving the list cannot swallow a declared
+name.
+
+**A lane that stops when its own measurement says stop is the most useful thing in a campaign like this.**
