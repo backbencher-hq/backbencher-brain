@@ -1,0 +1,12 @@
+  [cold-pool] elixir:elixir: 60/60 fresh (rot 1, corpus 567)
+[elixir] elixir: files=60 tree-truth=5479 file-level-label-target-covered=5475 (99.9%) MISSING=4 | analyzer-edges=3826 unexplained=0 (0%) heuristic=0 hash=66eecb81a171b2ef
+  [cold-pool] phoenix:elixir: 60/60 fresh (rot 1, corpus 205)
+[phoenix] elixir: files=60 tree-truth=2613 file-level-label-target-covered=2612 (100%) MISSING=1 | analyzer-edges=2146 unexplained=0 (0%) heuristic=0 hash=734a2188d33c3f44
+  [elixir] 4 MISSING / undefined truth — samples:
+    calls Registry -> keys   (lib/elixir/lib/registry.ex)
+    calls TypeHelper -> strip_ansi   (lib/elixir/test/elixir/module/types/type_helper.exs)
+    calls Kernel.RaiseTest -> foo   (lib/elixir/test/elixir/kernel/raise_test.exs)
+    calls System -> endianness   (lib/elixir/lib/system.ex)
+  [phoenix:elixir] 1 MISSING / undefined truth — samples:
+    calls Mix.Phoenix.Schema -> valid_types   (lib/mix/phoenix/schema.ex)
+probe run (--lang elixir): measured 2 lane(s) — M14.0.F5 NOT written. The artifact belongs to the canonical 60-file, 50-language sweep; a scoped run is for inspecting lanes, and writing it here would replace that claim with a smaller one.

@@ -1,0 +1,236 @@
+[INFO] [21:28:22] [ast-engine] tree-sitter core initialized {"wasmFile":"/tmp/bb-ts-core.wasm"}
+[INFO] [21:28:22] [ast-engine] language grammar allocated {"language":"elixir"}
+[INFO] [21:28:22] [ast-engine] language parser loaded {"language":"elixir","wasmPath":"/tmp/bb-wasm_tree-sitter-elixir_tree-sitter-elixir.wasm_993848_9guouj54k"}
+[INFO] [21:29:16] [ast-engine] language parser loaded {"language":"elixir","wasmPath":"/tmp/bb-wasm_tree-sitter-elixir_tree-sitter-elixir.wasm_993848_9hjhaucsc"}
+[INFO] [21:29:31] [ast-engine] language parser loaded {"language":"elixir","wasmPath":"/tmp/bb-wasm_tree-sitter-elixir_tree-sitter-elixir.wasm_993848_9hqi47d1b"}
+  qualified-name join: 0 row(s) resolved by the qualified-name join (the name model alone would not have resolved them) — slash branch: 0 of 5 row(s) asked · namespace branch: 0 of 92873 row(s) asked
+  case fold (project key space): 0 row(s) moved from unresolved to a declaration whose spelling differs only in case (this language is not opt-in: the fold is inert)
+  module-qualified resolution: 0 row(s) retargeted from '<Module>.<name>' to the leaf, because the claimed module's file is the ONE file in the repo declaring that name
+  module channel: 0 row(s) resolved through it — the claimed module's file declares the name once, so the qualified spelling names that declaration even where the bare name is NOT unique project-wide
+  module channel refusals: 0 row(s) where the module's file declares the name NOWHERE (a re-export, an unpublished record selector, or a class-instance name) and 0 where it declares it more than once
+  implements class-like resolution: 6 row(s) resolved by the class-like rule (the key's CLASS declarations under the bare, then the parenthesised, spelling; a member of the same name is not a rival for an `implements` row)
+incoming gate — elixir
+corpus root: /home/ishaq2321/bb_tests/repositories (OVERRIDDEN by BB_CORPUS_ROOT — a DIFFERENT population from the default <corpus-root>/bb_tests/repositories; a rate measured here is not comparable with a rate measured there)
+population: 1368 parsed of 1368 sampled (corpus has 1368 .ex,exs files across 5 repos; stride sample)
+population: admitted extensions = .ex, .exs (SOURCE: the CALLER'S ARGUMENT (an explicit set — deliberate, and the table's set is printed beside it)) (the ROUTER'S ONE TABLE says: .ex, .exs — SAME as this run) (2 spellings) — PLUS a bare BASENAME equal to any of them WHEN THE ROUTER'S OWN DETECTION GIVES IT TO THIS LANE (`Makefile` has no extension to match, and an extension-only rule measured 129 files where the production router admits 1368 for THIS lane in THIS run — but the router's verdict is a LANGUAGE, not a spelling: `dart-sdk/sdk/bin/dart` is a bash script and is NOT this lane's file).
+project index: NOT USED — this is the per-file population, which is NOT the one production parses (re-run with --index to measure that one)
+excluded from that population: 0 tracked-but-absent/unreadable + 0 over the 1 MB cap  — above the cap the engine extracts structurally, not as an analyzer
+parse failures: 0   degraded (regex fallback): 0
+endpoint keys indexed: name + 14815 qualifiedName alias(es). A lane that publishes a file-scoped qualified name and targets that path is measured, not missed.
+empty results: 44 file(s) hold CONTENT AND RETURNED NOTHING. **THIS COUNTER CANNOT TELL WHICH OF THREE THINGS THEY ARE**: content that cannot declare anything (comments, blank bodies — population COMPLETE), a genuine parse failure or timeout (a HOLE in it), or a file the analyzer declined. Do NOT report them as a hole without reading them.
+    ????? /home/ishaq2321/bb_tests/repositories/elixir/.formatter.exs
+    ????? /home/ishaq2321/bb_tests/repositories/elixir/lib/elixir/test/elixir/fixtures/code_sample.exs
+    ????? /home/ishaq2321/bb_tests/repositories/elixir/lib/elixir/test/elixir/fixtures/configs/bad_app.exs
+    ????? /home/ishaq2321/bb_tests/repositories/elixir/lib/elixir/test/elixir/fixtures/configs/good_kw.exs
+    ????? /home/ishaq2321/bb_tests/repositories/gql-absinthe/.dialyzer_ignore.exs
+ambiguous is counted by DECLARATION here. The kind-count is shown beside it because the fleet's earlier number used it, and the two differ by two orders of magnitude.
+resolution scope: PER PROJECT (the repository a file belongs to) — production's scope. `parallel-indexer.resolveRelationships` fills `target_symbol_id` only from a project-scoped qualified-name exact match, or from a bare name whose count in THAT project is exactly 1 (`_res_name.cnt = 1`, `WHERE s.project_id = ?`). A name that collides with a declaration in ANOTHER project is not ambiguous to production and is not counted as ambiguous here.
+
+TABLE 1 — PER PROJECT, the scope production resolves in (this is the verdict's):
+type          edges    resolved  collRes  amb(decl)  amb(kind)  unresolved  extOK   ext?    extFAIL  bindOK   bind?   bindFAIL  causeOK  causeFAIL
+----------------------------------------------------------------------------------------------------------------------------------------------------
+calls         60543    41932     0         9250       920        9361        0       0       0        0        0       0         0        0
+uses          4665     1253      0         2586       1658       826         0       0       0        0        0       0         0        0
+contains      14398    14398     7327      0          0          0           0       0       0        0        0       0         0        0
+imports       377      261       0         50         25         22          44      0       0        0        0       0         0        0
+references    2566     1879      0         419        392        268         0       0       0        0        0       0         0        0
+exports       7460     7055      0         405        133        0           0       0       0        0        0       0         0        0
+extends       0        0         0         0          0          0           0       0       0        0        0       0         0        0
+implements    285      257       0         0          0          28          0       0       0        0        0       0         0        0
+overrides     174      147       0         8          4          19          0       0       0        0        0       0         0        0
+instantiates  1834     129       0         1567       1566       138         0       0       0        0        0       0         0        0
+decorates     0        0         0         0          0          0           0       0       0        0        0       0         0        0
+renders       0        0         0         0          0          0           0       0       0        0        0       0         0        0
+mixes_in      1367     1204      0         27         27         136         0       0       0        0        0       0         0        0
+part_of       0        0         0         0          0          0           0       0       0        0        0       0         0        0
+---------------------------------------------------------------------------------------------
+TOTAL         93669    68515     7327      14312      4725       10798       44      0       0        0        0       0         0        0
+collRes = of `resolved`: the target had MORE THAN ONE declaration, so production's tie-break chose the row — the indexer measures 37,318 of 49,729 such picks as WRONG · extOK = external claim the PROJECT CONFIRMS · ext? = claim no check can reach (no identifier owner, and no project fact for it) · extFAIL = claim the project REFUTES, counted against the lane
+bindOK = a target SPELLED as a binding (`<callable>\u0000<binding>`), which no declaration can answer · bind? = a separator with nothing after it · bindFAIL = marked as a binding but spelled so it CAN name a declaration, counted against the lane
+causeOK = bucket 3: the target names nothing here and the edge DECLARED why (a base beyond the run's reach), so it is stated rather than claimed — NEVER folded into resolved · causeFAIL = a declared cause whose own reason does not check out, counted against the lane
+amb(kind) is a SUBSET of amb(decl), printed beside it for comparison: resolved + amb(decl) + unresolved + bindOK + bind? + bindFAIL + extOK + ext? + extFAIL + causeOK + causeFAIL = the edge count, exactly.
+separator tripwire: 0 published key(s) contain `\u0000` of 93669 edges measured (0 required: a declaration name carrying it would make a binding claim unfalsifiable)
+    of those 44 verified: 44 by owner lookup in the key space, 0 against the project's own pubspec files + file list
+EDGES A MARKER SET EXPLAINS — NOT-RESOLVED, PLUS BINDINGS (diagnostic, PER PROJECT scope, up to 5 marker sets per type ordered by amb+unresolved, then any binding-bearing set):
+type          metadata KEYS on the edge                           resolved  amb      unres    extClaim  binding  cause
+--------------------------------------------------------------------------------------------------------------------------
+callArity+elixirSpecific+reasonCode                 36056     7693     7276     0         0        0
+callArity+elixirSpecific+isPipe+reasonCode          2737      798      1245     0         0        0
+elixirSpecific+reasonCode                           2477      590      755      0         0        0
+callArity+elixirSpecific+isProcessSpawn+reasonCode  0         106      11       0         0        0
+callArity+elixirSpecific+isCapture+reasonCode       588       38       57       0         0        0
+  ⋯ OMITTED   2 further marker set(s) NOT printed above           74        25       17       0         0        0
+                ^ add these to the rows above or the type will not
+elixirSpecific+elixirUsesKind+memberAccess+reasonCode+receiver  1253      2586     826      0         0        0
+elixirSpecific+reasonCode+via                       261       50       22       44        0        0
+directive+reasonCode                                1879      419      268      0         0        0
+elixirSpecific+exportForm+exportKind                6831      390      0        0         0        0
+elixirSpecific+exportForm+exportKind+isCallbackDeclaration  224       15       0        0         0        0
+reasonCode                                          257       0        28       0         0        0
+elixirSpecific+overrideForm+reasonCode              129       8        19       0         0        0
+elixirSpecific+isStruct+reasonCode+reasonCodeSource  129       1567     138      0         0        0
+elixirSpecific+isMixin+reasonCode+via               1204      27       136      0         0        0
+--------------------------------------------------------------------------------------------------------------------------
+extClaim = a claim on this marker set the project VERIFIED or that no check can reach · binding = edges on this marker set SPELLED as a binding · cause = edges on this marker set whose analyzer DECLARED why it could not reach the base (bucket 3; never a resolution, and its own column so it cannot be mistaken for one). Grouped by KEY only: a value would split one marker into a signature per symbol it names.
+
+TABLE 2 — PER CORPUS (one pooled key space; NOT the verdict's scope, shown because every earlier dart number in this programme was measured this way):
+type          edges    resolved  amb(decl)  unresolved  extFAIL
+-----------------------------------------------------------------
+calls         60543    36700     19275      4568        0
+uses          4665     606       3394       665         0
+contains      14398    14398     0          0           0
+imports       377      300       50         15          0
+references    2566     2059      419        88          0
+exports       7460     2711      4749       0           0
+extends       0        0         0          0           0
+implements    285      264       6          15          0
+overrides     174      147       9          18          0
+instantiates  1834     23        1772       39          0
+decorates     0        0         0          0           0
+renders       0        0         0          0           0
+mixes_in      1367     1329      27         11          0
+part_of       0        0         0          0           0
+-----------------------------------------------------------------
+TOTAL         93669    58537     29701      5419        0
+
+BINDING INTENT — the EXACT test beside the count model's upper bound (resolvedAmongCollision):
+  intended = a declaration in the edge's OWN FILE ON the edge's own line answers to the target
+  (exact only where the edge line IS the target symbol's line: contains, exports.)
+  For every other type the edge line is the READ SITE, so a same-file row is sameFileUnproven —
+  not wrong and not right; arbitraryTwin is the file-crossing class in both cases.
+  type          edges    intended  sameFileUnproven arbitraryTwin            nothingAnywhere  noTarget
+  calls         60543    0         21802            34173                    4568             0
+  uses          4665     0         587              3413                     665              0
+  contains      14398    14398     0                0                        0                0
+  imports       377      0         28               322                      27               0
+  references    2566     0         72               2406                     88               0
+  exports       7460     7460      0                0                        0                0
+  implements    285      0         97               173                      15               0
+  overrides     174      0         25               131                      18               0
+  instantiates  1834     0         360              1435                     39               0
+  mixes_in      1367     0         12               1344                     11               0
+  TOTAL         93669    21858     22983            43397                    5431             0
+  INTENT CLOSURE: every row closes — intended+sameFileUnproven+arbitraryTwin+nothingAnywhere+noTarget == edges.
+  COLUMN NAMES SPELL THE MEANING, because a previous name cost a lane 45,967 edges of
+  false alarm: sameFileUnproven = the OWN FILE declares it (line inconclusive here);
+  arbitraryTwin = the OWN FILE DECLARES NOTHING and another file does — THIS is the
+  own-file-absent class; nothingAnywhere = NO FILE IN THE RUN declares it, which is NOT
+  the same question and is two orders of magnitude smaller on nim's calls row.
+  validated against the STORE by validation/m14/fixtures/hcl/tools/store-binding-truth.mts — its
+  own-file+own-line column is this class read off brain_relationship.target_symbol_id.
+CLAIM-CARRYING AMBIGUOUS EDGES — the amb(decl) column is NOT claim-aware. Its claim-carrying
+share, BY CLAIM KIND: 0 of this lane's 14312 ambiguous edge(s) carry a claim — 0 VERIFIED · 0 NOT verified · 0 REFUTED · 0 CONTRADICTED · 0 OWN-FILE-SILENT · 0 n/a.
+    (none of this lane's 14312 ambiguous edge(s) carries a claim — NONE OF 14312, not zero of
+     a zero. A MEASURED zero of the claim-carrying class, not an absent lane.)
+  A CLAIM IS NOT A RESOLUTION: the outcome is deliberately untouched, because an edge can be BOTH
+  ambiguous and file-shaped, and subtracting the claim would HIDE a real collision rather than
+  resolve it. Size the repairable work from the VERIFIED count, not the raw amb(decl) column.
+
+CLAIM-CARRYING RESOLVED EDGES — the tie-break's DISCARDED claims, recorded because they were
+DROPPED. A claim that arrived on a row the OWN FILE already answered is now RECORDED, and it
+moved no count: 0 of this lane's 68515 resolved edge(s) carry a claim the
+tie-break settled — 0 VERIFIED · 0 NOT verified · 0 REFUTED · 0 CONTRADICTED · 0 OWN-FILE-SILENT · 0 n/a.
+    (none of this lane's 68515 resolved edge(s) carries a claim the tie-break settled — a
+     MEASURED zero of the class, not an absent block.)
+  A CLAIM IS NOT A RESOLUTION, AND A DISCARDED CLAIM IS NOT A DEFECT: the tie-break IS production's
+  own rule (the own file's declaration is the answer), so the claim is refuted rather than applied.
+  It is counted here so that "how many claim-carrying edges did the name model settle" is READABLE.
+
+AMBIGUOUS / UNRESOLVED TARGETS (worklist; counts sampled per type — don't read a type's absence here as a zero, read TABLE 1):
+  calls
+    amb  System.argv                                2 declarations  [function]
+    amb  Enum.sort                                  2 declarations  [function]
+    amb  String.split                               2 declarations  [function]
+    amb  Path.rootname                              2 declarations  [function]
+    unres  Req.get!
+    unres  Req.post!
+    unres  :elixir_tokenizer.tokenize
+    unres  :lists.flatten
+    ^ amb: showing 4 of 25 collected + **6516 omitted by the 25-name cap and never collected** · unres: showing 4 of 25 collected + **8998 omitted by the cap**. THIS LIST IS A SAMPLE — read TABLE 1 for the full counts.
+  uses
+    amb  status                                     3 declarations  [function|property|type]
+    amb  source                                     8 declarations  [function|macro|property]
+    amb  file                                       12 declarations  [function|property|type]
+    amb  trim                                       2 declarations  [function]
+    unres  indentation
+    unres  engine
+    unres  am_pm_names
+    unres  abbreviated_day_of_week_names
+    ^ amb: showing 4 of 25 collected + **2081 omitted by the 25-name cap and never collected** · unres: showing 4 of 25 collected + **782 omitted by the cap**. THIS LIST IS A SAMPLE — read TABLE 1 for the full counts.
+  imports
+    amb  PathHelpers                                2 declarations  [module]
+    amb  Function                                   4 declarations  [class|module]
+    amb  URI                                        3 declarations  [class|module|struct]
+    amb  List                                       9 declarations  [class|module]
+    unres  :elixir_bootstrap
+    unres  :lists
+    unres  :gen_server
+    unres  Config
+    ^ amb: showing 4 of 13 collected · unres: showing 4 of 7 collected. THIS LIST IS A SAMPLE — read TABLE 1 for the full counts.
+  references
+    amb  PathHelpers                                2 declarations  [module]
+    amb  Integer                                    9 declarations  [class|module]
+    amb  Config.Provider                            2 declarations  [module|struct]
+    amb  DynamicSupervisor                          2 declarations  [module|struct]
+    unres  :elixir_bootstrap
+    unres  :lists
+    unres  Kernel.AliasTest.Nested
+    unres  Billing
+    ^ amb: showing 4 of 25 collected + **123 omitted by the 25-name cap and never collected** · unres: showing 4 of 25 collected + **202 omitted by the cap**. THIS LIST IS A SAMPLE — read TABLE 1 for the full counts.
+  exports
+    amb  fetch!                                     5 declarations  [function]
+    amb  at!                                        2 declarations  [function]
+    amb  compile_env!                               3 declarations  [function|macro]
+    amb  fetch_env!                                 2 declarations  [function]
+    ^ amb: showing 4 of 25 collected + **306 omitted by the 25-name cap and never collected** · unres: showing 0 of 0 collected. THIS LIST IS A SAMPLE — read TABLE 1 for the full counts.
+  implements
+    unres  gen_server
+    unres  gen_event
+    unres  Elixir.Kernel.OverridableExampleBehaviour
+    unres  gen_statem
+    ^ amb: showing 0 of 0 collected · unres: showing 4 of 8 collected. THIS LIST IS A SAMPLE — read TABLE 1 for the full counts.
+  overrides
+    amb  Calendar.day_of_week                       2 declarations  [function|type]
+    amb  Calendar.day_of_era                        2 declarations  [function|type]
+    amb  Config.Provider.init                       2 declarations  [function]
+    amb  Supervisor.init                            2 declarations  [function]
+    unres  gen_event.init
+    unres  gen_event.handle_call
+    unres  gen_event.handle_event
+    unres  gen_event.handle_info
+    ^ amb: showing 4 of 5 collected · unres: showing 4 of 12 collected. THIS LIST IS A SAMPLE — read TABLE 1 for the full counts.
+  instantiates
+    amb  EEx.SyntaxError                            2 declarations  [module|struct]
+    amb  ArgumentError                              2 declarations  [module|struct]
+    amb  KeyError                                   2 declarations  [module|struct]
+    amb  Enum.OutOfBoundsError                      2 declarations  [module|struct]
+    unres  Opts
+    unres  Macro.AliasTest.User.First
+    unres  Macro.AliasTest.User.Second
+    unres  Sample
+    ^ amb: showing 4 of 25 collected + **965 omitted by the 25-name cap and never collected** · unres: showing 4 of 21 collected. THIS LIST IS A SAMPLE — read TABLE 1 for the full counts.
+  mixes_in
+    amb  DynamicSupervisor                          2 declarations  [module|struct]
+    amb  Task                                       2 declarations  [module|struct]
+    amb  Phoenix.Socket                             2 declarations  [module|struct]
+    amb  Phoenix.VerifiedRoutes                     2 declarations  [module|struct]
+    unres  GenServer
+    unres  Supervisor
+    unres  Mix.Task
+    unres  Mix.Project
+    ^ amb: showing 4 of 4 collected · unres: showing 4 of 10 collected. THIS LIST IS A SAMPLE — read TABLE 1 for the full counts.
+
+VERDICT: FAIL — CLAUSE 1 (every edge resolves, or carries a claim the project verifies) FAILS — 25110 ambiguous/unresolved + 0 refuted claim(s) + 0 claim(s) no check can reach (ext? 0, bind? 0)  --  14312 ambiguous + 10798 unresolved of 93669 edges, resolved against the file's OWN PROJECT (production's scope)
+  clause 1 FAIL — every edge resolves, or carries a claim the project verifies
+           25110 ambiguous/unresolved + 0 refuted claim(s) + 0 claim(s) no check can reach (ext? 0, bind? 0)
+  clause 2 ok   — every ambiguous/unresolved edge classified by a NAMED cause, with a measured count
+           no edge carries a declared cause (residual 25110)
+  clause 3 ok   — each cause fixed over the SAME population, or ruled with a RUN FALSIFIER
+           no declared cause carries a count, so there is nothing to rule
+  clause 4 ok   — extFAIL / bindFAIL / causeFAIL = 0
+           extFAIL 0 · bindFAIL 0 · causeFAIL 0
+  (the same edges under the pooled corpus key space: 29701 ambiguous + 5419 unresolved — that number is about the CORPUS's name collisions, not about resolution as production performs it)
+instrument self-test: PASS (control fired)
+
+Scope of a PASS: this population, this analyzer digest, resolution only. It does NOT
+say the edges point at the RIGHT declaration — that is differential.ts's question.
