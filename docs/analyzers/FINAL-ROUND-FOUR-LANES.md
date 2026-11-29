@@ -973,3 +973,46 @@ All four `*-FINAL-ROUND.md` worklists committed. The lead's shared `pool-worker.
 **The lead's own supervision ledger was untracked until now** — committed as `5f6f18d65`. That was the
 one real exposure in this audit: the round's decisions lived only in an untracked file, and an untracked
 file is one `git clean` from gone.
+
+## The final review is finding real defects in lanes that were GREEN
+
+Both mid-pass deaths left a defect half-investigated, and the lead confirmed both **by execution** before
+re-arming. This is the answer to "is a full review worth doing on a lane with 8/8 gates": yes, because the
+gates check what the fixtures ask, and neither of these was asked.
+
+### D-1 (powershell, unfixed): `f` is a FLOW KEYWORD, so a function named `F` loses its call edge
+
+`FLOW_KEYWORDS` (`real-powershell-analyzer.ts:247`) contains `"f", "r"` as the format/replace OPERATOR
+ALIASES. The branch at `:4303` drops any `calls` target whose lowercase leaf is in that set — so a
+user-defined function named `F` is silently unnameable. Proved by driving a two-line program:
+
+```
+function F($x) { return $x * 2 }   /   $y = F(3)
+symbols: module:t.ps1, function:F, variable:x, variable:y
+calls:   undefined->Write-Output        <- F(3) emitted NOTHING
+```
+
+The function IS declared and IS called, and the edge does not exist. The `f`/`r` aliases are real
+PowerShell operators (`-f`), but an OPERATOR is not a NAME: the fix must refuse `-f` as a *dash-flag*
+without refusing `F` as a *command name*, which is exactly the kind of distinction this lane's PS5/PS-B33
+rulings already make elsewhere.
+
+### D-2 (erlang, mid-fix): `#mod:record{}` emits `instantiates -> mod`, naming a MODULE as a record
+
+Proved by driving a three-line module:
+
+```
+-record(item, {id, name}).
+make() -> #other:item{id = 1}.
+   EDGE instantiates: undefined -> other     <- the MODULE, not the record
+   EDGE contains:     undefined -> item
+```
+
+A remote record construction names `other` — a module — as the instantiated type, and the record's own
+name never appears on the edge. So the edge is wrong in both halves: wrong target (module instead of
+record) and wrong subject (the declaration `item` becomes a `contains` instead). This is a FABRICATION in
+the strict sense the round has used: an edge whose target names something the edge does not claim.
+
+Both were found by the author-side full review the owner asked for, in lanes whose gates were fully green.
+That is the strongest possible argument for the pass: **the gates were green because the fixtures never
+asked the question, not because the analyzer answered it.**
