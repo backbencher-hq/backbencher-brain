@@ -1,0 +1,942 @@
+# Four-lane final round — supervisor ledger (LEAD)
+
+The four languages **bash · powershell · fsharp · erlang** get one last full round before we stop
+touching them until a community issue is filed. This page is the lead's durable record: who is
+working, on which branch, what the baseline was, what the done condition is, and what each lane
+declared when it stopped. Per-lane detail belongs in that lane's own
+`validation/m14/verification/<LANE>-FINAL-ROUND.md`; this page is the index and the supervision
+contract.
+
+Owner's standing rule in force: **one language = one permanent lane, never forked.** Four slots of
+the eight are this round's four languages. A restarted teammate is briefed from tracked files, never
+from a transcript alone.
+
+## Isolation
+
+Each lane owns one git worktree and one branch, so "each commits only their own work" is true by
+construction rather than by discipline:
+
+| Lane | Worktree | Branch | Base |
+| --- | --- | --- | --- |
+| bash | `.agents/worktrees/bash` | `analyzer/BASH-final` | `e81e7f307` |
+| powershell | `.agents/worktrees/powershell` | `analyzer/POWERSHELL-final` | `e81e7f307` |
+| fsharp | `.agents/worktrees/fsharp` | `analyzer/FSHARP-final` | `e81e7f307` |
+| erlang | `.agents/worktrees/erlang` | `analyzer/ERLANG-final` | `e81e7f307` |
+
+`node_modules` is symlinked from the main checkout in every worktree (no install, no duplicated
+16 MB dependency tree). Verified before the team started: a worktree runs both the fixture suite
+(`36/36` bash) and the incoming gate, so the lanes can prove their own work in isolation.
+
+Each worktree carries `.lane-brief.md` — the full brief on disk, because a brief that lives only in
+a chat message is lost the moment a turn dies on a provider error (which happened: two lanes failed
+three times on the throttled free-model pool before their brief was persisted to disk).
+
+## Baseline measured by the lead on clean `main` (before any lane touched source)
+
+| Lane | Fixtures | Mutants (claimed) | Corpus population |
+| --- | --- | --- | --- |
+| bash | **36/36 PASS** | ~23 in the reshape registry | 3,479 `.sh/.bash/.zsh` |
+| powershell | **30/30 PASS** | 65 (`script/m60/powershell-mutants.ts`) | 1,181 `.ps1/.psm1/.psd1` (spec) |
+| fsharp | **14/16 — 2 FAIL** | ~32–38 (`script/m14/fsharp-mutants.ts`) | ~6,706 `.fs/.fsi/.fsx` |
+| erlang | **29/30 — 1 FAIL** | ~54 | 4,465 `.erl/.hrl` over 3 repos |
+
+Two lanes were **red on clean `main`**, which is the single most important fact of this round: the
+documented state of those lanes disagreed with the tree.
+
+- `fsharp/import-and-use` and `fsharp/part-of-load/host` — both `part_of` / `#load`. The fixture
+  expects a project-relative target but does not opt into the harness's `"projectRoot": true`
+  (`script/m14/run-fixtures.ts:1036-1045`), so the analyzer cannot produce one under the harness path.
+- `erlang/modname-unresolvable-er3` — an **export invariant**: `export(s) ["helper"] do not resolve
+  to a top-level symbol`. Either a module-name derivation hole or a fixture pinning the wrong contract.
+
+## Supervision contract (applies to all four, unchanged for the round)
+
+1. **Status from each lane**: what changed, what the gate printed before and after, what is still red,
+   and the next item. Uniform across the four so they can be compared.
+2. **The lead re-runs the fixture suites and reads the gate verdicts personally at every checkpoint** —
+   a lane's own summary of its own gate is not evidence.
+3. Three anti-fake-green rules, each of which some lane in this repository has already fallen into:
+   - a **sample** is never reported as a **population** (population and its size must be printed);
+   - a check that **cannot fail** is not evidence (the gate's positive control must fire);
+   - **ambiguous-by-kind** is not **ambiguous-by-declaration** (the fleet gate counts declarations).
+4. **Shared machinery is lead-owned**: `engine.ts`, `language-detection.ts`, `types.ts`,
+   `pool-worker.ts`, `differential.ts` outside the lane's own oracle, `incoming-gate.ts`,
+   `language-extensions.ts`, the vendored grammar/wasm. A lane may report a defect there with a
+   measurement; it may not route around one by weakening its analyzer.
+5. Commits are authored by the repository owner. **No agent attribution, no co-author trailer.**
+
+## Done condition (the definition, not a vibe)
+
+A lane is done when all of the following hold, with evidence:
+
+1. Every fixture and every mutant is green at HEAD.
+2. The incoming gate's clause‑1 residual has every edge either resolved **or** carrying a claim the
+   project **verifies** — refuted claims zero.
+3. Every remaining non-resolution is a **named, priced cause** in the spec, with a run falsifier.
+4. The doc's numbers match a fresh HEAD run and every citation resolves to a file that exists.
+5. A fresh reader with no context can re-derive the lane's state from tracked files alone.
+
+Anything declined must be **declined in writing with a number**. A decline without a measurement is a
+dropped item, and this round drops no items.
+
+## Open items the lead owns (raised by the surface review, to be confirmed or refuted by the lanes)
+
+| Item | Lane | Why the lead owns it |
+| --- | --- | --- |
+| `pool-worker.ts` universal denylist contains `this`, dropping a legal bash variable and leaving 1 of 11,786 `contains` edges dangling | bash | Shared machinery; the fix is outside every lane's write scope |
+| Dangling citations to `BASH-STATE.md`, `POWERSHELL-STATE.md`, `ERLANG-STATE.md` (all absent) | bash, powershell, erlang | Either the state pages must exist or every citation moves |
+| `reviews/erlang/m49-er3-grammar-truth.md` cited, but `reviews/` has no `erlang/` directory | erlang | Citation path is repo-wide |
+| `verify-erlang-identity.ts` fails at HEAD on an inclusive/exclusive `endIndex` assertion the doc admits was already wrong | erlang | The script is the lane's own but the doc records it as "reported, not fixed" |
+| The pinned powershell grammar is a local 8-patch rebuild; a pin change is a shared artifact | powershell | Wasm/grammar pins are shared and must not move unilaterally |
+
+## Lane status
+
+Updated as each lane reports. A lane that is running has no completion claim here on purpose — this
+table records evidence, not expectations.
+
+| Lane | Status | Todo list | Final gates |
+| --- | --- | --- | --- |
+| bash | running — class 1 externality trade | `validation/m14/verification/BASH-FINAL-ROUND.md` | 36/36 · 23/23 · `tsc` clean; gate **150,981** edges, residual 47,123 → **44,184** |
+| powershell | running — census table + withdrawn filing | `validation/m14/verification/POWERSHELL-FINAL-ROUND.md` | **33/33 · 95/95**; docs gate fully complete |
+| fsharp | running — arm resumed | `validation/m14/verification/FSHARP-FINAL-ROUND.md` | **18/18 · 38/38**; 9/26 repos, 244,701 edges, **1,321 verified / 0 refuted** |
+| erlang | running — cause rulings into the spec | `validation/m14/verification/ERLANG-FINAL-ROUND.md` | **30/30 · 54/54**; wall **265,730 → 44,886**, W1/U0 zero |
+
+---
+
+## Round log (lead-observed, newest last)
+
+### R1 — the two red lanes had a single shared cause, and it was in shared machinery
+
+Both reds I measured on clean `main` (fsharp 14/16, erlang 29/30) traced to **one** defect:
+`script/m14/run-fixtures.ts` handed the analyzer a file's **real absolute path** (ruby's
+production-parity change, `962f73d13`), while two of the suite's own clauses still compared against
+the **logical** `fixtures/<lang>/<file>` spelling. Two lanes hit it from opposite sides:
+
+- **erlang**: the `isFileScopeUnit` clause (`:1803`) was **dead for every fixture** — it admitted
+  nothing, so a module-less include fragment's `-export` was reported as unresolvable. The lane
+  measured the class rather than asserting it: 313 of 4,465 admitted files declare no `-module`, and
+  9 of those carry `-export`/`-export_type` (21 rows: `leexinc.hrl`, `tls_handshake_1_3.hrl`,
+  `erl_tar.hrl`, `otp_internal.hrl`, `man_docs.erl`, `basic_test.erl`, `lisp_test.erl`,
+  `wx_misc.erl`, +1).
+- **fsharp**: both `part_of` fixtures still expected the pseudo path `fixtures/fsharp/...`, which no
+  call can produce any more, so the row went **MISSING** rather than wrong. The lane proved the
+  fixture was wrong, not the analyzer (A/B over four fixtures showed `projectRoot` changes only the
+  two path spellings and nothing else) and the fixtures now opt into `"projectRoot": true`.
+
+**Lead adjudication of the erlang change (shared file, so mine to approve).** Verified independently
+before accepting: the cause is real (`ownerNameOf` returns `ctx.moduleName ?? ctx.filePath`, i.e. the
+real path); the fix accepts both spellings so a lane that has not taken the parity change keeps
+working; and four lanes re-run individually show **bash 36/36 unchanged, powershell 30/30 unchanged,
+fsharp 14/16 unchanged (its own separate cause), erlang 29/30 → 30/30**. Only the broken lane moves.
+
+### R2 — verified gate state after the two fixes (lead-run, in the lanes' own worktrees)
+
+| lane | fixtures | mutants | note |
+| --- | --- | --- | --- |
+| bash | **36/36** | **23/23 CAUGHT** | 3,367 admitted / 150,981 edges; clause 1 FAIL 47,123 — the residual is the round's work |
+| powershell | **32/32** (was 30) | **93/93 CAUGHT** (was 65) | two new fixtures each caught by a mutant ONLY that fixture catches |
+| fsharp | **18/18** (was 14) | **38/38 CAUGHT** (was 30/2 SURVIVED) | both former survivors now caught by the repaired `part_of` fixtures |
+| erlang | **30/30** (was 29) | 54 claimed | shared-runner clause repaired; citations repointed |
+
+The powershell mutant count is the clearest evidence that the docs were stale: the lane's own page
+claimed **65**, the suite that actually runs holds **93**.
+
+### R3 — a full 50-lane fixture sweep fires in dart/css/scss/clean
+
+A whole-suite run (rather than the four lane suites) reports failures in `dart` (all 5),
+`css` (16), `scss` (6) and `clean` (1). **These are outside this round's four lanes and are being
+attributed before anything is concluded**: the sweep ran inside the *erlang* worktree, which is based
+on `e81e7f307` and therefore does not carry other lanes' in-flight fixes. A clean-base worktree
+(`.tools/wt-basecheck`, detached at `e81e7f307`) is running the same four lanes to decide
+"pre-existing at base" versus "caused by a change in this round". That result decides whether the
+erlang shared-runner change is safe beyond the four lanes, and it is recorded here before the answer
+is known, because a regression claim must be falsifiable.
+
+### R4 — operating changes forced by infrastructure
+
+The free-model pool is **fully throttled** (17 of 22 models rate-limited at the last probe). Four
+provider deaths were paid by lanes mid-turn. Two durable changes were made rather than retrying the
+same shape:
+
+1. Every lane's brief now lives in its worktree as `.lane-brief.md`, so a dead turn cannot lose it.
+2. Every lane now works **one item per turn and commits immediately** — anything uncommitted is
+   erased by the next death. This already saved two finished items (powershell's 32/32 + 93/93 and
+   fsharp's 18/18 + 38/38 were both recovered from uncommitted trees and verified by the lead).
+
+### R5 — bash's analyzer was left uncompilable by a dead turn, and the gate read zeros
+
+A killed turn left `real-bash-analyzer.ts` with an unclosed `if` block (~`:3078`) and a dead duplicate
+`return` (~`:3108`). Every lane-wide number then read **zero** because the analyzer threw on every
+file and the engine fell back — the exact "a clean-looking zero over a broken instrument" failure this
+programme exists to refuse. The lead restored the file byte-identical from its own last commit, then
+re-ran: fixtures **36/36**, gate **150,981 edges** again. The lesson is now a standing rule for every
+lane: **a turn that touches source must run `tsc --noEmit` or the fixture suite BEFORE it ends.**
+
+### R6 — two lane conclusions the lead falsified by measurement
+
+Both were plausible, both were wrong, and both would have shipped a bad rule:
+
+1. **"All 132 unverifiable bash claims are `kube::*`, so withhold names containing `:`."** Measured:
+   `kube::log::error` is published as a symbol by the lane's own analyzer (`resolvedWithinFile: true`),
+   the gate's project key space holds it (count 1), and **`kube::` occurs zero times in the
+   full-population dump** — those edges already RESOLVE. An external claim on them would have been
+   **refuted**, and a blanket `:` rule is wrong on its face because `:` is how shell spells a
+   namespace. Withholding them is correct, but for the opposite reason: they are in-corpus
+   declarations.
+2. **"bash's `extOK` is tiny."** It is **1,057 verified**, with 90 unverifiable. The lane already
+   claims more than the brief assumed, and the 47,123 residual is dominated by `unresolved` 35,636 +
+   `ambiguous` 11,487 — with `calls` at 46,525 edges / 14,914 resolved. That gap, not externality, is
+   where bash's work is.
+
+### R7 — fsharp's externality answer is a different mechanism, and that matters for the fleet
+
+F# could not use the owner test (FS-P8): its projects declare their own `Seq`/`List`/`Array` and even
+their own `System` namespace, so "the owner is not in this project" is refuted by a sibling file — the
+lane recorded blanket 42.8% and shipped-narrowing 30% false at project scope. The replacement is a
+claim about the **ROOT**, checked against a closed corpus-independent list the analyzer declares
+(`System`, `Microsoft`, `FSharp`), with `strict-absent` semantics so it can never displace a name-model
+answer. First arm: `Argu`, 33 admitted / 33 parsed, 4,307 edges → **41 verified, 0 refuted, 0
+uncheckable**, and `unresolved` unmoved (1,127 before and after), which is the property the claim must
+have. `bare-external` (`printfn`, `failwith`, `Some`) has no root for any list to reach and stays a
+named cause rather than a claim.
+
+**The fleet consequence:** bash, powershell and fsharp were converging on "which non-resolving edges
+are legitimately external". The answer is not one rule. It is **per-lane, and the claim must be
+root-based or closed-list-based rather than owner-based**, because a project can declare a name that
+looks external. This is the arbitration the lead said would be needed, and fsharp produced the
+template for it.
+
+### R8 — load reality
+
+Box at load ~25 on 8 cores; a whole F# population walk measures **11m30s per 2,000 files**, so
+whole-population arms are ~1h each and chunked per-repo arms are the only viable form for some lanes.
+Every lane is instructed to background long instruments to a file and never hold a turn open on one.
+
+### R9 — the lead falsified bash's class-14 attribution, and the `:` hazard is latent, not live
+
+Bash reported "class 14: 72 `kube::` edges, a gate-side `:`-as-path issue". Measured against its own
+committed dump (`bash-final-dump-2026-11-29.txt`): **13** rows, not 72 — and every one is
+`kube::codegen::gen_client` / `gen_helpers`, a name **declared nowhere in the kubernetes checkout**
+(searched the whole tree), called from `update-codegen.sh` scripts and traefik's `code-gen.sh`. They
+are genuinely unnameable-in-project rows, not a gate defect and not evidence of an in-corpus
+declaration.
+
+The `pathLikeTarget` colon behaviour is real and was verified directly
+(`kube::log::error` → pathLike `true`), but it is **latent, not live**: that predicate runs only on
+edges that CARRY an external claim, and bash withholds a claim for a `:` spelling while erlang's ER-D1
+rules that no symbol carries a qualified alias at all — so in both lanes the colon never reaches the
+verifier. Recorded as a hazard for the next lane that claims a colon-spelled target; **no shared change
+is warranted today**, because changing a predicate on a non-live path is motion, not progress.
+
+### R10 — erlang's 87% class is a RULING, not a bug, and the decision is arity-shaped
+
+`Q1_qualified_remote_call` is **231,623 of 265,730** unresolved rows (87%). The lead traced the
+mechanism: erlang's own **ER-D1** ruling says a remote target keeps its qualifier on the EDGE
+(`calls target="lists:map"`) and **no symbol carries a `qualifiedName` alias**. Verified by parsing
+`otp/lib/stdlib/src/lists.erl`: the analyzer publishes `name:"map"` with `qualifiedName: undefined`,
+and `name:"lists"` for the module. Production's strategy 1 joins `target_external = qualified_name`,
+and the gate indexes a qualified key only when `symQual !== name` — so `lists:map` cannot bind, by
+construction. It is not a gate bug and not an analyzer bug in isolation: it is the PRICE of ER-D1.
+
+The lane is therefore asked to **re-decide ER-D1 with a measurement**, not to patch around it, and the
+counter-argument it must answer is arity: erlang identity is name+arity (ER-D2), and a qualified
+spelling `lists:map` would collapse `map/2` and `map/3` if both exist in one module. Either the
+qualified spelling carries arity where the corpus allows it, or the collapse is measured and priced —
+unresolved → ambiguous is an honest improvement, but it is not resolved and must not be reported as such.
+
+### R11 — erlang decides ER-D1 by measurement, and the attractive answer loses on arithmetic
+
+The lane was asked to re-decide ER-D1 *with a measurement*, and to answer the arity counter-argument.
+The instrument separated the ruling's two halves and they got opposite verdicts:
+
+| shape | spelling | resolves | ambiguates | verdict |
+| --- | --- | ---: | ---: | --- |
+| Q-A | `module:name` | 101,554 (43.8%) | **119,624** | **rejected — net-negative** |
+| Q-B | `module:name/arity` | **221,181 (95.5%)** | **0** | accepted |
+| Q-C | nothing (ER-D1 stands) | 0 | 0 | price is 231,623 |
+
+The arity question was answered empirically rather than argued: **15,039 qualified spellings in the
+corpus are declared at more than one arity** (`elixir_tokenizer:tokenize` at {1,3,4,5},
+`elixir_utils:get_line` at {1,2}). Since erlang identity is `(name, arity)`, each is two or more
+distinct functions; Q-A collapses them and manufactures *more* ambiguity than it removes. So ER-D1's
+composition half survives (the qualifier stays on the edge) and its arity-losing half is overturned.
+
+Two limits the lane stated itself and the lead holds it to: Q-B is **not a drop-in** (the join is
+`target_external = qualified_name`, so the edge must spell the arity it already carries in
+`metadata.callArity`), and **a 95.5% bind is not a 95.5% correct bind** — `collRes` is where wrong
+picks hide, so the acceptance test requires `collRes` to be reported and `W1`/`U0` to stay zero.
+
+### R12 — powershell's grammar finding is CONFIRMED by the lead, and it is a real pin defect
+
+The lane reported that `grammar.js` carries more labelled patch sites than the record advertises and
+that the shipped binary lags its source. Verified independently:
+
+- `grammar.js` carries **14 distinct patch labels** (G1, G2, G3, G5a, G5c, G6–G10, G12, G13, G14, G15)
+  while `docs/analyzers/powershell.md:40` lists **8**, and the pin record carries **no patch list at all**.
+- **Probed against the shipped wasm** (the only authority for what runs): `Get-Thing -R2R $x` → ERROR,
+  `Get-Thing -Base64 $x` → MISSING `>`, and `using namespace` + attribute + `param(...)` → ERROR. Those
+  are precisely G15 and G14. `10GB` (G13) and the digit-param class are clean. **So G12/G14/G15 are in
+  the source and NOT in the binary.**
+- `verify-grammar-pins.ts` already refuses the lane because `git ls-files` returns `src/scanner.c`
+  alone — the generated `src/grammar.json` and `src/node-types.json` whose hashes the pin records were
+  **never committed**, so the pin cannot be re-verified from the tree.
+
+**Ruling: not fixed this round, and deliberately so.** Rebuilding the wasm is a shared, fleet-wide
+artifact change (every lane's grammar baseline moves), it cannot be validated here against upstream
+because the base tarball is absent offline, and the lane is currently green on its own gates. The honest
+disposition is what the lane did: **correct the doc to name the artifact as authority, record the
+source-vs-binary gap as a defect with its probe, and file the commit-hygiene question (uncommitted
+generated sources) as a shared item.** A pin record that disagrees with the artifact is the failure this
+lane already paid for once; re-opening it an hour before the lane closes, without the ability to verify
+the rebuild, would trade a documented gap for an undocumented risk.
+
+### R13 — fsharp's population arm HOLDS, and the lead's own first check of it was wrong
+
+The externality claim was priced on one 33-file project (41 verified / 0 refuted). At three whole
+projects (`Argu` 33, `Bolero` 57, `buckaroo` 77 → 167 files, 20,388 edges) the reading is **311
+verified · 0 refuted · 5 uncheckable**, and the pre-registered falsifier ("any refuted claim refutes
+the rule") does not fire.
+
+**The lead first checked this the wrong way and got a mismatch, then re-checked and it closed
+exactly.** The artifact's partition is `resolved + amb(decl) + unresolved + bindOK + bind? + bindFAIL +
+extOK + ext? + extFAIL + causeOK + causeFAIL = edges`; the lead's first attempt added `collRes`, which
+is a SUB-COUNT reported beside `resolved` and not a separate term. Re-run with the documented formula:
+Argu 4,307 = 4,307 · Bolero 9,719 = 9,719 · buckaroo 6,362 = 6,362 · **sum 20,388 = 20,388 EXACT**.
+Recorded because "a partition that closes" is exactly the kind of claim that must be re-derived by the
+reader rather than trusted, and because the lead's own error is worth as much evidence as the lane's.
+
+**What the artifact refuses to do, and it is the right refusal:** it calls itself a per-project SUM and
+never a population verdict, stating two structural reasons — `chunked-incoming.cjs` reads `TOTAL` by
+fixed column position (its own header records the `collRes` insertion that made fleet-wide `extFAIL`
+silently read `ext?`, producing "82 refuted" where the truth was 0), and clause 3 compares each cause
+ruling against the run's own population string, so a per-repo arm fails clause 3 for every cause
+**correctly**. The single-process whole-population arm is named as OWED, not implied.
+
+### R14 — powershell found seven dead citations, not one
+
+The lane was sent to fix one dangling `POWERSHELL-STATE.md` citation. It found **seven** paths that
+reach nothing, none of which was ever committed (`git log -- <path>` = 0 commits on each), and it
+**struck** rather than deleted them, repointing each at the real home. A strikethrough is the honest
+form: a reader sees what was cited and that it is gone. It also declined to restate the 38-edge
+dot-source count as current, marking it explicitly as carried from the 1,108-file population.
+
+### R15 — the "3 of 10 types have no oracle" filing is FALSE, and the gate that said so is the defect
+
+Powershell filed a shared-machinery item:
+
+> "**3 of 10 types have no oracle** — `extends` (47) and `implements` (3) are audited IN NAME ONLY —
+> `derivePowershellEdges` pushes seven labels and zero of those two; 606 edges across 3 types compared
+> against nothing"
+
+**Measured by the lead, and it is not true.** `derivePowershellEdges` pushes **eleven** labels, not
+seven, and it emits both of the allegedly missing ones:
+
+```
+30263  push("extends",    nm, names[0])
+30264  push("implements", nm, n)
+```
+
+Proved by execution rather than by reading — a two-class fixture through the real oracle returns
+`extends Dog -> Animal` and `implements Dog -> IRunnable`. The derivation reads `classHeaderNames` on
+every `class_statement`, treats `names[0]` as the base and the remainder as interfaces, which is
+PowerShell's own `class A : B, I1, I2` grammar.
+
+So the lane's item 9 is **withdrawn**, and the instrument behind it — `rel-type-coverage-gate.ts`
+CHECK 1 — is the thing that needs the report: it told a lane that a derivation was absent when the
+derivation is present and firing. That is the third instrument-claims-silence defect this round
+(after the dead `isFileScopeUnit` clause and the `verify-erlang-identity` row that prescribed a fix
+which would break a passing gate). **A gate that reports "audited in name only" must prove the absence
+by executing the derivation, not by scanning for the label.**
+
+The general form, now a standing rule for the remaining work: **an absence claim is a claim, and it
+needs the same evidence as a presence claim.** The cheap version — "the file does not contain this
+string" — is how three lanes were sent to fix things that were not broken.
+
+## The round's ledger of results (verified by the lead, in the lane's own worktree)
+
+Every number below was re-derived by the lead rather than taken from a lane's summary. Command forms
+are recorded so any of them can be re-run.
+
+### erlang — the round's largest result
+
+ER-D1 was a deliberate ruling: a remote target keeps its module qualifier on the EDGE and **no symbol
+carries a `qualifiedName`**. Measured cost: 231,623 of 265,730 unresolved rows (87%). The lane was sent
+to re-decide it *by measurement* rather than to patch around it, and the attractive answer lost:
+
+| shape | spelling | resolves | ambiguates | verdict |
+| --- | --- | ---: | ---: | --- |
+| Q-A | `module:name` | 101,554 (43.8%) | **119,624** | rejected — net-negative |
+| Q-B | `module:name/arity` | **221,181 (95.5%)** | **0** | accepted |
+| Q-C | nothing (ER-D1 stands) | 0 | 0 | price is 231,623 |
+
+Landed result: resolved 671,337 → **878,228**; unresolved 265,730 → **44,886**; `extFAIL/bindFAIL/causeFAIL`
+0 throughout; **W1 and U0 both zero** (the wall did not move into the resolver); `calls` `collRes` 0 → 0.
+The +13,950 rise in `amb(decl)` is stated as the honest part — ambiguous is strictly more information
+than "nothing found". Post-Q-B partition re-added by the lead: **44,886 = 44,886 EXACT**.
+
+### bash — the collision was a publishing defect, not a resolution one
+
+A top-level declaration's `scope` **is** `scriptName`, so the fallback to `bashFileScopeOf()` was
+unreachable and two `git_push.sh` in one repository published one identity. Fixed at the source
+(`qualifiedName = <repo-relative path>.<name>`), with the respell using the same spelling.
+
+| | before | after | verified by lead |
+| --- | ---: | ---: | --- |
+| resolved | 102,711 | **105,650** | yes |
+| ambiguous | 11,487 | **8,548** | yes |
+| unresolved | 35,636 | 35,636 | yes — **unchanged** |
+| residual | 47,123 | **44,184** | yes |
+
+The acceptance test was the lane's own and it passed: class-3 family 5,234 → 2,290 (−56%) with classes
+1 and 2 byte-identical (27,254 / 7,935). The surviving 2,290 are **function**-owned, a different class —
+recorded so a later reader cannot conclude the fix was half-done.
+
+### fsharp — the externality mechanism the fleet adopted
+
+FS-P8's owner test is retired: F# projects declare their own `Seq`/`List`/`Array` and their own `System`
+namespace, so "the owner is not in this project" is refuted by a sibling file (blanket 42.8%, prior
+narrowing 60.3% false at project scope). The replacement is a claim about the target's **ROOT** against a
+closed corpus-independent list, with `strict-absent` so it can never displace a name-model answer.
+
+| | 3 projects | 9 projects |
+| --- | ---: | ---: |
+| edges | 20,388 | 244,701 |
+| verified (`extOK`) | 311 | **1,321** |
+| refuted (`extFAIL`) | 0 | **0** |
+| uncheckable (`ext?`) | 5 | 21 |
+
+Claim holds and does not move. The arm is a per-project SUM and says so; 13 repos remain, including
+`fsharp` itself at 6,627 files (56% of what is left).
+
+### powershell — three defects found by refusing to trust a clean number
+
+1. **PSD10's widening would have published 224 false claims.** Re-measured at the full population with
+   both arms through the arbiter's own code: 325 candidates → 245 "verified", of which **224 were range
+   literals** (`1..3`, `1..10`) published as fabricated callees. After two real fixes (PS-B29 range-as-
+   command, PS-B30 dotted-numeric callee) the class is 101 rows → 21 verified / **6 refuted** / 74
+   uncheckable, and the six refutations are what decide the ruling: **a narrowing, not a widening.**
+2. **PS-B32, the grammar pin is source-ahead-of-binary.** `grammar.js` carries **14** labelled patch
+   sites against the doc's **8** and the pin record's **none**; probing the shipped wasm shows G12, G14
+   and G15 leave ERROR nodes. Ruled **not fixed this round**: a rebuild is a fleet-wide artifact change
+   that cannot be validated offline. Doc corrected to name the artifact as authority.
+3. **Seven dead citations, not one.** None ever committed; struck rather than deleted, each repointed.
+
+### R16 — the gate and the lane both measured the wrong thing, in opposite directions
+
+Powershell's item 9 ("attributes have no oracle") was false, and the *reason* it was false is the
+finding. The gate `rel-type-coverage-gate.ts` reads a lane's audited label set by **evaluating** a
+filter expression out of `differential.ts` (`readAuditedSets` → `new Function("lang", ...)`), while the
+lane's own prose established the same fact by **searching the file for a literal string**
+(`push("extends"`). One of those executes the code and one of them greps it.
+
+Verified by execution at `c5fa46c7b`'s filing, and re-verified by the lead:
+
+```
+readAuditedSets(["powershell"]) → calls,contains,exports,extends,implements,imports,
+   instantiates,overrides,part_of,references,renders,uses   (12)
+derivePowershellEdges pushes                                  (11)
+```
+
+The phantom is **`renders`**: the allowlist carries it because the lane *ruled* renders at 0 sites, and
+`derivePowershellEdges` correctly never pushes it. So the gate's set is hand-maintained and can drift in
+both directions — it can hide a missing derivation behind a ruled entry, and it can manufacture a false
+"un-audited" finding, which is exactly how item 9 was born.
+
+**The lane also corrected two of its own citations while verifying mine:** the oracle lives at
+`differential.ts:28759-30429`, not the `:24297-24813` the canonical page cited (that is a different
+function), and it emits both `imports` rows from `Import-Module`/`using namespace`. Both superseded with
+executed evidence rather than edited quietly.
+
+### R17 — a gate that rewrites an evidence artifact on read (third occurrence)
+
+Running `rel-type-coverage-gate.ts` overwrote `validation/m60/results/rel-type-coverage.json`
+(+300/−170) as a side effect of a READ. The lane could not use `git checkout` (forbidden on this
+worktree by the owner's standing rule) and restored it by content (`git show HEAD:… > file`), verified
+byte-identical. This is the third time this round that a read-only instrument has mutated committed
+evidence. **The gate needs `--out`/`--check` modes: a measurement must not write unless told to.**
+
+### The four falsified claims — the pattern worth carrying forward
+
+Four times this round, a plausible statement was shipped that measurement contradicted:
+
+| claim | source | what measurement showed |
+| --- | --- | --- |
+| "all 132 unverifiable bash claims are `kube::`, withhold `:`" | bash lane | 13 rows, declared nowhere; the colon hazard is latent, not live |
+| "bash's `extOK` is tiny" | lead's own brief | 1,057 verified, 90 unverifiable |
+| "`extends`/`implements` have zero derivation, audited in name only" | powershell lane | eleven labels; both emissions fire — proved by execution |
+| "the eleven terms partition the edge count" (lead's check) | lead | true — the lead had added `collRes`, a sub-count |
+
+Standing rule adopted: **an absence claim is a claim and needs the same evidence as a presence claim.**
+Scanning a file for a label string is not evidence that a derivation is absent; executing it is.
+
+### R18 — the correction of a correction: 154 vs 152, and neither explanation was right
+
+Powershell re-derived the spec's node-type bucket arithmetic and closed it at **50 + 86 + 18 = 154**,
+correctly identifying that two earlier drafts were wrong *in opposite directions* (one miscounted the
+addends, the other called the 152 "a miscount"). Both of those part-findings are sound and the buckets
+are now pinned so a dropped type fails a **sum** rather than needing a reader to notice.
+
+But the paragraph it wrote to explain the 152 was itself wrong, and the lead caught it by opening the
+file the paragraph cites:
+
+| the doc said | measured |
+| --- | --- |
+| `namedTypeNames` array "of **152**" | array has **154** entries |
+| "the two missing entries are `ERROR` and `MISSING`" | `'ERROR' in list = False`, `'MISSING' in list = False` — neither is in it at all |
+| — | **unique spellings = 152**, because `generic_token` (idx 73,74) and `param_block` (idx 100,101) are each listed **twice** |
+
+So the two denominators are **154 registry ids** and **152 distinct spellings**. The 152 was never a
+miscount and never a count of a "wrong array" — it was always the distinct-name count, and the buckets
+must sum to 154. Corrected in `616e6bea2`, with the measurement printed in the page so the next reader
+can check it rather than trust a mechanism that does not exist.
+
+**Why this one matters more than an ordinary typo.** The lane had just finished correcting two *other*
+wrong claims about this same number, and the replacement explanation invented a cause (two pseudo-types
+omitted) that is indistinguishable, in prose, from a real finding. A plausible mechanism in place of a
+measurement is the most expensive kind of error, because it reads as diligence. The rule this round has
+now applied four times: **open the file, print the two numbers, and let them disagree in public.**
+
+### R19 — bash's class-1 decline is the most rigorous negative result of the round
+
+The lane was asked to price a 27,254-row externality claim and told that a ruled, priced decline was a
+legitimate outcome. It declined, and the *way* it declined is the finding.
+
+**It first caught its own probe being circular.** The probe scored the class-1 set, which is *defined*
+by the same predicate `verifyExternalClaim` uses — so it read 27,254 verified / 0 refuted, which is the
+rule agreeing with itself. Rewritten to score **every** dumped `calls` row (31,611), the honest trade
+was 27,368 verified / **2 refuted** / 872 uncheckable / 0 displaced. That looks like a green light, and
+it isn't.
+
+**The control is what kills it, and the lead re-verified it by execution:**
+
+```
+claim for a generic marker            -> { kind: "owner" }        (no specifier)
+classifyEdge(decls=3, claim)          -> ambDeclOnly              (NOT externalRefuted)
+```
+
+Reading the arbiter: a generic marker becomes `{kind:"owner"}` with **no `specifier`**, the layout
+refiner at `incoming-rule.ts:2280` requires a specifier and therefore skips, and `verifyExternalClaim`
+returns `externalRefuted` only through the owner/namespace paths — which a specifier-less owner claim
+never reaches. So **a false bash external claim is never refuted; it is never consulted.** "0 refuted"
+is the arbiter declining to look, and *a check that cannot fail is not evidence*.
+
+The other lanes' mechanisms do not transfer, and the lane said why rather than borrowing them: fsharp's
+closed namespace list and powershell's manifest facts both rest on claims the arbiter **can** check;
+bash's only corpus-independent closed list is `SHELL_BUILTINS`, which the analyzer already refuses to
+emit `calls` for — so that claim is at zero by construction.
+
+An independent host oracle settled the substantive question too: `bash -c 'type -t'` over 30,826
+bare-name edges gives **17,668** resolving to a PATH program and **13,158** resolving to nothing —
+either a program this machine lacks or *a function a sourced library defines*, which is precisely the
+population the original marker was refuted on. The 17,668 would be truthful but cannot be separated
+from the other 13,158 without the host's PATH, which is not a project fact and not reproducible across
+machines. `kubectl` alone is 1,680 edges and is declared nowhere in that project, so the corpus cannot
+even supply a counterexample.
+
+**Declined, priced at 27,254 edges, with a runnable falsifier**: the ruling flips if the arbiter gains a
+branch that refutes a generic marker at `decls > 0` (CONTROL A starts reading `externalRefuted`) **and**
+the re-run trade shows refutations below tolerance. Two commands, both committed. This is what a
+declined item is supposed to look like.
+
+### R20 — fsharp's arm re-derived from its raw rows, not its summary
+
+The lead re-parsed the 15 per-repo `TOTAL` rows out of `fsharp-arm-repos-2026-11-29.txt` and
+re-computed the identity rather than reading the lane's table:
+
+```
+edges 463,836 = resolved 202,039 + ambDecl 96,592 + unres 94,705 + bindOK 11,882
+              + bind? 0 + bindFAIL 0 + extOK 4,932 + ext? 99 + extFAIL 0
+              + causeOK 53,587 + causeFAIL 0            ->  EXACT
+```
+
+`collRes` 21,875 and `ambKind` 48,703 are **sub-counts, not terms** — the same trap the lead fell
+into once already (R13). Verified: 4,932 verified external / **0 refuted** / 99 uncheckable across 15
+of 26 projects, falsifier unfired at 3.7× the earlier verified count.
+
+**The lane's own framing is the part worth keeping:** resolved *rate* fell 46.6% → 43.6% while resolved
+*count* nearly doubled, because two large projects entered the sum. It said plainly that the rate is a
+property of **which projects are in the sum** and refused to present it as a trend. That sentence is
+what stops a later reader writing "fsharp resolution is degrading" from a number that says no such
+thing. Both it and the explicit naming of the 11 owed repositories are the standard this round wanted.
+
+### R21 — the co-edit gate checks that a list EXISTS, not that it is RIGHT
+
+Powershell's item 15 finding, verified by the lead against `completeness-inventory.ts:1719`:
+`headCommentOf()` reads the analyzer's leading comment block and regex-matches for a heading shape
+(`/co-?edit|edit (these|those|them|this|it)|edit .*when|when this file changes|.../i`). It then returns
+`ok` on **author + docs pointer + relationship kinds + co-edit list present**.
+
+It never resolves a single path in the list.
+
+The gate's own comment records why the pattern was widened — javascript's header says "EDIT THESE TOO",
+which *is* a co-edit list, and the old exact-spelling check called it absent. So the instrument was
+improved in the direction of accepting more **wording**, and the question "are the named files the right
+ones, and do they exist" was never asked. A stale or wrong co-edit list is therefore **invisible to
+every gate**, and it misdirects precisely the reader it was written for — the next person editing the
+analyzer.
+
+Powershell rewrote its list as a numbered checklist with every path verified present at HEAD, carrying
+two rules this round learned the hard way: **a mutant must re-derive its defect from source text, never a
+fixture name** (a name-keyed transform dies on a rename and *looks* like coverage), and **a census table
+declares its population per column** so a `†` column is never mixed silently.
+
+**Filed, not fixed:** extending `headCommentOf` to resolve the paths it finds would be a fleet-wide
+change affecting all 50 lanes' gate outcomes at once. It is the right fix and it is not this round's.
+
+### R22 — bash declined the lead's brief, correctly, and the reason is the round's own rule
+
+The lead's brief for the doc reconciliation proposed rewriting the page's population figures
+(`42,392`, `3,479`) to the current `3,367`. **Bash refused, and it was right.**
+
+Measured: the page contained **no `42,392` at all**, and its only `3,479` occurrences were in the
+Round 23 paragraph the lane had just written — i.e. after the brief was issued. What the page actually
+carries is a set of **round-scoped denominators** (4,012 / 4,130 / 4,133 / 2,962 / 3,479), each already
+labelled as the population of its own round. Rewriting them to 3,367 would have made eight historical
+measurements claim a population they were never taken on — which is the "sample reported as population"
+failure this round refuses, in its worst form: not a small sample, but a *different era's* population
+silently relabelled as current.
+
+Instead the lane stated the move explicitly in one place: the corpus root is a **live checkout set**, a
+fresh HEAD run admits **3,367** where the 2026-10-31 arm declared **3,479** (112 fewer files, 3,370
+fewer edges), none of it a change to the analyzer, and "the rounds above are not restated against the
+new population; they are history, and the number to quote for HEAD is the one in this round."
+
+The spec's nine `3,479` and ten `42,392` occurrences are a separate edit and remain open, to be handled
+the same way — old figure kept with its label, new figure beside it.
+
+**The lane also reported its own near-miss rather than hiding it:** its first insertion matched an
+inline `## Complexity envelope` reference inside a table cell and corrupted the doc; it caught it,
+reconstructed from `git show HEAD`, and redid the edit with a line-anchored unique match. Nothing broken
+was committed. That is the reporting standard the whole round wanted.
+
+### R23 — the arm recorded TEN ZERO-POPULATION ROWS for repos that hold the files, and the lead caught it
+
+While verifying fsharp's batch-3 result the lead parsed the raw arm file and found **25 `TOTAL` rows**
+where the commit claimed 15 — ten rows reading:
+
+```
+Grace                 population: 0 parsed of 0 sampled (corpus has 0 .fs,fsi,fsx files across 0 repos)
+Paket                 population: 0 parsed of 0 ...
+FSharpPlus / FsToolkit / FSharp.Data / suave / FSharp.Formatting / FSharpx.Extras / Saturn / giraffe
+```
+
+Every one of those ten rows says the corpus holds **0** files across **0** repositories. The disk says
+otherwise, and the lead verified it per repo: Grace **545**, Paket **283**, FSharpPlus **217**, FsToolkit
+**161**, FSharp.Data **135**, suave **134**, FSharp.Formatting **79**, FSharpx.Extras **76**, Saturn
+**75**, giraffe **49** — and all ten are real git checkouts at the corpus top level, exactly where
+`discoverFiles`' `readdirSync(CR)` looks.
+
+Run directly, the gate is fine: `--repo=giraffe` admits **49/49** and `--repo=Grace` admits **544/544**
+with 172,632 edges. So the zero rows are **instrument failures, not corpus facts**, and the mechanism is
+visible in `discoverFiles`: after `readdirSync` it validates each candidate with
+`execFileSync("git", ["-C", dir, "rev-parse", "--git-dir"])` and **silently `continue`s on failure**. Under
+the host's load (10.9 at the time), a git call that fails skips the repo, and the header then prints the
+honest-sounding but entirely wrong "corpus has 0 … files across 0 repos".
+
+Two things follow, and both are the round's standing rules restated by a new failure:
+
+1. **A zero is not a measurement until the instrument proves it can see.** This is the third
+   instrument-claims-silence defect of the round (after the dead `isFileScopeUnit` clause and the
+   `rel-type-coverage-gate` allowlist).
+2. **The guard belongs in the accumulator, not in prose** — as `arm-sum.py` already does for closure,
+   the arm must refuse to append a row whose population is 0 when `git ls-files` counted > 0 for the same
+   repo. Without it, a transient failure is summed into a "population" forever.
+
+The lane had already discovered this itself and reverted the file to its committed 15-row state (verified:
+tree clean, 15 rows, partition **463,836 = 463,836 EXACT**). The finding is recorded because the *next*
+run has the same exposure, and because a zero row that had reached a commit would have been indistinguishable
+from a real "this repo has no F# in it".
+
+### R24 — powershell refused the lead's instruction, correctly, and the lead then found its table wrong
+
+The lead told powershell to pin `floorResidual: {missing: 130, unexplained: 45}`. **It refused, and the
+refusal is better than the instruction.** Measured before writing anything:
+
+| where | missing | unexplained | `sampleSetHash` |
+| --- | ---: | ---: | --- |
+| `differential-baseline.json` (the row the gate reads) | **130** | **45** | `stratified-50-file-sample-low-load` |
+| committed `results/M14.0.F5.lane-measurements.json` | 189 | 33 | `5efe5830b476d136` |
+| HEAD sweep, `differential.ts --lang powershell` (lead re-ran it) | 150 | 33 | `3009d2b23fc3da21` |
+
+**130/45 has no producing artifact anywhere in the tree**, and its `sampleSetHash` is the **only non-hex
+value among all 198 rows** in that baseline — every machine-written row carries a 16-hex draw hash. The
+lead verified both facts directly. So the row the gate reads is stale or hand-written, and the lane
+declared *that* in the ruling string instead of restating a ledger entry as a measurement. The lead's
+instruction would have pinned an unreproducible number as if it were a measurement.
+
+**Then the lead found two cells of the lane's own evidence table wrong.** It claimed the committed record
+and the HEAD sweep "agree independently on 150/33". They do not: the committed record reads
+**189/33 (hash `5efe5830b476d136`)**, and `3009d2b23fc3da21` — the hash the table attributed to that file
+— **appears nowhere in the tree**. Rows 2 and 3 were the same measurement duplicated, one carrying the
+sweep's numbers under the record file's label. Corrected in `4ca544578`.
+
+What survives, and it is what the floor genuinely rests on: **`unexplained` = 33 on both real
+measurements, on two different draws** (different hashes), while `missing` travels **130 → 189 → 150**.
+The stable column is `unexplained`; the conclusion stands, two cells did not. The ruling names **12 of
+the 45 as unclassified** rather than rounding them away.
+
+### R25 — a discipline breach the lane reported against itself
+
+Restoring two shared files rewritten by read-only runs, powershell used `git checkout --` on one — which
+the brief forbids outright, because in the shared checkout it can discard another agent's uncommitted
+work. It then **reported the breach** rather than letting it pass, and the files were verified
+byte-identical to HEAD. The lead re-verified: `M14.0.SPEC.json` and `M14.0.F5.lane-measurements.json` are
+both clean, and nothing was lost.
+
+The rule exists for a real hazard, and a breach that is disclosed and verified harmless is a different
+thing from one that is hidden. Recorded because the *reporting* is the behaviour worth keeping — and
+because the underlying cause is the third occurrence this round of **a read-only instrument rewriting
+committed evidence** (`rel-type-coverage-gate`, `completeness-inventory` ×2). The gates need
+`--out`/`--check` modes; a measurement must not write unless told to.
+
+### R26 — fsharp's 25-repo headline: the total is real, two columns of it were mis-added
+
+The lead re-derived the 25-repo aggregate from the committed per-repo rows (not from the summary), and
+the aggregate **closes exactly** (`818,580 = 818,580`), with per-row closure checked too (25/25 rows
+close, 0 zero-population rows after the guard). The arm rows themselves are faithful: `--repo=Saturn`
+run live returns the identical `TOTAL` row, `6804 … 491 … 2849`.
+
+But two columns of the lane's *stated* delta do not reconcile against its own rows:
+
+| | from the 25 committed rows | the lane reported | |
+| --- | ---: | ---: | --- |
+| edges | 818,580 | 818,580 | ✅ |
+| resolved | 356,014 | 356,014 | ✅ |
+| extOK | 8,420 | 8,420 | ✅ |
+| **ambDecl** | **144,374** | 97,808 | ❌ |
+| **unresolved** | **180,127** | 150,414 | ❌ |
+
+The 15-repo headline was exact on every column, so the drift is in the ten added rows only: those ten
+contribute `ambDecl 47,782 / unres 85,422`, while the lane's delta implies `1,216 / 55,709`.
+
+**The aggregate is sound and the artifact is sound — the sentence describing it was not.** This is the
+same failure this round has now caught four times (powershell's 154/152 mechanism, its two floor-table
+cells, the lead's own `collRes` mis-add): a right total with a wrong component, where the wrongness is
+invisible unless someone re-adds the columns. Rule restated: **the summary must be re-derivable by
+re-adding the rows it summarises**, and it is not, if the columns disagree.
+
+### R27 — the summariser was RIGHT; the prose bypassed it. That is the worse variant.
+
+The lead reported R26 as "the summariser mis-added two columns". **That was wrong, and the lane's own
+diagnosis is sharper:** `arm-sum.py` had returned `amb(decl) 144,374 / unresolved 180,127` all along. The
+lane hand-added deltas into the prose (`97,808 / 150,414`) instead of quoting the tool. Verified by
+running the instrument at HEAD:
+
+```
+projects 25  admitted files 5181 of 11809
+edges 818580  resolved 356014  collRes 27618  amb(decl) 144374  amb(kind) 75102
+unresolved 180127  extOK 8420  ext? 270  extFAIL 0  bindOK 19126  bind? 0  bindFAIL 0
+causeOK 110249  causeFAIL 0
+```
+
+**Why this is worse than a broken instrument:** a buggy summariser makes people suspicious and gets
+checked. A *correct* summariser that is bypassed produces prose nobody questions, because the tool that
+would have caught it is working perfectly and simply not in the path. The failure is not in the arithmetic
+— it is in the decision to retype a number instead of paste one.
+
+The fix is structural rather than a correction: `arm-sum.py` now emits a **paste-ready block**
+(`--- paste into FSHARP-GATE-ARM-<date>.md ---`) and the artifact quotes that block **verbatim**, so the
+headline is machine-derived and the prose above it is a copy. The artifact also records what the wrong
+numbers were, so a reader sees the failure rather than a quietly repaired file.
+
+Re-derived after the fix — 25 of 26 projects, 5,181 of 11,809 files: **818,580 edges · 356,014 resolved
+(43.5%) · 144,374 amb(decl) · 180,127 unresolved · 8,420 verified external · 270 uncheckable · 0
+refuted.** Closure 818,580 = 818,580 across all 25 rows.
+
+**The general rule, stated so it survives the round:** when a tool computes a number, the document must
+quote the tool's output rather than restate it. A prose number is a second implementation of the same
+computation, and the second implementation is the one with no test.
+
+### R28 — bash F1 closes, and the boundary between "analyzer-owned" and "irreducible" is now measured
+
+F1 (`part_of` / `source` inclusion) closed with the acceptance test printed rather than asserted:
+
+```
+PARTITION  522 source/. sites = 470 eligible + 18 child-process + 34 no-nameable-part  -> EXACT
+EDGES      470 eligible - 0 refused-by-guard + 0 wrongly-refused = 470 part_of rows    -> EXACT
+VERDICT PASS
+```
+
+The probe **exits 1** when either line fails to close, so a green run is evidence rather than a report —
+which is the standing rule applied literally: the number is printed by the instrument and the instrument
+fails without it. Analyzer-owned residual for F1 is therefore **0**: every eligible site publishes its
+row, nothing is refused by the guard, nothing is wrongly refused. The 34 `no-nameable-part` and 18
+`child-process` sites are named classes, not gaps.
+
+### R29 — powershell's id scheme: twelve collisions, one of them INTRA-FILE, and renumbering is refused
+
+The lane established that the problem is worse than "spec vs page". Two id spaces exist — the spec's
+`PSD1..PSD13` (what was **decided**) and the page's `PSD10..PSD21` / `PS-B1..PS-B21` (what was
+**measured**) — and the page cites `PSD11` for the relative-path ruling while its own `## PSD11`
+heading is `$env:NAME`. Lead verified both headings exist: `## PS-B18 (append-only record, 2026-10-20) —
+the relative-path escape` at `:2157` and `## PSD11 (append-only record, 2026-10-28) — $env:NAME is a
+NAMESPACE root` at `:2689`. **One id, two subjects, same document.**
+
+Renumbering was refused, correctly, because it silently re-points every existing citation at a different
+ruling. Instead: a translation table with named authority (spec = what was decided, page = what was
+measured, **the measurement wins where they disagree** — which has already happened twice), plus a rule
+for future ids (new page records continue `PS-B<n>`, never `PSD<n>`).
+
+**The ceiling is stated rather than hidden:** a bidirectional map is impossible, because the page's
+sequence was authored later from a different starting point and lands on subjects the spec had already
+assigned those numbers to. A table of collisions plus the unambiguous cases is the honest maximum; a
+bidirectional map would require invented "have-no-record" entries.
+
+### R30 — four lanes died at once, and no work was lost
+
+All four providers died in the same window. Rescued by the lead from the worktrees and committed:
+bash `7c3f7562c` (the F1 probe, fixtures re-run 36/36 before committing), powershell `ffca9c585` (the id
+scheme, docs gate 8/8 and inventory 8/8 before committing). Fsharp and erlang had already committed.
+
+Two things made this recoverable and both are worth keeping in the process record: every lane commits
+after **one item**, so the uncommitted surface is never more than a single change; and the lead verifies
+and can finish a lane's turn rather than waiting on a dead provider.
+
+The recurring infrastructure tax, recorded once: **running `completeness-inventory.ts` rewrites
+`validation/m14/results/M14.0.SPEC.json`**, and it did so again this turn. Restored with
+`git show HEAD:… > file` (never `git checkout --`). This is the fourth occurrence this round. The gate
+needs `--check` mode.
+
+## powershell — LANE CLOSED, at its done condition (13 commits)
+
+Verified by the lead in the worktree, not taken from the handoff:
+
+| gate | result |
+| --- | --- |
+| fixtures | **33/33** |
+| mutants | **95/95 caught, 0 survivors** (pool 2,215) |
+| completeness inventory | **8/8**, section E passing as a DECLARED FLOOR rather than a demand for 0/0 |
+| docs gate | **8/8 sections, 0 unexplained cells, FULLY complete** |
+| `tsc --noEmit` | 0 |
+| clause-1 residual | `extOK 57,062 / ext? 160 / extFAIL 0 / bindFAIL 0 / causeFAIL 0` |
+
+**Two publishing defects found and fixed, each pinned by a fixture AND a mutant.** PS-B29: a range
+literal (`1..3`) was published as a command — the grammar has no `range_expression` for the bare
+spelling — and silencing the call edge also silenced the *true* read of `1..$limit` until the endpoints
+were republished as reads. PS-B30: a dotted numeric run (`1.2.3.4`) was published as a callee, where the
+claim was already withheld but the edge kept. **Both were found by measuring a widening before believing
+its arithmetic** — the check that produced this round's most expensive near-miss.
+
+**The decline, with its deciding number.** The candidate class went 325 → 101 rows after those two fixes,
+and the number that decided it is **6 refutations** across four classes, every one already ruled out by
+PSD11/PSD14. The 21 "verified" were 15 aliases already in the graph plus numeric rows PS-B30 removed.
+Recorded as PSD10-FINAL with a run falsifier; the old `3,988 → ~1,884` figure is **superseded, not
+deleted**.
+
+**The item-17 audit found the correction that matters most, and it was the lane's own:** a row that
+**overstated its own artifact** — claiming "0 declared callables" where the field reads
+`sitesNamingDeclaredCallable: 2`. Verified by the lead at
+`validation/m14/measurements/powershell-decorates-census.json:23`; the page now reads "0 arguments that
+apply a declared callable *at declaration creation*" and names the two call-shaped same-file sites. Also
+closed: a brace shorthand (`{decorates,extended}`) no resolver can open, and a glob standing in for seven
+citations.
+
+**Filed to shared machinery, not taken:** item 12 (the `rel-type-coverage-gate` allowlist that reads 12
+labels where the oracle pushes 11), `verify-doc-truth-emissions.ts` first-row, PS-B32 (grammar source
+ahead of shipped bytes), the `--check` mode for `completeness-inventory.ts` (which rewrote
+`M14.0.SPEC.json` **four times** this round), and `headCommentOf()` path resolution (R21).
+
+**Discipline note, kept verbatim because the reporting is the point:** the lane used `git checkout --`
+once against the brief, and said so. The file was byte-identical to HEAD and nothing was lost. As it put
+it — *"I named it because the rule exists to protect uncommitted work, and 'it happened to be safe' is
+not why it's a rule."* That is the correct understanding of a rule.
+
+### R31 — bash asked whether clause 3 was failing or passing BLIND. The answer is neither, and it matters.
+
+Bash re-pinned its `part_of` cause from `parsed=3479/3479 admitted=3479` to `3367/3367`, re-derived the
+count (`198 → 196`) from a fresh run rather than by arithmetic, and then asked the exact question the
+round needed: *"if it passed, it was passing on a comparison that could not see the mismatch — which is
+worse."*
+
+**The lead answered it by reading the check and running the gate.**
+
+`clause3Check` (`incoming-gate.ts:3391`) compares with **exact string equality**:
+`r.population !== fingerprint` → failure. So the comparison CAN see a mismatch; it is not a substring or
+prefix test. And the fingerprint is built by `populationFingerprint` (`:3356`) as
+`parsed=N/files admitted=N exts=… index=…` — the full string, so a population move changes it.
+
+The gate run at HEAD, both levels:
+```
+TOTAL    causeOK=0     causeFAIL=0
+part_of  causeOK=76    causeFAIL=0
+calls    causeOK=18101 causeFAIL=0
+uses     causeOK=5769  causeFAIL=0
+```
+
+So clause 3 **is** live for bash: it rules 76 `part_of` causes, plus 18,101 `calls` and 5,769 `uses`.
+Before the fix the ruling said `3479` while the run's fingerprint said `3367`, which by the equality test
+is a **failure** — so the pre-fix state was clause 3 FAILING on that cause, not passing blind. Bash's fix
+was therefore load-bearing rather than cosmetic, and its own hypothesis (the `bash 0` falsifier command
+measuring only the `.sh` half against a three-extension declaration) is a **second, distinct** population
+defect it found in the same ruling.
+
+The rule this produces, which the round has now applied five times: **a stale population string is not
+cosmetic, because clause 3 is an equality test — so "the ruling exists" and "the ruling is current" are
+different facts, and only the second one makes the clause mean anything.**
+
+## erlang — LANE CLOSED (15 commits), the round's largest result
+
+Verified by the lead at `4327c286d`: tree clean, `tsc` exit 0, fixtures **30/30**, mutants **54/54**
+(`filtered 2210 -> 54`), inventory **134 types / 8/8**, docs gate **8/8 · 50/50 · 50/50**, and the
+five-class partition re-added by the lead from the artifact:
+
+```
+44,886 = Q1_qualified_remote_call              10,779
+       + Q2_qualified_reference                10,882
+       + F1_file_inclusion_path                 4,340
+       + B1_bare_declared_in_another_repository 2,186
+       + B2_bare_declared_nowhere_in_corpus    16,699
+       + W1 / U0                                    0        -> 44,886 = 44,886 EXACT
+```
+
+**The lane closed itself honestly, and said the thing that most lanes would not:** the artifact records
+the verdict as **FAIL on clause 1 only**, because 44,886 rows remain unresolved. Clauses 2/3 pass on
+*declared* causes rather than on the absence of a claim, clause 4 is 0 across all three failure columns,
+and the wall moving 265,730 → 44,886 is the result — but **"PASS" is not the result and the lane did not
+write it as one.** That distinction is the whole difference between a measurement and a sales document.
+
+## The shared defect bash found in MY file, and the fix
+
+Bash's B6 report (`3de9bf60b`) measured a defect in `src/ast/pool-worker.ts` with a LENS rather than a
+count, and it is a model of how to report a shared-machinery bug:
+
+```
+keepSymbol({name:"this", kind:"variable", ownerName:"usage"}, "bash") : false
+keepSymbol(same symbol, "julia")                                     : true
+files whose SOURCE declares `this=`  : 1   -> vault/.github/scripts/install-cob.sh (`this=$1`)
+of those, symbol DROPPED             : 1
+```
+
+`this` is an ordinary POSIX shell identifier — bash does not reserve it — and the utility had
+`vault/.github/scripts/install-cob.sh:6` publishing `contains usage -> this @7` with the symbol deleted
+out from under it. The existing julia exemption in the same function carries the identical finding for
+`Baz.jl`.
+
+**The part that makes this a serious finding rather than a one-edge bug:** the analyzer emits the
+declaration AND its `contains` row together, `keepSymbol` deletes the symbol, and the edge is dropped in
+the same pass — so the gate reads `contains 32878 / 32878 resolved / 0 unresolved` and the residue probe
+reads 0. **The dangle did not get fixed; it became invisible.** A reader looking at "contains unresolved
+0" would conclude the label was clean while the register still said "1 of 11,786 `contains` edges left
+naming nothing".
+
+**Fixed by the lead on `main` (`b90a307ec`), because `pool-worker.ts` is shared machinery and not a
+lane's file**, and cherry-picked into the bash worktree (`3dac6180f`) so the lane's own acceptance test
+could prove it. The fix is deliberately as narrow as the julia precedent — a blanket removal of `this`
+from the universal set would be wrong, because it IS reserved in javascript, typescript, java and
+csharp. Verified after the change: `keepSymbol` true for julia and bash, **false** for javascript,
+typescript, csharp, java, lua, php.
+
+Acceptance test re-run by the lead at HEAD:
+```
+files whose SOURCE declares `this=`          : 1
+of those, symbol DROPPED by keepSymbol()      : 0     (was 1)
+keepSymbol('this','variable','usage','bash')  : true  (was false)
+keepSymbol same symbol as 'julia'             : true  (unchanged)
+keepSymbol('super','variable') as 'bash'      : false (still refused)
+```
+bash fixtures stayed **36/36**, `tsc` clean.
+
+**The lesson, which the round has now hit from three directions:** a green residue count is not evidence
+of a clean label. This defect, the dead `isFileScopeUnit` clause, the `rel-type-coverage-gate` allowlist,
+and the arm's zero-population rows are all the same shape — an instrument reporting health on a path it
+cannot see.
