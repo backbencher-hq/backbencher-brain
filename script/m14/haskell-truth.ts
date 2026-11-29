@@ -191,8 +191,16 @@ function foreignEntity(node: Node): string | undefined {
   // HEADER and an ENTITY in one string. The analyzer reads the entity; this oracle published the
   // whole string, so 16 real edges read as MISSING and the analyzer's entity rows read as
   // fabrication. Splitting on whitespace is the spec's own shape, not the analyzer's rule.
-  const parts = t.trim().split(/\s+/)
-  return parts[parts.length - 1] || undefined
+  // char scan rather than a regex: the lane's analyzers and helpers keep zero regex literals.
+  const parts: string[] = []
+  let cur = ""
+  for (const ch of t) {
+    if (ch === " " || ch === "\t" || ch === "\n" || ch === "\r") {
+      if (cur) { parts.push(cur); cur = "" }
+    } else cur += ch
+  }
+  if (cur) parts.push(cur)
+  return parts.length > 0 ? parts[parts.length - 1] : undefined
 }
 
 /** Type-name leaves in a type expression, skipping type VARIABLES (`a`, `f`). */
