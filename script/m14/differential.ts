@@ -19215,14 +19215,10 @@ export function deriveCleanEdges(root: any): { label: string; from: string; targ
           const kind = currentScope && (currentScope.kind === "interface" || currentScope.kind === "class") ? "method" : "function"
           scopeStack.push({ node, name: nm, kind })
           pushedScope = true
-          const fb = frameBinders.get(node.id)
-          if (fb) {
-            localsStack.push(fb)
-            stack.push({ node, exit: true, hasRestore: true, restore: undefined, popLocals: true } as any)
-          }
-          // A FRAME'S PATTERN NAMES SHADOW MODULE CALLABLES (mirror of `frameParams`): `takeWhile f [a:x]
-          // | f a = ...` applies the function ARGUMENT. They resolve to a marker that names no edge.
-          const params = new Map<string, string>()
+          // The frame's where-locals AND its pattern-bound names go into ONE map, pushed once, so the
+          // exit frame pops exactly what was pushed. Two pushes with one pop leaked the previous frame's
+          // locals into the next declaration (`repeatn -> take.take`, 302 rows).
+          const params = new Map<string, string>(frameBinders.get(node.id) ?? [])
           {
             const collect = (x: any): void => {
               if (!x) return
@@ -19234,7 +19230,10 @@ export function deriveCleanEdges(root: any): { label: string; from: string; targ
               for (const p of (node.childrenForFieldName?.(field) ?? [])) collect(p)
             }
           }
-          if (params.size > 0) localsStack.push(params)
+          if (params.size > 0) {
+            localsStack.push(params)
+            stack.push({ node, exit: true, hasRestore: true, restore: undefined, popLocals: true } as any)
+          }
         }
       }
     } else if (node.type === "generic_case_definition") {
