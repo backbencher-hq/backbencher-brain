@@ -1,0 +1,129 @@
+{
+  "at": "2026-11-29T09:01:38.551Z",
+  "repo": "alamofire",
+  "dumpPath": "validation/m14/measurements/swift-calls-dump-alamofire-2026-11-29.txt",
+  "filesParsed": 98,
+  "declaredNames": 2279,
+  "residualRows": 3732,
+  "claimKeysOnResidual": [
+    "-"
+  ],
+  "reasonCodesOnResidual": [
+    "-"
+  ],
+  "causes": {
+    "C. declared but AMBIGUOUS (many declarations)": {
+      "rows": 1538,
+      "distinct": 92,
+      "share": 0.4121,
+      "top": [
+        "fulfill(385)",
+        "response(182)",
+        "request(92)",
+        "completion(67)",
+        "validate(58)",
+        "responseDecodable(49)",
+        "evaluate(46)",
+        "append(43)",
+        "map(37)",
+        "serializingDecodable(37)",
+        "method(35)",
+        "publishDecodable(33)"
+      ]
+    },
+    "B. declared but UNRESOLVED (bind failed)": {
+      "rows": 812,
+      "distinct": 83,
+      "share": 0.2176,
+      "top": [
+        "request(201)",
+        "write(78)",
+        "download(68)",
+        "append(61)",
+        "streamRequest(58)",
+        "encode(57)",
+        "upload(34)",
+        "cancel(29)",
+        "read(24)",
+        "resume(14)",
+        "urlSession(14)",
+        "map(12)"
+      ]
+    },
+    "A1. undeclared: XCTest framework (test-only API)": {
+      "rows": 781,
+      "distinct": 4,
+      "share": 0.2093,
+      "top": [
+        "expectation(390)",
+        "waitForExpectations(333)",
+        "wait(53)",
+        "fulfillment(5)"
+      ]
+    },
+    "A3. undeclared: stdlib/Foundation extension member": {
+      "rows": 272,
+      "distinct": 28,
+      "share": 0.0729,
+      "top": [
+        "async(62)",
+        "dispatchPrecondition(40)",
+        "contains(28)",
+        "forEach(16)",
+        "appendingPathComponent(13)",
+        "joined(10)",
+        "removeAll(9)",
+        "yield(9)",
+        "allSatisfy(9)",
+        "asyncAfter(8)",
+        "withCheckedContinuation(8)",
+        "open(5)"
+      ]
+    },
+    "A6. undeclared: UNCLASSIFIED (needs a named cause)": {
+      "rows": 209,
+      "distinct": 105,
+      "share": 0.056,
+      "top": [
+        "handler(24)",
+        "completionHandler(23)",
+        "closure(9)",
+        "assertionFailure(8)",
+        "onResult(8)",
+        "onResponse(5)",
+        "jsonObject(4)",
+        "validation(3)",
+        "transform(3)",
+        "monitor(3)",
+        "components(3)",
+        "contentTypes(3)"
+      ]
+    },
+    "A2. undeclared: Combine reactive operator": {
+      "rows": 113,
+      "distinct": 11,
+      "share": 0.0303,
+      "top": [
+        "sink(51)",
+        "compactMap(23)",
+        "flatMap(10)",
+        "eraseToAnyPublisher(6)",
+        "first(5)",
+        "prefix(4)",
+        "dropFirst(4)",
+        "setFailureType(3)",
+        "subscribe(3)",
+        "filter(3)",
+        "assign(1)"
+      ]
+    },
+    "A5. undeclared: closure parameter ($0 etc.)": {
+      "rows": 7,
+      "distinct": 1,
+      "share": 0.0019,
+      "top": [
+        "$0(7)"
+      ]
+    }
+  }
+}
