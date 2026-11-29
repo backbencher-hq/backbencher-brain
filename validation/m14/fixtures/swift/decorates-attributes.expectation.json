@@ -1,0 +1,105 @@
+{
+  "fixtureId": "swift/decorates-attributes",
+  "language": "swift",
+  "authoredBeforeAnalyzerRun": true,
+  "rationale": "THE MISSING EMITTER. `grep -c decorates src/ast/real-swift-analyzer.ts` returned **0** for the entire analyzer, so the gate read `decorates 0` on a language where Swift ATTRIBUTES are everywhere. That was an absence of CODE, not an absence of fact. The proving census over alamofire's tracked Source/ files counts **567 attribute occurrences across 11 distinct names** (@escaping 153, @Sendable 152, @available 82, @discardableResult 68, @preconcurrency 67, @unchecked 23, @autoclosure 9, @_disfavoredOverload 6, @_spi 5, @unknown 1, @_exported 1); a SwiftUI project adds @State/@Published/@ObservedObject/@EnvironmentObject/@MainActor/@propertyWrapper/@objc/@IBOutlet. Groovy recovered 13,961 rows by giving this label a citation; swift's first defect was simpler and larger \u2014 no edge existed at all. THE GRAMMAR WAS PROBED, NOT ASSUMED (.swtmp/deco.swift through the pinned wasm): an attribute is `declaration > modifiers > attribute > user_type > type_identifier`, so the NAME is the type_identifier and an argument list lives INSIDE the attribute. THE CONTRACT IS THE FAMILY'S (groovy src/ast/real-groovy-analyzer.ts decorates block, javascript real-javascript-analyzer.ts:3003, python real-python-analyzer.ts:6112): source = the DECORATED declaration, target = the decorator's NAME LEAF, metadata {isDecorator, decoratorLine}, tier `structural` and confidence 1.0 because a decorator is WRITTEN in the declaration header \u2014 a declaration fact read directly, not inferred. FOUR WRONG SHAPES ARE PINNED AS FORBIDS: (1) the argument list must not become the target (@available(iOS 15.0, *) names `available`, never `iOS` or `15.0`); (2) the '@' sigil must not survive into the target; (3) a PARAMETER-level attribute (@escaping, the corpus'smost common at 153) must not fabricate an edge, because Swift parameters are not symbols in this lane; (4) the bound of a generic must not be decorated.",
+  "expectRelationships": [
+    {
+      "type": "decorates",
+      "from": "Store",
+      "target": "MainActor",
+      "meta.isDecorator": true,
+      "confidenceMin": 1.0,
+      "note": "TYPE-LEVEL: the class itself is decorated, not only its members \u2014 the same fact groovy pins first"
+    },
+    {
+      "type": "decorates",
+      "from": "items",
+      "target": "Published",
+      "meta.isDecorator": true,
+      "confidenceMin": 1.0,
+      "note": "PROPERTY-WRAPPER on a stored property \u2014 @Published is the Combine idiom and the reason these attributes carry framework meaning"
+    },
+    {
+      "type": "decorates",
+      "from": "flag",
+      "target": "State",
+      "meta.isDecorator": true,
+      "confidenceMin": 1.0,
+      "note": "the SwiftUI property-wrapper case, corrected from the row above: the DECORATED declaration is the variable `flag`"
+    },
+    {
+      "type": "decorates",
+      "from": "save",
+      "target": "available",
+      "meta.isDecorator": true,
+      "confidenceMin": 1.0,
+      "note": "THE ARGUMENT-LIST CASE \u2014 @available(iOS 15.0, *) must yield the NAME `available` and nothing else. This is the row a naive 'use the attribute's source text' reader fails."
+    },
+    {
+      "type": "decorates",
+      "from": "save",
+      "target": "discardableResult",
+      "meta.isDecorator": true,
+      "confidenceMin": 1.0,
+      "note": "STACKED attributes: all three on `save` must be emitted, not just the first"
+    },
+    {
+      "type": "decorates",
+      "from": "save",
+      "target": "objc",
+      "note": "the third stacked attribute \u2014 @objc is the Objective-C interop decorator"
+    },
+    {
+      "type": "decorates",
+      "from": "GenericStore",
+      "target": "MainActor",
+      "note": "GENERIC + attribute: the attribute must survive on a generic declaration"
+    },
+    {
+      "type": "decorates",
+      "from": "put",
+      "target": "discardableResult",
+      "note": "attribute-bearing function inside a generic type"
+    },
+    {
+      "type": "decorates",
+      "from": "Wrapper",
+      "target": "propertyWrapper",
+      "note": "@propertyWrapper is an attribute on a TYPE whose own name is also declared \u2014 the case where adding this name to a claim list would be WRONG, which is why this emitter ships with NO citation"
+    },
+    {
+      "type": "decorates",
+      "from": "Direction",
+      "target": "frozen",
+      "note": "ENUM path: `@frozen` must not be a blind spot tied to the class/struct paths only"
+    }
+  ],
+  "forbidRelationships": [
+    {
+      "type": "decorates",
+      "target": "iOS",
+      "comment": "THE ARGUMENT LIST MUST NOT BECOME A TARGET \u2014 @available(iOS 15.0, *) names the attribute `available`; `iOS` is an operand"
+    },
+    {
+      "type": "decorates",
+      "target": "15.0",
+      "comment": "same defect, numeric operand form"
+    },
+    {
+      "type": "decorates",
+      "target": "@MainActor",
+      "comment": "THE SIGIL MUST NOT SURVIVE. The family contract publishes the NAME LEAF (`MainActor`), matching the symbol's own decorators list so the edge and the list can be joined \u2014 groovy pins the identical rule"
+    },
+    {
+      "type": "decorates",
+      "target": "escaping",
+      "comment": "PARAMETER-LEVEL ATTRIBUTE, AND THE POINT IS THAT NO EDGE APPEARS. `@escaping` (153 occurrences, the corpus's most common) sits on a parameter, and Swift parameters are not symbols in this lane, so there is no decorated declaration to name. Emitting here would fabricate an edge with a made-up source. This forbid is the one that stops a 'walk every attribute in the file' reader."
+    },
+    {
+      "type": "decorates",
+      "target": "Equatable",
+      "comment": "a generic BOUND is not a decorator: `struct S<T: Equatable>` writes no attribute, so no decorates edge may name the constraint"
+    }
+  ]
+}

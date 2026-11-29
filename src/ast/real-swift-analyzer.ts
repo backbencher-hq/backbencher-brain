@@ -1029,6 +1029,39 @@ export class RealSwiftAnalyzer implements ASTEngine.LanguageAnalyzer {
       context?.overrideCompanion ?? cross.companion,
       cross.getParents(classHierarchy),
     )
+    // ── `decorates` — THE MISSING EMITTER (2026-11-29, boom round) ────────────────────────────────
+    //
+    // MEASURED DEFECT: `grep -c decorates real-swift-analyzer.ts` returned **0** for the whole
+    // analyzer, so the gate read `decorates 0` on a language where Swift ATTRIBUTES are everywhere.
+    // A census over alamofire's tracked `Source/` files counts **567 attribute occurrences** across
+    // 11 distinct names — `@escaping` 153, `@Sendable` 152, `@available` 82, `@discardableResult` 68,
+    // `@preconcurrency` 67, `@unchecked` 23, `@autoclosure` 9, `@_disfavoredOverload` 6, `@_spi` 5,
+    // `@unknown` 1, `@_exported` 1 — and a SwiftUI project adds `@State`, `@Published`,
+    // `@ObservedObject`, `@EnvironmentObject`, `@MainActor`, `@propertyWrapper`, `@objc`, `@IBOutlet`
+    // and the rest of the property-wrapper family. **A zero here was a MISSING EMITTER, not an
+    // absence** — groovy recovered 13,961 rows by giving this exact label a citation.
+    //
+    // THE GRAMMAR WAS PROBED, NOT ASSUMED (`.swtmp/deco.swift` through the pinned wasm):
+    //
+    //     class_declaration
+    //       modifiers
+    //         attribute
+    //           user_type > type_identifier "MainActor"
+    //         visibility_modifier
+    //
+    // so an attribute is a child of the declaration's `modifiers` node, and its NAME is the
+    // `type_identifier` under `attribute > user_type`. `@available(iOS 15.0, *)` carries the argument
+    // list INSIDE the attribute, so the leaf below is still the name (`available`) and not an operand.
+    //
+    // EMITTED FROM `symbol.annotations`, WHICH THE ANALYZER ALREADY COLLECTS — no second walk. The
+    // source spelling is `@State` / `@available(...)`; the node text is normalised to the NAME so the
+    // edge target is a declaration-shaped identifier rather than a source fragment.
+    //
+    // NO CITATION ON THESE EDGES YET, deliberately. Swift's attribute vocabulary is large and its
+    // platform/user split is not established by any census this lane has run, so a `strict-absent`
+    // list here would be a guess dressed as evidence. The edges are emitted and the residual is
+    // COUNTED; a claim is a separate, priced decision (see the doc's coverage table).
+    this.emitDecorates(relationships, symbols)
     this.classifyEvidenceTier(relationships)
 
     return {
@@ -1250,6 +1283,10 @@ export class RealSwiftAnalyzer implements ASTEngine.LanguageAnalyzer {
     // the pinned grammar parses generics as type_parameters, checked in the
     // OR below). Removed per the dead-literal audit.
     const meta: Record<string, any> = { isProtocol: true, hasGenerics: this.hasChildType(node, "type_parameters") }
+    // The protocol path is separate code, so it needs the same type-level attribute collection as
+    // handleDeclaration — otherwise `@MainActor protocol P` is a blind spot by construction.
+    const protoAttrs = this.extractAttributes(node)
+    if (protoAttrs.length > 0) meta.annotations = protoAttrs
     if (meta.hasGenerics) patternsObj["Generics"] = true
     const vis = this.getVisibility(node)
     const symbol = this.createSymbol(nameNode.text, ASTEngine.SymbolKind.Interface, nameNode, parent, symbols, meta, vis, this.getDeclaredVisibility(node), localScope)
@@ -1349,6 +1386,13 @@ export class RealSwiftAnalyzer implements ASTEngine.LanguageAnalyzer {
     const meta: Record<string, any> = {
       hasGenerics: this.hasChildType(node, "type_parameters"),
     }
+    // TYPE-LEVEL ATTRIBUTES. `handleFunction` and `handleVariable` have always carried
+    // `meta.annotations`; the TYPE path never did, so `@MainActor class`, `@frozen enum`,
+    // `@propertyWrapper struct` and every other type attribute existed only as source text. Found by
+    // the decorates fixture, which is exactly what it was written to do — the type-level rows were
+    // the ones missing while the member-level rows passed.
+    const typeAttrs = this.extractAttributes(node)
+    if (typeAttrs.length > 0) meta.annotations = typeAttrs
     if (meta.hasGenerics) patternsObj["Generics"] = true
     if (kind === ASTEngine.SymbolKind.Struct) meta.isValueType = true
     if (kind === ASTEngine.SymbolKind.Enum) meta.isValueType = true
@@ -2964,6 +3008,54 @@ export class RealSwiftAnalyzer implements ASTEngine.LanguageAnalyzer {
       else if (this.hasExportedAttribute(node)) reExportForm = "underscored_exported_import"
     }
     return reExportForm
+  }
+
+  /**
+   * Emit one `decorates` edge per attribute on each declaration. See the call site for the census
+   * that proved the emitter was missing and the probed grammar shape.
+   */
+  private emitDecorates(
+    relationships: ASTEngine.UniversalRelationship[],
+    symbols: ASTEngine.UniversalSymbol[],
+  ): void {
+    for (const sym of symbols) {
+      const raw = sym.annotations
+      if (!raw) continue
+      let annotations: unknown
+      try { annotations = typeof raw === "string" ? JSON.parse(raw) : raw } catch { continue }
+      if (!Array.isArray(annotations)) continue
+      for (const entry of annotations) {
+        if (typeof entry !== "string") continue
+        // `@State` -> `State`; `@available(iOS 15.0, *)` -> `available`. The argument list is the
+        // attribute's PAYLOAD, not part of its name, and a source fragment is not a declaration.
+        let name = entry.trim()
+        if (!name.startsWith("@")) continue
+        name = name.slice(1)
+        const paren = name.indexOf("(")
+        if (paren !== -1) name = name.slice(0, paren)
+        name = name.trim()
+        if (!name) continue
+        relationships.push({
+          type: ASTEngine.RelationshipType.Decorates,
+          source: sym.name,
+          target: name,
+          isExternal: true,
+          weight: 1,
+          // THE FAMILY'S CONFIDENCE AND TIER, matched deliberately: a decorator is WRITTEN in the
+          // declaration's header, which is a DECLARATION FACT — `structural` at 1.0, exactly as the
+          // groovy/javascript/python emitters classify it. Anything less would say this lane is less
+          // sure of a fact it read directly.
+          confidence: 1.0,
+          ...(typeof sym.range?.startLine === "number" ? { line_number: sym.range.startLine } : {}),
+          metadata: {
+            isDecorator: true,
+            decoratorLine: typeof sym.range?.startLine === "number" ? sym.range.startLine : null,
+            isSwiftAttribute: true,
+            decoratedDeclaration: sym.name,
+          },
+        })
+      }
+    }
   }
 
   private extractAttributes(node: Node): string[] {

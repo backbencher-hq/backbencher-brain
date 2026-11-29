@@ -4,6 +4,7 @@ PASS  swift/attributed-enum-case
 PASS  swift/bare-member-read-uses
 PASS  swift/base-kind-presumption
 PASS  swift/case-pattern-recovery
+PASS  swift/decorates-attributes
 PASS  swift/edges-and-patterns
 PASS  swift/enum-construction-splice
 PASS  swift/error-recovery-nominal
@@ -21,11 +22,12 @@ PASS  swift/reexported-import
 PASS  swift/renders-view-body
 PASS  swift/scoped-import-metadata
 PASS  swift/single-letter-construction
+PASS  swift/type-parameters
 PASS  swift/unwrap-write-gate
 PASS  swift/write-gate
 PASS  swift/xctest-citation
 
-summary: {"swift":{"pass":24,"fail":0}}
+summary: {"swift":{"pass":26,"fail":0}}
 (baseline gate covers only the 1 lane(s) this scoped run selected; a full run is the milestone's gate)
 fixture baseline gate: no regressions
 
