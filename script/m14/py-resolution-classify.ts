@@ -54,12 +54,21 @@ if (!LOG) {
   process.exit(2)
 }
 const raw = readFileSync(LOG, "utf8")
-const text = raw.replace(/\u0000/g, "")
+// THE NUL BYTE IS PART OF THE SPELLING, NOT NOISE. A binding-family target is written
+// `<callable>\u0000<binding>` (the gate's own convention), so stripping NULs from the log rewrote
+// exactly the 13,046 rows the cause-join then could not match — and control C reported it as "found NO
+// analyzer edge" rather than as the corruption it was.
+const text = raw
 
 // ── TABLE 1 ─────────────────────────────────────────────────────────────────────────────────
 type Row = {
   edges: number; resolved: number; collRes: number; ambDecl: number; ambKind: number
   unresolved: number; extOK: number; extUnv: number; extFail: number
+  /** THE BINDING FAMILY (bindOK / bind? / bindFAIL) plus the declared causes. Added 2026-11-27: the
+   *  dump gained `bindingVerified` when the `importedBinding` claim went live (13,046 rows on this
+   *  population), and without these fields every one of them counted as `unknown outcome`, so the
+   *  classifier exited 3 and reported a broken DUMP instead of a broken CLASSIFIER. */
+  bindOK: number; bindUnv: number; bindFail: number; causeOK: number; causeFail: number
 }
 const table = new Map<string, Row>()
 const tableOrder: string[] = []
@@ -74,13 +83,14 @@ for (const line of text.split("\n")) {
   const r: Row = {
     edges: +m[2]!, resolved: +m[3]!, collRes: +m[4]!, ambDecl: +m[5]!, ambKind: +m[6]!,
     unresolved: +m[7]!, extOK: +m[8]!, extUnv: +m[9]!, extFail: +m[10]!,
+    bindOK: +m[11]!, bindUnv: +m[12]!, bindFail: +m[13]!, causeOK: +m[14]!, causeFail: +m[15]!,
   }
   if (!table.has(label)) tableOrder.push(label)
   table.set(label, r)
 }
 for (const line of text.split("\n")) {
   const m = line.match(/^TOTAL\s+(\d+)\s+(\d+)\s+(\d+)\s+(\d+)\s+(\d+)\s+(\d+)\s+(\d+)\s+(\d+)\s+(\d+)\s+(\d+)\s+(\d+)\s+(\d+)\s+(\d+)\s+(\d+)\s*$/)
-  if (m) { totalRow = { edges:+m[1]!,resolved:+m[2]!,collRes:+m[3]!,ambDecl:+m[4]!,ambKind:+m[5]!,unresolved:+m[6]!,extOK:+m[7]!,extUnv:+m[8]!,extFail:+m[9]! }; break }
+  if (m) { totalRow = { edges:+m[1]!,resolved:+m[2]!,collRes:+m[3]!,ambDecl:+m[4]!,ambKind:+m[5]!,unresolved:+m[6]!,extOK:+m[7]!,extUnv:+m[8]!,extFail:+m[9]!,bindOK:+m[10]!,bindUnv:+m[11]!,bindFail:+m[12]!,causeOK:+m[13]!,causeFail:+m[14]! }; break }
 }
 if (table.size === 0 || totalRow === null) {
   console.error("CONTROL FAILED: TABLE 1 (or its TOTAL row) not found in the gate log — this must be a --dump run of the gate")
@@ -103,29 +113,41 @@ for (const line of text.split("\n")) {
 
 // ── CONTROL A/B ─────────────────────────────────────────────────────────────────────────────
 const problems: string[] = []
-const perLabelDump = new Map<string, { amb: number; unres: number; extUnv: number; extFail: number; extOk: number }>()
+type DumpCounts = { amb: number; unres: number; extUnv: number; extFail: number; extOk: number; bind: number; bindUnv: number; bindFail: number }
+const EMPTY_COUNTS: DumpCounts = { amb: 0, unres: 0, extUnv: 0, extFail: 0, extOk: 0, bind: 0, bindUnv: 0, bindFail: 0 }
+const perLabelDump = new Map<string, DumpCounts>()
 for (const r of rows) {
   let d = perLabelDump.get(r.label)
-  if (!d) { d = { amb: 0, unres: 0, extUnv: 0, extFail: 0, extOk: 0 }; perLabelDump.set(r.label, d) }
+  if (!d) { d = { ...EMPTY_COUNTS }; perLabelDump.set(r.label, d) }
   if (r.outcome === "unresolved") d.unres++
   else if (r.outcome.startsWith("amb")) d.amb++
   else if (r.outcome === "externalUnverified") d.extUnv++
   else if (r.outcome === "externalRefuted") d.extFail++
   else if (r.outcome === "externalVerified") d.extOk++
+  // THE BINDING FAMILY IS AN OUTCOME, NOT AN ANOMALY — see the note on the Row type.
+  else if (r.outcome === "bindingVerified") d.bind++
+  else if (r.outcome === "bindingUnverified") d.bindUnv++
+  else if (r.outcome === "bindingRefuted") d.bindFail++
   else problems.push(`unknown outcome "${r.outcome}" on ${r.label} ${r.file}:${r.line}`)
 }
 for (const [label, row] of table) {
-  const d = perLabelDump.get(label) ?? { amb: 0, unres: 0, extUnv: 0, extFail: 0, extOk: 0 }
+  const d = perLabelDump.get(label) ?? { ...EMPTY_COUNTS }
   if (d.amb !== row.ambDecl) problems.push(`CONTROL A: ${label} dump amb=${d.amb} != TABLE amb=${row.ambDecl}`)
   if (d.unres !== row.unresolved) problems.push(`CONTROL A: ${label} dump unresolved=${d.unres} != TABLE unresolved=${row.unresolved}`)
   if (d.extUnv !== row.extUnv) problems.push(`CONTROL A: ${label} dump ext?=${d.extUnv} != TABLE ext?=${row.extUnv}`)
   if (d.extFail !== row.extFail) problems.push(`CONTROL A: ${label} dump extFAIL=${d.extFail} != TABLE extFAIL=${row.extFail}`)
   if (d.extOk !== row.extOK) problems.push(`CONTROL A: ${label} dump externalVerified=${d.extOk} != TABLE extOK=${row.extOK}`)
-  const sum = row.resolved + row.ambDecl + row.unresolved + row.extOK + row.extUnv + row.extFail
+  if (d.bind !== row.bindOK) problems.push(`CONTROL A: ${label} dump bindOK=${d.bind} != TABLE bindOK=${row.bindOK}`)
+  if (d.bindUnv !== row.bindUnv) problems.push(`CONTROL A: ${label} dump bind?=${d.bindUnv} != TABLE bind?=${row.bindUnv}`)
+  if (d.bindFail !== row.bindFail) problems.push(`CONTROL A: ${label} dump bindFAIL=${d.bindFail} != TABLE bindFAIL=${row.bindFail}`)
+  // THE GATE'S OWN CLOSURE FORMULA, copied rather than re-derived: every TABLE 1 column except the
+  // derived ones (collRes, ambKind) sums to `edges`, declared causes included.
+  const sum = row.resolved + row.ambDecl + row.unresolved + row.bindOK + row.bindUnv + row.bindFail +
+    row.extOK + row.extUnv + row.extFail + row.causeOK + row.causeFail
   if (sum !== row.edges) problems.push(`CONTROL B: ${label} closure ${sum} != edges ${row.edges}`)
 }
 const colSum = (k: keyof Row) => [...table.values()].reduce((a, r) => a + (r[k] as number), 0)
-for (const k of ["edges","resolved","collRes","ambDecl","ambKind","unresolved","extOK","extUnv","extFail"] as const) {
+for (const k of ["edges","resolved","collRes","ambDecl","ambKind","unresolved","extOK","extUnv","extFail","bindOK","bindUnv","bindFail","causeOK","causeFail"] as const) {
   if (colSum(k) !== (totalRow[k] as number)) problems.push(`CONTROL B: column ${k} sum ${colSum(k)} != TOTAL ${totalRow[k]}`)
 }
 if (problems.length > 0) {
@@ -195,6 +217,12 @@ const claimClass = (kind: string, outcome: string): string => {
   if (outcome === "externalUnverified") return `claim-unverifiable:${kind}`
   if (outcome.startsWith("amb")) return `claim-reported-ambiguous:${kind}`
   if (outcome === "externalRefuted") return `claim-REFUTED:${kind}`
+  // THE BINDING FAMILY IS A CLAIM FAMILY OF ITS OWN. The gate counts it in bindOK / bind? / bindFAIL,
+  // never in the ext columns, and a claimed-ambiguous row keeps its ambiguity — so the class names
+  // mirror that split instead of falling into the catch-all.
+  if (outcome === "bindingVerified") return `claim-binding:${kind}`
+  if (outcome === "bindingUnverified") return `claim-bindingUnverifiable:${kind}`
+  if (outcome === "bindingRefuted") return `claim-bindingREFUTED:${kind}`
   return `claim:${kind}:${outcome}`
 }
 const causeOf = (row: DumpRow, md: Meta): string => {
@@ -265,8 +293,8 @@ for (const [ck] of classes) {
 // ── CONTROL C ─────────────────────────────────────────────────────────────────────────────
 const cProblems: string[] = []
 const refusedTotal = rows.length
-const tableRefused = colSum("ambDecl") + colSum("unresolved") + colSum("extUnv") + colSum("extFail") + colSum("extOK")
-if (refusedTotal !== tableRefused) cProblems.push(`CONTROL C: dump rows ${refusedTotal} != amb+unresolved+ext?+extFAIL+extOK ${tableRefused}`)
+const tableRefused = colSum("ambDecl") + colSum("unresolved") + colSum("extUnv") + colSum("extFail") + colSum("extOK") + colSum("bindOK") + colSum("bindUnv") + colSum("bindFail") + colSum("causeOK") + colSum("causeFail")
+if (refusedTotal !== tableRefused) cProblems.push(`CONTROL C: dump rows ${refusedTotal} != amb+unresolved+bind+ext+cause ${tableRefused}`)
 if (refusedTotal !== totalRow.edges - totalRow.resolved) cProblems.push(`CONTROL C: dump rows ${refusedTotal} != edges-resolved ${totalRow.edges - totalRow.resolved}`)
 if (joinMiss !== 0) cProblems.push(`CONTROL C: ${joinMiss} dumped row(s) found NO analyzer edge (join miss — outcomes cannot be attributed)`)
 if (unclassified !== 0) cProblems.push(`CONTROL C: ${unclassified} row(s) received no named cause`)
@@ -279,12 +307,13 @@ for (const [label, row] of table) {
 // ── THE LEAD-SPECIFIED CLOSURE IDENTITY ─────────────────────────────────────────────────────
 // population == TOTAL - resolved ; sum(label rows) == TOTAL ; claim buckets equal the gate's
 // claim columns ; non-claim rows == amb(decl) + unresolved ; join/unclassified 0 or counted.
-const bucket = { verified: 0, unverified: 0, refuted: 0, reported: 0, nonClaim: 0, reportedAmb: 0 }
+const bucket = { verified: 0, unverified: 0, refuted: 0, reported: 0, nonClaim: 0, reportedAmb: 0, binding: 0 }
 for (const [ck, t] of classes) {
   const [, cause] = ck.split("|") as [string, string]
   if (cause.startsWith("claim-verified")) bucket.verified += t.count
   else if (cause.startsWith("claim-unverifiable")) bucket.unverified += t.count
   else if (cause.startsWith("claim-REFUTED")) bucket.refuted += t.count
+  else if (cause.startsWith("claim-binding")) bucket.binding += t.count
   else if (cause.startsWith("claim-reported-ambiguous")) bucket.reported += t.count
   else if (cause.startsWith("claim-reported")) bucket.reported += t.count
   else bucket.nonClaim += t.count
@@ -295,15 +324,21 @@ const totalExtFail = colSum("extFail")
 if (bucket.verified !== totalExtOK) cProblems.push(`CLOSURE: claim-verified rows ${bucket.verified} != TOTAL extOK ${totalExtOK}`)
 if (bucket.unverified !== totalExtUnv) cProblems.push(`CLOSURE: claim-unverifiable rows ${bucket.unverified} != TOTAL ext? ${totalExtUnv}`)
 if (bucket.refuted !== totalExtFail) cProblems.push(`CLOSURE: claim-REFUTED rows ${bucket.refuted} != TOTAL extFAIL ${totalExtFail}`)
-const claimRows = bucket.verified + bucket.unverified + bucket.refuted
+const totalBind = colSum("bindOK") + colSum("bindUnv") + colSum("bindFail")
+if (bucket.binding !== totalBind) cProblems.push(`CLOSURE: binding-claim rows ${bucket.binding} != TOTAL bindOK+bind?+bindFAIL ${totalBind}`)
+// A CLAIM ON AN AMBIGUOUS ROW IS STILL A CLAIM. The arbiter does not charge it (the row's outcome is
+// ambiguous), but the edge carries one — so the partition is three-way and this total must include it,
+// exactly as `expectedClaimRows` below already did. Omitting it made the identity fail by the reported
+// count on every run and read as a broken dump.
+const claimRows = bucket.verified + bucket.unverified + bucket.refuted + bucket.binding + bucket.reported
 const reportedRows = bucket.reported
 // EVERY dumped row is either claim-carrying (claimKind != "-") or not. Claim-carrying rows are
 // the gate's own claim columns PLUS the reported-on-ambiguous class (the arbiter does not charge a
 // claim on an ambiguous row, but the row still carries one); non-claim rows are therefore
 // amb(decl)+unresolved MINUS that reported class.
 const ambPlusUnres = colSum("ambDecl") + colSum("unresolved")
-const expectedClaimRows = totalExtOK + totalExtUnv + totalExtFail + reportedRows
-if (claimRows !== expectedClaimRows) cProblems.push(`CLOSURE: claim rows ${claimRows} != extOK+ext?+extFAIL+reported ${expectedClaimRows}`)
+const expectedClaimRows = totalExtOK + totalExtUnv + totalExtFail + reportedRows + totalBind
+if (claimRows !== expectedClaimRows) cProblems.push(`CLOSURE: claim rows ${claimRows} != extOK+ext?+extFAIL+bind+reported ${expectedClaimRows}`)
 if (bucket.nonClaim !== ambPlusUnres - reportedRows) cProblems.push(`CLOSURE: non-claim rows ${bucket.nonClaim} != amb(decl)+unresolved-reported ${ambPlusUnres - reportedRows}`)
 if (claimRows + bucket.nonClaim !== rows.length) cProblems.push(`CLOSURE: claim rows ${claimRows} + non-claim rows ${bucket.nonClaim} != dumped rows ${rows.length}`)
 
@@ -397,5 +432,5 @@ if (OUT) {
 if (cProblems.length > 0) process.exit(3)
 console.log(`\nD3 CLOSURE HOLDS at the gate's own outcomes: ${refusedTotal} refused rows = ${closumSafe()} with every row in one named class.`)
 function closumSafe(): string {
-  return `amb ${colSum("ambDecl")} + unresolved ${colSum("unresolved")} + ext? ${colSum("extUnv")} + extFAIL ${colSum("extFail")}`
+  return `amb ${colSum("ambDecl")} + unresolved ${colSum("unresolved")} + ext? ${colSum("extUnv")} + extFAIL ${colSum("extFail")} + bindOK ${colSum("bindOK")}`
 }
