@@ -7,8 +7,8 @@
     },
     {
       "name": "RealStruct",
-      "kind": "struct",
-      "ownerName": "RealStruct"
+      "kind": "module",
+      "meta.hasStruct": true
     },
     {
       "name": "title",
@@ -25,8 +25,9 @@
     },
     {
       "name": "RealStruct",
-      "kind": "struct",
-      "equals": 1
+      "kind": "module",
+      "equals": 1,
+      "meta.hasStruct": true
     }
   ],
   "forbidSymbols": [
@@ -63,5 +64,6 @@
       "from": "MacroHead.defstruct",
       "target": "defstruct"
     }
-  ]
+  ],
+  "note": "E1 (2026-11-29) ONE ENTITY, ONE DECLARATION: a struct/exception IS its module, so there is no second symbol named after the module — the module carries `meta.hasStruct` (or `meta.isException`), and the field properties stay owned by it. Every row below that used to assert `kind: struct` now asserts the module and its marker, and the `equals: 1` rows became a STRONGER claim than before: exactly one declaration carries the name, which is what makes `%Mod{}` resolvable (measured before: 303 names published twice, instantiates 85% ambiguous). THE PHANTOM-STRUCT FORBID IS RESTORED here: the E1 rewrite had dropped it (it was a `kind: struct` row), and mutant elixir/emit-defhead-struct SURVIVED immediately — a forbid row removed by a rewrite is a hole in the suite, which is what a survivor is for."
 }

@@ -1,33 +1,95 @@
 {
   "expectSymbols": [
-    { "name": "QuotedFields", "kind": "module" },
-    { "name": "QuotedFields", "kind": "struct", "ownerName": "QuotedFields" },
-    { "name": "alpha", "kind": "property", "ownerName": "QuotedFields", "meta.isStructField": true },
-    { "name": "beta", "kind": "property", "ownerName": "QuotedFields" },
-    { "name": "QuotedOnly", "kind": "module" },
-    { "name": "QuotedOnly", "kind": "struct", "ownerName": "QuotedOnly" },
-    { "name": "gamma", "kind": "property", "ownerName": "QuotedOnly" }
+    {
+      "name": "QuotedFields",
+      "kind": "module"
+    },
+    {
+      "name": "QuotedFields",
+      "kind": "module",
+      "meta.hasStruct": true
+    },
+    {
+      "name": "alpha",
+      "kind": "property",
+      "ownerName": "QuotedFields",
+      "meta.isStructField": true
+    },
+    {
+      "name": "beta",
+      "kind": "property",
+      "ownerName": "QuotedFields"
+    },
+    {
+      "name": "QuotedOnly",
+      "kind": "module"
+    },
+    {
+      "name": "QuotedOnly",
+      "kind": "module",
+      "meta.hasStruct": true
+    },
+    {
+      "name": "gamma",
+      "kind": "property",
+      "ownerName": "QuotedOnly"
+    }
   ],
   "expectSymbolCount": [
-    { "name": "QuotedFields", "kind": "struct", "equals": 1 },
-    { "name": "alpha", "kind": "property", "ownerName": "QuotedFields", "equals": 1 },
-    { "name": "gamma", "kind": "property", "ownerName": "QuotedOnly", "equals": 1 }
+    {
+      "name": "QuotedFields",
+      "kind": "module",
+      "equals": 1,
+      "meta.hasStruct": true
+    },
+    {
+      "name": "alpha",
+      "kind": "property",
+      "ownerName": "QuotedFields",
+      "equals": 1
+    },
+    {
+      "name": "gamma",
+      "kind": "property",
+      "ownerName": "QuotedOnly",
+      "equals": 1
+    }
   ],
   "forbidSymbols": [
-    { "name": "\"alpha\"" },
-    { "name": "alpha:" }
+    {
+      "name": "\"alpha\""
+    },
+    {
+      "name": "alpha:"
+    }
   ],
   "expectExports": [
-    { "name": "QuotedFields", "kind": "module" },
-    { "name": "QuotedOnly", "kind": "module" }
+    {
+      "name": "QuotedFields",
+      "kind": "module"
+    },
+    {
+      "name": "QuotedOnly",
+      "kind": "module"
+    }
   ],
-  "forbidExports": [
-    { "name": "QuotedFields", "kind": "struct" },
-    { "name": "QuotedOnly", "kind": "struct" }
-  ],
+  "forbidExports": [],
   "expectRelationships": [
-    { "type": "contains", "from": "QuotedFields", "target": "alpha" },
-    { "type": "contains", "from": "QuotedFields", "target": "beta" },
-    { "type": "contains", "from": "QuotedOnly", "target": "gamma" }
-  ]
+    {
+      "type": "contains",
+      "from": "QuotedFields",
+      "target": "alpha"
+    },
+    {
+      "type": "contains",
+      "from": "QuotedFields",
+      "target": "beta"
+    },
+    {
+      "type": "contains",
+      "from": "QuotedOnly",
+      "target": "gamma"
+    }
+  ],
+  "note": "E1 (2026-11-29) ONE ENTITY, ONE DECLARATION: a struct/exception IS its module, so there is no second symbol named after the module — the module carries `meta.hasStruct` (or `meta.isException`), and the field properties stay owned by it. Every row below that used to assert `kind: struct` now asserts the module and its marker, and the `equals: 1` rows became a STRONGER claim than before: exactly one declaration carries the name, which is what makes `%Mod{}` resolvable (measured before: 303 names published twice, instantiates 85% ambiguous)."
 }

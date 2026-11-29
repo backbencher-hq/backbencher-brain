@@ -1,11 +1,22 @@
 {
   "issue": "ELX-ADV X9",
-  "note": "`Kernel.`-qualified builtins are the same call-graph noise as bare ones (EX-D2): `Kernel.raise`/`Kernel.length` emit nothing; qualified user calls still emit.",
+  "note": "`Kernel.`-qualified builtins are the same call-graph noise as bare ones (EX-D2): `Kernel.raise`/`Kernel.length` emit nothing; qualified user calls still emit. E4 (2026-11-29): a qualified call's target carries its ARITY (`Enum.map/2`) — Elixir dispatches on name/arity, the declaration side publishes `Owner.name/arity`, and the 1 row(s) here were re-spelled to the arity this fixture's SOURCE actually calls.",
   "expectRelationships": [
-    { "type": "calls", "from": "EK.run/1", "target": "MyApp.check", "line_number": 5 }
+    {
+      "type": "calls",
+      "from": "EK.run/1",
+      "target": "MyApp.check/1",
+      "line_number": 5
+    }
   ],
   "forbidRelationships": [
-    { "type": "calls", "target": "Kernel.raise" },
-    { "type": "calls", "target": "Kernel.length" }
+    {
+      "type": "calls",
+      "target": "Kernel.raise"
+    },
+    {
+      "type": "calls",
+      "target": "Kernel.length"
+    }
   ]
 }

@@ -1,20 +1,65 @@
 {
   "expectSymbols": [
-    { "name": "Derived", "kind": "module" },
-    { "name": "Derived", "kind": "struct", "ownerName": "Derived" },
-    { "name": "a", "kind": "property", "ownerName": "Derived" },
-    { "name": "DerivedOpts", "kind": "module" },
-    { "name": "DerivedOpts", "kind": "struct", "ownerName": "DerivedOpts" },
-    { "name": "a", "kind": "property", "ownerName": "DerivedOpts" }
+    {
+      "name": "Derived",
+      "kind": "module"
+    },
+    {
+      "name": "Derived",
+      "kind": "module",
+      "meta.hasStruct": true
+    },
+    {
+      "name": "a",
+      "kind": "property",
+      "ownerName": "Derived"
+    },
+    {
+      "name": "DerivedOpts",
+      "kind": "module"
+    },
+    {
+      "name": "DerivedOpts",
+      "kind": "module",
+      "meta.hasStruct": true
+    },
+    {
+      "name": "a",
+      "kind": "property",
+      "ownerName": "DerivedOpts"
+    }
   ],
   "expectExports": [
-    { "name": "Derived", "kind": "module" },
-    { "name": "DerivedOpts", "kind": "module" }
+    {
+      "name": "Derived",
+      "kind": "module"
+    },
+    {
+      "name": "DerivedOpts",
+      "kind": "module"
+    }
   ],
   "expectRelationships": [
-    { "type": "implements", "from": "Derived", "target": "JSON.Encoder" },
-    { "type": "implements", "from": "DerivedOpts", "target": "JSON.Encoder" },
-    { "type": "contains", "from": "Derived", "target": "a" },
-    { "type": "contains", "from": "DerivedOpts", "target": "a" }
-  ]
+    {
+      "type": "implements",
+      "from": "Derived",
+      "target": "JSON.Encoder"
+    },
+    {
+      "type": "implements",
+      "from": "DerivedOpts",
+      "target": "JSON.Encoder"
+    },
+    {
+      "type": "contains",
+      "from": "Derived",
+      "target": "a"
+    },
+    {
+      "type": "contains",
+      "from": "DerivedOpts",
+      "target": "a"
+    }
+  ],
+  "note": "E1 (2026-11-29) ONE ENTITY, ONE DECLARATION: a struct/exception IS its module, so there is no second symbol named after the module — the module carries `meta.hasStruct` (or `meta.isException`), and the field properties stay owned by it. Every row below that used to assert `kind: struct` now asserts the module and its marker, and the `equals: 1` rows became a STRONGER claim than before: exactly one declaration carries the name, which is what makes `%Mod{}` resolvable (measured before: 303 names published twice, instantiates 85% ambiguous)."
 }

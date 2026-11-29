@@ -136,6 +136,148 @@ interface ElixirContext {
 // already rides `contains` (the exports-family ruling in
 // script/m14/run-fixtures.ts: "type-owned bare members are not importable;
 // membership rides Contains").
+/**
+ * THE ELIXIR STANDARD LIBRARY'S MODULE SET — a closed list, MEASURED from the language's own source.
+ *
+ * 👤 MEMBERSHIP RULE, so the list cannot grow by convenience: a name is here because the `elixir`
+ * distribution DEFINES it — the shipped sources of `eex`, `elixir`, `ex_unit`, `iex`, `logger` and
+ * `mix` — the sources under `lib/<app>/lib/` in the language's own repository, which is one of this
+ * lane's corpus repositories. It is generated through the ANALYZER's parse, not a text grep: a `@doc`
+ * heredoc contains example modules (`defmodule Adder do`, `defmodule A do` in `kernel.ex` and
+ * `module.ex`) which the text version of this list carried as if they shipped (37 such names measured).
+ *
+ * ⚠ IT CITES AND NEVER RESOLVES. The claim is
+ * `languageNamespace: [<module path>, "elixir"]` with `languageNamespacePolicy: "strict-absent"`, so it
+ * is read ONLY where the run declares nothing under that target: inside the `elixir` repository itself
+ * every one of these names is a project declaration and the claim is never consulted, while in the
+ * other four repositories the same call is a statement about the LANGUAGE and nothing else.
+ *
+ * ⚠ AND IT CITES A MODULE PATH, NOT A SPELLING SHAPE. `Absinthe`, `Phoenix.Socket`, `Mix.Task.run` in a
+ * project that uses Mix, `Openssl`… are NOT here: a gem's module and a capitalised identifier are never
+ * claimed, which is the decoy the fixtures pin. Erlang's `:atom` modules are a SEPARATE claim (the
+ * other half of the language), because they are provided by OTP rather than by this distribution.
+ *
+ * MEASURED, and this is the reason it exists: 14,558 non-resolved rows over the 1,368-file population
+ * have a module path in this set — `calls` 13,132, `instantiates` 977, `references` 222, `mixes_in` 129,
+ * `imports` 61, `implements` 13, `overrides` 11, `exports` 13 — and before it the lane had 44
+ * verified-external rows out of 93,669.
+ *
+ * REGENERATE with `.tmp-ex/gen-stdlib-list.mts` (checked in as
+ * `validation/m14/fixtures/elixir/tools/gen-stdlib-list.mts`) and paste the output; the list is a
+ * snapshot of a language version, so a regeneration is a deliberate act with a diff to read.
+ */
+/**
+ * THE ERLANG HALF OF THE LANGUAGE — the OTP/ERTS modules an Elixir program calls as `:atom`.
+ *
+ * 👤 MEMBERSHIP RULE: a name is here because **ERTS or OTP provides it** (the `erts`, `kernel`,
+ * `stdlib`, `crypto`, `ssl`, `public_key`, `inets`, `compiler`, `tools`, `syntax_tools`, `parsetools`,
+ * `debugger`, `observer`, `dialyzer`, `edoc`, `xmerl`, `eunit`, `common_test`, `os_mon`, `sasl`,
+ * `runtime_tools` applications), or because it is one of **Elixir's own modules compiled from Erlang**
+ * (`:elixir`, `:elixir_module`, `:elixir_config`, … — they ship with this distribution, which is why
+ * they are claimed here rather than by the Elixir list).
+ *
+ * ⚠ THE BOUNDARY IS MEASURED AND IT MATTERS: `:telemetry` (43 rows), `:ranch`, `:json`,
+ * `:absinthe_parser`, and a project's own `:my_app.Something` are ERLANG LIBRARIES OR PROJECT CODE and
+ * are deliberately ABSENT — the claim would be false for them, so they stay honest gaps. The list was
+ * built from the corpus's own unresolved `:atom` roots (118 distinct) with each exclusion written
+ * down, not from a memory of OTP.
+ *
+ * ⚠ IT CITES AND NEVER RESOLVES: `languageNamespace: [<root>, "erlang"]` + `"strict-absent"`, so a
+ * project that defines its own Erlang module keeps its own answer, and 3,309 non-resolved rows that
+ * name the other half of the language stop reading as "undeclared".
+ */
+export const ELIXIR_OTP_MODULES: ReadonlySet<string> = new Set([
+  ":application", ":beam_lib", ":binary", ":c", ":calendar", ":code", ":compile", ":counters", ":cover",
+  ":cprof", ":crypto", ":dialyzer", ":digraph", ":digraph_utils", ":elixir", ":elixir_aliases", ":elixir_bitstring",
+  ":elixir_bootstrap", ":elixir_code_server", ":elixir_compiler", ":elixir_config", ":elixir_def",
+  ":elixir_dispatch", ":elixir_env", ":elixir_erl", ":elixir_erl_clauses", ":elixir_erl_pass", ":elixir_errors",
+  ":elixir_expand", ":elixir_import", ":elixir_interpolation", ":elixir_map", ":elixir_module", ":elixir_overridable",
+  ":elixir_quote", ":elixir_rewrite", ":elixir_tokenizer", ":elixir_utils", ":epp", ":eprof", ":erl_anno",
+  ":erl_eval", ":erl_expand_records", ":erl_internal", ":erl_parse", ":erl_prim_loader", ":erl_scan",
+  ":erl_tar", ":erlang", ":erpc", ":error_handler", ":error_logger", ":ets", ":file", ":filelib",
+  ":filename", ":fprof", ":gen", ":gen_event", ":gen_server", ":gen_statem", ":gen_tcp", ":gen_udp",
+  ":global", ":httpc", ":inet", ":inet_db", ":inets", ":init", ":io", ":io_lib", ":leex", ":lists",
+  ":logger", ":logger_config", ":logger_filters", ":maps", ":math", ":net_adm", ":net_kernel", ":orddict",
+  ":ordsets", ":os", ":otp_internal", ":peer", ":persistent_term", ":proc_lib", ":proplists", ":public_key",
+  ":queue", ":rand", ":re", ":sets", ":shell", ":ssl", ":string", ":supervisor", ":supervisor_bridge",
+  ":sys", ":systools", ":timer", ":tprof", ":trace", ":unicode", ":unicode_util", ":uri_string",
+  ":user_drv", ":yecc", ":zip", ":zlib",
+])
+
+export const ELIXIR_STDLIB_MODULES: ReadonlySet<string> = new Set([
+  "Access", "Agent", "Agent.Server", "Application", "ArgumentError", "ArithmeticError", "Atom", "BadArityError",
+  "BadBooleanError", "BadFunctionError", "BadMapError", "Base", "Behaviour", "Bitwise", "Calendar", "Calendar.ISO",
+  "Calendar.TimeZoneDatabase", "Calendar.UTCOnlyTimeZoneDatabase", "CaseClauseError", "Code", "Code.Formatter",
+  "Code.Fragment", "Code.Identifier", "Code.LoadError", "Code.Normalizer", "Code.Typespec", "Collectable",
+  "Collectable.BitString", "Collectable.File.Stream", "Collectable.HashDict", "Collectable.HashSet",
+  "Collectable.IO.Stream", "Collectable.List", "Collectable.Map", "Collectable.MapSet", "Collectable.Mix.Shell",
+  "CompileError", "CondClauseError", "Config", "Config.Provider", "Config.Reader", "Date", "Date.Range",
+  "DateTime", "Dict", "Duration", "DynamicSupervisor", "EEx", "EEx.Compiler", "EEx.Engine", "EEx.SmartEngine",
+  "EEx.SyntaxError", "Enum", "Enum.EmptyError", "Enum.OutOfBoundsError", "Enumerable", "Enumerable.Date.Range",
+  "Enumerable.File.Stream", "Enumerable.Function", "Enumerable.GenEvent.Stream", "Enumerable.HashDict",
+  "Enumerable.HashSet", "Enumerable.IO.Stream", "Enumerable.List", "Enumerable.Map", "Enumerable.MapSet",
+  "Enumerable.Range", "Enumerable.Stream", "ErlangError", "ExUnit", "ExUnit.AssertionError", "ExUnit.Assertions",
+  "ExUnit.CLIFormatter", "ExUnit.Callbacks", "ExUnit.CaptureIO", "ExUnit.CaptureLog", "ExUnit.CaptureServer",
+  "ExUnit.Case", "ExUnit.CaseTemplate", "ExUnit.Diff", "ExUnit.DocTest", "ExUnit.DocTest.Error", "ExUnit.EventManager",
+  "ExUnit.FailuresManifest", "ExUnit.Filters", "ExUnit.Formatter", "ExUnit.MultiError", "ExUnit.OnExitHandler",
+  "ExUnit.OnExitHandler.Supervisor", "ExUnit.Runner", "ExUnit.RunnerStats", "ExUnit.Server", "ExUnit.Test",
+  "ExUnit.TestCase", "ExUnit.TestModule", "ExUnit.TimeoutError", "Exception", "File", "File.CopyError",
+  "File.Error", "File.LinkError", "File.RenameError", "File.Stat", "File.Stream", "Float", "Function",
+  "FunctionClauseError", "GenEvent", "GenEvent.Stream", "GenServer", "HashDict", "HashSet", "IEx", "IEx.App",
+  "IEx.Autocomplete", "IEx.Broker", "IEx.Config", "IEx.Evaluator", "IEx.Helpers", "IEx.History", "IEx.Info",
+  "IEx.Info.Any", "IEx.Info.Atom", "IEx.Info.BitString", "IEx.Info.Date", "IEx.Info.Float", "IEx.Info.Function",
+  "IEx.Info.Integer", "IEx.Info.List", "IEx.Info.Map", "IEx.Info.PID", "IEx.Info.Port", "IEx.Info.Range",
+  "IEx.Info.Reference", "IEx.Info.Tuple", "IEx.Introspection", "IEx.MixListener", "IEx.Pry", "IEx.Server",
+  "IO", "IO.ANSI", "IO.ANSI.Docs", "IO.Stream", "IO.StreamError", "Inspect", "Inspect.Algebra", "Inspect.Any",
+  "Inspect.Atom", "Inspect.BitString", "Inspect.Date", "Inspect.Date.Range", "Inspect.DateTime", "Inspect.Error",
+  "Inspect.Float", "Inspect.Function", "Inspect.HashDict", "Inspect.HashSet", "Inspect.Inspect.Error",
+  "Inspect.Integer", "Inspect.List", "Inspect.Map", "Inspect.MapSet", "Inspect.NaiveDateTime", "Inspect.Opts",
+  "Inspect.PID", "Inspect.Port", "Inspect.Range", "Inspect.Reference", "Inspect.Regex", "Inspect.Stream",
+  "Inspect.Time", "Inspect.Tuple", "Inspect.Version.Requirement", "Integer", "JSON", "JSON.DecodeError",
+  "JSON.Encoder", "JSON.Encoder.Atom", "JSON.Encoder.BitString", "JSON.Encoder.Date", "JSON.Encoder.DateTime",
+  "JSON.Encoder.Duration", "JSON.Encoder.Float", "JSON.Encoder.Integer", "JSON.Encoder.List", "JSON.Encoder.Map",
+  "JSON.Encoder.NaiveDateTime", "JSON.Encoder.Time", "Kernel", "Kernel.CLI", "Kernel.ErrorHandler", "Kernel.LexicalTracker",
+  "Kernel.ParallelCompiler", "Kernel.ParallelRequire", "Kernel.SpecialForms", "Kernel.Typespec", "Kernel.TypespecError",
+  "Kernel.Utils", "KeyError", "Keyword", "List", "List.Chars", "List.Chars.Atom", "List.Chars.BitString",
+  "List.Chars.Float", "List.Chars.Integer", "List.Chars.List", "Logger", "Logger.App", "Logger.Backends.Config",
+  "Logger.Backends.Console", "Logger.Backends.Handler", "Logger.Backends.Internal", "Logger.Backends.Supervisor",
+  "Logger.Backends.Watcher", "Logger.Formatter", "Logger.Translator", "Logger.Utils", "Macro", "Macro.Env",
+  "Map", "MapSet", "MatchError", "MismatchedDelimiterError", "MissingApplicationsError", "Mix", "Mix.AppLoader",
+  "Mix.CLI", "Mix.Compilers.Elixir", "Mix.Compilers.Erlang", "Mix.Compilers.Protocol", "Mix.Compilers.Test",
+  "Mix.Config", "Mix.Dep", "Mix.Dep.Converger", "Mix.Dep.ElixirSCM", "Mix.Dep.Fetcher", "Mix.Dep.Loader",
+  "Mix.Dep.Lock", "Mix.Dep.Umbrella", "Mix.ElixirVersionError", "Mix.Error", "Mix.Generator", "Mix.Hex",
+  "Mix.InvalidTaskError", "Mix.Local", "Mix.Local.Installer", "Mix.NoProjectError", "Mix.NoTaskError",
+  "Mix.Project", "Mix.ProjectStack", "Mix.PubSub", "Mix.PubSub.Subscriber", "Mix.Rebar", "Mix.Release",
+  "Mix.RemoteConverger", "Mix.SCM", "Mix.SCM.Git", "Mix.SCM.Path", "Mix.Shell", "Mix.Shell.IO", "Mix.Shell.Process",
+  "Mix.Shell.Quiet", "Mix.State", "Mix.Sync.Lock", "Mix.Sync.PubSub", "Mix.Task", "Mix.Task.Compiler",
+  "Mix.Task.Compiler.Diagnostic", "Mix.Tasks.App.Config", "Mix.Tasks.App.Start", "Mix.Tasks.App.Tree",
+  "Mix.Tasks.Archive", "Mix.Tasks.Archive.Build", "Mix.Tasks.Archive.Check", "Mix.Tasks.Archive.Install",
+  "Mix.Tasks.Archive.Uninstall", "Mix.Tasks.Clean", "Mix.Tasks.Cmd", "Mix.Tasks.Compile", "Mix.Tasks.Compile.All",
+  "Mix.Tasks.Compile.App", "Mix.Tasks.Compile.Elixir", "Mix.Tasks.Compile.Erlang", "Mix.Tasks.Compile.Leex",
+  "Mix.Tasks.Compile.Protocols", "Mix.Tasks.Compile.Yecc", "Mix.Tasks.Deps", "Mix.Tasks.Deps.Clean",
+  "Mix.Tasks.Deps.Compile", "Mix.Tasks.Deps.Get", "Mix.Tasks.Deps.Loadpaths", "Mix.Tasks.Deps.Partition",
+  "Mix.Tasks.Deps.Precompile", "Mix.Tasks.Deps.Tree", "Mix.Tasks.Deps.Unlock", "Mix.Tasks.Deps.Update",
+  "Mix.Tasks.Do", "Mix.Tasks.Escript", "Mix.Tasks.Escript.Build", "Mix.Tasks.Escript.Install", "Mix.Tasks.Escript.Uninstall",
+  "Mix.Tasks.Eval", "Mix.Tasks.Format", "Mix.Tasks.Help", "Mix.Tasks.Iex", "Mix.Tasks.Loadconfig", "Mix.Tasks.Loadpaths",
+  "Mix.Tasks.Local", "Mix.Tasks.Local.Hex", "Mix.Tasks.Local.Rebar", "Mix.Tasks.New", "Mix.Tasks.Profile.Cprof",
+  "Mix.Tasks.Profile.Eprof", "Mix.Tasks.Profile.Fprof", "Mix.Tasks.Profile.Tprof", "Mix.Tasks.Release",
+  "Mix.Tasks.Release.Init", "Mix.Tasks.Run", "Mix.Tasks.Source", "Mix.Tasks.Test", "Mix.Tasks.Test.Coverage",
+  "Mix.Tasks.WillRecompile", "Mix.Tasks.Xref", "Mix.TasksServer", "Mix.Utils", "Module", "Module.Behaviour",
+  "Module.ParallelChecker", "Module.Types", "Module.Types.Apply", "Module.Types.Descr", "Module.Types.Expr",
+  "Module.Types.Helpers", "Module.Types.Of", "Module.Types.Pattern", "Module.Types.Traverse", "NaiveDateTime",
+  "Node", "OptionParser", "OptionParser.ParseError", "PartitionSupervisor", "Path", "Path.Wildcard",
+  "Port", "Process", "Protocol", "Protocol.UndefinedError", "Range", "Record", "Record.Extractor", "Regex",
+  "Regex.CompileError", "Registry", "Registry.Partition", "Registry.Supervisor", "RuntimeError", "Set",
+  "Stream", "Stream.Reducers", "String", "String.Chars", "String.Chars.Atom", "String.Chars.BitString",
+  "String.Chars.Date", "String.Chars.DateTime", "String.Chars.Float", "String.Chars.Integer", "String.Chars.List",
+  "String.Chars.NaiveDateTime", "String.Chars.Time", "String.Chars.URI", "String.Chars.Version", "String.Chars.Version.Requirement",
+  "StringIO", "Supervisor", "Supervisor.Default", "Supervisor.Spec", "SyntaxError", "System", "System.EnvError",
+  "System.SignalHandler", "SystemLimitError", "Task", "Task.Supervised", "Task.Supervisor", "Time", "TokenMissingError",
+  "TryClauseError", "Tuple", "URI", "URI.Error", "UndefinedFunctionError", "UnicodeConversionError",
+  "Version", "Version.InvalidRequirementError", "Version.InvalidVersionError", "Version.Parser", "Version.Requirement",
+  "WithClauseError",
+])
+
 const EXPORTED_KINDS = new Set<string>([
   ASTEngine.SymbolKind.Module,
   ASTEngine.SymbolKind.Interface,
@@ -700,7 +842,7 @@ export class RealElixirAnalyzer implements ASTEngine.LanguageAnalyzer {
           if (bhvRaw.startsWith(":")) bhvRaw = bhvRaw.slice(1)
           const bhv = bhvRaw ? this.resolveAlias(bhvRaw, ctx) : ""
           if (bhv) {
-            this.pushRel(ctx, currentScope?.name || "Global", bhv, ASTEngine.RelationshipType.Implements, 0.9, { reasonCode: "elixir_behaviour_attribute" }, first ? first.startPosition.row + 1 : node.startPosition.row + 1)
+            this.pushRel(ctx, currentScope?.name || "Global", bhv, ASTEngine.RelationshipType.Implements, 0.9, { reasonCode: "elixir_behaviour_attribute", ...this.elixirStdlibClaim(bhv) }, first ? first.startPosition.row + 1 : node.startPosition.row + 1)
             // EX-EX5: the same list, kept per module for the `@impl` resolution
             // below — a behaviour attribute is exactly what makes the NEXT
             // definition's `@impl` nameable without guessing.
@@ -789,7 +931,7 @@ export class RealElixirAnalyzer implements ASTEngine.LanguageAnalyzer {
           for (const pn of protoNodes) {
             const proto = this.resolveAlias(pn.text, ctx)
             if (currentScope && proto) {
-              this.pushRel(ctx, currentScope.name, proto, ASTEngine.RelationshipType.Implements, 0.9, { reasonCode: "elixir_derive_attribute" }, pn.startPosition.row + 1)
+              this.pushRel(ctx, currentScope.name, proto, ASTEngine.RelationshipType.Implements, 0.9, { reasonCode: "elixir_derive_attribute", ...this.elixirStdlibClaim(proto) }, pn.startPosition.row + 1)
             }
           }
         }
@@ -962,7 +1104,10 @@ export class RealElixirAnalyzer implements ASTEngine.LanguageAnalyzer {
         // head the analyzer read as a call must not publish the keyword as a
         // member of the enclosing module either (`contains OntoGenerated ->
         // unquote` is forbidden by `ontology-placeholder-names`).
-        && s.name !== "unquote" && s.name !== "unquote_splicing") {
+        && s.name !== "unquote" && s.name !== "unquote_splicing"
+        // E3b: a default argument's GENERATED arity is a dispatch entry, not a second member — the
+        // declaration is published once on the membership surfaces.
+        && (s.metadata as any)?.generatedByDefaultArg !== true) {
         this.pushRel(ctx, _owner, s.name, ASTEngine.RelationshipType.Contains, 1.0, { reasonCode: "elixir_symbol_owner_ownership" }, s.range.startLine)
       }
     }
@@ -1018,6 +1163,9 @@ export class RealElixirAnalyzer implements ASTEngine.LanguageAnalyzer {
       if (s.name.length === 0) continue
       if (s.metadata?.unresolvedName || this.isPlaceholderName(owner) || this.isPlaceholderName(s.name)) continue
       if (s.name === "unquote" || s.name === "unquote_splicing") continue
+      // E3b: same rule on the export surface — one publish row per declared function, not one per
+      // arity the compiler generates from a default argument.
+      if ((s.metadata as any)?.generatedByDefaultArg === true) continue
       this.pushRel(ctx, owner, s.name, ASTEngine.RelationshipType.Exports, 1.0,
         { elixirSpecific: true, exportKind: String(s.kind), exportForm: String(s.kind) === "macro" ? "macro" : String(s.kind) === "method" ? "method" : String(s.kind) === "module" ? "module" : String(s.kind) === "type" ? "type" : "function", evidenceClass: "structural",
           // `exports-public-surface`: a behaviour surface declared with `@callback`
@@ -1420,6 +1568,19 @@ const key = `${source}|${type}|${target}|${line ?? ""}|${(metadata as any).callA
           // An ERLANG ATOM module (`:lists.flatten`, `:erlang.make_tuple`) is a legitimate qualified
           // root — the analyzer publishes it and the fixture elx4-r7-no-fabrication pins it.
           if (root && root.length > 0 && !(root[0] >= "A" && root[0] <= "Z") && root[0] !== ":") return
+          // ── E4 (2026-11-29): A QUALIFIED CALL'S TARGET CARRIES ITS ARITY ──────────────────
+          //
+          // `Enum.map/2` is a different function from `Enum.map/1`, and the declaration side now says
+          // so (E3: `qualifiedName = Owner.name/arity`). Spelling the same shape here is ONE rule on
+          // both sides, and it is what makes an arity-overloaded callee answerable at all: without it,
+          // `Path.join` matched two declarations and read ambiguous (6,915 of 9,250 ambDeclOnly rows).
+          //
+          // THE ARITY IS SYNTACTIC AND ALREADY PIPE-AWARE (`callArity` measured on the same edges:
+          // `list |> Enum.map(& &1)` reads 2, a two-stage pipe reads each hop correctly), so this adds
+          // no inference. LOCAL calls keep the bare name on purpose: their resolution is name-scoped,
+          // and the measured class is small (868 non-resolved rows) while spelling arity there would
+          // ask the key space for a `f/1` key that only a qualified declaration publishes.
+          finalTarget = `${finalTarget}/${arity}`
       } else if (declaredScope) {
           // Unqualified call: the declared set is not complete mid-walk
           // (forward references), so the resolution check runs post-walk.
@@ -1432,7 +1593,7 @@ const key = `${source}|${type}|${target}|${line ?? ""}|${(metadata as any).callA
           meta = { ...meta, _declaredScope: declaredScope, _callScope: callScope }
       }
       this.pushRel(ctx, currentScope?.name || "Global", finalTarget, ASTEngine.RelationshipType.Calls, 0.8,
-        { elixirSpecific: true, reasonCode: finalTarget.indexOf(".") !== -1 ? "elixir_call_qualified_module_receiver" : "elixir_call_local_declared_scope", ...meta }, line)
+        { elixirSpecific: true, reasonCode: finalTarget.indexOf(".") !== -1 ? "elixir_call_qualified_module_receiver" : "elixir_call_local_declared_scope", ...meta, ...this.elixirStdlibClaim(finalTarget) }, line)
   }
 
 private recordInstantiates(structName: string, ctx: ElixirContext, currentScope: Scope | undefined, line?: number) {
@@ -1454,7 +1615,7 @@ private recordInstantiates(structName: string, ctx: ElixirContext, currentScope:
       // forever. fixture member-read-uses pins `meta.reasonCodeSource` on the
       // uses edge, which carries its own code, and the instantiates row in
       // fixture struct-update is what pins the default.
-      this.pushRel(ctx, currentScope?.name || "Global", structName, ASTEngine.RelationshipType.Instantiates, 0.9, { elixirSpecific: true, isStruct: true }, line)
+      this.pushRel(ctx, currentScope?.name || "Global", structName, ASTEngine.RelationshipType.Instantiates, 0.9, { elixirSpecific: true, isStruct: true, ...this.elixirStdlibClaim(structName) }, line)
   }
 
   // ==========================================================================
@@ -2304,7 +2465,22 @@ private recordInstantiates(structName: string, ctx: ElixirContext, currentScope:
     // a self-loop edge and mis-owning its methods (ELXD6, date.ex:1167).
     const forTypeAlias = aliases.length > 1 ? this.resolveAlias(aliases[1].text, ctx) : forType
     const implName = forTypeAlias && forTypeAlias !== "Unknown" ? forTypeAlias : (currentScope ? currentScope.name : protocol)
-    const fullName = implName
+    // ── E2 (2026-11-29): THE IMPLEMENTATION HAS ITS OWN NAME — `Protocol.Type` ────────────────────
+    //
+    // `defimpl Sized, for: Tuple` creates the module **`Sized.Tuple`** at runtime; that is the name
+    // Elixir itself gives it (protocol consolidation dispatches to `Protocol.Type`), and it is what a
+    // caller of the implementation would have to write. This lane named the symbol after the TARGET
+    // TYPE instead, so every protocol-implemented type got a SECOND declaration carrying its own name:
+    // MEASURED over 1,363 files (`.tmp-ex/dupstruct.ts`), 175 defimpl symbols of which **81 duplicated
+    // an existing module/class name**, and `Date` was published four times (module + struct + two
+    // impls). That duplicate is a large share of `instantiates`' 1,567 ambiguous rows and of
+    // `exports`' 405: a `%Duration{}` cannot be resolved when `Duration` is declared twice.
+    //
+    // The IMPLEMENTS edge is unchanged and still names the PAIR with the TYPE as its source
+    // (`Tuple -> Sized`): the relation is "this type implements that protocol", which is true whatever
+    // the implementation module is called. `metadata.forType` keeps the type, `metadata.protocol` the
+    // protocol, so a consumer reading the payload loses nothing.
+    const fullName = protocol.length > 0 && implName !== protocol ? `${protocol}.${implName}` : implName
     // W23: a multi-type list mints one implementation symbol per type and
     // one Implements edge per type (each type genuinely implements the
     // protocol); the shared method body's scope rides the FIRST type.
@@ -2339,10 +2515,12 @@ private recordInstantiates(structName: string, ctx: ElixirContext, currentScope:
         const el = forTypeListNode.namedChild(k)
         if (!el || el.type !== "alias") continue
         const t = this.resolveAlias(el.text, ctx)
-        if (t && t !== "Unknown" && t !== protocol) this.pushRel(ctx, t, protocol, ASTEngine.RelationshipType.Implements, 1.0, { reasonCode: "elixir_defimpl_for_type" }, el.startPosition.row + 1)
+        if (t && t !== "Unknown" && t !== protocol) this.pushRel(ctx, t, protocol, ASTEngine.RelationshipType.Implements, 1.0, { reasonCode: "elixir_defimpl_for_type", ...this.elixirStdlibClaim(protocol) }, el.startPosition.row + 1)
       }
-    } else if (fullName !== protocol) {
-      this.pushRel(ctx, fullName, protocol, ASTEngine.RelationshipType.Implements, 1.0, { reasonCode: "elixir_defimpl_protocol" }, implLineNode ? implLineNode.startPosition.row + 1 : node.startPosition.row + 1)
+    } else if (implName !== protocol) {
+      // THE EDGE NAMES THE TYPE, the symbol names the implementation module (E2): `Tuple -> Sized` is
+      // the relation a reader asks for, and `Sized.Tuple` is where its body lives.
+      this.pushRel(ctx, implName, protocol, ASTEngine.RelationshipType.Implements, 1.0, { reasonCode: "elixir_defimpl_protocol", ...this.elixirStdlibClaim(protocol) }, implLineNode ? implLineNode.startPosition.row + 1 : node.startPosition.row + 1)
     }
     ctx.pendingDoc = undefined
     // W23-E1: same lexical alias swap as modules (defimpl bodies are scopes).
@@ -2363,11 +2541,35 @@ private recordInstantiates(structName: string, ctx: ElixirContext, currentScope:
     // published — naming the struct after the ENCLOSING module would forge a
     // struct that module does not define.
     if (currentScope.unnamedModule) return
-    const structName = currentScope.name
-    const structSym: ASTEngine.UniversalSymbol = { name: structName, kind: ASTEngine.SymbolKind.Struct, range: this.nodeToRange(node), scope: currentScope.name, ownerName: currentScope.name, ownerKind: currentScope.kind, visibility: "public", metadata: { elixirSpecific: true, isStruct: true } }
-    ctx.symbols.push(structSym)
-    // ELXD14: @doc before defstruct documents the struct itself.
-    if (ctx.pendingDoc) { structSym.comments = [ctx.pendingDoc]; (structSym as any).docstring = ctx.pendingDoc; ctx.pendingDoc = undefined }
+    // ── E1 (2026-11-29): ONE ENTITY, ONE DECLARATION ─────────────────────────────────────────────
+    //
+    // A struct IS its module in Elixir: `defstruct` writes members of the module (`__struct__/0`,
+    // `__struct__/1` and the field accessors); it does not mint a second entity carrying the
+    // module's name. This lane published BOTH — the module symbol and a `struct` symbol with the same
+    // name and `ownerName` — and the duplicate is not cosmetic, it poisons the key space. MEASURED
+    // over 1,363 admitted files (`.tmp-ex/dupstruct.ts`): **303 names were published twice** as
+    // `module`+`struct`, so every `%Mod{}` construction matches two declarations. That is why
+    // `instantiates` read 1,567 ambiguous rows of 1,834 (85%) — `%ArgumentError{}` 362, `%Duration{}`
+    // 112 — and why `exports` carried 405 ambiguous rows.
+    //
+    // The FIELDS are unaffected: they stay `Property` symbols owned by the module (they are the
+    // addressable members), and the MODULE now carries `metadata.hasStruct` / `metadata.isException`
+    // so a consumer asking "is this a struct" reads one symbol rather than finding two and guessing.
+    // The staged `@doc` now documents the module too, which is where a reader of the key space will
+    // look for the struct's documentation.
+    const structMeta = currentScope.symbol?.metadata as Record<string, unknown> | undefined
+    if (structMeta !== undefined) {
+      if (node.type === "defexception") structMeta.isException = true
+      else structMeta.hasStruct = true
+      if (ctx.pendingDoc) {
+        const ownerSym = currentScope.symbol
+        if (ownerSym !== undefined) {
+          ownerSym.comments = [...(ownerSym.comments ?? []), ctx.pendingDoc]
+          ;(ownerSym as any).docstring = ctx.pendingDoc
+        }
+        ctx.pendingDoc = undefined
+      }
+    }
     // Struct fields (defstruct bids: [], asks: []) → property symbols owned by
     // the enclosing module. M11.11: defstruct keyword pairs are the universal
     // property-equivalent of struct fields in C/Rust/Zig.
@@ -2443,6 +2645,29 @@ private recordInstantiates(structName: string, ctx: ElixirContext, currentScope:
       if (c && c.isNamed && !isTrivia(c)) return c
     }
     return null
+  }
+
+  /**
+   * HOW MANY PARAMETERS OF THIS HEAD CARRY A DEFAULT (`def f(a, b \\ 1)` -> 1).
+   *
+   * The grammar writes a default as a `binary_operator` inside the head's `arguments` (left = the
+   * parameter, right = the default expression), so the count is syntactic and needs no type knowledge.
+   * Used by E3b to publish the lower arities the compiler generates.
+   */
+  private defaultParameterCount(actualCall: Node | undefined): number {
+    if (!actualCall) return 0
+    let args: Node | null = null
+    for (let i = 0; i < actualCall.namedChildCount; i++) {
+      const c = actualCall.namedChild(i)
+      if (c && c.type === "arguments") { args = c; break }
+    }
+    if (args === null) return 0
+    let n = 0
+    for (let i = 0; i < args.namedChildCount; i++) {
+      const c = args.namedChild(i)
+      if (c && c.type === "binary_operator") n++
+    }
+    return n
   }
 
   private processFunction(node: Node, defType: string, ctx: ElixirContext, currentScope: Scope | undefined, scopeStack: Scope[]): boolean {
@@ -2628,7 +2853,7 @@ private recordInstantiates(structName: string, ctx: ElixirContext, currentScope:
       }
       if (contract) {
         this.pushRel(ctx, fnId, `${contract}.${name}`, ASTEngine.RelationshipType.Overrides, 1.0,
-          { elixirSpecific: true, evidenceClass: "structural", overrideForm: pendingImpl.form, reasonCode: "elixir_impl_annotation" }, declLine)
+          { elixirSpecific: true, evidenceClass: "structural", overrideForm: pendingImpl.form, reasonCode: "elixir_impl_annotation", ...this.elixirStdlibClaim(contract) }, declLine)
       }
     }
 
@@ -2708,6 +2933,24 @@ private recordInstantiates(structName: string, ctx: ElixirContext, currentScope:
     } else {
         const symbol: ASTEngine.UniversalSymbol = {
             name, kind: symbolKind, range: this.nodeToRange(node), scope: currentScope?.unnamedModule ? "" : (currentScope?.name || ""), ownerName: currentScope?.unnamedModule ? undefined : currentScope?.name, ownerKind: currentScope?.unnamedModule ? undefined : currentScope?.kind, visibility, parameters,
+            // ── E3 (2026-11-29): THE IDENTITY IS `Owner.name/arity` ────────────────────────────────
+            //
+            // Elixir dispatches on name+arity: `Path.join/1` and `Path.join/2` are DIFFERENT
+            // functions, and the VM, the docs and `&Mod.fun/2` captures all spell them that way. This
+            // lane published the bare name, so every arity-overloaded function counted as several
+            // declarations of ONE name. MEASURED (`tmp-ex/keyspace.ts`): of 15,316 qualified names,
+            // **855 were declared more than once**, and the top ambiguous call targets were exactly
+            // those — `Path.join` 2, `Enum.reduce` 2, `Process.get` 2, `Kernel.raise` 2 — which is
+            // 6,915 of the 9,250 `ambDeclOnly` call rows.
+            //
+            // `qualifiedName` is what the key space answers to (`incoming-gate.ts` counts it as a second
+            // spelling of the same declaration; `pool-worker.ts` stores it as the store's
+            // `qualified_name`), so spelling it here — with the SAME spelling the `calls` target now uses
+            // (E4) — is one rule on both sides. The bare `name` stays exactly as it was, because
+            // `contains`/`exports` are name-scoped member edges and every consumer reads them.
+            ...(currentScope?.unnamedModule || !currentScope?.name
+              ? {}
+              : ({ qualifiedName: `${currentScope.name}.${name}/${arity}` } as any)),
             ...(isDeclaration ? { isDeclaration: true } : {}),
             metadata: {
                 elixirSpecific: true, isMacro: defType.indexOf("macro") !== -1, arity, heads: 1, clauseRanges: [this.nodeToRange(node)],
@@ -2724,6 +2967,24 @@ private recordInstantiates(structName: string, ctx: ElixirContext, currentScope:
         }
         ctx.symbols.push(symbol)
         ctx.functionHeads[fnId] = symbol
+        // DEFAULT ARGUMENTS GENERATE THE LOWER ARITIES (E3b, 2026-11-29). `def f(a, b \\ 1)` defines
+        // BOTH `f/1` and `f/2` — not a modelling choice, but what the compiler emits, and Elixir's own
+        // docs index both. MEASURED: 735 such heads in the corpus. Each generated arity is published as
+        // its own symbol (same name and range, `metadata.generatedByDefaultArg`) so a qualified call at
+        // the lower arity resolves; `contains`/`exports` SKIP these rows, so a member is still declared
+        // ONCE on the surfaces that are about the declaration rather than about dispatch.
+        const defaultCount = this.defaultParameterCount(actualCall)
+        if (defaultCount > 0 && currentScope?.name && !currentScope.unnamedModule && name !== "Unknown") {
+            for (let k = defaultCount; k >= 1; k--) {
+                const generatedArity = arity - k
+                if (generatedArity < 0) continue
+                ctx.symbols.push({
+                    name, kind: symbolKind, range: this.nodeToRange(node), scope: currentScope.name, ownerName: currentScope.name, ownerKind: currentScope.kind, visibility, parameters,
+                    ...({ qualifiedName: `${currentScope.name}.${name}/${generatedArity}` } as any),
+                    metadata: { elixirSpecific: true, arity: generatedArity, generatedByDefaultArg: true, generatedFromArity: arity, heads: 0 },
+                } as ASTEngine.UniversalSymbol)
+            }
+        }
     }
     // ELXD14: a staged @doc chunk attaches to the definition (first head
     // wins on multi-clause merge); the chunk is consumed either way so a
@@ -2767,7 +3028,9 @@ private recordInstantiates(structName: string, ctx: ElixirContext, currentScope:
         // W24 #17: the delegate edge's source follows the scope-arity rule —
         // the declared function's identity is name+arity (see scopeName).
         const delScope = currentScope ? `${currentScope.name}.${name}/${arity}` : `${name}/${arity}`
-        this.pushRel(ctx, delScope, `${resolved}.${asName || name}`, ASTEngine.RelationshipType.Calls, 0.9, { elixirSpecific: true, isDelegate: true, reasonCode: "elixir_defdelegate_remote_target" }, toLine)
+        // E4 parity: `defdelegate f(a), to: M` is a call to `M.f/1`, so the delegated target carries the
+        // same arity-qualified identity every other qualified call now uses.
+        this.pushRel(ctx, delScope, `${resolved}.${asName || name}/${arity}`, ASTEngine.RelationshipType.Calls, 0.9, { elixirSpecific: true, isDelegate: true, reasonCode: "elixir_defdelegate_remote_target", callArity: arity }, toLine)
       }
     }
 
@@ -3028,7 +3291,7 @@ private recordInstantiates(structName: string, ctx: ElixirContext, currentScope:
             // are two true statements (the module-dep reference and the name-
             // bringing import), exactly as §13 of this lane's doc rules for `use`.
             if (dep.name !== currentScope?.name) this.pushRel(ctx, currentScope?.name || "Global", dep.name, ASTEngine.RelationshipType.References, 0.9,
-              { reasonCode: `elixir_directive_${target}`, directive: target }, dep.line)
+              { reasonCode: `elixir_directive_${target}`, directive: target, ...this.elixirStdlibClaim(dep.name) }, dep.line)
             // ELX-M14 `mixes_in`: `use Mod` is Elixir's MIXIN APPLICATION —
             // `Mod.__using__(opts)` runs inside the using module and injects code
             // into it, which the extended vocabulary records as `mixes_in`
@@ -3050,7 +3313,7 @@ private recordInstantiates(structName: string, ctx: ElixirContext, currentScope:
             // see §13 of docs/analyzers/elixir.md.
             if (target === "use" && dep.name !== currentScope?.name) {
               this.pushRel(ctx, currentScope?.name || "Global", dep.name, ASTEngine.RelationshipType.MixesIn, 0.9,
-                { elixirSpecific: true, isMixin: true, via: "use", evidenceClass: "structural", reasonCode: "elixir_use_mixin_application" }, dep.line)
+                { elixirSpecific: true, isMixin: true, via: "use", evidenceClass: "structural", reasonCode: "elixir_use_mixin_application", ...this.elixirStdlibClaim(dep.name) }, dep.line)
             }
             // imports-ONTOLOGY (`import` = the module-dependency directive):
             // `import Mod` brings Mod's FUNCTIONS and MACROS into this module's
@@ -3066,7 +3329,7 @@ private recordInstantiates(structName: string, ctx: ElixirContext, currentScope:
             // (`import_based`).
             if (target === "import" && dep.name !== currentScope?.name) {
               this.pushRel(ctx, currentScope?.name || "Global", dep.name, ASTEngine.RelationshipType.Imports, 1.0,
-                { elixirSpecific: true, via: "import", reasonCode: "elixir_import_directive" }, dep.line)
+                { elixirSpecific: true, via: "import", reasonCode: "elixir_import_directive", ...this.elixirStdlibClaim(dep.name) }, dep.line)
             }
           }
       }
@@ -3079,6 +3342,45 @@ private recordInstantiates(structName: string, ctx: ElixirContext, currentScope:
   // directive at the top of a script has no module), never a legal TARGET.
   // `unknown` (lowercase) is deliberately NOT here: that is a name the source
   // really wrote (EX-EX11b).
+  /**
+   * THE LANGUAGE-NAMESPACE CLAIM for an edge whose target names a module the DISTRIBUTION ships (E5).
+   *
+   * Returns `{}` unless the target's MODULE PATH (the target minus its member leaf and its `/arity`
+   * suffix) is in `ELIXIR_STDLIB_MODULES`. The claim is
+   * `languageNamespace: [<module path>, "elixir"]` + `languageNamespacePolicy: "strict-absent"`:
+   * `namespaceMatchOf` tries the LONGEST prefix of the target first, so naming the module path itself
+   * is what makes the row answerable (`Enum.map/2` -> `Enum`), and `strict-absent` makes the arbiter
+   * ignore the claim wherever the run declares the target — inside the `elixir` repository the stdlib
+   * IS the project, and a project that shadows a name keeps its own answer.
+   *
+   * WHY THE MODULE PATH AND NOT THE FIRST SEGMENT: `Absinthe.Blueprint` must not be claimed by an
+   * `Absinthe` entry, and a gem's module must never ride a stdlib root. The list is closed for exactly
+   * this reason (see `ELIXIR_STDLIB_MODULES`), so the rule is "the module path is one the distribution
+   * defines", not "the name looks like a module".
+   */
+  private elixirStdlibClaim(target: string): Record<string, unknown> {
+    const bare = String(target ?? "").replace(/\/\d+$/, "")
+    // E6: THE OTHER HALF OF THE LANGUAGE. An Erlang module is written `:atom` in Elixir and the module
+    // path of `:lists.map/2` is `:lists`; the claim cites the module's ROOT (`:lists`), because
+    // `namespaceMatchOf` splits on `.` and tries the longest prefix first — `:lists.map/2` -> `:lists`.
+    if (bare.startsWith(":")) {
+      const root = bare.split(".")[0] ?? ""
+      if (root.length > 1 && ELIXIR_OTP_MODULES.has(root)) {
+        // THE ROOT IS SPELLED WITHOUT THE `:` — the arbiter's matcher splits the target on `.`, `::`
+        // and `:`, and the leading colon of `:lists` is a SYNTAX marker, not part of the module name.
+        // MEASURED (`.tmp-ex/probe-claim.mts`): with the colon in the root list, the claim matched
+        // ZERO of its 3,236 rows; without it, `:lists.map/2` yields the segment `lists` and matches.
+        return { languageNamespace: [root.slice(1), "erlang"], languageNamespacePolicy: "strict-absent" }
+      }
+      return {}
+    }
+    const dot = bare.lastIndexOf(".")
+    const modPath = dot > 0 ? bare.slice(0, dot) : bare
+    if (modPath.length === 0) return {}
+    if (!ELIXIR_STDLIB_MODULES.has(modPath)) return {}
+    return { languageNamespace: [modPath, "elixir"], languageNamespacePolicy: "strict-absent" }
+  }
+
   private isPlaceholderName(name: string): boolean {
     return name === "Unknown" || name === "global"
   }

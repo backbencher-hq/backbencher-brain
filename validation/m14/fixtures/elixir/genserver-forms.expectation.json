@@ -1,24 +1,89 @@
 {
   "expectSymbols": [
-    { "name": "MyServer", "kind": "module", "meta.isGenServer": true },
-    { "name": "start_link", "kind": "function", "ownerName": "MyServer" },
-    { "name": "init", "kind": "function", "ownerName": "MyServer", "meta.isGenServerCallback": true },
-    { "name": "handle_call", "kind": "function", "ownerName": "MyServer", "meta.isGenServerCallback": true },
-    { "name": "MySup", "kind": "module", "meta.isSupervisor": true },
-    { "name": "start_link", "kind": "function", "ownerName": "MySup" },
-    { "name": "init", "kind": "function", "ownerName": "MySup", "meta.isSupervisorCallback": true }
+    {
+      "name": "MyServer",
+      "kind": "module",
+      "meta.isGenServer": true
+    },
+    {
+      "name": "start_link",
+      "kind": "function",
+      "ownerName": "MyServer"
+    },
+    {
+      "name": "init",
+      "kind": "function",
+      "ownerName": "MyServer",
+      "meta.isGenServerCallback": true
+    },
+    {
+      "name": "handle_call",
+      "kind": "function",
+      "ownerName": "MyServer",
+      "meta.isGenServerCallback": true
+    },
+    {
+      "name": "MySup",
+      "kind": "module",
+      "meta.isSupervisor": true
+    },
+    {
+      "name": "start_link",
+      "kind": "function",
+      "ownerName": "MySup"
+    },
+    {
+      "name": "init",
+      "kind": "function",
+      "ownerName": "MySup",
+      "meta.isSupervisorCallback": true
+    }
   ],
-  "expectPatterns": ["Actor Model (OTP)", "Supervision Trees"],
+  "expectPatterns": [
+    "Actor Model (OTP)",
+    "Supervision Trees"
+  ],
   "expectExports": [
-    { "name": "MyServer", "kind": "module" },
-    { "name": "MySup", "kind": "module" }
+    {
+      "name": "MyServer",
+      "kind": "module"
+    },
+    {
+      "name": "MySup",
+      "kind": "module"
+    }
   ],
   "expectRelationships": [
-    { "type": "references", "from": "MyServer", "target": "GenServer" },
-    { "type": "calls", "from": "MyServer.start_link/1", "target": "GenServer.start_link" },
-    { "type": "references", "from": "MySup", "target": "Supervisor" },
-    { "type": "calls", "from": "MySup.start_link/1", "target": "Supervisor.start_link" },
-    { "type": "contains", "from": "MyServer", "target": "init" },
-    { "type": "contains", "from": "MySup", "target": "init" }
-  ]
+    {
+      "type": "references",
+      "from": "MyServer",
+      "target": "GenServer"
+    },
+    {
+      "type": "calls",
+      "from": "MyServer.start_link/1",
+      "target": "GenServer.start_link/2"
+    },
+    {
+      "type": "references",
+      "from": "MySup",
+      "target": "Supervisor"
+    },
+    {
+      "type": "calls",
+      "from": "MySup.start_link/1",
+      "target": "Supervisor.start_link/2"
+    },
+    {
+      "type": "contains",
+      "from": "MyServer",
+      "target": "init"
+    },
+    {
+      "type": "contains",
+      "from": "MySup",
+      "target": "init"
+    }
+  ],
+  "note": " E4 (2026-11-29): a qualified call's target carries its ARITY (`Enum.map/2`) — Elixir dispatches on name/arity, the declaration side publishes `Owner.name/arity`, and the 2 row(s) here were re-spelled to the arity this fixture's SOURCE actually calls."
 }

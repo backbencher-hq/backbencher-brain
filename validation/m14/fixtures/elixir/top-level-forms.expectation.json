@@ -1,17 +1,52 @@
 {
   "expectSymbols": [
-    { "name": "Guarded", "kind": "module" },
-    { "name": "is_even", "kind": "macro", "ownerName": "Guarded" },
-    { "name": "helper", "kind": "macro", "ownerName": "Guarded" }
+    {
+      "name": "Guarded",
+      "kind": "module"
+    },
+    {
+      "name": "is_even",
+      "kind": "macro",
+      "ownerName": "Guarded"
+    },
+    {
+      "name": "helper",
+      "kind": "macro",
+      "ownerName": "Guarded"
+    }
   ],
   "expectExports": [
-    { "name": "Guarded", "kind": "module" }
+    {
+      "name": "Guarded",
+      "kind": "module"
+    }
   ],
   "expectRelationships": [
-    { "type": "calls", "from": "Global", "target": "ExUnit.start" },
-    { "type": "calls", "from": "Global", "target": "test" },
-    { "type": "calls", "from": "Global", "target": "assert" },
-    { "type": "contains", "from": "Guarded", "target": "is_even" },
-    { "type": "contains", "from": "Guarded", "target": "helper" }
-  ]
+    {
+      "type": "calls",
+      "from": "Global",
+      "target": "ExUnit.start/0"
+    },
+    {
+      "type": "calls",
+      "from": "Global",
+      "target": "test"
+    },
+    {
+      "type": "calls",
+      "from": "Global",
+      "target": "assert"
+    },
+    {
+      "type": "contains",
+      "from": "Guarded",
+      "target": "is_even"
+    },
+    {
+      "type": "contains",
+      "from": "Guarded",
+      "target": "helper"
+    }
+  ],
+  "note": " E4 (2026-11-29): a qualified call's target carries its ARITY (`Enum.map/2`) — Elixir dispatches on name/arity, the declaration side publishes `Owner.name/arity`, and the 1 row(s) here were re-spelled to the arity this fixture's SOURCE actually calls."
 }

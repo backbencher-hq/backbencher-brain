@@ -1,11 +1,24 @@
 {
   "issue": "ELX-ADV X8",
-  "note": "defdelegate links to its delegated target (`to:` resolved through aliases, `as:` renames the segment) — 71+12 corpus definitions carried zero dependency signal.",
+  "note": "defdelegate links to its delegated target (`to:` resolved through aliases, `as:` renames the segment) — 71+12 corpus definitions carried zero dependency signal. E4 (2026-11-29): a qualified call's target carries its ARITY (`Enum.map/2`) — Elixir dispatches on name/arity, the declaration side publishes `Owner.name/arity`, and the 2 row(s) here were re-spelled to the arity this fixture's SOURCE actually calls. E4 (2026-11-29): a qualified call target carries its ARITY — `defdelegate f(a), to: M` is a call to `M.f/1`, so the delegated edge is spelled with the same identity every other qualified call uses (Elixir dispatches on name/arity).",
   "expectRelationships": [
-    { "type": "calls", "from": "ED.fetch/1", "target": "MyApp.Repo.fetch", "line_number": 4 },
-    { "type": "calls", "from": "ED.get/1", "target": "MyApp.Repo.find", "line_number": 6 }
+    {
+      "type": "calls",
+      "from": "ED.fetch/1",
+      "target": "MyApp.Repo.fetch/1",
+      "line_number": 4
+    },
+    {
+      "type": "calls",
+      "from": "ED.get/1",
+      "target": "MyApp.Repo.find/1",
+      "line_number": 6
+    }
   ],
   "forbidRelationships": [
-    { "type": "calls", "target": "Repo.fetch" }
+    {
+      "type": "calls",
+      "target": "Repo.fetch"
+    }
   ]
 }

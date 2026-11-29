@@ -35,12 +35,12 @@
     {
       "type": "calls",
       "from": "SelfAliasMod.run/0",
-      "target": "SelfAliasMod.Sub.go"
+      "target": "SelfAliasMod.Sub.go/0"
     },
     {
       "type": "calls",
       "from": "SelfAliasMod.run/0",
-      "target": "SelfAliasMod.Alpha.go"
+      "target": "SelfAliasMod.Alpha.go/0"
     },
     {
       "type": "contains",
@@ -74,5 +74,6 @@
       "from": "SelfAliasMod.run/0",
       "target": "Sub.go"
     }
-  ]
+  ],
+  "note": " E4 (2026-11-29): a qualified call's target carries its ARITY (`Enum.map/2`) — Elixir dispatches on name/arity, the declaration side publishes `Owner.name/arity`, and the 2 row(s) here were re-spelled to the arity this fixture's SOURCE actually calls."
 }

@@ -1,6 +1,6 @@
 {
   "issue": "ELX-MR EX-A17 / EX-A18",
-  "note": "Master Review: a module attribute's VALUE is compile-time code. Before the fix the blanket isInAttribute gate silenced every call/instantiates edge inside it, so an Ash-style DSL section (`@section %Spark.Dsl.Section{... build: Spark.Dsl.build(...)}`) and a computed attribute (`@deferred fn -> Helper.later() end`, `@raised raise Helper.Error`) named no dependency at all: 21 attributes carrying 21 struct literals in a 250-file sample of ash, 0 elsewhere in 938 files. The DECLARATION attributes keep their silence (a typespec's %Duration{} is a TYPE reference, @behaviour/@derive are contracts, a docstring is text). EX-A18: multi-alias members that are lowercase identifiers produced zero dependency edges; measured 0 in the six corpora (latent hole, not a corpus defect). Call edges from inside a def carry the arity-qualified scope name (EX2-U2/W24 #17 convention, same as ex3-callsite-lines).",
+  "note": "Master Review: a module attribute's VALUE is compile-time code. Before the fix the blanket isInAttribute gate silenced every call/instantiates edge inside it, so an Ash-style DSL section (`@section %Spark.Dsl.Section{... build: Spark.Dsl.build(...)}`) and a computed attribute (`@deferred fn -> Helper.later() end`, `@raised raise Helper.Error`) named no dependency at all: 21 attributes carrying 21 struct literals in a 250-file sample of ash, 0 elsewhere in 938 files. The DECLARATION attributes keep their silence (a typespec's %Duration{} is a TYPE reference, @behaviour/@derive are contracts, a docstring is text). EX-A18: multi-alias members that are lowercase identifiers produced zero dependency edges; measured 0 in the six corpora (latent hole, not a corpus defect). Call edges from inside a def carry the arity-qualified scope name (EX2-U2/W24 #17 convention, same as ex3-callsite-lines). E4 (2026-11-29): a qualified call's target carries its ARITY (`Enum.map/2`) — Elixir dispatches on name/arity, the declaration side publishes `Owner.name/arity`, and the 5 row(s) here were re-spelled to the arity this fixture's SOURCE actually calls.",
   "expectRelationships": [
     {
       "type": "instantiates",
@@ -11,12 +11,12 @@
     {
       "type": "calls",
       "from": "AttrValueCode",
-      "target": "Spark.Dsl.build"
+      "target": "Spark.Dsl.build/1"
     },
     {
       "type": "calls",
       "from": "AttrValueCode",
-      "target": "Helper.later"
+      "target": "Helper.later/0"
     },
     {
       "type": "instantiates",
@@ -47,17 +47,17 @@
     {
       "type": "calls",
       "from": "LowerMultiAlias.go/0",
-      "target": "Helper.make"
+      "target": "Helper.make/0"
     },
     {
       "type": "calls",
       "from": "LowerMultiAlias.go/0",
-      "target": "Helper.name"
+      "target": "Helper.name/0"
     },
     {
       "type": "calls",
       "from": "LowerMultiAlias.go/0",
-      "target": "Helpers.yet_another"
+      "target": "Helpers.yet_another/0"
     }
   ],
   "forbidRelationships": [
