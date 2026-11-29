@@ -1894,6 +1894,116 @@ export const POWERSHELL_MUTANTS: Mutant[] = [
       }),
     }),
   },
+  {
+    id: "powershell/override-walk-publishes-every-hop",
+    language: "powershell",
+    defectClass: "fabrication",
+    description:
+      "PS34 REVERT (the probe's own defect, turned into a mutant): the chain walk publishes an `overrides` edge at EVERY matching hop instead of stopping at the nearest one. This is not a hypothetical wrong matcher — it is the one PS34's probe actually implemented, and it printed `WRONG (under-firing) — 1 of 1 transitive pairs are in the tree and not in the output` against an analyzer that was right, because `class D : C : A` with the member on both C and A produced a `D -> A` row the language never binds. PowerShell resolves a member to the NEAREST declaration in the chain, so the extra row describes a binding that does not happen. The transform re-derives it from the result: for each `overrides` row it looks up the source class's own `extends` edge to find the immediate base, and when a `overrides` row for the SAME member already exists from that base it adds the transitive twin. Caught by overrides-depth-psb34's two forbid rows (`Leaf -> Root`/Shared, `Deeper -> Root`/Shared) and by its `overrides == 5` count, which the extra rows push up.",
+    transform: (r: any) => {
+      const rels = r.relationships ?? []
+      const baseOf = new Map<string, string>()
+      for (const x of rels) {
+        if (String(x.type) !== "extends") continue
+        if (typeof x.source === "string" && typeof x.target === "string") baseOf.set(x.source, x.target)
+      }
+      const overrides = rels.filter((x: any) => String(x.type) === "overrides")
+      const existing = new Set(overrides.map((x: any) => `${x.source}\u0000${x.target}\u0000${x.metadata?.overridesMember ?? ""}`))
+      const extra: any[] = []
+      for (const x of overrides) {
+        // Walk UP from the base this row names, and re-publish the same member one hop further.
+        let up = baseOf.get(String(x.target))
+        let guard = 0
+        while (up && guard++ < 8) {
+          const key = `${x.source}\u0000${up}\u0000${x.metadata?.overridesMember ?? ""}`
+          if (!existing.has(key) && up !== x.target) {
+            existing.add(key)
+            extra.push({ ...x, target: up })
+          }
+          up = baseOf.get(up)
+        }
+      }
+      if (extra.length === 0) return r
+      return { ...r, relationships: [...rels, ...extra] }
+    },
+  },
+  {
+    id: "powershell/override-walk-immediate-base-only",
+    language: "powershell",
+    defectClass: "omission",
+    description:
+      "PS34 REVERT (the other end): the chain walk stops at the IMMEDIATE base, so a member inherited two or more hops up publishes nothing. This is the shape a `if (!inherited) break` guard produces, and it is indistinguishable from correct on the whole admitted population — PSD8's census reads 26 in-file base chains, 22 at depth 1 and 4 at depth 2, and 0 transitive pairs, so a hop-1-only matcher and a full walk agree on every real file in the corpus. That is exactly why PS34 recorded the branch as UNTESTED rather than as correct, and it is why the pin is a fixture rather than a census. The transform keeps only `overrides` rows whose target is the source class's own immediate base. Caught by overrides-depth-psb34's five positives, four of which are hop 2+, and by its count.",
+    transform: (r: any) => {
+      const rels = r.relationships ?? []
+      const baseOf = new Map<string, string>()
+      for (const x of rels) {
+        if (String(x.type) !== "extends") continue
+        if (typeof x.source === "string" && typeof x.target === "string") baseOf.set(x.source, x.target)
+      }
+      if (baseOf.size === 0) return r
+      const kept = rels.filter((x: any) => {
+        if (String(x.type) !== "overrides") return true
+        return baseOf.get(String(x.source)) === x.target
+      })
+      if (kept.length === rels.length) return r
+      return { ...r, relationships: kept }
+    },
+  },
+  {
+    id: "powershell/interface-parameter-declared",
+    language: "powershell",
+    defectClass: "fabrication",
+    description:
+      "PS-B28 REVERT: an interface body's bodiless SIGNATURE declares a local again, and reads it back. The grammar has no node for a PowerShell 5.0 `interface`, so the body is recovered as ERROR-wrapped expressions and `[int] $scale` inside `interface IShape { [int] Area([int] $scale) }` arrives at the `cast_expression` branch in the shape a typed LOCAL has. The pre-fix analyzer published `contains IShape -> scale` AND `uses IShape -> IShape.scale`: a local binding, and its read, inside a declaration that has no body for a binding to live in. The fix is a `signature` flag on the frame stack, refused at two declaration sites and in the read pass, the same shape PS26 applies to a `hidden` member. The transform re-derives BOTH rows from the SOURCE TEXT between an `interface <Name>` line and its closing brace, because the post-fix result no longer carries the names it has to add — a revert that published only the declaration would satisfy half the pin, so both rows are added or neither is. Caught by interface-signature-psb28's three forbid rows and its `contains == 7` / `uses == 3` counts (the pre-fix state reads 8 and 4).",
+    transform: (r: any, source?: string) => {
+      if (typeof source !== "string") return r
+      const ifaces = new Set((r.symbols ?? []).filter((s: any) => s.kind === "interface").map((s: any) => String(s.name)))
+      if (ifaces.size === 0) return r
+      const lines = source.split("\n")
+      const extra: any[] = []
+      let current: string | null = null
+      let depth = 0
+      for (let i = 0; i < lines.length; i++) {
+        const t = lines[i].trim()
+        if (current === null) {
+          // `interface <Name>` starts a signature body. The keyword is lowercase in the
+          // language and the grammar does not care about case, so compare folded.
+          if (t.startsWith("interface ") || t.startsWith("Interface ")) {
+            const nm = t.slice("interface ".length).split(/[\s{]/)[0]
+            if (ifaces.has(nm)) { current = nm; depth = 1 }
+          }
+          continue
+        }
+        depth += (lines[i].split("{").length - 1) - (lines[i].split("}").length - 1)
+        if (depth <= 0) { current = null; continue }
+        // Every `$name` in the signature list, in order, excluding automatic variables.
+        for (let k = 0; k < t.length; k++) {
+          if (t.charCodeAt(k) !== 36 /* $ */) continue
+          let e = k + 1
+          while (e < t.length) {
+            const c = t.charCodeAt(e)
+            const isWord = (c >= 48 && c <= 57) || (c >= 65 && c <= 90) || (c >= 97 && c <= 122) || c === 95
+            if (!isWord) break
+            e++
+          }
+          if (e === k + 1) continue
+          const name = t.slice(k + 1, e)
+          k = e - 1
+          if (name.length === 1 && name !== "_") continue
+          extra.push({
+            source: current, target: name, type: "contains", confidence: 1.0, line_number: i + 1,
+            metadata: { powershellSpecific: true, evidenceClass: "structural" },
+          })
+          extra.push({
+            source: current, target: name, type: "uses", confidence: 0.7, line_number: i + 1,
+            metadata: { powershellSpecific: true, isVariableReference: true, evidenceClass: "usage_contextual" },
+          })
+        }
+      }
+      if (extra.length === 0) return r
+      return { ...r, relationships: [...(r.relationships ?? []), ...extra] }
+    },
+  },
 ]
 
 /**
