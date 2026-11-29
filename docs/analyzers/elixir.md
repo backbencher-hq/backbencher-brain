@@ -160,15 +160,16 @@ place so the next instrument cannot get it wrong.
 
 | gate | result (2026-11-29) |
 | --- | --- |
-| Fixtures (`run-fixtures.ts --lang elixir`) | **86/86 PASS** |
-| Mutants (`mutate-analyzer.ts --lang elixir`) | **112/112 CAUGHT** — five of them pin the mechanisms below, including the *measured mistake* `elixir/uses-owner-spelled-into-target` |
-| Arm (`incoming-gate.ts elixir ex,exs 0`) | **94,100 edges · resolved 78,216 · amb 4,573 · unresolved 2,101 · extOK 9,210 · extFAIL/bindFAIL/causeFAIL 0** · clauses 2–4 ok, clause 1 FAIL (the honest wall) |
-| Determinate | **92.9%** (87,426 of 94,100) — the review measured 73.1% on the same population |
+| Fixtures (`run-fixtures.ts --lang elixir`) | **87/87 PASS** |
+| Mutants (`mutate-analyzer.ts --lang elixir`) | **114/114 CAUGHT** — five of them pin the mechanisms below, including the *measured mistake* `elixir/uses-owner-spelled-into-target` |
+| Arm (`incoming-gate.ts elixir ex,exs 0`) | **94,100 edges · resolved 78,810 · amb 3,810 · unresolved 2,025 · extOK 9,455 · extFAIL/bindFAIL/causeFAIL 0** · clauses 2–4 ok, clause 1 FAIL (the honest wall) |
+| Determinate | **93.8%** (88,265 of 94,100) — the review measured 73.1% on the same population |
 | Differential (60-file draws) | elixir: truth 4,692 · covered 4,690 (100%) · **MISSING 2** · unexplained **1 (0%)**; phoenix: truth 2,616 · covered 2,616 (100%) · **MISSING 0** · unexplained **4 (0.2%)** |
 | Whole-population oracle verify | `script/m14/verify-elixir/oracle-verify.ts` — both directions over all 1,368 files |
+| Claim census | `validation/m14/fixtures/elixir/claim-census.mts` — C1 34,714 stdlib · C2 3,265 erlang · C3 247 file · C5 321 package-scope citations, **ALL CLASSES PASS** |
 | Perf (`elixir-perf.ts`) | cold **113.52 ms/file**, warm **64.95 ms/file**, p50 53.6 · p90 250.7 · p99 819.0 ms over 12.0 MB |
 
-### The eleven mechanisms this pass added (E1–E11)
+### The thirteen mechanisms this pass added (E1–E13)
 
 | id | mechanism | what it fixed, measured |
 | --- | --- | --- |
@@ -182,6 +183,8 @@ place so the next instrument cannot get it wrong.
 | E7/E8 | **a struct field is addressable** | Field symbols publish `qualifiedName = Owner.field`; a `uses` read cites `Owner.field` only when the owner is PROVED — `struct-pattern` (`%User{} = u` in this very definition, alias-resolved) or `file-struct` (this file declares the leaf on exactly one struct). The proof travels in `meta.memberOwner`/`meta.memberOwnerEvidence`. `uses` resolved 599 → 1,247. |
 | E9 | **`renders`** | A template-consuming API (`EEx.eval_file`, `Mix.Generator.create_file/copy_file`, `render/2`) with a LITERAL path is resolved on disk and published with an `importProjectFile` claim. Corpus rows: **0** — every template path in this corpus is either compile-time interpolated or names a generated runtime file. The claim is now the measured one, not "grammar-absence". |
 | E10 | **`decorates` — ruled, with java's falsifier** | The shape exists (**3,128 attributes directly above a declaration**: `@spec` 1,771, `@doc` 562, `@impl` 297, `@deprecated` 173 …) and the truth is about the TARGET, not the shape: their values are data (`expr` 1,948, `boolean` 710, `string` 184, `none` 113, `list` 71, `tuple` 60, `alias` 35), and **no attribute name is a declared symbol**, so there is nothing to name. The 35 alias-valued attributes are `@derive`/`@behaviour` contracts, already published as `implements`. Cause: `no-addressable-target`. |
+| E12 | **the project's own dependencies** | `packageScope: {package, name}` cited from the governing `mix.exs` — a checkout fact, not a vocabulary. 271 rows named a declared dependency; **321 citations, 0 refuted**. It closes the one exclusion the E6 OTP list made on purpose (`:telemetry` is a hex package). Refused for a BARE target: `dataloader(...)` is a local call, not a package member (the census convicted 5 such rows, and the rule now requires a qualified target). |
+| E13 | **a local call's identity is `Owner.name/arity`** | The E3/E4 rule applied to bare calls: 1,224 non-resolved rows (916 ambDeclOnly, 289 ambBoth, 19 unresolved). calls resolved 49,496 → 50,090, ambiguous 1,750 → 892. The arity is REQUIRED — an arity-less `defp helper` publishes `Owner.helper/0`, and a guessed `Owner.helper` matches nothing (measured: a net LOSS of 676 determinate calls before the guard). |
 | E11 | **`part_of` — the quoted include** | `Code.require_file\|compile_file\|eval_file("literal")` is the quoted-include form the fleet publishes as `part_of` (c/cpp/css: a quoted include of the project's own file). The old ruling ("0 include tokens") was measured with a token grep — a grep cannot see a CALL: **252 literal-path sites**. 247 rows, 247 verified by the file claim, 0 unresolved. |
 
 ### Two instrument defects this pass found OUTSIDE the analyzer

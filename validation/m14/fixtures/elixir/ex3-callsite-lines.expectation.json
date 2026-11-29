@@ -15,14 +15,14 @@
     {
       "type": "calls",
       "from": "Lines.run/0",
-      "target": "pick",
+      "target": "Lines.pick/1",
       "line_number": 5,
       "meta.callArity": 1
     },
     {
       "type": "calls",
       "from": "Lines.run/0",
-      "target": "pick",
+      "target": "Lines.pick/2",
       "line_number": 6,
       "meta.callArity": 2
     },

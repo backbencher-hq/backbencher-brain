@@ -1,0 +1,89 @@
+{
+  "fixtureId": "kotlin/type-parameters",
+  "language": "kotlin",
+  "authoredBeforeAnalyzerRun": true,
+  "rationale": "TYPE PARAMETER SYMBOLS — a generic parameter IS a declaration, and this analyzer published NONE (`grep -c isTypeParameter` returned 0): `extractTypeParameters` returned a `string[]` that landed only in `metadata.typeParameters`/`genericParameters`, so `class Box<T>` declared no symbol named `T` and every `references`/`calls`/`uses` edge naming one pointed at a declaration the store could not hold. Java measured 1,588 such rows (real-java-analyzer.ts:6885); scala moved 3,963 of a predicted 4,019 (fb78f4ca0); swift landed the same (48df06994). PURELY ADDITIVE — symbols not published before, no target spelling changes, nothing displaced. THE GRAMMAR WAS PROBED FIRST, and Kotlin does NOT have Swift's trap: Swift's `type_parameter.childForFieldName(\"name\")` returns THE BOUND (truthy and wrong, so its fallback never ran); Kotlin's field is null, the variable is the first DIRECT `type_identifier`, the bound is a `user_type` CHILD, and variance is a separate `variance_modifier` child. So the structural read excludes the bound without a guard, and `out T` cannot come out as `outT`. Wildcards are excluded STRUCTURALLY, not by string test: `List<?>` puts `wildcard` under `type_arguments` and never creates a `type_parameter`, which is what stops scala's 230-row fabricated-placeholder class. FOUR PATHS are wired (class, interface, enum, function) because a generic parameter has four containers in this language and the FUNCTION one has no type container to hang the symbol on — the shape a class-only reader misses.",
+  "expectSymbols": [
+    {
+      "name": "T",
+      "kind": "type",
+      "note": "shape 1 — bare parameter on a class"
+    },
+    {
+      "name": "T",
+      "kind": "type",
+      "note": "shape 2 — parameter WITH a bound (`T : Any`); the bound is a `user_type` child and must not be a symbol"
+    },
+    {
+      "name": "T",
+      "kind": "type",
+      "note": "shape 3 — first of two, with a RECURSIVE bound (`T : Comparable<T>`); the bound mentions T but only T is declared"
+    },
+    {
+      "name": "U",
+      "kind": "type",
+      "note": "shape 3 — second of two; the multi-parameter case must publish BOTH"
+    },
+    {
+      "name": "T",
+      "kind": "type",
+      "note": "shape 4 — OUT variance (`class Box<out T>`); the symbol name must be `T`, never `outT`"
+    },
+    {
+      "name": "T",
+      "kind": "type",
+      "note": "shape 5 — IN variance (`class Sink<in T>`); same rule, the modifier is not part of the name"
+    },
+    {
+      "name": "T",
+      "kind": "type",
+      "note": "shape 6 — INTERFACE parameter; a separate extraction path from class, so it must not be a blind spot"
+    },
+    {
+      "name": "K",
+      "kind": "type",
+      "note": "shape 7 — first parameter of a generic FREE FUNCTION; this shape has no type container and is the one a class-only reader misses"
+    },
+    {
+      "name": "V",
+      "kind": "type",
+      "note": "shape 7 — second parameter of the same free function"
+    },
+    {
+      "name": "U",
+      "kind": "type",
+      "note": "shape 8 — single parameter on a free function, distinct name so a reader that only handles the first parameter of the first declaration cannot pass"
+    },
+    {
+      "name": "T",
+      "kind": "type",
+      "note": "shape 9 — WHERE-CLAUSE function (`fun <T> whereFn() where T : Comparable<T>`); T is declared in the header, the constraint adds nothing"
+    }
+  ],
+  "forbidSymbols": [
+    {
+      "name": "Any",
+      "note": "THE BOUND IS NOT A PARAMETER. Kotlin's bound is a `user_type` CHILD of `type_parameter` (probe-verified: `type_parameter \"T : Any\" > type_identifier \"T\"` + `user_type \"Any\"`), so a reader that walks named children and takes a name out of each would publish `Any` as a type parameter. This is the same class of mistake that Swift's field lookup made, in the opposite direction."
+    },
+    {
+      "name": "Comparable",
+      "note": "THE RECURSIVE BOUND IS NOT A PARAMETER, and it is the harder case: `T : Comparable<T>` puts the parameter's own name INSIDE the bound, so a text-scanning reader sees `T` twice and a node-walking reader sees a `user_type` before it sees the next `type_identifier`."
+    },
+    {
+      "name": "outT",
+      "note": "VARIANCE IS NOT PART OF THE NAME. `class Box<out T>` puts `variance_modifier \"out\"` as a SIBLING of `type_identifier \"T\"`; a reader that took `type_parameter.text` or concatenated children would publish `outT`. The pinned wasm keeps them as separate children, and this symbol must never exist."
+    },
+    {
+      "name": "inT",
+      "note": "Same rule for contravariance: `class Sink<in T>` must yield `T`, never `inT`."
+    },
+    {
+      "name": "*",
+      "note": "A STAR PROJECTION IS NOT A DECLARATION. `fun starProjection(x: List<*>) {}` expresses a `type_projection \"*\"` under `type_arguments` and creates no `type_parameter` at all. Scala removed 230 fabricated rows whose target was a literal `*` placeholder (the kind-projector `Kleisli[F, B, *]`), so this exact spelling is a known sink; here it is excluded STRUCTURALLY rather than by a string test."
+    },
+    {
+      "name": "Box.T",
+      "note": "THE NAME STAYS BARE. A declaration is keyed by its own `name` and its container-chain `qualifiedName`, and the edges already spell the leaf (`T`), so a qualified symbol would leave every one of them unresolved again. Java's comment on emitJavaTypeParameterSymbols:6885 records this rule and scala's SDJ-15 followed it."
+    }
+  ]
+}
