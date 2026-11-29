@@ -1208,14 +1208,18 @@ export function derivePythonTruth(rootNode: any, moduleName?: string): TruthEdge
             if (mod === "typing" || mod === "typing_extensions") typingNamespaces.add(bound ?? mod)
           }
         } else if (n.type === "import_from_statement") {
+          // THE MODULE IS THE FIRST name-shaped child; EVERY LATER ONE IS AN ITEM. The first version
+          // of this scan looked for a child of type `import` to mark the boundary, and `import` is a
+          // KEYWORD — never a named child — so the marker never appeared, every item was skipped, and
+          // the mirror was DEAD CODE that silently derived nothing. The differential caught it on a
+          // 4,333-file application: 149 `references` rows the analyzer emitted and this oracle could
+          // not, every one of them a `cast(...)`/`TypeVar(...)` type. Position is the marker.
           let mod = ""
-          let seenImport = false
           for (let i = 0; i < n.namedChildCount; i++) {
             const c = n.namedChild(i)
             if (!c) continue
-            if (c.type === "import") { seenImport = true; continue }
-            if ((c.type === "relative_import" || c.type === "dotted_name") && !seenImport && mod === "") { mod = c.text; continue }
-            if (!seenImport || mod === "") continue
+            if (mod === "" && (c.type === "relative_import" || c.type === "dotted_name")) { mod = c.text; continue }
+            if (mod === "") continue
             if (mod !== "typing" && mod !== "typing_extensions") continue
             if (c.type === "aliased_import") {
               const a = c.childForFieldName("alias") || c.namedChild(c.namedChildCount - 1)

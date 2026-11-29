@@ -49,7 +49,7 @@
         "extFAIL": 0,
         "otherLabels": "byte-identical"
       },
-      "oracleMirror": "python-truth.ts derives the same rule from the file's own imports (sharing the analyzer's map would delete the check); ansible/lib/ansible differential reads references 3,445 -> 3,466 with 0 missing / 0 unexplained",
+      "oracleMirror": "python-truth.ts derives the same rule from the file's own imports (sharing the analyzer's map would delete the check). ITS FIRST VERSION WAS DEAD CODE — it looked for a child of type `import`, a KEYWORD that is never a named child, so it derived nothing; saleor read 149 UNEXPLAINED references and named every one of them. Fixed (position is the marker): saleor reads 0/0 with references agreed 9,960 -> 10,109, ansible 3,445 -> 3,466.",
       "failAble": "branch disabled -> 7 checks fail; keyword LABEL published -> 4 fail; binding proof removed -> exactly the two import cases fail"
     },
     "relativeImportClaimRefused": {
@@ -76,7 +76,7 @@
         {"dir": "wagtail/wagtail", "files": 1316, "edges": 121713, "missing": 0, "unexplained": 0, "labels": 11},
         {"dir": "ansible/lib/ansible", "files": 590, "edges": 34097, "missing": 0, "unexplained": 0, "labels": 11},
         {"dir": "sqlalchemy/lib/sqlalchemy", "files": 258, "edges": 69501, "missing": 0, "unexplained": 0, "labels": 11},
-        {"dir": "gql-saleor/saleor", "files": 4333, "edges": 282460, "missing": 0, "unexplained": 0, "labels": 11}
+        {"dir": "gql-saleor/saleor", "files": 4333, "edges": 282609, "missing": 0, "unexplained": 0, "labels": 11}
       ],
       "found": "one disagreement on the first wagtail run (images/forms.py ImageInsertionForm -> get_image_formats) and the ORACLE was wrong: its class-body walk returned on every comprehension, so a call evaluated in a class-body comprehension was never derived. Fixed to walk a comprehension FOR CALLS ONLY (binders stay unclaimed, PY-D17 guard kept).",
       "whyItMatters": "the fixture corpus is 78 files written to pin rules; an instrument that agrees with the analyzer everywhere has been matched, not tested"
