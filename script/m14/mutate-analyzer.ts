@@ -3933,6 +3933,26 @@ export const MUTANTS: Mutant[] = [
   // pass. They are written against the FIXTURES that pin the rule, and each is red in BOTH
   // directions where the fixture states both (an operator is not a call AND its arguments still are).
   {
+    id: "clojure/import-vars-names-dropped",
+    language: "clojure",
+    defectClass: "symbol-loss",
+    description: "CLJ-D83 regression (fixture import-vars-and-destructuring): `(import-vars [ns a b])` publishes nothing, so the names are absent from the file and every bare call to them binds to a FOREIGN same-named declaration — the largest measured source of the 574 calls/foreign-only rows",
+    transform: r => ({ ...r, symbols: (r.symbols ?? []).filter((s: any) => s.metadata?.isImportedVar !== true) }),
+  },
+  {
+    id: "clojure/static-member-bare-spelling",
+    language: "clojure",
+    defectClass: "spelling",
+    description: "CLJ-D86 regression (fixture static-interop): a static member row goes back to the BARE member name (`toUpperCase`), which the project then binds to a stranger's var (measured 415 uses rows bound to a FUNCTION, 261 foreign, 244 collision)",
+    transform: r => ({
+      ...r,
+      relationships: (r.relationships ?? []).map((x: any) =>
+        x.type === "uses" && (x.metadata as any)?.isStaticInterop === true && typeof x.target === "string" && x.target.includes("/")
+          ? { ...x, target: x.target.slice(x.target.lastIndexOf("/") + 1) }
+          : x),
+    }),
+  },
+  {
     id: "clojure/qualified-defining-head-dropped",
     language: "clojure",
     defectClass: "symbol-loss",

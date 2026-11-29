@@ -1,0 +1,137 @@
+{
+  "issue": "CLJ-D82",
+  "note": "CLJ-D82 (2026-11-29): a QUALIFIED defining macro defines what the core spelling defines. `schema.core/defrecord`, `schema.core/defprotocol`, `potemkin/defprotocol` are macros that expand to the core forms; the dispatch compared the WHOLE head against \"defrecord\", so every qualified spelling fell through every branch \u2014 the cluster, its fields, its `contains` rows and its export were absent, while `(QualifiedRec. \u2026)` still emitted `instantiates -> QualifiedRec`, a target no symbol answered (18 such rows measured on the 646-file population; clj-kondo's `corpus/schema/defprotocol.clj` is the sample). BOTH DIRECTIONS ARE PINNED: the qualified cluster exists as symbols with owners, its relations come from the right owner, the constructor binds to the cluster the FILE declares, and the bare spellings in the same file behave identically (one rule, two spellings).",
+  "expectSymbols": [
+    {
+      "name": "Qualified",
+      "kind": "interface",
+      "ownerName": "clj.fixture.qualified-defs"
+    },
+    {
+      "name": "qmethod",
+      "kind": "function",
+      "ownerName": "Qualified"
+    },
+    {
+      "name": "QualifiedRec",
+      "kind": "class",
+      "ownerName": "clj.fixture.qualified-defs"
+    },
+    {
+      "name": "a",
+      "kind": "property",
+      "ownerName": "QualifiedRec"
+    },
+    {
+      "name": "b",
+      "kind": "property",
+      "ownerName": "QualifiedRec"
+    },
+    {
+      "name": "PotemkinProtocol",
+      "kind": "interface"
+    },
+    {
+      "name": "pmethod",
+      "kind": "function",
+      "ownerName": "PotemkinProtocol"
+    },
+    {
+      "name": "BareRec",
+      "kind": "class"
+    },
+    {
+      "name": "BareProto",
+      "kind": "interface"
+    }
+  ],
+  "expectRelationships": [
+    {
+      "type": "contains",
+      "from": "clj.fixture.qualified-defs",
+      "target": "Qualified",
+      "line_number": 21
+    },
+    {
+      "type": "contains",
+      "from": "clj.fixture.qualified-defs",
+      "target": "QualifiedRec",
+      "line_number": 23
+    },
+    {
+      "type": "contains",
+      "from": "QualifiedRec",
+      "target": "a",
+      "line_number": 23
+    },
+    {
+      "type": "contains",
+      "from": "QualifiedRec",
+      "target": "qmethod",
+      "line_number": 25
+    },
+    {
+      "type": "implements",
+      "from": "QualifiedRec",
+      "target": "Qualified",
+      "line_number": 24
+    },
+    {
+      "type": "instantiates",
+      "from": "build",
+      "target": "QualifiedRec",
+      "line_number": 32
+    },
+    {
+      "type": "instantiates",
+      "from": "build-map",
+      "target": "QualifiedRec",
+      "line_number": 33
+    },
+    {
+      "type": "overrides",
+      "from": "clj.fixture.qualified-defs.QualifiedRec/qmethod",
+      "target": "clj.fixture.qualified-defs.Qualified/qmethod",
+      "line_number": 25
+    },
+    {
+      "type": "exports",
+      "from": "clj.fixture.qualified-defs",
+      "target": "clj.fixture.qualified-defs/QualifiedRec",
+      "line_number": 23
+    },
+    {
+      "type": "exports",
+      "from": "clj.fixture.qualified-defs",
+      "target": "clj.fixture.qualified-defs/PotemkinProtocol",
+      "line_number": 28
+    }
+  ],
+  "forbidRelationships": [
+    {
+      "type": "calls",
+      "target": "QualifiedRec"
+    },
+    {
+      "type": "calls",
+      "target": "s/defrecord"
+    },
+    {
+      "type": "calls",
+      "target": "s/defprotocol"
+    },
+    {
+      "type": "calls",
+      "target": "potemkin/defprotocol"
+    },
+    {
+      "type": "contains",
+      "from": "clj.fixture.qualified-defs",
+      "target": "qmethod"
+    },
+    {
+      "type": "exports",
+      "target": "QualifiedRec"
+    }
+  ]
+}

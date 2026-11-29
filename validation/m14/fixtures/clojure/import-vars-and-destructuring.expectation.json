@@ -1,0 +1,104 @@
+{
+  "issue": "CLJ-D83 / CLJ-D84 / CLJ-D85",
+  "note": "CLJ-D83: `(import-vars [donor a b])` COPIES vars into this namespace. The imported name is a public Variable OF THIS NAMESPACE with its donor recorded; before the rule it did not exist, so every bare call to it bound to a FOREIGN same-named declaration (the largest measured source of the 574 `calls/foreign-only` rows). CLJ-D84: destructuring is NESTED and a name inside a nested pattern is still a binding \u2014 `(for [[name f msg] triples] (f msg))` binds `f`, `(defn f [[a b]] \u2026)` binds `a`, `{:keys [x y]}` binds `x`; each branch of the binding scan read only DIRECT children of a binding vector, so all three were published as calls to bare names the project answered with strangers' vars. CLJ-D85: a METHOD IMPLEMENTATION's parameter vector binds locals too (`(extend-protocol P T (m [this] \u2026))` \u2014 `this`), and clojure.test's `are` binds its template names. BOTH DIRECTIONS ARE PINNED: the imported names exist with their donor, the destructured names are spelled as BINDINGS (`<caller>\\0<name>`) with `localBinding`, and no BARE call to any of them may appear.",
+  "expectSymbols": [
+    {
+      "name": "donor-fn",
+      "kind": "variable",
+      "meta.isImportedVar": true,
+      "meta.importedFrom": "clj.fixture.donor"
+    },
+    {
+      "name": "donor-value",
+      "kind": "variable",
+      "meta.isImportedVar": true,
+      "meta.importedFrom": "clj.fixture.donor"
+    },
+    {
+      "name": "other-fn",
+      "kind": "variable",
+      "meta.isImportedVar": true,
+      "meta.importedFrom": "clj.fixture.donor.other"
+    }
+  ],
+  "expectRelationships": [
+    {
+      "type": "calls",
+      "from": "uses-imported",
+      "target": "donor-fn",
+      "line_number": 27
+    },
+    {
+      "type": "calls",
+      "from": "calls-imported-directly",
+      "target": "donor-fn",
+      "line_number": 31
+    },
+    {
+      "type": "calls",
+      "from": "nested-param",
+      "target": "nested-param\u0000a",
+      "meta.localBinding": true,
+      "line_number": 34
+    },
+    {
+      "type": "calls",
+      "from": "for-destructuring",
+      "target": "for-destructuring\u0000f",
+      "meta.localBinding": true,
+      "line_number": 38
+    },
+    {
+      "type": "calls",
+      "from": "map-destructuring",
+      "target": "map-destructuring\u0000x",
+      "meta.localBinding": true,
+      "line_number": 40
+    },
+    {
+      "type": "calls",
+      "from": "dmethod",
+      "target": "dmethod",
+      "line_number": 46
+    },
+    {
+      "type": "exports",
+      "from": "clj.fixture.import-vars-and-destructuring",
+      "target": "clj.fixture.import-vars-and-destructuring/donor-fn"
+    },
+    {
+      "type": "contains",
+      "from": "clj.fixture.import-vars-and-destructuring",
+      "target": "donor-fn"
+    },
+    {
+      "type": "imports",
+      "from": "clj.fixture.import-vars-and-destructuring",
+      "target": "clj.fixture.donor"
+    }
+  ],
+  "forbidRelationships": [
+    {
+      "type": "calls",
+      "target": "f"
+    },
+    {
+      "type": "calls",
+      "target": "a"
+    },
+    {
+      "type": "calls",
+      "target": "x"
+    },
+    {
+      "type": "calls",
+      "from": "uses-imported",
+      "target": "clj.fixture.donor/donor-fn"
+    },
+    {
+      "type": "calls",
+      "from": "for-destructuring",
+      "target": "for-destructuring"
+    }
+  ]
+}

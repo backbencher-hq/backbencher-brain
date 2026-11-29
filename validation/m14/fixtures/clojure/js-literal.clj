@@ -1,4 +1,7 @@
-(ns clj.fixture.jsliteral)
+;; CLJ-D86: the `:import` makes `File` mean `java.io.File`, so the static member's target is the
+;; class-qualified identity — the fixture exercises the class table AND the member spelling.
+(ns clj.fixture.jsliteral
+  (:import (java.io File)))
 
 ;; CLJ-D37 — `#js` HAS AN EVALUATED PAYLOAD, EXCEPT FOR ITS KEYS.
 ;;
