@@ -88,8 +88,14 @@ const FALLBACKS = new Set(["Global", "global", "GLOBAL"])
 const GENERATED_NAME_HINT = /^(anonymous|global|root|unknown|unnamed|placeholder|synthetic)/i
 
 const files: { repo: string; dir: string; rel: string; abs: string }[] = []
+// THE CORPUS IS A PARAMETER, NOT A LITERAL. This probe hardcoded `CR/kotlin`, a repository that is
+// NOT on this machine — so `validation/m14/tmp/kotlin-r7-endpoints-after.log`, the artifact
+// docs/analyzers/kotlin.md cited for its R7 numbers, could not be produced here and stayed dead.
+// The lane's DECLARED corpus is Exposed (`differential.ts:669`) and it IS present, so `--repo`
+// selects it and every R7 figure in the doc becomes reproducible on this machine.
+const R7_REPO = process.env.BB_R7_REPO ?? "kotlin"
 for (const e of readdirSync(CR)) {
-  if (e !== "kotlin") continue
+  if (e !== R7_REPO) continue
   const dir = path.join(CR, e)
   try {
     if (!statSync(dir).isDirectory()) continue
@@ -225,7 +231,7 @@ const show = (title: string, m: Record<string, Cell>) => {
 }
 
 console.log(`kotlin R7 endpoint probe — ${parsed}/${admitted.length} files parsed (${threw} threw)`)
-console.log(`draw: every ${step}th tracked file of bb_tests/repositories/kotlin (${files.length} tracked)`)
+console.log(`draw: every ${step}th tracked file of bb_tests/repositories/${R7_REPO} (${files.length} tracked)`)
 console.log(`damaged files (analyzer reported >=1 parse error): ${damagedFiles}`)
 console.log(`clean files: ${cleanFiles}`)
 

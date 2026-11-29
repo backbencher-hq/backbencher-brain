@@ -102,8 +102,14 @@ const OUT = argOf("--out")
 // The same lesson as the census: `slice(0, N)` on this corpus is 100%
 // `analysis/`, so every Nth file is taken instead and the draw is recorded.
 const files: { rel: string; abs: string; dir: string }[] = []
+// THE CORPUS IS A PARAMETER, NOT A LITERAL. This script hardcoded `CR/kotlin`, and that repository
+// is NOT on the machine — so the artifact this doc cited
+// (`validation/m14/tmp/kotlin-imports-exports-oracle.json`) could never be produced here, and the
+// citation was dead. The lane's DECLARED corpus is Exposed (`differential.ts:669`) and it IS present,
+// so `--repo` selects it and the artifact becomes reproducible instead of remembered.
+const REPO = argOf("--repo", "kotlin") ?? "kotlin"
 {
-  const dir = path.join(CR, "kotlin")
+  const dir = path.join(CR, REPO)
   const tracked = execFileSync("git", ["-C", dir, "ls-files", "-z"], { encoding: "utf8", maxBuffer: 512 * 1024 * 1024 }).split("\0").filter(Boolean)
   for (const rel of tracked) {
     const abs = path.join(dir, rel)
@@ -115,7 +121,7 @@ const files: { rel: string; abs: string; dir: string }[] = []
 files.sort((a, b) => (a.rel < b.rel ? -1 : 1))
 const step = Math.max(1, Math.floor(files.length / SAMPLE))
 const admitted = files.filter((_, i) => i % step === 0).slice(0, SAMPLE)
-const rev = execFileSync("git", ["-C", path.join(CR, "kotlin"), "rev-parse", "HEAD"], { encoding: "utf8" }).trim()
+const rev = execFileSync("git", ["-C", path.join(CR, REPO), "rev-parse", "HEAD"], { encoding: "utf8" }).trim()
 
 // ── the derivation ─────────────────────────────────────────────────────────────
 export type OracleEdge = { label: "imports" | "exports"; from: string; target: string; shape?: string; line?: number }
@@ -380,7 +386,30 @@ export function deriveKotlinImportsExportsTruth(root: any): OracleEdge[] {
 }
 
 // ── compare against the production analyzer ─────────────────────────────────────
-const key = (e: { label: string; from: string; target: string }): string => `${e.label}|${e.from}|${e.target}`
+/**
+ * THE COMPARISON KEY IS `label + target`, AND `from` IS DELIBERATELY EXCLUDED.
+ *
+ * MEASURED 2026-11-29 on the lane's DECLARED corpus (Exposed, 600 files): the first run of this
+ * oracle against that corpus reported **TP imports 0 / FP 5,589 / FN 5,589**, which is not 5,589
+ * disagreements — it is ONE fact counted twice, per edge. The oracle spells an import's source
+ * `root` (and an export's `(file)` / the compilation unit) because that is what the GRAMMAR says,
+ * while the analyzer REWRITES the source after the walk (`root` -> the file's primary top-level
+ * type, or the compilation-unit identity; see real-kotlin-analyzer.ts's import-source rewrite).
+ * Both spellings are correct about different questions, and a key that joins on both says "every
+ * edge disagrees" — the loudest possible way to measure nothing.
+ *
+ * `differential.ts` already refuses to compare the source half for exactly this reason, and its
+ * comment names the consequence: *"the fixes change edge SOURCES and the kotlin comparison ignores
+ * `from`"*. This oracle is the second opinion for two labels differential does not derive for
+ * kotlin, so it must join on the SAME key or the two instruments answer different questions.
+ *
+ * WHAT IS LOST, stated rather than hidden: a row whose TARGET is right and whose SOURCE is wrong
+ * is not caught here. That is the differential's `heuristic`/`unexplained` column's job and the
+ * fixtures' (`kotlin/import-edges`, `kotlin/exports-published-surface`), and neither is replaced.
+ * `from` is still carried in `fp_examples`/`fn_examples` so a reader can see which side spelled
+ * what.
+ */
+const key = (e: { label: string; from: string; target: string }): string => `${e.label}|${e.target}`
 
 /**
  * The oracle names the three import forms in its OWN words and the comparison

@@ -22,7 +22,7 @@
     "qualifiedNameAliases": 0,
     "metric": "ambiguous counted by DECLARATIONS (distinct-file declarations), not distinct kinds",
     "analyzer": "src/ast/real-kotlin-analyzer.ts",
-    "analyzerDigest": "sha256:62ec3a744aaec78f",
+    "analyzerDigest": "0df8858c1b721de6",
     "closureArtifact": "validation/m14/results/kotlin-whole-population-closure.json",
     "closureDigest": "sha256:cc8ea728f074f1e3",
     "wallCensus": "validation/m14/measurements/kotlin-wall-census-2026-10-25.json",
@@ -36,6 +36,18 @@
       "totalMemMb": 15861,
       "freeMemMb": 3140,
       "generatedAt": "2026-10-26T00:06:04.641Z"
+    },
+    "analyzerDigestAtClosure": "sha256:62ec3a744aaec78f",
+    "analyzerDigestAtClosureNote": "THE DIGEST THAT DESCRIBES THE NUMBERS IN THIS FILE. The closure below was measured 2026-10-26 with the analyzer at sha256:62ec3a744aaec78f. It is kept rather than overwritten, because overwriting it with today's digest would attribute a pre-fix measurement to post-fix code.",
+    "analyzerDigestMeaning": "THE ANALYZER AS IT STANDS AFTER THE 2026-11-29 FINAL ROUND (KDJ-14 overrides leaf + KD-C6 Global drop). It is NOT the digest the closure numbers were measured under — see analyzerDigestAtClosure. A reader must not attribute the closure's 98,335 resolved to this code: the post-fix arm is validation/m14/measurements/kotlin-slice-0-1000-after-overrides-2026-11-29.txt (1,000-file slice, overrides 2,494/2,494) and kotlin-overrides-fixed-exposed-2026-11-29.txt (Exposed, 2,405/2,405).",
+    "finalRound": {
+      "date": "2026-11-29",
+      "page": "validation/m14/verification/KOTLIN-REVIEW-2026-11-29.md",
+      "changes": [
+        "KDJ-14: overrides target is the member leaf (localEdgeName) with the ancestor in metadata.declaringType; 2,494/0 -> 2,494/2,494 on the same 1,000-file slice",
+        "KD-C6: edges sourced at the literal `Global` are dropped (1,607 rows, all in CLEAN files); the R7 probe's WORLD-B count is 0 after"
+      ],
+      "knownLimitation": "the overrides 100% is NOT verification: of 2,405 resolved rows on Exposed, 368 (15.3%) bind to the declaring ancestor and 2,037 (84.7%) bind to the overriding member itself. Artifact: validation/m14/measurements/kotlin-overrides-self-resolution-exposed-2026-11-29.json"
     }
   },
   "population": "parsed=2346/2346 admitted=2346 exts=kt,kts index=no",
