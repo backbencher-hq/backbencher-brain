@@ -581,6 +581,36 @@ export class RealClojureAnalyzer implements ASTEngine.LanguageAnalyzer {
     /** THE CLASS A WRITTEN NAME DENOTES: the file's own import, else `java.lang`, else the name as
      *  written. A name that already carries a package (`java.util.Date`, `clj.kondo.X`) is kept: the
      *  source stated its package and no table can improve on that. */
+    // ── CLJ-D70's SPELLING PRIMITIVES, AS CHARACTER SCANS ─────────────────────────────────────────
+    // Both were written as regex literals first (`/^.*\./`, `/[A-Z]/`), which flooded the lane's
+    // zero-regex rule: the owner's DONE definition says RESOLUTION USES NO REGEX, `regex-census.ts`
+    // counted these three, and the completion gate's condition F fails on one. They are trivially
+    // expressible as scans, so the rule is kept rather than argued with.
+    //
+    // `lastSegmentOf("java.util.Date") === "Date"`; a name with no dot is its own last segment.
+    // `startsUppercase` is the CLASS test every `Class/member` and `:import` decision uses: ASCII
+    // A–Z only, which is what Clojure's own class naming convention requires and what the written
+    // spelling in the corpus contains (0 non-ASCII class heads measured on the 646-file population).
+    // A `-name` head inside a dot form is a FIELD reference (`(. obj -field)`, `(-field obj)`): the
+    // leading `-` is the marker, not part of the name. It was stripped by `/^-(?=[A-Za-z_])/`; the
+    // lookahead exists so a bare `-` (the subtraction var) and `--` are left alone, and this scan
+    // states exactly that.
+    const stripFieldMarker = (name: string): string => {
+      if (name.length < 2 || name.charCodeAt(0) !== 45) return name
+      const c = name.charCodeAt(1)
+      const wordChar = (c >= 65 && c <= 90) || (c >= 97 && c <= 122) || c === 95
+      return wordChar ? name.slice(1) : name
+    }
+    const lastSegmentOf = (name: string): string => {
+      const dot = name.lastIndexOf(".")
+      return dot >= 0 ? name.slice(dot + 1) : name
+    }
+    const startsUppercase = (name: string): boolean => {
+      if (name.length === 0) return false
+      const c = name.charCodeAt(0)
+      return c >= 65 && c <= 90
+    }
+
     const classIdentityOf = (written: string): string => {
       if (!written) return written
       if (written.includes(".") || written.includes("/")) return resolveQualified(written)
@@ -1175,7 +1205,7 @@ export class RealClojureAnalyzer implements ASTEngine.LanguageAnalyzer {
             subNames.push(cls)
             // CLJ-D70: the import IS the package evidence. `[java.util Date UUID]` makes `Date` mean
             // `java.util.Date` for the rest of the namespace.
-            if (cls) classAliases[cls.replace(/^.*\./, "")] = `${libName}.${cls.includes(".") ? cls.slice(cls.lastIndexOf(".") + 1) : cls}`
+            if (cls) classAliases[lastSegmentOf(cls)] = `${libName}.${lastSegmentOf(cls)}`
           } else if (part.type === "vec_lit") {
             // PREFIX-LIST spec: `[prefix [sub :as a] [sub2 :as b]]` — each
             // nested vector requires prefix.sub with its own alias (F5-cert:
@@ -1253,7 +1283,7 @@ export class RealClojureAnalyzer implements ASTEngine.LanguageAnalyzer {
             const clsName = symName(cls)
             imports.push({ module: pkg, items: [clsName], type: "named", isExternal: true, line: cls.startPosition.row + 1 })
             // CLJ-D70: `(:import (java.util Date))` makes `Date` mean `java.util.Date`.
-            if (clsName) classAliases[clsName.replace(/^.*\./, "")] = `${pkg}.${clsName.includes(".") ? clsName.slice(clsName.lastIndexOf(".") + 1) : clsName}`
+            if (clsName) classAliases[lastSegmentOf(clsName)] = `${pkg}.${lastSegmentOf(clsName)}`
             patterns["Java Interoperability"] = true
           }
         }
@@ -1263,7 +1293,11 @@ export class RealClojureAnalyzer implements ASTEngine.LanguageAnalyzer {
           imports.push({ module: libName, items: ["*"], type: "named", isExternal: true, line: spec.startPosition.row + 1 })
           // CLJ-D70: `(import 'java.util.Date)` / `(:import java.util.Date)` names ONE class, so the
           // simple name becomes the class's alias in this namespace.
-          if (libName.includes(".") && /[A-Z]/.test(libName.slice(libName.lastIndexOf(".") + 1, libName.lastIndexOf(".") + 2))) {
+          // ONE class, not a package: the last segment starts with an upper-case letter — read as a
+          // character code, and read from the SEGMENT rather than from a one-character slice of the
+          // whole name (the old test took the character after the last dot, which for a name ending
+          // in a dot was the empty string and for `a.B.c` was `c`).
+          if (libName.includes(".") && startsUppercase(lastSegmentOf(libName))) {
             classAliases[libName.slice(libName.lastIndexOf(".") + 1)] = libName
           }
           if (libName !== currentNamespace) pushRel(currentNamespace, libName, ASTEngine.RelationshipType.References, 0.9, { clojureSpecific: true, isLibraryDep: true }, spec.startPosition.row + 1)
@@ -2790,7 +2824,7 @@ export class RealClojureAnalyzer implements ASTEngine.LanguageAnalyzer {
             const c = node.namedChild(i)
             if (!c) continue
             if (c.type === "sym_lit") {
-              const m = symName(c).replace(/^-(?=[A-Za-z_])/, "")
+              const m = stripFieldMarker(symName(c))
               if (m) pushRel(src, m, ASTEngine.RelationshipType.Uses, 0.7, { clojureSpecific: true, isFieldAccess: true, isDotForm: true, memberClass: "interop-receiver-not-written", ...topMeta }, c.startPosition.row + 1, 0)
               continue
             }
@@ -2798,7 +2832,7 @@ export class RealClojureAnalyzer implements ASTEngine.LanguageAnalyzer {
               dotFormMemberLists.add(c.startIndex)
               const mh = executionHead(c)
               if (!mh || mh.type !== "sym_lit") continue
-              const m = symName(mh).replace(/^-(?=[A-Za-z_])/, "")
+              const m = stripFieldMarker(symName(mh))
               if (!m) continue
               pushRel(src, m, ASTEngine.RelationshipType.Uses, 0.7, { clojureSpecific: true, isFieldAccess: true, isDotForm: true, memberClass: "interop-receiver-not-written", ...topMeta }, mh.startPosition.row + 1, callArityOf(c))
             }
