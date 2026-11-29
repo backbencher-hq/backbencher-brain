@@ -18925,7 +18925,12 @@ export const MUTANTS: Mutant[] = [
     description: "D8 regression, arm C — the CONTROL, and the one this lane needed most. A test-macro HEADING is the opposite of an annotation: `TEST(Suite, Name) { body }` genuinely defines the function it is named after, and `TEST` is spelled in all caps, so the macro-name test cannot separate the families. Two versions of the D8 rule deleted real headings (every heading following a function declaration, then 20 in one gmock file). This mutant deletes a heading to prove the fixture still fails when the rule over-corrects — a gate that only ever runs in the under-firing direction proves nothing about the direction that costs symbols.",
     transform: r => ({
       ...r,
-      symbols: (r.symbols ?? []).filter((s: any) => !/^TEST\(Suite, Reads\)/.test(String(s.name))),
+      // THE ANCHOR MOVED WITH THE NAME, and the survivor is what said so: this filtered the OLD
+      // spelling `TEST(Suite, Reads)` — the whole invocation published as the symbol's name — and the
+      // closing review replaced that name with the identifier the source supplies (`Suite`). The
+      // mutant then deleted nothing and SURVIVED, which is the harness correctly reporting that the
+      // revert no longer reverts. Both spellings are matched so a reader can see the change.
+      symbols: (r.symbols ?? []).filter((s: any) => !/^(?:Suite|TEST\(Suite, Reads\))$/.test(String(s.name))),
     }),
   },
 
