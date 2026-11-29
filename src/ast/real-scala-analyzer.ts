@@ -196,6 +196,55 @@ function isSelfOverride(declaring: string | undefined | null, ownerName: string 
 const SCALA_JVM_PLATFORM_ROOTS: ReadonlySet<string> = new Set(["java", "javax", "sun"])
 
 /**
+ * SDJ-19 (2026-11-29): THE BARE PLATFORM TYPE NAMES, A CLOSED LIST, CERTIFIED `strict-absent`.
+ *
+ * ## Why this is a separate list from SCALA_JVM_PLATFORM_ROOTS
+ *
+ * The roots list above is DOTTED-ONLY by construction and must stay so: `java`, `javax` and `sun` are
+ * NAMESPACES, and a bare `java` is refused because a scala file can declare `class java`. These are the
+ * opposite shape — BARE names of the language's own primitive and core types, which a corpus writes
+ * without any qualifier because they are in `scala.*` and always in scope.
+ *
+ * ## The defect, measured
+ *
+ * On cats-effect, whole project (462 files), from the gate's own `references` dump
+ * (`validation/m14/measurements/scala-calls-census-cats-effect-2026-11-29.txt` and its references twin):
+ * **2,865 non-resolved `references` rows name one of these 16 spellings, and the project declares
+ * NONE of them** — the census is exact and per-name:
+ *
+ *     Unit 894 · Int 670 · Long 318 · Throwable 281 · Boolean 269 · String 242 · Any 59
+ *     Nothing 35 · Byte 34 · AnyRef 28 · Double 13 · Short 10 · Float 8 · Char 4        = 2,865
+ *
+ * A bare `Int` in a project that declares no `Int` can only be `scala.Int`. The row is not ambiguous
+ * and it is not a defect — it is a MISSING CLAIM, and the claim is provable.
+ *
+ * ## Why bare names are safe HERE and were refused for the `scala` root
+ *
+ * The `scala` ROOT was refused (§ SDJ-16) because scala3 declares inside `package scala.*` — 1,015
+ * files — so certifying `scala.collection.immutable.List` external would HIDE a resolution. That
+ * argument does not transfer, for two independent reasons:
+ *
+ *   1. **`strict-absent`.** These rows are emitted with `languageNamespacePolicy: "strict-absent"`, and
+ *      the arbiter honors a namespace claim ONLY where the run declares nothing for the target
+ *      (`script/m14/incoming-rule.ts:2145`: `strictAbsent === true && decls > 0` falls through to the
+ *      name model). So a project that declares its own `String`/`Int` keeps its own resolution — the
+ *      claim CANNOT displace a resolution, structurally, not by measurement alone.
+ *   2. **The list is CLOSED and the names are individually audited.** Not a pattern, not a prefix rule,
+ *      not "anything with a capital letter". Each spelling above is named with its measured count, so a
+ *      reader can check any single one.
+ *
+ * ## The falsifier, pre-registered
+ *
+ * **Any `extFAIL` on the rows this reaches REFUTES the emission rule.** `extFAIL` must also stay 0.
+ * A claim that turns out refuted is a false statement the gate must catch, not a recall improvement.
+ * Measured after the change is made; the numbers are in the lane's review page.
+ */
+const SCALA_PLATFORM_BARE_TYPES: readonly string[] = [
+  "Unit", "Int", "Long", "Throwable", "Boolean", "String", "Any", "Nothing",
+  "Byte", "AnyRef", "Double", "Short", "Float", "Char", "AnyVal", "Null",
+]
+
+/**
  * SDJ-16 (2026-11-29): `scala` IS **NOT** A PLATFORM ROOT FOR THIS LANE, AND IT WAS PRICED AND
  * REFUSED BY MEASUREMENT — recorded here because it is the obvious next entry and the next reader
  * will propose it.
@@ -1455,6 +1504,10 @@ export class RealScalaAnalyzer implements ASTEngine.LanguageAnalyzer {
     // AFTER the tier pass, so nothing downstream can be re-keyed by a marker it never saw — the same
     // ordering reason the kotlin lane's platform marker is applied at the end of analyze.
     this.certifyJvmPlatformTargets(rootNode, relationships, symbols)
+    // SDJ-19: the BARE platform type names, a separate pass because the rule is a different rule —
+    // see SCALA_PLATFORM_BARE_TYPES. Runs AFTER the dotted pass so an edge already claimed there is
+    // never re-read (guard 3 of the dotted pass is the same discipline applied per-pass).
+    this.certifyScalaPlatformBareTypes(relationships, symbols)
 
     return {
       symbols,
@@ -3024,6 +3077,63 @@ export class RealScalaAnalyzer implements ASTEngine.LanguageAnalyzer {
    * because the analyzer publishes no file-level metadata key for it (adding one would change a payload
    * every fixture reader sees, for a number the gate already reports).
    */
+  /**
+   * SDJ-19 — CERTIFY THE BARE PLATFORM TYPE NAMES, `strict-absent`. The rule, its measurement and the
+   * refusal it is NOT are on `SCALA_PLATFORM_BARE_TYPES` above; this is the mechanism.
+   *
+   * THE FOUR GUARDS, each one a fact rather than a preference:
+   *
+   *   1. **BARE ONLY.** A target with a separator is the dotted pass's business (`java.lang.String`),
+   *      and letting this pass see dotted targets would double-claim the same row under two roots.
+   *   2. **EXACT SPELLING IN THE CLOSED LIST.** No prefix, no case folding, no "looks like a type".
+   *   3. **NO SECOND CLAIM.** An edge already certified keeps it — the same guard the dotted pass has.
+   *   4. **NOT A NAME THIS FILE DECLARES.** The second line of defence behind `strict-absent`: a file
+   *      that writes `class String` locally is naming ITS OWN type, and certifying it external would be
+   *      wrong even though the arbiter would then fall through. Stated here so the emission is honest
+   *      on its own terms rather than leaning on the arbiter to undo it.
+   *
+   * THE `strict-absent` MARKER IS THE SAFETY, and it is the half that makes a bare claim defensible at
+   * all: the arbiter honors the claim ONLY where the run declares nothing for the target
+   * (`incoming-rule.ts:2145`), so the claim CAN ONLY REPLACE AN UNRESOLVED ROW WITH A VERIFIED EXTERNAL
+   * ONE — it has no direction in which it can displace a resolution. That sentence is groovy's, from
+   * its identical decorates claim, and it is quoted because it is the whole argument.
+   */
+  private certifyScalaPlatformBareTypes(
+    relationships: ASTEngine.UniversalRelationship[],
+    symbols: ASTEngine.UniversalSymbol[],
+  ): number {
+    const bareSet = new Set(SCALA_PLATFORM_BARE_TYPES)
+    const declaredHere = new Set<string>()
+    for (const s of symbols) {
+      if (s.name) declaredHere.add(String(s.name))
+    }
+    let certified = 0
+    for (const rel of relationships) {
+      const md = rel.metadata as Record<string, unknown> | undefined
+      if (!md || typeof md !== "object") continue
+      let claimed = false
+      for (const k of SCALA_CLAIM_KEYS_ON_EDGE) {
+        if (md[k] !== undefined) { claimed = true; break }
+      }
+      if (claimed) continue
+      const target = String(rel.target ?? "")
+      // Guard 1: a bare name has no separator. `scala.Int` is the dotted pass's question.
+      if (target.length === 0 || /[.:]/.test(target)) continue
+      // Guard 2: exact spelling in the closed list.
+      if (!bareSet.has(target)) continue
+      // Guard 4: this file declares it -> it is naming its own type.
+      if (declaredHere.has(target)) continue
+      // Literal keys, not the arbiter's exported constants: this analyzer writes every claim with the
+      // literal spelling (the dotted pass above sets `md.languageNamespace`) and imports nothing from
+      // script/, which is a verification tree — an analyzer that imported from the gate could drift
+      // the gate's own contract into the product without anyone noticing.
+      md.languageNamespace = [...SCALA_PLATFORM_BARE_TYPES]
+      md.languageNamespacePolicy = "strict-absent"
+      certified++
+    }
+    return certified
+  }
+
   private certifyJvmPlatformTargets(
     rootNode: Node,
     relationships: ASTEngine.UniversalRelationship[],
