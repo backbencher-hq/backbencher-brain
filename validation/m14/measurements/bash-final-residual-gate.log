@@ -1,0 +1,63 @@
+[INFO] [02:09:47] [ast-engine] tree-sitter core initialized {"wasmFile":"/tmp/bb-ts-core.wasm"}
+[INFO] [02:09:47] [ast-engine] language grammar allocated {"language":"bash"}
+[INFO] [02:09:47] [ast-engine] language parser loaded {"language":"bash","wasmPath":"/tmp/bb-wasm_tree-sitter-bash_tree-sitter-bash.wasm_73_fgbrzi239"}
+[INFO] [02:10:33] [ast-engine] language parser loaded {"language":"bash","wasmPath":"/tmp/bb-wasm_tree-sitter-bash_tree-sitter-bash.wasm_73_fgwp64zqq"}
+[INFO] [02:11:14] [ast-engine] language parser loaded {"language":"bash","wasmPath":"/tmp/bb-wasm_tree-sitter-bash_tree-sitter-bash.wasm_73_fhfoiybra"}
+[INFO] [02:11:44] [ast-engine] language parser loaded {"language":"bash","wasmPath":"/tmp/bb-wasm_tree-sitter-bash_tree-sitter-bash.wasm_73_fhtnpdptn"}
+  … 2000/3367 parsed (0 failed, 0 degraded) 287s — run-e2e-tests.sh
+[INFO] [02:14:31] [ast-engine] language parser loaded {"language":"bash","wasmPath":"/tmp/bb-wasm_tree-sitter-bash_tree-sitter-bash.wasm_73_fjy18sy9m"}
+[INFO] [02:15:26] [ast-engine] language parser loaded {"language":"bash","wasmPath":"/tmp/bb-wasm_tree-sitter-bash_tree-sitter-bash.wasm_73_fknml34cv"}
+[INFO] [02:16:01] [ast-engine] language parser loaded {"language":"bash","wasmPath":"/tmp/bb-wasm_tree-sitter-bash_tree-sitter-bash.wasm_73_fl3o4r99o"}
+  qualified-name join: 0 row(s) resolved by the qualified-name join (the name model alone would not have resolved them) — slash branch: 0 of 1245 row(s) asked · namespace branch: 0 of 149736 row(s) asked
+  case fold (project key space): 0 row(s) moved from unresolved to a declaration whose spelling differs only in case (this language is not opt-in: the fold is inert)
+  module-qualified resolution: 0 row(s) retargeted from '<Module>.<name>' to the leaf, because the claimed module's file is the ONE file in the repo declaring that name
+  module channel: 0 row(s) resolved through it — the claimed module's file declares the name once, so the qualified spelling names that declaration even where the bare name is NOT unique project-wide
+  module channel refusals: 0 row(s) where the module's file declares the name NOWHERE (a re-export, an unpublished record selector, or a class-instance name) and 0 where it declares it more than once
+  implements class-like resolution: 0 row(s) resolved by the class-like rule (the key's CLASS declarations under the bare, then the parenthesised, spelling; a member of the same name is not a rival for an `implements` row)
+residual gate — bash
+scope: WHOLE admitted population, production scope
+arm: default (no --binding-collapse; this lane declares no two-file declaration)
+
+POPULATION — 3367 parsed of 3367 sampled · corpus 3367 files across 118 repos · parse failures 0 · degraded (regex fallback) 0 · files returning NO symbols AND NO relationships: UNSTATED
+
+type           edges     resolved  ofWhich  amb(decl)  unresolved  extOK    ext?   extFAIL  bindFAIL  causeFAIL  residual% 
+  INTENT CLOSURE: every row closes — intended+sameFileUnproven+arbitraryTwin+nothingAnywhere+noTarget == edges.
+
+  CLAIM-CARRYING AMBIGUOUS EDGES — the amb(decl) column is NOT claim-aware. Its claim-carrying
+  share, BY CLAIM KIND: 77 of this lane's 11487 ambiguous edge(s) carry a claim — 0 VERIFIED · 0 NOT verified · 0 REFUTED · 0 CONTRADICTED · 77 OWN-FILE-SILENT · 0 n/a.
+    owner            VERIFIED 0 · not verified 0 · REFUTED 0 · CONTRADICTED 0 · OWN-FILE-SILENT 77 · n/a 0
+  ^ 77 OWN-FILE-SILENT: only ANOTHER file declares the target. **THIS IS NOT A
+    REFUTATION.** css's marker means "THIS FILE declares no --x" (real-css-analyzer.ts:115), and a
+    PER-FILE claim cannot be refuted by another file's declaration — yet the arbiter checked the
+    PROJECT key space and called all 180 of css's ambiguous edges contradicted. Some generic markers
+    are instead about a NAME'S ORIGIN (isStdlib, stdlibModule, nimStdlibModule), which this project
+    declaring a same-named symbol does not falsify either. A per-MARKER scope table would settle it
+    and does not exist, so this class is reported WITH ITS COUNT and NOT as a failure.
+  A CLAIM IS NOT A RESOLUTION: the outcome is deliberately untouched, because an edge can be BOTH
+  ambiguous and file-shaped, and subtracting the claim would HIDE a real collision rather than
+  resolve it. Size the repairable work from the VERIFIED count, not the raw amb(decl) column.
+
+CLOSURE — every edge must land in exactly one printed bucket (the goal: NO unknown edges):
+  calls          CLOSED — every edge in one printed bucket (46525)
+  uses           CLOSED — every edge in one printed bucket (68769)
+  contains       CLOSED — every edge in one printed bucket (32878)
+  references     CLOSED — every edge in one printed bucket (570)
+  exports        CLOSED — every edge in one printed bucket (1663)
+  overrides      CLOSED — every edge in one printed bucket (85)
+  TOTAL          CLOSED — every edge in one printed bucket (150981)
+  "ofWhich" = resolved edges on a name with MORE THAN ONE declaration in the project — an
+  UPPER BOUND on arbitrary bindings, not a count of them: both resolvers prefer the edge's own
+  FILE second, so a collision the own file settles uniquely is determinate. Only the store can
+  split it (the indexer measures 37,318 of 49,729 such picks as WRONG). 0 = no colliding name.
+----------------------------------------------------------------------------------------------------------------
+calls          46525     14914     0        3369       28152       0        90     0        0         0          67.8%     
+uses           68769     53128     0        7706       6878        1057     0      0        0         0          21.2%     
+references     570       20        0        30         520         0        0      0        0         0          96.5%     
+exports        1663      1393      0        269        1           0        0      0        0         0          16.2%     
+overrides      85        83        0        2          0           0        0      0        0         0          2.4%      
+contains       32878     32878     17000    0          0           0        0      0        0         0          0.0%      
+----------------------------------------------------------------------------------------------------
+TOTAL          150981    102711    17000    11487      35636       1057     90     0        0         0          31.2%     
+
+resolved 68.0%   residual 47123 of 150981   extFAIL 0  bindFAIL 0  causeFAIL 0
+WALL 506.57 s

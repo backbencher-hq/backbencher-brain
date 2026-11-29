@@ -22,12 +22,12 @@ A count from one is never quoted as the other.
 |---|---|---|---|---|
 | A1 | Fixture suite green at HEAD | 36 fixtures are the lane's contract | `npx tsx script/m14/run-fixtures.ts --lang bash` | **DONE** — 36/36 PASS |
 | A2 | Mutation suite green at HEAD | a fixture that cannot go red is not evidence | `BB_MUTANT_ONLY="bash/" npx tsx script/m14/mutate-analyzer.ts` | **DONE** — 23/23 CAUGHT |
-| A3 | Incoming gate on the full ARM population, `--dump`, captured | the gate's clause-1 verdict is the done condition's core | `npx tsx script/m14/incoming-gate.ts bash sh,bash,zsh 0 --dump` | **DONE** — see §Gate state |
-| A4 | Residual gate on the full ARM population | the gate that refuses to let `n/n` be "done" | `npx tsx script/m14/residual-gate.ts --lane bash` | TODO |
-| A5 | Differential at its floor | MISSING/unexplained must be 0 on the pinned draw | `npx tsx script/m14/differential.ts --lang bash` | TODO |
-| A6 | Completeness inventory for bash | every grammar node type in exactly one bucket | `npx tsx script/m14/completeness-inventory.ts --lang bash` | TODO |
-| A7 | Grammar audit for bash | no dead node-type literal vs the served wasm | `npx tsx script/m14/audit-analyzer-grammar.ts` | TODO |
-| A8 | Analyzer-docs gate | 8 required sections + no unexplained ontology cell | `npx tsx script/m14/verify-analyzer-docs.ts --lang bash` | TODO |
+| A3 | Incoming gate on the full ARM population, `--dump`, captured | the gate's clause-1 verdict is the done condition's core | `npx tsx script/m14/incoming-gate.ts bash sh,bash,zsh 0 --dump` | **DONE** — 3,367 files / 150,981 edges; clause 1 FAIL (47,123); clauses 2/3/4 ok |
+| A4 | Residual gate on the full ARM population | the gate that refuses to let `n/n` be "done" | `npx tsx script/m14/residual-gate.ts --lane bash` | **DONE** — agrees with the incoming gate on all five columns |
+| A5 | Differential at its floor | MISSING/unexplained must be 0 on the pinned draw | `npx tsx script/m14/differential.ts --lang bash` | **DONE** — MISSING 0, unexplained 0, hash `93dbe4539798b0ca` |
+| A6 | Completeness inventory for bash | every grammar node type in exactly one bucket | `npx tsx script/m14/completeness-inventory.ts --lang bash` | **DONE** — 61 types, lane-pass 8/8 |
+| A7 | Grammar audit for bash | no dead node-type literal vs the served wasm | `npx tsx script/m14/audit-analyzer-grammar.ts` | **DONE** — bash PASS refs=32 unknown=0 (gate exit non-zero on 3 OTHER lanes; reported) |
+| A8 | Analyzer-docs gate | 8 required sections + no unexplained ontology cell | `npx tsx script/m14/verify-analyzer-docs.ts --lang bash` | **DONE** — 8/8 sections, 0 unexplained cells |
 
 ## Group B — Resolution (incoming and outgoing)
 
@@ -50,7 +50,7 @@ A count from one is never quoted as the other.
 | C3 | Audit the 24 `design_decision` rulings against what the analyzer actually does at HEAD | a ruling that no longer describes the code is worse than no ruling | re-read `src/ast/real-bash-analyzer.ts` against each ruling | TODO |
 | C4 | Audit the 36 fixture expectation files: does each pin a CONTRACT or today's behaviour? do the forbid rows actually forbid? | a fixture that passes on a wrong analyzer is a hole | `mutate-analyzer.ts` (each mutant must fail a named fixture) | TODO |
 | C5 | Reconcile `docs/analyzers/history/bash-lane-notes.md` with the doc page and HEAD | the notes still say "34 fixtures" and carry pre-round-22 conclusions | the Group A instruments | TODO |
-| C6 | Check the doc against the analyzer-docs gate's 8 required sections and the ontology no-unexplained-cell rule | gate A8 | `verify-analyzer-docs.ts --lang bash` | TODO |
+| C6 | Check the doc against the analyzer-docs gate's 8 required sections and the ontology no-unexplained-cell rule | gate A8 | `verify-analyzer-docs.ts --lang bash` | **DONE** — clean at HEAD |
 
 ## Group D — Validation evidence
 
@@ -91,6 +91,103 @@ INC. A `BAD-FACT` line is printed for `sql/sweep-stops-at-a-declaration-RETIRED-
 ("retired with NO reason stated"). That is **not** a bash row; it is recorded here because the
 runner prints it on every arm and a reader of a bash-only log would otherwise meet it unexplained.
 
-### A3 incoming gate — full ARM population
+### A3 incoming gate — full ARM population (HEAD `e81e7f307`)
 
-(filled in below once the run finishes)
+```
+$ BB_CORPUS_ROOT=/home/ishaq2321/bb_tests/repositories \
+  npx tsx script/m14/incoming-gate.ts bash sh,bash,zsh 0 --dump
+population: 3367 parsed of 3367 sampled (corpus has 3367 .sh,bash,zsh files across 118 repos)
+excluded from that population: 394 tracked-but-absent/unreadable + 0 over the 1 MB cap
+parse failures: 0   degraded (regex fallback): 0
+VERDICT: FAIL — CLAUSE 1 ... 11487 ambiguous + 35636 unresolved of 150981 edges
+  clause 1 FAIL · clause 2 ok · clause 3 ok · clause 4 ok (extFAIL 0 · bindFAIL 0 · causeFAIL 0)
+instrument self-test: PASS (control fired)          WALL 477.88 s · exit 1
+```
+Artifact: `validation/m14/measurements/bash-final-incoming-gate.log`.
+
+**THE POPULATION MOVED, AND EVERY EARLIER NUMBER KEEPS ITS OLD POPULATION LABEL.** The spec's
+declared population is **3,479** admitted files (`incoming-declaration.json`, 2026-10-31,
+154,351 edges). A fresh HEAD run discovers **3,367** files / **150,981** edges across 118 repos.
+That is 112 fewer files and 3,370 fewer edges, and it is *not* a change to this analyzer: the
+corpus root is a live checkout set and files have been added, removed and re-tracked since the
+declaration was generated. Every 3,479-population figure in the spec and the doc is therefore a
+**historical** figure and is labelled as such from here on; new figures carry 3,367.
+
+HEAD TABLE 1 (project scope — production's scope):
+
+| type | edges | resolved | collRes | amb(decl) | amb(kind) | unresolved | extOK | ext? |
+|---|---|---|---|---|---|---|---|---|
+| calls | 46,525 | 14,914 | 0 | 3,369 | 62 | 28,152 | 0 | 90 |
+| uses | 68,769 | 53,128 | 0 | 7,706 | 704 | 6,878 | 1,057 | 0 |
+| contains | 32,878 | 32,878 | 17,000 | 0 | 0 | 0 | 0 | 0 |
+| references | 570 | 20 | 0 | 30 | 0 | 520 | 0 | 0 |
+| exports | 1,663 | 1,393 | 0 | 269 | 137 | 1 | 0 | 0 |
+| overrides | 85 | 83 | 0 | 2 | 0 | 0 | 0 | 0 |
+| part_of | 491 | 295 | 0 | 111 | 0 | 85 | 0 | 0 |
+| imports / extends / implements / instantiates / decorates / renders / mixes_in | 0 | — | — | — | — | — | — | — |
+| **TOTAL** | **150,981** | **102,711** | 17,000 | **11,487** | 903 | **35,636** | 1,057 | 90 |
+
+`extFAIL 0 · bindFAIL 0 · causeFAIL 0`. Separator tripwire 0 of 150,981.
+
+### A4 residual gate — full ARM population
+
+```
+$ BB_CORPUS_ROOT=... npx tsx script/m14/residual-gate.ts --lane bash
+TOTAL 150981 · resolved 102711 · collRes 17000 · amb 11487 · unresolved 35636
+resolved 68.0% · residual 47123 of 150981 · extFAIL 0 · bindFAIL 0 · causeFAIL 0
+CLOSURE — every type CLOSED, every edge in one printed bucket
+WALL 506.57 s · exit 0
+```
+Artifact: `validation/m14/measurements/bash-final-residual-gate.log`.
+**The two gates are INDEPENDENT PROCESSES and agree column-for-column on all five numbers** —
+this is the cross-check the spec's BD16 asserted for sharded vs sequential; it now also holds for
+incoming-gate vs residual-gate at HEAD.
+
+### A5 differential
+
+```
+$ npx tsx script/m14/differential.ts --lang bash
+[otp] bash: files=60 tree-truth=1568 covered=1568 (100%) MISSING=0
+            analyzer-edges=1534 unexplained=0 (0%) heuristic=0 hash=93dbe4539798b0ca
+```
+Reproduces `docs/analyzers/bash.md` §Differential **exactly** (1,568 / 1,568 / 0 / 1,534 / 0 /
+same hash). A scoped run writes no artifact by design (it would replace the 50-language claim
+with a smaller one) — stated by the instrument itself.
+
+### A6 completeness inventory
+
+```
+$ npx tsx script/m14/completeness-inventory.ts --lang bash
+bash: 61 types classified; lane-pass 8/8 (A-H) — NOT "done": emission at whole population and
+      correct-resolution (arbitraryTwin) are measured elsewhere
+```
+
+### A7 grammar audit — PASS for bash, FAIL for three OTHER lanes
+
+```
+$ npx tsx script/m14/audit-analyzer-grammar.ts
+bash         PASS  refs= 32 unknown=0 unknownFields=0
+elixir       FAIL  refs= 38 unknown=1
+javascript   FAIL  refs= 81 unknown=8
+typescript   FAIL  refs=125 unknown=1
+dead-literal gate FAILED: 10 unregistered, 3 count regression(s), 0 unrecorded repayment(s)
+```
+**bash is clean**: 32 type-position literals, 0 unknown, 0 unknown fields. The gate's overall
+exit is non-zero for elixir/javascript/typescript — **not this lane's files, not this lane's fix**,
+and reported to the lead rather than touched. (This run also rewrites the fleet-wide
+`M14.0.F1.json`/`M14.0.SPEC.json`; both were restored to HEAD content so this lane does not ship
+other lanes' state.)
+
+### A8 analyzer-docs gate
+
+```
+$ npx tsx script/m14/verify-analyzer-docs.ts --lang bash
+doc present 1/1 · all 8 sections 1/1 · no unexplained cells 1/1 · FULLY complete 1/1
+```
+`docs/analyzers/bash.md` carries all eight required sections and leaves no ontology cell
+unexplained at HEAD.
+
+### Unexplained-cell check on the ontology table (C6, done early because it gates the doc rewrite)
+
+`validation/m14/results/analyzer-docs.json` (2026-11-29T01:21:31Z) records for bash:
+`present: true, missingSections: [], ontologyGaps: []`. Confirmed by the scoped re-run above.
