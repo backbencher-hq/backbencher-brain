@@ -127,6 +127,60 @@ inherited method). Unresolved `calls` are **68.9% test-source** (3,856 of 5,593)
 "framework APIs" — it largely is, but the framework types are *declared in the corpus* for the biggest
 sub-class.
 
+## 4b. THE `imports` CAUSE TABLE — the second-largest block, measured for the first time
+
+`imports` is 81,040 edges with **0 resolved** and only 3,366 residual. Resolved 0 is BY CONSTRUCTION
+(the target is a dotted module path and the row is sourced at the package / `(script)` sentinel so
+`source_symbol_id` stays NULL) and 77,674 of the type is certified external. So the real question is
+its **3,366 residual**, and the campaign's rule applies: **count how many of those targets the corpus
+DECLARES first**, because for dotted module paths a namespace claim may be the wrong instrument.
+
+Classified with `script/m14/tmp/groovy-imports-census.mts` over the gate's own dump (300 files),
+scanning all 8,078 corpus files for `package` declarations:
+
+```
+unresolved imports rows: 132   distinct targets: 49   (of 3,366 at population scale)
+  dotted: 132   no-dot: 0   static-member-shaped (parent is a declared class): 10
+```
+
+| root | rows | corpus declares it? |
+| --- | --- | --- |
+| `graphql` | 62 | **YES — project code** |
+| `org` | 54 | **YES — project code** |
+| `grails` | 2 | **YES — project code** |
+| `java` | 8 | NO — external |
+| `spock` | 4 | NO — external |
+| `groovy` | 2 | NO — external |
+
+```
+TOTAL dotted: corpus DECLARES 118 (89.4%)   does NOT declare 14 (10.6%)
+```
+
+**⇒ THE NAMESPACE CLAIM IS THE WRONG INSTRUMENT FOR `imports` TOO, and for the same reason as
+`references`.** **89.4% of the residual names a package this corpus itself declares** — `graphql.*`
+(graphql-java's own sources), `org.grails.*`, `grails.*`. Certifying those would be declaring the
+project's own code external: the `decorates-claim-list-blind` failure again, at a third site.
+
+And the residue that IS external is **2 of 49 distinct targets** (`spock.lang`, `groovy.transform`) —
+library packages that a Groovy project genuinely cannot declare. The other 12 external rows are `java.*`,
+which the reserved-root claim ALREADY covers via `references`; the `imports` sibling carries its own
+`extOK` (77,674), so those rows are not a gap to close.
+
+### The static-member-import shape — named, not claimed
+
+10 of the 132 rows are **static member imports** whose parent IS a declared class in the corpus
+(`org.codehaus.groovy.ast.tools.GeneralUtils.block`, `.callX`, `.declS`, `.ifS`, `.notNullX`, `.returnS`).
+These are the most interesting rows in the block, and they are **not** an external-claim case: their
+parent class is a real declaration, so the correct answer is a binding, not a citation. They are
+`imports` edges whose target is a MEMBER PATH rather than a module path — a spelling question, and the
+`references` sibling of the same construct is the row that can bind it (measured: 2,506 references rows
+already certified, and this lane's `imports` edges deliberately carry no `source_symbol_id`).
+
+**Named here with its count rather than fixed**: changing the `imports` target spelling is a
+consumer-visible contract change (the `imports-dependency` and `imports-dependency-edge` fixtures pin the
+dotted-path shape, and `parallel-indexer` relies on the NULL source for `source_external`). Priced, not
+attempted.
+
 ## 5. THE RULING THIS CENSUS BUYS
 
 1. **Do NOT build the import/namespace claim for `calls`/`uses`/`instantiates`.** 99.9% / 100% / 97.9%
