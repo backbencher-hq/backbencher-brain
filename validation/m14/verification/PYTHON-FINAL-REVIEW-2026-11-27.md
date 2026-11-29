@@ -347,6 +347,25 @@ The refusal is pinned by a probe that asserts the claim is ABSENT where it would
 absolute import as the control). It becomes admissible the day a COMPLETE project index can say which
 targets the name model already answers — and not before.
 
+### 3.12 The 712 files that return nothing are empty FOR A REASON
+
+An audit over the whole corpus (11,303 parsed files) counted every file whose analysis produces **no
+symbol and no relationship**: **712**. The cause census is structural rather than sampled, because the
+top-level statement kinds were read for each one:
+
+- **34** carry a single `expression_statement` — a module docstring;
+- **29** carry only `comment` nodes — a licence header or a placeholder module;
+- **7** carry only control flow (`if`/`while`/`try`) over `pass`, i.e. indentation and grammar fixtures
+  (`nvim-treesitter/tests/indent/python/…`);
+- **3** are files CPython itself rejects, whose parse carries `ERROR` nodes;
+- **0** carry a top-level `function_definition` or `class_definition`.
+
+That last line is the one that matters, and it is a property rather than a sample: a file that
+DECLARES anything produces at least one symbol, so no declaring file can be silently dropped. The
+`raise_from.py` case that looked most like a hole is not one — its `print(1 / 0)` is a BUILTIN call
+and `raise RuntimeError from None` names a name rather than calling one, both of which this lane
+deliberately refuses to publish as edges.
+
 ## 4. The independent differential is clean on all eleven types
 
 `script/m14/oracles/python-truth-diff.ts` derives every label from the tree without importing the
