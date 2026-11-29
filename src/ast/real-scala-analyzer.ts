@@ -214,17 +214,30 @@ const SCALA_JVM_PLATFORM_ROOTS: ReadonlySet<string> = new Set(["java", "javax", 
  * it cannot refuse it in the 17,000 non-library files that NAME those types — and there the claim
  * would relabel a resolution as `externalVerified`.
  *
- * MEASURED, not asserted: over a 2,000-file slice of scala3's `compiler/` tree, qualified references
- * to library-declared names are ordinary — `scala.collection.immutable.VectorBuilder` 40,
- * `...Seq` 11, `...Nil` 6, `...List` 4, `...BitSet` 4, `...TreeMap` 2, `...SetNode` 2, `...IntMap` 2.
- * Every one of those is a declaration inside the SAME PROJECT (scala3), so certifying it external
- * would be the exact hiding risk `classifyEdge`'s sole-authority rule makes possible.
+ * MEASURED, not asserted, two ways (`git ls-files` over the scala3 checkout, the same tracked-set rule
+ * the lane's population uses):
  *
- * ⇒ THE RULE THIS RECORDS, and it generalises past scala: a namespace claim's roots must be
- * namespaces the ADMITTED CORPUS cannot declare. `java`/`javax`/`sun` pass on scala3 (1 file writes
- * `package java.lang`, which guard 4 already refuses). `scala` fails by 1,015 files. The cost of
- * leaving it out is 358 honest unresolved rows on one corpus; the cost of putting it in is a class
- * of hidden resolutions on the largest corpus in the lane.
+ *   * **1,015 tracked `.scala` files declare `package scala.*`** — and all 1,015 are `.scala`, so this
+ *     is not a spelling-set artefact.
+ *   * **331 files OUTSIDE `library/` name a `scala.collection.<lower>.Type`** (3,459 name any
+ *     `scala.<pkg>.<Type>`). Guard 4 CANNOT help with these and this is the point: `ownModuleHead` is
+ *     read from the EDGE'S OWN FILE, so a compiler file rooted at `package dotty.tools` passes guard 4
+ *     cleanly and then certifies `scala.collection.immutable.List` as external — a name the project
+ *     itself declares at `library/src/scala/collection/immutable/List.scala`.
+ *   * Spot-measured over a 2,000-file slice of `compiler/`: `scala.collection.immutable.VectorBuilder`
+ *     40, `...Seq` 11, `...Nil` 6, `...List` 4, `...BitSet` 4, `...TreeMap` 2, `...SetNode` 2,
+ *     `...IntMap` 2 — ordinary, not exotic usage.
+ *
+ * ⇒ THE RULE THIS RECORDS, and it generalises past scala: **a namespace claim's roots must be
+ * namespaces the ADMITTED CORPUS cannot declare.** `java`/`javax`/`sun` pass on scala3 (1 file writes
+ * `package java.lang`, which guard 4 already refuses). `scala` fails by 1,015 declaring files and 331
+ * naming files the guard cannot reach. The cost of leaving it out is 358 honest unresolved rows on one
+ * corpus; the cost of putting it in is a class of hidden resolutions on the largest corpus in the lane.
+ * It is therefore NAMED HERE AND REFUSED, so a future reader sees it was considered and priced rather
+ * than wondering why it is missing. (The Lead's initial ruling was YES and was withdrawn on this
+ * evidence; the falsifier the first ruling set — "0 resolved-or-ambiguous on the 358" — HOLDS on
+ * cats-effect and was the reason it looked safe. It was necessary and not sufficient: the invariant
+ * was checked on the corpus where the root does NOT live.)
 
 /**
  * THE CLAIM SPELLINGS THE ARBITER READS, all of them (`script/m14/incoming-rule.ts:164-339`).

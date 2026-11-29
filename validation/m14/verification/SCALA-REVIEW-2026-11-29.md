@@ -1,0 +1,280 @@
+# SCALA — DEEP REVIEW, 2026-11-29 (final round)
+
+The review that precedes the final round. Every number here was measured on this checkout; the command
+that produced it is named beside it. Nothing in this page is a plan — it is what the analyzer IS.
+
+Status: **IN PROGRESS** — sections are appended as each measurement lands, so a dropped session loses
+nothing that was measured.
+
+---
+
+## 1. The starting state, re-measured (not taken on the Lead's word)
+
+### 1.1 The sign-off gate, run by this lane
+
+```
+npx tsx script/m14/verify-final-round-signoff.ts --lang scala
+  lane     sections   dead cites  dup headings  digest
+  scala    11/11      3           0             STALE
+
+  scala — cited paths that do not exist (3):
+    · validation/m12/results/scala-corpus-sample.txt
+    · validation/m14/measurements/scala-arm-whole-2026-10-23.txt
+    · validation/m14/verification/SCALA-CENSUS.md
+
+  scala — STALE DIGEST: instrument claims sha256:348a48e3afbfd0c9, analyzer is sha256:77110709484f8a97
+
+VERDICT: FAIL — 3 condition(s) a lane owns and can fix today.
+```
+
+Four conditions are FAIL here and each is a lane-owned defect: **3 dead citations**, **1 stale digest**,
+and the section count is the only green one. The gate's own footer says what it does *not* measure:
+`correctness is incoming-gate.ts's question`. So this page's job is both halves.
+
+### 1.2 The instrument's own numbers (committed record, `validation/m14/instruments/scala/incoming-declaration.json`)
+
+Read with `python3 -c "import json; …"` over the committed file, `meta.generated = 2026-10-23`,
+`analyzerDigest = sha256:348a48e3afbfd0c9` (**stale** — the analyzer is `77110709484f8a97`), population
+`parsed=19347/19347 admitted=19347 exts=scala,sc,sbt index=no`.
+
+| type | edges | resolved | resolved % | amb(decl) | otherUnresolved | external |
+| --- | --- | --- | --- | --- | --- | --- |
+| calls | 247,731 | 124,505 | 50.3% | 109,650 | 13,576 | 0 |
+| uses | 64,399 | 18,387 | **28.6%** | 36,262 | 9,750 | 0 |
+| contains | 194,234 | 194,234 | 100.0% | 0 | 0 | 0 |
+| imports | 31,635 | 2,057 | **6.5%** | 2,753 | 14,325 | 12,500 |
+| references | 322,518 | 70,275 | **21.8%** | 196,483 | 53,073 | 2,687 |
+| exports | 57,557 | 57,136 | 99.3% | 246 | 174 | 1 |
+| extends | 22,281 | 14,653 | 65.8% | 5,065 | 2,440 | 123 |
+| implements | 571 | 412 | 72.2% | 129 | 30 | 0 |
+| overrides | 15,601 | **0** | **0.0%** | 0 | 15,570 | 31 |
+| instantiates | 77,588 | 26,923 | 34.7% | 39,196 | 11,150 | 319 |
+| mixes_in | 5,742 | 4,556 | 79.3% | 781 | 399 | 6 |
+| decorates | 0 | — | ruled | — | — | — |
+| renders | 0 | — | ruled | — | — | — |
+| part_of | 0 | — | ruled | — | — | — |
+| **TOTAL** | **1,039,857** | **513,138** | **49.3%** | **390,565** | **120,487** | **15,667** |
+
+Clause-1 residual = ambiguous 390,565 + otherUnresolved 120,487 = **511,052 rows (49.1% of all edges)**.
+`closure.exact = true` in the instrument (the five buckets sum to `edges` exactly), so nothing is hidden
+by the coarsening.
+
+### 1.3 The population and the spelling set — a measured trap, restated
+
+The lane's spelling set is `scala,sc,sbt` (`script/m14/language-extensions.ts:175`). The brief's
+`incoming-gate.ts scala scala` is `.scala` **only** and is therefore a strictly smaller population than
+the instrument's 19,347. Every arm quoted in this page names its extension set beside it.
+
+---
+
+## 2. The residual by NAMED CAUSE
+
+### 2.1 `overrides` — ONE CAUSE, FIXED, and the lane's only zero column: target spelling
+
+| | edges | resolved |
+| --- | --- | --- |
+| before (committed instrument, 19,347 files) | 15,601 | **0** |
+| after (cats-effect + gql-sangria, 729 files, both sides) | 1,415 | **1,415** |
+
+Command (`/tmp/bb-scala-arm-nofix` vs the fix, same population, same invocation):
+
+```
+BB_CORPUS_ROOT=/home/ishaq2321/bb_tests/repositories \
+  npx tsx script/m14/incoming-gate.ts scala scala,sc,sbt 0 --repo=cats-effect,gql-sangria
+```
+
+**Cause.** The target was spelled `Owner.member` (`real-scala-analyzer.ts:1023`, `:1062`, `:1086`,
+all `` target: `${owner}.${name}` ``). A declaration is keyed by its own `name` and by its
+**container-chain** `qualifiedName` (`Outer.Inner.member`) — never `DeclaringType.member` — so the
+gate's key space could not answer the spelling, for any of the 15,601 rows. It was a naming
+defect, not a mechanism defect, and `src/ast/override-context.ts:160-200` had already written the
+finding down for javascript/python/java.
+
+**Remedy.** `localEdgeName(fqn)` (`override-context.ts:175`), the same one shipped for
+cpp/perl/groovy in `9dbbbd52a` and standard in java (`33,720/33,720`), python (`33,541/33,541`) and
+csharp. The owner is real identity and is NOT discarded: it moves to `metadata.declaringType`
+(java's `:3403` pattern).
+
+**The three sites, and the falsifier for a fourth.** `grep -n "RelationshipType.Overrides"
+src/ast/real-scala-analyzer.ts` returns **exactly 3** (1045, 1084, 1108 — the SEARCH/SELECT-side row
+was already the leaf), and all three now read `target: localEdgeName(s.name),`. A fourth site
+appearing without this count moving is the regression this line exists to catch.
+
+**RED PROOF** — `script/m14/tmp/scala-overrides-leaf-red-proof.ts` builds a COPY of the analyzer with
+the exact pre-fix templates restored (site 2 spells `overrideParent`, sites 1 and 3 `declaringInFile`)
+and classifies both edge sets with the gate's OWN `classifyEdge` over the same project key space:
+
+```
+  BEFORE (dotted, the pre-fix spelling):   Impl.handle -> Base.handle    unresolved
+  AFTER  (bare + meta.declaringType):      Impl.handle -> handle         resolved
+  PASS — dotted 0/1 resolved  ->  bare 1/1 resolved
+```
+
+It is a copy rather than a git round-trip because this checkout is shared (§7 of the round page): a
+proof that needs `git stash` is a proof nobody may run while another lane is writing.
+
+#### 2.1.1 WHAT `1,415/1,415 resolved` DOES NOT MEAN — the self-binding split
+
+Kotlin measured first and the finding is structural, not a kotlin quirk: with the target now the bare
+member NAME, the gate resolves it against DECLARATIONS keyed by name, and **the overriding member is
+always one of them**. So "resolved" is true and is not ancestor-correctness. Kotlin's split was 15.3%
+ancestor / **84.7% self-bound**.
+
+**Scala's split is the INVERSE, and the reason is measurable.** Post-pass over every published
+`overrides` row using the `metadata.declaringType` the payload already carries — the analyzer's own
+record of which ancestor declares the member — and asking whether that ancestor's declaration of that
+member is present in the project view:
+
+```
+npx tsx script/m14/tmp/scala-overrides-split.ts /home/ishaq2321/bb_tests/repositories/cats-effect
+npx tsx script/m14/tmp/scala-overrides-split.ts /home/ishaq2321/bb_tests/repositories/gql-sangria
+```
+
+| repo | files | rows | ancestor-verified | self-bound |
+| --- | --- | --- | --- | --- |
+| cats-effect | 462/462 | 1,012 | **762 (75.3%)** | 250 (24.7%) |
+| gql-sangria | 267/267 | 403 | **348 (86.4%)** | 55 (13.6%) |
+| **combined = the gate's arm** | **729** | **1,415** | **1,110 (78.4%)** | **305 (21.6%)** |
+
+The two rows sum to **1,415** — exactly the gate's `overrides` edge count on the same population, so
+the split is over the same set and not a re-draw.
+
+**WHY scala is 78% ancestor where kotlin is 15%.** The lane has a signature-exact in-file resolver:
+`findDeclaringAncestor` walks the in-file supertype chain and matches on `sigText`/`sigTextElided`
+before any guess tier runs. By `reasonCode`:
+
+| reasonCode | rows | of which ancestor-verified |
+| --- | --- | --- |
+| `exact-in-file` | 888 | **888** (all of them) |
+| `first-supertype-guess` | 527 | 222 |
+| **total** | **1,415** | **1,110** |
+
+So EVERY `exact-in-file` row is ancestor-verified by construction, and the self-bound residue is
+entirely the guess tiers. The self-bound examples say exactly what the guess tier is: external JDK
+ancestors (`ThreadLocal`, `Thread`, `ClassValue`) and inherited `equals`/`hashCode`/`canEqual` from
+`Any`/`AstNode` — ancestors the per-file walk cannot see a declaration for.
+
+**THE LIMIT, STATED NOT HIDDEN.** This is a per-file measurement. The analyzer has no project index
+(`PROJECT_INDEX_EXTENSIONS`, `parallel-indexer.ts:1754`, carries no `.scala`; zero `context.projectIndex`
+reads in the analyzer), so **an ancestor declared in ANOTHER file reads as self-bound here**. That is
+why the 305 is a CEILING on the true self-bound count and the 1,110 a FLOOR on ancestor-verified. The
+Lead demoted the index lever for this round, so the residue is labelled a measured limit rather than
+chased.
+
+**Mutant.** `scala/overrides-target-revert-dotted` (CAUGHT, 4 fixture failures). The fix had also
+SILENTLY DISARMED two older mutants — `scala/drop-keywordless-abstract-impl` and
+`scala/first-supertype-guess-override` both filtered on `target === "BaseTrait.value"` /
+`"Mid.doubled"`, so they **SURVIVED (0 -> 0)** the moment the target became a leaf. That is exactly
+the trap this repo has recorded before (a mutant whose filter no longer matches proves nothing), and
+it is now rekeyed onto `(bare target, meta.declaringType)` and re-proven CAUGHT. Suite: **48/48**.
+
+### 2.2 `references` — 249,556 non-resolved, measured by cause. FOUR classes, only one of them a fix
+
+This is the lane's largest block and it does **not** inherit the `overrides` remedy. Measured on the
+cats-effect population with a full dump (`BB_DUMP_LIMIT=200000`, so the census is the chapter, not a
+sample) — `validation/m14/measurements/scala-references-census-cats-effect-2026-11-29.txt`:
+
+```
+BB_DUMP_LIMIT=200000 BB_CORPUS_ROOT=/home/ishaq2321/bb_tests/repositories \
+  npx tsx script/m14/incoming-gate.ts scala scala,sc,sbt 0 --repo=cats-effect --dump
+```
+
+| class | rows | share | what it is |
+| --- | --- | --- | --- |
+| **A. TYPE PARAMETER** (binding) | 4,019 | 27.5% | `F` 1,271, `A` 1,229, `B` 454, `E` 371, `G` 161, `R` 122, … |
+| **B. language/JDK name** | 3,608 | 24.7% | `Unit` 894, `Int` 670, `Long` 318, `Throwable` 281, `Boolean` 269, `String` 242 |
+| **C. AMBIGUOUS in project** | 2,328 | 15.9% | `IO`, `ArrayStack`, `AtomicCell`, `IORuntime` — declared `[class\|module]` (companion + class) |
+| **D1. dotted, import-shaped** | 1,855 | 12.7% | `cats.syntax.all` 124, `scala.concurrent.duration` 95, `cats.effect.kernel` 39 |
+| **D2. bare type, project-local/third-party** | 2,790 | 19.1% | `Kleisli` 132, `FiniteDuration` 125, `OptionT` 118 |
+| **TOTAL** | **14,600** | | |
+
+**A IS A DEFECT AND IT HAS A SHIPPED PRECEDENT — java solved exactly this.** A Scala type parameter
+is a BINDING, not a declaration, so `references -> A` names nothing the store holds. Java's
+`emitJavaTypeParameterSymbols` (`real-java-analyzer.ts:6885`) publishes each `type_parameter` as a
+`SymbolKind.Type` symbol **with the name kept bare**, and its own comment records the measurement:
+1,588 `references` rows naming a declaration that existed nowhere (`V` 815, `K` 773).
+
+Measured for scala, offline, one synthetic file
+(`script/m14/tmp/scala-typeparam-probe.ts`, no corpus walk, no arm token):
+
+```
+  declared type parameters : 6 (A, B, CC, C, F, T)
+  symbols published        : 9   — of those, a TYPE PARAMETER: 0
+  references edges         : 12  — of those, naming a type param: 10
+  published symbols: constructor:constructor v:property Box:class map:method widen:method
+                     Free:module identity:method Service:interface run:method
+```
+
+⇒ **10 of 12 reference rows in a minimally-generic file name a declaration the analyzer never
+publishes.** At 27.5% of the references residual that is the single largest *fixable* class in the
+lane, and the remedy is a copy of a shipped sibling rather than an invention. It is NOT implemented
+pending the Lead's ruling, because it makes the analyzer publish symbols it does not publish today.
+
+#### 2.2.1 CLASS A FIXED — the before/after, and the 56-row remainder named
+
+Class A (type parameters) was ruled GO and shipped as SDJ-15 (`fb78f4ca0`). Measured on the same
+cats-effect population, same invocation, the arm's own `references` row:
+
+| | edges | resolved | amb(decl) | unresolved |
+| --- | --- | --- | --- | --- |
+| before | 18,002 | 3,402 | 5,260 | 9,182 |
+| after | 18,002 | **7,365** | 2,428 | 8,051 |
+| delta | 0 | **+3,963** | −2,832 | −1,131 |
+
+**The predicted class was 4,019 rows and the measured movement is 3,963 — 98.6%.** The edge COUNT is
+identical (18,002 both sides), so the only thing that moved is resolution: nothing was added or
+dropped, exactly the isolation the Lead asked to see demonstrated.
+
+**THE 56-ROW REMAINDER IS NAMED, AND IT IS THE COST JAVA'S COMMENT PREDICTED.** A full dump of the
+remaining non-resolved `references` rows, filtered to the type-parameter SHAPE (a single capital,
+optionally +digit):
+
+```
+  ambBoth      41
+  ambDeclOnly  12
+  unresolved    1
+```
+
+⇒ **only ONE type-parameter-shaped row is still unresolved.** The other 53 read AMBIGUOUS because two
+type parameters of the same bare name are declared in one file (a class `A` and a method `<A>`), and
+the name model counts two declarations. That is not a defect left behind — it is the exact cost
+`real-java-analyzer.ts:6877` records for its own remedy: "a class type variable and a method type
+variable that share a spelling in one file are two symbols with one name, and the store's name
+resolution picks one. That is a genuine ambiguity, not a fabrication — both declarations are real."
+The alternative (qualifying each name as `Owner.A`) would leave all 4,019 edges unresolved again,
+which java rejected and this lane rejects for the same measured reason.
+
+**Class B is external by nature, not a defect.** `Unit`, `Int`, `String`, `Throwable` are the Scala/Java
+platform and are not in any corpus. The honest answer is a claim, not a rename — and the lane already
+has the mechanism: `certifyJvmPlatformTargets` + `SCALA_JVM_PLATFORM_ROOTS` (`java`, `javax`, `sun`).
+It is **dotted-only by construction** (guard 1, forced by `class java` / `val java` in the corpus), and
+`Unit`/`Int`/`String` are BARE, so they are refused today. Widening it to bare platform words is a
+DECISION with a real hiding risk (a bare target cannot be told from a project declaration by spelling),
+not a patch. Quantified: 3,608 rows on this population.
+
+**C IS THE COMPANION OBJECT, AND IT IS A KEY-SPACE FACT.** A `class IO` beside an `object IO` publishes
+the name twice, so the name model reports a genuine ambiguity. This is the identity question the doc's
+"Known identity limits" already records (SDJ-12) and it needs the owner/kind channel, not a rename.
+
+**D1 is where an existing claim mechanism is ASYMMETRIC, and the asymmetry is measurable.** Of the
+1,855 dotted rows, **155 lead with `java`/`javax`/`sun` and 158 are already `externalVerified`** — the
+claim works. `scala.*` (358 rows) is the Scala stdlib root and is never a project declaration, yet it
+is NOT in the roots list, so those rows read unresolved for the same reason `java.*` did before the
+claim landed. Extending the closed list by one measured root is the same shape as the claim's own
+history, and unlike the bare-name case it carries the claim's existing guards (dotted-only, not
+declared in this file, no second claim, file not writing in the platform namespace).
+
+### 2.3 Dead citations, stale digest — measured, not yet fixed
+
+```
+npx tsx script/m14/verify-final-round-signoff.ts --lang scala
+  scala    11/11      3           0             STALE
+```
+
+`validation/m12/results/scala-corpus-sample.txt` · `validation/m14/measurements/scala-arm-whole-2026-10-23.txt` ·
+`validation/m14/verification/SCALA-CENSUS.md`. Plus `SCALA-IMPLEMENTS-R3.md`, cited by
+`docs/analyzers/history/scala-lane-notes.md` (the sign-off gate does not count it because it is not on
+the canonical page, but a dead citation is dead wherever it is written).
+
+## 3. What this review did NOT attempt
+*(filled at the end; see the honest-limits clause in FINAL-ROUND-JVM-SWIFT-2026-11-29.md §2)*

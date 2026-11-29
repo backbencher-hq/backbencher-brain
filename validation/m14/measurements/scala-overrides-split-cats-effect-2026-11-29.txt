@@ -1,0 +1,28 @@
+SCALA overrides — SELF-BINDING SPLIT (in-file, no project index)
+  repo            : /home/ishaq2321/bb_tests/repositories/cats-effect
+  files parsed    : 462 of 462 (0 failed)
+  overrides rows  : 1012
+
+  ANCESTOR-verified : 762  (75.3%)
+  SELF-BOUND        : 250  (24.7%)
+
+  by reasonCode:
+    exact-in-file            654
+    first-supertype-guess    358
+
+  ancestor examples:
+    core/js/src/main/scala/cats/effect/IOApp.scala: Simple.run -> run (declaringType IOApp)
+    core/js/src/main/scala/cats/effect/unsafe/FiberMonitor.scala: FiberMonitorImpl.monitorSuspended -> monitorSuspended (declaringType FiberMonitor)
+    core/js/src/main/scala/cats/effect/unsafe/FiberMonitor.scala: NoOpFiberMonitor.monitorSuspended -> monitorSuspended (declaringType FiberMonitor)
+    core/js/src/main/scala/cats/effect/unsafe/FiberMonitor.scala: FiberMonitorImpl.printLiveFiberSnapshot -> printLiveFiberSnapshot (declaringType FiberMonitor)
+    core/js/src/main/scala/cats/effect/unsafe/FiberMonitor.scala: FiberMonitorImpl.liveFiberSnapshot -> liveFiberSnapshot (declaringType FiberMonitor)
+  self-bound examples:
+    core/jvm/src/main/scala/cats/effect/IOLocalPlatform.scala: anonymous_ThreadLocal.get -> get (declaringType ThreadLocal, first-supertype-guess)
+    core/jvm/src/main/scala/cats/effect/IOLocalPlatform.scala: anonymous_ThreadLocal.set -> set (declaringType ThreadLocal, first-supertype-guess)
+    core/jvm/src/main/scala/cats/effect/IOLocalPlatform.scala: anonymous_ThreadLocal.remove -> remove (declaringType ThreadLocal, first-supertype-guess)
+    core/jvm/src/main/scala/cats/effect/NonDaemonThreadLogger.scala: NonDaemonThreadLogger.run -> run (declaringType Thread, first-supertype-guess)
+    core/jvm/src/main/scala/cats/effect/tracing/TracingPlatform.scala: TracingPlatform.computeValue -> computeValue (declaringType ClassValue, first-supertype-guess)
+
+  WHAT THIS NUMBER IS NOT: per-file only. The analyzer has no project index, so an
+  ancestor declared in ANOTHER file reads as self-bound here. That residue is a measured
+  limit of the lane, not something this probe can close.

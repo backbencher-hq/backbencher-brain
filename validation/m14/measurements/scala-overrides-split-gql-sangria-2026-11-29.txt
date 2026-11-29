@@ -1,0 +1,28 @@
+SCALA overrides — SELF-BINDING SPLIT (in-file, no project index)
+  repo            : /home/ishaq2321/bb_tests/repositories/gql-sangria
+  files parsed    : 267 of 267 (0 failed)
+  overrides rows  : 403
+
+  ANCESTOR-verified : 348  (86.4%)
+  SELF-BOUND        : 55  (13.6%)
+
+  by reasonCode:
+    exact-in-file            234
+    first-supertype-guess    169
+
+  ancestor examples:
+    modules/ast/src/main/scala/sangria/ast/QueryAst.scala: SelectionContainer.location -> location (declaringType AstNode)
+    modules/ast/src/main/scala/sangria/ast/QueryAst.scala: InlineFragment.typeConditionOpt -> typeConditionOpt (declaringType ConditionalFragment)
+    modules/ast/src/main/scala/sangria/ast/QueryAst.scala: ScalarTypeDefinition.rename -> rename (declaringType TypeDefinition)
+    modules/ast/src/main/scala/sangria/ast/QueryAst.scala: ObjectTypeDefinition.rename -> rename (declaringType TypeDefinition)
+    modules/ast/src/main/scala/sangria/ast/QueryAst.scala: InterfaceTypeDefinition.rename -> rename (declaringType TypeDefinition)
+  self-bound examples:
+    modules/ast/src/main/scala/sangria/ast/QueryAst.scala: Document.canEqual -> canEqual (declaringType AstNode, first-supertype-guess)
+    modules/ast/src/main/scala/sangria/ast/QueryAst.scala: Document.equals -> equals (declaringType AstNode, first-supertype-guess)
+    modules/ast/src/main/scala/sangria/ast/QueryAst.scala: Document.hashCode -> hashCode (declaringType AstNode, first-supertype-guess)
+    modules/ast/src/main/scala/sangria/ast/QueryAst.scala: InputDocument.equals -> equals (declaringType AstNode, first-supertype-guess)
+    modules/ast/src/main/scala/sangria/ast/QueryAst.scala: InputDocument.hashCode -> hashCode (declaringType AstNode, first-supertype-guess)
+
+  WHAT THIS NUMBER IS NOT: per-file only. The analyzer has no project index, so an
+  ancestor declared in ANOTHER file reads as self-bound here. That residue is a measured
+  limit of the lane, not something this probe can close.
