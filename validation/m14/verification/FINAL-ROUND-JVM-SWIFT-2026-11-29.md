@@ -238,14 +238,38 @@ exclusion for an oversight.
 
 ## 6. Ledger (filled by the Lead from gate output; lanes never self-sign)
 
+Every figure below was re-run by the Lead. A lane's report is a claim; this row is the check.
+
 | lane | Phase 0 review | clause-1 before | clause-1 after | doc↔instrument | dead cites | contract 11/11 | mutants | digest | verdict |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| scala | pending | 513,138 / 1,039,857 (49.3%) | — | — | 4 | 11/11 | 47/47 | stale | — |
-| kotlin | pending | 98,335 / 257,582 (38.2%) | — | — | 6 | 10/11 | 49/49 | stale | — |
-| swift | pending | 49,501 / 139,595 (35.5%) | — | — | 10 | 8/11 | 70/70 | absent | — |
-| groovy | pending | 125,245 / 515,516 (24.3%) | — | — | 1 | 11/11 | 73/73 | absent | — |
+| scala | **delivered** (SCALA-REVIEW-2026-11-29.md) | 49.3% (committed) | overrides **0 → 1,415/1,415** on the 729-file arm; TOTAL unresolved 37,324 → **35,918** (−1,406) | exports row still stale (D3 open) | 3 | 11/11 | 47/47 | STALE | **in progress** |
+| kotlin | pending | 38.2% (committed) | not yet measured (overrides 5,101 / 7) | open | 6 | 10/11 | 49/49 | STALE | **in progress** |
+| swift | **delivered** (SWIFT-REVIEW-2026-11-29.md) | **53.7%** from the arm (§9.2), not the instrument's 35.5% | overrides **0 → bindable** (fix landed; arm re-run pending) | contradiction FIXED, duplicates consolidated | 9 (was 10) | **11/11** | 70/70 | **ok** | **in progress** |
+| groovy | D1 evidence delivered | 24.3% | not yet measured; D1 resolved (table true, ruling false) | open | 1 | 11/11 | 73/73 | ABSENT | **in progress** |
 
-Populated as each phase closes.
+### 6.1 What has actually moved (verified, not reported)
+
+| change | commit | verified by |
+| --- | --- | --- |
+| scala overrides leaf: **0 → 1,415/1,415**, total unresolved −1,406 on the 729-file arm, red-proved by reverting only the analyzer | `706280143` | Lead, same-invocation before/after; fixtures 84/84 both ways |
+| swift overrides leaf + owner to `metadata.overriddenOwner`, red-proved (fixture fails 21/22 dotted, 22/22 fixed) | `77566408c` | Lead, `run-fixtures --lang swift` = 22/22 |
+| swift doc: contradiction gone, 2 duplicate families consolidated, 3 template sections added, digest recorded | `680adcb16` | Lead, sign-off gate: 11/11 · 0 dup · digest ok |
+| marker table prints the `type` column its header promised — unblocked every merge's wall table | `643a9c71b` | Lead, 0/2 rows parsed before vs 2/2 after |
+| sign-off arbiter + this rubric | `643a9c71b` | self-test 7/7 arms |
+| four lanes' evidence preserved across OOM deaths | `77d43f532` | Lead, artifacts in tree |
+
+### 6.2 Known-open, and who owns each
+
+| item | owner | why it matters |
+| --- | --- | --- |
+| intent-closure gap (820 short = exactly the overrides count) | **Lead**, `incoming-gate.ts` | an instrument defect that hides a whole class; swift diagnosed it |
+| kotlin + groovy `analyzerDigest` absent/stale | lane | no reader can tell which code the numbers describe |
+| scala `exports` row says GAP; instrument says 57,557 | lane | doc↔instrument disagreement, condition 4 |
+| kotlin `## Issue` section; 6 dead cites | lane | sign-off conditions 5, 6 |
+| groovy: unregenerable instrument (closure file absent), bun-only ROOT in the writer | lane | an instrument that cannot be re-run is not evidence |
+| **production never builds a project index for these four** | **decision, not a task** | §3.3: wiring the gate alone would be a fake green |
+
+
 
 ---
 
@@ -408,3 +432,66 @@ this campaign keeps relearning: a lane that resolves 100% of `overrides` is not 
 is a bare leaf, because the leaf resolves to the OVERRIDING method itself — the gate's header already
 says it "cannot tell a right pick from a wrong one". **A high overrides rate is not evidence of
 progress on this type, in any lane.**
+
+---
+
+## 9. CROSS-LANE FINDINGS (verified by the Lead, not taken on report)
+
+### 9.1 THE FALLBACK CONTAMINATION — it affects all four lanes, and no gate can see it
+
+Swift's owner found that its `calls` census carried confidences `{0.95: 16,703, 0.5: 5,404, 0.4:
+1,158}` while the Swift analyzer can emit exactly **one** value for a `calls` edge. I verified the
+mechanism in `src/ast/pool-worker.ts`:
+
+- `:458` and `:484` emit `confidence: 0.4` / `0.5` from the **regex fallback** path, and `:502
+  extractFallback` marks its output `fallback: true`.
+- The fallback fires on `sizeBytes > FULL_AST_LIMIT` (1 MB, `:1442`) **and** on a grammar crash —
+  `parseFile` catches the crash and returns the fallback rather than an error.
+- The Swift analyzer's own only `0.5` is the overrides first-parent guess (`:2240`), so a `0.5` on a
+  `calls` edge cannot be the analyzer's.
+
+⇒ **Any lane that measures through `parseFile` over a whole corpus has some of its "analyzer output"
+that is not the analyzer's.** 6,562 Swift `calls` edges were fallback-produced. The census reported
+`filesFailed: 0` because a crashed file returns a *successful* fallback — so in every published counter
+a crashed file is indistinguishable from a clean parse that declared nothing.
+
+**What each lane must do:** run its census with the fallback columns (or `BB_`-flag the fallback
+off), separate fallback edges from analyzer edges, and state the split. No lane may quote a
+resolution rate over a mixed population without saying so.
+
+### 9.2 THE INSTRUMENTS ARE PRE-FIX READINGS, AND SWIFT'S ARM SUPERSEDES ITS OWN
+
+Swift measured 1,507 files / 14 repos at **149,952 edges** against the committed instrument's
+**139,595** on the same pinned revisions. Five types moved and five did not — which rules out a corpus
+change (that would move all ten). The moved five are the ones whose emission path changed in SHARED
+code after the instrument was written (`engine.ts`, 2026-11-25, `f5309c9ff`; `incoming-rule.ts`,
+2026-11-28, `ecab37bcf`).
+
+⇒ **The clause-1 "before" for swift is 80,502/149,952 = 53.7%, not the 49,501/139,595 = 35.5% in §3.2.**
+I am keeping both numbers visible rather than replacing one with the other, because the 35.5% is what
+the committed artifact says and the 53.7% is what the code does — and the difference between them is
+itself the finding.
+
+### 9.3 apple/swift HAS LEFT THE CORPUS ROOT
+
+Measured today: 199 repo directories under `/home/ishaq2321/bb_tests/repositories`, **none is
+apple/swift**, and **no repo there holds >5,000 tracked `.swift` files**. Five of the lane's probes
+hard-pinned it and exited 2 on absence — so a reader following the page's commands got **no artifact
+and could not tell a missing corpus from a broken probe.** The owner patched all five to skip-and-record
+into `corpus.missingRepos`.
+
+⇒ **Every 1,256-file figure in `docs/analyzers/swift.md` is a HISTORICAL reading.** They must be
+labelled as such, not deleted — a labelled historical number is evidence; an unlabelled one is a lie
+about the present.
+
+### 9.4 THE INTENT-CLOSURE GAP — diagnosed, and it is the Lead's file
+
+9 types fail to close in swift's arm (`calls 29,636 · uses 18,006 · imports 3,697 · references 3,947 ·
+exports 21 · extends 1,232 · implements 2,258 · instantiates 9,779 · renders 14`). Swift's owner
+measured the four intent classes summing to 119,132 against a resolved side of a different total, and
+narrowed the gap to: the intent table does not carry the `causeOK`/`bindOK` columns, and for swift the
+residual looks like **149,132 vs TABLE 1's 149,952 — exactly 820 short, which is the overrides count.**
+That is `incoming-gate.ts`, i.e. mine, and it is queued.
+
+Note the sequencing: swift's overrides fix makes those 820 rows *bindable*; the intent table must then
+actually count them. Two different defects that happened to wear the same number.
