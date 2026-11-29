@@ -671,7 +671,24 @@ export function keepSymbol(s: any, lang: string): boolean {
   // list's own history never finished: the language that reserves it must be consulted, not the
   // word. Kept narrow — julia, and only this name — rather than moving `this` out of the universal
   // set for every lane, because no other lane has produced a counterexample.
-  if (lang === "julia" && name === "this") return true
+  //
+  // BASH IS THE SECOND COUNTEREXAMPLE, found by the bash lane (2026-11-29) with a lens rather than a
+  // count. `vault/.github/scripts/install-cob.sh:6` is `this=$1` inside `usage()`, and the analyzer
+  // publishes `contains usage -> this @7`. Bash does not reserve `this` (it is just an identifier),
+  // so the universal list deleted the symbol here and the edge named nothing.
+  //
+  // THE DANGLE BECAME INVISIBLE RATHER THAN FIXED, which is why the register's count never showed it:
+  // the analyzer emits the declaration AND its `contains` row together, this function deletes the
+  // symbol, and the edge is dropped in the same pass — so the gate reads `contains 0 unresolved` and
+  // a probe over the residue reads 0. A future reader looking at "contains unresolved 0" would
+  // conclude the label was clean. The register said "1 of 11,786 contains edges left naming nothing",
+  // implying the gate could see it; it cannot. The discriminating check is `parseFile` symbol COUNT
+  // on that file (85 before, 86 after), not the residue probe, which reads 0 either way.
+  //
+  // NOT A BLANKET WIDENING: `this` really is reserved in javascript/typescript/java/csharp and the
+  // rest, so only the languages that do NOT reserve it may keep it. Verified after the change —
+  // `keepSymbol({name:"this"}, L)` is true for julia and bash, false for javascript, csharp and java.
+  if ((lang === "julia" || lang === "bash") && name === "this") return true
   if (UNIVERSAL.has(name)) return false
 
   // Reserved words, consulted ONLY for a language that reserves them. Measured
