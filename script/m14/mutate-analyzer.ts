@@ -7439,6 +7439,16 @@ export const MUTANTS: Mutant[] = [
     transform: r => ({ ...r, relationships: (r.relationships ?? []).filter(x => !(x.type === "instantiates" && x.target.includes("."))) }),
   },
   {
+    id: "scala/overrides-target-revert-dotted",
+    language: "scala",
+    defectClass: "target-spelling",
+    description: "SDJ-14 (2026-11-29) regression: `overrides` targets go back to `Owner.member` instead of the member NAME — the exact pre-fix spelling, whose measured consequence was the lane's only ZERO-resolved type (instrument TABLE 1: overrides 15,601 edges / 0 resolved / 15,570 otherUnresolved). A declaration is keyed by its own name and its container-chain qualifiedName, never `DeclaringType.member`, so the gate's key space cannot answer the dotted spelling. Caught by implicit-overrides and heritage-and-qualified-construction, whose rows now pin target `handle`/`value`/`doubled` with meta.declaringType carrying the owner — the shape java (33,720/33,720 resolved) and python (33,541/33,541) have used since 2026-10-12. RED PROOF: script/m14/tmp/scala-overrides-leaf-red-proof.ts builds a pre-fix copy and measures dotted 0/1 resolved vs bare 1/1 on the same corpus.",
+    transform: r => ({ ...r, relationships: (r.relationships ?? []).map((x: any) =>
+      x.type === "overrides" && typeof x.target === "string" && !x.target.includes(".") && x.metadata?.declaringType
+        ? { ...x, target: `${x.metadata.declaringType}.${x.target}` }
+        : x) }),
+  },
+  {
     id: "scala/enum-heritage-drop",
     language: "scala",
     defectClass: "relationship-loss",
@@ -11614,15 +11624,15 @@ export const MUTANTS: Mutant[] = [
     id: "swift/guess-at-verified-confidence",
     language: "swift",
     defectClass: "confidence-corruption",
-    description: "M37.10 regression: re-claims the Pass-3 guess as verified (confidence 1.0) — swift external-override confidenceMax:0.5 pin",
-    transform: r => ({ ...r, relationships: (r.relationships ?? []).map((x: any) => (x.type === "overrides" && x.source === "AuditService.handle" && x.target === "ExternalBase.handle" ? { ...x, confidence: 1, metadata: { ...(x.metadata ?? {}), reasonCode: undefined, evidenceClass: "structural" } } : x)) }),
+    description: "M37.10 regression: re-claims the Pass-3 guess as verified (confidence 1.0) — swift external-override confidenceMax:0.5 pin. THE FILTER KEYS ON THE TARGET'S REAL SPELLING: `Owner.member` never matched after 77566408c made the target the bare declared member name, so this mutant SURVIVED (0 -> 0 failures) and proved nothing. Keying on `metadata.overriddenOwner` + the bare target is the identity that still holds.",
+    transform: r => ({ ...r, relationships: (r.relationships ?? []).map((x: any) => (x.type === "overrides" && x.source === "AuditService.handle" && x.target === "handle" && x.metadata?.overriddenOwner === "ExternalBase" ? { ...x, confidence: 1, metadata: { ...(x.metadata ?? {}), reasonCode: undefined, evidenceClass: "structural" } } : x)) }),
   },
   {
     id: "swift/drop-external-override-guess",
     language: "swift",
     defectClass: "relationship-loss",
-    description: "M37.10 regression: drops the external-base guess entirely — swift external-override pin",
-    transform: r => ({ ...r, relationships: (r.relationships ?? []).filter((x: any) => !(x.type === "overrides" && x.source === "AuditService.handle" && x.target === "ExternalBase.handle")) }),
+    description: "M37.10 regression: drops the external-base guess entirely — swift external-override pin. Same spelling trap as the mutant above: the dotted target stopped matching at 77566408c and this SURVIVED. Now keys on the bare target plus metadata.overriddenOwner.",
+    transform: r => ({ ...r, relationships: (r.relationships ?? []).filter((x: any) => !(x.type === "overrides" && x.source === "AuditService.handle" && x.target === "handle" && x.metadata?.overriddenOwner === "ExternalBase")) }),
   },
   {
     id: "swift/drop-protocol-inheritance",
