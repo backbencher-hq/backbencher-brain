@@ -366,6 +366,30 @@ DECLARES anything produces at least one symbol, so no declaring file can be sile
 and `raise RuntimeError from None` names a name rather than calling one, both of which this lane
 deliberately refuses to publish as edges.
 
+### 3.13 The 9,002 "self-loops" are the leaf convention, not fabricated rows
+
+D5 of the endpoint-defect probe counts a row whose TARGET leaf equals the reading symbol's own name
+(750 `uses` rows). The question that matters is whether a consumer mis-binds them, so the whole
+population was split by owner evidence:
+
+| label | with `metadata.owner` | without | what the row actually is |
+|---|---|---|---|
+| `calls` | 967 | 5,336 | recursion (`def debug(): … debug()`) and same-named members called on another receiver |
+| `uses` | 20 | 730 | a member read whose leaf coincides with the reading function's name (`self.result.changed` inside `def changed`) |
+| `extends` | 0 | 1,880 | `class HTTPRedirectHandler(urllib.request.HTTPRedirectHandler)` — a QUALIFIED base whose leaf equals the class name, one of python's most ordinary idioms |
+| `references` | 0 | 68 | a class naming itself in its own body (`class Response: … Response`) |
+| `instantiates` | 0 | 1 | one occurrence |
+
+These are consequences of the lane's LEAF convention (`self.model.save()` publishes `save`), not
+fabrications, and the independent differential is the evidence that they point at real declarations:
+across 6,594 files and ~507,000 edges — including 5,336 no-owner call self-loops — the oracle agrees
+on membership **and multiplicity** with 0 missing / 0 unexplained. A row that were invented here would
+appear as `unexplained` on the file that wrote it.
+
+The owner split is also the useful half for a consumer: 987 of these rows carry an owner proof and are
+therefore immune to a name-model mis-binding, and the 8,015 without one are exactly the class the
+store's name model has to arbitrate.
+
 ## 4. The independent differential is clean on all eleven types
 
 `script/m14/oracles/python-truth-diff.ts` derives every label from the tree without importing the
