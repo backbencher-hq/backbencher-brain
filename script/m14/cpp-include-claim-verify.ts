@@ -49,13 +49,15 @@ const write = (rel: string, body: string) => {
   fs.mkdirSync(path.dirname(p), { recursive: true })
   fs.writeFileSync(p, body)
 }
-write("inc/present.h", "#pragma once\nint present();\n")
+write("inc/present.hpp", "#pragma once\nint present();\n")
+write("inc/c_only.h", "#pragma once\nint c_only(void);\n")
 const mainRel = "src/main.cpp"
 write(
   mainRel,
   [
-    '#include "inc/present.h"',      // 1 quoted, exists        -> importProjectFile
-    "#include <inc/present.h>",      // 2 angle, exists         -> importProjectFile
+    '#include "inc/present.hpp"',    // 1 quoted, exists        -> importProjectFile
+    "#include <inc/present.hpp>",    // 2 angle, exists         -> importProjectFile
+    "#include <inc/c_only.h>",       // 2b angle, exists but .h -> NO claim (the arbiter admits the CPP set)
     "#include <external/absent.h>",  // 3 angle, absent         -> sourcePathClaim
     '#include "system_like.h"',      // 4 quoted, absent        -> NEITHER
     "int main() { return 0; }",
@@ -81,11 +83,11 @@ const checks: Array<{ id: string; ok: boolean; detail: string }> = []
 const check = (id: string, ok: boolean, detail: string) => checks.push({ id, ok, detail })
 
 // 1 + 2 — the file exists, in BOTH written forms
-for (const [id, target] of [["quoted", "present"], ["angle", "inc/present.h"]] as const) {
+for (const [id, target] of [["quoted", "present"], ["angle", "inc/present.hpp"]] as const) {
   const rows = claimOf(withRoot, target, "importProjectFile")
   check(
     `present-file-${id}-claimed`,
-    rows.length === 1 && Array.isArray(rows[0].metadata.importProjectFile) && rows[0].metadata.importProjectFile[0] === "inc/present.h",
+    rows.length === 1 && Array.isArray(rows[0].metadata.importProjectFile) && rows[0].metadata.importProjectFile[0] === "inc/present.hpp",
     `rows=${rows.length} claim=${JSON.stringify(rows[0]?.metadata?.importProjectFile)}`,
   )
 }
@@ -99,6 +101,9 @@ for (const [id, target] of [["quoted", "present"], ["angle", "inc/present.h"]] a
     `sourcePath=${ext.length} importProjectFile=${file.length}`,
   )
 }
+// 2b — a `.h` include gets NO claim: the arbiter's population for this lane does not admit `.h`, so a
+// claim naming one is REFUTED — measured at the whole population as 1,524 refutations before this rule.
+check("c-header-extension-unclaimed", claimOf(withRoot, "inc/c_only.h", "importProjectFile").length === 0, `rows=${claimOf(withRoot, "inc/c_only.h", "importProjectFile").length}`)
 // 4 — quoted + absent → neither claim
 {
   const ext = claimOf(withRoot, "system_like", "sourcePathClaim")
