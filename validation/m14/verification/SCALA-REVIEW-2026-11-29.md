@@ -264,6 +264,92 @@ claim landed. Extending the closed list by one measured root is the same shape a
 history, and unlike the bare-name case it carries the claim's existing guards (dotted-only, not
 declared in this file, no second claim, file not writing in the platform namespace).
 
+### 2.2.2 `calls` — THE CAUSE TABLE, and it says the lane has NO fixable class
+
+The lane had a cause table for `references` and none for `calls`, its second-largest block (123,226
+non-resolved of 247,731 edges). Built kotlin's way — the gate dump JOINED against a declared-name
+census over the SAME repository, so "declared" is a measurement and not an assumption.
+
+```
+BB_DUMP_LABEL=calls BB_DUMP_LIMIT=100000 BB_CORPUS_ROOT=/home/ishaq2321/bb_tests/repositories \
+  npx tsx script/m14/incoming-gate.ts scala scala,sc,sbt 0 --repo=cats-effect --dump
+npx tsx script/m14/tmp/scala-calls-classify.ts cats-effect
+```
+
+Population: cats-effect, **462/462 files parsed, dump NOT truncated**, 9,974 residual rows
+(`unresolved` 2,798 · `ambDeclOnly` 4,147 · `ambBoth` 3,029). **Closure: the classes sum EXACTLY to
+9,974 — no unclassified bucket**, because a class without a name is a complaint rather than a finding.
+
+| # | class | rows | share | distinct targets |
+| --- | --- | --- | --- | --- |
+| **B1** | **declared, AMBIGUOUS — the project has N>1 declarations of this name** | **7,176** | **71.95%** | 351 |
+| A6 | undeclared: member of an external type (leaf names no declaration, no import binds the leaf) | 1,257 | 12.60% | 335 |
+| A4 | undeclared: test-framework surface (munit/scalatest/scalacheck) | 556 | 5.57% | 6 |
+| A2 | undeclared: scala/JVM stdlib (the language's own vocabulary) | 555 | 5.56% | 26 |
+| A1 | undeclared: sbt build-definition DSL (`.sbt`, no project declaration exists) | 331 | 3.32% | 8 |
+| A7 | undeclared: `.sbt` script other | 94 | 0.94% | 31 |
+| A5 | undeclared: third-party library member (scala-native posix) | 5 | 0.05% | 2 |
+| **B2** | **declared, SINGLE declaration, and the bind still FAILED — an analyzer defect** | **0** | **0%** | 0 |
+
+#### **B2 IS ZERO. The class the brief was aimed at DOES NOT EXIST on this corpus.**
+
+That is the finding, and it is the same one kotlin measured on Exposed. There is no name in
+cats-effect that is declared exactly once and left unbound, so **there is no spelling or resolution
+defect behind the `calls` residual** — nothing in this block is a lane bug, and no analyzer change can
+move it. A named floor with counts is the honest deliverable here, not a manufactured fix.
+
+#### The top ten verified BY HAND, not inferred from the aggregate
+
+Kotlin's most valuable step was checking what its top targets actually ARE, and it changed that lane's
+answer. Done here the same way (`script/m14/tmp/scala-calls-top10-verify.ts` prints every declaration
+of each name):
+
+| target | rows | what it actually is |
+| --- | --- | --- |
+| `flatMap` | 673 | **22 declarations, 22 OWNERS** — one method implemented once per typeclass instance: `IO`, `IOAsync`, `SyncIO`, `SyncIOSync`, `OptionTAsync`, `EitherTAsync`, `IorTAsync`, `WriterTAsync`, `KleisliAsync`, … |
+| `map` | 441 | 12 declarations across 8 owners, same shape |
+| `pure` | 321 | 26 declarations, 25 owners, same shape |
+| `sleep` | 274 | 24 declarations — `IO`, `GenTemporal`, every `OptionT`/`EitherT`/`IorT`/`WriterT` temporal instance, plus the JVM and JS `Scheduler` |
+| `f` | 187 | 13 declarations — a combinator PROPERTY (`Map.f`, `FlatMap.f`, `HandleErrorWith.f`) reused per node type |
+| `raiseError` | 180 | 23 declarations, 23 owners |
+| `assert` | 336 | **declared nowhere** — `scala.Predef.assert`, stdlib (A2) |
+| `assertEquals` | 373 | **declared nowhere** — munit (A4) |
+| `checkAll` | 55 | **declared nowhere in cats-effect** — a cats-laws/discipline suite helper (A6); confirmed by `grep -rn "def checkAll"` returning nothing |
+| `exclude` | 252 | **an sbt DSL call in `build.sbt`** (A1) — see the defect note below |
+
+**SO THE AMBIGUITY IS THE DOMAIN SHAPE, EXACTLY AS ON KOTLIN.** Every one of the top B1 names is ONE
+method that the project implements once per typeclass instance — `IO`, `SyncIO`, and one instance per
+transformer per capability. That is what a tagless-final effect library IS. A name-keyed resolver
+cannot separate them because the SEPARATING INFORMATION IS THE RECEIVER'S TYPE, and the receiver at
+these call sites is a bare `F`/`A`/`B` type parameter with no written type anywhere in the file. This
+is a measured floor, not a gap in the lane.
+
+#### TWO DEFECTS FOUND IN MY OWN CLASSIFIER BY VERIFYING THE TOP TEN
+
+Recorded because both would have silently mis-shaped the table, and both were found only by checking a
+target by hand instead of trusting the aggregate:
+
+1. **`endsWith(".sbt")` never matched.** The dump's location column carries a `:line` suffix
+   (`…/build.sbt:460`), so 331 sbt rows — including `exclude` at 252, the largest single target in the
+   undeclared half — were landing in A6 as "member of an external type". A target that resolves to a
+   BUILD FILE is a different fact, and it is now class A1.
+2. **`ownRoots` derived `scala` as the project's own package namespace.** A second loop added
+   `src/main/<X>`'s X as an "own root", which for every scala module is the literal SOURCE DIRECTORY
+   `scala`. It happened not to move a count (A2 tests the stdlib list before the external test), but it
+   is the class of derived-evidence defect that swallows a class later. The first loop is correct and
+   the second is gone.
+
+#### The price of each class
+
+| class | price |
+| --- | --- |
+| **B1** (7,176, 71.95%) | **needs-a-receiver-channel, and the channel cannot be built from this payload.** The receiver carries no written type at the call site; separating `IO.flatMap` from `OptionTAsync.flatMap` needs the receiver's inferred type, which is a type-checker's answer and not an AST's. |
+| **A6** (1,257, 12.60%) | **measured floor.** A member leaf of an external type: only the TYPE is imported, never the leaf, so no per-file model can bind it. |
+| **A4** (556, 5.57%) + **A2** (555, 5.56%) | **claimable-external, and this is the honest next lever** — a closed-vocabulary claim for the test-framework and stdlib CALL surface, the same mechanism as the Q2 bare-platform claim on the TYPE surface. |
+| **A1** (331) + **A7** (94) | **measured floor.** An sbt build script's DSL has no project declaration anywhere; `.sbt` files are admitted as sources and their calls are a build-configuration fact. |
+| **A5** (5) | negligible; scala-native posix C bindings. |
+| **B2** (0) | **nothing to fix.** |
+
 ### 2.3 Dead citations and the stale digest — FIXED, with the gate as the witness
 
 The sign-off gate has a before and an after, and both are gate output:

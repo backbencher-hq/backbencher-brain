@@ -1,0 +1,161 @@
+{
+  "at": "2026-11-29T20:19:51.168Z",
+  "repo": "cats-effect",
+  "dumpPath": "/home/ishaq2321/mcp/backbencher-brain/validation/m14/measurements/scala-calls-census-cats-effect-2026-11-29.txt",
+  "instrument": "script/m14/tmp/scala-calls-classify.ts",
+  "dumpTruncated": false,
+  "population": {
+    "filesParsed": 462,
+    "filesOnDisk": 462
+  },
+  "declaredNames": 3373,
+  "ownPackageRoots": [
+    "cats",
+    "catseffect",
+    "fix",
+    "scala-2.12",
+    "scala-2.13",
+    "scala-2.13+"
+  ],
+  "residualRows": 9974,
+  "outcomeSplit": {
+    "unresolved": 2798,
+    "ambDeclOnly": 4147,
+    "ambBoth": 3029
+  },
+  "sumCheck": "EXACT",
+  "causes": {
+    "A1. undeclared: sbt build-definition DSL (`.sbt`, no project declaration exists)": {
+      "rows": 331,
+      "distinct": 8,
+      "share": 3.32,
+      "top": [
+        "exclude(252)",
+        "settings(23)",
+        "file(21)",
+        "dependsOn(16)",
+        "enablePlugins(13)",
+        "aggregate(4)",
+        "settingKey(1)",
+        "addCompilerPlugin(1)"
+      ]
+    },
+    "A2. undeclared: scala/JVM stdlib (the language's own vocabulary)": {
+      "rows": 555,
+      "distinct": 26,
+      "share": 5.56,
+      "top": [
+        "assert(336)",
+        "contains(48)",
+        "forall(29)",
+        "foldLeft(26)",
+        "locally(15)",
+        "mapN(14)",
+        "exists(13)",
+        "collect(11)",
+        "filterNot(10)",
+        "mkString(10)",
+        "drop(7)",
+        "startsWith(6)",
+        "Array(4)",
+        "hashCode(3)",
+        "endsWith(3)"
+      ]
+    },
+    "A4. undeclared: test framework surface (munit/scalatest/scalacheck)": {
+      "rows": 556,
+      "distinct": 6,
+      "share": 5.57,
+      "top": [
+        "assertEquals(373)",
+        "forAll(111)",
+        "fail(36)",
+        "intercept(18)",
+        "property(17)",
+        "assertNotEquals(1)"
+      ]
+    },
+    "A5. undeclared: third-party library member (imported from scala.scalanative.posix.fcntl)": {
+      "rows": 4,
+      "distinct": 1,
+      "share": 0.04,
+      "top": [
+        "fcntl(4)"
+      ]
+    },
+    "A5. undeclared: third-party library member (imported from scala.scalanative.posix.unistd._exit)": {
+      "rows": 1,
+      "distinct": 1,
+      "share": 0.01,
+      "top": [
+        "_exit(1)"
+      ]
+    },
+    "A6. undeclared: member of an external type (leaf names no declaration; no import binds it)": {
+      "rows": 1257,
+      "distinct": 335,
+      "share": 12.6,
+      "top": [
+        "checkAll(55)",
+        "until(41)",
+        "fill(31)",
+        "fromCString(27)",
+        "strerror(27)",
+        "sc(27)",
+        "trans(25)",
+        "currentThread(24)",
+        "k(23)",
+        "getProperty(22)",
+        "by(19)",
+        "setName(15)",
+        "g(15)",
+        "stackalloc(14)",
+        "max(13)"
+      ]
+    },
+    "A7. undeclared: `.sbt` script other (named below, not bucketed as unknown)": {
+      "rows": 94,
+      "distinct": 31,
+      "share": 0.94,
+      "top": [
+        "url(14)",
+        "addSbtPlugin(10)",
+        "filterNot(8)",
+        "crossProject(8)",
+        "Run(6)",
+        "Sbt(5)",
+        "jsSettings(5)",
+        "temurin(4)",
+        "nativeSettings(4)",
+        "startsWith(3)",
+        "configure(3)",
+        "contains(2)",
+        "Use(2)",
+        "Public(2)",
+        "setHeadless(2)"
+      ]
+    },
+    "B1. declared, AMBIGUOUS (the project has N>1 declarations of this name)": {
+      "rows": 7176,
+      "distinct": 351,
+      "share": 71.95,
+      "top": [
+        "flatMap(673)",
+        "map(441)",
+        "pure(321)",
+        "sleep(274)",
+        "f(187)",
+        "raiseError(180)",
+        "set(168)",
+        "delay(158)",
+        "get(156)",
+        "complete(155)",
+        "run(147)",
+        "poll(139)",
+        "offer(130)",
+        "as(113)",
+        "onCancel(103)"
+      ]
+    }
+  }
+}
