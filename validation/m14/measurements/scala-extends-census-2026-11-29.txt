@@ -1,0 +1,680 @@
+[INFO] [18:17:56] [ast-engine] tree-sitter core initialized {"wasmFile":"/tmp/bb-ts-core.wasm"}
+[INFO] [18:17:56] [ast-engine] language grammar allocated {"language":"scala"}
+[INFO] [18:17:56] [ast-engine] language parser loaded {"language":"scala","wasmPath":"/tmp/bb-wasm_tree-sitter-scala_tree-sitter-scala.wasm_30_101lieox85"}
+DUMP	extends	unresolved	IOApp.Simple	/home/ishaq2321/bb_tests/repositories/cats-effect/benchmarks/src/main/scala/cats/effect/benchmarks/SleepDrift.scala:24	-	-	-	-
+DUMP	extends	externalVerified	AnyVal	/home/ishaq2321/bb_tests/repositories/cats-effect/core/js/src/main/scala/cats/effect/ArrayStack.scala:21	namespace	-	-	-
+DUMP	extends	unresolved	js.Object	/home/ishaq2321/bb_tests/repositories/cats-effect/core/js/src/main/scala/cats/effect/CallbackStack.scala:23	-	-	-	-
+DUMP	extends	externalVerified	AnyVal	/home/ishaq2321/bb_tests/repositories/cats-effect/core/js/src/main/scala/cats/effect/CallbackStack.scala:26	namespace	-	-	-
+DUMP	extends	ambBoth	FiberSnapshot	/home/ishaq2321/bb_tests/repositories/cats-effect/core/js/src/main/scala/cats/effect/FiberSnapshotPlatform.scala:34	-	-	-	-
+DUMP	extends	unresolved	AtomicBoolean	/home/ishaq2321/bb_tests/repositories/cats-effect/core/js/src/main/scala/cats/effect/IOFiberPlatform.scala:21	-	-	-	-
+DUMP	extends	unresolved	scala.annotation.Annotation	/home/ishaq2321/bb_tests/repositories/cats-effect/core/js/src/main/scala/cats/effect/Platform.scala:24	-	-	-	-
+DUMP	extends	unresolved	scala.annotation.Annotation	/home/ishaq2321/bb_tests/repositories/cats-effect/core/js/src/main/scala/cats/effect/Platform.scala:25	-	-	-	-
+DUMP	extends	externalVerified	AnyVal	/home/ishaq2321/bb_tests/repositories/cats-effect/core/js/src/main/scala/cats/effect/syntax/DispatcherSyntax.scala:32	namespace	-	-	-
+DUMP	extends	unresolved	ExecutionContextExecutor	/home/ishaq2321/bb_tests/repositories/cats-effect/core/js/src/main/scala/cats/effect/unsafe/BatchingMacrotaskExecutor.scala:42	-	-	-	-
+DUMP	extends	unresolved	js.Any	/home/ishaq2321/bb_tests/repositories/cats-effect/core/js/src/main/scala/cats/effect/unsafe/SchedulerCompanionPlatform.scala:82	-	-	-	-
+DUMP	extends	unresolved	ExecutionContext	/home/ishaq2321/bb_tests/repositories/cats-effect/core/js/src/main/scala/cats/effect/unsafe/WorkStealingThreadPool.scala:27	-	-	-	-
+DUMP	extends	ambBoth	Reference	/home/ishaq2321/bb_tests/repositories/cats-effect/core/js/src/main/scala/cats/effect/unsafe/ref/WeakReference.scala:32	-	-	-	-
+DUMP	extends	unresolved	AtomicReference	/home/ishaq2321/bb_tests/repositories/cats-effect/core/jvm-native/src/main/scala/cats/effect/CallbackStack.scala:27	-	-	-	-
+DUMP	extends	ambBoth	FiberSnapshot	/home/ishaq2321/bb_tests/repositories/cats-effect/core/jvm-native/src/main/scala/cats/effect/FiberSnapshotPlatform.scala:43	-	-	-	-
+DUMP	extends	unresolved	AtomicBoolean	/home/ishaq2321/bb_tests/repositories/cats-effect/core/jvm-native/src/main/scala/cats/effect/IOFiberPlatform.scala:24	-	-	-	-
+DUMP	extends	unresolved	Serializable	/home/ishaq2321/bb_tests/repositories/cats-effect/core/jvm-native/src/main/scala/cats/effect/IOPlatform.scala:25	-	-	-	-
+DUMP	extends	unresolved	ExecutionContext	/home/ishaq2321/bb_tests/repositories/cats-effect/core/jvm-native/src/main/scala/cats/effect/unsafe/BatchingMacrotaskExecutor.scala:23	-	-	-	-
+DUMP	extends	unresolved	Product	/home/ishaq2321/bb_tests/repositories/cats-effect/core/jvm-native/src/main/scala/cats/effect/unsafe/ParkedSignal.scala:19	-	-	-	-
+DUMP	extends	ambBoth	PollingSystem	/home/ishaq2321/bb_tests/repositories/cats-effect/core/jvm-native/src/main/scala/cats/effect/unsafe/SleepSystem.scala:24	-	-	-	-
+DUMP	extends	unresolved	AtomicInteger	/home/ishaq2321/bb_tests/repositories/cats-effect/core/jvm-native/src/main/scala/cats/effect/unsafe/TimerHeap.scala:60	-	-	-	-
+DUMP	extends	unresolved	Function0	/home/ishaq2321/bb_tests/repositories/cats-effect/core/jvm-native/src/main/scala/cats/effect/unsafe/TimerHeap.scala:496	-	-	-	-
+DUMP	extends	unresolved	ExecutionContextExecutor	/home/ishaq2321/bb_tests/repositories/cats-effect/core/jvm-native/src/main/scala/cats/effect/unsafe/WorkStealingThreadPool.scala:77	-	-	-	-
+DUMP	extends	unresolved	AtomicReference	/home/ishaq2321/bb_tests/repositories/cats-effect/core/jvm-native/src/main/scala/cats/effect/unsafe/WorkStealingThreadPool.scala:869	-	-	-	-
+DUMP	extends	unresolved	scala.annotation.Annotation	/home/ishaq2321/bb_tests/repositories/cats-effect/core/jvm/src/main/scala/cats/effect/Platform.scala:25	-	-	-	-
+DUMP	extends	unresolved	scala.annotation.Annotation	/home/ishaq2321/bb_tests/repositories/cats-effect/core/jvm/src/main/scala/cats/effect/Platform.scala:26	-	-	-	-
+DUMP	extends	unresolved	ClassValue	/home/ishaq2321/bb_tests/repositories/cats-effect/core/jvm/src/main/scala/cats/effect/tracing/TracingPlatform.scala:22	-	-	-	-
+DUMP	extends	ambBoth	PollingSystem	/home/ishaq2321/bb_tests/repositories/cats-effect/core/jvm/src/main/scala/cats/effect/unsafe/SelectorSystem.scala:28	-	-	-	-
+DUMP	extends	ambBoth	Selector	/home/ishaq2321/bb_tests/repositories/cats-effect/core/jvm/src/main/scala/cats/effect/unsafe/SelectorSystem.scala:118	-	-	-	-
+DUMP	extends	ambBoth	PollerMetrics	/home/ishaq2321/bb_tests/repositories/cats-effect/core/jvm/src/main/scala/cats/effect/unsafe/SelectorSystem.scala:163	-	-	-	-
+DUMP	extends	ambBoth	Scheduler	/home/ishaq2321/bb_tests/repositories/cats-effect/core/jvm/src/main/scala/cats/effect/unsafe/WorkStealingThreadPoolPlatform.scala:23	-	-	-	-
+DUMP	extends	unresolved	scala.annotation.Annotation	/home/ishaq2321/bb_tests/repositories/cats-effect/core/native/src/main/scala/cats/effect/Platform.scala:24	-	-	-	-
+DUMP	extends	ambBoth	PollingSystem	/home/ishaq2321/bb_tests/repositories/cats-effect/core/native/src/main/scala/cats/effect/unsafe/EpollSystem.scala:38	-	-	-	-
+DUMP	extends	ambBoth	FileDescriptorPoller	/home/ishaq2321/bb_tests/repositories/cats-effect/core/native/src/main/scala/cats/effect/unsafe/EpollSystem.scala:77	-	-	-	-
+DUMP	extends	ambBoth	PollerMetrics	/home/ishaq2321/bb_tests/repositories/cats-effect/core/native/src/main/scala/cats/effect/unsafe/EpollSystem.scala:183	-	-	-	-
+DUMP	extends	ambBoth	PollingSystem	/home/ishaq2321/bb_tests/repositories/cats-effect/core/native/src/main/scala/cats/effect/unsafe/KqueueSystem.scala:37	-	-	-	-
+DUMP	extends	ambBoth	FileDescriptorPoller	/home/ishaq2321/bb_tests/repositories/cats-effect/core/native/src/main/scala/cats/effect/unsafe/KqueueSystem.scala:76	-	-	-	-
+DUMP	extends	ambBoth	PollerMetrics	/home/ishaq2321/bb_tests/repositories/cats-effect/core/native/src/main/scala/cats/effect/unsafe/KqueueSystem.scala:140	-	-	-	-
+DUMP	extends	ambBoth	Scheduler	/home/ishaq2321/bb_tests/repositories/cats-effect/core/native/src/main/scala/cats/effect/unsafe/WorkStealingThreadPoolPlatform.scala:27	-	-	-	-
+DUMP	extends	unresolved	AtomicReference	/home/ishaq2321/bb_tests/repositories/cats-effect/core/shared/src/main/scala/cats/effect/ContState.scala:39	-	-	-	-
+DUMP	extends	ambDeclOnly	CpuStarvationCheckPlatform	/home/ishaq2321/bb_tests/repositories/cats-effect/core/shared/src/main/scala/cats/effect/CpuStarvationCheck.scala:27	-	-	-	-
+DUMP	extends	unresolved	Product	/home/ishaq2321/bb_tests/repositories/cats-effect/core/shared/src/main/scala/cats/effect/FiberInfo.scala:56	-	-	-	-
+DUMP	extends	ambDeclOnly	FiberSnapshotPlatform	/home/ishaq2321/bb_tests/repositories/cats-effect/core/shared/src/main/scala/cats/effect/FiberSnapshot.scala:27	-	-	-	-
+DUMP	extends	ambDeclOnly	FiberSnapshotCompanionPlatform	/home/ishaq2321/bb_tests/repositories/cats-effect/core/shared/src/main/scala/cats/effect/FiberSnapshot.scala:36	-	-	-	-
+DUMP	extends	ambDeclOnly	IOPlatform	/home/ishaq2321/bb_tests/repositories/cats-effect/core/shared/src/main/scala/cats/effect/IO.scala:117	-	-	-	-
+DUMP	extends	unresolved	Semigroup	/home/ishaq2321/bb_tests/repositories/cats-effect/core/shared/src/main/scala/cats/effect/IO.scala:1196	-	-	-	-
+DUMP	extends	ambDeclOnly	IOCompanionPlatform	/home/ishaq2321/bb_tests/repositories/cats-effect/core/shared/src/main/scala/cats/effect/IO.scala:1202	-	-	-	-
+DUMP	extends	unresolved	SemigroupK	/home/ishaq2321/bb_tests/repositories/cats-effect/core/shared/src/main/scala/cats/effect/IO.scala:1976	-	-	-	-
+DUMP	extends	unresolved	Align	/home/ishaq2321/bb_tests/repositories/cats-effect/core/shared/src/main/scala/cats/effect/IO.scala:1983	-	-	-	-
+DUMP	extends	unresolved	kernel.Async	/home/ishaq2321/bb_tests/repositories/cats-effect/core/shared/src/main/scala/cats/effect/IO.scala:1996	-	-	-	-
+DUMP	extends	ambBoth	Deferred	/home/ishaq2321/bb_tests/repositories/cats-effect/core/shared/src/main/scala/cats/effect/IODeferred.scala:21	-	-	-	-
+DUMP	extends	ambDeclOnly	IOFiberPlatform	/home/ishaq2321/bb_tests/repositories/cats-effect/core/shared/src/main/scala/cats/effect/IOFiber.scala:74	-	-	-	-
+DUMP	extends	ambDeclOnly	IOLocalPlatform	/home/ishaq2321/bb_tests/repositories/cats-effect/core/shared/src/main/scala/cats/effect/IOLocal.scala:141	-	-	-	-
+DUMP	extends	unresolved	Serializable	/home/ishaq2321/bb_tests/repositories/cats-effect/core/shared/src/main/scala/cats/effect/SyncIO.scala:44	-	-	-	-
+DUMP	extends	unresolved	Semigroup	/home/ishaq2321/bb_tests/repositories/cats-effect/core/shared/src/main/scala/cats/effect/SyncIO.scala:394	-	-	-	-
+DUMP	extends	ambDeclOnly	SyncIOCompanionPlatform	/home/ishaq2321/bb_tests/repositories/cats-effect/core/shared/src/main/scala/cats/effect/SyncIO.scala:400	-	-	-	-
+DUMP	extends	ambBoth	Sync	/home/ishaq2321/bb_tests/repositories/cats-effect/core/shared/src/main/scala/cats/effect/SyncIO.scala:591	-	-	-	-
+DUMP	extends	unresolved	syntax.AllSyntax	/home/ishaq2321/bb_tests/repositories/cats-effect/core/shared/src/main/scala/cats/effect/implicits.scala:19	-	-	-	-
+DUMP	extends	unresolved	kernel.instances.GenSpawnInstances	/home/ishaq2321/bb_tests/repositories/cats-effect/core/shared/src/main/scala/cats/effect/instances/AllInstances.scala:20	-	-	-	-
+DUMP	extends	ambDeclOnly	AllInstances	/home/ishaq2321/bb_tests/repositories/cats-effect/core/shared/src/main/scala/cats/effect/instances/package.scala:21	-	-	-	-
+DUMP	extends	unresolved	kernel.instances.GenSpawnInstances	/home/ishaq2321/bb_tests/repositories/cats-effect/core/shared/src/main/scala/cats/effect/instances/package.scala:23	-	-	-	-
+DUMP	extends	unresolved	kernel.syntax.AllSyntax	/home/ishaq2321/bb_tests/repositories/cats-effect/core/shared/src/main/scala/cats/effect/syntax/AllSyntax.scala:20	-	-	-	-
+DUMP	extends	ambDeclOnly	AllSyntax	/home/ishaq2321/bb_tests/repositories/cats-effect/core/shared/src/main/scala/cats/effect/syntax/package.scala:21	-	-	-	-
+DUMP	extends	unresolved	kernel.syntax.MonadCancelSyntax	/home/ishaq2321/bb_tests/repositories/cats-effect/core/shared/src/main/scala/cats/effect/syntax/package.scala:23	-	-	-	-
+DUMP	extends	unresolved	kernel.syntax.GenSpawnSyntax	/home/ishaq2321/bb_tests/repositories/cats-effect/core/shared/src/main/scala/cats/effect/syntax/package.scala:24	-	-	-	-
+DUMP	extends	unresolved	kernel.syntax.GenConcurrentSyntax	/home/ishaq2321/bb_tests/repositories/cats-effect/core/shared/src/main/scala/cats/effect/syntax/package.scala:25	-	-	-	-
+DUMP	extends	unresolved	kernel.syntax.GenTemporalSyntax	/home/ishaq2321/bb_tests/repositories/cats-effect/core/shared/src/main/scala/cats/effect/syntax/package.scala:26	-	-	-	-
+DUMP	extends	unresolved	kernel.syntax.AsyncSyntax	/home/ishaq2321/bb_tests/repositories/cats-effect/core/shared/src/main/scala/cats/effect/syntax/package.scala:27	-	-	-	-
+DUMP	extends	unresolved	kernel.syntax.ResourceSyntax	/home/ishaq2321/bb_tests/repositories/cats-effect/core/shared/src/main/scala/cats/effect/syntax/package.scala:28	-	-	-	-
+DUMP	extends	unresolved	kernel.syntax.ClockSyntax	/home/ishaq2321/bb_tests/repositories/cats-effect/core/shared/src/main/scala/cats/effect/syntax/package.scala:29	-	-	-	-
+DUMP	extends	unresolved	std.syntax.SupervisorSyntax	/home/ishaq2321/bb_tests/repositories/cats-effect/core/shared/src/main/scala/cats/effect/syntax/package.scala:31	-	-	-	-
+DUMP	extends	ambDeclOnly	DispatcherSyntax	/home/ishaq2321/bb_tests/repositories/cats-effect/core/shared/src/main/scala/cats/effect/syntax/package.scala:32	-	-	-	-
+DUMP	extends	ambDeclOnly	TracingPlatform	/home/ishaq2321/bb_tests/repositories/cats-effect/core/shared/src/main/scala/cats/effect/tracing/Tracing.scala:26	-	-	-	-
+DUMP	extends	unresolved	Serializable	/home/ishaq2321/bb_tests/repositories/cats-effect/core/shared/src/main/scala/cats/effect/tracing/TracingEvent.scala:19	-	-	-	-
+DUMP	extends	externalVerified	Throwable	/home/ishaq2321/bb_tests/repositories/cats-effect/core/shared/src/main/scala/cats/effect/tracing/TracingEvent.scala:22	namespace	-	-	-
+DUMP	extends	ambDeclOnly	IORuntimeCompanionPlatform	/home/ishaq2321/bb_tests/repositories/cats-effect/core/shared/src/main/scala/cats/effect/unsafe/IORuntime.scala:110	-	-	-	-
+DUMP	extends	ambDeclOnly	IORuntimeBuilderPlatform	/home/ishaq2321/bb_tests/repositories/cats-effect/core/shared/src/main/scala/cats/effect/unsafe/IORuntimeBuilder.scala:36	-	-	-	-
+DUMP	extends	ambDeclOnly	IORuntimeConfigCompanionPlatform	/home/ishaq2321/bb_tests/repositories/cats-effect/core/shared/src/main/scala/cats/effect/unsafe/IORuntimeConfig.scala:172	-	-	-	-
+DUMP	extends	ambDeclOnly	SchedulerCompanionPlatform	/home/ishaq2321/bb_tests/repositories/cats-effect/core/shared/src/main/scala/cats/effect/unsafe/Scheduler.scala:37	-	-	-	-
+DUMP	extends	ambBoth	WeakReference	/home/ishaq2321/bb_tests/repositories/cats-effect/core/shared/src/main/scala/cats/effect/unsafe/WeakBag.scala:109	-	-	-	-
+DUMP	extends	unresolved	AtomicReference	/home/ishaq2321/bb_tests/repositories/cats-effect/core/shared/src/main/scala/cats/effect/unsafe/WeakList.scala:27	-	-	-	-
+DUMP	extends	ambBoth	WeakReference	/home/ishaq2321/bb_tests/repositories/cats-effect/core/shared/src/main/scala/cats/effect/unsafe/WeakList.scala:104	-	-	-	-
+DUMP	extends	ambDeclOnly	IORuntimeMetricsPlatform	/home/ishaq2321/bb_tests/repositories/cats-effect/core/shared/src/main/scala/cats/effect/unsafe/metrics/IORuntimeMetrics.scala:22	-	-	-	-
+DUMP	extends	ambDeclOnly	IORuntimeMetricsCompanionPlatform	/home/ishaq2321/bb_tests/repositories/cats-effect/core/shared/src/main/scala/cats/effect/unsafe/metrics/IORuntimeMetrics.scala:38	-	-	-	-
+DUMP	extends	ambBoth	IOApp	/home/ishaq2321/bb_tests/repositories/cats-effect/example/js/src/main/scala/cats/effect/example/Example.scala:20	-	-	-	-
+DUMP	extends	unresolved	IOApp.Simple	/home/ishaq2321/bb_tests/repositories/cats-effect/example/jvm/src/main/scala/cats/effect/example/Example.scala:20	-	-	-	-
+DUMP	extends	ambBoth	IOApp	/home/ishaq2321/bb_tests/repositories/cats-effect/example/native/src/main/scala/cats/effect/example/Example.scala:20	-	-	-	-
+DUMP	extends	unresolved	IOApp.Simple	/home/ishaq2321/bb_tests/repositories/cats-effect/graalvm-example/src/main/scala/cats/effect/example/Example.scala:24	-	-	-	-
+DUMP	extends	unresolved	FunSuite	/home/ishaq2321/bb_tests/repositories/cats-effect/ioapp-tests/src/test/scala/IOAppSuite.scala:26	-	-	-	-
+DUMP	extends	unresolved	Exception	/home/ishaq2321/bb_tests/repositories/cats-effect/kernel-testkit/shared/src/main/scala/cats/effect/kernel/testkit/FreeSyncGenerators.scala:66	-	-	-	-
+DUMP	extends	unresolved	Serializable	/home/ishaq2321/bb_tests/repositories/cats-effect/kernel-testkit/shared/src/main/scala/cats/effect/kernel/testkit/Generators.scala:30	-	-	-	-
+DUMP	extends	unresolved	Serializable	/home/ishaq2321/bb_tests/repositories/cats-effect/kernel-testkit/shared/src/main/scala/cats/effect/kernel/testkit/Generators.scala:35	-	-	-	-
+DUMP	extends	unresolved	ExecutionContext	/home/ishaq2321/bb_tests/repositories/cats-effect/kernel-testkit/shared/src/main/scala/cats/effect/kernel/testkit/TestContext.scala:62	-	-	-	-
+DUMP	extends	ambBoth	GenTemporal	/home/ishaq2321/bb_tests/repositories/cats-effect/kernel-testkit/shared/src/main/scala/cats/effect/kernel/testkit/TimeT.scala:101	-	-	-	-
+DUMP	extends	ambBoth	Fiber	/home/ishaq2321/bb_tests/repositories/cats-effect/kernel-testkit/shared/src/main/scala/cats/effect/kernel/testkit/pure.scala:367	-	-	-	-
+DUMP	extends	ambBoth	Ref	/home/ishaq2321/bb_tests/repositories/cats-effect/kernel/js/src/main/scala/cats/effect/kernel/SyncRef.scala:22	-	-	-	-
+DUMP	extends	unresolved	Serializable	/home/ishaq2321/bb_tests/repositories/cats-effect/kernel/jvm-native/src/main/scala/cats/effect/kernel/ClockPlatform.scala:21	-	-	-	-
+DUMP	extends	ambBoth	Ref	/home/ishaq2321/bb_tests/repositories/cats-effect/kernel/jvm-native/src/main/scala/cats/effect/kernel/SyncRef.scala:26	-	-	-	-
+DUMP	extends	unresolved	Serializable	/home/ishaq2321/bb_tests/repositories/cats-effect/kernel/jvm/src/main/scala/cats/effect/kernel/AsyncPlatform.scala:22	-	-	-	-
+DUMP	extends	unresolved	Serializable	/home/ishaq2321/bb_tests/repositories/cats-effect/kernel/jvm/src/main/scala/cats/effect/kernel/ResourcePlatform.scala:24	-	-	-	-
+DUMP	extends	unresolved	Serializable	/home/ishaq2321/bb_tests/repositories/cats-effect/kernel/native/src/main/scala/cats/effect/kernel/ResourcePlatform.scala:19	-	-	-	-
+DUMP	extends	ambDeclOnly	AsyncPlatform	/home/ishaq2321/bb_tests/repositories/cats-effect/kernel/shared/src/main/scala/cats/effect/kernel/Async.scala:64	-	-	-	-
+DUMP	extends	unresolved	Product	/home/ishaq2321/bb_tests/repositories/cats-effect/kernel/shared/src/main/scala/cats/effect/kernel/CancelScope.scala:19	-	-	-	-
+DUMP	extends	ambDeclOnly	ClockPlatform	/home/ishaq2321/bb_tests/repositories/cats-effect/kernel/shared/src/main/scala/cats/effect/kernel/Clock.scala:29	-	-	-	-
+DUMP	extends	unresolved	Serializable	/home/ishaq2321/bb_tests/repositories/cats-effect/kernel/shared/src/main/scala/cats/effect/kernel/Cont.scala:62	-	-	-	-
+DUMP	extends	unresolved	Serializable	/home/ishaq2321/bb_tests/repositories/cats-effect/kernel/shared/src/main/scala/cats/effect/kernel/Deferred.scala:216	-	-	-	-
+DUMP	extends	unresolved	Serializable	/home/ishaq2321/bb_tests/repositories/cats-effect/kernel/shared/src/main/scala/cats/effect/kernel/Deferred.scala:243	-	-	-	-
+DUMP	extends	unresolved	Serializable	/home/ishaq2321/bb_tests/repositories/cats-effect/kernel/shared/src/main/scala/cats/effect/kernel/Fiber.scala:28	-	-	-	-
+DUMP	extends	ambBoth	GenSpawn	/home/ishaq2321/bb_tests/repositories/cats-effect/kernel/shared/src/main/scala/cats/effect/kernel/GenConcurrent.scala:25	-	-	-	-
+DUMP	extends	ambBoth	MonadCancel	/home/ishaq2321/bb_tests/repositories/cats-effect/kernel/shared/src/main/scala/cats/effect/kernel/GenSpawn.scala:171	-	-	-	-
+DUMP	extends	ambBoth	GenConcurrent	/home/ishaq2321/bb_tests/repositories/cats-effect/kernel/shared/src/main/scala/cats/effect/kernel/GenTemporal.scala:31	-	-	-	-
+DUMP	extends	unresolved	Serializable	/home/ishaq2321/bb_tests/repositories/cats-effect/kernel/shared/src/main/scala/cats/effect/kernel/MiniSemaphore.scala:29	-	-	-	-
+DUMP	extends	unresolved	MonadError	/home/ishaq2321/bb_tests/repositories/cats-effect/kernel/shared/src/main/scala/cats/effect/kernel/MonadCancel.scala:223	-	-	-	-
+DUMP	extends	unresolved	Product	/home/ishaq2321/bb_tests/repositories/cats-effect/kernel/shared/src/main/scala/cats/effect/kernel/Outcome.scala:70	-	-	-	-
+DUMP	extends	unresolved	ApplicativeError	/home/ishaq2321/bb_tests/repositories/cats-effect/kernel/shared/src/main/scala/cats/effect/kernel/Outcome.scala:147	-	-	-	-
+DUMP	extends	unresolved	Serializable	/home/ishaq2321/bb_tests/repositories/cats-effect/kernel/shared/src/main/scala/cats/effect/kernel/ParallelF.scala:21	-	-	-	-
+DUMP	extends	externalVerified	AnyVal	/home/ishaq2321/bb_tests/repositories/cats-effect/kernel/shared/src/main/scala/cats/effect/kernel/Ref.scala:349	namespace	-	-	-
+DUMP	extends	unresolved	Serializable	/home/ishaq2321/bb_tests/repositories/cats-effect/kernel/shared/src/main/scala/cats/effect/kernel/Ref.scala:488	-	-	-	-
+DUMP	extends	unresolved	Serializable	/home/ishaq2321/bb_tests/repositories/cats-effect/kernel/shared/src/main/scala/cats/effect/kernel/Ref.scala:510	-	-	-	-
+DUMP	extends	unresolved	Serializable	/home/ishaq2321/bb_tests/repositories/cats-effect/kernel/shared/src/main/scala/cats/effect/kernel/Resource.scala:153	-	-	-	-
+DUMP	extends	unresolved	Product	/home/ishaq2321/bb_tests/repositories/cats-effect/kernel/shared/src/main/scala/cats/effect/kernel/Resource.scala:1181	-	-	-	-
+DUMP	extends	externalVerified	AnyVal	/home/ishaq2321/bb_tests/repositories/cats-effect/kernel/shared/src/main/scala/cats/effect/kernel/Resource.scala:1229	namespace	-	-	-
+DUMP	extends	ambBoth	Clock	/home/ishaq2321/bb_tests/repositories/cats-effect/kernel/shared/src/main/scala/cats/effect/kernel/Resource.scala:1474	-	-	-	-
+DUMP	extends	unresolved	Monad	/home/ishaq2321/bb_tests/repositories/cats-effect/kernel/shared/src/main/scala/cats/effect/kernel/Resource.scala:1556	-	-	-	-
+DUMP	extends	unresolved	Semigroup	/home/ishaq2321/bb_tests/repositories/cats-effect/kernel/shared/src/main/scala/cats/effect/kernel/Resource.scala:1574	-	-	-	-
+DUMP	extends	unresolved	SemigroupK	/home/ishaq2321/bb_tests/repositories/cats-effect/kernel/shared/src/main/scala/cats/effect/kernel/Resource.scala:1581	-	-	-	-
+DUMP	extends	unresolved	Defer	/home/ishaq2321/bb_tests/repositories/cats-effect/kernel/shared/src/main/scala/cats/effect/kernel/Resource.scala:1590	-	-	-	-
+DUMP	extends	ambBoth	MonadCancel	/home/ishaq2321/bb_tests/repositories/cats-effect/kernel/shared/src/main/scala/cats/effect/kernel/Sync.scala:26	-	-	-	-
+DUMP	extends	unresolved	Product	/home/ishaq2321/bb_tests/repositories/cats-effect/kernel/shared/src/main/scala/cats/effect/kernel/Sync.scala:289	-	-	-	-
+DUMP	extends	unresolved	Serializable	/home/ishaq2321/bb_tests/repositories/cats-effect/kernel/shared/src/main/scala/cats/effect/kernel/Unique.scala:21	-	-	-	-
+DUMP	extends	unresolved	Serializable	/home/ishaq2321/bb_tests/repositories/cats-effect/kernel/shared/src/main/scala/cats/effect/kernel/Unique.scala:30	-	-	-	-
+DUMP	extends	unresolved	syntax.AllSyntax	/home/ishaq2321/bb_tests/repositories/cats-effect/kernel/shared/src/main/scala/cats/effect/kernel/implicits.scala:19	-	-	-	-
+DUMP	extends	ambBoth	GenSpawnInstances	/home/ishaq2321/bb_tests/repositories/cats-effect/kernel/shared/src/main/scala/cats/effect/kernel/instances/AllInstances.scala:19	-	-	-	-
+DUMP	extends	ambDeclOnly	AllInstances	/home/ishaq2321/bb_tests/repositories/cats-effect/kernel/shared/src/main/scala/cats/effect/kernel/instances/package.scala:21	-	-	-	-
+DUMP	extends	ambBoth	GenSpawnInstances	/home/ishaq2321/bb_tests/repositories/cats-effect/kernel/shared/src/main/scala/cats/effect/kernel/instances/package.scala:23	-	-	-	-
+DUMP	extends	externalVerified	AnyVal	/home/ishaq2321/bb_tests/repositories/cats-effect/kernel/shared/src/main/scala/cats/effect/kernel/syntax/AsyncSyntax.scala:31	namespace	-	-	-
+DUMP	extends	externalVerified	AnyVal	/home/ishaq2321/bb_tests/repositories/cats-effect/kernel/shared/src/main/scala/cats/effect/kernel/syntax/ClockSyntax.scala:28	namespace	-	-	-
+DUMP	extends	externalVerified	AnyVal	/home/ishaq2321/bb_tests/repositories/cats-effect/kernel/shared/src/main/scala/cats/effect/kernel/syntax/GenConcurrentSyntax.scala:40	namespace	-	-	-
+DUMP	extends	externalVerified	AnyVal	/home/ishaq2321/bb_tests/repositories/cats-effect/kernel/shared/src/main/scala/cats/effect/kernel/syntax/GenConcurrentSyntax.scala:50	namespace	-	-	-
+DUMP	extends	externalVerified	AnyVal	/home/ishaq2321/bb_tests/repositories/cats-effect/kernel/shared/src/main/scala/cats/effect/kernel/syntax/GenConcurrentSyntax.scala:64	namespace	-	-	-
+DUMP	extends	externalVerified	AnyVal	/home/ishaq2321/bb_tests/repositories/cats-effect/kernel/shared/src/main/scala/cats/effect/kernel/syntax/GenSpawnSyntax.scala:36	namespace	-	-	-
+DUMP	extends	externalVerified	AnyVal	/home/ishaq2321/bb_tests/repositories/cats-effect/kernel/shared/src/main/scala/cats/effect/kernel/syntax/GenSpawnSyntax.scala:45	namespace	-	-	-
+DUMP	extends	externalVerified	AnyVal	/home/ishaq2321/bb_tests/repositories/cats-effect/kernel/shared/src/main/scala/cats/effect/kernel/syntax/GenTemporalSyntax.scala:41	namespace	-	-	-
+DUMP	extends	ambDeclOnly	GenTemporalOps_CompanionCompat	/home/ishaq2321/bb_tests/repositories/cats-effect/kernel/shared/src/main/scala/cats/effect/kernel/syntax/GenTemporalSyntax.scala:62	-	-	-	-
+DUMP	extends	externalVerified	AnyVal	/home/ishaq2321/bb_tests/repositories/cats-effect/kernel/shared/src/main/scala/cats/effect/kernel/syntax/GenTemporalSyntax.scala:65	namespace	-	-	-
+DUMP	extends	ambDeclOnly	GenTemporalOpsCompanionCompat	/home/ishaq2321/bb_tests/repositories/cats-effect/kernel/shared/src/main/scala/cats/effect/kernel/syntax/GenTemporalSyntax.scala:88	-	-	-	-
+DUMP	extends	externalVerified	AnyVal	/home/ishaq2321/bb_tests/repositories/cats-effect/kernel/shared/src/main/scala/cats/effect/kernel/syntax/MonadCancelSyntax.scala:37	namespace	-	-	-
+DUMP	extends	externalVerified	AnyVal	/home/ishaq2321/bb_tests/repositories/cats-effect/kernel/shared/src/main/scala/cats/effect/kernel/syntax/MonadCancelSyntax.scala:59	namespace	-	-	-
+DUMP	extends	externalVerified	AnyVal	/home/ishaq2321/bb_tests/repositories/cats-effect/kernel/shared/src/main/scala/cats/effect/kernel/syntax/ResourceSyntax.scala:27	namespace	-	-	-
+DUMP	extends	ambDeclOnly	AllSyntax	/home/ishaq2321/bb_tests/repositories/cats-effect/kernel/shared/src/main/scala/cats/effect/kernel/syntax/package.scala:21	-	-	-	-
+DUMP	extends	ambBoth	GenTemporalLaws	/home/ishaq2321/bb_tests/repositories/cats-effect/laws/shared/src/main/scala/cats/effect/laws/AsyncLaws.scala:26	-	-	-	-
+DUMP	extends	ambBoth	GenTemporalTests	/home/ishaq2321/bb_tests/repositories/cats-effect/laws/shared/src/main/scala/cats/effect/laws/AsyncTests.scala:32	-	-	-	-
+DUMP	extends	unresolved	Laws	/home/ishaq2321/bb_tests/repositories/cats-effect/laws/shared/src/main/scala/cats/effect/laws/ClockTests.scala:25	-	-	-	-
+DUMP	extends	ambBoth	MonadCancelLaws	/home/ishaq2321/bb_tests/repositories/cats-effect/laws/shared/src/main/scala/cats/effect/laws/GenSpawnLaws.scala:23	-	-	-	-
+DUMP	extends	ambBoth	MonadCancelTests	/home/ishaq2321/bb_tests/repositories/cats-effect/laws/shared/src/main/scala/cats/effect/laws/GenSpawnTests.scala:29	-	-	-	-
+DUMP	extends	ambBoth	GenSpawnLaws	/home/ishaq2321/bb_tests/repositories/cats-effect/laws/shared/src/main/scala/cats/effect/laws/GenTemporalLaws.scala:25	-	-	-	-
+DUMP	extends	ambBoth	GenSpawnTests	/home/ishaq2321/bb_tests/repositories/cats-effect/laws/shared/src/main/scala/cats/effect/laws/GenTemporalTests.scala:31	-	-	-	-
+DUMP	extends	unresolved	MonadErrorLaws	/home/ishaq2321/bb_tests/repositories/cats-effect/laws/shared/src/main/scala/cats/effect/laws/MonadCancelLaws.scala:24	-	-	-	-
+DUMP	extends	unresolved	MonadErrorTests	/home/ishaq2321/bb_tests/repositories/cats-effect/laws/shared/src/main/scala/cats/effect/laws/MonadCancelTests.scala:30	-	-	-	-
+DUMP	extends	ambBoth	MonadCancelLaws	/home/ishaq2321/bb_tests/repositories/cats-effect/laws/shared/src/main/scala/cats/effect/laws/SyncLaws.scala:24	-	-	-	-
+DUMP	extends	ambBoth	MonadCancelTests	/home/ishaq2321/bb_tests/repositories/cats-effect/laws/shared/src/main/scala/cats/effect/laws/SyncTests.scala:29	-	-	-	-
+DUMP	extends	unresolved	Laws	/home/ishaq2321/bb_tests/repositories/cats-effect/laws/shared/src/main/scala/cats/effect/laws/UniqueTests.scala:25	-	-	-	-
+DUMP	extends	externalVerified	AnyVal	/home/ishaq2321/bb_tests/repositories/cats-effect/laws/shared/src/main/scala/cats/effect/laws/package.scala:22	namespace	-	-	-
+DUMP	extends	unresolved	DisciplineSuite	/home/ishaq2321/bb_tests/repositories/cats-effect/laws/shared/src/test/scala/cats/effect/kernel/OutcomeSuite.scala:26	-	-	-	-
+DUMP	extends	unresolved	DisciplineSuite	/home/ishaq2321/bb_tests/repositories/cats-effect/laws/shared/src/test/scala/cats/effect/kernel/ResourceSuite.scala:33	-	-	-	-
+DUMP	extends	unresolved	DisciplineSuite	/home/ishaq2321/bb_tests/repositories/cats-effect/laws/shared/src/test/scala/cats/effect/laws/ClockSuite.scala:25	-	-	-	-
+DUMP	extends	unresolved	DisciplineSuite	/home/ishaq2321/bb_tests/repositories/cats-effect/laws/shared/src/test/scala/cats/effect/laws/EitherTFreeSyncSuite.scala:29	-	-	-	-
+DUMP	extends	unresolved	DisciplineSuite	/home/ishaq2321/bb_tests/repositories/cats-effect/laws/shared/src/test/scala/cats/effect/laws/EitherTPureConcSuite.scala:32	-	-	-	-
+DUMP	extends	unresolved	DisciplineSuite	/home/ishaq2321/bb_tests/repositories/cats-effect/laws/shared/src/test/scala/cats/effect/laws/FreeSyncSuite.scala:28	-	-	-	-
+DUMP	extends	unresolved	FunSuite	/home/ishaq2321/bb_tests/repositories/cats-effect/laws/shared/src/test/scala/cats/effect/laws/GenTemporalSuite.scala:31	-	-	-	-
+DUMP	extends	unresolved	DisciplineSuite	/home/ishaq2321/bb_tests/repositories/cats-effect/laws/shared/src/test/scala/cats/effect/laws/IorTFreeSyncSuite.scala:29	-	-	-	-
+DUMP	extends	unresolved	DisciplineSuite	/home/ishaq2321/bb_tests/repositories/cats-effect/laws/shared/src/test/scala/cats/effect/laws/IorTPureConcSuite.scala:32	-	-	-	-
+DUMP	extends	unresolved	DisciplineSuite	/home/ishaq2321/bb_tests/repositories/cats-effect/laws/shared/src/test/scala/cats/effect/laws/KleisliFreeSyncSuite.scala:31	-	-	-	-
+DUMP	extends	unresolved	DisciplineSuite	/home/ishaq2321/bb_tests/repositories/cats-effect/laws/shared/src/test/scala/cats/effect/laws/KleisliPureConcSuite.scala:35	-	-	-	-
+DUMP	extends	unresolved	DisciplineSuite	/home/ishaq2321/bb_tests/repositories/cats-effect/laws/shared/src/test/scala/cats/effect/laws/OptionTFreeSyncSuite.scala:29	-	-	-	-
+DUMP	extends	unresolved	DisciplineSuite	/home/ishaq2321/bb_tests/repositories/cats-effect/laws/shared/src/test/scala/cats/effect/laws/OptionTPureConcSuite.scala:35	-	-	-	-
+DUMP	extends	unresolved	DisciplineSuite	/home/ishaq2321/bb_tests/repositories/cats-effect/laws/shared/src/test/scala/cats/effect/laws/PureConcSuite.scala:31	-	-	-	-
+DUMP	extends	unresolved	DisciplineSuite	/home/ishaq2321/bb_tests/repositories/cats-effect/laws/shared/src/test/scala/cats/effect/laws/ReaderWriterStateTFreeSyncSuite.scala:31	-	-	-	-
+DUMP	extends	unresolved	DisciplineSuite	/home/ishaq2321/bb_tests/repositories/cats-effect/laws/shared/src/test/scala/cats/effect/laws/ReaderWriterStateTPureConcSuite.scala:30	-	-	-	-
+DUMP	extends	unresolved	DisciplineSuite	/home/ishaq2321/bb_tests/repositories/cats-effect/laws/shared/src/test/scala/cats/effect/laws/ResourcePureConcSuite.scala:29	-	-	-	-
+DUMP	extends	unresolved	DisciplineSuite	/home/ishaq2321/bb_tests/repositories/cats-effect/laws/shared/src/test/scala/cats/effect/laws/StateTFreeSyncSuite.scala:30	-	-	-	-
+DUMP	extends	unresolved	DisciplineSuite	/home/ishaq2321/bb_tests/repositories/cats-effect/laws/shared/src/test/scala/cats/effect/laws/StateTPureConcSuite.scala:30	-	-	-	-
+DUMP	extends	unresolved	DisciplineSuite	/home/ishaq2321/bb_tests/repositories/cats-effect/laws/shared/src/test/scala/cats/effect/laws/WriterTFreeSyncSuite.scala:29	-	-	-	-
+DUMP	extends	unresolved	DisciplineSuite	/home/ishaq2321/bb_tests/repositories/cats-effect/laws/shared/src/test/scala/cats/effect/laws/WriterTPureConcSuite.scala:32	-	-	-	-
+DUMP	extends	unresolved	DisciplineSuite	/home/ishaq2321/bb_tests/repositories/cats-effect/laws/shared/src/test/scala/cats/effect/testkit/TimeTSuite.scala:39	-	-	-	-
+DUMP	extends	unresolved	AutoPlugin	/home/ishaq2321/bb_tests/repositories/cats-effect/project/Common.scala:27	-	-	-	-
+DUMP	extends	unresolved	SemanticRule	/home/ishaq2321/bb_tests/repositories/cats-effect/scalafix/rules/src/main/scala/fix/v3_0_0.scala:8	-	-	-	-
+DUMP	extends	unresolved	SemanticRule	/home/ishaq2321/bb_tests/repositories/cats-effect/scalafix/rules/src/main/scala/fix/v3_3_0.scala:8	-	-	-	-
+DUMP	extends	unresolved	Bracket	/home/ishaq2321/bb_tests/repositories/cats-effect/scalafix/v3_0_0/input/src/main/scala/fix/BracketRewrites.scala:37	-	-	-	-
+DUMP	extends	ambBoth	MonadCancel	/home/ishaq2321/bb_tests/repositories/cats-effect/scalafix/v3_0_0/output/src/main/scala/fix/BracketRewrites.scala:33	-	-	-	-
+DUMP	extends	unresolved	AbstractSemanticRuleSuite	/home/ishaq2321/bb_tests/repositories/cats-effect/scalafix/v3_0_0/tests/src/test/scala/fix/CatsEffectTests.scala:6	-	-	-	-
+DUMP	extends	unresolved	AbstractSemanticRuleSuite	/home/ishaq2321/bb_tests/repositories/cats-effect/scalafix/v3_3_0/tests/src/test/scala/fix/CatsEffectTests.scala:6	-	-	-	-
+DUMP	extends	unresolved	IOApp.Simple	/home/ishaq2321/bb_tests/repositories/cats-effect/scripts/data/scastie.scala:6	-	-	-	-
+DUMP	extends	ambBoth	Env	/home/ishaq2321/bb_tests/repositories/cats-effect/std/js/src/main/scala/cats/effect/std/EnvCompanionPlatform.scala:27	-	-	-	-
+DUMP	extends	externalVerified	java.util.Random	/home/ishaq2321/bb_tests/repositories/cats-effect/std/js/src/main/scala/cats/effect/std/SecureRandomCompanionPlatform.scala:40	namespace	-	-	-
+DUMP	extends	ambDeclOnly	ConsoleCompanionPlatform	/home/ishaq2321/bb_tests/repositories/cats-effect/std/jvm-native/src/main/scala/cats/effect/std/Console.scala:101	-	-	-	-
+DUMP	extends	ambBoth	Env	/home/ishaq2321/bb_tests/repositories/cats-effect/std/jvm-native/src/main/scala/cats/effect/std/EnvCompanionPlatform.scala:24	-	-	-	-
+DUMP	extends	unresolved	Runnable	/home/ishaq2321/bb_tests/repositories/cats-effect/std/jvm/src/main/scala/cats/effect/std/ConsoleCompanionPlatform.scala:53	-	-	-	-
+DUMP	extends	externalVerified	java.util.Random	/home/ishaq2321/bb_tests/repositories/cats-effect/std/native/src/main/scala/cats/effect/std/SecureRandomCompanionPlatform.scala:32	namespace	-	-	-
+DUMP	extends	externalVerified	AnyVal	/home/ishaq2321/bb_tests/repositories/cats-effect/std/shared/src/main/scala/cats/effect/std/AtomicCell.scala:128	namespace	-	-	-
+DUMP	extends	unresolved	Function1	/home/ishaq2321/bb_tests/repositories/cats-effect/std/shared/src/main/scala/cats/effect/std/AtomicMap.scala:36	-	-	-	-
+DUMP	extends	ambBoth	Console	/home/ishaq2321/bb_tests/repositories/cats-effect/std/shared/src/main/scala/cats/effect/std/ConsoleCrossPlatform.scala:176	-	-	-	-
+DUMP	extends	ambBoth	Queue	/home/ishaq2321/bb_tests/repositories/cats-effect/std/shared/src/main/scala/cats/effect/std/Dequeue.scala:27	-	-	-	-
+DUMP	extends	ambBoth	QueueSource	/home/ishaq2321/bb_tests/repositories/cats-effect/std/shared/src/main/scala/cats/effect/std/Dequeue.scala:287	-	-	-	-
+DUMP	extends	ambBoth	QueueSink	/home/ishaq2321/bb_tests/repositories/cats-effect/std/shared/src/main/scala/cats/effect/std/Dequeue.scala:410	-	-	-	-
+DUMP	extends	ambDeclOnly	DispatcherPlatform	/home/ishaq2321/bb_tests/repositories/cats-effect/std/shared/src/main/scala/cats/effect/std/Dispatcher.scala:60	-	-	-	-
+DUMP	extends	unresolved	Product	/home/ishaq2321/bb_tests/repositories/cats-effect/std/shared/src/main/scala/cats/effect/std/Dispatcher.scala:384	-	-	-	-
+DUMP	extends	unresolved	Product	/home/ishaq2321/bb_tests/repositories/cats-effect/std/shared/src/main/scala/cats/effect/std/Dispatcher.scala:510	-	-	-	-
+DUMP	extends	unresolved	AtomicReference	/home/ishaq2321/bb_tests/repositories/cats-effect/std/shared/src/main/scala/cats/effect/std/Dispatcher.scala:628	-	-	-	-
+DUMP	extends	ambDeclOnly	EnvCompanionPlatform	/home/ishaq2321/bb_tests/repositories/cats-effect/std/shared/src/main/scala/cats/effect/std/Env.scala:41	-	-	-	-
+DUMP	extends	unresolved	RuntimeException	/home/ishaq2321/bb_tests/repositories/cats-effect/std/shared/src/main/scala/cats/effect/std/FailureSignal.scala:19	-	-	-	-
+DUMP	extends	unresolved	Function1	/home/ishaq2321/bb_tests/repositories/cats-effect/std/shared/src/main/scala/cats/effect/std/MapRef.scala:37	-	-	-	-
+DUMP	extends	ambDeclOnly	MapRefCompanionPlatform	/home/ishaq2321/bb_tests/repositories/cats-effect/std/shared/src/main/scala/cats/effect/std/MapRef.scala:45	-	-	-	-
+DUMP	extends	ambBoth	Ref	/home/ishaq2321/bb_tests/repositories/cats-effect/std/shared/src/main/scala/cats/effect/std/MapRef.scala:170	-	-	-	-
+DUMP	extends	ambBoth	Ref	/home/ishaq2321/bb_tests/repositories/cats-effect/std/shared/src/main/scala/cats/effect/std/MapRef.scala:334	-	-	-	-
+DUMP	extends	unresolved	Invariant	/home/ishaq2321/bb_tests/repositories/cats-effect/std/shared/src/main/scala/cats/effect/std/MapRef.scala:441	-	-	-	-
+DUMP	extends	ambBoth	Ref	/home/ishaq2321/bb_tests/repositories/cats-effect/std/shared/src/main/scala/cats/effect/std/MapRef.scala:475	-	-	-	-
+DUMP	extends	externalVerified	AnyVal	/home/ishaq2321/bb_tests/repositories/cats-effect/std/shared/src/main/scala/cats/effect/std/NonEmptyHotswap.scala:163	namespace	-	-	-
+DUMP	extends	ambBoth	QueueSource	/home/ishaq2321/bb_tests/repositories/cats-effect/std/shared/src/main/scala/cats/effect/std/PQueue.scala:217	-	-	-	-
+DUMP	extends	ambBoth	QueueSink	/home/ishaq2321/bb_tests/repositories/cats-effect/std/shared/src/main/scala/cats/effect/std/PQueue.scala:254	-	-	-	-
+DUMP	extends	ambBoth	QueueSource	/home/ishaq2321/bb_tests/repositories/cats-effect/std/shared/src/main/scala/cats/effect/std/Queue.scala:43	-	-	-	-
+DUMP	extends	ambBoth	Random	/home/ishaq2321/bb_tests/repositories/cats-effect/std/shared/src/main/scala/cats/effect/std/SecureRandom.scala:42	-	-	-	-
+DUMP	extends	ambDeclOnly	SecureRandomCompanionPlatform	/home/ishaq2321/bb_tests/repositories/cats-effect/std/shared/src/main/scala/cats/effect/std/SecureRandom.scala:47	-	-	-	-
+DUMP	extends	ambDeclOnly	UUIDGenCompanionPlatform	/home/ishaq2321/bb_tests/repositories/cats-effect/std/shared/src/main/scala/cats/effect/std/UUIDGen.scala:56	-	-	-	-
+DUMP	extends	unresolved	AtomicReference	/home/ishaq2321/bb_tests/repositories/cats-effect/std/shared/src/main/scala/cats/effect/std/UnsafeUnbounded.scala:99	-	-	-	-
+DUMP	extends	externalVerified	AnyVal	/home/ishaq2321/bb_tests/repositories/cats-effect/std/shared/src/main/scala/cats/effect/std/syntax/BackpressureSyntax.scala:27	namespace	-	-	-
+DUMP	extends	externalVerified	AnyVal	/home/ishaq2321/bb_tests/repositories/cats-effect/std/shared/src/main/scala/cats/effect/std/syntax/SupervisorSyntax.scala:28	namespace	-	-	-
+DUMP	extends	ambDeclOnly	AllSyntax	/home/ishaq2321/bb_tests/repositories/cats-effect/std/shared/src/main/scala/cats/effect/std/syntax/package.scala:21	-	-	-	-
+DUMP	extends	ambBoth	Queue	/home/ishaq2321/bb_tests/repositories/cats-effect/std/shared/src/main/scala/cats/effect/std/unsafe/BoundedQueue.scala:34	-	-	-	-
+DUMP	extends	ambBoth	QueueSink	/home/ishaq2321/bb_tests/repositories/cats-effect/std/shared/src/main/scala/cats/effect/std/unsafe/BoundedQueueSink.scala:22	-	-	-	-
+DUMP	extends	ambBoth	Queue	/home/ishaq2321/bb_tests/repositories/cats-effect/std/shared/src/main/scala/cats/effect/std/unsafe/UnboundedQueue.scala:32	-	-	-	-
+DUMP	extends	ambBoth	QueueSink	/home/ishaq2321/bb_tests/repositories/cats-effect/std/shared/src/main/scala/cats/effect/std/unsafe/UnboundedQueueSink.scala:22	-	-	-	-
+DUMP	extends	unresolved	FunSuite	/home/ishaq2321/bb_tests/repositories/cats-effect/std/shared/src/test/scala/cats/effect/std/SyntaxSuite.scala:23	-	-	-	-
+DUMP	extends	ambBoth	Console	/home/ishaq2321/bb_tests/repositories/cats-effect/testkit/shared/src/main/scala/cats/effect/testkit/TestConsole.scala:39	-	-	-	-
+DUMP	extends	unresolved	IllegalStateException	/home/ishaq2321/bb_tests/repositories/cats-effect/testkit/shared/src/main/scala/cats/effect/testkit/TestConsole.scala:74	-	-	-	-
+DUMP	extends	unresolved	RuntimeException	/home/ishaq2321/bb_tests/repositories/cats-effect/testkit/shared/src/main/scala/cats/effect/testkit/TestControl.scala:431	-	-	-	-
+DUMP	extends	unresolved	RuntimeException	/home/ishaq2321/bb_tests/repositories/cats-effect/testkit/shared/src/main/scala/cats/effect/testkit/TestException.scala:19	-	-	-	-
+DUMP	extends	ambBoth	ParallelFGenerators	/home/ishaq2321/bb_tests/repositories/cats-effect/testkit/shared/src/main/scala/cats/effect/testkit/TestInstances.scala:42	-	-	-	-
+DUMP	extends	unresolved	KernelTestkitTestInstances	/home/ishaq2321/bb_tests/repositories/cats-effect/testkit/shared/src/main/scala/cats/effect/testkit/TestInstances.scala:268	-	-	-	-
+DUMP	extends	unresolved	IOApp.Simple	/home/ishaq2321/bb_tests/repositories/cats-effect/tests/js/src/main/scala/catseffect/examplesplatform.scala:81	-	-	-	-
+DUMP	extends	ambBoth	IOApp	/home/ishaq2321/bb_tests/repositories/cats-effect/tests/js/src/main/scala/catseffect/examplesplatform.scala:90	-	-	-	-
+DUMP	extends	ambBoth	IOApp	/home/ishaq2321/bb_tests/repositories/cats-effect/tests/js/src/main/scala/catseffect/examplesplatform.scala:99	-	-	-	-
+DUMP	extends	ambBoth	IOApp	/home/ishaq2321/bb_tests/repositories/cats-effect/tests/js/src/main/scala/catseffect/examplesplatform.scala:109	-	-	-	-
+DUMP	extends	unresolved	js.Object	/home/ishaq2321/bb_tests/repositories/cats-effect/tests/js/src/test/scala/cats/effect/exports.scala:24	-	-	-	-
+DUMP	extends	ambDeclOnly	BaseSuite	/home/ishaq2321/bb_tests/repositories/cats-effect/tests/js/src/test/scala/cats/effect/std/ConsoleJSSuite.scala:20	-	-	-	-
+DUMP	extends	ambDeclOnly	BaseSuite	/home/ishaq2321/bb_tests/repositories/cats-effect/tests/js/src/test/scala/cats/effect/unsafe/BatchingMacrotaskExecutorSuite.scala:27	-	-	-	-
+DUMP	extends	ambDeclOnly	BaseSuite	/home/ishaq2321/bb_tests/repositories/cats-effect/tests/js/src/test/scala/cats/effect/unsafe/SchedulerSuite.scala:24	-	-	-	-
+DUMP	extends	ambDeclOnly	BaseSuite	/home/ishaq2321/bb_tests/repositories/cats-effect/tests/js/src/test/scala/cats/effect/unsafe/StripedHashtableSuite.scala:25	-	-	-	-
+DUMP	extends	unresolved	RuntimeException	/home/ishaq2321/bb_tests/repositories/cats-effect/tests/js/src/test/scala/cats/effect/unsafe/StripedHashtableSuite.scala:41	-	-	-	-
+DUMP	extends	ambBoth	IOApp	/home/ishaq2321/bb_tests/repositories/cats-effect/tests/jvm-native/src/main/scala/catseffect/examplesjvmnative.scala:25	-	-	-	-
+DUMP	extends	ambBoth	IOApp	/home/ishaq2321/bb_tests/repositories/cats-effect/tests/jvm-native/src/main/scala/catseffect/examplesjvmnative.scala:37	-	-	-	-
+DUMP	extends	ambDeclOnly	DetectPlatform	/home/ishaq2321/bb_tests/repositories/cats-effect/tests/jvm-native/src/test/scala/cats/effect/IOConcurrencySuite.scala:43	-	-	-	-
+DUMP	extends	ambBoth	PollingSystem	/home/ishaq2321/bb_tests/repositories/cats-effect/tests/jvm-native/src/test/scala/cats/effect/IOConcurrencySuite.scala:461	-	-	-	-
+DUMP	extends	ambBoth	PollingSystem	/home/ishaq2321/bb_tests/repositories/cats-effect/tests/jvm-native/src/test/scala/cats/effect/IOConcurrencySuite.scala:504	-	-	-	-
+DUMP	extends	unresolved	FunSuite	/home/ishaq2321/bb_tests/repositories/cats-effect/tests/jvm-native/src/test/scala/cats/effect/std/DeferredParallelismSuite.scala:36	-	-	-	-
+DUMP	extends	ambDeclOnly	BaseSuite	/home/ishaq2321/bb_tests/repositories/cats-effect/tests/jvm-native/src/test/scala/cats/effect/std/DispatcherParallelSuite.scala:25	-	-	-	-
+DUMP	extends	unresolved	IOApp.Simple	/home/ishaq2321/bb_tests/repositories/cats-effect/tests/jvm/src/main/scala/catseffect/examplesplatform.scala:33	-	-	-	-
+DUMP	extends	ambBoth	IOApp	/home/ishaq2321/bb_tests/repositories/cats-effect/tests/jvm/src/main/scala/catseffect/examplesplatform.scala:41	-	-	-	-
+DUMP	extends	ambBoth	IOApp	/home/ishaq2321/bb_tests/repositories/cats-effect/tests/jvm/src/main/scala/catseffect/examplesplatform.scala:52	-	-	-	-
+DUMP	extends	ambBoth	IOApp	/home/ishaq2321/bb_tests/repositories/cats-effect/tests/jvm/src/main/scala/catseffect/examplesplatform.scala:60	-	-	-	-
+DUMP	extends	ambBoth	IOApp	/home/ishaq2321/bb_tests/repositories/cats-effect/tests/jvm/src/main/scala/catseffect/examplesplatform.scala:73	-	-	-	-
+DUMP	extends	unresolved	IOApp.Simple	/home/ishaq2321/bb_tests/repositories/cats-effect/tests/jvm/src/main/scala/catseffect/examplesplatform.scala:86	-	-	-	-
+DUMP	extends	ambDeclOnly	BaseSuite	/home/ishaq2321/bb_tests/repositories/cats-effect/tests/jvm/src/test/scala/cats/effect/ParasiticECSuite.scala:26	-	-	-	-
+DUMP	extends	ambDeclOnly	BaseSuite	/home/ishaq2321/bb_tests/repositories/cats-effect/tests/jvm/src/test/scala/cats/effect/ResourceJVMSuite.scala:21	-	-	-	-
+DUMP	extends	ambDeclOnly	BaseSuite	/home/ishaq2321/bb_tests/repositories/cats-effect/tests/jvm/src/test/scala/cats/effect/SelectorSuite.scala:27	-	-	-	-
+DUMP	extends	ambDeclOnly	BaseSuite	/home/ishaq2321/bb_tests/repositories/cats-effect/tests/jvm/src/test/scala/cats/effect/kernel/AsyncPlatformSuite.scala:28	-	-	-	-
+DUMP	extends	ambDeclOnly	BaseSuite	/home/ishaq2321/bb_tests/repositories/cats-effect/tests/jvm/src/test/scala/cats/effect/std/ConsoleJVMSuite.scala:37	-	-	-	-
+DUMP	extends	ambBoth	Console	/home/ishaq2321/bb_tests/repositories/cats-effect/tests/jvm/src/test/scala/cats/effect/std/ConsoleJVMSuite.scala:198	-	-	-	-
+DUMP	extends	ambDeclOnly	BaseSuite	/home/ishaq2321/bb_tests/repositories/cats-effect/tests/jvm/src/test/scala/cats/effect/std/MapRefJVMSuite.scala:26	-	-	-	-
+DUMP	extends	ambDeclOnly	BaseSuite	/home/ishaq2321/bb_tests/repositories/cats-effect/tests/jvm/src/test/scala/cats/effect/unsafe/BlockingStressSuite.scala:28	-	-	-	-
+DUMP	extends	ambDeclOnly	BaseSuite	/home/ishaq2321/bb_tests/repositories/cats-effect/tests/jvm/src/test/scala/cats/effect/unsafe/DrainBatchSuite.scala:22	-	-	-	-
+DUMP	extends	ambDeclOnly	BaseSuite	/home/ishaq2321/bb_tests/repositories/cats-effect/tests/jvm/src/test/scala/cats/effect/unsafe/FiberMonitorSuite.scala:25	-	-	-	-
+DUMP	extends	ambDeclOnly	BaseSuite	/home/ishaq2321/bb_tests/repositories/cats-effect/tests/jvm/src/test/scala/cats/effect/unsafe/HelperThreadParkSuite.scala:25	-	-	-	-
+DUMP	extends	ambDeclOnly	BaseSuite	/home/ishaq2321/bb_tests/repositories/cats-effect/tests/jvm/src/test/scala/cats/effect/unsafe/IOLocalsSuite.scala:20	-	-	-	-
+DUMP	extends	ambDeclOnly	BaseSuite	/home/ishaq2321/bb_tests/repositories/cats-effect/tests/jvm/src/test/scala/cats/effect/unsafe/SleepersSuite.scala:24	-	-	-	-
+DUMP	extends	ambDeclOnly	BaseSuite	/home/ishaq2321/bb_tests/repositories/cats-effect/tests/jvm/src/test/scala/cats/effect/unsafe/StripedHashtableSuite.scala:26	-	-	-	-
+DUMP	extends	unresolved	RuntimeException	/home/ishaq2321/bb_tests/repositories/cats-effect/tests/jvm/src/test/scala/cats/effect/unsafe/StripedHashtableSuite.scala:58	-	-	-	-
+DUMP	extends	ambDeclOnly	BaseSuite	/home/ishaq2321/bb_tests/repositories/cats-effect/tests/jvm/src/test/scala/cats/effect/unsafe/TimerHeapSuite.scala:21	-	-	-	-
+DUMP	extends	ambDeclOnly	BaseSuite	/home/ishaq2321/bb_tests/repositories/cats-effect/tests/jvm/src/test/scala/cats/effect/unsafe/WorkerThreadNameSuite.scala:24	-	-	-	-
+DUMP	extends	ambBoth	IOApp	/home/ishaq2321/bb_tests/repositories/cats-effect/tests/native/src/main/scala/catseffect/examplesplatform.scala:70	-	-	-	-
+DUMP	extends	ambDeclOnly	BaseSuite	/home/ishaq2321/bb_tests/repositories/cats-effect/tests/native/src/test/scala/cats/effect/FileDescriptorPollerSuite.scala:32	-	-	-	-
+DUMP	extends	ambDeclOnly	BaseSuite	/home/ishaq2321/bb_tests/repositories/cats-effect/tests/native/src/test/scala/cats/effect/unsafe/SchedulerSuite.scala:22	-	-	-	-
+DUMP	extends	unresolved	IOApp.Simple	/home/ishaq2321/bb_tests/repositories/cats-effect/tests/shared/src/main/scala/catseffect/examples.scala:31	-	-	-	-
+DUMP	extends	ambBoth	IOApp	/home/ishaq2321/bb_tests/repositories/cats-effect/tests/shared/src/main/scala/catseffect/examples.scala:36	-	-	-	-
+DUMP	extends	ambBoth	IOApp	/home/ishaq2321/bb_tests/repositories/cats-effect/tests/shared/src/main/scala/catseffect/examples.scala:41	-	-	-	-
+DUMP	extends	ambBoth	IOApp	/home/ishaq2321/bb_tests/repositories/cats-effect/tests/shared/src/main/scala/catseffect/examples.scala:46	-	-	-	-
+DUMP	extends	ambBoth	IOApp	/home/ishaq2321/bb_tests/repositories/cats-effect/tests/shared/src/main/scala/catseffect/examples.scala:94	-	-	-	-
+DUMP	extends	ambBoth	IOApp	/home/ishaq2321/bb_tests/repositories/cats-effect/tests/shared/src/main/scala/catseffect/examples.scala:103	-	-	-	-
+DUMP	extends	ambBoth	IOApp	/home/ishaq2321/bb_tests/repositories/cats-effect/tests/shared/src/main/scala/catseffect/examples.scala:112	-	-	-	-
+DUMP	extends	ambBoth	IOApp	/home/ishaq2321/bb_tests/repositories/cats-effect/tests/shared/src/main/scala/catseffect/examples.scala:122	-	-	-	-
+DUMP	extends	ambBoth	IOApp	/home/ishaq2321/bb_tests/repositories/cats-effect/tests/shared/src/main/scala/catseffect/examples.scala:132	-	-	-	-
+DUMP	extends	ambBoth	IOApp	/home/ishaq2321/bb_tests/repositories/cats-effect/tests/shared/src/main/scala/catseffect/examples.scala:137	-	-	-	-
+DUMP	extends	ambBoth	IOApp	/home/ishaq2321/bb_tests/repositories/cats-effect/tests/shared/src/main/scala/catseffect/examples.scala:153	-	-	-	-
+DUMP	extends	unresolved	IOApp.Simple	/home/ishaq2321/bb_tests/repositories/cats-effect/tests/shared/src/main/scala/catseffect/examples.scala:170	-	-	-	-
+DUMP	extends	unresolved	IOApp.Simple	/home/ishaq2321/bb_tests/repositories/cats-effect/tests/shared/src/main/scala/catseffect/examples.scala:194	-	-	-	-
+DUMP	extends	unresolved	IOApp.Simple	/home/ishaq2321/bb_tests/repositories/cats-effect/tests/shared/src/main/scala/catseffect/examples.scala:199	-	-	-	-
+DUMP	extends	unresolved	IOApp.Simple	/home/ishaq2321/bb_tests/repositories/cats-effect/tests/shared/src/main/scala/catseffect/examples.scala:203	-	-	-	-
+DUMP	extends	unresolved	IOApp.Simple	/home/ishaq2321/bb_tests/repositories/cats-effect/tests/shared/src/main/scala/catseffect/examples.scala:225	-	-	-	-
+DUMP	extends	ambDeclOnly	BaseSuite	/home/ishaq2321/bb_tests/repositories/cats-effect/tests/shared/src/test/scala-2.13+/cats/effect/IOImplicitSuite.scala:19	-	-	-	-
+DUMP	extends	ambDeclOnly	BaseSuite	/home/ishaq2321/bb_tests/repositories/cats-effect/tests/shared/src/test/scala-2.13+/not/cats/effect/IOCompilationSuite.scala:21	-	-	-	-
+DUMP	extends	ambDeclOnly	BaseSuite	/home/ishaq2321/bb_tests/repositories/cats-effect/tests/shared/src/test/scala-2.13+/not/cats/effect/IOParImplicitSuite.scala:23	-	-	-	-
+DUMP	extends	unresolved	FunSuite	/home/ishaq2321/bb_tests/repositories/cats-effect/tests/shared/src/test/scala/cats/effect/BaseSuite.scala:25	-	-	-	-
+DUMP	extends	ambDeclOnly	BaseSuite	/home/ishaq2321/bb_tests/repositories/cats-effect/tests/shared/src/test/scala/cats/effect/CallbackStackSuite.scala:19	-	-	-	-
+DUMP	extends	ambDeclOnly	BaseSuite	/home/ishaq2321/bb_tests/repositories/cats-effect/tests/shared/src/test/scala/cats/effect/ContSuite.scala:35	-	-	-	-
+DUMP	extends	ambDeclOnly	BaseSuite	/home/ishaq2321/bb_tests/repositories/cats-effect/tests/shared/src/test/scala/cats/effect/EitherTIOSuite.scala:32	-	-	-	-
+DUMP	extends	ambDeclOnly	BaseSuite	/home/ishaq2321/bb_tests/repositories/cats-effect/tests/shared/src/test/scala/cats/effect/ExitCodeSuite.scala:19	-	-	-	-
+DUMP	extends	ambDeclOnly	BaseSuite	/home/ishaq2321/bb_tests/repositories/cats-effect/tests/shared/src/test/scala/cats/effect/IOFiberSuite.scala:23	-	-	-	-
+DUMP	extends	ambDeclOnly	BaseSuite	/home/ishaq2321/bb_tests/repositories/cats-effect/tests/shared/src/test/scala/cats/effect/IOLocalSuite.scala:22	-	-	-	-
+DUMP	extends	ambDeclOnly	BaseSuite	/home/ishaq2321/bb_tests/repositories/cats-effect/tests/shared/src/test/scala/cats/effect/IOMtlLocalSuite.scala:29	-	-	-	-
+DUMP	extends	ambDeclOnly	BaseSuite	/home/ishaq2321/bb_tests/repositories/cats-effect/tests/shared/src/test/scala/cats/effect/IOParSuite.scala:27	-	-	-	-
+DUMP	extends	ambDeclOnly	BaseSuite	/home/ishaq2321/bb_tests/repositories/cats-effect/tests/shared/src/test/scala/cats/effect/IOPropSuite.scala:31	-	-	-	-
+DUMP	extends	unresolved	RuntimeException	/home/ishaq2321/bb_tests/repositories/cats-effect/tests/shared/src/test/scala/cats/effect/IOSuite.scala:75	-	-	-	-
+DUMP	extends	unresolved	RuntimeException	/home/ishaq2321/bb_tests/repositories/cats-effect/tests/shared/src/test/scala/cats/effect/IOSuite.scala:81	-	-	-	-
+DUMP	extends	unresolved	RuntimeException	/home/ishaq2321/bb_tests/repositories/cats-effect/tests/shared/src/test/scala/cats/effect/IOSuite.scala:88	-	-	-	-
+DUMP	extends	unresolved	RuntimeException	/home/ishaq2321/bb_tests/repositories/cats-effect/tests/shared/src/test/scala/cats/effect/IOSuite.scala:93	-	-	-	-
+DUMP	extends	unresolved	RuntimeException	/home/ishaq2321/bb_tests/repositories/cats-effect/tests/shared/src/test/scala/cats/effect/IOSuite.scala:98	-	-	-	-
+DUMP	extends	unresolved	RuntimeException	/home/ishaq2321/bb_tests/repositories/cats-effect/tests/shared/src/test/scala/cats/effect/IOSuite.scala:103	-	-	-	-
+DUMP	extends	unresolved	RuntimeException	/home/ishaq2321/bb_tests/repositories/cats-effect/tests/shared/src/test/scala/cats/effect/IOSuite.scala:108	-	-	-	-
+DUMP	extends	unresolved	RuntimeException	/home/ishaq2321/bb_tests/repositories/cats-effect/tests/shared/src/test/scala/cats/effect/IOSuite.scala:117	-	-	-	-
+DUMP	extends	unresolved	RuntimeException	/home/ishaq2321/bb_tests/repositories/cats-effect/tests/shared/src/test/scala/cats/effect/IOSuite.scala:118	-	-	-	-
+DUMP	extends	unresolved	RuntimeException	/home/ishaq2321/bb_tests/repositories/cats-effect/tests/shared/src/test/scala/cats/effect/IOSuite.scala:126	-	-	-	-
+DUMP	extends	unresolved	RuntimeException	/home/ishaq2321/bb_tests/repositories/cats-effect/tests/shared/src/test/scala/cats/effect/IOSuite.scala:127	-	-	-	-
+DUMP	extends	unresolved	RuntimeException	/home/ishaq2321/bb_tests/repositories/cats-effect/tests/shared/src/test/scala/cats/effect/IOSuite.scala:178	-	-	-	-
+DUMP	extends	unresolved	RuntimeException	/home/ishaq2321/bb_tests/repositories/cats-effect/tests/shared/src/test/scala/cats/effect/IOSuite.scala:188	-	-	-	-
+DUMP	extends	unresolved	RuntimeException	/home/ishaq2321/bb_tests/repositories/cats-effect/tests/shared/src/test/scala/cats/effect/IOSuite.scala:189	-	-	-	-
+DUMP	extends	unresolved	RuntimeException	/home/ishaq2321/bb_tests/repositories/cats-effect/tests/shared/src/test/scala/cats/effect/IOSuite.scala:197	-	-	-	-
+DUMP	extends	unresolved	RuntimeException	/home/ishaq2321/bb_tests/repositories/cats-effect/tests/shared/src/test/scala/cats/effect/IOSuite.scala:204	-	-	-	-
+DUMP	extends	unresolved	RuntimeException	/home/ishaq2321/bb_tests/repositories/cats-effect/tests/shared/src/test/scala/cats/effect/IOSuite.scala:211	-	-	-	-
+DUMP	extends	unresolved	RuntimeException	/home/ishaq2321/bb_tests/repositories/cats-effect/tests/shared/src/test/scala/cats/effect/IOSuite.scala:216	-	-	-	-
+DUMP	extends	unresolved	RuntimeException	/home/ishaq2321/bb_tests/repositories/cats-effect/tests/shared/src/test/scala/cats/effect/IOSuite.scala:224	-	-	-	-
+DUMP	extends	unresolved	RuntimeException	/home/ishaq2321/bb_tests/repositories/cats-effect/tests/shared/src/test/scala/cats/effect/IOSuite.scala:225	-	-	-	-
+DUMP	extends	unresolved	RuntimeException	/home/ishaq2321/bb_tests/repositories/cats-effect/tests/shared/src/test/scala/cats/effect/IOSuite.scala:234	-	-	-	-
+DUMP	extends	unresolved	RuntimeException	/home/ishaq2321/bb_tests/repositories/cats-effect/tests/shared/src/test/scala/cats/effect/IOSuite.scala:235	-	-	-	-
+DUMP	extends	unresolved	RuntimeException	/home/ishaq2321/bb_tests/repositories/cats-effect/tests/shared/src/test/scala/cats/effect/IOSuite.scala:247	-	-	-	-
+DUMP	extends	unresolved	RuntimeException	/home/ishaq2321/bb_tests/repositories/cats-effect/tests/shared/src/test/scala/cats/effect/IOSuite.scala:248	-	-	-	-
+DUMP	extends	unresolved	RuntimeException	/home/ishaq2321/bb_tests/repositories/cats-effect/tests/shared/src/test/scala/cats/effect/IOSuite.scala:258	-	-	-	-
+DUMP	extends	unresolved	RuntimeException	/home/ishaq2321/bb_tests/repositories/cats-effect/tests/shared/src/test/scala/cats/effect/IOSuite.scala:265	-	-	-	-
+DUMP	extends	unresolved	RuntimeException	/home/ishaq2321/bb_tests/repositories/cats-effect/tests/shared/src/test/scala/cats/effect/IOSuite.scala:270	-	-	-	-
+DUMP	extends	unresolved	RuntimeException	/home/ishaq2321/bb_tests/repositories/cats-effect/tests/shared/src/test/scala/cats/effect/IOSuite.scala:278	-	-	-	-
+DUMP	extends	unresolved	RuntimeException	/home/ishaq2321/bb_tests/repositories/cats-effect/tests/shared/src/test/scala/cats/effect/IOSuite.scala:279	-	-	-	-
+DUMP	extends	unresolved	RuntimeException	/home/ishaq2321/bb_tests/repositories/cats-effect/tests/shared/src/test/scala/cats/effect/IOSuite.scala:289	-	-	-	-
+DUMP	extends	unresolved	RuntimeException	/home/ishaq2321/bb_tests/repositories/cats-effect/tests/shared/src/test/scala/cats/effect/IOSuite.scala:290	-	-	-	-
+DUMP	extends	unresolved	RuntimeException	/home/ishaq2321/bb_tests/repositories/cats-effect/tests/shared/src/test/scala/cats/effect/IOSuite.scala:300	-	-	-	-
+DUMP	extends	unresolved	RuntimeException	/home/ishaq2321/bb_tests/repositories/cats-effect/tests/shared/src/test/scala/cats/effect/IOSuite.scala:320	-	-	-	-
+DUMP	extends	unresolved	RuntimeException	/home/ishaq2321/bb_tests/repositories/cats-effect/tests/shared/src/test/scala/cats/effect/IOSuite.scala:344	-	-	-	-
+DUMP	extends	unresolved	RuntimeException	/home/ishaq2321/bb_tests/repositories/cats-effect/tests/shared/src/test/scala/cats/effect/IOSuite.scala:431	-	-	-	-
+DUMP	extends	unresolved	RuntimeException	/home/ishaq2321/bb_tests/repositories/cats-effect/tests/shared/src/test/scala/cats/effect/IOSuite.scala:467	-	-	-	-
+DUMP	extends	unresolved	RuntimeException	/home/ishaq2321/bb_tests/repositories/cats-effect/tests/shared/src/test/scala/cats/effect/IOSuite.scala:534	-	-	-	-
+DUMP	extends	unresolved	RuntimeException	/home/ishaq2321/bb_tests/repositories/cats-effect/tests/shared/src/test/scala/cats/effect/IOSuite.scala:545	-	-	-	-
+DUMP	extends	unresolved	RuntimeException	/home/ishaq2321/bb_tests/repositories/cats-effect/tests/shared/src/test/scala/cats/effect/IOSuite.scala:555	-	-	-	-
+DUMP	extends	unresolved	RuntimeException	/home/ishaq2321/bb_tests/repositories/cats-effect/tests/shared/src/test/scala/cats/effect/IOSuite.scala:577	-	-	-	-
+DUMP	extends	unresolved	RuntimeException	/home/ishaq2321/bb_tests/repositories/cats-effect/tests/shared/src/test/scala/cats/effect/IOSuite.scala:599	-	-	-	-
+DUMP	extends	unresolved	RuntimeException	/home/ishaq2321/bb_tests/repositories/cats-effect/tests/shared/src/test/scala/cats/effect/IOSuite.scala:623	-	-	-	-
+DUMP	extends	unresolved	RuntimeException	/home/ishaq2321/bb_tests/repositories/cats-effect/tests/shared/src/test/scala/cats/effect/IOSuite.scala:691	-	-	-	-
+DUMP	extends	unresolved	RuntimeException	/home/ishaq2321/bb_tests/repositories/cats-effect/tests/shared/src/test/scala/cats/effect/IOSuite.scala:699	-	-	-	-
+DUMP	extends	unresolved	RuntimeException	/home/ishaq2321/bb_tests/repositories/cats-effect/tests/shared/src/test/scala/cats/effect/IOSuite.scala:721	-	-	-	-
+DUMP	extends	externalVerified	Throwable	/home/ishaq2321/bb_tests/repositories/cats-effect/tests/shared/src/test/scala/cats/effect/IOSuite.scala:864	namespace	-	-	-
+DUMP	extends	externalVerified	Throwable	/home/ishaq2321/bb_tests/repositories/cats-effect/tests/shared/src/test/scala/cats/effect/IOSuite.scala:869	namespace	-	-	-
+DUMP	extends	externalVerified	Throwable	/home/ishaq2321/bb_tests/repositories/cats-effect/tests/shared/src/test/scala/cats/effect/IOSuite.scala:965	namespace	-	-	-
+DUMP	extends	externalVerified	Throwable	/home/ishaq2321/bb_tests/repositories/cats-effect/tests/shared/src/test/scala/cats/effect/IOSuite.scala:972	namespace	-	-	-
+DUMP	extends	externalVerified	Throwable	/home/ishaq2321/bb_tests/repositories/cats-effect/tests/shared/src/test/scala/cats/effect/IOSuite.scala:979	namespace	-	-	-
+DUMP	extends	externalVerified	Throwable	/home/ishaq2321/bb_tests/repositories/cats-effect/tests/shared/src/test/scala/cats/effect/IOSuite.scala:984	namespace	-	-	-
+DUMP	extends	externalVerified	Throwable	/home/ishaq2321/bb_tests/repositories/cats-effect/tests/shared/src/test/scala/cats/effect/IOSuite.scala:1011	namespace	-	-	-
+DUMP	extends	externalVerified	Throwable	/home/ishaq2321/bb_tests/repositories/cats-effect/tests/shared/src/test/scala/cats/effect/IOSuite.scala:1017	namespace	-	-	-
+DUMP	extends	unresolved	RuntimeException	/home/ishaq2321/bb_tests/repositories/cats-effect/tests/shared/src/test/scala/cats/effect/IOSuite.scala:1524	-	-	-	-
+DUMP	extends	unresolved	RuntimeException	/home/ishaq2321/bb_tests/repositories/cats-effect/tests/shared/src/test/scala/cats/effect/IOSuite.scala:1593	-	-	-	-
+DUMP	extends	unresolved	RuntimeException	/home/ishaq2321/bb_tests/repositories/cats-effect/tests/shared/src/test/scala/cats/effect/IOSuite.scala:1717	-	-	-	-
+DUMP	extends	unresolved	RuntimeException	/home/ishaq2321/bb_tests/repositories/cats-effect/tests/shared/src/test/scala/cats/effect/IOSuite.scala:1792	-	-	-	-
+DUMP	extends	unresolved	RuntimeException	/home/ishaq2321/bb_tests/repositories/cats-effect/tests/shared/src/test/scala/cats/effect/IOSuite.scala:2042	-	-	-	-
+DUMP	extends	ambDeclOnly	BaseSuite	/home/ishaq2321/bb_tests/repositories/cats-effect/tests/shared/src/test/scala/cats/effect/IorTIOSuite.scala:32	-	-	-	-
+DUMP	extends	ambDeclOnly	BaseSuite	/home/ishaq2321/bb_tests/repositories/cats-effect/tests/shared/src/test/scala/cats/effect/KleisliIOSuite.scala:34	-	-	-	-
+DUMP	extends	ambDeclOnly	BaseSuite	/home/ishaq2321/bb_tests/repositories/cats-effect/tests/shared/src/test/scala/cats/effect/LiftIOSuite.scala:23	-	-	-	-
+DUMP	extends	ambDeclOnly	BaseSuite	/home/ishaq2321/bb_tests/repositories/cats-effect/tests/shared/src/test/scala/cats/effect/OptionTIOSuite.scala:32	-	-	-	-
+DUMP	extends	unresolved	Exception	/home/ishaq2321/bb_tests/repositories/cats-effect/tests/shared/src/test/scala/cats/effect/ResourceSuite.scala:190	-	-	-	-
+DUMP	extends	unresolved	Exception	/home/ishaq2321/bb_tests/repositories/cats-effect/tests/shared/src/test/scala/cats/effect/ResourceSuite.scala:204	-	-	-	-
+DUMP	extends	unresolved	Exception	/home/ishaq2321/bb_tests/repositories/cats-effect/tests/shared/src/test/scala/cats/effect/ResourceSuite.scala:278	-	-	-	-
+DUMP	extends	unresolved	RuntimeException	/home/ishaq2321/bb_tests/repositories/cats-effect/tests/shared/src/test/scala/cats/effect/ResourceSuite.scala:1241	-	-	-	-
+DUMP	extends	ambDeclOnly	TestInstances	/home/ishaq2321/bb_tests/repositories/cats-effect/tests/shared/src/test/scala/cats/effect/Runners.scala:33	-	-	-	-
+DUMP	extends	unresolved	Exception	/home/ishaq2321/bb_tests/repositories/cats-effect/tests/shared/src/test/scala/cats/effect/Runners.scala:167	-	-	-	-
+DUMP	extends	ambDeclOnly	BaseSuite	/home/ishaq2321/bb_tests/repositories/cats-effect/tests/shared/src/test/scala/cats/effect/StateTIOSuite.scala:31	-	-	-	-
+DUMP	extends	ambDeclOnly	BaseSuite	/home/ishaq2321/bb_tests/repositories/cats-effect/tests/shared/src/test/scala/cats/effect/SyncIOSuite.scala:30	-	-	-	-
+DUMP	extends	unresolved	RuntimeException	/home/ishaq2321/bb_tests/repositories/cats-effect/tests/shared/src/test/scala/cats/effect/SyncIOSuite.scala:49	-	-	-	-
+DUMP	extends	unresolved	RuntimeException	/home/ishaq2321/bb_tests/repositories/cats-effect/tests/shared/src/test/scala/cats/effect/SyncIOSuite.scala:64	-	-	-	-
+DUMP	extends	unresolved	RuntimeException	/home/ishaq2321/bb_tests/repositories/cats-effect/tests/shared/src/test/scala/cats/effect/SyncIOSuite.scala:71	-	-	-	-
+DUMP	extends	unresolved	RuntimeException	/home/ishaq2321/bb_tests/repositories/cats-effect/tests/shared/src/test/scala/cats/effect/SyncIOSuite.scala:106	-	-	-	-
+DUMP	extends	unresolved	RuntimeException	/home/ishaq2321/bb_tests/repositories/cats-effect/tests/shared/src/test/scala/cats/effect/SyncIOSuite.scala:115	-	-	-	-
+DUMP	extends	unresolved	RuntimeException	/home/ishaq2321/bb_tests/repositories/cats-effect/tests/shared/src/test/scala/cats/effect/SyncIOSuite.scala:116	-	-	-	-
+DUMP	extends	unresolved	RuntimeException	/home/ishaq2321/bb_tests/repositories/cats-effect/tests/shared/src/test/scala/cats/effect/SyncIOSuite.scala:126	-	-	-	-
+DUMP	extends	unresolved	RuntimeException	/home/ishaq2321/bb_tests/repositories/cats-effect/tests/shared/src/test/scala/cats/effect/SyncIOSuite.scala:133	-	-	-	-
+DUMP	extends	unresolved	RuntimeException	/home/ishaq2321/bb_tests/repositories/cats-effect/tests/shared/src/test/scala/cats/effect/SyncIOSuite.scala:146	-	-	-	-
+DUMP	extends	unresolved	RuntimeException	/home/ishaq2321/bb_tests/repositories/cats-effect/tests/shared/src/test/scala/cats/effect/SyncIOSuite.scala:147	-	-	-	-
+DUMP	extends	unresolved	RuntimeException	/home/ishaq2321/bb_tests/repositories/cats-effect/tests/shared/src/test/scala/cats/effect/SyncIOSuite.scala:157	-	-	-	-
+DUMP	extends	unresolved	RuntimeException	/home/ishaq2321/bb_tests/repositories/cats-effect/tests/shared/src/test/scala/cats/effect/SyncIOSuite.scala:184	-	-	-	-
+DUMP	extends	unresolved	RuntimeException	/home/ishaq2321/bb_tests/repositories/cats-effect/tests/shared/src/test/scala/cats/effect/SyncIOSuite.scala:191	-	-	-	-
+DUMP	extends	unresolved	RuntimeException	/home/ishaq2321/bb_tests/repositories/cats-effect/tests/shared/src/test/scala/cats/effect/SyncIOSuite.scala:198	-	-	-	-
+DUMP	extends	unresolved	RuntimeException	/home/ishaq2321/bb_tests/repositories/cats-effect/tests/shared/src/test/scala/cats/effect/SyncIOSuite.scala:199	-	-	-	-
+DUMP	extends	ambDeclOnly	BaseSuite	/home/ishaq2321/bb_tests/repositories/cats-effect/tests/shared/src/test/scala/cats/effect/ThunkSuite.scala:19	-	-	-	-
+DUMP	extends	ambDeclOnly	BaseSuite	/home/ishaq2321/bb_tests/repositories/cats-effect/tests/shared/src/test/scala/cats/effect/WriterTIOSuite.scala:32	-	-	-	-
+DUMP	extends	ambDeclOnly	BaseSuite	/home/ishaq2321/bb_tests/repositories/cats-effect/tests/shared/src/test/scala/cats/effect/kernel/AsyncSuite.scala:37	-	-	-	-
+DUMP	extends	ambDeclOnly	BaseSuite	/home/ishaq2321/bb_tests/repositories/cats-effect/tests/shared/src/test/scala/cats/effect/kernel/DeferredSuite.scala:25	-	-	-	-
+DUMP	extends	ambDeclOnly	BaseSuite	/home/ishaq2321/bb_tests/repositories/cats-effect/tests/shared/src/test/scala/cats/effect/kernel/DerivationRefinementSuite.scala:24	-	-	-	-
+DUMP	extends	ambDeclOnly	BaseSuite	/home/ishaq2321/bb_tests/repositories/cats-effect/tests/shared/src/test/scala/cats/effect/kernel/LensRefSuite.scala:26	-	-	-	-
+DUMP	extends	ambDeclOnly	BaseSuite	/home/ishaq2321/bb_tests/repositories/cats-effect/tests/shared/src/test/scala/cats/effect/kernel/MiniSemaphoreSuite.scala:23	-	-	-	-
+DUMP	extends	ambDeclOnly	BaseSuite	/home/ishaq2321/bb_tests/repositories/cats-effect/tests/shared/src/test/scala/cats/effect/kernel/ParallelFSuite.scala:32	-	-	-	-
+DUMP	extends	ambDeclOnly	BaseSuite	/home/ishaq2321/bb_tests/repositories/cats-effect/tests/shared/src/test/scala/cats/effect/kernel/RefSuite.scala:25	-	-	-	-
+DUMP	extends	ambDeclOnly	BaseSuite	/home/ishaq2321/bb_tests/repositories/cats-effect/tests/shared/src/test/scala/cats/effect/std/AtomicCellSuite.scala:23	-	-	-	-
+DUMP	extends	ambDeclOnly	BaseSuite	/home/ishaq2321/bb_tests/repositories/cats-effect/tests/shared/src/test/scala/cats/effect/std/AtomicMapSuite.scala:25	-	-	-	-
+DUMP	extends	ambDeclOnly	BaseSuite	/home/ishaq2321/bb_tests/repositories/cats-effect/tests/shared/src/test/scala/cats/effect/std/BackpressureSuite.scala:24	-	-	-	-
+DUMP	extends	ambDeclOnly	BaseSuite	/home/ishaq2321/bb_tests/repositories/cats-effect/tests/shared/src/test/scala/cats/effect/std/ConsoleSuite.scala:20	-	-	-	-
+DUMP	extends	ambDeclOnly	BaseSuite	/home/ishaq2321/bb_tests/repositories/cats-effect/tests/shared/src/test/scala/cats/effect/std/CountDownLatchSuite.scala:33	-	-	-	-
+DUMP	extends	ambDeclOnly	BaseSuite	/home/ishaq2321/bb_tests/repositories/cats-effect/tests/shared/src/test/scala/cats/effect/std/CyclicBarrierSuite.scala:25	-	-	-	-
+DUMP	extends	ambDeclOnly	BaseSuite	/home/ishaq2321/bb_tests/repositories/cats-effect/tests/shared/src/test/scala/cats/effect/std/DequeueSuite.scala:27	-	-	-	-
+DUMP	extends	ambDeclOnly	BaseSuite	/home/ishaq2321/bb_tests/repositories/cats-effect/tests/shared/src/test/scala/cats/effect/std/DequeueSuite.scala:159	-	-	-	-
+DUMP	extends	ambDeclOnly	BaseSuite	/home/ishaq2321/bb_tests/repositories/cats-effect/tests/shared/src/test/scala/cats/effect/std/DispatcherSuite.scala:29	-	-	-	-
+DUMP	extends	unresolved	RuntimeException	/home/ishaq2321/bb_tests/repositories/cats-effect/tests/shared/src/test/scala/cats/effect/std/DispatcherSuite.scala:651	-	-	-	-
+DUMP	extends	ambDeclOnly	BaseSuite	/home/ishaq2321/bb_tests/repositories/cats-effect/tests/shared/src/test/scala/cats/effect/std/EnvSuite.scala:20	-	-	-	-
+DUMP	extends	ambDeclOnly	BaseSuite	/home/ishaq2321/bb_tests/repositories/cats-effect/tests/shared/src/test/scala/cats/effect/std/HotswapSuite.scala:29	-	-	-	-
+DUMP	extends	ambDeclOnly	BaseSuite	/home/ishaq2321/bb_tests/repositories/cats-effect/tests/shared/src/test/scala/cats/effect/std/KeyedMutexSuite.scala:26	-	-	-	-
+DUMP	extends	ambDeclOnly	BaseSuite	/home/ishaq2321/bb_tests/repositories/cats-effect/tests/shared/src/test/scala/cats/effect/std/MapRefSuite.scala:26	-	-	-	-
+DUMP	extends	ambDeclOnly	BaseSuite	/home/ishaq2321/bb_tests/repositories/cats-effect/tests/shared/src/test/scala/cats/effect/std/MutexSuite.scala:26	-	-	-	-
+DUMP	extends	ambDeclOnly	BaseSuite	/home/ishaq2321/bb_tests/repositories/cats-effect/tests/shared/src/test/scala/cats/effect/std/NonEmptyHotswapSuite.scala:29	-	-	-	-
+DUMP	extends	ambDeclOnly	BaseSuite	/home/ishaq2321/bb_tests/repositories/cats-effect/tests/shared/src/test/scala/cats/effect/std/PQueueSuite.scala:33	-	-	-	-
+DUMP	extends	ambDeclOnly	BaseSuite	/home/ishaq2321/bb_tests/repositories/cats-effect/tests/shared/src/test/scala/cats/effect/std/PQueueSuite.scala:111	-	-	-	-
+DUMP	extends	ambDeclOnly	BaseSuite	/home/ishaq2321/bb_tests/repositories/cats-effect/tests/shared/src/test/scala/cats/effect/std/QueueSuite.scala:31	-	-	-	-
+DUMP	extends	ambDeclOnly	BaseSuite	/home/ishaq2321/bb_tests/repositories/cats-effect/tests/shared/src/test/scala/cats/effect/std/QueueSuite.scala:367	-	-	-	-
+DUMP	extends	ambDeclOnly	BaseSuite	/home/ishaq2321/bb_tests/repositories/cats-effect/tests/shared/src/test/scala/cats/effect/std/QueueSuite.scala:395	-	-	-	-
+DUMP	extends	ambDeclOnly	BaseSuite	/home/ishaq2321/bb_tests/repositories/cats-effect/tests/shared/src/test/scala/cats/effect/std/QueueSuite.scala:416	-	-	-	-
+DUMP	extends	ambDeclOnly	BaseSuite	/home/ishaq2321/bb_tests/repositories/cats-effect/tests/shared/src/test/scala/cats/effect/std/RandomSuite.scala:22	-	-	-	-
+DUMP	extends	ambDeclOnly	BaseSuite	/home/ishaq2321/bb_tests/repositories/cats-effect/tests/shared/src/test/scala/cats/effect/std/SecureRandomSuite.scala:20	-	-	-	-
+DUMP	extends	ambDeclOnly	BaseSuite	/home/ishaq2321/bb_tests/repositories/cats-effect/tests/shared/src/test/scala/cats/effect/std/SemaphoreSuite.scala:26	-	-	-	-
+DUMP	extends	ambDeclOnly	BaseSuite	/home/ishaq2321/bb_tests/repositories/cats-effect/tests/shared/src/test/scala/cats/effect/std/SupervisorSuite.scala:24	-	-	-	-
+DUMP	extends	unresolved	RuntimeException	/home/ishaq2321/bb_tests/repositories/cats-effect/tests/shared/src/test/scala/cats/effect/std/SupervisorSuite.scala:138	-	-	-	-
+DUMP	extends	unresolved	RuntimeException	/home/ishaq2321/bb_tests/repositories/cats-effect/tests/shared/src/test/scala/cats/effect/std/SupervisorSuite.scala:170	-	-	-	-
+DUMP	extends	unresolved	RuntimeException	/home/ishaq2321/bb_tests/repositories/cats-effect/tests/shared/src/test/scala/cats/effect/std/SupervisorSuite.scala:216	-	-	-	-
+DUMP	extends	ambDeclOnly	BaseSuite	/home/ishaq2321/bb_tests/repositories/cats-effect/tests/shared/src/test/scala/cats/effect/std/SystemPropertiesSuite.scala:20	-	-	-	-
+DUMP	extends	ambDeclOnly	BaseSuite	/home/ishaq2321/bb_tests/repositories/cats-effect/tests/shared/src/test/scala/cats/effect/std/UUIDGenSuite.scala:20	-	-	-	-
+DUMP	extends	ambDeclOnly	BaseSuite	/home/ishaq2321/bb_tests/repositories/cats-effect/tests/shared/src/test/scala/cats/effect/std/UnsafeBoundedSuite.scala:24	-	-	-	-
+DUMP	extends	ambDeclOnly	BaseSuite	/home/ishaq2321/bb_tests/repositories/cats-effect/tests/shared/src/test/scala/cats/effect/std/UnsafeUnboundedSuite.scala:22	-	-	-	-
+DUMP	extends	unresolved	ScalaCheckSuite	/home/ishaq2321/bb_tests/repositories/cats-effect/tests/shared/src/test/scala/cats/effect/std/internal/BankersQueueSuite.scala:30	-	-	-	-
+DUMP	extends	unresolved	ScalaCheckSuite	/home/ishaq2321/bb_tests/repositories/cats-effect/tests/shared/src/test/scala/cats/effect/std/internal/BinomialHeapSuite.scala:31	-	-	-	-
+DUMP	extends	ambDeclOnly	BaseSuite	/home/ishaq2321/bb_tests/repositories/cats-effect/tests/shared/src/test/scala/cats/effect/testkit/TestConsoleSpec.scala:28	-	-	-	-
+DUMP	extends	ambDeclOnly	BaseSuite	/home/ishaq2321/bb_tests/repositories/cats-effect/tests/shared/src/test/scala/cats/effect/testkit/TestControlSuite.scala:26	-	-	-	-
+DUMP	extends	unresolved	RuntimeException	/home/ishaq2321/bb_tests/repositories/cats-effect/tests/shared/src/test/scala/cats/effect/testkit/TestControlSuite.scala:203	-	-	-	-
+DUMP	extends	ambDeclOnly	BaseSuite	/home/ishaq2321/bb_tests/repositories/cats-effect/tests/shared/src/test/scala/cats/effect/tracing/TraceSuite.scala:23	-	-	-	-
+DUMP	extends	ambDeclOnly	BaseSuite	/home/ishaq2321/bb_tests/repositories/cats-effect/tests/shared/src/test/scala/cats/effect/tracing/TracingSuite.scala:22	-	-	-	-
+DUMP	extends	ambDeclOnly	BaseSuite	/home/ishaq2321/bb_tests/repositories/cats-effect/tests/shared/src/test/scala/cats/effect/unsafe/IORuntimeBuilderSuite.scala:22	-	-	-	-
+DUMP	extends	ambDeclOnly	BaseSuite	/home/ishaq2321/bb_tests/repositories/cats-effect/tests/shared/src/test/scala/cats/effect/unsafe/IORuntimeConfigSuite.scala:20	-	-	-	-
+DUMP	extends	ambDeclOnly	BaseSuite	/home/ishaq2321/bb_tests/repositories/cats-effect/tests/shared/src/test/scala/cats/effect/unsafe/IORuntimeSuite.scala:21	-	-	-	-
+  qualified-name join: 0 row(s) resolved by the qualified-name join (the name model alone would not have resolved them) — slash branch: 0 of 0 row(s) asked · namespace branch: 0 of 37745 row(s) asked
+  case fold (project key space): 0 row(s) moved from unresolved to a declaration whose spelling differs only in case (this language is not opt-in: the fold is inert)
+  module-qualified resolution: 0 row(s) retargeted from '<Module>.<name>' to the leaf, because the claimed module's file is the ONE file in the repo declaring that name
+  module channel: 0 row(s) resolved through it — the claimed module's file declares the name once, so the qualified spelling names that declaration even where the bare name is NOT unique project-wide
+  module channel refusals: 0 row(s) where the module's file declares the name NOWHERE (a re-export, an unpublished record selector, or a class-instance name) and 0 where it declares it more than once
+  implements class-like resolution: 0 row(s) resolved by the class-like rule (the key's CLASS declarations under the bare, then the parenthesised, spelling; a member of the same name is not a rival for an `implements` row)
+incoming gate — scala
+corpus root: /home/ishaq2321/bb_tests/repositories (OVERRIDDEN by BB_CORPUS_ROOT — a DIFFERENT population from the default <corpus-root>/bb_tests/repositories; a rate measured here is not comparable with a rate measured there)
+population: 462 parsed of 462 sampled (corpus has 462 .scala,sc,sbt files across 1 repos; stride sample)
+population: admitted extensions = .scala, .sc, .sbt (SOURCE: the CALLER'S ARGUMENT (an explicit set — deliberate, and the table's set is printed beside it)) (the ROUTER'S ONE TABLE says: .scala, .sc, .sbt — SAME as this run) (3 spellings) — PLUS a bare BASENAME equal to any of them WHEN THE ROUTER'S OWN DETECTION GIVES IT TO THIS LANE (`Makefile` has no extension to match, and an extension-only rule measured 129 files where the production router admits 462 for THIS lane in THIS run — but the router's verdict is a LANGUAGE, not a spelling: `dart-sdk/sdk/bin/dart` is a bash script and is NOT this lane's file).
+project index: NOT USED — this is the per-file population, which is NOT the one production parses (re-run with --index to measure that one)
+excluded from that population: 0 tracked-but-absent/unreadable + 0 over the 1 MB cap  — above the cap the engine extracts structurally, not as an analyzer
+parse failures: 0   degraded (regex fallback): 0
+endpoint keys indexed: name + 0 qualifiedName alias(es). A lane that publishes a file-scoped qualified name and targets that path is measured, not missed.
+ambiguous is counted by DECLARATION here. The kind-count is shown beside it because the fleet's earlier number used it, and the two differ by two orders of magnitude.
+resolution scope: PER PROJECT (the repository a file belongs to) — production's scope. `parallel-indexer.resolveRelationships` fills `target_symbol_id` only from a project-scoped qualified-name exact match, or from a bare name whose count in THAT project is exactly 1 (`_res_name.cnt = 1`, `WHERE s.project_id = ?`). A name that collides with a declaration in ANOTHER project is not ambiguous to production and is not counted as ambiguous here.
+
+TABLE 1 — PER PROJECT, the scope production resolves in (this is the verdict's):
+type          edges    resolved  collRes  amb(decl)  amb(kind)  unresolved  extOK   ext?    extFAIL  bindOK   bind?   bindFAIL  causeOK  causeFAIL
+----------------------------------------------------------------------------------------------------------------------------------------------------
+calls         16383    6409      0         7176       3029       2796        2       0       0        0        0       0         0        0
+uses          1985     627       0         663        427        695         0       0       0        0        0       0         0        0
+contains      9766     9766      7929      0          0          0           0       0       0        0        0       0         0        0
+imports       2173     37        0         33         25         668         1433    2       0        0        0       0         0        0
+references    17772    7365      0         2428       2345       4956        3023    0       0        0        0       0         0        0
+exports       980      980       0         0          0          0           0       0       0        0        0       0         0        0
+extends       770      322       0         201        83         214         33      0       0        0        0       0         0        0
+implements    58       7         0         48         41         3           0       0       0        0        0       0         0        0
+overrides     1012     1012      0         0          0          0           0       0       0        0        0       0         0        0
+instantiates  3391     628       0         1215       1184       1530        18      0       0        0        0       0         0        0
+decorates     416      0         0         73         73         343         0       0       0        0        0       0         0        0
+renders       0        0         0         0          0          0           0       0       0        0        0       0         0        0
+mixes_in      227      55        0         81         29         91          0       0       0        0        0       0         0        0
+part_of       0        0         0         0          0          0           0       0       0        0        0       0         0        0
+---------------------------------------------------------------------------------------------
+TOTAL         54933    27208     7929      11918      7236       11296       4509    2       0        0        0       0         0        0
+collRes = of `resolved`: the target had MORE THAN ONE declaration, so production's tie-break chose the row — the indexer measures 37,318 of 49,729 such picks as WRONG · extOK = external claim the PROJECT CONFIRMS · ext? = claim no check can reach (no identifier owner, and no project fact for it) · extFAIL = claim the project REFUTES, counted against the lane
+bindOK = a target SPELLED as a binding (`<callable>\u0000<binding>`), which no declaration can answer · bind? = a separator with nothing after it · bindFAIL = marked as a binding but spelled so it CAN name a declaration, counted against the lane
+causeOK = bucket 3: the target names nothing here and the edge DECLARED why (a base beyond the run's reach), so it is stated rather than claimed — NEVER folded into resolved · causeFAIL = a declared cause whose own reason does not check out, counted against the lane
+amb(kind) is a SUBSET of amb(decl), printed beside it for comparison: resolved + amb(decl) + unresolved + bindOK + bind? + bindFAIL + extOK + ext? + extFAIL + causeOK + causeFAIL = the edge count, exactly.
+separator tripwire: 0 published key(s) contain `\u0000` of 54933 edges measured (0 required: a declaration name carrying it would make a binding claim unfalsifiable)
+    of those 4509 verified: 4509 by owner lookup in the key space, 0 against the project's own pubspec files + file list
+EDGES A MARKER SET EXPLAINS — NOT-RESOLVED, PLUS BINDINGS (diagnostic, PER PROJECT scope, up to 5 marker sets per type ordered by amb+unresolved, then any binding-bearing set):
+type          metadata KEYS on the edge                           resolved  amb      unres    extClaim  binding  cause
+--------------------------------------------------------------------------------------------------------------------------
+calls         (no marker)                                         6409      7176     2796     0         0        0
+uses          relationshipType                                    627       663      695      0         0        0
+imports       isImport+isScalaImport+packageName                  37        33       668      1224      0        0
+references    declaredOn+relationshipType                         7304      2384     3493     0         0        0
+references    isImportDep                                         41        35       1389     0         0        0
+references    isThrow+relationshipType+scalaSpecific              20        9        74       0         0        0
+extends       (no marker)                                         322       201      214      0         0        0
+implements    isSelfType+relationshipType                         7         48       3        0         0        0
+instantiates  isInstantiation                                     628       1215     1530     0         0        0
+decorates     isDecorator+scalaSpecific                           0         73       343      0         0        0
+mixes_in      isTrait                                             55        81       91       0         0        0
+--------------------------------------------------------------------------------------------------------------------------
+extClaim = a claim on this marker set the project VERIFIED or that no check can reach · binding = edges on this marker set SPELLED as a binding · cause = edges on this marker set whose analyzer DECLARED why it could not reach the base (bucket 3; never a resolution, and its own column so it cannot be mistaken for one). Grouped by KEY only: a value would split one marker into a signature per symbol it names.
+
+TABLE 2 — PER CORPUS (one pooled key space; NOT the verdict's scope, shown because every earlier dart number in this programme was measured this way):
+type          edges    resolved  amb(decl)  unresolved  extFAIL
+-----------------------------------------------------------------
+calls         16383    3583      10002      2796        0
+uses          1985     318       972        695         0
+contains      9766     9766      0          0           0
+imports       2173     27        43         668         0
+references    17772    615       9178       4956        0
+exports       980      519       461        0           0
+extends       770      96        427        214         0
+implements    58       6         49         3           0
+overrides     1012     11        1001       0           0
+instantiates  3391     298       1545       1530        0
+decorates     416      0         73         343         0
+renders       0        0         0          0           0
+mixes_in      227      47        89         91          0
+part_of       0        0         0          0           0
+-----------------------------------------------------------------
+TOTAL         54933    15286     23840      11296       0
+
+BINDING INTENT — the EXACT test beside the count model's upper bound (resolvedAmongCollision):
+  intended = a declaration in the edge's OWN FILE ON the edge's own line answers to the target
+  (exact only where the edge line IS the target symbol's line: contains, exports.)
+  For every other type the edge line is the READ SITE, so a same-file row is sameFileUnproven —
+  not wrong and not right; arbitraryTwin is the file-crossing class in both cases.
+  type          edges    intended  sameFileUnproven arbitraryTwin            nothingAnywhere  noTarget
+  calls         16383    0         3755             9830                     2798             0
+  uses          1985     0         460              830                      695              0
+  contains      9766     9766      0                0                        0                0
+  imports       2173     0         13               57                       2103             0
+  references    17772    0         7115             2678                     7979             0
+  exports       980      980       0                0                        0                0
+  extends       770      0         277              246                      247              0
+  implements    58       0         1                54                       3                0
+  overrides     1012     0         1012             0                        0                0
+  instantiates  3391     0         526              1317                     1548             0
+  decorates     416      0         0                73                       343              0
+  mixes_in      227      0         38               98                       91               0
+  TOTAL         54933    10746     13197            15183                    15807            0
+  INTENT CLOSURE: every row closes — intended+sameFileUnproven+arbitraryTwin+nothingAnywhere+noTarget == edges.
+  COLUMN NAMES SPELL THE MEANING, because a previous name cost a lane 45,967 edges of
+  false alarm: sameFileUnproven = the OWN FILE declares it (line inconclusive here);
+  arbitraryTwin = the OWN FILE DECLARES NOTHING and another file does — THIS is the
+  own-file-absent class; nothingAnywhere = NO FILE IN THE RUN declares it, which is NOT
+  the same question and is two orders of magnitude smaller on nim's calls row.
+  validated against the STORE by validation/m14/fixtures/hcl/tools/store-binding-truth.mts — its
+  own-file+own-line column is this class read off brain_relationship.target_symbol_id.
+CLAIM-CARRYING AMBIGUOUS EDGES — the amb(decl) column is NOT claim-aware. Its claim-carrying
+share, BY CLAIM KIND: 0 of this lane's 11918 ambiguous edge(s) carry a claim — 0 VERIFIED · 0 NOT verified · 0 REFUTED · 0 CONTRADICTED · 0 OWN-FILE-SILENT · 0 n/a.
+    (none of this lane's 11918 ambiguous edge(s) carries a claim — NONE OF 11918, not zero of
+     a zero. A MEASURED zero of the claim-carrying class, not an absent lane.)
+  A CLAIM IS NOT A RESOLUTION: the outcome is deliberately untouched, because an edge can be BOTH
+  ambiguous and file-shaped, and subtracting the claim would HIDE a real collision rather than
+  resolve it. Size the repairable work from the VERIFIED count, not the raw amb(decl) column.
+
+CLAIM-CARRYING RESOLVED EDGES — the tie-break's DISCARDED claims, recorded because they were
+DROPPED. A claim that arrived on a row the OWN FILE already answered is now RECORDED, and it
+moved no count: 0 of this lane's 27208 resolved edge(s) carry a claim the
+tie-break settled — 0 VERIFIED · 0 NOT verified · 0 REFUTED · 0 CONTRADICTED · 0 OWN-FILE-SILENT · 0 n/a.
+    (none of this lane's 27208 resolved edge(s) carries a claim the tie-break settled — a
+     MEASURED zero of the class, not an absent block.)
+  A CLAIM IS NOT A RESOLUTION, AND A DISCARDED CLAIM IS NOT A DEFECT: the tie-break IS production's
+  own rule (the own file's declaration is the answer), so the claim is refuted rather than applied.
+  It is counted here so that "how many claim-carrying edges did the name model settle" is READABLE.
+
+AMBIGUOUS / UNRESOLVED TARGETS (worklist; counts sampled per type — don't read a type's absence here as a zero, read TABLE 1):
+  calls
+    amb  async_                                     3 declarations  [method]
+    amb  cb                                         6 declarations  [constant|property|variable]
+    amb  flatMap                                    22 declarations  [function|method]
+    amb  unsafeRunSync                              4 declarations  [method]
+    unres  foldLeft
+    unres  consumeCPU
+    unres  until
+    unres  current
+    ^ amb: showing 4 of 25 collected + **4456 omitted by the 25-name cap and never collected** · unres: showing 4 of 25 collected + **2478 omitted by the cap**. THIS LIST IS A SAMPLE — read TABLE 1 for the full counts.
+  uses
+    amb  fiber                                      9 declarations  [function|method|property]
+    amb  p                                          3 declarations  [method]
+    amb  m                                          3 declarations  [constant]
+    amb  q                                          10 declarations  [constant]
+    unres  oc
+    unres  c
+    unres  d
+    unres  unloadedOverhead
+    ^ amb: showing 4 of 25 collected + **390 omitted by the 25-name cap and never collected** · unres: showing 4 of 25 collected + **573 omitted by the cap**. THIS LIST IS A SAMPLE — read TABLE 1 for the full counts.
+  imports
+    amb  JSEnv                                      2 declarations  [class|module]
+    amb  TracingConstants                           2 declarations  [module]
+    amb  runtimeConfig                              7 declarations  [constant|method]
+    amb  IO                                         2 declarations  [class|module]
+    unres  org.openjdk.jmh.annotations
+    unres  cats.effect.unsafe.implicits.global
+    unres  cats.effect.std
+    unres  cats.effect
+    ^ amb: showing 4 of 8 collected · unres: showing 4 of 25 collected + **305 omitted by the cap**. THIS LIST IS A SAMPLE — read TABLE 1 for the full counts.
+  references
+    amb  ArrayStack                                 4 declarations  [class|module]
+    amb  IO                                         2 declarations  [class|module]
+    amb  AtomicCell                                 2 declarations  [class|module]
+    amb  IORuntime                                  2 declarations  [class|module]
+    unres  cats.effect.ArrayStack
+    unres  org.openjdk.jmh.annotations
+    unres  Scope
+    unres  Mode
+    ^ amb: showing 4 of 25 collected + **1264 omitted by the 25-name cap and never collected** · unres: showing 4 of 25 collected + **4072 omitted by the cap**. THIS LIST IS A SAMPLE — read TABLE 1 for the full counts.
+  extends
+    amb  FiberSnapshot                              2 declarations  [interface|module]
+    amb  Reference                                  2 declarations  [class|type]
+    amb  PollingSystem                              2 declarations  [class|module]
+    amb  Selector                                   2 declarations  [interface|module]
+    unres  IOApp.Simple
+    unres  js.Object
+    unres  AtomicBoolean
+    unres  scala.annotation.Annotation
+    ^ amb: showing 4 of 25 collected + **163 omitted by the 25-name cap and never collected** · unres: showing 4 of 25 collected + **132 omitted by the cap**. THIS LIST IS A SAMPLE — read TABLE 1 for the full counts.
+  implements
+    amb  FiberSnapshot                              2 declarations  [interface|module]
+    amb  IO                                         2 declarations  [class|module]
+    amb  IOFiber                                    2 declarations  [class|module]
+    amb  SyncIO                                     2 declarations  [class|module]
+    unres  AtomicBoolean
+    unres  munit.Suite
+    unres  FunSuite
+    ^ amb: showing 4 of 17 collected · unres: showing 3 of 3 collected. THIS LIST IS A SAMPLE — read TABLE 1 for the full counts.
+  instantiates
+    amb  ArrayStack                                 4 declarations  [class|module]
+    amb  IO                                         2 declarations  [class|module]
+    amb  CountDownLatch                             3 declarations  [class|module]
+    amb  FiberMonitor                               4 declarations  [class|module]
+    unres  Array
+    unres  Right
+    unres  Some
+    unres  RuntimeException
+    ^ amb: showing 4 of 25 collected + **190 omitted by the 25-name cap and never collected** · unres: showing 4 of 25 collected + **639 omitted by the cap**. THIS LIST IS A SAMPLE — read TABLE 1 for the full counts.
+  decorates
+    amb  State                                      22 declarations  [class|interface|module]
+    amb  static                                     3 declarations  [class|type]
+    amb  volatileNative                             3 declarations  [class|type]
+    amb  safePublish                                2 declarations  [class|type]
+    unres  BenchmarkMode
+    unres  OutputTimeUnit
+    unres  Param
+    unres  Benchmark
+    ^ amb: showing 4 of 5 collected · unres: showing 4 of 17 collected. THIS LIST IS A SAMPLE — read TABLE 1 for the full counts.
+  mixes_in
+    amb  Scheduler                                  2 declarations  [interface|module]
+    amb  WorkStealingThreadPoolPlatform             2 declarations  [interface]
+    amb  DispatcherSyntax                           2 declarations  [interface]
+    amb  Sync                                       4 declarations  [constant|interface|module|type]
+    unres  Serializable
+    unres  Runnable
+    unres  Function0
+    unres  BlockContext
+    ^ amb: showing 4 of 25 collected + **20 omitted by the 25-name cap and never collected** · unres: showing 4 of 25 collected + **49 omitted by the cap**. THIS LIST IS A SAMPLE — read TABLE 1 for the full counts.
+
+VERDICT: FAIL — CLAUSE 1 (every edge resolves, or carries a claim the project verifies) FAILS — 23214 ambiguous/unresolved + 0 refuted claim(s) + 2 claim(s) no check can reach (ext? 2, bind? 0)  --  11918 ambiguous + 11296 unresolved of 54933 edges, resolved against the file's OWN PROJECT (production's scope); 2 external claim(s) unverifiable (4509 verified + 2 unverifiable external)
+  clause 1 FAIL — every edge resolves, or carries a claim the project verifies
+           23214 ambiguous/unresolved + 0 refuted claim(s) + 2 claim(s) no check can reach (ext? 2, bind? 0)
+  clause 2 ok   — every ambiguous/unresolved edge classified by a NAMED cause, with a measured count
+           no edge carries a declared cause (residual 23214)
+  clause 3 ok   — each cause fixed over the SAME population, or ruled with a RUN FALSIFIER
+           no declared cause carries a count, so there is nothing to rule
+  clause 4 ok   — extFAIL / bindFAIL / causeFAIL = 0
+           extFAIL 0 · bindFAIL 0 · causeFAIL 0
+  (the same edges under the pooled corpus key space: 23840 ambiguous + 11296 unresolved — that number is about the CORPUS's name collisions, not about resolution as production performs it)
+instrument self-test: PASS (control fired)
+
+Scope of a PASS: this population, this analyzer digest, resolution only. It does NOT
+say the edges point at the RIGHT declaration — that is differential.ts's question.
