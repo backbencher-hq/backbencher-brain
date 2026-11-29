@@ -284,10 +284,13 @@ true, so none was deleted:
 | `validation/m14/measurements/scala-arm-whole-2026-10-23.txt` | the instrument's own `types.mixes_in` row — the authoritative transcription of the same measurement |
 | `validation/m14/verification/SCALA-CENSUS.md` | the `self_type` census in `validation/m14/measurements/scala-construct-census.json` |
 
-`SCALA-IMPLEMENTS-R3.md` remains cited by `docs/analyzers/history/scala-lane-notes.md`. The sign-off
-gate does not count it (it reads the canonical page), and this review does not claim it fixed: a dead
-citation in the lane notes is still dead. It is recorded here rather than quietly dropped, because a
-reader who follows it will find nothing.
+**The fourth dead citation is now closed too.** `docs/analyzers/history/scala-lane-notes.md:19` cited
+`validation/m14/verification/SCALA-IMPLEMENTS-R3.md`, which was never committed. The sign-off gate does
+not count it — it reads the canonical page only — so it survived the first pass, and this lane flagged
+it as an open item rather than claiming a closure it had not made. The lane notes are now IN this
+lane's write scope and the citation is REPOINTED to the artifacts that carry the same reasoning (the
+self-type census and this page's §2.2), with the fact of the dead citation written beside it so a
+reader who remembers the old reference can see what happened to it.
 
 **The digest, with kotlin's practice.** `analyzerDigestAtClosure` keeps
 `sha256:348a48e3afbfd0c9` — the digest the closure numbers were MEASURED under — beside the current
@@ -370,7 +373,7 @@ Named so "done" cannot quietly expand.
 | **the companion-object ambiguity (class C, 2,328 rows)** | a `class IO` beside an `object IO` publishes the name twice, so the name model reports a genuine ambiguity. Closing it needs the owner/kind identity channel — the same open question the doc records as SDJ-12, not a lane-local patch. | `docs/analyzers/scala.md` "Known identity limits" |
 | **ancestor verification for the 305 self-bound `overrides` rows** | needs a project index. `PROJECT_INDEX_EXTENSIONS` (`parallel-indexer.ts:1754`) carries no `.scala` and the analyzer has ZERO `context.projectIndex` reads, so authoring a `DeclarationSpec` would move the GATE's number without moving the product — the fake-green shape this repo rejects. The Lead demoted this lever for the round. | §2.1.1; this lane's brief correction |
 | **the shared differential / oracle wiring** | `script/m14/differential.ts` is the Lead's file and out of scope for this round. | round page §5 |
-| `SCALA-IMPLEMENTS-R3.md` (lane notes) | the artifact was never committed and the claim it supports is already evidenced by the construct census and the red proof; producing a page to satisfy a citation would be writing a document to match a reference. | §2.3 |
+| ~~`SCALA-IMPLEMENTS-R3.md` (lane notes)~~ | **CLOSED — no longer excluded.** The lane notes were added to this lane's write scope and the citation is repointed at the construct census and §2.2. Recorded here struck through rather than deleted, because it was an exclusion this lane published and then discharged. | §2.3 |
 
 ### The stop state, in one line
 
