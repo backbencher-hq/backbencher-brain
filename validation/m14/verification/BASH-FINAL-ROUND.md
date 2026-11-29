@@ -56,7 +56,7 @@ A count from one is never quoted as the other.
 
 | # | item | why it exists | instrument that proves it | status |
 |---|---|---|---|---|
-| D1 | Re-pin the instruments under `validation/m14/instruments/bash/` | the lane's declaration must describe the arm that ran | `incoming-gate.ts` `--dump` output | TODO |
+| D1 | Re-pin the instruments under `validation/m14/instruments/bash/` | the lane's declaration must describe the arm that ran | `incoming-gate.ts` `--dump` output | **IN PROGRESS** — `part_of_targets_not_decidable_from_the_published_name` re-pinned to `parsed=3367/3367 admitted=3367`, count 198→**196** (from the HEAD TABLE 1 row `part_of 491 295 0 111 0 85`, not by arithmetic), and its `what` now carries the instrument's partition line `522 = 470 + 18 + 34`. Old population and count kept as `_superseded_*` |
 | D2 | Commit the fresh measurement artifacts under `validation/m14/measurements/` | numbers with no committed artifact are chat | the runs themselves | TODO |
 | D3 | Create `validation/m14/verification/BASH-STATE.md` (the citation target) OR re-point the citations | see C2 | `test -f` | TODO |
 
