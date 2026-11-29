@@ -305,6 +305,62 @@ const isPlausibleSymbolName = (name: string): boolean => {
 }
 
 /**
+ * PS-B29 — IS THIS COMMAND NAME A RANGE LITERAL RATHER THAN A NAME?
+ *
+ * `1..3` is PowerShell's range operator, and the pinned grammar models it as a plain
+ * `command` whose `command_name` is the whole text — there is no `range_expression` in the
+ * tree for the BARE spelling (measured: `foreach ($i in 1..3) {}` parses as
+ * `foreach_statement > pipeline > pipeline_chain > command > command_name "1..3"`, while
+ * `$a = 0..255` parses the SAME text as a `command` on the assignment's right-hand side).
+ * `isPlausibleSymbolName` permits `.`, so the generic command branch published
+ * `calls -> 1..3`, `calls -> 0..255`, `calls -> 1..100` — a CALL to a name no symbol can
+ * have, and one no project can declare.
+ *
+ * FOUND BY THE PSD10 CLAIM CENSUS, not by a fixture: the widening's candidate class is
+ * every unclaimed command-position `calls` row, and **224 of its 325 rows were range
+ * literals** — 34 distinct spellings, led by `1..3` (48 rows), `1..1` (41), `1..2` (35),
+ * `1..10` (34), `%` (13). The census verified all 224 as "external", which was the clue:
+ * a project that declares nothing of a spelling is not evidence the spelling is external,
+ * it is evidence the spelling is not a name.
+ *
+ * Two or more consecutive dots with a digit on each side and no letter or underscore in the
+ * run is the range shape. The digit test is what keeps it from touching a legitimate dotted
+ * name (`System.IO.Path` has no `..`), and the letter test keeps it from touching a
+ * `.NET`-nested generic or any name with an identifier character in it.
+ */
+const looksLikeRangeLiteral = (name: string): boolean => {
+  if (name.length < 3) return false
+  const parts = name.split("..")
+  if (parts.length < 2) return false
+  // Splitting on `..` must yield at least two sides, and at least one of them must be a
+  // NUMBER or a VARIABLE — `1..3`, `0..255`, `1..$limit`, `$from..$to`, and the open-ended
+  // `1..` (which the grammar also accepts). A side that carries a LETTER OUTSIDE a variable
+  // is an identifier, and the whole test is refused: `System.IO.Path` splits into
+  // [`System.IO.Path`] and never reaches here, but a hypothetical `Foo..Bar` would and must
+  // not be silenced.
+  let numeric = false
+  for (const side of parts) {
+    if (side.length === 0) continue
+    if (side.charCodeAt(0) === 36 /* $ */) {
+      // `$name` — a variable endpoint. Its characters are an identifier, which is fine:
+      // the SIGIL is what says this side is a value rather than a name.
+      for (let i = 1; i < side.length; i++) {
+        const c = side.charCodeAt(i)
+        const isWord = (c >= 48 && c <= 57) || (c >= 65 && c <= 90) || (c >= 97 && c <= 122) || c === 95
+        if (!isWord) return false
+      }
+      continue
+    }
+    for (let i = 0; i < side.length; i++) {
+      const c = side.charCodeAt(i)
+      if (c < 48 || c > 57) return false
+    }
+    numeric = true
+  }
+  return numeric || parts.some((x) => x.length > 0)
+}
+
+/**
  * PS-B26 — is this member name the CONSTRUCTOR spelling `new`, case-insensitively?
  *
  * The comparison was a regex (`/^new$/i`), and this file's header forbids a regex that decides a
@@ -4633,6 +4689,59 @@ export class RealPowershellAnalyzer implements ASTEngine.LanguageAnalyzer {
           // variable that is also interpolated on the same line is published once.
           const argElements = findFirstChild(node, "command_elements")
           if (argElements) emitVariableReads(argElements, true, "isArgumentReference")
+          // PS-B29 — a RANGE LITERAL is a value, not a command. `1..3` reaches this branch as a
+          // `command` whose name is the whole text (see `looksLikeRangeLiteral`), and publishing
+          // `calls -> 1..3` names a callee no symbol can have. MEASURED over the whole admitted
+          // population before this guard: 224 such rows over 34 distinct spellings, every one of
+          // them a range. The ARGUMENTS above are still read, because a range's endpoints can
+          // carry variables (`1..$n`) and that read is the real fact on the line.
+          // PS-B30 — A DOTTED NUMERIC RUN IS NOT A CALLEE. `1.2.3.4` in command position is
+          // numeric-literal recovery, and `isPlausibleSymbolName` permits `.`, so it published
+          // `calls -> 1.2.3.4` — a callee no symbol can have, in the same class as PS-B24's
+          // member leaf (`$1.2.3.4` published `uses -> 2.3`). The externality pass ALREADY
+          // refused to CLAIM these (`hasLetter` at the claim site), which is why they surfaced
+          // in the PSD10 census as "verified" — an unclaimed row the project declares nothing
+          // of. The claim was withheld and the EDGE kept, so the graph still named the thing.
+          // A name with no ASCII letter and no underscore is a number, a version or a parse
+          // shape; none of the three is a command.
+          let commandNameHasLetter = false
+          for (let ci = 0; ci < leaf.length; ci++) {
+            const c = leaf.charCodeAt(ci)
+            if ((c >= 65 && c <= 90) || (c >= 97 && c <= 122) || c === 95) { commandNameHasLetter = true; break }
+          }
+          if (!commandNameHasLetter) break
+          if (looksLikeRangeLiteral(leaf)) {
+            // A RANGE'S ENDPOINTS CAN STILL BE READS. `1..$limit` is a range whose upper bound
+            // is a variable, and the read of `$limit` is the real fact on the line — the
+            // `command_elements` pass above cannot see it, because a range arrives as a
+            // `command_name` and not as `command_elements`. MEASURED on the fixture: without
+            // this, silencing the call edge also silenced the read.
+            // The grammar gives the whole range to ONE `command_name` TOKEN, so there is no
+            // `variable` child for `emitVariableReads` to descend into — the sigil is inside the
+            // token's text. Scan the text for `$name` runs and publish each as a read.
+            const nameNode = findFirstChild(node, "command_name")
+            if (nameNode) {
+              const text = nameNode.text
+              for (let i = 0; i < text.length; i++) {
+                if (text.charCodeAt(i) !== 36 /* $ */) continue
+                let e = i + 1
+                while (e < text.length) {
+                  const c = text.charCodeAt(e)
+                  const isWord = (c >= 48 && c <= 57) || (c >= 65 && c <= 90) || (c >= 97 && c <= 122) || c === 95
+                  if (!isWord) break
+                  e++
+                }
+                if (e === i + 1) continue
+                const vname = text.slice(i + 1, e)
+                i = e - 1
+                if (isAutomatic(vname) || isQualified(vname)) continue
+                addRel(top().scope, `${top().owner}.${vname}`, ASTEngine.RelationshipType.Uses, 0.9, nameNode.startPosition.row + 1, {
+                  powershellSpecific: true, isVariableReference: true, isRangeEndpoint: true,
+                })
+              }
+            }
+            break
+          }
           addRel(top().scope, leaf, ASTEngine.RelationshipType.Calls, leaf.includes("-") ? 0.9 : 0.6, nameLine, {
             powershellSpecific: true,
           })

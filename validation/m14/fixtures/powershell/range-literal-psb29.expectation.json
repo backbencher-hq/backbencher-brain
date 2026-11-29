@@ -1,0 +1,142 @@
+{
+  "schemaVersion": 1,
+  "fixture": "powershell/range-literal-psb29.ps1",
+  "authoredFrom": "PS-B29 — a RANGE LITERAL was published as a command. `1..3` is PowerShell's range operator, and the pinned grammar has no `range_expression` for the bare spelling: measured, `foreach ($i in 1..3) { }` parses as `foreach_statement > pipeline > pipeline_chain > command > command_name \"1..3\"` and `$a = 0..255` parses the same text as a `command` on the assignment's right-hand side. `isPlausibleSymbolName` permits `.` (a DECLARED name may contain one), so the generic command branch published `calls -> 1..3` — a call to a callee no symbol can have and no project can declare.\n\nIT WAS FOUND BY THE PSD10 CLAIM CENSUS, NOT BY A FIXTURE, and the way it surfaced is the finding. The census (`script/m14/powershell-withheld-claim-census.ts`) asks of every unclaimed command-position `calls` row: would the arbiter VERIFY an externality claim on this target? **224 of its 325 candidates verified** — and 224 of the 325 ARE range literals, over 34 distinct spellings (`1..3` 48 rows, `1..1` 41, `1..2` 35, `1..10` 34, `%` 13). A project that declares nothing of a spelling is not evidence the spelling is EXTERNAL; it is evidence the spelling is NOT A NAME. The verified count was the defect announcing itself, and a widening shipped on that number would have published 224 false externality claims over fabricated callees.\n\nThe second half was found by authoring this fixture. Silencing the call edge also silenced the READ of a range's variable endpoint, because the grammar puts the whole range in ONE `command_name` TOKEN — `1..$limit` has no `variable` child for the read pass to descend into. So the fix publishes the endpoint reads itself, from the token's own text, under `isRangeEndpoint`. That is the honest direction: the range is not a command, and `$limit` IS read.\n\nThe controls are the half that stops a fix from deleting the channel: a declared function call, a Verb-Noun cmdlet, a dotted member read and a dotted static call all sit in the same file, because a guard keyed on 'a dot' or on 'the command branch' would take one of them with it.",
+  "expectSymbols": [
+    {
+      "name": "range-literal-psb29.ps1",
+      "kind": "module"
+    },
+    {
+      "name": "i",
+      "kind": "variable",
+      "ownerName": "range-literal-psb29.ps1"
+    },
+    {
+      "name": "ports",
+      "kind": "variable",
+      "ownerName": "range-literal-psb29.ps1",
+      "comment": "CONTROL: a range on an assignment's right-hand side still DECLARES its left side. The guard removes the call edge, never the declaration."
+    },
+    {
+      "name": "limit",
+      "kind": "variable",
+      "ownerName": "range-literal-psb29.ps1"
+    },
+    {
+      "name": "n",
+      "kind": "variable",
+      "ownerName": "range-literal-psb29.ps1"
+    },
+    {
+      "name": "slots",
+      "kind": "variable",
+      "ownerName": "range-literal-psb29.ps1"
+    },
+    {
+      "name": "slice",
+      "kind": "variable",
+      "ownerName": "range-literal-psb29.ps1"
+    },
+    {
+      "name": "Get-Probe",
+      "kind": "function",
+      "ownerName": "range-literal-psb29.ps1",
+      "comment": "CONTROL: the declared function the ordinary call below resolves to."
+    }
+  ],
+  "expectRelationships": [
+    {
+      "type": "calls",
+      "from": "range-literal-psb29.ps1",
+      "target": "Get-Probe",
+      "comment": "CONTROL 1 — a declared function call. A guard that silenced the whole command branch loses this."
+    },
+    {
+      "type": "calls",
+      "from": "range-literal-psb29.ps1",
+      "target": "Write-Host",
+      "comment": "CONTROL 2 — a Verb-Noun cmdlet."
+    },
+    {
+      "type": "calls",
+      "from": "range-literal-psb29.ps1",
+      "target": "System.Math.Max",
+      "meta.staticMemberCall": true,
+      "comment": "CONTROL 3 — a DOTTED static call. A dots-based guard would take it, so its presence is the negative half of the predicate."
+    },
+    {
+      "type": "uses",
+      "from": "range-literal-psb29.ps1",
+      "target": "Count",
+      "meta.isMemberAccess": true,
+      "comment": "CONTROL 4 — a dotted MEMBER read. Also survives."
+    },
+    {
+      "type": "uses",
+      "from": "range-literal-psb29.ps1",
+      "target": "range-literal-psb29.ps1.limit",
+      "meta.isRangeEndpoint": true,
+      "meta.isVariableReference": true,
+      "comment": "THE SECOND HALF OF THE FIX, and the row that makes it more than a deletion. `foreach ($n in 1..$limit)` reads `$limit`, and the grammar hides that read inside the range's own `command_name` TOKEN — no `variable` child exists for the read pass. Before this row existed, silencing the call edge silenced the read too, which is a fix that costs a true fact."
+    },
+    {
+      "type": "contains",
+      "from": "range-literal-psb29.ps1",
+      "target": "ports",
+      "comment": "CONTROL: the range's own line still declares its target."
+    }
+  ],
+  "forbidRelationships": [
+    {
+      "type": "calls",
+      "from": "range-literal-psb29.ps1",
+      "target": "1..3",
+      "comment": "DEFECT PS-B29, the `foreach` spelling — the commonest one in the corpus (48 rows)."
+    },
+    {
+      "type": "calls",
+      "from": "range-literal-psb29.ps1",
+      "target": "8000..8010",
+      "comment": "DEFECT PS-B29, the assignment spelling. The SAME text parses under a different parent, so a fix keyed on the parent instead of the name fails one of these two."
+    },
+    {
+      "type": "calls",
+      "from": "range-literal-psb29.ps1",
+      "target": "0..255",
+      "comment": "DEFECT PS-B29, and the shape the corpus census found most (an open-ended byte range)."
+    },
+    {
+      "type": "calls",
+      "from": "range-literal-psb29.ps1",
+      "target": "1..$limit",
+      "comment": "DEFECT PS-B29, the VARIABLE-endpoint spelling — the one a digit-only test on the whole name would still publish."
+    },
+    {
+      "type": "calls",
+      "from": "range-literal-psb29.ps1",
+      "target": "1..5",
+      "comment": "DEFECT PS-B29, the element-access spelling: `$slots[1..5]` puts a range in the KEY slot."
+    },
+    {
+      "type": "calls",
+      "from": "range-literal-psb29.ps1",
+      "target": "1.2.3.4",
+      "comment": "DEFECT PS-B30: a dotted NUMERIC run published as a callee. Found by the same PSD10 census, one round later: after PS-B29 removed 224 range rows the remaining verified class was `1.2.3` (5 rows) and `1.2.3.4` (1), both numeric recovery. The row is `$version = 1.2.3.4`, a value on an assignment's right-hand side — the edge asserted the file CALLS a command spelled like a version number."
+    }
+  ],
+  "forbidSymbols": [
+    {
+      "name": "1..3",
+      "kind": "function",
+      "comment": "No symbol may be declared or read under a range spelling."
+    }
+  ],
+  "expectRelationshipCount": [
+    {
+      "type": "calls",
+      "equals": 5,
+      "comment": "FIVE calls: Write-Host x3 (the two `foreach` bodies and the control at line 54), Get-Probe, and System.Math.Max. The count was WRITTEN AS SIX and went red on the first run — the fourth time this lane has caught itself writing a count from reasoning instead of from the analyzer's output, and the reason this field carries its derivation. Pre-fix the file reads 10 (five range calls added: 1..3, 8000..8010, 0..255, 1..$limit, 1..5); a guard that silenced the whole command branch reads 1 (Get-Probe only) and one that silenced the static path reads 4."
+    }
+  ]
+}

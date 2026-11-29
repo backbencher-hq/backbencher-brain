@@ -1,0 +1,234 @@
+{
+ "root": "/home/ishaq2321/bb_tests/repositories",
+ "scope": "whole-admitted-population",
+ "tally": {
+  "population": {
+   "files": 1181,
+   "failures": 0
+  },
+  "withheld": {
+   "rows": 369,
+   "verified": 351,
+   "refuted": 16,
+   "unverified": 2,
+   "byVia": {
+    "qualified": 369
+   },
+   "refutedRows": [
+    {
+     "repo": "Grace",
+     "file": "scripts/diagnose-manifest-contribution.ps1",
+     "line": 207,
+     "type": "instantiates",
+     "target": "Text.UTF8Encoding",
+     "via": "qualified"
+    },
+    {
+     "repo": "Grace",
+     "file": "scripts/Invoke-GraceInfrastructureLab.ps1",
+     "line": 185,
+     "type": "instantiates",
+     "target": "Text.UTF8Encoding",
+     "via": "qualified"
+    },
+    {
+     "repo": "Grace",
+     "file": "scripts/Invoke-GraceInfrastructureLab.ps1",
+     "line": 268,
+     "type": "instantiates",
+     "target": "Text.UTF8Encoding",
+     "via": "qualified"
+    },
+    {
+     "repo": "Grace",
+     "file": "scripts/Invoke-GraceInfrastructureLab.ps1",
+     "line": 269,
+     "type": "instantiates",
+     "target": "Text.UTF8Encoding",
+     "via": "qualified"
+    },
+    {
+     "repo": "Grace",
+     "file": "scripts/measure-manifest-contribution-accounting.ps1",
+     "line": 195,
+     "type": "instantiates",
+     "target": "Text.UTF8Encoding",
+     "via": "qualified"
+    },
+    {
+     "repo": "Grace",
+     "file": "scripts/measure-manifest-contribution-accounting.ps1",
+     "line": 242,
+     "type": "instantiates",
+     "target": "Text.UTF8Encoding",
+     "via": "qualified"
+    },
+    {
+     "repo": "Grace",
+     "file": "scripts/measure-manifest-contribution-accounting.ps1",
+     "line": 448,
+     "type": "instantiates",
+     "target": "Text.UTF8Encoding",
+     "via": "qualified"
+    },
+    {
+     "repo": "Grace",
+     "file": "scripts/modules/WduLifecyclePacket.psm1",
+     "line": 6,
+     "type": "instantiates",
+     "target": "Text.UTF8Encoding",
+     "via": "qualified"
+    },
+    {
+     "repo": "Grace",
+     "file": "scripts/repair-manifest-contribution.ps1",
+     "line": 94,
+     "type": "instantiates",
+     "target": "Text.UTF8Encoding",
+     "via": "qualified"
+    },
+    {
+     "repo": "Grace",
+     "file": "scripts/tests/diagnose-manifest-contribution.Tests.ps1",
+     "line": 179,
+     "type": "instantiates",
+     "target": "Text.UTF8Encoding",
+     "via": "qualified"
+    },
+    {
+     "repo": "Grace",
+     "file": "scripts/tests/measure-manifest-contribution-accounting.Tests.ps1",
+     "line": 33,
+     "type": "instantiates",
+     "target": "Text.UTF8Encoding",
+     "via": "qualified"
+    },
+    {
+     "repo": "Grace",
+     "file": "scripts/tests/measure-manifest-contribution-accounting.Tests.ps1",
+     "line": 44,
+     "type": "instantiates",
+     "target": "Text.UTF8Encoding",
+     "via": "qualified"
+    },
+    {
+     "repo": "Grace",
+     "file": "scripts/tests/measure-manifest-contribution-accounting.Tests.ps1",
+     "line": 346,
+     "type": "instantiates",
+     "target": "Text.UTF8Encoding",
+     "via": "qualified"
+    },
+    {
+     "repo": "Grace",
+     "file": "scripts/tests/measure-manifest-contribution-accounting.Tests.ps1",
+     "line": 348,
+     "type": "instantiates",
+     "target": "Text.UTF8Encoding",
+     "via": "qualified"
+    },
+    {
+     "repo": "Grace",
+     "file": "scripts/tests/repair-manifest-contribution.Tests.ps1",
+     "line": 73,
+     "type": "instantiates",
+     "target": "Text.UTF8Encoding",
+     "via": "qualified"
+    },
+    {
+     "repo": "powershell",
+     "file": "test/powershell/Language/Parser/RedirectionOperator.Tests.ps1",
+     "line": 37,
+     "type": "instantiates",
+     "target": "Text.UTF8Encoding",
+     "via": "qualified"
+    }
+   ]
+  },
+  "commandPosition": {
+   "rows": 325,
+   "verified": 245,
+   "refuted": 6,
+   "unverified": 74,
+   "byVia": {},
+   "refutedRows": [
+    {
+     "repo": "docker",
+     "file": "hack/make.ps1",
+     "line": 486,
+     "target": ".\\hack\\make\\.go-autogen.ps1"
+    },
+    {
+     "repo": "fsharp",
+     "file": "tests/AheadOfTime/check.ps1",
+     "line": 3,
+     "target": "Equality\\check.ps1"
+    },
+    {
+     "repo": "fsharp",
+     "file": "tests/AheadOfTime/check.ps1",
+     "line": 4,
+     "target": "Trimming\\check.ps1"
+    },
+    {
+     "repo": "fsharp",
+     "file": "tests/AheadOfTime/check.ps1",
+     "line": 5,
+     "target": "NativeAOT\\check.ps1"
+    },
+    {
+     "repo": "powershell",
+     "file": "test/powershell/engine/Module/ModulePath.Tests.ps1",
+     "line": 167,
+     "target": "powershell.exe"
+    },
+    {
+     "repo": "powershell",
+     "file": "test/powershell/engine/Module/ModulePath.Tests.ps1",
+     "line": 175,
+     "target": "powershell.exe"
+    }
+   ],
+   "verifiedByTarget": {
+    "%": 13,
+    "5..8": 2,
+    "1..5": 12,
+    "?": 2,
+    "1..20": 10,
+    "1..10": 34,
+    "1..4": 5,
+    "1..3": 48,
+    "1..80": 1,
+    "1..60": 1,
+    "1..2": 35,
+    "101..102": 1,
+    "0..3": 2,
+    "0..1": 1,
+    "0..0": 1,
+    "4..3": 1,
+    "0..10": 2,
+    "1..6": 3,
+    "1..9": 2,
+    "1..1": 41,
+    "1..15": 1,
+    "15..1": 1,
+    "0..5": 1,
+    "1..100": 4,
+    "10..1": 1,
+    "0..63": 1,
+    "0..255": 3,
+    "6..10": 1,
+    "1..501": 1,
+    "1..240": 2,
+    "4..6": 1,
+    "0..$": 1,
+    "70..89": 1,
+    "1..38": 1,
+    "1..19": 1,
+    "1..12": 1,
+    "1.2.3": 5,
+    "1.2.3.4": 1
+   }
+  }
+ }
+}

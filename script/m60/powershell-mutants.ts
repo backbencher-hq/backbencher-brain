@@ -2004,6 +2004,106 @@ export const POWERSHELL_MUTANTS: Mutant[] = [
       return { ...r, relationships: [...(r.relationships ?? []), ...extra] }
     },
   },
+  {
+    id: "powershell/range-literal-as-call",
+    language: "powershell",
+    defectClass: "fabrication",
+    description:
+      "PS-B29 REVERT: a RANGE LITERAL is published as a command again. `1..3` is the range operator, and the pinned grammar has no `range_expression` for the bare spelling — `foreach ($i in 1..3) { }` parses as `foreach_statement > pipeline > pipeline_chain > command > command_name '1..3'`, and `$a = 0..255` parses the same text as a `command` on the assignment's right-hand side. `isPlausibleSymbolName` permits `.`, so the generic command branch emitted `calls -> 1..3`: a call to a callee no symbol can have. MEASURED over the whole admitted population: 224 such rows over 34 distinct spellings, and they were found by the PSD10 claim census rather than by a fixture, because all 224 VERIFIED as external — a project declaring nothing of a spelling is evidence the spelling is not a NAME, not evidence it is external. The transform re-derives the pre-fix rows from the SOURCE TEXT of a `..` expression, keyed on the range shape and not on any fixture name, so it cannot be satisfied by a name filter. Caught by range-literal-psb29's five forbid rows (`1..3`, `8000..8010`, `0..255`, `1..$limit`, `1..5`) and by its `calls == 5` count (the pre-fix state reads 10).",
+    transform: (r: any, source?: string) => {
+      if (typeof source !== "string") return r
+      const mod = (r.symbols ?? []).find((s: any) => s.kind === "module")?.name
+      if (typeof mod !== "string" || mod === "") return r
+      const lines = source.split("\n")
+      const extra: any[] = []
+      for (let i = 0; i < lines.length; i++) {
+        const t = lines[i]
+        const wt = t.trim()
+        const at = t.indexOf("..")
+        if (at < 0) continue
+        // The range token: walk outward from the dot pair over digits, `$`, dots and word
+        // characters. This is the shape the grammar hands to `command_name`.
+        let a = at
+        while (a > 0) {
+          const c = t.charCodeAt(a - 1)
+          const ok = (c >= 48 && c <= 57) || (c >= 65 && c <= 90) || (c >= 97 && c <= 122) || c === 95 || c === 46 || c === 36
+          if (!ok) break
+          a--
+        }
+        let b = at
+        while (b < t.length) {
+          const c = t.charCodeAt(b)
+          const ok = (c >= 48 && c <= 57) || (c >= 65 && c <= 90) || (c >= 97 && c <= 122) || c === 95 || c === 46 || c === 36
+          if (!ok) break
+          b++
+        }
+        const tok = t.slice(a, b)
+        if (tok.indexOf("..") < 0 || tok.length < 3) continue
+        // A `..` that is a PATH TRAVERSAL (`$PSScriptRoot\..\..\Helper.psm1`, PS-B18) is a
+        // different construct: the range operator is never adjacent to a path separator.
+        if (tok.indexOf("\\") >= 0 || tok.indexOf("/") >= 0) continue
+        // An INDEXED range (`$slots[1..5]`) is an element access, never a command.
+        if (wt.indexOf("[") >= 0) continue
+        // A comment is not code: the analyzer never reads one, so a `..` inside prose is
+        // not a shape the defect could ever have fired on.
+        if (wt.startsWith("#")) continue
+        // An INDEXED range (`$a[1..5]`) is not a command in the tree — only the bare ones are.
+        const bracket = t.lastIndexOf("[", at)
+        const closed = t.indexOf("]", at)
+        if (bracket >= 0 && closed > at) continue
+        extra.push({
+          source: mod, target: tok, type: "calls", confidence: 0.6, line_number: i + 1,
+          metadata: { powershellSpecific: true, evidenceClass: "usage_contextual" },
+        })
+      }
+      if (extra.length === 0) return r
+      return { ...r, relationships: [...(r.relationships ?? []), ...extra] }
+    },
+  },
+  {
+    id: "powershell/dotted-numeric-as-call",
+    language: "powershell",
+    defectClass: "fabrication",
+    description:
+      "PS-B30 REVERT: a DOTTED NUMERIC RUN is published as a callee again. `1.2.3.4` in command position is numeric-literal recovery, and `isPlausibleSymbolName` permits `.`, so the generic command branch emitted `calls -> 1.2.3.4` — a command spelled like a version number. The externality pass ALREADY withheld the claim on these rows (`hasLetter` at the claim site), which is exactly why they surfaced in the PSD10 census one round after PS-B29 removed the 224 range rows: after that fix the remaining verified class was `1.2.3` (5) and `1.2.3.4` (1). A withheld CLAIM with a kept EDGE still names the thing, so the graph pointed at a callee nothing can declare. This is PS-B24's class one channel over: that fix stopped a numeric run becoming a member READ, this one stops it becoming a CALL. The transform re-derives the row from the source text, keyed on a dotted all-digit token (at least two dots, no letter, no underscore), never on a fixture name. Caught by range-literal-psb29's `calls -> 1.2.3.4` forbid row.",
+    transform: (r: any, source?: string) => {
+      if (typeof source !== "string") return r
+      const mod = (r.symbols ?? []).find((s: any) => s.kind === "module")?.name
+      if (typeof mod !== "string" || mod === "") return r
+      const extra: any[] = []
+      const seen = new Set<string>()
+      const lines = source.split("\n")
+      for (let i = 0; i < lines.length; i++) {
+        const t = lines[i].trim()
+        if (t.startsWith("#")) continue
+        for (let k = 0; k < t.length; k++) {
+          const c = t.charCodeAt(k)
+          if (c < 48 || c > 57) continue
+          let e = k
+          while (e < t.length) {
+            const d = t.charCodeAt(e)
+            const ok = (d >= 48 && d <= 57) || d === 46
+            if (!ok) break
+            e++
+          }
+          const tok = t.slice(k, e)
+          if (tok.split(".").length < 3) { k = e; continue }
+          if (tok.charCodeAt(tok.length - 1) === 46) { k = e; continue }
+          const key = `${i + 1}|${tok}`
+          if (!seen.has(key)) {
+            seen.add(key)
+            extra.push({
+              source: mod, target: tok, type: "calls", confidence: 0.6, line_number: i + 1,
+              metadata: { powershellSpecific: true, evidenceClass: "usage_contextual" },
+            })
+          }
+          k = e
+        }
+      }
+      if (extra.length === 0) return r
+      return { ...r, relationships: [...(r.relationships ?? []), ...extra] }
+    },
+  },
 ]
 
 /**
