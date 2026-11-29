@@ -185,6 +185,30 @@ cannot finish cannot measure anything.
 The consequence for this page's n is direct: three of the six staged tasks produced only one arm,
 and two of those were consumed by budget exhaustion rather than by an answer.
 
+## A task in the set is unsolvable, not discriminating
+
+`t3-filemap-08eb743` appeared **10 times** across all waves and arms and scored **0 every single
+time**. A task that nothing ever solves is not measuring the agent — it is measuring the task.
+
+The cause is in the prompt, not the answer key:
+
+> *Upgrade `tsd` and `c8` (#982)*
+
+The answer key is 7 generated type-definition files (`types/pipe.d.ts`, `types/stdio/type.d.ts`, …).
+It matches the real commit exactly, so the key is right. But a **dependency upgrade** that
+regenerates `.d.ts` files cannot be inferred by reading source code — the files that change are
+build output, and the prompt forbids consulting the registry or upstream history, which is precisely
+where the answer lives.
+
+So the task is answerable only by guessing that a version bump touches type declarations. Its
+f1=0 is a property of the task, and it must be **removed from the discriminating set**, not counted
+as evidence that the corpus is hard.
+
+**This is why the exclusion criteria matter more than the task count.** A task scoring 0 looks
+identical to a hard task; the difference is whether *anything* can ever solve it. Ten consecutive
+zeros across five distinct configurations is the signal, and it only becomes visible by aggregating
+across waves rather than reading one report.
+
 ## Findings worth keeping
 
 1. **Corpus shape is the lever.** 5–10 source files produces a 0.00–0.95 spread on the control arm;
