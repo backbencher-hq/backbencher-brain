@@ -158,6 +158,33 @@ because there was no token budget. Runs end on the wall clock (which is enforced
 provider erroring. The budgets in the task files are kept and now labelled, rather than deleted,
 because the gap between claimed and actual is itself a finding about the corpus.
 
+## The tasks are expensive enough to break their own budget
+
+Cost per cell across this wave, sorted by wall clock:
+
+| wall | input tokens | outcome |
+|---|---|---|
+| **3,900s** | **23,568,620** | invalid — wall clock exceeded |
+| 2,703s | 13,484,052 | infra_error — model context limit |
+| 1,901s | 11,897,748 | valid |
+| 1,740s | 12,146,444 | valid |
+| 1,469s | 5,215,126 | valid |
+| 1,182s | 2,768,463 | valid |
+
+`6925cc3` (5 source files) blew the wall clock **twice**, at 3,900s and 23.6M tokens each time. That
+is not bad luck: it is a task whose real cost exceeds the budget the corpus gives it. The 5–10 file
+shape that made the corpus discriminate is also what makes it expensive — a task that requires
+cross-file judgement requires the agent to read across files.
+
+**This is a sizing defect with a concrete cause and a concrete fix**: per-file budgets were set by
+extrapolating from `max_wall_s` at 600s/file, while the measured tail needs more. The next corpus
+iteration should set `max_wall_s` from the observed p95 of *that task's own* pilot runs rather than
+from file count, and should drop any task that cannot complete inside the cap, because a task that
+cannot finish cannot measure anything.
+
+The consequence for this page's n is direct: three of the six staged tasks produced only one arm,
+and two of those were consumed by budget exhaustion rather than by an answer.
+
 ## Findings worth keeping
 
 1. **Corpus shape is the lever.** 5–10 source files produces a 0.00–0.95 spread on the control arm;
