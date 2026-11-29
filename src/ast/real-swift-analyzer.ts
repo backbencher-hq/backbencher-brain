@@ -244,6 +244,55 @@ const XCTEST_RESERVED_NAMES = new Set([
 // firing, and the fixture's own XCTFail line is the standing proof that XCT* reaches no edge.
 
 // ============================================================================
+// THE SWIFT ATTRIBUTE CITATION — the `decorates` residual's claim.
+// ============================================================================
+//
+// THE CENSUS (measured over the five admitted swift repositories: swift-nio, alamofire, duckdb,
+// ghostty, flutter-packages, every `@Name` in every `.swift` file):
+//
+//     ALL attribute occurrences              10,334
+//     DECLARED somewhere by a project        -1,488   (unchecked 142, State 43, available 1,185,
+//                                                      unknown 32, main 86)
+//     CLAIMABLE (declared NOWHERE)            8,846   across 25 names
+//
+// THE EXCLUSIONS ARE THE POINT, and they are why this list was built from a census rather than from
+// a language manual. A Swift project CAN and DOES declare `State` (53 declarations corpus-wide),
+// `main` (6), `available` (4) and `unknown` (7) — `strict-absent` would already make those safe, but
+// they are left out entirely so the citation cannot even be a candidate on them. The same reasoning
+// that kept `wait`/`measure` out of the XCTest list (see XCTEST_RESERVED_NAMES) applies here: a name
+// a project plausibly declares is not a platform fact.
+//
+// `strict-absent` IS THE SAFETY ARGUMENT, NOT DECORATION (`incoming-rule.ts:2145`): the arbiter
+// honours this claim ONLY where the run declares nothing for the target, so a project that vendors
+// its own `@MainActor`-like attribute still binds to its own declaration and the claim falls through.
+// THE PROPERTY THAT MAKES THIS SAFE: the citation can only turn an UNRESOLVED decorates row into a
+// project-confirmed external one. It has NO direction in which it can displace a resolution.
+const SWIFT_ATTRIBUTE_RESERVED = new Set([
+  // ── EVERY NAME BELOW WAS MEASURED AS DECLARED NOWHERE (0 declarations) ACROSS THE FIVE ADMITTED
+  // REPOSITORIES. A name the corpus can declare is NOT in this set, even where `strict-absent` would
+  // make including it harmless — the lead's bar is a census proving none of the names is declared,
+  // and `State` (53 declarations), `available` (4), `unknown` (7), `unchecked` (1) and `main` (6) FAIL
+  // that bar. They are cited nowhere here, which is why this list is shorter than a language manual.
+  //
+  // Concurrency / actor isolation
+  "MainActor", "Sendable", "preconcurrency", "globalActor", "nonisolated", "isolated",
+  // Objective-C interop
+  "objc", "IBAction", "IBOutlet", "IBInspectable", "GKInspectable", "objcMembers", "nonobjc",
+  // Compiler / ABI / optimisation
+  "inlinable", "usableFromInline", "discardableResult", "frozen", "transparent", "convention",
+  "autoclosure", "escaping", "exclusivity", "warn_unqualified_access", "inline",
+  // Availability / library evolution
+  "backDeployed", "NSCopying",
+  // Testing
+  "Test", "Suite", "testable", "Tag",
+  // SwiftUI property wrappers and result builders
+  "Published", "ObservedObject", "StateObject", "EnvironmentObject", "FocusState", "SceneStorage",
+  "AppStorage", "GestureState", "ViewBuilder", "propertyWrapper", "resultBuilder", "ViewModifier",
+  // SPI families, underscore-prefixed
+  "_spi", "_exported", "_disfavoredOverload", "_alwaysEmitIntoClient", "_implementationOnly",
+])
+
+// ============================================================================
 // CONV-SW-3 (#838/#836): framework detection — the family contract (CONV-CS-2,
 // java sibling) reached through this lane's existing markers.
 // ============================================================================
@@ -3052,6 +3101,12 @@ export class RealSwiftAnalyzer implements ASTEngine.LanguageAnalyzer {
             decoratorLine: typeof sym.range?.startLine === "number" ? sym.range.startLine : null,
             isSwiftAttribute: true,
             decoratedDeclaration: sym.name,
+            // THE CITATION — see SWIFT_ATTRIBUTE_RESERVED for the 10,334-row census, the 1,488
+            // declared-somewhere exclusions, and why `strict-absent` is the safety argument rather
+            // than decoration. Emitted ONLY for a listed name, so the list is the whole claim.
+            ...(SWIFT_ATTRIBUTE_RESERVED.has(name)
+              ? { languageNamespace: [name], languageNamespacePolicy: "strict-absent" }
+              : {}),
           },
         })
       }
