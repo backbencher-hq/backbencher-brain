@@ -217,6 +217,24 @@ function typeNameLeaves(node: Node, skip: Node | null, out: Node[] = []): Node[]
   return out
 }
 
+/**
+ * A TYPE CONSTRUCTOR SPELLING: upper-case, or a qualified `M.T`.
+ *
+ * A Haskell type VARIABLE is lower-case and is not a declaration, so it is not a dependency an edge can
+ * resolve. Mirrors the analyzer's `typeDependencyLeaves` (HSA12–HSA15).
+ */
+function isTypeCtorName(t: string): boolean {
+  if (!t) return false
+  const c = t.charCodeAt(0)
+  if (c >= 65 && c <= 90) return true
+  return t.indexOf(".") >= 0
+}
+
+/** The type constructors a type expression names, in source order. */
+function typeDependencyLeaves(node: Node, skip: Node | null): Node[] {
+  return typeNameLeaves(node, skip).filter((l) => isTypeCtorName(l.text.trim()))
+}
+
 /** The head of an applied spine, verbatim (a qualified head keeps its dots). */
 function appliedHead(node: Node): string | undefined {
   let cur: Node | null = node
@@ -266,7 +284,9 @@ function instanceOf(node: Node): { cls: string; target: string } | null {
   let target: string | undefined
   if (tp) {
     const direct = named(tp, ["name", "constructor"])
-    if (direct) target = direct.text
+    const qual = named(tp, ["qualified"])
+    if (qual) target = qual.text
+    else if (direct) target = direct.text
     else if (named(tp, ["list"])) target = "[]"
     else {
       const parens = named(tp, ["parens"])
@@ -295,6 +315,10 @@ export function deriveHaskellSurfaceEdges(root: Node, symbols: Array<{ name?: st
     // LOOKUP instead of a comparison so it stays visible, and so a future `calls` member
     // inherits it instead of silently changing this rule.
     if (!SELF_TARGET_LABELS.has(label) && from === target) return
+    // A QUALIFIED SOURCE REPUBLISHING ITS OWN LEAF is a self-edge spelled through the module
+    // (`uses T.Text -> Text`, `uses PP.Doc -> Doc`): the leaf is the source's last segment, so the row
+    // says nothing. The analyzer prunes the node it took the source from; this is the text-level mirror.
+    if (label === "uses" && from.indexOf(".") >= 0 && target === from.slice(from.lastIndexOf(".") + 1)) return
     const k = `${label}|${from}|${target}`
     if (seen.has(k)) return
     seen.add(k)
@@ -344,13 +368,33 @@ export function deriveHaskellSurfaceEdges(root: Node, symbols: Array<{ name?: st
     }
   }
 
-  // ── references: FFI entities ─────────────────────────────────────────────
+  // ── references: FFI entities, BOTH DIRECTIONS ────────────────────────────
+  // `foreign import` brings a C symbol in; `foreign export` publishes a Haskell function out. The same
+  // `<hsName> -> <entity>` reference states which C symbol each side answers to, and the export side
+  // was never read (11 sites in cabal).
   walk(root, (n) => {
-    if (n.type !== "foreign_import") return
+    if (n.type !== "foreign_import" && n.type !== "foreign_export") return
     const sig = named(n, ["signature"])
     const hs = sig ? named(sig, ["variable"])?.text : undefined
     const ent = foreignEntity(n)
-    if (hs && ent) push("references", hs, ent)
+    if (hs && ent && hs !== ent) push("references", hs, ent)
+  })
+
+  // ── exports: a foreign export the header does not already list ────────────
+  walk(root, (n) => {
+    if (n.type !== "foreign_export") return
+    const sig = named(n, ["signature"])
+    const hs = sig ? named(sig, ["variable"])?.text : undefined
+    if (!hs) return
+    let inHeader = false
+    const list = header ? named(header, ["exports"]) : null
+    if (list) {
+      for (let i = 0; i < list.namedChildCount; i++) {
+        const e = list.namedChild(i)
+        if (e?.type === "export" && exportEntryName(e, list, i) === hs) inHeader = true
+      }
+    }
+    if (!inHeader && moduleName !== hs) push("exports", moduleName, hs)
   })
 
   // ── uses: a family's kind/equation types (HS-G3) ─────────────────────────
@@ -381,6 +425,117 @@ export function deriveHaskellSurfaceEdges(root: Node, symbols: Array<{ name?: st
     for (const leaf of typeNameLeaves(n, nameNode)) {
       const t = leaf.text.trim()
       if (t && t !== nm) push("uses", nm, t)
+    }
+  })
+
+  // ── uses: EVERY type-bearing declaration (HSA12–HSA15, 2026-11-29) ───────
+  // The analyzer publishes `uses` from a signature's types, a record field's type, a GADT
+  // constructor's signature, an instance head's other type arguments, and a deriving clause's class
+  // ARGUMENT. This oracle derived only synonyms and families, so the whole class would have read as
+  // fabrication (25,402 rows on cabal: 26,284 analyzer vs 882 before).
+  walk(root, (n) => {
+    if (n.type === "signature") {
+      // Declaration signatures only: an expression annotation (`(e :: T)`) declares nothing, and the
+      // parens form is the expression's own type, not a declaration's.
+      const p = n.parent?.type
+      const isDeclSig =
+        p === "declarations" || p === "local_binds" || p === "class" || p === "instance" ||
+        p === "class_declarations" || p === "instance_declarations" || p === "foreign_import" ||
+        p === "foreign_export"
+      if (!isDeclSig) return
+      // THE TYPE IS THE LAST CHILD (mirror of the analyzer's HSA12 rule): `function`, `context`,
+      // `list`, `apply` are all spellings of the type expression, and a fixed list of names missed
+      // `context` — every `x :: Monad m => …` signature.
+      const nameNode = n.namedChildCount > 0 ? n.namedChild(0) : null
+      if (!nameNode || nameNode.type !== "variable") return
+      const typeNode = n.namedChildCount > 1 ? n.namedChild(n.namedChildCount - 1) : null
+      if (!typeNode) return
+      const source = nameNode.text.trim()
+      if (!source) return
+      // A BARE type name (`acctsep :: Text`) is a `name` NODE, not a wrapper with a name child:
+      // walking its children finds nothing (same defect the analyzer's `pushTypeUses` had).
+      const sigLeaves =
+        typeNode.type === "name" || typeNode.type === "constructor" ? [typeNode] : typeDependencyLeaves(typeNode, null)
+      for (const leaf of sigLeaves) {
+        const target = leaf.text.trim()
+        if (target && target !== source) push("uses", source, target)
+      }
+      return
+    }
+    if (n.type === "field") {
+      const fName = named(n, ["field_name"])?.text.trim()
+      if (!fName) return
+      for (const leaf of typeDependencyLeaves(n, named(n, ["field_name"]))) {
+        const target = leaf.text.trim()
+        if (target && target !== fName) push("uses", fName, target)
+      }
+      return
+    }
+    if (n.type === "gadt_constructor") {
+      const ctor = named(n, ["constructor", "name"])
+      const source = ctor?.text.trim()
+      if (!source) return
+      for (const leaf of typeDependencyLeaves(n, ctor)) {
+        const target = leaf.text.trim()
+        if (target && target !== source) push("uses", source, target)
+      }
+      return
+    }
+    if (n.type === "instance") {
+      const tp = named(n, ["type_patterns"])
+      if (!tp) return
+      // The target is the same one `instanceOf` names for implements (bare, list, or the applied head
+      // inside parens). Reading only a bare `name` child missed `instance FromJSON (DecimalRaw Integer)`
+      // — the parenthesised shape, which is how most instances are written.
+      // `instanceOf` needs a readable class name and returns null for a QUALIFIED class
+      // (`instance Parsec.Stream FieldLineStream m Char`), so the target falls back to the head's own
+      // first type pattern — the same reading `implements` uses when the class is qualified.
+      let source = instanceOf(n)?.target ?? ""
+      if (!source) source = named(tp, ["name", "constructor"])?.text ?? ""
+      // MIRROR THE ANALYZER'S FALLBACK: when the head names no readable target (a TUPLE head,
+      // `instance C (Text, Report a b, Bool)`), the instance is published under its CLASS's name, and
+      // its type arguments attribute to that row. Skipping here made four analyzer rows read as
+      // fabrication that were the lane's documented naming contract.
+      if (!source) source = named(n, ["name"])?.text ?? ""
+      if (!source) return
+      // PRUNE THE TARGET NODE — monotone with the analyzer's `skip`, which prunes the node it took the
+      // target from. Without it a QUALIFIED target republished its own leaf (`PP.Doc -> Doc`, because
+      // the qualified node's children are the module and the constructor).
+      const targetLeaf = source.indexOf(".") >= 0 ? source.slice(source.lastIndexOf(".") + 1) : source
+      for (const leaf of typeDependencyLeaves(tp, null)) {
+        const target = leaf.text.trim()
+        if (target && target !== source) push("uses", source, target)
+      }
+      return
+    }
+    if (n.type === "data_type" || n.type === "newtype") {
+      const dn = named(n, ["name"])?.text
+      if (!dn) return
+      const dv = named(n, ["deriving"])
+      if (!dv) return
+      const entries: Node[] = []
+      const grabD = (nn: Node) => {
+        for (let i = 0; i < nn.namedChildCount; i++) {
+          const c = nn.namedChild(i)
+          if (!c) continue
+          if (c.type === "apply") entries.push(c)
+          else if (c.type === "parens") grabD(c)
+        }
+      }
+      const tuple = named(dv, ["tuple"])
+      if (tuple) grabD(tuple)
+      grabD(dv)
+      for (const entry of entries) {
+        for (let k = 1; k < entry.namedChildCount; k++) {
+          const arg = entry.namedChild(k)
+          if (!arg) continue
+          const leaves = arg.type === "name" || arg.type === "constructor" ? [arg] : typeDependencyLeaves(arg, null)
+          for (const leaf of leaves) {
+            const target = leaf.text.trim()
+            if (target && target !== dn) push("uses", dn, target)
+          }
+        }
+      }
     }
   })
 

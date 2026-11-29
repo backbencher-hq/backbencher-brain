@@ -16370,6 +16370,8 @@ export function deriveHaskellEdges(root: any): { label: string; from: string; ta
             // ANY enclosing scope: an operator defined in an instance body is still declared in
             // THIS FILE, and the analyzer's flat declaredFunctions set resolves it (symmetry).
             {
+            // THIS is a DEFINITION HEAD, where an infix WITH operands (`x <> y = …`) is exactly the
+            // declaration form. The bare-operator guard belongs to the SIGNATURE branch below, not here.
             const op = head.namedChildren.find((c: any) => c.type === "operator")
             // HSD19 mirror: backtick-operator definitions declare the
             // infix_id's variable; constructor/tuple-pattern heads declare
@@ -16387,6 +16389,14 @@ export function deriveHaskellEdges(root: any): { label: string; from: string; ta
       }
       // NO early return: where/let locals hold more callables.
     }
+    if (t === "field") {
+      // HSA17 mirror — a record field is a SELECTOR FUNCTION (`data P = P { a :: Int }` declares
+      // `a :: P -> Int`), so `a p` is a call. The analyzer registers the field name as a callable;
+      // this pass did not, so every selector application would read as a call it missed.
+      const fnNode = n.namedChildren.find((c: any) => c.type === "field_name")
+      const fText = fnNode?.text?.trim()
+      if (fText) declared.add(fText)
+    }
     if (t === "signature" && !inBody) {
       // HSD17 mirror: only DECLARATION signatures declare callables
       // (declarations/local_binds/class/instance bodies). Expression-position
@@ -16397,7 +16407,7 @@ export function deriveHaskellEdges(root: any): { label: string; from: string; ta
       if (p2 === "declarations" || p2 === "local_binds" || p2 === "class" || p2 === "instance" || p2 === "class_declarations" || p2 === "instance_declarations" || p2 === "foreign_import") {
         const nameNode = n.namedChildCount > 0 ? n.namedChild(0) : null
         if (nameNode?.type === "variable") declared.add(nameNode.text)
-        else if (nameNode) {
+        else if (nameNode && (nameNode.type === "prefix_id" || (nameNode.type === "infix" && nameNode.namedChildCount === 1))) {
           // AN OPERATOR DECLARATION: `(<>) :: a -> a -> a` names a callable, and the analyzer
           // resolves operator applications against it. Without this the truth derived no call for
           // a locally DEFINED operator — measured on cabal's 40-file draw: 41 `<<>>` applications
@@ -16442,7 +16452,9 @@ export function deriveHaskellEdges(root: any): { label: string; from: string; ta
       let target: string | undefined
       if (tp) {
         const direct = tp.namedChildren.find((c: any) => c.type === "name" || c.type === "constructor")
-        if (direct) target = direct.text
+        const qual = tp.namedChildren.find((c: any) => c.type === "qualified")
+        if (qual) target = qual.text
+        else if (direct) target = direct.text
         else {
           const list = tp.namedChildren.find((c: any) => c.type === "list")
           if (list) target = "[]"
@@ -16450,7 +16462,10 @@ export function deriveHaskellEdges(root: any): { label: string; from: string; ta
             const parens = tp.namedChildren.find((c: any) => c.type === "parens")
             const ap = parens?.namedChildren.find((c: any) => c.type === "apply")
             const first = ap?.namedChildCount ? ap.namedChild(0) : null
-            if (first) target = first.text
+            // M60 (#924) mirror — the TARGET TYPE'S NAME, not the whole application: `(M1 i c f)`
+            // names M1. This pass published the applied spine verbatim, so every such instance read as
+            // an `implements` row the analyzer "missed" (and vice versa) while both sides meant M1.
+            if (first) target = haskellAppliedHeadName(first) ?? first.text
           }
         }
       }
@@ -16465,6 +16480,22 @@ export function deriveHaskellEdges(root: any): { label: string; from: string; ta
       continue
     }
     if (t === "data_type" || t === "newtype") {
+      // HSA17 mirror — RECORD FIELDS ARE SELECTORS, declared inside the data declaration. This pass
+      // `continue`s below (data bodies are declarations, not call sites), so the generic `field` branch
+      // never saw them and every selector application (`file opts`) read as a call the analyzer
+      // "missed" (the largest single class in the hledger draw's unexplained rows).
+      {
+        const stackF: any[] = [n]
+        while (stackF.length > 0) {
+          const x = stackF.pop()!
+          if (x.type === "field") {
+            const fnNode = x.namedChildren.find((c: any) => c.type === "field_name")
+            const fText = fnNode?.text?.trim()
+            if (fText) declared.add(fText)
+          }
+          for (let i = 0; i < x.namedChildCount; i++) stackF.push(x.namedChild(i))
+        }
+      }
       const nameNode = n.namedChildren.find((c: any) => c.type === "name")
       const dn = nameNode?.text
       if (dn) {
@@ -16555,7 +16586,7 @@ export function deriveHaskellEdges(root: any): { label: string; from: string; ta
     const t = n.type
 
     if (t === "apply" || t === "infix" || t === "record") {
-      if (t === "apply" && fn) {
+      if (t === "apply" && fn && !isTypePos(n)) {
         const head = n.namedChildCount > 0 ? n.namedChild(0) : null
         if (head?.type === "variable") {
           const tg = haskellResolveTarget(head.text, locals, declared, declaredOps)
@@ -16682,6 +16713,41 @@ export function deriveHaskellEdges(root: any): { label: string; from: string; ta
         if (ctor?.text && !inDecl && !isPatternPos(n)) push("instantiates", fn, ctor.text)
       }
     }
+    // HSA18–HSA20 mirror (2026-11-29): record field references, operator sections, view patterns.
+    if (t === "record" && fn) {
+      for (const upd of n.namedChildren) {
+        if (upd?.type !== "field_update") continue
+        const fName = upd.namedChildren.find((c: any) => c.type === "field_name")
+        const fText = fName?.text?.trim()
+        if (fText) push("references", fn, fText)
+      }
+    }
+    if ((t === "right_section" || t === "left_section") && fn) {
+      const op = n.namedChildren.find((c: any) => c.type === "operator")
+      const backtick = n.namedChildren.find((c: any) => c.type === "infix_id")
+      const btName = backtick?.namedChildren.find((c: any) => c.type === "variable")
+      if (op?.text && op.text !== "$") {
+        const tg = haskellResolveTarget(op.text, locals, declared, declaredOps)
+        if (tg !== undefined) push("calls", fn, tg)
+      } else if (btName?.text) {
+        const tg = haskellResolveTarget(btName.text, locals, declared, declaredOps)
+        if (tg !== undefined) push("calls", fn, tg)
+      }
+    }
+    if (t === "view_pattern" && fn) {
+      const first = n.namedChildCount > 0 ? n.namedChild(0) : null
+      let head: any = first
+      if (first?.type === "apply") head = first.namedChildCount > 0 ? first.namedChild(0) : null
+      if (head?.type === "variable") {
+        const tg = haskellResolveTarget(head.text, locals, declared, declaredOps)
+        if (tg !== undefined) push("calls", fn, tg)
+      } else if (head?.type === "qualified") {
+        const mod = head.namedChildren.find((c: any) => c.type === "module")
+        const func = head.namedChildren.find((c: any) => c.type === "variable")
+        const modText = mod?.text?.replace(/\.$/, "") ?? ""
+        if (modText && func?.text) push("calls", fn, `${modText}.${func.text}`)
+      }
+    }
     if (t === "signature") {
       // HSD17 mirror: declaration signatures are TYPE trees — no calls inside,
       // never descend (the old descent fabricated type-application calls like
@@ -16765,7 +16831,60 @@ export function deriveHaskellEdges(root: any): { label: string; from: string; ta
     }
   }
   for (const op of declaredOps) if (!declared.has(op)) declared.add(op)
+  // MIRROR THE LANE'S LOCAL-BINDING IDENTITY (HSA/`applyBindingIdentities`): the analyzer rewrites
+  // every edge whose target IS a where/let local into `${source}\u0000${identity}`, the fleet's
+  // `<callable>\u0000<binding>` spelling, so a scoped target can never be mistaken for a module-level
+  // name. This derivation emitted the bare identity, so every call into a where-local read as a row
+  // the analyzer fabricated (hledger draw: 58 rows, all `calls`, all of this one shape).
+  {
+    const localIdentities = new Set<string>()
+    for (const block of localScopes.blockLocals.values()) for (const id of block.values()) localIdentities.add(id)
+    if (localIdentities.size > 0) {
+      for (const e of edges) {
+        if (!localIdentities.has(e.target)) continue
+        e.target = `${e.from}\u0000${e.target}`
+      }
+    }
+  }
   return edges
+}
+
+/** The head of an applied type spine, verbatim — `M1 i c f` names M1 (mirror of the analyzer's
+ *  `haskellAppliedHeadName`, M60 #924). */
+function haskellAppliedHeadName(node: any): string | undefined {
+  let cur: any = node
+  let guard = 0
+  while (cur && guard++ < 64) {
+    if (cur.type === "apply" || cur.type === "parens" || cur.type === "strict") {
+      cur = cur.namedChildCount > 0 ? cur.namedChild(0) : null
+      continue
+    }
+    break
+  }
+  return cur?.text || undefined
+}
+
+/** Type territory (mirror of the analyzer's `HASKELL_TYPE_BEARING_NODES`): a visible TYPE application
+ *  `@(T a b)` hosts an `apply` spelled like a call and no call at all. */
+const HASKELL_TYPE_NODES = new Set([
+  "type", "signature", "type_synomym", "type_synonym", "data_type", "newtype",
+  "type_patterns", "type_family", "type_instance", "deriving", "deriving_instance",
+  "class", "instance", "strict_field", "field_pattern", "forall",
+  "quantified_variables", "promoted", "type_params", "constraint", "context",
+  "deriving_strategy", "via", "kind_signature", "arity", "kind", "children",
+  "type_application",
+])
+function isTypePos(node: any): boolean {
+  let cur = node.parent
+  let guard = 0
+  while (cur && guard++ < 256) {
+    if (HASKELL_TYPE_NODES.has(cur.type)) return true
+    if (cur.type === "match" || cur.type === "do" || cur.type === "bind" ||
+        cur.type === "let_in" || cur.type === "lambda" || cur.type === "record" ||
+        cur.type === "guard") return false
+    cur = cur.parent
+  }
+  return false
 }
 
 function isPatternPos(node: any): boolean {
