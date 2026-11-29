@@ -777,6 +777,60 @@ export class RealErlangAnalyzer implements ASTEngine.LanguageAnalyzer {
   }
 
   /**
+   * ER-D1 (RE-DECIDED 2026-11-29, by measurement — see
+   * validation/m14/verification/ERLANG-STATE.md §ER-D1): a remote call's target spells the
+   * callee ARITY-EXACTLY as `<module>:<name>/<arity>`.
+   *
+   * ## What was measured, and why the old spelling lost
+   *
+   * The old rule was "the target KEEPS `module:function`" and "no symbol carries a
+   * `qualifiedName` alias" — a ruling recorded so nobody would fix it. The cause census priced
+   * the consequence: **231,623 `calls` edges (87% of the lane's whole 265,730-row residual)
+   * could not bind to anything**, because production's strategy 1 joins
+   * `target_external = qualified_name` (`parallel-indexer.ts:6407`) over a table built
+   * `GROUP BY qualified_name` (`:6396`), and the gate indexes a qualified key only when it
+   * DIFFERS from the name (`incoming-gate.ts:1611`). With no alias published, a colon-spelled
+   * target named nothing by construction.
+   *
+   * The half of ER-D1 that SURVIVES is the COMPOSITION half: the module qualifier stays on the
+   * edge. Flattening `lists:map` to a bare `map` would conflate every module's `map/2`, and
+   * nothing measured here supports that.
+   *
+   * The half that is OVERTURNED is the ARITY-LOSING half, and the number that decides it is
+   * arity, exactly as the ruling's own counter-argument predicted:
+   *
+   *   Q-A  `module:name`          resolves 101,554 and AMBIGUATES 119,624  — net NEGATIVE, rejected
+   *   Q-B  `module:name/arity`    resolves 221,181 of 231,702  (95.46%), ambiguates 0 BY CONSTRUCTION
+   *
+   * **15,039 qualified spellings in this corpus are declared at MORE THAN ONE arity**
+   * (`elixir_tokenizer:tokenize` at {1,3,4,5}, `elixir_utils:get_line` at {1,2}, …). Erlang
+   * identity is `(name, arity)` (ER-D2), so a spelling without the arity collapses two or more
+   * DISTINCT functions into one key — which is why Q-A creates more ambiguity than it removes.
+   *
+   * ## Why the arity comes from `metadata.callArity` and is not recomputed
+   *
+   * The edge already carries it. Computing it a second time here would be a second counter for
+   * one fact, and the two would eventually disagree — the lane has already paid for that shape
+   * (ER-D45: the gate read the bare name while the edge recorded the arity).
+   *
+   * ## The `/` is load-bearing and it collides with exactly ONE mechanism
+   *
+   * Three slices of the arbiter split on `/`: the `sourcePathClaim` (which THIS lane never sets
+   * — `grep sourcePathClaim src/ast/real-erlang-analyzer.ts` is empty), `namespaceSlash` (only
+   * for a lane that opts in), and the CLAIM-CARRYING audit lines (`incoming-rule.ts:1389`,
+   * `:1880`), which DESCRIBE a target rather than classify it and move no count. So the shape
+   * collides with no count, and the re-run census is what proves that rather than this comment.
+   */
+  private qualifiedCallTarget(moduleColonName: string, arity: number): string {
+    return `${moduleColonName}/${arity}`
+  }
+
+  /** The module a qualified spelling may name, or undefined when the file declares none (ER-D32). */
+  private qualifiedModuleOf(ctx: ErlangContext): string | undefined {
+    return ctx.moduleName && ctx.moduleName.length > 0 ? ctx.moduleName : undefined
+  }
+
+  /**
    * The inverse of `fnKey`, for the two places that must go back from a collected
    * "name/arity" entry to a symbol. Erlang function names cannot contain `/`, so
    * the LAST slash is the separator and a name like `mod/1` never appears here.
@@ -1495,6 +1549,22 @@ export class RealErlangAnalyzer implements ASTEngine.LanguageAnalyzer {
         nodeType: "function_clause",
         arity,
         clauseCount: ctx.clauseCountByKey.get(key) ?? 1,
+        // ER-D1 (re-decided 2026-11-29): the DECLARATION side of the arity-exact qualified
+        // spelling. `qualifiedCallTarget` publishes a remote call as
+        // `<module>:<name>/<arity>`; production's strategy 1 joins that against
+        // `brain_symbol.qualified_name`, so without an identical spelling on this side the
+        // new target would name nothing at all and the wall would simply move.
+        //
+        // It rides `metadata.fqn` rather than a top-level `qualifiedName` field because
+        // `pool-worker.ts:1694` already normalises `qualifiedName: s.qualifiedName ||
+        // s.metadata?.fqn || …` and the gate reads `metadata.fqn` too
+        // (`incoming-gate.ts:1604`) — so the store and the arbiter see the SAME spelling
+        // without `UniversalSymbol` in the shared engine.ts needing a new field.
+        //
+        // ASSIGNED ONLY WHEN THE MODULE IS KNOWN. A module-less include fragment (ER-D32)
+        // has no module half, so it gets no alias: a path-shaped fake would be worse than
+        // the absent spelling, and `ownerNameOf` would hand it the file path.
+        ...(this.qualifiedModuleOf(ctx) ? { fqn: `${this.qualifiedModuleOf(ctx)}:${name}/${arity}` } : {}),
         ...(clause ? { line: clause.startPosition.row + 1 } : {}),
         ...(info?.macroHead ? { isMacroHead: true } : {}),
         ...(spec ? { hasSpec: true, specLine: spec.line } : {}),
@@ -1613,7 +1683,7 @@ export class RealErlangAnalyzer implements ASTEngine.LanguageAnalyzer {
         this.pushRel(
           ctx,
           source,
-          `${modAtom.text}:${fnAtom.text}`,
+          this.qualifiedCallTarget(`${modAtom.text}:${fnAtom.text}`, arity),
           ASTEngine.RelationshipType.Calls,
           0.9,
           { erlangSpecific: true, context: "remote function call", callArity: arity },
@@ -1640,7 +1710,7 @@ export class RealErlangAnalyzer implements ASTEngine.LanguageAnalyzer {
         this.pushRel(
           ctx,
           source,
-          `${mod}:${fnAtom.text}`,
+          this.qualifiedCallTarget(`${mod}:${fnAtom.text}`, arity),
           ASTEngine.RelationshipType.Calls,
           0.9,
           { erlangSpecific: true, context: "remote function call", callArity: arity, macroModule: true },

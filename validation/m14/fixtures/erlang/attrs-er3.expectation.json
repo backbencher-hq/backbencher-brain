@@ -180,7 +180,7 @@
     {
       "type": "calls",
       "from": "run",
-      "target": "lists:seq",
+      "target": "lists:seq/2",
       "meta.callArity": 2,
       "line_number": 35,
       "meta.evidenceClass": "reference_qualified"
@@ -225,7 +225,7 @@
       "type": "imports",
       "from": "attrs_er3",
       "target": "local.hrl",
-      "note": "ER-D46: an include is NOT an import — `-import(Mod,[f/a])` keeps imports+references (ER-D41); an include splices text"
+      "note": "ER-D46: an include is NOT an import \u2014 `-import(Mod,[f/a])` keeps imports+references (ER-D41); an include splices text"
     },
     {
       "type": "references",
