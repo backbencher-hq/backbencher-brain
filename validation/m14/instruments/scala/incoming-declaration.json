@@ -10,7 +10,7 @@
   "population": "parsed=19347/19347 admitted=19347 exts=scala,sc,sbt index=no",
   "metric": "ambiguous counted by DECLARATIONS (distinct-file declarations), not distinct kinds",
   "analyzer": "src/ast/real-scala-analyzer.ts",
-  "analyzerDigest": "sha256:a003da8ae1460b8a",
+  "analyzerDigest": "sha256:906f541eeaa54805",
   "generated": "2026-10-23",
   "measurementForm": "one arm run over the whole admitted population",
   "populationNote": "THE POPULATION IS THE WHOLE ADMITTED SET. MEASURED over BB_CORPUS_ROOT=$PWD/.corpus on 2026-10-22: 19347 admitted files of 19347 paths, 4 repositories (scala3 18,616 \u00b7 cats-effect 462 \u00b7 gql-sangria 267 \u00b7 pixie 2), 199 symlinked directories followed over 202 corpus entries, 0 files over the 1 MiB cap. THE RULE: the admitted set is the GIT-TRACKED set, `git ls-files` per repository under the cap, extensions .scala/.sc/.sbt \u2014 NOT a disk walk. THE SCOPE: index=no, the PER-FILE population: resolution is per project (the repository a file belongs to), which is production's scope. THE ARM PARSED 19347 OF 19347 FILES, so the whole population was measured and no stride or subsample is involved. \u21d2 THE PREVIOUS DECLARATION'S corpusTotal: 18964 IS SUPERSEDED: it was generated 2026-10-10 with corpusRepos: 2, and the 383-file delta is the net of corpus growth that this lane does not decompose from a number alone.",
@@ -76,6 +76,143 @@
     "signoff": "PASS on the four conditions it owns"
    },
    "notRerun": "the 19,347-file whole-population arm (box memory; see FINAL-ROUND-JVM-SWIFT-2026-11-29.md \u00a77)"
+  },
+  "instrumentReconciliation20261129": {
+   "what": "The per-type numbers in `types` are a WHOLE-POPULATION reading measured 2026-10-23, BEFORE this round's fixes. They are kept as the closure record and are NOT today's analyzer's output. This block carries the post-fix readings so a reader cannot attribute a pre-fix number to post-fix code.",
+   "staleRows": {
+    "overrides": {
+     "instrument": {
+      "edges": 15601,
+      "resolved": 0
+     },
+     "whyStale": "SDJ-14 fixed the target spelling (`Owner.member` -> bare member name via localEdgeName). The instrument's 0 is the PRE-FIX column; it is the defect the round found, not today's behavior.",
+     "postFix": {
+      "arm": "cats-effect + gql-sangria, 729 files",
+      "edges": 1415,
+      "resolved": 1415,
+      "split": {
+       "ancestorVerified": 1110,
+       "selfBound": 305,
+       "limit": "per-file only; no project index, so an ancestor declared in another file reads self-bound. 305 is a CEILING."
+      }
+     },
+     "artifacts": [
+      "validation/m14/measurements/scala-arm-postfix-full-2026-11-29.txt",
+      "validation/m14/measurements/scala-overrides-split-cats-effect-2026-11-29.txt",
+      "validation/m14/measurements/scala-overrides-split-gql-sangria-2026-11-29.txt"
+     ]
+    },
+    "decorates": {
+     "instrument": {
+      "edges": 0
+     },
+     "whyStale": "SDJ-20 (2026-11-29): `decorates` was a MISSING EMITTER. The analyzer had read annotations onto symbol.decorators since M14 while publishing no edge.",
+     "postFix": {
+      "arm": "cats-effect, 462 files",
+      "edges": 416,
+      "resolved": 0,
+      "ambiguous": 73,
+      "otherUnresolved": 343,
+      "note": "the 343 unresolved are EXTERNAL annotation vocabulary (Benchmark, tailrec, deprecated, static, inline, Param) and are NOT claimed"
+     },
+     "artifacts": [
+      "validation/m14/measurements/scala-arm-decorates-cats-effect-2026-11-29.txt",
+      "validation/m14/measurements/scala-decorates-census-2026-11-29.txt"
+     ]
+    },
+    "references": {
+     "instrument": {
+      "edges": 322518,
+      "resolved": 70275
+     },
+     "whyStale": "SDJ-15 published type parameters as symbols (type-param class) and SDJ-17 removed the `*` placeholder fabrications; SDJ-19 added the bare-platform-type claim.",
+     "postFix": {
+      "arm": "cats-effect, 462 files",
+      "edges": 17772,
+      "resolved": 7365,
+      "note": "edge count moved DOWN by the 230 removed `*` rows; resolved moved UP 3,402 -> 7,365"
+     },
+     "artifacts": [
+      "validation/m14/measurements/scala-arm-star-cats-effect-2026-11-29.txt"
+     ]
+    },
+    "imports": {
+     "note": "census, not a fix \u2014 no claim is possible; `cats` is a SHARED root",
+     "artifacts": [
+      "validation/m14/measurements/scala-imports-classes-2026-11-29.txt"
+     ]
+    }
+   },
+   "censuses20261129": {
+    "calls": {
+     "residual": 9974,
+     "B2_analyzerDefect": 0,
+     "classes": {
+      "B1_ambiguous": 7176,
+      "A6_externalMember": 1257,
+      "A4_testFramework": 556,
+      "A2_stdlibBare": 555,
+      "A1_sbtDsl": 331,
+      "A7_sbtOther": 94,
+      "A5_thirdParty": 5
+     },
+     "closure": "EXACT",
+     "artifact": "validation/m14/measurements/scala-calls-classes-cats-effect-2026-11-29.json"
+    },
+    "instantiates": {
+     "residual": 2745,
+     "D2": 0,
+     "D1": 1215,
+     "stdlibBare": 1006,
+     "floor": 498,
+     "claimable": 11,
+     "closure": "EXACT"
+    },
+    "uses": {
+     "residual": 1358,
+     "D2": 0,
+     "D1": 663,
+     "floor": 695,
+     "closure": "EXACT"
+    },
+    "extends": {
+     "residual": 415,
+     "D2": 0,
+     "D1": 201,
+     "stdlibBare": 116,
+     "floor": 63,
+     "claimable": 3,
+     "closure": "EXACT"
+    },
+    "imports": {
+     "residual": 701,
+     "claimable": 9,
+     "closure": "EXACT",
+     "finding": "`cats` is a SHARED root \u2014 the project owns cats.effect, cats-core owns cats.syntax, so a root claim trades 124 correct rows for 198 wrong ones"
+    }
+   },
+   "fallbackRate20261129": {
+    "population": "cats-effect, 462 files",
+    "astPath": 462,
+    "degraded": 0,
+    "errorNodes": 0,
+    "note": "0 over-5MB, 0 over-1MB structural, 0 engine throws \u2014 this population is 100% analyzer output. The 3 files that parse and publish zero symbols are .sbt build scripts with no declarations.",
+    "artifact": "validation/m14/measurements/scala-fallback-rate-2026-11-29.txt"
+   },
+   "typeVerdicts20261129": {
+    "decorates": "was a MISSING EMITTER, fixed (416 edges)",
+    "renders": "REAL ABSENCE in substance \u2014 4 toHTML declarations all in ONE file (scaladoc-js, 22 files of 19,182), each building DOM elements rather than naming a component; no emitter built",
+    "part_of": "REAL ABSENCE \u2014 a DART-ONLY concept (types.ts:162-190, part/part of with mandatory metadata.partRole); not remapped onto contains",
+    "depends": "FLEET-WIDE ABSENCE \u2014 0 emitters across all analyzers; the doc row claiming it was corrected",
+    "mixes_in": "emits (4 sites), measured 5,742 edges / 4,556 resolved"
+   },
+   "gates": {
+    "fixtures": "88/88 pass",
+    "mutants": "50/50 caught",
+    "grammarAudit": "scala PASS refs=95 unknown=0 unknownFields=0",
+    "docVsInstrument": "dead citations 0, digest current",
+    "signoff": "11/11 PASS"
+   }
   }
  },
  "rules": {

@@ -286,24 +286,50 @@ Population note, because it decides what a 200-file draw can see: **15,701 of th
 sources. `compiler/` is 722 and `library/` is 894. A draw that starts in
 `project/` (which is what NFILES=200 does) is 35 files of build definition.
 
-### The per-type table, whole population
+### The per-type table, WHOLE POPULATION — the committed instrument, not a sample
 
-| type | verdict | edges | files | distinct (src,tgt) | target resolves (corpus name set) | conf | R7 placeholder endpoints |
-|---|---|---|---|---|---|---|---|
-| calls | EMITTED | 219,550 | 11,451 | 107,534 | 212,686 (96.9%) | 0.9 | 21 |
-| references | EMITTED | 292,174 | 17,250 | 230,459 | 254,251 (87.0%) | 0.9 | 894 |
-| contains | EMITTED | 181,373 | 16,127 | 161,939 | 181,373 (100.0%) | 1.0 | 283 |
-| uses | EMITTED | 59,799 | 7,370 | 58,603 | 51,400 (86.0%) | 0.9 | 9 |
-| instantiates | EMITTED | 59,148 | 8,753 | 35,615 | 55,611 (94.0%) | 0.9 | 14 |
-| extends | EMITTED | 21,753 | 7,965 | 18,438 | 19,519 (89.7%) | 1.0 | 0 |
-| overrides | EMITTED | 15,601 (instrument) | — | — | **1,415/1,415 on the 729-file post-fix arm**; the 14,231/0 in this row was the PRE-FIX spelling, see below | 1.0 / 0.9 / 0.5 | 0 |
-| implements | EMITTED | 4,453 | 818 | 4,392 | 4,289 (96.3%) | 1.0 | 0 |
-| imports | GAP (carrier note) | 0 on relationships | 0 | 0 | — | — | — |
-| exports | EMITTED | 57,557 (instrument) | — | — | 57,136 (99.3%) | 1.0 / 0.65 | 8 |
+This table used to carry an M12-era reading (852,481 edges over a 200-file-derived sample) whose
+`imports` row said "GAP (carrier note) | 0 on relationships" — which was FALSE, and whose `mixes_in`,
+`decorates`, `renders`, `part_of` and `depends` rows did not exist at all. It is now transcribed
+directly from `validation/m14/instruments/scala/incoming-declaration.json`, whose closure is exact.
 
-Total: **852,481 relationship edges, 233,490 symbols, 73,072 distinct symbol
-names.** Off-vocabulary relationship types emitted: **0** — every edge the analyzer
-publishes carries one of the ten production values (`engine.ts:445-466`).
+| type | edges | resolved | ambiguous | otherUnresolved | external | unclassed |
+|---|---|---|---|---|---|---|
+| calls | 247,731 | 124,505 | 109,650 | 13,576 | 0 | 0 |
+| uses | 64,399 | 18,387 | 36,262 | 9,750 | 0 | 0 |
+| contains | 194,234 | 194,234 | 0 | 0 | 0 | 0 |
+| imports | 31,635 | 2,057 | 2,753 | 14,325 | 12,500 | 0 |
+| references | 322,518 | 70,275 | 196,483 | 53,073 | 2,687 | 0 |
+| exports | 57,557 | 57,136 | 246 | 174 | 1 | 0 |
+| extends | 22,281 | 14,653 | 5,065 | 2,440 | 123 | 0 |
+| implements | 571 | 412 | 129 | 30 | 0 | 0 |
+| overrides | 15,601 | 0 | 0 | 15,570 | 31 | 0 |
+| instantiates | 77,588 | 26,923 | 39,196 | 11,150 | 319 | 0 |
+| decorates | 0 | 0 | 0 | 0 | 0 | 0 |
+| renders | 0 | 0 | 0 | 0 | 0 | 0 |
+| mixes_in | 5,742 | 4,556 | 781 | 399 | 6 | 0 |
+| part_of | 0 | 0 | 0 | 0 | 0 | 0 |
+
+**TOTAL: 1,039,857 edges, 513,138 resolved (49.35%), 390,565 ambiguous, 120,487 otherUnresolved, 15,667 external, 0 unclassed — closure EXACT (`sum` = 1,039,857).**
+
+`collRes` (144,218, a `contains` sub-count) and `ambKind` (356,072) are reported BESIDE these columns rather than inside them, because they are overlapping counts and
+adding them to the closure would double-count.
+
+#### WHICH NUMBERS IN THIS TABLE ARE PRE-FIX, and what replaced them
+
+The instrument is a whole-population reading from **2026-10-23**. Three of its rows describe code that
+no longer exists, and the instrument's `meta.instrumentReconciliation20261129` carries the post-fix
+readings so a reader cannot attribute a pre-fix number to today's analyzer:
+
+| row | instrument (pre-fix) | post-fix, measured | what changed |
+| --- | --- | --- | --- |
+| `overrides` | 15,601 / **0 resolved** | **1,415 / 1,415** on a 729-file arm | SDJ-14: the target spelling was `Owner.member`, which no declaration key can answer |
+| `decorates` | **0 edges** | **416 edges** on cats-effect | SDJ-20: was a MISSING EMITTER — annotations were read onto the payload while no edge was published |
+| `references` | 322,518 / 70,275 | 17,772 / **7,365** on cats-effect | SDJ-15 published type parameters (+3,963 resolved, edge count unchanged); SDJ-17 removed 230 `*` placeholder rows; SDJ-19 added the bare-platform claim |
+
+**`overrides` is also the row where a `resolved` total must never be quoted alone:** the measured split
+is **1,110 ancestor-verified (78.4%) / 305 self-bound (21.6%)**, because a resolved bare-leaf row binds
+the overriding member too. See the `overrides` row in the ontology table above.
 
 ### `overrides` resolved at 0.0% — and THIS SECTION'S OLD READING WAS WRONG (corrected 2026-11-29)
 
