@@ -1811,6 +1811,25 @@ forbids argument-as-row / leaf-only target / def-line / duplicate rows) and
 `python/decorators-nested-local-emits-nothing` (a bare `{type: decorates}` forbid wildcard — ANY row on a
 local def fails, including re-attribution).
 
+### `# type:` comments are RULED OUT of scope, with their population measured (PY-D46)
+
+`xs = []  # type: list[Payload]` declares a type in a COMMENT. Measured with CPython's own
+`ast.parse(..., type_comments=True)` over the corpus: **304 type comments in 89 files**, and the
+overwhelming majority name only primitives and typing constructs (`str` 277 occurrences, `None` 59,
+`bool` 40, `dict` 40, `list` 40, `bytes` 34, `Set` 32, `Optional` 21) — roughly **60** name a project
+type.
+
+It is not implemented, and the reason is the INSTRUMENT rather than the value. A type comment is not in
+the tree: tree-sitter attaches it as a sibling `comment` node, so reading it means scanning TEXT — and
+the only text reader this analyzer has is a character scan that cannot tell `# type: (int) -> str` from
+a type expression and would have to be mirrored in the oracle **by the same scan**. Two derivations of
+one text scan are one derivation, which is precisely the trap the `cast` mirror's dead code taught this
+round. The reliable reader is CPython's `ast`, a parse-level capability this lane does not have.
+
+The contrast is what makes the boundary defensible: PEP 695 aliases (PY-D45) and `cast`/`TypeVar`
+(PY-D44) are IN the tree, so both instruments can read them independently — which is why those were
+implemented and this is declared.
+
 ### A PEP 695 alias names a type in its VALUE (PY-D45, 2026-11-27)
 
 `type Vec = list[Payload]` publishes the symbol `Vec` (kind `type`) and, before this rule, **no
