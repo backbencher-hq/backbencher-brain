@@ -495,6 +495,22 @@ resolution of every dotted base whose leaf is declared once. Using the qualifier
 **ambiguous** requires the project key space — a COMPLETE index — which is the same wall as §3.16 and
 §3.17.
 
+### 3.19 The owner channel's declined rows are the mechanism working, not a cost to recover
+
+The arbiter models production's owner rule and prints its ledger (`python-gate-type-alias-2026-11-27.log`):
+**157,111 rows carried `metadata.owner` → 97,144 resolved, 59,967 declined** (direct 70,433 · noMember
+47,139 · inherited/other), against the name model **4,724 rows the channel resolves that the name count
+called ambiguous or unresolved**, and **11,802 the channel DECLINED whose name would have resolved**.
+
+The 11,802 are the one number that looks like a cost and is not. The channel declines when the PROVEN
+owner type does not declare the member; the name model would then bind the leaf to whatever same-named
+declaration the project happens to have — a statement about the code the evidence contradicts. Recovering
+those rows means preferring a name coincidence over an owner proof, which is the false-binding class this
+lane refused at its first review (the 5 python / 432 typescript / 276 javascript items that bind to a
+project symbol merely sharing a name). So the answer to "price the owner-channel cost" is that the cost
+BOUGHT 4,724 resolutions the name count could not make and 47,139 refusals that would otherwise have been
+guesses, and the only way to "recover" the 11,802 is to lie on purpose.
+
 ## 4. The independent differential is clean on all eleven types
 
 `script/m14/oracles/python-truth-diff.ts` derives every label from the tree without importing the
