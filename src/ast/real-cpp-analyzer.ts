@@ -6433,6 +6433,19 @@ const declaredReturnType = (node: Node | null, declarator: Node | null): string 
               const nameNode = n.childForFieldName?.("name") ?? n.namedChild(0)
               written = String(nameNode?.text ?? written).trim()
             }
+            // ONE TOKEN, NOT A DECLARATION FRAGMENT: a type node's text can carry the declarator with it
+            // (`HINSTANCE instance`, `wchar_t* command_line` — macro-expanded parameter lists parse
+            // that way), and the type is the FIRST token. Found by `cpp-name-shape-audit.ts` on a draw
+            // after this emission landed: two rows whose "name" contained a space.
+            {
+              let cut = written.length
+              for (const sep of [" ", "\t", "\n", "\r"]) {
+                const i = written.indexOf(sep)
+                if (i >= 0 && i < cut) cut = i
+              }
+              written = written.slice(0, cut)
+            }
+            while (written.length > 0 && (written.endsWith("*") || written.endsWith("&"))) written = written.slice(0, -1)
             const lt = written.indexOf("<")
             if (lt > 0) written = written.slice(0, lt)
             // OFF-BY-ONE THAT ONLY A PROBE CATCHES: `lastIndexOf("::")` is -1 when the spelling has no
