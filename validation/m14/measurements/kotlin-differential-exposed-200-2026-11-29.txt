@@ -1,0 +1,3 @@
+  [cold-pool] Exposed:kotlin: 200/200 fresh (rot 1, corpus 788)
+[Exposed] kotlin: files=200 tree-truth=20214 file-level-label-target-covered=20214 (100%) MISSING=0 | analyzer-edges=15054 unexplained=1 (0%) heuristic=391 hash=1ca628dc8e077c70 | unexplained-by-label: overrides=1
+probe run (--lang kotlin): measured 1 lane(s) — M14.0.F5 NOT written. The artifact belongs to the canonical 200-file, 50-language sweep; a scoped run is for inspecting lanes, and writing it here would replace that claim with a smaller one.

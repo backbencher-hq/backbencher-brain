@@ -1,0 +1,6 @@
+[INFO] [02:40:12] [ast-engine] tree-sitter core initialized {"wasmFile":"/tmp/bb-ts-core.wasm"}
+[INFO] [02:40:12] [ast-engine] language grammar allocated {"language":"groovy"}
+[INFO] [02:40:12] [ast-engine] language parser loaded {"language":"groovy","wasmPath":"/tmp/bb-wasm_tree-sitter-groovy_tree-sitter-groovy.wasm_4_16z319cn"}
+[INFO] [02:41:31] [ast-engine] language parser loaded {"language":"groovy","wasmPath":"/tmp/bb-wasm_tree-sitter-groovy_tree-sitter-groovy.wasm_4_27bczxh9"}
+[INFO] [02:45:39] [ast-engine] language parser loaded {"language":"groovy","wasmPath":"/tmp/bb-wasm_tree-sitter-groovy_tree-sitter-groovy.wasm_4_5d2503v3"}
+[INFO] [02:47:06] [ast-engine] language parser loaded {"language":"groovy","wasmPath":"/tmp/bb-wasm_tree-sitter-groovy_tree-sitter-groovy.wasm_4_6gxquq9s"}
