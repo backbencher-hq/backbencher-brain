@@ -1,0 +1,200 @@
+{
+  "fixtureId": "haskell/type-uses",
+  "language": "haskell",
+  "authoredBeforeAnalyzerRun": true,
+  "expectNoParseErrors": true,
+  "rationale": "The 2026-11-29 deep review's largest gap: type-level `uses` was emitted at five sites only (synonyms, families, family instances, deriving-via), so a signature, a record field, a GADT constructor and an instance head named types the graph never linked. MEASURED before this fixture existed: 3,602 signature nodes with 3,678 type-name leaves in a 300-file cabal draw, against 882 `uses` rows for the whole 2,151-file corpus.\n\nIt also pins the emission classes added in the same pass: record CONSTRUCTION (`instantiates`), field names in construction and update (`references` to the selector), a selector APPLICATION (`calls`), an operator SECTION (a call to the where-local it applies), and a VIEW PATTERN (a call to the view function).\n\nNegatives are the language's own rules: a type VARIABLE (`a`, `m`) is not a dependency; a record PATTERN is not a construction; a field name is a reference, never an `extends` or `implements`.\n\n`bumpConst` is a WHERE-local and therefore not a module symbol by the lane's long-standing contract (HSD6/HSD19); the section pins its CALL through the lexical identity instead.\n\nUPDATED: a multi-parameter instance pins the head-argument rule (HSA14) and a `deriving newtype (MonadError AppError)` pins the deriving-argument rule (HSA15) — both mutants survived until these rows existed.",
+  "expectSymbols": [
+    {
+      "name": "Data.TypeUses",
+      "kind": "module"
+    },
+    {
+      "name": "Widget",
+      "kind": "type",
+      "ownerName": "Data.TypeUses"
+    },
+    {
+      "name": "size",
+      "kind": "property",
+      "ownerName": "Widget"
+    },
+    {
+      "name": "parts",
+      "kind": "property",
+      "ownerName": "Widget"
+    },
+    {
+      "name": "Gizmo",
+      "kind": "type",
+      "ownerName": "Data.TypeUses"
+    },
+    {
+      "name": "MkGizmo",
+      "kind": "constructor",
+      "ownerName": "Gizmo"
+    }
+  ],
+  "expectRelationships": [
+    {
+      "type": "uses",
+      "source": "widgetSize",
+      "target": "Widget",
+      "comment": "(1) a plain signature's types"
+    },
+    {
+      "type": "uses",
+      "source": "widgetSize",
+      "target": "Int"
+    },
+    {
+      "type": "uses",
+      "source": "renderWidget",
+      "target": "Monad",
+      "comment": "(2) a CONTEXT-carrying signature (`Monad m => …`): the type expression is a `context` node, and no `function` child exists — the shape that published nothing"
+    },
+    {
+      "type": "uses",
+      "source": "renderWidget",
+      "target": "Widget"
+    },
+    {
+      "type": "uses",
+      "source": "renderWidget",
+      "target": "String"
+    },
+    {
+      "type": "uses",
+      "source": "size",
+      "target": "Int",
+      "comment": "(3) a record FIELD's type is a dependency of the field"
+    },
+    {
+      "type": "uses",
+      "source": "parts",
+      "target": "Map"
+    },
+    {
+      "type": "uses",
+      "source": "parts",
+      "target": "String"
+    },
+    {
+      "type": "uses",
+      "source": "parts",
+      "target": "Int"
+    },
+    {
+      "type": "uses",
+      "source": "MkGizmo",
+      "target": "Int",
+      "comment": "(4) a GADT constructor is a signature"
+    },
+    {
+      "type": "uses",
+      "source": "MkGizmo",
+      "target": "Gizmo"
+    },
+    {
+      "type": "instantiates",
+      "source": "mkWidget",
+      "target": "Widget",
+      "meta.isRecordConstruction": true,
+      "comment": "(5) record construction: `Widget { … }` constructs a Widget"
+    },
+    {
+      "type": "references",
+      "source": "mkWidget",
+      "target": "size",
+      "meta.isRecordFieldReference": true,
+      "comment": "(6) the field names in a construction are references to the selector"
+    },
+    {
+      "type": "references",
+      "source": "mkWidget",
+      "target": "parts"
+    },
+    {
+      "type": "references",
+      "source": "bump",
+      "target": "size",
+      "comment": "(7) an UPDATE names the selector too"
+    },
+    {
+      "type": "calls",
+      "source": "bump",
+      "target": "size",
+      "comment": "(8) `size w` applies the selector: a record field is a function"
+    },
+    {
+      "type": "calls",
+      "source": "applyBoth",
+      "target": "applyBoth\u0000applyBoth.bumpConst",
+      "comment": "(9) an operator section ``(`bumpConst` m)`` applies the where-local"
+    },
+    {
+      "type": "calls",
+      "source": "viewIt",
+      "target": "size",
+      "comment": "(10) a view pattern `(size -> n)` applies the selector"
+    },
+    {
+      "type": "uses",
+      "source": "Int",
+      "target": "Maybe",
+      "meta.isInstanceHeadType": true,
+      "comment": "(11) a MULTI-PARAMETER instance head: the target is the FIRST pattern (the lane's pinned contract) and the remaining argument names a type the instance depends on"
+    },
+    {
+      "type": "implements",
+      "source": "Int",
+      "target": "Two",
+      "comment": "(11) the same head, so the target spelling is pinned beside it"
+    },
+    {
+      "type": "uses",
+      "source": "Fail",
+      "target": "AppError",
+      "meta.isDerivingArgumentType": true,
+      "comment": "(12) a deriving clause's class ARGUMENT (`MonadError AppError`) is a type dependency; only the class head is the implements target"
+    }
+  ],
+  "forbidRelationships": [
+    {
+      "type": "uses",
+      "source": "mkWidget",
+      "target": "m",
+      "comment": "(N1) a type VARIABLE is not a declaration and cannot be a dependency"
+    },
+    {
+      "type": "uses",
+      "source": "renderWidget",
+      "target": "m",
+      "comment": "(N1) `m` is a type variable in `Monad m => m String`"
+    },
+    {
+      "type": "instantiates",
+      "source": "viewIt",
+      "target": "Widget",
+      "comment": "(N2) a record PATTERN is not a construction"
+    },
+    {
+      "type": "instantiates",
+      "source": "bump",
+      "target": "Widget",
+      "comment": "(N3) an UPDATE (`w { size = … }`) is not a construction"
+    },
+    {
+      "type": "extends",
+      "source": "mkWidget",
+      "target": "size",
+      "comment": "(N4) a field reference is not inheritance"
+    },
+    {
+      "type": "implements",
+      "source": "mkWidget",
+      "target": "size",
+      "comment": "(N4) and it is not an instance either"
+    }
+  ]
+}
