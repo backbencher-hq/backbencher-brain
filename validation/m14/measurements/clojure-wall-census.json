@@ -1,0 +1,174 @@
+{
+  "instrument": "clojure-wall-census",
+  "generated": "2026-11-29T05:51:46.043Z",
+  "method": {
+    "populationSource": "git ls-files over BB_CORPUS_ROOT (the same discovery the arm uses)",
+    "populationRule": "`git ls-files` inside each checkout of the corpus root, .clj/.cljs/.cljc/.edn, at or under the 1 MiB cap — NOT a walk of the disk, which would find untracked files the repositories do not carry",
+    "symlinkedDirectories": {
+      "entriesEntered": 183,
+      "distinctRealPaths": 73,
+      "deduplicated": false,
+      "root": "/home/ishaq2321/bb_tests/repositories",
+      "rule": "the number of symlinked DIRECTORY entries the walk FOLLOWED, counted as ENTRIES the walk entered, over the corpus root; distinctRealPaths is the number of DISTINCT real paths behind those entries, published beside it (deduplicated=false: a repeat target is counted per entry)"
+    },
+    "analyzer": "src/ast/real-clojure-analyzer.ts (production)",
+    "grammarSha256": "90f8866b74d04e1643ed73cce25720c732df2aaa38b45da9dcc773bae8181c27",
+    "classification": "by the ANALYZER'S OWN METADATA KEYS and the row's own target spelling — no regex over source text",
+    "note": "THE ANALYZER IS PER FILE AND DOES NOT DECIDE RESOLUTION: the arm's arbiter does. This census counts the ROWS each wall class HOLDS, over the same population the arm measured."
+  },
+  "population": {
+    "files": 646,
+    "filesParsed": 646,
+    "parseFailures": 0,
+    "repos": {
+      "clj-kondo": 503,
+      "clojure": 142,
+      "nvim-treesitter": 1
+    },
+    "byExt": {
+      "edn": 59,
+      "clj": 541,
+      "cljs": 26,
+      "cljc": 20
+    }
+  },
+  "control": {
+    "totalEdges": 43813,
+    "perTypeEdges": {
+      "references": 5229,
+      "imports": 1429,
+      "calls": 20694,
+      "uses": 3751,
+      "contains": 6604,
+      "exports": 4690,
+      "instantiates": 946,
+      "implements": 285,
+      "overrides": 144,
+      "extends": 41
+    },
+    "classifiedRows": 34623,
+    "unclassifiedRows": 9190,
+    "declaredNames": 16362,
+    "bareNameProjectDeclared": 14985,
+    "overridesProjectDeclared": 144,
+    "note": "bareNameProjectDeclared and overridesProjectDeclared are the FALSIFIERS' OWN CONTROLS: a row in a RULED class whose target IS declared by the project would make that class CHECKABLE, so a non-zero count here is the refutation of the ruling. 0 means the ruling is not refuted BY THIS INSTRUMENT — which is not the same as the ruling being true."
+  },
+  "walls": [
+    {
+      "key": "language-namespace-claim",
+      "what": "the target names a LANGUAGE/RUNTIME namespace (the closed root set clojure/cljs/js/goog/java/javax), so no project can declare it",
+      "rows": 11582,
+      "samples": [
+        "references clojure.string @ clj-kondo/.circleci/script/docker.clj:3",
+        "imports clojure.string @ clj-kondo/.circleci/script/docker.clj:3",
+        "references java.time @ clj-kondo/.circleci/script/docker.clj:4"
+      ],
+      "disposition": "CLAIMED — the analyzer publishes the languageNamespace claim with the closed root list; the arbiter confirms it against the project key space; extOK carries it, extFAIL would refute it (0 measured)",
+      "falsifier": {
+        "run": "BB_CORPUS_ROOT=$PWD/.corpus bun run script/m14/incoming-gate.ts clojure clj,cljs,cljc,edn 0 --index --dump",
+        "wouldFail": "THIS RUN FAILS IF the claim is false: any edge carrying `languageNamespace` whose target's ROOT is NOT in the closed set {clojure,cljs,js,goog,java,javax}, or whose target IS declared by the project, reads `externalRefuted` — extFAIL > 0 and clause 4 fails. Note what is NOT a falsifier here: a language namespace being absent from the corpus (the claim is about the language, not about the corpus)."
+      }
+    },
+    {
+      "key": "dependency-membership-claim",
+      "what": "the target names a THIRD-PARTY module (babashka.*, rewrite-clj.*, ring.* …), and whether that module is a project dependency or an external library is a PROJECT fact a single-file analyzer cannot hold",
+      "rows": 10592,
+      "samples": [
+        "references babashka.fs @ clj-kondo/.circleci/script/docker.clj:1",
+        "imports babashka.fs @ clj-kondo/.circleci/script/docker.clj:1",
+        "references babashka.process @ clj-kondo/.circleci/script/docker.clj:2"
+      ],
+      "disposition": "CLAIMED — the analyzer publishes the dependency-membership claim and the arbiter checks it against the project's own manifest facts; the rows no check can reach read ext? and the rows the project CONFIRMS read extOK; extFAIL would refute it (0 measured)",
+      "falsifier": {
+        "run": "BB_CORPUS_ROOT=$PWD/.corpus bun run script/m14/incoming-gate.ts clojure clj,cljs,cljc,edn 0 --index --dump",
+        "wouldFail": "THIS RUN FAILS IF the claim is false: any edge carrying `packageScope` whose target IS declared by the project, or whose specifier names a module the project's manifest DOES list, reads `externalRefuted` — extFAIL > 0 and clause 4 fails. Note what is NOT a falsifier here: a third-party module being absent from the corpus (absence of the library is not evidence about the edge)."
+      }
+    },
+    {
+      "key": "java-jvm-interop",
+      "what": "the target is a JVM member (Class/member, Class.member, a .field read) or a JVM class — and the lane's declared contract is hasTypeInference: false, so a receiver's TYPE is not known",
+      "rows": 4570,
+      "samples": [
+        "uses getenv @ clj-kondo/.circleci/script/docker.clj:10",
+        "uses java.lang.System @ clj-kondo/.circleci/script/docker.clj:10",
+        "uses now @ clj-kondo/.circleci/script/docker.clj:28"
+      ],
+      "disposition": "RULED UNDECIDABLE — the lane's contract publishes no type inference, so `Class/member` carries no owner fact and no claim channel (owner / namespace / importPath / ownerMemberAbsent) can check a member of an unstated receiver type",
+      "falsifier": {
+        "run": "bun run script/m14/clojure-wall-census.ts",
+        "wouldFail": "THIS CENSUS FAILS IF the ruling is false: any edge in this class whose metadata carries an OWNER or a TYPE fact (a receiver type the analyzer published) would make the class CHECKABLE and the ruling void — the census prints the owner-bearing rows of this class separately, and a non-zero count there is the refutation."
+      }
+    },
+    {
+      "key": "ctor-and-tagged-literal",
+      "what": "the target is a constructor or a reader-literal class tag (#inst, #uuid, #tag) — data-adjacent, and the class is external to the project by construction",
+      "rows": 37,
+      "samples": [
+        "instantiates clojure.test_clojure.compilation.Y @ clojure/test/clojure/test_clojure/compilation.clj:275",
+        "instantiates clojure.test_clojure.protocols.RecordToTestStatics1 @ clojure/test/clojure/test_clojure/protocols.clj:291",
+        "instantiates clojure.test_clojure.protocols.RecordToTestStatics2 @ clojure/test/clojure/test_clojure/protocols.clj:292"
+      ],
+      "disposition": "RULED UNDECIDABLE — a reader literal's class tag is DATA-adjacent; there is no claim spelling for it in this lane's contract",
+      "falsifier": {
+        "run": "bun run script/m14/clojure-wall-census.ts",
+        "wouldFail": "THIS CENSUS FAILS IF the ruling is false: a tagged-literal or ctor row whose class IS declared in the project would be resolvable and would not belong in this class — the census prints those rows' count and a non-zero count of project-declared ones is the refutation."
+      }
+    },
+    {
+      "key": "library-dependency",
+      "what": "the target names a library the analyzer knows is a dependency (its own `isLibraryDep` marker) — the dependency is real, the DECLARATION is in another file",
+      "rows": 6658,
+      "samples": [
+        "references babashka.fs @ clj-kondo/.circleci/script/docker.clj:1",
+        "imports babashka.fs @ clj-kondo/.circleci/script/docker.clj:1",
+        "references babashka.process @ clj-kondo/.circleci/script/docker.clj:2"
+      ],
+      "disposition": "CLAIMED — the dependency fact is the analyzer's own; the arbiter's project facts decide whether it can be confirmed",
+      "falsifier": {
+        "run": "BB_CORPUS_ROOT=$PWD/.corpus bun run script/m14/incoming-gate.ts clojure clj,cljs,cljc,edn 0 --index --dump",
+        "wouldFail": "THIS RUN FAILS IF the claim is false: any edge carrying `isLibraryDep` whose target IS declared by the project, or whose external claim is REFUTED, reads `externalRefuted` — extFAIL > 0 and clause 4 fails."
+      }
+    },
+    {
+      "key": "overrides-cross-file-protocol",
+      "what": "an `overrides` edge whose protocol method is declared in ANOTHER file of the project — the analyzer's strict join publishes an override only when the SAME file declares the protocol method",
+      "rows": 144,
+      "samples": [
+        "overrides defprotocol.Foo/-foo @ clj-kondo/corpus/defprotocol.clj:9",
+        "overrides foo @ clj-kondo/corpus/inline_def.clj:7",
+        "overrides foo @ clj-kondo/corpus/inline_def.clj:10"
+      ],
+      "disposition": "RULED UNDECIDABLE — the residual names a member identity (Owner.member) with no declaration to resolve, and a claim needs the OWNING PROTOCOL, which the per-file analyzer does not have",
+      "falsifier": {
+        "run": "bun run script/m14/clojure-wall-census.ts",
+        "wouldFail": "THIS CENSUS FAILS IF the ruling is false: an `overrides` edge whose target protocol method IS declared in the project would be resolvable — the census prints the count of overrides rows whose target is a project-declared name, and a non-zero count there is the refutation."
+      }
+    },
+    {
+      "key": "bare-name-absent",
+      "what": "the target is a BARE name that no project file declares and no import brings in — a macro-created var, a dynamic invocation, or a genuinely absent name",
+      "rows": 12140,
+      "samples": [
+        "calls read-env @ clj-kondo/.circleci/script/docker.clj:8",
+        "uses getenv @ clj-kondo/.circleci/script/docker.clj:10",
+        "calls read-env @ clj-kondo/.circleci/script/docker.clj:21"
+      ],
+      "disposition": "INSTRUMENT GAP — the name is not declared anywhere in the run and not imported; a single-file lane cannot decide ABSENCE from EXTERNALITY, and the gate's own key space (a project-wide declaration lookup) is what answers it",
+      "falsifier": {
+        "run": "bun run script/m14/clojure-wall-census.ts",
+        "wouldFail": "THIS CENSUS FAILS IF the ruling is false: a bare-name row whose target IS declared somewhere in the project would be RESOLVABLE and would not be a gap — the census prints the count of bare-name rows whose target is a project-declared symbol, and a non-zero count there is the refutation."
+      }
+    },
+    {
+      "key": "name-model-ambiguity",
+      "what": "the target has MORE THAN ONE declaration in the project, so the name model cannot choose — the tie-break picks one",
+      "rows": 0,
+      "samples": [],
+      "disposition": "INSTRUMENT GAP — the gate resolves names PROJECT-WIDE and a bare name that is unique in a project is resolved; where the same name is declared in several files or namespaces the project-scoped name model collides. The lane owns no namespace-aware module-space fact",
+      "falsifier": {
+        "run": "bun run script/m14/clojure-wall-census.ts",
+        "wouldFail": "THIS CENSUS FAILS IF the ruling is false: an ambiguous row whose target has EXACTLY ONE project declaration would be RESOLVED by the name model and would not be ambiguous — the census prints the count of ambiguous rows with a unique project declaration, and a non-zero count there is the refutation."
+      }
+    }
+  ]
+}

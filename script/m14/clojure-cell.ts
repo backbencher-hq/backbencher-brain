@@ -38,8 +38,12 @@ import { execFileSync } from "node:child_process"
 
 const argv = process.argv.slice(2)
 const argOf = (n: string, d: string): string => { const i = argv.indexOf(n); return i >= 0 && argv[i + 1] ? String(argv[i + 1]) : d }
-const ARM = argOf("--arm", "validation/m14/fixtures/clojure/lane-logs/gate-postjoin-AFTER.txt")
-const BEFORE = argOf("--before", "validation/m14/fixtures/clojure/lane-logs/gate-prejoin-BEFORE.txt")
+// ── THE DEFAULTS ARE THE COMMITTED ARMS, NOT A PREVIOUS SESSION'S RUN LOGS (2026-11-29) ────────
+// They pointed at `validation/m14/fixtures/clojure/lane-logs/gate-postjoin-AFTER.txt`, which is not
+// in the repository, so the generator could not run at all from a clean checkout. The two committed
+// arms are the league's own evidence files, so the default cell is a cell over evidence a reader has.
+const ARM = argOf("--arm", "validation/m14/measurements/clojure-gate-cap0-2026-11-29.txt")
+const BEFORE = argOf("--before", "validation/m14/measurements/clojure-gate-arm-A-baseline-2026-11-29.txt")
 const CENSUS = argOf("--census", "validation/m14/measurements/clojure-census-whole.json")
 const COLUMN = argOf("--column", "validation/m14/measurements/clojure-join-discriminating-column.json")
 const OUT = argOf("--out", "validation/m14/measurements/clojure-cell.json")
@@ -85,7 +89,11 @@ const joinNumbers = (text: string): { resolved: number; slash: number; slashAske
 const armText = readFileSync(ARM, "utf8")
 const beforeText = existsSync(BEFORE) ? readFileSync(BEFORE, "utf8") : ""
 const census: any = JSON.parse(readFileSync(CENSUS, "utf8"))
-const column: any = JSON.parse(readFileSync(COLUMN, "utf8"))
+// THE COLUMN ARTIFACT IS OPTIONAL, AND ITS ABSENCE IS DECLARED RATHER THAN FATAL. The join's
+// discriminating-column measurement is produced by script/m14/clojure-join-discriminating-column.ts
+// and is not committed; a generator that refuses to run without an optional input cannot produce the
+// cell it exists to produce, so a missing column reads as `null` and the cell says so.
+const column: any = existsSync(COLUMN) ? JSON.parse(readFileSync(COLUMN, "utf8")) : null
 const A = readTable(armText)
 const B = beforeText ? readTable(beforeText) : { cols: [], total: null }
 const T = A.total

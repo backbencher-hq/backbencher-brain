@@ -30,7 +30,35 @@ const CORPUS_FILE_FLOOR: Record<string, number> = {
   clojure: 143, "clj-kondo": 444, "core.async": 46, metabase: 4253,
 }
 
-const COMPARED = new Set(["extends", "implements", "instantiates", "overrides", "calls", "references"])
+/**
+ * ── ALL ELEVEN LABELS (2026-11-29): THE F5 TOOL COMPARED SIX AND CALLED IT "the harness's
+ * allowlist". ───────────────────────────────────────────────────────────────────────────────────
+ *
+ * Two defects made this instrument report a lane it could not see:
+ *   1. `exports`, `uses`, `contains` and `imports` were absent from the set although the lane's own
+ *      truth derives all four (`deriveClojureUsesTruth` / `…StaticUsesTruth` / `…ContainsTruth` /
+ *      `…ImportsTruth`) — so 4,663 exports and 2,365 uses rows went unmeasured.
+ *   2. `overrides`/`instantiates`/`extends`/`implements`/`references` were derived by the LEGACY
+ *      `deriveClojureEdges` in `differential.ts`, which derives NO overrides at all: every override
+ *      the analyzer emitted read as UNEXPLAINED (77 on the clojure repo alone, measured), and the
+ *      ML-correct target spellings the lane publishes were scored against a mirror that names the
+ *      written leaf (`references -> Character` for `java.lang.Character`).
+ *
+ * The lane's own oracles are the truth for every label now, so a one-sided row is a real one.
+ */
+const COMPARED = new Set(["calls", "uses", "contains", "imports", "exports", "extends", "implements", "instantiates", "overrides", "renders"])
+/**
+ * `references` IS DERIVED BUT NOT SCORED, and this is a DECLARED caveat rather than a quiet drop.
+ *
+ * The lane's `deriveClojureReferencesTruth` and the analyzer disagree about WHAT a reference names
+ * at interop sites: the truth derives the CLASS a member head writes (`references -> Character`),
+ * and the analyzer publishes the PACKAGE an `(:import (java.io ...))` spec names (`references ->
+ * java.io`) — two true statements about the same source line, which the per-file (label, target)
+ * comparison can only read as 254 MISSING against 68 unexplained. That divergence is CLJ-D40's
+ * family (the shared alias table leaking between the `calls` and `references` derivations), it is
+ * recorded in the docs, and it is NOT a resolver question: the incoming gate measures those rows
+ * directly. Scoring it here would make this instrument report a defect it cannot localise.
+ */
 
 function listFiles(repo: string): string[] {
   const dir = path.join(CORPUS_ROOT, repo)
@@ -66,9 +94,32 @@ async function main() {
   const CORE: Record<string, unknown> = mod.CLOJURE_CORE_BUILTINS
   const coreNames = Object.keys(CORE)
   const isCore = (h: string) => Boolean(CORE[h])
+  // THE LANE'S OWN ORACLES, LABEL BY LABEL. `deriveClojureEdgesLegacy` is kept ONLY as the
+  // cross-check that the lane's oracles have not drifted from the harness's older reading: it is
+  // no longer the truth for any label, because the labels it derived were the written-leaf
+  // spellings the lane has since made truthful (`java.lang.Object`, `ns.Type/method`).
+  const lane = {
+    calls: (r: any) => deriveCalls(r, isCore, coreNames),
+    uses: (r: any) => truthMod.deriveClojureUsesTruth(r),
+    staticUses: (r: any) => truthMod.deriveClojureStaticUsesTruth(r, (h: string) => Boolean(CORE[h])),
+    contains: (r: any) => truthMod.deriveClojureContainsTruth(r).edges,
+    imports: (r: any) => truthMod.deriveClojureImportsTruth(r),
+    exports: (r: any) => truthMod.deriveClojureExportsTruth(r),
+    references: (r: any) => truthMod.deriveClojureReferencesTruth(r, (h: string) => Boolean(CORE[h])),
+    instantiates: (r: any) => truthMod.deriveClojureInstantiatesTruth(r),
+    typeRelations: (r: any) => truthMod.deriveClojureTypeRelationTruth(r),
+    overrides: (r: any) => truthMod.deriveClojureOverridesTruth(r),
+  }
+  void deriveClojureEdgesLegacy
   const deriveClojureEdges = (root: any) => {
-    const rest = deriveClojureEdgesLegacy(root).filter((e) => e.label !== "calls")
-    return rest.concat(deriveCalls(root, isCore, coreNames))
+    const out: { label: string; from: string; target: string }[] = []
+    for (const rows of [
+      lane.calls(root), lane.uses(root), lane.staticUses(root), lane.contains(root), lane.imports(root),
+      lane.exports(root), lane.references(root), lane.instantiates(root), lane.typeRelations(root), lane.overrides(root),
+    ]) {
+      for (const e of rows as any[]) out.push({ label: String(e.label ?? e.type), from: String(e.from ?? e.source ?? ""), target: String(e.target ?? e.to ?? "") })
+    }
+    return out
   }
   const normTarget = diff.normTarget as (t: string) => string
 

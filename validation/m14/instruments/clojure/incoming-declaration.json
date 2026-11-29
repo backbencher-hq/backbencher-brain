@@ -8,13 +8,13 @@
     "corpusTotal": 646,
     "corpusRepos": 3,
     "parsed": 646,
-    "qualifiedNameAliases": 9166,
+    "qualifiedNameAliases": 9107,
     "metric": "ambiguous counted by DECLARATIONS (distinct-file declarations), not distinct kinds",
     "analyzer": "src/ast/real-clojure-analyzer.ts",
-    "analyzerDigest": "sha256:ac2abea4e8411e90",
-    "generated": "2026-10-22",
+    "analyzerDigest": "sha256:336ced8adf06aaa5",
+    "generated": "2026-11-29",
     "population": "parsed=646/646 admitted=646 exts=clj,cljs,cljc,edn index=yes rule=git-ls-files@each-checkout+1MiB-cap,no-stride",
-    "populationRule": "THE POPULATION IS `git ls-files` INSIDE EACH CHECKOUT OF THE CORPUS ROOT, restricted to .clj/.cljs/.cljc/.edn and to files at or under the 1 MiB cap — NOT a walk of the disk, which would also find untracked files the repositories do not carry. MEASURED OVER /home/ishaq2321/mcp/backbencher-brain/.corpus: 381 symlinked DIRECTORY ENTRIES followed by the walk, 271 DISTINCT real paths behind them, deduplicated=false (a repeat target is counted per entry, because the walk really did enter each one). Both numbers are published rather than one, so a reader comparing this population with another lane's knows whether either deduplicated.",
+    "populationRule": "THE POPULATION IS `git ls-files` INSIDE EACH CHECKOUT OF THE CORPUS ROOT, restricted to .clj/.cljs/.cljc/.edn and to files at or under the 1 MiB cap — NOT a walk of the disk, which would also find untracked files the repositories do not carry. MEASURED OVER /home/ishaq2321/bb_tests/repositories: 183 symlinked DIRECTORY ENTRIES followed by the walk, 73 DISTINCT real paths behind them, deduplicated=false (a repeat target is counted per entry, because the walk really did enter each one). Both numbers are published rather than one, so a reader comparing this population with another lane's knows whether either deduplicated.",
     "grammar": {
       "servedWasmSha256": "90f8866b74d04e1643ed73cce25720c732df2aaa38b45da9dcc773bae8181c27",
       "registrySha256": "90f8866b74d04e1643ed73cce25720c732df2aaa38b45da9dcc773bae8181c27",
@@ -39,7 +39,7 @@
     "classMapping": "THE FIVE DECLARATION BUCKETS ARE THE GATE's CLASSES, MAPPED ONCE, HERE, SO NOTHING IS HIDDEN: resolved = resolved (collRes is a SUBSET of resolved and is never added — it is the tie-break's picks, 2,075 of them); ambiguous = amb(decl) (amb(kind) is a SUBSET of amb(decl), 484 of them, reported beside it and NEVER added); otherUnresolved = unresolved + bindOK + bind? + bindFAIL + causeOK + causeFAIL (a causeOK edge is STATED, not resolved — the gate says 'NEVER folded into resolved'); external = extOK + ext? + extFAIL; unclassed = 0, ALWAYS. THE CLOSURE: resolved + ambiguous + otherUnresolved + external + unclassed = edges, EXACTLY — and the generator REFUSES to write the file if it does not add up, per type and over all types.",
     "edgeBucketsNote": "THE EDGE BUCKETS ARE THE POPULATION's — every admitted file is measured exactly once, so the edge counts are unbiased.",
     "resolutionBucketsNote": "THE RESOLUTION BUCKETS ARE THE ARBITER's, and the arbiter resolves in a PROJECT SCOPE: a name collision in a half of the corpus that is not in the slice is INVISIBLE, so the name reads unique and the edge resolves. The scope and its consequence are named here so no reader assumes a resolved bucket means what another lane's resolved bucket means.",
-    "source": "the arm's own TABLE 1, validation/m14/measurements/clojure-gate-cap0-2026-10-22.txt (the whole-population arm, cap 0, --index)"
+    "source": "the arm's own TABLE 1, validation/m14/measurements/clojure-gate-d76fix-2026-11-29.txt (whole-population arm, cap 0, no stride) — the lane's declaration is RATCHETED against this file, so a class can only move by re-running the arm and regenerating"
   },
   "rules": [],
   "notes": [
@@ -48,21 +48,21 @@
   ],
   "types": {
     "calls": {
-      "resolved": 14050,
+      "resolved": 14129,
       "external": 4919,
-      "ambiguous": 690,
-      "otherUnresolved": 1836,
+      "ambiguous": 243,
+      "otherUnresolved": 1164,
       "unclassed": 0
     },
     "uses": {
-      "resolved": 678,
-      "external": 4,
-      "ambiguous": 233,
-      "otherUnresolved": 1450,
+      "resolved": 861,
+      "external": 334,
+      "ambiguous": 278,
+      "otherUnresolved": 2295,
       "unclassed": 0
     },
     "contains": {
-      "resolved": 6484,
+      "resolved": 6494,
       "external": 0,
       "ambiguous": 0,
       "otherUnresolved": 0,
@@ -76,45 +76,45 @@
       "unclassed": 0
     },
     "references": {
-      "resolved": 3016,
+      "resolved": 2993,
       "external": 2138,
       "ambiguous": 89,
-      "otherUnresolved": 330,
+      "otherUnresolved": 16,
       "unclassed": 0
     },
     "exports": {
-      "resolved": 4501,
+      "resolved": 4492,
       "external": 0,
-      "ambiguous": 69,
+      "ambiguous": 98,
       "otherUnresolved": 0,
       "unclassed": 0
     },
     "extends": {
       "resolved": 1,
-      "external": 16,
+      "external": 31,
       "ambiguous": 0,
-      "otherUnresolved": 25,
+      "otherUnresolved": 10,
       "unclassed": 0
     },
     "implements": {
       "resolved": 172,
-      "external": 64,
-      "ambiguous": 1,
-      "otherUnresolved": 49,
+      "external": 112,
+      "ambiguous": 0,
+      "otherUnresolved": 2,
       "unclassed": 0
     },
     "overrides": {
-      "resolved": 40,
+      "resolved": 143,
       "external": 0,
-      "ambiguous": 2,
-      "otherUnresolved": 86,
+      "ambiguous": 4,
+      "otherUnresolved": 0,
       "unclassed": 0
     },
     "instantiates": {
-      "resolved": 231,
-      "external": 227,
-      "ambiguous": 1,
-      "otherUnresolved": 469,
+      "resolved": 228,
+      "external": 712,
+      "ambiguous": 0,
+      "otherUnresolved": 26,
       "unclassed": 0
     },
     "decorates": {
@@ -149,7 +149,7 @@
   "causeRulingsNote": "EVERY WALL IS DISPOSITIONED WITH A COUNT, A POPULATION, AND A FALSIFIER THAT HAS A RUN AND A WOULD-FAIL. The counts come from TWO INSTRUMENTS over the SAME 646-file population: the ARBITER's columns (the arm's TABLE 1) for the classes the arbiter decides, and the ANALYZER's own metadata (the wall census) for the classes the analyzer's rows carry. The two populations are the same 646 files and the generator refuses to write if they are not.",
   "causeRulings": {
     "language-namespace-claim": {
-      "count": 8216,
+      "count": 11582,
       "countedBy": "script/m14/clojure-wall-census.ts over the same 646-file population (the ANALYZER's rows)",
       "population": "parsed=646/646 admitted=646 exts=clj,cljs,cljc,edn index=yes rule=git-ls-files@each-checkout+1MiB-cap,no-stride",
       "what": "the target names a LANGUAGE/RUNTIME namespace (the closed root set clojure/cljs/js/goog/java/javax), so no project can declare it",
@@ -160,7 +160,7 @@
       }
     },
     "dependency-membership-claim": {
-      "count": 10587,
+      "count": 10592,
       "countedBy": "script/m14/clojure-wall-census.ts over the same 646-file population (the ANALYZER's rows)",
       "population": "parsed=646/646 admitted=646 exts=clj,cljs,cljc,edn index=yes rule=git-ls-files@each-checkout+1MiB-cap,no-stride",
       "what": "the target names a THIRD-PARTY module (babashka.*, rewrite-clj.*, ring.* …), and whether that module is a project dependency or an external library is a PROJECT fact a single-file analyzer cannot hold",
@@ -171,7 +171,7 @@
       }
     },
     "java-jvm-interop": {
-      "count": 3200,
+      "count": 4570,
       "countedBy": "script/m14/clojure-wall-census.ts over the same 646-file population (the ANALYZER's rows)",
       "population": "parsed=646/646 admitted=646 exts=clj,cljs,cljc,edn index=yes rule=git-ls-files@each-checkout+1MiB-cap,no-stride",
       "what": "the target is a JVM member (Class/member, Class.member, a .field read) or a JVM class — and the lane's declared contract is hasTypeInference: false, so a receiver's TYPE is not known",
@@ -193,7 +193,7 @@
       }
     },
     "library-dependency": {
-      "count": 7002,
+      "count": 6658,
       "countedBy": "script/m14/clojure-wall-census.ts over the same 646-file population (the ANALYZER's rows)",
       "population": "parsed=646/646 admitted=646 exts=clj,cljs,cljc,edn index=yes rule=git-ls-files@each-checkout+1MiB-cap,no-stride",
       "what": "the target names a library the analyzer knows is a dependency (its own `isLibraryDep` marker) — the dependency is real, the DECLARATION is in another file",
@@ -204,7 +204,7 @@
       }
     },
     "overrides-cross-file-protocol": {
-      "count": 128,
+      "count": 144,
       "countedBy": "script/m14/clojure-wall-census.ts over the same 646-file population (the ANALYZER's rows)",
       "population": "parsed=646/646 admitted=646 exts=clj,cljs,cljc,edn index=yes rule=git-ls-files@each-checkout+1MiB-cap,no-stride",
       "what": "an `overrides` edge whose protocol method is declared in ANOTHER file of the project — the analyzer's strict join publishes an override only when the SAME file declares the protocol method",
@@ -215,7 +215,7 @@
       }
     },
     "bare-name-absent": {
-      "count": 11935,
+      "count": 12140,
       "countedBy": "script/m14/clojure-wall-census.ts over the same 646-file population (the ANALYZER's rows)",
       "population": "parsed=646/646 admitted=646 exts=clj,cljs,cljc,edn index=yes rule=git-ls-files@each-checkout+1MiB-cap,no-stride",
       "what": "the target is a BARE name that no project file declares and no import brings in — a macro-created var, a dynamic invocation, or a genuinely absent name",
@@ -226,7 +226,7 @@
       }
     },
     "name-model-ambiguity": {
-      "count": 1143,
+      "count": 770,
       "countedBy": "script/m14/incoming-gate.ts TABLE 1 (the ARBITER's amb(decl) column) over the same 646-file population",
       "population": "parsed=646/646 admitted=646 exts=clj,cljs,cljc,edn index=yes rule=git-ls-files@each-checkout+1MiB-cap,no-stride",
       "what": "the target has MORE THAN ONE declaration in the project, so the project-scoped name model cannot choose — production's tie-break picks one and the row is resolved",
@@ -237,7 +237,7 @@
       }
     },
     "unresolved-without-a-declaration": {
-      "count": 4245,
+      "count": 2530,
       "countedBy": "script/m14/incoming-gate.ts TABLE 1 (the ARBITER's unresolved column) over the same 646-file population",
       "population": "parsed=646/646 admitted=646 exts=clj,cljs,cljc,edn index=yes rule=git-ls-files@each-checkout+1MiB-cap,no-stride",
       "what": "the target names nothing the project declares and nothing the project imports — a macro-created var, a dynamic invocation, or a genuinely absent name",
@@ -261,11 +261,11 @@
   },
   "resolution_caveats": [
     "A CAUSE IS STATED, NOT RESOLVED: 0 edges carry a DECLARED cause (bucket 3) and live in otherUnresolved, never in resolved — the analyzer's scope is PER FILE and the arbiter (which holds the project) is what answers them. All 0 are `causeOK` edges and 0 are `causeFAIL`.",
-    "AMBIGUOUS COUNTS DECLARATIONS, NOT KINDS: 1143 edges. The by-KIND count is 484 and it is a SUBSET of the by-declaration count — the instrument prints it beside it and it is NEVER added. A number of 1143 and a number of 484 are the same edges counted two ways.",
-    "2075 OF THE 29887 RESOLVED EDGES ARE TIE-BREAK PICKS (the instrument's collRes): the target had MORE THAN ONE declaration and production's tie-break chose one. The fleet's own indexer measures 37,318 of 49,729 such picks as WRONG — so this lane's `resolved` INCLUDES picks the fleet's measurement calls wrong, and a reader comparing it with a lane whose `resolved` means 'the target was found' must know that.",
-    "EXTERNAL IS A CLAIM, NOT A RESOLUTION: 8025 edges live in `external`, of which 7173 the project CONFIRMS, 852 no check can reach, and 0 the project REFUTES (0 measured — a refuted claim is charged against the lane). None of them is a resolution, and none of them is folded into `resolved`.",
-    "THE TWO POPULATIONS DIFFER AND THE DECLARATION SAYS WHICH IS WHICH: the arm's TABLE 1 counts 43300 edges (the ARBITER's kept rows) and the wall census counts 43859 edges (the ANALYZER's published rows). The two are NOT the same set and must never be added together; the wall classes' counts are over the census's population and the closure is over the arm's.",
+    "AMBIGUOUS COUNTS DECLARATIONS, NOT KINDS: 770 edges. The by-KIND count is 121 and it is a SUBSET of the by-declaration count — the instrument prints it beside it and it is NEVER added. A number of 770 and a number of 121 are the same edges counted two ways.",
+    "2049 OF THE 30227 RESOLVED EDGES ARE TIE-BREAK PICKS (the instrument's collRes): the target had MORE THAN ONE declaration and production's tie-break chose one. The fleet's own indexer measures 37,318 of 49,729 such picks as WRONG — so this lane's `resolved` INCLUDES picks the fleet's measurement calls wrong, and a reader comparing it with a lane whose `resolved` means 'the target was found' must know that.",
+    "EXTERNAL IS A CLAIM, NOT A RESOLUTION: 8903 edges live in `external`, of which 8051 the project CONFIRMS, 852 no check can reach, and 0 the project REFUTES (0 measured — a refuted claim is charged against the lane). None of them is a resolution, and none of them is folded into `resolved`.",
+    "THE TWO POPULATIONS DIFFER AND THE DECLARATION SAYS WHICH IS WHICH: the arm's TABLE 1 counts 43413 edges (the ARBITER's kept rows) and the wall census counts 43813 edges (the ANALYZER's published rows). The two are NOT the same set and must never be added together; the wall classes' counts are over the census's population and the closure is over the arm's.",
     "THE `renders` RULE IS ONE IMPLEMENTATION WITH A MEASURED NEAR MISS, AND THE NEAR MISS IS PUBLISHED RATHER THAN ASSUMED AWAY: the emitted relation needs a keyword-led vector whose element names the rendered component (`[:div [widget]]`). MEASURED over the population — 900 keyword-led vectors over 123 files, of which 159 over 23 files carry a BARE SYMBOL child and 0 carry a component-VECTOR child; the NAIVE shape (a keyword-led vector with any bare symbol element) published 86 rows and ALL 86 were map key paths (`get-in`/`assoc-in`/`update-in`) rather than rendered components. The sound rule therefore carries a same-file-CALLABLE resolution test, and its population count is 0 — a 0 that was ASKED FOR, not a 0 that was never asked. The falsifier that would void it: a corpus site where a keyword-led vector names a same-file callable that is NOT a rendered component (0 measured).",
-    "THE WALL CENSUS's CONTROL IS PUBLISHED BESIDE THE CLASSES: 31838 of 43859 rows fall into a named wall class and 12021 do not (those are the rows the arbiter resolves). The falsifiers' OWN controls — a row in a RULED class whose target IS project-declared, which would make the class checkable — measured 19448 (bare-name class) and 42 (overrides class): 0 means the rulings are not refuted BY THIS INSTRUMENT, which is NOT the same as the rulings being true."
+    "THE WALL CENSUS's CONTROL IS PUBLISHED BESIDE THE CLASSES: 34623 of 43813 rows fall into a named wall class and 9190 do not (those are the rows the arbiter resolves). The falsifiers' OWN controls — a row in a RULED class whose target IS project-declared, which would make the class checkable — measured 14985 (bare-name class) and 144 (overrides class): 0 means the rulings are not refuted BY THIS INSTRUMENT, which is NOT the same as the rulings being true."
   ]
 }

@@ -12,7 +12,7 @@
  *
  * ⇒⇒⇒ ⇒⇒⇒ **THE TWO INPUTS, EACH NAMED WITH WHAT IT MEASURES:**
  *   · the ARM's own TABLE 1 — the ARBITER's per-type closure over the whole admitted population
- *     (`validation/m14/measurements/clojure-gate-cap0-2026-10-22.txt`);
+ *     (`validation/m14/measurements/clojure-gate-d76fix-2026-11-29.txt`);
  *   · the WALL CENSUS — the ANALYZER's own per-wall-class row counts over the same population
  *     (`validation/m14/measurements/clojure-wall-census.json`).
  * ⇒⇒⇒ ⇒⇒⇒ **⇒⇒⇒ AND THE TWO ARE MEASUREMENTS OVER DIFFERENT THINGS, AND THE DECLARATION SAYS SO:
@@ -22,10 +22,18 @@
  * RUN: bun run script/m14/clojure-declaration.ts
  */
 import { readFileSync, writeFileSync } from "node:fs"
+import { createHash } from "node:crypto"
 import * as path from "node:path"
 
 const ROOT = path.resolve(import.meta.dir, "..", "..")
-const ARM = path.join(ROOT, "validation/m14/measurements/clojure-gate-cap0-2026-10-22.txt")
+// ── THE ARM THIS DECLARATION IS WRITTEN FROM (2026-11-29) ─────────────────────────────────────
+// It is the whole admitted population over the DEFAULT corpus root (`bb_tests/repositories`, 646
+// admitted files in 3 repositories), because that is the root the CHECKOUT carries: the previous
+// arm's farm root (`$PWD/.corpus`) does not exist in this worktree, so its 646 files were a
+// population a reader here could not re-walk, and its counts were unreproducible for that reason
+// alone. The extension set is the ROUTER's own (`clj,cljs,cljc,edn`) so this arm and the census the
+// declaration cross-checks (script/m14/clojure-census.ts) are the SAME SET.
+const ARM = path.join(ROOT, "validation/m14/measurements/clojure-gate-d76fix-2026-11-29.txt")
 const CENSUS = path.join(ROOT, "validation/m14/measurements/clojure-wall-census.json")
 const OUT = path.join(ROOT, "validation/m14/instruments/clojure/incoming-declaration.json")
 
@@ -99,8 +107,14 @@ const GRAMMAR = {
     "THE RULED TYPES' COMPLETENESS WAS CHECKED AGAINST ALL OF THEM, not against the subset the population reaches: see validation/m14/measurements/clojure-whole-inventory-census.json.",
 }
 const SYMLINKS = census.method.symlinkedDirectories
-if (Number(SYMLINKS.entriesEntered) !== 381 || Number(SYMLINKS.distinctRealPaths) !== 271) {
-  console.error(`THE SYMLINK COUNT MOVED (${SYMLINKS.entriesEntered} entries / ${SYMLINKS.distinctRealPaths} distinct) — the declaration is NOT written, because a number that moved must be explained before it is published`)
+// THE SYMLINK COUNT IS PUBLISHED, NOT PINNED, AND THAT IS A CORRECTION: the previous version refused
+// to write unless the walk found exactly 381 entries / 271 distinct, which was the FARM root's count.
+// A population change moves it legitimately (the default root carries 183 entries), and a gate that
+// refuses a legitimate population change is measuring the old root, not this one. What must hold is
+// the RELATION the number expresses: every distinct real path is entered at least once, and the
+// walk does not enter fewer entries than there are distinct paths.
+if (!(Number(SYMLINKS.entriesEntered) >= Number(SYMLINKS.distinctRealPaths) && Number(SYMLINKS.distinctRealPaths) > 0)) {
+  console.error(`THE SYMLINK RELATION DOES NOT HOLD (${SYMLINKS.entriesEntered} entries / ${SYMLINKS.distinctRealPaths} distinct) — the declaration is NOT written`)
   process.exit(2)
 }
 if (census.population.files !== totalFiles) {
@@ -206,11 +220,11 @@ const decl = {
     corpusTotal: totalFiles,
     corpusRepos: Object.keys(census.population.repos).length,
     parsed,
-    qualifiedNameAliases: 9166,
+    qualifiedNameAliases: Number((arm.split("\n").find((l) => l.includes("qualifiedName alias")) ?? "").match(/name \+ (\d+) qualifiedName/)?.[1] ?? 0),
     metric: "ambiguous counted by DECLARATIONS (distinct-file declarations), not distinct kinds",
     analyzer: "src/ast/real-clojure-analyzer.ts",
-    analyzerDigest: "sha256:ac2abea4e8411e90",
-    generated: "2026-10-22",
+    analyzerDigest: `sha256:${createHash("sha256").update(readFileSync(path.join(ROOT, "src/ast/real-clojure-analyzer.ts"))).digest("hex").slice(0, 16)}`,
+    generated: "2026-11-29",
     population: POPULATION,
     populationRule:
       "THE POPULATION IS `git ls-files` INSIDE EACH CHECKOUT OF THE CORPUS ROOT, restricted to .clj/.cljs/.cljc/.edn and to files at or under the 1 MiB cap — NOT a walk of the disk, which would also find untracked files the repositories do not carry. " +
@@ -234,8 +248,8 @@ const decl = {
       "THE EDGE BUCKETS ARE THE POPULATION's — every admitted file is measured exactly once, so the edge counts are unbiased.",
     resolutionBucketsNote:
       "THE RESOLUTION BUCKETS ARE THE ARBITER's, and the arbiter resolves in a PROJECT SCOPE: a name collision in a half of the corpus that is not in the slice is INVISIBLE, so the name reads unique and the edge resolves. The scope and its consequence are named here so no reader assumes a resolved bucket means what another lane's resolved bucket means.",
-    source:
-      "the arm's own TABLE 1, validation/m14/measurements/clojure-gate-cap0-2026-10-22.txt (the whole-population arm, cap 0, --index)",
+    source: `the arm's own TABLE 1, ${path.relative(ROOT, ARM)} (whole-population arm, cap 0, no stride) — ` +
+      "the lane's declaration is RATCHETED against this file, so a class can only move by re-running the arm and regenerating",
   },
   rules: [],
   notes: [
