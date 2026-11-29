@@ -429,6 +429,113 @@ export class RealKotlinAnalyzer implements ASTEngine.LanguageAnalyzer {
   ])
 
   /**
+   * KDJ-21: emit ONE `decorates` edge per annotation on a DECORATED declaration.
+   *
+   * Source is a symbol the analyzer already published, resolved from the tree rather than from the
+   * payload so the two channels cannot disagree about WHICH declaration carries the annotation: the
+   * walk visits every declaration node, takes the annotations in its OWN `modifiers` child (never a
+   * subtree scan, which would leak a member's annotations onto its container), and matches the
+   * declaration's name against the symbol list to find the source.
+   *
+   * A declaration whose name matches NO published symbol emits nothing. That is the conservative
+   * direction on purpose: an edge whose source names nothing the store holds is the `Global` defect
+   * again, and this lane already drops those. It is also why the source is taken from `symbols`
+   * rather than spelling the name from the tree — the two are the same string today, and taking it
+   * from the published list is what makes that a guarantee instead of a coincidence.
+   */
+  private emitKotlinDecoratorEdges(
+    rootNode: Node,
+    symbols: ASTEngine.UniversalSymbol[],
+    relationships: ASTEngine.UniversalRelationship[],
+  ): void {
+    /** The annotation's SHORT name: the leaf of its `user_type`, never an argument. */
+    const annotationName = (ann: Node): string | null => {
+      // `@Foo` -> annotation > user_type > type_identifier
+      // `@Foo(...)` -> annotation > constructor_invocation > user_type ...
+      // `@file:Suppress(...)` -> file_annotation (handled by its own case below, never here: it
+      // annotates the FILE, and a file has no declaration symbol in this lane's model).
+      let ut = this.findChildByType(ann, ["user_type"])
+      if (!ut) {
+        const ci = this.findChildByType(ann, ["constructor_invocation"])
+        if (ci) ut = this.findChildByType(ci, ["user_type"])
+      }
+      if (!ut) return null
+      // One type_identifier per dot-segment, so the LAST one IS the leaf. Reading it this way
+      // rather than splitting the text is what keeps the rule a fact about the grammar.
+      const leaves: string[] = []
+      const collect = (n: Node) => {
+        for (let i = 0; i < n.namedChildCount; i++) {
+          const c = n.namedChild(i)
+          if (!c) continue
+          if (c.type === "type_identifier") leaves.push(c.text)
+          else collect(c)
+        }
+      }
+      collect(ut)
+      const leaf = leaves.length > 0 ? leaves[leaves.length - 1] : null
+      if (!leaf) return null
+      // R7: a name-bearing field never carries a placeholder or a keyword.
+      return RealKotlinAnalyzer.publishableEndpoint(leaf)
+    }
+
+    /** Every declaration node the analyzer treats as a name-bearing declaration. */
+    const DECL_TYPES = new Set([
+      "class_declaration",
+      "object_declaration",
+      "function_declaration",
+      "property_declaration",
+    ])
+
+    const published = new Set<string>()
+    for (const s of symbols) if (s?.name) published.add(s.name)
+
+    const stack: Node[] = [rootNode]
+    while (stack.length > 0) {
+      const n = stack.pop()!
+      if (DECL_TYPES.has(n.type)) {
+        // The declaration's OWN modifiers child, not a subtree walk: a class body's member
+        // annotations must not decorate the class.
+        const mods = this.findChildByType(n, ["modifiers"])
+        if (mods) {
+          const own: Node[] = []
+          for (let i = 0; i < mods.namedChildCount; i++) {
+            const c = mods.namedChild(i)
+            if (c && c.type === "annotation") own.push(c)
+          }
+          if (own.length > 0) {
+            const nameNode = this.findNameNode(n)
+            const srcName = nameNode ? nameNode.text : null
+            if (srcName && published.has(srcName)) {
+              for (const ann of own) {
+                const target = annotationName(ann)
+                if (!target) continue
+                relationships.push({
+                  source: srcName,
+                  target,
+                  type: ASTEngine.RelationshipType.Decorates,
+                  // A decorator is WRITTEN in the declaration header and read directly off the
+                  // tree: nothing is inferred, so this is the structural tier at full confidence.
+                  confidence: 1.0,
+                  line_number: ann.startPosition.row + 1,
+                  metadata: {
+                    isDecorator: true,
+                    decoratorLine: ann.startPosition.row + 1,
+                    decoratorName: target,
+                  },
+                } as ASTEngine.UniversalRelationship)
+              }
+            }
+          }
+        }
+      }
+      for (let i = n.namedChildCount - 1; i >= 0; i--) {
+        const c = n.namedChild(i)
+        if (c) stack.push(c)
+      }
+    }
+  }
+
+  /**
    * ATTACH THE PLATFORM MARKER — one pass over the finished edge list, so a new emission site
    * cannot forget it (the defect class that produced this lane's two import shapes).
    *
@@ -1307,6 +1414,46 @@ export class RealKotlinAnalyzer implements ASTEngine.LanguageAnalyzer {
       // TARGET is `Global` on this corpus, so a target filter would be a branch with no input —
       // and the fixture's `target: "Global"` forbid rows already pin that zero.
     }
+
+    // KDJ-21 (2026-11-29): `decorates` WAS A MISSING EMITTER, NOT AN ABSENCE.
+    //
+    // MEASURED at the source before this fix: `grep -c RelationshipType.Decorates` on this file = 0
+    // while `grep -c extractAnnotations` = 13. The PAYLOAD carried the data in thirteen places —
+    // `symbol.decorators` and `metadata.annotations`, both already normalised by
+    // kotlinShortAnnotationName — and NO EDGE EXISTED. So the instrument's `decorates 0` was not the
+    // first of the three things a zero can mean (a real absence of the construct); it was the second:
+    // a missing emitter. The distinction is the whole point: a zero that is an absence needs a
+    // ruling, a zero that is a missing emitter needs an emitter.
+    //
+    // THE DIRECTION IS THE FAMILY'S, NOT AN INVENTION: `src/ast/types.ts` defines a decorator edge as
+    // source = the DECORATED declaration, target = the DECORATOR. python (real-python-analyzer.ts:6991)
+    // and javascript (:2953) emit it that way, and scala (07f88114e) and swift (6ab0ae935) landed the
+    // identical shape today.
+    //
+    // THE TARGET IS THE SHORT NAME LEAF, and the reason is not taste: the `decorators` payload this
+    // lane already publishes is normalised by kotlinShortAnnotationName, so a dotted edge target would
+    // make the two channels disagree about the same fact — and would name a spelling the file rarely
+    // imports (`org.junit.Test` is imported as `org.junit.Test` but written `@Test`).
+    //
+    // THE GRAMMAR WAS PROBED ON THE PINNED BUILD FIRST (`.lead-probe/ann-shape.ts`), because this is
+    // exactly where a copied reader goes wrong — swift's `childForFieldName("name")` answers the BOUND,
+    // kotlin's answers null and the bound is a child. Kotlin's shapes:
+    //
+    //     declaration > modifiers > annotation > user_type > type_identifier   (no arguments)
+    //     declaration > modifiers > annotation > constructor_invocation
+    //                                              > user_type + value_arguments  (with arguments)
+    //
+    // So the NAME is the `user_type`'s LAST type_identifier, and the ARGUMENT is a SIBLING under
+    // `constructor_invocation`, which is why `@Suppress("X")` decorates with `Suppress` and never with
+    // `X`. A fully-qualified `@org.junit.Test` carries one type_identifier PER SEGMENT, so "the last
+    // one" is what makes the leaf rule fall out of the grammar rather than out of a string split.
+    //
+    // THE JUDGMENT CALL, RECORDED RATHER THAN ACCIDENTAL: a TYPE-USE annotation
+    // (`List<@Suppress("raw") String>`, which parses under `type_modifiers` inside `type_arguments`)
+    // does NOT emit a `decorates` edge. It annotates a TYPE OCCURRENCE and there is no declaration for
+    // it to be the edge's source. The fixture pins that with a forbid entry, so the decision cannot
+    // change silently.
+    this.emitKotlinDecoratorEdges(rootNode, symbols, relationships)
 
     if (importClaimEnabled) {
       this.attachKotlinImportedBindingClaims(relationships, symbols, imports)
