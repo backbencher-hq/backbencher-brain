@@ -37,7 +37,7 @@
  * of `resolved` and is likewise reported beside. The residual is `amb(decl) + unresolved`.
  */
 import { readFileSync, writeFileSync, existsSync, mkdirSync, readdirSync } from "node:fs"
-import { resolve } from "node:path"
+import { resolve, basename } from "node:path"
 
 const ROOT = process.cwd()
 const ARM_DIR = "validation/m14/measurements/groovy-arm"
@@ -84,15 +84,25 @@ function parseChunk(path: string): {
   {
     const lines2 = text.split("\n")
     let inMarks = false
+    // HOW MANY NON-EMPTY LINES SAT INSIDE THE MARKER TABLE, and how many became classes. The two
+    // together are the refusal's evidence (D1b): a table with rows and a parse with none is a
+    // broken parser, not an empty lane.
+    let markerRowsSeen = 0
     for (const line of lines2) {
       if (line.includes("EDGES A MARKER SET EXPLAINS")) { inMarks = true; continue }
       if (!inMarks) continue
       if (line.trim().startsWith("type") && line.includes("metadata KEYS")) continue
       if (line.startsWith("---")) continue
       const t = line.trim()
-      if (!t) continue
+      if (!t) { continue }
+      // THE TABLE ENDS AT ITS OWN FOOTNOTE. The table is followed by prose that can satisfy a naive
+      // row shape, so the first line naming the column legend terminates it. Without this, the
+      // "rows" after the table are parsed as classes and the wall table gains phantom entries.
+      if (t.startsWith("extClaim =") || t.startsWith("TABLE 2")) { inMarks = false; continue }
+      if (t.startsWith("⋯")) continue
       const m = /^(\S+)\s+(.+?)\s{2,}(\d+)\s+(\d+)\s+(\d+)\s+(\d+)\s+(\d+)\s+(\d+)\s*$/.exec(t)
       if (!m) continue
+      markerRowsSeen++
       const type = m[1]
       if (!TYPES.includes(type)) continue
       const key = `${type}\u0000${m[2].trim()}`
@@ -100,6 +110,31 @@ function parseChunk(path: string): {
       prev.resolved += Number(m[3]); prev.amb += Number(m[4]); prev.unres += Number(m[5])
       prev.extClaim += Number(m[6]); prev.binding += Number(m[7]); prev.cause += Number(m[8])
       walls.set(key, prev)
+    }
+    // ═══ D1b — A PARSER THAT MATCHED NOTHING MUST NOT PRODUCE A CONFIDENT EMPTY ═══
+    //
+    // ★ THIS IS THE SECOND BROKEN LINK OF THE D1 CHAIN, AND IT IS THE ONE THAT MADE THE DEFECT SILENT.
+    // The gate's marker table is the ONLY source of this lane's wall classes. Until 2026-11-29 the
+    // gate printed the SIGNATURE in its first column while its header promised a TYPE, and this
+    // parser requires `m[1]` to be a type (`if (!TYPES.includes(type)) continue`). ⇒ EVERY ROW WAS
+    // REJECTED, `walls` was `[]` on every run, and the writer derived its cause rulings from an empty
+    // table while the types block published 344,972 unresolved edges.
+    //
+    // ⇒ THE RULE: if the gate PRINTED marker rows and this parser matched ZERO of them, the merge
+    // REFUSES. It cannot tell "the lane has no unresolved classes" (a measured zero, which yields no
+    // rows at all) from "the table did not parse" (rows printed, none matched) — and a silent zero is
+    // exactly the shape this campaign keeps paying for. A non-empty input with an empty output is a
+    // broken parser, and this is where it is caught rather than twelve files downstream.
+    if (markerRowsSeen > 0 && walls.size === 0) {
+      console.error(
+        `*** THE MERGE REFUSES ${basename(path)} — ${markerRowsSeen} marker-table row(s) were printed and 0 ` +
+        `parsed to a wall class. ***\n` +
+        `    A table with rows and a parse with none is a BROKEN PARSER, not a lane with nothing to ` +
+        `rule. The parser expects the gate's first column to be a TYPE (one of ${TYPES.slice(0, 4).join(", ")}, …).\n` +
+        `    This is the D1 chain: the gate printed the SIGNATURE there and this parser rejected ` +
+        `every row silently, so the declaration's causeRulings were derived from nothing.`,
+      )
+      process.exit(7)
     }
   }
 
