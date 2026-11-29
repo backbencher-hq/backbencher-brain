@@ -1564,6 +1564,8 @@ export class RealPythonAnalyzer implements ASTEngine.LanguageAnalyzer {
     // imports) and SUPPRESSES one (a name whose module the project itself ships), and the
     // import-evidence certifier reads `ctx.projectModuleVerdict` for the suppression half.
     this.applyProjectIndexFacts(ctx, context)
+    // PY-D47 — the qualified base, claimed only where the index proves the leaf is AMBIGUOUS.
+    this.applyIndexQualifiedBaseClaims(ctx, context)
     this.classifyEvidenceTier(ctx.relationships)
     // AND LAST, the language-namespace claim: it runs over the COMPLETE relationship set — so
     // that an edge added by any of the passes above is certified too — and it only ADDS a
@@ -7066,6 +7068,69 @@ export class RealPythonAnalyzer implements ASTEngine.LanguageAnalyzer {
    * stripping it (`from .types import UUID` became a verified stdlib edge — 6 false
    * `verified external` rows).
    */
+  /**
+   * PY-D47 (2026-11-27) — THE QUALIFIED BASE, USED WHERE IT IS THE ONLY EVIDENCE LEFT.
+   *
+   * `class LegacyControllerJSONEncoder(_legacy.Encoder)` writes the base QUALIFIED, and this analyzer
+   * already keeps that spelling in `metadata.qualified`. Measured over the whole population: of 2,640
+   * ambiguous `extends` rows, **1,461 (55%) are qualified** and 1,179 are bare — so for the majority the
+   * evidence is published and unused.
+   *
+   * WHY IT CANNOT BE EMITTED WITHOUT THE INDEX. An import-evidence claim is AUTHORITATIVE over the name
+   * model at the arbiter (PY-D43 measured the price: **-73,291 resolutions** when claims landed on rows
+   * the model had answered). So the claim may only ride on rows the model CANNOT answer, and the only
+   * way a per-file analyzer can know that is the project's own declaration counts: `symbolCounts > 1`
+   * means more than one declaration carries the leaf, which is exactly what makes the row ambiguous.
+   *
+   * THE GUARDS, all fail-closed: a COMPLETE index; the leaf declared MORE THAN ONCE (else the row
+   * resolves by name and a claim would replace a resolution with a binding); the leaf not written
+   * dotted; the root of the written chain bound by an ABSOLUTE import in this file; the import not
+   * conditional-hidden at the row's line.
+   */
+  private applyIndexQualifiedBaseClaims(ctx: PythonContext, context?: ASTEngine.AnalyzeContext): void {
+    const index = context?.projectIndex
+    if (!index || index.complete !== true) return
+    const counts = index.symbolCounts
+    if (!counts || typeof counts.get !== "function") return
+    const declaredHere = new Set<string>()
+    for (const s of ctx.symbols) {
+      const nm = String(s.name ?? "")
+      if (nm.length > 0) declaredHere.add(nm)
+    }
+    for (const r of ctx.relationships) {
+      const label = String(r.type ?? (r as any).relationshipType ?? "")
+      if (label !== "extends" && label !== "implements") continue
+      const md = (r.metadata ?? (r.metadata = {})) as Record<string, any>
+      if (md.isExternalTarget === true || md.importedBinding !== undefined || md.importedName !== undefined) continue
+      const target = String(r.target ?? "")
+      if (target.length === 0 || target.includes(".") || target.includes(":")) continue
+      const route = String(md.qualified ?? "")
+      if (route.indexOf(".") <= 0) continue
+      if (declaredHere.has(target)) continue
+      const count = counts.get(target) ?? 0
+      if (count < 2) continue
+      const root = dottedChainRoot(route)
+      if (root.length === 0) continue
+      const specifier = ctx.moduleImportBindings.get(root)
+      if (specifier === undefined || specifier.length === 0) continue
+      // THE ROOT MUST BE A MODULE, NOT A CLASS. `from sqlalchemy.orm import RelationshipProperty`
+      // followed by `class MyFactory(RelationshipProperty.Comparator)` writes a dotted base whose root
+      // is an imported CLASS, so `RelationshipProperty.Comparator` is an ATTRIBUTE of a class and not a
+      // member of a module — claiming it as an imported module member is a false statement, and the
+      // arbiter refuted exactly those rows (2 of them, `sqlalchemy/test/orm/test_mapper.py:3323/3331`).
+      // The binding SHAPE is the discriminator, and it is the same one the namespace claim uses.
+      if (ctx.moduleImportBindingShape.get(root) !== "namespace") continue
+      if (this.conditionalImportHides(ctx, root, Number((r as any).line_number ?? 0))) continue
+      // RECEIVER POSITION, NOT TARGET POSITION — and the first version of this line got it wrong in a
+      // way only the arbiter could see. `import pkg._legacy as _legacy` binds `_legacy`, so the file's
+      // import evidence holds `{pkg._legacy -> {_legacy}}` and a claim `{specifier, binding: "Encoder"}`
+      // is REFUTED (measured: `bindFAIL 0 -> 810` on the two-repository indexed arm). The truth is that
+      // the base is a MEMBER of an imported RECEIVER, which is the shape `receiverImport` states and
+      // the arbiter verifies by checking the RECEIVER's binding.
+      md.receiverImport = { specifier, binding: root }
+    }
+  }
+
   private applyProjectIndexFacts(ctx: PythonContext, context?: ASTEngine.AnalyzeContext): void {
     const index = context?.projectIndex
     if (!index || index.complete !== true) return

@@ -1904,6 +1904,36 @@ instruments). Pinned by `cast-and-typevar-type-references.mts` — **12 checks**
 disabling the branch fails 7 checks, publishing the keyword LABEL fails 4, and removing the binding
 proof fails exactly the two import cases.
 
+### A QUALIFIED base is claimed only where the index proves it AMBIGUOUS (PY-D47, 2026-11-27)
+
+`class LegacyControllerJSONEncoder(_legacy.Encoder)` writes its base QUALIFIED, and the analyzer already
+keeps that spelling in `metadata.qualified`. Measured over the whole population: of **2,640 ambiguous
+`extends` rows, 1,461 (55%) are qualified** — the evidence was published and unused.
+
+It cannot be claimed without the project's key space. An import-evidence claim is **authoritative over
+the name model** at the arbiter (PY-D43 measured the price: −73,291 resolutions when a claim landed on a
+row the model had answered), so a claim may only ride on rows the model CANNOT answer — and the only way
+a per-file analyzer knows that is `projectIndex.symbolCounts > 1`, i.e. more than one declaration carries
+the leaf. On the two-repository indexed arm that converted **140 rows**: `extends` ambiguous 2,226 →
+**2,086**, bindOK 83 → **223**, and every other label byte-identical.
+
+**The first two versions were wrong in ways only the arbiter could see**, and both are recorded because
+the failure mode is the interesting part:
+
+| version | what it claimed | what the arbiter said |
+|---|---|---|
+| v1 | `importedBinding {specifier, binding: <leaf>}` | **bindFAIL 0 → 810**: `import pkg.mod as m` binds `m`, not the leaf, so the claim was refuted 810 times |
+| v2 | `receiverImport {specifier, binding: <root>}` — the true statement | verified 808 of those 810, left **2** refuted (`RelationshipProperty.Comparator`, where the root is an imported CLASS) |
+| v3 (shipped) | v2 **+ the root must be bound as a NAMESPACE** | **bindFAIL 0** |
+
+The namespace guard costs 668 conversions (bindOK 13,157 → 12,489) and buys `bindFAIL` 810 → 0 — the
+column this programme refuses to move, so the trade is taken knowingly.
+
+Pinned by `qualified-base-claim.mts` — **7 checks**, proved fail-able: disabling the pass fails A;
+removing the `symbolCounts > 1` scope fails F (a qualified base on a UNIQUE leaf must not be claimed,
+because that row resolves by name); dropping the namespace guard is exactly what produced the 2
+refutations.
+
 ### REFUSED, with its price: the relative-import binding claim (PY-D43, 2026-11-27)
 
 A row whose target is a name bound by a RELATIVE import (`from .utils import urlparse`) names

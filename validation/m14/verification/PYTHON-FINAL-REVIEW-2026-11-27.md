@@ -556,7 +556,7 @@ Four levers were priced this round and declined, and they are the SAME wall seen
 |---|---|---|
 | `importedBinding` for a RELATIVE import (PY-D43) | 3,163 rows | an unconditional claim cost **−73,291 resolutions**; the model has already answered those rows |
 | `# type:` comments (PY-D46) | 304 sites (≈60 project types) | not in the tree — both instruments would share one text scan |
-| the qualified `extends` base (PY-D47) | **1,461** of 2,640 ambiguous | `metadata.qualified` is already there; using it only where the row is ambiguous needs the project key space |
+| the qualified `extends` base (PY-D47) | **1,461** of 2,640 ambiguous | **LANDED** once the indexed arm could be measured: 140 rows converted on two repositories, bindFAIL 0 (§3.22) |
 | a claim for a FUNCTION-LOCAL import (PY-D48) | 23 rows (+5 in a CPython-rejected file) | same unconditional-claim wall, for a 23-row class |
 
 The statement they share: **an import-evidence or module claim is AUTHORITATIVE over the name model at
@@ -597,6 +597,23 @@ improvement and the per-label rise is stated.
 Both logs are committed (`python-indexed-arm-{noidx,idx}-ansible-sqlalchemy-2026-11-27.log`), so the
 claim "the index-gated levers work and never refute" is now a measurement on real repositories rather
 than a design argument — and the four levers declined in §3.20 can be implemented against this arm.
+
+### 3.22 PY-D47 landed, and it took three versions to be TRUE
+
+With the indexed arm cheap enough to run, the qualified-base lever was implemented against it. Two
+versions were refuted before the third held, and each refutation was a factual error in the CLAIM rather
+than in the scoping rule:
+
+| version | claim shape | arbiter |
+|---|---|---|
+| v1 | `importedBinding {specifier, binding: <leaf>}` | **bindFAIL 0 → 810** — `import pkg.mod as m` binds `m`, not the leaf |
+| v2 | `receiverImport {specifier, binding: <root>}` | 808 verified, **2** refuted (`RelationshipProperty.Comparator`: the root is an imported CLASS) |
+| v3 | v2 + the root must be bound as a **NAMESPACE** | **bindFAIL 0**, and 140 rows converted |
+
+Shipped reading (`python-indexed-arm-idx-qualbase-ansible-sqlalchemy-2026-11-27.log`): `extends`
+ambiguous 2,226 → **2,086**, bindOK 83 → **223**, and **every other label byte-identical** on the same
+population and the same index. The namespace guard costs 668 conversions (bindOK 13,157 → 12,489) and
+buys bindFAIL 810 → 0, which is the trade this programme takes without argument.
 
 ## 4. The independent differential is clean on all eleven types
 
