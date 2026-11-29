@@ -447,3 +447,42 @@ its target. This is the evidence F11/F12 needed, and it changes what the fix lis
 **Consequence for the fix order.** The largest rows are not closable by claims or by per-file rules; they
 are closable by the project index's member view (calls/uses), by the gate's file space (part_of/imports)
 and by vocabulary decisions (std traits in `extends`). Two of those three are outside this lane's files.
+
+---
+
+## Round 5 — the closing numbers, and the one trade the owner arms actually made
+
+Whole population, 6,641 files, this tree, the CURRENT analyzer:
+
+| reading | start of this review | now |
+| --- | --- | --- |
+| TOTAL edges | 1,186,215 | 1,186,215 |
+| resolved | 535,074 | **533,659** |
+| ambiguous | 323,910 | 323,909 |
+| unresolved | 322,338 | **317,570** (−4,768) |
+| extOK | 4,893 | **11,077** (+6,184) |
+| extFAIL | 0 | **0** |
+| `calls` extOK | 4,893 | 10,797 |
+| name-shape violations on a 45-file draw | 419 of 3,144 | **0** |
+
+**THE TRADE, stated rather than buried.** The two index-free owner arms (written-type receiver,
+qualified callee) moved **1,415 name-resolutions into owner-declines**: the gate's owner channel is
+authoritative over a row that carries `metadata.owner`, and when the project declares the owner name
+more than once it DECLINES instead of falling back to the bare-name answer. So the row that used to
+resolve by name coincidence now reads `unresolved` — with a PROVEN owner on it. That is the lane's own
+rule ("a wrong owner is worse than a bare honest name") applied one level up: a lucky binding is not a
+binding. The arms are removable in one function if a consumer would rather have the count.
+
+The +6,184 `extOK` and −4,768 `unresolved` are the ISO C citation (F3) and the include claims (F2).
+
+### What remains, and whose file it needs
+
+| item | owner | evidence |
+| --- | --- | --- |
+| member-leaf wall (`calls` 440,308 bare, `uses` 47,035) | needs the project index's member view; the index-free ceiling is 174 rows / 21,341 calls | round 4 triage |
+| test-macro class (79,969 all-caps `calls`) | ontology decision: a macro invocation is not a callable, and no per-file model knows a macro it never saw | round 4 triage |
+| `part_of` `.h` file claims (31,028 bare stems, 86% of which name a file that IS in the population) | **shared gate**: its file list must admit the population a language's headers live in | F2 |
+| declared causes for 652,556 rows | **shared arbiter**: `baseBeyondRunScope` validates its reason against the target's OWNER, so a bare cpp target can only be `causeRefuted` | F1 |
+| `instantiates`/`extends` unresolved (2,137 / 1,327, almost all PROJECT types) | needs the run's file/index space, not a claim | round 4 triage |
+| std type traits in `extends` (`true_type`/`false_type`, 235 rows) | **master-owned** `script/m14/citations.ts` vocabulary addition | round 4 triage |
+| type-position `references` (≈551k-row decision) | **owner's call** | F7 |
