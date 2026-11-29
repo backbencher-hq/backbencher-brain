@@ -81,6 +81,66 @@ const INTERPOLATION_OWNED_BY_MEMBER_WALK = new Set([
   "object_creation_expression",
 ])
 
+/**
+ * THE ANNOTATION TYPES GROOVY CODE USES AND NO PROJECT IS EXPECTED TO DECLARE — the
+ * `groovy-annotation-libraries` citation vocabulary (script/m14/citations.ts), transcribed here
+ * because `src/ast` must not depend on `script/`. THE VOCABULARY IS THE AUTHORITY; this is its copy.
+ *
+ * ★ WHY THIS EXISTS, MEASURED. `decorates` targets the annotation's NAME LEAF, and this lane emitted
+ * NO claim of any kind — `languageNamespace`, `isExternalTarget`, `isStdlib` and `externalTarget`
+ * occurred ZERO times in this file while java emitted them on the same JVM family. So every
+ * annotation a project does not declare landed on the unresolved wall: 16,500 of the lane's 302,251
+ * residual edges, the second-largest single class after calls/references.
+ *
+ * THE CENSUS THAT BUILT THE LIST (whole admitted population, 8,078 files, 17,915 `decorates` edges,
+ * 258 distinct targets — validation/m14/measurements/groovy-decorates-cause-2026-11-29.txt):
+ *
+ *     DECLARED in corpus :  3,914 edges (21.8%)
+ *     UNDECLARED anywhere: 14,001 edges (78.2%)   ← 191 distinct names, of which the top five are
+ *                                                   Override 6,010 · CompileStatic 1,996 ·
+ *                                                   Unroll 572 · Shared 559 · Issue 461
+ *
+ * ⇒ THE VOCABULARY IS THE CENSUS'S OWN COMPLEMENT, not a guess: every name here was measured as
+ * declared by NO file in the population, and the 21.8% half that IS declared is deliberately absent
+ * so the list cannot even look like it claims project code.
+ *
+ * ★ THE THREE NAMES THAT ARE NOT HERE AND MUST NEVER BE: `package`, `class` and `name`. Error
+ * recovery lexes those keywords as annotation names (9 edges in the census), they are not annotation
+ * types in any Groovy program, and certifying them would launder a parse defect into `extOK` — the
+ * fabrication this campaign refuses. They are dropped from the census's list on purpose.
+ *
+ * ★ AND THE CLAIM IS EMITTED `strict-absent`, which is the real safety property: the arbiter honours
+ * it ONLY where the run declares NOTHING for the target, so a project that vendors its own `@Override`
+ * still resolves to its own declaration and the claim falls through. Without that marker the list
+ * would be an excuse rather than a citation.
+ */
+const GROOVY_ANNOTATION_LIBRARIES: ReadonlySet<string> = new Set([
+  "Override", "CompileStatic", "Unroll", "Shared", "Issue", "Generated", "Autowired", "Transactional",
+  "AutoCleanup", "SuppressWarnings", "Slf4j", "CompileDynamic", "Artefact", "Delegate", "ToString", "EqualsAndHashCode",
+  "InheritConstructors", "Inject", "Subject", "RestoreSystemProperties", "ReadOnly", "Internal", "Input", "Builder",
+  "Retention", "Ignore", "Deprecated", "Target", "TempDir", "AutoFinal", "Stepwise", "GroovyASTTransformation",
+  "IgnoreIf", "BeforeEach", "AutoClone", "Value", "Where", "Requires", "Id", "PathSensitive",
+  "Memoized", "Get", "Cacheable", "Inherited", "GroovyASTTransformationClass", "CacheEvict", "AfterEach", "PackageScope",
+  "PostConstruct", "Immutable", "Narrative", "TaskAction", "Qualifier", "Singleton", "PluginSource", "PendingFeature",
+  "TagLib", "Optional", "Client", "Canonical", "AutoConfiguration", "ConfigurationProperties", "ConditionalOnMissingBean", "Transient",
+  "GeneratedValue", "Async", "CacheableTask", "InputFiles", "ApplyDetachedCriteriaTransform", "Nested", "SpringBootTest", "Documented",
+  "OneToMany", "BindUsing", "BindingFormat", "WithoutTenant", "NotYetImplemented", "PreAuthorize", "EventListener", "Digits",
+  "RequestMapping", "InputDirectory", "LastModifiedDate", "Lazy", "OutputFile", "FunctionalInterface", "Primary", "EnableAutoConfiguration",
+  "CreatedDate", "MicronautTest", "DirtiesContext", "OutputDirectory", "Nullable", "ActiveProfiles", "SpringBootApplication", "RestController",
+  "SelfType", "Scaffold", "Action", "BeforeAll", "InputFile", "AstTransformer", "AutoConfigureAfter", "Join",
+  "Tenant", "ExtensionAnnotation", "Testcontainers", "Before", "EnableConfigurationProperties", "Rollup", "EnableMicronaut", "RegisterExtension",
+  "RepeatUntilFailure", "Enhances", "GrailsBeans", "TupleConstructor", "ConditionalOnClass", "AutoConfigureBefore", "Import", "JpaEntity",
+  "OneToOne", "ConditionalOnWebApplication", "Header", "ComponentScan", "AfterAll", "NamedVariant", "After", "ExtendWith",
+  "MapConstructor", "AnnotationCollector", "ConditionalOnBean", "Suite", "SelectClasses", "Embeddable", "CreatedBy", "LastModifiedBy",
+  "Sortable", "DisableCachingByDefault", "GrailsPlugin", "CachePut", "Title", "BeforeMethod", "IgnoreEmptyDirectories", "PreDestroy",
+  "Timeout", "TypeChecked", "AutoConfigureOrder", "NotBlank", "DatabaseChange", "ImportAutoConfiguration", "GormASTTransformationClass", "TailRecursive",
+  "ConditionalOnProperty", "EnableWebMvc", "Interceptor", "PostFilter", "ManagedEntity", "Delete", "ClassRule", "Rule",
+  "Execution", "ParameterizedTest", "ValueSource", "AfterMethod", "Classpath", "ConditionalOnBooleanProperty", "RunWith", "SuiteClasses",
+  "BindInitializer", "PendingFeatureIf", "LocalState", "NotATag", "ConfineMetaClassChanges", "EnabledOnJre", "TestPropertySource", "Validated",
+  "ResponseBody", "Version", "Patch", "Head", "Put", "FixMethodOrder", "Disabled", "Virtual",
+  "Filter", "Retry", "JsonIgnoreProperties", "BeforeClass", "AfterClass", "BeforeGroups", "See",
+])
+
 const GROOVY_BUILTINS = new Set([  // Groovy language builtins
   "println", "print", "printf", "sprintf",
   "assert", "sleep", "synchronized",
@@ -549,9 +609,37 @@ export class RealGroovyAnalyzer implements ASTEngine.LanguageAnalyzer {
       const lines = sym.metadata?.decoratorLines as Array<number | null> | undefined
       for (let i = 0; i < decs.length; i++) {
         const line = lines?.[i]
+        // ── THE CITATION, ON THE EDGE ITSELF ──────────────────────────────────
+        //
+        // ★ THIS LANE HAD NO CLAIM MECHANISM AT ALL. Measured before this line:
+        // `decorates` 17,915 edges / 1,415 resolved (7.9%) / 16,500 residual, and the census showed
+        // 78.2% of the targets name an annotation NO file in the corpus declares. The vocabulary above
+        // is that census's complement, so the claim is evidence rather than a hunch.
+        //
+        // THE MARKER THE ARBITER READS IS `languageNamespace`, and the LIST IS PART OF THE CLAIM
+        // (`script/m14/incoming-rule.ts` NAMESPACE_CLAIM_KEY): the roots are matched against the
+        // target's segments, and a target OUTSIDE the declared list is REFUTED and counted as
+        // `extFAIL` against this lane. That is the property that stops a citation becoming a blanket
+        // excuse — the claim can fail, and the arm measures whether it did.
+        //
+        // `strict-absent` IS NOT DECORATION, IT IS THE SAFETY ARGUMENT. With it the arbiter honours
+        // the claim ONLY where the run declares nothing for the target; a project that vendors its own
+        // `@Override` still resolves to its own declaration and the claim falls through. Without it a
+        // project's own annotation type could be certified external, which is the over-claim java's
+        // citation pass refuses with a COMPLETE index requirement.
+        //
+        // AND THE BARE-NAME FORM IS WHY THIS IS A SYMBOL LIST, NOT A PREFIX LIST: a Groovy annotation
+        // is written `@Override`, with no leading segment for a namespace root to match. The dart
+        // vocabulary took the same shape for the same reason.
+        const claimTarget = decs[i]
+        const isLibraryAnnotation =
+          typeof claimTarget === "string" &&
+          claimTarget.length > 0 &&
+          claimTarget !== "package" && claimTarget !== "class" && claimTarget !== "name" &&
+          GROOVY_ANNOTATION_LIBRARIES.has(claimTarget)
         relationships.push({
           source: sym.name,
-          target: decs[i],
+          target: claimTarget,
           type: ASTEngine.RelationshipType.Decorates,
           confidence: 1.0,
           ...(typeof line === "number" ? { line_number: line } : {}),
@@ -559,6 +647,14 @@ export class RealGroovyAnalyzer implements ASTEngine.LanguageAnalyzer {
             isDecorator: true,
             decoratorLine: typeof line === "number" ? line : null,
             isGroovyDecorator: true,
+            // NOT a generic `isExternal` marker: the DISTINCT, list-checkable claim kind, so a reader
+            // can see which mechanism verified the row (`verifiedBy: "namespace"`).
+            ...(isLibraryAnnotation
+              ? {
+                  languageNamespace: [claimTarget],
+                  languageNamespacePolicy: "strict-absent",
+                }
+              : {}),
           },
         })
       }

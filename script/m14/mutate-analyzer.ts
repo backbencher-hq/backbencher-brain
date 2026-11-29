@@ -10000,6 +10000,38 @@ export const MUTANTS: Mutant[] = [
     transform: r => ({ ...r, exports: [...(r.exports ?? []), { name: "greet", isDefault: false }] }),
   },
   {
+    id: "groovy/decorates-claim-dropped",
+    language: "groovy",
+    defectClass: "payload-corruption",
+    description: "THE decorates CITATION REGRESSION — the pre-fix shape: the lane emits NO claim on any decorates row, so every library annotation a project does not declare lands on the unresolved wall (measured before the fix: 16,500 residual edges, 78.2% of the 17,915 decorates targets declared by no file in the corpus). Caught by groovy/decorates-namespace-claim, whose expectRelationships name meta.languageNamespace + languageNamespacePolicy on @Override and @Deprecated. Simulated faithfully from the output alone: the claim keys are stripped, which is EXACTLY what the analyzer emitted before this round.",
+    transform: r => ({ ...r, relationships: (r.relationships ?? []).map((x: any) => {
+      if (String(x.type) !== "decorates") return x
+      const md = { ...(x.metadata ?? {}) }
+      delete md.languageNamespace
+      delete md.languageNamespacePolicy
+      return { ...x, metadata: md }
+    }) }),
+  },
+  {
+    id: "groovy/decorates-claim-list-blind",
+    language: "groovy",
+    defectClass: "false-positive",
+    description: "THE OVER-CLAIM DIRECTION, which is the one that would make this fix WORSE than the gap it closes: a list-BLIND rule that certifies EVERY decorates target as external, including a project's own `@interface ProjectMarker`. That is the fabrication java's citation pass refuses with a COMPLETE-index requirement. Caught by groovy/decorates-namespace-claim's NEGATIVE half (meta.languageNamespace: null on the ProjectMarker row) — the positive half passes under this mutant, which is precisely why the fixture needs both arms.",
+    transform: r => ({ ...r, relationships: (r.relationships ?? []).map((x: any) => {
+      if (String(x.type) !== "decorates") return x
+      return { ...x, metadata: { ...(x.metadata ?? {}), languageNamespace: [String(x.target)], languageNamespacePolicy: "strict-absent" } }
+    }) }),
+  },
+  {
+    id: "groovy/decorates-artifact-certified",
+    language: "groovy",
+    defectClass: "false-positive",
+    description: "THE PARSER-ARTIFACT LEAK: certifying `package`/`class`/`name` as external. Error recovery lexes those keywords as annotation names (9 edges in the census), they are not annotation types in any Groovy program, and a citation on one launders a PARSE DEFECT into extOK — the fabrication the campaign refuses. Caught by groovy/decorates-namespace-claim's forbidRelationships on all three spellings.",
+    transform: r => ({ ...r, relationships: [...(r.relationships ?? []),
+      { source: "Cited", target: "package", type: "decorates", confidence: 1, metadata: { isDecorator: true, isGroovyDecorator: true, languageNamespace: ["package"], languageNamespacePolicy: "strict-absent" } },
+    ] }),
+  },
+  {
     id: "groovy/static-flag-drop",
     language: "groovy",
     defectClass: "payload-corruption",

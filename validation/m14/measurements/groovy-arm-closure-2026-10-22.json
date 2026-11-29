@@ -1,0 +1,680 @@
+{
+  "language": "groovy",
+  "measured_at": "2026-10-22",
+  "instrument": "script/m14/incoming-gate.ts groovy groovy,gvy,gradle 2000 --index --offset=N (the fleet's own gate)",
+  "merge": "script/m14/groovy-arm-merge.ts",
+  "population": {
+    "rule": "the ADMITTED SET is the git-tracked set (git ls-files) restricted to the router's extensions (.groovy, .gvy, .gradle) and to files under the 1 MB cap; the REPO COUNT is the repositories carrying an admitted file",
+    "admitted_files": 8102,
+    "repositories": 8,
+    "parsed": 8102,
+    "degraded_regex_fallback": 0,
+    "parse_failures": 0,
+    "slices": [
+      0,
+      500,
+      1000,
+      1500,
+      2000,
+      2500,
+      3000,
+      3500,
+      4000,
+      4500,
+      5000,
+      5500,
+      6000,
+      6500,
+      7000,
+      7500,
+      8000
+    ],
+    "coverage_check": {
+      "ok": true,
+      "slices": [
+        [
+          0,
+          500
+        ],
+        [
+          500,
+          1000
+        ],
+        [
+          1000,
+          1500
+        ],
+        [
+          1500,
+          2000
+        ],
+        [
+          2000,
+          2500
+        ],
+        [
+          2500,
+          3000
+        ],
+        [
+          3000,
+          3500
+        ],
+        [
+          3500,
+          4000
+        ],
+        [
+          4000,
+          4500
+        ],
+        [
+          4500,
+          5000
+        ],
+        [
+          5000,
+          5500
+        ],
+        [
+          5500,
+          6000
+        ],
+        [
+          6000,
+          6500
+        ],
+        [
+          6500,
+          7000
+        ],
+        [
+          7000,
+          7500
+        ],
+        [
+          7500,
+          8000
+        ],
+        [
+          8000,
+          8102
+        ]
+      ],
+      "note": "CHECKED FROM THE GATE'S OWN PRINTED BOUNDS, NOT ASSERTED: the slices must abut, start at 0, and reach the gate's own admitted total."
+    }
+  },
+  "closure": {
+    "ok": true,
+    "identity": "resolved + amb(decl) + unresolved + bindOK + bind? + bindFAIL + extOK + ext? + extFAIL + causeOK + causeFAIL = edges",
+    "per_type": [
+      {
+        "type": "calls",
+        "edges": 185292,
+        "resolved": 39205,
+        "collRes": 0,
+        "ambDecl": 40939,
+        "ambKind": 6438,
+        "unresolved": 105148,
+        "extOK": 0,
+        "extUnknown": 0,
+        "extFAIL": 0,
+        "bindOK": 0,
+        "bindUnknown": 0,
+        "bindFAIL": 0,
+        "causeOK": 0,
+        "causeFAIL": 0,
+        "residual": 146087,
+        "closure_ok": true
+      },
+      {
+        "type": "uses",
+        "edges": 35061,
+        "resolved": 8605,
+        "collRes": 0,
+        "ambDecl": 7093,
+        "ambKind": 1809,
+        "unresolved": 19363,
+        "extOK": 0,
+        "extUnknown": 0,
+        "extFAIL": 0,
+        "bindOK": 0,
+        "bindUnknown": 0,
+        "bindFAIL": 0,
+        "causeOK": 0,
+        "causeFAIL": 0,
+        "residual": 26456,
+        "closure_ok": true
+      },
+      {
+        "type": "contains",
+        "edges": 57518,
+        "resolved": 57518,
+        "collRes": 30313,
+        "ambDecl": 0,
+        "ambKind": 0,
+        "unresolved": 0,
+        "extOK": 0,
+        "extUnknown": 0,
+        "extFAIL": 0,
+        "bindOK": 0,
+        "bindUnknown": 0,
+        "bindFAIL": 0,
+        "causeOK": 0,
+        "causeFAIL": 0,
+        "residual": 0,
+        "closure_ok": true
+      },
+      {
+        "type": "imports",
+        "edges": 81040,
+        "resolved": 0,
+        "collRes": 0,
+        "ambDecl": 0,
+        "ambKind": 0,
+        "unresolved": 3366,
+        "extOK": 77336,
+        "extUnknown": 338,
+        "extFAIL": 0,
+        "bindOK": 0,
+        "bindUnknown": 0,
+        "bindFAIL": 0,
+        "causeOK": 0,
+        "causeFAIL": 0,
+        "residual": 3366,
+        "closure_ok": true
+      },
+      {
+        "type": "references",
+        "edges": 102124,
+        "resolved": 7714,
+        "collRes": 0,
+        "ambDecl": 3398,
+        "ambKind": 1880,
+        "unresolved": 91012,
+        "extOK": 0,
+        "extUnknown": 0,
+        "extFAIL": 0,
+        "bindOK": 0,
+        "bindUnknown": 0,
+        "bindFAIL": 0,
+        "causeOK": 0,
+        "causeFAIL": 0,
+        "residual": 94410,
+        "closure_ok": true
+      },
+      {
+        "type": "exports",
+        "edges": 9932,
+        "resolved": 9932,
+        "collRes": 0,
+        "ambDecl": 0,
+        "ambKind": 0,
+        "unresolved": 0,
+        "extOK": 0,
+        "extUnknown": 0,
+        "extFAIL": 0,
+        "bindOK": 0,
+        "bindUnknown": 0,
+        "bindFAIL": 0,
+        "causeOK": 0,
+        "causeFAIL": 0,
+        "residual": 0,
+        "closure_ok": true
+      },
+      {
+        "type": "extends",
+        "edges": 5138,
+        "resolved": 1261,
+        "collRes": 0,
+        "ambDecl": 457,
+        "ambKind": 149,
+        "unresolved": 3420,
+        "extOK": 0,
+        "extUnknown": 0,
+        "extFAIL": 0,
+        "bindOK": 0,
+        "bindUnknown": 0,
+        "bindFAIL": 0,
+        "causeOK": 0,
+        "causeFAIL": 0,
+        "residual": 3877,
+        "closure_ok": true
+      },
+      {
+        "type": "implements",
+        "edges": 3007,
+        "resolved": 1224,
+        "collRes": 0,
+        "ambDecl": 48,
+        "ambKind": 11,
+        "unresolved": 1735,
+        "extOK": 0,
+        "extUnknown": 0,
+        "extFAIL": 0,
+        "bindOK": 0,
+        "bindUnknown": 0,
+        "bindFAIL": 0,
+        "causeOK": 0,
+        "causeFAIL": 0,
+        "residual": 1783,
+        "closure_ok": true
+      },
+      {
+        "type": "overrides",
+        "edges": 5863,
+        "resolved": 5863,
+        "collRes": 0,
+        "ambDecl": 0,
+        "ambKind": 0,
+        "unresolved": 0,
+        "extOK": 0,
+        "extUnknown": 0,
+        "extFAIL": 0,
+        "bindOK": 0,
+        "bindUnknown": 0,
+        "bindFAIL": 0,
+        "causeOK": 0,
+        "causeFAIL": 0,
+        "residual": 0,
+        "closure_ok": true
+      },
+      {
+        "type": "instantiates",
+        "edges": 25428,
+        "resolved": 6316,
+        "collRes": 0,
+        "ambDecl": 3383,
+        "ambKind": 2035,
+        "unresolved": 15729,
+        "extOK": 0,
+        "extUnknown": 0,
+        "extFAIL": 0,
+        "bindOK": 0,
+        "bindUnknown": 0,
+        "bindFAIL": 0,
+        "causeOK": 0,
+        "causeFAIL": 0,
+        "residual": 19112,
+        "closure_ok": true
+      },
+      {
+        "type": "decorates",
+        "edges": 17915,
+        "resolved": 827,
+        "collRes": 0,
+        "ambDecl": 85,
+        "ambKind": 28,
+        "unresolved": 3099,
+        "extOK": 13904,
+        "extUnknown": 0,
+        "extFAIL": 0,
+        "bindOK": 0,
+        "bindUnknown": 0,
+        "bindFAIL": 0,
+        "causeOK": 0,
+        "causeFAIL": 0,
+        "residual": 3184,
+        "closure_ok": true
+      },
+      {
+        "type": "renders",
+        "edges": 0,
+        "resolved": 0,
+        "collRes": 0,
+        "ambDecl": 0,
+        "ambKind": 0,
+        "unresolved": 0,
+        "extOK": 0,
+        "extUnknown": 0,
+        "extFAIL": 0,
+        "bindOK": 0,
+        "bindUnknown": 0,
+        "bindFAIL": 0,
+        "causeOK": 0,
+        "causeFAIL": 0,
+        "residual": 0,
+        "closure_ok": true
+      },
+      {
+        "type": "mixes_in",
+        "edges": 0,
+        "resolved": 0,
+        "collRes": 0,
+        "ambDecl": 0,
+        "ambKind": 0,
+        "unresolved": 0,
+        "extOK": 0,
+        "extUnknown": 0,
+        "extFAIL": 0,
+        "bindOK": 0,
+        "bindUnknown": 0,
+        "bindFAIL": 0,
+        "causeOK": 0,
+        "causeFAIL": 0,
+        "residual": 0,
+        "closure_ok": true
+      },
+      {
+        "type": "part_of",
+        "edges": 0,
+        "resolved": 0,
+        "collRes": 0,
+        "ambDecl": 0,
+        "ambKind": 0,
+        "unresolved": 0,
+        "extOK": 0,
+        "extUnknown": 0,
+        "extFAIL": 0,
+        "bindOK": 0,
+        "bindUnknown": 0,
+        "bindFAIL": 0,
+        "causeOK": 0,
+        "causeFAIL": 0,
+        "residual": 0,
+        "closure_ok": true
+      }
+    ],
+    "total": {
+      "type": 0,
+      "edges": 528318,
+      "resolved": 138465,
+      "collRes": 30313,
+      "ambDecl": 55403,
+      "ambKind": 12350,
+      "unresolved": 242872,
+      "extOK": 91240,
+      "extUnknown": 338,
+      "extFAIL": 0,
+      "bindOK": 0,
+      "bindUnknown": 0,
+      "bindFAIL": 0,
+      "causeOK": 0,
+      "causeFAIL": 0,
+      "residual": 298275,
+      "closure_ok": true
+    },
+    "reporting_rule": "amb(kind) is a SUBSET of amb(decl) and is reported BESIDE, never added. collRes is a subset of resolved and is likewise reported beside."
+  },
+  "bias": {
+    "statement": "THE EDGE BUCKETS ARE THE POPULATION'S: every admitted file is measured exactly once, and an edge is a per-file fact. THE RESOLUTION BUCKETS ARE THE CHUNKED MEASUREMENT'S, AND `resolved` IS BIASED UP: the resolution scope is PER PROJECT and a repository longer than one slice STRADDLES a slice boundary, so the split half of the repository cannot see the collisions in the other half — and a collision that is INVISIBLE makes the name read UNIQUE and the edge RESOLVE. The gate says so in its own population line, which every chunk prints.",
+    "direction": "resolved biased UP · amb(decl) and unresolved biased DOWN · edges unaffected"
+  },
+  "walls": {
+    "note": "THE WALL CLASSES, IN THE GATE'S OWN WORDS: the rows of the gate's own `EDGES A MARKER SET EXPLAINS` table, summed over the slices. A row is a metadata-marker SET on the edge and a count of that class's unresolved edges. ⇒ A CAUSE RULING DISPOSITIONS A CLASS, AND A CLASS WITHOUT A COUNT IS A COMPLAINT.",
+    "classes": [
+      {
+        "type": "calls",
+        "sig": "groovyCallExpression",
+        "resolved": 36139,
+        "amb": 34533,
+        "unres": 89613,
+        "extClaim": 0,
+        "binding": 0,
+        "cause": 0
+      },
+      {
+        "type": "references",
+        "sig": "declaredOn+relationshipType",
+        "resolved": 7713,
+        "amb": 3398,
+        "unres": 50480,
+        "extClaim": 0,
+        "binding": 0,
+        "cause": 0
+      },
+      {
+        "type": "references",
+        "sig": "isGroovyImport",
+        "resolved": 0,
+        "amb": 0,
+        "unres": 38575,
+        "extClaim": 0,
+        "binding": 0,
+        "cause": 0
+      },
+      {
+        "type": "uses",
+        "sig": "isFieldAccess",
+        "resolved": 7819,
+        "amb": 6691,
+        "unres": 17630,
+        "extClaim": 0,
+        "binding": 0,
+        "cause": 0
+      },
+      {
+        "type": "instantiates",
+        "sig": "isNew+relationshipType",
+        "resolved": 6316,
+        "amb": 3383,
+        "unres": 15729,
+        "extClaim": 0,
+        "binding": 0,
+        "cause": 0
+      },
+      {
+        "type": "calls",
+        "sig": "groovyCallExpression+relationshipType",
+        "resolved": 2434,
+        "amb": 4082,
+        "unres": 10356,
+        "extClaim": 0,
+        "binding": 0,
+        "cause": 0
+      },
+      {
+        "type": "calls",
+        "sig": "relationshipType",
+        "resolved": 632,
+        "amb": 2324,
+        "unres": 5179,
+        "extClaim": 0,
+        "binding": 0,
+        "cause": 0
+      },
+      {
+        "type": "extends",
+        "sig": "relationshipType",
+        "resolved": 1261,
+        "amb": 457,
+        "unres": 3420,
+        "extClaim": 0,
+        "binding": 0,
+        "cause": 0
+      },
+      {
+        "type": "decorates",
+        "sig": "decoratorLine+isDecorator+isGroovyDecorator",
+        "resolved": 756,
+        "amb": 57,
+        "unres": 3098,
+        "extClaim": 0,
+        "binding": 0,
+        "cause": 0
+      },
+      {
+        "type": "implements",
+        "sig": "relationshipType",
+        "resolved": 1224,
+        "amb": 48,
+        "unres": 1735,
+        "extClaim": 0,
+        "binding": 0,
+        "cause": 0
+      },
+      {
+        "type": "references",
+        "sig": "isGroovyImport+isStatic",
+        "resolved": 0,
+        "amb": 0,
+        "unres": 1579,
+        "extClaim": 0,
+        "binding": 0,
+        "cause": 0
+      },
+      {
+        "type": "imports",
+        "sig": "fileLevel+isGroovyImport+isStatic+relationshipType",
+        "resolved": 0,
+        "amb": 0,
+        "unres": 1073,
+        "extClaim": 503,
+        "binding": 0,
+        "cause": 0
+      },
+      {
+        "type": "imports",
+        "sig": "isGroovyImport+isImport+isStatic+relationshipType",
+        "resolved": 0,
+        "amb": 0,
+        "unres": 1069,
+        "extClaim": 498,
+        "binding": 0,
+        "cause": 0
+      },
+      {
+        "type": "uses",
+        "sig": "isArrayAccess",
+        "resolved": 286,
+        "amb": 61,
+        "unres": 1020,
+        "extClaim": 0,
+        "binding": 0,
+        "cause": 0
+      },
+      {
+        "type": "uses",
+        "sig": "isInterpolationRead",
+        "resolved": 500,
+        "amb": 341,
+        "unres": 713,
+        "extClaim": 0,
+        "binding": 0,
+        "cause": 0
+      },
+      {
+        "type": "imports",
+        "sig": "isGroovyImport+isImport+relationshipType",
+        "resolved": 0,
+        "amb": 0,
+        "unres": 426,
+        "extClaim": 14727,
+        "binding": 0,
+        "cause": 0
+      },
+      {
+        "type": "imports",
+        "sig": "fileLevel+isGroovyImport+relationshipType",
+        "resolved": 0,
+        "amb": 0,
+        "unres": 413,
+        "extClaim": 7734,
+        "binding": 0,
+        "cause": 0
+      },
+      {
+        "type": "imports",
+        "sig": "isGroovyImport+isImport+isWildcard+relationshipType",
+        "resolved": 0,
+        "amb": 0,
+        "unres": 182,
+        "extClaim": 0,
+        "binding": 0,
+        "cause": 0
+      },
+      {
+        "type": "imports",
+        "sig": "fileLevel+isGroovyImport+isWildcard+relationshipType",
+        "resolved": 0,
+        "amb": 0,
+        "unres": 179,
+        "extClaim": 0,
+        "binding": 0,
+        "cause": 0
+      },
+      {
+        "type": "references",
+        "sig": "isGroovyImport+isWildcard",
+        "resolved": 0,
+        "amb": 0,
+        "unres": 176,
+        "extClaim": 0,
+        "binding": 0,
+        "cause": 0
+      },
+      {
+        "type": "references",
+        "sig": "hasAlias+isGroovyImport",
+        "resolved": 0,
+        "amb": 0,
+        "unres": 90,
+        "extClaim": 0,
+        "binding": 0,
+        "cause": 0
+      },
+      {
+        "type": "references",
+        "sig": "isGroovyImport+isStatic+isWildcard",
+        "resolved": 0,
+        "amb": 0,
+        "unres": 57,
+        "extClaim": 0,
+        "binding": 0,
+        "cause": 0
+      },
+      {
+        "type": "references",
+        "sig": "hasAlias+isGroovyImport+isStatic",
+        "resolved": 0,
+        "amb": 0,
+        "unres": 9,
+        "extClaim": 0,
+        "binding": 0,
+        "cause": 0
+      },
+      {
+        "type": "references",
+        "sig": "relationshipType",
+        "resolved": 1,
+        "amb": 0,
+        "unres": 5,
+        "extClaim": 0,
+        "binding": 0,
+        "cause": 0
+      },
+      {
+        "type": "imports",
+        "sig": "hasAlias+isGroovyImport+isImport+isStatic+relationshipType",
+        "resolved": 0,
+        "amb": 0,
+        "unres": 4,
+        "extClaim": 5,
+        "binding": 0,
+        "cause": 0
+      },
+      {
+        "type": "decorates",
+        "sig": "isDecorator+isGroovyDecorator",
+        "resolved": 0,
+        "amb": 0,
+        "unres": 1,
+        "extClaim": 0,
+        "binding": 0,
+        "cause": 0
+      },
+      {
+        "type": "decorates",
+        "sig": "decoratorLine+isDecorator+isGroovyDecorator+languageNamespace+languageNamespacePolicy",
+        "resolved": 7,
+        "amb": 28,
+        "unres": 0,
+        "extClaim": 2407,
+        "binding": 0,
+        "cause": 0
+      }
+    ],
+    "total_unres": 242811
+  },
+  "missing_chunks": []
+}
