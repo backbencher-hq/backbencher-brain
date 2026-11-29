@@ -44,17 +44,36 @@ task is its own control.
 | `t3-filemap-08eb743` | 0.0000 | 0.0000 | **+0.0000** | 3 |
 | `t3-filemap-2ef9186` | 0.9474 | 0.9474 | **+0.0000** | 1 |
 | `t3-filemap-5f80cde` | 0.6667 | 0.5600 | **−0.1067** | 4 |
-| **mean (n=3)** | **0.538** | **0.502** | **−0.036** | — |
+| `t3-filemap-d3ec10d` | 0.3750 | 0.7407 | **+0.3657** | 2 |
+| **mean (n=4)** | **0.497** | **0.562** | **+0.065** | — |
 
-**Two exact ties and one where bb did worse.** In all three, arm C used bb (1–4 calls), so this is
-not the old "treatment never delivered" failure — the tool was used and did not change the answer.
+Two exact ties, one where bb did worse, one where bb did substantially better. In all four, arm C
+used bb (1–4 calls), so this is not the old "treatment never delivered" failure — the tool was used
+in every pair.
 
-### What this does and does not mean
+### The finding is the INSTABILITY, not the sign
 
-- **Does:** on tasks that genuinely discriminate, with the treatment actually delivered, **no
-  benefit is visible in three pairs**, and the one non-tie favours the control.
-- **Does not:** establish harm. n=3 pairs cannot distinguish −0.04 from 0. A single pair moves the
-  mean by 0.36. The sign is *not* the result; the absence of any positive pair is the observation.
+**This mean changed sign when one pair was added.** At n=3 it was **−0.036** (bb slightly worse);
+at n=4 it is **+0.065** (bb slightly better). A single pair (`d3ec10d`, Δ = +0.366) is larger than
+the entire mean and flips it.
+
+So the result is a statement about the instrument, not about bb:
+
+- **It does not show bb helps.** One favourable pair is one favourable pair.
+- **It does not show bb harms.** The earlier −0.036 was equally fragile and is now superseded.
+- **It does show** that at this n, the sign of the answer is decided by which cells have finished
+  running. Any conclusion drawn from it would be an artefact of scheduling.
+
+The previous version of this page said "the first paired result shows no benefit". **That claim is
+withdrawn** — it had exactly the defect of the +0.065 reading that replaces it. Reporting the
+instability is the only defensible statement available at n=4.
+
+### What would settle it
+
+n≥10 pairs per arm, on tasks that complete reliably. Two of the four tasks are cheap and stable
+(`2ef9186` ≤277s, `0a13f2b` ≤825s); the expensive ones (`5f80cde` 1,740s, `d3ec10d` 2,404s) are
+where both the variance and the budget failures come from. Repeated runs on the cheap tasks are the
+shortest route to a number that does not move when the next cell lands.
 
 `0a13f2b` has an arm-C result (0.824) and its arm-A pair is still running, so it is excluded from
 the means above rather than compared against a missing row.
