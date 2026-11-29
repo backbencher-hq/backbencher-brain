@@ -15,7 +15,7 @@
 
 import type { Node } from "web-tree-sitter"
 import { ASTEngine } from "./engine"
-import { findDeclaringParent } from "./override-context"
+import { findDeclaringParent, localEdgeLabel, localEdgeName } from "./override-context"
 
 /**
  * SCD1: is this infix operator an ASSIGNMENT?
@@ -1019,8 +1019,29 @@ export class RealScalaAnalyzer implements ASTEngine.LanguageAnalyzer {
         const declaringInFile = findDeclaringAncestor(s)
         if (declaringInFile && !isSelfOverride(declaringInFile, s.ownerName)) {
           relationships.push({
+            // SDJ-14 (2026-11-29): THE `overrides` TARGET IS THE MEMBER NAME, NOT `Owner.member`.
+            //
+            // MEASURED, and it is the lane's largest single residual class: the committed
+            // instrument (validation/m14/instruments/scala/incoming-declaration.json) reads
+            // `overrides 15,601 edges / 0 resolved / 15,570 otherUnresolved / 31 external` — the
+            // only type on the table with a ZERO resolved column. The cause is the spelling, not
+            // the mechanism, and the remedy is the one already shipped for cpp/perl/groovy
+            // (commit 9dbbbd52a) and standard in java (33,720/33,720 resolved), python
+            // (33,541/33,541) and csharp: `localEdgeName` at override-context.ts:175.
+            //
+            // WHY THE SPELLING IS THE CAUSE. The gate (and production's store) resolves a target
+            // against DECLARATIONS, and a declaration is keyed by its own `name` and by its
+            // `qualifiedName` — which for a scala member is the CONTAINER CHAIN
+            // (`Outer.Inner.member`), never the bare declaring type plus the member
+            // (`Parent.member`). `override-context.ts:160-200` states the finding verbatim:
+            // "100% of `overrides` targets are dotted `Owner.member`, 100% of them have their
+            // LEAF declared in the edge's OWN FILE, and 100% classify as `unresolved`".
+            //
+            // THE OWNER IS REAL IDENTITY AND IS NOT LOST: it moves to `metadata.declaringType`
+            // (java's :3403 pattern), which is where a consumer asks "which ancestor declares
+            // this member" without needing a target no declaration can answer to.
             source: `${s.ownerName}.${s.name}`,
-            target: `${declaringInFile}.${s.name}`,
+            target: localEdgeName(s.name),
             type: ASTEngine.RelationshipType.Overrides,
             confidence: 1.0,
             // M59 (#825): the override occurs at the OVERRIDING declaration, so
@@ -1030,7 +1051,7 @@ export class RealScalaAnalyzer implements ASTEngine.LanguageAnalyzer {
             // payload — the source/target keep the family convention
             // (Owner.name → Parent.name), but the SIG travels in metadata so
             // overloads foo(Int)/foo(String) are distinguishable downstream.
-            metadata: { isOverride: true, overrideParent: declaringInFile, reasonCode: "exact-in-file", overrideSig: sigText(s) },
+            metadata: { isOverride: true, overrideParent: declaringInFile, declaringType: declaringInFile, reasonCode: "exact-in-file", overrideSig: sigText(s) },
           })
           continue
         }
@@ -1059,11 +1080,11 @@ export class RealScalaAnalyzer implements ASTEngine.LanguageAnalyzer {
         if (overrideParent && !isSelfOverride(overrideParent, s.ownerName)) {
           relationships.push({
             source: `${s.ownerName}.${s.name}`,
-            target: `${overrideParent}.${s.name}`,
+            target: localEdgeName(s.name),
             type: ASTEngine.RelationshipType.Overrides,
             confidence,
             ...(s.range?.startLine ? { line_number: s.range.startLine } : {}),
-            metadata: { isOverride: true, overrideParent, reasonCode, overrideSig: sigText(s) },
+            metadata: { isOverride: true, overrideParent, declaringType: overrideParent, reasonCode, overrideSig: sigText(s) },
           })
         }
       }
@@ -1083,11 +1104,11 @@ export class RealScalaAnalyzer implements ASTEngine.LanguageAnalyzer {
       if (declaringInFile && !isSelfOverride(declaringInFile, s.ownerName)) {
         relationships.push({
           source: `${s.ownerName}.${s.name}`,
-          target: `${declaringInFile}.${s.name}`,
+          target: localEdgeName(s.name),
           type: ASTEngine.RelationshipType.Overrides,
           confidence: 1.0,
           ...(s.range?.startLine ? { line_number: s.range.startLine } : {}),
-          metadata: { isOverride: true, implicitOverride: true, overrideParent: declaringInFile, reasonCode: "exact-in-file", overrideSig: sigText(s) },
+          metadata: { isOverride: true, implicitOverride: true, overrideParent: declaringInFile, declaringType: declaringInFile, reasonCode: "exact-in-file", overrideSig: sigText(s) },
         })
       }
     }
