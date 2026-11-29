@@ -129,6 +129,35 @@ arm — it is the reason **n≥10 was the target and n=3 is called preliminary**
 read the −0.036 as evidence against bb should read this table first; it says the instrument cannot
 yet resolve differences of that magnitude.
 
+## A corpus defect found by measuring the budgets
+
+Every task file declares `max_steps`, `max_tokens` and `max_wall_s`. Checking how many are actually
+applied:
+
+| field | declared in every task | enforced |
+|---|---|---|
+| `max_wall_s` | ✅ | ✅ the turn timeout |
+| `max_steps` | ✅ | ❌ **never used** |
+| `max_tokens` | ✅ | ❌ **never used** |
+
+`run-arm.ts` passes exactly one of the three to the model runtime. There is no CLI flag for the
+other two, so they constrain nothing — and the data proves it:
+
+```
+valid cells      median 2,768,463 input tokens   max 12,146,444
+declared budget  700,000 – 900,000
+```
+
+The declared ceiling is **3–15× below** what the cells actually consume, so it reads as a bound
+while being documentation. This was found by asking why a cell died with `max-tokens`: it died on
+the *model's* context limit, not on the corpus's declared budget, which had been exceeded five
+times over without effect.
+
+**What this means for the numbers above:** no cell in this wave was cut off by a token budget,
+because there was no token budget. Runs end on the wall clock (which is enforced) or on the
+provider erroring. The budgets in the task files are kept and now labelled, rather than deleted,
+because the gap between claimed and actual is itself a finding about the corpus.
+
 ## Findings worth keeping
 
 1. **Corpus shape is the lever.** 5–10 source files produces a 0.00–0.95 spread on the control arm;

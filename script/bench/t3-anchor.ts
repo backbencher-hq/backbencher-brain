@@ -242,9 +242,32 @@ function anchor(repo: string, sha: string, outDir: string, projectId: string, ex
     //
     // 600s per expected file plus a 900s floor: 1 file -> 1500s, 6 files -> 4500s. Steps and
     // tokens scale in the same shape.
+    // ── max_tokens AND max_steps ARE DOCUMENTATION, NOT LIMITS ────────────────────────────
+    //
+    // MEASURED DEFECT. `run-arm.ts` passes exactly one of these to the model runtime:
+    // `task.budget.max_wall_s`. Searching the whole harness for max_tokens/max_steps finds the
+    // TYPE declaration and the task JSON, and no enforcement anywhere — the model runtime is
+    // launched with no token or step ceiling at all (there is no CLI flag for either).
+    //
+    // The consequence is visible in the data: valid cells in the paired wave consumed a MEDIAN
+    // 2,768,463 input tokens (max 12,146,444) against a declared budget of 700,000-900,000. The
+    // declared number is 3-15x below reality, so it constrains nothing.
+    //
+    // The values are kept and now labelled, because deleting them would hide a real property of
+    // the corpus: they record what the budget CLAIMED, and the discrepancy is itself the finding.
+    // max_wall_s is the only field that binds, and it is enforced at line 813 of run-arm.ts.
+    //
+    // Sizing note for max_wall_s, which DOES bind: measured over 43 valid T3 cells,
+    //   1 expected file   median 171s   max 548s
+    //   2 expected files  median 322s   max 451s
+    //   5 expected files  median 307s   max 468s
+    //   6 expected files  median 626s   max 1061s  (one run then died at the old 1200s cap)
+    // 600s per expected file plus a 900s floor: 1 file -> 1500s, 6 files -> 4500s.
     budget: {
+      // ADVISORY ONLY — never enforced (see above). Kept to record intent, not to bound a run.
       max_steps: Math.min(240, 40 + 20 * src.length),
       max_tokens: Math.min(1_200_000, 200_000 + 100_000 * src.length),
+      // ENFORCED: the only budget field run-arm.ts applies, as the turn timeout.
       max_wall_s: Math.min(5400, Math.max(900, 600 * src.length + 900)),
     },
   }
