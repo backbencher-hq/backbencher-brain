@@ -131,3 +131,33 @@ Phase 4 — docs/spec/evidence
 The 2026-11-28 green was true for the shapes both sides derived and false as a completeness claim:
 type-level uses alone is short by thousands of rows, and record/section/view-pattern references are
 absent by construction. This is the work that remains.
+
+---
+
+## Outcome (same day, after the work)
+
+All six classes are emitted, derived independently by the oracle, and pinned by fixtures and mutants.
+Three further defects were found by scanning the WHOLE corpus instead of a 60-file draw and are fixed
+too (HSA24–HSA26): `newtype instance` record fields, visible type applications (`@(…)` hosting an
+`apply` spelled like a call), and an instance's class being read from its CONSTRAINT.
+
+Final gates (`validation/m14/measurements/haskell-gate-2026-11-29.txt`,
+`haskell-differential-2026-11-29.txt`):
+
+| gate | result |
+|---|---|
+| fixtures | **15 / 15** |
+| mutants | **43 / 43 caught** |
+| fixture coverage | dead-literals **0**, uncovered **0** |
+| differential (60/corpus) | cabal 2,285/2,285 truth covered, **0 MISSING / 0 unexplained**; hledger 8,536/8,536, **0 / 0** |
+| population gate (2,337 files) | 124,399 edges, 73,341 resolved, 191 unresolved, **23,906 ambiguous**, 20,412 external verified, 1,796 ext?, **extFAIL 0 / bindFAIL 0** |
+
+Baseline before the pass, same population: 76,748 edges, 51,564 resolved, 205 unresolved, 14,041
+external verified. The `uses` label alone went 882 → 38,886.
+
+Remaining boundaries, with counts: imports `ext?` 1,796 (the module-namespace claim fail-closed by
+design; the narrowing experiment was reverted with its measurement in HS-G15), `uses` 19,089
+ambiguous (bare type names genuinely collide project-wide), `decorates` (no oracle rule), `part_of`
+3 CPP includes at 0 resolved, and one tuple-headed instance's method containment in hledger
+(`instance HasAmounts (Text, PeriodicReport a b, Bool)` — its methods are walked, its containment
+owner is the class name the lane gave that instance).
