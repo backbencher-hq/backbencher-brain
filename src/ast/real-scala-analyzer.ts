@@ -196,6 +196,37 @@ function isSelfOverride(declaring: string | undefined | null, ownerName: string 
 const SCALA_JVM_PLATFORM_ROOTS: ReadonlySet<string> = new Set(["java", "javax", "sun"])
 
 /**
+ * SDJ-16 (2026-11-29): `scala` IS **NOT** A PLATFORM ROOT FOR THIS LANE, AND IT WAS PRICED AND
+ * REFUSED BY MEASUREMENT — recorded here because it is the obvious next entry and the next reader
+ * will propose it.
+ *
+ * THE CASE FOR IT LOOKS STRONG. On the cats-effect population, 358 `references` rows that lead with
+ * `scala.` are non-resolved and **0 of the 768 dotted rows under that root read `resolved` or
+ * `ambiguous`** (`validation/m14/measurements/scala-references-census-cats-effect-2026-11-29.txt`;
+ * `java` 370/0, `javax` 7/0, `sun` 0/0 — the same invariant the claim was built on). On THAT corpus
+ * the extension looks free.
+ *
+ * THE FALSIFIER IS THE OTHER CORPUS, AND IT IS DECISIVE. `scala3` is the Scala compiler AND its
+ * standard library, so the library IS the namespace: **1,015 of its tracked `.scala`/`.sc`/`.sbt`
+ * files open with `package scala.*`**. Under the claim, `library/src/scala/collection/immutable/List.scala`
+ * declares `List`, and a compiler file's `scala.collection.immutable.List` is a target that names a
+ * REAL PROJECT DECLARATION. Guard 4 would refuse certification inside the 1,015 library files, but
+ * it cannot refuse it in the 17,000 non-library files that NAME those types — and there the claim
+ * would relabel a resolution as `externalVerified`.
+ *
+ * MEASURED, not asserted: over a 2,000-file slice of scala3's `compiler/` tree, qualified references
+ * to library-declared names are ordinary — `scala.collection.immutable.VectorBuilder` 40,
+ * `...Seq` 11, `...Nil` 6, `...List` 4, `...BitSet` 4, `...TreeMap` 2, `...SetNode` 2, `...IntMap` 2.
+ * Every one of those is a declaration inside the SAME PROJECT (scala3), so certifying it external
+ * would be the exact hiding risk `classifyEdge`'s sole-authority rule makes possible.
+ *
+ * ⇒ THE RULE THIS RECORDS, and it generalises past scala: a namespace claim's roots must be
+ * namespaces the ADMITTED CORPUS cannot declare. `java`/`javax`/`sun` pass on scala3 (1 file writes
+ * `package java.lang`, which guard 4 already refuses). `scala` fails by 1,015 files. The cost of
+ * leaving it out is 358 honest unresolved rows on one corpus; the cost of putting it in is a class
+ * of hidden resolutions on the largest corpus in the lane.
+
+/**
  * THE CLAIM SPELLINGS THE ARBITER READS, all of them (`script/m14/incoming-rule.ts:164-339`).
  *
  * One claim per edge: an edge already carrying one keeps ITS mechanism, so a reader can always see
@@ -2011,6 +2042,148 @@ export class RealScalaAnalyzer implements ASTEngine.LanguageAnalyzer {
     return out
   }
 
+  /**
+   * SDJ-15 (2026-11-29): PUBLISH THE TYPE PARAMETERS AS SYMBOLS — a binding that edges already name.
+   *
+   * ## The defect, measured
+   *
+   * `references` is this lane's largest non-resolved block (322,518 edges / 70,275 resolved on the
+   * committed instrument). A full-dump census on the cats-effect population
+   * (`validation/m14/measurements/scala-references-census-cats-effect-2026-11-29.txt`, 14,600
+   * non-resolved rows) decomposes it, and the largest single class is a target SHAPED LIKE A SCALA
+   * TYPE PARAMETER: **4,019 rows, 27.5%** — `F` 1,271, `A` 1,229, `B` 454, `E` 371, `G` 161, `R` 122.
+   *
+   * A Scala type parameter is a DECLARATION (SLS 4.4 / 5.2.1), but until this method it was recorded
+   * only as a STRING in `symbol.metadata.typeParameters` — while the declared-type walk emitted
+   * `references` edges to those very strings. The declaration existed as metadata and every edge
+   * naming it pointed at nothing that could ever resolve.
+   *
+   * Offline proof (`script/m14/tmp/scala-typeparam-probe.ts`, one synthetic file, no corpus walk):
+   * six type parameters declared, nine symbols published and **ZERO of them a type parameter**, while
+   * **10 of the 12** `references` edges in that file name one.
+   *
+   * ## Why this is a copy and not an invention
+   *
+   * Java fixed exactly this and the remedy is shipped: `emitJavaTypeParameterSymbols`
+   * (`real-java-analyzer.ts:6885`), whose own comment records the measurement (9,780 `type_parameter`
+   * nodes over 1,543 files; 1,588 `references` rows naming a declaration that existed nowhere,
+   * `V` 815 / `K` 773). Three of its decisions are followed here VERBATIM because each one was forced
+   * by a measurement on the other side of the JVM:
+   *
+   *   1. **THE NAME STAYS BARE.** The edges already spell `A`; publishing `Box.A` would leave every
+   *      one of them unresolved again — the very defect being fixed. The cost is honest and recorded:
+   *      a class type parameter and a method type parameter sharing a spelling in one file are two
+   *      symbols with one name, and the store's name resolution picks one. Both declarations are real.
+   *   2. **The range is the VARIABLE's own line**, never the declaration's, so a symbol and the
+   *      `contains` edge that names it cannot disagree (M59 #825's rule, applied to position).
+   *   3. **`ownerName` is set**, so these reach the `contains` post-pass like any member and never
+   *      reach the `exports[]` channel — a type variable is not an importable top-level unit.
+   *
+   * ## The scala NODE SHAPE, probe-verified against the pinned wasm
+   *
+   * `script/m14/tmp/scala-tp-shape.ts` — and it is NOT java's shape, which is why this is a separate
+   * reader rather than a shared helper. A scala `type_parameters` is a FLAT list where each parameter
+   * is one of:
+   *
+   *     identifier                      `A`            (the common case)
+   *     covariant_type_parameter        `+C`   -> identifier
+   *     contravariant_type_parameter    `-T`   -> identifier
+   *     covariant_type_parameter        `+CC[X]` -> [identifier, type_parameters, upper_bound]
+   *
+   * and a BOUND is a SIBLING that follows the parameter it constrains, not a child of it:
+   * `upper_bound` (`<: AnyRef`), `lower_bound` (`>: Null`), `context_bound` (`: Ordering` — several
+   * per parameter). So the reader walks the flat list, takes each parameter's own identifier, and
+   * attaches the bound siblings that follow it up to the next parameter. `<: AnyRef` naming `AnyRef`
+   * is a DIFFERENT fact (a type reference) and the existing declared-type walk already publishes it;
+   * this method only records the bound text as metadata.
+   *
+   * ## What it deliberately does NOT do
+   *
+   * It publishes no `higher_kinded` marker and no variance flag beyond metadata, because nothing
+   * consumes them yet and an unpinned payload field is a claim nobody can falsify.
+   */
+  private emitScalaTypeParameterSymbols(
+    declNode: Node,
+    ownerName: string,
+    ownerKind: ASTEngine.SymbolKind,
+    declaredOn: string,
+    symbols: ASTEngine.UniversalSymbol[],
+  ): void {
+    const tpNode = declNode.namedChildren.find((c: any) => c.type === "type_parameters")
+    if (!tpNode) return
+    const PARAM_WRAPPERS: ReadonlySet<string> = new Set([
+      "covariant_type_parameter",
+      "contravariant_type_parameter",
+    ])
+    const BOUND_TYPES: ReadonlySet<string> = new Set(["upper_bound", "lower_bound", "context_bound"])
+    // The name node of a parameter: the wrapper's own identifier child, or the flat identifier.
+    const nameNodeOf = (c: any): Node | null => {
+      if (c.type === "identifier") return c
+      if (PARAM_WRAPPERS.has(c.type)) {
+        for (let i = 0; i < c.namedChildCount; i++) {
+          const x = c.namedChild(i)
+          if (x && x.type === "identifier") return x
+        }
+      }
+      return null
+    }
+    let order = 0
+    let boundText: string[] = []
+    const flush = (): void => {
+      if (boundText.length === 0) return
+      // Attached to the MOST RECENTLY emitted parameter — the caller owns that symbol.
+      const last = symbols[symbols.length - 1]
+      if (last && last.metadata?.isTypeParameter && String(last.ownerName ?? "") === ownerName) {
+        last.metadata.bound = boundText.join(" ")
+      }
+      boundText = []
+    }
+    for (let i = 0; i < tpNode.namedChildCount; i++) {
+      const c = tpNode.namedChild(i)
+      if (!c) continue
+      if (BOUND_TYPES.has(c.type)) {
+        boundText.push(c.text)
+        continue
+      }
+      const nameNode = nameNodeOf(c)
+      if (!nameNode) continue
+      const tpName = nameNode.text
+      if (!tpName) continue
+      flush()
+      symbols.push({
+        name: tpName,
+        kind: ASTEngine.SymbolKind.Type,
+        // THE VARIABLE'S OWN LINE (decision 2) — the same rule java states at :6909.
+        range: {
+          startLine: nameNode.startPosition.row + 1,
+          startColumn: nameNode.startPosition.column + 1,
+          endLine: nameNode.endPosition.row + 1,
+          endColumn: nameNode.endPosition.column + 1,
+          startIndex: nameNode.startIndex,
+          endIndex: nameNode.endIndex,
+        },
+        parent: ownerName || undefined,
+        ownerName: ownerName || undefined,
+        ownerKind,
+        // A qualifier is part of the GRAPH identity and must not collide with a real
+        // declaration of the same bare name in the same file.
+        id: `${ownerName ? ownerName + "." : ""}${tpName}`,
+        metadata: {
+          nodeType: c.type,
+          isTypeParameter: true,
+          declaredOn,
+          declarationOrder: order++,
+          // `+C` / `-T` is syntax on the BINDING, so it is recorded rather than stripped:
+          // the NAME is the identifier (bare), the variance is this field.
+          ...(PARAM_WRAPPERS.has(c.type)
+            ? { variance: c.type === "covariant_type_parameter" ? "covariant" : "contravariant" }
+            : {}),
+        },
+      })
+    }
+    flush()
+  }
+
   private buildScalaCallPath(fnNode: Node): string {
     const parts: string[] = []
     let cur: Node | null = fnNode
@@ -3602,6 +3775,11 @@ export class RealScalaAnalyzer implements ASTEngine.LanguageAnalyzer {
       symbol.genericParameters = typeParams
       symbol.metadata!.typeParameters = typeParams
     }
+    // SDJ-15: the type parameters are DECLARATIONS, and until now they existed only as the
+    // string list above while the declared-type walk published `references` edges to them.
+    // Emitted for every type handler, whether or not the string list came out non-empty, so a
+    // shape `extractScalaTypeParameters` misses cannot silently keep the edges unresolved.
+    this.emitScalaTypeParameterSymbols(node, symbol.name, symbol.kind, node.type, symbols)
 
     const extendsClause = this.findChild(node, "extends_clause")
     if (extendsClause) {
@@ -3682,6 +3860,11 @@ export class RealScalaAnalyzer implements ASTEngine.LanguageAnalyzer {
       symbol.genericParameters = typeParams
       symbol.metadata!.typeParameters = typeParams
     }
+    // SDJ-15: the type parameters are DECLARATIONS, and until now they existed only as the
+    // string list above while the declared-type walk published `references` edges to them.
+    // Emitted for every type handler, whether or not the string list came out non-empty, so a
+    // shape `extractScalaTypeParameters` misses cannot silently keep the edges unresolved.
+    this.emitScalaTypeParameterSymbols(node, symbol.name, symbol.kind, node.type, symbols)
 
     const extendsClause = this.findChild(node, "extends_clause")
     if (extendsClause) {
@@ -3747,6 +3930,11 @@ export class RealScalaAnalyzer implements ASTEngine.LanguageAnalyzer {
       symbol.genericParameters = typeParams
       symbol.metadata!.typeParameters = typeParams
     }
+    // SDJ-15: the type parameters are DECLARATIONS, and until now they existed only as the
+    // string list above while the declared-type walk published `references` edges to them.
+    // Emitted for every type handler, whether or not the string list came out non-empty, so a
+    // shape `extractScalaTypeParameters` misses cannot silently keep the edges unresolved.
+    this.emitScalaTypeParameterSymbols(node, symbol.name, symbol.kind, node.type, symbols)
 
     const extendsClause = this.findChild(node, "extends_clause")
     if (extendsClause) {
@@ -4495,6 +4683,10 @@ export class RealScalaAnalyzer implements ASTEngine.LanguageAnalyzer {
       symbol.genericParameters = fnTypeParams
       symbol.metadata!.typeParameters = fnTypeParams
     }
+    // SDJ-15: a METHOD's own type parameters are declarations in exactly the sense the
+    // class case describes — `def map[R]` publishes `references -> R` today and nothing
+    // answers to it. Same reader, same bare-name rule (java :1667 has the identical note).
+    this.emitScalaTypeParameterSymbols(node, symbol.name, symbol.kind, node.type, symbols)
 
     // M60/SDJ-1: the polarity of this gate was INVERTED, and it is the whole of
     // SDJ-1's residual. `isMethod` asks whether the walk parent is a TYPE, so
