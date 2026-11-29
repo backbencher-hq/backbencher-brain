@@ -3380,8 +3380,7 @@ export class RealGroovyAnalyzer implements ASTEngine.LanguageAnalyzer {
       }
 
       // ── 2. DECLARED FIELDS / PROPERTIES ──────────────────────────────────────────────────────
-      if (node.type === "field_declaration" || node.type === "constant_declaration" ||
-          node.type === "property_declaration") {
+      if (node.type === "field_declaration" || node.type === "constant_declaration") {
         const fType = this.findChild(node, (n) => TYPE_NODE_TYPES.has(n.type))
         const decls: Node[] = []
         for (let i = 0; i < node.namedChildCount; i++) {
