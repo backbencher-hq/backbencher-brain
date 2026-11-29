@@ -176,8 +176,14 @@ spelling (CLJ-D73) a map seek rather than a scan. Measured over the census popul
 
 ## Regex inventory
 
-**None.** `validation/m12/results/regex-census.json` carries no entry for `real-clojure-analyzer.ts` and `reviews/regex-policy.md`
-states **0** for the lane. The three historical regexes (`/\.$/`, the ctor test, `/^%(\d+|&)?$/`) are gone with inline equivalence
+**None.** `validation/m12/results/regex-census.json` (regenerated from HEAD by `script/m12/regex-census.ts --head`) carries no entry
+for `real-clojure-analyzer.ts`.
+
+That zero was **broken and restored inside this wave**, and the record is kept because the instrument is the point: the CLJ-D70 class
+table shipped three literals (`/^.*\./` twice, `/[A-Z]/` once) and the completion gate's condition F fails on a single one, so they
+are now `lastSegmentOf` and `startsUppercase` character scans; the dot form's field-marker lookahead is `stripFieldMarker`. The
+equivalence is stated by population rather than by inspection — `clojure/class-import-census.ts` still reports exactly 470 class rows
+over 646 files before and after. The three historical regexes (`/\.$/`, the ctor test, `/^%(\d+|&)?$/`) are gone with inline equivalence
 arguments, and the two string-surgery helpers (`carriesPrivateToken`, `splitOnNamespaceSeparators`) are character scans whose
 equivalence proofs live beside them.
 
