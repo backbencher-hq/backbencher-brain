@@ -69,7 +69,7 @@ None.
 | matlab | fieldaccess | NON_ENGINE_KIND — row name is not a RelationshipType alias in src/ast/types.ts, so its cell states no emission claim | 113 |
 | protobuf | extension-membership (proto2 extend) | NON_ENGINE_KIND — row name is not a RelationshipType alias in src/ast/types.ts, so its cell states no emission claim | 198 |
 | protobuf | proto2 group | NON_ENGINE_KIND — row name is not a RelationshipType alias in src/ast/types.ts, so its cell states no emission claim | 199 |
-| ruby | partof (canonical) | NON_ENGINE_KIND — row name is not a RelationshipType alias in src/ast/types.ts, so its cell states no emission claim | 117 |
+| ruby | partof (canonical) | NON_ENGINE_KIND — row name is not a RelationshipType alias in src/ast/types.ts, so its cell states no emission claim | 120 |
 | scala | depends | NON_ENGINE_KIND — row name is not a RelationshipType alias in src/ast/types.ts, so its cell states no emission claim | 57 |
 | scala | fieldaccess | NON_ENGINE_KIND — row name is not a RelationshipType alias in src/ast/types.ts, so its cell states no emission claim | 58 |
 
@@ -78,7 +78,7 @@ None.
 | Analyzer | Relationship kinds in code | Payload channels live | Claim table |
 | --- | --- | --- | --- |
 | bash | `calls uses imports exports contains references overrides part_of` | import-site: ImportInfo[] | line 75, 14 rows |
-| c | `calls uses imports exports contains references overrides instantiates part_of` | import-site: ImportInfo[] | line 809, 14 rows |
+| c | `calls uses imports exports contains references overrides instantiates part_of` | import-site: ImportInfo[] | line 820, 14 rows |
 | clean | `calls implements uses imports exports contains references overrides instantiates` | import-site: ImportInfo[], export-site: ExportInfo[] | line 555, 14 rows |
 | clojure | `calls extends implements uses imports exports contains references overrides instantiates renders` | import-site: ImportInfo[], export-site: ExportInfo[] | line 96, 12 rows |
 | cpp | `calls extends implements uses imports exports contains references overrides instantiates part_of` | import-site: ImportInfo[], export-site: ExportInfo[] | line 265, 14 rows |
@@ -106,12 +106,12 @@ None.
 | nim | `calls extends implements uses imports exports contains references overrides instantiates decorates part_of` | import-site: ImportInfo[], export-site: ExportInfo[] | line 694, 12 rows |
 | objective-c | `calls extends implements uses imports exports contains references overrides instantiates part_of` | import-site: ImportInfo[], export-site: ExportInfo[] | line 91, 11 rows |
 | perl | `calls extends implements uses imports exports contains references overrides instantiates mixes_in` | import-site: ImportInfo[], export-site: ExportInfo[] | line 61, 14 rows |
-| php | `calls extends implements uses imports exports contains references overrides instantiates mixes_in part_of` | import-site: ImportInfo[], export-site: ExportInfo[] | line 157, 14 rows |
+| php | `calls extends implements uses imports exports contains references overrides instantiates mixes_in part_of` | import-site: ImportInfo[], export-site: ExportInfo[] | line 226, 14 rows |
 | powershell | `calls extends implements uses imports exports contains references overrides instantiates part_of` | import-site: ImportInfo[], export-site: ExportInfo[] | line 90, 14 rows |
 | protobuf | `imports exports contains references overrides` | import-site: ImportInfo[] | line 182, 16 rows |
 | python | `calls extends implements uses imports exports contains references overrides instantiates decorates` | import-site: ImportInfo[], export-site: ExportInfo[] | line 65, 14 rows |
 | r | `calls extends implements uses imports exports contains references overrides instantiates mixes_in` | import-site: ImportInfo[], export-site: ExportInfo[] | line 171, 14 rows |
-| ruby | `calls extends uses imports exports contains references overrides instantiates mixes_in` | import-site: ImportInfo[], export-site: ExportInfo[] | line 104, 14 rows |
+| ruby | `calls extends uses imports exports contains references overrides instantiates mixes_in` | import-site: ImportInfo[], export-site: ExportInfo[] | line 107, 14 rows |
 | rust | `calls extends implements uses imports exports contains references overrides instantiates decorates renders mixes_in part_of` | import-site: ImportInfo[], export-site: ExportInfo[] | line 63, 14 rows |
 | scala | `calls extends implements uses imports exports contains references overrides instantiates mixes_in` | import-site: ImportInfo[], export-site: ExportInfo[] | line 44, 13 rows |
 | scss | `calls extends uses imports exports contains references overrides mixes_in part_of` | import-site: ImportInfo[], export-site: ExportInfo[] | line 292, 14 rows |
