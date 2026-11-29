@@ -1016,3 +1016,63 @@ the strict sense the round has used: an edge whose target names something the ed
 Both were found by the author-side full review the owner asked for, in lanes whose gates were fully green.
 That is the strongest possible argument for the pass: **the gates were green because the fixtures never
 asked the question, not because the analyzer answered it.**
+
+## fsharp — THE ARM IS COMPLETE: 26 of 26 projects, 1,304,269 edges
+
+Committed `cae4a17c8` on `analyzer/FSHARP-final`. Re-derived by the lead from the per-repo rows, not
+from the summary:
+
+```
+edges        1,304,269
+resolved       580,629 (44.5%)
+amb(decl)      345,160
+unresolved     217,731
+extOK           10,027   verified external
+ext?               278   uncheckable
+extFAIL              0   REFUTED — still exactly zero across every project
+bindOK          26,711   bindFAIL 0   causeOK 123,733   causeFAIL 0
+
+PARTITION 1,304,269 = 1,304,269  EXACT   (26 of 26 rows close on their own)
+```
+
+**The pre-registered falsifier never fired.** The externality claim was priced on ONE project (41
+verified) with the rule "any refuted claim refutes it". Across 26 whole projects and 1.3M edges the
+verified count grew **244× (41 → 10,027)** while refutations stayed at exactly **zero**. That is the
+shape a real claim makes and a fabricated one does not — and it is the reason the fsharp mechanism
+(root-based, closed corpus-independent list, `strict-absent` so it can never displace a name-model
+answer) became the fleet template after three other lanes found owner-based claims refuted by sibling
+files.
+
+Honest limits preserved in the artifact: **11,807 of 11,809 admitted files parsed (99.98%)**, with the
+two missing stated rather than absorbed; zero zero-population rows after the guard; and the resolved
+*rate* (44.5%) not presented as a trend, because it is a property of which projects are in the sum.
+
+### R32 — erlang took the measurement it had declined, and it CONTRADICTED its own earlier premise
+
+Last round erlang declined the Q2 (qualified *type*) remedy on principle: *"a type has no arity so Q-A's
+collapse risk doesn't transfer, but it still needs its own collision measurement, and an unmeasured
+remedy is a guess."* The final pass had time for the measurement, and it came back the opposite way
+(`48ba566b5`, `script/m14/verify-erlang-qualified-type.ts`, all controls fired, partition closes):
+
+| Q2 rows | 10,882 |
+| --- | ---: |
+| `module:name` declared at exactly ONE arity | 8,982 → Q-A **would bind** |
+| declared at MORE THAN ONE arity | 211 → Q-A would ambiguate |
+| not declared in that repository (stdlib/vendor) | 1,689 → no spelling binds |
+
+So for **types** the arity-free form is **net-positive** (8,982 resolved against 211 ambiguated), where
+for **calls** the same arithmetic ran the other way (101,554 against 119,624, rejected). Examples of the
+multi-arity class: `maps:iterator {0,2}`, `gb_trees:tree {0,2}`, `sets:set {0,1}`.
+
+**The ruling still chose the arity-EXACT spelling, but the reason changed** — it is now *"it binds the
+same rows, costs nothing, and cannot collapse `maps:iterator/0` with `maps:iterator/2`"* rather than *"the
+arity-free form is a trap here."* It is not a trap for types.
+
+**This is the round's cleanest example of why a decline must be re-testable.** The lane's reason for
+declining was a *statement about the future it had not measured*; one measurement turned it into a
+different, stronger reason for the same conclusion. A decline justified by "an unmeasured remedy is a
+guess" is correct — but it obliges someone, eventually, to take the measurement.
+
+Implementation both halves, as the Q-B work established: reference side spells `<module>:<name>/<arity>`
+through the SAME `countArgs` the call path uses (ER-D2, one counter), and the declaration side publishes
+the identical string in `metadata.fqn`, only where the module is known (ER-D32).
