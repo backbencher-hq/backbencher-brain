@@ -2,18 +2,42 @@
   "fixtureId": "swift/external-override",
   "language": "swift",
   "authoredBeforeAnalyzerRun": true,
-  "rationale": "M37.10 (overrideCompanion dead-machinery sweep, swift side): swift always had the Pass-3 fallback but emitted the GUESS at 1.0/structural — indistinguishable from a verified override in thresholded analysis (the anti-pattern java's Pass-3 comment documents). Pins: verified in-file override @1.0, external-base guess @0.5/inferred with reasonCode.",
+  "rationale": "M37.10 (overrideCompanion dead-machinery sweep, swift side): swift always had the Pass-3 fallback but emitted the GUESS at 1.0/structural — indistinguishable from a verified override in thresholded analysis (the anti-pattern java's Pass-3 comment documents). Pins: verified in-file override @1.0, external-base guess @0.5/inferred with reasonCode. ALSO PINS THE TARGET SPELLING (2026-11-29): the target is the DECLARED MEMBER NAME (bare leaf `handle`), never `Owner.method`. Measured on the whole 1,507-file population before the fix: `overrides` 820 edges, 0 resolved, 0 ambiguous, 820 unresolved — the absence of ANY ambiguous row is the signature of a spelling problem, since a collision problem produces ambiguity, not a uniform miss. `Owner.method` named the owner, which is real identity but is not what the arbiter's key space holds; the owner now rides `metadata.overriddenOwner`. This is the four-lane fix (9dbbbd52a, 2026-10-12) that java and python took to 100%. The dotted EXPECT rows below are the RED PROOF: they fail against the pre-fix analyzer and pass after it.",
   "expectRelationships": [
     { "type": "extends", "source": "InFileService", "target": "LocalBase" },
     { "type": "extends", "source": "AuditService", "target": "ExternalBase" },
-    { "type": "overrides", "source": "InFileService.handle", "target": "LocalBase.handle", "confidenceMin": 0.9 },
-    { "type": "overrides", "source": "AuditService.handle", "target": "ExternalBase.handle", "confidenceMax": 0.5 },
-    { "type": "overrides", "source": "AuditService.handle", "target": "ExternalBase.handle", "meta.reasonCode": "first-parent-guess" },
-    { "type": "overrides", "source": "AuditService.handle", "target": "ExternalBase.handle", "meta.evidenceClass": "inferred" },
+    {
+      "type": "overrides",
+      "source": "InFileService.handle",
+      "target": "handle",
+      "confidenceMin": 0.9,
+      "note": "THE LEAF SPELLING: a declaration in this file is named `handle`, so that is the only spelling a resolver can bind. Pre-fix this target was `LocalBase.handle`, which no declaration answers to."
+    },
+    {
+      "type": "overrides",
+      "source": "InFileService.handle",
+      "target": "handle",
+      "meta.overriddenOwner": "LocalBase",
+      "note": "THE OWNER IS NOT DROPPED: the declaring type moves into metadata, the same field the java and groovy sites carry."
+    },
+    { "type": "overrides", "source": "AuditService.handle", "target": "handle", "confidenceMax": 0.5 },
+    { "type": "overrides", "source": "AuditService.handle", "target": "handle", "meta.reasonCode": "first-parent-guess" },
+    { "type": "overrides", "source": "AuditService.handle", "target": "handle", "meta.evidenceClass": "inferred" },
+    { "type": "overrides", "source": "AuditService.handle", "target": "handle", "meta.overriddenOwner": "ExternalBase" },
     { "type": "contains", "source": "LocalBase", "target": "handle" }
   ],
   "forbidRelationships": [
-    { "type": "overrides", "source": "AuditService.handle", "target": "ExternalBase.handle", "confidenceMin": 0.9 },
-    { "type": "overrides", "source": "InFileService.handle", "target": "LocalBase.handle", "confidenceMax": 0.5 }
+    {
+      "type": "overrides",
+      "target": "LocalBase.handle",
+      "comment": "THE DOTTED TARGET IS FORBIDDEN — it is the 0/820 defect. A target spelled `Owner.member` can never bind in a key space of declarations, so every one of the 820 edges classified `unresolved`. This row goes RED against the pre-fix analyzer."
+    },
+    {
+      "type": "overrides",
+      "target": "ExternalBase.handle",
+      "comment": "same, for the external-base guess"
+    },
+    { "type": "overrides", "source": "AuditService.handle", "target": "handle", "confidenceMin": 0.9 },
+    { "type": "overrides", "source": "InFileService.handle", "target": "handle", "confidenceMax": 0.5 }
   ]
 }
