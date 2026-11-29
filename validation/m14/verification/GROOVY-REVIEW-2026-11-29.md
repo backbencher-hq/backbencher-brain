@@ -280,6 +280,25 @@ cannot bind. A citation there would hide them. `calls` needs an **owner/receiver
 long-tailed** set that is mostly project code. The census is independent of the answer it gives — it
 said YES to one and NO to the other.
 
+### A NEAR-MISS IN THIS CENSUS, recorded because it is the exact shape that fabricates a vocabulary
+
+While building the claimable list for `instantiates` I nearly reported three names as
+declared-nowhere: `SchemaTraverser`, `DefaultUrlMappingEvaluator`, `EventListenerIntegrator`. A `grep`
+appeared to confirm them present in the corpus, which would have contradicted my extractor. The
+exact-declaration check — `(class|interface|trait|enum|record) <name>` — returned **zero** hits for all
+three: the grep matches were **file names** (`SchemaTraverserTest.groovy`,
+`DefaultUrlMappingEvaluatorSpec.groovy`, `EventListenerIntegratorSpec.groovy`), not declarations.
+
+Had I trusted the grep I would have concluded my extractor was broken, widened it, and **put the
+project's own classes into a vocabulary that certifies external code as external** — the
+`decorates-claim-list-blind` failure arriving through the front door instead of a mutant.
+
+> **grep on a name is not evidence of a declaration.**
+
+The census stands as measured. Recorded here because a lane that audits its own near-miss is worth
+more than one that only reports successes, and because the next agent to build a vocabulary will meet
+this same false positive.
+
 ## 7. Repairs landed this round
 
 | # | defect | file | proof it can fail |
@@ -335,17 +354,42 @@ said YES to one and NO to the other.
   owner so the edge can bind the declaring ancestor instead of itself. **Out of scope by Lead ruling**:
   it is index-side and the index is demoted and closed. Measured, priced, and handed off rather than
   chased.
-- **The `calls` owner/receiver channel** (§4C, 149,827 residual) — the largest class, priced and
-  measured rather than guessed. The census refuted the citation route outright: `calls` is **99.9%
-  BARE**, so a namespace claim cannot reach it at all, and **65.9% of its bare residual names a method
-  the corpus ITSELF declares** (`matchAll` 489 · `name` 170 · `contains` 140 · `build` 126 · `size` 117
-  · `save` 109) — inherited or cross-file receivers the project-scoped name model cannot bind. A claim
-  there would hide 3,682 resolvable rows to win ≤1,903. **The real remedy is `metadata.owner` (receiver
-  typing), which this lane emits ZERO of today.** The channel is already wired and authoritative
-  (`incoming-gate.ts:2074`, `ownerChannelVerdict`), groovy's owner kinds are all visible in the shared
-  `CLASS_LIKE` list, and the proof case is in this census: `RestfulResourceMappingSpec.groovy`, 486 real
-  `matchAll` calls on an inherited receiver = **12.0% of all .groovy unresolved calls in one file**.
-  Not started this round: it is a structural analyzer change and the cheap, safe claim was banked first.
+- **The `calls` receiver/owner channel — BUILT, MEASURED, AND STOPPED. The index landed inert; the
+  proof case does not exist.** `buildReceiverTypeIndex` is committed (`40f4eb350`) and carries swift's
+  four refusals (no `self`/`super`, no chain deeper than one segment, no name with two conflicting types
+  in one file, pooled-callsite disagreement withdraws). It **publishes nothing** — verified, not
+  asserted: every type in a 300-file re-measurement is **byte-identical** to the pre-index run, and the
+  digest was refreshed from that measurement rather than from a claim.
+
+  **The lead's gate was: measure the one proof file, and if it does not move, stop — a 486-row proof
+  case that does not move is cheaper than an arm that does not move.** It does not move; it does not
+  *exist*:
+
+  ```
+  RestfulResourceMappingSpec.groovy — calls edges 804
+    claimable (receiver type written in-file): 1
+    not claimable                            : 803
+    top targets: matchAll(486) link(99) find(42) getUrlMappingsHolder(25) size(25)
+  ```
+
+  The 486 `matchAll` rows are unreachable because `urlMappingsHolder` is bound to a **call**, not a
+  constructor — `def urlMappingsHolder = getUrlMappingsHolder { ... }` — and `getUrlMappingsHolder` is
+  declared in a **different module** (`grails-testing-support-web/.../UrlMappingsUnitTest.groovy:91`,
+  returning `UrlMappingsHolder`). Its type is knowable only by **cross-module method-return inference**,
+  which is a different and much larger instrument than a receiver index.
+
+  The slice census agrees: of 3,228 bare `calls`, **2,028 (62.9%) are not even single-segment
+  receivers**, 898 (27.8%) have a receiver with no written type, and only **300 (9.3%)** are reachable.
+  Typed samples prove the positive class is real: `project:Project -> configure`,
+  `includedManuals:ListProperty -> addAll`, `versions:String -> each`.
+
+  ⇒ **This is kotlin's finding on groovy, and worse.** Kotlin measured 79.6% true ambiguity on a fluent
+  DSL and ruled a receiver index cannot move it. So **the 65.9% corpus-declared figure is NOT a
+  receiver-typing deficit** — it is a dynamic-DSL surface where Groovy deliberately writes no receiver
+  type (`def x = factory { ... }`, builder DSLs, `Mock(...)`, Spock/Gradle closures). **The arm was not
+  run.** Recommendation: rule it a named permanent residual; recovering it needs cross-module return-type
+  inference, a larger instrument than this round's scope.
+
 - **Re-running the grammar A/B** — blocked on an artifact (`/tmp/groovy-rebuild.wasm`) that does not
   exist and that this lane did not build.
 - **`analyzerDigest` in the committed instrument** — the writer now records it, but the declaration
