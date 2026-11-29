@@ -1,6 +1,6 @@
-[INFO] [04:10:39] [ast-engine] tree-sitter core initialized {"wasmFile":"/tmp/bb-ts-core.wasm"}
-[INFO] [04:10:39] [ast-engine] language grammar allocated {"language":"groovy"}
-[INFO] [04:10:39] [ast-engine] language parser loaded {"language":"groovy","wasmPath":"/tmp/bb-wasm_tree-sitter-groovy_tree-sitter-groovy.wasm_2150_avcdsbv"}
+[INFO] [15:22:17] [ast-engine] tree-sitter core initialized {"wasmFile":"/tmp/bb-ts-core.wasm"}
+[INFO] [15:22:17] [ast-engine] language grammar allocated {"language":"groovy"}
+[INFO] [15:22:17] [ast-engine] language parser loaded {"language":"groovy","wasmPath":"/tmp/bb-wasm_tree-sitter-groovy_tree-sitter-groovy.wasm_1732_r2jyp5g"}
   qualified-name join: 0 row(s) resolved by the qualified-name join (the name model alone would not have resolved them) — slash branch: 0 of 1 row(s) asked · namespace branch: 0 of 0 row(s) asked (the namespace branch is STRUCTURALLY IMPOSSIBLE in this language: no file publishes a module-kind symbol, so no bare target can be qualified)
   case fold (project key space): 0 row(s) moved from unresolved to a declaration whose spelling differs only in case (this language is not opt-in: the fold is inert)
   module-qualified resolution: 0 row(s) retargeted from '<Module>.<name>' to the leaf, because the claimed module's file is the ONE file in the repo declaring that name
@@ -28,7 +28,7 @@ calls         8541     1563      0         1409       199        5569        0  
 uses          609      39        0         22         1          548         0       0       0        0        0       0         0        0
 contains      1260     1260      292       0          0          0           0       0       0        0        0       0         0        0
 imports       1802     0         0         0          0          202         1588    12      0        0        0       0         0        0
-references    1734     12        0         0          0          1722        0       0       0        0        0       0         0        0
+references    1734     12        0         0          0          1705        17      0       0        0        0       0         0        0
 exports       99       99        0         0          0          0           0       0       0        0        0       0         0        0
 extends       98       8         0         0          0          90          0       0       0        0        0       0         0        0
 implements    12       0         0         0          0          12          0       0       0        0        0       0         0        0
@@ -39,13 +39,13 @@ renders       0        0         0         0          0          0           0  
 mixes_in      0        0         0         0          0          0           0       0       0        0        0       0         0        0
 part_of       0        0         0         0          0          0           0       0       0        0        0       0         0        0
 ---------------------------------------------------------------------------------------------
-TOTAL         15279    3173      292       1431       200        8902        1761    12      0        0        0       0         0        0
+TOTAL         15279    3173      292       1431       200        8885        1778    12      0        0        0       0         0        0
 collRes = of `resolved`: the target had MORE THAN ONE declaration, so production's tie-break chose the row — the indexer measures 37,318 of 49,729 such picks as WRONG · extOK = external claim the PROJECT CONFIRMS · ext? = claim no check can reach (no identifier owner, and no project fact for it) · extFAIL = claim the project REFUTES, counted against the lane
 bindOK = a target SPELLED as a binding (`<callable>\u0000<binding>`), which no declaration can answer · bind? = a separator with nothing after it · bindFAIL = marked as a binding but spelled so it CAN name a declaration, counted against the lane
 causeOK = bucket 3: the target names nothing here and the edge DECLARED why (a base beyond the run's reach), so it is stated rather than claimed — NEVER folded into resolved · causeFAIL = a declared cause whose own reason does not check out, counted against the lane
 amb(kind) is a SUBSET of amb(decl), printed beside it for comparison: resolved + amb(decl) + unresolved + bindOK + bind? + bindFAIL + extOK + ext? + extFAIL + causeOK + causeFAIL = the edge count, exactly.
 separator tripwire: 0 published key(s) contain `\u0000` of 15279 edges measured (0 required: a declaration name carrying it would make a binding claim unfalsifiable)
-    of those 1761 verified: 1761 by owner lookup in the key space, 0 against the project's own pubspec files + file list
+    of those 1778 verified: 1778 by owner lookup in the key space, 0 against the project's own pubspec files + file list
 EDGES A MARKER SET EXPLAINS — NOT-RESOLVED, PLUS BINDINGS (diagnostic, PER PROJECT scope, up to 5 marker sets per type ordered by amb+unresolved, then any binding-bearing set):
 type          metadata KEYS on the edge                           resolved  amb      unres    extClaim  binding  cause
 --------------------------------------------------------------------------------------------------------------------------
@@ -58,8 +58,8 @@ uses          isInterpolationRead                                 0         0   
 imports       isGroovyImport+isImport+isStatic+relationshipType   0         0        101      56        0        0
 imports       fileLevel+isGroovyImport+isStatic+relationshipType  0         0        101      56        0        0
 references    declaredOn+relationshipType                         12        0        821      0         0        0
-references    isGroovyImport                                      0         0        744      0         0        0
-references    isGroovyImport+isStatic                             0         0        157      0         0        0
+references    isGroovyImport                                      0         0        728      0         0        0
+references    isGroovyImport+isStatic                             0         0        156      0         0        0
 extends       relationshipType                                    8         0        90       0         0        0
 implements    relationshipType                                    0         0        12       0         0        0
 instantiates  isNew+relationshipType                              40        0        759      0         0        0
@@ -73,7 +73,7 @@ calls         8541     945       2027       5569        0
 uses          609      26        35         548         0
 contains      1260     1260      0          0           0
 imports       1802     0         0          202         0
-references    1734     5         7          1722        0
+references    1734     5         7          1705        0
 exports       99       98        1          0           0
 extends       98       8         0          90          0
 implements    12       0         0          12          0
@@ -84,7 +84,7 @@ renders       0        0         0          0           0
 mixes_in      0        0         0          0           0
 part_of       0        0         0          0           0
 -----------------------------------------------------------------
-TOTAL         15279    2379      2225       8902        0
+TOTAL         15279    2379      2225       8885        0
 
 BINDING INTENT — the EXACT test beside the count model's upper bound (resolvedAmongCollision):
   intended = a declaration in the edge's OWN FILE ON the edge's own line answers to the target
@@ -160,7 +160,7 @@ AMBIGUOUS / UNRESOLVED TARGETS (worklist; counts sampled per type — don't read
     unres  graphql.StarWarsData
     unres  graphql.TestUtil
     unres  graphql.schema.StaticDataFetcher
-    ^ amb: showing 0 of 0 collected · unres: showing 4 of 25 collected + **1339 omitted by the cap**. THIS LIST IS A SAMPLE — read TABLE 1 for the full counts.
+    ^ amb: showing 0 of 0 collected · unres: showing 4 of 25 collected + **1322 omitted by the cap**. THIS LIST IS A SAMPLE — read TABLE 1 for the full counts.
   extends
     unres  Specification
     unres  AsyncExecutionStrategy
@@ -178,16 +178,16 @@ AMBIGUOUS / UNRESOLVED TARGETS (worklist; counts sampled per type — don't read
     unres  SchemaGenerator
     ^ amb: showing 0 of 0 collected · unres: showing 4 of 25 collected + **447 omitted by the cap**. THIS LIST IS A SAMPLE — read TABLE 1 for the full counts.
 
-VERDICT: FAIL — CLAUSE 1 (every edge resolves, or carries a claim the project verifies) FAILS — 10333 ambiguous/unresolved + 0 refuted claim(s) + 12 claim(s) no check can reach (ext? 12, bind? 0)  --  1431 ambiguous + 8902 unresolved of 15279 edges, resolved against the file's OWN PROJECT (production's scope); 12 external claim(s) unverifiable (1761 verified + 12 unverifiable external)
+VERDICT: FAIL — CLAUSE 1 (every edge resolves, or carries a claim the project verifies) FAILS — 10316 ambiguous/unresolved + 0 refuted claim(s) + 12 claim(s) no check can reach (ext? 12, bind? 0)  --  1431 ambiguous + 8885 unresolved of 15279 edges, resolved against the file's OWN PROJECT (production's scope); 12 external claim(s) unverifiable (1778 verified + 12 unverifiable external)
   clause 1 FAIL — every edge resolves, or carries a claim the project verifies
-           10333 ambiguous/unresolved + 0 refuted claim(s) + 12 claim(s) no check can reach (ext? 12, bind? 0)
+           10316 ambiguous/unresolved + 0 refuted claim(s) + 12 claim(s) no check can reach (ext? 12, bind? 0)
   clause 2 ok   — every ambiguous/unresolved edge classified by a NAMED cause, with a measured count
-           no edge carries a declared cause (residual 10333)
+           no edge carries a declared cause (residual 10316)
   clause 3 ok   — each cause fixed over the SAME population, or ruled with a RUN FALSIFIER
            no declared cause carries a count, so there is nothing to rule
   clause 4 ok   — extFAIL / bindFAIL / causeFAIL = 0
            extFAIL 0 · bindFAIL 0 · causeFAIL 0
-  (the same edges under the pooled corpus key space: 2225 ambiguous + 8902 unresolved — that number is about the CORPUS's name collisions, not about resolution as production performs it)
+  (the same edges under the pooled corpus key space: 2225 ambiguous + 8885 unresolved — that number is about the CORPUS's name collisions, not about resolution as production performs it)
 instrument self-test: PASS (control fired)
 
 Scope of a PASS: this population, this analyzer digest, resolution only. It does NOT

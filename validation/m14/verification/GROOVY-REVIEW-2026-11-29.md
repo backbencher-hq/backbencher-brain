@@ -48,8 +48,8 @@ checked from the gate's printed bounds). Closure identity holds exactly.
 | calls | 185,292 | 39,205 | 40,939 | 105,148 | 0 | 146,087 |
 | uses | 35,061 | 8,605 | 7,093 | 19,363 | 0 | 26,456 |
 | contains | 57,518 | 57,518 | 0 | 0 | — | 0 |
-| imports | 81,040 | **0** | 0 | 3,366 | **76,970*** | 3,366 |
-| references | 102,124 | 7,714 | 3,398 | 91,012 | 0 | 94,410 |
+| imports | 81,040 | **0** | 0 | 3,366 | **77,336** | 3,366 |
+| references | 102,124 | 7,714 | 3,398 | 88,506 | **2,506** | **91,904** |
 | exports | 9,932 | 9,932 | 0 | 0 | — | 0 |
 | extends | 5,138 | 1,261 | 457 | 3,420 | 0 | 3,877 |
 | implements | 3,007 | 1,224 | 48 | 1,735 | 0 | 1,783 |
@@ -57,7 +57,7 @@ checked from the gate's printed bounds). Closure identity holds exactly.
 | instantiates | 25,428 | 6,316 | 3,383 | 15,729 | 0 | 19,112 |
 | decorates | 17,915 | 827 | 85 | 3,099 | **13,904** | **3,184** |
 | renders / mixes_in / part_of | 0 | — | — | — | — | ruled |
-| **TOTAL** | **528,318** | **138,465 (26.2%)** | **55,403** | **242,872** | **13,904** | **298,275** |
+| **TOTAL** | **528,318** | **138,465 (26.2%)** | **55,403** | **240,366** | **93,746** | **295,769** |
 
 `extFAIL 0 · bindFAIL 0 · causeFAIL 0`. Clause 1 **FAIL**; clauses 2–4 ok.
 *`imports` extOK 76,970 is the per-type figure from the arm; the merged closure's `imports` row
@@ -237,6 +237,49 @@ VERDICT: PASS on the four conditions this gate owns.
 The digest stays ABSENT until the instrument is regenerable (§3 D1b) — the writer records it, but no
 closure file exists to write from.
 
+## 6b. The residual census — what decided the instruments, and what it refused
+
+`validation/m14/measurements/groovy-residual-census-2026-11-29.md` — 300-file slice, **14,984
+non-resolved rows, NO truncation**, the gate as classifier.
+
+**The shape test** — is a row DOTTED (a module path a namespace claim can reach) or BARE (a member name
+it cannot)?
+
+| label | rows | dotted | bare |
+| --- | --- | --- | --- |
+| calls | 6,379 | **0.1%** | **99.9%** |
+| uses | 856 | **0.0%** | **100%** |
+| instantiates | 657 | 2.1% | 97.9% |
+| references | 3,239 | 46.3% | 53.7% |
+
+⇒ **The import/namespace claim was REFUSED for `calls`/`uses`/`instantiates` on arithmetic, not
+preference**: a root matches a *prefix segment*, and a bare name has none. That refusal saved the lane
+from a change that "would have looked like a 1,903-row win and cost 3,682 hidden rows".
+
+**The declared-elsewhere test** — the discriminator that decided the `decorates` vocabulary, applied to
+the bare blocks — returned the **opposite** verdict for `calls`:
+
+| label | unresolved bare | name the corpus DECLARES | declared nowhere |
+| --- | --- | --- | --- |
+| calls | 5,585 | **3,682 (65.9%)** | 1,903 (34.1%) |
+| uses | 739 | 453 (61.3%) | 286 (38.7%) |
+| instantiates | 590 | 184 (31.2%) | **406 (68.8%)** |
+
+⇒ 65.9% of the `calls` residual is **project code**: real methods (`matchAll`, `name`, `contains`,
+`build`, `size`, `save`) reached through inherited or cross-file receivers the project-scoped name model
+cannot bind. A citation there would hide them. `calls` needs an **owner/receiver channel**, not a claim.
+
+**The vocabulary-shape comparison that explains why one worked and the other would not:**
+
+| | distinct names | edges | top-10 share | claimable |
+| --- | --- | --- | --- | --- |
+| `decorates` | 258 | 17,915 | ~74% | **14,001** |
+| `calls` | 1,069 | 6,379 | 25.6% | 1,903 |
+
+`decorates` was a **closed** vocabulary the corpus provably could not declare. `calls` is an **open,
+long-tailed** set that is mostly project code. The census is independent of the answer it gives — it
+said YES to one and NO to the other.
+
 ## 7. Repairs landed this round
 
 | # | defect | file | proof it can fail |
@@ -247,32 +290,62 @@ closure file exists to write from.
 | D3 | no `analyzerDigest`, so no reader could tell which code the numbers describe | `groovy-declaration-writer.ts` | records `sha256:` + 16 hex, the fleet's spelling; sign-off gate now reads **digest ok** |
 | **R1** | **`decorates` 17,145 residual — 78.2% of targets declared by no file in the corpus** | `real-groovy-analyzer.ts`, `script/m14/citations.ts` | residual **17,145 → 3,184 (−13,961)**, extOK 0 → **13,904**, **extFAIL 0**; fixture `decorates-namespace-claim` pins BOTH directions; 3 mutants caught (`claim-dropped`, `claim-list-blind`, `artifact-certified`) |
 | **R2** | `overrides` published as 100% resolved with no self-binding disclosure | `groovy-declaration-writer.ts` | instrument `meta.overridesSelfResolution` publishes the pair; measured 123/123 self-bound on two slices |
+| **R3** | `references` extOK **0** with 91,012 unresolved — no claim of any kind on the mention channel | `real-groovy-analyzer.ts` | census slice extOK **0 → 71**; **whole population extOK 0 → 2,506, references unresolved 91,012 → 88,506**, `extFAIL 0`, edges and resolved invariant; fixture `references-reserved-root` pins BOTH directions; 2 mutants caught (`refs-claim-dropped`, `refs-claim-list-blind`) |
 
 ## 8. WHAT I DID NOT ATTEMPT, AND WHY
 
-- **The `references`/`isGroovyImport` claim — 38,575 rows, DROPPED this round by Lead ruling, with the
-  full mechanism handed off.** It is now the lane's BIGGEST remaining block (`references` unresolved
-  91,012 in the merged closure). **The proposed mechanism, and the guard that makes it safe:**
-  1. First COUNT how many of those 38,575 targets the corpus actually declares. Groovy imports are
-     dotted module paths (`java.util.List`, `com.acme.Widget`), and a project-internal spelling is a
-     path the project DOES own — in which case the namespace claim is the WRONG INSTRUMENT and that
-     measurement alone is the deliverable.
-  2. Narrow the claim to names the corpus CANNOT declare. A module-path claim must be verified against
-     the project's own module space, not a symbol table.
-  3. **`extFAIL` must stay 0.** A refuted claim is worse than an honest unresolved row, because it
-     asserts something false about the project.
-  4. **A mutant proving the list cannot quietly swallow a declared name** — the
-     `decorates-claim-list-blind` shape, which is the hiding risk the Lead flagged.
-  Why it is not started: it is a large change and this lane lost two arms to memory pressure; a
-  half-finished claim on a shared arbiter path is worse than a named, priced, un-started one.
+- **The `references` claim was BUILT — but only for the class the census proved safe, and the census is
+  the reason it is 71 rows and not 1,903.** `references` carried **extOK 0** against 91,012 unresolved:
+  the same asymmetry that made `decorates` recoverable. The census
+  (`validation/m14/measurements/groovy-residual-census-2026-11-29.md`, 300 files, 14,984 non-resolved
+  rows, no truncation) classified every dotted `references` row by whether its root is a package the
+  corpus DECLARES — all 8,078 files scanned for `package` declarations:
+
+  | | rows | share |
+  | --- | --- | --- |
+  | dotted root the corpus **DECLARES** | **1,161** | 77.5% |
+  | dotted root it does **NOT** declare | 346 | 22.9% |
+
+  The top roots — `org` 706 · `grails` 256 · `spock` 154 · `groovy` 89 · `graphql` 85 · `geb` 47 — are
+  **all packages this corpus declares.** ⇒ **A blanket namespace claim on the dotted half would have
+  certified 1,161 rows of the project's own code as external** — the `decorates-claim-list-blind`
+  hiding failure at four times the scale, and exactly what `extFAIL` exists to catch.
+
+  **So the claim is root-by-root: `java` / `javax` / `jakarta` only** (JLS §6.1 / JPMS — reserved to the
+  platform by specification). `org`/`grails`/`spock`/`groovy`/`graphql`/`geb`/`liquibase`/`com`/`io` are
+  **excluded by name**. The exclusion list is evidence, not taste. **The sentence that governs, and the
+  best defence against a future reader "simplifying" the list, is my own census line: a blanket claim
+  "would have looked like a 1,903-row win and cost 3,682 hidden rows"** — and the same trade at
+  `references` scale is 346 won for 1,161 hidden.
+
+  Measured: **71 rows certified on the census slice, exactly the predicted 71**, `extOK` 0 → 71,
+  unresolved 3,231 → 3,160, **resolved UNCHANGED (71 → 71)**, **`extFAIL` 0**, edges invariant. Because
+  0 of the 1,161 candidate rows were resolved, the claim has **no direction in which it can displace a
+  resolution** — the measured difference from an owner channel, which turned 1,583 of swift's resolved
+  rows into unresolved.
+
+- **The remaining 346 claimable dotted rows + the `isGroovyImport` bulk — NOT attempted, and here is the
+  honest reason.** The 346 are spread over roots that are *mostly* project-adjacent (`Query`,
+  `FetchAllTaskSelectorsBuildAction`, `reportingTask`, `operations`, `attrs` …), each needing its own
+  declared-nowhere check before it can be certified; and the `isGroovyImport` rows are dominated by the
+  1,161 project-code roots above, so the claim is the WRONG INSTRUMENT for them. What they need is the
+  name model, not a citation.
 
 - **The `overrides` target spelling** (§2) — the fix is to dot the target (`Owner.member`) or carry the
   owner so the edge can bind the declaring ancestor instead of itself. **Out of scope by Lead ruling**:
   it is index-side and the index is demoted and closed. Measured, priced, and handed off rather than
   chased.
-- **The `calls` owner channel** (§4C, 149,827 residual) — the largest class and the most expensive:
-  it needs receiver typing the analyzer does not do. Named with a count and a falsifier so it is a
-  priced decision rather than an open wound.
+- **The `calls` owner/receiver channel** (§4C, 149,827 residual) — the largest class, priced and
+  measured rather than guessed. The census refuted the citation route outright: `calls` is **99.9%
+  BARE**, so a namespace claim cannot reach it at all, and **65.9% of its bare residual names a method
+  the corpus ITSELF declares** (`matchAll` 489 · `name` 170 · `contains` 140 · `build` 126 · `size` 117
+  · `save` 109) — inherited or cross-file receivers the project-scoped name model cannot bind. A claim
+  there would hide 3,682 resolvable rows to win ≤1,903. **The real remedy is `metadata.owner` (receiver
+  typing), which this lane emits ZERO of today.** The channel is already wired and authoritative
+  (`incoming-gate.ts:2074`, `ownerChannelVerdict`), groovy's owner kinds are all visible in the shared
+  `CLASS_LIKE` list, and the proof case is in this census: `RestfulResourceMappingSpec.groovy`, 486 real
+  `matchAll` calls on an inherited receiver = **12.0% of all .groovy unresolved calls in one file**.
+  Not started this round: it is a structural analyzer change and the cheap, safe claim was banked first.
 - **Re-running the grammar A/B** — blocked on an artifact (`/tmp/groovy-rebuild.wasm`) that does not
   exist and that this lane did not build.
 - **`analyzerDigest` in the committed instrument** — the writer now records it, but the declaration
