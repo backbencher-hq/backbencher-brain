@@ -73,7 +73,7 @@
     "realApplicationAccuracy": {
       "instrument": "script/m14/oracles/python-truth-diff.ts",
       "targets": [
-        {"dir": "wagtail/wagtail", "files": 1316, "edges": 121713, "missing": 0, "unexplained": 0, "labels": 11},
+        {"dir": "wagtail/wagtail", "files": 1316, "edges": 121753, "missing": 0, "unexplained": 0, "labels": 11},
         {"dir": "ansible/lib/ansible", "files": 590, "edges": 34097, "missing": 0, "unexplained": 0, "labels": 11},
         {"dir": "sqlalchemy/lib/sqlalchemy", "files": 258, "edges": 69501, "missing": 0, "unexplained": 0, "labels": 11},
         {"dir": "gql-saleor/saleor", "files": 4333, "edges": 282609, "missing": 0, "unexplained": 0, "labels": 11}
