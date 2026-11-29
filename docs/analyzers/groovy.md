@@ -518,6 +518,50 @@ Result: **`references` extOK 0 → 2,506, unresolved 91,012 → 88,506, `extFAIL
 and resolved (138,465) **invariant** — the claim adds no edge, removes none, and displaces no
 resolution, because every candidate row was already unresolved.
 
+### KNOWN PERMANENT RESIDUAL — `calls` on dynamic-DSL receivers
+
+`calls` is the lane's largest unresolved block and it is **named rather than chased**. The remedy is
+**cross-module method-return inference**, which is **out of scope with its own budget**.
+
+**Why a receiver-type index cannot move it.** The mechanism exists in this analyzer
+(`buildReceiverTypeIndex`) and is sound — it resolves a local name to its written type from a parameter,
+a field/property, a `def x = new Foo()` binding, or a cast. But most Groovy call receivers carry no
+written type, because the receiver is bound to a **call**:
+
+```groovy
+def urlMappingsHolder = getUrlMappingsHolder { ... }   // bound to a CALL, not `new Foo()`
+urlMappingsHolder.matchAll('/api/work', 'GET')         // no written type anywhere in this file
+```
+
+`getUrlMappingsHolder(Closure)` is declared in **other modules** (e.g.
+`grails-test-suite-uber/.../BaseDomainClassRendererSpec.groovy:155`), and several competing declarations
+exist — so the type is knowable only across module boundaries.
+
+**Measured ceiling of the cheap instrument** (300-file slice, 3,228 bare `calls`):
+
+| bare `calls` | rows | share |
+| --- | --- | --- |
+| **not even a single-segment receiver** (chain / literal / free call) | **2,028** | **62.9%** |
+| receiver present, **no written type** in file | 898 | 27.8% |
+| **reachable** (receiver type written in-file) | **300** | **9.3%** |
+
+On the designated proof file (`RestfulResourceMappingSpec.groovy`, 804 `calls` edges) the reachable count
+is **1**, against 486 unreachable `matchAll` rows.
+
+**The 300 reachable rows are deliberately NOT shipped.** At 9.3% coverage a wrong attribution produces a
+**false binding** rather than an honest unresolved row — the same trade refused for `extFAIL`, for the
+`scala` dotted root, and for the `*-claim-list-blind` mutant. **Three claims at `extFAIL 0` beat one that
+lies about receivers.**
+
+**The mechanism is not hypothetical** — the typed positives exist, the corpus is simply dynamic-DSL:
+`project:Project -> configure` · `includedManuals:ListProperty -> addAll` · `versions:String -> each` ·
+`baseExtension:BaseExtension -> isSnapshot`.
+
+⇒ **The 65.9% corpus-declared `calls` figure was never a receiver-typing deficit.** The real wall is the
+62.9% that are not single-segment receivers at all. A later round that wants this block should price
+cross-module return-type inference — the cheap index is already in the tree and inert, so it starts from
+a working base rather than from zero.
+
 ## Differential ground truth
 
 - Ground truth: `validation/m12/ground-truth/groovy.json`
