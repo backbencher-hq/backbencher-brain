@@ -146,6 +146,19 @@ comparison on an 11,875-file repository.
 
 ## Reproduce
 
+**Every number on this page is re-derived by one command:**
+
+```
+bash validation/differentiator/census.sh
+```
+
+This prints the repo scale, the macro census, the different-name count, the `factCount` for each of
+the three correspondences, the bb-vs-grep comparison, and the stored index status. The output was
+compared against this page line by line before publishing; the raw edge census is committed at
+`validation/differentiator/cross-language-edges.txt` (941 rows).
+
+The individual calls:
+
 ```
 cd /home/ishaq2321/aspnetcore
 /home/ishaq2321/mcp/backbencher-brain/bin/bb index .
