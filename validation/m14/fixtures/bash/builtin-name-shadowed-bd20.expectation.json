@@ -1,0 +1,54 @@
+{
+ "schemaVersion": 1,
+ "fixture": "bash/builtin-name-shadowed-bd20.sh",
+ "authoredFrom": "BD20. `if (SHELL_BUILTINS.has(cmdName)) return` is a SPELLING test deciding edge existence, which is the fleet's shared gate-invisible defect class this round (powershell `f`/`r`, fsharp builtin leaf, erlang SPAWN_BIFS, this lane's `typeset -f`). bash resolves a FUNCTION before a builtin, verified by running bash (test() { echo SHADOWED; }; test -> SHADOWED), so a file that declares a builtin-named function shadows it and its calls are REAL edges. Measured 51 dropped call sites over 3,367 admitted files (test 35, help 14, popd 1, pushd 1), now 0. The REQUIRE half pins that a shadowed call emits calls with isFunctionCall true / isExternalCommand false; the FORBID half pins that an unshadowed builtin (cd, echo) still emits nothing, so the fix did not turn the builtin list off.",
+ "expectSymbols": [
+  {
+   "name": "builtin-name-shadowed-bd20.sh",
+   "kind": "module"
+  },
+  {
+   "name": "test",
+   "kind": "function",
+   "ownerName": "builtin-name-shadowed-bd20.sh"
+  },
+  {
+   "name": "help",
+   "kind": "function",
+   "ownerName": "builtin-name-shadowed-bd20.sh"
+  }
+ ],
+ "expectRelationships": [
+  {
+   "type": "calls",
+   "from": "builtin-name-shadowed-bd20.sh",
+   "target": "test",
+   "meta.isFunctionCall": true,
+   "meta.isExternalCommand": false
+  },
+  {
+   "type": "calls",
+   "from": "builtin-name-shadowed-bd20.sh",
+   "target": "help",
+   "meta.isFunctionCall": true,
+   "meta.isExternalCommand": false
+  }
+ ],
+ "forbidRelationships": [
+  {
+   "type": "calls",
+   "target": "cd"
+  },
+  {
+   "type": "calls",
+   "target": "echo"
+  }
+ ],
+ "expectRelationshipCount": [
+  {
+   "type": "calls",
+   "equals": 2
+  }
+ ],
+ "_targetSpelling": "bare function name (a local function call is not file-scope-respelled)"
+}
