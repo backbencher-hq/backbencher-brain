@@ -61,3 +61,10 @@ let usePlatform () =
   // (1) DROPPED, AND THAT IS THE CONTRACT — a real platform call carries no information this lane
   // can resolve. If the fix is ever widened into "delete the filter", this row fails.
   Console.WriteLine("platform call, deliberately not an edge")
+
+let usePlatformPrintf () =
+  // (1) THE SAME, FOR THE OTHER PLATFORM FAMILY — and this file is the only place it CAN be
+  // asserted. `console-shadow.fs` declares `let printfn`, and a module-level `let` in F# is in
+  // scope for the WHOLE FILE, so every bare `printfn` there denotes that declaration. A genuine
+  // `printfn` therefore has to live in a file that declares none, which is this one.
+  printfn "genuine printfn, deliberately not an edge"

@@ -1015,4 +1015,54 @@ export const FSHARP_MUTANTS: Mutant[] = [
       return { ...r, relationships }
     },
   },
+  /**
+   * FS-P23 (2026-11-29, THE FINAL REVIEW) — REVERT THE DECLARATION-AWARE PLATFORM-NOISE FILTER ON
+   * ITS OTHER TWO BRANCHES.
+   *
+   * FS-P22 taught this function to defer to a file's own declarations; FS-P23 found the SAME
+   * decision being made by SPELLING alone in the `printfn`/`Console.*` branches, which FS-P22's
+   * fix had left untouched because they sit in the same function and looked correct once the
+   * object branch was repaired. On the fixture that pins it: a file declaring `module Console`
+   * lost the edges for `Console.Log` and `Console.Error.ErrorWrite` while publishing both, and a
+   * file declaring `let printfn` lost the edge for its own `printfn`.
+   *
+   * THE HARNESS's CONTRACT IS THAT A MUTANT TRANSFORMS THE RESULT (mutate-analyzer.ts:3058), so
+   * this re-applies the OLD PLATFORM VERDICT to the output: every `calls` edge into `printfn`/
+   * `printf`/`Console.*` whose target is NOT fully qualified is removed, which is exactly what the
+   * pre-fix spelling test did to the analyzer's own emission.
+   *
+   * IT MUST NOT TOUCH THE FULLY-QUALIFIED PATH, and that is deliberate: `System.Console.WriteLine`
+   * is a genuine platform call the fix must STILL drop, and the fixture's forbid row proves the
+   * pre-fix analyzer dropped it too. A mutant that also removed the qualified call would be
+   * testing the wrong half — it would fire on a row the defect never affected.
+   */
+  {
+    id: "fsharp/console-filter-ignores-file-declarations",
+    language: "fsharp",
+    defectClass: "wrong-payload",
+    description:
+      "FS-P23 REVERTED: `isFSharpBuiltin` decided `printfn`/`printf`/`Console.*` by SPELLING, so a file that declared its OWN `Console` module or shadowed `printfn` lost those calls while the declarations were published. `Console` is not a reserved namespace and `printfn` is a library function, not a keyword, so both can be shadowed — and the file that shadows them has said the opposite of the platform claim. Caught by fsharp/console-shadow, whose four expect rows are the same shape as FS-P22's: the two shadowed-Console spellings, the shadowed `printfn`, and the untouched `printx` control. The fully-qualified `System.Console.WriteLine` row is NOT touched by this mutant by construction, which is what pins that the defect was a spelling test rather than the filter's existence.",
+    transform: (r: any) => {
+      const PLATFORM = new Set([
+        "printfn", "printf", "eprintfn", "eprintf", "fprintfn", "fprintf",
+        "Console.WriteLine", "Console.Write", "Console.Error.WriteLine", "Console.Error.Write",
+      ])
+      let touched = 0
+      const relationships = (r.relationships ?? []).filter((x: any) => {
+        if (String(x?.type) !== "calls") return true
+        const target = String(x?.target ?? "")
+        if (target.startsWith("System.")) return true
+        const leaf = target.split(".").pop() || target
+        const isPlatform =
+          PLATFORM.has(target) ||
+          target.startsWith("Console.") ||
+          ["printfn", "printf", "eprintfn", "eprintf"].includes(leaf)
+        if (!isPlatform) return true
+        touched++
+        return false
+      })
+      if (touched === 0) return r
+      return { ...r, relationships }
+    },
+  },
 ]

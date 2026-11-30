@@ -3797,9 +3797,12 @@ export class RealFsharpAnalyzer implements ASTEngine.LanguageAnalyzer {
    */
   private collectObjectLeafDeclarations(root: Node): Set<string> {
     const found = new Set<string>()
-    const note = (name: string | undefined) => {
-      if (name && OBJECT_LEAF_METHODS.has(name)) found.add(name)
-    }
+    // FS-P23: the set now answers for BOTH platform families, so it is not filtered to the five
+    // object members — a `let printfn`, a `let Double`, a `module Console` and a `namespace
+    // Console` are all declarations the filter must defer to. Keeping the OBJECT_LEAF test here
+    // was the second half of the same mistake: a collector that only notes the names one branch
+    // asks about cannot answer for the other two.
+    const note = (name: string | undefined) => { if (name) found.add(name) }
     const stack: Node[] = [root]
     while (stack.length > 0) {
       const n = stack.pop()!
@@ -3816,6 +3819,12 @@ export class RealFsharpAnalyzer implements ASTEngine.LanguageAnalyzer {
           const ids = this.filterChildren(poi, (c) => c.type === "identifier")
           note(ids.length > 0 ? ids[ids.length - 1].text : undefined)
         }
+      } else if (n.type === "module_defn" || n.type === "namespace_defn" || n.type === "named_module") {
+        // A FILE-DECLARED `Console` shadows the BCL one for that file. `module Console = …` is a
+        // `module_defn`/`named_module`; `namespace Console` is a `namespace_defn`. Both spellings
+        // are read because the two forms reach the tree as different nodes (probe-console.mts).
+        const d = this.findDescendant(n, (c) => c.type === "long_identifier" || c.type === "identifier", 3)
+        note(d?.text.split(".")[0])
       } else if (n.type === "function_or_value_defn" || n.type === "value_declaration") {
         // A `let` WITH ARGUMENTS is a `function_declaration_left` whose FIRST child is the name
         // (`let Equals a b`), not a bare `identifier` — the same two shapes the NAME rule reads
@@ -4426,11 +4435,49 @@ export class RealFsharpAnalyzer implements ASTEngine.LanguageAnalyzer {
    * contains, and if one appeared the resolution set would handle it the same way below.
    */
   private isFSharpBuiltin(call: string, leaf: string, fileDeclaredNames?: Set<string>): boolean {
+    const declared = fileDeclaredNames ?? new Set<string>()
+    // ── FS-P23 (2026-11-29, final review): THE SAME RULE APPLIED TO THE OTHER TWO SETS. ─────────
+    //
+    // FS-P22 fixed the object-leaf set and left this function's other two branches deciding by
+    // SPELLING alone. Both were measured, by execution, to suppress legitimate declarations
+    // (`.tmp-probe/final/probe-console.mts`), with a control that emitted throughout:
+    //
+    //   `module Console = let Log s = s`  + `Console.Log "hi"`        ->  NO edge, both published
+    //   `module Console = module Error = …` + `Console.Error.X "x"`   ->  NO edge, all published
+    //   `let printfn (s: string) = s`     + `printfn "hi"`            ->  NO edge, both published
+    //   CONTROL `let printx …`            + `printx "hi"`             ->  `go -> printx`
+    //
+    // The mechanism is identical to FS-P22's: `startsWith("Console.")` is a claim about a
+    // NAMESPACE, and a file is free to declare its own `Console` module — F# has no reserved
+    // namespaces, and a module called `Console` simply shadows the BCL one within the file.
+    // Likewise `printfn` is a LIBRARY FUNCTION, not a keyword, so `let printfn = …` is legal and
+    // shadows it. In both cases the file has said the opposite of the platform claim.
+    //
+    // THE ORDER MATTERS: an exact DECLARED name is checked before every platform branch, so a
+    // file that publishes the callee's own spelling always wins. Then the Console branch checks
+    // whether the file declares the `Console` SEGMENT the call is rooted at, and only then falls
+    // through to the platform verdict.
+    // A FULLY-QUALIFIED PLATFORM PATH IS NEVER SHELTERED. `System.Console.WriteLine` names the
+    // BCL explicitly; no module this file declares can change what it denotes, so the declaration
+    // test must not reach it. MEASURED THE HARD WAY: the first version of this rule checked the
+    // declaration FIRST and a fixture that declared `module Console` promptly sheltered its own
+    // `System.Console.WriteLine` — the same over-widening this lane criticises elsewhere, caught by
+    // the fixture's own half-1 row rather than by a gate.
+    if (call.startsWith("System.")) return FSHARP_CONSOLE_BUILTINS.has(call) || call.startsWith("System.Console.")
+    if (declared.has(call)) return false
     if (FSHARP_CONSOLE_BUILTINS.has(call)) return true
-    if (call === "Console.WriteLine" || call.startsWith("Console.")) return true
+    if (call === "Console.WriteLine" || call.startsWith("Console.")) {
+      // a file-declared `Console` module or namespace shadows the BCL one for this file. THE SHELTER
+      // IS FILE-SCOPED, NOT POSITION-SCOPED: F# module declarations are in scope for the whole file
+      // regardless of where they appear, so a `module Console` below a use still shadows it. That is
+      // stated rather than modelled because modelling it would need a second tree walk for a case
+      // this corpus does not contain.
+      if (declared.has("Console")) return false
+      return true
+    }
     // THE OBJECT SET IS A CLAIM ABOUT THE PLATFORM, NOT ABOUT THE NAME. A file that publishes the
     // name has said the opposite, and its own declaration wins.
-    if (OBJECT_LEAF_METHODS.has(leaf)) return !(fileDeclaredNames?.has(leaf) ?? false)
+    if (OBJECT_LEAF_METHODS.has(leaf)) return !declared.has(leaf)
     return false
   }
 
