@@ -14,6 +14,10 @@ before the right ones, because that is the reason to trust it.
 
 ### Track A — does an agent do better with bb? (needs the model; noisy)
 
+0. **`DIFFERENTIATOR.md`** — **does bb have ONE thing nothing else can do? Measured on an
+   11,875-file polyglot repo: no.** The cross-language claim is falsified (0 of 3 real
+   correspondences found; 97.6% of its 941 cross-language edges target debug macros), and
+   `bb_impact` finds 2 dependents where grep finds 76. This is the evidence-based closure.
 0. **`typescript/TS-ANSWER.md`** — **the answer.** 13 tasks, both arms, pooled and paired: no
    measurable effect (mean Δ −0.049, p=0.33, CI [−0.138, +0.039]), and the sign is stable under
    every single-pair removal. Read its Limits section before quoting any number.
