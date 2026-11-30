@@ -9088,7 +9088,23 @@ export async function indexProjectParallel(
       // A batch that rolled back and WAS recovered does not make the index partial —
       // it is reported separately as storeFailures.
       status:
-        stats.errorFiles > 0 || (stats.summary?.missingAfterRecovery ?? 0) > 0 ? "partial" : "complete",
+        // This repersist runs AFTER the post-processing loop, so it executes after
+        // the `status: "partial"` write the derived-failure branch made — and it used
+        // to overwrite it, because it considered only PARSE errors. Measured on
+        // dotnet/aspnetcore (11,875 files): the run log said
+        //   "index marked partial: a post-processing phase failed"
+        //   "[1/8] resolving cross-file relationships failed {SQLITE_BUSY}"
+        // while `brain_index_status.status` and `bb_health` both said `complete`, and
+        // the cross-language table was empty (cross_language = 0 of 1,101,917 rows)
+        // until `bb index --post` re-ran the phase. A surface that answers "complete"
+        // for a partial index is the exact failure a consumer cannot detect, so the
+        // derived-phase outcome is part of the status claim rather than a fact only
+        // the log knows.
+        stats.errorFiles > 0 ||
+        (stats.summary?.missingAfterRecovery ?? 0) > 0 ||
+        (phases.postProcessingPhases?.some((p) => p.outcome === "failed") ?? false)
+          ? "partial"
+          : "complete",
         errors: stats.structuredErrors,
         performanceStats: {
           schemaVersion: 1,

@@ -69,9 +69,22 @@ async function seed(): Promise<{ raw: any; handlers: Handlers; ctxA: any }> {
   const sym = (raw: any, pid: string, id: string, fileId: string, name: string, owner: string | null, line = 1) =>
     raw.prepare("INSERT OR REPLACE INTO brain_symbol (id, project_id, file_id, name, symbol_type, line_start, line_end, byte_start, byte_end, gravity_score, owner_symbol_id) VALUES (?,?,?,?,?,?,?,?,?,?,?)")
       .run(id, pid, fileId, name, "function", line, line, 0, 10, 1, owner)
-  const rel = (raw: any, pid: string, id: string, src: string, tgt: string, cross: 0 | 1, bridge: string | null, type = "calls") =>
-    raw.prepare("INSERT OR REPLACE INTO brain_relationship (id, project_id, source_symbol_id, target_symbol_id, relationship_type, confidence, is_cross_language, bridge_mechanism) VALUES (?,?,?,?,?,?,?,?)")
-      .run(id, pid, src, tgt, type, 0.9, cross, bridge)
+  // `callSite` is the stored metadata.line — the line the indexer SAW the call on.
+  //
+  // The surface rule changed: a `name-resolution` row is a CANDIDATE (dropped from
+  // the fact list) only when it has NO call site. A row that names one is a resolved
+  // call and is reported. Measured on dotnet/aspnetcore (11,875 files): 932
+  // cross-language rows carried metadata.line and were real calls; the 9 without one
+  // were bare name collisions (`createPackages -> resolve`). Classifying on the
+  // bridge mechanism alone dropped all 932 and answered factCount 0 for a symbol
+  // with 722 stored rows.
+  //
+  // These fixtures are RESOLVED rows, so they carry a call site. Seeding them with no
+  // metadata would make the gate assert the old buggy behaviour: it would demand that
+  // real edges be dropped. A row meant to model a collision must pass callSite: null.
+  const rel = (raw: any, pid: string, id: string, src: string, tgt: string, cross: 0 | 1, bridge: string | null, type = "calls", callSite: number | null = 12) =>
+    raw.prepare("INSERT OR REPLACE INTO brain_relationship (id, project_id, source_symbol_id, target_symbol_id, relationship_type, confidence, is_cross_language, bridge_mechanism, metadata) VALUES (?,?,?,?,?,?,?,?,?)")
+      .run(id, pid, src, tgt, type, 0.9, cross, bridge, callSite === null ? null : JSON.stringify({ line: callSite }))
 
   // A: the main fixture. gateTarget (ts) holds one own row from a clojure caller.
   file(rawA, A, "a-ts", "target.ts", "typescript")
@@ -147,6 +160,23 @@ async function seed(): Promise<{ raw: any; handlers: Handlers; ctxA: any }> {
     sym(rawA, A, `a-bm${i}-s`, `a-bm${i}`, `gateBudgetMember${i}`, "a-bud-owner-s")
     rel(rawA, A, `a-bud-mem-${i}`, "a-py-sym", `a-bm${i}-s`, 1, "name-resolution")
   }
+  // THE CALL-SITE RULE (regression gate for the drop-everything defect).
+  //
+  // Two rows with the SAME bridge mechanism and the same shape, differing only in
+  // whether the indexer recorded a call-site line. Measured on dotnet/aspnetcore:
+  // 932 rows carried metadata.line and were real C++->C calls (`avoid_restart.cpp:23`
+  // calling DBGERROR_HR from a C header), while 9 without one were bare name
+  // collisions (`createPackages -> resolve`). The surface used to drop BOTH, because
+  // it classified on `bridge_mechanism === "name-resolution"` alone — so a symbol
+  // with 722 stored rows answered factCount 0 and the capability was invisible.
+  file(rawA, A, "a-site", "callSite.ts", "typescript")
+  sym(rawA, A, "a-site-s", "a-site", "gateResolved", null)
+  file(rawA, A, "a-nosite", "noCallSite.ts", "typescript")
+  sym(rawA, A, "a-nosite-s", "a-nosite", "gateCollision", null)
+  // Same mechanism, same direction; ONLY metadata.line differs.
+  rel(rawA, A, "a-resolved-row", "a-caller", "a-site-s", 1, "name-resolution", "calls", 42)
+  rel(rawA, A, "a-collision-row", "a-caller", "a-nosite-s", 1, "name-resolution", "calls", null)
+
   // Silent owner: member rows, none of its own.
   file(rawA, A, "a-silent", "silent.kt", "kotlin")
   file(rawA, A, "a-silent-member", "silentMember.ts", "typescript")
@@ -208,6 +238,50 @@ async function main(): Promise<void> {
   const absent = await ask(handlers, ctxA, { symbol: "gateAbsent" })
   check("G4f: a genuinely unconnected name declares absence, with no pairless note", absent.parsed?.declaredAbsent === true && absent.parsed?.pairlessRowNote === null && typeof absent.parsed?.absenceNote === "string")
   check("G4g: and the symbol still exists in the index (absence is about rows, not existence)", absent.parsed?.copyCount === 1)
+
+  // G13 — THE CALL-SITE RULE. A name-resolution row that names a call site is a
+  // RESOLVED edge and MUST be reported; one without a call site is a spelling
+  // collision and MUST NOT be. Both rows below carry bridge_mechanism
+  // "name-resolution" and differ only in metadata.line, so a surface that classifies
+  // on the bridge mechanism alone fails one of these two checks no matter which way
+  // it decides.
+  const resolved = await ask(handlers, ctxA, { symbol: "gateResolved" })
+  check(
+    "G13a: a name-resolution row WITH a call site is reported as a fact",
+    resolved.parsed?.factCount === 1 && rowIds(resolved.parsed?.facts).includes("a-resolved-row"),
+    `factCount=${resolved.parsed?.factCount} rows=${rowIds(resolved.parsed?.facts).join(",")}`,
+  )
+  check(
+    "G13b: and the fact carries the stored call-site line, so the claim is checkable",
+    resolved.parsed?.facts?.[0]?.callSiteLine === 42,
+    `callSiteLine=${resolved.parsed?.facts?.[0]?.callSiteLine}`,
+  )
+  check(
+    "G13c: and the engine counts NO name-only candidate for it (it was not dropped)",
+    resolved.parsed?.nameOnlyCandidateCount === 0,
+    `nameOnlyCandidateCount=${resolved.parsed?.nameOnlyCandidateCount}`,
+  )
+  const collision = await ask(handlers, ctxA, { symbol: "gateCollision" })
+  check(
+    "G13d: a name-resolution row with NO call site is still excluded from facts",
+    collision.parsed?.factCount === 0,
+    `factCount=${collision.parsed?.factCount}`,
+  )
+  check(
+    "G13e: and it is counted, so the exclusion is visible rather than silent",
+    collision.parsed?.nameOnlyCandidateCount === 1,
+    `nameOnlyCandidateCount=${collision.parsed?.nameOnlyCandidateCount}`,
+  )
+  check(
+    "G13f: and the note names the real reason (no call site), not a wrong one",
+    /call site/i.test(String(collision.parsed?.pairlessRowNote)),
+    `note=${String(collision.parsed?.pairlessRowNote).slice(0, 80)}`,
+  )
+  check(
+    "G13g: the two exclusions are reported as separate fields, not conflated",
+    collision.parsed?.unpairableRowCount === 0 && collision.parsed?.nameOnlyCandidateCount === 1,
+    `unpairable=${collision.parsed?.unpairableRowCount} nameOnly=${collision.parsed?.nameOnlyCandidateCount}`,
+  )
 
   // deeper descendants, both directions (D2)
   const deep = await ask(handlers, ctxA, { symbol: "gateDeep" })

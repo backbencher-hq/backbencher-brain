@@ -30,7 +30,7 @@
 //   the no-regex policy.
 // ─────────────────────────────────────────────────────────────────────────────
 
-import { bindingBasisOf, classifyTier, evidenceClassOf as parseEvidenceClass, type EvidenceTier } from "./evidence_tier"
+import { bindingBasisOf, classifyTier, crossLanguageCallSiteLine, evidenceClassOf as parseEvidenceClass, type EvidenceTier } from "./evidence_tier"
 
 // ─────────────────────────────────────────────────────────────────────────────
 // The hover projection
@@ -284,6 +284,11 @@ export interface CrossLanguageAgentFact {
   bridgeMechanism: string | null
   /** P0-2: true when the row is a name-coincidence candidate */
   candidate: boolean
+  /** The stored call-site line (metadata.line) when the indexer recorded one, else
+   *  null. This is the difference between a RESOLVED call and a spelling collision:
+   *  a row that names a call site is a call the index saw in the source, while a row
+   *  without one matched a bare identifier with no site to point at. */
+  callSiteLine: number | null
   /** the stored row id — traceability, the same field bb_graph returns */
   rowId: string
   /** `exact` when the stored row names a copy of the asked name; `owner-cascade`
@@ -563,11 +568,25 @@ function factFromRow(row: AgentFactRow, match: CrossLanguageMatch, counters: { u
   }
   const self: CrossLanguageEnd = { symbol: row.self_name, file: row.self_file, language: row.self_language, line: row.self_line }
   const bindingBasis = bindingBasisOf(row.metadata)
-  // A name-only row asserts nothing but a spelling collision: no import, no call
-  // site, no bridge. `bb_cross_language N` reported 85 of them for the letter N.
-  // They are CANDIDATES, and a fact list is not the place for a candidate — the
-  // agent reads a fact as a stored relationship. Counted, so the drop is visible.
-  if (bindingBasis === "name-only" || row.bridge_mechanism === "name-resolution") {
+  // A name-only row with NO stored call site asserts nothing but a spelling
+  // collision: no import, no call site, no bridge to point at. `bb_cross_language N`
+  // reported 85 of them for the letter N. They are CANDIDATES, and a fact list is
+  // not the place for a candidate — the agent reads a fact as a stored relationship.
+  //
+  // The call-site line is what separates the two cases, and it is measured, not
+  // assumed. On dotnet/aspnetcore (11,875 files) every cross-language row carrying
+  // metadata.line was a real resolved call (`avoid_restart.cpp:23` calling
+  // DBGERROR_HR defined in a C header) and every row WITHOUT one was a bare name
+  // match (`createPackages -> resolve`, `obtainCredential -> get`): 932 with a line,
+  // 9 without, and the split matched the source exactly. Dropping on the basis
+  // alone discarded all 932 real C++ -> C edges and reported factCount 0 for a
+  // symbol with 722 stored rows — the capability existed and the surface hid it.
+  //
+  // So the rule is now: a name-resolution row is a candidate ONLY when it has no
+  // call site. With a call site it is evidence the index saw in the source.
+  const callSiteLine = crossLanguageCallSiteLine(row.metadata)
+  const isNameOnly = bindingBasis === "name-only" || row.bridge_mechanism === "name-resolution"
+  if (isNameOnly && callSiteLine === null) {
     counters.nameOnlyCandidates++
     return null
   }
@@ -588,7 +607,8 @@ function factFromRow(row: AgentFactRow, match: CrossLanguageMatch, counters: { u
     relationshipType: row.relationship_type,
     bindingBasis,
     bridgeMechanism: row.bridge_mechanism,
-    candidate: bindingBasis === "name-only" || row.bridge_mechanism === "name-resolution",
+    candidate: isNameOnly,
+    callSiteLine,
     rowId: row.row_id,
     match,
   }
