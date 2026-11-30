@@ -18838,26 +18838,53 @@ export function deriveClojureEdges(root: any): { label: string; from: string; ta
  *  (`instance fromBool {#Char}` targets `{#Char}`, `(List a)` targets `List`, a type variable targets
  *  its inner name). */
 function cleanInstanceTarget(node: any): string {
-  const args = (node.childrenForFieldName?.("argument") ?? []).filter(Boolean)
+  // MIRROR OF THE ANALYZER'S `instanceTargetName` (real-clean-analyzer.ts), rule for rule: the identity
+  // is the LAST argument that names a TYPE (a bare `{!}`/`{#}` is a constraint, not a type), a type
+  // application is named by its HEAD, a `?`-family type by its MARKER, a list/tuple type by its
+  // whitespace-free spelling, and an array/uniqueness wrapper by its first non-constraint child. The
+  // old text-shortcut read `{32#.a}` as `32` and produced `implements 32 -> UList` against the
+  // analyzer's `32#.a`.
+  const CONSTRAINT_MARKER_TYPES = new Set(["number", "integer", "float", "uniqueness_star", "uniqueness_constraints"])
   const targetOf = (arg: any): string | null => {
     if (!arg) return null
-    if (arg.type === "constructor" || arg.type === "type_function" || arg.type === "dotted_type") return arg.text
-    if (arg.type === "tuple_type" || arg.type === "list_type") return String(arg.text ?? "").replace(/\s+/g, "")
-    if (arg.type === "type_application") {
-      const hn = targetOf(arg.namedChild(0))
-      return hn ? hn.replace(/^\(/, "").replace(/\)$/, "") : arg.text
-    }
-    if (arg.type === "question_type") return arg.namedChild(0)?.text || arg.text
-    if (arg.type === "type_variable") return arg.namedChild(0)?.text ?? arg.text
-    if (arg.type === "type_paren" || arg.type === "array_type" || arg.type === "uniqueness_type" || arg.type === "unique_var_type") {
-      for (let i = 0; i < arg.namedChildCount; i++) {
-        const nm = targetOf(arg.namedChild(i))
-        if (nm) return nm
+    switch (arg.type) {
+      case "constructor":
+      case "type_function":
+      case "dotted_type":
+        return arg.text
+      case "tuple_type":
+      case "list_type":
+        return String(arg.text ?? "").replace(/\s+/g, "") || arg.text
+      case "type_application": {
+        const head = arg.namedChild(0)
+        if (!head) return arg.text
+        const headName = targetOf(head)
+        if (!headName) return arg.text
+        return String(headName).replace(/^\(/, "").replace(/\)$/, "")
       }
-      return ""
+      case "question_type": {
+        const head = arg.namedChild(0)
+        return head?.text || arg.text
+      }
+      case "type_variable":
+        return arg.namedChild(0)?.text ?? arg.text
+      case "type_paren":
+      case "array_type":
+      case "uniqueness_type":
+      case "unique_var_type": {
+        for (let i = 0; i < arg.namedChildCount; i++) {
+          const inner = arg.namedChild(i)
+          if (!inner || CONSTRAINT_MARKER_TYPES.has(inner.type)) continue
+          const name = targetOf(inner)
+          if (name) return name
+        }
+        return null
+      }
+      default:
+        return arg.text
     }
-    return arg.text
   }
+  const args = (node.childrenForFieldName?.("argument") ?? []).filter(Boolean)
   const names = args.map(targetOf).filter((x: any) => !!x)
   return names.length > 0 ? String(names[names.length - 1]) : (node.namedChildren?.find((c: any) => c.type === "constructor")?.text ?? "")
 }
@@ -19093,16 +19120,32 @@ export function deriveCleanEdges(root: any): { label: string; from: string; targ
         // ONLY the frame's OWN where block: a nested function's block belongs to that nested frame, and
         // taking the first one in the subtree gave the outer frame the INNER local's identity
         // (`step -> step.DATEtoDateTime` missing while `step.inner.DATEtoDateTime` did not exist).
-        for (const wb of kids(n).filter((c: any) => c.type === "where_block")) {
+        // Clean attaches `where` to the DECLARATION in most shapes, but the grammar puts it under the
+        // last ALTERNATIVE when the declaration ends in a guard body — `CompilePollCompleted …` then
+        // read `fill_fda` as a module name instead of its own local (14 rows). One level down covers
+        // both without reaching a nested frame's block.
+        // A DIRECT where_block child wins; only when the declaration has none does one level down get
+        // read. Mixing the two in one list let a nested alternative's block take the frame's identity
+        // and `break` before the real block was seen (the `fill_fda` case above).
+        let ownWhere: any[] = kids(n).filter((c: any) => c.type === "where_block")
+        if (ownWhere.length === 0) {
+          for (const c of kids(n)) {
+            if (c.type === "function_declaration" || c.type === "operator_definition" || c.type === "macro_definition") continue
+            const nested = kids(c).filter((g: any) => g.type === "where_block")
+            if (nested.length > 0) ownWhere = nested
+          }
+        }
+        for (const wb of ownWhere) {
           const binders = new Map<string, string>()
-          for (const b of kids(wb)) {
-            const def = b.type === "local_binding" ? (kids(b)[0] ?? null) : b
-            if (!def) continue
+          // A WHERE BLOCK'S MEMBERS CAN BE WRAPPED IN ONE `local_binding` (the grammar groups a block of
+          // local definitions that way), so reading the block's direct children and one level into a
+          // single `local_binding` registered NOTHING for those files — `fill_fda` then resolved to the
+          // module name while the analyzer correctly scoped it to `CompilePollCompleted.fill_fda`.
+          for (const def of [...allNamedNodes(wb, "function_declaration"), ...allNamedNodes(wb, "operator_definition"), ...allNamedNodes(wb, "macro_definition")]) {
             const nm = def.type === "function_declaration" ? declName(def)
               : def.type === "operator_definition" ? operatorName(def)
-              : def.type === "macro_definition" ? (def.childForFieldName?.("name")?.text ?? null)
-              : null
-            if (nm) binders.set(nm, `${next}.${nm}`)
+              : (def.childForFieldName?.("name")?.text ?? null)
+            if (nm && !binders.has(nm)) binders.set(nm, `${next}.${nm}`)
           }
           if (binders.size > 0) frameBinders.set(n.id, binders)
           break
@@ -19188,9 +19231,10 @@ export function deriveCleanEdges(root: any): { label: string; from: string; targ
         }
         return arg.text
       }
-      const args = (node.childrenForFieldName?.("argument") ?? []).filter(Boolean)
-      const names = args.map(targetOf).filter((x: any) => !!x)
-      const targetType = names.length > 0 ? names[names.length - 1] : (firstOf(node, "constructor")?.text ?? "")
+      // ONE RULE, ONE PLACE: the inline copy of the target walk here missed the constraint-marker skip
+      // (`{32#.a}` keeps its `32#` constraint, so the copy read the literal `32`) while
+      // `cleanInstanceTarget` — the mirrored analyzer rule — is what `implements` must use.
+      const targetType = cleanInstanceTarget(node)
       if (className && targetType) {
         push("implements", targetType, className)
         scopeStack.push({ node, name: targetType, kind: "class" })
@@ -19205,8 +19249,14 @@ export function deriveCleanEdges(root: any): { label: string; from: string; targ
         // instead, which made 1,340 `local function call` rows (the largest remaining class) look like
         // edges the analyzer invented.
         const nm = declName(node)
-        stack.push({ node, exit: true, hasRestore: true, restore: currentFunction })
+        // A WHERE-LOCAL HAS ITS OWN WHERE BLOCK, and its binders belong to IT: `takeall`'s block
+        // declares `takexnext`, `takeynext` and `shift`, and the calls to them inside `takeall` were
+        // attributed to nothing because this branch skipped `frameBinders` (288 rows, the largest
+        // `calls` class left). One exit frame both restores the frame and pops the map.
+        const fbLocal = frameBinders.get(node.id)
+        stack.push({ node, exit: true, hasRestore: true, restore: currentFunction, popLocals: !!fbLocal } as any)
         currentFunction = nm && currentFunction ? `${currentFunction}.${nm}` : (nm ?? currentFunction)
+        if (fbLocal) localsStack.push(fbLocal)
         scopeStack.push({ node, name: "local", kind: "namespace" })
       } else {
         const nm = declName(node)
@@ -19333,7 +19383,7 @@ export function deriveCleanEdges(root: any): { label: string; from: string; targ
           // `'SP'.callProcess` — the corpus's qualified-call form (233 sites): the quotes wrap the
           // MODULE, so the target is the name with them removed (`SP.callProcess`), the same
           // normalization the analyzer's `qualifiedTarget` applies.
-          const target = String(head.text ?? "").replace(/^'/, "").replace(/'$/, "")
+          const target = String(head.text ?? "").replace(/'/g, "")
           if (target) push("calls", currentFunction, target)
         } else if (head.type === "constructor") {
           // The analyzer's branches, in its order (real-clean-analyzer.ts `extractApplication`):
@@ -19450,13 +19500,23 @@ export function deriveCleanEdges(root: any): { label: string; from: string; targ
         const lastArg = (n.childrenForFieldName?.("argument") ?? []).filter(Boolean).slice(-1)[0]
         const polymorphic = lastArg?.type === "type_variable"
         if (cn && members && members.size > 0 && target && target !== cn && !polymorphic) {
+          // A CLEAN INSTANCE BODY HAS TWO LAYERS: the `instance_member` wrappers carry the SIGNATURES
+          // (`sfopen :: …`), and the DEFINITIONS that supply them follow as function_declarations of the
+          // instance itself. Scanning only the wrappers paired nothing in StdFile.icl, where the class
+          // members are signatures and the instance defines them (`Files.sfopen -> FileSystem.sfopen`).
+          // Nested where-locals cannot leak in: a name pairs only when the CLASS declares it.
+          // THE INSTANCE MEMBER'S NAME, from EITHER half. A Clean instance writes the signature
+          // (`sfopen :: !{#Char} !Int !*Files -> …`) and, in StdFile.icl, the definition that follows it
+          // sits OUTSIDE the wrapper — so a rule that read only `function_declaration` paired three of
+          // the four `FileSystem` members and missed `sfopen` (the analyzer's `memberDeclaredName`
+          // reads the member wrapper, whichever half carries the name).
           for (const m of allNamedNodes(n, "instance_member")) {
-            const defs = [...allNamedNodes(m, "function_declaration"), ...allNamedNodes(m, "operator_definition")]
-            for (const def of defs) {
-              const mn = def.type === "operator_definition" ? operatorName(def) : declName(def)
-              if (!mn || !members.has(mn)) continue
-              push("overrides", `${target}.${mn}`, `${cn}.${mn}`)
-            }
+            const sig = firstOf(m, "type_signature")
+            const def = firstOf(m, "function_declaration") ?? firstOf(m, "operator_definition")
+            const mn = (sig ? sigDeclName(sig) : null)
+              ?? (def ? (def.type === "operator_definition" ? operatorName(def) : declName(def)) : null)
+            if (!mn || !members.has(mn)) continue
+            push("overrides", `${target}.${mn}`, `${cn}.${mn}`)
           }
         }
         continue

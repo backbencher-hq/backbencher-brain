@@ -2090,6 +2090,18 @@ export class RealCleanAnalyzer implements ASTEngine.LanguageAnalyzer {
     if (first && !first.isNamed && (first.type === "definition" || first.type === "implementation")) {
       moduleKind = first.type
     }
+    // A `definition module` IS THE INTERFACE HALF OF A MODULE THE CORPUS ALSO SHIPS AS AN
+    // IMPLEMENTATION (`.icl`). Publishing the module symbol in BOTH files made every project module name
+    // resolve to TWO declarations, so `imports` (0 of 869) and `overrides` (2 of 306) were ambiguous by
+    // construction under a project-scope bare-name model. The interface keeps every EDGE (exports,
+    // contains, references all use the module NAME, not this symbol); what it does not keep is a second
+    // declaration of that name. MEASURED below (gate + differential); reverted if either degrades.
+    // BOTH FILES DECLARE THE MODULE, AND BOTH MUST: a `definition module`'s export list is resolved
+    // against a TOP-LEVEL symbol, so suppressing the interface's module symbol (measured) took imports
+    // from 1 to 572 of 1,560 resolved but broke the export invariant on every `.dcl` file — four
+    // fixtures failed with `export(s) do not resolve to a top-level symbol`. The duplicate declaration
+    // is therefore the correct surface, and the ambiguity it causes is a property of Clean's two-file
+    // module, not a defect to hide. See the audit's boundary 1.
     ctx.symbols.push({
       name,
       kind: ASTEngine.SymbolKind.Module,
