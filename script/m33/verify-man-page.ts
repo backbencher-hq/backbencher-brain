@@ -122,7 +122,18 @@ check("A: docs/man/ is in the npm files list", wiring.files)
 
 // The ship proof: npm pack must actually include the page (npm prints the
 // notice on stderr, so merge streams).
-const pack = spawnSync("npm pack --dry-run 2>&1", { cwd: ROOT, encoding: "utf8", timeout: 120000, shell: true })
+//
+// THE TIMEOUT IS FOR A `prepack` THAT RUNS `tsc`, NOT FOR THE PACK ITSELF.
+//
+// `package.json#prepack` runs `typecheck && build && verify-dist-integrity`, and the
+// typecheck alone measures ~3.5 minutes on this tree (the analyzers are large; it is not a
+// regression, the same measurement holds at v0.2.3). A 120s bound therefore expires inside a
+// CORRECT pack, and the gate reports the man page as missing from a tarball that contains it
+// — a false red that masks real ones. It fired exactly that way on 2026-11-30 at load average
+// 28 (npm pack took 3m00s and the page WAS in the 329-file pack), and passed again at load
+// 2.2 with no code change in between. A gate whose verdict depends on machine load is not
+// measuring the pack, so the bound is set above the honest worst case rather than tuned to it.
+const pack = spawnSync("npm pack --dry-run 2>&1", { cwd: ROOT, encoding: "utf8", timeout: 600_000, shell: true })
 check("A: npm pack includes docs/man/bb.1", pack.status === 0 && pack.stdout.includes("docs/man/bb.1"), pack.stdout.split("\n").find((l) => l.includes("man")) ?? "")
 
 // ---------------------------------------------------------------------------
