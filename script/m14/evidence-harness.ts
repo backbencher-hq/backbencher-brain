@@ -279,8 +279,48 @@ export function emitEvidence(input: EvidenceInput, resultsDir = RESULTS_DIR): st
   // the sealed content (`sealFor` digests the record without the envelope), so nothing already on
   // disk loses validity: re-sealing a legacy record keeps its old `sealedAt`, which is honest.
   const seal = sealFor(canonical, new Date(gitCommitTime()))
+  const payload = stableStringify({ ...(canonical as Record<string, unknown>), bbSeal: seal }) + "\n"
+  // ── CHECK-ONLY MODE (BB_EVIDENCE_CHECK) ──────────────────────────────────────────────────────
+  //
+  // THIS WRITER IS A SIDE EFFECT OF READING, and that has repeatedly cost lanes their evidence.
+  // `validation/m14/results/M14.0.SPEC.json` is the measured instance: a SCOPED run
+  // (`--lang erlang`) reads the shared ledger to merge its row, and the same call then REWRITES the
+  // whole file — so measuring one language silently substitutes every other language's row with the
+  // current run's view of it. Four lanes this round had to restore the file with
+  // `git show HEAD:path > path` after an inventory run, and one of those restores was nearly missed.
+  //
+  // A caller checking whether a lane's record is current does not intend to publish. With
+  // `BB_EVIDENCE_CHECK=1` the artifact is computed, VALIDATED and SEALED exactly as a real run
+  // would, then compared against what is on disk and NOT written:
+  //
+  //     BB_EVIDENCE_CHECK=1  ->  exit 0 identical · exit 2 would-change (a diff is printed)
+  //
+  // The comparison is byte-level on the sealed payload, so it answers "would this run change the
+  // record?" rather than "is the record valid?" — a distinction a lane needs before it decides to
+  // commit, and one that was previously obtainable only by making the change and inspecting git.
+  //
+  // It is an ENV VAR, following `BB_DIFFERENTIAL` and `BB_LIST_FILES` in this codebase: no existing
+  // invocation changes behaviour, and the default path below is untouched.
+  if (process.env.BB_EVIDENCE_CHECK) {
+    let onDisk = ""
+    try { onDisk = fs.readFileSync(file, "utf8") } catch { /* absent is a difference */ }
+    if (onDisk === payload) {
+      console.log(`[check] ${input.issueId}: identical — ${path.relative(process.cwd(), file)}`)
+      return file
+    }
+    console.log(`[check] ${input.issueId}: WOULD CHANGE — ${path.relative(process.cwd(), file)} (nothing written)`)
+    if (process.env.BB_EVIDENCE_CHECK_DIFF) {
+      const a = onDisk.split("\n"), b = payload.split("\n")
+      let shown = 0
+      for (let i = 0; i < Math.max(a.length, b.length) && shown < 20; i++) {
+        if (a[i] !== b[i]) { console.log(`  line ${i + 1}:`); console.log(`   - ${(a[i] ?? "(absent)").slice(0, 160)}`); console.log(`   + ${(b[i] ?? "(absent)").slice(0, 160)}`); shown++ }
+      }
+    }
+    process.exitCode = 2
+    return file
+  }
   const tmp = `${file}.tmp-${process.pid}`
-  fs.writeFileSync(tmp, stableStringify({ ...(canonical as Record<string, unknown>), bbSeal: seal }) + "\n")
+  fs.writeFileSync(tmp, payload)
   fs.renameSync(tmp, file)
   return file
 }
