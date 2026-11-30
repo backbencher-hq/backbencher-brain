@@ -1576,3 +1576,54 @@ small and enumerated rather than open-ended.
 
 **Nothing was lost in reaching this verdict:** 71 commits across four branches, all reachable, all clean,
 `refs/boom/*` pinned to current heads.
+
+### R44 — bash BD20 (`83ab3b0f5`): the SIXTH instance, and the first found by a re-read rather than a probe
+
+`if (SHELL_BUILTINS.has(cmdName)) return` is a bare spelling test. A real builtin is not a project
+symbol, so suppressing its edge is correct — **but bash resolves a FUNCTION before a builtin**, so a file
+declaring `test()` shadows it and every call is a call to that declaration.
+
+Verified by the lead **both ways**, by execution and by reproduction:
+
+```
+shadowed test()      calls=[test]        <- was []
+plain builtin test   calls=[]            <- still suppressed, correct
+shadowed help()      calls=[help]        <- was []
+```
+
+**The lead reproduced the pre-fix number by stashing only the fix and re-running the same probe** — the
+measurement is not a remembered count but a lens on the analyzer's own output:
+
+```
+CALL SITES dropped because of that name match : 51
+  test   1 file   35 sites   (duckdb/test/sqlite/validate_tags_usage.sh:40)
+  help   6 files  14 sites   (docker/hack/vendor.sh:77, called at :93)
+  popd   1 file    1 site
+  pushd  1 file    1 site
+```
+
+With the fix the probe reads **0 dropped** — the acceptance test. `ctx.localFunctions` is complete before
+the branch walk, so the fix is a lookup rather than a second pass.
+
+**Found by C3** — the 24-ruling re-read — which is exactly the method that found BD19. That is now the
+second fabrication this lane produced from reading its own rulings against HEAD, and it is the strongest
+argument for finishing that sweep rather than declaring the lane done.
+
+Fixtures 37/37, `tsc` clean, tree clean at `83ab3b0f5`. Remaining open rows: B2, B7, C3 (partial), C4, C5,
+D2, E1, E2, E3.
+
+### The defect class, six instances
+
+| lane | the spelling that decided | consequence |
+| --- | --- | --- |
+| powershell | `f`/`r` operator aliases in `FLOW_KEYWORDS` | function `F` had no call edge |
+| bash | `-f` on `typeset`/`declare` | existence test published as `exports` |
+| fsharp | `OBJECT_LEAF_METHODS` leaf test | declared `Equals` call dropped |
+| fsharp | `FSHARP_CONSOLE_BUILTINS` + `Console.` prefix | declared `Console.Log`/`printfn` dropped |
+| erlang | `SPAWN_BIFS` spelling | declared `spawn/1` call dropped |
+| bash | `SHELL_BUILTINS` membership | declared `test()`/`help()` calls dropped, 51 sites |
+
+**Seven instances if the four missing decision IDs are counted** (a lookup that should have decided,
+replaced by an id that was never written). Every one was invisible to fixtures, mutants, the completeness
+inventory and the verdict gate. The single rule that resolves all of them: **a declaration outranks a
+vocabulary, and a name is not a fact about a position.**
