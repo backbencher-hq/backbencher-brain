@@ -2523,9 +2523,28 @@ export class RealErlangAnalyzer implements ASTEngine.LanguageAnalyzer {
     while (stack.length > 0) {
       const n = stack.pop()!
       if (n.isNamed && n.type === "binary_op_expr" && n.child(1)?.type === "/") {
-        const nameNode = this.getChildByType(n, "atom")
-        if (nameNode?.text) {
-          out.set(this.fnKey(nameNode.text, this.digitsOf(this.getChildByType(n, "integer")?.text)), line)
+        // D-5 (final review): the LAST atom-only name reader. `-on_load(?MODULE/0)` and
+        // `-on_load(INIT/0)` read as nothing here, because `?MODULE` is a `macro_call_expr` and
+        // an UPPERCASE name is a `var` — the same two spellings ER-D28 and ER-D42 already taught
+        // `readFa`. The consequence was narrower than theirs: this table only ANNOTATES
+        // (`metadata.isOnLoad` / `isNif`) a symbol that is published anyway, so nothing was
+        // dropped from the graph — the annotation was silently absent.
+        //
+        // MEASURED, and the number is the honest framing: this corpus has 24 `-on_load` and
+        // 30 `-nifs` entries, and **ZERO** of them use a macro or an uppercase name. So this fix
+        // changes nothing today. It is made because a reader that accepts three spellings in one
+        // function (`readFa`) and two in another (`here`) will be the bug the next shape exposes,
+        // and the cost of consistency is four lines.
+        const nm = this.getChildByType(n, "atom") ?? this.getChildByType(n, "var")
+        const macro = this.getChildByType(n, "macro_call_expr")
+        let resolved: string | undefined = nm?.text
+        if (!resolved && macro) {
+          const macroName = (this.getChildByType(macro, "var") ?? this.getChildByType(macro, "atom"))?.text
+          if (macroName === "MODULE") resolved = ctx.moduleName
+          else if (macroName) resolved = macroName
+        }
+        if (resolved) {
+          out.set(this.fnKey(resolved, this.digitsOf(this.getChildByType(n, "integer")?.text)), line)
         }
         continue
       }
