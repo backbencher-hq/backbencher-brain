@@ -23,8 +23,8 @@ canonical pages.
 | Grammar | `wasm/tree-sitter-powershell.wasm`, **local rebuild of vendored 0.26.4 source** — see §5, which is the section you must read before trusting anything else here |
 | Canonical page | [`../powershell.md`](../powershell.md) (the page `verify-analyzer-docs.ts` measures) |
 | Completeness spec | [`script/m14/spec/powershell-completeness.json`](../../../script/m14/spec/powershell-completeness.json) |
-| Fixtures | `validation/m14/fixtures/powershell/` — 34 `.ps1`/`.psm1` + 34 expectation files |
-| Mutants | [`script/m60/powershell-mutants.ts`](../../../script/m60/powershell-mutants.ts) — 96 |
+| Fixtures | `validation/m14/fixtures/powershell/` — 35 `.ps1`/`.psm1` + 35 expectation files |
+| Mutants | [`script/m60/powershell-mutants.ts`](../../../script/m60/powershell-mutants.ts) — 97 |
 | Measurements | seven files, each cited by its own name in §8 — a glob is not a citation: it resolves to nothing a reader can open |
 
 **Population, at every number in this page:** the whole admitted set, **1,181 files over 30
@@ -292,7 +292,7 @@ Collected because each one cost this lane a wrong number at least once.
 
 | artifact | contents |
 | --- | --- |
-| `validation/m14/measurements/powershell-census-final-2026-11-29c.json` | **the per-type census at HEAD, all seven columns in one run**: 1,181 files, 29,691 symbols, 193,577 relationships. Supersedes `…-2026-11-29.json` (193,820) and `…b.json`, both kept as the record of the PS-B29/B30 and PS-B33 fixes |
+| `validation/m14/measurements/powershell-census-final-2026-11-29d.json` | **the per-type census at HEAD, all seven columns in one run**: 1,181 files, 29,691 symbols, 193,577 relationships. Supersedes `…-2026-11-29.json` (193,820) and `…b.json`, both kept as the record of the PS-B29/B30 and PS-B33 fixes |
 | `validation/m14/measurements/powershell-psd10-claim-census-2026-11-29.json` | the PSD10 both-arms trade, before the PS-B29/B30 fixes |
 | `validation/m14/measurements/powershell-psd10-claim-census-after-range-fix.json` | the same trade after, 325 → 101 candidates |
 | `validation/m14/measurements/powershell-grammar-nodes.json` | the served wasm's surface: 154 named / 429 ids / 14 fields |
