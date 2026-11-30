@@ -1,0 +1,28 @@
+{
+  "at": "2026-11-29T08:01:37.794Z",
+  "instrument": "script/m14/swift-determinism-probe.ts",
+  "why": "the census re-run over identical corpus pins and an identical analyzer blob differed by +1 contains and -1 exports in swift-corpus, so the two possible causes (a changed admitted list, b output that is not a function of the file) have to be told apart",
+  "repo": "swift-nio",
+  "pin": "ec51fff05fe1f0a55efa78fdbc6a0f380c3e841a",
+  "workingTreeClean": true,
+  "admittedFiles": 400,
+  "admittedListSha256": "3837f1fad5e776f8aeea5e48ff242f4200cd61fd64ea88d322667bf3cf394fbb",
+  "filesParsedBothPasses": 400,
+  "symbolsPass1": 12671,
+  "relationshipsPass1": 37648,
+  "byTypePass1": {
+    "calls": 12513,
+    "uses": 9596,
+    "contains": 8978,
+    "instantiates": 2604,
+    "references": 1169,
+    "implements": 1120,
+    "imports": 939,
+    "exports": 397,
+    "extends": 256,
+    "overrides": 76
+  },
+  "filesDifferingBetweenPasses": 0,
+  "differingFiles": [],
+  "verdict": "DETERMINISTIC on this draw: every file's symbol/relationship/import/export arrays were byte-identical across two passes through parseFile, in order"
+}

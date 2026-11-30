@@ -1,0 +1,19 @@
+{
+  "at": "2026-11-29T23:18:52.356Z",
+  "repo": "Exposed",
+  "files": 849,
+  "classDelegationSites": 12,
+  "filesWithClassDelegation": 12,
+  "distinctDelegatedTypes": 9,
+  "propertyDelegateSites": 536,
+  "implementsEdgesTargetingADelegatedType": 10,
+  "referencesEdgesTargetingADelegatedType": 147,
+  "examples": [
+    "exposed-core/src/main/kotlin/org/jetbrains/exposed/v1/core/ColumnType.kt: IColumnType<T>",
+    "exposed-jdbc/src/main/kotlin/org/jetbrains/exposed/v1/jdbc/JdbcTransaction.kt: JdbcTransactionInterface",
+    "exposed-jdbc/src/main/kotlin/org/jetbrains/exposed/v1/jdbc/statements/jdbc/JdbcConnectionImpl.kt: JdbcPreparedStatementApi",
+    "exposed-r2dbc-tests/src/test/kotlin/org/jetbrains/exposed/v1/r2dbc/sql/tests/h2/H2Tests.kt: R2dbcTransactionManager",
+    "exposed-r2dbc-tests/src/test/kotlin/org/jetbrains/exposed/v1/r2dbc/sql/tests/shared/ConnectionExceptions.kt: Connection",
+    "exposed-r2dbc/src/main/kotlin/org/jetbrains/exposed/v1/r2dbc/R2dbcDatabaseConfig.kt: DatabaseConfig"
+  ]
+}

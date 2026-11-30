@@ -1,0 +1,98 @@
+{
+  "at": "2026-11-30T00:47:28.710Z",
+  "instrument": "script/m14/tmp/kotlin-calls-ambiguity-structure.ts",
+  "repo": "Exposed",
+  "dumpPath": "validation/m14/measurements/kotlin-calls-dump-exposed-2026-11-29.txt",
+  "residualRows": 41131,
+  "ambiguousRows": 32748,
+  "unresolvedRows": 8383,
+  "declaredNamesCensus": 5781,
+  "question": "of the ambiguous rows, how many are ambiguous across DIFFERENT OWNERS (a receiver type could separate) vs the SAME declaration reachable many ways (no receiver type adds anything)?",
+  "buckets": {
+    "D1. declared by N>1 DISTINCT OWNERS — a written receiver type could separate these": {
+      "rows": 30221,
+      "distinct": 511,
+      "shareOfAmbiguous": 0.9228,
+      "top": [
+        "assertEquals(4357)",
+        "selectAll(1975)",
+        "where(1328)",
+        "withTables(1132)",
+        "insert(1055)",
+        "append(892)",
+        "assertTrue(847)",
+        "integer(711)",
+        "select(697)",
+        "count(688)",
+        "map(595)",
+        "varchar(581)"
+      ]
+    },
+    "D1a. declared by N>1 distinct TYPE owners — a written receiver type COULD separate these": {
+      "rows": 16860,
+      "distinct": 390,
+      "shareOfAmbiguous": 0.5148,
+      "top": [
+        "where(1328)",
+        "withTables(1132)",
+        "insert(1055)",
+        "integer(711)",
+        "count(688)",
+        "map(595)",
+        "varchar(581)",
+        "new(484)",
+        "exec(376)",
+        "withDb(336)",
+        "first(330)",
+        "create(324)"
+      ]
+    },
+    "D1b. declared by N>1 owners but only ONE is a TYPE (the rest are PACKAGES) — no receiver type separates these": {
+      "rows": 13361,
+      "distinct": 121,
+      "shareOfAmbiguous": 0.408,
+      "top": [
+        "assertEquals(4357)",
+        "selectAll(1975)",
+        "append(892)",
+        "assertTrue(847)",
+        "select(697)",
+        "inProperCase(519)",
+        "insertAndGetId(319)",
+        "withCitiesAndUsers(316)",
+        "assertEqualLists(306)",
+        "current(255)",
+        "exists(224)",
+        "eq(217)"
+      ]
+    },
+    "D3. declared by ONE owner at MANY sites — one declaration answers it; a receiver type adds nothing": {
+      "rows": 2527,
+      "distinct": 112,
+      "shareOfAmbiguous": 0.0772,
+      "top": [
+        "drop(313)",
+        "identity(162)",
+        "uniqueIndex(138)",
+        "array(138)",
+        "statementsRequiredForDatabaseMigration(114)",
+        "createMissingTablesAndColumns(110)",
+        "enabledDialects(102)",
+        "getByKeyOrNull(64)",
+        "toByteArray(59)",
+        "getByKey(58)",
+        "jsonb(56)",
+        "statementsRequiredToActualizeScheme(55)"
+      ]
+    }
+  },
+  "upperBound": {
+    "separableRows": 16860,
+    "shareOfAmbiguous": 0.5148,
+    "shareOfResidual": 0.4099,
+    "filesWithAnySeparableRow": 15049,
+    "rowsWhoseOwnerTypeIsDeclaredInTheCallingFile": 0,
+    "filesWithAny": 0,
+    "note": "This is an UPPER BOUND by construction: it counts a row separable when the DECLARATIONS differ, which is the most generous reading. A real channel additionally needs the receiver type WRITTEN in the file (this lane's per-file model has no inference), so the true reachable set is smaller."
+  }
+}

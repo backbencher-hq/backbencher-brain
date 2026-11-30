@@ -1,0 +1,120 @@
+{
+  "at": "2026-11-29T23:19:41.056Z",
+  "repo": "Exposed",
+  "files": 849,
+  "delegationSites": 12,
+  "withImplements": 0,
+  "withExtends": 0,
+  "withReferencesOnly": 8,
+  "withNothing": 4,
+  "rows": [
+    {
+      "file": "exposed-core/src/main/kotlin/org/jetbrains/exposed/v1/core/ColumnType.kt",
+      "cls": "AutoIncColumnType",
+      "type": "IColumnType<T>",
+      "line": 145,
+      "implements": false,
+      "extends": false,
+      "references": false
+    },
+    {
+      "file": "exposed-jdbc/src/main/kotlin/org/jetbrains/exposed/v1/jdbc/JdbcTransaction.kt",
+      "cls": "JdbcTransaction",
+      "type": "JdbcTransactionInterface",
+      "line": 32,
+      "implements": false,
+      "extends": false,
+      "references": true
+    },
+    {
+      "file": "exposed-jdbc/src/main/kotlin/org/jetbrains/exposed/v1/jdbc/statements/jdbc/JdbcConnectionImpl.kt",
+      "cls": "JdbcConnectionImpl",
+      "type": "JdbcPreparedStatementApi",
+      "line": 130,
+      "implements": false,
+      "extends": false,
+      "references": false
+    },
+    {
+      "file": "exposed-r2dbc-tests/src/test/kotlin/org/jetbrains/exposed/v1/r2dbc/sql/tests/h2/H2Tests.kt",
+      "cls": "WrappedTransactionManager",
+      "type": "R2dbcTransactionManager",
+      "line": 149,
+      "implements": false,
+      "extends": false,
+      "references": true
+    },
+    {
+      "file": "exposed-r2dbc-tests/src/test/kotlin/org/jetbrains/exposed/v1/r2dbc/sql/tests/shared/ConnectionExceptions.kt",
+      "cls": "ConnectionSpy",
+      "type": "Connection",
+      "line": 22,
+      "implements": false,
+      "extends": false,
+      "references": true
+    },
+    {
+      "file": "exposed-r2dbc/src/main/kotlin/org/jetbrains/exposed/v1/r2dbc/R2dbcDatabaseConfig.kt",
+      "cls": "R2dbcDatabaseConfigImpl",
+      "type": "DatabaseConfig",
+      "line": 118,
+      "implements": false,
+      "extends": false,
+      "references": false
+    },
+    {
+      "file": "exposed-r2dbc/src/main/kotlin/org/jetbrains/exposed/v1/r2dbc/R2dbcTransaction.kt",
+      "cls": "R2dbcTransaction",
+      "type": "R2dbcTransactionInterface",
+      "line": 46,
+      "implements": false,
+      "extends": false,
+      "references": true
+    },
+    {
+      "file": "exposed-r2dbc/src/main/kotlin/org/jetbrains/exposed/v1/r2dbc/statements/SuspendStatementInterceptor.kt",
+      "cls": "GlobalStatementInterceptorWrapper",
+      "type": "SuspendStatementInterceptor",
+      "line": 118,
+      "implements": false,
+      "extends": false,
+      "references": false
+    },
+    {
+      "file": "exposed-tests/src/test/kotlin/org/jetbrains/exposed/v1/tests/h2/H2Tests.kt",
+      "cls": "WrappedTransactionManager",
+      "type": "JdbcTransactionManager",
+      "line": 147,
+      "implements": false,
+      "extends": false,
+      "references": true
+    },
+    {
+      "file": "exposed-tests/src/test/kotlin/org/jetbrains/exposed/v1/tests/shared/ConnectionExceptions.kt",
+      "cls": "ConnectionSpy",
+      "type": "Connection",
+      "line": 20,
+      "implements": false,
+      "extends": false,
+      "references": true
+    },
+    {
+      "file": "spring-transaction/src/test/kotlin/org/jetbrains/exposed/v1/spring/transaction/ConnectionSpy.kt",
+      "cls": "ConnectionSpy",
+      "type": "Connection",
+      "line": 6,
+      "implements": false,
+      "extends": false,
+      "references": true
+    },
+    {
+      "file": "spring7-transaction/src/test/kotlin/org/jetbrains/exposed/v1/spring7/transaction/ConnectionSpy.kt",
+      "cls": "ConnectionSpy",
+      "type": "Connection",
+      "line": 6,
+      "implements": false,
+      "extends": false,
+      "references": true
+    }
+  ]
+}
