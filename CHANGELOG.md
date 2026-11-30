@@ -39,6 +39,37 @@ The benchmark results were reorganised from 25 pages to 5: capability, agent uti
 adoption and provider limits, and an index. Superseded wave folders and per-language duplicates
 removed; every figure that remains is reproducible by a committed script.
 
+### Pre-release review: the gates that were red because nobody ran them
+
+A full review before this release found six per-analyzer gates red at HEAD that had been green at
+v0.2.3. None of the six was reachable from `verify:fast`, `npm test` or CI — they could only be run
+by hand, and nobody had. Five of them asserted a superseded `overrides` shape: the analyzers had
+moved the target to the member's own name with the declaring type in metadata (the rule
+`9dbbbd52a` established, which twelve lanes ship), and the gates still expected `Owner.method`.
+Corrected to the ruled shape, each still naming the owner so the base class is still checked.
+
+Reconciling them found two real analyzer defects, fixed here rather than asserted away:
+
+- The Ruby project-index candidate pass matched an overridden base by its LEAF, so
+  `class Child < Wanted::Base` against an index declaring only `Wrong::Base` promoted to
+  confidence 0.65 — a verification claim it could not have made. The written base now rides
+  `metadata.overridesOwner` and is matched exactly; the correct answer is 0.5/inferred.
+- The Ruby oracle rebuilt `scope::leaf` instead of matching the written path, so every SCOPED
+  base read as external and a verified in-file override was marked unverified. It now matches the
+  declaration's real path.
+
+Also fixed: the shared fixture runner handed every analyzer the file's real path, turning 33 green
+fixtures red across five languages whose expectations embed the pseudo path as the symbol prefix.
+The real path is now opt-in (`"realPath": true`), the same convention `projectRoot` already used.
+
+`script/m14/verify-analyzer-gates.ts` now runs all 75 analyzer gates as one verdict and
+distinguishes PASS / KNOWN-RED / REGRESSION against a recorded baseline, so this class of regression
+cannot ship silently again. The eighteen gates that were already red at v0.2.3 are recorded with
+their reasons; the baseline may only shrink by deliberate edit.
+
+Measured at the release commit: `verify:fast` 22/22 gates, all 75 analyzer gates 57 pass / 18
+known-red / 0 regressions, all 50 languages at 0 fixture failures, `npm test` green.
+
 ## 0.2.3 — the JavaScript and TypeScript receivers, and an answer that names its project
 
 Two lines of work, both verified on the tree that ships.
