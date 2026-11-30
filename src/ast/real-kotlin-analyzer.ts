@@ -3554,6 +3554,37 @@ export class RealKotlinAnalyzer implements ASTEngine.LanguageAnalyzer {
         const invocation = this.findChildByType(c, ["constructor_invocation"])
         let userType = this.findChildByType(c, ["user_type"])
         if (!userType && invocation) userType = this.findChildByType(invocation, ["user_type"])
+        // KDJ-22 (2026-11-29): `by` DELEGATION IS THE ONE SHAPE THE DIRECT-CHILD SCAN MISSES, AND IT
+        // WAS DROPPING EVERY DELEGATED SUPERTYPE ENTIRELY.
+        //
+        // `findChildByType` reads DIRECT children only (see its own body), and the grammar nests the
+        // type one level deeper for `by` than for the other two forms — probed on the pinned build:
+        //
+        //     class A : Speaker            delegation_specifier > user_type
+        //     class A : Base()             delegation_specifier > constructor_invocation > user_type
+        //     class A(d: Speaker) : Speaker by d
+        //                                  delegation_specifier > explicit_delegation > user_type
+        //
+        // So the two branches above — which cover `: Speaker` and `: Base()` — both returned null for
+        // `by`, and `: Base(), Speaker by d` lost ONLY the delegated half. MEASURED on the declared
+        // corpus (Exposed, 849 files, `script/m14/tmp/kotlin-delegation-implements.ts`): 12 REAL
+        // delegation sites, and **0 implements / 0 extends emitted for any of them** — 8 published a
+        // `references` edge (the incidental type mention) and 4 published nothing at all. The sites are
+        // not exotic: `AutoIncColumnType : IColumnType<T> by delegate`,
+        // `R2dbcDatabaseConfigImpl : R2dbcDatabaseConfig, DatabaseConfig by DatabaseConfigImpl(builder)`.
+        //
+        // WHY `implements` AND NOT `mixes_in`. The vocabulary (src/ast/types.ts:158-162) defines
+        // `mixes_in` as composing a mixin where NO CONFORMANCE IS DECLARED. Kotlin's `by` is the
+        // opposite: the class statically conforms to the delegated type and the compiler GENERATES the
+        // forwarding members — that is why KOTLIN-D2 itself concluded the construct is "implements
+        // territory". So the delegated type is a SUPERTYPE the class conforms to, and the existing
+        // bare-type-⇒-implements rule already says what to emit; it simply never saw the node.
+        //
+        // This is a visibility correction, not an inference: the type is written in the class header.
+        if (!userType) {
+          const explicit = this.findChildByType(c, ["explicit_delegation"])
+          if (explicit) userType = this.findChildByType(explicit, ["user_type"])
+        }
         if (userType) {
           out.push({
             name: this.cleanKotlinBaseType(userType.text),
