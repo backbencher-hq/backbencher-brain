@@ -1,0 +1,25 @@
+# THE decorates WALL, 4,790 unresolved rows on the two-repository indexed arm
+#
+# ansible+sqlalchemy, complete index, whole-set dump (BB_DUMP_LABEL=decorates BB_DUMP_LIMIT=200000):
+# 10,925 dumped rows, of which 4,790 unresolved — 4,789 of them DOTTED, all with claimKind '-'.
+# Script: script/m14/python-decorates-wall-census.py
+
+decorates rows classified: 4790
+
+  root-import-bound          4664   97.4%   e.g. dataclasses.dataclass @ publish-codecov.py; dataclasses.dataclass @ publish-codecov.py; dataclasses.dataclass @ create-bulk-issues.py
+  root-declared-here          123    2.6%   e.g. changed.setter @ _task.py; failed.setter @ _task.py; unreachable.setter @ _task.py
+  root-bound-by-assignment      3    0.1%   e.g. mapper_registry.mapped @ mapped_assign_expression.py; mapper_registry.mapped @ relationship.py; mapper_registry.mapped @ relationship.py
+
+TOP ROOTS
+  testing                        3401
+  util                            452
+  dataclasses                     192
+  reflection                       78
+  cython                           70
+  HasMemoized                      69
+  Profiler                         39
+  config                           39
+  requirements                     33
+  t                                28
+  register                         23
+  inspection                       22

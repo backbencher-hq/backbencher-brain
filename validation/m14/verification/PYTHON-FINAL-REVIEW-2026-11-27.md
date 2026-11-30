@@ -687,6 +687,20 @@ destroy the name uniqueness the model resolves on. Reverted; every column restor
 That is the strongest statement this lane can make about its remaining unresolved population: it is not
 unexplored, it is **priced**, and the obvious next rule costs twenty times what it buys.
 
+### 3.26 The decorator residual is censused, and its last claim shape is refuted
+
+4,790 `decorates` rows unresolved on the indexed arm — 4,789 dotted, **4,664 (97.4%) with an import-bound
+root** (`testing` 3,401, `util` 452, `dataclasses` 192, `reflection` 78, `cython` 70). They fall out
+because the locality rule refuses to call a module external when any file stem or directory segment in the
+project is spelled like its root, so PY-D40's `moduleNamespace` claim (which requires `third-party`) never
+fires. The receiver sentence — "this root IS the module the file imported" — was written as PY-D47's
+`receiverImport` claim, scoped to rows the name model cannot answer: **unresolved −196, bindFAIL +196**,
+i.e. every claimed row refuted. Reverted.
+
+Worth recording with it: only **196** rows were ever in scope, not 4,664, because the guard refuses to
+claim a leaf the name model declares exactly once. The decorator residual is therefore a locality fact
+about large repositories, not a missing rule.
+
 ## 4. The independent differential is clean on all eleven types — now on 921 files it never saw
 
 The two-instrument differential (`script/m14/oracles/python-truth.ts`, an independent implementation
