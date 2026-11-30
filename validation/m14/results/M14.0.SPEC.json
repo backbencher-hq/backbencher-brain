@@ -1,8 +1,8 @@
 {
   "bbSeal": {
     "alg": "sha256",
-    "contentSha256": "871978fb9a0c20ef301349c523daa48e2ada012018197883b8121774e79b9f9d",
-    "sealedAt": "2026-11-29T22:31:34.000Z"
+    "contentSha256": "74298ee552051a50613139db5da9c475001c848af2358e664c4b1b9195dbb16f",
+    "sealedAt": "2026-11-30T01:51:20.000Z"
   },
   "checks": [
     {
@@ -2756,14 +2756,14 @@
       "status": "pass"
     },
     {
-      "description": "erlang: 44 ruled, 2 pending owner",
+      "description": "erlang: 48 ruled, 2 pending owner",
       "id": "design-decisions-tracked",
       "language": "erlang",
       "status": "pass"
     },
     {
       "description": "every named node type classified (erlang)",
-      "detail": "134 types, 104 handled, 30 silent, 0 gaps, 46 decisions",
+      "detail": "134 types, 104 handled, 30 silent, 0 gaps, 50 decisions",
       "id": "section-a-structural",
       "language": "erlang",
       "status": "pass"
@@ -2819,8 +2819,8 @@
     }
   ],
   "claimLevel": "L2",
-  "commit": "9e3104b9faeb4db47a3dc0145568482b3855667a",
-  "committedAt": "2026-11-29T17:31:34-05:00",
+  "commit": "dd327279aabd55fe0e20ca5afb980dedab37f613",
+  "committedAt": "2026-11-29T20:51:20-05:00",
   "data": {
     "languages": {
       "bash": {
@@ -3416,6 +3416,10 @@
           "ER-D39",
           "ER-D40",
           "ER-D41",
+          "ER-D42",
+          "ER-D43",
+          "ER-D44",
+          "ER-D45",
           "ER-D47",
           "ER-D48",
           "ER-D49",
@@ -3423,7 +3427,7 @@
         ],
         "sections": {
           "section-a-structural": {
-            "detail": "134 types, 104 handled, 30 silent, 0 gaps, 46 decisions",
+            "detail": "134 types, 104 handled, 30 silent, 0 gaps, 50 decisions",
             "status": "pass"
           },
           "section-b-relationship-kinds": {
@@ -5562,8 +5566,8 @@
       "description": "rust rulings RUST-D1/D2/D3 (2026-08-28): trait supertraits -> extends, impl -> implements, no class-based overrides edge; macro_rules! bodies opaque token trees (invocations call the macro NAME only, no expansion); scope tied to pinned tree-sitter-rust. 185/185 types classified A-H 8/8; ripgrep:rust differential 1948/1948 0 missing 0 unexplained; 122/122 mutants incl. 7 rust; union_item + trait associated_type gaps closed fixture-first; use-list import contract pinned (module/items, alias-aware, wildcards, extern crate) — CORRECTED 2026-11-19: RUST-D1's 'no overrides edge exists by design' is SUPERSEDED. The analyzer emits 2,910 overrides rows (impl Trait for Type method -> trait method leaf, 1.0 local / 0.85 cross-file) and deriveRustOverridesTruth audits them; the 2026-11-19 differential returns 0 missing / 0 unexplained on both ripgrep (6,690 truth) and cargo (3,885 truth). The ruling was never enforced by any gate — coverage.excluded is [] and all 14 canonical types are implemented. The counts above are the 2026-08-28 arm's and are kept as history; current whole-population counts are in validation/m14/verification/RUST-STATE.md"
     }
   ],
-  "regeneratedAt": "2026-11-29T17:31:34-05:00",
-  "regeneratedAtCommit": "9e3104b9faeb4db47a3dc0145568482b3855667a",
+  "regeneratedAt": "2026-11-29T20:51:20-05:00",
+  "regeneratedAtCommit": "dd327279aabd55fe0e20ca5afb980dedab37f613",
   "runtime": "node v22.22.1",
   "schemaVersion": 2,
   "title": "Completeness spec (#419) — A–H sections per language"
