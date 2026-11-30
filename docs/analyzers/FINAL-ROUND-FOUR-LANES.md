@@ -1537,3 +1537,42 @@ division: a lane audits what it can see and reports what it cannot.
 
 Nine gate-invisible defects found and closed across four lanes. Every one shared a single root: **a name,
 a spelling or an id was deciding something that a declaration or a lookup should have decided.**
+
+## R43 — BOOM DECISION (owner asked directly). Answer: **NOT YET — 0 of 4 qualifies.**
+
+The owner asked whether all four languages can be declared **boom** and never revisited. The lead audited
+against the five stated BOOM conditions rather than asserting. **Not one lane satisfies all five.**
+
+| condition | bash | powershell | fsharp | erlang |
+| --- | --- | --- | --- | --- |
+| fixtures green | ✅ 37/37 | ✅ 35/35 | ✅ 20/20 | ✅ 33/33 |
+| mutants green | ✅ 23/23 | ✅ **97/97** | ✅ 40/40 | ✅ 54/54 |
+| every non-resolution a named priced cause + falsifier | ✅ | ✅ | ✅ | ✅ |
+| doc numbers from a fresh run, **every citation resolves** | ❌ **3 live broken** | ❌ 5 (all struck, correct) | ❌ 2 unresolved | ✅ **0 missing** |
+| fresh reader re-derives state | ✅ BASH-STATE.md | ✅ lane-notes | ✅ FINAL-ROUND | ✅ ERLANG-STATE.md |
+
+**Hard blockers, each a number rather than an opinion:**
+
+1. **bash — 9 open worklist rows**, including `C3` (24 `design_decision` rulings never re-read against
+   HEAD), `B2` (the doc's `42,392` ambiguity figure was never re-run), `B7`, `C4`, `C5`, `E1`, `E2`.
+   On the round's own evidence this is the item most likely to hide a tenth fabrication: bash found its
+   `typeset -f` defect *through* C3's method. **Plus 3 genuinely broken citations** —
+   `script/verify-honesty.ts`, `validation/m14/measurements/bash-floor-2026-11-03.json`,
+   `validation/m14/measurements/incoming-whole.tsv` — none struck through, all live claims.
+2. **erlang — the documented wall is STALE.** `ERLANG-STATE.md:52` and the spec state **34,810**, measured
+   by the `q2` arm. But `23c731938` (D-4) landed *after* that arm and **adds ~37 resolved call edges**
+   (corpus reach: 5 files, 37 sites). So the lane's headline number describes a pre-D-4 analyzer. Its own
+   note asked whether D-4 "warrants a fresh arm" — **it does, because the published number is now wrong by
+   construction.**
+3. **fsharp — 2 unresolved citations** (`src/Compiler/Utilities/TypeHashing.fs` is a *corpus* path quoted
+   in-prose, and `validation/m12/results/fsharp-corpus-sample.txt`) need a ruling: corpus-relative or
+   declared-absent. Not yet decided.
+4. **powershell — closest to done, but not there.** Its 5 unresolvable paths are all **struck through with
+   a stated reason**, which is correct practice and not a defect. What remains is its own reviewer pass.
+
+**A lane that says "boom" while a published number is stale by construction is the exact failure this
+round has spent its whole length refusing.** So the answer is no for all four, and the remaining work is
+small and enumerated rather than open-ended.
+
+**Nothing was lost in reaching this verdict:** 71 commits across four branches, all reachable, all clean,
+`refs/boom/*` pinned to current heads.
