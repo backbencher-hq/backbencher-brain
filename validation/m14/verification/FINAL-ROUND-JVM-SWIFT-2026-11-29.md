@@ -1691,6 +1691,25 @@ analyzer uses top-level `startLine`) and corrected it **before** writing it up.
 ⇒ **A count is evidence only for exactly the query that produced it.** State the query beside the count,
 always. Three witnesses in one round, and the rule is now in four documents.
 
+### 27.5b The A/B logs are tracked, because a number whose log is missing is a number nobody can check
+
+The BEFORE/AFTER gate logs for three of this round's published moves lived in the Lead's scratch directory
+and no checkout would have contained them. Now at
+`validation/m14/measurements/ab-evidence-2026-11-29/` with a README, and **verified before committing** rather
+than merely moved:
+
+```
+kotlin type parameters
+  BEFORE  uses  edges 8,322  resolved 5,494     references  edges 24,749  resolved 7,678
+  AFTER   uses  edges 8,322  resolved 5,596     references  edges 24,749  resolved 9,507
+              ^^^ INVARIANT                                ^^^^^^ INVARIANT
+```
+**Edges invariant, resolved up** — the additive signature that the feature displaced nothing, which is the
+round's acceptance test for a symbol-level addition, shown as evidence rather than stated as a conclusion.
+Also preserved: scala's `overrides` **0/15,601 → 1,415/1,415** before-shot, swift's type-parameter pair, and
+the two logs that settled `decorates`-vs-`renders` (swift's reads **decorates 1,913 / renders 1**, which is
+the evidence that `renders` is a corpus shortage; scala's reads **416 with 343 deliberately unclaimed**).
+
 ### 27.6 What a reopened lane must read first
 
 **One permanent teammate per language, briefed from the repo and not from a transcript.**
