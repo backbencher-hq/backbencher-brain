@@ -660,6 +660,33 @@ lane **resolved 251,311 → 251,322 (+11)**, unresolved 56,125 → 56,091, ambig
 extFAIL 0, bindFAIL 0. Small, and positive in both directions — which is the only kind of change this
 lane ships.
 
+### 3.25 The `uses` wall is censused, and the member index that would reach it costs 20× what it buys
+
+`uses` is the largest non-resolved class on the indexed arm (27,145). A whole-set dump
+(`BB_DUMP_LABEL=uses BB_DUMP_LIMIT=200000`, 80,814 rows) shows every one of them is a BARE member-read
+leaf with no owner claim, and the receivers split:
+
+| receiver | rows | share | example |
+|---|---|---|---|
+| implicit `self`/`cls` | 16,579 | 61.1% | `self._authkey` |
+| parameter / local | 6,852 | 25.2% | `args.artifacts` (an argparse Namespace) |
+| call result | 2,032 | 7.5% | `dsa_pn.public_numbers` |
+| imported name's member | 1,497 | 5.5% | `C.DEFAULT_LOCAL_TMP` |
+
+82.7% of the leaves are names their own file never declares. Pricing the self/cls half against its
+**declaration site** — the only thing a member index could reach — gives **13,149 of 15,305 (85.9%) with
+no declaration site anywhere in the file** (framework-injected, or inherited from a base in another
+file), and 2,156 (14.1%) reachable.
+
+So the instance-attribute member index was written and measured (PY-D53): a Property per
+`self.x = ...`, owner-bound and qualified. Fixtures 80/80, analyzer clean — and the arm read
+**resolved 251,322 → 207,569 (−43,753)**, because instance attributes are spelled with the language's
+most collision-prone vocabulary (`x`, `name`, `data`, `context`) and thousands of `Class.x` members
+destroy the name uniqueness the model resolves on. Reverted; every column restored byte-for-byte.
+
+That is the strongest statement this lane can make about its remaining unresolved population: it is not
+unexplored, it is **priced**, and the obvious next rule costs twenty times what it buys.
+
 ## 4. The independent differential is clean on all eleven types
 
 `script/m14/oracles/python-truth-diff.ts` derives every label from the tree without importing the
