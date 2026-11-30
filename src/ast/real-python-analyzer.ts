@@ -4691,6 +4691,23 @@ export class RealPythonAnalyzer implements ASTEngine.LanguageAnalyzer {
       }
       return undefined
     }
+    // ── PY-D51: A DOUBLY-DECLARED OWNER NAMES NO SINGLE CLASS, SO IT IS NOT PUBLISHED ────────────
+    //
+    // The owner channel declines a row whose owner's name is carried by more than one class
+    // (`chainAmbiguous`, 8,812 rows on the two-repository indexed arm), and the store cannot resolve
+    // through a name that identifies no single declaration. Publishing that owner anyway buys nothing
+    // and costs the row its name-model chance; withholding it is the same rule this lane already applies
+    // to a base or a module it cannot prove (PY-D39's `symbolCounts === 1`, PY-D50's `count > 1`).
+    //
+    // FAIL-CLOSED AND INDEX-ONLY: without a COMPLETE index every owner is published exactly as before,
+    // because a per-file analyzer cannot know the project's counts.
+    const ownerIsUnique = (name: string): boolean => {
+      const index = context?.projectIndex
+      if (!index || index.complete !== true) return true
+      const counts = index.symbolCounts
+      if (!counts || typeof counts.get !== "function") return true
+      return (counts.get(name) ?? 0) <= 1
+    }
     ctx.superMemberOwner = (classKey, member, startClass) => {
       if (!classKey || member.length === 0) return undefined
       const owner = decls.get(classKey)
@@ -4698,9 +4715,13 @@ export class RealPythonAnalyzer implements ASTEngine.LanguageAnalyzer {
       // `super(C, self)` continues the MRO after `C`, not after the enclosing class.
       if (startClass !== undefined && startClass.length > 0) {
         const from = declFor(startClass, owner.line + 1) ?? declFor(startClass, owner.line)
-        if (from) return declaring(from, member, new Set([from.key]))
+        if (from) {
+          const name = declaring(from, member, new Set([from.key]))
+          return name !== undefined && ownerIsUnique(name) ? name : undefined
+        }
       }
-      return declaring(owner, member, new Set([owner.key]))
+      const resolved = declaring(owner, member, new Set([owner.key]))
+      return resolved !== undefined && ownerIsUnique(resolved) ? resolved : undefined
     }
     const declaresInChain = (from: Decl, member: string, seen: Set<string>): boolean => {
       if (from.methods.has(member)) return true

@@ -639,6 +639,19 @@ bindOK 12,489 → **14,277**, resolved 251,311 unchanged, extFAIL 0. Probe:
 `relative-import-claim-index-scoped.mts`, 5 checks, proved fail-able (loosening the scope fails C;
 disabling the pass fails A).
 
+### 3.24 An owner that names no single class is withheld (PY-D51)
+
+The owner channel declines a row whose owner's NAME is carried by more than one class
+(`chainAmbiguous`, 8,812 on the two-repository indexed arm). Publishing such an owner buys nothing and
+costs the row its name-model chance, so the `super()` closure now withholds a resolved owner whose
+project count exceeds 1 — the same rule PY-D39 and PY-D50 apply on their channels, reached here through
+the index's own counts.
+
+Reading on ansible+sqlalchemy with `--index`: `metadata.owner` rows 72,911 → **72,877** (−34 withheld),
+lane **resolved 251,311 → 251,322 (+11)**, unresolved 56,125 → 56,091, ambiguous and bindOK unchanged,
+extFAIL 0, bindFAIL 0. Small, and positive in both directions — which is the only kind of change this
+lane ships.
+
 ## 4. The independent differential is clean on all eleven types
 
 `script/m14/oracles/python-truth-diff.ts` derives every label from the tree without importing the

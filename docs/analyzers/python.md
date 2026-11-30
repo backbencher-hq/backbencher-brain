@@ -1904,6 +1904,24 @@ instruments). Pinned by `cast-and-typevar-type-references.mts` — **12 checks**
 disabling the branch fails 7 checks, publishing the keyword LABEL fails 4, and removing the binding
 proof fails exactly the two import cases.
 
+### A `super()` owner that names no single class is not published (PY-D51, 2026-11-27)
+
+The owner channel declines a row whose owner's NAME is carried by more than one class
+(`chainAmbiguous`, 8,812 rows on the two-repository indexed arm). Publishing such an owner buys nothing —
+the store cannot resolve through a name that identifies no single declaration — and it costs the row its
+name-model chance.
+
+It is withheld, and the rule is the one this lane already applies on two other channels: an owner is
+published only when it names ONE class (PY-D39's `symbolCounts === 1`, PY-D50's `count > 1` scope). The
+`super()` closure checks the project's own count before returning a resolved owner.
+
+Measured on ansible+sqlalchemy with `--index` (`python-indexed-arm-owner-unique-2026-11-27.log`): rows
+carrying `metadata.owner` **72,911 → 72,877** (−34 withheld), lane **resolved 251,311 → 251,322 (+11)**,
+**unresolved 56,125 → 56,091**, ambiguous and bindOK unchanged, extFAIL 0, bindFAIL 0.
+
+FAIL-CLOSED: without a COMPLETE index every owner is published exactly as before, which the fixture
+corpus confirms by construction (it builds no index) — fixtures 80/80.
+
 ### A relative import's binding, claimed only where the name model has no answer (PY-D50, 2026-11-27)
 
 `from .utils import urlparse` binds `urlparse` in this file and no declaration here answers to it:
