@@ -1,0 +1,32 @@
+{
+  "fixtureId": "kotlin/delegation-supertypes",
+  "language": "kotlin",
+  "authoredBeforeAnalyzerRun": true,
+  "rationale": "KDJ-22 — `by` DELEGATION WAS DROPPING EVERY DELEGATED SUPERTYPE ENTIRELY, and this fixture is its red proof. The grammar nests the delegated type one level deeper than the other two supertype forms (probed on the pinned build): `class A : Speaker` is `delegation_specifier > user_type`; `class A : Base()` is `delegation_specifier > constructor_invocation > user_type`; but `class A(d: Speaker) : Speaker by d` is `delegation_specifier > explicit_delegation > user_type`. `findChildByType` reads DIRECT children only, and the extractor's two branches covered exactly the first two shapes — so `by` returned null for both, and `: Base(), Speaker by d` lost ONLY the delegated half while the base class was published correctly. MEASURED on the lane's declared corpus (Exposed, 849 files, script/m14/tmp/kotlin-delegation-implements.ts): 12 real delegation sites, **0 implements and 0 extends emitted for any of them** — 8 published only an incidental `references` edge and 4 published nothing. The sites are ordinary library code, not exotica: `AutoIncColumnType : IColumnType<T> by delegate` (ColumnType.kt:145) and `R2dbcDatabaseConfigImpl : R2dbcDatabaseConfig, DatabaseConfig by DatabaseConfigImpl(builder)` (R2dbcDatabaseConfig.kt:118). WHY `implements` AND NOT `mixes_in`: src/ast/types.ts:158-162 defines mixes_in as composing a mixin where NO CONFORMANCE IS DECLARED, and Kotlin's `by` is the opposite — the class statically conforms to the delegated type and the compiler GENERATES the forwarding members. That is precisely why KOTLIN-D2 concluded `by` is 'implements territory'; the ruling was right and the extractor never saw the node. So mixes_in remains correctly ruled ONTOLOGICAL (its falsifier does not fire), and the defect it was masking is this one. THE FIX IS A VISIBILITY CORRECTION, NOT AN INFERENCE: the type is written in the class header.",
+  "expectSymbols": [
+    { "name": "DelegatingHost", "kind": "class" },
+    { "name": "MixedHost", "kind": "class" },
+    { "name": "ConfigHost", "kind": "class" },
+    { "name": "ObjectHost", "kind": "class" },
+    { "name": "PropertyDelegateHost", "kind": "class" }
+  ],
+  "expectRelationships": [
+    { "type": "implements", "from": "DelegatingHost", "target": "Speaker" },
+    { "type": "implements", "from": "MixedHost", "target": "Speaker" },
+    { "type": "extends", "from": "MixedHost", "target": "Base" },
+    { "type": "implements", "from": "ConfigHost", "target": "Config" },
+    { "type": "implements", "from": "ObjectHost", "target": "Speaker" }
+  ],
+  "expectRelationshipCount": [
+    { "type": "implements", "from": "DelegatingHost", "target": "Speaker", "equals": 1 },
+    { "type": "implements", "from": "MixedHost", "target": "Speaker", "equals": 1 },
+    { "type": "extends", "from": "MixedHost", "target": "Base", "equals": 1 }
+  ],
+  "forbidRelationships": [
+    { "type": "mixes_in", "from": "DelegatingHost", "target": "Speaker", "note": "`by` declares CONFORMANCE (the compiler generates the members), so it is implements, never mixes_in — types.ts:158-162 reserves mixes_in for a mixin with NO conformance declared" },
+    { "type": "mixes_in", "from": "MixedHost", "target": "Speaker", "note": "same: the delegated type is a supertype the class statically conforms to" },
+    { "type": "implements", "from": "PropertyDelegateHost", "target": "lazy", "note": "a PROPERTY delegate (`val x by lazy {}`) is the impostor: it has no delegation_specifier and no supertype chain, so it must produce no conformance edge at all" },
+    { "type": "extends", "from": "PropertyDelegateHost", "target": "lazy", "note": "same impostor, other direction" },
+    { "type": "implements", "from": "DelegatingHost", "target": "d", "note": "the DELEGATE EXPRESSION (`d`) is not a type; only the written supertype may be a target" }
+  ]
+}
