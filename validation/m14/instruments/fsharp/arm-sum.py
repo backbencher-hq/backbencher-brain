@@ -1,7 +1,18 @@
-import re, sys, json
-P="validation/m14/measurements/fsharp-arm-repos-2026-11-29.txt"
+import re, sys, json, os
+P=os.environ.get("ARM_FILE","validation/m14/measurements/fsharp-arm-repos-2026-11-29.txt")
 KEYS=["edges","resolved","collRes","amb","ambKind","unres","extOK","extQ","extFAIL","bindOK","bindQ","bindFAIL","causeOK","causeFAIL"]
 tot={k:0 for k in KEYS}; rows=[]; files=0; admitted_total=11809
+# ── THE DUPLICATE-KEY GUARD. This summer once reported a 26-row arm that held 28 rows: a
+# background arm and a foreground loop both appended to one ledger, so `fsharp` and `Grace` each
+# appeared TWICE and the total was +316,457 edges — all of it `fsharp` parsed a second time. The
+# partition closed EXACTLY on the wrong population, which is the most convincing kind of wrong.
+# A repo key must appear once. A duplicate is refused rather than summed.
+_seen=set()
+for line in open(P):
+    _r=line.split("\t")[0]
+    if _r in _seen:
+        print(f"!! DUPLICATE ROW for repo {_r} — this ledger was written by two writers, or a run appended twice. Refusing to sum."); sys.exit(5)
+    _seen.add(_r)
 for line in open(P):
     parts=line.rstrip("\n").split("\t"); repo=parts[0]
     pop=next((x for x in parts if x.startswith("population: ") and "parsed of" in x), "")
