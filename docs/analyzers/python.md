@@ -1904,6 +1904,32 @@ instruments). Pinned by `cast-and-typevar-type-references.mts` — **12 checks**
 disabling the branch fails 7 checks, publishing the keyword LABEL fails 4, and removing the binding
 proof fails exactly the two import cases.
 
+### The instance-attribute member index: measured, and refused at 43,753 resolutions (PY-D53, 2026-11-27)
+
+Python has no instance-variable declaration statement — `self.x = ...` in a method IS the declaration
+site. Publishing it would give the member a `self.x` read names something to resolve to, and PY-D52's
+census says exactly how much that is worth: **2,156 rows** (1,365 instance assignments + 567 class-body
+assignments + 107 property getters + 77 class-body defs + 40 annotations).
+
+The rule was written exactly as priced — a Property with `ownerName` = the enclosing class, the qualified
+identity `Class.name`, `isInstanceAttribute: true`, deduplicated per (class, member). Fixtures stayed
+80/80 and the analyzer compiled clean. Then the two-repository indexed arm read:
+
+| | resolved |
+|---|---|
+| before | **251,322** |
+| with instance-attribute members | **207,569** (**−43,753**) |
+| reverted | **251,322** — every column restored byte-for-byte |
+
+The mechanism is a property of the name model, not a flaw in the rule: instance attributes are spelled
+with the language's most collision-prone vocabulary (`x`, `name`, `data`, `context`, `value`, `self`), so
+thousands of `Class.x` members make the NAME `x` declared many times project-wide and destroy the
+uniqueness the name model resolves on. The ~2,156 rows the rule reaches are dwarfed by the rows it
+converts from resolved to ambiguous.
+
+This is the measurement that closes the question PY-D52 left open: the member index is not blocked by
+effort, it is blocked by a cost no narrowing of a 14% subset can pay back.
+
 ### A `super()` owner that names no single class is not published (PY-D51, 2026-11-27)
 
 The owner channel declines a row whose owner's NAME is carried by more than one class

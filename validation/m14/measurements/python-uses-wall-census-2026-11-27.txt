@@ -1,0 +1,31 @@
+# THE `uses` WALL, 27,145 unresolved rows on the two-repository indexed arm
+#
+# ansible+sqlalchemy, complete index, --dump BB_DUMP_LABEL=uses (dump-uses1.log: 80,814 rows, of which
+# 27,145 unresolved). Every unresolved row is a BARE member-read leaf: reasonCode 'member-read',
+# claimKind '-', no owner claim. scripts: script/m14/python-uses-wall-census.py,
+# script/m14/python-self-read-declaration-sites.py
+
+rows classified: 27145
+
+BY RECEIVER
+  self-or-cls                 16579   61.1%   e.g. _CryptData <- self @ _crypt.py:95; __name__ <- cls @ _strategy.py:34; _authkey <- self @ _rpc_host.py:84
+  other-receiver               6852   25.2%   e.g. stem <- file @ publish-codecov.py:96; artifacts <- args @ download.py:111; run_metadata <- args @ download.py:112
+  call-or-chain-receiver       2032    7.5%   e.g. parameter_numbers <- dsa_pn.public_numbers @ _ssh_agent.py:287; parameter_numbers <- dsa_pn.public_numbers @ _ssh_agent.py:288; parameter_numbers <- dsa_pn.public_numbers @ _ssh_agent.py:289
+  imported-name                1497    5.5%   e.g. DEFAULT_SELINUX_SPECIAL_FS <- C @ test-module.py:147; DEFAULT_LOCAL_TMP <- C @ test-module.py:148; DEFAULT_KEEP_REMOTE_FILES <- C @ test-module.py:149
+  receiver-not-on-this-line     173    0.6%   e.g. pw_name <- ? @ _template_vars.py:32; st_mtime <- ? @ option_helpers.py:268; st_mode <- ? @ playbook.py:112
+  parameter-or-local             12    0.0%   e.g. __cause__ <- exception @ _task.py:1218; expr <- target @ deprecated_calls.py:263; hex <- value @ base.py:1547
+
+IS THE LEAF A NAME THIS FILE DECLARES?
+  not-declared-here           22436   82.7%
+  declared-in-this-file        4709   17.3%
+
+# ---- the self/cls half, priced against its declaration site ----
+
+self/cls rows priced: 15305
+
+  NO-declaration-site-anywhere-in-this-file     13149   85.9%   e.g. _CryptData <- self @ _crypt.py:95; __name__ <- cls @ _strategy.py:34
+  instance-attribute-assignment-in-this-file     1365    8.9%   e.g. _templar <- self @ _lazy_containers.py:139; _lazy_options <- self @ _lazy_containers.py:140
+  class-body-assignment-in-this-file              567    3.7%   e.g. type <- self @ _ssh_agent.py:395; vars <- self @ _jinja_bits.py:241
+  property-getter-in-this-file                    107    0.7%   e.g. failed <- self @ _task.py:1165; failed <- self @ _task.py:1283
+  class-body-def-in-this-file                      77    0.5%   e.g. _get_ini_config_value <- self @ manager.py:363; __tablename__ <- cls @ table_per_association.py:70
+  class-body-annotation-in-this-file               40    0.3%   e.g. e <- self @ _ssh_agent.py:398; n <- self @ _ssh_agent.py:398
