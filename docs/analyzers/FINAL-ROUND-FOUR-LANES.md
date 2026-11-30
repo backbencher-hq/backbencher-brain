@@ -1178,3 +1178,37 @@ strict sense, in a lane whose every gate was green.
 derived FROM. Four confident failures came from four wrong derivations of the same claim, and only the
 fifth was the claim the analyzer actually makes. That is why a probe's own restatement of a contract must
 be read against the producer's source, not against intuition.
+
+### R36 — the probe is committed (`aab3e0e1e`); the AO980 analyzer fix is the open item
+
+Bash died again with the corrected probe uncommitted, so the lead re-ran it, confirmed its verdict
+(`87 → 2`, 85 external includes counted, 0 path-shaped) and committed it. The tree is clean at
+`aab3e0e1e`, fixtures 36/36.
+
+**The two remaining rows are the finding, and they are a real fabrication:**
+
+```
+exports -> "hooks-add-hook"  @ohmyzsh/plugins/safe-paste/safe-paste.plugin.zsh:49
+exports -> "zle-line-init"   @ohmyzsh/plugins/zsh-interactive-cd/zsh-interactive-cd.plugin.zsh:146
+```
+
+Both are `typeset -f NAME` — an existence/definition test. `typeset -f` prints a function's definition and
+reports whether it exists; **it exports nothing.** The analyzer emits an `exports` edge for it. Verified by
+driving `analyze()` directly rather than inferring from the dump.
+
+The fix is with the lane (its analyzer, its ruling): refuse `exports` for the `-f` form of
+`typeset`/`declare`, and check the neighbouring flags (`-p`, `-g`, `-a`, `-x`, `-r`) to say which genuinely
+export. Acceptance test is the probe reading **0 failing rows**, with controls proving `export VAR` and
+`typeset -x VAR` still emit.
+
+**Round tally of defects found by the final review, all in lanes with every gate green:**
+| lane | defect | invisible to |
+| --- | --- | --- |
+| powershell | `f` in `FLOW_KEYWORDS` drops a function named `F` entirely | fixtures, mutants, inventory |
+| erlang | `#mod:rec{}` named the MODULE as the instantiated record (2 paths) | fixtures, mutants, inventory |
+| bash | `typeset -f NAME` published as `exports` | fixtures, mutants, inventory, gate |
+| erlang | D-3 — fun values named a spelling Q-B had stopped publishing | fixtures, mutants |
+| erlang | D-2 decl side — the fix named a spelling no declaration published | fixtures, mutants |
+
+Three fabrications and two self-inflicted regressions, none of which any gate could see. That is the
+strongest possible answer to "is a full author-side review worth doing on a lane that is passing".
