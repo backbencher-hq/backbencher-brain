@@ -1268,3 +1268,59 @@ Four fabrications/dropped edges across four lanes, plus two regressions the lane
 themselves. **Not one was visible to fixtures, mutants, the completeness inventory, or the verdict
 gate** — because every gate asks whether the edges that EXIST are accounted for, and none asks whether a
 legitimate edge is MISSING or a fabricated one was invented.
+
+## ALL FOUR LANES HAVE CLOSED A GATE-INVISIBLE DEFECT
+
+powershell `4bdc74ed7` closes the last one. Verified by the lead by execution, both halves:
+
+```
+F function called                      calls=[F]        <- was [] (no edge at all)
+R function called                      calls=[R]        <- was []
+-f operator (must NOT be a call to f)  calls=[]
+-replace operator                      calls=[]
+cmdlet with -f flag                    calls=[Write-Output]
+```
+
+**The fix is better than the instruction, and the lane is right about why.** I asked for a positional
+distinction; it measured first and found the distinction was **already structural**, so it deleted the
+two entries instead:
+
+> in operator position the grammar NEVER produces a `command_name` at all. `"{0}" -f $x`, `$a -replace
+> 'x','y'` and `Get-Thing -f "a"` yield either no command_name or the cmdlet's own — so the positional
+> distinction the operator alias was trying to enforce is already STRUCTURAL, and this list was never
+> what protected it.
+
+Corpus census after the change: **73 files / 4,297 calls / 0 reserved-word targets.** So the protection
+was never in the list, and removing the entries cannot re-admit an operator as a call. A lane that
+answers "the fix you asked for is unnecessary, here is the reason and the proof" is doing the job
+properly.
+
+**The controls are the half that matters**, and the lane said so itself: a fixture asserting only
+`calls -> F` would also pass a fix that deleted the whole keyword list. So one file asserts the defect
+(`F(3)`), a second short name in command position (`R`), and three controls — `-f` binary, `-replace`
+binary, and `-f` as a cmdlet flag where the cmdlet is the call and `f` is not.
+
+**One near-miss worth recording:** the expectation's first draft carried `reason` as a key on every row,
+and the harness rejected it as an **inert assertion** — `reason` is a required constraint, so the row
+could never match and would have asserted nothing. The fix was `note`. The runner refusing an inert row
+is the same principle the round has enforced all along: *a check that cannot fail is not evidence.*
+
+Gates: fixtures **35/35** (34 + PS-B34), mutants **96/96 caught** (95 + the new one), `tsc` clean.
+
+### The final tally — four lanes, four gate-invisible defects, all closed
+
+| lane | defect | kind | commit |
+| --- | --- | --- | --- |
+| bash | `typeset -f NAME` published as `exports` — an existence test asserted as an export | fabrication | `48ef4a6d7` |
+| powershell | `f`/`r` operator aliases in `FLOW_KEYWORDS` refused a function named `F` | dropped edge | `4bdc74ed7` |
+| erlang | `#mod:rec{}` named the MODULE as the instantiated record (construction + read) | fabrication | `4f8268cf5` |
+| fsharp | a declared `let Equals a b` call dropped as platform noise | dropped edge | `cce6b52c0` |
+
+Plus two regressions the lanes introduced and caught themselves (erlang D-3 and D-2's declaration side),
+both caused by earlier fixes in this same round.
+
+**Every one of the six was invisible to fixtures, mutants, the completeness inventory and the verdict
+gate.** The structural reason is now clear and worth stating plainly: **every gate asks whether the
+edges that EXIST are accounted for. Not one asks whether a legitimate edge is MISSING, or whether a
+fabricated one was INVENTED.** A lane can be green on all of them while dropping a real call or
+asserting a false interface — which is precisely what all four did.
