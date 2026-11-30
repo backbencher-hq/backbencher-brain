@@ -1440,3 +1440,66 @@ plainly that most of it is not closable by any correct claim.
 position.** Every one was invisible to fixtures, mutants, the completeness inventory and the verdict
 gate, because every gate asks whether the edges that exist are accounted for — none asks whether a
 legitimate edge is missing.
+
+## R40 — erlang found a citation defect no gate can see: FOUR decision IDs that never existed
+
+`dd327279a`, and the lead verified it by reading history rather than accepting the claim:
+
+```
+23c731938 (before)  count=46  max=ER-D50  MISSING=[ER-D42, ER-D43, ER-D44, ER-D45]
+0b5fe7c75           count=50  max=ER-D50  missing=[]
+```
+
+**The analyzer cited ER-D42..ER-D45 at 8 sites, and the sequence ran D1..D41 then jumped to D46..D50.** A
+reader following a citation from the code arrived at nothing. The lane's own statement of why no gate
+caught it is the sharpest line of the round: ***"a missing id isn't a malformed one."*** Every gate that
+validates spec structure passes a file with a gap in its numbering — the JSON is valid, the remaining
+entries are well-formed, and nothing asks whether the ids cited by the code exist in the spec.
+
+All four are now written from the analyzer's own recorded evidence. **50 decisions, ER-D1..D50 contiguous.**
+
+**ER-D1 keeps its old text and gains the new** — superseded, not rewritten in place, with the original
+rule, the re-decision date and the overturning measurement in one entry. Editing in place would have made
+the round's largest change invisible to anyone reading the record.
+
+**Nine line-number citations were verified against HEAD and corrected** — the analyzer grew, so `:1605`,
+`:1632`, `:1674` no longer pointed at the call sites. The lane's reasoning: *"a citation resolving to the
+wrong line is worse than a dangling one — it reads as verified."* That is the correct ranking, and it is
+the same principle as a stale population string.
+
+**76 backticked paths audited:** 21 corpus paths verified present, 11 bare basenames in prose (not
+citations), 4 pointed at cleaned `validation/m14/tmp/` scratch → repointed at the **instrument** that
+regenerates each, 3 pointed at `reviews/erlang/*` and a deleted log → repointed. One remains and the lane
+correctly refused to invent it:
+
+> `reviews/functional-family/m60-grammar-pins.md` is cited by bash, haskell, elixir and clean too, and is
+> **absent on main**. I won't invent it; the doc says so inline and names
+> `script/m14/verify-grammar-pins.ts` as the working verifier.
+
+**Lead-verified:** the file is absent on main and is cited by four lane docs (`clean.md`, `elixir.md`,
+`erlang.md`, `haskell.md`). This is a **cross-lane defect owned by the lead**, not by erlang, and it is
+recorded as such.
+
+**`ERLANG-STATE.md` created** (11,253 bytes) — the page the doc had cited for its supersession table since
+before this round, and which never existed. All its cited artifacts resolve, verified by the lead.
+
+Gates: `tsc` clean · fixtures **33/33** · mutants **54/54** · inventory 134 types 8/8 · docs gate 50/50.
+
+## R41 — powershell's PS-B34 fixture moves to `psb35`, and the reason is recorded
+
+Two different records shared one filename stem: `overrides-depth-psb34` is PS34 (the `overrides` depth
+hole), and the operator-alias fixture also reached for `psb34`. **The filename moved, not the record** —
+the record id is cited from the analyzer, the spec and the lane notes; the filename is not. The fixture
+header states this so a reader following PS-B34 still lands correctly.
+
+Mutant `powershell/short-name-call-dropped` re-verified against the new name: **caught by exactly one
+fixture, 0 → 1**, now `short-name-call-psb35`. Fixtures **35/35**, mutants **97/97**, `tsc` clean.
+
+**Also fixed:** the per-type census paragraph cited `...-2026-11-29c.json` while this pass produced `-d.json`
+and removed `c` — a live citation reaching a deleted file. Repointed, and the claim verified against the
+artifact (`admittedFiles: 1181`, 30 repositories) rather than assumed.
+
+**Five other paths on that page do not resolve and that is CORRECT** — all five are struck through
+(`~~path~~`) with a stated reason that the path was never committed. A struck path with a reason is a
+record; a live path that reaches nothing is a broken claim. Checked rather than swept, because the two look
+identical to `test -f`.
