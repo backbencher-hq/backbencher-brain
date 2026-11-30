@@ -12,11 +12,14 @@
   two measured 2026-11-29 decisions CLJ-D80/D81; **CLJ-D30 … CLJ-D79 are stated at their sites in the analyzer**
   (each ruling comment carries its construct, its measurement and the arm it was measured on). The table below is
   the readable index of all of them.
-- **Fixtures:** `validation/m14/fixtures/clojure/` — **84** expectation files, all passing · **mutants 108/108 caught**
+- **Fixtures:** `validation/m14/fixtures/clojure/` — **89** expectation files, all passing · **mutants 114/114 caught**
   (`BB_CORPUS_ROOT=… bun run script/m14/mutate-analyzer.ts --lang clojure`)
 - **Lane instruments:** `script/m14/clojure-*.ts` (20), `script/m14/clojure/` (resolution census, bare-class census)
 - **State page:** `validation/m14/verification/CLOJURE-STATE.md`
-- **Arm (the numbers below):** `validation/m14/measurements/clojure-gate-d76fix-2026-11-29.txt`
+- **Arm (the numbers below):** `validation/m14/measurements/clojure-gate-correctness-2026-11-29.txt`
+- **Correctness (the second measurement, and the one that answers "is it RIGHT"):**
+  `script/m14/clojure/false-resolution-census.ts` + `script/m14/clojure/edge-truth-audit.ts`, gated by
+  `script/m14/clojure/correctness-ratchet.ts` — **485 wrong-bound rows · 1 audited violation**
 
 ## The population every number on this page is measured over
 
@@ -88,8 +91,14 @@ zero with a population and a doability study), not silently absent.
 
 Every row below is an *analyzer* change with a *measured* effect on the arm (`clojure-gate-arm-A-baseline-2026-11-29.txt` →
 `clojure-gate-d76fix-2026-11-29.txt`). The fleet's baseline for the same 3-repo population was **5,388 ambiguous/unresolved of 43,334
-edges**; the same population now reads **3,300 of 43,413**, of which **983 rows are local bindings** the lane now *spells correctly*
-(a class that was previously counted as unresolved edges) and **8,051 are external claims the project verifies**.
+edges**; the same population now reads **470 ambiguous + 2,768 unresolved of 43,589**, of which **1,044 rows are local bindings** the
+lane now *spells correctly* and **8,413 are external claims the project verifies**.
+
+**AND THE NUMBER THE GATE CANNOT SEE.** Resolution is not correctness: a row can bind and still name a declaration the file's scope
+cannot reach. Two instruments measure that over the same population, and a ratchet gates them
+(`script/m14/clojure/correctness-ratchet.ts`: down is a pass, equal is a pass, **up fails** — verified by planting a baseline and watching
+it exit 1). First measurement: **1,325 wrong-bound rows · 703 audited violations**. Now: **485** (calls 447 · implements 1 ·
+references 37) and **1** (+383 rows the auditor cannot decide per file, reported and never charged).
 
 | ruling | what it fixed | effect |
 |---|---|---|
@@ -114,6 +123,26 @@ edges**; the same population now reads **3,300 of 43,413**, of which **983 rows 
 | CLJ-D76 (second half) | the operator head was skipped by `continue`, so the whole form left the walk — the exception body's own call (`boom`) was LOST. The head is now skipped and the arguments walked | **+109 real edges recovered** (calls +45 · uses +22 · contains +41): 66 resolve, 20 land on names the corpus declares twice or nowhere, 20 verify external, 3 are bindings. Pinned in both directions by `fixtures/clojure/assert-operators` |
 | CLJ-D80 | cross-file protocol overrides, built and **withdrawn**: alias/refer/import resolution of the protocol's namespace produced `overrides 144 → 386` with **+10 resolved, +73 extOK and +159 unresolved** (third-party protocol namespaces no claim reaches) | 10 rows bought with 159. The ruling now stands on the arm, not on prose |
 | CLJ-D81 | class-grain `:import` edges, **ruled out** with the population priced: 470 class rows = 406 language-root (claimed, free) · 6 project-declared (the cross-language capability, in full) · 58 third-party (added unresolved) | 6 links for 58 residual rows; the class identity is still published wherever the file USES the class (CLJ-D70) |
+
+### The correctness wave (CLJ-D82 … CLJ-D97), and why each one is a LANGUAGE fact
+
+| ruling | the fact the analyzer had wrong | measured |
+|---|---|---|
+| CLJ-D82 | a qualified defining macro (`s/defrecord`, `potemkin/defprotocol`) defines what the core spelling defines | 6 sites; 18 `instantiates` rows named an unpublished cluster |
+| CLJ-D83 | `(import-vars [ns a b])` declares those names **here** | the whole clj-kondo rewrite-clj tree; the largest source of foreign-bound calls |
+| CLJ-D84 | destructuring is **nested** — `(for [[n f m] xs] (f m))`, `[[a b]]` params, `{:keys [x y]}` | **1,026 calls** published against strangers' vars |
+| CLJ-D85 | a method implementation's param vector binds locals; clojure.test's `are` binds its template names | 12 rows |
+| CLJ-D86 | a static member is a member **of its class** and is spelled so (`java.lang.String/toUpperCase`; `ns.Rec/field` when the receiver is `this`) | 415 `uses` rows had bound to a FUNCTION |
+| CLJ-D87 | a member read on an **unwritten receiver** carries `ownerAbsent`, so the owner channel REFUSES it (`incoming-rule.ts:2048`) instead of binding one of 20 unrelated `toString`s | **2,577 refused**; `uses` wrong-bound 517 → 0 |
+| CLJ-D88 | a keyword spec key is an ENTITY but not an EXPORTED NAME (CLJ-D26 keeps the identity); a name that IS the separator (`(defn / …)`) is its own identity | 3 export rows |
+| CLJ-D89 | `(:refer-clojure :exclude/:only/:rename)` EDIT the core surface and the edit is binding — an excluded name's call was **silenced** | 93 exclude · 1 only · 1 rename sites |
+| CLJ-D90 | cljs.core is referred into every cljs namespace implicitly → `cljs.core/<Name>` | 45 `implements` rows |
+| CLJ-D91 | Clojure's default imports are `java.lang.*` **plus** `java.math.BigInteger`/`BigDecimal` | 3 files construct them with no import |
+| CLJ-D92 | a REFERRED protocol is that namespace's type; a **prefix list's** sub-spec refers names too | 45 rows in one file tree |
+| CLJ-D93 | `contains nil -> m` names no symbol (`nil` IS a type, but containment is a namespace/member relation) | 10 rows |
+| CLJ-D94 | one fact is one edge | 5 duplicate rows |
+| CLJ-D95 / D97 | a FOREIGN type in an override endpoint, and the **source** of a heritage edge, are CLASS identities | 45 + 4 rows |
+| CLJ-D96 | nine java.lang ERROR classes were missing from the closed list | 1 |
 
 ### The wall, stated rather than laundered
 
@@ -199,5 +228,8 @@ equivalence proofs live beside them.
 | extended-value construct census | `validation/m14/measurements/clojure-extended-types-census.json` |
 | grammar binding + node inventory | `validation/m14/measurements/clojure-grammar-binding.json`, `…/clojure-grammar-nodes.json` |
 | the declaration the completion gate reads | `validation/m14/instruments/clojure/incoming-declaration.json` |
-| fixtures / mutants | `validation/m14/fixtures/clojure/` (84) · `script/m14/mutate-analyzer.ts` (108/108) |
+| fixtures / mutants | `validation/m14/fixtures/clojure/` (89) · `script/m14/mutate-analyzer.ts` (114/114) |
+| wrong-bound rows / audited violations | `validation/m14/measurements/clojure-false-resolution-census.json`, `…/clojure-edge-truth-audit.json` (485 · 1) |
+| the correctness gate | `script/m14/clojure/correctness-ratchet.ts` (+ `…/clojure-correctness-thresholds.json`) |
+| parity, per label | `script/m14/clojure/parity.ts` (replaces the F5 harness that stopped finishing) |
 | lane state, decisions, remaining work | `validation/m14/verification/CLOJURE-STATE.md` |
