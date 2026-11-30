@@ -615,6 +615,25 @@ ambiguous 2,226 → **2,086**, bindOK 83 → **223**, and **every other label by
 population and the same index. The namespace guard costs 668 conversions (bindOK 13,157 → 12,489) and
 buys bindFAIL 810 → 0, which is the trade this programme takes without argument.
 
+### 3.23 The relative-import claim, retried against the index, is REFUTED 1,687 times
+
+PY-D43 refused this claim because emitted unconditionally it took **73,291 resolutions**. The indexed arm
+made the scope it needed available, so it was retried — and the retry found a different, sharper fact.
+
+| scope | reading on ansible+sqlalchemy with `--index` |
+|---|---|
+| skip names the index declares EXACTLY ONCE | `resolved 251,311 → 245,184` (**−6,127**): the index's declaration spec records FEWER names than the analyzer publishes (222 analyzer-only names in requests, 1,034 in sqlalchemy/orm), so "count 0/absent" does not mean the arbiter cannot answer |
+| require `count > 1` (sound about the name model) | `resolved` unchanged, ambiguous −1,788, and **bindFAIL 0 → 1,687** |
+| reverted | baseline restored EXACTLY: 251,311 resolved · 152,635 ambiguous · bindOK 12,489 · **bindFAIL 0** |
+
+So the claim is now refused for a NEW reason, and it is the tractable one: **the arbiter's import-evidence
+map does not hold a relative specifier's binding for these rows**, so `verifyImportedBindingClaim` refutes
+them. The analyzer's import edge for `from .utils import urlparse` publishes the bare item as the target
+with `metadata.module: ".utils"`, and the gate now records a bare target as a bound name — and the claim
+is still refuted. That is a fact about the map rather than about the claim, and it is the only thing
+standing between this lane and **3,163 rows**; it is written down as the next round's first task instead
+of being papered over with a narrower rule.
+
 ## 4. The independent differential is clean on all eleven types
 
 `script/m14/oracles/python-truth-diff.ts` derives every label from the tree without importing the
