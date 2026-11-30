@@ -1,4 +1,8 @@
 # PS-B34 — an OPERATOR ALIAS was refusing a COMMAND NAME: `function F { }` + `F(3)` emitted nothing.
+# NOTE ON THE FIXTURE NAME: this file is `-psb35` because `psb34` is already taken by
+# `overrides-depth-psb34` (PS34, the `overrides` depth hole). The RECORD is PS-B34, so a reader
+# following PS-B34 lands on the right section; only the fixture filename needed to move, and it
+# moved rather than the record because the record id is cited and the filename is not.
 #
 # Found by the final pass's author-side review, one branch over from PS-B33. Same pattern, same
 # neighbourhood, same class of miss: the lane was green on every gate while a declared function
