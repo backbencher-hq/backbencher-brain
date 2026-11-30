@@ -130,3 +130,51 @@ Six rules, each with a fixture in both directions and a mutant:
 | arm: resolved / ambiguous / unresolved / extOK / bindOK | 30,227 / 770 / 2,530 / 8,051 / 983 | **30,012 / 555 / 2,785 / 8,398 / 1,044** |
 
 **The arm moved DOWN on `resolved` and that is the point**: 608 rows that the name model had bound to a stranger are now honest NULLs, 347 member reads became verified-external (they now name their class), and 61 calls became binding-spelled. A lane that trades wrong edges for NULLs is more useful than one that trades NULLs for edges.
+
+
+## 8 · PASS TWO AND THREE — the count goes to 1 violation, and the residue is named
+
+| measure | pass one | now |
+|---|---|---|
+| rows bound to a declaration the file's scope cannot reach | 513 | **485** (calls 447 · implements 1 · references 37) |
+| audited row-level violations | 122 | **1** (+383 rows the auditor cannot decide per file, reported and never charged) |
+| `uses` wrong-bound | 0 (2,577 refused, 490 correct, 706 class-qualified) | **0** |
+| fixtures / mutants | 86 / 111 | **89 / 114** |
+
+Rules added (each measured first, each pinned in both directions):
+
+| rule | the fact | measured effect |
+|---|---|---|
+| **CLJ-D88** | a keyword spec key is an ENTITY but not an EXPORTED NAME (CLJ-D26 keeps the identity and the contains row); and a name that IS the separator (`(defn / …)`) is its own identity — `includes("/")` published `/` | 3 keyword-shaped export rows; the last `exports.foreign-namespace` |
+| **CLJ-D89** | `(:refer-clojure :exclude …)` / `:only` / `:rename` EDIT the core surface and the edit is binding — an excluded name's call was SILENCED (a lost edge, the direction no extra-row count can see) | 93 exclude · 1 only · 1 rename sites; truth oracle mirrors it |
+| **CLJ-D90** | cljs.core is referred into every cljs namespace implicitly, so a bare cljs.core protocol is `cljs.core/<Name>` | 45 → 19 → (with D92b) 0 bare heritage targets |
+| **CLJ-D91** | Clojure's default imports are java.lang.* PLUS `java.math.BigInteger`/`BigDecimal` (3 corpus files construct them with no import, clojure's own `core.clj` among them) | 10 → 1 bare ctor target |
+| **CLJ-D92 / D92b** | a REFERRED protocol is that namespace's type, and a PREFIX LIST's sub-spec refers names too (`[pkg [donor :refer [X]]]` — the spelling clj-kondo's vendored rewrite-clj tree uses throughout) | 45 `implements` rows in one file tree |
+| **CLJ-D93** | `contains nil -> m` names no symbol (`nil` IS a type in `extend-protocol`, but containment is a namespace/member relation) | 10 rows withdrawn; `implements nil -> P` and `overrides nil/m -> P/m` kept |
+| **CLJ-D94** | one fact is one edge — two road-maps published 5 duplicate rows | 5 |
+| **CLJ-D95** | a foreign type in an override endpoint is a CLASS identity (`java.lang.String/close`) | 45 rows whose source owner no symbol answered |
+| **CLJ-D96** | the java.lang closed list gains nine ERROR classes measured as used bare (`IllegalAccessError`) | 1 |
+
+**The ratchet (D8.1) is a gate now, and its teeth are proven**: the baseline was planted at 400
+against a measured 485 and the gate exited 1 naming the class; the real baseline was then restored.
+`script/m14/clojure/correctness-ratchet.ts --update` is the only way to move it.
+
+## 9 · WHAT IS STILL NOT MEASURED, AND WHY THAT IS NOW A FACT RATHER THAN A GUESS
+
+**Cross-language.** The arbiter's index is built over THE FILES THE RUN ADMITTED — its own message
+says so — so a Java/Kotlin/Scala declaration is never a candidate. Measured on this population: **11**
+class-shaped Clojure targets name a class a non-Clojure file in the same repository declares. Making
+them resolvable needs a mixed-language index arm (production-shaped), not a claim in this lane. The
+`--index` arm was run to confirm the limit rather than assert it (`clojure clj,cljc --repo=clojure 0
+--index`: "project index: USED — 1 repo index(es) … over 142 file(s) — the files THIS RUN sampled").
+
+**The interop wall.** 2,601 `uses` rows read a member of a type the source never writes. They are now
+REFUSED (CLJ-D87) rather than bound to a stranger, and they remain unresolved — the correct state for
+a per-file analyzer, and the reason the arm's `unresolved` is 2,768 rather than the 2,177 the earlier
+name-model published.
+
+**The 447 remaining wrong-bound `calls`**, by cause: 421 are names in files that never declare or refer
+them — clj-kondo's `corpus/` dialect fixtures and the `clojure.test-clojure.pprint` files that are
+LOADED INTO A PREPARED NAMESPACE (`(in-ns …)` + `simple-tests`, whose refer lives in the loader, not
+the file). 20 are genuine project-wide name collisions in clj-kondo's fixture corpus (`foo` declared
+39 times). 6 are unreferred-required. None is fixable per file; each is named.
