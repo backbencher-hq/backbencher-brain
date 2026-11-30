@@ -96,3 +96,98 @@ Because other lanes are writing to the same index continuously:
 3. A lane's work is **proven by running it from HEAD**, never by finding its commit message.
 4. If a commit is swept into another lane's message, **record the race and verify by grep** — do not try
    to rewrite shared history.
+
+---
+
+# POST-CLOSE AUDIT — everything of the four lanes is committed, verified after all four BOOM declarations
+
+Run at the owner's request: *"make sure everything is committed in the working tree, and nothing is lost."*
+The first audit (§1–§7 above) was run BEFORE the round; this one is run AFTER it closed.
+
+## Verdict: NOTHING OF THE FOUR LANES IS UNCOMMITTED. **95 commits** on `main`.
+
+## 1. The 49 files that WERE uncommitted — and why they mattered
+
+When the round closed, all four lanes' **code** was committed but **49 files were untracked**. They were not
+noise:
+
+- **41 probe scripts** under `script/m14/tmp/` — the instruments behind every census (`groovy-defgeneric*`
+  for the `def <T>` misparse, `kotlin-delegation-*` for KDJ-22, `swift-owner-lost-probe` for the 1,583-row
+  negative, `swift-renders-*` that settled `renders` as a corpus shortage).
+- **8 measurement/evidence files** — the kotlin component and delegation censuses, the swift calls dump, and
+  `swift-determinism.json` (the check that proves a number is reproducible rather than merely recorded).
+
+**The repo's own convention keeps these:** 2,537 probe scripts under `script/m14/tmp/` are already tracked,
+so an untracked probe was an inconsistency, not cleanliness. Committed as `c30fb3c10`.
+
+**Why it mattered:** the round's closing ledger tells a reopened lane to read the censuses "under
+`validation/m14/measurements/`" — and **half of those censuses were untracked**, so the instruction pointed at
+files a checkout would not contain. *Evidence that exists only in one working tree is not evidence; it is a
+dependency on a machine.*
+
+## 2. Two things that were genuinely LOST unless rescued
+
+### 2.1 A source comment cited an untracked file
+`real-kotlin-analyzer.ts:1438` pointed at `.lead-probe/ann-shape.ts` as the proof that kotlin's annotation
+grammar was probed rather than copied. **That path was a scratch directory** — a citation to a file not in the
+repository is worse than no citation, because it reads as proven. Probes moved to
+`script/m14/tmp/lead-probe/`, comment repointed, kotlin digest updated (`f6d4c2d2c`). A kotlin *fixture* also
+cited the scratch path and was repointed with a **one-line** edit (`6759de723`) — the first attempt was a
+`json.dump` that reformatted 170 lines to change one string, reverted and redone properly.
+
+### 2.2 swifts `calls` cause table existed under two filenames that were SHELL MISTAKES
+`--repo=alamofire` and `--repo=duckdb` were written by a redirect where the flag leaked into the filename.
+Both are real measurements — the calls cause table with the undeclared target's SHAPE census
+(`lowercase bare 734`, `lowerCamel member-style 632`, `UpperCamel type-like 6`) and the top-target list naming
+**`expectation` 390 / `waitForExpectations` 333 / `wait` 53** — the three targets the XCTest claim is built
+on. Renamed into `validation/m14/measurements/swift-calls-cause-{alamofire,duckdb}-2026-11-29.json`; the junk
+filenames (`T`, `Dataloader.active_run`, and the two flag-named files) deleted.
+
+### 2.3 The A/B logs behind three published numbers
+`.lead-probe/` held the BEFORE/AFTER gate logs, and no checkout would have contained them. Now at
+`validation/m14/measurements/ab-evidence-2026-11-29/` **with a README**, and **verified before committing
+rather than merely moved** — the pairs were diffed and the movement is the published one:
+
+```
+kotlin type parameters
+  BEFORE  uses  edges 8,322  resolved 5,494     references  edges 24,749  resolved 7,678
+  AFTER   uses  edges 8,322  resolved 5,596     references  edges 24,749  resolved 9,507
+              ^^^ INVARIANT                                ^^^^^^ INVARIANT
+```
+**Edges invariant, resolved up** — the additive signature that the feature displaced nothing, shown as
+evidence rather than asserted as a conclusion (`680943632`).
+
+## 3. A gate blind spot found while doing this
+
+Chasing "is anything uncited" exposed a defect in **the arbiter I wrote**:
+`verify-final-round-signoff.ts:157` reads **only** `docs/analyzers/<lane>.md`. The four lanes' evidence lives
+in `validation/m14/verification/{LANE}-REVIEW-2026-11-29.md`, and **the gate never opens those files** — so its
+`dead citations 0` was true of the doc and silent about the 1,000-line page where every census is cited. A
+sweep of the pages found ~30 untracked paths in three classes: a **repair log** (citations already fixed,
+correctly naming their dead paths), **corpus-relative** paths inside the analysed repos, and **class 3 — real
+dead citations** the rule exists to catch. Recorded, not silently fixed: extending the sweep would light up
+classes 1 and 2 and separating them needs section awareness. **§28 of the round ledger has the full analysis.**
+
+## 4. Final state, verified from HEAD
+
+```
+fixtures      scala 88/88 · kotlin 75/75 · swift 27/27 · groovy 86/86     all PASS
+sign-off      scala · kotlin · swift · groovy   11/11 each, 0 dead cites in the docs, 0 dup headings
+digests       scala 82d08f92… · kotlin bcd8e0cd… · swift 976e6e84… · groovy 8e0a15ed…  ALL MATCH DISK
+BOOM          scala 7a6764262 · kotlin 01274501d · swift 29ff6174f · groovy d39f17349
+uncommitted   0 lane files · 0 lane evidence files · 0 lane probes
+```
+
+**The only untracked item left that I created is `.lead-probe/` — disposable scratch whose every cited or
+preserved artefact is byte-identical in a tracked location** (verified with `cmp` on all five preserved
+probes).
+
+## 5. What was deliberately NOT touched
+
+The other lanes' property, left exactly as found: **43 uncommitted items** belonging to `clean`, `clojure`,
+`javascript` and the `benchmarks` task files — including `script/m14/mutate-analyzer.ts` (a clean-lane mutant),
+`docs/analyzers/clean.md`, and the clean measurement set. Also untouched: `stash@{0}` (c/dart/rust work),
+`.agents/worktrees/*`, `.tools/wt-*`, and the two pre-existing corrupt refs.
+
+**On a checkout with 10+ live agents, the correct behaviour when auditing one's own work is to scope the audit
+to one's own work and leave every other lane's tree exactly as it was found.**
