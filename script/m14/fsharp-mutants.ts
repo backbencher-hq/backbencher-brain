@@ -971,4 +971,48 @@ export const FSHARP_MUTANTS: Mutant[] = [
       return { ...r, relationships }
     },
   },
+  /**
+   * FS-P22 (2026-11-29, THE FINAL REVIEW) — REVERT THE DECLARATION-AWARE OBJECT-LEAF FILTER.
+   *
+   * The defect, found by reading the analyzer as a reviewer and confirmed by execution: the noise
+   * filter in front of `calls` dropped an application on its LEAF NAME ALONE when the name was one
+   * of .NET `Object`'s five members. On the fixture that pins it, `Helper.Equals 1 2` and
+   * `Helper.NotFiltered 1 2` are the SAME SHAPE — one declaration whose name collides with the
+   * platform list and one whose name does not — and before the fix the first produced no edge
+   * while the second did.
+   *
+   * THE HARNESS's CONTRACT IS THAT A MUTANT TRANSFORMS THE RESULT (mutate-analyzer.ts:3058), so
+   * this is not a source rewrite but the DEFECT RE-APPLIED to the output: every `calls` edge whose
+   * target LEAF is one of the five names is removed, which is exactly what the pre-fix filter did
+   * to the analyzer's own emission. That direction matters — the mutant must DELETE the rows the
+   * fix created, because a mutant that only renamed something would leave the fixture's expect
+   * rows satisfied.
+   *
+   * IT GUARDS TWO THINGS AT ONCE, which is why the nearest fixture carries both halves: (1) the
+   * declaration-aware branch (a file that publishes the name gets its call), and (2) the Console
+   * filter, which is deliberately NOT touched here — `Console.WriteLine` has no platform-object
+   * leaf, so this mutant never removes it, and the fixture's forbid row keeps proving that the
+   * fix was a NARROWING rather than a deletion.
+   */
+  {
+    id: "fsharp/object-leaf-filter-ignores-file-declarations",
+    language: "fsharp",
+    defectClass: "wrong-payload",
+    description:
+      "FS-P22 REVERTED: `isFSharpBuiltin` filtered on the LEAF NAME alone, so a call to a declaration THIS FILE publishes was dropped whenever the declaration was called `Equals`/`ToString`/`GetHashCode`/`GetType`/`ReferenceEquals`. Read as a claim about the platform it is true (every type inherits those five); read as a claim about SPELLING it is false, and F# writes `override this.Equals`, `[<CustomEquality>]` and `let Equals a b` routinely. Caught by fsharp/object-leaf-shadow, whose expect rows for `Helper.Equals` and `Helper.NotFiltered` are the two halves: the mutant removes only the colliding-name edge, so the control row still passes and only the DEFECT row goes red — which is what makes this fixture a test of the rule rather than of the filter's existence. The forbid row for `Console.WriteLine` is untouched by this mutant by construction, pinning that the fix narrowed the filter rather than deleting it.",
+    transform: (r: any) => {
+      const OBJECT_LEAF = new Set(["ToString", "GetHashCode", "Equals", "GetType", "ReferenceEquals"])
+      let touched = 0
+      const relationships = (r.relationships ?? []).filter((x: any) => {
+        if (String(x?.type) !== "calls") return true
+        const target = String(x?.target ?? "")
+        const leaf = target.split(".").pop() || target
+        if (!OBJECT_LEAF.has(leaf)) return true
+        touched++
+        return false
+      })
+      if (touched === 0) return r
+      return { ...r, relationships }
+    },
+  },
 ]
