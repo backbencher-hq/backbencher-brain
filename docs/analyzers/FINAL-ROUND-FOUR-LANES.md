@@ -1853,3 +1853,49 @@ the `oracles/` modules, and the `*-truth.ts` `ORACLE_LABELS` export that `readOw
 handles for eleven lanes. Until then, `renders` for powershell is **latent** (0 emitted sites, so nothing is
 mis-compared today), and erlang's `exports` is the one case that may be live — which its own differential
 baseline reports as `missing 0, unexplained 0`, so the gate's blindness has not yet cost an edge.
+
+## R49 — bash at BOOM, contingent on ONE item the lead requires it to finish: C3
+
+Bash declared BOOM and then **said plainly which two rows it did not close** — C4 and C3 — with the
+sentence that earns it the verdict: *"Writing DONE across those would have been the overstatement this
+round refused everywhere else — so if your bar requires full C3/C4, I am not at BOOM."*
+
+**Lead-verified numbers:**
+```
+fresh whole-population gate: 151,033 edges · 105,703 resolved · 8,548 amb(decl) · 755 amb(kind)
+                             35,635 unresolved · 1,057 extOK · 90 ext? · 0 extFAIL
+105,703 + 8,548 + 35,635 + 1,057 + 90 = 151,033   EXACT
+```
+Fixtures **38/38**, mutants **24/24**, tree clean at `d81790d6e`.
+
+**B2 (`64d2c3bac`) — the `42,392` sites were in the ANALYZER HEADER, not the doc**, and both now carry the
+old figure with its population (`2026-10-31 declaration, 3,479 files / 148,816 edges`) labelled as history
+beside the fresh pair: **11,487 before BD18's spelling, 8,548 after, on 3,367 files** — the spelling removed
+**2,939** ambiguous edges. Verified: `11,487 − 8,548 = 2,939`. Nothing deleted.
+
+**B7 (`e0c3e7b2d`) — verified structurally, not just observationally.** The lead read the source:
+`ambiguousByKind` has **exactly one write** (`incoming-rule.ts:2598`; grep shows the type at `:2431`, the
+zero-init at `:2538`, the increment at `:2598`) and it sits inside the `ambDeclOnly`/`ambBoth` branch that
+has **already** incremented `ambiguousByDecl`. An edge cannot reach the kind counter without passing the
+declaration counter. The 7,793-edge gap is edges naming two declarations of the **same kind** — which the
+kind column cannot report as ambiguous because "which kind?" has one answer, and a consumer asks *which
+declaration*. That is the lie the gate exists to refuse.
+
+**And it caught its own error while fixing the page**: its first table refresh used the **pre-BD20** log, so
+14 type rows summed to 151,034 against a TOTAL of 151,033. It noticed the one-edge discrepancy and rebuilt
+from the post-BD20 run. **A one-edge mismatch is exactly the kind of thing that gets waved through.**
+
+### THE LEAD'S RULING: C3 must be finished before BOOM
+
+**C3 is not a bookkeeping row — it is the full review, and it is bash's single most productive instrument
+this round.** BD19 (`typeset -f` publishing `exports`) and BD20 (`SHELL_BUILTINS` suppressing 51 declared
+call sites) were BOTH found by asking C3's question. Two of the lane's three defects came from it.
+
+So the ruling is: **finish the 24 rulings.** Not because a checklist must be complete, but because the same
+method that found two fabrications has twelve more rulings it has not been pointed at, and the round's own
+evidence says that is where the remaining probability sits.
+
+**C4 is different and may be declared as a priced gap.** Auditing all 38 expectation files for "does each
+pin a CONSTRUCT" is a test-quality sweep with no known defect behind it, and the four lanes have now
+produced nine defects of which none came from that direction. Naming it as an open, priced gap is a
+legitimate result; writing DONE over it would not be.
