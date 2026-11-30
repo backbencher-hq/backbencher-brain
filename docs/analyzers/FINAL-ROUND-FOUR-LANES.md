@@ -1503,3 +1503,37 @@ artifact (`admittedFiles: 1181`, 30 repositories) rather than assumed.
 (`~~path~~`) with a stated reason that the path was never committed. A struck path with a reason is a
 record; a live path that reaches nothing is a broken claim. Checked rather than swept, because the two look
 identical to `test -f`.
+
+## R42 — the cross-lane citation defect erlang flagged is FIXED on main (`005eb75dd`)
+
+Erlang audited 76 backticked paths in its own doc and found one it refused to invent — correctly, because
+it could not know three other lanes carried the same citation. The lead verified it:
+
+```
+git log --all -- reviews/functional-family/m60-grammar-pins.md   ->  (empty)
+cited by: clean.md, elixir.md, erlang.md, haskell.md
+```
+
+**Never committed to any branch.** Four docs cited a record that has never existed.
+
+Fixed by naming the thing that does work — `script/m14/verify-grammar-pins.ts` exists and is the runnable
+verifier for `validation/m14/grammar-pins.json` — while stating the round record is **absent rather than
+silently replaced**, so a reader who has it from elsewhere can still tell it was referenced here. Erlang's
+own doc was corrected in its lane commit; the lead's commit covers the three lanes not running a final
+round, which would otherwise have kept the claim indefinitely.
+
+**This was a defect in the SHARED documentation set, so it was the lead's item, not a lane's** — and it is
+the second time this round that a lane correctly reported something it could not fix. That is the right
+division: a lane audits what it can see and reports what it cannot.
+
+### Where the round stands
+
+| lane | commits | fixtures | mutants | open before BOOM |
+| --- | ---: | --- | --- | --- |
+| bash | 17 | 37/37 | 23/23 | B2, B7, rest of C3 |
+| powershell | 18 | 35/35 | **97/97** | reviewer pass |
+| fsharp | 13 | 20/20 | 40/40 | reviewer pass (name-keyed predicates) |
+| erlang | 22 | 33/33 | 54/54 | reviewer pass; D-4 arm decision |
+
+Nine gate-invisible defects found and closed across four lanes. Every one shared a single root: **a name,
+a spelling or an id was deciding something that a declaration or a lookup should have decided.**
