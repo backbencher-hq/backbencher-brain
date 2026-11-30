@@ -1458,7 +1458,27 @@ export class RealErlangAnalyzer implements ASTEngine.LanguageAnalyzer {
       range: this.nodeToRange(node),
       ownerName: this.ownerNameOf(ctx),
       ownerKind: ASTEngine.SymbolKind.Module,
-      metadata: { nodeType: "record_decl", fields, line: nameNode.startPosition.row + 1 },
+      metadata: {
+        nodeType: "record_decl",
+        fields,
+        line: nameNode.startPosition.row + 1,
+        // D-2's DECLARATION side, and it was missing when the reference side shipped.
+        //
+        // D-2 changed a remote record reference to spell `<module>:<record>`
+        // (`#other:item{}` -> `instantiates -> other:item`), because naming the bare module was
+        // a fabrication. But the record DECLARATION published no qualified spelling at all, so
+        // the new target named a string nothing answers -- the wall simply moved from "names the
+        // module" to "names nothing". This is the SAME failure D-3 caught one commit earlier, at
+        // the same half of the same contract, which is why the check is now written down:
+        // A SPELLING CHANGE IS A CONTRACT CHANGE -- every producer on BOTH sides must be found.
+        //
+        // ARITY-FREE, and here the reason is the identity rather than the syntax: a record is a
+        // named tuple with no arity, so it cannot carry one. That is also why this is the one
+        // qualified spelling in the lane without a `/N`.
+        ...(this.qualifiedModuleOf(ctx)
+          ? { fqn: `${this.qualifiedModuleOf(ctx)}:${recordName}` }
+          : {}),
+      },
     })
   }
 
