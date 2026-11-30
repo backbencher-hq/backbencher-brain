@@ -996,8 +996,13 @@ Closes M12.10 (GitHub issue #149). Ontology round: `docs/analyzers/ONTOLOGY-WORK
 
 Whole population at this commit (`incoming-gate.ts --json javascript js,mjs,cjs,jsx 0`,
 corpus root excluding the two Elixir repos — see the shared-instrument blocker below):
-**12,368 files / 92 repos / 0 parse failures**, 1,645,455 edges, **resolved 229,503 (13.9%)**,
-ambiguousByDecl 104,913, unresolved 467,667, externalVerified 102,609, **bindingVerified 740,763**.
+**12,394 files / 93 repos / 0 parse failures**, 1,655,324 edges, **resolved 233,133 (14.1%)**,
+ambiguousByDecl 105,320, unresolved 469,154, externalVerified 103,863, **bindingVerified 743,854**.
+Against the round-1 baseline on the same corpus: resolved **+14,034**, unresolved **−14,922**, contains
+**+3,912** (still 100% resolved). Every lane-owned gate at this commit: fixtures **104/0**, mutants
+**68/68 caught**, name-shape **0 violations of 2,738,631 rows over 13,204 files**, grammar **PASS
+refs=81**, arbiter **emitted 13/14 · ruled-sound 1 · FALSIFIED 0 · ruled-without-justification 0**,
+doc-truth clean, `tsc` clean. Evidence page: `validation/m14/verification/JAVASCRIPT-DEEP-REVIEW.md`.
 
 ### The buckets are not one number
 
@@ -1040,3 +1045,27 @@ written: a claim refuted by a run is worse than no claim.
 `script/m14/manifest-reader.ts:376` raises `ReferenceError: camel is not defined` (an uncommitted
 parallel edit). Any gate run whose corpus contains a `mix.exs` aborts in
 `manifestDependenciesIn`, so the whole-population number above is a 92-repo corpus rather than 94.
+
+### A published name is a KEY — the name-shape rule (2026-11-29)
+
+Three shapes published something that is not a name, each found by
+`script/m14/javascript-name-shape-audit.ts` rather than by reading, and each fixed at the emission site:
+
+| defect | measured before | rule now |
+| --- | --- | --- |
+| `instanceof` on a member expression published the whole expression (`ge(t).Element`, `mod["I"]`) | 10 rows in a 530-file draw | a member publishes its PROPERTY (or a string subscript's contents); an expression that names nothing publishes NO row |
+| a computed/decorator/string key published its syntax (`[Symbol.iterator]`, `'intention-permission'`, `@(task(function*(){…}).drop())` publishing a whole function body) | 176 rows in the draw, 25 at the whole population | the key INSIDE the brackets when it is a name (`Symbol.iterator`), the unquoted string when it is a name, the BASE callee for a decorator (`task`), and NOTHING when the key is a runtime value |
+| an expression heritage published a subscript expression (`…["default"].Component`) | 4 rows | the property leaf, while a DOTTED base keeps its qualified spelling (`Lib.Base`) |
+
+After the fixes the audit reads **0 violations of 2,738,631 rows over the whole 13,204-file
+population**. The carve-outs are measured, not assumed: an `imports` target is `<module>:<item>` by
+contract, a source equal to the file's basename is a FILE name, `(file)` is the file-level sentinel, a
+`source\0name` binding spelling is the family contract (both halves must still be names), `#private`
+names keep their marker, and JavaScript identifiers may be UNICODE (`Δφ`, `φ1` are shipped names — an
+ASCII-only rule reported them as defects, which was a defect in the instrument).
+
+### Instruments this lane owns
+
+`script/m14/javascript-name-shape-audit.ts` (name-shape, whole population) ·
+`script/m14/javascript-wall-census.ts` (every `calls`/`uses` row by its own reason) ·
+`script/m14/javascript-part-of-census.ts` (the `part_of` near-misses).
