@@ -24,7 +24,7 @@ Population for this round (unchanged, re-verified from the corpus root at HEAD):
 
 | item | state | command | output |
 |---|---|---|---|
-| A1 export invariant | **CLOSED** | `npx tsx script/m14/run-fixtures.ts --lang erlang` | `{"pass":30,"fail":0}` — was 29/1. Cause measured as a DEAD RUNNER CLAUSE, not an analyzer hole: `isFileScopeUnit` compared a real-path `ownerName` against the logical `fixtures/<lang>/<file>` spelling. Class priced: 313 module-less files, 9 with `-export`, 21 rows. Falsified by restoring the old comparison (29/30 again). Lead-approved; full 50-lane suite unchanged on bash/powershell/fsharp |
+| A1 export invariant | **CLOSED** | `npx tsx script/m14/run-fixtures.ts --lang erlang` | `{"pass":30,"fail":0}` — was 29/1. Cause measured as a DEAD RUNNER CLAUSE, not an analyzer hole: `isFileScopeUnit` compared a real-path `ownerName` against the logical `fixtures/<lang>/<file>` spelling. Class priced: 311 module-less files, 8 with `-export`, 18 rows. (The first reading said 313/9/21 and was WRONG: the instrument detected `-module` by scanning only direct root children, so a file whose attribute is hoisted by a parse error read as module-less and its own exports were then counted as mismatches. Corrected 2026-11-29 — see D-6.) Falsified by restoring the old comparison (29/30 again). Lead-approved; full 50-lane suite unchanged on bash/powershell/fsharp |
 | A2 mutants | **CLOSED** | `BB_MUTANT_ONLY="erlang/" npx tsx script/m14/mutate-analyzer.ts` | `all 54 mutants caught (filtered 2210 -> 54)`; `erlang-ontology-mutants.ts` → `11/11 CAUGHT, 0 survived`; `erlang-source-revert.ts` → `3/3 CAUGHT, 0 missed`. Analyzer bytes verified restored by the revert harness (`git diff --stat` empty) and fixtures re-run after: 30/30 |
 | A3 cited verifiers | **CLOSED** | the three `script/m14/verify-erlang-*.ts` | `verify-erlang-identity` PASS exit 0, 19 mutations caught · `verify-erlang-contains` PASS · `verify-erlang-ontology-oracle` PASS, "each of the three broken copies was detected". The doc's claim that identity FAILS was FALSE and its prescribed fix was FALSIFIED (apply it → the check fails). Corrected in the doc |
 | E2 header/spec | **CLOSED** (first pass) | `completeness-inventory.ts --lang erlang` | header said requiredKinds is "the eight"; it is NINE. Spec said "28 in internal_silent"; the bucket holds 30 and the gate prints `134 types classified`. Both corrected, superseded not deleted |
@@ -50,7 +50,7 @@ figure names the instrument that printed it.
 | identity | `npx tsx script/m14/verify-erlang-identity.ts` | PASS, exit 0, 19 mutations caught |
 | contains | `npx tsx script/m14/verify-erlang-contains.ts` | PASS |
 | ontology oracle | `npx tsx script/m14/verify-erlang-ontology-oracle.ts` | PASS, all three broken copies detected |
-| file-scope class | `npx tsx script/m14/verify-erlang-filescope-export.ts` | 313 module-less / 9 with exports / 21 rows |
+| file-scope class | `npx tsx script/m14/verify-erlang-filescope-export.ts` | **311** module-less / **8** with exports / **18** rows — PASS 4/4 |
 | grammar table | `npx tsx script/m14/verify-erlang-grammar-table.ts` | 132 distinct named, all five RULED labels 0 hits |
 
 ### The incoming gate — the round's headline
@@ -113,7 +113,7 @@ spelling via `metadata.fqn`.
 
 1. `script/m14/run-fixtures.ts` `isFileScopeUnit` compared a real-path `ownerName` against a logical
    fixture spelling, so the clause admitted nothing — **fixed in this branch (commit `51915eecb`),
-   lead-approved and re-verified across four lanes**; class priced at 313 files / 9 with exports.
+   lead-approved and re-verified across four lanes**; class priced at 311 files / 8 with exports / 18 rows (first read 313/9/21; the instrument's module detector was wrong — see D-6).
 2. `script/m14/differential.ts` — `LANG_REPOS.erlang` still names `rebar3`; the differential's
    default draw does not reflect the admitted population.
 3. `script/m14/differential.ts` — `deriveErlangContainsTruth` is imported and never called while

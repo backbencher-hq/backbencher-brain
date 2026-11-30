@@ -102,11 +102,29 @@ async function walk(): Promise<Found> {
       found.files++
       const tree = await parser!.parse(content, abs)
       const root: any = tree!.rootNode
-      let hasModule = false
-      for (const c of root.namedChildren) if (c.type === "module_attribute") { hasModule = true; break }
+      // D-6: THE MISCLASSIFIER, and it was this instrument's own.
+      //
+      // The first version scanned only `root.namedChildren`, so a file whose module attribute is
+      // hoisted OUT of the direct children read as module-less. That happens whenever the parse
+      // carries an error: `otp/lib/stdlib/src/man_docs.erl` has a perfectly ordinary
+      // `-module(man_docs).` on line 22, but its root has `hasError: true`, the attribute is
+      // hoisted inside an ERROR container, and this check declared the file MODULE-LESS. It then
+      // ran the operative property on it and reported its three exports as "owned by something
+      // other than the real path" -- which was TRUE and MEANINGLESS, because the owner was the
+      // module `man_docs` this file does declare.
+      //
+      // So the instrument counted 3 export rows against a file that should never have entered the
+      // population, and reported them as the repaired clause being a no-op. The analyzer was right
+      // the whole time; the measurement was wrong.
+      //
+      // THE FIX uses the analyzer's OWN answer rather than a second, disagreeing detector: it
+      // publishes a `module` symbol exactly when it resolved a -module, wherever the grammar put
+      // it. One detector, one answer.
+      const probe: any = analyzer.analyze(root, content, abs)
+      const hasModule = (probe.symbols ?? []).some((s: any) => String(s.kind) === "module")
       if (!hasModule) {
         found.noModule++
-        const res: any = analyzer.analyze(root, content, abs)
+        const res: any = probe
         const ex = (res.relationships ?? []).filter((r: any) => r.type === "exports")
         if (ex.length) {
           found.noModuleWithExport++
