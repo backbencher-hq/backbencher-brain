@@ -1,0 +1,48 @@
+{
+  "schemaVersion": 1,
+  "id": "t3-filemap-5f80cde",
+  "track": "T3-filemap",
+  "project": "ts-project4",
+  "prompt": "prompts/t3-filemap-5f80cde.md",
+  "prompt_chars": 821,
+  "origin": {
+    "base_revision": "d3ec10ddddbb7757b1bfe46e52d8ec872c426d2e",
+    "fix_revision": "5f80cdeda53986d44144c1fad4011b7c382fb388",
+    "fix_date": "2026-10-09",
+    "subject": "Fix IPC edge cases",
+    "post_cutoff": true,
+    "model_cutoff": "2025-06-01"
+  },
+  "expected_files": [
+    "lib/ipc/forward.js",
+    "lib/ipc/get-each.js",
+    "lib/ipc/get-one.js",
+    "lib/ipc/graceful.js",
+    "lib/ipc/send.js",
+    "lib/ipc/strict.js",
+    "lib/ipc/validation.js"
+  ],
+  "excluded_test_files": [
+    "test/fixtures/graceful-print-disconnected.js",
+    "test/fixtures/ipc-get-concurrent.js",
+    "test/fixtures/ipc-get-print-ready.js",
+    "test/fixtures/ipc-get-strict-disconnect.js",
+    "test/fixtures/ipc-send-object.js",
+    "test/fixtures/ipc-send-strict-disconnect.js",
+    "test/ipc/get-each.js",
+    "test/ipc/get-one.js",
+    "test/ipc/graceful.js",
+    "test/ipc/send.js",
+    "test/ipc/strict.js",
+    "test/ipc/validation.js",
+    "test/pipe/methods.js"
+  ],
+  "_extraPaths": [],
+  "probe_symbol": "execa",
+  "test": null,
+  "budget": {
+    "max_steps": 180,
+    "max_tokens": 900000,
+    "max_wall_s": 5100
+  }
+}

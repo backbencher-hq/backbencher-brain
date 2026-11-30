@@ -1,0 +1,50 @@
+{
+  "schemaVersion": 1,
+  "id": "t3-filemap-0a13f2b",
+  "track": "T3-filemap",
+  "project": "ts-project4",
+  "prompt": "prompts/t3-filemap-0a13f2b.md",
+  "prompt_chars": 843,
+  "origin": {
+    "base_revision": "4ee0decdf2d9214b92956c3d5bd9694976775830",
+    "fix_revision": "0a13f2b902df27e26d5e4ea565aad1c6acc264c9",
+    "fix_date": "2024-05-02",
+    "subject": "Fix the type of the return value (#1007)",
+    "post_cutoff": false,
+    "model_cutoff": "2025-06-01"
+  },
+  "expected_files": [
+    "types/methods/command.d.ts",
+    "types/methods/main-async.d.ts",
+    "types/methods/main-sync.d.ts",
+    "types/methods/node.d.ts",
+    "types/methods/script.d.ts",
+    "types/pipe.d.ts",
+    "types/subprocess/subprocess.d.ts"
+  ],
+  "excluded_test_files": [
+    "test-d/arguments/options.test-d.ts",
+    "test-d/convert/duplex.test-d.ts",
+    "test-d/convert/iterable.test-d.ts",
+    "test-d/convert/readable.test-d.ts",
+    "test-d/convert/writable.test-d.ts",
+    "test-d/methods/command.test-d.ts",
+    "test-d/methods/main-async.test-d.ts",
+    "test-d/methods/node.test-d.ts",
+    "test-d/methods/script.test-d.ts",
+    "test-d/pipe.test-d.ts",
+    "test-d/return/ignore-option.test-d.ts",
+    "test-d/return/no-buffer-main.test-d.ts",
+    "test-d/subprocess/all.test-d.ts",
+    "test-d/subprocess/stdio.test-d.ts",
+    "test-d/subprocess/subprocess.test-d.ts"
+  ],
+  "_extraPaths": [],
+  "probe_symbol": "execa",
+  "test": null,
+  "budget": {
+    "max_steps": 180,
+    "max_tokens": 900000,
+    "max_wall_s": 5100
+  }
+}

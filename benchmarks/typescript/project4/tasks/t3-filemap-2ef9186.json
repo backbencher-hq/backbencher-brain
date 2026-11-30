@@ -1,0 +1,48 @@
+{
+  "schemaVersion": 1,
+  "id": "t3-filemap-2ef9186",
+  "track": "T3-filemap",
+  "project": "ts-project4",
+  "prompt": "prompts/t3-filemap-2ef9186.md",
+  "prompt_chars": 828,
+  "origin": {
+    "base_revision": "c6ce870df4bc8b49eec7680b1c4b9e6c1fe6461b",
+    "fix_revision": "2ef918650bb915d18aadd2f75d4df84906b2f154",
+    "fix_date": "2024-05-03",
+    "subject": "Rename some types (#1009)",
+    "post_cutoff": false,
+    "model_cutoff": "2025-06-01"
+  },
+  "expected_files": [
+    "index.d.ts",
+    "types/methods/command.d.ts",
+    "types/methods/main-async.d.ts",
+    "types/methods/main-sync.d.ts",
+    "types/methods/node.d.ts",
+    "types/methods/script.d.ts",
+    "types/pipe.d.ts",
+    "types/return/result.d.ts",
+    "types/subprocess/subprocess.d.ts"
+  ],
+  "excluded_test_files": [
+    "test-d/methods/command.test-d.ts",
+    "test-d/methods/main-async.test-d.ts",
+    "test-d/methods/main-sync.test-d.ts",
+    "test-d/methods/node.test-d.ts",
+    "test-d/methods/script-s.test-d.ts",
+    "test-d/methods/script-sync.test-d.ts",
+    "test-d/methods/script.test-d.ts",
+    "test-d/pipe.test-d.ts",
+    "test-d/return/result-main.test-d.ts",
+    "test-d/subprocess/stdio.test-d.ts",
+    "test-d/subprocess/subprocess.test-d.ts"
+  ],
+  "_extraPaths": [],
+  "probe_symbol": "execa",
+  "test": null,
+  "budget": {
+    "max_steps": 220,
+    "max_tokens": 1100000,
+    "max_wall_s": 5400
+  }
+}

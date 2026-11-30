@@ -1,0 +1,39 @@
+{
+  "schemaVersion": 1,
+  "id": "t3-filemap-6925cc3",
+  "track": "T3-filemap",
+  "project": "ts-project4",
+  "prompt": "prompts/t3-filemap-6925cc3.md",
+  "prompt_chars": 856,
+  "origin": {
+    "base_revision": "5f80cdeda53986d44144c1fad4011b7c382fb388",
+    "fix_revision": "6925cc346370ec31f0b9d5c4eff554ab54095a2f",
+    "fix_date": "2026-10-09",
+    "subject": "Fix `stdin` iterables and input transforms edge cases",
+    "post_cutoff": true,
+    "model_cutoff": "2025-06-01"
+  },
+  "expected_files": [
+    "lib/io/input-sync.js",
+    "lib/resolve/wait-stream.js",
+    "lib/stdio/handle-async.js",
+    "lib/stdio/handle-sync.js",
+    "lib/stdio/handle.js"
+  ],
+  "excluded_test_files": [
+    "test/fixtures/nested-input-transform-chunks.js",
+    "test/resolve/wait-abort.js",
+    "test/stdio/direction.js",
+    "test/stdio/iterable.js",
+    "test/stdio/web-transform.js",
+    "test/transform/generator-input.js"
+  ],
+  "_extraPaths": [],
+  "probe_symbol": "execa",
+  "test": null,
+  "budget": {
+    "max_steps": 140,
+    "max_tokens": 700000,
+    "max_wall_s": 3900
+  }
+}

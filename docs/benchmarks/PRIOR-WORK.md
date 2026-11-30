@@ -91,7 +91,7 @@ preregistration. This is cheap and closes the largest hole in our validity story
 
 | paper | what it gives us |
 |---|---|
-| **CoIR** (arXiv:2407.02883, ACL 2025 Main) | the standard code-retrieval benchmark: 10 datasets, 8 tasks, 7 domains. This is the citation `DESIGN.md` §1 originally wanted and I had **removed** because I could not verify it. It is verifiable now — restore it. |
+| **CoIR** (arXiv:2407.02883, ACL 2025 Main) | the standard code-retrieval benchmark: 10 datasets, 8 tasks, 7 domains. This is the citation `DESIGN.md` §1 originally wanted; it was removed while unverifiable and is verifiable now. |
 | **CORE-Bench** (arXiv:2606.11864, EMNLP 2026) | 180 K queries; shows a **sharp drop** from docstring-to-function search to agentic repository retrieval. Exactly the gap bb claims to close, and it argues our T1 replay choices are well-targeted. |
 | **CoQuIR** (arXiv:2506.11066) | quality-aware retrieval: top retrievers **fail to distinguish buggy from correct code**. Directly relevant to a tool that returns "the" symbol. |
 | **CodeXEmbed** (arXiv:2411.12644) | SOTA code embedders (400M–7B), +20 % over Voyage-Code on CoIR. Relevant to our `nomic-embed-text` choice: it is a *general text* embedder, not a code one. |

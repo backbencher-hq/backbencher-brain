@@ -1,0 +1,40 @@
+{
+  "schemaVersion": 1,
+  "id": "t3-filemap-6adb3c3",
+  "track": "T3-filemap",
+  "project": "ts-project4",
+  "prompt": "prompts/t3-filemap-6adb3c3.md",
+  "prompt_chars": 861,
+  "origin": {
+    "base_revision": "4a0a121f7b504940b18292df94a50d9eeacfb246",
+    "fix_revision": "6adb3c32b051dd2181f298087c5f3cc5473b1e3c",
+    "fix_date": "2026-10-06",
+    "subject": "Fix the `encoding` option and line splitting in transforms",
+    "post_cutoff": true,
+    "model_cutoff": "2025-06-01"
+  },
+  "expected_files": [
+    "lib/arguments/encoding-option.js",
+    "lib/io/input-sync.js",
+    "lib/stdio/handle-async.js",
+    "lib/transform/encoding-transform.js",
+    "lib/transform/generator.js",
+    "lib/transform/split.js",
+    "types/arguments/options.d.ts"
+  ],
+  "excluded_test_files": [
+    "test/helpers/lines.js",
+    "test/io/input-option.js",
+    "test/transform/encoding-transform.js",
+    "test/transform/split-binary.js",
+    "test/transform/split-newline.js"
+  ],
+  "_extraPaths": [],
+  "probe_symbol": "execa",
+  "test": null,
+  "budget": {
+    "max_steps": 180,
+    "max_tokens": 900000,
+    "max_wall_s": 5100
+  }
+}

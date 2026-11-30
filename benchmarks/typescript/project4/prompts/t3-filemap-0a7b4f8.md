@@ -1,6 +1,6 @@
 The following change is requested in this repository.
 
-  Type the `std*` generator transform `chunk` argument (#1247)
+  Type the `std*` generator transform `chunk` argument
 
 Before implementing anything, identify every SOURCE file (not tests, not docs) that this
 change requires. Answer with a list of repository-relative file paths and nothing else.
