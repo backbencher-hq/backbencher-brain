@@ -1990,3 +1990,39 @@ item.
 
 bash found **the most defects per commit in the fleet**, and all four came from one method: asking whether a
 name was deciding something a declaration should have decided.
+
+## R51 — fsharp found a claim that was false in TWO ways, and the second one would have cost a future round
+
+`360813b60`. The doc asserted **"0 occurrences" of `base.X`** in the F# corpus. The lane's own census refuted
+it on its first whole-draw run: **88 `base.X` sites in 50 files of a 2,000-file draw.** The lead verified it
+independently — `base.BuildRenderTree(builder)` really is in
+`/home/ishaq2321/bb_tests/repositories/Bolero/src/Bolero/Components.fs`, and `base.GetSlice` in Deedle. Real
+F#, not a counter artefact.
+
+**The claim was false in two ways, and the lane named the more important one itself:**
+
+1. **`base.X` occurs.** The gap's stated reason ("nothing to emit", "F#'s corpus never writes one") was a
+   **false premise presented as a measurement.**
+2. **A `base.M()` call IS emitted** — as `calls` under the bare leaf (`Derived.M -> M`). What is lost is the
+   **`base.` qualifier**, not the edge. **So the doc was wrong about the mechanism as well as the count — and
+   the mechanism error is the one that would have wasted a future round**, because a reader would have gone
+   looking for a missing label instead of a lost qualifier.
+
+**This is the round's fifth distinct defect shape**, and it is the one no gate can ever see:
+
+| shape | example | how it is caught |
+| --- | --- | --- |
+| a name deciding what a declaration should | BD19/20/21/22, FS-P22/23/24, PS-B34, D-4 | probe by execution |
+| a population that moved | bash's `3,479`, erlang's `34,810` | re-run the instrument |
+| history that reads as current | fsharp's `1,068 REFUTED` | name the retirement beside it |
+| an id cited but never written | erlang's ER-D42..D45 | list the ids and diff |
+| **a claim about absence, asserted instead of measured** | **fsharp's "0 occurrences"** | **run the census** |
+
+**The correct handling, which the lane chose:** corrected in **all four sites** (the uses table cell, the
+paragraph above it, the unsupported table, the limitations note), each **keeping the withdrawn number
+visible rather than replacing it** — *"a reader who saw '0 occurrences' needs to see it was wrong, not to find
+it quietly gone."*
+
+**And the arm it is running is doing double duty:** at 15 of 26 repos the HEAD arm shows **+1,193 edges** over
+the pre-fix measurement, **89% of them resolved** — so FS-P22/23/24 are visible as resolution, not just as
+code changes.
