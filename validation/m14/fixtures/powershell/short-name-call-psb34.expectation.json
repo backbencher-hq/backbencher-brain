@@ -1,0 +1,62 @@
+{
+ "schemaVersion": 1,
+ "fixture": "powershell/short-name-call-psb34.ps1",
+ "authoredFrom": "PS-B34, authored from the analyzer's own output AFTER the fix (probe 2026-11-29), not from a guess. `FLOW_KEYWORDS` carried \"f\" and \"r\" because `-f` (format) and `-r` (`-replace`) are operator aliases, and the emit guard dropped any `calls` target whose LOWERCASED LEAF was in that set. So `function F($x){...}` followed by `$y = F(3)` published NO call: an operator alias refused a command name because the test was on a SPELLING, not a POSITION. Found by the final pass's author-side review, one branch over from PS-B33, in a lane green on every gate. The two entries are REMOVED rather than made positional because in operator position the grammar never produces a `command_name` at all - `\"{0}\" -f $x`, `$a -replace 'x','y'` and `Get-Thing -f \"a\"` yield either no command_name or the cmdlet's own - so the positional distinction was already structural and this list never protected it. A corpus census after the change reads 73 files / 4,297 calls / 0 reserved-word targets (`script/m60/powershell-keyword-census.ts`).",
+ "expectSymbols": [
+  {
+   "name": "short-name-call-psb34.ps1",
+   "kind": "module"
+  },
+  {
+   "name": "F",
+   "kind": "function"
+  },
+  {
+   "name": "R",
+   "kind": "function"
+  },
+  {
+   "name": "formatted",
+   "kind": "variable"
+  },
+  {
+   "name": "replaced",
+   "kind": "variable"
+  }
+ ],
+ "expectRelationships": [
+  {
+   "type": "calls",
+   "target": "F",
+   "note": "THE DEFECT: a short-named declared function, called. Published nothing before the fix."
+  },
+  {
+   "type": "calls",
+   "target": "R",
+   "note": "A second short name in command position - `R` must not be read as `-replace`."
+  },
+  {
+   "type": "calls",
+   "target": "Get-Thing",
+   "note": "CONTROL: `-f` as a FLAG on a cmdlet - the cmdlet is the call and `f` is not."
+  }
+ ],
+ "forbidRelationships": [
+  {
+   "type": "calls",
+   "target": "f",
+   "note": "CONTROL: `-f` as a BINARY OPERATOR (`\"{0}\" -f 1`) must publish no call to `f`."
+  },
+  {
+   "type": "calls",
+   "target": "r",
+   "note": "CONTROL: `-replace` as a BINARY OPERATOR must publish no call to `r`."
+  },
+  {
+   "type": "calls",
+   "target": "replace",
+   "note": "The `-replace` alias itself must never be a callee."
+  }
+ ],
+ "_targetSpelling": "bare cmdlet/function names (powershell publishes no file-scoped qualified target)"
+}

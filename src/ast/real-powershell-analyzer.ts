@@ -249,10 +249,28 @@ const FLOW_KEYWORDS = new Set([
   "trap", "try", "catch", "in", "notin", "as", "is", "and", "or", "xor", "not",
   "band", "bor", "bxor", "bnot", "shl", "shr",
   "eq", "ne", "gt", "ge", "lt", "le", "like", "notlike", "match", "notmatch",
-  "contains", "notcontains", "replace", "split", "join", "f", "r",
+  "contains", "notcontains", "replace", "split", "join",
   // A class member's accessor keyword: `set { … }` is not a cmdlet.
   "get", "set",
 ])
+// PS-B34 — WHY `f` AND `r` ARE NOT IN THE SET, although they are operators.
+//
+// `-f` (format) and `-r` (`-replace`) are PowerShell OPERATOR aliases, and they were listed
+// here so a bare `f`/`r` command would not publish a call. That refused a NAME by testing a
+// SPELLING, and the cost was a real edge: `function F { }` followed by `F(3)` is a declared
+// function that is CALLED, and it published nothing — the operator alias refused the command
+// name because the test was on the lowercased leaf and not on the position.
+//
+// MEASURED, which is why the entries are simply gone rather than made positional: in operator
+// position the grammar NEVER produces a `command_name` at all. `"{0}" -f $x`, `$a -replace
+// 'x','y'` and `Get-X -f "a"` all yield either no command_name or the cmdlet's own — so the
+// positional distinction the operator alias was trying to enforce is already STRUCTURAL and
+// this list was never what protected it. Removing the two entries therefore cannot re-admit an
+// operator as a call, and a probe over the corpus finds **0** reserved-word targets after the
+// change (`script/m60/powershell-keyword-census.ts`: 73 files, 4,297 calls, 0 reserved).
+//
+// A SHORT NAME IS NOT A KEYWORD. `F`, `R`, `f` and `r` are ordinary PowerShell identifiers, and
+// a user function may take one; the keyword list is for words the language RESERVES.
 
 /**
  * PS5 — the named blocks of an advanced function or script. `about_Functions`
