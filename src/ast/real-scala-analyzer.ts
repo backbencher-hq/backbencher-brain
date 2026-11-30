@@ -237,7 +237,17 @@ const SCALA_JVM_PLATFORM_ROOTS: ReadonlySet<string> = new Set(["java", "javax", 
  *
  * **Any `extFAIL` on the rows this reaches REFUTES the emission rule.** `extFAIL` must also stay 0.
  * A claim that turns out refuted is a false statement the gate must catch, not a recall improvement.
- * Measured after the change is made; the numbers are in the lane's review page.
+ *
+ * ## MEASURED AFTER THE CHANGE (cats-effect, 462 files) — the falsifier did NOT fire
+ *
+ *     references   edges 17,772 (INVARIANT)      resolved 7,365 (INVARIANT)
+ *                  extOK 0 -> 3,023               extFAIL 0
+ *                  unresolved 7,979 -> 4,956      (-3,023)
+ *
+ * **Both invariants held** — edges and resolved did not move by one row — and `extFAIL` stayed at 0, so
+ * the claim reaches its rows without refuting any. The 3,023 is the number all 16 spellings together
+ * certify on this population; the 2,865-row census above is the `references`-only count on the same
+ * repo, and the larger figure includes rows of other types naming the same 16 spellings.
  */
 const SCALA_PLATFORM_BARE_TYPES: readonly string[] = [
   "Unit", "Int", "Long", "Throwable", "Boolean", "String", "Any", "Nothing",
