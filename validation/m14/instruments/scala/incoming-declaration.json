@@ -10,7 +10,7 @@
   "population": "parsed=19347/19347 admitted=19347 exts=scala,sc,sbt index=no",
   "metric": "ambiguous counted by DECLARATIONS (distinct-file declarations), not distinct kinds",
   "analyzer": "src/ast/real-scala-analyzer.ts",
-  "analyzerDigest": "sha256:906f541eeaa54805",
+  "analyzerDigest": "sha256:82d08f924046b936",
     "analyzerDigestNote": "sha256(src/ast/real-scala-analyzer.ts)[:16], RECORDED AS THE LAST STEP after the analyzer change it describes. THIS DECLARATION IS A PRE-FIX READING and its per-type counts are historical: SDJ-14 (overrides leaf spelling), SDJ-15 (type-parameter symbols), SDJ-19 (bare platform names cited strict-absent), the `*` kind-projector screen, and the SDJ-20 `decorates` emitter (this round) all landed AFTER these counts. THREE numbers here are therefore SUPERSEDED and must not be quoted as current: `decorates` reads 0 and the fresh cats-effect run reads **416 edges** (73 ambiguous, 343 unresolved, 0 claimed \u2014 the external-annotation half was deliberately NOT claimed); `overrides` reads 0 resolved and the same run reads **1,012/1,012** (the arm figure 1,415/1,415 is a 729-file read); and the type-parameter symbols do not appear in these counts although the analyzer now publishes them. The fresh arms are validation/m14/measurements/scala-arm-star-cats-effect-2026-11-29.txt and the cats-effect gate runs.",
   "generated": "2026-10-23",
   "measurementForm": "one arm run over the whole admitted population",
