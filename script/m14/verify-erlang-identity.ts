@@ -75,8 +75,8 @@ function checkCallIdentity(result: ReturnType<RealErlangAnalyzer["analyze"]>) {
     { source: "go", target: "pick", arity: 1, context: "local function call", line: 4 },
     { source: "go", target: "pick", arity: 2, context: "local function call", line: 5 },
     { source: "go", target: "ping", arity: 0, context: "local function call", line: 6 },
-    { source: "go", target: "io:format", arity: 1, context: "remote function call", line: 7 },
-    { source: "go", target: "io:format", arity: 2, context: "remote function call", line: 8 },
+    { source: "go", target: "io:format/1", arity: 1, context: "remote function call", line: 7 },
+    { source: "go", target: "io:format/2", arity: 2, context: "remote function call", line: 8 },
   ] as const).map(x => ({ ...x })).sort(byTargetArity))
   // The line contract covers EVERY relationship kind, not just calls:
   // contains carries the member's declaration line; implements the
@@ -97,7 +97,8 @@ function typeDepEdges(result: ReturnType<RealErlangAnalyzer["analyze"]>) {
 
 function checkTypeDepIdentity(result: ReturnType<RealErlangAnalyzer["analyze"]>) {
   // Every dependency is an APPLIED name, cited at the line that applies it:
-  //   - binary(), atom(), term(), ctx(), pid() and dict:dict() are applications
+  //   - binary(), atom(), term(), ctx(), pid() and dict:dict() are applications, and a
+  //     QUALIFIED one spells its arity (Q2): `dict:dict/0`, not `dict:dict`
   //     (a remote one keeps its qualification, ER-D1);
   //   - `monday | tuesday` are atom LITERALS: -type day() has NO dependencies;
   //   - `id`, `kind`, `payload` are map field KEYS and `server` a record field
@@ -106,7 +107,7 @@ function checkTypeDepIdentity(result: ReturnType<RealErlangAnalyzer["analyze"]>)
   assert.deepEqual(typeDepEdges(result), [
     "ctx_rec -> ctx @L5",
     "ctx_rec -> pid @L5",
-    "ext -> dict:dict @L6",
+    "ext -> dict:dict/0 @L6",
     "job -> atom @L4",
     "job -> binary @L4",
     "job -> term @L4",
@@ -153,7 +154,7 @@ async function main() {
         { id: "merge-call-arities", apply: (r: ReturnType<RealErlangAnalyzer["analyze"]>) => { const seen = new Set<string>(); r.relationships = r.relationships.filter(x => { if (x.type !== "calls") return true; const k = `${x.source}|${x.target}`; if (seen.has(k)) return false; seen.add(k); return true }) } },
         { id: "drop-call-arity-metadata", apply: (r: ReturnType<RealErlangAnalyzer["analyze"]>) => { for (const x of r.relationships) { if (x.type === "calls" && x.metadata) delete x.metadata.callArity } } },
         { id: "off-by-one-site-arity", apply: (r: ReturnType<RealErlangAnalyzer["analyze"]>) => { const e = r.relationships.find(x => x.type === "calls" && x.target === "pick" && x.metadata?.callArity === 1); if (e) e.metadata.callArity = 2 } },
-        { id: "remote-arity-flip", apply: (r: ReturnType<RealErlangAnalyzer["analyze"]>) => { const e = r.relationships.find(x => x.type === "calls" && x.target === "io:format" && x.metadata?.callArity === 2); if (e) e.metadata.callArity = 3 } },
+        { id: "remote-arity-flip", apply: (r: ReturnType<RealErlangAnalyzer["analyze"]>) => { const e = r.relationships.find(x => x.type === "calls" && x.target === "io:format/2" && x.metadata?.callArity === 2); if (e) e.metadata.callArity = 3 } },
         { id: "lines-dropped", apply: (r: ReturnType<RealErlangAnalyzer["analyze"]>) => { for (const x of r.relationships as any[]) delete x.line_number } },
         { id: "line-zero-based", apply: (r: ReturnType<RealErlangAnalyzer["analyze"]>) => { for (const x of r.relationships as any[]) if (typeof x.line_number === "number") x.line_number -= 1 } },
         { id: "line-shifted-to-construct", apply: (r: ReturnType<RealErlangAnalyzer["analyze"]>) => { for (const x of r.relationships as any[]) if (typeof x.line_number === "number") x.line_number = 3 } },
@@ -181,7 +182,7 @@ async function main() {
         { id: "map-keys-as-refs", apply: (r: ReturnType<RealErlangAnalyzer["analyze"]>) => { r.relationships.push({ source: "job", target: "id", type: "references", confidence: 1, metadata: { context: "type reference" }, line_number: 4 } as any) } },
         { id: "record-key-as-ref", apply: (r: ReturnType<RealErlangAnalyzer["analyze"]>) => { r.relationships.push({ source: "ctx_rec", target: "server", type: "references", confidence: 1, metadata: { context: "type reference" }, line_number: 5 } as any) } },
         { id: "record-type-instantiates", apply: (r: ReturnType<RealErlangAnalyzer["analyze"]>) => { r.relationships.push({ source: "ctx_rec", target: "ctx", type: "instantiates", confidence: 1, metadata: {} } as any) } },
-        { id: "remote-type-unqualified", apply: (r: ReturnType<RealErlangAnalyzer["analyze"]>) => { const e = (r.relationships as any[]).find(x => x.target === "dict:dict"); if (e) e.target = "dict" } },
+        { id: "remote-type-unqualified", apply: (r: ReturnType<RealErlangAnalyzer["analyze"]>) => { const e = (r.relationships as any[]).find(x => x.target === "dict:dict/0"); if (e) e.target = "dict" } },
         { id: "type-ref-site-lost", apply: (r: ReturnType<RealErlangAnalyzer["analyze"]>) => { for (const x of r.relationships as any[]) if ((x.metadata ?? {}).context === "type reference") delete x.line_number } },
       ]
       for (const mutation of typeMutations) {
