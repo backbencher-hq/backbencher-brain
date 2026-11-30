@@ -971,4 +971,143 @@ export const FSHARP_MUTANTS: Mutant[] = [
       return { ...r, relationships }
     },
   },
+  /**
+   * FS-P22 (2026-11-29, THE FINAL REVIEW) — REVERT THE DECLARATION-AWARE OBJECT-LEAF FILTER.
+   *
+   * The defect, found by reading the analyzer as a reviewer and confirmed by execution: the noise
+   * filter in front of `calls` dropped an application on its LEAF NAME ALONE when the name was one
+   * of .NET `Object`'s five members. On the fixture that pins it, `Helper.Equals 1 2` and
+   * `Helper.NotFiltered 1 2` are the SAME SHAPE — one declaration whose name collides with the
+   * platform list and one whose name does not — and before the fix the first produced no edge
+   * while the second did.
+   *
+   * THE HARNESS's CONTRACT IS THAT A MUTANT TRANSFORMS THE RESULT (mutate-analyzer.ts:3058), so
+   * this is not a source rewrite but the DEFECT RE-APPLIED to the output: every `calls` edge whose
+   * target LEAF is one of the five names is removed, which is exactly what the pre-fix filter did
+   * to the analyzer's own emission. That direction matters — the mutant must DELETE the rows the
+   * fix created, because a mutant that only renamed something would leave the fixture's expect
+   * rows satisfied.
+   *
+   * IT GUARDS TWO THINGS AT ONCE, which is why the nearest fixture carries both halves: (1) the
+   * declaration-aware branch (a file that publishes the name gets its call), and (2) the Console
+   * filter, which is deliberately NOT touched here — `Console.WriteLine` has no platform-object
+   * leaf, so this mutant never removes it, and the fixture's forbid row keeps proving that the
+   * fix was a NARROWING rather than a deletion.
+   */
+  {
+    id: "fsharp/object-leaf-filter-ignores-file-declarations",
+    language: "fsharp",
+    defectClass: "wrong-payload",
+    description:
+      "FS-P22 REVERTED: `isFSharpBuiltin` filtered on the LEAF NAME alone, so a call to a declaration THIS FILE publishes was dropped whenever the declaration was called `Equals`/`ToString`/`GetHashCode`/`GetType`/`ReferenceEquals`. Read as a claim about the platform it is true (every type inherits those five); read as a claim about SPELLING it is false, and F# writes `override this.Equals`, `[<CustomEquality>]` and `let Equals a b` routinely. Caught by fsharp/object-leaf-shadow, whose expect rows for `Helper.Equals` and `Helper.NotFiltered` are the two halves: the mutant removes only the colliding-name edge, so the control row still passes and only the DEFECT row goes red — which is what makes this fixture a test of the rule rather than of the filter's existence. The forbid row for `Console.WriteLine` is untouched by this mutant by construction, pinning that the fix narrowed the filter rather than deleting it.",
+    transform: (r: any) => {
+      const OBJECT_LEAF = new Set(["ToString", "GetHashCode", "Equals", "GetType", "ReferenceEquals"])
+      let touched = 0
+      const relationships = (r.relationships ?? []).filter((x: any) => {
+        if (String(x?.type) !== "calls") return true
+        const target = String(x?.target ?? "")
+        const leaf = target.split(".").pop() || target
+        if (!OBJECT_LEAF.has(leaf)) return true
+        touched++
+        return false
+      })
+      if (touched === 0) return r
+      return { ...r, relationships }
+    },
+  },
+  /**
+   * FS-P23 (2026-11-29, THE FINAL REVIEW) — REVERT THE DECLARATION-AWARE PLATFORM-NOISE FILTER ON
+   * ITS OTHER TWO BRANCHES.
+   *
+   * FS-P22 taught this function to defer to a file's own declarations; FS-P23 found the SAME
+   * decision being made by SPELLING alone in the `printfn`/`Console.*` branches, which FS-P22's
+   * fix had left untouched because they sit in the same function and looked correct once the
+   * object branch was repaired. On the fixture that pins it: a file declaring `module Console`
+   * lost the edges for `Console.Log` and `Console.Error.ErrorWrite` while publishing both, and a
+   * file declaring `let printfn` lost the edge for its own `printfn`.
+   *
+   * THE HARNESS's CONTRACT IS THAT A MUTANT TRANSFORMS THE RESULT (mutate-analyzer.ts:3058), so
+   * this re-applies the OLD PLATFORM VERDICT to the output: every `calls` edge into `printfn`/
+   * `printf`/`Console.*` whose target is NOT fully qualified is removed, which is exactly what the
+   * pre-fix spelling test did to the analyzer's own emission.
+   *
+   * IT MUST NOT TOUCH THE FULLY-QUALIFIED PATH, and that is deliberate: `System.Console.WriteLine`
+   * is a genuine platform call the fix must STILL drop, and the fixture's forbid row proves the
+   * pre-fix analyzer dropped it too. A mutant that also removed the qualified call would be
+   * testing the wrong half — it would fire on a row the defect never affected.
+   */
+  {
+    id: "fsharp/console-filter-ignores-file-declarations",
+    language: "fsharp",
+    defectClass: "wrong-payload",
+    description:
+      "FS-P23 REVERTED: `isFSharpBuiltin` decided `printfn`/`printf`/`Console.*` by SPELLING, so a file that declared its OWN `Console` module or shadowed `printfn` lost those calls while the declarations were published. `Console` is not a reserved namespace and `printfn` is a library function, not a keyword, so both can be shadowed — and the file that shadows them has said the opposite of the platform claim. Caught by fsharp/console-shadow, whose four expect rows are the same shape as FS-P22's: the two shadowed-Console spellings, the shadowed `printfn`, and the untouched `printx` control. The fully-qualified `System.Console.WriteLine` row is NOT touched by this mutant by construction, which is what pins that the defect was a spelling test rather than the filter's existence.",
+    transform: (r: any) => {
+      const PLATFORM = new Set([
+        "printfn", "printf", "eprintfn", "eprintf", "fprintfn", "fprintf",
+        "Console.WriteLine", "Console.Write", "Console.Error.WriteLine", "Console.Error.Write",
+      ])
+      let touched = 0
+      const relationships = (r.relationships ?? []).filter((x: any) => {
+        if (String(x?.type) !== "calls") return true
+        const target = String(x?.target ?? "")
+        if (target.startsWith("System.")) return true
+        const leaf = target.split(".").pop() || target
+        const isPlatform =
+          PLATFORM.has(target) ||
+          target.startsWith("Console.") ||
+          ["printfn", "printf", "eprintfn", "eprintf"].includes(leaf)
+        if (!isPlatform) return true
+        touched++
+        return false
+      })
+      if (touched === 0) return r
+      return { ...r, relationships }
+    },
+  },
+  /**
+   * FS-P24 (2026-11-29, THE FINAL REVIEW) — REVERT THE DECLARATION-AWARE PREDEFINED-TYPE TEST.
+   *
+   * The third and last name-keyed predicate in this analyzer, and the same shape as FS-P22 and
+   * FS-P23: `PREDEFINED` is a set of PROGRAM NAMES the language also lets a file declare, so read
+   * as a claim about SPELLING it drops a dependency that exists. On the fixture that pins it, a
+   * file declaring `type seq<'T>` and `type option<'T>` lost the `references` rows for ordinary
+   * annotations naming them, while the control `type Widget<'T>` emitted throughout.
+   *
+   * THE HARNESS's CONTRACT IS THAT A MUTANT TRANSFORMS THE RESULT (mutate-analyzer.ts:3058), so
+   * this re-applies the OLD blanket verdict to the output: every `references` row whose target
+   * leaf is a predefined name is removed, which is exactly what the pre-fix test did to the
+   * analyzer's own emission.
+   *
+   * IT MUST NOT TOUCH THE CONTROL ROWS, and that is what makes it a test of the RULE rather than
+   * of the label: `Wrapper` and `Widget` are not predefined names, so they survive here and only
+   * the shadowed-name rows go red. A mutant that removed every `references` row would fire on
+   * rows the defect never affected and could not distinguish this fix from a broken pass.
+   */
+  {
+    id: "fsharp/predefined-type-test-ignores-file-declarations",
+    language: "fsharp",
+    defectClass: "wrong-payload",
+    description:
+      "FS-P24 REVERTED: the declared-type pass dropped an annotation on its LEAF NAME whenever the leaf was one of the language's predefined type names, even where THIS FILE declared that name. `seq`, `list` and `option` are all legal declaration names and a parser or AST library declares them routinely, so the file had said the opposite of the builtin claim and its dependency was silently unpublished. Caught by fsharp/predefined-type-shadow whose expect rows name the shadowed types and whose forbid rows keep the genuine builtins silent — the pair is what distinguishes a narrowing (`PREDEFINED.has(leaf) && !publishedNames.has(leaf)`) from deleting the test.",
+    transform: (r: any) => {
+      const PREDEFINED = new Set([
+        "int", "uint", "int8", "uint8", "int16", "uint16", "int32", "uint32", "int64", "uint64",
+        "nativeint", "unativeint", "float", "double", "float32", "single", "decimal", "bool",
+        "char", "string", "obj", "unit", "void", "exn", "list", "array", "seq", "option", "ref",
+        "byte", "sbyte", "intptr", "uintptr", "bigint",
+      ])
+      let touched = 0
+      const relationships = (r.relationships ?? []).filter((x: any) => {
+        if (String(x?.type) !== "references") return true
+        const target = String(x?.target ?? "")
+        const leaf = target.split(".").pop() || target
+        if (!PREDEFINED.has(leaf)) return true
+        touched++
+        return false
+      })
+      if (touched === 0) return r
+      return { ...r, relationships }
+    },
+  },
 ]

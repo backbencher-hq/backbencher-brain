@@ -1,0 +1,110 @@
+{
+  "fixtureId": "fsharp/console-shadow",
+  "language": "fsharp",
+  "authoredBeforeAnalyzerRun": false,
+  "rationale": "FS-P23 (2026-11-29, the final review) \u2014 the SAME rule as FS-P22, applied to the two branches FS-P22 left alone. `isFSharpBuiltin` decided `printfn`/`Console.*` by SPELLING, so `.tmp-probe/final/probe-console.mts` measured, by execution and with a control that emitted throughout: `module Console = let Log s = s` + `Console.Log \"hi\"` produced NO edge while both the module and `Log` were published; the nested spelling `Console.Error.ErrorWrite \"x\"` likewise; and `let printfn (s: string) = s` + `printfn \"hi\"` likewise. THE MECHANISM IS FS-P22's: `startsWith(\"Console.\")` is a claim about a NAMESPACE and F# has no reserved namespaces, so a module named `Console` shadows the BCL one within the file; `printfn` is a LIBRARY FUNCTION rather than a keyword, so `let printfn = \u2026` is legal and shadows it. In both cases the FILE has said the opposite of the platform claim. WHY IT SURVIVED FS-P22'S OWN FIX: the two branches live in the SAME function as the one that was repaired, so a reader who verified `isFSharpBuiltin` after FS-P22 saw a correct branch and concluded the function was correct \u2014 which is why this fixture tests the shadowed modules in modules SEPARATE from the platform use. TWO FIXES WERE NEEDED AND BOTH WERE FOUND BY THE FIXTURE RATHER THAN BY READING: (a) the first version checked declarations FIRST, and a file declaring `module Console` promptly sheltered its own fully-qualified `System.Console.WriteLine` \u2014 the same over-widening this lane criticises elsewhere, so `System.` paths are now never sheltered; (b) the genuine-`printfn` assertion CANNOT live in this file at all, because a module-level `let` in F# is in scope for the WHOLE FILE, so the moment `let printfn` exists every bare `printfn` denotes it \u2014 that half is asserted in `object-leaf-shadow.fs`, which declares no `printfn`, and the reason is recorded here instead of being quietly dropped.",
+  "expectSymbols": [
+    {
+      "name": "ConsoleShadow",
+      "kind": "module"
+    },
+    {
+      "name": "PlatformUse",
+      "kind": "module"
+    },
+    {
+      "name": "writeGenuineConsole",
+      "kind": "function"
+    },
+    {
+      "name": "Console",
+      "kind": "module"
+    },
+    {
+      "name": "Log",
+      "kind": "function"
+    },
+    {
+      "name": "Error",
+      "kind": "module"
+    },
+    {
+      "name": "ErrorWrite",
+      "kind": "function"
+    },
+    {
+      "name": "ShadowedConsoleUse",
+      "kind": "module"
+    },
+    {
+      "name": "useOwnConsole",
+      "kind": "function"
+    },
+    {
+      "name": "useOwnConsoleError",
+      "kind": "function"
+    },
+    {
+      "name": "printfn",
+      "kind": "function"
+    },
+    {
+      "name": "ShadowedPrintfUse",
+      "kind": "module"
+    },
+    {
+      "name": "useOwnPrintf",
+      "kind": "function"
+    },
+    {
+      "name": "ControlUse",
+      "kind": "module"
+    },
+    {
+      "name": "printx",
+      "kind": "function"
+    },
+    {
+      "name": "useControl",
+      "kind": "function"
+    }
+  ],
+  "expectRelationships": [
+    {
+      "type": "calls",
+      "from": "ShadowedConsoleUse.useOwnConsole",
+      "target": "Console.Log",
+      "note": "line 47, `Console.Log \"own console module\"` \u2014 the file declares its OWN module `Console`, so this names a declaration the project has. Before FS-P23 the `startsWith(\"Console.\")` branch discarded it while the file published both the module and `Log`."
+    },
+    {
+      "type": "calls",
+      "from": "ShadowedConsoleUse.useOwnConsoleError",
+      "target": "Error.ErrorWrite",
+      "note": "line 51, `Console.Error.ErrorWrite \u2026` \u2014 the NESTED-module spelling, which is the shape the prefix branch discarded wholesale. Its target is spelled `Error.ErrorWrite` rather than `Console.Error.ErrorWrite` because that is the identity this analyzer publishes for a nested module member; the row is pinned to the observed spelling rather than to a preferred one."
+    },
+    {
+      "type": "calls",
+      "from": "ShadowedPrintfUse.useOwnPrintf",
+      "target": "ConsoleShadow.printfn",
+      "note": "line 60, `printfn \"own printfn\"` \u2014 the file published `printfn`, so the platform set must defer to it. Before FS-P23 this produced NOTHING."
+    },
+    {
+      "type": "calls",
+      "from": "ControlUse.useControl",
+      "target": "ControlUse.printx",
+      "note": "line 68, `printx \"never a platform name\"` \u2014 THE CONTROL. It emitted throughout, before and after every change here, which is what makes the rows above evidence rather than coincidences: if this stops emitting, the LABEL is broken instead of the filter."
+    }
+  ],
+  "forbidRelationships": [
+    {
+      "type": "calls",
+      "target": "Console.WriteLine",
+      "note": "line 14, `System.Console.WriteLine(...)` \u2014 FULLY QUALIFIED and therefore NEVER SHELTERED. `System.` names the BCL explicitly; no module this file declares can change what it denotes. This row is why the fix does not over-reach, and it caught exactly that over-reach in the first version of the rule, which sheltered this call because the file declares `Console`."
+    },
+    {
+      "type": "calls",
+      "target": "WriteLine",
+      "note": "the same call under its leaf spelling, forbidden under both spellings the analyzer has published at different points in its history."
+    }
+  ]
+}

@@ -1,0 +1,63 @@
+{
+  "fixtureId": "fsharp/object-leaf-shadow",
+  "language": "fsharp",
+  "authoredBeforeAnalyzerRun": false,
+  "rationale": "FS-P22 (2026-11-29, the final review). FOUND BY READING THE ANALYZER AS A REVIEWER, then confirmed by execution, then pinned here. This fixture is authored AFTER the analyzer run and says so, because the defect was invisible to the whole suite for the lane's entire history: the noise filter in front of `calls` dropped an application on its LEAF NAME ALONE whenever the name was one of .NET `Object`'s five members (`ToString`, `GetHashCode`, `Equals`, `GetType`, `ReferenceEquals`). That is a claim about the PLATFORM applied as a claim about SPELLING, and F# does not make it: `Equals` is an ordinary identifier, `[<CustomEquality>]` with `override this.Equals` is the idiomatic way to define structural equality, and a module-level `let Equals a b` is a normal helper. Why it survived every gate: (a) the emitted population was 0 for every one of these declarations, so no expectation could disagree with the analyzer; (b) the item is a NOISE filter, and a filter that removes too much looks like a filter working; (c) THE SHAPE THAT HID IT — an argument-taking `let` is a `function_declaration_left`, not a bare `identifier`, so the first collector written for the fix found nothing and the defect appeared fixed while every argument-taking declaration stayed dropped. What the fixture pins, in three halves so they are checked against each other: (1) `Console.WriteLine` really IS a platform call and must STILL be dropped — without this row the fix would be indistinguishable from deleting the filter, which is a different and worse change, and the forbid row is what makes that distinction testable; (2) `Helper.Equals 1 2` and `Helper.NotFiltered 1 2` must BOTH emit, because the pair proves the rule is about the DECLARATION and not about having stopped filtering (a control that passes with the filter deleted is not a control); (3) the member forms `h.ToString()` / `h.Equals(null)` emitted even BEFORE the fix while `let Equals a b` did not, which is exactly what made the gap look like platform noise — both are pinned so neither can silently regress. `h.Mine()` is the untouched neighbour: a non-platform member name, which must emit exactly as it always did.",
+  "expectSymbols": [
+    { "name": "ObjectLeafShadow", "kind": "module" },
+    { "name": "Helper", "kind": "module" },
+    { "name": "Equals", "kind": "function" },
+    { "name": "NotFiltered", "kind": "function" },
+    { "name": "exerciseCurried", "kind": "function" },
+    { "name": "Holder", "kind": "class" },
+    { "name": "ToString", "kind": "method" },
+    { "name": "Equals", "kind": "method" },
+    { "name": "Mine", "kind": "method" },
+    { "name": "useMembers", "kind": "function" },
+    { "name": "usePlatform", "kind": "function" }
+  ],
+  "expectRelationships": [
+    {
+      "type": "calls",
+      "from": "Helper.exerciseCurried",
+      "target": "Helper.Equals",
+      "note": "line 29, `Equals 1 2` — the shape that hid the defect: an ARGUMENT-TAKING `let`, which is a `function_declaration_left` and not a bare `identifier`. Before FS-P22 this emitted NOTHING while the declaration was published, so the file both declared and called `Equals` and the label said neither."
+    },
+    {
+      "type": "calls",
+      "from": "Helper.exerciseCurried",
+      "target": "Helper.NotFiltered",
+      "note": "line 30, `NotFiltered 1 2` — THE CONTROL, and it is deliberately in the same function as the row above. A non-platform name behaves identically, so an implementation that simply stopped filtering would pass the `Equals` row and this one while breaking the Console forbid row below. All three rows together are the test."
+    },
+    {
+      "type": "calls",
+      "from": "ObjectLeafShadow.useMembers",
+      "target": "ToString",
+      "note": "line 43, `h.ToString()` — a member THIS FILE declares (`override this.ToString()`). Emitted before the fix too, which is the asymmetry that made the `let` case look like platform noise."
+    },
+    {
+      "type": "calls",
+      "from": "ObjectLeafShadow.useMembers",
+      "target": "Equals",
+      "note": "line 44, `h.Equals(null)` — the same for the member form of the other filtered name."
+    },
+    {
+      "type": "calls",
+      "from": "ObjectLeafShadow.useMembers",
+      "target": "Mine",
+      "note": "line 45, `h.Mine()` — the untouched neighbour. A member whose name is NOT one of the five, which emitted throughout and must keep emitting: if a future change breaks ordinary member calls, this row catches it without the FS-P22 rows having to."
+    }
+  ],
+  "forbidRelationships": [
+    {
+      "type": "calls",
+      "target": "WriteLine",
+      "note": "line 51, `Console.WriteLine(...)` — THE HALF THAT MAKES THE FIX A FIX RATHER THAN A DELETION. `Console.WriteLine` is a genuine platform call with no information this lane can resolve, and it is filtered by SPELLING (`call === \"Console.WriteLine\"` / `call.startsWith(\"Console.\")`), not by leaf name. If the OBJECT_LEAF_METHODS fix is ever widened into removing `isFSharpBuiltin` wholesale, this row fails and the change is caught. Note it forbids by TARGET ONLY and not by `from`, because the row must fail whether the call is attributed to `usePlatform` or to anything else."
+    },
+    {
+      "type": "calls",
+      "target": "Console.WriteLine",
+      "note": "the same call under its full spelling — the analyzer has published a target in both spellings at different points in its history, so both are forbidden rather than the one that happens to be produced today."
+    }
+  ]
+}
