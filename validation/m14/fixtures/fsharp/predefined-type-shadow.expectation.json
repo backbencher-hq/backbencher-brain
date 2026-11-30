@@ -1,0 +1,124 @@
+{
+  "fixtureId": "fsharp/predefined-type-shadow",
+  "language": "fsharp",
+  "authoredBeforeAnalyzerRun": false,
+  "rationale": "FS-P24 (2026-11-29, the final review) \u2014 the THIRD and last instance of the round's defect class in this analyzer: a name-keyed predicate deciding an edge where a DECLARATION should. `PREDEFINED` is a set of PROGRAM NAMES (`int`, `string`, `seq`, `list`, `option`, \u2026) used by the declared-type pass to say 'this annotation names a language builtin, not a dependency'. Read as a claim about the LANGUAGE that is true; read as a claim about SPELLING it is false, because F# is free to declare any of those names, and a parser, an AST library or a domain type called `seq` or `option` is what someone writing a language tool does first. MEASURED BEFORE THE FIX (.tmp-probe/final/probe-three-preds.mts): `type seq<'T> = { Items: 'T list }` + `(x: seq<int>)` produced NO `references` edge, likewise `list` and `option`, while the control `type Widget<'T>` + `(x: Widget<int>)` produced `references: f -> Widget`. The set is still the rule for names the file does NOT declare \u2014 `int`/`string`/`unit` resolve to the language's own types and carry no dependency \u2014 so the fix is `PREDEFINED.has(leaf) && !publishedNames.has(leaf)`, and `publishedNames` was ALREADY threaded into this method for a different reason, which is why the fix is one condition rather than a new pass. THE THREE HALVES IN ONE FILE: (1) `GenuineBuiltins` uses int/string/array/unit and must stay silent; (2) the shadowed `seq`/`option` are declared HERE and must emit; (3) `Widget` is the control that emitted throughout. Half 3 is what makes half 2 evidence rather than a coincidence: if the control stops emitting, the declared-type pass is broken and not the set. Halves 1 and 2 deliberately live in the SAME FILE because a per-test probe would have missed the file-wide-all-or-nothing reading \u2014 the fix must be per-NAME, and a file that asserts both is the only thing that can show it.",
+  "expectSymbols": [
+    {
+      "name": "PredefinedTypeShadow",
+      "kind": "module"
+    },
+    {
+      "name": "GenuineBuiltins",
+      "kind": "module"
+    },
+    {
+      "name": "intValue",
+      "kind": "function"
+    },
+    {
+      "name": "stringValue",
+      "kind": "function"
+    },
+    {
+      "name": "arrayValue",
+      "kind": "function"
+    },
+    {
+      "name": "unitValue",
+      "kind": "function"
+    },
+    {
+      "name": "seq",
+      "kind": "class"
+    },
+    {
+      "name": "Items",
+      "kind": "property"
+    },
+    {
+      "name": "option",
+      "kind": "class"
+    },
+    {
+      "name": "Has",
+      "kind": "property"
+    },
+    {
+      "name": "Wrapper",
+      "kind": "class"
+    },
+    {
+      "name": "Flag",
+      "kind": "property"
+    },
+    {
+      "name": "ShadowedUse",
+      "kind": "module"
+    },
+    {
+      "name": "readItems",
+      "kind": "function"
+    },
+    {
+      "name": "readFlag",
+      "kind": "function"
+    },
+    {
+      "name": "Widget",
+      "kind": "class"
+    },
+    {
+      "name": "ControlUse",
+      "kind": "module"
+    },
+    {
+      "name": "readHead",
+      "kind": "function"
+    }
+  ],
+  "expectRelationships": [
+    {
+      "type": "references",
+      "from": "PredefinedTypeShadow.Wrapper",
+      "target": "PredefinedTypeShadow.seq",
+      "note": "line 41, `{ Items: seq<int>; Flag: option<string> }` \u2014 `seq` is declared by THIS FILE (line 34), so the annotation names a project type and must carry a dependency. Before FS-P24 this produced NOTHING. It is a SECOND declaration naming the shadowed type rather than the shadowed type naming itself, so the row proves the pass reaches an ordinary annotation and not only a self-reference."
+    },
+    {
+      "type": "references",
+      "from": "PredefinedTypeShadow.Wrapper",
+      "target": "PredefinedTypeShadow.option",
+      "note": "line 41, the same record's other field \u2014 the `option` shadow, which is the second name the probe showed being dropped."
+    },
+    {
+      "type": "references",
+      "from": "ShadowedUse.readFlag",
+      "target": "PredefinedTypeShadow.seq",
+      "note": "line 45, `(s: seq<int>)` in a function parameter \u2014 the shadowed name as an ANNOTATION-ONLY use, from outside the declaring type. Without this row the fix could pass by only handling declarations that mention themselves."
+    },
+    {
+      "type": "references",
+      "from": "ShadowedUse.readItems",
+      "target": "PredefinedTypeShadow.Wrapper",
+      "note": "line 44, `(w: Wrapper)` \u2014 a declared type that was NEVER on the predefined list, from the same function family. It emits before and after, which pairs with the control below."
+    },
+    {
+      "type": "references",
+      "from": "ControlUse.readHead",
+      "target": "PredefinedTypeShadow.Widget",
+      "note": "line 54, `(w: Widget<int>)` \u2014 THE CONTROL. Never on the predefined list, emitted throughout. If this row ever fails, the declared-type pass is broken rather than the set, and the FS-P24 rows above would be right for the wrong reason."
+    }
+  ],
+  "forbidRelationships": [
+    {
+      "type": "references",
+      "from": "GenuineBuiltins.intValue",
+      "note": "line 22 \u2014 `(x: int)`. HALF 1, and the half that keeps the fix a NARROWING: `int` is genuinely the language's own type, the file declares nothing of that name, and an edge here would be a fabrication naming a dependency the project does not have. If the fix is ever widened into deleting the PREDEFINED test, this row fails."
+    },
+    {
+      "type": "references",
+      "from": "GenuineBuiltins.unitValue",
+      "note": "line 25 \u2014 `()` / `unit`. The same assertion for the second builtin family; the two rows are separate because `unit` is the spelling most likely to be reached by a wrapper-descent bug rather than by the predefined test."
+    }
+  ]
+}

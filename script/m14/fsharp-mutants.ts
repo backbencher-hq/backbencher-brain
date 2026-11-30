@@ -1065,4 +1065,49 @@ export const FSHARP_MUTANTS: Mutant[] = [
       return { ...r, relationships }
     },
   },
+  /**
+   * FS-P24 (2026-11-29, THE FINAL REVIEW) — REVERT THE DECLARATION-AWARE PREDEFINED-TYPE TEST.
+   *
+   * The third and last name-keyed predicate in this analyzer, and the same shape as FS-P22 and
+   * FS-P23: `PREDEFINED` is a set of PROGRAM NAMES the language also lets a file declare, so read
+   * as a claim about SPELLING it drops a dependency that exists. On the fixture that pins it, a
+   * file declaring `type seq<'T>` and `type option<'T>` lost the `references` rows for ordinary
+   * annotations naming them, while the control `type Widget<'T>` emitted throughout.
+   *
+   * THE HARNESS's CONTRACT IS THAT A MUTANT TRANSFORMS THE RESULT (mutate-analyzer.ts:3058), so
+   * this re-applies the OLD blanket verdict to the output: every `references` row whose target
+   * leaf is a predefined name is removed, which is exactly what the pre-fix test did to the
+   * analyzer's own emission.
+   *
+   * IT MUST NOT TOUCH THE CONTROL ROWS, and that is what makes it a test of the RULE rather than
+   * of the label: `Wrapper` and `Widget` are not predefined names, so they survive here and only
+   * the shadowed-name rows go red. A mutant that removed every `references` row would fire on
+   * rows the defect never affected and could not distinguish this fix from a broken pass.
+   */
+  {
+    id: "fsharp/predefined-type-test-ignores-file-declarations",
+    language: "fsharp",
+    defectClass: "wrong-payload",
+    description:
+      "FS-P24 REVERTED: the declared-type pass dropped an annotation on its LEAF NAME whenever the leaf was one of the language's predefined type names, even where THIS FILE declared that name. `seq`, `list` and `option` are all legal declaration names and a parser or AST library declares them routinely, so the file had said the opposite of the builtin claim and its dependency was silently unpublished. Caught by fsharp/predefined-type-shadow whose expect rows name the shadowed types and whose forbid rows keep the genuine builtins silent — the pair is what distinguishes a narrowing (`PREDEFINED.has(leaf) && !publishedNames.has(leaf)`) from deleting the test.",
+    transform: (r: any) => {
+      const PREDEFINED = new Set([
+        "int", "uint", "int8", "uint8", "int16", "uint16", "int32", "uint32", "int64", "uint64",
+        "nativeint", "unativeint", "float", "double", "float32", "single", "decimal", "bool",
+        "char", "string", "obj", "unit", "void", "exn", "list", "array", "seq", "option", "ref",
+        "byte", "sbyte", "intptr", "uintptr", "bigint",
+      ])
+      let touched = 0
+      const relationships = (r.relationships ?? []).filter((x: any) => {
+        if (String(x?.type) !== "references") return true
+        const target = String(x?.target ?? "")
+        const leaf = target.split(".").pop() || target
+        if (!PREDEFINED.has(leaf)) return true
+        touched++
+        return false
+      })
+      if (touched === 0) return r
+      return { ...r, relationships }
+    },
+  },
 ]
