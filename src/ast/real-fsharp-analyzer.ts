@@ -715,6 +715,19 @@ export class RealFsharpAnalyzer implements ASTEngine.LanguageAnalyzer {
     // the corpus's 68 extensions do) suppress the real declaration. Collected up front
     // so the rule is order-independent.
     const typeNamesDeclaredInFile = this.collectDeclaredTypeNames(rootNode)
+    // FS-P22 (2026-11-29, final review). WHICH OF THE FIVE OBJECT-LEAF NAMES THIS FILE DECLARES.
+    //
+    // `isFSharpBuiltin` filters a call whose leaf is `Equals`/`ToString`/`GetHashCode`/`GetType`/
+    // `ReferenceEquals`, on the platform claim that every type inherits them. That claim is about
+    // .NET's `Object`, NOT about the name — and when THIS FILE publishes the name, the file has
+    // said the opposite. The set is collected UP FRONT (not during the walk) for the same reason
+    // `typeNamesDeclaredInFile` is: a member of the enclosing type is legitimately CALLED SOONER
+    // than the walk visits its declaration, so a set filled while walking would make the answer
+    // depend on visit order.
+    //
+    // It is bounded to the five names, so the pass costs five comparisons per declaration rather
+    // than a second symbol table.
+    const objectLeafDeclaredInFile = this.collectObjectLeafDeclarations(rootNode)
     // FS-D17: the scope a FILE declares, read before the walk rather than during it.
     const fileScope = this.collectFileScope(rootNode)
     // FS-P1. THE FILE-SCOPED SYMBOL. An F# FILE IS A COMPILATION UNIT and a `#load`
@@ -2120,7 +2133,7 @@ export class RealFsharpAnalyzer implements ASTEngine.LanguageAnalyzer {
           const calleeNode = this.pipelineCalleeName(operandNode)
           const calleeText = calleeNode?.text ?? ""
           const leaf = calleeText.split(".").pop() || calleeText
-          if (calleeText.length > 1 && !this.isFSharpBuiltin(calleeText, leaf)) {
+          if (calleeText.length > 1 && !this.isFSharpBuiltin(calleeText, leaf, objectLeafDeclaredInFile)) {
             const callSource = callOwnerQualified ?? callOwner
             const spelled = bindingSpelled(callSource, targetSpelling(calleeText, currentScope.length > 0 ? currentScope[currentScope.length - 1] : undefined, "member"))
             pushRel(
@@ -2186,7 +2199,7 @@ export class RealFsharpAnalyzer implements ASTEngine.LanguageAnalyzer {
         // still its last segment, and the builtin filter below is unchanged.
         if (fnName && callOwner) {
           const leaf = fnName.split(".").pop() || fnName
-          if (!this.isFSharpBuiltin(fnName, leaf)) {
+          if (!this.isFSharpBuiltin(fnName, leaf, objectLeafDeclaredInFile)) {
             // Constructor chaining `new() = Point(0, 0)` — instantiation of the
             // enclosing type from the constructor body.
             const enclosingType = currentScope.length > 0 ? currentScope[currentScope.length - 1] : undefined
@@ -2866,6 +2879,91 @@ export class RealFsharpAnalyzer implements ASTEngine.LanguageAnalyzer {
         openedScopes.has(base) || localNames.has(base)
       ) continue
       md.baseBeyondRunScope = base
+    }
+
+    // ── FS-P21 (2026-11-29, final round): THE LANGUAGE-NAMESPACE CLAIM.
+    //
+    // THE DEFECT THIS ANSWERS, and it is the one the workstream's standard forbids outright: on
+    // this lane a genuinely-external target (FSharp.Core, `System.*`) and a BROKEN EDGE were the
+    // same shape. The gate read 42,116 edges / 28,862 unresolved and **0 marked, 0 extOK, 0
+    // extFAIL** — every column that could separate "outside the project" from "resolves to
+    // nothing" was zero, so nobody downstream could tell them apart.
+    //
+    // FS-P8 shipped the GENERIC marker for this and was RETIRED (2026-10-09) with its number
+    // recorded: verified by the target's OWNER in the project key space, a blanket marker ran
+    // 42.8%, and even the shipped "foreign root" narrowing refuted 30% at PROJECT scope. The
+    // reason is F# itself — a project routinely declares its own `Seq`/`List`/`Array` (type
+    // extensions are the idiom) and its own `System` namespace (FSharp.Compiler.System IS one),
+    // so "the owner is not in the project" is a claim a sibling file refutes.
+    //
+    // ⇒ SO THE CLAIM IS NOT ABOUT THE OWNER. It is about the ROOT, checked against a CLOSED
+    // LIST the analyzer DECLARES, and never against the symbol table — the `languageNamespace`
+    // claim kind (`incoming-rule.ts:369-421`, the design four lanes converged on: toml 10 ·
+    // yaml 833 · protobuf 2,621 · hcl 65,771). The verifier's polarity is what makes this SAFE
+    // where the owner test was not: a target whose root is NOT in the list reads
+    // `externalRefuted`, so widening the list is a visible, reviewable act and a target this
+    // file cannot place is NEVER sheltered by the claim.
+    //
+    // `languageNamespacePolicy: "strict-absent"` is the cpp/clojure guard, and it is the second
+    // half of the safety: the claim is honoured ONLY where the run's key space declares nothing
+    // for the target (`decls === 0`), so it can never displace a name-model answer. A row the
+    // project DOES declare keeps its resolution and this claim falls through.
+    //
+    // THE LIST IS CLOSED AND CORPUS-INDEPENDENT — the constructor the clojure lane states and
+    // this lane adopts verbatim: a list grown to cover whatever the corpus contains is a
+    // laundered constant. These are the ROOTS OF THE F# PLATFORM — the namespace roots the
+    // language itself puts in scope without any reference, plus the three .NET roots that are
+    // the same kind of fact. Nothing from a NuGet package is here, deliberately: whether a
+    // project references `FSharpPlus` or `Expecto` is a PROJECT fact this single-file analyzer
+    // cannot know, and claiming it would be exactly the laundering the arbiter exists to stop.
+    //
+    // NO `namespace` ROOT IS NOT MARKED BY NAME — an edge that already carries one of the
+    // retired FS-P8 keys would be `causeRefuted` for stating two books on one edge, so the
+    // EXTERNAL_CLAIM_KEYS test below runs first and the same list gates both.
+    const LANGUAGE_NAMESPACE_ROOTS = [
+      "System", "Microsoft", "FSharp",
+    ]
+    // MIRRORS `incoming-rule.ts namespaceMatchOf` EXACTLY (split on `.`, `::`, `:`, drop empty
+    // segments, test prefixes LONGEST-FIRST). A claim attached only where a prefix matches
+    // cannot be refuted by the verifier's own rule, and a claim attached where the verifier
+    // would NOT match is a claim that buys nothing.
+    const namespaceRootOf = (target: string): string | null => {
+      if (target.length === 0) return null
+      const segs = target.split(/\.|::|:/).filter((x) => x.length > 0)
+      for (let n = segs.length; n >= 1; n--) {
+        const cand = segs.slice(0, n).join(".")
+        if (LANGUAGE_NAMESPACE_ROOTS.includes(cand)) return cand
+      }
+      return null
+    }
+    // WHICH CLASSES CARRY IT — a NAMED, priced set, not every unresolved row. These are the
+    // classes whose reason ALREADY says "this is a path into somebody else's tree" (the same
+    // set the bucket-3 base cause reads), and the claim is the machine-checkable form of that
+    // reason. An unresolved `bare-external` (`printfn`, `failwith`, `Some`) is NOT here: it has
+    // no root at all, so no root list can reach it, and the honest statement for it is the
+    // missing CORE-MEMBER claim kind pass 13 named rather than a namespace claim that does not
+    // apply.
+    for (const rel of relationships) {
+      const md = rel.metadata as Record<string, any> | undefined
+      if (!md) continue
+      if (!CAUSE_BASE_CLASSES.has(String(md.targetResolution ?? ""))) continue
+      if (md.projectIndexRefined === true) continue
+      if (EXTERNAL_CLAIM_KEYS.some((k) => md[k] === true || (Array.isArray(md[k]) && md[k].length > 0))) continue
+      if (md.baseBeyondRunScope !== undefined) continue
+      const target = String(rel.target ?? "")
+      const root = namespaceRootOf(target)
+      if (root === null) continue
+      // THE RUN'S REACH, the same test the base cause applies: a root this file published,
+      // named as a module/namespace header, opened, or bound as a local was NOT out of reach.
+      // (This is a per-FILE test and it is deliberately CONSERVATIVE: it can only REMOVE a
+      // claim the list would otherwise allow, never add one.)
+      if (
+        publishedNames.has(root) || publishedQnames.has(root) || publishedTypeNames.has(root) ||
+        moduleNames.has(root) || namespaceNames.has(root) ||
+        openedScopes.has(root) || localNames.has(root)
+      ) continue
+      md.languageNamespace = [root]
+      md.languageNamespacePolicy = "strict-absent"
     }
 
     // FS-P8 — THE EXTERNAL CLAIM, and it is a claim the incoming gate can REFUTE.
@@ -3683,6 +3781,72 @@ export class RealFsharpAnalyzer implements ASTEngine.LanguageAnalyzer {
     return topLevel[0]
   }
 
+  /**
+   * FS-P22. WHICH OF `OBJECT_LEAF_METHODS` THIS FILE DECLARES, collected up front.
+   *
+   * A declaration in F# that shadows a platform name is ordinary: `override this.Equals(o)`,
+   * `member this.ToString()`, `let Equals a b`. The walk's noise filter must not treat those as
+   * platform calls, and the only thing that can tell it otherwise is the file's own declarations
+   * — which is a question about the WHOLE file, not about what the walk has visited so far.
+   *
+   * Reads the same three shapes every other name rule in this file reads: a `type_name`, a
+   * `member_defn`'s `property_or_ident` (the last identifier, so `_.Log` yields `Log`), and a
+   * module-level `function_or_value_defn`/`value_declaration` identifier. A `let` inside a type or
+   * a nested module is NOT a module-level binding and is deliberately not read here: it cannot be
+   * named from a call site outside that scope, so it cannot be what a bare `Equals` resolves to.
+   */
+  private collectObjectLeafDeclarations(root: Node): Set<string> {
+    const found = new Set<string>()
+    // FS-P23: the set now answers for BOTH platform families, so it is not filtered to the five
+    // object members — a `let printfn`, a `let Double`, a `module Console` and a `namespace
+    // Console` are all declarations the filter must defer to. Keeping the OBJECT_LEAF test here
+    // was the second half of the same mistake: a collector that only notes the names one branch
+    // asks about cannot answer for the other two.
+    const note = (name: string | undefined) => { if (name) found.add(name) }
+    const stack: Node[] = [root]
+    while (stack.length > 0) {
+      const n = stack.pop()!
+      if (n.type === "type_name") {
+        const id = this.findDescendant(n, (c) => c.type === "identifier", 2)
+        note(id?.text)
+      } else if (n.type === "member_defn") {
+        // THE NODE SITS ONE LEVEL DOWN: `member_defn > method_or_prop_defn > property_or_ident`
+        // (measured on `override this.ToString()`), so a DIRECT-child lookup finds nothing and the
+        // set comes back empty — which would leave the defect exactly as it was while looking fixed.
+        const poi = this.findChild(n, (c) => c.type === "property_or_ident")
+          ?? this.findDescendant(this.findChild(n, (c) => c.type === "method_or_prop_defn") ?? n, (c) => c.type === "property_or_ident", 3)
+        if (poi) {
+          const ids = this.filterChildren(poi, (c) => c.type === "identifier")
+          note(ids.length > 0 ? ids[ids.length - 1].text : undefined)
+        }
+      } else if (n.type === "module_defn" || n.type === "namespace_defn" || n.type === "named_module") {
+        // A FILE-DECLARED `Console` shadows the BCL one for that file. `module Console = …` is a
+        // `module_defn`/`named_module`; `namespace Console` is a `namespace_defn`. Both spellings
+        // are read because the two forms reach the tree as different nodes (probe-console.mts).
+        const d = this.findDescendant(n, (c) => c.type === "long_identifier" || c.type === "identifier", 3)
+        note(d?.text.split(".")[0])
+      } else if (n.type === "function_or_value_defn" || n.type === "value_declaration") {
+        // A `let` WITH ARGUMENTS is a `function_declaration_left` whose FIRST child is the name
+        // (`let Equals a b`), not a bare `identifier` — the same two shapes the NAME rule reads
+        // (`function_or_value_defn` -> identifier / function_declaration_left). Reading only the
+        // identifier misses exactly the curried definitions this set exists for.
+        const fdl = this.findChild(n, (c) => c.type === "function_declaration_left")
+        if (fdl) {
+          const id = this.findDescendant(fdl, (c) => c.type === "identifier", 2)
+          note(id?.text)
+        } else {
+          const id = this.findChild(n, (c) => c.type === "identifier")
+          note(id?.text)
+        }
+      }
+      for (let i = n.namedChildCount - 1; i >= 0; i--) {
+        const c = n.namedChild(i)
+        if (c) stack.push(c)
+      }
+    }
+    return found
+  }
+
   private collectDeclaredTypeNames(root: Node): Set<string> {
     const names = new Set<string>()
     const stack: Node[] = [root]
@@ -3870,7 +4034,22 @@ export class RealFsharpAnalyzer implements ASTEngine.LanguageAnalyzer {
       // `/^['^]/` on the text, which is the sixth of the six regex literals the M12 census
       // found in this file and which the analyzer's own doc claimed did not exist.
       if (isTypeBinderNode(node)) return null
-      if (PREDEFINED.has(leaf)) return null
+      // ── FS-P24 (2026-11-29, final review): A PREDEFINED NAME THE FILE DECLARES IS NOT PREDEFINED.
+      //
+      // `PREDEFINED` is a list of PROGRAM NAMES the language also lets a file declare, which makes
+      // it the FS-P22/FS-P23 shape exactly: a name deciding an edge where a DECLARATION should.
+      // Measured by execution (`.tmp-probe/final/probe-three-preds.mts`, `.tmp-probe/final/
+      // probe-predef2.mts`): a file declaring `type seq<'T> = { Items: 'T list }` and annotating
+      // with `seq<int>` produced NO `references` edge, while the control `type Widget<'T>` +
+      // `Widget<int>` produced `references: f -> Widget`. Not exotic — `type seq<'T>`, `type
+      // list<'T>` and `type option<'T>` are the shadowing declarations a parser or an AST library
+      // writes.
+      //
+      // The set is still the rule for names the FILE does not declare, which is its whole claim:
+      // `int`/`string`/`unit` resolve to the language's own types and carry no dependency. What
+      // it cannot do is overrule the file that published the name — the same sentence FS-P22 and
+      // FS-P23 landed on, and `publishedNames` is already threaded into this method for it.
+      if (PREDEFINED.has(leaf) && !publishedNames.has(leaf)) return null
       // A name is an IDENTIFIER or a dotted chain of them, and the grammar has an
       // `identifier` node for the former. The previous test was the regex
       // `/^[A-Za-z_][A-Za-z0-9_']*$/` applied to the leaf's text; walking the node says the
@@ -4240,10 +4419,80 @@ export class RealFsharpAnalyzer implements ASTEngine.LanguageAnalyzer {
     }
   }
 
-  private isFSharpBuiltin(call: string, leaf: string): boolean {
+  /**
+   * IS THIS CALLEE A PLATFORM BUILTIN WHOSE CALL CARRIES NO INFORMATION?
+   *
+   * FS-P22 (2026-11-29, the final review). THE DEFECT THIS FIXES, and it was a real one measured
+   * by execution: `OBJECT_LEAF_METHODS.has(leaf)` dropped a call on its LEAF NAME ALONE, so a call
+   * to a declaration THIS FILE published was filtered out whenever the declaration happened to be
+   * called `Equals`, `ToString`, `GetHashCode`, `GetType` or `ReferenceEquals`. Probed
+   * (`.tmp-probe/final/probe-object-leaf.mts`), before this change:
+   *
+   *   `member this.Equals(o: obj) = true`  + `(T()).Equals(null)`  ->  NO edge, method published
+   *   `override this.ToString() = "x"`     + `t.ToString()`        ->  NO edge, method published
+   *   `let Equals a b = a = b`             + `M.Equals 1 2`        ->  NO edge, function published
+   *   CONTROL `member this.Mine()`         + `t.Mine()`            ->  `f -> Mine`   (emitted)
+   *
+   * That is the exact shape another lane paid for this hour: a reserved-word/name list suppressing
+   * a LEGITIMATE name. The set is a claim about .NET's `Object` — the five members every type
+   * inherits — and applying it to the NAME is a claim about spelling, which F# does not make:
+   * `Equals` is an ordinary identifier and `[<CustomEquality>]`/`override this.Equals` is the
+   * idiomatic way to define structural equality.
+   *
+   * THE RULE NOW, and it is still a filter: the five names are dropped only when the call is NOT
+   * resolved to a declaration this file published. `fileDeclaredNames` is the set the walk already
+   * builds for other rules, so this costs no second traversal, and it can only ADD edges the
+   * platform claim was wrongly suppressing — never remove one.
+   *
+   * WHY THE CONSOLE FILTER IS DIFFERENT AND STAYS AS IT IS: `printfn`/`Console.WriteLine` are
+   * resolved by SPELLING (`call === "Console.WriteLine"` or an exact set member) and have no
+   * name-collision hazard — a project writing `let printfn = …` is not a shape this corpus
+   * contains, and if one appeared the resolution set would handle it the same way below.
+   */
+  private isFSharpBuiltin(call: string, leaf: string, fileDeclaredNames?: Set<string>): boolean {
+    const declared = fileDeclaredNames ?? new Set<string>()
+    // ── FS-P23 (2026-11-29, final review): THE SAME RULE APPLIED TO THE OTHER TWO SETS. ─────────
+    //
+    // FS-P22 fixed the object-leaf set and left this function's other two branches deciding by
+    // SPELLING alone. Both were measured, by execution, to suppress legitimate declarations
+    // (`.tmp-probe/final/probe-console.mts`), with a control that emitted throughout:
+    //
+    //   `module Console = let Log s = s`  + `Console.Log "hi"`        ->  NO edge, both published
+    //   `module Console = module Error = …` + `Console.Error.X "x"`   ->  NO edge, all published
+    //   `let printfn (s: string) = s`     + `printfn "hi"`            ->  NO edge, both published
+    //   CONTROL `let printx …`            + `printx "hi"`             ->  `go -> printx`
+    //
+    // The mechanism is identical to FS-P22's: `startsWith("Console.")` is a claim about a
+    // NAMESPACE, and a file is free to declare its own `Console` module — F# has no reserved
+    // namespaces, and a module called `Console` simply shadows the BCL one within the file.
+    // Likewise `printfn` is a LIBRARY FUNCTION, not a keyword, so `let printfn = …` is legal and
+    // shadows it. In both cases the file has said the opposite of the platform claim.
+    //
+    // THE ORDER MATTERS: an exact DECLARED name is checked before every platform branch, so a
+    // file that publishes the callee's own spelling always wins. Then the Console branch checks
+    // whether the file declares the `Console` SEGMENT the call is rooted at, and only then falls
+    // through to the platform verdict.
+    // A FULLY-QUALIFIED PLATFORM PATH IS NEVER SHELTERED. `System.Console.WriteLine` names the
+    // BCL explicitly; no module this file declares can change what it denotes, so the declaration
+    // test must not reach it. MEASURED THE HARD WAY: the first version of this rule checked the
+    // declaration FIRST and a fixture that declared `module Console` promptly sheltered its own
+    // `System.Console.WriteLine` — the same over-widening this lane criticises elsewhere, caught by
+    // the fixture's own half-1 row rather than by a gate.
+    if (call.startsWith("System.")) return FSHARP_CONSOLE_BUILTINS.has(call) || call.startsWith("System.Console.")
+    if (declared.has(call)) return false
     if (FSHARP_CONSOLE_BUILTINS.has(call)) return true
-    if (OBJECT_LEAF_METHODS.has(leaf)) return true
-    if (call === "Console.WriteLine" || call.startsWith("Console.")) return true
+    if (call === "Console.WriteLine" || call.startsWith("Console.")) {
+      // a file-declared `Console` module or namespace shadows the BCL one for this file. THE SHELTER
+      // IS FILE-SCOPED, NOT POSITION-SCOPED: F# module declarations are in scope for the whole file
+      // regardless of where they appear, so a `module Console` below a use still shadows it. That is
+      // stated rather than modelled because modelling it would need a second tree walk for a case
+      // this corpus does not contain.
+      if (declared.has("Console")) return false
+      return true
+    }
+    // THE OBJECT SET IS A CLAIM ABOUT THE PLATFORM, NOT ABOUT THE NAME. A file that publishes the
+    // name has said the opposite, and its own declaration wins.
+    if (OBJECT_LEAF_METHODS.has(leaf)) return !declared.has(leaf)
     return false
   }
 

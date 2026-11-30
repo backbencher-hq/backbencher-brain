@@ -1,5 +1,33 @@
 # fsharp.md
 
+## THIS LANE'S CURRENT STATE — read this before any number below
+
+**Every `Gates at this pass's HEAD` table in this document is the record of a PASS, not the lane's
+current state.** They are kept because the history of what each pass measured is the evidence for
+its rulings, and they are labelled as history where a stale reading would mislead (pass 12's
+`1,068 REFUTED`, retired with its mechanism). This block is the only current-state summary in the
+file.
+
+| what | value at HEAD | instrument |
+|---|---|---|
+| fixtures | **21 / 21 PASS** | `npx tsx script/m14/run-fixtures.ts --lang fsharp` |
+| mutants | **41 / 41 CAUGHT**, 0 survived | `BB_MUTANT_ONLY="fsharp/" npx tsx script/m14/mutate-analyzer.ts` |
+| typecheck | clean | `npx tsc --noEmit` |
+| doc citations | **164 path-like, 0 broken** | `npx tsx validation/m14/fixtures/fsharp/fsharp-citations.mts` (carries a positive control) |
+| completeness inventory | 198 types, lane-pass **8/8** | `npx tsx script/m14/completeness-inventory.ts --lang fsharp` |
+| whole-population arm | **26 of 26 repos · 11,807 of 11,809 files · 1,306,882 edges · 583,226 resolved (44.6%)** | `validation/m14/measurements/FSHARP-GATE-ARM-2026-11-29.md` |
+| externality claim | **10,027 verified · 0 refuted · 278 uncheckable** | the same arm artifact |
+| design decisions | 23 (FS-D*, FS-P21..FS-P25) | `script/m14/spec/fsharp-completeness.json` |
+
+**The three defects this lane's final review found are all the same class — a NAME deciding an edge
+where a DECLARATION should — and all three are fixed and pinned:** FS-P22 (`OBJECT_LEAF_METHODS`
+dropped declared `Equals`/`ToString` calls), FS-P23 (the same in the `printfn`/`Console.*`
+branches), FS-P24 (`PREDEFINED` dropped declared-type dependencies on a file's own `seq`/`list`/
+`option`). Two further predicates were audited and found **structurally immune** (FS-P25: they key on
+grammar node types, which no program can declare), and that is recorded as a result rather than as
+an absence. Measured effect of the three fixes over the whole population: **+2,613 edges, +2,597
+resolved (99.4%)**.
+
 ## Language
 
 - Analyzer file: `src/ast/real-fsharp-analyzer.ts`
@@ -13,7 +41,7 @@ The vendored grammar (`grammars/tree-sitter-fsharp/`) carries two patches
 over upstream tree-sitter-fsharp:
 
 1. **`interface` probe discrimination in the external scanner**
-   (`common/scanner.h`): upstream mis-dispatches the first `interface T`
+   (`grammars/tree-sitter-fsharp/common/scanner.h`): upstream mis-dispatches the first `interface T`
    inside an implicit class body into a bogus `union_type_cases` node —
    losing an Implements relationship and inventing phantom enum members.
    The patched scanner classifies `interface` after `type X =` as either a
@@ -57,7 +85,7 @@ over upstream tree-sitter-fsharp:
 | implements | ✅ | `interface_implementation` (`interface ILogger with`) → `ILogger`; source = the type. R10 leaf spelling as for `extends`. | 1.0 |
 | instantiates | ✅ | constructor chaining `new() = Point(0, 0)` → `Point` (enclosing constructor body); source = `constructor` | 0.95 |
 | overrides | ✅ | `override` keyword token (first child of `member_defn`), and **FS-A2 (M60 pass 2) the target is resolved from the INTERFACE the member implements when there is one**, because `override` is not a statement about a base class: F# has no separate keyword for an interface member, so `interface I with override this.M() = …` implements `I.M`. Base-class form: `inherit Animal()` → `Dog.Speak -> Animal.Speak`. Interface form: `interface System.IDisposable with` → `Resource.Dispose -> IDisposable.Dispose`, carrying `metadata.relationshipType = "interface_member_implementation"` (the csharp lane's C923 shape, measured the same in java, kotlin, typescript, dart and python). The interface wins over the base list, and an OBJECT EXPRESSION is the same rule through a different node — `{ new IFoo with override x.M() }` has no `interface_implementation` node at all, the interface sits directly on the `object_expression`. **With neither an interface nor a base there is NO target and NOTHING is emitted**: pre-fix that case published `overrides Owner.M -> M`, a member overriding itself. Measured: 126 interface-implementation `override` members in 37 corpus files, 700 `override` members in types with no base at all across 179 files | 1.0 |
-| uses | ✅ (**M60, 2026-10-02** — was ❌) | **An attribute application**: `[<Struct>]`, `[<Obsolete("gone")]`, `[<assembly: TypeProviderAssembly(…)>]`. This is the only F# construct a `uses` edge is FOR: it names a type, applies it as a marker, and never invokes it — so it is not a `calls` (no application), not an `implements` (no interface declaration), not an `extends` (no base), not an `instantiates` (no construction), and not a `references` (nothing here is a signature; the declared-type pass reads type WRITERS and an attribute's type is the type of an object construction). Source = the decorated declaration, read from the scope stack the walk already maintains. Measured: **1,666 edges in 157 of a 400-file corpus draw, all at confidence 1.0, all `metadata.relationshipType = "attribute_application"`**; 29,441 `attribute` nodes in 2,492 corpus files. Pinned by `validation/m14/fixtures/fsharp/import-and-use.fs`. **The old ❌ is not still true** — its stated reason (C#-family parity; member *reads* are covered at call level) never addressed attributes, which are not member reads. What is still not emitted: `base.X` member access, measured at **0 occurrences across all 6,619 corpus files** (see §M60 below) | 1.0 |
+| uses | ✅ (**M60, 2026-10-02** — was ❌) | **An attribute application**: `[<Struct>]`, `[<Obsolete("gone")]`, `[<assembly: TypeProviderAssembly(…)>]`. This is the only F# construct a `uses` edge is FOR: it names a type, applies it as a marker, and never invokes it — so it is not a `calls` (no application), not an `implements` (no interface declaration), not an `extends` (no base), not an `instantiates` (no construction), and not a `references` (nothing here is a signature; the declared-type pass reads type WRITERS and an attribute's type is the type of an object construction). Source = the decorated declaration, read from the scope stack the walk already maintains. Measured: **1,666 edges in 157 of a 400-file corpus draw, all at confidence 1.0, all `metadata.relationshipType = "attribute_application"`**; 29,441 `attribute` nodes in 2,492 corpus files. Pinned by `validation/m14/fixtures/fsharp/import-and-use.fs`. **The old ❌ is not still true** — its stated reason (C#-family parity; member *reads* are covered at call level) never addressed attributes, which are not member reads. What is still not emitted: nothing about `base.X` — and this cell used to say otherwise. **CORRECTED 2026-11-29:** the old text read "`base.X` member access, measured at 0 occurrences across all 6,619 corpus files", which was false twice. `base.X` DOES occur — `validation/m14/fixtures/fsharp/fsharp-corpus-census.mts` counts **88 sites in 50 files of a 2,000-file draw** (e.g. `Bolero/src/Bolero/Components.fs:45` `base.BuildRenderTree(builder)`, `Deedle/src/Deedle/Frame.fs:1840` `base.GetSlice(lo, hi)`), so the gap's stated reason ("nothing to emit") did not hold; and a `base.M()` CALL is in fact EMITTED as `calls`, under the bare leaf (`Derived.M -> M`) — what is lost is the `base.` QUALIFIER, not the edge. The remaining defect is narrow and named in §M60: `base.X` loses its qualifier, so a base-class member read is indistinguishable from a call to a same-named member. | 1.0 |
 | references | ✅ | Two classes. (a) `open_statement`/`open_decl` → full module path; source = enclosing namespace/module; a module path is legitimately dotted and is **not** subject to the R10 leaf rule. (b) **R9 `declared_type`** — every type WRITTEN in a declaration: `class_field`, `parameter`, `return_type`, `record_field`, `union_case_payload`, `type_abbreviation`, `local_annotation`. Absent from this lane until FS-D4 (the m60 census measured `absent` with the control present). Two positions are **refused**: a type *parameter* and a *predefined* type (`int`, `string`) name no declaration, and a **type query** (`typeof<T>`, `unbox<T>`) is an expression carrying a type argument rather than a written type — `typeof<Foo>.Assembly.Location` depends on a runtime value. The grammar spells a query as a `typed_expression` whose `long_identifier_or_op` child reads `typeof` — a **sibling** of the type, not its parent, which cost two attempts at the discriminator that each measured nothing (FS-D11). A local's written type belongs to the enclosing **callable**, not to the class. **FS-P7-2: the target of a `declared_type` row is the IDENTITY this file published when the file declared the type (`Fixture.Types.Dep`), and the LEAF otherwise (`Stream` for a written `System.IO.Stream`)** — priced at +2,252 determinate edges against zero, and the identity is only ever taken from a symbol whose kind a written type can name, because the unfiltered draft built 2,467 determinate edges onto a module's, a member's or a namespace's identity (see PASS 7). Every row carries `metadata.targetResolution` (`in-file-declaration` / `external-type`) and `metadata.targetWritten` when a path was reduced. | 0.9 (opens) / 1.0 (declared_type) |
 | contains | ✅ | owner → owned members via `ownerName` (namespace → module/type, module → type/function, type → member). **`contains X -> X` is refused at composition**, not by suppressing the label: a DU case named after its own type really is contained by its union (`type P = P of string`), so suppressing the label would lose a real fact — 368 such self-edges per 400 corpus files (FS-D3). A `type X with` extension publishes no symbol at all (FS-D2), and a forward declaration in a signature file merges with its definition rather than shadowing it (FS-D2 regression guard). | 1.0 |
 | imports | ✅ (**M60, 2026-10-02** — was ❌) | F#'s THREE import forms, all measured on the wired grammar over the whole corpus: (a) `import_decl` — `open X` and `open type X` are the SAME node (`seq("open", optional("type"), $.long_identifier)`), distinguished by the token and recorded as `metadata.opensTypes`; (b) `module_abbrev` — `module IO = System.IO`, F#'s only alias whose target lies outside the compilation, read as the direct `identifier` (the alias) plus the direct `long_identifier` (the path), so the edge names `System.IO` and not the file's own alias; (c) `fsi_directive_decl` for `#r` / `#load` / `#I` only — the node covers six keywords and `#time` / `#help` / `#quit` import NOTHING, so the keyword is read off the tree and the other three are refused. **BOTH labels stay on an `open`**: `imports` is the dependency `src/intelligence/analysis/dependencies.ts` reads (19 analyzers emit it; ER-D41 is this lane's exact shape), `references` is the mention — the confidences are asymmetric because the derivations are: 1.0 on `imports` because the directive NAMES the path, 0.9 on `references` because that is what it was already measured at. Measured: **705 edges in 158 of a 400-file draw — 689 `open_directive` + 16 `resource_directive`**; whole corpus 11,371 `import_decl` nodes in 2,540 files, 193 `fsi_directive_decl` in 135, 5 `module_abbrev` in 5 | 1.0 |
@@ -91,15 +119,17 @@ over upstream tree-sitter-fsharp:
   reach attributes, which are not member reads. What remains true is narrower and is
   the part worth keeping: the `_.X` / `this.X` PHANTOM uses, read off member
   *definition* headers (`property_or_ident`), were pure noise and stay unemitted;
-  F# member *reads* are covered at call level; and `base.X` member access is measured
-  at **0 occurrences across all 6,619 corpus files**, so there is no `base.X` shape for
-  this label to cover here. See §M60.
+  F# member *reads* are covered at call level; and `base.X` is **CORRECTED here (2026-11-29):
+  it DOES occur** — 88 sites in 50 files of a 2,000-file draw
+  (`validation/m14/fixtures/fsharp/fsharp-corpus-census.mts`), so the old "0 occurrences,
+  6,619 files" was a false premise rather than a measurement. A `base.M()` CALL is emitted as
+  `calls` under the bare leaf; what is missing is the `base.` QUALIFIER. See §M60.
 - **Interface implementation members in the walk**: `member _.Log(...)` under `interface ILogger with` is a Method on the implementing class (correct); the abstract signature on the interface is a separate Method symbol (correct — different owners).
 - **Object expressions** (`{ new IFoo with ... }`): emitted as `new <iface>` Class + Implements, and their members are owned by it (FS-D7 — they were ownerless, which is only visible in a script, where there is no enclosing scope to fall back on). The published name `new <iface>` is **not a name a consumer can join**; this is pinned as the behaviour it is, not as a success.
 - **`member val`**: ~890 corpus sites produce **no symbol at all**. This is a grammar gap, not an analyzer choice — the grammar does not emit a node the analyzer could read. FS-D5 removed the dead `val_property_defn` branch that was written for it, which tested for a node type the grammar never produces; F1 had been reporting that branch as live coverage of 41 literals while 91 of the analyzer's own comparisons went unaudited.
 - **`isMeasure` is a text test.** `n.text.includes("Measure")` reads source text rather than the tree. Measured 1 true positive in 400 corpus files and 0 false positives across four corpora, so it is not currently *wrong* — but it is a text sniff in an AST analyzer and is listed as debt. It is not a regex and does not affect the regex census.
 - **Alias vs one-case DU is resolution-bound.** A bare alias, a builtin alias and a one-case DU all have the same `union_type_defn` shape, and a leading `|` separates most one-case DUs from aliases but not the inline one-case form. 114 ambiguous shapes per 400 files; 33 RHS types are resolvable in-file, 81 are not separable without name resolution. **No silent heuristic was added** and `union_type_defn → enum` is the M12-pinned mapping: reclassifying it would invalidate the 121 pinned facts in `validation/m12/ground-truth/fsharp.json`.
-- **`not null` / `and`-constraints**: a signature using them can collapse to a whole-file root `ERROR` — 6/400 files, costing 1 namespace and 25 ownerless members. Grammar-bound; see `reviews/m60-fsharp-grammar-0312-refused.md`.
+- **`not null` / `and`-constraints**: a signature using them can collapse to a whole-file root `ERROR` — 6/400 files, costing 1 namespace and 25 ownerless members. Grammar-bound; see ~~`reviews/m60-fsharp-grammar-0312-refused.md`~~ — **never existed in this tree**; the finding is recorded in `docs/analyzers/history/fsharp-lane-notes.md`.
 
 ## Regex inventory
 
@@ -283,14 +313,14 @@ whose bodies are invisible. Quantifying relationship loss per gap is owed.
 - Complexity: `validation/m12/results/fsharp-complexity.json`
 - Corpus census (2026-09-25, full extent): `validation/m14/results/archive/fsharp-corpus-census.json` (+ `fsharp-corpus-census.shards/`)
 - Parse-health triage: `validation/m14/results/archive/fsharp-error-triage.json`; grammar-gap reproducers: `validation/m14/results/fsharp-error-repro.json`
-- Corpus sample: `validation/m12/results/fsharp-corpus-sample.txt`
+- Corpus sample: ~~`validation/m12/results/fsharp-corpus-sample.txt`~~ — **never generated.** `validation/m12/results/` holds `fsharp-complexity.json`, `fsharp-corpus-errors.json` and `fsharp-differential.json`; there is no corpus-sample file. The numbers attributed to it in this document are carried by the artifacts that DO exist (`validation/m14/results/archive/fsharp-corpus-census.json` and its shards above), and the struck path is kept rather than deleted so a reader who saw it earlier can see it was withdrawn rather than silently airbrushed.
 - Grammar source: `grammars/tree-sitter-fsharp/` (patched scanner + grammar)
 - Docs: this file
 
 ## Status 2026-09-28 — M14 lane round
 
 Eleven defect classes fixed (FS-D2 … FS-D13) and eleven mutants, all caught. Full record,
-with the measurement that found each one, in `reviews/fsharp/closure.md`.
+with the measurement that found each one, in ~~`reviews/fsharp/closure.md`~~ — **never existed in this tree**; the record lives in `docs/analyzers/history/fsharp-lane-notes.md`.
 
 | Gate | Result |
 | --- | --- |
@@ -340,7 +370,7 @@ than 8 levels up", treated both as the first, and fell through to publishing a L
 which is not a symbol, so the edge had no other end. And a `fun (sb: StringBuilder) -> …`
 lambda parameter was attributed to the `let` that *holds* the lambda, a name that IS
 published, so the edge resolved and nothing downstream could tell it was about the wrong
-thing. Both are recorded in `reviews/fsharp/closure.md` §7f.
+thing. Both are recorded in ~~`reviews/fsharp/closure.md`~~ — **never existed in this tree**; the record lives in `docs/analyzers/history/fsharp-lane-notes.md` §7f.
 | MISSING (truth derives, analyzer does not) | 62 | 19 `declared_type(parameter)`, 14 `calls`/source-other, 10 `implements`, 10 `declared_type(local_annotation)`, 6 `declared_type(return)` |
 | UNEXPLAINED (analyzer emits, truth does not) | 174 | 58 `declared_type(parameter)`, 27 `declared_type(local_annotation)`, 26 `declared_type(return)`, 18 `overrides`, 14 `instantiates` |
 
@@ -413,7 +443,7 @@ ways, because one of them is a crash:
 - **Full corpus (`npx tsx script/m14/ontology-coverage-gate.ts fsharp`).** Admits all 6,619
   files and then dies inside the `parseFile` walk with **4 `[BB-PARSE-ERR] … memory access
   out of bounds`** rows and one `[BB-HANG] parser stuck 120s` on
-  `tests/FSharp.Compiler.ComponentTests/Conformance/TypeForwarding/NegativeCases/Delegate_NG_TurnToClass.fs`.
+  `$BB_CORPUS_ROOT/fsharp/tests/FSharp.Compiler.ComponentTests/Conformance/TypeForwarding/NegativeCases/Delegate_NG_TurnToClass.fs`.
   No verdict is printed. The WASM errors are the parser's own allocator on a box running
   four lanes at once; they are a parser-robustness finding, recorded here and not treated
   as this lane's result.
@@ -518,7 +548,7 @@ measured and dropped are recorded here rather than dropped in silence:
 | candidate | instrument B, whole corpus | verdict |
 |---|---|---|
 | attribute application `[<…>]` | **29,441 occurrences in 2,492 files** | **GAP — implemented** |
-| `base.X` member access | **0 occurrences, 6,619 files** | not emitted, and nothing to emit: F#'s corpus never writes one |
+| `base.X` member access | **88 sites in 50 files (2,000-file draw)** — the old "0 occurrences, 6,619 files" was FALSE, corrected 2026-11-29 | a `base.M()` call IS emitted as `calls` under the bare leaf; the defect is the LOST `base.` QUALIFIER, not a missing edge. A `base.X` property READ emits nothing |
 | operator definition `let (+) a b` | **249 in 104 files** — after two wrong readings; see below | not a `uses`, and not a symbol gap |
 | `member _ : IFoo with …` inline interface | 1,339 raw → 1,105 with property accessors excluded → 7 per 1,200 files on the tightest discriminator, and every printed example is an object expression | an `implements` question, not `uses`, and NOT SETTLED — see §Unresolved |
 
@@ -768,7 +798,7 @@ declaration. Populations, whole corpus, instrument B:
 | A3-control-2 bare `type I = interface … end` | 230 in 110 files | already read |
 
 **The case that makes it a defect rather than a style question** is corpus file
-`vsintegration/tests/Salsa/VsMocks.fs`, where `Animal`-shaped accidents do not exist but
+`$BB_CORPUS_ROOT/fsharp/vsintegration/tests/Salsa/VsMocks.fs`, where `Animal`-shaped accidents do not exist but
 mock objects do: `{ new IVsThreadedWaitDialog2 with override x.StartWaitDialog(…) = 0 }` —
 six members across two object expressions, all published pre-fix as
 `overrides new IVsThreadedWaitDialog2.StartWaitDialog -> StartWaitDialog`.
@@ -791,7 +821,7 @@ why no census caught it.
 
 **What is now under-reported, and why it is not emitted.** A2's population minus A1 is 574
 `override` members in a type with no base. The real case is `[<CustomEquality>]` on a union —
-`src/Compiler/Utilities/TypeHashing.fs:428`:
+`$BB_CORPUS_ROOT/fsharp/src/Compiler/Utilities/TypeHashing.fs:428` — **a CORPUS path, not a repo path**: it resolves against the corpus checkout (`BB_CORPUS_ROOT`), which is not part of this tree, so a reader resolving it here finds nothing. Marked rather than reworded because the file genuinely exists and the observation is real; what was wrong was the citation's frame:
 
 ```fsharp
 [<CustomEquality; NoComparison>]
@@ -1054,8 +1084,14 @@ rather than an achievement.
   whole spelling and on its leaf, because a consumer binds by name. Two same-named symbols
   in different scopes are indistinguishable to this measurement.
 - **The `member _ : IFoo with …` question is open** (below).
-- **`base.X` is 0 occurrences on this corpus.** That is a fact about ionide/tree-sitter-fsharp
-  6,619 files, not about F# — a corpus using `base.X` would find the construct unread.
+- **`base.X` is NOT 0 occurrences — CORRECTED 2026-11-29.** This note used to assert a 0 over
+  ionide/tree-sitter-fsharp's 6,619 files; the census counts **88 sites in 50 files of a
+  2,000-file draw** and the construct is real (`Bolero` writes `base.BuildRenderTree`, `Deedle`
+  writes `base.GetSlice`). What is true is NARROWER and is the statement that should have been
+  here: a `base.M()` CALL is emitted as `calls`, under the bare leaf, so the `base.` QUALIFIER is
+  lost and a base-class member read cannot be told from a same-named member; a `base.X` PROPERTY
+  read emits nothing. The premise "a corpus using `base.X` would find the construct unread" was
+  the wrong way round — the corpus DOES use it and the lane had not looked.
 - **The corpus is ONE repository.** Every number here is FSharp.Compiler plus its tests, a
   self-hosting compiler written in a narrow style. `module_abbrev` occurs 5 times in 6,619
   files; a corpus of F# SCRIPTS would weight `open`, `#r` and `module X = Y` very
@@ -2184,7 +2220,7 @@ name no TYPE-kind symbol carries.
 **What the kind gate cost, counted against the unfiltered draft it replaced:** 1,536 determinate
 edges (whole-draw target determinacy 35.3% → 34.8%). **What it bought**
 (`.tmp-probe/fs-p7-pop.py <shipped arm> <pre-change arm>`, whose output is kept as
-`logs/fs-p7-pop.txt`): of the 9,403 dotted in-file rows the unfiltered draft produced, 1,430 named
+~~`logs/fs-p7-pop.txt`~~ (naming mistake for `.tmp-probe/logs/…`, withdrawn; the count below is carried by the arm artifact)): of the 9,403 dotted in-file rows the unfiltered draft produced, 1,430 named
 an identity held only by a MODULE, 816 only by a MEMBER (`FieldParserInfo.Type`,
 `Existential.Type`, `ParquetColumnKind.DateTimeOffset`), 221 only by a NAMESPACE and 106 named an
 identity present nowhere in the file at all. The audit that found them is also the acceptance test,
@@ -2225,7 +2261,7 @@ those totals: the unfiltered draft read 35.3%.
 | `mutate-analyzer.ts` (`BB_MUTANT_ONLY="fsharp/"`) | **32 / 32 CAUGHT**, 0 survived — four new: `in-file-type-spelled-as-its-leaf`, `unresolved-marker-shipped`, `containment-source-reason-dropped`, `override-reason-ignores-whether-the-base-is-local` |
 | `tsc --noEmit` | clean |
 | corpus A/B | the canonical table above — re-walked AFTER the last source edit (`.tmp-probe/fs-verdict-state/rows-pass11-meta.ndjson`, `BB_META_OUT=… npx tsx .tmp-probe/fs-ab-meta.mts walk --cap 3000`) and **byte-identical** (`cmp`) to the arm the table was computed from (`rows-pass10-meta.ndjson`). The table therefore belongs to the code on disk, not to an earlier draft of it — which is the failure mode this lane has been bitten by. **SCOPED AT PASS 11: that sentence was true at THIS pass's HEAD and is not true of the shipped arm.** The mutual-type-group fix moved the source again, so the arm the shipped code produces is `rows-pass15-meta.ndjson`: 3,000 files, **357,591** edges against the table's 357,242 — `contains` +351, `calls` −8, `instantiates` +4, `implements` +2 — and the 351 are the types the group fix stopped swallowing, every one of them resolved `published-identity` or `in-file-declaration`. Every table in passes 6-8 is therefore the pass-6/7 HEAD's numbers, with the shipped arm's totals named here so no reader has to guess which code a number belongs to. PASS 11 re-scores the shipped arm against the pre-pass-4 baseline. |
-| F5, lane-scoped (`bun script/m14/differential.ts --lang fsharp --emit`) | 60 files, truth 4,984, covered 4,974 (99.8%), analyzer edges 2,913, residual **79 rows, enumerated rather than totalled**: 69 unexplained = `calls` 68 (the oracle does not derive the pipeline arm and the one-character arm) + `instantiates` 1; 10 MISSING = `overrides` 9 (the oracle still derives the pre-fix self-target spelling) + the same `instantiates` row. **Not one of the 69 sits on a label this pass respelled** — that is what leaf-normalized matching means, and here it is checked rather than assumed. The single `instantiates` row (`StructuralUtilities.context -> Threading`, `src/Compiler/Utilities/TypeHashing.fs`) is new to this lane's record and is stated rather than buried: a target read as a type where the oracle reads a namespace — FS-P6-4's position rule, not this pass's. The run wrote `validation/m14/results/M14.0.F5.fsharp.json`, which records its OWN dirt (`laneDirt: src/ast/real-fsharp-analyzer.ts`, `sharedDirt: script/m14/differential.ts`) instead of stamping a clean commit over uncommitted code. |
+| F5, lane-scoped (`bun script/m14/differential.ts --lang fsharp --emit`) | 60 files, truth 4,984, covered 4,974 (99.8%), analyzer edges 2,913, residual **79 rows, enumerated rather than totalled**: 69 unexplained = `calls` 68 (the oracle does not derive the pipeline arm and the one-character arm) + `instantiates` 1; 10 MISSING = `overrides` 9 (the oracle still derives the pre-fix self-target spelling) + the same `instantiates` row. **Not one of the 69 sits on a label this pass respelled** — that is what leaf-normalized matching means, and here it is checked rather than assumed. The single `instantiates` row (`StructuralUtilities.context -> Threading`, `$BB_CORPUS_ROOT/fsharp/src/Compiler/Utilities/TypeHashing.fs`) is new to this lane's record and is stated rather than buried: a target read as a type where the oracle reads a namespace — FS-P6-4's position rule, not this pass's. The run wrote `validation/m14/results/M14.0.F5.fsharp.json`, which records its OWN dirt (`laneDirt: src/ast/real-fsharp-analyzer.ts`, `sharedDirt: script/m14/differential.ts`) instead of stamping a clean commit over uncommitted code. |
 
 ### What this pass did NOT do, and the price of each
 
@@ -2430,7 +2466,7 @@ blocks a pass anyway. `printfn`, `sprintf`, `unbox` and the rest of FSharp.Core 
   `src/ast/project-index.ts` defines specs for solidity, python and dart, and the gate says in its own
   header that an `--index`-less run is NOT the population production parses. **That milestone was
   priced before it was built, and the price is negative** (`.tmp-probe/fs-p9-project.py`,
-  `fs-p9-collapse.py`, `logs/fs-p9-project.txt`, `logs/fs-p9-collapse.txt`):
+  `fs-p9-collapse.py`; both are `.tmp-probe/` scratch and the two `logs/fs-p9-*.txt` spellings they wrote to were never repo paths):
 
   * The first cut asked the obvious question — how many edges name a declaration the project has in
     ANOTHER file — and read **146,822 of 357,242 (41.1%)**. That number is NOT headroom, and saying so
@@ -2462,13 +2498,23 @@ blocks a pass anyway. `printfn`, `sprintf`, `unbox` and the rest of FSharp.Core 
 
 ### Gates at this pass's HEAD
 
+> **THIS TABLE IS PASS 12's HISTORY, NOT THIS LANE'S CURRENT STATE, and the row reading
+> `1,068 REFUTED` is why that sentence has to be here.** Pass 12 shipped the GENERIC external
+> marker; the gate refuted 1,068 of its claims, and the marker was **RETIRED on 2026-10-09** for
+> exactly that price. The gate now reads **0 refuted** over the whole population
+> (`validation/m14/measurements/FSHARP-GATE-ARM-2026-11-29.md`), because the claim was replaced by
+> the `languageNamespace` / `strict-absent` mechanism (FS-P21, 2026-11-29). A reader who took this
+> table as current would conclude the lane ships 1,068 refuted claims, which is the opposite of the
+> truth, so the numbers are kept as the record of what pass 12 measured and the retirement is
+> stated BESIDE them rather than left for the reader to reconstruct.
+
 | gate | result |
 |---|---|
 | `run-fixtures.ts --lang fsharp` | **12 / 12 PASS** — 8 new rows in two fixtures: the claim on BOTH labels of one `open` (`import-and-use`'s `System.Collections.Generic`, 2 expects) and six forbids — the one-segment opens (`System`, `System.Math`) and the four shapes a blanket marker would grab (`Array.fold`, `Seq.map`, `FSharpPlus.map`, `StringBuilder`) |
 | `mutate-analyzer.ts` (`BB_MUTANT_ONLY="fsharp/"`) | **34 / 34 CAUGHT**, 0 survived — two new: `external-claim-dropped` (the claim deleted) and `external-claim-blanket` (the claim applied to every dotted target, i.e. the ±42.8% rule), the second caught by TWO fixtures |
 | `tsc --noEmit` | clean |
 | `incoming-gate.ts fsharp fs 400` | before 0 claims / 28,862 unresolved → after 705 verified / 6 refuted / 28,151 unresolved |
-| `incoming-gate.ts fsharp fs 0` | **the whole population: 10,138 of 10,138 `.fs` files, 26 repos, 0 parse failures, 0 degraded, 1,121,081 edges — 393,397 resolved (35.1%), 161,959 ambiguous, 548,600 unresolved, 16,057 claims VERIFIED and 1,068 REFUTED** (`logs/inc-fs-full-after.txt`) |
+| `incoming-gate.ts fsharp fs 0` | **the whole population: 10,138 of 10,138 `.fs` files, 26 repos, 0 parse failures, 0 degraded, 1,121,081 edges — 393,397 resolved (35.1%), 161,959 ambiguous, 548,600 unresolved, 16,057 claims VERIFIED and 1,068 REFUTED** (~~`logs/inc-fs-full-after.txt`~~ — **never a repo path**; superseded by `validation/m14/measurements/FSHARP-GATE-ARM-2026-11-29.md`, which is the tracked whole-population artifact) |
 
 ### The same rule at corpus scale
 
@@ -3111,7 +3157,7 @@ its value — `in-project-type` **260/260**, `in-project-name` **126/126**, `in-
 **36/36**, `in-project-type-or-module` **49/178**.
 
 That last number is the finding, and it is not a defect of the rule: the unattached examples are
-`String.replicate`, `String.concat`, `Seq.isEmpty`, `Seq.toArray` — and `src/Argu/Utils.fs:26,37`
+`String.replicate`, `String.concat`, `Seq.isEmpty`, `Seq.toArray` — and `$BB_CORPUS_ROOT/Argu/src/Argu/Utils.fs:26,37`
 declares `module Seq` and `module String`. F# projects redeclare FSharp.Core's module names, exactly
 the shadowing pass 8 measured for owner claims (42.8% refuted) and pass 13 for a stdlib allowlist
 (72% refuted). The class is therefore stated PRECISELY in the code: it claims the project declares a
@@ -3563,7 +3609,7 @@ not a guess:
 | bare, `bare-external` | 89 | partly — a bare callee this file does not declare, and which the whole project does not either |
 | bare, `external-type` | 31 | yes — a written type the corpus does not declare (`JsonElement`, xunit attributes) |
 | bare, `call-chain-receiver` | 5 | NO — a chain's last name |
-| dotted, `resource-path` | 4 | yes, and by its own claim: `#r`/`#load` paths (`../../bin/netstandard2.0`, `Deedle.fsx`) name a file, not a declaration |
+| dotted, `resource-path` | 4 | yes, and by its own claim: `#r`/`#load` paths (`../../bin/netstandard2.0` (a `#r` path from a script, quoted as the corpus wrote it), `Deedle.fsx`) name a file, not a declaration |
 | bare, `external-namespace` | 4 | yes |
 | dotted, `external-type-or-module` / `module-member` | 3 / 2 | yes, and these are the only shapes the gate's owner lookup can even check |
 
