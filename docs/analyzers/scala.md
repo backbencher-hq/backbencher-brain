@@ -60,6 +60,38 @@ grammar) and loads through the engine's real `getParser` path.
 | renders | ❌ **REAL ABSENCE (substantially) — recorded, not built** | The fleet has 8 `renders` emitters (kotlin, swift, javascript, rust, dart, elixir, csharp, go) and scala has none, so this was the missing-emitter question — and the answer is that the corpus barely exercises the construct. MEASURED over the whole 19,182-file corpus: `Laminar` 0, `scala.js.react` 0, `play.twirl` 0, `twirl` 0, `scalatags` **1** (a dependency-resolver case in `scala3/repl/src/dotty/tools/repl/DependencyResolver.scala`, not rendering code), `scalajs.dom` **13 files** and `org.scalajs` **35**. The `scaladoc-js` module is where it is real: **22 `.scala` files** holding **4 `def toHTML`/`toHTMLError` declarations, ALL FOUR IN ONE FILE** (`searchbar/SearchbarComponent.scala:25,59,85,203`), and each one builds DOM elements (`createElement`/`appendChild`/`innerHTML`) rather than naming another component — so the `renders` shape the vocabulary defines (*source = the rendering symbol, target = the RENDERED COMPONENT*) has **no referent here**: there is no component-to-component edge to publish, in a population of 19,182 files. **An emitter that cannot fire on the corpus is an emitter nobody can verify, so none is built.** A future corpus with Laminar or scalatags code would need one; this one does not | — |
 | part_of | ❌ **REAL ABSENCE — it is a Dart-only concept** | NOT generic containment, and mapping scala's companion objects / inner classes / package objects onto it would put a Dart label on a scala concept. `types.ts:162-190` defines it precisely: *"A library unit INCLUDES a part file. Measured on **Dart** (`part 'x.dart'` / `part of`), published as `imports{isPart:true}` … SO EVERY ROW CARRIES `metadata.partRole`: `"part"` for a `part_of_directive` … `"library"` for a `part_directive`"*. Scala has no `part`/`part of` grammar construct, so there is nothing to emit and **nothing to remap**. Scala's containment story is `contains` (194,234 edges, the lane's largest type) and it is the right label for it. The fleet emitters (rust 1, dart 2, c 1, cpp 1, elixir 1, php 2) are languages that have the concept; elixir's `part_of` is elixir's own, not precedent for scala | — |
 
+## Grammar audit and fallback rate — both measured, both clean
+
+```
+npx tsx script/m14/audit-analyzer-grammar.ts --lang=scala
+  scala        PASS  refs= 95  unknown=0  unknownFields=0
+```
+
+**95 node-type references, every one of which EXISTS in the pinned grammar** — no dead literal (the
+defect this audit caught in groovy, which had added a `property_declaration` node its grammar does not
+have). `unknown=0` and `unknownFields=0` mean no field or node name is unaccounted for.
+
+**THE AUDIT'S LIMIT, stated because it is the difference between a proof and a partial one.** It proves
+every node literal the analyzer READS exists in the grammar. It does **not** prove the analyzer reads
+every node the grammar HAS — a gap by OMISSION is invisible to it. Swift is PASS while never reading
+`operator_declaration`, which is exactly that shape. So scala's completeness claim rests on the
+symbol/relationship review above, not on this line.
+
+```
+npx tsx script/m14/tmp/scala-fallback-rate.ts   (cats-effect, 462 files)
+  AST path                     462  100.00%
+  >5MB (zero symbols)            0    0.00%
+  >1MB structural (prefix only)  0    0.00%
+  engine THREW -> regex fallback 0    0.00%
+  DEGRADED TOTAL                 0    0.00%
+  ERROR nodes                    0     (0 files)
+```
+
+**0.000% fallback.** No file took a degraded path, so **no `extractFallback` edge (confidence 0.4/0.5,
+`filesFailed` still reporting 0 — contamination no gate can see) reaches this analyzer's numbers.** The
+three files that parse cleanly and publish zero symbols are `.sbt` build scripts with no declarations,
+which is the correct answer for them rather than silence.
+
 ## Two grep lessons, both learned the hard way in this lane
 
 These are recorded because each one produced a WRONG published conclusion before it was caught, and a
