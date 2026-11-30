@@ -12,10 +12,36 @@
 // powershell/ruled-extended-types.
 // Where its scripts and validations live: script/m14/spec/powershell-completeness.json · fixtures
 // validation/m14/fixtures/powershell/** (`bun run script/m14/run-fixtures.ts --lang powershell`).
-// WHEN THIS FILE CHANGES, EDIT THESE TOO (the co-edit list): docs/analyzers/powershell.md,
-// the spec JSON's emission sites, and every fixture/expectation pinning an edge whose type or target
-// moved. A kind this file emits must be named in the contract row, or the reverse check fails.
-// Grammar: tree-sitter-powershell (wasm/tree-sitter-powershell.wasm).
+// WHEN THIS FILE CHANGES, EDIT THESE TOO (the co-edit list). It is written as a CHECKLIST A
+// CONTRIBUTOR CAN RUN, because the gate only tests that a co-edit list EXISTS
+// (`completeness-inventory.ts` `headCommentOf` matches a heading with a regex) and never that it
+// is ACCURATE -- so a stale list here is invisible to every gate and misdirects the next editor.
+// Each line names the file and what in it moves:
+//
+//   1. docs/analyzers/powershell.md            -- the per-type census table (edges, corpusBoth,
+//                                                 intraBoth are re-derived per column; `Files` and
+//                                                 `conf < 0.7` are carried and marked `†`), the
+//                                                 Evidence table's fixture/mutant counts, and a NEW
+//                                                 append-only PS-B record for the change itself.
+//   2. script/m14/spec/powershell-completeness.json -- the emission sites, any node type whose
+//                                                 bucket moves, and a design_decisions row when the
+//                                                 change is a RULING rather than a fix.
+//   3. validation/m14/fixtures/powershell/*.expectation.json -- every pin on an edge whose TYPE or
+//                                                 TARGET moved. An expectation is a claim about the
+//                                                 analyzer's output, so it moves WITH the output.
+//   4. script/m60/powershell-mutants.ts         -- a transform that re-derives the defect from the
+//                                                 SOURCE TEXT, never one keyed on a fixture name.
+//                                                 A mutant keyed on a name dies the moment the
+//                                                 fixture is renamed and looks like coverage.
+//   5. docs/analyzers/history/powershell-lane-notes.md -- the open-items table and the instrument
+//                                                 list when a count or a command moves.
+//
+// A kind this file emits must be named in the contract row, or the reverse check fails. Every
+// path above is verified present at HEAD on 2026-11-29; if one has moved, fix the path here in the
+// same commit that moves it, because nothing else will notice.
+// Grammar: tree-sitter-powershell (wasm/tree-sitter-powershell.wasm). PS-B32 records the
+// source-vs-binary gap: grammar.js carries 14 patch labels, the pin registry records 8, and G14/G15
+// are in the tree but not in the shipped bytes. Do NOT rebuild the wasm as part of a source edit.
 
 import type { Node } from "web-tree-sitter"
 import { ASTEngine } from "./engine"
@@ -223,10 +249,28 @@ const FLOW_KEYWORDS = new Set([
   "trap", "try", "catch", "in", "notin", "as", "is", "and", "or", "xor", "not",
   "band", "bor", "bxor", "bnot", "shl", "shr",
   "eq", "ne", "gt", "ge", "lt", "le", "like", "notlike", "match", "notmatch",
-  "contains", "notcontains", "replace", "split", "join", "f", "r",
+  "contains", "notcontains", "replace", "split", "join",
   // A class member's accessor keyword: `set { … }` is not a cmdlet.
   "get", "set",
 ])
+// PS-B34 — WHY `f` AND `r` ARE NOT IN THE SET, although they are operators.
+//
+// `-f` (format) and `-r` (`-replace`) are PowerShell OPERATOR aliases, and they were listed
+// here so a bare `f`/`r` command would not publish a call. That refused a NAME by testing a
+// SPELLING, and the cost was a real edge: `function F { }` followed by `F(3)` is a declared
+// function that is CALLED, and it published nothing — the operator alias refused the command
+// name because the test was on the lowercased leaf and not on the position.
+//
+// MEASURED, which is why the entries are simply gone rather than made positional: in operator
+// position the grammar NEVER produces a `command_name` at all. `"{0}" -f $x`, `$a -replace
+// 'x','y'` and `Get-X -f "a"` all yield either no command_name or the cmdlet's own — so the
+// positional distinction the operator alias was trying to enforce is already STRUCTURAL and
+// this list was never what protected it. Removing the two entries therefore cannot re-admit an
+// operator as a call, and a probe over the corpus finds **0** reserved-word targets after the
+// change (`script/m60/powershell-keyword-census.ts`: 73 files, 4,297 calls, 0 reserved).
+//
+// A SHORT NAME IS NOT A KEYWORD. `F`, `R`, `f` and `r` are ordinary PowerShell identifiers, and
+// a user function may take one; the keyword list is for words the language RESERVES.
 
 /**
  * PS5 — the named blocks of an advanced function or script. `about_Functions`
@@ -302,6 +346,96 @@ const isPlausibleSymbolName = (name: string): boolean => {
     if (!ok) return false
   }
   return true
+}
+
+/**
+ * PS-B29 — IS THIS COMMAND NAME A RANGE LITERAL RATHER THAN A NAME?
+ *
+ * `1..3` is PowerShell's range operator, and the pinned grammar models it as a plain
+ * `command` whose `command_name` is the whole text — there is no `range_expression` in the
+ * tree for the BARE spelling (measured: `foreach ($i in 1..3) {}` parses as
+ * `foreach_statement > pipeline > pipeline_chain > command > command_name "1..3"`, while
+ * `$a = 0..255` parses the SAME text as a `command` on the assignment's right-hand side).
+ * `isPlausibleSymbolName` permits `.`, so the generic command branch published
+ * `calls -> 1..3`, `calls -> 0..255`, `calls -> 1..100` — a CALL to a name no symbol can
+ * have, and one no project can declare.
+ *
+ * FOUND BY THE PSD10 CLAIM CENSUS, not by a fixture: the widening's candidate class is
+ * every unclaimed command-position `calls` row, and **224 of its 325 rows were range
+ * literals** — 34 distinct spellings, led by `1..3` (48 rows), `1..1` (41), `1..2` (35),
+ * `1..10` (34), `%` (13). The census verified all 224 as "external", which was the clue:
+ * a project that declares nothing of a spelling is not evidence the spelling is external,
+ * it is evidence the spelling is not a name.
+ *
+ * Two or more consecutive dots with a digit on each side and no letter or underscore in the
+ * run is the range shape. The digit test is what keeps it from touching a legitimate dotted
+ * name (`System.IO.Path` has no `..`), and the letter test keeps it from touching a
+ * `.NET`-nested generic or any name with an identifier character in it.
+ */
+const looksLikeRangeLiteral = (name: string): boolean => {
+  if (name.length < 3) return false
+  const parts = name.split("..")
+  if (parts.length < 2) return false
+  // Splitting on `..` must yield at least two sides, and at least one of them must be a
+  // NUMBER or a VARIABLE — `1..3`, `0..255`, `1..$limit`, `$from..$to`, and the open-ended
+  // `1..` (which the grammar also accepts). A side that carries a LETTER OUTSIDE a variable
+  // is an identifier, and the whole test is refused: `System.IO.Path` splits into
+  // [`System.IO.Path`] and never reaches here, but a hypothetical `Foo..Bar` would and must
+  // not be silenced.
+  let numeric = false
+  for (const side of parts) {
+    if (side.length === 0) continue
+    if (side.charCodeAt(0) === 36 /* $ */) {
+      // `$name` — a variable endpoint. Its characters are an identifier, which is fine:
+      // the SIGIL is what says this side is a value rather than a name.
+      for (let i = 1; i < side.length; i++) {
+        const c = side.charCodeAt(i)
+        const isWord = (c >= 48 && c <= 57) || (c >= 65 && c <= 90) || (c >= 97 && c <= 122) || c === 95
+        if (!isWord) return false
+      }
+      continue
+    }
+    for (let i = 0; i < side.length; i++) {
+      const c = side.charCodeAt(i)
+      if (c < 48 || c > 57) return false
+    }
+    numeric = true
+  }
+  return numeric || parts.some((x) => x.length > 0)
+}
+
+/**
+ * PS-B33 — IS THIS NAME A `Verb-Noun` CMDLET NAME? The ONE fact the invocation operator's
+ * cmdlet test needs, as a character loop rather than a regex.
+ *
+ * The file's own header forbids a regex that decides a fact, and one was deciding this one:
+ * `if (/^[A-Z][a-z]+-/.test(target)) break` at the `&` invocation branch. That is exactly the
+ * shape the policy exists to stop — a source-text match standing in for a property of the name.
+ *
+ * THE PROPERTY, stated once: uppercase letter, then one or more LOWERCASE letters, then a
+ * HYPHEN, then a letter. `Get-ChildItem` is a cmdlet by PowerShell's own naming convention;
+ * `Build` is not (no hyphen), `G-Force` is not (no lowercase run), and `PSGet-Foo` is not
+ * (two leading capitals). This is the same convention the EXTERNALITY reading calls `"cmdlet"`
+ * — see `externalReadingOf` — and the two must agree, or the graph and its claims would use
+ * different definitions of the same word.
+ */
+const looksLikeCmdletName = (name: string): boolean => {
+  // [A-Z][a-z]+-[A-Za-z]
+  if (name.length < 4) return false
+  const c0 = name.charCodeAt(0)
+  if (c0 < 65 || c0 > 90) return false
+  let i = 1
+  let lowers = 0
+  while (i < name.length) {
+    const c = name.charCodeAt(i)
+    if (c < 97 || c > 122) break
+    lowers++
+    i++
+  }
+  if (lowers === 0) return false
+  if (i >= name.length || name.charCodeAt(i) !== 45 /* - */) return false
+  const after = name.charCodeAt(i + 1)
+  return (after >= 65 && after <= 90) || (after >= 97 && after <= 122)
 }
 
 /**
@@ -1690,8 +1824,20 @@ export class RealPowershellAnalyzer implements ASTEngine.LanguageAnalyzer {
     // `calls`/`uses`/`overrides` edge is sourced from). They differ exactly
     // inside a class: a method's owner is the CLASS (containment) while its
     // scope is the METHOD (attribution).
-    interface Frame { owner: string; scope: string; containerLine: number }
-    const frames: Frame[] = [{ owner: fileName, scope: fileName, containerLine: 1 }]
+    // PS-B28 — `signature` is a frame that declares NO locals. An
+    // `interface IShape { [int] Area([int] $scale) }` body is a list of
+    // SIGNATURES: the grammar has no node for the construct, so the body parses
+    // as recovered expressions and `$scale` arrives through the ordinary
+    // assignment reader as a `variable` declaration owned by the interface.
+    // Measured on a controlled file (`interface IShape` + one parameterised
+    // signature): `contains IShape -> scale` and `uses IShape -> IShape.scale`
+    // were BOTH published, so the graph named a local binding in a declaration
+    // that has no body to bind it in. A parameter's binding lifetime in a
+    // signature is the CALLEE's, which this file does not contain, so the honest
+    // record here is nothing — the same ruling PS26 applies to a `hidden`
+    // member and PSD13 applies to a quoted NAME key.
+    interface Frame { owner: string; scope: string; containerLine: number; signature: boolean }
+    const frames: Frame[] = [{ owner: fileName, scope: fileName, containerLine: 1, signature: false }]
     const top = (): Frame => frames[frames.length - 1]
     const atFileScope = (): boolean => frames.length === 1
 
@@ -2206,6 +2352,16 @@ export class RealPowershellAnalyzer implements ASTEngine.LanguageAnalyzer {
         if (n.type === "variable" || n.type === "braced_variable") {
           if (seen.has(n.startIndex)) continue
           seen.add(n.startIndex)
+          // PS-B28 — a SIGNATURE frame has no code, so nothing in it is a read.
+          // The declaration guard above already refuses to DECLARE a recovered
+          // interface parameter; this is the read half of the same fact, and
+          // without it `interface IShape { [int] Area([int] $scale) }` published
+          // `uses IShape -> scale` — a read of a binding that does not exist in a
+          // declaration that has no body. Measured on a controlled file before the
+          // fix: `contains IShape -> scale` AND `uses IShape -> scale`, both from
+          // one bodiless signature. The whole admitted population carries 0
+          // interfaces, so the corpus delta is 0 and the pin is the fixture.
+          if (top().signature) continue
           // F9: SPLATTING. The grammar models `@name` as a `variable` node whose
           // text is `@name` — no sigil — so `stripDollar` left it alone and
           // `New-PSOptions @OptionsArguments` published `uses -> @OptionsArguments`.
@@ -3079,7 +3235,7 @@ export class RealPowershellAnalyzer implements ASTEngine.LanguageAnalyzer {
             returnType: "any",
             parameterForm,
           }, params)
-          frames.push({ owner: fnName, scope: fnName, containerLine: line })
+          frames.push({ owner: fnName, scope: fnName, containerLine: line, signature: false })
           // PS-B21 — A FUNCTION'S PARAMETERS ARE DECLARATIONS IN THE FUNCTION'S OWN
           // SCOPE, and until now they were only METADATA on the function symbol. The
           // lane's own `contains` contract says "a function its locals and parameters",
@@ -3189,7 +3345,7 @@ export class RealPowershellAnalyzer implements ASTEngine.LanguageAnalyzer {
             ...(baseClass ? { baseClass } : {}),
             docstring: this.docstringAbove(names[0].startPosition.row, lines),
           })
-          frames.push({ owner: className, scope: className, containerLine: declLine })
+          frames.push({ owner: className, scope: className, containerLine: declLine, signature: false })
           break
         }
 
@@ -3201,7 +3357,7 @@ export class RealPowershellAnalyzer implements ASTEngine.LanguageAnalyzer {
           declareSymbol(nameNode.text, ASTEngine.SymbolKind.Enum, node, line, {
             docstring: this.docstringAbove(nameNode.startPosition.row, lines),
           })
-          frames.push({ owner: nameNode.text, scope: nameNode.text, containerLine: line })
+          frames.push({ owner: nameNode.text, scope: nameNode.text, containerLine: line, signature: false })
           break
         }
 
@@ -3259,7 +3415,7 @@ export class RealPowershellAnalyzer implements ASTEngine.LanguageAnalyzer {
           }
           // PS3 — the method is now the SCOPE. Its OWNER stays the class, so a
           // `contains` edge from inside still names the class.
-          frames.push({ owner: className, scope: symName, containerLine: line })
+          frames.push({ owner: className, scope: symName, containerLine: line, signature: false })
           // PS-B21 (the class-method half) — MEASURED AND REFUSED, NOT OVERLOOKED.
           // A class method's parameters are not declarations today, so `$a` in
           // `[void] M([int]$a)` is read with no declaration to bind to: on the
@@ -3403,7 +3559,9 @@ export class RealPowershellAnalyzer implements ASTEngine.LanguageAnalyzer {
               // `declareSymbol` stays this branch's job only.
             } else {
               const varNode = findDescendantVariable(left)
-              if (varNode && isDeclarableVariable(varNode.text)) {
+              // PS-B28 — same guard on the assignment path: an interface body's
+              // recovered `$scale` must not become a class-owned local either.
+              if (varNode && !top().signature && isDeclarableVariable(varNode.text)) {
                 const line = varNode.startPosition.row + 1
                 // PS8 — a suppressed name (an automatic variable) is not a
                 // declaration, so it must not become a contained child either.
@@ -3738,6 +3896,14 @@ export class RealPowershellAnalyzer implements ASTEngine.LanguageAnalyzer {
             }
             break
           }
+          // PS-B28 — a SIGNATURE frame declares no locals. See the `Frame.signature`
+          // note: inside an `interface` body the grammar's recovery turns a
+          // parameterised signature into an assignment, and declaring it put a
+          // local in a declaration that has no body. Measured before: `contains
+          // IShape -> scale` plus `uses IShape -> IShape.scale` on a controlled
+          // file; the whole admitted population carries 0 interfaces, so the
+          // corpus delta is 0 and this is pinned by fixture and mutant.
+          if (top().signature) break
           if (!isDeclarableVariable(varNode.text)) break
           const line = varNode.startPosition.row + 1
           const declared = typeSpecText(node)
@@ -4142,7 +4308,7 @@ export class RealPowershellAnalyzer implements ASTEngine.LanguageAnalyzer {
                 docstring: this.docstringAbove(ifaceName.startPosition.row, lines),
               })
               interfaceBlocks.add(nodeKey(node))
-              frames.push({ owner: ifaceName.text, scope: ifaceName.text, containerLine: ifaceLine })
+              frames.push({ owner: ifaceName.text, scope: ifaceName.text, containerLine: ifaceLine, signature: true })
             }
             break
           }
@@ -4197,7 +4363,7 @@ export class RealPowershellAnalyzer implements ASTEngine.LanguageAnalyzer {
               dscDepth++
               dscBlocks.add(nodeKey(node))
               dscOwner.set(nodeKey(node), declared.text)
-              frames.push({ owner: declared.text, scope: declared.text, containerLine: line })
+              frames.push({ owner: declared.text, scope: declared.text, containerLine: line, signature: false })
             }
             break
           }
@@ -4214,7 +4380,7 @@ export class RealPowershellAnalyzer implements ASTEngine.LanguageAnalyzer {
               dscDepth++
               dscBlocks.add(nodeKey(node))
               dscOwner.set(nodeKey(node), firstToken.text)
-              frames.push({ owner: firstToken.text, scope: firstToken.text, containerLine: line })
+              frames.push({ owner: firstToken.text, scope: firstToken.text, containerLine: line, signature: false })
               break
             }
             if (isAssignmentForm) {
@@ -4327,13 +4493,24 @@ export class RealPowershellAnalyzer implements ASTEngine.LanguageAnalyzer {
               // (`instantiates`), not as a plain `calls` edge. Skip it here to avoid
               // publishing both `calls -> New-Object` and `instantiates -> <type>`.
               if (target.toLowerCase() === "new-object") break
-              // Cmdlet names (Verb-Noun, e.g. `Register-ObjectEvent`, `Get-ChildItem`) are
-              // external commands, not user-defined functions. The oracle does not publish
-              // `calls` for cmdlet invocations, so skip them here to avoid fabricating
-              // `calls` edges that the oracle cannot match.
-              if (/^[A-Z][a-z]+-/.test(target)) break
+              // A CMDLET INVOKED THROUGH `&` IS A CALL, AND THIS BRANCH WAS DROPPING IT.
+              //
+              // The old comment here said "the oracle does not publish `calls` for cmdlet
+              // invocations, so skip them". That was false, and it was false in a way the
+              // instrument could prove: `derivePowershellEdges` publishes `calls ->
+              // Get-ChildItem` for the GENERIC spelling and for `& Get-ChildItem` alike, so
+              // the rule suppressed an edge the oracle derives and the analyzer emits in
+              // command position. The two branches now agree.
+              //
+              // MEASURED: `& <Verb-Noun>` is 9 sites across 3 corpus files
+              // (`Receive-Job` 7, `Get-Command` 1, `Test-FileCatalog` 1). Small, and every one
+              // of them is a call the graph did not have. `looksLikeCmdletName` is a character
+              // loop rather than the regex this branch used to carry, because the file's own
+              // header forbids a regex that decides a fact and the zero-regex gate ENFORCED it:
+              // that gate read 1 operation / 1 literal at HEAD while the page claimed 0/0.
               addRel(top().scope, target, ASTEngine.RelationshipType.Calls, 0.9, nameLine, {
                 powershellSpecific: true, invokationOperator: op.text,
+                ...(looksLikeCmdletName(target) ? { externalTarget: true, externalVia: "cmdlet" } : {}),
               })
             }
             break
@@ -4601,6 +4778,59 @@ export class RealPowershellAnalyzer implements ASTEngine.LanguageAnalyzer {
           // variable that is also interpolated on the same line is published once.
           const argElements = findFirstChild(node, "command_elements")
           if (argElements) emitVariableReads(argElements, true, "isArgumentReference")
+          // PS-B29 — a RANGE LITERAL is a value, not a command. `1..3` reaches this branch as a
+          // `command` whose name is the whole text (see `looksLikeRangeLiteral`), and publishing
+          // `calls -> 1..3` names a callee no symbol can have. MEASURED over the whole admitted
+          // population before this guard: 224 such rows over 34 distinct spellings, every one of
+          // them a range. The ARGUMENTS above are still read, because a range's endpoints can
+          // carry variables (`1..$n`) and that read is the real fact on the line.
+          // PS-B30 — A DOTTED NUMERIC RUN IS NOT A CALLEE. `1.2.3.4` in command position is
+          // numeric-literal recovery, and `isPlausibleSymbolName` permits `.`, so it published
+          // `calls -> 1.2.3.4` — a callee no symbol can have, in the same class as PS-B24's
+          // member leaf (`$1.2.3.4` published `uses -> 2.3`). The externality pass ALREADY
+          // refused to CLAIM these (`hasLetter` at the claim site), which is why they surfaced
+          // in the PSD10 census as "verified" — an unclaimed row the project declares nothing
+          // of. The claim was withheld and the EDGE kept, so the graph still named the thing.
+          // A name with no ASCII letter and no underscore is a number, a version or a parse
+          // shape; none of the three is a command.
+          let commandNameHasLetter = false
+          for (let ci = 0; ci < leaf.length; ci++) {
+            const c = leaf.charCodeAt(ci)
+            if ((c >= 65 && c <= 90) || (c >= 97 && c <= 122) || c === 95) { commandNameHasLetter = true; break }
+          }
+          if (!commandNameHasLetter) break
+          if (looksLikeRangeLiteral(leaf)) {
+            // A RANGE'S ENDPOINTS CAN STILL BE READS. `1..$limit` is a range whose upper bound
+            // is a variable, and the read of `$limit` is the real fact on the line — the
+            // `command_elements` pass above cannot see it, because a range arrives as a
+            // `command_name` and not as `command_elements`. MEASURED on the fixture: without
+            // this, silencing the call edge also silenced the read.
+            // The grammar gives the whole range to ONE `command_name` TOKEN, so there is no
+            // `variable` child for `emitVariableReads` to descend into — the sigil is inside the
+            // token's text. Scan the text for `$name` runs and publish each as a read.
+            const nameNode = findFirstChild(node, "command_name")
+            if (nameNode) {
+              const text = nameNode.text
+              for (let i = 0; i < text.length; i++) {
+                if (text.charCodeAt(i) !== 36 /* $ */) continue
+                let e = i + 1
+                while (e < text.length) {
+                  const c = text.charCodeAt(e)
+                  const isWord = (c >= 48 && c <= 57) || (c >= 65 && c <= 90) || (c >= 97 && c <= 122) || c === 95
+                  if (!isWord) break
+                  e++
+                }
+                if (e === i + 1) continue
+                const vname = text.slice(i + 1, e)
+                i = e - 1
+                if (isAutomatic(vname) || isQualified(vname)) continue
+                addRel(top().scope, `${top().owner}.${vname}`, ASTEngine.RelationshipType.Uses, 0.9, nameNode.startPosition.row + 1, {
+                  powershellSpecific: true, isVariableReference: true, isRangeEndpoint: true,
+                })
+              }
+            }
+            break
+          }
           addRel(top().scope, leaf, ASTEngine.RelationshipType.Calls, leaf.includes("-") ? 0.9 : 0.6, nameLine, {
             powershellSpecific: true,
           })
