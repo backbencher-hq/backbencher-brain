@@ -1300,6 +1300,41 @@ function dropBashExportEdges(r: any) {
   return { ...r, relationships: (r.relationships ?? []).filter((x: any) => x.type !== "exports") }
 }
 
+/**
+ * BD20 regression — restore the bare SPELLING test.
+ *
+ * The shipped guard is `SHELL_BUILTINS.has(cmdName) && !ctx.localFunctions.has(cmdName)`.
+ * This injects exactly the pre-fix shape: a call to a name in the builtin list loses its
+ * `calls` edge even when the file DECLARES a function of that name. Measured cost of the
+ * unfixed shape on the admitted population: 51 sites (test 35, help 14, popd 1, pushd 1).
+ *
+ * Direction: it must be CAUGHT by `bash/builtin-name-shadowed-bd20`, whose REQUIRE half pins
+ * the two shadowed calls. It cannot be caught by any fixture that never declares a
+ * builtin-named function — which was every fixture before this one, and is why the defect
+ * survived every gate.
+ */
+function dropBashShadowedBuiltinCalls(r: any) {
+  const declared = new Set<string>((r.symbols ?? []).filter((s: any) => s.kind === "function").map((s: any) => String(s.name)))
+  const BUILTINS = new Set([
+    "echo","printf","cd","pwd","exit","return","break","continue","shift","source",".","export","local",
+    "declare","typeset","readonly","set","unset","alias","unalias","trap","eval","exec","true","false",
+    "test","[","command","builtin","type","let","pushd","popd","dirs","wait","jobs","fg","bg","kill","read",
+    "readarray","mapfile","getopts","ulimit","umask","times","enable","help","hash","bind","compgen",
+    "complete","compopt","logout","suspend","caller","disown","shopt","history","fc","coproc",":",
+  ])
+  return {
+    ...r,
+    relationships: (r.relationships ?? []).filter((x: any) => {
+      const t = String(x.type ?? x.relationshipType ?? "").toLowerCase()
+      if (t !== "calls") return true
+      const name = String(x.target ?? "")
+      // the pre-fix shape: a builtin NAME suppresses the edge regardless of a declaration
+      if (BUILTINS.has(name) && declared.has(name)) return false
+      return true
+    }),
+  }
+}
+
 function dropBashModuleSymbol(r: any) {
   return { ...r, symbols: (r.symbols ?? []).filter((s: any) => s.kind !== "module") }
 }
@@ -17480,6 +17515,13 @@ export const MUTANTS: Mutant[] = [
     defectClass: "relationship-loss",
     description: "BD1 regression: the 3-field edge identity returns, collapsing three call sites of one callee onto one row — the state M59/#822 says can never be per-site (per-site-lines-821)",
     transform: collapseBashEdgeIdentity,
+  },
+  {
+    id: "bash/builtin-shadowing-dropped",
+    language: "bash",
+    defectClass: "relationship-loss",
+    description: "BD20 regression: a builtin NAME suppresses the calls edge even when the file declares a function of that name — the pre-fix shape, 51 sites on the admitted population (builtin-name-shadowed-bd20)",
+    transform: dropBashShadowedBuiltinCalls,
   },
   {
     id: "bash/edge-lines-dropped",
