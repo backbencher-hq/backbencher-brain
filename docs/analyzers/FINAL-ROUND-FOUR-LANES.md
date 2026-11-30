@@ -1627,3 +1627,51 @@ D2, E1, E2, E3.
 replaced by an id that was never written). Every one was invisible to fixtures, mutants, the completeness
 inventory and the verdict gate. The single rule that resolves all of them: **a declaration outranks a
 vocabulary, and a name is not a fact about a position.**
+
+## R45 — erlang re-measured post-D-4 and CORRECTED ITS OWN NUMBER by a factor of four
+
+`ddbc189b0`. Verified by the lead, three ways.
+
+**The arm, both columns from the artifact:**
+
+| | q2 arm | d4 arm | delta |
+| --- | ---: | ---: | ---: |
+| edges | 1,028,049 | **1,028,057** | +8 |
+| resolved | 887,732 | **887,740** | +8 |
+| amb(decl) | 105,505 | 105,505 | 0 |
+| **unresolved** | **34,810** | **34,810** | **0** |
+
+Partition re-added by the lead from the classes: `10,649 + 942 + 4,340 + 2,186 + 16,693 = 34,810`,
+W1 0, U0 0 — **EXACT.** Not one class moved, which is the correct answer: a fix that restores *suppressed*
+edges adds edges that arrive already-resolved and never enter the residual.
+
+**The self-correction, verified by the lead counting the analyzer's own output:**
+
+```
+erlang.erl    D-4 local spawn edges: 2   (spawn_link @10663, @10665)
+proc_lib.erl  D-4 local spawn edges: 6   (spawn @147,@156,@187; spawn_link @167,@176,@212)
+TOTAL: 8     <- the lane's revised figure, exact
+```
+
+The lane's original estimate was **37**, from a regex over `spawn\s*\(` — which counts definition heads,
+remote calls, and arities the file never declares. Only the analyzer knows which `(name, arity)` pairs are
+*local*. **The lead's own first two probes also got this wrong** (63, then 13) by counting any target
+containing `spawn`; the correct count needs `SPAWN_BIFS`'s exact three names **and** the absence of a module
+qualifier. That difficulty is itself the point: three plausible derivations, three wrong answers, and only
+the analyzer's own edge set gave 8.
+
+**The lane's conclusion is the round's thesis applied to its own work:**
+> an estimate is not a measurement, and +8 against a 34,810 wall is proportionate to a defect with 8 real
+> sites — not to one with 37.
+
+It also **withdrew a second claim it had itself written**: the spec said *"D-4 bound 130 more"*; the census
+shows Q1's `10,779 → 10,649` came from the q2 arm, and D-4 added nothing to it. Corrected in place.
+
+**Two supersessions recorded, not replaced** — the spec now names the `d4` arm and keeps the 265,730 and
+44,886 partitions beside it with their own artifact paths, so the whole chain 265,730 → 44,886 → 34,810 →
+34,810 is re-derivable from tracked files.
+
+Gates: `tsc` clean · fixtures **33/33** · mutants **54/54** · inventory 134 types 8/8 · docs gate 50/50.
+
+**erlang's wall is now stated correctly and matches the code.** Its only remaining item is the reviewer pass
+on paths it has not audited — no number, citation or gate is outstanding.
