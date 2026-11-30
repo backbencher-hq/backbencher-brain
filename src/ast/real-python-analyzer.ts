@@ -455,6 +455,13 @@ interface PythonContext {
    */
   conditionalImportBindingSites?: Map<string, Array<{ module: string; start: number; end: number }>>
   /**
+   * THE LOCAL NAMES THIS FILE'S RELATIVE IMPORTS BIND, with the specifier as written. PY-D50 uses it
+   * ONLY where the project index proves the name model has no answer (`symbolCounts !== 1`), which is
+   * what makes the claim additive: the same claim emitted UNCONDITIONALLY cost 73,291 resolutions
+   * (PY-D43), and that measurement is why the map is read behind the index and not on its own.
+   */
+  relativeImportBindings?: Map<string, { specifier: string; binding: string }>
+  /**
    * THE COMPLETE PROJECT INDEX'S ANSWER for one imported module: `project-local` (the repo ships
    * the module — resolve, never claim external), `third-party` (the complete index's `modules`
    * says the project does not ship it — claim territory) or `unknown` (a same-named file exists
@@ -1257,6 +1264,7 @@ export class RealPythonAnalyzer implements ASTEngine.LanguageAnalyzer {
     ctx.conditionalImportBindings = IMPORT_BINDINGS.conditional
     ctx.conditionalImportBindingBlocks = IMPORT_BINDINGS.conditionalBlocks
     ctx.conditionalImportBindingSites = IMPORT_BINDINGS.conditionalSites
+    ctx.relativeImportBindings = IMPORT_BINDINGS.relative
     // A NAME THIS FILE REBINDS AT MODULE SCOPE IS NOT THE IMPORT'S ANY MORE. `import os` then
     // `os = build_client()` leaves the import statement in the file and the name bound to a VALUE —
     // the exact shape a rule keyed on the import list would certify. `collectGlobalWriteNames`
@@ -1566,6 +1574,8 @@ export class RealPythonAnalyzer implements ASTEngine.LanguageAnalyzer {
     this.applyProjectIndexFacts(ctx, context)
     // PY-D47 — the qualified base, claimed only where the index proves the leaf is AMBIGUOUS.
     this.applyIndexQualifiedBaseClaims(ctx, context)
+    // PY-D50 — a relative import's binding, claimed only where the name model has no answer.
+    this.applyIndexRelativeBindingClaims(ctx, context)
     this.classifyEvidenceTier(ctx.relationships)
     // AND LAST, the language-namespace claim: it runs over the COMPLETE relationship set — so
     // that an edge added by any of the passes above is certified too — and it only ADDS a
@@ -5473,6 +5483,7 @@ export class RealPythonAnalyzer implements ASTEngine.LanguageAnalyzer {
     const out = new Map<string, string>()
     const shapes = new Map<string, "item" | "alias" | "namespace">()
     const conditional = new Set<string>()
+    const relative = new Map<string, { specifier: string; binding: string }>()
     const dataclasses = new Map<string, { kind: "item" | "module"; endIndex: number }>()
     const seenBindings = new Set<string>()
     let hasWildcard = false
@@ -5498,6 +5509,10 @@ export class RealPythonAnalyzer implements ASTEngine.LanguageAnalyzer {
     }
     const put = (bound: string, module: string, shape: "item" | "alias" | "namespace", statement: Node, item?: string, isConditional = false): void => {
       if (bound.length === 0 || module.length === 0) return
+      // A RELATIVE IMPORT'S LOCAL BINDING, kept for the claim the index scopes. Emitted UNCONDITIONALLY
+      // this cost 73,291 resolutions (PY-D43); behind `symbolCounts > 1` it cannot displace one, because
+      // that is a name the model is guaranteed not to answer.
+      if (module.startsWith(".") && !relative.has(bound)) relative.set(bound, { specifier: module, binding: bound })
       if (isConditional) {
         conditional.add(bound)
         const range = blockRangeOf(statement)
@@ -5595,7 +5610,7 @@ export class RealPythonAnalyzer implements ASTEngine.LanguageAnalyzer {
       }
     }
     if (hasWildcard) dataclasses.clear()
-    return { bindings: out, shapes, dataclasses, conditional, conditionalBlocks, conditionalSites }
+    return { bindings: out, shapes, dataclasses, conditional, conditionalBlocks, conditionalSites, relative }
   }
 
   /**
@@ -7068,6 +7083,54 @@ export class RealPythonAnalyzer implements ASTEngine.LanguageAnalyzer {
    * stripping it (`from .types import UUID` became a verified stdlib edge — 6 false
    * `verified external` rows).
    */
+  /**
+   * PY-D50 (2026-11-27) — A RELATIVE IMPORT'S BINDING, CLAIMED ONLY WHERE THE NAME MODEL HAS NO ANSWER.
+   *
+   * `from .utils import urlparse` binds `urlparse` in this file, and no declaration HERE answers to it.
+   * Measured on the whole population: **3,163 unresolved rows** name a binding a relative import
+   * introduced (2,786 bare, 377 aliased; 711 files). The claim shape has existed since PY-D43 — and so
+   * has its price: emitted UNCONDITIONALLY it converted 3,014 rows and TOOK 73,291 resolutions, because
+   * an import-evidence claim is authoritative over the name model at the arbiter. The lane reverted it
+   * rather than narrowing, because a per-file analyzer could not tell which rows the model had answered.
+   *
+   * THE INDEX CAN TELL. `projectIndex.symbolCounts` is the project's own declaration count per name:
+   * `1` means the name model WILL answer the row, and a claim there would replace a resolution with a
+   * binding; `0` or `>1` means it will not, and a claim on those rows is ADDITIVE by construction.
+   * Everything else is unchanged from the refused version: the binding must come from this file's own
+   * relative import, the target must not be declared here, and the row must not already carry a claim.
+   */
+  private applyIndexRelativeBindingClaims(ctx: PythonContext, context?: ASTEngine.AnalyzeContext): void {
+    const index = context?.projectIndex
+    if (!index || index.complete !== true) return
+    const counts = index.symbolCounts
+    if (!counts || typeof counts.get !== "function") return
+    const relatives = ctx.relativeImportBindings
+    if (!relatives || relatives.size === 0) return
+    const declaredHere = new Set<string>()
+    for (const s of ctx.symbols) {
+      const nm = String(s.name ?? "")
+      if (nm.length > 0) declaredHere.add(nm)
+    }
+    for (const r of ctx.relationships) {
+      const md = (r.metadata ?? {}) as Record<string, any>
+      if (md.isExternalTarget === true) continue
+      if (md.importedBinding !== undefined || md.importedName !== undefined || md.receiverImport !== undefined) continue
+      if (md.owner !== undefined || md.localBinding === true) continue
+      if (md.languageNamespace !== undefined) continue
+      const target = String(r.target ?? "")
+      if (target.length === 0 || target.includes(".") || target.includes(":")) continue
+      if (declaredHere.has(target)) continue
+      // THE SCOPING CONDITION, and the whole reason this claim is admissible: the name model answers
+      // a name declared EXACTLY ONCE, so a claim is unsound there and sound everywhere else.
+      const count = counts.get(target) ?? 0
+      if (count <= 1) continue
+      const bound = relatives.get(target)
+      if (bound === undefined) continue
+      if (bound.specifier.length === 0 || bound.binding.length === 0) continue
+      md.importedBinding = { specifier: bound.specifier, binding: bound.binding }
+    }
+  }
+
   /**
    * PY-D47 (2026-11-27) — THE QUALIFIED BASE, USED WHERE IT IS THE ONLY EVIDENCE LEFT.
    *
