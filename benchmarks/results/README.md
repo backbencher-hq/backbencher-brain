@@ -14,13 +14,14 @@ before the right ones, because that is the reason to trust it.
 
 ### Track A — does an agent do better with bb? (needs the model; noisy)
 
-0. **`DIFFERENTIATOR.md`** — **does bb have ONE thing nothing else can do? The capability is real;
-   the delivery is broken.** On an 11,875-file polyglot repo bb stores **932 correct C++ → C call
-   edges** resolving real calls to real header definitions — an edge no per-language language server
-   can produce — and then returns `factCount: 0` for a symbol with 722 stored rows, because
-   `cross_language_hover.ts:569` discards every `name-resolution` row and the counters that explain
-   it never reach the answer. **This page's first verdict (FALSIFIED, close the project) was WRONG
-   and is retracted on the page itself**, together with an invalid `bb_impact` comparison.
+0. **`DIFFERENTIATOR.md`** — **does bb have ONE thing nothing else can do? Yes: cross-language
+   resolution.** On an 11,875-file polyglot repo bb stores **932 correct C++ → C call edges**
+   resolving real calls to real header definitions — an edge no per-language language server can
+   produce. It was **not deliverable**: the tool returned `factCount: 0` for a symbol with 722
+   stored rows because every `name-resolution` row was discarded. **Fixed and gated** (48/48,
+   red-then-green): `DBGERROR_HR` 0 → 200 facts, collisions still excluded and now counted. The
+   page's first verdict (FALSIFIED, close the project) was **wrong and is retracted on the page**.
+   Not yet shown: that an agent benefits from these facts.
 0. **`typescript/TS-ANSWER.md`** — **the answer.** 13 tasks, both arms, pooled and paired: no
    measurable effect (mean Δ −0.049, p=0.33, CI [−0.138, +0.039]), and the sign is stable under
    every single-pair removal. Read its Limits section before quoting any number.
