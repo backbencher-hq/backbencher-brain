@@ -31,7 +31,9 @@ The artifacts, all committed beside this page:
 
 | artifact | what it is |
 |---|---|
-| `validation/m14/measurements/erlang-final-gate-2026-11-29-q2.txt` | **CURRENT** whole-population arm, 140,317 DUMP rows (equal to ambiguous+unresolved — checked), 1,028,049 edges |
+| `validation/m14/measurements/erlang-final-gate-2026-11-29-d4.txt` | **CURRENT** whole-population arm, 140,317 DUMP rows (equal to ambiguous+unresolved — checked), 1,028,057 edges |
+| `validation/m14/measurements/erlang-cause-census-d4.json` | **CURRENT** exact partition of its 34,810-row residual |
+| `validation/m14/measurements/erlang-final-gate-2026-11-29-q2.txt` | the previous arm (same 34,810 wall, 8 fewer resolved edges), kept so the delta is re-derivable |
 | `validation/m14/measurements/erlang-cause-census-q2.json` | **CURRENT** exact partition of its 34,810-row residual |
 | `validation/m14/measurements/erlang-final-gate-2026-11-29-qb.txt` | the previous arm (44,886 wall), kept so the delta is re-derivable |
 | `validation/m14/measurements/erlang-cause-census-qb.json` | its partition |
@@ -51,6 +53,7 @@ Newest first. Nothing here is edited in place: a superseded figure keeps its row
 | unresolved wall | 265,730 | 44,886 | **Q-B**: a remote call's target spells `<module>:<name>/<arity>`; ER-D1's arity-losing half overturned by measurement | the `qb` arm |
 | unresolved wall | 44,886 | **34,810** | **Q2 + D-2 + D-3**: qualified TYPE references spell their arity; remote records name the record; qualified fun values spell theirs | the `q2` arm |
 | `Q1_qualified_remote_call` | 231,623 | 10,649 | Q-B bound 220,844 of them | both arms |
+| the `q2` arm itself | superseded | **superseded by the `d4` arm** | D-4 landed AFTER it and added 8 resolved `calls` edges; a headline measured before a change describes the old code | `erlang-final-gate-2026-11-29-d4.txt` |
 | `Q2_qualified_reference` | 10,882 | **942** | Q2's arity-exact type spelling; the residue is the 1,689 rows no repository declares | the `q2` arm |
 | `B2_bare_declared_nowhere_in_corpus` | 16,699 | 16,693 | D-2/D-3 respelled 6 `uses` rows out of the bare-name class | the `q2` arm |
 | resolved edges | 671,337 | 878,228 | Q-B | the `qb` arm |
@@ -111,6 +114,29 @@ same arithmetic, opposite sign, because most type names are declared once. The a
 used anyway: it binds the same rows, costs nothing, and cannot collapse `maps:iterator/0` with
 `maps:iterator/2`. Measured by `script/m14/verify-erlang-qualified-type.ts`; after the fix Q2 fell
 **10,882 → 942**, and the residue is exactly the 1,689 admitted by the partition.
+
+---
+
+## 3b. D-4 — a BIF name decided whether a call edge existed at all
+
+**The defect:** `SPAWN_BIFS.has(callee.text)` returned BEFORE any edge was emitted, so a module
+declaring its own `spawn/1` published the declaration and then produced **no call edge for the call
+to it** — the analyzer contradicting itself within one file. Fourth instance this round of the fleet's
+identified class: a NAME deciding an edge instead of the declaration it resolves against.
+
+**The fix:** the test is `ctx.declaredFnKeys.has(fnKey(name, arity))` — the file's own table. An
+undeclared `spawn*` is the runtime BIF and keeps the old behaviour.
+
+**What it actually bought, measured rather than estimated:** the `d4` arm reports **1,028,057 edges
+against the `q2` arm's 1,028,049 — +8, every one resolved, and the 34,810 wall is UNCHANGED.** The
+eight are `erlang.erl` (2) and `proc_lib.erl` (6).
+
+**My own estimate was wrong and is corrected here rather than quietly dropped.** I published "5 files,
+37 sites" from a regex. The analyzer's own output is 8, and the arm agrees exactly. A regex over
+`spawn\s*\(` counts definition heads, remote calls and arities the file never declares; only the
+analyzer knows which `(name, arity)` pairs are local. **The lesson is the one this page exists for: an
+estimate is not a measurement, and +8 resolved edges against a 34,810 wall is proportionate to a defect
+with 8 real sites — not to one with 37.**
 
 ---
 

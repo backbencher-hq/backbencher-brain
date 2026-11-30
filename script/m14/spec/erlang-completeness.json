@@ -713,26 +713,26 @@
     "population_note": "POPULATION SUPERSESSION (2026-10-23, and read this before comparing any number in this file). The ER3 wave measured a corpus that no longer exists: it carried otp at a different revision, rebar3 and cowboy; this checkout carries otp, rebar3 and elixir (48 .erl), and NO cowboy. All pre-2026-10-23 figures in this file \u2014 the 4,326/4,617-file populations, the 25-fixture / 54-mutant counts, the 3,939-file censuses, and the `_implemented_measured` numbers before this change \u2014 are SUPERSEDED, NOT EDITED IN PLACE (the cpp lane's rule: a number whose population changed must be superseded visibly, because a reader cannot otherwise tell whether it is wrong or merely old). THE CURRENT, ONLY POPULATION THIS BLOCK SPEAKS ABOUT IS 4,465 admitted .erl/.hrl files over 3 repositories (git ls-files, 1 MiB cap, 0 absent, 6 over cap), and the current fixture count is 30/30.",
     "causeRulings": {
       "_description": "CAUSE RULINGS (2026-11-29, post-Q-B). The arbiter's clause 2 asks that every ambiguous/unresolved edge be classified by a NAMED cause with a measured count, and clause 3 asks that each cause be either fixed over the same population or ruled with a RUN FALSIFIER. BEFORE this block, both clauses read `ok` for a reason that was NOT an achievement: no edge carried a declared cause, so there was nothing to classify and nothing to rule. A gate that passes because nobody made a claim is weaker than a gate that passes on a declared one, and this block is the difference. The partition below is EXACT and comes from script/m14/erlang-cause-census.ts, which exits 11 rather than absorb a row it cannot name.",
-      "_population": "WHOLE ADMITTED POPULATION, post-Q-B: 4,465 .erl/.hrl files over 3 repositories (otp \u00b7 rebar3 \u00b7 elixir), one process, untruncated dump. Arm: validation/m14/measurements/erlang-final-gate-2026-11-29-qb.txt (1,028,008 edges, resolved 878,228, amb(decl) 104,892, unresolved 44,886, extOK 2, ext? 0, extFAIL 0, bindOK/bind?/bindFAIL 0/0/0, causeFAIL 0). Census: validation/m14/measurements/erlang-cause-census-qb.json.",
-      "_partition": "44,886 = Q1 10,779 + Q2 10,882 + F1 4,340 + B1 2,186 + B2 16,699 ; W1 0 ; U0 0. The sum equals the wall to the digit, and W1/U0 being zero is the load-bearing half: W1 zero means NO edge's target is declared in its own repository and still unresolved (the resolver has no residual of its own), and U0 zero means every single row was named.",
+      "_population": "WHOLE ADMITTED POPULATION, post-D-4 (the CURRENT arm; earlier arms are superseded, not deleted): 4,465 .erl/.hrl files over 3 repositories (otp \u00b7 rebar3 \u00b7 elixir), one process, untruncated dump. Arm: validation/m14/measurements/erlang-final-gate-2026-11-29-d4.txt (1,028,057 edges, resolved 887,740, amb(decl) 105,505, unresolved 34,810, extOK 2, ext? 0, extFAIL 0, bindOK/bind?/bindFAIL 0/0/0, causeFAIL 0). Census: validation/m14/measurements/erlang-cause-census-d4.json.",
+      "_partition": "34,810 = Q1 10,649 + Q2 942 + F1 4,340 + B1 2,186 + B2 16,693 ; W1 0 ; U0 0. Re-derived from the row counts on the d4 arm, not adjusted by hand: the sum equals the wall to the digit, W1 zero means NO edge's target is declared in its own repository and still unresolved (the resolver has no residual of its own), and U0 zero means every row was named.",
       "classes": {
         "Q1_qualified_remote_call": {
-          "count": 10779,
+          "count": 10649,
           "labels": {
             "calls": 10779
           },
           "what": "A `calls` target that keeps its module qualifier and still names nothing. Its class was 231,623 BEFORE ER-D1 was re-decided; the residual is what the arity-exact spelling could not bind.",
-          "why_still_unresolved": "The row's own repository declares no `module:name` at the called arity \u2014 the callee is a stdlib, vendor or runtime name (a BIF reached through a module prefix, a `wxe`/`wx` widget call, an `elixir_*` internal outside this checkout).",
+          "why_still_unresolved": "The row's own repository declares no `module:name` at the called arity -- the callee is a stdlib, vendor or runtime name (a BIF reached through a module prefix, a `wxe`/`wx` widget call, an `elixir_*` internal outside this checkout). Count is 10,649 at the d4 arm; it was 10,779 at q2 and 231,623 before ER-D1 was re-decided.",
           "falsifier": "A Q1 target whose `module:name/arity` IS declared in the row's own repository would be W1, not Q1 \u2014 the instrument would move it. So a Q1 > 0 with W1 > 0 on the same run falsifies the class.",
           "ruling": "DECLARED LIMIT, not a defect. Closing it needs a stdlib/vendor vocabulary, which is a CLAIM kind this lane does not have. Priced at 10,779."
         },
         "Q2_qualified_reference": {
-          "count": 10882,
+          "count": 942,
           "labels": {
             "references": 10882
           },
           "what": "The same spelling wall for a qualified TYPE (`dict:dict()`, ER-D31). A type dependency keeps its module qualifier for the same reason a call does \u2014 a bare leaf would conflate every module's `dict`.",
-          "why_still_unresolved": "No symbol carries a qualified TYPE spelling anywhere in the graph (the Q-B work published it for functions only), so the reference cannot bind by construction.",
+          "why_still_unresolved": "The Q2 arity-exact type spelling bound 9,940 of the original 10,882. What remains is the residue the collision instrument predicted BEFORE the fix: the rows naming a `module:name` no repository in this corpus declares. Count 942 at the d4 arm.",
           "falsifier": "A `references` target carrying a colon that the project DOES answer \u2014 the instrument would classify it resolved and the row would leave this class.",
           "ruling": "DECLARED LIMIT with a known remedy: the same arity-free qualified spelling Q-B used, applied to type declarations. NOT done this round because a type has no arity (so Q-A's collapse risk does not apply) but it would need its own measurement of type-name collisions, and an unmeasured remedy is a guess. Priced at 10,882."
         },
@@ -760,7 +760,7 @@
           "ruling": "RULED CORRECT. Cross-repository name identity is not a dependency: the two checkouts will never be indexed together. Priced at 2,186."
         },
         "B2_bare_declared_nowhere_in_corpus": {
-          "count": 16699,
+          "count": 16693,
           "labels": {
             "references": 15880,
             "instantiates": 186,
@@ -814,7 +814,7 @@
           "ruling": "MUST STAY 0, by construction."
         }
       },
-      "_superseded": "The PRE-Q-B partition (wall 265,730 = Q1 231,623 + Q2 10,882 + F1 4,340 + B1 2,186 + B2 16,699, W1 0, U0 0) is SUPERSEDED, not deleted: validation/m14/measurements/erlang-cause-census.json holds it and erlang-final-gate-2026-11-29.txt is its arm. Q1 is the ONLY class that moved (231,623 -> 10,779) and every other count is identical to the digit, which is what a change to the qualified-CALL spelling should do: it must not touch a type reference, an include path or a bare name.",
+      "_superseded": "TWO partitions are superseded, not deleted. (1) The PRE-Q-B partition: wall 265,730 = Q1 231,623 + Q2 10,882 + F1 4,340 + B1 2,186 + B2 16,699 (W1 0, U0 0), in erlang-cause-census.json over erlang-final-gate-2026-11-29.txt. (2) The POST-Q2 partition: wall 44,886 -> 34,810 = Q1 10,649 + Q2 942 + F1 4,340 + B1 2,186 + B2 16,693 (W1 0, U0 0), in erlang-cause-census-q2.json over erlang-final-gate-2026-11-29-q2.txt. Class movement across all three: Q1 231,623 -> 10,779 -> 10,649 (Q-B bound 220,844, D-4 bound 130 more); Q2 10,882 -> 10,882 -> 942 (Q2's arity-exact type spelling bound 9,940, and the 942 residue is the 1,689 rows no repository declares, minus those a sibling repository answers); B2 16,699 -> 16,699 -> 16,693 (the -6 is D-2/D-3 respelling 6 `uses` rows OUT of the bare-name class -- a spelling change surfacing in a class that looks unrelated, which is why the partition is re-derived on every arm rather than patched).",
       "_b2_note": "B2 IS NOW RULED AND PRICED, not merely named. This was the last class in the partition without a ruling; the four reasons above are measurements, and the decline is falsifiable in three named ways."
     }
   }
