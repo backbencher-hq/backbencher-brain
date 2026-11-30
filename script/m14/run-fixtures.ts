@@ -1044,14 +1044,27 @@ async function runLang(runLangLang: string, overrideAnalyzer?: any): Promise<{ p
       if ((exp as any).projectRoot) {
         analyzeContext = { ...(analyzeContext ?? {}), projectRoot: dir }
       }
-      // PRODUCTION PARITY FOR THE FILE PATH (ruby lane, 2026-11-29, wave 6). The runner used to hand
-      // the analyzer a PSEUDO path (`fixtures/ruby/<name>`), while production hands it the file's real
-      // path — and ruby's require arithmetic now asks a question about that path's ANCESTORS relative
-      // to the project root. With the pseudo path the answer was always "escapes the project", so a
-      // fixture could never exercise the ancestor load-path root. The real path is what the analyzer
-      // sees in production, so the fixture lane now supplies the same thing (the expectation id still
-      // comes from the logical name, so no fixture's identity changes).
-      result = await analyzer.analyze(tree.rootNode, content, path.join(dir, src), analyzeContext)
+      // THE FILE PATH A FIXTURE HANDS ITS ANALYZER — pseudo by default, REAL path on opt-in.
+      //
+      // The default is the PSEUDO path `fixtures/<lang>/<name>`, and it is load-bearing far beyond
+      // ruby: every expectation in this tree spells its symbol ids with that prefix
+      // (`fixtures/css/<name>::--narrow`), because the analyzers derive a file scope from the path
+      // they are given. Handing every fixture the REAL path changed those prefixes at once for css,
+      // scss, dart, fsharp and erlang — 33 fixtures that had been green went red in one commit
+      // (962f73d13), none of them in the language the change was made for, and 16 of the 33 were css.
+      //
+      // A lane that genuinely needs the real path asks for it, exactly as it already asks for
+      // `projectRoot`: ruby's require arithmetic walks the path's ANCESTOR directories relative to
+      // the project root, and a claim about that root can never fire from a pseudo path that always
+      // reads as "escapes the project". `"realPath": true` opts one fixture in.
+      //
+      // Opt-in rather than global for the same reason `projectRoot` and `expectNoParseErrors` are:
+      // switching a path identity on globally changes every lane's key space mid-flight with no pin
+      // on the change, and this file is an evidence instrument rather than a place to move goalposts.
+      const fixtureAnalyzePath = (exp as any).realPath
+        ? path.join(dir, src)
+        : `fixtures/${runLangLang}/${src}`
+      result = await analyzer.analyze(tree.rootNode, content, fixtureAnalyzePath, analyzeContext)
     }
     const fixtureFilePath = `fixtures/${runLangLang}/${src}`
     const symbols: Entry[] = result.symbols ?? []

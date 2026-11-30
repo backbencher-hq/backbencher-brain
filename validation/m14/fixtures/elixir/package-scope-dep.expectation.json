@@ -1,5 +1,6 @@
 {
   "projectRoot": true,
+  "realPath": true,
   "expectRelationships": [
     {
       "type": "calls",
