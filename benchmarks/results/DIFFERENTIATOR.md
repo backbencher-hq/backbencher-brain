@@ -292,6 +292,44 @@ sqlite3 ~/.bb/projects/<id>/brain.db \
 
 ---
 
+## After the fix — measured, same repository, same index
+
+The three defects above were fixed and gated (commit `bea636c99`), then the same calls were re-run
+against the **same** 11,875-file index, with no re-index:
+
+| symbol | before fix | after fix | correct? |
+|---|---|---|---|
+| `DBGERROR_HR` | `storedRowCount 722`, `factCount` **0** | `storedRowCount 722`, `factCount` **200** | ✅ 200 is the declared limit; the facts name their call sites (`callSiteLine 23`) |
+| `GetServiceCurrentState` | `storedRowCount 3`, `factCount` **0** | `storedRowCount 3`, `factCount` **3** | ✅ the three real C++ → C calls |
+| `createPackages` | `storedRowCount 2`, `factCount 0` | `storedRowCount 2`, `factCount` **0**, `nameOnlyCandidateCount` **2** | ✅ the 2 fabricated rows are still excluded, and now the exclusion is counted |
+| `focusBySelector` | `storedRowCount 0` | `storedRowCount 0` | ✅ C#↔JS is not a declared bridge pair — policy, declared not silent |
+
+**So the capability is now deliverable.** The C++ → C resolution facts that the tool previously
+discarded are reported, marked `candidate: true` at tier `inferred` / confidence `0.5` (honest — the
+binding basis is name-resolution), and the collisions remain excluded with a count that explains
+them.
+
+### The gates that hold this
+
+| gate | result | what it proves |
+|---|---|---|
+| `validation/tools/bb_cross_language/verify-cross-language.ts` | **48/48, 8/8 mutants** | new checks G13a–G13g seed two rows differing **only** in `metadata.line`; reverting the one-line rule makes G13a/b/c fail with `factCount=0` — red-then-green proven |
+| `script/m26/verify-cross-language-hover.ts` | **21/21, 5/5 mutants** | the hover projection still marks candidates correctly |
+| `script/m21/verify-i2-postprocessing.ts` | **27/28** (1 environmental: missing rake corpus) | reverting the status fix makes it fail with `persisted=complete` — red-then-green proven |
+| `script/bench/selftest.sh` | **50/50** | no regression elsewhere |
+
+### What is verified and what is not
+
+- **Verified:** the fix recovers real edges and still excludes name collisions, on a real index; the
+  gates go red without each fix; the status defect reproduces and is repaired.
+- **Not verified:** whether an **agent** uses these recovered facts to reach a better outcome. That
+  requires the Track A harness, and it was never run on this repository. The cross-language
+  capability is now *deliverable*; it is not yet shown to be *useful to an agent*.
+- **Not verified:** the JVM family, GraphQL codegen and objc↔swift pairs. Same mechanism, not
+  measured.
+
+---
+
 ## Retracted analysis
 
 Kept so the error is auditable rather than erased. The original page claimed:
