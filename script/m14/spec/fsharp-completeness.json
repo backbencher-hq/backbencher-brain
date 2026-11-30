@@ -829,6 +829,22 @@
         "node_type": "extern_binding, extern_param",
         "status": "RULED",
         "decision": "Extern (P/Invoke and signature-file extern) declarations are NOT published: this lane's symbol contract mirrors the C# family (types, members, functions, variables, namespaces, modules) and an extern binding is a runtime import with no body. 0 occurrences in the 120-file draw \u2014 if a corpus case appears this decision reopens rather than staying a silent absence."
+      },
+      {
+        "id": "FS-P22",
+        "node_type": "application_expression (callee leaf)",
+        "status": "SHIPPED",
+        "finding": "A NAME-BASED FILTER WAS DECIDING AN EDGE. `isFSharpBuiltin` dropped a call on its LEAF NAME ALONE when the leaf was one of .NET `Object`'s five members (`ToString`, `GetHashCode`, `Equals`, `GetType`, `ReferenceEquals`). That is a claim about the PLATFORM applied as a claim about SPELLING, and F# writes `override this.Equals`, `[<CustomEquality>]` and `let Equals a b` routinely \u2014 a file that declares the name has said the opposite of the platform claim, and its call was silently unpublished.",
+        "discovery": "FOUND BY REVIEWING THE ANALYZER AS A REVIEWER, not by a gate. Reproduced by execution before any source was touched (`.tmp-probe/final/probe-object-leaf.mts`): `member this.Equals` + `(T()).Equals(null)` produced NO edge while the method WAS published; `let Equals a b` + `M.Equals 1 2` likewise; the untouched control `member this.Mine()` + `t.Mine()` emitted `f -> Mine` throughout. The shape is the same one that produced the powershell `f`/FLOW_KEYWORDS defect this hour: a reserved list suppressing a legitimate name.",
+        "why_it_hid": "(a) the emitted population was 0, so no expectation could disagree with the analyzer; (b) the item is a NOISE filter, and a filter that removes too much looks like a filter working; (c) THE COLLECTOR SHAPE \u2014 an argument-taking `let` is a `function_declaration_left`, not a bare `identifier`, so a collector reading only the identifier form finds nothing and the defect LOOKS fixed while every declaration that takes arguments stays dropped. That third cause was found by the first attempt at the fix failing, which is why the fixture pins the `let` form and the member form separately.",
+        "fix": "The five names are dropped only where the file does NOT publish them. `collectObjectLeafDeclarations` runs UP FRONT (not during the walk) because a member of the enclosing type is legitimately called sooner than the walk visits its declaration, so a set filled while walking would make the answer depend on visit order. The Console filter is untouched: it resolves by SPELLING (`Console.WriteLine`), not by leaf, and the fixture's forbid row pins that the fix narrowed the filter rather than deleting it.",
+        "evidence": {
+          "fixture": "validation/m14/fixtures/fsharp/object-leaf-shadow.fs (+ .expectation.json), `authoredBeforeAnalyzerRun: false` \u2014 authored after the run, and says so",
+          "mutant": "fsharp/object-leaf-filter-ignores-file-declarations \u2014 CAUGHT by exactly `fsharp/object-leaf-shadow` (0 -> 1 failure) at 39/39",
+          "gates": "fixtures 19/19 \u00b7 mutants 39/39 \u00b7 `npx tsc --noEmit` clean",
+          "population_note": "the TIGHT census over 2,000 admitted files found 0 sites where the leaf is a top-level `let` of the file and 0 where it is a member called through `this`/`_` \u2014 so this defect is real and pinned but its corpus population is small. Reported as measured rather than inflated: the justification for the fix is that a legitimate declaration must never be suppressed, not that a large number of edges move."
+        },
+        "reopens_when": "any future mutation of the object-leaf filter makes the suite green, or any new leaf-name list is introduced in front of an edge label without a fixture that declares one of its names"
       }
     ]
   },
