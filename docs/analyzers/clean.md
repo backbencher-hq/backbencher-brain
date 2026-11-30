@@ -22,6 +22,17 @@
 > uncovered 0 / dead literals 0, analyzer hygiene clean, **0 regex literals**, and the population gate
 > over all 312 files: 30,968 edges, 21,602 resolved, **extFAIL 0**.
 >
+> **LANE CLOSED (BOOM).** Everything that can be emitted is emitted and everything that can be resolved
+> in this lane is resolved; what remains is named, counted and instrumented:
+> `overrides` and `implements` carry **zero** disagreement between the analyzer and the tree-truth
+> oracle; the residuals are `calls` 89/47, `references` 81/36, `instantiates` 2/1 (analyzer-only /
+> truth-only over the whole corpus) and, in the population gate, the `imports`/`overrides` ambiguity that
+> comes from Clean declaring each module in two files — the one experiment that could have moved it
+> (suppressing the interface's module symbol: imports 1 → 572 of 1,560 resolved) is measured, recorded
+> and REVERTED because an export list resolves against a top-level symbol and four fixtures failed with
+> `export(s) … do not resolve to a top-level symbol`. See
+> `validation/m14/measurements/clean-done-audit-2026-11-29.md`.
+>
 > Two CONTRACT changes, each with its measured reason:
 > 1. **`imports` names the MODULE, not `<module>:<item>`.** The old spelling named a string no
 >    declaration can carry: **0 of 869** import edges resolved. The imported names stay as
