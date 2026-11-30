@@ -10,7 +10,9 @@
   ERROR node while v0.3.5 parses it cleanly, and the two builds produce identical
   trees on 773/773 corpus files; the npm tarball's source is vendored in
   `grammars/tree-sitter-elixir/`. Registry: `validation/m14/grammar-pins.json`;
-  round: `reviews/functional-family/m60-grammar-pins.md`. `source` →
+  verifier: `script/m14/verify-grammar-pins.ts`. (The round record
+  `reviews/functional-family/m60-grammar-pins.md` is cited by several lanes and is NOT in this tree
+  — reported to the lead rather than invented here.) `source` →
   `call` (identifier target) tree: `defmodule`/`def`/`defp`/`defmacro`/
   `defprotocol`/`defimpl`/`defstruct`/`use`/`import`/`alias`/`require` are all
   calls whose first child is the keyword identifier; module attributes are
