@@ -92,7 +92,7 @@
     {
       "type": "references",
       "from": "go",
-      "target": "lists:map",
+      "target": "lists:map/2",
       "meta.context": "fun value reference",
       "line_number": 18,
       "note": "qualified per ER-D1"

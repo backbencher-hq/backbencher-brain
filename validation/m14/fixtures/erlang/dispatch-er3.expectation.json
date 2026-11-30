@@ -32,7 +32,7 @@
     {
       "type": "references",
       "from": "run",
-      "target": "erlang:is_integer",
+      "target": "erlang:is_integer/1",
       "meta.context": "fun value reference",
       "line_number": 12
     },
@@ -56,7 +56,7 @@
     {
       "type": "references",
       "from": "run",
-      "target": "dispatch_er3:m",
+      "target": "dispatch_er3:m/0",
       "meta.context": "fun value reference",
       "line_number": 14
     }
