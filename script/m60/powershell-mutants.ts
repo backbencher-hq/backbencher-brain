@@ -2137,6 +2137,23 @@ export const POWERSHELL_MUTANTS: Mutant[] = [
       return { ...r, relationships: kept }
     },
   },
+  {
+    id: "powershell/short-name-call-dropped",
+    language: "powershell",
+    defectClass: "omission",
+    description:
+      "PS-B34 REVERT: an OPERATOR ALIAS refuses a COMMAND NAME again. `FLOW_KEYWORDS` carried `f` and `r` because `-f` (format) and `-r` (`-replace`) are operator aliases, and the emit guard dropped any `calls` target whose lowercased leaf was in the set — so `function F($x) { return $x * 2 }` followed by `$y = F(3)` published NO CALL: a declared function that is called, with no edge. The transform re-derives the pre-fix state by REMOVING every `calls` row whose target, lowercased, is exactly `f` or `r` and which is NOT a dash-prefixed flag — keyed on the SHAPE of the name and its position, never on a fixture name, so it cannot be satisfied by a name filter. Caught by short-name-call-psb35's `calls -> F` and `calls -> R` rows AND by its `calls == 3` count, while that fixture's forbid rows prove the mutation did not simply empty the keyword set.",
+    transform: (r: any) => {
+      const kept = (r.relationships ?? []).filter((x: any) => {
+        if (x.type !== "calls") return true
+        const t = String(x.target ?? "")
+        if (t.startsWith("-")) return true
+        const low = t.toLowerCase()
+        return low !== "f" && low !== "r"
+      })
+      return { ...r, relationships: kept }
+    },
+  },
 ]
 
 /**

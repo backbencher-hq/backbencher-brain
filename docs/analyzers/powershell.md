@@ -71,7 +71,74 @@ by a consistency check. So the pin record and the wasm are verified together, an
 "Provenance" row above is deliberately split into *what upstream is* and *what we ship*:
 they stopped being the same file, and saying otherwise in either direction is the bug.
 
-## PS-B33 (append-only record, 2026-11-29) — a cmdlet through `&` was dropped, and a regex was deciding it
+## PS-B34 (append-only record, 2026-11-29) — an OPERATOR ALIAS was refusing a COMMAND NAME
+
+**THE SAME PATTERN AS PS-B33, ONE BRANCH OVER, IN A LANE GREEN ON EVERY GATE.** `FLOW_KEYWORDS`
+carried `"f", "r"` because `-f` (format) and `-r` (`-replace`) are PowerShell **operator** aliases,
+and the emit guard at the command branch drops any `calls` target whose lowercased leaf is in that
+set. `F` is a perfectly ordinary identifier, so:
+
+```powershell
+function F($x) { return $x * 2 }
+$y = F(3)
+```
+
+published **no call at all** — a declared function, called, with no edge. An operator alias refused
+a name because the test was on a **SPELLING** and not on a **POSITION**.
+
+### The fix is a removal, and the reason is measured rather than aesthetic
+
+**In OPERATOR position the grammar never produces a `command_name`.** Probed at HEAD:
+
+| source | `command_name` nodes |
+| --- | --- |
+| `"{0}" -f $x` | **(none)** |
+| `$a -replace 'x','y'` | **(none)** |
+| `Get-Thing -f "a"` | `Get-Thing` (the cmdlet, not the flag) |
+| `F` / `F(3)` | `F` |
+
+So the positional distinction the keyword list was trying to enforce is **already structural**, and
+the list was never what protected it. The two entries are therefore **removed** rather than made
+positional: nothing could re-admit an operator as a call because an operator never arrives as a
+command name in the first place. The corpus confirms it —
+
+```
+script/m60/powershell-keyword-census.ts → 73 files, calls=4,297, reserved-word targets=0 — clean
+```
+
+### The number, stated honestly
+
+**The whole-population count did not move: 0 edges.** No function named `F` or `R` is *called* in
+the admitted 1,181 files, so the defect is real, is reproducible in one line, and is **not
+exercised by this corpus**. Both facts are recorded because either alone would mislead: the +0 says
+this was not a population-scale loss, and the fixture says it was still a lost edge the moment
+someone writes that function.
+
+### Pins
+
+Fixture **`short-name-call-psb35`** — `calls -> F` (the defect), `calls -> R`, `calls -> Get-Thing`
+(the `-f`-as-flag control), plus **four forbid rows**: `calls -> f`, `calls -> r`, `calls ->
+replace` and `calls -> formatted`. Those forbids are the half that matters, because a fix that
+simply **emptied** `FLOW_KEYWORDS` would also make the positive rows pass while re-admitting
+`break`, `catch`, `return` and every comparison operator as callees. The count `calls == 3` catches
+that too: the pre-fix state reads 2.
+
+Mutant **`powershell/short-name-call-dropped`** re-derives the pre-fix state by *removing* every
+`calls` row whose target lowercases to exactly `f` or `r` and is not dash-prefixed — keyed on the
+name's shape and position, never a fixture name. **CAUGHT by that fixture alone.** Battery
+**97 of 97**, 0 survivors, pool 2,217. Suite **35 pass / 0 fail**. `tsc --noEmit` 0.
+
+### Why two defects lived on adjacent branches of a green lane
+
+Neither shape was ever **given to a gate**. No fixture spelled a cmdlet through `&`; no fixture
+called a one-letter function; no mutant removed either skip. A gate proves the shapes it is given,
+and this lane's fixtures had grown by *defect class* — each new fixture was written for a defect
+already found — so the two branches nobody had been burned on stayed unasked. That is the case for
+an author-side read, and it is why this pass read code before it read counts.
+
+### PS-B33
+
+ — a cmdlet through `&` was dropped, and a regex was deciding it
 
 **FOUND BY THE FINAL PASS'S AUTHOR-SIDE REVIEW, NOT BY ANY GATE.** That is the finding: the lane
 was green on fixtures (33/33), mutants (95/95), inventory (8/8) and docs (8/8) while carrying two
@@ -124,6 +191,8 @@ Mutant **`powershell/invocation-cmdlet-dropped`** re-derives the pre-fix state b
 `calls` row carrying `invokationOperator: "&"` whose target looks like a Verb-Noun name — keyed on
 the SHAPE and the operator, never a fixture name. **CAUGHT by that fixture alone.** Battery
 **96 of 96**, 0 survivors, pool 2,216. Suite **34 pass / 0 fail**. `tsc --noEmit` 0.
+
+**PS-B34 then took the same pair to 97 of 97 / 35 pass.**
 
 ### PS-B32
 
@@ -435,7 +504,7 @@ record on the page, continue the `PS-B<n>` series, never `PSD<n>` — that serie
 > **EVERY CELL IN THIS TABLE IS A HEAD NUMBER, FROM ONE RUN, AND THE POPULATION IS NAMED
 > BENEATH IT.** All seven columns were re-derived together on 2026-11-29 over the whole admitted
 > population — **1,181 files / 30 repositories, 0 parse failures**
-> (`validation/m14/measurements/powershell-census-final-2026-11-29c.json`) — so there is no mixed
+> (`validation/m14/measurements/powershell-census-final-2026-11-29d.json`) — so there is no mixed
 > population here and no `†` to read. The earlier form of this table carried `Files` and
 > `conf < 0.7` from a **1,108-file** draw and marked them; both were re-derived this round and
 > the marks were removed, because a mark that is no longer needed is its own kind of lie.
@@ -1435,8 +1504,8 @@ file in its row; none is carried forward from a previous wave without one.
 
 | Claim | Instrument | Result |
 | --- | --- | --- |
-| Fixtures | `validation/m14/fixtures/powershell/` | **34 pass / 0 fail** measured 2026-11-29 on this worktree (`npx tsx script/m14/run-fixtures.ts --lang powershell` → `{"powershell":{"pass":34,"fail":0}}`). **SUPERSEDED: this row read 23 pass / 0 fail (2026-10-27), and before that 17/17.** The ten fixtures added since are `overrides-depth-psb34` (PS34's depth hole), `interface-signature-psb28` (PS-B28), `range-literal-psb29` (PS-B29/PS-B30), plus the PS-B records between those rounds; a reader who counted them on disk would have found 33 while this row said 23, which is the defect the row is now measured against rather than transcribed from. `ruled-extended-types.ps1` remains the both-directions control for `renders`/`mixes_in`, and `static-call-psb22.ps1` the qualified-target control for ordinary static calls. **The runner is the count, not this sentence** |
-| Mutation coverage | `script/m60/powershell-mutants.ts`, **now reachable** | **96 of 96 caught, 0 survivors** measured 2026-11-29 on this worktree (`BB_MUTANT_ONLY="powershell/" npx tsx script/m14/mutate-analyzer.ts` → `all 96 mutants caught` over a pool of 2,216; a scoped run, so it writes no canonical evidence). **SUPERSEDED: this row read 65 of 65 (2026-10-27), then 88/88, 89/89 and 90/90 in the append-only records below — four different numbers for one gate in one page, which is what a row nobody re-ran looks like.** The five added this round are `override-walk-publishes-every-hop`, `override-walk-immediate-base-only`, `interface-parameter-declared`, `range-literal-as-call` and `dotted-numeric-as-call`; each of the two new fixtures is the SOLE detector for at least one mutant, so neither is decoration. The PS-B22 mutant (`static-call-target-source-spelling`) is caught by `static-call-psb22` plus two external fixtures. The four survivors the earlier same-day run reported (`contains-on-reassignment`, `here-string-interpolation-unread`, `assignment-read-pre-empts-new-object`, `assignment-read-reads-the-left`) are now caught after PS-B23: one was an ANALYZER defect (the dedicated here-string marker was pre-empted by the assignment reader in every fixture), and three were transforms that had gone inert against the current field names (`startLine` vs `range.startLine`, bare vs qualified targets). **This row is GREEN and the prior red row is superseded, not deleted** — the older text here said 55/55 because the set had grown to 63 without the row being re-measured |
+| Fixtures | `validation/m14/fixtures/powershell/` | **35 pass / 0 fail** measured 2026-11-29 on this worktree (`npx tsx script/m14/run-fixtures.ts --lang powershell` → `{"powershell":{"pass":35,"fail":0}}`). **SUPERSEDED: this row read 23 pass / 0 fail (2026-10-27), and before that 17/17.** The ten fixtures added since are `overrides-depth-psb34` (PS34's depth hole), `interface-signature-psb28` (PS-B28), `range-literal-psb29` (PS-B29/PS-B30), plus the PS-B records between those rounds; a reader who counted them on disk would have found 33 while this row said 23, which is the defect the row is now measured against rather than transcribed from. `ruled-extended-types.ps1` remains the both-directions control for `renders`/`mixes_in`, and `static-call-psb22.ps1` the qualified-target control for ordinary static calls. **The runner is the count, not this sentence** |
+| Mutation coverage | `script/m60/powershell-mutants.ts`, **now reachable** | **97 of 97 caught, 0 survivors** measured 2026-11-29 on this worktree (`BB_MUTANT_ONLY="powershell/" npx tsx script/m14/mutate-analyzer.ts` → `all 97 mutants caught` over a pool of 2,217; a scoped run, so it writes no canonical evidence). **SUPERSEDED: this row read 65 of 65 (2026-10-27), then 88/88, 89/89 and 90/90 in the append-only records below — four different numbers for one gate in one page, which is what a row nobody re-ran looks like.** The five added this round are `override-walk-publishes-every-hop`, `override-walk-immediate-base-only`, `interface-parameter-declared`, `range-literal-as-call` and `dotted-numeric-as-call`; each of the two new fixtures is the SOLE detector for at least one mutant, so neither is decoration. The PS-B22 mutant (`static-call-target-source-spelling`) is caught by `static-call-psb22` plus two external fixtures. The four survivors the earlier same-day run reported (`contains-on-reassignment`, `here-string-interpolation-unread`, `assignment-read-pre-empts-new-object`, `assignment-read-reads-the-left`) are now caught after PS-B23: one was an ANALYZER defect (the dedicated here-string marker was pre-empted by the assignment reader in every fixture), and three were transforms that had gone inert against the current field names (`startLine` vs `range.startLine`, bare vs qualified targets). **This row is GREEN and the prior red row is superseded, not deleted** — the older text here said 55/55 because the set had grown to 63 without the row being re-measured |
 | **The 5 pass-3 fixes, by SOURCE revert** | `validation/m14/fixtures/powershell/mutant-proof-psb14.sh` | **5/5 CAUGHT**, control clean, source restored byte-identical |
 | The 6 pass-2 fixes, by SOURCE revert | `validation/m14/fixtures/powershell/mutant-proof-psb12.sh` | **6/6 CAUGHT** at pass 2; not re-run this pass, and the fixtures it depends on are among the 17 still passing |
 | Ontology census | `validation/m14/fixtures/powershell/census.ts` | **10/10 types EMITTED** over 1,108/1,108 admitted files, **156,221 relationships** (156,225 before PS29/PS30). This is the census over the **ten registered types**; the lane's applicable set is now fourteen and the coverage gate reads **11/11 with 3 excluded** — see "PS-B20", whose population is the grown 1,181-file set |
