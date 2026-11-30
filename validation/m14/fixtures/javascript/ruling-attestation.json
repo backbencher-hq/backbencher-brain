@@ -1,0 +1,42 @@
+{
+  "lane": "javascript",
+  "_what": "The attestation the ontology-coverage gate re-reads for a value this lane RULES OUT. It cites a committed artefact that EXISTS, and every number here is re-readable from it by the pointer given: the gate checks pointer+observed, so a stale number fails rather than passing quietly.",
+  "instrument": "script/m14/javascript-part-of-census.ts",
+  "artefact": "validation/m14/fixtures/javascript/part-of-census.json",
+  "spacesProbed": [
+    "node-types",
+    "corpus-count",
+    "attribute-keys"
+  ],
+  "spaceEvidence": {
+    "node-types": {
+      "pointer": [
+        "parsed"
+      ],
+      "observed": 13204
+    },
+    "corpus-count": {
+      "pointer": [
+        "inclusions"
+      ],
+      "observed": 0
+    },
+    "attribute-keys": {
+      "pointer": [
+        "inclusionKeySites"
+      ],
+      "observed": 1875
+    }
+  },
+  "rulings": {
+    "part_of": {
+      "spaces": [
+        "node-types",
+        "corpus-count",
+        "attribute-keys"
+      ],
+      "constructSites": 0,
+      "note": "0 sites of the ruled construct, and the census is the reason this is a LANGUAGE ruling rather than a grammar gap. `part_of` is a unit whose code is INCLUDED into another unit's single scope; ECMAScript has no such directive, so `inclusions` \u2014 the counter for the part_of family itself (`#include`, `part \"x\"`, `source x`, `@import`) \u2014 is 0 over 13,204 parsed files, not because the grammar lacks a node but because the language has nothing to spell. The two near-misses are counted and are NOT it: `exportStar` 36 merges another module's EXPORT SURFACE while that module keeps its own scope (emitted as `imports`/`exports`), and `importDirective` 37,034 takes BINDINGS from a separate unit and never merges declarations into the importer's scope. The nearest structural thing, a nested class (`static Inner = class {}`), occurs **nestedClassField 0** times in authored source on this population and is ALREADY modelled by `contains` (`Outer -> Inner`, with `Outer.Inner` published), so emitting `part_of` there would duplicate a relation the vocabulary has. FALSIFIER, named: this ruling fails if ECMAScript gains a construct that evaluates another unit's declarations in the includer's scope, or if the vocabulary is redefined so `part_of` covers structural nesting \u2014 and then `contains` and `part_of` need a JOINT decision, not a lane-local one. Evidence at validation/m14/fixtures/javascript/part-of-census.json. THE ATTRIBUTE-KEY SPACE WAS PROBED TOO, because this corpus writes 1,695,506 key/value bindings and a relation spelled as an ATTRIBUTE KEY would be invisible to a node-type inventory alone (that is how HCL's `inherits` hid 44 sites). `inclusionKeySites` = 1,875 counts the bindings whose KEY borrows a part_of-family word (`include`, `source`, `load`, `import`, `part`, \u2026) \u2014 every one of them a DATA property (webpack `include`/`exclude` globs, source-map `source`, form `import` fields), none an inclusion directive: a directive evaluates another unit's code in the includer's scope, and no such evaluation exists in ECMAScript. So the ruled construct is 0 sites in BOTH spaces, and the 1,875 near-misses are evidence FOR the ruling rather than unexamined hits."
+    }
+  }
+}
