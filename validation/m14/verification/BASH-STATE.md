@@ -17,20 +17,21 @@ it, and none is restated from prose.
 ## 1. Relationship vocabulary — 7 emitted, 7 ruled
 
 Whole **DECLARED ARM population at HEAD**: **3,367 admitted `.sh`/`.bash`/`.zsh` files across 118
-repositories, 0 parse failures, 0 degraded, 150,981 edges.**
+repositories, 0 parse failures, 0 degraded, 151,033 edges.**
+(150,981 before BD20 restored 52 shadowed call edges.)
 Source: `npx tsx script/m14/incoming-gate.ts bash sh,bash,zsh 0`
 (log: `validation/m14/measurements/bash-final-gate-table-2026-11-29.log`).
 
 | type | edges | resolved | ambiguous | unresolved | extOK | ext? | closes? |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | --- |
-| `calls` | 46,525 | 14,914 | 3,369 | 28,152 | 0 | 90 | ✓ |
-| `uses` | 68,769 | 55,842 | 4,992 | 6,878 | 1,057 | 0 | ✓ |
-| `contains` | 32,878 | 32,878 | 0 | 0 | 0 | 0 | ✓ |
+| `calls` | 46,576 | 14,965 | 3,369 | 28,152 | 0 | 90 | ✓ |
+| `uses` | 68,771 | 55,844 | 4,992 | 6,878 | 1,057 | 0 | ✓ |
+| `contains` | 32,879 | 32,879 | 0 | 0 | 0 | 0 | ✓ |
 | `references` | 570 | 20 | 30 | 520 | 0 | 0 | ✓ |
-| `exports` | 1,663 | 1,618 | 44 | 1 | 0 | 0 | ✓ |
+| `exports` | 1,661 | 1,617 | 44 | 0 | 0 | 0 | ✓ |
 | `overrides` | 85 | 83 | 2 | 0 | 0 | 0 | ✓ |
 | `part_of` | 491 | 295 | 111 | 85 | 0 | 0 | ✓ |
-| **TOTAL** | **150,981** | **105,650** | **8,548** | **35,636** | **1,057** | **90** | ✓ |
+| **TOTAL** | **151,033** | **105,703** | **8,548** | **35,635** | **1,057** | **90** | ✓ |
 
 `imports` is **0 rows by rule** (BD16): a same-scope `source`/`.` is TEXTUAL INCLUSION and is published
 as `part_of`, not `imports`; the `ImportInfo` payload channel still carries the site.
@@ -40,7 +41,7 @@ ruled inapplicable on a grammar measurement (0 candidate productions among the 2
 and pinned by a forbid-row fixture.
 
 **Every row closes arithmetically**: `edges = resolved + ambiguous + unresolved + extOK + ext?`, checked
-per type. The residual is `ambiguous + unresolved = 44,184` of 150,981 (**clause 1 FAIL**, declared).
+per type. The residual is `ambiguous + unresolved = 44,183` of 151,033 (**clause 1 FAIL**, declared).
 
 ## 2. `instantiates` — the section-B instrument artifact
 
@@ -66,7 +67,7 @@ factory function and command substitution.
 ## 4. The two populations, never interchangeable
 
 - **ARM (the declaration's)**: 3,367 admitted `.sh`/`.bash`/`.zsh` under the 1 MiB cap, 118 repos,
-  150,981 edges. Gate numbers in §1 are the ARM numbers.
+  151,033 edges. Gate numbers in §1 are the ARM numbers.
 - **CENSUS**: 2,962 git-tracked `.sh`/`.bash` under 400 KB. Construct counts (calls 43,060 · uses
   62,834 · exports 1,609 · contains 28,068 · references 518 · overrides 19 · part_of 470) are CENSUS
   counts and are never quoted as ARM counts.
@@ -76,7 +77,7 @@ spec's `_population_now` records the move once and every historical figure keeps
 
 ## 5. Where the residual goes — every class named and priced
 
-`ambiguous + unresolved = 44,184`. Partitioned by `validation/m14/fixtures/bash/probe-bash-residue-classes.mts`
+`ambiguous + unresolved = 44,183`. Partitioned by `validation/m14/fixtures/bash/probe-bash-residue-classes.mts`
 into 23 named classes that are asserted to sum exactly.
 
 | class | population | disposition |
@@ -102,7 +103,7 @@ a read that does not happen. Priced, with a run falsifier, in
 
 ## 7. What is NOT claimed
 
-- **Clause 1 (residual) FAILS** at 44,184 of 150,981. That is the honest number, and this lane's
+- **Clause 1 (residual) FAILS** at 44,183 of 151,033. That is the honest number, and this lane's
   position is that the majority of it is not closable by any correct claim.
 - No external marker is emitted for a bare command name. See §5 for the measurement that decides it.
 - The lane does not classify itself; `script/m12/bash-node-types-compare.ts` derives the node-type
