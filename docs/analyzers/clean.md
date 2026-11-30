@@ -170,7 +170,8 @@ the reason every production figure in this document is the `parseFile` one.
   v1.2.8, published 2026-09-30 to npm, crates.io and PyPI — the prior v1.2.7
   adoption is recorded in `reviews/m60-clean-grammar-127-adjudication.md`).
   The pin is recorded in `validation/m14/grammar-pins.json` (sha256 `001361f63d…`,
-  6,791,209 B; round record `reviews/functional-family/m60-grammar-pins.md`).
+  6,791,209 B; verifier `script/m14/verify-grammar-pins.ts`; the round record
+  `reviews/functional-family/m60-grammar-pins.md` is cited by several lanes and is NOT in this tree).
   Two facts govern how that hash may be used. **npm's `tree-sitter-clean@1.2.8`
   publishes `grammar.js` / `scanner.c` / `grammar.json` / `node-types.json` but no
   wasm**, so the wired bytes are not claimed to be hash-matched to a published
