@@ -28,8 +28,11 @@ import { ASTEngine } from "./engine"
  * The scope is therefore the repo-relative path, which is unique inside a project by
  * construction — the same rule css-D15 uses.
  *
- * WHY THIS MATTERS FOR THE RESIDUAL: the lane's dominant column is AMBIGUITY (42,392 edges on the
- * declared population), and 59.5% of it is the SAME-FILE-ONE class — an edge whose OWN file
+ * WHY THIS MATTERS FOR THE RESIDUAL: the lane's dominant column is AMBIGUITY —
+ * **42,392 edges on the 2026-10-31 declaration population (3,479 files / 148,816 edges)**, which is
+ * HISTORY: measured at HEAD (3,367 files / 150,981 edges) on 2026-11-29 the column reads **11,487
+ * BEFORE this file-scope spelling and 8,548 AFTER it**. Both are stated because a reader must be
+ * able to see which population a number was taken on. At 59.5%, the dominant class was SAME-FILE-ONE — an edge whose OWN file
  * declares the name exactly once while other files declare it too. That declaration is not a
  * guess: the file is holding it. What was missing was a spelling the store could bind, because a
  * bare name answers to every declaration in the project.
@@ -1093,7 +1096,11 @@ export class RealBashAnalyzer implements ASTEngine.LanguageAnalyzer {
     // ---------------------------------------------- THE FILE-SCOPED IDENTITY (2026-10-11)
     //
     // THE DOMINANT COLUMN, AND WHY THIS IS A FIX RATHER THAN A CEILING. The lane's incoming gate
-    // reads 42,392 ambiguous of 148,816 edges on the declared population (53.4% residual), and the
+    // read 42,392 ambiguous of 148,816 edges on the 2026-10-31 DECLARATION population (3,479 files,
+    // 53.4% residual) — that pair is HISTORY and is kept because every BD13-BD17 count was taken on
+    // it. At HEAD (3,367 files / 150,981 edges, `incoming-gate.ts bash sh,bash,zsh 0`) the same
+    // column reads 11,487 BEFORE this fix and 8,548 AFTER it, i.e. this spelling removed 2,939
+    // ambiguous edges. And the
     // split by WHERE the name is declared says 59.5% of that ambiguity is SAME-FILE-ONE: the edge's
     // own file declares the name exactly once while other files declare it too. `incoming-gate`
     // counts declarations per BARE NAME across the project, so such an edge answers to every other
