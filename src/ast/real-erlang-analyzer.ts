@@ -1726,10 +1726,40 @@ export class RealErlangAnalyzer implements ASTEngine.LanguageAnalyzer {
     const callee = node.namedChild(0)
     if (!callee) return
 
+    // D-4 (2026-11-29, final review): A NAME ALONE DECIDING AN EDGE -- the same defect class the
+    // fleet found four times this round (powershell's `f`/`r` aliases, bash's `typeset -f`,
+    // fsharp's builtin leaf test). Here the SPELLING `spawn`/`spawn_link`/`spawn_monitor` returned
+    // BEFORE any edge was emitted, so a module that DECLARES its own `spawn/1` and calls it got NO
+    // call edge at all -- and not even the pattern flags, because the early return happened above
+    // the type/macro guards too.
+    //
+    // MEASURED before the fix, on a five-line module declaring and calling its own spawn/1:
+    //     declared: go/0, spawn/1
+    //     calls:    (none)
+    //     patterns: (none)
+    // The declaration was published and the call site silently produced nothing: the analyzer
+    // contradicted itself within one file.
+    //
+    // Corpus reach: 5 files declare a spawn* of their own and call it, 37 call sites --
+    // `erlang.erl` (the BIF module itself, 19), `proc_lib.erl` (14), `tracer_SUITE.erl` (2),
+    // `int.erl` (1), `elixir_erl_compiler.erl` (1). Small, and every one of them a real call to a
+    // real local declaration.
+    //
+    // THE FIX is the rule the whole round has been converging on: a DECLARATION outranks a
+    // vocabulary. `ctx.declaredFnKeys` is the file's own (name, arity) table, so the test is
+    // exact rather than a spelling guess (ER-D45 established the same primacy for the local-call
+    // gate). A spawn* this file does not declare IS the BIF and keeps its old behaviour, which is
+    // every ordinary call site in the corpus.
     if (callee.type === "atom" && SPAWN_BIFS.has(callee.text)) {
-      ctx.patterns["Actor Model (OTP)"] = true
-      ctx.patterns["Process Spawning"] = true
-      return
+      // The pattern is a fact about the BIF, not about the name: an unqualified spawn that this
+      // file does not declare is the runtime's. A LOCAL one is not, so it falls through to the
+      // ordinary local-call path below and is emitted as an edge.
+      const arity = this.countArgs(this.getChildByType(node, "expr_args"))
+      if (!ctx.declaredFnKeys.has(this.fnKey(callee.text, arity))) {
+        ctx.patterns["Actor Model (OTP)"] = true
+        ctx.patterns["Process Spawning"] = true
+        return
+      }
     }
 
     // Type context: `term()`, `pid()` and friends inside a -spec/-type/-callback
