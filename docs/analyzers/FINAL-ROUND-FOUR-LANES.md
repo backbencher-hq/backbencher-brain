@@ -1932,3 +1932,61 @@ pass 12 measured and the retirement is stated BESIDE them rather than left for t
 `fsharp-arm-repos-2026-11-29-HEAD.txt`. Fixtures **21/21** with the working tree applied. The lane has
 correctly held its BOOM declaration until the doc's numbers come from this HEAD — and it is the only lane to
 hold one voluntarily rather than be told.
+
+## bash — BOOM (`3e595a2af`). C3 found TWO MORE defects, exactly where the round said they'd be.
+
+The lead required C3 before granting BOOM, on the reasoning that the method which found BD19 and BD20 had
+twelve more rulings it had not been pointed at. **It found two more.**
+
+| defect | what a NAME decided that a DECLARATION should have | status |
+| --- | --- | --- |
+| BD19 | `typeset -f` — a flag spelling — published a fabricated `exports` | fixed earlier |
+| BD20 | `SHELL_BUILTINS` membership dropped declared `test()`/`help()` calls, 51 sites | fixed earlier |
+| **BD21** | combined flags `-ax`/`-rx`/`-gx` failed a whole-word match → **emitted nothing** | **new** |
+| **BD22** | the trap path's **own copy** of BD20's guard → `trap 'help' INT` dropped | **new** |
+
+**BD22 is the one that justifies having finished the sweep, and the lead verified the mechanism directly:**
+
+```
+real-bash-analyzer.ts:3031   if (SHELL_BUILTINS.has(cmdName) && !ctx.localFunctions.has(cmdName)) return
+real-bash-analyzer.ts:3309   if (SHELL_BUILTINS.has(firstToken) && !ctx.localFunctions.has(firstToken)) continue
+```
+
+**One rule, written twice.** BD20 fixed the command path and missed the trap-handler walk. That is a
+*structural* reason for the second copy to be wrong — not a reviewer's oversight but a duplicated guard, and
+the duplication is now named in the code.
+
+Verified by execution, both halves:
+```
+trap 'help' INT   with help() declared   -> calls=[help]     (was [])
+trap 'echo hi' INT with builtin echo     -> calls=[]         (still suppressed, correct)
+```
+
+**And it corrected itself on a real error the harness caught.** Its first BD21 patch also widened the scan to
+`local`, on the strength of BD19's own comment that "`local -x V=1` does reach the child shell." **True and
+irrelevant: it reaches a child spawned *inside the function*, never the module surface.** The export
+invariant failed the patch immediately, and the scope is now stated in the code beside the rule. A lane that
+cites its own earlier comment as evidence and then discovers the comment does not apply here is doing the job.
+
+**Six residual name-keyed guards are now listed with WHY each is correct**, not left unexamined — including
+`SHELL_RESERVED_WORDS` (those words are parse errors as function names) and `time` (resolves to the keyword
+even when a function shadows it, verified by running bash).
+
+**Lead-verified final gates:** fixtures **40/40** · mutants **26/26 caught, 0 survived** · `tsc` clean ·
+tree clean · **worklist TODOs: 0**.
+
+**C4 named, not claimed, and the distinction is exact:** *"every mutant names the fixture that catches it, so
+every fixture a mutant reaches is load-bearing. The gap is the fixtures no mutant reaches."* Thirteen defects
+across four lanes this round, **none came from that direction** — so it is a priced gap, not an unfinished
+item.
+
+### THREE LANES AT BOOM
+
+| lane | commits | fixtures | mutants | defects found |
+| --- | ---: | --- | --- | ---: |
+| **powershell** | 19 | 35/35 | 97/97 | 3 |
+| **erlang** | 29 | 33/33 | 54/54 | 5 |
+| **bash** | 22 | 40/40 | 26/26 | **4** |
+
+bash found **the most defects per commit in the fleet**, and all four came from one method: asking whether a
+name was deciding something a declaration should have decided.
