@@ -1212,3 +1212,59 @@ export. Acceptance test is the probe reading **0 failing rows**, with controls p
 
 Three fabrications and two self-inflicted regressions, none of which any gate could see. That is the
 strongest possible answer to "is a full author-side review worth doing on a lane that is passing".
+
+### R37 — bash BD19 CLOSED, fsharp FS-P22 landed, and the tally is now FOUR fabrications
+
+**bash `48ef4a6d7` — BD19, the `typeset -f` fabrication is FIXED end-to-end.** Verified by the lead:
+fixtures **37/37**, `tsc` clean, and the fabrication probe that found it now reads **0 failing rows /
+VERDICT PASS**.
+
+The lane measured the flag semantics **against bash itself rather than from a manual** — the right
+instrument for a language question:
+```
+typeset -f f   -> child shell CANNOT call f   (NOT exported)
+typeset -fx f  -> child shell CAN call f      (exported)
+declare -f g   -> NOT exported;  declare -fx g -> exported
+```
+So the claim needs `-f` **and** `-x`, or the `export` keyword. Every neighbouring flag was checked
+rather than assumed: `-x` exports and is kept (including `local -x V=1`), `-p` prints attributes, `-g`
+makes a declaration global inside a function, `-a`/`-A` are array types, `-r` is readonly — and
+`readonly -x` is not even valid bash. Combined short flags (`-fx`, `-xf`, `-ax`) are legal, so the test
+reads **letters, not words**.
+
+**The lane's own diagnosis was the valuable half:** its fixture failed on four `exports` rows, and it
+said *"my fixture's expectation was wrong, not the code."* Confirmed — function exports are **bare**
+targets (as `export-edges-bd7` pins), and the new fixture had used the file-scoped `<path>.<name>`
+spelling. The expectation was respelled, the code was untouched. A lane that checks whether its
+instrument is wrong before blaming the code is the discipline this round has needed from the lead
+repeatedly.
+
+**fsharp `cce6b52c0` — FS-P22.** A file that declares `Equals`/`ToString`/`GetHashCode`/`GetType`/
+`ReferenceEquals` was having those calls dropped as platform noise. Measured:
+```
+module M
+let Equals a b = a = b
+let go () = Equals 1 1        previously emitted NOTHING
+   -> now: calls -> M.Equals
+```
+**Why no gate caught it, and why the shape is instructive:** a `let` **with arguments** uses
+`function_declaration_left`, not a bare `identifier`, so a collector looking for the bare form misses
+exactly the declarations that take arguments — which is every one of them. The `member this.Equals`
+control emitted throughout, which made the bare `let` case look like platform noise rather than a gap.
+Fixture and mutant are **owed and stated** in the commit rather than implied.
+
+### The round's defect tally — every one invisible to every gate
+
+| lane | defect | kind | status |
+| --- | --- | --- | --- |
+| powershell | `f` in `FLOW_KEYWORDS` drops a function named `F` | dropped edge | open |
+| erlang | `#mod:rec{}` named the MODULE as the record (2 paths) | **fabrication** | fixed |
+| bash | `typeset -f NAME` published as `exports` | **fabrication** | **fixed** |
+| fsharp | a declared `let Equals a b` call dropped as platform noise | dropped edge | fixed (fixture owed) |
+| erlang | D-3 — fun values named a spelling Q-B had stopped publishing | self-inflicted | fixed |
+| erlang | D-2 decl side — the fix named a spelling no declaration published | self-inflicted | fixed |
+
+Four fabrications/dropped edges across four lanes, plus two regressions the lanes introduced and caught
+themselves. **Not one was visible to fixtures, mutants, the completeness inventory, or the verdict
+gate** — because every gate asks whether the edges that EXIST are accounted for, and none asks whether a
+legitimate edge is MISSING or a fabricated one was invented.
