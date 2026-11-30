@@ -1,0 +1,51 @@
+elixir-oracle-verify — BOTH DIRECTIONS, 1368 files / 5 repos / 0 parse failures
+totals: truth 58104 · edges 94100 · MISSING 24 · UNEXPLAINED 172
+
+label            truth    edges  missing  unexpl   unaud
+calls            29790    60537       10      32       0
+contains         13510    14488        5      64       0
+exports           6941     7550        5      64       0
+uses              2277     4675        1       7       0
+references        2446     2566        1       0       0
+instantiates      1017     1834        1       5       0
+mixes_in          1359     1367        0       0    1367
+imports            316      377        1       0       0
+implements         280      285        0       0       0
+part_of              0      247        0       0     483
+overrides          168      174        0       0       0
+
+MISSING samples:
+  uses source  (elixir/lib/elixir/lib/inspect.ex)
+  contains ..  (elixir/lib/elixir/lib/kernel.ex)
+  contains t  (elixir/lib/elixir/lib/kernel.ex)
+  exports ..  (elixir/lib/elixir/lib/kernel.ex)
+  exports t  (elixir/lib/elixir/lib/kernel.ex)
+  calls :erlang  (elixir/lib/elixir/lib/kernel.ex)
+  calls >  (elixir/lib/elixir/lib/kernel.ex)
+  calls "=  (elixir/lib/elixir/lib/kernel.ex)
+  calls >=  (elixir/lib/elixir/lib/kernel.ex)
+  calls ==  (elixir/lib/elixir/lib/kernel.ex)
+  calls "/="  (elixir/lib/elixir/lib/kernel.ex)
+  calls "=:="  (elixir/lib/elixir/lib/kernel.ex)
+  calls "=/="  (elixir/lib/elixir/lib/kernel.ex)
+  contains ::  (elixir/lib/elixir/lib/kernel/special_forms.ex)
+  contains super  (elixir/lib/elixir/lib/kernel/special_forms.ex)
+
+UNEXPLAINED samples:
+  calls green  (elixir/lib/eex/test/eex_test.exs)
+  calls red  (elixir/lib/eex/test/eex_test.exs)
+  calls reset  (elixir/lib/eex/test/eex_test.exs)
+  exports unknown  (elixir/lib/eex/test/eex_test.exs)
+  contains Date  (elixir/lib/elixir/lib/calendar/date.ex)
+  exports Date  (elixir/lib/elixir/lib/calendar/date.ex)
+  contains Range  (elixir/lib/elixir/lib/calendar/date_range.ex)
+  exports Range  (elixir/lib/elixir/lib/calendar/date_range.ex)
+  contains DateTime  (elixir/lib/elixir/lib/calendar/datetime.ex)
+  exports DateTime  (elixir/lib/elixir/lib/calendar/datetime.ex)
+  contains NaiveDateTime  (elixir/lib/elixir/lib/calendar/naive_datetime.ex)
+  exports NaiveDateTime  (elixir/lib/elixir/lib/calendar/naive_datetime.ex)
+  contains Time  (elixir/lib/elixir/lib/calendar/time.ex)
+  exports Time  (elixir/lib/elixir/lib/calendar/time.ex)
+  contains Stream  (elixir/lib/elixir/lib/file/stream.ex)
+
+scope: truth = the lane's own derivations (calls/instantiates/implements/references, contains/uses/exports, imports/call-instantiation/atom-remote, overrides); labels outside them are counted as unaudited, never as unexplained

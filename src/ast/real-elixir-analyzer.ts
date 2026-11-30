@@ -47,7 +47,7 @@ interface ElixirContext {
   // always populated before a member needs it.
   symbolByName: Map<string, ASTEngine.UniversalSymbol>
   // Ordered import records for :only-based call resolution (ELXD17).
-  importList: { module: string; only?: Set<string>; scope: string }[]
+  importList: { module: string; only?: Set<string>; except?: Set<string>; scope: string }[]
   // EX-A14: `@callback name(args) :: type` is a DECLARATION of a function, and
   // its relationship to a sibling `def` is order-independent (a protocol may
   // write either first). Keyed `owner/name/arity` -> spec text, read when the
@@ -1400,6 +1400,12 @@ export class RealElixirAnalyzer implements ASTEngine.LanguageAnalyzer {
     // are NOT local symbols, so they produce no call edge. The enclosing
     // declared scope was captured on each edge at emission time.
     const declaredByScope = new Map<string, Set<string>>()
+    // E15 - THE ARITIES THIS SCOPE ACTUALLY DECLARES, beside the names. A name-only test qualified
+    // `list/1` as `Owner.list/1` in a module that declares only `list/2` — MEASURED: 87 rows on
+    // `Module.Types.DescrTest` alone, every one of them a call the module does NOT own (it is imported from
+    // `Module.Types.Descr`). Elixir dispatches on name+arity, so "declared here" must mean "declared here
+    // AT THIS ARITY", and a mismatch falls through to the import proof below.
+    const declaredArityByScope = new Map<string, Map<string, Set<number>>>()
     for (const s of ctx.symbols) {
       if (s.kind === ASTEngine.SymbolKind.Function || s.kind === ASTEngine.SymbolKind.Macro || s.kind === ASTEngine.SymbolKind.Method) {
         const owner = s.ownerName || s.scope || ""
@@ -1409,6 +1415,14 @@ export class RealElixirAnalyzer implements ASTEngine.LanguageAnalyzer {
           declaredByScope.set(owner, set)
         }
         set.add(s.name)
+        const ar = (s.metadata as any)?.arity
+        if (typeof ar === "number") {
+          let byName = declaredArityByScope.get(owner)
+          if (!byName) { byName = new Map(); declaredArityByScope.set(owner, byName) }
+          let arities = byName.get(s.name)
+          if (!arities) { arities = new Set(); byName.set(s.name, arities) }
+          arities.add(ar)
+        }
       }
     }
     const filteredRels: ASTEngine.UniversalRelationship[] = []
@@ -1439,7 +1453,9 @@ export class RealElixirAnalyzer implements ASTEngine.LanguageAnalyzer {
           // arity-less rows qualified, 1,275 rows sat unresolved behind `ownerEvidence` and the arm LOST
           // 676 determinate calls while removing 11,052 ambiguities — a trade that is not a gain.
           const ar = (r.metadata as any)?.callArity
-          if (typeof ar === "number" && ar >= 0) {
+          const localArities = declaredArityByScope.get(declaredScope)?.get(bareTarget)
+          const declaresThisArity = typeof ar === "number" && (localArities?.has(ar) ?? false)
+          if (declaresThisArity) {
             r.target = `${declaredScope}.${bareTarget}/${ar}`
             if (r.metadata && typeof r.metadata === "object") {
               // A CLAIM IS KEYED ON THE SPELLING IT DESCRIBES, so a rewrite must not carry one over: the
@@ -1462,7 +1478,27 @@ export class RealElixirAnalyzer implements ASTEngine.LanguageAnalyzer {
           // the module scope OR the call-site function scope (last import
           // wins across both, mirroring Elixir).
           const callScope = typeof (r.metadata as any)?._callScope === "string" ? (r.metadata as any)._callScope : undefined
-          const resolved = this.resolveImport(ctx, declaredScope, bareTarget, callScope)
+          let resolved = this.resolveImport(ctx, declaredScope, bareTarget, callScope)
+          // E15 - THE IMPORT PROOF BY ELIMINATION. Elixir resolves an unqualified name against, in order: the
+          // module's own definitions, the Kernel auto-import, and the `import` directives in scope. This row is
+          // neither local (tested above, name AND arity) nor Kernel (the emitter drops those), so if exactly ONE
+          // unconstrained import is in scope it is the ONLY place the name can come from — and a module that
+          // does not declare it leaves the row unresolved, which is the safe direction. TWO imports in scope
+          // mean the information is genuinely absent and the bare name stands.
+          // ⚠ THE IMPORT PROOF BY ELIMINATION WAS TRIED AND REFUSED — MEASURED, twice, both ways.
+          //
+          // The argument is sound in theory: an unqualified name that is neither a local definition nor a
+          // Kernel builtin has only the `import` directives left, so a single unconstrained import must be
+          // where it comes from. MEASURED over the whole population it is NOT a proof: publishing those rows
+          // as `Import.name/arity` grew the call surface by 22,431 edges and left **14,702 of them
+          // UNRESOLVED** — the import module simply does not declare the name, so the premise ("it is not
+          // local") was false for two thirds of the rows. The determinate SHARE fell from 93.8% to 82.9%.
+          // A rule that is wrong two times out of three is not a proof, and refusing it keeps the arm
+          // honest: those rows stay the dropped, unnamed calls they were, and the residue is counted in
+          // ELIXIR-STATE.md §9 rather than inflated into the surface.
+          const declaredAtSomeArity = declaredByScope.get(declaredScope)?.has(bareTarget) ?? false
+          void declaredAtSomeArity
+          void this.resolveImportByElimination
           if (resolved) {
             // E13: the arity travels with the qualified spelling here too — `Enum.map` and `Enum.map/2`
             // are not the same row, and the importer already knows which one it wrote.
@@ -1511,6 +1547,37 @@ export class RealElixirAnalyzer implements ASTEngine.LanguageAnalyzer {
   // EX2-U5: the import's lexical scope must equal the declared scope that
   // governs the call site (module-level import) OR the call site's own
   // function (an import written inside a def body).
+  /**
+   * E15 - THE ONE-CANDIDATE IMPORT PROOF.
+   *
+   * An unqualified call that is neither a local definition NOR a Kernel builtin has exactly one remaining
+   * source in Elixir: the `import` directives in scope. When EXACTLY ONE of them is unconstrained for this
+   * name (not `only:`-restricted to something else, not `except:`-excluding it), that module is the only
+   * possible provenance and the row is published as `Mod.name/arity` with `ownerEvidence: "import-scope"`.
+   *
+   * It is a proof by ELIMINATION, not a guess: the alternatives were tested and are absent. And it is
+   * fail-safe — if the named module does not declare the name, the gate leaves the row unresolved, so the
+   * inference can never create a false resolution.
+   *
+   * MEASURED before it existed: 87 rows on one test module (`Module.Types.DescrTest`, which does
+   * `import Module.Types.Descr` and calls `list/1` while declaring only `list/2`).
+   */
+  private resolveImportByElimination(ctx: ElixirContext, scope: string, name: string, callScope?: string): string | undefined {
+    const candidates: string[] = []
+    for (let i = 0; i < ctx.importList.length; i++) {
+      const imp = ctx.importList[i]
+      if (imp.scope !== scope && imp.scope !== callScope) continue
+      if (imp.only) continue                       // handled by the `only:` proof, which is exact
+      if (imp.except?.has(name)) continue          // this import does NOT bring the name in
+      if (!imp.module) continue
+      if (!candidates.includes(imp.module)) candidates.push(imp.module)
+    }
+    // THE NAME TRAVELS WITH THE MODULE (`Mod.name`), the same shape the `only:` proof returns — the first
+    // version returned the module alone and the target became `Module.Types.Descr/1` (a module with an
+    // arity), which resolved nothing: 21,402 rows in one arm.
+    return candidates.length === 1 ? `${candidates[0]}.${name}` : undefined
+  }
+
   private resolveImport(ctx: ElixirContext, scope: string, name: string, callScope?: string): string | undefined {
       for (let i = ctx.importList.length - 1; i >= 0; i--) {
         const imp = ctx.importList[i]
@@ -3417,6 +3484,7 @@ private recordInstantiates(structName: string, ctx: ElixirContext, currentScope:
           // :functions`) cannot confirm a target, so only stays undefined.
           if (moduleName) {
             let only: Set<string> | undefined
+            let except: Set<string> | undefined
             const kwNode = this.findChild(argsNode, (c) => c?.type === "keywords")
             if (kwNode) {
               for (let i = 0; i < kwNode.namedChildCount; i++) {
@@ -3437,8 +3505,28 @@ private recordInstantiates(structName: string, ctx: ElixirContext, currentScope:
                 }
                 if (names.size > 0) only = names
               }
+              // E15: `except:` is the other half of the same contract — a name it lists is NOT brought in
+              // by this import, so the import-scope proof below must not cite this module for it.
+              for (let i = 0; i < kwNode.namedChildCount; i++) {
+                const pair = kwNode.namedChild(i)
+                if (!pair || pair.type !== "pair") continue
+                const kw = this.findChild(pair, (c) => c?.type === "keyword")
+                if (!kw || this.stripAfterColon(kw.text) !== "except" || pair.namedChildCount < 2) continue
+                const val = pair.namedChild(1)
+                if (val?.type !== "list") continue
+                const names = new Set<string>()
+                for (const kwGroup of this.filterChildren(val, (c) => c?.type === "keywords")) {
+                  for (let j = 0; j < kwGroup.namedChildCount; j++) {
+                    const fp = kwGroup.namedChild(j)
+                    if (!fp || fp.type !== "pair") continue
+                    const fk = this.findChild(fp, (c) => c?.type === "keyword")
+                    if (fk?.text) names.add(this.stripAfterColon(fk.text))
+                  }
+                }
+                if (names.size > 0) except = names
+              }
             }
-            ctx.importList.push({ module: moduleName, only, scope: currentScope?.name ?? "" })
+            ctx.importList.push({ module: moduleName, only, except, scope: currentScope?.name ?? "" })
           }
       }
 

@@ -1,0 +1,19 @@
+{
+  "expectRelationships": [
+    {
+      "type": "calls",
+      "from": "LocalArityDecoy.run/1",
+      "target": "LocalArityDecoy.list/2",
+      "meta.ownerEvidence": "lexical-self",
+      "meta.callArity": 2
+    }
+  ],
+  "forbidRelationships": [
+    {
+      "type": "calls",
+      "target": "LocalArityDecoy.list/1",
+      "note": "E15: an arity the module does not declare is not this module's call — the arity-exact test refuses it"
+    }
+  ],
+  "note": "E15: a local call is qualified only when the enclosing scope declares the name AT THAT ARITY. The observed edge is `LocalArityDecoy.list/2`; `LocalArityDecoy.list/1` must never appear, because the module declares only list/2."
+}
