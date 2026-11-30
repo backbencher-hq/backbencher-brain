@@ -1324,3 +1324,42 @@ gate.** The structural reason is now clear and worth stating plainly: **every ga
 edges that EXIST are accounted for. Not one asks whether a legitimate edge is MISSING, or whether a
 fabricated one was INVENTED.** A lane can be green on all of them while dropping a real call or
 asserting a false interface — which is precisely what all four did.
+
+### R38 — fsharp closes FS-P22, and refuses to overstate it
+
+Verified by the lead: fixtures **19/19**, mutants **39/39** (`fsharp` filtered 2211 → 39), `tsc` clean,
+spec 20 decisions, inventory 8/8.
+
+**The fixture's three halves, designed so none can pass alone** — this is the best-shaped fixture any lane
+produced this round:
+
+| half | assertion | why it must be in the same file |
+| --- | --- | --- |
+| Console | `Console.WriteLine` STILL dropped (2 forbid rows) | otherwise the fix is indistinguishable from *deleting* the filter |
+| declared names | `Helper.Equals` **and** `Helper.NotFiltered` both emit | proves the rule is about the **declaration**, not about having stopped filtering |
+| the hiding shape | `let Equals a b` pinned + `h.ToString()`/`h.Equals()` emitted pre-fix | the asymmetry that made the gap look like platform noise |
+
+**The lane's own account of how it nearly shipped a non-fix is the most valuable line:**
+> An argument-taking `let` is a `function_declaration_left`, not a bare `identifier` — so the first
+> collector I wrote for the fix found nothing and the defect *looked* fixed while every declaration that
+> takes arguments stayed dropped. I found that because the first attempt **failed**, not by reading.
+
+That is the round's recurring lesson in its purest form: the fix looked green, and only a fixture that
+could fail revealed it was still broken.
+
+**And it refused to overstate the prize:**
+> A tight census over 2,000 admitted files found **0** sites in either unarguable class. So this defect is
+> real, reproducible and now pinned, but its corpus population is small. The justification is *"a
+> legitimate declaration must never be suppressed"*, not an edge count.
+
+Fabrication class: a real correctness defect with a **near-zero corpus population**, fixed on principle
+and **labelled as such** rather than dressed as a win. That is the correct handling of a small finding,
+and the opposite of the inflated claims this round has had to withdraw four times.
+
+The mutant `fsharp/object-leaf-filter-ignores-file-declarations` re-applies the old blanket leaf filter and
+is caught by **exactly** `fsharp/object-leaf-shadow`, 0 → 1 failure.
+
+**Its next target is well-chosen and is the generalisation of this finding:**
+`FSHARP_CONSOLE_BUILTINS`, used ~3.8k times per file in Console apps — another **name-based filter
+deciding an edge**, which is now the round's identified defect class (powershell's `f`, bash's `typeset -f`,
+and this one are all the same shape).
