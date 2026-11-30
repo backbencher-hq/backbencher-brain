@@ -3503,7 +3503,13 @@ export class RealGroovyAnalyzer implements ASTEngine.LanguageAnalyzer {
     ownerKind: ASTEngine.SymbolKind,
     declaredOn: string,
   ): ASTEngine.UniversalSymbol[] {
-    const tpNodes = node.namedChildren.filter((c: any) => c.type === "type_parameters")
+    // `namedChildren` is typed as possibly-null entries, so the filter alone leaves the
+    // element type nullable and every property read on it is a compile error. Narrowing in
+    // the guard keeps the runtime behaviour identical (a null child was never a
+    // type_parameters node) and makes the invariant explicit.
+    const tpNodes = node.namedChildren.filter(
+      (c: any): c is Node => c !== null && c !== undefined && c.type === "type_parameters",
+    )
     if (tpNodes.length === 0) return []
     const out: ASTEngine.UniversalSymbol[] = []
     for (const tpNode of tpNodes) {
