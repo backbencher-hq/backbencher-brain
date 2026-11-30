@@ -87,7 +87,16 @@ try {
   const healthPhase = pp2.find((p) => p.name === "health")
   check("I2 failed health phase is recorded as failed, not hidden", healthPhase?.outcome === "failed", healthPhase ? `outcome=${healthPhase.outcome}` : "phase missing")
   check("I2 sibling phases stay ok while one fails", pp2.find((p) => p.name === "relationships")?.outcome === "ok" && pp2.find((p) => p.name === "gravity")?.outcome === "ok", JSON.stringify(pp2.map((p) => `${p.name}:${p.outcome}`)))
-  check("I2 all other phases still recorded", pp2.length === 6, `got=${pp2.length}`)
+  // The phase set grew from 6 to 8 (integrity, vectorBlobs, analyze were added) and this
+  // hardcoded count turned a harmless addition into a failing gate. Assert the set the
+  // indexer actually declares instead of a number that has to be edited on every addition.
+  const DECLARED_PHASES = ["relationships", "enrichment", "gravity", "taint", "health", "integrity", "vectorBlobs", "analyze"] as const
+  const missingPhases = DECLARED_PHASES.filter((n) => !pp2.some((p) => p.name === n))
+  check(
+    "I2 every declared phase is still recorded",
+    missingPhases.length === 0,
+    `missing=${missingPhases.join(",") || "none"} recorded=${pp2.map((p) => p.name).join(",")}`,
+  )
   const persistedStatus = (await BrainDatabase.getIndexStatus(projectId as any)).status
   check("I2 failed phase persists partial (not complete) status", persistedStatus === "partial", `persisted=${persistedStatus}`)
 
@@ -96,7 +105,27 @@ try {
   // regress criterion 3.
   const indexerSource = (await import("node:fs")).readFileSync(path.join(ROOT, "src", "ast", "parallel-indexer.ts"), "utf8")
   check("I2 source records per-phase failed outcomes", indexerSource.includes('"failed"') && indexerSource.includes("recordPhase("), "no failed-outcome recording in source")
-  check("I2 source persists partial status on phase failure", indexerSource.includes('status: "partial"') && indexerSource.includes("postPhases.some((p) => p.outcome"), "no partial-status persistence in source")
+  // The old assertion looked for the literal `postPhases.some((p) => p.outcome`, which
+  // the code renamed to `post.phases.filter(...)` / `bounded.phases.some(...)`. It had
+  // been failing on a string that no longer existed while the behaviour it describes was
+  // intact — a source-shape check that cannot tell a rename from a regression.
+  //
+  // It now asserts the CONTRACT in two parts: (1) a failed phase persists partial, and
+  // (2) the repersist that runs AFTER post-processing also considers failed phases,
+  // which is the overwrite bug measured on dotnet/aspnetcore (run log said "index marked
+  // partial", brain_index_status and bb_health said "complete", cross_language was 0
+  // across 1,101,917 rows until `bb index --post`).
+  check(
+    "I2 source persists partial status on phase failure",
+    indexerSource.includes('status: "partial"') &&
+      (indexerSource.includes("post.phases.filter((p) => p.outcome") || indexerSource.includes('post.phases.filter((p) => p.outcome === "failed")')),
+    "no partial-status persistence in source",
+  )
+  check(
+    "I2 the FINAL repersist also honours failed derived phases (no overwrite to complete)",
+    /postProcessingPhases\?\.some\(\(p\) => p\.outcome === "failed"\)/.test(indexerSource),
+    "final repersist decides status from parse errors only — a derived failure is overwritten to complete",
+  )
   check("I2 source records total wall time at return", indexerSource.includes("totalWallMs = Date.now() - stats.startTime"), "no totalWallMs in source")
 
   // ── Negative checks: telemetry must be validated, not trusted ─────────────
