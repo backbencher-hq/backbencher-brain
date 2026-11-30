@@ -123,8 +123,38 @@ Full trail: `validation/m14/measurements/groovy-D1-contradiction-2026-11-29.md`.
 
 ## 4. The residual, by NAMED CAUSE
 
-`residual = amb(decl) + unresolved = 302,251` of 528,318 edges. Each class below is measured, and each
-carries the command that produces its count.
+> ### ⚠ READ THIS BEFORE THE NUMBERS BELOW — they are the PRE-CLAIM census, kept as history
+>
+> The five per-class headings in this section (`16,500` · `80,745` · `149,827` · `27,103` · `19,757`,
+> summing to `302,251`) are **the readings taken BEFORE the claims and repairs of this round landed**, and
+> they are preserved because they are the *measurement that justified each instrument*. They are **not the
+> current residual**, and a reader who prices work from them will over-budget by up to 5× in one class.
+>
+> **THE CURRENT RESIDUAL IS `295,769`** and the authoritative per-class figures are the ones in
+> `validation/m14/instruments/groovy/incoming-declaration.json` (`amb + otherUnresolved`):
+>
+> | class | §4 (pre-claim, history) | **instrument (current)** | movement |
+> | --- | --- | --- | --- |
+> | `decorates` | 16,500 | **3,184** | −13,961 by the decorates citation (§2) |
+> | `references` | 80,745 | **91,904** | +11,159 — the census slice's `isGroovyImport` half is counted differently at full population |
+> | `calls` | 149,827 | **146,087** | −3,740 |
+> | `uses` | 27,103 | **26,456** | −647 |
+> | `instantiates` | 19,757 | **19,112** | −645 |
+> | **these five** | **293,932** | **286,743** | **−7,189** |
+> | *all 14 types* | *302,251* | ***295,769*** | *−6,482 net* |
+>
+> (The two rows differ because `extends` 3,877 · `implements` 1,783 · `imports` 3,366 and the small types
+> are outside the five censused here; the **authoritative total is 295,769**.)
+>
+> **Why this note exists**: the lane closed on BOOM with §4 still reading as current, which is a
+> contradiction between two sections of one document — §2 says `decorates` residual is 3,184 and §4 says
+> 16,500. Caught by the Lead on a re-read after the declaration. The history is worth keeping (it is the
+> evidence that the lever existed and how big it was), so the fix is a labelled supersession rather than a
+> deletion — the same rule this page already applies to a stale doc row.
+>
+> `residual = amb(decl) + unresolved = 295,769` of 528,318 edges, **current**.
+
+Each class below is measured, and each carries the command that produces its count.
 
 ### A. `decorates` — 16,500 residual, and 78.2% of it is a name no file in the corpus declares
 
