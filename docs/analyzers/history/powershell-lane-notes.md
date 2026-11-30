@@ -138,8 +138,8 @@ and `interface-signature-psb28` forbids all three rows so a revert fails loudly.
 At HEAD, whole population (`incoming-gate.ts powershell ps1,psm1,psd1 0 --dump`):
 
 ```
-VERDICT: FAIL — 15,672 ambiguous + 16,322 unresolved of 193,820 edges, resolved 104,604
-                 extOK 57,062 · ext? 160 · extFAIL 0 · bindFAIL 0 · causeFAIL 0
+VERDICT: FAIL — 15,672 ambiguous + 16,077 unresolved of 193,577 edges, resolved 104,617
+                 extOK 57,051 · ext? 160 · extFAIL 0 · bindFAIL 0 · causeFAIL 0
 ```
 
 **`extFAIL`, `bindFAIL` and `causeFAIL` are all zero.** Clause 1 still fails, and the honest split
@@ -151,12 +151,23 @@ is:
   binds a bare name at RUN time, and no field an edge carries names which file is meant.
   The kind-count beside it reads far lower — **that is the metric bug the arbiter's header documents**,
   where three same-kind declarations read as zero ambiguous. Never quote the kind count.
-- **16,322 unresolved** — the target names nothing in the project. This is where a cmdlet, a .NET
+- **16,077 unresolved** — the target names nothing in the project. This is where a cmdlet, a .NET
   type and a genuinely broken edge all look alike, which is exactly why the claim columns exist.
-- **160 `ext?`** — a claim no check can reach. Named by class in **PSD13/PSD14**: 83
-  `ownerMemberAbsent` (static-call literals whose resolution is not documented), 54 `owner` (paths
-  and expressions, the arbiter's documented "exists nowhere" case) and 13 `moduleNamespace`
-  demoted because the module is project layout.
+- **160 `ext?`** — a claim no check can reach. **RE-MEASURED AT HEAD, by claim kind, with the
+  arbiter's own `classifyEdge` over the whole population:** **83 `ownerMemberAbsent`** (static-call
+  literals whose resolution is not documented), **39 `moduleNamespace`** (demoted because the module
+  is project layout) and **38 `owner`** (paths and expressions, the arbiter's documented "exists
+  nowhere" case) — 83 + 39 + 38 = **160**, which closes exactly.
+
+  **This breakdown was previously stated as 83 / 54 / 13, and that was WRONG: those three numbers
+  sum to 150, not 160.** They came from earlier dated records whose own totals had moved; the
+  arithmetic was never checked against the gate's 160. The superseded split is kept here rather
+  than deleted, because a breakdown that does not add up is worth seeing beside the one that does.
+  **THE INSTRUMENT, now tracked rather than described:**
+  `npx tsx validation/m14/fixtures/powershell/ext-question-census.ts` — the arbiter's own
+  `classifyEdge`/`externalClaimOf` over every admitted file in its own project's key space. Its
+  total is checkable against the gate's column, and it prints **160**.
+  A breakdown that cannot be reconciled with the gate's total is not a priced cause.
 - **0 refuted.** Refutations are counted against the lane, so zero is a real result, not an empty cell.
 
 ### The externality channel, and the widening that was refused twice
