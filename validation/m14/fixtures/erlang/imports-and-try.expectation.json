@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "fixture": "erlang/imports-and-try.erl",
-  "authoredFrom": "F6 coverage enrolment, M60 functional-family round (2026-09-25). Enrolling erlang in verify-fixture-coverage.ts reported handled=37 fixtureTypes=93 uncovered=5 — import_attribute, wild_attribute, attr_name, try_expr, pp_include_lib — i.e. five node types the analyzer branches on and the spec declares handled, with no fixture exercising any of them. Expectations authored from the pinned grammar's own shapes (probe script/m14/tmp/erlang-er2-include-shapes.ts measured which wrapper the grammar emits per include form: -include -> pp_include + the include keyword, -include_lib -> pp_include_lib + include_lib) and from the analyzer's declared contract, not from observed output. The negative half is the point of the try: risky/1 and cleanup/0 are NOT declared in this module, so the declared name/ARITY gate must emit no call for either, and the `after` block is not an arm.",
+  "authoredFrom": "F6 coverage enrolment, M60 functional-family round (2026-09-25). Enrolling erlang in verify-fixture-coverage.ts reported handled=37 fixtureTypes=93 uncovered=5 \u2014 import_attribute, wild_attribute, attr_name, try_expr, pp_include_lib \u2014 i.e. five node types the analyzer branches on and the spec declares handled, with no fixture exercising any of them. Expectations authored from the pinned grammar's own shapes (probe script/m14/tmp/erlang-er2-include-shapes.ts measured which wrapper the grammar emits per include form: -include -> pp_include + the include keyword, -include_lib -> pp_include_lib + include_lib) and from the analyzer's declared contract, not from observed output. The negative half is the point of the try: risky/1 and cleanup/0 are NOT declared in this module, so the declared name/ARITY gate must emit no call for either, and the `after` block is not an arm.",
   "expectSymbols": [
     {
       "name": "imports_and_try",
@@ -46,7 +46,7 @@
       "name": "init",
       "kind": "function",
       "equals": 1,
-      "comment": "-on_load(init/0) NAMES a function the module already declares — a second symbol there would be two rows for one entity, so the attribute emits nothing"
+      "comment": "-on_load(init/0) NAMES a function the module already declares \u2014 a second symbol there would be two rows for one entity, so the attribute emits nothing"
     }
   ],
   "expectImports": [
@@ -57,7 +57,7 @@
         "map",
         "foldl"
       ],
-      "note": "`-import(lists, [map/2, foldl/3])`: the entry carries the module and its item list, and the items are never symbols of this file. The field is `items`, which is the DECLARED field on ImportInfo (src/ast/types.ts:141) and the one 28 analyzers emit; `importedNames` is marked a legacy analyzer field in engine.ts and read by nothing, and `functions` is not an import field anywhere in the family. This row asserted a spelling, not a behaviour — the behaviour (module + items, no symbols for the items) is unchanged and still pinned."
+      "note": "`-import(lists, [map/2, foldl/3])`: the entry carries the module and its item list, and the items are never symbols of this file. The field is `items`, which is the DECLARED field on ImportInfo (src/ast/types.ts:141) and the one 28 analyzers emit; `importedNames` is marked a legacy analyzer field in engine.ts and read by nothing, and `functions` is not an import field anywhere in the family. This row asserted a spelling, not a behaviour \u2014 the behaviour (module + items, no symbols for the items) is unchanged and still pinned."
     }
   ],
   "expectRelationships": [
@@ -70,7 +70,7 @@
       "meta.partRole": "library",
       "meta.isFileInclusion": true,
       "meta.evidenceClass": "import_based",
-      "comment": "ER-D46: the -include_lib path STRING's line (pp_include_lib) — a FILE INCLUSION row, and the same name-bearing-node contract callsite-lines-825 pins for -include"
+      "comment": "ER-D46: the -include_lib path STRING's line (pp_include_lib) \u2014 a FILE INCLUSION row, and the same name-bearing-node contract callsite-lines-825 pins for -include"
     },
     {
       "type": "references",
@@ -83,7 +83,7 @@
     {
       "type": "calls",
       "from": "run",
-      "target": "lists:map",
+      "target": "lists:map/2",
       "meta.context": "remote function call",
       "meta.callArity": 2,
       "line_number": 21
@@ -145,7 +145,7 @@
       "type": "calls",
       "from": "guarded",
       "target": "risky",
-      "comment": "risky/1 is NOT declared in this module — the declared name/ARITY gate must emit nothing (the same gate that lets forward references through)"
+      "comment": "risky/1 is NOT declared in this module \u2014 the declared name/ARITY gate must emit nothing (the same gate that lets forward references through)"
     },
     {
       "type": "calls",
@@ -156,7 +156,7 @@
       "type": "calls",
       "from": "guarded",
       "target": "cleanup",
-      "comment": "`after cleanup` is an atom expression, not an invocation — and cleanup/0 is undeclared"
+      "comment": "`after cleanup` is an atom expression, not an invocation \u2014 and cleanup/0 is undeclared"
     }
   ],
   "forbidSymbols": [

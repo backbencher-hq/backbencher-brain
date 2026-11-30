@@ -1,4 +1,5 @@
 {
+ "realPath": true,
  "schemaVersion": 1,
  "fixture": "bash/assigned-in-file.sh",
  "authoredFrom": "BD-assigned-in-file (a read name is labelled with whether this file assigns it). Authored from a corpus measurement 2026-09-27. Across 909 files the lane emitted 19,417 `uses` edges and NOTHING said whether the read name was assigned in the same file, so a consumer had to guess whether `$CACHE_ROOT` was a project variable it could not see or one the environment supplies. The field is emitted on TRUE only, matching `isShellDefined` and `isDeclaredGlobal`, so ABSENCE MEANS FALSE — which is why this fixture pins the ABSENT direction explicitly: a field only ever asserted when present would prove nothing about the case a consumer hits most often.",

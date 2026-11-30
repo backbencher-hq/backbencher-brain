@@ -93,7 +93,7 @@
     {
       "type": "calls",
       "from": "run",
-      "target": "gen_server:reply",
+      "target": "gen_server:reply/2",
       "meta.callArity": 2,
       "line_number": 26,
       "note": "the remote callee LEAF (reply) - qualified target per ER-D1"

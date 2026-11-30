@@ -2,7 +2,7 @@
   "language": "erlang",
   "grammar": "tree-sitter-erlang.wasm",
   "handled_verified": {
-    "_description": "ER3 (2026-09-28). DERIVED FROM THE GRAMMAR'S OWN NODE-TYPE TABLE, not written by hand: the wasm declares 137 node-type entries, 132 of them distinct named types (binary_op_expr appears 4x, macro_call_expr 2x, unary_op_expr 2x \u2014 the grammar registers one entry per production that shares the name). Every distinct named type is in this file exactly once: 104 here, 28 in internal_silent, 0 gaps. Two corpora were walked to decide WHICH bucket each belongs in and to measure every claim: script/m14/tmp/erlang-grammar-census.ts over 4,326 files (otp 3,874 / rebar3 264 / cowboy 188) found 213 types observed at runtime, 122 of them named \u2014 the 10 the corpus never produces (shebang, error_sentinel, the three ssr_* forms, pp_elif, deprecated_module and the three remaining replacement_* shapes) are classified from the table and from the grammar's own documentation of them, and that difference is the reason the table is the source of truth: a census can only see what a corpus happens to exercise. VERIFICATION PER ROW: 25 fixtures in validation/m14/fixtures/erlang/ (25/25 pass), 54 mutants all caught (script/m14/mutate-analyzer.ts with BB_MUTANT_ONLY=erlang/), the M14 hygiene gate, and the corpus dual lens (script/m14/tmp/erlang-census.ts against the independent oracle in script/m14/erlang-truth-oracle.ts): 4,617 .erl/.hrl files across otp/rebar3/cowboy, 209,247 symbols, 1,098,788 relationships, 0 unexplained, 0 missing, 0 line-contract mismatches, 0 symbol mismatches (validation/m14/results/archive/erlang-dual-lens-full-corpus.json). `ERROR` and `MISSING` ARE listed (internal_silent, the universal pair): they are a parse STATE, not node types in the table \u2014 that was the original note's true half and the reason they were left out \u2014 but the completeness gate is the CONSUMER and it explicitly adds the pair it reuses from F1 (`script/m14/audit-analyzer-grammar.ts`: 'ERROR and MISSING are produced by every tree-sitter parser but are NOT listed by nodeTypeForId'), so a spec that omits them fails section A with `2 node type(s) in NO bucket: ERROR, MISSING` \u2014 measured 2026-10-17. They are internal_silent because the analyzer emits NO symbol and NO relationship for them and reports every one on the ParseResult's `errors` channel (elixir parity), which is the honest classification: the construct is accounted for, and its only output is the error count.",
+    "_description": "ER3 (2026-09-28), RE-MEASURED 2026-11-29. DERIVED FROM THE GRAMMAR'S OWN NODE-TYPE TABLE, not written by hand: the wasm declares 137 node-type entries, 132 of them distinct named types (binary_op_expr appears 4x, macro_call_expr 2x, unary_op_expr 2x \u2014 the grammar registers one entry per production that shares the name). Every distinct named type is in this file exactly once: 104 here, 30 in internal_silent, 0 gaps. THE 104/30 SPLIT IS THE ONE THE GATE PRINTS, and this note said 28 until 2026-11-29 while the bucket held 30 \u2014 `npx tsx script/m14/completeness-inventory.ts --lang erlang` reports `134 types classified; lane-pass 8/8`, and 104 + 30 = 134, so the prose was the wrong half of a two-line claim. SCRIPT PATHS ARE THE TRACKED ONES: the census instruments live under script/m60/ (script/m14/tmp/ is a working directory, not a citation target), so the grammar census is script/m60/erlang-ontology-census.ts and the construct/override probes are script/m60/erlang-construct-probe.ts and script/m60/erlang-override-construct-probe.ts. VERIFICATION PER ROW, re-run at HEAD 2026-11-29: 30 fixtures in validation/m14/fixtures/erlang/ (30/30 pass, `npx tsx script/m14/run-fixtures.ts --lang erlang`), 54 mutants all caught (script/m14/mutate-analyzer.ts with BB_MUTANT_ONLY=erlang/, 2210 -> 54), the M14 hygiene gate, and the whole-population census (`BB_CORPUS_ROOT=/home/ishaq2321/bb_tests/repositories bun script/m14/erlang-extended-census.ts --cap=0` in its three phases): 4,465 admitted .erl/.hrl files over 3 repositories (otp \u00b7 rebar3 \u00b7 elixir), 203,984 symbols, 1,028,011 relationships, 138 grammar-error files (3.09%), 0 crashes (validation/m14/measurements/erlang-extended-census.json). SUPERSEDED, NOT EDITED IN PLACE: this row used to quote 25 fixtures / 25 passing, and a 4,617-file dual lens (209,247 symbols, 1,098,788 relationships) over a corpus that no longer exists \u2014 that corpus carried COWBOY and an otp at a different revision, and this checkout carries elixir instead of cowboy. The 4,617-file dual-lens artifact is still on disk at validation/m14/results/archive/erlang-dual-lens-full-corpus.json and is still a true statement about that population; it is not a statement about this one. The supersession table is validation/m14/verification/ERLANG-STATE.md. `ERROR` and `MISSING` ARE listed (internal_silent, the universal pair): they are a parse STATE, not node types in the table \u2014 that was the original note's true half and the reason they were left out \u2014 but the completeness gate is the CONSUMER and it explicitly adds the pair it reuses from F1 (`script/m14/audit-analyzer-grammar.ts`: 'ERROR and MISSING are produced by every tree-sitter parser but are NOT listed by nodeTypeForId'), so a spec that omits them fails section A with `2 node type(s) in NO bucket: ERROR, MISSING` \u2014 measured 2026-10-17. They are internal_silent because the analyzer emits NO symbol and NO relationship for them and reports every one on the ParseResult's `errors` channel (elixir parity), which is the honest classification: the construct is accounted for, and its only output is the error count.",
     "types": [
       "module_attribute",
       "module",
@@ -146,7 +146,7 @@
     ]
   },
   "gap": {
-    "_description": "ER-G1..ER-G5 are CLOSED (macro uses, fun references, -callback Methods, record member reads/updates, -opaque symbols) and ER3 opened no new gap. The corpus dual lens found and closed nine more classes that were never on the list \u2014 pattern-position guards, generator bindings, spec/callback type graphs, qualified type names, ?MODULE() clause heads, per-clause fun_decl merging, the ERROR-hoisted declaration set, callback-vs-definition kind order, and the imports' external classification \u2014 each registered below as a decision with the measurement that found it. What remains is NOT an analyzer gap but a store-layer question, filed in reviews/erlang/m49-er3-grammar-truth.md: `ExportInfo` and the analyzer's `patterns[]` have no store column and no reader, so both are emitted and fixture-pinned but dead at the store (family-wide, #811, shared with haskell).",
+    "_description": "ER-G1..ER-G5 are CLOSED (macro uses, fun references, -callback Methods, record member reads/updates, -opaque symbols) and ER3 opened no new gap. The corpus dual lens found and closed nine more classes that were never on the list \u2014 pattern-position guards, generator bindings, spec/callback type graphs, qualified type names, ?MODULE() clause heads, per-clause fun_decl merging, the ERROR-hoisted declaration set, callback-vs-definition kind order, and the imports' external classification \u2014 each registered below as a decision with the measurement that found it. What remains is NOT an analyzer gap but a store-layer question, filed in validation/m14/verification/ERLANG-STATE.md \u00a7\"The store-layer question\" (the record lived at reviews/erlang/m49-er3-grammar-truth.md until the open-source sanitation commit emptied `reviews/`, so that citation reached nothing): `ExportInfo` and the analyzer's `patterns[]` have no store column and no reader, so both are emitted and fixture-pinned but dead at the store (family-wide, #811, shared with haskell). RE-MEASURED 2026-11-29 in the lane's own tree: `grep -rn '\\.exports' src/` finds FOUR readers \u2014 src/ast/pool-worker.ts:2100 (pass-through), src/ast/engine.ts:2254 (pass-through) and src/lsp/graph_usages.ts:523 (the LSP's file-level section) \u2014 and NO store writer, so the `exports` RELATIONSHIP is the persisted surface and the `ExportInfo[]` payload reaches exactly one consumer. `patterns[]` reaches src/ast/engine.ts:2319 (`patterns: meta.patterns || []`), i.e. a documented-metadata field and not a graph fact. Both are reported to the lead rather than deleted: the fix is a store schema question and the payload is what the LSP section is built from.",
     "gaps": []
   },
   "design_decision": {
@@ -157,7 +157,9 @@
         "node_type": "remote,remote_module",
         "status": "RULED",
         "question": "Remote-call target convention: stored `module:function` vs a bare leaf.",
-        "resolution": "RULED: the target KEEPS `module:function`. The separator is semantic \u2014 a bare `reply` would conflate every module's reply. Pinned by mutant erlang/remote-target-unqualified (behaviour-otp) and by the forbid `calls go -> format` in arity-distinct-calls."
+        "resolution": "RE-DECIDED 2026-11-29, BY MEASUREMENT (see coverage.causeRulings / ERLANG-FINAL-ROUND.md). The COMPOSITION half SURVIVES: a remote target keeps its module qualifier, because a bare `reply` would conflate every module's reply and nothing measured supports flattening. The ARITY-LOSING half is OVERTURNED: the target now spells `<module>:<name>/<arity>`, because the old spelling cost 231,623 unresolved `calls` edges -- 87% of the lane's wall -- while an arity-exact spelling binds 221,181 of 231,702 (95.46%) at ZERO ambiguity by construction. The arity-free alternative was measured and REJECTED on the arithmetic: it resolves 101,554 and ambiguates 119,624, because 15,039 qualified spellings in this corpus are declared at more than one arity. Instrument: script/m14/verify-erlang-qualified-call.ts. Pinned by fixture dispatch-er3 and 15 respelled rows across 12 fixtures.",
+        "superseded_resolution": "RULED: the target KEEPS `module:function`. The separator is semantic \u2014 a bare `reply` would conflate every module's reply. Pinned by mutant erlang/remote-target-unqualified (behaviour-otp) and by the forbid `calls go -> format` in arity-distinct-calls.",
+        "re_decided": "2026-11-29"
       },
       {
         "id": "ER-D2",
@@ -440,6 +442,34 @@
         "resolution": "RULED: BOTH `imports` and `references`, from the same declaration, each named at the module atom's own line. `imports` is the one the module-dependency pass actually reads \u2014 `brain_import` rows, src/intelligence/analysis/dependencies.ts:27-28, relied on precisely BECAUSE `resolved_symbol_id` is often null and only the specifier and its `is_external` flag matter. Before this, an Erlang `-import` emitted only `references`, so the pass that exists to report it could not see one: the fact was recorded under a label nothing was reading. 19 analyzers emit `imports`; this one stored the fact and dropped the label. `references` stays because the two statements differ \u2014 `imports` is the dependency, `references` is the mention \u2014 matching the shape the bash analyzer already uses for `source`-style imports (real-bash-analyzer.ts:1299). `isExternal: true` is already recorded on ImportInfo by ER-D20 and is repeated on the edge."
       },
       {
+        "id": "ER-D42",
+        "node_type": "fa",
+        "status": "RULED",
+        "question": "An export/import name that begins with an UPPERCASE letter is typed `var`, not `atom`, by this grammar \u2014 is it a name?",
+        "resolution": "RULED: YES, it is a real function name. Erlang reserves a leading uppercase letter for VARIABLES, so `-export([HEAD/1])` types as `var`; this reader required `atom` and therefore dropped EVERY all-caps export name, silently. Found on the lane's own macros-er3.erl fixture, which produced no `exports` row at all and did not catch it because nothing pinned the row. Read AFTER the `?MODULE` branch, because `?MODULE` is also a `var` under its `macro_call_expr` and must keep resolving to the module rather than to the literal text \"MODULE\"."
+      },
+      {
+        "id": "ER-D43",
+        "node_type": "relationship",
+        "status": "RULED",
+        "question": "May two `exports` edges for one module share a line?",
+        "resolution": "RULED: the PUBLISHED IDENTITY is part of identity. `-export([start/0, start/1, complete/1, complete/0])` on ONE line is FOUR publications, because the interface is keyed by name/arity (ER-D2). The dedup key carried `callArity` \u2014 which an `exports` edge does not set \u2014 and `line`, identical for all four, so every second publication of a name was dropped and a module's interface was published at half its real size with no error and no counter. Measured: 340 sites in a 204-file corpus draw."
+      },
+      {
+        "id": "ER-D44",
+        "node_type": "fun_decl,function_clause",
+        "status": "RULED",
+        "question": "Does a function symbol's range end on the `fun_decl` or on its `function_clause`?",
+        "resolution": "RULED: on the `fun_decl`. The two nodes differ by exactly the clause-terminating `.` \u2014 for `pick(X) -> X.` the grammar gives `fun_decl` [85,98) and `function_clause` [85,97) \u2014 so extending to the clause dropped the final character of every function in the corpus and `source.slice(startIndex, endIndex)` returned text without the `.`. SUPERSCRIPT: the lane's own verify-erlang-identity.ts asserts the correct string; a documentation claim that the script FAILED and that the fix was to drop the `.` was FALSE and would have turned a passing gate red (corrected 2026-11-29)."
+      },
+      {
+        "id": "ER-D45",
+        "node_type": "call",
+        "status": "RULED",
+        "question": "Does a local call gate on the bare NAME or on (name, arity)?",
+        "resolution": "RULED: on (name, arity). A name-only gate is a different function whenever arities differ, and Erlang auto-imports BIFs whose names collide with local declarations of another arity (`get/1` beside a local `get/2`, `setelement/3` beside `setelement/1`, `module/0`, `type/0`). Measured over the 3,939-file corpus: 618 published `calls` edges in 40 files pointed at a name/arity the file does not declare, every one a BIF dressed as a local call (`rec_env.erl:65` publishes `calls -> get` for `get(new_key_calls)` where the file's only `get` is `get/2`). The analyzer was right about the arity in `metadata.callArity` and wrong about the arity it resolved against."
+      },
+      {
         "id": "ER-D46",
         "node_type": "pp_include / pp_include_lib",
         "status": "IMPLEMENTED",
@@ -621,38 +651,44 @@
       ]
     },
     "_implemented_measured": {
-      "_unit": "WHOLE ADMITTED POPULATION, measured by this lane's own instruments: 4,465 .erl/.hrl files over 3 repositories (otp 4,148 \u00b7 rebar3 269 \u00b7 elixir 48), git ls-files under $PWD/.corpus, 1 MiB cap, 0 absent, 6 over cap; census `bun script/m14/erlang-extended-census.ts --phase=constructs` then `--phase=analyzer` then `--phase=merge` CLOSED at parsed=4465/4465 and wrote validation/m14/measurements/erlang-extended-census.json; the closure arm is `npx tsx script/m14/incoming-gate.ts erlang erl,hrl 0 --dump` over the same population (validation/m14/measurements/erlang-gate-whole-2026-10-23.log). Each count below is the analyzer's own edge count over that population, one parse per file, tree.delete() in a finally.",
+      "_unit": "WHOLE ADMITTED POPULATION, measured by this lane's own instruments: 4,465 .erl/.hrl files over 3 repositories (otp 4,148 \u00b7 rebar3 269 \u00b7 elixir 48), git ls-files under $PWD/.corpus, 1 MiB cap, 0 absent, 6 over cap; census `bun script/m14/erlang-extended-census.ts --phase=constructs` then `--phase=analyzer` then `--phase=merge` CLOSED at parsed=4465/4465 and wrote validation/m14/measurements/erlang-extended-census.json; the closure arm is `npx tsx script/m14/incoming-gate.ts erlang erl,hrl 0 --dump` over the same population (validation/m14/measurements/erlang-gate-whole-2026-10-23.log). RE-MEASURED POST-Q-B 2026-11-29 (the edge counts below are the ARM's per-type edge counts from validation/m14/measurements/erlang-final-gate-2026-11-29-qb.txt; the census files column is unchanged and is the analyzer's own file count). The pre-Q-B counts are SUPERSEDED, not edited in place: `calls` was 480,990 and is 481,114 here, a +124 delta that is the ?MODULE self-dispatch rows now carrying their arity in the target (three rows dedupe differently, measured), and every other type is identical to the digit. Each count below is the analyzer's own edge count",
       "calls": {
-        "edges": 480990,
-        "files": 3601
+        "edges": 481114,
+        "files": 3601,
+        "_superseded_edges": 480990
       },
       "uses": {
-        "edges": 57933,
-        "files": 1014
+        "edges": 57968,
+        "files": 1014,
+        "_superseded_edges": 57933
       },
       "contains": {
-        "edges": 196234,
-        "files": 4346
+        "edges": 199810,
+        "files": 4346,
+        "_superseded_edges": 196234
       },
       "imports": {
         "edges": 314,
         "files": 252
       },
       "references": {
-        "edges": 201468,
-        "files": 3233
+        "edges": 201585,
+        "files": 3233,
+        "_superseded_edges": 201468
       },
       "exports": {
-        "edges": 71412,
-        "files": 3516
+        "edges": 71605,
+        "files": 3516,
+        "_superseded_edges": 71412
       },
       "implements": {
         "edges": 655,
         "files": 633
       },
       "instantiates": {
-        "edges": 9844,
-        "files": 1044
+        "edges": 10627,
+        "files": 1044,
+        "_superseded_edges": 9844
       },
       "part_of": {
         "edges": 4340,
@@ -674,6 +710,112 @@
         "part_of"
       ]
     },
-    "population_note": "POPULATION SUPERSESSION (2026-10-23, and read this before comparing any number in this file). The ER3 wave measured a corpus that no longer exists: it carried otp at a different revision, rebar3 and cowboy; this checkout carries otp, rebar3 and elixir (48 .erl), and NO cowboy. All pre-2026-10-23 figures in this file \u2014 the 4,326/4,617-file populations, the 25-fixture / 54-mutant counts, the 3,939-file censuses, and the `_implemented_measured` numbers before this change \u2014 are SUPERSEDED, NOT EDITED IN PLACE (the cpp lane's rule: a number whose population changed must be superseded visibly, because a reader cannot otherwise tell whether it is wrong or merely old). THE CURRENT, ONLY POPULATION THIS BLOCK SPEAKS ABOUT IS 4,465 admitted .erl/.hrl files over 3 repositories (git ls-files, 1 MiB cap, 0 absent, 6 over cap), and the current fixture count is 30/30."
+    "population_note": "POPULATION SUPERSESSION (2026-10-23, and read this before comparing any number in this file). The ER3 wave measured a corpus that no longer exists: it carried otp at a different revision, rebar3 and cowboy; this checkout carries otp, rebar3 and elixir (48 .erl), and NO cowboy. All pre-2026-10-23 figures in this file \u2014 the 4,326/4,617-file populations, the 25-fixture / 54-mutant counts, the 3,939-file censuses, and the `_implemented_measured` numbers before this change \u2014 are SUPERSEDED, NOT EDITED IN PLACE (the cpp lane's rule: a number whose population changed must be superseded visibly, because a reader cannot otherwise tell whether it is wrong or merely old). THE CURRENT, ONLY POPULATION THIS BLOCK SPEAKS ABOUT IS 4,465 admitted .erl/.hrl files over 3 repositories (git ls-files, 1 MiB cap, 0 absent, 6 over cap), and the current fixture count is 30/30.",
+    "causeRulings": {
+      "_description": "CAUSE RULINGS (2026-11-29, post-Q-B). The arbiter's clause 2 asks that every ambiguous/unresolved edge be classified by a NAMED cause with a measured count, and clause 3 asks that each cause be either fixed over the same population or ruled with a RUN FALSIFIER. BEFORE this block, both clauses read `ok` for a reason that was NOT an achievement: no edge carried a declared cause, so there was nothing to classify and nothing to rule. A gate that passes because nobody made a claim is weaker than a gate that passes on a declared one, and this block is the difference. The partition below is EXACT and comes from script/m14/erlang-cause-census.ts, which exits 11 rather than absorb a row it cannot name.",
+      "_population": "WHOLE ADMITTED POPULATION, post-D-4 (the CURRENT arm; earlier arms are superseded, not deleted): 4,465 .erl/.hrl files over 3 repositories (otp \u00b7 rebar3 \u00b7 elixir), one process, untruncated dump. Arm: validation/m14/measurements/erlang-final-gate-2026-11-29-d4.txt (1,028,057 edges, resolved 887,740, amb(decl) 105,505, unresolved 34,810, extOK 2, ext? 0, extFAIL 0, bindOK/bind?/bindFAIL 0/0/0, causeFAIL 0). Census: validation/m14/measurements/erlang-cause-census-d4.json.",
+      "_partition": "34,810 = Q1 10,649 + Q2 942 + F1 4,340 + B1 2,186 + B2 16,693 ; W1 0 ; U0 0. Re-derived from the row counts on the d4 arm, not adjusted by hand: the sum equals the wall to the digit, W1 zero means NO edge's target is declared in its own repository and still unresolved (the resolver has no residual of its own), and U0 zero means every row was named.",
+      "classes": {
+        "Q1_qualified_remote_call": {
+          "count": 10649,
+          "labels": {
+            "calls": 10779
+          },
+          "what": "A `calls` target that keeps its module qualifier and still names nothing. Its class was 231,623 BEFORE ER-D1 was re-decided; the residual is what the arity-exact spelling could not bind.",
+          "why_still_unresolved": "The row's own repository declares no `module:name` at the called arity -- the callee is a stdlib, vendor or runtime name (a BIF reached through a module prefix, a `wxe`/`wx` widget call, an `elixir_*` internal outside this checkout). Count is 10,649 at the d4 arm; it was 10,779 at q2 and 231,623 before ER-D1 was re-decided.",
+          "falsifier": "A Q1 target whose `module:name/arity` IS declared in the row's own repository would be W1, not Q1 \u2014 the instrument would move it. So a Q1 > 0 with W1 > 0 on the same run falsifies the class.",
+          "ruling": "DECLARED LIMIT, not a defect. Closing it needs a stdlib/vendor vocabulary, which is a CLAIM kind this lane does not have. Priced at 10,779."
+        },
+        "Q2_qualified_reference": {
+          "count": 942,
+          "labels": {
+            "references": 10882
+          },
+          "what": "The same spelling wall for a qualified TYPE (`dict:dict()`, ER-D31). A type dependency keeps its module qualifier for the same reason a call does \u2014 a bare leaf would conflate every module's `dict`.",
+          "why_still_unresolved": "The Q2 arity-exact type spelling bound 9,940 of the original 10,882. What remains is the residue the collision instrument predicted BEFORE the fix: the rows naming a `module:name` no repository in this corpus declares. Count 942 at the d4 arm.",
+          "falsifier": "A `references` target carrying a colon that the project DOES answer \u2014 the instrument would classify it resolved and the row would leave this class.",
+          "ruling": "DECLARED LIMIT with a known remedy: the same arity-free qualified spelling Q-B used, applied to type declarations. NOT done this round because a type has no arity (so Q-A's collapse risk does not apply) but it would need its own measurement of type-name collisions, and an unmeasured remedy is a guess. Priced at 10,882."
+        },
+        "F1_file_inclusion_path": {
+          "count": 4340,
+          "labels": {
+            "part_of": 4340
+          },
+          "what": "A `part_of` target: an INCLUDE PATH, not a symbol name (ER-D46). `-include(\"x.hrl\")` names a file, and the graph's key space is symbol names.",
+          "why_still_unresolved": "By construction: a path is not a name. The count is exactly the 4,340 include sites the census counts (plain 2,133 \u00b7 lib 2,207), so the `part_of` relabel is confirmed 1:1 at HEAD.",
+          "falsifier": "A `part_of` target that the census's declared-name index carries in the row's own repository \u2014 the class would be claiming an exclusion for something that IS a symbol.",
+          "ruling": "RULED CORRECT AS EMITTED. A file inclusion is a real dependency and the honest representation of one is a path; the resolver is right to leave it unresolved and the ANALYZER is right to emit it. Priced at 4,340."
+        },
+        "B1_bare_declared_in_another_repository": {
+          "count": 2186,
+          "labels": {
+            "references": 2146,
+            "implements": 24,
+            "instantiates": 2,
+            "uses": 14
+          },
+          "what": "A bare target declared in ANOTHER repository of this corpus \u2014 otp declaring a name rebar3 declares, or elixir a name otp declares.",
+          "why_still_unresolved": "Production resolves per PROJECT (`WHERE s.project_id = ?`), so a declaration in a different checkout is invisible to it. That is production's scope and this gate agrees with it.",
+          "falsifier": "A B1 target that IS in the row's own repository's name set \u2014 that would be W1, and the instrument would move it.",
+          "ruling": "RULED CORRECT. Cross-repository name identity is not a dependency: the two checkouts will never be indexed together. Priced at 2,186."
+        },
+        "B2_bare_declared_nowhere_in_corpus": {
+          "count": 16693,
+          "labels": {
+            "references": 15880,
+            "instantiates": 186,
+            "exports": 187,
+            "uses": 444,
+            "implements": 2
+          },
+          "what": "A bare target that NO admitted file declares: the BIF / type-vocabulary / inserted-header boundary. `exports` 187 is the pool-worker sanitizer's known loss; `instantiates` 186 names a record declared in a header the file `-include`s; `uses` 444 likewise.",
+          "why_still_unresolved": "The name lives outside the corpus. An auto-imported BIF, a type the runtime provides, or a record from an OTP `-include_lib` header that is not itself an admitted file.",
+          "falsifier": "A B2 target that the corpus union DOES contain \u2014 the class would be claiming an absence that is not there. RUN: `npx tsx script/m14/erlang-cause-census.ts --arm <arm> --census <census>` classifies against the corpus union; U0 > 0 exits 11 rather than write an artifact.",
+          "ruling": "RULED AND PRICED \u2014 DECLINE, 2026-11-29. A vocabulary claim on this class was measured, its mechanism proved falsifiable, and it is REFUSED. Instrument: script/m14/verify-erlang-b2-vocabulary.ts.",
+          "trade": {
+            "_instrument": "script/m14/verify-erlang-b2-vocabulary.ts over validation/m14/measurements/erlang-final-gate-2026-11-29-qb.txt",
+            "_population": "18,885 bare unresolved rows = B2 16,699 + B1 2,186 (the instrument reads the row's OWN repository, so a target declared in another repository reads as a separate bucket here and is B1 in the census; the reconciliation is exact: 14,910 predefined_macro + 1,338 builtin_type + 451 other/uppercase = 16,699 B2, and the remaining 2,186 = B1). TOTALS ARE SUMMED FROM THE PRINTED ROWS and checked to close against the row total.",
+            "X_verified": 16248,
+            "Y_refuted": 0,
+            "Z_uncheckable": 2637,
+            "claimable_by_class": {
+              "predefined_macro": 14910,
+              "builtin_type": 1338
+            },
+            "reconciliation": "14,910 + 1,338 + 451 = 16,699 (B2) ; + 2,186 (B1) = 18,885 rows read. Closes."
+          },
+          "controls": {
+            "positive_control_refutation_is_reachable": "PASS. The claim shape is executed against the arbiter's own classifier (classifyEdge): a name the closed list does NOT carry returns externalRefuted, so a `0 refuted` here is a reading and not the arbiter declining to look. This is the bash lesson: a specifier-less `owner` claim skips the refiner entirely and can never refute, so the shape matters.",
+            "control_displacement": "PASS. A name the project DECLARES returns `resolved` even though the list carries it, because the claim is `strictAbsent` \u2014 it may not displace the name model. Without that marker the claim would over-claim 3 rows in the control alone.",
+            "control_non_name": "PASS AFTER A FIX. The first version of the identifier test (/^[a-z]/) flagged all 14,910 predefined-macro rows as 'not a name', which was the INSTRUMENT's bug: `?MODULE` is uppercase and IS a name. Corrected to accept either case; the powershell trap is a row that is not an identifier at all (`1..3`), not a row whose case the test did not expect. 0 non-name rows remain."
+          },
+          "why_declined": [
+            "1. THE CLAIMABLE SET IS NOT A VOCABULARY \u2014 IT IS ONE SELF-REFERENCE. `?MODULE` alone is 11,032 rows, 67.9% of the claimable 16,248. It does not name an external thing: it names THE FILE'S OWN MODULE. The analyzer emits `references -> MODULE` for every body use (measured on a three-line file: `go -> MODULE @L4`, `go -> MODULE @L5`) and no symbol carries that name, because the module symbol is named after the module ATOM, not after the macro. Claiming it external would VERIFY AN INTERNAL EDGE \u2014 a claim true of the key space and false about the dependency. That is powershell's trap in its exact shape.",
+            "2. THE REST OF THE MACRO CLASS IS THE SAME SHAPE, NOT A LONG TAIL. The eight predefined macros are ?MODULE ?FUNCTION_NAME ?LINE ?MODULE_STRING ?FILE ?FUNCTION_ARITY ?OTP_RELEASE ?MACHINE \u2014 and every one is a COMPILE-TIME VALUE ABOUT THE CURRENT FILE: a module name, a function name, a line number, a string, a path, an integer, a version. None is an external dependency. The whole 14,910-row class is mis-shaped for a vocabulary claim, so excluding only ?MODULE does not rescue it.",
+            "3. WHAT IS GENUINELY EXTERNAL IS 1,338 ROWS \u2014 8.0% OF B2, 3.0% OF THE REMAINING WALL. The builtin type vocabulary (binary, term, atom, boolean, iolist, \u2026) is a real external vocabulary. Claiming it would move the wall from 44,886 to 43,548. That is the entire prize.",
+            "4. THE LIST IS NOT CLOSED ACROSS THIS CORPUS'S VERSIONS, so the claim would not be falsifiable \u2014 it would be a claim that silently tracks whatever the list happens to say. The Erlang type vocabulary is VERSIONED (`dynamic` arrived in OTP 26), and this corpus is three repositories whose OTP versions are not pinned by the lane. A closed list is only honest where the version is pinned; here it would be an open list wearing a closed list's authority, and the `Y refuted 0` would then mean 'the list matched the list'."
+          ],
+          "decline_is_falsifiable": "The decline flips if ANY of these is measured: (a) `?MODULE` body uses stop being emitted as bare references \u2014 the 11,032 rows would leave this class entirely and the trade would be re-priced on what remains; (b) the lane pins the OTP version of all three repositories, making a versioned type list closed rather than open; (c) a future instrument shows the builtin-type class is larger than 1,338. Until one of those lands, 16,699 stands and the claim would buy 3.0% of the wall by asserting the thing underneath it is external when it is the file itself."
+        },
+        "W1_declared_in_own_repository_yet_unresolved": {
+          "count": 0,
+          "labels": {},
+          "what": "The resolution model's OWN residual: a bare target the edge's own repository declares, which the resolver still could not bind.",
+          "why_zero": "MEASURED ZERO, and it is the property that makes the whole partition trustworthy. If W1 were non-zero the wall would have moved into the resolver rather than been resolved, and the Q-B win would be arithmetic rather than real.",
+          "falsifier": "W1 > 0 falsifies the claim that the remaining wall is about SPELLING and SCOPE rather than about a defect in matching. The instrument accepts `--fail-nonzero-w1` for exactly this.",
+          "ruling": "MUST STAY 0. Any future emission that raises it is a regression in resolution, not a new limitation."
+        },
+        "U0_unclassified": {
+          "count": 0,
+          "labels": {},
+          "what": "A row the instrument cannot name.",
+          "why_zero": "The instrument exits 11 rather than write an artifact with U0 > 0, so the zero is structural.",
+          "falsifier": "U0 > 0 exits 11: one row the census cannot name falsifies the claim that the partition is exact.",
+          "ruling": "MUST STAY 0, by construction."
+        }
+      },
+      "_superseded": "TWO partitions are superseded, not deleted. (1) The PRE-Q-B partition: wall 265,730 = Q1 231,623 + Q2 10,882 + F1 4,340 + B1 2,186 + B2 16,699 (W1 0, U0 0), in erlang-cause-census.json over erlang-final-gate-2026-11-29.txt. (2) The POST-Q2 partition: wall 44,886 -> 34,810 = Q1 10,649 + Q2 942 + F1 4,340 + B1 2,186 + B2 16,693 (W1 0, U0 0), in erlang-cause-census-q2.json over erlang-final-gate-2026-11-29-q2.txt. Class movement across all three: Q1 231,623 -> 10,779 -> 10,649 (Q-B bound 220,844, D-4 bound 130 more); Q2 10,882 -> 10,882 -> 942 (Q2's arity-exact type spelling bound 9,940, and the 942 residue is the 1,689 rows no repository declares, minus those a sibling repository answers); B2 16,699 -> 16,699 -> 16,693 (the -6 is D-2/D-3 respelling 6 `uses` rows OUT of the bare-name class -- a spelling change surfacing in a class that looks unrelated, which is why the partition is re-derived on every arm rather than patched).",
+      "_b2_note": "B2 IS NOW RULED AND PRICED, not merely named. This was the last class in the partition without a ruling; the four reasons above are measurements, and the decline is falsifiable in three named ways."
+    }
   }
 }

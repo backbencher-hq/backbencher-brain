@@ -1,4 +1,5 @@
 {
+ "realPath": true,
  "schemaVersion": 1,
  "fixture": "bash/contains-name-line-921.sh",
  "authoredFrom": "BD1 / M60 #921 (a containment edge names the CHILD's name line). Authored from a probe 2026-09-26. The store resolves a `contains` edge by the line it carries (parallel-indexer.ts `resolveContainsTargetStmt`), so an edge carrying the declaration node's start line resolves to the wrong row when the declaration wraps. The fixture's assignment wraps: name on 7, value on 8.",

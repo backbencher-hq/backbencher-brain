@@ -14,11 +14,16 @@
 // (references + `mod:fn` calls) · usage_contextual (bare calls + uses).  Where docs, spec, fixtures and
 // validations live: docs/analyzers/erlang.md ·
 // script/m14/spec/erlang-completeness.json · validation/m14/fixtures/erlang/** ·
-// `bun run script/m14/run-fixtures.ts --lang erlang` · ERLANG-STATE.md under validation/m14/verification/.
+// `bun run script/m14/run-fixtures.ts --lang erlang` · validation/m14/verification/ERLANG-STATE.md (the
+// supersession table and the current measured state) · validation/m14/verification/ERLANG-FINAL-ROUND.md
+// (the round's work list and what it proved) · docs/analyzers/history/erlang-lane-notes.md (the lane's
+// accumulated history — the three `reviews/erlang/` records live there now, because `reviews/` was emptied
+// by the open-source sanitation commit and this header used to cite two paths under it that did not exist).
 // CO-EDIT WHEN THIS FILE CHANGES: the spec's node-type buckets · the fixtures pinning a changed edge · the docs
 // · script/m14/differential.ts (`deriveErlangEdges` — the TRUTH side; an emission the oracle does not derive
 // lands as MISSING/UNEXPLAINED) · script/m14/completeness-inventory.ts (`erlang` LANG_CONFIG: requiredKinds is
-// exactly the eight above) · src/ast/engine.ts (getAnalyzer + wasm) · src/ast/language-detection.ts  (`.erl`/`.hrl`) · the BEAM sibling src/ast/real-elixir-analyzer.ts.
+// exactly the NINE above — this comment said "eight" for two waves after `part_of` made it nine, which is the
+// drift a co-edit list exists to stop) · src/ast/engine.ts (getAnalyzer + wasm) · src/ast/language-detection.ts  (`.erl`/`.hrl`) · the BEAM sibling src/ast/real-elixir-analyzer.ts.
 // Grammar: tree-sitter-erlang (wasm/tree-sitter-erlang.wasm; engine.ts resolves node_modules/tree-sitter-erlang).
 
 import type { Node } from "web-tree-sitter"
@@ -28,13 +33,20 @@ import { ASTEngine } from "./engine"
 // Erlang / BEAM analyzer — the OTP surface, in full.
 //
 // Every grammar fact below was MEASURED on the pinned
-// `wasm/tree-sitter-erlang.wasm` over 4,326 corpus files (otp 3,874 / rebar3
-// 264 / cowboy 188) with `script/m14/tmp/erlang-grammar-census.ts` (205 node
-// types, 122 named) and the shape probes beside it. Nothing in this file
-// branches on a node type the census did not observe, and no node type the
-// census observed is left without a decision — the full classification lives in
-// `script/m14/spec/erlang-completeness.json` (handled / silent / ruled) and the
-// evidence in `reviews/erlang/`.
+// `wasm/tree-sitter-erlang.wasm`. The PRODUCTION population is now 4,465 admitted
+// `.erl`/`.hrl` files over 3 repositories (otp 4,148 · rebar3 269 · elixir 48;
+// `BB_CORPUS_ROOT=/home/ishaq2321/bb_tests/repositories`, git ls-files, 1 MiB cap,
+// 0 absent, 6 over cap) and the whole-population artifacts are
+// `validation/m14/measurements/erlang-extended-census.json` and
+// `validation/m14/measurements/erlang-gate-whole-2026-11-29.log`.
+// The FIRST census was over 4,326 files (otp 3,874 / rebar3 264 / cowboy 188) and is
+// SUPERSEDED, not deleted: cowboy is no longer in the corpus at all and elixir is.
+// A figure below that still names 4,326 or 4,617 is that superseded reading, kept so a
+// reader can tell an old number from a wrong one.
+// Nothing in this file branches on a node type the census did not observe, and no node
+// type the census observed is left without a decision — the full classification lives in
+// `script/m14/spec/erlang-completeness.json` (handled / silent / ruled) and the evidence
+// in `validation/m14/verification/ERLANG-STATE.md`.
 //
 // Pure AST: symbols and relationships derive from Tree-sitter nodes only. The
 // string helpers at the bottom are pure char scans — there is no RegExp
@@ -765,6 +777,115 @@ export class RealErlangAnalyzer implements ASTEngine.LanguageAnalyzer {
   }
 
   /**
+   * ER-D1 (RE-DECIDED 2026-11-29, by measurement — see
+   * validation/m14/verification/ERLANG-STATE.md §ER-D1): a remote call's target spells the
+   * callee ARITY-EXACTLY as `<module>:<name>/<arity>`.
+   *
+   * ## What was measured, and why the old spelling lost
+   *
+   * The old rule was "the target KEEPS `module:function`" and "no symbol carries a
+   * `qualifiedName` alias" — a ruling recorded so nobody would fix it. The cause census priced
+   * the consequence: **231,623 `calls` edges (87% of the lane's whole 265,730-row residual)
+   * could not bind to anything**, because production's strategy 1 joins
+   * `target_external = qualified_name` (`parallel-indexer.ts:6407`) over a table built
+   * `GROUP BY qualified_name` (`:6396`), and the gate indexes a qualified key only when it
+   * DIFFERS from the name (`incoming-gate.ts:1611`). With no alias published, a colon-spelled
+   * target named nothing by construction.
+   *
+   * The half of ER-D1 that SURVIVES is the COMPOSITION half: the module qualifier stays on the
+   * edge. Flattening `lists:map` to a bare `map` would conflate every module's `map/2`, and
+   * nothing measured here supports that.
+   *
+   * The half that is OVERTURNED is the ARITY-LOSING half, and the number that decides it is
+   * arity, exactly as the ruling's own counter-argument predicted:
+   *
+   *   Q-A  `module:name`          resolves 101,554 and AMBIGUATES 119,624  — net NEGATIVE, rejected
+   *   Q-B  `module:name/arity`    resolves 221,181 of 231,702  (95.46%), ambiguates 0 BY CONSTRUCTION
+   *
+   * **15,039 qualified spellings in this corpus are declared at MORE THAN ONE arity**
+   * (`elixir_tokenizer:tokenize` at {1,3,4,5}, `elixir_utils:get_line` at {1,2}, …). Erlang
+   * identity is `(name, arity)` (ER-D2), so a spelling without the arity collapses two or more
+   * DISTINCT functions into one key — which is why Q-A creates more ambiguity than it removes.
+   *
+   * ## Why the arity comes from `metadata.callArity` and is not recomputed
+   *
+   * The edge already carries it. Computing it a second time here would be a second counter for
+   * one fact, and the two would eventually disagree — the lane has already paid for that shape
+   * (ER-D45: the gate read the bare name while the edge recorded the arity).
+   *
+   * ## The `/` is load-bearing and it collides with exactly ONE mechanism
+   *
+   * Three slices of the arbiter split on `/`: the `sourcePathClaim` (which THIS lane never sets
+   * — `grep sourcePathClaim src/ast/real-erlang-analyzer.ts` is empty), `namespaceSlash` (only
+   * for a lane that opts in), and the CLAIM-CARRYING audit lines (`incoming-rule.ts:1389`,
+   * `:1880`), which DESCRIBE a target rather than classify it and move no count. So the shape
+   * collides with no count, and the re-run census is what proves that rather than this comment.
+   */
+  private qualifiedCallTarget(moduleColonName: string, arity: number): string {
+    return `${moduleColonName}/${arity}`
+  }
+
+  /**
+   * ER-D31 + Q2: a qualified TYPE target spells `<module>:<name>/<arity>`.
+   *
+   * The arity is the application's argument count at the SITE, read through the same `countArgs`
+   * the call path uses, so a type's identity and a function's identity are counted by ONE counter
+   * (ER-D2). A parameterised type is `-type dict(K, V)`; its application is `dict(atom(), term())`;
+   * `countArgs` returns 2 for both, which is why the two ends can be compared at all.
+   */
+  private qualifiedTypeTarget(moduleColonName: string, callNode: Node): string {
+    return `${moduleColonName}/${this.countArgs(this.getChildByType(callNode, "expr_args"))}`
+  }
+
+  /**
+   * D-2 (2026-11-29, found in the final review pass): a REMOTE record `#mod:rec{}`.
+   *
+   * The pinned grammar has no production for it. `#mod:rec{x = 1}` parses as a `record_expr`
+   * whose first named child is `record_name "#mod"` followed by an `ERROR ":rec"` — so reading
+   * the `record_name`'s atom (what `processRecordExpr` did) names **the MODULE** and publishes
+   * `instantiates -> mod`, a claim that the module is the instantiated type while the record's
+   * own name never reaches the graph. Measured on `-record(item,{id,name})` +
+   * `make() -> #other:item{id = 1}`: `instantiates -> other` and the declaration becomes a bare
+   * `contains`. That is a fabrication in the strict sense — an edge whose target names something
+   * the edge does not claim.
+   *
+   * Corpus reach: 117 occurrences in 11 files, effectively all of
+   * `otp/erts/emulator/test/native_record_SUITE.erl` (OTP 28's remote-record feature test). Small,
+   * but it is the kind of small that is entirely wrong rather than partly right.
+   *
+   * THE SPELLING IS `<module>:<record>`, ARITY-FREE, and the reason is the identity of the thing:
+   * a record is a named tuple, not an applied declaration — unlike a type (`dict(K,V)`) and unlike
+   * a function (`map/2`), it has NO arity to carry. So the qualified record spelling takes the
+   * qualifier and stops, which is exactly the shape ER-D31 gives a qualified type whose
+   * application carries no arguments.
+   *
+   * Returns undefined for a LOCAL record, so `#rec{}` keeps its bare-name target and the fixtures
+   * that pin it are untouched.
+   */
+  private remoteRecordName(node: Node): { module: string; record: string } | undefined {
+    const first = this.getChildByType(node, "record_name")
+    if (!first?.text?.startsWith("#")) return undefined
+    // The qualifier and the name are SPLIT across two siblings by the grammar error recovery:
+    // `record_name "#mod"` then `ERROR ":rec"`. Read the ERROR sibling's text rather than
+    // re-parsing the parent's whole text, so a field list can never leak into the name.
+    for (let i = 0; i < node.namedChildCount; i++) {
+      const sib = node.namedChild(i)
+      if (!sib || sib.type !== "ERROR") continue
+      const raw = sib.text ?? ""
+      if (!raw.startsWith(":")) continue
+      const rec = raw.slice(1).trim()
+      if (!/^[a-zA-Z_][A-Za-z0-9_]*$/.test(rec)) continue
+      return { module: first.text.slice(1), record: rec }
+    }
+    return undefined
+  }
+
+  /** The module a qualified spelling may name, or undefined when the file declares none (ER-D32). */
+  private qualifiedModuleOf(ctx: ErlangContext): string | undefined {
+    return ctx.moduleName && ctx.moduleName.length > 0 ? ctx.moduleName : undefined
+  }
+
+  /**
    * The inverse of `fnKey`, for the two places that must go back from a collected
    * "name/arity" entry to a symbol. Erlang function names cannot contain `/`, so
    * the LAST slash is the separator and a name like `mod/1` never appears here.
@@ -1216,6 +1337,16 @@ export class RealErlangAnalyzer implements ASTEngine.LanguageAnalyzer {
         isNominal: type === "nominal",
         arity: this.countArgs(params),
         line: (nameNode ?? typeNameNode ?? node).startPosition.row + 1,
+        // Q2 (2026-11-29): the DECLARATION side of the arity-exact qualified TYPE spelling,
+        // the same contract `makeFunctionSymbol` publishes for functions and for the same
+        // reason: production's strategy 1 joins `target_external = qualified_name`, so a
+        // target spelled `mod:type/2` must meet a declaration spelled identically or the
+        // reference names nothing and the wall merely moves. Rides `metadata.fqn`, which
+        // `pool-worker.ts:1694` already normalises into `qualifiedName` and
+        // `incoming-gate.ts:1604` already reads.
+        ...(this.qualifiedModuleOf(ctx)
+          ? { fqn: `${this.qualifiedModuleOf(ctx)}:${typeName}/${this.countArgs(params)}` }
+          : {}),
       },
     })
     // Every type name in the BODY belongs to this type, and the body is a type
@@ -1327,7 +1458,27 @@ export class RealErlangAnalyzer implements ASTEngine.LanguageAnalyzer {
       range: this.nodeToRange(node),
       ownerName: this.ownerNameOf(ctx),
       ownerKind: ASTEngine.SymbolKind.Module,
-      metadata: { nodeType: "record_decl", fields, line: nameNode.startPosition.row + 1 },
+      metadata: {
+        nodeType: "record_decl",
+        fields,
+        line: nameNode.startPosition.row + 1,
+        // D-2's DECLARATION side, and it was missing when the reference side shipped.
+        //
+        // D-2 changed a remote record reference to spell `<module>:<record>`
+        // (`#other:item{}` -> `instantiates -> other:item`), because naming the bare module was
+        // a fabrication. But the record DECLARATION published no qualified spelling at all, so
+        // the new target named a string nothing answers -- the wall simply moved from "names the
+        // module" to "names nothing". This is the SAME failure D-3 caught one commit earlier, at
+        // the same half of the same contract, which is why the check is now written down:
+        // A SPELLING CHANGE IS A CONTRACT CHANGE -- every producer on BOTH sides must be found.
+        //
+        // ARITY-FREE, and here the reason is the identity rather than the syntax: a record is a
+        // named tuple with no arity, so it cannot carry one. That is also why this is the one
+        // qualified spelling in the lane without a `/N`.
+        ...(this.qualifiedModuleOf(ctx)
+          ? { fqn: `${this.qualifiedModuleOf(ctx)}:${recordName}` }
+          : {}),
+      },
     })
   }
 
@@ -1483,6 +1634,22 @@ export class RealErlangAnalyzer implements ASTEngine.LanguageAnalyzer {
         nodeType: "function_clause",
         arity,
         clauseCount: ctx.clauseCountByKey.get(key) ?? 1,
+        // ER-D1 (re-decided 2026-11-29): the DECLARATION side of the arity-exact qualified
+        // spelling. `qualifiedCallTarget` publishes a remote call as
+        // `<module>:<name>/<arity>`; production's strategy 1 joins that against
+        // `brain_symbol.qualified_name`, so without an identical spelling on this side the
+        // new target would name nothing at all and the wall would simply move.
+        //
+        // It rides `metadata.fqn` rather than a top-level `qualifiedName` field because
+        // `pool-worker.ts:1694` already normalises `qualifiedName: s.qualifiedName ||
+        // s.metadata?.fqn || …` and the gate reads `metadata.fqn` too
+        // (`incoming-gate.ts:1604`) — so the store and the arbiter see the SAME spelling
+        // without `UniversalSymbol` in the shared engine.ts needing a new field.
+        //
+        // ASSIGNED ONLY WHEN THE MODULE IS KNOWN. A module-less include fragment (ER-D32)
+        // has no module half, so it gets no alias: a path-shaped fake would be worse than
+        // the absent spelling, and `ownerNameOf` would hand it the file path.
+        ...(this.qualifiedModuleOf(ctx) ? { fqn: `${this.qualifiedModuleOf(ctx)}:${name}/${arity}` } : {}),
         ...(clause ? { line: clause.startPosition.row + 1 } : {}),
         ...(info?.macroHead ? { isMacroHead: true } : {}),
         ...(spec ? { hasSpec: true, specLine: spec.line } : {}),
@@ -1559,10 +1726,40 @@ export class RealErlangAnalyzer implements ASTEngine.LanguageAnalyzer {
     const callee = node.namedChild(0)
     if (!callee) return
 
+    // D-4 (2026-11-29, final review): A NAME ALONE DECIDING AN EDGE -- the same defect class the
+    // fleet found four times this round (powershell's `f`/`r` aliases, bash's `typeset -f`,
+    // fsharp's builtin leaf test). Here the SPELLING `spawn`/`spawn_link`/`spawn_monitor` returned
+    // BEFORE any edge was emitted, so a module that DECLARES its own `spawn/1` and calls it got NO
+    // call edge at all -- and not even the pattern flags, because the early return happened above
+    // the type/macro guards too.
+    //
+    // MEASURED before the fix, on a five-line module declaring and calling its own spawn/1:
+    //     declared: go/0, spawn/1
+    //     calls:    (none)
+    //     patterns: (none)
+    // The declaration was published and the call site silently produced nothing: the analyzer
+    // contradicted itself within one file.
+    //
+    // Corpus reach: 5 files declare a spawn* of their own and call it, 37 call sites --
+    // `erlang.erl` (the BIF module itself, 19), `proc_lib.erl` (14), `tracer_SUITE.erl` (2),
+    // `int.erl` (1), `elixir_erl_compiler.erl` (1). Small, and every one of them a real call to a
+    // real local declaration.
+    //
+    // THE FIX is the rule the whole round has been converging on: a DECLARATION outranks a
+    // vocabulary. `ctx.declaredFnKeys` is the file's own (name, arity) table, so the test is
+    // exact rather than a spelling guess (ER-D45 established the same primacy for the local-call
+    // gate). A spawn* this file does not declare IS the BIF and keeps its old behaviour, which is
+    // every ordinary call site in the corpus.
     if (callee.type === "atom" && SPAWN_BIFS.has(callee.text)) {
-      ctx.patterns["Actor Model (OTP)"] = true
-      ctx.patterns["Process Spawning"] = true
-      return
+      // The pattern is a fact about the BIF, not about the name: an unqualified spawn that this
+      // file does not declare is the runtime's. A LOCAL one is not, so it falls through to the
+      // ordinary local-call path below and is emitted as an edge.
+      const arity = this.countArgs(this.getChildByType(node, "expr_args"))
+      if (!ctx.declaredFnKeys.has(this.fnKey(callee.text, arity))) {
+        ctx.patterns["Actor Model (OTP)"] = true
+        ctx.patterns["Process Spawning"] = true
+        return
+      }
     }
 
     // Type context: `term()`, `pid()` and friends inside a -spec/-type/-callback
@@ -1601,7 +1798,7 @@ export class RealErlangAnalyzer implements ASTEngine.LanguageAnalyzer {
         this.pushRel(
           ctx,
           source,
-          `${modAtom.text}:${fnAtom.text}`,
+          this.qualifiedCallTarget(`${modAtom.text}:${fnAtom.text}`, arity),
           ASTEngine.RelationshipType.Calls,
           0.9,
           { erlangSpecific: true, context: "remote function call", callArity: arity },
@@ -1628,7 +1825,7 @@ export class RealErlangAnalyzer implements ASTEngine.LanguageAnalyzer {
         this.pushRel(
           ctx,
           source,
-          `${mod}:${fnAtom.text}`,
+          this.qualifiedCallTarget(`${mod}:${fnAtom.text}`, arity),
           ASTEngine.RelationshipType.Calls,
           0.9,
           { erlangSpecific: true, context: "remote function call", callArity: arity, macroModule: true },
@@ -1684,10 +1881,14 @@ export class RealErlangAnalyzer implements ASTEngine.LanguageAnalyzer {
   private processRecordExpr(node: Node, ctx: ErlangContext) {
     const nameNode = this.getChildByType(node, "record_name")
     const atom = nameNode ? this.getChildByType(nameNode, "atom") : undefined
-    if (!atom?.text) return
+    // D-2: a REMOTE record names `mod:rec`, not the module. Checked before the atom is read,
+    // because for `#mod:rec{}` the atom IS the module and reading it is the defect.
+    const remote = this.remoteRecordName(node)
+    const recordTarget = remote ? `${remote.module}:${remote.record}` : atom?.text
+    if (!recordTarget) return
     const source = this.currentSource(ctx)
     if (!source) return
-    const line = atom.startPosition.row + 1
+    const line = (atom ?? nameNode ?? node).startPosition.row + 1
     if (ctx.typeDepth > 0) {
       // `#state{}` inside a -type/-spec is a type dependency, not a
       // construction — and it is the most valuable edge the record graph has: it
@@ -1695,7 +1896,7 @@ export class RealErlangAnalyzer implements ASTEngine.LanguageAnalyzer {
       this.pushRel(
         ctx,
         source,
-        atom.text,
+        recordTarget,
         ASTEngine.RelationshipType.References,
         1.0,
         // The context is the generic type-dependency label so the whole family
@@ -1712,10 +1913,10 @@ export class RealErlangAnalyzer implements ASTEngine.LanguageAnalyzer {
     this.pushRel(
       ctx,
       source,
-      atom.text,
+      recordTarget,
       ASTEngine.RelationshipType.Instantiates,
       1.0,
-      { erlangSpecific: true, isRecordExpr: true },
+      { erlangSpecific: true, isRecordExpr: true, ...(remote ? { isRemoteRecord: true } : {}) },
       line,
     )
   }
@@ -1732,15 +1933,20 @@ export class RealErlangAnalyzer implements ASTEngine.LanguageAnalyzer {
     const source = this.currentSource(ctx)
     if (!source) return
     const recordAtom = this.atomIn(this.getChildByType(node, "record_name"))
-    if (recordAtom) {
+    // D-2, second site: the READ path had the same defect as the construction path.
+    // `R#other:item.id` parses as `record_name "#other"` + `ERROR ":item"`, so reading the
+    // atom published `uses -> other` — the MODULE, as if it were the record being read.
+    const remoteRead = this.remoteRecordName(node)
+    const readTarget = remoteRead ? `${remoteRead.module}:${remoteRead.record}` : recordAtom?.text
+    if (readTarget) {
       this.pushRel(
         ctx,
         source,
-        recordAtom.text,
+        readTarget,
         ASTEngine.RelationshipType.Uses,
         1.0,
-        { erlangSpecific: true, context: "record member read" },
-        recordAtom.startPosition.row + 1,
+        { erlangSpecific: true, context: "record member read", ...(remoteRead ? { isRemoteRecord: true } : {}) },
+        (recordAtom ?? node).startPosition.row + 1,
       )
     }
     const fieldAtom = this.atomIn(this.getChildByType(node, "record_field_name"))
@@ -1865,10 +2071,17 @@ export class RealErlangAnalyzer implements ASTEngine.LanguageAnalyzer {
     const modAtom = modNode ? this.getChildByType(modNode, "atom") : undefined
     const macroMod = this.remoteMacroModuleName(modNode)
     if (modAtom?.text) {
+      // D-3 (2026-11-29, final review): the THIRD site of the qualified-spelling rule, and the
+      // one Q-B missed. `fun lists:map/2` is a reference to the FUNCTION VALUE `lists:map/2` —
+      // the arity is written IN THE SOURCE (`/2`), not inferred — yet this branch published
+      // the bare `lists:map`, while the declaration side now publishes `f:map/2`. So every
+      // qualified fun value named a string nothing answers, and the reference could not bind.
+      // Same rule as Q-B, same reason: a spelling that omits the arity cannot join against a
+      // declaration that carries it.
       this.pushRel(
         ctx,
         source,
-        `${modAtom.text}:${fnAtom.text}`,
+        this.qualifiedCallTarget(`${modAtom.text}:${fnAtom.text}`, arity),
         ASTEngine.RelationshipType.References,
         0.9,
         { erlangSpecific: true, context: "fun value reference", callArity: arity },
@@ -1882,7 +2095,7 @@ export class RealErlangAnalyzer implements ASTEngine.LanguageAnalyzer {
       this.pushRel(
         ctx,
         source,
-        `${ctx.moduleName}:${fnAtom.text}`,
+        this.qualifiedCallTarget(`${ctx.moduleName}:${fnAtom.text}`, arity),
         ASTEngine.RelationshipType.References,
         0.9,
         { erlangSpecific: true, context: "fun value reference", callArity: arity, macroModule: true },
@@ -1984,7 +2197,21 @@ export class RealErlangAnalyzer implements ASTEngine.LanguageAnalyzer {
             const modAtom = remoteModule ? this.getChildByType(remoteModule, "atom") : undefined
             const fnAtom = this.getChildByType(remote, "atom")
             if (modAtom?.text && fnAtom?.text) {
-              name = `${modAtom.text}:${fnAtom.text}`
+              // ER-D31 + the Q2 arity decision (2026-11-29): a QUALIFIED type reference
+              // spells `<module>:<name>/<arity>`, the same arity-exact shape a qualified CALL
+              // now carries (ER-D1, re-decided). The arity is the application's own argument
+              // count, which is visible HERE at the site — `dict(atom(), term())` applies
+              // `dict/2` — so no new derivation is needed and none was added.
+              //
+              // MEASURED before adopting it (script/m14/verify-erlang-qualified-type.ts): of
+              // the 10,882 Q2 rows, 8,982 name a `module:name` their own repository declares at
+              // EXACTLY ONE arity and only 211 name one declared at more than one. So unlike
+              // CALLS -- where the arity-free spelling was net-NEGATIVE (101,554 resolved
+              // against 119,624 ambiguated) -- a type spelling is net-positive, because a
+              // parameterised type's arity is REAL and most type names are declared once.
+              // The arity-exact form is chosen anyway: it costs nothing, binds the same rows,
+              // and cannot collapse `maps:iterator/0` with `maps:iterator/2`.
+              name = this.qualifiedTypeTarget(`${modAtom.text}:${fnAtom.text}`, node)
               nameNode = fnAtom
             }
           } else {
@@ -2296,9 +2523,28 @@ export class RealErlangAnalyzer implements ASTEngine.LanguageAnalyzer {
     while (stack.length > 0) {
       const n = stack.pop()!
       if (n.isNamed && n.type === "binary_op_expr" && n.child(1)?.type === "/") {
-        const nameNode = this.getChildByType(n, "atom")
-        if (nameNode?.text) {
-          out.set(this.fnKey(nameNode.text, this.digitsOf(this.getChildByType(n, "integer")?.text)), line)
+        // D-5 (final review): the LAST atom-only name reader. `-on_load(?MODULE/0)` and
+        // `-on_load(INIT/0)` read as nothing here, because `?MODULE` is a `macro_call_expr` and
+        // an UPPERCASE name is a `var` — the same two spellings ER-D28 and ER-D42 already taught
+        // `readFa`. The consequence was narrower than theirs: this table only ANNOTATES
+        // (`metadata.isOnLoad` / `isNif`) a symbol that is published anyway, so nothing was
+        // dropped from the graph — the annotation was silently absent.
+        //
+        // MEASURED, and the number is the honest framing: this corpus has 24 `-on_load` and
+        // 30 `-nifs` entries, and **ZERO** of them use a macro or an uppercase name. So this fix
+        // changes nothing today. It is made because a reader that accepts three spellings in one
+        // function (`readFa`) and two in another (`here`) will be the bug the next shape exposes,
+        // and the cost of consistency is four lines.
+        const nm = this.getChildByType(n, "atom") ?? this.getChildByType(n, "var")
+        const macro = this.getChildByType(n, "macro_call_expr")
+        let resolved: string | undefined = nm?.text
+        if (!resolved && macro) {
+          const macroName = (this.getChildByType(macro, "var") ?? this.getChildByType(macro, "atom"))?.text
+          if (macroName === "MODULE") resolved = ctx.moduleName
+          else if (macroName) resolved = macroName
+        }
+        if (resolved) {
+          out.set(this.fnKey(resolved, this.digitsOf(this.getChildByType(n, "integer")?.text)), line)
         }
         continue
       }

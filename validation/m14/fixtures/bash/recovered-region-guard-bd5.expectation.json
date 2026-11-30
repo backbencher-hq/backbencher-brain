@@ -1,4 +1,5 @@
 {
+ "realPath": true,
  "schemaVersion": 1,
  "fixture": "bash/recovered-region-guard-bd5.sh",
  "authoredFrom": "BD5 / BA-G2 (nothing is emitted from a damaged region). Authored from a probe 2026-09-26. The pinned corpus emitted `calls: -> ]/%5D}` from `${value/]/%5D}`, in the very file validation/m12/results/bash-corpus-errors.json excludes from acceptance while its own policy claims the analyzer 'never synthesizes phantom rows'. The guard is scoped to the damaged NAME, not the file, so the two `uses` edges on `value` are still emitted.",

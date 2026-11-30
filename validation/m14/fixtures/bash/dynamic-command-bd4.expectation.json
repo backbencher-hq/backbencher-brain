@@ -1,4 +1,5 @@
 {
+ "realPath": true,
  "schemaVersion": 1,
  "fixture": "bash/dynamic-command-bd4.sh",
  "authoredFrom": "BD4 (a computed command is not a call to a name). Authored from a probe 2026-09-26. Pre-wave the command-position word was taken verbatim, so `\"$dotnetPath\"` and `$pkg_mgr` became edge targets containing a dollar sign. The read of the deciding variable is real and is pinned as a `uses` edge instead; `/usr/bin/env` is pinned as a call to prove the guard is structural and does not over-reject a legitimate command name containing slashes.",

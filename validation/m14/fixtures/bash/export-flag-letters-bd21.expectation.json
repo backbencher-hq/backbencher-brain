@@ -1,4 +1,5 @@
 {
+ "realPath": true,
  "schemaVersion": 1,
  "fixture": "bash/export-flag-letters-bd21.sh",
  "authoredFrom": "BD21. The declaration flag scan compared the WHOLE WORD `-x`, so a legal COMBINED flag was invisible: `declare -ax`, `typeset -rx`, `declare -gx` all export and all emitted nothing. The test belongs on the LETTERS. Scope was verified against bash rather than assumed: a `local -x` inside a function reaches a child spawned INSIDE it but never the module surface, so the FORBID half pins that it emits nothing -- and the harness's export invariant enforces the same rule, having caught a first version of this fix that widened the scan to `local`.",

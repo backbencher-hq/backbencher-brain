@@ -1,4 +1,5 @@
 {
+ "realPath": true,
  "schemaVersion": 1,
  "fixture": "bash/export-edges-bd7.sh",
  "authoredFrom": "BD7 (`exports` is emitted). Authored from a probe 2026-09-26. Pre-wave the analyzer parsed `export`, set `isExported` in metadata and emitted NO edge — and `export NAME` with no value, which is one of the most common statements in a shell script, produced no symbol either, because the grammar hands it to the extractor as a bare `variable_name` child that the pre-wave branch did not handle. `readonly` is pinned as a symbol WITHOUT an exports edge.",
