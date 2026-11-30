@@ -1,4 +1,5 @@
 {
+ "realPath": true,
  "schemaVersion": 1,
  "fixture": "bash/arithmetic-command-operands.sh",
  "authoredFrom": "Round 8. `docs/analyzers/bash.md` limitation 7 recorded that the dispatch covered `$(( … ))`, `for (( … ))` and `((i++))` — the last only because its operand happens to be a `postfix_expression` — and NOT the plain `(( … ))` form, which the pinned grammar holds in a `compound_statement`. So `((count < limit))` named two project variables and the graph mentioned neither. The delta was derived BEFORE the analyzer was touched (`probe-bash-arithmetic-operands.mts`: 89 arithmetic compound_statements in 32 of the 400 hash-ordered corpus files, 126 operand name nodes, 115 distinct (target,line) pairs, 45 already published and 70 not), and the census then measured uses 7,786 -> 7,856 — the 70. On THIS fixture the same measurement is 4 `uses` edges before and 12 after. The pre-fix analyzer fails this expectation, so the rows pin the gap rather than the fix.",

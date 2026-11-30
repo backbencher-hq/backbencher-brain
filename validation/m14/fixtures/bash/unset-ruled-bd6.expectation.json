@@ -1,4 +1,5 @@
 {
+ "realPath": true,
  "schemaVersion": 1,
  "fixture": "bash/unset-ruled-bd6.sh",
  "authoredFrom": "BD6 / BA-G1 (`unset` ruled unemittable). Authored from a probe 2026-09-26. No relationship type in the universal ontology expresses unbinding a binding: `uses` would assert a read that does not happen and `references` a dependency that does not exist. The three FORBIDDEN rows are at the unset line specifically, so an edge emitted anywhere else in the fixture still passes while one emitted BECAUSE of the unset fails.",

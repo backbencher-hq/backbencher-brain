@@ -1,8 +1,8 @@
 {
   "bbSeal": {
     "alg": "sha256",
-    "contentSha256": "96c34fcbe9e8fec912956fedeba069e72bca8066acc10e38af58ef792f901f5e",
-    "sealedAt": "2026-11-26T03:50:58.000Z"
+    "contentSha256": "3a4278b6747b097c24b116371d57eaeaf80971d972ba7ca189ec2fe85c7c32f2",
+    "sealedAt": "2026-11-29T07:52:06.000Z"
   },
   "checks": [
     {
@@ -49,7 +49,7 @@
     },
     {
       "description": "typescript adversarial fixtures",
-      "detail": "127/127 fixtures pass",
+      "detail": "128/128 fixtures pass",
       "id": "fixtures-typescript",
       "status": "pass"
     },
@@ -79,25 +79,25 @@
     },
     {
       "description": "c adversarial fixtures",
-      "detail": "53/53 fixtures pass",
+      "detail": "63/63 fixtures pass",
       "id": "fixtures-c",
       "status": "pass"
     },
     {
       "description": "cpp adversarial fixtures",
-      "detail": "64/64 fixtures pass",
+      "detail": "65/65 fixtures pass",
       "id": "fixtures-cpp",
       "status": "pass"
     },
     {
       "description": "rust adversarial fixtures",
-      "detail": "35/35 fixtures pass",
+      "detail": "43/43 fixtures pass",
       "id": "fixtures-rust",
       "status": "pass"
     },
     {
       "description": "python adversarial fixtures",
-      "detail": "76/76 fixtures pass",
+      "detail": "78/78 fixtures pass",
       "id": "fixtures-python",
       "status": "pass"
     },
@@ -121,9 +121,9 @@
     },
     {
       "description": "dart adversarial fixtures",
-      "detail": "53/53 fixtures pass",
+      "detail": "64/69 fixtures pass",
       "id": "fixtures-dart",
-      "status": "pass"
+      "status": "fail"
     },
     {
       "description": "swift adversarial fixtures",
@@ -157,7 +157,7 @@
     },
     {
       "description": "php adversarial fixtures",
-      "detail": "36/36 fixtures pass",
+      "detail": "37/37 fixtures pass",
       "id": "fixtures-php",
       "status": "pass"
     },
@@ -169,7 +169,7 @@
     },
     {
       "description": "ruby adversarial fixtures",
-      "detail": "14/14 fixtures pass",
+      "detail": "26/26 fixtures pass",
       "id": "fixtures-ruby",
       "status": "pass"
     },
@@ -181,13 +181,13 @@
     },
     {
       "description": "haskell adversarial fixtures",
-      "detail": "11/11 fixtures pass",
+      "detail": "15/15 fixtures pass",
       "id": "fixtures-haskell",
       "status": "pass"
     },
     {
       "description": "elixir adversarial fixtures",
-      "detail": "83/83 fixtures pass",
+      "detail": "86/86 fixtures pass",
       "id": "fixtures-elixir",
       "status": "pass"
     },
@@ -211,9 +211,9 @@
     },
     {
       "description": "clean adversarial fixtures",
-      "detail": "14/14 fixtures pass",
+      "detail": "13/14 fixtures pass",
       "id": "fixtures-clean",
-      "status": "pass"
+      "status": "fail"
     },
     {
       "description": "sql adversarial fixtures",
@@ -235,9 +235,9 @@
     },
     {
       "description": "fsharp adversarial fixtures",
-      "detail": "16/16 fixtures pass",
+      "detail": "14/16 fixtures pass",
       "id": "fixtures-fsharp",
-      "status": "pass"
+      "status": "fail"
     },
     {
       "description": "nim adversarial fixtures",
@@ -265,9 +265,9 @@
     },
     {
       "description": "css adversarial fixtures",
-      "detail": "25/25 fixtures pass",
+      "detail": "9/25 fixtures pass",
       "id": "fixtures-css",
-      "status": "pass"
+      "status": "fail"
     },
     {
       "description": "markdown adversarial fixtures",
@@ -277,9 +277,9 @@
     },
     {
       "description": "scss adversarial fixtures",
-      "detail": "15/15 fixtures pass",
+      "detail": "6/15 fixtures pass",
       "id": "fixtures-scss",
-      "status": "pass"
+      "status": "fail"
     },
     {
       "description": "bash adversarial fixtures",
@@ -307,8 +307,8 @@
     }
   ],
   "claimLevel": "L1",
-  "commit": "6cfb5350e8b24cb4da40ab506457021813f31628",
-  "committedAt": "2026-11-25T22:50:58-05:00",
+  "commit": "aa945032d96293fafb64fbbbbb159aefaec8f31e",
+  "committedAt": "2026-11-29T02:52:06-05:00",
   "data": {
     "details": [
       {
@@ -1993,6 +1993,11 @@
       },
       {
         "fixture": "typescript/async-arrow-and-iface-overrides",
+        "ok": true,
+        "problems": []
+      },
+      {
+        "fixture": "typescript/call-result-receiver",
         "ok": true,
         "problems": []
       },
@@ -4342,6 +4347,16 @@
         "problems": []
       },
       {
+        "fixture": "c/aggregate-specifier-without-body-1001",
+        "ok": true,
+        "problems": []
+      },
+      {
+        "fixture": "c/anonymous-aggregate-declarator-name-1011",
+        "ok": true,
+        "problems": []
+      },
+      {
         "fixture": "c/c-completeness",
         "ok": true,
         "problems": []
@@ -4407,6 +4422,16 @@
         "problems": []
       },
       {
+        "fixture": "c/definition-site-tag-is-not-a-reference-1004",
+        "ok": true,
+        "problems": []
+      },
+      {
+        "fixture": "c/directive-and-macro-name-in-hard-regions-1007",
+        "ok": true,
+        "problems": []
+      },
+      {
         "fixture": "c/dispatch-table-filter",
         "ok": true,
         "problems": []
@@ -4447,6 +4472,11 @@
         "problems": []
       },
       {
+        "fixture": "c/exports-visibility-attribute-992",
+        "ok": true,
+        "problems": []
+      },
+      {
         "fixture": "c/fabricated-macro-name-991",
         "ok": true,
         "problems": []
@@ -4463,6 +4493,11 @@
       },
       {
         "fixture": "c/function-like-macro-not-a-binding-908",
+        "ok": true,
+        "problems": []
+      },
+      {
+        "fixture": "c/function-local-tagged-type-1002",
         "ok": true,
         "problems": []
       },
@@ -4488,6 +4523,11 @@
       },
       {
         "fixture": "c/iso-c-citation-997",
+        "ok": true,
+        "problems": []
+      },
+      {
+        "fixture": "c/iso-c-type-claim-1005",
         "ok": true,
         "problems": []
       },
@@ -4582,6 +4622,11 @@
         "problems": []
       },
       {
+        "fixture": "c/reason-code-and-identical-rows-1006",
+        "ok": true,
+        "problems": []
+      },
+      {
         "fixture": "c/self-referential-struct-927",
         "ok": true,
         "problems": []
@@ -4602,7 +4647,17 @@
         "problems": []
       },
       {
+        "fixture": "c/type-reference-outside-file-1003",
+        "ok": true,
+        "problems": []
+      },
+      {
         "fixture": "c/typedef-return-type-935",
+        "ok": true,
+        "problems": []
+      },
+      {
+        "fixture": "c/union-arm-members-1012",
         "ok": true,
         "problems": []
       },
@@ -4907,6 +4962,11 @@
         "problems": []
       },
       {
+        "fixture": "cpp/type-position-references-1016",
+        "ok": true,
+        "problems": []
+      },
+      {
         "fixture": "cpp/typedef-functional-cast",
         "ok": true,
         "problems": []
@@ -4977,6 +5037,11 @@
         "problems": []
       },
       {
+        "fixture": "rust/extern-crate-dependency",
+        "ok": true,
+        "problems": []
+      },
+      {
         "fixture": "rust/fnptr-parameter-declares",
         "ok": true,
         "problems": []
@@ -5003,6 +5068,11 @@
       },
       {
         "fixture": "rust/mixes-in-derive-composition",
+        "ok": true,
+        "problems": []
+      },
+      {
+        "fixture": "rust/module-file-and-generic-bounds",
         "ok": true,
         "problems": []
       },
@@ -5052,12 +5122,27 @@
         "problems": []
       },
       {
+        "fixture": "rust/resolution-claims",
+        "ok": true,
+        "problems": []
+      },
+      {
         "fixture": "rust/route-attribute-verbs",
         "ok": true,
         "problems": []
       },
       {
         "fixture": "rust/scoped-and-turbofish",
+        "ok": true,
+        "problems": []
+      },
+      {
+        "fixture": "rust/statement-integrity-impl-extern",
+        "ok": true,
+        "problems": []
+      },
+      {
+        "fixture": "rust/std-path-claim",
         "ok": true,
         "problems": []
       },
@@ -5082,6 +5167,11 @@
         "problems": []
       },
       {
+        "fixture": "rust/turbofish-callee-is-a-call",
+        "ok": true,
+        "problems": []
+      },
+      {
         "fixture": "rust/union-and-associated-type",
         "ok": true,
         "problems": []
@@ -5098,6 +5188,16 @@
       },
       {
         "fixture": "rust/where-clause-bounds-798",
+        "ok": true,
+        "problems": []
+      },
+      {
+        "fixture": "rust/where-self-bound",
+        "ok": true,
+        "problems": []
+      },
+      {
+        "fixture": "rust/written-receiver-type",
         "ok": true,
         "problems": []
       },
@@ -5123,6 +5223,11 @@
       },
       {
         "fixture": "python/callee-shapes",
+        "ok": true,
+        "problems": []
+      },
+      {
+        "fixture": "python/case-pattern-binds-a-scope-name",
         "ok": true,
         "problems": []
       },
@@ -5468,6 +5573,11 @@
       },
       {
         "fixture": "python/star-import-is-a-binding-rule",
+        "ok": true,
+        "problems": []
+      },
+      {
+        "fixture": "python/super-method-owner",
         "ok": true,
         "problems": []
       },
@@ -5968,11 +6078,24 @@
       },
       {
         "fixture": "dart/callsite-lines-825",
+        "ok": false,
+        "problems": [
+          "expected relationship not found: {\"type\":\"exports\",\"from\":\"callsite-lines-825\",\"target\":\"fixtures/dart/src/api.dart\",\"line_number\":29,\"comment\":\"the URI literal `'src/api.dart'` (line 29), not the `export` statement (28). 2026-10-08: the target is now the FILE the specifier names — a specifier is a path and no resolver can bind it (see import-resolution.expectation.json); the LINE contract this row exists for is unchanged, and the forbid row below moved with it so the 28-vs-29 distinction still has teeth.\"}; got: imports[callsite-lines-825->dart:async:*]@1; exports[callsite-lines-825->validation/m14/fixtures/dart/src/api.dart]@1; part_of[callsite-lines-825->validation/m14/fixtures/dart/src/widgets.dart]@1; extends[Figure->Base]@1; implements[Figure->Shape]@1; instantiates[Reporter->_Reporter]@0.95; implements[_Reporter->Reporter]@1; contains[Shape->Shape.area]@1; contains[Base->Base.area]@1; contains[Figure->Figure._wrapped]@1; contains[Figure->Figure.perimeter]@1; contains[Figure->Figure.area]@1; contains[Figure->Figure.total]@1; contains[Counter->Counter.constructor]@1; contains[Counter->Counter.value]@1; contains[Counter->Counter.acquire]@1; contains[Reporter->Reporter.constructor]@1; contains[Ledger->Ledger.xs]@1; contains[Ledger->Ledger.total]@1; contains[Ledger->Ledger.firstOf]@1; contains[Ledger->Ledger.label]@1; contains[Ledger->Ledger.spinAll]@1; overrides[Figure.area->Base.area]@0.95; uses[perimeter->perimeter\u0000sides]@0.9; calls[perimeter->toDouble]@0.9; references[area->override]@0.95; uses[constructor->constructor\u0000v]@0.9; uses[acquire->Counter.value]@0.6; uses[firstOf->Ledger.xs]@0.6; uses[firstOf->xs]@0.9",
+          "expected relationship not found: {\"type\":\"part_of\",\"from\":\"callsite-lines-825\",\"target\":\"fixtures/dart/src/widgets.dart\",\"meta.partRole\":\"library\",\"line_number\":32,\"comment\":\"the `part` directive's URI literal (line 32), not the `part` keyword (31) — 2026-10-18 the row is `part_of` (canonical vocabulary) with partRole library; the LINE contract this fixture exists for is unchanged. Target still the named file.\"}; got: imports[callsite-lines-825->dart:async:*]@1; exports[callsite-lines-825->validation/m14/fixtures/dart/src/api.dart]@1; part_of[callsite-lines-825->validation/m14/fixtures/dart/src/widgets.dart]@1; extends[Figure->Base]@1; implements[Figure->Shape]@1; instantiates[Reporter->_Reporter]@0.95; implements[_Reporter->Reporter]@1; contains[Shape->Shape.area]@1; contains[Base->Base.area]@1; contains[Figure->Figure._wrapped]@1; contains[Figure->Figure.perimeter]@1; contains[Figure->Figure.area]@1; contains[Figure->Figure.total]@1; contains[Counter->Counter.constructor]@1; contains[Counter->Counter.value]@1; contains[Counter->Counter.acquire]@1; contains[Reporter->Reporter.constructor]@1; contains[Ledger->Ledger.xs]@1; contains[Ledger->Ledger.total]@1; contains[Ledger->Ledger.firstOf]@1; contains[Ledger->Ledger.label]@1; contains[Ledger->Ledger.spinAll]@1; overrides[Figure.area->Base.area]@0.95; uses[perimeter->perimeter\u0000sides]@0.9; calls[perimeter->toDouble]@0.9; references[area->override]@0.95; uses[constructor->constructor\u0000v]@0.9; uses[acquire->Counter.value]@0.6; uses[firstOf->Ledger.xs]@0.6; uses[firstOf->xs]@0.9"
+        ]
+      },
+      {
+        "fixture": "dart/cascade-receivers",
         "ok": true,
         "problems": []
       },
       {
         "fixture": "dart/cast-pattern",
+        "ok": true,
+        "problems": []
+      },
+      {
+        "fixture": "dart/cast-typed-receivers",
         "ok": true,
         "problems": []
       },
@@ -5987,12 +6110,22 @@
         "problems": []
       },
       {
+        "fixture": "dart/conditional-imports",
+        "ok": true,
+        "problems": []
+      },
+      {
         "fixture": "dart/const-pattern-constructor-head",
         "ok": true,
         "problems": []
       },
       {
         "fixture": "dart/constant-pattern-forms",
+        "ok": true,
+        "problems": []
+      },
+      {
+        "fixture": "dart/constructor-spellings",
         "ok": true,
         "problems": []
       },
@@ -6007,12 +6140,27 @@
         "problems": []
       },
       {
+        "fixture": "dart/dot-shorthands",
+        "ok": true,
+        "problems": []
+      },
+      {
         "fixture": "dart/dup-decl-last-wins",
         "ok": true,
         "problems": []
       },
       {
         "fixture": "dart/enum-constant-decls",
+        "ok": true,
+        "problems": []
+      },
+      {
+        "fixture": "dart/extension-method-targets",
+        "ok": true,
+        "problems": []
+      },
+      {
+        "fixture": "dart/extension-this-receivers",
         "ok": true,
         "problems": []
       },
@@ -6038,6 +6186,14 @@
       },
       {
         "fixture": "dart/import-resolution",
+        "ok": false,
+        "problems": [
+          "expected relationship not found: {\"type\":\"imports\",\"from\":\"import-resolution\",\"target\":\"fixtures/dart/import-resolution-sibling.dart\",\"meta.evidenceClass\":\"import_based\"}; got: imports[import-resolution->validation/m14/fixtures/dart/import-resolution-sibling.dart]@1; imports[import-resolution->validation/m14/fixtures/dart/import-resolution-missing.dart]@1; imports[import-resolution->package:not_declared_in_this_checkout/x.dart:*]@1; imports[import-resolution->dart:async:*]@1; imports[import-resolution->dart:io:*]@1; contains[ImportResolution->ImportResolution.label]@1; contains[ImportResolution->ImportResolution.constructor]@1",
+          "expected relationship not found: {\"type\":\"imports\",\"from\":\"import-resolution\",\"target\":\"fixtures/dart/import-resolution-missing.dart\",\"meta.evidenceClass\":\"import_based\"}; got: imports[import-resolution->validation/m14/fixtures/dart/import-resolution-sibling.dart]@1; imports[import-resolution->validation/m14/fixtures/dart/import-resolution-missing.dart]@1; imports[import-resolution->package:not_declared_in_this_checkout/x.dart:*]@1; imports[import-resolution->dart:async:*]@1; imports[import-resolution->dart:io:*]@1; contains[ImportResolution->ImportResolution.label]@1; contains[ImportResolution->ImportResolution.constructor]@1"
+        ]
+      },
+      {
+        "fixture": "dart/inherited-member-reads",
         "ok": true,
         "problems": []
       },
@@ -6087,12 +6243,27 @@
         "problems": []
       },
       {
+        "fixture": "dart/method-parameter-receivers",
+        "ok": true,
+        "problems": []
+      },
+      {
         "fixture": "dart/mixes-in",
         "ok": true,
         "problems": []
       },
       {
+        "fixture": "dart/mixin-on-receivers",
+        "ok": true,
+        "problems": []
+      },
+      {
         "fixture": "dart/nested-block-shadows-member",
+        "ok": true,
+        "problems": []
+      },
+      {
+        "fixture": "dart/null-assertion-receivers",
         "ok": true,
         "problems": []
       },
@@ -6128,13 +6299,18 @@
       },
       {
         "fixture": "dart/part-of-roles",
-        "ok": true,
-        "problems": []
+        "ok": false,
+        "problems": [
+          "expected relationship not found: {\"type\":\"part_of\",\"source\":\"part-of-roles\",\"target\":\"fixtures/dart/part_role_part.dart\",\"confidenceMin\":1,\"meta.partRole\":\"library\",\"meta.evidenceClass\":\"import_based\",\"note\":\"POSITIVE 1 — `part 'part_role_part.dart';` in the LIBRARY: this file lists that part. The target is the resolved path (the same spelling the target file's own library node publishes), never the raw specifier. partRole is the half a metadata-blind consumer needs.\"}; got: part_of[part-of-roles->validation/m14/fixtures/dart/part_role_part.dart]@1; part_of[part-of-roles->validation/m14/fixtures/dart/part_role_library.dart]@1; imports[part-of-roles->dart:async:*]@1; contains[PartRolesDemo->PartRolesDemo.value]@1",
+          "expected relationship not found: {\"type\":\"part_of\",\"source\":\"part-of-roles\",\"target\":\"fixtures/dart/part_role_library.dart\",\"confidenceMin\":1,\"meta.partRole\":\"part\",\"meta.evidenceClass\":\"import_based\",\"note\":\"POSITIVE 2 — `part of 'part_role_library.dart';` in the PART: this file belongs to that library. Same label, OPPOSITE direction from POSITIVE 1; the two rows together are what makes partRole load-bearing rather than cosmetic. A rule that keyed the role off the label alone (e.g. assuming every part_of means 'part') fails here while passing POSITIVE 1.\"}; got: part_of[part-of-roles->validation/m14/fixtures/dart/part_role_part.dart]@1; part_of[part-of-roles->validation/m14/fixtures/dart/part_role_library.dart]@1; imports[part-of-roles->dart:async:*]@1; contains[PartRolesDemo->PartRolesDemo.value]@1"
+        ]
       },
       {
         "fixture": "dart/part-of",
-        "ok": true,
-        "problems": []
+        "ok": false,
+        "problems": [
+          "expected relationship not found: {\"type\":\"part_of\",\"source\":\"part-of\",\"target\":\"fixtures/dart/order_domain.dart\",\"meta.partRole\":\"part\",\"meta.evidenceClass\":\"import_based\",\"note\":\"2026-10-18: canonical part_of replacing imports{isPart,isPartOf}. This file is the PART (`part of ...`), so partRole is \\\"part\\\"; target/line unchanged.\"}; got: part_of[part-of->validation/m14/fixtures/dart/order_domain.dart]@1"
+        ]
       },
       {
         "fixture": "dart/pattern-bindings",
@@ -6143,8 +6319,10 @@
       },
       {
         "fixture": "dart/payload-and-complexity",
-        "ok": true,
-        "problems": []
+        "ok": false,
+        "problems": [
+          "expected relationship not found: {\"type\":\"imports\",\"target\":\"fixtures/dart/order_repository.dart\",\"meta.evidenceClass\":\"import_based\"}; got: exports[f6.lib->validation/m14/fixtures/dart/f6-other.dart]@1; imports[f6.lib->validation/m14/fixtures/dart/f6-x.dart]@1; imports[f6.lib->package:equatable/equatable.dart:*]@1; imports[f6.lib->package:flutter_bloc/flutter_bloc.dart:*]@1; imports[f6.lib->validation/m14/fixtures/dart/order_repository.dart]@1; imports[f6.lib->validation/m14/fixtures/dart/f6-io.dart]@1; imports[f6.lib->validation/m14/fixtures/dart/f6-async.dart]@1; imports[f6.lib->validation/m14/fixtures/dart/f6-dart.dart]@1; part_of[f6.lib->validation/m14/fixtures/dart/f6-part.dart]@1; implements[OrderRepositoryImpl->OrderRepository]@1; mixes_in[OrderRepositoryImpl->RepositoryLogger]@1; extends[OrderState->Equatable]@1; extends[OrderInitial->OrderState]@1; extends[OrderLoading->OrderState]@1; extends[OrderLoaded->OrderState]@1; extends[OrderError->OrderState]@1; extends[OrderCubit->Cubit]@1; extends[F6App->F6BaseWidget]@1; mixes_in[F6App->F6Loggable]@1; extends[F6MockClient->FakeBase]@1; implements[F6MockClient->Client]@1; implements[F6MockClient->Future]@1; extends[F6ViewModel->F6BaseWidget]@1; mixes_in[F6ViewModel->F6Loggable]@1; instantiates[F6ViewModel->F6ViewModel]@0.95; contains[OrderRepository->OrderRepository.createOrder]@1; contains[OrderRepository->OrderRepository.getUserOrders]@1; contains[OrderRepositoryImpl->OrderRepositoryImpl.constructor]@1; contains[OrderRepositoryImpl->OrderRepositoryImpl.apiClient]@1; contains[OrderRepositoryImpl->OrderRepositoryImpl.createOrder]@1"
+        ]
       },
       {
         "fixture": "dart/qualified-constant-pattern-read",
@@ -6188,6 +6366,31 @@
       },
       {
         "fixture": "dart/ruled-out-decorates",
+        "ok": true,
+        "problems": []
+      },
+      {
+        "fixture": "dart/super-member-reads",
+        "ok": true,
+        "problems": []
+      },
+      {
+        "fixture": "dart/super-parameters",
+        "ok": true,
+        "problems": []
+      },
+      {
+        "fixture": "dart/switch-case-bindings",
+        "ok": true,
+        "problems": []
+      },
+      {
+        "fixture": "dart/top-level-variables",
+        "ok": true,
+        "problems": []
+      },
+      {
+        "fixture": "dart/type-promotion",
         "ok": true,
         "problems": []
       },
@@ -6827,6 +7030,11 @@
         "problems": []
       },
       {
+        "fixture": "php/receiver-locals",
+        "ok": true,
+        "problems": []
+      },
+      {
         "fixture": "php/receiver-owner",
         "ok": true,
         "problems": []
@@ -6922,7 +7130,27 @@
         "problems": []
       },
       {
+        "fixture": "ruby/bare-call-owner",
+        "ok": true,
+        "problems": []
+      },
+      {
         "fixture": "ruby/callsite-lines-825",
+        "ok": true,
+        "problems": []
+      },
+      {
+        "fixture": "ruby/core-class-claim",
+        "ok": true,
+        "problems": []
+      },
+      {
+        "fixture": "ruby/dsl-claim-needs-test-code",
+        "ok": true,
+        "problems": []
+      },
+      {
+        "fixture": "ruby/dsl-package-claim_test",
         "ok": true,
         "problems": []
       },
@@ -6937,7 +7165,22 @@
         "problems": []
       },
       {
+        "fixture": "ruby/foreign-singleton-ivar",
+        "ok": true,
+        "problems": []
+      },
+      {
         "fixture": "ruby/framework-surface-pins",
+        "ok": true,
+        "problems": []
+      },
+      {
+        "fixture": "ruby/ivar-identity",
+        "ok": true,
+        "problems": []
+      },
+      {
+        "fixture": "ruby/ivar-receiver-owner",
         "ok": true,
         "problems": []
       },
@@ -6948,6 +7191,16 @@
       },
       {
         "fixture": "ruby/master-review-wave",
+        "ok": true,
+        "problems": []
+      },
+      {
+        "fixture": "ruby/member-identity",
+        "ok": true,
+        "problems": []
+      },
+      {
+        "fixture": "ruby/member-language-claim",
         "ok": true,
         "problems": []
       },
@@ -6987,7 +7240,22 @@
         "problems": []
       },
       {
+        "fixture": "ruby/scoped-type-identity",
+        "ok": true,
+        "problems": []
+      },
+      {
         "fixture": "ruby/second-review",
+        "ok": true,
+        "problems": []
+      },
+      {
+        "fixture": "ruby/stdlib-requires",
+        "ok": true,
+        "problems": []
+      },
+      {
+        "fixture": "ruby/variable-receiver-owner",
         "ok": true,
         "problems": []
       },
@@ -7127,12 +7395,22 @@
         "problems": []
       },
       {
+        "fixture": "haskell/deriving-via",
+        "ok": true,
+        "problems": []
+      },
+      {
         "fixture": "haskell/exports-and-ffi",
         "ok": true,
         "problems": []
       },
       {
         "fixture": "haskell/ffi-entity-and-instance-target",
+        "ok": true,
+        "problems": []
+      },
+      {
+        "fixture": "haskell/foreign-export",
         "ok": true,
         "problems": []
       },
@@ -7167,12 +7445,27 @@
         "problems": []
       },
       {
+        "fixture": "haskell/type-families",
+        "ok": true,
+        "problems": []
+      },
+      {
+        "fixture": "haskell/type-uses",
+        "ok": true,
+        "problems": []
+      },
+      {
         "fixture": "elixir/alias-members-lines",
         "ok": true,
         "problems": []
       },
       {
         "fixture": "elixir/alias-self-forms",
+        "ok": true,
+        "problems": []
+      },
+      {
+        "fixture": "elixir/arity-identity",
         "ok": true,
         "problems": []
       },
@@ -7348,6 +7641,11 @@
       },
       {
         "fixture": "elixir/exports-public-surface",
+        "ok": true,
+        "problems": []
+      },
+      {
+        "fixture": "elixir/file-part-of",
         "ok": true,
         "problems": []
       },
@@ -7538,6 +7836,11 @@
       },
       {
         "fixture": "elixir/struct-update",
+        "ok": true,
+        "problems": []
+      },
+      {
+        "fixture": "elixir/template-renders",
         "ok": true,
         "problems": []
       },
@@ -8123,8 +8426,10 @@
       },
       {
         "fixture": "clean/declaration-forms",
-        "ok": true,
-        "problems": []
+        "ok": false,
+        "problems": [
+          "expected symbol not found: {\"name\":\"sizeOf\",\"kind\":\"method\",\"ownerName\":\"Sized\",\"qualifiedName\":null,\"comment\":\"the CLASS MEMBER carries NO module-level qualifiedName — the control for the row above. A member's identity is its OWNER's (`Sized.sizeOf`, which `pool-worker.ts:1228` derives from `scope` at the store boundary, and which is the spelling `overrides`/`implements` endpoints are written in), so the module-qualification pass runs one level ABOVE it. `null` pins the ABSENT form: a revert that qualified EVERY symbol, members included, would fail here.\"}; got: CleanDeclForms:module, Sized:interface, sizeOf:method, MaxBound:macro, <*>:macro, bimap:interface, bimap:function, Int::instance:impl, sizeOf:method, sizedOf:function, strlen:function, %.:function, withLocals:function, helper:function, whereLocals:function, delta:function, bump:function, Wrapper:type, inner:property, tag:property"
+        ]
       },
       {
         "fixture": "clean/definition-module-interface",
@@ -8428,8 +8733,10 @@
       },
       {
         "fixture": "fsharp/import-and-use",
-        "ok": true,
-        "problems": []
+        "ok": false,
+        "problems": [
+          "expected relationship not found: {\"type\":\"part_of\",\"from\":\"Fixture.ImportAndUse\",\"target\":\"fixtures/fsharp/Other.fsx\",\"line_number\":7,\"meta.relationshipType\":\"part_directive\",\"meta.directive\":\"#load\",\"meta.partRole\":\"library\",\"meta.targetResolution\":\"project-relative-path\",\"note\":\"RELABELLED 2026-10-22 (the R3 remedy): a `#load` is a TEXTUAL INCLUDE — the named file is compiled as part of THIS compilation unit, shares this file's single scope, imports nothing, and cannot be resolved as a separate module. That is the `part_of` contract (src/ast/types.ts:164-190) and DART's `part 'x.dart'`, and it is NOT an `imports` row. THE TARGET ALSO MOVED: from the raw specifier `Other.fsx` to the PROJECT-RELATIVE PATH the directive resolves to, because a specifier is a path and no resolver can bind it (the dart lane's `part-of` fixture records the same correction, on 2026-10-08). The target is resolved against the INCLUDING FILE'S OWN DIRECTORY; the path here is the synthetic one the harness hands `analyze()`, and the corpus runs pass real paths.\"}; got: references[Fixture.ImportAndUse->System]@0.9; imports[Fixture.ImportAndUse->System]@1; references[Fixture.ImportAndUse->System.Math]@0.9; imports[Fixture.ImportAndUse->System.Math]@1; imports[Fixture.ImportAndUse->nuget: FSharp.Core]@1; imports[Fixture.ImportAndUse->/tmp/fixture-lib]@1; part_of[Fixture.ImportAndUse->validation/m14/fixtures/fsharp/Other.fsx]@1; imports[Fixture.ImportAndUse->System.IO]@1; uses[Fixture.ImportAndUse.Point->Struct]@1; uses[Fixture.ImportAndUse->Literal]@1; uses[Fixture.ImportAndUse.Flag->RequireQualifiedAccess]@1; uses[Fixture.ImportAndUse->CompilationRepresentation]@1; uses[Fixture.ImportAndUse->Struct]@1; references[Fixture.ImportAndUse->System.Collections.Generic]@0.9; imports[Fixture.ImportAndUse->System.Collections.Generic]@1; contains[Fixture.ImportAndUse->Fixture.ImportAndUse.Diagnostics]@1; contains[Fixture.ImportAndUse->Fixture.ImportAndUse.Point]@1; contains[Fixture.ImportAndUse.Point->Point.X]@1; contains[Fixture.ImportAndUse.Point->Point.Y]@1; contains[Fixture.ImportAndUse->Fixture.ImportAndUse.Origin]@1; contains[Fixture.ImportAndUse->Fixture.ImportAndUse.Flag]@1; contains[Fixture.ImportAndUse.Flag->Flag.A]@1; contains[Fixture.ImportAndUse.Flag->Flag.B]@1; contains[Fixture.ImportAndUse->Fixture.ImportAndUse.Apply]@1; exports[Global->Fixture.ImportAndUse]@1; exports[Fixture.ImportAndUse->Fixture.ImportAndUse.Diagnostics]@1; exports[Fixture.ImportAndUse->Fixture.ImportAndUse.Point]@1; exports[Fixture.ImportAndUse->Fixture.ImportAndUse.Flag]@1; exports[Fixture.ImportAndUse->Fixture.ImportAndUse.Apply]@1"
+        ]
       },
       {
         "fixture": "fsharp/measure-attribute",
@@ -8468,8 +8775,10 @@
       },
       {
         "fixture": "fsharp/part-of-load/host",
-        "ok": true,
-        "problems": []
+        "ok": false,
+        "problems": [
+          "expected relationship not found: {\"type\":\"part_of\",\"source\":\"Host\",\"target\":\"fixtures/fsharp/part-of-load/Other.fs\",\"meta.relationshipType\":\"part_directive\",\"meta.directive\":\"#load\",\"meta.partRole\":\"library\",\"meta.targetResolution\":\"project-relative-path\",\"note\":\"The `#load` directive's own direction: THIS file (the host) names the file it includes. The source is the file's module scope — `Host` — which is the same source the `#r`/`#I` rows use, and it is the DIRECTIVE'S OWN source rather than an enclosing declaration's.\"}; got: part_of[Host->validation/m14/fixtures/fsharp/part-of-load/Other.fs]@1; contains[Host->Host.value]@1; exports[Global->Host]@1"
+        ]
       },
       {
         "fixture": "fsharp/qualified-name-seam",
@@ -8748,8 +9057,10 @@
       },
       {
         "fixture": "css/chain-term-kind-must-match",
-        "ok": true,
-        "problems": []
+        "ok": false,
+        "problems": [
+          "expected relationship not found: {\"type\":\"contains\",\"from\":\".card\",\"target\":\"fixtures/css/chain-term-kind-must-match::.title\",\"meta.isSelectorChain\":true}; got: contains[.card->validation/m14/fixtures/css/chain-term-kind-must-match::.title]"
+        ]
       },
       {
         "fixture": "css/complexity-matrix",
@@ -8758,18 +9069,38 @@
       },
       {
         "fixture": "css/custom-media-in-every-query-shape",
-        "ok": true,
-        "problems": []
+        "ok": false,
+        "problems": [
+          "expected relationship not found: {\"type\":\"references\",\"from\":\"@media (--narrow)\",\"target\":\"fixtures/css/custom-media-in-every-query-shape::--narrow\",\"meta.evidenceClass\":\"import_based\",\"meta.isCustomMediaRef\":true}; got: references[@media (--narrow)->validation/m14/fixtures/css/custom-media-in-every-query-shape::--narrow]; contains[@media (--narrow)->validation/m14/fixtures/css/custom-media-in-every-query-shape::.bare]; references[@media screen and (--wide)->validation/m14/fixtures/css/custom-media-in-every-query-shape::--wide]; contains[@media screen and (--wide)->validation/m14/fixtures/css/custom-media-in-every-query-shape::.composed]; references[@media (--a), (--b)->validation/m14/fixtures/css/custom-media-in-every-query-shape::--a]; references[@media (--a), (--b)->validation/m14/fixtures/css/custom-media-in-every-query-shape::--b]; contains[@media (--a), (--b)->validation/m14/fixtures/css/custom-media-in-every-query-shape::.listed]; references[@media not (--c)->validation/m14/fixtures/css/custom-media-in-every-query-shape::--c]; contains[@media not (--c)->validation/m14/fixtures/css/custom-media-in-every-query-shape::.negated]; contains[@media print->validation/m14/fixtures/css/custom-media-in-every-query-shape::.plain]; contains[@media screen and (min-width: 400px)->validation/m14/fixtures/css/custom-media-in-every-query-shape::.feature]",
+          "expected relationship not found: {\"type\":\"references\",\"from\":\"@media screen and (--wide)\",\"target\":\"fixtures/css/custom-media-in-every-query-shape::--wide\",\"meta.evidenceClass\":\"import_based\",\"meta.isCustomMediaRef\":true}; got: references[@media (--narrow)->validation/m14/fixtures/css/custom-media-in-every-query-shape::--narrow]; contains[@media (--narrow)->validation/m14/fixtures/css/custom-media-in-every-query-shape::.bare]; references[@media screen and (--wide)->validation/m14/fixtures/css/custom-media-in-every-query-shape::--wide]; contains[@media screen and (--wide)->validation/m14/fixtures/css/custom-media-in-every-query-shape::.composed]; references[@media (--a), (--b)->validation/m14/fixtures/css/custom-media-in-every-query-shape::--a]; references[@media (--a), (--b)->validation/m14/fixtures/css/custom-media-in-every-query-shape::--b]; contains[@media (--a), (--b)->validation/m14/fixtures/css/custom-media-in-every-query-shape::.listed]; references[@media not (--c)->validation/m14/fixtures/css/custom-media-in-every-query-shape::--c]; contains[@media not (--c)->validation/m14/fixtures/css/custom-media-in-every-query-shape::.negated]; contains[@media print->validation/m14/fixtures/css/custom-media-in-every-query-shape::.plain]; contains[@media screen and (min-width: 400px)->validation/m14/fixtures/css/custom-media-in-every-query-shape::.feature]",
+          "expected relationship not found: {\"type\":\"references\",\"from\":\"@media (--a), (--b)\",\"target\":\"fixtures/css/custom-media-in-every-query-shape::--a\",\"meta.evidenceClass\":\"import_based\",\"meta.isCustomMediaRef\":true}; got: references[@media (--narrow)->validation/m14/fixtures/css/custom-media-in-every-query-shape::--narrow]; contains[@media (--narrow)->validation/m14/fixtures/css/custom-media-in-every-query-shape::.bare]; references[@media screen and (--wide)->validation/m14/fixtures/css/custom-media-in-every-query-shape::--wide]; contains[@media screen and (--wide)->validation/m14/fixtures/css/custom-media-in-every-query-shape::.composed]; references[@media (--a), (--b)->validation/m14/fixtures/css/custom-media-in-every-query-shape::--a]; references[@media (--a), (--b)->validation/m14/fixtures/css/custom-media-in-every-query-shape::--b]; contains[@media (--a), (--b)->validation/m14/fixtures/css/custom-media-in-every-query-shape::.listed]; references[@media not (--c)->validation/m14/fixtures/css/custom-media-in-every-query-shape::--c]; contains[@media not (--c)->validation/m14/fixtures/css/custom-media-in-every-query-shape::.negated]; contains[@media print->validation/m14/fixtures/css/custom-media-in-every-query-shape::.plain]; contains[@media screen and (min-width: 400px)->validation/m14/fixtures/css/custom-media-in-every-query-shape::.feature]",
+          "expected relationship not found: {\"type\":\"references\",\"from\":\"@media (--a), (--b)\",\"target\":\"fixtures/css/custom-media-in-every-query-shape::--b\",\"meta.evidenceClass\":\"import_based\",\"meta.isCustomMediaRef\":true}; got: references[@media (--narrow)->validation/m14/fixtures/css/custom-media-in-every-query-shape::--narrow]; contains[@media (--narrow)->validation/m14/fixtures/css/custom-media-in-every-query-shape::.bare]; references[@media screen and (--wide)->validation/m14/fixtures/css/custom-media-in-every-query-shape::--wide]; contains[@media screen and (--wide)->validation/m14/fixtures/css/custom-media-in-every-query-shape::.composed]; references[@media (--a), (--b)->validation/m14/fixtures/css/custom-media-in-every-query-shape::--a]; references[@media (--a), (--b)->validation/m14/fixtures/css/custom-media-in-every-query-shape::--b]; contains[@media (--a), (--b)->validation/m14/fixtures/css/custom-media-in-every-query-shape::.listed]; references[@media not (--c)->validation/m14/fixtures/css/custom-media-in-every-query-shape::--c]; contains[@media not (--c)->validation/m14/fixtures/css/custom-media-in-every-query-shape::.negated]; contains[@media print->validation/m14/fixtures/css/custom-media-in-every-query-shape::.plain]; contains[@media screen and (min-width: 400px)->validation/m14/fixtures/css/custom-media-in-every-query-shape::.feature]",
+          "expected relationship not found: {\"type\":\"references\",\"from\":\"@media not (--c)\",\"target\":\"fixtures/css/custom-media-in-every-query-shape::--c\",\"meta.evidenceClass\":\"import_based\",\"meta.isCustomMediaRef\":true}; got: references[@media (--narrow)->validation/m14/fixtures/css/custom-media-in-every-query-shape::--narrow]; contains[@media (--narrow)->validation/m14/fixtures/css/custom-media-in-every-query-shape::.bare]; references[@media screen and (--wide)->validation/m14/fixtures/css/custom-media-in-every-query-shape::--wide]; contains[@media screen and (--wide)->validation/m14/fixtures/css/custom-media-in-every-query-shape::.composed]; references[@media (--a), (--b)->validation/m14/fixtures/css/custom-media-in-every-query-shape::--a]; references[@media (--a), (--b)->validation/m14/fixtures/css/custom-media-in-every-query-shape::--b]; contains[@media (--a), (--b)->validation/m14/fixtures/css/custom-media-in-every-query-shape::.listed]; references[@media not (--c)->validation/m14/fixtures/css/custom-media-in-every-query-shape::--c]; contains[@media not (--c)->validation/m14/fixtures/css/custom-media-in-every-query-shape::.negated]; contains[@media print->validation/m14/fixtures/css/custom-media-in-every-query-shape::.plain]; contains[@media screen and (min-width: 400px)->validation/m14/fixtures/css/custom-media-in-every-query-shape::.feature]",
+          "expected relationship not found: {\"type\":\"contains\",\"from\":\"@media (--narrow)\",\"target\":\"fixtures/css/custom-media-in-every-query-shape::.bare\",\"meta.evidenceClass\":\"structural\",\"meta.isMediaScope\":true}; got: references[@media (--narrow)->validation/m14/fixtures/css/custom-media-in-every-query-shape::--narrow]; contains[@media (--narrow)->validation/m14/fixtures/css/custom-media-in-every-query-shape::.bare]; references[@media screen and (--wide)->validation/m14/fixtures/css/custom-media-in-every-query-shape::--wide]; contains[@media screen and (--wide)->validation/m14/fixtures/css/custom-media-in-every-query-shape::.composed]; references[@media (--a), (--b)->validation/m14/fixtures/css/custom-media-in-every-query-shape::--a]; references[@media (--a), (--b)->validation/m14/fixtures/css/custom-media-in-every-query-shape::--b]; contains[@media (--a), (--b)->validation/m14/fixtures/css/custom-media-in-every-query-shape::.listed]; references[@media not (--c)->validation/m14/fixtures/css/custom-media-in-every-query-shape::--c]; contains[@media not (--c)->validation/m14/fixtures/css/custom-media-in-every-query-shape::.negated]; contains[@media print->validation/m14/fixtures/css/custom-media-in-every-query-shape::.plain]; contains[@media screen and (min-width: 400px)->validation/m14/fixtures/css/custom-media-in-every-query-shape::.feature]",
+          "expected relationship not found: {\"type\":\"contains\",\"from\":\"@media screen and (--wide)\",\"target\":\"fixtures/css/custom-media-in-every-query-shape::.composed\",\"meta.evidenceClass\":\"structural\",\"meta.isMediaScope\":true}; got: references[@media (--narrow)->validation/m14/fixtures/css/custom-media-in-every-query-shape::--narrow]; contains[@media (--narrow)->validation/m14/fixtures/css/custom-media-in-every-query-shape::.bare]; references[@media screen and (--wide)->validation/m14/fixtures/css/custom-media-in-every-query-shape::--wide]; contains[@media screen and (--wide)->validation/m14/fixtures/css/custom-media-in-every-query-shape::.composed]; references[@media (--a), (--b)->validation/m14/fixtures/css/custom-media-in-every-query-shape::--a]; references[@media (--a), (--b)->validation/m14/fixtures/css/custom-media-in-every-query-shape::--b]; contains[@media (--a), (--b)->validation/m14/fixtures/css/custom-media-in-every-query-shape::.listed]; references[@media not (--c)->validation/m14/fixtures/css/custom-media-in-every-query-shape::--c]; contains[@media not (--c)->validation/m14/fixtures/css/custom-media-in-every-query-shape::.negated]; contains[@media print->validation/m14/fixtures/css/custom-media-in-every-query-shape::.plain]; contains[@media screen and (min-width: 400px)->validation/m14/fixtures/css/custom-media-in-every-query-shape::.feature]",
+          "expected relationship not found: {\"type\":\"contains\",\"from\":\"@media not (--c)\",\"target\":\"fixtures/css/custom-media-in-every-query-shape::.negated\",\"meta.evidenceClass\":\"structural\",\"meta.isMediaScope\":true}; got: references[@media (--narrow)->validation/m14/fixtures/css/custom-media-in-every-query-shape::--narrow]; contains[@media (--narrow)->validation/m14/fixtures/css/custom-media-in-every-query-shape::.bare]; references[@media screen and (--wide)->validation/m14/fixtures/css/custom-media-in-every-query-shape::--wide]; contains[@media screen and (--wide)->validation/m14/fixtures/css/custom-media-in-every-query-shape::.composed]; references[@media (--a), (--b)->validation/m14/fixtures/css/custom-media-in-every-query-shape::--a]; references[@media (--a), (--b)->validation/m14/fixtures/css/custom-media-in-every-query-shape::--b]; contains[@media (--a), (--b)->validation/m14/fixtures/css/custom-media-in-every-query-shape::.listed]; references[@media not (--c)->validation/m14/fixtures/css/custom-media-in-every-query-shape::--c]; contains[@media not (--c)->validation/m14/fixtures/css/custom-media-in-every-query-shape::.negated]; contains[@media print->validation/m14/fixtures/css/custom-media-in-every-query-shape::.plain]; contains[@media screen and (min-width: 400px)->validation/m14/fixtures/css/custom-media-in-every-query-shape::.feature]"
+        ]
       },
       {
         "fixture": "css/custom-property-redefinition-overrides",
-        "ok": true,
-        "problems": []
+        "ok": false,
+        "problems": [
+          "expected relationship not found: {\"type\":\"overrides\",\"source\":\"--twice\",\"target\":\"fixtures/css/custom-property-redefinition-overrides::--twice\",\"line_number\":42,\"meta.evidenceClass\":\"structural\",\"meta.isCustomPropertyRedefinition\":true,\"meta.supersedesLine\":40,\"meta.distinctSites\":true}; got: contains[:root->validation/m14/fixtures/css/custom-property-redefinition-overrides::--twice]@1; contains[:root->validation/m14/fixtures/css/custom-property-redefinition-overrides::--between]@1; contains[:root->validation/m14/fixtures/css/custom-property-redefinition-overrides::--twice]@1; overrides[--twice->validation/m14/fixtures/css/custom-property-redefinition-overrides::--twice]@1; contains[.chain->validation/m14/fixtures/css/custom-property-redefinition-overrides::--thrice]@1; contains[.chain->validation/m14/fixtures/css/custom-property-redefinition-overrides::--thrice]@1; overrides[--thrice->validation/m14/fixtures/css/custom-property-redefinition-overrides::--thrice]@1; contains[.chain->validation/m14/fixtures/css/custom-property-redefinition-overrides::--thrice]@1; overrides[--thrice->validation/m14/fixtures/css/custom-property-redefinition-overrides::--thrice]@1; contains[:root->validation/m14/fixtures/css/custom-property-redefinition-overrides::--scoped]@1; contains[.dark->validation/m14/fixtures/css/custom-property-redefinition-overrides::--scoped]@1; contains[.guarded->validation/m14/fixtures/css/custom-property-redefinition-overrides::--guarded]@1; contains[.guarded->validation/m14/fixtures/css/custom-property-redefinition-overrides::--guarded]@1; contains[@media print->validation/m14/fixtures/css/custom-property-redefinition-overrides:::root]; contains[:root->validation/m14/fixtures/css/custom-property-redefinition-overrides::--conditional]@1; contains[:root->validation/m14/fixtures/css/custom-property-redefinition-overrides::--conditional]@1; overrides[--conditional->validation/m14/fixtures/css/custom-property-redefinition-overrides::--conditional]@1",
+          "expected relationship not found: {\"type\":\"overrides\",\"source\":\"--thrice\",\"target\":\"fixtures/css/custom-property-redefinition-overrides::--thrice\",\"line_number\":47,\"meta.evidenceClass\":\"structural\",\"meta.isCustomPropertyRedefinition\":true,\"meta.supersedesLine\":46,\"meta.distinctSites\":true}; got: contains[:root->validation/m14/fixtures/css/custom-property-redefinition-overrides::--twice]@1; contains[:root->validation/m14/fixtures/css/custom-property-redefinition-overrides::--between]@1; contains[:root->validation/m14/fixtures/css/custom-property-redefinition-overrides::--twice]@1; overrides[--twice->validation/m14/fixtures/css/custom-property-redefinition-overrides::--twice]@1; contains[.chain->validation/m14/fixtures/css/custom-property-redefinition-overrides::--thrice]@1; contains[.chain->validation/m14/fixtures/css/custom-property-redefinition-overrides::--thrice]@1; overrides[--thrice->validation/m14/fixtures/css/custom-property-redefinition-overrides::--thrice]@1; contains[.chain->validation/m14/fixtures/css/custom-property-redefinition-overrides::--thrice]@1; overrides[--thrice->validation/m14/fixtures/css/custom-property-redefinition-overrides::--thrice]@1; contains[:root->validation/m14/fixtures/css/custom-property-redefinition-overrides::--scoped]@1; contains[.dark->validation/m14/fixtures/css/custom-property-redefinition-overrides::--scoped]@1; contains[.guarded->validation/m14/fixtures/css/custom-property-redefinition-overrides::--guarded]@1; contains[.guarded->validation/m14/fixtures/css/custom-property-redefinition-overrides::--guarded]@1; contains[@media print->validation/m14/fixtures/css/custom-property-redefinition-overrides:::root]; contains[:root->validation/m14/fixtures/css/custom-property-redefinition-overrides::--conditional]@1; contains[:root->validation/m14/fixtures/css/custom-property-redefinition-overrides::--conditional]@1; overrides[--conditional->validation/m14/fixtures/css/custom-property-redefinition-overrides::--conditional]@1",
+          "expected relationship not found: {\"type\":\"overrides\",\"source\":\"--thrice\",\"target\":\"fixtures/css/custom-property-redefinition-overrides::--thrice\",\"line_number\":48,\"meta.evidenceClass\":\"structural\",\"meta.isCustomPropertyRedefinition\":true,\"meta.supersedesLine\":47,\"meta.distinctSites\":true}; got: contains[:root->validation/m14/fixtures/css/custom-property-redefinition-overrides::--twice]@1; contains[:root->validation/m14/fixtures/css/custom-property-redefinition-overrides::--between]@1; contains[:root->validation/m14/fixtures/css/custom-property-redefinition-overrides::--twice]@1; overrides[--twice->validation/m14/fixtures/css/custom-property-redefinition-overrides::--twice]@1; contains[.chain->validation/m14/fixtures/css/custom-property-redefinition-overrides::--thrice]@1; contains[.chain->validation/m14/fixtures/css/custom-property-redefinition-overrides::--thrice]@1; overrides[--thrice->validation/m14/fixtures/css/custom-property-redefinition-overrides::--thrice]@1; contains[.chain->validation/m14/fixtures/css/custom-property-redefinition-overrides::--thrice]@1; overrides[--thrice->validation/m14/fixtures/css/custom-property-redefinition-overrides::--thrice]@1; contains[:root->validation/m14/fixtures/css/custom-property-redefinition-overrides::--scoped]@1; contains[.dark->validation/m14/fixtures/css/custom-property-redefinition-overrides::--scoped]@1; contains[.guarded->validation/m14/fixtures/css/custom-property-redefinition-overrides::--guarded]@1; contains[.guarded->validation/m14/fixtures/css/custom-property-redefinition-overrides::--guarded]@1; contains[@media print->validation/m14/fixtures/css/custom-property-redefinition-overrides:::root]; contains[:root->validation/m14/fixtures/css/custom-property-redefinition-overrides::--conditional]@1; contains[:root->validation/m14/fixtures/css/custom-property-redefinition-overrides::--conditional]@1; overrides[--conditional->validation/m14/fixtures/css/custom-property-redefinition-overrides::--conditional]@1",
+          "expected relationship not found: {\"type\":\"overrides\",\"source\":\"--conditional\",\"target\":\"fixtures/css/custom-property-redefinition-overrides::--conditional\",\"line_number\":67,\"meta.evidenceClass\":\"structural\",\"meta.isCustomPropertyRedefinition\":true,\"meta.supersedesLine\":66,\"meta.distinctSites\":true}; got: contains[:root->validation/m14/fixtures/css/custom-property-redefinition-overrides::--twice]@1; contains[:root->validation/m14/fixtures/css/custom-property-redefinition-overrides::--between]@1; contains[:root->validation/m14/fixtures/css/custom-property-redefinition-overrides::--twice]@1; overrides[--twice->validation/m14/fixtures/css/custom-property-redefinition-overrides::--twice]@1; contains[.chain->validation/m14/fixtures/css/custom-property-redefinition-overrides::--thrice]@1; contains[.chain->validation/m14/fixtures/css/custom-property-redefinition-overrides::--thrice]@1; overrides[--thrice->validation/m14/fixtures/css/custom-property-redefinition-overrides::--thrice]@1; contains[.chain->validation/m14/fixtures/css/custom-property-redefinition-overrides::--thrice]@1; overrides[--thrice->validation/m14/fixtures/css/custom-property-redefinition-overrides::--thrice]@1; contains[:root->validation/m14/fixtures/css/custom-property-redefinition-overrides::--scoped]@1; contains[.dark->validation/m14/fixtures/css/custom-property-redefinition-overrides::--scoped]@1; contains[.guarded->validation/m14/fixtures/css/custom-property-redefinition-overrides::--guarded]@1; contains[.guarded->validation/m14/fixtures/css/custom-property-redefinition-overrides::--guarded]@1; contains[@media print->validation/m14/fixtures/css/custom-property-redefinition-overrides:::root]; contains[:root->validation/m14/fixtures/css/custom-property-redefinition-overrides::--conditional]@1; contains[:root->validation/m14/fixtures/css/custom-property-redefinition-overrides::--conditional]@1; overrides[--conditional->validation/m14/fixtures/css/custom-property-redefinition-overrides::--conditional]@1"
+        ]
       },
       {
         "fixture": "css/declarations-the-corpus-never-uses",
-        "ok": true,
-        "problems": []
+        "ok": false,
+        "problems": [
+          "expected relationship not found: {\"type\":\"uses\",\"from\":\"ul\",\"target\":\"fixtures/css/declarations-the-corpus-never-uses::@counter-style thumbs\",\"meta.isCounterStyleRef\":true}; got: uses[@font-face Body Text->validation/m14/fixtures/css/declarations-the-corpus-never-uses::@font-feature-values Body Text]; contains[@scope (.card) to (.content)->validation/m14/fixtures/css/declarations-the-corpus-never-uses::.card]; uses[ul->validation/m14/fixtures/css/declarations-the-corpus-never-uses::@counter-style thumbs]; references[@media (--narrow)->validation/m14/fixtures/css/declarations-the-corpus-never-uses::--narrow]; contains[@media (--narrow)->validation/m14/fixtures/css/declarations-the-corpus-never-uses::.a]; references[@media (--wide)->validation/m14/fixtures/css/declarations-the-corpus-never-uses::--wide]; contains[@media (--wide)->validation/m14/fixtures/css/declarations-the-corpus-never-uses::.b]",
+          "expected relationship not found: {\"type\":\"references\",\"from\":\"@media (--narrow)\",\"target\":\"fixtures/css/declarations-the-corpus-never-uses::--narrow\",\"meta.isCustomMediaRef\":true}; got: uses[@font-face Body Text->validation/m14/fixtures/css/declarations-the-corpus-never-uses::@font-feature-values Body Text]; contains[@scope (.card) to (.content)->validation/m14/fixtures/css/declarations-the-corpus-never-uses::.card]; uses[ul->validation/m14/fixtures/css/declarations-the-corpus-never-uses::@counter-style thumbs]; references[@media (--narrow)->validation/m14/fixtures/css/declarations-the-corpus-never-uses::--narrow]; contains[@media (--narrow)->validation/m14/fixtures/css/declarations-the-corpus-never-uses::.a]; references[@media (--wide)->validation/m14/fixtures/css/declarations-the-corpus-never-uses::--wide]; contains[@media (--wide)->validation/m14/fixtures/css/declarations-the-corpus-never-uses::.b]",
+          "expected relationship not found: {\"type\":\"references\",\"from\":\"@media (--wide)\",\"target\":\"fixtures/css/declarations-the-corpus-never-uses::--wide\",\"meta.isCustomMediaRef\":true}; got: uses[@font-face Body Text->validation/m14/fixtures/css/declarations-the-corpus-never-uses::@font-feature-values Body Text]; contains[@scope (.card) to (.content)->validation/m14/fixtures/css/declarations-the-corpus-never-uses::.card]; uses[ul->validation/m14/fixtures/css/declarations-the-corpus-never-uses::@counter-style thumbs]; references[@media (--narrow)->validation/m14/fixtures/css/declarations-the-corpus-never-uses::--narrow]; contains[@media (--narrow)->validation/m14/fixtures/css/declarations-the-corpus-never-uses::.a]; references[@media (--wide)->validation/m14/fixtures/css/declarations-the-corpus-never-uses::--wide]; contains[@media (--wide)->validation/m14/fixtures/css/declarations-the-corpus-never-uses::.b]",
+          "expected relationship not found: {\"type\":\"uses\",\"from\":\"@font-face Body Text\",\"target\":\"fixtures/css/declarations-the-corpus-never-uses::@font-feature-values Body Text\",\"meta.isFontFeatureValuesRef\":true}; got: uses[@font-face Body Text->validation/m14/fixtures/css/declarations-the-corpus-never-uses::@font-feature-values Body Text]; contains[@scope (.card) to (.content)->validation/m14/fixtures/css/declarations-the-corpus-never-uses::.card]; uses[ul->validation/m14/fixtures/css/declarations-the-corpus-never-uses::@counter-style thumbs]; references[@media (--narrow)->validation/m14/fixtures/css/declarations-the-corpus-never-uses::--narrow]; contains[@media (--narrow)->validation/m14/fixtures/css/declarations-the-corpus-never-uses::.a]; references[@media (--wide)->validation/m14/fixtures/css/declarations-the-corpus-never-uses::--wide]; contains[@media (--wide)->validation/m14/fixtures/css/declarations-the-corpus-never-uses::.b]",
+          "expected relationship not found: {\"type\":\"contains\",\"from\":\"@scope (.card) to (.content)\",\"target\":\"fixtures/css/declarations-the-corpus-never-uses::.card\",\"meta.isScopeScope\":true}; got: uses[@font-face Body Text->validation/m14/fixtures/css/declarations-the-corpus-never-uses::@font-feature-values Body Text]; contains[@scope (.card) to (.content)->validation/m14/fixtures/css/declarations-the-corpus-never-uses::.card]; uses[ul->validation/m14/fixtures/css/declarations-the-corpus-never-uses::@counter-style thumbs]; references[@media (--narrow)->validation/m14/fixtures/css/declarations-the-corpus-never-uses::--narrow]; contains[@media (--narrow)->validation/m14/fixtures/css/declarations-the-corpus-never-uses::.a]; references[@media (--wide)->validation/m14/fixtures/css/declarations-the-corpus-never-uses::--wide]; contains[@media (--wide)->validation/m14/fixtures/css/declarations-the-corpus-never-uses::.b]"
+        ]
       },
       {
         "fixture": "css/error-recovery-is-reported",
@@ -8778,13 +9109,18 @@
       },
       {
         "fixture": "css/font-faces-and-registered-properties",
-        "ok": true,
-        "problems": []
+        "ok": false,
+        "problems": [
+          "expected relationship not found: {\"type\":\"uses\",\"target\":\"fixtures/css/font-faces-and-registered-properties::@font-face Inter\",\"line_number\":14,\"meta.evidenceClass\":\"usage_contextual\",\"meta.isFontFamilyRef\":true}; got: uses[.prose->validation/m14/fixtures/css/font-faces-and-registered-properties::@font-face Inter]; references[.prose->validation/m14/fixtures/css/font-faces-and-registered-properties::--brand]",
+          "expected relationship not found: {\"type\":\"references\",\"target\":\"fixtures/css/font-faces-and-registered-properties::--brand\",\"line_number\":15,\"meta.evidenceClass\":\"import_based\",\"meta.isVariableRef\":true}; got: uses[.prose->validation/m14/fixtures/css/font-faces-and-registered-properties::@font-face Inter]; references[.prose->validation/m14/fixtures/css/font-faces-and-registered-properties::--brand]"
+        ]
       },
       {
         "fixture": "css/ie-filter-arguments",
-        "ok": true,
-        "problems": []
+        "ok": false,
+        "problems": [
+          "expected relationship not found: {\"type\":\"contains\",\"target\":\"fixtures/css/ie-filter-arguments::.grid\",\"meta.evidenceClass\":\"structural\",\"meta.isSupportsScope\":true}; got: contains[@supports (display: grid)->validation/m14/fixtures/css/ie-filter-arguments::.grid]"
+        ]
       },
       {
         "fixture": "css/import-claims-carry-the-reason",
@@ -8798,38 +9134,60 @@
       },
       {
         "fixture": "css/keyframes-and-animation-uses",
-        "ok": true,
-        "problems": []
+        "ok": false,
+        "problems": [
+          "expected relationship not found: {\"type\":\"uses\",\"target\":\"fixtures/css/keyframes-and-animation-uses::spin\",\"line_number\":2,\"meta.evidenceClass\":\"usage_contextual\",\"meta.isAnimationRef\":true}; got: uses[.spinner->validation/m14/fixtures/css/keyframes-and-animation-uses::spin]; uses[.fade->validation/m14/fixtures/css/keyframes-and-animation-uses::spin]",
+          "expected relationship not found: {\"type\":\"uses\",\"target\":\"fixtures/css/keyframes-and-animation-uses::spin\",\"meta.evidenceClass\":\"usage_contextual\",\"meta.isAnimationRef\":true}; got: uses[.spinner->validation/m14/fixtures/css/keyframes-and-animation-uses::spin]; uses[.fade->validation/m14/fixtures/css/keyframes-and-animation-uses::spin]"
+        ]
       },
       {
         "fixture": "css/keyframes-name-collides-with-element-rule",
-        "ok": true,
-        "problems": []
+        "ok": false,
+        "problems": [
+          "expected relationship not found: {\"type\":\"uses\",\"from\":\".spinner\",\"target\":\"fixtures/css/keyframes-name-collides-with-element-rule::progress\",\"meta.isAnimationRef\":true}; got: contains[.card->validation/m14/fixtures/css/keyframes-name-collides-with-element-rule::.card progress]; uses[.spinner->validation/m14/fixtures/css/keyframes-name-collides-with-element-rule::progress]"
+        ]
       },
       {
         "fixture": "css/keyframes-read-a-custom-property",
-        "ok": true,
-        "problems": []
+        "ok": false,
+        "problems": [
+          "expected relationship not found: {\"type\":\"references\",\"source\":\"slide\",\"target\":\"fixtures/css/keyframes-read-a-custom-property::--slide-to\",\"line_number\":24,\"meta.isKeyframeScopeRef\":true,\"confidence\":1}; got: contains[:root->validation/m14/fixtures/css/keyframes-read-a-custom-property::--slide-to]@1; contains[:root->validation/m14/fixtures/css/keyframes-read-a-custom-property::--fade-op]@1; references[slide->validation/m14/fixtures/css/keyframes-read-a-custom-property::--slide-to]@1; references[fade->validation/m14/fixtures/css/keyframes-read-a-custom-property::--fade-op]@1; references[never-declared->--absent]@1; references[nested-in-media->validation/m14/fixtures/css/keyframes-read-a-custom-property::--fade-op]@1",
+          "expected relationship not found: {\"type\":\"references\",\"source\":\"fade\",\"target\":\"fixtures/css/keyframes-read-a-custom-property::--fade-op\",\"line_number\":30,\"meta.isKeyframeScopeRef\":true}; got: contains[:root->validation/m14/fixtures/css/keyframes-read-a-custom-property::--slide-to]@1; contains[:root->validation/m14/fixtures/css/keyframes-read-a-custom-property::--fade-op]@1; references[slide->validation/m14/fixtures/css/keyframes-read-a-custom-property::--slide-to]@1; references[fade->validation/m14/fixtures/css/keyframes-read-a-custom-property::--fade-op]@1; references[never-declared->--absent]@1; references[nested-in-media->validation/m14/fixtures/css/keyframes-read-a-custom-property::--fade-op]@1",
+          "expected relationship not found: {\"type\":\"references\",\"source\":\"nested-in-media\",\"target\":\"fixtures/css/keyframes-read-a-custom-property::--fade-op\",\"line_number\":43,\"meta.isKeyframeScopeRef\":true}; got: contains[:root->validation/m14/fixtures/css/keyframes-read-a-custom-property::--slide-to]@1; contains[:root->validation/m14/fixtures/css/keyframes-read-a-custom-property::--fade-op]@1; references[slide->validation/m14/fixtures/css/keyframes-read-a-custom-property::--slide-to]@1; references[fade->validation/m14/fixtures/css/keyframes-read-a-custom-property::--fade-op]@1; references[never-declared->--absent]@1; references[nested-in-media->validation/m14/fixtures/css/keyframes-read-a-custom-property::--fade-op]@1"
+        ]
       },
       {
         "fixture": "css/keyframes-redefinition-overrides",
-        "ok": true,
-        "problems": []
+        "ok": false,
+        "problems": [
+          "expected relationship not found: {\"type\":\"overrides\",\"source\":\"fade\",\"target\":\"fixtures/css/keyframes-redefinition-overrides::fade\",\"line_number\":22,\"meta.evidenceClass\":\"structural\",\"meta.isKeyframesRedefinition\":true,\"meta.supersedesLine\":17,\"meta.distinctSites\":true}; got: overrides[fade->validation/m14/fixtures/css/keyframes-redefinition-overrides::fade]@1; overrides[--brand->validation/m14/fixtures/css/keyframes-redefinition-overrides::--brand]@1; uses[.spinner->validation/m14/fixtures/css/keyframes-redefinition-overrides::fade]; references[.spinner->validation/m14/fixtures/css/keyframes-redefinition-overrides::--brand]",
+          "expected relationship not found: {\"type\":\"overrides\",\"source\":\"--brand\",\"target\":\"fixtures/css/keyframes-redefinition-overrides::--brand\",\"line_number\":43,\"meta.evidenceClass\":\"structural\",\"meta.isPropertyReregistration\":true,\"meta.supersedesLine\":37,\"meta.distinctSites\":true}; got: overrides[fade->validation/m14/fixtures/css/keyframes-redefinition-overrides::fade]@1; overrides[--brand->validation/m14/fixtures/css/keyframes-redefinition-overrides::--brand]@1; uses[.spinner->validation/m14/fixtures/css/keyframes-redefinition-overrides::fade]; references[.spinner->validation/m14/fixtures/css/keyframes-redefinition-overrides::--brand]",
+          "expected relationship not found: {\"type\":\"uses\",\"source\":\".spinner\",\"target\":\"fixtures/css/keyframes-redefinition-overrides::fade\"}; got: overrides[fade->validation/m14/fixtures/css/keyframes-redefinition-overrides::fade]@1; overrides[--brand->validation/m14/fixtures/css/keyframes-redefinition-overrides::--brand]@1; uses[.spinner->validation/m14/fixtures/css/keyframes-redefinition-overrides::fade]; references[.spinner->validation/m14/fixtures/css/keyframes-redefinition-overrides::--brand]"
+        ]
       },
       {
         "fixture": "css/layer-ordering-and-font-families",
-        "ok": true,
-        "problems": []
+        "ok": false,
+        "problems": [
+          "expected relationship not found: {\"type\":\"contains\",\"target\":\"fixtures/css/layer-ordering-and-font-families::.btn\",\"meta.evidenceClass\":\"structural\",\"meta.isLayerScope\":true}; got: contains[@layer base->validation/m14/fixtures/css/layer-ordering-and-font-families::.btn]; contains[@layer components->validation/m14/fixtures/css/layer-ordering-and-font-families::.card]",
+          "expected relationship not found: {\"type\":\"contains\",\"target\":\"fixtures/css/layer-ordering-and-font-families::.card\",\"meta.evidenceClass\":\"structural\",\"meta.isLayerScope\":true}; got: contains[@layer base->validation/m14/fixtures/css/layer-ordering-and-font-families::.btn]; contains[@layer components->validation/m14/fixtures/css/layer-ordering-and-font-families::.card]"
+        ]
       },
       {
         "fixture": "css/media-comma-list-is-one-condition",
-        "ok": true,
-        "problems": []
+        "ok": false,
+        "problems": [
+          "expected relationship not found: {\"type\":\"contains\",\"source\":\"@media screen and (min-width: 769px), print\",\"target\":\"fixtures/css/media-comma-list-is-one-condition::.tablet\",\"meta.evidenceClass\":\"structural\",\"meta.isMediaScope\":true}; got: contains[@media screen and (min-width: 769px), print->validation/m14/fixtures/css/media-comma-list-is-one-condition::.tablet]; contains[@media screen and (min-width: 769px), screen->validation/m14/fixtures/css/media-comma-list-is-one-condition::.other]; contains[@media screen->validation/m14/fixtures/css/media-comma-list-is-one-condition::.desktop]",
+          "expected relationship not found: {\"type\":\"contains\",\"source\":\"@media screen and (min-width: 769px), screen\",\"target\":\"fixtures/css/media-comma-list-is-one-condition::.other\",\"meta.evidenceClass\":\"structural\",\"meta.isMediaScope\":true}; got: contains[@media screen and (min-width: 769px), print->validation/m14/fixtures/css/media-comma-list-is-one-condition::.tablet]; contains[@media screen and (min-width: 769px), screen->validation/m14/fixtures/css/media-comma-list-is-one-condition::.other]; contains[@media screen->validation/m14/fixtures/css/media-comma-list-is-one-condition::.desktop]",
+          "expected relationship not found: {\"type\":\"contains\",\"source\":\"@media screen\",\"target\":\"fixtures/css/media-comma-list-is-one-condition::.desktop\",\"meta.evidenceClass\":\"structural\",\"meta.isMediaScope\":true}; got: contains[@media screen and (min-width: 769px), print->validation/m14/fixtures/css/media-comma-list-is-one-condition::.tablet]; contains[@media screen and (min-width: 769px), screen->validation/m14/fixtures/css/media-comma-list-is-one-condition::.other]; contains[@media screen->validation/m14/fixtures/css/media-comma-list-is-one-condition::.desktop]"
+        ]
       },
       {
         "fixture": "css/namespace-uri-is-not-an-import",
-        "ok": true,
-        "problems": []
+        "ok": false,
+        "problems": [
+          "expected relationship not found: {\"type\":\"references\",\"from\":\"svg|a\",\"target\":\"fixtures/css/namespace-uri-is-not-an-import::@namespace svg url(http://www.w3.org/2000/svg)\",\"meta.evidenceClass\":\"import_based\",\"meta.isNamespaceRef\":true}; got: imports[namespace-uri-is-not-an-import.css->theme.css]@1; references[svg|a->validation/m14/fixtures/css/namespace-uri-is-not-an-import::@namespace svg url(http://www.w3.org/2000/svg)]"
+        ]
       },
       {
         "fixture": "css/part-of-plain-file-import",
@@ -8843,8 +9201,13 @@
       },
       {
         "fixture": "css/repeated-scope-query-extent",
-        "ok": true,
-        "problems": []
+        "ok": false,
+        "problems": [
+          "expected relationship not found: {\"type\":\"contains\",\"source\":\"@media (min-width: 40em)\",\"target\":\"fixtures/css/repeated-scope-query-extent::.first-block\",\"line_number\":40,\"meta.evidenceClass\":\"structural\",\"meta.isMediaScope\":true}; got: contains[@media (min-width: 40em)->validation/m14/fixtures/css/repeated-scope-query-extent::.first-block]; contains[@media (min-width: 40em)->validation/m14/fixtures/css/repeated-scope-query-extent::.second-block]; contains[@layer base->validation/m14/fixtures/css/repeated-scope-query-extent::.layer-first]; contains[@layer base->validation/m14/fixtures/css/repeated-scope-query-extent::.layer-second]",
+          "expected relationship not found: {\"type\":\"contains\",\"source\":\"@media (min-width: 40em)\",\"target\":\"fixtures/css/repeated-scope-query-extent::.second-block\",\"line_number\":46,\"meta.evidenceClass\":\"structural\",\"meta.isMediaScope\":true}; got: contains[@media (min-width: 40em)->validation/m14/fixtures/css/repeated-scope-query-extent::.first-block]; contains[@media (min-width: 40em)->validation/m14/fixtures/css/repeated-scope-query-extent::.second-block]; contains[@layer base->validation/m14/fixtures/css/repeated-scope-query-extent::.layer-first]; contains[@layer base->validation/m14/fixtures/css/repeated-scope-query-extent::.layer-second]",
+          "expected relationship not found: {\"type\":\"contains\",\"source\":\"@layer base\",\"target\":\"fixtures/css/repeated-scope-query-extent::.layer-first\",\"line_number\":52,\"meta.evidenceClass\":\"structural\",\"meta.isLayerScope\":true}; got: contains[@media (min-width: 40em)->validation/m14/fixtures/css/repeated-scope-query-extent::.first-block]; contains[@media (min-width: 40em)->validation/m14/fixtures/css/repeated-scope-query-extent::.second-block]; contains[@layer base->validation/m14/fixtures/css/repeated-scope-query-extent::.layer-first]; contains[@layer base->validation/m14/fixtures/css/repeated-scope-query-extent::.layer-second]",
+          "expected relationship not found: {\"type\":\"contains\",\"source\":\"@layer base\",\"target\":\"fixtures/css/repeated-scope-query-extent::.layer-second\",\"line_number\":58,\"meta.evidenceClass\":\"structural\",\"meta.isLayerScope\":true}; got: contains[@media (min-width: 40em)->validation/m14/fixtures/css/repeated-scope-query-extent::.first-block]; contains[@media (min-width: 40em)->validation/m14/fixtures/css/repeated-scope-query-extent::.second-block]; contains[@layer base->validation/m14/fixtures/css/repeated-scope-query-extent::.layer-first]; contains[@layer base->validation/m14/fixtures/css/repeated-scope-query-extent::.layer-second]"
+        ]
       },
       {
         "fixture": "css/repeated-selectors-are-one-symbol",
@@ -8853,13 +9216,26 @@
       },
       {
         "fixture": "css/scope-conditions-and-custom-properties",
-        "ok": true,
-        "problems": []
+        "ok": false,
+        "problems": [
+          "expected relationship not found: {\"type\":\"contains\",\"target\":\"fixtures/css/scope-conditions-and-custom-properties::.btn\",\"meta.evidenceClass\":\"structural\",\"meta.isLayerScope\":true}; got: imports[scope-conditions-and-custom-properties.css->base.css]@1; imports[scope-conditions-and-custom-properties.css->theme.css]@1; contains[@layer base->validation/m14/fixtures/css/scope-conditions-and-custom-properties::.btn]; contains[@media print->validation/m14/fixtures/css/scope-conditions-and-custom-properties::.only-print]; contains[@container (min-width: 400px)->validation/m14/fixtures/css/scope-conditions-and-custom-properties::.wide]; contains[@supports (display: grid)->validation/m14/fixtures/css/scope-conditions-and-custom-properties::.grid-capable]; contains[:root->validation/m14/fixtures/css/scope-conditions-and-custom-properties::--brand]@1; contains[:root->validation/m14/fixtures/css/scope-conditions-and-custom-properties::--gap]@1; references[.btn->validation/m14/fixtures/css/scope-conditions-and-custom-properties::--brand]; references[.btn->validation/m14/fixtures/css/scope-conditions-and-custom-properties::--gap]",
+          "expected relationship not found: {\"type\":\"contains\",\"target\":\"fixtures/css/scope-conditions-and-custom-properties::.only-print\",\"meta.evidenceClass\":\"structural\",\"meta.isMediaScope\":true}; got: imports[scope-conditions-and-custom-properties.css->base.css]@1; imports[scope-conditions-and-custom-properties.css->theme.css]@1; contains[@layer base->validation/m14/fixtures/css/scope-conditions-and-custom-properties::.btn]; contains[@media print->validation/m14/fixtures/css/scope-conditions-and-custom-properties::.only-print]; contains[@container (min-width: 400px)->validation/m14/fixtures/css/scope-conditions-and-custom-properties::.wide]; contains[@supports (display: grid)->validation/m14/fixtures/css/scope-conditions-and-custom-properties::.grid-capable]; contains[:root->validation/m14/fixtures/css/scope-conditions-and-custom-properties::--brand]@1; contains[:root->validation/m14/fixtures/css/scope-conditions-and-custom-properties::--gap]@1; references[.btn->validation/m14/fixtures/css/scope-conditions-and-custom-properties::--brand]; references[.btn->validation/m14/fixtures/css/scope-conditions-and-custom-properties::--gap]",
+          "expected relationship not found: {\"type\":\"contains\",\"target\":\"fixtures/css/scope-conditions-and-custom-properties::.wide\",\"meta.evidenceClass\":\"structural\",\"meta.isContainerScope\":true}; got: imports[scope-conditions-and-custom-properties.css->base.css]@1; imports[scope-conditions-and-custom-properties.css->theme.css]@1; contains[@layer base->validation/m14/fixtures/css/scope-conditions-and-custom-properties::.btn]; contains[@media print->validation/m14/fixtures/css/scope-conditions-and-custom-properties::.only-print]; contains[@container (min-width: 400px)->validation/m14/fixtures/css/scope-conditions-and-custom-properties::.wide]; contains[@supports (display: grid)->validation/m14/fixtures/css/scope-conditions-and-custom-properties::.grid-capable]; contains[:root->validation/m14/fixtures/css/scope-conditions-and-custom-properties::--brand]@1; contains[:root->validation/m14/fixtures/css/scope-conditions-and-custom-properties::--gap]@1; references[.btn->validation/m14/fixtures/css/scope-conditions-and-custom-properties::--brand]; references[.btn->validation/m14/fixtures/css/scope-conditions-and-custom-properties::--gap]",
+          "expected relationship not found: {\"type\":\"contains\",\"target\":\"fixtures/css/scope-conditions-and-custom-properties::.grid-capable\",\"meta.evidenceClass\":\"structural\",\"meta.isSupportsScope\":true}; got: imports[scope-conditions-and-custom-properties.css->base.css]@1; imports[scope-conditions-and-custom-properties.css->theme.css]@1; contains[@layer base->validation/m14/fixtures/css/scope-conditions-and-custom-properties::.btn]; contains[@media print->validation/m14/fixtures/css/scope-conditions-and-custom-properties::.only-print]; contains[@container (min-width: 400px)->validation/m14/fixtures/css/scope-conditions-and-custom-properties::.wide]; contains[@supports (display: grid)->validation/m14/fixtures/css/scope-conditions-and-custom-properties::.grid-capable]; contains[:root->validation/m14/fixtures/css/scope-conditions-and-custom-properties::--brand]@1; contains[:root->validation/m14/fixtures/css/scope-conditions-and-custom-properties::--gap]@1; references[.btn->validation/m14/fixtures/css/scope-conditions-and-custom-properties::--brand]; references[.btn->validation/m14/fixtures/css/scope-conditions-and-custom-properties::--gap]",
+          "expected relationship not found: {\"type\":\"contains\",\"target\":\"fixtures/css/scope-conditions-and-custom-properties::--brand\",\"meta.evidenceClass\":\"structural\",\"meta.isCustomPropertyScope\":true}; got: imports[scope-conditions-and-custom-properties.css->base.css]@1; imports[scope-conditions-and-custom-properties.css->theme.css]@1; contains[@layer base->validation/m14/fixtures/css/scope-conditions-and-custom-properties::.btn]; contains[@media print->validation/m14/fixtures/css/scope-conditions-and-custom-properties::.only-print]; contains[@container (min-width: 400px)->validation/m14/fixtures/css/scope-conditions-and-custom-properties::.wide]; contains[@supports (display: grid)->validation/m14/fixtures/css/scope-conditions-and-custom-properties::.grid-capable]; contains[:root->validation/m14/fixtures/css/scope-conditions-and-custom-properties::--brand]@1; contains[:root->validation/m14/fixtures/css/scope-conditions-and-custom-properties::--gap]@1; references[.btn->validation/m14/fixtures/css/scope-conditions-and-custom-properties::--brand]; references[.btn->validation/m14/fixtures/css/scope-conditions-and-custom-properties::--gap]",
+          "expected relationship not found: {\"type\":\"contains\",\"target\":\"fixtures/css/scope-conditions-and-custom-properties::--gap\",\"meta.evidenceClass\":\"structural\",\"meta.isCustomPropertyScope\":true}; got: imports[scope-conditions-and-custom-properties.css->base.css]@1; imports[scope-conditions-and-custom-properties.css->theme.css]@1; contains[@layer base->validation/m14/fixtures/css/scope-conditions-and-custom-properties::.btn]; contains[@media print->validation/m14/fixtures/css/scope-conditions-and-custom-properties::.only-print]; contains[@container (min-width: 400px)->validation/m14/fixtures/css/scope-conditions-and-custom-properties::.wide]; contains[@supports (display: grid)->validation/m14/fixtures/css/scope-conditions-and-custom-properties::.grid-capable]; contains[:root->validation/m14/fixtures/css/scope-conditions-and-custom-properties::--brand]@1; contains[:root->validation/m14/fixtures/css/scope-conditions-and-custom-properties::--gap]@1; references[.btn->validation/m14/fixtures/css/scope-conditions-and-custom-properties::--brand]; references[.btn->validation/m14/fixtures/css/scope-conditions-and-custom-properties::--gap]",
+          "expected relationship not found: {\"type\":\"references\",\"target\":\"fixtures/css/scope-conditions-and-custom-properties::--brand\",\"meta.evidenceClass\":\"import_based\",\"meta.isVariableRef\":true}; got: imports[scope-conditions-and-custom-properties.css->base.css]@1; imports[scope-conditions-and-custom-properties.css->theme.css]@1; contains[@layer base->validation/m14/fixtures/css/scope-conditions-and-custom-properties::.btn]; contains[@media print->validation/m14/fixtures/css/scope-conditions-and-custom-properties::.only-print]; contains[@container (min-width: 400px)->validation/m14/fixtures/css/scope-conditions-and-custom-properties::.wide]; contains[@supports (display: grid)->validation/m14/fixtures/css/scope-conditions-and-custom-properties::.grid-capable]; contains[:root->validation/m14/fixtures/css/scope-conditions-and-custom-properties::--brand]@1; contains[:root->validation/m14/fixtures/css/scope-conditions-and-custom-properties::--gap]@1; references[.btn->validation/m14/fixtures/css/scope-conditions-and-custom-properties::--brand]; references[.btn->validation/m14/fixtures/css/scope-conditions-and-custom-properties::--gap]",
+          "expected relationship not found: {\"type\":\"references\",\"target\":\"fixtures/css/scope-conditions-and-custom-properties::--gap\",\"meta.evidenceClass\":\"import_based\",\"meta.isVariableRef\":true}; got: imports[scope-conditions-and-custom-properties.css->base.css]@1; imports[scope-conditions-and-custom-properties.css->theme.css]@1; contains[@layer base->validation/m14/fixtures/css/scope-conditions-and-custom-properties::.btn]; contains[@media print->validation/m14/fixtures/css/scope-conditions-and-custom-properties::.only-print]; contains[@container (min-width: 400px)->validation/m14/fixtures/css/scope-conditions-and-custom-properties::.wide]; contains[@supports (display: grid)->validation/m14/fixtures/css/scope-conditions-and-custom-properties::.grid-capable]; contains[:root->validation/m14/fixtures/css/scope-conditions-and-custom-properties::--brand]@1; contains[:root->validation/m14/fixtures/css/scope-conditions-and-custom-properties::--gap]@1; references[.btn->validation/m14/fixtures/css/scope-conditions-and-custom-properties::--brand]; references[.btn->validation/m14/fixtures/css/scope-conditions-and-custom-properties::--gap]"
+        ]
       },
       {
         "fixture": "css/selector-chains-and-nesting",
-        "ok": true,
-        "problems": []
+        "ok": false,
+        "problems": [
+          "expected relationship not found: {\"type\":\"contains\",\"from\":\"nav\",\"target\":\"fixtures/css/selector-chains-and-nesting::a\",\"meta.evidenceClass\":\"structural\",\"meta.isSelectorChain\":true}; got: contains[.card->validation/m14/fixtures/css/selector-chains-and-nesting::.card .title]; contains[.card->validation/m14/fixtures/css/selector-chains-and-nesting::.card .body]; contains[nav->validation/m14/fixtures/css/selector-chains-and-nesting::a]",
+          "expected relationship not found: {\"type\":\"contains\",\"from\":\".card\",\"target\":\"fixtures/css/selector-chains-and-nesting::.card .title\",\"meta.evidenceClass\":\"structural\",\"meta.isNestedSelector\":true,\"meta.asWrittenSelector\":\"& .title\"}; got: contains[.card->validation/m14/fixtures/css/selector-chains-and-nesting::.card .title]; contains[.card->validation/m14/fixtures/css/selector-chains-and-nesting::.card .body]; contains[nav->validation/m14/fixtures/css/selector-chains-and-nesting::a]",
+          "expected relationship not found: {\"type\":\"contains\",\"from\":\".card\",\"target\":\"fixtures/css/selector-chains-and-nesting::.card .body\",\"meta.evidenceClass\":\"structural\",\"meta.isNestedSelector\":true}; got: contains[.card->validation/m14/fixtures/css/selector-chains-and-nesting::.card .title]; contains[.card->validation/m14/fixtures/css/selector-chains-and-nesting::.card .body]; contains[nav->validation/m14/fixtures/css/selector-chains-and-nesting::a]"
+        ]
       },
       {
         "fixture": "css/stylesheet-is-the-module-symbol",
@@ -8943,8 +9319,10 @@
       },
       {
         "fixture": "scss/functions-return-and-undeclared-uses",
-        "ok": true,
-        "problems": []
+        "ok": false,
+        "problems": [
+          "expected relationship not found: {\"type\":\"calls\",\"from\":\".a\",\"target\":\"fixtures/scss/functions-return-and-undeclared-uses::@function double\",\"meta.evidenceClass\":\"usage_contextual\",\"meta.isScssFunctionCall\":true,\"line_number\":11}; got: calls[@mixin outer->validation/m14/fixtures/scss/functions-return-and-undeclared-uses::@function double]; mixes_in[@mixin outer->@mixin not-declared-here]; calls[.a->validation/m14/fixtures/scss/functions-return-and-undeclared-uses::@function double]; exports[functions-return-and-undeclared-uses.scss->validation/m14/fixtures/scss/functions-return-and-undeclared-uses::@function double]@1; exports[functions-return-and-undeclared-uses.scss->validation/m14/fixtures/scss/functions-return-and-undeclared-uses::@mixin outer]@1"
+        ]
       },
       {
         "fixture": "scss/identically-named-scopes-are-distinct",
@@ -8958,23 +9336,39 @@
       },
       {
         "fixture": "scss/include-foreign-mixin-mixes-in",
-        "ok": true,
-        "problems": []
+        "ok": false,
+        "problems": [
+          "expected relationship not found: {\"type\":\"mixes_in\",\"from\":\".also-local\",\"target\":\"fixtures/scss/include-foreign-mixin-mixes-in::@mixin local-only\",\"line_number\":21,\"meta.evidenceClass\":\"structural\",\"meta.isScssInclude\":true,\"meta.mixinComposition\":true,\"note\":\"THE SAME-FILE CONTROL: the mixin IS declared here, so the target is respelled to the file-scoped identity.\"}; got: mixes_in[.from-elsewhere->@mixin imported-mixin]; mixes_in[.also-local->validation/m14/fixtures/scss/include-foreign-mixin-mixes-in::@mixin local-only]; mixes_in[.empty-args->@mixin imported-empty]; mixes_in[.with-content->@mixin imported-content]; exports[include-foreign-mixin-mixes-in.scss->validation/m14/fixtures/scss/include-foreign-mixin-mixes-in::@mixin local-only]@1"
+        ]
       },
       {
         "fixture": "scss/invocation-and-inheritance-labels",
-        "ok": true,
-        "problems": []
+        "ok": false,
+        "problems": [
+          "expected relationship not found: {\"type\":\"uses\",\"from\":\".fade\",\"target\":\"fixtures/scss/invocation-and-inheritance-labels::fade-in\",\"meta.evidenceClass\":\"usage_contextual\",\"meta.isAnimationRef\":true,\"line_number\":31}; got: uses[.fade->validation/m14/fixtures/scss/invocation-and-inheritance-labels::fade-in]; mixes_in[.call-included->validation/m14/fixtures/scss/invocation-and-inheritance-labels::@mixin button-size]; calls[.call-invoked->validation/m14/fixtures/scss/invocation-and-inheritance-labels::@function double]; extends[.inherits->%badge]; exports[invocation-and-inheritance-labels.scss->validation/m14/fixtures/scss/invocation-and-inheritance-labels::$radius]@1; exports[invocation-and-inheritance-labels.scss->validation/m14/fixtures/scss/invocation-and-inheritance-labels::@function double]@1; exports[invocation-and-inheritance-labels.scss->validation/m14/fixtures/scss/invocation-and-inheritance-labels::@mixin button-size]@1",
+          "expected relationship not found: {\"type\":\"mixes_in\",\"from\":\".call-included\",\"target\":\"fixtures/scss/invocation-and-inheritance-labels::@mixin button-size\",\"meta.evidenceClass\":\"structural\",\"meta.isScssInclude\":true,\"meta.mixinComposition\":true,\"line_number\":35}; got: uses[.fade->validation/m14/fixtures/scss/invocation-and-inheritance-labels::fade-in]; mixes_in[.call-included->validation/m14/fixtures/scss/invocation-and-inheritance-labels::@mixin button-size]; calls[.call-invoked->validation/m14/fixtures/scss/invocation-and-inheritance-labels::@function double]; extends[.inherits->%badge]; exports[invocation-and-inheritance-labels.scss->validation/m14/fixtures/scss/invocation-and-inheritance-labels::$radius]@1; exports[invocation-and-inheritance-labels.scss->validation/m14/fixtures/scss/invocation-and-inheritance-labels::@function double]@1; exports[invocation-and-inheritance-labels.scss->validation/m14/fixtures/scss/invocation-and-inheritance-labels::@mixin button-size]@1",
+          "expected relationship not found: {\"type\":\"calls\",\"from\":\".call-invoked\",\"target\":\"fixtures/scss/invocation-and-inheritance-labels::@function double\",\"meta.evidenceClass\":\"usage_contextual\",\"meta.isScssFunctionCall\":true,\"line_number\":39}; got: uses[.fade->validation/m14/fixtures/scss/invocation-and-inheritance-labels::fade-in]; mixes_in[.call-included->validation/m14/fixtures/scss/invocation-and-inheritance-labels::@mixin button-size]; calls[.call-invoked->validation/m14/fixtures/scss/invocation-and-inheritance-labels::@function double]; extends[.inherits->%badge]; exports[invocation-and-inheritance-labels.scss->validation/m14/fixtures/scss/invocation-and-inheritance-labels::$radius]@1; exports[invocation-and-inheritance-labels.scss->validation/m14/fixtures/scss/invocation-and-inheritance-labels::@function double]@1; exports[invocation-and-inheritance-labels.scss->validation/m14/fixtures/scss/invocation-and-inheritance-labels::@mixin button-size]@1"
+        ]
       },
       {
         "fixture": "scss/module-exports-and-global-overrides",
-        "ok": true,
-        "problems": []
+        "ok": false,
+        "problems": [
+          "expected relationship not found: {\"type\":\"exports\",\"from\":\"module-exports-and-global-overrides.scss\",\"target\":\"fixtures/scss/module-exports-and-global-overrides::$brand\",\"meta.isScssModuleMember\":true,\"line_number\":4}; got: mixes_in[.card->validation/m14/fixtures/scss/module-exports-and-global-overrides::@mixin button]; references[.card->validation/m14/fixtures/scss/module-exports-and-global-overrides::$brand]; calls[.card->validation/m14/fixtures/scss/module-exports-and-global-overrides::@function double]; references[.card->validation/m14/fixtures/scss/module-exports-and-global-overrides::$local]; overrides[@mixin probe->validation/m14/fixtures/scss/module-exports-and-global-overrides::$brand]@1; references[@mixin probe->validation/m14/fixtures/scss/module-exports-and-global-overrides::$brand]; references[@mixin create->validation/m14/fixtures/scss/module-exports-and-global-overrides::$invented]; exports[module-exports-and-global-overrides.scss->validation/m14/fixtures/scss/module-exports-and-global-overrides::$brand]@1; exports[module-exports-and-global-overrides.scss->validation/m14/fixtures/scss/module-exports-and-global-overrides::$computed]@1; exports[module-exports-and-global-overrides.scss->validation/m14/fixtures/scss/module-exports-and-global-overrides::@mixin button]@1; exports[module-exports-and-global-overrides.scss->validation/m14/fixtures/scss/module-exports-and-global-overrides::@function double]@1; exports[module-exports-and-global-overrides.scss->validation/m14/fixtures/scss/module-exports-and-global-overrides::@mixin probe]@1; exports[module-exports-and-global-overrides.scss->validation/m14/fixtures/scss/module-exports-and-global-overrides::@mixin create]@1",
+          "expected relationship not found: {\"type\":\"exports\",\"from\":\"module-exports-and-global-overrides.scss\",\"target\":\"fixtures/scss/module-exports-and-global-overrides::$computed\",\"meta.isScssModuleMember\":true,\"line_number\":14}; got: mixes_in[.card->validation/m14/fixtures/scss/module-exports-and-global-overrides::@mixin button]; references[.card->validation/m14/fixtures/scss/module-exports-and-global-overrides::$brand]; calls[.card->validation/m14/fixtures/scss/module-exports-and-global-overrides::@function double]; references[.card->validation/m14/fixtures/scss/module-exports-and-global-overrides::$local]; overrides[@mixin probe->validation/m14/fixtures/scss/module-exports-and-global-overrides::$brand]@1; references[@mixin probe->validation/m14/fixtures/scss/module-exports-and-global-overrides::$brand]; references[@mixin create->validation/m14/fixtures/scss/module-exports-and-global-overrides::$invented]; exports[module-exports-and-global-overrides.scss->validation/m14/fixtures/scss/module-exports-and-global-overrides::$brand]@1; exports[module-exports-and-global-overrides.scss->validation/m14/fixtures/scss/module-exports-and-global-overrides::$computed]@1; exports[module-exports-and-global-overrides.scss->validation/m14/fixtures/scss/module-exports-and-global-overrides::@mixin button]@1; exports[module-exports-and-global-overrides.scss->validation/m14/fixtures/scss/module-exports-and-global-overrides::@function double]@1; exports[module-exports-and-global-overrides.scss->validation/m14/fixtures/scss/module-exports-and-global-overrides::@mixin probe]@1; exports[module-exports-and-global-overrides.scss->validation/m14/fixtures/scss/module-exports-and-global-overrides::@mixin create]@1",
+          "expected relationship not found: {\"type\":\"exports\",\"from\":\"module-exports-and-global-overrides.scss\",\"target\":\"fixtures/scss/module-exports-and-global-overrides::@mixin button\",\"meta.isScssModuleMember\":true,\"line_number\":16}; got: mixes_in[.card->validation/m14/fixtures/scss/module-exports-and-global-overrides::@mixin button]; references[.card->validation/m14/fixtures/scss/module-exports-and-global-overrides::$brand]; calls[.card->validation/m14/fixtures/scss/module-exports-and-global-overrides::@function double]; references[.card->validation/m14/fixtures/scss/module-exports-and-global-overrides::$local]; overrides[@mixin probe->validation/m14/fixtures/scss/module-exports-and-global-overrides::$brand]@1; references[@mixin probe->validation/m14/fixtures/scss/module-exports-and-global-overrides::$brand]; references[@mixin create->validation/m14/fixtures/scss/module-exports-and-global-overrides::$invented]; exports[module-exports-and-global-overrides.scss->validation/m14/fixtures/scss/module-exports-and-global-overrides::$brand]@1; exports[module-exports-and-global-overrides.scss->validation/m14/fixtures/scss/module-exports-and-global-overrides::$computed]@1; exports[module-exports-and-global-overrides.scss->validation/m14/fixtures/scss/module-exports-and-global-overrides::@mixin button]@1; exports[module-exports-and-global-overrides.scss->validation/m14/fixtures/scss/module-exports-and-global-overrides::@function double]@1; exports[module-exports-and-global-overrides.scss->validation/m14/fixtures/scss/module-exports-and-global-overrides::@mixin probe]@1; exports[module-exports-and-global-overrides.scss->validation/m14/fixtures/scss/module-exports-and-global-overrides::@mixin create]@1",
+          "expected relationship not found: {\"type\":\"exports\",\"from\":\"module-exports-and-global-overrides.scss\",\"target\":\"fixtures/scss/module-exports-and-global-overrides::@function double\",\"meta.isScssModuleMember\":true,\"line_number\":20}; got: mixes_in[.card->validation/m14/fixtures/scss/module-exports-and-global-overrides::@mixin button]; references[.card->validation/m14/fixtures/scss/module-exports-and-global-overrides::$brand]; calls[.card->validation/m14/fixtures/scss/module-exports-and-global-overrides::@function double]; references[.card->validation/m14/fixtures/scss/module-exports-and-global-overrides::$local]; overrides[@mixin probe->validation/m14/fixtures/scss/module-exports-and-global-overrides::$brand]@1; references[@mixin probe->validation/m14/fixtures/scss/module-exports-and-global-overrides::$brand]; references[@mixin create->validation/m14/fixtures/scss/module-exports-and-global-overrides::$invented]; exports[module-exports-and-global-overrides.scss->validation/m14/fixtures/scss/module-exports-and-global-overrides::$brand]@1; exports[module-exports-and-global-overrides.scss->validation/m14/fixtures/scss/module-exports-and-global-overrides::$computed]@1; exports[module-exports-and-global-overrides.scss->validation/m14/fixtures/scss/module-exports-and-global-overrides::@mixin button]@1; exports[module-exports-and-global-overrides.scss->validation/m14/fixtures/scss/module-exports-and-global-overrides::@function double]@1; exports[module-exports-and-global-overrides.scss->validation/m14/fixtures/scss/module-exports-and-global-overrides::@mixin probe]@1; exports[module-exports-and-global-overrides.scss->validation/m14/fixtures/scss/module-exports-and-global-overrides::@mixin create]@1",
+          "expected relationship not found: {\"type\":\"exports\",\"from\":\"module-exports-and-global-overrides.scss\",\"target\":\"fixtures/scss/module-exports-and-global-overrides::@mixin probe\",\"meta.isScssModuleMember\":true,\"line_number\":33}; got: mixes_in[.card->validation/m14/fixtures/scss/module-exports-and-global-overrides::@mixin button]; references[.card->validation/m14/fixtures/scss/module-exports-and-global-overrides::$brand]; calls[.card->validation/m14/fixtures/scss/module-exports-and-global-overrides::@function double]; references[.card->validation/m14/fixtures/scss/module-exports-and-global-overrides::$local]; overrides[@mixin probe->validation/m14/fixtures/scss/module-exports-and-global-overrides::$brand]@1; references[@mixin probe->validation/m14/fixtures/scss/module-exports-and-global-overrides::$brand]; references[@mixin create->validation/m14/fixtures/scss/module-exports-and-global-overrides::$invented]; exports[module-exports-and-global-overrides.scss->validation/m14/fixtures/scss/module-exports-and-global-overrides::$brand]@1; exports[module-exports-and-global-overrides.scss->validation/m14/fixtures/scss/module-exports-and-global-overrides::$computed]@1; exports[module-exports-and-global-overrides.scss->validation/m14/fixtures/scss/module-exports-and-global-overrides::@mixin button]@1; exports[module-exports-and-global-overrides.scss->validation/m14/fixtures/scss/module-exports-and-global-overrides::@function double]@1; exports[module-exports-and-global-overrides.scss->validation/m14/fixtures/scss/module-exports-and-global-overrides::@mixin probe]@1; exports[module-exports-and-global-overrides.scss->validation/m14/fixtures/scss/module-exports-and-global-overrides::@mixin create]@1",
+          "expected relationship not found: {\"type\":\"exports\",\"from\":\"module-exports-and-global-overrides.scss\",\"target\":\"fixtures/scss/module-exports-and-global-overrides::@mixin create\",\"meta.isScssModuleMember\":true,\"line_number\":40}; got: mixes_in[.card->validation/m14/fixtures/scss/module-exports-and-global-overrides::@mixin button]; references[.card->validation/m14/fixtures/scss/module-exports-and-global-overrides::$brand]; calls[.card->validation/m14/fixtures/scss/module-exports-and-global-overrides::@function double]; references[.card->validation/m14/fixtures/scss/module-exports-and-global-overrides::$local]; overrides[@mixin probe->validation/m14/fixtures/scss/module-exports-and-global-overrides::$brand]@1; references[@mixin probe->validation/m14/fixtures/scss/module-exports-and-global-overrides::$brand]; references[@mixin create->validation/m14/fixtures/scss/module-exports-and-global-overrides::$invented]; exports[module-exports-and-global-overrides.scss->validation/m14/fixtures/scss/module-exports-and-global-overrides::$brand]@1; exports[module-exports-and-global-overrides.scss->validation/m14/fixtures/scss/module-exports-and-global-overrides::$computed]@1; exports[module-exports-and-global-overrides.scss->validation/m14/fixtures/scss/module-exports-and-global-overrides::@mixin button]@1; exports[module-exports-and-global-overrides.scss->validation/m14/fixtures/scss/module-exports-and-global-overrides::@function double]@1; exports[module-exports-and-global-overrides.scss->validation/m14/fixtures/scss/module-exports-and-global-overrides::@mixin probe]@1; exports[module-exports-and-global-overrides.scss->validation/m14/fixtures/scss/module-exports-and-global-overrides::@mixin create]@1",
+          "expected relationship not found: {\"type\":\"overrides\",\"from\":\"@mixin probe\",\"target\":\"fixtures/scss/module-exports-and-global-overrides::$brand\",\"meta.isScssGlobalOverride\":true,\"meta.overridesLine\":4,\"line_number\":34}; got: mixes_in[.card->validation/m14/fixtures/scss/module-exports-and-global-overrides::@mixin button]; references[.card->validation/m14/fixtures/scss/module-exports-and-global-overrides::$brand]; calls[.card->validation/m14/fixtures/scss/module-exports-and-global-overrides::@function double]; references[.card->validation/m14/fixtures/scss/module-exports-and-global-overrides::$local]; overrides[@mixin probe->validation/m14/fixtures/scss/module-exports-and-global-overrides::$brand]@1; references[@mixin probe->validation/m14/fixtures/scss/module-exports-and-global-overrides::$brand]; references[@mixin create->validation/m14/fixtures/scss/module-exports-and-global-overrides::$invented]; exports[module-exports-and-global-overrides.scss->validation/m14/fixtures/scss/module-exports-and-global-overrides::$brand]@1; exports[module-exports-and-global-overrides.scss->validation/m14/fixtures/scss/module-exports-and-global-overrides::$computed]@1; exports[module-exports-and-global-overrides.scss->validation/m14/fixtures/scss/module-exports-and-global-overrides::@mixin button]@1; exports[module-exports-and-global-overrides.scss->validation/m14/fixtures/scss/module-exports-and-global-overrides::@function double]@1; exports[module-exports-and-global-overrides.scss->validation/m14/fixtures/scss/module-exports-and-global-overrides::@mixin probe]@1; exports[module-exports-and-global-overrides.scss->validation/m14/fixtures/scss/module-exports-and-global-overrides::@mixin create]@1"
+        ]
       },
       {
         "fixture": "scss/module-system-and-mixins",
-        "ok": true,
-        "problems": []
+        "ok": false,
+        "problems": [
+          "expected relationship not found: {\"type\":\"mixes_in\",\"from\":\".card\",\"target\":\"fixtures/scss/module-system-and-mixins::@mixin button\",\"meta.evidenceClass\":\"structural\",\"meta.isScssInclude\":true,\"meta.mixinComposition\":true,\"line_number\":11}; got: mixes_in[.card->validation/m14/fixtures/scss/module-system-and-mixins::@mixin button]; exports[module-system-and-mixins.scss->validation/m14/fixtures/scss/module-system-and-mixins::@mixin button]@1"
+        ]
       },
       {
         "fixture": "scss/placeholder-selectors-and-extend",
@@ -8983,23 +9377,38 @@
       },
       {
         "fixture": "scss/reads-recovered-from-error-regions",
-        "ok": true,
-        "problems": []
+        "ok": false,
+        "problems": [
+          "expected relationship not found: {\"type\":\"references\",\"from\":\"$red\",\"target\":\"fixtures/scss/reads-recovered-from-error-regions::$opacity\",\"meta.isScssVarRef\":true,\"meta.scssRecoveredFromError\":true,\"line_number\":4}; got: references[$red->validation/m14/fixtures/scss/reads-recovered-from-error-regions::$opacity]; references[$red->validation/m14/fixtures/scss/reads-recovered-from-error-regions::$opacity]; references[@function mix->validation/m14/fixtures/scss/reads-recovered-from-error-regions::$red]; calls[.a->validation/m14/fixtures/scss/reads-recovered-from-error-regions::@function mix]; references[.a->validation/m14/fixtures/scss/reads-recovered-from-error-regions::$opacity]; exports[reads-recovered-from-error-regions.scss->validation/m14/fixtures/scss/reads-recovered-from-error-regions::$opacity]@1; exports[reads-recovered-from-error-regions.scss->validation/m14/fixtures/scss/reads-recovered-from-error-regions::@function mix]@1",
+          "expected relationship not found: {\"type\":\"references\",\"from\":\"$red\",\"target\":\"fixtures/scss/reads-recovered-from-error-regions::$opacity\",\"meta.isScssVarRef\":true,\"line_number\":5}; got: references[$red->validation/m14/fixtures/scss/reads-recovered-from-error-regions::$opacity]; references[$red->validation/m14/fixtures/scss/reads-recovered-from-error-regions::$opacity]; references[@function mix->validation/m14/fixtures/scss/reads-recovered-from-error-regions::$red]; calls[.a->validation/m14/fixtures/scss/reads-recovered-from-error-regions::@function mix]; references[.a->validation/m14/fixtures/scss/reads-recovered-from-error-regions::$opacity]; exports[reads-recovered-from-error-regions.scss->validation/m14/fixtures/scss/reads-recovered-from-error-regions::$opacity]@1; exports[reads-recovered-from-error-regions.scss->validation/m14/fixtures/scss/reads-recovered-from-error-regions::@function mix]@1",
+          "expected relationship not found: {\"type\":\"references\",\"from\":\"@function mix\",\"target\":\"fixtures/scss/reads-recovered-from-error-regions::$red\",\"meta.isScssVarRef\":true,\"line_number\":6}; got: references[$red->validation/m14/fixtures/scss/reads-recovered-from-error-regions::$opacity]; references[$red->validation/m14/fixtures/scss/reads-recovered-from-error-regions::$opacity]; references[@function mix->validation/m14/fixtures/scss/reads-recovered-from-error-regions::$red]; calls[.a->validation/m14/fixtures/scss/reads-recovered-from-error-regions::@function mix]; references[.a->validation/m14/fixtures/scss/reads-recovered-from-error-regions::$opacity]; exports[reads-recovered-from-error-regions.scss->validation/m14/fixtures/scss/reads-recovered-from-error-regions::$opacity]@1; exports[reads-recovered-from-error-regions.scss->validation/m14/fixtures/scss/reads-recovered-from-error-regions::@function mix]@1",
+          "expected relationship not found: {\"type\":\"calls\",\"from\":\".a\",\"target\":\"fixtures/scss/reads-recovered-from-error-regions::@function mix\",\"meta.isScssFunctionCall\":true,\"line_number\":10}; got: references[$red->validation/m14/fixtures/scss/reads-recovered-from-error-regions::$opacity]; references[$red->validation/m14/fixtures/scss/reads-recovered-from-error-regions::$opacity]; references[@function mix->validation/m14/fixtures/scss/reads-recovered-from-error-regions::$red]; calls[.a->validation/m14/fixtures/scss/reads-recovered-from-error-regions::@function mix]; references[.a->validation/m14/fixtures/scss/reads-recovered-from-error-regions::$opacity]; exports[reads-recovered-from-error-regions.scss->validation/m14/fixtures/scss/reads-recovered-from-error-regions::$opacity]@1; exports[reads-recovered-from-error-regions.scss->validation/m14/fixtures/scss/reads-recovered-from-error-regions::@function mix]@1",
+          "expected relationship not found: {\"type\":\"references\",\"from\":\".a\",\"target\":\"fixtures/scss/reads-recovered-from-error-regions::$opacity\",\"meta.isScssVarRef\":true,\"line_number\":11}; got: references[$red->validation/m14/fixtures/scss/reads-recovered-from-error-regions::$opacity]; references[$red->validation/m14/fixtures/scss/reads-recovered-from-error-regions::$opacity]; references[@function mix->validation/m14/fixtures/scss/reads-recovered-from-error-regions::$red]; calls[.a->validation/m14/fixtures/scss/reads-recovered-from-error-regions::@function mix]; references[.a->validation/m14/fixtures/scss/reads-recovered-from-error-regions::$opacity]; exports[reads-recovered-from-error-regions.scss->validation/m14/fixtures/scss/reads-recovered-from-error-regions::$opacity]@1; exports[reads-recovered-from-error-regions.scss->validation/m14/fixtures/scss/reads-recovered-from-error-regions::@function mix]@1"
+        ]
       },
       {
         "fixture": "scss/scope-containment-and-complexity",
-        "ok": true,
-        "problems": []
+        "ok": false,
+        "problems": [
+          "expected relationship not found: {\"type\":\"contains\",\"from\":\"@media (min-width: 768px)\",\"target\":\"fixtures/scss/scope-containment-and-complexity::.grid\",\"meta.isMediaScope\":true}; got: contains[@media (min-width: 768px)->validation/m14/fixtures/scss/scope-containment-and-complexity::.grid]; contains[@media (min-width: 768px)->validation/m14/fixtures/scss/scope-containment-and-complexity::.grid > .span-6:nth-child(2n)]; mixes_in[.panel->validation/m14/fixtures/scss/scope-containment-and-complexity::@mixin ladder]; exports[scope-containment-and-complexity.scss->validation/m14/fixtures/scss/scope-containment-and-complexity::@mixin ladder]@1",
+          "expected relationship not found: {\"type\":\"mixes_in\",\"from\":\".panel\",\"target\":\"fixtures/scss/scope-containment-and-complexity::@mixin ladder\",\"meta.evidenceClass\":\"structural\",\"meta.isScssInclude\":true,\"meta.mixinComposition\":true}; got: contains[@media (min-width: 768px)->validation/m14/fixtures/scss/scope-containment-and-complexity::.grid]; contains[@media (min-width: 768px)->validation/m14/fixtures/scss/scope-containment-and-complexity::.grid > .span-6:nth-child(2n)]; mixes_in[.panel->validation/m14/fixtures/scss/scope-containment-and-complexity::@mixin ladder]; exports[scope-containment-and-complexity.scss->validation/m14/fixtures/scss/scope-containment-and-complexity::@mixin ladder]@1"
+        ]
       },
       {
         "fixture": "scss/self-referential-assignment-reads-itself",
-        "ok": true,
-        "problems": []
+        "ok": false,
+        "problems": [
+          "expected relationship not found: {\"type\":\"references\",\"from\":\".a\",\"target\":\"fixtures/scss/self-referential-assignment-reads-itself::$x\",\"meta.isScssVarRef\":true,\"line_number\":4}; got: references[.a->validation/m14/fixtures/scss/self-referential-assignment-reads-itself::$x]; references[.a->validation/m14/fixtures/scss/self-referential-assignment-reads-itself::$x]; exports[self-referential-assignment-reads-itself.scss->validation/m14/fixtures/scss/self-referential-assignment-reads-itself::$x]@1",
+          "expected relationship not found: {\"type\":\"references\",\"from\":\".a\",\"target\":\"fixtures/scss/self-referential-assignment-reads-itself::$x\",\"meta.isScssVarRef\":true,\"line_number\":5}; got: references[.a->validation/m14/fixtures/scss/self-referential-assignment-reads-itself::$x]; references[.a->validation/m14/fixtures/scss/self-referential-assignment-reads-itself::$x]; exports[self-referential-assignment-reads-itself.scss->validation/m14/fixtures/scss/self-referential-assignment-reads-itself::$x]@1"
+        ]
       },
       {
         "fixture": "scss/variables-flags-and-identity",
-        "ok": true,
-        "problems": []
+        "ok": false,
+        "problems": [
+          "expected relationship not found: {\"type\":\"references\",\"from\":\".a\",\"target\":\"fixtures/scss/variables-flags-and-identity::$brand\",\"meta.evidenceClass\":\"usage_contextual\",\"meta.isScssVarRef\":true,\"line_number\":7}; got: references[.a->validation/m14/fixtures/scss/variables-flags-and-identity::$brand]; references[.a->validation/m14/fixtures/scss/variables-flags-and-identity::$pad]; exports[variables-flags-and-identity.scss->validation/m14/fixtures/scss/variables-flags-and-identity::$brand]@1; exports[variables-flags-and-identity.scss->validation/m14/fixtures/scss/variables-flags-and-identity::$pad]@1; exports[variables-flags-and-identity.scss->validation/m14/fixtures/scss/variables-flags-and-identity::$scope]@1",
+          "expected relationship not found: {\"type\":\"references\",\"from\":\".a\",\"target\":\"fixtures/scss/variables-flags-and-identity::$pad\",\"meta.isScssVarRef\":true,\"line_number\":8}; got: references[.a->validation/m14/fixtures/scss/variables-flags-and-identity::$brand]; references[.a->validation/m14/fixtures/scss/variables-flags-and-identity::$pad]; exports[variables-flags-and-identity.scss->validation/m14/fixtures/scss/variables-flags-and-identity::$brand]@1; exports[variables-flags-and-identity.scss->validation/m14/fixtures/scss/variables-flags-and-identity::$pad]@1; exports[variables-flags-and-identity.scss->validation/m14/fixtures/scss/variables-flags-and-identity::$scope]@1"
+        ]
       },
       {
         "fixture": "bash/ambiguous-target-resolution",
@@ -9619,11 +10028,11 @@
       },
       "c": {
         "fail": 0,
-        "pass": 53
+        "pass": 63
       },
       "clean": {
-        "fail": 0,
-        "pass": 14
+        "fail": 1,
+        "pass": 13
       },
       "clojure": {
         "fail": 0,
@@ -9631,31 +10040,31 @@
       },
       "cpp": {
         "fail": 0,
-        "pass": 64
+        "pass": 65
       },
       "csharp": {
         "fail": 0,
         "pass": 27
       },
       "css": {
-        "fail": 0,
-        "pass": 25
+        "fail": 16,
+        "pass": 9
       },
       "dart": {
-        "fail": 0,
-        "pass": 53
+        "fail": 5,
+        "pass": 64
       },
       "elixir": {
         "fail": 0,
-        "pass": 83
+        "pass": 86
       },
       "erlang": {
         "fail": 0,
         "pass": 30
       },
       "fsharp": {
-        "fail": 0,
-        "pass": 16
+        "fail": 2,
+        "pass": 14
       },
       "go": {
         "fail": 0,
@@ -9671,7 +10080,7 @@
       },
       "haskell": {
         "fail": 0,
-        "pass": 11
+        "pass": 15
       },
       "hcl": {
         "fail": 0,
@@ -9731,7 +10140,7 @@
       },
       "php": {
         "fail": 0,
-        "pass": 36
+        "pass": 37
       },
       "powershell": {
         "fail": 0,
@@ -9743,7 +10152,7 @@
       },
       "python": {
         "fail": 0,
-        "pass": 76
+        "pass": 78
       },
       "r": {
         "fail": 0,
@@ -9751,19 +10160,19 @@
       },
       "ruby": {
         "fail": 0,
-        "pass": 14
+        "pass": 26
       },
       "rust": {
         "fail": 0,
-        "pass": 35
+        "pass": 43
       },
       "scala": {
         "fail": 0,
         "pass": 84
       },
       "scss": {
-        "fail": 0,
-        "pass": 15
+        "fail": 9,
+        "pass": 6
       },
       "solidity": {
         "fail": 0,
@@ -9787,7 +10196,7 @@
       },
       "typescript": {
         "fail": 0,
-        "pass": 127
+        "pass": 128
       },
       "vb": {
         "fail": 0,
@@ -9828,9 +10237,9 @@
       "description": "fixture failures document CURRENT analyzer defects honestly; they convert to passes during wave fixes, never by editing expectations to match buggy output"
     }
   ],
-  "regeneratedAt": "2026-11-25T22:50:58-05:00",
-  "regeneratedAtCommit": "6cfb5350e8b24cb4da40ab506457021813f31628",
-  "runtime": "node v24.3.0",
+  "regeneratedAt": "2026-11-29T02:52:06-05:00",
+  "regeneratedAtCommit": "aa945032d96293fafb64fbbbbb159aefaec8f31e",
+  "runtime": "node v22.22.1",
   "schemaVersion": 2,
   "title": "Adversarial fixture corpus"
 }

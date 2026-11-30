@@ -1,4 +1,5 @@
 {
+ "realPath": true,
  "schemaVersion": 1,
  "fixture": "bash/unbound-read-published.sh",
  "authoredFrom": "Round-21 measurement, 2026-10-05. Asserts `meta.variableDeclaredInFile` on `uses` edges. 602 of this lane's unresolved edges are `uses` edges whose name no file in a 600-file window declares, and the row said nothing about why. The field is named for the index it derives from — `declSites` holds variables, aliases and locals and NEVER functions — which is why case 4 below is the reason it is not called `declaredInFile`. SCOPE: a read inside a function is attributed to the FUNCTION, not the file (case 3's `from` is `boundary_fixture_reader`), and the post-walk `targetResolution` IS reachable here, so case 3 pins the new field alongside the walk it must not contradict.",

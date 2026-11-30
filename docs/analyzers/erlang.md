@@ -19,8 +19,8 @@
 > **ER3 (2026-09-28).** This document was rewritten against the current tree
 > after the wave found that the previous version described code that was never
 > committed. Every number here is re-measured; the witness is named beside it.
-> The full review is `reviews/erlang/m49-er3-grammar-truth.md`, the rulings are
-> `script/m14/spec/erlang-completeness.json` (31 decisions, ER-D1..ER-D31).
+> The full review is `script/m14/spec/erlang-completeness.json` (ER-D7..ER-D38) and `validation/m14/verification/ERLANG-STATE.md`, the rulings are
+> `script/m14/spec/erlang-completeness.json` (50 decisions, ER-D1..ER-D50, contiguous).
 
 ## Language
 
@@ -32,8 +32,9 @@
   grammar-error files, 0 fixed, 0 regressed — no swap; upstream has moved past
   v0.15.0, but no newer source or build is obtainable offline, so that upgrade is
   not claimed, and npm's tree-sitter-erlang is a `0.0.1-security` placeholder with
-  no build. Registry: `validation/m14/grammar-pins.json`; round:
-  `reviews/functional-family/m60-grammar-pins.md`. Tree:
+  no build. Registry: `validation/m14/grammar-pins.json`; verifier:
+  `script/m14/verify-grammar-pins.ts`. (The round record `reviews/functional-family/m60-grammar-pins.md`
+  is cited by several lanes and is NOT in this tree — reported to the lead rather than invented here.) Tree:
   `-module`/`-export`/`-import`/`-include`/`-include_lib`/`-behaviour`/
   `-define`/`-record`/`-type` are `attribute` nodes; functions are
   `fun_decl` → `function_clause` → `expr_args` + `clause_body`
@@ -70,14 +71,14 @@
 
 | Relationship type | Emitted? | How resolved | Confidence model |
 | --- | --- | --- | --- |
-| calls | ✅ yes | `call` nodes in EVALUATION context (a clause head is a pattern; type syntax is DECL-ONLY, ER-D3). Local `f(...)` resolves only against the file's declared `(name, arity)` set — the forward-reference prepass (`ctx.declaredFnKeys`), BIFs excluded exactly by arity (ER-D45); remote `m:f(...)` keeps the module qualifier (`module:function`, ER-D1), extracted structurally from `remote_module` + the function atom, and `?MODULE:f(...)` expands to the current module (ER-D14). `metadata.callArity` is part of the edge identity (ER-D2). Per-site line is the callee's name node (src/ast/real-erlang-analyzer.ts:1605, 1632, 1674) | 0.9 — name-resolved: `usage_contextual` for a local target, `reference_qualified` for a qualified remote one. No heuristic tier: every target is read from a node |
+| calls | ✅ yes | `call` nodes in EVALUATION context (a clause head is a pattern; type syntax is DECL-ONLY, ER-D3). Local `f(...)` resolves only against the file's declared `(name, arity)` set — the forward-reference prepass (`ctx.declaredFnKeys`), BIFs excluded exactly by arity (ER-D45); remote `m:f(...)` keeps the module qualifier AND spells its arity (`module:function/arity`, ER-D1 re-decided 2026-11-29), extracted structurally from `remote_module` + the function atom, and `?MODULE:f(...)` expands to the current module (ER-D14). `metadata.callArity` is part of the edge identity (ER-D2). Per-site line is the callee's name node (src/ast/real-erlang-analyzer.ts:1801, 1828, 1873, 2084 — remote bare-atom module, `?MODULE` self-dispatch, local call, qualified fun value; verified at HEAD 2026-11-29) | 0.9 — name-resolved: `usage_contextual` for a local target, `reference_qualified` for a qualified remote one. No heuristic tier: every target is read from a node |
 | extends | ❌ no | No inheritance construct exists. The analyzer has **0** `RelationshipType.Extends` sites; the pinned grammar declares **0** inheritance productions (0 of 137 named node types and 0 of the 173 anonymous tokens; of 23 inheritance-shaped probes — `class_declaration`, `extends_clause`, `superclass`, `subclass`, … — 0 are in the grammar's table and 0 are produced by 3,939 corpus files, `script/m60/erlang-construct-probe.ts`), and **0** of the `-extends`/`-inherits`/`-subclass`/… attribute spellings occur. RULED grammar-absence (ER-D34; the ruling carries the corpus instrument) — Erlang's module composition is `-behaviour` → `implements` and `-include` → `part_of` | n/a — no edge to resolve |
 | implements | ✅ yes | `-behaviour(B)` → the behaviour ATOM, one edge per directive, never a standalone symbol (ER-D6): a behaviour is a cross-module contract, so the edge is the whole claim. Line = the behaviour atom (src/ast/real-erlang-analyzer.ts:951) | 1.0 — `structural`: the claim IS the syntax |
 | uses | ✅ yes | record member READ (`S#r.f`, `#r.f`) emits `uses` to the RECORD and to the FIELD; record UPDATE (`S#r{f = …}`) emits to the record and to each assigned field. EVALUATION contexts only — a head pattern emits nothing (ER-D7); `metadata.context` names `record member read` / `record field update` (sites: src/ast/real-erlang-analyzer.ts:1740, 1752, 1775, 1790) | 1.0 — `usage_contextual`: resolved against this module's declared record/field set |
 | imports | ✅ yes — relationship edge **and** `import-site: ImportInfo[]` payload | `-import(Module, [f/a, …])` → the MODULE name, one edge per directive (ER-D41); `metadata.importedFunctions` carries the names and `metadata.isExternal:true` is ER-D20's classification (an OTP module cannot be declared in this file). The same fact is published through the **`import-site: ImportInfo[]` channel** (`ctx.imports.push`, `importType:"named"`, `isExternal:true`, `importedNames`/`items`) — and that payload channel ALSO carries `-include`/`-include_lib` paths with `importType:"include"`/`"include_lib"` and their own `isExternal`, while the include RELATION is `part_of` (ER-D46). Edge site src/ast/real-erlang-analyzer.ts:1052, payload :1024, include-payload :1123 | 1.0 — `import_based`: the directive is the syntax |
 | exports | ✅ yes — relationship edge **and** `export-site: ExportInfo[]` payload | `-export([f/a])` and `-export_type([t/0])` → ONE `exports` edge per `fa` in the attribute (ER-D40): source = the module (else the file path, ER-D32), target = the bare name with the arity in `metadata.arity`, `metadata.exportForm` = `export`/`export_type`, line = the `fa`'s own name line (M59 #825). `-export([?MODULE/0])` resolves `?MODULE` to the module (ER-D28) and an UPPERCASE name is read as the grammar's `var` (ER-D42). ALSO published through the **`export-site: ExportInfo[]` channel** (`ctx.exports.push`, name + arity + kind, `metadata.isTypeExport` for `-export_type`; src/ast/real-erlang-analyzer.ts:975 payload, :1001 edge) | 1.0 — `structural`: an `-export` list is a public-surface declaration |
 | contains | ✅ yes | declaration OWNERSHIP only: module → its records/macros/types/functions/callbacks, record → its fields (ER-D6, ER-D33). Source = the owning container (module symbol, else the file path for a module-less header, ER-D32); target = the member identity as the member's declaration publishes it; line = the member's NAME line, never the construct's (ER-D33; site src/ast/real-erlang-analyzer.ts:2066) | 1.0 — `structural`: a member's declaration list is the syntax |
-| references | ✅ yes | four mention classes: the `-import` MODULE mention (ER-D41); macro USES (`?MACRO`, emitted whether or not defined here, ER-D8); fun VALUES (`fun f/1`, `fun m:f/2` — a value is not an invocation, ER-D9); type dependencies from `-type`/`-opaque`/`-nominal`/`-spec`/`-callback` bodies and record field types, APPLIED names only (ER-D10/ER-D31; the leaf-qualifier of a remote type is kept, ER-D1). `-include`/`-include_lib` are `part_of` since ER-D46 — a mention cannot say the file became part of this unit. Sites: src/ast/real-erlang-analyzer.ts:899, 1061, 1699, 1828, 1855, 1872, 1886, 2002 | 1.0 for the `-import` mention and record-type references; 0.9 for the module-name macro use, fun values, and applied type references inside a declaration (name-resolved across the file). `evidenceClass: reference_qualified` on every `references` row |
+| references | ✅ yes | four mention classes: the `-import` MODULE mention (ER-D41); macro USES (`?MACRO`, emitted whether or not defined here, ER-D8); fun VALUES (`fun f/1`, `fun m:f/2` — a value is not an invocation, ER-D9; a QUALIFIED one spells its arity like a call, D-3); type dependencies from `-type`/`-opaque`/`-nominal`/`-spec`/`-callback` bodies and record field types, APPLIED names only (ER-D10/ER-D31; the qualifier of a remote type is kept AND its arity is spelled, `<module>:<name>/<arity>`, ER-D1/ER-D31). `-include`/`-include_lib` are `part_of` since ER-D46 — a mention cannot say the file became part of this unit. Sites: src/ast/real-erlang-analyzer.ts:1175, 1184, 1024, 2036, 2063, 2087, 2101, 2231 — the module-name macro mention, the `-import` mention, macro uses, the three fun-value branches, applied type references (verified at HEAD 2026-11-29) | 1.0 for the `-import` mention and record-type references; 0.9 for the module-name macro use, fun values, and applied type references inside a declaration (name-resolved across the file). `evidenceClass: reference_qualified` on every `references` row |
 | overrides | ❌ no | No member can redefine a member it INHERITS: Erlang has no inheritance, nothing is inherited, and `-behaviour` is CONFORMANCE (`implements`, above). **0** `RelationshipType.Overrides` sites; the pinned grammar declares no override production; the 33 in-file `-callback`+definition pairs collapse to ONE symbol (ER-D30), so the edge would be a self-loop; the 2,548 callback-supply identities are the OPPOSITE direction from overriding and are already published as `implements`; the preprocessor's own `'redefine'` marker is declared 88 times and exercised 0 times in one file. RULED grammar-absence, reconciled against the contract's DIRECTION (ER-D50) | n/a — no edge to resolve |
 | instantiates | ✅ yes | `record_expr` (`#state{…}`) in BODY/guard position only → the record name (ER-D4); a record literal in PATTERN position (clause head, `expr_args` before the guard/body) emits nothing; `record_update_expr` (`State#state{…}`) is a member WRITE (`uses`) and never a construction (site src/ast/real-erlang-analyzer.ts:1716) | 1.0 — `structural`: `#r{}` in evaluation position is the construction syntax |
 | decorates | ❌ no | An Erlang attribute is COMPILE-TIME ANNOTATION or a compiler directive, and the vocabulary's contract requires an APPLIED CALLABLE the runtime applies to a declaration (src/ast/types.ts). Measured whole population: 36,352 annotation-attribute sites (`doc` 34,423 · `moduledoc` 1,381 · `dialyzer` 329 · `vsn` 87 · `author` 80 · `nifs` 27 · `on_load` 20 · `copyright` 5) plus 16,686 `-spec` and 429 `-callback` — passive metadata or contracts, never an applied callable; 0 decorator productions in the served grammar. RULED ontological (ER-D47; the proposal deliberately left annotations on existing values) | n/a — no edge to resolve |
@@ -130,7 +131,7 @@ attributes its edges to the FILE PATH — which is what `ownerNameOf`
 **This section previously claimed the fallback is `Global`, and that is false.**
 `Global` is the string the shared oracle uses
 (`script/m14/oracles/erlang-contains.ts`, `NO_MODULE`); the analyzer never emits
-it. Measured over the 3,939-file census (`validation/m14/tmp/erlang-ontology-census.json`):
+it. Measured over the 3,939-file census (`script/m60/erlang-ontology-census.ts` (regenerates `erlang-ontology-census.json`)):
 **21,223 `contains` edges, 103 `references`, 13 `exports` and 1 `imports` edge
 carry an absolute checkout path as their SOURCE, and 21,221 symbols carry one as
 their `ownerName`.** That is 21,340 relationship endpoints and 21,221 symbols
@@ -276,13 +277,13 @@ Everything in this section is measured through the production entry
 otp `36e371a4ef0f` (3,891) + elixir `73b33255188c` (48) — sorted, one parse per
 file, no sampling, no RNG, no clock inside any count
 (`script/m60/erlang-ontology-census.ts`,
-`validation/m14/tmp/erlang-ontology-census.json`). Corpus totals for that run:
+`script/m60/erlang-ontology-census.ts` (regenerates `erlang-ontology-census.json`)). Corpus totals for that run:
 **185,818 symbols, 929,359 relationships, 110 grammar-error files (2.79%), 0
 crashes, 0 unknown symbol kinds, 0 empty names, 0 ownerless members.**
 
 **Re-measured a second time in this wave and every count reproduced to the digit**,
 at a different worker width and after this wave's source edit
-(`validation/m14/tmp/erlang-ontology-census.json`): 185,818 symbols,
+(`script/m60/erlang-ontology-census.ts` (regenerates `erlang-ontology-census.json`)): 185,818 symbols,
 929,359 relationships, 110 grammar-error files, 0 crashes, and all ten per-type
 counts and file counts identical. The determinism claim is therefore measured over
 two runs rather than asserted.
@@ -340,7 +341,7 @@ this population carried as `references` fell by exactly that. The campaign also 
 every emitted type on that population through the production entry
 (`pool-worker.ts:parseFile`), and the closure arm over the same 4,465 files closed at
 **1,023,190 edges = resolved 667,137 + amb(decl) 90,324 + unresolved 265,727 + extOK 2 + 0**
-(`validation/m14/measurements/erlang-gate-whole-2026-10-23.log`); see
+(`validation/m14/measurements/erlang-final-gate-2026-11-29-q2.txt`); see
 `validation/m14/verification/ERLANG-STATE.md` for the supersession table.
 
 ### `overrides` — RULED GRAMMAR-ABSENCE, reconciled against the contract's DIRECTION
@@ -404,7 +405,7 @@ walkers inherit is invisible to this comparison by construction, so these number
 bound *implementation disagreement* and nothing more; a shared-grammar defect would
 agree with itself here and disagree with the language. The oracle set is the union of
 the shared `differential.deriveErlangEdges` and the lane's own
-`oracles/erlang-contains.ts` + `oracles/erlang-exports-imports.ts`, so three
+`script/m14/oracles/erlang-contains.ts` + `script/m14/oracles/erlang-exports-imports.ts`, so three
 walkers' worth of independence, still one grammar. Both comparison rules are reported:
 the harness rule (`label + normTarget(target)`, which `differential.ts` grades on)
 and the exact-target rule (what a consumer reading the raw target sees). In this run
@@ -582,7 +583,7 @@ Erlang-aware for quoted atoms**: an Erlang quoted atom is a real function name a
 may contain anything the language allows. `script/m60/erlang-parsefile-drop.ts` runs
 both paths per file over the whole corpus and keys both sides by `pushRel`'s own
 identity, so a same-line multi-arity pair is two rows on each side and the comparison
-is fair. See `validation/m14/tmp/erlang-parsefile-drop.json` for the per-rule
+is fair. See `script/m60/erlang-parsefile-drop.ts` for the per-rule
 attribution; the short form is in the wave report.
 
 The second place is the STORE. ER-D43 widened the analyzer's edge key so that
@@ -602,7 +603,7 @@ than the rows they replaced, and every consumer that reads `parseFile` sees them
 ### The two ruled types, and what rules them
 
 `script/m60/erlang-construct-probe.ts`, over the same 3,939 files, one parse each
-(`validation/m14/tmp/erlang-construct-probe.json`). It applies the two instruments
+(`script/m60/erlang-construct-probe.ts`). It applies the two instruments
 the shared gate's header names, and the choice of instrument is decided by the
 question, not by convenience. Every number in this subsection was re-measured at this
 commit and each reproduced the recorded value.
@@ -659,7 +660,7 @@ replaceability marker, which is the same role Elixir's `defoverridable` plays. I
 marker is exercised in the corpus, the in-file tier is not 33 self-loops and the ruling
 above is wrong. It is not exercised, and the measurement is a new instrument:
 `script/m60/erlang-override-construct-probe.ts`
-(`validation/m14/tmp/erlang-override-construct-probe.json`), same 3,939 files, one parse
+(`script/m60/erlang-override-construct-probe.ts`), same 3,939 files, one parse
 each, tree-level, no code shared with the analyzer.
 
 **The marker's authority is OTP's own preprocessor, which is in the corpus.**
@@ -1251,7 +1252,7 @@ There is a super-linear term, and six feature ablations (type-reference walks,
 the pattern ancestor climb, the parameter payload, the `contains` pass, edge
 emission, the per-node `isMissing` read, the scope `Set` lookups, the exit
 markers) each moved the total by less than the run-to-run noise — so the cause is
-**unattributed**, and named as such in `reviews/erlang/m49-er3-grammar-truth.md`
+**unattributed**, and named as such in `script/m14/spec/erlang-completeness.json` (ER-D7..ER-D38) and `validation/m14/verification/ERLANG-STATE.md`
 §9 rather than guessed at. The pre-ER3 flatness is the clue: it walked the same
 trees with the same loop and cost 0.8 us/node on a 49,028-node file, so the term
 is in the per-node work this rewrite added, not in the walk.
@@ -1379,7 +1380,7 @@ production entry over the whole admitted set (2026-10-23):
 The population rule is the gate's own (per-repository `git ls-files`, 1 MiB cap, 0 absent, 6
 over cap over 4,471 tracked paths; 199 symlinked directories followed) and the artifact is
 `validation/m14/measurements/erlang-extended-census.json`; the closure arm over the same set is
-`validation/m14/measurements/erlang-gate-whole-2026-10-23.log`. The current lane fixture suite
+`validation/m14/measurements/erlang-final-gate-2026-11-29-q2.txt`. The current lane fixture suite
 is **30/30** (`bun script/m14/run-fixtures.ts --lang erlang`).
 
 - Fixtures: `Service.erl` (positive) + `Negative.erl` (negative)
@@ -1474,8 +1475,8 @@ limitations), pattern-position record literals and member reads.
 ## Restoration record (ER1 + ER2, 2026-09-25)
 
 The ER1/ER2 waves landed this contract on the working tree on 2026-09-18
-(`reviews/erlang/m49-er1-arity-lines-dual-lens.md`,
-`reviews/erlang/m49-er2-done-bar.md`), and their pins survived — the nine
+(`validation/m14/verification/ERLANG-STATE.md` §2 (supersession table),
+`validation/m14/verification/ERLANG-STATE.md` §3 (the two rulings that changed)), and their pins survived — the nine
 fixtures, the identity verifier, `script/m14/spec/erlang-completeness.json`,
 the review records and (part of) the mutant registry — while the analyzer
 SOURCE did not: `git log --all -S record_field_expr --
@@ -1491,7 +1492,7 @@ The contract above was therefore re-implemented against its own surviving spec
 | Witness | Result |
 | --- | --- |
 | `bun script/m14/run-fixtures.ts --lang erlang` | **9/9 PASS** at this wave (was 0/9) — **30/30 today**: the campaign wave added `extended-part-of` and relabelled the three include rows |
-| `bun script/m14/verify-erlang-identity.ts` | **FAILING AT HEAD, and it was already failing before this wave** — `checkIdentity` asserts `source.slice(startIndex, endIndex) === "pick(0) -> zero;\npick(X) -> X."`, but `endIndex` is tree-sitter's EXCLUSIVE end and every analyzer's `nodeToRange` publishes it that way (`real-erlang-analyzer.ts:2254`, and identically in `real-elixir-analyzer.ts:1881`), so the correct expectation excludes the final `.`. Re-measured with only that one assertion corrected: PASS, **19/19 output mutations CAUGHT** (this table said 13). The script is master-owned and is reported, not fixed |
+| `npx tsx script/m14/verify-erlang-identity.ts` | **PASS, exit 0, nineteen output mutations CAUGHT — and this row used to say the opposite.** The old row claimed the script FAILS at HEAD because `checkIdentity` compares `source.slice(startIndex, endIndex)` against a string ending in `.` while `endIndex` is EXCLUSIVE, and that the correct expectation therefore drops the final character. **BOTH HALVES ARE FALSE, and the correction it prescribed would break a passing gate.** Measured 2026-11-29: (1) the assertion at `:58` already reads `"pick(0) -> zero;\npick(X) -> X."` — the exclusive-end expectation, not the inclusive one the row describes — and the script prints `PASS ... nineteen output mutations`, exit 0; (2) applying the row's own prescription (dropping the final `.`) produces `actual: 'pick(0) -> zero;\npick(X) -> X.' expected: 'pick(0) -> zero;\npick(X) -> X'` and the check FAILS. The reason is that the exclusive end applies to the LAST CLAUSE's own extent: `fun_decl` for `pick(X) -> X.` runs `[85,98)` and `source.slice(85,98)` is `pick(X) -> X.` — the final `.` is INSIDE it, and only the trailing newline at 98 is excluded. The old row reasoned about exclusivity correctly and about WHICH character exclusivity excludes incorrectly. No edit was needed, and none was made: the script is unchanged and green |
 | `BB_MUTANT_ONLY="erlang/" bun script/m14/mutate-analyzer.ts` | **54/54 CAUGHT** at this wave (this table said 20/20 — the registry has grown since), each by its intended fixture. A further **11/11** ontology mutants live lane-side in `script/m14/erlang-ontology-mutants.ts` (10 at this wave; the `ontology/extends-from-include` mutant was moved to the `part_of` label after it survived as a stale filter), with a `--self-test` that inverts one expectation and requires the runner to report it as a SURVIVOR |
 | `bun script/m60/lane-surface-audit.ts --lang erlang --limit 60` | **0 unlined of 8,645 edges** (was 5,951/5,951 unlined); labels calls/contains/references/uses/instantiates/implements; 0 ghosts |
 | `bun script/m14/differential.ts --lang erlang` | **rebar3 3,328/3,328 covered, MISSING 0, unexplained 0** · **otp 4,585/4,585, MISSING 0, unexplained 0** — with `uses` and `references` now COMPARED kinds |

@@ -1,0 +1,43 @@
+{
+  "language": "erlang",
+  "source": "remote-record-d2.erl",
+  "expectRelationships": [
+    {
+      "type": "instantiates",
+      "from": "local",
+      "target": "item",
+      "line_number": 18,
+      "note": "CONTROL: a LOCAL record construction still names the record, unchanged by the D-2 fix"
+    },
+    {
+      "type": "instantiates",
+      "from": "remote",
+      "target": "other:item",
+      "line_number": 20,
+      "meta.isRemoteRecord": true,
+      "note": "D-2: a remote record names the RECORD, qualified \u2014 never the bare module. Before the fix this read 'instantiates -> other', naming the module as the instantiated type."
+    },
+    {
+      "type": "uses",
+      "from": "remote_read",
+      "target": "other:item",
+      "line_number": 22,
+      "meta.isRemoteRecord": true,
+      "note": "D-2, read path: `R#other:item.id` read the module atom the same way and published 'uses -> other'"
+    }
+  ],
+  "forbidRelationships": [
+    {
+      "type": "instantiates",
+      "from": "remote",
+      "target": "other",
+      "note": "THE DEFECT: the module must never be named as the instantiated type"
+    },
+    {
+      "type": "uses",
+      "from": "remote_read",
+      "target": "other",
+      "note": "THE DEFECT on the read path: the module must never be named as the record read"
+    }
+  ]
+}

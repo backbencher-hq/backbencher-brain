@@ -1,4 +1,5 @@
 {
+ "realPath": true,
  "schemaVersion": 1,
  "fixture": "bash/source-path-resolution-bd9.sh",
  "authoredFrom": "BD9 (a source path is reported as the shell will read it; a dynamic one is labelled). Authored from a probe 2026-09-26. 16 of the lane's 23 pre-wave import edges were `source $scriptroot/tools.sh` \u2014 a target no symbol can ever have. Dropping dynamic edges was considered and refused (it would delete 70% of the import graph), so they are kept and LABELLED `resolution: dynamic`; the fixture pins one of each so the label cannot silently become `literal` or vice versa. SUPERSEDED by BD16: a `source`/`.` inclusion is `part_of`, not `imports` \u2014 the rows moved, the facts did not (target = the part's module symbol, path in metadata.partPath). The four imports rows became four part_of rows; every references row is UNCHANGED and stays.",

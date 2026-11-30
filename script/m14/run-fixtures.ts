@@ -1813,7 +1813,32 @@ async function runLang(runLangLang: string, overrideAnalyzer?: any): Promise<{ p
     // member file-scoped, hence importable by its bare name, hence top level —
     // the same class of unit the ownerless clause already admits. Without this,
     // every `-export` in an Erlang include fragment is reported as unresolvable.
-    const isFileScopeUnit = (s: any) => !!s.ownerName && s.ownerName === fixtureFilePath
+    //
+    // ⇒⇒⇒ THIS CLAUSE WAS DEAD FOR EVERY FIXTURE, AND A FIXTURE IS HOW IT SURFACED (2026-11-29,
+    // the erlang final round). It compared `s.ownerName` against `fixtureFilePath`, the runner's
+    // LOGICAL path (`fixtures/erlang/<file>`), while the analyzer is handed the REAL path
+    // (`path.join(dir, src)`, :1054 — production parity, added by the ruby wave). Two spellings of
+    // one file can never be equal, so the clause admitted nothing: the file-scope unit this lane's
+    // own ER-D32 ruling publishes was, in the fixture lane, still "not top level".
+    //
+    // It stayed invisible because no fixture carried both halves — `fragment-er3` is a module-less
+    // file with NO `-export`, and its own authoring note says that was deliberate ("pinning that
+    // here would make the fixture depend on a change in the shared fixture runner").
+    // `erlang/modname-unresolvable-er3` is the first fixture that carries them together, and the
+    // invariant reported `export(s) ["helper"] do not resolve to a top-level symbol`.
+    //
+    // THE CLAUSE IS RIGHT AND ITS COMPARISON WAS WRONG. Measured over the admitted population
+    // (validation/m14/verification/erlang-filescope-class.json): 313 of 4,465 admitted files
+    // declare no `-module` at all and NINE of them carry `-export`/`-export_type` — 21 export rows
+    // (leexinc.hrl, tls_handshake_1_3.hrl, erl_tar.hrl, otp_internal.hrl, man_docs.erl,
+    // basic_test.erl, lisp_test.erl, wx_misc.erl, and one more). A file-scope unit's name IS an
+    // importable bare name in a fragment that is textually included, so the class is real and
+    // priced; the comparison now accepts the real path (and the logical one, so a lane that has
+    // not taken the parity change keeps working).
+    const isFileScopeUnit = (s: any) => {
+      const owner = String(s.ownerName ?? "")
+      return owner.length > 0 && (owner === fixtureFilePath || owner === path.join(dir, src))
+    }
     const topLevelNames = new Set(
       symbols
         .filter(

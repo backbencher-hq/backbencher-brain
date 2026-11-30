@@ -1,4 +1,5 @@
 {
+ "realPath": true,
  "schemaVersion": 1,
  "fixture": "bash/shell-defined-vars.sh",
  "authoredFrom": "BD-shell-defined-vars (a read of a shell-defined name is labelled). Authored from a probe 2026-09-26. 23 edges to `BASH_SOURCE` on the pinned corpus looked like reads of undeclared project variables, which is what made the lane's target list unreadable. The edges are still emitted — the script does read them — but they carry `meta.isShellDefined: true`.",

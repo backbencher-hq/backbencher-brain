@@ -1,4 +1,5 @@
 {
+ "realPath": true,
  "schemaVersion": 1,
  "fixture": "bash/module-owner-bd2.sh",
  "authoredFrom": "BD2 (script-as-module). Authored from a probe of the post-fix analyzer 2026-09-26. The pre-wave owner was the literal string `global`, which `isIndexArtifactName` (src/ast/analysis-exclusions.ts:129) REJECTS as a symbol name — so every pre-wave top-level edge was unresolvable by construction, and 622 of 1432 edges on the pinned corpus had a source that no stored symbol could ever be.",

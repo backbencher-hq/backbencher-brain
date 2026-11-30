@@ -1,4 +1,5 @@
 {
+ "realPath": true,
  "schemaVersion": 1,
  "fixture": "bash/export-quoted-shape-bd11.sh",
  "authoredFrom": "BD11. The quoted assignment `export \"NAME=value\"` arrives from the grammar as ONE `string` node with no `variable_assignment` and no `variable_name` beneath it, so the declaration extractor — which read only those two shapes — produced no symbol, no `exports` edge and no diagnostic for it. MEASURED corpus-wide before the fix (`probe-bash-silent-types.mts --corpus`, 2,962 .sh/.bash files): 1,628 export sites in 507 files, 1,602 of them statically nameable, and 1,598 edges — a deficit of exactly 4, the 4 sites of this shape. The computed-name site is pinned in the NEGATIVE direction: a name assembled from an expansion is not a name, so no `exports` edge may exist for it, and the `uses` read of `ucname` must survive instead.",

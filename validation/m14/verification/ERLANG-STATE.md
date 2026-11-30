@@ -1,0 +1,214 @@
+# ERLANG — the lane's state, its supersessions, and where each number came from
+
+**Why this page exists.** `docs/analyzers/erlang.md` cites this file for two things it should not
+carry itself: the **supersession table** (which measurement replaced which) and the **store-layer
+section** (what the lane publishes versus what the store persists). Both are history rather than
+contract, and putting them in the analyzer doc made the doc drift every time a number moved. This
+is the declared home for them.
+
+**Reading order.** The analyzer doc is the CONTRACT. This page is the RECORD — what was measured,
+when, over what population, and what it superseded. Where the two disagree, the doc is the claim and
+this page is the evidence; a disagreement is a defect in whichever one is older.
+
+---
+
+## 1. THE POPULATION, and why there are three of them
+
+A number without its population is not a number. This lane has measured over three, and every
+figure below names the one it came from.
+
+| # | population | files | where it lives | status |
+|---|---|---|---|---|
+| **P1** | the ER3 census draw | 3,939 | `script/m60/erlang-ontology-census.ts` — regenerate with `BB_CORPUS_ROOT=… npx tsx script/m60/erlang-ontology-census.ts` | **SUPERSEDED** for verdicts; retained because many ER-D rulings were made on it and re-deriving them is not free |
+| **P2** | the M14 dual lens | 4,326 | superseded by P3 | **SUPERSEDED, not deleted** — its rulings were re-verified on P3 |
+| **P3** | **the whole admitted population** | **4,465** | otp · rebar3 · elixir, `.erl`/`.hrl`, one process, untruncated dump | **CURRENT.** Every verdict in the analyzer doc is measured here |
+
+**P3 is a single process over the whole population, not a sum of per-repository runs.** That
+distinction matters: a per-repository sum cannot see a target declared in a sibling repository, and
+this lane's `B1` class exists precisely because of that.
+
+The artifacts, all committed beside this page:
+
+| artifact | what it is |
+|---|---|
+| `validation/m14/measurements/erlang-final-gate-2026-11-29-d4.txt` | **CURRENT** whole-population arm, 140,317 DUMP rows (equal to ambiguous+unresolved — checked), 1,028,057 edges |
+| `validation/m14/measurements/erlang-cause-census-d4.json` | **CURRENT** exact partition of its 34,810-row residual |
+| `validation/m14/measurements/erlang-final-gate-2026-11-29-q2.txt` | the previous arm (same 34,810 wall, 8 fewer resolved edges), kept so the delta is re-derivable |
+| `validation/m14/measurements/erlang-cause-census-q2.json` | **CURRENT** exact partition of its 34,810-row residual |
+| `validation/m14/measurements/erlang-final-gate-2026-11-29-qb.txt` | the previous arm (44,886 wall), kept so the delta is re-derivable |
+| `validation/m14/measurements/erlang-cause-census-qb.json` | its partition |
+| `validation/m14/measurements/erlang-final-gate-2026-11-29.txt` | the first whole-population arm (265,730 wall) |
+| `validation/m14/measurements/erlang-cause-census.json` | its partition |
+| `validation/m14/measurements/erlang-extended-census.json` | the declared-name index the cause census resolves against |
+
+---
+
+## 2. THE SUPERSESSION TABLE
+
+Newest first. Nothing here is edited in place: a superseded figure keeps its row and gains a
+`superseded by` pointer, because a number that quietly changes value teaches a reader nothing.
+
+| figure | old | new | why it moved | superseded by |
+|---|---|---|---|---|
+| unresolved wall | 265,730 | 44,886 | **Q-B**: a remote call's target spells `<module>:<name>/<arity>`; ER-D1's arity-losing half overturned by measurement | the `qb` arm |
+| unresolved wall | 44,886 | **34,810** | **Q2 + D-2 + D-3**: qualified TYPE references spell their arity; remote records name the record; qualified fun values spell theirs | the `q2` arm |
+| `Q1_qualified_remote_call` | 231,623 | 10,649 | Q-B bound 220,844 of them | both arms |
+| the `q2` arm itself | superseded | **superseded by the `d4` arm** | D-4 landed AFTER it and added 8 resolved `calls` edges; a headline measured before a change describes the old code | `erlang-final-gate-2026-11-29-d4.txt` |
+| `Q2_qualified_reference` | 10,882 | **942** | Q2's arity-exact type spelling; the residue is the 1,689 rows no repository declares | the `q2` arm |
+| `B2_bare_declared_nowhere_in_corpus` | 16,699 | 16,693 | D-2/D-3 respelled 6 `uses` rows out of the bare-name class | the `q2` arm |
+| resolved edges | 671,337 | 878,228 | Q-B | the `qb` arm |
+| resolved edges | 878,228 | **887,732** | Q2 + D-2 + D-3 | the `q2` arm |
+| `amb(decl)` | 90,942 | 104,892 | Q-B: ambiguous is strictly more information than "nothing found" | the `qb` arm |
+| `amb(decl)` | 104,892 | 105,505 | Q2 + D-2 + D-3 | the `q2` arm |
+| decisions in the spec | 31 | **50** | ER-D32..ER-D50 added; ER-D42..D45 were cited in the analyzer but ABSENT from the spec until the final pass | this page |
+| ER-D1 | "target keeps `module:function`" | "keeps the qualifier AND spells the arity" | measurement: 231,623 edges at stake | §3 |
+
+**Two supersessions that are NOT in the table because they were never published as figures:**
+the `4,617`-file count (an intermediate read that was never an artifact) and the two killed arms
+described in §5.
+
+---
+
+## 3. THE TWO RULINGS THAT CHANGED, with their measurements
+
+### ER-D1 — the qualified CALL spelling
+
+**Old ruling:** a remote target keeps `module:function`; no symbol carries a `qualifiedName` alias.
+Recorded "so nobody fixes it".
+
+**The cost, measured:** 231,623 `calls` edges — **87% of the lane's entire residual** — could not
+bind, because production's strategy 1 joins `target_external = qualified_name`
+(`src/ast/parallel-indexer.ts:6407`) over a table built `GROUP BY qualified_name` (`:6396`), and a
+qualified key is indexed only when it DIFFERS from the name (`script/m14/incoming-gate.ts:1611`).
+
+**The arity counter-argument, answered empirically.** Erlang identity is `(name, arity)`, so a
+spelling that omits the arity collapses distinct functions. The measurement
+(`script/m14/verify-erlang-qualified-call.ts`) decided it:
+
+| shape | resolves | ambiguates |
+|---|---|---|
+| `module:name` | 101,554 | **119,624** — net NEGATIVE, rejected |
+| `module:name/arity` | **221,181** (95.46%) | **0** by construction |
+
+15,039 qualified spellings in this corpus are declared at more than one arity
+(`elixir_tokenizer:tokenize` at {1,3,4,5}), which is why the arity-free form loses.
+
+**Verdict:** the COMPOSITION half survives (flattening to a bare leaf would conflate every module's
+`map/2`); the ARITY-LOSING half is overturned.
+
+### ER-D31 + Q2 — the qualified TYPE spelling
+
+I declined this last round on a principle: *"a type has no arity so the collapse risk does not
+transfer, but it still needs its own collision measurement — an unmeasured remedy is a guess."*
+**The final pass took the measurement and it contradicted the premise.** A parameterised type is
+`-type dict(K, V)` and its application is `dict(atom(), term())` — the arguments ARE the arity.
+
+| | rows |
+|---|---|
+| declared at exactly one arity | 8,982 |
+| declared at more than one arity | 211 |
+| declared in no repository | 1,689 |
+
+So for TYPES the arity-free form is **net-positive** where for CALLS it was net-negative — the
+same arithmetic, opposite sign, because most type names are declared once. The arity-exact form is
+used anyway: it binds the same rows, costs nothing, and cannot collapse `maps:iterator/0` with
+`maps:iterator/2`. Measured by `script/m14/verify-erlang-qualified-type.ts`; after the fix Q2 fell
+**10,882 → 942**, and the residue is exactly the 1,689 admitted by the partition.
+
+---
+
+## 3b. D-4 — a BIF name decided whether a call edge existed at all
+
+**The defect:** `SPAWN_BIFS.has(callee.text)` returned BEFORE any edge was emitted, so a module
+declaring its own `spawn/1` published the declaration and then produced **no call edge for the call
+to it** — the analyzer contradicting itself within one file. Fourth instance this round of the fleet's
+identified class: a NAME deciding an edge instead of the declaration it resolves against.
+
+**The fix:** the test is `ctx.declaredFnKeys.has(fnKey(name, arity))` — the file's own table. An
+undeclared `spawn*` is the runtime BIF and keeps the old behaviour.
+
+**What it actually bought, measured rather than estimated:** the `d4` arm reports **1,028,057 edges
+against the `q2` arm's 1,028,049 — +8, every one resolved, and the 34,810 wall is UNCHANGED.** The
+eight are `erlang.erl` (2) and `proc_lib.erl` (6).
+
+**My own estimate was wrong and is corrected here rather than quietly dropped.** I published "5 files,
+37 sites" from a regex. The analyzer's own output is 8, and the arm agrees exactly. A regex over
+`spawn\s*\(` counts definition heads, remote calls and arities the file never declares; only the
+analyzer knows which `(name, arity)` pairs are local. **The lesson is the one this page exists for: an
+estimate is not a measurement, and +8 resolved edges against a 34,810 wall is proportionate to a defect
+with 8 real sites — not to one with 37.**
+
+---
+
+## 4. THE STORE LAYER — what the lane publishes versus what is persisted
+
+This is a REPORT, not a defect in the lane. It is here because a reader tracing an `exports` row
+will otherwise conclude the analyzer did not emit it.
+
+| published by the analyzer | reaches the store as | reaches a consumer |
+|---|---|---|
+| `relationships[]` (all nine labels) | `brain_relationship` rows | yes — the graph |
+| `symbols[]` with `metadata.fqn` | `brain_symbol.qualified_name` via `pool-worker.ts:1694` | yes — strategy 1's join |
+| `imports[]` | `brain_import` | yes — the dependency pass |
+| **`exports[]` (`ExportInfo`)** | **nothing writes it** | one consumer, `src/lsp/graph_usages.ts:523` |
+| `patterns[]` | nothing | `engine.ts:2319` only |
+
+`ExportInfo` has four readers — `pool-worker.ts:2100` and `engine.ts:2254` pass it through,
+`lsp/graph_usages.ts:523` is the only real consumer — and **no store writer**. The persisted
+public-surface fact is the `exports` RELATIONSHIP (ER-D40), which is why that label exists.
+
+**Consequence for a reader:** the `exports` relationship is the durable claim; the `ExportInfo`
+payload is an in-process detail with one consumer. Reporting this rather than "fixing" it is
+deliberate — the store's shape is shared machinery, and a lane may not decide it.
+
+---
+
+## 5. ARMS THAT WERE KILLED, and why that is recorded
+
+Two whole-population arms were started and killed during the final pass rather than reported.
+Both would have described a state that no longer existed by the time they finished:
+
+1. an arm launched **before D-2 and D-3 landed**;
+2. an arm launched **before D-2's declaration side landed**.
+
+Their partial output was **deleted, not committed**, and no figure from either appears anywhere on
+this page. Three log lines from a killed run is not a measurement, and a committed partial reads as
+one. This is the same discipline as refusing a zero-population row.
+
+---
+
+## 6. INSTRUMENTS — every one is runnable, and this is the list
+
+A ruling that cannot be re-tested is a belief. Each of these was used to produce a figure above.
+
+| instrument | answers |
+|---|---|
+| `script/m14/verify-erlang-qualified-call.ts` | the Q-A / Q-B / Q-C trade for CALLS |
+| `script/m14/verify-erlang-qualified-type.ts` | the collision structure for TYPES (Q2) |
+| `script/m14/verify-erlang-b2-vocabulary.ts` | the B2 vocabulary trade, X/Y/Z with its controls |
+| `script/m14/verify-erlang-grammar-table.ts` | the pinned grammar's node table; the five RULED labels |
+| `script/m14/verify-erlang-filescope-export.ts` | the module-less file-scope export class |
+| `script/m14/erlang-cause-census.ts` | the exact cause partition (exits 11 rather than absorb a row) |
+| `script/m14/incoming-gate.ts` | the five-clause arbiter over the whole population |
+| `script/m60/erlang-ontology-census.ts` | the P1 census draw (regenerates `erlang-ontology-census.json`) |
+| `script/m60/erlang-construct-probe.ts` | the construct inventory |
+| `script/m60/erlang-override-construct-probe.ts` | the `overrides` absence evidence |
+| `script/m60/erlang-parsefile-drop.ts` | per-rule parsefile drop |
+| `script/m60/erlang-lane-payload.ts` | the 200-file stratified draw |
+
+**The `validation/m14/tmp/` artifacts this page and the analyzer doc once cited no longer exist** —
+that directory is scratch and was cleaned. Every figure they carried is reproducible by running the
+instrument named beside it; where a figure could not be reproduced it was removed rather than left
+pointing at nothing.
+
+---
+
+## 7. WHAT WOULD FALSIFY THIS PAGE
+
+- **The wall falls further** without a corresponding change in an instrument → suspect the census.
+- **`W1` becomes non-zero** → the residual moved into the resolver and every "declined" class must
+  be re-derived; `erlang-cause-census.ts` has `--fail-nonzero-w1` for exactly this.
+- **`U0` becomes non-zero** → the partition is no longer exact; the instrument exits 11.
+- **A cited line number stops naming its construct** → the doc's site list is stale; every one was
+  verified at HEAD on 2026-11-29.
+- **A cited path stops resolving** → this page's §6 is the check.

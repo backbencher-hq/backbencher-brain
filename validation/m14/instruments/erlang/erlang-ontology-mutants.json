@@ -1,0 +1,69 @@
+{
+  "at": "2026-11-30T03:01:02.677Z",
+  "script": "erlang-ontology-mutants",
+  "selfTest": false,
+  "baseline": {
+    "pass": 33,
+    "fail": 0
+  },
+  "total": 11,
+  "caught": 11,
+  "survivors": [],
+  "perMutant": [
+    {
+      "id": "ontology/overrides-callback-satisfied-in-one-file",
+      "reads": "A `-callback f/N` that the same file also defines is an override: the contract is overridden by the definition.",
+      "measured": "33 such sites corpus-wide, and ER-D30 deliberately merges each pair into ONE symbol, so the edge would be `f -> f` — a self-loop carrying no information. (fixture erlang/ontology-no-inheritance: `own/0` at 48 + 59, `needed/1` at 50 + 69.)"
+    },
+    {
+      "id": "ontology/overrides-behaviour-callback-supply",
+      "reads": "`-behaviour(B)` plus a function whose name matches a callback of B is an override of that callback — the member-level sibling of `implements`, the shape csharp/java/kotlin publish and the shape clojure/haskell publish for a protocol or typeclass.",
+      "measured": "The construct is REAL and large: 378 `-callback` declarations from 79 modules, 572 `-behaviour` sites, 2,548 callback identities supplied by an implementing module by exact name AND arity. It is still not published, because the cross-file channels this repository ships carry a Set<string> of bare NAMES (src/ast/override-context.ts:85, src/ast/project-index.ts:313) and Erlang's callback identity is name AND arity — a name-only match would publish `code_change/2` as implementing `code_change/3`. Reporting the class is not the same as emitting an edge a reader cannot discount."
+    },
+    {
+      "id": "ontology/overrides-preprocessor-alternative-body",
+      "reads": "One (name, arity) written in two `-ifdef`/`-else` branches is a redefinition, and a redefinition replaces the prior one — the Bash instrument, verbatim in intent.",
+      "measured": "87 such identities corpus-wide, and 0 of them is an unconditional redefinition (Erlang's compiler rejects those as a program). Every one is a mutually exclusive preprocessor branch: exactly one body survives preprocessing and NEITHER replaces the other. The analyzer already publishes the multiplicity as `meta.clauseCount`, so the fact is not lost by declining to publish an edge."
+    },
+    {
+      "id": "ontology/extends-from-type-dependency",
+      "reads": "A type declaration whose body APPLIES another type is a subtype relation, so it is an `extends` edge and not a `references` one.",
+      "measured": "2,992 such sites in 279 corpus files. In Erlang type syntax a bare unquoted atom is the ATOM LITERAL of that name (`-type day() :: monday | tuesday.` declares two literals) and a map/record field key is a DECLARATION, so an applied name is a type USE. The pre-ER3 rule counted every bare atom and produced 4,043 OTP / 244 rebar3 type-dependency edges whose own site line does not apply the name it cites; after the narrowing both are 0 (validation/m14/results/archive/erlang-er3-corpus-census.json). Relabelling them `extends` would put a fabricated edge on every record field key and every atom literal."
+    },
+    {
+      "id": "ontology/extends-from-include",
+      "reads": "`-include(\"other.hrl\")` splices another file's declarations into this module, which is inheritance.",
+      "measured": "It is a TEXTUAL inclusion and since ER-D46 (2026-10-23) the dependency is published as `part_of` — the vocabulary's file-inclusion relation (php's include/require and fsharp's #load took the same relabel) — at the path string's own line, with `metadata.partRole:\"library\"`. Before ER-D46 it was `references`; the label moved because a mention cannot say the file became part of this unit. `contains` does not gain a row either: the included file's declarations belong to the module that textually includes it, and attributing them to the includer would put two owners on one declaration. Publishing it under `extends` would assert an IS-A relation the language does not have — which `erlang/extended-part-of`'s type-only `extends` forbid and `erlang/ontology-no-inheritance` both reject. This mutant survived once the label moved, which is why its filter is the NEW label: a mutant whose filter names a row that no longer exists tests nothing."
+    },
+    {
+      "id": "ontology/extends-relabel-implements",
+      "reads": "`-behaviour(B)` is inheritance in every language that has it, so it is `extends` rather than `implements`.",
+      "measured": "572 `-behaviour` sites in 550 corpus files. The store carries BOTH labels and other lanes use both for the same file: csharp publishes `extends` for a base CLASS and `implements` for an INTERFACE; go publishes `implements` for `-behaviour` and `extends` for embedded structs. Relabelling erlang's would make the same edge disagree with itself across a graph that already contains both labels."
+    },
+    {
+      "id": "ontology/exports-drop-type-form",
+      "reads": "`-export_type([t/0])` is an `-export` of a type and can be published under the plain form.",
+      "measured": "2,182 `-export_type` rows in the 3,939-file census, and OTP keeps two lists because a published TYPE is a different declaration form from a published function. Dropping the form makes a consumer unable to tell `exports -> state` (a type) from `exports -> run` (a function) — the fixture pins both with `meta.exportForm`."
+    },
+    {
+      "id": "ontology/exports-uppercase-name-dropped",
+      "reads": "ER-D42 regression: an `fa` name must be an `atom`, so `-export([HEAD/1])` — an identifier starting with an uppercase letter, which Erlang types as a VARIABLE — publishes nothing.",
+      "measured": "Dropping it cost the `exports` class a member with no error and no counter. Found by the exports/imports oracle, which derives the row from the same declaration and reported it MISSING while the analyzer reported nothing at all; pinned by erlang/macros-er3 `-export([run/0, helper/1, HEAD/1])`. `?MODULE` is also a `var` under its `macro_call_expr` and must still resolve to the module (ER-D28), so the two spellings are not interchangeable — a reader that accepts any `var` and expands `MODULE` to the literal text would publish a member named `MODULE`."
+    },
+    {
+      "id": "ontology/exports-same-line-multi-arity-collapsed",
+      "reads": "ER-D43 regression: one `exports` row per (source, target, line) is enough, so `-export([start/0, start/1, …])` on one line publishes one row.",
+      "measured": "340 sites in a 204-file corpus draw. The module's public surface was published at half its real size, with no error and no counter — and the lane's own `arity-exports` fixture passed, because it pinned `expectExports` (the ExportInfo array, which recorded both identities) and asserted nothing about the EDGES. A test on the side table is not a test on the product: the store reads `brain_relationship`."
+    },
+    {
+      "id": "ontology/imports-dropped",
+      "reads": "ER-D41 regression: `-import(Mod, [f/a])` is a mention, so `references` alone is enough.",
+      "measured": "`imports` is the one label the module-dependency pass reads — `brain_import` rows, src/intelligence/analysis/dependencies.ts:27-28, relied on PRECISELY because `resolved_symbol_id` is routinely null and only the specifier and `is_external` matter. 19 analyzers emit `imports`; the 300 erlang rows measured here were the fact stored under a label nothing was reading."
+    },
+    {
+      "id": "symbols/function-range-ends-on-clause",
+      "reads": "A function symbol's range should end where its `function_clause` ends: `nodeToRange` publishes tree-sitter's EXCLUSIVE end, so the clause's end index excludes the clause-terminating `.` and the slice can only ever be the clause without it. This is the reading the previous wave recorded and shipped — and it is wrong, because it explains the missing character by the wrong mechanism.",
+      "measured": "On the pinned grammar, `fun_decl` [85,98) and `function_clause` [85,97) for `pick(X) -> X.` — the two nodes differ by exactly the `.`, and `source.slice(startIndex, endIndex)` reproduces whichever node was passed. `nodeToRange` is a verbatim pass-through (`startIndex: node.startIndex, endIndex: node.endIndex`, real-erlang-analyzer.ts), so exclusivity says nothing about WHICH node was chosen. The lane's own `script/m14/verify-erlang-identity.ts` asserted the `fun_decl` text and failed; with the range taken from `fun_decl` it passes with 19/19 mutants caught. Corpus reach: one character off the end of EVERY function symbol in 3,939 files."
+    }
+  ]
+}

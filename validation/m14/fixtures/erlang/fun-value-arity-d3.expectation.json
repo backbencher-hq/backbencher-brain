@@ -1,0 +1,44 @@
+{
+  "language": "erlang",
+  "source": "fun-value-arity-d3.erl",
+  "expectRelationships": [
+    {
+      "type": "references",
+      "from": "qualified",
+      "target": "lists:map/2",
+      "meta.context": "fun value reference",
+      "line_number": 26,
+      "note": "D-3: the arity is in the SOURCE (`/2`); publishing `lists:map` named a string no declaration answers"
+    },
+    {
+      "type": "references",
+      "from": "local",
+      "target": "helper",
+      "meta.context": "fun value reference",
+      "line_number": 28,
+      "note": "CONTROL: a LOCAL fun value stays bare \u2014 the file's own declarations already distinguish arities, so respelling would create a second disagreeing key"
+    },
+    {
+      "type": "references",
+      "from": "self",
+      "target": "fun_value_arity_d3:helper/1",
+      "meta.context": "fun value reference",
+      "line_number": 30,
+      "note": "D-3 at the ?MODULE site: this IS a module-qualified identity, so it takes the arity"
+    }
+  ],
+  "forbidRelationships": [
+    {
+      "type": "references",
+      "from": "qualified",
+      "target": "lists:map",
+      "note": "THE DEFECT: the arity-less spelling, which no declaration can answer after Q-B"
+    },
+    {
+      "type": "references",
+      "from": "self",
+      "target": "fun_value_arity_d3:helper",
+      "note": "THE DEFECT at the ?MODULE site"
+    }
+  ]
+}
