@@ -2021,10 +2021,17 @@ export class RealErlangAnalyzer implements ASTEngine.LanguageAnalyzer {
     const modAtom = modNode ? this.getChildByType(modNode, "atom") : undefined
     const macroMod = this.remoteMacroModuleName(modNode)
     if (modAtom?.text) {
+      // D-3 (2026-11-29, final review): the THIRD site of the qualified-spelling rule, and the
+      // one Q-B missed. `fun lists:map/2` is a reference to the FUNCTION VALUE `lists:map/2` —
+      // the arity is written IN THE SOURCE (`/2`), not inferred — yet this branch published
+      // the bare `lists:map`, while the declaration side now publishes `f:map/2`. So every
+      // qualified fun value named a string nothing answers, and the reference could not bind.
+      // Same rule as Q-B, same reason: a spelling that omits the arity cannot join against a
+      // declaration that carries it.
       this.pushRel(
         ctx,
         source,
-        `${modAtom.text}:${fnAtom.text}`,
+        this.qualifiedCallTarget(`${modAtom.text}:${fnAtom.text}`, arity),
         ASTEngine.RelationshipType.References,
         0.9,
         { erlangSpecific: true, context: "fun value reference", callArity: arity },
@@ -2038,7 +2045,7 @@ export class RealErlangAnalyzer implements ASTEngine.LanguageAnalyzer {
       this.pushRel(
         ctx,
         source,
-        `${ctx.moduleName}:${fnAtom.text}`,
+        this.qualifiedCallTarget(`${ctx.moduleName}:${fnAtom.text}`, arity),
         ASTEngine.RelationshipType.References,
         0.9,
         { erlangSpecific: true, context: "fun value reference", callArity: arity, macroModule: true },
