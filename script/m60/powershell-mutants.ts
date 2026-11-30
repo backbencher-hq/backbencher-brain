@@ -1894,6 +1894,266 @@ export const POWERSHELL_MUTANTS: Mutant[] = [
       }),
     }),
   },
+  {
+    id: "powershell/override-walk-publishes-every-hop",
+    language: "powershell",
+    defectClass: "fabrication",
+    description:
+      "PS34 REVERT (the probe's own defect, turned into a mutant): the chain walk publishes an `overrides` edge at EVERY matching hop instead of stopping at the nearest one. This is not a hypothetical wrong matcher — it is the one PS34's probe actually implemented, and it printed `WRONG (under-firing) — 1 of 1 transitive pairs are in the tree and not in the output` against an analyzer that was right, because `class D : C : A` with the member on both C and A produced a `D -> A` row the language never binds. PowerShell resolves a member to the NEAREST declaration in the chain, so the extra row describes a binding that does not happen. The transform re-derives it from the result: for each `overrides` row it looks up the source class's own `extends` edge to find the immediate base, and when a `overrides` row for the SAME member already exists from that base it adds the transitive twin. Caught by overrides-depth-psb34's two forbid rows (`Leaf -> Root`/Shared, `Deeper -> Root`/Shared) and by its `overrides == 5` count, which the extra rows push up.",
+    transform: (r: any) => {
+      const rels = r.relationships ?? []
+      const baseOf = new Map<string, string>()
+      for (const x of rels) {
+        if (String(x.type) !== "extends") continue
+        if (typeof x.source === "string" && typeof x.target === "string") baseOf.set(x.source, x.target)
+      }
+      const overrides = rels.filter((x: any) => String(x.type) === "overrides")
+      const existing = new Set(overrides.map((x: any) => `${x.source}\u0000${x.target}\u0000${x.metadata?.overridesMember ?? ""}`))
+      const extra: any[] = []
+      for (const x of overrides) {
+        // Walk UP from the base this row names, and re-publish the same member one hop further.
+        let up = baseOf.get(String(x.target))
+        let guard = 0
+        while (up && guard++ < 8) {
+          const key = `${x.source}\u0000${up}\u0000${x.metadata?.overridesMember ?? ""}`
+          if (!existing.has(key) && up !== x.target) {
+            existing.add(key)
+            extra.push({ ...x, target: up })
+          }
+          up = baseOf.get(up)
+        }
+      }
+      if (extra.length === 0) return r
+      return { ...r, relationships: [...rels, ...extra] }
+    },
+  },
+  {
+    id: "powershell/override-walk-immediate-base-only",
+    language: "powershell",
+    defectClass: "omission",
+    description:
+      "PS34 REVERT (the other end): the chain walk stops at the IMMEDIATE base, so a member inherited two or more hops up publishes nothing. This is the shape a `if (!inherited) break` guard produces, and it is indistinguishable from correct on the whole admitted population — PSD8's census reads 26 in-file base chains, 22 at depth 1 and 4 at depth 2, and 0 transitive pairs, so a hop-1-only matcher and a full walk agree on every real file in the corpus. That is exactly why PS34 recorded the branch as UNTESTED rather than as correct, and it is why the pin is a fixture rather than a census. The transform keeps only `overrides` rows whose target is the source class's own immediate base. Caught by overrides-depth-psb34's five positives, four of which are hop 2+, and by its count.",
+    transform: (r: any) => {
+      const rels = r.relationships ?? []
+      const baseOf = new Map<string, string>()
+      for (const x of rels) {
+        if (String(x.type) !== "extends") continue
+        if (typeof x.source === "string" && typeof x.target === "string") baseOf.set(x.source, x.target)
+      }
+      if (baseOf.size === 0) return r
+      const kept = rels.filter((x: any) => {
+        if (String(x.type) !== "overrides") return true
+        return baseOf.get(String(x.source)) === x.target
+      })
+      if (kept.length === rels.length) return r
+      return { ...r, relationships: kept }
+    },
+  },
+  {
+    id: "powershell/interface-parameter-declared",
+    language: "powershell",
+    defectClass: "fabrication",
+    description:
+      "PS-B28 REVERT: an interface body's bodiless SIGNATURE declares a local again, and reads it back. The grammar has no node for a PowerShell 5.0 `interface`, so the body is recovered as ERROR-wrapped expressions and `[int] $scale` inside `interface IShape { [int] Area([int] $scale) }` arrives at the `cast_expression` branch in the shape a typed LOCAL has. The pre-fix analyzer published `contains IShape -> scale` AND `uses IShape -> IShape.scale`: a local binding, and its read, inside a declaration that has no body for a binding to live in. The fix is a `signature` flag on the frame stack, refused at two declaration sites and in the read pass, the same shape PS26 applies to a `hidden` member. The transform re-derives BOTH rows from the SOURCE TEXT between an `interface <Name>` line and its closing brace, because the post-fix result no longer carries the names it has to add — a revert that published only the declaration would satisfy half the pin, so both rows are added or neither is. Caught by interface-signature-psb28's three forbid rows and its `contains == 7` / `uses == 3` counts (the pre-fix state reads 8 and 4).",
+    transform: (r: any, source?: string) => {
+      if (typeof source !== "string") return r
+      const ifaces = new Set((r.symbols ?? []).filter((s: any) => s.kind === "interface").map((s: any) => String(s.name)))
+      if (ifaces.size === 0) return r
+      const lines = source.split("\n")
+      const extra: any[] = []
+      let current: string | null = null
+      let depth = 0
+      for (let i = 0; i < lines.length; i++) {
+        const t = lines[i].trim()
+        if (current === null) {
+          // `interface <Name>` starts a signature body. The keyword is lowercase in the
+          // language and the grammar does not care about case, so compare folded.
+          if (t.startsWith("interface ") || t.startsWith("Interface ")) {
+            const nm = t.slice("interface ".length).split(/[\s{]/)[0]
+            if (ifaces.has(nm)) { current = nm; depth = 1 }
+          }
+          continue
+        }
+        depth += (lines[i].split("{").length - 1) - (lines[i].split("}").length - 1)
+        if (depth <= 0) { current = null; continue }
+        // Every `$name` in the signature list, in order, excluding automatic variables.
+        for (let k = 0; k < t.length; k++) {
+          if (t.charCodeAt(k) !== 36 /* $ */) continue
+          let e = k + 1
+          while (e < t.length) {
+            const c = t.charCodeAt(e)
+            const isWord = (c >= 48 && c <= 57) || (c >= 65 && c <= 90) || (c >= 97 && c <= 122) || c === 95
+            if (!isWord) break
+            e++
+          }
+          if (e === k + 1) continue
+          const name = t.slice(k + 1, e)
+          k = e - 1
+          if (name.length === 1 && name !== "_") continue
+          extra.push({
+            source: current, target: name, type: "contains", confidence: 1.0, line_number: i + 1,
+            metadata: { powershellSpecific: true, evidenceClass: "structural" },
+          })
+          extra.push({
+            source: current, target: name, type: "uses", confidence: 0.7, line_number: i + 1,
+            metadata: { powershellSpecific: true, isVariableReference: true, evidenceClass: "usage_contextual" },
+          })
+        }
+      }
+      if (extra.length === 0) return r
+      return { ...r, relationships: [...(r.relationships ?? []), ...extra] }
+    },
+  },
+  {
+    id: "powershell/range-literal-as-call",
+    language: "powershell",
+    defectClass: "fabrication",
+    description:
+      "PS-B29 REVERT: a RANGE LITERAL is published as a command again. `1..3` is the range operator, and the pinned grammar has no `range_expression` for the bare spelling — `foreach ($i in 1..3) { }` parses as `foreach_statement > pipeline > pipeline_chain > command > command_name '1..3'`, and `$a = 0..255` parses the same text as a `command` on the assignment's right-hand side. `isPlausibleSymbolName` permits `.`, so the generic command branch emitted `calls -> 1..3`: a call to a callee no symbol can have. MEASURED over the whole admitted population: 224 such rows over 34 distinct spellings, and they were found by the PSD10 claim census rather than by a fixture, because all 224 VERIFIED as external — a project declaring nothing of a spelling is evidence the spelling is not a NAME, not evidence it is external. The transform re-derives the pre-fix rows from the SOURCE TEXT of a `..` expression, keyed on the range shape and not on any fixture name, so it cannot be satisfied by a name filter. Caught by range-literal-psb29's five forbid rows (`1..3`, `8000..8010`, `0..255`, `1..$limit`, `1..5`) and by its `calls == 5` count (the pre-fix state reads 10).",
+    transform: (r: any, source?: string) => {
+      if (typeof source !== "string") return r
+      const mod = (r.symbols ?? []).find((s: any) => s.kind === "module")?.name
+      if (typeof mod !== "string" || mod === "") return r
+      const lines = source.split("\n")
+      const extra: any[] = []
+      for (let i = 0; i < lines.length; i++) {
+        const t = lines[i]
+        const wt = t.trim()
+        const at = t.indexOf("..")
+        if (at < 0) continue
+        // The range token: walk outward from the dot pair over digits, `$`, dots and word
+        // characters. This is the shape the grammar hands to `command_name`.
+        let a = at
+        while (a > 0) {
+          const c = t.charCodeAt(a - 1)
+          const ok = (c >= 48 && c <= 57) || (c >= 65 && c <= 90) || (c >= 97 && c <= 122) || c === 95 || c === 46 || c === 36
+          if (!ok) break
+          a--
+        }
+        let b = at
+        while (b < t.length) {
+          const c = t.charCodeAt(b)
+          const ok = (c >= 48 && c <= 57) || (c >= 65 && c <= 90) || (c >= 97 && c <= 122) || c === 95 || c === 46 || c === 36
+          if (!ok) break
+          b++
+        }
+        const tok = t.slice(a, b)
+        if (tok.indexOf("..") < 0 || tok.length < 3) continue
+        // A `..` that is a PATH TRAVERSAL (`$PSScriptRoot\..\..\Helper.psm1`, PS-B18) is a
+        // different construct: the range operator is never adjacent to a path separator.
+        if (tok.indexOf("\\") >= 0 || tok.indexOf("/") >= 0) continue
+        // An INDEXED range (`$slots[1..5]`) is an element access, never a command.
+        if (wt.indexOf("[") >= 0) continue
+        // A comment is not code: the analyzer never reads one, so a `..` inside prose is
+        // not a shape the defect could ever have fired on.
+        if (wt.startsWith("#")) continue
+        // An INDEXED range (`$a[1..5]`) is not a command in the tree — only the bare ones are.
+        const bracket = t.lastIndexOf("[", at)
+        const closed = t.indexOf("]", at)
+        if (bracket >= 0 && closed > at) continue
+        extra.push({
+          source: mod, target: tok, type: "calls", confidence: 0.6, line_number: i + 1,
+          metadata: { powershellSpecific: true, evidenceClass: "usage_contextual" },
+        })
+      }
+      if (extra.length === 0) return r
+      return { ...r, relationships: [...(r.relationships ?? []), ...extra] }
+    },
+  },
+  {
+    id: "powershell/dotted-numeric-as-call",
+    language: "powershell",
+    defectClass: "fabrication",
+    description:
+      "PS-B30 REVERT: a DOTTED NUMERIC RUN is published as a callee again. `1.2.3.4` in command position is numeric-literal recovery, and `isPlausibleSymbolName` permits `.`, so the generic command branch emitted `calls -> 1.2.3.4` — a command spelled like a version number. The externality pass ALREADY withheld the claim on these rows (`hasLetter` at the claim site), which is exactly why they surfaced in the PSD10 census one round after PS-B29 removed the 224 range rows: after that fix the remaining verified class was `1.2.3` (5) and `1.2.3.4` (1). A withheld CLAIM with a kept EDGE still names the thing, so the graph pointed at a callee nothing can declare. This is PS-B24's class one channel over: that fix stopped a numeric run becoming a member READ, this one stops it becoming a CALL. The transform re-derives the row from the source text, keyed on a dotted all-digit token (at least two dots, no letter, no underscore), never on a fixture name. Caught by range-literal-psb29's `calls -> 1.2.3.4` forbid row.",
+    transform: (r: any, source?: string) => {
+      if (typeof source !== "string") return r
+      const mod = (r.symbols ?? []).find((s: any) => s.kind === "module")?.name
+      if (typeof mod !== "string" || mod === "") return r
+      const extra: any[] = []
+      const seen = new Set<string>()
+      const lines = source.split("\n")
+      for (let i = 0; i < lines.length; i++) {
+        const t = lines[i].trim()
+        if (t.startsWith("#")) continue
+        for (let k = 0; k < t.length; k++) {
+          const c = t.charCodeAt(k)
+          if (c < 48 || c > 57) continue
+          let e = k
+          while (e < t.length) {
+            const d = t.charCodeAt(e)
+            const ok = (d >= 48 && d <= 57) || d === 46
+            if (!ok) break
+            e++
+          }
+          const tok = t.slice(k, e)
+          if (tok.split(".").length < 3) { k = e; continue }
+          if (tok.charCodeAt(tok.length - 1) === 46) { k = e; continue }
+          const key = `${i + 1}|${tok}`
+          if (!seen.has(key)) {
+            seen.add(key)
+            extra.push({
+              source: mod, target: tok, type: "calls", confidence: 0.6, line_number: i + 1,
+              metadata: { powershellSpecific: true, evidenceClass: "usage_contextual" },
+            })
+          }
+          k = e
+        }
+      }
+      if (extra.length === 0) return r
+      return { ...r, relationships: [...(r.relationships ?? []), ...extra] }
+    },
+  },
+  {
+    id: "powershell/invocation-cmdlet-dropped",
+    language: "powershell",
+    defectClass: "omission",
+    description:
+      "PS-B33 REVERT: a CMDLET INVOKED THROUGH `&` is dropped again. The invocation-operator branch used to skip a Verb-Noun target on the grounds that 'the oracle does not publish `calls` for cmdlet invocations' — which is false: `derivePowershellEdges` publishes `calls -> Get-ChildItem` for BOTH the generic spelling and `& Get-ChildItem`. So the analyzer emitted the edge in command position and silently dropped the same call through the operator, two branches answering one fact differently. MEASURED: `& <Verb-Noun>` is 9 sites across 3 corpus files. The transform re-derives the pre-fix state by REMOVING every `calls` row whose metadata carries `invokationOperator` and whose target looks like a Verb-Noun name — keyed on the SHAPE OF THE NAME and the operator, never on a fixture name, so it cannot be satisfied by a name filter. Caught by invocation-cmdlet-psb33's `& Get-ChildItem` row AND by its `calls == 6` count, which is the half that also catches a fix that silences command position instead.",
+    transform: (r: any) => {
+      const looksCmdlet = (n: string): boolean => {
+        if (n.length < 4) return false
+        const c0 = n.charCodeAt(0)
+        if (c0 < 65 || c0 > 90) return false
+        let i = 1
+        let lowers = 0
+        while (i < n.length) {
+          const c = n.charCodeAt(i)
+          if (c < 97 || c > 122) break
+          lowers++
+          i++
+        }
+        if (lowers === 0) return false
+        if (i >= n.length || n.charCodeAt(i) !== 45) return false
+        const after = n.charCodeAt(i + 1)
+        return (after >= 65 && after <= 90) || (after >= 97 && after <= 122)
+      }
+      const kept = (r.relationships ?? []).filter((x: any) => {
+        if (x.type !== "calls") return true
+        const md = x.metadata ?? {}
+        if (md.invokationOperator !== "&") return true
+        return !looksCmdlet(String(x.target ?? ""))
+      })
+      return { ...r, relationships: kept }
+    },
+  },
+  {
+    id: "powershell/short-name-call-dropped",
+    language: "powershell",
+    defectClass: "omission",
+    description:
+      "PS-B34 REVERT: an OPERATOR ALIAS refuses a COMMAND NAME again. `FLOW_KEYWORDS` carried `f` and `r` because `-f` (format) and `-r` (`-replace`) are operator aliases, and the emit guard dropped any `calls` target whose lowercased leaf was in the set — so `function F($x) { return $x * 2 }` followed by `$y = F(3)` published NO CALL: a declared function that is called, with no edge. The transform re-derives the pre-fix state by REMOVING every `calls` row whose target, lowercased, is exactly `f` or `r` and which is NOT a dash-prefixed flag — keyed on the SHAPE of the name and its position, never on a fixture name, so it cannot be satisfied by a name filter. Caught by short-name-call-psb35's `calls -> F` and `calls -> R` rows AND by its `calls == 3` count, while that fixture's forbid rows prove the mutation did not simply empty the keyword set.",
+    transform: (r: any) => {
+      const kept = (r.relationships ?? []).filter((x: any) => {
+        if (x.type !== "calls") return true
+        const t = String(x.target ?? "")
+        if (t.startsWith("-")) return true
+        const low = t.toLowerCase()
+        return low !== "f" && low !== "r"
+      })
+      return { ...r, relationships: kept }
+    },
+  },
 ]
 
 /**

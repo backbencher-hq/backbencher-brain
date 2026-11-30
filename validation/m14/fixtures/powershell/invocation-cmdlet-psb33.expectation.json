@@ -1,0 +1,25 @@
+{
+  "schemaVersion": 1,
+  "fixture": "powershell/invocation-cmdlet-psb33.ps1",
+  "authoredFrom": "PS-B33 — a cmdlet invoked through `&` was published as NOTHING while the identical call in command position published `calls`. FOUND BY THE FINAL PASS'S AUTHOR-SIDE REVIEW, NOT BY A GATE: the invocation-operator branch carried a comment asserting 'the oracle does not publish `calls` for cmdlet invocations, so skip them here to avoid fabricating edges the oracle cannot match'. That assertion is false and falsifiable with one probe — `derivePowershellEdges` publishes `calls -> Get-ChildItem` for BOTH spellings. So the analyzer emitted the edge for command position and silently dropped it through the invocation operator: two branches, two answers, one fact. Measured at 9 sites across 3 corpus files (Receive-Job 7, Get-Command 1, Test-FileCatalog 1).\n\nThe same four lines carried a SECOND defect: a regex deciding a fact — `if (/^[A-Z][a-z]+-/.test(target)) break` — against the analyzer's own stated policy that no regex in this file decides a fact. The lane's zero-regex gate was FAILING at HEAD on exactly that line (1 operation / 1 stored literal) while the page's contract table read 'ZERO — 0 regex operations, 0 stored regex literals'. The doc and its enforcing gate disagreed and nobody had run the gate; the final pass ran it. The predicate is now `looksLikeCmdletName`, a character loop over the same name-based property the externality reading already calls 'cmdlet', so the graph and its claims cannot drift to two definitions of one word.\n\nThe controls are what make this a test rather than a demonstration. A fixture that only asserted `& Get-ChildItem` would be satisfied by breaking command position instead of fixing the invocation operator — so the same cmdlet is asserted in BOTH spellings. And three neighbours pin the boundary of 'cmdlet': a declared function through `&` (an in-project call that must not be swept up by any 'cmdlets are external' reasoning), a bare program (`& locale`), and an executable name with a suffix (`& foo.exe`).",
+  "expectSymbols": [
+    { "name": "invocation-cmdlet-psb33.ps1", "kind": "module" },
+    { "name": "Build", "kind": "function", "ownerName": "invocation-cmdlet-psb33.ps1", "comment": "CONTROL: the declared function every call form below resolves to." }
+  ],
+  "expectRelationships": [
+    { "type": "calls", "from": "invocation-cmdlet-psb33.ps1", "target": "Get-ChildItem", "meta.invokationOperator": "&", "comment": "THE DEFECT: this row did not exist. A cmdlet through the invocation operator published nothing while the identical call on line 33 published a call." },
+    { "type": "calls", "from": "invocation-cmdlet-psb33.ps1", "target": "Get-ChildItem", "comment": "THE CONTROL THAT MAKES IT A TEST: the same cmdlet in COMMAND POSITION. Without this row the fixture could be satisfied by silencing command position instead of fixing `&`, which would pass the assertion and lose the edge class." },
+    { "type": "calls", "from": "invocation-cmdlet-psb33.ps1", "target": "Build", "meta.invokationOperator": "&", "comment": "CONTROL: a DECLARED function through `&` — an in-project call. It has no hyphen, so no cmdlet reasoning may touch it, and its presence proves the fix did not simply route every `&` target through the external branch." },
+    { "type": "calls", "from": "invocation-cmdlet-psb33.ps1", "target": "Build", "comment": "CONTROL: the same declared function in command position." },
+    { "type": "calls", "from": "invocation-cmdlet-psb33.ps1", "target": "locale", "meta.invokationOperator": "&", "comment": "CONTROL: a BARE PROGRAM. `& locale` is the shape the branch was written for, and it must keep working." },
+    { "type": "calls", "from": "invocation-cmdlet-psb33.ps1", "target": "foo.exe", "meta.invokationOperator": "&", "comment": "CONTROL: an EXECUTABLE NAME with a suffix — a program the same way `locale` is, and its capital letter must not let `looksLikeCmdletName` claim it." },
+    { "type": "contains", "from": "invocation-cmdlet-psb33.ps1", "target": "Build", "comment": "CONTROL: the function is still declared." }
+  ],
+  "forbidRelationships": [
+    { "type": "calls", "from": "invocation-cmdlet-psb33.ps1", "target": "Build.exe", "comment": "No suffix may be invented onto a declared name." },
+    { "type": "instantiates", "from": "invocation-cmdlet-psb33.ps1", "target": "Get-ChildItem", "comment": "A cmdlet invocation is never a construction." }
+  ],
+  "expectRelationshipCount": [
+    { "type": "calls", "equals": 6, "comment": "SIX calls: Get-ChildItem twice (lines 31 and 33 — the two spellings that MUST agree), Build twice (lines 37 and 39), `locale` and `foo.exe`. DERIVED FROM THE ANALYZER'S OUTPUT, not from reasoning. The pre-fix state reads 5 (the `&` cmdlet published nothing), and a fix that also silenced command position would read 5 as well while passing the per-row assertions — which is exactly why this count is part of the pin." }
+  ]
+}
