@@ -1,0 +1,139 @@
+{
+  "lane": "javascript",
+  "corpusRoot": "/home/ishaq2321/bb_tests/repositories",
+  "population": 13230,
+  "filesMeasured": 13204,
+  "stride": 0,
+  "parseFailures": 34,
+  "calls": 1085209,
+  "uses": 1467380,
+  "classes": [
+    {
+      "class": "uses|(none)",
+      "rows": 1073662,
+      "topTargets": [
+        "Object 8110",
+        "actions-codegen\u0000e 5594",
+        "actions-codegen\u0000t 4938",
+        "Error 4621",
+        "actions-codegen\u0000n 4386",
+        "Array 4187",
+        "test\u0000assert 3639",
+        "Math 3520"
+      ]
+    },
+    {
+      "class": "calls|receiver-type-unknown",
+      "rows": 591688,
+      "topTargets": [
+        "i 18996",
+        "push 18938",
+        "toBe 13834",
+        "map 11576",
+        "dom 10409",
+        "defineProperty 9564",
+        "equal 9540",
+        "get 8102"
+      ]
+    },
+    {
+      "class": "calls|(none)",
+      "rows": 386687,
+      "topTargets": [
+        "expect 34415",
+        "test 17890",
+        "actions-codegen\u0000n 7698",
+        "it 7623",
+        "click 4649",
+        "describe 4447",
+        "request 4368",
+        "page\u0000c 4353"
+      ]
+    },
+    {
+      "class": "uses|receiver-type-unknown",
+      "rows": 348259,
+      "topTargets": [
+        "length 16087",
+        "name 5905",
+        "type 4912",
+        "value 4100",
+        "h 3447",
+        "kind 3159",
+        "message 2297",
+        "id 2026"
+      ]
+    },
+    {
+      "class": "calls|receiver-not-typable",
+      "rows": 49608,
+      "topTargets": [
+        "concat 8709",
+        "test 2286",
+        "renderComponent 1508",
+        "set 1148",
+        "loc 1034",
+        "map 1001",
+        "join 797",
+        "toISOString 735"
+      ]
+    },
+    {
+      "class": "calls|owner-member",
+      "rows": 48751,
+      "topTargets": [
+        "set 3111",
+        "get 2416",
+        "has 2173",
+        "add 1621",
+        "_returnResult 1112",
+        "remove 869",
+        "findOneOrFail 836",
+        "update 781"
+      ]
+    },
+    {
+      "class": "uses|owner-member",
+      "rows": 34910,
+      "topTargets": [
+        "node 1687",
+        "args 837",
+        "headers 597",
+        "_element 561",
+        "url 484",
+        "_config 480",
+        "fetch 464",
+        "config 401"
+      ]
+    },
+    {
+      "class": "uses|host-global-receiver",
+      "rows": 10549,
+      "topTargets": [
+        "env 1121",
+        "body 548",
+        "location 395",
+        "documentElement 375",
+        "argv 256",
+        "webpackChunk_N_E 168",
+        "href 155",
+        "Event 151"
+      ]
+    },
+    {
+      "class": "calls|host-global-receiver",
+      "rows": 8475,
+      "topTargets": [
+        "getElementById 1037",
+        "querySelector 1017",
+        "exit 793",
+        "createElement 760",
+        "querySelectorAll 684",
+        "getComputedStyle 669",
+        "addEventListener 640",
+        "removeEventListener 332"
+      ]
+    }
+  ],
+  "note": "every row is counted once, by the reason the ANALYZER wrote on it; `(none)` is a row that carries no reason and is the instrument's own worklist"
+}
