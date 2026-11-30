@@ -1,0 +1,51 @@
+[INFO] [17:46:49] [ast-engine] tree-sitter core initialized {"wasmFile":"/tmp/bb-ts-core.wasm"}
+[INFO] [17:46:49] [ast-engine] language grammar allocated {"language":"kotlin"}
+[INFO] [17:46:49] [ast-engine] language parser loaded {"language":"kotlin","wasmPath":"/tmp/bb-wasm_tree-sitter-kotlin_tree-sitter-kotlin.wasm_28_zdrx7o6xf"}
+[INFO] [17:48:00] [ast-engine] language parser loaded {"language":"kotlin","wasmPath":"/tmp/bb-wasm_tree-sitter-kotlin_tree-sitter-kotlin.wasm_28_zeoj23ae7"}
+repo Exposed · 849/849 parsed, 0 threw
+FALLBACK: 0 file(s) (0.000%) · files with reported errors 17 · error nodes 61
+
+RELATIONSHIPS (edges / files):
+  calls            50169    716
+  uses              8322    634
+  contains         16641    740
+  imports           8605    780
+  exports           3629    760
+  references       24749    808
+  extends           1365    518
+  implements         252    148
+  overrides         2405    352
+  instantiates      4305    502
+  decorates            0      0   <-- not emitted
+  renders              0      0   <-- not emitted
+  mixes_in             0      0   <-- not emitted
+  part_of              0      0   <-- not emitted
+
+SYMBOL KINDS: 9 kinds
+  method             6512
+  property           6168
+  class              2954
+  type               1530
+  function           1066
+  constructor        727
+  enum_member        166
+  interface          70
+  enum               44
+
+SYMBOL FORMS (declaration shapes observed):
+
+METADATA SHARES of 19237 symbols:
+  withOwner              99.8%
+  withQualifiedName      100.0%
+  withRange              100.0%
+  withColumn             0.0%
+  withStartLine          0.0%
+  withVisibility         100.0%
+  withModifiers          0.0%
+  withAnnotations        18.1%
+  withKdoc               10.7%
+  withTypeParams         4.8%
+  withComplexity         9.5%
+  withParameters         20.9%
+  withReturnType         65.7%
+  withSuperTypes         13.9%

@@ -1,0 +1,231 @@
+{
+  "at": "2026-11-29T22:48:37.613Z",
+  "instrument": "script/m14/tmp/kotlin-component-census.ts",
+  "repo": "Exposed",
+  "population": {
+    "admittedFiles": 849,
+    "parsed": 849,
+    "threw": 0
+  },
+  "errorRecovery": {
+    "fallbackFiles": 0,
+    "fallbackShare": 0,
+    "fallbackExamples": [],
+    "filesWithReportedErrors": 17,
+    "errorNodesReported": 61,
+    "damagedExamples": [
+      {
+        "file": "exposed-core/src/main/kotlin/org/jetbrains/exposed/v1/core/AbstractQuery.kt",
+        "errors": 2
+      },
+      {
+        "file": "exposed-core/src/main/kotlin/org/jetbrains/exposed/v1/core/OpBuilder.kt",
+        "errors": 4
+      },
+      {
+        "file": "exposed-core/src/main/kotlin/org/jetbrains/exposed/v1/core/Table.kt",
+        "errors": 4
+      },
+      {
+        "file": "exposed-core/src/main/kotlin/org/jetbrains/exposed/v1/core/statements/DeleteStatement.kt",
+        "errors": 2
+      },
+      {
+        "file": "exposed-core/src/main/kotlin/org/jetbrains/exposed/v1/core/statements/UpsertStatement.kt",
+        "errors": 2
+      },
+      {
+        "file": "exposed-core/src/main/kotlin/org/jetbrains/exposed/v1/core/vendors/FunctionProvider.kt",
+        "errors": 2
+      },
+      {
+        "file": "exposed-core/src/main/kotlin/org/jetbrains/exposed/v1/core/vendors/H2.kt",
+        "errors": 4
+      },
+      {
+        "file": "exposed-core/src/main/kotlin/org/jetbrains/exposed/v1/core/vendors/MysqlDialect.kt",
+        "errors": 4
+      },
+      {
+        "file": "exposed-core/src/main/kotlin/org/jetbrains/exposed/v1/core/vendors/OracleDialect.kt",
+        "errors": 4
+      },
+      {
+        "file": "exposed-core/src/main/kotlin/org/jetbrains/exposed/v1/core/vendors/PostgreSQL.kt",
+        "errors": 6
+      },
+      {
+        "file": "exposed-core/src/main/kotlin/org/jetbrains/exposed/v1/core/vendors/SQLServerDialect.kt",
+        "errors": 4
+      },
+      {
+        "file": "exposed-core/src/main/kotlin/org/jetbrains/exposed/v1/core/vendors/SQLiteDialect.kt",
+        "errors": 2
+      },
+      {
+        "file": "exposed-jdbc/src/main/kotlin/org/jetbrains/exposed/v1/jdbc/Query.kt",
+        "errors": 2
+      },
+      {
+        "file": "exposed-maven-plugin/src/test/kotlin/org/jetbrains/exposed/v1/maven/plugin/integrations/helpers/MavenProjectGeneration.kt",
+        "errors": 9
+      },
+      {
+        "file": "exposed-maven-plugin/src/test/resources/template/sourceFiles/Cities.kt",
+        "errors": 4
+      },
+      {
+        "file": "exposed-maven-plugin/src/test/resources/template/sourceFiles/Users.kt",
+        "errors": 4
+      },
+      {
+        "file": "exposed-r2dbc/src/main/kotlin/org/jetbrains/exposed/v1/r2dbc/Query.kt",
+        "errors": 2
+      }
+    ]
+  },
+  "relationships": {
+    "calls": {
+      "edges": 50169,
+      "files": 716,
+      "emitted": true
+    },
+    "uses": {
+      "edges": 8322,
+      "files": 634,
+      "emitted": true
+    },
+    "contains": {
+      "edges": 16641,
+      "files": 740,
+      "emitted": true
+    },
+    "imports": {
+      "edges": 8605,
+      "files": 780,
+      "emitted": true
+    },
+    "exports": {
+      "edges": 3629,
+      "files": 760,
+      "emitted": true
+    },
+    "references": {
+      "edges": 24749,
+      "files": 808,
+      "emitted": true
+    },
+    "extends": {
+      "edges": 1365,
+      "files": 518,
+      "emitted": true
+    },
+    "implements": {
+      "edges": 252,
+      "files": 148,
+      "emitted": true
+    },
+    "overrides": {
+      "edges": 2405,
+      "files": 352,
+      "emitted": true
+    },
+    "instantiates": {
+      "edges": 4305,
+      "files": 502,
+      "emitted": true
+    },
+    "decorates": {
+      "edges": 0,
+      "files": 0,
+      "emitted": false
+    },
+    "renders": {
+      "edges": 0,
+      "files": 0,
+      "emitted": false
+    },
+    "mixes_in": {
+      "edges": 0,
+      "files": 0,
+      "emitted": false
+    },
+    "part_of": {
+      "edges": 0,
+      "files": 0,
+      "emitted": false
+    }
+  },
+  "symbolKinds": [
+    [
+      "method",
+      6512
+    ],
+    [
+      "property",
+      6168
+    ],
+    [
+      "class",
+      2954
+    ],
+    [
+      "type",
+      1530
+    ],
+    [
+      "function",
+      1066
+    ],
+    [
+      "constructor",
+      727
+    ],
+    [
+      "enum_member",
+      166
+    ],
+    [
+      "interface",
+      70
+    ],
+    [
+      "enum",
+      44
+    ]
+  ],
+  "symbolForms": [],
+  "metadata": {
+    "symbols": 19237,
+    "withOwner": 19200,
+    "withQualifiedName": 19237,
+    "withRange": 19237,
+    "withColumn": 0,
+    "withStartLine": 0,
+    "withVisibility": 19237,
+    "withModifiers": 0,
+    "withAnnotations": 3484,
+    "withKdoc": 2055,
+    "withTypeParams": 915,
+    "withComplexity": 1819,
+    "withParameters": 4031,
+    "withReturnType": 12643,
+    "withSuperTypes": 2671
+  },
+  "metadataShares": {
+    "withOwner": 0.9981,
+    "withQualifiedName": 1,
+    "withRange": 1,
+    "withColumn": 0,
+    "withStartLine": 0,
+    "withVisibility": 1,
+    "withModifiers": 0,
+    "withAnnotations": 0.1811,
+    "withKdoc": 0.1068,
+    "withTypeParams": 0.0476,
+    "withComplexity": 0.0946,
+    "withParameters": 0.2095,
+    "withReturnType": 0.6572,
+    "withSuperTypes": 0.1388
+  }
+}
