@@ -23,6 +23,7 @@
     "metric": "ambiguous counted by DECLARATIONS (distinct-file declarations), not distinct kinds",
     "analyzer": "src/ast/real-kotlin-analyzer.ts",
     "analyzerDigest": "a9564e3756cd14fc",
+    "analyzerDigestNote": "sha256(src/ast/real-kotlin-analyzer.ts)[:16], RECORDED AS THE LAST STEP after the analyzer change it describes. THIS DECLARATION IS A PRE-FIX READING and its per-type counts are historical: KDJ-14 (overrides leaf spelling), KD-C6 (`Global` drop, 1,607 fabricated edges), the type-parameter symbols, KDJ-22 (`by`-delegation supertypes), and the `decorates` emitter (this round) all landed AFTER these counts. THREE numbers here are therefore SUPERSEDED and must not be quoted as current: `decorates` reads 0 and the fresh Exposed run reads **3,701 edges** (65 resolved, 3,620 unresolved \u2014 the platform-annotation half, deliberately NOT claimed); `overrides` reads 7 resolved and the arm reads **2,405/2,405**, of which **368 (15.3%) are ancestor-verified and 2,037 (84.7%) self-bound** \u2014 a 100% rate is NOT health and the split travels with the number; and the population is **2,369** admitted `.kt`+`.kts` files, not the 2,346 this file was built against. The current arms are validation/m14/measurements/kotlin-*-Exposed-2026-11-29.* and the Exposed gate runs.",
     "closureArtifact": "validation/m14/results/kotlin-whole-population-closure.json",
     "closureDigest": "sha256:cc8ea728f074f1e3",
     "wallCensus": "validation/m14/measurements/kotlin-wall-census-2026-10-25.json",
