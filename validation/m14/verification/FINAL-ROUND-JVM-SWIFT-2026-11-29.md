@@ -1711,3 +1711,77 @@ always. Three witnesses in one round, and the rule is now in four documents.
 produced were refusals with arithmetic, negatives with A/Bs, and four absent emitters that no total had ever
 shown — because a `0` in an instrument is never a fact about a language until someone proves which of the
 three things it is.**
+
+---
+
+## 28. THE GATE HAS A DEAD-CITATION BLIND SPOT — it reads the doc, never the page
+
+Found while auditing "is anything uncommitted or uncited" after the four BOOM declarations. It is a defect in
+**the arbiter I wrote**, not in any lane.
+
+### 28.1 The defect
+
+`script/m14/verify-final-round-signoff.ts:157` reads:
+
+```ts
+const docPath = path.join(ROOT, `docs/analyzers/${lane}.md`)
+const text = existsSync(docPath) ? readFileSync(docPath, "utf8") : ""
+```
+
+**That is the only text `deadCitations()` ever sees.** The four lanes' actual evidence lives in
+`validation/m14/verification/{LANE}-REVIEW-2026-11-29.md`, and **the gate never opens those files.** So the
+verdict `dead citations 0` is true of the docs and says **nothing** about the 400–1,000-line pages where every
+census and measurement is cited.
+
+### 28.2 What a scan of the pages actually finds — and why most of it is benign
+
+A backtick-path sweep over the four pages plus the ledger returns 30 untracked paths. They fall into three
+classes, and the classes are the finding:
+
+1. **A REPAIR LOG, not live citations.** `SCALA-REVIEW` §"dead citation → redirected to" is a table of
+   citations that were ALREADY repaired, listing the dead path beside its replacement. Both replacement
+   targets are tracked (`validation/m12/results/scala-corpus-errors.json`,
+   `validation/m14/measurements/scala-construct-census.json`) and the struck-through
+   `SCALA-IMPLEMENTS-R3.md` row is explicitly annotated as never committed and discharged. **A repair log
+   must cite the dead path to be a repair log** — flagging these would be flagging the fix.
+2. **CORPUS-RELATIVE PATHS, not repository paths.** `src/scala/collection/immutable/List.scala`,
+   `src/spec/test/SyntaxTest.groovy`, `src/main/groovy/...CliBuilderInternal.groovy` are files **inside the
+   analysed corpora**, not in this repo. They are named to point a reader at the evidence's subject matter
+   and can never be `ls`-able here.
+3. **MEASUREMENT ARTIFACTS THAT WERE NEVER COMMITTED** — the real gaps, and there is a handful
+   (`validation/m14/measurements/kotlin-gate-whole-2026-11-29.txt`,
+   `validation/m14/tmp/{kotlin,swift}-*.json`, `script/m14/tmp/{kotlin,swift}-mutant-run.ts`). These are
+   exactly what the dead-citation rule exists to catch: **a number presented as checkable whose artifact is
+   not in the repository.**
+
+### 28.3 What was fixed, and what is recorded
+
+- **Fixed:** the probes cited from **source comments** are now tracked —
+  `real-kotlin-analyzer.ts:1438` pointed at `.lead-probe/ann-shape.ts`, a scratch path, so *the code cited a
+  file a checkout would not contain*. That is worse than no citation because it reads as proven. Moved to
+  `script/m14/tmp/lead-probe/` and repointed (`f6d4c2d2c`).
+- **Fixed:** swift's `calls` cause table existed only under two filenames that were **shell mistakes**
+  (`--repo=alamofire`, `--repo=duckdb`). Renamed to
+  `validation/m14/measurements/swift-calls-cause-{alamofire,duckdb}-2026-11-29.json`; the junk filenames and
+  two empty artifacts removed.
+- **Recorded, not fixed:** the class-3 artifacts above. They are **named rather than quietly left**, because
+  the round's rule is that an unverifiable citation is a defect even when the number behind it is right —
+  and the honest statement is that **class 3 exists and the gate cannot see it.**
+
+### 28.4 The gate's true scope, stated so nobody over-reads it
+
+**`audit:final-round-signoff` answers four questions about `docs/analyzers/<lane>.md`: are the template's 11
+sections present, are its citations alive, are its headings duplicated, does its digest match the analyzer on
+disk.** It answers **none** of those for the review pages, the measurement files, or the ledger.
+
+⇒ Two consequences worth carrying:
+1. A page can accumulate dead citations while the gate reads **0**, and the four pages here did accumulate
+   three classes of them.
+2. **The same "necessary and not sufficient" caveat now applies to two gates in this round** — the grammar
+   audit cannot see a gap by omission (§25.1), and this one cannot see a citation outside the doc. Both were
+   found the same way: by running the check the gate does NOT run.
+
+**Extending the sweep to `validation/m14/verification/*.md` is a one-line change**, and it should NOT be made
+in this round: it would light up the repair logs and the corpus-relative paths, and distinguishing those from
+class 3 requires knowing which page section a path sits in. **That is a design decision for whoever owns the
+gate next, and it is recorded here rather than guessed at.**
