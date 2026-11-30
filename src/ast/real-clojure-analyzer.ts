@@ -2660,7 +2660,13 @@ export class RealClojureAnalyzer implements ASTEngine.LanguageAnalyzer {
               // so was absent from every file that wrote it.
               const type = typeNameOf(c)
               if (type && proto) {
-                pushRel(type, protocolIdentityOf(protoNode, proto), ASTEngine.RelationshipType.Implements, 0.85, { clojureSpecific: true, isExtendProtocol: true }, c!.startPosition.row + 1)
+                // CLJ-D97 (2026-11-29): the SOURCE of a heritage edge is a TYPE IDENTITY, and the
+                // class table has answered that question at every other site since CLJ-D70
+                // (`(extend-protocol P Object …)` is `java.lang.Object`, `String` is
+                // `java.lang.String`). MEASURED against the lane's own truth: the truth derives
+                // `java.lang.Object` and the analyzer published `Object` — a disagreement the parity
+                // instrument showed as a MISSING row on both sides of the same statement.
+                pushRel(classIdentityOf(type), protocolIdentityOf(protoNode, proto), ASTEngine.RelationshipType.Implements, 0.85, { clojureSpecific: true, isExtendProtocol: true }, c!.startPosition.row + 1)
               }
             }
             patterns["Protocol-based Polymorphism"] = true
@@ -2670,7 +2676,7 @@ export class RealClojureAnalyzer implements ASTEngine.LanguageAnalyzer {
               const c = node.namedChild(i)
               if (c && c.type === "sym_lit") {
                 const proto = resolveQualified(symName(c))
-                if (proto && typeName) pushRel(typeName, protocolIdentityOf(c, proto), ASTEngine.RelationshipType.Implements, 0.85, { clojureSpecific: true, isExtendType: true }, c.startPosition.row + 1)
+                if (proto && typeName) pushRel(classIdentityOf(typeName), protocolIdentityOf(c, proto), ASTEngine.RelationshipType.Implements, 0.85, { clojureSpecific: true, isExtendType: true }, c.startPosition.row + 1)
               }
             }
             patterns["Protocol-based Polymorphism"] = true

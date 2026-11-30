@@ -1,17 +1,52 @@
 {
   "issue": "CLJ1",
-  "note": "C9: protocol-extending forms emit implements edges — extend-protocol attaches the named TYPE as source (String → Ext), reify attaches the enclosing context, and the aliased protocol inside a fn resolves (build → clj.fixture.protos/Ext). Method impls `(ex [_] …)` are DEFINITIONS, not calls: the calls→ex forbid pins the measured false positive `use-reify -[calls]-> px`.",
+  "note": "C9: protocol-extending forms emit implements edges \u2014 extend-protocol attaches the named TYPE as source (String \u2192 Ext), reify attaches the enclosing context, and the aliased protocol inside a fn resolves (build \u2192 clj.fixture.protos/Ext). Method impls `(ex [_] \u2026)` are DEFINITIONS, not calls: the calls\u2192ex forbid pins the measured false positive `use-reify -[calls]-> px`. CLJ-D97 (2026-11-29): the SOURCE of a heritage edge is a TYPE IDENTITY \u2014 `(extend-protocol P String \u2026)` sources `java.lang.String`, the same class table CLJ-D70/D95 apply at every other site. The bare source form is forbidden below.",
   "expectSymbols": [
-    { "name": "Ext", "kind": "interface" },
-    { "name": "ex", "kind": "function" },
-    { "name": "build", "kind": "function" }
+    {
+      "name": "Ext",
+      "kind": "interface"
+    },
+    {
+      "name": "ex",
+      "kind": "function"
+    },
+    {
+      "name": "build",
+      "kind": "function"
+    }
   ],
   "expectRelationships": [
-    { "type": "implements", "from": "String", "target": "Ext", "line_number": 7 },
-    { "type": "implements", "from": "clj.fixture.extend", "target": "Ext", "line_number": 10 },
-    { "type": "implements", "from": "build", "target": "clj.fixture.protos/Ext", "line_number": 14 }
+    {
+      "type": "implements",
+      "from": "java.lang.String",
+      "target": "Ext",
+      "line_number": 7
+    },
+    {
+      "type": "implements",
+      "from": "clj.fixture.extend",
+      "target": "Ext",
+      "line_number": 10
+    },
+    {
+      "type": "implements",
+      "from": "build",
+      "target": "clj.fixture.protos/Ext",
+      "line_number": 14
+    }
   ],
   "forbidRelationships": [
-    { "type": "calls", "target": "ex" }
+    {
+      "type": "calls",
+      "target": "ex"
+    },
+    {
+      "type": "implements",
+      "from": "String"
+    },
+    {
+      "type": "implements",
+      "from": "Object"
+    }
   ]
 }

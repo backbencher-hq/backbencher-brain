@@ -188,6 +188,23 @@ export type TruthEdge = { source: string; target: string; type: ASTEngine.Relati
 // identical `(.toString x)` calls on the same line would show a phantom residual.
 const edgeKey = (e: TruthEdge): string => `${e.source}|${e.type}|${e.target}|${e.callArity ?? ""}|${e.line ?? ""}`
 
+/**
+ * CLJ-D82 parity (2026-11-29): A QUALIFIED DEFINING HEAD IS THE BARE HEAD.
+ *
+ * `(s/defrecord R …)`, `(s/defprotocol P …)` and `(potemkin/defprotocol Q …)` are macros that expand
+ * to the core forms, and the analyzer reads them as such (CLJ-D82). The truth compared the WHOLE
+ * written head against these sets, so it derived NOTHING for a file that used one — and the parity
+ * instrument then reported the analyzer's correct rows as UNEXPLAINED (`RecordSchema ->
+ * MyProtocolWithSchema` in clj-kondo's `corpus/schema/`). A truth that is behind the analyzer is a
+ * false negative generator, which is why the rule lives in both.
+ */
+const bareHeadOf = (name: string): string => {
+  const slash = name.lastIndexOf("/")
+  if (slash < 0) return name
+  const leaf = name.slice(slash + 1)
+  return leaf.length > 0 ? leaf : "/"
+}
+
 /** Names of def-family forms, and the form that OWNS a body. */
 const DEF_HEADS = new Set([
   "def", "defn", "defn-", "defmacro", "defmulti", "defmethod", "defprotocol", "defrecord",
@@ -465,7 +482,7 @@ function walk(root: Node, onList: (node: Node, src: string) => void): void {
       // at the top of the file.
       if (nsTimeline.length > 0 && isTopLevelChild(n)) owner = nsAt(nsTimeline, n.startIndex)
       onList(n, owner)
-      if (DEF_HEADS.has(nm) || isDefLikeHead(nm)) {
+      if (DEF_HEADS.has(bareHeadOf(nm)) || isDefLikeHead(bareHeadOf(nm))) {
         const dn = defNameOf(n)
         if (dn) nextOwner = dn
       } else if (nm === "fn" || nm === "fn*") {
@@ -813,7 +830,7 @@ function isMethodImplPosition(node: Node): boolean {
   const ph = executionHead(parent)
   if (!ph || ph.type !== "sym_lit") return false
   const pname = symName(ph)
-  if (!METHOD_IMPL_FORMS.has(pname)) return false
+  if (!METHOD_IMPL_FORMS.has(bareHeadOf(pname))) return false
   // the extending form's own HEAD is not a method
   return parent.namedChild(0)?.startIndex !== node.startIndex
 }
@@ -1161,7 +1178,7 @@ export function deriveClojureContainsTruth(root: Node): { edges: TruthEdge[]; na
     // only promises to.
     if (nm === "declare") return
     const defnSpelling = /^(?:s|mu)\/defn-?$/.test(nm)
-    if (!DEF_HEADS.has(nm) && !isDefLikeHead(nm) && !defnSpelling) return
+    if (!DEF_HEADS.has(bareHeadOf(nm)) && !isDefLikeHead(bareHeadOf(nm)) && !defnSpelling) return
     const dn = defNameOf(node)
     if (!dn) return
     // THE OWNER IS THE NAMESPACE, AT EVERY DEPTH. A `defn` interns a var in the
@@ -1226,7 +1243,7 @@ export function deriveClojureContainsTruth(root: Node): { edges: TruthEdge[]; na
       }
     }
     let owner = ""
-    if (head === "defrecord" || head === "deftype") {
+    if (bareHeadOf(head) === "defrecord" || bareHeadOf(head) === "deftype") {
       owner = defNameOf(n)
       const fields = n.namedChild(2)
       if (fields && fields.type === "vec_lit") {
@@ -1670,6 +1687,15 @@ export function deriveClojureInstantiatesTruth(root: Node): RelEdge[] {
  * top level — the same attribution `uses` gets, so it is read from the same
  * walk rather than a second one that could disagree.
  */
+/** CLJ-D90 parity: cljs.core's own protocol surface (the analyzer's closed list, mirrored). */
+const CLJS_CORE_PROTOCOLS: ReadonlySet<string> = new Set([
+  "IPending", "IPrintWithWriter", "ISeqable", "IIndexed", "ICollection", "ICounted", "ILookup",
+  "IAssociative", "IMap", "IVector", "ISet", "IStack", "IList", "IFn", "IReduce", "IKVReduce", "IEquiv",
+  "IHash", "IMeta", "IWithMeta", "INamed", "IAtom", "IDeref", "IWatchable", "IWriter", "IReader", "IUUID",
+  "IEncodeClojure", "IMultiFn", "IVolatile", "ICached", "IDrop", "ISequential", "ISorted", "IReversible",
+  "INext", "ICloneable", "IRecord", "IChunkedSeq", "IChunkedNext",
+])
+
 export function deriveClojureTypeRelationTruth(root: Node): RelEdge[] {
   const out: RelEdge[] = []
   const seen = new Set<string>()
@@ -1687,8 +1713,32 @@ export function deriveClojureTypeRelationTruth(root: Node): RelEdge[] {
   // silently. That is CLJ-D47's empty-source bug for the third time in this file, and
   // it cost 6 `extends` edges the moment the two derivations were unified.
   const typeSource = (n: Node): string => activeFunctionOf(root).get(n.startIndex) || nsAt(tl, n.startIndex)
+  /**
+   * CLJ-D70/D91/D97 parity (2026-11-29): A CLASS NAME IN A HERITAGE EDGE IS A CLASS IDENTITY.
+   * The analyzer maps `Object` to `java.lang.Object`, `BigInteger` to `java.math.BigInteger` and an
+   * imported class through the file's own `:import` table (CLJ-D70/D91/D97). The truth published the
+   * written leaf, so the parity instrument showed ONE statement as a MISSING row on one side and an
+   * UNEXPLAINED row on the other — a disagreement that says nothing about the code.
+   *
+   * THE cljs MAPPING IS DELIBERATELY ABSENT HERE, and the asymmetry is declared: the analyzer applies
+   * `cljs.core/<Name>` only in a `.clj[sc]` file (CLJ-D90), and this derivation is not handed the
+   * file path. A truth that guessed the dialect would be wrong in the other direction on a `.clj`
+   * file that names a similarly-spelled protocol — the parity instrument will show those rows, and
+   * they are known.
+   */
+  const typeTable = classTableOf(root)
+  const typeIdentityOf = (written: string): string => {
+    if (!written) return written
+    if (written.includes(".") || written.includes("/")) return written
+    const imported = typeTable.get(written)
+    if (imported) return imported
+    if (JAVA_LANG_CLASSES.has(written)) return `java.lang.${written}`
+    if (written === "BigInteger") return "java.math.BigInteger"
+    if (written === "BigDecimal") return "java.math.BigDecimal"
+    return written
+  }
 
-  const isDefTypeish = (form: string) => form === "deftype" || form === "defrecord"
+  const isDefTypeish = (form: string) => bareHeadOf(form) === "deftype" || bareHeadOf(form) === "defrecord"
   walk(root, (node, ctx) => {
     if (node.type !== "list_lit") return
     if (isLibspecSite(node) || isCaseConstant(node)) return
@@ -1759,14 +1809,14 @@ export function deriveClojureTypeRelationTruth(root: Node): RelEdge[] {
       if (!protoName) return
       for (let i = 2; i < node.namedChildCount; i++) {
         const c = node.namedChild(i)
-        if (c && c.type === "sym_lit") add("implements", R(symName(c)), protoName, protoLine(c))
+        if (c && c.type === "sym_lit") add("implements", typeIdentityOf(R(symName(c))), protoName, protoLine(c))
       }
       return
     }
     if (form === "extend-type") {
       // 4. index 1 is the TYPE; each child from 2 is a protocol it extends.
       const t = node.namedChild(1)
-      const typeName = t && t.type === "sym_lit" ? R(symName(t)) : ""
+      const typeName = t && t.type === "sym_lit" ? typeIdentityOf(R(symName(t))) : ""
       if (!typeName) return
       for (let i = 2; i < node.namedChildCount; i++) {
         const c = node.namedChild(i)
@@ -2416,7 +2466,7 @@ export function deriveClojureCallsTruth(
     // and `(proxy …)` are not invocations whatever supplies the name, and core.clj
     // defines `require`, `import` and `proxy` itself.
     if (LIBSPEC_OR_CLASS_FORMS.has(form)) return
-    if (DEF_HEADS.has(form) || isDefLikeHead(form)) return
+    if (DEF_HEADS.has(bareHeadOf(form)) || isDefLikeHead(bareHeadOf(form))) return
     if (NON_CODE_HEADS.has(form)) return
     if (!shadowedName && NON_CALL_FORMS.has(form)) return
     if (isMethodImplPosition(node)) return
@@ -2995,7 +3045,7 @@ export function deriveClojureOverridesTruth(root: Node): RelEdge[] {
       const h = executionHead(n)
       const head = h && h.type === "sym_lit" ? symName(h) : ""
       if (head === "defprotocol" || head === "definterface") addProtocol(defNameOf(n), n)
-      else if (head === "defrecord" || head === "deftype") {
+      else if (bareHeadOf(head) === "defrecord" || bareHeadOf(head) === "deftype") {
         const type = defNameOf(n)
         if (type) typeNs.set(type, nsHere(n.startIndex))
         // ALL protocol symbols AFTER the fields vector — not "the symbols before the first method
