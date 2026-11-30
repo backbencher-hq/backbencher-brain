@@ -1543,3 +1543,66 @@ against `type ===` tests, every untested node ruled — closes that hole, and it
 any future "is this analyzer complete" question.**
 
 **Its PASS is necessary and not sufficient, and both facts now travel together in the doc.**
+
+---
+
+## 26. THE BOOM DECLARATIONS — two closed, two close, and what each one means
+
+The owner's word for it: **BOOM = this analyzer and its docs are done.** Said once, as a commitment, not a
+status. What follows is the Lead's independent verification of each, run from HEAD rather than read from a
+report.
+
+### 26.1 swift — BOOM (`29ff6174f`)
+
+```
+fixtures 27/27 · mutants 78/78 caught · sign-off 11/11 · 0 dead · 0 dup · digest ok
+grammar PASS refs=116 · fallback 0.000% on alamofire · extFAIL/bindFAIL/causeFAIL 0/0/0
+```
+
+**Two residual types closed by verdict rather than by work, and both verdicts are correct:**
+
+- **`implements` — REFUSED as priced.** 130 unresolved rows / 32 names, all stdlib/Foundation protocols.
+  **The lane's own first two drafts of the vocabulary were WRONG and it says so:** `Encoder` *is* declared
+  (`struct Encoder: MessageToByteEncoder`), and `Error` *is* declared (`public enum Error: Swift.Error`).
+  And it found the rule that inverts the naive reading — **`Sequence` (6 hits) and `View` (5 hits) look
+  declared and are not: every hit is an `extension`, so a grep hit of the form `extension X` is evidence X
+  is EXTERNAL.** 130 rows do not justify an instrument whose failure mode is certifying a project's own
+  conforming type as external. **The 13-name list was DELETED rather than shelved**, so no half-finished
+  claim can be shipped later by mistake.
+- **`extends` — closed as by-design.** The residual follows from `95a339e5a`'s deliberate disposition: a
+  Swift base that is neither declared nor a known protocol is **presumed a class and left UNRESOLVED**
+  rather than guessed, and that choice is what bought **452 fabricated labels to zero**.
+
+**Both numbers stay side by side:** the instrument reads **35.5%** resolved, the lane's own arm reads
+**53.7%** over the same 1,507 files. **The difference is the finding** — it is the round's clearest case of
+an instrument superseded by its own lane's arm, and swift was the first lane to write that disclosure down
+(`analyzerDigestNote`) instead of letting a stale file speak for it.
+
+### 26.2 scala — BOOM (`7a6764262`)
+
+```
+fixtures 88/88 · mutants 50/50 caught · sign-off 11/11 · 0 dead · 0 dup · digest ok
+grammar PASS refs=95 · fallback 0.000% on cats-effect
+```
+**Scala closes at 49.3% — the highest resolved share of the four lanes** — and its `imports` refusal is the
+sharpest census of the round: **`cats` is a SHARED ROOT** (`cats.effect` is this project, `cats.syntax` is
+cats-core), so a root-level claim would certify 124 correct rows and 198 wrong ones. **Same structural test
+as groovy's `java`/`javax`/`jakarta` claim, opposite answer, and only a measurement separates them.**
+
+**The lane's durable contribution is a tier, not a number:** scala is the **only** lane whose `overrides`
+tier can PROVE the ancestor — **78.4% ancestor-verified** against kotlin's 15.3% and groovy's
+0.0%-by-mechanism — and the reason is the `exact-in-file` **signature** tier. **A future optimization that
+dropped that tier would silently turn 78.4% into 0.0% and no total in any instrument would show it.**
+
+### 26.3 What the two closed lanes have in common
+
+**Neither closed by reaching a target. Both closed by being able to say, for every remaining row, why it
+is still there.** swift's last two types were a refusal with arithmetic and a disposition it had chosen
+deliberately months earlier; scala's were a shared-root proof and three censuses. **The deliverable was
+never the percentage — it was that the residual became a set of named, counted, priced classes instead of
+an aggregate.** That is the difference between "we do not know" and "we know exactly why, and here is the
+instrument that would be needed."
+
+### 26.4 Still open
+
+**kotlin** — the last lane. Everything else in this round is closed.
