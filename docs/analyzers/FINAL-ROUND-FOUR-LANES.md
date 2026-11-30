@@ -1363,3 +1363,80 @@ is caught by **exactly** `fsharp/object-leaf-shadow`, 0 → 1 failure.
 `FSHARP_CONSOLE_BUILTINS`, used ~3.8k times per file in Console apps — another **name-based filter
 deciding an edge**, which is now the round's identified defect class (powershell's `f`, bash's `typeset -f`,
 and this one are all the same shape).
+
+## R39 — the name-based-filter class now has FIVE instances, and a sixth lane-level finding
+
+### erlang D-4 (`23c731938`) — a BIF spelling decided whether a call edge existed at all
+
+The fourth instance of the class, and the same shape again: `SPAWN_BIFS.has(callee.text)` returned
+**before any edge was emitted**, so a module declaring its own `spawn/1` and calling it produced the
+declaration and **no call** — the analyzer contradicting itself inside one file. Corpus reach: 5 files,
+37 call sites (`erlang.erl` 19, `proc_lib.erl` 14, plus three). The rule that resolves all four instances
+is now explicit in the code: **a declaration outranks a vocabulary.**
+
+**The fixture's history is the instructive part.** Its first control row asserted that
+`spawn(fun() -> ok end)` — the runtime BIF — must emit no edge. But that call is `spawn/1`, **and the
+fixture itself declares `spawn/1`**. In Erlang a local definition shadows the auto-imported BIF for the
+whole module, so that control **cannot exist in a file that declares the name**. The lane's own words:
+*"My fixture was wrong, not the analyzer: `spawn(fun() -> ok end)` is `spawn/1`, which that file
+declares."* Corrected so the control uses `spawn(M, F, A)` — a genuinely undeclared arity, which is the
+discriminator the fix actually tests.
+
+Gates: fixtures **33/33**, mutants **54/54**, `tsc` clean.
+
+### fsharp FS-P23 (`618f7cf15`) — the same defect in the branch FS-P22 left alone
+
+`FSHARP_CONSOLE_BUILTINS` and the `Console.` prefix were deciding by **spelling alone**. Verified by the
+lead by execution:
+
+```
+shadowed Console module    module Console = let Log s = s -> Console.Log   calls=[Console.Log]   (was dropped)
+bare printfn shadow        let printfn (s:string) = s    -> printfn        calls=[M.printfn]     (was dropped)
+genuine printfn (no decl)                                -> printfn        calls=[]              (correct)
+```
+
+**Why it survived FS-P22 is the finding:** *"It is in the same function — I repaired the object branch
+there, verified `isFSharpBuiltin`, saw a correct branch, and moved on. Fixing a function's first branch is
+not auditing its second."* That is a reviewer-pass hazard worth naming for every lane: **the branch you
+already touched is the branch you stop seeing.**
+
+Two of its fixes came from the fixture failing, not from reading:
+1. Its first rule checked declarations **first**, so a file declaring `module Console` sheltered its own
+   `System.Console.WriteLine`. Caught by its own forbid row. `System.`-qualified paths are now never
+   sheltered.
+2. The genuine-`printfn` assertion **cannot live in `console-shadow.fs` at all** — an F# module-level
+   `let` is in scope for the whole file, so once `let printfn` exists every bare `printfn` denotes it.
+   That half moved to `object-leaf-shadow.fs`, and the reason is written into both fixture headers.
+
+Gates: fixtures **20/20**, mutants **40/40** (2212 → 40), `tsc` clean, inventory 8/8, 21 design decisions.
+
+### bash C2/D3 (`3e26477a1`) — the state page existed nowhere, and now it does
+
+Verified by the lead: **all cited artifacts resolve** (`test -f` over every `validation/m14/…` path on the
+page — zero missing), and the page's arithmetic re-adds exactly:
+
+```
+105,650 + 8,548 + 35,636 + 1,057 + 90 = 150,981   EXACT
+```
+
+**The lane created the page rather than re-pointing the citations**, on the correct reasoning: sibling
+lanes (`GO-STATE.md`, `CSHARP-STATE.md`, `JAVA-STATE.md`) all have state pages, so the missing file was
+the defect — *"re-pointing would have hidden that bash alone lacked one."*
+
+And it refused to dress the residual: the page states **clause 1 FAILS at 44,184 of 150,981**, and says
+plainly that most of it is not closable by any correct claim.
+
+### The class, five instances, all closed
+
+| lane | the spelling that decided | defect | fixed |
+| --- | --- | --- | --- |
+| powershell | `f`/`r` operator aliases in `FLOW_KEYWORDS` | a function named `F` had no call edge | `4bdc74ed7` |
+| bash | `-f` flag on `typeset`/`declare` | an existence test published as `exports` | `48ef4a6d7` |
+| fsharp | `OBJECT_LEAF_METHODS` leaf test | a declared `Equals` call dropped | `cce6b52c0` |
+| fsharp | `FSHARP_CONSOLE_BUILTINS` + `Console.` prefix | a declared `Console.Log`/`printfn` dropped | `618f7cf15` |
+| erlang | `SPAWN_BIFS` spelling | a declared `spawn/1` call dropped | `23c731938` |
+
+**One rule resolves all five: a declaration outranks a vocabulary, and a name is not a fact about a
+position.** Every one was invisible to fixtures, mutants, the completeness inventory and the verdict
+gate, because every gate asks whether the edges that exist are accounted for — none asks whether a
+legitimate edge is missing.
