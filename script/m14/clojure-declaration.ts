@@ -33,7 +33,7 @@ const ROOT = path.resolve(import.meta.dir, "..", "..")
 // population a reader here could not re-walk, and its counts were unreproducible for that reason
 // alone. The extension set is the ROUTER's own (`clj,cljs,cljc,edn`) so this arm and the census the
 // declaration cross-checks (script/m14/clojure-census.ts) are the SAME SET.
-const ARM = path.join(ROOT, "validation/m14/measurements/clojure-gate-d76fix-2026-11-29.txt")
+const ARM = path.join(ROOT, "validation/m14/measurements/clojure-gate-correctness-2026-11-29.txt")
 const CENSUS = path.join(ROOT, "validation/m14/measurements/clojure-wall-census.json")
 const OUT = path.join(ROOT, "validation/m14/instruments/clojure/incoming-declaration.json")
 
@@ -260,6 +260,34 @@ const decl = {
   causeRulingsNote:
     "EVERY WALL IS DISPOSITIONED WITH A COUNT, A POPULATION, AND A FALSIFIER THAT HAS A RUN AND A WOULD-FAIL. The counts come from TWO INSTRUMENTS over the SAME 646-file population: the ARBITER's columns (the arm's TABLE 1) for the classes the arbiter decides, and the ANALYZER's own metadata (the wall census) for the classes the analyzer's rows carry. The two populations are the same 646 files and the generator refuses to write if they are not.",
   causeRulings,
+  // ── D8.2 (2026-11-29): CORRECTNESS, BESIDE RESOLUTION ──────────────────────────────────────────
+  // The arbiter answers "was a declaration found". These numbers answer the question it explicitly
+  // declines: COULD THAT DECLARATION BE THE RIGHT ONE. They are read from the ratchet's own baseline
+  // file rather than recomputed here, so this declaration, the ratchet and the deep-review page can
+  // never disagree about the same measurement.
+  correctness: (() => {
+    const p = path.join(ROOT, "validation/m14/measurements/clojure-correctness-thresholds.json")
+    try {
+      const t = JSON.parse(readFileSync(p, "utf8"))
+      return {
+        instrument:
+          "script/m14/clojure/false-resolution-census.ts (is the binding possible in the file's own scope?) and " +
+          "script/m14/clojure/edge-truth-audit.ts (does each row's own claim hold?) — both over the same 646-file population",
+        ratchet: "script/m14/clojure/correctness-ratchet.ts — exit 1 when any class goes UP (a ratchet, not a target)",
+        wrongBound: t.wrongBound,
+        auditedViolations: t.auditedViolations,
+        note:
+          "RESOLUTION IS NOT CORRECTNESS. A row can resolve and still name a declaration the file's scope " +
+          "cannot reach — 485 such rows are counted here (447 calls · 1 implements · 37 references), and " +
+          "every one is either refused at the analyzer (a member read on an unwritten receiver carries " +
+          "ownerAbsent, CLJ-D87) or named with its cause in the deep-review page. The audited violations " +
+          "are the row-level claims (export target in this file's namespace, contains owner is the real " +
+          "owner, override endpoints are member identities, class targets are class-shaped).",
+      }
+    } catch {
+      return { note: "THE CORRECTNESS BASELINE IS ABSENT — an unknown is not a zero. Run script/m14/clojure/correctness-ratchet.ts --update." }
+    }
+  })(),
   resolution_caveats: [
     `A CAUSE IS STATED, NOT RESOLVED: ${total!.causeOK} edges carry a DECLARED cause (bucket 3) and live in otherUnresolved, never in resolved — the analyzer's scope is PER FILE and the arbiter (which holds the project) is what answers them. All ${total!.causeOK} are \`causeOK\` edges and 0 are \`causeFAIL\`.`,
     `AMBIGUOUS COUNTS DECLARATIONS, NOT KINDS: ${total!.ambDecl} edges. The by-KIND count is ${total!.ambKind} and it is a SUBSET of the by-declaration count — the instrument prints it beside it and it is NEVER added. A number of ${total!.ambDecl} and a number of ${total!.ambKind} are the same edges counted two ways.`,
