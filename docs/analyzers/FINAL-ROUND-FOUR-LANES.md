@@ -1899,3 +1899,36 @@ evidence says that is where the remaining probability sits.
 pin a CONSTRUCT" is a test-quality sweep with no known defect behind it, and the four lanes have now
 produced nine defects of which none came from that direction. Naming it as an open, priced gap is a
 legitimate result; writing DONE over it would not be.
+
+## R50 — fsharp found the most dangerous doc defect of the round: HISTORY that reads as CURRENT
+
+Verified by the lead. `docs/analyzers/fsharp.md:2481` carries a table row presenting:
+
+> "the whole population: **10,138 files, 1,121,081 edges — 393,397 resolved (35.1%), 161,959 ambiguous,
+> 548,600 unresolved, 16,057 claims VERIFIED and 1,068 REFUTED**"
+
+Every one of those describes **pass 12**, which shipped the GENERIC external marker. That marker was
+**refuted 1,068 times and retired on 2026-10-09**. The lane's current state is the opposite:
+
+```
+current arm: 1,304,269 edges, 26/26 repos, extOK 10,027, extFAIL 0
+```
+
+**A reader consulting that table would conclude the lane ships 1,068 refuted claims** — the exact inverse of
+the truth, sitting in the doc as though it were a current measurement. No gate catches this: the numbers are
+individually real, correctly formatted and once true. They are simply about a mechanism that no longer
+exists.
+
+**This is a distinct defect class from the stale-population one the round has policed all along.** A stale
+number has a *moved* population and can be corrected by re-running. A historical number has a *retired
+mechanism* and can only be corrected by naming the retirement beside it — which is what the lane is doing:
+keeping the pass-12 table as the record of what it measured, and stating the retirement and the current
+`0 refuted` in the same block rather than leaving a reader to reconstruct it.
+
+The lane's own justification is the sentence worth keeping: *"the numbers are kept as the record of what
+pass 12 measured and the retirement is stated BESIDE them rather than left for the reader to reconstruct."*
+
+**Still in flight (lead-verified uncommitted):** `docs/analyzers/fsharp.md` + `arm.sh` + a new
+`fsharp-arm-repos-2026-11-29-HEAD.txt`. Fixtures **21/21** with the working tree applied. The lane has
+correctly held its BOOM declaration until the doc's numbers come from this HEAD — and it is the only lane to
+hold one voluntarily rather than be told.
