@@ -1,5 +1,58 @@
 # Changelog
 
+## 0.2.4 — the analyzer lanes at boom, and the honest answer to "is bb useful?"
+
+Two things landed since 0.2.3: **399 commits of analyzer work across fifteen language lanes**, and
+**the first measurement that answers what bb is for**.
+
+### The answer: bb is measurably useful, on one specific question
+
+Measured on `dotnet/aspnetcore` — **11,875 files, 174,673 symbols, 1,101,917 relationships**. The
+question asked of both tools: *which functions call the C macro `DBGERROR_HR`?*
+
+| | answer |
+|---|---|
+| grep | **732 call LINES across 22 files** — no function names |
+| `bb_impact` | **48 NAMED caller functions**, depth 5 declared, 178 known |
+
+Verified against source: **60/60** randomly sampled facts are correct (100%), and **48/48** callers
+are correct (44 direct, 4 transitive). A per-language language server cannot produce this edge at
+all: the call is in C++, the definition is in a C header, and no single-language server models the
+crossing.
+
+**What is not claimed.** An agent-outcome benefit is still unproven — the earlier campaign found no
+measurable agent benefit on 686-file JS/TS localization tasks graded on file sets (mean Δ −0.049,
+p=0.33). That result stands. bb is better than grep at *structural cross-language questions*; it is
+not measurably better at *localization in a small single-language repository*.
+
+### Three defects had to be fixed before the answer was reachable
+
+The capability existed and the surface hid it. All three are fixed and gated red-then-green:
+
+- **every `bridge_mechanism = "name-resolution"` row was discarded** from the fact list, so a symbol
+  with 722 stored rows answered `factCount: 0`. A name-resolution row is now a candidate only when
+  it has **no stored call site** — measured on that index, the 932 rows carrying a call site were
+  real calls and the 9 without one were name collisions.
+- **the note explaining an empty answer named the wrong cause** ("cannot name a language pair" beside
+  `unpairableRowCount: 0`), while the two counters that actually fired were never surfaced.
+- **`bb_health` reported `complete` for an index the run marked `partial`** — the repersist after
+  post-processing decided status from parse errors only and overwrote the derived-failure status.
+  The cross-language table was empty across all 1,101,917 rows until `bb index --post` re-ran it.
+
+Gates: `verify-cross-language` **48/48** (8/8 mutants), hover **21/21** (5/5), `verify-i2` **27/28**
+(one environmental), selftest **50/50**, public surface **PASS**.
+
+### Fifteen analyzer lanes, and what the gates could not see
+
+Fifteen language lanes reached boom in this window. The number that matters is not the commit count
+but this: **fifteen defects were found in analyzers that were green on every gate beforehand** —
+gate-invisible defects, which is a statement about the gates as much as the analyzers. Each lane's
+partition identity closed exactly on its population, so the corrections are arithmetic rather than
+assertions. The lanes and their evidence are recorded under `docs/analyzers/`.
+
+A compile error in the Groovy analyzer (`tpNode` possibly null, committed on HEAD) is fixed here: the
+filter's element type was nullable and every property read on it failed typecheck.
+
 ## 0.2.3 — the JavaScript and TypeScript receivers, and an answer that names its project
 
 Two lines of work, both verified on the tree that ships.
