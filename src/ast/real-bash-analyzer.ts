@@ -2967,7 +2967,27 @@ private extractAssignment(
       patterns.add("Destructive File Operation")
     }
 
-    if (SHELL_BUILTINS.has(cmdName)) return
+    // ── A DECLARATION OUTRANKS A BUILTIN NAME (BD20) ─────────────────────────────────────────────
+    //
+    // The match below is a SPELLING test, and the fleet's five gate-invisible defects this round
+    // all shared that shape: a name deciding what a DECLARATION should have decided. A real builtin
+    // is not a project symbol, so suppressing its edge is right. But bash resolves a FUNCTION
+    // before a builtin, so a file that declares `test()` or `help()` SHADOWS the builtin and every
+    // call to it is a call to that declaration:
+    //
+    //     test() { echo SHADOWED; }
+    //     test            -> SHADOWED          (verified by running bash, not by reading a manual)
+    //
+    // MEASURED, whole admitted population (3,367 files, `probe-bash-builtin-shadowing.mts`):
+    // 8 files declare a function whose name is in SHELL_BUILTINS, and the name match dropped
+    // **51 call sites** — `test` 35 (duckdb/test/sqlite/validate_tags_usage.sh:40 declares it,
+    // called 35 times), `help` 14 (docker/hack/vendor.sh:77 declares it, called at :93), `popd` 1,
+    // `pushd` 1. Every one is a real edge to a real declaration in its own file.
+    //
+    // `localFunctions` is complete before the branch walk (`:434`), so this is a lookup, not a
+    // second pass. The edge below then sets `isFunctionCall: true` / `isExternalCommand: false`
+    // from that same set, which is the correct pair for a shadowed call.
+    if (SHELL_BUILTINS.has(cmdName) && !ctx.localFunctions.has(cmdName)) return
     // A `case` arm's commands are ordinary calls — `case $1 in install)
     // apt-get install foo ;; esac` installs something, and a reader asking "what
     // does this script install?" must see it. The arm's PATTERN is a `word` or
