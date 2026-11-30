@@ -1,0 +1,36 @@
+[INFO] [02:26:51] [ast-engine] tree-sitter core initialized {"wasmFile":"/tmp/bb-ts-core.wasm"}
+[INFO] [02:26:51] [ast-engine] language grammar allocated {"language":"python"}
+[INFO] [02:26:51] [ast-engine] language parser loaded {"language":"python","wasmPath":"/tmp/bb-wasm_tree-sitter-python_tree-sitter-python.wasm_2685290_gs9sp5"}
+[INFO] [02:27:50] [ast-engine] language parser loaded {"language":"python","wasmPath":"/tmp/bb-wasm_tree-sitter-python_tree-sitter-python.wasm_2685290_rcniqvy"}
+files=921  types compared: contains, extends, implements, overrides, calls, instantiates, uses, references, imports, exports, decorates
+
+TYPE         agreed   missing  unexplained  
+contains     10004    0        0            
+extends      911      0        0            
+implements   21       0        0            
+overrides    134      0        0            
+calls        24607    0        0            
+instantiates 798      0        0            
+uses         10922    0        0            
+references   7178     0        0            
+imports      8868     0        0            
+exports      1485     0        0            
+decorates    1353     0        0            
+
+declared guesses (analyzer labelled them uncertain): 767  confirmed by tree=0  refuted=767
+
+REFUTED GUESSES overrides (767 total, showing 8):
+   schema_coordinate_lexer.py SchemaCoordinateLexer.read_next_token -> read_next_token
+   location.py SourceLocation.formatted -> formatted
+   location.py SourceLocation.__eq__ -> __eq__
+   location.py SourceLocation.__ne__ -> __ne__
+   location.py SourceLocation.__hash__ -> __hash__
+   printer.py PrintAstVisitor.leave_name -> leave_name
+   printer.py PrintAstVisitor.leave_variable -> leave_variable
+   printer.py PrintAstVisitor.leave_document -> leave_document
+
+MULTIPLICITY DISAGREEMENT (2): both sides carry the edge, in different numbers:
+
+  overrides (2 total, showing 2):
+   specifiers.py Specifier.prereleases -> prereleases  truth=1 analyzer=2
+   specifiers.py SpecifierSet.prereleases -> prereleases  truth=1 analyzer=2
