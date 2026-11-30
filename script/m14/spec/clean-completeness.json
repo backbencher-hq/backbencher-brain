@@ -309,6 +309,48 @@
         "ruling": "A polymorphic instance (last argument a TYPE VARIABLE) collapses its owner to the class and publishes no self-override.",
         "reason": "Composing `<target>.<member>` for `instance List [!] a` asserts a declaration overrides itself; the analyzer declines it by rule and the oracle now mirrors that.",
         "evidence": "oracle overrides rule"
+      },
+      {
+        "id": "CL-D17",
+        "node_type": "special_block",
+        "ruling": "A `special` block is ONE FLAT STREAM of `param=Type` bindings, and every type in it is a `references` edge owned by the enclosing declaration.",
+        "reason": "A member can bind several parameters at once (`Avg :: … special l=[],e=Int;`), and the grammar then lists variables, `=`s and types as plain children of the BLOCK — the `special_member` wrapper has no `type` field, so the field read published nothing (66 rows on clean-stdlib/StdOverloadedList.dcl).",
+        "evidence": "references 8,079 -> 8,160 analyzer-side; fixture clean/special-multi-binding; mutant clean/special-member-field-only"
+      },
+      {
+        "id": "CL-D18",
+        "node_type": "where_block",
+        "ruling": "A where-local's OWN where block belongs to it, and a block may arrive wrapped in one `local_binding` or hang off the last alternative; a direct block child wins.",
+        "reason": "The namespace branch set the frame but never pushed its binders (288 `calls` rows), and reading only the block's direct children registered nothing where the grammar groups a block.",
+        "evidence": "calls 149/58 -> 89/47 analyzer-only/truth-only"
+      },
+      {
+        "id": "CL-D19",
+        "node_type": "instance_declaration",
+        "ruling": "An instance's target is the LAST argument that names a TYPE (constraint markers skipped, applications by head, `?`-family by marker); a polymorphic instance whose last argument is a type variable collapses to the class.",
+        "reason": "Mirrors `instanceTargetName` rule for rule; the old text shortcut read `{32#.a}` as `32` and produced `implements 32 -> UList` plus twenty override sources.",
+        "evidence": "implements truth-only 11 -> 0; overrides truth-only 20 -> 0"
+      },
+      {
+        "id": "CL-D20",
+        "node_type": "instance_member",
+        "ruling": "An instance member's name comes from EITHER half — the `instance_member` signature or the definition — and pairs with the class member of the same name.",
+        "reason": "In StdFile.icl the instance writes `sfopen :: …` in the wrapper and the definition OUTSIDE it, so a definitions-only rule paired three of four FileSystem members.",
+        "evidence": "overrides 30 analyzer-only / 20 truth-only -> 0 / 0"
+      },
+      {
+        "id": "CL-D21",
+        "node_type": "application",
+        "ruling": "A single-quoted qualified call names its module with the quotes removed (`'SP'.callProcess` -> `SP.callProcess`).",
+        "reason": "Stripping only the outer quotes left `SP'.callProcess`, a target no symbol carries.",
+        "evidence": "differential calls"
+      },
+      {
+        "id": "CL-D22",
+        "node_type": "definition module",
+        "ruling": "BOTH files of a module declare it, and the duplicate declaration STAYS.",
+        "reason": "Suppressing the interface's module symbol takes imports from 1 to 572 of 1,560 resolved (641 -> 70 ambiguous) and total resolved 21,544 -> 22,683 — but an export list is resolved against a top-level symbol, so four fixtures failed with `export(s) … do not resolve to a top-level symbol`. `visibility: local` does not help (the gate counts local declarations; imports fell back to 1). The ambiguity is a property of Clean's two-file module, not a defect to hide.",
+        "evidence": "validation/m14/measurements/clean-gate-2026-11-29.txt; clean/definition-module-interface"
       }
     ],
     "rulings_without_a_bucket": {

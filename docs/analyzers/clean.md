@@ -7,16 +7,20 @@
 >
 > | label | analyzer-only → after | truth-only → after |
 > |---|---:|---:|
-> | references | 6,439 → **86** | 0 → **101** |
-> | calls | 1,378 → **160** | 66 → **69** |
+> | references | 6,439 → **81** | 0 → **36** |
+> | calls | 1,378 → **89** | 66 → **47** |
 > | instantiates | 22 → **2** | 962 → **1** |
-> | implements | 172 → **10** | 0 → **11** |
-> | overrides | 199 → **30** | 0 (no oracle) → **20** (an oracle now exists) |
+> | implements | 172 → **10** | 0 → **0** |
+> | overrides | 199 → **0** | 0 (no oracle) → **0** (an oracle exists, and the two sides agree) |
 >
-> Differential on every file of both corpora: **Clyde 2 MISSING / 46 unexplained (1.9%)**,
-> **clean-stdlib 0 / 32 (2.7%)** — against 472/475 and 14/307 at the start of the pass
+> Differential on every file of both corpora: **Clyde 2 MISSING / 28 unexplained (1.1%)**,
+> **clean-stdlib 0 / 14 (1.2%)** — against 472/475 and 14/307 at the start of the pass
 > (`validation/m14/measurements/clean-differential-2026-11-29.txt`). The residuals are enumerated with
 > their counts in `validation/m14/measurements/clean-done-audit-2026-11-29.md`.
+>
+> Gates at the end of the pass: fixtures **16/16**, mutants **27/27 caught**, fixture coverage
+> uncovered 0 / dead literals 0, analyzer hygiene clean, **0 regex literals**, and the population gate
+> over all 312 files: 30,968 edges, 21,602 resolved, **extFAIL 0**.
 >
 > Two CONTRACT changes, each with its measured reason:
 > 1. **`imports` names the MODULE, not `<module>:<item>`.** The old spelling named a string no
