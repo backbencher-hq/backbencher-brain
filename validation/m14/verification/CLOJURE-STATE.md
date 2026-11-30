@@ -162,6 +162,53 @@ arm files name their root.
 5. **`are`-style macro operands**: `clojure.test/are` expands its template per row; the reference resolves only when the `:refer` is
    read before the use (the positional refer table does that) — the remaining rows are the `not-in-file` case.
 
+## 6b. THE CORRECTNESS ARM (2026-11-29, after the owner refused the first DONE)
+
+**Resolution was never the question the owner asked**, and the incoming gate says so in its own header.
+Two instruments now measure whether a resolved row points at the RIGHT declaration, both over the same
+646-file population:
+
+| instrument | question | first measurement | now |
+|---|---|---|---|
+| `script/m14/clojure/false-resolution-census.ts` | is the binding POSSIBLE in the file's own scope? | **1,325** wrong-bound | **485** (calls 447 · implements 1 · references 37) |
+| `script/m14/clojure/edge-truth-audit.ts` | does each row's own claim hold? | 703 (235 after the audit's own false positives were removed) | **1** (+383 undecidable per file, reported and not charged) |
+
+`script/m14/clojure/correctness-ratchet.ts` turns both into a GATE: down is a pass, equal is a pass,
+UP fails with the class named, and `--update` is the only way to move the baseline. **Its teeth were
+verified** — a baseline planted at 400 against a measured 485 made the gate exit 1 with
+`wrong-bound rows 485 (baseline 400, UP 85)`, and the real baseline was then restored.
+
+Fourteen rules came out of it (CLJ-D82 … CLJ-D97), each with a fixture in both directions and a mutant:
+qualified defining macros, `import-vars`, nested destructuring, method-impl params + `are`, class-qualified
+static member reads, the owner channel's refusal for an unwritten receiver, keyword spec keys vs exports,
+`:refer-clojure :exclude/:only/:rename`, cljs.core protocols, Clojure's default imports, referred protocols,
+prefix-list refers, the `nil` type as an edge source, duplicate rows, foreign override sources and heritage
+source identities. The full account with every number is
+`validation/m14/verification/CLOJURE-DEEP-REVIEW-2026-11-29.md`.
+
+**The arm moved DOWN and that is the record**: 43,589 edges · 30,083 resolved · 8,413 extOK · 1,044
+bindOK · 470 ambiguous · 2,768 unresolved. 608 rows the name model had bound to a stranger are now
+honest NULLs (2,577 member reads the owner channel refuses, 347 that became verified-external because
+they now name their class, 61 binding-spelled).
+
+**Parity** (`script/m14/clojure/parity.ts`, which replaces the F5 harness that stopped finishing):
+clojure calls 97.90 % · uses 87.47 % · contains 97.04 % · instantiates 96.96 % · types 87.43 % ·
+exports 99.96 % · overrides 100 % · imports 100 %; clj-kondo calls 96.84 % · uses 92.51 % · contains
+99.57 % · instantiates 96.40 % · types 77.87 % · exports 99.91 % · overrides 100 % · imports 100 %.
+The residual is named per label in the instrument's own samples, and the truth's two lags (cljs.core
+dialect, `(s/defrecord …)` at 3 sites) are declared in its source rather than absorbed.
+
+**Three questions closed without a change, each with its evidence:**
+- *Out-of-project class targets* (extends/implements/instantiates residual) are already dispositioned by
+  the declaration's `java-jvm-interop` (4,570) and `library-dependency` (6,658) causes, each with a count
+  and a falsifier — no new claim is invented for them.
+- *Duplicate symbols* (`inline_def.clj` publishes five `foo`): the model is ONE SYMBOL PER DECLARATION
+  (ids carry the line), and `contains`/`exports` dedupe to one row (CLJ-D33/D69) — the decision is stated
+  rather than the rows collapsed.
+- *`references slingshot -> log`* is CORRECT: the file has three `ns` forms and the require is under the
+  third. The audit reports 0 unattributed sources; the census's `references` residue is a corpus fixture
+  requiring a namespace nobody declares.
+
 ## 7. DONE — the lane's verdict, and what it does NOT claim
 
 The lane is **DONE** on the owner's six conditions (§1), and the resolution residual is **stated, counted and ruled** rather than
