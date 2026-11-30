@@ -1,0 +1,31 @@
+{
+  "generatedFrom": {
+    "analyzerSha256": "71892ed2c5ece15fed4a864158326dd4c7d74abbb9c60c17f65e2b4c12ead833",
+    "corpusRoot": "/home/ishaq2321/bb_tests/repositories"
+  },
+  "population": {
+    "files": 646,
+    "repos": 3
+  },
+  "wrongBound": {
+    "total": 485,
+    "byType": {
+      "calls": 447,
+      "implements": 1,
+      "references": 37
+    }
+  },
+  "auditedViolations": {
+    "total": 1,
+    "byCheck": {
+      "instantiates.heritage-same-namespace-candidate": 235,
+      "implements.heritage-same-namespace-candidate": 102,
+      "overrides.source-owner-foreign": 37,
+      "overrides.source-owner-nil-type": 8,
+      "implements.bare-class-not-imported": 1,
+      "extends.heritage-same-namespace-candidate": 1
+    },
+    "undecidablePerFile": 383
+  },
+  "ratchet": "a later run may go DOWN; going UP fails"
+}

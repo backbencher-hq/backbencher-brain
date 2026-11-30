@@ -8,10 +8,10 @@
     "corpusTotal": 646,
     "corpusRepos": 3,
     "parsed": 646,
-    "qualifiedNameAliases": 9107,
+    "qualifiedNameAliases": 9176,
     "metric": "ambiguous counted by DECLARATIONS (distinct-file declarations), not distinct kinds",
     "analyzer": "src/ast/real-clojure-analyzer.ts",
-    "analyzerDigest": "sha256:336ced8adf06aaa5",
+    "analyzerDigest": "sha256:71892ed2c5ece15f",
     "generated": "2026-11-29",
     "population": "parsed=646/646 admitted=646 exts=clj,cljs,cljc,edn index=yes rule=git-ls-files@each-checkout+1MiB-cap,no-stride",
     "populationRule": "THE POPULATION IS `git ls-files` INSIDE EACH CHECKOUT OF THE CORPUS ROOT, restricted to .clj/.cljs/.cljc/.edn and to files at or under the 1 MiB cap — NOT a walk of the disk, which would also find untracked files the repositories do not carry. MEASURED OVER /home/ishaq2321/bb_tests/repositories: 183 symlinked DIRECTORY ENTRIES followed by the walk, 73 DISTINCT real paths behind them, deduplicated=false (a repeat target is counted per entry, because the walk really did enter each one). Both numbers are published rather than one, so a reader comparing this population with another lane's knows whether either deduplicated.",
@@ -39,7 +39,7 @@
     "classMapping": "THE FIVE DECLARATION BUCKETS ARE THE GATE's CLASSES, MAPPED ONCE, HERE, SO NOTHING IS HIDDEN: resolved = resolved (collRes is a SUBSET of resolved and is never added — it is the tie-break's picks, 2,075 of them); ambiguous = amb(decl) (amb(kind) is a SUBSET of amb(decl), 484 of them, reported beside it and NEVER added); otherUnresolved = unresolved + bindOK + bind? + bindFAIL + causeOK + causeFAIL (a causeOK edge is STATED, not resolved — the gate says 'NEVER folded into resolved'); external = extOK + ext? + extFAIL; unclassed = 0, ALWAYS. THE CLOSURE: resolved + ambiguous + otherUnresolved + external + unclassed = edges, EXACTLY — and the generator REFUSES to write the file if it does not add up, per type and over all types.",
     "edgeBucketsNote": "THE EDGE BUCKETS ARE THE POPULATION's — every admitted file is measured exactly once, so the edge counts are unbiased.",
     "resolutionBucketsNote": "THE RESOLUTION BUCKETS ARE THE ARBITER's, and the arbiter resolves in a PROJECT SCOPE: a name collision in a half of the corpus that is not in the slice is INVISIBLE, so the name reads unique and the edge resolves. The scope and its consequence are named here so no reader assumes a resolved bucket means what another lane's resolved bucket means.",
-    "source": "the arm's own TABLE 1, validation/m14/measurements/clojure-gate-d76fix-2026-11-29.txt (whole-population arm, cap 0, no stride) — the lane's declaration is RATCHETED against this file, so a class can only move by re-running the arm and regenerating"
+    "source": "the arm's own TABLE 1, validation/m14/measurements/clojure-gate-correctness-2026-11-29.txt (whole-population arm, cap 0, no stride) — the lane's declaration is RATCHETED against this file, so a class can only move by re-running the arm and regenerating"
   },
   "rules": [],
   "notes": [
@@ -48,42 +48,42 @@
   ],
   "types": {
     "calls": {
-      "resolved": 14129,
-      "external": 4919,
-      "ambiguous": 243,
-      "otherUnresolved": 1164,
+      "resolved": 14196,
+      "external": 4883,
+      "ambiguous": 221,
+      "otherUnresolved": 1176,
       "unclassed": 0
     },
     "uses": {
-      "resolved": 861,
-      "external": 334,
-      "ambiguous": 278,
-      "otherUnresolved": 2295,
+      "resolved": 490,
+      "external": 676,
+      "ambiguous": 0,
+      "otherUnresolved": 2601,
       "unclassed": 0
     },
     "contains": {
-      "resolved": 6494,
+      "resolved": 6552,
       "external": 0,
       "ambiguous": 0,
       "otherUnresolved": 0,
       "unclassed": 0
     },
     "imports": {
-      "resolved": 714,
-      "external": 657,
+      "resolved": 732,
+      "external": 661,
       "ambiguous": 58,
       "otherUnresolved": 0,
       "unclassed": 0
     },
     "references": {
-      "resolved": 2993,
-      "external": 2138,
+      "resolved": 3011,
+      "external": 2137,
       "ambiguous": 89,
       "otherUnresolved": 16,
       "unclassed": 0
     },
     "exports": {
-      "resolved": 4492,
+      "resolved": 4547,
       "external": 0,
       "ambiguous": 98,
       "otherUnresolved": 0,
@@ -97,24 +97,24 @@
       "unclassed": 0
     },
     "implements": {
-      "resolved": 172,
-      "external": 112,
+      "resolved": 173,
+      "external": 115,
       "ambiguous": 0,
-      "otherUnresolved": 2,
+      "otherUnresolved": 0,
       "unclassed": 0
     },
     "overrides": {
-      "resolved": 143,
+      "resolved": 145,
       "external": 0,
       "ambiguous": 4,
       "otherUnresolved": 0,
       "unclassed": 0
     },
     "instantiates": {
-      "resolved": 228,
-      "external": 712,
+      "resolved": 236,
+      "external": 721,
       "ambiguous": 0,
-      "otherUnresolved": 26,
+      "otherUnresolved": 9,
       "unclassed": 0
     },
     "decorates": {
@@ -226,7 +226,7 @@
       }
     },
     "name-model-ambiguity": {
-      "count": 770,
+      "count": 470,
       "countedBy": "script/m14/incoming-gate.ts TABLE 1 (the ARBITER's amb(decl) column) over the same 646-file population",
       "population": "parsed=646/646 admitted=646 exts=clj,cljs,cljc,edn index=yes rule=git-ls-files@each-checkout+1MiB-cap,no-stride",
       "what": "the target has MORE THAN ONE declaration in the project, so the project-scoped name model cannot choose — production's tie-break picks one and the row is resolved",
@@ -237,7 +237,7 @@
       }
     },
     "unresolved-without-a-declaration": {
-      "count": 2530,
+      "count": 2768,
       "countedBy": "script/m14/incoming-gate.ts TABLE 1 (the ARBITER's unresolved column) over the same 646-file population",
       "population": "parsed=646/646 admitted=646 exts=clj,cljs,cljc,edn index=yes rule=git-ls-files@each-checkout+1MiB-cap,no-stride",
       "what": "the target names nothing the project declares and nothing the project imports — a macro-created var, a dynamic invocation, or a genuinely absent name",
@@ -248,7 +248,7 @@
       }
     },
     "unverified-external-claims": {
-      "count": 852,
+      "count": 811,
       "countedBy": "script/m14/incoming-gate.ts TABLE 1 (the ARBITER's ext? column) over the same 646-file population",
       "population": "parsed=646/646 admitted=646 exts=clj,cljs,cljc,edn index=yes rule=git-ls-files@each-checkout+1MiB-cap,no-stride",
       "what": "the edge carries an external claim (language namespace or package scope) and NO project fact can reach it — the claim is stated, not confirmed",
@@ -259,12 +259,37 @@
       }
     }
   },
+  "correctness": {
+    "instrument": "script/m14/clojure/false-resolution-census.ts (is the binding possible in the file's own scope?) and script/m14/clojure/edge-truth-audit.ts (does each row's own claim hold?) — both over the same 646-file population",
+    "ratchet": "script/m14/clojure/correctness-ratchet.ts — exit 1 when any class goes UP (a ratchet, not a target)",
+    "wrongBound": {
+      "total": 485,
+      "byType": {
+        "calls": 447,
+        "implements": 1,
+        "references": 37
+      }
+    },
+    "auditedViolations": {
+      "total": 1,
+      "byCheck": {
+        "instantiates.heritage-same-namespace-candidate": 235,
+        "implements.heritage-same-namespace-candidate": 102,
+        "overrides.source-owner-foreign": 37,
+        "overrides.source-owner-nil-type": 8,
+        "implements.bare-class-not-imported": 1,
+        "extends.heritage-same-namespace-candidate": 1
+      },
+      "undecidablePerFile": 383
+    },
+    "note": "RESOLUTION IS NOT CORRECTNESS. A row can resolve and still name a declaration the file's scope cannot reach — 485 such rows are counted here (447 calls · 1 implements · 37 references), and every one is either refused at the analyzer (a member read on an unwritten receiver carries ownerAbsent, CLJ-D87) or named with its cause in the deep-review page. The audited violations are the row-level claims (export target in this file's namespace, contains owner is the real owner, override endpoints are member identities, class targets are class-shaped)."
+  },
   "resolution_caveats": [
     "A CAUSE IS STATED, NOT RESOLVED: 0 edges carry a DECLARED cause (bucket 3) and live in otherUnresolved, never in resolved — the analyzer's scope is PER FILE and the arbiter (which holds the project) is what answers them. All 0 are `causeOK` edges and 0 are `causeFAIL`.",
-    "AMBIGUOUS COUNTS DECLARATIONS, NOT KINDS: 770 edges. The by-KIND count is 121 and it is a SUBSET of the by-declaration count — the instrument prints it beside it and it is NEVER added. A number of 770 and a number of 121 are the same edges counted two ways.",
-    "2049 OF THE 30227 RESOLVED EDGES ARE TIE-BREAK PICKS (the instrument's collRes): the target had MORE THAN ONE declaration and production's tie-break chose one. The fleet's own indexer measures 37,318 of 49,729 such picks as WRONG — so this lane's `resolved` INCLUDES picks the fleet's measurement calls wrong, and a reader comparing it with a lane whose `resolved` means 'the target was found' must know that.",
-    "EXTERNAL IS A CLAIM, NOT A RESOLUTION: 8903 edges live in `external`, of which 8051 the project CONFIRMS, 852 no check can reach, and 0 the project REFUTES (0 measured — a refuted claim is charged against the lane). None of them is a resolution, and none of them is folded into `resolved`.",
-    "THE TWO POPULATIONS DIFFER AND THE DECLARATION SAYS WHICH IS WHICH: the arm's TABLE 1 counts 43413 edges (the ARBITER's kept rows) and the wall census counts 43813 edges (the ANALYZER's published rows). The two are NOT the same set and must never be added together; the wall classes' counts are over the census's population and the closure is over the arm's.",
+    "AMBIGUOUS COUNTS DECLARATIONS, NOT KINDS: 470 edges. The by-KIND count is 73 and it is a SUBSET of the by-declaration count — the instrument prints it beside it and it is NEVER added. A number of 470 and a number of 73 are the same edges counted two ways.",
+    "2122 OF THE 30083 RESOLVED EDGES ARE TIE-BREAK PICKS (the instrument's collRes): the target had MORE THAN ONE declaration and production's tie-break chose one. The fleet's own indexer measures 37,318 of 49,729 such picks as WRONG — so this lane's `resolved` INCLUDES picks the fleet's measurement calls wrong, and a reader comparing it with a lane whose `resolved` means 'the target was found' must know that.",
+    "EXTERNAL IS A CLAIM, NOT A RESOLUTION: 9224 edges live in `external`, of which 8413 the project CONFIRMS, 811 no check can reach, and 0 the project REFUTES (0 measured — a refuted claim is charged against the lane). None of them is a resolution, and none of them is folded into `resolved`.",
+    "THE TWO POPULATIONS DIFFER AND THE DECLARATION SAYS WHICH IS WHICH: the arm's TABLE 1 counts 43589 edges (the ARBITER's kept rows) and the wall census counts 43813 edges (the ANALYZER's published rows). The two are NOT the same set and must never be added together; the wall classes' counts are over the census's population and the closure is over the arm's.",
     "THE `renders` RULE IS ONE IMPLEMENTATION WITH A MEASURED NEAR MISS, AND THE NEAR MISS IS PUBLISHED RATHER THAN ASSUMED AWAY: the emitted relation needs a keyword-led vector whose element names the rendered component (`[:div [widget]]`). MEASURED over the population — 900 keyword-led vectors over 123 files, of which 159 over 23 files carry a BARE SYMBOL child and 0 carry a component-VECTOR child; the NAIVE shape (a keyword-led vector with any bare symbol element) published 86 rows and ALL 86 were map key paths (`get-in`/`assoc-in`/`update-in`) rather than rendered components. The sound rule therefore carries a same-file-CALLABLE resolution test, and its population count is 0 — a 0 that was ASKED FOR, not a 0 that was never asked. The falsifier that would void it: a corpus site where a keyword-led vector names a same-file callable that is NOT a rendered component (0 measured).",
     "THE WALL CENSUS's CONTROL IS PUBLISHED BESIDE THE CLASSES: 34623 of 43813 rows fall into a named wall class and 9190 do not (those are the rows the arbiter resolves). The falsifiers' OWN controls — a row in a RULED class whose target IS project-declared, which would make the class checkable — measured 14985 (bare-name class) and 144 (overrides class): 0 means the rulings are not refuted BY THIS INSTRUMENT, which is NOT the same as the rulings being true."
   ]
