@@ -1133,3 +1133,48 @@ producing three log lines, it **deleted the partial file rather than committing 
 as a measurement**, and it is moving to a detached background job writing to its own file so a death costs
 time rather than the run. That is the same discipline as deleting a zero-population row — a partial arm is
 not an arm.
+
+### R35 — bash's fabrication probe was wrong FOUR times before it found a real defect, and the defect is real
+
+Bash built `probe-bash-fabrication-check.mts` to ask the question the other two lanes' defects posed: does
+any edge name something its type does not claim? The lead drove it to a verdict, and **the instrument was
+wrong four times before it was right** — each version reporting confident fabrications that did not exist:
+
+1. **Bare names only** — missed every BD18 `<path>.<name>` qualified spelling; reported 24 correct
+   `exports` rows as fabrications.
+2. **File-scoped where the contract is project-scoped** — reported every `source setup.sh` as a
+   fabrication, because a sourced file's module symbol lives in another file by definition.
+3. **Filled the key space while judging against it** — a single-pass loop compared each file's edges
+   against only the files parsed *before* it in alphabetical order. Proved directly: `ansible-test-sanity/
+   runme.sh` is walk index 70 and `collection/setup.sh` (which publishes the `setup.sh` module) is index
+   108, so the edge was judged before its target existed. Fixed by making the probe structural: build the
+   whole key space, then judge.
+4. **A project-membership test the contract never promised** — `part_part` targets are the sourced path's
+   **last segment** by contract (`real-bash-analyzer.ts`: "`source ./lib/helpers.sh` names the part
+   `helpers.sh`"), and a file from `/etc`, `$HOME` or a vendor tree is outside the admitted population and
+   names no module here. That is a SCOPE fact, not a fabrication. Corrected to the test the claim actually
+   makes — the target must be shaped like a name, never an unexpanded expression — with the two legitimate
+   classes COUNTED rather than silently passed (85 external includes; 0 path-shaped targets).
+
+**After the fourth correction: 87 → 2 failing rows. And those 2 are real.**
+
+```
+exports -> "hooks-add-hook"   @ohmyzsh/plugins/safe-paste/safe-paste.plugin.zsh:49
+exports -> "zle-line-init"    @ohmyzsh/plugins/zsh-interactive-cd/zsh-interactive-cd.plugin.zsh:146
+```
+
+Both source lines are **`typeset -f NAME`** — an *existence test*, not an export:
+
+```
+if typeset -f hooks-add-hook > /dev/null; then      # :49
+  typeset -f zle-line-init >/dev/null && zle zle-line-init   # :146
+```
+
+`typeset -f NAME` prints a function's definition and tells you whether it exists. It exports nothing. So
+the analyzer publishes an `exports` edge for a construct that performs no export — a fabrication in the
+strict sense, in a lane whose every gate was green.
+
+**The lesson is the round's, applied to the instrument itself:** a check is only as good as the claim it is
+derived FROM. Four confident failures came from four wrong derivations of the same claim, and only the
+fifth was the claim the analyzer actually makes. That is why a probe's own restatement of a contract must
+be read against the producer's source, not against intuition.
