@@ -2237,6 +2237,17 @@ export class RealRubyAnalyzer implements ASTEngine.LanguageAnalyzer {
           metadata: {
             isOverride: true,
             reasonCode: "first-parent-guess",
+            // THE WRITTEN BASE, CARRIED SO THE PROJECT-INDEX CHECK CAN SEE THE NAMESPACE.
+            //
+            // The target is leaf-collapsed (`Base.run`) because that is the spelling a ruby
+            // member's qualified name answers to. But the LEAF is not the identity: `Wanted::Base`
+            // and `Wrong::Base` publish the same leaf, and a consumer that only sees `Base` cannot
+            // tell them apart. The project-index candidate pass below needs the WRITTEN spelling to
+            // refuse a base declared under a different namespace — measured 2026-11-30: with the
+            // leaf alone, `class Child < Wanted::Base` against an index holding `Wrong::Base`
+            // promoted to confidence 0.65 (`projectIndexNameCandidate`), a fabricated verification
+            // claim. The verified branch above carries the same field; this branch now does too.
+            overridesOwner: writtenBase,
             // THE REASON, ROUTED WHERE THE ARBITER READS IT.
             //
             // The lane has stated why since M37.10 — `reasonCode: "first-parent-guess"` — and the
@@ -4437,8 +4448,18 @@ private rubyNameFromLiteral(node: Node): string | undefined {
         if (dot <= 0) { decline("overrideTargetUnnameable"); continue }
         const base = target.slice(0, dot)
         const method = target.slice(dot + 1)
-        if (!hasType(base)) { decline("baseNotInNameIndex"); continue }
-        const members = membersOf(base)
+        // THE WRITTEN BASE IS THE IDENTITY, NOT THE LEAF THE TARGET SPELLS.
+        //
+        // `metadata.overridesOwner` carries what the source wrote (`Wanted::Base`, `::Vendor::Client`).
+        // Checking the leaf alone binds a base to a SAME-NAMED declaration under a different
+        // namespace: `class Child < Wanted::Base` against an index that declares `Wrong::Base`
+        // promoted to a candidate with confidence 0.65, i.e. the analyzer claimed a verification it
+        // could not have made. When the written base is present it must match an index key EXACTLY;
+        // the leaf is only the fallback for a row whose owner was never written down.
+        const writtenOwner = typeof (md as any).overridesOwner === "string" ? String((md as any).overridesOwner) : ""
+        const baseKey = writtenOwner ? writtenOwner : base
+        if (!hasType(baseKey)) { decline("baseNotInNameIndex"); continue }
+        const members = membersOf(baseKey)
         if (!members || !members.has(method)) { decline("memberNotOnBase"); continue }
         md.projectIndexNameCandidate = true
         md.ownerEvidence = "project-index-name-only"

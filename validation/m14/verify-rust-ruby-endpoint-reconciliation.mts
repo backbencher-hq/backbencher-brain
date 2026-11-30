@@ -36,8 +36,13 @@ try {
   const result = await ASTEngine.parseFile("endpoints.rs", rust)
   const actual = result.relationships.map(edge => ({ label: edge.type, from: edge.source, target: edge.target }))
   const contains = deriveRustContainsTruth(rustTree.rootNode)
-  for (const [from, target] of [["Describe", "Item"], ["T", "Item"], ["T", "describe"],
-    ["str", "Item"], ["anonymous_impl", "describe"]]) {
+  // RUST-D41: a TYPE PARAMETER is not a container. `impl<'a, T> Describe for &'a mut T` used to be
+  // expected to contain its members under `T`; the analyzer refuses that (a parameter may not occupy
+  // a container identity — `impl<T: Copy> Describe for T` implements Describe for every T, so `T`
+  // names nothing this file declares) and publishes the family's declared synthetic container
+  // `anonymous_impl` instead. The oracle was moved to the same rule on 2026-11-30.
+  for (const [from, target] of [["Describe", "Item"], ["anonymous_impl", "Item"], ["anonymous_impl", "describe"],
+    ["str", "Item"]]) {
     assert.ok(contains.some(edge => edge.from === from && edge.target === target))
     assert.ok(actual.some(edge => edge.label === "contains" && edge.from === from && edge.target === target))
   }
@@ -117,9 +122,21 @@ try {
   assert.ok(!result.relationships.some(edge => edge.source === "Worker" && edge.target === "new"))
   assert.ok(truth.some(edge => edge.label === "uses" && edge.from === "probe" && edge.target === "@env"))
   assert.ok(truth.some(edge => edge.label === "uses" && edge.from === "probe" && edge.target === "@object"))
-  assert.ok(result.relationships.some(edge => edge.type === "uses" && edge.source === "probe" && edge.target === "@object"))
+  // RUBY QUALIFIES AN IVAR TARGET WITH ITS OWNER when the owner is a named class (ruby lane,
+  // 2026-11-29): `Worker.@object` is the spelling the member's own `qualifiedName` uses, so the
+  // store's exact match answers the row; a bare `@object` bound nothing. The FILE-SCOPE case keeps
+  // the bare form (a file scope is not a class identity), which is why the assertion names the
+  // owner rather than accepting either spelling.
+  assert.ok(result.relationships.some(edge => edge.type === "uses" && edge.source === "probe"
+    && edge.target === "Worker.@object"))
+  // RUBY SPELLS THE BASE BY ITS LEAF, and that is the lane's deliberate choice, not a regression:
+  // a ruby member is published with the qualified name `leaf.member` (the enclosing class frame
+  // publishes the class's LEAF as the member's ownerName), so `Base.process` is the spelling the
+  // store's exact match can actually answer. A qualified base (`Remote::Base.process`) named no
+  // declaration the store holds. The written base is not lost — it rides `metadata.overridesOwner`.
   const override = result.relationships.find(edge => edge.type === "overrides" && edge.source === "Child.process")
-  assert.equal(override?.target, "Remote::Base.process")
+  assert.equal(override?.target, "Base.process")
+  assert.equal(override?.metadata?.overridesOwner, "Remote::Base")
   assert.equal(override?.metadata?.evidenceClass, "inferred")
   const verified = result.relationships.find(edge => edge.type === "overrides" && edge.source === "Verified.process")
   assert.equal(verified?.target, "LocalBase.process")
@@ -127,7 +144,7 @@ try {
   assert.ok(truth.some(edge => edge.label === "overrides" && edge.from === "Verified.process" &&
     edge.target === "LocalBase.process" && !edge.targetUnverified))
   assert.ok(!truth.some(edge => edge.label === "extends" && edge.from === "Dynamic"))
-  const external = { label: "overrides", from: "Child.process", target: "Remote::Base.process" }
+  const external = { label: "overrides", from: "Child.process", target: "Base.process" }
   const guessed = { ...external, targetUnverified: true }
   const guesses = compareEdgeIdentities([guessed], [guessed])
   assert.equal(guesses.matched, 0)
