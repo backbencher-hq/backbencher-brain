@@ -87,7 +87,7 @@
   {
    "type": "uses",
    "from": "read_early",
-   "target": "ambiguous-target-resolution.sh.SHARED",
+   "target": "validation/m14/fixtures/bash/ambiguous-target-resolution_sh.SHARED",
    "meta.targetLine": 27,
    "meta.targetResolution": "outerScope",
    "note": "THE row. read_early's own assignment to SHARED is at line 46, AFTER the read at line 45, so it is not in effect at the use site and the answer walks OUT to the file-scope declaration at line 27. The version of the rule without a scope chain answered 37 here — read_other's declaration, in a function that has nothing to do with this read. This row is what makes bash's function-local shadowing observable on the edge instead of a guess."
@@ -111,7 +111,7 @@
   {
    "type": "uses",
    "from": "ambiguous-target-resolution.sh",
-   "target": "ambiguous-target-resolution.sh.SHAPES",
+   "target": "validation/m14/fixtures/bash/ambiguous-target-resolution_sh.SHAPES",
    "meta.targetLine": 68,
    "meta.targetResolution": "outerScope",
    "note": "A FILE-SCOPE use of a name that three functions also declare. It resolves to line 68 (the module's declare -a) and not to line 70, which is later but belongs to second's body and never executes at file scope. This is the row a nearest-preceding-line rule gets wrong in the opposite direction from read_early: here the nearest line IS wrong and the scope is right."

@@ -39,7 +39,7 @@
    "from": "configure_port",
    "note": "The load-bearing case. PORT is assigned at MODULE scope and read INSIDE a function, so a lookup keyed on the read's own scope cannot see it — the read's owner is `configure_port`, and the assignment's is the script. This edge is what the suffix index over `declaredSymbols` exists for.",
    "meta.isAssignedInFile": true,
-   "target": "assigned-in-file.sh.PORT",
+   "target": "validation/m14/fixtures/bash/assigned-in-file_sh.PORT",
    "line_number": 14
   },
   {
@@ -71,7 +71,7 @@
    "from": "assigned-in-file.sh",
    "note": "Assigned and read in the same scope — the case that would have worked even before the suffix index, kept so the cross-scope case above is a genuine contrast rather than the only thing being tested.",
    "meta.isAssignedInFile": true,
-   "target": "assigned-in-file.sh.BASE_DIR",
+   "target": "validation/m14/fixtures/bash/assigned-in-file_sh.BASE_DIR",
    "line_number": 29
   }
  ],

@@ -57,7 +57,7 @@
   {
    "type": "uses",
    "from": "assigned-flag-is-file-level.sh",
-   "target": "assigned-flag-is-file-level.sh.LATE",
+   "target": "validation/m14/fixtures/bash/assigned-flag-is-file-level_sh.LATE",
    "line_number": 32,
    "meta.isAssignedInFile": true,
    "note": "The contrast row, and it is the same target on the same source one line either side of the declaration. Both rows are required: a fixture asserting only the AFTER case passes on the pre-fix analyzer, which is how this defect survived 26 fixtures and 34 mutants."
@@ -65,7 +65,7 @@
   {
    "type": "uses",
    "from": "reads_module_late",
-   "target": "assigned-flag-is-file-level.sh.LATE",
+   "target": "validation/m14/fixtures/bash/assigned-flag-is-file-level_sh.LATE",
    "line_number": 39,
    "meta.isAssignedInFile": true,
    "note": "The read is inside a function and the assignment is at module scope — the case the contract's 'under any owner' clause exists for. A lookup keyed on the read's own scope cannot see it; this is the same row `bash/assigned-in-file` pins, kept here so this fixture is self-contained for the file-level claim rather than depending on another fixture for it."

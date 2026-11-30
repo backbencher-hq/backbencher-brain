@@ -35,7 +35,7 @@
   {"type": "calls", "from": "part-of-source-inclusion.sh", "target": "bash", "line_number": 30,
    "note": "IMPOSTOR 1, pinned in its honest form: `bash ./lib/child.sh` is a CALL to an interpreter that EXECUTES a file in a new process. It must publish `calls` — and never `part_of` (the forbid row below)."},
   {"type": "calls", "from": "part-of-source-inclusion.sh", "target": "sh", "line_number": 31},
-  {"type": "uses", "from": "part-of-source-inclusion.sh", "target": "part-of-source-inclusion.sh.scriptroot", "line_number": 21},
+  {"type": "uses", "from": "part-of-source-inclusion.sh", "target": "validation/m14/fixtures/bash/part-of-source-inclusion_sh.scriptroot", "line_number": 21},
   {"type": "contains", "from": "part-of-source-inclusion.sh", "target": "scriptroot", "line_number": 18}
  ],
  "forbidRelationships": [

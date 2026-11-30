@@ -32,7 +32,7 @@
   {
    "type": "exports",
    "from": "module-owner-bd2.sh",
-   "target": "module-owner-bd2.sh.LOG_LEVEL",
+   "target": "validation/m14/fixtures/bash/module-owner-bd2_sh.LOG_LEVEL",
    "line_number": 8
   },
   {
@@ -60,7 +60,7 @@
   {
    "type": "uses",
    "from": "module-owner-bd2.sh",
-   "target": "module-owner-bd2.sh.LOG_LEVEL",
+   "target": "validation/m14/fixtures/bash/module-owner-bd2_sh.LOG_LEVEL",
    "line_number": 16
   },
   {

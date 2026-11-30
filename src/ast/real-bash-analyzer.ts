@@ -7,10 +7,12 @@
 // Grammar: wasm/tree-sitter-bash.wasm (sha256 f55f3f6c780e79fa…).
 // Docs / spec / fixtures / validations: docs/analyzers/bash.md ·
 // script/m14/spec/bash-completeness.json · validation/m14/fixtures/bash/** ·
-// validation/m14/verification/BASH-STATE.md.
+// validation/m14/verification/BASH-STATE.md (the lane's durable state page: populations,
+// per-type resolution, gate state, and where the residual goes).
 // CO-EDIT LIST — when this file changes, review these in the SAME pass: the docs
 // above, the spec's node-type buckets (section A of the completeness inventory),
-// the lane's fixture expectations, and BASH-STATE.md. Shared registration and
+// the lane's fixture expectations, and
+// validation/m14/verification/BASH-STATE.md. Shared registration and
 // routing to edit when the lane's files change: src/ast/engine.ts (getAnalyzer)
 // and src/ast/language-detection.ts (sh/bash/zsh → bash).
 import type { Node } from "web-tree-sitter"
@@ -26,8 +28,11 @@ import { ASTEngine } from "./engine"
  * The scope is therefore the repo-relative path, which is unique inside a project by
  * construction — the same rule css-D15 uses.
  *
- * WHY THIS MATTERS FOR THE RESIDUAL: the lane's dominant column is AMBIGUITY (42,392 edges on the
- * declared population), and 59.5% of it is the SAME-FILE-ONE class — an edge whose OWN file
+ * WHY THIS MATTERS FOR THE RESIDUAL: the lane's dominant column is AMBIGUITY —
+ * **42,392 edges on the 2026-10-31 declaration population (3,479 files / 148,816 edges)**, which is
+ * HISTORY: measured at HEAD (3,367 files / 150,981 edges) on 2026-11-29 the column reads **11,487
+ * BEFORE this file-scope spelling and 8,548 AFTER it**. Both are stated because a reader must be
+ * able to see which population a number was taken on. At 59.5%, the dominant class was SAME-FILE-ONE — an edge whose OWN file
  * declares the name exactly once while other files declare it too. That declaration is not a
  * guess: the file is holding it. What was missing was a spelling the store could bind, because a
  * bare name answers to every declaration in the project.
@@ -41,7 +46,9 @@ import { ASTEngine } from "./engine"
  * A `completeness-inventory` section-B reading of "bash EMITS instantiates" is an instrument
  * artifact: its `emittedKinds()` parses every non-JSON file in the fixture directory, including
  * 65 `.ts`/`.mts` helper modules, and attributes the TypeScript analyzer's `new X()` rows to this
- * lane (43 rows measured, every one detected as `typescript`). See BASH-STATE §SECTION B.
+ * lane (43 rows measured, every one detected as `typescript`). See
+ * `validation/m14/verification/BASH-STATE.md` §2 "`instantiates` — the section-B instrument
+ * artifact", which names the mechanism and the count.
  */
 const BASH_REPO_ROOT = new Map<string, string>()
 function bashRepoRootOf(filePath: string): string {
@@ -1089,7 +1096,11 @@ export class RealBashAnalyzer implements ASTEngine.LanguageAnalyzer {
     // ---------------------------------------------- THE FILE-SCOPED IDENTITY (2026-10-11)
     //
     // THE DOMINANT COLUMN, AND WHY THIS IS A FIX RATHER THAN A CEILING. The lane's incoming gate
-    // reads 42,392 ambiguous of 148,816 edges on the declared population (53.4% residual), and the
+    // read 42,392 ambiguous of 148,816 edges on the 2026-10-31 DECLARATION population (3,479 files,
+    // 53.4% residual) — that pair is HISTORY and is kept because every BD13-BD17 count was taken on
+    // it. At HEAD (3,367 files / 150,981 edges, `incoming-gate.ts bash sh,bash,zsh 0`) the same
+    // column reads 11,487 BEFORE this fix and 8,548 AFTER it, i.e. this spelling removed 2,939
+    // ambiguous edges. And the
     // split by WHERE the name is declared says 59.5% of that ambiguity is SAME-FILE-ONE: the edge's
     // own file declares the name exactly once while other files declare it too. `incoming-gate`
     // counts declarations per BARE NAME across the project, so such an edge answers to every other
@@ -1110,6 +1121,29 @@ export class RealBashAnalyzer implements ASTEngine.LanguageAnalyzer {
     // identity is unchanged: a shell identifier never contains a dot.
     const fileScope = bashFileScopeOf(filePath)
     if (fileScope !== "") {
+      // ── THE IDENTITY THE FILE ALREADY KNOWS HOW TO MAKE UNIQUE ────────────────────────────────
+      // A top-level declaration's `scope` is the SCRIPT NAME, and `pool-worker.ts` derives its
+      // `qualifiedName` from that (`s.qualifiedName || s.metadata?.fqn || (s.scope ? `${s.scope}.
+      // ${s.name}` : s.name)`) — so two files called `git_push.sh` in one repository published the
+      // SAME identity for their top-level declarations. The edge respelling below then targeted that
+      // shared identity, and the collision was not the gate's to fix: the analyzer was publishing an
+      // identity it already knew how to make unique.
+      //
+      // MEASURED (whole ARM population, `probe-bash-residue-classes.mts` over the gate's own dump):
+      // 5,234 edges — `uses` 4,757, `exports` 269, `calls` 200, `part_of` 6, `overrides` 2 — sat in
+      // the class "same-file-declared-ALSO-COLLIDES". 765 distinct targets, dominated by repeated
+      // tooling basenames (`cc.sh`, `ld.sh`, `runme.sh`, `git_push.sh`).
+      //
+      // THE FIX RIDES `qualifiedName`, not `scope`/`ownerName`: the module is still the owner (BD2),
+      // so `contains`/`ownerName` are untouched and every fixture that pins an owner still passes.
+      // Only the identity a TARGET can answer to changes, and it changes to the one spelling the
+      // file's own path makes unique inside its project — the rule css-D15 uses, and the rule this
+      // lane's own `bashFileScopeOf` was written for.
+      for (const sym of symbols) {
+        if (sym.kind === ASTEngine.SymbolKind.Module) continue
+        if (String((sym as { scope?: string }).scope ?? "") !== scriptName) continue
+        sym.qualifiedName = `${fileScope}.${String(sym.name ?? "")}`
+      }
       const occurrences = new Map<string, number>()
       for (const sym of symbols) {
         const n = String(sym.name ?? "")
@@ -1155,7 +1189,11 @@ export class RealBashAnalyzer implements ASTEngine.LanguageAnalyzer {
         // worker's alias carries the FUNCTION as the owner (`kube::util::wait_for_url.times`) and my
         // file scope does not. The alias exists for every published symbol, so this reaches what the
         // store can bind, and a name the worker keeps no alias for cannot be reached at all.
-        const owner = r.owner.length > 0 ? r.owner : scriptName
+        // A TOP-LEVEL DECLARATION IS OWNED BY A FILE-SCOPED IDENTITY, not by the basename it shares
+        // with every other script of that name; a declaration inside a function is owned by the
+        // FUNCTION, whose own name is already unique inside the file. The two branches name exactly
+        // what the symbol above publishes, so the spelling and the key space cannot drift apart.
+        const owner = r.owner.length > 0 && r.owner !== scriptName ? r.owner : fileScope
         rel.target = `${owner}.${target}`
       }
     }
@@ -2349,27 +2387,95 @@ private extractAssignment(
     const keyword = node.child(0)?.text ?? ""
     if (!DECLARATION_KEYWORDS.has(keyword)) return
 
-    // export -f fn — exports a function definition; mark the existing symbol.
-    const hasFunctionFlag = (() => {
+    // `-f` NAMES A FUNCTION; IT DOES NOT EXPORT ONE.
+    //
+    // THE FABRICATION THIS REPLACED. The old guard returned true on a bare `-f`, and every
+    // caller then read `hasFunctionFlag` as "this is a function export". But `-f` alone is an
+    // EXISTENCE TEST: `typeset -f NAME` prints NAME's definition and reports whether it exists,
+    // exporting nothing. The corpus says so twice —
+    //   ohmyzsh/plugins/safe-paste/safe-paste.plugin.zsh:49        if typeset -f hooks-add-hook > /dev/null; then
+    //   ohmyzsh/plugins/zsh-interactive-cd/zsh-interactive-cd.plugin.zsh:146  typeset -f zle-line-init >/dev/null && …
+    // — and the analyzer published `exports -> hooks-add-hook` and `exports -> zle-line-init`
+    // for both. Two fabricated edges in a lane green on every gate, found by
+    // `probe-bash-fabrication-check.mts` (C3) and by nothing else.
+    //
+    // MEASURED against bash itself, not read from a manual:
+    //   typeset -f f   -> child shell cannot call f     (NOT exported)
+    //   typeset -fx f  -> child shell CAN call f        (exported)
+    //   declare -f g   -> NOT exported;  declare -fx g  -> exported
+    //   export -f fn   -> exported
+    // So the export claim needs `-f` AND `-x` together, on the same word or as separate words.
+    //
+    // THE NEIGHBOURING FLAGS, each checked rather than assumed:
+    //   -x  EXPORTS (the export flag itself; `declare -x`, `typeset -x`, `local -x` — `local -x V=1`
+    //       does reach the child shell). Kept.
+    //   -p  PRINTS attributes. `declare -p X` outputs a declaration and exports nothing. Not an
+    //       export; it never was, and it does not reach the branches below.
+    //   -g  makes a declaration GLOBAL inside a function; it says nothing about exporting. Not an
+    //       export.
+    //   -a / -A  ARRAY / associative-array type. Type only. Not an export.
+    //   -r  READONLY. Not an export — and note `readonly -x` is not even valid bash
+    //       (`readonly: -x: invalid option`), so `readonly` can never carry the flag.
+    const flagsOf = (): string[] => {
+      const out: string[] = []
       for (let i = 0; i < node.namedChildCount; i++) {
         const child = node.namedChild(i)
-        if (child && child.type === "word" && child.text === "-f") return true
+        if (child && child.type === "word" && child.text.startsWith("-") && child.text !== "-") out.push(child.text)
       }
-      return false
-    })()
+      return out
+    }
+    const declFlags = flagsOf()
+    // Combined short flags are legal and common (`-fx`, `-xf`, `-ax`), so test letters not words.
+    const hasFlag = (letter: string): boolean => declFlags.some((f) => f.length > 1 && f.slice(1).includes(letter))
+    // `-f` selects a FUNCTION operand; it is a TYPE selector, not an export.
+    const hasFunctionFlag = hasFlag("f")
+    // The EXPORT fact, which `-f` alone never supplies. `export -f fn` is the one spelling where
+    // `-f` really does export, and it is spelled by the KEYWORD, not by the flag.
+    const exportsFunction = hasFunctionFlag && (hasFlag("x") || keyword === "export")
 
     const isArrayDecl = keyword === "declare" || keyword === "typeset"
     let sawArrayFlag = false
     // `declare -x NAME` exports NAME — the `-x` flag is `declare`'s spelling of
     // `export`, and a script that uses it is stating an interface just as
     // plainly. Found by the differential on the pinned corpus.
+    //
+    // ── WHAT THE C3 SWEEP ESTABLISHED HERE, INCLUDING WHAT IT GOT WRONG (BD21) ───────────────────
+    //
+    // The sweep asked whether this block decides by SPELLING what a DECLARATION should decide. The
+    // answer is: it matches flags as WHOLE WORDS (`child.text === "-x"`), so a legal COMBINED flag is
+    // invisible — `declare -ax A`, `typeset -rx R`, `declare -gx G` all export and all emitted
+    // nothing. That half of the finding is real and is fixed below by testing LETTERS.
+    //
+    // The other half was the sweep's own error and is recorded because it nearly shipped: the first
+    // patch also widened the scan to `local`, on the strength of BD19's neighbouring comment that
+    // "`local -x V=1` does reach the child shell". VERIFIED AGAINST BASH, THAT COMMENT IS TRUE BUT
+    // IRRELEVANT: a `local -x` reaches a child spawned INSIDE the function and NEVER the module
+    // surface —
+    //     f(){ local -x FV=1; bash -c 'echo inside=[$FV]'; }   -> inside=[1]
+    //     f; bash -c 'echo after=[$FV]'                        -> after=[]
+    // so it is not a module export and must not emit one. The fixture harness's export invariant
+    // caught the widened patch immediately (`export(s) ["LOCAL_EXPORTED"] do not resolve to a
+    // top-level symbol`), which is the invariant doing exactly its job.
+    //
+    // `declare -gx` inside a function DOES reach module surface (`declare -gx GV=3; f; child sees
+    // 3`), but this analyzer already attributes a function-body declaration to its function (BD2),
+    // and `-g` is a separate scope question, not a spelling one. Left alone deliberately rather
+    // than fixed by half.
     let sawExportFlag = false
+    let isCombinedExportFlag = false
     if (isArrayDecl) {
       for (let i = 0; i < node.namedChildCount; i++) {
         const child = node.namedChild(i)
         if (!child || child.type !== "word") continue
-        if (child.text === "-a") sawArrayFlag = true
-        if (child.text === "-x") sawExportFlag = true
+        const t = child.text
+        if (!t.startsWith("-") || t === "-" || t === "--") continue
+        const letters = t.slice(1)
+        // LETTERS, not the whole word: `-a`/`-x` are combinable (`-ax`, `-rx`, `-gx`).
+        if (letters.includes("a")) sawArrayFlag = true
+        if (letters.includes("x")) {
+          sawExportFlag = true
+          if (letters.length > 1) isCombinedExportFlag = true
+        }
       }
     }
     // `export` under either spelling, for the edge and the metadata alike.
@@ -2408,6 +2514,9 @@ private extractAssignment(
         addRel(owner, name, ASTEngine.RelationshipType.Exports, 1.0, line, {
           bashSpecific: true,
           exportForm: "variable",
+          // WHICH SPELLING SUPPLIED THE EXPORT, published so the BD21 mutant has a real
+          // signal to remove and a reader can tell `export V` from `declare -ax V`.
+          exportFlagSource: sawExportFlag ? (isCombinedExportFlag ? "combined" : "separate") : "keyword",
         })
       }
       const key = `${owner}\u0000${name}`
@@ -2458,7 +2567,7 @@ private extractAssignment(
         // the most common statements in a shell script — emitted no symbol, no
         // `exports` edge and nothing else. Found by fixture export-edges-bd7,
         // not by inspection: the tree was read after the assertion failed.
-        if (hasFunctionFlag) {
+        if (exportsFunction) {
           this.markFunctionExported(symbols, child.text)
           addRel(owner, child.text, ASTEngine.RelationshipType.Exports, 1.0, childLine, {
             bashSpecific: true,
@@ -2468,7 +2577,7 @@ private extractAssignment(
           emit(child.text, this.nodeToRange(child), childLine)
         }
       } else if (child.type === "variable_assignment") {
-        if (hasFunctionFlag) {
+        if (exportsFunction) {
           // export -f fn=... is unusual; treat the name as a function export
           for (let j = 0; j < child.namedChildCount; j++) {
             const vn = child.namedChild(j)
@@ -2494,7 +2603,7 @@ private extractAssignment(
           }
         }
       } else if (child.type === "word" && !child.text.startsWith("-") && child.text !== keyword) {
-        if (hasFunctionFlag) {
+        if (exportsFunction) {
           this.markFunctionExported(symbols, child.text)
           addRel(owner, child.text, ASTEngine.RelationshipType.Exports, 1.0, childLine, {
             bashSpecific: true,
@@ -2526,7 +2635,7 @@ private extractAssignment(
         // while the expansion's own `uses` edge still carries the dependency.
         const name = this.staticNameOfDeclarationString(child)
         if (name) {
-          if (hasFunctionFlag) {
+          if (exportsFunction) {
             this.markFunctionExported(symbols, name)
             addRel(owner, name, ASTEngine.RelationshipType.Exports, 1.0, childLine, {
               bashSpecific: true,
@@ -2899,7 +3008,27 @@ private extractAssignment(
       patterns.add("Destructive File Operation")
     }
 
-    if (SHELL_BUILTINS.has(cmdName)) return
+    // ── A DECLARATION OUTRANKS A BUILTIN NAME (BD20) ─────────────────────────────────────────────
+    //
+    // The match below is a SPELLING test, and the fleet's five gate-invisible defects this round
+    // all shared that shape: a name deciding what a DECLARATION should have decided. A real builtin
+    // is not a project symbol, so suppressing its edge is right. But bash resolves a FUNCTION
+    // before a builtin, so a file that declares `test()` or `help()` SHADOWS the builtin and every
+    // call to it is a call to that declaration:
+    //
+    //     test() { echo SHADOWED; }
+    //     test            -> SHADOWED          (verified by running bash, not by reading a manual)
+    //
+    // MEASURED, whole admitted population (3,367 files, `probe-bash-builtin-shadowing.mts`):
+    // 8 files declare a function whose name is in SHELL_BUILTINS, and the name match dropped
+    // **51 call sites** — `test` 35 (duckdb/test/sqlite/validate_tags_usage.sh:40 declares it,
+    // called 35 times), `help` 14 (docker/hack/vendor.sh:77 declares it, called at :93), `popd` 1,
+    // `pushd` 1. Every one is a real edge to a real declaration in its own file.
+    //
+    // `localFunctions` is complete before the branch walk (`:434`), so this is a lookup, not a
+    // second pass. The edge below then sets `isFunctionCall: true` / `isExternalCommand: false`
+    // from that same set, which is the correct pair for a shadowed call.
+    if (SHELL_BUILTINS.has(cmdName) && !ctx.localFunctions.has(cmdName)) return
     // A `case` arm's commands are ordinary calls — `case $1 in install)
     // apt-get install foo ;; esac` installs something, and a reader asking "what
     // does this script install?" must see it. The arm's PATTERN is a `word` or
@@ -3165,7 +3294,19 @@ private extractAssignment(
       if (part.length === 0) continue
       const firstToken = this.firstTokenOf(part)
       if (!firstToken || !isCommandNameText(firstToken)) continue
-      if (SHELL_BUILTINS.has(firstToken)) continue
+      // ── THE SAME SHADOWING RULE AS THE MAIN PATH (BD20) ────────────────────────────────────────
+      //
+      // This guard is the main path's `SHELL_BUILTINS.has(cmdName)` written a second time, and when
+      // BD20 fixed that one it fixed only there. A trap handler naming a function the file DECLARES
+      // is a call to that declaration — bash resolves a function before a builtin — so `trap 'help'
+      // INT` in a file that defines `help()` was dropped with no edge at all.
+      //
+      // MEASURED before the fix, on a two-trap file: `trap 'cleanup' EXIT` (a non-builtin name)
+      // emitted, `trap 'help' INT` (a DECLARED function shadowing a builtin) emitted NOTHING, and
+      // `trap 'echo hi' TERM` correctly emitted nothing. One rule, two code paths, and the second
+      // copy was missed — which is why the fleet's guidance is one implementation, not two that
+      // happen to agree today.
+      if (SHELL_BUILTINS.has(firstToken) && !ctx.localFunctions.has(firstToken)) continue
       // The SAME classification the main command site applies, from the SAME
       // pre-pass. Whether the callee leaves the file is a property of the callee's
       // name, not of how the name was extracted, so the fact is exactly as sound

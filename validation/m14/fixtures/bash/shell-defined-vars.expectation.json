@@ -31,7 +31,7 @@
   {
    "type": "uses",
    "from": "shell-defined-vars.sh",
-   "target": "shell-defined-vars.sh.here",
+   "target": "validation/m14/fixtures/bash/shell-defined-vars_sh.here",
    "line_number": 8,
    "meta.isVariableReference": true
   },

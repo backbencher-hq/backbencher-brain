@@ -32,14 +32,14 @@
   {
    "type": "uses",
    "from": "arithmetic-operand-not-a-call.sh",
-   "target": "arithmetic-operand-not-a-call.sh.attempt",
+   "target": "validation/m14/fixtures/bash/arithmetic-operand-not-a-call_sh.attempt",
    "line_number": 33,
    "confidenceMin": 0.8
   },
   {
    "type": "uses",
    "from": "arithmetic-operand-not-a-call.sh",
-   "target": "arithmetic-operand-not-a-call.sh.attempt",
+   "target": "validation/m14/fixtures/bash/arithmetic-operand-not-a-call_sh.attempt",
    "line_number": 34,
    "confidenceMin": 0.8
   },

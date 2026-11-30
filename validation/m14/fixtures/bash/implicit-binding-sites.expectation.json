@@ -72,14 +72,14 @@
   {
    "type": "uses",
    "from": "implicit-binding-sites.sh",
-   "target": "implicit-binding-sites.sh.loop_var",
+   "target": "validation/m14/fixtures/bash/implicit-binding-sites_sh.loop_var",
    "meta.isVariableReference": true,
    "meta.isAssignedInFile": true
   },
   {
    "type": "uses",
    "from": "implicit-binding-sites.sh",
-   "target": "implicit-binding-sites.sh.prompted",
+   "target": "validation/m14/fixtures/bash/implicit-binding-sites_sh.prompted",
    "meta.isVariableReference": true,
    "meta.isAssignedInFile": true
   },
@@ -93,7 +93,7 @@
   {
    "type": "uses",
    "from": "implicit-binding-sites.sh",
-   "target": "implicit-binding-sites.sh.fmt_target",
+   "target": "validation/m14/fixtures/bash/implicit-binding-sites_sh.fmt_target",
    "meta.isVariableReference": true,
    "meta.isAssignedInFile": true
   }
