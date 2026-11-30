@@ -578,3 +578,137 @@ cats-effect moved **3,402 -> 7,365 resolved with the edge count unchanged**, 98.
 class and the 56-row remainder named; three dead citations closed; the digest made truthful in both
 directions; four gates green; and every residual class either fixed or carrying a named cause, a
 count, and a run-falsifier.
+
+---
+
+# BOOM — scala is closed, 2026-11-29
+
+I have reviewed the whole analyzer, every residual class is named with a count, every doable remedy has
+landed, and everything I could not do is written down with the instrument it would need.
+
+## Final gates, fresh run at this commit
+
+| gate | command | result |
+|---|---|---|
+| fixtures | `run-fixtures.ts --lang scala` | **88/88 PASS** |
+| mutants | `mutate-analyzer.ts --lang scala` | **50/50 caught** |
+| sign-off | `verify-final-round-signoff.ts --lang scala` | **11/11 sections · 0 dead citations · 0 duplicate headings · digest ok · VERDICT PASS** |
+| docs gate | `verify-analyzer-docs.ts --lang scala` | 8/8 sections · no unexplained cells 1/1 · FULLY complete 1/1 · count contract holds |
+| grammar audit | `audit-analyzer-grammar.ts --lang=scala` | **PASS refs=95 unknown=0 unknownFields=0** — with the stated limit below |
+| fallback rate | `scala-fallback-rate.ts` (cats-effect 462 files) | **0.000%** — 462 AST path, 0 over-5MB, 0 structural, 0 throws, 0 ERROR nodes |
+| digest | instrument vs analyzer | `sha256:82d08f924046b936` — current |
+
+**The grammar audit's PASS is necessary and not sufficient**, and the distinction is recorded in the doc
+rather than left implied: it proves every node literal the analyzer READS exists in the pinned grammar
+(no dead literal — the defect it caught in groovy), but it cannot see a gap by OMISSION. Swift is PASS
+while never reading `operator_declaration`, which is precisely that shape. **Scala's completeness claim
+rests on the symbol/relationship review above, not on that line.**
+
+**Fallback 0.000% means no `extractFallback` edge reaches these numbers.** A crashed file returns
+*successful* fallback edges at confidence 0.4/0.5 while `filesFailed` still reports 0 — contamination no
+gate can see. On this population it does not occur.
+
+## What is left, in one line
+
+**1,039,857 edges / 513,138 resolved ≈ 49.3% — the highest rate of the four lanes — and the entire
+residual is a MEASURED FLOOR WITH NAMED CLASSES, not an open defect.**
+
+Every block's residual has a cause table whose classes sum exactly to it, and in every one of them the
+one class that would be an analyzer defect is **zero**:
+
+| block | residual | analyzer-defect class | verdict |
+|---|---|---|---|
+| `references` | 249,556 | — | four named classes; class A (type parameters) **fixed**, +3,963 resolved |
+| `calls` | 123,226 | **B2 = 0** | 71.95% true ambiguity — the tagless-final domain shape |
+| `imports` | 17,078 | — | **no claim possible** — `cats` is a shared root |
+| `instantiates` | 50,346 | **D2 = 0** | 44.3% collision, 36.6% stdlib-bare, 18.1% floor |
+| `uses` | 46,012 | **D2 = 0** | 48.8% collision, 51.2% floor |
+| `extends` | 7,505 | **D2 = 0** | 48.4% collision, 28.0% stdlib-bare, 15.2% floor |
+
+## Four measured limits, each with its instrument named
+
+1. **The companion-object collision (Class C).** A `class IO` beside an `object IO` publishes the name
+   twice. This is a **PRODUCT limit, not a gate artefact**: production's `_res_name` is
+   `COUNT(*) OVER (PARTITION BY name)` and strategy 2 binds only `cnt = 1` (`parallel-indexer.ts:6717`,
+   `:6879`, `:6998`), so the store leaves the row NULL too. Narrowing it in the gate alone would report
+   resolved rows the product still leaves NULL — the fake-green shape this round exists to kill. **A
+   narrowing rule would also be WRONG**: the 88 `platform-variant` rows (`WorkerThread [class|class|module]`,
+   `Console [interface|interface|module|module]`, `IOApp` across `core/js`/`core/jvm`/`core/native`) are TWO
+   class-like declarations in DIFFERENT files, where "prefer the class-like" silently picks one platform's
+   declaration for the other's reference. **The instrument that would move it: a receiver/owner identity
+   channel that dedupes a class+companion pair BEFORE counting — product code, not a lane patch.**
+2. **Ancestor verification for the 305 self-bound `overrides` rows.** Per-file only: an ancestor declared
+   in ANOTHER file reads self-bound. **Instrument: a project index.** `PROJECT_INDEX_EXTENSIONS`
+   (`parallel-indexer.ts:1754`) carries no `.scala` and the analyzer has ZERO `context.projectIndex` reads,
+   so authoring a spec would move the gate's number without moving the product. 305 is a CEILING, 1,110
+   a FLOOR.
+3. **`calls` / `uses` / `extends` / `instantiates` collisions and member leaves.** The separating
+   information is the receiver's INFERRED type, which a type-checker supplies and an AST does not. At these
+   call sites the receiver is a bare `F`/`A`/`B` type parameter with no written type anywhere in the file.
+   Cross-checked against groovy, whose receiver-channel proof case was **1 of 804** rows claimable.
+4. **`renders`.** The construct exists in the corpus four times, all in ONE file
+   (`scaladoc-js/.../SearchbarComponent.scala:25,59,85,203`), each building DOM elements rather than naming
+   another component — so the vocabulary's shape (*source = the rendering symbol, target = the RENDERED
+   COMPONENT*) has no referent. **An emitter that cannot fire is an emitter nobody can verify**, so none is
+   built. A future corpus with Laminar/scalatags code would need one.
+
+## Four artifacts a reopened lane reads first
+
+1. **This page** — the residual by named cause, the split that qualifies every `overrides` number, the
+   refused claims with their arithmetic, and the limits above.
+2. **`docs/analyzers/scala.md`** — the contract: per-type rows with a verdict each (including the four
+   zeros and why), the emission sites, the confidence models, and the two grep lessons.
+3. **`validation/m14/instruments/scala/incoming-declaration.json`** — the committed numbers, with
+   `meta.instrumentReconciliation20261129` naming every superseded figure so a pre-fix number is never
+   attributed to post-fix code.
+4. **The censuses** — `validation/m14/measurements/scala-{calls,imports,three}-census*-2026-11-29.txt`
+   and `scala-references-census-cats-effect-2026-11-29.txt`: the gate dumps joined against a declared-name
+   census over the same repository, one class per row, closures exact.
+
+**Brief from the repo, never from a transcript.** A session summary is a mechanical action log; the
+reasoning and the numbers live in these four places.
+
+## What scala contributed that the fleet now depends on
+
+**1. The only lane whose tier can PROVE the ancestor — 78.4% ancestor-verified.**
+kotlin measures 15.3% ancestor / 84.7% self-bound; groovy is **100% self-bound BY MECHANISM** (a resolved
+bare-leaf row *requires* exactly one declaration of that leaf, and that one is the source). Scala reaches
+**1,110 ancestor-verified (78.4%) / 305 self-bound (21.6%)** because of its `exact-in-file` **signature**
+tier: `findDeclaringAncestor` walks the in-file supertype chain and matches on `sigText`/`sigTextElided`
+BEFORE any guess tier runs, so all 888 `exact-in-file` rows are ancestor-verified by construction.
+
+**⇒ THE ARGUMENT FOR PRESERVING THAT TIER, written down because nothing else records it: a future
+optimization that drops or shortcuts the `exact-in-file` signature tier would silently turn scala's 78.4%
+into groovy's 0.0%, and NO TOTAL WOULD MOVE.** The gate would still read 1,415/1,415 resolved. The only
+thing that would change is what the number MEANS, and that is invisible unless someone re-runs the split.
+The split is the deliverable; the total is not.
+
+**2. The shared-root refusal — the same structural test, opposite answers.**
+`cats` splits two libraries: cats-effect owns `cats.effect` (423 package headers) and cats-core owns
+`cats.syntax`. A root-level claim cannot separate them, so certifying `cats.syntax.all` external (correct)
+would also certify `cats.effect.kernel` external (wrong) — **trading 124 correct rows for 198 wrong ones.**
+Groovy's claimable roots (`java`/`javax`/`jakarta`) are roots no JVM project can ever declare. **Same test,
+opposite verdict, and only a measurement tells you which you have.** That is the round's clearest statement
+of why a claim must be proved rather than reasoned about.
+
+**3. The `*` justification error — a comment correct when written, silently wrong about its branch.**
+The analyzer omitted the kind-projector `*` from its wildcard guard because "`def *` is declared six times
+in Char.scala". **That was TRUE OF THE METHOD and WRONG ABOUT THE POSITION** — a method `*` arrives through
+`method_value` and never reaches the `type_identifier` branch, while the placeholder arrives exactly there.
+**230 fabricated rows** published a target (`*`) the project declares nowhere. A justification must be
+re-checked against the branch it guards, not inherited.
+
+### The delivery, in one paragraph
+
+Five defects found and fixed with fixtures and mutants (`overrides` spelling 0 → 1,415 of 1,415;
+`decorates` missing emitter 0 → 416 edges; `references` type parameters +3,963 resolved with the edge
+count unchanged; 230 `*` fabrications removed with resolved invariant; 3,023 bare-platform rows certified
+`strict-absent` with both invariants held and `extFAIL` 0). Three claims refused on arithmetic (`scala`
+root, `imports` root claim, 14 claimable rows across three types). Five censuses built, every closure
+EXACT, with the analyzer-defect class measured **zero in all four of the blocks where it was checked**.
+Six defects found in my own instruments by reading rows instead of trusting totals — two mutant filters
+disarmed by my own fix, an `endsWith(".sbt")` that never matched, an `ownRoots` that derived the source
+directory as a package, a package-root-only claimability test that would have certified 26 project
+declarations as external, and a `grep` on an artifact name read as an absence.
+
+**BOOM.**
