@@ -72,3 +72,23 @@ this tree; the instrument is named beside it.
    the `special` block has no enclosing declaration and the module is the only truthful owner left.
 4. **`uses`, `contains`, `exports`** are not in the differential's compared set for this lane; their
    population-gate columns are 100%, 100% and 98.6% resolved respectively.
+
+## Lane closed (BOOM), 2026-11-29
+
+Every gate this lane owns, at this tree:
+
+| gate | result |
+|---|---|
+| fixtures | 16 / 16 |
+| mutants | 27 / 27 caught |
+| fixture coverage | handled 102, fixtureTypes 169, uncovered 0, deadLiterals 0 |
+| analyzer hygiene | clean (all 25 analyzers) |
+| regex literals in the analyzer | 0 |
+| differential, every file | Clyde 2 MISSING / 28 unexplained (1.1%); clean-stdlib 0 / 14 (1.2%) |
+| population gate, 312 files | 30,968 edges, 21,602 resolved, 3,105 ambiguous, 1,604 unresolved, 4,652 extOK, extFAIL 0 |
+| doc-truth rows failing for `[clean]` | 0 |
+
+Labels at zero disagreement: `overrides`, `implements` (truth side) and `extends` (both sides zero).
+Residuals, each named with its count and its witness instrument: `calls` 89/47, `references` 81/36,
+`instantiates` 2/1; the `imports`/`overrides` ambiguity in the gate, which is a property of Clean's
+two-file module and whose one in-lane remedy is measured and reverted above.
