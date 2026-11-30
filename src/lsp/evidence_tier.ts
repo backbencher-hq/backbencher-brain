@@ -228,6 +228,41 @@ export function bindingBasisOf(metadata: string | null | undefined): string | nu
   }
 }
 
+/**
+ * The stored CALL-SITE line for a relationship row (metadata.line), or null.
+ *
+ * WHY THIS EXISTS — a stored cross-language row can mean two very different things:
+ *
+ *   a RESOLVED CALL — the indexer saw an expression at a line and bound it to a
+ *     declaration. `metadata.line` is that call site. Example, verified on
+ *     dotnet/aspnetcore: `avoid_restart.cpp:23` calls `DBGERROR_HR`, defined at
+ *     `IIS-Common/Include/dbgutil.h:96`. The edge is a real C++ -> C call.
+ *
+ *   A SPELLING COLLISION — a bare identifier matched a name elsewhere with no call
+ *     site recorded. Examples from the same index: `createPackages -> resolve`,
+ *     `obtainCredential -> get`. There is nothing to point at.
+ *
+ * Measured on that 11,875-file index: 932 cross-language rows carried a call site,
+ * 9 did not, and the split matched the source exactly on inspection. The surfaces
+ * therefore use this field — not the bridge mechanism alone — to decide whether a
+ * row is a candidate or evidence. Classifying on `bridge_mechanism ===
+ * "name-resolution"` alone discarded all 932 real edges and reported an empty fact
+ * list for a symbol with 722 stored rows.
+ *
+ * Same parse discipline as bindingBasisOf: untrusted metadata, never throws.
+ */
+export function crossLanguageCallSiteLine(metadata: string | null | undefined): number | null {
+  if (!metadata) return null
+  try {
+    const parsed = JSON.parse(metadata) as unknown
+    if (typeof parsed !== "object" || parsed === null) return null
+    const { line } = parsed as { line?: unknown }
+    return typeof line === "number" && Number.isFinite(line) ? line : null
+  } catch {
+    return null
+  }
+}
+
 export function classifyStoredRow(row: StoredTierRow): EvidenceTier {
   return classifyTier({
     relationshipType: row.relationship_type,

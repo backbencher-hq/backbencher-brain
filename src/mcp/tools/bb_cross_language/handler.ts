@@ -143,6 +143,12 @@ export const handler: ToolHandler = async (args, { projectId }) => {
     signatureCount,
     storedRowCount: result.storedRowCount,
     unpairableRowCount: result.unpairableRowCount,
+    // The two exclusions the engine applies. They were COMPUTED but never surfaced,
+    // so a symbol with 722 stored rows answered factCount 0 with no field explaining
+    // why — the caller had no way to tell "this symbol is unconnected" from "the
+    // surface dropped the rows". Declared, so the emptiness is accountable.
+    nameOnlyCandidateCount: result.nameOnlyCandidateCount,
+    excludedAssetRowCount: result.excludedAssetRowCount,
     collapsedRowCount: result.collapsedRowCount,
     limit,
     truncated: totalFacts > shownCount,
@@ -161,10 +167,27 @@ export const handler: ToolHandler = async (args, { projectId }) => {
           ? `no stored cross-language rows anywhere in THIS PROJECT's index for '${symbol}' or for any of its DIRECT members — but ${result.deeperDescendantRowCount} row(s) sit on descendants at depth 2 or deeper (deeperDescendantRowCount), which are the descendants' edges and are deliberately not cascaded. Absence at this level declared, never guessed; this is not the same as the symbol being unconnected.`
           : `no stored cross-language rows anywhere in THIS PROJECT's index for '${symbol}', for any of its members, or on any deeper descendant — absence declared, never guessed`)
       : null,
-    // A stored row exists but none of them can name a language pair. This is not
-    // absence and it is not a fact: it is the counted reason the answer is empty.
+    // A stored row exists but none of them were emitted. The previous note claimed
+    // the rows "cannot name a language pair" while reporting unpairableRowCount 0 in
+    // the same payload — it named the wrong cause and contradicted its own counts.
+    // The three exclusions are now reported separately, and the note describes
+    // whichever actually fired.
     pairlessRowNote: !declaredAbsent && shownCount === 0
-      ? `${result.storedRowCount} stored cross-language row(s) matched this name but ${result.unpairableRowCount} of them cannot name a language pair (an endpoint file with no detected language, or two endpoint languages that are equal), so there is no fact to report. The rows exist; see unpairableRowCount.`
+      ? (() => {
+          const reasons: string[] = []
+          if (result.unpairableRowCount > 0) {
+            reasons.push(`${result.unpairableRowCount} cannot name a language pair (an endpoint file with no detected language, or two endpoint languages that are equal) — see unpairableRowCount`)
+          }
+          if (result.nameOnlyCandidateCount > 0) {
+            reasons.push(`${result.nameOnlyCandidateCount} are name-only bindings with no stored call site — a spelling collision, not a resolved edge (nameOnlyCandidateCount)`)
+          }
+          if (result.excludedAssetRowCount > 0) {
+            reasons.push(`${result.excludedAssetRowCount} point into a minified or vendor asset (excludedAssetRowCount)`)
+          }
+          return reasons.length > 0
+            ? `${result.storedRowCount} stored cross-language row(s) matched this name, and none could be reported as a fact: ${reasons.join('; ')}. The rows exist; each exclusion is counted in its own field.`
+            : `${result.storedRowCount} stored cross-language row(s) matched this name but none were emitted as facts. The rows exist; see the counts alongside this note.`
+        })()
       : null,
     // The symbol is silent and its members are not. A caller reading only
     // declaredAbsent would otherwise assume the symbol itself is the connected one.

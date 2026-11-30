@@ -2,10 +2,10 @@
   "schemaVersion": 1,
   "tool": "bb_cross_language",
   "status": "verified",
-  "currentCommit": "0a24d4afdd4fd601b56a7ee0b2a421d225405605",
+  "currentCommit": "1f8087a2c2019d3b0265d4df80d8a445d030d812",
   "verifierCommand": "BB_NO_AUTO_REFRESH=1 npx tsx validation/tools/bb_cross_language/verify-cross-language.ts",
-  "checks": 43,
-  "passed": 43,
+  "checks": 48,
+  "passed": 48,
   "failed": 0,
   "negativeCases": 8,
   "mutantsCaught": 8,
@@ -60,7 +60,7 @@
       "note": ""
     }
   ],
-  "generatedAt": "2026-11-01T22:49:22.807Z",
+  "generatedAt": "2026-11-30T03:09:41.070Z",
   "fixtures": {
     "projects": [
       "clgatea0000000000000000000000000000000",
@@ -68,6 +68,12 @@
     ],
     "kind": "seeded store states the shipped corpora cannot reach"
   },
-  "blockedLegs": [],
+  "blockedLegs": [
+    {
+      "leg": "D4 row-set equality on a corpus with stored rows",
+      "command": "BB_GATE_CORPUS_DIR=validation/tools/bb_cross_language/bbdata BB_GATE_CORPUS_PROJECT=<elixir project id> npx tsx validation/tools/bb_cross_language/verify-cross-language.ts",
+      "reason": "no corpus index was named (the seeded fixtures carry the projection tests, but only a real corpus can prove the rewrite preserves thousands of rows)"
+    }
+  ],
   "claimLevel": "verified — seeded-state answers checked against fixtures this gate owns, the D4 join-order rewrite proved row-set-identical when a corpus index is supplied, and every planted defect (including a ROW-LEVEL project-predicate leak) caught by a probe proved false on the unmutated code"
 }
