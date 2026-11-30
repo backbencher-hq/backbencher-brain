@@ -2,7 +2,7 @@
   "milestone": "M29.R4",
   "issue": 539,
   "generatedBy": "npx tsx script/m29/generate-precision-ledger.ts --write",
-  "inputsHash": "1d2d0ab2ffbd73a5a70c98100650eae534473525",
+  "inputsHash": "10d23b15e960fa4d14f1b839d931013cd03f933b",
   "inputs": [
     "validation/m29/results/wave-1-approval.json",
     "validation/m29/results/wave-2-approval.json",
