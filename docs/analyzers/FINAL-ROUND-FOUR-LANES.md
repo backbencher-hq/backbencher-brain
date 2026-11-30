@@ -2212,3 +2212,86 @@ sound.
 recorded rather than deleted, because the round's own rule applies to the lead: an instrument that has not
 been shown to fail is a hypothesis, and an instrument that fails by accusing the innocent is worse than the
 silence it replaces.
+
+# SHARED MACHINERY — closed, and two of the four were not as reported
+
+The owner asked for the four items the lanes had filed and could not fix. Three are now done and **one was
+already correct.** Each was verified by execution rather than by reading the filing.
+
+## 1. `incoming-gate.ts discoverFiles` — a directory the gate could not ASK is not one that is not there
+
+`3785d982e`. Two bare `catch { continue }` blocks conflated two different facts:
+
+| fact | about | skipping is |
+| --- | --- | --- |
+| "this is not a git repository" | the **DIRECTORY** | correct |
+| "the git call failed" | the **INSTRUMENT** | **deletes a repository** |
+
+The second was silent, and it is not hypothetical — this call has been observed to fail under host load. On
+2026-11-29 an fsharp arm double-counted one repo and dropped another this way, and the eleven-term partition
+**closed exactly** on the wrong population.
+
+Now only a **recognised** not-a-repo answer may skip (`isCleanlyNotARepo`, exported and driven by **seven arms
+in the gate's own `--self-test`**):
+
+```
+corpus-skip self-test — 7/7 arms (only a CLEAN answer may skip a repository)
+  PASS clean not-a-repo answer is SKIPPED -> SKIPPED
+  PASS a MESSAGE-only not-a-repo is SKIPPED -> SKIPPED
+  PASS ENOMEM under load is REPORTED -> REPORTED
+  PASS EAGAIN is REPORTED -> REPORTED
+  PASS a KILLED child is REPORTED -> REPORTED
+  PASS exit 128 with an UNATTRIBUTED error is REPORTED -> REPORTED
+  PASS git absent from PATH is REPORTED -> REPORTED
+```
+
+Everything else is printed on the run: *"N corpus directories could not be queried (NOT 'not a repo' — the git
+call failed). The population below may be SMALLER THAN DISK."* Whole-population run unchanged
+(150,984 edges, partition exact, no WARN on a healthy corpus).
+
+## 2. `evidence-harness.ts` — `BB_EVIDENCE_CHECK` computes and seals an artifact WITHOUT writing it
+
+`98b65c2bf`. This writer is **a side effect of reading**, and it repeatedly cost lanes their evidence:
+`M14.0.SPEC.json` is rewritten by any scoped run, so measuring one language substitutes every other
+language's row. Four lanes this round restored that file by hand.
+
+```
+BB_EVIDENCE_CHECK=1  ->  exit 0 identical  |  exit 2 would-change (nothing written)
+```
+
+**Both branches proven**, because a check that can only say "would change" proves nothing:
+
+```
+[check] M14.0.SPEC: WOULD CHANGE — …            exit 2, file md5 IDENTICAL before and after
+[check] M14.0.SPEC: identical — …               exit 0, after a real run
+```
+
+The default write path is untouched and still writes (verified, then restored with `git show HEAD:path` — never
+`checkout`).
+
+## 3. `headCommentOf()` path resolution — **already correct. The filing was stale.**
+
+The lead's ledger carried this since R21. Probed across **all 50 lanes**:
+
+```
+lanes: 50 | fallback triggered: 0 | absent: 0
+```
+
+Every analyzer resolves through `cfg.analyzerFile` or the `real-<lane>-analyzer.ts` fallback, and every one
+finds the leading comment block before the first import. **There is no defect.** Recorded as a stale filing,
+the same way powershell's `verify-doc-truth-emissions.ts` filing turned out to be already fixed — and the same
+lesson: **check `git log -- <file>` before filing against it.**
+
+## 4. `rel-type-coverage-gate` CHECK 1 / the `renders` phantom — real, latent, and NOT fixable by source reading
+
+Measured and documented at **R53**. The short form:
+
+- powershell's filing was **exact** — allowlist 12, oracle pushes 11, phantom `renders`;
+- the fleet-wide count is **39 of 50 lanes** with an admitted-but-underivable label;
+- **but 0 lanes EMIT one**, so nothing is mis-compared today;
+- **three source-reading fixes were attempted and all three reverted**, because the labels travel in
+  **variables** (`label: string` from a parameter) and no static reader can see a value decided at runtime.
+
+**The correct fix is a runtime probe** — import `derive<Lang>*`, run it over a construct probe, record the
+labels that come out. That is a different instrument, and it is the one this measurement says would be sound.
+Handed off rather than half-built.
