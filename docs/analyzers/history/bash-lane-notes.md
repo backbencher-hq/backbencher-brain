@@ -2,7 +2,7 @@
 
 This file records the measurements behind the bash lane's silent-type verdicts and its
 incoming-side marker. The analyzer's own long-form record is
-[bash.md](bash.md); this file exists because the numbers below were
+[bash.md](../bash.md); this file exists because the numbers below were
 produced by instruments that must be re-runnable, and every claim here names the command that
 produced it. The structured form of the same record is
 `script/m14/spec/bash-completeness.json` (`_silent_types_measurement`, `_incoming_side`, BD11,
@@ -195,7 +195,9 @@ npx tsx validation/m14/fixtures/bash/probe-bash-incoming-split.mts --ext sh --nf
 npx tsx validation/m14/fixtures/bash/probe-bash-source-path-shapes.mts --nf 60
 
 # the lane's own gates
-bun run script/m14/run-fixtures.ts --lang bash          # 34 fixtures
+bun run script/m14/run-fixtures.ts --lang bash          # 38 fixtures (34 as of 2026-11-03;
+                                                        # +BD19 export-function-flag, +BD20
+                                                        # builtin-name-shadowed, +2 earlier)
 bun validation/m14/fixtures/bash/probe-bash-no-regex.mts # 0 regex literals, 61 files
 ```
 
