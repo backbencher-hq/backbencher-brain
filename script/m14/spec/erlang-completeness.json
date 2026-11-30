@@ -157,7 +157,9 @@
         "node_type": "remote,remote_module",
         "status": "RULED",
         "question": "Remote-call target convention: stored `module:function` vs a bare leaf.",
-        "resolution": "RULED: the target KEEPS `module:function`. The separator is semantic \u2014 a bare `reply` would conflate every module's reply. Pinned by mutant erlang/remote-target-unqualified (behaviour-otp) and by the forbid `calls go -> format` in arity-distinct-calls."
+        "resolution": "RE-DECIDED 2026-11-29, BY MEASUREMENT (see coverage.causeRulings / ERLANG-FINAL-ROUND.md). The COMPOSITION half SURVIVES: a remote target keeps its module qualifier, because a bare `reply` would conflate every module's reply and nothing measured supports flattening. The ARITY-LOSING half is OVERTURNED: the target now spells `<module>:<name>/<arity>`, because the old spelling cost 231,623 unresolved `calls` edges -- 87% of the lane's wall -- while an arity-exact spelling binds 221,181 of 231,702 (95.46%) at ZERO ambiguity by construction. The arity-free alternative was measured and REJECTED on the arithmetic: it resolves 101,554 and ambiguates 119,624, because 15,039 qualified spellings in this corpus are declared at more than one arity. Instrument: script/m14/verify-erlang-qualified-call.ts. Pinned by fixture dispatch-er3 and 15 respelled rows across 12 fixtures.",
+        "superseded_resolution": "RULED: the target KEEPS `module:function`. The separator is semantic \u2014 a bare `reply` would conflate every module's reply. Pinned by mutant erlang/remote-target-unqualified (behaviour-otp) and by the forbid `calls go -> format` in arity-distinct-calls.",
+        "re_decided": "2026-11-29"
       },
       {
         "id": "ER-D2",
@@ -438,6 +440,34 @@
         "status": "RULED",
         "question": "`-import(Mod, [f/a])` is a dependency. Which relationship label records it?",
         "resolution": "RULED: BOTH `imports` and `references`, from the same declaration, each named at the module atom's own line. `imports` is the one the module-dependency pass actually reads \u2014 `brain_import` rows, src/intelligence/analysis/dependencies.ts:27-28, relied on precisely BECAUSE `resolved_symbol_id` is often null and only the specifier and its `is_external` flag matter. Before this, an Erlang `-import` emitted only `references`, so the pass that exists to report it could not see one: the fact was recorded under a label nothing was reading. 19 analyzers emit `imports`; this one stored the fact and dropped the label. `references` stays because the two statements differ \u2014 `imports` is the dependency, `references` is the mention \u2014 matching the shape the bash analyzer already uses for `source`-style imports (real-bash-analyzer.ts:1299). `isExternal: true` is already recorded on ImportInfo by ER-D20 and is repeated on the edge."
+      },
+      {
+        "id": "ER-D42",
+        "node_type": "fa",
+        "status": "RULED",
+        "question": "An export/import name that begins with an UPPERCASE letter is typed `var`, not `atom`, by this grammar \u2014 is it a name?",
+        "resolution": "RULED: YES, it is a real function name. Erlang reserves a leading uppercase letter for VARIABLES, so `-export([HEAD/1])` types as `var`; this reader required `atom` and therefore dropped EVERY all-caps export name, silently. Found on the lane's own macros-er3.erl fixture, which produced no `exports` row at all and did not catch it because nothing pinned the row. Read AFTER the `?MODULE` branch, because `?MODULE` is also a `var` under its `macro_call_expr` and must keep resolving to the module rather than to the literal text \"MODULE\"."
+      },
+      {
+        "id": "ER-D43",
+        "node_type": "relationship",
+        "status": "RULED",
+        "question": "May two `exports` edges for one module share a line?",
+        "resolution": "RULED: the PUBLISHED IDENTITY is part of identity. `-export([start/0, start/1, complete/1, complete/0])` on ONE line is FOUR publications, because the interface is keyed by name/arity (ER-D2). The dedup key carried `callArity` \u2014 which an `exports` edge does not set \u2014 and `line`, identical for all four, so every second publication of a name was dropped and a module's interface was published at half its real size with no error and no counter. Measured: 340 sites in a 204-file corpus draw."
+      },
+      {
+        "id": "ER-D44",
+        "node_type": "fun_decl,function_clause",
+        "status": "RULED",
+        "question": "Does a function symbol's range end on the `fun_decl` or on its `function_clause`?",
+        "resolution": "RULED: on the `fun_decl`. The two nodes differ by exactly the clause-terminating `.` \u2014 for `pick(X) -> X.` the grammar gives `fun_decl` [85,98) and `function_clause` [85,97) \u2014 so extending to the clause dropped the final character of every function in the corpus and `source.slice(startIndex, endIndex)` returned text without the `.`. SUPERSCRIPT: the lane's own verify-erlang-identity.ts asserts the correct string; a documentation claim that the script FAILED and that the fix was to drop the `.` was FALSE and would have turned a passing gate red (corrected 2026-11-29)."
+      },
+      {
+        "id": "ER-D45",
+        "node_type": "call",
+        "status": "RULED",
+        "question": "Does a local call gate on the bare NAME or on (name, arity)?",
+        "resolution": "RULED: on (name, arity). A name-only gate is a different function whenever arities differ, and Erlang auto-imports BIFs whose names collide with local declarations of another arity (`get/1` beside a local `get/2`, `setelement/3` beside `setelement/1`, `module/0`, `type/0`). Measured over the 3,939-file corpus: 618 published `calls` edges in 40 files pointed at a name/arity the file does not declare, every one a BIF dressed as a local call (`rec_env.erl:65` publishes `calls -> get` for `get(new_key_calls)` where the file's only `get` is `get/2`). The analyzer was right about the arity in `metadata.callArity` and wrong about the arity it resolved against."
       },
       {
         "id": "ER-D46",
