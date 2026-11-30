@@ -1435,7 +1435,7 @@ export class RealKotlinAnalyzer implements ASTEngine.LanguageAnalyzer {
     // make the two channels disagree about the same fact — and would name a spelling the file rarely
     // imports (`org.junit.Test` is imported as `org.junit.Test` but written `@Test`).
     //
-    // THE GRAMMAR WAS PROBED ON THE PINNED BUILD FIRST (`.lead-probe/ann-shape.ts`), because this is
+    // THE GRAMMAR WAS PROBED ON THE PINNED BUILD FIRST (`script/m14/tmp/lead-probe/ann-shape.ts`), because this is
     // exactly where a copied reader goes wrong — swift's `childForFieldName("name")` answers the BOUND,
     // kotlin's answers null and the bound is a child. Kotlin's shapes:
     //
