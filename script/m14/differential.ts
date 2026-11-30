@@ -19082,6 +19082,10 @@ export function deriveCleanEdges(root: any): { label: string; from: string; targ
     while (cur) {
       if (cur.type === "case_alternative") return cur.namedChild(0) === node || isBeforeArrow(cur, node)
       if (cur.type === "function_declaration") return isBeforeEquals(cur, node)
+      // A `let` BINDING IS A PATTERN TERRITORY TOO: `fromJust m :== let (?|Just x) = m in x` mentions a
+      // declared macro inside a dynamic pattern, and the analyzer's `isPatternPosition` declines it.
+      // Reading it as a mention made 147 `references fromJust -> Just` rows read as the oracle's.
+      if (cur.type === "local_binding") return isBeforeEquals(cur, node)
       if (cur.type === "type_definition" || cur.type === "class_declaration" || cur.type === "instance_declaration") return false
       cur = cur.parent
     }
