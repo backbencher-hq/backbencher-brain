@@ -17,7 +17,7 @@
   {
    "type": "uses",
    "from": "unset-ruled-bd6.sh",
-   "target": "unset-ruled-bd6.sh.TEMPORARY",
+   "target": "validation/m14/fixtures/bash/unset-ruled-bd6_sh.TEMPORARY",
    "line_number": 8,
    "meta.isVariableReference": true
   },

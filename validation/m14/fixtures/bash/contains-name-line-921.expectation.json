@@ -17,7 +17,7 @@
   {
    "type": "uses",
    "from": "contains-name-line-921.sh",
-   "target": "contains-name-line-921.sh.WRAPPED_NAME",
+   "target": "validation/m14/fixtures/bash/contains-name-line-921_sh.WRAPPED_NAME",
    "line_number": 8,
    "meta.isVariableReference": true
   },

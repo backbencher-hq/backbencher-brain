@@ -39,7 +39,7 @@ at all.
 ## Differential ground truth
 
 - Ground truth: `validation/m12/ground-truth/bash.json` — **derived**, not hand-written: `script/m12/bash-truth-derive.ts` reads it off the tree with the F5 oracle (`deriveBashEdges`), and every fact's `evidence.authority` is `f5_tree_oracle` (the file's own `truthSource` says so). The pre-wave file it supersedes was a manual audit of the lane's fixtures, and twelve of its 55 facts asserted the phantom `global` owner endpoint.
-- Canonical F5 draw (`npx tsx script/m14/differential.ts --lang bash`, corpus `otp`, 60 files, hash `93dbe4539798b0ca`): tree-truth **1,568**, covered **1,568 (100%)**, MISSING **0**; analyzer-edges **1,534**, **unexplained 0**. The baseline row `otp:bash` is **pinned at 0/0** (`missing 0, unexplained 0, avgMsPerFile 4.1`). `BASH-DD1` — the derivation-debt class in which the truth oracle derived no containment for a `for`/`read`/`mapfile`/`printf -v` implicit binding while the analyzer published it — is **CLOSED (2026-11-03)** by extending `deriveBashEdges` with implicit-binding containment that mirrors this analyzer's own collector rule for rule (the `for_statement` bare `variable_name` children; the `read`/`mapfile`/`readarray` target scan with the same option-letter sets and the same POSITION rule for a value-taking letter; `printf -v NAME`). The five visible rows were the tip of a 20-row deduped class, adjudicated in `validation/m14/measurements/bash-floor-2026-11-03.json`, whose `resolution` block records the before/after measurement. MISSING=0 and unexplained=0 now both hold, so there is no analyzer gap and no oracle gap on this draw.
+- Canonical F5 draw (`npx tsx script/m14/differential.ts --lang bash`, corpus `otp`, 60 files, hash `93dbe4539798b0ca`): tree-truth **1,568**, covered **1,568 (100%)**, MISSING **0**; analyzer-edges **1,534**, **unexplained 0**. The baseline row `otp:bash` is **pinned at 0/0** (`missing 0, unexplained 0, avgMsPerFile 4.1`). `BASH-DD1` — the derivation-debt class in which the truth oracle derived no containment for a `for`/`read`/`mapfile`/`printf -v` implicit binding while the analyzer published it — is **CLOSED (2026-11-03)** by extending `deriveBashEdges` with implicit-binding containment that mirrors this analyzer's own collector rule for rule (the `for_statement` bare `variable_name` children; the `read`/`mapfile`/`readarray` target scan with the same option-letter sets and the same POSITION rule for a value-taking letter; `printf -v NAME`). The five visible rows were the tip of a 20-row deduped class, adjudicated in `~~validation/m14/measurements/bash-floor-2026-11-03.json~~` — **STRUCK 2026-11-29: that file was never committed** and no earlier commit ever added it (`git log --all --diff-filter=A` is empty for the path), so the citation reached nothing from any checkout. The claim it was cited for is not lost: the baseline it describes is TRACKED in `validation/m14/differential-baseline.json` under `otp:bash` (`missing 0, unexplained 0, heuristic 0, sampleSetHash c702d451a42ba71a`), and the draw is reproducible with `npx tsx script/m14/differential.ts --lang bash`. MISSING=0 and unexplained=0 now both hold, so there is no analyzer gap and no oracle gap on this draw.
 - The M12 result (`validation/m12/results/bash-differential.json`, `precision 1`, `recall 1`) is the **superseded manual-audit truth's** score and is kept as history — the page's own round-3/round-6 discussions record why a `precision 1.000` over a truth written by the same hand measured nothing.
 
 ## Corpus validation
@@ -51,7 +51,7 @@ at all.
 
 | Concern | Contract |
 | --- | --- |
-| Module identity | **The script is the module** (`BD2`), named for its own basename. A top-level declaration is owned by it. The literal string `global` is never emitted as a source or an owner — it is an endpoint no symbol can resolve to, and it was 622 edges on the pinned corpus. |
+| Module identity | **The script is the module** (`BD2`), named for its own basename. A top-level declaration is owned by it (`ownerName`/`contains`). The literal string `global` is never emitted as a source or an owner — it is an endpoint no symbol can resolve to, and it was 622 edges on the pinned corpus. **The OWNER and the IDENTITY a target answers to are two different facts** (`BD18`): ownership stays the script basename, while a non-module symbol whose scope is the script carries `qualifiedName` = `<repo-relative path, sanitised>.<name>`, because a basename is not unique inside a project and two `git_push.sh` in one repository published one key. An edge respelled by the attribution pass targets that file-scoped identity, so `uses`/`exports`/`calls` targets are not always `<basename>.<name>`. |
 | Symbol identity | `function_definition` → `function`; `variable_assignment` and `local`/`declare`/`typeset` → `variable`; `export`/`readonly` → `constant`; `alias` → `function` (`isAlias`) |
 | Declared names | A declared name must be a shell identifier `[A-Za-z_][A-Za-z0-9_]*` (`BD8c`). `export A=$PWD/x:$PWD/y` truncates in the grammar at the first colon and leaves the tail as a bare `word` sibling, which the export handler used to read as a second exported name — inventing `PWD/collection_root_sys` and losing the real declaration's edge. The rule is scoped to **declarations**: 157 module symbols contain spaces and are correct, because nvm's test fixtures are files literally named `'nvm alias' should ignore leading blank lines in the file`. |
 | Declarations | Reassignments deduplicate per scope, on `${owner}\u0000${name}` — so `COMPREPLY=(a b)` at module scope and `COMPREPLY[i]=…` inside a function are **two** declarations of one name, which is what bash does. Declarations and `exports` edges dedupe **separately** — the pre-fix shape returned early on an already-declared name and silently swallowed the edge, so `CFLAGS=…` later `export CFLAGS` produced the variable and no `exports` edge. **`arr[i]=value` declares `arr`** (round 12): the assignment creates the array when it does not exist, the grammar holds that LHS as `subscript > variable_name` one level deeper than the bare case, and the handler read only a direct `variable_name` child — so **5,474 of 40,170 assignment LHS shapes (13.6%, 123 files)** published nothing until round 12. |
@@ -4062,7 +4062,7 @@ corrected arm is the one quoted in the round-18 table above, where the 115 are a
 
 `probe-bash-abc.mts --sample 600 --ext sh --order path --entry pool`: 600 files / 18 repos,
 production `parseFile`, 2,697 symbols, **12,352 edges**, relationship digest
-`6d5542aa6d6640e2`. It reproduces `validation/m14/measurements/incoming-whole.tsv`'s bash row
+`6d5542aa6d6640e2`. It reproduces `~~validation/m14/measurements/incoming-whole.tsv~~`'s bash row — **STRUCK 2026-11-29: never committed**, no commit ever added the path. The row it described is quoted HERE in full, so the comparison remains checkable without it:
 (`600 6 623 5084`) as **unresolved 5,084 == 5,084 exact**, ambiguous 618 vs 623, a residue of
 5 edges (0.08%). The definitions differ, which is the finding:
 
@@ -4295,6 +4295,119 @@ apply it:
   walk abandoned and label the verdict INCOMPLETE rather than letting a watchdog decide it.
   Every other arbiter in this programme is a read-only walk over a corpus, so this is the one
   place where a grammar's worst input becomes a lane's coverage verdict.
+
+## Round 23: the identity a file already knew how to make unique, and a claim the arbiter cannot refute
+
+Two results, one of them a fix and one of them a refusal. Both were measured on the lane's **DECLARED
+ARM population at HEAD** (`.sh`/`.bash`/`.zsh`, 1 MiB cap): **3,367 admitted files across 118
+repositories, 150,981 edges, 0 parse failures, 0 degraded** —
+`npx tsx script/m14/incoming-gate.ts bash sh,bash,zsh 0 --dump`.
+
+**THE POPULATION MOVED, AND EVERY OLDER NUMBER IN THIS PAGE KEEPS ITS OWN LABEL.** The figures in
+rounds 2–22 were measured on populations as they then stood (4,012 / 4,130 / 4,133 admitted for the
+census rounds; 2,962 for the construct census; 3,479 for the 2026-10-31 arm). A fresh HEAD run now
+discovers **3,367** — 112 fewer files than the 3,479 declaration, 3,370 fewer edges than 154,351.
+None of that is a change to this analyzer: the corpus root is a live checkout set. The rounds above
+are not restated against the new population; **they are history, and the number to quote for HEAD is
+the one in this round.**
+
+### Defect: `<basename>.<name>` is not a project-unique identity
+
+A top-level declaration's `scope` is the SCRIPT NAME, and `pool-worker.ts` derives `qualifiedName`
+from it (`s.qualifiedName || s.metadata?.fqn || (s.scope ? `${s.scope}.${s.name}` : s.name)`), so two
+files called `git_push.sh` in one repository published the **same** identity for their top-level
+declarations, and the attribution pass respelled edges to that shared key. This is not a gate
+limitation: the analyzer was publishing an identity it already knew how to make unique
+(`bashFileScopeOf`, the repo-relative scope, already existed and was unreachable, because `r.owner`
+is never empty for a top-level symbol).
+
+MEASURED, whole population, by `probe-bash-residue-classes.mts` over the gate's own dump. The class
+that carries this defect, before and after:
+
+| class | before | after |
+| --- | --- | --- |
+| `uses` same-file-declared AND collides | 4,757 | **2,038** |
+| `exports` same-file-declared AND collides | 269 | **44** |
+| `calls` / `part_of` / `overrides` same-family | 208 | 208 |
+| **class-3 family** | **5,234** | **2,290 (−56%)** |
+
+and the gate, before → after, on the SAME population:
+
+| | before | after |
+| --- | --- | --- |
+| edges | 150,981 | 150,981 |
+| resolved | 102,711 | **105,650** |
+| ambiguous | 11,487 | **8,548** |
+| unresolved | 35,636 | **35,636 (unchanged)** |
+| extOK / ext? / extFAIL | 1,057 / 90 / 0 | 1,057 / 90 / 0 |
+| residual (clause 1) | 47,123 | **44,184** |
+
+`unresolved` and the refutation columns did not move, which is what says the change stayed inside the
+class it targeted. The two largest residue classes measured by the same probe are byte-identical
+before and after (`calls` bare-identifier-nowhere 27,254, `uses` bare-identifier-nowhere 7,935).
+
+**The remaining 2,290 are a DIFFERENT class and are not unfinished work above.** Their owners are
+FUNCTION names (`main` 185, `retry` 95, `defines` 60, `start_consul` 60), and a function's identity is
+shared by every file that defines a function of that name — that is the same-file-multi /
+cross-file-only question BD15 already rules, not the basename defect this round closed.
+
+22 fixture expectation files were respelled (63 target rows) because they held the colliding key.
+A fixture that passes on the old spelling is pinning the defect. Fixtures 36/36 and mutants 23/23
+after the respell; differential MISSING 0 / unexplained 0, hash `93dbe4539798b0ca`.
+
+### Refusal: the wide bare-identifier external claim is DECLINED, and the control is why
+
+Class 1 is **27,254 `calls` edges naming a bare identifier their project does not declare** — 62% of
+the 44,184 residual, and the obvious candidate for a blanket `isExternal` claim. It is refused.
+
+The decisive measurement is not a refutation count, it is a CONTROL
+(`probe-bash-claim-refutability.mts`):
+
+```
+CONTROL A  target declared 3x, claim attached   -> ambDeclOnly   (claimOnAmbiguous: ownFileSilent)
+CONTROL B  target absent,      claim attached   -> externalVerified
+EDGE CASE  target declared 1x                  -> resolved (claim not even recorded)
+```
+
+**A false bash external claim is never `externalRefuted`.** A generic marker is read only inside
+`classifyEdge`'s `decls === 0` branch, so on a `decls > 0` row it is not consulted for the outcome at
+all; at `decls === 1` the row falls through to `resolved` untouched. A trade computed under that rule
+would therefore report "0 refuted" over 27,254 edges and mean nothing — a check that cannot fail is
+not evidence. (The first version of `probe-bash-class1-trade.mts` made exactly that mistake: it scored
+the class-1 set, which is DEFINED by the same predicate `verifyExternalClaim` uses, and read 27,254
+verified / 0 refuted — the rule agreeing with itself. It was rewritten to score every dumped `calls`
+row, 31,611 of them: `VERIFIED 27,368 · REFUTED 2 · uncheckable 872 · DISPLACED-a-real-answer 0 ·
+still non-resolved 3,369`.)
+
+That the claim does not **displace** a real answer is a genuine safety property and it holds
+structurally. It is not enough, because the claim's truth is unmeasured. An independent oracle —
+the shell's own resolver, `bash -c 'type -t NAME'`, over 30,826 bare-name `calls` edges and 1,309
+distinct names — prices the class instead:
+
+| `type -t` | names | edges | what it is |
+| --- | --- | --- | --- |
+| `file` | 278 | 17,668 | a program genuinely on PATH |
+| `nothing` | 1,031 | 13,158 | a program this machine lacks, **or a function a sourced library defines** |
+
+The 13,158 are the population the withdrawn 2026-10 marker was refuted on (82 of 435 edges named a
+`function_definition` the same repository declares, 62 of them `kube::test::*`). A blanket claim would
+assert "external" on all of them and the arbiter could not refute one such assertion. `kubectl` alone
+is 1,680 bare-name edges and is declared **nowhere** in that project, so the corpus cannot even
+supply the counterexample that would separate the true claims from the false ones.
+
+**RULED: BD12 stands unchanged** (path-invoked commands only, absolute/rooted paths). The decline is
+priced at 27,254 edges that stay `unresolved`, and it carries a runnable falsifier: the ruling flips
+if the arbiter gains a branch that refutes a generic marker at `decls > 0` — i.e. CONTROL A above
+starts reading `externalRefuted` — and `probe-bash-class1-trade.mts` then shows refutations below the
+fleet's tolerance over the full population. The 17,668 PATH edges would be truthful claims and are
+deliberately not made: separating them from the other 13,158 needs `type -t`, i.e. the host's PATH,
+which is not a project fact and is not reproducible across machines.
+
+Full record: `validation/m14/measurements/bash-residue-classes-2026-11-29.md` (the 23-class
+partition of all 48,270 non-resolved dumped rows, asserted to sum exactly) and
+`validation/m14/measurements/bash-class1-external-ruling-2026-11-29.md` (the ruling and its
+falsifier).
+
 
 ## Complexity envelope and measured performance
 

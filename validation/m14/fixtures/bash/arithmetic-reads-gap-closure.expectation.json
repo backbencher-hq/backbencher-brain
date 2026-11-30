@@ -27,42 +27,42 @@
   {
    "type": "uses",
    "from": "arithmetic-reads-gap-closure.sh",
-   "target": "arithmetic-reads-gap-closure.sh.count",
+   "target": "validation/m14/fixtures/bash/arithmetic-reads-gap-closure_sh.count",
    "line_number": 8,
    "meta.isVariableReference": true
   },
   {
    "type": "uses",
    "from": "arithmetic-reads-gap-closure.sh",
-   "target": "arithmetic-reads-gap-closure.sh.limit",
+   "target": "validation/m14/fixtures/bash/arithmetic-reads-gap-closure_sh.limit",
    "line_number": 8,
    "meta.isVariableReference": true
   },
   {
    "type": "uses",
    "from": "arithmetic-reads-gap-closure.sh",
-   "target": "arithmetic-reads-gap-closure.sh.count",
+   "target": "validation/m14/fixtures/bash/arithmetic-reads-gap-closure_sh.count",
    "line_number": 9,
    "meta.isVariableReference": true
   },
   {
    "type": "uses",
    "from": "arithmetic-reads-gap-closure.sh",
-   "target": "arithmetic-reads-gap-closure.sh.count",
+   "target": "validation/m14/fixtures/bash/arithmetic-reads-gap-closure_sh.count",
    "line_number": 10,
    "meta.isVariableReference": true
   },
   {
    "type": "uses",
    "from": "arithmetic-reads-gap-closure.sh",
-   "target": "arithmetic-reads-gap-closure.sh.i",
+   "target": "validation/m14/fixtures/bash/arithmetic-reads-gap-closure_sh.i",
    "line_number": 12,
    "meta.isVariableReference": true
   },
   {
    "type": "uses",
    "from": "arithmetic-reads-gap-closure.sh",
-   "target": "arithmetic-reads-gap-closure.sh.i",
+   "target": "validation/m14/fixtures/bash/arithmetic-reads-gap-closure_sh.i",
    "line_number": 13,
    "meta.isVariableReference": true
   },
@@ -118,18 +118,18 @@
  "expectRelationshipCount": [
   {
    "type": "uses",
-   "target": "arithmetic-reads-gap-closure.sh.count",
+   "target": "validation/m14/fixtures/bash/arithmetic-reads-gap-closure_sh.count",
    "equals": 3,
    "note": "lines 8, 9 and 10 — line 8 is the round-8 arithmetic-command row"
   },
   {
    "type": "uses",
-   "target": "arithmetic-reads-gap-closure.sh.i",
+   "target": "validation/m14/fixtures/bash/arithmetic-reads-gap-closure_sh.i",
    "equals": 2
   },
   {
    "type": "uses",
-   "target": "arithmetic-reads-gap-closure.sh.limit",
+   "target": "validation/m14/fixtures/bash/arithmetic-reads-gap-closure_sh.limit",
    "equals": 1,
    "note": "line 8 only; `$((count + 1))` on line 9 and `$((count * 2))` on line 10 name `count` alone"
   }

@@ -435,13 +435,15 @@
       }
     },
     "part_of_targets_not_decidable_from_the_published_name": {
-      "population": "parsed=3479/3479 admitted=3479 exts=sh,bash,zsh index=no",
-      "count": 198,
-      "what": "part_of: 319 of 517 edges resolved; the remaining 198 are 111 ambiguous + 87 unresolved + 0 spelled as a binding + 0 with a declared cause (TABLE 1's own columns, summed over 1 slices — EXACT, not sampled). an inclusion whose target file is outside the admitted set or declares no symbol named after itself. The arm's worklist samples the ambiguous/unresolved names for this type: `setup.sh`, `capture.sh`, `vars.sh`, `utils.sh`, `environment.sh`, `activate`, `bash_completion`, `_assert-in-container`.",
+      "population": "parsed=3367/3367 admitted=3367 exts=sh,bash,zsh index=no",
+      "count": 196,
+      "what": "part_of: 295 of 491 edges resolved; the remaining 196 are 111 ambiguous + 85 unresolved + 0 spelled as a binding + 0 with a declared cause (TABLE 1's own columns, summed over 1 slices — EXACT, not sampled; 295 + 111 + 85 = 491 closes the type). an inclusion whose target file is outside the admitted set or declares no symbol named after itself. The arm's worklist samples the ambiguous/unresolved names for this type: `setup.sh`, `capture.sh`, `vars.sh`, `utils.sh`, `environment.sh`, `activate`, `bash_completion`, `_assert-in-container`. WHERE THE OTHER SITES WENT, because this ruling otherwise describes only its own residue: every `source`/`.` site in the corpus is partitioned by `validation/m14/fixtures/bash/probe-bash-part-of-sites.mts`, whose output line is `PARTITION  522 source/. sites = 470 eligible + 18 child-process + 34 no-nameable-part  -> EXACT` and `EDGES      470 eligible - 0 refused-by-guard + 0 wrongly-refused = 470 part_of rows  -> EXACT` (VERDICT PASS). So of 522 sites: 470 are eligible and every one publishes its row 1:1 (0 refused by the guard, 0 wrongly refused, 0 rows with no site), 18 are child-process inclusions that bind inside a forked shell and are REFUSED by construction, and 34 have no nameable last segment (an expression decides the part). The 196 counted here are not a publishing loss: they are the subset of those 470 published rows whose TARGET is ambiguous in the project (111) or names nothing the project declares (85) — a resolution question about the published target, not a missing edge.",
       "falsifier": {
-        "run": "npx tsx script/m14/incoming-gate.ts bash 0 (the whole population in one process) — TABLE 1's ambiguous + unresolved + bindOK + causeOK columns for part_of are the count",
-        "wouldFail": "a run in which one of those 198 edges resolves (the count falls) or one of the sampled names resolves to a SINGLE declaration — either would mean the wall was the run's scope, not the corpus's name collisions."
-      }
+        "run": "npx tsx script/m14/incoming-gate.ts bash sh,bash,zsh 0 (the whole population in one process) — TABLE 1's ambiguous + unresolved + bindOK + causeOK columns for part_of are the count. At HEAD (3,367 files / 150,981 edges) that reads `part_of 491 295 0 111 0 85` -> 111 + 85 = 196.",
+        "wouldFail": "a run in which one of those 196 edges resolves (the count falls) or one of the sampled names resolves to a SINGLE declaration — either would mean the wall was the run's scope, not the corpus's name collisions. The partition half has its own falsifier: `probe-bash-part-of-sites.mts` exits 1 when `522 = 470 + 18 + 34` stops closing or an eligible site stops publishing."
+      },
+      "_superseded_population": "parsed=3479/3479 admitted=3479 exts=sh,bash,zsh index=no   [HISTORY: the 2026-10-31 declaration's population, on which count 198 was measured, with TABLE 1 part_of edges 517 / resolved 319 / ambiguous 111 / unresolved 87.",
+      "_superseded_count": 198
     }
   },
   "resolution_caveats": [

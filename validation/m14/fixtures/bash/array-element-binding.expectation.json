@@ -76,7 +76,7 @@
   {
    "type": "uses",
    "from": "array-element-binding.sh",
-   "target": "array-element-binding.sh.NEVER_DECLARED",
+   "target": "validation/m14/fixtures/bash/array-element-binding_sh.NEVER_DECLARED",
    "line_number": 21,
    "meta.isAssignedInFile": true,
    "note": "The same name, in the same file, AFTER the binding this time. Before the fix this row carried the flag and line 19 did not — the contradiction `probe-bash-assigned-flag-order.mts` found in 37 (file, target) pairs across 25 files, reproduced in three lines. A read of a name this file never binds must still be pinned as ABSENT, so `bash/assigned-in-file` covers the negative direction and this file the positive one."
@@ -84,14 +84,14 @@
   {
    "type": "uses",
    "from": "array-element-binding.sh",
-   "target": "array-element-binding.sh.TOP_LEVEL",
+   "target": "validation/m14/fixtures/bash/array-element-binding_sh.TOP_LEVEL",
    "line_number": 27,
    "meta.isAssignedInFile": true
   },
   {
    "type": "uses",
    "from": "rewrite_completion",
-   "target": "array-element-binding.sh.COMPREPLY",
+   "target": "validation/m14/fixtures/bash/array-element-binding_sh.COMPREPLY",
    "line_number": 36,
    "meta.targetResolution": "outerScope",
    "meta.targetLine": 33,

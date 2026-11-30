@@ -13,7 +13,7 @@
   {"type": "calls", "from": "no-instantiation.sh", "target": "new", "line_number": 8,
    "note": "a command whose NAME is `new` — the construct a naive reader mistakes for construction; bash publishes a CALL and must never publish instantiates."},
   {"type": "calls", "from": "no-instantiation.sh", "target": "Class", "line_number": 10},
-  {"type": "uses", "from": "no-instantiation.sh", "target": "no-instantiation.sh.arr", "line_number": 12},
+  {"type": "uses", "from": "no-instantiation.sh", "target": "validation/m14/fixtures/bash/no-instantiation_sh.arr", "line_number": 12},
   {"type": "contains", "from": "no-instantiation.sh", "target": "Class"}
  ],
  "forbidRelationships": [

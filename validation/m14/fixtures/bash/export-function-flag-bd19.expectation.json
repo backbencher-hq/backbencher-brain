@@ -1,0 +1,109 @@
+{
+ "schemaVersion": 1,
+ "fixture": "bash/export-function-flag-bd19.sh",
+ "authoredFrom": "BD19. THE FABRICATION: the analyzer read a bare `-f` as a function export, so `typeset -f NAME` \u2014 an existence TEST that prints a definition and exports nothing \u2014 published `exports -> NAME`. Two real edges in the whole admitted population (ohmyzsh safe-paste:49, zsh-interactive-cd:146), found by probe-bash-fabrication-check.mts and by no fixture. The export claim needs `-f` AND `-x` together, or the `export` keyword; verified against bash (typeset -f f -> child cannot call f; typeset -fx f -> child can). The FORBID half pins the four existence tests and the three neighbouring flags that are not exports (-p print, -a array type, -g global, readonly). The REQUIRE half pins that the fix did not go too far: export -f, -fx, -xf and declare -fx must all still emit.",
+ "expectSymbols": [
+  {
+   "name": "export-function-flag-bd19.sh",
+   "kind": "module"
+  },
+  {
+   "name": "real_exported_fn",
+   "kind": "function",
+   "ownerName": "export-function-flag-bd19.sh"
+  },
+  {
+   "name": "typeset_exported_fn",
+   "kind": "function",
+   "ownerName": "export-function-flag-bd19.sh"
+  },
+  {
+   "name": "declare_exported_fn",
+   "kind": "function",
+   "ownerName": "export-function-flag-bd19.sh"
+  },
+  {
+   "name": "reversed_order_fn",
+   "kind": "function",
+   "ownerName": "export-function-flag-bd19.sh"
+  },
+  {
+   "name": "probe_fn",
+   "kind": "function",
+   "ownerName": "export-function-flag-bd19.sh"
+  },
+  {
+   "name": "another_probe",
+   "kind": "function",
+   "ownerName": "export-function-flag-bd19.sh"
+  },
+  {
+   "name": "third_probe",
+   "kind": "function",
+   "ownerName": "export-function-flag-bd19.sh"
+  }
+ ],
+ "expectRelationships": [
+  {
+   "type": "exports",
+   "from": "export-function-flag-bd19.sh",
+   "target": "real_exported_fn",
+   "meta.exportForm": "function"
+  },
+  {
+   "type": "exports",
+   "from": "export-function-flag-bd19.sh",
+   "target": "typeset_exported_fn",
+   "meta.exportForm": "function"
+  },
+  {
+   "type": "exports",
+   "from": "export-function-flag-bd19.sh",
+   "target": "declare_exported_fn",
+   "meta.exportForm": "function"
+  },
+  {
+   "type": "exports",
+   "from": "export-function-flag-bd19.sh",
+   "target": "reversed_order_fn",
+   "meta.exportForm": "function"
+  }
+ ],
+ "forbidRelationships": [
+  {
+   "type": "exports",
+   "target": "probe_fn"
+  },
+  {
+   "type": "exports",
+   "target": "another_probe"
+  },
+  {
+   "type": "exports",
+   "target": "third_probe"
+  },
+  {
+   "type": "exports",
+   "target": "PRINT_ATTRS_VAR"
+  },
+  {
+   "type": "exports",
+   "target": "ARRAY_VAR"
+  },
+  {
+   "type": "exports",
+   "target": "GLOBAL_VAR"
+  },
+  {
+   "type": "exports",
+   "target": "READONLY_VAR"
+  }
+ ],
+ "expectRelationshipCount": [
+  {
+   "type": "exports",
+   "equals": 4
+  }
+ ],
+ "_targetSpelling": "file-scoped (BD18): <repo-relative path>.<name>"
+}
