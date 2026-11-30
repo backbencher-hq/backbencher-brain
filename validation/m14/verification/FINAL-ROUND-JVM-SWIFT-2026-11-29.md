@@ -1606,3 +1606,108 @@ instrument that would be needed."
 ### 26.4 Still open
 
 **kotlin** — the last lane. Everything else in this round is closed.
+
+---
+
+## 27. THE ROUND IS CLOSED — four BOOM declarations, every gate re-run from HEAD
+
+The owner's word, and what it means: **BOOM = this analyzer and its docs are done.** All four have said it,
+and every number below was re-run by the Lead from HEAD after the last commit — **not collected from lane
+reports**, because four of these lanes died a combined twenty-plus times and a report is not a measurement.
+
+### 27.1 The final gate table
+
+| lane | fixtures | mutants | sign-off | digest vs disk | grammar audit | fallback | BOOM |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| **scala** | 88/88 | 50/50 | 11/11 · 0/0 | `82d08f92…` ✓ | PASS refs=95 | 0.000% | `7a6764262` |
+| **kotlin** | 75/75 | 57/57 | 11/11 · 0/0 | `a9564e37…` ✓ | PASS refs=76 | 0.000% | `01274501d` |
+| **swift** | 27/27 | 78/78 | 11/11 · 0/0 | `976e6e84…` ✓ | PASS refs=116 | 0.000% | `29ff6174f` |
+| **groovy** | 86/86 | 82/82 | 11/11 · 0/0 | `8e0a15ed…` ✓ | PASS refs=79 | 0.000% | `d39f17349` |
+
+**267 mutants, 267 caught, 0 survived — the gates can fail.** 0 dead citations, 0 duplicate headings, 0
+stale digests, and all four `analyzerDigest` values match the analyzer bytes on disk.
+
+### 27.2 The clause-1 numbers, stated with their caveats rather than alone
+
+| lane | edges | resolved | share | what the share does NOT say |
+| --- | --- | --- | --- | --- |
+| scala | 1,039,857 | 513,138 | **49.3%** | highest of the four, and its `exact-in-file` SIGNATURE tier is why |
+| groovy | 528,318 | 138,465 | **26.2%** (44.0% answered) | 5,863 resolved are SELF-PICKS ⇒ honest verified ≈ **132,602** |
+| kotlin | 257,582 | 98,335 | **38.2%** (62.7% answered) | 2,037 of 2,405 `overrides` SELF-BIND |
+| swift | 139,595 | 49,501 | **35.5%** | its own arm reads **53.7%** over the same 1,507 files |
+
+**Every one of those four numbers is a floor, not a failure, and none is a health score.** The round's rule
+holds to the end: **never quote a `resolved` total without saying how much is ancestor-verified.**
+
+### 27.3 What the round actually produced
+
+**Four fabrication classes removed** — rows that described code the source does not contain:
+
+| lane | fabrication | rows |
+| --- | --- | --- |
+| scala | `*` kind-projector read as a type | **230** |
+| kotlin | edges sourced at the literal `Global` | **1,607** |
+| groovy | `def <T>` misparse read as a field | **43 symbols / 169 edges** |
+| swift | C functions read as constructions | **94** |
+
+**Four missing emitters found and built** — the same defect in all four lanes, each proved by the same test:
+*does the grammar have the node, does the analyzer already read the payload, is the construct common?*
+
+| lane | `decorates` before | after |
+| --- | --- | --- |
+| scala | 0 | **416** |
+| swift | 0 | **1,913** |
+| kotlin | 0 | **3,701** |
+| groovy | 13,904 extOK | (already emitted; the mechanism the others copied) |
+
+**Plus**, across the four: type-parameter symbols in **all four** (a declared parameter that existed nowhere),
+scala's bare-platform claim **3,023** rows at both invariants, groovy's `references` **2,506** and
+`decorates` **−13,961**, swift's XCTest **728** and attribute citation **1,573**, kotlin's delegation fix
+(**12 sites, 0 heritage edges**), and **six instruments refused on arithmetic** where the evidence did not
+support them.
+
+### 27.4 The three things the round refused, which were worth more than the rows it recovered
+
+1. **groovy's receiver channel** — the proof case was **1 claimable of 804**, and 62.9% of the residual was
+   not even single-segment receivers. 300 reachable rows were refused: a wrong attribution is a false
+   binding, not an honest gap.
+2. **scala's companion narrowing** — production's `_res_name.cnt = 1` leaves class+companion rows NULL, so a
+   gate-only fix would report resolved rows the product still leaves NULL. **Fake-green in one line.**
+3. **An import claim that looked like 1,903 rows of win and would have hidden 3,682 rows of the project's own
+   code** — and the same instrument was refused three separate times, in three lanes, on its own arithmetic.
+
+### 27.5 The two errors the Lead made, recorded because they are the method working
+
+**I was wrong twice about `renders`, and both times a lane's measurement corrected me:**
+- **kotlin's gate** — I reported it unsatisfiable from reading the set's construction; the lane wrote the
+  fixture that would prove it and **it passed first run**, because PHASE 1 completes the symbol list before
+  PHASE 2 emits edges.
+- **scala's count** — I grepped `scalajs-dom` (the artifact) instead of `scalajs.dom` (the package), got 1
+  hit, and reported a real absence. Re-measured: **13 files**, and one is genuine rendering code.
+
+**And kotlin hit the identical trap on its own census** (`withRange 0.0%` from reading `s.range` when the
+analyzer uses top-level `startLine`) and corrected it **before** writing it up.
+
+⇒ **A count is evidence only for exactly the query that produced it.** State the query beside the count,
+always. Three witnesses in one round, and the rule is now in four documents.
+
+### 27.6 What a reopened lane must read first
+
+**One permanent teammate per language, briefed from the repo and not from a transcript.**
+
+1. `validation/m14/verification/{SCALA,KOTLIN,SWIFT,GROOVY}-REVIEW-2026-11-29.md` — residual by named cause,
+   the gates, and the type verdicts.
+2. `docs/analyzers/<lang>.md` — symbol contract, relationship ontology, supported/unsupported constructs.
+3. `validation/m14/instruments/<lang>/incoming-declaration.json` — per-type counts, **with
+   `analyzerDigestNote` naming which of them are SUPERSEDED**, so a stale file cannot speak for a fixed
+   analyzer.
+4. The censuses under `validation/m14/measurements/`.
+
+**A transcript is a mechanical action log; it is expected to be lost. These four files are what survives it.**
+
+### 27.7 The round in one sentence
+
+**Four lanes went from aggregate residual numbers to measured floors, and the most valuable things they
+produced were refusals with arithmetic, negatives with A/Bs, and four absent emitters that no total had ever
+shown — because a `0` in an instrument is never a fact about a language until someone proves which of the
+three things it is.**
