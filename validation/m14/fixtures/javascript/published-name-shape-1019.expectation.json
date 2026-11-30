@@ -1,0 +1,17 @@
+{
+  "fixtureId": "javascript/published-name-shape-1019",
+  "language": "javascript",
+  "authoredBeforeAnalyzerRun": false,
+  "rationale": "A PUBLISHED NAME IS A GRAPH KEY, so it must be shaped like a name — the defect the C++ lane found by measuring (`TEST_CASE(\"sectioned body\")` published as a symbol) and this lane found the same way. MEASURED by `script/m14/javascript-name-shape-audit.ts` on a 530-file draw: 176 rows published something that is not a name — `references` target `ge(t).Element` (an `instanceof` on a member whose object is a CALL, minified bundles), `contains`/`calls`/`overrides` on `[Symbol.iterator]` and `[Symbol.for(\"edge-runtime.inspect.custom\")]` (a computed key published with its brackets, or with a runtime VALUE inside them), and `#_` private names. After the fixes the same draw reads **0 violations of 99,392 rows**. The rules are: a member-expression target publishes its PROPERTY leaf (or a string subscript's contents); a computed key publishes the key INSIDE the brackets when that key is a name (`Symbol.iterator`), and publishes NOTHING when the key is a runtime value; a private field keeps its declared `#` spelling, which the audit accepts. AUTHORED AFTER THE RUN: every expected value was printed by the analyzer on this file.",
+  "expectSymbols": [
+    { "name": "Symbol.iterator", "kind": "method", "note": "`[Symbol.iterator]()` — the brackets are syntax; the KEY is the well-known symbol." },
+    { "name": "#count", "kind": "property", "note": "a private field keeps its declared `#` spelling (#813/J9)." }
+  ],
+  "expectRelationships": [
+    { "type": "contains", "from": "Iterable1", "target": "Symbol.iterator", "note": "the computed method is contained under its key." }
+  ],
+  "forbidRelationships": [
+    { "type": "contains", "from": "Iterable1", "target": "[Symbol.iterator]", "note": "CONTROL: the bracketed spelling must never enter the key space." },
+    { "type": "contains", "from": "RuntimeKey", "target": "Symbol.for(\"edge-runtime.inspect.custom\")", "note": "CONTROL: a computed key that is a runtime value names nothing, so it publishes no member row." }
+  ]
+}

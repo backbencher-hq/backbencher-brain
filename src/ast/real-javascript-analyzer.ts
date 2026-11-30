@@ -784,6 +784,57 @@ const JS_WITHDRAWAL_RECEIVER_TYPES = new Set([
   "member_expression",
 ])
 
+/**
+ * THE NAME A MEMBER PUBLISHES — and a COMPUTED name is a name, not a spelling.
+ *
+ * `class C { [Symbol.iterator]() {} }` declares a member whose KEY is the well-known symbol
+ * `Symbol.iterator`; the brackets are SYNTAX. Publishing `[Symbol.iterator]` as a name put a string
+ * in the key space that nothing can declare and no consumer can join on — MEASURED by the lane's
+ * name-shape audit (`script/m14/javascript-name-shape-audit.ts`): `contains` target
+ * `"[Symbol.iterator]"`, `calls` source `"[Symbol.iterator]"` and `overrides` source
+ * `"HeadersAdapter.[Symbol.iterator]"` on a 530-file draw. What is inside the brackets IS the key:
+ * `[Symbol.iterator]` publishes `Symbol.iterator`, which is dotted-and-identifier-shaped and is
+ * exactly the name a reader would write.
+ */
+function publishedMemberName(n: Node | null | undefined): string {
+  if (!n) return ""
+  const nameField = n.childForFieldName?.("name") ?? n.childForFieldName?.("property")
+  if (!nameField) return ""
+  const text = String(nameField.text ?? "")
+  if (nameField.type === "computed_property_name" || (text.length > 2 && text.startsWith("[") && text.endsWith("]"))) {
+    const inner = text.slice(1, text.length - 1).trim()
+    // A COMPUTED KEY THAT IS NOT A NAME PUBLISHES NOTHING. `[Symbol.for("edge-runtime.inspect.custom")]`
+    // and `[mod["I"]]` compute the key at RUNTIME — the member has a key, but it is a value, not a
+    // name, and a value in the key space is a row nothing can join on (the name-shape audit measured
+    // both on the mini draw). A key that IS a name (`Symbol.iterator`, `#private`) still publishes.
+    return isPublishedNameShape(inner) ? inner : ""
+  }
+  // A PRIVATE FIELD'S `#` is part of its declared spelling and this lane keeps it (J9/#813), so the
+  // shape test is on the name AFTER the marker.
+  return text
+}
+
+/** Identifier-shaped, optionally dotted and optionally `#`-prefixed — the three shapes a published
+ *  member name may take. Written as a scan because this file carries no regex. */
+function isPublishedNameShape(v: string): boolean {
+  const body = v.startsWith("#") ? v.slice(1) : v
+  if (body.length === 0) return false
+  let segmentStart = true
+  for (const ch of body) {
+    const cp = ch.codePointAt(0)!
+    if (ch === ".") { segmentStart = true; continue }
+    if (segmentStart) {
+      const ok = (cp >= 65 && cp <= 90) || (cp >= 97 && cp <= 122) || cp === 95 || cp === 36 || cp > 0x7f
+      if (!ok) return false
+      segmentStart = false
+    } else {
+      const ok = (cp >= 65 && cp <= 90) || (cp >= 97 && cp <= 122) || (cp >= 48 && cp <= 57) || cp === 95 || cp === 36 || cp > 0x7f
+      if (!ok) return false
+    }
+  }
+  return !segmentStart
+}
+
 /** `[A-Za-z_$][A-Za-z0-9_$]*`, as a character scan — this analyzer carries no regex. */
 function isPlainIdentifier(text: string): boolean {
   if (text.length === 0) return false
@@ -1231,7 +1282,7 @@ export class RealJavaScriptAnalyzer implements ASTEngine.LanguageAnalyzer {
         }
 
         case "method_definition": {
-          const name = node.childForFieldName("name")?.text
+          const name = publishedMemberName(node)
           if (name) {
           // ownerKind stays Class ONLY for a real class scope: the
           // qualified_calls key (and the J1 owner-qualification it depends on)
@@ -3127,8 +3178,11 @@ export class RealJavaScriptAnalyzer implements ASTEngine.LanguageAnalyzer {
     deadSpans: { s: number; e: number }[] = [],
   ): void {
     const resolveCurrent = (n: Node, current: string | null): string | null => {
-      // Current call source = enclosing function/method leaf name
-      const fnName = n.childForFieldName?.("name")?.text
+      // Current call source = enclosing function/method leaf name. A COMPUTED member name publishes
+      // the key inside the brackets (`[Symbol.iterator]` -> `Symbol.iterator`) for the same reason the
+      // symbol pass does — otherwise a call inside a well-known-symbol method is sourced at a string no
+      // declaration can answer (`calls` source `"[Symbol.iterator]"`, measured by the name-shape audit).
+      const fnName = publishedMemberName(n)
       if (
         (n.type === "function_declaration" || n.type === "generator_function_declaration" ||
           n.type === "method_definition" || n.type === "function_expression") &&
@@ -4298,14 +4352,24 @@ export class RealJavaScriptAnalyzer implements ASTEngine.LanguageAnalyzer {
           const right = n.namedChild(n.namedChildCount - 1)
           if (right) {
             const source = resolveSource(n)
-            const key = `${source}|${right.text}`
+            // A MEMBER EXPRESSION'S TARGET IS ITS PROPERTY, NOT ITS SOURCE TEXT. Minified code writes
+            // `x instanceof ge(t).Element`, and publishing the whole expression put `ge(t).Element` in
+            // the key space — a fragment no declaration can answer (the lane's name-shape audit found
+            // 10 such rows in a 530-file draw, all in vendored minified bundles). The property leaf is
+            // the name the reader would write and the name a declaration would carry.
+            const rightName = right.type === "member_expression"
+              ? (() => { const prop = right.childForFieldName("property"); return prop ? String(prop.text ?? "") : String(right.text ?? "") })()
+              : (right.type === "subscript_expression"
+                  ? (() => { const idx = right.childForFieldName("index"); return idx && idx.type === "string" ? String(idx.text ?? "").replace(/^["'`]|["'`]$/g, "") : "" })()
+                  : String(right.text ?? ""))
+            const key = `${source}|${rightName}`
             if (!emitted.has(key)) {
               emitted.add(key)
               const boundRef = right.type === "identifier" ? this.localBindingTarget(right, right.text, source) : null
               const importedRef = boundRef ? null : (right.type === "identifier" ? this.importedBindingFor(right, right.text) : null)
               relationships.push({
                 source,
-                target: boundRef ?? right.text,
+                target: boundRef ?? rightName,
                 type: ASTEngine.RelationshipType.References,
                 confidence: 0.95,
                 ...this.lineField(right),
@@ -4394,8 +4458,11 @@ export class RealJavaScriptAnalyzer implements ASTEngine.LanguageAnalyzer {
         node.type === "generator_function_declaration" ||
         node.type === "method_definition"
       ) {
-        const nameNode = node.childForFieldName?.("name")
-        if (nameNode) nextMethod = nameNode.text
+        // A COMPUTED member name publishes its KEY (`[Symbol.iterator]` -> `Symbol.iterator`), and a
+        // computed key that is a runtime value publishes NOTHING — the same rule the symbol pass and
+        // the calls walk apply, so the three walks cannot disagree about what a member is called.
+        const published = publishedMemberName(node)
+        if (published.length > 0) nextMethod = published
       } else if (node.type === "variable_declarator") {
         // Module/any-scope `const h = () => {...}` — reads inside source to
         // h (the calls-walk variable_declarator rule).
