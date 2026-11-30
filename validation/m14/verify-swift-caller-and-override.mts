@@ -81,9 +81,11 @@ try {
     assert.equal(usesAndConstruction.filter(edge => edge.target === target).length, 2)
   }
   const overrides = result.relationships.filter(edge => edge.type === "overrides")
-  assert.ok(overrides.some(edge => edge.source === "Child.save" && edge.target === "Base.save"
+  assert.ok(overrides.some(edge => edge.source === "Child.save" && edge.target === "save"
+    && (edge.metadata as any)?.overriddenOwner === "Base"
     && edge.metadata?.reasonCode === "overloaded-target-name" && edge.metadata?.evidenceClass === "inferred"))
-  assert.ok(overrides.some(edge => edge.source === "Child.send" && edge.target === "Base.send"
+  assert.ok(overrides.some(edge => edge.source === "Child.send" && edge.target === "send"
+    && (edge.metadata as any)?.overriddenOwner === "Base"
     && edge.metadata?.evidenceClass === "structural"))
 } finally {
   tree.delete()

@@ -155,10 +155,43 @@ export function deriveRustContainsTruth(root: any): RustContainsEdge[] {
     let type = node.childForFieldName("type")
     while (type && ["generic_type", "reference_type", "pointer_type", "parenthesized_type"].includes(type.type)) {
       type = type.childForFieldName("type") ?? named(type).find(child =>
-        child && child.type !== "lifetime" && child.type !== "mutable_specifier")
+        child && child.type !== "lifetime" && child && child.type !== "mutable_specifier")
     }
-    return type && ["type_identifier", "scoped_type_identifier", "primitive_type"].includes(type.type)
+    const name = type && ["type_identifier", "scoped_type_identifier", "primitive_type"].includes(type.type)
       ? type.text : ""
+    // RUST-D41 — A TYPE PARAMETER IS NOT A CONTAINER (`impl<T: Copy> Describe for T`).
+    //
+    // This oracle used to return the written self type unconditionally, so a generic impl named
+    // its container after the block's OWN parameter: `T contains Item`, `T contains describe`. The
+    // analyzer deliberately refuses that (RUST-D41: a parameter may not occupy a container
+    // identity, an `implements` source or `Self`), and it publishes the family's declared synthetic
+    // container `anonymous_impl` instead — which the oracle already uses for every impl that names
+    // no type at all.
+    //
+    // Measured 2026-11-30: `impl<'a, T> Describe for &'a mut T` produced oracle rows for `T` that
+    // the analyzer answered under `anonymous_impl`, and `verify-rust-ruby-endpoint-reconciliation`
+    // read the disagreement as an analyzer regression. The analyzer's rule is the correct one —
+    // `impl<T: Copy> Describe for T` implements Describe for every T, so `T` names nothing this
+    // file declares — so the oracle adopts it rather than the analyzer being pushed back.
+    if (name && typeParameterNames(node).has(name)) return ""
+    return name
+  }
+
+  /** The names an `impl` block binds as type parameters (`T` in `impl<T: Copy>`, also `N` in
+   *  `impl<const N: usize>`). A parameter is not a type: it may never name a container. */
+  const typeParameterNames = (implNode: any): Set<string> => {
+    const out = new Set<string>()
+    const tps = implNode.childForFieldName("type_parameters")
+    if (!tps) return out
+    for (const tp of named(tps)) {
+      if (tp.type === "type_parameter" || tp.type === "const_parameter") {
+        const id = firstOfType(tp, "type_identifier") ?? firstOfType(tp, "identifier")
+        if (id?.text) out.add(id.text)
+      } else if (tp.type === "lifetime") {
+        // lifetimes are not type parameters and never name a container
+      }
+    }
+    return out
   }
   const containedItemName = (node: any): string => {
     if (node.type !== "impl_item") return itemName(node)

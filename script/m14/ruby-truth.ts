@@ -1791,8 +1791,33 @@ export function deriveRubyEdges(root: Node, decisions?: RubyMixinDecision[], fil
     const leaf = leafName(base)
     const baseScopes = namespaces.get(leaf)
     const written = base.replace(/^::/, "")
-    const local = leaf !== cls && baseScopes?.size === 1 && [...baseScopes].some(scope =>
-      base.includes("::") ? written === (scope ? `${scope}::${leaf}` : leaf) : !scope || ownerScopes.has(scope))
+    // A SCOPED BASE MUST BE MATCHED BY ITS FULL PATH, NOT BY A SCOPE RE-BUILT FROM THE LEAF.
+    //
+    // `namespaces` is keyed by the class's LEAF and its values are the SCOPES a leaf was declared
+    // under, so rebuilding `scope::leaf` from it answers a different question than "does this file
+    // declare exactly the path the source wrote". `class Verified < Project::LocalBase` under
+    // `module Project; class LocalBase` wrote `Project::LocalBase`, and `fullPathOf` records exactly
+    // that for the declaration — so compare against it.
+    //
+    // MEASURED 2026-11-30: for every scoped base this check was false, so the oracle fell through to
+    // the guess branch and marked a VERIFIED in-file override `targetUnverified: true` while the
+    // analyzer published it at 0.95/structural. `verify-rust-ruby-endpoint-reconciliation` read the
+    // disagreement as an analyzer defect; it was this derivation. Bare bases were unaffected, which
+    // is why only the scoped fixtures moved.
+    const declaredPaths = new Set<string>()
+    if (leaf !== cls) {
+      for (const [name, path] of fullPathOf) {
+        if (leafName(name) === leaf) declaredPaths.add(path.replace(/^::/, ""))
+      }
+      for (const scope of baseScopes ?? []) {
+        declaredPaths.add(scope ? `${scope}::${leaf}` : leaf)
+      }
+    }
+    const local = leaf !== cls && baseScopes?.size === 1 && (
+      base.includes("::")
+        ? declaredPaths.has(written)
+        : [...baseScopes].some(scope => !scope || ownerScopes.has(scope))
+    )
     if (local) {
       for (const entry of own) {
         const method = entry.slice(entry.indexOf("\0") + 1)

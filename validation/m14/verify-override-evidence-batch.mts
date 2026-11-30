@@ -36,7 +36,10 @@ class Service: RemoteBase {
 `, { overrideCompanion: new Map([["RemoteBase", new Set(["handle"])]]) })
 assert.deepEqual(swift.errors, [])
 const swiftEdge = swift.relationships.find(edge => edge.type === "overrides" && edge.source === "Service.handle")
-assert.equal(swiftEdge?.target, "RemoteBase.handle")
+assert.equal(swiftEdge?.target, "handle")
+// The spelling is the decl member's LEAF; the declaring type rides metadata (the rule
+// 9dbbbd52a established and cpp/swift/java/python all ship).
+assert.equal((swiftEdge?.metadata as any)?.overriddenOwner, "RemoteBase")
 assert.equal(swiftEdge?.confidence, 0.65)
 assert.equal(swiftEdge?.metadata?.evidenceClass, "inferred")
 console.log("C#, PHP, and Swift override checks passed")
