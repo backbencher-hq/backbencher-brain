@@ -220,3 +220,70 @@ repos are excluded because the shared manifest reader currently crashes — F5).
 The ambiguity rise is the expected price of publishing 3,254 more member declarations into a key space
 that is still name-based; the resolved and unresolved movements are the gain. Every number above is one
 run of one command.
+
+---
+
+## CLOSING STATE — every lane-owned gate, at this commit
+
+Population: `incoming-gate.ts --json javascript js,mjs,cjs,jsx 0` over the fleet corpus →
+**12,394 files / 93 repos / 0 parse failures**.
+
+| gate | command | reading |
+| --- | --- | --- |
+| fixtures | `run-fixtures.ts --lang javascript` | **104 pass / 0 fail** |
+| regression mutants | `mutate-analyzer.ts --lang javascript` | **"all 68 mutants caught — the gates can fail", exit 0** |
+| name shape | `javascript-name-shape-audit.ts` (whole population) | **0 violations of 2,738,631 rows over 13,204 files** |
+| grammar audit | `audit-analyzer-grammar.ts javascript` | **PASS refs=81 unknown=0** (7 TS/TSX literals registered with the Flow-fallback justification) |
+| ontology / arbiter | `ontology-coverage-gate.ts javascript --fresh` | **emitted 13/14 · ruled-sound 1 · FALSIFIED 0 · ruled-without-justification 0** |
+| doc truth | `verify-doc-truth-emissions.ts javascript` | no finding for this lane |
+| types | `tsc --noEmit -p tsconfig.json` | 0 errors naming the lane's file |
+| whole population | gate TABLE 1 | **1,655,324 edges · resolved 233,133 · ambiguous 105,320 · unresolved 469,154 · extOK 103,863 · bindOK 743,854** |
+
+### Movement against the round-1 baseline
+
+| reading | baseline | closing | delta |
+| --- | --- | --- | --- |
+| resolved | 219,099 | **233,133** | **+14,034** |
+| unresolved | 484,076 | **469,154** | **−14,922** |
+| ambiguousByDecl | 100,533 | 105,320 | +4,787 |
+| contains | 27,788 | **31,700** | **+3,912** (100% resolved) |
+| overrides | 8,757 | 8,759 | 100% resolved |
+| references resolved | 150 | **311** | +161 (the `instanceof` leaf fix) |
+| edges | 1,651,433 | 1,655,324 | +3,891 |
+
+The ambiguity rise is the stated price of publishing 3,912 more member declarations into a name-keyed
+space, and it is counted rather than hidden.
+
+### What is emitted, and the one value ruled out
+
+**13 of 14 canonical types emitted** (`calls uses contains imports part_of↑ references exports extends
+implements overrides instantiates decorates renders mixes_in` — part_of ruled out). `part_of` is
+**RULED NOT APPLICABLE on the LANGUAGE** and certified: `script/m14/javascript-part-of-census.ts`
+(13,204 parsed files: `inclusions` 0, `exportStar` 36, `importDirective` 37,034, `nestedClassField` 0,
+`inclusionKeySites` 1,875 data keys that borrow an inclusion word), attested at
+`validation/m14/fixtures/javascript/ruling-attestation.json`.
+
+### Every remaining non-resolved row, attributed to the file that owes the fix
+
+- **`bindingVerified` 743,854 rows (45% of every edge)** — analyzer-proven lexical bindings published as
+  `source\0name`; not resolutions and not gaps. Whether a local variable deserves a published symbol is
+  an ONTOLOGY decision, stated here rather than "fixed" by respelling rows.
+- **`receiver-type-unknown`** (the bulk of `calls` 278,466 / `uses` 151,666 unresolved) — measured to be
+  DOM/jQuery/ES members on locals and parameters whose type the file never states. `@returns` inference
+  was measured and rejected on size (247 tags in 529 files). No claim kind exists for "member of an
+  unknown receiver", and inventing one would be a blanket excuse.
+- **`owner-member`** — members inherited from a base declared in ANOTHER file (`toggle`, `show`,
+  `_element`): the store's cross-file inheritance closure.
+- **`imports` 34,464 unresolved** — three measured classes, none safely claimable: package specifiers
+  (a blanket `packageScope` claim would verify 616 / refuse 582), relative specifiers (a `projectFile`
+  claim would verify 487 / refuse 197 because the targets are `.tsx`/`.ts`/`.vue`), namespace `*` rows
+  (unresolvable by contract). Plus the default-import gate/store disagreement measured as F1/F7.
+- **`decorates` 4,811 / `extends` 1,569 / `renders` 1,666 / `references` 551 declared bindings** — the
+  imported-binding claim channel, which is a statement rather than a resolution.
+- **`exports` 468 unresolved, `instantiates` 3,682 unresolved** — exported names the file does not
+  declare (re-export shapes) and project types declared in another file.
+
+### Instruments this lane now owns and can be re-run
+
+`script/m14/javascript-name-shape-audit.ts` · `script/m14/javascript-wall-census.ts` ·
+`script/m14/javascript-part-of-census.ts` · the lane's 104 fixtures · the 68-mutant harness.
