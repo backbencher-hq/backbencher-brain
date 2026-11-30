@@ -311,3 +311,85 @@ the 8-of-11 docs-gate scope. The first is why this page carries a lane-owned ora
 
 The harness is healthy. **What is wrong is the analyzer's identity model: a member name is not an
 identity, a module name is not a symbol, and `Owner.method` is not a declaration.**
+
+---
+
+# BOOM — swift is CLOSED
+**2026-11-29.** The owner's instruction for this round was *"this is the last time we are working on
+these languages … so we either do all the work now or never."* This is the verdict, the evidence
+behind it, and the honest statement of what remains.
+
+## Final gates — from a fresh run, not carried forward
+
+| gate | result |
+|---|---|
+| fixtures | **27 / 27 pass** (`run-fixtures.ts --lang swift`) |
+| mutants | **78 / 78 CAUGHT, 0 survived** (`mutate-analyzer.ts --lang swift`) |
+| sign-off | **11 / 11 sections · 0 dead citations · 0 duplicate headings · digest ok** |
+| analyzer digest | recorded LAST, after the final analyzer change |
+| grammar audit | **PASS** — refs 116 · unknown 0 · unknownFields 0 |
+| fallback rate | `--repo=alamofire` **98/98 parsed · 100.00% clean · 0 ERROR · 0 FALLBACK · 0 threw** |
+| extFAIL / bindFAIL / causeFAIL | **0 / 0 / 0** |
+
+## What is left, in one line
+
+**139,595 edges / 49,501 resolved ≈ 35.5%** on the whole-population instrument, and **149,952 edges
+/ 80,502 resolved ≈ 53.7%** on this lane's own arm over the same 1,507 files — **both figures stay
+visible, because the difference IS the finding**: the instrument was measured before the overrides
+spelling fix, the base-kind disclosure, the type-parameter symbols, the `decorates` emitter and the
+C-function rule, and it is **superseded by its own lane's arm**. The residual that remains is a
+**measured floor with named classes**: `implements` refused as priced (130 rows, and my own two
+drafts of its vocabulary were both wrong — `Encoder` and `Error` are DECLARED, and `extension X` is
+evidence X is EXTERNAL), `extends` self-inflicted by design (452 fabricated labels traded for honest
+presumptions), `overrides` 820 rows whose identity model the lane records rather than guesses, and
+the platform member calls that no per-file name model can bind.
+
+## The four artefacts a reopened lane reads, in this order
+
+1. **this page** — the verdict, the gates, and what remains;
+2. **`docs/analyzers/swift.md`** — the construct contract, the 15-label emission table with a number
+   behind each, and the round's four negatives;
+3. **`validation/m14/instruments/swift/incoming-declaration.json`** — the per-type counts, with
+   `meta.analyzerDigestNote` stating plainly which numbers are SUPERSEDED;
+4. **the censuses** — `swift-calls-classes-alamofire` (the two-population join),
+   `swift-owner-channel` (554 files, the negative), `swift-implements-extends-verdicts` (the
+   pricing), `swift-grammar-audit` (the boundary), `swift-decorates-*` (0→1,913 and the citation).
+
+## What swift contributed that the round now depends on
+
+**1. Two features built, measured NET-NEGATIVE, and REVERTED with the A/B preserved.** Receiver
+typing: −164 resolved / +812 unresolved on a clean same-analyzer same-98-file A/B. The owner
+channel: 1,583 resolved rows lost over 554 files, with both causes traced into a shared file.
+**Almost nobody ships the revert.** A reverted change with its numbers is worth more than a shipped
+one with a plausible story, and both were reverted only after the measurement, never on a hunch.
+
+**2. The `analyzerDigestNote` disclosure pattern.** This lane was first to write *"these numbers are
+SUPERSEDED and must not be quoted as current — here are the fresh ones and why the two differ."*
+The Lead copied it to scala and kotlin the same day, because an instrument that lies about its own
+currency is worse than one that is merely old.
+
+**3. Fabrications fixed by SHAPE rather than by list.** `^(Sec|SC|CF|UTType)(?=[A-Z][a-z])` — a C API
+is `Prefix + Verb + Noun` in UpperCamel (`SecTrust` + `SetPolicies`), a Swift TYPE is the prefix
+alone (`SecTrust`, `UTType`). 94 fabricated `instantiates` rows removed, exactly as predicted, and
+the `NS`/`CA` half had to be an explicit list precisely because the corpus declares
+`NSNullFieldTests`/`NSObjectImpl` — **a prefix test is not evidence; a census is.**
+
+**4. The grammar-audit boundary.** A PASS proves every node literal the lane reads EXISTS. **It
+cannot see a gap by OMISSION** — which is how this lane read PASS while two declaration nodes went
+untested. The closing cross-check is the SERVED inventory (178 named types) against every
+`type === "…"` test.
+
+**5. A namespace-claim discipline with its exclusions published.** The XCTest claim cut `wait` (4
+real declarations) and the attribute claim cut `State` (53), `main` (6), `available` (4), `unknown`
+(7), `unchecked` (1) **even though `strict-absent` would have made every one of them safe** — and the
+first draft that WRONGLY included them is recorded in the source. A name a project plausibly
+declares is not a platform fact.
+
+## The one thing this lane did not do, stated so it is not mistaken for done
+
+**`implements` is not claimed.** 130 rows were refused, and the refusal is priced with the census
+that shows why the naive vocabulary was wrong twice. If a future corpus measures differently, the
+verdict is one edit away — and the reasoning that made the refusal correct is what makes taking it
+later safe.
+
+**swift is BOOM. Nothing in this lane has a live thread.**

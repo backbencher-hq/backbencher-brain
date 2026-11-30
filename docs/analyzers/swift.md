@@ -236,6 +236,98 @@ Consequences, stated rather than smoothed:
    `exports`/`imports` figures were "2,610 and 2,834 where swift-nio+alamofire carry 495 and 1,710".
    That comparison is now a comparison against a corpus this machine cannot reproduce.
 
+## What this round changed, and the four measured NEGATIVES it ships
+
+The boom round added four things and REMOVED two that had already been shipped. The removals are
+the more important half, because a reverted change with its numbers beats a shipped one with a
+plausible story.
+
+### Shipped
+
+| unit | commit | measured |
+|---|---|---|
+| generic type-parameter SYMBOLS | `48df06994` | a generic parameter IS a declaration; java's precedent measured 1,588 `references` rows naming a declaration that existed nowhere, scala moved 3,963 of a predicted 4,019 (98.6%). Purely additive — no target spelling changes, no resolution displaced |
+| the lane's FIRST external claim (XCTest) | `88d1ab16e` | `calls` unresolved **1,382 → 654**, extOK **0 → 728**, **resolved and ambiguous INVARIANT**, extFAIL **0**. The 728 was PRE-REGISTERED from the census (781 rows − 53 for `wait`, a real project function) |
+| `decorates` — an emitter where the label read 0 | `6ab0ae935` | **0 → 1,913 edges**. A `0` is either a real absence or a missing emitter, and proving which is the finding |
+| the attribute citation | `96f70b162` | decorates unresolved **1,911 → 338**, extOK **0 → 1,573**, **edges and resolved INVARIANT**, extFAIL **0** |
+| the C-function fabrication rule | `f153a59c7` | `instantiates` unresolved **194 → 100**, exactly the 94 predicted; edges FALL by 94 because the fabrication is deleted |
+
+### Reverted, with the A/B preserved
+
+**1. Receiver typing (`1c749c69d` shipped, `f28e32740` reverted).** Built `metadata.owner` +
+`ownerEvidence` from four declaration forms, measured it on a clean same-analyzer / same-98-file
+alamofire A/B, and it LOST:
+
+```
+without owner emission   resolved 1,853 · amb 2,186 · unresolved 1,382
+with    owner emission   resolved 1,689 · amb 1,538 · unresolved 2,194
+delta                      -164      · -648     · +812
+```
+
+**812 rows moved ambiguous → UNRESOLVED and 164 resolved rows were lost.** The mechanism is
+`incoming-gate.ts:2073`: a row carrying `metadata.owner` routes to the owner channel, and that
+channel is AUTHORITATIVE — production withdraws the name binding for those rows — and then
+DECLINES, because `script/m14/owner-channel.ts:57`'s `OWNER_CLASS_LIKE` is
+`{class, interface, trait, enum}` and carries **no `struct`, no `actor`, no `extension`**, which is
+~82% of Swift's type declarations. The recorded fact was correct; the consumer could not see
+Swift's types. Kept as doctrine in `validation/m14/measurements/swift-owner-channel-2026-11-29.md`
+for the channel's return.
+
+**2. The owner channel itself — a NEGATIVE measured on 554 files.** `--repo=swift-nio`, 554 of 554:
+**6,905 rows carried `metadata.owner` · resolved 0 · declined 6,905**, and **1,583 rows the name
+model had resolved became `unresolved`**. Two causes, BOTH in the shared `owner-channel.ts`:
+`OWNER_CLASS_LIKE` excluding `struct`/`actor`/`extension` (82.4% of duckdb's type declarations) and
+`OWNER_FILTER_KINDS` `noMember` (49.3% of declines). Reported, not edited — the file is shared with
+four lanes.
+
+**A correction this lane had to make to itself:** an earlier version of the analyzer comment
+asserted the owner metadata was *"additive only … cannot move a resolution or ambiguity count."*
+**It can.** The owner channel is authoritative, so additive-looking metadata changed 812 rows.
+
+### Two measured verdicts recorded as floors, not claimed
+
+- **`implements` — 130 unresolved rows / 32 names, REFUSED as priced.** My own first two drafts of a
+  protocol vocabulary included `Encoder` (DECLARED: `struct Encoder: MessageToByteEncoder`,
+  swift-nio `CodecTest.swift:1950`) and `Error` (the Lead's census found `public enum Error:
+  Swift.Error` in multiple projects). And `Sequence` (6 hits) and `View` (5) are NOT declared —
+  every hit is an `extension`, and **an extension ADOPTS a protocol rather than declaring one, so a
+  grep hit of the form `extension X` is evidence X is EXTERNAL.** Full pricing in
+  `validation/m14/measurements/swift-implements-extends-verdicts-2026-11-29.md`.
+- **`extends` — the residual is SELF-INFLICTED BY DESIGN.** A base neither declared nor known to be
+  a protocol is presumed a class and left unresolved on purpose (`95a339e5a`), because 452 of 1,336
+  `extends` edges (33.8%) named a type the corpus declares as a PROTOCOL. Resolving it needs a
+  project index (D11), not a fix.
+
+### `renders` is a REAL ABSENCE, and the gate is deliberately not loosened
+
+Only **72 files corpus-wide** contain `var body: some View` (plus `var body: some Scene` 2,
+`override var body: ContentView` 1, `override var body: Any` 1). On a real SwiftUI file the emitter
+demonstrably works (`ContentView -> VStack`); alamofire yields 1 edge for the whole 98-file repo and
+ghostty 12 from 65 body sites, the other 53 refused because their body's top-level expression is an
+`if`/`switch`/helper call rather than the DSL component the contract names. The `var body: some
+Scene` case is NOT a component-renders-component edge (a Scene is not a View) and the watchOS
+`override var body: ContentView` case is a recorded narrow gap — both are decisions, not oversights.
+
+### The grammar audit, and the limit of what it proves
+
+Audit **PASS**: `refs=116`, `unknown=0`, `unknownFields=0`. Fallback rate on `--repo=alamofire`:
+**98 of 98 parsed, 100.00% clean, 0 ERROR, 0 FALLBACK, 0 threw** — the `extractFallback`
+contamination at confidence 0.4/0.5 (`pool-worker.ts:458/:484`, with `filesFailed` still 0) does
+**not** reach this analyzer on this population. It is recorded as measured on alamofire; the
+earlier 6,562 fallback `calls` figure came from a different population and is not claimed here.
+
+**THE AUDIT'S BOUNDARY, which is the most useful thing to know about it: it proves every node
+literal the lane READS exists. It CANNOT see a gap by OMISSION — which is exactly why this lane
+could read PASS while `operator_declaration` and `precedence_group_declaration` went untested.**
+PASS is necessary and not sufficient; the cross-check that closes the hole is the SERVED
+inventory (`validation/m14/measurements/swift-grammar-nodes.json`, 178 named types) against every
+`type === "…"` test in the analyzer. That cross-check found 20 unread nodes and **zero real
+declaration gaps**: `operator_declaration` and `precedencegroup` have **0 corpus instances**, and
+Swift's operator IMPLEMENTATIONS (`static func + (lhs:rhs:)`, 301 sites) are already published
+correctly — the grammar gives an operator function NO name node, so `operatorName` synthesises
+`operator +`, which is **the fleet's convention** (dart returns the identical
+`operator ${opTok.text}`). A reader who "fixes" that prefix breaks four lanes.
+
 ## Per-type verdict table — all ten, with the number behind each
 
 > **Population warning, 2026-11-29.** This table is the **1,256-file apple/swift-inclusive draw**
@@ -1494,7 +1586,8 @@ an oversight, not a ruling.
 | --- | --- | --- | --- |
 | `decorates` | EMITTED | a declaration's ATTRIBUTE — property wrapper (`@State`/`@Published`), concurrency (`@MainActor`/`@Sendable`), ObjC interop (`@objc`/`@IBAction`), compiler/ABI (`@inlinable`/`@usableFromInline`/`@discardableResult`), testing (`@Test`/`@Suite`). Source = the DECORATED declaration, target = the attribute's NAME LEAF (`@available(iOS 15.0, *)` names `available`, never its operands), `metadata {isDecorator, decoratorLine, isSwiftAttribute}`, tier `structural`, confidence 1.0 — an attribute is WRITTEN in the declaration header, so it is a declaration fact read directly, not inferred. **A `strict-absent` CITATION is emitted for the framework-only names**: 10,334 attribute occurrences corpus-wide, of which 1,488 name an attribute some project DECLARES (`available` 1,185, `unchecked` 142, `main` 86, `State` 43, `unknown` 32) and are therefore EXCLUDED, leaving 8,846 occurrences across 25 names claimed. Measured on `--repo=alamofire`: 1,913 edges, 1,573 extOK, 338 unresolved, **extOK up and edges/resolved INVARIANT** — the citation can only turn an UNRESOLVED row into a project-confirmed external one, so it has no direction in which it can displace a resolution. There is deliberately NO claim for `@escaping` on a PARAMETER: Swift parameters are not symbols here, so no decorated declaration exists to name | `swift/decorates-attributes`; not one of the 1,913 rows comes from a parameter position | 1,913 (1,573 extOK) |
 | `mixes_in` | **RULED ABSENT** | Swift has no mixin/trait-inclusion construct. Protocol conformance is IS-A and is published as `implements`; there is no `include`-style verb | 0 edges; grammar inventory has no mixin production |
-| `part_of` | **RULED ABSENT** | Swift has no compile-time file-inclusion directive. `import` is a module dependency, published as `imports`/`references`. SwiftPM's target composition lives in `Package.swift`, which is not a construct of the TYPE system the edge would describe | 0 edges; no `part`/`include` token exists |
+| `part_of` | **RULED ABSENT — DART-ONLY CONCEPT** | A library unit including a part file. `src/ast/types.ts:162-190` defines it as Dart's `part 'x.dart'` / `part of` and states the direction is the directive's own; **no other language has the construct**. Swift has no compile-time file-inclusion directive: `import` is a MODULE dependency, published as `imports`/`references` (a different relation — an import names a module and creates binding scope; a part shares one scope). SwiftPM's target composition lives in `Package.swift`, a manifest rather than a construct of the type system the edge would describe | **0 edges, and 0 `part`/`part of` directives in the corpus across all five repos** (measured 2026-11-29). Not a swift gap |
+| `depends` | **RULED ABSENT — FLEET-WIDE** | Not a per-language construct at all: **no analyzer in the fleet emits `depends`**, so swift declaring it absent is not a langauge finding but a vocabulary one. The relation a reader might want here is already carried: a dependency between two declarations is `calls`, `uses`/`references` or `imports`, each with its own direction and tier | fleet-wide: 0 emitters (`grep -s 'RelationshipType.Depends' src/ast/real-*.ts` → none) |
 | parameters | **NOT SYMBOLS** | function parameters are never symbols (C# M12.07 `ParamsAreNotSymbols` negative contract) | `swift/write-gate` pins the forbid |
 | locals | **NOT SYMBOLS** | a `let`/`var` inside any BODY is a local (SWIFT4b `LOCAL_SCOPE_BODIES`), never a member and never a module declaration. Measured pre-fix: 220+ fabricated `contains Type -> local` edges | `swift/member-value-reads`; the census's `localFunctionContains` residual |
 | closure/lambda parameters | **NOT SYMBOLS** | `LambdaParamsAreNotSymbols` (C# precedent) | — |
@@ -1561,3 +1654,4 @@ measurements of two analyzers.
 - **Closed, this round.** `overrides`' dotted target spelling (`Owner.method` → the declared member
   name, with `metadata.overriddenOwner` carrying the owner) — 820 edges at 0 resolved was a spelling
   defect, not a resolution ceiling; the fixture `swift/external-override` pins it in both directions.
+
