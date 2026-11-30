@@ -1777,3 +1777,43 @@ is true of corpus paths, fixture ids, globs and mutant ids. **fsharp built a cla
 and its first version reported 14 broken, all 14 its own fault. bash's reported 5, three its own.** Three
 independent attempts, three instruments that lied before they worked. That is now the pattern the ledger
 records about instruments, not about docs.
+
+## R47 — the `renders` phantom is REAL, and powershell UNDERSTATED it (4 labels, not 1)
+
+Powershell filed that `rel-type-coverage-gate.ts` CHECK 1 compares against a hand-maintained allowlist
+reading **12** labels where the oracle pushes **11**, the phantom being `renders`. The lead verified it by
+execution rather than by reading, and **the filing was directionally right but understated**:
+
+```
+readAuditedSets(["powershell"])  ->  12 labels
+  ["calls","contains","exports","extends","implements","imports",
+   "instantiates","overrides","part_of","references","renders","uses"]
+
+derivePowershellEdges actually pushes  ->  6 labels
+  ["calls","contains","extends","implements","instantiates","overrides"]
+```
+
+So the phantom set is **six labels**, not one. And the consequence, demonstrated by running CHECK 1's own
+predicate against powershell's emissions:
+
+| label | CHECK 1 passes | truthfully audited by its oracle |
+| --- | --- | --- |
+| `part_of` | ✅ | ❌ **phantom** |
+| `exports` | ✅ | ❌ **phantom** |
+| `references` | ✅ | ❌ **phantom** |
+| `renders` | ✅ | ❌ **phantom** |
+| `decorates` | ❌ (correctly flagged) | ❌ |
+| `mixes_in` | ❌ (correctly flagged) | ❌ |
+
+**Four labels pass CHECK 1 as "audited" while no oracle derivation can reach them.** That is the worst
+possible failure shape for this gate: it grants a clean verdict on types it has never compared, and a lane
+reading its own green would conclude those labels were verified.
+
+**Why it was filed as one and is actually four:** the lane spotted `renders` because it is the label its own
+defect item 9 was filed against. The other three are phonemes of the same defect and were not in its line of
+sight. That is not a criticism of the filing — it is the reason the lead re-derives rather than accepts.
+
+**This is the lead's item and it is NOT fixed yet.** The correct fix is not "add `renders` to a list": it is
+that **CHECK 1's standard must be the oracle's derivation set, not a hand-maintained allowlist** — because a
+list can only ever drift from the code it describes, and this list already has. Until then a lane's CHECK 1
+green means "nobody has looked", which on the round's own evidence is the most expensive kind of green.
