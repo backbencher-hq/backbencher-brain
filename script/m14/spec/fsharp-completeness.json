@@ -845,6 +845,26 @@
           "population_note": "the TIGHT census over 2,000 admitted files found 0 sites where the leaf is a top-level `let` of the file and 0 where it is a member called through `this`/`_` \u2014 so this defect is real and pinned but its corpus population is small. Reported as measured rather than inflated: the justification for the fix is that a legitimate declaration must never be suppressed, not that a large number of edges move."
         },
         "reopens_when": "any future mutation of the object-leaf filter makes the suite green, or any new leaf-name list is introduced in front of an edge label without a fixture that declares one of its names"
+      },
+      {
+        "id": "FS-P23",
+        "node_type": "application_expression (callee spelling)",
+        "status": "SHIPPED",
+        "finding": "THE SAME DEFECT AS FS-P22, IN THE BRANCHES FS-P22 LEFT ALONE. `isFSharpBuiltin` decided `printfn`/`printf`/`Console.*` by SPELLING alone, so a file that declared its OWN `Console` module lost the edges for `Console.Log` and `Console.Error.ErrorWrite` while publishing both, and a file declaring `let printfn` lost the edge for its own `printfn`. `Console` is not a reserved namespace and `printfn` is a library function rather than a keyword, so both can be shadowed \u2014 and the file that shadows them has said the opposite of the platform claim.",
+        "discovery": "Found by auditing the SECOND name-based filter after FS-P22, as the round's identified defect class (powershell's FLOW_KEYWORDS `f`, bash's `typeset -f`, fsharp's object-leaf set). Probe `.tmp-probe/final/probe-console.mts`, six cases, control that emitted throughout: cases 3-5 lost their edges, cases 1-2 (genuine platform) correctly dropped, case 6 (control `printx`) emitted.",
+        "why_it_hid": "THE TWO BRANCHES LIVE IN THE SAME FUNCTION as the one FS-P22 repaired, so a reader who verified `isFSharpBuiltin` after FS-P22 saw a correct branch and concluded the function was correct. This is the general lesson the round keeps paying for: fixing a function's first branch does not audit its second.",
+        "fix": "An exact DECLARED name now wins over every platform branch; a file-declared `Console` module or namespace shelters the `Console.` prefix branch; and `System.`-qualified paths are NEVER sheltered, because a fully-qualified BCL path is unambiguous whatever the file declares. The collector was widened from the five object names to every module/namespace/`let` name it can see, and to `module_defn`/`named_module`/`namespace_defn` \u2014 a collector that only notes the names ONE branch asks about cannot answer for the others.",
+        "found_by_the_fixture_not_by_reading": [
+          "The first version of the rule checked declarations FIRST and a file declaring `module Console` promptly sheltered its own `System.Console.WriteLine` \u2014 the over-widening this lane criticises elsewhere, caught by the fixture's own half-1 row.",
+          "The genuine-`printfn` assertion cannot live in `console-shadow.fs` at all: a module-level `let` in F# is in scope for the WHOLE FILE, so once `let printfn` exists every bare `printfn` denotes it. That half is asserted in `object-leaf-shadow.fs` (which declares no `printfn`) and the reason is recorded rather than the case quietly dropped."
+        ],
+        "evidence": {
+          "fixture": "validation/m14/fixtures/fsharp/console-shadow.fs (+ .expectation.json), `authoredBeforeAnalyzerRun: false`",
+          "fixtures_asserting_the_pair": "object-leaf-shadow.fs carries the genuine-`printfn` forbid rows; console-shadow.fs carries the shadowed-name expect rows and the fully-qualified forbid row. Neither file can assert both halves, which is why there are two.",
+          "mutant": "fsharp/console-filter-ignores-file-declarations \u2014 CAUGHT by exactly `fsharp/console-shadow` (0 -> 1 failure) at 40/40",
+          "gates": "fixtures 20/20 \u00b7 mutants 40/40 \u00b7 `npx tsc --noEmit` clean \u00b7 inventory 8/8"
+        },
+        "reopens_when": "a new spelling-based branch is added to `isFSharpBuiltin` without a fixture that shadows it, or any leaf/prefix name list is introduced in front of an edge label"
       }
     ]
   },
