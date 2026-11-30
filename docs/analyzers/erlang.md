@@ -19,7 +19,7 @@
 > **ER3 (2026-09-28).** This document was rewritten against the current tree
 > after the wave found that the previous version described code that was never
 > committed. Every number here is re-measured; the witness is named beside it.
-> The full review is `reviews/erlang/m49-er3-grammar-truth.md`, the rulings are
+> The full review is `script/m14/spec/erlang-completeness.json` (ER-D7..ER-D38) and `validation/m14/verification/ERLANG-STATE.md`, the rulings are
 > `script/m14/spec/erlang-completeness.json` (50 decisions, ER-D1..ER-D50, contiguous).
 
 ## Language
@@ -32,8 +32,9 @@
   grammar-error files, 0 fixed, 0 regressed — no swap; upstream has moved past
   v0.15.0, but no newer source or build is obtainable offline, so that upgrade is
   not claimed, and npm's tree-sitter-erlang is a `0.0.1-security` placeholder with
-  no build. Registry: `validation/m14/grammar-pins.json`; round:
-  `reviews/functional-family/m60-grammar-pins.md`. Tree:
+  no build. Registry: `validation/m14/grammar-pins.json`; verifier:
+  `script/m14/verify-grammar-pins.ts`. (The round record `reviews/functional-family/m60-grammar-pins.md`
+  is cited by several lanes and is NOT in this tree — reported to the lead rather than invented here.) Tree:
   `-module`/`-export`/`-import`/`-include`/`-include_lib`/`-behaviour`/
   `-define`/`-record`/`-type` are `attribute` nodes; functions are
   `fun_decl` → `function_clause` → `expr_args` + `clause_body`
@@ -130,7 +131,7 @@ attributes its edges to the FILE PATH — which is what `ownerNameOf`
 **This section previously claimed the fallback is `Global`, and that is false.**
 `Global` is the string the shared oracle uses
 (`script/m14/oracles/erlang-contains.ts`, `NO_MODULE`); the analyzer never emits
-it. Measured over the 3,939-file census (`validation/m14/tmp/erlang-ontology-census.json`):
+it. Measured over the 3,939-file census (`script/m60/erlang-ontology-census.ts` (regenerates `erlang-ontology-census.json`)):
 **21,223 `contains` edges, 103 `references`, 13 `exports` and 1 `imports` edge
 carry an absolute checkout path as their SOURCE, and 21,221 symbols carry one as
 their `ownerName`.** That is 21,340 relationship endpoints and 21,221 symbols
@@ -276,13 +277,13 @@ Everything in this section is measured through the production entry
 otp `36e371a4ef0f` (3,891) + elixir `73b33255188c` (48) — sorted, one parse per
 file, no sampling, no RNG, no clock inside any count
 (`script/m60/erlang-ontology-census.ts`,
-`validation/m14/tmp/erlang-ontology-census.json`). Corpus totals for that run:
+`script/m60/erlang-ontology-census.ts` (regenerates `erlang-ontology-census.json`)). Corpus totals for that run:
 **185,818 symbols, 929,359 relationships, 110 grammar-error files (2.79%), 0
 crashes, 0 unknown symbol kinds, 0 empty names, 0 ownerless members.**
 
 **Re-measured a second time in this wave and every count reproduced to the digit**,
 at a different worker width and after this wave's source edit
-(`validation/m14/tmp/erlang-ontology-census.json`): 185,818 symbols,
+(`script/m60/erlang-ontology-census.ts` (regenerates `erlang-ontology-census.json`)): 185,818 symbols,
 929,359 relationships, 110 grammar-error files, 0 crashes, and all ten per-type
 counts and file counts identical. The determinism claim is therefore measured over
 two runs rather than asserted.
@@ -340,7 +341,7 @@ this population carried as `references` fell by exactly that. The campaign also 
 every emitted type on that population through the production entry
 (`pool-worker.ts:parseFile`), and the closure arm over the same 4,465 files closed at
 **1,023,190 edges = resolved 667,137 + amb(decl) 90,324 + unresolved 265,727 + extOK 2 + 0**
-(`validation/m14/measurements/erlang-gate-whole-2026-10-23.log`); see
+(`validation/m14/measurements/erlang-final-gate-2026-11-29-q2.txt`); see
 `validation/m14/verification/ERLANG-STATE.md` for the supersession table.
 
 ### `overrides` — RULED GRAMMAR-ABSENCE, reconciled against the contract's DIRECTION
@@ -404,7 +405,7 @@ walkers inherit is invisible to this comparison by construction, so these number
 bound *implementation disagreement* and nothing more; a shared-grammar defect would
 agree with itself here and disagree with the language. The oracle set is the union of
 the shared `differential.deriveErlangEdges` and the lane's own
-`oracles/erlang-contains.ts` + `oracles/erlang-exports-imports.ts`, so three
+`script/m14/oracles/erlang-contains.ts` + `script/m14/oracles/erlang-exports-imports.ts`, so three
 walkers' worth of independence, still one grammar. Both comparison rules are reported:
 the harness rule (`label + normTarget(target)`, which `differential.ts` grades on)
 and the exact-target rule (what a consumer reading the raw target sees). In this run
@@ -582,7 +583,7 @@ Erlang-aware for quoted atoms**: an Erlang quoted atom is a real function name a
 may contain anything the language allows. `script/m60/erlang-parsefile-drop.ts` runs
 both paths per file over the whole corpus and keys both sides by `pushRel`'s own
 identity, so a same-line multi-arity pair is two rows on each side and the comparison
-is fair. See `validation/m14/tmp/erlang-parsefile-drop.json` for the per-rule
+is fair. See `script/m60/erlang-parsefile-drop.ts` for the per-rule
 attribution; the short form is in the wave report.
 
 The second place is the STORE. ER-D43 widened the analyzer's edge key so that
@@ -602,7 +603,7 @@ than the rows they replaced, and every consumer that reads `parseFile` sees them
 ### The two ruled types, and what rules them
 
 `script/m60/erlang-construct-probe.ts`, over the same 3,939 files, one parse each
-(`validation/m14/tmp/erlang-construct-probe.json`). It applies the two instruments
+(`script/m60/erlang-construct-probe.ts`). It applies the two instruments
 the shared gate's header names, and the choice of instrument is decided by the
 question, not by convenience. Every number in this subsection was re-measured at this
 commit and each reproduced the recorded value.
@@ -659,7 +660,7 @@ replaceability marker, which is the same role Elixir's `defoverridable` plays. I
 marker is exercised in the corpus, the in-file tier is not 33 self-loops and the ruling
 above is wrong. It is not exercised, and the measurement is a new instrument:
 `script/m60/erlang-override-construct-probe.ts`
-(`validation/m14/tmp/erlang-override-construct-probe.json`), same 3,939 files, one parse
+(`script/m60/erlang-override-construct-probe.ts`), same 3,939 files, one parse
 each, tree-level, no code shared with the analyzer.
 
 **The marker's authority is OTP's own preprocessor, which is in the corpus.**
@@ -1251,7 +1252,7 @@ There is a super-linear term, and six feature ablations (type-reference walks,
 the pattern ancestor climb, the parameter payload, the `contains` pass, edge
 emission, the per-node `isMissing` read, the scope `Set` lookups, the exit
 markers) each moved the total by less than the run-to-run noise — so the cause is
-**unattributed**, and named as such in `reviews/erlang/m49-er3-grammar-truth.md`
+**unattributed**, and named as such in `script/m14/spec/erlang-completeness.json` (ER-D7..ER-D38) and `validation/m14/verification/ERLANG-STATE.md`
 §9 rather than guessed at. The pre-ER3 flatness is the clue: it walked the same
 trees with the same loop and cost 0.8 us/node on a 49,028-node file, so the term
 is in the per-node work this rewrite added, not in the walk.
@@ -1379,7 +1380,7 @@ production entry over the whole admitted set (2026-10-23):
 The population rule is the gate's own (per-repository `git ls-files`, 1 MiB cap, 0 absent, 6
 over cap over 4,471 tracked paths; 199 symlinked directories followed) and the artifact is
 `validation/m14/measurements/erlang-extended-census.json`; the closure arm over the same set is
-`validation/m14/measurements/erlang-gate-whole-2026-10-23.log`. The current lane fixture suite
+`validation/m14/measurements/erlang-final-gate-2026-11-29-q2.txt`. The current lane fixture suite
 is **30/30** (`bun script/m14/run-fixtures.ts --lang erlang`).
 
 - Fixtures: `Service.erl` (positive) + `Negative.erl` (negative)
@@ -1474,8 +1475,8 @@ limitations), pattern-position record literals and member reads.
 ## Restoration record (ER1 + ER2, 2026-09-25)
 
 The ER1/ER2 waves landed this contract on the working tree on 2026-09-18
-(`reviews/erlang/m49-er1-arity-lines-dual-lens.md`,
-`reviews/erlang/m49-er2-done-bar.md`), and their pins survived — the nine
+(`validation/m14/verification/ERLANG-STATE.md` §2 (supersession table),
+`validation/m14/verification/ERLANG-STATE.md` §3 (the two rulings that changed)), and their pins survived — the nine
 fixtures, the identity verifier, `script/m14/spec/erlang-completeness.json`,
 the review records and (part of) the mutant registry — while the analyzer
 SOURCE did not: `git log --all -S record_field_expr --
