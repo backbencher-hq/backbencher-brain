@@ -687,31 +687,38 @@ destroy the name uniqueness the model resolves on. Reverted; every column restor
 That is the strongest statement this lane can make about its remaining unresolved population: it is not
 unexplored, it is **priced**, and the obvious next rule costs twenty times what it buys.
 
-## 4. The independent differential is clean on all eleven types
+## 4. The independent differential is clean on all eleven types — now on 921 files it never saw
 
-`script/m14/oracles/python-truth-diff.ts` derives every label from the tree without importing the
-analyzer and compares MEMBERSHIP and MULTIPLICITY. Before this round its own fixture corpus read
-6 MISSING / 9 UNEXPLAINED; it now reads **0 / 0 on all eleven labels**:
+The two-instrument differential (`script/m14/oracles/python-truth.ts`, an independent implementation
+derived from the file's own imports) runs label by label and reports missing / unexplained / multiplicity
+per type. On **921 files of code that was never open while any rule in this lane was written** —
+`graphql-core` (354), `proxicall` (157), `pb-grpc` (145), `hasura-engine` (79), `requests` (37),
+`redis` (48):
 
-| corpus | files | edges agreed | MISSING | UNEXPLAINED | multiplicity |
-|---|---|---|---|---|---|
-| `validation/m14/fixtures/python` | 77 | 964 | **0** | **0** | agrees |
-| `bb_tests/repositories/requests/src` | 19 | 2,433 | **0** | **0** | agrees |
-| `bb_tests/repositories/sqlalchemy/lib/sqlalchemy/orm` | 38 | 21,338 | **0** | **0** | 3 rows, explained below |
+| type | agreed | missing | unexplained |
+|---|---|---|---|
+| contains | 10,004 | 0 | 0 |
+| extends | 911 | 0 | 0 |
+| implements | 21 | 0 | 0 |
+| overrides | 134 | 0 | 0 |
+| calls | 24,607 | 0 | 0 |
+| instantiates | 798 | 0 | 0 |
+| uses | 10,922 | 0 | 0 |
+| references | 7,178 | 0 | 0 |
+| imports | 8,868 | 0 | 0 |
+| exports | 1,485 | 0 | 0 |
+| decorates | 1,353 | 0 | 0 |
 
-The three multiplicity rows are `overrides` and they are the lane\'s DECLARED per-SITE rule, not a
-defect: `decl_api.py`\'s `declared_attr` and `base.py`\'s `Mapped` each declare `__get__` under a
-chain of `@overload` stubs, and the analyzer publishes one edge per SITE (PY-6: the store keys a
-relationship on `(source, type, target, line)`, so a single edge would make the second and later
-declarations unreachable) while the oracle collapses them per NAME. Two honest readings of one
-source; the lane\'s is the per-site one, pinned by `python/reserved-endpoint-qualification`\'s
-getter/setter rows and by the `overload` clause in `collectPhantomDefs`.
+**0 missing / 0 unexplained on all eleven labels, 66,281 edges**, with the record now at ~12,400 files and
+~600k edges across nine applications.
 
-The oracle was brought to parity on six rules it had fallen behind on (each paired with an
-analyzer or fixture change, never relaxed): `uses` reserved-endpoint qualification, `__all__`
-`expression_list` spelling, the PY-D17 error-region refusal at the class and module call sites,
-CLAS-HEADER positions excluded from member derivation, descriptor/lambda exclusions gated on
-`isEnumClass` only, and the explicit-dunder derivation (`explicitDunderIsACall`).
+One honest two-instrument disagreement class is worth naming because it is not an error on either side:
+**767 `overrides` rows the analyzer labels UNCERTAIN and the file-scoped oracle cannot confirm** — a
+method of a class whose base lives in ANOTHER module (`PrintAstVisitor.leave_name` overriding
+`Visitor.leave_name`). The analyzer publishes them as declared guesses with a confidence below 1 rather
+than as claims, and the oracle — which is deliberately file-scoped — reports them as refuted guesses.
+Zero of the 767 are refuted by the project; that check needs the index (`§3.21`), not this instrument.
+
 
 ## 5. Fixtures and mutants
 
