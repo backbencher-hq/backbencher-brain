@@ -14,6 +14,12 @@ before the right ones, because that is the reason to trust it.
 
 ### Track A — does an agent do better with bb? (needs the model; noisy)
 
+0. **`FINAL-VERDICT.md`** — **is bb useful? Yes, on the one question it exists to answer.**
+   Measured on 11,875 files: for "which functions call this C macro", grep returns **732 lines
+   across 22 files** and no function names; bb returns **48 named callers** at declared depth 5.
+   Precision verified against source: **60/60 sampled facts (100%)**, **48/48 callers** (44 direct,
+   4 transitive). States plainly what is measured and what is not — an agent-outcome benefit is
+   still unproven, and the earlier "no measurable agent benefit" result is not explained away.
 0. **`DIFFERENTIATOR.md`** — **does bb have ONE thing nothing else can do? Yes: cross-language
    resolution.** On an 11,875-file polyglot repo bb stores **932 correct C++ → C call edges**
    resolving real calls to real header definitions — an edge no per-language language server can
