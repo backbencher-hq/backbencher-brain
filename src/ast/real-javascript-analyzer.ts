@@ -404,14 +404,35 @@ function hasBraceEquals(text: string): boolean {
  * spelling the reference edge carries.
  */
 function jsDecoratorName(decorator: Node): string {
+  // A DECORATOR EXPRESSION'S NAME IS THE FUNCTION IT INVOKES, NOT ITS BODY. `@(task(function* () {…}).drop())`
+  // — an ember-concurrency modifier, common in the corpus — is a PARENTHESIZED call whose callee is a
+  // member expression over another call. The old rule fell through to `decorator.text` for anything it
+  // did not recognise and published the ENTIRE BODY as the decorator's name: MEASURED by the lane's
+  // name-shape audit, 14 `decorates` targets on the whole population were multi-line function bodies
+  // (nomad, vault). So: unwrap parentheses, then walk the callee chain to the BASE identifier, which is
+  // the declaration the decorator names (`task`).
+  const baseName = (n: Node | null | undefined, depth = 0): string => {
+    if (!n || depth > 16) return ""
+    if (n.type === "identifier" || n.type === "property_identifier") return String(n.text ?? "")
+    if (n.type === "parenthesized_expression") return baseName(n.namedChild(0), depth + 1)
+    if (n.type === "call_expression") return baseName(n.childForFieldName("function"), depth + 1)
+    if (n.type === "member_expression") {
+      const obj = n.childForFieldName("object")
+      // A member on a NAME keeps its dotted spelling (`@action.bound` names `action.bound`); a member
+      // whose object is an EXPRESSION is a chain, and the base is the only part that names a declaration.
+      if (obj && obj.type === "identifier") return String(n.text ?? "")
+      return baseName(obj, depth + 1)
+    }
+    if (n.type === "subscript_expression") return baseName(n.childForFieldName("object"), depth + 1)
+    return ""
+  }
   const inner = decorator.namedChild(0)
-  const nameText =
-    inner && (inner.type === "call_expression" || inner.type === "member_expression" || inner.type === "identifier")
-      ? inner.type === "call_expression"
-        ? (inner.childForFieldName("function")?.text ?? inner.text.split("(")[0])
-        : inner.text.split("(")[0]
-      : decorator.text
-  return stripLeadingAt(nameText) || stripLeadingAt(decorator.text)
+  const derived = baseName(inner)
+  if (derived.length > 0) return stripLeadingAt(derived)
+  // LAST RESORT, and only for a NAME-SHAPED text: a decorator whose expression names nothing must not
+  // publish its body as a key.
+  const fallback = stripLeadingAt(String(decorator.text ?? ""))
+  return isPublishedNameShape(fallback) ? fallback : ""
 }
 
 /**
@@ -800,7 +821,21 @@ function publishedMemberName(n: Node | null | undefined): string {
   if (!n) return ""
   const nameField = n.childForFieldName?.("name") ?? n.childForFieldName?.("property")
   if (!nameField) return ""
-  const text = String(nameField.text ?? "")
+  let text = String(nameField.text ?? "")
+  // A STRING-LITERAL KEY IS A KEY, NOT A QUOTED SPELLING. `'intention-permission' = schema` in a class
+  // body declares a field whose NAME is `intention-permission`; publishing the quotes put `'…'` in the
+  // key space (measured on consul's SchemaService). The unquoted key is published only when it is
+  // name-shaped after unquoting — a hyphenated data key names no identifier a consumer could join on,
+  // so it publishes nothing, which is the same rule a runtime computed key follows.
+  if (nameField.type === "string") {
+    let inner = text
+    if (inner.length >= 2) {
+      const first = inner.charAt(0)
+      const last = inner.charAt(inner.length - 1)
+      if ((first === "'" || first === '"' || first === "`") && last === first) inner = inner.slice(1, inner.length - 1)
+    }
+    return isPublishedNameShape(inner) ? inner : ""
+  }
   if (nameField.type === "computed_property_name" || (text.length > 2 && text.startsWith("[") && text.endsWith("]"))) {
     const inner = text.slice(1, text.length - 1).trim()
     // A COMPUTED KEY THAT IS NOT A NAME PUBLISHES NOTHING. `[Symbol.for("edge-runtime.inspect.custom")]`
@@ -1102,11 +1137,20 @@ export class RealJavaScriptAnalyzer implements ASTEngine.LanguageAnalyzer {
             if (heritage) {
               const base = this.findChildByType(heritage, "identifier") ?? this.findChildByType(heritage, "member_expression")
               if (base) {
+                // A MEMBER BASE PUBLISHES ITS PROPERTY LEAF. Bundler output writes
+                // `extends __TURBOPACK__imported__module__…["default"].Component`, and the whole
+                // expression is not a name: the class extends `Component`, which is the only part a
+                // declaration (or a reader) can answer. MEASURED by the lane's name-shape audit — 4
+                // `extends` rows on the whole population carried a subscript expression as the target.
+                const baseText = String(base.text ?? "")
+                const baseName = base.type === "member_expression" && !isPublishedNameShape(baseText)
+                  ? String(base.childForFieldName("property")?.text ?? baseText)
+                  : baseText
                 const boundBase = base.type === "identifier" ? this.localBindingTarget(base, base.text, name) : null
                 const importedBase = boundBase ? null : (base.type === "identifier" ? this.importedBindingFor(base, base.text) : null)
                 relationships.push({
                   source: name,
-                  target: boundBase ?? base.text,
+                  target: boundBase ?? baseName,
                   type: ASTEngine.RelationshipType.Extends,
                   confidence: 1.0,
                   ...this.lineField(base),
@@ -1552,8 +1596,13 @@ export class RealJavaScriptAnalyzer implements ASTEngine.LanguageAnalyzer {
         case "public_field_definition": {
           const prop = node.childForFieldName("property") ?? node.childForFieldName("name")
           if (prop) {
-            // #813: keep the declared `#` spelling.
-            const name = prop.text
+            // #813: keep the declared `#` spelling; a STRING or COMPUTED key publishes its KEY
+            // (`'x-y' = …` -> `x-y` when that is a name, `[k]` -> `k`), through one shared rule so the
+            // field, method, call and read walks cannot disagree about what a member is called.
+            const name = publishedMemberName(node)
+            // A member whose key names nothing (a runtime computed key, a hyphenated data key) publishes
+            // no symbol at all: a value is not a name, and the switch-case break is the exit.
+            if (name.length === 0) break
             const classOwner = scopeOwnerName(scopeStack)
             const owner = classOwner ?? containerOwnerName(node)
             // M49 #868: a FIELD decorator was dropped entirely — the class and
@@ -4363,6 +4412,10 @@ export class RealJavaScriptAnalyzer implements ASTEngine.LanguageAnalyzer {
                   ? (() => { const idx = right.childForFieldName("index"); return idx && idx.type === "string" ? String(idx.text ?? "").replace(/^["'`]|["'`]$/g, "") : "" })()
                   : String(right.text ?? ""))
             const key = `${source}|${rightName}`
+            // AN EXPRESSION NAMES NO TYPE: `x instanceof (a?.b || nilType)` and `x instanceof f(y)` put a
+            // whole expression in the key space. The instanceof row is published only when the right
+            // side yields a NAME — a leaf or a string-subscript key.
+            if (!isPublishedNameShape(rightName)) return
             if (!emitted.has(key)) {
               emitted.add(key)
               const boundRef = right.type === "identifier" ? this.localBindingTarget(right, right.text, source) : null
