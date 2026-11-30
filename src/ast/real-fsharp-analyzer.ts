@@ -4034,7 +4034,22 @@ export class RealFsharpAnalyzer implements ASTEngine.LanguageAnalyzer {
       // `/^['^]/` on the text, which is the sixth of the six regex literals the M12 census
       // found in this file and which the analyzer's own doc claimed did not exist.
       if (isTypeBinderNode(node)) return null
-      if (PREDEFINED.has(leaf)) return null
+      // ── FS-P24 (2026-11-29, final review): A PREDEFINED NAME THE FILE DECLARES IS NOT PREDEFINED.
+      //
+      // `PREDEFINED` is a list of PROGRAM NAMES the language also lets a file declare, which makes
+      // it the FS-P22/FS-P23 shape exactly: a name deciding an edge where a DECLARATION should.
+      // Measured by execution (`.tmp-probe/final/probe-three-preds.mts`, `.tmp-probe/final/
+      // probe-predef2.mts`): a file declaring `type seq<'T> = { Items: 'T list }` and annotating
+      // with `seq<int>` produced NO `references` edge, while the control `type Widget<'T>` +
+      // `Widget<int>` produced `references: f -> Widget`. Not exotic — `type seq<'T>`, `type
+      // list<'T>` and `type option<'T>` are the shadowing declarations a parser or an AST library
+      // writes.
+      //
+      // The set is still the rule for names the FILE does not declare, which is its whole claim:
+      // `int`/`string`/`unit` resolve to the language's own types and carry no dependency. What
+      // it cannot do is overrule the file that published the name — the same sentence FS-P22 and
+      // FS-P23 landed on, and `publishedNames` is already threaded into this method for it.
+      if (PREDEFINED.has(leaf) && !publishedNames.has(leaf)) return null
       // A name is an IDENTIFIER or a dotted chain of them, and the grammar has an
       // `identifier` node for the former. The previous test was the regex
       // `/^[A-Za-z_][A-Za-z0-9_']*$/` applied to the leaf's text; walking the node says the

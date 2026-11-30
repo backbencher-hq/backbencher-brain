@@ -865,6 +865,29 @@
           "gates": "fixtures 20/20 \u00b7 mutants 40/40 \u00b7 `npx tsc --noEmit` clean \u00b7 inventory 8/8"
         },
         "reopens_when": "a new spelling-based branch is added to `isFSharpBuiltin` without a fixture that shadows it, or any leaf/prefix name list is introduced in front of an edge label"
+      },
+      {
+        "id": "FS-P24",
+        "node_type": "declared-type annotation (PREDEFINED test)",
+        "status": "SHIPPED",
+        "finding": "THE LAST NAME-KEYED PREDICATE, and the same defect as FS-P22/FS-P23. `PREDEFINED` is a set of PROGRAM NAMES (`int`,`string`,`seq`,`list`,`option`,\u2026) used to say 'this annotation names a language builtin, not a dependency'. True as a claim about the LANGUAGE; false as a claim about SPELLING, because F# may declare any of those names \u2014 a parser or AST library declaring `type seq<'T>` is the first thing someone writing a language tool does. A file that declared `seq`/`list`/`option` and annotated with them got NO `references` row; the control `type Widget<'T>` emitted.",
+        "discovery": "Audit of the three remaining name-keyed predicates, by execution (`.tmp-probe/final/probe-three-preds.mts`, `.tmp-probe/final/probe-predef2.mts`), with controls in every case.",
+        "fix": "`PREDEFINED.has(leaf) && !publishedNames.has(leaf)` \u2014 `publishedNames` was already a parameter of the method, so the fix is one condition rather than a new pass. The set remains the rule for names the file does not declare: `int`/`string`/`unit` carry no dependency and the fixture's forbid rows keep them silent.",
+        "evidence": {
+          "fixture": "validation/m14/fixtures/fsharp/predefined-type-shadow.fs (+ .expectation.json), `authoredBeforeAnalyzerRun: false`, three halves in ONE file",
+          "mutant": "fsharp/predefined-type-test-ignores-file-declarations \u2014 CAUGHT by exactly `fsharp/predefined-type-shadow` (0 -> 1) at 41/41",
+          "gates": "fixtures 21/21 \u00b7 mutants 41/41 \u00b7 `npx tsc --noEmit` clean"
+        },
+        "reopens_when": "a new name list is introduced in front of the declared-type pass without a fixture that declares one of its names"
+      },
+      {
+        "id": "FS-P25",
+        "node_type": "PIPELINE_NAMEY \u00b7 TYPE_CLAUSE_TYPES (grammar node-type sets)",
+        "status": "AUDITED-CLEAN",
+        "finding": "NO DEFECT, and this is a recorded result rather than an absence. `PIPELINE_NAMEY` (`long_identifier`,`identifier`,`long_identifier_or_op`,`dot_expression`) and `TYPE_CLAUSE_TYPES` (`type_abbrev_defn`,`anon_type_defn`,`record_type_defn`,`union_type_defn`,`interface_type_defn`,`enum_type_defn`,`delegate_type_defn`,`type_declaration`) are sets of GRAMMAR NODE TYPES keyed on `n.type`. A program cannot declare or shadow a grammar node type, so the FS-P22/FS-P23/FS-P24 failure mode \u2014 a name deciding where a declaration should \u2014 is STRUCTURALLY impossible for them. This is the difference the audit was run to establish, and it was established by reading what the sets are keyed on rather than by finding cases, because there are none to find.",
+        "probed_anyway": "`PIPELINE_NAMEY`: pipe into a call whose first argument is a name (`[1] |> List.exists (fun x -> x > 0)` -> `calls g -> List.exists`, correct); pipe into a bare name control (`1 |> abs` -> `calls h -> abs`, correct). `TYPE_CLAUSE_TYPES`: a mutual group whose second clause is a record (`type A = int` + `and B = { X: int }` -> both `A` and `B` published with their members); a lone forward declaration (`type Surface` -> one `class:Surface`, not a group). Both behave as their comments claim.",
+        "one_observation_not_a_defect": "a pipe into a VALUE rather than a function (`let five = 5` ... `1 |> five`) emits `calls h -> five`. That is not a name-keyed defect: `five` is a genuine identifier in callee position and whether it denotes a function is a TYPE question this single-file analyzer cannot answer without inference. Recorded so a later reader does not read it as unexamined \u2014 it is examined and deliberately left.",
+        "reopens_when": "either set is ever keyed on a program name rather than a node type"
       }
     ]
   },
