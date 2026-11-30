@@ -1904,6 +1904,33 @@ instruments). Pinned by `cast-and-typevar-type-references.mts` — **12 checks**
 disabling the branch fails 7 checks, publishing the keyword LABEL fails 4, and removing the binding
 proof fails exactly the two import cases.
 
+### A relative import's binding, claimed only where the name model has no answer (PY-D50, 2026-11-27)
+
+`from .utils import urlparse` binds `urlparse` in this file and no declaration here answers to it:
+**3,163 rows** corpus-wide name a binding a relative import introduced (711 files, 2,786 bare and 377
+aliased). Emitted UNCONDITIONALLY the claim cost **73,291 resolutions** (PY-D43) and was reverted; the
+indexed arm made the scope it needed available, and the scope is `projectIndex.symbolCounts > 1` — a name
+the project declares TWICE OR MORE is one the name model cannot answer, so a claim there is additive.
+
+**It took three iterations, and each was refuted by a different column:**
+
+| iteration | scope | what failed |
+|---|---|---|
+| 1 | skip names the index declares exactly once | `resolved 251,311 → 245,184` (**−6,127**) — the index's declaration spec records FEWER names than the analyzer publishes (222 analyzer-only in requests, 1,034 in sqlalchemy/orm), so "count 0/absent" does not mean the arbiter cannot answer |
+| 2 | `count > 1` (sound about the name model) | **bindFAIL 0 → 1,687** — the arbiter's evidence map had no entry for a BARE relative target: the gate built one only when an import edge carried `importedBindings`, an `importedAs` alias or a `module:item` pair |
+| 3 (shipped) | `count > 1` **+ the gate records a bare target as a bound name** | resolved unchanged, ambiguous **−1,788**, bindOK **+1,788**, **bindFAIL 0** |
+
+The gate fix is additive by construction: a bare identifier target can only ever VERIFY a claim naming it
+under the file's own specifier.
+
+Shipped reading on ansible+sqlalchemy with `--index`
+(`python-indexed-arm-relative-claim-lands-2026-11-27.log`): ambiguous 152,635 → **150,847**, bindOK
+12,489 → **14,277**, resolved 251,311 unchanged, extFAIL 0.
+
+Pinned by `relative-import-claim-index-scoped.mts` — **5 checks**, proved fail-able: loosening the scope
+back to `count === 1` fails C (a name absent from the index must not be claimed, which is iteration 1's
+measured failure), and disabling the pass fails A.
+
 ### A QUALIFIED base is claimed only where the index proves it AMBIGUOUS (PY-D47, 2026-11-27)
 
 `class LegacyControllerJSONEncoder(_legacy.Encoder)` writes its base QUALIFIED, and the analyzer already

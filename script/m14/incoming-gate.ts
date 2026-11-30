@@ -1738,7 +1738,19 @@ async function measure(lang: string, ext: string, maxFiles: number, useIndex: bo
         // and an alias is exactly that statement ✓✓. (the python lane's proposal §2 ✓✓, Lead ✓✓)
         const importedAs = (relMdEarly as any)?.importedAs
         const aliasName = typeof importedAs === "string" && importedAs.length > 0 ? importedAs : ""
-        if (names || aliasName || (tgtItem.length > 0 && tgtItem !== "*")) {
+        // A BARE IDENTIFIER TARGET IS ITSELF A BOUND NAME, and it must also CREATE the entry. The
+        // first version of the line below only added the target to a set that had to exist already
+        // (`names || aliasName || tgtItem`), so a bare relative import — `from .utils import urlparse`,
+        // which publishes the ITEM as the target with `metadata.module: ".utils"` and no alias — fell
+        // through the condition entirely: no entry for `.utils` in this file, and every
+        // `importedBinding` claim against it was REFUTED rather than verified. Measured on the
+        // two-repository indexed arm: **1,687 refuted claims** (PY-D50), which is why the relative-import
+        // lever was refused twice. A bare identifier cannot misfire: it only ever VERIFIES a claim that
+        // names it under this file's own specifier, and the `bindingRefuted` branch is reached only for
+        // names this map does not hold.
+        const bareTargetName =
+          tgtItem.length === 0 && tgt !== "*" && tgt.length > 0 && !tgt.includes(":") && /^[A-Za-z_$][\w$]*$/.test(tgt)
+        if (names || aliasName || (tgtItem.length > 0 && tgtItem !== "*") || bareTargetName) {
           const repo = repoOf(f)
           let byFile = importEvidence.get(repo)
           if (!byFile) importEvidence.set(repo, (byFile = new Map()))
@@ -1771,8 +1783,7 @@ async function measure(lang: string, ext: string, maxFiles: number, useIndex: bo
           // `module:item` pair must not have its spelling held up as a bound name.
           if (tgtItem.length === 0 && tgt !== "*" && tgt.length > 0 && !tgt.includes(":") && /^[A-Za-z_$][\w$]*$/.test(tgt)) {
             bindSet.add(tgt)
-          }
-        }
+          }        }
       }
       const edgeLine = Number((rel as any)?.line_number ?? (rel as any)?.lineNumber ?? (rel as any)?.line ?? 0) || null
       const ownerRaw = md.owner
