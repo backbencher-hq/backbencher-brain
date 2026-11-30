@@ -29,14 +29,22 @@ identity, **53 → 0**) · PY-D42 (conditional imports, 79 rows) · PY-D44 (`cas
 · PY-D45 (PEP 695 aliases) · three instrument repairs (verdict staleness, mutant pre-flight, the D3
 classifier) · one-command verification.
 
-**Declined with their populations** — PY-D43 (relative-import claim: **−73,291 resolutions** measured) ·
-PY-D46 (type comments: not in the tree) · PY-D47 (qualified `extends`: 1,461 of 2,640 rows, index-gated) ·
-PY-D48 (function-local imports: 23 rows). §3.20 states the single wall behind all four.
+**Landed on the INDEXED arm this round** (measured, not argued): PY-D47 — a qualified base claimed only
+where the index proves it ambiguous (`extends` ambiguous 2,226 → 2,086, bindOK 83 → 223, bindFAIL 0) ·
+PY-D50 — a relative import's binding claimed only where the name model has no answer (ambiguous
+152,635 → **150,847**, bindOK 12,489 → **14,277**, resolved unchanged, bindFAIL 0, after two refuted
+iterations and a gate fix) · PY-D51 — a `super()` owner that names no single class is withheld
+(resolved **+11**, unresolved −34).
 
-**What is blocked, and on what**: the indexed arm. Every lever left needs the project's key space to
-scope a claim to rows the name model cannot answer; without it, a claim is authoritative over the model
-and takes resolutions away (§3.16, §3.20). `#8` (withholding a `super()` owner on a doubly-declared
-class) and the 42,241-row `imports` residual are the same blocker.
+**Declined with their populations** — PY-D46 (type comments: not in the tree) · PY-D48 (function-local
+imports: 23 rows). §3.20 states the single wall the rest of them shared before the indexed arm was run.
+
+**What is left, and how it is priced**: the indexed arm was run this round (§3.21) — `--repo=` re-measures
+whole repositories, so it costs ~25 minutes rather than a fleet slot — and it moved resolved
+**+10,100**, ext? −7,458, extFAIL 0 on two repositories. The remaining residual is dominated by the
+42,241-row `imports` class (86.8% external modules that need the complete index to claim, 12.9% project
+code that needs the store's module channel, §3.16) and by name-model ambiguity in a runtime-typed
+language.
 
 **How to verify any of this in one command**: `bash script/m14/python-verify-all.sh`
 (`--with-mutants`, `--with-arbiter` for the expensive halves) → `GREEN — 14 instrument(s) passed`.
