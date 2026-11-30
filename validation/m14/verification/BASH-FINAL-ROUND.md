@@ -46,7 +46,7 @@ A count from one is never quoted as the other.
 | # | item | why it exists | instrument that proves it | status |
 |---|---|---|---|---|
 | C1 | Diff EVERY number in `docs/analyzers/bash.md` against a fresh HEAD run; supersede stale ones VISIBLY | 4,536 lines of claims; docs are claims, gates are truth | the Group A instruments | **DONE** — Round 23 added (fix + refusal, both with before/after); module-identity row corrected for the class-3 respelling; the population move 3,479→3,367 stated with older figures left labelled as history. Docs gate 8/8, 0 unexplained cells |
-| C2 | Fix the dangling `validation/m14/verification/BASH-STATE.md` citation in the analyzer header (2 sites) and §SECTION B (1 site) | a citation that does not resolve is a broken claim | `test -f` on every cited path | TODO |
+| C2 | Fix the dangling `validation/m14/verification/BASH-STATE.md` citation in the analyzer header (2 sites) and §SECTION B (1 site) | a citation that does not resolve is a broken claim | `test -f` on every cited path | **DONE** — page CREATED (`validation/m14/verification/BASH-STATE.md`, 109 lines) carrying ARM population, the 7×7 per-type resolution table, gate state, the two-populations rule and the priced residual classes. All 3 analyzer citations re-pointed and **all 17 artifacts it names resolve by `test -f`** |
 | C3 | Audit the 24 `design_decision` rulings against what the analyzer actually does at HEAD | a ruling that no longer describes the code is worse than no ruling | re-read `src/ast/real-bash-analyzer.ts` against each ruling | TODO |
 | C4 | Audit the 36 fixture expectation files: does each pin a CONTRACT or today's behaviour? do the forbid rows actually forbid? | a fixture that passes on a wrong analyzer is a hole | `mutate-analyzer.ts` (each mutant must fail a named fixture) | TODO |
 | C5 | Reconcile `docs/analyzers/history/bash-lane-notes.md` with the doc page and HEAD | the notes still say "34 fixtures" and carry pre-round-22 conclusions | the Group A instruments | TODO |
@@ -58,7 +58,7 @@ A count from one is never quoted as the other.
 |---|---|---|---|---|
 | D1 | Re-pin the instruments under `validation/m14/instruments/bash/` | the lane's declaration must describe the arm that ran | `incoming-gate.ts` `--dump` output | **IN PROGRESS** — `part_of_targets_not_decidable_from_the_published_name` re-pinned to `parsed=3367/3367 admitted=3367`, count 198→**196** (from the HEAD TABLE 1 row `part_of 491 295 0 111 0 85`, not by arithmetic), and its `what` now carries the instrument's partition line `522 = 470 + 18 + 34`. Old population and count kept as `_superseded_*` |
 | D2 | Commit the fresh measurement artifacts under `validation/m14/measurements/` | numbers with no committed artifact are chat | the runs themselves | TODO |
-| D3 | Create `validation/m14/verification/BASH-STATE.md` (the citation target) OR re-point the citations | see C2 | `test -f` | TODO |
+| D3 | Create `validation/m14/verification/BASH-STATE.md` (the citation target) OR re-point the citations | see C2 | `test -f` | **DONE** — created, not re-pointed: the sibling lanes (`GO-STATE.md`, `CSHARP-STATE.md`, `JAVA-STATE.md`) all have state pages, so the missing file was the defect, not the citation |
 
 ## Group E — Hygiene
 
