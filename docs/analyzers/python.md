@@ -1904,6 +1904,24 @@ instruments). Pinned by `cast-and-typevar-type-references.mts` — **12 checks**
 disabling the branch fails 7 checks, publishing the keyword LABEL fails 4, and removing the binding
 proof fails exactly the two import cases.
 
+### A dotted decorator's receiver claim: refuted on every row (PY-D54, 2026-11-27)
+
+`decorates` holds 4,790 unresolved rows on the indexed arm, 4,789 of them dotted, and a census of their
+roots says **4,664 (97.4%) are import-bound in their own file** (`@dataclasses.dataclass` 192,
+`@testing.method` 3,401, `@util.something` 452). They stay unresolved because the module-locality rule
+refuses to call a module EXTERNAL when any file stem or directory segment in the project is spelled like
+its root — and in a repository of ansible's size `testing`, `util`, `config`, `requirements` and `register`
+all collide, so PY-D40's `moduleNamespace` claim (which requires `third-party`) never fires.
+
+The sentence that is true regardless of locality is about the RECEIVER: the file's own import evidence says
+the root IS the module it imported. That is PY-D47's `receiverImport` claim. Written with the same
+`symbolCounts !== 1` scope and the namespace binding shape, it moved **unresolved 56,091 → 55,895** and
+created **bindFAIL 0 → 196** — every row it claimed was refuted.
+
+Reverted; the analyzer is byte-identical to before the attempt. Note the size: only **196** rows were ever
+in scope, not 4,664, because the guard correctly refuses to claim a leaf the name model declares exactly
+once. Two independent measurements now say the decorator residual is not a claim-shaped gap.
+
 ### The instance-attribute member index: measured, and refused at 43,753 resolutions (PY-D53, 2026-11-27)
 
 Python has no instance-variable declaration statement — `self.x = ...` in a method IS the declaration
