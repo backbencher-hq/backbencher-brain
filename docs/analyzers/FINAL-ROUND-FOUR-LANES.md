@@ -1743,3 +1743,37 @@ a stale headline happens.
 | **erlang** | 29 | **BOOM** — verified |
 | fsharp | 14 | citations 159 checked / **0 broken**; three name-keyed predicates left |
 | bash | 19 | 38/38 · 24/24; BD20 closed; three citations + B2/B7/C3 remain |
+
+## R46 — the lead's own citation list was 1/3 WRONG, and bash corrected it rather than complying
+
+The lead told bash to fix three broken citations. Bash fixed two and **refused the third, correctly**:
+
+| cited path | lead's verdict | actual verdict |
+| --- | --- | --- |
+| `script/verify-honesty.ts` (:4595) | broken | **NOT broken — a NEGATIVE citation** |
+| `bash-floor-2026-11-03.json` (:42) | broken | broken — struck |
+| `incoming-whole.tsv` (:4065) | broken | broken — struck |
+
+The page names `script/verify-honesty.ts` **precisely to say it does not exist**, and gives the correct
+path beside it — `script/m14/verify-honesty.ts`, which the lead verified exists. **Striking it would have
+deleted a correct warning and left the doc silently teaching the wrong command.** My `test -f` sweep could
+not see the difference because the disqualifying words sit *after* the token, not beside it.
+
+**The two genuine ones are struck with their reasons, and neither claim is lost** — lead-verified:
+- the `otp:bash` baseline the floor file was cited for lives in `validation/m14/differential-baseline.json`
+  at `:1676` as `{"missing": 0, "unexplained": 0, "heuristic": 0, "sampleSetHash": "c702d451a42ba71a"}`
+  with the hash registered at `:1772` — exactly the values bash said would survive;
+- the tsv's values were already quoted inline (`600 6 623 5084`), so the comparison stays checkable.
+
+**And bash indicted its own audit the same way erlang did:** its first classifier run reported **5 broken,
+of which 3 were its own faults** — two brace-glob shorthands (`validation/m14/fixtures/{c,clean,...}/…`,
+real directories written as shorthand) and the negative citation. Both are recorded in the probe header so
+the next reader knows *this audit lies by default*. Final census: **76 tokens → 70 exist · 3 fixture ids ·
+2 brace-glob · 1 negative citation · 2 struck · BROKEN: 0.**
+
+**The lesson is the round's, at the lead's expense:** a `test -f` sweep cannot distinguish a path that is
+absent-because-broken from a path that is absent-because-the-sentence-is-about-its-absence — and the same
+is true of corpus paths, fixture ids, globs and mutant ids. **fsharp built a classifier for exactly this
+and its first version reported 14 broken, all 14 its own fault. bash's reported 5, three its own.** Three
+independent attempts, three instruments that lied before they worked. That is now the pattern the ledger
+records about instruments, not about docs.
