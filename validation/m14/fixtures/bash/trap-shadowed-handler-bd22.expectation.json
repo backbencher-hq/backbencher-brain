@@ -1,0 +1,48 @@
+{
+ "schemaVersion": 1,
+ "fixture": "bash/trap-shadowed-handler-bd22.sh",
+ "authoredFrom": "BD22. `SHELL_BUILTINS.has(firstToken)` was written twice in this analyzer -- once on the command path and once inside the trap-handler walk -- and BD20 fixed only the first. The trap copy still dropped a handler naming a DECLARED function that shadows a builtin, which bash resolves to the declaration. Found by the C3 sweep asking each of the 24 rulings whether a name decides what a declaration should. REQUIRE: `trap 'help' INT` and `trap 'help; cleanup' TERM` each emit with viaTrap. FORBID: `trap 'echo suppressed' HUP` emits nothing, so the guard still works on genuine builtins.",
+ "expectSymbols": [
+  {
+   "name": "trap-shadowed-handler-bd22.sh",
+   "kind": "module"
+  },
+  {
+   "name": "help",
+   "kind": "function",
+   "ownerName": "trap-shadowed-handler-bd22.sh"
+  },
+  {
+   "name": "cleanup",
+   "kind": "function",
+   "ownerName": "trap-shadowed-handler-bd22.sh"
+  }
+ ],
+ "expectRelationships": [
+  {
+   "type": "calls",
+   "target": "help",
+   "meta.viaTrap": true,
+   "meta.isFunctionCall": true
+  },
+  {
+   "type": "calls",
+   "target": "cleanup",
+   "meta.viaTrap": true,
+   "meta.isFunctionCall": true
+  }
+ ],
+ "forbidRelationships": [
+  {
+   "type": "calls",
+   "target": "echo"
+  }
+ ],
+ "expectRelationshipCount": [
+  {
+   "type": "calls",
+   "equals": 4
+  }
+ ],
+ "_targetSpelling": "bare function name; a local function call is not file-scope-respelled"
+}
