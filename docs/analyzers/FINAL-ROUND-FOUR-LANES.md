@@ -1817,3 +1817,39 @@ sight. That is not a criticism of the filing — it is the reason the lead re-de
 that **CHECK 1's standard must be the oracle's derivation set, not a hand-maintained allowlist** — because a
 list can only ever drift from the code it describes, and this list already has. Until then a lane's CHECK 1
 green means "nobody has looked", which on the round's own evidence is the most expensive kind of green.
+
+## R48 — the CHECK 1b fix was ATTEMPTED by the lead and REVERTED, and that is the right outcome
+
+The lead set out to fix the `rel-type-coverage-gate` phantom properly: instead of a hand-maintained
+allowlist, CHECK 1 should compare against **what each lane's oracle can actually derive**, read from the
+`derive<Lang>Edges` body. The finding that motivated it was verified:
+
+```
+readAuditedSets(["powershell"])            -> 12 labels (includes `renders`)
+derivePowershellEdges body actually pushes -> 11 labels (no `renders`)
+powershell's analyzer emits `Renders`       -> 0 sites  (latent, not live)
+erlang's analyzer emits `Exports` at :1001  -> but its oracle derives no `exports`
+```
+
+`powershell`'s original filing — **11 pushed vs 12 audited, phantom `renders`** — was **exactly right**.
+The lead's own first count of 6 was wrong, because a narrower regex missed the lane's `exports`/`imports`/
+`part_of` pushes.
+
+**Then the implementation failed its own test, and the lead reverted it.** A first version read only
+`derive<Lang>Edges` and reported csharp 7 phantom labels; a second aggregated every `derive<Lang>*` and
+still reported `c`, `cpp`, `clojure`, `dart`, `elixir` with 5-8 each — because **several lanes derive
+through separate oracle modules** (`import { deriveCExtraTruth } from "./oracles/c-truth"`,
+`deriveRustRendersTruth from "./oracles/rust-renders"`) that no regex over `differential.ts` can see.
+
+**A gate that accuses five lanes falsely is worse than the silence it replaces**, and it is precisely the
+failure mode this round has documented four times — fsharp's citation audit (14 false), bash's (3 false),
+the lead's own citation list (1 false), and now this. **Reverted to HEAD (`git show HEAD:… > file`), tree
+clean, nothing shipped.**
+
+**The defect stands and is now precisely stated for whoever takes it:** CHECK 1's standard is a
+hand-maintained allowlist, and it can only ever drift from the code it describes. The correct fix must read
+the oracle's capability from **all three places a lane can declare it** — the `derive<Lang>*` functions,
+the `oracles/` modules, and the `*-truth.ts` `ORACLE_LABELS` export that `readOwnOracleLabels` already
+handles for eleven lanes. Until then, `renders` for powershell is **latent** (0 emitted sites, so nothing is
+mis-compared today), and erlang's `exports` is the one case that may be live — which its own differential
+baseline reports as `missing 0, unexplained 0`, so the gate's blindness has not yet cost an edge.
