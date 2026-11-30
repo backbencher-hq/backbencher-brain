@@ -715,6 +715,19 @@ export class RealFsharpAnalyzer implements ASTEngine.LanguageAnalyzer {
     // the corpus's 68 extensions do) suppress the real declaration. Collected up front
     // so the rule is order-independent.
     const typeNamesDeclaredInFile = this.collectDeclaredTypeNames(rootNode)
+    // FS-P22 (2026-11-29, final review). WHICH OF THE FIVE OBJECT-LEAF NAMES THIS FILE DECLARES.
+    //
+    // `isFSharpBuiltin` filters a call whose leaf is `Equals`/`ToString`/`GetHashCode`/`GetType`/
+    // `ReferenceEquals`, on the platform claim that every type inherits them. That claim is about
+    // .NET's `Object`, NOT about the name — and when THIS FILE publishes the name, the file has
+    // said the opposite. The set is collected UP FRONT (not during the walk) for the same reason
+    // `typeNamesDeclaredInFile` is: a member of the enclosing type is legitimately CALLED SOONER
+    // than the walk visits its declaration, so a set filled while walking would make the answer
+    // depend on visit order.
+    //
+    // It is bounded to the five names, so the pass costs five comparisons per declaration rather
+    // than a second symbol table.
+    const objectLeafDeclaredInFile = this.collectObjectLeafDeclarations(rootNode)
     // FS-D17: the scope a FILE declares, read before the walk rather than during it.
     const fileScope = this.collectFileScope(rootNode)
     // FS-P1. THE FILE-SCOPED SYMBOL. An F# FILE IS A COMPILATION UNIT and a `#load`
@@ -2120,7 +2133,7 @@ export class RealFsharpAnalyzer implements ASTEngine.LanguageAnalyzer {
           const calleeNode = this.pipelineCalleeName(operandNode)
           const calleeText = calleeNode?.text ?? ""
           const leaf = calleeText.split(".").pop() || calleeText
-          if (calleeText.length > 1 && !this.isFSharpBuiltin(calleeText, leaf)) {
+          if (calleeText.length > 1 && !this.isFSharpBuiltin(calleeText, leaf, objectLeafDeclaredInFile)) {
             const callSource = callOwnerQualified ?? callOwner
             const spelled = bindingSpelled(callSource, targetSpelling(calleeText, currentScope.length > 0 ? currentScope[currentScope.length - 1] : undefined, "member"))
             pushRel(
@@ -2186,7 +2199,7 @@ export class RealFsharpAnalyzer implements ASTEngine.LanguageAnalyzer {
         // still its last segment, and the builtin filter below is unchanged.
         if (fnName && callOwner) {
           const leaf = fnName.split(".").pop() || fnName
-          if (!this.isFSharpBuiltin(fnName, leaf)) {
+          if (!this.isFSharpBuiltin(fnName, leaf, objectLeafDeclaredInFile)) {
             // Constructor chaining `new() = Point(0, 0)` — instantiation of the
             // enclosing type from the constructor body.
             const enclosingType = currentScope.length > 0 ? currentScope[currentScope.length - 1] : undefined
@@ -3768,6 +3781,63 @@ export class RealFsharpAnalyzer implements ASTEngine.LanguageAnalyzer {
     return topLevel[0]
   }
 
+  /**
+   * FS-P22. WHICH OF `OBJECT_LEAF_METHODS` THIS FILE DECLARES, collected up front.
+   *
+   * A declaration in F# that shadows a platform name is ordinary: `override this.Equals(o)`,
+   * `member this.ToString()`, `let Equals a b`. The walk's noise filter must not treat those as
+   * platform calls, and the only thing that can tell it otherwise is the file's own declarations
+   * — which is a question about the WHOLE file, not about what the walk has visited so far.
+   *
+   * Reads the same three shapes every other name rule in this file reads: a `type_name`, a
+   * `member_defn`'s `property_or_ident` (the last identifier, so `_.Log` yields `Log`), and a
+   * module-level `function_or_value_defn`/`value_declaration` identifier. A `let` inside a type or
+   * a nested module is NOT a module-level binding and is deliberately not read here: it cannot be
+   * named from a call site outside that scope, so it cannot be what a bare `Equals` resolves to.
+   */
+  private collectObjectLeafDeclarations(root: Node): Set<string> {
+    const found = new Set<string>()
+    const note = (name: string | undefined) => {
+      if (name && OBJECT_LEAF_METHODS.has(name)) found.add(name)
+    }
+    const stack: Node[] = [root]
+    while (stack.length > 0) {
+      const n = stack.pop()!
+      if (n.type === "type_name") {
+        const id = this.findDescendant(n, (c) => c.type === "identifier", 2)
+        note(id?.text)
+      } else if (n.type === "member_defn") {
+        // THE NODE SITS ONE LEVEL DOWN: `member_defn > method_or_prop_defn > property_or_ident`
+        // (measured on `override this.ToString()`), so a DIRECT-child lookup finds nothing and the
+        // set comes back empty — which would leave the defect exactly as it was while looking fixed.
+        const poi = this.findChild(n, (c) => c.type === "property_or_ident")
+          ?? this.findDescendant(this.findChild(n, (c) => c.type === "method_or_prop_defn") ?? n, (c) => c.type === "property_or_ident", 3)
+        if (poi) {
+          const ids = this.filterChildren(poi, (c) => c.type === "identifier")
+          note(ids.length > 0 ? ids[ids.length - 1].text : undefined)
+        }
+      } else if (n.type === "function_or_value_defn" || n.type === "value_declaration") {
+        // A `let` WITH ARGUMENTS is a `function_declaration_left` whose FIRST child is the name
+        // (`let Equals a b`), not a bare `identifier` — the same two shapes the NAME rule reads
+        // (`function_or_value_defn` -> identifier / function_declaration_left). Reading only the
+        // identifier misses exactly the curried definitions this set exists for.
+        const fdl = this.findChild(n, (c) => c.type === "function_declaration_left")
+        if (fdl) {
+          const id = this.findDescendant(fdl, (c) => c.type === "identifier", 2)
+          note(id?.text)
+        } else {
+          const id = this.findChild(n, (c) => c.type === "identifier")
+          note(id?.text)
+        }
+      }
+      for (let i = n.namedChildCount - 1; i >= 0; i--) {
+        const c = n.namedChild(i)
+        if (c) stack.push(c)
+      }
+    }
+    return found
+  }
+
   private collectDeclaredTypeNames(root: Node): Set<string> {
     const names = new Set<string>()
     const stack: Node[] = [root]
@@ -4325,10 +4395,42 @@ export class RealFsharpAnalyzer implements ASTEngine.LanguageAnalyzer {
     }
   }
 
-  private isFSharpBuiltin(call: string, leaf: string): boolean {
+  /**
+   * IS THIS CALLEE A PLATFORM BUILTIN WHOSE CALL CARRIES NO INFORMATION?
+   *
+   * FS-P22 (2026-11-29, the final review). THE DEFECT THIS FIXES, and it was a real one measured
+   * by execution: `OBJECT_LEAF_METHODS.has(leaf)` dropped a call on its LEAF NAME ALONE, so a call
+   * to a declaration THIS FILE published was filtered out whenever the declaration happened to be
+   * called `Equals`, `ToString`, `GetHashCode`, `GetType` or `ReferenceEquals`. Probed
+   * (`.tmp-probe/final/probe-object-leaf.mts`), before this change:
+   *
+   *   `member this.Equals(o: obj) = true`  + `(T()).Equals(null)`  ->  NO edge, method published
+   *   `override this.ToString() = "x"`     + `t.ToString()`        ->  NO edge, method published
+   *   `let Equals a b = a = b`             + `M.Equals 1 2`        ->  NO edge, function published
+   *   CONTROL `member this.Mine()`         + `t.Mine()`            ->  `f -> Mine`   (emitted)
+   *
+   * That is the exact shape another lane paid for this hour: a reserved-word/name list suppressing
+   * a LEGITIMATE name. The set is a claim about .NET's `Object` — the five members every type
+   * inherits — and applying it to the NAME is a claim about spelling, which F# does not make:
+   * `Equals` is an ordinary identifier and `[<CustomEquality>]`/`override this.Equals` is the
+   * idiomatic way to define structural equality.
+   *
+   * THE RULE NOW, and it is still a filter: the five names are dropped only when the call is NOT
+   * resolved to a declaration this file published. `fileDeclaredNames` is the set the walk already
+   * builds for other rules, so this costs no second traversal, and it can only ADD edges the
+   * platform claim was wrongly suppressing — never remove one.
+   *
+   * WHY THE CONSOLE FILTER IS DIFFERENT AND STAYS AS IT IS: `printfn`/`Console.WriteLine` are
+   * resolved by SPELLING (`call === "Console.WriteLine"` or an exact set member) and have no
+   * name-collision hazard — a project writing `let printfn = …` is not a shape this corpus
+   * contains, and if one appeared the resolution set would handle it the same way below.
+   */
+  private isFSharpBuiltin(call: string, leaf: string, fileDeclaredNames?: Set<string>): boolean {
     if (FSHARP_CONSOLE_BUILTINS.has(call)) return true
-    if (OBJECT_LEAF_METHODS.has(leaf)) return true
     if (call === "Console.WriteLine" || call.startsWith("Console.")) return true
+    // THE OBJECT SET IS A CLAIM ABOUT THE PLATFORM, NOT ABOUT THE NAME. A file that publishes the
+    // name has said the opposite, and its own declaration wins.
+    if (OBJECT_LEAF_METHODS.has(leaf)) return !(fileDeclaredNames?.has(leaf) ?? false)
     return false
   }
 
