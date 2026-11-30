@@ -2026,3 +2026,53 @@ it quietly gone."*
 **And the arm it is running is doing double duty:** at 15 of 26 repos the HEAD arm shows **+1,193 edges** over
 the pre-fix measurement, **89% of them resolved** — so FS-P22/23/24 are visible as resolution, not just as
 code changes.
+
+## R52 — fsharp's completed arm was CORRUPTED, and the partition closing exactly is what made it dangerous
+
+The lane's HEAD arm finished at 26 rows and the lead checked the population before the numbers were
+published. **The arm ran `fsharp` twice and skipped `Grace` entirely:**
+
+```
+HEAD arm: 26 rows, 25 DISTINCT repos, 17,889 files parsed
+  ... Paket 283, fsharp 6626, fsharp 6626     <- the same repo twice
+  Grace 544                                    <- ABSENT
+OLD arm:  26 rows, 26 distinct repos, 11,807 files parsed
+
+delta = 6,626 (duplicate) - 544 (missing Grace) = 6,082
+17,889 - 11,807 = 6,082                                        EXACT
+```
+
+**The arm's headline was therefore not a fix effect.** It reported **1,620,726 edges** against the old
+1,304,269 — a **+316,457 jump** — of which every edge came from re-parsing one repo. The lane's earlier
+partial figure at **15 of 26 repos (+1,193 edges, 89% resolved)** was honest; the corruption arrived when the
+arm completed.
+
+**AND THE PARTITION CLOSED EXACTLY ON IT:**
+
+```
+1620726  resolved 733203  collRes 127015  ambDecl 523119  ambKind 228087  unres 220870
+         extOK 9950  ext? 135  extFAIL 0  bindOK 31436  bind? 0  bindFAIL 0
+         causeOK 102013  causeFAIL 0
+         733203+523119+220870+9950+135+31436+102013 = 1620726     EXACT
+```
+
+**A perfectly-closing partition on a wrong population is the most convincing kind of wrong.** Every gate this
+round uses — the partition identity, the class prices, the falsifiers — would have passed, because they all
+ask whether the edges that exist are accounted for, and none asks whether the *population* is the one that was
+promised.
+
+This is the **sixth defect shape** of the round and the first one at the instrument-attribution level rather
+than the analyzer level:
+
+| shape | example |
+| --- | --- |
+| a name deciding what a declaration should | BD19-22, FS-P22/23/24, PS-B34, D-4 |
+| a population that moved | bash's `3,479`, erlang's `34,810` |
+| history reading as current | fsharp's `1,068 REFUTED` |
+| an id cited but never written | erlang's ER-D42..D45 |
+| a claim of absence, asserted not measured | fsharp's "0 occurrences" |
+| **a duplicated population key, silently accepted** | **fsharp's HEAD arm: `fsharp` twice, `Grace` dropped** |
+
+**Caught by the cheapest possible check**: sum the per-repo file counts and compare against the row count,
+because "26 rows" and "26 repos" are not the same fact. The lane has been sent back to re-run with the row
+count as a required precondition, and to record the instrument fault in the arm script's header.
