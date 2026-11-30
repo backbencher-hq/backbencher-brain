@@ -1,9 +1,9 @@
 {
   "schemaVersion": 1,
-  "fixture": "powershell/short-name-call-psb34.ps1",
+  "fixture": "powershell/short-name-call-psb35.ps1",
   "authoredFrom": "PS-B34 — an OPERATOR ALIAS was refusing a COMMAND NAME. `FLOW_KEYWORDS` carried `\"f\", \"r\"` because `-f` (format) and `-r` (`-replace`) are PowerShell OPERATOR aliases, and the emit guard drops any `calls` target whose lowercased leaf is in that set. `F` is an ordinary identifier, so `function F($x) { return $x * 2 }` followed by `$y = F(3)` published NO CALL — a declared function that is called, with no edge at all. Found by the final pass's author-side review, one branch over from PS-B33: same pattern, same neighbourhood, same class of miss, in a lane green on every gate.\n\nWHY THE ENTRIES ARE REMOVED RATHER THAN MADE POSITIONAL — the measured reason, not a shortcut. In OPERATOR position the grammar NEVER produces a `command_name`: `\"{0}\" -f $x`, `$a -replace 'x','y'` and `Get-Thing -f \"a\"` yield either no `command_name` or the cmdlet's own. So the positional distinction the keyword list was trying to enforce is already STRUCTURAL, and the list was never what protected it. Removing `f`/`r` therefore cannot re-admit an operator as a call, and the corpus confirms it after the change: `powershell-keyword-census.ts` reads 73 files / 4,297 calls / 0 reserved-word targets.\n\nTHE CONTROLS ARE THE HALF THAT MATTERS. A fixture asserting only `calls -> F` would ALSO pass a fix that deleted the whole keyword list, which is not the fix and would re-admit `break`, `catch`, `return` and the comparison operators as callees. So the operator forms are asserted in the same file, in both their binary and flag spellings, and the `calls == 3` count catches a fix that let one through.",
   "expectSymbols": [
-    { "name": "short-name-call-psb34.ps1", "kind": "module" },
+    { "name": "short-name-call-psb35.ps1", "kind": "module" },
     { "name": "F", "kind": "function", "comment": "The declared function whose call used to vanish." },
     { "name": "R", "kind": "function", "comment": "A second short name, for the `-replace` alias." },
     { "name": "x", "kind": "variable", "ownerName": "F" },
@@ -12,17 +12,17 @@
     { "name": "replaced", "kind": "variable" }
   ],
   "expectRelationships": [
-    { "type": "calls", "from": "short-name-call-psb34.ps1", "target": "F", "comment": "THE DEFECT: `$y = F(3)` published nothing. This is the row the whole fixture exists for." },
-    { "type": "calls", "from": "short-name-call-psb34.ps1", "target": "R", "comment": "The same class for `-replace`: a bare `R` is a name, not an operator." },
-    { "type": "calls", "from": "short-name-call-psb34.ps1", "target": "Get-Thing", "comment": "CONTROL 3 — `-f` as a FLAG. The cmdlet is the call; the flag is not, and `f` never appears as a callee here." },
-    { "type": "contains", "from": "short-name-call-psb34.ps1", "target": "F" },
-    { "type": "contains", "from": "short-name-call-psb34.ps1", "target": "R" }
+    { "type": "calls", "from": "short-name-call-psb35.ps1", "target": "F", "comment": "THE DEFECT: `$y = F(3)` published nothing. This is the row the whole fixture exists for." },
+    { "type": "calls", "from": "short-name-call-psb35.ps1", "target": "R", "comment": "The same class for `-replace`: a bare `R` is a name, not an operator." },
+    { "type": "calls", "from": "short-name-call-psb35.ps1", "target": "Get-Thing", "comment": "CONTROL 3 — `-f` as a FLAG. The cmdlet is the call; the flag is not, and `f` never appears as a callee here." },
+    { "type": "contains", "from": "short-name-call-psb35.ps1", "target": "F" },
+    { "type": "contains", "from": "short-name-call-psb35.ps1", "target": "R" }
   ],
   "forbidRelationships": [
-    { "type": "calls", "from": "short-name-call-psb34.ps1", "target": "f", "comment": "CONTROL 1 — `-f` used as the FORMAT OPERATOR (`\"{0}\" -f 1`). An operator is not a callee. A fix that emptied the keyword list would publish this." },
-    { "type": "calls", "from": "short-name-call-psb34.ps1", "target": "r", "comment": "CONTROL 2 — the same for `-replace` in lowercase." },
-    { "type": "calls", "from": "short-name-call-psb34.ps1", "target": "replace", "comment": "CONTROL 2b — `replace` is ALSO in FLOW_KEYWORDS as the operator alias, and it must stay refused in operator position. This row proves the fix removed exactly two entries and not the neighbours." },
-    { "type": "calls", "from": "short-name-call-psb34.ps1", "target": "formatted", "comment": "A variable is never a callee." }
+    { "type": "calls", "from": "short-name-call-psb35.ps1", "target": "f", "comment": "CONTROL 1 — `-f` used as the FORMAT OPERATOR (`\"{0}\" -f 1`). An operator is not a callee. A fix that emptied the keyword list would publish this." },
+    { "type": "calls", "from": "short-name-call-psb35.ps1", "target": "r", "comment": "CONTROL 2 — the same for `-replace` in lowercase." },
+    { "type": "calls", "from": "short-name-call-psb35.ps1", "target": "replace", "comment": "CONTROL 2b — `replace` is ALSO in FLOW_KEYWORDS as the operator alias, and it must stay refused in operator position. This row proves the fix removed exactly two entries and not the neighbours." },
+    { "type": "calls", "from": "short-name-call-psb35.ps1", "target": "formatted", "comment": "A variable is never a callee." }
   ],
   "expectRelationshipCount": [
     { "type": "calls", "equals": 3, "comment": "THREE calls: F (line 28, THE DEFECT), R (line 30), Get-Thing (line 38). DERIVED FROM THE ANALYZER'S OUTPUT. The pre-fix state reads 2 — F and R both vanished, which is why removing the whole keyword list is not a safe shortcut around this count when paired with the forbid rows." }
