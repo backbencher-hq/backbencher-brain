@@ -412,6 +412,43 @@ function readHeadText(absPath: string, bytes: number): string | null {
   }
 }
 
+/** Was this `git rev-parse --git-dir` failure a CLEAN ANSWER ("this is not a repository") or a
+ *  FAILED READ of a directory whose state is unknown?
+ *
+ *  The distinction is the whole point. "Not a repo" is a fact about the directory and skipping it
+ *  is correct. A transient failure under host load — and this call has been observed to fail on a
+ *  VALID checkout — is a fact about the instrument, and skipping it silently deletes a repository
+ *  from the population. The 2026-11-29 fsharp arm is the proof of the cost: one repo double-counted,
+ *  another dropped, and the eleven-term partition CLOSED EXACTLY on the wrong population.
+ *
+ *  Only a recognised not-a-repo answer may skip. Everything else is reported.
+ *
+ *  Exported so the classifier can be driven by a control with synthetic failures — a branch that
+ *  cannot be shown to fire is not evidence, and this one is reached only when git itself misbehaves. */
+export function isCleanlyNotARepo(e: unknown): boolean {
+  const err = e as { status?: number; code?: string; stderr?: unknown; message?: unknown; killed?: boolean }
+  // A killed or signalled child never produced an answer at all.
+  if (err?.killed) return false
+  if (err?.code === "ENOMEM" || err?.code === "EAGAIN" || err?.code === "ENOENT") return false
+  const stderr = String(err?.stderr ?? "")
+  const message = String(err?.message ?? "")
+  const text = `${stderr}\n${message}`
+  // git's own words for "I looked and there is no repository here".
+  if (/not a git repository/i.test(text)) return true
+  // A non-zero exit we cannot attribute is NOT a clean answer, even at git's usual 128.
+  return false
+}
+
+/** A short, quotable reason for a git failure, so the run's warning names WHICH fault it was. */
+function describeGitFailure(e: unknown): string {
+  const err = e as { status?: number; code?: string; stderr?: unknown; message?: unknown; killed?: boolean }
+  if (err?.killed) return "git process was killed (no answer produced)"
+  if (err?.code) return `${err.code}: ${String(err.message ?? "").slice(0, 160)}`
+  const stderr = String(err?.stderr ?? "").trim()
+  if (stderr) return `exit ${err?.status ?? "?"}: ${stderr.slice(0, 160)}`
+  return `exit ${err?.status ?? "?"}: ${String(err?.message ?? "unknown").slice(0, 160)}`
+}
+
 function discoverFiles(lang: string, ext: string, exts: string[], maxFiles: number, onlyRepos?: Set<string>, offset = 0, hasOffset = false): {
   files: string[]; total: number; repos: number
   /** THE CHUNK'S OWN BOUNDS in the admitted list — [sliceStart, sliceEnd). ZERO means the whole
@@ -426,15 +463,22 @@ function discoverFiles(lang: string, ext: string, exts: string[], maxFiles: numb
   /** tracked paths of this lane over SIZE_CAP — never parsed, so never measured */
   overCap: number
   overCapLargest: number
+  /** Directories whose `git rev-parse` FAILED (not "not a repo" — "could not be asked").
+   *  Non-empty means the corpus may be smaller than disk, and the run says so rather than
+   *  reporting a confident total over directories it could not read. */
+  unreadableRepos: Array<{ repo: string; reason: string }>
 } {
   const found: string[] = []
   const repos = new Set<string>()
   const excluded = { absent: 0, overCap: 0, overCapLargest: 0 }
+  // Directories whose git query FAILED — not "not a repo", but "could not be asked". Reported on
+  // the run so a corpus silently missing a project cannot be quoted as complete.
+  const unreadableRepos: Array<{ repo: string; reason: string }> = []
   let entries: string[]
   try {
     entries = readdirSync(CR)
   } catch {
-    return { files: [], admitted: [], total: 0, repos: 0, absent: 0, overCap: 0, overCapLargest: 0, sliceStart: 0, sliceEnd: 0 }
+    return { files: [], admitted: [], total: 0, repos: 0, absent: 0, overCap: 0, overCapLargest: 0, sliceStart: 0, sliceEnd: 0, unreadableRepos: [] }
   }
   for (const name of entries.sort()) {
     // A REPO FILTER is a SUBSET of the corpus, and the header says so. It exists because a
@@ -451,9 +495,23 @@ function discoverFiles(lang: string, ext: string, exts: string[], maxFiles: numb
       continue
     }
     // Only real git checkouts are corpus. A stray directory is not evidence.
+    //
+    // BUT "NOT A GIT CHECKOUT" AND "THE GIT CALL FAILED" ARE DIFFERENT FACTS, and conflating
+    // them silently deletes a repository from the population. On 2026-11-29 an fsharp arm
+    // double-counted one repo and dropped another this way, and the eleven-term partition
+    // CLOSED EXACTLY on the wrong population — the most convincing kind of wrong, because a
+    // total that balances never gets checked. A transient failure under host load (this call
+    // has been observed to fail on a valid checkout) must be REPORTED, not absorbed.
     try {
       execFileSync("git", ["-C", dir, "rev-parse", "--git-dir"], { stdio: "ignore" })
-    } catch {
+    } catch (e) {
+      // `git rev-parse --git-dir` exits 128 for "not a git repository" and says so on stderr.
+      // Anything else — ENOMEM, EAGAIN, a killed subprocess, a timeout — is a FAILED READ of a
+      // directory whose state is UNKNOWN, and dropping it would report a smaller corpus than
+      // exists. Only a clean "not a repo" answer may skip.
+      if (!isCleanlyNotARepo(e)) {
+        unreadableRepos.push({ repo: name, reason: describeGitFailure(e) })
+      }
       continue
     }
     let tracked: string[]
@@ -517,7 +575,7 @@ function discoverFiles(lang: string, ext: string, exts: string[], maxFiles: numb
     files = picked
   }
   void lang
-  return { files, admitted: found, total, repos: repos.size, sliceStart, sliceEnd, ...excluded }
+  return { files, admitted: found, total, repos: repos.size, sliceStart, sliceEnd, unreadableRepos, ...excluded }
 }
 
 /**
@@ -1173,7 +1231,15 @@ async function measure(lang: string, ext: string, maxFiles: number, useIndex: bo
   // `yaml,yml` → ["yaml","yml"]; a bare `yaml` keeps its exact old meaning, so no existing
   // invocation changes population. The admitted set travels into the report and is printed.
   const exts = ext.split(",").map((e) => e.trim().toLowerCase().replace(/^\./, "")).filter(Boolean)
-  const { files, admitted, total, repos, absent, overCap, overCapLargest, sliceStart, sliceEnd } = discoverFiles(lang, ext, exts, maxFiles, onlyRepos, OFFSET, HAS_OFFSET)
+  const { files, admitted, total, repos, absent, overCap, overCapLargest, sliceStart, sliceEnd, unreadableRepos } = discoverFiles(lang, ext, exts, maxFiles, onlyRepos, OFFSET, HAS_OFFSET)
+  // A DIRECTORY THE GATE COULD NOT ASK IS NOT A DIRECTORY THAT IS NOT THERE. Printing this on the
+  // run is the whole point: a corpus smaller than disk must never be quoted as complete, and the
+  // eleven-term partition will close exactly either way.
+  if (unreadableRepos.length > 0) {
+    console.error(`[WARN] ${unreadableRepos.length} corpus director${unreadableRepos.length === 1 ? "y" : "ies"} could not be queried (NOT "not a repo" — the git call failed). The population below may be SMALLER THAN DISK:`)
+    for (const u of unreadableRepos.slice(0, 10)) console.error(`  ${u.repo}: ${u.reason}`)
+    if (unreadableRepos.length > 10) console.error(`  ... and ${unreadableRepos.length - 10} more`)
+  }
   // OPT-IN DISCOVERY DISCLOSURE (task-86). Form chosen deliberately: AN ENV VAR, printing to STDERR and exiting
   // BEFORE any parsing — so it cannot alter any existing consumer's stdout, table, numbers or exit code, and it is
   // fast because it stops at discovery. It closes the tooling gap that kept CAUSE 2 open: the runner's own file set
@@ -4551,6 +4617,26 @@ const control = selfTest()
       const got = clause3Check(a.causes, fp, a.rulings, "control").ok
       const ok = got === a.want
       console.log(`  ${ok ? "PASS" : "FAIL"} ${a.name} -> ${got ? "accepted" : "REFUSED"}`)
+    }
+
+    // ── THE CORPUS-SKIP CLASSIFIER (2026-11-29) ──────────────────────────────────────────────
+    // `discoverFiles` used to `continue` on ANY `git rev-parse --git-dir` failure, so a directory
+    // it could not ASK about became a directory that IS NOT THERE. The branch is reachable only
+    // when git itself misbehaves, which is why it needs to be shown to fire HERE rather than
+    // waited for in a corpus run.
+    const skip: Array<[string, unknown, boolean]> = [
+      ["clean not-a-repo answer is SKIPPED", { status: 128, stderr: "fatal: not a git repository (or any of the parent directories): .git" }, true],
+      ["a MESSAGE-only not-a-repo is SKIPPED", { message: "fatal: not a git repository" }, true],
+      ["ENOMEM under load is REPORTED", { code: "ENOMEM", message: "spawn ENOMEM" }, false],
+      ["EAGAIN is REPORTED", { code: "EAGAIN", message: "spawn EAGAIN" }, false],
+      ["a KILLED child is REPORTED", { killed: true, status: null }, false],
+      ["exit 128 with an UNATTRIBUTED error is REPORTED", { status: 128, stderr: "fatal: unable to read config file" }, false],
+      ["git absent from PATH is REPORTED", { code: "ENOENT", message: "spawn git ENOENT" }, false],
+    ]
+    console.log(`corpus-skip self-test — ${skip.filter(([, e, w]) => isCleanlyNotARepo(e) === w).length}/${skip.length} arms (only a CLEAN answer may skip a repository)`)
+    for (const [name, err, want] of skip) {
+      const got = isCleanlyNotARepo(err)
+      console.log(`  ${got === want ? "PASS" : "FAIL"} ${name} -> ${got ? "SKIPPED" : "REPORTED"}`)
     }
   }
 }
