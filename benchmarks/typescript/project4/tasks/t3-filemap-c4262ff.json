@@ -1,0 +1,42 @@
+{
+  "schemaVersion": 1,
+  "id": "t3-filemap-c4262ff",
+  "track": "T3-filemap",
+  "project": "ts-project4",
+  "prompt": "prompts/t3-filemap-c4262ff.md",
+  "prompt_chars": 855,
+  "origin": {
+    "base_revision": "63ddae6aeb6934da06fdb3754647791e58cd87c3",
+    "fix_revision": "c4262ff723835a12a5155db9000d1e05cb00b740",
+    "fix_date": "2026-10-09",
+    "subject": "Fix errors, early errors and `result.all` edge cases",
+    "post_cutoff": true,
+    "model_cutoff": "2025-06-01"
+  },
+  "expected_files": [
+    "lib/methods/main-sync.js",
+    "lib/resolve/all-sync.js",
+    "lib/return/early-error.js",
+    "lib/return/final-error.js",
+    "lib/return/message.js",
+    "lib/return/result.js"
+  ],
+  "excluded_test_files": [
+    "test/resolve/all.js",
+    "test/return/early-error.js",
+    "test/return/final-error.js",
+    "test/return/message.js",
+    "test/return/output.js",
+    "test/stdio/lines-main.js",
+    "test/terminate/kill-error.js",
+    "test/verbose/custom-result.js"
+  ],
+  "_extraPaths": [],
+  "probe_symbol": "execa",
+  "test": null,
+  "budget": {
+    "max_steps": 160,
+    "max_tokens": 800000,
+    "max_wall_s": 4500
+  }
+}

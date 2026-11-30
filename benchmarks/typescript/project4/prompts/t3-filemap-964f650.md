@@ -1,6 +1,6 @@
 The following change is requested in this repository.
 
-  Ensure all `d.ts` files are considered as ESM (#1216)
+  Ensure all `d.ts` files are considered as ESM
 
 Before implementing anything, identify every SOURCE file (not tests, not docs) that this
 change requires. Answer with a list of repository-relative file paths and nothing else.
