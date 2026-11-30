@@ -2076,3 +2076,87 @@ than the analyzer level:
 **Caught by the cheapest possible check**: sum the per-repo file counts and compare against the row count,
 because "26 rows" and "26 repos" are not the same fact. The lane has been sent back to re-run with the row
 count as a required precondition, and to record the instrument fault in the arm script's header.
+
+# FOUR LANES AT BOOM — final round closed
+
+| lane | tip | commits | fixtures | mutants | defects |
+| --- | --- | ---: | --- | --- | ---: |
+| **bash** | `3e595a2af` | 29 | 40/40 | 26/26 | 4 |
+| **erlang** | `f2d4c497f` | 29 | 33/33 | 54/54 | 5 |
+| **fsharp** | `2fe905cd9` | 19 | 21/21 | 41/41 | 3 |
+| **powershell** | `71fc3194d` | 19 | 35/35 | 97/97 | 3 |
+
+**96 commits. `refs/boom/{bash,powershell,fsharp,erlang}` all pinned to the four tips. Zero uncommitted
+files in any worktree.** Every lane's numbers below were re-run by the lead against its own HEAD.
+
+## fsharp's corrected arm — the one number this round nearly published wrong
+
+The corrupted ledger (R52) was found by summing per-repo file counts. Corrected, the arm is coherent:
+
+```
+                   OLD        HEAD      delta
+edges          1304269     1306882      +2613
+resolved        580629      583226      +2597   (99.4% of the new edges)
+extOK            10027       10027         +0
+extFAIL              0           0         +0
+resolved share     44.5%       44.6%
+```
+
+**+2,597 of +2,613 new edges arrive resolved**, and `extOK` does not move — exactly the shape of fixes that
+restore *suppressed internal* edges. 26 rows, 26 distinct repos, 11,807 files, `Grace` present.
+
+**And one repository LOST edges** — `FsToolkit.ErrorHandling`, 14 of them (0.05%). Named rather than smoothed,
+on the lane's own reasoning: *"a diff with only positive numbers is a diff nobody checked."*
+
+## The seven defect shapes — what this round actually established
+
+| # | shape | instance | what catches it |
+| ---: | --- | --- | --- |
+| 1 | a name deciding what a declaration should | BD19/20/21/22 · FS-P22/23/24 · PS-B33/34 · D-4 | probe by execution |
+| 2 | a population that moved | bash's `3,479` · erlang's `34,810` | re-run the instrument |
+| 3 | history reading as current | fsharp's `1,068 REFUTED` | name the retirement beside it |
+| 4 | an id cited but never written | erlang's ER-D42..D45 | list the ids and diff |
+| 5 | a claim of absence, asserted not measured | fsharp's `base.X` "0 occurrences" | run the census |
+| 6 | a duplicated population key, silently accepted | fsharp's `1,620,726` arm | sum the rows, not the total |
+| 7 | a rule written twice, half of it fixed | bash's BD22 trap guard | ask where else the rule lives |
+
+**Fifteen defects, all gate-invisible**, across four analyzers that were green on every gate before this round
+started. None was found by a gate. Every one was found by a person asking a question the gates do not ask.
+
+## What the gates could not see, stated once
+
+> **Every gate asks whether the edges that EXIST are accounted for. None asks whether a legitimate edge is
+> MISSING, whether a fabricated one was INVENTED, or whether the population is the one that was promised.**
+
+That is why fifteen defects survived. The partition identity closed exactly on every one of them — including
+on fsharp's doubled population, which is the proof: **a wrong number that does not add up gets caught; a wrong
+number that balances perfectly gets shipped.**
+
+## The discipline that produced them
+
+- **A check that cannot fail is not evidence.** erlang found two of its own mutants printing CAUGHT while
+  testing a spelling that no longer existed. bash's "0 refuted" over 27,254 edges looked clean until a control
+  showed a false external claim can never be refuted at all.
+- **An instrument that has not been shown to fail is a hypothesis.** Four citation audits lied before they
+  worked: fsharp's 14 false, bash's 5 false, the lead's 3 false (1 wrong), and the lead's CHECK 1b accusing
+  five lanes — **reverted rather than shipped.**
+- **An estimate is not a measurement.** erlang's "37 sites" was wrong by 4×; the analyzer said 8.
+- **A lane that reports what it cannot fix is doing its job.** erlang refused to invent
+  `m60-grammar-pins.md`; the lead fixed it on main for four docs.
+
+## Open, priced, and NOT claimed
+
+- **bash C4** — a row-by-row pass over 38 expectation files. No known defect behind it; thirteen defects
+  across four lanes, none from that direction. What *is* established: every mutant names its fixture, so every
+  fixture a mutant reaches is load-bearing. **The gap is the fixtures no mutant reaches.**
+- **Shared machinery (lead's, out of scope for the four lanes):** `rel-type-coverage-gate` CHECK 1's
+  hand-maintained allowlist (the `renders` phantom — verified real; powershell's filing of 11-vs-12 was
+  exactly right, and the lead's attempted fix was reverted for accusing five lanes falsely);
+  `incoming-gate.ts discoverFiles` silently `continue`ing when `git rev-parse --git-dir` fails, then reporting
+  *"0 files across 0 repos"* — false about disk; `--check`/`--out` for `completeness-inventory.ts`;
+  `headCommentOf()` path resolution.
+
+## BOOM
+
+**bash. powershell. fsharp. erlang.** Four analyzers, four docs, four lanes closed. They will not be revisited
+unless someone reports an issue — which is the whole meaning of the word.
