@@ -1,0 +1,27 @@
+{
+ "language": "erlang",
+ "source": "spawn-shadow-d4.erl",
+ "expectRelationships": [
+  {
+   "type": "calls",
+   "target": "spawn",
+   "meta.callArity": 1,
+   "note": "D-4: this file DECLARES spawn/1, so the call is to the local function; the spelling test used to suppress it entirely",
+   "line_number": 26
+  },
+  {
+   "type": "contains",
+   "from": "spawn_shadow_d4",
+   "target": "spawn",
+   "note": "CONTROL: the declaration is published, which is what made the missing call edge a self-contradiction rather than a gap"
+  }
+ ],
+ "forbidRelationships": [
+  {
+   "type": "calls",
+   "from": "bif",
+   "target": "spawn",
+   "note": "CONTROL: spawn/3 is UNDECLARED here, so it is the runtime BIF and names no local symbol. The fix must not invent an edge for it."
+  }
+ ]
+}
