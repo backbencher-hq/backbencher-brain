@@ -3432,17 +3432,18 @@ export class RealCleanAnalyzer implements ASTEngine.LanguageAnalyzer {
     const owner = this.enclosingDeclarationName(node) ?? this.relationshipSource(ctx)
     if (!owner) return
     ctx.patterns["Specialised Members"] = true
-    for (let i = 0; i < node.namedChildCount; i++) {
-      const m = node.namedChild(i)
-      if (!m || m.type !== "special_member") continue
-      const t = m.childForFieldName("type")
-      if (!t) continue
-      for (const ref of this.typeRefsIn(t, ctx)) {
-        this.pushRel(ctx, owner, ref.name, ASTEngine.RelationshipType.References, 0.95, {
-          cleanSpecific: true,
-          relationshipType: "special_type",
-        }, this.lineOf(ref.node))
-      }
+    // THE BLOCK IS A FLAT STREAM OF `param=Type` TRIPLES. A member can bind SEVERAL parameters at once
+    // (`l=[],e=Int;`), and the grammar then lists the type_variables, the `=`s and the TYPES as plain
+    // children of the block — the `special_member` wrapper holds no `type` field at all, so the field
+    // read (and, after it, a read of the member's children) published NOTHING for the 66 `special_type`
+    // references on clean-stdlib/StdOverloadedList.dcl (`Avg :: … special l=[],e=Int; …`). Walking the
+    // block as one type expression is the shape the grammar actually has; `collectTypeRefs` already
+    // declines every `type_variable`, which is the only node here that names no type.
+    for (const ref of this.typeRefsIn(node, ctx)) {
+      this.pushRel(ctx, owner, ref.name, ASTEngine.RelationshipType.References, 0.95, {
+        cleanSpecific: true,
+        relationshipType: "special_type",
+      }, this.lineOf(ref.node))
     }
   }
 
