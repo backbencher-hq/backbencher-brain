@@ -14886,6 +14886,20 @@ export const MUTANTS: Mutant[] = [
     }),
   },
   {
+    id: "elixir/local-call-arity-ignored",
+    language: "elixir",
+    defectClass: "identity-corruption",
+    description: "E15: a local call is qualified by NAME alone, ignoring the arity the scope declares — `list/1` becomes `Owner.list/1` in a module that only defines list/2. Pinned by local-arity-decoy.",
+    transform: r => ({
+      ...r,
+      relationships: (r.relationships ?? []).map((x: any) =>
+        x.type === "calls" && x.metadata?.ownerEvidence === "lexical-self" && typeof x.target === "string" && /\/2$/.test(x.target)
+          ? { ...x, target: String(x.target).replace(/\/2$/, "/1") }
+          : x,
+      ),
+    }),
+  },
+  {
     id: "elixir/local-call-owner-unqualified",
     language: "elixir",
     defectClass: "identity-corruption",

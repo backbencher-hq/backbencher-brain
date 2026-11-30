@@ -82,6 +82,15 @@ const CLJS_CORE_PROTOCOLS = new Set(`
   IDrop ISequential ISorted IReversible INext ICloneable IRecord
 `.trim().split(/\s+/))
 
+/**
+ * A check whose name ends in one of these is REPORTED and never CHARGED: the row is a statement the
+ * auditor cannot decide per file (`-candidate`: another file of the same namespace may declare it),
+ * or one the language makes legitimately (`-foreign`: a class from outside the project; `-nil-type`:
+ * `nil` as a type in `extend-protocol`). Keeping them in the output is the point — a class that is
+ * not charged is still a class someone may want to read.
+ */
+const INFO_SUFFIXES = ["-candidate", "-foreign", "-nil-type"]
+
 const classShape = (t: string): boolean => {
   const last = t.slice(t.lastIndexOf(".") + 1)
   const c = last.charCodeAt(0)
@@ -153,6 +162,14 @@ for (const f of files.sort()) {
     membersOf.set(o, set)
     membersOf.set(o.replace(/\./g, "/"), set)
   }
+  /** the names this file's libspecs bring into scope (`:refer`/`:only`/`:rename`, prefix lists too) */
+  const referredNames = new Set<string>()
+  for (const im of res.imports ?? []) {
+    for (const it of im?.items ?? []) {
+      const n = String(it)
+      if (n && n !== "*") referredNames.add(n)
+    }
+  }
   const importedClasses = new Set<string>()
   for (const s of symbols) void s
   // classes the file imported: read from the `imports` items plus the class-shaped symbols
@@ -178,11 +195,14 @@ for (const f of files.sort()) {
 
     if (type === "exports") {
       if (namespaces.size === 0) { add("exports.no-namespace"); continue }
-      const ownerNs = tgt.slice(0, tgt.lastIndexOf("/"))
+      // `clojure.core//` is the DIVISION var: its owner is everything before the FIRST slash, and
+      // `lastIndexOf` would hand back `clojure.core/`.
+      const ownerNs = tgt.endsWith("//") ? tgt.slice(0, tgt.indexOf("/")) : tgt.slice(0, tgt.lastIndexOf("/"))
       if (!namespaces.has(ownerNs)) {
         add("exports.foreign-namespace"); fails.push({ check: "exports.foreign-namespace", type, file: rel, line, source: src, target: tgt, detail: `file declares ${[...namespaces].join(",")}` })
       } else {
-        const leaf = tgt.slice(tgt.lastIndexOf("/") + 1)
+        // `ns//` is the division var: `lastIndexOf` hands back an empty leaf
+        const leaf = tgt.endsWith("//") ? "/" : tgt.slice(tgt.lastIndexOf("/") + 1)
         if (!declares(leaf)) {
           add("exports.undeclared-name"); fails.push({ check: "exports.undeclared-name", type, file: rel, line, source: src, target: tgt, detail: "" })
         }
@@ -214,6 +234,10 @@ for (const f of files.sort()) {
         }
         continue
       }
+      // CLJ-D93: `nil` IS a type in `extend-protocol`, and it supplies the protocol's method
+      // genuinely — the row is truthful and the source names no SYMBOL, which is a separate,
+      // already-decided class. It is reported here and never charged.
+      if (src.startsWith("nil/")) { add("overrides.source-owner-nil-type"); continue }
       if (!src.includes("/") || !tgt.includes("/")) {
         add("overrides.not-member-identity"); fails.push({ check: "overrides.not-member-identity", type, file: rel, line, source: src, target: tgt, detail: "" })
       } else {
@@ -227,8 +251,17 @@ for (const f of files.sort()) {
         if (!declared) { add("overrides.target-owner-not-in-file"); fails.push({ check: "overrides.target-owner-not-in-file", type, file: rel, line, source: src, target: tgt, detail: "" }) }
         else if (!declared.has(tMethod)) { add("overrides.target-does-not-declare-method"); fails.push({ check: "overrides.target-does-not-declare-method", type, file: rel, line, source: src, target: tgt, detail: "" }) }
         const sOwner = src.slice(0, src.lastIndexOf("/"))
-        if (!typeOwners.has(sOwner) && !typeOwners.has(sOwner.replace(/\//g, ".")) && !declares(sOwner.slice(sOwner.lastIndexOf(".") + 1))) {
-          add("overrides.source-owner-not-in-file"); fails.push({ check: "overrides.source-owner-not-in-file", type, file: rel, line, source: src, target: tgt, detail: "" })
+        const sLeaf = sOwner.slice(sOwner.lastIndexOf(".") + 1)
+        const sOwnerKnown = typeOwners.has(sOwner) || typeOwners.has(sOwner.replace(/\//g, ".")) || declares(sLeaf)
+        // CLJ-D62/D95: a FOREIGN type is a legitimate override source (`java.lang.String/close`,
+        // `clojure.lang.Symbol/close`), and a class-shaped owner is that. The check charges only an
+        // owner that is neither declared here NOR class-shaped — a name that can be nothing.
+        if (!sOwnerKnown) {
+          if (classShape(sOwner) || sOwner.startsWith("java.") || sOwner.startsWith("clojure.") || sOwner.startsWith("cljs.") || sOwner.startsWith("js.")) {
+            add("overrides.source-owner-foreign")
+          } else {
+            add("overrides.source-owner-not-in-file"); fails.push({ check: "overrides.source-owner-not-in-file", type, file: rel, line, source: src, target: tgt, detail: "" })
+          }
         }
       }
     }
@@ -237,19 +270,32 @@ for (const f of files.sort()) {
       // `extend-protocol P nil …` makes `nil` a TYPE (CLJ-D59) — a legal source/target, not a class.
       if (tgt === "nil") { add(`${type}.nil-target`); fails.push({ check: `${type}.nil-target`, type, file: rel, line, source: src, target: tgt, detail: "" }) }
       else if (!tgt.includes(".") && !tgt.includes("/")) {
+        // ── A BARE PROTOCOL NAME IN A FILE THAT HAS A NAMESPACE IS THE NAMESPACE'S OWN. ─────────
+        // `(extend-protocol TypeReference …)` in `clojure/reflect/java.clj`, whose ns is
+        // `clojure.reflect`, means `clojure.reflect/TypeReference` — declared in `reflect.clj`, the
+        // same namespace's other file. Production's qualified join (`<fileNs>/<target>`, measured at
+        // 703 rows) resolves exactly that, so it is NOT a defect; this audit cannot see another
+        // file, so it reports the class separately and does not charge it. What it DOES charge is a
+        // bare target in a file with no namespace at all, and a bare target that is a project var
+        // where a type is required — neither of which the join can rescue.
+        if (namespaces.size > 0 && classShape(tgt)) { add(`${type}.heritage-same-namespace-candidate`); continue }
         // A bare class target is legal in exactly three ways, and the check must know all three or it
         // reports the language's own conventions as defects:
         //   · the file imports it (`(:import (java.io File))` -> the class table, CLJ-D70);
         //   · it is a `java.lang` class (the closed list the analyzer applies);
         //   · it is a cljs.protocols name the cljs core refers implicitly (`IPending`,
         //     `IPrintWithWriter`) — a language namespace, not a project one.
-        if (!importedClasses.has(tgt) && !declares(tgt) && !typeOwners.has(tgt) && !JAVA_LANG.has(tgt) && !CLJS_CORE_PROTOCOLS.has(tgt)) {
+        // a REFERRED name is in scope by construction (`:refer [Proto]`, prefix lists included);
+        // `imports[].items` is the analyzer's own record of what the file's libspecs brought in.
+        if (!importedClasses.has(tgt) && !declares(tgt) && !typeOwners.has(tgt) && !JAVA_LANG.has(tgt) && !CLJS_CORE_PROTOCOLS.has(tgt) && !referredNames.has(tgt)) {
           add(`${type}.bare-class-not-imported`); fails.push({ check: `${type}.bare-class-not-imported`, type, file: rel, line, source: src, target: tgt, detail: "" })
         }
       } else if (tgt.includes("/") && !tgt.includes(".")) {
         // `ns/Name`: the cluster's own identity — the name must be declared here
         const leaf = tgt.slice(tgt.lastIndexOf("/") + 1)
-        if (!declares(leaf) && !typeOwners.has(tgt)) { add(`${type}.qualified-name-undeclared`); fails.push({ check: `${type}.qualified-name-undeclared`, type, file: rel, line, source: src, target: tgt, detail: "" }) }
+        const root = tgt.slice(0, tgt.indexOf("/"))
+        const languageRoot = ["js", "cljs", "goog", "java", "javax", "clojure"].some((r) => root === r || root.startsWith(r + "."))
+        if (!languageRoot && !declares(leaf) && !typeOwners.has(tgt)) { add(`${type}.qualified-name-undeclared`); fails.push({ check: `${type}.qualified-name-undeclared`, type, file: rel, line, source: src, target: tgt, detail: "" }) }
       }
     }
 
@@ -269,7 +315,10 @@ const out = {
   population: { files: analysed },
   rowsByType,
   violations: Object.fromEntries(byCheck),
-  totalViolations: byCheck.reduce((a, [, n]) => a + n, 0),
+  // a `-candidate` class is a row the audit CANNOT decide per file (another file may declare it);
+  // it is reported beside the violations and never added to them.
+  totalViolations: byCheck.filter(([k]) => !INFO_SUFFIXES.some((sfx) => k.endsWith(sfx))).reduce((a, [, n]) => a + n, 0),
+  notViolations: byCheck.filter(([k]) => INFO_SUFFIXES.some((sfx) => k.endsWith(sfx))).reduce((a, [, n]) => a + n, 0),
   samples: fails.slice(0, 200).map((f) => `${f.file}:${f.line} ${f.type} ${f.source} -> ${f.target} [${f.check}]${f.detail ? " " + f.detail : ""}`),
 }
 const outPath = join(ROOT, "validation/m14/measurements/clojure-edge-truth-audit.json")
@@ -279,5 +328,5 @@ console.log(`edge truth audit · ${analysed} files · analyzer ${digest.slice(0,
 console.log("rows:", JSON.stringify(rowsByType))
 console.log("")
 for (const [k, n] of byCheck) console.log(`  ${String(n).padStart(6)}  ${k}`)
-console.log(`\nTOTAL VIOLATIONS: ${out.totalViolations}`)
+console.log(`\nTOTAL VIOLATIONS: ${out.totalViolations}${out.notViolations > 0 ? `  (+${out.notViolations} undecidable per file, reported as -candidate)` : ""}`)
 console.log(`JSON: ${relative(ROOT, outPath)}`)

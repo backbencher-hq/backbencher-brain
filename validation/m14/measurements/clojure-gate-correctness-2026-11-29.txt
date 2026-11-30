@@ -1,0 +1,224 @@
+  owner channel (production rule, modelled): 2574 row(s) carried metadata.owner · resolved 0 · declined 2574 (ownerAbsent 2574)
+  owner channel vs name model: 0 row(s) the name count called ambiguous/unresolved and the channel resolves; 336 row(s) the channel DECLINED whose name would have resolved — production holds those NULL (withdrawn binding)
+  qualified-name join: 685 row(s) resolved by the qualified-name join (the name model alone would not have resolved them) — slash branch: 0 of 17028 row(s) asked · namespace branch: 685 of 26561 row(s) asked
+  case fold (project key space): 0 row(s) moved from unresolved to a declaration whose spelling differs only in case (this language is not opt-in: the fold is inert)
+  module-qualified resolution: 0 row(s) retargeted from '<Module>.<name>' to the leaf, because the claimed module's file is the ONE file in the repo declaring that name
+  module channel: 0 row(s) resolved through it — the claimed module's file declares the name once, so the qualified spelling names that declaration even where the bare name is NOT unique project-wide
+  module channel refusals: 0 row(s) where the module's file declares the name NOWHERE (a re-export, an unpublished record selector, or a class-instance name) and 0 where it declares it more than once
+  implements class-like resolution: 0 row(s) resolved by the class-like rule (the key's CLASS declarations under the bare, then the parenthesised, spelling; a member of the same name is not a rival for an `implements` row)
+incoming gate — clojure
+corpus root: /home/ishaq2321/bb_tests/repositories (OVERRIDDEN by BB_CORPUS_ROOT — a DIFFERENT population from the default <corpus-root>/bb_tests/repositories; a rate measured here is not comparable with a rate measured there)
+population: 646 parsed of 646 sampled (corpus has 646 .clj,cljs,cljc,edn files across 3 repos; stride sample)
+population: admitted extensions = .clj, .cljs, .cljc, .edn (SOURCE: the CALLER'S ARGUMENT (an explicit set — deliberate, and the table's set is printed beside it)) (the ROUTER'S ONE TABLE says: .clj, .cljs, .cljc, .edn — SAME as this run) (4 spellings) — PLUS a bare BASENAME equal to any of them WHEN THE ROUTER'S OWN DETECTION GIVES IT TO THIS LANE (`Makefile` has no extension to match, and an extension-only rule measured 129 files where the production router admits 646 for THIS lane in THIS run — but the router's verdict is a LANGUAGE, not a spelling: `dart-sdk/sdk/bin/dart` is a bash script and is NOT this lane's file).
+project index: NOT USED — this is the per-file population, which is NOT the one production parses (re-run with --index to measure that one)
+excluded from that population: 0 tracked-but-absent/unreadable + 0 over the 1 MB cap  — above the cap the engine extracts structurally, not as an analyzer
+parse failures: 0   degraded (regex fallback): 0
+endpoint keys indexed: name + 9176 qualifiedName alias(es). A lane that publishes a file-scoped qualified name and targets that path is measured, not missed.
+empty results: 59 file(s) hold CONTENT AND RETURNED NOTHING. **THIS COUNTER CANNOT TELL WHICH OF THREE THINGS THEY ARE**: content that cannot declare anything (comments, blank bodies — population COMPLETE), a genuine parse failure or timeout (a HOLE in it), or a file the analyzer declined. Do NOT report them as a hole without reading them.
+    ????? /home/ishaq2321/bb_tests/repositories/clj-kondo/.carve/config.edn
+    ????? /home/ishaq2321/bb_tests/repositories/clj-kondo/.clj-kondo/config.edn
+    ????? /home/ishaq2321/bb_tests/repositories/clj-kondo/.clj-kondo/imports/babashka/fs/config.edn
+    ????? /home/ishaq2321/bb_tests/repositories/clj-kondo/.clj-kondo/imports/babashka/sci/config.edn
+    ????? /home/ishaq2321/bb_tests/repositories/clj-kondo/.clj-kondo/imports/borkdude/deflet/config.edn
+ambiguous is counted by DECLARATION here. The kind-count is shown beside it because the fleet's earlier number used it, and the two differ by two orders of magnitude.
+resolution scope: PER PROJECT (the repository a file belongs to) — production's scope. `parallel-indexer.resolveRelationships` fills `target_symbol_id` only from a project-scoped qualified-name exact match, or from a bare name whose count in THAT project is exactly 1 (`_res_name.cnt = 1`, `WHERE s.project_id = ?`). A name that collides with a declaration in ANOTHER project is not ambiguous to production and is not counted as ambiguous here.
+
+TABLE 1 — PER PROJECT, the scope production resolves in (this is the verdict's):
+type          edges    resolved  collRes  amb(decl)  amb(kind)  unresolved  extOK   ext?    extFAIL  bindOK   bind?   bindFAIL  causeOK  causeFAIL
+----------------------------------------------------------------------------------------------------------------------------------------------------
+calls         20476    14196     0         221        29         132         4462    421     0        1044     0       0         0        0
+uses          3767     490       0         0          0          2601        676     0       0        0        0       0         0        0
+contains      6552     6552      2122      0          0          0           0       0       0        0        0       0         0        0
+imports       1451     732       0         58         14         0           550     111     0        0        0       0         0        0
+references    5253     3011      0         89         20         16          1858    279     0        0        0       0         0        0
+exports       4645     4547      0         98         9          0           0       0       0        0        0       0         0        0
+extends       42       1         0         0          0          10          31      0       0        0        0       0         0        0
+implements    288      173       0         0          0          0           115     0       0        0        0       0         0        0
+overrides     149      145       0         4          1          0           0       0       0        0        0       0         0        0
+instantiates  966      236       0         0          0          9           721     0       0        0        0       0         0        0
+decorates     0        0         0         0          0          0           0       0       0        0        0       0         0        0
+renders       0        0         0         0          0          0           0       0       0        0        0       0         0        0
+mixes_in      0        0         0         0          0          0           0       0       0        0        0       0         0        0
+part_of       0        0         0         0          0          0           0       0       0        0        0       0         0        0
+---------------------------------------------------------------------------------------------
+TOTAL         43589    30083     2122      470        73         2768        8413    811     0        1044     0       0         0        0
+collRes = of `resolved`: the target had MORE THAN ONE declaration, so production's tie-break chose the row — the indexer measures 37,318 of 49,729 such picks as WRONG · extOK = external claim the PROJECT CONFIRMS · ext? = claim no check can reach (no identifier owner, and no project fact for it) · extFAIL = claim the project REFUTES, counted against the lane
+bindOK = a target SPELLED as a binding (`<callable>\u0000<binding>`), which no declaration can answer · bind? = a separator with nothing after it · bindFAIL = marked as a binding but spelled so it CAN name a declaration, counted against the lane
+causeOK = bucket 3: the target names nothing here and the edge DECLARED why (a base beyond the run's reach), so it is stated rather than claimed — NEVER folded into resolved · causeFAIL = a declared cause whose own reason does not check out, counted against the lane
+amb(kind) is a SUBSET of amb(decl), printed beside it for comparison: resolved + amb(decl) + unresolved + bindOK + bind? + bindFAIL + extOK + ext? + extFAIL + causeOK + causeFAIL = the edge count, exactly.
+separator tripwire: 0 published key(s) contain `\u0000` of 43589 edges measured (0 required: a declaration name carrying it would make a binding claim unfalsifiable)
+    of those 8413 verified: 8413 by owner lookup in the key space, 0 against the project's own pubspec files + file list
+EDGES A MARKER SET EXPLAINS — NOT-RESOLVED, PLUS BINDINGS (diagnostic, PER PROJECT scope, up to 5 marker sets per type ordered by amb+unresolved, then any binding-bearing set):
+type          metadata KEYS on the edge                           resolved  amb      unres    extClaim  binding  cause
+--------------------------------------------------------------------------------------------------------------------------
+calls         callArity+clojureSpecific+isGeneralCall             6368      188      105      0         0        0
+calls         callArity+clojureSpecific+isGeneralCall+isTopLevel  758       25       17       0         0        0
+calls         callArity+clojureSpecific+isBareStep+isGeneralCall+isThreadedStep  55        3        5        0         0        0
+calls         callArity+clojureSpecific+isAnonShorthand+isGeneralCall  122       1        4        0         0        0
+calls         callArity+clojureSpecific+isGeneralCall+isTopLevel+packageScope  46        4        0        78        0        0
+calls         callArity+clojureSpecific+isGeneralCall+localBinding  0         0        0        0         1006     0
+calls         callArity+clojureSpecific+isAnonShorthand+isGeneralCall+localBinding  0         0        0        0         20       0
+calls         callArity+clojureSpecific+isBareStep+isGeneralCall+isThreadedStep+localBinding  0         0        0        0         17       0
+calls         callArity+clojureSpecific+isGeneralCall+isThreadedStep+localBinding  0         0        0        0         1        0
+  ⋯ OMITTED   1 further marker set(s) NOT printed above           63        0        1        0         0        0
+                ^ add these to the rows above or the type will not
+uses          callArity+clojureSpecific+isFieldAccess+owner+ownerAbsent  0         0        1864     0         0        0
+uses          callArity+clojureSpecific+isDotForm+isFieldAccess+memberClass+owner+ownerAbsent  0         0        640      0         0        0
+uses          callArity+clojureSpecific+isAnonShorthand+isFieldAccess+owner+ownerAbsent  0         0        33       0         0        0
+uses          callArity+clojureSpecific+isFieldAccess+isTopLevel+owner+ownerAbsent  0         0        31       0         0        0
+uses          callArity+clojureSpecific+isFieldAccess+isStaticInterop+memberClass  0         0        13       0         0        0
+  ⋯ OMITTED   7 further marker set(s) NOT printed above           88        0        20       0         0        0
+                ^ add these to the rows above or the type will not
+imports       clojureSpecific+externalReason+externalSpecifier+isExternalTarget+isImport+isLibraryDep+languageNamespace+languageNamespacePolicy+languageNamespaceSlash  189       31       0        505       0        0
+imports       clojureSpecific+isImport+isLibraryDep+packageScope  502       26       0        152       0        0
+imports       clojureSpecific+isImport+isLibraryDep               23        1        0        0         0        0
+references    clojureSpecific+isLibraryDep+packageScope           2112      47       0        569       0        0
+references    clojureSpecific+externalReason+externalSpecifier+isExternalTarget+isLibraryDep+languageNamespace+languageNamespacePolicy+languageNamespaceSlash  767       40       0        1501      0        0
+references    clojureSpecific+isLibraryDep                        109       2        16       0         0        0
+exports       clojureSpecific+externalReason+externalSpecifier+isExternalTarget+isNamespaceExport+languageNamespace+languageNamespacePolicy+languageNamespaceSlash  2370      54       0        0         0        0
+exports       clojureSpecific+isNamespaceExport                   2108      43       0        0         0        0
+exports       clojureSpecific+isNamespaceExport+packageScope      69        1        0        0         0        0
+extends       clojureSpecific+isProxy                             0         0        9        0         0        0
+extends       clojureSpecific+isProxy+isTopLevel                  1         0        1        0         0        0
+overrides     clojureSpecific+definitionCount+overridesLine+redefinition  40        2        0        0         0        0
+overrides     clojureSpecific+externalReason+externalSpecifier+isExternalTarget+isProtocolMethodOverride+isType+languageNamespace+languageNamespacePolicy+languageNamespaceSlash  11        2        0        0         0        0
+instantiates  callArity+clojureSpecific+isJavaInterop             140       0        6        0         0        0
+instantiates  callArity+clojureSpecific+isJavaInterop+isTopLevel  3         0        1        0         0        0
+instantiates  callArity+clojureSpecific+isConstructor             50        0        1        0         0        0
+instantiates  clojureSpecific+isCtorLiteral                       0         0        1        0         0        0
+--------------------------------------------------------------------------------------------------------------------------
+extClaim = a claim on this marker set the project VERIFIED or that no check can reach · binding = edges on this marker set SPELLED as a binding · cause = edges on this marker set whose analyzer DECLARED why it could not reach the base (bucket 3; never a resolution, and its own column so it cannot be mistaken for one). Grouped by KEY only: a value would split one marker into a signature per symbol it names.
+
+TABLE 2 — PER CORPUS (one pooled key space; NOT the verdict's scope, shown because every earlier dart number in this programme was measured this way):
+type          edges    resolved  amb(decl)  unresolved  extFAIL
+-----------------------------------------------------------------
+calls         20476    15783     2351       121         0
+uses          3767     81        409        2601        0
+contains      6552     6552      0          0           0
+imports       1451     1021      77         0           0
+references    5253     3914      163        14          0
+exports       4645     4545      100        0           0
+extends       42       1         0          10          0
+implements    288      146       27         0           0
+overrides     149      105       44         0           0
+instantiates  966      218       19         8           0
+decorates     0        0         0          0           0
+renders       0        0         0          0           0
+mixes_in      0        0         0          0           0
+part_of       0        0         0          0           0
+-----------------------------------------------------------------
+TOTAL         43589    32366     3190       2754        0
+
+BINDING INTENT — the EXACT test beside the count model's upper bound (resolvedAmongCollision):
+  intended = a declaration in the edge's OWN FILE ON the edge's own line answers to the target
+  (exact only where the edge line IS the target symbol's line: contains, exports.)
+  For every other type the edge line is the READ SITE, so a same-file row is sameFileUnproven —
+  not wrong and not right; arbitraryTwin is the file-crossing class in both cases.
+  type          edges    intended  sameFileUnproven arbitraryTwin            nothingAnywhere  noTarget
+  calls         20476    0         6385             11749                    2342             0
+  uses          3767     0         490              667                      2610             0
+  contains      6552     6552      0                0                        0                0
+  imports       1451     0         20               1078                     353              0
+  references    5253     0         30               4047                     1176             0
+  exports       4645     4645      0                0                        0                0
+  extends       42       0         1                0                        41               0
+  implements    288      0         88               85                       115              0
+  overrides     149      0         149              0                        0                0
+  instantiates  966      0         236              1                        729              0
+  TOTAL         43589    11197     7399             17627                    7366             0
+  INTENT CLOSURE: every row closes — intended+sameFileUnproven+arbitraryTwin+nothingAnywhere+noTarget == edges.
+  COLUMN NAMES SPELL THE MEANING, because a previous name cost a lane 45,967 edges of
+  false alarm: sameFileUnproven = the OWN FILE declares it (line inconclusive here);
+  arbitraryTwin = the OWN FILE DECLARES NOTHING and another file does — THIS is the
+  own-file-absent class; nothingAnywhere = NO FILE IN THE RUN declares it, which is NOT
+  the same question and is two orders of magnitude smaller on nim's calls row.
+  validated against the STORE by validation/m14/fixtures/hcl/tools/store-binding-truth.mts — its
+  own-file+own-line column is this class read off brain_relationship.target_symbol_id.
+CLAIM-CARRYING AMBIGUOUS EDGES — the amb(decl) column is NOT claim-aware. Its claim-carrying
+share, BY CLAIM KIND: 205 of this lane's 470 ambiguous edge(s) carry a claim — 127 VERIFIED · 0 NOT verified · 78 REFUTED · 0 CONTRADICTED · 0 OWN-FILE-SILENT · 0 n/a.
+    namespace        VERIFIED 127 · not verified 0 · REFUTED 0 · CONTRADICTED 0 · OWN-FILE-SILENT 0 · n/a 0
+    packageScope     VERIFIED 0 · not verified 0 · REFUTED 78 · CONTRADICTED 0 · OWN-FILE-SILENT 0 · n/a 0
+  A CLAIM IS NOT A RESOLUTION: the outcome is deliberately untouched, because an edge can be BOTH
+  ambiguous and file-shaped, and subtracting the claim would HIDE a real collision rather than
+  resolve it. Size the repairable work from the VERIFIED count, not the raw amb(decl) column.
+
+CLAIM-CARRYING RESOLVED EDGES — the tie-break's DISCARDED claims, recorded because they were
+DROPPED. A claim that arrived on a row the OWN FILE already answered is now RECORDED, and it
+moved no count: 6 of this lane's 30083 resolved edge(s) carry a claim the
+tie-break settled — 0 VERIFIED · 0 NOT verified · 6 REFUTED · 0 CONTRADICTED · 0 OWN-FILE-SILENT · 0 n/a.
+    packageScope     VERIFIED 0 · not verified 0 · REFUTED 6 · CONTRADICTED 0 · OWN-FILE-SILENT 0 · n/a 0
+  A CLAIM IS NOT A RESOLUTION, AND A DISCARDED CLAIM IS NOT A DEFECT: the tie-break IS production's
+  own rule (the own file's declaration is the answer), so the claim is refuted rather than applied.
+  It is counted here so that "how many claim-carrying edges did the name model settle" is READABLE.
+
+AMBIGUOUS / UNRESOLVED TARGETS (worklist; counts sampled per type — don't read a type's absence here as a zero, read TABLE 1):
+  calls
+    amb  corpus.cljc.test-cljc/foo                  2 declarations  [function]
+    amb  -foo                                       2 declarations  [function]
+    amb  foo                                        39 declarations  [function|interface|module|variable]
+    amb  my-print                                   3 declarations  [function|module]
+    unres  seqable?
+    unres  Boolean/valueOf
+    unres  async
+    unres  pr-str*
+    ^ amb: showing 4 of 25 collected + **139 omitted by the 25-name cap and never collected** · unres: showing 4 of 25 collected + **83 omitted by the cap**. THIS LIST IS A SAMPLE — read TABLE 1 for the full counts.
+  uses
+    unres  getLocalPort
+    unres  listFiles
+    unres  getName
+    unres  lastModified
+    ^ amb: showing 0 of 0 collected · unres: showing 4 of 25 collected + **2239 omitted by the cap**. THIS LIST IS A SAMPLE — read TABLE 1 for the full counts.
+  imports
+    amb  corpus.cljc.test-cljc                      2 declarations  [module]
+    amb  foo                                        39 declarations  [function|interface|module|variable]
+    amb  bar                                        13 declarations  [function|module]
+    amb  foo.foo                                    2 declarations  [function|module]
+    ^ amb: showing 4 of 16 collected · unres: showing 0 of 0 collected. THIS LIST IS A SAMPLE — read TABLE 1 for the full counts.
+  references
+    amb  corpus.cljc.test-cljc                      2 declarations  [module]
+    amb  foo                                        39 declarations  [function|interface|module|variable]
+    amb  bar                                        13 declarations  [function|module]
+    amb  foo.foo                                    2 declarations  [function|module]
+    unres  Boolean
+    unres  my.other
+    unres  BigInt
+    unres  Numbers
+    ^ amb: showing 4 of 17 collected · unres: showing 4 of 11 collected. THIS LIST IS A SAMPLE — read TABLE 1 for the full counts.
+  exports
+    amb  user/thread-bean                           3 declarations  [variable]
+    amb  user/bytes-before                          2 declarations  [variable]
+    amb  macroexpand2/$                             2 declarations  [function]
+    amb  macroexpand2/form-env-macro                2 declarations  [function]
+    ^ amb: showing 4 of 25 collected + **54 omitted by the 25-name cap and never collected** · unres: showing 0 of 0 collected. THIS LIST IS A SAMPLE — read TABLE 1 for the full counts.
+  extends
+    unres  org.objectweb.asm.ClassVisitor
+    unres  jsr166y.forkjoin.Ops$Op
+    unres  jsr166y.forkjoin.Ops$BinaryOp
+    unres  jsr166y.forkjoin.Ops$IntAndObjectToObject
+    ^ amb: showing 0 of 0 collected · unres: showing 4 of 10 collected. THIS LIST IS A SAMPLE — read TABLE 1 for the full counts.
+  overrides
+    amb  assert-valid-fdecl                         2 declarations  [function|variable]
+    amb  global-hierarchy                           2 declarations  [variable]
+    amb  clojure.test-clojure.annotations.Foo/foo   2 declarations  [function]
+    ^ amb: showing 3 of 3 collected · unres: showing 0 of 0 collected. THIS LIST IS A SAMPLE — read TABLE 1 for the full counts.
+  instantiates
+    unres  sci.lang.Var
+    unres  constructor-export.ConstructorExport
+    unres  clj-kondo.impl.toolsreader.v1v2v2.clojure.tools.reader.impl.utils.TaggedLiteral
+    unres  clj-kondo.impl.toolsreader.v1v2v2.clojure.tools.reader.impl.utils.ReaderConditional
+    ^ amb: showing 0 of 0 collected · unres: showing 4 of 9 collected. THIS LIST IS A SAMPLE — read TABLE 1 for the full counts.
+
+VERDICT: FAIL — CLAUSE 1 (every edge resolves, or carries a claim the project verifies) FAILS — 3238 ambiguous/unresolved + 0 refuted claim(s) + 811 claim(s) no check can reach (ext? 811, bind? 0)  --  470 ambiguous + 2768 unresolved of 43589 edges, resolved against the file's OWN PROJECT (production's scope); 811 external claim(s) unverifiable (8413 verified + 811 unverifiable external)
+  clause 1 FAIL — every edge resolves, or carries a claim the project verifies
+           3238 ambiguous/unresolved + 0 refuted claim(s) + 811 claim(s) no check can reach (ext? 811, bind? 0)
+  clause 2 ok   — every ambiguous/unresolved edge classified by a NAMED cause, with a measured count
+           no edge carries a declared cause (residual 3238)
+  clause 3 ok   — each cause fixed over the SAME population, or ruled with a RUN FALSIFIER
+           no declared cause carries a count, so there is nothing to rule
+  clause 4 ok   — extFAIL / bindFAIL / causeFAIL = 0
+           extFAIL 0 · bindFAIL 0 · causeFAIL 0
+  (the same edges under the pooled corpus key space: 3190 ambiguous + 2754 unresolved — that number is about the CORPUS's name collisions, not about resolution as production performs it)
+instrument self-test: PASS (control fired)
+
+Scope of a PASS: this population, this analyzer digest, resolution only. It does NOT
+say the edges point at the RIGHT declaration — that is differential.ts's question.

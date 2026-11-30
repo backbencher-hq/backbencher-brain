@@ -259,6 +259,10 @@ const CLOJURE_JAVA_LANG: ReadonlySet<string> = new Set([
   "Object", "String", "CharSequence", "StringBuilder", "StringBuffer", "Number", "Integer", "Long",
   "Double", "Float", "Short", "Byte", "Character", "Boolean", "Void", "Math", "StrictMath",
   "System", "Runtime", "Thread", "ThreadGroup", "ThreadLocal", "Runnable", "Class", "ClassLoader",
+  // CLJ-D96 (2026-11-29): measured missing from the closed list — `(IllegalAccessError. …)` is
+  // constructed bare in `clojure/src/clj/clojure/repl/deps.clj:33`, and it IS a java.lang class.
+  "IllegalAccessError", "IllegalMonitorStateException", "InstantiationError", "NoClassDefFoundError",
+  "OutOfMemoryError", "StackOverflowError", "UnsatisfiedLinkError", "AssertionError", "InternalError",
   "Enum", "Iterable", "Comparable", "Cloneable", "AutoCloseable", "Appendable", "Readable",
   "Throwable", "Exception", "RuntimeException", "Error", "AssertionError", "IllegalArgumentException",
   "IllegalStateException", "UnsupportedOperationException", "IndexOutOfBoundsException",
@@ -3796,6 +3800,19 @@ export class RealClojureAnalyzer implements ASTEngine.LanguageAnalyzer {
       // publishes a containment for a name the spec describes (CLJ-D35), so the filter
       // is the declare marker alone, not the broader `isDefinition` preference test.
       if (s.metadata?.isForwardDeclaration === true) continue
+      // ── CLJ-D93 (2026-11-29): A CONTAINMENT NAMES A SYMBOL, AND `nil` IS A TYPE, NOT ONE. ────
+      //
+      // `(extend-protocol P nil (m [_] …))` makes `nil` the TYPE that supplies `m` (CLJ-D59 is right
+      // about that), and the method's `ownerName` is therefore the literal `nil`. The `contains` pass
+      // published `contains nil -> m` — an edge whose SOURCE names no declaration in any file, so
+      // every consumer that reads an edge by its `to` id sees a parent that does not exist. MEASURED:
+      // 10 rows on the population (all in clojure's own `core/protocols.clj`, `data.clj`,
+      // `java/io.clj` and clj-kondo's `corpus/defprotocol.clj`).
+      //
+      // The truthful edges stay: `implements nil -> P` (nil is a type, and the row says so) and
+      // `overrides nil/m -> P/m` (nil supplies the method). Only the CONTAINMENT is withdrawn, because
+      // containment is a namespace/member relation and `nil` is neither.
+      if (String(s.ownerName) === "nil") continue
       // A3: a name carrying string/reader syntax is not an identifier — the reader-
       // conditional and string-literal name positions must publish NOTHING rather than
       // the node's text.
@@ -4095,7 +4112,11 @@ export class RealClojureAnalyzer implements ASTEngine.LanguageAnalyzer {
       //
       // A name that ALREADY carries its namespace (a spec's `:my.ns/kw`) is not re-qualified: it is
       // its own identity, and `ns/:ns/kw` is a name no reader can write.
-      const target = e.name.includes("/") ? e.name : `${ns}/${e.name}`
+      // CLJ-D88b: a name is pre-qualified only when something PRECEDES its first slash. `(defn /
+      // …)` defines the division var, whose name IS `/`, and `includes("/")` published its export as
+      // `/` — a target with no namespace at all (the last `exports.foreign-namespace` row in the
+      // audit). The identity is `<ns>//`, the same spelling `qualifiedIdentityOf` now produces.
+      const target = e.name.indexOf("/") > 0 ? e.name : `${ns}/${e.name}`
       const key = `${ns}->${target}`
       if (exportEdgeSeen.has(key)) continue
       exportEdgeSeen.add(key)
@@ -4226,7 +4247,16 @@ export class RealClojureAnalyzer implements ASTEngine.LanguageAnalyzer {
       // see CLJ-D80 above for the arm that measured the alternative and lost.)
       const declares = protoDeclares.get(proto)
       if (!declares || !declares.has(cand.method)) continue
-      const src = memberIdentityOf.get(`${cand.type}\u0000${cand.method}`) ?? `${cand.type}/${cand.method}`
+      // ── CLJ-D95 (2026-11-29): THE SOURCE TYPE IS A CLASS IDENTITY, TOO. ────────────────────────
+      //
+      // `(extend-type String P (m [_] …))` supplies a protocol for `java.lang.String`: the written
+      // leaf is not the class. The source end carried `${cand.type}/${method}` — `String/m` — while
+      // every other class-carrying site (heritage, constructors, static members) had been resolving
+      // through the class table since CLJ-D70. MEASURED: 45 override rows whose source owner is a
+      // bare foreign type (`Object/to-rdr`, `String/to-pbr`, `Class/…` in clojure's own
+      // `reflect/java.clj` and `pprint/pretty_writer.clj`) — an endpoint no symbol answers.
+      const src = memberIdentityOf.get(`${cand.type}\u0000${cand.method}`)
+        ?? `${classIdentityOf(cand.type)}/${cand.method}`
       const tgt = memberIdentityOf.get(`${proto}\u0000${cand.method}`) ?? `${proto}/${cand.method}`
       // CLJ-D59: a non-`calls` edge whose two ends are the same name carries no
       // information, and the lane's own ruling says so — the `exports` pass above
@@ -4575,6 +4605,37 @@ export class RealClojureAnalyzer implements ASTEngine.LanguageAnalyzer {
         md.owner = "interop-receiver-not-written"
         md.ownerAbsent = true
       }
+    }
+
+    // ── CLJ-D94 (2026-11-29): ONE FACT IS ONE EDGE. ───────────────────────────────────────────────
+    //
+    // Two road-maps can reach the same statement — a `#js` payload read twice, a `deftest`'s body and
+    // its `is` operand — and the analyzer published the same (type, source, target, line) twice.
+    // MEASURED: 4 `calls` + 1 `uses` duplicate rows over the population (clojure's
+    // `genclass.clj`, clj-kondo's `core_test.clj`). A fact stated twice is two edges to every
+    // consumer: two ids, two counts, and a graph that looks denser than the code.
+    //
+    // The FIRST row wins, except that a later row with MORE metadata keys wins over an earlier one —
+    // the duplicate that carries the owner, the localBinding flag or a claim line is the informative
+    // copy, and dropping it would trade a duplicate for a loss.
+    {
+      const byKey = new Map<string, number>()
+      const kept: typeof relationships = []
+      for (const r of relationships) {
+        const key = `${String(r.type)}|${String(r.source ?? "")}|${String(r.target ?? "")}|${Number(r.line_number ?? 0)}`
+        const prevIdx = byKey.get(key)
+        if (prevIdx === undefined) {
+          byKey.set(key, kept.length)
+          kept.push(r)
+          continue
+        }
+        const prev = kept[prevIdx]!
+        const nNew = Object.keys((r.metadata as object) ?? {}).length
+        const nPrev = Object.keys((prev.metadata as object) ?? {}).length
+        if (nNew > nPrev) kept[prevIdx] = r
+      }
+      relationships.length = 0
+      for (const r of kept) relationships.push(r)
     }
 
     this.classifyEvidenceTier(relationships)

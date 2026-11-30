@@ -1,6 +1,6 @@
 {
-  "issue": "M60 relationship-ontology wave — CLJ-D59 (`nil` is a type)",
-  "note": "`(extend-protocol P nil (m [_] …))` extends P to `nil`, and `nil` parses as a `nil_lit` rather than a `sym_lit`. The method-impl owner reader walked back for a `sym_lit`, skipped the `nil_lit`, and landed on the protocol head — so the method was attributed to the protocol it implements. Measured over the 633-file corpus that published `overrides P.m -> P.m`, 8 self-edges and 4.30% of the type, and it also cost the `implements nil -> P` edge and the `contains` edge entirely. `(satisfies? P nil)` is true, so `nil` is a real dispatch target: the endpoints are facts about the source. The `nil` endpoints name no var the file interns, which is the same position `String` and `java.util.Date` already hold and is declared as a limitation rather than hidden. CLJ-D61/D62 (2026-11-29) UPDATE: the member identities are now the language's `<qualifier>/<method>` (`nil/m`, not `nil.m`), the protocol end is the namespace-qualified member (`clj.fixture.nil-type.P/m`), and a FOREIGN type is qualified by its WRITTEN NAME rather than by this file's namespace (`java.util.Date/m`, not `clj.fixture.nil-type.java.util.Date/m`) because this file declares no such type — the same rule the `implements` edge already follows at the type end. Measured on arm A: the dotted spelling left 86 of 128 `overrides` rows unresolved, and both fixes are what make them resolve.",
+  "issue": "M60 relationship-ontology wave \u2014 CLJ-D59 (`nil` is a type)",
+  "note": "`(extend-protocol P nil (m [_] \u2026))` extends P to `nil`, and `nil` parses as a `nil_lit` rather than a `sym_lit`. The method-impl owner reader walked back for a `sym_lit`, skipped the `nil_lit`, and landed on the protocol head \u2014 so the method was attributed to the protocol it implements. Measured over the 633-file corpus that published `overrides P.m -> P.m`, 8 self-edges and 4.30% of the type, and it also cost the `implements nil -> P` edge and the `contains` edge entirely. `(satisfies? P nil)` is true, so `nil` is a real dispatch target: the endpoints are facts about the source. The `nil` endpoints name no var the file interns, which is the same position `String` and `java.util.Date` already hold and is declared as a limitation rather than hidden. CLJ-D61/D62 (2026-11-29) UPDATE: the member identities are now the language's `<qualifier>/<method>` (`nil/m`, not `nil.m`), the protocol end is the namespace-qualified member (`clj.fixture.nil-type.P/m`), and a FOREIGN type is qualified by its WRITTEN NAME rather than by this file's namespace (`java.util.Date/m`, not `clj.fixture.nil-type.java.util.Date/m`) because this file declares no such type \u2014 the same rule the `implements` edge already follows at the type end. Measured on arm A: the dotted spelling left 86 of 128 `overrides` rows unresolved, and both fixes are what make them resolve. CLJ-D93 (2026-11-29): the CONTAINMENT rows are gone. `nil` is a TYPE (CLJ-D59 is right: `(extend-protocol P nil (m [_] \u2026))` states that nil supplies `m`), but a containment names a SYMBOL, and `nil` names none \u2014 every consumer reading the edge's `to` id saw a parent that exists in no file (10 rows over the population). The truthful edges stay: `implements nil -> P` and `overrides nil/m -> P/m`.",
   "expectRelationships": [
     {
       "type": "overrides",
@@ -41,16 +41,6 @@
       "type": "implements",
       "from": "java.util.Date",
       "target": "P"
-    },
-    {
-      "type": "contains",
-      "from": "nil",
-      "target": "m"
-    },
-    {
-      "type": "contains",
-      "from": "nil",
-      "target": "n"
     },
     {
       "type": "contains",
@@ -103,6 +93,16 @@
       "type": "overrides",
       "from": "^{:doc \"decorated\"}Tagged/n",
       "target": "Q/n"
+    },
+    {
+      "type": "contains",
+      "from": "nil",
+      "target": "m"
+    },
+    {
+      "type": "contains",
+      "from": "nil",
+      "target": "n"
     }
   ],
   "expectSymbols": [
