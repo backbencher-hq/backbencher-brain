@@ -1,0 +1,16 @@
+{
+  "lane": "javascript",
+  "corpusRoot": "/home/ishaq2321/bb_tests/repositories",
+  "population": 13230,
+  "parsed": 13204,
+  "parseFailures": 34,
+  "overCap": 26,
+  "nestedClassField": 0,
+  "exportStar": 36,
+  "importDirective": 37034,
+  "inclusions": 0,
+  "nestedClassFieldSites": [],
+  "bindingSites": 1695506,
+  "inclusionKeySites": 1875,
+  "note": "the near-misses that make the LANGUAGE-level ruling checkable; `inclusions` counts directives of the part_of family and must be 0 for the ruling to hold"
+}
