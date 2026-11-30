@@ -1675,3 +1675,71 @@ Gates: `tsc` clean · fixtures **33/33** · mutants **54/54** · inventory 134 t
 
 **erlang's wall is now stated correctly and matches the code.** Its only remaining item is the reviewer pass
 on paths it has not audited — no number, citation or gate is outstanding.
+
+# TWO LANES AT BOOM — verified by the lead, not accepted on report
+
+## powershell — BOOM (`71fc3194d`)
+
+Every condition re-run by the lead:
+
+| condition | lead-verified |
+| --- | --- |
+| fixtures | **35/35** |
+| mutants | **97/97 caught, 0 survivors** (pool 2,217) |
+| `tsc --noEmit` | **0 errors** |
+| `ext?` breakdown | **83 + 39 + 38 = 160 EXACT** against the gate total |
+| citations | 8 artifacts checked; the 8th is struck with a reason, which is a record not a defect |
+
+Final population **1,181 files / 30 repos**. Clause 1 FAILS at its honest value and the lane says so.
+
+**Three defects found in this final pass, all in code no fixture asked about:**
+1. **PS-B33** — a cmdlet through `&` published nothing while the identical call in command position
+   published `calls`; the branch's own comment asserted the oracle doesn't derive it, and one probe
+   falsified that. The same four lines carried a regex deciding a fact, and **the zero-regex gate was
+   FAILING at HEAD while the doc claimed 0/0.** Population effect **+7 calls**.
+2. **PS-B34** — `f`/`r` operator aliases refused a function named `F`. Population effect **+0**, and the
+   lane states that plainly: real, reproducible, not exercised by this corpus.
+3. **The `ext?` breakdown summed to 150 against a gate total of 160.** Re-measured with the arbiter's own
+   `classifyEdge`: 83 + 39 + 38 = 160, and the instrument is now tracked rather than described.
+
+**Its closing correction is the one worth keeping.** It withdrew a filing of its own (`verify-doc-truth-
+emissions.ts`, which the lead had already fixed) and then named two *of its own* evidence tables that
+contained cells it had not measured — the `150/33` row caught earlier, and now `83/54/13`. Its words: *"Both
+were plausible reconstructions rather than reads, which is the error I was correcting in others."* A lane
+that applies its own standard to its own record is what makes the rest of its report trustworthy.
+
+## erlang — BOOM (`f2d4c497f`, 29 commits)
+
+| condition | lead-verified |
+| --- | --- |
+| fixtures | **33/33** |
+| mutants | **54/54** fixtures-driven, 11/11 ontology, 3/3 source-revert |
+| partition | `34,810 = 10,649 + 942 + 4,340 + 2,186 + 16,693`, W1 0, U0 0 — **EXACT** |
+| `verify-erlang-identity.ts` | **PASS, exit 0** (was RED) |
+| `verify-erlang-filescope-export.ts` | **PASS 4/4, 311 / 8 / 18** |
+
+**The last pass found two defects in the lane's OWN INSTRUMENTS, and one overturned numbers it had
+published all round:**
+
+1. **`verify-erlang-identity.ts` was RED since Q-B** — three stale expectations plus **two mutants
+   targeting the old spelling**, which had quietly become no-ops that still printed `CAUGHT`. The lane's
+   line: *"a mutant that cannot fail is not evidence."* This is the round's own rule turned on its author.
+2. **`verify-erlang-filescope-export.ts` misclassified its own population** — it detected `-module` by
+   scanning only direct root children, so `man_docs.erl` (an ordinary `-module` on line 22, hoisted by a
+   parse error) read as module-less and its own exports were counted as mismatches. **Published class was
+   wrong: 311/8/18, not 313/9/21.** Corrected in the doc *with the reason*, not quietly renumbered.
+
+**And it refused to claim a win it did not have:** D-5 has **zero corpus reach** (24 `-on_load` / 30
+`-nifs`, none macro or uppercase). *"I made it for consistency and said so — I will not claim it resolved
+anything."* It also checked rather than assumed that **the D-4 arm remains valid after D-5**, because D-5
+only writes symbol metadata and never calls `pushRel` — a source-touching turn after an arm is exactly how
+a stale headline happens.
+
+### Where the four lanes stand
+
+| lane | commits | state |
+| --- | ---: | --- |
+| **powershell** | 20 | **BOOM** — verified |
+| **erlang** | 29 | **BOOM** — verified |
+| fsharp | 14 | citations 159 checked / **0 broken**; three name-keyed predicates left |
+| bash | 19 | 38/38 · 24/24; BD20 closed; three citations + B2/B7/C3 remain |
