@@ -1313,6 +1313,30 @@ function dropBashExportEdges(r: any) {
  * builtin-named function — which was every fixture before this one, and is why the defect
  * survived every gate.
  */
+/**
+ * BD21 regression — restore the WHOLE-WORD flag test.
+ *
+ * The shipped scan tests LETTERS (`letters.includes("x")`), so `declare -ax`,
+ * `typeset -rx` and `declare -gx` export. This injects the pre-fix shape: only a word
+ * that is exactly `-x` counts, so every COMBINED flag loses its `exports` edge.
+ *
+ * Caught by `bash/export-flag-letters-bd21`, whose REQUIRE half pins the three combined
+ * forms. No earlier fixture used a combined flag, which is why the defect survived.
+ */
+function dropBashCombinedFlagExports(r: any) {
+  // The pre-fix shape: only a word that is EXACTLY `-x` counts, so a declaration whose
+  // export came from a COMBINED flag (`-ax`, `-rx`, `-gx`) loses its edge. The analyzer
+  // publishes `exportFlagSource: "combined"` precisely so this mutant has a real signal.
+  return {
+    ...r,
+    relationships: (r.relationships ?? []).filter((x: any) => {
+      const t = String(x.type ?? x.relationshipType ?? "")
+      if (t !== "exports") return true
+      return (x.metadata ?? {}).exportFlagSource !== "combined"
+    }),
+  }
+}
+
 function dropBashShadowedBuiltinCalls(r: any) {
   const declared = new Set<string>((r.symbols ?? []).filter((s: any) => s.kind === "function").map((s: any) => String(s.name)))
   const BUILTINS = new Set([
@@ -17515,6 +17539,13 @@ export const MUTANTS: Mutant[] = [
     defectClass: "relationship-loss",
     description: "BD1 regression: the 3-field edge identity returns, collapsing three call sites of one callee onto one row — the state M59/#822 says can never be per-site (per-site-lines-821)",
     transform: collapseBashEdgeIdentity,
+  },
+  {
+    id: "bash/combined-flag-export-dropped",
+    language: "bash",
+    defectClass: "relationship-loss",
+    description: "BD21 regression: only the whole word `-x` counts as an export flag, so `declare -ax` / `typeset -rx` / `declare -gx` lose their exports edge (export-flag-letters-bd21)",
+    transform: dropBashCombinedFlagExports,
   },
   {
     id: "bash/builtin-shadowing-dropped",

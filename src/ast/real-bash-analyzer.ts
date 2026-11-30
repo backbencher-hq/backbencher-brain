@@ -2438,13 +2438,44 @@ private extractAssignment(
     // `declare -x NAME` exports NAME — the `-x` flag is `declare`'s spelling of
     // `export`, and a script that uses it is stating an interface just as
     // plainly. Found by the differential on the pinned corpus.
+    //
+    // ── WHAT THE C3 SWEEP ESTABLISHED HERE, INCLUDING WHAT IT GOT WRONG (BD21) ───────────────────
+    //
+    // The sweep asked whether this block decides by SPELLING what a DECLARATION should decide. The
+    // answer is: it matches flags as WHOLE WORDS (`child.text === "-x"`), so a legal COMBINED flag is
+    // invisible — `declare -ax A`, `typeset -rx R`, `declare -gx G` all export and all emitted
+    // nothing. That half of the finding is real and is fixed below by testing LETTERS.
+    //
+    // The other half was the sweep's own error and is recorded because it nearly shipped: the first
+    // patch also widened the scan to `local`, on the strength of BD19's neighbouring comment that
+    // "`local -x V=1` does reach the child shell". VERIFIED AGAINST BASH, THAT COMMENT IS TRUE BUT
+    // IRRELEVANT: a `local -x` reaches a child spawned INSIDE the function and NEVER the module
+    // surface —
+    //     f(){ local -x FV=1; bash -c 'echo inside=[$FV]'; }   -> inside=[1]
+    //     f; bash -c 'echo after=[$FV]'                        -> after=[]
+    // so it is not a module export and must not emit one. The fixture harness's export invariant
+    // caught the widened patch immediately (`export(s) ["LOCAL_EXPORTED"] do not resolve to a
+    // top-level symbol`), which is the invariant doing exactly its job.
+    //
+    // `declare -gx` inside a function DOES reach module surface (`declare -gx GV=3; f; child sees
+    // 3`), but this analyzer already attributes a function-body declaration to its function (BD2),
+    // and `-g` is a separate scope question, not a spelling one. Left alone deliberately rather
+    // than fixed by half.
     let sawExportFlag = false
+    let isCombinedExportFlag = false
     if (isArrayDecl) {
       for (let i = 0; i < node.namedChildCount; i++) {
         const child = node.namedChild(i)
         if (!child || child.type !== "word") continue
-        if (child.text === "-a") sawArrayFlag = true
-        if (child.text === "-x") sawExportFlag = true
+        const t = child.text
+        if (!t.startsWith("-") || t === "-" || t === "--") continue
+        const letters = t.slice(1)
+        // LETTERS, not the whole word: `-a`/`-x` are combinable (`-ax`, `-rx`, `-gx`).
+        if (letters.includes("a")) sawArrayFlag = true
+        if (letters.includes("x")) {
+          sawExportFlag = true
+          if (letters.length > 1) isCombinedExportFlag = true
+        }
       }
     }
     // `export` under either spelling, for the edge and the metadata alike.
@@ -2483,6 +2514,9 @@ private extractAssignment(
         addRel(owner, name, ASTEngine.RelationshipType.Exports, 1.0, line, {
           bashSpecific: true,
           exportForm: "variable",
+          // WHICH SPELLING SUPPLIED THE EXPORT, published so the BD21 mutant has a real
+          // signal to remove and a reader can tell `export V` from `declare -ax V`.
+          exportFlagSource: sawExportFlag ? (isCombinedExportFlag ? "combined" : "separate") : "keyword",
         })
       }
       const key = `${owner}\u0000${name}`

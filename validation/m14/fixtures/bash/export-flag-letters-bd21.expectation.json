@@ -1,0 +1,59 @@
+{
+ "schemaVersion": 1,
+ "fixture": "bash/export-flag-letters-bd21.sh",
+ "authoredFrom": "BD21. The declaration flag scan compared the WHOLE WORD `-x`, so a legal COMBINED flag was invisible: `declare -ax`, `typeset -rx`, `declare -gx` all export and all emitted nothing. The test belongs on the LETTERS. Scope was verified against bash rather than assumed: a `local -x` inside a function reaches a child spawned INSIDE it but never the module surface, so the FORBID half pins that it emits nothing -- and the harness's export invariant enforces the same rule, having caught a first version of this fix that widened the scan to `local`.",
+ "expectSymbols": [
+  {
+   "name": "export-flag-letters-bd21.sh",
+   "kind": "module"
+  },
+  {
+   "name": "f_local_only",
+   "kind": "function",
+   "ownerName": "export-flag-letters-bd21.sh"
+  }
+ ],
+ "expectRelationships": [
+  {
+   "type": "exports",
+   "target": "validation/m14/fixtures/bash/export-flag-letters-bd21_sh.COMBINED_ARRAY_EXPORTED",
+   "meta.exportForm": "variable"
+  },
+  {
+   "type": "exports",
+   "target": "validation/m14/fixtures/bash/export-flag-letters-bd21_sh.COMBINED_READONLY_EXPORTED",
+   "meta.exportForm": "variable"
+  },
+  {
+   "type": "exports",
+   "target": "validation/m14/fixtures/bash/export-flag-letters-bd21_sh.COMBINED_GLOBAL_EXPORTED",
+   "meta.exportForm": "variable"
+  },
+  {
+   "type": "exports",
+   "target": "validation/m14/fixtures/bash/export-flag-letters-bd21_sh.PLAIN_EXPORTED",
+   "meta.exportForm": "variable"
+  }
+ ],
+ "forbidRelationships": [
+  {
+   "type": "exports",
+   "target": "ARRAY_PLAIN"
+  },
+  {
+   "type": "exports",
+   "target": "READONLY_PLAIN"
+  },
+  {
+   "type": "exports",
+   "target": "FUNCTION_LOCAL_EXPORTED"
+  }
+ ],
+ "expectRelationshipCount": [
+  {
+   "type": "exports",
+   "equals": 4
+  }
+ ],
+ "_targetSpelling": "file-scoped (BD18): <repo-relative path>.<name>"
+}
