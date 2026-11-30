@@ -2376,14 +2376,51 @@ private extractAssignment(
     const keyword = node.child(0)?.text ?? ""
     if (!DECLARATION_KEYWORDS.has(keyword)) return
 
-    // export -f fn — exports a function definition; mark the existing symbol.
-    const hasFunctionFlag = (() => {
+    // `-f` NAMES A FUNCTION; IT DOES NOT EXPORT ONE.
+    //
+    // THE FABRICATION THIS REPLACED. The old guard returned true on a bare `-f`, and every
+    // caller then read `hasFunctionFlag` as "this is a function export". But `-f` alone is an
+    // EXISTENCE TEST: `typeset -f NAME` prints NAME's definition and reports whether it exists,
+    // exporting nothing. The corpus says so twice —
+    //   ohmyzsh/plugins/safe-paste/safe-paste.plugin.zsh:49        if typeset -f hooks-add-hook > /dev/null; then
+    //   ohmyzsh/plugins/zsh-interactive-cd/zsh-interactive-cd.plugin.zsh:146  typeset -f zle-line-init >/dev/null && …
+    // — and the analyzer published `exports -> hooks-add-hook` and `exports -> zle-line-init`
+    // for both. Two fabricated edges in a lane green on every gate, found by
+    // `probe-bash-fabrication-check.mts` (C3) and by nothing else.
+    //
+    // MEASURED against bash itself, not read from a manual:
+    //   typeset -f f   -> child shell cannot call f     (NOT exported)
+    //   typeset -fx f  -> child shell CAN call f        (exported)
+    //   declare -f g   -> NOT exported;  declare -fx g  -> exported
+    //   export -f fn   -> exported
+    // So the export claim needs `-f` AND `-x` together, on the same word or as separate words.
+    //
+    // THE NEIGHBOURING FLAGS, each checked rather than assumed:
+    //   -x  EXPORTS (the export flag itself; `declare -x`, `typeset -x`, `local -x` — `local -x V=1`
+    //       does reach the child shell). Kept.
+    //   -p  PRINTS attributes. `declare -p X` outputs a declaration and exports nothing. Not an
+    //       export; it never was, and it does not reach the branches below.
+    //   -g  makes a declaration GLOBAL inside a function; it says nothing about exporting. Not an
+    //       export.
+    //   -a / -A  ARRAY / associative-array type. Type only. Not an export.
+    //   -r  READONLY. Not an export — and note `readonly -x` is not even valid bash
+    //       (`readonly: -x: invalid option`), so `readonly` can never carry the flag.
+    const flagsOf = (): string[] => {
+      const out: string[] = []
       for (let i = 0; i < node.namedChildCount; i++) {
         const child = node.namedChild(i)
-        if (child && child.type === "word" && child.text === "-f") return true
+        if (child && child.type === "word" && child.text.startsWith("-") && child.text !== "-") out.push(child.text)
       }
-      return false
-    })()
+      return out
+    }
+    const declFlags = flagsOf()
+    // Combined short flags are legal and common (`-fx`, `-xf`, `-ax`), so test letters not words.
+    const hasFlag = (letter: string): boolean => declFlags.some((f) => f.length > 1 && f.slice(1).includes(letter))
+    // `-f` selects a FUNCTION operand; it is a TYPE selector, not an export.
+    const hasFunctionFlag = hasFlag("f")
+    // The EXPORT fact, which `-f` alone never supplies. `export -f fn` is the one spelling where
+    // `-f` really does export, and it is spelled by the KEYWORD, not by the flag.
+    const exportsFunction = hasFunctionFlag && (hasFlag("x") || keyword === "export")
 
     const isArrayDecl = keyword === "declare" || keyword === "typeset"
     let sawArrayFlag = false
@@ -2485,7 +2522,7 @@ private extractAssignment(
         // the most common statements in a shell script — emitted no symbol, no
         // `exports` edge and nothing else. Found by fixture export-edges-bd7,
         // not by inspection: the tree was read after the assertion failed.
-        if (hasFunctionFlag) {
+        if (exportsFunction) {
           this.markFunctionExported(symbols, child.text)
           addRel(owner, child.text, ASTEngine.RelationshipType.Exports, 1.0, childLine, {
             bashSpecific: true,
@@ -2495,7 +2532,7 @@ private extractAssignment(
           emit(child.text, this.nodeToRange(child), childLine)
         }
       } else if (child.type === "variable_assignment") {
-        if (hasFunctionFlag) {
+        if (exportsFunction) {
           // export -f fn=... is unusual; treat the name as a function export
           for (let j = 0; j < child.namedChildCount; j++) {
             const vn = child.namedChild(j)
@@ -2521,7 +2558,7 @@ private extractAssignment(
           }
         }
       } else if (child.type === "word" && !child.text.startsWith("-") && child.text !== keyword) {
-        if (hasFunctionFlag) {
+        if (exportsFunction) {
           this.markFunctionExported(symbols, child.text)
           addRel(owner, child.text, ASTEngine.RelationshipType.Exports, 1.0, childLine, {
             bashSpecific: true,
@@ -2553,7 +2590,7 @@ private extractAssignment(
         // while the expansion's own `uses` edge still carries the dependency.
         const name = this.staticNameOfDeclarationString(child)
         if (name) {
-          if (hasFunctionFlag) {
+          if (exportsFunction) {
             this.markFunctionExported(symbols, name)
             addRel(owner, name, ASTEngine.RelationshipType.Exports, 1.0, childLine, {
               bashSpecific: true,
