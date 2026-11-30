@@ -344,6 +344,13 @@
         "status": "RULED",
         "question": "Should `contains`/`exports` targets carry the member's arity, like every other identity?",
         "resolution": "NO \u2014 RULED OUT BY MEASUREMENT, and the reason is the INSTRUMENT, not the language. The identity `Owner.name/arity` (EX-D30) is published as the symbol's `qualifiedName`, so the gate's key space answers to `Owner.f/1`; it does NOT answer to a bare `f/1`, and a `contains` target carries no owner (the owner is the edge's SOURCE). MEASURED, both ways: appending the arity to member targets turned 8,008 tie-break resolutions and 378 ambiguous export rows into **11,427 + 5,838 UNRESOLVED** rows in one arm (TOTAL resolved 78,810 -> 61,841) \u2014 because `contains Mod -> f/1` names nothing. The membership surfaces can only be made exact by teaching the gate's key space to accept `name/arity` as a MEMBER alias; that is an instrument change, priced in validation/m14/verification/ELIXIR-STATE.md \u00a79, not a lane decision. The lane keeps the bare member spelling and the tie-break it implies, and counts it."
+      },
+      {
+        "id": "EX-D41",
+        "node_type": "call",
+        "status": "FIXED",
+        "question": "Does `declared here` mean the NAME, or the name AND arity? And can a single in-scope import prove a bare call's origin?",
+        "resolution": "BOTH ANSWERED BY MEASUREMENT (E15, 2026-11-29). (a) THE NAME IS NOT ENOUGH: Elixir dispatches on name+arity, and a name-only test qualified `list/1` as `Owner.list/1` in modules that declare only `list/2` (87 rows on `Module.Types.DescrTest` alone, every one a call the module does NOT own). The local proof is now name AND arity exact; a mismatch falls out of the local path. (b) THE IMPORT PROOF BY ELIMINATION WAS TRIED AND REFUSED: an unqualified name that is neither local nor a Kernel builtin should have only the `import` directives left, so a single unconstrained import should be its origin \u2014 but over the whole population it grew the call surface by 22,431 edges with **14,702 UNRESOLVED** (the import module does not declare the name), and the determinate SHARE fell from 93.8% to 82.9%. A rule wrong two times out of three is not a proof; the rows stay the unnamed calls they were, and the residue is priced in ELIXIR-STATE.md \u00a79.3. WITH ONLY (a): calls resolved 50,090 -> 50,301, unresolved 1,106 -> 895, amb 892 -> 892."
       }
     ]
   },

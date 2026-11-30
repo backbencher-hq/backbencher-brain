@@ -22,7 +22,7 @@ clause 1 ("every edge resolves, or carries a claim the project verifies") — 2,
 
 | | edges | resolved | amb(decl) | amb(kind) | unresolved | extOK | extFAIL |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| calls | 60,537 | 50,090 | 697 | 195 | 1,106 | 8,644 | 0 |
+| calls | 60,537 | 50,301 | 697 | 195 | 895 | 8,644 | 0 |
 | uses | 4,675 | 1,247 | 2,601 | 1,665 | 827 | 0 | 0 |
 | contains | 14,488 | 14,488 | 0 | 0 | 0 | 0 | 0 (collRes 8,008) |
 | imports | 377 | 285 | 26 | 1 | 2 | 64 | 0 |
@@ -34,9 +34,9 @@ clause 1 ("every edge resolves, or carries a claim the project verifies") — 2,
 | mixes_in | 1,367 | 1,231 | 0 | 0 | 1 | 135 | 0 |
 | part_of | 247 | 0 | 0 | 0 | 0 | 247 | 0 |
 | renders · extends · decorates | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
-| **TOTAL** | **94,100** | **78,810** | **3,810** | **1,979** | **2,025** | **9,455** | **0** |
+| **TOTAL** | **94,100** | **79,021** | **3,810** | **1,979** | **1,814** | **9,455** | **0** |
 
-- **determinate 88,265 / 94,100 = 93.8%** (the review measured 73.1% on the same population)
+- **determinate 88,476 / 94,100 = 94.0%** (the review measured 73.1% on the same population)
 - clauses 2, 3, 4 **ok** · clause 1 **FAIL**, cause named in §5
 - bindOK / bind? / bindFAIL / causeOK / causeFAIL = 0 · separator tripwire 0 of 94,100
 
@@ -105,6 +105,14 @@ ambiguous export rows into **11,427 + 5,838 UNRESOLVED** (TOTAL resolved 78,810 
 the fix is on the INSTRUMENT: the gate must accept `name/arity` as a member alias of the symbol whose
 `qualifiedName` is `Owner.name/arity`. Until then this lane keeps the bare member spelling and the
 tie-break the indexer itself measures as 37,318-of-49,729 wrong — counted, not excused.
+
+**9.3 The import proof by ELIMINATION does not hold (E15, measured and refused).** Elixir's resolution
+order says an unqualified name that is neither local nor a Kernel builtin must come from an `import`
+directive, so a single unconstrained import *should* be its provenance. Over the whole population it is
+not: publishing those rows as `Import.name/arity` grew the call surface by 22,431 edges with **14,702
+unresolved** (the import module does not declare the name — the "not local" premise was false for two
+thirds of them) and dropped the determinate share from 93.8% to 82.9%. The rule is refused; the rows
+stay unnamed and the residue is counted here instead of inflated into the surface.
 
 **9.2 `uses` needs a member index, not a better proof rule.** 2,601 ambiguous + 827 unresolved reads
 remain. The two proofs this lane owns (`struct-pattern`, `file-struct`) are exhausted: `@spec`-typed
