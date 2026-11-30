@@ -1,5 +1,33 @@
 # fsharp.md
 
+## THIS LANE'S CURRENT STATE — read this before any number below
+
+**Every `Gates at this pass's HEAD` table in this document is the record of a PASS, not the lane's
+current state.** They are kept because the history of what each pass measured is the evidence for
+its rulings, and they are labelled as history where a stale reading would mislead (pass 12's
+`1,068 REFUTED`, retired with its mechanism). This block is the only current-state summary in the
+file.
+
+| what | value at HEAD | instrument |
+|---|---|---|
+| fixtures | **21 / 21 PASS** | `npx tsx script/m14/run-fixtures.ts --lang fsharp` |
+| mutants | **41 / 41 CAUGHT**, 0 survived | `BB_MUTANT_ONLY="fsharp/" npx tsx script/m14/mutate-analyzer.ts` |
+| typecheck | clean | `npx tsc --noEmit` |
+| doc citations | **164 path-like, 0 broken** | `npx tsx validation/m14/fixtures/fsharp/fsharp-citations.mts` (carries a positive control) |
+| completeness inventory | 198 types, lane-pass **8/8** | `npx tsx script/m14/completeness-inventory.ts --lang fsharp` |
+| whole-population arm | **26 of 26 repos · 11,807 of 11,809 files · 1,306,882 edges · 583,226 resolved (44.6%)** | `validation/m14/measurements/FSHARP-GATE-ARM-2026-11-29.md` |
+| externality claim | **10,027 verified · 0 refuted · 278 uncheckable** | the same arm artifact |
+| design decisions | 23 (FS-D*, FS-P21..FS-P25) | `script/m14/spec/fsharp-completeness.json` |
+
+**The three defects this lane's final review found are all the same class — a NAME deciding an edge
+where a DECLARATION should — and all three are fixed and pinned:** FS-P22 (`OBJECT_LEAF_METHODS`
+dropped declared `Equals`/`ToString` calls), FS-P23 (the same in the `printfn`/`Console.*`
+branches), FS-P24 (`PREDEFINED` dropped declared-type dependencies on a file's own `seq`/`list`/
+`option`). Two further predicates were audited and found **structurally immune** (FS-P25: they key on
+grammar node types, which no program can declare), and that is recorded as a result rather than as
+an absence. Measured effect of the three fixes over the whole population: **+2,613 edges, +2,597
+resolved (99.4%)**.
+
 ## Language
 
 - Analyzer file: `src/ast/real-fsharp-analyzer.ts`
