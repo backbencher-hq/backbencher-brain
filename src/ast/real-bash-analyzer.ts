@@ -7,10 +7,12 @@
 // Grammar: wasm/tree-sitter-bash.wasm (sha256 f55f3f6c780e79fa…).
 // Docs / spec / fixtures / validations: docs/analyzers/bash.md ·
 // script/m14/spec/bash-completeness.json · validation/m14/fixtures/bash/** ·
-// validation/m14/verification/BASH-STATE.md.
+// validation/m14/verification/BASH-STATE.md (the lane's durable state page: populations,
+// per-type resolution, gate state, and where the residual goes).
 // CO-EDIT LIST — when this file changes, review these in the SAME pass: the docs
 // above, the spec's node-type buckets (section A of the completeness inventory),
-// the lane's fixture expectations, and BASH-STATE.md. Shared registration and
+// the lane's fixture expectations, and
+// validation/m14/verification/BASH-STATE.md. Shared registration and
 // routing to edit when the lane's files change: src/ast/engine.ts (getAnalyzer)
 // and src/ast/language-detection.ts (sh/bash/zsh → bash).
 import type { Node } from "web-tree-sitter"
@@ -41,7 +43,9 @@ import { ASTEngine } from "./engine"
  * A `completeness-inventory` section-B reading of "bash EMITS instantiates" is an instrument
  * artifact: its `emittedKinds()` parses every non-JSON file in the fixture directory, including
  * 65 `.ts`/`.mts` helper modules, and attributes the TypeScript analyzer's `new X()` rows to this
- * lane (43 rows measured, every one detected as `typescript`). See BASH-STATE §SECTION B.
+ * lane (43 rows measured, every one detected as `typescript`). See
+ * `validation/m14/verification/BASH-STATE.md` §2 "`instantiates` — the section-B instrument
+ * artifact", which names the mechanism and the count.
  */
 const BASH_REPO_ROOT = new Map<string, string>()
 function bashRepoRootOf(filePath: string): string {
