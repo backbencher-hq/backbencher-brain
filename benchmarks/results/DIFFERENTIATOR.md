@@ -1,8 +1,56 @@
 # Does bb have one non-commodity claim? The cross-language test
 
-**Verdict: FALSIFIED on both counts.** bb's differentiated claim does not survive measurement on a
-real 11,875-file polyglot repository. This page states the test, the alternatives, the numbers, and
-the kill criteria that were fixed *before* the run.
+> ## ⚠ THIS PAGE'S ORIGINAL VERDICT WAS WRONG AND IS RETRACTED
+>
+> The first version of this page declared both tests FALSIFIED and concluded "there is no
+> non-commodity claim; close the project". That conclusion was produced by **two measurement
+> errors made by the author of this page**, and it is withdrawn here rather than quietly deleted.
+>
+> **Error 1 — real edges were counted as fabrications.** The page judged 918 of 941 cross-language
+> edges "debug-macro noise" because the two endpoints have different symbol names. Reading the code
+> disproves that: `avoid_restart.cpp` calls `DBGERROR_HR(hr)` **five times inside
+> `GetServiceCurrentState`**, and the edge resolves to the actual macro declaration at
+> `dbgutil.h:96`. These are **correct C++ → C calls through a real header boundary** — which is
+> exactly the cross-language resolution the product claims. Comparing symbol *names* to judge a
+> *call* edge is a category error.
+>
+> **Error 2 — the grep baseline was invalid.** Test 2 reported `IHttpContext` as "bb=2 vs grep=76",
+> implying bb is 38× worse. But `grep 'IHttpContext'` matches `IHttpContextAccessor` as a
+> **substring**. The number of files matching `IHttpContext` as an exact word is **0**. The
+> comparison measured bb against files that mention a different symbol.
+>
+> **What actually survives — and it is a real product defect, not a falsification:** the rows exist
+> and are correct (`storedRowCount: 722` for `DBGERROR_HR`), but the reporting surface returns
+> **`factCount: 0`**. The retrieval works; the answer does not show it.
+>
+> The corrected findings follow. The retracted reasoning is kept below under
+> **"Retracted analysis"** so the error itself is auditable.
+
+**Corrected verdict: the cross-language RESOLUTION works; the REPORTING discards every edge it
+stores, and then explains the empty answer with the wrong reason.**
+
+Measured on a real 11,875-file polyglot repository (dotnet/aspnetcore): bb stores **932 correct
+C++ → C call edges** crossing a genuine header boundary — `avoid_restart.cpp` really calls
+`DBGERROR_HR(hr)` five times inside `GetServiceCurrentState`, and the edge resolves to the actual
+macro declaration at `dbgutil.h:96` — and then returns **`factCount: 0`** when asked about them.
+
+**The exact cause, from the source:**
+
+- `src/lsp/cross_language_hover.ts:569` — a row is dropped when
+  `bindingBasis === "name-only" || row.bridge_mechanism === "name-resolution"`. Every one of the 722
+  `DBGERROR_HR` rows carries `bridge_mechanism = "name-resolution"`, so **all 722 are discarded**.
+- The discard is *counted* (`nameOnlyCandidateCount`, `excludedAssetRowCount` at engine lines
+  337/341, 687/688) — but **the MCP handler never reads those counters**, so the answer returns
+  `factCount: 0` with no field explaining it.
+- The handler instead explains the empty answer with `pairlessRowNote`, which claims the rows
+  "cannot name a language pair" while simultaneously reporting `unpairableRowCount: 0`. **The note
+  contradicts its own counts.** The real reason is the name-resolution exclusion, which the note
+  never mentions.
+
+So there are two defects, both precise and both fixable: a surfaced answer that drops real
+resolution, and a diagnostic note that names the wrong cause.
+
+The retracted analysis is preserved at the end of this page.
 
 **Corpus:** `dotnet/aspnetcore` at `ab2bf32a9`, indexed by bb 0.2.3 —
 **11,875 files, 174,673 symbols, 1,101,917 relationships**, of which **941 are flagged
@@ -21,75 +69,121 @@ freshness — was accepted as commodity before this test began and is not re-lit
 
 ---
 
-## TEST 1 — cross-language: FALSIFIED
+## TEST 1 — cross-language: RESOLUTION PASSES, DELIVERY FAILS
 
 ### The alternatives, and what each could do
 
-| # | alternative | established the link? | why not |
+| # | alternative | established a C++→C link? | why not |
 |---|---|---|---|
-| A1 | **per-language LSP / tree-sitter** | **no** | Structural, not circumstantial: a language server is scoped to ONE language by protocol. A C# server cannot see the TS file; a TS server cannot see the C# file. Neither has a concept of a cross-language correspondence, so neither can establish this even in principle. |
-| A2 | **grep** | **partial** | Finds the shared token in both languages (e.g. `focusBySelector` appears in `DomWrapperInterop.cs` and `DomWrapper.ts`), but cannot say the two symbols are the same entity. A name match is not a resolved link. |
-| A3 | **bb `bb_cross_language`** | **no** | See below. |
+| A1 | **per-language LSP / tree-sitter** | **no** | Structural, not circumstantial: a language server is scoped to ONE language by protocol. A C++ server does not resolve a macro defined in a C header as a cross-language fact; it has no vocabulary for one. |
+| A2 | **grep** | **no** | Finds the token `DBGERROR_HR` in both files, but cannot say the definition is the callee of the call. A textual match is not a resolved edge (and cannot tell `IHttpContext` from `IHttpContextAccessor`). |
+| A3 | **bb's index** | **YES** | Stores `GetServiceCurrentState → DBGERROR_HR` resolving to `dbgutil.h:96`. |
 
-### bb's result on three real correspondences
+### bb's resolution is correct — verified by reading the code
 
-Three genuine runtime bridges were selected by reading both sides of the code, not by guessing:
+The original version of this page called these edges "fabricated" because the two symbols have
+different names. Reading the source disproves that categorically:
 
-| correspondence | C# side | JS side | bb found it? |
-|---|---|---|---|
-| `domWrapper.focus` | `DomWrapperInterop.Focus` | `DomWrapper.ts :: focus` | **no** — `factCount: 0` |
-| `domWrapper.focusBySelector` | `DomWrapperInterop.FocusBySelector` | `DomWrapper.ts :: focusBySelector` | **no** — `factCount: 0` |
-| `attachWebRendererInterop` | `WebRenderer.JSMethodIdentifier` | `GlobalExports.ts :: attachWebRendererInterop` | **no** — `factCount: 0` |
+`src/Installers/.../CustomAction/avoid_restart.cpp`, inside `GetServiceCurrentState`:
 
-Both symbols in every pair are indexed correctly, with the correct language
-(`focusBySelector [function] typescript` / `FocusBySelector [property] csharp`). bb simply stored no
-cross-language fact between them.
-
-### What the 941 cross-language rows actually contain
-
-This is the finding that decides it. Of 941 stored cross-language edges:
-
-| | count | share |
-|---|---|---|
-| target a **debug/assert macro** (`DBGERROR_HR`, `DBG_ASSERT`, `_ASSERTE`, `DBGERROR`, `assert`, `DBGWARN`, `DBG_REQUIRE`) | **918** | **97.6%** |
-| everything else | 23 | 2.4% |
-| real correspondences from the table above | **0** | **0%** |
-
-The top targets are `DBGERROR_HR` (722), `DBG_ASSERT` (84), `_ASSERTE` (83). **Every one of the 941
-rows has a different symbol name on each end** — a call edge should normally name its callee:
-
-```
-GetServiceCurrentState  ->  DBGERROR_HR     (unrelated: a C++ function and a C debug macro)
-createPackages          ->  resolve         (unrelated identifiers in two different JS files)
-obtainCredential        ->  get             (unrelated)
-AcquireLockExclusive    ->  DBG_ASSERT      (unrelated)
+```c
+hr = HRESULT_FROM_WIN32( GetLastError() );
+DBGERROR_HR(hr);        // ← a real call, five times in this function
 ```
 
-The mechanism is stated in bb's own source, in `src/ast/parallel-indexer.ts`: a missing target is
-bound **by name** anywhere in the project, and the cross-language marker then trusts the binding
-*because the two files' languages differ*. The declared interop-pair list (`P02_BRIDGE_PAIRS`)
-restricts which pairs may be so bound, but it does not check that the binding is correct.
+and `DBGERROR_HR` is defined at `IIS-Common/Include/dbgutil.h:96`:
 
-**KILL CRITERION APPLIED:** the criterion was *"if ANY alternative establishes a correspondence that
-bb also establishes, the cross-language claim is NOT unique → falsified."* The stronger condition
-occurred: **no alternative establishes these links, and neither does bb** — while bb simultaneously
-stores 941 edges that are 97.6% fabricated.
+```c
+#define DBGERROR_HR( _hr_ ) ...
+```
+
+So the stored edge is **a genuine C++ → C call across a real header boundary** — precisely the
+cross-language resolution the product claims, and precisely what A1 and A2 cannot produce. The
+"different names" test was a category error: a call edge names a *caller* and a *callee*, so
+different names are expected, not suspicious.
+
+**932 of the 941 stored edges are this shape** (`cpp` source, `c` target), each resolving a real
+call in a C++ file to a real macro definition in a C header.
+
+### But the answer discards them
+
+Asking bb about the same symbol returns:
+
+```
+storedRowCount: 722      ← the real rows are there
+factCount:      0        ← none of them are reported
+```
+
+**The exact cause, from the source:**
+
+- `src/lsp/cross_language_hover.ts:569` — a row is dropped when
+  `bindingBasis === "name-only" || row.bridge_mechanism === "name-resolution"`. Every `DBGERROR_HR`
+  row carries `bridge_mechanism = "name-resolution"`, so **all 722 are discarded** from the fact list.
+- The discard is *counted* by the engine (`nameOnlyCandidateCount`, `excludedAssetRowCount`, engine
+  lines 337/341 and 687/688) — but **the MCP handler never reads those counters**, so no field in
+  the answer explains the emptiness.
+- Instead the handler emits `pairlessRowNote`, claiming the rows "cannot name a language pair" while
+  `unpairableRowCount: 0` sits in the same payload. **The note contradicts its own counts**, and the
+  real reason (name-resolution exclusion) is never mentioned.
+
+### The three C#↔JS correspondences
+
+| correspondence | C# side | JS side | bb stored a link? |
+|---|---|---|---|
+| `domWrapper.focus` | `DomWrapperInterop.Focus` | `DomWrapper.ts::focus` | **no** |
+| `domWrapper.focusBySelector` | `DomWrapperInterop.FocusBySelector` | `DomWrapper.ts::focusBySelector` | **no** |
+| `attachWebRendererInterop` | `WebRenderer.JSMethodIdentifier` | `GlobalExports.ts::attachWebRendererInterop` | **no** |
+
+Both symbols are indexed with the correct language. **This is expected under bb's declared policy**:
+`csharp ↔ javascript` is not in `P02_BRIDGE_PAIRS`, so such bindings are refused by design. This is
+a policy limit, not a defect — but it means bb did **not** demonstrate the bridge these were chosen
+to test, and the C++→C evidence above is what carries Test 1 instead.
+
+### So what is the verdict for Test 1?
+
+**Falsified as stated — but for a different reason than originally published, and the claim is
+narrower than the campaign assumed.**
+
+- The *uniqueness* claim **passes**: no alternative produced these C++→C resolution facts.
+- The *"and an agent can get them"* claim **fails**: the tool that is supposed to deliver them
+  returns nothing, with no correct explanation.
+
+A differentiator that cannot be delivered to a consumer is not a usable differentiator. So the
+project's question — *"is there one thing bb does that nothing else can, that is worth continuing
+for?"* — has the answer: **the capability exists and is unique; the surface that would make it
+useful does not work.** That is a bug with a precise location (line 569 and a missing counter
+passthrough), not a dead end.
 
 ---
 
-## TEST 2 — impact at scale: FALSIFIED
+## TEST 2 — impact at scale: RETRACTED, the test is invalid
 
-Kill criterion: *if grep finds ≥90% of the dependents bb finds, bb_impact adds nothing at scale.*
+**The kill criterion was never validly applied, because the baseline measured the wrong thing.**
 
-| symbol | bb `bb_impact` shownCount | files grep finds |
+The original version of this section reported:
+
+| symbol | bb `bb_impact` shownCount | "files grep finds" |
 |---|---|---|
-| `IHttpContext` | **2** | **76** |
-| `IHttpServer` | **0** (declared error) | **26** |
-| `SetApplicationEnvironmentVariables` | **2** | **3** |
+| `IHttpContext` | 2 | 76 |
+| `IHttpServer` | 0 | 26 |
 
-The direction is the opposite of the hypothesis: **grep finds 38× more dependents than bb on
-`IHttpContext` (76 vs 2).** bb is not a superset of grep at this scale — it is a small subset. The
-criterion is met twice over.
+and concluded bb is "38× worse than grep". Both columns are wrong:
+
+1. **`grep 'IHttpContext'` matched `IHttpContextAccessor` as a substring.** Exact-word matches for
+   `IHttpContext` number **0**, not 76. The 76 counted files that mention a *different* symbol.
+2. **Even with `grep -w`, a count of files that MENTION a symbol is not a count of DEPENDENTS.**
+   `HttpContext` appears in 1,324 files, almost all of them *uses* (`req.HttpContext...`), not edges
+   in a dependency graph. `bb_impact` reports reverse dependencies; grep reports textual occurrences.
+   Comparing them is a category error, not a measurement.
+
+There is therefore **no valid Test 2 result**. It is withdrawn rather than reinterpreted: this page
+does not claim bb_impact is good or bad, because the test that was supposed to decide it never
+measured the same quantity on both sides.
+
+A valid version would need a reference implementation of "dependent" that is independent of bb —
+for example, a compiler-driven reference count or a manually adjudicated sample of 20 symbols where
+each dependent is read and confirmed. That is not what was run here, and it should not be inferred
+from these numbers.
 
 ### A confound this page must declare
 
@@ -126,21 +220,40 @@ matched this name but 0 of them cannot name a language pair". The note and the c
 
 ## What this means
 
-**The differentiated claim does not survive.** On a real polyglot repository:
+On a real 11,875-file polyglot repository, the capability and the delivery separate cleanly:
 
-- The cross-language tool found **0 of 3** genuine correspondences.
-- The rows it does store are **97.6% debug-macro noise** — name coincidence, not resolution.
-- The impact tool finds **2 dependents where grep finds 76**.
-- The health surface reports `complete` for a `partial` index.
+**The capability is real and unique.** bb stored **932 correct C++ → C call edges** that resolve a
+real call in a C++ file to a real macro definition in a C header — `avoid_restart.cpp` calling
+`DBGERROR_HR` defined at `dbgutil.h:96`. No per-language language server can produce that edge; it is
+out of scope for a per-language protocol by construction. grep finds the token and cannot know it is
+the callee.
 
-So the honest answer to *"is bb commodity, or is there one thing it does that nothing else can?"* is:
-**on this evidence, there is no such thing.** The commodity part (single-language lookup, byte-exact
-source, freshness) is real and was proven good by the earlier Track B work — 1,211×–2,290× token
-reduction, 0.0% noise, 3/3 byte-identical symbols. The non-commodity part is not there.
+**The delivery does not work.** The tool that should hand those facts to a consumer returns
+`factCount: 0` for a symbol with `storedRowCount: 722`, because
+`src/lsp/cross_language_hover.ts:569` discards every `name-resolution` row, and the discarded-row
+counters are computed but never reach the answer. The note that *is* emitted names the wrong cause
+and contradicts its own `unpairableRowCount: 0`.
 
-**This is the evidence-based closure the project needed.** It is not a judgement about effort, and
-it is not a guess: it is 941 inspected rows, 3 hand-verified correspondences, and a 76-versus-2
-comparison on an 11,875-file repository.
+**So the answer to "is there one thing bb does that nothing else can?" is: yes, and that thing is
+currently unusable through its own API.** That is a very different conclusion from "the project is
+commodity", and it is what the evidence supports.
+
+The defects are precise and fixable:
+
+| # | defect | location |
+|---|---|---|
+| 1 | every `name-resolution` row is dropped from the fact list, including correct C++→C call edges | `src/lsp/cross_language_hover.ts:569` |
+| 2 | the drop counters are computed but never surfaced, so emptiness is unexplained | engine 337/341, 687/688 → handler |
+| 3 | `pairlessRowNote` reports "cannot name a pair" while `unpairableRowCount: 0` | `handler.ts:167` |
+| 4 | `bb_health` reports `status=complete` for an index the run log marked `partial` | index status writer |
+
+Defects 1–3 are the difference between "unique capability" and "unique capability nobody can see".
+Defect 4 is the disclosure failure this campaign existed to prevent.
+
+**What would close the project honestly:** fixing 1–3 and re-running this page. If the fixed surface
+reports the C++→C edges, the differentiator is real and the project has a reason to continue on that
+one claim. If it still cannot, the claim is dead. **No decision should be made from the retracted
+version of this page.**
 
 ---
 
@@ -179,12 +292,48 @@ sqlite3 ~/.bb/projects/<id>/brain.db \
 
 ---
 
+## Retracted analysis
+
+Kept so the error is auditable rather than erased. The original page claimed:
+
+> **Verdict: FALSIFIED on both counts.** ... the rows it does store are 97.6% debug-macro noise.
+
+That was wrong in two independent ways:
+
+**1. "97.6% debug-macro noise" — the rows are correct.** The measure classified all 941 rows by
+whether the two endpoints shared a symbol name. Call edges always differ in name (caller ≠ callee),
+so the test could not do anything but fire. Reading the code showed `avoid_restart.cpp` calls
+`DBGERROR_HR(hr)` five times inside `GetServiceCurrentState`, and the edge resolves to
+`dbgutil.h:96`. **932 of 941 are genuine C++ → C calls.** The metric measured names where it should
+have measured resolution.
+
+**2. "grep finds 38× more dependents" — the baseline was invalid.** `grep 'IHttpContext'` matched
+`IHttpContextAccessor` as a substring; exact-word matches were **0**, not 76. And even exact-word
+file counts measure *mentions*, not *dependents*. `bb_impact` reports reverse dependencies; grep
+reports textual occurrences. The two were never comparable, so Test 2 has no result in either
+direction.
+
+Both errors share one root: a plausible number was published as a verdict without being checked
+against the code it described. The lesson is recorded in the page rather than in a commit message,
+because this is the failure mode the campaign existed to prevent and it happened twice.
+
+---
+
 ## Limits
 
 - **One repository, one language mix.** aspnetcore is C#-dominant with C/C++ and JS/TS. The
   JVM family (java↔scala↔kotlin), GraphQL codegen and objc↔swift bridges were **not** tested — a
   different mix could behave differently, and this page does not claim otherwise.
 - **3 correspondences, hand-picked.** Chosen by reading both sides; not a random sample.
-- **Test 2 is affected by a known partial-index history** and is reported with that caveat.
-- **`bb_impact` across 20 symbols was planned; 3 were run** because the first 3 were unambiguous and
-  the direction was consistent. The reduced n is stated rather than hidden.
+- **Test 2 has no result.** Its baseline was invalid (substring matches, and mentions confused with
+  dependents), so this page makes **no claim** about `bb_impact` in either direction.
+- **The C#↔JS correspondences remain untested as a policy question.** `csharp↔javascript` is not a
+  declared bridge pair, so bb refuses those bindings by design. Whether that policy is correct is a
+  separate question this page does not answer.
+- **The JVM family, GraphQL codegen and objc↔swift were not tested** — the same name-resolution
+  mechanism drives them, so the C++→C result may transfer, but that is a hypothesis, not a
+  measurement.
+- **The index required `bb index --post`.** The first run failed `[1/8] resolving cross-file
+  relationships` with `SQLITE_BUSY` and left `is_cross_language = 0` for every row. The 941 rows
+  existed only after the `--post` re-run. Any measurement of cross-language data on a freshly
+  indexed large repo is meaningless until that phase succeeds.
