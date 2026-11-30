@@ -1,6 +1,6 @@
 {
   "issue": "CLJ-D91 / CLJ-D92 / CLJ-D92b",
-  "note": "CLJ-D91: Clojure's own default imports are `java.lang.*` (CLJ-D70) PLUS `java.math.BigInteger` and `java.math.BigDecimal` \u2014 `(BigInteger. 1)` compiles with no import, and 3 corpus files use it that way, including clojure's `core.clj`. CLJ-D92: a REFERRED protocol is that namespace's type (`(:require [donor :refer [DonorProto]])`), measured as 45 `implements` rows in clj-kondo's inlined rewrite-clj tree. CLJ-D92b: a PREFIX LIST's sub-spec refers names too \u2014 `[pkg [donor :refer [X]]]`, the spelling that tree uses throughout; the prefix branch read only `:as`. ALL THREE ARE PINNED, and every bare spelling is forbidden.",
+  "note": "CLJ-D91: Clojure's own default imports are `java.lang.*` (CLJ-D70) PLUS `java.math.BigInteger` and `java.math.BigDecimal` \u2014 `(BigInteger. 1)` compiles with no import, and 3 corpus files use it that way, including clojure's `core.clj`. CLJ-D92: a REFERRED protocol is that namespace's type (`(:require [donor :refer [DonorProto]])`), measured as 45 `implements` rows in clj-kondo's inlined rewrite-clj tree. CLJ-D92b: a PREFIX LIST's sub-spec refers names too \u2014 `[pkg [donor :refer [X]]]`, the spelling that tree uses throughout; the prefix branch read only `:as`. ALL THREE ARE PINNED, and every bare spelling is forbidden. CLJ-D97 (2026-11-29): the SOURCE of a heritage edge is a TYPE IDENTITY \u2014 `(extend-protocol P String \u2026)` sources `java.lang.String`, the same class table CLJ-D70/D95 apply at every other site. The bare source form is forbidden below.",
   "expectRelationships": [
     {
       "type": "instantiates",
@@ -16,7 +16,7 @@
     },
     {
       "type": "implements",
-      "from": "String",
+      "from": "java.lang.String",
       "target": "clj.fixture.donor/DonorProto",
       "line_number": 23
     },
@@ -53,6 +53,14 @@
     {
       "type": "extends",
       "target": "DonorProto"
+    },
+    {
+      "type": "implements",
+      "from": "String"
+    },
+    {
+      "type": "implements",
+      "from": "Object"
     }
   ]
 }
