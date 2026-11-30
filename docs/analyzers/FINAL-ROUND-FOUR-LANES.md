@@ -2160,3 +2160,55 @@ number that balances perfectly gets shipped.**
 
 **bash. powershell. fsharp. erlang.** Four analyzers, four docs, four lanes closed. They will not be revisited
 unless someone reports an issue — which is the whole meaning of the word.
+
+## R53 — the `renders` phantom: VERIFIED, MEASURED, and NOT FIXABLE by the lead's method
+
+Powershell's filing was that `rel-type-coverage-gate` CHECK 1 compares against a hand-maintained
+allowlist reading **12** labels where its oracle pushes **11**, phantom `renders`. The lead verified it by
+running the gate's own `readAuditedSets` and by reading the derivation body:
+
+```
+readAuditedSets(["powershell"])            -> 12 labels (includes `renders`)
+derivePowershellEdges body actually pushes -> 11 labels (no `renders`)
+   calls, contains, exports, extends, implements, imports,
+   instantiates, overrides, part_of, references, uses
+```
+**Powershell's 11-vs-12 was exact.** A lead count of 6 was wrong, from a regex too narrow to see
+`exports`/`imports`/`part_of`.
+
+**THEN THE LEAD MEASURED THE WHOLE FLEET, and the finding inverted in importance:**
+
+```
+lanes whose allowlist admits an admitted-but-underivable type:  39 of 50
+lanes where the analyzer actually EMITS one  (LIVE phantom):     0
+```
+
+**Every phantom is LATENT.** Not one analyzer emits a type the allowlist admits and no derivation can
+produce — so nothing is mis-compared today. The defect is real and is a trap for the future; it is not
+costing an edge now. That distinction is the difference between a priced gap and a fabricated alarm.
+
+**AND THE FIX WAS ATTEMPTED THREE TIMES AND REVERTED THREE TIMES.** The lead tried to derive each lane's
+capability from source, reading the four places a lane declares a derivation:
+
+| attempt | what it read | result |
+| --- | --- | --- |
+| 1 | `derive<Lang>Edges` only | accused **csharp** of 7 phantoms (it spreads over 6 functions) |
+| 2 | every `derive<Lang>*` in `differential.ts` | accused c, cpp, clojure, dart, elixir (5-8 each) |
+| 3 | + `oracles/*.ts` + `*-truth.ts` + `emit()` shape + all `<lang>-*` modules | accused **csharp of 8**, clojure 3, dart 2, graphql 2, groovy 4 |
+
+**The third attempt explains why no source-reading method can work.** `deriveCSharpEdges` publishes its
+labels through a **variable** — the emission is `label: string` flowing from a parameter, with only
+`"extends"` and `"overrides"` appearing as literals in the function. **A static reader cannot see a label
+that is decided at runtime**, and no amount of adding globs or emission shapes fixes that. Every version
+accused lanes that derive perfectly well, and **the accusation grows as the reader gets broader** — which is
+the signature of the wrong approach entirely, not of an incomplete one.
+
+**Reverted to HEAD, tree clean, nothing shipped.** The correct fix is to ask the ORACLE ITSELF —
+import `derive<Lang>*`, run it over a probe file per construct, and record which labels came out. That is a
+different instrument (a runtime probe, not a source parse), and it is the one this measurement says would be
+sound.
+
+**Twice now the lead has attempted a shared-gate fix and reverted it for accusing lanes falsely.** Both are
+recorded rather than deleted, because the round's own rule applies to the lead: an instrument that has not
+been shown to fail is a hypothesis, and an instrument that fails by accusing the innocent is worse than the
+silence it replaces.
