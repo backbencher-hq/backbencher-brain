@@ -1323,6 +1323,38 @@ function dropBashExportEdges(r: any) {
  * Caught by `bash/export-flag-letters-bd21`, whose REQUIRE half pins the three combined
  * forms. No earlier fixture used a combined flag, which is why the defect survived.
  */
+/**
+ * BD22 regression — restore the trap path's OWN copy of the builtin guard.
+ *
+ * `SHELL_BUILTINS.has(firstToken)` was written twice; BD20 fixed the command path and
+ * missed the trap-handler walk. This injects the pre-fix behaviour for trap rows only:
+ * a `viaTrap` calls edge whose target is a builtin NAME is dropped even when the file
+ * declares that function.
+ *
+ * Caught by `bash/trap-shadowed-handler-bd22`, whose REQUIRE half pins the two shadowed
+ * handlers. No earlier fixture used a trap handler naming a builtin-shaped declaration.
+ */
+function dropBashTrapShadowedHandlers(r: any) {
+  const declared = new Set<string>((r.symbols ?? []).filter((s: any) => s.kind === "function").map((s: any) => String(s.name)))
+  const BUILTINS = new Set([
+    "echo","printf","cd","pwd","exit","return","break","continue","shift","source",".","export","local",
+    "declare","typeset","readonly","set","unset","alias","unalias","trap","eval","exec","true","false",
+    "test","[","command","builtin","type","let","pushd","popd","dirs","wait","jobs","fg","bg","kill","read",
+    "readarray","mapfile","getopts","ulimit","umask","times","enable","help","hash","bind","compgen",
+    "complete","compopt","logout","suspend","caller","disown","shopt","history","fc","coproc",":",
+  ])
+  return {
+    ...r,
+    relationships: (r.relationships ?? []).filter((x: any) => {
+      const t = String(x.type ?? x.relationshipType ?? "").toLowerCase()
+      if (t !== "calls") return true
+      if ((x.metadata ?? {}).viaTrap !== true) return true
+      const name = String(x.target ?? "")
+      return !(BUILTINS.has(name) && declared.has(name))
+    }),
+  }
+}
+
 function dropBashCombinedFlagExports(r: any) {
   // The pre-fix shape: only a word that is EXACTLY `-x` counts, so a declaration whose
   // export came from a COMBINED flag (`-ax`, `-rx`, `-gx`) loses its edge. The analyzer
@@ -17539,6 +17571,13 @@ export const MUTANTS: Mutant[] = [
     defectClass: "relationship-loss",
     description: "BD1 regression: the 3-field edge identity returns, collapsing three call sites of one callee onto one row — the state M59/#822 says can never be per-site (per-site-lines-821)",
     transform: collapseBashEdgeIdentity,
+  },
+  {
+    id: "bash/trap-shadowed-handler-dropped",
+    language: "bash",
+    defectClass: "relationship-loss",
+    description: "BD22 regression: the trap-handler walk keeps its OWN builtin guard, so a handler naming a DECLARED function that shadows a builtin is dropped (trap-shadowed-handler-bd22)",
+    transform: dropBashTrapShadowedHandlers,
   },
   {
     id: "bash/combined-flag-export-dropped",

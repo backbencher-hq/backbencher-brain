@@ -3294,7 +3294,19 @@ private extractAssignment(
       if (part.length === 0) continue
       const firstToken = this.firstTokenOf(part)
       if (!firstToken || !isCommandNameText(firstToken)) continue
-      if (SHELL_BUILTINS.has(firstToken)) continue
+      // ── THE SAME SHADOWING RULE AS THE MAIN PATH (BD20) ────────────────────────────────────────
+      //
+      // This guard is the main path's `SHELL_BUILTINS.has(cmdName)` written a second time, and when
+      // BD20 fixed that one it fixed only there. A trap handler naming a function the file DECLARES
+      // is a call to that declaration — bash resolves a function before a builtin — so `trap 'help'
+      // INT` in a file that defines `help()` was dropped with no edge at all.
+      //
+      // MEASURED before the fix, on a two-trap file: `trap 'cleanup' EXIT` (a non-builtin name)
+      // emitted, `trap 'help' INT` (a DECLARED function shadowing a builtin) emitted NOTHING, and
+      // `trap 'echo hi' TERM` correctly emitted nothing. One rule, two code paths, and the second
+      // copy was missed — which is why the fleet's guidance is one implementation, not two that
+      // happen to agree today.
+      if (SHELL_BUILTINS.has(firstToken) && !ctx.localFunctions.has(firstToken)) continue
       // The SAME classification the main command site applies, from the SAME
       // pre-pass. Whether the callee leaves the file is a property of the callee's
       // name, not of how the name was extracted, so the fact is exactly as sound
