@@ -18915,7 +18915,9 @@ export function deriveCleanEdges(root: any): { label: string; from: string; targ
     // 19 such edges across Clyde, e.g. UtilStrictLists.icl).
     if (!from || !target) return
     // A TYPE THAT NAMES ITSELF states nothing (`Files -> Files`, `TC__Unit -> TC__Unit` are
-    // constructor-named-like-their-type spellings). Self-loops are real only for `calls`.
+    // constructor-named-like-their-type spellings). Self-loops are real only for `calls`. MEASURED:
+    // allowing them re-added 332 truth-only rows across the two corpora — the analysis's own self
+    // mentions are noise, so the analyzer's `type_alias_rhs` self rows stay a declared residual.
     if (label === "references" && from === target) return
     const k = `${label}|${from}|${target}`
     if (seen.has(k)) return
@@ -19265,6 +19267,10 @@ export function deriveCleanEdges(root: any): { label: string; from: string; targ
       } else {
         const nm = declName(node)
         if (nm) {
+          // A TOP-LEVEL DECLARATION INHERITS NO LEXICAL LOCALS. Clean scopes a `where` block to its own
+          // frame, and the walk's stack must not survive a declaration boundary: `linkfun` was reading
+          // `step`'s where-local `ltrim` as `step.ltrim` (a leak, not a scope).
+          localsStack.length = 0
           currentFunction = nm
           const kind = currentScope && (currentScope.kind === "interface" || currentScope.kind === "class") ? "method" : "function"
           scopeStack.push({ node, name: nm, kind })

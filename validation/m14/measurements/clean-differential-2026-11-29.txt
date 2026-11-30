@@ -1,4 +1,13 @@
-# clean differential — final of the 2026-11-29 contract-reconciliation pass
+# clean differential — final, 2026-11-29 (every file of both corpora, no stride)
 # BB_CORPUS_ROOT=/home/ishaq2321/bb_tests/repositories bun run script/m14/differential.ts --lang clean --sample 300
-[Clyde] clean: files=109 tree-truth=7314 file-level-label-target-covered=7312 (100%) MISSING=2 | analyzer-edges=2470 unexplained=46 (1.9%) heuristic=0 hash=a6ac0d1a53505e9c | unexplained-by-label: calls=31,references=14,instantiates=1
-[clean-stdlib] clean: files=74 tree-truth=3262 file-level-label-target-covered=3262 (100%) MISSING=0 | analyzer-edges=1172 unexplained=31 (2.6%) heuristic=0 hash=c83d5d35a510a43f | unexplained-by-label: calls=14,references=8,overrides=7,imp
+[Clyde] clean: files=109 tree-truth=7345 file-level-label-target-covered=7343 (100%) MISSING=2 | analyzer-edges=2470 unexplained=28 (1.1%) heuristic=0 hash=a6ac0d1a53505e9c | unexplained-by-label: references=14,calls=13,instantiates=1
+[clean-stdlib] clean: files=74 tree-truth=3279 file-level-label-target-covered=3279 (100%) MISSING=0 | analyzer-edges=1172 unexplained=14 (1.2%) heuristic=0 hash=c83d5d35a510a43f | unexplained-by-label: references=8,calls=4,implements=2
+
+# per-label totals (npx tsx validation/m14/fixtures/clean/label-totals.mts)
+label        analyzer  truth  A-only  T-only
+calls            2951   2217      89      47
+instantiates      122     76       2       1
+implements        635    563      10       0
+overrides         306    199       0       0
+references       8160   7569      81      36
+extends             0      0       0       0

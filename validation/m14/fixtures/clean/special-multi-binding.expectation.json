@@ -1,0 +1,30 @@
+{
+  "fixtureId": "clean/special-multi-binding",
+  "language": "clean",
+  "authoredBeforeAnalyzerRun": true,
+  "expectNoParseErrors": true,
+  "rationale": "A Clean `special` block is a FLAT stream of `param=Type` bindings, not a list of members with a `type` field. A member can bind several parameters at once — `l=[],e=Int;` (clean-stdlib/StdOverloadedList.dcl's `Avg`) — and the grammar then lists the type_variables, the `=`s and the TYPES as plain children of the BLOCK, so the `special_member` wrapper carries no `type` field at all.\n\nMeasured before the fix: the field read published NOTHING for these blocks (66 `special_type` references on that one file), and a read of the member's first child kept only the first binding's type. The block is now walked as ONE type expression, which is the shape the grammar has, and `collectTypeRefs` already declines every `type_variable` — the only node in the stream that names no type.\n\nThe OWNER is the signature the block specialises (`Avg`), never the module: a block whose enclosing declaration the parser stranded at top level does fall back to the module, and that case is not pinned here (it needs a `.dcl` instance head the grammar detaches, which is the declared residual, not the rule).",
+  "expectSymbols": [
+    { "name": "SpecialMultiBinding", "kind": "module" },
+    { "name": "Avg", "kind": "function", "ownerName": "SpecialMultiBinding" },
+    { "name": "Single", "kind": "function", "ownerName": "SpecialMultiBinding" }
+  ],
+  "expectRelationships": [
+    { "type": "references", "source": "Avg", "target": "Int", "meta.relationshipType": "special_type", "comment": "(1) the FIRST binding of a multi-binding member: `l=[],e=Int`" },
+    { "type": "references", "source": "Avg", "target": "Real", "meta.relationshipType": "special_type", "comment": "(2) a binding BEYOND the first — the whole stream is read, not one child" },
+    { "type": "references", "source": "Avg", "target": "List", "meta.relationshipType": "class_context", "comment": "(3) the signature's constraints still attribute to the signature" },
+    { "type": "references", "source": "Single", "target": "Char", "meta.relationshipType": "special_type", "comment": "(4) the single-binding `special a=Char` shape keeps its field read working" }
+  ],
+  "expectRelationshipCount": [
+    { "type": "references", "from": "Avg", "target": "Int", "equals": 1, "comment": "(5) one edge per type, however many bindings name it" }
+  ],
+  "forbidRelationships": [
+    { "type": "references", "source": "Avg", "target": "l", "comment": "(N1) a type VARIABLE is not a type; it names no reference" },
+    { "type": "references", "source": "Avg", "target": "e", "comment": "(N2) same, for the second variable of the same member" },
+    { "type": "references", "source": "SpecialMultiBinding", "target": "Int", "comment": "(N3) the module is never the owner of a signature's specialised types" }
+  ],
+  "forbidSymbols": [
+    { "name": "l", "comment": "(N4) a special binding declares no name" },
+    { "name": "=", "comment": "(N5) the binding's punctuation must never leak as a name" }
+  ]
+}

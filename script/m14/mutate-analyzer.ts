@@ -15521,6 +15521,14 @@ export const MUTANTS: Mutant[] = [
     },
   },
   {
+    id: "clean/special-member-field-only",
+    language: "clean",
+    defectClass: "relationship-loss",
+    description:
+      "2026-11-29 revert: a `special` block is read as members with a `type` field again, so the multi-binding shape (`l=[],e=Int;`) publishes nothing — 66 `special_type` references on clean-stdlib/StdOverloadedList.dcl. Caught by clean/special-multi-binding's `references Avg -> Int/Real`, which the single-binding shape alone cannot satisfy.",
+    transform: r => ({ ...r, relationships: (r.relationships ?? []).filter((x: any) => x?.metadata?.relationshipType !== "special_type") }),
+  },
+  {
     id: "clean/declarations-not-published",
     language: "clean",
     defectClass: "symbol-loss",
