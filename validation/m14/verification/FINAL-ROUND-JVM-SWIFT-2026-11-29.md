@@ -1501,3 +1501,45 @@ after the parameter, which is exactly why it slipped through.
 ⇒ **FLEET-LEVEL HAZARD: a grammar with an optional keyword before type parameters can lose the whole
 generic-method path SILENTLY, and an ERROR-count check cannot see it — only a structural assert on the node
 type catches it.** Any lane whose grammar puts an optional token where a type would go must test this.
+
+---
+
+## 25. swift's grammar audit — the two "gaps" were a fleet convention and a corpus absence, not defects
+
+The lane cross-checked the served wasm's own **178 named grammar types** against every `type === "..."`
+test in its analyzer, found **20 declaration/expression nodes never tested**, and ruled each one instead of
+assuming a gap. Both nodes the audit had flagged **by name** closed:
+
+**`operator_declaration` — 0 corpus instances, and the mechanism is already complete.** I verified both
+halves independently:
+```
+grep -rE "^(infix |prefix |postfix )?operator "  --include=*.swift   ->  0 files   (confirmed)
+grep -rhE "static func (\+|==|!=|<|>)"           --include=*.swift   ->  262 sites
+probe: Request.swift publishes  method "operator =="  owner=Request
+```
+Swift's operator **implementations** are ordinary `static func` declarations, and the analyzer already
+publishes them as `method` symbols with the right owner. `precedencegroup` is likewise 0.
+
+**★ The `operator ` PREFIX IS THE FLEET'S CONVENTION, NOT A POLLUTED NAME** — and this is the part worth
+keeping. The grammar gives an operator function **no name node at all** (probe: the function's named
+children are `parameter`/`parameter`/`user_type`/`function_body`), which is exactly why synthesising the
+prefix is the only available spelling — and dart's analyzer returns the identical
+`operator ${opTok.text}` (`real-dart-analyzer.ts:6467`). The lane's first read of `"operator +"` looked
+like a defect; **the probe said it is the only spelling the grammar permits and that it matches the
+fleet.** A reader who "fixes" that prefix would break four lanes.
+
+The defect the code actually guards is different and already fixed: named `custom_operator` forms (`~=`,
+`!==`) used to fall through to the parameter comma and mint **`operator ,`** — measured in the corpus on
+`ApplySite.swift`. The remaining 18 nodes are expression wrappers.
+
+### 25.1 What this establishes about the grammar audit's own limits
+
+`audit-analyzer-grammar.ts` PASSes all four lanes (`scala refs=95`, `kotlin refs=76`, `swift refs=116`,
+`groovy refs=79`, `unknown=0`, `unknownFields=0`). **It proves every node literal an analyzer READS exists
+in the grammar — it cannot see a gap by OMISSION.** That is precisely how swift could read PASS while
+`operator_declaration` and `precedence_group_declaration` were untested: the audit checks the literals that
+are written, not the grammar types nobody mentions. **The cross-check the lane added — served inventory
+against `type ===` tests, every untested node ruled — closes that hole, and it should be the template for
+any future "is this analyzer complete" question.**
+
+**Its PASS is necessary and not sufficient, and both facts now travel together in the doc.**
