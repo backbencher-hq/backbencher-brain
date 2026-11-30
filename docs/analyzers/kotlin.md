@@ -147,6 +147,97 @@ every-Nth draw) carries the endpoint-level numbers.
    confidence column**, which claimed `overrides` runs at 0.9; measured, 1,048 of
    1,282 `overrides` edges are at 0.50 and 234 at 0.9.
 
+### The boom round (2026-11-29) — four type verdicts and one emitter that did not exist
+
+This lane closed with every one of the 18 vocabulary values given an explicit verdict. Three of the four
+`0` readings the instrument carried were **not absences**, and proving which is which is the finding.
+
+**`decorates` — WAS A MISSING EMITTER, now emitted.** The instrument read `0` while `extractAnnotations`
+was called **13 times** and the payload carried `symbol.decorators` / `metadata.annotations` normalised by
+`kotlinShortAnnotationName`: **the data was there and no edge was built from it.** Now **3,701 edges** on
+Exposed (849 files): 65 resolved, 16 ambiguous, 8 outside, **3,620 unresolved — the platform-annotation
+half, deliberately NOT claimed**, because the bar for claiming it (census proving the corpus declares none
+of the names, `strict-absent`, `extFAIL 0`, edges AND resolved invariant, a fixture each way, a mutant
+proving the list cannot swallow a declared name) was not met and was not faked.
+
+The grammar was **probed, not copied** — kotlin differs from both neighbours:
+```
+declaration > modifiers > annotation > user_type > type_identifier          (no args)
+declaration > modifiers > annotation > constructor_invocation
+                                         > user_type + value_arguments      (with args)
+```
+⇒ the NAME is the `user_type`'s **last** `type_identifier`, so `@org.junit.Test` normalises to `Test` **by
+grammar rather than by a string split**; and the ARGUMENT is a **sibling** under `constructor_invocation`,
+so `@Suppress("X")` decorates with `Suppress` and **structurally cannot** reach `X`. `childForFieldName`
+returns null on both `type_parameter` and `annotation` here — the bound is a CHILD, which is exactly the
+trap that made swift's first reader answer the bound instead of the variable.
+
+Two choices that are not taste: the **target is the short leaf** because the metadata channel is already
+normalised, so a dotted target would make the two channels disagree about one fact; and **the source is
+taken from the published `symbols` list, not spelled from the tree**, so a declaration matching no published
+symbol emits nothing and "the edge and the metadata agree" is a guarantee rather than a coincidence.
+**Type-use annotations** (`List<@Suppress("raw") String>`, under `type_modifiers` inside `type_arguments`)
+**deliberately do NOT emit** — they annotate a type OCCURRENCE and there is no declaration to be the
+source — and that is pinned by a `forbid` row so it cannot change silently.
+
+**`renders` — REAL ABSENCE, and the diagnosis that said otherwise was the Lead's and it was WRONG.** The
+gate is NOT unsatisfiable: `:651-653` runs **PHASE 1 `extractSymbolsWithScoping` (the whole symbol list)**
+before **PHASE 2 `analyzeRelationships`** emits edges, so **in-file forward references resolve** (measured
+3/3: `ForwardScreen->LaterHeader`, `->LaterBadge`, `BackwardUser->LaterHeader`). The real limit is narrower
+— the composable set is **per-file**, so an *imported* component cannot match (probed: 0 edges across a file
+boundary). And the corpus carries **0 `androidx.compose` imports and 0 `@Composable` sites** corpus-wide, so
+the cross-file channel could not be verified against a single real row and **was not built**: an unverifiable
+emitter is worse than a recorded absence. The supersession is kept in
+`fixtures/kotlin/composable-renders-forward.expectation.json` as `superseded_diagnosis {claim · measured ·
+real_limit · why_not_fixed}` — the red proof that turned green is itself the evidence.
+
+**`mixes_in` — COVERED BY `implements`/`extends`, not absent.** Kotlin's mixin mechanism is **interface
+delegation via `by`**: `class Foo(val bar: Bar) : Bar by bar` makes the compiler generate the delegating
+members. KDJ-22 (`0a3b77925`) fixed a real defect here — `findChildByType` reads DIRECT children and the
+grammar nests the type **one level deeper for `by`** than for the other two forms:
+```
+class A : Speaker              delegation_specifier > user_type
+class A : Base()               delegation_specifier > constructor_invocation > user_type
+class A(d: Speaker) : Speaker by d
+                               delegation_specifier > explicit_delegation > user_type
+```
+so both existing branches returned null for `by`, and `: Base(), Speaker by d` **lost only the delegated
+half** — a silent partial loss. **Measured: 12 real delegation sites on Exposed, 0 `implements` / 0
+`extends` emitted for any of them** (8 published an incidental `references`, 4 published nothing). The
+construct is now emitted under the heritage values the vocabulary already has; **no `mixes_in` value is
+needed, and emitting both would double-count one construct** — the same conclusion groovy reached from
+`@Mixin` being removed in Groovy 2.3.
+
+**`part_of` — REAL ABSENCE; `depends` — absent fleet-wide.** `part_of` is a **Dart-only** concept
+(`types.ts:162-190`, `part`/`part of` directives); mapping kotlin's companion or containment shapes onto it
+would put a Dart label on a Kotlin construct. `depends` has **0 emitters in any of the 20+ analyzers**
+(`DependsOn` was removed from the enum on 2026-10-17 and survives only as the engine's derived
+`DependsOnDerived`).
+
+**`overrides` — the 2,405 is real and it is still not verification.** Of the gate-resolved `overrides` rows,
+**368 (15.3%) bind the declaring ancestor and 2,037 (84.7%) self-bind.** Compare scala at **78.4%
+ancestor-verified** (its `exact-in-file` SIGNATURE tier can prove the ancestor) and groovy at **100%
+self-bound by mechanism**. **A 100% `overrides` rate is not health, and kotlin is the lane that measured its
+own split first** — the caveat on every other lane's page exists because this one published its number.
+
+### Grammar audit and fallback — the two numbers that bound all of the above
+
+```
+grammar audit   kotlin PASS refs=76 unknown=0 unknownFields=0
+fallback rate   Exposed: 400 of 849 parsed · clean 400 (100.00%) · ERROR 0 · FALLBACK 0 · threw 0
+```
+**`unknown=0` proves every node literal the analyzer READS exists in the grammar — no dead literals** (the
+defect that audit caught in groovy: a `property_declaration` node its grammar does not have). **It does NOT
+prove the analyzer reads every node the grammar HAS** — it cannot see a gap by OMISSION, which is how swift
+read PASS while two declaration nodes went untested. The completeness claim rests on this document's
+per-type review, not on that line.
+
+**Fallback 0.000% is measured, not assumed.** A file that fails to parse returns a **successful** fallback
+with confidence 0.4/0.5 (`pool-worker.ts:458/:484`) while `filesFailed` still reads 0, so no gate can see
+it; kotlin does not use that path on this population. **But 0.000% fallback is not 0.000% parse loss:**
+**17 files report 61 ERROR nodes that do NOT fall back** — partial parses, where the tree is used and some
+constructs inside it are necessarily missed.
+
 ### `overrides` — the target is the MEMBER NAME, and the 100% is not the finding (KDJ-14)
 
 **What changed, 2026-11-29.** The target was `${owner}.${name}` for the lane's whole life. Measured
