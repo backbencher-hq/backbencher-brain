@@ -292,3 +292,122 @@ defect, not just the numbers.** Every citation on that page now resolves on this
 place why it cannot; and the three instruments that hardcoded the absent `kotlin` repository
 (`kotlin-imports-exports-oracle.ts`, `kotlin-r7-endpoint-probe.ts`, `kotlin-payload-latency.ts`) were
 given a repository selector so their numbers are re-derivable rather than remembered.
+
+---
+
+# BOOM — kotlin is closed, 2026-11-29
+
+**Written by the Lead from measured state**, because this lane's session died nine times and the record must
+not depend on it surviving a tenth. Every number below was re-run from HEAD, not copied from a report.
+
+## Gates, from a fresh run
+
+```
+fixtures        75/75 PASS
+mutants         57/57 CAUGHT, 0 survived
+sign-off        11/11 sections · 0 dead citations · 0 duplicate headings · digest ok
+grammar audit   kotlin PASS refs=76 unknown=0 unknownFields=0
+fallback rate   Exposed: 400 of 849 parsed · clean 400 (100.00%) · ERROR 0 · FALLBACK 0 · threw 0
+```
+
+## Clause 1 — both numbers, and the honest one
+
+```
+257,582 edges · 98,335 resolved = 38.2% resolved share
+answered (resolved + external) = 161,432  = 62.7%
+```
+**38.2% is the correctness-shaped number and 62.7% is the counting number.** Neither is a health score, and
+quoting the larger one alone is the mistake this round spent a day correcting elsewhere. The residual is
+**148,357 rows, every one of them in a named class below.**
+
+## Every residual class, named and counted
+
+| type | edges | resolved | residual | the class |
+| --- | --- | --- | --- | --- |
+| `calls` | 110,868 | 24,628 | **86,240** | the DSL floor — measured, see below |
+| `references` | 53,699 | 11,771 | 34,740 | name-model rows; the dotted half is a module-path class |
+| `instantiates` | 11,123 | 2,824 | 8,006 | no census — priced refusal |
+| `imports` | 14,046 | 4,403 | 6,271 | dotted package paths; claimable only root-by-root |
+| `uses` | 20,426 | 14,266 | 6,160 | field/property leaves on receivers — the same floor as `calls` |
+| `overrides` | 5,101 | *7* | 5,094 | instrument superseded: the arm reads **2,405/2,405** |
+| `extends` | 2,391 | 750 | 1,611 | base kinds; the ambiguous half is multi-declaration |
+| `implements` | 562 | 320 | 235 | protocol names, same shape as `extends` |
+| `contains` · `exports` | 31,306 · 8,060 | all | **0** | structural — closed by construction |
+| `decorates` · `renders` · `mixes_in` · `part_of` | 0 | 0 | 0 | four verdicts, below |
+
+**`calls` is 58% of the residual and it is a MEASURED FLOOR, not an unexplored gap.** Two independent
+measurements: this lane on Exposed (**41,131 rows → "declared, single declaration, bind failed" = 0**, 79.6%
+true ambiguity) and scala on cats-effect (**9,974 rows → B2 = 0**, 71.95% ambiguity). **The ambiguity is the
+domain's shape** — a fluent DSL / tagable-final library where every call is an extension on a common
+receiver. **The separating information is the receiver's INFERRED type, which a per-file model cannot supply
+at those call sites.** The remedy is cross-module method-return inference: a named instrument with its own
+budget, not an open defect.
+
+## The four zero types — a verdict each, none assumed
+
+- **`decorates` — WAS A MISSING EMITTER, now FIXED** (`2f4ab396f` + `80d8143ae`). The instrument read 0 while
+  `extractAnnotations` was called **13 times**: *the payload carried the data and no edge did.* Now
+  **3,701 edges on Exposed**, with the 3,620 platform-annotation rows **deliberately unclaimed** — the bar
+  for claiming them (census, `strict-absent`, `extFAIL 0`, both invariants, fixture, mutant) was not met and
+  was not faked. This is the round's single largest single-type recovery.
+- **`renders` — REAL ABSENCE, and the diagnosis that said otherwise was MINE and it was WRONG.**
+  I reported the gate as unsatisfiable; the lane wrote the fixture that would prove it and it **passed first
+  run**. The phase order refutes me — `:651-653` runs PHASE 1 `extractSymbolsWithScoping` (whole symbol list)
+  before PHASE 2 emits edges, so in-file forward references resolve (3/3 measured). The real limit is
+  narrower: the composable set is **per-file**, so an imported component cannot match — and the corpus
+  carries **0 `androidx.compose` imports and 0 `@Composable` sites**, verified independently. **An unverifiable
+  emitter is worse than a recorded absence**, so it was not built.
+- **`mixes_in` — COVERED BY `implements`/`extends`, not absent.** Kotlin's mixin mechanism is interface
+  delegation via `by`, the compiler generates the delegating members, and **KDJ-22 (`0a3b77925`) fixed the
+  real defect**: `findChildByType` reads direct children and the grammar nests the type one level deeper for
+  `by` than for `: Base` or `: Base()`, so **12 real delegation sites published 0 `implements` / 0 `extends`**
+  and `: Base(), Speaker by d` silently lost the delegated half. Groovy reached the identical verdict by a
+  different route (`@Mixin` removed in Groovy 2.3; a separate value would double-count one construct).
+- **`part_of` — REAL ABSENCE.** It is a **Dart-only** concept (`types.ts:162-190`, `part`/`part of`
+  directives). Mapping kotlin's companion/containment shapes onto it would put a Dart label on a Kotlin
+  construct. **`depends` is absent fleet-wide** (0 emitters in any of the 20+ analyzers; `DependsOn` was
+  removed from the enum on 2026-10-17).
+
+## What was NOT done, priced rather than implied
+
+- **The `calls` receiver channel** — needs cross-module method-return inference; its own budget.
+- **`instantiates` / `imports` claims** — a cause table exists for neither at population scale; both are
+  dotted-or-bare target classes where the standing bar applies.
+- **The 3,620 platform-annotation rows** — unclaimed, bar stated.
+- **`--dump` mechanics worth knowing**: `BB_DUMP_LABEL` filters BEFORE the dump's bound. Without it the bound
+  is consumed by `calls` and a `--dump | grep <other>` reads as "no such rows" when the truth is "the bound
+  was reached before that type was seen". **A filter applied after a bound is not a filter.**
+
+## What this lane contributed that the fleet now depends on
+
+1. **The self-resolution disclosure — 368 ancestor vs 2,037 self-bound (15.3% / 84.7%).** This is the finding
+   that stopped a **100% `overrides` rate being read as health anywhere in the fleet**. Groovy is
+   100%-self-bound *by mechanism* and scala is 78.4% ancestor-verified *by tier*; without kotlin measuring
+   its own split, none of the three numbers would have been comparable, and every lane's page now carries
+   the caveat because this one did first.
+2. **Correcting the Lead with a red fixture instead of an argument.** My `renders` diagnosis was false; the
+   phase-order proof settled it in one turn. **That behaviour is what makes a supervisor's errors cheap, and
+   the next Lead should be told it is expected rather than remarkable.**
+3. **Catching its own false zeros before writing them up** — `withRange 0.0%` came from reading `s.range`
+   when the analyzer uses top-level `startLine`. That produced the rule the round now states in three
+   places: **a count is evidence only for exactly the query that produced it.**
+4. **KOTLIN-D1 re-ruled rather than quietly overridden** — the ruling that called annotations "passive
+   metadata, never an edge" was falsified by its own falsifier not firing, and the old text is preserved
+   under `coverage.superseded`. **A ruling that rests on "the analyzer does not emit this" is falsified the
+   moment the payload exists and no edge does.**
+
+## The four artefacts a reopened lane reads first
+
+1. **This page** — the residual by named cause, the gates, and the four type verdicts.
+2. **`docs/analyzers/kotlin.md`** — the symbol contract, the relationship ontology, and the
+   supported/unsupported construct lists.
+3. **`validation/m14/instruments/kotlin/incoming-declaration.json`** — the per-type counts, with
+   `analyzerDigestNote` naming exactly which of them are SUPERSEDED (`decorates` 0 → 3,701; `overrides` 7 →
+   2,405; population 2,346 → 2,369) so a stale file cannot speak for a fixed analyzer.
+4. **The censuses under `validation/m14/measurements/`** — the Exposed arm, the component and delegation
+   censuses, and the calls cause table.
+
+**One permanent teammate per language, briefed from these files and not from a transcript.** The transcript
+is a mechanical action log; it is expected to be lost, and this page is what survives it.
+
+**BOOM — kotlin is closed.** Nothing in this lane has a live thread.
