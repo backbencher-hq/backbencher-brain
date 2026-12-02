@@ -2,19 +2,19 @@
   "schemaVersion": 1,
   "milestone": "M12",
   "purpose": "ast_driven_regex_census_across_wired_analyzers",
-  "generatedAt": "2026-11-29T08:58:49.561Z",
+  "generatedAt": "2026-12-02T21:29:30.096Z",
   "describes": "HEAD blobs (git show HEAD:src/ast/...)",
   "parser": "tree-sitter-typescript (project WASM pipeline)",
   "methodology": "parse analyzer source with tree-sitter; walk for regex literal nodes and RegExp constructors; record location, operation, receiver category, and preliminary classification",
-  "totalRegexUsages": 25,
+  "totalRegexUsages": 38,
   "analyzersScanned": 50,
   "byClassification": {
-    "needs_review": 21,
+    "needs_review": 34,
     "normalization": 4
   },
   "byReceiverCategory": {
-    "identifier": 17,
-    "other": 4,
+    "other": 10,
+    "identifier": 24,
     "node_text": 4
   },
   "perFile": [
@@ -101,7 +101,7 @@
         },
         {
           "file": "real-ruby-analyzer.ts",
-          "line": 3638,
+          "line": 3649,
           "column": 37,
           "source": "/^::/",
           "operation": "replace",
@@ -112,7 +112,7 @@
         },
         {
           "file": "real-ruby-analyzer.ts",
-          "line": 3710,
+          "line": 3721,
           "column": 63,
           "source": "/\\\\/g",
           "operation": "replace",
@@ -123,7 +123,7 @@
         },
         {
           "file": "real-ruby-analyzer.ts",
-          "line": 3729,
+          "line": 3740,
           "column": 42,
           "source": "/^::/",
           "operation": "replace",
@@ -134,7 +134,7 @@
         },
         {
           "file": "real-ruby-analyzer.ts",
-          "line": 3870,
+          "line": 3881,
           "column": 34,
           "source": "/\\/$/",
           "operation": "replace",
@@ -145,7 +145,7 @@
         },
         {
           "file": "real-ruby-analyzer.ts",
-          "line": 3925,
+          "line": 3936,
           "column": 81,
           "source": "/\\\\/g",
           "operation": "replace",
@@ -156,7 +156,7 @@
         },
         {
           "file": "real-ruby-analyzer.ts",
-          "line": 4422,
+          "line": 4433,
           "column": 61,
           "source": "/^::/",
           "operation": "replace",
@@ -167,7 +167,7 @@
         },
         {
           "file": "real-ruby-analyzer.ts",
-          "line": 4616,
+          "line": 4637,
           "column": 31,
           "source": "/\\.rb$/",
           "operation": "replace",
@@ -178,7 +178,7 @@
         },
         {
           "file": "real-ruby-analyzer.ts",
-          "line": 4637,
+          "line": 4658,
           "column": 24,
           "source": "/^::/",
           "operation": "replace",
@@ -189,7 +189,7 @@
         },
         {
           "file": "real-ruby-analyzer.ts",
-          "line": 4653,
+          "line": 4674,
           "column": 31,
           "source": "/^::/",
           "operation": "replace",
@@ -200,7 +200,7 @@
         },
         {
           "file": "real-ruby-analyzer.ts",
-          "line": 4766,
+          "line": 4787,
           "column": 34,
           "source": "/^::/",
           "operation": "replace",
@@ -213,11 +213,55 @@
     },
     {
       "file": "real-elixir-analyzer.ts",
-      "count": 3,
+      "count": 9,
       "usages": [
         {
           "file": "real-elixir-analyzer.ts",
-          "line": 3478,
+          "line": 3652,
+          "column": 22,
+          "source": "/(^|\\n)([ \\t]*)(defp?\\s+deps\\s+do)\\b/",
+          "operation": "test",
+          "receiver": "text",
+          "receiverCategory": "identifier",
+          "classification": "needs_review",
+          "justification": ""
+        },
+        {
+          "file": "real-elixir-analyzer.ts",
+          "line": 3658,
+          "column": 28,
+          "source": "new RegExp(`\\\\n${indent}end\\\\b`)",
+          "operation": "constructor",
+          "receiver": "",
+          "receiverCategory": "other",
+          "classification": "needs_review",
+          "justification": ""
+        },
+        {
+          "file": "real-elixir-analyzer.ts",
+          "line": 3662,
+          "column": 18,
+          "source": "/\\r?\\n/",
+          "operation": "split",
+          "receiver": "live",
+          "receiverCategory": "identifier",
+          "classification": "needs_review",
+          "justification": ""
+        },
+        {
+          "file": "real-elixir-analyzer.ts",
+          "line": 3667,
+          "column": 39,
+          "source": "/\\{\\s*:(\"?)([A-Za-z0-9_?!]+)\\1\\s*,/g",
+          "operation": "other",
+          "receiver": "live",
+          "receiverCategory": "identifier",
+          "classification": "needs_review",
+          "justification": ""
+        },
+        {
+          "file": "real-elixir-analyzer.ts",
+          "line": 3709,
           "column": 47,
           "source": "/\\/\\d+$/",
           "operation": "replace",
@@ -228,7 +272,29 @@
         },
         {
           "file": "real-elixir-analyzer.ts",
-          "line": 3596,
+          "line": 3718,
+          "column": 31,
+          "source": "/^:/",
+          "operation": "replace",
+          "receiver": "bare",
+          "receiverCategory": "identifier",
+          "classification": "needs_review",
+          "justification": ""
+        },
+        {
+          "file": "real-elixir-analyzer.ts",
+          "line": 3728,
+          "column": 47,
+          "source": "/\\/\\d+$/",
+          "operation": "replace",
+          "receiver": "String(target ?? \"\")",
+          "receiverCategory": "other",
+          "classification": "needs_review",
+          "justification": ""
+        },
+        {
+          "file": "real-elixir-analyzer.ts",
+          "line": 3849,
           "column": 51,
           "source": "/^\"|\"$/g",
           "operation": "replace",
@@ -239,11 +305,50 @@
         },
         {
           "file": "real-elixir-analyzer.ts",
-          "line": 3639,
+          "line": 3892,
           "column": 92,
           "source": "/^\"|\"$/g",
           "operation": "replace",
           "receiver": "a.text",
+          "receiverCategory": "node_text",
+          "classification": "normalization",
+          "justification": ""
+        }
+      ]
+    },
+    {
+      "file": "real-swift-analyzer.ts",
+      "count": 3,
+      "usages": [
+        {
+          "file": "real-swift-analyzer.ts",
+          "line": 276,
+          "column": 29,
+          "source": "/^(Sec|SC|CF|UTType)(?=[A-Z][a-z])/",
+          "operation": "other",
+          "receiver": "",
+          "receiverCategory": "other",
+          "classification": "needs_review",
+          "justification": ""
+        },
+        {
+          "file": "real-swift-analyzer.ts",
+          "line": 2589,
+          "column": 96,
+          "source": "/\\s+/g",
+          "operation": "replace",
+          "receiver": "child.text",
+          "receiverCategory": "node_text",
+          "classification": "normalization",
+          "justification": ""
+        },
+        {
+          "file": "real-swift-analyzer.ts",
+          "line": 2591,
+          "column": 64,
+          "source": "/\\s+/g",
+          "operation": "replace",
+          "receiver": "this.findReturnType(node)?.text",
           "receiverCategory": "node_text",
           "classification": "normalization",
           "justification": ""
@@ -279,42 +384,110 @@
       ]
     },
     {
-      "file": "real-swift-analyzer.ts",
+      "file": "real-groovy-analyzer.ts",
       "count": 2,
       "usages": [
         {
-          "file": "real-swift-analyzer.ts",
-          "line": 2436,
-          "column": 96,
-          "source": "/\\s+/g",
-          "operation": "replace",
-          "receiver": "child.text",
-          "receiverCategory": "node_text",
-          "classification": "normalization",
+          "file": "real-groovy-analyzer.ts",
+          "line": 3346,
+          "column": 12,
+          "source": "/^[A-Za-z_$]/",
+          "operation": "test",
+          "receiver": "type",
+          "receiverCategory": "identifier",
+          "classification": "needs_review",
           "justification": ""
         },
         {
-          "file": "real-swift-analyzer.ts",
-          "line": 2438,
-          "column": 64,
-          "source": "/\\s+/g",
+          "file": "real-groovy-analyzer.ts",
+          "line": 3535,
+          "column": 62,
+          "source": "/^extends\\s*/",
           "operation": "replace",
-          "receiver": "this.findReturnType(node)?.text",
-          "receiverCategory": "node_text",
-          "classification": "normalization",
+          "receiver": "String(bound.text)",
+          "receiverCategory": "other",
+          "classification": "needs_review",
           "justification": ""
         }
       ]
     },
     {
-      "file": "real-powershell-analyzer.ts",
+      "file": "real-clojure-analyzer.ts",
       "count": 1,
       "usages": [
         {
-          "file": "real-powershell-analyzer.ts",
-          "line": 4334,
-          "column": 19,
-          "source": "/^[A-Z][a-z]+-/",
+          "file": "real-clojure-analyzer.ts",
+          "line": 574,
+          "column": 29,
+          "source": "/\\.clj[sc]$/i",
+          "operation": "test",
+          "receiver": "String(filePath ?? \"\")",
+          "receiverCategory": "other",
+          "classification": "needs_review",
+          "justification": ""
+        }
+      ]
+    },
+    {
+      "file": "real-erlang-analyzer.ts",
+      "count": 1,
+      "usages": [
+        {
+          "file": "real-erlang-analyzer.ts",
+          "line": 877,
+          "column": 12,
+          "source": "/^[a-zA-Z_][A-Za-z0-9_]*$/",
+          "operation": "test",
+          "receiver": "rec",
+          "receiverCategory": "identifier",
+          "classification": "needs_review",
+          "justification": ""
+        }
+      ]
+    },
+    {
+      "file": "real-fsharp-analyzer.ts",
+      "count": 1,
+      "usages": [
+        {
+          "file": "real-fsharp-analyzer.ts",
+          "line": 2932,
+          "column": 33,
+          "source": "/\\.|::|:/",
+          "operation": "split",
+          "receiver": "target",
+          "receiverCategory": "identifier",
+          "classification": "needs_review",
+          "justification": ""
+        }
+      ]
+    },
+    {
+      "file": "real-javascript-analyzer.ts",
+      "count": 1,
+      "usages": [
+        {
+          "file": "real-javascript-analyzer.ts",
+          "line": 4412,
+          "column": 145,
+          "source": "/^[\"'`]|[\"'`]$/g",
+          "operation": "replace",
+          "receiver": "String(idx.text ?? \"\")",
+          "receiverCategory": "other",
+          "classification": "needs_review",
+          "justification": ""
+        }
+      ]
+    },
+    {
+      "file": "real-scala-analyzer.ts",
+      "count": 1,
+      "usages": [
+        {
+          "file": "real-scala-analyzer.ts",
+          "line": 3133,
+          "column": 34,
+          "source": "/[.:]/",
           "operation": "test",
           "receiver": "target",
           "receiverCategory": "identifier",

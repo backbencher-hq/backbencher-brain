@@ -1,0 +1,506 @@
+{
+  "instrument": "validation/m14/census/css-extended-census.ts",
+  "populationRule": "git-tracked per checkout · exts css,less,sass (script/m14/language-extensions.ts) · present on disk · <=1MiB · dedup realpath · root .corpus",
+  "population": {
+    "tracked": 1302,
+    "admitted": 1295,
+    "absent": 5,
+    "overCap": 2,
+    "repositories": 87,
+    "populationString": "parsed=1295/1295 admitted=1295 exts=css,less,sass index=no"
+  },
+  "sample": null,
+  "served": {
+    "wasmPath": "/home/ishaq2321/mcp/backbencher-brain/.agents/worktrees/css/wasm/tree-sitter-css.wasm",
+    "sha256": "e3ef97f902f804b733662853a5aca3a24eb1618ebcde282fcc8caf18b150d0c2",
+    "nodeTypeIds": 153,
+    "namedTypeNames": [
+      "at_keyword",
+      "from",
+      "nesting_selector",
+      "class_name",
+      "class_name",
+      "class_name",
+      "class_name",
+      "class_name",
+      "class_name",
+      "class_name",
+      "plain_value",
+      "plain_value",
+      "plain_value",
+      "important",
+      "string_content",
+      "string_content",
+      "escape_sequence",
+      "unit",
+      "identifier",
+      "identifier",
+      "at_keyword",
+      "js_comment",
+      "comment",
+      "plain_value",
+      "important_value",
+      "stylesheet",
+      "import_statement",
+      "media_statement",
+      "charset_statement",
+      "namespace_statement",
+      "keyframes_statement",
+      "keyframe_block_list",
+      "keyframe_block",
+      "to",
+      "supports_statement",
+      "scope_statement",
+      "postcss_statement",
+      "at_rule",
+      "rule_set",
+      "selectors",
+      "block",
+      "universal_selector",
+      "class_selector",
+      "pseudo_class_selector",
+      "pseudo_element_selector",
+      "id_selector",
+      "attribute_selector",
+      "child_selector",
+      "descendant_selector",
+      "sibling_selector",
+      "adjacent_sibling_selector",
+      "namespace_selector",
+      "arguments",
+      "arguments",
+      "arguments",
+      "arguments",
+      "declaration",
+      "declaration",
+      "feature_query",
+      "parenthesized_query",
+      "binary_query",
+      "unary_query",
+      "selector_query",
+      "parenthesized_value",
+      "color_value",
+      "string_value",
+      "integer_value",
+      "float_value",
+      "grid_value",
+      "call_expression",
+      "binary_expression",
+      "arguments",
+      "class_name",
+      "attribute_name",
+      "feature_name",
+      "function_name",
+      "id_name",
+      "keyframes_name",
+      "keyword_query",
+      "namespace_name",
+      "property_name",
+      "tag_name"
+    ],
+    "r1StemMatches": {
+      "decorat": [],
+      "annotation": [],
+      "attribute": [
+        "attribute_selector",
+        "attribute_name"
+      ],
+      "application": [],
+      "modifier": [],
+      "render": [],
+      "component": [],
+      "jsx": [],
+      "template": [],
+      "markup": [],
+      "element": [
+        "pseudo_element_selector"
+      ],
+      "part": [],
+      "mixin": [],
+      "content": [
+        "string_content",
+        "string_content"
+      ],
+      "include": [],
+      "apply": [],
+      "compose": []
+    }
+  },
+  "counts": {
+    "files": 1295,
+    "filesRead": 1295,
+    "filesFailed": 0,
+    "filesWithErrors": 425,
+    "errorNodes": 120228,
+    "importSites": 251,
+    "importPlainFileForm": 126,
+    "importCssUrlForm": 33,
+    "importCssMediaForm": 22,
+    "importCssDotCssForm": 69,
+    "importCssProtocolForm": 0,
+    "importOtherShape": 1,
+    "importPlainFileFormLess": 51,
+    "importPlainFileFormCss": 10,
+    "importPlainFileFormSass": 65,
+    "importPlainFormNamesProjectFile": 114,
+    "importPlainFormNamesNothingAdmitted": 12,
+    "atFunctionSites": 10,
+    "atFunctionNameSamples": [
+      "Documenter.jl/assets/html/scss/bulma/utilities/functions.sass: @function",
+      "Documenter.jl/assets/html/scss/bulma/utilities/functions.sass: @function",
+      "Documenter.jl/assets/html/scss/bulma/utilities/functions.sass: @function",
+      "Documenter.jl/assets/html/scss/bulma/utilities/functions.sass: @function",
+      "Documenter.jl/assets/html/scss/bulma/utilities/functions.sass: @function",
+      "Documenter.jl/assets/html/scss/bulma/utilities/functions.sass: @function",
+      "Documenter.jl/assets/html/scss/bulma/utilities/functions.sass: @function",
+      "Documenter.jl/assets/html/scss/bulma/utilities/functions.sass: @function",
+      "Documenter.jl/assets/html/scss/bulma/utilities/functions.sass: @function",
+      "Documenter.jl/assets/html/scss/bulma/utilities/functions.sass: @function"
+    ],
+    "atFunctionDeclaredNames": [
+      "bulmaDarken",
+      "bulmaLighten",
+      "bulmaRgba",
+      "colorLuminance",
+      "divide",
+      "findColorInvert",
+      "findDarkColor",
+      "findLightColor",
+      "mergeColorMaps",
+      "powerNumber"
+    ],
+    "atFunctionInvokedNames": [],
+    "callExpressionNodes": 341705,
+    "callExpressionDistinctNames": 90,
+    "callExpressionNonBuiltinNames": 30,
+    "callExpressionNonBuiltinSamples": [
+      "translateZ",
+      "-moz-linear-gradient",
+      "-webkit-linear-gradient",
+      "expression",
+      "-webkit-calc",
+      "-moz-calc",
+      "-o-calc",
+      "Alpha",
+      "lighten",
+      "-webkit-gradient",
+      "from",
+      "to",
+      "color-stop",
+      "light-dark",
+      "-o-radial-gradient",
+      "-moz-radial-gradient",
+      "-webkit-radial-gradient",
+      "content",
+      "leader",
+      "target-counter",
+      "-o-linear-gradient",
+      "alpha",
+      "theme",
+      "-ms-linear-gradient",
+      "s",
+      "l",
+      "tint",
+      "color-mod",
+      "lightness",
+      "svg-load"
+    ],
+    "composesDeclarations": 0,
+    "composesFromDeclarations": 0,
+    "exportBlockRuleSets": 0,
+    "applySites": 247,
+    "applyUtilityTokens": 546,
+    "composesAppliesClass": 0,
+    "lessMixinInvokeLines": 13,
+    "lessMixinInvokeFiles": 5,
+    "lessMixinInvokeSamples": [
+      "bulma/docs/assets/vendor/fontawesome-free-5.15.2-web/less/_larger.less: .larger(10);",
+      "bulma/docs/vendor/fontawesome-free-5.15.2-web/less/_larger.less: .larger(10);",
+      "bulma/docs/vendor/fontawesome-free-6.5.2-web/less/_mixins.less: .fa-sr-only();",
+      "bulma/docs/vendor/fontawesome-free-6.5.2-web/less/_mixins.less: .fa-icon;",
+      "bulma/docs/vendor/fontawesome-free-6.5.2-web/less/_mixins.less: .fa-solid;",
+      "bulma/docs/vendor/fontawesome-free-6.5.2-web/less/_mixins.less: .fa-icon;",
+      "bulma/docs/vendor/fontawesome-free-6.5.2-web/less/_mixins.less: .fa-regular;",
+      "bulma/docs/vendor/fontawesome-free-6.5.2-web/less/_mixins.less: .fa-icon;",
+      "bulma/docs/vendor/fontawesome-free-6.5.2-web/less/_mixins.less: .fa-brands;",
+      "bulma/docs/vendor/fontawesome-free-6.5.2-web/less/_screen-reader.less: .fa-sr-only();",
+      "bulma/docs/vendor/fontawesome-free-6.5.2-web/less/_screen-reader.less: .fa-sr-only-focusable();",
+      "bulma/docs/vendor/fontawesome-free-6.5.2-web/less/_sizing.less: .sizes-literal(10);"
+    ],
+    "lessMixinInvokeInCleanFiles": 0,
+    "lessMixinInvokeInErrorFiles": 13,
+    "importantSites": 43388,
+    "atMixinKeywordSites": 0,
+    "contentDeclarations": 29086,
+    "contentCapitalizedComponentShape": 0,
+    "contentCapitalizedInStringValue": 0,
+    "pseudoElementSelectors": 38056
+  },
+  "plainFormTargets": [
+    [
+      "_variables.less",
+      15
+    ],
+    [
+      "tailwindcss",
+      5
+    ],
+    [
+      "../utilities/mixins",
+      4
+    ],
+    [
+      "tw-animate-css",
+      4
+    ],
+    [
+      "../utilities/controls",
+      3
+    ],
+    [
+      "_mixins.less",
+      3
+    ],
+    [
+      "_core.less",
+      3
+    ],
+    [
+      "_fixed-width.less",
+      3
+    ],
+    [
+      "_list.less",
+      3
+    ],
+    [
+      "_bordered-pulled.less",
+      3
+    ],
+    [
+      "_animated.less",
+      3
+    ],
+    [
+      "_rotated-flipped.less",
+      3
+    ],
+    [
+      "_stacked.less",
+      3
+    ],
+    [
+      "_icons.less",
+      3
+    ],
+    [
+      "_screen-reader.less",
+      3
+    ],
+    [
+      "_shims.less",
+      3
+    ],
+    [
+      "other",
+      2
+    ],
+    [
+      "initial-variables",
+      2
+    ],
+    [
+      "_larger.less",
+      2
+    ],
+    [
+      "minireset",
+      1
+    ],
+    [
+      "generic",
+      1
+    ],
+    [
+      "animations",
+      1
+    ],
+    [
+      "breadcrumb",
+      1
+    ],
+    [
+      "card",
+      1
+    ],
+    [
+      "dropdown",
+      1
+    ],
+    [
+      "level",
+      1
+    ],
+    [
+      "media",
+      1
+    ],
+    [
+      "menu",
+      1
+    ],
+    [
+      "message",
+      1
+    ],
+    [
+      "modal",
+      1
+    ],
+    [
+      "navbar",
+      1
+    ],
+    [
+      "pagination",
+      1
+    ],
+    [
+      "panel",
+      1
+    ],
+    [
+      "tabs",
+      1
+    ],
+    [
+      "box",
+      1
+    ],
+    [
+      "button",
+      1
+    ],
+    [
+      "container",
+      1
+    ],
+    [
+      "content",
+      1
+    ],
+    [
+      "icon",
+      1
+    ],
+    [
+      "image",
+      1
+    ],
+    [
+      "notification",
+      1
+    ],
+    [
+      "progress",
+      1
+    ],
+    [
+      "table",
+      1
+    ],
+    [
+      "tag",
+      1
+    ],
+    [
+      "title",
+      1
+    ],
+    [
+      "shared",
+      1
+    ],
+    [
+      "input-textarea",
+      1
+    ],
+    [
+      "checkbox-radio",
+      1
+    ],
+    [
+      "select",
+      1
+    ],
+    [
+      "file",
+      1
+    ],
+    [
+      "tools",
+      1
+    ],
+    [
+      "columns",
+      1
+    ],
+    [
+      "tiles",
+      1
+    ],
+    [
+      "color",
+      1
+    ],
+    [
+      "flexbox",
+      1
+    ],
+    [
+      "float",
+      1
+    ],
+    [
+      "overflow",
+      1
+    ],
+    [
+      "position",
+      1
+    ],
+    [
+      "spacing",
+      1
+    ],
+    [
+      "typography",
+      1
+    ]
+  ],
+  "plainFormSamples": [
+    "Documenter.jl/assets/html/scss/bulma/base/_all.sass: @import \"minireset\"",
+    "Documenter.jl/assets/html/scss/bulma/base/_all.sass: @import \"generic\"",
+    "Documenter.jl/assets/html/scss/bulma/base/_all.sass: @import \"animations\"",
+    "Documenter.jl/assets/html/scss/bulma/components/_all.sass: @import \"breadcrumb\"",
+    "Documenter.jl/assets/html/scss/bulma/components/_all.sass: @import \"card\"",
+    "Documenter.jl/assets/html/scss/bulma/components/_all.sass: @import \"dropdown\"",
+    "Documenter.jl/assets/html/scss/bulma/components/_all.sass: @import \"level\"",
+    "Documenter.jl/assets/html/scss/bulma/components/_all.sass: @import \"media\"",
+    "Documenter.jl/assets/html/scss/bulma/components/_all.sass: @import \"menu\"",
+    "Documenter.jl/assets/html/scss/bulma/components/_all.sass: @import \"message\"",
+    "Documenter.jl/assets/html/scss/bulma/components/_all.sass: @import \"modal\"",
+    "Documenter.jl/assets/html/scss/bulma/components/_all.sass: @import \"navbar\"",
+    "Documenter.jl/assets/html/scss/bulma/components/_all.sass: @import \"pagination\"",
+    "Documenter.jl/assets/html/scss/bulma/components/_all.sass: @import \"panel\"",
+    "Documenter.jl/assets/html/scss/bulma/components/_all.sass: @import \"tabs\""
+  ],
+  "notes": {
+    "part_of": "the falsifier class is importPlainFileForm: one string_value child, specifier not .css/url/media/protocol — the FILE-INCLUSION form (LESS inlines these at compile time; plain CSS treats every @import as a stylesheet LOAD). The extension split (importPlainFileFormLess/Css/Sass) and the projectFileExists probe (importPlainFormNamesProjectFile) decide the rung.",
+    "calls": "the falsifier class is a user-defined function: atFunctionSites (CSS Functions & Mixins L4 `@function --add(a,b)`), atFunctionDeclaredNames and atFunctionInvokedNames. CSS-D14's 341,698 call_expression nodes over 90 names ALL built-ins predates the population correction (css,less,sass). Measured on the FULL population: 10 @function declarations (all in one vendored Bulma .sass file), 0 invocations of any declared name — the falsifier does NOT fire.",
+    "exports": "the falsifier class is composesDeclarations/composesFromDeclarations/exportBlockRuleSets — the CSS-Modules convention, counted on the tree. CSS-D14's zero predates the `.less` admission; this census closes the .less half: 0 on the full css,less,sass population.",
+    "decorates": "the near miss is importantSites (!important — a modifier naming no callable), counted beside the ruling as scss did. 43,383 sites, 0 naming a callable; the served build's 82 named types match 0 decorator stems.",
+    "renders": "the near miss is contentDeclarations (a VALUE, not a component: 29,086 sites, 0 with a capitalized IDENTIFIER-shaped component name — the scss quoted-string split is preserved at 0 too) and applySites/applyUtilityTokens (Tailwind's utility LIST: 247 parse-anchored at_rule sites / 546 tokens; the text-level bound is 2,939, the difference being ERROR-recovered text where no at_rule forms).",
+    "mixes_in": "the falsifier is a construct that APPLIES a mixin. Plain CSS has none (atMixinKeywordSites 0). The .less half of THIS lane's population has the Sass-extension shape: lessMixinInvokeLines (text statement lines `.larger(10);`) whose PARSE placement is the rung decision — lessMixinInvokeInErrorFiles vs lessMixinInvokeInCleanFiles. An invocation that exists only inside an ERROR subtree is not a node an analyzer can walk: R3 is unavailable for want of a target node, and R2 (a grammar patch) would teach the CSS grammar LESS, which is a different language's grammar with its own lane precedent (tree-sitter-less does not exist in this repo's grammar set)."
+  }
+}
