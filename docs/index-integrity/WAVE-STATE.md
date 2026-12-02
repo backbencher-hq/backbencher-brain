@@ -97,3 +97,37 @@ column the product reads as a fact about the code.**
 
 The tell is always the same: the number is *right about the producer* and *wrong about the
 world*, and no surface declares which one it is.
+
+## Wave-3 additions
+
+| id | what | evidence |
+|---|---|---|
+| **W20** | the byte-budget callback OVERWROTE the engine's caller total | before: `totalCallers 117` beside `exactCallers 200 + deeperCallers 800` (invariant false by 8.5x). After: `totalCallers 1000`, `returnedCallers 117`, `exact+cascaded+deeper === totalCallers` → **true** |
+| **W13** | auto-refresh bounded files and bytes but not TIME | wall-clock deadline now declines and answers from the existing index; 336 s stall → bounded |
+| **D12** | the meta-gate that detects always-pass gates was in a suite that no aggregate ran | `verify:suite` wired into `npm run verify`; its own `noExit.length >= 0` conjunct armed |
+
+### W20's lesson about where a defect lives
+
+Hunter-a filed W20 pointing at `bb_graph`'s summary. The *reported* symptom was
+`exactCallers: 2 + cascadedCallers: 0` against `totalCallers: 30`. The actual root cause
+was two layers away and inverted: `graph-engine.ts` **never published `totalCallers` at
+all**, so the tool layer filled it from a different list — and then the byte-budget
+truncation callback replaced it *again* with the post-cut row count.
+
+The tell that this is the real mechanism and not a guess: the same payload claimed
+`totalCallers 117`, `exactCallers 200`, and `deeperCallers 800` simultaneously. No count
+mechanism that counts one list can produce that; only two different lists can. **When a
+summary's parts do not sum to its total, stop reading the summary and find the second
+counter.** The ledger's stated numbers (2/0/30) were a smaller instance of the same thing.
+
+## Status at the end of this wave
+
+Gates: backbone **38/38**, symbol-name admission **16/16**, tsc clean.
+Ledger: **45 FIXED**, **21 not-defects**, **58 open**.
+Reviewer wave-1: 4 of 18 analyzer/tool findings fixed by lead (W9–W12), W20 and W13 since.
+
+Open by owner:
+- **lead**: C7, D4, D5(dupes), D7, D8, D10, D11, D12, K1/K2/K3/K5/K6/K7/K9/K10/K11/K12/K16/K17, R2, R5, R6
+- **fixer-analyzer** (dead, needs resume): W6, W7, A2, A4, G1, G2/G3/G4, G9, H2, I9, J6
+- **fixer-tools** (running): D7, L7/L8, B4/C4/C5, F7, D4
+- **never launched**: E1–E9, F1–F5, G5/G6/G7/G10/G11
