@@ -42,5 +42,26 @@ C7 full-pass resolution wall-time · R1/R2/R9 (gated on C7) · R4/R5/R6/R7 (need
 per-phase outcome records) · K16/K17 (duplicate-edge id/line) · taint 0 flows in 0ms
 (declared VOID, root cause not isolated) · ledger E/G/H sections.
 
+## A/B benchmarking campaign — resumed and verified (2026-12-02)
+
+The published agent-utility result (delta -0.049, p=0.33) was measured 2026-11-30, two days
+BEFORE the index repair landed (7b5b82e7d, 2026-12-02). During that window FTS was empty and
+unfillable, the configured embedding space was at 0% coverage, cross-language had 0 edges, and
+resolution died with SQLITE_FULL. So the published number measures bb's degraded FALLBACK path,
+not bb. Recorded in docs/benchmarks/CAMPAIGN-VALIDITY.md.
+
+The quarantine gate that exists to prevent exactly this was `partial` (PROTOCOL-VS-EXECUTION
+row 10): it demoted only on a literal MODEL_MISMATCH string, so a 0%-coverage index scored
+GREEN. Fixed: run-arm.ts now REFUSES such a cell (status=invalid, reason index-unhealthy), and
+the predicate lives in one module (script/bench/lib/health-verdict.ts) that the selftest imports
+rather than re-types - the duplication was why the test agreed with the bug.
+
+Verified live: provider READY; one real cell ran (status=valid, 48 tool calls, 2.8M tokens,
+index_health=green, bb_mcp_mounted, skills_installed=0, probe_matches=55). Benchmark-era 0%
+reading -> REFUSED; current local-embedder 52.9% reading -> GREEN.
+
+Selftest 50/50 (mutation-verified: planting the old gate back gives 49/50). Backbone 31/31.
+
 ## Next
-A/B benchmarking campaign (benchmarks/ manifest W1-pinned; T1 replay, T3 localization).
+Run the full wave (13 tasks x 2 arms x reps) against the repaired index and publish WITH its
+health readings. Until then delta -0.049 remains history, not a result.
