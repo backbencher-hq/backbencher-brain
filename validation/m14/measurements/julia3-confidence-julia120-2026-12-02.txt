@@ -1,0 +1,143 @@
+control: absent-confidence detector FIRES on undefined/null/NaN/string and KEEPS numbers — 6 planted cases, all 6 distinguished
+julia confidence census — 120 of 941 admitted file(s) (repo=julia), parsed 120, threw 0
+store fill rule: parallel-indexer.ts:6486 `rel.confidence || 1.0` — an absent field is stored as 1.0
+edges 35862 · ABSENT 0 · distinct confidence values: 0.9, 0.95, 1
+
+PER TYPE
+type          edges   ABSENT   <0.7    0.7     0.75    0.8     0.85    0.9     0.95    1.0     >1.0    
+calls         18692   0        0       0       0       0       0       0       0       18692   0       
+references    9174    0        0       0       0       0       0       0       144     9030    0       
+uses          3989    0        0       0       0       0       0       3989    0       0       0       
+contains      1820    0        0       0       0       0       0       0       0       1820    0       
+exports       825     0        0       0       0       0       0       0       0       825     0       
+instantiates  513     0        0       0       0       0       0       513     0       0       0       
+decorates     384     0        0       0       0       0       0       0       0       384     0       
+extends       335     0        0       0       0       0       0       0       0       335     0       
+imports       112     0        0       0       0       0       0       0       0       112     0       
+part_of       18      0        0       0       0       0       0       0       0       18      0       
+
+BY EMISSION SITE (metadata marker → which branch of real-julia-analyzer.ts wrote it)
+  calls:plain                  rows 16307   absent 0    conf {"1":16307}
+      e.g. julia/base/abstractarray.jl:17 convert -> AbstractArray
+      e.g. julia/base/abstractarray.jl:43 size -> Int
+      e.g. julia/base/abstractarray.jl:44 size -> size
+  references:type-ref          rows 8920    absent 0    conf {"1":8920}
+      e.g. julia/base/abstractarray.jl:16 convert -> Type
+      e.g. julia/base/abstractarray.jl:16 convert -> T
+      e.g. julia/base/abstractarray.jl:17 convert -> AbstractArray
+  uses:field-read              rows 3989    absent 0    conf {"0.9":3989}
+      e.g. julia/base/abstractarray.jl:505 first -> take
+      e.g. julia/base/abstractarray.jl:555 last -> take
+      e.g. julia/base/abstractarray.jl:555 last -> reverse
+  contains                     rows 1820    absent 0    conf {"1":1820}
+      e.g. julia/base/abstractarray.jl:1374 CanonicalIndexError -> CanonicalIndexError.func
+      e.g. julia/base/abstractarray.jl:1375 CanonicalIndexError -> CanonicalIndexError.type
+      e.g. julia/base/abstractarray.jl:1376 CanonicalIndexError -> CanonicalIndexError.CanonicalIndexError
+  calls:macro                  rows 1424    absent 0    conf {"1":1424}
+      e.g. julia/base/abstractarray.jl:80 axes -> inline
+      e.g. julia/base/abstractarray.jl:141 axes1 -> inline
+      e.g. julia/base/abstractarray.jl:246 eltype -> isdefined
+  calls:ccall-foreign          rows 918     absent 0    conf {"1":918}
+      e.g. julia/base/array.jl:190 allocatedinline -> ccall
+      e.g. julia/base/array.jl:190 allocatedinline -> jl_stored_inline
+      e.g. julia/base/asyncevent.jl:27 AsyncCondition -> ccall
+  exports                      rows 825     absent 0    conf {"1":825}
+      e.g. julia/base/atomics.jl:7 root -> Atomic
+      e.g. julia/base/atomics.jl:7 root -> atomic_cas!
+      e.g. julia/base/atomics.jl:7 root -> atomic_xchg!
+  instantiates:ctor            rows 513     absent 0    conf {"0.9":513}
+      e.g. julia/base/abstractarray.jl:1380 error_if_canonical_getindex -> CanonicalIndexError
+      e.g. julia/base/abstractarray.jl:1476 error_if_canonical_setindex -> CanonicalIndexError
+      e.g. julia/base/abstractdict.jl:107 keys -> KeySet
+  decorates:macro              rows 384     absent 0    conf {"1":384}
+      e.g. julia/base/abstractarray.jl:331 throw_eachindex_mismatch_indices -> noinline
+      e.g. julia/base/abstractarray.jl:455 first -> propagate_inbounds
+      e.g. julia/base/abstractarray.jl:609 size_to_strides -> inline
+  extends:subtype              rows 335     absent 0    conf {"1":335}
+      e.g. julia/base/abstractarray.jl:16 T -> AbstractArray
+      e.g. julia/base/abstractarray.jl:753 T -> BitInteger
+      e.g. julia/base/abstractarray.jl:1218 T -> Number
+  references:qualified-0.95    rows 144     absent 0    conf {"0.95":144}
+      e.g. julia/base/abstractarray.jl:939 global -> name.max_methods
+      e.g. julia/base/abstractarray.jl:1628 dataids -> A.ref.mem
+      e.g. julia/base/abstractdict.jl:235 global -> name.max_methods
+  imports                      rows 112     absent 0    conf {"1":112}
+      e.g. julia/base/asyncmap.jl:3 root -> Base.Iterators
+      e.g. julia/base/atomics.jl:3 root -> .Base
+      e.g. julia/base/Base_compiler.jl:8 Base -> .Core.Intrinsics
+  references:import            rows 110     absent 0    conf {"1":110}
+      e.g. julia/base/asyncmap.jl:3 root -> Base.Iterators
+      e.g. julia/base/atomics.jl:3 root -> .Base
+      e.g. julia/base/Base_compiler.jl:8 root -> .Core.Intrinsics
+  part_of:include              rows 18      absent 0    conf {"1":18}
+      e.g. julia/base/binaryplatforms.jl:13 BinaryPlatforms -> cpuid.jl
+      e.g. julia/base/dict.jl:890 global -> hamt.jl
+      e.g. julia/base/docs/Docs.jl:66 global -> bindings.jl
+  calls:broadcast              rows 16      absent 0    conf {"1":16}
+      e.g. julia/base/abstractarray.jl:3456 _inner_mapslices! -> ifelse
+      e.g. julia/base/abstractarray.jl:3456 _inner_mapslices! -> Slice
+      e.g. julia/base/abstractarray.jl:3463 _inner_mapslices! -> first
+  calls:dynamic-include        rows 12      absent 0    conf {"1":12}
+      e.g. julia/base/Base_compiler.jl:29 include -> include
+      e.g. julia/base/Base_compiler.jl:35 Base -> include
+      e.g. julia/base/Base_compiler.jl:384 process_sysimg_args! -> include
+  calls:@ccall-foreign         rows 11      absent 0    conf {"1":11}
+      e.g. julia/base/Base.jl:45 array_new_memory -> jl_genericmemory_owner
+      e.g. julia/base/Base.jl:52 array_new_memory -> jl_string_to_genericmemory
+      e.g. julia/base/experimental.jl:548 make_io_thread -> jl_set_io_loop_tid
+  calls:adjoint-prime          rows 4       absent 0    conf {"1":4}
+      e.g. julia/base/docs/Docs.jl:613 isquotedmacrocall -> adjoint
+      e.g. julia/base/Enums.jl:220 global -> adjoint
+      e.g. julia/base/int.jl:48 global -> adjoint
+
+CALLS BY DOUBT CLASS (honest classes — never summed with confidence)
+  class                         rows    absent   conf
+  bare:cross-owner              7568    0        {"1":7568}
+      sites: {"calls:plain":6969,"calls:macro":577,"calls:broadcast":8,"calls:dynamic-include":12,"calls:ccall-foreign":2}
+      e.g. julia/base/abstractarray.jl:17 convert -> AbstractArray (files=2 decls=2 kinds=1)
+      e.g. julia/base/abstractarray.jl:44 size -> size (files=18 decls=20 kinds=2)
+      e.g. julia/base/abstractarray.jl:45 size -> length (files=23 decls=23 kinds=1)
+  bare:unique                   6192    0        {"1":6192}
+      sites: {"calls:plain":5006,"calls:macro":759,"calls:broadcast":4,"calls:ccall-foreign":419,"calls:adjoint-prime":4}
+      e.g. julia/base/abstractarray.jl:43 size -> Int (files=1 decls=1 kinds=1)
+      e.g. julia/base/abstractarray.jl:115 has_offset_axes -> _any_tuple (files=1 decls=1 kinds=1)
+      e.g. julia/base/abstractarray.jl:115 has_offset_axes -> Int (files=1 decls=1 kinds=1)
+  bare:declared-nowhere         3118    0        {"1":3118}
+      sites: {"calls:plain":2541,"calls:macro":72,"calls:ccall-foreign":497,"calls:@ccall-foreign":7,"calls:broadcast":1}
+      e.g. julia/base/abstractarray.jl:81 axes -> OneTo (files=0 decls=0 kinds=0)
+      e.g. julia/base/abstractarray.jl:135 require_one_based_indexing -> throw (files=0 decls=0 kinds=0)
+      e.g. julia/base/abstractarray.jl:140 axes1 -> OneTo (files=0 decls=0 kinds=0)
+  bare:multi-kind-one-file      846     0        {"1":846}
+      sites: {"calls:plain":832,"calls:broadcast":1,"calls:macro":13}
+      e.g. julia/base/abstractarray.jl:135 require_one_based_indexing -> ArgumentError (files=1 decls=2 kinds=2)
+      e.g. julia/base/abstractarray.jl:169 keys -> CartesianIndices (files=1 decls=2 kinds=2)
+      e.g. julia/base/abstractarray.jl:244 eltype -> ArgumentError (files=1 decls=2 kinds=2)
+  qualified:head-declared       603     0        {"1":603}
+      sites: {"calls:plain":598,"calls:macro":2,"calls:@ccall-foreign":3}
+      e.g. julia/base/abstractarray.jl:1421 _to_subscript_indices -> IteratorsMD.split (files=1 decls=1 kinds=1)
+      e.g. julia/base/abstractarray.jl:3432 mapslices -> Base.OneTo (files=3 decls=3 kinds=2)
+      e.g. julia/base/abstractarraymath.jl:158 _insertdims -> Base._foldoneto (files=3 decls=3 kinds=2)
+  qualified:head-external       351     0        {"1":351}
+      sites: {"calls:plain":348,"calls:macro":1,"calls:broadcast":1,"calls:@ccall-foreign":1}
+      e.g. julia/base/abstractarray.jl:505 first -> Iterators.take (files=0 decls=0 kinds=0)
+      e.g. julia/base/abstractarray.jl:555 last -> Iterators.take (files=0 decls=0 kinds=0)
+      e.g. julia/base/abstractarray.jl:555 last -> Iterators.reverse (files=0 decls=0 kinds=0)
+  bare:multi-method             14      0        {"1":14}
+      sites: {"calls:plain":13,"calls:broadcast":1}
+      e.g. julia/base/abstractarraymath.jl:446 repeat -> repeat (files=1 decls=2 kinds=1)
+      e.g. julia/base/arrayshow.jl:118 print_matrix_row -> repeat (files=1 decls=2 kinds=1)
+      e.g. julia/base/arrayshow.jl:138 print_matrix_vdots -> repeat (files=1 decls=2 kinds=1)
+
+ROWS PER CALL SITE — the binding-claim test: 13736 sites, 3743 carrying more than one calls row
+  shapes: {"n=2:call+call":2467,"n=4:call+call+call+call":166,"n=3:call+call+call":656,"n=5:call+call+call+call+call":26,"n=5:call+call+call+foreign+ccall+foreign+ccall":3,"n=6:call+call+call+call+call+call":6,"n=2:foreign+ccall+foreign+ccall":305,"n=4:call+call+foreign+ccall+foreign+ccall":12,"n=2:call+foreign+ccall":19,"n=3:call+foreign+ccall+foreign+ccall":75,"n=3:call+call+foreign+ccall":5,"n=9:call+call+call+call+call+call+call+call+call":1,"n=4:call+call+call+foreign+ccall":1,"n=3:foreign+ccall+foreign+ccall+foreign+ccall":1}
+  julia/base/abstractarray.jl:81 -> 2
+  julia/base/abstractarray.jl:102 -> 2
+  julia/base/abstractarray.jl:115 -> 4
+  julia/base/abstractarray.jl:135 -> 3
+  julia/base/abstractarray.jl:141 -> 2
+
+SUB-0.7 FLOOR: 0 of 35862 rows (0.0%)
+ABSENT: 0 — a measured zero with the control above proven able to fire
+
+1.0-IS-A-NAME CONTROL: 31216 rows at 1.0 · 0 with a NON-NAME target
+  (any confidence) 0 non-name target row(s) in the whole arm

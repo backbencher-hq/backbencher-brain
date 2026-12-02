@@ -1,0 +1,652 @@
+{
+  "instrument": "script/m14/julia3-confidence-census.ts",
+  "oneZeroNameControl": {
+    "rowsAtOne": 31216,
+    "rowsAtOneWithNonNameTarget": 0,
+    "nonNameAtOne": [],
+    "rowsAnyConfWithNonNameTarget": 0,
+    "nonNameAnyConf": []
+  },
+  "population": {
+    "corpus": "/home/ishaq2321/bb_tests/repositories",
+    "repo": "julia",
+    "sample": 120,
+    "populationMode": "contiguous-prefix",
+    "admitted": 941,
+    "measured": 120,
+    "bounded": true,
+    "parsed": 120,
+    "threw": 0
+  },
+  "storeFillRule": "parallel-indexer.ts:6486 `rel.confidence || 1.0` — an absent field is stored as 1.0",
+  "totals": {
+    "edges": 35862,
+    "absent": 0,
+    "callsRows": 18692,
+    "crossOwnerCalls": 7568
+  },
+  "perType": {
+    "extends": {
+      "edges": 335,
+      "hist": {
+        "<0.7": 0,
+        "0.7": 0,
+        "0.75": 0,
+        "0.8": 0,
+        "0.85": 0,
+        "0.9": 0,
+        "0.95": 0,
+        "1.0": 335,
+        ">1.0": 0,
+        "ABSENT": 0
+      },
+      "absent": 0,
+      "distinct": {
+        "1": 335
+      }
+    },
+    "references": {
+      "edges": 9174,
+      "hist": {
+        "<0.7": 0,
+        "0.7": 0,
+        "0.75": 0,
+        "0.8": 0,
+        "0.85": 0,
+        "0.9": 0,
+        "0.95": 144,
+        "1.0": 9030,
+        ">1.0": 0,
+        "ABSENT": 0
+      },
+      "absent": 0,
+      "distinct": {
+        "1": 9030,
+        "0.95": 144
+      }
+    },
+    "calls": {
+      "edges": 18692,
+      "hist": {
+        "<0.7": 0,
+        "0.7": 0,
+        "0.75": 0,
+        "0.8": 0,
+        "0.85": 0,
+        "0.9": 0,
+        "0.95": 0,
+        "1.0": 18692,
+        ">1.0": 0,
+        "ABSENT": 0
+      },
+      "absent": 0,
+      "distinct": {
+        "1": 18692
+      }
+    },
+    "decorates": {
+      "edges": 384,
+      "hist": {
+        "<0.7": 0,
+        "0.7": 0,
+        "0.75": 0,
+        "0.8": 0,
+        "0.85": 0,
+        "0.9": 0,
+        "0.95": 0,
+        "1.0": 384,
+        ">1.0": 0,
+        "ABSENT": 0
+      },
+      "absent": 0,
+      "distinct": {
+        "1": 384
+      }
+    },
+    "uses": {
+      "edges": 3989,
+      "hist": {
+        "<0.7": 0,
+        "0.7": 0,
+        "0.75": 0,
+        "0.8": 0,
+        "0.85": 0,
+        "0.9": 3989,
+        "0.95": 0,
+        "1.0": 0,
+        ">1.0": 0,
+        "ABSENT": 0
+      },
+      "absent": 0,
+      "distinct": {
+        "0.9": 3989
+      }
+    },
+    "contains": {
+      "edges": 1820,
+      "hist": {
+        "<0.7": 0,
+        "0.7": 0,
+        "0.75": 0,
+        "0.8": 0,
+        "0.85": 0,
+        "0.9": 0,
+        "0.95": 0,
+        "1.0": 1820,
+        ">1.0": 0,
+        "ABSENT": 0
+      },
+      "absent": 0,
+      "distinct": {
+        "1": 1820
+      }
+    },
+    "instantiates": {
+      "edges": 513,
+      "hist": {
+        "<0.7": 0,
+        "0.7": 0,
+        "0.75": 0,
+        "0.8": 0,
+        "0.85": 0,
+        "0.9": 513,
+        "0.95": 0,
+        "1.0": 0,
+        ">1.0": 0,
+        "ABSENT": 0
+      },
+      "absent": 0,
+      "distinct": {
+        "0.9": 513
+      }
+    },
+    "imports": {
+      "edges": 112,
+      "hist": {
+        "<0.7": 0,
+        "0.7": 0,
+        "0.75": 0,
+        "0.8": 0,
+        "0.85": 0,
+        "0.9": 0,
+        "0.95": 0,
+        "1.0": 112,
+        ">1.0": 0,
+        "ABSENT": 0
+      },
+      "absent": 0,
+      "distinct": {
+        "1": 112
+      }
+    },
+    "exports": {
+      "edges": 825,
+      "hist": {
+        "<0.7": 0,
+        "0.7": 0,
+        "0.75": 0,
+        "0.8": 0,
+        "0.85": 0,
+        "0.9": 0,
+        "0.95": 0,
+        "1.0": 825,
+        ">1.0": 0,
+        "ABSENT": 0
+      },
+      "absent": 0,
+      "distinct": {
+        "1": 825
+      }
+    },
+    "part_of": {
+      "edges": 18,
+      "hist": {
+        "<0.7": 0,
+        "0.7": 0,
+        "0.75": 0,
+        "0.8": 0,
+        "0.85": 0,
+        "0.9": 0,
+        "0.95": 0,
+        "1.0": 18,
+        ">1.0": 0,
+        "ABSENT": 0
+      },
+      "absent": 0,
+      "distinct": {
+        "1": 18
+      }
+    }
+  },
+  "bySite": {
+    "extends:subtype": {
+      "rows": 335,
+      "absent": 0,
+      "confs": {
+        "1": 335
+      },
+      "types": {
+        "extends": 335
+      },
+      "examples": [
+        "julia/base/abstractarray.jl:16 T -> AbstractArray",
+        "julia/base/abstractarray.jl:753 T -> BitInteger",
+        "julia/base/abstractarray.jl:1218 T -> Number"
+      ]
+    },
+    "references:type-ref": {
+      "rows": 8920,
+      "absent": 0,
+      "confs": {
+        "1": 8920
+      },
+      "types": {
+        "references": 8920
+      },
+      "examples": [
+        "julia/base/abstractarray.jl:16 convert -> Type",
+        "julia/base/abstractarray.jl:16 convert -> T",
+        "julia/base/abstractarray.jl:17 convert -> AbstractArray"
+      ]
+    },
+    "calls:plain": {
+      "rows": 16307,
+      "absent": 0,
+      "confs": {
+        "1": 16307
+      },
+      "types": {
+        "calls": 16307
+      },
+      "examples": [
+        "julia/base/abstractarray.jl:17 convert -> AbstractArray",
+        "julia/base/abstractarray.jl:43 size -> Int",
+        "julia/base/abstractarray.jl:44 size -> size"
+      ]
+    },
+    "calls:macro": {
+      "rows": 1424,
+      "absent": 0,
+      "confs": {
+        "1": 1424
+      },
+      "types": {
+        "calls": 1424
+      },
+      "examples": [
+        "julia/base/abstractarray.jl:80 axes -> inline",
+        "julia/base/abstractarray.jl:141 axes1 -> inline",
+        "julia/base/abstractarray.jl:246 eltype -> isdefined"
+      ]
+    },
+    "decorates:macro": {
+      "rows": 384,
+      "absent": 0,
+      "confs": {
+        "1": 384
+      },
+      "types": {
+        "decorates": 384
+      },
+      "examples": [
+        "julia/base/abstractarray.jl:331 throw_eachindex_mismatch_indices -> noinline",
+        "julia/base/abstractarray.jl:455 first -> propagate_inbounds",
+        "julia/base/abstractarray.jl:609 size_to_strides -> inline"
+      ]
+    },
+    "uses:field-read": {
+      "rows": 3989,
+      "absent": 0,
+      "confs": {
+        "0.9": 3989
+      },
+      "types": {
+        "uses": 3989
+      },
+      "examples": [
+        "julia/base/abstractarray.jl:505 first -> take",
+        "julia/base/abstractarray.jl:555 last -> take",
+        "julia/base/abstractarray.jl:555 last -> reverse"
+      ]
+    },
+    "references:qualified-0.95": {
+      "rows": 144,
+      "absent": 0,
+      "confs": {
+        "0.95": 144
+      },
+      "types": {
+        "references": 144
+      },
+      "examples": [
+        "julia/base/abstractarray.jl:939 global -> name.max_methods",
+        "julia/base/abstractarray.jl:1628 dataids -> A.ref.mem",
+        "julia/base/abstractdict.jl:235 global -> name.max_methods"
+      ]
+    },
+    "contains": {
+      "rows": 1820,
+      "absent": 0,
+      "confs": {
+        "1": 1820
+      },
+      "types": {
+        "contains": 1820
+      },
+      "examples": [
+        "julia/base/abstractarray.jl:1374 CanonicalIndexError -> CanonicalIndexError.func",
+        "julia/base/abstractarray.jl:1375 CanonicalIndexError -> CanonicalIndexError.type",
+        "julia/base/abstractarray.jl:1376 CanonicalIndexError -> CanonicalIndexError.CanonicalIndexError"
+      ]
+    },
+    "instantiates:ctor": {
+      "rows": 513,
+      "absent": 0,
+      "confs": {
+        "0.9": 513
+      },
+      "types": {
+        "instantiates": 513
+      },
+      "examples": [
+        "julia/base/abstractarray.jl:1380 error_if_canonical_getindex -> CanonicalIndexError",
+        "julia/base/abstractarray.jl:1476 error_if_canonical_setindex -> CanonicalIndexError",
+        "julia/base/abstractdict.jl:107 keys -> KeySet"
+      ]
+    },
+    "calls:broadcast": {
+      "rows": 16,
+      "absent": 0,
+      "confs": {
+        "1": 16
+      },
+      "types": {
+        "calls": 16
+      },
+      "examples": [
+        "julia/base/abstractarray.jl:3456 _inner_mapslices! -> ifelse",
+        "julia/base/abstractarray.jl:3456 _inner_mapslices! -> Slice",
+        "julia/base/abstractarray.jl:3463 _inner_mapslices! -> first"
+      ]
+    },
+    "calls:ccall-foreign": {
+      "rows": 918,
+      "absent": 0,
+      "confs": {
+        "1": 918
+      },
+      "types": {
+        "calls": 918
+      },
+      "examples": [
+        "julia/base/array.jl:190 allocatedinline -> ccall",
+        "julia/base/array.jl:190 allocatedinline -> jl_stored_inline",
+        "julia/base/asyncevent.jl:27 AsyncCondition -> ccall"
+      ]
+    },
+    "references:import": {
+      "rows": 110,
+      "absent": 0,
+      "confs": {
+        "1": 110
+      },
+      "types": {
+        "references": 110
+      },
+      "examples": [
+        "julia/base/asyncmap.jl:3 root -> Base.Iterators",
+        "julia/base/atomics.jl:3 root -> .Base",
+        "julia/base/Base_compiler.jl:8 root -> .Core.Intrinsics"
+      ]
+    },
+    "imports": {
+      "rows": 112,
+      "absent": 0,
+      "confs": {
+        "1": 112
+      },
+      "types": {
+        "imports": 112
+      },
+      "examples": [
+        "julia/base/asyncmap.jl:3 root -> Base.Iterators",
+        "julia/base/atomics.jl:3 root -> .Base",
+        "julia/base/Base_compiler.jl:8 Base -> .Core.Intrinsics"
+      ]
+    },
+    "exports": {
+      "rows": 825,
+      "absent": 0,
+      "confs": {
+        "1": 825
+      },
+      "types": {
+        "exports": 825
+      },
+      "examples": [
+        "julia/base/atomics.jl:7 root -> Atomic",
+        "julia/base/atomics.jl:7 root -> atomic_cas!",
+        "julia/base/atomics.jl:7 root -> atomic_xchg!"
+      ]
+    },
+    "calls:dynamic-include": {
+      "rows": 12,
+      "absent": 0,
+      "confs": {
+        "1": 12
+      },
+      "types": {
+        "calls": 12
+      },
+      "examples": [
+        "julia/base/Base_compiler.jl:29 include -> include",
+        "julia/base/Base_compiler.jl:35 Base -> include",
+        "julia/base/Base_compiler.jl:384 process_sysimg_args! -> include"
+      ]
+    },
+    "calls:@ccall-foreign": {
+      "rows": 11,
+      "absent": 0,
+      "confs": {
+        "1": 11
+      },
+      "types": {
+        "calls": 11
+      },
+      "examples": [
+        "julia/base/Base.jl:45 array_new_memory -> jl_genericmemory_owner",
+        "julia/base/Base.jl:52 array_new_memory -> jl_string_to_genericmemory",
+        "julia/base/experimental.jl:548 make_io_thread -> jl_set_io_loop_tid"
+      ]
+    },
+    "part_of:include": {
+      "rows": 18,
+      "absent": 0,
+      "confs": {
+        "1": 18
+      },
+      "types": {
+        "part_of": 18
+      },
+      "examples": [
+        "julia/base/binaryplatforms.jl:13 BinaryPlatforms -> cpuid.jl",
+        "julia/base/dict.jl:890 global -> hamt.jl",
+        "julia/base/docs/Docs.jl:66 global -> bindings.jl"
+      ]
+    },
+    "calls:adjoint-prime": {
+      "rows": 4,
+      "absent": 0,
+      "confs": {
+        "1": 4
+      },
+      "types": {
+        "calls": 4
+      },
+      "examples": [
+        "julia/base/docs/Docs.jl:613 isquotedmacrocall -> adjoint",
+        "julia/base/Enums.jl:220 global -> adjoint",
+        "julia/base/int.jl:48 global -> adjoint"
+      ]
+    }
+  },
+  "callsByDoubt": {
+    "bare:cross-owner": {
+      "rows": 7568,
+      "absent": 0,
+      "confs": {
+        "1": 7568
+      },
+      "sites": {
+        "calls:plain": 6969,
+        "calls:macro": 577,
+        "calls:broadcast": 8,
+        "calls:dynamic-include": 12,
+        "calls:ccall-foreign": 2
+      },
+      "examples": [
+        "julia/base/abstractarray.jl:17 convert -> AbstractArray (files=2 decls=2 kinds=1)",
+        "julia/base/abstractarray.jl:44 size -> size (files=18 decls=20 kinds=2)",
+        "julia/base/abstractarray.jl:45 size -> length (files=23 decls=23 kinds=1)"
+      ]
+    },
+    "bare:unique": {
+      "rows": 6192,
+      "absent": 0,
+      "confs": {
+        "1": 6192
+      },
+      "sites": {
+        "calls:plain": 5006,
+        "calls:macro": 759,
+        "calls:broadcast": 4,
+        "calls:ccall-foreign": 419,
+        "calls:adjoint-prime": 4
+      },
+      "examples": [
+        "julia/base/abstractarray.jl:43 size -> Int (files=1 decls=1 kinds=1)",
+        "julia/base/abstractarray.jl:115 has_offset_axes -> _any_tuple (files=1 decls=1 kinds=1)",
+        "julia/base/abstractarray.jl:115 has_offset_axes -> Int (files=1 decls=1 kinds=1)"
+      ]
+    },
+    "bare:declared-nowhere": {
+      "rows": 3118,
+      "absent": 0,
+      "confs": {
+        "1": 3118
+      },
+      "sites": {
+        "calls:plain": 2541,
+        "calls:macro": 72,
+        "calls:ccall-foreign": 497,
+        "calls:@ccall-foreign": 7,
+        "calls:broadcast": 1
+      },
+      "examples": [
+        "julia/base/abstractarray.jl:81 axes -> OneTo (files=0 decls=0 kinds=0)",
+        "julia/base/abstractarray.jl:135 require_one_based_indexing -> throw (files=0 decls=0 kinds=0)",
+        "julia/base/abstractarray.jl:140 axes1 -> OneTo (files=0 decls=0 kinds=0)"
+      ]
+    },
+    "bare:multi-kind-one-file": {
+      "rows": 846,
+      "absent": 0,
+      "confs": {
+        "1": 846
+      },
+      "sites": {
+        "calls:plain": 832,
+        "calls:broadcast": 1,
+        "calls:macro": 13
+      },
+      "examples": [
+        "julia/base/abstractarray.jl:135 require_one_based_indexing -> ArgumentError (files=1 decls=2 kinds=2)",
+        "julia/base/abstractarray.jl:169 keys -> CartesianIndices (files=1 decls=2 kinds=2)",
+        "julia/base/abstractarray.jl:244 eltype -> ArgumentError (files=1 decls=2 kinds=2)"
+      ]
+    },
+    "qualified:head-external": {
+      "rows": 351,
+      "absent": 0,
+      "confs": {
+        "1": 351
+      },
+      "sites": {
+        "calls:plain": 348,
+        "calls:macro": 1,
+        "calls:broadcast": 1,
+        "calls:@ccall-foreign": 1
+      },
+      "examples": [
+        "julia/base/abstractarray.jl:505 first -> Iterators.take (files=0 decls=0 kinds=0)",
+        "julia/base/abstractarray.jl:555 last -> Iterators.take (files=0 decls=0 kinds=0)",
+        "julia/base/abstractarray.jl:555 last -> Iterators.reverse (files=0 decls=0 kinds=0)"
+      ]
+    },
+    "qualified:head-declared": {
+      "rows": 603,
+      "absent": 0,
+      "confs": {
+        "1": 603
+      },
+      "sites": {
+        "calls:plain": 598,
+        "calls:macro": 2,
+        "calls:@ccall-foreign": 3
+      },
+      "examples": [
+        "julia/base/abstractarray.jl:1421 _to_subscript_indices -> IteratorsMD.split (files=1 decls=1 kinds=1)",
+        "julia/base/abstractarray.jl:3432 mapslices -> Base.OneTo (files=3 decls=3 kinds=2)",
+        "julia/base/abstractarraymath.jl:158 _insertdims -> Base._foldoneto (files=3 decls=3 kinds=2)"
+      ]
+    },
+    "bare:multi-method": {
+      "rows": 14,
+      "absent": 0,
+      "confs": {
+        "1": 14
+      },
+      "sites": {
+        "calls:plain": 13,
+        "calls:broadcast": 1
+      },
+      "examples": [
+        "julia/base/abstractarraymath.jl:446 repeat -> repeat (files=1 decls=2 kinds=1)",
+        "julia/base/arrayshow.jl:118 print_matrix_row -> repeat (files=1 decls=2 kinds=1)",
+        "julia/base/arrayshow.jl:138 print_matrix_vdots -> repeat (files=1 decls=2 kinds=1)"
+      ]
+    }
+  },
+  "rowsPerSite": {
+    "sites": 13736,
+    "sitesWithMoreThanOne": 3743,
+    "shapes": {
+      "n=2:call+call": 2467,
+      "n=4:call+call+call+call": 166,
+      "n=3:call+call+call": 656,
+      "n=5:call+call+call+call+call": 26,
+      "n=5:call+call+call+foreign+ccall+foreign+ccall": 3,
+      "n=6:call+call+call+call+call+call": 6,
+      "n=2:foreign+ccall+foreign+ccall": 305,
+      "n=4:call+call+foreign+ccall+foreign+ccall": 12,
+      "n=2:call+foreign+ccall": 19,
+      "n=3:call+foreign+ccall+foreign+ccall": 75,
+      "n=3:call+call+foreign+ccall": 5,
+      "n=9:call+call+call+call+call+call+call+call+call": 1,
+      "n=4:call+call+call+foreign+ccall": 1,
+      "n=3:foreign+ccall+foreign+ccall+foreign+ccall": 1
+    },
+    "examples": [
+      "julia/base/abstractarray.jl:81 -> 2",
+      "julia/base/abstractarray.jl:102 -> 2",
+      "julia/base/abstractarray.jl:115 -> 4",
+      "julia/base/abstractarray.jl:135 -> 3",
+      "julia/base/abstractarray.jl:141 -> 2"
+    ]
+  },
+  "distinctConfidenceValues": [
+    "0.9",
+    "0.95",
+    "1"
+  ]
+}
