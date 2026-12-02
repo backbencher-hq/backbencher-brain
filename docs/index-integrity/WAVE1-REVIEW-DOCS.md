@@ -29,14 +29,33 @@ be caught. **S3** = documentation states the opposite of the code, misleading an
 |---|---|---|---|
 | D1 | GATES | **S1** | The gate pinning the integrity battery's published check count is **not invoked by any npm script or CI**, and it now **FAILS** (19 checks vs the 14 it asserts) |
 | D2 | DEAD CODE | **S1** | `src/ast/symbol-name-rules.ts` — the module whose entire purpose is to be the ONE denylist — **is imported by nothing**; both production admission points still carry their own copies |
-| D3 | DEAD CODE | **S1** | Because of D2, the store path still **drops 7 symbol names** the module records as measured-and-re-admitted — proven on a 3-line JS fixture |
-| D4 | ORPHANS | S2 | `bb_patterns` refuses to let its own import evidence clear an orphan: `imports: 32449 row(s), 88 attributed to a file, 0 resolved, 0 file(s) cleared` |
-| D5 | DEAD CODE | S2 | `src/ast/patterns.ts` (1,627 lines) is imported by nothing; its orphan-detector is referenced only by a comment |
+| D3 | DEAD CODE | **S1** | Because of D2, the store path still **drops 7 symbol names** the module records as measured-and-re-admitted — proven on a JS fixture (5 of 6 declarations vanish, run reports success) |
+| D9 | GATES | **S1** | The gate that audits "a gate nobody runs is not a gate" computes `wired` from **every** npm script body, so **88 verifiers** are called wired that no CI/verify root reaches — and the gate is itself RED on 7 assertions |
+| D10 | TEST GATES | **S1** | `verify-backbone.ts`'s two cross-language invariants are **vacuously TRUE** on an empty store (`[].every(...) === true`) — the gate stays green if every cross-language row is deleted |
+| D14 | DOCS | **S1** | `bb_health`'s published `healthy` contract ("false **exactly when** an error-severity finding exists") is the **opposite** of its code on all 3 shipped surfaces; doc last touched 2026-11-01, code changed 2026-12-02 |
+| D4 | ORPHANS | S2 | `bb_patterns` cannot clear an orphan with the import evidence it has: `imports: 32449 row(s), 88 attributed to a file, 0 resolved, 0 file(s) cleared` |
+| D5 | DEAD CODE | S2 | `src/ast/patterns.ts` (1,627 lines) is imported by nothing; its orphan-detector is referenced only by comments |
 | D6 | DEAD CODE | S2 | `src/ast/swift-declaration-spec.ts` (331 lines, a written-out Swift declaration spec) is imported by nothing — Swift parsing has no consumer for it |
-| D7 | DOCS | S3 | `docs/tools/bb_health.md` publishes `"(14 checks …)"` for `integrity`; the live battery runs **18 scored + 1 informational** |
-| D8 | DOCS | S3 | `bb_health`'s own README-level claim "false exactly when the report contains an error-severity finding" is contradicted by the same page's structural-void rule |
+| D11 | TEST GATES | S2 | A gate named "**has links**" asserts `r.links.length >= 0`, true for every possible array — no input can falsify it |
+| D12 | GATES | S2 | The meta-gate that detects always-exit-0 gates (`verify-gates-can-fail.ts`) is **itself unwired**, and contains a `noExit.length >= 0` conjunct that cannot fail |
+| D13 | DOCS + GATES | S2 | The docs gate cannot catch D7: it compares the committed page to a re-render of the **same stale descriptor literal**, so both sides carry the wrong number |
+| D15 | TEST GATES | S2 | `verify-backbone.ts` scrapes `parallel-indexer.ts` as **text** for two wiring checks — a comment satisfies them, so a deleted call stays green |
+| D7 | DOCS | S3 | `docs/tools/bb_health.md` + `public-tools.json` publish `"(14 checks …)"`; the live battery runs **18 scored + 1 informational** |
+| D16 | GATES | S4 | `docs:generate` — the exact command the docs gate tells you to run — is reachable from **no** aggregate script |
 
-*(populated incrementally — see the detail sections below for full evidence)*
+**15 confirmed findings: 5 × S1, 8 × S2, 1 × S3, 1 × S4.**
+Departments: GATES/SCRIPTS 6 · DEAD CODE 4 · TEST GATES 3 · DOCS 3 · ORPHANS 1
+(some findings span two departments and are counted once, under the primary).
+
+*(D8 was merged into D14 during write-up — it was the same claim measured from the docs side. IDs are
+kept stable rather than renumbered so the body sections and this table cannot drift apart.)*
+
+**Measured-sound (checked, no defect — recorded so a fixer does not chase them):**
+the "16 MCP tools" count is correct on every surface (`PUBLIC_TOOL_DESCRIPTORS` = 16, `AGENTS.md`
+rows = 16, `docs/tools/*.md` = 16); README's "50 languages" enumeration is exactly 50 tokens and
+`src/ast/real-*-analyzer.ts` is exactly 50 files; the live index stores all **14** relationship types
+the README claims (13 non-zero + `renders`/`part_of` present in small numbers); `bb 0.2.4` matches
+`package.json`.
 
 ---
 
