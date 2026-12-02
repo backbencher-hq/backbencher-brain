@@ -946,3 +946,36 @@ machine, so the check reports `corpus …: present — missing` and the loop bod
 The falsifiability proof above was therefore run against a purpose-built 2-file fixture driven
 through the same `visualizeProject` entry point, which exercises the identical predicate on a real
 `originalLinks`/`links` pair.
+
+### D2/D3 — FIXED by the lead (71b37c0eb), GATED here (both directions, falsified)
+
+| | |
+|---|---|
+| before | `src/ast/symbol-name-rules.ts` imported by NOTHING. Fixture `/tmp/namefx` (pkg.js declaring `self, source_file, root, program, me, kept`) → **1 of 6** pkg.js declarations stored (`kept` only). The five dropped were parsed then silently discarded, `error_report` null, run reported success. |
+| after | Same fixture through the real indexer → **6 of 6** stored. Reserved half holds: `self` refused for php, `program` for sql, at all three layers (module / `keepSymbol` / `makeStoreableName`), and `is_cross_language`-independent. |
+| file:line | `validation/index-integrity/verify-symbol-name-admission.ts` (new, 16 checks) |
+| what changed | New gate. **ADMIT half:** all six stored end to end through `bin/bb`, read back from `brain_symbol`. **REFUSE half:** `self`/php and `program`/sql still refused at the module AND both admission points AND absent from the store. **Per-language half:** `self` and `program` must still be ADMITTED for javascript — this is the exact regression the lead's first flattened-Set attempt caused, and the gate pins it. **Register half:** no measured-and-re-admitted name may be back in `SYMBOL_NAME_UNIVERSAL_DENYLIST` (reads the module's own export, not a copy). |
+
+**Planted-defect proof.** The pre-fix store-path literal was restored in `makeStoreableName`
+(the 13-name hand-written `Set`, plus the per-language consultation removed), `npm run build` was
+re-run so `dist/` carried the plant, and the gate was run:
+
+```
+$ npx tsx validation/index-integrity/verify-symbol-name-admission.ts
+  FAIL: D2 the STORE path agrees with the module … self/javascript: module=true store=false; …
+  FAIL: D3 `self` is ADMITTED for javascript (a one-language reservation must not leak)
+  FAIL: D3 `program` is ADMITTED for javascript
+  FAIL: D3 all SIX offending declarations are STORED — dropped: self, source_file, root, program, me (stored 1 of 6)
+  FAIL: D3 MUTANT the CURRENT store path drops NONE of them
+SYMBOL-NAME ADMISSION GATE: 11/15 passed   EXIT=1
+```
+
+That `stored 1 of 6` reproduces the reviewer's measurement exactly. Restoring the fix and rebuilding
+gives **`16/16 passed`, EXIT=0**.
+
+**A gate weakness found while proving it, and fixed.** The first RED run passed the end-to-end half
+while failing the unit half — because `bin/bb` executes `dist/cli/index.js`, and a `src/`-level plant
+that is not rebuilt is invisible to the CLI. The gate would have silently certified the previous
+build. It now asserts **`dist` is newer than every source file it measures** and refuses to run the
+end-to-end half against a stale build (naming the changed files), so a source-level regression can
+never be masked by an old dist.
