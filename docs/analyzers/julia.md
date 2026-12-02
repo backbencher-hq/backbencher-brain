@@ -94,9 +94,10 @@ There are exactly **three** values in the lane, and each is a rule rather than a
 | **0.9** | all `uses`, all `instantiates` | `uses` is a **field read** — the member name is stated, but whether the receiver is a value or a namespace is not (`obj.field` and `Base.f` are the same node); `instantiates` is a **construction call** — the callee names a type, and that the TYPE is being constructed rather than some function named like it takes the rare `TYPE_DECLARATIONS` collision to doubt. |
 
 **No value is below 0.9, and that is the defect's absence rather than its presence:** this analyzer has no
-name-resolution branch, so it has no row whose provenance is "a guess between candidates". A guess is not
-emitted with a low number — it is not emitted at all; it is published as the bare spelling and left to the
-gate to classify as `ambiguous`, which is where the 40,535 `calls` ambiguous rows above live.
+name-resolution branch, so it has no row whose provenance is "a guess between candidates". Where the row
+makes no claim about a binding — it publishes the bare spelling — the doubt is recorded in the **gate's**
+column (`ambiguous`), not by lowering this one. That is the arrangement the rest of this section measures
+rather than asserts.
 
 ### The four classes where a guess COULD hide — checked at the emission site
 
@@ -112,7 +113,7 @@ population cannot reach is not measured). Instrument `script/m14/julia3-confiden
 | **`Base.<leaf>` extension** (the pass-2 fix) | counted under cross-owner, e.g. `size`, `length` | **1.0** | the fix changed which spelling the DECLARATION publishes (`name` = leaf); it changed no call site and no target. The call was always `calls -> length` written bare in the source. **The leaf-matched call is certain about the spelling by construction** — the leniency is in the gate's `--binding-collapse`, which is a resolution rule, not an emission one. |
 | **ambiguous leaf** (cross-owner: N files declare it) | 1,843 / 7,568 | **1.0** | the row carries the **bare name** and makes no claim about which owner. Verified structurally: **1,115 of 4,636 call sites** (DF) carry more than one `calls` row and every extra row is a second written invocation on the same line (`DataFrame(rand(…))` → two calls), never a second candidate for one invocation. A guess would show as N rows for one site; zero such rows exist. |
 | **the 513-row cross-owner channel** | 1,843 / 7,568 contain it | **1.0** | these are the rows a receiver channel would resolve. They are published as `ambiguous` by the gate and as 1.0 by the analyzer, and the two are consistent because they answer different questions: *"was this call written?"* (yes — 1.0) versus *"which of the 7 `show` declarations?"* (unknown — `ambiguous`). |
-| **`ccall` into C** (a name in a **string literal**) | 0 / 918 `calls:ccall-foreign` | **1.0** | the C symbol gets its own edge (`calls -> jl_stored_inline`) marked `isForeignCall` + `foreignSymbol` + `foreignLibrary`, plus the `calls -> ccall` edge. The source states the symbol in the literal, so the spelling is certain; **the edge does not claim a Julia binding**, which is what makes 1.0 correct rather than an overclaim. `DataFrames.jl` holds no `ccall` at all — the class is unmeasured on that arm and this table says so rather than projecting. |
+| **`ccall` into C** (a name in a **string literal**) | 0 / 918 `calls:ccall-foreign` | **1.0** | the C symbol gets its own edge (`calls -> jl_stored_inline`) marked `isForeignCall` + `foreignSymbol` + `foreignLibrary`, plus the `calls -> ccall` edge. The source states the symbol in the literal, so the spelling is certain; **the edge does not claim a Julia binding**, which is what makes 1.0 correct rather than an overclaim. `DataFrames.jl` holds no `ccall` at all — the class is unmeasured on that arm, and the 918 are the julia arm's ONLY evidence for it (37 of them are also `bare:declared-nowhere`, i.e. C symbols matching no Julia declaration). |
 
 **Two controls make the zeros mean something.** The absent-confidence detector is exercised against six
 planted records (number, 0-free number, `undefined`, `null`, `NaN`, string `"1.0"`) before any corpus row is

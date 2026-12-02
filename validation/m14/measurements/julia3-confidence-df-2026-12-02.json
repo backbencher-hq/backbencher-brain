@@ -1,5 +1,12 @@
 {
   "instrument": "script/m14/julia3-confidence-census.ts",
+  "oneZeroNameControl": {
+    "rowsAtOne": 8869,
+    "rowsAtOneWithNonNameTarget": 0,
+    "nonNameAtOne": [],
+    "rowsAnyConfWithNonNameTarget": 0,
+    "nonNameAnyConf": []
+  },
   "population": {
     "corpus": "/home/ishaq2321/bb_tests/repositories",
     "repo": "DataFrames.jl",
