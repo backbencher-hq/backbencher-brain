@@ -593,4 +593,150 @@ other claims.
 
 ---
 
+## D14 — `bb_health`'s published contract for `healthy` is the OPPOSITE of its code, on all three shipped surfaces
+
+**Department:** OUTDATED DOCS · **Severity: S1**
+
+The tool description every MCP host reads states:
+
+> Every report carries a top-level `healthy` boolean …: **false exactly when the report contains an
+> error-severity finding**
+
+That sentence is present on **all three** published surfaces, byte-identically:
+
+```
+$ for f in src/mcp/tools/bb_health/descriptor.ts docs/tools/bb_health.md docs/data/public-tools.json; do
+    printf "%-45s " "$f"; grep -c "false exactly when the report contains an error-severity finding" "$f"; done
+src/mcp/tools/bb_health/descriptor.ts         1
+docs/tools/bb_health.md                       2
+docs/data/public-tools.json                   2
+```
+
+The code says something strictly stronger, and says so in a comment that *names the doc claim as the
+old behaviour*:
+
+```ts
+// src/mcp/tools/bb_health/handler.ts:79-96
+// L2: `healthy` is NOT "no error-severity warning" any more.
+// …
+// producer ran and produced nothing usable — fails `healthy` alongside severity errors.
+const provenVoid = report.integrity?.structuralVoids?.some((v) => v.producerFailed) ?? false
+const healthy = !severityError && !provenVoid
+```
+
+**Observed:** `healthy` is `false` when **either** an error-severity finding exists **or** a proven
+structural void exists (a phase that ran and wrote nothing — e.g. an empty `brain_taint_flow`
+beside a mostly-unresolved graph). The doc names only the first.
+
+**Expected:** the published description states both disjuncts, or names the payload field a caller
+should inspect (`structuralVoids[]`, which the handler also publishes and which ships in the same
+payload).
+
+**The divergence is dateable and one-sided.** The doc sentence has not moved since **2026-11-01**;
+the code changed on **2026-12-02**:
+
+```
+$ git log -1 --format="%h %ad %s" --date=short -S "false exactly when the report contains an error-severity finding" \
+    -- src/mcp/tools/bb_health/descriptor.ts docs/tools/bb_health.md
+12ca06129 2026-11-01 DOCUMENTATION CONSOLIDATION: …
+
+$ git log -1 --format="%h %ad %s" --date=short -S "!severityError && !provenVoid" \
+    -- src/mcp/tools/bb_health/handler.ts
+7b5b82e7d 2026-12-02 fix(index): repair index integrity — scope, bounded resolution, FTS, imports,
+          cross-language, honest health
+```
+
+**Why S1, and why no gate caught it.** This is the exact `manual-block.ts` class, one layer out: a
+caller that reads `healthy:false` and asks "which error fired?" will find no error-severity finding,
+because the cause was a *void*. The gate that would compare the sentence to the payload is D13's —
+and it re-renders from the same descriptor string, so it agrees with the stale text. The gate that
+compares page against **live payload** (`script/verify-tool-page-claims.ts`) covers `C1` probe, `C2`
+field paths, `C3` denials and `C4` freshness — **field-path resolution and denial sentences, not
+boolean-contract truth**; it has no rule that would compare "false exactly when X" to the code path
+that computes it.
+
+---
+
+## D15 — `verify-backbone.ts` scrapes `parallel-indexer.ts` as TEXT, so a comment satisfies the wiring check
+
+**Department:** TEST GATES · **Severity: S2**
+
+Two of the gate's 31 checks do not observe behaviour at all — they regex a source file:
+
+```ts
+// validation/index-integrity/verify-backbone.ts:225-226
+check("I11 the bounded pass calls the cross-language derivation",
+      /applyCrossLanguageEvidence\(rawDb as any, projectId, \{ touchedFileIds \}\)/.test(source), …)
+check("I11 the bounded pass calls the macro include-graph binding",
+      (source.match(/applyMacroIncludeBinding\(rawDb as any, projectId\)/g) ?? []).length >= 2, …)
+```
+
+`source` is `readFileSync(parallel-indexer.ts)`. Both assertions are satisfied by **the call
+appearing anywhere in the file's bytes**, including inside a comment, a docstring, a disabled block,
+or a string literal — and specifically including the comment block that *documents this fix*
+(ledger I11 names the pattern in prose at several sites in that file).
+
+**Proof by the file's own structure:** `parallel-indexer.ts` contains, by design, long prose comment
+blocks that quote production code verbatim (the ledger's C1/C6 sections quote SQL; the I11 note and
+the `_res_best` commentary quote call shapes). A grep-style check over such a file cannot
+distinguish code from commentary. The check's own detail string — `"no scoped call in
+runBoundedPostProcessing"` — promises it is asking about *inside one function*, while the predicate
+it runs asks about *the whole file*.
+
+**Expected:** either the gate calls the function and observes the effect (the gate does this for
+J1/J2/J3, where it reads back `brain_relationship` rows — so the technique exists in the same
+file, 100 lines above), or the assertion is removed and the property declared unverified. As
+written, this is a gate that passes on a comment — the same shape as a gate that passes on empty
+input, which is D10 in this file.
+
+**Why this is filed rather than left to the fixer:** the file's header claims *"A property that
+cannot be falsified is not being measured."* These two properties are measured by substring, which
+is the one way to be unfalsifiable by a real regression: delete the call, keep the comment, stay
+green.
+
+---
+
+## D16 — The published "16 tools" convention is correct, but `docs/tools/` is produced by a generator whose own `docs:generate` script is unreachable
+
+**Department:** SCRIPTS + GATES · **Severity:** S4 *(recorded as measured-sound on the count, and a defect on the recovery path)*
+
+I checked the claim the brief flagged. **The tool count is RIGHT**: the registry yields exactly 16,
+the table in `AGENTS.md` has 16 rows, and `docs/tools/` has 16 pages.
+
+```
+$ npx tsx /tmp/toolcount.mts
+PUBLIC_TOOL_DESCRIPTORS: 16
+bb_search, bb_ask, bb_health, bb_patterns, bb_security, bb_visualize, bb_migrate,
+bb_analyze, bb_doc, bb_edit, bb_index, bb_graph, bb_impact, bb_cross_language,
+bb_annotate, bb_annotations
+
+$ grep -c "^| \`bb_" AGENTS.md
+16
+
+$ ls docs/tools/*.md | wc -l
+16
+```
+
+The defect is the **escape hatch**, not the count. When `verify-tool-docs.ts` reports `FAIL: … is
+missing or stale; run npm run docs:generate`, the fix it names does not exist as an executable path:
+
+```
+$ node -e 'const p=require("./package.json");const all=Object.values(p.scripts).join(" && ");
+  console.log("docs:generate reachable:", all.includes("docs:generate"))'
+docs:generate reachable: false
+```
+
+`docs:generate` is defined (`package.json`: `bun run script/verify-tool-docs.ts --write`) and is
+reachable from **no** aggregate script. So the one instruction the docs gate prints points at a
+script that no chain runs — a reader is told "run X" where X exists but is an orphan. Combined with
+D13 (the gate cannot see a wrong literal anyway) the recovery loop for a documentation defect is:
+gate says "regenerate", the named script is outside every chain, and regenerating would not fix a
+wrong prose claim.
+
+**Expected:** the remediation command the gate prints is itself reachable and verified, or the gate
+prints the exact invocation (`bun run script/verify-tool-docs.ts --write`) rather than an npm alias
+that nothing wires.
+
+---
+
 *End of current file state. Sections are appended as findings are proven.*
