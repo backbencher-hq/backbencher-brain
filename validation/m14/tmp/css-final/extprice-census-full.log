@@ -1,0 +1,24 @@
+PLANTED CONTROL: a sibling-declared `--ctl` read must be seen as SIBLING-DECLARED — PASS (control fired)
+  declared there: --ctl · marked external at the read: --ctl
+
+css references external-marker PRICING census
+population: parsed=1295 failed=0 degraded=0 of 1295 sampled (corpus has 1295)  maxFiles=0
+
+references rows carrying isExternalTarget on a dotless --x   5641
+  PROJECT-DECLARED  (sibling file declares it) WORTH FIXING 838  across 77 files
+  NOT-DECLARED      (no file declares it) priced correctly 4803
+  SELF-FILE-ONLY    (anomaly: marker set where own file sets it) 0
+
+top mispriced names: --base-spacing=237 · --text-primary=19 · --action-primary-background-default-solid=19 · --grey12=18 · --text-secondary=17 · --border-default=16 · --background=15 · --h=14 · --grey11=14 · --action-primary-content-hover=12
+
+  Exposed/docs/api/styles/main.css  #pages-search:focus-visible -> --focus-outline  declared in: docs/api/ui-kit/ui-kit.min.css
+  Exposed/docs/api/styles/main.css  .search-hotkey-popup -> --background-color  declared in: docs/api/styles/style.css
+  Exposed/docs/api/styles/main.css  .popup-wrapper button[data-test=ring-input-clear]:focus-visible -> --focus-outline  declared in: docs/api/ui-kit/ui-kit.min.css
+  Exposed/docs/api/styles/main.css  .search--close-button:focus-visible -> --focus-outline  declared in: docs/api/ui-kit/ui-kit.min.css
+  Exposed/docs/api/styles/main.css  div[data-test=ring-popup] .ReactVirtualized__List:focus-visible -> --focus-outline  declared in: docs/api/ui-kit/ui-kit.min.css
+  Exposed/docs/api/styles/prism.css  :root -> --color-cd-punctuation  declared in: docs/api/styles/main.css, docs/api/ui-kit/ui-kit.min.css
+  Exposed/docs/api/styles/prism.css  :root -> --color-cd-builtin  declared in: docs/api/styles/main.css, docs/api/ui-kit/ui-kit.min.css
+  Exposed/docs/api/styles/prism.css  :root -> --color-cd-keyword  declared in: docs/api/styles/main.css, docs/api/ui-kit/ui-kit.min.css
+
+INSTRUMENT CONTROL (both sides non-empty, so the split is not empty-over-empty): PASS
+exit=0
