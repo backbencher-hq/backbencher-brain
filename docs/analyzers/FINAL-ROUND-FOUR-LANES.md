@@ -2828,3 +2828,42 @@ references. A fix that emits a row for every token would have been worse than th
 
 **The fifth line is the control**: `var(--x)` to an undeclared property behaved the same way before and after,
 so the change moved `animation` to meet `var`, not the reverse.
+
+## R63 — scss DISPROVED its own `E1b` count, reverted its own fix, and that is the best result of the wave
+
+The brief told scss to close `E1b` — **27 `@extend` rows whose target IS declared in the carrying file**, the
+defect the lane had priced at 67 of 426 and deliberately left open.
+
+**scss measured the 27 instead of closing it, and the 27 dissolved.** Its probe (`e1b-final.mts`, lead-run)
+separates the population by the rule's own shape:
+
+```
+155 unresolved extends rows:
+  selector-shaped (./%/#/[): 144  -> E1b by RULE-SHAPE regex: 16
+  bare element selectors   :  11  -> "E1b" by SUBSTRING includes(): 11
+  census total = 16 + 11 = 27  (it reports 27)
+```
+
+**So the census's 27 was `16 real + 11 substring false positives`.** The 11 bare element selectors
+(`h1`, `h2`, `h3`, `h4`) were counted because their **text appears in the file**, not because the file
+declares them. Lead-verified on the sharpest case:
+
+```
+bootstrap/scss/_type.scss:4   .h1 {
+bootstrap/scss/_type.scss:5     @extend h1;     <- the target text
+grep -cE '^h1' _type.scss     -> 0              <- NOT declared in this file
+bootstrap/scss/_reboot.scss:93  h1 {            <- declared in ANOTHER file
+```
+
+**`@extend h1` in `_type.scss` is a CROSS-FILE reference to a rule `_reboot.scss` declares.** Resolving it
+per-file is not a fix; it is the wrong-but-resolved bucket the lane warned about, and **leaving it unresolved
+is correct.**
+
+**The lane had already written the fix — `Extends` added to `REWRITABLE`, with a tie-break — and then reverted
+it**, because the measurement showed the class it would close was mostly not the class it claimed to be. Tree
+and `git diff` confirm: `Extends` is not in `REWRITABLE`, and the diff is empty.
+
+**This is the discipline the whole programme has been asking for, and it is the first time the instruction to
+close an item was correctly answered with a disproof.** A lead that says "close the 27" is asking for a
+number to move; the lane checked whether the 27 were real. **The real remainder is 16, and it needs the
+delegate's order tie-break — which is the same reason it was deferred, now measured rather than asserted.**
