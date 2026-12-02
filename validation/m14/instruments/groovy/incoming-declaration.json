@@ -4,7 +4,7 @@
     "asked": "the whole-population declaration of groovy's 14-value vocabulary",
     "instrument": "script/m14/incoming-gate.ts",
     "instrumentVersion": "2026-10-22",
-    "analyzerDigest": "sha256:8e0a15ed50fb62e5",
+    "analyzerDigest": "sha256:15a14043f11e3d32",
     "analyzerDigestNote": "sha256 of the analyzer the arm measured, first 16 hex characters — the fleet's spelling. If this digest differs from the file at HEAD, the numbers below describe OLDER CODE and a fresh arm is required before they are quoted.",
     "population": "parsed=8102/8102 admitted=8102 exts=groovy,gvy,gradle index=no",
     "corpusRoot": "/home/ishaq2321/bb_tests/repositories",
