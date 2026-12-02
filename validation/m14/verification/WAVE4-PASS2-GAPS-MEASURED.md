@@ -1,3 +1,48 @@
+# ⛔ CORRECTION — GAP 1 OF THIS FILE IS WRONG, AND THE ERROR WAS THE LEAD'S
+
+**Written 2026-12-02 minutes after dispatch, from a lane's pushback, and verified by the Lead.**
+
+This file's GAP 1 claims *"solidity and julia have NO independent truth oracle"* and that *"correctness was
+only ever independently checked on svelte."* **Both statements are false.** Measured correctly:
+
+```
+vue       2 oracles   deriveVueComponentUsages, deriveVueContainsTruth
+svelte    2 oracles   deriveSvelteComponentUsages, deriveSvelteSnippetCalls
+solidity  3 oracles   deriveSolidityEdges, deriveSolidityCallReferenceEdges, deriveSolidityImportTruth
+julia     9 oracles   deriveJulia{Contains,Calls,Uses,References,Imports,Exports,Extends,Instantiates,Overrides}Truth
+```
+
+registered from dedicated modules under `script/m14/oracles/` (`julia-contains.ts`, `julia-calls.ts`,
+`julia-refs.ts`, `julia-imports.ts`, `julia-exports.ts`, `julia-overrides.ts`, `julia-type-edges.ts`, …), each
+imported at `differential.ts:135-146`.
+
+### How I got it wrong — the fifth wrong-query error of the campaign, and mine again
+
+I ran `grep -cE "deriveVue|deriveSolidity|deriveJulia|derivesvelte" script/m14/differential.ts`, got `23`, then
+ran `grep -oE "function derive(Vue|Svelte|Solidity|Julia)[A-Za-z]*"` and got three hits, and concluded the rest
+did not exist. **The second pattern required the literal word `function`** — but the julia oracles are
+**imported**, so they appear as `import { deriveJuliaContainsTruth } from "./oracles/julia-contains"`, never as
+a `function` declaration in that file. **I then wrote a GAP document, dispatched four agents against it, and
+told the owner that three of four lanes had never been correctness-checked.**
+
+**The rule I have now violated in both directions:** *prefer RUNNING the thing to SEARCHING for it.* I had a
+`differential.ts --lang <lane>` command that would have answered "is there an oracle" empirically, and instead
+I grepped for a spelling the codebase does not use. **A grep that returns nothing is evidence about the
+pattern, never about the code.**
+
+### What the four lanes were actually asked to do, and what stands
+
+**Stands, and is worth doing:** the second-opinion oracles (a NEW independent derivation per label, not a
+re-registration), the cross-language measurement (GAP 2 — genuinely unmeasured), the confidence-column audit
+(GAP 3 — genuinely unaudited, the template has no such section), and the per-type `otherUnresolved − bindOK`
+reconciliation (GAP 4 — genuinely not done).
+
+**Does not stand:** the framing that correctness was never checked. **Julia has nine oracles and the campaign
+has been comparing against them; the `differential.ts` verdict line for julia simply was not printed by the
+invocation I used.** The lanes should extend and stress the existing oracles, not build a first one.
+
+---
+
 # WAVE 4, PASS 2 — what the first pass did NOT do, measured before any lane was dispatched
 
 The owner asked for a second, deeper review of the same four languages, on the grounds that **there is no
