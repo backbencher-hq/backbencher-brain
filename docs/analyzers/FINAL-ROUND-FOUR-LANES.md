@@ -2416,3 +2416,54 @@ artifact records `root: /home/ishaq2321/bb_tests/repositories`, `admitted: 1295`
 under **tsx** ESM and works under **bun** — and **107 scripts in this tree use it**. The census died on a path
 resolution that looked like a script bug and was the lead's invocation. Recorded here so the next reader does
 not spend the same time on it: **these instruments are bun scripts.**
+
+## css — BOOM (`5ab31b940`, 5 commits). Lead-verified end to end.
+
+| condition | lead-verified |
+| --- | --- |
+| fixtures | **25/25** |
+| mutants | **25/25 caught, 0 survived** |
+| priced residual | three rulings **62 + 180 + 75 = 317**, matching the wall 1:1 — **EXACT** |
+| citations | 163 distinct tokens / 306 occurrences, **0 broken** — three real defects found and fixed |
+| fresh reader | `CSS-STATE.md` **18,313 bytes**, tracked, every citation resolves |
+
+**Population: 1,295 files across all THREE admitted spellings** (`.css` 1,174 · `.less` 54 · `.sass` 67) —
+not the 1,174 single-spelling figure the lead's brief measured. `485,763 = 480,643 resolved + 4,803 extOK +
+317 wall`, partition EXACT.
+
+### Its citation audit lied FOUR TIMES before it worked — and that is the round's most valuable record
+
+| version | reported broken | its own defect |
+| ---: | ---: | --- |
+| v1 | 14 | scored corpus basenames as broken repo citations (`mobile.css` 36 real occurrences, `errors.css` 43, `expected.css` 181) |
+| v2 | 9 | corpus walk capped at 400,000 files against **496,210** — a truncated index read four real files as broken |
+| v3 | 5 | globs expanded against this repo only, breaking a Svelte fixture glob with **181** real corpus files |
+| v4 | 4 | glob suffix carried a `/` but was compared against a basename, which can never match |
+| **v5** | **0** | — |
+
+**Five armed decoys gate the report**, including the one that matters: *a basename in NEITHER tree must still
+come back BROKEN*, so "it is a corpus path" cannot swallow a real break.
+
+**Three genuine defects were found and fixed** — lead-verified against the tree:
+
+- `script/m14/regex-census.ts` **does not exist**; the `--head` mode is in `script/m12/regex-census.ts`
+  (confirmed at `:42`);
+- `rel-type-coverage.css.json` is a **proposed** filename inside an argument ("such as"), not a citation — the
+  classifier now reads its lead-in so prose is not scored as a claim;
+- `css-corpus-sample.txt` was cited as sample evidence though **`git log --all` is empty for it** — replaced
+  with the reproducible command the line already described, rather than fabricating a file.
+
+**That is now four independent citation audits in this programme, and every single one lied before it worked:
+fsharp 14, bash 5, the lead 3, css 14 → 0.** A citation audit is not a checklist; it is an instrument, and an
+instrument that has not been shown to fail is a hypothesis.
+
+### The priced asymmetry it left open, deliberately
+
+**150 `animation:` references to names declared nowhere carry NO graph fact**, while `var(--x)` to an
+undeclared property is priced at 4,803. **An edge that does not exist appears in no gate column** — so this
+invisibility is itself the finding. Left unfixed because emitting them changes a population that currently
+closes exactly on 485,763, and that is a decision to take with the measurement in hand.
+
+**Its `causeOK = 0` proof is the wave's best mechanism argument**, lead-verified in code: `targetOwner()`
+returns `null` for a bare target (`dot <= 0`), so a cause claim on 91.0% of its rows would be **refuted by
+construction** — emitting it would have manufactured `causeFAIL`. The price went into the declaration instead.
