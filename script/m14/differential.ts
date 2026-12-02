@@ -225,6 +225,16 @@ import { deriveSqlTruth } from "./oracles/sql-truth"
 // compared by nothing.
 import { deriveTypeScriptReferencesTruth } from "./oracles/typescript-references"
 import { deriveTypeScriptUsesTruth } from "./oracles/typescript-uses"
+// ★ VUE `contains` (pass 2, 2026-12-02): the lane-owned oracle had existed since the m60
+// surface draw — 590 lines, its rule documented, its independence argued in its header — and
+// was imported by NOTHING. This is the "oracle with no entry compares nothing" shape this file
+// records for php (dropped by a merge), json, graphql and powershell, in a sixth direction:
+// the oracle was never WIRED AT ALL, so `contains` — 1,469 edges, the label the graph is
+// navigated by and the class the campaign finds the most defects in — was compared against
+// nothing on this lane while every aggregate read clean. Truth push and the allowlist entry
+// land in the SAME change (the two-sided rule): without the push the entry turns every
+// analyzer row into a fabrication, and without the entry the oracle's rows read MISSING.
+import { deriveVueContainsTruth } from "./oracles/vue-contains"
 // M60 Solidity oracle, lane-owned in oracles/ for the same reason the three above
 // are: this shared file keeps one import and one registration of the rule rather
 // than a second copy the lane would have to edit here in parallel. It derives
@@ -1670,6 +1680,47 @@ export function deriveSvelteComponentUsages(
   const edges: { label: string; from: string; target: string }[] = []
   const seen = new Set<string>()
   const VUE_STYLE_BUILTINS = new Set(["slot","svelte:component","svelte:self","svelte:element","svelte:window","svelte:document","svelte:body","svelte:head","svelte:options","svelte:fragment","svelte:boundary"])
+  // ★ THE COMPILER'S RULE, NOT A VOCABULARY — AND ON THE TRUTH SIDE THIS TIME.
+  //
+  // PASS 2 (2026-12-02) defect, found by this lane's own differential after pass 1 fixed the
+  // ANALYZER: the emit condition below used to be `!ORACLE_HTML_TAGS.has(name) && !VUE_STYLE_BUILTINS.has(name)`
+  // — a NEGATED VOCABULARY. That is the same RULE OF THE WRONG KIND pass 1 convicted
+  // `real-svelte-analyzer.ts` of and replaced with `isSvelteComponentTag`; the analyzer learned
+  // the language's rule and the oracle did not. Pass 1's fix therefore SURFACED here as FALSE
+  // MISSING rows: `<my-custom-element/>` is not in the oracle's list, so the oracle derived a
+  // `renders` edge the corrected analyzer rightly refuses to publish.
+  //
+  // THE RULE IS THE COMPILER'S OWN TERNARY (state/element.js:168-178), which is exactly two
+  // branches for a non-meta, non-`title`, non-`slot` tag:
+  //     regex_valid_component_name.test(tag.name) ? 'Component' : 'RegularElement'
+  // and `regex_valid_component_name` (element.js:40) is uppercase-first OR dotted. A hyphenated
+  // lowercase tag fails it and is a RegularElement.
+  //
+  // A DASH IS NOT A THIRD BRANCH, and this is the part that looks like it should be: Svelte HAS
+  // custom-element handling, but `is_custom_element_node` (phases/nodes.js:41-47) REQUIRES
+  // `node.type === 'RegularElement'` — the dash is read AFTER the type is decided, only for a
+  // node the parser already called a regular element. A custom element is therefore provably
+  // not a Component: the predicate cannot be true for one. Adding "or hyphenated" here would
+  // contradict the compiler's own guard, and the corpus's own test agrees — 
+  // tests/runtime-legacy/samples/attribute-casing-custom-element/_config.js asserts
+  // `html: "<my-custom-element>Hello World!</my-custom-element>"`, i.e. the tag reaches the DOM
+  // verbatim, which a component render would not.
+  //
+  // THIS IS NOT A LOOSENING OF INDEPENDENCE: the analyzer's `isSvelteComponentTag` and this
+  // predicate answer the same question from the same primary source (the compiler's regex), which
+  // is what an oracle of a SPECIFICATION should do. What it must not do is import the ANALYZER's
+  // answer, and it does not: the rule is re-derived here from the compiler's published expression,
+  // and the comment records the exact lines so a future reader can check the derivation.
+  //
+  // The old names-based branch survives ONLY for `svelte:` namespace handling, which is a
+  // separate reserved-namespace rule the compiler implements with its own `meta_tags` map.
+  const regexValidComponentName = /^(?:\p{Lu}[$\u200c\u200d\p{ID_Continue}.]*|\p{ID_Start}[$\u200c\u200d\p{ID_Continue}]*(?:\.[$\u200c\u200d\p{ID_Continue}]+)+)$/u
+  /** The compiler's own question, asked of the whole tag name. A tag is a Component iff it is
+   *  uppercase-first OR dotted; anything else the parser calls a RegularElement (and a custom
+   *  element is a RegularElement — see the comment above). `svelte:` tags are decided by their
+   *  own reserved-namespace branch before this is consulted. */
+  const isComponentByCompilerRule = (tag: string): boolean =>
+    !tag.startsWith("svelte:") && regexValidComponentName.test(tag)
   const stack: any[] = [root]
   while (stack.length > 0) {
     const n = stack.pop()!
@@ -1716,7 +1767,14 @@ export function deriveSvelteComponentUsages(
       // against the language's own rules. Found by the construct census, which consults
       // neither side.
       const reservedUndeclared = !!name && name.startsWith("svelte:") && !VUE_STYLE_BUILTINS.has(name)
-      if (name && !reservedUndeclared && !ORACLE_HTML_TAGS.has(name) && !VUE_STYLE_BUILTINS.has(name) && !seen.has(name)) {
+      // ★ THE EMIT CONDITION IS NOW THE COMPILER'S RULE, not a negated vocabulary. See the long
+      // comment above `regexValidComponentName` for why the old `!ORACLE_HTML_TAGS.has(name)`
+      // form was a defect (it derived a render for every valid element the list happened to omit,
+      // which is how `<my-custom-element/>` became a false MISSING row) and why a dash is not a
+      // third branch. ORACLE_HTML_TAGS is still consulted for the VUE lane below, where it is the
+      // right rule: Vue's own resolution is name-based, so its oracle's vocabulary-negation is
+      // modelling the language, not approximating a rule.
+      if (name && !reservedUndeclared && !VUE_STYLE_BUILTINS.has(name) && isComponentByCompilerRule(name) && !seen.has(name)) {
         seen.add(name)
         edges.push({ label: "renders", from: "(expr)", target: name })
       }
@@ -5523,13 +5581,40 @@ export function deriveTypeScriptEdges(root: any): { label: string; from: string;
       // TS scripts never legitimately call require — vue-element-admin's
       // CommonJS .vue blocks would otherwise surface as fake MISSING).
       if (callee && callee.type !== "subscript_expression" && !((callee.text === "import" || callee.type === "import") || (callee.type === "identifier" && callee.text === "require"))) {
-        let targetName = callee.text
         const fullCallee = callee.text
-        if (callee.type === "member_expression") {
-          const property = callee.childForFieldName("property")
-          if (property) targetName = property.text
+        // ★ A CALL EDGE NAMES A CALLABLE — AND A PARENTHESIZED EXPRESSION IS NOT A NAME.
+        //
+        // PASS 2 (2026-12-02), found by the differential's own MISSING direction on
+        // `runtime-runes/samples/destructure-async-assignments/main.svelte`: `(await func)()`
+        // has a `parenthesized_expression` callee, so `callee.text` is the source SLICE
+        // `"(await func)"` and the oracle published `calls -> "(await func)"`. That is not a
+        // name: it cannot be resolved, hovered or followed, and the analyzer is RIGHT not to
+        // publish it. This is the same rule the analyzer side already obeys (its call-target
+        // extractor reads a name LEAF), and SDJ-11's truth-side guard — "an edge with an
+        // unnameable endpoint names nothing" — applied one level up, to the SOURCE spelling
+        // rather than the target.
+        //
+        // THE FIX IS TO UNWRAP, NOT TO SKIP. `(foo)()` and `(obj.method)()` are real calls on
+        // `foo` / `method`; skipping them would LOSE truth and trade a false MISSING for a real
+        // one. So a parenthesized callee is replaced by INNERMOST named child and re-read by the
+        // same rules below — the member leaf for a member expression, the identifier otherwise.
+        // Only a wrapper that unwraps to nothing (a parenthesization of a non-name, e.g.
+        // `(await x)`) is dropped, because that call has no nameable callable at all.
+        // Unwrap to a name: `(f)()`, `f!()`, `(f as any)()` all call `f`; `(await x)()` calls
+        // nothing nameable. Wrapper kinds are enumerated rather than "anything non-identifier"
+        // because a MEMBER callee must keep its leaf semantics.
+        const UNWRAP = new Set(["parenthesized_expression","non_null_expression","as_expression","satisfies_expression","type_assertion","instantiation_expression","ts_non_null_expression"])
+        let named: any = callee
+        for (let guard = 0; guard < 8 && named && UNWRAP.has(named.type); guard++) named = named.namedChild(0)
+        let targetName = ""
+        if (named?.type === "member_expression") {
+          const property = named.childForFieldName("property")
+          targetName = property ? property.text : ""
+        } else if (named?.type === "identifier" || named?.type === "property_identifier") {
+          targetName = named.text
         }
         if (
+          targetName.length > 0 &&
           targetName.length <= 100 &&
           !targetName.includes("\n") &&
           !targetName.includes("`") &&
@@ -5740,7 +5825,21 @@ export function deriveJavaScriptImportEdges(root: any): { label: string; from: s
           if (!c) continue
           if (c.type === "identifier") {
             // default import: the local binding is the clause's own identifier
-            push(`${modPath}:${c.text}`)
+            //
+            // ★ JSD53 REACHES THE DEFAULT BRANCH TOO (measured 2026-12-02, pass 2). The named
+            // branch below applies `isProjectSpecifier` — a relative/absolute specifier publishes
+            // the DECLARED name BARE, a package specifier keeps `module:item` — and this branch
+            // did not. **That asymmetry is why the lane could not see the seam's defect:** the
+            // analyzer re-spelled EVERY bare item as `module:item`, so on a relative default
+            // import (`import Sun from './icons/Sun.vue'`) the analyzer said
+            // `./icons/Sun.vue:Sun` and this oracle said exactly the same thing. Two
+            // implementations agreed on a row neither of them had derived from the rule, which is
+            // the collusion this file's doctrine exists to catch — and the disagreement only
+            // appeared for `downloadProject`, a NAMED import, where the two branches differ.
+            //
+            // `import Widget from './widget.vue'` names the DEFAULT export of a file this project
+            // owns, so the declared spelling is `Widget` — the same rule, not a second one.
+            push(isProjectSpecifier(modPath) ? c.text : `${modPath}:${c.text}`)
           } else if (c.type === "namespace_import") {
             // `* as ns` binds a namespace object, not a declaration: `*`
             push(`${modPath}:*`)
@@ -5759,10 +5858,26 @@ export function deriveJavaScriptImportEdges(root: any): { label: string; from: s
               // PROJECT SPECIFIER -> the DECLARED name, BARE. That is the spelling the arbiter can
               // resolve (a name lookup), and it is what the analyzer publishes since JSD53; the
               // old `${module}:${local}` truth was a stale record of the pre-JSD53 contract. A
-              // package specifier keeps `${module}:${local binding}` (module:alias), which is what
-              // the analyzer publishes there and what a module-qualified claim is about.
+              // package specifier keeps the module-qualified spelling, and the ITEM in it is the
+              // DECLARED name — not the local alias.
+              //
+              // ★ THE ALIAS HALF WAS WRONG (measured 2026-12-02, pass 2). This branch read
+              // `${modPath}:${local.text}`, so an aliased package import published the LOCAL
+              // binding: `import { Mousewheel as vMousewheel } from '@element-plus/directives'`
+              // became `@element-plus/directives:vMousewheel` while the analyzer — whose edge
+              // target is "the SYMBOL it refers to" and whose `metadata.alias` carries the local
+              // binding separately — published `@element-plus/directives:Mousewheel`. Same for
+              // `import { Menu as IconMenu } from '@element-plus/icons-vue'`. The oracle's OWN
+              // export branch below states the rule correctly ("the declared name is the `name`
+              // FIELD, not the alias: the alias is the local binding the re-export creates"), so
+              // this was one file disagreeing with itself.
+              //
+              // It cost 2 rows of unexplained + 2 of MISSING on the 60-file element-plus draw
+              // after the project-specifier fix, and they were the LAST two in the label. The
+              // local binding is still derivable (`metadata.alias` on the analyzer's row), which
+              // is why nothing was lost by reading `name` here.
               if (isProjectSpecifier(modPath)) push(name.text)
-              else if (local) push(`${modPath}:${local.text}`)
+              else push(`${modPath}:${name.text}`)
             }
           }
         }
@@ -25843,6 +25958,45 @@ async function main() {
         for (const e of deriveVueComponentUsages(root)) {
           ;(truth as any[]).push(e)
         }
+        // ★ CONTAINMENT — the surface pass 1 never audited and the label the graph is
+        // navigated by. The oracle is the lane-owned `script/m14/oracles/vue-contains.ts`
+        // (written from Vue's Options-API / `<script setup>` ownership rules, sharing no rule
+        // table with `RealVueAnalyzer`) and it was imported by nothing until now.
+        //
+        // WHY IT MATTERS HERE SPECIFICALLY: a `.vue` file has TWO script blocks
+        // (`<script>` and `<script setup>`) and the analyzer runs an identity-renaming pass
+        // (`componentIdentity` — the F8/F16 single-identity rule) over every symbol's
+        // `ownerName` and every relationship's SOURCE. That is precisely the shape a
+        // scope-pop imbalance hides in on the typescript lane, which is where the last wave
+        // found five false `contains` edges. The oracle derives the container from the `name:`
+        // option and the file stem INDEPENDENTLY, so a rename that reaches some rows and not
+        // others shows up as a MISSING/UNEXPLAINED pair rather than as agreement.
+        //
+        // The container is the component's identity, and the analyzer derives that identity
+        // from the same two sources, so the stem passed here is the file's basename with its
+        // extension removed — `path.basename(filePath, path.extname(filePath))`, exactly what
+        // the analyzer's `moduleName` is.
+        const vueStem = (relPath.split("/").pop() ?? "component").replace(/\.[^.]+$/, "")
+        const vueScriptTrees = await deriveEmbeddedScriptTrees(root, content, "vue")
+        for (const e of deriveVueContainsTruth(vueScriptTrees, vueStem)) {
+          ;(truth as any[]).push(e)
+        }
+        // …AND THE DELEGATED HALF. `vue-contains.ts`'s own header states the split in the
+        // measurement it was justified by: 363 containment edges on a 400-file draw, of which
+        // 216 are minted by the DELEGATED JavaScript/TypeScript analyzer over each `<script>`
+        // block and 147 by the Vue analyzer itself. The 147 are that oracle's job; **the 216 are
+        // NOT**, and leaving them out is not a judgement — it is an under-derivation that makes
+        // every delegated row read UNEXPLAINED. Measured on element-plus after wiring only the
+        // vue half: 8 `contains` rows unexplained, every one a member of a type LOCAL to the
+        // script block (`LinkItem -> link/value`, `FooterProps -> height`,
+        // `WarnHandlerRecord -> handler/count/originalWarnHandler`), and every one of the 8 is
+        // derived by `deriveTypeScriptContainsTruth` on the same trees. Two independent oracles
+        // for two independent producers, each labelled with which side of the seam it covers.
+        for (const st of vueScriptTrees) {
+          for (const e of deriveTypeScriptContainsTruth(st)) {
+            ;(truth as any[]).push(e)
+          }
+        }
       }
       if (lang === "typescript") {
         // CONTAINMENT, the surface the graph is navigated by. It had no
@@ -27435,6 +27589,15 @@ async function main() {
           // root — so the label was stored and compared against nothing, which is exactly the
           // DERIVATION row `rel-type-coverage-gate` reported for each of them.
           ...(lang === "html" || lang === "svelte" || lang === "vue" ? ["imports"] : []),
+          // ★ VUE `contains` (pass 2, 2026-12-02) — the label the graph is navigated by, and
+          // the last large class on this lane with no independent oracle behind it. The
+          // oracle is `oracles/vue-contains.ts`, lane-owned since the m60 surface draw and
+          // imported by NOTHING until this change, so 1,469 edges were compared against zero
+          // truth rows and printed as if covered. Truth push and this entry land TOGETHER:
+          // this file's own two-sided rule, recorded four times above — an oracle with no
+          // entry compares nothing, an entry with no oracle turns every analyzer row into a
+          // fabrication, and both halves alone are RED. Neither is optional.
+          ...(lang === "vue" ? ["contains"] : []),
           // 2026-10-08: `exports` joins the compared set for php, on the same terms as the
           // two above — a label is comparable exactly when this lane's oracle derives it.
           // Until today it was the one DERIVATION row left in `rel-type-coverage-gate`.

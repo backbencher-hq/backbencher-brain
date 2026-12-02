@@ -293,6 +293,27 @@ function macroMembers(root: any, which: "props" | "emits"): string[] {
 }
 
 /** The keys of an object literal, excluding bracket-led computed keys (the F6 rule). */
+/**
+ * The keys of an options object literal — `pair` AND `method_definition`.
+ *
+ * THE DEFECT THIS FIXES WAS IN THIS ORACLE, NOT THE ANALYZER (measured 2026-12-02,
+ * pass 2). `objectKeys` read `pair` only, so every SHORTHAND member was invisible:
+ * the ES2015 object form `methods: { getBreadcrumb() { … } }` produces
+ * `method_definition`, never `pair`. On `vue-element-admin`'s Breadcrumb component
+ * the oracle derived ONE containment row against the analyzer's EIGHT — the seven
+ * absent ones (`levelList`, `$route`, `getBreadcrumb`, `isDashboard`,
+ * `pathCompile`, `handleLink`, `data`) were all shorthand members or `data()`'s
+ * returned keys. That under-derivation would have read as **242 unexplained
+ * analyzer rows** on a 60-file draw, i.e. as a fabrication class the analyzer does
+ * not have, which is the mirror image of the fabrication this file exists to
+ * catch and is exactly why an unregistered oracle is worse than none.
+ *
+ * `data()` is the one key whose members are NOT on the option's own value: it is a
+ * method whose BODY returns an object literal, and the component owns the keys of
+ * the object it RETURNS (plus `data` itself, which the analyzer publishes as a
+ * Method — the declared rule at the head of this file says so, and the body had no
+ * branch implementing it).
+ */
 function objectKeys(obj: any): string[] {
   const out: string[] = []
   if (!obj || obj.type !== "object") return out
@@ -301,7 +322,59 @@ function objectKeys(obj: any): string[] {
     if (!raw || raw.startsWith("[")) continue
     out.push(unquote(raw))
   }
+  // Shorthand members: `methods: { save() {…} }`, `computed: { full() {…} }`,
+  // `watch: { $route(r) {…} }`. Same member, different grammar node.
+  for (const m of directChildren(obj, "method_definition")) {
+    const raw = directChild(m, "property_identifier")?.text
+    if (raw && !raw.startsWith("[")) out.push(unquote(raw))
+  }
   return out
+}
+
+/**
+ * The keys of the object literal that `data()` RETURNS.
+ *
+ * `data() { return { a: 1, b: 2 } }` — and the arrow form `data: () => ({…})`,
+ * whose object sits inside a parenthesised expression. Both are read; a `data`
+ * whose body returns something else (a call, an identifier) contributes nothing,
+ * because "whatever that call evaluates to" is not a name written in this file.
+ */
+function dataReturnedKeys(value: any): string[] {
+  if (!value) return []
+  // Arrow form `data: () => ({ … })`
+  const arrow = directChild(value, "arrow_function")
+  if (arrow) return objectLiteralKeys(arrow)
+  // Method form `data() { return { … } }`
+  const body = directChild(value, "statement_block")
+  if (!body) return []
+  const out: string[] = []
+  const stack: any[] = [body]
+  while (stack.length > 0) {
+    const n = stack.pop()!
+    if (n.type === "return_statement") {
+      const obj = directChild(n, "object") ?? directChild(n, "parenthesized_expression")
+      for (const k of obj ? objectLiteralKeys(obj) : []) out.push(k)
+      continue
+    }
+    // Do NOT descend into a nested function: its `return` is not data()'s.
+    if (n.type === "function_expression" || n.type === "arrow_function" || n.type === "method_definition") continue
+    for (let i = 0; i < n.namedChildCount; i++) {
+      const c = n.namedChild(i)
+      if (c) stack.push(c)
+    }
+  }
+  return out
+}
+
+/** Keys of an object literal, looking through one parenthesised wrapper. */
+function objectLiteralKeys(node: any): string[] {
+  if (!node) return []
+  if (node.type === "parenthesized_expression") {
+    const inner = directChild(node, "object")
+    return inner ? objectKeys(inner) : []
+  }
+  if (node.type === "object") return objectKeys(node)
+  return []
 }
 
 /** The string elements of an array literal. IDENTIFIERS are declarations, not names. */
@@ -550,6 +623,13 @@ export function deriveVueContainsTruth(scriptRoots: any[], fileStem: string): Co
         for (const name of [...objectKeys(value), ...arrayStrings(value)]) add(name)
       } else if (key === "methods" || key === "computed" || key === "watch") {
         for (const name of objectKeys(value)) add(name)
+      } else if (key === "data") {
+        // `data` itself is a Method symbol owned by the component (the analyzer
+        // publishes it), AND the keys of the object it returns are members. The
+        // declared rule at the head of this file has always said both; only the
+        // second half was ever implemented, and not even that.
+        add("data")
+        for (const name of dataReturnedKeys(value)) add(name)
       } else if (key === "setup" || LIFECYCLE.has(key)) {
         add(key)
       }
