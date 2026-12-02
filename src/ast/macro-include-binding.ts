@@ -275,12 +275,50 @@ export function applyMacroIncludeBinding(
       idByRelPath.set(f.relative_path, f.id)
     }
   }
-  const resolveInclude = (importPath: string, sourceRelPath: string): string | null => {
+  /**
+   * Basename -> project file ids, for the `-I` fallback. Built once per pass.
+   *
+   * C and C++ write `#include "precomp.h"` and let the COMPILER's include path find
+   * it; the index does not store `-I`, so `includePathCandidates` correctly returns
+   * nothing for a bare basename. Refusing the basename outright is what made the whole
+   * macro chain unreachable (ledger P2): measured on the aspnetcore corpus, 36,152 of
+   * 37,652 stored includes are bare basenames, so the walk died at depth 1 for the
+   * majority of translation units and every macro behind a precompiled header was
+   * declared `declaration-not-reachable-from-this-translation-unit` — including the
+   * `DBGERROR_HR` call family this product's cross-language claim is about.
+   */
+  const idsByBasename = new Map<string, string[]>()
+  {
+    for (const [rel, id] of idByRelPath) {
+      const base = rel.slice(rel.lastIndexOf("/") + 1).toLowerCase()
+      const list = idsByBasename.get(base)
+      if (list) list.push(id)
+      else idsByBasename.set(base, [id])
+    }
+  }
+  /** Every project file a stored include specifier could name, in preference
+   *  order: path-resolved candidates first, then the `-I` basename candidates.
+   *
+   *  A bare `#include "precomp.h"` is resolved by the COMPILER's include path, which
+   *  the index does not store. It is common for several files to share that basename
+   *  (measured: `precomp.h` in this corpus exists twice), so returning only the UNIQUE
+   *  case dropped the entire chain rooted at such a header — which is where most C++
+   *  translation units get their macros from. Every candidate is explored instead, and
+   *  the ambiguity is DECLARED by the `first-order` tier rather than being resolved by
+   *  a silent preference. */
+  const resolveIncludes = (importPath: string, sourceRelPath: string): string[] => {
+    const out: string[] = []
     for (const candidate of includePathCandidates(importPath, sourceRelPath)) {
       const id = idByRelPath.get(candidate)
-      if (id) return id
+      if (id && !out.includes(id)) out.push(id)
     }
-    return null
+    if (out.length > 0) return out
+    const raw = importPath.trim().replace(/\\/g, "/")
+    if (raw === "" || raw.startsWith("/")) return out
+    const base = raw.slice(raw.lastIndexOf("/") + 1).toLowerCase()
+    if (base === "") return out
+    for (const id of idsByBasename.get(base) ?? []) if (!out.includes(id)) out.push(id)
+    return out
   }
 
   /** Breadth-first over the include graph, in preprocessor order. Depth-1
@@ -296,22 +334,24 @@ export function applyMacroIncludeBinding(
     const queue: Array<{ fileId: string; depth: number }> = []
     const sourceRel = relPathById.get(sourceFileId) ?? ""
     for (const inc of includesOf(sourceFileId)) {
-      const fileId = resolveInclude(inc.importPath, sourceRel)
-      if (!fileId || fileId === sourceFileId || seen.has(fileId)) continue
-      seen.add(fileId)
-      out.push({ fileId, relativePath: relPathById.get(fileId) ?? "", depth: 1, order: out.length })
-      queue.push({ fileId, depth: 1 })
+      for (const fileId of resolveIncludes(inc.importPath, sourceRel)) {
+        if (fileId === sourceFileId || seen.has(fileId)) continue
+        seen.add(fileId)
+        out.push({ fileId, relativePath: relPathById.get(fileId) ?? "", depth: 1, order: out.length })
+        queue.push({ fileId, depth: 1 })
+      }
     }
     while (queue.length > 0) {
       const cur = queue.shift()!
       if (cur.depth >= 8) continue // bounded: an include cycle is a bug in the source, not a walk
       const curRel = relPathById.get(cur.fileId) ?? ""
       for (const inc of includesOf(cur.fileId)) {
-        const fileId = resolveInclude(inc.importPath, curRel)
-        if (!fileId || fileId === sourceFileId || seen.has(fileId)) continue
-        seen.add(fileId)
-        out.push({ fileId, relativePath: relPathById.get(fileId) ?? "", depth: cur.depth + 1, order: out.length })
-        queue.push({ fileId, depth: cur.depth + 1 })
+        for (const fileId of resolveIncludes(inc.importPath, curRel)) {
+          if (fileId === sourceFileId || seen.has(fileId)) continue
+          seen.add(fileId)
+          out.push({ fileId, relativePath: relPathById.get(fileId) ?? "", depth: cur.depth + 1, order: out.length })
+          queue.push({ fileId, depth: cur.depth + 1 })
+        }
       }
     }
     reachableCache.set(sourceFileId, out)
