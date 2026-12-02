@@ -294,8 +294,22 @@ export const handler: ToolHandler = async (args, { projectId }) => {
     // change (per-edge endpoint copies -> node table) cannot change what a reader
     // counts: the edge SET and order are unchanged, only the encoding is deduped.
     Object.assign(summary, {
-      totalCallers: callerEdges.length,
-      totalCallees: calleeEdges.length,
+      // ── W20: WHICH COUNT IS WHICH, DECLARED ─────────────────────────────
+      //
+      // `totalCallers` used to be `callerEdges.length` — the RETURNED edges after
+      // dedup and pruning — while `exactCallers`/`cascadedCallers`/`deeperCallers`
+      // came from the engine's emission loop. The contract in contracts.ts
+      // promised `exact + cascaded + deeper === totalCallers` and the payload
+      // broke it: bb_graph on UniversalSymbol returned totalCallers 117 beside
+      // exactCallers 200 and deeperCallers 800.
+      //
+      // The engine now publishes the sum it actually counted, and it wins. The
+      // returned-edge count keeps its own honest name, because it is a different
+      // and also useful number: how many rows THIS answer carries.
+      totalCallers: result.summary?.totalCallers ?? callerEdges.length,
+      totalCallees: result.summary?.totalCallees ?? calleeEdges.length,
+      returnedCallers: callerEdges.length,
+      returnedCallees: calleeEdges.length,
       returnedEdges: callerEdges.length + calleeEdges.length,
       nodes: Object.keys(nodesById).length,
     })
@@ -395,14 +409,46 @@ export const handler: ToolHandler = async (args, { projectId }) => {
         }
         const pruned: Record<string, any> = {}
         for (const id of keepIds) if ((data.nodes as any)?.[id]) pruned[id] = (data.nodes as any)[id]
-        // The declared counts describe the rows this answer RETURNS, so they are
-        // restated after the byte cut — a summary that kept counting the
-        // pre-cut edges would be a second, quieter dishonesty.
         const keptCallers = ((data.callers as any[]) ?? []).length
         const keptCallees = ((data.callees as any[]) ?? []).length
+        // ── W20 ROOT CAUSE ───────────────────────────────────────────────────
+        //
+        // This callback OVERWROTE `totalCallers` with the post-cut row count. The
+        // intent stated above was right — the counts must not describe rows the
+        // answer dropped — but the fix chose the wrong field. `totalCallers` is the
+        // ENGINE's count of the edges the traversal produced, which the sibling
+        // `exactCallers`/`cascadedCallers`/`deeperCallers` are components of; the
+        // number of rows surviving a byte budget is a different quantity with a
+        // different meaning.
+        //
+        // Measured consequence on UniversalSymbol, which exceeds the byte budget:
+        // the engine counted totalCallers 1,000 (exact 200 + cascaded 0 + deeper
+        // 800), and this line replaced it with 117 — the returned rows. So one
+        // payload said "1,000 caller edges, 117 of them returned" and also "117
+        // caller edges" and also "exact 200, deeper 800", and the contract in
+        // contracts.ts (`exact + cascaded + deeper === totalCallers`) was false by
+        // 8.5x. A blast-radius question read "117 call sites" for a symbol the same
+        // answer described as having a thousand.
+        //
+        // Both numbers are real and both are now published under names that say
+        // which is which: the engine's total is preserved, and the post-cut count
+        // is `returnedCallers`/`returnedCallees`.
         return {
           data: { ...data, nodes: pruned },
-          summary: { totalCallers: keptCallers, totalCallees: keptCallees, returnedEdges: keptCallers + keptCallees, nodes: Object.keys(pruned).length },
+          summary: {
+            totalCallers: (summary as any)?.totalCallers ?? keptCallers,
+            totalCallees: (summary as any)?.totalCallees ?? keptCallees,
+            exactCallers: (summary as any)?.exactCallers,
+            cascadedCallers: (summary as any)?.cascadedCallers,
+            deeperCallers: (summary as any)?.deeperCallers,
+            exactCallees: (summary as any)?.exactCallees,
+            cascadedCallees: (summary as any)?.cascadedCallees,
+            deeperCallees: (summary as any)?.deeperCallees,
+            returnedCallers: keptCallers,
+            returnedCallees: keptCallees,
+            returnedEdges: keptCallers + keptCallees,
+            nodes: Object.keys(pruned).length,
+          },
         }
       },
     })
