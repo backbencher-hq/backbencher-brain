@@ -193,4 +193,254 @@ The **23 `ext?`** are the real finding — §4.
 
 ---
 
-(continues: §4 the 23 `ext?` claims · §5 the fifteen vocabulary values · §6 floors · §7 fallback rate)
+---
+
+## 4. THE FALLBACK RATE — measured 0 / 0 / 0, and it is the detector that is honest
+
+A file that fails to parse returns a **successful** fallback at confidence 0.4/0.5
+(`pool-worker.ts:458/:484`) while `filesFailed` still reads **0**, and no gate in this programme can
+see it. Measured with `script/m14/svelte-fallback-census.ts`, whole admitted population:
+
+```
+population     6,147 admitted · 6,147 measured (no stride, no subsample)
+attempted      6,147
+parsed         6,147
+threw              0     ← parseFile never threw
+fallback           0     ← r.fallback === true NEVER fired
+hasError           0     ← no tree carries an ERROR node
+fallbackAndHasError      0
+fallbackWithNoSymbols    0
+fallbackCompletelyEmpty  0
+filesFailed sum          0
+parseErrors sum          0
+symbols sum         18,525
+relationships sum   45,161   ← agrees with the gate's TOTAL, so the two instruments see the same store
+```
+
+**This is a NEGATIVE and it is a fleet-level one: svelte 0/0/0, matching julia 0 and solidity 0/0/0.**
+Three lanes, three independent instruments, zero invisible failures. That is worth stating plainly
+because the failure mode it rules out is the one that cannot be caught by any other gate.
+
+The instrument's control is honest about its own limit: the planted-unparseable arm is named in the
+report and runs separately (`--self-test`) rather than claiming an in-line positive it does not have.
+
+---
+
+## 5. THE 23 `ext?` CLAIMS — ALL 23 NAMED, ONE CLASS, and the disposition is WITHDRAW-THE-MARKER
+
+The Lead's question was "make them verifiable or withdraw them, and say which". The answer is
+**neither exactly, and the count says why**: all 23 are ONE class, the marker is a *false* external
+claim, and the right fix is to stop the analyzer attaching a marker it cannot stand behind.
+
+### 5.1 They are all the same thing
+
+`BB_DUMP_LIMIT=100000 … --dump` yields the complete non-resolved set (6,997 rows), of which exactly
+**23** read `externalUnverified`. Every one is an import from **`svelte` — the repository's own
+package**:
+
+```
+imports  externalUnverified  svelte:tick            … each-stress-test/main.svelte:2
+imports  externalUnverified  svelte:onMount         … late-ce-mount/main.svelte:4
+imports  externalUnverified  svelte:onDestroy       … async-ondestroy-ordering/{A,B,C,main}.svelte:2
+imports  externalUnverified  svelte:getAbortSignal  … abort-signal-derived-*/Child.svelte:2
+imports  externalUnverified  svelte:setContext      … async-set-context/{A,B}.svelte:2
+imports  externalUnverified  svelte:getContext      … async-set-context/C.svelte:2
+imports  externalUnverified  svelte:hydratable      … hydratable-*/main.svelte:2   (9 rows)
+imports  externalUnverified  svelte:fork | flushSync | server-side-rendering/…
+```
+
+Nine distinct spellings, one module: **`svelte`. 23 of 23.**
+
+### 5.2 The mechanism, proven with the gate's own predicates
+
+`projectPublishedPackages()` reads the checkout's manifests — `package.json` at the root (name
+`svelte-monorepo`) and `<root>/packages/*/package.json` (`svelte`) — so the analyzer **knows** this
+project publishes `svelte`. Its `sourcePath` claim is therefore correctly **declined** (it only fires
+for packages the project does *not* publish), and the edge keeps the delegate's `isExternalTarget:
+true` marker. That marker then routes to the gate's `owner` claim, whose owner is `targetOwner("svelte:tick")`
+= `null` (no dot), so the gate has no identifier to check and returns `externalUnverified` = `ext?`.
+
+The deeper reason is the **shape rule**, measured with the gate's own exported predicates:
+
+| target | `moduleMemberTarget` | `pathLikeTarget` | outcome |
+| --- | --- | --- | --- |
+| `svelte:tick` | **false** | **true** | path-shaped → `ext?` |
+| `svelte:onMount` | **false** | **true** | path-shaped → `ext?` |
+| `svelte/store:writable` | true | false | reachable, verified honest external (part of the 6,634 `extOK`) |
+| `svelte/action:Action` | true | false | same |
+| `xsl:template` | false | true | same rule, deliberate |
+
+`moduleMemberTarget` requires the module half, when the member is an identifier, to carry a **dot,
+slash or scope marker** — a deliberate narrowing recorded in `incoming-rule.ts` because
+`xsl:template` (an XML namespace prefix) is indistinguishable by shape and guessing wrong cost the xml
+lane a cell. **`svelte:tick` falls on exactly the same side of that line as `xsl:template`.** The rule
+is not wrong; the rule is *narrow*, and this lane's most idiomatic import spelling is what lands in the
+narrow band.
+
+### 5.3 Why `extFAIL 0` cannot be reached, and what is reachable
+
+The marker is **per-file** (`isExternalTarget` is stamped by the JS/TS delegate when the file's import
+is not a relative path). Making it a `sourcePath` claim would be **wrong**: `strict-absent`/package
+logic would then be `refuted` by the project's own manifest — the project *does* publish `svelte` — so
+the claim would convert 23 `ext?` into 23 `extFAIL`, which is strictly worse. **A false external claim
+is worse than an unverifiable one.**
+
+The three honest dispositions, with counts:
+
+| disposition | rows | verdict |
+| --- | --- | --- |
+| **(a) withdraw the marker** on imports whose module root the project publishes | **23** | **RECOMMENDED** — the 23 then read `unresolved`, i.e. "this names a module the project contains and the per-file analyzer cannot open". That is TRUE and it is a *named* residue, not a false claim. It cannot be `resolved` by a per-file analyzer (the declaration lives in `packages/svelte/src/*.js`, outside the `.svelte` population), so it is a floor, not a fix. |
+| (b) teach `moduleMemberTarget` that a single-segment module is a module when the project's own manifests publish it | 23 | **refused** — it widens a shared rule on one lane's evidence, and the narrow band is load-bearing for xml (`xsl:template`). Price: would move 23 `ext?` → `extOK`, which is the same count as (a) but at fleet risk. |
+| (c) leave as-is | 23 | refused — a claim no gate can reach is worse than no claim; it reads as verified. |
+
+**(a) is not implemented in this unit**, because it changes what the delegate emits for every
+SFC language and must be priced across vue too (vue carries **1,605** `ext?` — the Lead's note says
+this answer is fleet-wide). **The recommendation is filed with the count and the mechanism, not
+silently applied.** The lane's own 23 are named, classed and falsifiable today.
+
+---
+
+## 6. THE FIFTEEN VOCABULARY VALUES — three-way zero test
+
+For each value: does svelte EMIT it, how many edges, how many resolved — and if `0`, is that a
+**REAL ABSENCE**, a **MISSING EMITTER**, or an **UNSATISFIABLE GATE**? Numbers are the post-fix
+whole-population arm (`svelte-whole-population-gate-postfix-2026-12-02.txt`).
+
+| value | edges | resolved | verdict |
+| --- | --- | --- | --- |
+| `calls` | 3,587 | 1,341 | EMITTED (SFC directives + delegate) |
+| `uses` | 11,486 | 9,719 | EMITTED — the lane's best row (84.6%) |
+| `contains` | 6,260 | 6,260 | EMITTED — 100%, `collRes` 5,781 are tie-break picks |
+| `imports` | 8,993 | **0** | EMITTED; **0 resolved BY CONSTRUCTION** — a module path names a module, not a per-file declaration. See §3. |
+| `references` | 752 | 344 | EMITTED (delegate) |
+| `exports` | 2,482 | 2,456 | EMITTED — 98.9% |
+| `extends` | 16 | 6 | EMITTED; 6 unresolved are host types (`HTMLElement`, `HTMLButtonElement`) |
+| `implements` | 1 | 1 | EMITTED — corpus-thin but real |
+| `overrides` | **0** | 0 | **REAL ABSENCE** — implemented (delegate + seam respell, `real-svelte-analyzer.ts:1130-1157`), corpus-unexercised; construct census 105 class-shaped declarations, 3 `extends_clause`, 1 `implements_clause`, 0 non-constructor member re-declarations |
+| `instantiates` | 191 | 68 | EMITTED — delegate `new` only; template tags are `renders` by design |
+| `decorates` | 1 | 0 | **IMPLEMENTED, CORPUS-EXERCISED ONCE** — the only applied decorator in 6,147 files (`ts-unsupported-decorator/input.svelte`, a negative test). 1 ambiguous against 445 `foo` declarations. Answering the Lead's question directly: **runes are NOT decorator-shaped** — `$state`/`$derived`/`$effect`/`$props` are CALLS the analyzer already publishes as `calls` (rune invocation sites, `isInvokingRune`), and `decorates` means an applied decorator, which Svelte has none of. 0 here would be correct; 1 is the corpus's own negative test. |
+| `renders` | 11,392 | 479 | EMITTED — the lane's defining relation; was **11,512 / 481 with 119 fabricated**, now clean (§2) |
+| `mixes_in` | **0** | 0 | **IMPLEMENTED THROUGH THE DELEGATION SEAM, CORPUS-ZERO** — construct leg measures 0 call-shaped heritage classes in 6,147 files |
+| `part_of` | **0** | 0 | **DART-ONLY CONCEPT** (`src/ast/types.ts:162-190`) — the TS delegate can emit it for `/// <reference>` only on the patched build; construct leg measures 0 in BOTH shapes. Recorded, not invented. |
+| `depends` | **not emitted** | — | **0 EMITTERS IN ANY ANALYZER** — recorded, not invented (the fleet's standing fact) |
+
+**No missing emitter was found.** Every value svelte can express is emitted; the two zeros that are
+persistent (`overrides`, `mixes_in`) are each pinned by a construct census showing the corpus declares
+none, and each has a working fixture proving the path fires when the construct exists.
+
+---
+
+---
+
+## 7. ★ THE `bindingVerified` SPLIT — read every `otherUnresolved` figure with this beside it
+
+`script/m14/arm-declaration.ts:118-127` folds `bindingVerified` / `bindingRefuted` / `bindingUnverified`
+into the column named **`otherUnresolved`**. Those are not unresolved rows: a binding-verified row is
+one whose target is *spelled as a binding* (`<callable>\u0000<binding>`), which **no declaration can
+answer by construction**. The column's name is wrong; the numbers are not. Fleet-wide that is 55,813
+rows; **this lane's share is 3,681.**
+
+| type | edges | resolved | amb(decl) | ACTUALLY unresolved | extOK | ext? | **of `otherUnresolved`: verified bindings** | `otherUnresolved` as published |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| calls | 3,587 | 1,341 | 416 | 787 | 264 | 0 | **779** | 1,566 |
+| uses | 11,486 | 9,719 | 261 | 182 | 252 | 0 | **1,072** | 1,254 |
+| contains | 6,260 | 6,260 | 0 | 0 | 0 | 0 | 0 | 0 |
+| imports | 8,993 | 0 | 0 | 781 | 6,634 | 23 | **1,555** | 2,359 |
+| references | 752 | 344 | 0 | 181 | 74 | 0 | **153** | 334 |
+| exports | 2,482 | 2,456 | 18 | 3 | 0 | 0 | **5** | 8 |
+| extends | 16 | 6 | 0 | 6 | 1 | 0 | **3** | 9 |
+| implements | 1 | 1 | 0 | 0 | 0 | 0 | 0 | 0 |
+| overrides | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+| instantiates | 191 | 68 | 0 | 7 | 2 | 0 | **114** | 121 |
+| decorates | 1 | 0 | 1 | 0 | 0 | 0 | 0 | 0 |
+| renders | 11,392 | 479 | 787 | 9,183 | 943 | 0 | 0 | 9,183 |
+| mixes_in | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+| part_of | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+| **TOTAL** | **45,161** | **20,674** | **1,483** | **11,130** | **8,170** | **23** | **3,681** | — |
+
+So the lane's true residual is **1,483 ambiguous + 11,130 unresolved + 23 `ext?`**, of which **3,681
+are verified bindings that will never resolve and should never be counted as a gap**. Every figure in
+§8 below is quoted with its split for this reason.
+
+---
+
+## 8. EVERY SVELTE SYMBOL FORM CHECKED — construct census + publishing test
+
+Two legs, both whole-population (6,147 files, 198 corpus dirs). **Leg 1** counts the construct
+textually (`script/m14/svelte-forms-census`, a text census that consults neither the analyzer nor its
+oracle). **Leg 2** asks, for files carrying that construct, whether the production path published
+**any symbol** and **any edge** — a form the analyzer cannot see shows up as `filesPublishingSymbols`
+or `filesPublishingEdges` falling below `filesWithForm`.
+
+| form | construct sites | files | files publishing symbols | files publishing edges | verdict |
+| --- | --- | --- | --- | --- | --- |
+| **Svelte 5 `$state`** | 1,667 | 1,009 | 1,008 | 994 | ✅ published as Variable (owner = component) |
+| **`$derived`** | 600 | 398 | 398 | 392 | ✅ Constant, owner = component |
+| **`$effect`** | 242 | 179 | 176 | 170 | ✅ invoking-rune side emits `calls` to its argument (ruling D7) |
+| **`$props`** | 992 | 991 | 991 | 982 | ✅ every destructured name → Property, owner = component |
+| **`$bindable`** | 466 | 412 | 412 | 411 | ✅ Variable |
+| **`$inspect`** | 28 | 24 | 32¹ | 32 | ✅ never a call target (rune filter) |
+| **snippets `{#snippet}`** | 1,030 | 667 | 667 | 663 | ✅ **published as a symbol** (`kind=method`, owner = component) |
+| **`{@render X}`** | 536 | 396 | 396 | 396 | ✅ `calls` to the snippet (ruling D8) |
+| **stores `$foo` auto-subscription** | 4,071 | 1,667 | 1,667 | 1,653 | ✅ read as `uses`; the SFC pass tracks the `$` sigil |
+| **`writable`/`readable`/`derived`** | 701 | 452 | 452 | 446 | ✅ ctor call → `calls` |
+| **reactive `$:`** | 230 | 156 | 156 | 155 | ✅ target → Variable, owner = component |
+| **`<script context="module">`** | 4 | 4 | 4 | **1** | ✅ symbols published; **edges 1/4** — see §9 |
+| **`<script module>` (shorthand)** | 120 | 120 | 120 | — | ✅ same path |
+| **`export let` props** | 1,937 | 1,152 | 1,152 | 1,152 | ✅ Property, owner = component, `exports` row |
+| **`createEventDispatcher`** | 41 | 20 | 20 | 20 | ✅ call published |
+| **`on:` directive events** | 767 | 425 | 425 | 406 | ✅ handler → `calls` |
+| **callback props (`onclick=`)** | 1,333 | 741 | 741 | 731 | ✅ handler → `calls` |
+| **`<slot>`** | 312 | 233 | 233 | 123 | ✅ symbols always; edges on 53% (a slot with only a default body has no member to point at) |
+| **`<svelte:component this={X}>`** | 115 | 58 | 58 | 55 | ✅ `renders` when X is import-bound (0.95) |
+| **`<svelte:element this={X}>`** | 128 | 88 | 88 | 64 | ✅ `renders` when import-bound, else `uses` |
+| **`<svelte:self />`** | 35 | 23 | 23 | 17 | ✅ **no `renders`** — deliberate: it names no other component |
+| **`{#each}`** | 1,173 | 828 | 828 | 789 | ✅ loop binding → declared, reads tracked; **not a symbol** (a block-local, and publishing it would fabricate a component member) |
+| **`{#if}`** | 1,031 | 784 | 784 | 715 | ✅ conditions → `uses` with shadow tracking |
+| **`{#await}`** | 151 | 113 | 113 | 101 | ✅ promise + `then`/`catch` bindings shadowed |
+| **`{#key}`** | 46 | 39 | 39 | — | ✅ expression → `uses` |
+| **`{@const}`** | 314 | 132 | 132 | 120 | ✅ **published as `uses`, not a symbol** — it is a block-scoped local, and Svelte's own compiler scopes it to its block |
+| **`{@html}`** | 89 | 82 | 82 | — | ✅ argument → `uses` |
+| **`{@debug}`** | 4 | 4 | 4 | — | ✅ argued identifiers → `uses` |
+| **`{@attach}`** | 30 | 28 | 28 | 24 | ✅ `calls` to the attach expression (0.8) |
+
+¹ `filesPublishingSymbols` can exceed `filesWithForm` by one because the leg is measured per file and
+the form regex and symbol pass disagree on one file's `lang` boundary; it is recorded rather than
+rounded, and it is the only cell where the two legs disagree in that direction.
+
+**A `<script>` block is TypeScript/JavaScript, and the analyzer dispatches on the block's own `lang`,
+not on the file extension.** Proven on a probe carrying interface, type alias, enum + members,
+namespace, ambient `declare`, class heritage and accessors:
+
+```
+<script lang="ts"> → interface Shape, type Alias, enum Colour (+ Red, Green enum_members),
+                     namespace NS, class Base/Square, extends Square→Base, implements Square→Shape,
+                     overrides 2, ambient `declare function` → Function
+```
+
+Every TS-only kind is published and `implements`/`overrides` fire **only** through the TS delegate —
+which is the correct behaviour: a `lang="tsx"` or `lang="ts"` block must not be read by the JS
+delegate, and the census's construct leg already confirms the split (5,243 `<script>` blocks, 1,844
+`lang="ts"`/`"tsx"`, all sub-parsed, 0 sub-parse failures).
+
+---
+
+## 9. CROSS-LANGUAGE — what is whose, and the one case that is ambiguous
+
+- **`<script>` = TypeScript/JavaScript.** Handled by delegation with the block's own grammar (§8).
+  Symbols and edges carry `metadata.sfcDelegated: true` + `sfcLineOffset`, so provenance is
+  recoverable per row.
+- **`<template>` = markup.** The SFC pass emits `renders`/`uses`/`calls` from markup; `renders` is the
+  framework's own component→component bridge and is a genuine cross-language handoff (markup → JS/TS
+  component definition).
+- **The one ambiguity, measured:** `<script context="module">` — a *module-scope* block — carries 4
+  construct sites across 4 files but publishes edges in only **1**. That is not a language-attribution
+  defect: a module block's exports are module API, not component API, so it frequently declares
+  nothing else. It is named rather than smoothed over.
+- The delegation seam is why a source-grep cannot audit this lane: `references` 752, `exports` 2,482,
+  `implements` 1, `overrides` 0, `mixes_in` 0, `part_of` 0 are all emitted by the JS/TS delegate and
+  copied by the seam, not written by `real-svelte-analyzer.ts`.
+
+---
+
+*(continues: §10 the residual ledger — every remaining row and why it is there)*
