@@ -216,8 +216,68 @@ function parseCompleteness(rawDb: any, projectId: string): {
   }
 }
 
-/** Persist a scan as an analysis run. Only reached when the caller asked (recordRun). */
-async function recordPatternRun(projectId: string, args: Record<string, unknown>, patternFindings: PersistablePattern[], found: number) {
+/**
+ * L8 — WHICH FILES ARE KNOWN-PARTIAL, so the orphan RANKING can act on it.
+ *
+ * `parseCompleteness` above states the input limitation in a footer, which was the
+ * honesty half of L8. It was not the whole defect. The reviewer's finding was that
+ * `bb_patterns`' TOP-RANKED orphans were provably-called functions living in a file
+ * the index silently truncated — and a footer does not change which candidates a
+ * caller sees first, so the highest-confidence answer on the page was the one the
+ * tool had already measured as untrustworthy.
+ *
+ * An orphan is an inference from an ABSENCE ("no inbound edge"), and that absence is
+ * only a measurement over a file that parsed completely. In a known-partial file the
+ * absence is an artefact of the truncation, so the candidate must not outrank a
+ * candidate from a file that parsed to its recorded extents.
+ *
+ * Returns a predicate, not a count, because the ranking needs to ask per candidate.
+ * `null` when the probe cannot run — then NOTHING is demoted and the caller must say
+ * so, rather than silently ranking as if every file were complete.
+ */
+function partialParseFiles(rawDb: any, projectId: string): ((relativeFile: string) => boolean) | null {
+  try {
+    const rows = rawDb
+      .prepare(
+        `SELECT f.relative_path AS rel FROM brain_file f
+          WHERE f.project_id = ?
+            AND (
+              f.has_syntax_errors = 1
+              OR (COALESCE(f.line_count, 0) > 0
+                  AND EXISTS (SELECT 1 FROM brain_symbol s
+                               WHERE s.file_id = f.id AND COALESCE(s.line_end, 0) > f.line_count))
+            )`,
+      )
+      .all(projectId) as Array<{ rel: string | null }>
+    const partial = new Set(rows.map((r) => String(r.rel ?? "")).filter((r) => r.length > 0))
+    return (relativeFile: string) => partial.has(relativeFile)
+  } catch {
+    return null
+  }
+}
+
+/**
+ * Order orphan candidates so a candidate from a KNOWN-PARTIAL file sorts BELOW every
+ * candidate whose file parsed completely, preserving the engine's own order within
+ * each band. Stable and total: the demoted ones are still shown (they are not hidden,
+ * because some really are dead code) — they are ranked where their evidence puts them.
+ */
+function demotePartials<T extends { location?: { file?: string | null } | null }>(
+  findings: T[],
+  isPartial: ((relativeFile: string) => boolean) | null,
+): { ordered: T[]; demoted: number } {
+  if (!isPartial) return { ordered: findings, demoted: 0 }
+  const complete: T[] = []
+  const partial: T[] = []
+  for (const f of findings) {
+    const file = String(f.location?.file ?? "")
+    if (file && isPartial(file)) partial.push(f)
+    else complete.push(f)
+  }
+  return { ordered: [...complete, ...partial], demoted: partial.length }
+}
+
+/** Persist a scan as an analysis run. Only reached when the caller asked (recordRun). */async function recordPatternRun(projectId: string, args: Record<string, unknown>, patternFindings: PersistablePattern[], found: number) {
   const recorded = await executeAnalysis({
     projectId: projectId as any,
     kind: "patterns",
@@ -279,7 +339,14 @@ export const handler: ToolHandler = async (args, { projectId }) => {
     // ---- orphaned scope ----------------------------------------------------
     if (scope === "orphaned") {
       const report = await detectOrphans(projectId as any, { minConfidence: thresholdResult.threshold, maxResults: enginePage })
-      const items = report.findings.slice(0, limit)
+      // L8: rank a candidate from a KNOWN-PARTIAL file below every candidate whose file
+      // parsed completely, BEFORE the page is cut. Cutting first and annotating after
+      // would leave the top of the page exactly as misleading as the reviewer measured:
+      // the highest-ranked entries were the ones the tool had already judged
+      // untrustworthy. The engine's own order is preserved inside each band.
+      const isPartialFile = partialParseFiles(rawDb, projectId as string)
+      const ranked = demotePartials(report.findings as any[], isPartialFile)
+      const items = ranked.ordered.slice(0, limit)
       const derived = derivedStaleness(rawDb, projectId as any, items.map((finding) => finding.location.file))
       const lines = items.map((finding) => {
         const where = finding.location.symbol || finding.location.file
@@ -330,6 +397,16 @@ export const handler: ToolHandler = async (args, { projectId }) => {
         : ""
       const provenance = `\n[provenance: ${report.provenance.evidenceClass} via ${report.provenance.engine}; scanned ${report.summary?.scannedSymbols ?? 0} symbol(s) in ${report.summary?.scannedFiles ?? 0} file(s); limitations: ${report.provenance.limitations.length}]`
       const countLine = `\n[scan: ${census} orphan candidate(s) ${byRule ? `(${byRule})` : ""}; showing ${items.length}${census > items.length ? ` — raise \`limit\` to see more (maximum ${MAX_LIMIT})` : ""}]`
+      // L8: the DEMOTION is declared. A reordering nobody can see is indistinguishable
+      // from the old ranking, and the reader needs to know that the tail of this page is
+      // candidates whose file is a known-partial parse — that is the population where
+      // "no inbound edge" is an artefact rather than a measurement. When the probe could
+      // not run, say THAT instead: nothing was demoted and the ranking is unqualified.
+      const demotionLine = isPartialFile === null
+        ? `\n[orphan-ranking: NOT QUALIFIED — the partial-parse probe could not run, so candidates are ranked exactly as the engine emitted them; a known-partial file is NOT demoted and its candidates may outrank complete ones]`
+        : ranked.demoted > 0
+          ? `\n[orphan-ranking: ${ranked.demoted} of ${ranked.ordered.length} candidate(s) were DEMOTED because their file is a known-partial parse (syntax error, or stored symbol extents past the file's line_count) — every candidate above them comes from a file that parsed completely. The demoted ones are still listed, at the bottom of this page]`
+          : `\n[orphan-ranking: no candidate sits in a known-partial file, so this page's order carries no truncation artefact]`
       // L8: an orphan is an inference from an ABSENCE of edges, so the answer owes the
       // reader the state of the input that absence was measured over.
       const parseTruth = parseCompleteness(rawDb, projectId as string)
@@ -344,10 +421,10 @@ export const handler: ToolHandler = async (args, { projectId }) => {
         return textResult(
           `orphaned code (${census} found, ${recorded.report.run.findingCount} recorded) recorded run ${recorded.report.run.id}: ` +
           `new=${recorded.report.newFindings} repeated=${recorded.report.repeatedFindings} resolved=${recorded.report.resolvedFindings}${capNote}\n` +
-          `${lines.join("\n") || "  none"}${countLine}${suppressedLine}${evidenceLine}${provenance}${parseLine}${footer}`,
+          `${lines.join("\n") || "  none"}${countLine}${suppressedLine}${evidenceLine}${provenance}${demotionLine}${parseLine}${footer}`,
         )
       }
-      return textResult(`orphaned code (${census} found):\n${lines.join("\n") || "  none"}${countLine}${suppressedLine}${evidenceLine}${provenance}${parseLine}${footer}`)
+      return textResult(`orphaned code (${census} found):\n${lines.join("\n") || "  none"}${countLine}${demotionLine}${suppressedLine}${evidenceLine}${provenance}${parseLine}${footer}`)
     }
 
     // ---- all scope ---------------------------------------------------------
