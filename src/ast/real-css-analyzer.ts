@@ -272,6 +272,56 @@ function stripAllQuotes(text: string): string {
   return out
 }
 
+/**
+ * THE `animation`/`transition` KEYWORD VOCABULARY — the tokens that are NOT a name.
+ *
+ * This list exists because the emission gate below was `if (ctx.keyframeNames[text])`, which made
+ * the analyzer emit a row only when it could RESOLVE the name and emit NOTHING when it could not.
+ * The asymmetry that produced is measured and is the defect: `var(--x)` to an undeclared property
+ * emits a `references` row marked `isExternalTarget` and the gate PRICES it (4,803 of them), while
+ * `animation: <undeclared>` emitted no row at all — so 150 real references carried no graph fact
+ * and no column could count them.
+ *
+ * Removing the gate alone would be worse: `.a { animation: spin 2s ease-in infinite }` would emit
+ * `ease-in` and `infinite` as references. The grammar hands the walk `plain_value` nodes for all of
+ * them (measured — see `validation/m14/tmp/css-final/w3-token-texts.mts`, which prints the exact
+ * token stream), so the discriminator has to be a vocabulary, and it has to be the LANGUAGE's.
+ *
+ * CSS Animations Level 1 §2 `<single-animation>`: a timing function, an iteration count, a
+ * direction, a fill mode and a play state are keywords; a `<custom-ident>` that matches none of
+ * them is a NAME. The same sentence holds for `transition` (Level 1 §2), whose `<single-transition>`
+ * shares `linear`/`ease*`/`step-start`/`step-end`, so one list serves both.
+ *
+ * A FUNCTION token (`steps(…)`, `cubic-bezier(…)`, `linear(…)`) is not a name either and is
+ * excluded by `isAnimationKeyword`'s shape test rather than by this list.
+ */
+const ANIMATION_KEYWORDS: ReadonlySet<string> = new Set<string>([
+  // timing functions
+  "ease", "ease-in", "ease-out", "ease-in-out", "linear", "step-start", "step-end",
+  // iteration
+  "infinite",
+  // direction
+  "normal", "reverse", "alternate", "alternate-reverse",
+  // fill mode
+  "none", "forwards", "backwards", "both",
+  // play state
+  "running", "paused",
+  // the CSS-wide keywords, which are not names in any property's value
+  "initial", "inherit", "unset", "revert", "revert-layer", "auto",
+])
+
+/** `true` when a value token is a keyword or a function call, i.e. never a keyframes/transition name. */
+function isAnimationKeyword(token: string): boolean {
+  const t = token.trim().toLowerCase()
+  if (t.length === 0) return true
+  // a call keeps its parens: `steps(4, end)`, `cubic-bezier(...)`, `linear(...)`
+  if (t.indexOf("(") >= 0) return true
+  if (ANIMATION_KEYWORDS.has(t)) return true
+  // a time, a number or a percentage is a duration / delay / count, never a name
+  const first = t.charAt(0)
+  return first === "-" ? t.length < 2 || isAnimationKeyword(t.slice(1)) : first >= "0" && first <= "9"
+}
+
 // Unwrap `url(...)` / `url("...")` into the inner value. Pure-String.
 function unwrapUrl(text: string): string {
   if (text.startsWith("url(") && text.endsWith(")")) {
@@ -4385,7 +4435,11 @@ export class RealCssAnalyzer implements ASTEngine.LanguageAnalyzer {
         const n = valStack.pop()!
         if (n.type === "plain_value" || n.type === "identifier" || n.type === "string_value") {
           const text = stripAllQuotes(n.text.trim())
-          if (ctx.keyframeNames[text]) {
+          // A KEYWORD IS NOT A NAME. `ease-in`, `infinite`, `both` and a `steps(…)` call all arrive
+          // here as value nodes; emitting them would fabricate a reference out of a timing function.
+          if (isAnimationKeyword(n.text) || text.length === 0) {
+            // fall through to the child push below; nothing is emitted for this node
+          } else if (ctx.keyframeNames[text]) {
             ctx.relationships.push({
               source: currentSelector,
               target: text,
@@ -4398,10 +4452,43 @@ export class RealCssAnalyzer implements ASTEngine.LanguageAnalyzer {
               line_number: this.lineOf(n),
               metadata: { cssSpecific: true, isAnimationRef: true },
             })
+          } else {
+            // ── THE UNRESOLVED REFERENCE, WHICH USED TO EMIT NOTHING ────────────────────────
+            //
+            // A `animation: spin` whose `@keyframes spin` this FILE does not declare is a REAL
+            // reference to a name declared somewhere this analyzer cannot see — a sibling
+            // stylesheet, a base theme, or nowhere at all (CSS Animations L1: a missing keyframes
+            // is a no-op animation, not an error). The previous gate emitted NO ROW, so 150 such
+            // references carried no graph fact and appeared in no gate column.
+            //
+            // `var(--x)` already answers this the right way: it emits the read and marks it
+            // `isExternalTarget`, and the arbiter prices it. This does the same, in the same
+            // marker vocabulary, so the asymmetry between the two constructs is gone and the
+            // 150 become countable in the same column as the 4,803.
+            //
+            // THE MARKER IS FILE-SCOPED AND THAT IS ITS CONTRACT: "this file declares no such
+            // name". Where the PROJECT declares one in a sibling file, the arbiter resolves the
+            // row by name and never consults the marker — exactly the behaviour measured for the
+            // 838 custom-property reads in the previous round.
+            ctx.relationships.push({
+              source: currentSelector,
+              target: text,
+              type: ASTEngine.RelationshipType.Uses,
+              line_number: this.lineOf(n),
+              metadata: { cssSpecific: true, isAnimationRef: true, isExternalTarget: true },
+            })
           }
         }
         for (let i = n.namedChildCount - 1; i >= 0; i--) {
           const child = n.namedChild(i)
+          // ── A CALL'S ARGUMENTS ARE NOT ANIMATION NAMES ───────────────────────────────────────
+          //
+          // `steps(4, end)` arrives as a `call_expression` whose child `plain_value` is `end` —
+          // a STEP POSITION, not a keyframes name. Descending into a call is what made the
+          // negative control fire on the first run of this fix: `.c { animation: 3s steps(4, end)
+          // ease-in-out alternate both }` emitted `end` as an external reference. The whole call
+          // is a timing function and nothing inside it can name an animation.
+          if (child && child.type === "call_expression") continue
           if (child) valStack.push(child)
         }
       }
