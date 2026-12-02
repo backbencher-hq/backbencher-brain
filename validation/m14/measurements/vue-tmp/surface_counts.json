@@ -1,0 +1,30 @@
+{
+ "C": {
+  "file:script-setup": 120,
+  "file:template": 1149,
+  "file:style": 352,
+  "src:defineProps": 166,
+  "rel:renders": 2257,
+  "rel:renders-componentUsage": 2231,
+  "rel:sfcDelegated": 18165,
+  "rel:uses-templateExpression": 3303,
+  "file:script-only": 783,
+  "src:defineOptions": 131,
+  "src:defineEmits": 92,
+  "rel:uses-templateInterpolation": 207,
+  "file:script-lang-tsx": 11,
+  "src:defineExpose": 67,
+  "src:withDefaults": 98,
+  "rel:ref-propContract": 143,
+  "rel:ref-emitContract": 79,
+  "rel:ref-inject": 56,
+  "rel:ref-provide": 39,
+  "src:defineSlots": 3,
+  "src:defineModel": 1,
+  "rel:extends-mixin": 9
+ },
+ "files": 1155,
+ "fallback": 0,
+ "threw": 0,
+ "parseErr": 0
+}
