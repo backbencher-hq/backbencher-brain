@@ -876,3 +876,24 @@ $ echo $?
 
 The pre-fix file, given the *same* plant, printed `BACKBONE GATE: 31/31 passed` and exited 0 — the
 gate could not see the defect it existed to reject.
+
+### D15 — FIXED (behavioural, falsified)
+
+| | |
+|---|---|
+| before | The two I11 wiring checks regex'd `parallel-indexer.ts` as text. **Planted defect:** deleted the real `applyCrossLanguageEvidence(...)` call and left a COMMENT quoting the exact call shape → old gate `BACKBONE GATE: 31/31 passed, EXIT=0`. The old predicate evaluates `true` on the planted file, and the macro predicate counts the comment too (`3` matches). |
+| after | Same planted file → new gate **`37/38 passed, EXIT=1`**, failure: `I11 MUTANT the bounded pass RECOMPUTES a destroyed is_cross_language flag — before=2 destroyed=1 healed=0 mech=null`. Restored source → `38/38 passed, EXIT=0`. |
+| file:line | `validation/index-integrity/verify-backbone.ts:344-405` |
+| what changed | The two substring assertions are replaced by a callable export check plus four behavioural checks that **destroy the derived columns on the fixture's own rows, call the shipped `runBoundedPostProcessing`, and read the columns back**: (1) a destroyed macro binding is rebound through the include graph; (2) the bounded pass records a `crossLanguage` phase outcome; (3) a destroyed `is_cross_language` flag is recomputed, with the destroyed count asserted to be exactly `before - 1` so the plant is proven to have landed. |
+
+Reproduction — the defect the old gate could not see:
+
+```
+# plant: replace the real call with a comment quoting it, and a stub that does nothing
+$ node -e 'old regex on planted file -> true ; old macro count -> 3'
+$ npx tsx validation/index-integrity/verify-backbone.ts       # NEW gate
+  FAIL: I11 MUTANT the bounded pass RECOMPUTES a destroyed is_cross_language flag
+BACKBONE GATE: 37/38 passed   EXIT=1
+$ npx tsx (pre-fix gate) on the same planted tree
+BACKBONE GATE: 31/31 passed   EXIT=0
+```
