@@ -2726,3 +2726,48 @@ file list (correct, and expensive — it changes every lane's external columns a
 is documented and enforced as *"nothing this LANE admits"* with scss's disk test made mandatory at the claim
 site. **Doing the second quietly would make a wrong claim correct by relabelling it**, which is the mistake
 this programme keeps catching.
+
+## R61 — html's wave-2 pricing classifier was wrong THREE times, and the lead's earlier check was wrong with it
+
+Wave 3 re-measured the residual and the four class counts **moved while the total stayed 92,164**:
+
+| class | wave 2 | wave 3 | delta |
+| --- | ---: | ---: | ---: |
+| FILE_IN_CORPUS | 63,428 | **63,448** | +20 |
+| FILE_OUTSIDE | 12,543 | **12,627** | +84 |
+| BARE_NAME | 15,719 | **16,034** | +315 |
+| NOT_NAME_SHAPED | 474 | **55** | −419 |
+| **TOTAL** | 92,164 | **92,164** | 0 |
+
+**The three defects, each moving real population between classes:**
+
+1. **`$` was not accepted as an identifier character** — filing **315** targets (`$`, `$RS`, `$metadata$`)
+   that ARE JavaScript identifiers as "not name shaped".
+2. **`?` and `#` were not stripped before the path test** — so `tester1-worker.html?esm`, **a real file with a
+   query string**, landed in the wrong class.
+3. Net effect reconciles exactly: `315 + 84 + 20 = 419`, and `474 − 419 = 55`.
+
+**The instrument now carries a 9-arm control proving each predicate can say BOTH yes and no** — lead-run:
+
+```
+=== CONTROL (the predicates must be able to say both yes and no)
+  path_shaped -> True  want True  ✓    strip_query -> True  want True  ✓
+  path_shaped -> False want False ✓    name_shaped -> True  want True  ✓
+  name_shaped -> False want False ✓    exists     -> False want False ✓
+  control 9/9        EXCLUSIVE + EXHAUSTIVE: 92164 == 92164  OK
+```
+
+### THE LEAD DISMISSED THIS EXACT DISCREPANCY IN WAVE 2
+
+The wave-2 page said, in §3.1: *"Of these, **63,448** are resource targets"* — under a heading that said
+**63,428**, and its table said `63,428`. **63,448 "of these" exceeds its own class by 20, which is
+impossible.** The lead noticed, attributed it to its own column-reading error, and wrote:
+
+> *"My earlier readings were my own error, twice."*
+
+**The lead was right the first time and talked itself out of it.** The 20 was a real off-by-20 in the prose —
+and wave 3's corrected `FILE_IN_CORPUS` is **63,448**, exactly the number the prose carried. **So the prose
+was right and the table was wrong**, and the lead's "correction" buried the finding for a full wave.
+
+**This is now the clearest instance in the programme of the verification being the thing that fails.** A lead
+that re-reads its own arithmetic and concludes "the lane must be right" is doing the opposite of auditing.
