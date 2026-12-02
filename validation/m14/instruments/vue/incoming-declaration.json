@@ -1,7 +1,7 @@
 {
   "meta": {
     "lang": "vue",
-    "analyzerDigest": "sha256:92f9f25f6308472e",
+    "analyzerDigest": "sha256:a0dbae823d564e4a",
     "instrument": "script/m14/incoming-gate.ts (single whole-population measurement; the declaration is DERIVED from its own TABLE 1 by script/m14/vue-declaration.ts, which refuses on any non-closure)",
     "sample": 1155,
     "corpusTotal": 1155,
@@ -27,7 +27,23 @@
       "residualGate": "validation/m14/measurements/vue-head-residual-gate-20261025.txt",
       "census": "validation/m14/measurements/vue-extended-census.json"
     },
-    "generator": "script/m14/vue-declaration.ts"
+    "generator": "script/m14/vue-declaration.ts",
+    "postFixPopulations": {
+      "note": "THE RENDERS FIX MOVED THE POPULATION. The PascalCase-builtin fix (commit d81d042ae, 2026-12-02) removed 4 fabricated rows, so every whole-population total measured AFTER it is 4 lower than the pre-fix arm. Every count quoted must name which side of the fix it came from.",
+      "preFix": {
+        "digest": "sha256:92f9f25f6308472e",
+        "total": 24926,
+        "renders": 2261,
+        "artifact": "validation/m14/measurements/vue-head-incoming-table1-2026-12-02.txt"
+      },
+      "postFix": {
+        "digest": "sha256:a0dbae823d564e4a",
+        "total": 24922,
+        "renders": 2257,
+        "artifact": "re-measured after d81d042ae; see VUE-REVIEW-2026-12-02.md"
+      },
+      "delta": "-4 renders rows; the 4 were Vue's own PascalCase builtins (Transition) published as component renders"
+    }
   },
   "types": {
     "calls": {
