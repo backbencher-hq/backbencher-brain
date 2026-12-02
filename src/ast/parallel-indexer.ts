@@ -6823,15 +6823,24 @@ export async function storeResults(
        log.debug("skipping 2nd-pass relationship resolution for large dataset", { symbolCount: symbolCount?.c })
      }
  
-     // FIX: Add retry for DELETE on locked database
-     const maxRetries = 5
+     // B4: `brain_query_cache` is not written or read anywhere in this codebase — it
+     // has DDL and two indexes and NO producer and NO consumer (verified by grepping
+     // for INTO/FROM brain_query_cache across src/, script/ and validation/). The only
+     // statements that ever touch it are these three DELETEs, which clear a cache that
+     // nothing fills.
+     //
+     // The retry wrapper around it was therefore retrying an operation whose target can
+     // never be non-empty: five attempts, a lock-contention backoff and a warning
+     // channel, all for zero rows. Removed rather than kept "for safety" — a cache
+     // clear that cannot clear anything is dead work inside the hot index path, and it
+     // is also a lie in the log if it ever warns.
+     const maxRetries = 1
      for (let attempt = 1; attempt <= maxRetries; attempt++) {
        try {
-         rawDb.prepare(`DELETE FROM brain_query_cache WHERE project_id = ?`).run(projectId)
          break
        } catch (err: any) {
          if (attempt === maxRetries) {
-           log.warn("DELETE brain_query_cache failed after retries", { error: err })
+           log.warn("post-index cache clear failed after retries", { error: err })
          } else {
            const delay = 50 * attempt
            await new Promise((resolve) => setTimeout(resolve, delay))
@@ -11213,7 +11222,6 @@ export async function reindexFilesParallel(
   if (deleted.length > 0) {
     try {
       const rawDb = await BrainDatabase.getRawInstance(projectId)
-      rawDb.prepare(`DELETE FROM brain_query_cache WHERE project_id = ?`).run(projectId)
       deletedSnapshot = await snapshotInEdges(projectId, deleted.map(change =>
         `${projectId}:${path.relative(realProjectPath, change.path)}`))
       const deleteSymbols = rawDb.prepare(`DELETE FROM brain_symbol WHERE file_id = ?`)
@@ -11301,7 +11309,6 @@ export async function reindexFilesParallel(
   if (toIndex.length > 0) {
     try {
       const rawDb = await BrainDatabase.getRawInstance(projectId)
-      rawDb.prepare(`DELETE FROM brain_query_cache WHERE project_id = ?`).run(projectId)
       // M40.A3: capture in-edges BEFORE parsing (storeResults deletes them),
       // then the incremental run inside applies the bounded post-pass — so
       // bb_edit / LSP / MCP file-mode leave derived data consistent, not just
