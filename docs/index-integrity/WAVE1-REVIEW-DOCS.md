@@ -897,3 +897,52 @@ BACKBONE GATE: 37/38 passed   EXIT=1
 $ npx tsx (pre-fix gate) on the same planted tree
 BACKBONE GATE: 31/31 passed   EXIT=0
 ```
+
+### D1 — FIXED (gate GREEN for the first time, and its roster assertion now derives from the battery)
+
+| | |
+|---|---|
+| before | `npx tsx script/m64/verify-actionability.ts` → **`H64a: KNOWN-GAP (45/48 passed, 7 negatives)`, EXIT=1**. Three failing checks: `the report object still carries all 14 checks — 20 checks`; `a healthy battery still prints its summary line — integrity: 89% (1 errors, 1 warnings, 19 scored + 1 informational checks)`; `and names NO checks when nothing failed`. Reachability: the only npm script naming it is `verify:health-deep`, which **`npm run verify` does not include** (verified by transitively expanding every `npm run X` body from `verify`). |
+| after | **`H64a: VERIFIED (50/50 passed, 6 negatives)`, EXIT=0.** |
+| file:line | `script/m64/verify-actionability.ts:113-175` (roster derivation + healthy-case restatement), `src/brain/brain-index-health.ts:1554-1583` (R9 false-positive guard, see below) |
+| what changed | (1) `checks.length === 14` replaced by three derivations from the battery's own channels: `total === scored + informational`, `scored > 0 && informational > 0` (a 0-scored battery scores 100% by the `ok/max(scored,1)` formula), and every `kind:"informational"` check counted. Measured roster at HEAD: **20 total = 19 scored + 1 informational.** (2) The "healthy fixture must be 100% and silent" premise was **stale and wrong**: the fixture is 3 languages with no cross-language edges, and the battery now correctly WARNs on exactly that shape. Demanding silence would be demanding the battery stop seeing a real void. Restated as the properties that actually matter and are stronger: the printed percentage must equal the battery's own `ok/scored` arithmetic, and the ERROR/WARN lines must be **exactly** the set of non-ok checks (both directions). |
+
+**R9 false positive found and fixed while doing this.** Wiring D1 exposed that
+`checkGravityDiscrimination` (the lead's R9 fix) reported **ERROR: "50 of the top 50 symbols by
+gravity_score have complexity <= 2 (100%)"** on the gate's 400-file fixture. R9's inference —
+"trivial top-gravity population ⇒ the ranking measures mentions" — needs a corpus where
+complexity *could* have discriminated. On a corpus whose **maximum complexity of any symbol is
+1**, "100% of the top 50 are trivial" is a fact about the code, not about the ranking, and
+reporting it is the check inventing a defect from its own input. Added a measurability guard: when
+`MAX(complexity)` over the whole corpus is `<= 2`, the check returns **ok** with a description that
+says it is NOT MEASURABLE on this corpus rather than a verdict it cannot support. Fixture score went
+**89% → 95%** (the remaining warning is the genuine cross-language void above).
+
+### D12 — FIXED (the `>= 0` conjunct is now falsifiable, proven by planting)
+
+| | |
+|---|---|
+| before | `script/m62/verify-gates-can-fail.ts:127` asserted `files.length > 500 && noExit.length >= 0`. **Planted defect:** inject a phantom `noExit` entry the sweep never produced → old check `ok: … 4670 script(s) scanned; 23 call check()…`, `GATES CAN FAIL: PASS`, EXIT=0. |
+| after | Same plant → `FAIL: the sweep was readable … 23 call check() but have no exit mechanism of their own; 1 of those are NOT in the scanned set: script/phantom-gate-that-was-never-scanned.ts`, `GATES CAN FAIL: FAILED (1)`, EXIT=1. Clean tree → `GATES CAN FAIL: PASS`, EXIT=0. |
+| file:line | `script/m62/verify-gates-can-fail.ts:125-142` |
+| what changed | The second conjunct is now `noExitOutsideSweep.length === 0` — every gate the scan reports must be a file the walk actually produced. A scanner that breaks to `files = []` fails the first conjunct; a scanner that reports paths it never walked fails the second. Both are now reachable falsifications. |
+
+Note on D12's reachability: CI (`ci.yml:88`) deliberately runs only the runner-certified
+`verify:fast` subset and `script/m36/verify-verify-fast.ts` **asserts** the CI job must not be
+pointed at the full chain, so "not in CI" is the intended state for most gates. The gap that *is*
+real is `verify:health-deep` (D1) being in no aggregate — recorded above.
+
+### D11 — FIXED (the `>= 0` link check is now falsifiable, proven on a planted projection bug)
+
+| | |
+|---|---|
+| before | `script/m13/verify-visualize-e2e-corpus.ts:99` asserted `r.links.length >= 0`. **Planted defect:** a projection bug returning `links: []` while the engine still reports the 3 links it found → old check `ok: has links — 0`. It is `ok` for every possible array, including the empty one produced by exactly this bug. |
+| after | Same plant → `FAIL: has links when the engine found any — 0 link(s) returned; engine found 3 before the page cap`. Real graph → `ok — 3 link(s) returned; engine found 3`. |
+| file:line | `script/m13/verify-visualize-e2e-corpus.ts:96-125` |
+| what changed | Replaced with three falsifiable properties over the engine's own `truncation.originalLinks`: (1) links are returned **whenever the engine found any** — a projection bug that drops them now fails, while an honestly-empty graph still passes; (2) the page never exceeds `maxLinks`; (3) a capped link set is **declared** via `truncation.truncated`. The `originalLinks`-vs-returned pairing is the property that closes the defect: the old check could not distinguish "found none" from "found some and lost them". |
+
+Honest limitation: the three real corpora (rake / graphql-js / rebar3) are **absent** on this
+machine, so the check reports `corpus …: present — missing` and the loop body does not execute here.
+The falsifiability proof above was therefore run against a purpose-built 2-file fixture driven
+through the same `visualizeProject` entry point, which exercises the identical predicate on a real
+`originalLinks`/`links` pair.

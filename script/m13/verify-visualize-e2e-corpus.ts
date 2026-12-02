@@ -96,7 +96,40 @@ for (const [repo, subPath, family] of [["rake", "lib/rake", "Ruby"], ["graphql-j
     const r = await visualizeProject(pid, { scope: "project", maxNodes: 50, maxLinks: 200 })
     const tag = repo + "/" + subPath + " (" + family + ")"
     harness.check("corpus " + tag + ": has nodes", r.nodes.length > 0, String(r.nodes.length))
-    harness.check("corpus " + tag + ": has links", r.links.length >= 0, String(r.links.length))
+    // LEDGER D11: this check used to be `r.links.length >= 0`.
+    //
+    // `Array#length` is a non-negative integer by definition, so `>= 0` is true for
+    // EVERY possible value — `[]`, a rendering bug that drops every link, or the very
+    // defect the neighbouring `has nodes` check exists to catch one line above. The
+    // label said "has links"; the predicate said "is an array".
+    //
+    // A real corpus graph can legitimately have zero links (a directory of unrelated
+    // declarations), so `> 0` alone would be a new false positive. The falsifiable
+    // property is the RELATIONSHIP between what the engine FOUND and what it RETURNED:
+    // the engine publishes `truncation.originalLinks`, the count of stored edges
+    // connecting the selected nodes BEFORE the page cap. If it found links and
+    // returned none, a rendering/projection bug dropped them — that is the defect.
+    // If it found none, the empty array is the truth and the check is satisfied
+    // honestly rather than vacuously.
+    harness.check(
+      "corpus " + tag + ": has links when the engine found any",
+      r.links.length > 0 || (r.truncation.originalLinks ?? 0) === 0,
+      `${r.links.length} link(s) returned; engine found ${r.truncation.originalLinks ?? "?"} before the page cap` +
+        (r.links.length === 0 && (r.truncation.originalLinks ?? 0) > 0 ? " — LINKS DROPPED between discovery and projection" : ""),
+    )
+    // The page cap must never be exceeded, and a capped answer must SAY it was capped.
+    // Both are falsifiable: the first by an off-by-one, the second by a page that
+    // silently returns fewer than it found.
+    harness.check(
+      "corpus " + tag + ": returns no more than maxLinks",
+      r.links.length <= 200,
+      `${r.links.length} links against maxLinks=200`,
+    )
+    harness.check(
+      "corpus " + tag + ": a truncated link set is DECLARED",
+      (r.truncation.originalLinks ?? 0) <= r.links.length || r.truncation.truncated === true,
+      `found ${r.truncation.originalLinks ?? "?"}, returned ${r.links.length}, truncated=${r.truncation.truncated}`,
+    )
     harness.check("corpus " + tag + ": no dangling", r.nodes.every((n: any) => !!n.id), "ok")
     harness.check("corpus " + tag + ": truncation reported", typeof r.truncation.truncated === "boolean", String(r.truncation.truncated))
   } catch (e) {
