@@ -203,6 +203,32 @@ the `bindFAIL` class this page exists to remove. **BOOM condition 3 is therefore
 residual (§3) rather than by a claim the lane cannot honestly make** — stated here rather than
 papered over with a `causeOK` that would be a lie.
 
+### 5.1 `part_of` is RULED, and the ruling survives a re-derivation
+
+`0` is a claim, so it was re-checked rather than quoted. At the current arm `part_of` is **0 edges**
+— and so are `extends`, `implements`, `decorates`, `renders` and `mixes_in`. The nearest construct,
+`contains`, is **171,254 edges, 100% resolved**.
+
+The ruling rests on `part_of` meaning a *compilation-unit* part, and on containment being the DOM
+hierarchy instead. That was re-derived by execution on a planted document:
+
+```
+$ bun run validation/m14/tmp/contains-nesting-probe.mts
+symbols (name, ownerName): [{"n":"x"},{"n":"main","o":"x"},{"n":"p","o":"main"}]
+contains edges: x->main main->p
+  ✓ an addressable child is contained by its addressable ancestor
+  ✓ an anonymous structural element (<html>/<head>/<body>) does NOT become a symbol
+  ✓ no part_of edge is emitted
+  ✓ the document module is the root
+  4/4
+```
+
+**`<html>`/`<head>`/`<body>` do not become symbols**, so the containment chain skips them and a
+`part_of` reading has nothing to attach to. That is the ruling's load-bearing fact, and it is now
+measured at this population rather than assumed from an earlier one. **Falsifier:** a non-zero symbol
+count for any of those three tags on any admitted file would give `part_of` a candidate and refute the
+ruling.
+
 ## 5. Citations — 46 checked, every one resolving, audit proven bidirectional
 
 `docs/analyzers/html.md` was written against an analyzer 16 lines shorter. **Every analyzer citation
@@ -254,7 +280,8 @@ lane manufactured would be the exact false claim §2 removed.
    gate (`script/m14/**`). Falsifier named in §3.1.
 2. **0 custom-element edges (§3.2)** — the class is empty by measure, not by omission; the
    `class=btn` negative is proven with a fired control.
-3. **`part_of` RULED** — 0 edges; the lane's spec carries the ruling and its counted near miss.
+3. **`part_of` RULED and RE-CONFIRMED at the current arm (§5.1)** — 0 edges (`extends`, `implements`,
+   `decorates`, `renders`, `mixes_in` are 0 too); `contains` is 171,254 edges, 100% resolved.
 4. **The JS-lane edit (§2)** — correct, disclosed in both this page and the JS file's header. The
    javascript owner should review it.
 
