@@ -2295,3 +2295,68 @@ Measured and documented at **R53**. The short form:
 **The correct fix is a runtime probe** — import `derive<Lang>*`, run it over a construct probe, record the
 labels that come out. That is a different instrument, and it is the one this measurement says would be sound.
 Handed off rather than half-built.
+
+# WAVE 2 — css · scss · html · erlang (2026-12-02)
+
+The owner's second wave. Four languages named; **erlang is one of them, and it is already BOOM** — merged to
+main, 33/33 fixtures, 54/54 mutants, `ERLANG-STATE.md` 13,203 bytes, 50 contiguous decisions. A fifth lane
+would have been the fork the standing rule forbids, so erlang is being **verified, not re-measured**.
+
+## The measured starting points — every partition closes EXACTLY
+
+| lane | edges | resolved | share | ambDecl | unres | extOK | causeOK | bindFAIL |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| css | 485,595 | 480,548 | **98.9%** | 180 | 64 | 4,803 | **0** | 0 |
+| scss | 30,681 | 22,451 | **73.2%** | 779 | 553 | 6,898 | **0** | 0 |
+| html | 752,902 | 187,468 | **24.9%** | 14,796 | 90,858 | 442,415 | **0** | **1** |
+| erlang (closed) | 1,028,057 | 887,740 | 86.4% | 105,505 | 34,810 | 9,950 | 0 | 0 |
+
+## R54 — THE LEAD'S OWN BRIEF CONTAINED FABRICATED NUMBERS, and scss-lane caught it
+
+The lead wrote, in all three briefs, a table claiming bash had `causeOK 123,508` and erlang `102,013`.
+**Both were wrong, and both were other lanes' numbers:**
+
+- **123,508 is fsharp's** `causeOK` (verified by re-summing its 26-repo arm: 1,306,882 edges, 123,508 causeOK).
+- **102,013 is erlang's census CLASS count**, not the gate column — erlang's gate run gives `causeOK 0`.
+- **bash's `causeOK` is also 0.**
+
+So the lead attributed one lane's number to two others, in a document agents were told to read first. The
+scss lane pushed back with a mechanism rather than an argument: **`causeOK` is driven only by metadata
+declaring `baseBeyondRunScope` (`incoming-rule.ts:381`), and only `dart` and `ruby` emit it** — verified:
+dart `causeOK 896`, ruby `35`, every other lane `0`.
+
+**The surviving finding is bigger than the correction, and it is the lead's to own:** clause 3 of the BOOM bar
+asks for "every non-resolution a named priced cause with a run falsifier". For **bash, erlang, powershell and
+fsharp** — four lanes the lead declared BOOM last wave — the gate's `causeOK` channel is **structurally
+unreachable**, because none of them emits `baseBeyondRunScope`. They pass clause 3 the vacuous way. The
+priced residual those lanes earned is real and is recorded in their own census pages; it is simply **not
+counted in that column**, and the ledger said it was.
+
+## R55 — `scss-cause-census.ts` printed a verdict that contradicted its own counts
+
+The run emitted, on adjacent lines:
+
+```
+classes 6 · falsifier hits 27
+PARTITION EXACT — every wall row is in exactly one named class and every falsifier is quiet
+```
+
+Both cannot be true. The sentence was a **fixed string** that never read `wallHits`; the exemption behind it
+is deliberate and correct (`isDefectClass()` keeps a DEFECT class out of `wallHits`, because a hit there *is*
+the finding). **The exemption was right and only the sentence was wrong — in the direction that flatters the
+run, which is why it survived.**
+
+Fixed (`94f732a43`) with three branches, each reading its counts, verified by a control driving the branch
+logic with the scss case (0 wall / 27 falsifier), a wall case (3/27) and the quiet case (0/0).
+
+**Found by the scss lane, which reported it rather than editing `script/m14/`** — another lane's surface. That
+is the second time this programme's best discipline came from a lane declining to touch something that was not
+theirs.
+
+## Lane state at this checkpoint
+
+| lane | commits | fixtures | mutants | state |
+| --- | ---: | --- | --- | --- |
+| scss | 3 | 15/15 | 28/28 | 553 partition EXACT (six classes, verified by re-adding); `SCSS-STATE.md` 16,414 B; **BOOM not claimed, correctly** |
+| html | 1 | 20/20 | — | bindFAIL 1 traced and fixed at the JS claim gate; `causeOK 0` and 90,858 unresolved remain |
+| css | 0 | 25/25 | — | census found ONLY its own tokeniser's artefact (`var`/`steps`/`cubic-bezier` are never emitted — lead probed it); `causeOK 0`, one spelling of three measured |
