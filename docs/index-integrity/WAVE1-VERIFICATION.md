@@ -426,3 +426,58 @@ between 1 MB and 5 MB are silently downgraded to a 256 KiB regex extraction with
 disclosure, and no `source_text`.* Note this is also a **third** population W3/W4 do not name: the
 5 MB `STRUCTURAL_LIMIT` at `:1441` returns `symbols: []` with `errors: []` — zero files here, but
 it is the same silent-empty shape one tier up.
+
+### 4.4 W9 — `bb_impact` declares a confident absence that its own filter created: **CONFIRMED**
+
+Reproduced exactly, on the shipped binary (`node bin/bb tool bb_impact --args '{"symbol":"UniversalSymbol"}'`),
+and the mechanism is in the **committed** source at `HEAD`, not just a description:
+
+```
+"shownCount": 0, "directCount": 0, "totalCountIfKnown": 0, "truncated": false,
+"absenceDeclaration": { "declaredAbsent": true, "reason": "no-stored-edges",
+  "detail": "no stored relationship names \"UniversalSymbol\" as a target, and no unresolved
+             edge names it either — so this zero is a measurement over the indexed graph ..." }
+```
+
+Ground truth for the same symbol, same instant, read directly from the store:
+
+| relationship_type | count |
+|---|---|
+| `references` | **704** |
+| `uses` | 7 |
+| `exports` | 2 |
+| `contains` | 1 |
+| `imports` | 1 |
+| **total bound inbound** | **715** |
+| edges within the tool's DEFAULT kinds (`calls`,`instantiates`,`extends`,`implements`) | **0** |
+
+**Replayed both probes against the DB** (`/tmp/vw2/w9.py`):
+
+| probe | query | result |
+|---|---|---|
+| the one in `HEAD` (lines 1494-1541 of `src/lsp/impact.ts`) | `target_symbol_id IS NULL AND target_external = 'UniversalSymbol'` | **0** -> takes the `else` branch -> declares `no-stored-edges` |
+| the fixed probe (uncommitted working-tree change) | `target_symbol_id = root.id AND relationship_type NOT IN (<the call's kinds>)` | **715** -> declares `excluded-by-relationship-filter` |
+
+So the absence probe asks only about **unbound** edges (`target_symbol_id IS NULL`) and never
+consults `relationshipTypes`. A symbol that is richly bound, but bound *outside* the four default
+kinds, is reported as "no stored relationship of any kind names it" — the strongest possible false
+claim, from the very code path added to stop the tool inventing empty sets. **The one thing W9 says
+that is wrong**: it quotes 715 as `704 references + 7 uses + ...` and separately says "704
+references" — those are consistent, but the fixed probe's own comment cites "723 bound inbound
+edges (708 references, 11 uses, ...)" from an earlier DB snapshot, and 723 is **not** today's number.
+The defect is confirmed at 715; a fixer should quote the live figure, not the comment's.
+
+**Status of the fix:** the working tree already contains the correct repair — a third cause
+`excluded-by-relationship-filter` that says the FILTER caused the zero and names the skipped kinds,
+with the kind list derived from the call's own `relationshipTypes`. It is **not committed**
+(`git show HEAD:src/lsp/impact.ts | grep -c excluded-by-relationship-filter` -> **0**) and **not
+built** (`dist/` carries none of the five absence strings' new variant), which is why the shipped
+tool still answers wrong. **W9 remains OPEN in the shipped artifact until that fix is committed and
+`dist/` rebuilt** — a src-only fix is invisible to every caller of `bb`.
+
+One further observation the fix should account for: with `relationshipTypes: ["references"]` the tool
+answers `shownCount: 200, directCount: 531, totalCountIfKnown: 976, truncated: true` — note
+`totalCountIfKnown` **976 exceeds the 715 bound inbound rows**. That is not a contradiction (the
+count walk and the graph walk resolve different edge sets), but two numbers in one payload that
+differ by 36% for the same symbol need their populations named, or the next reader will file this
+as a second defect.
