@@ -2495,6 +2495,68 @@ function svelteVocabularyRuleRestored(r: any, sourceText?: string) {
   return { ...r, relationships: [...rels, ...extra] }
 }
 
+function svelteRevertRendersToTwoWayRule() {
+  // PASS 2 (2026-12-02) — THE TWO-WAY STATE, exactly: the render rule goes back to the compiler's
+  // SPELLING test alone (uppercase-first or dotted), which is what pass 1 closed the 119-row
+  // fabrication with, and the THIRD branch (a hyphenated tag REGISTERED by this file via
+  // `customElements.define`) is dropped.
+  //
+  // THE HARD PART IS ATTRIBUTION, and this mutant was WRONG TWICE before it was right — both
+  // corrections are recorded because each is a defect the wave's standard exists to catch.
+  //
+  //   v1 passed the factory UNINVOKED (`transform: svelteRevertRendersToTwoWayRule`), so the
+  //   harness compared `typeof transform === "function"` and applied nothing meaningful: the run
+  //   reported 53 failures, i.e. every fixture, which is a mutant that proves nothing.
+  //
+  //   v2 invoked it but dropped every render whose target was not uppercase-first-or-dotted. That
+  //   ALSO caught svelte/namespace-component-tags, whose `renamed` row comes from the H2
+  //   `this={X}` DYNAMIC-TARGET branch — a lowercase name that is legitimately a component and
+  //   has nothing to do with the third branch. An over-catch: the fixture went red for the wrong
+  //   reason, which is exactly the defect this lane corrected in pass 1's vocabulary mutant.
+  //
+  // v3 (this one) is scoped to the branch it reverts: a row is dropped ONLY when its target is
+  // written as a MARKUP TAG in the file's template. The third branch is by definition about
+  // tags; a dynamic target (`this={renamed}`) is not a tag and survives. The source arrives the
+  // same way the vocabulary mutant receives it (the harness passes the file content as `args[1]`;
+  // `__sourceText` is the SFC path's mirror).
+  return (r: any, sourceText?: string) => {
+    const src: string | undefined =
+      typeof sourceText === "string" && sourceText.length > 0
+        ? sourceText
+        : typeof r?.__sourceText === "string"
+          ? r.__sourceText
+          : undefined
+    // No source => cannot tell a tag from a dynamic target. Drop nothing rather than guess: a
+    // mutant that cannot attribute its own catch must SURVIVE, not fail the suite.
+    if (!src) return r
+    const templateOnly = src
+      .replace(/<script[\s\S]*?<\/script>/gi, "")
+      .replace(/<style[\s\S]*?<\/style>/gi, "")
+      .replace(/<!--[\s\S]*?-->/g, "")
+    // The set of tag names actually WRITTEN as tags in the markup.
+    const writtenTags = new Set<string>()
+    for (const m of templateOnly.matchAll(/<([A-Za-z][A-Za-z0-9:_-]*)(?=[\s/>])/g)) writtenTags.add(m[1]!)
+    const componentBySpelling = (tag: string): boolean => {
+      if (!tag || tag.startsWith("svelte:")) return false
+      if (tag.includes(".")) return true
+      const ch = tag[0] ?? ""
+      return ch !== ch.toLowerCase() && ch === ch.toUpperCase()
+    }
+    return {
+      ...r,
+      relationships: (r.relationships ?? []).filter((e: any) => {
+        if (e?.type !== "renders") return true
+        if (e?.metadata?.isComponentUsage !== true) return true
+        const t = String(e.target ?? "")
+        // NOT a markup tag (a dynamic `this={X}` target, a namespace member, a script-side row):
+        // not this branch's product, so this mutant must not touch it.
+        if (!writtenTags.has(t)) return true
+        return componentBySpelling(t)
+      }),
+    }
+  }
+}
+
 function svelteRevertRendersToInstantiates() {
   // 2026-10-23 — THE PRE-MIGRATION STATE: every SFC template render goes back to `instantiates`.
   // Selective on the SFC provenance marker (`isComponentUsage` is written ONLY by the three template
@@ -6270,6 +6332,14 @@ export const MUTANTS: Mutant[] = [
     transform: svelteVocabularyRuleRestored,
   },
   {
+    id: "svelte/two-way-rule-restored",
+    language: "svelte",
+    defectClass: "fabrication",
+    description:
+      "PASS 2 (2026-12-02) regression: the `renders` rule goes back to the compiler's SPELLING test alone (uppercase-first or dotted) and the THIRD branch is dropped — a hyphenated lowercase tag REGISTERED by the file's own `customElements.define` is no longer a component. The pre-fix state dropped a REAL component render: the corpus fixture attribute-casing-custom-element (`window.customElements.define('my-custom-element', MyCustomElement)` on line 22, `<my-custom-element .../>` on line 25, whose `set camelCase` the fixture exists to exercise) was reported MISSING by the differential, which is what surfaced the gap. Caught by svelte/custom-element-registration's expect row on `registered-element` ONLY: the mutant keeps every uppercase/dotted render (so renders-component-tags, namespace-component-tags and svg-filter-builtin-tags stay GREEN on purpose — an over-catch would make the catch unattributable) and the fixture's negative control (`unregistered-element` must not emit) and `marquee` forbid row stay green too, proving this restores THIS defect and not the 119-row one.",
+    transform: svelteRevertRendersToTwoWayRule(),
+  },
+  {
     id: "svelte/lines-dropped",
     language: "svelte",
     defectClass: "line-attribution",
@@ -8218,6 +8288,43 @@ export const MUTANTS: Mutant[] = [
       }))
       return { ...r, relationships: [...rels, ...fabricated] }
     },
+  },
+  {
+    /**
+     * THE PROJECT-SPECIFIER SPELLING DEFECT, restored (measured defect 2026-12-02, vue lane pass 2).
+     *
+     * The defect: the SFC seam re-spelled EVERY colon-free import target as `<module>:<item>`,
+     * which is right for a package specifier and WRONG for a relative/absolute one — JSD53 makes
+     * a project-local item publish as the DECLARED name, written BARE, because that is the only
+     * spelling a name resolver can bind. Measured on vue-core's Header.vue: the TypeScript
+     * delegate emits `downloadProject`, the seam rewrote it to
+     * `./download/download:downloadProject`, and the differential reported one MISSING and one
+     * UNEXPLAINED row for the SAME edge. Class rate with production `parseFile`: 40 of 80
+     * element-plus `.vue` files, 3 of 11 vue-core files (100 + 10 rows).
+     *
+     * CAUGHT BY `vue/imports-project-specifier-spelling`, which pins all four shapes so the
+     * package half stays a positive control. IT DOES NOT OVER-CATCH: the transform re-spells only
+     * rows whose `metadata.module` is relative/absolute AND whose target is still bare, which is
+     * exactly the pre-fix condition — a package row (`vue:ref`) is left alone and a row already
+     * carrying a colon or a path is skipped, so the failure it produces names the right rows for
+     * the right reason (the trap the first PascalCase mutant fell into).
+     */
+    id: "vue/imports-project-specifier-respelled",
+    language: "vue",
+    defectClass: "target-spelling",
+    description: "re-spells relative/absolute import targets as `<module>:<item>`, undoing JSD53 through the SFC seam — the measured pre-fix state; caught by vue/imports-project-specifier-spelling",
+    transform: r => ({
+      ...r,
+      relationships: (r.relationships ?? []).map((x: any) => {
+        if (String(x.type ?? x.relationshipType) !== "imports") return x
+        const mod = (x.metadata ?? {}).module
+        const tgt = String(x.target ?? "")
+        if (typeof mod !== "string" || mod === "") return x
+        if (!(mod.startsWith(".") || mod.startsWith("/"))) return x
+        if (tgt === "" || tgt.includes(":") || tgt.includes("/")) return x
+        return { ...x, target: `${mod}:${tgt}` }
+      }),
+    }),
   },
   {
     id: "vue/drop-template-member-uses",

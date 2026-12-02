@@ -1,0 +1,48 @@
+  [cold-pool] element-plus:vue: 60/60 fresh (rot 2, corpus 829)
+[INFO] [16:40:37] [ast-engine] tree-sitter core initialized {"wasmFile":"/tmp/bb-ts-core.wasm"}
+[INFO] [16:40:37] [ast-engine] language grammar allocated {"language":"vue"}
+[INFO] [16:40:37] [ast-engine] language parser loaded {"language":"vue","wasmPath":"/tmp/bb-wasm_tree-sitter-vue_tree-sitter-vue.wasm_98_3hupvdp95v"}
+[INFO] [16:40:37] [ast-engine] language grammar allocated {"language":"typescript"}
+[INFO] [16:40:37] [ast-engine] language parser loaded {"language":"typescript","wasmPath":"/home/ishaq2321/mcp/backbencher-brain/wasm/tree-sitter-typescript.wasm"}
+[INFO] [16:40:39] [ast-engine] language grammar allocated {"language":"tsx"}
+[INFO] [16:40:39] [ast-engine] language parser loaded {"language":"tsx","wasmPath":"/home/ishaq2321/mcp/backbencher-brain/node_modules/tree-sitter-typescript/tree-sitter-tsx.wasm"}
+[element-plus] vue: files=60 tree-truth=499 file-level-label-target-covered=353 (70.7%) MISSING=146 | analyzer-edges=504 unexplained=151 (30%) heuristic=0 hash=0f143a52c7e67897 | unexplained-by-label: renders=128,imports=23
+  [cold-pool] vue-element-admin:vue: 60/60 fresh (rot 2, corpus 131)
+[INFO] [16:41:01] [ast-engine] language grammar allocated {"language":"javascript"}
+[INFO] [16:41:01] [ast-engine] language parser loaded {"language":"javascript","wasmPath":"/home/ishaq2321/mcp/backbencher-brain/node_modules/tree-sitter-javascript/tree-sitter-javascript.wasm"}
+  [vue-element-admin] vue: COMPARED WITH NO TRUTH: extends (2 comparable, 0 truth)
+[vue-element-admin] vue: files=60 tree-truth=1013 file-level-label-target-covered=838 (82.7%) MISSING=175 | analyzer-edges=1020 unexplained=177 (17.4%) heuristic=0 hash=f6d1f6ad687e2c63 | unexplained-by-label: renders=167,imports=8,extends=2
+
+  1 lane(s) COMPARED A LABEL WITH NO TRUTH — the published coverage for those labels is not coverage:
+    vue-element-admin:vue  extends (2 comparable, 0 truth)
+  Each of those labels is in the comparison set with no oracle behind it AND no declaration, so every one of its edges
+  lands in unexplained (a confident fabrication) or heuristic (declared suspicion). Neither is coverage.
+  ⇒⇒⇒ a label the lane has DECLARED as having no truth is a RULING and does not fail this gate —
+  ⇒⇒⇒ and it is printed above, with its reason and its closes_when. An UNDECLARED one is a hole.
+  [vue] 146 MISSING / undefined truth — samples:
+    renders (expr) -> el-tooltip   (packages/components/slider/src/button.vue)
+    imports (module) -> useSliderButton   (packages/components/slider/src/button.vue)
+    imports (module) -> sliderButtonEmits   (packages/components/slider/src/button.vue)
+    imports (module) -> sliderButtonProps   (packages/components/slider/src/button.vue)
+    imports (module) -> SliderButtonInitData   (packages/components/slider/src/button.vue)
+    renders (expr) -> el-date-picker   (docs/examples/date-picker/month-range.vue)
+    renders (expr) -> el-row   (docs/examples/anchor/scroll.vue)
+    renders (expr) -> el-col   (docs/examples/anchor/scroll.vue)
+    renders (expr) -> el-anchor   (docs/examples/anchor/scroll.vue)
+    renders (expr) -> el-anchor-link   (docs/examples/anchor/scroll.vue)
+    renders (expr) -> el-tabs   (ssr-testing/cases/tabs.vue)
+    renders (expr) -> el-tab-pane   (ssr-testing/cases/tabs.vue)
+  [vue-element-admin:vue] 175 MISSING / undefined truth — samples:
+    renders (expr) -> el-dialog   (src/components/ErrorLog/index.vue)
+    renders (expr) -> el-table   (src/components/ErrorLog/index.vue)
+    renders (expr) -> el-table-column   (src/components/ErrorLog/index.vue)
+    renders (expr) -> el-tag   (src/components/ErrorLog/index.vue)
+    renders (expr) -> el-button   (src/components/ErrorLog/index.vue)
+    renders (expr) -> el-badge   (src/components/ErrorLog/index.vue)
+    renders (expr) -> svg-icon   (src/components/ErrorLog/index.vue)
+    renders (expr) -> count-to   (src/views/components-demo/count-to.vue)
+    renders (expr) -> el-dropdown   (src/components/SizeSelect/index.vue)
+    renders (expr) -> el-dropdown-menu   (src/components/SizeSelect/index.vue)
+    renders (expr) -> el-dropdown-item   (src/components/SizeSelect/index.vue)
+    renders (expr) -> el-input   (src/views/table/inline-edit-table.vue)
+probe run (--lang vue): measured 2 lane(s) — M14.0.F5 NOT written. The artifact belongs to the canonical 60-file, 50-language sweep; a scoped run is for inspecting lanes, and writing it here would replace that claim with a smaller one.

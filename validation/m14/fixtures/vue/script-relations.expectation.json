@@ -93,7 +93,7 @@
     {
       "type": "imports",
       "from": "script-relations",
-      "target": "./helper:helper",
+      "target": "helper",
       "meta.evidenceClass": "import_based"
     },
     {

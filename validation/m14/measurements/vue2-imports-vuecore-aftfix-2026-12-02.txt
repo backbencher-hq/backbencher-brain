@@ -1,0 +1,11 @@
+  [cold-pool] vue-core:vue: 11/11 fresh (rot 1, corpus 11)
+[INFO] [16:58:56] [ast-engine] tree-sitter core initialized {"wasmFile":"/tmp/bb-ts-core.wasm"}
+[INFO] [16:58:56] [ast-engine] language grammar allocated {"language":"vue"}
+[INFO] [16:58:56] [ast-engine] language parser loaded {"language":"vue","wasmPath":"/tmp/bb-wasm_tree-sitter-vue_tree-sitter-vue.wasm_28_3i8qpqfm37"}
+[INFO] [16:58:56] [ast-engine] language grammar allocated {"language":"typescript"}
+[INFO] [16:58:56] [ast-engine] language parser loaded {"language":"typescript","wasmPath":"/home/ishaq2321/mcp/backbencher-brain/wasm/tree-sitter-typescript.wasm"}
+[INFO] [16:58:57] [ast-engine] language grammar allocated {"language":"javascript"}
+[INFO] [16:58:57] [ast-engine] language parser loaded {"language":"javascript","wasmPath":"/home/ishaq2321/mcp/backbencher-brain/node_modules/tree-sitter-javascript/tree-sitter-javascript.wasm"}
+[vue-core] vue: files=11 tree-truth=96 file-level-label-target-covered=96 (100%) MISSING=0 | analyzer-edges=96 unexplained=0 (0%) heuristic=0 hash=e6f2a760d9c715e4
+probe run (--lang vue): measured 1 lane(s) — M14.0.F5 NOT written. The artifact belongs to the canonical 40-file, 50-language sweep; a scoped run is for inspecting lanes, and writing it here would replace that claim with a smaller one.
+differential baseline file sets: 1 lane(s) unpinned (no recorded drawn set) — those keep the strict count comparison, which can false-positive after a rotation; pin with --update-baseline (unpinned: vue-core:vue)

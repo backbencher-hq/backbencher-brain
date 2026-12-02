@@ -933,15 +933,43 @@ export class RealVueAnalyzer implements ASTEngine.LanguageAnalyzer {
         //    A colon is the delegate's OWN qualified form (an external specifier like
         //    `vuex:mapState` keeps it) and a `/` means a path-shaped target, never a
         //    bare item name; both are left alone.
+        //
+        // ★ THE RELATIVE-SPECIFIER HALF (measured 2026-12-02, pass 2). This block was written
+        // before JSD53 and now contradicts the delegate it is supposed to be completing. JSD53
+        // (real-typescript-analyzer.ts, the `bareLocalItem` rule at the `imports` emission site)
+        // makes a RELATIVE/ABSOLUTE specifier publish the DECLARED name **BARE**, because that is
+        // the only spelling the resolver can bind — and this loop immediately re-spelled it back
+        // to `<mod>:<item>`. Measured on `vue-core`'s
+        // `packages-private/sfc-playground/src/Header.vue`: the TS delegate emits
+        // `(file) -> downloadProject`, this seam rewrites it to
+        // `Header -> ./download/download:downloadProject`, and the differential reports BOTH
+        // directions of the same row — one MISSING (`imports -> downloadProject`) and one
+        // UNEXPLAINED (`imports -> ./download/download:downloadProject`) — because the two sides
+        // disagree about one edge, not because two edges exist.
+        //
+        // The class, measured (production `parseFile`, not projected): 40 of 80 element-plus
+        // `.vue` files and 3 of 11 vue-core files carry at least one such row — 100 rows on the
+        // element-plus draw, 10 on vue-core — so this is a spelling defect with a rate, not one
+        // file's quirk. The dominant specifiers are exactly the Vue idiom: `../../composables/lang`,
+        // `../common/vp-link.vue`, `../../utils`.
+        //
+        // A PACKAGE specifier keeps the qualified spelling, and that half is not touched: it is
+        // what the delegate publishes there (`vue:computed`, `@vue/repl:ReplStore`) and what a
+        // module-qualified claim is about.
         if (r.type === ASTEngine.RelationshipType.Imports) {
           const mod = r.metadata?.module
+          const modIsProjectLocal =
+            typeof mod === "string" && (mod.startsWith(".") || mod.startsWith("/"))
           if (
             typeof mod === "string" &&
             mod !== "" &&
             typeof r.target === "string" &&
             r.target !== "" &&
             !r.target.includes(":") &&
-            !r.target.includes("/")
+            !r.target.includes("/") &&
+            // JSD53: a relative/absolute specifier's item IS the declared name, and the
+            // delegate already said so. Leave the bare spelling alone.
+            !modIsProjectLocal
           ) {
             r.target = `${mod}:${r.target}`
           }

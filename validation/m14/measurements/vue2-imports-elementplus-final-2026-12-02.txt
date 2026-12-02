@@ -1,0 +1,21 @@
+  [cold-pool] element-plus:vue: 60/60 fresh (rot 1, corpus 829)
+[INFO] [17:02:44] [ast-engine] tree-sitter core initialized {"wasmFile":"/tmp/bb-ts-core.wasm"}
+[INFO] [17:02:44] [ast-engine] language grammar allocated {"language":"vue"}
+[INFO] [17:02:44] [ast-engine] language parser loaded {"language":"vue","wasmPath":"/tmp/bb-wasm_tree-sitter-vue_tree-sitter-vue.wasm_83_3ibnee33pq"}
+[INFO] [17:02:44] [ast-engine] language grammar allocated {"language":"typescript"}
+[INFO] [17:02:44] [ast-engine] language parser loaded {"language":"typescript","wasmPath":"/home/ishaq2321/mcp/backbencher-brain/wasm/tree-sitter-typescript.wasm"}
+[element-plus] vue: files=60 tree-truth=711 file-level-label-target-covered=582 (81.9%) MISSING=129 | analyzer-edges=709 unexplained=128 (18.1%) heuristic=0 hash=c80197a894d7de4c | unexplained-by-label: renders=128
+  [vue] 129 MISSING / undefined truth — samples:
+    renders (expr) -> el-config-provider   (docs/examples/config-provider/usage.vue)
+    renders (expr) -> el-pagination   (docs/examples/config-provider/usage.vue)
+    renders (expr) -> el-table   (docs/examples/config-provider/usage.vue)
+    renders (expr) -> el-button   (docs/examples/config-provider/usage.vue)
+    renders (expr) -> el-affix   (docs/examples/anchor/affix.vue)
+    renders (expr) -> el-anchor   (docs/examples/anchor/affix.vue)
+    renders (expr) -> el-anchor-link   (docs/examples/anchor/affix.vue)
+    renders (expr) -> el-input-otp   (docs/examples/input-otp/separator.vue)
+    renders (expr) -> el-dialog   (docs/examples/dialog/customization-content.vue)
+    renders (expr) -> el-form   (docs/examples/dialog/customization-content.vue)
+    renders (expr) -> el-form-item   (docs/examples/dialog/customization-content.vue)
+    renders (expr) -> el-select   (docs/examples/dialog/customization-content.vue)
+probe run (--lang vue): measured 1 lane(s) — M14.0.F5 NOT written. The artifact belongs to the canonical 60-file, 50-language sweep; a scoped run is for inspecting lanes, and writing it here would replace that claim with a smaller one.

@@ -1,0 +1,66 @@
+{
+  "fixtureId": "vue/imports-project-specifier-spelling",
+  "language": "vue",
+  "authoredBeforeAnalyzerRun": true,
+  "rationale": "PASS 2 (2026-12-02). JSD53's project-specifier rule, reached through the SFC seam. A RELATIVE/ABSOLUTE specifier names a file this project owns, so the import target is the DECLARED name written BARE — the only spelling a name resolver can bind. A PACKAGE specifier is external and keeps `module:item`, because a module-qualified claim is about a module the project does not declare. The seam re-spelled BOTH halves as `module:item` (real-vue-analyzer.ts's `<specifier>:<item>` completion, written before JSD53), contradicting the TypeScript delegate it exists to complete. Measured on vue-core `packages-private/sfc-playground/src/Header.vue`: the delegate emits `downloadProject`, the seam rewrote it to `./download/download:downloadProject`, and the differential reported one MISSING and one UNEXPLAINED row for the SAME edge. Class rate, measured with production `parseFile`: 40 of 80 element-plus .vue files and 3 of 11 vue-core files carry at least one such row (100 + 10 rows). All four shapes are pinned side by side so a regression in any one is attributable: named-relative -> bare, default-relative -> bare (the branch the ORACLE also missed — see deriveJavaScriptImportEdges' default branch), named-package -> module:item, default-package -> module:item. FAILS WITHOUT THE FIX: with the seam's unconditional re-spell the two relative rows are `./helper:helper` and `./widget.vue:Widget` and this expectation fails on both.",
+  "expectImports": [
+    {
+      "module": "./helper"
+    },
+    {
+      "module": "./widget.vue"
+    },
+    {
+      "module": "vue"
+    }
+  ],
+  "expectRelationships": [
+    {
+      "type": "imports",
+      "from": "imports-project-specifier-spelling",
+      "target": "helper",
+      "meta.evidenceClass": "import_based"
+    },
+    {
+      "type": "imports",
+      "from": "imports-project-specifier-spelling",
+      "target": "localOnly",
+      "meta.evidenceClass": "import_based"
+    },
+    {
+      "type": "imports",
+      "from": "imports-project-specifier-spelling",
+      "target": "Widget",
+      "meta.evidenceClass": "import_based"
+    },
+    {
+      "type": "imports",
+      "from": "imports-project-specifier-spelling",
+      "target": "vue:ref",
+      "meta.evidenceClass": "import_based"
+    },
+    {
+      "type": "imports",
+      "from": "imports-project-specifier-spelling",
+      "target": "vue:Vue",
+      "meta.evidenceClass": "import_based"
+    }
+  ],
+  "expectForbidden": [
+    {
+      "type": "imports",
+      "target": "./helper:helper",
+      "why": "a relative specifier's item is the DECLARED name and must be BARE (JSD53)"
+    },
+    {
+      "type": "imports",
+      "target": "./helper:localOnly",
+      "why": "same rule, second specifier in the same clause"
+    },
+    {
+      "type": "imports",
+      "target": "./widget.vue:Widget",
+      "why": "the DEFAULT-import branch of the seam re-spelled too; both branches carry the rule"
+    }
+  ]
+}

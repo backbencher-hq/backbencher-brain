@@ -1,0 +1,46 @@
+  [cold-pool] element-plus:vue: 60/60 fresh (rot 1, corpus 829)
+[INFO] [16:39:48] [ast-engine] tree-sitter core initialized {"wasmFile":"/tmp/bb-ts-core.wasm"}
+[INFO] [16:39:48] [ast-engine] language grammar allocated {"language":"vue"}
+[INFO] [16:39:48] [ast-engine] language parser loaded {"language":"vue","wasmPath":"/tmp/bb-wasm_tree-sitter-vue_tree-sitter-vue.wasm_32_3hu3c4t5nh"}
+[INFO] [16:39:48] [ast-engine] language grammar allocated {"language":"typescript"}
+[INFO] [16:39:48] [ast-engine] language parser loaded {"language":"typescript","wasmPath":"/home/ishaq2321/mcp/backbencher-brain/wasm/tree-sitter-typescript.wasm"}
+[element-plus] vue: files=60 tree-truth=712 file-level-label-target-covered=535 (75.1%) MISSING=177 | analyzer-edges=709 unexplained=175 (24.7%) heuristic=0 hash=c80197a894d7de4c | unexplained-by-label: renders=128,imports=47
+  [cold-pool] vue-element-admin:vue: 60/60 fresh (rot 1, corpus 131)
+[INFO] [16:40:11] [ast-engine] language grammar allocated {"language":"javascript"}
+[INFO] [16:40:11] [ast-engine] language parser loaded {"language":"javascript","wasmPath":"/home/ishaq2321/mcp/backbencher-brain/node_modules/tree-sitter-javascript/tree-sitter-javascript.wasm"}
+  [vue-element-admin] vue: COMPARED WITH NO TRUTH: extends (7 comparable, 0 truth)
+[vue-element-admin] vue: files=60 tree-truth=797 file-level-label-target-covered=681 (85.4%) MISSING=116 | analyzer-edges=803 unexplained=123 (15.3%) heuristic=0 hash=2a7e5c09f02ecd53 | unexplained-by-label: renders=116,extends=7
+
+  1 lane(s) COMPARED A LABEL WITH NO TRUTH — the published coverage for those labels is not coverage:
+    vue-element-admin:vue  extends (7 comparable, 0 truth)
+  Each of those labels is in the comparison set with no oracle behind it AND no declaration, so every one of its edges
+  lands in unexplained (a confident fabrication) or heuristic (declared suspicion). Neither is coverage.
+  ⇒⇒⇒ a label the lane has DECLARED as having no truth is a RULING and does not fail this gate —
+  ⇒⇒⇒ and it is printed above, with its reason and its closes_when. An UNDECLARED one is a hole.
+  [vue] 177 MISSING / undefined truth — samples:
+    imports (module) -> IconProps   (packages/components/icon/src/icon.vue)
+    renders (expr) -> el-config-provider   (docs/examples/config-provider/usage.vue)
+    renders (expr) -> el-pagination   (docs/examples/config-provider/usage.vue)
+    renders (expr) -> el-table   (docs/examples/config-provider/usage.vue)
+    renders (expr) -> el-button   (docs/examples/config-provider/usage.vue)
+    renders (expr) -> el-affix   (docs/examples/anchor/affix.vue)
+    renders (expr) -> el-anchor   (docs/examples/anchor/affix.vue)
+    renders (expr) -> el-anchor-link   (docs/examples/anchor/affix.vue)
+    imports (module) -> useSelect   (packages/components/tree-select/src/tree-select.vue)
+    imports (module) -> useTree   (packages/components/tree-select/src/tree-select.vue)
+    renders (expr) -> el-input-otp   (docs/examples/input-otp/separator.vue)
+    renders (expr) -> el-dialog   (docs/examples/dialog/customization-content.vue)
+  [vue-element-admin:vue] 116 MISSING / undefined truth — samples:
+    renders (expr) -> el-breadcrumb   (src/components/Breadcrumb/index.vue)
+    renders (expr) -> el-breadcrumb-item   (src/components/Breadcrumb/index.vue)
+    renders (expr) -> switch-roles   (src/views/permission/page.vue)
+    renders (expr) -> el-form   (src/views/profile/components/Account.vue)
+    renders (expr) -> el-form-item   (src/views/profile/components/Account.vue)
+    renders (expr) -> el-button   (src/views/profile/components/Account.vue)
+    renders (expr) -> el-input   (src/views/profile/components/Account.vue)
+    renders (expr) -> el-card   (src/views/profile/components/UserCard.vue)
+    renders (expr) -> el-progress   (src/views/profile/components/UserCard.vue)
+    renders (expr) -> svg-icon   (src/views/profile/components/UserCard.vue)
+    renders (expr) -> pan-thumb   (src/views/profile/components/UserCard.vue)
+    renders (expr) -> el-dropdown   (src/views/example/components/Dropdown/Comment.vue)
+probe run (--lang vue): measured 2 lane(s) — M14.0.F5 NOT written. The artifact belongs to the canonical 60-file, 50-language sweep; a scoped run is for inspecting lanes, and writing it here would replace that claim with a smaller one.
