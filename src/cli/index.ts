@@ -469,8 +469,12 @@ async function cmdIndex(
           : ""
         const remainingNote = reconciled.remaining > 0
           ? reconciled.stoppedEarly
-            ? `; BACKFILL PENDING — stopped early after repeated provider failures: ${reconciled.remaining.toLocaleString()} symbol(s) still missing the configured model, existing vectors kept; rerun bb index when the provider is available (bb health reports the pending state)${errorNote}`
-            : `; BACKFILL PENDING — ${reconciled.remaining.toLocaleString()} symbol(s) still missing the configured model (provider failed/rate-limited — existing vectors kept; rerun bb index to continue; bb health reports the pending state)${errorNote}`
+            ? `; BACKFILL PENDING — stopped early because the provider was unavailable: ${reconciled.remaining.toLocaleString()} symbol(s) still missing the configured model, existing vectors kept; rerun bb index when the provider is available (bb health reports the pending state)${errorNote}`
+            : `; BACKFILL PENDING — ${reconciled.remaining.toLocaleString()} symbol(s) still missing the configured model${
+                reconciled.rejected && reconciled.rejected > 0
+                  ? ` (${reconciled.rejected.toLocaleString()} REFUSED by provider content-safety screening — a permanent per-item verdict, not an outage; the rest were not converted this run)`
+                  : " (provider failed/rate-limited — existing vectors kept)"
+              }; rerun bb index to continue; bb health reports the pending state${errorNote}`
           : ""
         console.log(
           `  ✓ embeddings: re-embedded ${reconciled.embedded.toLocaleString()}/${reconciled.symbols.toLocaleString()} pending symbols with ${reconciled.configuredModel}${remainingNote}`,
