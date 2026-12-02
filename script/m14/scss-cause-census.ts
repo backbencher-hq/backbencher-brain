@@ -457,4 +457,22 @@ if (problems.length > 0) {
   for (const p of problems) console.error(`  - ${p}`)
   process.exit(7)
 }
-console.log("  PARTITION EXACT — every wall row is in exactly one named class and every falsifier is quiet")
+// THE SENTENCE MUST READ THE COUNTS IT PRINTS BESIDE.
+//
+// This line used to be a FIXED STRING. It printed `falsifier hits 27` immediately above itself and then
+// claimed "every falsifier is quiet" on the same run — two halves of one output that could not both be
+// true. The exemption behind it is deliberate and correct: `isDefectClass()` excludes a DEFECT class from
+// `wallHits`, because for a defect class its falsifier FIRING IS the finding, not a failure to wall off.
+// The exemption was right; only the sentence was wrong, and it was wrong in the direction that flatters
+// the run — which is why it survived.
+//
+// Found by the scss lane (2026-12-02), which reported it rather than editing another lane's surface. A
+// verdict string that cannot fail is the same defect class as a check that cannot fail: it reads as
+// evidence while deciding nothing.
+if (wallHits > 0) {
+  console.log(`  PARTITION EXACT — every wall row is in exactly one named class; ${wallHits} wall falsifier hit(s) OVERRIDE that`)
+} else if (falsifierHits > 0) {
+  console.log(`  PARTITION EXACT — every wall row is in exactly one named class; ${falsifierHits} falsifier hit(s), all inside DEFECT classes (a hit there IS the finding)`)
+} else {
+  console.log("  PARTITION EXACT — every wall row is in exactly one named class and every falsifier is quiet")
+}
