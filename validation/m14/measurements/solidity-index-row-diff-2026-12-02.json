@@ -1,0 +1,1018 @@
+{
+  "generatedAt": "2026-12-02T20:30:54.386Z",
+  "repo": "solidity",
+  "files": 420,
+  "indexBuilt": "built",
+  "armA": {
+    "edges": 34983,
+    "failed": 0,
+    "fallback": 0,
+    "hasError": 0,
+    "threw": 0
+  },
+  "armB": {
+    "edges": 34983,
+    "failed": 0,
+    "fallback": 0,
+    "hasError": 0,
+    "threw": 0
+  },
+  "perType": [
+    {
+      "type": "calls",
+      "a": 6700,
+      "b": 6587,
+      "delta": -113
+    },
+    {
+      "type": "contains",
+      "a": 6497,
+      "b": 6497,
+      "delta": 0
+    },
+    {
+      "type": "decorates",
+      "a": 31,
+      "b": 144,
+      "delta": 113
+    },
+    {
+      "type": "exports",
+      "a": 524,
+      "b": 524,
+      "delta": 0
+    },
+    {
+      "type": "extends",
+      "a": 588,
+      "b": 488,
+      "delta": -100
+    },
+    {
+      "type": "implements",
+      "a": 7,
+      "b": 107,
+      "delta": 100
+    },
+    {
+      "type": "imports",
+      "a": 931,
+      "b": 931,
+      "delta": 0
+    },
+    {
+      "type": "instantiates",
+      "a": 25,
+      "b": 25,
+      "delta": 0
+    },
+    {
+      "type": "overrides",
+      "a": 423,
+      "b": 423,
+      "delta": 0
+    },
+    {
+      "type": "references",
+      "a": 1448,
+      "b": 1448,
+      "delta": 0
+    },
+    {
+      "type": "uses",
+      "a": 17809,
+      "b": 17809,
+      "delta": 0
+    }
+  ],
+  "verdict": {
+    "lostCallsRows": 1322,
+    "gainedDecoratesRows": 113,
+    "reclassifiedCallsToDecorates": 113,
+    "stillLostCalls": 1209,
+    "lostExtendsRows": 100,
+    "gainedExtends": 0
+  },
+  "workedExamples": [
+    {
+      "from": {
+        "type": "calls",
+        "source": "transferOwnership",
+        "target": "onlyOwner",
+        "line": 43
+      },
+      "to": {
+        "type": "decorates",
+        "source": "transferOwnership",
+        "target": "onlyOwner",
+        "line": 43
+      }
+    },
+    {
+      "from": {
+        "type": "calls",
+        "source": "beginDefaultAdminTransfer",
+        "target": "onlyRole",
+        "line": 195
+      },
+      "to": {
+        "type": "decorates",
+        "source": "beginDefaultAdminTransfer",
+        "target": "onlyRole",
+        "line": 195
+      }
+    },
+    {
+      "from": {
+        "type": "calls",
+        "source": "cancelDefaultAdminTransfer",
+        "target": "onlyRole",
+        "line": 211
+      },
+      "to": {
+        "type": "decorates",
+        "source": "cancelDefaultAdminTransfer",
+        "target": "onlyRole",
+        "line": 211
+      }
+    },
+    {
+      "from": {
+        "type": "calls",
+        "source": "changeDefaultAdminDelay",
+        "target": "onlyRole",
+        "line": 255
+      },
+      "to": {
+        "type": "decorates",
+        "source": "changeDefaultAdminDelay",
+        "target": "onlyRole",
+        "line": 255
+      }
+    },
+    {
+      "from": {
+        "type": "calls",
+        "source": "rollbackDefaultAdminDelay",
+        "target": "onlyRole",
+        "line": 271
+      },
+      "to": {
+        "type": "decorates",
+        "source": "rollbackDefaultAdminDelay",
+        "target": "onlyRole",
+        "line": 271
+      }
+    },
+    {
+      "from": {
+        "type": "calls",
+        "source": "installModule",
+        "target": "onlyEntryPointOrSelf",
+        "line": 139
+      },
+      "to": {
+        "type": "decorates",
+        "source": "installModule",
+        "target": "onlyEntryPointOrSelf",
+        "line": 139
+      }
+    },
+    {
+      "from": {
+        "type": "calls",
+        "source": "uninstallModule",
+        "target": "onlyEntryPointOrSelf",
+        "line": 148
+      },
+      "to": {
+        "type": "decorates",
+        "source": "uninstallModule",
+        "target": "onlyEntryPointOrSelf",
+        "line": 148
+      }
+    },
+    {
+      "from": {
+        "type": "calls",
+        "source": "execute",
+        "target": "onlyEntryPointOrSelf",
+        "line": 167
+      },
+      "to": {
+        "type": "decorates",
+        "source": "execute",
+        "target": "onlyEntryPointOrSelf",
+        "line": 167
+      }
+    },
+    {
+      "from": {
+        "type": "calls",
+        "source": "schedule",
+        "target": "onlyRole",
+        "line": 271
+      },
+      "to": {
+        "type": "decorates",
+        "source": "schedule",
+        "target": "onlyRole",
+        "line": 271
+      }
+    },
+    {
+      "from": {
+        "type": "calls",
+        "source": "scheduleBatch",
+        "target": "onlyRole",
+        "line": 296
+      },
+      "to": {
+        "type": "decorates",
+        "source": "scheduleBatch",
+        "target": "onlyRole",
+        "line": 296
+      }
+    },
+    {
+      "from": {
+        "type": "calls",
+        "source": "cancel",
+        "target": "onlyRole",
+        "line": 332
+      },
+      "to": {
+        "type": "decorates",
+        "source": "cancel",
+        "target": "onlyRole",
+        "line": 332
+      }
+    },
+    {
+      "from": {
+        "type": "calls",
+        "source": "relayCrosschain",
+        "target": "onlyGovernance",
+        "line": 18
+      },
+      "to": {
+        "type": "decorates",
+        "source": "relayCrosschain",
+        "target": "onlyGovernance",
+        "line": 18
+      }
+    }
+  ],
+  "unexplained": {
+    "calls": [
+      {
+        "type": "calls",
+        "source": "_checkRole",
+        "target": "_msgSender",
+        "line": 85
+      },
+      {
+        "type": "calls",
+        "source": "renounceRole",
+        "target": "_msgSender",
+        "line": 155
+      },
+      {
+        "type": "calls",
+        "source": "_grantRole",
+        "target": "_msgSender",
+        "line": 183
+      },
+      {
+        "type": "calls",
+        "source": "_revokeRole",
+        "target": "_msgSender",
+        "line": 200
+      },
+      {
+        "type": "calls",
+        "source": "_checkOwner",
+        "target": "_msgSender",
+        "line": 64
+      },
+      {
+        "type": "calls",
+        "source": "_checkOwner",
+        "target": "_msgSender",
+        "line": 65
+      },
+      {
+        "type": "calls",
+        "source": "transferOwnership",
+        "target": "owner",
+        "line": 45
+      },
+      {
+        "type": "calls",
+        "source": "acceptOwnership",
+        "target": "_msgSender",
+        "line": 61
+      },
+      {
+        "type": "calls",
+        "source": "_beginDefaultAdminTransfer",
+        "target": "toUint48",
+        "line": 205
+      },
+      {
+        "type": "calls",
+        "source": "acceptDefaultAdminTransfer",
+        "target": "_msgSender",
+        "line": 227
+      },
+      {
+        "type": "calls",
+        "source": "acceptDefaultAdminTransfer",
+        "target": "_msgSender",
+        "line": 229
+      },
+      {
+        "type": "calls",
+        "source": "_changeDefaultAdminDelay",
+        "target": "toUint48",
+        "line": 265
+      },
+      {
+        "type": "calls",
+        "source": "_delayChangeWait",
+        "target": "min",
+        "line": 307
+      },
+      {
+        "type": "calls",
+        "source": "getRoleMember",
+        "target": "pos",
+        "line": 37
+      },
+      {
+        "type": "calls",
+        "source": "getRoleMemberCount",
+        "target": "length",
+        "line": 45
+      },
+      {
+        "type": "calls",
+        "source": "getRoleMembers",
+        "target": "values",
+        "line": 57
+      },
+      {
+        "type": "calls",
+        "source": "_grantRole",
+        "target": "add",
+        "line": 66
+      },
+      {
+        "type": "calls",
+        "source": "_revokeRole",
+        "target": "remove",
+        "line": 77
+      },
+      {
+        "type": "calls",
+        "source": "restricted",
+        "target": "_msgSender",
+        "line": 56
+      },
+      {
+        "type": "calls",
+        "source": "restricted",
+        "target": "_msgData",
+        "line": 56
+      },
+      {
+        "type": "calls",
+        "source": "setAuthority",
+        "target": "_msgSender",
+        "line": 73
+      },
+      {
+        "type": "calls",
+        "source": "_checkCanCall",
+        "target": "canCallWithDelay",
+        "line": 102
+      },
+      {
+        "type": "calls",
+        "source": "_checkCanCall",
+        "target": "consumeScheduledOp",
+        "line": 111
+      },
+      {
+        "type": "calls",
+        "source": "canCall",
+        "target": "max",
+        "line": 158
+      },
+      {
+        "type": "calls",
+        "source": "renounceRole",
+        "target": "_msgSender",
+        "line": 254
+      },
+      {
+        "type": "calls",
+        "source": "_grantRole",
+        "target": "timestamp",
+        "line": 294
+      },
+      {
+        "type": "calls",
+        "source": "schedule",
+        "target": "_msgSender",
+        "line": 460
+      },
+      {
+        "type": "calls",
+        "source": "schedule",
+        "target": "timestamp",
+        "line": 465
+      },
+      {
+        "type": "calls",
+        "source": "schedule",
+        "target": "max",
+        "line": 473
+      },
+      {
+        "type": "calls",
+        "source": "execute",
+        "target": "_msgSender",
+        "line": 508
+      },
+      {
+        "type": "calls",
+        "source": "execute",
+        "target": "functionCallWithValue",
+        "line": 532
+      },
+      {
+        "type": "calls",
+        "source": "cancel",
+        "target": "_msgSender",
+        "line": 542
+      },
+      {
+        "type": "calls",
+        "source": "consumeScheduledOp",
+        "target": "_msgSender",
+        "line": 561
+      },
+      {
+        "type": "calls",
+        "source": "consumeScheduledOp",
+        "target": "isConsumingScheduledOp",
+        "line": 562
+      },
+      {
+        "type": "calls",
+        "source": "updateAuthority",
+        "target": "setAuthority",
+        "line": 599
+      },
+      {
+        "type": "calls",
+        "source": "_checkAuthorized",
+        "target": "_msgSender",
+        "line": 609
+      },
+      {
+        "type": "calls",
+        "source": "_checkAuthorized",
+        "target": "_msgData",
+        "line": 610
+      },
+      {
+        "type": "calls",
+        "source": "_checkAuthorized",
+        "target": "_msgData",
+        "line": 613
+      },
+      {
+        "type": "calls",
+        "source": "_checkAuthorized",
+        "target": "_msgData",
+        "line": 616
+      },
+      {
+        "type": "calls",
+        "source": "_canCallSelf",
+        "target": "max",
+        "line": 719
+      },
+      {
+        "type": "calls",
+        "source": "_canCancel",
+        "target": "_msgSender",
+        "line": 727
+      },
+      {
+        "type": "calls",
+        "source": "_hashExecutionId",
+        "target": "efficientKeccak256",
+        "line": 779
+      },
+      {
+        "type": "calls",
+        "source": "_validateUserOp",
+        "target": "_rawSignatureValidation",
+        "line": 101
+      },
+      {
+        "type": "calls",
+        "source": "_payPrefund",
+        "target": "callNoReturn",
+        "line": 123
+      },
+      {
+        "type": "calls",
+        "source": "isModuleInstalled",
+        "target": "contains",
+        "line": 158
+      },
+      {
+        "type": "calls",
+        "source": "isModuleInstalled",
+        "target": "contains",
+        "line": 159
+      },
+      {
+        "type": "calls",
+        "source": "executeFromExecutor",
+        "target": "emptyBytes",
+        "line": 179
+      },
+      {
+        "type": "calls",
+        "source": "isValidSignature",
+        "target": "emptyBytes",
+        "line": 197
+      },
+      {
+        "type": "calls",
+        "source": "isValidSignature",
+        "target": "isValidSignatureWithSender",
+        "line": 199
+      },
+      {
+        "type": "calls",
+        "source": "_validateUserOp",
+        "target": "emptyBytes",
+        "line": 223
+      },
+      {
+        "type": "calls",
+        "source": "_validateUserOp",
+        "target": "validateUserOp",
+        "line": 224
+      },
+      {
+        "type": "calls",
+        "source": "_validateUserOp",
+        "target": "_signableUserOpHash",
+        "line": 224
+      },
+      {
+        "type": "calls",
+        "source": "_installModule",
+        "target": "ERC7579UnsupportedModuleType",
+        "line": 259
+      },
+      {
+        "type": "calls",
+        "source": "_installModule",
+        "target": "isModuleType",
+        "line": 261
+      },
+      {
+        "type": "calls",
+        "source": "_installModule",
+        "target": "ERC7579MismatchedModuleTypeId",
+        "line": 262
+      },
+      {
+        "type": "calls",
+        "source": "_installModule",
+        "target": "add",
+        "line": 266
+      },
+      {
+        "type": "calls",
+        "source": "_installModule",
+        "target": "ERC7579AlreadyInstalledModule",
+        "line": 266
+      },
+      {
+        "type": "calls",
+        "source": "_installModule",
+        "target": "add",
+        "line": 268
+      },
+      {
+        "type": "calls",
+        "source": "_installModule",
+        "target": "ERC7579AlreadyInstalledModule",
+        "line": 268
+      },
+      {
+        "type": "calls",
+        "source": "_installModule",
+        "target": "ERC7579AlreadyInstalledModule",
+        "line": 274
+      }
+    ],
+    "extends": [
+      {
+        "type": "extends",
+        "source": "AccessControl",
+        "target": "IAccessControl",
+        "line": 49
+      },
+      {
+        "type": "extends",
+        "source": "AccessControlDefaultAdminRules",
+        "target": "IAccessControlDefaultAdminRules",
+        "line": 41
+      },
+      {
+        "type": "extends",
+        "source": "AccessControlDefaultAdminRules",
+        "target": "IERC5313",
+        "line": 41
+      },
+      {
+        "type": "extends",
+        "source": "AccessControlEnumerable",
+        "target": "IAccessControlEnumerable",
+        "line": 14
+      },
+      {
+        "type": "extends",
+        "source": "IAccessControlDefaultAdminRules",
+        "target": "IAccessControl",
+        "line": 11
+      },
+      {
+        "type": "extends",
+        "source": "IAccessControlEnumerable",
+        "target": "IAccessControl",
+        "line": 11
+      },
+      {
+        "type": "extends",
+        "source": "AccessManaged",
+        "target": "IAccessManaged",
+        "line": 19
+      },
+      {
+        "type": "extends",
+        "source": "AccessManager",
+        "target": "IAccessManager",
+        "line": 66
+      },
+      {
+        "type": "extends",
+        "source": "Account",
+        "target": "IAccount",
+        "line": 27
+      },
+      {
+        "type": "extends",
+        "source": "AccountERC7579",
+        "target": "IERC1271",
+        "line": 63
+      },
+      {
+        "type": "extends",
+        "source": "AccountERC7579",
+        "target": "IERC7579Execution",
+        "line": 63
+      },
+      {
+        "type": "extends",
+        "source": "AccountERC7579",
+        "target": "IERC7579AccountConfig",
+        "line": 63
+      },
+      {
+        "type": "extends",
+        "source": "AccountERC7579",
+        "target": "IERC7579ModuleConfig",
+        "line": 63
+      },
+      {
+        "type": "extends",
+        "source": "ERC7821",
+        "target": "IERC7821",
+        "line": 17
+      },
+      {
+        "type": "extends",
+        "source": "Paymaster",
+        "target": "IPaymaster",
+        "line": 74
+      },
+      {
+        "type": "extends",
+        "source": "ERC7786Recipient",
+        "target": "IERC7786Recipient",
+        "line": 25
+      },
+      {
+        "type": "extends",
+        "source": "Governor",
+        "target": "IGovernor",
+        "line": 28
+      },
+      {
+        "type": "extends",
+        "source": "Governor",
+        "target": "IERC721Receiver",
+        "line": 28
+      },
+      {
+        "type": "extends",
+        "source": "Governor",
+        "target": "IERC1155Receiver",
+        "line": 28
+      },
+      {
+        "type": "extends",
+        "source": "IGovernor",
+        "target": "IERC165",
+        "line": 15
+      },
+      {
+        "type": "extends",
+        "source": "IGovernor",
+        "target": "IERC6372",
+        "line": 15
+      },
+      {
+        "type": "extends",
+        "source": "Votes",
+        "target": "IERC5805",
+        "line": 34
+      },
+      {
+        "type": "extends",
+        "source": "IERC1363",
+        "target": "IERC20",
+        "line": 16
+      },
+      {
+        "type": "extends",
+        "source": "IERC1363",
+        "target": "IERC165",
+        "line": 16
+      },
+      {
+        "type": "extends",
+        "source": "IERC2612",
+        "target": "IERC20Permit",
+        "line": 8
+      },
+      {
+        "type": "extends",
+        "source": "IERC2981",
+        "target": "IERC165",
+        "line": 14
+      },
+      {
+        "type": "extends",
+        "source": "IERC4626",
+        "target": "IERC20",
+        "line": 13
+      },
+      {
+        "type": "extends",
+        "source": "IERC4626",
+        "target": "IERC20Metadata",
+        "line": 13
+      },
+      {
+        "type": "extends",
+        "source": "IERC4906",
+        "target": "IERC165",
+        "line": 10
+      },
+      {
+        "type": "extends",
+        "source": "IERC4906",
+        "target": "IERC721",
+        "line": 10
+      },
+      {
+        "type": "extends",
+        "source": "IERC5805",
+        "target": "IERC6372",
+        "line": 9
+      },
+      {
+        "type": "extends",
+        "source": "IERC5805",
+        "target": "IVotes",
+        "line": 9
+      },
+      {
+        "type": "extends",
+        "source": "IERC6909",
+        "target": "IERC165",
+        "line": 12
+      },
+      {
+        "type": "extends",
+        "source": "IERC7674",
+        "target": "IERC20",
+        "line": 11
+      },
+      {
+        "type": "extends",
+        "source": "IERC7802",
+        "target": "IERC165",
+        "line": 10
+      },
+      {
+        "type": "extends",
+        "source": "NotAuthorityMock",
+        "target": "IAuthority",
+        "line": 8
+      },
+      {
+        "type": "extends",
+        "source": "AuthorityNoDelayMock",
+        "target": "IAuthority",
+        "line": 14
+      },
+      {
+        "type": "extends",
+        "source": "ERC1271WalletMock",
+        "target": "IERC1271",
+        "line": 9
+      },
+      {
+        "type": "extends",
+        "source": "ERC1271MaliciousMock",
+        "target": "IERC1271",
+        "line": 17
+      },
+      {
+        "type": "extends",
+        "source": "SupportsInterfaceWithLookupMock",
+        "target": "IERC165",
+        "line": 17
+      },
+      {
+        "type": "extends",
+        "source": "ERC165ReturnBombMock",
+        "target": "IERC165",
+        "line": 89
+      },
+      {
+        "type": "extends",
+        "source": "ERC3156FlashBorrowerMock",
+        "target": "IERC3156FlashBorrower",
+        "line": 16
+      },
+      {
+        "type": "extends",
+        "source": "UpgradeableBeaconMock",
+        "target": "IBeacon",
+        "line": 6
+      },
+      {
+        "type": "extends",
+        "source": "UpgradeableBeaconReentrantMock",
+        "target": "IBeacon",
+        "line": 19
+      },
+      {
+        "type": "extends",
+        "source": "ERC7579ModuleMock",
+        "target": "IERC7579Module",
+        "line": 18
+      },
+      {
+        "type": "extends",
+        "source": "ERC7579HookMock",
+        "target": "IERC7579Hook",
+        "line": 47
+      },
+      {
+        "type": "extends",
+        "source": "ERC7579ValidatorMock",
+        "target": "IERC7579Validator",
+        "line": 108
+      },
+      {
+        "type": "extends",
+        "source": "ERC7786GatewayMock",
+        "target": "IERC7786GatewaySource",
+        "line": 8
+      },
+      {
+        "type": "extends",
+        "source": "ERC1155ReceiverMock",
+        "target": "IERC1155Receiver",
+        "line": 8
+      },
+      {
+        "type": "extends",
+        "source": "ERC1363ReceiverMock",
+        "target": "IERC1363Receiver",
+        "line": 7
+      },
+      {
+        "type": "extends",
+        "source": "ERC1363SpenderMock",
+        "target": "IERC1363Spender",
+        "line": 7
+      },
+      {
+        "type": "extends",
+        "source": "ERC20VotesLegacyMock",
+        "target": "IVotes",
+        "line": 14
+      },
+      {
+        "type": "extends",
+        "source": "ERC721ReceiverMock",
+        "target": "IERC721Receiver",
+        "line": 7
+      },
+      {
+        "type": "extends",
+        "source": "UpgradeableBeacon",
+        "target": "IBeacon",
+        "line": 15
+      },
+      {
+        "type": "extends",
+        "source": "ITransparentUpgradeableProxy",
+        "target": "IERC1967",
+        "line": 17
+      },
+      {
+        "type": "extends",
+        "source": "UUPSUpgradeable",
+        "target": "IERC1822Proxiable",
+        "line": 21
+      },
+      {
+        "type": "extends",
+        "source": "ERC1155",
+        "target": "IERC1155",
+        "line": 19
+      },
+      {
+        "type": "extends",
+        "source": "ERC1155",
+        "target": "IERC1155MetadataURI",
+        "line": 19
+      },
+      {
+        "type": "extends",
+        "source": "ERC1155",
+        "target": "IERC1155Errors",
+        "line": 19
+      },
+      {
+        "type": "extends",
+        "source": "IERC1155",
+        "target": "IERC165",
+        "line": 12
+      }
+    ]
+  },
+  "lostByType": {
+    "calls": 1322,
+    "contains": 0,
+    "decorates": 0,
+    "exports": 0,
+    "extends": 100,
+    "implements": 0,
+    "imports": 0,
+    "instantiates": 0,
+    "overrides": 0,
+    "references": 0,
+    "uses": 0
+  },
+  "gainedByType": {
+    "calls": 1212,
+    "contains": 0,
+    "decorates": 113,
+    "exports": 0,
+    "extends": 0,
+    "implements": 100,
+    "imports": 0,
+    "instantiates": 0,
+    "overrides": 0,
+    "references": 0,
+    "uses": 0
+  }
+}

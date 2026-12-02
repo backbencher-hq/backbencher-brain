@@ -1,0 +1,2021 @@
+{
+  "lang": "solidity",
+  "population": {
+    "sampled": 421,
+    "parsed": 421,
+    "failed": 0,
+    "corpusTotal": 421,
+    "repos": 2,
+    "degraded": 0,
+    "degradedFiles": [],
+    "qualifiedNameAliases": 6531,
+    "excluded": {
+      "absent": 0,
+      "overCap": 0,
+      "overCapLargest": 0,
+      "sizeCapBytes": 1048576
+    }
+  },
+  "verdict": "FAIL",
+  "reason": "CLAUSE 1 (every edge resolves, or carries a claim the project verifies) FAILS — 1275 ambiguous/unresolved + 0 refuted claim(s) + 0 claim(s) no check can reach (ext? 0, bind? 0)  --  1130 ambiguous + 145 unresolved of 35099 edges, resolved against the file's OWN PROJECT (production's scope)",
+  "ambiguityMetric": "declarations (distinct-kind shown for comparison only)",
+  "resolutionScope": "per project (the repository a file belongs to) — parallel-indexer.resolveRelationships' scope",
+  "instrumentSelfTest": {
+    "ok": true,
+    "failures": []
+  },
+  "perType": {
+    "calls": {
+      "type": "calls",
+      "edges": 6590,
+      "project": {
+        "resolved": 5077,
+        "resolvedAmongCollision": 0,
+        "ambiguousByDecl": 314,
+        "ambiguousByKind": 58,
+        "unresolved": 0,
+        "markedExternal": 1181,
+        "externalVerified": 1181,
+        "externalVerifiedByOwner": 1181,
+        "externalVerifiedByProjectFacts": 0,
+        "externalUnverified": 0,
+        "externalRefuted": 0,
+        "bindingVerified": 18,
+        "bindingRefuted": 0,
+        "bindingUnverified": 0,
+        "causeDeclared": 0,
+        "causeRefuted": 0,
+        "ambiguousNames": [
+          {
+            "name": "RoleAdminChanged",
+            "declarations": 2,
+            "kinds": "event"
+          },
+          {
+            "name": "RoleGranted",
+            "declarations": 2,
+            "kinds": "event"
+          },
+          {
+            "name": "RoleRevoked",
+            "declarations": 2,
+            "kinds": "event"
+          },
+          {
+            "name": "get",
+            "declarations": 5,
+            "kinds": "method"
+          },
+          {
+            "name": "timestamp",
+            "declarations": 3,
+            "kinds": "method|property|variable"
+          },
+          {
+            "name": "slice",
+            "declarations": 7,
+            "kinds": "method|variable"
+          },
+          {
+            "name": "withdrawTo",
+            "declarations": 3,
+            "kinds": "method"
+          },
+          {
+            "name": "addStake",
+            "declarations": 5,
+            "kinds": "method"
+          },
+          {
+            "name": "unlockStake",
+            "declarations": 5,
+            "kinds": "method"
+          },
+          {
+            "name": "withdrawStake",
+            "declarations": 5,
+            "kinds": "method"
+          },
+          {
+            "name": "ternary",
+            "declarations": 2,
+            "kinds": "method"
+          },
+          {
+            "name": "balanceOf",
+            "declarations": 11,
+            "kinds": "method"
+          },
+          {
+            "name": "equal",
+            "declarations": 3,
+            "kinds": "method"
+          },
+          {
+            "name": "parseV1Calldata",
+            "declarations": 2,
+            "kinds": "method"
+          },
+          {
+            "name": "isApprovedForAll",
+            "declarations": 4,
+            "kinds": "method"
+          },
+          {
+            "name": "safeBatchTransferFrom",
+            "declarations": 2,
+            "kinds": "method"
+          },
+          {
+            "name": "safeTransferFrom",
+            "declarations": 5,
+            "kinds": "method"
+          },
+          {
+            "name": "getApproved",
+            "declarations": 2,
+            "kinds": "method"
+          },
+          {
+            "name": "transferFrom",
+            "declarations": 9,
+            "kinds": "method"
+          },
+          {
+            "name": "crosschainBurn",
+            "declarations": 2,
+            "kinds": "method"
+          },
+          {
+            "name": "crosschainMint",
+            "declarations": 2,
+            "kinds": "method"
+          },
+          {
+            "name": "duration",
+            "declarations": 2,
+            "kinds": "method|variable"
+          },
+          {
+            "name": "start",
+            "declarations": 2,
+            "kinds": "method|variable"
+          },
+          {
+            "name": "empty",
+            "declarations": 2,
+            "kinds": "method"
+          },
+          {
+            "name": "hasRole",
+            "declarations": 5,
+            "kinds": "method|property"
+          }
+        ],
+        "unresolvedNames": [],
+        "refutedNames": [],
+        "causeNames": [],
+        "namesOmitted": {
+          "ambiguous": 232,
+          "unresolved": 0,
+          "refuted": 0,
+          "cause": 0
+        },
+        "ambiguousWithClaim": {
+          "owner": {
+            "verified": 0,
+            "unverified": 0,
+            "refuted": 0,
+            "contradicted": 0,
+            "ownFileSilent": 1,
+            "notApplicable": 0
+          }
+        },
+        "resolvedWithClaim": {}
+      },
+      "pooled": {
+        "resolved": 3973,
+        "resolvedAmongCollision": 0,
+        "ambiguousByDecl": 1419,
+        "ambiguousByKind": 245,
+        "unresolved": 0,
+        "markedExternal": 1180,
+        "externalVerified": 1180,
+        "externalVerifiedByOwner": 1180,
+        "externalVerifiedByProjectFacts": 0,
+        "externalUnverified": 0,
+        "externalRefuted": 0,
+        "bindingVerified": 18,
+        "bindingRefuted": 0,
+        "bindingUnverified": 0,
+        "causeDeclared": 0,
+        "causeRefuted": 0,
+        "ambiguousNames": [
+          {
+            "name": "push",
+            "declarations": 10,
+            "kinds": "method"
+          },
+          {
+            "name": "supportsInterface",
+            "declarations": 27,
+            "kinds": "method"
+          },
+          {
+            "name": "hasRole",
+            "declarations": 5,
+            "kinds": "method|property"
+          },
+          {
+            "name": "getRoleAdmin",
+            "declarations": 4,
+            "kinds": "method"
+          },
+          {
+            "name": "_grantRole",
+            "declarations": 5,
+            "kinds": "method"
+          },
+          {
+            "name": "_revokeRole",
+            "declarations": 5,
+            "kinds": "method"
+          },
+          {
+            "name": "RoleAdminChanged",
+            "declarations": 2,
+            "kinds": "event"
+          },
+          {
+            "name": "RoleGranted",
+            "declarations": 2,
+            "kinds": "event"
+          },
+          {
+            "name": "RoleRevoked",
+            "declarations": 2,
+            "kinds": "event"
+          },
+          {
+            "name": "_transferOwnership",
+            "declarations": 2,
+            "kinds": "method"
+          },
+          {
+            "name": "owner",
+            "declarations": 9,
+            "kinds": "method|variable"
+          },
+          {
+            "name": "defaultAdmin",
+            "declarations": 2,
+            "kinds": "method"
+          },
+          {
+            "name": "grantRole",
+            "declarations": 5,
+            "kinds": "method"
+          },
+          {
+            "name": "revokeRole",
+            "declarations": 6,
+            "kinds": "method"
+          },
+          {
+            "name": "pendingDefaultAdmin",
+            "declarations": 2,
+            "kinds": "method"
+          },
+          {
+            "name": "renounceRole",
+            "declarations": 5,
+            "kinds": "method"
+          },
+          {
+            "name": "_setRoleAdmin",
+            "declarations": 3,
+            "kinds": "method"
+          },
+          {
+            "name": "defaultAdminDelay",
+            "declarations": 2,
+            "kinds": "method"
+          },
+          {
+            "name": "defaultAdminDelayIncreaseWait",
+            "declarations": 3,
+            "kinds": "method"
+          },
+          {
+            "name": "authority",
+            "declarations": 2,
+            "kinds": "method"
+          },
+          {
+            "name": "_checkAuthorized",
+            "declarations": 4,
+            "kinds": "method"
+          },
+          {
+            "name": "isTargetClosed",
+            "declarations": 2,
+            "kinds": "method"
+          },
+          {
+            "name": "getTargetAdminDelay",
+            "declarations": 2,
+            "kinds": "method"
+          },
+          {
+            "name": "getTargetFunctionRole",
+            "declarations": 2,
+            "kinds": "method"
+          },
+          {
+            "name": "get",
+            "declarations": 5,
+            "kinds": "method"
+          }
+        ],
+        "unresolvedNames": [],
+        "refutedNames": [],
+        "causeNames": [],
+        "namesOmitted": {
+          "ambiguous": 1257,
+          "unresolved": 0,
+          "refuted": 0,
+          "cause": 0
+        },
+        "ambiguousWithClaim": {
+          "owner": {
+            "verified": 0,
+            "unverified": 0,
+            "refuted": 0,
+            "contradicted": 0,
+            "ownFileSilent": 2,
+            "notApplicable": 0
+          }
+        },
+        "resolvedWithClaim": {}
+      },
+      "marks": {},
+      "intent": {
+        "intended": 0,
+        "sameFileUnproven": 2634,
+        "arbitraryTwin": 2758,
+        "noDeclaration": 1198
+      },
+      "noTarget": 0
+    },
+    "uses": {
+      "type": "uses",
+      "edges": 17880,
+      "project": {
+        "resolved": 8087,
+        "resolvedAmongCollision": 0,
+        "ambiguousByDecl": 783,
+        "ambiguousByKind": 634,
+        "unresolved": 105,
+        "markedExternal": 0,
+        "externalVerified": 0,
+        "externalVerifiedByOwner": 0,
+        "externalVerifiedByProjectFacts": 0,
+        "externalUnverified": 0,
+        "externalRefuted": 0,
+        "bindingVerified": 8905,
+        "bindingRefuted": 0,
+        "bindingUnverified": 0,
+        "causeDeclared": 0,
+        "causeRefuted": 0,
+        "ambiguousNames": [
+          {
+            "name": "length",
+            "declarations": 42,
+            "kinds": "method|property|variable"
+          },
+          {
+            "name": "selector",
+            "declarations": 12,
+            "kinds": "variable"
+          },
+          {
+            "name": "setAuthority",
+            "declarations": 2,
+            "kinds": "method"
+          },
+          {
+            "name": "isConsumingScheduledOp",
+            "declarations": 2,
+            "kinds": "method"
+          },
+          {
+            "name": "canCall",
+            "declarations": 8,
+            "kinds": "method"
+          },
+          {
+            "name": "signature",
+            "declarations": 5,
+            "kinds": "property|variable"
+          },
+          {
+            "name": "nonce",
+            "declarations": 12,
+            "kinds": "property|variable"
+          },
+          {
+            "name": "sender",
+            "declarations": 7,
+            "kinds": "property|variable"
+          },
+          {
+            "name": "max",
+            "declarations": 5,
+            "kinds": "method|variable"
+          },
+          {
+            "name": "callData",
+            "declarations": 6,
+            "kinds": "method|property|variable"
+          },
+          {
+            "name": "initCode",
+            "declarations": 3,
+            "kinds": "property|variable"
+          },
+          {
+            "name": "executionCalldata",
+            "declarations": 2,
+            "kinds": "variable"
+          },
+          {
+            "name": "offset",
+            "declarations": 9,
+            "kinds": "method|variable"
+          },
+          {
+            "name": "Against",
+            "declarations": 2,
+            "kinds": "enum_member"
+          },
+          {
+            "name": "VoteType",
+            "declarations": 2,
+            "kinds": "enum"
+          },
+          {
+            "name": "For",
+            "declarations": 2,
+            "kinds": "enum_member"
+          },
+          {
+            "name": "Abstain",
+            "declarations": 2,
+            "kinds": "enum_member"
+          },
+          {
+            "name": "timepoint",
+            "declarations": 3,
+            "kinds": "property|variable"
+          },
+          {
+            "name": "value",
+            "declarations": 39,
+            "kinds": "property|variable"
+          },
+          {
+            "name": "transfer",
+            "declarations": 7,
+            "kinds": "method"
+          },
+          {
+            "name": "isValidSignature",
+            "declarations": 6,
+            "kinds": "method"
+          },
+          {
+            "name": "receiveMessage",
+            "declarations": 2,
+            "kinds": "method"
+          },
+          {
+            "name": "slot",
+            "declarations": 2,
+            "kinds": "variable"
+          },
+          {
+            "name": "result",
+            "declarations": 71,
+            "kinds": "variable"
+          },
+          {
+            "name": "Upgraded",
+            "declarations": 2,
+            "kinds": "event"
+          }
+        ],
+        "unresolvedNames": [
+          {
+            "name": "length",
+            "type": "uses"
+          },
+          {
+            "name": "code",
+            "type": "uses"
+          },
+          {
+            "name": "balance",
+            "type": "uses"
+          },
+          {
+            "name": "interfaceId",
+            "type": "uses"
+          },
+          {
+            "name": "clockmode",
+            "type": "uses"
+          },
+          {
+            "name": "root",
+            "type": "uses"
+          },
+          {
+            "name": "ckpts",
+            "type": "uses"
+          },
+          {
+            "name": "response",
+            "type": "uses"
+          },
+          {
+            "name": "reason",
+            "type": "uses"
+          },
+          {
+            "name": "retval",
+            "type": "uses"
+          },
+          {
+            "name": "arr",
+            "type": "uses"
+          },
+          {
+            "name": "array",
+            "type": "uses"
+          },
+          {
+            "name": "abi",
+            "type": "uses"
+          },
+          {
+            "name": "self",
+            "type": "uses"
+          },
+          {
+            "name": "Vm",
+            "type": "uses"
+          },
+          {
+            "name": "emitter",
+            "type": "uses"
+          },
+          {
+            "name": "_underlying_",
+            "type": "uses"
+          },
+          {
+            "name": "_vault_",
+            "type": "uses"
+          },
+          {
+            "name": "_delta_",
+            "type": "uses"
+          },
+          {
+            "name": "_vaultMayBeEmpty",
+            "type": "uses"
+          },
+          {
+            "name": "_unlimitedAmount",
+            "type": "uses"
+          },
+          {
+            "name": "divisionError",
+            "type": "uses"
+          },
+          {
+            "name": "arithmeticError",
+            "type": "uses"
+          }
+        ],
+        "refutedNames": [],
+        "causeNames": [],
+        "namesOmitted": {
+          "ambiguous": 52,
+          "unresolved": 0,
+          "refuted": 0,
+          "cause": 0
+        },
+        "ambiguousWithClaim": {},
+        "resolvedWithClaim": {}
+      },
+      "pooled": {
+        "resolved": 3422,
+        "resolvedAmongCollision": 0,
+        "ambiguousByDecl": 5450,
+        "ambiguousByKind": 1840,
+        "unresolved": 103,
+        "markedExternal": 0,
+        "externalVerified": 0,
+        "externalVerifiedByOwner": 0,
+        "externalVerifiedByProjectFacts": 0,
+        "externalUnverified": 0,
+        "externalRefuted": 0,
+        "bindingVerified": 8905,
+        "bindingRefuted": 0,
+        "bindingUnverified": 0,
+        "causeDeclared": 0,
+        "causeRefuted": 0,
+        "ambiguousNames": [
+          {
+            "name": "weight",
+            "declarations": 4,
+            "kinds": "property|variable"
+          },
+          {
+            "name": "i",
+            "declarations": 111,
+            "kinds": "variable"
+          },
+          {
+            "name": "length",
+            "declarations": 42,
+            "kinds": "method|property|variable"
+          },
+          {
+            "name": "delegate",
+            "declarations": 9,
+            "kinds": "method|property|variable"
+          },
+          {
+            "name": "vote",
+            "declarations": 2,
+            "kinds": "method|property"
+          },
+          {
+            "name": "p",
+            "declarations": 11,
+            "kinds": "variable"
+          },
+          {
+            "name": "name",
+            "declarations": 13,
+            "kinds": "method|property|variable"
+          },
+          {
+            "name": "hasRole",
+            "declarations": 5,
+            "kinds": "method|property"
+          },
+          {
+            "name": "_roles",
+            "declarations": 2,
+            "kinds": "property"
+          },
+          {
+            "name": "_owner",
+            "declarations": 2,
+            "kinds": "property"
+          },
+          {
+            "name": "sender",
+            "declarations": 9,
+            "kinds": "property|variable"
+          },
+          {
+            "name": "newDefaultAdmin",
+            "declarations": 2,
+            "kinds": "variable"
+          },
+          {
+            "name": "schedule",
+            "declarations": 8,
+            "kinds": "method|variable"
+          },
+          {
+            "name": "newSchedule",
+            "declarations": 2,
+            "kinds": "variable"
+          },
+          {
+            "name": "newAdmin",
+            "declarations": 2,
+            "kinds": "variable"
+          },
+          {
+            "name": "currentDelay",
+            "declarations": 3,
+            "kinds": "variable"
+          },
+          {
+            "name": "oldSchedule",
+            "declarations": 2,
+            "kinds": "variable"
+          },
+          {
+            "name": "_roleMembers",
+            "declarations": 2,
+            "kinds": "property"
+          },
+          {
+            "name": "granted",
+            "declarations": 2,
+            "kinds": "variable"
+          },
+          {
+            "name": "revoked",
+            "declarations": 2,
+            "kinds": "variable"
+          },
+          {
+            "name": "selector",
+            "declarations": 12,
+            "kinds": "variable"
+          },
+          {
+            "name": "immediate",
+            "declarations": 4,
+            "kinds": "variable"
+          },
+          {
+            "name": "delay",
+            "declarations": 10,
+            "kinds": "method|property|variable"
+          },
+          {
+            "name": "setAuthority",
+            "declarations": 2,
+            "kinds": "method"
+          },
+          {
+            "name": "executionDelay",
+            "declarations": 2,
+            "kinds": "variable"
+          }
+        ],
+        "unresolvedNames": [
+          {
+            "name": "code",
+            "type": "uses"
+          },
+          {
+            "name": "balance",
+            "type": "uses"
+          },
+          {
+            "name": "interfaceId",
+            "type": "uses"
+          },
+          {
+            "name": "clockmode",
+            "type": "uses"
+          },
+          {
+            "name": "root",
+            "type": "uses"
+          },
+          {
+            "name": "ckpts",
+            "type": "uses"
+          },
+          {
+            "name": "response",
+            "type": "uses"
+          },
+          {
+            "name": "reason",
+            "type": "uses"
+          },
+          {
+            "name": "retval",
+            "type": "uses"
+          },
+          {
+            "name": "arr",
+            "type": "uses"
+          },
+          {
+            "name": "array",
+            "type": "uses"
+          },
+          {
+            "name": "abi",
+            "type": "uses"
+          },
+          {
+            "name": "self",
+            "type": "uses"
+          },
+          {
+            "name": "Vm",
+            "type": "uses"
+          },
+          {
+            "name": "emitter",
+            "type": "uses"
+          },
+          {
+            "name": "_underlying_",
+            "type": "uses"
+          },
+          {
+            "name": "_vault_",
+            "type": "uses"
+          },
+          {
+            "name": "_delta_",
+            "type": "uses"
+          },
+          {
+            "name": "_vaultMayBeEmpty",
+            "type": "uses"
+          },
+          {
+            "name": "_unlimitedAmount",
+            "type": "uses"
+          },
+          {
+            "name": "divisionError",
+            "type": "uses"
+          },
+          {
+            "name": "arithmeticError",
+            "type": "uses"
+          }
+        ],
+        "refutedNames": [],
+        "causeNames": [],
+        "namesOmitted": {
+          "ambiguous": 4139,
+          "unresolved": 0,
+          "refuted": 0,
+          "cause": 0
+        },
+        "ambiguousWithClaim": {},
+        "resolvedWithClaim": {}
+      },
+      "marks": {},
+      "intent": {
+        "intended": 0,
+        "sameFileUnproven": 7238,
+        "arbitraryTwin": 1634,
+        "noDeclaration": 9008
+      },
+      "noTarget": 0
+    },
+    "contains": {
+      "type": "contains",
+      "edges": 6531,
+      "project": {
+        "resolved": 6531,
+        "resolvedAmongCollision": 3491,
+        "ambiguousByDecl": 0,
+        "ambiguousByKind": 0,
+        "unresolved": 0,
+        "markedExternal": 0,
+        "externalVerified": 0,
+        "externalVerifiedByOwner": 0,
+        "externalVerifiedByProjectFacts": 0,
+        "externalUnverified": 0,
+        "externalRefuted": 0,
+        "bindingVerified": 0,
+        "bindingRefuted": 0,
+        "bindingUnverified": 0,
+        "causeDeclared": 0,
+        "causeRefuted": 0,
+        "ambiguousNames": [],
+        "unresolvedNames": [],
+        "refutedNames": [],
+        "causeNames": [],
+        "namesOmitted": {
+          "ambiguous": 0,
+          "unresolved": 0,
+          "refuted": 0,
+          "cause": 0
+        },
+        "ambiguousWithClaim": {},
+        "resolvedWithClaim": {}
+      },
+      "pooled": {
+        "resolved": 6531,
+        "resolvedAmongCollision": 3497,
+        "ambiguousByDecl": 0,
+        "ambiguousByKind": 0,
+        "unresolved": 0,
+        "markedExternal": 0,
+        "externalVerified": 0,
+        "externalVerifiedByOwner": 0,
+        "externalVerifiedByProjectFacts": 0,
+        "externalUnverified": 0,
+        "externalRefuted": 0,
+        "bindingVerified": 0,
+        "bindingRefuted": 0,
+        "bindingUnverified": 0,
+        "causeDeclared": 0,
+        "causeRefuted": 0,
+        "ambiguousNames": [],
+        "unresolvedNames": [],
+        "refutedNames": [],
+        "causeNames": [],
+        "namesOmitted": {
+          "ambiguous": 0,
+          "unresolved": 0,
+          "refuted": 0,
+          "cause": 0
+        },
+        "ambiguousWithClaim": {},
+        "resolvedWithClaim": {}
+      },
+      "marks": {},
+      "intent": {
+        "intended": 6531,
+        "sameFileUnproven": 0,
+        "arbitraryTwin": 0,
+        "noDeclaration": 0
+      },
+      "noTarget": 0
+    },
+    "imports": {
+      "type": "imports",
+      "edges": 932,
+      "project": {
+        "resolved": 0,
+        "resolvedAmongCollision": 0,
+        "ambiguousByDecl": 0,
+        "ambiguousByKind": 0,
+        "unresolved": 0,
+        "markedExternal": 932,
+        "externalVerified": 932,
+        "externalVerifiedByOwner": 134,
+        "externalVerifiedByProjectFacts": 798,
+        "externalUnverified": 0,
+        "externalRefuted": 0,
+        "bindingVerified": 0,
+        "bindingRefuted": 0,
+        "bindingUnverified": 0,
+        "causeDeclared": 0,
+        "causeRefuted": 0,
+        "ambiguousNames": [],
+        "unresolvedNames": [],
+        "refutedNames": [],
+        "causeNames": [],
+        "namesOmitted": {
+          "ambiguous": 0,
+          "unresolved": 0,
+          "refuted": 0,
+          "cause": 0
+        },
+        "ambiguousWithClaim": {},
+        "resolvedWithClaim": {}
+      },
+      "pooled": {
+        "resolved": 0,
+        "resolvedAmongCollision": 0,
+        "ambiguousByDecl": 0,
+        "ambiguousByKind": 0,
+        "unresolved": 0,
+        "markedExternal": 932,
+        "externalVerified": 932,
+        "externalVerifiedByOwner": 134,
+        "externalVerifiedByProjectFacts": 798,
+        "externalUnverified": 0,
+        "externalRefuted": 0,
+        "bindingVerified": 0,
+        "bindingRefuted": 0,
+        "bindingUnverified": 0,
+        "causeDeclared": 0,
+        "causeRefuted": 0,
+        "ambiguousNames": [],
+        "unresolvedNames": [],
+        "refutedNames": [],
+        "causeNames": [],
+        "namesOmitted": {
+          "ambiguous": 0,
+          "unresolved": 0,
+          "refuted": 0,
+          "cause": 0
+        },
+        "ambiguousWithClaim": {},
+        "resolvedWithClaim": {}
+      },
+      "marks": {},
+      "intent": {
+        "intended": 0,
+        "sameFileUnproven": 0,
+        "arbitraryTwin": 0,
+        "noDeclaration": 932
+      },
+      "noTarget": 0
+    },
+    "references": {
+      "type": "references",
+      "edges": 1452,
+      "project": {
+        "resolved": 1380,
+        "resolvedAmongCollision": 0,
+        "ambiguousByDecl": 33,
+        "ambiguousByKind": 7,
+        "unresolved": 39,
+        "markedExternal": 0,
+        "externalVerified": 0,
+        "externalVerifiedByOwner": 0,
+        "externalVerifiedByProjectFacts": 0,
+        "externalUnverified": 0,
+        "externalRefuted": 0,
+        "bindingVerified": 0,
+        "bindingRefuted": 0,
+        "bindingUnverified": 0,
+        "causeDeclared": 0,
+        "causeRefuted": 0,
+        "ambiguousNames": [
+          {
+            "name": "initializerRan()",
+            "declarations": 2,
+            "kinds": "method"
+          },
+          {
+            "name": "onlyInitializingRan()",
+            "declarations": 2,
+            "kinds": "method"
+          },
+          {
+            "name": "x()",
+            "declarations": 2,
+            "kinds": "method"
+          },
+          {
+            "name": "counter()",
+            "declarations": 3,
+            "kinds": "method"
+          },
+          {
+            "name": "MINTER_ROLE()",
+            "declarations": 3,
+            "kinds": "method"
+          },
+          {
+            "name": "BURNER_ROLE()",
+            "declarations": 2,
+            "kinds": "method"
+          },
+          {
+            "name": "GOLD()",
+            "declarations": 2,
+            "kinds": "method"
+          },
+          {
+            "name": "SILVER()",
+            "declarations": 2,
+            "kinds": "method"
+          },
+          {
+            "name": "THORS_HAMMER()",
+            "declarations": 2,
+            "kinds": "method"
+          },
+          {
+            "name": "SWORD()",
+            "declarations": 2,
+            "kinds": "method"
+          },
+          {
+            "name": "SHIELD()",
+            "declarations": 2,
+            "kinds": "method"
+          },
+          {
+            "name": "UPGRADE_INTERFACE_VERSION()",
+            "declarations": 2,
+            "kinds": "method"
+          },
+          {
+            "name": "Panic",
+            "declarations": 6,
+            "kinds": "class|enum_member"
+          }
+        ],
+        "unresolvedNames": [
+          {
+            "name": "something",
+            "type": "references"
+          },
+          {
+            "name": "Test",
+            "type": "references"
+          },
+          {
+            "name": "Vm",
+            "type": "references"
+          },
+          {
+            "name": "console",
+            "type": "references"
+          },
+          {
+            "name": "ERC4626Test",
+            "type": "references"
+          },
+          {
+            "name": "StdUtils",
+            "type": "references"
+          },
+          {
+            "name": "SymTest",
+            "type": "references"
+          },
+          {
+            "name": "stdError",
+            "type": "references"
+          }
+        ],
+        "refutedNames": [],
+        "causeNames": [],
+        "namesOmitted": {
+          "ambiguous": 0,
+          "unresolved": 0,
+          "refuted": 0,
+          "cause": 0
+        },
+        "ambiguousWithClaim": {},
+        "resolvedWithClaim": {}
+      },
+      "pooled": {
+        "resolved": 1380,
+        "resolvedAmongCollision": 0,
+        "ambiguousByDecl": 33,
+        "ambiguousByKind": 7,
+        "unresolved": 39,
+        "markedExternal": 0,
+        "externalVerified": 0,
+        "externalVerifiedByOwner": 0,
+        "externalVerifiedByProjectFacts": 0,
+        "externalUnverified": 0,
+        "externalRefuted": 0,
+        "bindingVerified": 0,
+        "bindingRefuted": 0,
+        "bindingUnverified": 0,
+        "causeDeclared": 0,
+        "causeRefuted": 0,
+        "ambiguousNames": [
+          {
+            "name": "initializerRan()",
+            "declarations": 2,
+            "kinds": "method"
+          },
+          {
+            "name": "onlyInitializingRan()",
+            "declarations": 2,
+            "kinds": "method"
+          },
+          {
+            "name": "x()",
+            "declarations": 2,
+            "kinds": "method"
+          },
+          {
+            "name": "counter()",
+            "declarations": 3,
+            "kinds": "method"
+          },
+          {
+            "name": "MINTER_ROLE()",
+            "declarations": 3,
+            "kinds": "method"
+          },
+          {
+            "name": "BURNER_ROLE()",
+            "declarations": 2,
+            "kinds": "method"
+          },
+          {
+            "name": "GOLD()",
+            "declarations": 2,
+            "kinds": "method"
+          },
+          {
+            "name": "SILVER()",
+            "declarations": 2,
+            "kinds": "method"
+          },
+          {
+            "name": "THORS_HAMMER()",
+            "declarations": 2,
+            "kinds": "method"
+          },
+          {
+            "name": "SWORD()",
+            "declarations": 2,
+            "kinds": "method"
+          },
+          {
+            "name": "SHIELD()",
+            "declarations": 2,
+            "kinds": "method"
+          },
+          {
+            "name": "UPGRADE_INTERFACE_VERSION()",
+            "declarations": 2,
+            "kinds": "method"
+          },
+          {
+            "name": "Panic",
+            "declarations": 6,
+            "kinds": "class|enum_member"
+          }
+        ],
+        "unresolvedNames": [
+          {
+            "name": "something",
+            "type": "references"
+          },
+          {
+            "name": "Test",
+            "type": "references"
+          },
+          {
+            "name": "Vm",
+            "type": "references"
+          },
+          {
+            "name": "console",
+            "type": "references"
+          },
+          {
+            "name": "ERC4626Test",
+            "type": "references"
+          },
+          {
+            "name": "StdUtils",
+            "type": "references"
+          },
+          {
+            "name": "SymTest",
+            "type": "references"
+          },
+          {
+            "name": "stdError",
+            "type": "references"
+          }
+        ],
+        "refutedNames": [],
+        "causeNames": [],
+        "namesOmitted": {
+          "ambiguous": 0,
+          "unresolved": 0,
+          "refuted": 0,
+          "cause": 0
+        },
+        "ambiguousWithClaim": {},
+        "resolvedWithClaim": {}
+      },
+      "marks": {},
+      "intent": {
+        "intended": 0,
+        "sameFileUnproven": 66,
+        "arbitraryTwin": 1347,
+        "noDeclaration": 39
+      },
+      "noTarget": 0
+    },
+    "exports": {
+      "type": "exports",
+      "edges": 526,
+      "project": {
+        "resolved": 526,
+        "resolvedAmongCollision": 0,
+        "ambiguousByDecl": 0,
+        "ambiguousByKind": 0,
+        "unresolved": 0,
+        "markedExternal": 0,
+        "externalVerified": 0,
+        "externalVerifiedByOwner": 0,
+        "externalVerifiedByProjectFacts": 0,
+        "externalUnverified": 0,
+        "externalRefuted": 0,
+        "bindingVerified": 0,
+        "bindingRefuted": 0,
+        "bindingUnverified": 0,
+        "causeDeclared": 0,
+        "causeRefuted": 0,
+        "ambiguousNames": [],
+        "unresolvedNames": [],
+        "refutedNames": [],
+        "causeNames": [],
+        "namesOmitted": {
+          "ambiguous": 0,
+          "unresolved": 0,
+          "refuted": 0,
+          "cause": 0
+        },
+        "ambiguousWithClaim": {},
+        "resolvedWithClaim": {}
+      },
+      "pooled": {
+        "resolved": 525,
+        "resolvedAmongCollision": 0,
+        "ambiguousByDecl": 1,
+        "ambiguousByKind": 1,
+        "unresolved": 0,
+        "markedExternal": 0,
+        "externalVerified": 0,
+        "externalVerifiedByOwner": 0,
+        "externalVerifiedByProjectFacts": 0,
+        "externalUnverified": 0,
+        "externalRefuted": 0,
+        "bindingVerified": 0,
+        "bindingRefuted": 0,
+        "bindingUnverified": 0,
+        "causeDeclared": 0,
+        "causeRefuted": 0,
+        "ambiguousNames": [
+          {
+            "name": "Panic",
+            "declarations": 6,
+            "kinds": "class|enum_member"
+          }
+        ],
+        "unresolvedNames": [],
+        "refutedNames": [],
+        "causeNames": [],
+        "namesOmitted": {
+          "ambiguous": 0,
+          "unresolved": 0,
+          "refuted": 0,
+          "cause": 0
+        },
+        "ambiguousWithClaim": {},
+        "resolvedWithClaim": {}
+      },
+      "marks": {},
+      "intent": {
+        "intended": 526,
+        "sameFileUnproven": 0,
+        "arbitraryTwin": 0,
+        "noDeclaration": 0
+      },
+      "noTarget": 0
+    },
+    "extends": {
+      "type": "extends",
+      "edges": 488,
+      "project": {
+        "resolved": 450,
+        "resolvedAmongCollision": 0,
+        "ambiguousByDecl": 0,
+        "ambiguousByKind": 0,
+        "unresolved": 0,
+        "markedExternal": 38,
+        "externalVerified": 38,
+        "externalVerifiedByOwner": 38,
+        "externalVerifiedByProjectFacts": 0,
+        "externalUnverified": 0,
+        "externalRefuted": 0,
+        "bindingVerified": 0,
+        "bindingRefuted": 0,
+        "bindingUnverified": 0,
+        "causeDeclared": 0,
+        "causeRefuted": 0,
+        "ambiguousNames": [],
+        "unresolvedNames": [],
+        "refutedNames": [],
+        "causeNames": [],
+        "namesOmitted": {
+          "ambiguous": 0,
+          "unresolved": 0,
+          "refuted": 0,
+          "cause": 0
+        },
+        "ambiguousWithClaim": {},
+        "resolvedWithClaim": {}
+      },
+      "pooled": {
+        "resolved": 450,
+        "resolvedAmongCollision": 0,
+        "ambiguousByDecl": 0,
+        "ambiguousByKind": 0,
+        "unresolved": 0,
+        "markedExternal": 38,
+        "externalVerified": 38,
+        "externalVerifiedByOwner": 38,
+        "externalVerifiedByProjectFacts": 0,
+        "externalUnverified": 0,
+        "externalRefuted": 0,
+        "bindingVerified": 0,
+        "bindingRefuted": 0,
+        "bindingUnverified": 0,
+        "causeDeclared": 0,
+        "causeRefuted": 0,
+        "ambiguousNames": [],
+        "unresolvedNames": [],
+        "refutedNames": [],
+        "causeNames": [],
+        "namesOmitted": {
+          "ambiguous": 0,
+          "unresolved": 0,
+          "refuted": 0,
+          "cause": 0
+        },
+        "ambiguousWithClaim": {},
+        "resolvedWithClaim": {}
+      },
+      "marks": {},
+      "intent": {
+        "intended": 0,
+        "sameFileUnproven": 30,
+        "arbitraryTwin": 420,
+        "noDeclaration": 38
+      },
+      "noTarget": 0
+    },
+    "implements": {
+      "type": "implements",
+      "edges": 107,
+      "project": {
+        "resolved": 107,
+        "resolvedAmongCollision": 0,
+        "ambiguousByDecl": 0,
+        "ambiguousByKind": 0,
+        "unresolved": 0,
+        "markedExternal": 0,
+        "externalVerified": 0,
+        "externalVerifiedByOwner": 0,
+        "externalVerifiedByProjectFacts": 0,
+        "externalUnverified": 0,
+        "externalRefuted": 0,
+        "bindingVerified": 0,
+        "bindingRefuted": 0,
+        "bindingUnverified": 0,
+        "causeDeclared": 0,
+        "causeRefuted": 0,
+        "ambiguousNames": [],
+        "unresolvedNames": [],
+        "refutedNames": [],
+        "causeNames": [],
+        "namesOmitted": {
+          "ambiguous": 0,
+          "unresolved": 0,
+          "refuted": 0,
+          "cause": 0
+        },
+        "ambiguousWithClaim": {},
+        "resolvedWithClaim": {}
+      },
+      "pooled": {
+        "resolved": 107,
+        "resolvedAmongCollision": 0,
+        "ambiguousByDecl": 0,
+        "ambiguousByKind": 0,
+        "unresolved": 0,
+        "markedExternal": 0,
+        "externalVerified": 0,
+        "externalVerifiedByOwner": 0,
+        "externalVerifiedByProjectFacts": 0,
+        "externalUnverified": 0,
+        "externalRefuted": 0,
+        "bindingVerified": 0,
+        "bindingRefuted": 0,
+        "bindingUnverified": 0,
+        "causeDeclared": 0,
+        "causeRefuted": 0,
+        "ambiguousNames": [],
+        "unresolvedNames": [],
+        "refutedNames": [],
+        "causeNames": [],
+        "namesOmitted": {
+          "ambiguous": 0,
+          "unresolved": 0,
+          "refuted": 0,
+          "cause": 0
+        },
+        "ambiguousWithClaim": {},
+        "resolvedWithClaim": {}
+      },
+      "marks": {},
+      "intent": {
+        "intended": 0,
+        "sameFileUnproven": 7,
+        "arbitraryTwin": 100,
+        "noDeclaration": 0
+      },
+      "noTarget": 0
+    },
+    "overrides": {
+      "type": "overrides",
+      "edges": 423,
+      "project": {
+        "resolved": 422,
+        "resolvedAmongCollision": 0,
+        "ambiguousByDecl": 0,
+        "ambiguousByKind": 0,
+        "unresolved": 1,
+        "markedExternal": 0,
+        "externalVerified": 0,
+        "externalVerifiedByOwner": 0,
+        "externalVerifiedByProjectFacts": 0,
+        "externalUnverified": 0,
+        "externalRefuted": 0,
+        "bindingVerified": 0,
+        "bindingRefuted": 0,
+        "bindingUnverified": 0,
+        "causeDeclared": 0,
+        "causeRefuted": 0,
+        "ambiguousNames": [],
+        "unresolvedNames": [
+          {
+            "name": "ERC4626Test",
+            "type": "overrides"
+          }
+        ],
+        "refutedNames": [],
+        "causeNames": [],
+        "namesOmitted": {
+          "ambiguous": 0,
+          "unresolved": 0,
+          "refuted": 0,
+          "cause": 0
+        },
+        "ambiguousWithClaim": {},
+        "resolvedWithClaim": {}
+      },
+      "pooled": {
+        "resolved": 422,
+        "resolvedAmongCollision": 0,
+        "ambiguousByDecl": 0,
+        "ambiguousByKind": 0,
+        "unresolved": 1,
+        "markedExternal": 0,
+        "externalVerified": 0,
+        "externalVerifiedByOwner": 0,
+        "externalVerifiedByProjectFacts": 0,
+        "externalUnverified": 0,
+        "externalRefuted": 0,
+        "bindingVerified": 0,
+        "bindingRefuted": 0,
+        "bindingUnverified": 0,
+        "causeDeclared": 0,
+        "causeRefuted": 0,
+        "ambiguousNames": [],
+        "unresolvedNames": [
+          {
+            "name": "ERC4626Test",
+            "type": "overrides"
+          }
+        ],
+        "refutedNames": [],
+        "causeNames": [],
+        "namesOmitted": {
+          "ambiguous": 0,
+          "unresolved": 0,
+          "refuted": 0,
+          "cause": 0
+        },
+        "ambiguousWithClaim": {},
+        "resolvedWithClaim": {}
+      },
+      "marks": {},
+      "intent": {
+        "intended": 0,
+        "sameFileUnproven": 17,
+        "arbitraryTwin": 405,
+        "noDeclaration": 1
+      },
+      "noTarget": 0
+    },
+    "instantiates": {
+      "type": "instantiates",
+      "edges": 26,
+      "project": {
+        "resolved": 26,
+        "resolvedAmongCollision": 0,
+        "ambiguousByDecl": 0,
+        "ambiguousByKind": 0,
+        "unresolved": 0,
+        "markedExternal": 0,
+        "externalVerified": 0,
+        "externalVerifiedByOwner": 0,
+        "externalVerifiedByProjectFacts": 0,
+        "externalUnverified": 0,
+        "externalRefuted": 0,
+        "bindingVerified": 0,
+        "bindingRefuted": 0,
+        "bindingUnverified": 0,
+        "causeDeclared": 0,
+        "causeRefuted": 0,
+        "ambiguousNames": [],
+        "unresolvedNames": [],
+        "refutedNames": [],
+        "causeNames": [],
+        "namesOmitted": {
+          "ambiguous": 0,
+          "unresolved": 0,
+          "refuted": 0,
+          "cause": 0
+        },
+        "ambiguousWithClaim": {},
+        "resolvedWithClaim": {}
+      },
+      "pooled": {
+        "resolved": 26,
+        "resolvedAmongCollision": 0,
+        "ambiguousByDecl": 0,
+        "ambiguousByKind": 0,
+        "unresolved": 0,
+        "markedExternal": 0,
+        "externalVerified": 0,
+        "externalVerifiedByOwner": 0,
+        "externalVerifiedByProjectFacts": 0,
+        "externalUnverified": 0,
+        "externalRefuted": 0,
+        "bindingVerified": 0,
+        "bindingRefuted": 0,
+        "bindingUnverified": 0,
+        "causeDeclared": 0,
+        "causeRefuted": 0,
+        "ambiguousNames": [],
+        "unresolvedNames": [],
+        "refutedNames": [],
+        "causeNames": [],
+        "namesOmitted": {
+          "ambiguous": 0,
+          "unresolved": 0,
+          "refuted": 0,
+          "cause": 0
+        },
+        "ambiguousWithClaim": {},
+        "resolvedWithClaim": {}
+      },
+      "marks": {},
+      "intent": {
+        "intended": 0,
+        "sameFileUnproven": 15,
+        "arbitraryTwin": 11,
+        "noDeclaration": 0
+      },
+      "noTarget": 0
+    },
+    "decorates": {
+      "type": "decorates",
+      "edges": 144,
+      "project": {
+        "resolved": 144,
+        "resolvedAmongCollision": 0,
+        "ambiguousByDecl": 0,
+        "ambiguousByKind": 0,
+        "unresolved": 0,
+        "markedExternal": 0,
+        "externalVerified": 0,
+        "externalVerifiedByOwner": 0,
+        "externalVerifiedByProjectFacts": 0,
+        "externalUnverified": 0,
+        "externalRefuted": 0,
+        "bindingVerified": 0,
+        "bindingRefuted": 0,
+        "bindingUnverified": 0,
+        "causeDeclared": 0,
+        "causeRefuted": 0,
+        "ambiguousNames": [],
+        "unresolvedNames": [],
+        "refutedNames": [],
+        "causeNames": [],
+        "namesOmitted": {
+          "ambiguous": 0,
+          "unresolved": 0,
+          "refuted": 0,
+          "cause": 0
+        },
+        "ambiguousWithClaim": {},
+        "resolvedWithClaim": {}
+      },
+      "pooled": {
+        "resolved": 141,
+        "resolvedAmongCollision": 0,
+        "ambiguousByDecl": 3,
+        "ambiguousByKind": 0,
+        "unresolved": 0,
+        "markedExternal": 0,
+        "externalVerified": 0,
+        "externalVerifiedByOwner": 0,
+        "externalVerifiedByProjectFacts": 0,
+        "externalUnverified": 0,
+        "externalRefuted": 0,
+        "bindingVerified": 0,
+        "bindingRefuted": 0,
+        "bindingUnverified": 0,
+        "causeDeclared": 0,
+        "causeRefuted": 0,
+        "ambiguousNames": [
+          {
+            "name": "onlyEntryPoint",
+            "declarations": 2,
+            "kinds": "method"
+          }
+        ],
+        "unresolvedNames": [],
+        "refutedNames": [],
+        "causeNames": [],
+        "namesOmitted": {
+          "ambiguous": 0,
+          "unresolved": 0,
+          "refuted": 0,
+          "cause": 0
+        },
+        "ambiguousWithClaim": {},
+        "resolvedWithClaim": {}
+      },
+      "marks": {},
+      "intent": {
+        "intended": 0,
+        "sameFileUnproven": 31,
+        "arbitraryTwin": 113,
+        "noDeclaration": 0
+      },
+      "noTarget": 0
+    },
+    "renders": {
+      "type": "renders",
+      "edges": 0,
+      "project": {
+        "resolved": 0,
+        "resolvedAmongCollision": 0,
+        "ambiguousByDecl": 0,
+        "ambiguousByKind": 0,
+        "unresolved": 0,
+        "markedExternal": 0,
+        "externalVerified": 0,
+        "externalVerifiedByOwner": 0,
+        "externalVerifiedByProjectFacts": 0,
+        "externalUnverified": 0,
+        "externalRefuted": 0,
+        "bindingVerified": 0,
+        "bindingRefuted": 0,
+        "bindingUnverified": 0,
+        "causeDeclared": 0,
+        "causeRefuted": 0,
+        "ambiguousNames": [],
+        "unresolvedNames": [],
+        "refutedNames": [],
+        "causeNames": [],
+        "namesOmitted": {
+          "ambiguous": 0,
+          "unresolved": 0,
+          "refuted": 0,
+          "cause": 0
+        },
+        "ambiguousWithClaim": {},
+        "resolvedWithClaim": {}
+      },
+      "pooled": {
+        "resolved": 0,
+        "resolvedAmongCollision": 0,
+        "ambiguousByDecl": 0,
+        "ambiguousByKind": 0,
+        "unresolved": 0,
+        "markedExternal": 0,
+        "externalVerified": 0,
+        "externalVerifiedByOwner": 0,
+        "externalVerifiedByProjectFacts": 0,
+        "externalUnverified": 0,
+        "externalRefuted": 0,
+        "bindingVerified": 0,
+        "bindingRefuted": 0,
+        "bindingUnverified": 0,
+        "causeDeclared": 0,
+        "causeRefuted": 0,
+        "ambiguousNames": [],
+        "unresolvedNames": [],
+        "refutedNames": [],
+        "causeNames": [],
+        "namesOmitted": {
+          "ambiguous": 0,
+          "unresolved": 0,
+          "refuted": 0,
+          "cause": 0
+        },
+        "ambiguousWithClaim": {},
+        "resolvedWithClaim": {}
+      },
+      "marks": {},
+      "intent": {
+        "intended": 0,
+        "sameFileUnproven": 0,
+        "arbitraryTwin": 0,
+        "noDeclaration": 0
+      },
+      "noTarget": 0
+    },
+    "mixes_in": {
+      "type": "mixes_in",
+      "edges": 0,
+      "project": {
+        "resolved": 0,
+        "resolvedAmongCollision": 0,
+        "ambiguousByDecl": 0,
+        "ambiguousByKind": 0,
+        "unresolved": 0,
+        "markedExternal": 0,
+        "externalVerified": 0,
+        "externalVerifiedByOwner": 0,
+        "externalVerifiedByProjectFacts": 0,
+        "externalUnverified": 0,
+        "externalRefuted": 0,
+        "bindingVerified": 0,
+        "bindingRefuted": 0,
+        "bindingUnverified": 0,
+        "causeDeclared": 0,
+        "causeRefuted": 0,
+        "ambiguousNames": [],
+        "unresolvedNames": [],
+        "refutedNames": [],
+        "causeNames": [],
+        "namesOmitted": {
+          "ambiguous": 0,
+          "unresolved": 0,
+          "refuted": 0,
+          "cause": 0
+        },
+        "ambiguousWithClaim": {},
+        "resolvedWithClaim": {}
+      },
+      "pooled": {
+        "resolved": 0,
+        "resolvedAmongCollision": 0,
+        "ambiguousByDecl": 0,
+        "ambiguousByKind": 0,
+        "unresolved": 0,
+        "markedExternal": 0,
+        "externalVerified": 0,
+        "externalVerifiedByOwner": 0,
+        "externalVerifiedByProjectFacts": 0,
+        "externalUnverified": 0,
+        "externalRefuted": 0,
+        "bindingVerified": 0,
+        "bindingRefuted": 0,
+        "bindingUnverified": 0,
+        "causeDeclared": 0,
+        "causeRefuted": 0,
+        "ambiguousNames": [],
+        "unresolvedNames": [],
+        "refutedNames": [],
+        "causeNames": [],
+        "namesOmitted": {
+          "ambiguous": 0,
+          "unresolved": 0,
+          "refuted": 0,
+          "cause": 0
+        },
+        "ambiguousWithClaim": {},
+        "resolvedWithClaim": {}
+      },
+      "marks": {},
+      "intent": {
+        "intended": 0,
+        "sameFileUnproven": 0,
+        "arbitraryTwin": 0,
+        "noDeclaration": 0
+      },
+      "noTarget": 0
+    },
+    "part_of": {
+      "type": "part_of",
+      "edges": 0,
+      "project": {
+        "resolved": 0,
+        "resolvedAmongCollision": 0,
+        "ambiguousByDecl": 0,
+        "ambiguousByKind": 0,
+        "unresolved": 0,
+        "markedExternal": 0,
+        "externalVerified": 0,
+        "externalVerifiedByOwner": 0,
+        "externalVerifiedByProjectFacts": 0,
+        "externalUnverified": 0,
+        "externalRefuted": 0,
+        "bindingVerified": 0,
+        "bindingRefuted": 0,
+        "bindingUnverified": 0,
+        "causeDeclared": 0,
+        "causeRefuted": 0,
+        "ambiguousNames": [],
+        "unresolvedNames": [],
+        "refutedNames": [],
+        "causeNames": [],
+        "namesOmitted": {
+          "ambiguous": 0,
+          "unresolved": 0,
+          "refuted": 0,
+          "cause": 0
+        },
+        "ambiguousWithClaim": {},
+        "resolvedWithClaim": {}
+      },
+      "pooled": {
+        "resolved": 0,
+        "resolvedAmongCollision": 0,
+        "ambiguousByDecl": 0,
+        "ambiguousByKind": 0,
+        "unresolved": 0,
+        "markedExternal": 0,
+        "externalVerified": 0,
+        "externalVerifiedByOwner": 0,
+        "externalVerifiedByProjectFacts": 0,
+        "externalUnverified": 0,
+        "externalRefuted": 0,
+        "bindingVerified": 0,
+        "bindingRefuted": 0,
+        "bindingUnverified": 0,
+        "causeDeclared": 0,
+        "causeRefuted": 0,
+        "ambiguousNames": [],
+        "unresolvedNames": [],
+        "refutedNames": [],
+        "causeNames": [],
+        "namesOmitted": {
+          "ambiguous": 0,
+          "unresolved": 0,
+          "refuted": 0,
+          "cause": 0
+        },
+        "ambiguousWithClaim": {},
+        "resolvedWithClaim": {}
+      },
+      "marks": {},
+      "intent": {
+        "intended": 0,
+        "sameFileUnproven": 0,
+        "arbitraryTwin": 0,
+        "noDeclaration": 0
+      },
+      "noTarget": 0
+    }
+  },
+  "totals": {
+    "resolved": 22750,
+    "resolvedAmongCollision": 3491,
+    "ambiguousByDecl": 1130,
+    "ambiguousByKind": 699,
+    "unresolved": 145,
+    "markedExternal": 2151,
+    "externalVerified": 2151,
+    "externalVerifiedByOwner": 1353,
+    "externalVerifiedByProjectFacts": 798,
+    "externalUnverified": 0,
+    "externalRefuted": 0,
+    "bindingVerified": 8923,
+    "bindingRefuted": 0,
+    "bindingUnverified": 0,
+    "causeDeclared": 0,
+    "causeRefuted": 0,
+    "ambiguousNames": [],
+    "unresolvedNames": [],
+    "refutedNames": [],
+    "causeNames": [],
+    "namesOmitted": {
+      "ambiguous": 0,
+      "unresolved": 0,
+      "refuted": 0,
+      "cause": 0
+    },
+    "ambiguousWithClaim": {},
+    "resolvedWithClaim": {}
+  },
+  "totalsPooled": {
+    "resolved": 16977,
+    "resolvedAmongCollision": 3497,
+    "ambiguousByDecl": 6906,
+    "ambiguousByKind": 2093,
+    "unresolved": 143,
+    "markedExternal": 2150,
+    "externalVerified": 2150,
+    "externalVerifiedByOwner": 1352,
+    "externalVerifiedByProjectFacts": 798,
+    "externalUnverified": 0,
+    "externalRefuted": 0,
+    "bindingVerified": 8923,
+    "bindingRefuted": 0,
+    "bindingUnverified": 0,
+    "causeDeclared": 0,
+    "causeRefuted": 0,
+    "ambiguousNames": [],
+    "unresolvedNames": [],
+    "refutedNames": [],
+    "causeNames": [],
+    "namesOmitted": {
+      "ambiguous": 0,
+      "unresolved": 0,
+      "refuted": 0,
+      "cause": 0
+    },
+    "ambiguousWithClaim": {},
+    "resolvedWithClaim": {}
+  }
+}
