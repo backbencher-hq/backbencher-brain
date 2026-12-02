@@ -729,6 +729,15 @@ export async function traverseGraph(
    *  totalCallers. */
   deeperCallers: number
   deeperCallees: number
+  /** The invariant above, made true BY CONSTRUCTION rather than promised here
+   *  and computed elsewhere. These are the sums of the three counters each,
+   *  taken in the loop that emits the edges, so a consumer can rely on the
+   *  identity. Before they existed the tool layer filled `totalCallers` from a
+   *  post-dedup, post-prune list and the two disagreed in one payload
+   *  (`bb_graph` on UniversalSymbol: totalCallers 117 beside exactCallers 200
+   *  and deeperCallers 800). */
+  totalCallers: number
+  totalCallees: number
   /** The fan-out bounds in force (symbols expanded per direction) and whether
    *  each was exhausted. A bound that fires with no declared value is a bound
    *  a reader cannot reason about. */
@@ -1466,6 +1475,23 @@ export async function traverseGraph(
     cascadedCallees,
     deeperCallers,
     deeperCallees,
+    // ── W20: the counts the contract below ALREADY PROMISED ──────────────────
+    //
+    // `contracts.ts` states the invariant `exactCallers + cascadedCallers +
+    // deeperCallers === totalCallers`. The engine never published a
+    // `totalCallers`, so the tool layer filled it from `callerEdges.length` — a
+    // DIFFERENT list, post-dedup and post-pruning. The two then disagreed in the
+    // same payload: bb_graph on UniversalSymbol returned totalCallers 117 beside
+    // exactCallers 200 and deeperCallers 800, i.e. a summary whose own parts sum
+    // to 8.5x its own total, so "how many call sites does this have" read 117 for
+    // a symbol the same answer says has 1,000 edges.
+    //
+    // These counters are incremented in the ONE loop that emits caller edges, so
+    // their sum IS the number of caller edges this traversal produced. Publishing
+    // it here makes the invariant true by construction at the layer that counts,
+    // instead of leaving it to be re-derived somewhere that counts something else.
+    totalCallers: exactCallers + cascadedCallers + deeperCallers,
+    totalCallees: exactCallees + cascadedCallees + deeperCallees,
     callerBudget: options.callerBudget ?? DEFAULT_BUDGET,
     calleeBudget: options.calleeBudget ?? DEFAULT_BUDGET,
     callerBudgetExhausted,
@@ -1712,8 +1738,17 @@ export async function graphTraversal(
       ],
     }),
     summary: {
-      totalCallers: callers.length,
-      totalCallees: callees.length,
+      // ── W20 on THIS path too ─────────────────────────────────────────────
+      //
+      // This is the visualize-facing summary, and it had the same contradiction
+      // as the tool summary: `totalCallers: callers.length` (the RETURNED,
+      // deduped list) sitting beside `exactCallers`/`deeperCallers` counted in the
+      // engine's emission loop. The comment 30 lines below already quoted
+      // `totalCallers: 184, exactCallers: 24` as the pair a reader needs to see
+      // that an answer is mostly about a symbol's MEMBERS — a pair that could not
+      // be read correctly, because the left side counted a different list.
+      totalCallers: exactCallers + cascadedCallers + deeperCallers,
+      totalCallees: exactCallees + cascadedCallees + deeperCallees,
       maxDepthReached,
       maxDepth,
       timeBudgetMs,
