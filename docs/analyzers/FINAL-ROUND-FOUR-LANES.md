@@ -2867,3 +2867,48 @@ and `git diff` confirm: `Extends` is not in `REWRITABLE`, and the diff is empty.
 close an item was correctly answered with a disproof.** A lead that says "close the 27" is asking for a
 number to move; the lane checked whether the 27 were real. **The real remainder is 16, and it needs the
 delegate's order tie-break — which is the same reason it was deferred, now measured rather than asserted.**
+
+## R64 — css's "150" was ELEVEN, and the lead verified the magnitude independently
+
+Wave 2 recorded 150 `animation:` references carrying no graph fact, and wave 3 was launched to close them.
+**The defect is real and the magnitude was a census artifact.** css found it, and the lead measured it
+against the whole admitted population with the fixed analyzer:
+
+```
+files: 1295
+animation rows marked external now: 11
+distinct targets: 5     spinAround x5 · not-defined-here x3 · fadein · opacity-hide · opacity-show
+```
+
+**The cause: the old census case-FOLDED keyframe names before comparing.** A keyframe declared `spinAround`
+and referenced `spinaround` scored NOT-DECLARED. **CSS custom idents are case-SENSITIVE** — and the lead
+confirmed the analyzer resolves neither spelling of a mismatched case:
+
+```
+@keyframes SpinAround {...} .a{animation: spinaround 1s}  ->  []
+```
+
+**So most of the 150 were declared in the very file that referenced them**, hidden by a fold. **11 is the
+real number.**
+
+### Both statements have to survive together
+
+**The mechanism defect was worth fixing at 11 sites.** An emission path that produces **no row at all** when
+it cannot resolve is invisible to every column — a gate cannot price what is not there. css fixed it with a
+**language keyword vocabulary** (CSS Animations L1 §2), not a name list, so `ease-in`/`infinite` stay out.
+
+**And a fabricated magnitude is worth correcting even when the mechanism is sound.** The lead had verified the
+*mechanism* in wave 2 by probe and **never verified the magnitude** — it repeated "150" into three briefs and
+two ledger entries. **A magnitude carried forward from a lane's own page is not a measurement**, which is the
+same lesson as the lead's fabricated `causeOK` numbers in wave 2 and its buried 63,448 in wave 2's html.
+
+**Lead-verified probe of the fix:**
+
+```
+undeclared name -> emits            ["uses:nowhererotate[ext]"]
+declared name still resolves        ["uses:t::spin"]
+keywords must NOT emit              ["uses:spin[ext]"]
+fn tokens must NOT emit             []
+var undeclared (control)            ["references:--neverdeclared[ext]"]
+```
+Committed at `1a2bb4d8e`; fixtures 25/25, tsc clean.
