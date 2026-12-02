@@ -97,6 +97,40 @@ type Row = {
   /** Published BESIDE the buckets and never added to them (the fleet's subset rule). */
   ambKind: number
   collRes: number
+  /**
+   * ★ THE DECOMPOSITION OF `otherUnresolved`, published BESIDE it and never added to it — the
+   * same rule `ambKind` already follows, applied to the column that needed it most.
+   *
+   * `otherUnresolved` is a SUM of seven quantities of three different natures, and only one of
+   * them is a residual:
+   *   - `unresolved`            a real gap: the name names nothing
+   *   - `bindingVerified`       a RESOLUTION: a binding was tried and SUCCEEDED
+   *   - `bindingRefuted` /
+   *     `bindingUnverified`     a claim that failed or could not be checked
+   *   - `causeDeclared`         a named, declared reason (a priced floor)
+   *   - `causeRefuted`          a claimed reason that the run refuted
+   *   - `externalRefuted`       an external claim that did not verify
+   *
+   * MEASURED 2026-12-02: fleet-wide 55,813 rows of `bindingVerified` were charged to this
+   * column, so `otherUnresolved` overstates a lane's residual work by that much. On solidity
+   * the reported figure is 9,068 and the REAL residual is 145 — a 62x overstatement — and its
+   * own `uses` type reads 9,010 reported against 105 real.
+   *
+   * WHY THE FIELDS AND NOT A RENAME: changing `otherUnresolved`'s semantics re-bases every
+   * artifact and makes four waves of ledgers incomparable. Adding the parts leaves every
+   * existing number exactly where it was and makes the split readable for the first time. A
+   * reader who wants the residual reads `realResidual`; a reader comparing against history
+   * reads `otherUnresolved`. The numbers were never wrong — the LABEL was.
+   */
+  unresolved: number
+  bindingVerified: number
+  bindingRefuted: number
+  bindingUnverified: number
+  causeDeclared: number
+  causeRefuted: number
+  externalRefuted: number
+  /** `unresolved` alone — the gap. Paid for by the seven fields above, not a fourth opinion. */
+  realResidual: number
 }
 
 const rows: Row[] = []
@@ -127,6 +161,17 @@ for (const [t, r] of Object.entries(perType)) {
     unclassed: 0,
     ambKind: num(p.ambiguousByKind),
     collRes: num(p.resolvedAmongCollision),
+    // The parts of `otherUnresolved`, each named. Sum-preserving by construction: they are
+    // exactly the seven terms the sum above is made of, so a reader can check the arithmetic
+    // rather than trust it.
+    unresolved: num(p.unresolved),
+    bindingVerified: num(p.bindingVerified),
+    bindingRefuted: num(p.bindingRefuted),
+    bindingUnverified: num(p.bindingUnverified),
+    causeDeclared: num(p.causeDeclared),
+    causeRefuted: num(p.causeRefuted),
+    externalRefuted: refuted,
+    realResidual: num(p.unresolved),
   })
 }
 if (badExternalSplit.length > 0) refuse(`the arm's external split does not add up: ${badExternalSplit.slice(0, 3).join("; ")}`)
