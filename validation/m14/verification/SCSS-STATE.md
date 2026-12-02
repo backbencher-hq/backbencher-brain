@@ -307,7 +307,7 @@ respell has broken a real cross-file extension — which is why the 27 are count
 ## 6. CITATIONS — CLOSED, and the classifier that closed them
 
 Every path cited from `docs/analyzers/scss.md` is now classified by
-`script/m14/scss-citation-classifier.ts`, which puts **all 59 distinct cited paths** in exactly
+`script/m14/scss-citation-classifier.ts`, which puts **all 63 distinct cited paths** in exactly
 one named class. The class list is the point: a `test -f` sweep cannot tell a foreign path from a
 broken one, and every lane that ran one in this round reported false positives (fsharp 14 of 14
 were its own; bash 3 of 5; the Lead 1 of 3).
