@@ -3000,3 +3000,49 @@ the target AND damages the surrounding tree.
 **The lead has now been wrong twice in this wave about a cause — first the magnitude (150 → 11), now the
 trigger (`@each` → `@extend`) — and both times the correction came from measuring instead of reading.** That
 is the whole argument of this programme, applied to the lead.
+
+## R66 — css's aggregate was hiding two populations the ENGINE itself declared unsupportable
+
+The lane reported one resolution rate across three spellings. Measured separately, over the whole admitted
+population:
+
+| spelling | files | edges | edges/file | resolved | wall | resolved% | errNodes | errFiles |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| `.css` | 1,174 | 485,604 | **413.6** | 479,932 | 20 | 98.8% | 77,488 | 310 |
+| `.less` | 54 | 95 | **1.8** | 95 | 0 | 100.0% | 37,645 | 48 |
+| `.sass` | 67 | 73 | **1.1** | 16 | 57 | **21.9%** | 14,917 | **67** |
+
+**The headline is the DENSITY, not the rate: `.css` emits 413.6 edges per file and `.less` emits 1.8 — a 234×
+gap on files the router gives to the SAME analyzer.** 121 files (9.3% of the admitted set) contribute
+**168 edges out of 485,772 — 0.035%.**
+
+### The lead found the root cause in the engine's own comment, and it is a prediction that expired
+
+`src/ast/engine.ts:1077` says, verbatim:
+
+> *"`.sass` (indented syntax, a genuinely different grammar) and `.less` stay on the CSS wasm and stay
+> **DECLARED** — measured **0 files** of each in 13 corpora, so neither is a claim this repo can support or
+> refute."*
+
+**The corpus now has 121 such files.** The declaration was honest when made and is false now — and nothing in
+the tree re-checks a "measured 0 files" claim when the corpus grows. **That is the same shape as R57's default
+paths: a decision that was right about a population that has since moved.**
+
+**Lead-verified, each arm separately:**
+
+```
+indented .sass   ERROR=1      <- the pinned CSS grammar cannot represent indentation
+braced .css      ERROR=0      <- control
+braced .less     -> engine throws: "Language less parser not yet implemented. Add the WASM loading case."
+```
+
+**So `.less` and `.sass` are not under-measured — they are structurally unsupported**, and the lane's 21.9%
+`.sass` rate is a **grammar result, not a corpus one**. CSS's own control fired before it printed the table
+and said so, which is why the number is trustworthy.
+
+### What must NOT be done
+
+**Do not delete the 121 files from the population to make the aggregate clean.** 96 of them (`.less`) resolve
+100% on the few edges they emit — a real, if thin, signal — and `.sass`'s 57-edge wall is a genuine measurement
+of what the wrong grammar does to indented input. The honest statement is the per-spelling table **with the
+grammar note beside it**, which is what the lane published.
