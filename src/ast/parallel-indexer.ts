@@ -6675,7 +6675,15 @@ export async function storeResults(
          // BEFORE the marker certifies them. This is the insert-time resolve
          // arm; the deferred arm gets the same call in resolveRelationships.
          applyP02PackageScopedBinding(rawDb as any, projectId)
-         applyP02BindingGates(rawDb as any, projectId)
+         // R4: the gate's refusals are a MEASUREMENT, not a side effect. It returns how
+         // many bindings it removed, and both call sites used to throw that away — so a
+         // pass that withdrew thousands of name-coincidence bindings left no record that
+         // it had run, and "the resolver is less precise than it looks" was unobservable
+         // from every log and every stored statistic.
+         const gateStats = applyP02BindingGates(rawDb as any, projectId)
+         if (gateStats.unbound > 0) {
+           log.info("binding gates withdrew name-coincidence bindings", { unbound: gateStats.unbound })
+         }
 
          // Cross-language EVIDENCE (ledger C2/C3/I1-I5).
          //
@@ -7768,7 +7776,14 @@ async function resolveRelationships(projectId: ProjectID): Promise<ResolvePlanSt
     // P0-2: the deferred arm must obey the same binding gates as the insert-time
     // arm BEFORE anything certifies a name coincidence as an edge.
     applyP02PackageScopedBinding(rawDb as any, projectId)
-    applyP02BindingGates(rawDb as any, projectId)
+    // R4 — same contract on the deferred arm: report what the gates refused.
+    const deferredGateStats = applyP02BindingGates(rawDb as any, projectId)
+    if (deferredGateStats.unbound > 0) {
+      log.info("binding gates withdrew name-coincidence bindings", {
+        unbound: deferredGateStats.unbound,
+        pass: "deferred",
+      })
+    }
 
     // Cross-language EVIDENCE (ledger C2/C3/I1-I5) — the deferred arm's call.
     //
