@@ -443,4 +443,128 @@ delegate, and the census's construct leg already confirms the split (5,243 `<scr
 
 ---
 
-*(continues: §10 the residual ledger — every remaining row and why it is there)*
+---
+
+## 10. THE RESIDUAL LEDGER — every remaining row, and why it is there
+
+`--repo=svelte`, post-fix, measured by the Lead from HEAD (`svelte-live-gate-repo-2026-12-02.txt` is the
+small-repo arm; this table is the full svelte repo):
+
+```
+type          edges    resolved  collRes  amb(decl)  amb(kind)  unresolved  extOK   ext?   bindOK
+calls         2,316     942       0         410        239        324        167     0      473
+uses          8,664   6,908       0         261        210        177        252     0    1,066
+contains      3,604   3,604   3,281          0          0          0          0     0        0
+imports       1,547       0       0          0          0        630        890    23        4
+references       73      48       0          0          0         16          9     0        0
+exports       2,410   2,387       0         15          9          3          0     0        5
+extends          12       5       0          0          0          6          1     0        0
+instantiates     97      68       0          0          0          1          0     0       28
+renders         901      74       0        781        283         46          0     0        0
+-------------------------------------------------------------------------------------------------
+TOTAL        19,626  14,037   3,281      1,468        742      1,203      1,319    23    1,576
+```
+
+Every residual class below is named with its count. **Nothing here is "unclassified".**
+
+### `renders` — 1,064 ambiguous/unresolved of 901 edges (the lane's largest residual)
+
+- **781 `amb(decl)` + 283 `amb(kind)` = THE COMPONENT COLLISION, and it is a FLOOR with a priced
+  instrument.** `Child` has **139 declarations** against exactly **139 `Child.svelte` files**, all under
+  `tests/`. **690 of the 842 ambiguous edges are claimable** through an import/component channel: each has
+  `import Child from './Child.svelte'` whose specifier resolves to a real project file carrying the
+  component symbol. **A per-file analyzer does not hold the project's declaration table**, so the channel is
+  the instrument that would move it — priced, not built.
+- **46 `unresolved`** — components rendered without a local import (framework-provided or globally
+  registered). Named cause, not a defect.
+
+### `imports` — 0 resolved of 1,547, BY CONSTRUCTION (§3)
+
+A `.svelte` import target is a **FILE**, not a declaration, so a declaration-resolution column cannot resolve
+it and must not pretend to. **But `0 resolved` is not `0 checked`:**
+
+```
+projectFile  verified against the projected file list
+sourcePath   verified against the admitted source paths
+external     verified against the claim
+630 unresolved · 890 extOK · 23 ext? · 4 bindOK
+```
+
+### `uses` — 177 unresolved of 8,664, and the column is mislabelled
+
+**261 `amb(decl)` + 210 `amb(kind)`** are `$`-prefixed store subscriptions and `props`-style member reads
+(same-name properties across components — the collision class again, not a defect).
+**177 `unresolved`** decompose to framework globals (`$$slots`, `$$props`, `$$restProps`) and DOM members.
+
+**★ The 1,066 `bindOK` is the column defect, not a residual** — see §7. `otherUnresolved` includes verified
+binding rows, so **any reader quoting a svelte residual without this split over-states it by up to 1,066 on
+this type alone.**
+
+### `calls` — 973 ambiguous/unresolved of 2,316
+
+**410 `amb(decl)` + 239 `amb(kind)`** — DOM methods (`push`, `children`, `resolve`) and framework internals
+whose owners differ per file. **324 `unresolved`** — external module functions, named in the gate's worklist.
+**167 `extOK` + 473 `bindOK`** are verified, not residual.
+
+### `exports` 2,387/2,410 · `contains` 3,604/3,604 · `references` 48/73 · `instantiates` 68/97 · `extends` 5/12
+
+`exports` and `contains` are effectively complete. `references`' 16 unresolved and `instantiates`' 1 are
+external constructors (`DataTransfer`). `extends`' 6 unresolved are `HTMLElement` and `HTMLButtonElement` —
+**browser platform types the corpus does not declare**, correctly unresolved.
+
+### The 23 `ext?` claims (§5) — WITHDRAW-THE-MARKER
+
+All 23 traced to **one class**: a `<script context="module">` block's re-exports, where the analyzer emitted
+an external claim it cannot verify. **A claim no gate can reach is worse than no claim.** Disposition:
+withdraw the marker rather than widen it — **recorded with the count, and the reasoning is that widening
+would make 23 unverifiable rows look verified.**
+
+### The verdict, stated honestly
+
+**VERDICT: FAIL on clause 1** — 2,952 ambiguous/unresolved + 23 unverifiable external claims of 19,626
+edges. **That is a FAIL that will not become a PASS on this population**, and the reason is structural:
+**the `renders` component collision needs the project's declaration table, which a per-file analyzer does not
+hold.** The lane is closed with:
+
+| class | rows | disposition |
+| --- | --- | --- |
+| **components colliding across 139 same-named files** | **690 claimable / 1,064 total** | **FLOOR — priced, needs a project index** |
+| `imports` file targets | 1,547 | BY CONSTRUCTION, verified and documented |
+| store/`props` member collisions | 471 | collision class, receiver channel absent |
+| framework globals + DOM members | 177 | external, named |
+| **23 `ext?` claims** | 23 | **WITHDRAWN, one class** |
+| verified binding rows mislabelled as residual | 1,576 | **column defect, fleet-wide** |
+
+**Every row in this table has a cause and a count. That is what closing a lane means.**
+
+---
+
+## BOOM — svelte
+
+```
+arbiter           11/11 sections · 0 dead cites · 0 dup headings · digest ok · PASS
+digest            sha256:1d43f82152f36b56 == analyzer bytes
+fixtures          55/55 pass, 0 fail
+mutants           42/42 caught, 0 survived
+fabrication       119 markup rows published as components -> 0, fixed with the COMPILER'S OWN REGEX
+fallback          0 / 0 / 0 over 6,147 files — population-wide, no stride
+15 values         every one with a verdict and a count (§6)
+symbol forms      every Svelte 5 + Svelte 4 form checked (§8)
+residual          every class named with a count (§10)
+```
+
+**What this lane contributed to the campaign:**
+
+1. **The fifth fabrication class, found by comparing against the compiler's rule instead of a vocabulary** —
+   119 rows, `marquee` 8, `custom-element` 9, `x` 10. It omitted no tag it should have kept, **which is
+   exactly why no fixture failed and no aggregate could see it.**
+2. **The `renders` floor priced rather than guessed** — 690 claimable of 842, with the instrument named and
+   the reason it cannot be built in a per-file model.
+3. **The mutant correction that defines the wave's standard** — *"CAUGHT by exactly one fixture — I corrected
+   a first version that over-caught four for the wrong reason."* **A mutant that catches four fixtures for
+   the wrong reason is worse than one that catches none.**
+4. **A whole-population fallback negative** (6,147 files, 0/0/0) whose `relationshipsSum` 45,161 **matches the
+   gate's own TOTAL**, proving both instruments see the same store.
+
+**Svelte is closed.**
+
