@@ -39,12 +39,12 @@ export type AutoRefreshDecision =
   | { action: "clean" }
   | {
       action: "declined"
-      reason: "disabled" | "no-index" | "budget-files" | "budget-bytes" | "indexer-active" | "error"
+      reason: "disabled" | "no-index" | "budget-files" | "budget-bytes" | "budget-time" | "indexer-active" | "error"
       detail: string
     }
 
 /** Documented defaults — the honest small bounds for an inline repair. */
-export const AUTO_REFRESH_DEFAULTS = { maxFiles: 25, maxBytes: 2 * 1024 * 1024 }
+export const AUTO_REFRESH_DEFAULTS = { maxFiles: 25, maxBytes: 2 * 1024 * 1024, maxMs: 15_000 }
 
 /**
  * M43.A3 (#659) whitelist: every environment variable this module reads.
@@ -52,7 +52,7 @@ export const AUTO_REFRESH_DEFAULTS = { maxFiles: 25, maxBytes: 2 * 1024 * 1024 }
  * equal this allowlist — a new env knob cannot land without being declared
  * (and documented) here.
  */
-export const AUTO_REFRESH_ENV_ALLOWLIST = ["BB_NO_AUTO_REFRESH", "BB_AUTO_REFRESH_MAX_FILES", "BB_AUTO_REFRESH_MAX_BYTES"] as const
+export const AUTO_REFRESH_ENV_ALLOWLIST = ["BB_NO_AUTO_REFRESH", "BB_AUTO_REFRESH_MAX_FILES", "BB_AUTO_REFRESH_MAX_BYTES", "BB_AUTO_REFRESH_MAX_MS"] as const
 
 export function autoRefreshEnabled(perCallOptOut: boolean | undefined): boolean {
   if (perCallOptOut === true) return false
@@ -60,12 +60,14 @@ export function autoRefreshEnabled(perCallOptOut: boolean | undefined): boolean 
   return true
 }
 
-export function autoRefreshBudget(): { maxFiles: number; maxBytes: number } {
+export function autoRefreshBudget(): { maxFiles: number; maxBytes: number; maxMs: number } {
   const n = Number(process.env.BB_AUTO_REFRESH_MAX_FILES)
   const b = Number(process.env.BB_AUTO_REFRESH_MAX_BYTES)
+  const t = Number(process.env.BB_AUTO_REFRESH_MAX_MS)
   return {
     maxFiles: Number.isInteger(n) && n >= 1 ? n : AUTO_REFRESH_DEFAULTS.maxFiles,
     maxBytes: Number.isFinite(b) && b >= 1 ? b : AUTO_REFRESH_DEFAULTS.maxBytes,
+    maxMs: Number.isFinite(t) && t >= 1 ? t : AUTO_REFRESH_DEFAULTS.maxMs,
   }
 }
 
@@ -130,7 +132,7 @@ export async function maybeAutoRefresh(
   if (!autoRefreshEnabled(opts.perCallOptOut)) {
     return { action: "declined", reason: "disabled", detail: "auto-refresh disabled (BB_NO_AUTO_REFRESH or refresh=false)" }
   }
-  const { maxFiles, maxBytes } = autoRefreshBudget()
+  const { maxFiles, maxBytes, maxMs } = autoRefreshBudget()
   const total = modified.length + deleted.length
   if (total > maxFiles) {
     return {
@@ -169,8 +171,53 @@ export async function maybeAutoRefresh(
     }
   }
   const t0 = performance.now()
+  //
+  // ── W13: THE WALL-CLOCK BUDGET ──────────────────────────────────────────────
+  //
+  // This function bounded the repair by FILE COUNT and BYTES and by nothing else.
+  // Measured: `bb tool bb_search --args '{"mode":"symbols","query":"resolveRelationships","limit":2}'`
+  // took **336,031 ms (5.6 minutes)** — its own footer read `auto-refreshed 1 file
+  // in 336031ms (derived pass: bounded)` — because ONE stale file
+  // (`src/ast/parallel-indexer.ts`, being edited by another agent) was inside both
+  // budgets while the bounded derived replay it triggered was not bounded in time at
+  // all. During that window `bb_impact` and `bb_analyze` answered in ~1.8 s from the
+  // same store: a lexical symbol lookup blocked for five minutes on a repair it did
+  // not need.
+  //
+  // A count budget cannot express this. A repair of one enormous file is 1 file and
+  // a few hundred KiB and arbitrarily slow, so the only bound that matches the
+  // failure is elapsed time. The repair is now RACED against the clock: when the
+  // deadline passes the read answers immediately from the existing index, and the
+  // decision DECLARES that the answer may be stale and that the repair continues in
+  // the background. That is the same envelope the other declines use — the reader
+  // learns the staleness instead of waiting for it.
+  //
+  // Deliberately NOT an abort: the reindex writes rows, so killing it mid-write is
+  // how a store ends up half-repaired. Letting it finish costs background CPU once;
+  // aborting costs index integrity. The read path's obligation is to not block, and
+  // that is what the race buys.
+  const repair = reindexFilesParallel(projectId as any, projectPath, files.map((f) => ({ path: f.absolutePath, type: f.type })))
+  const deadline = new Promise<"timeout">((resolve) => {
+    const t = setTimeout(() => resolve("timeout"), maxMs)
+    // Do not hold the process open for a timer whose only job is to stop waiting.
+    ;(t as any).unref?.()
+  })
   try {
-    const r = await reindexFilesParallel(projectId as any, projectPath, files.map((f) => ({ path: f.absolutePath, type: f.type })))
+    const settled = await Promise.race([repair.then((r) => ({ kind: "done" as const, r })), deadline])
+    if (settled === "timeout") {
+      // The repair keeps running; attach a handler so a later rejection is not an
+      // unhandled rejection that crashes the host process.
+      repair.catch(() => {})
+      return {
+        action: "declined",
+        reason: "budget-time",
+        detail:
+          `auto-refresh declined: the repair exceeded the ${maxMs}ms time budget (BB_AUTO_REFRESH_MAX_MS) and is ` +
+          `still running in the background; answering from existing data with the staleness envelope, so a ` +
+          `file the index reports stale may already be current, and a file it reports fresh may already be stale`,
+      }
+    }
+    const r = settled.r
     return {
       action: "refreshed",
       files: r.indexed,

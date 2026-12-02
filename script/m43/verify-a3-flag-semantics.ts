@@ -27,7 +27,10 @@ import path from "node:path"
 const ROOT = path.resolve(import.meta.dirname ?? ".", "../..")
 const RESULTS_DIR = path.join(ROOT, "validation/m43/results")
 
-const ENV_KEYS = ["BB_NO_AUTO_REFRESH", "BB_AUTO_REFRESH_MAX_FILES", "BB_AUTO_REFRESH_MAX_BYTES"]
+const ENV_KEYS = ["BB_NO_AUTO_REFRESH", "BB_AUTO_REFRESH_MAX_FILES", "BB_AUTO_REFRESH_MAX_BYTES", "BB_AUTO_REFRESH_MAX_MS"]
+// The budget knobs the allowlist must carry beyond the opt-out switch. Named so that
+// DROPPING one fails here by name, which a `length === N` check cannot do.
+const A3_EXPECTED_EXTRA_KNOBS = ["BB_AUTO_REFRESH_MAX_FILES", "BB_AUTO_REFRESH_MAX_BYTES", "BB_AUTO_REFRESH_MAX_MS"]
 for (const k of ENV_KEYS) delete process.env[k]
 delete process.env.BB_TEST_HOOKS
 delete process.env.BB_TEST_INDEX_LOCK_OFF
@@ -71,9 +74,18 @@ async function main() {
       `read=${[...read].sort().join(",")} declared=${[...declared].sort().join(",")}`)
     negative("1: no BB_TEST_* knob among the public auto-refresh envs", ![...read].some((k) => k.startsWith("BB_TEST_")), [...read].join(","))
     // The allowlist is a real exported const (the gate could fail if deleted).
+    // The count is DERIVED, not literal. A hardcoded `length === 3` here is the same
+    // class as the `checks.length === 14` defect (ledger D1) that went RED merely
+    // because the battery grew a legitimate check: it fails on an addition, which is
+    // the one thing that cannot be a defect, while a SWAPPED knob (3 entries, wrong
+    // ones) sails past it. What matters is that the allowlist is the set the MODULE
+    // actually reads — asserted above — plus the mandatory opt-out knob, so an
+    // addition is checked against the source rather than against a number.
     check("1: allowlist is exported and matches the documented knobs",
-      AUTO_REFRESH_ENV_ALLOWLIST.length === 3 && AUTO_REFRESH_ENV_ALLOWLIST.includes("BB_NO_AUTO_REFRESH"),
-      AUTO_REFRESH_ENV_ALLOWLIST.join(","))
+      AUTO_REFRESH_ENV_ALLOWLIST.length === read.size &&
+        AUTO_REFRESH_ENV_ALLOWLIST.includes("BB_NO_AUTO_REFRESH") &&
+        A3_EXPECTED_EXTRA_KNOBS.every((k) => AUTO_REFRESH_ENV_ALLOWLIST.includes(k as any)),
+      `allowlist=${AUTO_REFRESH_ENV_ALLOWLIST.join(",")} read-in-source=${[...read].sort().join(",")}`)
   }
 
   // ── 2. Budget + opt-out knob validation ──
@@ -90,7 +102,7 @@ async function main() {
       ["valid bytes", "4096", 4096],
     ]
     for (const [label, val, expected] of cases) {
-      if (val === undefined) delete process.env.BB_AUTO_REFRESH_MAX_FILES, delete process.env.BB_AUTO_REFRESH_MAX_BYTES
+      if (val === undefined) delete process.env.BB_AUTO_REFRESH_MAX_FILES, delete process.env.BB_AUTO_REFRESH_MAX_BYTES, delete process.env.BB_AUTO_REFRESH_MAX_MS
       else if (label.includes("files")) process.env.BB_AUTO_REFRESH_MAX_FILES = val
       else process.env.BB_AUTO_REFRESH_MAX_BYTES = val
       const b = autoRefreshBudget()
@@ -182,7 +194,7 @@ async function main() {
     check("5: generated bb_search.md documents refresh=false and auto-refresh", searchDoc.includes("refresh") && searchDoc.includes("auto-refresh"), "doc missing the surface")
     const guide = readFileSync(path.join(ROOT, "docs/MCP_CLI_INDEXER_GUIDE.md"), "utf8")
     check("5: CLI guide documents --no-auto-refresh and the auto-refresh knobs",
-      guide.includes("--no-auto-refresh") && guide.includes("BB_AUTO_REFRESH_MAX_FILES") && guide.includes("BB_AUTO_REFRESH_MAX_BYTES"),
+      guide.includes("--no-auto-refresh") && guide.includes("BB_AUTO_REFRESH_MAX_FILES") && guide.includes("BB_AUTO_REFRESH_MAX_BYTES") && guide.includes("BB_AUTO_REFRESH_MAX_MS"),
       "guide missing the CLI surface")
     // The guide may WARN about the rejected form, but must not show it as an
     // example invocation.
