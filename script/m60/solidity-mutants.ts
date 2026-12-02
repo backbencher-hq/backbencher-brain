@@ -1027,4 +1027,18 @@ export const SOLIDITY_MUTANTS: Mutant[] = [
       return { ...r, relationships: [...(r.relationships ?? []), ...extra] }
     },
   },
+  {
+    id: "solidity/member-receiver-read-dropped",
+    language: "solidity",
+    defectClass: "correctness",
+    description:
+      "SOL-27 REVERT: delete every `uses` edge that came from a member access (`isMemberReference`). This is the defect exactly as it shipped — the 6-hop `isClaimedCallee` climb suppressed the callee's object-position RECEIVER, so `self.tail.extract()` published `calls -> extract` and nothing for `tail`. Measured cost before the fix: 15 MISSING rows on a 40-file differential draw, every one correct and every one absent. Caught by receiver-is-a-read-sol27, whose `uses extractFrom -> tail` and `uses chainFrom -> head` pins vanish under this transform while `calls -> extract` survives — so the mutant also proves the fix did not simply move the row to a different label.",
+    transform: (r: any) => ({
+      ...r,
+      relationships: (r.relationships ?? []).filter(
+        (x: any) => !(x.type === "uses" && (x.metadata ?? {}).isMemberReference === true),
+      ),
+    }),
+    caughtBy: "solidity/receiver-is-a-read-sol27",
+  },
 ]

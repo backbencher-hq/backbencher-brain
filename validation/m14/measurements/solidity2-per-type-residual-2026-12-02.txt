@@ -1,0 +1,41 @@
+PER-TYPE `otherUnresolved` DECOMPOSITION — production index arm
+source: validation/m14/measurements/solidity-gate-whole-indexed-2026-12-02.json
+arm: solidity | population: {'sampled': 421, 'parsed': 421, 'failed': 0, 'corpusTotal': 421, 'repos': 2, 'degraded': 0, 'degradedFiles': [], 'qualifiedNameAliases': 6531, 'excluded': {'absent': 0, 'overCap': 0, 'overCapLargest': 0, 'sizeCapBytes': 1048576}} | resolutionScope: per project (the repository a file belongs to) — parallel-indexer.resolveRelationships' scope
+
+type             edges resolved external externalUnverified  ambig unresolved  bindOK bindRef  bindUnv causeDec causeRef refuted otherUnresolved REAL residual
+--------------------------------------------------------------------------------------------------------------------------------------------
+calls             6590    5077    1181         0    314          0      18       0        0        0        0       0             18             0
+uses             17880    8087       0         0    783        105    8905       0        0        0        0       0           9010           105
+contains          6531    6531       0         0      0          0       0       0        0        0        0       0              0             0
+imports            932       0     932         0      0          0       0       0        0        0        0       0              0             0
+references        1452    1380       0         0     33         39       0       0        0        0        0       0             39            39
+exports            526     526       0         0      0          0       0       0        0        0        0       0              0             0
+extends            488     450      38         0      0          0       0       0        0        0        0       0              0             0
+implements         107     107       0         0      0          0       0       0        0        0        0       0              0             0
+overrides          423     422       0         0      0          1       0       0        0        0        0       0              1             1
+instantiates        26      26       0         0      0          0       0       0        0        0        0       0              0             0
+decorates          144     144       0         0      0          0       0       0        0        0        0       0              0             0
+renders              0       0       0         0      0          0       0       0        0        0        0       0              0             0
+mixes_in             0       0       0         0      0          0       0       0        0        0        0       0              0             0
+part_of              0       0       0         0      0          0       0       0        0        0        0       0              0             0
+--------------------------------------------------------------------------------------------------------------------------------------------
+TOTAL            35099   22750    2151         0   1130        145    8923       0        0        0        0       0           9068           145
+
+COLUMN DEFECT (arm-declaration.ts:119-127): otherUnresolved sums SIX distinct things:
+  unresolved + refuted + bindingVerified + bindingRefuted + bindingUnverified + causeDeclared + causeRefuted
+
+DECOMPOSITION PER TYPE — what each column REALLY means:
+  bindingVerified   = the binding RESOLVED (a success)   <- should NOT be in a residual column
+  bindingRefuted    = a binding was tried and refused    <- a real residual
+  bindingUnverified = a binding exists but unproven      <- a real residual
+  causeDeclared     = an EXPLAINED external cause        <- the edge is accounted for
+  causeRefuted      = the declared cause was refused     <- a real residual
+  refuted           = the edge was refuted               <- a real residual
+  unresolved        = no candidate found                <- a real residual
+
+REAL RESIDUAL = unresolved + refuted + bindingRefuted + bindingUnverified + causeRefuted
+              = (causeDeclared and bindingVerified REMOVED, both are accounted-for)
+
+=== rows where the two columns disagree (the defect is live) ===
+  calls          otherUnresolved=    18  REAL=    0  inflated by    18  (bindingVerified=18, causeDeclared=0)
+  uses           otherUnresolved=  9010  REAL=  105  inflated by  8905  (bindingVerified=8905, causeDeclared=0)
