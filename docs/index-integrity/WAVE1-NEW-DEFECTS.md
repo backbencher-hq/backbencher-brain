@@ -246,3 +246,76 @@ exist" from "the parser stopped at 40% of the file" (W3/W4: no error, no metadat
 `truncated`), so `bb_patterns` reports the missing tail as orphaned (W14) and `bb_impact` reports
 zero dependents for it (W7-class false zeros). The 97% headline is the *measurement*; the
 concentration is the *defect*.
+
+---
+
+## F. CORRECTION to section E2 (issued by the same reviewer, same day)
+
+**E2 as first written over-claimed and its per-file table was produced by the WRONG script.** I am
+leaving the claim standing and correcting it here rather than silently editing it, because the
+error is instructive: *I published a census before checking the method actually filtered what I
+said it filtered.*
+
+**What was wrong.**
+
+1. **The table in E2 came from `/tmp/ha/recall.py`, the UNSTRIPPED script.** E2's method note
+   claimed comment/string stripping. The numbers in that table are therefore inflated for every
+   file that embeds fixture code inside template literals. Proof of the size of the effect:
+   `validation/m14/verify-typescript-alias-writes.mts` measures **60 declared** unstripped and
+   **21 declared** stripped.
+2. **No freshness filter.** 19 of the middle slot's TS/JS files are stale (`file_hash` disagrees
+   with disk), so their line offsets are shifted and a symbol-vs-line join cannot be exact. This
+   is what produced the `/tmp/ha/recall2.py` table that first published 97.0% with the largest
+   single "short" being `src/brain/brain-index-health.ts` at 21.9% — **that number was an artefact
+   of the stale file being one line ahead of the index, not a recall defect.** (Verified: every
+   declaration in that file is indexed, exactly one line earlier than on disk.)
+
+**Corrected measurement** (comments and string/template literals blanked; **fresh files only**,
+`sha256(disk)` prefix-matching `brain_file.file_hash`; a declaration counts only if a
+`brain_symbol` for the file starts on that exact line — `/tmp/ha/` read-only scripts):
+
+```
+TypeScript / TSX / JavaScript, fresh: 5,960 files, 68,528 declaration lines, 67,941 matched
+  => recall 99.14%,  587 declarations missing, concentrated in 424 files
+     (125 of the 587 = 21% are the single W2 file script/m14/differential.ts: 208 declared, 83 extracted)
+
+per language (fresh files only):
+  bash       115 files  127/124  97.6%
+  c           14         34/29   85.3%
+  clojure      3          9/9   100.0%
+  cpp        343        419/356  85.0%
+  elixir       4         11/10   90.9%
+  erlang       3          9/8    88.9%
+  go           3          8/8   100.0%
+  groovy       4         17/4    23.5%
+  haskell      3         12/6    50.0%
+  java        14         13/9    69.2%
+  lua          5         13/13  100.0%
+  php          8         18/18  100.0%
+  python      55        168/157  93.5%
+  ruby         5          7/7   100.0%
+  rust         4         11/11  100.0%
+  scala        7         22/22  100.0%
+```
+
+**What survives of E2, and what does not.**
+
+- **WITHDRAWN:** the "97.1% average is thin because 280 files stop at line_count" framing, and the
+  per-file shortfalls attributed to the `validation/m14/verify-*` family (they are 19/21 = 90.5%
+  once strings are stripped — the misses are in fixture strings, not lost code).
+- **STANDS, and is the point worth keeping:** the **distribution is bimodal**. The corpus-wide
+  recall is **99.1%** — the TypeScript analyzer is *not* under-extracting in general. The loss is
+  nearly all in one mechanism (W2's parsed-prefix truncation: **one file holds 125 of the 587
+  missing declarations**) plus the small/dying lanes that genuinely under-extract
+  (**groovy 23.5%**, **haskell 50%**, **java 69.2%**, **cpp 85.0%**, **c 85.3%**).
+- **STANDS unchanged:** W2 itself (the 4,578-of-31,663 file, symbol tail absent, 125 missing
+  `export function` declarations) and W7 (the 1.76× over-extraction on TS: 122,336 symbols for
+  68,528 declaration lines, driven by `property` 81,225 + `constant` 72,553 rows that carry no
+  `source_text`).
+
+**The lesson for the ledger:** a recall census that does not (a) strip string literals and (b)
+exclude stale rows will produce false findings at exactly the rank the reviewer looks first. Both
+of my errors were method errors, not measurement noise, and both pointed at real-looking defects
+that were not there (`brain-index-health.ts` "21.9% recall" was a one-line offset). The E2 section
+should be read as **withdrawn for its table, standing for its thesis**, and this block supersedes
+it as the number to quote.
