@@ -1,0 +1,216 @@
+{
+  "generatedFor": "julia lane — the ACHIEVABLE ceiling of the bare-leaf fix, measured before it is written",
+  "repo": "DataFrames.jl",
+  "dump": "validation/m14/measurements/julia-calls-dump-df-2026-12-02.txt",
+  "unresolvedRows": 4359,
+  "ceiling": {
+    "resolves": 503,
+    "becomesAmbiguous": 1172,
+    "noLeafDecl": 2684
+  },
+  "rule": "RESOLVES = the leaf has exactly ONE declaration in the project, so a bare key answers the call site. BECOMES-AMBIGUOUS = N>1 declarations of Base.<leaf> (julia's one-binding-N-methods), which moves the row out of unresolved but not into resolved. NO-LEAF-DECL = the external floor.",
+  "topResolves": [
+    {
+      "target": "isempty",
+      "rows": 74
+    },
+    {
+      "target": "eachcol",
+      "rows": 62
+    },
+    {
+      "target": "Dict",
+      "rows": 30
+    },
+    {
+      "target": "eachrow",
+      "rows": 22
+    },
+    {
+      "target": "repeat",
+      "rows": 20
+    },
+    {
+      "target": "join",
+      "rows": 20
+    },
+    {
+      "target": "findfirst",
+      "rows": 18
+    },
+    {
+      "target": "copyto!",
+      "rows": 17
+    },
+    {
+      "target": "pairs",
+      "rows": 16
+    },
+    {
+      "target": "only",
+      "rows": 15
+    },
+    {
+      "target": "findall",
+      "rows": 15
+    },
+    {
+      "target": "append!",
+      "rows": 15
+    },
+    {
+      "target": "reduce",
+      "rows": 14
+    },
+    {
+      "target": "sort!",
+      "rows": 14
+    },
+    {
+      "target": "vcat",
+      "rows": 13
+    },
+    {
+      "target": "Matrix",
+      "rows": 11
+    },
+    {
+      "target": "resize!",
+      "rows": 11
+    },
+    {
+      "target": "sort",
+      "rows": 11
+    },
+    {
+      "target": "hcat",
+      "rows": 10
+    },
+    {
+      "target": "sortperm",
+      "rows": 10
+    },
+    {
+      "target": "popfirst!",
+      "rows": 7
+    },
+    {
+      "target": "filter!",
+      "rows": 7
+    },
+    {
+      "target": "pop!",
+      "rows": 7
+    },
+    {
+      "target": "delete!",
+      "rows": 7
+    },
+    {
+      "target": "permutedims",
+      "rows": 6
+    }
+  ],
+  "topBecomesAmbiguous": [
+    {
+      "target": "length",
+      "rows": 213
+    },
+    {
+      "target": "eltype",
+      "rows": 74
+    },
+    {
+      "target": "copy",
+      "rows": 64
+    },
+    {
+      "target": "view",
+      "rows": 60
+    },
+    {
+      "target": "size",
+      "rows": 59
+    },
+    {
+      "target": "Vector",
+      "rows": 57
+    },
+    {
+      "target": "push!",
+      "rows": 54
+    },
+    {
+      "target": "first",
+      "rows": 48
+    },
+    {
+      "target": "haskey",
+      "rows": 45
+    },
+    {
+      "target": "isequal",
+      "rows": 38
+    },
+    {
+      "target": "similar",
+      "rows": 32
+    },
+    {
+      "target": "propertynames",
+      "rows": 31
+    },
+    {
+      "target": "map",
+      "rows": 31
+    },
+    {
+      "target": "last",
+      "rows": 28
+    },
+    {
+      "target": "axes",
+      "rows": 28
+    },
+    {
+      "target": "keys",
+      "rows": 24
+    },
+    {
+      "target": "firstindex",
+      "rows": 23
+    },
+    {
+      "target": "NamedTuple",
+      "rows": 22
+    },
+    {
+      "target": "get",
+      "rows": 22
+    },
+    {
+      "target": "deleteat!",
+      "rows": 21
+    },
+    {
+      "target": "unique",
+      "rows": 18
+    },
+    {
+      "target": "issorted",
+      "rows": 18
+    },
+    {
+      "target": "values",
+      "rows": 15
+    },
+    {
+      "target": "show",
+      "rows": 14
+    },
+    {
+      "target": "allunique",
+      "rows": 14
+    }
+  ]
+}

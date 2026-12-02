@@ -1,0 +1,35 @@
+unresolved calls rows: 4359  (DataFrames.jl)
+  RESOLVES            leaf has exactly 1 declaration     503
+  BECOMES-AMBIGUOUS   leaf has N>1 declarations         1172
+  NO-LEAF-DECL        no leaf declaration (floor)       2684
+
+  top RESOLVES:
+      74  isempty
+      62  eachcol
+      30  Dict
+      22  eachrow
+      20  repeat
+      20  join
+      18  findfirst
+      17  copyto!
+      16  pairs
+      15  only
+      15  findall
+      15  append!
+      14  reduce
+      14  sort!
+      13  vcat
+
+  top BECOMES-AMBIGUOUS:
+     213  length
+      74  eltype
+      64  copy
+      60  view
+      59  size
+      57  Vector
+      54  push!
+      48  first
+      45  haskey
+      38  isequal
+      32  similar
+      31  propertynames

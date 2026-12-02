@@ -1,0 +1,79 @@
+{
+  "schemaVersion": 1,
+  "fixture": "julia/base-extension-leaf.jl",
+  "authoredFrom": "The calls census of 2026-12-02 (validation/m14/verification/JULIA-REVIEW-2026-12-02.md §2). Over `--repo=DataFrames.jl`, 1,675 of 4,359 unresolved `calls` rows named a binding the corpus DOES declare, and the mechanism was that a `Base`/`Core` extension is published with the QUALIFIED path as the symbol's NAME while call sites are BARE. `Base.length` sits in the project key space and no bare `length` does, so `cnt(\"length\") === 0` and the gate reports unresolved for a binding the corpus declares seven times. 1,675 of 1,675 were Base/Core extensions and ZERO were type-owned, which is the measurement that makes registering the leaf semantically correct rather than an ownership guess. This fixture pins the DECLARATION-SIDE spelling; the resolution consequence is measured by the incoming gate over the same population.",
+  "expectSymbols": [
+    {
+      "name": "LeafExtensions",
+      "kind": "module"
+    },
+    {
+      "name": "MyVec",
+      "kind": "class",
+      "ownerName": "LeafExtensions"
+    },
+    {
+      "name": "xs",
+      "kind": "property",
+      "ownerName": "MyVec"
+    },
+    {
+      "name": "length",
+      "kind": "function",
+      "qualifiedName": "Base.length",
+      "note": "THE LOAD-BEARING ROW. Before the fix this symbol's name was the STRING `Base.length`, so the project key space contained `Base.length` and no bare `length` — and the bare call site `length(v)` below resolved to nothing. The name is the LEAF and the qualified path is `qualifiedName`, which is the convention every owned symbol in this file already follows."
+    },
+    {
+      "name": "isempty",
+      "kind": "function",
+      "qualifiedName": "Base.isempty",
+      "note": "A SECOND leaf with a DIFFERENT name, deliberately: a fix keyed on one spelling cannot be credited by a shared prefix, and `Base.length`-only reasoning would leave this one broken."
+    },
+    {
+      "name": "total",
+      "kind": "function",
+      "ownerName": "LeafExtensions"
+    },
+    {
+      "name": "blank",
+      "kind": "function",
+      "ownerName": "LeafExtensions"
+    },
+    {
+      "name": "refuse",
+      "kind": "function",
+      "ownerName": "LeafExtensions"
+    }
+  ],
+  "expectRelationships": [
+    {
+      "type": "calls",
+      "from": "total",
+      "target": "length",
+      "note": "A BARE CALL SITE — `return length(v) + length(v.xs)`. The analyzer always emitted this target bare; what changed is that a declaration now ANSWERS it."
+    },
+    {
+      "type": "calls",
+      "from": "blank",
+      "target": "isempty",
+      "note": "The second leaf's bare call site."
+    },
+    {
+      "type": "calls",
+      "from": "refuse",
+      "target": "throw",
+      "note": "THE NEGATIVE CONTROL. `throw` is a Base primitive with NO extension anywhere in this project. Registering a leaf must never turn a name that no file declares into a resolution, and the fix is a declaration-side rewrite only — it invents no target. This edge stays in the floor."
+    }
+  ],
+  "forbidSymbols": [
+    {
+      "name": "Base.length",
+      "note": "The defect in one row. A symbol whose NAME is the qualified path is a symbol no bare call site can reach. It must be `length` with `qualifiedName: \"Base.length\"`."
+    },
+    {
+      "name": "Base.isempty",
+      "note": "Same defect, second leaf — pinned separately so a fix cannot pass by special-casing `length`."
+    }
+  ],
+  "notes": "The declaration form matters and both are used in the corpus: the fixture writes the SHORT form (`Base.length(v::MyVec) = …`), which is the form julia packages prefer, and the fix is applied at BOTH push sites (short-form assignment and `function … end`) because fixing only the long form would address a minority of the class. The TYPE-owned case is deliberately absent: the census measured ZERO type-owned rows in this class, so a fixture asserting one would pin behaviour the corpus does not have."
+}
