@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "packageVersion": "0.2.2",
+  "packageVersion": "0.2.4",
   "generatedFrom": [
     "src/mcp/tool-registry.ts",
     "script/verify-tool-docs.ts"
