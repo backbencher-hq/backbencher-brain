@@ -555,6 +555,17 @@ export namespace BrainDatabase {
       performanceStats?: IndexPerformanceStats | null
       /** M23.P3: project path used to compute the persisted codebase fingerprint. */
       codebaseFingerprintProjectPath?: string
+      /**
+       * G7: the language and framework census of the indexed corpus.
+       *
+       * Both columns existed in the schema and NEITHER was ever written by any code path —
+       * measured: `languages_detected` and `frameworks_detected` were NULL for this project
+       * across every run, because `updateIndexStatus` had no parameter for them and the
+       * INSERT/UPDATE never mentioned them. A column that no writer can reach is not a
+       * feature with an empty value; it is a question the product asks and never answers.
+       */
+      languagesDetected?: string[] | null
+      frameworksDetected?: string[] | null
     },
   ): Promise<void> {
     const raw = await getRawInstance(projectId)
@@ -657,6 +668,10 @@ export namespace BrainDatabase {
     // COALESCE, so a run that did not measure relationships leaves whatever a
     // previous run recorded intact instead of clobbering it back to 0.
     const relationshipsTotal = data.relationshipsIndexed ?? 0
+    // G7: absent stays NULL (an unmeasured census is not an empty one); a supplied
+    // array is stored as JSON text so a reader can parse the same shape the API returns.
+    const languagesJson = data.languagesDetected === undefined ? null : JSON.stringify(data.languagesDetected ?? [])
+    const frameworksJson = data.frameworksDetected === undefined ? null : JSON.stringify(data.frameworksDetected ?? [])
 
     // M23.P3: compute and persist codebase fingerprint + git identity.
     let fingerprint: string | null = null
@@ -672,8 +687,8 @@ export namespace BrainDatabase {
 
     raw
       .prepare(
-        `INSERT INTO brain_index_status (project_id, indexing_version, status, last_full_index, total_files, indexed_files, total_symbols, total_relationships, indexing_errors, performance_stats, codebase_fingerprint, codebase_git, time_created, time_updated)
-         VALUES (?, 'v1.0.0', ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, strftime('%s','now') * 1000, strftime('%s','now') * 1000)
+        `INSERT INTO brain_index_status (project_id, indexing_version, status, last_full_index, total_files, indexed_files, total_symbols, total_relationships, indexing_errors, performance_stats, codebase_fingerprint, codebase_git, languages_detected, frameworks_detected, time_created, time_updated)
+         VALUES (?, 'v1.0.0', ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, strftime('%s','now') * 1000, strftime('%s','now') * 1000)
          ON CONFLICT(project_id) DO UPDATE SET
            status = COALESCE(excluded.status, status),
            last_full_index = excluded.last_full_index,
@@ -685,6 +700,8 @@ export namespace BrainDatabase {
            performance_stats = COALESCE(excluded.performance_stats, performance_stats),
            codebase_fingerprint = COALESCE(excluded.codebase_fingerprint, codebase_fingerprint),
            codebase_git = COALESCE(excluded.codebase_git, codebase_git),
+           languages_detected = COALESCE(excluded.languages_detected, languages_detected),
+           frameworks_detected = COALESCE(excluded.frameworks_detected, frameworks_detected),
            time_updated = excluded.time_updated`,
       )
       .run(
@@ -699,6 +716,8 @@ export namespace BrainDatabase {
         perfJson,
         fingerprint,
         gitIdentity,
+        languagesJson,
+        frameworksJson,
       )
   }
 

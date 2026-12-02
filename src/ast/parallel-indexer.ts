@@ -4442,10 +4442,17 @@ export async function storeResults(
  
    const semanticBatch: any[] = []
  
-   const insertFile = rawDb.prepare(`
+   // G6: the documentation / configuration classification the schema asked for and no writer
+// ever produced. Declared as language sets rather than path patterns because `language` is
+// already decided by detection, and a second guess from the path could disagree with it —
+// the same two-answers-to-one-question defect as W7's snippet kinds.
+const DOC_LANGUAGES = new Set(["markdown", "mdx", "rst", "asciidoc", "text", "latex", "tex", "org"])
+const CONFIG_LANGUAGES = new Set(["json", "yaml", "toml", "ini", "xml", "hcl", "terraform", "properties", "dotenv"])
+
+const insertFile = rawDb.prepare(`
      INSERT OR REPLACE INTO brain_file 
-     (id, project_id, path, relative_path, file_hash, size_bytes, line_count, last_modified, language, framework_type, has_syntax_errors, error_report, is_test_file, layer, time_created, time_updated, metadata)
-     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+     (id, project_id, path, relative_path, file_hash, size_bytes, line_count, last_modified, language, framework_type, has_syntax_errors, error_report, is_test_file, layer, time_created, time_updated, metadata, is_documentation, is_config_file)
+     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
    `)
  
    const insertSymbol = rawDb.prepare(`
@@ -4993,7 +5000,21 @@ export async function storeResults(
            // brain_relationship.metadata, so a field an analyzer adds later needs
            // no migration. See ensureFileMetadataColumn in schema-ddl.ts.
            result.metadata ? JSON.stringify(result.metadata) : null,
-         )
+             // ── G6: two columns that had NO producer ──────────────────────────
+             //
+             // `is_documentation` and `is_config_file` exist in brain_file, are READ by
+             // doc-engine.ts (`configA = Number(a.is_config_file ?? 0)`) and were written
+             // by NOTHING: measured NULL on all 7,556 files across every run. A consumer
+             // that filters on them silently treated every file as source.
+             //
+             // Derived from the stored `language`, which is the strongest signal already
+             // available and is language detection's own answer rather than a second,
+             // independent guess from the path: markdown/mdx/rst/asciidoc/text are
+             // documentation; json/yaml/toml/ini/xml/hcl/terraform are configuration. A
+             // file whose language is neither is 0, which is a measurement, not an absence.
+             DOC_LANGUAGES.has(String(result.language || "")) ? 1 : 0,
+             CONFIG_LANGUAGES.has(String(result.language || "")) ? 1 : 0,
+)
  
          // Hoisted per-file index structures — used by both symbol storage and
          // relationship source resolution (which runs outside the symbols block).
@@ -9327,6 +9348,23 @@ export async function indexProjectParallel(
     // row already in the index (measured lie: no-op --changed recorded 0/218 and health called the
     // index broken; --file runs recorded 1 total and hid the corpus).
     const coveredFiles = await countCoveredFiles(projectId)
+    // G7: the framework census, read from the store rather than from an in-flight tally, so
+    // a resumed or incremental run reports the PROJECT's census and not this run's slice.
+    // null (not []) when nothing reported a framework — an unmeasured census is not empty.
+    let frameworksDetectedForStatus: string[] | null = null
+    try {
+      const fwDb = await BrainDatabase.getRawInstance(projectId)
+      const rows = fwDb
+        .prepare(
+          `SELECT framework_type AS f, COUNT(*) AS n FROM brain_file
+            WHERE project_id = ? AND framework_type IS NOT NULL AND framework_type != ''
+            GROUP BY 1 ORDER BY 2 DESC`,
+        )
+        .all(projectId) as Array<{ f: string; n: number }>
+      if (rows.length > 0) frameworksDetectedForStatus = rows.map((r) => r.f)
+    } catch {
+      frameworksDetectedForStatus = null
+    }
     await BrainDatabase.updateIndexStatus(projectId, {
       lastIndexed: Date.now(),
       filesIndexed: Math.max(stats.totalFiles, coveredFiles),
@@ -9365,6 +9403,19 @@ export async function indexProjectParallel(
       errors: stats.structuredErrors,
       performanceStats: perfStats,
       codebaseFingerprintProjectPath: projectPath,
+      // ── G7: the census the schema asked for and nothing ever wrote ─────────
+      //
+      // `languages_detected` and `frameworks_detected` sat NULL for every project on every
+      // run because the status writer had no parameter for them. The language half is
+      // already measured here (`byLanguage`, accumulated during the walk), so publishing it
+      // is free; the framework half is read from what the analyzers attached per file, and
+      // is left NULL rather than [] when nothing reported a framework — an unmeasured
+      // census and an empty one are different answers.
+      languagesDetected: Object.entries(byLanguage)
+        .filter(([, v]) => v.files > 0)
+        .sort((a, b) => b[1].files - a[1].files)
+        .map(([lang]) => lang),
+      frameworksDetected: frameworksDetectedForStatus,
     })
 
     // M21.R3: a cancelled run skips heavy post-processing entirely — a user
