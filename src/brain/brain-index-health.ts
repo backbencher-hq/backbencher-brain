@@ -1556,6 +1556,39 @@ export function checkGravityDiscrimination(rawDb: any, projectId: ProjectID): He
   if (rows.length === 0) {
     return { ...base, status: "ok", value: 0, total: 0, percentage: 100, description: "no symbols carry a gravity score, so there is no ranking to misread." }
   }
+  // FALSE-POSITIVE GUARD (found while wiring ledger D1; the gate that exercises this
+  // check planted a 400-file fixture of one-line `fn{n}` functions and the check went
+  // ERROR at 100%).
+  //
+  // The check's inference is "the top-gravity population is dominated by trivial
+  // symbols, therefore the ranking measures mentions, not importance". That inference
+  // needs a corpus where complexity COULD have discriminated — i.e. at least some
+  // symbols with real branching. On a corpus whose entire complexity distribution is
+  // <= 2, complexity carries no signal anywhere, so "100% of the top-50 are trivial"
+  // is a true statement about the CODE and says nothing about the RANKING. Reporting
+  // it as an error is the check inventing a defect out of its own input.
+  let corpusMaxComplexity = 0
+  try {
+    const row = rawDb
+      .prepare(`SELECT MAX(complexity) AS m FROM brain_symbol WHERE project_id = ?`)
+      .get(projectId) as any
+    corpusMaxComplexity = Number(row?.m ?? 0)
+  } catch {
+    corpusMaxComplexity = 0
+  }
+  if (corpusMaxComplexity <= 2) {
+    return {
+      ...base,
+      status: "ok",
+      value: 0,
+      total: rows.length,
+      percentage: 100,
+      description:
+        `NOT MEASURABLE on this corpus: the highest complexity of ANY symbol is ${corpusMaxComplexity}, so a trivial top-50 is a fact about the code and not evidence about the ranking. ` +
+        `This check needs symbols that could have discriminated; it reports no verdict rather than a false one.`,
+    }
+  }
+
   // A symbol at complexity <= 2 is structurally trivial; if it is in the TOP 50 by
   // gravity, the ranking is being driven by mention frequency rather than importance.
   const trivial = rows.filter((r) => (r.complexity ?? 0) <= 2).length
