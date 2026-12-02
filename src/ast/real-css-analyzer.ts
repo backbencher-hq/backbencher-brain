@@ -1107,6 +1107,7 @@ export class RealCssAnalyzer implements ASTEngine.LanguageAnalyzer {
             target: e.to,
             type: ASTEngine.RelationshipType.Contains,
             line_number: e.line,
+            confidence: 1.0,
             metadata: { cssSpecific: true, isSelectorChain: true },
           })
         } else {
@@ -2199,6 +2200,7 @@ export class RealCssAnalyzer implements ASTEngine.LanguageAnalyzer {
               // the name on this edge is the DECLARATION, which is written on the
               // `@namespace` line — not the selector's own line
               line_number: this.lineOf(selectorsNode),
+              confidence: 1.0,
               metadata: { cssSpecific: true, isNamespaceRef: true },
             })
           }
@@ -2378,6 +2380,7 @@ export class RealCssAnalyzer implements ASTEngine.LanguageAnalyzer {
         target: selectorText,
         type: ASTEngine.RelationshipType.Contains,
         ...nameLine,
+        confidence: 1.0,
         metadata: { cssSpecific: true, isMediaScope: true, ...nameProvenance },
       })
     }
@@ -2391,6 +2394,7 @@ export class RealCssAnalyzer implements ASTEngine.LanguageAnalyzer {
         target: selectorText,
         type: ASTEngine.RelationshipType.Contains,
         ...nameLine,
+        confidence: 1.0,
         metadata: { cssSpecific: true, isSupportsScope: true, ...nameProvenance },
       })
     }
@@ -2400,6 +2404,7 @@ export class RealCssAnalyzer implements ASTEngine.LanguageAnalyzer {
         target: selectorText,
         type: ASTEngine.RelationshipType.Contains,
         ...nameLine,
+        confidence: 1.0,
         metadata: { cssSpecific: true, isLayerScope: true, ...nameProvenance },
       })
     }
@@ -2409,6 +2414,7 @@ export class RealCssAnalyzer implements ASTEngine.LanguageAnalyzer {
         target: selectorText,
         type: ASTEngine.RelationshipType.Contains,
         ...nameLine,
+        confidence: 1.0,
         metadata: { cssSpecific: true, isContainerScope: true, ...nameProvenance },
       })
     }
@@ -2418,6 +2424,7 @@ export class RealCssAnalyzer implements ASTEngine.LanguageAnalyzer {
         target: selectorText,
         type: ASTEngine.RelationshipType.Contains,
         ...nameLine,
+        confidence: 1.0,
         metadata: { cssSpecific: true, isScopeScope: true, ...nameProvenance },
       })
     }
@@ -2454,6 +2461,7 @@ export class RealCssAnalyzer implements ASTEngine.LanguageAnalyzer {
         target: selectorText,
         type: ASTEngine.RelationshipType.Contains,
         ...nameLine,
+        confidence: 1.0,
         metadata: {
           cssSpecific: true,
           isNestedSelector: true,
@@ -3044,6 +3052,7 @@ export class RealCssAnalyzer implements ASTEngine.LanguageAnalyzer {
             // the NAME is the condition's own line, the same rule as the
             // font-family edge: the reference is the condition, not the statement
             line_number: this.lineOf(queryNode),
+            confidence: 1.0,
             metadata: { cssSpecific: true, isCustomMediaRef: true },
           })
         }
@@ -4055,6 +4064,7 @@ export class RealCssAnalyzer implements ASTEngine.LanguageAnalyzer {
           // `contains` on the theory that the mixin is "contained" in the rule;
           // that is a different claim and a wrong one, and it is reverted.)
           line_number: this.lineOf(node),
+          confidence: 1.0,
           metadata: { cssSpecific: true, isMixinRef: true, isDeclaredLocally: ctx.mixinNames[namePart] === true },
         })
       }
@@ -4151,6 +4161,7 @@ export class RealCssAnalyzer implements ASTEngine.LanguageAnalyzer {
       scope: "",
       visibility: "public",
       complexity: 1,
+      confidence: 1.0,
       metadata: { isCssModulesExport: true, exportedName: exported },
     })
     ctx.relationships.push({
@@ -4209,6 +4220,7 @@ export class RealCssAnalyzer implements ASTEngine.LanguageAnalyzer {
           // node it is written on — not the `composes` property, which is a
           // different name on the same declaration.
           line_number: this.lineOf(val),
+          confidence: 1.0,
           metadata: { cssSpecific: true, isComposition: true },
         })
       }
@@ -4295,6 +4307,7 @@ export class RealCssAnalyzer implements ASTEngine.LanguageAnalyzer {
               target: `@counter-style ${style}`,
               type: ASTEngine.RelationshipType.Uses,
               line_number: this.lineOf(n),
+              confidence: 1.0,
               metadata: { cssSpecific: true, isCounterStyleRef: true },
             })
           }
@@ -4337,6 +4350,7 @@ export class RealCssAnalyzer implements ASTEngine.LanguageAnalyzer {
               target: `@font-feature-values ${enclosing}`,
               type: ASTEngine.RelationshipType.Uses,
               line_number: this.lineOf(n),
+              confidence: 1.0,
               metadata: { cssSpecific: true, isFontFeatureValuesRef: true },
             })
           }
@@ -4368,6 +4382,7 @@ export class RealCssAnalyzer implements ASTEngine.LanguageAnalyzer {
               // (`"Inter", sans-serif`) the specific family that matched rather
               // than the first token on the line.
               line_number: this.lineOf(n),
+              confidence: 1.0,
               metadata: { cssSpecific: true, isFontFamilyRef: true },
             })
           }
@@ -4396,6 +4411,7 @@ export class RealCssAnalyzer implements ASTEngine.LanguageAnalyzer {
               // easing. Taking the value node is what makes the edge point at the
               // line a reader would call the reference.
               line_number: this.lineOf(n),
+              confidence: 1.0,
               metadata: { cssSpecific: true, isAnimationRef: true },
             })
           }

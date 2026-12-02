@@ -1,0 +1,102 @@
+{
+  "expectRelationships": [
+    {
+      "type": "contains",
+      "from": "@layer base",
+      "target": "fixtures/css/confidence-always-stated::.a",
+      "note": "the scope containment that omitted confidence before 2026-12-02"
+    },
+    {
+      "type": "contains",
+      "from": "@container card (min-width: 10rem)",
+      "target": "fixtures/css/confidence-always-stated::.b",
+      "note": "the scope containment that omitted confidence before 2026-12-02"
+    },
+    {
+      "type": "contains",
+      "from": "@scope (.c)",
+      "target": "fixtures/css/confidence-always-stated::.d",
+      "note": "the scope containment that omitted confidence before 2026-12-02"
+    },
+    {
+      "type": "contains",
+      "from": "@supports (display: grid)",
+      "target": "fixtures/css/confidence-always-stated::.e",
+      "note": "the scope containment that omitted confidence before 2026-12-02"
+    },
+    {
+      "type": "contains",
+      "from": "@media (min-width: 760px)",
+      "target": "fixtures/css/confidence-always-stated::.f",
+      "note": "the scope containment that omitted confidence before 2026-12-02"
+    },
+    {
+      "type": "contains",
+      "from": ".nprogress-custom-parent .g",
+      "target": "fixtures/css/confidence-always-stated::--heat",
+      "note": "the custom-property containment that omitted confidence"
+    }
+  ],
+  "fixtureId": "css/confidence-always-stated",
+  "language": "css",
+  "authoredBeforeAnalyzerRun": false,
+  "rationale": "`confidence` is optional in the row type (src/ast/types.ts:332), so an emission site that omits it is type-legal and therefore SILENT: the row reaches the store with the field absent and no gate can distinguish that from a row that legitimately has none. MEASURED 2026-12-02: 16 of this family's 22 emission sites omitted it while their siblings in the SAME file state 1.0 for facts of the same shape, leaving 2 rows in svelte's 12,297 and 2 in vue's 4,590 with no confidence. This pins every shape that was absent.",
+  "knownLimitation": "The HTML->embedded-CSS seam used to push the delegate's row VERBATIM, so a delegate row with no confidence arrived indistinguishable from one that had it; the seam now states 1.0 and records metadata.embeddedConfidenceDefaulted so the row does not claim the delegate wrote a number it did not.",
+  "expectSymbols": [
+    {
+      "name": "@layer base",
+      "kind": "module"
+    },
+    {
+      "name": ".a",
+      "kind": "class"
+    },
+    {
+      "name": "@container card (min-width: 10rem)",
+      "kind": "module"
+    },
+    {
+      "name": ".b",
+      "kind": "class"
+    },
+    {
+      "name": "@scope (.c)",
+      "kind": "module"
+    },
+    {
+      "name": ".d",
+      "kind": "class"
+    },
+    {
+      "name": "@supports (display: grid)",
+      "kind": "interface"
+    },
+    {
+      "name": ".e",
+      "kind": "class"
+    },
+    {
+      "name": "@media (min-width: 760px)",
+      "kind": "module"
+    },
+    {
+      "name": ".f",
+      "kind": "class"
+    },
+    {
+      "name": ".nprogress-custom-parent .g",
+      "kind": "class"
+    },
+    {
+      "name": "--heat",
+      "kind": "variable"
+    }
+  ],
+  "forbidRelationships": [],
+  "expectErrorCount": [
+    {
+      "equals": 0
+    }
+  ],
+  "_targetSpelling": "fixtures/css/<fixtureId-without-the-lane-prefix>::<symbol>"
+}

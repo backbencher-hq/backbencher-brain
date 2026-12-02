@@ -2289,6 +2289,29 @@ export class RealHtmlAnalyzer implements ASTEngine.LanguageAnalyzer {
         // (`inline-embedded-code`, `embedded-heritage`, `embedded-origin-marks`) pin rows
         // sourced at the document stem. See the constant above.
         if (r.source === DELEGATE_FILE_ACTOR) r.source = moduleName
+        // ★ THE SEAM MUST NOT LAUNDER A MISSING CONFIDENCE INTO AN ANONYMOUS ONE (2026-12-02).
+        //
+        // This loop pushes the delegate's row VERBATIM, which is the seam's contract — but a delegate row
+        // that carries no `confidence` arrives here indistinguishable from one that does, and the absence
+        // is silent all the way to the store. MEASURED through the production path: the two rows left in
+        // svelte's whole 12,297-row 200-file draw are `references .metric -> --heat` out of a
+        // `<style>` block in `benchmarking/compare/results.template.html`, and both arrive here from the
+        // CSS delegate with `confidence` undefined.
+        //
+        // The VALUE is not invented: `confidence` is emission-certainty in this contract (a fact about
+        // whether the analyzer is sure the relation was WRITTEN), not a resolution score, and the CSS
+        // delegate's other 22 emission sites all state 1.0 for a syntactic fact of exactly this shape —
+        // the comment at `real-css-analyzer.ts:4500-4506` says the `var()` reference branch "states its
+        // own instead of inheriting the absence" precisely because the absence was a known gap.
+        //
+        // So the seam states the same fact the delegate states everywhere else rather than passing an
+        // absence through. Recorded in `metadata.embeddedConfidenceDefaulted` so the row does not claim
+        // the delegate wrote a number it did not: the field is additive and a downstream reader that
+        // wants the delegate's original state can still see that this seam supplied it.
+        if (r.confidence === undefined || r.confidence === null) {
+          r.confidence = 1.0
+          r.metadata = { ...(r.metadata ?? {}), embeddedConfidenceDefaulted: true }
+        }
         r.metadata = {
           ...(r.metadata ?? {}),
           htmlEmbedded: true,

@@ -1,0 +1,38 @@
+/* Every relationship a CSS-family analyzer emits must STATE its confidence.
+   `confidence` is optional in the row type (`src/ast/types.ts:332`), so an
+   emission site that omits it is type-legal and therefore silent: the row
+   reaches the store with the field absent, and no gate can tell that apart
+   from a row that legitimately has none.
+
+   MEASURED 2026-12-02: 16 of this family's 22 emission sites omitted it —
+   the selector-chain `contains`, the `@layer`/`@container`/`@scope`/
+   `@supports`/`@media` scope `contains`, and the custom-property
+   `references`/`uses` walks — while their sibling sites in the SAME file
+   state 1.0 for facts of exactly the same shape. On a 200-file draw that
+   left 2 rows in svelte's 12,297 and 2 in vue's 4,590 with NO confidence.
+
+   The shapes below are the ones that were absent. */
+@layer base {
+  .a { color: red; }
+}
+
+@container card (min-width: 10rem) {
+  .b { color: blue; }
+}
+
+@scope (.c) {
+  .d { color: green; }
+}
+
+@supports (display: grid) {
+  .e { display: grid; }
+}
+
+@media (min-width: 760px) {
+  .f { color: teal; }
+}
+
+.nprogress-custom-parent .g {
+  --heat: 1;
+  color: var(--heat);
+}
