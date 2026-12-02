@@ -51,7 +51,13 @@ const ROOT = process.env.BB_M14_ROOT
   ? path.resolve(process.env.BB_M14_ROOT)
   : path.resolve((import.meta as any).dirname ?? path.dirname(process.argv[1] ?? "."), "..", "..")
 
-const LANES = ["scala", "kotlin", "swift", "groovy"] as const
+/**
+ * WAVE 3 (2026-11-29): scala · kotlin · swift · groovy — all four BOOM'd.
+ * WAVE 4 (2026-12-02): vue · svelte · solidity · julia — the analyzers already exist and are under
+ * review. Added here so a BOOM in that wave is verifiable by the SAME four conditions rather than by
+ * a lane's own report; a wave whose arbiter does not know its lanes cannot be closed honestly.
+ */
+const LANES = ["scala", "kotlin", "swift", "groovy", "vue", "svelte", "solidity", "julia"] as const
 type Lane = (typeof LANES)[number]
 
 const TEMPLATE = path.join(ROOT, "docs/analyzers/TEMPLATE.md")
