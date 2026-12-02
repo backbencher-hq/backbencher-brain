@@ -387,3 +387,60 @@ same column as `lines`, and `bb_analyze mode=stats` publishes the result as `lin
 **Severity: HIGH (docs)** — it is the one place a reader is told what unit the number is in, and
 that sentence is what makes an agent trust `linesOfCode` instead of `wc -l`. `docs/tools/bb_analyze.md:99`
 and `:324-326` repeat the same framing.
+
+---
+
+## H. More tool defects (wave-2)
+
+### W20 — **`bb_graph`'s published caller breakdown sums to 2 while the payload contains 30 caller rows (28 of them undeclared as cascade)**
+
+| field | value |
+|---|---|
+| department | tools |
+| severity | **HIGH** |
+| evidence | `bb tool bb_graph --args '{"symbol":"claimOwnerCarryingTargets","direction":"callers","relationshipTypes":["calls"],"maxEdges":1000}'` |
+
+**Observed.** `summary` reports `totalCallers: 30`, but its own decomposition reports
+`exactCallers: 2` and `cascadedCallers: 0` — **2 + 0 ≠ 30**. The payload's `data.callers` array
+**does** hold 30 objects, so the rows are not missing; the *accounting* is. Classified by each
+row's own `match` field:
+
+```
+data.callers: 30 rows   =>  match="exact" 10,  match="owner-cascade" 20
+summary:                    exactCallers 2, cascadedCallers 0
+```
+
+**Why it is wrong.** A consumer that reads `summary.exactCallers` / `summary.cascadedCallers` (the
+advertised way to tell a direct caller from one attributed through a class member — `bb_graph`'s
+`cascade` note says the owner-cascade rows are attributed, and `bb_analyze` publishes the same
+counts) is told this symbol has **2** direct callers and **0** cascaded ones. Both numbers are
+wrong by an order of magnitude, and they are wrong in the **direction that over-claims certainty**:
+every one of the 20 `owner-cascade` rows is presented as if it were not there.
+
+**Proof the rows are real and the cascade label is load-bearing.** Sample row:
+
+```json
+{ "from": "src/ast/parallel-indexer.ts:handleWorkerTimeout:1979",
+  "to":   "src/ast/member-owner-resolution.ts:claimOwnerCarryingTargets:173",
+  "match": "owner-cascade", "targetBasis": "symbol",
+  "matchedMember": { "name": "handleWorkerTimeout", "file": "src/ast/parallel-indexer.ts" },
+  "callSite": { "file": "src/ast/parallel-indexer.ts", "line": 2000 },
+  "rowId": "…:handleWorkerTimeout:calls:2000:site:95793" }
+```
+
+and the source at that line is `batch.timeout = setTimeout(() => handleWorkerTimeout(worker,
+batchId), timeoutMs)` — a real call, correctly attributed. There is no `brain_symbol` row whose
+`line_start` is in 1995-2005, so the attribution comes through the enclosing function's symbol,
+which is exactly what `match:"owner-cascade"` says. So the 20 rows are legitimate; only the
+summary is broken.
+
+**Where the split is lost.** The engine reports per-edge `match`/`targetBasis` correctly; the
+handler's summary counters are computed from a *different* set than the array it emits (the
+`exactCallers`/`cascadedCallers` pair is produced before the cascade fold and is never updated when
+rows are appended). `summary.totalCallers` uses the third, correct count. The three numbers
+therefore describe two different populations and are printed side by side with no note.
+
+**Operator impact.** `bb_analyze mode=callers` on the same symbol returns a *different* shape
+(`exact: 2` style counts) and `bb_graph`'s cascade note invites the reader to trust the pair. A
+blast-radius question — "how many call sites must I check before changing this function" — is
+answered with 2 instead of 30.
