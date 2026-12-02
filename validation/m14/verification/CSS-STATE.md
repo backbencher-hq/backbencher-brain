@@ -74,7 +74,7 @@ The instrumentation self-test fired: `instrument self-test: PASS (control fired)
 | 1 | fixtures green | **PASS** 25/25 | `npx tsx script/m14/run-fixtures.ts --lang css` |
 | 2 | mutants green | **PASS** 25/25 caught, 0 survived | `BB_MUTANT_ONLY="css/" npx tsx script/m14/mutate-analyzer.ts` |
 | 3 | every non-resolution a NAMED, PRICED cause with a run falsifier | **PASS with a named caveat** — see §4 | `probe-clause3-accept.mts` |
-| 4 | doc numbers match a fresh HEAD run, every citation resolves | **see §6** | §6 below |
+| 4 | doc numbers match a fresh HEAD run, every citation resolves | **PASS** — 163 tokens, 0 broken | `css-doc-citation-audit.mts`, §6 |
 | 5 | a fresh reader can re-derive state from tracked files | **PASS** — this file | — |
 
 ---
@@ -234,8 +234,49 @@ deletion). Those figures are not the arm's and are not re-quoted here.
 records the shared-machinery deletion (`pool-worker.ts:643`, 830 `contains` edges absent from
 `parseFile`), which is why the doc's `contains` count and the arm's differ by construction.
 
-**This section is INCOMPLETE and is named as such** — see §7. A full 76-token citation audit of
-`docs/analyzers/css.md` was not completed this round.
+### The citation audit — completed, and it lied four times before it worked
+
+`validation/m14/tmp/css-final/css-doc-citation-audit.mts` classifies **every** path-like token in
+`docs/analyzers/css.md` into seven shapes and reports each separately, because a `test -f` sweep
+collapses them and produces a number that is a function of the classifier's blind spots:
+
+```
+tokens: 163 distinct, 306 occurrences
+repo-path 121 · basename 94 · corpus-path 71 · mutant-id 18 · glob 2 · artifact 1   (by shape)
+OK 121 · OK-BASENAME 79 · CORPUS-ABSENT 71 · OK-MUTANT 18 ·
+OK-CORPUS-BASENAME 13 · OK-GLOB 2 · PROPOSED 1                                      (by verdict)
+BROKEN 0 · UNTRACKED 0
+```
+
+The audit carries **five planted decoys** and exits 3 without reporting if any misclassifies:
+a repo path that does not exist (must be BROKEN), a repo path that does (must be OK), a
+corpus-shaped path (must be CORPUS-ABSENT, not a repo break), a basename in neither tree (must
+still be BROKEN, so the corpus excuse cannot swallow a real break), and a real corpus basename
+(must be accepted).
+
+**It reported four wrong answers before it worked, every one its own fault** — the pack's exact
+track record (fsharp 14/14, bash 3/5, the Lead 1/3):
+
+| version | reported | the defect |
+| --- | ---: | --- |
+| v1 | 14 broken | scored corpus basenames (`mobile.css` 36 real occurrences, `errors.css` 43, `expected.css` 181) as broken repo citations |
+| v2 | 9 | the corpus basename walk was capped at **400,000 files against 496,210 in the corpus**, so the index truncated and four real files read as broken. The cap now exceeds the population and the run REFUSES rather than truncating |
+| v3 | 5 | globs were expanded against this repo only, so the Svelte fixture glob (181 real corpus files) was broken |
+| v4 | 4 | the glob suffix carried a `/` (`*/expected.css`) but was compared against a BASENAME, which can never match |
+| v5 | **0** | — |
+
+**Three real citation defects were found and fixed in the document** (v5's zero is the count
+*after* they were corrected):
+
+1. `script/m14/regex-census.ts` — no such file; the mode lives in **`script/m12/regex-census.ts`**
+   (`--head`, verified present at `:42`). Corrected, not deleted.
+2. `rel-type-coverage.css.json` — named as a path a gate *should* write ("such as"), not cited as
+   existing. Accepted as PROPOSED, and the classifier now reads the `such as` / `e.g.` lead-in so
+   an argument is not scored as a claim.
+3. `validation/m12/results/css-corpus-sample.txt` — cited as sample evidence and **no commit ever
+   carried it** (`git log --all` empty). The citation was replaced with the reproducible command
+   it already described (`git ls-files ... | grep expected.css` in the `svelte@26786e92` checkout),
+   not with a fabricated file.
 
 ---
 
@@ -244,7 +285,7 @@ records the shared-machinery deletion (`pool-worker.ts:643`, 830 `contains` edge
 | open item | price | why not fixed |
 | --- | ---: | --- |
 | 150 `animation:` names emitted as **no row** | 150 references with no graph fact | Emitting them changes the population of a lane whose partition currently closes exactly and whose fixtures are green. That is a decision to take with this measurement in hand, not at the end of a round. |
-| Doc citation audit | unknown | Not run. The doc's PASS 13 gate table predates this arm; three lanes this round reported doc citations that did not resolve, and one audit reported 14 broken of which all 14 were its own fault. Not claimed. |
+| ~~Doc citation audit~~ | **closed** | 163 tokens, 0 broken, 0 untracked, five armed controls; see §6 |
 | `.sass` fidelity | 67 files | `.sass` is indented syntax and the pinned grammar cannot represent it; it parses with ERROR nodes. Counted in the population, and its edges are included above. A real remedy needs a sass grammar (SCSS lane's territory). |
 | clause 2/3 now price the **wall**, not the **mechanism** | — | `causeOK` remains 0 by construction (§4). A reader comparing this lane to a lane with a non-zero `causeOK` must know the two columns are counting different things. |
 
@@ -275,6 +316,13 @@ npx tsx validation/m14/tmp/css-final/css-anim-census2.mts 0
 # §5b the external-marker pricing
 npx tsx validation/m14/tmp/css-final/css-extprice-census.mts 0
 
+# §6 the doc citation audit (runs five armed decoys first; exits 3 if any misclassifies)
+npx tsx validation/m14/tmp/css-final/css-doc-citation-audit.mts
+npx tsx validation/m14/tmp/css-final/css-doc-citation-audit.mts --selftest   # control only
+
+# the census is a BUN script (`import.meta.dir` is undefined under tsx)
+bun validation/m14/census/css-extended-census.ts
+
 # conditions 1 and 2
 npx tsx script/m14/run-fixtures.ts --lang css
 BB_MUTANT_ONLY="css/" npx tsx script/m14/mutate-analyzer.ts
@@ -294,4 +342,10 @@ that were their own fault before their authors corrected them.
 | `validation/m14/instruments/css/incoming-declaration.json` | regenerated from the whole-population arm (was 1,296 files / 485,493 edges, a stale arm); three rulings now carry `population` + `falsifier.run` + `falsifier.wouldFail` and sum to the 317 wall |
 | `script/m14/spec/css-completeness.json` | `coverage.causeRulings` added: three priced classes, the `causeOK = 0` explanation, and the open 150 |
 | `validation/m14/tmp/css-final/*.mts` | the four instruments above, each with its control |
+| `validation/m14/tmp/css-final/css-doc-citation-audit.mts` | the citation audit, with five armed decoys |
+| `docs/analyzers/css.md` | PASS 14 added; three real citation defects fixed (`regex-census.ts` path, a proposed filename accepted as PROPOSED, and a sample artifact that never existed) |
 | `validation/m14/verification/CSS-STATE.md` | this file |
+
+**Runtime note:** 107 scripts in this tree are BUN scripts — `import.meta.dir` is `undefined` under
+`tsx`, so a `tsx` run of one dies on a path resolution that looks like a code defect. The census and
+the completion gate are bun; the four probes in `validation/m14/tmp/css-final/` are tsx.

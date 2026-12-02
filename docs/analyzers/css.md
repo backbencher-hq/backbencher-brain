@@ -2887,7 +2887,7 @@ $ git diff --stat -- validation/m60/
 `lanes: 1` without ever saying the file on disk is now a one-lane claim.** `script/m14/run-fixtures.ts`
 refuses exactly this, in its own words — *"SCOPED run (css of 46 lanes): results are printed here
 and NO evidence is written … either would shrink the milestone's claim to the lanes this run
-covered"* (`run-fixtures.ts:1553`) — and `script/m14/regex-census.ts` carries a `--head` mode for
+covered"* (`run-fixtures.ts:1553`) — and `script/m12/regex-census.ts` carries a `--head` mode for
 the same class of problem. `rel-type-coverage-gate.ts:595` writes unconditionally:
 
 ```ts
@@ -3502,9 +3502,11 @@ other.
   `packages/svelte/tests/css/samples` — Svelte compiler CSS-output fixtures,
   real language-representative CSS covering modern syntax)
 - Sample: 181 tracked `.css` files (deterministic all-tracked sorted, 0
-  excluded — no deliberately-broken fixtures in this set; sample file
-  `validation/m12/results/css-corpus-sample.txt`, reproducible from
-  `git ls-files`)
+  excluded — no deliberately-broken fixtures in this set; the sample is
+  `git ls-files 'svelte/packages/svelte/tests/css/samples/*/expected.css'`
+  in the `svelte@26786e92` checkout, and it was **not** written to a `.txt`
+  artifact — this line used to cite a CSS corpus-sample text file under
+  `validation/m12/results/` that no commit ever carried; corrected 2026-12-02)
 - Symbols 722 / relationships 1854 / wall 2.25 s / **0 crashes / 0 timeouts /
   14 error files** (7.7%) — down from 26/181 (14.4%) with the previous
   grammar; all 14 are genuine modern CSS gaps of the newest available grammar
