@@ -110,3 +110,139 @@ FROM brain_symbol GROUP BY 1 ORDER BY 2 DESC;
 |---|---|---|---|---|---|---|
 | **W17** | docs | HIGH | `grep -n -e "line_count" -e "lines" docs/*.md docs/tools/*.md | head` + `bb_analyze mode=stats` | Docs state a semantics that the code contradicts: `docs/BB_ANALYZE.md` documents `linesOfCode` as a file property (it is exactly `SUM(brain_file.line_count)`, which W1 shows is `MAX(symbol.line_end)` — a lower bound from extraction that undercounts 82% of files and is short by 77,667 lines on this corpus). An agent reading the doc and cross-checking with `wc -l` will conclude the repo is smaller than it is and that the discrepancy is their own error. | The stat must be documented as what it is (`sum of the last extracted symbol line per file — a lower bound`), or the indexer must compute the file's real line count. | `bb_analyze mode=stats` → `"linesOfCode": 1664389`; the disk truth is `1742056` (W1). `project-health.ts:67` shows the derivation. |
 | **W18** | docs | MEDIUM | `bb tool bb_health --args '{}'` compares the emitted `models:` line to `docs/tools/*.md` / `docs/BB_*` descriptions of the embedding inventory | `docs/` describe the embedding inventory as "one vector space at a time, dense only"; the live store has **21 model/dimension groups** (W12) and the health line shows **2**. Both the doc and the tool are wrong about a third thing persistent in the DB (`tfidf-v1`, sparse). | The doc should state the three spaces and the sparse rule the code already defines (`embedding-spaces.ts:27-32`). | W12 evidence (19 `tfidf-v1` dims + 2 dense). The doc statement is contradicted by the store, and the store's rule is *already written in code* — so the doc is the stale side. |
+
+---
+
+## E. Wave-2 continuation (index-residue + recall sizing)
+
+### W19 — **Ignored files are never removed from the index: 373 indexed files now match an ignore rule, and 338 of them are 96% of the whole C/C++ lane**
+
+| field | value |
+|---|---|
+| department | tools / indexer residue (the R11 class, generalized) |
+| severity | **HIGH** |
+
+**Evidence command.**
+
+```
+# enumerate every indexed file against the repo's own .gitignore + .bbignore (literal + ** globs, negation honoured)
+python3 /tmp/ha/ignored.py      # prints per-rule groups
+```
+
+**Observed.**
+
+```
+indexed files matching an ignore rule: 373 of 7556 files
+    338  .gitignore: /.cpp-corpus/          e.g. .cpp-corpus/.corpus/Catch2/.conan/test_package/test_package.cpp
+     24  .bbignore: script/**/evidence/     e.g. script/incoming-java/evidence/java-construct-probe-spring.json
+     11  .gitignore: validation/tools/**/work/t2-*/   e.g. validation/tools/bb_ask/work/t2-components.mts
+```
+
+The 338 `.cpp-corpus` rows are not inert. Measured against the same DB:
+
+```
+files in .cpp-corpus                          338
+symbols in .cpp-corpus                      5,287
+relationships whose SOURCE is in the corpus 12,222
+relationships whose TARGET is in the corpus 5,647
+embeddings on corpus symbols                1,449   (the ENTIRE tfidf-v1 space, W12)
+brain_import rows                           1,459
+```
+
+and they are **96% of the whole C/C++ namespace in this index**:
+`SELECT COUNT(*) FROM brain_symbol s JOIN brain_file f ON f.id=s.file_id WHERE f.language IN ('c','cpp','csharp')`
+→ **5,522**, of which **5,287 are vendor corpus**. So every C/C++ symbol this product reports —
+`bb_search`, `bb_graph`, `bb_analyze callers`, `bb_patterns` orphans, `bb_security` leads,
+`bb_cross_language`, `bb_migrate` — is, to 96%, **a third-party Catch2/fmt clone the repo
+explicitly excludes from its own source tree** (`.gitignore:163-168`: *"Two shallow upstream
+clones, ~30 MB of third-party source the repo has no reason to carry"*).
+
+**Expected.** A row whose path matches an ignore rule is not part of the project's source and must
+either be removed on the next full run or be reported as out-of-scope. `.bbignore` is the
+user-controlled exclusion mechanism (`parallel-indexer.ts:1237-1241`, *"Load root .bbignore
+(user-controlled indexing exclusions)"*), so a row that matches it is a fact the product says is
+not source.
+
+**Proof — the mechanism is a missing purge, and the fix shape is already in the file.** All four
+files are on disk (`338/338 exist`), so this is not the deleted-file path:
+
+- The stale-file purge at `parallel-indexer.ts:1269` is
+  `!foundFiles.has(record.path) && !isExcludedFromRun(record.path)` — a row survives when the file
+  is **not found on disk** but **is within `--exclude`**, and `isExcludedFromRun` consults ONLY
+  the CLI `--exclude` patterns (`excludePatterns`, `:1266-1272`), and returns `false` when none
+  were passed (`if (!excludeMatcher) return false`). It **never consults `.gitignore` or
+  `.bbignore`**, i.e. the two files that define "what this project is".
+- `purgeDeletedFiles` (`:10445-10519`) purges on `existsSync(absolute) === false` alone — again no
+  ignore rules — so an ignored-but-present file is never purged by it either.
+- The incremental path is worse in the same direction: the dedup that would otherwise re-add a
+  file uses the discovery walk, so ignored files are simply *never visited* while their rows stay.
+  There is no "row set − discovered set" comparison anywhere (grep of `parallel-indexer.ts` for a
+  purge keyed on discovery: **0 hits** beyond the `--exclude`-only `isExcludedFromRun`).
+
+So the index converges to **current ∪ ever-indexed-and-still-on-disk-but-now-ignored**, and nothing
+ever tells the operator. This is exactly the R11 shape (a delete/ignore did not reach every table),
+but R11's fix addressed one table; the *scope* mechanism itself has no reconciler.
+
+**Blast radius measured, not argued:** `bb_health`'s `files=7218` / `indexedFiles=7218/7218`
+counts these 338 as project files; `bb_analyze mode=stats` reports `productionFiles: 7433` on them;
+the embed pass spent a full `tfidf-v1` re-embed on them, and they are the *only* members of that
+space — so a health line that silently drops `tfidf-v1` (W12) is hiding rows that should not exist
+at all.
+
+---
+
+## E2. Per-language declaration recall (W2 sized across the corpus)
+
+| field | value |
+|---|---|
+| department | analyzers |
+| severity | **HIGH** (sizes the analyzer work; pairs with W2) |
+
+**Method.** For every indexed file I counted the source lines that **declare** a top-level construct
+(a per-language declaration regex set), after **stripping comments and string/template literals**
+so that a declaration written inside a fixture string cannot be counted (this matters: many
+`validation/m14/verify-*.mts` files embed their fixture code in template literals). A declaration
+counts as "extracted" when a `brain_symbol` row for that file starts on that line. Census covers
+7,556 files; script `/tmp/ha/recall2.py` (read-only).
+
+**Observed** (`declared` = lines declaring a construct, `matched` = a symbol starts there):
+
+```
+language      files  declared  matched  recall  short
+typescript     5880     69321    67321   97.1%   2000
+    (.cpp-corpus rows are excluded from this table by the language census below)
+cpp             343       471      403   85.6%     68
+javascript       96      1277     1250   97.9%     27
+groovy            4        18        5   27.8%     13
+python           55       168      157   93.5%     11
+haskell           3        12        6   50.0%      6
+c                14        34       29   85.3%      5
+bash            116       134      131   97.8%      3
+java             14        52       49   94.2%      3
+csharp           10        29       28   96.6%      1
+```
+
+**The number that matters is not the average — it is the distribution.** Whole-file recall is
+**97.0%** across 71,673 declarations, which reads healthy, and that is precisely why W2 mattered:
+the loss is **concentrated**, not spread. Three measured concentrations:
+
+1. **Parsed-prefix loss (W2's mechanism).** Files whose symbols stop at a stored `line_count` short
+   of the real file lose a contiguous **tail**: `script/m14/differential.ts` declares **208**
+   construct lines, **83** extracted (**125 lost**, 60%); the `validation/m14/verify-*.mts` family
+   loses 50-75% of its declarations each (`verify-typescript-container-writes.mts` 74→19,
+   `verify-typescript-destructured-aliases.mts` 70→19, `verify-typescript-iterated-aliases.mts`
+   61→19, `verify-typescript-alias-writes.mts` 60→19). **280 TypeScript files** end their symbol
+   set at exactly `line_count` while the file continues (W2 census).
+2. **Whole-language recall collapse in the thin lanes** (`groovy 27.8%`, `haskell 50%`) — small
+   `n`, but it is the same shape that would be invisible behind the 97% average.
+3. **The reverse error is larger than the miss:** TypeScript files carry **122,336 symbols for
+   69,321 declaration lines** — a **1.76× over-extraction** driven by `property` (81,225) and
+   `constant` (72,553) rows with `source_text IS NULL` (W7). So the index both **misses whole
+   tails** and **invents a symbol per assignment/member**, and a single recall number cannot show
+   either.
+
+**Why this is a defect and not a metric.** A consumer cannot distinguish "this function does not
+exist" from "the parser stopped at 40% of the file" (W3/W4: no error, no metadata, no
+`truncated`), so `bb_patterns` reports the missing tail as orphaned (W14) and `bb_impact` reports
+zero dependents for it (W7-class false zeros). The 97% headline is the *measurement*; the
+concentration is the *defect*.
