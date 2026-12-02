@@ -111,12 +111,56 @@ class, and closing it needs a project index, not an analyzer fix.
 
 ---
 
-## §3 `renders` — vue's native strength
+## §3 `renders` — vue's native strength, and NOT a fabrication class
 
 1,916 edges on `--repo=element-plus` · 1,434 resolved · 436 unresolved · 23 ambiguous.
 Whole population: 2,261 edges · 1,501 resolved · 709 unresolved · 28 amb(decl).
 
-(to be completed below)
+**The fabrication test the wave asked for: a `renders` edge to `<div>` is not a component
+render.** Measured over every `renders` row this lane emits on element-plus — derived by
+parsing all 1,008 files through production `parseFile` and reading the relationships directly,
+not from the gate's aggregate:
+
+| class | rows | share |
+| --- | --- | --- |
+| capitalized component references | 1,888 | **98.5%** |
+| lowercase (single all-lowercase word) | 28 | 1.5% |
+| **HTML / SVG / Vue-builtin TAG-name targets (`div`, `span`, `svg`, `path`, `component`, `template`, `slot`, …)** | **0** | **0.0%** |
+
+**VERDICT: NO FABRICATION CLASS.** Not one markup element is published as a `renders` target.
+The builtin filter holds. This is the exact inverse of last wave's scala/kotlin/groovy/swift
+findings, and it is worth stating plainly because `renders` is where such a class would hide.
+
+**The 28 lowercase rows are NOT markup either — they are real (if ambiguous) component usages.**
+Every one carries `isComponentUsage: true`; six of them (`<minus/>`, `<plus/>`, `<loading/>`,
+`<close/>`, `<bar/>`, `<thumb/>`) name **icon components from `@element-plus/icons-vue`**
+rendered through a locally-registered lowercase alias, and the rest are one-word global
+component tags. None is an HTML element. This is the documented **F31 rule**'s deliberate
+deviation (`src/ast/real-vue-analyzer.ts:223-235`): a single all-lowercase word is published
+**as written**, because Vue tries the written spelling first — and the deviation was MEASURED on
+the corpus, not assumed: capitalizing one word would **GAIN 8 and LOSE 20** edges, so the rule
+stops one step short of Vue's capitalize on exactly this shape. A "fix" that capitalized them
+would be a regression by 12 edges.
+
+**The 1,888 capitalized rows point at real declarations:**
+- **1,634 (86.5%)** name something the repo declares (`defineOptions({name:'ElButton'})`, an
+  exported name, or a `.vue` symbol).
+- **254 (13.5%)** name an **external package component** — 154 distinct names, overwhelmingly
+  `@element-plus/icons-vue@^2.3.2` (`ArrowDown`, `CaretRight`, `CircleClose` …), which is a
+  workspace dependency, not part of the admitted corpus. Correct to be external.
+
+**One metadata asymmetry, measured and explained (not a defect).** 26 capitalized rows carry no
+`isComponentUsage` and no `tagAsWritten`/`resolution`. All 26 are in `docs/examples/table-v2/*.vue`
+— files whose block is `<script lang="tsx" setup>`, so they are the **delegate-JSX producer**, a
+different path with a different metadata shape, exactly as the page documents (`+ 26 delegate JSX
+rows from <script lang="tsx"> docs files`). No other file shape shows it.
+
+**Residual gate over this class closes exactly:** dump = 436 unresolved + 16 ambBoth + 7 ambDeclOnly
++ 23 bindVerified = **482 = TABLE 1's non-resolved renders total**, no bound marker. Of the 436
+unresolved, the dominant cause is the documented **registry-name seam**: the analyzer publishes
+Vue's resolved registry name (`ElButton` for `<el-button>`) while most targets resolve in neither
+denominator because they are globally registered in a `components: {}` map or live in a UI
+library. That is a stated cause with a run falsifier, not an open defect.
 
 ---
 

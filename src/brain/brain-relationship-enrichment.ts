@@ -109,16 +109,58 @@ export const ENRICHMENT_MAX_ROWS = 2_000_000
 const BATCH = 20000
 
 /**
- * criticality thresholds, on the target's referencing-row count. Undocumented
- * magic numbers previously; stated here because a reader cannot otherwise tell
- * whether they are measured or arbitrary. They are a product decision, not a
- * measurement — changing them changes every stored criticality.
+ * criticality thresholds, on the target's fan-in WITHIN THIS EDGE'S OWN
+ * relationship type (K2/F2/F3: it used to be the target's fan-in across every
+ * type, which made the value identical for every edge into a target — a second
+ * copy of in-degree, 788k times, carrying no per-edge information). They are a
+ * product decision, not a measurement — changing them changes every stored
+ * criticality.
  */
 const CRITICALITY_HIGH_MIN_IN_DEGREE = 50
 const CRITICALITY_MEDIUM_MIN_IN_DEGREE = 10
 
+/**
+ * A target with NO declaration evidence is an *occurrence* symbol: the indexer
+ * emits one symbol row per identifier occurrence for binding names and
+ * properties (K3), and those are exactly the rows that win the in-degree race —
+ * `readFileSync` stored as symbol_type `constant`, `one_of_N` targets stored as
+ * `property`. Their fan-in measures how often a NAME is written, not how much
+ * depends on a DECLARATION, so such a target can never be promoted above `low`.
+ */
+const CRITICALITY_UNATTRIBUTED: "low" = "low"
+
+/**
+ * The declaration-evidence test, as SQL over the target's `brain_symbol` alias.
+ * `source_text` is the analyzer's captured declaration source; every symbol row
+ * that carries it is a declaration the analyzer actually parsed. 181,377 of
+ * 226,897 rows carry none (2026-12 index) and `String`x4,036 — a stdlib name
+ * stored as `function` — is among them. `is_declaration` is NOT usable: the
+ * column is populated on 893 rows only.
+ */
+const DECLARATION_EVIDENCE_SQL = `(t.source_text IS NOT NULL AND t.source_text <> '')`
+
+/**
+ * The metadata keys this pass owns. `inferredAt` dates the pass; the
+ * `…Inputs` keys are the provenance that makes the pass's own inputs
+ * auditable (K6): a stored value plus the version of the thing it was derived
+ * from, so a stale value is DETECTABLE instead of indistinguishable from a
+ * fresh one.
+ */
+const KEY_LAYER_INPUTS = "layerInputs"
+const KEY_CRITICALITY_INPUTS = "criticalityInputs"
+const KEY_FREQUENCY_INPUTS = "frequencyInputs"
+
 /** Resolved and reported so a reader can tell a real layer from an absent one. */
 const UNRESOLVED_TARGET = "unresolved"
+
+/** The goal-layer literal: every target not reached by the classifier is
+ *  reported as this, never silently folded into `core`. */
+const UNCLASSIFIED_LAYER = "unclassified"
+
+/** Declared layer order used for the one inter-layer direction evidence this
+ *  classifier can actually prove (an import edge). It is NOT a claim about the
+ *  other direction: a `calls` edge proves no direction of dependency. */
+const LAYER_RANK: Record<string, number> = { test: 0, db: 1, core: 2 }
 
 export interface EnrichRelationshipsResult {
   /** Rows whose metadata was actually rewritten (COMMITTED writes only). */
@@ -251,19 +293,31 @@ export async function enrichRelationships(
     return { ...zero(pagination), durationMs: Date.now() - startTime }
   }
 
-  // Pre-compute in-degree for criticality + frequency (single pass).
+  // Pre-compute fan-in for criticality + frequency (single pass).
   // This Map is the one O(project) memory term and is bounded by the number of
-  // DISTINCT referenced symbols, not by the row count.
+  // DISTINCT (target, relationship type) PAIRS, not by the row count.
+  //
+  // K2/F2: the key used to be the target alone, so every edge into one target
+  // received the identical `criticality`/`frequency` — zero per-edge
+  // information, a second copy of in-degree stored once per edge. Grouping by
+  // the row's OWN relationship type makes both values depend on the edge, and a
+  // target reached by two different types now yields two different values.
   report("counting", 0)
   const inDegreeMap = new Map<string, number>()
+  // Targets with at least one declaration-evidenced symbol row (any copy of the
+  // name). See DECLARATION_EVIDENCE_SQL / CRITICALITY_UNATTRIBUTED.
+  const declaredTargets = new Set<string>()
   const inDegreeRows = rawDb.prepare(`
-    SELECT target_symbol_id, COUNT(*) as c
-    FROM brain_relationship
-    WHERE project_id = ? AND target_symbol_id IS NOT NULL AND target_symbol_id != ''
-    GROUP BY target_symbol_id
+    SELECT r.target_symbol_id AS tid, r.relationship_type AS rt, COUNT(*) as c,
+           MAX(CASE WHEN ${DECLARATION_EVIDENCE_SQL} THEN 1 ELSE 0 END) AS declared
+    FROM brain_relationship r
+    LEFT JOIN brain_symbol t ON t.id = r.target_symbol_id AND t.project_id = r.project_id
+    WHERE r.project_id = ? AND r.target_symbol_id IS NOT NULL AND r.target_symbol_id != ''
+    GROUP BY r.target_symbol_id, r.relationship_type
   `).all(projectId) as any[]
   for (const r of inDegreeRows) {
-    inDegreeMap.set(r.target_symbol_id, r.c)
+    inDegreeMap.set(`${r.tid}\u0000${r.rt}`, r.c)
+    if (Number(r.declared) === 1) declaredTargets.add(r.tid)
   }
 
   report("enriching", 5)
@@ -333,6 +387,9 @@ export async function enrichRelationships(
     "isFrameworkContract",
     "isDependencyInjection",
     "inferredAt",
+    // K6: provenance pairs for the three derived values above. Owned so a
+    // re-run refreshes them instead of stacking stale generations.
+    "inputVersions",
   ])
   let rowsWithoutParseableMetadata = 0
   let considered = 0
@@ -349,12 +406,20 @@ export async function enrichRelationships(
     layerFlow: string
     /**
      * `undefined` = NOT MEASURED (the edge's target does not resolve, so no
-     * in-degree exists to bucket). Distinct from a measured "low", and kept
+     * fan-in exists to bucket). Distinct from a measured "low", and kept
      * distinct on purpose — see the K4 note at the assignment site.
      */
     criticality?: string
     /** `one_of_N` when N was measured for a resolved target; `undefined` otherwise. */
     frequency?: string
+    /** K6 provenance: the VERSION of the input each derived value was read
+     *  from, so a stored value can be checked against a later read instead of
+     *  being indistinguishable from a fresh one. A dimension that was not
+     *  measured has no entry (absence, never a fake zero). */
+    inputVersions: Record<string, string | number>
+    /** F1: the stamp this row's metadata is dated with — the max
+     *  `time_updated` over exactly the rows the values above were read from. */
+    stamp: number
     isTestCode: boolean
     isGeneratedCode: boolean
     isFrameworkContract: boolean
@@ -393,7 +458,14 @@ export async function enrichRelationships(
   const sameMetadata = (a: Record<string, unknown>, b: Record<string, unknown>): boolean => {
     const strip = (m: Record<string, unknown>) => {
       const out: Record<string, unknown> = {}
-      for (const k of Object.keys(m)) if (k !== "inferredAt") out[k] = m[k]
+      // `inferredAt` and `inputVersions` are the pass's PROVENANCE, not its
+      // value: excluding them keeps "already holds what this pass would write"
+      // a fixed point (a second post-pass over an unchanged graph must still
+      // rewrite nothing). It does NOT hide drift — the map is rebuilt from live
+      // data every pass, so a value that would differ is written and carries
+      // the version it was derived from. Correct rows are skipped; rows whose
+      // inputs moved are rewritten AND re-stamped.
+      for (const k of Object.keys(m)) if (k !== "inferredAt" && k !== "inputVersions") out[k] = m[k]
       return out
     }
     const ak = Object.keys(strip(a)).sort()
@@ -439,7 +511,15 @@ export async function enrichRelationships(
     if (computed.isDI) meta.isDependencyInjection = true
     if (computed.pattern) meta.pattern = computed.pattern
     if (computed.role) meta.role = computed.role
-    meta.inferredAt = now
+    if (Object.keys(computed.inputVersions).length > 0) meta.inputVersions = computed.inputVersions
+    // F1: stamp the INPUT's clock, not the pass's. The stamp used to be `now`,
+    // one value for the whole run, so 73% of enriched rows shared the newest
+    // value and nothing recorded WHEN the data each value was derived from was
+    // read. It is now the latest `time_updated` among exactly the rows this
+    // value came from — this edge's two endpoints and the fan-in group the
+    // criticality/frequency were counted over — so the stamp moves when and
+    // only when an input moves.
+    meta.inferredAt = computed.inputVersions.stamp ?? now
     return { meta, existing }
   }
 
@@ -486,6 +566,12 @@ export async function enrichRelationships(
         const targetResolved = typeof row.target_resolved_id === "string" && row.target_resolved_id.length > 0
         if (!targetResolved) unresolvedHere++
         const layerFlow = `${row.source_layer || "core"}→${targetResolved && row.target_layer ? row.target_layer : UNRESOLVED_TARGET}`
+        // K6/F5: the layerFlow's INPUT, not a re-derivation of it. The edge's
+        // own two endpoint versions are what decides whether this flow is still
+        // the flow those symbols have.
+        const layerInputs = `src:${typeof row.source_updated === "number" ? row.source_updated : 0},tgt:${
+          targetResolved && typeof row.target_updated === "number" ? row.target_updated : "-"
+        }`
 
         // ── AN IN-DEGREE THAT WAS NEVER MEASURED IS NOT ZERO (K4) ──
         //
@@ -508,15 +594,51 @@ export async function enrichRelationships(
         //
         // When the target IS resolved, `?? 0` is correct and stays: a real symbol with no
         // referring rows genuinely has an in-degree of 0.
-        const measuredInDeg = targetResolved ? (inDegreeMap.get(row.target_symbol_id) ?? 0) : null
-        const criticality = measuredInDeg === null
-          ? undefined
+        //
+        // K2/F2/F3: the count is now scoped to THIS EDGE — the target's fan-in over
+        // the edge's own relationship type, gated on the target having declaration
+        // evidence. The old global per-target count made both fields a function of
+        // the target alone (0 of 64,866 targets had mixed criticality) and promoted
+        // occurrence symbols — stdlib NAMES stored as `constant`/`property` rows
+        // with no declaration text — into "high" on the strength of how often the
+        // name is written.
+        const fanInKey = targetResolved ? `${row.target_symbol_id}\u0000${row.relationship_type}` : null
+        const measuredInDeg = fanInKey === null ? null : (inDegreeMap.get(fanInKey) ?? 0)
+        const hasDeclarationEvidence = targetResolved && declaredTargets.has(row.target_symbol_id)
+        // A target with no declaration evidence is CAPPED at `low` rather than
+        // blanked: its fan-in is a measured number, it just measures how often a
+        // NAME occurs, so it cannot justify a promotion. The gate is recorded in
+        // `criticalityInputs` (`occ`), so "low because little depends on it" and
+        // "low because it is an occurrence row, not a declaration" stay distinct.
+        const bucketed = measuredInDeg === null
+          ? null
           : measuredInDeg >= CRITICALITY_HIGH_MIN_IN_DEGREE
             ? "high"
             : measuredInDeg >= CRITICALITY_MEDIUM_MIN_IN_DEGREE
               ? "medium"
               : "low"
+        const criticality = bucketed === null
+          ? undefined
+          : !hasDeclarationEvidence
+            ? CRITICALITY_UNATTRIBUTED
+            : bucketed
         const frequency = measuredInDeg === null ? undefined : `one_of_${measuredInDeg}`
+        const criticalityInputs = bucketed === null
+          ? undefined
+          : `${row.relationship_type}:${measuredInDeg}:${hasDeclarationEvidence ? "decl" : "occ"}`
+        const frequencyInputs = bucketed === null ? undefined : `${row.relationship_type}:${measuredInDeg}`
+        // F1/K6: the version of each INPUT, recorded beside the value derived
+        // from it, and the stamp derived from those same inputs. `fan_in_version`
+        // is the newest `time_updated` among the rows this edge's fan-in was
+        // counted over, so a re-run whose inputs moved rewrites and re-stamps;
+        // a re-run whose inputs did not moves neither.
+        const inputVersions: Record<string, string | number> = { layer: layerInputs }
+        if (criticalityInputs !== undefined) inputVersions.criticality = criticalityInputs
+        if (frequencyInputs !== undefined) inputVersions.frequency = frequencyInputs
+        const sourceVersion = typeof row.source_updated === "number" ? row.source_updated : 0
+        const targetVersion = targetResolved && typeof row.target_updated === "number" ? row.target_updated : 0
+        const fanInVersion = bucketed !== null && typeof row.fan_in_version === "number" ? row.fan_in_version : 0
+        const stamp = Math.max(sourceVersion, targetVersion, fanInVersion)
 
         const pattern = inferPattern({
           relationship_type: row.relationship_type,
@@ -532,6 +654,8 @@ export async function enrichRelationships(
           layerFlow,
           criticality,
           frequency,
+          inputVersions,
+          stamp,
           isTestCode,
           isGeneratedCode,
           isFrameworkContract,
@@ -619,11 +743,27 @@ export async function enrichRelationships(
   const PROJECTION = `
              r.id, r.rowid AS rowid, r.relationship_type, r.source_symbol_id, r.target_symbol_id, r.metadata,
              s.layer as source_layer, s.symbol_type as source_type, s.name as source_name,
+             s.time_updated as source_updated,
              t.id as target_resolved_id, t.layer as target_layer, t.symbol_type as target_type, t.name as target_name,
+             t.time_updated as target_updated,
+             g.fan_in_version as fan_in_version,
              sf.relative_path as source_file, sf.language as source_language`
+  // `g` is the fan-in group this edge's criticality/frequency are counted over:
+  // (target, relationship type). `fan_in_version` is the newest `time_updated`
+  // among those rows, which is what makes the stored value's provenance
+  // checkable (K6) and dates the row's stamp (F1). A target that does not
+  // resolve has no group, so the join yields NULL and the stamp falls back to
+  // the endpoints' versions.
   const JOINS = `
       JOIN brain_symbol s ON s.id = r.source_symbol_id AND s.project_id = r.project_id
       LEFT JOIN brain_symbol t ON t.id = r.target_symbol_id AND t.project_id = r.project_id
+      LEFT JOIN (
+        SELECT target_symbol_id AS g_tid, relationship_type AS g_rt,
+               MAX(time_updated) AS fan_in_version
+        FROM brain_relationship
+        WHERE project_id = ? AND target_symbol_id IS NOT NULL AND target_symbol_id != ''
+        GROUP BY target_symbol_id, relationship_type
+      ) g ON g.g_tid = r.target_symbol_id AND g.g_rt = r.relationship_type
       LEFT JOIN brain_file sf ON sf.id = s.file_id`
 
   if (scopeIds?.length) {
@@ -642,7 +782,7 @@ export async function enrichRelationships(
       FROM brain_relationship r
       ${JOINS}
       WHERE r.project_id = ? AND r.source_symbol_id IN (${placeholders})
-    `).all(projectId, ...chunk) as any[]
+    `).all(projectId, projectId, ...chunk) as any[]
       absorb(batch, () => processBatch(batch))
       const pct = Math.min(95, 5 + Math.round((processedSoFar() / Math.max(1, scopeIds.length)) * 90))
       report("enriching", pct)
@@ -670,7 +810,7 @@ export async function enrichRelationships(
       WHERE r.project_id = ? AND r.rowid > ?
       ORDER BY r.rowid
       LIMIT ${remaining}
-    `).all(projectId, cursor) as any[]
+    `).all(projectId, projectId, cursor) as any[]
         if (batch.length === 0) break
         const pageLast = batch[batch.length - 1].rowid
         // The cursor advances past the page either way — a page that failed
@@ -692,7 +832,7 @@ export async function enrichRelationships(
       ${JOINS}
       WHERE r.project_id = ?
       LIMIT ${remaining} OFFSET ${offset}
-    `).all(projectId) as any[]
+    `).all(projectId, projectId) as any[]
         if (batch.length === 0) break
         absorb(batch, () => processBatch(batch))
         offset += batch.length

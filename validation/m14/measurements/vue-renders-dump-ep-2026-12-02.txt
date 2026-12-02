@@ -1,0 +1,706 @@
+DUMP	renders	unresolved	IRiExternalLinkLine	/home/ishaq2321/bb_tests/repositories/element-plus/docs/.vitepress/vitepress/components/common/vp-link.vue:22	-	-	-	-
+DUMP	renders	unresolved	ClientOnly	/home/ishaq2321/bb_tests/repositories/element-plus/docs/.vitepress/vitepress/components/common/vp-theme-toggler.vue:83	-	-	-	-
+DUMP	renders	unresolved	IRiExternalLinkLine	/home/ishaq2321/bb_tests/repositories/element-plus/docs/.vitepress/vitepress/components/doc-content/vp-edit-link.vue:18	-	-	-	-
+DUMP	renders	unresolved	VPEditLink	/home/ishaq2321/bb_tests/repositories/element-plus/docs/.vitepress/vitepress/components/doc-content/vp-page-footer.vue:8	-	-	-	-
+DUMP	renders	unresolved	ArrowLeft	/home/ishaq2321/bb_tests/repositories/element-plus/docs/.vitepress/vitepress/components/doc-content/vp-page-nav.vue:15	-	-	-	-
+DUMP	renders	unresolved	ArrowRight	/home/ishaq2321/bb_tests/repositories/element-plus/docs/.vitepress/vitepress/components/doc-content/vp-page-nav.vue:24	-	-	-	-
+DUMP	renders	unresolved	SponsorsButton	/home/ishaq2321/bb_tests/repositories/element-plus/docs/.vitepress/vitepress/components/doc-content/vp-table-of-content.vue:49	-	-	-	-
+DUMP	renders	unresolved	SponsorRightBigLogoList	/home/ishaq2321/bb_tests/repositories/element-plus/docs/.vitepress/vitepress/components/doc-content/vp-table-of-content.vue:50	-	-	-	-
+DUMP	renders	unresolved	SponsorRightLogoSmallList	/home/ishaq2321/bb_tests/repositories/element-plus/docs/.vitepress/vitepress/components/doc-content/vp-table-of-content.vue:51	-	-	-	-
+DUMP	renders	unresolved	SponsorRightTextList	/home/ishaq2321/bb_tests/repositories/element-plus/docs/.vitepress/vitepress/components/doc-content/vp-table-of-content.vue:52	-	-	-	-
+DUMP	renders	unresolved	VPLink	/home/ishaq2321/bb_tests/repositories/element-plus/docs/.vitepress/vitepress/components/full-screen/vp-menu-link.vue:15	-	-	-	-
+DUMP	renders	unresolved	VPMenuLink	/home/ishaq2321/bb_tests/repositories/element-plus/docs/.vitepress/vitepress/components/full-screen/vp-menu.vue:13	-	-	-	-
+DUMP	renders	unresolved	CommonThemeToggler	/home/ishaq2321/bb_tests/repositories/element-plus/docs/.vitepress/vitepress/components/full-screen/vp-theme-toggler.vue:12	-	-	-	-
+DUMP	renders	unresolved	ExpandIcon	/home/ishaq2321/bb_tests/repositories/element-plus/docs/.vitepress/vitepress/components/full-screen/vp-translation.vue:32	-	-	-	-
+DUMP	renders	unresolved	VPLink	/home/ishaq2321/bb_tests/repositories/element-plus/docs/.vitepress/vitepress/components/full-screen/vp-translation.vue:51	-	-	-	-
+DUMP	renders	unresolved	VpLink	/home/ishaq2321/bb_tests/repositories/element-plus/docs/.vitepress/vitepress/components/globals/contributors.vue:25	-	-	-	-
+DUMP	renders	unresolved	ConsistencySvg	/home/ishaq2321/bb_tests/repositories/element-plus/docs/.vitepress/vitepress/components/globals/design-guide.vue:6	-	-	-	-
+DUMP	renders	unresolved	FeedbackSvg	/home/ishaq2321/bb_tests/repositories/element-plus/docs/.vitepress/vitepress/components/globals/design-guide.vue:12	-	-	-	-
+DUMP	renders	unresolved	EfficiencySvg	/home/ishaq2321/bb_tests/repositories/element-plus/docs/.vitepress/vitepress/components/globals/design-guide.vue:18	-	-	-	-
+DUMP	renders	unresolved	ControllabilitySvg	/home/ishaq2321/bb_tests/repositories/element-plus/docs/.vitepress/vitepress/components/globals/design-guide.vue:24	-	-	-	-
+DUMP	renders	unresolved	ScreenSvg	/home/ishaq2321/bb_tests/repositories/element-plus/docs/.vitepress/vitepress/components/globals/parallax-home.vue:139	-	-	-	-
+DUMP	renders	unresolved	PeopleSvg	/home/ishaq2321/bb_tests/repositories/element-plus/docs/.vitepress/vitepress/components/globals/parallax-home.vue:140	-	-	-	-
+DUMP	renders	unresolved	LeftLayerSvg	/home/ishaq2321/bb_tests/repositories/element-plus/docs/.vitepress/vitepress/components/globals/parallax-home.vue:146	-	-	-	-
+DUMP	renders	unresolved	LeftBottomLayerSvg	/home/ishaq2321/bb_tests/repositories/element-plus/docs/.vitepress/vitepress/components/globals/parallax-home.vue:147	-	-	-	-
+DUMP	renders	unresolved	RightLayerSvg	/home/ishaq2321/bb_tests/repositories/element-plus/docs/.vitepress/vitepress/components/globals/parallax-home.vue:148	-	-	-	-
+DUMP	renders	unresolved	HomeSponsors	/home/ishaq2321/bb_tests/repositories/element-plus/docs/.vitepress/vitepress/components/globals/parallax-home.vue:157	-	-	-	-
+DUMP	renders	unresolved	HomeCards	/home/ishaq2321/bb_tests/repositories/element-plus/docs/.vitepress/vitepress/components/globals/parallax-home.vue:158	-	-	-	-
+DUMP	renders	unresolved	HomeFooter	/home/ishaq2321/bb_tests/repositories/element-plus/docs/.vitepress/vitepress/components/globals/parallax-home.vue:160	-	-	-	-
+DUMP	renders	unresolved	Primitive	/home/ishaq2321/bb_tests/repositories/element-plus/docs/.vitepress/vitepress/components/globals/vp-api-bool.vue:6	-	-	-	-
+DUMP	renders	unresolved	ApiTyping	/home/ishaq2321/bb_tests/repositories/element-plus/docs/.vitepress/vitepress/components/globals/vp-api-enum.vue:19	-	-	-	-
+DUMP	renders	unresolved	VpLink	/home/ishaq2321/bb_tests/repositories/element-plus/docs/.vitepress/vitepress/components/globals/vp-api-external.vue:23	-	-	-	-
+DUMP	renders	unresolved	ApiTyping	/home/ishaq2321/bb_tests/repositories/element-plus/docs/.vitepress/vitepress/components/globals/vp-api-function.vue:39	-	-	-	-
+DUMP	renders	unresolved	Primitive	/home/ishaq2321/bb_tests/repositories/element-plus/docs/.vitepress/vitepress/components/globals/vp-api-number.vue:6	-	-	-	-
+DUMP	renders	unresolved	ApiTyping	/home/ishaq2321/bb_tests/repositories/element-plus/docs/.vitepress/vitepress/components/globals/vp-api-ref.vue:20	-	-	-	-
+DUMP	renders	unresolved	Primitive	/home/ishaq2321/bb_tests/repositories/element-plus/docs/.vitepress/vitepress/components/globals/vp-api-string.vue:6	-	-	-	-
+DUMP	renders	unresolved	ClientOnly	/home/ishaq2321/bb_tests/repositories/element-plus/docs/.vitepress/vitepress/components/globals/vp-api-typing.vue:21	-	-	-	-
+DUMP	renders	unresolved	ClientOnly	/home/ishaq2321/bb_tests/repositories/element-plus/docs/.vitepress/vitepress/components/globals/vp-changelog.vue:50	-	-	-	-
+DUMP	renders	unresolved	VPLink	/home/ishaq2321/bb_tests/repositories/element-plus/docs/.vitepress/vitepress/components/globals/vp-changelog.vue:84	-	-	-	-
+DUMP	renders	unresolved	VPMarkdown	/home/ishaq2321/bb_tests/repositories/element-plus/docs/.vitepress/vitepress/components/globals/vp-changelog.vue:91	-	-	-	-
+DUMP	renders	unresolved	ClientOnly	/home/ishaq2321/bb_tests/repositories/element-plus/docs/.vitepress/vitepress/components/globals/vp-component-meta.vue:89	-	-	-	-
+DUMP	renders	ambBoth	ElButtonGroup	/home/ishaq2321/bb_tests/repositories/element-plus/docs/.vitepress/vitepress/components/globals/vp-component-meta.vue:91	-	-	-	-
+DUMP	renders	unresolved	Loading	/home/ishaq2321/bb_tests/repositories/element-plus/docs/.vitepress/vitepress/components/globals/vp-component-meta.vue:99	-	-	-	-
+DUMP	renders	unresolved	ElTimeline	/home/ishaq2321/bb_tests/repositories/element-plus/docs/.vitepress/vitepress/components/globals/vp-component-meta.vue:127	-	-	-	-
+DUMP	renders	unresolved	GuideSvg	/home/ishaq2321/bb_tests/repositories/element-plus/docs/.vitepress/vitepress/components/home/home-cards.vue:14	-	-	-	-
+DUMP	renders	unresolved	ComponentSvg	/home/ishaq2321/bb_tests/repositories/element-plus/docs/.vitepress/vitepress/components/home/home-cards.vue:22	-	-	-	-
+DUMP	renders	unresolved	ResourceSvg	/home/ishaq2321/bb_tests/repositories/element-plus/docs/.vitepress/vitepress/components/home/home-cards.vue:32	-	-	-	-
+DUMP	renders	unresolved	SponsorList	/home/ishaq2321/bb_tests/repositories/element-plus/docs/.vitepress/vitepress/components/home/home-sponsors.vue:9	-	-	-	-
+DUMP	renders	unresolved	SponsorsButton	/home/ishaq2321/bb_tests/repositories/element-plus/docs/.vitepress/vitepress/components/home/home-sponsors.vue:12	-	-	-	-
+DUMP	renders	unresolved	VPLink	/home/ishaq2321/bb_tests/repositories/element-plus/docs/.vitepress/vitepress/components/navbar/vp-menu-link.vue:35	-	-	-	-
+DUMP	renders	unresolved	VPMenuLink	/home/ishaq2321/bb_tests/repositories/element-plus/docs/.vitepress/vitepress/components/navbar/vp-menu.vue:10	-	-	-	-
+DUMP	renders	unresolved	VPSocialLink	/home/ishaq2321/bb_tests/repositories/element-plus/docs/.vitepress/vitepress/components/navbar/vp-social-links.vue:10	-	-	-	-
+DUMP	renders	unresolved	CommonThemeToggler	/home/ishaq2321/bb_tests/repositories/element-plus/docs/.vitepress/vitepress/components/navbar/vp-theme-toggler.vue:11	-	-	-	-
+DUMP	renders	unresolved	ClientOnly	/home/ishaq2321/bb_tests/repositories/element-plus/docs/.vitepress/vitepress/components/navbar/vp-translation.vue:16	-	-	-	-
+DUMP	renders	unresolved	IRiTranslate2	/home/ishaq2321/bb_tests/repositories/element-plus/docs/.vitepress/vitepress/components/navbar/vp-translation.vue:19	-	-	-	-
+DUMP	renders	unresolved	VersionTag	/home/ishaq2321/bb_tests/repositories/element-plus/docs/.vitepress/vitepress/components/sidebar/vp-sidebar-link.vue:41	-	-	-	-
+DUMP	renders	unresolved	ToggleButton	/home/ishaq2321/bb_tests/repositories/element-plus/docs/.vitepress/vitepress/components/subnav/toggle-sidebar-btn.vue:8	-	-	-	-
+DUMP	renders	unresolved	VPSkipLink	/home/ishaq2321/bb_tests/repositories/element-plus/docs/.vitepress/vitepress/components/vp-app.vue:91	-	-	-	-
+DUMP	renders	unresolved	VPOverlay	/home/ishaq2321/bb_tests/repositories/element-plus/docs/.vitepress/vitepress/components/vp-app.vue:92	-	-	-	-
+DUMP	renders	unresolved	VPNav	/home/ishaq2321/bb_tests/repositories/element-plus/docs/.vitepress/vitepress/components/vp-app.vue:97	-	-	-	-
+DUMP	renders	unresolved	VPSubNav	/home/ishaq2321/bb_tests/repositories/element-plus/docs/.vitepress/vitepress/components/vp-app.vue:98	-	-	-	-
+DUMP	renders	unresolved	VPSidebar	/home/ishaq2321/bb_tests/repositories/element-plus/docs/.vitepress/vitepress/components/vp-app.vue:103	-	-	-	-
+DUMP	renders	unresolved	VPSponsors	/home/ishaq2321/bb_tests/repositories/element-plus/docs/.vitepress/vitepress/components/vp-app.vue:105	-	-	-	-
+DUMP	renders	unresolved	VPContent	/home/ishaq2321/bb_tests/repositories/element-plus/docs/.vitepress/vitepress/components/vp-app.vue:111	-	-	-	-
+DUMP	renders	unresolved	VPNotFound	/home/ishaq2321/bb_tests/repositories/element-plus/docs/.vitepress/vitepress/components/vp-content.vue:22	-	-	-	-
+DUMP	renders	unresolved	VPHeroContent	/home/ishaq2321/bb_tests/repositories/element-plus/docs/.vitepress/vitepress/components/vp-content.vue:23	-	-	-	-
+DUMP	renders	unresolved	VPDocContent	/home/ishaq2321/bb_tests/repositories/element-plus/docs/.vitepress/vitepress/components/vp-content.vue:24	-	-	-	-
+DUMP	renders	unresolved	VPFooter	/home/ishaq2321/bb_tests/repositories/element-plus/docs/.vitepress/vitepress/components/vp-content.vue:28	-	-	-	-
+DUMP	renders	unresolved	IRiFlaskLine	/home/ishaq2321/bb_tests/repositories/element-plus/docs/.vitepress/vitepress/components/vp-demo.vue:115	-	-	-	-
+DUMP	renders	unresolved	IRiGithubLine	/home/ishaq2321/bb_tests/repositories/element-plus/docs/.vitepress/vitepress/components/vp-demo.vue:133	-	-	-	-
+DUMP	renders	unresolved	IRiFileCopyLine	/home/ishaq2321/bb_tests/repositories/element-plus/docs/.vitepress/vitepress/components/vp-demo.vue:154	-	-	-	-
+DUMP	renders	unresolved	IRiCodeLine	/home/ishaq2321/bb_tests/repositories/element-plus/docs/.vitepress/vitepress/components/vp-demo.vue:170	-	-	-	-
+DUMP	renders	unresolved	SourceCode	/home/ishaq2321/bb_tests/repositories/element-plus/docs/.vitepress/vitepress/components/vp-demo.vue:177	-	-	-	-
+DUMP	renders	unresolved	Transition	/home/ishaq2321/bb_tests/repositories/element-plus/docs/.vitepress/vitepress/components/vp-demo.vue:180	-	-	-	-
+DUMP	renders	unresolved	CaretTop	/home/ishaq2321/bb_tests/repositories/element-plus/docs/.vitepress/vitepress/components/vp-demo.vue:190	-	-	-	-
+DUMP	renders	unresolved	Content	/home/ishaq2321/bb_tests/repositories/element-plus/docs/.vitepress/vitepress/components/vp-doc-content.vue:13	-	-	-	-
+DUMP	renders	unresolved	VPPageFooter	/home/ishaq2321/bb_tests/repositories/element-plus/docs/.vitepress/vitepress/components/vp-doc-content.vue:14	-	-	-	-
+DUMP	renders	unresolved	VPPageNav	/home/ishaq2321/bb_tests/repositories/element-plus/docs/.vitepress/vitepress/components/vp-doc-content.vue:15	-	-	-	-
+DUMP	renders	unresolved	VPTableOfContent	/home/ishaq2321/bb_tests/repositories/element-plus/docs/.vitepress/vitepress/components/vp-doc-content.vue:17	-	-	-	-
+DUMP	renders	unresolved	Content	/home/ishaq2321/bb_tests/repositories/element-plus/docs/.vitepress/vitepress/components/vp-hero-content.vue:3	-	-	-	-
+DUMP	renders	unresolved	Transition	/home/ishaq2321/bb_tests/repositories/element-plus/docs/.vitepress/vitepress/components/vp-nav-full.vue:17	-	-	-	-
+DUMP	renders	unresolved	VPFullScreenMenu	/home/ishaq2321/bb_tests/repositories/element-plus/docs/.vitepress/vitepress/components/vp-nav-full.vue:20	-	-	-	-
+DUMP	renders	unresolved	VPFullScreenTranslation	/home/ishaq2321/bb_tests/repositories/element-plus/docs/.vitepress/vitepress/components/vp-nav-full.vue:21	-	-	-	-
+DUMP	renders	unresolved	VPFullScreenThemeToggler	/home/ishaq2321/bb_tests/repositories/element-plus/docs/.vitepress/vitepress/components/vp-nav-full.vue:22	-	-	-	-
+DUMP	renders	unresolved	VpNavbar	/home/ishaq2321/bb_tests/repositories/element-plus/docs/.vitepress/vitepress/components/vp-nav.vue:24	-	-	-	-
+DUMP	renders	unresolved	VpNavFull	/home/ishaq2321/bb_tests/repositories/element-plus/docs/.vitepress/vitepress/components/vp-nav.vue:25	-	-	-	-
+DUMP	renders	unresolved	VPNavbarSearch	/home/ishaq2321/bb_tests/repositories/element-plus/docs/.vitepress/vitepress/components/vp-navbar.vue:74	-	-	-	-
+DUMP	renders	unresolved	VPNavbarMenu	/home/ishaq2321/bb_tests/repositories/element-plus/docs/.vitepress/vitepress/components/vp-navbar.vue:75	-	-	-	-
+DUMP	renders	unresolved	VPNavbarThemeToggler	/home/ishaq2321/bb_tests/repositories/element-plus/docs/.vitepress/vitepress/components/vp-navbar.vue:76	-	-	-	-
+DUMP	renders	unresolved	VPNavbarTranslation	/home/ishaq2321/bb_tests/repositories/element-plus/docs/.vitepress/vitepress/components/vp-navbar.vue:77	-	-	-	-
+DUMP	renders	unresolved	VPNavbarSocialLinks	/home/ishaq2321/bb_tests/repositories/element-plus/docs/.vitepress/vitepress/components/vp-navbar.vue:78	-	-	-	-
+DUMP	renders	unresolved	VPNavbarHamburger	/home/ishaq2321/bb_tests/repositories/element-plus/docs/.vitepress/vitepress/components/vp-navbar.vue:79	-	-	-	-
+DUMP	renders	unresolved	Transition	/home/ishaq2321/bb_tests/repositories/element-plus/docs/.vitepress/vitepress/components/vp-overlay.vue:8	-	-	-	-
+DUMP	renders	unresolved	VPSidebarLink	/home/ishaq2321/bb_tests/repositories/element-plus/docs/.vitepress/vitepress/components/vp-sidebar.vue:25	-	-	-	-
+DUMP	renders	unresolved	VPSponsorLarge	/home/ishaq2321/bb_tests/repositories/element-plus/docs/.vitepress/vitepress/components/vp-sponsors.vue:33	-	-	-	-
+DUMP	renders	unresolved	VPSponsorSmall	/home/ishaq2321/bb_tests/repositories/element-plus/docs/.vitepress/vitepress/components/vp-sponsors.vue:34	-	-	-	-
+DUMP	renders	unresolved	ToggleSidebarBtn	/home/ishaq2321/bb_tests/repositories/element-plus/docs/.vitepress/vitepress/components/vp-subnav.vue:17	-	-	-	-
+DUMP	renders	unresolved	Transition	/home/ishaq2321/bb_tests/repositories/element-plus/docs/.vitepress/vitepress/components/vp-subnav.vue:22	-	-	-	-
+DUMP	renders	unresolved	Bell	/home/ishaq2321/bb_tests/repositories/element-plus/docs/examples/alert/icon.vue:10	-	-	-	-
+DUMP	renders	unresolved	edit	/home/ishaq2321/bb_tests/repositories/element-plus/docs/examples/autocomplete/autocomplete-template.vue:11	-	-	-	-
+DUMP	renders	unresolved	ElAvatarGroup	/home/ishaq2321/bb_tests/repositories/element-plus/docs/examples/avatar/group.vue:4	-	-	-	-
+DUMP	renders	unresolved	CaretBottom	/home/ishaq2321/bb_tests/repositories/element-plus/docs/examples/badge/basic.vue:20	-	-	-	-
+DUMP	renders	unresolved	Message	/home/ishaq2321/bb_tests/repositories/element-plus/docs/examples/badge/customize.vue:13	-	-	-	-
+DUMP	renders	ambBoth	ElButtonGroup	/home/ishaq2321/bb_tests/repositories/element-plus/docs/examples/button/group.vue:2	-	-	-	-
+DUMP	renders	unresolved	ArrowRight	/home/ishaq2321/bb_tests/repositories/element-plus/docs/examples/button/group.vue:5	-	-	-	-
+DUMP	renders	unresolved	Upload	/home/ishaq2321/bb_tests/repositories/element-plus/docs/examples/button/icon.vue:8	-	-	-	-
+DUMP	renders	ambBoth	ElButtonGroup	/home/ishaq2321/bb_tests/repositories/element-plus/docs/examples/calendar/header.vue:6	-	-	-	-
+DUMP	renders	unresolved	ElCarouselItem	/home/ishaq2321/bb_tests/repositories/element-plus/docs/examples/carousel/arrows.vue:3	-	-	-	-
+DUMP	renders	unresolved	ElCarouselItem	/home/ishaq2321/bb_tests/repositories/element-plus/docs/examples/carousel/auto-height.vue:5	-	-	-	-
+DUMP	renders	unresolved	ElCarouselItem	/home/ishaq2321/bb_tests/repositories/element-plus/docs/examples/carousel/basic.vue:7	-	-	-	-
+DUMP	renders	unresolved	ElCarouselItem	/home/ishaq2321/bb_tests/repositories/element-plus/docs/examples/carousel/card.vue:3	-	-	-	-
+DUMP	renders	unresolved	ElCarouselItem	/home/ishaq2321/bb_tests/repositories/element-plus/docs/examples/carousel/indicator.vue:3	-	-	-	-
+DUMP	renders	unresolved	ElCarouselItem	/home/ishaq2321/bb_tests/repositories/element-plus/docs/examples/carousel/motion-blur.vue:5	-	-	-	-
+DUMP	renders	unresolved	ElCarouselItem	/home/ishaq2321/bb_tests/repositories/element-plus/docs/examples/carousel/vertical.vue:4	-	-	-	-
+DUMP	renders	unresolved	InfoFilled	/home/ishaq2321/bb_tests/repositories/element-plus/docs/examples/collapse/customization.vue:9	-	-	-	-
+DUMP	renders	unresolved	ElConfigProvider	/home/ishaq2321/bb_tests/repositories/element-plus/docs/examples/config-provider/button.vue:20	-	-	-	-
+DUMP	renders	unresolved	ElConfigProvider	/home/ishaq2321/bb_tests/repositories/element-plus/docs/examples/config-provider/card.vue:20	-	-	-	-
+DUMP	renders	unresolved	ElConfigProvider	/home/ishaq2321/bb_tests/repositories/element-plus/docs/examples/config-provider/dialog.vue:176	-	-	-	-
+DUMP	renders	unresolved	ElConfigProvider	/home/ishaq2321/bb_tests/repositories/element-plus/docs/examples/config-provider/empty-values.vue:2	-	-	-	-
+DUMP	renders	unresolved	ElConfigProvider	/home/ishaq2321/bb_tests/repositories/element-plus/docs/examples/config-provider/link.vue:22	-	-	-	-
+DUMP	renders	unresolved	ElConfigProvider	/home/ishaq2321/bb_tests/repositories/element-plus/docs/examples/config-provider/message.vue:3	-	-	-	-
+DUMP	renders	unresolved	ElConfigProvider	/home/ishaq2321/bb_tests/repositories/element-plus/docs/examples/config-provider/table.vue:17	-	-	-	-
+DUMP	renders	unresolved	ElConfigProvider	/home/ishaq2321/bb_tests/repositories/element-plus/docs/examples/config-provider/usage.vue:6	-	-	-	-
+DUMP	renders	unresolved	ElPagination	/home/ishaq2321/bb_tests/repositories/element-plus/docs/examples/config-provider/usage.vue:8	-	-	-	-
+DUMP	renders	unresolved	ElMenu	/home/ishaq2321/bb_tests/repositories/element-plus/docs/examples/container/example.vue:5	-	-	-	-
+DUMP	renders	unresolved	ElSubMenu	/home/ishaq2321/bb_tests/repositories/element-plus/docs/examples/container/example.vue:6	-	-	-	-
+DUMP	renders	unresolved	IconMenu	/home/ishaq2321/bb_tests/repositories/element-plus/docs/examples/container/example.vue:25	-	-	-	-
+DUMP	renders	unresolved	setting	/home/ishaq2321/bb_tests/repositories/element-plus/docs/examples/container/example.vue:42	-	-	-	-
+DUMP	renders	unresolved	ElDatePickerPanel	/home/ishaq2321/bb_tests/repositories/element-plus/docs/examples/date-picker-panel/all-types.vue:17	-	-	-	-
+DUMP	renders	unresolved	ElDatePickerPanel	/home/ishaq2321/bb_tests/repositories/element-plus/docs/examples/date-picker-panel/basic.vue:3	-	-	-	-
+DUMP	renders	unresolved	ElDatePickerPanel	/home/ishaq2321/bb_tests/repositories/element-plus/docs/examples/date-picker-panel/border.vue:10	-	-	-	-
+DUMP	renders	unresolved	ElDatePickerPanel	/home/ishaq2321/bb_tests/repositories/element-plus/docs/examples/date-picker-panel/disabled.vue:8	-	-	-	-
+DUMP	renders	unresolved	ElDatePicker	/home/ishaq2321/bb_tests/repositories/element-plus/docs/examples/date-picker/custom-content.vue:3	-	-	-	-
+DUMP	renders	unresolved	ElDatePicker	/home/ishaq2321/bb_tests/repositories/element-plus/docs/examples/date-picker/custom-icon.vue:5	-	-	-	-
+DUMP	renders	unresolved	CaretLeft	/home/ishaq2321/bb_tests/repositories/element-plus/docs/examples/date-picker/custom-icon.vue:13	-	-	-	-
+DUMP	renders	unresolved	CaretRight	/home/ishaq2321/bb_tests/repositories/element-plus/docs/examples/date-picker/custom-icon.vue:16	-	-	-	-
+DUMP	renders	unresolved	ElDatePicker	/home/ishaq2321/bb_tests/repositories/element-plus/docs/examples/date-picker/custom-prefix-icon.vue:5	-	-	-	-
+DUMP	renders	unresolved	ElDatePicker	/home/ishaq2321/bb_tests/repositories/element-plus/docs/examples/date-picker/date-formats.vue:6	-	-	-	-
+DUMP	renders	unresolved	ElDatePicker	/home/ishaq2321/bb_tests/repositories/element-plus/docs/examples/date-picker/date-range.vue:10	-	-	-	-
+DUMP	renders	unresolved	ElDatePicker	/home/ishaq2321/bb_tests/repositories/element-plus/docs/examples/date-picker/default-time.vue:5	-	-	-	-
+DUMP	renders	unresolved	ElDatePicker	/home/ishaq2321/bb_tests/repositories/element-plus/docs/examples/date-picker/default-value.vue:5	-	-	-	-
+DUMP	renders	unresolved	ElDatePicker	/home/ishaq2321/bb_tests/repositories/element-plus/docs/examples/date-picker/enter-date.vue:10	-	-	-	-
+DUMP	renders	unresolved	ElDatePicker	/home/ishaq2321/bb_tests/repositories/element-plus/docs/examples/date-picker/month-range.vue:5	-	-	-	-
+DUMP	renders	unresolved	ElDatePicker	/home/ishaq2321/bb_tests/repositories/element-plus/docs/examples/date-picker/other-measurements.vue:6	-	-	-	-
+DUMP	renders	unresolved	ElDatePicker	/home/ishaq2321/bb_tests/repositories/element-plus/docs/examples/date-picker/quarter-range.vue:5	-	-	-	-
+DUMP	renders	unresolved	ElDatePicker	/home/ishaq2321/bb_tests/repositories/element-plus/docs/examples/date-picker/single-panel.vue:5	-	-	-	-
+DUMP	renders	unresolved	ElDatePicker	/home/ishaq2321/bb_tests/repositories/element-plus/docs/examples/date-picker/year-range.vue:5	-	-	-	-
+DUMP	renders	unresolved	ElDatePicker	/home/ishaq2321/bb_tests/repositories/element-plus/docs/examples/datetime-picker/custom-icon.vue:4	-	-	-	-
+DUMP	renders	unresolved	CaretLeft	/home/ishaq2321/bb_tests/repositories/element-plus/docs/examples/datetime-picker/custom-icon.vue:13	-	-	-	-
+DUMP	renders	unresolved	CaretRight	/home/ishaq2321/bb_tests/repositories/element-plus/docs/examples/datetime-picker/custom-icon.vue:16	-	-	-	-
+DUMP	renders	unresolved	ElDatePicker	/home/ishaq2321/bb_tests/repositories/element-plus/docs/examples/datetime-picker/date-and-time-formats-panel.vue:4	-	-	-	-
+DUMP	renders	unresolved	ElDatePicker	/home/ishaq2321/bb_tests/repositories/element-plus/docs/examples/datetime-picker/date-and-time-formats.vue:6	-	-	-	-
+DUMP	renders	unresolved	ElDatePicker	/home/ishaq2321/bb_tests/repositories/element-plus/docs/examples/datetime-picker/date-and-time-range.vue:5	-	-	-	-
+DUMP	renders	unresolved	ElDatePicker	/home/ishaq2321/bb_tests/repositories/element-plus/docs/examples/datetime-picker/date-and-time.vue:5	-	-	-	-
+DUMP	renders	unresolved	ElDatePicker	/home/ishaq2321/bb_tests/repositories/element-plus/docs/examples/datetime-picker/default-time.vue:5	-	-	-	-
+DUMP	renders	unresolved	ElDatePicker	/home/ishaq2321/bb_tests/repositories/element-plus/docs/examples/datetime-picker/single-panel.vue:5	-	-	-	-
+DUMP	renders	unresolved	ElDescriptionsItem	/home/ishaq2321/bb_tests/repositories/element-plus/docs/examples/descriptions/basic-usage.vue:3	-	-	-	-
+DUMP	renders	unresolved	ElDescriptionsItem	/home/ishaq2321/bb_tests/repositories/element-plus/docs/examples/descriptions/customized-style.vue:3	-	-	-	-
+DUMP	renders	unresolved	ElDescriptionsItem	/home/ishaq2321/bb_tests/repositories/element-plus/docs/examples/descriptions/rowspan.vue:3	-	-	-	-
+DUMP	renders	unresolved	ElDescriptionsItem	/home/ishaq2321/bb_tests/repositories/element-plus/docs/examples/descriptions/sizes.vue:18	-	-	-	-
+DUMP	renders	unresolved	user	/home/ishaq2321/bb_tests/repositories/element-plus/docs/examples/descriptions/sizes.vue:22	-	-	-	-
+DUMP	renders	unresolved	iphone	/home/ishaq2321/bb_tests/repositories/element-plus/docs/examples/descriptions/sizes.vue:33	-	-	-	-
+DUMP	renders	unresolved	tickets	/home/ishaq2321/bb_tests/repositories/element-plus/docs/examples/descriptions/sizes.vue:55	-	-	-	-
+DUMP	renders	unresolved	OfficeBuilding	/home/ishaq2321/bb_tests/repositories/element-plus/docs/examples/descriptions/sizes.vue:66	-	-	-	-
+DUMP	renders	unresolved	ElDescriptionsItem	/home/ishaq2321/bb_tests/repositories/element-plus/docs/examples/descriptions/vertical-list.vue:15	-	-	-	-
+DUMP	renders	unresolved	CircleCloseFilled	/home/ishaq2321/bb_tests/repositories/element-plus/docs/examples/dialog/customization-header.vue:11	-	-	-	-
+DUMP	renders	unresolved	StarFilled	/home/ishaq2321/bb_tests/repositories/element-plus/docs/examples/divider/custom-content.vue:10	-	-	-	-
+DUMP	renders	unresolved	CircleCloseFilled	/home/ishaq2321/bb_tests/repositories/element-plus/docs/examples/drawer/customization-header.vue:9	-	-	-	-
+DUMP	renders	unresolved	ArrowDown	/home/ishaq2321/bb_tests/repositories/element-plus/docs/examples/dropdown/basic-usage.vue:6	-	-	-	-
+DUMP	renders	unresolved	ArrowDown	/home/ishaq2321/bb_tests/repositories/element-plus/docs/examples/dropdown/command-event.vue:4	-	-	-	-
+DUMP	renders	unresolved	ArrowDown	/home/ishaq2321/bb_tests/repositories/element-plus/docs/examples/dropdown/how-to-trigger.vue:7	-	-	-	-
+DUMP	renders	unresolved	ArrowDown	/home/ishaq2321/bb_tests/repositories/element-plus/docs/examples/dropdown/menu-hiding-behavior.vue:4	-	-	-	-
+DUMP	renders	unresolved	ArrowDown	/home/ishaq2321/bb_tests/repositories/element-plus/docs/examples/dropdown/triggering-element.vue:5	-	-	-	-
+DUMP	renders	unresolved	ElSpace	/home/ishaq2321/bb_tests/repositories/element-plus/docs/examples/form/accessibility.vue:3	-	-	-	-
+DUMP	renders	unresolved	ElDatePicker	/home/ishaq2321/bb_tests/repositories/element-plus/docs/examples/form/basic-form.vue:14	-	-	-	-
+DUMP	renders	unresolved	ElTimePicker	/home/ishaq2321/bb_tests/repositories/element-plus/docs/examples/form/basic-form.vue:25	-	-	-	-
+DUMP	renders	unresolved	ElDatePicker	/home/ishaq2321/bb_tests/repositories/element-plus/docs/examples/form/inline-form.vue:17	-	-	-	-
+DUMP	renders	unresolved	ElDatePicker	/home/ishaq2321/bb_tests/repositories/element-plus/docs/examples/form/size-control.vue:36	-	-	-	-
+DUMP	renders	unresolved	ElTimePicker	/home/ishaq2321/bb_tests/repositories/element-plus/docs/examples/form/size-control.vue:46	-	-	-	-
+DUMP	renders	unresolved	ElDatePicker	/home/ishaq2321/bb_tests/repositories/element-plus/docs/examples/form/validation.vue:28	-	-	-	-
+DUMP	renders	unresolved	ElTimePicker	/home/ishaq2321/bb_tests/repositories/element-plus/docs/examples/form/validation.vue:42	-	-	-	-
+DUMP	renders	unresolved	Back	/home/ishaq2321/bb_tests/repositories/element-plus/docs/examples/image/custom-toolbar.vue:13	-	-	-	-
+DUMP	renders	unresolved	Right	/home/ishaq2321/bb_tests/repositories/element-plus/docs/examples/image/custom-toolbar.vue:14	-	-	-	-
+DUMP	renders	unresolved	DArrowRight	/home/ishaq2321/bb_tests/repositories/element-plus/docs/examples/image/custom-toolbar.vue:16	-	-	-	-
+DUMP	renders	unresolved	ZoomOut	/home/ishaq2321/bb_tests/repositories/element-plus/docs/examples/image/custom-toolbar.vue:18	-	-	-	-
+DUMP	renders	unresolved	ZoomIn	/home/ishaq2321/bb_tests/repositories/element-plus/docs/examples/image/custom-toolbar.vue:22	-	-	-	-
+DUMP	renders	unresolved	RefreshRight	/home/ishaq2321/bb_tests/repositories/element-plus/docs/examples/image/custom-toolbar.vue:29	-	-	-	-
+DUMP	renders	unresolved	RefreshLeft	/home/ishaq2321/bb_tests/repositories/element-plus/docs/examples/image/custom-toolbar.vue:31	-	-	-	-
+DUMP	renders	unresolved	Refresh	/home/ishaq2321/bb_tests/repositories/element-plus/docs/examples/image/custom-toolbar.vue:32	-	-	-	-
+DUMP	renders	unresolved	Download	/home/ishaq2321/bb_tests/repositories/element-plus/docs/examples/image/custom-toolbar.vue:33	-	-	-	-
+DUMP	renders	unresolved	IconPicture	/home/ishaq2321/bb_tests/repositories/element-plus/docs/examples/image/load-failed.vue:7	-	-	-	-
+DUMP	renders	unresolved	ElSpace	/home/ishaq2321/bb_tests/repositories/element-plus/docs/examples/input-number/custom.vue:2	-	-	-	-
+DUMP	renders	unresolved	ArrowDown	/home/ishaq2321/bb_tests/repositories/element-plus/docs/examples/input-number/custom.vue:8	-	-	-	-
+DUMP	renders	unresolved	ArrowUp	/home/ishaq2321/bb_tests/repositories/element-plus/docs/examples/input-number/custom.vue:13	-	-	-	-
+DUMP	renders	unresolved	Minus	/home/ishaq2321/bb_tests/repositories/element-plus/docs/examples/input-number/custom.vue:23	-	-	-	-
+DUMP	renders	unresolved	Plus	/home/ishaq2321/bb_tests/repositories/element-plus/docs/examples/input-number/custom.vue:28	-	-	-	-
+DUMP	renders	unresolved	ElSpace	/home/ishaq2321/bb_tests/repositories/element-plus/docs/examples/input-number/with-prefix-suffix.vue:2	-	-	-	-
+DUMP	renders	unresolved	ElementPlus	/home/ishaq2321/bb_tests/repositories/element-plus/docs/examples/input-tag/prefix-suffix.vue:4	-	-	-	-
+DUMP	renders	unresolved	Search	/home/ishaq2321/bb_tests/repositories/element-plus/docs/examples/input-tag/prefix-suffix.vue:7	-	-	-	-
+DUMP	renders	unresolved	ElementPlus	/home/ishaq2321/bb_tests/repositories/element-plus/docs/examples/input-tag/tag.vue:16	-	-	-	-
+DUMP	renders	unresolved	Unlock	/home/ishaq2321/bb_tests/repositories/element-plus/docs/examples/input/password.vue:19	-	-	-	-
+DUMP	renders	unresolved	Lock	/home/ishaq2321/bb_tests/repositories/element-plus/docs/examples/input/password.vue:20	-	-	-	-
+DUMP	renders	ambBoth	calendar	/home/ishaq2321/bb_tests/repositories/element-plus/docs/examples/input/with-icon.vue:29	-	-	-	-
+DUMP	renders	unresolved	IconView	/home/ishaq2321/bb_tests/repositories/element-plus/docs/examples/link/with-icon.vue:5	-	-	-	-
+DUMP	renders	unresolved	ElMenu	/home/ishaq2321/bb_tests/repositories/element-plus/docs/examples/menu/basic.vue:2	-	-	-	-
+DUMP	renders	unresolved	ElSubMenu	/home/ishaq2321/bb_tests/repositories/element-plus/docs/examples/menu/basic.vue:9	-	-	-	-
+DUMP	renders	unresolved	ElMenu	/home/ishaq2321/bb_tests/repositories/element-plus/docs/examples/menu/collapse.vue:6	-	-	-	-
+DUMP	renders	unresolved	ElSubMenu	/home/ishaq2321/bb_tests/repositories/element-plus/docs/examples/menu/collapse.vue:13	-	-	-	-
+DUMP	renders	unresolved	IconMenu	/home/ishaq2321/bb_tests/repositories/element-plus/docs/examples/menu/collapse.vue:32	-	-	-	-
+DUMP	renders	unresolved	document	/home/ishaq2321/bb_tests/repositories/element-plus/docs/examples/menu/collapse.vue:36	-	-	-	-
+DUMP	renders	unresolved	setting	/home/ishaq2321/bb_tests/repositories/element-plus/docs/examples/menu/collapse.vue:40	-	-	-	-
+DUMP	renders	unresolved	ElMenu	/home/ishaq2321/bb_tests/repositories/element-plus/docs/examples/menu/left-and-right.vue:2	-	-	-	-
+DUMP	renders	unresolved	ElSubMenu	/home/ishaq2321/bb_tests/repositories/element-plus/docs/examples/menu/left-and-right.vue:17	-	-	-	-
+DUMP	renders	unresolved	ElMenu	/home/ishaq2321/bb_tests/repositories/element-plus/docs/examples/menu/popper-offset.vue:2	-	-	-	-
+DUMP	renders	unresolved	ElSubMenu	/home/ishaq2321/bb_tests/repositories/element-plus/docs/examples/menu/popper-offset.vue:10	-	-	-	-
+DUMP	renders	unresolved	ElMenu	/home/ishaq2321/bb_tests/repositories/element-plus/docs/examples/menu/vertical.vue:5	-	-	-	-
+DUMP	renders	unresolved	ElSubMenu	/home/ishaq2321/bb_tests/repositories/element-plus/docs/examples/menu/vertical.vue:11	-	-	-	-
+DUMP	renders	unresolved	IconMenu	/home/ishaq2321/bb_tests/repositories/element-plus/docs/examples/menu/vertical.vue:29	-	-	-	-
+DUMP	renders	unresolved	document	/home/ishaq2321/bb_tests/repositories/element-plus/docs/examples/menu/vertical.vue:33	-	-	-	-
+DUMP	renders	unresolved	setting	/home/ishaq2321/bb_tests/repositories/element-plus/docs/examples/menu/vertical.vue:37	-	-	-	-
+DUMP	renders	unresolved	ElDescriptionsItem	/home/ishaq2321/bb_tests/repositories/element-plus/docs/examples/page-header/complete.vue:40	-	-	-	-
+DUMP	renders	unresolved	ElPagination	/home/ishaq2321/bb_tests/repositories/element-plus/docs/examples/pagination/auto-hide-pagination.vue:5	-	-	-	-
+DUMP	renders	unresolved	ElPagination	/home/ishaq2321/bb_tests/repositories/element-plus/docs/examples/pagination/background-color.vue:2	-	-	-	-
+DUMP	renders	unresolved	ElPagination	/home/ishaq2321/bb_tests/repositories/element-plus/docs/examples/pagination/basic-usage.vue:4	-	-	-	-
+DUMP	renders	unresolved	ElPagination	/home/ishaq2321/bb_tests/repositories/element-plus/docs/examples/pagination/more-elements.vue:22	-	-	-	-
+DUMP	renders	unresolved	ElPagination	/home/ishaq2321/bb_tests/repositories/element-plus/docs/examples/pagination/number-of-pagers.vue:2	-	-	-	-
+DUMP	renders	unresolved	ElPagination	/home/ishaq2321/bb_tests/repositories/element-plus/docs/examples/pagination/small-pagination.vue:2	-	-	-	-
+DUMP	renders	ambBoth	ElButtonGroup	/home/ishaq2321/bb_tests/repositories/element-plus/docs/examples/progress/custom-color.vue:10	-	-	-	-
+DUMP	renders	ambBoth	ElButtonGroup	/home/ishaq2321/bb_tests/repositories/element-plus/docs/examples/progress/dashboard-progress-bar.vue:6	-	-	-	-
+DUMP	renders	ambBoth	ElButtonGroup	/home/ishaq2321/bb_tests/repositories/element-plus/docs/examples/progress/striped-progress.vue:27	-	-	-	-
+DUMP	renders	unresolved	ElSpace	/home/ishaq2321/bb_tests/repositories/element-plus/docs/examples/skeleton/avoiding-rendering-bouncing.vue:2	-	-	-	-
+DUMP	renders	unresolved	ElSpace	/home/ishaq2321/bb_tests/repositories/element-plus/docs/examples/skeleton/initial-rendering-loading.vue:2	-	-	-	-
+DUMP	renders	unresolved	ElSpace	/home/ishaq2321/bb_tests/repositories/element-plus/docs/examples/skeleton/leading-trailing-without-bouncing.vue:2	-	-	-	-
+DUMP	renders	unresolved	ElSpace	/home/ishaq2321/bb_tests/repositories/element-plus/docs/examples/skeleton/loading-state.vue:2	-	-	-	-
+DUMP	renders	unresolved	ElSpace	/home/ishaq2321/bb_tests/repositories/element-plus/docs/examples/skeleton/rendering-with-data.vue:2	-	-	-	-
+DUMP	renders	unresolved	ElSpace	/home/ishaq2321/bb_tests/repositories/element-plus/docs/examples/space/alignment.vue:3	-	-	-	-
+DUMP	renders	unresolved	ElSpace	/home/ishaq2321/bb_tests/repositories/element-plus/docs/examples/space/auto-wrapping.vue:2	-	-	-	-
+DUMP	renders	unresolved	ElSpace	/home/ishaq2321/bb_tests/repositories/element-plus/docs/examples/space/basic.vue:2	-	-	-	-
+DUMP	renders	unresolved	ElSpace	/home/ishaq2321/bb_tests/repositories/element-plus/docs/examples/space/control-size.vue:2	-	-	-	-
+DUMP	renders	unresolved	ElSpace	/home/ishaq2321/bb_tests/repositories/element-plus/docs/examples/space/customized-size.vue:3	-	-	-	-
+DUMP	renders	unresolved	ElSpace	/home/ishaq2321/bb_tests/repositories/element-plus/docs/examples/space/fill-ratio.vue:11	-	-	-	-
+DUMP	renders	unresolved	ElSpace	/home/ishaq2321/bb_tests/repositories/element-plus/docs/examples/space/fill.vue:4	-	-	-	-
+DUMP	renders	unresolved	ElSpace	/home/ishaq2321/bb_tests/repositories/element-plus/docs/examples/space/literal-type-spacer.vue:2	-	-	-	-
+DUMP	renders	unresolved	ElSpace	/home/ishaq2321/bb_tests/repositories/element-plus/docs/examples/space/vertical-layout.vue:2	-	-	-	-
+DUMP	renders	unresolved	ElSpace	/home/ishaq2321/bb_tests/repositories/element-plus/docs/examples/space/vnode-type-spacer.vue:2	-	-	-	-
+DUMP	renders	unresolved	Male	/home/ishaq2321/bb_tests/repositories/element-plus/docs/examples/statistic/basic.vue:12	-	-	-	-
+DUMP	renders	unresolved	ChatLineRound	/home/ishaq2321/bb_tests/repositories/element-plus/docs/examples/statistic/basic.vue:26	-	-	-	-
+DUMP	renders	unresolved	Warning	/home/ishaq2321/bb_tests/repositories/element-plus/docs/examples/statistic/card.vue:15	-	-	-	-
+DUMP	renders	unresolved	CaretTop	/home/ishaq2321/bb_tests/repositories/element-plus/docs/examples/statistic/card.vue:27	-	-	-	-
+DUMP	renders	unresolved	CaretBottom	/home/ishaq2321/bb_tests/repositories/element-plus/docs/examples/statistic/card.vue:58	-	-	-	-
+DUMP	renders	unresolved	ArrowRight	/home/ishaq2321/bb_tests/repositories/element-plus/docs/examples/statistic/card.vue:86	-	-	-	-
+DUMP	renders	unresolved	Calendar	/home/ishaq2321/bb_tests/repositories/element-plus/docs/examples/statistic/countdown.vue:21	-	-	-	-
+DUMP	renders	unresolved	ElAutoResizer	/home/ishaq2321/bb_tests/repositories/element-plus/docs/examples/table-v2/auto-resizer.vue:3	-	-	-	-
+DUMP	renders	unresolved	ElTableV2	/home/ishaq2321/bb_tests/repositories/element-plus/docs/examples/table-v2/auto-resizer.vue:5	-	-	-	-
+DUMP	renders	unresolved	ElTableV2	/home/ishaq2321/bb_tests/repositories/element-plus/docs/examples/table-v2/basic.vue:2	-	-	-	-
+DUMP	renders	unresolved	ElTableV2	/home/ishaq2321/bb_tests/repositories/element-plus/docs/examples/table-v2/cell-templating.vue:2	-	-	-	-
+DUMP	renders	bindingVerified	ElTooltip	/home/ishaq2321/bb_tests/repositories/element-plus/docs/examples/table-v2/cell-templating.vue:41	importedBinding	element-plus	-	-
+DUMP	renders	bindingVerified	ElIcon	/home/ishaq2321/bb_tests/repositories/element-plus/docs/examples/table-v2/cell-templating.vue:44	importedBinding	element-plus	-	-
+DUMP	renders	bindingVerified	Timer	/home/ishaq2321/bb_tests/repositories/element-plus/docs/examples/table-v2/cell-templating.vue:45	importedBinding	@element-plus/icons-vue	-	-
+DUMP	renders	bindingVerified	ElTag	/home/ishaq2321/bb_tests/repositories/element-plus/docs/examples/table-v2/cell-templating.vue:59	importedBinding	element-plus	-	-
+DUMP	renders	bindingVerified	ElButton	/home/ishaq2321/bb_tests/repositories/element-plus/docs/examples/table-v2/cell-templating.vue:66	importedBinding	element-plus	-	-
+DUMP	renders	bindingVerified	ElButton	/home/ishaq2321/bb_tests/repositories/element-plus/docs/examples/table-v2/cell-templating.vue:67	importedBinding	element-plus	-	-
+DUMP	renders	unresolved	ElTableV2	/home/ishaq2321/bb_tests/repositories/element-plus/docs/examples/table-v2/colspan.vue:2	-	-	-	-
+DUMP	renders	unresolved	ElTableV2	/home/ishaq2321/bb_tests/repositories/element-plus/docs/examples/table-v2/controlled-sort.vue:2	-	-	-	-
+DUMP	renders	unresolved	ElAutoResizer	/home/ishaq2321/bb_tests/repositories/element-plus/docs/examples/table-v2/cross-hovering.vue:3	-	-	-	-
+DUMP	renders	unresolved	ElTableV2	/home/ishaq2321/bb_tests/repositories/element-plus/docs/examples/table-v2/cross-hovering.vue:5	-	-	-	-
+DUMP	renders	unresolved	ElTableV2	/home/ishaq2321/bb_tests/repositories/element-plus/docs/examples/table-v2/detailed-view.vue:2	-	-	-	-
+DUMP	renders	unresolved	ElTableV2	/home/ishaq2321/bb_tests/repositories/element-plus/docs/examples/table-v2/dynamic-height.vue:2	-	-	-	-
+DUMP	renders	bindingVerified	ElTag	/home/ishaq2321/bb_tests/repositories/element-plus/docs/examples/table-v2/dynamic-height.vue:58	importedBinding	element-plus	-	-
+DUMP	renders	bindingVerified	ElButton	/home/ishaq2321/bb_tests/repositories/element-plus/docs/examples/table-v2/dynamic-height.vue:74	importedBinding	element-plus	-	-
+DUMP	renders	bindingVerified	ElButton	/home/ishaq2321/bb_tests/repositories/element-plus/docs/examples/table-v2/dynamic-height.vue:75	importedBinding	element-plus	-	-
+DUMP	renders	unresolved	ElTableV2	/home/ishaq2321/bb_tests/repositories/element-plus/docs/examples/table-v2/empty.vue:2	-	-	-	-
+DUMP	renders	unresolved	ElTableV2	/home/ishaq2321/bb_tests/repositories/element-plus/docs/examples/table-v2/filter.vue:2	-	-	-	-
+DUMP	renders	bindingVerified	ElPopover	/home/ishaq2321/bb_tests/repositories/element-plus/docs/examples/table-v2/filter.vue:85	importedBinding	element-plus	-	-
+DUMP	renders	bindingVerified	ElCheckbox	/home/ishaq2321/bb_tests/repositories/element-plus/docs/examples/table-v2/filter.vue:95	importedBinding	element-plus	-	-
+DUMP	renders	bindingVerified	ElButton	/home/ishaq2321/bb_tests/repositories/element-plus/docs/examples/table-v2/filter.vue:100	importedBinding	element-plus	-	-
+DUMP	renders	bindingVerified	ElButton	/home/ishaq2321/bb_tests/repositories/element-plus/docs/examples/table-v2/filter.vue:103	importedBinding	element-plus	-	-
+DUMP	renders	bindingVerified	ElIcon	/home/ishaq2321/bb_tests/repositories/element-plus/docs/examples/table-v2/filter.vue:115	importedBinding	element-plus	-	-
+DUMP	renders	bindingVerified	Filter	/home/ishaq2321/bb_tests/repositories/element-plus/docs/examples/table-v2/filter.vue:116	importedBinding	@element-plus/icons-vue	-	-
+DUMP	renders	unresolved	ElTableV2	/home/ishaq2321/bb_tests/repositories/element-plus/docs/examples/table-v2/fixed-columns.vue:2	-	-	-	-
+DUMP	renders	unresolved	ElTableV2	/home/ishaq2321/bb_tests/repositories/element-plus/docs/examples/table-v2/footer.vue:2	-	-	-	-
+DUMP	renders	unresolved	ElTableV2	/home/ishaq2321/bb_tests/repositories/element-plus/docs/examples/table-v2/grouping-header.vue:2	-	-	-	-
+DUMP	renders	unresolved	ElAutoResizer	/home/ishaq2321/bb_tests/repositories/element-plus/docs/examples/table-v2/inline-editing.vue:3	-	-	-	-
+DUMP	renders	unresolved	ElTableV2	/home/ishaq2321/bb_tests/repositories/element-plus/docs/examples/table-v2/inline-editing.vue:5	-	-	-	-
+DUMP	renders	bindingVerified	ElInput	/home/ishaq2321/bb_tests/repositories/element-plus/docs/examples/table-v2/inline-editing.vue:41	importedBinding	element-plus	-	-
+DUMP	renders	unresolved	ElAutoResizer	/home/ishaq2321/bb_tests/repositories/element-plus/docs/examples/table-v2/manual-scroll.vue:15	-	-	-	-
+DUMP	renders	unresolved	ElTableV2	/home/ishaq2321/bb_tests/repositories/element-plus/docs/examples/table-v2/manual-scroll.vue:17	-	-	-	-
+DUMP	renders	unresolved	ElTableV2	/home/ishaq2321/bb_tests/repositories/element-plus/docs/examples/table-v2/overlay.vue:2	-	-	-	-
+DUMP	renders	unresolved	LoadingIcon	/home/ishaq2321/bb_tests/repositories/element-plus/docs/examples/table-v2/overlay.vue:15	-	-	-	-
+DUMP	renders	unresolved	ElTableV2	/home/ishaq2321/bb_tests/repositories/element-plus/docs/examples/table-v2/row-class.vue:2	-	-	-	-
+DUMP	renders	bindingVerified	ElTooltip	/home/ishaq2321/bb_tests/repositories/element-plus/docs/examples/table-v2/row-class.vue:41	importedBinding	element-plus	-	-
+DUMP	renders	bindingVerified	ElIcon	/home/ishaq2321/bb_tests/repositories/element-plus/docs/examples/table-v2/row-class.vue:44	importedBinding	element-plus	-	-
+DUMP	renders	bindingVerified	Timer	/home/ishaq2321/bb_tests/repositories/element-plus/docs/examples/table-v2/row-class.vue:45	importedBinding	@element-plus/icons-vue	-	-
+DUMP	renders	bindingVerified	ElTag	/home/ishaq2321/bb_tests/repositories/element-plus/docs/examples/table-v2/row-class.vue:59	importedBinding	element-plus	-	-
+DUMP	renders	bindingVerified	ElButton	/home/ishaq2321/bb_tests/repositories/element-plus/docs/examples/table-v2/row-class.vue:66	importedBinding	element-plus	-	-
+DUMP	renders	bindingVerified	ElButton	/home/ishaq2321/bb_tests/repositories/element-plus/docs/examples/table-v2/row-class.vue:67	importedBinding	element-plus	-	-
+DUMP	renders	unresolved	ElTableV2	/home/ishaq2321/bb_tests/repositories/element-plus/docs/examples/table-v2/rowspan.vue:2	-	-	-	-
+DUMP	renders	unresolved	ElAutoResizer	/home/ishaq2321/bb_tests/repositories/element-plus/docs/examples/table-v2/selection.vue:3	-	-	-	-
+DUMP	renders	unresolved	ElTableV2	/home/ishaq2321/bb_tests/repositories/element-plus/docs/examples/table-v2/selection.vue:5	-	-	-	-
+DUMP	renders	bindingVerified	ElCheckbox	/home/ishaq2321/bb_tests/repositories/element-plus/docs/examples/table-v2/selection.vue:40	importedBinding	element-plus	-	-
+DUMP	renders	unresolved	ElTableV2	/home/ishaq2321/bb_tests/repositories/element-plus/docs/examples/table-v2/sort.vue:2	-	-	-	-
+DUMP	renders	unresolved	ElTableV2	/home/ishaq2321/bb_tests/repositories/element-plus/docs/examples/table-v2/spans.vue:2	-	-	-	-
+DUMP	renders	unresolved	ElTableV2	/home/ishaq2321/bb_tests/repositories/element-plus/docs/examples/table-v2/sticky-rows.vue:2	-	-	-	-
+DUMP	renders	unresolved	ElTableV2	/home/ishaq2321/bb_tests/repositories/element-plus/docs/examples/table-v2/tree-data.vue:2	-	-	-	-
+DUMP	renders	ambDeclOnly	timer	/home/ishaq2321/bb_tests/repositories/element-plus/docs/examples/table/custom-column.vue:7	-	-	-	-
+DUMP	renders	unresolved	ElTabs	/home/ishaq2321/bb_tests/repositories/element-plus/docs/examples/tabs/basic.vue:2	-	-	-	-
+DUMP	renders	unresolved	ElTabs	/home/ishaq2321/bb_tests/repositories/element-plus/docs/examples/tabs/border-card.vue:2	-	-	-	-
+DUMP	renders	unresolved	ElTabs	/home/ishaq2321/bb_tests/repositories/element-plus/docs/examples/tabs/card-style.vue:2	-	-	-	-
+DUMP	renders	unresolved	ElTabs	/home/ishaq2321/bb_tests/repositories/element-plus/docs/examples/tabs/custom-tab.vue:2	-	-	-	-
+DUMP	renders	ambBoth	calendar	/home/ishaq2321/bb_tests/repositories/element-plus/docs/examples/tabs/custom-tab.vue:6	-	-	-	-
+DUMP	renders	unresolved	ElTabs	/home/ishaq2321/bb_tests/repositories/element-plus/docs/examples/tabs/customized-add-button-icon.vue:3	-	-	-	-
+DUMP	renders	unresolved	Select	/home/ishaq2321/bb_tests/repositories/element-plus/docs/examples/tabs/customized-add-button-icon.vue:11	-	-	-	-
+DUMP	renders	unresolved	ElTabs	/home/ishaq2321/bb_tests/repositories/element-plus/docs/examples/tabs/customized-trigger.vue:7	-	-	-	-
+DUMP	renders	unresolved	ElTabs	/home/ishaq2321/bb_tests/repositories/element-plus/docs/examples/tabs/default-value.vue:2	-	-	-	-
+DUMP	renders	unresolved	ElTabs	/home/ishaq2321/bb_tests/repositories/element-plus/docs/examples/tabs/dynamic-tabs.vue:2	-	-	-	-
+DUMP	renders	unresolved	ElTabs	/home/ishaq2321/bb_tests/repositories/element-plus/docs/examples/tabs/tab-position.vue:9	-	-	-	-
+DUMP	renders	unresolved	ElSpace	/home/ishaq2321/bb_tests/repositories/element-plus/docs/examples/text/mixed.vue:2	-	-	-	-
+DUMP	renders	unresolved	ElementPlus	/home/ishaq2321/bb_tests/repositories/element-plus/docs/examples/text/mixed.vue:5	-	-	-	-
+DUMP	renders	unresolved	Bell	/home/ishaq2321/bb_tests/repositories/element-plus/docs/examples/text/mixed.vue:16	-	-	-	-
+DUMP	renders	unresolved	ElSpace	/home/ishaq2321/bb_tests/repositories/element-plus/docs/examples/text/override.vue:2	-	-	-	-
+DUMP	renders	unresolved	ElTimePicker	/home/ishaq2321/bb_tests/repositories/element-plus/docs/examples/time-picker/basic-range.vue:3	-	-	-	-
+DUMP	renders	unresolved	ElTimePicker	/home/ishaq2321/bb_tests/repositories/element-plus/docs/examples/time-picker/basic.vue:3	-	-	-	-
+DUMP	renders	unresolved	ElTimePicker	/home/ishaq2321/bb_tests/repositories/element-plus/docs/examples/time-picker/range.vue:3	-	-	-	-
+DUMP	renders	unresolved	ElTimeline	/home/ishaq2321/bb_tests/repositories/element-plus/docs/examples/timeline/basic.vue:2	-	-	-	-
+DUMP	renders	unresolved	ElTimeline	/home/ishaq2321/bb_tests/repositories/element-plus/docs/examples/timeline/center.vue:2	-	-	-	-
+DUMP	renders	unresolved	ElTimeline	/home/ishaq2321/bb_tests/repositories/element-plus/docs/examples/timeline/custom-node.vue:2	-	-	-	-
+DUMP	renders	unresolved	ElTimeline	/home/ishaq2321/bb_tests/repositories/element-plus/docs/examples/timeline/custom-timestamp.vue:2	-	-	-	-
+DUMP	renders	unresolved	ElTimeline	/home/ishaq2321/bb_tests/repositories/element-plus/docs/examples/timeline/mode.vue:9	-	-	-	-
+DUMP	renders	unresolved	ElTimeline	/home/ishaq2321/bb_tests/repositories/element-plus/docs/examples/timeline/reverse.vue:4	-	-	-	-
+DUMP	renders	unresolved	ElSpace	/home/ishaq2321/bb_tests/repositories/element-plus/docs/examples/tour/basic.vue:6	-	-	-	-
+DUMP	renders	unresolved	ElSpace	/home/ishaq2321/bb_tests/repositories/element-plus/docs/examples/tour/indicator.vue:6	-	-	-	-
+DUMP	renders	unresolved	ElSpace	/home/ishaq2321/bb_tests/repositories/element-plus/docs/examples/tour/mask.vue:6	-	-	-	-
+DUMP	renders	unresolved	ElSpace	/home/ishaq2321/bb_tests/repositories/element-plus/docs/examples/tour/non-modal.vue:6	-	-	-	-
+DUMP	renders	unresolved	ElSpace	/home/ishaq2321/bb_tests/repositories/element-plus/docs/examples/tour/target.vue:6	-	-	-	-
+DUMP	renders	unresolved	VersionTag	/home/ishaq2321/bb_tests/repositories/element-plus/docs/examples/tree-select/lazy.vue:10	-	-	-	-
+DUMP	renders	unresolved	Document	/home/ishaq2321/bb_tests/repositories/element-plus/docs/examples/tree-v2/custom-icon.vue:10	-	-	-	-
+DUMP	renders	unresolved	Folder	/home/ishaq2321/bb_tests/repositories/element-plus/docs/examples/tree-v2/custom-icon.vue:11	-	-	-	-
+DUMP	renders	unresolved	FolderOpened	/home/ishaq2321/bb_tests/repositories/element-plus/docs/examples/tree-v2/custom-icon.vue:12	-	-	-	-
+DUMP	renders	unresolved	Document	/home/ishaq2321/bb_tests/repositories/element-plus/docs/examples/tree-v2/custom-node.vue:10	-	-	-	-
+DUMP	renders	unresolved	Folder	/home/ishaq2321/bb_tests/repositories/element-plus/docs/examples/tree-v2/custom-node.vue:11	-	-	-	-
+DUMP	renders	unresolved	FolderOpened	/home/ishaq2321/bb_tests/repositories/element-plus/docs/examples/tree-v2/custom-node.vue:12	-	-	-	-
+DUMP	renders	unresolved	Plus	/home/ishaq2321/bb_tests/repositories/element-plus/docs/examples/upload/avatar.vue:10	-	-	-	-
+DUMP	renders	unresolved	Plus	/home/ishaq2321/bb_tests/repositories/element-plus/docs/examples/upload/custom-thumbnail.vue:3	-	-	-	-
+DUMP	renders	unresolved	ZoomIn	/home/ishaq2321/bb_tests/repositories/element-plus/docs/examples/upload/custom-thumbnail.vue:13	-	-	-	-
+DUMP	renders	unresolved	Download	/home/ishaq2321/bb_tests/repositories/element-plus/docs/examples/upload/custom-thumbnail.vue:20	-	-	-	-
+DUMP	renders	unresolved	Delete	/home/ishaq2321/bb_tests/repositories/element-plus/docs/examples/upload/custom-thumbnail.vue:27	-	-	-	-
+DUMP	renders	unresolved	UploadFilled	/home/ishaq2321/bb_tests/repositories/element-plus/docs/examples/upload/directory.vue:10	-	-	-	-
+DUMP	renders	unresolved	UploadFilled	/home/ishaq2321/bb_tests/repositories/element-plus/docs/examples/upload/drag-and-drop.vue:8	-	-	-	-
+DUMP	renders	unresolved	Plus	/home/ishaq2321/bb_tests/repositories/element-plus/docs/examples/upload/photo-wall.vue:9	-	-	-	-
+DUMP	renders	unresolved	ElSpace	/home/ishaq2321/bb_tests/repositories/element-plus/docs/examples/watermark/custom.vue:67	-	-	-	-
+DUMP	renders	unresolved	Loading	/home/ishaq2321/bb_tests/repositories/element-plus/packages/components/autocomplete/src/autocomplete.vue:87	-	-	-	-
+DUMP	renders	unresolved	CaretTop	/home/ishaq2321/bb_tests/repositories/element-plus/packages/components/backtop/src/backtop.vue:10	-	-	-	-
+DUMP	renders	ambBoth	ElButtonGroup	/home/ishaq2321/bb_tests/repositories/element-plus/packages/components/calendar/src/calendar.vue:10	-	-	-	-
+DUMP	renders	unresolved	ArrowLeft	/home/ishaq2321/bb_tests/repositories/element-plus/packages/components/carousel/src/carousel.vue:19	-	-	-	-
+DUMP	renders	unresolved	ArrowRight	/home/ishaq2321/bb_tests/repositories/element-plus/packages/components/carousel/src/carousel.vue:37	-	-	-	-
+DUMP	renders	unresolved	ElFixedSizeList	/home/ishaq2321/bb_tests/repositories/element-plus/packages/components/cascader-panel/src/menu.vue:9	-	-	-	-
+DUMP	renders	unresolved	Loading	/home/ishaq2321/bb_tests/repositories/element-plus/packages/components/cascader-panel/src/menu.vue:34	-	-	-	-
+DUMP	renders	unresolved	check	/home/ishaq2321/bb_tests/repositories/element-plus/packages/components/cascader-panel/src/node.vue:45	-	-	-	-
+DUMP	renders	unresolved	NodeContent	/home/ishaq2321/bb_tests/repositories/element-plus/packages/components/cascader-panel/src/node.vue:49	-	-	-	-
+DUMP	renders	ambBoth	loading	/home/ishaq2321/bb_tests/repositories/element-plus/packages/components/cascader-panel/src/node.vue:53	-	-	-	-
+DUMP	renders	unresolved	ArrowRight	/home/ishaq2321/bb_tests/repositories/element-plus/packages/components/cascader-panel/src/node.vue:56	-	-	-	-
+DUMP	renders	unresolved	ArrowDown	/home/ishaq2321/bb_tests/repositories/element-plus/packages/components/cascader/src/cascader.vue:63	-	-	-	-
+DUMP	renders	unresolved	check	/home/ishaq2321/bb_tests/repositories/element-plus/packages/components/cascader/src/cascader.vue:205	-	-	-	-
+DUMP	renders	unresolved	ElFixedSizeList	/home/ishaq2321/bb_tests/repositories/element-plus/packages/components/cascader/src/cascader.vue:223	-	-	-	-
+DUMP	renders	unresolved	HueSlider	/home/ishaq2321/bb_tests/repositories/element-plus/packages/components/color-picker-panel/src/color-picker-panel.vue:7	-	-	-	-
+DUMP	renders	unresolved	SvPanel	/home/ishaq2321/bb_tests/repositories/element-plus/packages/components/color-picker-panel/src/color-picker-panel.vue:15	-	-	-	-
+DUMP	renders	unresolved	AlphaSlider	/home/ishaq2321/bb_tests/repositories/element-plus/packages/components/color-picker-panel/src/color-picker-panel.vue:17	-	-	-	-
+DUMP	renders	unresolved	predefine	/home/ishaq2321/bb_tests/repositories/element-plus/packages/components/color-picker-panel/src/color-picker-panel.vue:23	-	-	-	-
+DUMP	renders	unresolved	ArrowDown	/home/ishaq2321/bb_tests/repositories/element-plus/packages/components/color-picker/src/color-picker.vue:86	-	-	-	-
+DUMP	renders	ambBoth	close	/home/ishaq2321/bb_tests/repositories/element-plus/packages/components/color-picker/src/color-picker.vue:92	-	-	-	-
+DUMP	renders	unresolved	ElDatePickerCell	/home/ishaq2321/bb_tests/repositories/element-plus/packages/components/date-picker-panel/src/date-picker-com/basic-date-table.vue:46	-	-	-	-
+DUMP	renders	unresolved	ElDatePickerCell	/home/ishaq2321/bb_tests/repositories/element-plus/packages/components/date-picker-panel/src/date-picker-com/basic-month-table.vue:22	-	-	-	-
+DUMP	renders	unresolved	ElDatePickerCell	/home/ishaq2321/bb_tests/repositories/element-plus/packages/components/date-picker-panel/src/date-picker-com/basic-quarter-table.vue:24	-	-	-	-
+DUMP	renders	unresolved	ElDatePickerCell	/home/ishaq2321/bb_tests/repositories/element-plus/packages/components/date-picker-panel/src/date-picker-com/basic-year-table.vue:23	-	-	-	-
+DUMP	renders	unresolved	TimePickPanel	/home/ishaq2321/bb_tests/repositories/element-plus/packages/components/date-picker-panel/src/date-picker-com/panel-date-pick.vue:57	-	-	-	-
+DUMP	renders	unresolved	DArrowLeft	/home/ishaq2321/bb_tests/repositories/element-plus/packages/components/date-picker-panel/src/date-picker-com/panel-date-pick.vue:85	-	-	-	-
+DUMP	renders	unresolved	ArrowLeft	/home/ishaq2321/bb_tests/repositories/element-plus/packages/components/date-picker-panel/src/date-picker-com/panel-date-pick.vue:98	-	-	-	-
+DUMP	renders	unresolved	ArrowRight	/home/ishaq2321/bb_tests/repositories/element-plus/packages/components/date-picker-panel/src/date-picker-com/panel-date-pick.vue:137	-	-	-	-
+DUMP	renders	unresolved	DArrowRight	/home/ishaq2321/bb_tests/repositories/element-plus/packages/components/date-picker-panel/src/date-picker-com/panel-date-pick.vue:149	-	-	-	-
+DUMP	renders	unresolved	YearTable	/home/ishaq2321/bb_tests/repositories/element-plus/packages/components/date-picker-panel/src/date-picker-com/panel-date-pick.vue:167	-	-	-	-
+DUMP	renders	unresolved	MonthTable	/home/ishaq2321/bb_tests/repositories/element-plus/packages/components/date-picker-panel/src/date-picker-com/panel-date-pick.vue:178	-	-	-	-
+DUMP	renders	unresolved	QuarterTable	/home/ishaq2321/bb_tests/repositories/element-plus/packages/components/date-picker-panel/src/date-picker-com/panel-date-pick.vue:189	-	-	-	-
+DUMP	renders	unresolved	TimePickPanel	/home/ishaq2321/bb_tests/repositories/element-plus/packages/components/date-picker-panel/src/date-picker-com/panel-date-range.vue:61	-	-	-	-
+DUMP	renders	unresolved	ArrowRight	/home/ishaq2321/bb_tests/repositories/element-plus/packages/components/date-picker-panel/src/date-picker-com/panel-date-range.vue:71	-	-	-	-
+DUMP	renders	unresolved	DArrowLeft	/home/ishaq2321/bb_tests/repositories/element-plus/packages/components/date-picker-panel/src/date-picker-com/panel-date-range.vue:131	-	-	-	-
+DUMP	renders	unresolved	ArrowLeft	/home/ishaq2321/bb_tests/repositories/element-plus/packages/components/date-picker-panel/src/date-picker-com/panel-date-range.vue:146	-	-	-	-
+DUMP	renders	unresolved	DArrowRight	/home/ishaq2321/bb_tests/repositories/element-plus/packages/components/date-picker-panel/src/date-picker-com/panel-date-range.vue:164	-	-	-	-
+DUMP	renders	unresolved	YearTable	/home/ishaq2321/bb_tests/repositories/element-plus/packages/components/date-picker-panel/src/date-picker-com/panel-date-range.vue:231	-	-	-	-
+DUMP	renders	unresolved	MonthTable	/home/ishaq2321/bb_tests/repositories/element-plus/packages/components/date-picker-panel/src/date-picker-com/panel-date-range.vue:241	-	-	-	-
+DUMP	renders	unresolved	DArrowLeft	/home/ishaq2321/bb_tests/repositories/element-plus/packages/components/date-picker-panel/src/date-picker-com/panel-month-range.vue:45	-	-	-	-
+DUMP	renders	unresolved	DArrowRight	/home/ishaq2321/bb_tests/repositories/element-plus/packages/components/date-picker-panel/src/date-picker-com/panel-month-range.vue:60	-	-	-	-
+DUMP	renders	unresolved	MonthTable	/home/ishaq2321/bb_tests/repositories/element-plus/packages/components/date-picker-panel/src/date-picker-com/panel-month-range.vue:65	-	-	-	-
+DUMP	renders	unresolved	DArrowLeft	/home/ishaq2321/bb_tests/repositories/element-plus/packages/components/date-picker-panel/src/date-picker-com/panel-quarter-range.vue:45	-	-	-	-
+DUMP	renders	unresolved	DArrowRight	/home/ishaq2321/bb_tests/repositories/element-plus/packages/components/date-picker-panel/src/date-picker-com/panel-quarter-range.vue:60	-	-	-	-
+DUMP	renders	unresolved	QuarterTable	/home/ishaq2321/bb_tests/repositories/element-plus/packages/components/date-picker-panel/src/date-picker-com/panel-quarter-range.vue:65	-	-	-	-
+DUMP	renders	unresolved	DArrowLeft	/home/ishaq2321/bb_tests/repositories/element-plus/packages/components/date-picker-panel/src/date-picker-com/panel-year-range.vue:27	-	-	-	-
+DUMP	renders	unresolved	DArrowRight	/home/ishaq2321/bb_tests/repositories/element-plus/packages/components/date-picker-panel/src/date-picker-com/panel-year-range.vue:38	-	-	-	-
+DUMP	renders	unresolved	YearTable	/home/ishaq2321/bb_tests/repositories/element-plus/packages/components/date-picker-panel/src/date-picker-com/panel-year-range.vue:43	-	-	-	-
+DUMP	renders	unresolved	ElDescriptionsCell	/home/ishaq2321/bb_tests/repositories/element-plus/packages/components/descriptions/src/descriptions-row.vue:5	-	-	-	-
+DUMP	renders	unresolved	ElOverlay	/home/ishaq2321/bb_tests/repositories/element-plus/packages/components/dialog/src/dialog.vue:7	-	-	-	-
+DUMP	renders	unresolved	ElOverlay	/home/ishaq2321/bb_tests/repositories/element-plus/packages/components/drawer/src/drawer.vue:12	-	-	-	-
+DUMP	renders	ambBoth	close	/home/ishaq2321/bb_tests/repositories/element-plus/packages/components/drawer/src/drawer.vue:83	-	-	-	-
+DUMP	renders	unresolved	ElRovingFocusItem	/home/ishaq2321/bb_tests/repositories/element-plus/packages/components/dropdown/src/dropdown-item.vue:2	-	-	-	-
+DUMP	renders	unresolved	ElDropdownItemImpl	/home/ishaq2321/bb_tests/repositories/element-plus/packages/components/dropdown/src/dropdown-item.vue:3	-	-	-	-
+DUMP	renders	unresolved	ElOnlyChild	/home/ishaq2321/bb_tests/repositories/element-plus/packages/components/dropdown/src/dropdown.vue:50	-	-	-	-
+DUMP	renders	unresolved	ArrowDown	/home/ishaq2321/bb_tests/repositories/element-plus/packages/components/dropdown/src/dropdown.vue:85	-	-	-	-
+DUMP	renders	unresolved	FormLabelWrap	/home/ishaq2321/bb_tests/repositories/element-plus/packages/components/form/src/form-item.vue:8	-	-	-	-
+DUMP	renders	ambDeclOnly	Close	/home/ishaq2321/bb_tests/repositories/element-plus/packages/components/image-viewer/src/image-viewer.vue:23	-	-	-	-
+DUMP	renders	unresolved	ArrowLeft	/home/ishaq2321/bb_tests/repositories/element-plus/packages/components/image-viewer/src/image-viewer.vue:31	-	-	-	-
+DUMP	renders	unresolved	ArrowRight	/home/ishaq2321/bb_tests/repositories/element-plus/packages/components/image-viewer/src/image-viewer.vue:36	-	-	-	-
+DUMP	renders	unresolved	ZoomOut	/home/ishaq2321/bb_tests/repositories/element-plus/packages/components/image-viewer/src/image-viewer.vue:65	-	-	-	-
+DUMP	renders	unresolved	ZoomIn	/home/ishaq2321/bb_tests/repositories/element-plus/packages/components/image-viewer/src/image-viewer.vue:68	-	-	-	-
+DUMP	renders	unresolved	RefreshLeft	/home/ishaq2321/bb_tests/repositories/element-plus/packages/components/image-viewer/src/image-viewer.vue:76	-	-	-	-
+DUMP	renders	unresolved	RefreshRight	/home/ishaq2321/bb_tests/repositories/element-plus/packages/components/image-viewer/src/image-viewer.vue:79	-	-	-	-
+DUMP	renders	unresolved	ImageViewer	/home/ishaq2321/bb_tests/repositories/element-plus/packages/components/image/src/image.vue:26	-	-	-	-
+DUMP	renders	unresolved	ArrowDown	/home/ishaq2321/bb_tests/repositories/element-plus/packages/components/input-number/src/input-number.vue:23	-	-	-	-
+DUMP	renders	unresolved	minus	/home/ishaq2321/bb_tests/repositories/element-plus/packages/components/input-number/src/input-number.vue:24	-	-	-	-
+DUMP	renders	unresolved	ArrowUp	/home/ishaq2321/bb_tests/repositories/element-plus/packages/components/input-number/src/input-number.vue:38	-	-	-	-
+DUMP	renders	unresolved	plus	/home/ishaq2321/bb_tests/repositories/element-plus/packages/components/input-number/src/input-number.vue:39	-	-	-	-
+DUMP	renders	unresolved	ElOverlay	/home/ishaq2321/bb_tests/repositories/element-plus/packages/components/message-box/src/index.vue:3	-	-	-	-
+DUMP	renders	unresolved	DArrowLeft	/home/ishaq2321/bb_tests/repositories/element-plus/packages/components/pagination/src/components/pager.vue:26	-	-	-	-
+DUMP	renders	unresolved	MoreFilled	/home/ishaq2321/bb_tests/repositories/element-plus/packages/components/pagination/src/components/pager.vue:27	-	-	-	-
+DUMP	renders	unresolved	DArrowRight	/home/ishaq2321/bb_tests/repositories/element-plus/packages/components/pagination/src/components/pager.vue:53	-	-	-	-
+DUMP	renders	unresolved	ElOnlyChild	/home/ishaq2321/bb_tests/repositories/element-plus/packages/components/popper/src/trigger.vue:2	-	-	-	-
+DUMP	renders	unresolved	ElFocusGroupCollection	/home/ishaq2321/bb_tests/repositories/element-plus/packages/components/roving-focus-group/src/roving-focus-group.vue:2	-	-	-	-
+DUMP	renders	unresolved	ElRovingFocusCollectionItem	/home/ishaq2321/bb_tests/repositories/element-plus/packages/components/roving-focus-group/src/roving-focus-item.vue:2	-	-	-	-
+DUMP	renders	ambBoth	thumb	/home/ishaq2321/bb_tests/repositories/element-plus/packages/components/scrollbar/src/bar.vue:2	-	-	-	-
+DUMP	renders	ambBoth	bar	/home/ishaq2321/bb_tests/repositories/element-plus/packages/components/scrollbar/src/scrollbar.vue:26	-	-	-	-
+DUMP	renders	unresolved	ElSelectMenu	/home/ishaq2321/bb_tests/repositories/element-plus/packages/components/select-v2/src/select.vue:285	-	-	-	-
+DUMP	renders	unresolved	ElSelectMenu	/home/ishaq2321/bb_tests/repositories/element-plus/packages/components/select/src/select.vue:273	-	-	-	-
+DUMP	renders	unresolved	ElOptions	/home/ishaq2321/bb_tests/repositories/element-plus/packages/components/select/src/select.vue:300	-	-	-	-
+DUMP	renders	unresolved	PictureFilled	/home/ishaq2321/bb_tests/repositories/element-plus/packages/components/skeleton/src/skeleton-item.vue:3	-	-	-	-
+DUMP	renders	unresolved	SliderButton	/home/ishaq2321/bb_tests/repositories/element-plus/packages/components/slider/src/slider.vue:24	-	-	-	-
+DUMP	renders	unresolved	SliderMarker	/home/ishaq2321/bb_tests/repositories/element-plus/packages/components/slider/src/slider.vue:81	-	-	-	-
+DUMP	renders	unresolved	SplitBar	/home/ishaq2321/bb_tests/repositories/element-plus/packages/components/splitter/src/split-panel.vue:189	-	-	-	-
+DUMP	renders	unresolved	Check	/home/ishaq2321/bb_tests/repositories/element-plus/packages/components/steps/src/item.vue:20	-	-	-	-
+DUMP	renders	ambDeclOnly	Close	/home/ishaq2321/bb_tests/repositories/element-plus/packages/components/steps/src/item.vue:26	-	-	-	-
+DUMP	renders	ambBoth	loading	/home/ishaq2321/bb_tests/repositories/element-plus/packages/components/switch/src/switch.vue:54	-	-	-	-
+DUMP	renders	unresolved	ArrowUp	/home/ishaq2321/bb_tests/repositories/element-plus/packages/components/table/src/filter-panel.vue:97	-	-	-	-
+DUMP	renders	unresolved	ArrowDown	/home/ishaq2321/bb_tests/repositories/element-plus/packages/components/table/src/filter-panel.vue:98	-	-	-	-
+DUMP	renders	unresolved	HColgroup	/home/ishaq2321/bb_tests/repositories/element-plus/packages/components/table/src/table.vue:47	-	-	-	-
+DUMP	renders	unresolved	TableHeader	/home/ishaq2321/bb_tests/repositories/element-plus/packages/components/table/src/table.vue:51	-	-	-	-
+DUMP	renders	unresolved	TableBody	/home/ishaq2321/bb_tests/repositories/element-plus/packages/components/table/src/table.vue:97	-	-	-	-
+DUMP	renders	unresolved	TableFooter	/home/ishaq2321/bb_tests/repositories/element-plus/packages/components/table/src/table.vue:107	-	-	-	-
+DUMP	renders	ambDeclOnly	Close	/home/ishaq2321/bb_tests/repositories/element-plus/packages/components/tag/src/tag.vue:19	-	-	-	-
+DUMP	renders	unresolved	ArrowUp	/home/ishaq2321/bb_tests/repositories/element-plus/packages/components/time-picker/src/time-picker-com/basic-time-spinner.vue:47	-	-	-	-
+DUMP	renders	unresolved	ArrowDown	/home/ishaq2321/bb_tests/repositories/element-plus/packages/components/time-picker/src/time-picker-com/basic-time-spinner.vue:53	-	-	-	-
+DUMP	renders	unresolved	TimeSpinner	/home/ishaq2321/bb_tests/repositories/element-plus/packages/components/time-picker/src/time-picker-com/panel-time-pick.vue:5	-	-	-	-
+DUMP	renders	unresolved	TimeSpinner	/home/ishaq2321/bb_tests/repositories/element-plus/packages/components/time-picker/src/time-picker-com/panel-time-range.vue:12	-	-	-	-
+DUMP	renders	unresolved	ElTourSteps	/home/ishaq2321/bb_tests/repositories/element-plus/packages/components/tour/src/tour.vue:22	-	-	-	-
+DUMP	renders	unresolved	ElFixedSizeList	/home/ishaq2321/bb_tests/repositories/element-plus/packages/components/transfer/src/transfer-panel.vue:47	-	-	-	-
+DUMP	renders	unresolved	TransferPanel	/home/ishaq2321/bb_tests/repositories/element-plus/packages/components/transfer/src/transfer.vue:3	-	-	-	-
+DUMP	renders	unresolved	ArrowLeft	/home/ishaq2321/bb_tests/repositories/element-plus/packages/components/transfer/src/transfer.vue:30	-	-	-	-
+DUMP	renders	unresolved	ArrowRight	/home/ishaq2321/bb_tests/repositories/element-plus/packages/components/transfer/src/transfer.vue:40	-	-	-	-
+DUMP	renders	unresolved	ElNodeContent	/home/ishaq2321/bb_tests/repositories/element-plus/packages/components/tree-v2/src/tree-node.vue:53	-	-	-	-
+DUMP	renders	unresolved	FixedSizeList	/home/ishaq2321/bb_tests/repositories/element-plus/packages/components/tree-v2/src/tree.vue:6	-	-	-	-
+DUMP	renders	ambDeclOnly	ElTreeNode	/home/ishaq2321/bb_tests/repositories/element-plus/packages/components/tree-v2/src/tree.vue:18	-	-	-	-
+DUMP	renders	ambBoth	loading	/home/ishaq2321/bb_tests/repositories/element-plus/packages/components/tree/src/tree-node.vue:57	-	-	-	-
+DUMP	renders	unresolved	NodeContent	/home/ishaq2321/bb_tests/repositories/element-plus/packages/components/tree/src/tree-node.vue:59	-	-	-	-
+DUMP	renders	ambDeclOnly	ElTreeNode	/home/ishaq2321/bb_tests/repositories/element-plus/packages/components/tree/src/tree.vue:13	-	-	-	-
+DUMP	renders	unresolved	UploadDragger	/home/ishaq2321/bb_tests/repositories/element-plus/packages/components/upload/src/upload-content.vue:16	-	-	-	-
+DUMP	renders	unresolved	Document	/home/ishaq2321/bb_tests/repositories/element-plus/packages/components/upload/src/upload-list.vue:39	-	-	-	-
+DUMP	renders	unresolved	CircleCheck	/home/ishaq2321/bb_tests/repositories/element-plus/packages/components/upload/src/upload-list.vue:62	-	-	-	-
+DUMP	renders	unresolved	Check	/home/ishaq2321/bb_tests/repositories/element-plus/packages/components/upload/src/upload-list.vue:68	-	-	-	-
+DUMP	renders	ambDeclOnly	Close	/home/ishaq2321/bb_tests/repositories/element-plus/packages/components/upload/src/upload-list.vue:80	-	-	-	-
+DUMP	renders	unresolved	ZoomIn	/home/ishaq2321/bb_tests/repositories/element-plus/packages/components/upload/src/upload-list.vue:93	-	-	-	-
+DUMP	renders	unresolved	Delete	/home/ishaq2321/bb_tests/repositories/element-plus/packages/components/upload/src/upload-list.vue:101	-	-	-	-
+DUMP	renders	unresolved	UploadList	/home/ishaq2321/bb_tests/repositories/element-plus/packages/components/upload/src/upload.vue:3	-	-	-	-
+DUMP	renders	unresolved	UploadContent	/home/ishaq2321/bb_tests/repositories/element-plus/packages/components/upload/src/upload.vue:16	-	-	-	-
+DUMP	renders	unresolved	ElIconCheck	/home/ishaq2321/bb_tests/repositories/element-plus/play/app.example.vue:6	-	-	-	-
+DUMP	renders	unresolved	ElIconMenu	/home/ishaq2321/bb_tests/repositories/element-plus/play/app.example.vue:9	-	-	-	-
+DUMP	renders	unresolved	ElCarouselItem	/home/ishaq2321/bb_tests/repositories/element-plus/ssr-testing/cases/carousel.vue:7	-	-	-	-
+DUMP	renders	unresolved	ElDatePicker	/home/ishaq2321/bb_tests/repositories/element-plus/ssr-testing/cases/date-picker.vue:36	-	-	-	-
+DUMP	renders	unresolved	ElDatePicker	/home/ishaq2321/bb_tests/repositories/element-plus/ssr-testing/cases/date-time-picker.vue:21	-	-	-	-
+DUMP	renders	unresolved	ElDescriptionsItem	/home/ishaq2321/bb_tests/repositories/element-plus/ssr-testing/cases/descriptions.vue:3	-	-	-	-
+DUMP	renders	unresolved	ArrowDown	/home/ishaq2321/bb_tests/repositories/element-plus/ssr-testing/cases/dropdown.vue:14	-	-	-	-
+DUMP	renders	unresolved	ElMenu	/home/ishaq2321/bb_tests/repositories/element-plus/ssr-testing/cases/menu.vue:2	-	-	-	-
+DUMP	renders	unresolved	ElSubMenu	/home/ishaq2321/bb_tests/repositories/element-plus/ssr-testing/cases/menu.vue:4	-	-	-	-
+DUMP	renders	unresolved	ElPagination	/home/ishaq2321/bb_tests/repositories/element-plus/ssr-testing/cases/pagination.vue:4	-	-	-	-
+DUMP	renders	unresolved	ElSpace	/home/ishaq2321/bb_tests/repositories/element-plus/ssr-testing/cases/space.vue:2	-	-	-	-
+DUMP	renders	unresolved	ElTabs	/home/ishaq2321/bb_tests/repositories/element-plus/ssr-testing/cases/tabs.vue:2	-	-	-	-
+DUMP	renders	unresolved	ElTimePicker	/home/ishaq2321/bb_tests/repositories/element-plus/ssr-testing/cases/time-picker.vue:3	-	-	-	-
+DUMP	renders	unresolved	ElTimeline	/home/ishaq2321/bb_tests/repositories/element-plus/ssr-testing/cases/timeline.vue:2	-	-	-	-
+  owner channel (production rule, modelled): 313 row(s) carried metadata.owner · resolved 4 · declined 309 (ownerAbsent 294 · ownerAmbiguous 12 · direct 4 · noMember 3)
+  owner channel vs name model: 0 row(s) the name count called ambiguous/unresolved and the channel resolves; 63 row(s) the channel DECLINED whose name would have resolved — production holds those NULL (withdrawn binding)
+  qualified-name join: 0 row(s) resolved by the qualified-name join (the name model alone would not have resolved them) — slash branch: 0 of 2078 row(s) asked · namespace branch: 0 of 0 row(s) asked (the namespace branch is STRUCTURALLY IMPOSSIBLE in this language: no file publishes a module-kind symbol, so no bare target can be qualified)
+  case fold (project key space): 0 row(s) moved from unresolved to a declaration whose spelling differs only in case (this language is not opt-in: the fold is inert)
+  module-qualified resolution: 0 row(s) retargeted from '<Module>.<name>' to the leaf, because the claimed module's file is the ONE file in the repo declaring that name
+  module channel: 0 row(s) resolved through it — the claimed module's file declares the name once, so the qualified spelling names that declaration even where the bare name is NOT unique project-wide
+  module channel refusals: 0 row(s) where the module's file declares the name NOWHERE (a re-export, an unpublished record selector, or a class-instance name) and 0 where it declares it more than once
+  implements class-like resolution: 0 row(s) resolved by the class-like rule (the key's CLASS declarations under the bare, then the parenthesised, spelling; a member of the same name is not a rival for an `implements` row)
+incoming gate — vue
+corpus root: /home/ishaq2321/bb_tests/repositories (OVERRIDDEN by BB_CORPUS_ROOT — a DIFFERENT population from the default <corpus-root>/bb_tests/repositories; a rate measured here is not comparable with a rate measured there)
+population: 1008 parsed of 1008 sampled (corpus has 1008 .vue files across 1 repos; stride sample)
+population: admitted extensions = .vue (SOURCE: the CALLER'S ARGUMENT (an explicit set — deliberate, and the table's set is printed beside it)) (the ROUTER'S ONE TABLE says: .vue — SAME as this run) (ONE spelling) — PLUS a bare BASENAME equal to any of them WHEN THE ROUTER'S OWN DETECTION GIVES IT TO THIS LANE (`Makefile` has no extension to match, and an extension-only rule measured 129 files where the production router admits 1008 for THIS lane in THIS run — but the router's verdict is a LANGUAGE, not a spelling: `dart-sdk/sdk/bin/dart` is a bash script and is NOT this lane's file).
+project index: NOT USED — this is the per-file population, which is NOT the one production parses (re-run with --index to measure that one)
+excluded from that population: 0 tracked-but-absent/unreadable + 0 over the 1 MB cap  — above the cap the engine extracts structurally, not as an analyzer
+parse failures: 0   degraded (regex fallback): 0
+endpoint keys indexed: name + 5131 qualifiedName alias(es). A lane that publishes a file-scoped qualified name and targets that path is measured, not missed.
+ambiguous is counted by DECLARATION here. The kind-count is shown beside it because the fleet's earlier number used it, and the two differ by two orders of magnitude.
+resolution scope: PER PROJECT (the repository a file belongs to) — production's scope. `parallel-indexer.resolveRelationships` fills `target_symbol_id` only from a project-scoped qualified-name exact match, or from a bare name whose count in THAT project is exactly 1 (`_res_name.cnt = 1`, `WHERE s.project_id = ?`). A name that collides with a declaration in ANOTHER project is not ambiguous to production and is not counted as ambiguous here.
+
+TABLE 1 — PER PROJECT, the scope production resolves in (this is the verdict's):
+type          edges    resolved  collRes  amb(decl)  amb(kind)  unresolved  extOK   ext?    extFAIL  bindOK   bind?   bindFAIL  causeOK  causeFAIL
+----------------------------------------------------------------------------------------------------------------------------------------------------
+calls         7105     1173      0         297        154        1839        314     0       0        3482     0       0         0        0
+uses          3444     3252      0         0          0          45          0       0       0        147      0       0         0        0
+contains      631      631       518       0          0          0           0       0       0        0        0       0         0        0
+imports       3675     0         0         0          0          877         1199    1597    0        2        0       0         0        0
+references    3547     2054      0         21         0          707         371     0       0        394      0       0         0        0
+exports       25       2         0         0          0          23          0       0       0        0        0       0         0        0
+extends       1        0         0         0          0          0           1       0       0        0        0       0         0        0
+implements    0        0         0         0          0          0           0       0       0        0        0       0         0        0
+overrides     0        0         0         0          0          0           0       0       0        0        0       0         0        0
+instantiates  9        0         0         1          0          6           0       0       0        2        0       0         0        0
+decorates     0        0         0         0          0          0           0       0       0        0        0       0         0        0
+renders       1916     1434      0         23         16         436         0       0       0        23       0       0         0        0
+mixes_in      0        0         0         0          0          0           0       0       0        0        0       0         0        0
+part_of       0        0         0         0          0          0           0       0       0        0        0       0         0        0
+---------------------------------------------------------------------------------------------
+TOTAL         20353    8546      518       342        170        3933        1885    1597    0        4050     0       0         0        0
+collRes = of `resolved`: the target had MORE THAN ONE declaration, so production's tie-break chose the row — the indexer measures 37,318 of 49,729 such picks as WRONG · extOK = external claim the PROJECT CONFIRMS · ext? = claim no check can reach (no identifier owner, and no project fact for it) · extFAIL = claim the project REFUTES, counted against the lane
+bindOK = a target SPELLED as a binding (`<callable>\u0000<binding>`), which no declaration can answer · bind? = a separator with nothing after it · bindFAIL = marked as a binding but spelled so it CAN name a declaration, counted against the lane
+causeOK = bucket 3: the target names nothing here and the edge DECLARED why (a base beyond the run's reach), so it is stated rather than claimed — NEVER folded into resolved · causeFAIL = a declared cause whose own reason does not check out, counted against the lane
+amb(kind) is a SUBSET of amb(decl), printed beside it for comparison: resolved + amb(decl) + unresolved + bindOK + bind? + bindFAIL + extOK + ext? + extFAIL + causeOK + causeFAIL = the edge count, exactly.
+separator tripwire: 0 published key(s) contain `\u0000` of 20353 edges measured (0 required: a declaration name carrying it would make a binding claim unfalsifiable)
+    of those 1885 verified: 1885 by owner lookup in the key space, 0 against the project's own pubspec files + file list
+EDGES A MARKER SET EXPLAINS — NOT-RESOLVED, PLUS BINDINGS (diagnostic, PER PROJECT scope, up to 5 marker sets per type ordered by amb+unresolved, then any binding-bearing set):
+type          metadata KEYS on the edge                           resolved  amb      unres    extClaim  binding  cause
+--------------------------------------------------------------------------------------------------------------------------
+calls         callSiteStartIndex+calleeExpression+line+sfcDelegated+sfcLineOffset+sourceStartIndex+typescriptUnresolvedReceiver  181       176      674      0         0        0
+calls         callSiteStartIndex+calleeExpression+fileLevel+line+scopeName+sfcDelegated+sfcLineOffset+typescriptUnresolvedReceiver  27        76       545      0         0        0
+calls         callSiteStartIndex+calleeExpression+fileLevel+line+scopeName+sfcDelegated+sfcLineOffset  295       1        254      0         0        0
+calls         callSiteStartIndex+calleeExpression+line+owner+ownerEvidence+sfcDelegated+sfcLineOffset+sourceStartIndex  0         0        188      0         0        0
+calls         callSiteStartIndex+calleeExpression+line+sfcDelegated+sfcLineOffset+sourceStartIndex  657       9        112      0         0        0
+calls         callSiteStartIndex+calleeExpression+fileLevel+importedBinding+importedBindingName+importedBindingSpecifier+line+scopeName+sfcDelegated+sfcLineOffset  0         0        0        0         2454     0
+calls         callSiteStartIndex+calleeExpression+importedBinding+importedBindingName+importedBindingSpecifier+line+sfcDelegated+sfcLineOffset+sourceStartIndex  0         0        0        0         668      0
+calls         bindingKind+callSiteStartIndex+calleeExpression+line+localBinding+sfcDelegated+sfcLineOffset+sourceStartIndex  0         0        0        0         176      0
+calls         bindingKind+callSiteStartIndex+calleeExpression+line+localBinding+sfcDelegated+sfcLineOffset+sourceStartIndex+typescriptUnresolvedReceiver  0         0        0        0         109      0
+calls         callSiteStartIndex+calleeExpression+importedBinding+importedBindingName+importedBindingSpecifier+line+sfcDelegated+sfcLineOffset+sourceStartIndex+typescriptUnresolvedReceiver  0         0        0        0         63       0
+calls         bindingKind+callSiteStartIndex+calleeExpression+line+localBinding+owner+ownerEvidence+sfcDelegated+sfcLineOffset+sourceStartIndex  0         0        0        0         10       0
+calls         callSiteStartIndex+calleeExpression+fileLevel+importedBinding+importedBindingName+importedBindingSpecifier+line+scopeName+sfcDelegated+sfcLineOffset+typescriptUnresolvedReceiver  0         0        0        0         2        0
+  ⋯ OMITTED   3 further marker set(s) NOT printed above           13        35       66       226       0        0
+                ^ add these to the rows above or the type will not
+uses          isFieldAccess+line+owner+ownerEvidence+sfcDelegated+sfcLineOffset  4         0        45       0         0        0
+uses          bindingKind+isTemplateInterpolation+line+localBinding+sfcDelegated+sfcLineOffset  0         0        0        0         146      0
+uses          importedBinding+importedBindingName+importedBindingSpecifier+isTemplateInterpolation+line+sfcDelegated+sfcLineOffset  0         0        0        0         1        0
+imports       fileLevel+importedBindings+module+scopeName+sfcDelegated+sfcLineOffset  0         0        653      0         0        0
+imports       fileLevel+importedBindings+isTypeOnly+module+scopeName+sfcDelegated+sfcLineOffset  0         0        220      0         0        0
+imports       alias+fileLevel+importedBindings+module+scopeName+sfcDelegated+sfcLineOffset  0         0        4        0         0        0
+imports       alias+fileLevel+importedBindings+isExternalTarget+localBinding+module+scopeName+sfcDelegated+sfcLineOffset  0         0        0        0         1        0
+imports       fileLevel+importedBindings+isSideEffectImport+localBinding+module+scopeName+sfcDelegated+sfcLineOffset  0         0        0        0         1        0
+references    relationshipType+sfcDelegated+sfcLineOffset         119       18       395      0         0        0
+references    defaultKeys+defaults+isPropContract+relationshipType+sfcDelegated+sfcLineOffset+unresolved  0         0        74       0         0        0
+references    contractModule+isEmitContract+sfcDelegated+sfcLineOffset+unresolved  0         0        67       0         0        0
+references    isInjectContract+sfcDelegated+sfcLineOffset         0         0        54       0         0        0
+references    isProvideContract+sfcDelegated+sfcLineOffset        0         0        37       0         0        0
+references    importedBinding+importedBindingName+importedBindingSpecifier+relationshipType+sfcDelegated+sfcLineOffset  0         0        0        0         383      0
+references    importedBinding+importedBindingName+importedBindingSpecifier+line+sfcDelegated+sfcLineOffset  0         0        0        0         7        0
+references    bindingKind+localBinding+relationshipType+sfcDelegated+sfcLineOffset  0         0        0        0         4        0
+  ⋯ OMITTED   12 further marker set(s) NOT printed above          1931      3        80       370       0        0
+                ^ add these to the rows above or the type will not
+exports       isDefault+sfcDefaultExport                          0         0        23       0         0        0
+instantiates  line+sfcDelegated+sfcLineOffset                     0         1        5        0         0        0
+instantiates  fileLevel+line+scopeName+sfcDelegated+sfcLineOffset  0         0        1        0         0        0
+instantiates  fileLevel+importedBinding+importedBindingName+importedBindingSpecifier+line+scopeName+sfcDelegated+sfcLineOffset  0         0        0        0         1        0
+instantiates  importedBinding+importedBindingName+importedBindingSpecifier+line+sfcDelegated+sfcLineOffset  0         0        0        0         1        0
+renders       componentNameCandidates+componentNameNormalized+isComponentUsage+resolution+tagAsWritten+tagSpellingsWritten  1394      9        289      0         0        0
+renders       isComponentUsage                                    37        14       147      0         0        0
+renders       fileLevel+importedBinding+importedBindingName+importedBindingSpecifier+jsxElement+line+scopeName+sfcDelegated+sfcLineOffset  0         0        0        0         21       0
+renders       importedBinding+importedBindingName+importedBindingSpecifier+jsxElement+line+sfcDelegated+sfcLineOffset  0         0        0        0         2        0
+--------------------------------------------------------------------------------------------------------------------------
+extClaim = a claim on this marker set the project VERIFIED or that no check can reach · binding = edges on this marker set SPELLED as a binding · cause = edges on this marker set whose analyzer DECLARED why it could not reach the base (bucket 3; never a resolution, and its own column so it cannot be mistaken for one). Grouped by KEY only: a value would split one marker into a signature per symbol it names.
+
+TABLE 2 — PER CORPUS (one pooled key space; NOT the verdict's scope, shown because every earlier dart number in this programme was measured this way):
+type          edges    resolved  amb(decl)  unresolved  extFAIL
+-----------------------------------------------------------------
+calls         7105     494       976        1839        0
+uses          3444     965       2287       45          0
+contains      631      631       0          0           0
+imports       3675     0         0          877         0
+references    3547     779       1296       707         0
+exports       25       2         0          23          0
+extends       1        0         0          0           0
+implements    0        0         0          0           0
+overrides     0        0         0          0           0
+instantiates  9        0         1          6           0
+decorates     0        0         0          0           0
+renders       1916     1426      31         436         0
+mixes_in      0        0         0          0           0
+part_of       0        0         0          0           0
+-----------------------------------------------------------------
+TOTAL         20353    4297      4591       3933        0
+
+BINDING INTENT — the EXACT test beside the count model's upper bound (resolvedAmongCollision):
+  intended = a declaration in the edge's OWN FILE ON the edge's own line answers to the target
+  (exact only where the edge line IS the target symbol's line: contains, exports.)
+  For every other type the edge line is the READ SITE, so a same-file row is sameFileUnproven —
+  not wrong and not right; arbitraryTwin is the file-crossing class in both cases.
+  type          edges    intended  sameFileUnproven arbitraryTwin            nothingAnywhere  noTarget
+  calls         7105     0         1088             563                      5454             0
+  uses          3444     0         3297             0                        147              0
+  contains      631      631       0                0                        0                0
+  imports       3675     0         0                0                        3675             0
+  references    3547     0         2054             32                       1461             0
+  exports       25       2         0                0                        23               0
+  extends       1        0         0                0                        1                0
+  instantiates  9        0         0                1                        8                0
+  renders       1916     0         19               1458                     439              0
+  TOTAL         20353    633       6458             2054                     11208            0
+  INTENT CLOSURE: every row closes — intended+sameFileUnproven+arbitraryTwin+nothingAnywhere+noTarget == edges.
+  COLUMN NAMES SPELL THE MEANING, because a previous name cost a lane 45,967 edges of
+  false alarm: sameFileUnproven = the OWN FILE declares it (line inconclusive here);
+  arbitraryTwin = the OWN FILE DECLARES NOTHING and another file does — THIS is the
+  own-file-absent class; nothingAnywhere = NO FILE IN THE RUN declares it, which is NOT
+  the same question and is two orders of magnitude smaller on nim's calls row.
+  validated against the STORE by validation/m14/fixtures/hcl/tools/store-binding-truth.mts — its
+  own-file+own-line column is this class read off brain_relationship.target_symbol_id.
+CLAIM-CARRYING AMBIGUOUS EDGES — the amb(decl) column is NOT claim-aware. Its claim-carrying
+share, BY CLAIM KIND: 38 of this lane's 342 ambiguous edge(s) carry a claim — 0 VERIFIED · 0 NOT verified · 0 REFUTED · 0 CONTRADICTED · 38 OWN-FILE-SILENT · 0 n/a.
+    owner            VERIFIED 0 · not verified 0 · REFUTED 0 · CONTRADICTED 0 · OWN-FILE-SILENT 38 · n/a 0
+  ^ 38 OWN-FILE-SILENT: only ANOTHER file declares the target. **THIS IS NOT A
+    REFUTATION.** css's marker means "THIS FILE declares no --x" (real-css-analyzer.ts:115), and a
+    PER-FILE claim cannot be refuted by another file's declaration — yet the arbiter checked the
+    PROJECT key space and called all 180 of css's ambiguous edges contradicted. Some generic markers
+    are instead about a NAME'S ORIGIN (isStdlib, stdlibModule, nimStdlibModule), which this project
+    declaring a same-named symbol does not falsify either. A per-MARKER scope table would settle it
+    and does not exist, so this class is reported WITH ITS COUNT and NOT as a failure.
+  A CLAIM IS NOT A RESOLUTION: the outcome is deliberately untouched, because an edge can be BOTH
+  ambiguous and file-shaped, and subtracting the claim would HIDE a real collision rather than
+  resolve it. Size the repairable work from the VERIFIED count, not the raw amb(decl) column.
+
+CLAIM-CARRYING RESOLVED EDGES — the tie-break's DISCARDED claims, recorded because they were
+DROPPED. A claim that arrived on a row the OWN FILE already answered is now RECORDED, and it
+moved no count: 0 of this lane's 8546 resolved edge(s) carry a claim the
+tie-break settled — 0 VERIFIED · 0 NOT verified · 0 REFUTED · 0 CONTRADICTED · 0 OWN-FILE-SILENT · 0 n/a.
+    (none of this lane's 8546 resolved edge(s) carries a claim the tie-break settled — a
+     MEASURED zero of the class, not an absent block.)
+  A CLAIM IS NOT A RESOLUTION, AND A DISCARDED CLAIM IS NOT A DEFECT: the tie-break IS production's
+  own rule (the own file's declaration is the answer), so the claim is refuted rather than applied.
+  It is counted here so that "how many claim-carrying edges did the name model settle" is READABLE.
+
+AMBIGUOUS / UNRESOLVED TARGETS (worklist; counts sampled per type — don't read a type's absence here as a zero, read TABLE 1):
+  calls
+    amb  max                                        5 declarations  [class|constant|property]
+    amb  filter                                     4 declarations  [class|constant]
+    amb  focus                                      21 declarations  [constant|event|function]
+    amb  open                                       29 declarations  [constant|function|property]
+    unres  replace
+    unres  render
+    unres  toggleDark
+    unres  getBoundingClientRect
+    ^ amb: showing 4 of 25 collected + **50 omitted by the 25-name cap and never collected** · unres: showing 4 of 25 collected + **1538 omitted by the cap**. THIS LIST IS A SAMPLE — read TABLE 1 for the full counts.
+  uses
+    unres  value
+    unres  id
+    unres  address
+    unres  tag
+    ^ amb: showing 0 of 0 collected · unres: showing 4 of 18 collected. THIS LIST IS A SAMPLE — read TABLE 1 for the full counts.
+  imports
+    unres  ../../utils:isExternal
+    unres  ../../composables/dark:isDark
+    unres  ../../composables/dark:toggleDark
+    unres  ../icons/dark.vue:DarkIcon
+    ^ amb: showing 0 of 0 collected · unres: showing 4 of 25 collected + **821 omitted by the cap**. THIS LIST IS A SAMPLE — read TABLE 1 for the full counts.
+  references
+    amb  Node                                       3 declarations  [type]
+    unres  Link
+    unres  VersionChangelog
+    unres  Sponsor
+    unres  HTMLButtonElement
+    ^ amb: showing 1 of 1 collected · unres: showing 4 of 25 collected + **565 omitted by the cap**. THIS LIST IS A SAMPLE — read TABLE 1 for the full counts.
+  exports
+    unres  default
+    ^ amb: showing 0 of 0 collected · unres: showing 1 of 1 collected. THIS LIST IS A SAMPLE — read TABLE 1 for the full counts.
+  instantiates
+    amb  Node                                       3 declarations  [type]
+    unres  Store
+    unres  Color
+    unres  Segmenter
+    unres  TableLayout
+    ^ amb: showing 1 of 1 collected · unres: showing 4 of 5 collected. THIS LIST IS A SAMPLE — read TABLE 1 for the full counts.
+  renders
+    amb  ElButtonGroup                              2 declarations  [class|constant]
+    amb  calendar                                   2 declarations  [class|constant]
+    amb  timer                                      4 declarations  [variable]
+    amb  loading                                    23 declarations  [class|constant]
+    unres  IRiExternalLinkLine
+    unres  ClientOnly
+    unres  VPEditLink
+    unres  ArrowLeft
+    ^ amb: showing 4 of 9 collected · unres: showing 4 of 25 collected + **386 omitted by the cap**. THIS LIST IS A SAMPLE — read TABLE 1 for the full counts.
+
+VERDICT: FAIL — CLAUSE 1 (every edge resolves, or carries a claim the project verifies) FAILS — 4275 ambiguous/unresolved + 0 refuted claim(s) + 1597 claim(s) no check can reach (ext? 1597, bind? 0)  --  342 ambiguous + 3933 unresolved of 20353 edges, resolved against the file's OWN PROJECT (production's scope); 1597 external claim(s) unverifiable (1885 verified + 1597 unverifiable external)
+  clause 1 FAIL — every edge resolves, or carries a claim the project verifies
+           4275 ambiguous/unresolved + 0 refuted claim(s) + 1597 claim(s) no check can reach (ext? 1597, bind? 0)
+  clause 2 ok   — every ambiguous/unresolved edge classified by a NAMED cause, with a measured count
+           no edge carries a declared cause (residual 4275)
+  clause 3 ok   — each cause fixed over the SAME population, or ruled with a RUN FALSIFIER
+           no declared cause carries a count, so there is nothing to rule
+  clause 4 ok   — extFAIL / bindFAIL / causeFAIL = 0
+           extFAIL 0 · bindFAIL 0 · causeFAIL 0
+  (the same edges under the pooled corpus key space: 4591 ambiguous + 3933 unresolved — that number is about the CORPUS's name collisions, not about resolution as production performs it)
+instrument self-test: PASS (control fired)
+
+Scope of a PASS: this population, this analyzer digest, resolution only. It does NOT
+say the edges point at the RIGHT declaration — that is differential.ts's question.
