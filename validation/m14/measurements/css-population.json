@@ -1,7 +1,7 @@
 {
   "instrument": "validation/m14/census/css-extended-census.ts (population half)",
-  "rule": "git-tracked per checkout · exts css,less,sass (script/m14/language-extensions.ts) · present on disk · <=1MiB · dedup realpath · root .corpus",
-  "root": ".corpus",
+  "rule": "git-tracked per checkout · exts css,less,sass (script/m14/language-extensions.ts) · present on disk · <=1MiB · dedup realpath · root /home/ishaq2321/bb_tests/repositories",
+  "root": "/home/ishaq2321/bb_tests/repositories",
   "extensions": [
     "css",
     "less",
