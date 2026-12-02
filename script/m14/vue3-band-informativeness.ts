@@ -72,7 +72,7 @@ function bandOf(c: unknown): Band {
 interface Cell { total: number; binds: number }
 
 async function main() {
-  const { files, overCap } = population()
+  const { files, scriptFiles, overCap } = population()
 
   // PASS 1 — every result, retained (1,155 files is small enough to hold).
   const results: Array<{ rel: string; res: any }> = []

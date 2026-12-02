@@ -737,11 +737,42 @@ overall   %@1.0 = 22.1   %>=0.9 = 83.5   %<0.9 = 16.5   %<0.7 = 6.70
 tokens    {"1": 5,511, "0.95": 6,946, "0.9": 8,354, "0.6": 1,670, "0.85": 370, "0.8": 2,071}
 ```
 
-### The verdict: the column is honest, and the `calls` tail is not the risk
+### The verdict: mixed — the column is honest for `uses`/`imports`, and `calls` carries NO information
 
-**`calls` is 100% at ≥0.9 and NONE at `1.0`.** That is the relation where the analyzer knows least — 71.3% of the
-`calls` tail names nothing the repository declares — and **it is exactly where the lane states a band rather than
-a certainty.** No `calls` row is sold as a fact.
+**★ `calls` is emitted at a hardcoded `0.9` — one value for the whole relation, bound and unbound rows alike.**
+A band is only a signal if it separates, and this one cannot: **there is nothing to separate.** Measured at the
+emission site on `element-plus` (1,008 admitted `.vue` parsed, 1,215 script files scanned into the declared-name
+set, 7,688 names), HEAD `12ba6d1e6`, analyzer `47584fdde073dee8`:
+
+```
+calls rows = 7,105   bound 4,275 (60.2%)   UNBOUND 2,830 (39.8%)
+distinct targets 1,046 · boundNames 833 · unboundNames 213
+
+band        bound   unbound   unbound%
+0.9-<1.0    4,275     2,830        100
+```
+
+**Every `calls` row in the corpus is at 0.9** — not one at `1.0`, not one below 0.9. The emission site is a
+literal, not a computation: `real-typescript-analyzer.ts:9506` and `real-javascript-analyzer.ts:3376` both write
+`type: Calls, confidence: 0.9`, and vue's `<script>` blocks delegate to those two producers. The rows that name
+nothing are overwhelmingly the language's own globals — `computed` 578 · `map` 128 · `watch` 122 · `is` 96 ·
+`includes` 81 · `nextTick` 76 · `unref` 69 · `reactive` 58 · `inject` 57 · `onMounted` 54 · `forEach` 50 — and each
+one is published at the same 0.9 as a call that binds to a declaration in the same file.
+
+**Why this matters even though it is not `1.0`.** Two things compose into a real defect rather than a cosmetic one:
+
+1. **0.9 clears the 0.7 honesty floor**, so `classifyEvidenceTier` (`real-vue-analyzer.ts:3666-3690`) falls through
+   to `evidenceClass = "usage_contextual"` — a legend tier that `src/lsp/evidence_tier.ts` rule 1 makes **final**
+   (never re-derived, never re-upgraded). Nothing downstream can ever demote these rows, because the analyzer is
+   the last place the floor can be applied.
+2. **A constant carries zero information.** A reader who sees 0.9 on a `calls` row learns the constant, not the
+   row. The earlier draft of this section read *"no `calls` row is sold as a fact"* from the fact that no row is at
+   `1.0`; **that inference was wrong** — with a single value present, "not 1.0" says nothing about confidence.
+
+**This is the F31/PascalCase lesson in a new place:** the fabrication pass 1 caught was emitted at **0.5** and the
+column did flag it. The `calls` constant is the opposite failure — a number high enough to look like a considered
+judgement and uniform enough to be no judgement at all. **Honest state: not fixed, named.** A per-row confidence
+would have to be derived from whether the callee leaf binds, which is resolution work this lane has not done.
 
 **`1.0-but-heuristic-evidence` is 0 for every type** — there is no row claiming certainty while carrying
 heuristic-evidence metadata. That is the check that matters, and it is the one a store-level audit cannot make.
@@ -759,11 +790,13 @@ means. **A sub-0.7 band is a heuristic by this project's honesty contract, and t
 
 ### What this does NOT establish
 
-The band **counts** above are measured; the **informativeness** of each band (does a 0.9 row resolve better than
-a 0.6 row?) is **not** measured for this lane — `script/m14/vue3-band-informativeness.ts` throws
-(`ReferenceError: scriptFiles is not defined` at `:101`) and the probe needs fixing before that half can be
-claimed. **A band that separates nothing is a number, not a signal**, and this lane has not yet shown that its
-bands separate.
+The band **counts** above are measured, and the `calls` band is now **measured to be empty as a signal** (one value,
+so nothing separates). For the remaining types the **informativeness** of each band is still unmeasured — the
+cross-tabulation needs a declared-name set that includes the sibling `.ts/.js` files, because a contract target is
+routinely declared beside the SFC (`affix.vue` references `AffixProps`, which is an interface in `affix.ts`). **A
+`.vue`-only denominator reports those correct rows as unbound and manufactures the very defect it is looking for —
+measured, on this lane, which is why the first draft of that probe was discarded rather than published.** A band
+that separates nothing is a number, not a signal.
 
 ## Corpus validation
 
