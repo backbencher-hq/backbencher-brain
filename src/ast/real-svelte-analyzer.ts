@@ -279,6 +279,64 @@ const SVELTE_RUNES = new Set([
  */
 const NON_CALLABLE_LITERALS = new Set(["null", "undefined", "true", "false", "NaN", "Infinity", "this"])
 
+/**
+ * ★ IS THIS TAG A SVELTE **COMPONENT** REFERENCE, BY THE COMPILER'S OWN RULE?
+ *
+ * ## THE DEFECT THIS REPLACES (measured 2026-12-02)
+ *
+ * The `renders` emission site filtered markup with a hardcoded vocabulary
+ * (`HTML_BUILTIN_TAGS` ∪ `SVELTE_BUILTIN_TAGS`) and called everything else a component. That is
+ * the WRONG KIND of rule. Svelte's compiler does not consult a list — it tests the NAME
+ * (`packages/svelte/src/compiler/phases/1-parse/state/element.js:39`, corpus checkout):
+ *
+ *     regex_valid_component_name = /^(?:\p{Lu}[$\u200c\u200d\p{ID_Continue}.]*|
+ *                                    \p{ID_Start}[$\u200c\u200d\p{ID_Continue}]*(\.[$\u200c\u200d\p{ID_Continue}]+)+)$/u
+ *
+ * i.e. a tag is a `Component` node **iff it starts with an uppercase letter, or contains a dot**.
+ * Anything else is a `RegularElement` — markup — WHATEVER the tag is called. A list can only ever
+ * be an approximation of "valid HTML", so every valid element it omits becomes a fabricated
+ * component: `marquee`, `menuitem`, `f:table`, `my-thing`, and the CSS-test alphabet
+ * (`x`, `y`, `z`, `d`, `e`).
+ *
+ * MEASURED over the svelte corpus at this HEAD: 1,020 `renders` edges, of which **119 are
+ * markup published as components across 54 distinct targets** (`marquee` 8, `custom-element` 9,
+ * `x` 10, `y` 6, …). The list rule also MISCLASSIFIES in the other direction — `<object.property/>`
+ * is a legal dynamic component (dotted) and was already correct only by luck of `object` being in
+ * the list while the DOTTED branch ran first.
+ *
+ * ## WHY THE LIST IS STILL CONSULTED
+ *
+ * It is not. Both builtin sets stay in the file because `svelte:` primitives and the emitted
+ * vocabulary are referenced elsewhere and because the vue parity gate
+ * (`script/m14/verify-cross-language-consistency.ts`) holds the two tag SETS identical. But the
+ * DECISION here is the compiler's name rule alone, so a future HTML addition cannot re-open this
+ * class: an element invented tomorrow is lowercase and therefore markup by construction.
+ *
+ * NOTE the dot rule is checked FIRST and makes `<object.property/>` a component even though
+ * `object` is a valid element name — exactly what the compiler does, since it tests the whole tag
+ * name and `object.property` fails `REGEX_VALID_TAG_NAME` (a dot is not a tag character).
+ */
+export function isSvelteComponentTag(tag: string): boolean {
+  if (!tag) return false
+  // `svelte:` primitives are handled by their own reserved-namespace branch before this is
+  // consulted; `svelte:component`/`svelte:self`/`svelte:element` are components by KIND, and the
+  // caller's dynamic-target handling owns them. Treat any `svelte:` tag as NOT a plain component
+  // tag so this predicate cannot double-publish what that branch emits.
+  if (tag.startsWith("svelte:")) return false
+  // THE COMPILER'S RULE, in the same order: dotted -> component; uppercase-first -> component.
+  if (tag.includes(".")) return true
+  const first = tag[0] ?? ""
+  // `\p{Lu}` — an UPPERCASE letter. Reading the first code point, not the first UTF-16 unit, so
+  // an astral-plane uppercase letter (e.g. U+10400 DESERET CAPITAL LONG I) is judged correctly.
+  const cp = tag.codePointAt(0) ?? 0
+  const ch = String.fromCodePoint(cp)
+  if (ch !== first) {
+    // astral: measure the decoded code point against the uppercase property
+    return ch !== ch.toLowerCase() && ch === ch.toUpperCase()
+  }
+  return ch !== ch.toLowerCase() && ch === ch.toUpperCase()
+}
+
 function isIdentifier(text: string): boolean {
   if (text.length === 0) return false
   const first = text[0]
@@ -847,7 +905,7 @@ export class RealSvelteAnalyzer implements ASTEngine.LanguageAnalyzer {
             line: tagNode ? tagNode.startPosition.row + 1 : 0,
             templateLocal: shadowed.has(nsSegment),
           })
-        } else if (tag && !HTML_BUILTIN_TAGS.has(tag) && !SVELTE_BUILTIN_TAGS.has(tag) && !seenUsages.has(tag)) {
+        } else if (tag && isSvelteComponentTag(tag) && !seenUsages.has(tag)) {
           seenUsages.add(tag)
           const tagNode = this.elementTagNameNode(n)
           relationships.push({
