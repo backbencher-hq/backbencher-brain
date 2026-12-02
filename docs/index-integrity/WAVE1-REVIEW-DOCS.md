@@ -359,10 +359,23 @@ Three separate degradations, all declared, all in one line:
 3. The census is **13,653 orphans** on a repository whose own `script/`-heavy structure makes many
    of them provably called (ledger L8 records exactly this class of false positive).
 
-**Expected:** the orphan answer states which of its 13,653 candidates could actually be *tested*
-against import evidence, not just how many import rows existed. Today "0 file(s) cleared" is
-printed and the census is presented as the finding — a gate that has the evidence and derives
-nothing from it.
+**Expected:** the orphan answer states which of its candidates could actually be *tested* against
+import evidence, not just how many import rows existed. Today "0 file(s) cleared" is printed and the
+census is presented as the finding — a gate that has the evidence and derives nothing from it.
+
+**Re-measured 40 minutes later** (the index is being reindexed concurrently by the fixer agents, so
+the census counts move; the *invariant* does not):
+
+```
+[scan: 16104 orphan candidate(s) (orphaned_function=9100 orphaned_file=6642 orphaned_class=362)]
+[usage-evidence: refused 7940 row(s) (selfLoop=1428, inferred=441, lowConfidence=6071);
+ imports: 33890 row(s), 88 attributed to a file, 0 resolved, 0 file(s) cleared]
+```
+
+The orphan census moved 13,653 → 16,104 and the import count 32,449 → 33,890, while
+**`88 attributed to a file, 0 resolved, 0 file(s) cleared` is byte-identical across both runs**.
+That stability is the finding: the arm is not deriving less because the corpus is bad this run, it
+derives **nothing** by construction.
 
 **Adjacent note.** L8 proves the *top* orphans are false positives caused by a truncated parse.
 D4 is the different, upstream fact: **the usage-evidence arm is structurally unable to clear
@@ -759,3 +772,74 @@ that nothing wires.
 ---
 
 *End of current file state. Sections are appended as findings are proven.*
+
+---
+
+## Appendix — reproduction scripts
+
+Every finding above names a command that can be re-run. The four scratch scripts under `/tmp` are
+reproduced here so the evidence survives the /tmp cleanup that a later session will not notice.
+
+**`/tmp/orphan-files.mjs`** — linear whole-file unreferenced-module scan (backs D2, D5, D6).
+Resolves every relative specifier in `src/`, `script/`, `bin/`, `ide/`, `test/`, `validation/` and
+reports `src/` modules no other code file imports. Output at measurement: 317 code files, 9
+unreferenced, 2,262 lines.
+
+**`/tmp/denylist-probe.mts`** — calls the three production name-admission functions on the same
+inputs (backs D2, D3). `isDenylistedSymbolName` (the dead module), `keepSymbol` (parse path),
+`makeStoreableName(...).isStoreable` (store path). Printed **54** disagreement rows — 7 names × 8
+languages — all of the form `module=false keepSymbol=true storeableName=false`.
+
+**`/tmp/orphan-gate-probe.mjs`** — re-implements both reachability floods (backs D9): the gate's own
+(`roots = Object.values(scripts)`) and the honest one (`roots = the scripts CI and npm run verify
+actually run`), then diffs the resulting wired sets. Printed **88** verifiers that are wired under
+the first definition and unreachable under the second.
+
+**`/tmp/npmreach.mjs`** — npm-script reachability from CI roots (backs D9, D16). Printed: 96 scripts
+total, 3 reachable from CI roots, 42 from `npm run verify`, **52 reachable from neither**.
+
+**`/tmp/vacuous.mjs`** — replays `verify-backbone.ts`'s two I2 predicates with `flagged = []`
+(backs D10). Printed both invariants `true` while examining **0** rows.
+
+**The two "gate is red" runs are one command each and need no script:**
+
+```
+npx tsx script/m64/verify-actionability.ts   # D1  -> EXIT=1, 3 FAIL, "19 checks" vs the asserted 14
+npx tsx script/m61/verify-orphan-gates.ts    # D9  -> EXIT=1, 7 FAIL across G1/G2/G3/G5
+npx tsx validation/index-integrity/verify-backbone.ts  # D10/D15 -> 31/31 PASS, EXIT=0
+npx tsx script/m62/verify-gates-can-fail.ts  # D12 -> "PASS", EXIT=0, invoked by nothing
+```
+
+**D3's end-to-end fixture** is two files and one index command:
+
+```
+mkdir -p /tmp/namefx && cd /tmp/namefx
+printf 'export function self(fn){return fn}\nexport function source_file(p){return p}\nexport function root(){return 1}\nexport function program(){return 2}\nexport function me(){return 3}\nexport function kept(){return 4}\n' > pkg.js
+BB_DATA_DIR=/tmp/namedata npx bb index /tmp/namefx --no-setup
+sqlite3 -readonly /tmp/namedata/projects/*/brain.db "SELECT name FROM brain_symbol ORDER BY name;"
+# -> Widget, kept, kept2        (kept survives; self, source_file, root, program, me are dropped)
+```
+
+---
+
+## Method note — how each finding was falsified before filing
+
+Every "dead code" row in this file carries the grep that shows **no importer**, and I ran the grep a
+second way (whole-file specifier resolution) rather than trusting one regex: D2, D5 and D6 are all
+confirmed by *both* methods and by `git grep` over the whole tracked tree. Three candidates that
+`bb_patterns` ranked as orphans were **rejected** by this method and are not filed:
+
+- `populateOverrideCompanion` — ranked orphan #9 by `bb_patterns`, but is dynamically imported at
+  `src/ast/parallel-indexer.ts:8604` and called at `:8636`. **False orphan, not filed.**
+- `showHubPanel` — ranked #35, called from `ide/vscode/src/hover-commands.ts:252,259`. **Not filed.**
+- `swiftDeclarationName` — reported as an orphan by `bb_patterns` at 70 % confidence, but it is
+  referenced inside its own module at `swift-declaration-spec.ts:329`. Its *module* is the finding
+  (D6); the *function* is not an orphan and is not filed as one.
+
+That last one is worth stating plainly, because it is the same defect this file is about:
+`bb_patterns` scored `swiftDeclarationName` as an orphan at 70 % while the symbol is used 200 lines
+below its declaration, inside the same file. The orphan detector's blind spot and D4's "0 file(s)
+cleared" are the same arm.
+
+Two claims I checked and could **not** falsify, so they are recorded as measured-sound in the
+summary above rather than filed: the 16-tool count and the 50-language enumeration.
