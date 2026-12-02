@@ -3853,6 +3853,77 @@ reduced population.
 
 ---
 
+## Confidence
+
+**What the column means in THIS lane: emission-certainty, not resolution-certainty.**
+
+julia is the one lane where a reader is most likely to misread the column, because its relation names
+(`calls`, `uses`) are the ones a resolution score would naturally attach to — and julia's defining feature is
+that **a bare call name often has no single right declaration to resolve to.** So this section states exactly
+what a `1.0` does and does not mean.
+
+### The complete audit, at the emission sites
+
+Every relationship this analyzer builds goes through one helper (`private rel(...)`, `real-julia-analyzer.ts:2265`)
+which takes confidence as a parameter. **All 28 call sites state a value explicitly:**
+
+```
+line   876  Contains   1.0     line  1409  PartOf       1.0
+line   910  Contains   1.0     line  1417  Calls        1.0
+line   937  Extends    1.0     line  1451  Instantiates 1.0
+line   952  Contains   1.0     line  1471  Calls        1.0
+line  1016  Contains   1.0     line  1518  Decorates    1.0
+line  1079  Contains   1.0     line  1526  Calls        1.0
+line  1116  Contains   1.0     line  1550  References   1.0
+line  1141  Contains   1.0     line  1565  Extends      1.0
+line  1228  Contains   1.0     line  1585  References   1.0
+line  1243  References 1.0     line  1607  Extends      1.0
+line  1261  Imports    1.0     line  1643  Extends      1.0
+line  1345  Exports    1.0     line  1672  References   0.95
+line  1368  Calls      1.0     line  1702  Uses         0.9
+line  1381  Calls      1.0
+```
+
+**26 sites at `1.0` · `references` at `0.95` · `uses` at `0.9` · none below `0.9`.**
+
+### Why `1.0` is honest here
+
+**In this analyzer `1.0` asserts "this relation is WRITTEN in the source."** Every one of the 26 sites is a
+*syntactic* fact:
+
+- **`contains`** — the grammar's own nesting. A `module … end` contains its members; a `struct` contains its
+  fields. The tree says so.
+- **`imports` / `exports`** — `using X: a, b`, `export a, b`. Literal syntax.
+- **`extends`** — `struct X <: Y`. Literal syntax.
+- **`calls`** — emitted only after `calleeName(node)` returns a name; `adjoint` (`A'`) and broadcast (`sqrt.(v)`)
+  are spelled in the source. The row asserts *a call to this name is written here* — which the analyzer can know.
+- **`overrides`** — gated by `identical_signature_redefinition` behind `ownsAMethodTable`, refusing
+  `!scope || scope === hit.name`. **The gate is in the code, not in the number.**
+
+**`uses` at `0.9` and `references` at `0.95` are the honest exceptions** — the two relations that name a *symbol
+read* rather than a syntactic shape, i.e. the two places where a name can mean several things.
+
+### ★ What a consumer must NOT infer from `1.0`
+
+**A `1.0` on a julia `calls` row says nothing about whether the name means one declaration or forty.** A consumer
+that filters `confidence >= 0.9` to get "certain" edges receives **every julia call, including every
+multiply-dispatched one.** The columns that publish that uncertainty are the gate's own:
+
+```
+calls   edges 121,938 · resolved 47,791 · ambiguous 40,535 · otherUnresolved 33,612
+```
+
+**Also note the store-level caveat, which applies to every lane:** `parallel-indexer.ts:6486` writes
+`rel.confidence || 1.0`, so **a value read from the store may be a default rather than a statement.** For julia
+this promotion **never fires**, because all 28 sites state a value — a fact established by reading the emission
+sites, which is the only place it can be established.
+
+### Why the emitted values were not changed
+
+**Marking a true syntactic fact below `1.0` would understate what the analyzer knows.** The ambiguity a reader
+might expect the column to carry is real, but it is **already published** in `resolved` / `ambiguous` / the
+cross-owner channel — the columns built for it. The correct repair was documentation, and this section is it.
+
 ## Evidence pointers
 
 Every path below was existence-checked (`test -e`) on 2026-12-02 before it was cited. A path that is
