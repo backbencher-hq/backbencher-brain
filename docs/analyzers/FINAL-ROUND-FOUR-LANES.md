@@ -2467,3 +2467,53 @@ closes exactly on 485,763, and that is a decision to take with the measurement i
 **Its `causeOK = 0` proof is the wave's best mechanism argument**, lead-verified in code: `targetOwner()`
 returns `null` for a bare target (`dot <= 0`), so a cause claim on 91.0% of its rows would be **refuted by
 construction** — emitting it would have manufactured `causeFAIL`. The price went into the declaration instead.
+
+## html — verified at all five conditions (`552a3468f`). The wave's largest disclosed defect.
+
+The lane's turn was killed mid-verification, so the lead re-ran its recipe and reproduced its numbers.
+
+```
+type          edges     resolved   amb(decl)  unresolved  extOK      bindOK    causeOK   residual
+TOTAL           761649     195834      12854       92164     443400     17397         0     105018
+PARTITION EXACT: 195834 + 12854 + 92164 + 443400 + 17397 + 0 = 761649
+residual = amb(decl) + unresolved = 12854 + 92164 = 105018
+```
+Gates re-run by the lead: fixtures **20/20**, mutants **59/59 caught**, `tsc` clean.
+
+**`bindFAIL 1 → 0`, and it was a real refutation, not a limitation.** A CommonJS export written
+`exports["configuration-cache-report"]` in a browserify UMD prelude inside the corpus file
+`proxicall/android/build/reports/problems/problems-report.html:658` — a line the lead confirmed exists. The
+property is **real**; its **spelling** (a hyphenated string key) can name no declaration, so the arbiter
+refuted the `moduleExports` claim. `isDottedJsName` accepts exactly what the arbiter's own rule accepts:
+claim suppressed, **edge still published**. Lead-probed by execution:
+
+```
+identifier CJS key   exports=["foo","bar"]                  <- unchanged
+dotted CJS key       exports=[]                             <- suppressed
+hyphenated CJS key   exports=["configuration-cache-report"] <- edge kept, claim suppressed
+```
+
+### The 63,428-edge defect this page discloses
+
+Of 92,164 unresolved, **63,428 have a target file that EXISTS ON DISK and is not resolved**, because the
+gate's `facts.files` is **admission-scoped to html**. Of those, **63,448 are resource targets** (`.js` 31,191 ·
+`.css` 22,080 · `.svg` 4,282 · extensionless 3,731 · `.png` 1,675 · other 463) and **exactly 1** is an HTML
+document — the documented over-cap `third_party/trace_viewer_full.html` (2.62 MB), correctly unclaimed.
+
+**Owner: the gate, not this analyzer.** That is the right attribution and it is now the largest single priced
+item in the wave.
+
+Residual priced by carrier, partition EXACT: FILE-IN-CORPUS 63,428 · FILE-OUTSIDE 12,543 · BARE NAME 15,719
+(`uses` 11,086 · `calls` 4,589 · `instantiates` 42 · other 2) · NOT-NAME-SHAPED 474 = **92,164**.
+
+### THE LEAD MISREAD HTML'S COLUMNS THREE TIMES
+
+Recorded because it is the same class the round keeps finding. The lead read `unresolved` as `amb(decl)` and
+backwards, called a 63,448-vs-63,428 gap a discrepancy that was not there, and declared a partition MISMATCH
+twice on a partition that closes **exactly**. The merge-script header says it plainly:
+
+> `amb(kind)` is a SUBSET of `amb(decl)` and is reported BESIDE, never added. `collRes` is a subset of
+> `resolved` and is likewise reported beside.
+
+**A column that is a subset looks exactly like a column that is a term unless you read the header** — and the
+lead read the numbers before the header, twice. The lane was right and the verification was wrong.
