@@ -137,3 +137,70 @@ brief.
 The solidity doc's own claim — *"49 mutants, all caught"* — cited **a log that was never committed.** The
 lane found that while checking my numbers and fixed it. **A claim whose evidence is missing is not made true
 by being plausible**, and the delivered state is 50 mutants that fire, now measured.
+
+---
+
+## WAVE 4 — ALL FOUR LANES CLEAR THE ARBITER (2026-12-02, ~90 minutes in)
+
+```
+  lane     sections   dead cites  dup headings  digest
+  vue      11/11      0           0             ok
+  svelte   11/11      0           0             ok
+  solidity 11/11      0           0             ok
+  julia    11/11      0           0             ok
+```
+**From a starting state of 8/11 and 10/11 with twenty-four dead citations and four stale-or-absent digests
+to four clean passes.** Four lanes, four artifacts, one wave — and the wave's four agent sessions died **six
+times between them** while doing it, so this is a measure of what survived, not of what was attempted.
+
+### What each lane actually did to get here
+
+- **solidity** (`4d7fb3ceb`) — 8/11 → 11/11, 6 dead cites → 0. Verified every dead path absent **repo-wide
+  with `find`, not by assertion**, then **superseded rather than deleted**: two paths were never committed
+  and were repointed at the real `script/m14/spec/solidity-spec-table.json`; two gate JSONs kept their
+  figures with the missing source disclaimed and re-derivable; `src/parser.c` reworded as historical
+  (a gitignored regenerated file, not a deliverable). Supplied the 3 missing sections **from measurement** —
+  a 124-type unsupported census reduced to 102 handled with 17 `internal_silent` individually named.
+- **svelte** (`5e52516de`) — the hardest artifact defect of the wave: the instrument had **no `edges` key at
+  all**, so every total was `None`. Restored the column for **14/14 rows by derivation with a closure proof**
+  rather than by inventing a number. Also 4 dead cites → 0 and a stale digest → ok.
+- **julia** (`4cff33bc1`) — 8/11 → 11/11, 0 dead cites, and it **corrected a differential figure it had
+  fabricated itself** rather than keep a plausible number.
+- **vue** (`64be44f9a`) — 4 dead cites → 0, and it closed them **by making the artifacts REAL, not by
+  striking them**: one "path" was never a path (it is the construct-census key `script:class-with-implements`,
+  spelled like a filename); one corpus sample was **regenerated from its own stated selection rule**
+  (164 + 62 + first-174 = 400, verifying the arithmetic); and the two dated measurement files were
+  **re-measured at the current digest and committed under the dates they were actually run** — it explicitly
+  refused to write a Dec-2 run into an Oct-25 filename. **That refusal is the single best decision any lane
+  made today.**
+
+### The lead's own errors, logged so the record is usable
+
+Three wrong-query errors in two waves, all mine:
+1. **scala `renders`** — grepped the artifact name `scalajs-dom`, not the package `scalajs.dom`.
+2. **kotlin `withRange 0.0%`** — read `s.range` when the analyzer uses top-level `startLine`.
+3. **this wave's "zero mutants"** — grepped `id: "<lane>/` inline when **seven lanes spread their tables in
+   from `script/m60/`**. Corrected by *running* it: **solidity 50/50 caught, julia 32/32 caught.**
+
+**The rule: prefer RUNNING the thing to SEARCHING for it, and always state the query beside the count.**
+
+### Vue's re-verified whole-population baseline (the wave's first full arm)
+
+1,155 `.vue` files, 6 repos, one process, `index=no`:
+```
+calls        7,956 edges · 1,364 resolved · 303 amb(decl) · 154 amb(kind) · 2,244 unresolved · 427 extOK
+uses         5,601 edges · 4,123 resolved
+contains     1,469 edges · 1,469 resolved
+imports      3,898 edges ·     0 resolved · 1,086 unres · 1,205 extOK · **1,605 ext?**  ← unverifiable claims
+references   3,569 edges · 2,070 resolved
+exports        146 edges ·     2 resolved
+renders      2,261 edges · 1,501 resolved · 709 unresolved
+TOTAL       24,926 edges · 10,536 resolved · 394 amb(decl) · 175 amb(kind) · 5,176 unresolved
+```
+`extFAIL 0 · bindFAIL 0 · causeFAIL 0`, closure EXACT. **Delta from the committed record: +17 rows, all in
+`uses`** — every other type byte-identical, so it is one emitter's rows rather than a structural change, and
+the lane wrote the delta into the page instead of silently restating the old total.
+
+**★ `imports` carries 1,605 `ext?` — external claims no gate can reach.** That is the same defect svelte
+found (23 of them) and it is now the wave's shared open question: **a claim that cannot be verified is worse
+than no claim.** Every lane must either make them verifiable (`extFAIL 0`) or withdraw them, and say which.
