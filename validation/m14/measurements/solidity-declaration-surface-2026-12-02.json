@@ -1,0 +1,105 @@
+{
+  "population": 420,
+  "grammar": {
+    "contracts": 369,
+    "interfaces": 75,
+    "libraries": 65,
+    "functions": 3343,
+    "constructors": 131,
+    "modifiers": 23,
+    "events": 167,
+    "errors": 222,
+    "structs": 70,
+    "enums": 19,
+    "stateVars": 405,
+    "mappings": 0,
+    "usingDirectives": 124,
+    "receive": 0,
+    "fallback": 0,
+    "typeDefs": 14,
+    "udOperators": 4,
+    "assembly": 487,
+    "unchecked": 0,
+    "emitStmts": 170,
+    "revertStmts": 472,
+    "overrideSpec": 408,
+    "virtualKw": 855,
+    "natSpec": 5703
+  },
+  "symbolsByKind": {
+    "module": 420,
+    "class": 434,
+    "struct": 70,
+    "property": 576,
+    "method": 2863,
+    "variable": 1809,
+    "interface": 75,
+    "type": 236,
+    "event": 167,
+    "constructor": 131,
+    "enum": 19,
+    "enum_member": 106,
+    "function": 5,
+    "constant": 6
+  },
+  "distinctNamesByKind": {
+    "module": 406,
+    "class": 434,
+    "struct": 68,
+    "property": 438,
+    "method": 1790,
+    "variable": 652,
+    "interface": 75,
+    "type": 231,
+    "event": 145,
+    "constructor": 1,
+    "enum": 14,
+    "enum_member": 83,
+    "function": 5,
+    "constant": 6
+  },
+  "declarationKeyword": {
+    "contract": 369,
+    "struct": 70,
+    "struct member": 172,
+    "public state variable getter": 58,
+    "interface": 75,
+    "error": 222,
+    "event": 167,
+    "library": 65,
+    "enum": 19,
+    "enum value": 106,
+    "type": 14
+  },
+  "relationships": {
+    "contains": 6497,
+    "extends": 588,
+    "uses": 17809,
+    "references": 1448,
+    "calls": 6700,
+    "decorates": 31,
+    "exports": 524,
+    "imports": 931,
+    "overrides": 423,
+    "implements": 7,
+    "instantiates": 25
+  },
+  "receiveFallbackNodes": {
+    "fallback_receive_definition": 11
+  },
+  "fallbackNodes": {
+    "fallback_receive_definition": 11
+  },
+  "overrideNodes": {
+    "override_specifier": 408
+  },
+  "virtualNodes": {
+    "virtual": 855
+  },
+  "visibility": {
+    "visibility": 3740
+  },
+  "mutability": {
+    "state_mutability": 2309
+  }
+}
