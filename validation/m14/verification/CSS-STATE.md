@@ -284,10 +284,37 @@ track record (fsharp 14/14, bash 3/5, the Lead 1/3):
 
 | open item | price | why not fixed |
 | --- | ---: | --- |
-| 150 `animation:` names emitted as **no row** | 150 references with no graph fact | Emitting them changes the population of a lane whose partition currently closes exactly and whose fixtures are green. That is a decision to take with this measurement in hand, not at the end of a round. |
+| ~~150 `animation:` names emitted as **no row**~~ | **CLOSED 2026-12-02 (`1a2bb4d8e`) — AND THE 150 WAS 11** | The emission gate was `if (ctx.keyframeNames[text])`, so the analyzer emitted a row ONLY when it could resolve the name and emitted NOTHING when it could not. It now emits the reference marked `isExternalTarget` and lets the gate price it, exactly as `var(--x)` to an undeclared property already did. **The discriminator is a LANGUAGE VOCABULARY** (CSS Animations L1 §2: timing functions, iteration count, direction, fill mode, play state), with function tokens (`steps()`, `cubic-bezier()`) excluded by shape — otherwise `ease-in`/`infinite` would be emitted as references. **THE MAGNITUDE WAS A CENSUS ARTIFACT:** measured over the whole admitted population with the fixed analyzer, the real count is **11** (distinct targets 5: `spinAround` x5, `not-defined-here` x3, `fadein`, `opacity-hide`, `opacity-show`). The old census case-FOLDED keyframe names before comparing, so a keyframe declared `spinAround` and referenced `spinaround` scored NOT-DECLARED; CSS custom idents are case-SENSITIVE and the analyzer resolves neither spelling of a mismatched case. **A mechanism defect worth fixing at 11 sites, and a fabricated magnitude corrected.** |
 | ~~Doc citation audit~~ | **closed** | 163 tokens, 0 broken, 0 untracked, five armed controls; see §6 |
 | `.sass` fidelity | 67 files | `.sass` is indented syntax and the pinned grammar cannot represent it; it parses with ERROR nodes. Counted in the population, and its edges are included above. A real remedy needs a sass grammar (SCSS lane's territory). |
 | clause 2/3 now price the **wall**, not the **mechanism** | — | `causeOK` remains 0 by construction (§4). A reader comparing this lane to a lane with a non-zero `causeOK` must know the two columns are counting different things. |
+
+---
+
+### 7a. `.less` and `.sass` — a per-spelling population the aggregate was hiding
+
+| spelling | files | edges | edges/file | resolved | wall | resolved% | errNodes | errFiles |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| `.css` | 1,174 | 485,604 | **413.6** | 479,932 | 20 | 98.8% | 77,488 | 310 |
+| `.less` | 54 | 95 | **1.8** | 95 | 0 | 100.0% | 37,645 | 48 |
+| `.sass` | 67 | 73 | **1.1** | 16 | 57 | **21.9%** | 14,917 | 67 |
+
+**The headline is the DENSITY, not the rate: `.css` emits 413.6 edges per file and `.less` emits 1.8 — a 234x gap on files the router gives to the SAME analyzer.** 121 files (9.3% of the admitted set) contribute **168 of 485,772 edges (0.035%)**. The previous single aggregate could not show it.
+
+**THE ROOT CAUSE IS IN THE ENGINE, AND IT IS A PREDICTION THAT EXPIRED.** `src/ast/engine.ts:1077` says, verbatim: *"`.sass` (indented syntax, a genuinely different grammar) and `.less` stay on the CSS wasm and stay **DECLARED** — measured **0 files** of each in 13 corpora, so neither is a claim this repo can support or refute."* **The corpus now has 121 such files.**
+
+Lead-verified arm by arm:
+
+```
+indented .sass   ERROR=1                                   <- grammar cannot represent indentation
+braced .css      ERROR=0                                   <- control
+getParser("less") -> throws "Language less parser not yet implemented."
+```
+
+**So these are structurally unsupported, not under-measured** — and the `.sass` 21.9% is a **GRAMMAR** result, not a corpus one.
+
+**Do NOT drop the 121 files to clean the aggregate.** 96 `.less` files resolve 100% on the thin signal they carry, and `.sass`'s 57-edge wall is a genuine measurement of what the wrong grammar does to indented input.
+
 
 ---
 
