@@ -351,4 +351,246 @@ anything on this corpus**, so improving the parse will not fix L8 by itself.
 
 ---
 
+## D9 — The gate that audits "a gate nobody runs is not a gate" counts PHANTOM wiring, and is itself RED
+
+**Department:** SCRIPTS + GATES · **Severity: S1**
+
+This is the most instructive finding in the file, because it is the anti-class built wrong.
+
+### What the gate says it does
+
+`script/m61/verify-orphan-gates.ts` exists to close exactly the defect I am hunting. Its own header:
+
+> **A GATE NOBODY RUNS IS NOT A GATE.** Measured on this tree: 598 verifier scripts exist under
+> `script/`; 380 are reachable from an npm script or a closure gate; **218 are reachable from
+> NEITHER.**
+
+and its G1 rule: *"every unwired verifier is in the DECLARED baseline with a stated reason — a NEW
+orphan fails."*
+
+### The structural defect: "wired" is flooded from every npm script body
+
+`computeWired()` (`:120-145`) builds its roots as:
+
+```ts
+const roots: string[] = [...Object.values(scripts), ...extraRoots]   // :124
+```
+
+`Object.values(scripts)` is **every one of the 96 npm scripts**, regardless of whether anything
+invokes them. So a verifier named only by a script that **nothing runs** is classified as `wired`,
+cleared, and never appears in the orphan census. The census it publishes ("380 wired / 218 orphans")
+therefore measures *"is this script mentioned in package.json anywhere"*, not *"will this script
+ever execute"* — which is the opposite of the property the file was written to enforce.
+
+### Proof: 88 verifiers are "wired" and unreachable
+
+`/tmp/orphan-gate-probe.mjs` re-implements both floods — the gate's own (`roots = all script
+bodies`) and the honest one (`roots = the scripts CI and `npm run verify` actually run`) — and diffs
+them:
+
+```
+$ node /tmp/orphan-gate-probe.mjs
+=== the gate that owns the 14-check assertion ===
+verify-orphan-gates considers it WIRED: true
+reachable from CI/verify roots        : false
+
+verifiers the orphan gate declares WIRED but no CI/verify root reaches: 88
+   script/m13/verify-visualize-browser.ts
+   script/m14/verify-analyzer-gates.ts
+   script/m25/verify-closure.ts
+   script/m27/verify-closure.ts
+   script/m28/verify-mcp-surface.ts
+   script/m30/verify-embedding-setup.ts
+   script/m42/verify-closure.ts
+   …
+```
+
+Corroborated at the npm-script level (independent method, `/tmp/npmreach.mjs`): of **96** npm
+scripts, **52 are reachable from neither the CI roots (`build`/`verify:fast`/`typecheck`) nor
+`npm run verify`** — including the whole `verify:m27`, `verify:m28`, `verify:m55`, `verify:m25-surface`,
+`verify:m26-surface`, `verify:m42-surface`, `verify:m44-surface` lanes. Those lanes' verifiers are
+precisely the ones this gate counts as wired.
+
+### And the gate is itself RED, on seven assertions
+
+```
+$ npx tsx script/m61/verify-orphan-gates.ts
+EXIT=1
+  FAIL: G1: every unwired verifier is in the declared baseline with a reason — 62 undeclared: script/atlas/verify-atlas.ts, … +50 more
+  FAIL: G1: the baseline names only verifiers that exist — script/m14/verify-analyzer-docs.ts, … (12)
+  FAIL: G2: no declared orphan is actually wired (a stale declaration fails) — script/m14/verify-analyzer-docs.ts, … (16)
+  FAIL: G3: every verifier the LSP/IDE source names as its gate is wired, on-demand, or declared with a reason — 16 undeclared
+  FAIL: G3: no declared source-named exemption is wired or no longer named by source (stale declarations fail) — script/m24/verify-position-arithmetic.ts, script/m28/verify-surface-parity.ts
+  FAIL: G5: no lane ledger claims `verified` for an issue whose record reads known-gap/blocked — 6 drifted:
+         m20.P2, m20.D1, m20.D2, m21.I3, m61.V2, m62.X1
+```
+
+G2 failing on **16 stale declarations** is the tell that the two directions disagree: the baseline
+says these are orphans, the flood says they are wired, and both are wrong about what "wired" means.
+G5 failing on **6 lanes whose manifest says `verified` over a record reading `known-gap`** is the
+same class one level up: the lane ledger certifies work the record on disk does not.
+
+**Expected:** the reachability roots are the scripts a machine actually executes (CI + the
+documented aggregate), not "every string that appears in package.json".
+
+**Why S1.** This gate is the system's *own* defence against the exact class the task asked me to
+hunt, and it is green-in-principle / dead-in-fact: it over-counts wiring by 88 verifiers, so the
+orphan census it publishes is not a lower bound on unreachable gates — it is a statement about a
+different question.
+
+---
+
+## D10 — `verify-backbone.ts`'s two cross-language invariants are VACUOUSLY TRUE on an empty store
+
+**Department:** TEST GATES · **Severity: S1**
+
+`validation/index-integrity/verify-backbone.ts:163-175` asserts two invariants about the
+cross-language columns. Both are written as negative properties over a `Set`/`Array` that is empty
+when the store has no cross-language rows — and an empty population satisfies every negative
+property. Reproduced verbatim with `flagged = []`:
+
+```
+$ node /tmp/vacuous.mjs
+I2 no row is flagged cross-language without a mechanism = true
+I2 every stored bridge mechanism is in the closed vocabulary = true
+flagged rows examined = 0
+=> both invariants PASS while ZERO cross-language facts exist.
+```
+
+The predicates, exactly as they appear in the file:
+
+```ts
+const flagged = raw.prepare(`SELECT … WHERE is_cross_language = 1 GROUP BY m`).all(projectId)
+const noMechanism = flagged.find((r) => r.m === "(none)")
+check("I2 no row is flagged cross-language without a mechanism",
+      !noMechanism || Number(noMechanism.n) === 0, …)          // {} satisfies both disjuncts
+const mechanisms = new Set(flagged.map((r) => r.m))              // empty set
+check("I2 every stored bridge mechanism is in the closed vocabulary",
+      [...mechanisms].every((m) => vocab.has(m)), …)              // [].every(...) === true
+```
+
+**Observed:** `npx tsx validation/index-integrity/verify-backbone.ts` → `BACKBONE GATE: 31/31
+passed, EXIT=0`. The gate is green today, and on this store the cross-language population is
+**2 rows** — so it is green on a population two rows wide.
+
+**Expected:** a gate that certifies an invariant over a population must first assert the population
+is non-empty (or explicitly declare which arms are being skipped for lack of population). Without
+that, deleting every cross-language row leaves the gate green — the exact "certifies a hollow
+index" shape of ledger L1/L2/L3, reproduced *inside the gate that was written to verify the
+cross-language fix*.
+
+**This is not a duplicate of L1/L2.** Those are about the *health battery* failing to see the
+voids. This is about the *verification gate for the fix* passing when the fix's output is absent.
+
+---
+
+## D11 — A gate named "has links" asserts `links.length >= 0`, which no input can falsify
+
+**Department:** TEST GATES · **Severity: S2**
+
+`script/m13/verify-visualize-e2e-corpus.ts:99`:
+
+```ts
+harness.check("corpus " + tag + ": has nodes", r.nodes.length > 0, String(r.nodes.length))
+harness.check("corpus " + tag + ": has links", r.links.length >= 0, String(r.links.length))
+```
+
+`Array.prototype.length` is a non-negative integer by definition, so `r.links.length >= 0` is
+**true for every possible value** of `r.links` — including `[]`, including a rendering bug that
+drops every link, including the very defect the neighbouring `has nodes` check exists to catch one
+line above. The label says "has links"; the predicate says "is an array".
+
+**Proof by construction:** the check's truth value is invariant under any assignment to `r.links`.
+There is no planted defect to run here because no defect can turn it red — which is the finding.
+
+**Expected:** `r.links.length > 0` (matching the check immediately above it), or removal of a check
+that guards nothing.
+
+---
+
+## D12 — The meta-gate that detects always-exit-0 gates is itself unwired, and contains a `>= 0` assertion
+
+**Department:** SCRIPTS + GATES · **Severity: S2**
+
+`script/m62/verify-gates-can-fail.ts` is the detector for a different sub-class: gates that print a
+verdict and always exit 0, so a caller reading the exit code cannot distinguish VERIFIED from
+KNOWN-GAP. Its own assertion:
+
+```ts
+check(
+  "the sweep was readable (zero files scanned means the walk failed, not that the tree is clean)",
+  files.length > 500 && noExit.length >= 0,      // the second conjunct is always true
+  …
+)
+```
+
+`noExit.length >= 0` cannot fail, so the conjunct contributes nothing; the check is really a single
+`files.length > 500`. That half is sound.
+
+**But the gate itself is unreachable:**
+
+```
+$ node -e 'const p=require("./package.json");const all=Object.values(p.scripts).join(" && ");
+  console.log("referenced:", all.includes("verify-gates-can-fail"))'
+referenced: false
+
+$ npx tsx script/m62/verify-gates-can-fail.ts
+GATES CAN FAIL: PASS
+EXIT=0
+```
+
+**Observed:** exit 0, "PASS", and no npm script or CI workflow invokes it.
+
+**Expected:** the one gate whose job is to find always-exit-0 gates is itself in the exact position
+it warns about: it runs nowhere, so its exit do not affect a build. It reports `PASS` to a caller
+that never calls it. Combined with D1 and D9, three separate gate-hygiene instruments
+(`verify-actionability`, `verify-orphan-gates`, `verify-gates-can-fail`) are all outside the CI
+path.
+
+---
+
+## D13 — The docs gate cannot catch D7 because it compares the page to the same stale literal
+
+**Department:** OUTDATED DOCS + GATES · **Severity: S2**
+
+D7 records that `docs/tools/bb_health.md` says "14 checks" while the battery runs 19. The obvious
+question is "why didn't `verify-tool-docs.ts` catch it?" — the answer is the `manual-block.ts`
+shape exactly.
+
+`script/verify-tool-docs.ts` ends with:
+
+```ts
+for (const [path, expected] of files) {
+  let actual = ""
+  try { actual = readFileSync(path, "utf8") } catch {}
+  if (actual !== expected) { console.error(`FAIL: ${path} is missing or stale; run npm run docs:generate`); failures++ }
+}
+```
+
+`expected` is the page **re-rendered from the same `descriptor.ts` literal that contains the stale
+count**. So the gate asks "does the committed page match a fresh render of the current descriptor?"
+— and it does, because both sides are the same number. The gate is *self-consistent and blind*: it
+can catch "someone hand-edited the page and forgot to regenerate", and it can never catch "the
+descriptor's prose is wrong".
+
+```
+$ grep -n "integrity check battery" src/mcp/tools/bb_health/descriptor.ts
+… "run the index integrity check battery (14 checks, each named with its remediation when not ok)" …
+$ grep -n "integrity check battery" docs/tools/bb_health.md docs/data/public-tools.json
+docs/tools/bb_health.md:65: … (14 checks …)
+docs/data/public-tools.json:274: … (14 checks …)
+$ npx bb tool bb_health --args '{"integrity":true}'
+integrity: 72% (2 errors, 3 warnings, 18 scored + 1 informational checks)
+```
+
+**All three surfaces agree with each other and disagree with the tool**, and the gate that guards
+that agreement passes by construction. The only gate that compared them against **live output** was
+`verify-actionability.ts` (D1) — which is unreachable.
+
+**Expected:** the count is derived from `integrity.checks.length` at render time (the battery already
+exposes it), or a gate compares the page against a live call as `verify-tool-page-claims.ts` does for
+other claims.
+
+---
+
 *End of current file state. Sections are appended as findings are proven.*
