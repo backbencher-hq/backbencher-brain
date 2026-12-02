@@ -579,6 +579,16 @@ export function deriveSolidityEdges(root: any, moduleName: string): { label: str
       const prop = parent.childForFieldName?.("property")
       if (!prop || prop.id !== d.id) continue
       if (isCallee(parent)) continue
+      // THE QUALIFIED EMISSION IS A CALL, NOT A READ — and this check has to sit in
+      // the MEMBER branch, not only below it. `emit IERC1967.Upgraded(x)` puts the
+      // property under `member_expression`, so the member branch claimed the row and
+      // returned before the `isEmitName` guard below could ever run. MEASURED: 3
+      // MISSING rows of the shape `uses upgradeToAndCall -> Upgraded` on a 40-file
+      // draw, and the row was a TRUTH-SIDE FALSEHOOD — the analyzer correctly
+      // publishes `calls -> Upgraded`. Widening `isEmitName` to climb
+      // `member_expression` was necessary but NOT sufficient; the guard also had to
+      // be reachable from this branch. Both halves are the fix.
+      if (isEmitName(d)) continue
       const obj = parent.childForFieldName?.("object")
       const objName = obj ? (obj.type === "identifier" ? obj.text
         : (namedChildren(obj)[0]?.type === "identifier" ? namedChildren(obj)[0].text : "")) : ""
@@ -724,10 +734,21 @@ export function deriveSolidityEdges(root: any, moduleName: string): { label: str
   function isEmitName(n: any): boolean {
     let child: any = n
     let cur: any = n
-    for (let hop = 0; hop < 4; hop++) {
+    for (let hop = 0; hop < 6; hop++) {
       const parent: any = cur?.parent ?? null
       if (!parent) return false
-      if (parent.type === "expression" || parent.type === "struct_expression") {
+      // `member_expression` belongs in this list for the QUALIFIED emission
+      // `emit IERC1967.Upgraded(x)`: the property `Upgraded` is reached through
+      // `expression -> member_expression -> expression -> emit_statement`, so a
+      // climb that stops at `expression`/`struct_expression` never sees the
+      // `emit_statement` and the property is published as a member READ.
+      // MEASURED: 3 MISSING rows of the shape `uses upgradeToAndCall -> Upgraded`
+      // on a 40-file draw — and the row was a TRUTH-SIDE FALSEHOOD, not an
+      // analyzer error (the analyzer correctly publishes `calls -> Upgraded`).
+      // This is the third instance of the same class on this oracle: a truth row
+      // that disagreed with a correct analyzer row, recorded here so the next
+      // reader knows the direction of the error.
+      if (parent.type === "expression" || parent.type === "struct_expression" || parent.type === "member_expression") {
         child = parent; cur = parent; continue
       }
       const nm = parent.childForFieldName?.("name")

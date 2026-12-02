@@ -1448,6 +1448,44 @@ export class RealSolidityAnalyzer implements ASTEngine.LanguageAnalyzer {
     }
 
     /**
+     * SOL-27 — a `member_expression` is suppressed only when it IS the claimed
+     * callee, or a wrapper ON THE PATH to it. It is NEVER suppressed for sitting
+     * in the callee's `object:` position, because that position is the RECEIVER,
+     * and the receiver of a method call is a real read.
+     *
+     *     return uint128(self.accountGasLimits.extract_32_16(0));
+     *
+     * `self.accountGasLimits` is the `object:` of the outer `member_expression`,
+     * which is the `function:` of the `call_expression`. The plain ancestor climb
+     * (`isClaimedCallee`) saw the claimed outer node six hops up and suppressed
+     * the INNER receiver too, so `uses -> accountGasLimits` vanished. Measured on
+     * a 40-file draw: 15 MISSING `uses` rows, all one shape, all correct and all
+     * absent — the same class as the SOL-2 defect the identifier branch already
+     * fixed, left behind in the member branch.
+     *
+     * Why the `object:` test is the whole correction: on the path from a callee's
+     * `function:` node down to its property the grammar never crosses an
+     * `object:`-headed step except at the receiver itself. So "stop the climb the
+     * moment I AM an object" suppresses exactly the callee subtree and nothing
+     * else, while still reaching a property wrapped in `expression`/`type_name`.
+     */
+    const isClaimedCalleeOrWrapper = (node: Node): boolean => {
+      let cur: Node | null = node
+      for (let hop = 0; hop < 6 && cur; hop++) {
+        if (claimedCallees.has(cur.id)) return true
+        const parent: Node | null = cur.parent
+        // Reached this node THROUGH its object: field? Then this node is a
+        // RECEIVER, not part of the callee — the climb stops here.
+        if (parent !== null && parent.type === "member_expression") {
+          const obj = parent.childForFieldName("object")
+          if (obj !== null && obj.id === cur.id) return false
+        }
+        cur = parent
+      }
+      return false
+    }
+
+    /**
      * SOL-2's callee suppression, for a BARE identifier read — and this one checks
      * the IMMEDIATE parent only, which is the correction the F5 differential
      * forced.
@@ -2711,7 +2749,8 @@ export class RealSolidityAnalyzer implements ASTEngine.LanguageAnalyzer {
         case "member_expression": {
           const prop = node.childForFieldName("property")
           if (!prop) break
-          if (isClaimedCallee(node)) break
+          // SOL-27: the object-position receiver is a READ, not part of the callee.
+          if (isClaimedCalleeOrWrapper(node)) break
           // SOL-7 — a global's members, and the META TYPE's members, are not
           // project members.
           const objectNode = node.childForFieldName("object")
