@@ -505,6 +505,24 @@ export function extractFallback(
   hash: string,
   sizeBytes: number,
   lastModified: number,
+  /**
+   * W2: the FILE's own line count when the caller has already measured it.
+   *
+   * `content` is NOT always the whole file. The >1 MiB tier used to call this
+   * with a 256 KiB prefix, so the derived count below described the substring
+   * rather than the file — `script/m14/differential.ts` stored 4,578 for a
+   * 31,703-line file, and because parallel-indexer trusts any `lineCount > 0`,
+   * the truncation was invisible rather than merely undercounted (W1 + W2 were
+   * the same defect seen from two ends). A caller that knows the real number
+   * MUST pass it; the derivation below is only a last resort for callers that
+   * genuinely hold the whole file.
+   */
+  fileLineCount?: number,
+  /**
+   * W3/W4: the honest description of a partial extraction, so the store can
+   * carry it. `undefined` means the whole file was seen.
+   */
+  partial?: { parsedBytes: number; limitBytes: number; why: string },
 ) {
   const symbols = extractBasicSymbols(content, language)
   const imports = extractBasicImports(content, language)
@@ -520,13 +538,51 @@ export function extractFallback(
     framework: null,
     fileHash: hash,
     sizeBytes,
-    lineCount: content.length === 0 ? 0 : (content.endsWith("\n") ? content.split("\n").length - 1 : content.split("\n").length),
+    lineCount:
+      typeof fileLineCount === "number" && fileLineCount > 0
+        ? fileLineCount
+        : content.length === 0
+          ? 0
+          : content.endsWith("\n")
+            ? content.split("\n").length - 1
+            : content.split("\n").length,
     lastModified,
     symbols,
     imports,
     relationships,
-    errors: [],
+    // W3/W4: a PARTIAL extraction is not a clean one, and the disclosure has to
+    // travel with the result — `errors` is what parallel-indexer turns into
+    // `brain_file.error_report` (and its `severity:"warning"` is what flips
+    // `has_syntax_errors`). Emitting nothing here is what made a file missing
+    // 85% of its declarations certify as clean.
+    errors: partial
+      ? [
+          {
+            message:
+              `partial parse: regex extraction over ${partial.parsedBytes} of ${sizeBytes} bytes ` +
+              `(${Math.round((100 * partial.parsedBytes) / Math.max(1, sizeBytes))}%) — ` +
+              `${partial.why}; symbols, relationships and imports past that point are INCOMPLETE`,
+            severity: "warning",
+            code: "PARTIAL_PARSE",
+          },
+        ]
+      : [],
     fallback: true,
+    // Structured half of the same disclosure. parallel-indexer stores
+    // `result.metadata` whole into brain_file.metadata, so this is the key a
+    // reader (and bb_health) can query without parsing the error text.
+    ...(partial
+      ? {
+          metadata: {
+            truncated: {
+              originalSize: sizeBytes,
+              parsedSize: partial.parsedBytes,
+              limitBytes: partial.limitBytes,
+              reason: partial.why,
+            },
+          },
+        }
+      : {}),
   }
 }
 
@@ -1480,33 +1536,44 @@ export async function parseFile(filePath: string, projectPath: string, context?:
   const ext = path.extname(filePath).toLowerCase()
   const language = detectLanguageFromPath(filePath) ?? "unknown"
 
-  const STRUCTURAL_LIMIT = 5 * 1024 * 1024 // 5 MB
-  if (sizeBytes > STRUCTURAL_LIMIT) {
-    log(`Skipping file over 5MB: ${filePath} (${sizeBytes} bytes)`)
-    return {
-      success: true,
-      language,
-      fileHash: createHash("sha256").update("").digest("hex").slice(0, 16),
-      sizeBytes,
-      lastModified,
-      symbols: [],
-      imports: [],
-      relationships: [],
-      errors: [],
-      fallback: true,
-    }
-  }
-
-  // For files between 1MB and 5MB, use structural/fallback extraction
-  const FULL_AST_LIMIT = 1 * 1024 * 1024 // 1 MB
+  // ── W2: NO SILENT DOWNGRADE BY SIZE ──
+  //
+  // This block used to be a second, undocumented parse limit: everything over
+  // 1 MiB was handed to `extractFallback` over ITS FIRST 256 KiB and returned,
+  // with no error, no metadata and `fallback: true` thrown away by every caller.
+  // The engine's own limit is 16 MiB (`MAX_PARSE_BYTES`), so this tier was 16x
+  // stricter than the documented one, and the measured cost was two files:
+  //
+  //   script/m14/differential.ts    1,743,813 B → first 256 KiB = 4,578 lines
+  //                                 of 31,703; 90 of the file's `function`
+  //                                 declarations never reached the index.
+  //   script/m14/mutate-analyzer.ts 1,360,293 B → 4,880 of 21,196 lines.
+  //
+  // The tier was justified as "full AST on files >1MB causes OOM crashes and
+  // timeouts". Re-measured on this checkout: the FULL AST parses both files
+  // completely (max end line = 31,703 and 21,192, i.e. the last line; 0 errors)
+  // in 37.0 s and 15.6 s. The engine already has a 120 s per-parse guard and a
+  // 16 MiB cap, so the size check was never the thing protecting the process.
+  //
+  // So the tiers now do what their names say:
+  //   0-16 MiB  full AST (the engine truncates+discloses above MAX_PARSE_BYTES)
+  //   >16 MiB   regex fallback over the DECODED WHOLE FILE, declared
+  // and every remaining fallback carries `errors[code=PARTIAL_PARSE]` +
+  // `metadata.truncated`, so a partial file can never certify as clean (W3/W4).
+  const FULL_AST_LIMIT = 16 * 1024 * 1024 // 16 MiB — the engine's MAX_PARSE_BYTES
   if (sizeBytes > FULL_AST_LIMIT) {
     const fsModule = await import("fs/promises")
-    // Extract from the prefix and fingerprint the full file for freshness checks.
     const bytes = await fsModule.readFile(filePath)
-    const content = decodeSourceText(bytes.subarray(0, 256 * 1024)).text
+    // The WHOLE file is decoded, not a prefix: a regex extractor that sees the
+    // full text loses nothing, and the line count below then describes the file.
+    const content = decodeSourceText(bytes).text
     const hash = createHash("sha256").update(bytes).digest("hex").slice(0, 16)
-    log(`Using structural extraction for large file: ${filePath} (${sizeBytes} bytes)`)
-    return extractFallback(content, language, hash, sizeBytes, lastModified)
+    log(`Using structural extraction for very large file: ${filePath} (${sizeBytes} bytes)`)
+    return extractFallback(content, language, hash, sizeBytes, lastModified, realLineCount, {
+      parsedBytes: bytes.length,
+      limitBytes: FULL_AST_LIMIT,
+      why: `file is larger than the ${Math.round(FULL_AST_LIMIT / (1024 * 1024))} MiB parse ceiling, so it was extracted by regex rather than parsed`,
+    })
   }
 
   // M60 X12: the encoding is not known before the first four bytes are read, so
@@ -2208,10 +2275,34 @@ export async function parseFile(filePath: string, projectPath: string, context?:
     // value — so the branch could only ever be dead. That matters here because
     // `isExpected` LOOKS like a decision: a reader (or a future editor) has to
     // re-derive that the "expected" failures take no different path, and can
-    // easily conclude the opposite and give a supported file type a
-    // regex-only result. `isExpected` still has exactly one job — it decides
-    // whether the error is worth a stderr line.
-    return extractFallback(content, lang, hash, sizeBytes, lastModified)
+    // easily give a supported file type a regex-only result. `isExpected` still
+    // has exactly one job — it decides whether the error is worth a stderr line,
+    // and now also whether the fallback is declared.
+    //
+    // W3/W4: `extractFallback` used to return `errors: []` from THIS path, so a
+    // file whose AST parse THREW was stored as a clean regex result with
+    // `error_report NULL` and `has_syntax_errors 0` — the same "produced then
+    // dropped" story as the 1 MiB tier, on the other fallback path. `realLineCount`
+    // is passed because the caller has it and the fallback cannot derive it from a
+    // substring.
+    const failed = extractFallback(content, lang, hash, sizeBytes, lastModified, realLineCount)
+    if (!isExpected) {
+      return {
+        ...failed,
+        errors: [
+          {
+            message: `AST parse failed (${errMsg.substring(0, 200)}); the file was extracted by regex, so its symbols, relationships and imports are INCOMPLETE`,
+            severity: "warning",
+            code: "PARSE_FALLBACK",
+          },
+        ],
+        metadata: {
+          ...(failed as any).metadata,
+          parseFallback: { reason: errMsg.substring(0, 500) },
+        },
+      }
+    }
+    return failed
   }
 }
 
