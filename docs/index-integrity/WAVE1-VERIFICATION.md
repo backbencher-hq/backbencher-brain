@@ -229,3 +229,84 @@ issue with the failing assertion quoted, not just "selftest failed".
   is in no section of the ledger either way.
 - Whether the A4 duplicate entries come from the retry loop appending to the same list (a real
   bug worth fixing) or from a status write that concatenated two runs.
+
+---
+
+## 4. VERIFIER-w2 — second pass, taken over after verifier-w1 died (2026-12-02 15:12 EST)
+
+Continuation of the same campaign. Baseline S0.3 above is **preserved unchanged**. Everything
+below is new measurement on the now-**quiet** DB the baseline warned about (S0.0).
+
+### 4.0 The moving target has STOPPED — re-confirmed before trusting anything
+
+S0.0's warning is now discharged. The rebuild it recorded has finished; the DB is stable:
+
+| sample | `brain_file` | `brain_symbol` | `brain_relationship` | `brain_import` | `brain_taint_flow` |
+|---|---|---|---|---|---|
+| t=0 | 7556 | 226897 | 788481 | 34046 | 0 |
+| t=+10s | 7556 | 226897 | 788481 | 34046 | 0 |
+
+**No drift in 10 s on any of the five populated tables.** So from here a `before -> after` pair on
+the *same* DB is a real pair, and an absolute population count is admissible evidence — unlike
+under S0.0. One residual drift I did observe and must declare: the stored `SUM(line_count)` is
+**1,664,420** today against W1's 1,664,389, a **31-line** difference caused by the four source
+files that are *currently edited in the working tree* (`src/lsp/impact.ts`,
+`src/mcp/tools/bb_cross_language/handler.ts`, `src/mcp/tools/bb_patterns/handler.ts`,
+`script/bench/t3-anchor.ts`) having been re-indexed mid-edit. That is agent edit traffic, not an
+index rebuild — the file/symbol/edge populations are identical across my samples.
+
+Also note: the two lead fixes I was told to verify (K8 `9049a2158`, strategy attribution
+`bc0b68a5e`) are **already ancestors of the baseline commit `bae6c7b41`** — i.e. they landed
+*before* verifier-w1 captured S0.3, not after. That changes what "verify" means for them: they are
+part of the pre-fix state of everything else in this file, and no wave-1 fixer can claim their
+effect. §5 verifies them on their own terms.
+
+### 4.1 W1 — `brain_file.line_count` is `MAX(symbol.line_end)`, not the file's line count: **CONFIRMED**
+
+Full filesystem walk, every one of the 7,556 stored paths opened and counted (script
+`/tmp/vw2/w1b.py`). Two counting conventions are reported because the difference is small but real:
+
+| measure | convention `n` (bytes' newlines + 1 if no trailing newline) | convention `wc -l` (newlines only) |
+|---|---|---|
+| files whose stored `line_count` != disk count | **6,211 / 7,556 = 82.2%** | 6,414 / 7,556 = 84.9% |
+| `SUM(line_count)` | 1,664,420 | 1,664,420 |
+| `SUM(actual)` | 1,742,450 | 1,749,278 |
+| shortfall | **78,030** | **84,858** |
+
+W1 stated 6,198 files / 77,667 lines with convention `wc -l` and `actual = 1,742,056`. My `wc -l`
+total is 1,749,278, not 1,742,056, so W1's own "actual" figure is **6,832 lines below** a plain
+`wc -l -total` of the same tree. The **defect is confirmed and its magnitude is confirmed**; the
+third digit of W1's discriminator is not reproducible as written. I flag it because W1's headline
+number enters the ledger.
+
+**The causal attribution is confirmed, and stronger than W1 states:**
+
+| test | result |
+|---|---|
+| files having any symbol, where `line_count == MAX(symbol.line_end)` exactly | **7,520 of 7,535 = 99.8%** |
+| files where `line_count == MAX(line_end) - 1` (the "off by one" alternative) | **0** |
+| of the 6,211 files whose `line_count` is wrong, how many hold `line_count == MAX(line_end)` | **6,176** |
+| the 27 exceptions | 20 are files with **zero** symbols (`line_count = 0`; e.g. `src/index.ts` stored 0 vs 20 on disk) and 7 are `script/m12/*-corpus-*.ts` where `line_count` is neither the disk count nor `MAX(line_end)` (e.g. `lua-corpus-errors.ts` stored 70 / disk 75 / `MAX(line_end)` 24) |
+
+Producer, read verbatim — `src/ast/parallel-indexer.ts:4881-4890`:
+
+```
+ // Count lines — use max symbol endLine as estimate, fallback to 0
+ let lineCount = 0
+ if (result.symbols && result.symbols.length > 0) {
+   for (const s of result.symbols) {
+     const end = s.endLine ?? s.range?.endLine ?? 0
+     if (end > lineCount) lineCount = end
+   }
+ }
+```
+
+So the field is **an extraction statistic**, exactly as W1 says: it is the end of the last symbol
+the analyzer extracted, floored at 0 when extraction produced nothing. Consequences confirmed
+independently: (a) a file the analyzer barely parsed reports a tiny "line count" — which is why
+`differential.ts` reads as 4,578 when it is 31,662; (b) the metric is **one-directional** — it can
+only ever undercount, so `bb_analyze mode=stats`'s `linesOfCode` is a strict lower bound, not a
+measurement; (c) **W1's "+1 shape on 976 files" is the *correct* case, not an error** — a file with
+`n` lines and no trailing newline is stored as `n` and counted by `wc -l` as `n-1`, so those 976 are
+`line_count` agreeing with the file and `wc -l` disagreeing. W1 listed them as evidence of the
+metric being wrong; they are evidence for the opposite. The defect stands without them.
