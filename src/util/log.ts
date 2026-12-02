@@ -28,9 +28,22 @@ let globalLevel: LogLevel = LogLevel.INFO
 // parent's env so workers honor the same level instead of being hard-pinned.
 if (process.env.BB_LOG_LEVEL) {
   const parsed = Number(process.env.BB_LOG_LEVEL)
-  const byName = (LEVEL_LABELS as unknown as Record<string, LogLevel>)[process.env.BB_LOG_LEVEL.toUpperCase()]
+  // THE NAME→LEVEL DIRECTION IS THE ONE THAT WAS MISSING (ledger R10).
+  //
+  // `LEVEL_LABELS` is level→label (`{0:"TRACE",1:"DEBUG",…}`), and this lookup used it
+  // in the OPPOSITE direction — `LEVEL_LABELS["DEBUG"]` — which is `undefined` for every
+  // label, because the keys are the numeric enum members. So the documented
+  // `BB_LOG_LEVEL=DEBUG` was silently inert: measured, `BB_LOG_LEVEL=DEBUG bb index`
+  // emitted 0 DEBUG lines while `--verbose` emitted 2, and only an integer
+  // (`BB_LOG_LEVEL=1`) ever took effect. An env var that the help text tells you to set
+  // and that cannot do anything is the same class of defect as a health check that cannot
+  // see a void: the instrument reports a level it never applied.
+  const named = process.env.BB_LOG_LEVEL.toUpperCase()
+  const byName = (Object.entries(LEVEL_LABELS) as Array<[string, string]>).find(
+    ([, label]) => label === named,
+  )
   if (byName !== undefined) {
-    globalLevel = byName
+    globalLevel = Number(byName[0]) as LogLevel
   } else if (!Number.isNaN(parsed) && parsed >= LogLevel.TRACE && parsed <= LogLevel.SILENT) {
     globalLevel = parsed as LogLevel
   }
