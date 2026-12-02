@@ -525,6 +525,41 @@ export namespace CrossLanguageIntelligence {
     )
 
     // 5. Reconstruct CrossLanguageRelationships
+    //
+    // ── I9: THE LANGUAGES WERE HARDCODED `"unknown"` ──
+    //
+    // Both endpoints of every reconstructed relationship published
+    // `language: "unknown"` and `symbolKind: "unknown"`, and a zeroed range,
+    // regardless of what the symbol table said. That is not a missing value: the
+    // SAME function builds `crossLanguageSymbols` directly above from the same
+    // `symbolById` rows and reads `s.language` there, so the data was in hand and
+    // thrown away one line later.
+    //
+    // Consequence, and it is why this blocks the cross-language lane: the
+    // persister decides cross-language-ness with `source.language !== target.language`
+    // (`cross-language-intelligence-persister.ts:211`). With both sides the literal
+    // `"unknown"` that predicate is ALWAYS false, so wiring this reconstruction into
+    // `bb index` would write `is_cross_language = 0` on every row — the answer would
+    // be "no cross-language anything" on a polyglot corpus, with no declared unknown
+    // to say why.
+    //
+    // MEASURED BEFORE on the live index: `SELECT COUNT(*) FROM brain_relationship
+    // WHERE is_cross_language=1` = **0**, and this reconstruction was the only path
+    // that could have set it.
+    //
+    // The fix reads the language and kind from the symbols the query already
+    // returned. A genuinely unknown language stays `"unknown"` (an orphan or
+    // unindexed symbol), so absence is still distinguishable: it now means "this
+    // endpoint has no indexed language", not "this code path never looked".
+    const langOf = (row: SymbolRow | undefined): string =>
+      (row?.language && String(row.language).trim()) || "unknown"
+    const kindOf = (row: SymbolRow | undefined): any => row?.type || "unknown"
+    const rangeOf = (row: SymbolRow | undefined) => ({
+      startLine: row?.line || 0,
+      endLine: row?.line || 0,
+      startColumn: 0,
+      endColumn: 0,
+    })
     const crossLanguageRelationships = rels.map(
       (r) => {
         const src = r.source_id ? symbolById.get(r.source_id) : undefined
@@ -535,18 +570,18 @@ export namespace CrossLanguageIntelligence {
           source: {
             symbolId: r.source_id,
             filePath: src?.file || "unknown",
-            language: "unknown",
-            range: { startLine: 0, endLine: 0, startColumn: 0, endColumn: 0 },
-            symbolKind: "unknown" as any,
+            language: langOf(src),
+            range: rangeOf(src),
+            symbolKind: kindOf(src),
             confidence: 1.0,
             context: { isDefinition: false },
           },
           target: {
             symbolId: r.target_id,
             filePath: tgt?.file || "unknown",
-            language: "unknown",
-            range: { startLine: 0, endLine: 0, startColumn: 0, endColumn: 0 },
-            symbolKind: "unknown" as any,
+            language: langOf(tgt),
+            range: rangeOf(tgt),
+            symbolKind: kindOf(tgt),
             confidence: 1.0,
             context: { isDefinition: false },
           },
