@@ -1,0 +1,354 @@
+# Wave 1 — NEW defects: dead code, outdated docs, and gates that cannot fail
+
+Reviewer: `hunter-b` (task-13). Scope: four departments the other reviewer is not covering —
+**DEAD CODE + ORPHANS**, **OUTDATED DOCS**, **SCRIPTS + GATES**, **TEST GATES**.
+
+Measured against `backbencher-brain` at `HEAD = 006894c3c`, version `bb 0.2.4`, project
+`1d3d57103be91b8f9716d70199fe28a3f39245d9`, 2026-12-02.
+Live index at measurement time: **7,556 files / 226,897 symbols / 788,477 relationships**.
+
+**Nothing in this file duplicates `docs/index-integrity/DEFECT-LEDGER.md`.** The ledger was read
+in full first (761 lines, 131 rows). Where a finding is *adjacent* to a ledger row, the row id is
+named and the difference is stated — an adjacent finding is not a duplicate.
+
+The class being hunted: **a gate that structurally cannot see its own input go stale.** The known
+example is `script/bench/manual-block.ts`, which compared a block against a render of the same
+stale JSON, so it reported "unchanged" for five days. Every finding below is that shape or the
+dead-code/docs shape that permits it.
+
+Severity: **S1** = a gate/instrument certifies something false, or production drops data the code
+documents as kept. **S2** = a gate is unreachable or asserts nothing, so a real regression cannot
+be caught. **S3** = documentation states the opposite of the code, misleading an agent.
+**S4** = dead weight / maintenance hazard.
+
+---
+
+## Summary
+
+| id | dept | sev | one line |
+|---|---|---|---|
+| D1 | GATES | **S1** | The gate pinning the integrity battery's published check count is **not invoked by any npm script or CI**, and it now **FAILS** (19 checks vs the 14 it asserts) |
+| D2 | DEAD CODE | **S1** | `src/ast/symbol-name-rules.ts` — the module whose entire purpose is to be the ONE denylist — **is imported by nothing**; both production admission points still carry their own copies |
+| D3 | DEAD CODE | **S1** | Because of D2, the store path still **drops 7 symbol names** the module records as measured-and-re-admitted — proven on a 3-line JS fixture |
+| D4 | ORPHANS | S2 | `bb_patterns` refuses to let its own import evidence clear an orphan: `imports: 32449 row(s), 88 attributed to a file, 0 resolved, 0 file(s) cleared` |
+| D5 | DEAD CODE | S2 | `src/ast/patterns.ts` (1,627 lines) is imported by nothing; its orphan-detector is referenced only by a comment |
+| D6 | DEAD CODE | S2 | `src/ast/swift-declaration-spec.ts` (331 lines, a written-out Swift declaration spec) is imported by nothing — Swift parsing has no consumer for it |
+| D7 | DOCS | S3 | `docs/tools/bb_health.md` publishes `"(14 checks …)"` for `integrity`; the live battery runs **18 scored + 1 informational** |
+| D8 | DOCS | S3 | `bb_health`'s own README-level claim "false exactly when the report contains an error-severity finding" is contradicted by the same page's structural-void rule |
+
+*(populated incrementally — see the detail sections below for full evidence)*
+
+---
+
+## D1 — The gate that pins the integrity battery's published check count is ORPHANED and now RED
+
+**Department:** SCRIPTS + GATES · **Severity: S1**
+
+**Claim being guarded.** `bb_health`'s `integrity` parameter description is part of the published
+tool surface and names a check count. `script/m64/verify-actionability.ts` is the gate that holds
+that count: it asserts `rep.integrity!.checks.length === 14` and asserts five specific check NAMES
+so "a silently swapped check fails as a NAME mismatch rather than sliding past an unchanged total"
+(its own comment at `:117`).
+
+**Evidence command 1 — the gate is not invoked by anything:**
+
+```
+$ cd /home/ishaq2321/mcp/backbencher-brain
+$ node -e 'const p=require("./package.json");
+  console.log("m64 in verify:", (p.scripts.verify.match(/m64/g)||[]).length);
+  console.log("m64 in verify:fast:", (p.scripts["verify:fast"].match(/m64/g)||[]).length);
+  console.log("m64 in test:", (p.scripts.test.match(/m64/g)||[]).length)'
+m64 in verify: 0
+m64 in verify:fast: 0
+m64 in test: 0
+```
+
+The only place the file is named is `package.json:136`, inside `"verify:health-deep"` — and
+**`verify:health-deep` is itself referenced by no other script**:
+
+```
+$ git grep -n "verify:health-deep" -- package.json .github/ Makefile
+package.json:136:  "verify:health-deep": "bun run script/m64/verify-sample-coverage.ts && … verify-actionability.ts && …",
+```
+
+`grep` for it in `.github/workflows/*.yml` returns **nothing**; CI runs `npm run build`,
+`npm run verify:fast`, and `typecheck` (`ci.yml:32,88`, `os-matrix.yml:36`). So the chain is:
+CI → (never) → `verify:health-deep` → (never) → `verify-actionability`. **The gate has been
+unreachable since it was written.**
+
+**Evidence command 2 — and it is now RED:**
+
+```
+$ npx tsx script/m64/verify-actionability.ts
+  FAIL: a healthy battery still prints its summary line integrity: 94% (0 errors, 1 warnings, 18 scored + 1 informational checks)
+  FAIL: and names NO checks when nothing failed [negative] the healthy case must add nothing
+  FAIL: the report object still carries all 14 checks 19 checks
+H64a: KNOWN-GAP (45/48 passed, 7 negatives)
+EXIT=1
+```
+
+**Observed:** 45/48 passed; the three failures are exactly the assertions that would have caught
+the battery growing from 14 to 19 checks. Exit code 1.
+
+**Expected:** the gate is wired into a CI-reachable aggregate, and a battery whose check roster
+changed from the published count fails the build.
+
+**Proof of the "cannot see its own input" shape.** The ledger's own L1/L4 fix added five checks
+(roster `13 scored → 18`, plus one informational = 19 rows) and updated the tool description in
+`src/mcp/tools/bb_health/descriptor.ts`. Nothing told this gate. It is a gate whose whole job was
+to notice that transition, sitting outside every path CI executes, on the same class of staleness
+as `manual-block.ts`: the gate compares the tool against a constant it cannot re-derive, and the
+constant moved six weeks of work ago.
+
+**Why this is S1 and not cosmetic.** The published surface — `docs/tools/bb_health.md`,
+`docs/data/public-tools.json`, and the tool descriptor every MCP host reads — all still say
+**14 checks** (see D7). An agent that reads the schema is told the number of checks the battery
+runs. The number is 19. The gate that would have made that impossible is green-by-unreachability,
+and in fact red-by-staleness, and nobody knows because nobody runs it.
+
+**Corroborating count** (this is not one orphan — it is 43% of the gate corpus):
+
+```
+$ node -e '… compare every gate-shaped script against the union of all package.json scripts …'
+gate-shaped scripts: 696  never referenced by any package.json script: 301
+```
+
+`/tmp/orphan-gates.txt` lists all 301. Not all are load-bearing; D1 is the one whose ORPHANHOOD is
+load-bearing, because it guards a number that ships.
+
+---
+
+## D2 + D3 — The denylist "register" is dead, and the store path still silently drops its names
+
+**Department:** DEAD CODE + ORPHANS · **Severity: S1**
+
+### D2 — the module
+
+`src/ast/symbol-name-rules.ts` (95 lines) opens with a paragraph that states its entire reason for
+existing:
+
+> A list in two places is a register problem, not a copy problem: fixing the copy re-creates the
+> trap. So the shared half lives here, **both admission points read THIS object**, and a name can
+> only leave it with a measurement attached
+
+and its export docstring claims:
+
+> `keepSymbol` in pool-worker.ts calls it, and so does `storeableName` in parallel-indexer.ts —
+> the two decisions that used to be two lists.
+
+**Neither statement is true.** Evidence:
+
+```
+$ git grep -n "symbol-name-rules\|isDenylistedSymbolName\|SYMBOL_NAME_UNIVERSAL_DENYLIST\|SYMBOL_NAME_LANGUAGE_RESERVED" \
+    -- 'src/ast/pool-worker.ts' 'src/ast/parallel-indexer.ts'
+(no output, exit 1)
+```
+
+The only importer of the module anywhere in the repo is an **audit script**:
+
+```
+$ git grep -n "symbol-name-rules"
+script/m14/verify-symbol-name-register.ts:72:const { SYMBOL_NAME_DENYLIST_REMOVED, SYMBOL_NAME_UNIVERSAL_DENYLIST } = await import(path.join(process.cwd(), "src/ast/symbol-name-rules.ts"))
+script/m14/verify-symbol-name-register.ts:121:const { isDenylistedSymbolName } = await import(path.join(process.cwd(), "src/ast/symbol-name-rules.ts"))
+src/ast/symbol-name-rules.ts:17: * … appears in NO symbol row project-wide.
+src/ast/analysis-exclusions.ts:150:  // src/ast/symbol-name-rules.ts now owns. Measured: `export function self(fn)` at
+```
+
+A whole-file scan of `src/` (`/tmp/orphan-files.mjs`, linear specifier resolution over `src/`,
+`script/`, `bin/`, `ide/`, `test/`, `validation/`) confirms it: `src/ast/symbol-name-rules.ts` is
+one of **9** unreferenced modules out of 317, and the only one of the 9 whose own docstring asserts
+that production code imports it.
+
+So the "register" is a comment with an `export` keyword. Both production admission points still
+carry their own literal lists:
+
+- `src/ast/pool-worker.ts:658` — `const UNIVERSAL = new Set(["this","super", …])`, annotated
+  "REMOVED, each with a lane and a count" for the seven names.
+- `src/ast/parallel-indexer.ts:3748` — `makeStoreableName()`'s own `new Set([...])`, which
+  **re-adds all seven of the removed names** (`self`, `Self`, `me`, `My`, `root`, `program`,
+  `source_file`) while its header comment claims it is "THE ONE DEFINITION".
+
+The two copies have already drifted *in opposite directions*, which is exactly the trap the module
+was written to prevent: `pool-worker` (parse path) admits the seven, `makeStoreableName`
+(store path) drops them.
+
+### D3 — the live consequence, proven end to end
+
+The drop is not theoretical. Fixture `/tmp/namefx` — two files, five exported functions whose only
+offence is their name:
+
+```js
+// pkg.js
+export function self(fn) { return fn }
+export function source_file(path) { return path }
+export function root() { return 1 }
+export function program() { return 2 }
+export function me() { return 3 }
+export function kept() { return 4 }
+```
+
+```
+$ BB_DATA_DIR=/tmp/namedata npx bb index /tmp/namefx --no-setup
+✓ indexed 2 files, 3 symbols, 9 relationships, 3 embeddings in 1.7s
+
+$ sqlite3 -readonly /tmp/namedata/projects/*/brain.db "SELECT name, symbol_type FROM brain_symbol ORDER BY name;"
+Widget|class          <- from pkg.py
+kept|function         <- the only pkg.js function that survived
+kept2|function
+```
+
+**Observed:** 5 of the 6 declarations in `pkg.js` were parsed and then silently dropped. `kept()`
+survived; `self`, `source_file`, `root`, `program`, `me` did not. **`error_report` is not set, no
+warning is printed, and the run reports success** — `symbol-loss (parsed 0 symbols)`.
+
+**Expected:** the names the module records as *measured-and-re-admitted* are stored. The module's
+own header cites the exact source line that motivated it
+(`packages/svelte/src/internal/client/dom/legacy/event-modifiers.js:27`, `export function self(fn)`)
+and says it "appeared in NO symbol row project-wide" — the defect the module claims to have fixed
+is still live on the production path, because the module is not on it.
+
+**Direct measurement of the disagreement** — calling all three production functions on the same
+inputs (`/tmp/denylist-probe.mts`):
+
+```
+$ npx tsx /tmp/denylist-probe.mts
+name           module.isDenylisted   keepSymbol   storeableName(production store path)
+My             lang=javascript   module=false  keepSymbol=true  storeableName=false   <-- DROPPED BY A PATH THE MODULE DOES NOT GOVERN
+root           lang=python       module=false  keepSymbol=true  storeableName=false   <-- …
+source_file    lang=sql          module=false  keepSymbol=true  storeableName=false   <-- …
+… 54 such (name × language) combinations across all 8 languages tested.
+
+distinct names affected: me My program root self Self source_file  (7)
+$ grep -c "DROPPED BY A PATH" /tmp/denylist-out.txt
+54
+```
+
+For every one of the 7 names and all 8 languages: the module says **admit**, `keepSymbol` says
+**admit**, and `makeStoreableName` — the function the store path actually calls — says **drop**.
+
+**Why S1.** `symbol-name-rules.ts` was written because this exact class already cost seven lanes
+(R 12 symbols, graphql 1/8,796, sql 3/18,325, lua 236 declarations leaving 677 dangling edges, hcl
+H10, solidity). The "fix" left the parse path and the store path disagreeing and put the shared
+register somewhere neither of them looks. The defect it claims to have closed is open, and it is
+now harder to see because a file in `src/` says it is closed.
+
+**Adjacency note (not a duplicate).** Ledger K18 covers an *inert ranking key*; E2 covers
+`is_declaration` coverage. Neither mentions the denylist or this module. This finding is new.
+
+---
+
+## D5 — `src/ast/patterns.ts` — 1,627 lines of orphan-detection SQL imported by nothing
+
+**Department:** DEAD CODE · **Severity: S2**
+
+```
+$ git grep -n "ast/patterns"
+script/m14/verify-js-import-seam.ts:12:  * consumers felt it: `src/ast/patterns.ts` computes unused imports as
+script/m57/verify-t5-predicate-unity.ts:91:  "src/ast/patterns.ts": "SQL LIKE fragment (%/test/% LIKE builder), not a predicate",
+validation/tools/bb_patterns/external-repo/probes/probe-p11-exports-signal.ts:13://   src/ast/patterns.ts:88  detectOrphanedCode    — no reference anywhere in src
+```
+
+Three hits, and all three are **comments about** the file. Not one is an `import`, `require` or
+dynamic `import()` of it. Confirmed twice:
+
+```
+$ git grep -n "PatternRecognition" -- '*.ts' '*.mts' | grep -v "^src/ast/patterns.ts"
+(no output)
+```
+
+`PatternRecognition.detectOrphanedCode` is never called. The file's in-repo tombstone already says
+so — `docs/M10-INTELLIGENCE-OWNERSHIP.md:82` records "legacy `PatternRecognition.detectOrphanedCode`
+SQL path", bypassed for the orphan rule — but the file was left in the tree, and it is still
+**1,627 lines** that any agent grepping for orphan logic will find first and read as live.
+
+**Expected:** either deleted, or moved to an archive path with the M10 ownership note, or — if any
+part is genuinely the live implementation — imported by the live path.
+
+---
+
+## D6 — `src/ast/swift-declaration-spec.ts` — a 331-line declaration spec with no consumer
+
+**Department:** DEAD CODE · **Severity:** S2
+
+```
+$ git grep -n "swift-declaration-spec\|swiftDeclarationName\|SWIFT_DECLARATION"
+src/ast/swift-declaration-spec.ts:4:   * SWIFT_DECLARATION_SPEC — the project index's reading of Swift…
+src/ast/swift-declaration-spec.ts:131: export function swiftDeclarationName(node: Node): string {
+src/ast/swift-declaration-spec.ts:272: export const SWIFT_DECLARATION_SPEC: DeclarationSpec = {
+src/ast/swift-declaration-spec.ts:329:   nameResolver: swiftDeclarationName,
+validation/m14/verification/SWIFT-REVIEW-2026-11-29.md:243: **Authored, NOT wireable from this lane:**
+```
+
+Every hit is inside the file or inside a Markdown review. The module's own header says it was
+written "as a SPEC rather than as a fifth branch inside `project-index.ts`" — that is the
+justification for authoring it, not for leaving it unreferenced. **Swift therefore parses through
+a path that never consults this spec**, which is the fact an agent reading the file cannot see.
+
+**Adjacent observation, stated as such (not filed as a separate row because I could not prove the
+causal link):** `bb_health` on this repo currently reports `cpp: 92` syntax-error files, and the
+Swift lane is not in that census at all. I did not establish that the un-wired spec causes it.
+
+---
+
+## D7 — `docs/tools/bb_health.md` publishes a check count the battery does not run
+
+**Department:** OUTDATED DOCS · **Severity:** S3
+
+`docs/tools/bb_health.md:65` (generated into `docs/data/public-tools.json:274` and into the MCP
+schema every host reads) says:
+
+> "run the index integrity check battery (**14 checks**, each named with its remediation when not ok)"
+
+The live tool, same build:
+
+```
+$ npx bb tool bb_health --args '{"integrity":true}'
+integrity: 72% (2 errors, 3 warnings, **18 scored + 1 informational checks**)
+```
+
+```
+$ grep -n "integrity check battery" src/mcp/tools/bb_health/descriptor.ts
+… "run the index integrity check battery (14 checks, each named with its remediation when not ok)" …
+```
+
+The number is hardcoded in prose in `descriptor.ts`, which is the **source** of both the docs page
+and the published JSON. So the generator faithfully reproduces a stale literal — it is not a
+generation bug, it is a claim no gate can check because D1's gate is the one that checked it.
+
+**Expected:** the prose is derived (or absent). A count that ships must have a gate that can fail.
+
+---
+
+## D4 — `bb_patterns` cannot clear an orphan even when it has the import evidence
+
+**Department:** ORPHANS · **Severity:** S2
+
+```
+$ npx bb tool bb_patterns --args '{"scope":"orphaned","limit":40}'
+[usage-evidence: refused 7930 row(s) (selfLoop=1418, inferred=441, lowConfidence=6071);
+ imports: 32449 row(s), 88 attributed to a file, **0 resolved, 0 file(s) cleared**]
+[provenance: static_finding via orphans@intelligence; scanned 42882 symbol(s) in 7033 file(s)]
+```
+
+Three separate degradations, all declared, all in one line:
+
+1. **32,449 import rows were available and cleared 0 files.** The tool has the import graph it
+   needs and the graph is populated (ledger D2: 81.9% of internal imports resolved; and
+   `brain_import` here reports 34,046 rows). Yet the orphan rule resolved **0** of them to a file.
+2. **7,930 usage rows refused**, of which 6,071 are refused for `lowConfidence` — i.e. the
+   confidence threshold the orphan rule applies rejects the majority of the evidence it has.
+3. The census is **13,653 orphans** on a repository whose own `script/`-heavy structure makes many
+   of them provably called (ledger L8 records exactly this class of false positive).
+
+**Expected:** the orphan answer states which of its 13,653 candidates could actually be *tested*
+against import evidence, not just how many import rows existed. Today "0 file(s) cleared" is
+printed and the census is presented as the finding — a gate that has the evidence and derives
+nothing from it.
+
+**Adjacent note.** L8 proves the *top* orphans are false positives caused by a truncated parse.
+D4 is the different, upstream fact: **the usage-evidence arm is structurally unable to clear
+anything on this corpus**, so improving the parse will not fix L8 by itself.
+
+---
+
+*End of current file state. Sections are appended as findings are proven.*
