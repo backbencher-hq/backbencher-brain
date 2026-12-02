@@ -626,3 +626,160 @@ residual          every class named with a count (§10)
 
 **Svelte is closed.**
 
+
+---
+
+## PASS 3 — the last pass: the confidence column gets a verdict, the absent rows get traced, and the seam gets tested
+
+```
+fixtures       58/58 (was 57)    mutants 45/45 caught (was 44)
+confidence     measured per type on 2 named populations — the column is HONEST
+8 absent rows  NOT REPRODUCIBLE at HEAD on 5 populations, with a control that proves the detector fires
+otherUnresolved decomposed per type, all 14 — 3,681 of 14,834 reported rows are bindOK (resolutions)
+cross-language a POSITIVE result: a <script> cross-language fact survives the seam with its line and flag
+```
+
+### 1. THE 8 ROWS WITH NO CONFIDENCE — traced to a negative, and the negative is the finding
+
+Pass 1 recorded `"?"` for 8 svelte rows on a 120-file draw. **Pass 3 could not reproduce it on five
+populations**, and chasing it took three wrong instruments first:
+
+| population | edges | ABSENT |
+| --- | ---: | ---: |
+| contiguous 120-file prefix | 2,184 | **0** |
+| the gate's own **stride**-120 draw | 925 | **0** |
+| repo `svelte` (4,462 files) | 19,634 | **0** |
+| repo `shadcn-svelte` (1,681 files) | 25,531 | **0** |
+| whole population (6,147 files) | 45,169 | **0** |
+
+The detector was **proven able to fire before any of them was believed**: the shipped control plants six
+cases — a number, a 0-free number, `undefined`, `null`, `NaN`, and the string `"0.9"` — and all six are
+distinguished (`control: absent-confidence detector FIRES … 6 planted cases, all 6 distinguished`). The
+emission-site audit agrees: **all 12** relationship-construction sites in `real-svelte-analyzer.ts` that
+build a row set a top-level `confidence`, and the seam copies the delegate's rows verbatim
+(`r.metadata = {…, sfcDelegated: true, sfcLineOffset}`) without touching the field. My first two audits
+of those sites were **wrong in the wave's signature way**: a substring test for `confidence` counted
+`metadata: { confidence: 0.7 }` as a hit (so it under-reported), and the corrected depth-1 key parse was
+off by one bracket (so it over-reported 12/12). **The third form — a census over real rows, with a
+planted-failure control — is the only one that answered the question.**
+
+**So the 8 are not reachable at HEAD, and the real defect is that the number could not be re-run.** A
+measurement with no artifact behind it is not evidence; this one named no population and no instrument,
+so no lane can tell whether it was a different analyzer revision, a different corpus root, or a
+transcription. That is recorded as the finding rather than smoothed into "fixed".
+
+**Why it would have mattered, and the pin.** `parallel-indexer.ts:6465` stores
+`rel.confidence || 1.0` — **an absent field becomes 1.0, the maximum belief value, silently.** A row can
+therefore lose its declared heuristic and every downstream reader (evidence tiers, `bb_cross_language`,
+the confidence index) reads a number nobody produced. The row still resolves and the differential still
+matches: **the same silent-absence species as the `otherUnresolved` column.**
+
+- **fixture** `svelte/confidence-bands` pins every band the lane emits (0.85 SFC handler+dotted render,
+  0.9 delegate imported-binding call, 0.8 delegate reference, 0.95 template read, 1.0 structural) with
+  `confidenceMin`/`confidenceMax`, which require the value to **be a number**.
+- **mutant** `svelte/confidence-field-dropped` deletes the field on the 0.8 band → **CAUGHT 0 → 1
+  failure, `svelte/confidence-bands` only.**
+- **the over-catch, corrected.** The first version dropped *every* sub-1.0 row and was caught — but by
+  **three** fixtures (`confidence-bands`, `handler-literal-not-a-call`, `namespace-component-tags`),
+  because those also pin 0.85/0.9/0.95 ranges, so the catch was **unattributable**. Narrowed to the one
+  band only this fixture states. *A catch is evidence only when it is attributable — the standard this
+  wave set, applied to the mutant I had just written.*
+
+### 2. THE CONFIDENCE COLUMN — verdict per type, and it is HONEST
+
+Written into `docs/analyzers/svelte.md` § *Confidence — the column's verdict per type*, which previously
+had no section. The 858-at-0.6 class **is the delegate's bare-read / field-access family**, named by
+emission-site signature rather than asserted:
+
+```
+uses on repo svelte:  3,463 of 3,465 low rows, decomposing to
+  673  bareRead+isFieldAccess
+  552  bareRead+isFieldAccess+localBinding
+  425  +callReceiver+externalClaimReason+externalReason+isExternalTarget   (Math, console)
+  354  +isTemplateRead+templateReadSites
+  302  bindReason+isFieldAccess+receiverRoot
+  247  bareRead+callReceiver+isFieldAccess                                  (2,553 = the top six)
+```
+
+**The row is not a fabrication — the read IS in the source; what 0.6 says is that the analyzer cannot
+prove WHICH declaration the name means.** That is a fact about the code carrying an honest doubt about
+the binding, which is the shape the contract asks for and **not** the julia failure mode (a tier never
+exercised). Sub-0.7 is **17.6%** of repo `svelte` and **0.0%** of `shadcn-svelte`: the difference is
+corpus shape (a compiler test suite full of deliberately-unresolvable names vs an application resolving
+into its own components), so **a single percentage for "svelte" would be a number about the corpus.**
+
+### 3. PER-TYPE `otherUnresolved − bindOK`, ALL 14 TYPES
+
+`script/m14/svelte3-otherunresolved-reconcile.ts`, derived from the committed arm instrument and
+refusing to print if the eleven-term closure does not hold or the analyzer digest differs from HEAD
+(both proven — `sha256:03484070a651bc` = HEAD, `extFAIL 0`, `causeFAIL 0`).
+
+| type | edges | otherUnres | = | unresolved | bindOK | **REAL residual** | inflated |
+| --- | ---: | ---: | --- | ---: | ---: | ---: | ---: |
+| `calls` | 3,587 | 1,566 | = | 787 | 779 | **787** | +779 |
+| `uses` | 11,486 | 1,254 | = | 182 | **1,072** | **182** | +1,072 |
+| `imports` | 8,993 | 2,359 | = | 781 | 1,555 | **804** (781 + 23 `ext?`) | +1,555 |
+| `references` | 752 | 334 | = | 181 | 153 | **181** | +153 |
+| `exports` | 2,482 | 8 | = | 3 | 5 | **3** | +5 |
+| `extends` | 16 | 9 | = | 6 | 3 | **6** | +3 |
+| `instantiates` | 191 | 121 | = | 7 | 114 | **7** | +114 |
+| `renders` | 11,392 | 9,183 | = | 9,183 | 0 | **9,183** | exact |
+| `contains` `implements` `overrides` `decorates` `mixes_in` `part_of` | 6,260 / 1 / 0 / 1 / 0 / 0 | 0 | = | 0 | 0 | **0** | exact |
+| **TOTAL** | **45,161** | **14,834** | | **11,130** | **3,681** | **11,153** | **+3,681** |
+
+**The pass-1 `uses` figure stands only with this split beside it:** 182 unresolved of 11,486, not 1,254.
+`renders` is the one type where the column is exact — and it is also **82% of the real residual**
+(9,183 of 11,153), which is where any future resolution work belongs.
+
+**A second defect found on the way, of the same species:** the fleet generator
+(`arm-declaration.ts:119-127`) sums `unresolved + refuted + bindingVerified + bindingRefuted +
+bindingUnverified + causeDeclared + causeRefuted` into `otherUnresolved`, while **this lane's own
+generator** (`svelte-declaration.ts:156`) sums `unresolved + extUnk + bindOK + bindUnk + bindFAIL +
+causeOK`. **The same column name means two different sets in two files.** They agree on this lane only
+because `extFAIL` and `causeFAIL` are 0; on a lane where they are not, the column would differ by file.
+Reported, not fixed — it is the shared generator, and renaming it mid-wave re-bases eight lanes.
+
+### 4. CROSS-LANGUAGE — a POSITIVE fact, and the `<style>` zero with its census
+
+`script/m14/svelte3-crosslanguage-seam.ts` — a two-file synthetic project (`.svelte` + `.ts`) indexed
+**through the production path** (`indexProjectParallel`), then read back out of `brain_relationship`.
+
+**The seam holds.** With the `<script>` on line 6 (`sfcLineOffset` 5) and the call written on line 10:
+
+```
+calls          line 10  conf 0.5  xlang 1  xfile 1  bridge import-path  svelte -> typescript  helper
+instantiates   line 11  conf 0.5  xlang 1  xfile 1  bridge import-path  svelte -> typescript  Counter
+```
+
+1. **Line fidelity** — the cross-language row lands on **the line the call is written on**, and the
+   control `(stored line − sfcLineOffset)` equals the delegate's own script-relative line, so the shift
+   is self-evidencing. *(The first probe put the `<script>` on line 1, where the offset is 0 and a seam
+   that forgot to shift would still look correct — **a check that could not fail.** Moving the script
+   below markup is what made it a test.)*
+2. **The flag is derived, not hardwired** — svelte→typescript stores `is_cross_language 1`; the negative
+   control `calls local` (both endpoints in the same `.svelte`) stores **0**. `bridge_mechanism` is
+   `import-path`, not the `name-resolution` fallback, so the row carries a real mechanism.
+3. **`<style>` produces NO CSS facts — measured with a non-empty census.** The same block's bytes
+   parsed as a `.css` file earn **3 symbols** (`module|widget-copy.css`, `type|p`, `type|h1`); the SFC
+   emits **0 of them**. *(The first census counted *edges* only and got 0 on both sides — a zero
+   compared against zero, which proves nothing. Counted as symbols it is a real absence.)* There is no
+   `<style>` delegation in this lane: the SFC seam delegates `<script>` and nothing else.
+
+`imports` rows store `is_cross_language 0` for a `./greeter` specifier because the **module** is the
+target and it resolves in-project, not to a symbol in another language — correct, and stated so the
+`calls`/`instantiates` result is not read as "all cross-language rows are flagged".
+
+### What pass 3 adds to the lane's standing
+
+1. **A Confidence section that did not exist**, with per-type verdicts on two named populations.
+2. **The 0.6 band named by emission site** — 2,553 of 3,463 rows attributable to six delegate branches.
+3. **The absent-confidence class closed as a measured negative** on five populations with a planted
+   control, plus a fixture and an attributable mutant so it cannot become real silently.
+4. **`otherUnresolved` decomposed for all 14 types** — 3,681 of 14,834 reported rows are resolutions,
+   and `renders` is 82% of the real residual.
+5. **The SFC seam tested for cross-language** — a positive result, a negative control, and a `<style>`
+   zero with a census behind it.
+
+```
+fixtures  58/58   mutants  45/45 caught   svelte lane closed
+```

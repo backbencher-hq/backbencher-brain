@@ -237,6 +237,38 @@ function dropJavaCallsiteLines(r: any) {
 // analyzer that emitted none. Used by groovy (measured 0 of 761 relationships on
 // a 40-file sample) and by xml, whose lines existed but were never pinned by any
 // lane before this round.
+function svelteConfidenceFieldDropped() {
+  // THE DEFECT THIS RESTORES, in the shape the store actually receives it.
+  //
+  // `parallel-indexer.ts:6465` writes `rel.confidence || 1.0`, so an analyzer row that never set the
+  // field is stored at 1.0 — THE BELIEF VALUE — and every downstream reader (evidence tiers,
+  // bb_cross_language, the confidence index) then reads a number nobody produced. The field's
+  // absence is SILENT, which is why no gate could see it: the row resolves, the edge is right, and
+  // only the honesty claim is wrong.
+  //
+  // WHY THIS DROPS THE 0.8 BAND AND NOT "EVERY SUB-1.0 ROW" — measured, and the measurement is the
+  // reason. The first version dropped every sub-1.0 row and was CAUGHT, but it reported
+  // "new failures: svelte/confidence-bands, svelte/handler-literal-not-a-call,
+  // svelte/namespace-component-tags" — it over-caught two fixtures for a reason that is NOT this
+  // defect (they also pin 0.85/0.9/0.95 ranges, so a dropped field trips them too). That is the
+  // exact failure mode this wave corrected once already: a catch is only evidence when it is
+  // ATTRIBUTABLE. 0.8 is the one band svelte/confidence-bands pins and no other svelte fixture
+  // states, so the catch below names exactly one fixture and proves exactly this defect.
+  //
+  // CAUGHT BY svelte/confidence-bands ONLY: that fixture pins the band with
+  // `confidenceMin`/`confidenceMax`, and run-fixtures.ts:623-626 requires the value to BE a number,
+  // so a dropped field fails the range test rather than silently passing it.
+  return (r: any) => ({
+    ...r,
+    relationships: (r.relationships ?? []).map((x: any) => {
+      if (x?.confidence !== 0.8) return x
+      const { confidence, ...rest } = x
+      void confidence
+      return rest
+    }),
+  })
+}
+
 function dropAllLineNumbers(r: any) {
   const rels: any[] = r.relationships ?? []
   if (!rels.some((x) => x && "line_number" in x)) return r
@@ -6340,6 +6372,14 @@ export const MUTANTS: Mutant[] = [
     transform: svelteRevertRendersToTwoWayRule(),
   },
   {
+    id: "svelte/confidence-field-dropped",
+    language: "svelte",
+    defectClass: "honesty",
+    description:
+      "PASS 3 (2026-12-02) regression: rows go back to carrying NO `confidence` field — the silent-absence class the store converts into 1.0 (`parallel-indexer.ts:6465 rel.confidence || 1.0`). Before pass 3 the column had no fixture and no page section, so a row could lose its declared heuristic and no gate could see it: the edge still resolves, the differential still matches, and only the honesty claim is wrong. The band dropped here is 0.8, deliberately and for a measured reason: the WIDE form (every sub-1.0 row) was run first and over-caught svelte/handler-literal-not-a-call and svelte/namespace-component-tags, because those fixtures also pin 0.85/0.9/0.95 ranges — so its catch was unattributable. Narrowed to the one band svelte/confidence-bands states and no other svelte fixture does, the catch names exactly one fixture and proves exactly this defect (caught 0 -> 1 failure). `confidenceMin`/`confidenceMax` require the value to BE a number (run-fixtures.ts:623-626), so a dropped field fails the range test instead of passing it vacuously.",
+    transform: svelteConfidenceFieldDropped(),
+  },
+  {
     id: "svelte/lines-dropped",
     language: "svelte",
     defectClass: "line-attribution",
@@ -8313,6 +8353,25 @@ export const MUTANTS: Mutant[] = [
     language: "vue",
     defectClass: "target-spelling",
     description: "re-spells relative/absolute import targets as `<module>:<item>`, undoing JSD53 through the SFC seam — the measured pre-fix state; caught by vue/imports-project-specifier-spelling",
+    transform: r => ({
+      ...r,
+      relationships: (r.relationships ?? []).map((x: any) => {
+        if (String(x.type ?? x.relationshipType) !== "imports") return x
+        const mod = (x.metadata ?? {}).module
+        const tgt = String(x.target ?? "")
+        if (typeof mod !== "string" || mod === "") return x
+        if (!(mod.startsWith(".") || mod.startsWith("/"))) return x
+        if (tgt === "" || tgt.includes(":") || tgt.includes("/")) return x
+        return { ...x, target: `${mod}:${tgt}` }
+      }),
+    }),
+  },
+  {
+    id: "svelte/imports-project-specifier-respelled",
+    language: "svelte",
+    defectClass: "target-spelling",
+    description:
+      "PASS 2 (2026-12-02) — THE SVELTE TWIN of vue/imports-project-specifier-respelled: the SFC seam goes back to re-spelling a RELATIVE/ABSOLUTE import target as `<module>:<item>`, undoing JSD53. This is the measured pre-fix state of real-svelte-analyzer.ts (the `<specifier>:<item>` block), and the vue lane's own fix commit records that this twin was left standing. The defect's signature is a MISSING + UNEXPLAINED PAIR for ONE edge — 3 pairs at the 110-file draw — because the two sides disagree about the spelling of a single import, not about two edges. Caught by svelte/imports-project-specifier's forbid rows on `./local.js:declared` and `./other.js:named`, while its PACKAGE controls (`vuex:mapState`, `svelte/store:writable`) stay green either way, so the catch is attributable to this defect and not to re-spelling everything.",
     transform: r => ({
       ...r,
       relationships: (r.relationships ?? []).map((x: any) => {

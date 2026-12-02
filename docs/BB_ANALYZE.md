@@ -208,7 +208,18 @@ Three numbers here are deliberately separated because they used to be conflated:
   unmeasured, and `mode:"complexity"` reports the other one.
 
 `avgFileSizeUnit` states the unit. `linesOfCode` sums `brain_file.line_count`,
-which is non-blank lines — not physical lines.
+which is the file's PHYSICAL line count — every line on disk, blank and comment
+lines included, counted by convention `n` (a file with no trailing newline
+contributes its final unterminated line).
+
+This sentence used to say "non-blank lines — not physical lines", and it was wrong
+in a way that hid a defect rather than merely misdescribing one: `line_count` was
+not a line count at all, it was `MAX(brain_symbol.end_line)` — how far into the file
+EXTRACTION reached. Measured before the fix, 6,198 of 7,556 files carried a wrong
+value and the corpus was short by 77,667 lines, because a file whose last
+declaration ends early reported only that far. The column now answers the question
+its name asks (ledger W1), so `linesOfCode` is a physical-line total and is no
+longer comparable with a non-blank-lines figure from an older index.
 
 ## `dependencies` (`getFileDependencies`)
 
@@ -330,7 +341,9 @@ Each metric covers the **whole scope**, and the report says how wide it is:
 - `maintainability` — `171 − 5.2·ln(avg+1) − 16.2·ln(loc+1)`. It is calibrated
   for a single unit, so it is **negative** for any scope above roughly 3·10⁴
   lines. The old code clamped that to 0 with `available: true`, and this
-  repository's own `src` (165,567 non-blank lines) answered
+  repository's own `src` (165,567 lines, measured before W1 corrected
+  `line_count` from a symbol extent to a physical count — the figure describes
+  the old column, so do not compare it with one taken after that fix) answered
   `maintainability: 0` — the clamp, presented as a measurement. It is now
   unavailable out of domain, and a real 0 is still reported as a real 0.
 - `depthOfInheritance` — **always unavailable.** Hierarchy analysis is not

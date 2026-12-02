@@ -218,6 +218,11 @@ still what this lane's measurement says.
 
 ### Confidence honesty (M14 §4, 2026-10-16 census)
 
+> **Superseded by the PASS 3 section below** (`### Confidence — the column's verdict per type`), which
+> measures the same question on two named populations with per-type histograms and names the 0.6 class
+> by emission site. The 2026-10-16 figures here are kept as the historical reading; where they differ
+> from the 2026-12-02 run, that one governs.
+
 `uses` carried 3,539 edges at **0.6**, below the 0.7 line, so they were countable heuristics rather
 than facts: 7.43% of confident edges. They came from template reads whose provenance is a character
 walk over the grammar's opaque `svelte_raw_text` leaf — the documented fallback for a construct the
@@ -225,6 +230,82 @@ grammar cannot express structurally, not a claim of independence from it. `impor
 0.6. Everything else was ≥ 0.8. The current reportable model is the claim table's
 `Confidence model` column: SFC sites carry the fixed values written at their sites (0.8–1.0) and the
 delegate carries its own values, re-tiered once by `classifyEvidenceTier` (`:3149`).
+
+### Confidence — the column's verdict per type (PASS 3, 2026-12-02)
+
+The honesty contract's test is: **a distribution dominated by sub-0.7 rows is a heuristic, not a fact.**
+This lane had no section answering it, so the question had never been asked of it. It is asked here,
+per type, with the instrument named and the population declared. Instrument:
+`script/m14/svelte3-confidence-census.ts`; evidence
+`validation/m14/measurements/svelte3-confidence-repo-svelte-2026-12-02.txt` (repo `svelte`, 4,462 of
+6,147 admitted files, whole-repo, production `parseFile`, 19,634 edges) and
+`…svelte3-confidence-shadcn-2026-12-02.txt` (repo `shadcn-svelte`, 1,681 files, 25,531 edges). Both are
+declared bounded runs over ONE repository each; neither is the mixed corpus.
+
+**Verdict: the column is HONEST, and the 0.6 band is the one place it is deliberately a heuristic.**
+
+| type | edges | 1.0 | ≥0.9 | <0.9 | <0.7 | verdict |
+| --- | ---: | ---: | ---: | ---: | ---: | --- |
+| `contains` | 3,604 | 3,604 | 100% | 0 | 0 | **fact** — ownership read from the AST |
+| `exports` | 2,410 | 2,410 | 100% | 0 | 0 | **fact** — the declaration is written in the file |
+| `imports` | 1,547 | 1,545 | 99.9% | 2 | 2 | **fact** — the specifier is written; the 2 are `unresolved` |
+| `instantiates` | 97 | 1 | 100% | 0 | 0 | **fact** at 0.95/1.0 — `new` is structural |
+| `extends` / `implements` / `decorates` | 12 / 1 / 1 | all | 100% | 0 | 0 | **fact** — heritage clauses |
+| `renders` | 909 | 0 | 100% | 0 | 0 | **fact** — 899 at 0.95 (plain tag), 10 at 0.9 (namespace member) |
+| `calls` | 2,316 | 0 | 70.9% | 673 | 0 | **mixed, correctly labelled** — 1,643 at 0.9 are delegate imported-binding calls (binding proven, callee carried), 666 at 0.85 are SFC handler/directive invocations (the framework invokes the name; the event may never fire) |
+| `references` | 73 | 0 | 37.0% | 46 | 0 | **lowest-fact ratio in the lane** — 27 at 0.95, 46 at 0.8; no 1.0 claim at all |
+| `uses` | 8,664 | 5,088 | 58.8% | 3,573 | **3,463** | **the heuristic half** — see below |
+
+**THE 0.6 CLASS IS NAMED, NOT COUNTED.** 3,463 of the 3,465 low rows are `uses`, and the emission-site
+signature (metadata keys minus the seam markers `sfcDelegated`/`sfcLineOffset`) decomposes them into
+the **delegate's bare-read / field-access family**, not one rule:
+
+Top six of the band (2,553 of 3,463 rows; the tail is the same family with rarer key combinations):
+
+| rows | signature | what it is |
+| ---: | --- | --- |
+| 673 | `bareRead+isFieldAccess` | a bare member read the delegate resolved by name only |
+| 552 | `bareRead+isFieldAccess+localBinding` | the same read where a local binding was proven (`App x`) |
+| 425 | `…+callReceiver+externalClaimReason+externalReason+isExternalTarget` | a call receiver that is also an external claim (`Math`, `console`) |
+| 354 | `…+isTemplateRead+templateReadSites` | a read the template also performs |
+| 302 | `bindReason+isFieldAccess+receiverRoot` | a receiver-root read |
+| 247 | `bareRead+callReceiver+isFieldAccess` | a call receiver, name-only |
+
+**This is a declared heuristic and the declaration is correct.** The row is not a fabrication: the read
+*is* in the source. What the analyzer cannot prove is *which* declaration the name means — that is
+exactly what 0.6 says, and it is the honest number for a name-resolved read. The class is a **fact
+about the code carrying an honest doubt about the binding**, which is the shape the contract asks for.
+It is NOT the julia failure mode (everything at 1.0 with the tier never exercised): this lane's 1.0
+rows are the structural ones and the doubt is concentrated where the doubt is real.
+
+**THE 8 NO-CONFIDENCE ROWS: A MEASURED ZERO AT HEAD.** Pass 1's table recorded `"?"` for 8 rows on a
+120-file draw. Pass 3 could not reproduce it on ANY of five populations — contiguous 120-file prefix
+(2,184 edges), the gate's own **stride**-120 draw (925 edges), repo `svelte` (19,634), repo
+`shadcn-svelte` (25,531), and the whole 6,147-file population (45,169) — and the detector was proven
+able to fire first: the shipped control plants six cases (number, 0-free number, `undefined`, `null`,
+`NaN`, string `"0.9"`) and all six are distinguished, so "ABSENT 0" is not a detector that never looks.
+The emission-site audit agrees: all 12 relationship-construction sites in `real-svelte-analyzer.ts`
+that build a row set a top-level `confidence`, and the seam copies the delegate's rows verbatim
+(`r.metadata = {…, sfcDelegated}`) without touching the field. **So the 8 are not reachable at HEAD**;
+the likeliest source is a population or an analyzer revision the pass-1 table did not record, which is
+itself the finding — a measurement with no artifact behind it cannot be re-run, and this one could not.
+
+The consequence had it been real is why it mattered: `parallel-indexer.ts:6465` stores
+`rel.confidence || 1.0`, so an absent field becomes **1.0**, the maximum belief value, silently. The
+fixture `svelte/confidence-bands` pins every band the lane emits with `confidenceMin`/`confidenceMax`,
+which require the value to BE a number, so a dropped field fails the range test rather than passing it
+vacuously; mutant `svelte/confidence-field-dropped` restores that defect on the 0.8 band and is caught
+by that fixture alone. (The first, wider version dropped every sub-1.0 row and over-caught two other
+fixtures — a catch is evidence only when it is attributable, so it was narrowed rather than kept.)
+
+#### Sub-0.7 floor, stated as a number
+
+3,465 of 19,634 rows (**17.6%**) sit below 0.7 on repo `svelte`; 0 of 25,531 (**0.0%**) on
+`shadcn-svelte`. The discrepancy is not drift — it is corpus shape: `svelte`'s own checkout is a
+compiler test suite full of deliberately-unresolvable names (`console`, `$$slots`, store
+autosubscriptions against module-scope objects), and `shadcn-svelte` is an application whose reads
+resolve into its own components. **A single sub-0.7 percentage for "svelte" would be a number about
+the corpus, not the analyzer**, which is why both are published here.
 
 ### Payload and latency (2026-10-16 measurement)
 
