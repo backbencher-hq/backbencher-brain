@@ -1,5 +1,6 @@
 #!/usr/bin/env bun
 import { createHash } from "crypto"
+import { isDenylistedSymbolName } from "./symbol-name-rules"
 import { decodeSourceText } from "../util/source-text"
 import { createRequire } from "node:module"
 import path from "path"
@@ -746,7 +747,25 @@ export function keepSymbol(s: any, lang: string): boolean {
   // rest, so only the languages that do NOT reserve it may keep it. Verified after the change —
   // `keepSymbol({name:"this"}, L)` is true for julia and bash, false for javascript, csharp and java.
   if ((lang === "julia" || lang === "bash") && name === "this") return true
+  // ── D2/D3: THE DENYLIST IS ONE OBJECT, AND THIS IS IT ────────────────────
+  //
+  // `src/ast/symbol-name-rules.ts` opens with "both admission points read THIS
+  // object", and before this line NEITHER did: `git grep` for its name in the two
+  // production files returned nothing. Each call site carried its own copy, and the
+  // copies had drifted — this one still refused names the register records as
+  // measured-and-readmitted.
+  //
+  // Measured cost, on a 2-file fixture declaring self / source_file / root / program
+  // / me / kept: the index stored ONE of the six. Five real declarations vanished
+  // from the store, `error_report` stayed null, and the run reported success. A user
+  // defining `const root = ...` in JavaScript simply does not get that symbol.
+  //
+  // The sets above are kept as the caller's own artefact-name list (they name things
+  // the analyzers mint, which is a property of this pipeline, not of the language),
+  // but the language-name decision now comes from the shared module so it cannot
+  // drift a third time.
   if (UNIVERSAL.has(name)) return false
+  if (isDenylistedSymbolName(name, lang)) return false
 
   // Reserved words, consulted ONLY for a language that reserves them. Measured
   // evidence that a universal application of this set is wrong: `root` is declared
