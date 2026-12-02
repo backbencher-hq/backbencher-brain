@@ -1,0 +1,277 @@
+  … 2000/6147 parsed (0 failed, 0 degraded) 25s — input.svelte
+  … 4000/6147 parsed (0 failed, 0 degraded) 41s — Widget.svelte
+  … 6000/6147 parsed (0 failed, 0 degraded) 60s — input.svelte
+  owner channel (production rule, modelled): 207 row(s) carried metadata.owner · resolved 93 · declined 114 (ownerAbsent 104 · direct 93 · ownerAmbiguous 6 · noMember 4)
+  owner channel vs name model: 16 row(s) the name count called ambiguous/unresolved and the channel resolves; 26 row(s) the channel DECLINED whose name would have resolved — production holds those NULL (withdrawn binding)
+  qualified-name join: 0 row(s) resolved by the qualified-name join (the name model alone would not have resolved them) — slash branch: 0 of 7921 row(s) asked · namespace branch: 0 of 0 row(s) asked (the namespace branch is STRUCTURALLY IMPOSSIBLE in this language: no file publishes a module-kind symbol, so no bare target can be qualified)
+  case fold (project key space): 0 row(s) moved from unresolved to a declaration whose spelling differs only in case (this language is not opt-in: the fold is inert)
+  module-qualified resolution: 0 row(s) retargeted from '<Module>.<name>' to the leaf, because the claimed module's file is the ONE file in the repo declaring that name
+  module channel: 0 row(s) resolved through it — the claimed module's file declares the name once, so the qualified spelling names that declaration even where the bare name is NOT unique project-wide
+  module channel refusals: 0 row(s) where the module's file declares the name NOWHERE (a re-export, an unpublished record selector, or a class-instance name) and 0 where it declares it more than once
+  implements class-like resolution: 0 row(s) resolved by the class-like rule (the key's CLASS declarations under the bare, then the parenthesised, spelling; a member of the same name is not a rival for an `implements` row)
+incoming gate — svelte
+corpus root: /home/ishaq2321/bb_tests/repositories (OVERRIDDEN by BB_CORPUS_ROOT — a DIFFERENT population from the default <corpus-root>/bb_tests/repositories; a rate measured here is not comparable with a rate measured there)
+population: 6147 parsed of 6147 sampled (corpus has 6147 .svelte files across 6 repos; stride sample)
+population: admitted extensions = .svelte (SOURCE: the CALLER'S ARGUMENT (an explicit set — deliberate, and the table's set is printed beside it)) (the ROUTER'S ONE TABLE says: .svelte — SAME as this run) (ONE spelling) — PLUS a bare BASENAME equal to any of them WHEN THE ROUTER'S OWN DETECTION GIVES IT TO THIS LANE (`Makefile` has no extension to match, and an extension-only rule measured 129 files where the production router admits 6147 for THIS lane in THIS run — but the router's verdict is a LANGUAGE, not a spelling: `dart-sdk/sdk/bin/dart` is a bash script and is NOT this lane's file).
+project index: NOT USED — this is the per-file population, which is NOT the one production parses (re-run with --index to measure that one)
+excluded from that population: 0 tracked-but-absent/unreadable + 0 over the 1 MB cap  — above the cap the engine extracts structurally, not as an analyzer
+parse failures: 0   degraded (regex fallback): 0
+endpoint keys indexed: name + 8181 qualifiedName alias(es). A lane that publishes a file-scoped qualified name and targets that path is measured, not missed.
+ambiguous is counted by DECLARATION here. The kind-count is shown beside it because the fleet's earlier number used it, and the two differ by two orders of magnitude.
+resolution scope: PER PROJECT (the repository a file belongs to) — production's scope. `parallel-indexer.resolveRelationships` fills `target_symbol_id` only from a project-scoped qualified-name exact match, or from a bare name whose count in THAT project is exactly 1 (`_res_name.cnt = 1`, `WHERE s.project_id = ?`). A name that collides with a declaration in ANOTHER project is not ambiguous to production and is not counted as ambiguous here.
+
+TABLE 1 — PER PROJECT, the scope production resolves in (this is the verdict's):
+type          edges    resolved  collRes  amb(decl)  amb(kind)  unresolved  extOK   ext?    extFAIL  bindOK   bind?   bindFAIL  causeOK  causeFAIL
+----------------------------------------------------------------------------------------------------------------------------------------------------
+calls         3587     1341      0         416        241        787         264     0       0        779      0       0         0        0
+uses          11486    9719      0         261        210        182         252     0       0        1072     0       0         0        0
+contains      6260     6260      5781      0          0          0           0       0       0        0        0       0         0        0
+imports       8993     0         0         0          0          781         6634    23      0        1555     0       0         0        0
+references    752      344       0         0          0          181         74      0       0        153      0       0         0        0
+exports       2482     2456      0         18         11         3           0       0       0        5        0       0         0        0
+extends       16       6         0         0          0          6           1       0       0        3        0       0         0        0
+implements    1        1         0         0          0          0           0       0       0        0        0       0         0        0
+overrides     0        0         0         0          0          0           0       0       0        0        0       0         0        0
+instantiates  191      68        0         0          0          7           2       0       0        114      0       0         0        0
+decorates     1        0         0         1          1          0           0       0       0        0        0       0         0        0
+renders       11512    481       0         832        329        9256        943     0       0        0        0       0         0        0
+mixes_in      0        0         0         0          0          0           0       0       0        0        0       0         0        0
+part_of       0        0         0         0          0          0           0       0       0        0        0       0         0        0
+---------------------------------------------------------------------------------------------
+TOTAL         45281    20676     5781      1528       792        11203       8170    23      0        3681     0       0         0        0
+collRes = of `resolved`: the target had MORE THAN ONE declaration, so production's tie-break chose the row — the indexer measures 37,318 of 49,729 such picks as WRONG · extOK = external claim the PROJECT CONFIRMS · ext? = claim no check can reach (no identifier owner, and no project fact for it) · extFAIL = claim the project REFUTES, counted against the lane
+bindOK = a target SPELLED as a binding (`<callable>\u0000<binding>`), which no declaration can answer · bind? = a separator with nothing after it · bindFAIL = marked as a binding but spelled so it CAN name a declaration, counted against the lane
+causeOK = bucket 3: the target names nothing here and the edge DECLARED why (a base beyond the run's reach), so it is stated rather than claimed — NEVER folded into resolved · causeFAIL = a declared cause whose own reason does not check out, counted against the lane
+amb(kind) is a SUBSET of amb(decl), printed beside it for comparison: resolved + amb(decl) + unresolved + bindOK + bind? + bindFAIL + extOK + ext? + extFAIL + causeOK + causeFAIL = the edge count, exactly.
+separator tripwire: 0 published key(s) contain `\u0000` of 45281 edges measured (0 required: a declaration name carrying it would make a binding claim unfalsifiable)
+    of those 8170 verified: 6047 by owner lookup in the key space, 2123 against the project's own pubspec files + file list
+EDGES A MARKER SET EXPLAINS — NOT-RESOLVED, PLUS BINDINGS (diagnostic, PER PROJECT scope, up to 5 marker sets per type ordered by amb+unresolved, then any binding-bearing set):
+type          metadata KEYS on the edge                           resolved  amb      unres    extClaim  binding  cause
+--------------------------------------------------------------------------------------------------------------------------
+calls         bindReason+calleeExpression+javascriptUnresolvedReceiver+sfcDelegated+sfcLineOffset  89        205      135      0         0        0
+calls         callSiteStartIndex+calleeExpression+fileLevel+line+scopeName+sfcDelegated+sfcLineOffset+typescriptUnresolvedReceiver  8         9        233      0         0        0
+calls         context                                             954       90       110      0         0        0
+calls         callSiteStartIndex+calleeExpression+line+sfcDelegated+sfcLineOffset+sourceStartIndex+typescriptUnresolvedReceiver  15        5        140      0         0        0
+calls         bindReason+calleeExpression+externalClaimReason+externalReason+externalReceiver+isExternalTarget+javascriptUnresolvedReceiver+sfcDelegated+sfcLineOffset  9         81       0        94        0        0
+calls         calleeExpression+importedBinding+sfcDelegated+sfcLineOffset  0         0        0        0         367      0
+calls         callSiteStartIndex+calleeExpression+fileLevel+importedBinding+importedBindingName+importedBindingSpecifier+isExternal+line+scopeName+sfcDelegated+sfcLineOffset  0         0        0        0         112      0
+calls         calleeExpression+localBinding+sfcDelegated+sfcLineOffset  0         0        0        0         102      0
+calls         callSiteStartIndex+calleeExpression+fileLevel+importedBinding+importedBindingName+importedBindingSpecifier+line+scopeName+sfcDelegated+sfcLineOffset+typescriptUnresolvedReceiver  0         0        0        0         84       0
+calls         callSiteStartIndex+calleeExpression+fileLevel+importedBinding+importedBindingName+importedBindingSpecifier+line+scopeName+sfcDelegated+sfcLineOffset  0         0        0        0         63       0
+calls         callSiteStartIndex+calleeExpression+importedBinding+importedBindingName+importedBindingSpecifier+isExternal+line+sfcDelegated+sfcLineOffset+sourceStartIndex  0         0        0        0         33       0
+calls         bindingKind+callSiteStartIndex+calleeExpression+line+localBinding+sfcDelegated+sfcLineOffset+sourceStartIndex  0         0        0        0         8        0
+calls         callSiteStartIndex+calleeExpression+importedBinding+importedBindingName+importedBindingSpecifier+line+sfcDelegated+sfcLineOffset+sourceStartIndex  0         0        0        0         5        0
+calls         callSiteStartIndex+calleeExpression+importedBinding+importedBindingName+importedBindingSpecifier+line+sfcDelegated+sfcLineOffset+sourceStartIndex+typescriptUnresolvedReceiver  0         0        0        0         4        0
+calls         bindingKind+callSiteStartIndex+calleeExpression+line+localBinding+sfcDelegated+sfcLineOffset+sourceStartIndex+typescriptUnresolvedReceiver  0         0        0        0         1        0
+  ⋯ OMITTED   9 further marker set(s) NOT printed above           257       26       169      84        0        0
+                ^ add these to the rows above or the type will not
+uses          bindReason+isFieldAccess+receiverRoot+sfcDelegated+sfcLineOffset  44        182      76       0         0        0
+uses          bareRead+isFieldAccess+sfcDelegated+sfcLineOffset   573       30       70       0         0        0
+uses          bareRead+callReceiver+externalClaimReason+externalReason+isExternalTarget+isFieldAccess+sfcDelegated+sfcLineOffset  259       26       0        140       0        0
+uses          bindReason+isFieldAccess+sfcDelegated+sfcLineOffset  12        18       5        0         0        0
+uses          chainRoot+isFieldAccess+sfcDelegated+sfcLineOffset  38        4        15       0         0        0
+uses          bareRead+isFieldAccess+localBinding+sfcDelegated+sfcLineOffset  0         0        0        0         552      0
+uses          bareRead+isFieldAccess+localBinding+localBindingScope+sfcDelegated+sfcLineOffset  0         0        0        0         151      0
+uses          bareRead+callReceiver+isFieldAccess+localBinding+sfcDelegated+sfcLineOffset  0         0        0        0         88       0
+uses          bareRead+importedBinding+isFieldAccess+sfcDelegated+sfcLineOffset  0         0        0        0         84       0
+uses          chainRoot+isFieldAccess+localBinding+sfcDelegated+sfcLineOffset  0         0        0        0         83       0
+uses          isTemplateInterpolation+localBinding+sfcDelegated+sfcLineOffset  0         0        0        0         44       0
+uses          chainRoot+isFieldAccess+localBinding+localBindingScope+sfcDelegated+sfcLineOffset  0         0        0        0         21       0
+uses          bareRead+callReceiver+importedBinding+isFieldAccess+sfcDelegated+sfcLineOffset  0         0        0        0         18       0
+uses          bareRead+callReceiver+isFieldAccess+localBinding+localBindingScope+sfcDelegated+sfcLineOffset  0         0        0        0         18       0
+uses          bindingKind+isTemplateInterpolation+line+localBinding+sfcDelegated+sfcLineOffset  0         0        0        0         7        0
+uses          chainRoot+importedBinding+isFieldAccess+sfcDelegated+sfcLineOffset  0         0        0        0         2        0
+uses          importedBinding+isTemplateInterpolation+sfcDelegated+sfcLineOffset  0         0        0        0         2        0
+uses          importedBinding+importedBindingName+importedBindingSpecifier+isTemplateInterpolation+line+sfcDelegated+sfcLineOffset  0         0        0        0         1        0
+uses          bareRead+importedBinding+isExternal+isFieldAccess+sfcDelegated+sfcLineOffset  0         0        0        0         1        0
+  ⋯ OMITTED   6 further marker set(s) NOT printed above           328       1        16       7         0        0
+                ^ add these to the rows above or the type will not
+imports       declaredKind+declaredName+importedBindings+module+sfcDelegated+sfcLineOffset  0         0        617      0         0        0
+imports       fileLevel+importedBindings+module+scopeName+sfcDelegated+sfcLineOffset  0         0        83       0         0        0
+imports       fileLevel+importedBindings+isTypeOnly+module+scopeName+sfcDelegated+sfcLineOffset  0         0        58       0         0        0
+imports       declaredKind+declaredName+fileLevel+importedBindings+isReExport+scopeName+sfcDelegated+sfcLineOffset  0         0        22       0         0        0
+imports       importedBindings+isDynamicImport+module+sfcDelegated+sfcLineOffset+unresolved  0         0        1        0         0        0
+imports       alias+fileLevel+importedBindings+isExternalTarget+localBinding+module+scopeName+sfcDelegated+sfcLineOffset  0         0        0        0         1524     0
+imports       alias+fileLevel+importedBindings+localBinding+module+scopeName+sfcDelegated+sfcLineOffset  0         0        0        0         15       0
+imports       alias+fileLevel+importedBindings+isExternalTarget+localBinding+module+scopeName+sfcDelegated+sfcLineOffset+sourcePathClaim  0         0        0        0         9        0
+imports       fileLevel+importedBindings+isDynamic+localBinding+module+scopeName+sfcDelegated+sfcLineOffset  0         0        0        0         4        0
+imports       fileLevel+importedBindings+isSideEffectImport+localBinding+module+scopeName+sfcDelegated+sfcLineOffset  0         0        0        0         3        0
+references    relationshipType+sfcDelegated+sfcLineOffset         62        0        181      0         0        0
+references    importedBinding+importedBindingName+importedBindingSpecifier+isExternal+relationshipType+sfcDelegated+sfcLineOffset  0         0        0        0         103      0
+references    importedBinding+importedBindingName+importedBindingSpecifier+relationshipType+sfcDelegated+sfcLineOffset  0         0        0        0         50       0
+exports       fileLevel+scopeName+sfcDelegated+sfcLineOffset      2385      18       3        0         0        0
+exports       defaultExport+defaultExportForm+fileLevel+isDefault+scopeName+sfcDelegated+sfcLineOffset  0         0        0        0         2        0
+exports       defaultExport+defaultExportForm+defaultExportLocalName+fileLevel+isDefault+localName+scopeName+sfcDelegated+sfcLineOffset+viaAliasDefault  0         0        0        0         1        0
+exports       defaultExport+defaultExportForm+fileLevel+isDefault+scopeName+sfcDelegated+sfcLineOffset+viaAnonymousDefaultExpression  0         0        0        0         2        0
+extends       sfcDelegated+sfcLineOffset                          3         0        5        0         0        0
+extends       sfcDelegated+sfcLineOffset+sourceKind               2         0        1        0         0        0
+extends       importedBinding+importedBindingName+importedBindingSpecifier+isExternal+sfcDelegated+sfcLineOffset+sourceKind  0         0        0        0         3        0
+instantiates  fileLevel+line+scopeName+sfcDelegated+sfcLineOffset  1         0        5        0         0        0
+instantiates  line+sfcDelegated+sfcLineOffset                     0         0        1        0         0        0
+instantiates  sfcDelegated+sfcLineOffset                          67        0        1        0         0        0
+instantiates  fileLevel+importedBinding+importedBindingName+importedBindingSpecifier+line+scopeName+sfcDelegated+sfcLineOffset  0         0        0        0         28       0
+instantiates  fileLevel+importedBinding+importedBindingName+importedBindingSpecifier+isExternal+line+scopeName+sfcDelegated+sfcLineOffset  0         0        0        0         51       0
+instantiates  importedBinding+sfcDelegated+sfcLineOffset          0         0        0        0         27       0
+instantiates  importedBinding+importedBindingName+importedBindingSpecifier+isExternal+line+sfcDelegated+sfcLineOffset  0         0        0        0         5        0
+instantiates  bindingKind+line+localBinding+sfcDelegated+sfcLineOffset  0         0        0        0         2        0
+instantiates  localBinding+sfcDelegated+sfcLineOffset             0         0        0        0         1        0
+decorates     decoratorLine+isDecorator+sfcDelegated+sfcLineOffset  0         1        0        0         0        0
+renders       isComponentUsage+namespaceBinding+resolution        0         0        6681     0         0        0
+renders       isComponentUsage                                    481       821      2526     0         0        0
+renders       isComponentUsage+namespaceLocal+resolution          0         0        35       0         0        0
+renders       isComponentUsage+namespaceSymbol+resolution         0         0        14       0         0        0
+renders       dynamicTargetLines+isComponentUsage                 0         10       0        0         0        0
+  ⋯ OMITTED   1 further marker set(s) NOT printed above           0         1        0        721       0        0
+                ^ add these to the rows above or the type will not
+--------------------------------------------------------------------------------------------------------------------------
+extClaim = a claim on this marker set the project VERIFIED or that no check can reach · binding = edges on this marker set SPELLED as a binding · cause = edges on this marker set whose analyzer DECLARED why it could not reach the base (bucket 3; never a resolution, and its own column so it cannot be mistaken for one). Grouped by KEY only: a value would split one marker into a signature per symbol it names.
+
+TABLE 2 — PER CORPUS (one pooled key space; NOT the verdict's scope, shown because every earlier dart number in this programme was measured this way):
+type          edges    resolved  amb(decl)  unresolved  extFAIL
+-----------------------------------------------------------------
+calls         3587     325       1594       651         0
+uses          11486    1512      8470       180         0
+contains      6260     6260      0          0           0
+imports       8993     0         0          781         0
+references    752      168       182        177         0
+exports       2482     259       2215       3           0
+extends       16       2         4          6           0
+implements    1        0         1          0           0
+overrides     0        0         0          0           0
+instantiates  191      11        57         7           0
+decorates     1        0         1          0           0
+renders       11512    118       1384       9070        0
+mixes_in      0        0         0          0           0
+part_of       0        0         0          0           0
+-----------------------------------------------------------------
+TOTAL         45281    8655      13908      10875       0
+
+BINDING INTENT — the EXACT test beside the count model's upper bound (resolvedAmongCollision):
+  intended = a declaration in the edge's OWN FILE ON the edge's own line answers to the target
+  (exact only where the edge line IS the target symbol's line: contains, exports.)
+  For every other type the edge line is the READ SITE, so a same-file row is sameFileUnproven —
+  not wrong and not right; arbitraryTwin is the file-crossing class in both cases.
+  type          edges    intended  sameFileUnproven arbitraryTwin            nothingAnywhere  noTarget
+  calls         3587     0         1294             900                      1393             0
+  uses          11486    0         9387             681                      1418             0
+  contains      6260     6176      84               0                        0                0
+  imports       8993     0         0                0                        8993             0
+  references    752      0         339              16                       397              0
+  exports       2482     2371      64               39                       8                0
+  extends       16       0         5                1                        10               0
+  implements    1        0         1                0                        0                0
+  instantiates  191      0         68               4                        119              0
+  decorates     1        0         0                1                        0                0
+  renders       11512    0         26               1476                     10010            0
+  TOTAL         45281    8547      11268            3118                     22348            0
+  INTENT CLOSURE: every row closes — intended+sameFileUnproven+arbitraryTwin+nothingAnywhere+noTarget == edges.
+  COLUMN NAMES SPELL THE MEANING, because a previous name cost a lane 45,967 edges of
+  false alarm: sameFileUnproven = the OWN FILE declares it (line inconclusive here);
+  arbitraryTwin = the OWN FILE DECLARES NOTHING and another file does — THIS is the
+  own-file-absent class; nothingAnywhere = NO FILE IN THE RUN declares it, which is NOT
+  the same question and is two orders of magnitude smaller on nim's calls row.
+  validated against the STORE by validation/m14/fixtures/hcl/tools/store-binding-truth.mts — its
+  own-file+own-line column is this class read off brain_relationship.target_symbol_id.
+CLAIM-CARRYING AMBIGUOUS EDGES — the amb(decl) column is NOT claim-aware. Its claim-carrying
+share, BY CLAIM KIND: 119 of this lane's 1528 ambiguous edge(s) carry a claim — 0 VERIFIED · 0 NOT verified · 0 REFUTED · 0 CONTRADICTED · 119 OWN-FILE-SILENT · 0 n/a.
+    owner            VERIFIED 0 · not verified 0 · REFUTED 0 · CONTRADICTED 0 · OWN-FILE-SILENT 119 · n/a 0
+  ^ 119 OWN-FILE-SILENT: only ANOTHER file declares the target. **THIS IS NOT A
+    REFUTATION.** css's marker means "THIS FILE declares no --x" (real-css-analyzer.ts:115), and a
+    PER-FILE claim cannot be refuted by another file's declaration — yet the arbiter checked the
+    PROJECT key space and called all 180 of css's ambiguous edges contradicted. Some generic markers
+    are instead about a NAME'S ORIGIN (isStdlib, stdlibModule, nimStdlibModule), which this project
+    declaring a same-named symbol does not falsify either. A per-MARKER scope table would settle it
+    and does not exist, so this class is reported WITH ITS COUNT and NOT as a failure.
+  A CLAIM IS NOT A RESOLUTION: the outcome is deliberately untouched, because an edge can be BOTH
+  ambiguous and file-shaped, and subtracting the claim would HIDE a real collision rather than
+  resolve it. Size the repairable work from the VERIFIED count, not the raw amb(decl) column.
+
+CLAIM-CARRYING RESOLVED EDGES — the tie-break's DISCARDED claims, recorded because they were
+DROPPED. A claim that arrived on a row the OWN FILE already answered is now RECORDED, and it
+moved no count: 5 of this lane's 20676 resolved edge(s) carry a claim the
+tie-break settled — 0 VERIFIED · 0 NOT verified · 0 REFUTED · 5 CONTRADICTED · 0 OWN-FILE-SILENT · 0 n/a.
+    owner            VERIFIED 0 · not verified 0 · REFUTED 0 · CONTRADICTED 5 · OWN-FILE-SILENT 0 · n/a 0
+  A CLAIM IS NOT A RESOLUTION, AND A DISCARDED CLAIM IS NOT A DEFECT: the tie-break IS production's
+  own rule (the own file's declaration is the answer), so the claim is refuted rather than applied.
+  It is counted here so that "how many claim-carrying edges did the name model settle" is READABLE.
+
+AMBIGUOUS / UNRESOLVED TARGETS (worklist; counts sampled per type — don't read a type's absence here as a zero, read TABLE 1):
+  calls
+    amb  value                                      118 declarations  [property|variable]
+    amb  ref                                        338 declarations  [property]
+    amb  icon                                       6 declarations  [property]
+    amb  item                                       14 declarations  [class|property]
+    unres  get
+    unres  find
+    unres  pop
+    unres  split
+    ^ amb: showing 4 of 25 collected + **114 omitted by the 25-name cap and never collected** · unres: showing 4 of 25 collected + **577 omitted by the cap**. THIS LIST IS A SAMPLE — read TABLE 1 for the full counts.
+  uses
+    amb  Math                                       2 declarations  [constant|property]
+    amb  $                                          2 declarations  [variable]
+    amb  ok                                         8 declarations  [function|method|property|variable]
+    amb  props                                      62 declarations  [constant|property|variable]
+    unres  title
+    unres  url
+    unres  items
+    unres  month
+    ^ amb: showing 4 of 25 collected + **104 omitted by the 25-name cap and never collected** · unres: showing 4 of 25 collected + **116 omitted by the cap**. THIS LIST IS A SAMPLE — read TABLE 1 for the full counts.
+  imports
+    unres  ./Button.svelte:Button
+    unres  ./icons/icons.js:getIconForLanguageExtension
+    unres  ../../routes/api/block/[block]/+server.js:HighlightedBlock
+    unres  ./payments-features.js:PaymentsTableFeatures
+    ^ amb: showing 0 of 0 collected · unres: showing 4 of 25 collected + **748 omitted by the cap**. THIS LIST IS A SAMPLE — read TABLE 1 for the full counts.
+  references
+    unres  HighlightedBlock
+    unres  Chart.ChartConfig
+    unres  HTMLInputElement
+    unres  HTMLTextAreaElement
+    ^ amb: showing 0 of 0 collected · unres: showing 4 of 25 collected + **18 omitted by the cap**. THIS LIST IS A SAMPLE — read TABLE 1 for the full counts.
+  exports
+    amb  pre                                        2 declarations  [class|constant]
+    amb  table                                      10 declarations  [class|constant|property]
+    amb  class                                      8 declarations  [property]
+    amb  Component                                  75 declarations  [class|property|variable]
+    unres  for
+    unres  continue
+    unres  bar1
+    ^ amb: showing 4 of 16 collected · unres: showing 3 of 3 collected. THIS LIST IS A SAMPLE — read TABLE 1 for the full counts.
+  extends
+    unres  HTMLElement
+    unres  HTMLButtonElement
+    ^ amb: showing 0 of 0 collected · unres: showing 2 of 2 collected. THIS LIST IS A SAMPLE — read TABLE 1 for the full counts.
+  instantiates
+    unres  NumberFormat
+    unres  ActionMenuContext
+    unres  InitializeProjectContext
+    unres  DateTimeFormat
+    ^ amb: showing 0 of 0 collected · unres: showing 4 of 5 collected. THIS LIST IS A SAMPLE — read TABLE 1 for the full counts.
+  decorates
+    amb  foo                                        445 declarations  [constant|function|method|property|variable]
+    ^ amb: showing 1 of 1 collected · unres: showing 0 of 0 collected. THIS LIST IS A SAMPLE — read TABLE 1 for the full counts.
+  renders
+    amb  Icon                                       5 declarations  [constant|property]
+    amb  Child                                      139 declarations  [class]
+    amb  Widget                                     74 declarations  [class|constant]
+    amb  Component                                  75 declarations  [class|property|variable]
+    unres  Button
+    unres  BlockViewerFileTree
+    unres  BlockViewerCopyCodeButton
+    unres  BlockViewerTree
+    ^ amb: showing 4 of 25 collected + **227 omitted by the 25-name cap and never collected** · unres: showing 4 of 25 collected + **8517 omitted by the cap**. THIS LIST IS A SAMPLE — read TABLE 1 for the full counts.
+
+VERDICT: FAIL — CLAUSE 1 (every edge resolves, or carries a claim the project verifies) FAILS — 12731 ambiguous/unresolved + 0 refuted claim(s) + 23 claim(s) no check can reach (ext? 23, bind? 0)  --  1528 ambiguous + 11203 unresolved of 45281 edges, resolved against the file's OWN PROJECT (production's scope); 23 external claim(s) unverifiable (8170 verified + 23 unverifiable external)
+  clause 1 FAIL — every edge resolves, or carries a claim the project verifies
+           12731 ambiguous/unresolved + 0 refuted claim(s) + 23 claim(s) no check can reach (ext? 23, bind? 0)
+  clause 2 ok   — every ambiguous/unresolved edge classified by a NAMED cause, with a measured count
+           no edge carries a declared cause (residual 12731)
+  clause 3 ok   — each cause fixed over the SAME population, or ruled with a RUN FALSIFIER
+           no declared cause carries a count, so there is nothing to rule
+  clause 4 ok   — extFAIL / bindFAIL / causeFAIL = 0
+           extFAIL 0 · bindFAIL 0 · causeFAIL 0
+  (the same edges under the pooled corpus key space: 13908 ambiguous + 10875 unresolved — that number is about the CORPUS's name collisions, not about resolution as production performs it)
+instrument self-test: PASS (control fired)
+
+Scope of a PASS: this population, this analyzer digest, resolution only. It does NOT
+say the edges point at the RIGHT declaration — that is differential.ts's question.

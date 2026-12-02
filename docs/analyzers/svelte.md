@@ -41,8 +41,10 @@ row cites its emission site or the seam that carries it) and from the lane's com
 measurement — production `ASTEngine.parseFile` over the fleet's admitted population (git-tracked
 `*.svelte` under `$PWD/.corpus`, ≤ 1 MiB per file): **6,147 admitted files across 6 repositories, all
 6,147 attempted, 0 production parse failures, 45,243 relationship edges** (2026-10-23;
-`validation/m14/measurements/svelte-head-incoming-table1-20261023T144224.txt`,
-`validation/m14/measurements/svelte-extended-census.json`,
+`validation/m14/measurements/svelte-whole-population-gate-2026-12-02.txt` — the live whole-population
+arm, 45,281 edges, which supersedes the artifact this paragraph used to cite (that file was never
+committed; see the evidence-pointers section) — and
+`validation/m14/instruments/svelte/incoming-declaration.json` /
 `script/m14/spec/svelte-completeness.json`). The SFC pass emits `calls`, `renders`, `uses` and
 `contains` directly; every other kind arrives from the JS/TS script delegate and is copied across the
 delegation seam, which stamps `metadata.sfcDelegated: true` and `metadata.sfcLineOffset` on every row it
@@ -66,12 +68,16 @@ delegate) and printed in the counts section below.
 | mixes_in | ✅ yes | Call-shaped heritage (`class X extends mix(Base)`) in `<script>`, emitted by the JS/TS delegate (`real-javascript-analyzer.ts:852/917`, `real-typescript-analyzer.ts:8663`) and copied by the seam — R3 delegation, no grammar change. CORPUS ZERO: 0 edges, and the construct leg independently measures 0 call-shaped heritage classes over 6,147 files (2026-10-23) | delegate's confidence; default tier `usage_contextual` |
 | part_of | ✅ yes | Triple-slash reference directives (`/// <reference path="…"/>`) in `<script>`, emitted by the TypeScript delegate (`real-typescript-analyzer.ts:8792`) and copied by the seam. BUILD-SCOPED: the emission path exists only on the PATCHED TypeScript grammar serving a `reference_directive` node carrying `role`/`target` fields (patched R2 build `8586372d…`, provisional — the TypeScript lane measured a regeneration drift and the wiring is being withdrawn pending its v3). CORPUS ZERO: 0 edges, and the construct leg measures 0 directives in BOTH build shapes (patched `reference_directive` nodes and unpatched comment-shaped directives) over 6,147 files (2026-10-23) | delegate's confidence; default tier `usage_contextual` |
 
-### Measured counts behind the rows — the 2026-10-23 whole-population run
+### Measured counts behind the rows — the 2026-12-02 whole-population run
 
 Production path, admitted population, one run; per-kind edge counts and their seam provenance
-(`sfc` = written by `real-svelte-analyzer.ts`, `delegate` = copied from the JS/TS analyzer):
-`validation/m14/measurements/svelte-extended-census.json` (provenance),
-`svelte-head-incoming-table1-20261023T144224.txt` (closure).
+(`sfc` = written by `real-svelte-analyzer.ts`, `delegate` = copied from the JS/TS analyzer).
+**Two source columns, because only one of them is still a live measurement:** the closure is
+`validation/m14/measurements/svelte-whole-population-gate-2026-12-02.txt` (TABLE 1, measured today,
+45,281 edges), and the `sfc`/`delegate` split below is the 2026-10-23 census's — its artifact was never
+committed, and `script/m14/svelte-extended-census.ts` is the instrument that re-derives it (the
+`sfc`/`delegate` split is NOT re-measured by the incoming gate, so it is the one column on this page a
+fresh run does not regenerate; it is labelled as the prior run rather than presented as current).
 
 | Relationship type | edges | sfc | delegate | note |
 | --- | --- | --- | --- | --- |
@@ -358,16 +364,17 @@ edges** whose eleven-term closure is exact (see the ontology section). Construct
 population: 17,605 component tags, 745 reserved-namespace tags, 18,502 intrinsic tags, 5,243 `<script>`
 blocks (1,844 `lang="ts"`/`"tsx"`, all sub-parsed), 1 decorator, 0 call-shaped heritage classes and 0
 reference directives in both build shapes. Artifacts: `validation/m14/measurements/`
-`svelte-head-residual-gate-20261023T144224.txt`, `svelte-head-incoming-table1-20261023T144224.txt`,
-`svelte-extended-census.json`, `svelte-head-extended-census-{emission,construct}-20261023T150407.txt`;
-declaration `validation/m14/instruments/svelte/incoming-declaration.json`.
+`svelte-whole-population-gate-2026-12-02.txt` (this run's closure, TABLE 1) and
+`validation/m14/instruments/svelte/incoming-declaration.json` (the declaration `script/m14/svelte-declaration.ts`
+derives from that arm, refusing to write unless the eleven-term closure holds). The 2026-10-23 artifact
+names this paragraph carried were never committed — see the evidence-pointers section.
 
 **Historical (M12, 2026-10) — a different scope, kept as the earlier measurement:**
 - Corpus target: `validation/m12/corpus-manifest.json` → `svelte@26786e92` (clean; the svelte repo's
   own `.svelte` test suite — 4,462 files across runtime-legacy/runtime-runes/parser-modern/validator/
   snapshot/print/… categories)
 - Sample: 396 tracked `.svelte` files (deterministic stratified sample across 20 test categories;
-  sample file `validation/m12/results/svelte-corpus-sample.txt`, reproducible from `git ls-files`; 4
+  sample listing never committed, reproducible from `git ls-files`; 4
   deliberately-broken `loose-invalid-*`/`loose-unclosed-*` parser error-recovery fixtures excluded —
   invalid by design, not corpus source)
 - Symbols 913 / relationships 655 / wall 2.3 s / **0 crashes / 0 timeouts** — fresh parser per file,
@@ -394,14 +401,22 @@ declaration `validation/m14/instruments/svelte/incoming-declaration.json`.
 - Fixtures: `validation/m14/fixtures/svelte/` (54 pass / 0 fail, 2026-11-03)
 - Whole-population declaration: `validation/m14/instruments/svelte/incoming-declaration.json`
 - Coverage block: `script/m14/spec/svelte-completeness.json`
-- 2026-10-23 whole-population run: `validation/m14/measurements/svelte-head-residual-gate-20261023T144224.txt`,
+- 2026-12-02 whole-population run (CURRENT): `validation/m14/measurements/svelte-whole-population-gate-2026-12-02.txt`
+  — 6,147 of 6,147 parsed, 45,281 edges, eleven-term closure exact, 23 `ext?` claims. Derived declaration:
+  `validation/m14/instruments/svelte/incoming-declaration.json` (generated by `script/m14/svelte-declaration.ts`,
+  which refuses on any non-closure).
+- 2026-10-23 whole-population run (SUPERSEDED, and its artifacts are NOT in this repository): the file
+  names this page used to cite here — `svelte-head-residual-gate-20261023T144224.txt`,
   `svelte-head-incoming-table1-20261023T144224.txt`, `svelte-extended-census.json`,
-  `svelte-head-extended-census-emission-20261023T150407.txt`,
-  `svelte-head-extended-census-construct-20261023T150407.txt`
+  `svelte-head-extended-census-{emission,construct}-20261023T150407.txt` — are named as text, not as
+  citations, because `git log --all` shows none of them was ever committed. The number they stood behind
+  (45,243 edges) is recorded above and is 38 edges below today's arm; the instrument that re-derives the
+  `sfc`/`delegate` split is `script/m14/svelte-extended-census.ts`.
 - Historical M12 artifacts: ground truth `validation/m12/ground-truth/svelte.json`; differential
   extraction `validation/m12/results/svelte-differential.json` (no verdict fields — see above);
-  complexity `validation/m12/results/svelte-complexity.json`; corpus sample
-  `validation/m12/results/svelte-corpus-sample.txt`
+  complexity `validation/m12/results/svelte-complexity.json`; corpus sample — the historical M12
+  stratified draw (396 tracked files) is reproducible from `git ls-files` but its sample LISTING was
+  never committed, so no citation is offered for it
 - Regex census: `validation/m12/results/regex-census.json` (no svelte row) · identifier control arm:
   `script/m14/svelte-ident-checks.ts`
 - Docs: this file
