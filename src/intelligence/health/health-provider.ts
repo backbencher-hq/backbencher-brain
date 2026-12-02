@@ -1409,9 +1409,30 @@ export async function getUnifiedHealth(projectId: string, projectPath: string, o
   if (embeddingPlan?.pendingBackfill && embeddingPlan.configuredModel) {
     const configured = embeddingPlan.configuredSpace
     const pct = Math.round((embeddingPlan.configuredCoverage * 1000) / 10)
-    const fallback = embeddingPlan.compareModel && embeddingPlan.compareModel !== embeddingPlan.configuredModel
-      ? `queries fall back to the populated space ${embeddingPlan.compareModel} (declared in bb_ask)`
-      : `no populated dense space is usable — semantic answers are declared unavailable rather than presented as lexical matches`
+    // THREE CASES, AND THE OLD TERNARY GOT ALL THREE WRONG (ledger R14).
+    //
+    // It read: compareModel && compareModel !== configuredModel ? "falls back to X"
+    // : "no populated dense space is usable". So the HEALTHY case — the read path
+    // comparing in the configured space itself, which is the one case where nothing is
+    // wrong — fell into the else branch and announced that semantic search was
+    // unavailable. Measured on this repository at 99.67% configured coverage
+    // (220,882/221,610): `bb health` said "no populated dense space is usable —
+    // semantic answers are declared unavailable", while `bb_ask` answered that same
+    // index with similarity-scored matches in the configured 4096-dim space. A reader
+    // who believed health would conclude the semantic half of the product was dead.
+    //
+    // The remaining gap is separately honest: `pendingBackfill` is
+    // `configuredEntities < symbolCount` exactly, so a handful of permanently REFUSED
+    // symbols (provider content-safety, not an outage — R13) keep it true forever. That
+    // is a real statement about coverage and is reported as one; it is not a statement
+    // that no dense space can be queried, and it must stop implying that.
+    const uncovered = Math.max(0, embeddingPlan.symbolCount - (configured?.entities ?? 0))
+    const fallback =
+      embeddingPlan.compareModel === null
+        ? `no populated dense space is usable — semantic answers are declared unavailable rather than presented as lexical matches`
+        : embeddingPlan.compareModel === embeddingPlan.configuredModel
+          ? `the configured space IS the comparison space, so semantic search is live; ${uncovered.toLocaleString()} symbol(s) simply hold no vector in it yet (content-safety refusals and not-yet-attempted rows are both counted here)`
+          : `queries fall back to the populated space ${embeddingPlan.compareModel} (declared in bb_ask)`
     warnings.push({
       code: "EMBEDDINGS_BACKFILL_PENDING",
       message: `the configured embedding space ${embeddingPlan.configuredModel} covers ${configured?.entities ?? 0}/${embeddingPlan.symbolCount} symbols (${pct}%) — BACKFILL PENDING; ${fallback}. Library-wide coverage is ${symbols > 0 ? Math.round((embeddedEntities / symbols) * 1000) / 10 : 0}% (${embeddedEntities}/${symbols} across ${embeddingSpaces.length} space(s)). Run bb index to reconcile the configured model (the pass is best-effort and resumes on the next run).`,
