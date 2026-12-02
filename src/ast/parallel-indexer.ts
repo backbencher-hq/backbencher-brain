@@ -4016,6 +4016,44 @@ export function applyP02BindingGates(
            AND ${LANG_FAMILY_SF} <> ${LANG_FAMILY_TF}
            AND (lower(sf.language) || '|' || lower(tf.language)) NOT IN (${allowedPairs}))`,
   ]
+  // ── L6: A NAME-ONLY BINDING IS NOT CONFIDENCE 1.0, IN ANY LANGUAGE ────────
+  //
+  // `applyP02CrossLanguageDegrade` already floors confidence to 0.5 for name-only
+  // CROSS-LANGUAGE rows. The same coincidence happens INSIDE one language and nothing
+  // caught it: a shell `head` is a BUILTIN, and the resolver bound 47 cross-file calls
+  // to a `head()` function declared in one unrelated script, at confidence 1.0.
+  //
+  // Measured on the current index, the whole falsifiable population is small enough to
+  // read exactly: 62 cross-file `calls` at confidence 1.0, of which 47 (75.8%) target
+  // `head` (declared in 66 files), 9 `run` (246 files), 5 `say` (28), 1 `new` (8). The
+  // remaining population is 0 for javascript/typescript. So this is not a pervasive
+  // miscalibration — it is a narrow, fully-enumerated one, and the honest fix is to stop
+  // claiming certainty where the only evidence is a shared name.
+  //
+  // The rule: a cross-file `calls`/`uses`/`references` row whose target NAME is declared
+  // in more than one file cannot be confidence 1.0 unless it carries real binding
+  // evidence. Confidence 1.0 is a claim that the resolver KNOWS; a name that appears 66
+  // times is exactly the case where it does not.
+  const ambiguityGate = `
+    UPDATE brain_relationship
+    SET confidence = CASE WHEN confidence IS NULL OR confidence > 0.5 THEN 0.5 ELSE confidence END,
+        metadata = json_set(COALESCE(metadata, '{}'),
+                            '$.bindingBasis', 'ambiguous-name-only',
+                            '$.ambiguity', 'target-name-declared-in-multiple-files')
+    WHERE project_id = '${projectId}'
+      AND relationship_type IN ('calls','uses','references')
+      AND target_symbol_id IS NOT NULL AND confidence >= 1.0
+      AND is_cross_file = 1
+      AND NOT (COALESCE(json_extract(metadata, '$.bindingBasis'), '') IN ('import-path','include-graph','i13-ranked')
+               OR COALESCE(json_extract(metadata, '$.ffi'), 0) = 1
+               OR json_extract(metadata, '$.generatedFrom') IS NOT NULL)
+      AND (SELECT COUNT(DISTINCT s2.file_id) FROM brain_symbol s2
+            JOIN brain_file f2 ON f2.id = s2.file_id
+            WHERE s2.project_id = '${projectId}'
+              AND f2.language NOT IN (${p02NonCodeSqlList()})
+              AND s2.name = (SELECT s3.name FROM brain_symbol s3 WHERE s3.id = brain_relationship.target_symbol_id)) > 1
+  `
+  statements.push(ambiguityGate)
   let unbound = 0
   for (const sql of statements) unbound += Number(rawDb.run(sql)?.changes ?? 0)
   return { unbound }
