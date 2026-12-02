@@ -43,6 +43,13 @@ writeFileSync(join(FIX, "include", "decoy.h"), "#define CHECK(x) other_check(x)\
 writeFileSync(join(FIX, "a.c"), '#include "include/util.h"\nvoid fa(void){ CHECK(1); }\n')
 writeFileSync(join(FIX, "b.cpp"), '#include "include/util.h"\nvoid fb(void){ CHECK(2); }\n')
 writeFileSync(join(FIX, "d.c"), '#include "include/decoy.h"\nvoid fd(void){ CHECK(3); }\n')
+// A TRANSITIVE translation unit: it includes precomp.h and never names util.h, which is
+// what a real C++ TU does. Without this file the fixture could only ever exercise the
+// DIRECT include case, so a direct-only rule would pass it and the backbone claim would
+// still be false. precomp.h is written with a BARE basename deliberately: the compiler
+// resolves it with -I, which the index does not store — the exact -I case P2 fixes.
+writeFileSync(join(FIX, "include", "precomp.h"), '#include "util.h"\n')
+writeFileSync(join(FIX, "e.cpp"), '#include "precomp.h"\nvoid fe(void){ CHECK(5); }\n')
 // A TU with NO include record: the pass must floor, not guess and not withdraw.
 writeFileSync(join(FIX, "n.c"), "void fn(void){ CHECK(4); }\n")
 
@@ -86,7 +93,7 @@ const main = async () => {
 
   const bySource = new Map<string, any>()
   for (const row of callRows) {
-    const m = String(row.id).match(/:([a-z]\.c|b\.cpp|d\.c|n\.c):/)
+    const m = String(row.id).match(/:([a-z]\.c|b\.cpp|d\.c|n\.c|e\.cpp):/)
     if (m) bySource.set(m[1]!, row)
   }
 
@@ -102,6 +109,18 @@ const main = async () => {
   check("J2 an include-graph-backed binding is high but below 1.0", aConf > 0.9 && aConf < 1.0, `conf=${aConf}`)
   check("J2 an include-graph-backed binding is not `name-only`", bySource.get("a.c")?.basis === "include-graph", String(bySource.get("a.c")?.basis))
   check("J2 an include-graph-backed binding DECLARES its unknown", String(bySource.get("a.c")?.unknowns ?? "").includes("conditional-compilation"), String(bySource.get("a.c")?.unknowns))
+
+  // ── P1: the TRANSITIVE TU resolves through the chain, not by name ────────
+  //
+  // e.cpp includes only precomp.h (by bare basename) and precomp.h includes util.h.
+  // It must therefore bind util.h:CHECK, NOT decoy.h:CHECK — the two headers define the
+  // same macro, so a name-resolution or direct-only rule has a 50% chance of being wrong
+  // here and this assertion is what tells the two apart.
+  const e = bySource.get("e.cpp")
+  check("P1 a TRANSITIVE include resolves to the header the chain reaches", String(e?.target ?? "").includes("include/util.h"), String(e?.target))
+  check("P1 a transitive include never binds the decoy that merely shares the name", !String(e?.target ?? "").includes("decoy"), String(e?.target))
+  const eBasis = String(e?.macroBasis ?? "")
+  check("P1 the transitive binding is recorded as a DEEP chain, not depth 1", eBasis.includes("transitive") || eBasis.includes("first-order"), eBasis)
 
   // ── J8: the no-include-record TU is a CANDIDATE, never an edge ───────────
   const n = bySource.get("n.c")
