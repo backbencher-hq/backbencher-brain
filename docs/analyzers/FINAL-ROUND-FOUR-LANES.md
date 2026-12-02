@@ -2672,3 +2672,57 @@ residual — scss's `177+166+128+44+27+11 = 553`, exact — and the column still
   channel carries their causes, or `clause3Check` learns to read a lane's priced residual from the shape the
   lanes actually use. **The second is not a small change and must not be done to make a column look better** —
   a check widened to accept whatever it is given stops being a check.
+
+## R60 — html accused `sourcePathClaim` of verifying a falsehood. The accusation is TRUE OF THE GATE and NOT an active exploit, and the difference matters.
+
+**html's claim, and I verified it by reconstructing the gate's own logic:**
+
+```ts
+// incoming-rule.ts:1750-1758 — sourcePathClaim
+let admitted = false
+for (const src of claim.sources)
+  for (const cand of sourcePathCandidates(src))
+    if (files !== undefined && files.has(cand)) admitted = true
+return { kind: "sourcePath", disposition: admitted ? "refuted" : "verified" }
+```
+
+`files` is `facts.files`, which `incoming-gate.ts:630` builds **from `admitted` only** — the lane's own
+extension set. So for the html lane, a real `app/app.js` beside `app/index.html` is absent from `files`, the
+claim is **VERIFIED**, and the edge is certified *"not in this project"* **about a file that is in the
+project**. Lead-probed:
+
+```
+target: app/app.js | exists on disk: YES | in facts.files: NO
+  disposition: VERIFIED  -> the file IS in this project. The claim verified BY ASSERTING A FALSEHOOD.
+```
+
+**⇒ THE GATE'S CONTRACT IS SOUND AND ITS IMPLEMENTATION IS NOT, and the gap is `facts.files` being a LANE'S
+population where the claim means THE PROJECT'S files.** The claim is documented as *"nothing the project
+ADMITS resolves to this"* — and "admits" silently became "admits **for this lane**".
+
+### But it is NOT an active exploit, and that is the part html could not see
+
+**Thirteen lanes attach `sourcePathClaim`** (cpp, css, erlang, html, powershell, protobuf, scala, scss,
+solidity, svelte, toml, typescript, xml). Checked each lane's actual usage:
+
+- **css** attaches it **only to network URLs** (`http:`/`https:`/`//`) — 7 of 7 verify, and no admitted path
+  can answer a URL, so the spelling cannot produce a false verification. **Safe by construction.**
+- **scss has a guard named `sourcePathClaimIsUnrefutable`** (`real-scss-analyzer.ts:487`) that predates this
+  finding and checks **`existsSync(path.resolve(projectRoot, candidate))` against THE DISK**, not against the
+  admission list — and only then attaches the claim. **That is the correct test, and it is the model.**
+- **html attaches it to network/URL targets** (`real-html-analyzer.ts:1018`, `if (network)`), same as css.
+
+**⇒ No lane currently exploits the flaw.** The hole is reachable — an analyzer that attached
+`sourcePathClaim` to an in-project non-admitted file would be certified external and the gate would report it
+as `ext?`/verified rather than as a fabrication — but nothing does today.
+
+**This is the round's most important shape:** a claim whose meaning is *about the project* verified against a
+fact that is *about one lane*. It is invisible because every current adopter happens to attach it only where
+the two coincide. **A guard that is correct only because nobody has yet used it in the other direction is not
+a guard** — it is scss's `existsSync` test that makes it one.
+
+**Recorded, not fixed, because the fix is a contract decision**: either `facts.files` becomes the project's
+file list (correct, and expensive — it changes every lane's external columns at once), or `SOURCE_PATH_CLAIM_KEY`
+is documented and enforced as *"nothing this LANE admits"* with scss's disk test made mandatory at the claim
+site. **Doing the second quietly would make a wrong claim correct by relabelling it**, which is the mistake
+this programme keeps catching.
