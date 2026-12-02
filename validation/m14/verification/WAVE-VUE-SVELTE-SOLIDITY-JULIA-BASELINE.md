@@ -87,3 +87,53 @@ The owner's standing instruction carries over unchanged: **these are done once.*
 whole analyzer — every symbol form, every one of the vocabulary values with a verdict, every residual class
 named and counted, mutants proving the gates can fail, and docs matching a fresh run. A `0` is never a fact
 until it is proven to be one of the three things it can be.
+
+---
+
+## CORRECTION (2026-12-02, found by the solidity lane, verified by the Lead) — the mutant counts were WRONG
+
+My baseline table said **"solidity 0 mutants"** and **"julia 0 mutants"** with a ⚠. **That was false**, and the
+query that produced it was the wrong query.
+
+**What I ran:** `grep -cE 'id: "<lane>/' script/m14/mutate-analyzer.ts` — an **inline** mutant search.
+**What the repo actually does:** seven lanes **spread their mutants in from `script/m60/`**:
+
+```
+script/m14/mutate-analyzer.ts:85   import { JULIA_MUTANTS }    from "../m60/julia-mutants"
+script/m14/mutate-analyzer.ts:88   import { SOLIDITY_MUTANTS } from "../m60/solidity-mutants"
+script/m14/mutate-analyzer.ts:2683 ...JULIA_MUTANTS,
+script/m14/mutate-analyzer.ts:2686 ...SOLIDITY_MUTANTS,
+```
+
+**The real counts, and the Lead measured that they FIRE rather than just exist:**
+
+| lane | mutants (declared) | **mutant run, from HEAD** |
+| --- | --- | --- |
+| **solidity** | **50** (`script/m60/solidity-mutants.ts`) | **all 50 caught, 0 survived** |
+| **julia** | **32** (`script/m60/julia-mutants.ts`) | **all 32 caught, 0 survived** |
+
+So the precondition I built the wave's sequencing on ("solidity and julia have no mutants, so build them
+first") **was already satisfied**. The lanes should go straight to the analyzer review, not to a mutant
+build — and the solidity lane was right to push back with the file and line numbers instead of accepting my
+brief.
+
+### What this changes, and what it does not
+
+- **Unchanged:** the review contract, the three-way zero test, the claim bar, and the requirement that every
+  *new* fix gets its own fixture + mutant. A suite that is all-green today still proves nothing about a
+  behavior nobody pinned.
+- **Changed:** sequencing. Mutant *maintenance* is now "prove the existing battery still covers the behavior
+  you touch", not "build a battery".
+- **A second, larger lesson:** **this is the third time in two waves that a count was wrong because the query
+  was wrong, not because the fact was.** scala's `renders` (grepped the artifact name `scalajs-dom` instead
+  of the package `scalajs.dom`), kotlin's `withRange 0.0%` (read `s.range` when the analyzer uses top-level
+  `startLine`), and now this (grepped for inline ids when the table is composed from spread imports).
+  **State the query beside the count, and prefer running the thing to searching for it** — `mutate-analyzer.ts
+  --lang solidity` answers "do the mutants fire" in one command and cannot be fooled by how they are
+  registered.
+
+### The one thing my error did not excuse
+
+The solidity doc's own claim — *"49 mutants, all caught"* — cited **a log that was never committed.** The
+lane found that while checking my numbers and fixed it. **A claim whose evidence is missing is not made true
+by being plausible**, and the delivered state is 50 mutants that fire, now measured.
