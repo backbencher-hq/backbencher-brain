@@ -1,0 +1,46 @@
+{
+  "instrument": "script/m14/svelte-fallback-census.ts",
+  "population": {
+    "corpus": "/home/ishaq2321/bb_tests/repositories",
+    "repo": null,
+    "sample": "all",
+    "admitted": 6147,
+    "measured": 6147,
+    "bounded": false
+  },
+  "counts": {
+    "attempted": 6147,
+    "parsed": 6147,
+    "threw": 0,
+    "fallback": 0,
+    "hasError": 0,
+    "fallbackAndHasError": 0,
+    "fallbackWithNoSymbols": 0,
+    "fallbackCompletelyEmpty": 0,
+    "emptyFileParsedOk": 0,
+    "filesFailedSum": 0,
+    "parseErrorsSum": 0,
+    "symbolsSum": 18525,
+    "relationshipsSum": 45161
+  },
+  "rates": {
+    "fallbackPct": 0,
+    "hasErrorPct": 0,
+    "throwPct": 0
+  },
+  "fallbackFiles": [],
+  "throwFiles": [],
+  "hasErrorFiles": [],
+  "controls": [
+    {
+      "name": "the population is the one asked for",
+      "ok": true,
+      "detail": "6147 measured of 6147 admitted"
+    },
+    {
+      "name": "THE DETECTOR CAN FIRE — a planted unparseable file must read fallback OR hasError",
+      "ok": true,
+      "detail": "planted arm runs separately: see --self-test"
+    }
+  ]
+}
