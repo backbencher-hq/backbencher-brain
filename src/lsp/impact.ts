@@ -267,6 +267,27 @@ export interface ImpactResult {
    *  not be established (a member lookup the index refused), which is a third
    *  thing again, and is not zero. */
   cascade: { exact: number; member: number; rangeFolded: number } | null
+  /** L5: WHY an empty set is empty, stated rather than left to inference.
+   *
+   *  `null` whenever the answer is non-empty (there is nothing to explain).
+   *  Otherwise:
+   *    · `reason: "unresolved-incoming-edges"` — stored edges name this target
+   *      but none are bound (`target_symbol_id IS NULL`), so the zero is an
+   *      incomplete-graph limitation, NOT "nothing depends on it".
+   *    · `reason: "no-stored-edges"` — nothing names it and nothing unresolved
+   *      names it either, so the zero is a measurement over the indexed graph.
+   *    · `reason: "probe-failed"` — the index could not be asked, so the cause
+   *      is UNKNOWN (`declaredAbsent: false`, and `unboundEdges: null`).
+   *  Before this existed, an empty answer carried `totalCountIfKnown: 0`,
+   *  `truncated: false` and `freshness: complete` — every doubt-signal saying
+   *  "exact measurement" whether or not the graph could support the claim. */
+  absenceDeclaration: {
+    declaredAbsent: boolean
+    reason: "unresolved-incoming-edges" | "no-stored-edges" | "probe-failed"
+    detail: string
+    /** The unbound edges found, or `null` when the probe could not run. */
+    unboundEdges: number | null
+  } | null
   /** HOW completeness was established, so a reader can tell an answer that is
    *  complete BY CONSTRUCTION from one that was measured and agreed.
    *
@@ -1405,9 +1426,66 @@ export async function computeImpact(
     truncationReason = truncationReason === null ? clause : `${truncationReason} (${clause})`
   }
   const summary = result.summary
-  // A member whose owner the index refused is not evidence that it is a member,
-  // so the breakdown is then UNESTABLISHED: `null` says so where a count would
-  // read as a measurement.
+  // ── L5: AN EMPTY SET MUST SAY WHY IT IS EMPTY ─────────────────────────────
+  //
+  // This function's own contract (above) is that it never invents an empty set,
+  // "because inventing an empty one would read as 'no one depends on this'". That
+  // guard only ever covered an UNRESOLVABLE NAME. It did not cover the far more
+  // common case, measured on a real index (docs/index-integrity/DEFECT-LEDGER.md
+  // L5): the symbol resolves perfectly, the answer is 0, and the cause is that the
+  // incoming edges hold `target_symbol_id = NULL` because the resolution pass never
+  // bound them (ledger C1). Then `totalCountIfKnown: 0`, `truncated: false`,
+  // `totalsAreLowerBounds: false` and `freshness: complete` all say "measured,
+  // exact, zero" — every field a reader could use to doubt the answer says the
+  // opposite, and there is no absence declaration anywhere in the payload.
+  //
+  // So when the answer IS empty, ask the index WHY. The question is cheap and
+  // bounded (three indexed counts), and it can distinguish the two causes a reader
+  // must not have to guess between:
+  //   · no stored edge names this root at all        -> a genuine "nothing depends on it"
+  //   · stored edges name it but none are BOUND      -> the graph is incomplete here
+  // The second is a limitation of the INDEX, not a fact about the code, and it is
+  // reported as a declared absence rather than as a zero.
+  let absenceDeclaration: ImpactResult["absenceDeclaration"] = null
+  if (impact.length === 0) {
+    try {
+      const byName = db
+        .prepare(
+          `SELECT COUNT(*) AS unbound FROM brain_relationship
+            WHERE project_id = ? AND target_symbol_id IS NULL
+              AND target_external IS NOT NULL AND target_external = ?`,
+        )
+        .get(projectId, result.root.name) as { unbound?: number } | undefined
+      const unboundByName = Number(byName?.unbound ?? 0)
+      if (unboundByName > 0) {
+        absenceDeclaration = {
+          declaredAbsent: true,
+          reason: "unresolved-incoming-edges",
+          detail: `${unboundByName} stored relationship(s) name "${result.root.name}" as their target but none of them are BOUND to this symbol (target_symbol_id IS NULL), so the empty set means "the index could not resolve these edges", NOT "nothing depends on this symbol". Re-run the derived phases (bb_index mode=post) to bind them.`,
+          unboundEdges: unboundByName,
+        }
+      } else {
+        // Nothing names it at all. Say that positively rather than leaving the
+        // reader to infer it from a zero, so the two cases are distinguishable
+        // from the payload alone.
+        absenceDeclaration = {
+          declaredAbsent: true,
+          reason: "no-stored-edges",
+          detail: `no stored relationship names "${result.root.name}" as a target, and no unresolved edge names it either — so this zero is a measurement over the indexed graph rather than a resolution failure.`,
+          unboundEdges: 0,
+        }
+      }
+    } catch {
+      // The index refused the probe. That is an UNKNOWN, not a clean zero — the
+      // same honesty rule as the count measurement above.
+      absenceDeclaration = {
+        declaredAbsent: false,
+        reason: "probe-failed",
+        detail: `the answer is empty and the index could not be queried for the reason, so whether this zero reflects the code or an incomplete graph is UNKNOWN.`,
+        unboundEdges: null,
+      }
+    }
+  }
   let cascade: ImpactResult["cascade"] = { exact: 0, member: 0, rangeFolded: 0 }
   if (unresolvedMembers === 0) {
     let exact = 0
@@ -1482,6 +1560,7 @@ export async function computeImpact(
       maxDepth: IMPACT_BUDGET.maxDepth,
     },
     cascade,
+    absenceDeclaration,
     countVerification: {
       ran: verify && !counts.skipped,
       skipped: verify && counts.skipped,

@@ -127,6 +127,25 @@ export interface IndexHealthReport {
    * distinction is carried by the "Index Completeness" check's own text.
    */
   verdict: "healthy" | "degraded" | "broken" | "empty"
+  /**
+   * L2: the STRUCTURAL voids — named derived surfaces that are empty (or whose producer
+   * failed) while their inputs exist. These are the facts `overallHealth` and
+   * `warnings[].severity` could not express before: a store whose derived phases produced
+   * nothing satisfies every "is this data malformed?" check vacuously, so it scored 100%
+   * and `healthy` stayed `true` (measured; docs/index-integrity/DEFECT-LEDGER.md L1-L3).
+   *
+   * Emitted separately from `checks` because a void is not a severity — it is a statement
+   * about COVERAGE ("this surface is empty, so answers that depend on it are missing
+   * data") and a caller must be able to branch on it without pattern-matching check names.
+   */
+  structuralVoids: Array<{
+    /** The named surface, e.g. "Content Search Index", "Taint Flow Population". */
+    surface: string
+    /** What is missing, with the measured numbers. */
+    detail: string
+    /** True when the producer demonstrably ran and failed; false when it never ran. */
+    producerFailed: boolean
+  }>
   /** The index's own recorded status (`brain_index_status.status`), if any. */
   indexStatus: { status: string | null; totalFiles: number | null; indexedFiles: number | null; shortfall: number | null; recorded: boolean }
   staleness: IndexStaleness
@@ -249,6 +268,20 @@ export async function runIndexHealthCheck(projectId: ProjectID, options: IndexHe
   // 12. Relationship count vs symbol count ratio (sanity)
   checks.push(await checkRelationshipRatio(rawDb, projectId))
 
+  // 14-18. THE DERIVED-SURFACE CHECKS (ledger L1-L4).
+  //
+  // Everything above asks "is the data that exists malformed?" — so a store whose
+  // derived phases produced NOTHING passed all of it. These five ask the opposite
+  // question ("did the producer run, and did it write anything?"), which is the only
+  // shape that can SEE a void. Kept adjacent and appended in one block so the roster
+  // count and the reason for it stay together; `checks.length` is still the one source
+  // of the reported count (M64.I2), so nothing in prose needs updating.
+  checks.push(checkContentSearchIndex(rawDb, projectId))
+  checks.push(checkTaintFlows(rawDb, projectId))
+  checks.push(checkCrossLanguageDerivation(rawDb, projectId))
+  checks.push(checkRelationshipPhaseOutcome(rawDb, projectId))
+  checks.push(checkImportResolution(rawDb, projectId))
+
   // 13. Is this index actually a COMPLETE index of the project?
   // A64.V1: added because this battery had no notion of completeness at all.
   // Measured on the pre-change code: a brain_index_status row saying
@@ -274,15 +307,48 @@ export async function runIndexHealthCheck(projectId: ProjectID, options: IndexHe
   const error = scored.filter((c) => c.status === "error").length
   const overallHealth = Math.round((ok / Math.max(scored.length, 1)) * 100)
 
+  // L2: THE STRUCTURAL-VOID CHANNEL.
+  //
+  // The checks above now SEE the voids, but seeing them as `warn`/`error` is not
+  // sufficient on its own: `healthy` is a separate machine-readable channel, and a
+  // caller that branches on it must learn about a void even in the case where the
+  // percentage alone would round to something reassuring. So the voids are ALSO
+  // collected here, in a first-class field, with the producer-failed flag kept
+  // separate from "never ran" — the two need different remedies.
+  const structuralVoids: IndexHealthReport["structuralVoids"] = []
+  for (const c of scored) {
+    if (c.status === "ok") continue
+    if (
+      c.name === "Content Search Index" ||
+      c.name === "Taint Flow Population" ||
+      c.name === "Cross-Language Derivation" ||
+      c.name === "Relationship Phase Outcome" ||
+      c.name === "Import Resolution"
+    ) {
+      structuralVoids.push({
+        surface: c.name,
+        detail: c.description,
+        // An `error` on one of these means the producer demonstrably ran and produced
+        // nothing usable (the checks only escalate to `error` on that evidence);
+        // `warn` is "we cannot tell" or "it never ran".
+        producerFailed: c.status === "error",
+      })
+    }
+  }
+
   // A64.V1: `empty` is decided by POPULATION, not by the check statuses, because
   // an empty index satisfies every "is this data malformed?" question by having
   // no data. Reported as its own verdict so no reader has to infer it from a
   // percentage; `overallHealth` is still returned unchanged for callers that
   // only have that field.
   const populated = staleness.total > 0 || completeness.totalSymbols > 0
+  // L3: a proven structural void is a real fault, so it forces `broken` even when every
+  // counted check is merely `warn` — a gutted store must not be able to present as
+  // `degraded`. `degraded` remains for warnings with no proven void.
+  const voidBroken = structuralVoids.some((v) => v.producerFailed)
   const verdict: IndexHealthReport["verdict"] = !populated
     ? "empty"
-    : error > 0 ? "broken" : warn > 0 ? "degraded" : "healthy"
+    : error > 0 || voidBroken ? "broken" : warn > 0 ? "degraded" : "healthy"
 
   return {
     projectId,
@@ -290,6 +356,7 @@ export async function runIndexHealthCheck(projectId: ProjectID, options: IndexHe
     overallHealth,
     deferredEmbeddingCoverage,
     verdict,
+    structuralVoids,
     indexStatus: completeness.indexStatus,
     staleness,
     checks,
@@ -1060,6 +1127,351 @@ async function checkRelationshipRatio(rawDb: any, projectId: ProjectID): Promise
     threshold: { warn: 0.5, error: 0.1 },
     description: `${ratio.toFixed(2)} relationships per symbol. Below 0.5 may indicate relationship extraction issues (some language analyzers may not produce relationships). Below 0.1 indicates a likely indexing failure.`,
     remediation: ratio < 0.3 ? "Check if the project's primary language has relationship extraction support. Some languages (CSS, JSON, YAML) naturally have low relationship density." : undefined,
+  }
+}
+
+// ─── Derived-surface checks (ledger L1-L4) ─────────────────────────────────
+//
+// WHY THIS SECTION EXISTS — the defect it closes.
+//
+// The 13 checks above all ask "is the data that EXISTS malformed?". Not one of them
+// opens `brain_symbol_content_fts`, `brain_taint_flow`, `brain_import`, or reads
+// `is_cross_language` / `resolved_symbol_id`, so a store whose derived phases produced
+// NOTHING satisfies every one of them vacuously. MEASURED (docs/index-integrity/
+// DEFECT-LEDGER.md L1-L4) on a 566k-symbol index: FTS 0 rows, taint 0 rows,
+// is_cross_language 0 of 1,577,443 edges, analysis_finding 0 — and the battery reported
+// `92% (0 errors, 1 warnings)` while the machine-readable `healthy` channel said `true`.
+//
+// A counterfactual made it undeniable: a healthy 4-symbol fixture was gutted in exactly
+// those four places and the report was BYTE-IDENTICAL to the untouched control — 100%,
+// 14 ok checks, no warnings. A score that cannot move when the index is gutted is not a
+// health measurement.
+//
+// So these checks invert the question. Each asks not "is this row valid?" but "did the
+// phase that was supposed to WRITE these rows actually run, and did it write anything?".
+// The distinction that makes them honest is DECLARED UNAVAILABILITY: a store built before
+// the phase outcome was recorded, or by a build that skipped it, reports `warn` with an
+// explicit "not computed" reason — never `ok` for a zero, because a zero and a
+// never-computed are different facts and only one of them is a defect.
+//
+// The phase outcome is read from `brain_project_meta.last_cross_language_phase` (written
+// by `writeCrossLanguagePhaseOutcome`) — the same record `bb_cross_language` and
+// `bb_health`'s own cross-language line already trust. Where no such record exists, the
+// checks fall back to the population argument: if the producer had run it would have
+// written rows, so an empty derived table beside a populated parent is a void, not a zero.
+
+/**
+ * Result of probing a table that may not exist in this schema version.
+ *
+ * Returns `null` ONLY when the table is genuinely absent. The parameters are passed
+ * through rather than closed over, because the first version of this helper accepted a
+ * `where` clause containing `?` and then called `.get()` with no arguments — SQLite
+ * raised "too few parameter values", the catch swallowed it, and a PRESENT table was
+ * reported as missing. That false positive fired on every fresh fixture (measured:
+ * `brain_taint_flow` exists with 0 rows, reported `warn "table does not exist"`), which
+ * is exactly the noise that teaches callers to ignore the battery.
+ */
+function tableCount(rawDb: any, table: string, where = "", ...params: unknown[]): number | null {
+  try {
+    const exists = rawDb
+      .prepare(`SELECT COUNT(*) AS c FROM sqlite_master WHERE type IN ('table','view') AND name = ?`)
+      .get(table) as any
+    if (!exists?.c) return null
+    const row = rawDb.prepare(`SELECT COUNT(*) AS c FROM ${table}${where ? ` WHERE ${where}` : ""}`).get(...params) as any
+    return Number(row?.c ?? 0)
+  } catch {
+    return null
+  }
+}
+
+/**
+ * L4(a): the content-search FTS table, against the symbols that COULD be in it.
+ *
+ * The producer is `rebuildContentSearchIndex()`. Its absence is queryable three ways and
+ * this check names all of them, because "0 rows" has three different meanings: the table
+ * was never created (a build with no FTS), the table exists but was never populated (the
+ * producer has no production caller — ledger B2), or it holds fewer rows than the symbol
+ * population (a partial rebuild).
+ */
+export function checkContentSearchIndex(rawDb: any, projectId: ProjectID): HealthCheck {
+  const symbols = Number((rawDb.prepare(`SELECT COUNT(*) AS c FROM brain_symbol WHERE project_id = ?`).get(projectId) as any)?.c ?? 0)
+  const ftsRows = tableCount(rawDb, "brain_symbol_content_fts")
+  const base = {
+    name: "Content Search Index",
+    threshold: { warn: 0.5, error: 0.01 },
+    remediation:
+      "Rebuild the content index with the bb_index tool: { path: \"<project path>\", mode: \"post\" }. Until it is populated, content search (bb_search mode=content) answers from a lookup that cannot reach a word that appears only inside a function body.",
+  }
+  if (ftsRows === null) {
+    return {
+      ...base,
+      status: "warn",
+      value: 0,
+      total: symbols,
+      percentage: 0,
+      description: `the content-search FTS table does not exist, so content search cannot reach symbol bodies at all (${symbols} symbols in this project). This is "never built", NOT "nothing matched".`,
+    }
+  }
+  if (symbols === 0) {
+    return { ...base, status: "ok", value: 0, total: 0, percentage: 0, description: "no symbols to index; content search is vacuous on an empty index." }
+  }
+  const ratio = ftsRows / symbols
+  const status: HealthStatus = ftsRows === 0 ? "error" : ratio < 0.5 ? "warn" : "ok"
+  return {
+    ...base,
+    status,
+    value: ftsRows,
+    total: symbols,
+    percentage: Math.round(ratio * 100),
+    description:
+      status === "ok"
+        ? `${ftsRows} of ${symbols} symbols are in the content-search index (${Math.round(ratio * 100)}%).`
+        : `only ${ftsRows} of ${symbols} symbols are in the content-search index (${Math.round(ratio * 100)}%) — content search is answering from a partial/no index, so a zero result may mean "not searchable" rather than "not present".`,
+  }
+}
+
+/**
+ * L4(c): the taint table, which is downstream of the relationships phase.
+ *
+ * `brain_taint_flow` is populated only by the cross-symbol taint pass, which runs inside
+ * the same derived pipeline as relationship resolution — so `C1` (the `_res_best`
+ * SQLITE_FULL abort) emptied it, and no surface said so (ledger C4/L11).
+ *
+ * SEVERITY IS COUPLED TO THE PRODUCER, deliberately. An empty taint table is a legitimate
+ * state (a 4-symbol TypeScript fixture genuinely has nothing to derive), so treating zero
+ * flows as an unconditional error would be a false positive on most real projects and
+ * would make a healthy fixture non-100% — the very noise this fix exists to remove.
+ * A void is PROVEN, not assumed: empty taint beside a populated relationship table whose
+ * own resolution failed is a downstream void (the pass had inputs and produced nothing);
+ * empty taint beside a clean graph is reported but does not fail the check.
+ */
+export function checkTaintFlows(rawDb: any, projectId: ProjectID): HealthCheck {
+  const flows = tableCount(rawDb, "brain_taint_flow", "project_id = ?", projectId)
+  const relationships = Number((rawDb.prepare(`SELECT COUNT(*) AS c FROM brain_relationship WHERE project_id = ?`).get(projectId) as any)?.c ?? 0)
+  const unresolved = Number(
+    (rawDb
+      .prepare(
+        `SELECT COUNT(*) AS c FROM brain_relationship
+          WHERE project_id = ? AND target_symbol_id IS NULL AND target_external IS NOT NULL`,
+      )
+      .get(projectId) as any)?.c ?? 0,
+  )
+  const base = {
+    name: "Taint Flow Population",
+    threshold: { warn: 1, error: 0 },
+    remediation:
+      "The taint pass runs with the derived phases: re-run them with the bb_index tool: { path: \"<project path>\", mode: \"post\" }. If the relationships phase failed, taint cannot be derived — check 'Relationship Phase Outcome' in this same report.",
+  }
+  if (flows === null) {
+    return { ...base, status: "warn", value: 0, total: relationships, percentage: 0, description: "the taint table does not exist in this schema, so no taint analysis is possible on this store." }
+  }
+  if (relationships === 0) {
+    return { ...base, status: "ok", value: flows, total: 0, percentage: 0, description: "no relationships to derive taint from; the check is vacuous on an empty index." }
+  }
+  let usable = flows
+  try {
+    usable = Number(
+      (rawDb
+        .prepare(
+          `SELECT COUNT(*) AS c FROM brain_taint_flow WHERE project_id = ?
+             AND (source_symbol_id IS NOT NULL OR sink_symbol_id IS NOT NULL)`,
+        )
+        .get(projectId) as any)?.c ?? 0,
+    )
+  } catch {}
+  // The producer-failed signal: the same incomplete-resolution band the phase check uses.
+  const unresolvedRatio = unresolved / relationships
+  const producerFailed = unresolvedRatio > 0.6
+  const status: HealthStatus = flows === 0 && producerFailed ? "error" : "ok"
+  return {
+    ...base,
+    status,
+    value: usable,
+    total: relationships,
+    percentage: relationships > 0 ? Math.round((usable / relationships) * 100) : 0,
+    description:
+      status === "error"
+        ? `the taint table is EMPTY (0 rows) while ${relationships} relationships exist and ${Math.round(unresolvedRatio * 100)}% of them are unresolved — the taint pass produced nothing because the graph it derives from is incompletely bound. This is a downstream VOID, not "no flows found".`
+        : flows === 0
+          ? `0 taint flows stored; the graph it derives from is bound (${Math.round(unresolvedRatio * 100)}% unresolved), so this reads as "the taint pass found nothing to derive here" rather than a producer failure.`
+          : `${flows} taint flow(s) (${usable} naming at least one resolved endpoint) derived from ${relationships} relationships.`,
+  }
+}
+
+/**
+ * L4(b): cross-language edges — "computed and zero" vs "never computed".
+ *
+ * The distinction is the whole point (ledger I7/L10): 0 flagged edges is a legitimate
+ * answer for a single-language project and a SILENT LIE for a polyglot one whose phase
+ * threw. The phase records its own outcome (`last_cross_language_phase`), so this check
+ * reads that record and refuses to interpret a zero without it.
+ */
+export function checkCrossLanguageDerivation(rawDb: any, projectId: ProjectID): HealthCheck {
+  const flagged = Number(
+    (rawDb.prepare(`SELECT COUNT(*) AS c FROM brain_relationship WHERE project_id = ? AND is_cross_language = 1`).get(projectId) as any)?.c ?? 0,
+  )
+  const rels = Number((rawDb.prepare(`SELECT COUNT(*) AS c FROM brain_relationship WHERE project_id = ?`).get(projectId) as any)?.c ?? 0)
+  let record: { outcome?: string; reason?: string | null } | null = null
+  try {
+    const row = rawDb
+      .prepare(`SELECT value FROM brain_project_meta WHERE project_id = ? AND key = 'last_cross_language_phase'`)
+      .get(projectId) as { value: string | null } | undefined
+    if (row?.value) record = JSON.parse(row.value)
+  } catch {}
+  const languages = (() => {
+    try {
+      return Number(
+        (rawDb.prepare(`SELECT COUNT(DISTINCT language) AS c FROM brain_file WHERE project_id = ? AND language IS NOT NULL`).get(projectId) as any)?.c ?? 0,
+      )
+    } catch {
+      return 0
+    }
+  })()
+  const base = {
+    name: "Cross-Language Derivation",
+    threshold: { warn: 1, error: 0 },
+    remediation:
+      "Re-run the derived phases with the bb_index tool: { path: \"<project path>\", mode: \"post\" }. An unrecorded outcome means no run has ever recorded whether this phase ran, so the flagged count cannot be interpreted.",
+  }
+  if (!record) {
+    return {
+      ...base,
+      status: "warn",
+      value: flagged,
+      total: rels,
+      percentage: 0,
+      description: `no cross-language phase outcome is recorded for this project, so ${flagged} flagged edge(s) of ${rels} is NOT a measurement — it may mean "none exist" or "never computed". ${languages} language(s) detected. Reindex to record the outcome.`,
+    }
+  }
+  if (record.outcome === "failed") {
+    return {
+      ...base,
+      status: "error",
+      value: flagged,
+      total: rels,
+      percentage: 0,
+      description: `the cross-language phase FAILED${record.reason ? ` (${record.reason})` : ""}: ${flagged} flagged edge(s) are whatever an earlier run left, not a measurement of this project.`,
+    }
+  }
+  if (record.outcome === "skipped") {
+    return {
+      ...base,
+      status: "warn",
+      value: flagged,
+      total: rels,
+      percentage: 0,
+      description: `the cross-language phase was SKIPPED${record.reason ? ` (${record.reason})` : ""}: a count of ${flagged} flagged edge(s) describes an earlier run.`,
+    }
+  }
+  // Phase ran. A polyglot project with ZERO cross-language edges is now a real finding
+  // rather than an unexamined zero.
+  const status: HealthStatus = flagged === 0 && languages > 1 ? "warn" : "ok"
+  return {
+    ...base,
+    status,
+    value: flagged,
+    total: rels,
+    percentage: rels > 0 ? Math.round((flagged / rels) * 100) : 0,
+    description:
+      status === "ok"
+        ? `the phase ran and flagged ${flagged} of ${rels} edge(s) as cross-language across ${languages} language(s).`
+        : `the cross-language phase ran and produced 0 flagged edges across ${languages} languages — the phase ran but found nothing, which on a polyglot project is a finding worth checking, not a clean zero.`,
+  }
+}
+
+/**
+ * L4(d): the relationship PHASE OUTCOME as a first-class finding.
+ *
+ * `resolveRelationships` throws on SQLITE_FULL and the catch rethrows, so the whole phase
+ * dies — but the surviving evidence was a log line. Health now reads the same record
+ * `bb_health`'s status/narrative already uses, so "the phase failed" is a named check.
+ */
+export function checkRelationshipPhaseOutcome(rawDb: any, projectId: ProjectID): HealthCheck {
+  const unresolved = Number(
+    (rawDb
+      .prepare(
+        `SELECT COUNT(*) AS c FROM brain_relationship
+          WHERE project_id = ? AND target_symbol_id IS NULL AND target_external IS NOT NULL`,
+      )
+      .get(projectId) as any)?.c ?? 0,
+  )
+  const rels = Number((rawDb.prepare(`SELECT COUNT(*) AS c FROM brain_relationship WHERE project_id = ?`).get(projectId) as any)?.c ?? 0)
+  const base = {
+    name: "Relationship Phase Outcome",
+    threshold: { warn: 1, error: 0 },
+    remediation:
+      "Re-run the derived phases with the bb_index tool: { path: \"<project path>\", mode: \"post\" }. A failed relationship phase leaves most edges unbound, and every downstream pass (taint, cross-language, enrichment) derives from the bound graph.",
+  }
+  if (rels === 0) {
+    return { ...base, status: "ok", value: 0, total: 0, percentage: 0, description: "no relationships stored, so no resolution was owed." }
+  }
+  const ratio = unresolved / rels
+  // The stored status is the authoritative record of whether the phase threw.
+  let recorded: string | null = null
+  try {
+    const row = rawDb.prepare(`SELECT status FROM brain_index_status WHERE project_id = ?`).get(projectId) as any
+    recorded = typeof row?.status === "string" ? row.status : null
+  } catch {}
+  const status: HealthStatus = recorded === "partial" && ratio > 0.5 ? "error" : ratio > 0.9 ? "error" : ratio > 0.6 ? "warn" : "ok"
+  return {
+    ...base,
+    status,
+    value: unresolved,
+    total: rels,
+    percentage: Math.round(ratio * 100),
+    description:
+      status === "ok"
+        ? `${Math.round(ratio * 100)}% of edges (${unresolved} of ${rels}) are unresolved external references — within the expected band for name-based resolution.`
+        : `${Math.round(ratio * 100)}% of edges (${unresolved} of ${rels}) have no bound target${recorded ? ` and the index status is "${recorded}"` : ""} — the resolution pass did not bind what it should have. The graph is missing these edges.`,
+  }
+}
+
+/**
+ * L4(e): import resolution coverage — `brain_import.resolved_symbol_id`.
+ *
+ * Measured at 82.3% unresolved (ledger D2) while every other surface reported clean. This
+ * is the check that makes that number visible to the one tool a user runs to ask "is my
+ * index OK?".
+ */
+export function checkImportResolution(rawDb: any, projectId: ProjectID): HealthCheck {
+  const hasTable = tableCount(rawDb, "brain_import")
+  const base = {
+    name: "Import Resolution",
+    threshold: { warn: 50, error: 20 },
+    remediation:
+      "Unresolved imports usually mean the import target could not be bound by name — see 'Relationship Phase Outcome'. The bb_index tool's post mode (mode: \"post\") re-runs the import lane.",
+  }
+  if (hasTable === null) {
+    return { ...base, status: "warn", value: 0, total: 0, percentage: 0, description: "the import table does not exist in this schema; import resolution cannot be measured." }
+  }
+  let total = 0
+  let resolved = 0
+  try {
+    const row = rawDb
+      .prepare(
+        `SELECT COUNT(*) AS total,
+                SUM(CASE WHEN resolved_symbol_id IS NOT NULL THEN 1 ELSE 0 END) AS resolved
+           FROM brain_import WHERE project_id = ?`,
+      )
+      .get(projectId) as any
+    total = Number(row?.total ?? 0)
+    resolved = Number(row?.resolved ?? 0)
+  } catch {}
+  if (total === 0) {
+    return { ...base, status: "ok", value: 0, total: 0, percentage: 100, description: "no import rows stored, so there is no import resolution to measure." }
+  }
+  const pct = Math.round((resolved / total) * 100)
+  const status: HealthStatus = pct < 20 ? "error" : pct < 50 ? "warn" : "ok"
+  return {
+    ...base,
+    status,
+    value: resolved,
+    total,
+    percentage: pct,
+    description:
+      status === "ok"
+        ? `${resolved} of ${total} imports resolve to a stored symbol (${pct}%).`
+        : `${total - resolved} of ${total} imports do NOT resolve to a stored symbol (${pct}% resolved) — the import graph is mostly unbuilt, so cross-file answers miss these dependencies.`,
   }
 }
 

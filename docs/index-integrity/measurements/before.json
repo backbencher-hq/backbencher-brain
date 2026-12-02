@@ -1,0 +1,2987 @@
+{
+  "schema": "bb-index-integrity-measure/v1",
+  "generated_at": "2026-12-02T03:29:05.150Z",
+  "generated_at_ms": 1796182145150,
+  "project_id": "1d3d57103be91b8f9716d70199fe28a3f39245d9",
+  "db_path": "/home/ishaq2321/.bb/projects/1d3d57103be91b8f9716d70199fe28a3f39245d9/brain.db",
+  "db_bytes": 9830608896,
+  "db_wal_bytes": 0,
+  "open_mode": "readonly",
+  "sections_requested": "all",
+  "counts": {
+    "files": 8213,
+    "symbols": 566491,
+    "relationships": 1577443,
+    "imports": 32617,
+    "embeddings": 234944,
+    "embeddings_by_model_and_dimension": [
+      {
+        "model": "nvidia/nemotron-3.5-embed-8b",
+        "dimension": 4096,
+        "rows": 234827
+      },
+      {
+        "model": "local-word-vectors-v3",
+        "dimension": 50,
+        "rows": 117
+      }
+    ],
+    "top_symbol_kinds": [
+      {
+        "kind": "property",
+        "rows": 362697
+      },
+      {
+        "kind": "class",
+        "rows": 76367
+      },
+      {
+        "kind": "constant",
+        "rows": 72295
+      },
+      {
+        "kind": "function",
+        "rows": 21730
+      },
+      {
+        "kind": "variable",
+        "rows": 13489
+      },
+      {
+        "kind": "type",
+        "rows": 10796
+      },
+      {
+        "kind": "method",
+        "rows": 4545
+      },
+      {
+        "kind": "module",
+        "rows": 2036
+      },
+      {
+        "kind": "interface",
+        "rows": 1997
+      },
+      {
+        "kind": "enum_member",
+        "rows": 238
+      }
+    ],
+    "symbols_per_file_avg": 68.97,
+    "relationships_per_symbol_avg": 2.78,
+    "_durationMs": 22553
+  },
+  "resolution": {
+    "types": [
+      {
+        "type": "contains",
+        "total": 972535,
+        "resolved": 915073,
+        "unresolved": 57462,
+        "percent_resolved": 94.09,
+        "percent_unresolved": 5.91,
+        "external_target": 972535,
+        "sourceless_source": 164,
+        "mean_confidence": 0.9994
+      },
+      {
+        "type": "calls",
+        "total": 442581,
+        "resolved": 241473,
+        "unresolved": 201108,
+        "percent_resolved": 54.56,
+        "percent_unresolved": 45.44,
+        "external_target": 442581,
+        "sourceless_source": 185908,
+        "mean_confidence": 0.9002
+      },
+      {
+        "type": "references",
+        "total": 64394,
+        "resolved": 50019,
+        "unresolved": 14375,
+        "percent_resolved": 77.68,
+        "percent_unresolved": 22.32,
+        "external_target": 64394,
+        "sourceless_source": 8582,
+        "mean_confidence": 0.883
+      },
+      {
+        "type": "uses",
+        "total": 54797,
+        "resolved": 40514,
+        "unresolved": 14283,
+        "percent_resolved": 73.93,
+        "percent_unresolved": 26.07,
+        "external_target": 54797,
+        "sourceless_source": 6880,
+        "mean_confidence": 0.8318
+      },
+      {
+        "type": "imports",
+        "total": 32479,
+        "resolved": 5739,
+        "unresolved": 26740,
+        "percent_resolved": 17.67,
+        "percent_unresolved": 82.33,
+        "external_target": 32479,
+        "sourceless_source": 32386,
+        "mean_confidence": 0.9986
+      },
+      {
+        "type": "exports",
+        "total": 6062,
+        "resolved": 3364,
+        "unresolved": 2698,
+        "percent_resolved": 55.49,
+        "percent_unresolved": 44.51,
+        "external_target": 6062,
+        "sourceless_source": 5922,
+        "mean_confidence": 1
+      },
+      {
+        "type": "instantiates",
+        "total": 4389,
+        "resolved": 1718,
+        "unresolved": 2671,
+        "percent_resolved": 39.14,
+        "percent_unresolved": 60.86,
+        "external_target": 4389,
+        "sourceless_source": 1940,
+        "mean_confidence": 0.9977
+      },
+      {
+        "type": "implements",
+        "total": 81,
+        "resolved": 19,
+        "unresolved": 62,
+        "percent_resolved": 23.46,
+        "percent_unresolved": 76.54,
+        "external_target": 81,
+        "sourceless_source": 0,
+        "mean_confidence": 1
+      },
+      {
+        "type": "extends",
+        "total": 73,
+        "resolved": 61,
+        "unresolved": 12,
+        "percent_resolved": 83.56,
+        "percent_unresolved": 16.44,
+        "external_target": 73,
+        "sourceless_source": 0,
+        "mean_confidence": 1
+      },
+      {
+        "type": "overrides",
+        "total": 39,
+        "resolved": 37,
+        "unresolved": 2,
+        "percent_resolved": 94.87,
+        "percent_unresolved": 5.13,
+        "external_target": 39,
+        "sourceless_source": 0,
+        "mean_confidence": 0.8705
+      },
+      {
+        "type": "decorates",
+        "total": 6,
+        "resolved": 0,
+        "unresolved": 6,
+        "percent_resolved": 0,
+        "percent_unresolved": 100,
+        "external_target": 6,
+        "sourceless_source": 1,
+        "mean_confidence": 0.9667
+      },
+      {
+        "type": "part_of",
+        "total": 3,
+        "resolved": 0,
+        "unresolved": 3,
+        "percent_resolved": 0,
+        "percent_unresolved": 100,
+        "external_target": 3,
+        "sourceless_source": 3,
+        "mean_confidence": 0.95
+      },
+      {
+        "type": "mixes_in",
+        "total": 2,
+        "resolved": 1,
+        "unresolved": 1,
+        "percent_resolved": 50,
+        "percent_unresolved": 50,
+        "external_target": 2,
+        "sourceless_source": 0,
+        "mean_confidence": 0.95
+      },
+      {
+        "type": "renders",
+        "total": 2,
+        "resolved": 2,
+        "unresolved": 0,
+        "percent_resolved": 100,
+        "percent_unresolved": 0,
+        "external_target": 2,
+        "sourceless_source": 0,
+        "mean_confidence": 0.9
+      }
+    ],
+    "total": 1577443,
+    "resolved": 1258020,
+    "unresolved": 319423,
+    "percent_resolved": 79.75,
+    "d4_calls_global_percent_resolved": 54.56,
+    "typescript": {
+      "label": "typescript source files",
+      "total": 372540,
+      "resolved": 245116,
+      "unresolved": 127424,
+      "percent_resolved": 65.8,
+      "by_type": [
+        {
+          "type": "calls",
+          "total": 250412,
+          "resolved": 142777,
+          "unresolved": 107635,
+          "percent_resolved": 57.02
+        },
+        {
+          "type": "references",
+          "total": 51146,
+          "resolved": 41874,
+          "unresolved": 9272,
+          "percent_resolved": 81.87
+        },
+        {
+          "type": "uses",
+          "total": 41077,
+          "resolved": 32224,
+          "unresolved": 8853,
+          "percent_resolved": 78.45
+        },
+        {
+          "type": "contains",
+          "total": 27411,
+          "resolved": 27354,
+          "unresolved": 57,
+          "percent_resolved": 99.79
+        },
+        {
+          "type": "instantiates",
+          "total": 2373,
+          "resolved": 827,
+          "unresolved": 1546,
+          "percent_resolved": 34.85
+        },
+        {
+          "type": "implements",
+          "total": 65,
+          "resolved": 6,
+          "unresolved": 59,
+          "percent_resolved": 9.23
+        },
+        {
+          "type": "extends",
+          "total": 42,
+          "resolved": 41,
+          "unresolved": 1,
+          "percent_resolved": 97.62
+        },
+        {
+          "type": "overrides",
+          "total": 13,
+          "resolved": 13,
+          "unresolved": 0,
+          "percent_resolved": 100
+        },
+        {
+          "type": "decorates",
+          "total": 1,
+          "resolved": 0,
+          "unresolved": 1,
+          "percent_resolved": 0
+        }
+      ]
+    },
+    "src_directory": {
+      "label": "src/ source files",
+      "total": 85218,
+      "resolved": 63949,
+      "unresolved": 21269,
+      "percent_resolved": 75.04,
+      "by_type": [
+        {
+          "type": "calls",
+          "total": 52986,
+          "resolved": 34879,
+          "unresolved": 18107,
+          "percent_resolved": 65.83
+        },
+        {
+          "type": "references",
+          "total": 11782,
+          "resolved": 9879,
+          "unresolved": 1903,
+          "percent_resolved": 83.85
+        },
+        {
+          "type": "uses",
+          "total": 10749,
+          "resolved": 9592,
+          "unresolved": 1157,
+          "percent_resolved": 89.24
+        },
+        {
+          "type": "contains",
+          "total": 9439,
+          "resolved": 9427,
+          "unresolved": 12,
+          "percent_resolved": 99.87
+        },
+        {
+          "type": "instantiates",
+          "total": 187,
+          "resolved": 145,
+          "unresolved": 42,
+          "percent_resolved": 77.54
+        },
+        {
+          "type": "implements",
+          "total": 50,
+          "resolved": 2,
+          "unresolved": 48,
+          "percent_resolved": 4
+        },
+        {
+          "type": "extends",
+          "total": 20,
+          "resolved": 20,
+          "unresolved": 0,
+          "percent_resolved": 100
+        },
+        {
+          "type": "overrides",
+          "total": 5,
+          "resolved": 5,
+          "unresolved": 0,
+          "percent_resolved": 100
+        }
+      ]
+    },
+    "d4_calls_typescript_percent_resolved": 57.02,
+    "d4_calls_src_percent_resolved": 65.83,
+    "import_table_by_language": [
+      {
+        "language": "typescript",
+        "rows": 31824,
+        "resolved": 0,
+        "percent_resolved": 0,
+        "package_name_null": 31824
+      },
+      {
+        "language": "javascript",
+        "rows": 457,
+        "resolved": 0,
+        "percent_resolved": 0,
+        "package_name_null": 457
+      },
+      {
+        "language": "python",
+        "rows": 179,
+        "resolved": 0,
+        "percent_resolved": 0,
+        "package_name_null": 179
+      },
+      {
+        "language": "java",
+        "rows": 63,
+        "resolved": 0,
+        "percent_resolved": 0,
+        "package_name_null": 63
+      },
+      {
+        "language": "json",
+        "rows": 24,
+        "resolved": 0,
+        "percent_resolved": 0,
+        "package_name_null": 24
+      },
+      {
+        "language": "yaml",
+        "rows": 12,
+        "resolved": 0,
+        "percent_resolved": 0,
+        "package_name_null": 12
+      },
+      {
+        "language": "rust",
+        "rows": 12,
+        "resolved": 0,
+        "percent_resolved": 0,
+        "package_name_null": 12
+      },
+      {
+        "language": "go",
+        "rows": 6,
+        "resolved": 0,
+        "percent_resolved": 0,
+        "package_name_null": 6
+      },
+      {
+        "language": "csharp",
+        "rows": 6,
+        "resolved": 0,
+        "percent_resolved": 0,
+        "package_name_null": 6
+      },
+      {
+        "language": "cpp",
+        "rows": 5,
+        "resolved": 0,
+        "percent_resolved": 0,
+        "package_name_null": 5
+      },
+      {
+        "language": "tsx",
+        "rows": 4,
+        "resolved": 0,
+        "percent_resolved": 0,
+        "package_name_null": 4
+      },
+      {
+        "language": "c",
+        "rows": 4,
+        "resolved": 0,
+        "percent_resolved": 0,
+        "package_name_null": 4
+      },
+      {
+        "language": "groovy",
+        "rows": 3,
+        "resolved": 0,
+        "percent_resolved": 0,
+        "package_name_null": 3
+      },
+      {
+        "language": "clojure",
+        "rows": 3,
+        "resolved": 0,
+        "percent_resolved": 0,
+        "package_name_null": 3
+      },
+      {
+        "language": "vb",
+        "rows": 2,
+        "resolved": 0,
+        "percent_resolved": 0,
+        "package_name_null": 2
+      },
+      {
+        "language": "perl",
+        "rows": 2,
+        "resolved": 0,
+        "percent_resolved": 0,
+        "package_name_null": 2
+      },
+      {
+        "language": "haskell",
+        "rows": 2,
+        "resolved": 0,
+        "percent_resolved": 0,
+        "package_name_null": 2
+      },
+      {
+        "language": "elixir",
+        "rows": 2,
+        "resolved": 0,
+        "percent_resolved": 0,
+        "package_name_null": 2
+      },
+      {
+        "language": "zig",
+        "rows": 1,
+        "resolved": 0,
+        "percent_resolved": 0,
+        "package_name_null": 1
+      },
+      {
+        "language": "vue",
+        "rows": 1,
+        "resolved": 0,
+        "percent_resolved": 0,
+        "package_name_null": 1
+      },
+      {
+        "language": "swift",
+        "rows": 1,
+        "resolved": 0,
+        "percent_resolved": 0,
+        "package_name_null": 1
+      },
+      {
+        "language": "scala",
+        "rows": 1,
+        "resolved": 0,
+        "percent_resolved": 0,
+        "package_name_null": 1
+      },
+      {
+        "language": "php",
+        "rows": 1,
+        "resolved": 0,
+        "percent_resolved": 0,
+        "package_name_null": 1
+      },
+      {
+        "language": "fsharp",
+        "rows": 1,
+        "resolved": 0,
+        "percent_resolved": 0,
+        "package_name_null": 1
+      },
+      {
+        "language": "clean",
+        "rows": 1,
+        "resolved": 0,
+        "percent_resolved": 0,
+        "package_name_null": 1
+      }
+    ],
+    "import_edges_by_language": [
+      {
+        "language": "java",
+        "rows": 63
+      },
+      {
+        "language": "yaml",
+        "rows": 14
+      },
+      {
+        "language": "go",
+        "rows": 6
+      },
+      {
+        "language": "haskell",
+        "rows": 2
+      },
+      {
+        "language": "clojure",
+        "rows": 2
+      },
+      {
+        "language": "vue",
+        "rows": 1
+      },
+      {
+        "language": "python",
+        "rows": 1
+      },
+      {
+        "language": "javascript",
+        "rows": 1
+      },
+      {
+        "language": "fsharp",
+        "rows": 1
+      },
+      {
+        "language": "elixir",
+        "rows": 1
+      },
+      {
+        "language": "clean",
+        "rows": 1
+      }
+    ],
+    "d1_typescript_import_rows": 31824,
+    "d1_typescript_import_edges": null,
+    "d2_import_rows_percent_resolved": 0,
+    "_durationMs": 62241
+  },
+  "integrity": {
+    "relationships": 1577443,
+    "orphan_symbols_file_missing": 0,
+    "dangling_targets": 0,
+    "dangling_sources": 0,
+    "sourceless_edges": 241786,
+    "sourceless_percent": 15.33,
+    "duplicate_edge_groups": 445235,
+    "duplicate_edge_redundant_rows": 693783,
+    "duplicate_edge_percent_of_total": 43.98,
+    "duplicate_edge_groups_sourced_only": 428782,
+    "duplicate_edge_redundant_rows_sourced_only": 502257,
+    "duplicate_edge_percent_of_total_sourced_only": 31.84,
+    "sourced_edges_without_line_number": 390,
+    "self_edges": 2488,
+    "self_contains_edges": 672,
+    "self_edges_by_type": [
+      {
+        "type": "calls",
+        "rows": 1763
+      },
+      {
+        "type": "contains",
+        "rows": 672
+      },
+      {
+        "type": "references",
+        "rows": 42
+      },
+      {
+        "type": "overrides",
+        "rows": 6
+      },
+      {
+        "type": "exports",
+        "rows": 3
+      },
+      {
+        "type": "uses",
+        "rows": 2
+      }
+    ],
+    "_durationMs": 78128
+  },
+  "cross_language": {
+    "relationships": 1577443,
+    "is_cross_language_flagged": 0,
+    "is_cross_language_percent": 0,
+    "bridge_mechanism_distribution": [
+      {
+        "mechanism": "<null>",
+        "rows": 1577443
+      }
+    ],
+    "bridge_mechanism_nonnull": 0,
+    "would_qualify_edges": 52023,
+    "would_qualify_groups": 386,
+    "would_qualify_top5_share_percent": 52.6,
+    "would_qualify_top_target_names": [
+      {
+        "target_name": "join",
+        "source_language": "typescript",
+        "target_language": "javascript",
+        "rows": 12581
+      },
+      {
+        "target_name": "String",
+        "source_language": "graphql",
+        "target_language": "typescript",
+        "rows": 4034
+      },
+      {
+        "target_name": "add",
+        "source_language": "typescript",
+        "target_language": "javascript",
+        "rows": 3867
+      },
+      {
+        "target_name": "trim",
+        "source_language": "typescript",
+        "target_language": "json",
+        "rows": 3495
+      },
+      {
+        "target_name": "split",
+        "source_language": "typescript",
+        "target_language": "python",
+        "rows": 3387
+      },
+      {
+        "target_name": "Node",
+        "source_language": "typescript",
+        "target_language": "graphql",
+        "rows": 2980
+      },
+      {
+        "target_name": "pop",
+        "source_language": "typescript",
+        "target_language": "python",
+        "rows": 1922
+      },
+      {
+        "target_name": "writeFileSync",
+        "source_language": "typescript",
+        "target_language": "javascript",
+        "rows": 1489
+      },
+      {
+        "target_name": "Set",
+        "source_language": "typescript",
+        "target_language": "json",
+        "rows": 1344
+      },
+      {
+        "target_name": "now",
+        "source_language": "typescript",
+        "target_language": "javascript",
+        "rows": 1270
+      },
+      {
+        "target_name": "existsSync",
+        "source_language": "typescript",
+        "target_language": "javascript",
+        "rows": 1183
+      },
+      {
+        "target_name": "readdirSync",
+        "source_language": "typescript",
+        "target_language": "javascript",
+        "rows": 1135
+      },
+      {
+        "target_name": "child",
+        "source_language": "typescript",
+        "target_language": "javascript",
+        "rows": 1115
+      },
+      {
+        "target_name": "load",
+        "source_language": "typescript",
+        "target_language": "python",
+        "rows": 1099
+      },
+      {
+        "target_name": "Map",
+        "source_language": "typescript",
+        "target_language": "json",
+        "rows": 1079
+      }
+    ],
+    "flag_gap_edges": 52023,
+    "_durationMs": 63629
+  },
+  "fts": {
+    "fixed_term": "stampProvenance",
+    "table_row_counts": {
+      "brain_symbol_content_fts": 0,
+      "brain_symbol_content_fts_idx": 0,
+      "brain_symbol_content_fts_content": 0,
+      "brain_symbol_content_fts_docsize": 0,
+      "brain_symbol_content_fts_data": 2,
+      "brain_symbol_content_fts_meta": 0,
+      "brain_symbol_content_fts_config": 1
+    },
+    "fts_main_rows": 0,
+    "fts_idx_rows": 0,
+    "fts_content_rows": 0,
+    "fts_docsize_rows": 0,
+    "fts_data_rows": 2,
+    "fts_meta_rows": 0,
+    "content_search_latency_ms": 6852,
+    "content_search_returned": 2,
+    "content_search_total_matches": 2,
+    "content_search_match_mode": "phrase",
+    "content_search_error": null,
+    "content_search_body_coverage": {
+      "withBody": 104424,
+      "symbols": 566491,
+      "ratio": 0.18433479084398516
+    },
+    "cli_content_search_latency_ms": null,
+    "cli_content_search_error": null,
+    "_durationMs": 6863
+  },
+  "scope": {
+    "total_symbols": 566491,
+    "symbols_from_evidence_dirs": 196443,
+    "symbols_from_evidence_dirs_percent": 34.68,
+    "symbols_from_json_and_markdown": 426120,
+    "symbols_from_json_and_markdown_percent": 75.22,
+    "json_files": 1223,
+    "json_files_under_validation": 561,
+    "json_files_under_evidence_dirs": 492,
+    "source_text_bytes_by_language": [
+      {
+        "language": "json",
+        "source_text_bytes": 44937900,
+        "symbols": 399886
+      },
+      {
+        "language": "typescript",
+        "source_text_bytes": 21990346,
+        "symbols": 129912
+      },
+      {
+        "language": "markdown",
+        "source_text_bytes": 3651047,
+        "symbols": 26234
+      },
+      {
+        "language": "python",
+        "source_text_bytes": 145716,
+        "symbols": 722
+      },
+      {
+        "language": "javascript",
+        "source_text_bytes": 104800,
+        "symbols": 2231
+      },
+      {
+        "language": "bash",
+        "source_text_bytes": 44959,
+        "symbols": 1464
+      },
+      {
+        "language": "java",
+        "source_text_bytes": 38942,
+        "symbols": 73
+      },
+      {
+        "language": "yaml",
+        "source_text_bytes": 34215,
+        "symbols": 741
+      },
+      {
+        "language": "graphql",
+        "source_text_bytes": 8307,
+        "symbols": 4202
+      },
+      {
+        "language": "rust",
+        "source_text_bytes": 7749,
+        "symbols": 21
+      },
+      {
+        "language": "r",
+        "source_text_bytes": 4336,
+        "symbols": 31
+      },
+      {
+        "language": "csharp",
+        "source_text_bytes": 3895,
+        "symbols": 67
+      },
+      {
+        "language": "php",
+        "source_text_bytes": 3479,
+        "symbols": 47
+      },
+      {
+        "language": "lua",
+        "source_text_bytes": 3066,
+        "symbols": 199
+      },
+      {
+        "language": "vue",
+        "source_text_bytes": 2321,
+        "symbols": 29
+      },
+      {
+        "language": "c",
+        "source_text_bytes": 2097,
+        "symbols": 155
+      },
+      {
+        "language": "scala",
+        "source_text_bytes": 1865,
+        "symbols": 29
+      },
+      {
+        "language": "ruby",
+        "source_text_bytes": 1633,
+        "symbols": 29
+      },
+      {
+        "language": "xml",
+        "source_text_bytes": 1434,
+        "symbols": 24
+      },
+      {
+        "language": "vb",
+        "source_text_bytes": 1089,
+        "symbols": 10
+      },
+      {
+        "language": "tsx",
+        "source_text_bytes": 1001,
+        "symbols": 13
+      },
+      {
+        "language": "solidity",
+        "source_text_bytes": 992,
+        "symbols": 13
+      },
+      {
+        "language": "cpp",
+        "source_text_bytes": 867,
+        "symbols": 13
+      },
+      {
+        "language": "protobuf",
+        "source_text_bytes": 708,
+        "symbols": 27
+      },
+      {
+        "language": "go",
+        "source_text_bytes": 708,
+        "symbols": 18
+      },
+      {
+        "language": "html",
+        "source_text_bytes": 640,
+        "symbols": 5
+      },
+      {
+        "language": "groovy",
+        "source_text_bytes": 587,
+        "symbols": 7
+      },
+      {
+        "language": "zig",
+        "source_text_bytes": 579,
+        "symbols": 7
+      },
+      {
+        "language": "matlab",
+        "source_text_bytes": 504,
+        "symbols": 4
+      },
+      {
+        "language": "erlang",
+        "source_text_bytes": 466,
+        "symbols": 12
+      },
+      {
+        "language": "css",
+        "source_text_bytes": 447,
+        "symbols": 8
+      },
+      {
+        "language": "terraform",
+        "source_text_bytes": 401,
+        "symbols": 26
+      },
+      {
+        "language": "fsharp",
+        "source_text_bytes": 354,
+        "symbols": 6
+      },
+      {
+        "language": "dart",
+        "source_text_bytes": 316,
+        "symbols": 6
+      },
+      {
+        "language": "elixir",
+        "source_text_bytes": 275,
+        "symbols": 10
+      },
+      {
+        "language": "vba",
+        "source_text_bytes": 268,
+        "symbols": 5
+      },
+      {
+        "language": "clean",
+        "source_text_bytes": 253,
+        "symbols": 6
+      },
+      {
+        "language": "haskell",
+        "source_text_bytes": 249,
+        "symbols": 14
+      },
+      {
+        "language": "clojure",
+        "source_text_bytes": 241,
+        "symbols": 10
+      },
+      {
+        "language": "julia",
+        "source_text_bytes": 229,
+        "symbols": 8
+      },
+      {
+        "language": "hcl",
+        "source_text_bytes": 225,
+        "symbols": 18
+      },
+      {
+        "language": "scss",
+        "source_text_bytes": 206,
+        "symbols": 6
+      },
+      {
+        "language": "svelte",
+        "source_text_bytes": 204,
+        "symbols": 4
+      },
+      {
+        "language": "nim",
+        "source_text_bytes": 185,
+        "symbols": 6
+      },
+      {
+        "language": "swift",
+        "source_text_bytes": 174,
+        "symbols": 5
+      },
+      {
+        "language": "powershell",
+        "source_text_bytes": 167,
+        "symbols": 30
+      },
+      {
+        "language": "kotlin",
+        "source_text_bytes": 156,
+        "symbols": 6
+      },
+      {
+        "language": "make",
+        "source_text_bytes": 120,
+        "symbols": 4
+      },
+      {
+        "language": "perl",
+        "source_text_bytes": 113,
+        "symbols": 5
+      },
+      {
+        "language": "sql",
+        "source_text_bytes": 104,
+        "symbols": 20
+      },
+      {
+        "language": "toml",
+        "source_text_bytes": 0,
+        "symbols": 61
+      },
+      {
+        "language": "sass",
+        "source_text_bytes": 0,
+        "symbols": 2
+      }
+    ],
+    "source_text_total_bytes": 71000935,
+    "source_text_json_bytes": 44937900,
+    "source_text_typescript_bytes": 21990346,
+    "_durationMs": 5742
+  },
+  "semantics": {
+    "symbols": 566491,
+    "docstrings": 89,
+    "docstring_coverage_percent": 0.02,
+    "is_declaration_populated": 2,
+    "is_declaration_coverage_percent": 0,
+    "embeddings": 234944,
+    "symbol_vector_coverage_percent": 41.46,
+    "vector_coverage_by_symbol_kind": [
+      {
+        "kind": "property",
+        "symbols": 362697,
+        "embedded": 104008,
+        "percent_embedded": 28.68
+      },
+      {
+        "kind": "class",
+        "symbols": 76367,
+        "embedded": 19637,
+        "percent_embedded": 25.71
+      },
+      {
+        "kind": "constant",
+        "symbols": 72295,
+        "embedded": 63298,
+        "percent_embedded": 87.56
+      },
+      {
+        "kind": "function",
+        "symbols": 21730,
+        "embedded": 18720,
+        "percent_embedded": 86.15
+      },
+      {
+        "kind": "variable",
+        "symbols": 13489,
+        "embedded": 12066,
+        "percent_embedded": 89.45
+      },
+      {
+        "kind": "type",
+        "symbols": 10796,
+        "embedded": 10412,
+        "percent_embedded": 96.44
+      },
+      {
+        "kind": "method",
+        "symbols": 4545,
+        "embedded": 3794,
+        "percent_embedded": 83.48
+      },
+      {
+        "kind": "module",
+        "symbols": 2036,
+        "embedded": 1029,
+        "percent_embedded": 50.54
+      },
+      {
+        "kind": "interface",
+        "symbols": 1997,
+        "embedded": 1560,
+        "percent_embedded": 78.12
+      },
+      {
+        "kind": "enum_member",
+        "symbols": 238,
+        "embedded": 208,
+        "percent_embedded": 87.39
+      },
+      {
+        "kind": "constructor",
+        "symbols": 115,
+        "embedded": 83,
+        "percent_embedded": 72.17
+      },
+      {
+        "kind": "namespace",
+        "symbols": 70,
+        "embedded": 36,
+        "percent_embedded": 51.43
+      }
+    ],
+    "class_vector_coverage_percent": 25.71,
+    "class_symbols": 76367,
+    "class_symbols_embedded": 19637,
+    "duplicate_content_hash_groups": 7056,
+    "duplicate_content_hash_extra_rows": 16983,
+    "distinct_content_hashes": 217961,
+    "embeddings_older_than_symbol": 0,
+    "similarity_threshold_distribution": [
+      {
+        "threshold": 0.7,
+        "rows": 234944
+      }
+    ],
+    "embedding_entity_types": [
+      {
+        "entity_type": "property",
+        "rows": 104008
+      },
+      {
+        "entity_type": "constant",
+        "rows": 63298
+      },
+      {
+        "entity_type": "class",
+        "rows": 19637
+      },
+      {
+        "entity_type": "function",
+        "rows": 18720
+      },
+      {
+        "entity_type": "variable",
+        "rows": 12066
+      },
+      {
+        "entity_type": "type",
+        "rows": 10412
+      },
+      {
+        "entity_type": "method",
+        "rows": 3794
+      },
+      {
+        "entity_type": "interface",
+        "rows": 1560
+      },
+      {
+        "entity_type": "module",
+        "rows": 1029
+      },
+      {
+        "entity_type": "enum_member",
+        "rows": 208
+      },
+      {
+        "entity_type": "constructor",
+        "rows": 83
+      },
+      {
+        "entity_type": "macro",
+        "rows": 69
+      },
+      {
+        "entity_type": "namespace",
+        "rows": 36
+      },
+      {
+        "entity_type": "enum",
+        "rows": 15
+      },
+      {
+        "entity_type": "struct",
+        "rows": 9
+      }
+    ],
+    "_durationMs": 32404
+  },
+  "enrichment": {
+    "relationships": 1577443,
+    "inferred_at_distinct_count": 1,
+    "inferred_at_distribution": [
+      {
+        "inferredAt": 1796116650828,
+        "rows": 1335657
+      },
+      {
+        "inferredAt": null,
+        "rows": 241786
+      }
+    ],
+    "criticality_distribution": [
+      {
+        "value": "low",
+        "rows": 1135129
+      },
+      {
+        "value": "<null>",
+        "rows": 241786
+      },
+      {
+        "value": "high",
+        "rows": 166703
+      },
+      {
+        "value": "medium",
+        "rows": 33825
+      }
+    ],
+    "criticality_low": 1135129,
+    "criticality_high": 166703,
+    "criticality_medium": 33825,
+    "criticality_null": 241786,
+    "frequency_distribution": [
+      {
+        "value": "one_of_2",
+        "rows": 832517
+      },
+      {
+        "value": "<null>",
+        "rows": 241786
+      },
+      {
+        "value": "one_of_0",
+        "rows": 189877
+      },
+      {
+        "value": "one_of_1",
+        "rows": 52746
+      },
+      {
+        "value": "one_of_3",
+        "rows": 20997
+      },
+      {
+        "value": "one_of_212",
+        "rows": 16112
+      },
+      {
+        "value": "one_of_20994",
+        "rows": 15221
+      },
+      {
+        "value": "one_of_27770",
+        "rows": 12688
+      },
+      {
+        "value": "one_of_19872",
+        "rows": 12614
+      },
+      {
+        "value": "one_of_4",
+        "rows": 12348
+      },
+      {
+        "value": "one_of_118",
+        "rows": 8152
+      },
+      {
+        "value": "one_of_5",
+        "rows": 7699
+      },
+      {
+        "value": "one_of_9937",
+        "rows": 6876
+      },
+      {
+        "value": "one_of_6",
+        "rows": 6567
+      },
+      {
+        "value": "one_of_7036",
+        "rows": 6511
+      },
+      {
+        "value": "one_of_10319",
+        "rows": 6344
+      },
+      {
+        "value": "one_of_8",
+        "rows": 4905
+      },
+      {
+        "value": "one_of_7",
+        "rows": 4430
+      },
+      {
+        "value": "one_of_219",
+        "rows": 4161
+      },
+      {
+        "value": "one_of_4467",
+        "rows": 4144
+      },
+      {
+        "value": "one_of_5602",
+        "rows": 3908
+      },
+      {
+        "value": "one_of_5039",
+        "rows": 3515
+      },
+      {
+        "value": "one_of_6327",
+        "rows": 3490
+      },
+      {
+        "value": "one_of_51",
+        "rows": 3124
+      },
+      {
+        "value": "one_of_9",
+        "rows": 3043
+      },
+      {
+        "value": "one_of_4429",
+        "rows": 2983
+      },
+      {
+        "value": "one_of_122",
+        "rows": 2928
+      },
+      {
+        "value": "one_of_4679",
+        "rows": 2781
+      },
+      {
+        "value": "one_of_10",
+        "rows": 2386
+      },
+      {
+        "value": "one_of_11",
+        "rows": 2124
+      },
+      {
+        "value": "one_of_43",
+        "rows": 2013
+      },
+      {
+        "value": "one_of_3122",
+        "rows": 1939
+      },
+      {
+        "value": "one_of_2489",
+        "rows": 1935
+      },
+      {
+        "value": "one_of_12",
+        "rows": 1885
+      },
+      {
+        "value": "one_of_13",
+        "rows": 1877
+      },
+      {
+        "value": "one_of_213",
+        "rows": 1756
+      },
+      {
+        "value": "one_of_2322",
+        "rows": 1713
+      },
+      {
+        "value": "one_of_411",
+        "rows": 1644
+      },
+      {
+        "value": "one_of_23",
+        "rows": 1625
+      },
+      {
+        "value": "one_of_200",
+        "rows": 1600
+      },
+      {
+        "value": "one_of_79",
+        "rows": 1503
+      },
+      {
+        "value": "one_of_3833",
+        "rows": 1502
+      },
+      {
+        "value": "one_of_14",
+        "rows": 1485
+      },
+      {
+        "value": "one_of_369",
+        "rows": 1476
+      },
+      {
+        "value": "one_of_15",
+        "rows": 1374
+      },
+      {
+        "value": "one_of_1954",
+        "rows": 1364
+      },
+      {
+        "value": "one_of_22",
+        "rows": 1307
+      },
+      {
+        "value": "one_of_1950",
+        "rows": 1282
+      },
+      {
+        "value": "one_of_16",
+        "rows": 1276
+      },
+      {
+        "value": "one_of_158",
+        "rows": 1264
+      },
+      {
+        "value": "one_of_27",
+        "rows": 1241
+      },
+      {
+        "value": "one_of_2389",
+        "rows": 1196
+      },
+      {
+        "value": "one_of_21",
+        "rows": 1156
+      },
+      {
+        "value": "one_of_1666",
+        "rows": 1141
+      },
+      {
+        "value": "one_of_1368",
+        "rows": 1117
+      },
+      {
+        "value": "one_of_1957",
+        "rows": 1102
+      },
+      {
+        "value": "one_of_1352",
+        "rows": 1089
+      },
+      {
+        "value": "one_of_17",
+        "rows": 1082
+      },
+      {
+        "value": "one_of_19",
+        "rows": 1057
+      },
+      {
+        "value": "one_of_119",
+        "rows": 1041
+      },
+      {
+        "value": "one_of_25",
+        "rows": 942
+      },
+      {
+        "value": "one_of_18",
+        "rows": 942
+      },
+      {
+        "value": "one_of_235",
+        "rows": 940
+      },
+      {
+        "value": "one_of_2006",
+        "rows": 933
+      },
+      {
+        "value": "one_of_1605",
+        "rows": 848
+      },
+      {
+        "value": "one_of_1726",
+        "rows": 836
+      },
+      {
+        "value": "one_of_1410",
+        "rows": 831
+      },
+      {
+        "value": "one_of_1487",
+        "rows": 824
+      },
+      {
+        "value": "one_of_29",
+        "rows": 820
+      },
+      {
+        "value": "one_of_1710",
+        "rows": 808
+      },
+      {
+        "value": "one_of_33",
+        "rows": 777
+      },
+      {
+        "value": "one_of_128",
+        "rows": 768
+      },
+      {
+        "value": "one_of_20",
+        "rows": 721
+      },
+      {
+        "value": "one_of_24",
+        "rows": 691
+      },
+      {
+        "value": "one_of_49",
+        "rows": 686
+      },
+      {
+        "value": "one_of_28",
+        "rows": 680
+      },
+      {
+        "value": "one_of_851",
+        "rows": 632
+      },
+      {
+        "value": "one_of_52",
+        "rows": 604
+      },
+      {
+        "value": "one_of_32",
+        "rows": 563
+      },
+      {
+        "value": "one_of_826",
+        "rows": 545
+      },
+      {
+        "value": "one_of_72",
+        "rows": 527
+      },
+      {
+        "value": "one_of_910",
+        "rows": 495
+      },
+      {
+        "value": "one_of_776",
+        "rows": 491
+      },
+      {
+        "value": "one_of_1661",
+        "rows": 490
+      },
+      {
+        "value": "one_of_1158",
+        "rows": 459
+      },
+      {
+        "value": "one_of_38",
+        "rows": 453
+      },
+      {
+        "value": "one_of_3017",
+        "rows": 444
+      },
+      {
+        "value": "one_of_220",
+        "rows": 440
+      },
+      {
+        "value": "one_of_666",
+        "rows": 410
+      },
+      {
+        "value": "one_of_407",
+        "rows": 407
+      },
+      {
+        "value": "one_of_30",
+        "rows": 396
+      },
+      {
+        "value": "one_of_39",
+        "rows": 385
+      },
+      {
+        "value": "one_of_26",
+        "rows": 374
+      },
+      {
+        "value": "one_of_448",
+        "rows": 373
+      },
+      {
+        "value": "one_of_36",
+        "rows": 371
+      },
+      {
+        "value": "one_of_73",
+        "rows": 365
+      },
+      {
+        "value": "one_of_54",
+        "rows": 365
+      },
+      {
+        "value": "one_of_45",
+        "rows": 360
+      },
+      {
+        "value": "one_of_359",
+        "rows": 359
+      },
+      {
+        "value": "one_of_34",
+        "rows": 355
+      },
+      {
+        "value": "one_of_40",
+        "rows": 340
+      },
+      {
+        "value": "one_of_31",
+        "rows": 336
+      },
+      {
+        "value": "one_of_488",
+        "rows": 332
+      },
+      {
+        "value": "one_of_47",
+        "rows": 326
+      },
+      {
+        "value": "one_of_41",
+        "rows": 325
+      },
+      {
+        "value": "one_of_477",
+        "rows": 310
+      },
+      {
+        "value": "one_of_50",
+        "rows": 293
+      },
+      {
+        "value": "one_of_141",
+        "rows": 282
+      },
+      {
+        "value": "one_of_84",
+        "rows": 275
+      },
+      {
+        "value": "one_of_536",
+        "rows": 273
+      },
+      {
+        "value": "one_of_89",
+        "rows": 267
+      },
+      {
+        "value": "one_of_35",
+        "rows": 261
+      },
+      {
+        "value": "one_of_37",
+        "rows": 256
+      },
+      {
+        "value": "one_of_57",
+        "rows": 246
+      },
+      {
+        "value": "one_of_245",
+        "rows": 240
+      },
+      {
+        "value": "one_of_288",
+        "rows": 238
+      },
+      {
+        "value": "one_of_59",
+        "rows": 229
+      },
+      {
+        "value": "one_of_942",
+        "rows": 224
+      },
+      {
+        "value": "one_of_97",
+        "rows": 221
+      },
+      {
+        "value": "one_of_66",
+        "rows": 221
+      },
+      {
+        "value": "one_of_112",
+        "rows": 221
+      },
+      {
+        "value": "one_of_60",
+        "rows": 219
+      },
+      {
+        "value": "one_of_46",
+        "rows": 199
+      },
+      {
+        "value": "one_of_96",
+        "rows": 192
+      },
+      {
+        "value": "one_of_95",
+        "rows": 190
+      },
+      {
+        "value": "one_of_189",
+        "rows": 189
+      },
+      {
+        "value": "one_of_172",
+        "rows": 178
+      },
+      {
+        "value": "one_of_88",
+        "rows": 176
+      },
+      {
+        "value": "one_of_173",
+        "rows": 173
+      },
+      {
+        "value": "one_of_186",
+        "rows": 172
+      },
+      {
+        "value": "one_of_64",
+        "rows": 171
+      },
+      {
+        "value": "one_of_58",
+        "rows": 165
+      },
+      {
+        "value": "one_of_91",
+        "rows": 164
+      },
+      {
+        "value": "one_of_80",
+        "rows": 160
+      },
+      {
+        "value": "one_of_48",
+        "rows": 160
+      },
+      {
+        "value": "one_of_248",
+        "rows": 157
+      },
+      {
+        "value": "one_of_157",
+        "rows": 157
+      },
+      {
+        "value": "one_of_301",
+        "rows": 150
+      },
+      {
+        "value": "one_of_966",
+        "rows": 148
+      },
+      {
+        "value": "one_of_390",
+        "rows": 143
+      },
+      {
+        "value": "one_of_270",
+        "rows": 138
+      },
+      {
+        "value": "one_of_61",
+        "rows": 136
+      },
+      {
+        "value": "one_of_136",
+        "rows": 136
+      },
+      {
+        "value": "one_of_67",
+        "rows": 134
+      },
+      {
+        "value": "one_of_55",
+        "rows": 133
+      },
+      {
+        "value": "one_of_134",
+        "rows": 133
+      },
+      {
+        "value": "one_of_133",
+        "rows": 133
+      },
+      {
+        "value": "one_of_152",
+        "rows": 130
+      },
+      {
+        "value": "one_of_42",
+        "rows": 126
+      },
+      {
+        "value": "one_of_143",
+        "rows": 126
+      },
+      {
+        "value": "one_of_126",
+        "rows": 126
+      },
+      {
+        "value": "one_of_116",
+        "rows": 126
+      },
+      {
+        "value": "one_of_131",
+        "rows": 122
+      },
+      {
+        "value": "one_of_159",
+        "rows": 117
+      },
+      {
+        "value": "one_of_113",
+        "rows": 113
+      },
+      {
+        "value": "one_of_109",
+        "rows": 109
+      },
+      {
+        "value": "one_of_117",
+        "rows": 108
+      },
+      {
+        "value": "one_of_144",
+        "rows": 103
+      },
+      {
+        "value": "one_of_778",
+        "rows": 102
+      },
+      {
+        "value": "one_of_269",
+        "rows": 102
+      },
+      {
+        "value": "one_of_81",
+        "rows": 100
+      },
+      {
+        "value": "one_of_190",
+        "rows": 99
+      },
+      {
+        "value": "one_of_94",
+        "rows": 92
+      },
+      {
+        "value": "one_of_44",
+        "rows": 92
+      },
+      {
+        "value": "one_of_110",
+        "rows": 92
+      },
+      {
+        "value": "one_of_86",
+        "rows": 86
+      },
+      {
+        "value": "one_of_180",
+        "rows": 86
+      },
+      {
+        "value": "one_of_83",
+        "rows": 83
+      },
+      {
+        "value": "one_of_78",
+        "rows": 78
+      },
+      {
+        "value": "one_of_75",
+        "rows": 74
+      },
+      {
+        "value": "one_of_154",
+        "rows": 74
+      },
+      {
+        "value": "one_of_124",
+        "rows": 72
+      },
+      {
+        "value": "one_of_69",
+        "rows": 69
+      },
+      {
+        "value": "one_of_511",
+        "rows": 68
+      },
+      {
+        "value": "one_of_165",
+        "rows": 68
+      },
+      {
+        "value": "one_of_65",
+        "rows": 65
+      },
+      {
+        "value": "one_of_258",
+        "rows": 65
+      },
+      {
+        "value": "one_of_148",
+        "rows": 64
+      },
+      {
+        "value": "one_of_71",
+        "rows": 58
+      },
+      {
+        "value": "one_of_56",
+        "rows": 56
+      },
+      {
+        "value": "one_of_53",
+        "rows": 53
+      },
+      {
+        "value": "one_of_77",
+        "rows": 52
+      },
+      {
+        "value": "one_of_203",
+        "rows": 45
+      },
+      {
+        "value": "one_of_120",
+        "rows": 42
+      },
+      {
+        "value": "one_of_108",
+        "rows": 42
+      },
+      {
+        "value": "one_of_92",
+        "rows": 38
+      },
+      {
+        "value": "one_of_138",
+        "rows": 38
+      },
+      {
+        "value": "one_of_123",
+        "rows": 38
+      },
+      {
+        "value": "one_of_8793",
+        "rows": 35
+      },
+      {
+        "value": "one_of_339",
+        "rows": 35
+      },
+      {
+        "value": "one_of_168",
+        "rows": 33
+      },
+      {
+        "value": "one_of_114",
+        "rows": 31
+      },
+      {
+        "value": "one_of_70",
+        "rows": 29
+      },
+      {
+        "value": "one_of_902",
+        "rows": 27
+      },
+      {
+        "value": "one_of_85",
+        "rows": 27
+      },
+      {
+        "value": "one_of_364",
+        "rows": 26
+      },
+      {
+        "value": "one_of_107",
+        "rows": 24
+      },
+      {
+        "value": "one_of_151",
+        "rows": 21
+      },
+      {
+        "value": "one_of_62",
+        "rows": 19
+      },
+      {
+        "value": "one_of_555",
+        "rows": 19
+      },
+      {
+        "value": "one_of_264",
+        "rows": 19
+      },
+      {
+        "value": "one_of_90",
+        "rows": 10
+      },
+      {
+        "value": "one_of_87",
+        "rows": 6
+      },
+      {
+        "value": "one_of_388",
+        "rows": 4
+      },
+      {
+        "value": "one_of_103",
+        "rows": 4
+      },
+      {
+        "value": "one_of_74",
+        "rows": 3
+      },
+      {
+        "value": "one_of_63",
+        "rows": 3
+      },
+      {
+        "value": "one_of_155",
+        "rows": 3
+      },
+      {
+        "value": "one_of_82",
+        "rows": 2
+      },
+      {
+        "value": "one_of_525",
+        "rows": 2
+      },
+      {
+        "value": "one_of_149",
+        "rows": 2
+      },
+      {
+        "value": "one_of_147",
+        "rows": 2
+      },
+      {
+        "value": "one_of_121",
+        "rows": 2
+      },
+      {
+        "value": "one_of_68",
+        "rows": 1
+      },
+      {
+        "value": "one_of_644",
+        "rows": 1
+      },
+      {
+        "value": "one_of_182",
+        "rows": 1
+      },
+      {
+        "value": "one_of_153",
+        "rows": 1
+      },
+      {
+        "value": "one_of_101",
+        "rows": 1
+      }
+    ],
+    "frequency_one_of_zero": 189877,
+    "frequency_malformed_one_of_212": 16112,
+    "layer_flow_distribution": [
+      {
+        "value": "core→core",
+        "rows": 1020211
+      },
+      {
+        "value": "<null>",
+        "rows": 241786
+      },
+      {
+        "value": "core→unresolved",
+        "rows": 181144
+      },
+      {
+        "value": "test→test",
+        "rows": 123778
+      },
+      {
+        "value": "test→unresolved",
+        "rows": 8700
+      },
+      {
+        "value": "test→core",
+        "rows": 939
+      },
+      {
+        "value": "core→db",
+        "rows": 555
+      },
+      {
+        "value": "db→db",
+        "rows": 98
+      },
+      {
+        "value": "core→test",
+        "rows": 95
+      },
+      {
+        "value": "service→service",
+        "rows": 38
+      },
+      {
+        "value": "db→unresolved",
+        "rows": 25
+      },
+      {
+        "value": "service→core",
+        "rows": 17
+      },
+      {
+        "value": "db→core",
+        "rows": 16
+      },
+      {
+        "value": "test→db",
+        "rows": 11
+      },
+      {
+        "value": "test→service",
+        "rows": 8
+      },
+      {
+        "value": "service→unresolved",
+        "rows": 8
+      },
+      {
+        "value": "service→test",
+        "rows": 6
+      },
+      {
+        "value": "db→test",
+        "rows": 5
+      },
+      {
+        "value": "service→db",
+        "rows": 2
+      },
+      {
+        "value": "core→service",
+        "rows": 1
+      }
+    ],
+    "layer_flow_core_to_unresolved": 181144,
+    "layer_flow_test_to_core": 939,
+    "_durationMs": 25782
+  },
+  "classification": {
+    "files": 8213,
+    "framework_type_distribution": [
+      {
+        "framework": "unknown",
+        "files": 4174
+      },
+      {
+        "framework": "drizzle",
+        "files": 1686
+      },
+      {
+        "framework": "react",
+        "files": 1077
+      },
+      {
+        "framework": "Markdown",
+        "files": 627
+      },
+      {
+        "framework": "Bash Script",
+        "files": 116
+      },
+      {
+        "framework": "zustand",
+        "files": 112
+      },
+      {
+        "framework": "JavaScript",
+        "files": 101
+      },
+      {
+        "framework": "vue",
+        "files": 91
+      },
+      {
+        "framework": "jest",
+        "files": 31
+      },
+      {
+        "framework": "GraphQL",
+        "files": 23
+      },
+      {
+        "framework": "sveltekit",
+        "files": 14
+      },
+      {
+        "framework": "nextjs",
+        "files": 14
+      },
+      {
+        "framework": "nestjs",
+        "files": 13
+      },
+      {
+        "framework": "Standard C",
+        "files": 12
+      },
+      {
+        "framework": "npm/Node.js",
+        "files": 9
+      },
+      {
+        "framework": "Vue",
+        "files": 9
+      },
+      {
+        "framework": "TypeScript",
+        "files": 8
+      },
+      {
+        "framework": "typeorm",
+        "files": 7
+      },
+      {
+        "framework": "PowerShell",
+        "files": 7
+      },
+      {
+        "framework": "express",
+        "files": 6
+      },
+      {
+        "framework": "TOML",
+        "files": 6
+      },
+      {
+        "framework": "JSON Schema",
+        "files": 6
+      },
+      {
+        "framework": "<null>",
+        "files": 6
+      },
+      {
+        "framework": "vitest",
+        "files": 5
+      },
+      {
+        "framework": "HCL/Terraform",
+        "files": 5
+      },
+      {
+        "framework": "GitHub Actions",
+        "files": 5
+      },
+      {
+        "framework": "Standard CSS",
+        "files": 4
+      },
+      {
+        "framework": "Neovim Configuration",
+        "files": 4
+      },
+      {
+        "framework": "fastify",
+        "files": 2
+      },
+      {
+        "framework": "Standard C Library",
+        "files": 2
+      },
+      {
+        "framework": "Solidity",
+        "files": 2
+      },
+      {
+        "framework": "SQL",
+        "files": 2
+      },
+      {
+        "framework": "Erlang",
+        "files": 2
+      },
+      {
+        "framework": "svelte",
+        "files": 1
+      },
+      {
+        "framework": "spring-mvc",
+        "files": 1
+      },
+      {
+        "framework": "otp",
+        "files": 1
+      },
+      {
+        "framework": "dbt",
+        "files": 1
+      },
+      {
+        "framework": "boost",
+        "files": 1
+      },
+      {
+        "framework": "astro",
+        "files": 1
+      },
+      {
+        "framework": "angular",
+        "files": 1
+      },
+      {
+        "framework": "actix-web",
+        "files": 1
+      },
+      {
+        "framework": "Zig",
+        "files": 1
+      },
+      {
+        "framework": "XML",
+        "files": 1
+      },
+      {
+        "framework": "Svelte",
+        "files": 1
+      },
+      {
+        "framework": "Servant",
+        "files": 1
+      },
+      {
+        "framework": "Ruby on Rails",
+        "files": 1
+      },
+      {
+        "framework": "Ring",
+        "files": 1
+      },
+      {
+        "framework": "Phoenix",
+        "files": 1
+      },
+      {
+        "framework": "Perl",
+        "files": 1
+      },
+      {
+        "framework": "Nim",
+        "files": 1
+      },
+      {
+        "framework": "Make",
+        "files": 1
+      },
+      {
+        "framework": "Laravel",
+        "files": 1
+      },
+      {
+        "framework": "HTML5",
+        "files": 1
+      },
+      {
+        "framework": "Foundation",
+        "files": 1
+      },
+      {
+        "framework": "F#",
+        "files": 1
+      },
+      {
+        "framework": "Django",
+        "files": 1
+      },
+      {
+        "framework": "Dart",
+        "files": 1
+      },
+      {
+        "framework": "ASP.NET Core",
+        "files": 1
+      }
+    ],
+    "framework_unknown_files": 4174,
+    "framework_null_files": 6,
+    "is_documentation_null": 8213,
+    "is_config_file_null": 8213,
+    "is_test_files": 87,
+    "is_test_file_null": 0,
+    "sample_test_files": [
+      "docs/bb-bettercap-triage/evidence/edit-safety/08-go-fixture-plan-shape/modules_test.go",
+      "script/bench/fixtures/proj/test/cart.test.js",
+      "src/intelligence/security/rebuild/specs/bash.ts",
+      "src/intelligence/security/rebuild/specs/build-specs.ts",
+      "src/intelligence/security/rebuild/specs/c.ts",
+      "src/intelligence/security/rebuild/specs/clean.ts",
+      "src/intelligence/security/rebuild/specs/clojure.ts",
+      "src/intelligence/security/rebuild/specs/component-specs.ts",
+      "src/intelligence/security/rebuild/specs/cpp.ts",
+      "src/intelligence/security/rebuild/specs/csharp.ts",
+      "src/intelligence/security/rebuild/specs/dart.ts",
+      "src/intelligence/security/rebuild/specs/elixir.ts",
+      "src/intelligence/security/rebuild/specs/erlang.ts",
+      "src/intelligence/security/rebuild/specs/fsharp.ts",
+      "src/intelligence/security/rebuild/specs/go.ts",
+      "src/intelligence/security/rebuild/specs/groovy.ts",
+      "src/intelligence/security/rebuild/specs/group-a.ts",
+      "src/intelligence/security/rebuild/specs/group-b.ts",
+      "src/intelligence/security/rebuild/specs/haskell.ts",
+      "src/intelligence/security/rebuild/specs/index.ts",
+      "src/intelligence/security/rebuild/specs/java.ts",
+      "src/intelligence/security/rebuild/specs/javascript.ts",
+      "src/intelligence/security/rebuild/specs/julia.ts",
+      "src/intelligence/security/rebuild/specs/kotlin.ts",
+      "src/intelligence/security/rebuild/specs/lua.ts",
+      "src/intelligence/security/rebuild/specs/make.ts",
+      "src/intelligence/security/rebuild/specs/matlab.ts",
+      "src/intelligence/security/rebuild/specs/nim.ts",
+      "src/intelligence/security/rebuild/specs/objective-c.ts",
+      "src/intelligence/security/rebuild/specs/perl.ts",
+      "src/intelligence/security/rebuild/specs/php.ts",
+      "src/intelligence/security/rebuild/specs/powershell.ts",
+      "src/intelligence/security/rebuild/specs/python.ts",
+      "src/intelligence/security/rebuild/specs/r.ts",
+      "src/intelligence/security/rebuild/specs/ruby.ts",
+      "src/intelligence/security/rebuild/specs/rust.ts",
+      "src/intelligence/security/rebuild/specs/scala.ts",
+      "src/intelligence/security/rebuild/specs/solidity.ts",
+      "src/intelligence/security/rebuild/specs/svelte.ts",
+      "src/intelligence/security/rebuild/specs/swift.ts",
+      "src/intelligence/security/rebuild/specs/typescript.ts",
+      "src/intelligence/security/rebuild/specs/vb.ts",
+      "src/intelligence/security/rebuild/specs/vba.ts",
+      "src/intelligence/security/rebuild/specs/vue.ts",
+      "src/intelligence/security/rebuild/specs/zig.ts",
+      "test/cli-surface/behaviour.ts",
+      "test/cli-surface/harness.ts",
+      "test/cli-surface/matrix.ts",
+      "test/cli-surface/packaging.ts",
+      "test/cli-surface/project-provenance.ts",
+      "test/cli-surface/run-all.ts",
+      "test/fixtures/m45-demo/src/greeter.ts",
+      "test/fixtures/m45-demo/src/main.ts",
+      "test/fixtures/m45-demo/src/report.ts",
+      "test/fixtures/m45-studio/src/app.ts",
+      "test/fixtures/m45-studio/src/catalog.ts",
+      "test/fixtures/m45-studio/src/clock.ts",
+      "test/fixtures/m45-studio/src/ids.ts",
+      "test/fixtures/m45-studio/src/main.ts",
+      "test/fixtures/m45-studio/src/models/customer.ts",
+      "test/fixtures/m45-studio/src/models/order.ts",
+      "test/fixtures/m45-studio/src/models/product.ts",
+      "test/fixtures/m45-studio/src/money.ts",
+      "test/fixtures/m45-studio/src/result.ts",
+      "test/fixtures/m45-studio/src/routing/customers-router.ts",
+      "test/fixtures/m45-studio/src/routing/orders-router.ts",
+      "test/fixtures/m45-studio/src/services/inventory-service.ts",
+      "test/fixtures/m45-studio/src/services/order-service.ts",
+      "test/fixtures/m45-studio/src/services/pricing-service.ts",
+      "test/fixtures/polyglot/java-scala/src/main/java/com/demo/Inventory.java",
+      "test/fixtures/polyglot/java-scala/src/main/scala/com/demo/Warehouse.scala",
+      "test/fixtures/polyglot/ts-js/src/checkout.ts",
+      "test/fixtures/polyglot/ts-js/src/pricing.js",
+      "test/indexing-lifecycle/checkpoint-durability.ts",
+      "test/indexing-lifecycle/empty-projects.ts",
+      "test/indexing-lifecycle/harness.ts",
+      "test/indexing-lifecycle/incremental-changed.ts",
+      "test/indexing-lifecycle/index-lock.ts",
+      "test/indexing-lifecycle/pool-fallback.ts",
+      "test/indexing-lifecycle/resume-equivalence.ts",
+      "test/indexing-lifecycle/run-all.ts",
+      "test/indexing-lifecycle/store-integrity.ts",
+      "validation/tools/bb_analyze/work/behaviour/spec/pipeline.spec.ts",
+      "validation/tools/bb_analyze/work/behaviour/test/unit/engine.test.ts",
+      "validation/tools/bb_analyze/work/behaviour/tests/format.test.ts",
+      "validation/tools/bb_doc/work/fixture-JfzaHb/tests/app.test.ts",
+      "validation/tools/bb_search/work/project/__tests__/app.test.ts"
+    ],
+    "g12_fixture_test_path_indexed_as_test": true,
+    "markdown_fake_classes": 3184,
+    "markdown_fake_types": 8764,
+    "_durationMs": 95
+  },
+  "errors": {
+    "indexing_errors_total": 64,
+    "indexing_errors_by_phase": [
+      {
+        "value": "parse",
+        "rows": 64
+      }
+    ],
+    "indexing_errors_by_language": [
+      {
+        "value": "json",
+        "rows": 64
+      }
+    ],
+    "indexing_errors_by_message": [
+      {
+        "value": "Timeout",
+        "rows": 60
+      },
+      {
+        "value": "Max retries exceeded",
+        "rows": 4
+      }
+    ],
+    "error_report_files": 133,
+    "error_report_files_by_language": [
+      {
+        "language": "typescript",
+        "files": 62
+      },
+      {
+        "language": "bash",
+        "files": 21
+      },
+      {
+        "language": "json",
+        "files": 19
+      },
+      {
+        "language": "c",
+        "files": 12
+      },
+      {
+        "language": "markdown",
+        "files": 7
+      },
+      {
+        "language": "graphql",
+        "files": 5
+      },
+      {
+        "language": "sass",
+        "files": 2
+      },
+      {
+        "language": "cpp",
+        "files": 2
+      },
+      {
+        "language": "sql",
+        "files": 1
+      },
+      {
+        "language": "python",
+        "files": 1
+      },
+      {
+        "language": "javascript",
+        "files": 1
+      }
+    ],
+    "files_with_bypassing_broken_node": 24,
+    "_durationMs": 14
+  },
+  "stores": {
+    "brain_query_cache": 0,
+    "brain_taint_flow": 0,
+    "brain_security_flow": 57,
+    "brain_analysis_finding": 0,
+    "brain_analysis_occurrence": 0,
+    "brain_analysis_run": 0,
+    "brain_annotation": 1,
+    "brain_project_meta": 2,
+    "_durationMs": 2
+  },
+  "status": {
+    "status": "complete",
+    "total_files": 8213,
+    "indexed_files": 8213,
+    "total_symbols": 566491,
+    "total_relationships": 1577443,
+    "indexing_version": "v1.0.0",
+    "languages_detected_null": true,
+    "frameworks_detected_null": true,
+    "performance_runs": 5,
+    "performance_total_ms": 0,
+    "performance_total_ms_per_file": null,
+    "circular_dependencies": "\"[]\"",
+    "contract_drift": "\"[]\"",
+    "performance_bottlenecks": "\"[\\\"derivePythonTruth (complexity: 839) in script/m14/oracles/python-truth.ts\\\",\\\"deriveTreeEdges (complexity: 597) in script/m14/tmp/oracle-mirror/differential.ts\\\",\\\"deriveRubyEdges (complexity: 489) in script/m14/ruby-truth.ts\\\",\\\"storeResults (complexity: 476) in src/ast/parallel-indexer.ts\\\",\\\"main (complexity: 468) in script/m14/tmp/oracle-mirror/differential.ts\\\",\\\"deriveCSharpBareUses (complexity: 460) in script/m14/tmp/cs-deep-26-bare-uses-truth.ts\\\",\\\"runLang (complexity: 433) in script/m14/run-fixtures.ts\\\",\\\"deriveElixirEdges (complexity: 422) in script/m14/tmp/oracle-mirror/differential.ts\\\",\\\"derivePhpEdges (complexity: 390) in script/m14/tmp/oracle-mirror/differential.ts\\\",\\\"deriveClojureEdges (complexity: 368) in script/m14/tmp/oracle-mirror/differential.ts\\\",\\\"derivePerlTruth (complexity: 341) in script/m14/perl-truth.ts\\\",\\\"deriveCppBareUses (complexity: 339) in script/m14/tmp/oracle-mirror/differential.ts\\\",\\\"deriveObjcEdges (complexity: 339) in script/m14/tmp/oracle-mirror/differential.ts\\\",\\\"deriveRubyEdges (complexity: 329) in script/m14/tmp/oracle-mirror/differential.ts\\\",\\\"deriveFsharpEdges (complexity: 328) in script/m14/fsharp-truth-oracle.ts\\\",\\\"deriveCCalls (complexity: 303) in script/m14/tmp/oracle-mirror/differential.ts\\\",\\\"main (complexity: 296) in validation/m14/elixir/elixir-construct-census.ts\\\",\\\"measure (complexity: 290) in script/m14/incoming-gate.ts\\\",\\\"deriveDartEdges (complexity: 285) in script/m14/tmp/oracle-mirror/differential.ts\\\",\\\"deriveSwiftEdges (complexity: 273) in script/m14/tmp/oracle-mirror/differential.ts\\\"]\"",
+    "last_embed_outcome_dropped": 78747,
+    "project_meta": [
+      {
+        "key": "path_aliases",
+        "value": "[{\"pattern\":\"#indexer/*\",\"targets\":[\"src/indexer/*\"]},{\"pattern\":\"#tools/*\",\"targets\":[\"src/tools/*\"]},{\"pattern\":\"#util/*\",\"targets\":[\"src/util/*\"]},{\"pattern\":\"#ast/*\",\"targets\":[\"src/ast/*\"]},{\"pattern\":\"#sql/*\",\"targets\":[\"src/sql/*\"]}]"
+      },
+      {
+        "key": "last_embed_outcome",
+        "value": "{\"queued\":29855,\"embedded\":5043,\"failed\":0,\"skipped\":0,\"dropped\":78747,\"invalid\":0,\"rejected\":0}"
+      }
+    ],
+    "_durationMs": 1
+  },
+  "complexity": {
+    "symbols_with_complexity": 566491,
+    "complexity_le_2_rows": 550035,
+    "complexity_le_2_percent": 97.1,
+    "complexity_histogram": [
+      {
+        "complexity": 1,
+        "rows": 546706
+      },
+      {
+        "complexity": 2,
+        "rows": 3329
+      },
+      {
+        "complexity": 3,
+        "rows": 2725
+      },
+      {
+        "complexity": 4,
+        "rows": 2125
+      },
+      {
+        "complexity": 5,
+        "rows": 1563
+      },
+      {
+        "complexity": 6,
+        "rows": 1304
+      },
+      {
+        "complexity": 7,
+        "rows": 1057
+      },
+      {
+        "complexity": 8,
+        "rows": 917
+      },
+      {
+        "complexity": 9,
+        "rows": 757
+      },
+      {
+        "complexity": 10,
+        "rows": 608
+      }
+    ],
+    "symbols_span_over_5000_lines": 55,
+    "max_symbol_span_lines": 18724,
+    "top_files_by_symbols": [
+      {
+        "path": "docs/bb-bettercap-triage/evidence/payload-honesty/graph-New-maxEdges5000.json",
+        "language": "json",
+        "symbols": 16395
+      },
+      {
+        "path": "docs/bb-bettercap-triage/evidence/payload-honesty/graph-New-default.json",
+        "language": "json",
+        "symbols": 16395
+      },
+      {
+        "path": "docs/bb-bettercap-triage/evidence/lead/issue10-graph-new.json",
+        "language": "json",
+        "symbols": 16395
+      },
+      {
+        "path": "docs/bb-bettercap-triage/evidence/payload-honesty/graph-LoadModules-default.json",
+        "language": "json",
+        "symbols": 13855
+      },
+      {
+        "path": "docs/bb-bettercap-triage/evidence/go-testintel/05-mapping-gqlgen-graphql.json",
+        "language": "json",
+        "symbols": 13305
+      },
+      {
+        "path": "docs/bb-bettercap-fix/evidence/final/subset-deps-session.json",
+        "language": "json",
+        "symbols": 9885
+      },
+      {
+        "path": "docs/bb-bettercap-fix/evidence/final/full-index/deps-new-index.json",
+        "language": "json",
+        "symbols": 9885
+      },
+      {
+        "path": "docs/bb-bettercap-fix/evidence/final/deps-new-index.json",
+        "language": "json",
+        "symbols": 9885
+      },
+      {
+        "path": "validation/tools/bb_analyze/matrix.json",
+        "language": "json",
+        "symbols": 6443
+      },
+      {
+        "path": "validation/tools/bb_analyze/matrix.clean.json",
+        "language": "json",
+        "symbols": 6442
+      }
+    ],
+    "files_with_zero_symbols": 23,
+    "_durationMs": 1628
+  },
+  "confidence": {
+    "relationships": 1577443,
+    "confidence_distribution": [
+      {
+        "confidence": 1,
+        "rows": 1022373
+      },
+      {
+        "confidence": 0.9,
+        "rows": 451076
+      },
+      {
+        "confidence": 0.8,
+        "rows": 33841
+      },
+      {
+        "confidence": 0.85,
+        "rows": 32056
+      },
+      {
+        "confidence": 0.95,
+        "rows": 30003
+      },
+      {
+        "confidence": 0.6,
+        "rows": 6215
+      },
+      {
+        "confidence": 0.5,
+        "rows": 1456
+      },
+      {
+        "confidence": 0.7,
+        "rows": 338
+      },
+      {
+        "confidence": 0.4,
+        "rows": 79
+      },
+      {
+        "confidence": 0.75,
+        "rows": 6
+      }
+    ],
+    "confidence_at_1_0": 1022373,
+    "confidence_at_1_0_percent": 64.81,
+    "_durationMs": 922
+  },
+  "names": {
+    "duplicate_qualified_name_groups": 8140,
+    "duplicate_qualified_name_extra_rows": 16973,
+    "worst_duplicate_qualified_names": [
+      {
+        "qualified_name": "Row.target",
+        "rows": 59
+      },
+      {
+        "qualified_name": "Row.file",
+        "rows": 53
+      },
+      {
+        "qualified_name": "t",
+        "rows": 51
+      },
+      {
+        "qualified_name": "main",
+        "rows": 48
+      },
+      {
+        "qualified_name": "Row.line",
+        "rows": 46
+      },
+      {
+        "qualified_name": "files",
+        "rows": 45
+      },
+      {
+        "qualified_name": "rows",
+        "rows": 44
+      },
+      {
+        "qualified_name": "REPO",
+        "rows": 43
+      },
+      {
+        "qualified_name": "c",
+        "rows": 40
+      },
+      {
+        "qualified_name": "Check.detail",
+        "rows": 39
+      }
+    ],
+    "short_names_total": 30727,
+    "worst_short_names": [
+      {
+        "name": "id",
+        "rows": 9669
+      },
+      {
+        "name": "to",
+        "rows": 2491
+      },
+      {
+        "name": "ms",
+        "rows": 2115
+      },
+      {
+        "name": "ok",
+        "rows": 1193
+      },
+      {
+        "name": "n",
+        "rows": 988
+      },
+      {
+        "name": "i",
+        "rows": 982
+      },
+      {
+        "name": "r",
+        "rows": 903
+      },
+      {
+        "name": "t",
+        "rows": 706
+      },
+      {
+        "name": "p",
+        "rows": 599
+      },
+      {
+        "name": "P",
+        "rows": 558
+      }
+    ],
+    "_durationMs": 3144
+  },
+  "macro_fixture": {
+    "project_id": "088b203c1e20bc17ed7f915d679822f7d258bc89",
+    "check_macro_symbols": [
+      {
+        "id": "088b203c1e20bc17ed7f915d679822f7d258bc89:include/decoy.h:CHECK:1",
+        "name": "CHECK",
+        "symbol_type": "macro",
+        "file": "include/decoy.h"
+      },
+      {
+        "id": "088b203c1e20bc17ed7f915d679822f7d258bc89:include/util.h:CHECK:1",
+        "name": "CHECK",
+        "symbol_type": "macro",
+        "file": "include/util.h"
+      }
+    ],
+    "check_call_edges": [
+      {
+        "caller_file": "a.c",
+        "target_file": "include/util.h",
+        "target_symbol_id": "088b203c1e20bc17ed7f915d679822f7d258bc89:include/util.h:CHECK:1",
+        "confidence": 0.95,
+        "evidence_class": "structural",
+        "binding_basis": "include-graph",
+        "relationship_type": "calls"
+      },
+      {
+        "caller_file": "b.cpp",
+        "target_file": "include/util.h",
+        "target_symbol_id": "088b203c1e20bc17ed7f915d679822f7d258bc89:include/util.h:CHECK:1",
+        "confidence": 0.5,
+        "evidence_class": "inferred",
+        "binding_basis": "name-only",
+        "relationship_type": "calls"
+      },
+      {
+        "caller_file": "d.c",
+        "target_file": "include/decoy.h",
+        "target_symbol_id": "088b203c1e20bc17ed7f915d679822f7d258bc89:include/decoy.h:CHECK:1",
+        "confidence": 0.95,
+        "evidence_class": "structural",
+        "binding_basis": "include-graph",
+        "relationship_type": "calls"
+      }
+    ],
+    "edges_bound_to_decoy_h": 1,
+    "edges_bound_to_util_h": 2,
+    "callers_expected_correct": 2,
+    "callers_expected_correct_total": 2,
+    "callers_binding_wrongly_to_decoy": 0,
+    "confidence_values": [
+      0.5,
+      0.95
+    ],
+    "_durationMs": 12,
+    "open_mode": "readonly"
+  },
+  "section_durations_ms": {
+    "counts": 22553,
+    "resolution": 62241,
+    "integrity": 78128,
+    "cross_language": 63629,
+    "fts": 6863,
+    "scope": 5742,
+    "semantics": 32404,
+    "enrichment": 25782,
+    "classification": 95,
+    "errors": 14,
+    "stores": 2,
+    "status": 1,
+    "complexity": 1628,
+    "confidence": 922,
+    "names": 3144,
+    "macro_fixture": 12
+  },
+  "section_failures": [],
+  "complete": true
+}

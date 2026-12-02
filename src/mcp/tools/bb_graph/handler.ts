@@ -30,6 +30,8 @@
 import type { ToolHandler } from "../shared"
 import { boundedResult, textResult } from "../shared"
 import { graphTraversal } from "../../../intelligence/graph/graph-engine"
+import { BrainDatabase } from "../../../brain/database"
+import { resolveRowsFreshnessDetailed, buildStalenessEnvelope } from "../../../brain/freshness"
 // The ONE owner of the evidence-tier vocabulary and derivation. The answer must
 // call it rather than re-derive a tier, so the tool and the editor cannot
 // disagree about the same stored row.
@@ -303,6 +305,84 @@ export const handler: ToolHandler = async (args, { projectId }) => {
         if (typeof endpoint === "string" && nodesById[endpoint] && !nodes[endpoint]) nodes[endpoint] = nodesById[endpoint]
       }
     }
+    // ── L9: DECLARE FRESHNESS ON THE ANSWER ──────────────────────────────────
+    //
+    // This was the ONE read tool that declared no freshness at all — its payload
+    // had exactly two top-level keys, `summary` and `data`, and the string "stale"
+    // did not appear in this file (measured; docs/index-integrity/DEFECT-LEDGER.md
+    // L9). So a graph answer computed from a file that has changed on disk since it
+    // was indexed was byte-indistinguishable from a fresh one, on precisely the tool
+    // an agent reaches for to answer a BINDING question ("who calls this"), whose
+    // correctness is the most sensitive to a stale parse.
+    //
+    // The engine already knows which files the answer touches (every node carries
+    // its `file`), so this costs a stat per distinct file — the same work
+    // `bb_impact` and `bb_analyze` pay on the same rows, using the same resolver and
+    // the same envelope shape, so the three tools cannot disagree about staleness of
+    // the same file.
+    //
+    // A failure here must never fail the graph: freshness is a declaration ABOUT the
+    // answer, and an answer that cannot be dated is still an answer (it is reported
+    // as `null`, which is the declared "could not check" state, never "fresh").
+    let freshness: ReturnType<typeof buildStalenessEnvelope> | null = null
+    let staleEdges = 0
+    try {
+      const raw = await BrainDatabase.getRawInstance(projectId as any, { readonly: true })
+      const files = new Map<string, string | null>()
+      for (const node of Object.values(nodesById)) {
+        const p = node.file
+        if (!p) continue
+        if (!files.has(p)) files.set(p, null)
+      }
+      const paths = [...files.keys()]
+      if (paths.length > 0) {
+        const rows = raw
+          .prepare(
+            // BOTH spellings are matched, because the graph engine's nodes carry the
+            // RELATIVE path (`src/util.ts`) while `brain_file` keys `path` as an
+            // ABSOLUTE one. Matching only `path` marked every touched file "missing"
+            // — measured on a 2-file fixture: freshness said `missing: 2, staleRatio:
+            // 1` for a freshly indexed project. A staleness block that says everything
+            // is missing on a clean index is worse than no block: it trains the reader
+            // to ignore it.
+            `SELECT id, path, relative_path FROM brain_file WHERE project_id = ? AND (path IN (${paths.map(() => "?").join(",")}) OR relative_path IN (${paths.map(() => "?").join(",")}))`,
+          )
+          .all(projectId, ...paths, ...paths) as Array<{ id: string; path: string; relative_path: string }>
+        const idByPath = new Map<string, string>()
+        for (const r of rows) {
+          idByPath.set(r.path, r.id)
+          idByPath.set(r.relative_path, r.id)
+        }
+        const fileRows = paths.map((p) => ({ fileId: idByPath.get(p) ?? null, filePath: p }))
+        const detail = resolveRowsFreshnessDetailed(raw as any, projectId as string, fileRows)
+        freshness = buildStalenessEnvelope(detail.summary, { kind: "dir" })
+        // Per-edge staleness, and the graph-engine edges carry the node's file, so
+        // an edge touching a stale file is flagged rather than silently included.
+        const stalePaths = new Set(paths.filter((p) => {
+          const id = idByPath.get(p)
+          return id ? detail.statuses.get(id) !== "fresh" : true
+        }))
+        const flag = (list: any[]) => {
+          for (const e of list) {
+            const toFile = (id: string | null) => (id ? nodesById[id]?.file ?? null : null)
+            const touched = [toFile(e.from), toFile(e.to)].filter(Boolean) as string[]
+            ;(e as any).stale = touched.length > 0 ? touched.some((f) => stalePaths.has(f)) : null
+            if ((e as any).stale === true) staleEdges++
+          }
+        }
+        flag(callerEdges)
+        flag(calleeEdges)
+      }
+    } catch {
+      // Declared unknown, not fresh. `null` is the third state this product already
+      // uses for "we could not check".
+      freshness = null
+    }
+    // The block rides `summary`, beside `truncated`/`edgeLimit`, because it is a
+    // DECLARATION about the answer rather than content of it — the same placement
+    // `bb_impact` uses.
+    ;(summary as any).freshness = freshness
+    ;(summary as any).staleEdges = staleEdges
     return boundedResult(summary, { root, callers: callerEdges, callees: calleeEdges, nodes, provenance: result.provenance ?? null }, {
       onTruncate: (data) => {
         // Rebuild the node table from the rows that survived: a dropped edge must

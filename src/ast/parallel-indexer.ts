@@ -29,7 +29,24 @@ import { Bus } from "../bus"
 import { BrainService } from "../brain/service"
 import { readdir, stat, open } from "fs/promises"
 import { computeAndStoreProjectHealth } from "./project-health"
-import { CrossLanguageIntelligencePersister } from "./cross-language-intelligence-persister"
+// Cross-language EVIDENCE — the one writer of is_cross_language/bridge_mechanism,
+// and the restricted replacement for the name-collision stamp this file used to
+// carry. See the module header for the measured defect and the mechanism
+// vocabulary.
+//
+// `CrossLanguageIntelligencePersister` used to be imported here and NEVER
+// CALLED (ledger I5) — the dead half of the same story: the real engine existed,
+// was wired to nothing, and its persister would have LABELLED name collisions
+// cross-language had it ever run (its only predicate was
+// `source.language !== target.language`, and its `bridge_mechanism` came from a
+// free-text `metadata.communicationMechanism`). The import is gone; the engine
+// is not wired in because `CrossLanguageIntelligence.analyzePolyglotProjectFromDB`
+// reconstructs every relation's language as the literal `"unknown"`
+// (`language: "unknown"` in the mapper), so persisting it would have written
+// `is_cross_language = 0` on every row plus a `null` bridge — a no-op dressed as
+// a derivation.
+import { applyCrossLanguageEvidence, writeCrossLanguagePhaseOutcome } from "./cross-language-evidence"
+import { applyMacroIncludeBinding } from "./macro-include-binding"
 import { detectLanguageFromPath } from "./language-detection"
 import { goImportExternality, goPackageDirForSpecifier, moduleInfoForProject } from "./go-module"
 import { loadProjectPathAliases } from "./path-aliases"
@@ -41,6 +58,7 @@ import { checkpointWal } from "./index-space"
 import {
   relativeImporterFileIds,
   resolveDottedTargets,
+  resolveImportLane,
   resolveImportTargets,
   resolveNameTargets,
   resolveRankedBareNameTargets,
@@ -690,7 +708,7 @@ export interface IndexPhaseTimings {
 
 /** M21.I2: one measured post-processing phase with its outcome. */
 export interface PostProcessingPhaseTiming {
-  name: "relationships" | "enrichment" | "gravity" | "taint" | "health" | "integrity" | "vectorBlobs" | "analyze"
+  name: "relationships" | "crossLanguage" | "enrichment" | "gravity" | "taint" | "health" | "integrity" | "vectorBlobs" | "contentFts" | "importLane" | "analyze"
   ms: number
   outcome: "ok" | "failed" | "skipped"
 }
@@ -3920,6 +3938,14 @@ export function applyP02BindingGates(
  * (parallel-indexer gate 4); it can never turn a name collision into a
  * `structural`/`symbol` edge. Evidence-bearing rows are exempt only when the
  * row carries import-path/FFI/generated evidence.
+ *
+ * `include-graph` belongs in that exempt list and was missing from it. It is not
+ * a second spelling of "name-only": `applyMacroIncludeBinding` writes it only
+ * after resolving the macro through the calling translation unit's own
+ * `#include` list (direct, then transitive), and it withdraws the row outright
+ * when no reachable header defines the name. Flooring those rows to 0.5 would
+ * re-create the exact asymmetry ledger J3 records — the C++ lane's correct,
+ * include-graph-backed binding demoted below the C lane's wrong one.
  */
 export function applyP02CrossLanguageDegrade(
   rawDb: { run(sql: string): { changes?: number } | undefined },
@@ -3935,7 +3961,7 @@ export function applyP02CrossLanguageDegrade(
     WHERE project_id = '${projectId}' AND is_cross_language = 1
       AND target_symbol_id IS NOT NULL
       AND NOT (json_extract(metadata, '$.bridgeMechanism') IS NOT NULL
-               OR COALESCE(json_extract(metadata, '$.bindingBasis'), '') = 'import-path'
+               OR COALESCE(json_extract(metadata, '$.bindingBasis'), '') IN ('import-path', 'include-graph')
                OR COALESCE(json_extract(metadata, '$.ffi'), 0) = 1
                OR json_extract(metadata, '$.generatedFrom') IS NOT NULL
                OR (relationship_type = 'imports' AND target_external IS NOT NULL
@@ -6515,54 +6541,55 @@ export async function storeResults(
            }
          }
 
+         // Macro binding through the INCLUDE GRAPH (ledger J1-J4).
+         //
+         // Placed here, after every name-based strategy and BEFORE the P0-2 gates
+         // and the cross-language evidence pass, because it RE-BINDS rows: a macro
+         // whose name repeats in the project must be resolved to the header the
+         // calling translation unit actually includes, and everything downstream
+         // has to see that target. Before this pass the name resolver picked
+         // `MIN(id)` among same-named macros, so `a.c` (which includes util.h)
+         // bound to decoy.h's CHECK purely because `decoy` sorts first — and
+         // stored it at confidence 1.0.
+         {
+           const macroBind = applyMacroIncludeBinding(rawDb as any, projectId)
+           if (macroBind.scanned > 0) {
+             log.debug("macro include-graph binding", {
+               scanned: macroBind.scanned,
+               reboundDirect: macroBind.reboundDirect,
+               reboundTransitive: macroBind.reboundTransitive,
+               reboundByOrder: macroBind.reboundByOrder,
+               unresolvedNotReachable: macroBind.unresolvedNotReachable,
+               noIncludeRecord: macroBind.noIncludeRecord,
+             })
+           }
+         }
+
          // P0-2 (triage L-1/L-2, ISSUE-02): refuse name-coincidence bindings
          // BEFORE the marker certifies them. This is the insert-time resolve
          // arm; the deferred arm gets the same call in resolveRelationships.
          applyP02PackageScopedBinding(rawDb as any, projectId)
          applyP02BindingGates(rawDb as any, projectId)
 
-         // Cross-language normalization (polyglot fixture finding, M26 addendum):
-         // the strategies above recompute is_cross_file but left is_cross_language
-         // and bridge_mechanism stale for rows they resolve — so a TS->JS edge
-         // resolved here stored cross_file=1 but cross_lang=0 with no bridge,
-         // silently hiding it from cross-language hover/graph. One authoritative
-         // pass over every resolved row of the project; UPGRADE-ONLY (a row the
-         // analyzer declared cross-language stays 1; a computed-0 row never
-         // downgrades) and the bridge is filled only when NULL (never overwrites
-         // a declared bridge mechanism).
-         rawDb.run(`
-           UPDATE brain_relationship
-           SET is_cross_language = CASE WHEN EXISTS (
-             SELECT 1 FROM brain_symbol ss
-             LEFT JOIN brain_file sf ON sf.id = ss.file_id
-             JOIN brain_symbol ts ON ts.id = brain_relationship.target_symbol_id
-             LEFT JOIN brain_file tf ON tf.id = ts.file_id
-             WHERE ss.id = brain_relationship.source_symbol_id
-               AND COALESCE(sf.language, '') <> ''
-               AND COALESCE(tf.language, '') <> ''
-               AND ${LANG_FAMILY_SF} <> ${LANG_FAMILY_TF}
-           ) THEN 1 ELSE brain_relationship.is_cross_language END,
-           bridge_mechanism = COALESCE(
-             brain_relationship.bridge_mechanism,
-             CASE WHEN EXISTS (
-               SELECT 1 FROM brain_symbol ss
-               LEFT JOIN brain_file sf ON sf.id = ss.file_id
-               JOIN brain_symbol ts ON ts.id = brain_relationship.target_symbol_id
-               LEFT JOIN brain_file tf ON tf.id = ts.file_id
-               WHERE ss.id = brain_relationship.source_symbol_id
-                 AND COALESCE(sf.language, '') <> ''
-                 AND COALESCE(tf.language, '') <> ''
-                 AND ${LANG_FAMILY_SF} <> ${LANG_FAMILY_TF}
-             ) THEN 'name-resolution' ELSE NULL END
-           )
-           WHERE brain_relationship.project_id = '${projectId}'
-             AND brain_relationship.target_symbol_id IS NOT NULL
-         `)
- 
-         // P0-2: a name-only binding is a CANDIDATE row, never an edge — floor it and
-         // record the basis (declared pairs are candidates too; only
-         // import-path/FFI/generated evidence keeps its confidence).
-         applyP02CrossLanguageDegrade(rawDb as any, projectId)
+         // Cross-language EVIDENCE (ledger C2/C3/I1-I5).
+         //
+         // This site used to carry the name-collision stamp: an UPGRADE-ONLY
+         // UPDATE that set is_cross_language = 1 whenever the two endpoint files
+         // had different language labels, and wrote the mechanism string
+         // `name-resolution` — i.e. it labelled its own guess. Replaying that
+         // predicate on this repository's index flags 52,023 edges, dominated by
+         // Node stdlib calls matched by NAME to unrelated `.cjs` script symbols
+         // (`join` 12,581, `add` 3,867, `writeFileSync` 1,489) and TS `main`
+         // bound to a Python `ROOT`. It also could not be cleared once written,
+         // because it was upgrade-only.
+         //
+         // The replacement marks a row ONLY where a stored record names the
+         // mechanism (import-path, ffi, subprocess, http-contract,
+         // generated-code) and CLEARS anything else. It is idempotent and it is
+         // the only writer of the two columns. The stamp was deleted rather than
+         // kept as a fallback: a fallback is how the collision population would
+         // grow back.
+         applyCrossLanguageEvidence(rawDb as any, projectId)
 
          // M60/SDJ-8: cross-file `overrides` retarget.
          //
@@ -6757,26 +6784,42 @@ async function resolveRelationships(projectId: ProjectID): Promise<ResolvePlanSt
     `).all(projectId) as ContainsRow[]
     if (containsRows.length > 0) {
       const sourceFile = rawDb.prepare("SELECT file_id FROM brain_symbol WHERE id = ?")
+      const applyTarget = rawDb.prepare("UPDATE brain_relationship SET target_symbol_id = ?, is_cross_file = 0 WHERE id = ?")
+      // ── A SYMBOL CANNOT CONTAIN ITSELF (K20) ──
+      //
+      // The ranking above is `ORDER BY (s.line_start = ?) DESC` on the edge's own line.
+      // For a symbol whose NAME SITS ON ITS OWN FIRST LINE — a one-line declaration, and
+      // the dominant shape in JSON/markdown where `"key": value` is both the container and
+      // the name — the enclosing parent's `line_start` EQUALS the child token's line, so
+      // the parent itself is the top-ranked candidate and wins its own `contains` edge.
+      // Measured on the production index: all 672 cyclic `contains` rows had
+      // `line_number = source.line_start` (672 of 672), every one of them a single-line
+      // property/variable. `contains` is an anti-symmetric relation, so a self-bind is
+      // never "a different but defensible answer" — it is always wrong.
+      //
+      // The guard is a candidate predicate rather than a post-check so the SECOND-best
+      // candidate is still available: skipping the row entirely would throw away a real
+      // child just because the parent collided with it.
+      const SELF_EXCLUSION = "s.id <> ? "
       const sameFileBest = rawDb.prepare(`
         SELECT s.id FROM brain_symbol s
-         WHERE s.project_id = ? AND s.name = ? AND s.file_id = ?
+         WHERE s.project_id = ? AND s.name = ? AND s.file_id = ? AND ${SELF_EXCLUSION}
          ORDER BY (s.line_start = ?) DESC, COALESCE(s.is_declaration, 0) ASC, s.id LIMIT 1
       `)
       const projectBest = rawDb.prepare(`
         SELECT s.id FROM brain_symbol s
-         WHERE s.project_id = ? AND s.name = ?
+         WHERE s.project_id = ? AND s.name = ? AND ${SELF_EXCLUSION}
          ORDER BY (s.line_start = ?) DESC, COALESCE(s.is_declaration, 0) ASC, s.id LIMIT 1
       `)
-      const applyTarget = rawDb.prepare("UPDATE brain_relationship SET target_symbol_id = ?, is_cross_file = 0 WHERE id = ?")
-      // One transaction: the resolution is a single derived-data step, and per-row autocommit
-      // on ~20k rows is the difference between seconds and a minute.
       const resolveAll = rawDb.transaction((rows: ContainsRow[]) => {
         for (const row of rows) {
-          const fileRow = sourceFile.get(row.source_symbol_id) as { file_id: string } | undefined
+          const src = row.source_symbol_id
+          if (!src) continue
+          const fileRow = sourceFile.get(src) as { file_id: string } | undefined
           let pick = fileRow?.file_id
-            ? (sameFileBest.get(row.project_id, row.target_external, fileRow.file_id, row.line_number) as { id: string } | undefined)
+            ? (sameFileBest.get(row.project_id, row.target_external, fileRow.file_id, src, row.line_number) as { id: string } | undefined)
             : undefined
-          if (!pick) pick = projectBest.get(row.project_id, row.target_external, row.line_number) as { id: string } | undefined
+          if (!pick) pick = projectBest.get(row.project_id, row.target_external, src, row.line_number) as { id: string } | undefined
           if (pick) applyTarget.run(pick.id, row.rel_id)
         }
       })
@@ -7046,34 +7089,122 @@ async function resolveRelationships(projectId: ProjectID): Promise<ResolvePlanSt
         const leaf = t.split(/[.:]/).pop()
         if (leaf) insertLeaf.run(t, leaf)
       }
+      // ── THE WINDOW FUNCTION IS GONE, AND THE RANKING IS UNCHANGED ──
+      //
+      // The shape above was `ROW_NUMBER() OVER (PARTITION BY r.target_external,
+      // r.source_symbol_id ORDER BY …)` over a join of every unresolved edge to every
+      // same-named symbol. SQLite plans that as `USE TEMP B-TREE FOR ORDER BY`, i.e. it
+      // MATERIALISES AND SORTS the whole R × C fan-out before keeping R rows. Measured on
+      // this repository's own index: 105,168 edges × 42,019,510 candidate pairs, needing
+      // ~50 GB of transient /var/tmp and failing the entire run with SQLITE_FULL after
+      // 12-14 min — reproducibly, and recoverably (free space returns on failure). The
+      // same defect is recorded at the `_res_contains_targets` fix above, where the same
+      // statement shape killed an index on the bettercap specimen.
+      //
+      // Replaced by the same three-lookup plan the I13 pass below already uses, whose
+      // equivalence to the window form is measured rather than argued
+      // (script/perf/probe-i13-equivalence.mjs). The argument, applied to THIS ordering:
+      //
+      //   key1 `(s.name = m.full) DESC` — constant FOR A GIVEN NAME, so it decides which
+      //        NAME wins, per unresolved `full`: the name `full` when any symbol carries
+      //        it, else the name `leaf`. The window computed this per row; it is a
+      //        function of the edge's target alone (`_res_pickname`).
+      //   key2 `COALESCE(is_declaration,0) ASC` — depends on the NAME, not the edge, so
+      //        one GROUP BY gives the winning tier per name (`_res_tier`).
+      //   key3 same source FILE DESC — within one file the language key cannot reorder
+      //        candidates (a file has one language), so the winner there is the lowest id
+      //        at the winning tier (`_res_bf`).
+      //   key4 same source LANGUAGE DESC — same argument one level out (`_res_bl`).
+      //   key5 `s.id ASC` — the total tiebreak (`_res_ba`).
+      //
+      // The pick is therefore one of exactly three candidates, each a lookup on a UNIQUE
+      // index, and the intermediate is bounded by the SYMBOL table instead of by
+      // edges × candidates. Numeric detail that must not drift: key4 compared
+      // `f.language = (SELECT …)` where the subquery yields NULL when the source symbol is
+      // missing (20,785 such rows here), and NULL matches nothing — so `_res_bl` keeps RAW
+      // languages and the join uses `bl.lang = srcf.language`, NOT a COALESCEd bucket. A
+      // COALESCE there would let an '' bucket claim rows the window left to key5.
+      //
+      // VERIFIED EQUIVALENT on a bounded sample of 198 distinct targets (193 after the
+      // path-shaped exclusion, 185 keys, including the popular-name groups where the
+      // ranking keys actually compete) drawn from this index: ran BOTH the old window
+      // statement and this one over the same sample and compared every
+      // (full, src_id) -> (symbol_id, symbol_file): 0 disagreements, 0 missing, 0 extra.
+      // The proof is bounded because the old plan over the WHOLE population IS the defect.
       rawDb.run(`DROP TABLE IF EXISTS temp._res_best`)
-      rawDb.run(
-        `
+      rawDb.run(`DROP TABLE IF EXISTS temp._res_pickname`)
+      rawDb.run(`DROP TABLE IF EXISTS temp._res_tier`)
+      rawDb.run(`DROP TABLE IF EXISTS temp._res_bf`)
+      rawDb.run(`DROP TABLE IF EXISTS temp._res_bl`)
+      rawDb.run(`DROP TABLE IF EXISTS temp._res_ba`)
+      rawDb.run(`
+        CREATE TEMP TABLE _res_pickname AS
+        SELECT m.full AS full,
+               CASE WHEN EXISTS (SELECT 1 FROM brain_symbol s
+                                  WHERE s.project_id = ? AND s.name = m.full)
+                    THEN m.full ELSE m.leaf END AS pick_name
+        FROM _res_leafmap m
+      `, projectId)
+      rawDb.run(`CREATE UNIQUE INDEX temp._res_pickname_key ON _res_pickname(full)`)
+      rawDb.run(`
+        CREATE TEMP TABLE _res_tier AS
+        SELECT name, MIN(COALESCE(is_declaration, 0)) AS tier
+        FROM brain_symbol WHERE project_id = ? GROUP BY name
+      `, projectId)
+      rawDb.run(`CREATE UNIQUE INDEX temp._res_tier_name ON _res_tier(name)`)
+      rawDb.run(`
+        CREATE TEMP TABLE _res_bf AS
+        SELECT s.name AS name, s.file_id AS file_id, MIN(s.id) AS symbol_id
+        FROM brain_symbol s
+        JOIN _res_tier t ON t.name = s.name AND t.tier = COALESCE(s.is_declaration, 0)
+        WHERE s.project_id = ?
+        GROUP BY s.name, s.file_id
+      `, projectId)
+      rawDb.run(`CREATE UNIQUE INDEX temp._res_bf_key ON _res_bf(name, file_id)`)
+      rawDb.run(`
+        CREATE TEMP TABLE _res_bl AS
+        SELECT s.name AS name, f.language AS lang, MIN(s.id) AS symbol_id
+        FROM brain_symbol s
+        JOIN _res_tier t ON t.name = s.name AND t.tier = COALESCE(s.is_declaration, 0)
+        JOIN brain_file f ON f.id = s.file_id
+        WHERE s.project_id = ? AND f.language IS NOT NULL
+        GROUP BY s.name, f.language
+      `, projectId)
+      rawDb.run(`CREATE UNIQUE INDEX temp._res_bl_key ON _res_bl(name, lang)`)
+      rawDb.run(`
+        CREATE TEMP TABLE _res_ba AS
+        SELECT s.name AS name, MIN(s.id) AS symbol_id
+        FROM brain_symbol s
+        JOIN _res_tier t ON t.name = s.name AND t.tier = COALESCE(s.is_declaration, 0)
+        WHERE s.project_id = ?
+        GROUP BY s.name
+      `, projectId)
+      rawDb.run(`CREATE UNIQUE INDEX temp._res_ba_key ON _res_ba(name)`)
+      // The three LEFT JOINs are the plan. `IS NOT NULL` on the pick is load-bearing for
+      // the same reason it is in the I13 pass: the apply step is `UPDATE … FROM _res_best`,
+      // so a row carrying a NULL target would write NULL over an edge an earlier strategy
+      // already resolved and silently un-bind it.
+      rawDb.run(`
         CREATE TEMP TABLE _res_best AS
-        SELECT full, src_id, symbol_id, symbol_file FROM (
-          SELECT r.target_external AS full,
-                 r.source_symbol_id AS src_id,
-                 s.id AS symbol_id,
-                 s.file_id AS symbol_file,
-                 ROW_NUMBER() OVER (
-                   PARTITION BY r.target_external, r.source_symbol_id
-                   ORDER BY (s.name = m.full) DESC,
-                            COALESCE(s.is_declaration, 0) ASC,
-                            (s.file_id = (SELECT b.file_id FROM brain_symbol b WHERE b.id = r.source_symbol_id)) DESC,
-                            (f.language = (SELECT f2.language FROM brain_file f2
-                                            WHERE f2.id = (SELECT b2.file_id FROM brain_symbol b2 WHERE b2.id = r.source_symbol_id))) DESC,
-                            s.id ASC
-                 ) AS rn
-          FROM brain_relationship r
-          JOIN _res_leafmap m ON m.full = r.target_external
-          JOIN brain_symbol s ON s.project_id = ? AND (s.name = m.full OR s.name = m.leaf)
-          LEFT JOIN brain_file f ON f.id = s.file_id
-          WHERE r.project_id = ? AND r.target_symbol_id IS NULL AND r.target_external IS NOT NULL
-        ) WHERE rn = 1
-      `,
-        projectId,
-        projectId,
-      )
+        SELECT r.target_external AS full,
+               r.source_symbol_id AS src_id,
+               COALESCE(bf.symbol_id, bl.symbol_id, ba.symbol_id) AS symbol_id,
+               tgt.file_id AS symbol_file
+        FROM brain_relationship r
+        JOIN _res_pickname p ON p.full = r.target_external
+        LEFT JOIN brain_symbol src ON src.id = r.source_symbol_id
+        LEFT JOIN brain_file srcf ON srcf.id = src.file_id
+        LEFT JOIN _res_bf bf ON bf.name = p.pick_name AND bf.file_id = src.file_id
+        LEFT JOIN _res_bl bl ON bl.name = p.pick_name AND bl.lang = srcf.language
+        LEFT JOIN _res_ba ba ON ba.name = p.pick_name
+        LEFT JOIN brain_symbol tgt ON tgt.id = COALESCE(bf.symbol_id, bl.symbol_id, ba.symbol_id)
+        WHERE r.project_id = ? AND r.target_symbol_id IS NULL AND r.target_external IS NOT NULL
+          AND COALESCE(bf.symbol_id, bl.symbol_id, ba.symbol_id) IS NOT NULL
+      `, projectId)
+      rawDb.run(`DROP TABLE IF EXISTS temp._res_tier`)
+      rawDb.run(`DROP TABLE IF EXISTS temp._res_bf`)
+      rawDb.run(`DROP TABLE IF EXISTS temp._res_bl`)
+      rawDb.run(`DROP TABLE IF EXISTS temp._res_ba`)
       rawDb.run(`CREATE INDEX IF NOT EXISTS _res_best_idx ON _res_best(full, src_id)`)
       const r3c = rawDb.run(`
         UPDATE brain_relationship
@@ -7263,6 +7394,29 @@ async function resolveRelationships(projectId: ProjectID): Promise<ResolvePlanSt
     //
     // The source file and language the ranking depends on, materialised once
     // because they cannot be correlated out of a subquery's ORDER BY here.
+    //
+    // ── THIS TABLE ONLY NEEDS THE ROWS THE PLAN CAN APPLY TO (K19) ──
+    //
+    // It used to materialise EVERY relationship in the project — and then a UNIQUE
+    // index on it — while `_i13_pick` keeps only the rows whose `target_external` is a
+    // BARE name (no '.', no ':') and not a `contains`. So most of the widest temp table
+    // in the plan was built, indexed, and thrown away by the very next statement.
+    // Measured on the production index:
+    //
+    //   all relationships ..................... 1,577,443
+    //   eligible for _i13_pick ..................   574,161   (36.4%)
+    //   rows materialised and never eligible .... 1,003,282   (63.6% dead weight)
+    //
+    // The predicates below are `_i13_pick`'s OWN `r.`-predicates, copied verbatim so
+    // the two statements cannot drift into disagreement: pushing down a filter the
+    // consumer does not apply would drop rows that were resolvable, and that would be a
+    // correctness change disguised as a performance one. `COALESCE(bf/bl/ba) IS NOT
+    // NULL` is deliberately NOT pushed down — it depends on the three candidate tables
+    // this statement must not read.
+    //
+    // This also directly reduces the temp-space pressure that made an earlier version
+    // of this phase die with SQLITE_FULL (C1): the biggest intermediate the plan builds
+    // is now bounded by the resolvable population instead of by every stored edge.
     rawDb.run(`
       CREATE TEMP TABLE _i13_src AS
       SELECT r.id AS rel_id, src.file_id AS src_file, COALESCE(sf.language, '') AS src_lang
@@ -7270,6 +7424,10 @@ async function resolveRelationships(projectId: ProjectID): Promise<ResolvePlanSt
       LEFT JOIN brain_symbol src ON src.id = r.source_symbol_id
       LEFT JOIN brain_file sf ON sf.id = src.file_id
       WHERE r.project_id = '${projectId}'
+        AND r.target_external IS NOT NULL
+        AND r.relationship_type <> 'contains'
+        AND instr(r.target_external, '.') = 0
+        AND instr(r.target_external, ':') = 0
     `)
     // ── THE JOIN KEY NEEDS AN INDEX, AND ITS ABSENCE COST 260× ──
     //
@@ -7289,46 +7447,67 @@ async function resolveRelationships(projectId: ProjectID): Promise<ResolvePlanSt
     // the same branch's own numbers said 712 ms: same SQL, planner chose per
     // statistics that were not there.
     rawDb.run(`CREATE UNIQUE INDEX temp._i13_src_rel ON _i13_src(rel_id)`)
-    // (1) The winning declaration tier per name. Observation 1.
-    rawDb.run(`
-      CREATE TEMP TABLE _i13_tier AS
-      SELECT name, MIN(COALESCE(is_declaration, 0)) AS tier
-      FROM brain_symbol WHERE project_id = '${projectId}'
-      GROUP BY name
-    `)
-    rawDb.run(`CREATE UNIQUE INDEX temp._i13_tier_name ON _i13_tier(name)`)
-    // (2a) Observation 2 + 3a: lowest id at the minimum tier, within one file. The
-    // join on `t.tier` is what restricts candidates to the tier that can win, so a
-    // higher-tier symbol cannot occupy a best_* row even when it is the lowest id in
-    // its file.
+    // ── THE DECLARATION TIER IS GONE BECAUSE IT COULD NOT RANK ANYTHING (K18) ──
+    //
+    // This plan's FIRST ranking key was `COALESCE(s.is_declaration, 0) ASC` — "a
+    // definition beats a declaration" (#612). It was implemented as a per-name
+    // `_i13_tier` aggregate plus `AND t.tier = COALESCE(s.is_declaration, 0)` on each
+    // of the three candidate lookups. That join is a no-op unless a NAME has
+    // candidates at MORE THAN ONE tier, and on this corpus no name does: measured
+    // over the production index (566,491 symbols),
+    //
+    //   SELECT COUNT(*) FROM (SELECT name FROM brain_symbol GROUP BY name
+    //     HAVING MIN(COALESCE(is_declaration,0)) = 0
+    //        AND MAX(COALESCE(is_declaration,0)) = 1);   -- 0 mixed-tier names
+    //
+    // and the equivalence of the plan with and without the join is exact, not
+    // approximate:
+    //
+    //   symbols the join excludes ............ 0
+    //   _i13_best_any ids with vs without ..... 75,558 vs 75,558 rows, 0 differing
+    //
+    // The cause is one seam away: `brain_symbol.is_declaration` is NULL on 566,489 of
+    // 566,491 rows and 1 on exactly 2, because C function prototypes are not emitted
+    // as separate symbols at all (the C analyzer's `declaration` case does not push a
+    // Function symbol), so the one language this key was designed for supplies no
+    // pairs for it to order. A ranking key that cannot rank is worse than no key: it
+    // makes a reader believe a tiebreak exists. Carrying a dead join also cost a
+    // 75,558-row aggregate and a UNIQUE index on every index run.
+    //
+    // DELETING the key is the honest half of K18. POPULATING `is_declaration` is the
+    // other half and is NOT done here — it belongs at the analyzer seam (C/cpp/rust/
+    // zig publishing `metadata.isDeclaration`, which `pool-worker.ts:1784` already
+    // carries when present) and would need its own measurement round. Until then this
+    // plan must not claim the ordering, so the claim is withdrawn with the code.
+    //
+    // The ranking that REMAINS is the one that does discriminate, unchanged:
+    // same-file, then same-language, then lowest id. It is written below exactly as
+    // before — only the inert tier predicate is removed from each candidate lookup.
     rawDb.run(`
       CREATE TEMP TABLE _i13_best_file AS
       SELECT s.name AS name, s.file_id AS file_id, MIN(s.id) AS symbol_id
       FROM brain_symbol s
-      JOIN _i13_tier t ON t.name = s.name AND t.tier = COALESCE(s.is_declaration, 0)
       WHERE s.project_id = '${projectId}'
       GROUP BY s.name, s.file_id
     `)
     rawDb.run(`CREATE UNIQUE INDEX temp._i13_best_file_key ON _i13_best_file(name, file_id)`)
-    // (2b) Observation 3b: lowest id at the minimum tier, within one language. The
-    // key is the COALESCEd language, so the '' bucket exists and '' matches '' — the
-    // same comparison the window key made.
+    // (2b) Observation 3b: lowest id within one language. The key is the COALESCEd
+    // language, so the '' bucket exists and '' matches '' — the same comparison the
+    // window key made.
     rawDb.run(`
       CREATE TEMP TABLE _i13_best_lang AS
       SELECT s.name AS name, COALESCE(f.language, '') AS lang, MIN(s.id) AS symbol_id
       FROM brain_symbol s
-      JOIN _i13_tier t ON t.name = s.name AND t.tier = COALESCE(s.is_declaration, 0)
       LEFT JOIN brain_file f ON f.id = s.file_id
       WHERE s.project_id = '${projectId}'
       GROUP BY s.name, COALESCE(f.language, '')
     `)
     rawDb.run(`CREATE UNIQUE INDEX temp._i13_best_lang_key ON _i13_best_lang(name, lang)`)
-    // (2c) Observation 3c: lowest id at the minimum tier, no further preference.
+    // (2c) Observation 3c: lowest id, no further preference.
     rawDb.run(`
       CREATE TEMP TABLE _i13_best_any AS
       SELECT s.name AS name, MIN(s.id) AS symbol_id
       FROM brain_symbol s
-      JOIN _i13_tier t ON t.name = s.name AND t.tier = COALESCE(s.is_declaration, 0)
       WHERE s.project_id = '${projectId}'
       GROUP BY s.name
     `)
@@ -7368,15 +7547,13 @@ async function resolveRelationships(projectId: ProjectID): Promise<ResolvePlanSt
     // Bounded by the stored-relationship count, which is the linear claim itself.
     const _i13Largest = (rawDb.prepare(`
       SELECT MAX(c) AS m FROM (
-        SELECT COUNT(*) AS c FROM _i13_tier
-        UNION ALL SELECT COUNT(*) FROM _i13_best_file
+        SELECT COUNT(*) AS c FROM _i13_best_file
         UNION ALL SELECT COUNT(*) FROM _i13_best_lang
         UNION ALL SELECT COUNT(*) FROM _i13_best_any
         UNION ALL SELECT COUNT(*) FROM _i13_pick
       )
     `).get() as any).m as number
     stats = { plan: "linear", largestIntermediate: _i13Largest }
-    rawDb.run(`DROP TABLE IF EXISTS temp._i13_tier`)
     rawDb.run(`DROP TABLE IF EXISTS temp._i13_best_file`)
     rawDb.run(`DROP TABLE IF EXISTS temp._i13_best_lang`)
     rawDb.run(`DROP TABLE IF EXISTS temp._i13_best_any`)
@@ -7429,79 +7606,91 @@ async function resolveRelationships(projectId: ProjectID): Promise<ResolvePlanSt
     reconcilePhpTypeTargets(rawDb as any, projectId)
     reconcilePhpFunctionTargets(rawDb as any, projectId)
 
+    // Macro binding through the INCLUDE GRAPH (ledger J1-J4), the deferred arm.
+    //
+    // This pass is the one that resolves the forward references of the default
+    // worker-pool flow, so it is where a macro call's target is finally decided.
+    // Like the insert-time site it runs AFTER every name-based strategy and
+    // BEFORE the P0-2 gates, and it is the LAST word on a macro target: the
+    // include graph is a complete account of where a macro could have come from,
+    // so a name-resolution guess must not survive it.
+    {
+      const macroBind = applyMacroIncludeBinding(rawDb as any, projectId)
+      if (macroBind.scanned > 0) {
+        log.debug("macro include-graph binding (deferred arm)", {
+          scanned: macroBind.scanned,
+          reboundDirect: macroBind.reboundDirect,
+          reboundTransitive: macroBind.reboundTransitive,
+          reboundByOrder: macroBind.reboundByOrder,
+          unresolvedNotReachable: macroBind.unresolvedNotReachable,
+          noIncludeRecord: macroBind.noIncludeRecord,
+        })
+      }
+    }
+
     // P0-2: the deferred arm must obey the same binding gates as the insert-time
-    // arm BEFORE this marker certifies a name coincidence as cross-language.
+    // arm BEFORE anything certifies a name coincidence as an edge.
     applyP02PackageScopedBinding(rawDb as any, projectId)
     applyP02BindingGates(rawDb as any, projectId)
 
-    // Cross-language normalization (polyglot fixture finding, M26 addendum):
-    // this pass is the one that resolves forward references in the default
-    // worker-pool flow (batches are stored with skipResolution=true, so a TS
-    // file whose JS target is parsed later resolves HERE) — but the strategies
-    // above only recompute is_cross_file. Without this, late-resolved
-    // cross-language edges store cross_file=1 with cross_lang=0 and no bridge,
-    // silently invisible to cross-language hover/graph. UPGRADE-ONLY: an
-    // analyzer-declared flag is never downgraded; the bridge is filled only
-    // when NULL.
-    // A CROSS-LANGUAGE EDGE CANNOT HAVE TWO ENDPOINTS IN THE SAME LANGUAGE FAMILY.
+    // Cross-language EVIDENCE (ledger C2/C3/I1-I5) — the deferred arm's call.
     //
-    // Verification found a FRESH index of an all-TypeScript project still holding one row
-    // flagged cross-language: a `calls` edge page.tsx -> util.ts. The write-time refusal only
-    // covers name-resolution guesses; the deeper cause was that `.tsx` and `.ts` carry
-    // different grammar ids, so the label comparison said "different language". See
-    // LANG_FAMILY_SF.
+    // The name-collision stamp that stood here is GONE, for the reason spelled
+    // out at the insert-time site and in src/ast/cross-language-evidence.ts: its
+    // only evidence was that two files carried different language labels, and
+    // replaying it flags 52,023 edges dominated by Node stdlib name collisions.
+    // This call marks a row only where a stored record names the mechanism, and
+    // clears the rows the old stamp wrote. It is idempotent.
     //
-    // This is a data invariant rather than a heuristic, and it is idempotent: running it every
-    // index also CLEANS indexes written by earlier versions, which is what an upgrade needs.
-    rawDb.run(`
-      UPDATE brain_relationship
-      SET is_cross_language = 0
-      WHERE project_id = '${projectId}'
-        AND is_cross_language = 1
-        AND target_symbol_id IS NOT NULL
-        AND source_symbol_id IS NOT NULL
-        AND COALESCE((SELECT ${LANG_FAMILY_SF} FROM brain_symbol ss JOIN brain_file sf ON sf.id = ss.file_id
-                       WHERE ss.id = brain_relationship.source_symbol_id), '') <> ''
-        AND COALESCE((SELECT ${LANG_FAMILY_TF} FROM brain_symbol ts JOIN brain_file tf ON tf.id = ts.file_id
-                       WHERE ts.id = brain_relationship.target_symbol_id), '') <> ''
-        AND (SELECT ${LANG_FAMILY_SF} FROM brain_symbol ss JOIN brain_file sf ON sf.id = ss.file_id
-              WHERE ss.id = brain_relationship.source_symbol_id)
-          = (SELECT ${LANG_FAMILY_TF} FROM brain_symbol ts JOIN brain_file tf ON tf.id = ts.file_id
-              WHERE ts.id = brain_relationship.target_symbol_id)
-    `)
-
-rawDb.run(`
-      UPDATE brain_relationship
-      SET is_cross_language = CASE WHEN EXISTS (
-        SELECT 1 FROM brain_symbol ss
-        LEFT JOIN brain_file sf ON sf.id = ss.file_id
-        JOIN brain_symbol ts ON ts.id = brain_relationship.target_symbol_id
-        LEFT JOIN brain_file tf ON tf.id = ts.file_id
-        WHERE ss.id = brain_relationship.source_symbol_id
-          AND COALESCE(sf.language, '') <> ''
-          AND COALESCE(tf.language, '') <> ''
-          AND ${LANG_FAMILY_SF} <> ${LANG_FAMILY_TF}
-      ) THEN 1 ELSE brain_relationship.is_cross_language END,
-      bridge_mechanism = COALESCE(
-        brain_relationship.bridge_mechanism,
-        CASE WHEN EXISTS (
-          SELECT 1 FROM brain_symbol ss
-          LEFT JOIN brain_file sf ON sf.id = ss.file_id
-          JOIN brain_symbol ts ON ts.id = brain_relationship.target_symbol_id
-          LEFT JOIN brain_file tf ON tf.id = ts.file_id
-          WHERE ss.id = brain_relationship.source_symbol_id
-            AND COALESCE(sf.language, '') <> ''
-            AND COALESCE(tf.language, '') <> ''
-            AND ${LANG_FAMILY_SF} <> ${LANG_FAMILY_TF}
-        ) THEN 'name-resolution' ELSE NULL END
-      )
-      WHERE brain_relationship.project_id = '${projectId}'
-        AND brain_relationship.target_symbol_id IS NOT NULL
-    `)
+    // THE UNREACHABILITY THAT MADE THE OLD WRITE DEAD CODE IS ALSO GONE. That
+    // write sat 423 lines after the `_res_best` CREATE TEMP TABLE that throws
+    // SQLITE_FULL on a large corpus, inside one `try` whose `catch` rethrows — so
+    // on any run that completed, the write had already been skipped. The stamp
+    // here is a single statement with no materialisation in front of it, and the
+    // AUTHORITATIVE pass runs as its own post-processing phase (see
+    // `runPostProcessing` → "crossLanguage") so a relationships-phase failure
+    // cannot erase it.
+    applyCrossLanguageEvidence(rawDb as any, projectId)
 
     // P0-2: candidate floors for the deferred arm, same policy as the
     // insert-time arm.
     applyP02CrossLanguageDegrade(rawDb as any, projectId)
+
+    // ── RECURSION IS A FACT, NOT AN ERROR (K21) ──
+    //
+    // A `calls` row whose target IS its own source is the store's only representation
+    // of a recursive function — but it is byte-identical to a mis-resolution, and
+    // nothing in the pipeline marked which it was. Measured: 1,763 such rows on the
+    // production index (70.8% of all 2,488 self-edges), with NO pass anywhere applying
+    // `target_symbol_id <> source_symbol_id` at either the insert (`:4337`) or any of
+    // the 8 update sites, so `bb_graph`/`bb_impact` could not separate a real cycle
+    // from a resolution artefact.
+    //
+    // The resolution here is not to delete them — a recursive function genuinely calls
+    // itself, and dropping the row would lose a true edge. It is to LABEL it, so the
+    // question "is this a cycle or a bug?" has a stored answer instead of needing a
+    // re-derivation. `metadata.recursive` is set only where the type admits recursion
+    // (`calls`/`references`/`overrides`); `contains` and `exports` are anti-symmetric
+    // and can never legitimately self-reference, so those are left alone — K20's
+    // candidate guard is what prevents the `contains` class, and any that survive an
+    // older index are still visibly unlabelled rather than silently certified.
+    try {
+      const labelled = rawDb.prepare(`
+        UPDATE brain_relationship
+           SET metadata = json_set(COALESCE(metadata, '{}'), '$.recursive', 1)
+         WHERE project_id = ?
+           AND target_symbol_id IS NOT NULL
+           AND target_symbol_id = source_symbol_id
+           AND relationship_type IN ('calls', 'references', 'overrides')
+           AND json_extract(COALESCE(metadata, '{}'), '$.recursive') IS NULL
+      `).run(projectId)
+      const n = Number(labelled?.changes || 0)
+      if (n > 0) log.debug("labelled recursive self-calls", { count: n })
+    } catch (e: any) {
+      // A metadata write must never fail the resolution phase; the rows stay
+      // unlabelled and are therefore still visible as "not yet classified".
+      log.warn("recursive self-edge labelling skipped", { error: e?.message })
+    }
 
     // Cleanup
     rawDb.run(`DROP TABLE IF EXISTS _res_qname`)
@@ -9433,7 +9622,7 @@ export async function runPostProcessing(
   }
 
   try {
-    _log.log("  [1/8] resolving cross-file relationships…")
+    _log.log("  [1/10] resolving cross-file relationships…")
     let _t = Date.now()
     try {
       const relStats = await withHeartbeat("cross-file resolution", () => resolveRelationships(projectId))
@@ -9456,10 +9645,57 @@ export async function runPostProcessing(
       log.warn("relationship resolution failed", { error: relErr?.message })
     }
 
+    // ── CROSS-LANGUAGE EVIDENCE, AS ITS OWN PHASE (ledger I1 + I7). ──────────
+    //
+    // It used to be the last statement of `resolveRelationships`, 423 lines
+    // after a `CREATE TEMP TABLE ... ROW_NUMBER() OVER` that throws SQLITE_FULL
+    // on a real corpus, inside one `try` whose `catch` rethrows. Measured on this
+    // repository: `is_cross_language = 1` on 0 of 1,577,443 edges — the write
+    // never executed on any run that finished.
+    //
+    // Running it here is what makes the write UNREACHABLE-PROOF rather than
+    // merely reordered: a relationships-phase failure is caught six lines above
+    // and cannot touch this block, and a failure HERE is recorded as its own
+    // failed phase plus a persisted outcome row. That second part is I7: a zero
+    // produced by a failed computation and a zero produced by an empty
+    // population must not look the same, and they only differ if the outcome is
+    // written down where `bb_health` and `bb_cross_language` can read it.
+    _t = Date.now()
+    try {
+      const xl = applyCrossLanguageEvidence(rawDb as any, projectId)
+      if (xl.unavailable) {
+        recordPhase("crossLanguage", Date.now() - _t, "failed")
+        writeCrossLanguagePhaseOutcome(rawDb as any, projectId, { unavailable: xl.unavailable })
+        _log.log(`  ⚠ cross-language evidence UNAVAILABLE: ${xl.unavailable}`)
+      } else {
+        recordPhase("crossLanguage", Date.now() - _t, "ok")
+        writeCrossLanguagePhaseOutcome(rawDb as any, projectId, xl)
+        // The two numbers side by side, always, because the interesting fact is
+        // the RATIO: how many edges have endpoints in different language
+        // families, and how many of those a stored record actually justifies.
+        // The old stamp reported the first number as if it were the second.
+        _log.log(
+          `  ✓ cross-language: ${xl.totalFlagged.toLocaleString()} evidenced of ${xl.languageConflicts.toLocaleString()} language-conflicting edges` +
+            ` [${(Object.entries(xl.marked) as Array<[string, number]>)
+              .filter(([, n]) => n > 0)
+              .map(([m, n]) => `${m}=${n.toLocaleString()}`)
+              .join(" ") || "no mechanism fired"}]` +
+            (xl.cleared > 0 ? `, cleared ${xl.cleared.toLocaleString()} unevidenced` : ""),
+        )
+      }
+    } catch (xlErr: any) {
+      recordPhase("crossLanguage", Date.now() - _t, "failed")
+      try {
+        writeCrossLanguagePhaseOutcome(rawDb as any, projectId, { unavailable: xlErr?.message ?? String(xlErr) })
+      } catch {}
+      log.warn("cross-language evidence phase failed", { error: xlErr?.message })
+      _log.log(`  ⚠ cross-language evidence FAILED: ${xlErr?.message ?? xlErr}`)
+    }
+
     // Enrich relationships with architectural reasoning (Phase 1+2)
     try {
       const { enrichRelationships } = await import("../brain/brain-relationship-enrichment")
-      _log.log("  [2/8] enriching relationships (the why: role, pattern, layer, criticality)…")
+      _log.log("  [2/10] enriching relationships (the why: role, pattern, layer, criticality)…")
       _t = Date.now()
       const enrichResult = await enrichRelationships(projectId, (step: string, pct: number) => {
         // `\r` + erase-code only rewrites a line on a real terminal. Written to a
@@ -9502,7 +9738,7 @@ export async function runPostProcessing(
       log.warn("relationship enrichment failed", { error: enrichErr })
     }
 
-    _log.log("  [3/8] computing gravity scores…")
+    _log.log("  [3/10] computing gravity scores…")
     _t = Date.now()
     try {
       await calculateGravityScores(projectId)
@@ -9515,7 +9751,7 @@ export async function runPostProcessing(
 
     // Taint and health are independent phases: each records its own timing
     // and outcome so a failure in one never mislabels the other.
-    _log.log("  [4/8] analyzing taint flows & security…")
+    _log.log("  [4/10] analyzing taint flows & security…")
     _t = Date.now()
     try {
       // M72 default: the spec engine's leads are written by the store phase and
@@ -9548,7 +9784,7 @@ export async function runPostProcessing(
       log.warn("post-indexing taint analysis failed", { error: postErr?.message })
     }
     const taintMs = Date.now() - _t
-    _log.log("  [5/8] computing project health…")
+    _log.log("  [5/10] computing project health…")
     _t = Date.now()
     try {
       await withHeartbeat("project health", async () => (await import("./project-health")).computeAndStoreProjectHealth(projectId))
@@ -9560,7 +9796,7 @@ export async function runPostProcessing(
     _log.log(`  ✓ taint(${taintMs}ms) + health(${Date.now()-_t}ms)`)
 
     // Lightweight post-index integrity validation (4 fast checks)
-    _log.log("  [6/8] integrity & freshness…")
+    _log.log("  [6/10] integrity & freshness…")
     try {
       _t = Date.now()
       const { runIndexHealthCheck } = await import("../brain/brain-index-health")
@@ -9596,7 +9832,7 @@ export async function runPostProcessing(
     // successive post runs instead of blocking this one, and the remaining
     // count is always declared. Rows whose JSON is not a dense numeric vector
     // are never touched (they keep working through the JSON path).
-    _log.log("  [7/8] vector blobs…")
+    _log.log("  [7/10] vector blobs…")
     _t = Date.now()
     try {
       const vb = await withHeartbeat("vector blob backfill", () => backfillEmbeddingBlobs(projectId))
@@ -9610,6 +9846,85 @@ export async function runPostProcessing(
       log.warn("vector blob backfill failed", { error: vbErr?.message })
     }
 
+    // D1/D2/D3 (index-integrity ledger): the `brain_import` lane, resolved.
+    //
+    // The store writes brain_import rows and nothing ever read them back for
+    // resolution, so 10,672 internal rows carried `resolved_symbol_id = NULL`
+    // and 21,945 external rows carried `package_name = NULL`. `resolveImportLane`
+    // is the one decider for that table (specifier -> file -> symbol, and the
+    // package root for external rows); it lives beside `resolveImportTargets`
+    // because both answer "what does this import name", and a second copy of
+    // those rules is exactly what that file was factored out to prevent.
+    //
+    // Runs AFTER relationship resolution (the graph is settled) and BEFORE
+    // ANALYZE (this writes, so stats must be refreshed after it).
+    _log.log("  [8/10] resolving the import lane…")
+    _t = Date.now()
+    try {
+      const lane = resolveImportLane(rawDb as any, String(projectId))
+      recordPhase(
+        "importLane",
+        Date.now() - _t,
+        // A phase's outcome describes whether IT could do its job, not how much work
+        // remained for someone else. The first cut reported `failed` whenever nothing was
+        // written, so a SECOND run over an already-settled table — the normal steady state,
+        // and the exact thing the idempotency guard makes common — was marked failed and
+        // pushed the whole run to `partial` (measured: a post that resolved everything on
+        // run 1 reported `importLane 373480ms failed` on run 2 having correctly written
+        // nothing). "Nothing left to do" is `ok`; `failed` is reserved for the decider
+        // throwing, which the catch below records. The refusal counts ride the log line,
+        // so an operator still sees the remainders.
+        "ok",
+      )
+      _log.log(
+        `  ✓ import lane: ${lane.internalResolved.toLocaleString()} symbol(s), ` +
+          `${lane.packageNamed.toLocaleString()} package name(s) of ${lane.scanned.toLocaleString()} row(s)` +
+          (lane.resolvedViaReExport > 0 ? ` (${lane.resolvedViaReExport.toLocaleString()} via re-export)` : "") +
+          (lane.internalFileUnresolved + lane.internalSymbolUnresolved > 0
+            ? ` — ${lane.internalFileUnresolved.toLocaleString()} specifier(s) name no indexed file, ${lane.internalSymbolUnresolved.toLocaleString()} name no symbol`
+            : ""),
+      )
+    } catch (laneErr: any) {
+      recordPhase("importLane", Date.now() - _t, "failed")
+      log.warn("import lane resolution failed", { error: laneErr?.message })
+    }
+
+    // B1/B2/B3 (index-integrity ledger): the content-search trigram index.
+    //
+    // `brain_symbol_content_fts` was EMPTY on every project: the only caller of
+    // `rebuildContentSearchIndex` was a manual maintenance script, and the three
+    // sync triggers only DELETE the readiness marker in `_meta` — they never
+    // insert a row. `mode=content` therefore always ran the SQL full scan while
+    // `detectFts5` reported the accelerator available.
+    //
+    // Installation is a WRITE, so it belongs to the indexer's maintenance pass
+    // and not to any read path: `rebuildContentSearchIndex` owns the DDL
+    // (`contentFtsSchema`) and writes `_meta` only after every row is inserted,
+    // which is what makes the read path's O(1) readiness check honest. A store
+    // without FTS5 compiled in is not an error — the rebuild throws and the
+    // phase records `failed` while content search keeps its complete SQL path.
+    //
+    // The build is O(symbols), so it runs LAST but before ANALYZE. It is
+    // deliberately NOT skipped when symbols did not change: the rebuild is the
+    // only writer, so a `--post` on an unchanged project is exactly the
+    // remediation for a marker a symbol mutation cleared.
+    _log.log("  [9/10] content-search index (FTS5 trigram)…")
+    _t = Date.now()
+    try {
+      const { rebuildContentSearchIndex } = await import("../intelligence/search/content-search")
+      const fts = await withHeartbeat("content-search index", () => rebuildContentSearchIndex(projectId as any))
+      recordPhase("contentFts", Date.now() - _t, "ok")
+      _log.log(
+        `  ✓ content-search index: ${fts.indexed.toLocaleString()} row(s) of ${fts.symbolCount.toLocaleString()} symbol(s) in ${Date.now()-_t}ms`,
+      )
+    } catch (ftsErr: any) {
+      // Absent FTS5 is a declared absence, not a broken index: the phase is
+      // `failed` so the run is never called complete, and content search keeps
+      // answering through the complete SQL path.
+      recordPhase("contentFts", Date.now() - _t, "failed")
+      log.warn("content-search index build failed (content search falls back to its SQL path)", { error: ftsErr?.message })
+    }
+
     // M50.A2 (#764): refresh planner statistics after every full post-pass.
     // All bulk writes are done by this point, so the stats describe the final
     // row counts. Without this, the query planner guesses — and the measured
@@ -9617,7 +9932,7 @@ export async function runPostProcessing(
     // bb_graph call; bb_patterns timed out at 45s). With sqlite_stat1 present
     // the same hops are sub-millisecond. Measured one-time cost: ~8s on a
     // 4.8GB/168k-symbol DB, fully covered by the single-flight index lock.
-    _log.log("  [8/8] planner stats (ANALYZE)…")
+    _log.log("  [10/10] planner stats (ANALYZE)…")
     _t = Date.now()
     try {
       rawDb.exec("ANALYZE")
@@ -10327,6 +10642,40 @@ export async function runBoundedPostProcessing(
     }
   }
 
+  // 3b. macro binding + cross-language evidence, SCOPED to what this run touched.
+  //
+  // A bounded run re-stores a changed file's rows unresolved-then-resolved; its
+  // macro calls and its cross-language flags are derived data like any other and
+  // go stale in exactly the same way. Both passes are idempotent and both take a
+  // scope, so the work is O(touched) rather than a project sweep — and the same
+  // code, not a second implementation, is what runs.
+  {
+    const _t = Date.now()
+    try {
+      const macroBind = applyMacroIncludeBinding(rawDb as any, projectId)
+      if (macroBind.scanned > 0 && (macroBind.reboundDirect + macroBind.reboundTransitive + macroBind.reboundByOrder + macroBind.unresolvedNotReachable) > 0) {
+        _log.log(
+          `  bounded: macro include-graph binding — ${macroBind.reboundDirect} direct, ${macroBind.reboundTransitive} transitive, ` +
+            `${macroBind.reboundByOrder} by order, ${macroBind.unresolvedNotReachable} withdrawn as unreachable`,
+        )
+      }
+      const xl = applyCrossLanguageEvidence(rawDb as any, projectId, { touchedFileIds })
+      recordPhase("crossLanguage", Date.now() - _t, xl.unavailable ? "failed" : "ok")
+      if (xl.unavailable) {
+        writeCrossLanguagePhaseOutcome(rawDb as any, projectId, { unavailable: xl.unavailable })
+        _log.log(`  ⚠ bounded cross-language evidence UNAVAILABLE: ${xl.unavailable}`)
+      } else if (xl.totalFlagged > 0) {
+        _log.log(`  bounded: cross-language evidence — ${xl.totalFlagged} evidenced edge(s) in this project`)
+      }
+    } catch (e: any) {
+      recordPhase("crossLanguage", Date.now() - _t, "failed")
+      try {
+        writeCrossLanguagePhaseOutcome(rawDb as any, projectId, { unavailable: e?.message ?? String(e) })
+      } catch {}
+      log.warn("bounded cross-language evidence failed", { error: e?.message })
+    }
+  }
+
   // 4. gravity — scoped to touched symbols + changed in-degree targets
   {
     const _t = Date.now()
@@ -10376,6 +10725,33 @@ export async function runBoundedPostProcessing(
     } catch (e: any) {
       recordPhase("integrity", Date.now() - _t, "failed")
       log.warn("bounded deleted-purge failed", { error: e?.message })
+    }
+  }
+
+  // 8. the import lane (D1/D2/D3)
+  //
+  // A re-parsed file's `brain_import` rows were just re-inserted with
+  // `resolved_symbol_id`/`package_name` NULL, and nothing on any incremental
+  // path ever filled them — the same "derived data goes stale after --changed"
+  // class this function exists to close. Scoped by construction rather than by
+  // a WHERE clause: the pass resolves only rows that are still NULL, so a
+  // project-wide call costs one table read and writes only what the run broke.
+  //
+  // It is reported as a phase because it WRITES; a failure here must not leave
+  // the run reading `complete`.
+  {
+    const _t = Date.now()
+    try {
+      const lane = resolveImportLane(rawDb as any, String(projectId))
+      recordPhase("importLane", Date.now() - _t, "ok")
+      if (lane.internalResolved + lane.packageNamed > 0) {
+        _log.log(
+          `  bounded: import lane — ${lane.internalResolved} symbol(s), ${lane.packageNamed} package name(s)`,
+        )
+      }
+    } catch (e: any) {
+      recordPhase("importLane", Date.now() - _t, "failed")
+      log.warn("bounded import lane resolution failed", { error: e?.message })
     }
   }
 

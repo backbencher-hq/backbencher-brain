@@ -236,7 +236,10 @@ const enr = parseEnrichment('{"role":"consumer","layerFlow":"ui→service","crit
 check("H3/R4: enrichment record parses its stored fields", enr?.role === "consumer" && enr?.layerFlow === "ui→service" && enr?.criticality === "high" && enr?.frequency === "one_of_3" && enr?.inferredAt === 1000, JSON.stringify(enr))
 check("H3/R4: unknown fields never pass through (no read-time invention)", parseEnrichment('{"role":"consumer","inferredAt":1,"madeUp":"x"}')?.role === "consumer" && !("madeUp" in (parseEnrichment('{"role":"consumer","inferredAt":1,"madeUp":"x"}') as object)), "")
 check("H3/R4: staleness — inferredAt older than the row change is stale", enrichmentIsStale({ inferredAt: 100 }, 200) === true && enrichmentIsStale({ inferredAt: 200 }, 100) === false && enrichmentIsStale({ inferredAt: 100 }, null) === false)
-check("H3/R4: frequency humanizes honestly", describeFrequency("one_of_3") === "3 referring rows" && describeFrequency("one_of_1") === "1 referring row" && describeFrequency("one_of_0") === "no referring rows" && describeFrequency("other") === "other")
+// K4: `one_of_0` is not "no referring rows" — it is the value the pre-K4 writer
+// produced for an UNRESOLVED target, where no in-degree was ever measured. The
+// predicate is kept, corrected: absence must render as absence, not as a zero.
+check("H3/R4: frequency humanizes honestly", describeFrequency("one_of_3") === "3 referring rows" && describeFrequency("one_of_1") === "1 referring row" && describeFrequency("one_of_0") === "in-degree unknown" && describeFrequency("other") === "other")
 check("H3/R4: describe is field-labeled, ordered", describeEnrichment({ role: "consumer", layerFlow: "ui→service", frequency: "one_of_2", inferredAt: 1 }) === "role consumer · layer ui→service · 2 referring rows", describeEnrichment({ role: "consumer", layerFlow: "ui→service", frequency: "one_of_2", inferredAt: 1 }))
 check("H3/R4: flags label", describeEnrichment({ isTestCode: true, inferredAt: 1 }) === "test code", describeEnrichment({ isTestCode: true, inferredAt: 1 }))
 check("H3/R4: hasDisplayableEnrichment is presence-truthful", hasDisplayableEnrichment(null) === false && hasDisplayableEnrichment({ inferredAt: 1 }) === false)
