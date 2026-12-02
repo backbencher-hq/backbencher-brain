@@ -1,0 +1,22 @@
+ONLY-REGISTERED rows total: 702
+
+    529  file-module row (X.sol -> X)
+           contracts/access/AccessControl.sol: AccessControl.sol -> AccessControl
+           contracts/access/IAccessControl.sol: IAccessControl.sol -> IAccessControl
+           contracts/access/Ownable.sol: Ownable.sol -> Ownable
+           contracts/access/Ownable2Step.sol: Ownable2Step.sol -> Ownable2Step
+    108  UNCLASSIFIED
+           contracts/proxy/Clones.sol: predictDeterministicAddress -> ptr
+           contracts/proxy/ERC1967/ERC1967Clones.sol: _getCloneHash -> ptr
+           contracts/proxy/ERC1967/ERC1967Clones.sol: cloneDeterministic -> ptr
+           contracts/proxy/ERC1967/ERC1967Clones.sol: clone -> ptr
+     58  synthesized getter target (Name())
+           contracts/access/AccessControl.sol: AccessControl -> DEFAULT_ADMIN_ROLE()
+           contracts/access/manager/AccessManager.sol: AccessManager -> ADMIN_ROLE()
+           contracts/access/manager/AccessManager.sol: AccessManager -> PUBLIC_ROLE()
+           contracts/governance/Governor.sol: Governor -> BALLOT_TYPEHASH()
+      7  loop/local candidate
+           contracts/utils/Base58.sol: _decode -> i
+           contracts/utils/Base58.sol: _decode -> j
+           contracts/utils/Base58.sol: _encode -> i
+           contracts/utils/Base64.sol: _decode -> a
