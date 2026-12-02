@@ -63,6 +63,77 @@ Two template rows are **not** engine types here and are deliberately omitted fro
 
 **Coverage arithmetic: 11 implemented / 11 applicable.** The ten canonical types julia expresses plus the two extended types (`decorates`, `part_of`) are implemented; the denominator is 14 engine types minus the three rulings (`implements`, `renders`, `mixes_in`). `script/m14/spec/julia-completeness.json` also partitions the grammar: **33 handled node types, 57 walked-and-silent types, 0 confirmed emission gaps** (the two silent call shapes — `adjoint_expression` `A'` and `broadcast_call_expression` `f.(x)` — were closed and publish `calls`). The verdict is a statement about TYPES, not about every edge: the whole-population arm's own verdict is **FAIL** on clause 1 (111,762 resolved of 241,349 edges, 46.3%; 66,191 ambiguous, 1,244 external, 62,152 other unresolved, 0 unclassed) and this page does not relabel it — see [§ The completion verdict](#the-completion-verdict-and-the-residual-it-does-not-claim).
 
+## Confidence
+
+**Verdict: the column is HONEST and it is a statement about the SPELLING, not about a resolution. It is not
+decoration, and it is not a distribution — it is a two-value contract, and the reason it has no spread is
+that julia's analyzer never chooses a binding.**
+
+The question was raised because this is the only lane of the wave with essentially no confidence
+distribution (100% of `calls` at 1.0, 100% of `uses` at 0.9). The honesty contract's test — *a distribution
+dominated by sub-0.7 rows is a heuristic, not a fact* — cannot be answered by a histogram alone: a flat
+column is either a lane that only emits facts or a lane whose number is a sticker. It was settled by
+measuring **which emission sites could emit a row the analyzer is NOT sure about**, at the site, in the
+analyzer — not from stored rows, because `parallel-indexer.ts:6486` stores `rel.confidence || 1.0`, so a
+forgotten field and a stated 1.0 are the same cell in the store.
+
+### The column's meaning, from the contract
+
+`src/ast/engine.ts:590` states the type and its range (`confidence?: number // 0.0 to 1.0`) and nothing
+more. The meaning is set by this lane's own emission sites, and it is uniform: **confidence grades how
+directly the TREE states the relation that was emitted.** It does not grade whether the target is the
+RIGHT declaration — that is resolution, and it is a different column entirely (`resolved` / `ambiguous` /
+`unresolved`, measured by `incoming-gate.ts` and reported in the ontology table above).
+
+There are exactly **three** values in the lane, and each is a rule rather than a value typed at a site:
+
+| value | rows | what it asserts |
+| --- | ---: | --- |
+| **1.0** | every type except `uses`/`instantiates`/qualified `references` | the relation is **written in this file**: an invocation expression exists, a declaration head names a supertype, a struct body names a field, `include("…")` names a path. Nothing is inferred between the syntax and the claim. |
+| **0.95** | 39 of 2,342 `references` (DataFrames.jl) / 144 of 9,174 (julia) | a **qualified** reference (`Base.Iterators.Pairs`): the path is stated, but julia spells namespace access and field access with the same node, so the edge carries one step of syntactic doubt. |
+| **0.9** | all `uses`, all `instantiates` | `uses` is a **field read** — the member name is stated, but whether the receiver is a value or a namespace is not (`obj.field` and `Base.f` are the same node); `instantiates` is a **construction call** — the callee names a type, and that the TYPE is being constructed rather than some function named like it takes the rare `TYPE_DECLARATIONS` collision to doubt. |
+
+**No value is below 0.9, and that is the defect's absence rather than its presence:** this analyzer has no
+name-resolution branch, so it has no row whose provenance is "a guess between candidates". A guess is not
+emitted with a low number — it is not emitted at all; it is published as the bare spelling and left to the
+gate to classify as `ambiguous`, which is where the 40,535 `calls` ambiguous rows above live.
+
+### The four classes where a guess COULD hide — checked at the emission site
+
+Each was measured on two arms (repo `DataFrames.jl`, 73 files, 10,286 edges; repo `julia` contiguous
+120-file prefix, 35,862 edges — the second chosen because the first carries **zero** `ccall` and a class the
+population cannot reach is not measured). Instrument `script/m14/julia3-confidence-census.ts`; evidence
+`validation/m14/measurements/julia3-confidence-df-2026-12-02.{txt,json}` and
+`…-julia120-2026-12-02.{txt,json}`.
+
+| doubt class | rows (DF / julia-120) | confidence | why 1.0 is honest |
+| --- | ---: | --- | --- |
+| **multi-method dispatch** (one file, one kind, N methods) | 2 / 14 | **1.0** | the target is the **leaf spelling the source wrote**; `f(x)` emits `calls -> f`, never `calls -> f's second method`. N methods of one name is ONE binding in julia, so there is no choice to be unsure between. |
+| **`Base.<leaf>` extension** (the pass-2 fix) | counted under cross-owner, e.g. `size`, `length` | **1.0** | the fix changed which spelling the DECLARATION publishes (`name` = leaf); it changed no call site and no target. The call was always `calls -> length` written bare in the source. **The leaf-matched call is certain about the spelling by construction** — the leniency is in the gate's `--binding-collapse`, which is a resolution rule, not an emission one. |
+| **ambiguous leaf** (cross-owner: N files declare it) | 1,843 / 7,568 | **1.0** | the row carries the **bare name** and makes no claim about which owner. Verified structurally: **1,115 of 4,636 call sites** (DF) carry more than one `calls` row and every extra row is a second written invocation on the same line (`DataFrame(rand(…))` → two calls), never a second candidate for one invocation. A guess would show as N rows for one site; zero such rows exist. |
+| **the 513-row cross-owner channel** | 1,843 / 7,568 contain it | **1.0** | these are the rows a receiver channel would resolve. They are published as `ambiguous` by the gate and as 1.0 by the analyzer, and the two are consistent because they answer different questions: *"was this call written?"* (yes — 1.0) versus *"which of the 7 `show` declarations?"* (unknown — `ambiguous`). |
+| **`ccall` into C** (a name in a **string literal**) | 0 / 918 `calls:ccall-foreign` | **1.0** | the C symbol gets its own edge (`calls -> jl_stored_inline`) marked `isForeignCall` + `foreignSymbol` + `foreignLibrary`, plus the `calls -> ccall` edge. The source states the symbol in the literal, so the spelling is certain; **the edge does not claim a Julia binding**, which is what makes 1.0 correct rather than an overclaim. `DataFrames.jl` holds no `ccall` at all — the class is unmeasured on that arm and this table says so rather than projecting. |
+
+**Two controls make the zeros mean something.** The absent-confidence detector is exercised against six
+planted records (number, 0-free number, `undefined`, `null`, `NaN`, string `"1.0"`) before any corpus row is
+read, and all six are distinguished — so `ABSENT 0` is not a detector that never looks. And the
+**1.0-is-a-name** control asserts that no 1.0 row carries a non-name target (a span, a newline, a `$(…)`
+splice): `31,216` rows at 1.0 on the julia arm, **0** with a non-name target, and **0** non-name target rows
+at any confidence in the whole arm. A 1.0 attached to a span would be a fabrication at maximum certainty;
+there is none.
+
+### What this verdict does NOT claim
+
+A 1.0 means the analyzer is certain the relation was **written**, not that the edge **resolves**. The
+whole-population arm reads 111,762 resolved of 241,349 edges (46.3%) with 66,191 ambiguous — **so a reader
+must not read "100% at 1.0" as "100% correct".** The two columns answer different questions, and the honest
+reading of julia's flat column is: **this lane emits no low-confidence row because it emits no inferred
+row.** Where it cannot name a binding, it publishes the spelling and lets the gate record the ambiguity,
+which is a more honest arrangement than a fabricated 0.6.
+
+**No fixture and no mutant are owed by this verdict** — it is a measurement of what the sites already do,
+not a change. The column was left exactly as it was.
+
 ## Supported constructs
 
 Each fixture is `validation/m14/fixtures/julia/<name>.jl` with `<name>.expectation.json` beside it.
@@ -3852,77 +3923,6 @@ throw `Aborted()` mid-loop and take the whole verifier down with no verdict, rat
 reduced population.
 
 ---
-
-## Confidence
-
-**What the column means in THIS lane: emission-certainty, not resolution-certainty.**
-
-julia is the one lane where a reader is most likely to misread the column, because its relation names
-(`calls`, `uses`) are the ones a resolution score would naturally attach to — and julia's defining feature is
-that **a bare call name often has no single right declaration to resolve to.** So this section states exactly
-what a `1.0` does and does not mean.
-
-### The complete audit, at the emission sites
-
-Every relationship this analyzer builds goes through one helper (`private rel(...)`, `real-julia-analyzer.ts:2265`)
-which takes confidence as a parameter. **All 28 call sites state a value explicitly:**
-
-```
-line   876  Contains   1.0     line  1409  PartOf       1.0
-line   910  Contains   1.0     line  1417  Calls        1.0
-line   937  Extends    1.0     line  1451  Instantiates 1.0
-line   952  Contains   1.0     line  1471  Calls        1.0
-line  1016  Contains   1.0     line  1518  Decorates    1.0
-line  1079  Contains   1.0     line  1526  Calls        1.0
-line  1116  Contains   1.0     line  1550  References   1.0
-line  1141  Contains   1.0     line  1565  Extends      1.0
-line  1228  Contains   1.0     line  1585  References   1.0
-line  1243  References 1.0     line  1607  Extends      1.0
-line  1261  Imports    1.0     line  1643  Extends      1.0
-line  1345  Exports    1.0     line  1672  References   0.95
-line  1368  Calls      1.0     line  1702  Uses         0.9
-line  1381  Calls      1.0
-```
-
-**26 sites at `1.0` · `references` at `0.95` · `uses` at `0.9` · none below `0.9`.**
-
-### Why `1.0` is honest here
-
-**In this analyzer `1.0` asserts "this relation is WRITTEN in the source."** Every one of the 26 sites is a
-*syntactic* fact:
-
-- **`contains`** — the grammar's own nesting. A `module … end` contains its members; a `struct` contains its
-  fields. The tree says so.
-- **`imports` / `exports`** — `using X: a, b`, `export a, b`. Literal syntax.
-- **`extends`** — `struct X <: Y`. Literal syntax.
-- **`calls`** — emitted only after `calleeName(node)` returns a name; `adjoint` (`A'`) and broadcast (`sqrt.(v)`)
-  are spelled in the source. The row asserts *a call to this name is written here* — which the analyzer can know.
-- **`overrides`** — gated by `identical_signature_redefinition` behind `ownsAMethodTable`, refusing
-  `!scope || scope === hit.name`. **The gate is in the code, not in the number.**
-
-**`uses` at `0.9` and `references` at `0.95` are the honest exceptions** — the two relations that name a *symbol
-read* rather than a syntactic shape, i.e. the two places where a name can mean several things.
-
-### ★ What a consumer must NOT infer from `1.0`
-
-**A `1.0` on a julia `calls` row says nothing about whether the name means one declaration or forty.** A consumer
-that filters `confidence >= 0.9` to get "certain" edges receives **every julia call, including every
-multiply-dispatched one.** The columns that publish that uncertainty are the gate's own:
-
-```
-calls   edges 121,938 · resolved 47,791 · ambiguous 40,535 · otherUnresolved 33,612
-```
-
-**Also note the store-level caveat, which applies to every lane:** `parallel-indexer.ts:6486` writes
-`rel.confidence || 1.0`, so **a value read from the store may be a default rather than a statement.** For julia
-this promotion **never fires**, because all 28 sites state a value — a fact established by reading the emission
-sites, which is the only place it can be established.
-
-### Why the emitted values were not changed
-
-**Marking a true syntactic fact below `1.0` would understate what the analyzer knows.** The ambiguity a reader
-might expect the column to carry is real, but it is **already published** in `resolved` / `ambiguous` / the
-cross-owner channel — the columns built for it. The correct repair was documentation, and this section is it.
 
 ## Evidence pointers
 
