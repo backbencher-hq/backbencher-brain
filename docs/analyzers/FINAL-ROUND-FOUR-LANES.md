@@ -3046,3 +3046,44 @@ and said so, which is why the number is trustworthy.
 100% on the few edges they emit — a real, if thin, signal — and `.sass`'s 57-edge wall is a genuine measurement
 of what the wrong grammar does to indented input. The honest statement is the per-spelling table **with the
 grammar note beside it**, which is what the lane published.
+
+## R67 — scss's `Extends` respell regressed the fixtures, and the lead could not reproduce the path
+
+scss's in-flight `Extends` change takes the lane from **15/15 to 12/15**:
+
+```
+FAIL  scss/control-flow-and-extend
+FAIL  scss/extend-target-recovered-from-broken-node
+FAIL  scss/invocation-and-inheritance-labels
+```
+
+**The measured cause, on the real fixture:**
+
+```
+validation/m14/fixtures/scss/control-flow-and-extend.scss
+  extends: {"from":".card","target":"validation/m14/fixtures/scss/control-flow-and-extend::.btn","line":16}
+  fixture EXPECTS: .btn  (bare)
+```
+
+**The respell is qualifying a `.class` target**, and the fixture pins the bare spelling. **The fixture is right and
+the respell is wrong for this shape:** a `%placeholder` is **file-scoped** (qualifying it is the collision fix),
+while a `.class`/element selector is **NOT** — `@extend h1` in `_type.scss` referring to a rule `_reboot.scss`
+declares is a **cross-file** reference and leaving it unresolved is correct, as the lane measured.
+
+**So the predicate must be shape-sensitive, not type-sensitive:** `Extends` is rewritable only where the target
+is a `%placeholder` this file declares.
+
+### The lead could NOT reproduce it, and that is recorded rather than papered over
+
+Synthetic probes all stay **bare**:
+
+```
+declared BEFORE extend   target=[".btn"]  qualified=false
+declared AFTER extend    target=[".btn"]  qualified=false
+@extend %badge           qualified=false      @extend button   qualified=false
+```
+
+…while the **real fixture file** qualifies. **The lead did not isolate the path that triggers it**, and told the
+lane so explicitly rather than asserting a mechanism it had not found. **A reproduction that works on the
+fixture and not on a synthetic probe means the synthetic probe is not measuring the fixture's path** — the
+same lesson as the `@each`-vs-`@extend` misdiagnosis an hour earlier.
