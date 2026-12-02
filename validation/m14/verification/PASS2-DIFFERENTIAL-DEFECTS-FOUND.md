@@ -165,3 +165,59 @@ rule is too strong for hyphenated custom elements and the fix needs narrowing.
 
 **And all four: pin the differential invocation in the lane's evidence page so the next reader does not repeat
 my error** — `--lang <value> --repo <value>`, two separate argv tokens.
+
+---
+
+## ★ UPDATE — DEFECT 1 IS CLOSED, AND IT WAS TWO DEFECTS WITH A LESSON IN THE SECOND
+
+Verified by the Lead from HEAD (`df411df70`):
+
+```
+before: files=40 truth=1905 covered=1890 (99.2%) MISSING=15 | analyzer-edges=1433 unexplained=0
+after:  files=40 truth=1902 covered=1902 (100%)   MISSING=0  | analyzer-edges=1436 unexplained=0
+60-file draw: truth=3174 covered=3174 (100%) MISSING=0 — the fix holds OFF-SAMPLE
+```
+
+**Defect 1a (analyzer, 12 of 15)** — exactly as diagnosed: `isClaimedCallee`'s 6-hop climb suppressed the
+callee's `object:`-position receiver. New `isClaimedCalleeOrWrapper` stops the climb the moment the node is
+reached *through* a `member_expression`'s `object:` field, **only from the member branch**; the identifier
+branch keeps `isClaimedCalleeDirect`. Edges **+3 exactly** (1,433 → 1,436), `resolved` unchanged, no other
+label moved.
+
+**Defect 1b (ORACLE, the last 3)** — `emit IERC1967.Upgraded(x)`: the analyzer correctly emitted
+`calls -> Upgraded`; **the oracle emitted `uses -> Upgraded`.** A truth-side falsehood. Two causes:
+1. `isEmitName` climbed only `expression`/`struct_expression`, never `member_expression`, so the qualified
+   property was never recognised as an emit name.
+2. **Even after widening it, nothing changed** — because the *member* branch of the uses pass claims the row
+   and `continue`s **before** the `isEmitName` guard is reachable.
+
+### ★★ THE FLEET-LEVEL LESSON FROM 1b, WHICH IS WORTH MORE THAN THE 15 ROWS
+
+**A guard that exists downstream of a branch which has already claimed the row is DEAD CODE, and it looks
+implemented.** Widening the predicate was necessary and **not sufficient**; the guard also had to move *into*
+the branch. A reader (or a future agent) checking "is the emit case handled?" would find `isEmitName`, see it
+called, and conclude yes.
+
+**This oracle has now produced three truth-side falsehoods of the same kind** (2 modifier cases already in its
+header, plus these 3 emits). **In all three the ANALYZER was right and the TRUTH was wrong** — which is the
+direction that silently inflates a lane's apparent defect count and, if acted on blindly, would make an analyzer
+worse.
+
+### The fixture that makes it load-bearing
+`receiver-is-a-read-sol27.sol` pins **both** directions of the impostor: `calls -> extract` and
+`calls -> toBytes` must still fire, and `uses -> extract` / `uses -> toBytes` are **forbidden** — so the fix
+cannot trade a missing read for a double emission. The mutant restoring the 6-hop climb drops the fixture from
+**22 edges to 20** (`tail` and `head` both vanish). **Load-bearing, not decorative.**
+
+## Revised status of the four defects
+
+| # | lane | status |
+| --- | --- | --- |
+| 1 | solidity | **CLOSED** — MISSING 15 → 0, on-sample and off-sample, fixture + mutant proven |
+| 2 | julia | **RECLASSIFIED** — not analyzer defects: 4 oracle false positives (see `PASS2-JULIA-ORACLE-VERIFIED.md`) plus a real oracle bug (`using .Core` → `.Core`), which is 23.3% of `imports` failures |
+| 3 | vue | **OPEN** — both directions of `imports` in one file |
+| 4 | svelte | **OPEN** — `my-custom-element`, and it questions pass 1's lowercase rule |
+
+**Two of the four "analyzer defects" I reported were the ORACLE's, not the analyzer's.** MISSING is a statement
+about the truth side's output; **every MISSING row must be adjudicated against the source before it is called a
+defect.**
