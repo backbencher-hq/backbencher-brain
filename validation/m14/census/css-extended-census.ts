@@ -75,6 +75,10 @@ const ROOT = resolve(import.meta.dir, "../../..")
  * checkout that has a `.corpus` and no variable.
  */
 const CORPUS = process.env.BB_CORPUS_ROOT ? resolve(process.env.BB_CORPUS_ROOT) : resolve(ROOT, ".corpus")
+// WHAT TO WRITE INTO THE ARTIFACT. Absolute when the variable drove the run (it may be any tree), and
+// the repo-relative default spelling when it did not, so existing consumers that match on `.corpus`
+// keep working.
+const CORPUS_LABEL = process.env.BB_CORPUS_ROOT ? CORPUS : ".corpus"
 const OUT = resolve(ROOT, "validation/m14/measurements/css-extended-census.json")
 const POP_OUT = resolve(ROOT, "validation/m14/measurements/css-population.json")
 
@@ -470,7 +474,12 @@ if (counts.filesRead + counts.filesFailed !== counts.files) {
 // ── write ───────────────────────────────────────────────────────────────────────────────────────
 const artifact = {
   instrument: "validation/m14/census/css-extended-census.ts",
-  populationRule: "git-tracked per checkout · exts css,less,sass (script/m14/language-extensions.ts) · present on disk · <=1MiB · dedup realpath · root .corpus",
+  // THE RULE STRING MUST NAME THE ROOT THE RUN ACTUALLY READ. This said `root .corpus` while the
+  // resolution above had already started honouring `BB_CORPUS_ROOT` — so a run over 199 repository
+  // roots stamped a 23-repo path onto its own artifact. A consumer reading `root` to decide what the
+  // numbers describe would be told the wrong tree, which is the same defect as a stale population
+  // string and is invisible to every check because the numbers themselves are correct.
+  populationRule: `git-tracked per checkout · exts css,less,sass (script/m14/language-extensions.ts) · present on disk · <=1MiB · dedup realpath · root ${CORPUS_LABEL}`,
   population: {
     tracked: trackedTotal,
     admitted: allFiles.length,
@@ -511,7 +520,8 @@ writeFileSync(OUT, JSON.stringify(artifact, null, 2))
 writeFileSync(POP_OUT, JSON.stringify({
   instrument: "validation/m14/census/css-extended-census.ts (population half)",
   rule: artifact.populationRule,
-  root: ".corpus",
+  // THE PATH THAT WAS READ, not the path the script used to default to.
+  root: CORPUS_LABEL,
   extensions: EXTS,
   capBytes: CAP_BYTES,
   tracked: trackedTotal,
