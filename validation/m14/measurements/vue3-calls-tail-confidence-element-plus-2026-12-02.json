@@ -1,0 +1,417 @@
+{
+  "instrument": "script/m14/vue3-calls-tail-confidence.ts",
+  "generatedAt": "2026-12-02T23:39:59.732Z",
+  "head": "12ba6d1e677dd9a5bf54ecbcea001e26a1db3ad4",
+  "query": "repo=element-plus: parseFile() over every git-tracked *.vue (<=512KB, detected vue); for each relationship with type==\"calls\" classify confidence at the EMISSION SITE (undefined/null/NaN/string never folded into 1.0) and test whether the target names a symbol declared anywhere in element-plus's .vue + .ts/.tsx/.js/.jsx tracked set",
+  "population": {
+    "repo": "element-plus",
+    "repoPath": "/home/ishaq2321/bb_tests/repositories/element-plus",
+    "vueTracked": 1008,
+    "vueAdmitted": 1008,
+    "vueParsed": 1008,
+    "overCap": 0,
+    "scriptFilesTracked": 1215,
+    "scriptScanned": 1215,
+    "declaredNames": 7688
+  },
+  "calls": {
+    "rows": 7105,
+    "boundRows": 4275,
+    "unboundRows": 2830,
+    "boundPct": 60.2,
+    "unboundPct": 39.8,
+    "distinctTargets": 1046,
+    "distinctBoundTargets": 833,
+    "distinctUnboundTargets": 213
+  },
+  "bands": [
+    "=1.0",
+    "0.9-<1.0",
+    "0.85-<0.9",
+    "0.7-<0.85",
+    "<0.7",
+    "=0",
+    "ABSENT",
+    "null",
+    "NaN",
+    "nonnumber"
+  ],
+  "confidenceOfBound": {
+    "=1.0": 0,
+    "0.9-<1.0": 4275,
+    "0.85-<0.9": 0,
+    "0.7-<0.85": 0,
+    "<0.7": 0,
+    "=0": 0,
+    "ABSENT": 0,
+    "null": 0,
+    "NaN": 0,
+    "nonnumber": 0
+  },
+  "confidenceOfUnbound": {
+    "=1.0": 0,
+    "0.9-<1.0": 2830,
+    "0.85-<0.9": 0,
+    "0.7-<0.85": 0,
+    "<0.7": 0,
+    "=0": 0,
+    "ABSENT": 0,
+    "null": 0,
+    "NaN": 0,
+    "nonnumber": 0
+  },
+  "topUnboundNames": [
+    {
+      "name": "computed",
+      "rows": 578,
+      "confs": {
+        "0.9-<1.0": 578
+      },
+      "samples": [
+        "docs/.vitepress/vitepress/components/common/vp-markdown.vue:13 vp-markdown -> computed",
+        "docs/.vitepress/vitepress/components/demo/vp-source-code.vue:18 vp-source-code -> computed",
+        "docs/.vitepress/vitepress/components/demo/vp-source-code.vue:25 vp-source-code -> computed"
+      ]
+    },
+    {
+      "name": "map",
+      "rows": 128,
+      "confs": {
+        "0.9-<1.0": 128
+      },
+      "samples": [
+        "docs/.vitepress/vitepress/components/demo/vp-source-code.vue:41 setupFolding -> map",
+        "docs/.vitepress/vitepress/components/globals/icons.vue:74 icons -> map",
+        "docs/.vitepress/vitepress/components/globals/main-color.vue:6 main-color -> map"
+      ]
+    },
+    {
+      "name": "watch",
+      "rows": 122,
+      "confs": {
+        "0.9-<1.0": 122
+      },
+      "samples": [
+        "docs/.vitepress/vitepress/components/common/vp-theme-toggler.vue:15 vp-theme-toggler -> watch",
+        "docs/.vitepress/vitepress/components/common/vp-theme-toggler.vue:22 vp-theme-toggler -> watch",
+        "docs/.vitepress/vitepress/components/demo/vp-source-code.vue:98 vp-source-code -> watch"
+      ]
+    },
+    {
+      "name": "is",
+      "rows": 96,
+      "confs": {
+        "0.9-<1.0": 96
+      },
+      "samples": [
+        "packages/components/anchor/src/anchor-link.vue:48 ElAnchorLink -> is",
+        "packages/components/button/src/button.vue:78 ElButton -> is",
+        "packages/components/button/src/button.vue:79 ElButton -> is"
+      ]
+    },
+    {
+      "name": "includes",
+      "rows": 81,
+      "confs": {
+        "0.9-<1.0": 81
+      },
+      "samples": [
+        "docs/.vitepress/vitepress/components/globals/contributors.vue:13 withSize -> includes",
+        "docs/.vitepress/vitepress/components/globals/icons.vue:76 icons -> includes",
+        "docs/.vitepress/vitepress/components/globals/overview.vue:109 overview -> includes"
+      ]
+    },
+    {
+      "name": "nextTick",
+      "rows": 76,
+      "confs": {
+        "0.9-<1.0": 76
+      },
+      "samples": [
+        "docs/.vitepress/vitepress/components/common/vp-theme-toggler.vue:67 beforeChange -> nextTick",
+        "docs/.vitepress/vitepress/components/demo/vp-source-code.vue:99 vp-source-code -> nextTick",
+        "docs/.vitepress/vitepress/components/globals/overview.vue:128 overview -> nextTick"
+      ]
+    },
+    {
+      "name": "unref",
+      "rows": 69,
+      "confs": {
+        "0.9-<1.0": 69
+      },
+      "samples": [
+        "docs/examples/table-v2/selection.vue:93 selection -> unref",
+        "packages/components/carousel/src/carousel-item.vue:61 carousel-item -> unref",
+        "packages/components/carousel/src/carousel-item.vue:62 carousel-item -> unref"
+      ]
+    },
+    {
+      "name": "reactive",
+      "rows": 58,
+      "confs": {
+        "0.9-<1.0": 58
+      },
+      "samples": [
+        "docs/.vitepress/vitepress/components/globals/parallax-home.vue:21 parallax-home -> reactive",
+        "docs/examples/avatar/basic.vue:31 basic -> reactive",
+        "docs/examples/avatar/fit.vue:15 fit -> reactive"
+      ]
+    },
+    {
+      "name": "inject",
+      "rows": 57,
+      "confs": {
+        "0.9-<1.0": 57
+      },
+      "samples": [
+        "packages/components/anchor/src/anchor-link.vue:44 ElAnchorLink -> inject",
+        "packages/components/avatar/src/avatar.vue:40 ElAvatar -> inject",
+        "packages/components/breadcrumb/src/breadcrumb-item.vue:37 ElBreadcrumbItem -> inject"
+      ]
+    },
+    {
+      "name": "onMounted",
+      "rows": 54,
+      "confs": {
+        "0.9-<1.0": 54
+      },
+      "samples": [
+        "docs/.vitepress/vitepress/components/demo/vp-source-code.vue:97 vp-source-code -> onMounted",
+        "docs/.vitepress/vitepress/components/globals/overview.vue:127 overview -> onMounted",
+        "docs/.vitepress/vitepress/components/globals/parallax-home.vue:123 parallax-home -> onMounted"
+      ]
+    },
+    {
+      "name": "b",
+      "rows": 53,
+      "confs": {
+        "0.9-<1.0": 53
+      },
+      "samples": [
+        "packages/components/anchor/src/anchor.vue:73 ElAnchor -> b",
+        "packages/components/avatar/src/avatar.vue:53 ElAvatar -> b",
+        "packages/components/button/src/button.vue:75 ElButton -> b"
+      ]
+    },
+    {
+      "name": "forEach",
+      "rows": 50,
+      "confs": {
+        "0.9-<1.0": 50
+      },
+      "samples": [
+        "docs/.vitepress/vitepress/components/globals/icons.vue:55 icons -> forEach",
+        "docs/.vitepress/vitepress/components/globals/icons.vue:60 icons -> forEach",
+        "docs/examples/cascader/custom-header-footer.vue:71 custom-header-footer -> forEach"
+      ]
+    },
+    {
+      "name": "toRef",
+      "rows": 48,
+      "confs": {
+        "0.9-<1.0": 48
+      },
+      "samples": [
+        "docs/.vitepress/vitepress/components/vp-demo.vue:49 vp-demo -> toRef",
+        "packages/components/button/src/button-group.vue:24 ElButtonGroup -> toRef",
+        "packages/components/button/src/button-group.vue:25 ElButtonGroup -> toRef"
+      ]
+    },
+    {
+      "name": "m",
+      "rows": 43,
+      "confs": {
+        "0.9-<1.0": 43
+      },
+      "samples": [
+        "packages/components/anchor/src/anchor.vue:74 ElAnchor -> m",
+        "packages/components/anchor/src/anchor.vue:75 ElAnchor -> m",
+        "packages/components/avatar/src/avatar.vue:54 ElAvatar -> m"
+      ]
+    },
+    {
+      "name": "catch",
+      "rows": 41,
+      "confs": {
+        "0.9-<1.0": 41
+      },
+      "samples": [
+        "docs/examples/dialog/basic-usage.vue:35 handleClose -> catch",
+        "docs/examples/drawer/basic-usage.vue:62 handleClose -> catch",
+        "docs/examples/drawer/basic-usage.vue:74 confirmClick -> catch"
+      ]
+    },
+    {
+      "name": "provide",
+      "rows": 39,
+      "confs": {
+        "0.9-<1.0": 39
+      },
+      "samples": [
+        "packages/components/anchor/src/anchor.vue:245 ElAnchor -> provide",
+        "packages/components/breadcrumb/src/breadcrumb.vue:31 ElBreadcrumb -> provide",
+        "packages/components/button/src/button-group.vue:21 ElButtonGroup -> provide"
+      ]
+    },
+    {
+      "name": "toLowerCase",
+      "rows": 38,
+      "confs": {
+        "0.9-<1.0": 38
+      },
+      "samples": [
+        "docs/.vitepress/vitepress/components/globals/icons.vue:76 icons -> toLowerCase",
+        "docs/.vitepress/vitepress/components/globals/icons.vue:76 icons -> toLowerCase",
+        "docs/.vitepress/vitepress/components/globals/overview.vue:107 overview -> toLowerCase"
+      ]
+    },
+    {
+      "name": "setTimeout",
+      "rows": 37,
+      "confs": {
+        "0.9-<1.0": 37
+      },
+      "samples": [
+        "docs/examples/autocomplete/custom-header-footer.vue:63 querySearchAsync -> setTimeout",
+        "docs/examples/autocomplete/custom-loading.vue:80 querySearchAsync -> setTimeout",
+        "docs/examples/autocomplete/remote-search.vue:41 querySearchAsync -> setTimeout"
+      ]
+    },
+    {
+      "name": "slice",
+      "rows": 33,
+      "confs": {
+        "0.9-<1.0": 33
+      },
+      "samples": [
+        "docs/.vitepress/vitepress/components/demo/vp-source-code.vue:59 setupFolding -> slice",
+        "docs/.vitepress/vitepress/components/globals/neutral-color.vue:119 neutral-color -> slice",
+        "docs/.vitepress/vitepress/components/globals/neutral-color.vue:129 neutral-color -> slice"
+      ]
+    },
+    {
+      "name": "h",
+      "rows": 33,
+      "confs": {
+        "0.9-<1.0": 33
+      },
+      "samples": [
+        "docs/examples/date-picker/custom-prefix-icon.vue:22 custom-prefix-icon -> h",
+        "docs/examples/input-otp/separator.vue:15 castSeparator -> h",
+        "docs/examples/message-box/customization.vue:12 open -> h"
+      ]
+    },
+    {
+      "name": "isArray",
+      "rows": 32,
+      "confs": {
+        "0.9-<1.0": 32
+      },
+      "samples": [
+        "docs/.vitepress/vitepress/components/globals/vp-api-function.vue:27 vp-api-function -> isArray",
+        "docs/examples/table-v2/tree-data.vue:97 unflatten -> isArray",
+        "packages/components/autocomplete/src/autocomplete.vue:181 ElAutocomplete -> isArray"
+      ]
+    },
+    {
+      "name": "querySelector",
+      "rows": 29,
+      "confs": {
+        "0.9-<1.0": 29
+      },
+      "samples": [
+        "docs/.vitepress/vitepress/components/demo/vp-source-code.vue:32 setupFolding -> querySelector",
+        "docs/.vitepress/vitepress/components/demo/vp-source-code.vue:90 setupFolding -> querySelector",
+        "docs/.vitepress/vitepress/components/globals/icons.vue:44 copySvgIcon -> querySelector"
+      ]
+    },
+    {
+      "name": "toDate",
+      "rows": 29,
+      "confs": {
+        "0.9-<1.0": 29
+      },
+      "samples": [
+        "packages/components/date-picker-panel/src/date-picker-com/basic-month-table.vue:147 basic-month-table -> toDate",
+        "packages/components/date-picker-panel/src/date-picker-com/basic-quarter-table.vue:166 updateQuarterCell -> toDate",
+        "packages/components/date-picker-panel/src/date-picker-com/basic-year-table.vue:65 datesInYear -> toDate"
+      ]
+    },
+    {
+      "name": "onBeforeUnmount",
+      "rows": 28,
+      "confs": {
+        "0.9-<1.0": 28
+      },
+      "samples": [
+        "docs/examples/mention/loading.vue:37 loading -> onBeforeUnmount",
+        "packages/components/anchor/src/anchor-link.vue:80 ElAnchorLink -> onBeforeUnmount",
+        "packages/components/autocomplete/src/autocomplete.vue:472 ElAutocomplete -> onBeforeUnmount"
+      ]
+    },
+    {
+      "name": "then",
+      "rows": 25,
+      "confs": {
+        "0.9-<1.0": 25
+      },
+      "samples": [
+        "docs/.vitepress/vitepress/components/vp-app.vue:50 vp-app -> then",
+        "docs/examples/dialog/basic-usage.vue:32 handleClose -> then",
+        "docs/examples/drawer/basic-usage.vue:59 handleClose -> then"
+      ]
+    }
+  ],
+  "control": [
+    {
+      "label": "undefined",
+      "want": "ABSENT",
+      "got": "ABSENT",
+      "band": "ABSENT",
+      "ok": true
+    },
+    {
+      "label": "null",
+      "want": "null",
+      "got": "null",
+      "band": "null",
+      "ok": true
+    },
+    {
+      "label": "NaN",
+      "want": "NaN",
+      "got": "NaN",
+      "band": "NaN",
+      "ok": true
+    },
+    {
+      "label": "string",
+      "want": "nonnumber",
+      "got": "nonnumber",
+      "band": "nonnumber",
+      "ok": true
+    },
+    {
+      "label": "0",
+      "want": "number",
+      "got": "number",
+      "band": "=0",
+      "ok": true
+    },
+    {
+      "label": "0.5",
+      "want": "number",
+      "got": "number",
+      "band": "<0.7",
+      "ok": true
+    },
+    {
+      "label": "1",
+      "want": "number",
+      "got": "number",
+      "band": "=1.0",
+      "ok": true
+    }
+  ],
+  "controlOk": true
+}

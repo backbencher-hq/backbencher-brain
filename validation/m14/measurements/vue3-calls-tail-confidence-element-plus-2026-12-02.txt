@@ -1,0 +1,24 @@
+HEAD 12ba6d1e677dd9a5bf54ecbcea001e26a1db3ad4
+repo=element-plus vueAdmitted=1008 parsed=1008 scriptScanned=1215 declaredNames=7688
+
+calls rows=7105  bound=4275 (60.2%)  UNBOUND=2830 (39.8%)
+distinct targets=1046  boundNames=833  unboundNames=213
+
+band        bound    unbound  unbound%  
+0.9-<1.0    4275     2830     100       
+
+CONTROL PASS — undefined->ABSENT null->null NaN->NaN string->nonnumber 0->=0 0.5-><0.7 1->=1.0
+
+TOP UNBOUND NAMES
+  computed                   rows=578   {"0.9-<1.0":578}
+  map                        rows=128   {"0.9-<1.0":128}
+  watch                      rows=122   {"0.9-<1.0":122}
+  is                         rows=96    {"0.9-<1.0":96}
+  includes                   rows=81    {"0.9-<1.0":81}
+  nextTick                   rows=76    {"0.9-<1.0":76}
+  unref                      rows=69    {"0.9-<1.0":69}
+  reactive                   rows=58    {"0.9-<1.0":58}
+  inject                     rows=57    {"0.9-<1.0":57}
+  onMounted                  rows=54    {"0.9-<1.0":54}
+  b                          rows=53    {"0.9-<1.0":53}
+  forEach                    rows=50    {"0.9-<1.0":50}
