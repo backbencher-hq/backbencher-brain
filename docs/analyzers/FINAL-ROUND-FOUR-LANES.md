@@ -2360,3 +2360,59 @@ theirs.
 | scss | 3 | 15/15 | 28/28 | 553 partition EXACT (six classes, verified by re-adding); `SCSS-STATE.md` 16,414 B; **BOOM not claimed, correctly** |
 | html | 1 | 20/20 | — | bindFAIL 1 traced and fixed at the JS claim gate; `causeOK 0` and 90,858 unresolved remain |
 | css | 0 | 25/25 | — | census found ONLY its own tokeniser's artefact (`var`/`steps`/`cubic-bezier` are never emitted — lead probed it); `causeOK 0`, one spelling of three measured |
+
+## R56 — css: four of five conditions, honestly stated, and the lead found a fifth defect in its own fix
+
+CSS closed with `1,295` files across **all three admitted spellings** (not the 1,174 single-spelling figure the
+lead's brief measured), and every number checks:
+
+```
+485,763 edges = 480,643 resolved + 4,803 extOK + 317 wall (181 ambiguous + 136 unresolved)
+1,174 + 54 + 67 = 1,295                       EXACT
+181 + 136 = 317                               EXACT
+480,643 + 4,803 + 317 = 485,763               EXACT
+```
+
+**It settled both of the lead's predictions by execution, and one came back against the lead's expectation:**
+`@keyframes`/`animation` — **sibling-declared drops are 0 across 1,295 files**, 2,517 same-file refs confirmed.
+And `var(--x)` is **not** a mispricing: 5,641 marked reads split 4,803 not-declared / 838 project-declared, and
+`extOK` of 4,803 **equals the not-declared count exactly**, so the two classes provably never share a bucket.
+
+**Its `causeOK = 0` proof is the round's best mechanism argument, and the lead verified the code:**
+
+```ts
+export function targetOwner(tgt: string): string | null {
+  const dot = tgt.lastIndexOf(".")
+  if (dot <= 0) return null          // <- a bare target has NO owner
+  return tgt.slice(0, dot)
+}
+```
+
+The cause claim verifies only when `claim.base === targetOwner(target)`, so **a cause on a bare target is
+refuted by construction.** Measured over all 485,763 rows: **442,262 (91.0%) are bare**; of the 43,501 dotted,
+only **11** have an identifier-shaped owner. Emitting the claim would have **manufactured `causeFAIL`**. The
+price went into the declaration instead — three rulings summing to exactly the 317 wall, each with a run
+command and a `wouldFail`.
+
+It also found the clauses were green **because nothing was claimed**, and that **the rulings were keyed by class
+name while the gate looks causes up by identifier value — two namespaces that cannot intersect.** That is a
+sixth defect shape and it is the lead's ledger entry, not css's.
+
+**Left open, priced, not written over:** 150 `animation:` names emitted as **no row** — a reference to a name
+declared nowhere is *invisible*, while `var(--x)` to an undeclared property is *priced*. That asymmetry is a
+real finding, priced at 150, and left because emitting them changes a population that closes exactly. And
+**the citation audit of `css.md` is incomplete** — the trackedness check ran (zero CSS rows, planted fake
+citation proved refutable) but that is not the same claim.
+
+### The lead found a defect in css's own fix, and one in the lead's tooling
+
+**1. The artifact stamped the wrong root.** CSS fixed `CORPUS` to honour `BB_CORPUS_ROOT`, but the artifact's
+`root` field and `populationRule` string still carried the hardcoded `".corpus"`. A run over **199** repository
+roots published a **23-repo** path beside its own numbers — invisible to every check, because **the numbers
+themselves are correct**. Fixed (`db967b1d0`): both now derive from the corpus actually read; the regenerated
+artifact records `root: /home/ishaq2321/bb_tests/repositories`, `admitted: 1295`, matching the lane exactly.
+
+**2. The lead was running m14 census instruments with the wrong runtime.** `import.meta.dir` is `undefined`
+under **tsx** ESM and works under **bun** — and **107 scripts in this tree use it**. The census died on a path
+resolution that looked like a script bug and was the lead's invocation. Recorded here so the next reader does
+not spend the same time on it: **these instruments are bun scripts.**
