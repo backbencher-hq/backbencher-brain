@@ -1,0 +1,58 @@
+  owner channel (production rule, modelled): 325 row(s) carried metadata.owner · resolved 4 · declined 321 (ownerAbsent 306 · ownerAmbiguous 12 · direct 4 · noMember 3)
+  owner channel vs name model: 0 row(s) the name count called ambiguous/unresolved and the channel resolves; 63 row(s) the channel DECLINED whose name would have resolved — production holds those NULL (withdrawn binding)
+  qualified-name join: 0 row(s) resolved by the qualified-name join (the name model alone would not have resolved them) — slash branch: 0 of 2257 row(s) asked · namespace branch: 0 of 0 row(s) asked (the namespace branch is STRUCTURALLY IMPOSSIBLE in this language: no file publishes a module-kind symbol, so no bare target can be qualified)
+  case fold (project key space): 0 row(s) moved from unresolved to a declaration whose spelling differs only in case (this language is not opt-in: the fold is inert)
+  module-qualified resolution: 0 row(s) retargeted from '<Module>.<name>' to the leaf, because the claimed module's file is the ONE file in the repo declaring that name
+  module channel: 0 row(s) resolved through it — the claimed module's file declares the name once, so the qualified spelling names that declaration even where the bare name is NOT unique project-wide
+  module channel refusals: 0 row(s) where the module's file declares the name NOWHERE (a re-export, an unpublished record selector, or a class-instance name) and 0 where it declares it more than once
+  implements class-like resolution: 0 row(s) resolved by the class-like rule (the key's CLASS declarations under the bare, then the parenthesised, spelling; a member of the same name is not a rival for an `implements` row)
+residual gate — vue
+scope: WHOLE admitted population, production scope
+arm: default (no --binding-collapse; this lane declares no two-file declaration)
+
+POPULATION — 1155 parsed of 1155 sampled · corpus 1155 files across 6 repos · admitted .vue (SOURCE: the CALLER'S ARGUMENT (an explicit set — deliberate, and the table's set is printed beside it)) (the ROUTER'S ONE TABLE says: .vue — SAME as this run) (one spelling) · parse failures 0 · degraded (regex fallback) 0 · files returning NO symbols AND NO relationships: UNSTATED
+
+type           edges     resolved  ofWhich  amb(decl)  unresolved  extOK    ext?   extFAIL  bindFAIL  causeFAIL  residual% 
+  INTENT CLOSURE: every row closes — intended+sameFileUnproven+arbitraryTwin+nothingAnywhere+noTarget == edges.
+
+  CLAIM-CARRYING AMBIGUOUS EDGES — the amb(decl) column is NOT claim-aware. Its claim-carrying
+  share, BY CLAIM KIND: 39 of this lane's 394 ambiguous edge(s) carry a claim — 0 VERIFIED · 0 NOT verified · 0 REFUTED · 0 CONTRADICTED · 39 OWN-FILE-SILENT · 0 n/a.
+    owner            VERIFIED 0 · not verified 0 · REFUTED 0 · CONTRADICTED 0 · OWN-FILE-SILENT 39 · n/a 0
+  ^ 39 OWN-FILE-SILENT: only ANOTHER file declares the target. **THIS IS NOT A
+    REFUTATION.** css's marker means "THIS FILE declares no --x" (real-css-analyzer.ts:115), and a
+    PER-FILE claim cannot be refuted by another file's declaration — yet the arbiter checked the
+    PROJECT key space and called all 180 of css's ambiguous edges contradicted. Some generic markers
+    are instead about a NAME'S ORIGIN (isStdlib, stdlibModule, nimStdlibModule), which this project
+    declaring a same-named symbol does not falsify either. A per-MARKER scope table would settle it
+    and does not exist, so this class is reported WITH ITS COUNT and NOT as a failure.
+  A CLAIM IS NOT A RESOLUTION: the outcome is deliberately untouched, because an edge can be BOTH
+  ambiguous and file-shaped, and subtracting the claim would HIDE a real collision rather than
+  resolve it. Size the repairable work from the VERIFIED count, not the raw amb(decl) column.
+
+CLOSURE — every edge must land in exactly one printed bucket (the goal: NO unknown edges):
+  calls          CLOSED — every edge in one printed bucket (7956)
+  uses           CLOSED — every edge in one printed bucket (5601)
+  contains       CLOSED — every edge in one printed bucket (1469)
+  imports        CLOSED — every edge in one printed bucket (3898)
+  references     CLOSED — every edge in one printed bucket (3569)
+  exports        CLOSED — every edge in one printed bucket (146)
+  extends        CLOSED — every edge in one printed bucket (10)
+  instantiates   CLOSED — every edge in one printed bucket (16)
+  TOTAL          CLOSED — every edge in one printed bucket (24926)
+  "ofWhich" = resolved edges on a name with MORE THAN ONE declaration in the project — an
+  UPPER BOUND on arbitrary bindings, not a count of them: both resolvers prefer the edge's own
+  FILE second, so a collision the own file settles uniquely is determinate. Only the store can
+  split it (the indexer measures 37,318 of 49,729 such picks as WRONG). 0 = no colliding name.
+----------------------------------------------------------------------------------------------------------------
+calls          7956      1364      0        303        2244        427      0      0        0         0          32.0%     
+imports        3898      0         0        0          1086        1205     1605   0        0         0          27.9%     
+references     3569      2070      0        21         707         374      0      0        0         0          20.4%     
+uses           5601      4123      0        41         396         194      0      0        0         0          7.8%      
+exports        146       2         0        0          23          0        0      0        0         0          15.8%     
+instantiates   16        0         0        1          9           0        0      0        0         0          62.5%     
+extends        10        7         0        0          2           1        0      0        0         0          20.0%     
+contains       1469      1469      965      0          0           0        0      0        0         0          0.0%      
+----------------------------------------------------------------------------------------------------
+TOTAL          24926     10536     965      394        5176        2201     1605   0        0         0          22.3%     
+
+resolved 42.3%   residual 5570 of 24926   extFAIL 0  bindFAIL 0  causeFAIL 0
