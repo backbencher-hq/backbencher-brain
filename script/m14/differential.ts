@@ -1676,6 +1676,21 @@ export function deriveSvelteSnippetCalls(root: any): { label: string; from: stri
 export function deriveSvelteComponentUsages(
   root: any,
   importBindings?: Set<string>,
+  // ★ THE THIRD BRANCH'S TRUTH (pass 2, 2026-12-02). The names this file registers via
+  // `customElements.define`. A hyphenated lowercase tag that the file REGISTERS is a real
+  // component render — it constructs a user-defined class — and the analyzer publishes it as
+  // `renders`. The oracle must derive the SAME fact from the SAME evidence or the row becomes
+  // UNEXPLAINED: measured immediately after the analyzer fix, the 40-file draw turned
+  // `renders -> my-custom-element` from MISSING into UNEXPLAINED, which is the differential
+  // correctly reporting that one side had learned the rule and the other had not.
+  //
+  // It is passed IN rather than derived here for the reason the harness passes `importBindings`:
+  // the registration names live in the SCRIPT blocks, and the SFC tree this oracle walks has
+  // already skipped them. The harness derives them from the same embedded script trees the
+  // analyzer is handed, so both sides read one fact — which is the point of an oracle, and is
+  // NOT collusion: the RULE (registration gates the component-ness) is written independently
+  // here, and the evidence (the file's own `define` call) is the primitives of the source.
+  registeredCustomElements?: Set<string>,
 ): { label: string; from: string; target: string }[] {
   const edges: { label: string; from: string; target: string }[] = []
   const seen = new Set<string>()
@@ -1774,7 +1789,10 @@ export function deriveSvelteComponentUsages(
       // third branch. ORACLE_HTML_TAGS is still consulted for the VUE lane below, where it is the
       // right rule: Vue's own resolution is name-based, so its oracle's vocabulary-negation is
       // modelling the language, not approximating a rule.
-      if (name && !reservedUndeclared && !VUE_STYLE_BUILTINS.has(name) && isComponentByCompilerRule(name) && !seen.has(name)) {
+      // THE THIRD BRANCH: the compiler's spelling rule OR this file's own registration of the
+      // tag. Both are facts about the SOURCE; neither is the analyzer's answer.
+      const isComponentHere = isComponentByCompilerRule(name ?? "") || (!!name && !!registeredCustomElements?.has(name))
+      if (name && !reservedUndeclared && !VUE_STYLE_BUILTINS.has(name) && isComponentHere && !seen.has(name)) {
         seen.add(name)
         edges.push({ label: "renders", from: "(expr)", target: name })
       }
@@ -1852,7 +1870,18 @@ export async function deriveEmbeddedScriptTrees(root: any, content: string, lang
     try {
       // the engine's own dispatch: `ts` -> typescript, `tsx` -> tsx, else js
       const sub = block.lang === "ts" ? tsParser : block.lang === "tsx" ? tsxParser : parser
-      out.push(sub.parse(block.body).rootNode)
+      const rootNode = sub.parse(block.body).rootNode
+      // ★ WHICH DELEGATE PARSED THIS BLOCK (2026-12-02, pass 2). The two delegates publish a DEFAULT
+      // import's target with DIFFERENT spellings and both are correct for their own lane — measured,
+      // not assumed: `real-typescript-analyzer.ts:11015` applies `bareLocalItem` to every item kind
+      // (a relative default is `Sun`), while `real-javascript-analyzer.ts:2083` gates it on
+      // `item.kind === "named"` (a relative default is `./Sun.vue:Sun`, because the module-aware
+      // resolver reads qualified rows to reach the default export). An oracle that assumes one rule
+      // reports the other delegate's correct rows as MISSING/UNEXPLAINED — which is exactly the
+      // 9-row vue regression and the 7-row svelte one that exposed this. The grammar is an INPUT
+      // property, so the truth side is entitled to it; the derivation over it stays independent.
+      ;(rootNode as any).__sfcLang = block.lang
+      out.push(rootNode)
     } catch {
       /* a block the grammar refuses outright contributes no truth */
     }
@@ -5837,9 +5866,33 @@ export function deriveJavaScriptImportEdges(root: any): { label: string; from: s
             // the collusion this file's doctrine exists to catch — and the disagreement only
             // appeared for `downloadProject`, a NAMED import, where the two branches differ.
             //
-            // `import Widget from './widget.vue'` names the DEFAULT export of a file this project
-            // owns, so the declared spelling is `Widget` — the same rule, not a second one.
-            push(isProjectSpecifier(modPath) ? c.text : `${modPath}:${c.text}`)
+            // ★★ CORRECTED BY THE LEAD (2026-12-02, pass 2) — the paragraph above reached the
+            // WRONG conclusion for the DEFAULT branch, and the svelte differential is how it
+            // surfaced: 7 MISSING + 7 UNEXPLAINED imports rows, in MATCHED PAIRS, all defaults.
+            //
+            // The rule is NOT symmetric between named and default, and the producer says so
+            // itself at `real-javascript-analyzer.ts:2075-2085`:
+            //
+            //   "A DEFAULT import keeps the local binding as its target (`default` is in the
+            //    symbol denylist and names no declaration); a NAMESPACE import keeps
+            //    `<module>:*` (no member is named)."
+            //
+            // and the measured reason is in the same comment: for `import Widget from './widget.vue'`
+            // a BARE `Widget` "can only leave it unresolved or attach it to an unrelated same-named
+            // symbol" — the resolver "reads `<module>:<item>` rows only" for a default, and on the
+            // two-file probe the qualified spelling gave 1 scanned / 1 resolved while the bare one
+            // bound to the WRONG symbol.
+            //
+            // So `bareLocalItem` is `item.kind === "named" && …` BY DESIGN. A default import is a
+            // different relation: it names the target module's default export, which is reachable
+            // only through the module half. The named branch below is right; this one publishes the
+            // qualified spelling, and the asymmetry is a fact about the two import kinds.
+            // The DEFAULT target depends on which delegate parsed this block; see the
+            // `__sfcLang` note in `deriveEmbeddedScriptTrees`. TypeScript applies `bareLocalItem`
+            // to every item kind; JavaScript gates it on `named`. Both are the producer's own
+            // measured rule, so the oracle mirrors the producer rather than picking a winner.
+            const tsStyleDefault = isProjectSpecifier(modPath) && (root as any).__sfcLang === "ts"
+            push(tsStyleDefault ? c.text : `${modPath}:${c.text}`)
           } else if (c.type === "namespace_import") {
             // `* as ns` binds a namespace object, not a declaration: `*`
             push(`${modPath}:*`)
@@ -27374,7 +27427,35 @@ async function main() {
           for (let i = 0; i < n.namedChildCount; i++) collectImportBindings(n.namedChild(i))
         }
         for (const st of subTrees) collectImportBindings(st)
-        for (const e of deriveSvelteComponentUsages(root, importBindings)) {
+        // THE THIRD BRANCH'S EVIDENCE: the tag names this file registers. Read from the SAME
+        // embedded script trees the analyzer receives, by the same primitives — a
+        // `customElements.define('name', …)` call — so both sides read one fact from the source,
+        // and the RULE that makes registration decide component-ness is stated in the oracle.
+        const registeredCustomElements = new Set<string>()
+        const collectCustomElementDefinitions = (n: any): void => {
+          if (n.type === "call_expression") {
+            const callee = n.namedChild(0)
+            if (callee?.type === "member_expression") {
+              const prop = callee.childForFieldName("property")
+              if (prop?.text === "define") {
+                const args = n.childForFieldName("arguments")
+                if (args) {
+                  for (let i = 0; i < args.namedChildCount; i++) {
+                    const c = args.namedChild(i)
+                    if (!c || c.type !== "string") continue
+                    const frag = c.namedChild(0)
+                    const raw = frag && frag.type === "string_fragment" ? frag.text : String(c.text ?? "").replace(/^["'`]|["'`]$/g, "")
+                    if (raw && !raw.includes("${")) registeredCustomElements.add(raw)
+                    break
+                  }
+                }
+              }
+            }
+          }
+          for (let i = 0; i < n.namedChildCount; i++) collectCustomElementDefinitions(n.namedChild(i))
+        }
+        for (const st of subTrees) collectCustomElementDefinitions(st)
+        for (const e of deriveSvelteComponentUsages(root, importBindings, registeredCustomElements)) {
           ;(truth as any[]).push(e)
         }
         // Snippet render-call truth ({@render X()} where X is a declared

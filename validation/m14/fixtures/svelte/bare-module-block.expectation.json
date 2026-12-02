@@ -44,7 +44,8 @@
     {
       "type": "imports",
       "from": "bare-module-block",
-      "target": "./palette.js:PALETTE"
+      "target": "PALETTE",
+      "note": "PASS 2 (2026-12-02), CORRECTED: this row pinned `./palette.js:PALETTE`, which was the SEAM'S re-glued spelling and the exact defect the vue lane fixed at 15016d134 and this lane's twin carried. JSD53 publishes a NAMED specifier from a RELATIVE module as the DECLARED name BARE, because that is the only spelling a name resolver can bind; the differential reported the row as one MISSING plus one UNEXPLAINED. The fixture's subject (the bare `module` attribute's module-API semantics) is untouched \u2014 only this target's spelling changes, and it changes to the one the delegate had already published before the seam overwrote it."
     },
     {
       "type": "uses",
