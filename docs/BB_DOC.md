@@ -233,12 +233,15 @@ dropped citations, no-evidence); the gap inventory lives in `unknowns` and is no
   fallback; an edit that preserves both size and mtime is reported fresh without hashing — the
   accepted trade-off documented in `src/brain/freshness.ts`).
 - When cited files are stale or missing, the handler repairs exactly those files within the shared
-  budget (`BB_AUTO_REFRESH_MAX_FILES` default 25, `BB_AUTO_REFRESH_MAX_BYTES` default 2 MiB),
+  budget (`BB_AUTO_REFRESH_MAX_FILES` default 25, `BB_AUTO_REFRESH_MAX_BYTES` default 2 MiB,
+  `BB_AUTO_REFRESH_MAX_MS` default 15000 — the wall-clock bound a file/byte budget cannot express),
   declares the decision in `autoRefresh` (or the answer text), and REGENERATES so the answer is
   not built from the rows the refresh replaced. A second bounded round catches citations the
   regenerated document introduced.
 - A decline is always declared with its reason: `disabled` (`refresh:false` or
-  `BB_NO_AUTO_REFRESH=1`), file/byte budget, another live indexer, or an error. The JSON
+  `BB_NO_AUTO_REFRESH=1`), file/byte budget, the elapsed-time budget (`budget-time` — the repair
+  outlived `BB_AUTO_REFRESH_MAX_MS` and continues in the background, so the answer declares that
+  staleness may run in either direction), another live indexer, or an error. The JSON
   `freshness` envelope always carries `{ fresh, stale, missing, staleRatio, mode, remediation, passed }`,
   where `passed` is the envelope's own verdict (`stale === 0 && missing === 0`).
 - **Envelope scope follows the document**: a document citing exactly one file gets the registered

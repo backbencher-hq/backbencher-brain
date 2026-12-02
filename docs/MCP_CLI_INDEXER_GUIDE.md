@@ -205,10 +205,16 @@ default symbols listing) renders the same rows as MCP symbols mode with a stale-
 Read paths auto-refresh stale files within budget before answering and declare it
 (`auto-refreshed N files in Xms` on MCP answers, a trailing line on CLI answers). The
 budget applies to the files each read actually touched: at most
-`BB_AUTO_REFRESH_MAX_FILES` files (default 25) and `BB_AUTO_REFRESH_MAX_BYTES` bytes of
-modified content (default 2 MiB). Out of budget, disabled, or while another indexer holds
-the single-flight index lock, the read answers from existing data with the staleness block
-and an honest decline. Disable entirely with `BB_NO_AUTO_REFRESH=1` or per call with MCP
+`BB_AUTO_REFRESH_MAX_FILES` files (default 25), `BB_AUTO_REFRESH_MAX_BYTES` bytes of
+modified content (default 2 MiB), and `BB_AUTO_REFRESH_MAX_MS` of elapsed time (default
+15000). The time budget is the one that bounds a repair a count budget cannot: one
+enormous stale file is 1 file and a few hundred KiB and arbitrarily slow. When it fires the
+read answers immediately — the repair keeps running in the background rather than being
+aborted, because it writes rows and killing it mid-write is how a store ends up
+half-repaired — and the decline declares that a file the index reports stale may already be
+current, and one it reports fresh may already be stale. Out of budget, disabled, or while
+another indexer holds the single-flight index lock, the read answers from existing data with
+the staleness block and an honest decline. Disable entirely with `BB_NO_AUTO_REFRESH=1` or per call with MCP
 `refresh=false` / CLI `--no-auto-refresh`. Only `BB_NO_AUTO_REFRESH=1` disables; other
 values leave auto-refresh enabled. Test-only hooks (`BB_TEST_INDEX_LOCK_OFF`, …) do
 nothing unless `BB_TEST_HOOKS=1` is set.

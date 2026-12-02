@@ -99,7 +99,7 @@ const GATES: GateSpec[] = [
     // allowlist does not declare — the whitelist checks must fail.
     mutation: {
       file: "src/ast/auto-refresh.ts",
-      from: "export const AUTO_REFRESH_ENV_ALLOWLIST = [\"BB_NO_AUTO_REFRESH\", \"BB_AUTO_REFRESH_MAX_FILES\", \"BB_AUTO_REFRESH_MAX_BYTES\"] as const",
+      from: "export const AUTO_REFRESH_ENV_ALLOWLIST = [\"BB_NO_AUTO_REFRESH\", \"BB_AUTO_REFRESH_MAX_FILES\", \"BB_AUTO_REFRESH_MAX_BYTES\", \"BB_AUTO_REFRESH_MAX_MS\"] as const",
       to: "export const AUTO_REFRESH_ENV_ALLOWLIST = [\"BB_NO_AUTO_REFRESH\", \"BB_AUTO_REFRESH_MAX_FILES\"] as const // MUT43: entry dropped",
     },
   },
