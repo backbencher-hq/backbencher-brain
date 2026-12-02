@@ -2991,6 +2991,9 @@ export interface EmbeddingReconcileStart {
   totalSymbols: number
 }
 
+/** Why a reconcile pass stopped before the end of its queue (ledger R13). */
+export type EmbeddingStopReason = "provider-unavailable"
+
 export interface EmbeddingReconcileResult {
   status: "unconfigured" | "no-index" | "in-sync" | "busy" | "reconciled"
   configuredModel: string | null
@@ -3005,6 +3008,12 @@ export interface EmbeddingReconcileResult {
   failed: number
   /** True when the pass stopped because consecutive batches converted nothing. */
   stoppedEarly: boolean
+  /** Why the pass stopped early, when it did (ledger R13). `provider-unavailable`
+   *  means consecutive batches produced NEITHER a vector NOR a recorded refusal,
+   *  which is the signature of an outage. A pass that only met content-safety
+   *  refusals runs to completion and reports `stoppedEarly: false`, because a
+   *  refusal is a settled per-item verdict rather than a transient failure. */
+  stopReason?: EmbeddingStopReason | null
   /** Last provider error from a failed provider-only batch, for the CLI. */
   lastError: string | null
   /** Symbols the provider refused by content-safety screening (422). Permanent
@@ -3151,6 +3160,7 @@ export async function reconcileEmbeddingModel(
   const batchSize = 250
   let stalledBatches = 0
   let stoppedEarly = false
+  let lastStopReason: EmbeddingStopReason | null = null
   for (let start = 0; start < items.length; start += batchSize) {
     const before = { ...backgroundEmbedMetrics }
     queueBackgroundEmbeddings(projectId, projectPath, items.slice(start, start + batchSize), {
@@ -3164,14 +3174,38 @@ export async function reconcileEmbeddingModel(
     // queue cap from dropping a large reconcile, and lets a rate-limited run stop
     // with a truthful remaining count instead of piling up fallback writes.
     await flushBackgroundEmbeddings()
-    // A provider that is rate-limiting or down converts nothing. Stop after two
-    // consecutive empty batches: continuing would print one failure per batch and
-    // churn 49,985 symbols to reach the same "0 converted". The next run resumes.
+    // ── A FULLY-REFUSED BATCH IS PROGRESS, NOT A STALL (ledger R13) ──
+    //
+    // This counter used to read `embedded` alone, so a batch in which the provider
+    // refused EVERY item by content safety scored zero converted and counted as a
+    // stall. Two such batches aborted the whole reconcile. That is correct for a
+    // provider that is DOWN — nothing will ever convert — and wrong for permanent
+    // per-item verdicts, because those items are done being asked about; the cursor
+    // must advance past them or the pass can never reach the items behind them.
+    //
+    // Measured on this repository's own index: the missing 39,671 symbols are ordered
+    // by rowid and the FIRST 588 of them are a refused cluster (probe: 40/40 at the
+    // head refused, 0/40 at each of three later regions). The pass therefore spent both
+    // stall budget on the head and stopped, leaving 39,083 perfectly embeddable symbols
+    // untouched behind it — and because a refusal is never recorded, every subsequent
+    // run restarted at the same head and gave up in the same place. The reported
+    // "stopped early after repeated provider failures" was also wrong: the provider was
+    // healthy (HTTP 200 elsewhere the entire time, 0 OOM, 0 429), it was refusing
+    // specific inputs.
+    //
+    // So: advance on ANY durable outcome — an embedded vector OR a recorded refusal —
+    // and reserve `stalled` for a batch that produced neither, which is the signature of
+    // a provider outage. Refusals stay visible: they are counted, reported, and left in
+    // `remaining` (the configured model genuinely has no vector for them), but they no
+    // longer hide the 98.5% of the queue that can still be converted.
     const convertedThisBatch = backgroundEmbedMetrics.embedded - before.embedded
-    stalledBatches = convertedThisBatch === 0 ? stalledBatches + 1 : 0
+    const refusedThisBatch = backgroundEmbedMetrics.rejected - before.rejected
+    const advancedThisBatch = convertedThisBatch + refusedThisBatch
+    stalledBatches = advancedThisBatch === 0 ? stalledBatches + 1 : 0
     opts.onProgress?.({ done: Math.min(start + batchSize, symbols), total: symbols })
     if (stalledBatches >= 2) {
       stoppedEarly = true
+      lastStopReason = "provider-unavailable"
       break
     }
   }
@@ -3194,6 +3228,7 @@ export async function reconcileEmbeddingModel(
     // pending but does not skip rejected inputs".
     rejected: backgroundEmbedMetrics.rejected,
     stoppedEarly,
+    stopReason: lastStopReason,
     lastError: lastBackgroundEmbedError,
   }
 }
