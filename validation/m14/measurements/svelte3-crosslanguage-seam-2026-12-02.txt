@@ -1,0 +1,82 @@
+[brain] preparing the parallel worker pool (2 files)…
+[brain] ✓ worker pool available — using 7 workers with 45s timeouts
+[INFO] [18:22:53] [parallel-indexer] worker pool fork test passed — using parallel workers
+[INFO] [18:22:53] [parallel-indexer] project index built {"ext":".ts","files":1,"types":1}
+[INFO] [18:22:53] [parallel-indexer] worker pool complete {"files":2,"workers":1,"workerKills":0,"watchdogDeferrals":0,"parentStalledMs":0}
+  [1/10] resolving cross-file relationships…
+[INFO] [18:22:54] [parallel-indexer] binding gates withdrew name-coincidence bindings {"unbound":7,"pass":"deferred"}
+  ✓ resolved in 40ms [plan=linear largest-intermediate=8]
+        cross-language: 2 edges
+  ✓ cross-language: 2 evidenced of 2 language-conflicting edges [import-path=2]
+  [2/10] enriching relationships (the why: role, pattern, layer, criticality)…
+  enriching reading 0%
+  enriching counting 0%
+[WARN] [18:22:54] [relationship-enrichment] relationship enrichment: dangling source edges cannot be enriched {"projectId":"2fe3c088","danglingSources":2,"totalRelationships":12}
+  enriching done 100%
+  ✅ Enriched 10 relationships (0 patterns) in 16ms
+        ⚠ 2 dangling sources, 7 unresolved targets — declared, not hidden
+  [3/10] computing gravity scores…
+  ✓ gravity in 5ms
+  [4/10] analyzing taint flows & security…
+        security leads: 0 (tier leads; not findings)
+  [5/10] computing project health…
+[INFO] [18:22:54] [project-health] project health computed {"projectId":"2fe3c0889a2810601099cc3a56d4593648142984","complexityScore":95,"maintainabilityScore":80,"techDebtScore":100,"codeQualityScore":92,"languages":2,"bottlenecks":0}
+  ✓ taint(1ms) + health(19ms)
+  [6/10] integrity & freshness…
+  ✓ health check in 12ms
+  ⚠️  Index health: 79% — 4 warnings (run bb_health(integrity=true) for details)
+    ❌ Relationship Phase Outcome: 58% of edges (7 of 12) have no bound target and the index status is "partial" — the resolution pass did not bind what it should have. The graph is missing these edges.
+    ❌ Import Resolution: 2 of 2 imports in brain_import do NOT resolve to a stored symbol (0% resolved) — this import lane is mostly unbuilt, so cross-file answers miss these dependencies. NAMED SEPARATELY (ledger R7): the import EDGES in brain_relationship are bound at 0% (0 of 2), produced by a different pass over different rows. The two agree within the expected band.
+    ❌ Index Completeness: The indexer recorded this run's status as "partial". An index marked partial is INCOMPLETE, and every count this report makes describes only the part that was written.
+  [7/10] vector blobs…
+  ✓ vector blobs: 0/0 promoted in 3ms
+  [8/10] resolving the import lane…
+  ✓ import lane: 2 symbol(s), 0 package name(s) of 2 row(s)
+  [9/10] content-search index (FTS5 trigram)…
+  ✓ content-search index: 7 row(s) of 7 symbol(s) in 11ms
+  [10/10] planner stats (ANALYZE)…
+  ✓ planner stats (ANALYZE) in 0ms
+project: /tmp/bb-svelte3-xlang-PWaN6T/proj
+files indexed: [{"language":"svelte","n":1},{"language":"typescript","n":1}]
+
+THE ROWS THE STORE HOLDS, svelte-sourced:
+  type          line  conf  xlang  xfile  bridge              src_lang -> tgt_lang   target
+  calls          10   0.5      1      1  import-path         svelte -> typescript   helper
+  calls          10   0.9      0      0  -                   svelte -> ?   local
+  contains        9     1      0      0  -                   svelte -> ?   local
+  contains       10     1      0      0  -                   svelte -> ?   total
+  contains       11     1      0      0  -                   svelte -> ?   c
+  exports         1     1      0      1  -                   ? -> typescript   helper
+  exports         5     1      0      1  -                   ? -> typescript   Counter
+  imports         7     1      0      0  -                   svelte -> ?   helper
+  imports         7     1      0      0  -                   svelte -> ?   Counter
+  instantiates   11   0.5      1      1  import-path         svelte -> typescript   Counter
+  uses           14  0.95      0      0  -                   svelte -> ?   total
+
+PASS  1a. a <script>-originated `calls` edge LANDS ON THE LINE THE CALL IS WRITTEN ON (10)
+PASS  1b. a `new` in the same script lands on ITS line (11) — not the first script line
+PASS  1c. the seam RECORDS the offset it applied (sfcLineOffset === 5 for this file: the script opens on line 6)
+PASS  1d. CONTROL — (stored line − sfcLineOffset) is the delegate's OWN script-relative line, so the shift is self-evidencing
+PASS  2a. svelte -> typescript `calls` is stored with is_cross_language = 1 (a genuine two-language fact)
+PASS  2b. ...and it is flagged cross-FILE too, since the target symbol lives in greeter.ts
+NOTE  2c. the bridge_mechanism the row carries: "import-path"
+NOTE  2d. target resolved to a symbol? (target_lang present means yes): "typescript"
+NOTE  2e. CONTROL — svelte-sourced rows whose target also resolved in svelte (must be is_cross_language 0): []
+SKIP  2f. control — no intra-svelte RESOLVED row exists in this project to test the negative side
+PASS  2g. NEGATIVE CONTROL — a same-file svelte->svelte `calls` row is is_cross_language 0 (the flag is derived, not hardwired)
+[INFO] [18:22:54] [ast-engine] tree-sitter core initialized {"wasmFile":"/tmp/bb-ts-core.wasm"}
+[INFO] [18:22:54] [ast-engine] language grammar allocated {"language":"css"}
+[INFO] [18:22:54] [ast-engine] language parser loaded {"language":"css","wasmPath":"/tmp/bb-wasm_tree-sitter-css_tree-sitter-css.wasm_8_yt3085"}
+[INFO] [18:22:54] [ast-engine] language grammar allocated {"language":"svelte"}
+[INFO] [18:22:54] [ast-engine] language parser loaded {"language":"svelte","wasmPath":"/tmp/bb-wasm_tree-sitter-svelte_tree-sitter-svelte.wasm_8_104yfrz"}
+[INFO] [18:22:54] [ast-engine] language grammar allocated {"language":"typescript"}
+[INFO] [18:22:54] [ast-engine] language parser loaded {"language":"typescript","wasmPath":"/home/ishaq2321/mcp/backbencher-brain/wasm/tree-sitter-typescript.wasm"}
+NOTE  3a. the <style> block's text, parsed as a .css file by the production path: {"css_symbols":3,"css_relationships":[]}
+NOTE  3b. the SFC's own result for the SAME file: {"svelte_symbols":4,"svelte_symbol_types":["class","function","constant"],"svelte_relationships":6,"has_any_selector_symbol":false}
+NOTE  3c. facts the same bytes earn as a .css file: {"symbols":3,"edges":0,"symbolNames":["module|widget-copy.css","type|p","type|h1"]}
+NOTE  3d. of those, how many survive into the SFC result: {"symbols":0,"edges":0}
+PASS  3d2. the census is NON-EMPTY on the left side — a zero compared against zero proves nothing
+PASS  3d3. NONE of the CSS block's facts survive the SFC seam — the measured zero, now against a non-empty census
+PASS  3e. the SFC emits NO css-selector SYMBOL (no <style> delegation exists — measured, not assumed)
+
+RESULT: ALL ASSERTIONS HOLD

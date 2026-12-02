@@ -1,0 +1,24 @@
+otherUnresolved − bindOK, per type — source validation/m14/instruments/svelte/incoming-declaration.json
+analyzer at HEAD sha256:03484070a651bc matches instrument claim: YES
+
+type                         edges  resolved otherUnres  =  unresolved   bindOK  bindQ bindFAIL       REAL  inflated
+----------------------------------------------------------------------------------------------------------------
+calls                         3587      1341       1566  =  787              779      0        0        787  +779
+uses                         11486      9719       1254  =  182             1072      0        0        182  +1072
+contains                      6260      6260          0  =  0                  0      0        0          0  exact
+imports                       8993         0       2359  =  781             1555      0        0        804  +1555
+references                     752       344        334  =  181              153      0        0        181  +153
+exports                       2482      2456          8  =  3                  5      0        0          3  +5
+extends                         16         6          9  =  6                  3      0        0          6  +3
+implements                       1         1          0  =  0                  0      0        0          0  exact
+overrides                        0         0          0  =  0                  0      0        0          0  exact
+instantiates                   191        68        121  =  7                114      0        0          7  +114
+decorates                        1         0          0  =  0                  0      0        0          0  exact
+renders                      11392       479       9183  =  9183               0      0        0       9183  exact
+mixes_in                         0         0          0  =  0                  0      0        0          0  exact
+part_of                          0         0          0  =  0                  0      0        0          0  exact
+----------------------------------------------------------------------------------------------------------------
+TOTAL                        45161     20674      14834  =  11130           3681      0        0      11153  +3681
+
+annihilators: extFAIL 0 · causeFAIL 0 (both must be 0 for the six-term sum to be exact)
+types absent from the arm: none

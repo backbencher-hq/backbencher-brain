@@ -1,0 +1,254 @@
+{
+  "instrument": "script/m14/svelte3-confidence-census.ts",
+  "population": {
+    "corpus": "/home/ishaq2321/bb_tests/repositories",
+    "repo": null,
+    "sample": 120,
+    "admitted": 6147,
+    "measured": 120,
+    "bounded": true,
+    "parsed": 120,
+    "threw": 0,
+    "throwFiles": []
+  },
+  "storeFillRule": "parallel-indexer.ts:6465 `rel.confidence || 1.0` — an absent field is stored as 1.0",
+  "totals": {
+    "edges": 2184,
+    "absent": 0,
+    "absentDelegated": 0,
+    "absentOwn": 0
+  },
+  "perType": {
+    "renders": {
+      "edges": 598,
+      "hist": {
+        "<0.5": 0,
+        "0.5": 0,
+        "0.6": 0,
+        "0.7": 0,
+        "0.75": 0,
+        "0.8": 0,
+        "0.85": 0,
+        "0.9": 349,
+        "0.95": 249,
+        "1.0": 0,
+        ">1.0": 0,
+        "ABSENT": 0
+      },
+      "at1": 0,
+      "atLeast09": 598,
+      "below09": 0,
+      "below07": 0,
+      "absent": 0,
+      "delegated": 0,
+      "notDelegated": 598,
+      "evidenceClass": {
+        "usage_contextual": 598
+      }
+    },
+    "imports": {
+      "edges": 612,
+      "hist": {
+        "<0.5": 0,
+        "0.5": 0,
+        "0.6": 0,
+        "0.7": 0,
+        "0.75": 0,
+        "0.8": 0,
+        "0.85": 0,
+        "0.9": 0,
+        "0.95": 0,
+        "1.0": 612,
+        ">1.0": 0,
+        "ABSENT": 0
+      },
+      "at1": 612,
+      "atLeast09": 612,
+      "below09": 0,
+      "below07": 0,
+      "absent": 0,
+      "delegated": 612,
+      "notDelegated": 0,
+      "evidenceClass": {
+        "import_based": 612
+      }
+    },
+    "uses": {
+      "edges": 317,
+      "hist": {
+        "<0.5": 0,
+        "0.5": 0,
+        "0.6": 0,
+        "0.7": 0,
+        "0.75": 0,
+        "0.8": 0,
+        "0.85": 9,
+        "0.9": 7,
+        "0.95": 301,
+        "1.0": 0,
+        ">1.0": 0,
+        "ABSENT": 0
+      },
+      "at1": 0,
+      "atLeast09": 308,
+      "below09": 9,
+      "below07": 0,
+      "absent": 0,
+      "delegated": 16,
+      "notDelegated": 301,
+      "evidenceClass": {
+        "usage_contextual": 317
+      }
+    },
+    "calls": {
+      "edges": 201,
+      "hist": {
+        "<0.5": 0,
+        "0.5": 0,
+        "0.6": 0,
+        "0.7": 0,
+        "0.75": 0,
+        "0.8": 0,
+        "0.85": 4,
+        "0.9": 197,
+        "0.95": 0,
+        "1.0": 0,
+        ">1.0": 0,
+        "ABSENT": 0
+      },
+      "at1": 0,
+      "atLeast09": 197,
+      "below09": 4,
+      "below07": 0,
+      "absent": 0,
+      "delegated": 148,
+      "notDelegated": 53,
+      "evidenceClass": {
+        "usage_contextual": 201
+      }
+    },
+    "instantiates": {
+      "edges": 15,
+      "hist": {
+        "<0.5": 0,
+        "0.5": 0,
+        "0.6": 0,
+        "0.7": 0,
+        "0.75": 0,
+        "0.8": 0,
+        "0.85": 0,
+        "0.9": 0,
+        "0.95": 0,
+        "1.0": 15,
+        ">1.0": 0,
+        "ABSENT": 0
+      },
+      "at1": 15,
+      "atLeast09": 15,
+      "below09": 0,
+      "below07": 0,
+      "absent": 0,
+      "delegated": 15,
+      "notDelegated": 0,
+      "evidenceClass": {
+        "structural": 15
+      }
+    },
+    "contains": {
+      "edges": 303,
+      "hist": {
+        "<0.5": 0,
+        "0.5": 0,
+        "0.6": 0,
+        "0.7": 0,
+        "0.75": 0,
+        "0.8": 0,
+        "0.85": 0,
+        "0.9": 0,
+        "0.95": 0,
+        "1.0": 303,
+        ">1.0": 0,
+        "ABSENT": 0
+      },
+      "at1": 303,
+      "atLeast09": 303,
+      "below09": 0,
+      "below07": 0,
+      "absent": 0,
+      "delegated": 50,
+      "notDelegated": 253,
+      "evidenceClass": {
+        "structural": 303
+      }
+    },
+    "exports": {
+      "edges": 26,
+      "hist": {
+        "<0.5": 0,
+        "0.5": 0,
+        "0.6": 0,
+        "0.7": 0,
+        "0.75": 0,
+        "0.8": 0,
+        "0.85": 0,
+        "0.9": 0,
+        "0.95": 0,
+        "1.0": 26,
+        ">1.0": 0,
+        "ABSENT": 0
+      },
+      "at1": 26,
+      "atLeast09": 26,
+      "below09": 0,
+      "below07": 0,
+      "absent": 0,
+      "delegated": 26,
+      "notDelegated": 0,
+      "evidenceClass": {
+        "structural": 26
+      }
+    },
+    "references": {
+      "edges": 112,
+      "hist": {
+        "<0.5": 0,
+        "0.5": 0,
+        "0.6": 0,
+        "0.7": 0,
+        "0.75": 0,
+        "0.8": 26,
+        "0.85": 0,
+        "0.9": 0,
+        "0.95": 86,
+        "1.0": 0,
+        ">1.0": 0,
+        "ABSENT": 0
+      },
+      "at1": 0,
+      "atLeast09": 86,
+      "below09": 26,
+      "below07": 0,
+      "absent": 0,
+      "delegated": 112,
+      "notDelegated": 0,
+      "evidenceClass": {
+        "reference_qualified": 112
+      }
+    }
+  },
+  "absentRows": [],
+  "histogram": {
+    "<0.5": 0,
+    "0.5": 0,
+    "0.6": 0,
+    "0.7": 0,
+    "0.75": 0,
+    "0.8": 26,
+    "0.85": 13,
+    "0.9": 553,
+    "0.95": 636,
+    "1.0": 956,
+    ">1.0": 0,
+    "ABSENT": 0
+  }
+}

@@ -1,0 +1,724 @@
+{
+  "instrument": "script/m14/svelte3-confidence-census.ts",
+  "population": {
+    "corpus": "/home/ishaq2321/bb_tests/repositories",
+    "repo": "svelte",
+    "sample": "all",
+    "stride": null,
+    "populationMode": "all",
+    "admitted": 4462,
+    "measured": 4462,
+    "bounded": false,
+    "parsed": 4462,
+    "threw": 0,
+    "throwFiles": []
+  },
+  "storeFillRule": "parallel-indexer.ts:6465 `rel.confidence || 1.0` — an absent field is stored as 1.0",
+  "totals": {
+    "edges": 19634,
+    "absent": 0,
+    "absentDelegated": 0,
+    "absentOwn": 0
+  },
+  "perType": {
+    "calls": {
+      "edges": 2316,
+      "hist": {
+        "<0.5": 0,
+        "0.5": 0,
+        "0.6": 0,
+        "0.7": 0,
+        "0.75": 0,
+        "0.8": 7,
+        "0.85": 666,
+        "0.9": 1643,
+        "0.95": 0,
+        "1.0": 0,
+        ">1.0": 0,
+        "ABSENT": 0
+      },
+      "at1": 0,
+      "atLeast09": 1643,
+      "below09": 673,
+      "below07": 0,
+      "absent": 0,
+      "delegated": 1484,
+      "notDelegated": 832,
+      "evidenceClass": {
+        "usage_contextual": 2314,
+        "structural": 2
+      }
+    },
+    "uses": {
+      "edges": 8664,
+      "hist": {
+        "<0.5": 0,
+        "0.5": 0,
+        "0.6": 3463,
+        "0.7": 0,
+        "0.75": 0,
+        "0.8": 0,
+        "0.85": 110,
+        "0.9": 3,
+        "0.95": 5088,
+        "1.0": 0,
+        ">1.0": 0,
+        "ABSENT": 0
+      },
+      "at1": 0,
+      "atLeast09": 5091,
+      "below09": 3573,
+      "below07": 3463,
+      "absent": 0,
+      "delegated": 3576,
+      "notDelegated": 5088,
+      "evidenceClass": {
+        "usage_contextual": 8664
+      }
+    },
+    "contains": {
+      "edges": 3604,
+      "hist": {
+        "<0.5": 0,
+        "0.5": 0,
+        "0.6": 0,
+        "0.7": 0,
+        "0.75": 0,
+        "0.8": 0,
+        "0.85": 0,
+        "0.9": 0,
+        "0.95": 0,
+        "1.0": 3604,
+        ">1.0": 0,
+        "ABSENT": 0
+      },
+      "at1": 3604,
+      "atLeast09": 3604,
+      "below09": 0,
+      "below07": 0,
+      "absent": 0,
+      "delegated": 342,
+      "notDelegated": 3262,
+      "evidenceClass": {
+        "structural": 3604
+      }
+    },
+    "renders": {
+      "edges": 909,
+      "hist": {
+        "<0.5": 0,
+        "0.5": 0,
+        "0.6": 0,
+        "0.7": 0,
+        "0.75": 0,
+        "0.8": 0,
+        "0.85": 0,
+        "0.9": 10,
+        "0.95": 899,
+        "1.0": 0,
+        ">1.0": 0,
+        "ABSENT": 0
+      },
+      "at1": 0,
+      "atLeast09": 909,
+      "below09": 0,
+      "below07": 0,
+      "absent": 0,
+      "delegated": 0,
+      "notDelegated": 909,
+      "evidenceClass": {
+        "usage_contextual": 909
+      }
+    },
+    "imports": {
+      "edges": 1547,
+      "hist": {
+        "<0.5": 0,
+        "0.5": 0,
+        "0.6": 2,
+        "0.7": 0,
+        "0.75": 0,
+        "0.8": 0,
+        "0.85": 0,
+        "0.9": 0,
+        "0.95": 0,
+        "1.0": 1545,
+        ">1.0": 0,
+        "ABSENT": 0
+      },
+      "at1": 1545,
+      "atLeast09": 1545,
+      "below09": 2,
+      "below07": 2,
+      "absent": 0,
+      "delegated": 1547,
+      "notDelegated": 0,
+      "evidenceClass": {
+        "import_based": 1547
+      }
+    },
+    "exports": {
+      "edges": 2410,
+      "hist": {
+        "<0.5": 0,
+        "0.5": 0,
+        "0.6": 0,
+        "0.7": 0,
+        "0.75": 0,
+        "0.8": 0,
+        "0.85": 0,
+        "0.9": 0,
+        "0.95": 0,
+        "1.0": 2410,
+        ">1.0": 0,
+        "ABSENT": 0
+      },
+      "at1": 2410,
+      "atLeast09": 2410,
+      "below09": 0,
+      "below07": 0,
+      "absent": 0,
+      "delegated": 2410,
+      "notDelegated": 0,
+      "evidenceClass": {
+        "structural": 2410
+      }
+    },
+    "references": {
+      "edges": 73,
+      "hist": {
+        "<0.5": 0,
+        "0.5": 0,
+        "0.6": 0,
+        "0.7": 0,
+        "0.75": 0,
+        "0.8": 46,
+        "0.85": 0,
+        "0.9": 0,
+        "0.95": 27,
+        "1.0": 0,
+        ">1.0": 0,
+        "ABSENT": 0
+      },
+      "at1": 0,
+      "atLeast09": 27,
+      "below09": 46,
+      "below07": 0,
+      "absent": 0,
+      "delegated": 73,
+      "notDelegated": 0,
+      "evidenceClass": {
+        "reference_qualified": 73
+      }
+    },
+    "extends": {
+      "edges": 12,
+      "hist": {
+        "<0.5": 0,
+        "0.5": 0,
+        "0.6": 0,
+        "0.7": 0,
+        "0.75": 0,
+        "0.8": 0,
+        "0.85": 0,
+        "0.9": 0,
+        "0.95": 0,
+        "1.0": 12,
+        ">1.0": 0,
+        "ABSENT": 0
+      },
+      "at1": 12,
+      "atLeast09": 12,
+      "below09": 0,
+      "below07": 0,
+      "absent": 0,
+      "delegated": 12,
+      "notDelegated": 0,
+      "evidenceClass": {
+        "structural": 12
+      }
+    },
+    "instantiates": {
+      "edges": 97,
+      "hist": {
+        "<0.5": 0,
+        "0.5": 0,
+        "0.6": 0,
+        "0.7": 0,
+        "0.75": 0,
+        "0.8": 0,
+        "0.85": 0,
+        "0.9": 0,
+        "0.95": 96,
+        "1.0": 1,
+        ">1.0": 0,
+        "ABSENT": 0
+      },
+      "at1": 1,
+      "atLeast09": 97,
+      "below09": 0,
+      "below07": 0,
+      "absent": 0,
+      "delegated": 97,
+      "notDelegated": 0,
+      "evidenceClass": {
+        "structural": 97
+      }
+    },
+    "implements": {
+      "edges": 1,
+      "hist": {
+        "<0.5": 0,
+        "0.5": 0,
+        "0.6": 0,
+        "0.7": 0,
+        "0.75": 0,
+        "0.8": 0,
+        "0.85": 0,
+        "0.9": 0,
+        "0.95": 0,
+        "1.0": 1,
+        ">1.0": 0,
+        "ABSENT": 0
+      },
+      "at1": 1,
+      "atLeast09": 1,
+      "below09": 0,
+      "below07": 0,
+      "absent": 0,
+      "delegated": 1,
+      "notDelegated": 0,
+      "evidenceClass": {
+        "structural": 1
+      }
+    },
+    "decorates": {
+      "edges": 1,
+      "hist": {
+        "<0.5": 0,
+        "0.5": 0,
+        "0.6": 0,
+        "0.7": 0,
+        "0.75": 0,
+        "0.8": 0,
+        "0.85": 0,
+        "0.9": 0,
+        "0.95": 0,
+        "1.0": 1,
+        ">1.0": 0,
+        "ABSENT": 0
+      },
+      "at1": 1,
+      "atLeast09": 1,
+      "below09": 0,
+      "below07": 0,
+      "absent": 0,
+      "delegated": 1,
+      "notDelegated": 0,
+      "evidenceClass": {
+        "structural": 1
+      }
+    }
+  },
+  "absentRows": [],
+  "bandProvenance": {
+    "uses": {
+      "0.60|bareRead+isFieldAccess": {
+        "rows": 673,
+        "delegated": 673,
+        "own": 0,
+        "examples": [
+          "svelte/benchmarking/benchmarks/ssr/wrapper/App.svelte:5 App -> wrapperWidth",
+          "svelte/benchmarking/benchmarks/ssr/wrapper/App.svelte:6 App -> wrapperHeight",
+          "svelte/benchmarking/benchmarks/ssr/wrapper/App.svelte:12 App -> cellSize"
+        ]
+      },
+      "0.60|bareRead+callReceiver+externalClaimReason+externalReason+isExternalTarget+isFieldAccess": {
+        "rows": 425,
+        "delegated": 425,
+        "own": 0,
+        "examples": [
+          "svelte/benchmarking/benchmarks/ssr/wrapper/App.svelte:14 App -> Math",
+          "svelte/packages/svelte/tests/compiler-errors/samples/dollar-binding-global/main.svelte:2 main -> console",
+          "svelte/packages/svelte/tests/compiler-errors/samples/store-shadow-scope-2/main.svelte:7 main -> console"
+        ]
+      },
+      "0.60|bareRead+isFieldAccess+localBinding": {
+        "rows": 552,
+        "delegated": 552,
+        "own": 0,
+        "examples": [
+          "svelte/benchmarking/benchmarks/ssr/wrapper/App.svelte:18 App -> App\u0000x",
+          "svelte/benchmarking/benchmarks/ssr/wrapper/App.svelte:18 App -> App\u0000y",
+          "svelte/packages/svelte/tests/hydration/samples/custom-element-with-settable-only-property/main.svelte:5 prop -> prop\u0000n"
+        ]
+      },
+      "0.60|bareRead+callReceiver+isFieldAccess+isTemplateRead+templateReadSites": {
+        "rows": 36,
+        "delegated": 36,
+        "own": 0,
+        "examples": [
+          "svelte/benchmarking/benchmarks/ssr/wrapper/App.svelte:19 App -> tiles",
+          "svelte/packages/svelte/tests/migrate/samples/reassigned-deriveds/input.svelte:4 input -> name",
+          "svelte/packages/svelte/tests/migrate/samples/reassigned-deriveds/output.svelte:4 output -> name"
+        ]
+      },
+      "0.60|chainRoot+isFieldAccess": {
+        "rows": 57,
+        "delegated": 57,
+        "own": 0,
+        "examples": [
+          "svelte/packages/svelte/tests/compiler-errors/samples/export-state-module/main.svelte:9 update_object -> object",
+          "svelte/packages/svelte/tests/compiler-errors/samples/runes-props-illegal-name-2/main.svelte:3 main -> props",
+          "svelte/packages/svelte/tests/migrate/samples/$$slots-used-as-variable-$$props/input.svelte:2 input -> $$slots"
+        ]
+      },
+      "0.60|bindReason+isFieldAccess+receiverRoot": {
+        "rows": 302,
+        "delegated": 302,
+        "own": 0,
+        "examples": [
+          "svelte/packages/svelte/tests/compiler-errors/samples/export-state-module/main.svelte:9 update_object -> ok",
+          "svelte/packages/svelte/tests/compiler-errors/samples/runes-props-illegal-name-2/main.svelte:3 main -> $$slots",
+          "svelte/packages/svelte/tests/compiler-errors/samples/store-shadow-scope-2/main.svelte:5 main -> id"
+        ]
+      },
+      "0.60|bareRead+callReceiver+isFieldAccess": {
+        "rows": 247,
+        "delegated": 247,
+        "own": 0,
+        "examples": [
+          "svelte/packages/svelte/tests/compiler-errors/samples/store-shadow-scope-2/main.svelte:5 main -> users",
+          "svelte/packages/svelte/tests/compiler-errors/samples/store-shadow-scope-3/main.svelte:7 main -> users",
+          "svelte/packages/svelte/tests/runtime-browser/custom-elements-samples/action/main.svelte:8 action -> events"
+        ]
+      },
+      "0.60|chainRoot+isFieldAccess+localBinding+localBindingScope": {
+        "rows": 21,
+        "delegated": 21,
+        "own": 0,
+        "examples": [
+          "svelte/packages/svelte/tests/compiler-errors/samples/store-shadow-scope-2/main.svelte:5 main -> main\u0000user",
+          "svelte/packages/svelte/tests/compiler-errors/samples/store-shadow-scope-3/main.svelte:7 main -> main\u0000user",
+          "svelte/packages/svelte/tests/runtime-legacy/samples/binding-input-text-contextual-reactive-prop/main.svelte:5 main -> main\u0000item"
+        ]
+      },
+      "0.60|bareRead+externalClaimReason+externalReason+isExternalTarget+isFieldAccess": {
+        "rows": 171,
+        "delegated": 171,
+        "own": 0,
+        "examples": [
+          "svelte/packages/svelte/tests/hydration/samples/custom-element-with-settable-only-property/main.svelte:10 prop -> Error",
+          "svelte/packages/svelte/tests/hydration/samples/if-block-empty/main.svelte:2 main -> window",
+          "svelte/packages/svelte/tests/runtime-legacy/samples/await-in-each/main.svelte:5 main -> Promise"
+        ]
+      },
+      "0.60|bareRead+isFieldAccess+isTemplateRead+templateReadSites": {
+        "rows": 354,
+        "delegated": 354,
+        "own": 0,
+        "examples": [
+          "svelte/packages/svelte/tests/hydration/samples/noscript/main.svelte:4 main -> count",
+          "svelte/packages/svelte/tests/migrate/samples/derivations/input.svelte:4 input -> count",
+          "svelte/packages/svelte/tests/migrate/samples/derivations/input.svelte:11 input -> doubled"
+        ]
+      },
+      "0.85|bindingKind+isTemplateInterpolation+line+localBinding": {
+        "rows": 2,
+        "delegated": 2,
+        "own": 0,
+        "examples": [
+          "svelte/packages/svelte/tests/manual/each-stress-test/main.svelte:89 check -> check\u0000c",
+          "svelte/packages/svelte/tests/manual/each-stress-test/main.svelte:100 check -> check\u0000task"
+        ]
+      },
+      "0.85|isTemplateInterpolation+line": {
+        "rows": 1,
+        "delegated": 1,
+        "own": 0,
+        "examples": [
+          "svelte/packages/svelte/tests/manual/each-stress-test/main.svelte:89 check -> n"
+        ]
+      },
+      "0.60|chainRoot+isFieldAccess+isTemplateRead+templateReadSites": {
+        "rows": 28,
+        "delegated": 28,
+        "own": 0,
+        "examples": [
+          "svelte/packages/svelte/tests/migrate/samples/$$slots-used-as-variable-$$props/output.svelte:10 output -> props",
+          "svelte/packages/svelte/tests/runtime-browser/custom-elements-samples/ondestroy/main.svelte:10 main -> el",
+          "svelte/packages/svelte/tests/runtime-browser/samples/mount-in-iframe/App.svelte:11 App -> iframe"
+        ]
+      },
+      "0.60|chainRoot+isFieldAccess+localBinding": {
+        "rows": 83,
+        "delegated": 83,
+        "own": 0,
+        "examples": [
+          "svelte/packages/svelte/tests/parser-legacy/samples/dynamic-import/input.svelte:6 input -> input\u0000foo",
+          "svelte/packages/svelte/tests/runtime-browser/samples/component-event-handler-contenteditable-false/main.svelte:3 updater -> updater\u0000event",
+          "svelte/packages/svelte/tests/runtime-legacy/samples/action-custom-event-handler-this/main.svelte:4 handleKeydown -> handleKeydown\u0000event"
+        ]
+      },
+      "0.85|isTemplateInterpolation+localBinding": {
+        "rows": 44,
+        "delegated": 44,
+        "own": 0,
+        "examples": [
+          "svelte/packages/svelte/tests/print/samples/svelte-window/input.svelte:3 handleKeydown -> handleKeydown\u0000event",
+          "svelte/packages/svelte/tests/print/samples/svelte-window/output.svelte:3 handleKeydown -> handleKeydown\u0000event",
+          "svelte/packages/svelte/tests/runtime-browser/samples/head-scripts/main.svelte:7 main -> main\u0000n"
+        ]
+      },
+      "0.60|bareRead+isFieldAccess+localBinding+localBindingScope": {
+        "rows": 151,
+        "delegated": 151,
+        "own": 0,
+        "examples": [
+          "svelte/packages/svelte/tests/runtime-browser/custom-elements-samples/$$slot/main.svelte:16 toString -> toString\u0000data",
+          "svelte/packages/svelte/tests/runtime-browser/custom-elements-samples/action/main.svelte:8 action -> action\u0000name",
+          "svelte/packages/svelte/tests/runtime-browser/custom-elements-samples/action/main.svelte:11 update -> update\u0000name"
+        ]
+      },
+      "0.60|bareRead+callReceiver+isFieldAccess+localBinding": {
+        "rows": 88,
+        "delegated": 88,
+        "own": 0,
+        "examples": [
+          "svelte/packages/svelte/tests/runtime-browser/custom-elements-samples/$$slot/main.svelte:17 toString -> toString\u0000sortedKeys",
+          "svelte/packages/svelte/tests/runtime-browser/custom-elements-samples/host-rune/main.svelte:13 bonjour -> bonjour\u0000element",
+          "svelte/packages/svelte/tests/runtime-browser/samples/binding-files/main.svelte:9 main -> main\u0000list"
+        ]
+      },
+      "0.60|bindReason+isFieldAccess+owner+ownerEvidence": {
+        "rows": 83,
+        "delegated": 83,
+        "own": 0,
+        "examples": [
+          "svelte/packages/svelte/tests/runtime-browser/custom-elements-samples/element-effect-context/main.svelte:19 render -> shadowRoot",
+          "svelte/packages/svelte/tests/runtime-browser/custom-elements-samples/element-effect-context/main.svelte:19 render -> tracking",
+          "svelte/packages/svelte/tests/runtime-browser/samples/dynamic-element-custom-element/main.svelte:21 render -> _name"
+        ]
+      },
+      "0.60|bindReason+isFieldAccess+owner+ownerEvidence+receiverRoot": {
+        "rows": 8,
+        "delegated": 8,
+        "own": 0,
+        "examples": [
+          "svelte/packages/svelte/tests/runtime-browser/samples/binding-files/main.svelte:9 main -> items",
+          "svelte/packages/svelte/tests/runtime-runes/samples/attachment-from-action/main.svelte:16 test -> signal",
+          "svelte/packages/svelte/tests/runtime-runes/samples/class-private-fields-reassigned-this/main.svelte:16 count2 -> #count"
+        ]
+      },
+      "0.60|bindReason+isFieldAccess+isTemplateRead+owner+ownerEvidence+receiverRoot+templateReadSites": {
+        "rows": 1,
+        "delegated": 1,
+        "own": 0,
+        "examples": [
+          "svelte/packages/svelte/tests/runtime-browser/samples/binding-files/main.svelte:10 main -> files"
+        ]
+      },
+      "0.60|bareRead+callReceiver+importedBinding+isFieldAccess": {
+        "rows": 18,
+        "delegated": 18,
+        "own": 0,
+        "examples": [
+          "svelte/packages/svelte/tests/runtime-browser/samples/binding-width-height-this-timing/main.svelte:11 main -> log",
+          "svelte/packages/svelte/tests/runtime-legacy/samples/component-slot-fallback-2/main.svelte:10 getSubscriberCount -> model",
+          "svelte/packages/svelte/tests/runtime-legacy/samples/lifecycle-render-order-for-children/Item.svelte:9 logRender -> order"
+        ]
+      },
+      "0.60|bareRead+importedBinding+isFieldAccess": {
+        "rows": 85,
+        "delegated": 85,
+        "own": 0,
+        "examples": [
+          "svelte/packages/svelte/tests/runtime-browser/samples/css-props-dynamic-component/main.svelte:6 main -> A",
+          "svelte/packages/svelte/tests/runtime-browser/samples/css-props-dynamic-component/main.svelte:6 main -> B",
+          "svelte/packages/svelte/tests/runtime-browser/samples/mount-in-iframe/App.svelte:10 App -> Child"
+        ]
+      },
+      "0.60|bindReason+externalClaimReason+externalReason+externalReceiver+isExternalTarget+isFieldAccess+receiverRoot": {
+        "rows": 8,
+        "delegated": 8,
+        "own": 0,
+        "examples": [
+          "svelte/packages/svelte/tests/runtime-browser/samples/dynamic-element-custom-element/main.svelte:25 main -> customElements",
+          "svelte/packages/svelte/tests/runtime-browser/samples/sole-script-tag/main.svelte:8 main -> body",
+          "svelte/packages/svelte/tests/runtime-legacy/samples/attribute-casing-custom-element/main.svelte:22 main -> customElements"
+        ]
+      },
+      "0.60|bareRead+callReceiver+isFieldAccess+localBinding+localBindingScope": {
+        "rows": 18,
+        "delegated": 18,
+        "own": 0,
+        "examples": [
+          "svelte/packages/svelte/tests/runtime-legacy/samples/action-body/main.svelte:8 onMouseEnter -> onMouseEnter\u0000tooltip",
+          "svelte/packages/svelte/tests/runtime-legacy/samples/action-document/main.svelte:8 onVisibilityChange -> onVisibilityChange\u0000tooltip",
+          "svelte/packages/svelte/tests/runtime-legacy/samples/action-function/main.svelte:17 onMouseEnter -> onMouseEnter\u0000tooltip"
+        ]
+      },
+      "0.60|bindReason+isFieldAccess": {
+        "rows": 35,
+        "delegated": 35,
+        "own": 0,
+        "examples": [
+          "svelte/packages/svelte/tests/runtime-legacy/samples/action-object-deep/main.svelte:6 action -> foo",
+          "svelte/packages/svelte/tests/runtime-legacy/samples/action-object/main.svelte:5 action -> foo",
+          "svelte/packages/svelte/tests/runtime-legacy/samples/assignment-to-const2/main.svelte:4 main -> a"
+        ]
+      },
+      "0.85|isTemplateInterpolation+isTemplateRead+templateReadSites": {
+        "rows": 22,
+        "delegated": 22,
+        "own": 0,
+        "examples": [
+          "svelte/packages/svelte/tests/runtime-legacy/samples/await-mount-and-unmount-immediately/Component.svelte:8 Component -> state",
+          "svelte/packages/svelte/tests/runtime-legacy/samples/lifecycle-render-afterUpdate/main.svelte:15 main -> hue",
+          "svelte/packages/svelte/tests/runtime-legacy/samples/lifecycle-render-afterUpdate2/Child.svelte:12 Child -> a"
+        ]
+      },
+      "0.60|bindReason+isFieldAccess+isTemplateRead+receiverRoot+templateReadSites": {
+        "rows": 10,
+        "delegated": 10,
+        "own": 0,
+        "examples": [
+          "svelte/packages/svelte/tests/runtime-legacy/samples/binding-select-reactive-derived/main.svelte:11 main -> details",
+          "svelte/packages/svelte/tests/runtime-legacy/samples/reactive-import-statement-2/main.svelte:4 main -> prop",
+          "svelte/packages/svelte/tests/runtime-runes/samples/derived-in-expression/main.svelte:16 main -> a"
+        ]
+      },
+      "0.85|isTemplateInterpolation": {
+        "rows": 38,
+        "delegated": 38,
+        "own": 0,
+        "examples": [
+          "svelte/packages/svelte/tests/runtime-legacy/samples/component-binding-blowback-d/Two.svelte:3 Two -> i",
+          "svelte/packages/svelte/tests/runtime-legacy/samples/component-binding-blowback-d/Two.svelte:3 Two -> j",
+          "svelte/packages/svelte/tests/runtime-legacy/samples/component-slot-let-inline-function/Inner.svelte:5 innerCall -> b"
+        ]
+      },
+      "0.60|chainRoot+importedBinding+isFieldAccess": {
+        "rows": 2,
+        "delegated": 2,
+        "own": 0,
+        "examples": [
+          "svelte/packages/svelte/tests/runtime-legacy/samples/reactive-import-statement-2/main.svelte:4 main -> obj",
+          "svelte/packages/svelte/tests/runtime-runes/samples/non-local-mutation-global/main.svelte:4 main -> global"
+        ]
+      },
+      "0.60|bindReason+isFieldAccess+isTemplateRead+templateReadSites": {
+        "rows": 3,
+        "delegated": 3,
+        "own": 0,
+        "examples": [
+          "svelte/packages/svelte/tests/runtime-legacy/samples/rest-props-without-props/App.svelte:6 App -> length",
+          "svelte/packages/svelte/tests/runtime-legacy/samples/rest-props/App.svelte:6 App -> length",
+          "svelte/packages/svelte/tests/validator/samples/import-meta/input.svelte:2 input -> url"
+        ]
+      },
+      "0.85|isFieldAccess+line+typescriptUnresolvedReceiver": {
+        "rows": 1,
+        "delegated": 1,
+        "own": 0,
+        "examples": [
+          "svelte/packages/svelte/tests/runtime-runes/samples/async-block-rerun/main.svelte:10 update -> promise"
+        ]
+      },
+      "0.60|chainRoot+externalClaimReason+externalReason+isExternalTarget+isFieldAccess": {
+        "rows": 4,
+        "delegated": 4,
+        "own": 0,
+        "examples": [
+          "svelte/packages/svelte/tests/runtime-runes/samples/async-reactivity-loss-for-await-break-return/main.svelte:17 Symbol.asyncIterator -> Symbol",
+          "svelte/packages/svelte/tests/runtime-runes/samples/async-reactivity-loss-for-await-throws-1/main.svelte:16 Symbol.asyncIterator -> Symbol",
+          "svelte/packages/svelte/tests/runtime-runes/samples/async-reactivity-loss-for-await-throws-2/main.svelte:16 Symbol.asyncIterator -> Symbol"
+        ]
+      },
+      "0.85|importedBinding+isTemplateInterpolation": {
+        "rows": 2,
+        "delegated": 2,
+        "own": 0,
+        "examples": [
+          "svelte/packages/svelte/tests/runtime-runes/samples/snippet-raw-component-ssr-dev/main.svelte:12 main -> Child",
+          "svelte/packages/svelte/tests/runtime-runes/samples/snippet-raw-component/main.svelte:12 main -> Child"
+        ]
+      }
+    },
+    "calls": {
+      "0.85|context": {
+        "rows": 664,
+        "delegated": 0,
+        "own": 664,
+        "examples": [
+          "svelte/packages/svelte/tests/manual/each-stress-test/main.svelte:130 main -> test",
+          "svelte/packages/svelte/tests/manual/each-stress-test/main.svelte:165 main -> mark",
+          "svelte/packages/svelte/tests/migrate/samples/event-handlers-with-alias/input.svelte:16 input -> function"
+        ]
+      },
+      "0.80|context": {
+        "rows": 7,
+        "delegated": 0,
+        "own": 7,
+        "examples": [
+          "svelte/packages/svelte/tests/print/samples/attach-tag/input.svelte:13 input -> myAttachment",
+          "svelte/packages/svelte/tests/print/samples/attach-tag/output.svelte:13 output -> myAttachment",
+          "svelte/packages/svelte/tests/runtime-runes/samples/async-attach-blockers/main.svelte:16 main -> createAttachment"
+        ]
+      },
+      "0.85|context+runeCallee": {
+        "rows": 2,
+        "delegated": 0,
+        "own": 2,
+        "examples": [
+          "svelte/packages/svelte/tests/runtime-runes/samples/destructure-derived-by/main.svelte:5 main -> fn",
+          "svelte/packages/svelte/tests/runtime-runes/samples/inspect-trace-circular-reference/main.svelte:9 main -> test"
+        ]
+      }
+    },
+    "references": {
+      "0.80|line": {
+        "rows": 46,
+        "delegated": 46,
+        "own": 0,
+        "examples": [
+          "svelte/packages/svelte/tests/manual/each-stress-test/main.svelte:40 shuffle -> VALUES",
+          "svelte/packages/svelte/tests/manual/each-stress-test/main.svelte:54 mark -> transition",
+          "svelte/packages/svelte/tests/manual/each-stress-test/main.svelte:54 mark -> slow"
+        ]
+      }
+    },
+    "imports": {
+      "0.60|importedBindings+isDynamicImport+isRequire+module+unresolved": {
+        "rows": 1,
+        "delegated": 1,
+        "own": 0,
+        "examples": [
+          "svelte/packages/svelte/tests/parser-legacy/samples/dynamic-import/input.svelte:5 input -> ./foo.js:*"
+        ]
+      },
+      "0.60|declaredKind+declaredName+importedBindings+module+unresolved": {
+        "rows": 1,
+        "delegated": 1,
+        "own": 0,
+        "examples": [
+          "svelte/packages/svelte/tests/validator/samples/component-namespaced/input.svelte:2 input -> some-library:*"
+        ]
+      }
+    }
+  },
+  "histogram": {
+    "<0.5": 0,
+    "0.5": 0,
+    "0.6": 3465,
+    "0.7": 0,
+    "0.75": 0,
+    "0.8": 53,
+    "0.85": 776,
+    "0.9": 1656,
+    "0.95": 6110,
+    "1.0": 7574,
+    ">1.0": 0,
+    "ABSENT": 0
+  }
+}

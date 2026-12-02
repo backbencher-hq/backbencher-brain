@@ -1,0 +1,407 @@
+{
+  "instrument": "script/m14/svelte3-confidence-census.ts",
+  "population": {
+    "corpus": "/home/ishaq2321/bb_tests/repositories",
+    "repo": null,
+    "sample": "all",
+    "stride": 120,
+    "populationMode": "gate-stride(step=51)",
+    "admitted": 6147,
+    "measured": 120,
+    "bounded": true,
+    "parsed": 120,
+    "threw": 0,
+    "throwFiles": []
+  },
+  "storeFillRule": "parallel-indexer.ts:6465 `rel.confidence || 1.0` — an absent field is stored as 1.0",
+  "totals": {
+    "edges": 925,
+    "absent": 0,
+    "absentDelegated": 0,
+    "absentOwn": 0
+  },
+  "perType": {
+    "renders": {
+      "edges": 205,
+      "hist": {
+        "<0.5": 0,
+        "0.5": 0,
+        "0.6": 0,
+        "0.7": 0,
+        "0.75": 0,
+        "0.8": 0,
+        "0.85": 0,
+        "0.9": 125,
+        "0.95": 80,
+        "1.0": 0,
+        ">1.0": 0,
+        "ABSENT": 0
+      },
+      "at1": 0,
+      "atLeast09": 205,
+      "below09": 0,
+      "below07": 0,
+      "absent": 0,
+      "delegated": 0,
+      "notDelegated": 205,
+      "evidenceClass": {
+        "usage_contextual": 205
+      }
+    },
+    "calls": {
+      "edges": 73,
+      "hist": {
+        "<0.5": 0,
+        "0.5": 0,
+        "0.6": 0,
+        "0.7": 0,
+        "0.75": 0,
+        "0.8": 0,
+        "0.85": 13,
+        "0.9": 60,
+        "0.95": 0,
+        "1.0": 0,
+        ">1.0": 0,
+        "ABSENT": 0
+      },
+      "at1": 0,
+      "atLeast09": 60,
+      "below09": 13,
+      "below07": 0,
+      "absent": 0,
+      "delegated": 47,
+      "notDelegated": 26,
+      "evidenceClass": {
+        "usage_contextual": 73
+      }
+    },
+    "imports": {
+      "edges": 168,
+      "hist": {
+        "<0.5": 0,
+        "0.5": 0,
+        "0.6": 0,
+        "0.7": 0,
+        "0.75": 0,
+        "0.8": 0,
+        "0.85": 0,
+        "0.9": 0,
+        "0.95": 0,
+        "1.0": 168,
+        ">1.0": 0,
+        "ABSENT": 0
+      },
+      "at1": 168,
+      "atLeast09": 168,
+      "below09": 0,
+      "below07": 0,
+      "absent": 0,
+      "delegated": 168,
+      "notDelegated": 0,
+      "evidenceClass": {
+        "import_based": 168
+      }
+    },
+    "uses": {
+      "edges": 255,
+      "hist": {
+        "<0.5": 0,
+        "0.5": 0,
+        "0.6": 59,
+        "0.7": 0,
+        "0.75": 0,
+        "0.8": 0,
+        "0.85": 4,
+        "0.9": 1,
+        "0.95": 191,
+        "1.0": 0,
+        ">1.0": 0,
+        "ABSENT": 0
+      },
+      "at1": 0,
+      "atLeast09": 192,
+      "below09": 63,
+      "below07": 59,
+      "absent": 0,
+      "delegated": 64,
+      "notDelegated": 191,
+      "evidenceClass": {
+        "usage_contextual": 255
+      }
+    },
+    "contains": {
+      "edges": 134,
+      "hist": {
+        "<0.5": 0,
+        "0.5": 0,
+        "0.6": 0,
+        "0.7": 0,
+        "0.75": 0,
+        "0.8": 0,
+        "0.85": 0,
+        "0.9": 0,
+        "0.95": 0,
+        "1.0": 134,
+        ">1.0": 0,
+        "ABSENT": 0
+      },
+      "at1": 134,
+      "atLeast09": 134,
+      "below09": 0,
+      "below07": 0,
+      "absent": 0,
+      "delegated": 2,
+      "notDelegated": 132,
+      "evidenceClass": {
+        "structural": 134
+      }
+    },
+    "instantiates": {
+      "edges": 2,
+      "hist": {
+        "<0.5": 0,
+        "0.5": 0,
+        "0.6": 0,
+        "0.7": 0,
+        "0.75": 0,
+        "0.8": 0,
+        "0.85": 0,
+        "0.9": 0,
+        "0.95": 1,
+        "1.0": 1,
+        ">1.0": 0,
+        "ABSENT": 0
+      },
+      "at1": 1,
+      "atLeast09": 2,
+      "below09": 0,
+      "below07": 0,
+      "absent": 0,
+      "delegated": 2,
+      "notDelegated": 0,
+      "evidenceClass": {
+        "structural": 2
+      }
+    },
+    "references": {
+      "edges": 15,
+      "hist": {
+        "<0.5": 0,
+        "0.5": 0,
+        "0.6": 0,
+        "0.7": 0,
+        "0.75": 0,
+        "0.8": 6,
+        "0.85": 0,
+        "0.9": 0,
+        "0.95": 9,
+        "1.0": 0,
+        ">1.0": 0,
+        "ABSENT": 0
+      },
+      "at1": 0,
+      "atLeast09": 9,
+      "below09": 6,
+      "below07": 0,
+      "absent": 0,
+      "delegated": 15,
+      "notDelegated": 0,
+      "evidenceClass": {
+        "reference_qualified": 15
+      }
+    },
+    "exports": {
+      "edges": 73,
+      "hist": {
+        "<0.5": 0,
+        "0.5": 0,
+        "0.6": 0,
+        "0.7": 0,
+        "0.75": 0,
+        "0.8": 0,
+        "0.85": 0,
+        "0.9": 0,
+        "0.95": 0,
+        "1.0": 73,
+        ">1.0": 0,
+        "ABSENT": 0
+      },
+      "at1": 73,
+      "atLeast09": 73,
+      "below09": 0,
+      "below07": 0,
+      "absent": 0,
+      "delegated": 73,
+      "notDelegated": 0,
+      "evidenceClass": {
+        "structural": 73
+      }
+    }
+  },
+  "absentRows": [],
+  "bandProvenance": {
+    "references": {
+      "0.80|line": {
+        "rows": 6,
+        "delegated": 6,
+        "own": 0,
+        "examples": [
+          "shadcn-svelte/docs/src/routes/(app)/(layout)/examples/playground/(components)/model-selector.svelte:27 closeAndFocusTrigger -> open",
+          "shadcn-svelte/docs/src/routes/(app)/(layout)/examples/playground/(components)/model-selector.svelte:35 onPopoverOpenChange -> peekedModel",
+          "shadcn-svelte/docs/src/routes/(app)/(layout)/examples/playground/(components)/model-selector.svelte:35 onPopoverOpenChange -> selectedModel"
+        ]
+      }
+    },
+    "uses": {
+      "0.60|bareRead+isFieldAccess+localBinding": {
+        "rows": 16,
+        "delegated": 16,
+        "own": 0,
+        "examples": [
+          "svelte/packages/svelte/tests/runtime-browser/samples/head-scripts/main.svelte:3 jssrc -> jssrc\u0000src",
+          "svelte/packages/svelte/tests/runtime-legacy/samples/const-tag-each-destructure-computed-in-computed/main.svelte:11 calculate -> calculate\u0000length",
+          "svelte/packages/svelte/tests/runtime-legacy/samples/const-tag-each-destructure-computed-in-computed/main.svelte:11 calculate -> calculate\u0000width"
+        ]
+      },
+      "0.85|isTemplateInterpolation+localBinding": {
+        "rows": 2,
+        "delegated": 2,
+        "own": 0,
+        "examples": [
+          "svelte/packages/svelte/tests/runtime-browser/samples/head-scripts/main.svelte:7 main -> main\u0000n",
+          "svelte/packages/svelte/tests/runtime-runes/samples/dynamic-event-handler-3/main.svelte:10 create_handler -> create_handler\u0000change"
+        ]
+      },
+      "0.60|bareRead+isFieldAccess": {
+        "rows": 13,
+        "delegated": 13,
+        "own": 0,
+        "examples": [
+          "svelte/packages/svelte/tests/runtime-legacy/samples/animation-flip-2/main.svelte:14 update -> todos",
+          "svelte/packages/svelte/tests/runtime-legacy/samples/rest-props-without-props/App.svelte:6 App -> $$restProps",
+          "svelte/packages/svelte/tests/runtime-runes/samples/async-stale-derived-7/main.svelte:12 push -> queue1"
+        ]
+      },
+      "0.60|bareRead+isFieldAccess+isTemplateRead+templateReadSites": {
+        "rows": 5,
+        "delegated": 5,
+        "own": 0,
+        "examples": [
+          "svelte/packages/svelte/tests/runtime-legacy/samples/component-binding-reactive-statement/main.svelte:6 main -> count",
+          "svelte/packages/svelte/tests/runtime-runes/samples/contenteditable-state/Test.svelte:4 Test -> innerText",
+          "svelte/packages/svelte/tests/runtime-runes/samples/derived-stale-value/main.svelte:3 main -> count"
+        ]
+      },
+      "0.60|bareRead+callReceiver+importedBinding+isFieldAccess": {
+        "rows": 2,
+        "delegated": 2,
+        "own": 0,
+        "examples": [
+          "svelte/packages/svelte/tests/runtime-legacy/samples/lifecycle-render-order/main.svelte:7 identity -> order",
+          "svelte/packages/svelte/tests/runtime-legacy/samples/lifecycle-render-order/main.svelte:12 main -> order"
+        ]
+      },
+      "0.60|bindReason+isFieldAccess+isTemplateRead+templateReadSites": {
+        "rows": 1,
+        "delegated": 1,
+        "own": 0,
+        "examples": [
+          "svelte/packages/svelte/tests/runtime-legacy/samples/rest-props-without-props/App.svelte:6 App -> length"
+        ]
+      },
+      "0.60|bareRead+callReceiver+externalClaimReason+externalReason+isExternalTarget+isFieldAccess": {
+        "rows": 8,
+        "delegated": 8,
+        "own": 0,
+        "examples": [
+          "svelte/packages/svelte/tests/runtime-legacy/samples/rest-props-without-props/App.svelte:6 App -> Object",
+          "svelte/packages/svelte/tests/runtime-runes/samples/async-derived-module/Child.svelte:12 Child -> console",
+          "svelte/packages/svelte/tests/runtime-runes/samples/async-if/main.svelte:7 push -> Promise"
+        ]
+      },
+      "0.60|chainRoot+isFieldAccess+localBinding": {
+        "rows": 2,
+        "delegated": 2,
+        "own": 0,
+        "examples": [
+          "svelte/packages/svelte/tests/runtime-legacy/samples/window-event-custom/main.svelte:6 onKeyDown -> onKeyDown\u0000event",
+          "svelte/packages/svelte/tests/runtime-runes/samples/async-if/main.svelte:9 push -> push\u0000deferred"
+        ]
+      },
+      "0.60|bindReason+isFieldAccess+receiverRoot": {
+        "rows": 3,
+        "delegated": 3,
+        "own": 0,
+        "examples": [
+          "svelte/packages/svelte/tests/runtime-legacy/samples/window-event-custom/main.svelte:6 onKeyDown -> key",
+          "svelte/packages/svelte/tests/runtime-runes/samples/async-derived-module/Child.svelte:12 Child -> value",
+          "svelte/packages/svelte/tests/runtime-runes/samples/async-if/main.svelte:9 push -> promise"
+        ]
+      },
+      "0.60|bareRead+callReceiver+isFieldAccess+localBinding": {
+        "rows": 2,
+        "delegated": 2,
+        "own": 0,
+        "examples": [
+          "svelte/packages/svelte/tests/runtime-legacy/samples/window-event-custom/main.svelte:8 esc -> esc\u0000node",
+          "svelte/packages/svelte/tests/runtime-legacy/samples/window-event-custom/main.svelte:11 destroy -> destroy\u0000node"
+        ]
+      },
+      "0.60|bareRead+externalClaimReason+externalReason+isExternalTarget+isFieldAccess": {
+        "rows": 4,
+        "delegated": 4,
+        "own": 0,
+        "examples": [
+          "svelte/packages/svelte/tests/runtime-runes/samples/async-batch-order/main.svelte:8 delay -> Promise",
+          "svelte/packages/svelte/tests/runtime-runes/samples/async-effect-pending-eager/main.svelte:7 delayed -> Promise",
+          "svelte/packages/svelte/tests/runtime-runes/samples/async-stale-derived-7/main.svelte:12 push -> Promise"
+        ]
+      },
+      "0.60|bareRead+callReceiver+isFieldAccess": {
+        "rows": 3,
+        "delegated": 3,
+        "own": 0,
+        "examples": [
+          "svelte/packages/svelte/tests/runtime-runes/samples/async-batch-order/main.svelte:8 delay -> deferred",
+          "svelte/packages/svelte/tests/runtime-runes/samples/async-effect-pending-eager/main.svelte:8 delayed -> queued",
+          "svelte/packages/svelte/tests/runtime-runes/samples/async-if/main.svelte:8 push -> deferreds"
+        ]
+      },
+      "0.85|isTemplateInterpolation+isTemplateRead+templateReadSites": {
+        "rows": 2,
+        "delegated": 2,
+        "own": 0,
+        "examples": [
+          "svelte/packages/svelte/tests/runtime-runes/samples/async-derived-module/Child.svelte:12 Child -> derived",
+          "svelte/packages/svelte/tests/runtime-runes/samples/async-derived-module/Child.svelte:12 Child -> num"
+        ]
+      }
+    },
+    "calls": {
+      "0.85|context": {
+        "rows": 13,
+        "delegated": 0,
+        "own": 13,
+        "examples": [
+          "svelte/packages/svelte/tests/runtime-legacy/samples/animation-flip-2/main.svelte:19 main -> update",
+          "svelte/packages/svelte/tests/runtime-legacy/samples/animation-flip-2/main.svelte:23 main -> flip",
+          "svelte/packages/svelte/tests/runtime-legacy/samples/bitmask-overflow-if-2/main.svelte:55 main -> fade"
+        ]
+      }
+    }
+  },
+  "histogram": {
+    "<0.5": 0,
+    "0.5": 0,
+    "0.6": 59,
+    "0.7": 0,
+    "0.75": 0,
+    "0.8": 6,
+    "0.85": 17,
+    "0.9": 186,
+    "0.95": 281,
+    "1.0": 376,
+    ">1.0": 0,
+    "ABSENT": 0
+  }
+}
