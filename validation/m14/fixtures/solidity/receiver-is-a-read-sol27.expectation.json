@@ -1,0 +1,52 @@
+{
+ "schemaVersion": 1,
+ "fixture": "solidity/receiver-is-a-read-sol27.sol",
+ "authoredFrom": "F5 differential over a 40-file draw of the pinned solidity corpus: tree-truth=1,905, covered=1,890 (99.2%), MISSING=15. All 15 were one shape and all 15 were correct analyzer rows that did not exist.",
+ "note": "THE RECEIVER IS A REAL READ. When a call's callee is a member_expression, that callee's object: field is the RECEIVER of the call, and reading the receiver is a genuine `uses`. The plain ancestor climb in `isClaimedCallee` (6 hops against the claimed set) suppressed the receiver along with the callee, so `self.tail.extract()` published `calls -> extract` and NOTHING for `tail`. The identifier branch already carries this exact correction (`isClaimedCalleeDirect`, SOL-2, 20 MISSING rows of the `stringMap[key].getStringSlot().value` shape); the member branch was the leftover. Measured cost of the leftover: 15 MISSING `uses` rows on a 40-file draw, every one correct and every one absent. THE IMPOSTOR IS PINNED BOTH WAYS: `callOnly` calls `slot.extract()` where the receiver is the STATE VARIABLE `slot` — a bare identifier, already covered — and `extract` is still FORBIDDEN as a `uses` target from a call site, so the fix cannot trade a missing read for a fabricated one.",
+ "expectRelationships": [
+  {
+   "type": "uses",
+   "source": "extractFrom",
+   "target": "tail",
+   "comment": "THE FIRED ROW. `self.tail` is the object: of the callee `self.tail.extract()`. It is the receiver, so it is a read of `tail`. Absent before SOL-27 — this is the fixture that fails without the fix."
+  },
+  {
+   "type": "uses",
+   "source": "chainFrom",
+   "target": "head",
+   "comment": "DEEPER CHAIN, same rule. `self.head` is the receiver of `toBytes`, which is itself the receiver of `unwrap`. Two nested callees must not hide the read."
+  },
+  {
+   "type": "calls",
+   "source": "extractFrom",
+   "target": "extract",
+   "comment": "The callee is STILL a call and still must not be published as a read of itself. Both facts are true at once and the fix must preserve this one while adding the other."
+  },
+  {
+   "type": "uses",
+   "source": "extractFrom",
+   "target": "Slot",
+   "comment": "The storage-pointer parameter's TYPE is a reference — unchanged by this fix, pinned because the same walk emits it."
+  }
+ ],
+ "forbidRelationships": [
+  {
+   "type": "uses",
+   "source": "extractFrom",
+   "target": "extract",
+   "comment": "THE REVERSE MISTAKE. The callee `extract` must never appear as a `uses` target — that would be the double-emission this suppression exists to prevent."
+  },
+  {
+   "type": "uses",
+   "source": "chainFrom",
+   "target": "toBytes",
+   "comment": "Same guard for the nested chain: `toBytes` is a callee, not a read."
+  },
+  {
+   "type": "uses",
+   "source": "chainFrom",
+   "target": "unwrap",
+   "comment": "Same guard, outer callee of the chain."
+  }
+ ]
+}
