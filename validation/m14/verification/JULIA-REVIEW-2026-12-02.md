@@ -435,6 +435,80 @@ the defect got written down as correct.
 
 ---
 
+## PASS 2 — the 4 "MISSING" rows were ALL ORACLE false positives, verified one by one
+
+```
+differential   files=40 tree-truth=3,801 covered=3,797 (99.9%) MISSING=4 | edges=3,719 unexplained=1
+fixtures       12/12    mutants 33/33 caught
+```
+
+**Correct invocation (and this cost the Lead an hour — `--lang` takes its value as a SEPARATE argv token):**
+```
+BB_CORPUS_ROOT=/home/ishaq2321/bb_tests/repositories \
+  npx tsx script/m14/differential.ts --lang julia --repo julia --sample 40
+```
+
+### julia had NINE registered truth oracles all along
+
+`differential.ts:135-146` **imports** them from `script/m14/oracles/` and the truth block at `:26667-26745`
+registers all nine — `contains`, `extends`, `instantiates`, `calls`, `uses`, `references`, `imports`, `exports`,
+`overrides` — all admitted to the compared set at `:27463-27478`. **They are imported, so a grep for
+`function deriveJulia` finds nothing.** The Lead's GAP document concluded otherwise and was wrong; corrected in
+`04dbac7d1`. **Julia's own pushback was right.**
+
+### All four MISSING rows are the TRUTH side fabricating. The analyzer emits none of them.
+
+| row | what the oracle did | verdict |
+| --- | --- | --- |
+| `calls -> missing` | `@test_throws "…Missing are not callable" missing(1)` — **the source asserts it is not callable** | `missing` is in `IMPLICIT_OR_CONSTANT` (`:187`); **analyzer correct** |
+| `contains $(gensym()) -> MyAbstractParent` | `@eval module $(gensym())` — a module name that is an **interpolation** | oracle FP: raw child text read as a name |
+| `uses -> :\n6` / `:\n30` | an **IR-snapshot dump**, not Julia source; `pathText` = `n.text.trim()` with no identifier test | oracle FP |
+| *(the "empty source")* | **the Lead's misread** — `from: ""` is the truth row's default and the comparator keys on **label\|target** | not a defect at all |
+
+**`from: ""` is BY DESIGN** (`:12227`), so the "a row with no source is not an edge" reading was wrong.
+
+### The rate, measured — and it found one real oracle bug
+
+80-file arm (**14,689 rows**):
+```
+TOTAL       14,689 rows   91 badTarget   1 badSource   0.626%
+imports        129 rows   30 bad       23.256%   <- THE OUTLIER, and it is ONE spelling
+extends        177         0            0.565%
+references   2,208        28            1.268%
+calls        6,979        24            0.344%
+contains     1,606         4            0.249%
+uses         3,227         5            0.155%
+instantiates   340         0            0.000%
+```
+**Every one of the 30 `imports` bad targets is the same spelling:** `using .Core: …` makes the oracle publish
+`".Core"` while the analyzer publishes `"Core"` — `moduleOfEntry` → `pathText` never strips the leading dot
+(verified at `julia-imports.ts:97-99`, which is `.trim()` and nothing else). **One `stripPrefix(".")` fixes 23.3%
+→ ~0.**
+
+*Floor, stated rather than papered over:* **0.626% is a rate on 80 files, not on the corpus.** The 300-file arm
+was **OOM-killed at 1.8 GB free with 10+ agents on the box**; it needs a machine with wall-clock room.
+
+### The pass-1 result stands, triple-verified
+```
+                        baseline    after leaf fix    + --binding-collapse
+calls edges                 6,007            6,007                6,007   INVARIANT
+calls resolved              1,061            1,820                2,782
+share resolved              17.7%            30.3%                46.3%
+```
+
+### Second-opinion oracle added
+`script/m60/julia-truth-independent.ts` — **1,417 `contains` rows over 40 DataFrames.jl files with zero analyzer
+imports**, written from the grammar's node list rather than the lane's. **The second-algorithm derivation pass 2
+asked for.**
+
+### Still open, named not closed
+- **Cross-language — julia contributed ZERO.** `ccall` into C and PyCall into Python are the natural pairs; a
+  measured zero with a census is a deliverable and is not yet written.
+- **The confidence column**: julia marks **100% of `calls` at 1.0** — give that a verdict.
+- **The per-type `otherUnresolved − bindOK` reconciliation.**
+
+---
+
 ## BOOM — julia
 
 Verified by the Lead from HEAD, with all three arms re-run independently. Full record:
