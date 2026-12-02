@@ -1,0 +1,125 @@
+control: absent-confidence detector FIRES on undefined/null/NaN/string and KEEPS numbers — 6 planted cases, all 6 distinguished
+julia confidence census — 73 of 73 admitted file(s) (repo=DataFrames.jl), parsed 73, threw 0
+store fill rule: parallel-indexer.ts:6486 `rel.confidence || 1.0` — an absent field is stored as 1.0
+edges 10286 · ABSENT 0 · distinct confidence values: 0.9, 0.95, 1
+
+PER TYPE
+type          edges   ABSENT   <0.7    0.7     0.75    0.8     0.85    0.9     0.95    1.0     >1.0    
+calls         6007    0        0       0       0       0       0       0       0       6007    0       
+references    2342    0        0       0       0       0       0       0       39      2303    0       
+uses          1308    0        0       0       0       0       0       1308    0       0       0       
+imports       216     0        0       0       0       0       0       0       0       216     0       
+contains      147     0        0       0       0       0       0       0       0       147     0       
+instantiates  70      0        0       0       0       0       0       70      0       0       0       
+exports       66      0        0       0       0       0       0       0       0       66      0       
+decorates     51      0        0       0       0       0       0       0       0       51      0       
+extends       44      0        0       0       0       0       0       0       0       44      0       
+part_of       35      0        0       0       0       0       0       0       0       35      0       
+
+BY EMISSION SITE (metadata marker → which branch of real-julia-analyzer.ts wrote it)
+  calls:plain                  rows 5516    absent 0    conf {"1":5516}
+      e.g. DataFrames.jl/benchmarks/constructor_and_indexing/constructor_and_indexing_performance.jl:6 global -> Threads.nthreads
+      e.g. DataFrames.jl/benchmarks/constructor_and_indexing/constructor_and_indexing_performance.jl:8 global -> Random.seed!
+      e.g. DataFrames.jl/benchmarks/constructor_and_indexing/constructor_and_indexing_performance.jl:9 global -> DataFrame
+  references:type-ref          rows 2087    absent 0    conf {"1":2087}
+      e.g. DataFrames.jl/src/abstractdataframe/abstractdataframe.jl:99 names -> AbstractDataFrame
+      e.g. DataFrames.jl/src/abstractdataframe/abstractdataframe.jl:99 names -> Colon
+      e.g. DataFrames.jl/src/abstractdataframe/abstractdataframe.jl:108 names -> Type
+  uses:field-read              rows 1308    absent 0    conf {"0.9":1308}
+      e.g. DataFrames.jl/benchmarks/constructor_and_indexing/constructor_and_indexing_performance.jl:6 global -> nthreads
+      e.g. DataFrames.jl/benchmarks/constructor_and_indexing/constructor_and_indexing_performance.jl:8 global -> seed!
+      e.g. DataFrames.jl/benchmarks/constructor_and_indexing/constructor_and_indexing_performance.jl:35 global -> time
+  calls:macro                  rows 360     absent 0    conf {"1":360}
+      e.g. DataFrames.jl/benchmarks/constructor_and_indexing/constructor_and_indexing_performance.jl:6 global -> show
+      e.g. DataFrames.jl/benchmarks/constructor_and_indexing/constructor_and_indexing_performance.jl:21 global -> belapsed
+      e.g. DataFrames.jl/benchmarks/grouping_performance.jl:21 global -> benchmarkable
+  references:import            rows 216     absent 0    conf {"1":216}
+      e.g. DataFrames.jl/benchmarks/constructor_and_indexing/constructor_and_indexing_performance.jl:1 root -> BenchmarkTools
+      e.g. DataFrames.jl/benchmarks/constructor_and_indexing/constructor_and_indexing_performance.jl:2 root -> DataFrames
+      e.g. DataFrames.jl/benchmarks/constructor_and_indexing/constructor_and_indexing_performance.jl:3 root -> PooledArrays
+  imports                      rows 216     absent 0    conf {"1":216}
+      e.g. DataFrames.jl/benchmarks/constructor_and_indexing/constructor_and_indexing_performance.jl:1 root -> BenchmarkTools
+      e.g. DataFrames.jl/benchmarks/constructor_and_indexing/constructor_and_indexing_performance.jl:2 root -> DataFrames
+      e.g. DataFrames.jl/benchmarks/constructor_and_indexing/constructor_and_indexing_performance.jl:3 root -> PooledArrays
+  contains                     rows 147     absent 0    conf {"1":147}
+      e.g. DataFrames.jl/src/abstractdataframe/iteration.jl:17 DataFrameRows -> DataFrameRows.df
+      e.g. DataFrames.jl/src/abstractdataframe/iteration.jl:185 DataFrameColumns -> DataFrameColumns.df
+      e.g. DataFrames.jl/src/abstractdataframe/reshape.jl:667 StackedVector -> StackedVector.components
+  calls:broadcast              rows 130     absent 0    conf {"1":130}
+      e.g. DataFrames.jl/benchmarks/constructor_and_indexing/constructor_and_indexing_performance.jl:10 global -> string
+      e.g. DataFrames.jl/benchmarks/grouping_performance.jl:14 global -> string
+      e.g. DataFrames.jl/benchmarks/joins/join_performance.jl:21 run_bench -> length
+  instantiates:ctor            rows 70      absent 0    conf {"0.9":70}
+      e.g. DataFrames.jl/src/abstractdataframe/iteration.jl:75 eachrow -> DataFrameRows
+      e.g. DataFrames.jl/src/abstractdataframe/iteration.jl:239 eachcol -> DataFrameColumns
+      e.g. DataFrames.jl/src/abstractdataframe/reshape.jl:228 _stackview -> RepeatedVector
+  exports                      rows 66      absent 0    conf {"1":66}
+      e.g. DataFrames.jl/src/DataFrames.jl:61 DataFrames -> AbstractDataFrame
+      e.g. DataFrames.jl/src/DataFrames.jl:61 DataFrames -> All
+      e.g. DataFrames.jl/src/DataFrames.jl:61 DataFrames -> AsTable
+  decorates:macro              rows 51      absent 0    conf {"1":51}
+      e.g. DataFrames.jl/src/abstractdataframe/abstractdataframe.jl:570 Base.first -> inline
+      e.g. DataFrames.jl/src/abstractdataframe/abstractdataframe.jl:597 Base.last -> inline
+      e.g. DataFrames.jl/src/abstractdataframe/abstractdataframe.jl:1011 dropmissing -> inline
+  extends:subtype              rows 44      absent 0    conf {"1":44}
+      e.g. DataFrames.jl/src/abstractdataframe/iteration.jl:16 DataFrameRows -> AbstractVector
+      e.g. DataFrames.jl/src/abstractdataframe/iteration.jl:16 D -> AbstractDataFrame
+      e.g. DataFrames.jl/src/abstractdataframe/iteration.jl:184 T -> AbstractDataFrame
+  references:qualified-0.95    rows 39      absent 0    conf {"0.95":39}
+      e.g. DataFrames.jl/src/abstractdataframe/iteration.jl:311 pairs -> Base.Iterators.Pairs
+      e.g. DataFrames.jl/src/abstractdataframe/selectionfast.jl:119 default_table_transformation -> fun.fun.outer
+      e.g. DataFrames.jl/src/other/broadcasting.jl:10 DataFrameStyle -> Base.Broadcast.BroadcastStyle
+  part_of:include              rows 35      absent 0    conf {"1":35}
+      e.g. DataFrames.jl/benchmarks/joins/runtests.jl:17 global -> join_performance.jl
+      e.g. DataFrames.jl/src/DataFrames.jl:133 DataFrames -> utils.jl
+      e.g. DataFrames.jl/src/DataFrames.jl:134 DataFrames -> index.jl
+  calls:dynamic-include        rows 1       absent 0    conf {"1":1}
+      e.g. DataFrames.jl/test/runtests.jl:65 global -> include
+
+CALLS BY DOUBT CLASS (honest classes — never summed with confidence)
+  class                         rows    absent   conf
+  bare:declared-nowhere         2497    0        {"1":2497}
+      sites: {"calls:plain":2065,"calls:broadcast":88,"calls:macro":343,"calls:dynamic-include":1}
+      e.g. DataFrames.jl/benchmarks/constructor_and_indexing/constructor_and_indexing_performance.jl:9 global -> rand (files=0 decls=0 kinds=0)
+      e.g. DataFrames.jl/benchmarks/constructor_and_indexing/constructor_and_indexing_performance.jl:10 global -> string (files=0 decls=0 kinds=0)
+      e.g. DataFrames.jl/benchmarks/constructor_and_indexing/constructor_and_indexing_performance.jl:21 global -> belapsed (files=0 decls=0 kinds=0)
+  bare:cross-owner              1843    0        {"1":1843}
+      sites: {"calls:macro":10,"calls:plain":1806,"calls:broadcast":27}
+      e.g. DataFrames.jl/benchmarks/constructor_and_indexing/constructor_and_indexing_performance.jl:6 global -> show (files=7 decls=7 kinds=1)
+      e.g. DataFrames.jl/benchmarks/constructor_and_indexing/constructor_and_indexing_performance.jl:9 global -> DataFrame (files=5 decls=7 kinds=2)
+      e.g. DataFrames.jl/benchmarks/constructor_and_indexing/constructor_and_indexing_performance.jl:21 global -> push! (files=2 decls=2 kinds=1)
+  bare:unique                   1277    0        {"1":1277}
+      sites: {"calls:plain":1256,"calls:broadcast":14,"calls:macro":7}
+      e.g. DataFrames.jl/benchmarks/constructor_and_indexing/constructor_and_indexing_performance.jl:11 global -> mapcols (files=1 decls=1 kinds=1)
+      e.g. DataFrames.jl/benchmarks/constructor_and_indexing/constructor_and_indexing_performance.jl:38 global -> unstack (files=1 decls=1 kinds=1)
+      e.g. DataFrames.jl/benchmarks/grouping_performance.jl:21 global -> groupby (files=1 decls=1 kinds=1)
+  qualified:head-external       187     0        {"1":187}
+      sites: {"calls:plain":187}
+      e.g. DataFrames.jl/benchmarks/constructor_and_indexing/constructor_and_indexing_performance.jl:6 global -> Threads.nthreads (files=0 decls=0 kinds=0)
+      e.g. DataFrames.jl/benchmarks/constructor_and_indexing/constructor_and_indexing_performance.jl:8 global -> Random.seed! (files=0 decls=0 kinds=0)
+      e.g. DataFrames.jl/benchmarks/grouping_performance.jl:6 global -> Random.seed! (files=0 decls=0 kinds=0)
+  qualified:head-declared       162     0        {"1":162}
+      sites: {"calls:plain":161,"calls:broadcast":1}
+      e.g. DataFrames.jl/src/abstractdataframe/abstractdataframe.jl:436 axes -> Base.OneTo (files=2 decls=2 kinds=1)
+      e.g. DataFrames.jl/src/abstractdataframe/abstractdataframe.jl:573 first -> Base.view (files=2 decls=2 kinds=1)
+      e.g. DataFrames.jl/src/abstractdataframe/abstractdataframe.jl:600 last -> Base.view (files=2 decls=2 kinds=1)
+  bare:multi-kind-one-file      39      0        {"1":39}
+      sites: {"calls:plain":39}
+      e.g. DataFrames.jl/src/abstractdataframe/abstractdataframe.jl:2855 insertcols! -> rows (files=1 decls=2 kinds=2)
+      e.g. DataFrames.jl/src/abstractdataframe/selection.jl:476 normalize_selection -> AsTable (files=1 decls=2 kinds=2)
+      e.g. DataFrames.jl/src/abstractdataframe/selection.jl:1852 manipulate -> Index (files=1 decls=2 kinds=2)
+  bare:multi-method             2       0        {"1":2}
+      sites: {"calls:plain":2}
+      e.g. DataFrames.jl/src/groupeddataframe/groupeddataframe.jl:1228 _filter_helper_gdf -> mapper (files=1 decls=2 kinds=1)
+      e.g. DataFrames.jl/src/groupeddataframe/groupeddataframe.jl:1252 _filter_helper_gdf_astable -> mapper (files=1 decls=2 kinds=1)
+
+ROWS PER CALL SITE — the binding-claim test: 4636 sites, 1115 carrying more than one calls row
+  shapes: {"n=2:call+call":908,"n=3:call+call+call":170,"n=4:call+call+call+call":27,"n=5:call+call+call+call+call":8,"n=6:call+call+call+call+call+call":2}
+  DataFrames.jl/benchmarks/constructor_and_indexing/constructor_and_indexing_performance.jl:6 -> 2
+  DataFrames.jl/benchmarks/constructor_and_indexing/constructor_and_indexing_performance.jl:9 -> 2
+  DataFrames.jl/benchmarks/constructor_and_indexing/constructor_and_indexing_performance.jl:21 -> 2
+  DataFrames.jl/benchmarks/grouping_performance.jl:21 -> 2
+  DataFrames.jl/benchmarks/grouping_performance.jl:48 -> 2
+
+SUB-0.7 FLOOR: 0 of 10286 rows (0.0%)
+ABSENT: 0 — a measured zero with the control above proven able to fire
