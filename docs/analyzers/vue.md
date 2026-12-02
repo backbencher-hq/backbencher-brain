@@ -101,7 +101,7 @@ publishes, and there is none.
 | overrides | ✅ emitted | two producers: (a) Options-API merge — a same-file `const` mixin literal + the component's same-named member → `overrides` with `meta.reasonCode: verified-in-file` (fixture `vue/options-mixin-overrides`); (b) the TS delegate's class-heritage member overrides, forwarded by the seam. **Corpus 0**: 9 mixin bases, all imported bindings, 0 classes-with-superclass, 0 `override` modifiers | 0.95 |
 | instantiates | ✅ emitted | **DELEGATE-ONLY after the 2026-10-24 relabel**: the JS/TS sub-analyzer's script `new Widget()` rows — the only `instantiates` this language's source contains (16 rows over the whole population). The 2,235 template component-tag rows moved to `renders` with the two-label total unchanged at 2,277 | 0.95–1.0 |
 | decorates | ✅ emitted | the TS delegate's decorator rows inside `<script lang="ts">`/`"tsx"` blocks, forwarded by the seam. **Corpus 0**: 0 decorator nodes in 897 script blocks (parse-tree census, not a text scan); the live branch is pinned by the census's `script-decorator-emits-decorates` control (PASS) | 1.0 |
-| renders | ✅ emitted | template pass: every non-builtin element tag → leaf tag name; builtin HTML/SVG tags and Vue builtins (`component`, `transition`, `keep-alive`, `teleport`, `suspense`) filtered; a known namespace (`svg:circle`) is markup, an unknown one is a component; plus the delegate's `<script lang="tsx">` JSX rows. **RENDERED, NOT INSTANTIATED (2026-10-24 relabel, the svelte precedent, Lead-ruled)**: the host mounts the component, nothing is `new`ed — the types.ts Renders contract. Cross-check EXACT: pre `instantiates 2,251 + renders 26` = post `instantiates 16 + renders 2,261` = 2,277 for the two labels, no edge gained or lost | 0.95 template · 0.9 delegate JSX |
+| renders | ✅ emitted | template pass: every non-builtin element tag → leaf tag name; builtin HTML/SVG tags and Vue builtins filtered **in BOTH spellings** (`component`/`Component`, `transition`/`Transition`, `transition-group`/`TransitionGroup`, `keep-alive`/`KeepAlive`, `teleport`/`Teleport`, `suspense`/`Suspense`, `fragment`/`Fragment`) — Vue's compiler treats the kebab and PascalCase spellings as the SAME builtin, and a kebab-only list let 4 `<Transition>` rows through as fabricated renders until 2026-12-02 (see the fabrication note below); a known namespace (`svg:circle`) is markup, an unknown one is a component; plus the delegate's `<script lang="tsx">` JSX rows. **RENDERED, NOT INSTANTIATED (2026-10-24 relabel, the svelte precedent, Lead-ruled)**: the host mounts the component, nothing is `new`ed — the types.ts Renders contract. Cross-check EXACT: pre `instantiates 2,251 + renders 26` = post `instantiates 16 + renders 2,261` = 2,277 for the two labels, no edge gained or lost | 0.95 template · 0.9 delegate JSX |
 | mixes_in | ✅ emitted | the TS/JS delegates' call-shaped heritage (`class X extends mix(Base)`, `mixin({...})`), forwarded by the seam. **Vue's own `mixins:` option is NOT this relation**: it merges each mixin's options into a FLAT options object by per-option strategy (vue-core `mergeOptions`, no supertype chain), which is why the completeness config rules it `adjudication` and publishes the 9 corpus sites as `extends{isMixin:true}` under VSD28 | 0.9–1.0 |
 | part_of | ✅ emitted | the TS delegate's triple-slash reference directive `/// <reference path=…>`, forwarded by the seam with the mandatory `metadata.partRole: "path"` (fleet §8: a fragment has no symbol, so the target is the PATH); the served patched TS build produces a real `reference_directive` node. **Corpus 0** directives in 1,151 SFCs; live branch pinned by the census's `reference-directive-emits-partof` control (PASS) | 0.95 |
 
@@ -109,15 +109,35 @@ publishes, and there is none.
 at the analyzer digest this page describes**
 (`validation/m14/measurements/vue-head-incoming-table1-2026-12-02.txt`: 1,155 admitted
 `.vue` files, TOTAL **24,926** edges, eleven-term closure EXACT, 0 extFAIL / 0 bindFAIL /
-0 causeFAIL): calls 7,956 · uses **5,601** · contains 1,469 · imports 3,898 ·
+0 causeFAIL) — **the PRE-FIX arm**; calls 7,956 · uses **5,601** · contains 1,469 · imports 3,898 ·
 references 3,569 · exports 146 · renders 2,261 · instantiates 16 · extends 10 ·
 implements 0 · overrides 0 · decorates 0 · mixes_in 0 · part_of 0. The residual gate
 over the SAME population re-measures the same TOTAL 24,926 and closes it
 (`validation/m14/measurements/vue-head-residual-gate-2026-12-02.txt`: `residual 5570 of
 24926`, `CLOSED — every edge in one printed bucket`).
 
+**⚠ TWO ARMS — every figure on this page names its side.** The values above are the **PRE-FIX**
+arm (digest `sha256:92f9f25f6308472e`). A fabrication fix on 2026-12-02 made the **POST-FIX** arm
+(digest `sha256:a0dbae823d564e4a`): **renders 2,261 → 2,257, TOTAL 24,926 → 24,922**, exactly
+those 4 rows and nothing else. Both arms are recorded in
+`validation/m14/instruments/vue/incoming-declaration.json` under `meta.postFixPopulations`.
+
+**THE FABRICATION (fixed 2026-12-02).** Vue's compiler treats the **PascalCase** spelling of its
+own builtins as the same builtin — `<keep-alive>` and `<KeepAlive>` are one component. The
+builtin filter held only the kebab spellings, so `<Transition>`, `<TransitionGroup>`,
+`<KeepAlive>`, `<Teleport>`, `<Suspense>` and `<Component>` slipped past it and were published
+as `renders` targets. **Measured over the whole 1,155-file population: 4 fabricated rows, all
+`Transition`, all element-plus docs pages** (`vp-demo`, `vp-nav-full`, `vp-overlay`,
+`vp-subnav`); `vp-overlay.vue:8` writes `<Transition name="el-fade-in">` with **no import and no
+registration**. Fixed by carrying both spellings: A/B proven (fixture
+`vue/builtin-pascal-spelling` fails without it: `renders = [Transition, TransitionGroup,
+KeepAlive, RealChild, Teleport, Suspense, Component]` vs `[RealChild]` with it), safety measured
+(zero corpus files import or register those names; `Component` only as `import type`), and
+mutant `vue/builtin-pascal-fabrication` caught. **Any lane filtering framework builtins by
+kebab-case alone has this hole.**
+
 **Delta from the 2026-10-25 record this page previously cited: +17 rows, all in `uses`
-(5,584 → 5,601), TOTAL 24,909 → 24,926.** Every other type is unchanged, so the change
+(5,584 → 5,601), TOTAL 24,909 → 24,926** in the pre-fix arm. Every other type is unchanged, so the change
 is one emitter's rows on the delegate/`uses` path and nothing structural. **A dated
 citation was the defect here, not a number**: the previously cited
 `…-20261025.txt` and `…-20261025.txt` (residual) were NEVER COMMITTED — `git log --all
@@ -151,7 +171,7 @@ construct the corpus cannot produce.
 | uses | EMITTED · 2,080 / 3,216 / 32 (files: 112 / 716 / 4) | script-side identifier reads from the delegate PLUS template-expression reads (`{{ count }}`, `:label`, `@click`, `v-model`, `v-if`) emitted from the component to its member; template tokens are a hand-written stack machine, chain roots only, v-for/slot locals shadow same-named members (V4), an object-literal key is not a read (F10) | 0.95 template · **0.6 for 1,616 of the vue-element-admin rows** — see the honesty note below |
 | contains | EMITTED · 826 / 631 / 12 (files: 112 / 163 / 2) | Options-API members owned by the component (`ownerName`), plus every shape a `provide(key, …)` publishes; setup-scope top-levels stay module-scope | 1.0 |
 | references | EMITTED · 0 / 3,621 / 21 (files: 0 / 376 / 3) | component-contract family only: `defineProps`/`defineEmits` naming a declaration, `provide`/`inject` naming a key, plus the delegate's own type-level rows (`declared_type`, `type_argument`, `cast_target`, `instanceof_check`, …) | 0.8–1.0 |
-| renders | EMITTED · the template pass's own component-tag rows (2,235 over the whole 1,155-file population, 2026-10-24 census) + 26 delegate JSX rows from `<script lang="tsx">` docs files | template pass: every non-builtin element tag → leaf tag name; builtin HTML/SVG tags and Vue builtins (`component`, `transition`, `keep-alive`, `teleport`, `suspense`) filtered; a known namespace (`svg:circle`) is markup, an unknown one is a component. **RENDERED, NOT INSTANTIATED (2026-10-24 relabel, the svelte precedent, Lead-ruled)**: the host renderer mounts the component, nothing is `new`ed — the types.ts Renders contract. Cross-check EXACT: pre `instantiates 2,251 + renders 26` = post `instantiates 16 + renders 2,261` = 2,277 for the two labels, no edge gained or lost (validation/m14/measurements/vue-extended-census.json) | 0.95 template · 0.9 delegate JSX |
+| renders | EMITTED · the template pass's own component-tag rows (2,235 over the whole 1,155-file population, 2026-10-24 census) + 26 delegate JSX rows from `<script lang="tsx">` docs files | template pass: every non-builtin element tag → leaf tag name; builtin HTML/SVG tags and Vue builtins filtered **in BOTH spellings** (`component`/`Component`, `transition`/`Transition`, `transition-group`/`TransitionGroup`, `keep-alive`/`KeepAlive`, `teleport`/`Teleport`, `suspense`/`Suspense`, `fragment`/`Fragment`) — Vue's compiler treats the kebab and PascalCase spellings as the SAME builtin, and a kebab-only list let 4 `<Transition>` rows through as fabricated renders until 2026-12-02 (see the fabrication note below); a known namespace (`svg:circle`) is markup, an unknown one is a component. **RENDERED, NOT INSTANTIATED (2026-10-24 relabel, the svelte precedent, Lead-ruled)**: the host renderer mounts the component, nothing is `new`ed — the types.ts Renders contract. Cross-check EXACT: pre `instantiates 2,251 + renders 26` = post `instantiates 16 + renders 2,261` = 2,277 for the two labels, no edge gained or lost (validation/m14/measurements/vue-extended-census.json) | 0.95 template · 0.9 delegate JSX |
 | instantiates | EMITTED · 16 rows over the whole population (2026-10-24 census) — **DELEGATE-ONLY after the renders relabel**: the JS/TS sub-analyzer's script-`new` rows, the only `instantiates` the language's source contains; the 2,235 template rows moved to `renders` | script `new Widget()` constructions, carried by the seam | 0.95–1.0 |
 | exports | EMITTED · 0 / 2 / 0 after F19 | a **named** export → `module -> name`, target a real symbol: the two surviving corpus rows are `export interface StepItemState` / `export interface IStepsInject` in `packages/components/steps/src/item.vue`, both resolving 100%. The anonymous Options-API form `export default { … }` publishes NO edge (F19): `default` is a keyword, and that row resolved 0 of 121 both per-file and corpus-wide | 1.0 |
 | extends | EMITTED · 9 / 1 / 0 (files: 9 / 1 / 0) | Options-API heritage: `mixins: [M]` → `extends` with `metadata.isMixin: true`, `extends: Base` with `isMixin: false`, so the two stay distinguishable (F1). 9 corpus rows, all mixins, 0 `extends:` options; the single element-plus row is the TS delegate's interface extension (`interface ActivityType extends Partial<TimelineItemProps>`) | 0.9 |
@@ -574,7 +594,7 @@ the documented 7.9 s for 400 files is the like-for-like latency number.
 UNCHANGED (2,277), so it added no edges; the 2026-10-25 F19 repair added 144
 default-export rows (`exports` 2 → 146), taking the whole-population total from
 24,765 to 24,909 edges over 1,155 files; the 2026-12-02 whole-population re-measure
-adds +17 `uses` rows for the current **24,926** over the same 1,155 files
+adds +17 `uses` rows for the current **24,926** (pre-fix arm; **24,922** post-fix) over the same 1,155 files
 (`validation/m14/measurements/vue-head-incoming-table1-2026-12-02.txt`; the residual
 gate closes the same total — the dated 2026-10-25 paths this sentence used to cite
 were never committed and are superseded, see the note above).
@@ -700,7 +720,8 @@ hand-written parser disagreed with its removed regex on 170 of 799 shapes).
 - **2026-10-25, the whole admitted population, one process, index=no** (the arm the
   completion gates read): 1,155 `.vue` files across 6 repos (element-plus 1,008 ·
   vue-element-admin 131 · vue-core 11 · nvim-treesitter 3 · gql-graphql-eslint 1 ·
-  snacks.nvim 1), **0 parse failures**, TOTAL **24,926 edges** (re-measured
+  snacks.nvim 1), **0 parse failures**, TOTAL **24,926 edges** pre-fix / **24,922** post-fix
+  (re-measured
   2026-12-02 at the current analyzer digest; the 2026-10-25 record was 24,909 —
   +17 on `uses`), eleven-term closure EXACT, 0 extFAIL / 0 bindFAIL / 0 causeFAIL
   (`validation/m14/measurements/vue-head-incoming-table1-2026-12-02.txt`, residual
