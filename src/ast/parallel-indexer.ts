@@ -6986,6 +6986,7 @@ async function resolveRelationships(projectId: ProjectID): Promise<ResolvePlanSt
     const r1 = rawDb.run(`
       UPDATE brain_relationship
       SET target_symbol_id = _res_qname.symbol_id,
+          metadata = json_set(COALESCE(metadata,'{}'), '$.bindingBasis', 'r1-qualified-name'),
           is_cross_file = CASE WHEN _res_qname.file_id != COALESCE(
             (SELECT file_id FROM brain_symbol WHERE brain_symbol.id = brain_relationship.source_symbol_id LIMIT 1), ''
           ) THEN 1 ELSE 0 END
@@ -7000,6 +7001,7 @@ async function resolveRelationships(projectId: ProjectID): Promise<ResolvePlanSt
     const r2 = rawDb.run(`
       UPDATE brain_relationship
       SET target_symbol_id = _res_name.symbol_id,
+          metadata = json_set(COALESCE(metadata,'{}'), '$.bindingBasis', 'r2-bare-name'),
           is_cross_file = CASE WHEN _res_name.file_id != COALESCE(
             (SELECT file_id FROM brain_symbol WHERE brain_symbol.id = brain_relationship.source_symbol_id LIMIT 1), ''
           ) THEN 1 ELSE 0 END
@@ -7077,6 +7079,7 @@ async function resolveRelationships(projectId: ProjectID): Promise<ResolvePlanSt
     const r3own = rawDb.run(`
       UPDATE brain_relationship
       SET target_symbol_id = _res_qsuffix_own.symbol_id,
+          metadata = json_set(COALESCE(metadata,'{}'), '$.bindingBasis', 'r3-suffix-own'),
           is_cross_file = 0
       FROM _res_qsuffix_own
       WHERE brain_relationship.target_external = _res_qsuffix_own.suffix
@@ -7090,6 +7093,7 @@ async function resolveRelationships(projectId: ProjectID): Promise<ResolvePlanSt
     const r3 = rawDb.run(`
       UPDATE brain_relationship
       SET target_symbol_id = _res_qsuffix.symbol_id,
+          metadata = json_set(COALESCE(metadata,'{}'), '$.bindingBasis', 'r3-suffix-global'),
           is_cross_file = CASE WHEN _res_qsuffix.file_id != COALESCE(
             (SELECT file_id FROM brain_symbol WHERE brain_symbol.id = brain_relationship.source_symbol_id LIMIT 1), ''
           ) THEN 1 ELSE 0 END
@@ -7295,6 +7299,7 @@ async function resolveRelationships(projectId: ProjectID): Promise<ResolvePlanSt
       const r3c = rawDb.run(`
         UPDATE brain_relationship
         SET target_symbol_id = b.symbol_id,
+            metadata = json_set(COALESCE(metadata,'{}'), '$.bindingBasis', 'i13-ranked'),
             is_cross_file = CASE WHEN b.symbol_file != COALESCE(
               (SELECT file_id FROM brain_symbol WHERE brain_symbol.id = brain_relationship.source_symbol_id), ''
             ) THEN 1 ELSE 0 END
