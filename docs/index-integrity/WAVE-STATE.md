@@ -66,3 +66,34 @@ G5/G6/G7/G10/G11
 Ten teammates died mid-task to provider refusals, not to the work. What survived was
 work committed incrementally, and what was lost was work held in an agent's head. Every
 fix must be followed by a commit; a summary is not a deliverable.
+
+## Wave-2 additions (after the file was first written)
+
+| id | what | evidence |
+|---|---|---|
+| **D2/D3** | both admission points read the ONE denylist; **gate written** | fixture stored 1 of 6 → 6 of 6; `verify-symbol-name-admission.ts` **16/16**, including its own stale-build self-check |
+| **D11** | "has links" asserted `links.length >= 0`, true for every array | `52a0600b8` |
+| **D14** | `healthy` contract published the INVERSE of its code on all 3 surfaces | doc now states both halves + the unproven-void boundary |
+| **L6** | name-coincidence at confidence 1.0 | real population is **141 rows**, not 1,022,373; 47 are `head`, a shell builtin declared in 66 files. The ledger's "96.9%" does not reproduce — a 1,685-row sample matched 1,685/1,685 |
+| **D5/D6** | deleted 1,958 lines of dead modules with recorded reasons | zero importers proven by grep |
+
+### A gate that caught its own instrument
+
+`verify-symbol-name-admission.ts` refuses to run its end-to-end half when `dist/` is older
+than the sources it measures, and it FAILED on exactly that before I rebuilt. That is the
+property every gate in this campaign was missing: a gate must be able to say "my input is
+stale, so my green means nothing".
+
+### The recurring defect class, named
+
+Six of the fixes above are the same shape: **a statistic about the producer stored in a
+column the product reads as a fact about the code.**
+- `line_count` = `MAX(symbol.endLine)` (W1)
+- `gravity_score` = raw in-degree (R9)
+- `frequency`/`criticality` = a second copy of in-degree (K2)
+- `confidence 1.0` = "a name matched" (L6)
+- `healthy` = severity-only, while structural voids also flip it (D14)
+- `import resolution` = two different passes' numbers in one line (R7)
+
+The tell is always the same: the number is *right about the producer* and *wrong about the
+world*, and no surface declares which one it is.
