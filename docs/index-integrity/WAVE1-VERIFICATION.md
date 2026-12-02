@@ -310,3 +310,119 @@ measurement; (c) **W1's "+1 shape on 976 files" is the *correct* case, not an er
 `n` lines and no trailing newline is stored as `n` and counted by `wc -l` as `n-1`, so those 976 are
 `line_count` agreeing with the file and `wc -l` disagreeing. W1 listed them as evidence of the
 metric being wrong; they are evidence for the opposite. The defect stands without them.
+
+### 4.2 W2 — symbols stop declaring while the file continues: **PARTIAL** (substance confirmed, population wrong by 140x)
+
+Two separate things are bundled in W2 and they get different verdicts.
+
+**(a) The named instance is EXACTLY right — CONFIRMED.** `script/m14/differential.ts`:
+
+| measure | value |
+|---|---|
+| bytes on disk | 1,746,330 |
+| lines on disk | **31,663** (convention `n`) |
+| stored `brain_file.line_count` | **4,578** |
+| `MAX(brain_symbol.line_end)` | **4,578** (hard equality — nothing exists past the cut) |
+| `MAX(line_start)` | 4,578 |
+| symbols stored | 710 (`variable` 592, `function` 90, `type` 26, `interface` 2) |
+| column-0 top-level declarations after line 4578 | **125** |
+| of those, absent from `brain_symbol` | **125 / 125 = 100%** |
+| disk `^export function ` count | 92 |
+| indexed `function` symbols | 90 |
+
+Sampled absent names, with their disk lines: `deriveScalaReferencesTruth` (4971), `deriveScalaEdges`
+(5325), `deriveTypeScriptEdges` (5446), `jsContainerIsNameable` (5588),
+`deriveJavaScriptImportEdges` (5687), `readDeclaredNoTruth` (5934). **125 is exactly reproducible.**
+
+**(b) The population claim "280 TypeScript files" is NOT reproducible — I get 2.** The method that
+produces 280 is a *threshold on the line-count gap* (`actual - line_count > 20` -> 283; `> 21` ->
+252), and that threshold does not test the thing W2 claims it tests ("stop declaring symbols while
+the file continues"). Applying the actual predicate — *a column-0 top-level declaration occurring
+after the stored `line_count`* — gives:
+
+| test | count |
+|---|---|
+| TS files whose file continues past stored `line_count` **with column-0 declarations after it** | **6** |
+| of those, files where >=1 such declaration is absent from the index | **2** |
+| total absent tail declarations across the repo | **128** (125 in `differential.ts`, 3 in `mutate-analyzer.ts`) |
+| the other 4 of the 6 | `verify-final-round-signoff.ts`, `cross-language-evidence.ts`, `macro-include-binding.ts`, `lsp/impact.ts` — all **0 absent**: their tail declarations *are* indexed, they simply end before EOF (trailing helper code) |
+
+**Why W2's 280 is wrong, and how it goes wrong — this matters for the fix budget.** A naive
+`^...`-per-line regex (the shape W2's method implies) over-counts by **571 files / 1,848
+"absent" declarations**, because it matches declarations *inside template-literal fixture source*.
+The clearest demonstration is `validation/m14/verify-typescript-container-writes.mts`: the naive
+test says 55 of its 74 declarations are missing, but lines 65-74 are
+
+```
+ const source = `class Alpha { run() {} }
+ class Beta { run() {} }
+ class Original { item=new Alpha(); ... }        <- matched by a multiline ^ regex
+ class Replacement { item=new Beta(); ... }
+ function replace(a:Original,b:Replacement,input:any) { ... }
+```
+
+i.e. **the declarations of an embedded TypeScript fixture, not declarations of this file.** That
+file's own top-level declarations end at line 531 = its stored `line_count` = its
+`MAX(line_end)`, so **it is not truncated at all**. W2's "1,727 non-prose files have that shape" is
+inflated the same way. This is a *methodological* correction to W2, not a refutation: any fixer
+working the 280 will spend budget on non-bugs.
+
+### 4.3 W3 / W4 — truncation disclosure dropped: **CONFIRMED symptom, WRONG mechanism**
+
+The symptom is real and measured exactly as W3 states:
+
+| measure | value |
+|---|---|
+| files > 1 MiB | **2** (`script/m14/differential.ts` 1,746,330 B; `script/m14/mutate-analyzer.ts` 1,357,762 B) |
+| `error_report` on those two | **NULL / NULL** |
+| `has_syntax_errors` on those two | **0 / 0** |
+| files whose `error_report` matches `%1 MiB%` | **0** |
+| files whose `brain_file.metadata` contains `truncated` | **0** |
+| symbols carrying `source_text` in those 2 files | **0 of 710** and **0 of 525** |
+| relationship `metadata.method` in those 2 files | **`regex` on 808/808 and 715/715** |
+| confidence values | 0.5 x785, 0.4 x23 (and 0.5 x663, 0.4 x52) |
+
+But **the mechanism W3/W4 name is not the mechanism that fires.**
+
+1. **The "1 MiB parse limit" in `engine.ts` is now 16 MiB.** `src/ast/engine.ts:129`:
+   `const MAX_PARSE_BYTES = 16 * 1024 * 1024`. The engine truncation branch at `:1729`
+   (`if (content.length > MAX_PARSE_BYTES)`) therefore fires on **0 files in this corpus** — the
+   largest indexed file is 1,746,330 B, ~1% of the limit. The `1 MiB` figure survives only in the
+   *message string* at `:2267` and the surrounding comments (`:93`, `:1723`), so a grep for
+   "1 MiB parse limit" is grepping a stale literal. **The two files are never truncated by
+   `engine.ts`, so its disclosure has nothing to disclose about them.** (`recordTruncation`,
+   `engine.ts:150-161`, records to an in-process aggregate, not to `brain_file` at all.)
+
+2. **The real cut is in the pool worker.** `src/ast/pool-worker.ts:1458-1467`:
+
+   ```
+   // For files between 1MB and 5MB, use structural/fallback extraction
+   const FULL_AST_LIMIT = 1 * 1024 * 1024 // 1 MB
+   if (sizeBytes > FULL_AST_LIMIT) {
+     const bytes = await fsModule.readFile(filePath)
+     const content = decodeSourceText(bytes.subarray(0, 256 * 1024)).text
+     ...
+     return extractFallback(content, language, hash, sizeBytes, lastModified)
+   }
+   ```
+
+   The limit that applies is the pool worker's **1 MB `FULL_AST_LIMIT`**, and it does not truncate
+   to 1 MiB — it throws away everything past **256 KiB (a 4x cut, not a 4x file)** and calls
+   `extractFallback`, which is a regex extractor. `extractFallback` returns **`errors: []`**
+   unconditionally (`pool-worker.ts:527`). That is the drop: **a file gets 85% of its text discarded
+   and the result carries no error at all**, so `error_report` is NULL and `has_syntax_errors` is 0
+   *by construction*, not by a lossy write.
+
+3. The 256 KiB cut is confirmed to the byte. Byte 262,144 in `differential.ts` falls mid-line at
+   line 4588, and the last complete line before it is **4587**; the stored `line_count` is **4578**
+   (9 lines earlier — the regex extractor's own last hit). In `mutate-analyzer.ts` byte 262,144
+   falls on line 4908 and the stored count is 4880. Both are ~4x below their 1 MiB files, which is
+   the signature of a **256 KiB** cut and cannot be produced by a 1 MiB cut.
+
+**Consequence for the fix budget:** fixing `engine.ts`'s 1 MiB disclosure message (`W3`/`W4` as
+written) changes **nothing observable** — it is unreachable on this corpus. The defect lives at
+`pool-worker.ts:1458-1467` + `extractFallback:527`, and the honest statement of it is: *files
+between 1 MB and 5 MB are silently downgraded to a 256 KiB regex extraction with no error, no
+disclosure, and no `source_text`.* Note this is also a **third** population W3/W4 do not name: the
+5 MB `STRUCTURAL_LIMIT` at `:1441` returns `symbols: []` with `errors: []` — zero files here, but
+it is the same silent-empty shape one tier up.
