@@ -1,0 +1,71 @@
+{
+  "fixtureId": "svelte/confidence-bands",
+  "language": "svelte",
+  "authoredBeforeAnalyzerRun": false,
+  "rationale": "PASS 3 (2026-12-02). THE CONFIDENCE COLUMN HAD NO FIXTURE AND NO PAGE SECTION, so the honesty contract's central claim — that a sub-0.7 row is a DECLARED HEURISTIC and a 1.0 row is a FACT — was asserted in a ledger and pinned nowhere. This fixture pins EVERY band the lane actually emits, each to its emission site: 0.85 from the SFC's own two rules (an `on:` handler call, whose argument is the framework invoking the name; and a dotted/`this=` render), 0.9 from the script-body delegate's imported-binding calls (the binding is proven, the call's callee is not), 0.8 from the delegate's `references` rows, 1.0 from `instantiates`/`contains`/`imports`/`exports` (all structural), and 0.95 from the SFC's template-expression reads. The 0.6 band is NOT manufactured here: it is the delegate's bare-read/field-access class, which needs a `$N` store-autosubscription or an unresolvable member read to fire, and inventing one in a fixture would pin a spelling rather than the rule — it is measured on the corpus instead (2,820-row census, svelte3-confidence-repo-svelte-2026-12-02.txt) and documented in docs/analyzers/svelte.md §Confidence. WHAT MAKES THIS FIXTURE A PIN AND NOT DECORATION: `confidenceMin`/`confidenceMax` in run-fixtures.ts:623-626 require the value to BE A NUMBER, so a row that loses its confidence entirely FAILS the range test — the same assertion catches a band being moved AND a field going absent, which is the exact defect class pass 3 was sent to find (a missing confidence is silently stored as 1.0 by parallel-indexer.ts:6465 `rel.confidence || 1.0`, so nothing downstream can see it).",
+  "expectSymbols": [
+    { "name": "confidence-bands", "kind": "class" },
+    { "name": "Box", "kind": "class" },
+    { "name": "bump", "kind": "function" },
+    { "name": "doubled", "kind": "constant" },
+    { "name": "count", "kind": "variable" }
+  ],
+  "expectRelationships": [
+    {
+      "type": "calls",
+      "from": "confidence-bands",
+      "target": "bump",
+      "confidenceMin": 0.85,
+      "confidenceMax": 0.85,
+      "note": "THE SFC'S OWN HANDLER TIER. `on:click={bump}` — the framework invokes the name, which is a real fact about the file but NOT a proven call edge (the event may never fire), so 0.85 rather than 1.0. Emitted by this analyzer, not the delegate: no sfcDelegated."
+    },
+    {
+      "type": "calls",
+      "from": "confidence-bands",
+      "target": "writable",
+      "confidenceMin": 0.9,
+      "confidenceMax": 0.9,
+      "note": "THE DELEGATE'S IMPORTED-BINDING TIER. `writable(0)` — the BINDING is proven (line 2 imports it) but the callee is a value the import carries, so the call target is inferred rather than declared here. 0.9, and the row carries sfcDelegated + sfcLineOffset because it came through the seam."
+    },
+    {
+      "type": "references",
+      "from": "bump",
+      "target": "count",
+      "confidenceMin": 0.8,
+      "confidenceMax": 0.8,
+      "note": "THE LOWEST BAND THIS FIXTURE CAN HONESTLY MANUFACTURE: a delegate `references` row at 0.8. Below 0.8 the delegate uses 0.6 for bare/field reads, which needs a store-autosubscription or an unresolvable receiver — see the rationale for why that is measured rather than faked."
+    },
+    {
+      "type": "instantiates",
+      "from": "confidence-bands",
+      "target": "Box",
+      "confidenceMin": 1,
+      "confidenceMax": 1,
+      "note": "A STRUCTURAL FACT AT 1.0: `new Box()` with `class Box` declared in the same script. The 1.0 is earned, which is the half of the contract the sub-0.7 class is measured against."
+    },
+    {
+      "type": "uses",
+      "from": "confidence-bands",
+      "target": "count",
+      "confidenceMin": 0.95,
+      "confidenceMax": 0.95,
+      "note": "THE SFC'S TEMPLATE-READ TIER at 0.95 with isTemplateExpression — a read the template performs, one step below structural because the member is resolved by name in the component's own scope."
+    },
+    {
+      "type": "contains",
+      "from": "Box",
+      "target": "value",
+      "confidenceMin": 1,
+      "confidenceMax": 1,
+      "note": "Structural containment, 1.0 — the owner/member relation is read from the AST, not inferred."
+    }
+  ],
+  "forbidRelationships": [
+    {
+      "type": "calls",
+      "from": "confidence-bands",
+      "target": "Box",
+      "note": "THE NEGATIVE CONTROL FOR THE FIXTURE ITSELF: `new Box()` is an `instantiates` row, NOT a `calls` row. A fixture that asserted both would pass under either emission and pin neither."
+    }
+  ]
+}
