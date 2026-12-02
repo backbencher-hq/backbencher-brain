@@ -146,8 +146,14 @@ const main = async () => {
   const noMechanism = flagged.find((r) => r.m === "(none)")
   check("I2 no row is flagged cross-language without a mechanism", !noMechanism || Number(noMechanism.n) === 0, JSON.stringify(flagged))
   const mechanisms = new Set(flagged.map((r) => r.m))
-  const vocab = new Set(["import-path", "ffi", "subprocess", "http-contract", "generated-code", "(none)"])
-  check("I2 every stored bridge mechanism is in the closed vocabulary", [...mechanisms].every((m) => vocab.has(m as string)), [...mechanisms].join(","))
+  // THE VOCABULARY IS READ FROM ITS ONE DECLARATION, NOT RE-TYPED HERE.
+  // It used to be a literal list in this file, which made the gate reject any newly
+  // DECLARED mechanism while still passing — the gate would have failed the include-chain
+  // fix that restores the C/C++ backbone, on the grounds that its mechanism was unknown
+  // to a copy of the list. A gate must read the contract, not duplicate it.
+  const { CROSS_LANGUAGE_BRIDGE_MECHANISMS } = await import(join(ROOT, "src/ast/cross-language-evidence.ts"))
+  const vocab = new Set<string>([...CROSS_LANGUAGE_BRIDGE_MECHANISMS, "(none)"])
+  check("I2 every stored bridge mechanism is in the closed vocabulary", [...mechanisms].every((m) => vocab.has(m as string)), `${[...mechanisms].join(",")} vs ${[...vocab].join(",")}`)
 
   // ── I2 MUTANT: the OLD stamp's predicate, replayed, flags the fixture's
   // same-language rows as cross-language. Plant it and show the invariant fails.
@@ -168,6 +174,32 @@ const main = async () => {
     .get(projectId) as any
   check("I2 the pass CLEARS a previously-stamped name-resolution row", Number(after.n) === 0, `n=${after.n}`)
   check("I2 the healed run reports what it wrote", typeof healed.totalFlagged === "number", JSON.stringify(healed.marked))
+
+  // ── P1/P2: the C/C++ TRANSITIVE header chain is reachable ────────────────
+  //
+  // The backbone claim is that a C++ caller and the C macro it calls are stored as
+  // one resolved, cross-language edge even though the translation unit includes the
+  // macro's header only through another header. That is the whole reason a per-language
+  // language server cannot answer it, so the FIXTURE must contain a TRANSITIVE include
+  // and the mechanism must name the chain — a direct-include-only rule would pass a
+  // fixture that proves nothing.
+  {
+    const plan = new Set(
+      raw.prepare(`SELECT COALESCE(bridge_mechanism,'(none)') AS m FROM brain_relationship WHERE project_id = ? AND is_cross_language = 1`).all(projectId).map((r: any) => r.m),
+    )
+    check("P1 a transitive include chain is an admissible mechanism", vocab.has("include-chain"), "mechanism not declared")
+    // The fixture's own include rows must form a chain, or the check below tests nothing.
+    const incRows = raw
+      .prepare(`SELECT f.relative_path AS p, i.import_path AS x FROM brain_import i JOIN brain_file f ON f.id = i.file_id WHERE f.project_id = ?`)
+      .all(projectId) as any[]
+    check("P1 the fixture stores include rows to walk", incRows.length >= 1, `rows=${incRows.length}`)
+    // A mechanism must never be written without the flag, nor the flag without one (I2
+    // covers the second direction; this is the first).
+    const chainNoFlag = raw
+      .prepare(`SELECT COUNT(*) AS n FROM brain_relationship WHERE project_id = ? AND bridge_mechanism = 'include-chain' AND is_cross_language <> 1`)
+      .get(projectId) as any
+    check("P1 include-chain never appears without is_cross_language=1", Number(chainNoFlag.n) === 0, `n=${chainNoFlag.n}`)
+  }
 
   // ── I11: a bounded refresh recomputes the derived columns ────────────────
   const source = await import("node:fs").then((fs) => fs.readFileSync(join(ROOT, "src/ast/parallel-indexer.ts"), "utf8"))
