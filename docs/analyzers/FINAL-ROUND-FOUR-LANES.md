@@ -2613,3 +2613,62 @@ silently.**
 - **All four** — `causeOK` is 0 and **cannot be otherwise**: it is driven only by `baseBeyondRunScope`, which
   only `dart` and `ruby` emit (verified: dart 896, ruby 35, everyone else 0). This is why the four lanes
   declared BOOM last wave pass clause 3 vacuously. **Lead-level finding, not a lane's.**
+
+# WAVE 3 — the deepest pass, and the causeOK mechanism finally stated exactly
+
+## R59 — `causeOK = 0` is a GATE defect, and it has THREE distinct causes that were being conflated
+
+Wave 2 established that `causeOK` reads 0 for css/scss/html/erlang and 896/35 for dart/ruby. The reason was
+recorded loosely as "only dart and ruby emit `baseBeyondRunScope`". **The precise chain, read from the code:**
+
+**1. The column is fed only by two outcomes.** `incoming-gate.ts:2258`:
+
+```ts
+case "causeDeclared": case "causeRefuted": {
+  const cn = e.claim?.kind === "cause" ? (e.claim.base ?? "(unnamed cause)") : "(unnamed cause)"
+  causeNames.set(cn, (causeNames.get(cn) ?? 0) + 1)
+```
+
+So `causeNames` is populated **only** by edges whose claim kind is `cause`, which is keyed on
+`CAUSE_CLAIM_KEY = "baseBeyondRunScope"` (`incoming-rule.ts:381`). **Only `dart` and `ruby` emit it** — verified:
+`grep -cE 'baseBeyondRunScope:'` returns 3 for dart, 2 for ruby, **0 for css/scss/html/erlang/bash/powershell/fsharp**.
+
+**2. With `causeNames` empty, clause 3 returns PASS.** `incoming-gate.ts:3475`:
+
+```ts
+if (causeNames.size === 0) return { ok: true, detail: "no declared cause carries a count, so there is nothing to rule" }
+```
+
+**⇒ THIS IS THE VACUOUS PASS, and it is in the GATE, not in any lane.** Eight lanes in this programme were
+declared BOOM while clause 3 was satisfied by an empty map. The clause's own docstring says a ruling is
+"read, never defaulted: an absent file, an absent `causeRulings` map … mean NO RULING, which is a clause-3
+failure and not a pass" — **but the code returns `ok: true` for the empty case.** The docstring and the code
+disagree, and the code wins.
+
+**3. The lane declarations use THREE key namespaces, and only one can ever match a cause name.**
+
+| lane | ruling keys | matches `causeNames`? |
+| --- | --- | --- |
+| css | `imports_targets_outside_the_admitted_set`, … | only if an analyzer declared that cause |
+| erlang | `Q1_qualified_remote_call`, `Q2_qualified_reference`, … | same |
+| scss | `P1:inclusion-specifier-no-project-file`, `M1:mixin-not-declared-in-this-file`, … | same |
+| html | `decorates`, `implements`, `renders`, `mixes_in`, `extends`, `part_of` | **relationship-type names — a different namespace entirely** |
+
+**And the counts are carried under two different field names:** `count` (css 317, erlang 265,727) and `edges`
+(scss 553, summing exactly to its wall). **html's six rulings carry NO count at all**, so even if the
+namespace matched, the numbers would not reconcile.
+
+**⇒ A RULING IS A CLAIM ABOUT A POPULATION, AND THE FOUR LANES DISAGREE ABOUT WHAT A RULING IS.** The gate
+reads one shape; the lanes write four. That is why a lane can have a complete, priced, falsifier-bearing
+residual — scss's `177+166+128+44+27+11 = 553`, exact — and the column still reads 0.
+
+### What this does and does not mean
+
+- **The lanes' priced work is real.** css's 317, scss's 553, erlang's 265,727 and html's 92,164 were each
+  derived by counting, with falsifiers. None of it is wasted.
+- **The gate's `causeOK` column cannot see any of it**, so a reader comparing lanes on that column is
+  comparing instrument coverage, not residual quality.
+- **The fix is a shape decision, not a number**: either the analyzers emit `baseBeyondRunScope` so the claim
+  channel carries their causes, or `clause3Check` learns to read a lane's priced residual from the shape the
+  lanes actually use. **The second is not a small change and must not be done to make a column look better** —
+  a check widened to accept whatever it is given stops being a check.
