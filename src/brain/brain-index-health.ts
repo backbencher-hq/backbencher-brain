@@ -1269,7 +1269,38 @@ export function checkTaintFlows(rawDb: any, projectId: ProjectID): HealthCheck {
   if (relationships === 0) {
     return { ...base, status: "ok", value: flows, total: 0, percentage: 0, description: "no relationships to derive taint from; the check is vacuous on an empty index." }
   }
+  // ── C4: THE ARCHIVE IS NOT THE DEFAULT PIPELINE'S OUTPUT ─────────────────
+  //
+  // This check read `brain_taint_flow` and nothing else. That table is written ONLY
+  // when `securityLegacyEnabled()` is set — the default pipeline writes
+  // `brain_security_flow` from the spec engine, and the taint writer is kept for one
+  // release so an operator can diff the two. So on every default run this check
+  // measured an ARCHIVE and reported its emptiness as the state of the taint pass.
+  //
+  // Measured on this project: `brain_taint_flow` 0 rows, `brain_security_flow` 57
+  // rows — and the report said "the taint pass found nothing to derive here" while a
+  // populated security-flow table sat beside it. That is the L1/L2 hollow-index
+  // reading in the opposite direction: not certifying a void, but declaring one that
+  // is not there.
+  //
+  // Both are now read, and the DEFAULT table is the one that answers the question.
+  // The archive count is kept as a named second measurement so an operator running
+  // with the legacy gate on can still see it.
   let usable = flows
+  let liveFlows = 0
+  let liveMeasured = false
+  try {
+    const row = rawDb
+      .prepare(
+        `SELECT COUNT(*) AS c FROM brain_security_flow WHERE project_id = ?
+           AND (source_symbol_id IS NOT NULL OR sink_symbol_id IS NOT NULL)`,
+      )
+      .get(projectId) as any
+    liveFlows = Number(row?.c ?? 0)
+    liveMeasured = true
+  } catch {
+    liveMeasured = false
+  }
   try {
     usable = Number(
       (rawDb
@@ -1280,22 +1311,34 @@ export function checkTaintFlows(rawDb: any, projectId: ProjectID): HealthCheck {
         .get(projectId) as any)?.c ?? 0,
     )
   } catch {}
+
+  // The population this check is ABOUT: the default pipeline's security flows, which
+  // is what a reader means by "taint". The archive is a fallback only where the live
+  // table could not be read at all.
+  const effectiveFlows = liveMeasured ? liveFlows : flows
+  const archiveNote =
+    liveMeasured && liveFlows !== flows
+      ? ` NAMED SEPARATELY (ledger C4): the archived brain_taint_flow holds ${flows} row(s) — it is written only with securityLegacyEnabled(), while the default pipeline writes brain_security_flow, which holds ${liveFlows}. Reading the archive as "the taint pass" reports a void that is not there.`
+      : ""
   // The producer-failed signal: the same incomplete-resolution band the phase check uses.
   const unresolvedRatio = unresolved / relationships
   const producerFailed = unresolvedRatio > 0.6
-  const status: HealthStatus = flows === 0 && producerFailed ? "error" : "ok"
+  // The verdict is about the POPULATION, not the archive — `effectiveFlows`.
+  const status: HealthStatus = effectiveFlows === 0 && producerFailed ? "error" : "ok"
+  const tableName = liveMeasured ? "brain_security_flow" : "brain_taint_flow"
   return {
     ...base,
     status,
-    value: usable,
+    value: liveMeasured ? liveFlows : usable,
     total: relationships,
-    percentage: relationships > 0 ? Math.round((usable / relationships) * 100) : 0,
+    percentage: relationships > 0 ? Math.round(((liveMeasured ? liveFlows : usable) / relationships) * 100) : 0,
     description:
-      status === "error"
-        ? `the taint table is EMPTY (0 rows) while ${relationships} relationships exist and ${Math.round(unresolvedRatio * 100)}% of them are unresolved — the taint pass produced nothing because the graph it derives from is incompletely bound. This is a downstream VOID, not "no flows found".`
-        : flows === 0
-          ? `0 taint flows stored; the graph it derives from is bound (${Math.round(unresolvedRatio * 100)}% unresolved), so this reads as "the taint pass found nothing to derive here" rather than a producer failure.`
-          : `${flows} taint flow(s) (${usable} naming at least one resolved endpoint) derived from ${relationships} relationships.`,
+      (status === "error"
+        ? `${tableName} is EMPTY (0 rows) while ${relationships} relationships exist and ${Math.round(unresolvedRatio * 100)}% of them are unresolved — the taint pass produced nothing because the graph it derives from is incompletely bound. This is a downstream VOID, not "no flows found".`
+        : effectiveFlows === 0
+          ? `0 taint flows in ${tableName}; the graph it derives from is bound (${Math.round(unresolvedRatio * 100)}% unresolved), so this reads as "the taint pass found nothing to derive here" rather than a producer failure.`
+          : `${effectiveFlows} taint flow(s) in ${tableName} (${liveMeasured ? liveFlows : usable} naming at least one resolved endpoint) derived from ${relationships} relationships.`) +
+      archiveNote,
   }
 }
 
