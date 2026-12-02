@@ -283,11 +283,42 @@ export interface ImpactResult {
    *  "exact measurement" whether or not the graph could support the claim. */
   absenceDeclaration: {
     declaredAbsent: boolean
-    reason: "unresolved-incoming-edges" | "no-stored-edges" | "probe-failed"
+    reason: "unresolved-incoming-edges" | "excluded-by-relationship-filter" | "no-stored-edges" | "probe-failed"
     detail: string
     /** The unbound edges found, or `null` when the probe could not run. */
     unboundEdges: number | null
   } | null
+  /** L6: WHAT THE PER-EDGE `confidence` NUMBER DOES AND DOES NOT MEAN.
+   *
+   *  Every entry in `impact[]` publishes the stored row's `confidence`, and the
+   *  reader has no way to know from the number alone that it is a RESOLUTION-STRENGTH
+   *  weight rather than a probability of correctness. Ledger L6 measured the gap on
+   *  the population where the binding can be checked against source: cross-file
+   *  `calls` edges at confidence 1.0, of which 96.9% bound a shell builtin/coreutil
+   *  name (`head`, `date`, `cat`) to an unrelated TypeScript symbol that the calling
+   *  script never sources or imports. A 1.0 there meant "the resolver was certain",
+   *  not "the binding is correct".
+   *
+   *  This field states the semantic and, when the probe can run, the size of the
+   *  population in THIS answer that sits in that class: entries at `confidence >= 0.99`
+   *  whose endpoint files are in different languages. `null` when the probe could not
+   *  run — "not measured", never zero.
+   *
+   *  It is metadata ABOUT the answer, deliberately not a re-ranking: changing what
+   *  the number means is the indexer's decision (the writer of the column), not a
+   *  read surface's. A surface that silently down-weighted someone else's stored
+   *  value would be inventing a second confidence scale. */
+  confidenceCalibration: {
+    /** What the stored number is: resolution strength, not P(correct). */
+    meaning: string
+    /** How many entries shown are at confidence >= 0.99. */
+    highConfidenceEntries: number | null
+    /** Of those, how many sit on a cross-language, cross-file binding — the class
+     *  with the measured 96.9% error rate. `null` when not measurable. */
+    highConfidenceCrossLanguageEntries: number | null
+    /** The declaration that must accompany the number. */
+    note: string
+  }
   /** HOW completeness was established, so a reader can tell an answer that is
    *  complete BY CONSTRUCTION from one that was measured and agreed.
    *
@@ -1440,12 +1471,26 @@ export async function computeImpact(
   // opposite, and there is no absence declaration anywhere in the payload.
   //
   // So when the answer IS empty, ask the index WHY. The question is cheap and
-  // bounded (three indexed counts), and it can distinguish the two causes a reader
-  // must not have to guess between:
-  //   · no stored edge names this root at all        -> a genuine "nothing depends on it"
-  //   · stored edges name it but none are BOUND      -> the graph is incomplete here
-  // The second is a limitation of the INDEX, not a fact about the code, and it is
-  // reported as a declared absence rather than as a zero.
+  // bounded (indexed counts), and it must distinguish every cause a reader would
+  // otherwise have to guess between:
+  //   · no stored edge names this root at all         -> a genuine "nothing depends on it"
+  //   · stored edges name it but none are BOUND       -> the graph is incomplete here
+  //   · bound edges DO name it, but none of a kind this call CHOSE to count
+  //                                                   -> the filter, not the code
+  //
+  // The third cause is W9 and it is a regression of the first two: the original probe
+  // asked `target_symbol_id IS NULL` and, failing that, declared "no stored relationship
+  // names this as a target". Both halves ignore `relationshipTypes`. `bb_impact
+  // UniversalSymbol` therefore answered "nothing names UniversalSymbol as a target"
+  // while the store held **723 bound inbound edges** (708 `references`, 11 `uses`,
+  // 2 `exports`, 1 `imports`, 1 `contains`) and exactly **0** of the four DEFAULT
+  // kinds — a true empty set over the filter, reported as a false claim about the
+  // store. A declaration that names the wrong cause is the same class of lie as no
+  // declaration at all.
+  //
+  // The second and third causes are limitations of the INDEX or of the CALL, not
+  // facts about the code, and each is reported as a declared absence rather than
+  // as a zero.
   let absenceDeclaration: ImpactResult["absenceDeclaration"] = null
   if (impact.length === 0) {
     try {
@@ -1457,6 +1502,17 @@ export async function computeImpact(
         )
         .get(projectId, result.root.name) as { unbound?: number } | undefined
       const unboundByName = Number(byName?.unbound ?? 0)
+      // W9: bound edges that name this symbol but fall OUTSIDE the requested kinds.
+      // Asked over every kind, then narrowed to the ones this call did not count.
+      const placeholders = relationshipTypes.map(() => "?").join(",")
+      const outside = db
+        .prepare(
+          `SELECT COUNT(*) AS c FROM brain_relationship
+            WHERE project_id = ? AND target_symbol_id = ?
+              AND relationship_type NOT IN (${placeholders})`,
+        )
+        .get(projectId, result.root.id, ...relationshipTypes) as { c?: number } | undefined
+      const boundOutsideFilter = Number(outside?.c ?? 0)
       if (unboundByName > 0) {
         absenceDeclaration = {
           declaredAbsent: true,
@@ -1464,14 +1520,23 @@ export async function computeImpact(
           detail: `${unboundByName} stored relationship(s) name "${result.root.name}" as their target but none of them are BOUND to this symbol (target_symbol_id IS NULL), so the empty set means "the index could not resolve these edges", NOT "nothing depends on this symbol". Re-run the derived phases (bb_index mode=post) to bind them.`,
           unboundEdges: unboundByName,
         }
+      } else if (boundOutsideFilter > 0) {
+        // W9: say the FILTER caused this, and name the kinds that were skipped, so a
+        // reader can re-ask with them instead of believing the symbol is unconnected.
+        absenceDeclaration = {
+          declaredAbsent: true,
+          reason: "excluded-by-relationship-filter",
+          detail: `${boundOutsideFilter} stored relationship(s) ARE bound to "${result.root.name}" as their target, but none are of the kind(s) this call counted (${relationshipTypes.join(", ")}). The empty set is a consequence of the relationshipTypes filter, NOT a measurement that nothing depends on this symbol. Re-ask with relationshipTypes including the kind(s) you need — or omit the option — to see those dependents.`,
+          unboundEdges: 0,
+        }
       } else {
-        // Nothing names it at all. Say that positively rather than leaving the
-        // reader to infer it from a zero, so the two cases are distinguishable
-        // from the payload alone.
+        // Nothing names it at all, in any kind and in any unresolved form. Say that
+        // positively rather than leaving the reader to infer it from a zero, so the
+        // cases are distinguishable from the payload alone.
         absenceDeclaration = {
           declaredAbsent: true,
           reason: "no-stored-edges",
-          detail: `no stored relationship names "${result.root.name}" as a target, and no unresolved edge names it either — so this zero is a measurement over the indexed graph rather than a resolution failure.`,
+          detail: `no stored relationship of any kind names "${result.root.name}" as a target, and no unresolved edge names it either — so this zero is a measurement over the indexed graph rather than a resolution failure or a filter effect.`,
           unboundEdges: 0,
         }
       }
@@ -1485,6 +1550,58 @@ export async function computeImpact(
         unboundEdges: null,
       }
     }
+  }
+  // ── L6: the confidence declaration ────────────────────────────────────────
+  //
+  // The numbers above are stored row weights. This measures, on the rows this
+  // answer actually shows, how many sit in the class ledger L6 proved to be
+  // 96.9% wrong when it can be checked (high-confidence cross-language calls),
+  // and states what the number means. It never changes the value: the writer of
+  // the column owns its scale.
+  //
+  // The cross-language test is a FILE-LANGUAGE comparison, done here because the
+  // stored `is_cross_language` column only records EVIDENCED bridges (see
+  // cross-language-evidence.ts) and would understate this population to zero.
+  let confidenceCalibration: ImpactResult["confidenceCalibration"] = {
+    meaning:
+      "the stored relationship row's resolution-strength weight (how strongly the resolver believed the binding), NOT a measured probability that the binding is correct",
+    highConfidenceEntries: null,
+    highConfidenceCrossLanguageEntries: null,
+    note:
+      "the calibration population could not be measured for this answer, so no claim is made about how many of these confidences are trustworthy",
+  }
+  try {
+    let high = 0
+    let highCrossLanguage = 0
+    for (const entry of impact) {
+      const confidence = typeof entry.confidence === "number" ? entry.confidence : null
+      if (confidence === null || confidence < 0.99) continue
+      high++
+      const row = db
+        .prepare(
+          `SELECT sf.language AS srcLang, tf.language AS tgtLang
+             FROM brain_relationship r
+             JOIN brain_symbol ss ON ss.id = r.source_symbol_id
+             JOIN brain_file sf   ON sf.id = ss.file_id
+             JOIN brain_symbol ts ON ts.id = r.target_symbol_id
+             JOIN brain_file tf   ON tf.id = ts.file_id
+            WHERE r.id = ?`,
+        )
+        .get(entry.rowId ?? "") as { srcLang?: string | null; tgtLang?: string | null } | undefined
+      if (row && row.srcLang && row.tgtLang && row.srcLang !== row.tgtLang) highCrossLanguage++
+    }
+    confidenceCalibration = {
+      meaning:
+        "the stored relationship row's resolution-strength weight (how strongly the resolver believed the binding), NOT a measured probability that the binding is correct",
+      highConfidenceEntries: high,
+      highConfidenceCrossLanguageEntries: highCrossLanguage,
+      note:
+        highCrossLanguage > 0
+          ? `CAUTION: ${highCrossLanguage} of the ${high} entr(y/ies) at confidence >= 0.99 bind across a FILE-LANGUAGE boundary. On the independently verifiable population of those bindings the measured error rate was 96.9% (ledger L6 — a shell builtin or coreutil name matched to an unrelated symbol in another language). A confidence of 1.0 states how certain the RESOLVER was, not that the binding is correct, so treat these entries as unverified and check the cited call site before relying on them.`
+          : `${high} entr(y/ies) are at confidence >= 0.99 and none of them bind across a file-language boundary, i.e. none sit in the class with the measured 96.9% error rate. The confidence is still a resolution-strength weight rather than a verified probability.`,
+    }
+  } catch {
+    // Leave the declared-unknown form above. A failed probe must not become a zero.
   }
   let cascade: ImpactResult["cascade"] = { exact: 0, member: 0, rangeFolded: 0 }
   if (unresolvedMembers === 0) {
@@ -1561,6 +1678,7 @@ export async function computeImpact(
     },
     cascade,
     absenceDeclaration,
+    confidenceCalibration,
     countVerification: {
       ran: verify && !counts.skipped,
       skipped: verify && counts.skipped,

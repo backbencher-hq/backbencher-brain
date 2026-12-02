@@ -125,6 +125,97 @@ function toFindingInputs(patternFindings: PersistablePattern[]): AnalysisFinding
   }))
 }
 
+/**
+ * L8: THE PARSE-COMPLETENESS DECLARATION — the input assumption this tool
+ * silently relies on.
+ *
+ * An orphan finding means "no inbound edge names this symbol". That inference is
+ * only sound if the index actually PARSED the code that would have produced the
+ * edge. Ledger L8 measured the opposite: `script/m14/differential.ts` was stored
+ * with `line_count` 4,578 against 31,662 lines on disk, i.e. 85.5% of the file
+ * never reached the index, `error_report` was NULL, and five of the five
+ * top-ranked orphan candidates were `export function`s that file calls directly.
+ * `bb_patterns` reported all five at 70% confidence with nothing in the answer
+ * saying its input was truncated.
+ *
+ * The tool cannot repair the parse from here — reindexing is the fix, and that is
+ * a write the read path must not perform. What it CAN do is stop presenting the
+ * census as if the input were complete: measure how much of the indexed corpus
+ * shows a parse shortfall, and say so on every answer that reports candidates.
+ *
+ * TWO independent shortfall signals, each something the indexer already recorded:
+ *
+ *   1. `brain_file.has_syntax_errors = 1` — the parser said so.
+ *   2. `MAX(brain_symbol.line_end) > brain_file.line_count` — the file is stored
+ *      with a line_count SHORTER than its own symbols' extents, which is
+ *      arithmetically impossible in a whole-file parse. This is the signal that
+ *      catches the L8 shape, where `error_report` was NULL and the syntax flag was
+ *      0, so signal 1 alone would have missed it entirely.
+ *
+ * Returns `null` when the probe cannot run — "not measured", never zero.
+ */
+function parseCompleteness(rawDb: any, projectId: string): {
+  incompleteFiles: number
+  totalFiles: number
+  syntaxErrorFiles: number
+  extentsBeyondLineCount: number
+  note: string | null
+} | null {
+  try {
+    const totalRow = rawDb
+      .prepare(`SELECT COUNT(*) AS c FROM brain_file WHERE project_id = ?`)
+      .get(projectId) as { c?: number } | undefined
+    const syntaxRow = rawDb
+      .prepare(`SELECT COUNT(*) AS c FROM brain_file WHERE project_id = ? AND has_syntax_errors = 1`)
+      .get(projectId) as { c?: number } | undefined
+    const extentsRow = rawDb
+      .prepare(
+        `SELECT COUNT(*) AS c FROM brain_file f
+          WHERE f.project_id = ?
+            AND COALESCE(f.line_count, 0) > 0
+            AND EXISTS (SELECT 1 FROM brain_symbol s
+                         WHERE s.file_id = f.id AND COALESCE(s.line_end, 0) > f.line_count)`,
+      )
+      .get(projectId) as { c?: number } | undefined
+    const totalFiles = Number(totalRow?.c ?? 0)
+    const syntaxErrorFiles = Number(syntaxRow?.c ?? 0)
+    const extentsBeyondLineCount = Number(extentsRow?.c ?? 0)
+    // The two signals overlap (a syntax-errored file can also have short extents),
+    // so the union is measured directly rather than summed — a sum would double-count
+    // and overstate the damage, which is its own dishonesty.
+    const unionRow = rawDb
+      .prepare(
+        `SELECT COUNT(*) AS c FROM brain_file f
+          WHERE f.project_id = ?
+            AND (
+              f.has_syntax_errors = 1
+              OR (COALESCE(f.line_count, 0) > 0
+                  AND EXISTS (SELECT 1 FROM brain_symbol s
+                               WHERE s.file_id = f.id AND COALESCE(s.line_end, 0) > f.line_count))
+            )`,
+      )
+      .get(projectId) as { c?: number } | undefined
+    const incompleteFiles = Number(unionRow?.c ?? 0)
+    if (incompleteFiles === 0) {
+      return { incompleteFiles: 0, totalFiles, syntaxErrorFiles, extentsBeyondLineCount, note: null }
+    }
+    return {
+      incompleteFiles,
+      totalFiles,
+      syntaxErrorFiles,
+      extentsBeyondLineCount,
+      note:
+        `ORPHAN DETECTION INPUT IS PARTIAL: ${incompleteFiles} of ${totalFiles} indexed file(s) did not parse completely ` +
+        `(${syntaxErrorFiles} recorded a syntax error; ${extentsBeyondLineCount} store symbols whose line extents run past their own ` +
+        `recorded line_count, which a whole-file parse cannot produce). An orphan is "no inbound edge", and a region that never ` +
+        `reached the index cannot have emitted one — so a candidate in one of those files may be a CALLED function whose call site ` +
+        `was never parsed. Treat those candidates as UNVERIFIED, not as dead code. Reindex the affected files to settle it.`,
+    }
+  } catch {
+    return null
+  }
+}
+
 /** Persist a scan as an analysis run. Only reached when the caller asked (recordRun). */
 async function recordPatternRun(projectId: string, args: Record<string, unknown>, patternFindings: PersistablePattern[], found: number) {
   const recorded = await executeAnalysis({
@@ -207,22 +298,56 @@ export const handler: ToolHandler = async (args, { projectId }) => {
       // The evidence channels are part of the answer, not decoration: refused usage
       // rows are why a candidate can be reported, and import resolution states how far
       // the file-clearance channel could be carried.
+      //
+      // W10: the imports half used to print `${resolvedToAFile} resolved` beside a bare
+      // "imports:" label, which read as "how many imports the index resolved". It is not
+      // that. `resolvedToAFile` is the ORPHAN ENGINE'S OWN path-walk — it re-resolves each
+      // raw specifier against the indexed path set (`resolveAgainst`) and counts the ones
+      // it could name a FILE for; it never reads `brain_relationship.target_symbol_id`.
+      // Measured on this project: it printed `0 resolved` for 33,890 rows while the store
+      // held **24,676 bound** imports. The two numbers answer different questions, and
+      // putting the engine's zero next to the word "imports" made it a false claim about
+      // the store. Label it for what it measures, and state the store's own number beside
+      // it so a reader can see the two are not the same measurement.
+      let storeBoundImports: number | null = null
+      try {
+        const row = rawDb
+          .prepare(
+            `SELECT COUNT(*) AS bound FROM brain_relationship
+              WHERE project_id = ? AND relationship_type = 'imports' AND target_symbol_id IS NOT NULL`,
+          )
+          .get(projectId) as { bound?: number } | undefined
+        storeBoundImports = Number(row?.bound ?? 0)
+      } catch {
+        storeBoundImports = null
+      }
+      const storeClause = storeBoundImports === null
+        ? `store: the bound-target count could not be read, so whether the index resolved these imports is UNKNOWN`
+        : `store: ${storeBoundImports} of ${importResolution?.rowsSeen ?? 0} import edge(s) carry a bound target_symbol_id (the INDEX's own resolution, a different measurement from the engine's path-walk above — read both, they are not meant to agree)`
       const evidenceLine = usageEvidence && importResolution
         ? `\n[usage-evidence: refused ${usageEvidence.total} row(s) (selfLoop=${usageEvidence.byReason?.selfLoop ?? 0}, inferred=${usageEvidence.byReason?.inferred ?? 0}, lowConfidence=${usageEvidence.byReason?.lowConfidence ?? 0}); ` +
-          `imports: ${importResolution.rowsSeen} row(s), ${importResolution.attributedToASourceFile} attributed to a file, ${importResolution.resolvedToAFile} resolved, ${importResolution.filesClearedByImport} file(s) cleared]`
+          `imports: ${importResolution.rowsSeen} row(s), ${importResolution.attributedToASourceFile} attributed to a file, ${importResolution.resolvedToAFile} resolved by THIS ENGINE'S path-walk, ${importResolution.filesClearedByImport} file(s) cleared; ${storeClause}]`
         : ""
       const provenance = `\n[provenance: ${report.provenance.evidenceClass} via ${report.provenance.engine}; scanned ${report.summary?.scannedSymbols ?? 0} symbol(s) in ${report.summary?.scannedFiles ?? 0} file(s); limitations: ${report.provenance.limitations.length}]`
       const countLine = `\n[scan: ${census} orphan candidate(s) ${byRule ? `(${byRule})` : ""}; showing ${items.length}${census > items.length ? ` — raise \`limit\` to see more (maximum ${MAX_LIMIT})` : ""}]`
+      // L8: an orphan is an inference from an ABSENCE of edges, so the answer owes the
+      // reader the state of the input that absence was measured over.
+      const parseTruth = parseCompleteness(rawDb, projectId as string)
+      const parseLine = parseTruth === null
+        ? `\n[orphan-input: NOT MEASURED — the parse-completeness probe could not run, so whether a "no inbound edge" reading rests on a truncated parse is UNESTABLISHED]`
+        : parseTruth.note
+          ? `\n[orphan-input: ${parseTruth.note}]`
+          : `\n[orphan-input: complete — every one of ${parseTruth.totalFiles} indexed file(s) parsed to its recorded extents, so "no inbound edge" is a measurement over the whole source, not over a truncated one]`
       const footer = stalenessFooter(derived.summary)
       if (args.recordRun === true) {
         const { recorded, capNote } = await recordPatternRun(projectId, args, report.findings as PersistablePattern[], census)
         return textResult(
           `orphaned code (${census} found, ${recorded.report.run.findingCount} recorded) recorded run ${recorded.report.run.id}: ` +
           `new=${recorded.report.newFindings} repeated=${recorded.report.repeatedFindings} resolved=${recorded.report.resolvedFindings}${capNote}\n` +
-          `${lines.join("\n") || "  none"}${countLine}${suppressedLine}${evidenceLine}${provenance}${footer}`,
+          `${lines.join("\n") || "  none"}${countLine}${suppressedLine}${evidenceLine}${provenance}${parseLine}${footer}`,
         )
       }
-      return textResult(`orphaned code (${census} found):\n${lines.join("\n") || "  none"}${countLine}${suppressedLine}${evidenceLine}${provenance}${footer}`)
+      return textResult(`orphaned code (${census} found):\n${lines.join("\n") || "  none"}${countLine}${suppressedLine}${evidenceLine}${provenance}${parseLine}${footer}`)
     }
 
     // ---- all scope ---------------------------------------------------------
@@ -248,16 +373,27 @@ export const handler: ToolHandler = async (args, { projectId }) => {
       .sort((a: any, b: any) => b[1] - a[1])
       .map(([type, count]) => `${type}=${count}`)
     const countLine = `\n[scan: ${census} finding(s) across ${typeCounts.join(" ") || "no rules"}; showing ${items.length}${census > items.length ? ` — raise \`limit\` to see more (maximum ${MAX_LIMIT})` : ""}]`
+    // L8: the same input assumption applies to this scope whenever orphaned findings
+    // are included (the default), because those are absence-of-edge inferences too.
+    const includeOrphaned = args.includeOrphaned !== false
+    const parseTruth = includeOrphaned ? parseCompleteness(rawDb, projectId as string) : null
+    const parseLine = !includeOrphaned
+      ? ""
+      : parseTruth === null
+        ? `\n[orphan-input: NOT MEASURED — the parse-completeness probe could not run, so whether a "no inbound edge" reading rests on a truncated parse is UNESTABLISHED]`
+        : parseTruth.note
+          ? `\n[orphan-input: ${parseTruth.note}]`
+          : `\n[orphan-input: complete — every one of ${parseTruth.totalFiles} indexed file(s) parsed to its recorded extents, so "no inbound edge" is a measurement over the whole source, not over a truncated one]`
     const footer = stalenessFooter(derived.summary)
     if (args.recordRun === true) {
       const { recorded, capNote } = await recordPatternRun(projectId, args, allPatterns as PersistablePattern[], census)
       return textResult(
         `patterns (${census} found, ${recorded.report.run.findingCount} recorded) recorded run ${recorded.report.run.id}: ` +
         `new=${recorded.report.newFindings} repeated=${recorded.report.repeatedFindings} resolved=${recorded.report.resolvedFindings}${capNote}\n` +
-        `${lines.join("\n") || "  none"}${countLine}${footer}`,
+        `${lines.join("\n") || "  none"}${countLine}${parseLine}${footer}`,
       )
     }
-    return textResult(`patterns (${census} found):\n${lines.join("\n") || "  none"}${countLine}${footer}`)
+    return textResult(`patterns (${census} found):\n${lines.join("\n") || "  none"}${countLine}${parseLine}${footer}`)
   } catch (error: any) {
     return textResult(`bb_patterns: ${String(error?.message ?? error)}`, true)
   }

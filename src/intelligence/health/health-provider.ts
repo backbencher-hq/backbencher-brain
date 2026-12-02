@@ -96,6 +96,32 @@ export interface UnifiedHealthReport {
     derivedStatus: "complete" | "partial" | "incomplete" | "unrecorded"
     /** The stored status contradicts the counters (stored "complete", derived "incomplete"). */
     statusContradicted: boolean
+    /**
+     * W11: how many indexing errors the run recorded, and whether they are invisible
+     * to `derivedStatus`.
+     *
+     * `derivedStatus` is a FILE-COUNT verdict — "did the walk's files get written?" —
+     * so a run that wrote every file and failed to parse some of them still derives
+     * `complete`. Measured on this project: the header printed
+     * `indexedFiles=7218/7218 status=complete errors=64` and every reader (and every
+     * test) sees the two halves of one line disagreeing with no statement of which
+     * one is about what. 64 files were unparseable; the index is complete and also
+     * 64 files are missing from it in substance.
+     *
+     * `completeWithErrors` is the machine-readable form: true exactly when the run
+     * derived `complete` while also recording errors, which is a state a consumer
+     * must not read as "nothing went wrong". `errorsIgnoreCompleteness` states the
+     * rule rather than leaving it inferred.
+     */
+    errorsIgnoreCompleteness: {
+      /** The run's derived verdict is `complete` AND it recorded errors. */
+      completeWithErrors: boolean
+      /** The recorded indexing-error count. */
+      errorCount: number
+      /** Why the two are not in conflict: completeness counts files, not parse success. */
+      rule: string
+    }
+
     /** Last-run counters that explain a shortfall: deliberate skips vs parse/write errors. */
     runSkippedFiles: number | null
     /** Files already indexed whose mtime+size did not change. NOT skipped, but also not
@@ -577,7 +603,7 @@ function emptyIndexReport(
   return {
     projectId, projectPath, timestamp: Date.now(),
     counts: { files: 0, symbols: 0, relationships: 0, imports: 0, syntaxErrors: 0 },
-    indexStatus: { lastFullIndex: null, lastIncrementalIndex: null, indexedFiles: null, totalFilesDiscovered: null, indexShortfall: 0, isIncomplete: false, indexingVersion: null, status: null, derivedStatus: "unrecorded", statusContradicted: false, runSkippedFiles: null, runUnchangedFiles: null, runErrorFiles: null, unexplainedShortfall: 0, shortfallCause: "unrecorded", errors: [], recordPresent: false },
+    indexStatus: { lastFullIndex: null, lastIncrementalIndex: null, indexedFiles: null, totalFilesDiscovered: null, indexShortfall: 0, isIncomplete: false, indexingVersion: null, status: null, derivedStatus: "unrecorded", statusContradicted: false, runSkippedFiles: null, runUnchangedFiles: null, runErrorFiles: null, unexplainedShortfall: 0, shortfallCause: "unrecorded", errors: [], recordPresent: false, errorsIgnoreCompleteness: { completeWithErrors: false, errorCount: 0, rule: "derivedStatus counts FILES WRITTEN, not parse success — read the error count as the independent second signal." } },
     performanceStats: { schemaVersion: null, runs: [], latestRun: null },
     // No index at all: cross-language evidence cannot have been computed, and
     // saying "unrecorded" is the honest form — 0 flagged edges here is a fact
@@ -1600,6 +1626,15 @@ export async function getUnifiedHealth(projectId: string, projectPath: string, o
       shortfallCause: completeness.shortfallCause,
       errors: indexingErrors,
       recordPresent: statusRecordPresent,
+      // W11: `derivedStatus` is a FILE-COUNT verdict. Saying `complete` beside
+      // `errors=64` is not a contradiction, but it IS an unexplained juxtaposition
+      // unless the two are labelled as measuring different things — which is what
+      // this field does, and what the header line now also states in words.
+      errorsIgnoreCompleteness: {
+        completeWithErrors: completeness.derivedStatus === "complete" && indexingErrors.length > 0,
+        errorCount: indexingErrors.length,
+        rule: "derivedStatus counts FILES WRITTEN, not parse success: a file whose parse failed is still recorded as indexed, so `complete` + errors is a possible and meaningful state. The error count is the independent second signal — read both.",
+      },
     },
     performanceStats: { schemaVersion: performanceStats?.schemaVersion ?? null, runs: perfRuns, latestRun: latestPerfRun },
     crossLanguage: crossLanguageEvidence,
@@ -1871,7 +1906,7 @@ export function formatUnifiedHealth(report: UnifiedHealthReport): string {
     // The stored value is still shown, but labelled as the record it is, so
     // `status=complete` can never print as this tool's verdict beside an
     // INCOMPLETE count.
-    `index: version=${report.indexStatus.indexingVersion ?? "unrecorded"} indexedFiles=${report.indexStatus.indexedFiles ?? "unrecorded"}/${report.indexStatus.totalFilesDiscovered ?? "unrecorded"}${report.indexStatus.isIncomplete ? ` — INCOMPLETE, ${report.indexStatus.indexShortfall} file(s) found by the walk were never written (${report.indexStatus.shortfallCause === "deliberate-skip" ? "deliberate skip; force will not fix it" : report.indexStatus.shortfallCause === "mixed" ? `${report.indexStatus.unexplainedShortfall} unexplained + deliberate skips` : "write/parse loss; a rebuild can fix it"})` : ""}${lastRunCountersOnly ? " (last-run counters, not an index total)" : ""} status=${report.indexStatus.derivedStatus}${report.indexStatus.statusContradicted ? ` (recordedStatus=${report.indexStatus.status ?? "unrecorded"} contradicts the counts)` : ""} errors=${report.indexStatus.recordPresent ? report.indexStatus.errors.length : "unrecorded"}${report.indexStatus.recordPresent ? "" : " (no brain_index_status row for this project)"}`,
+    `index: version=${report.indexStatus.indexingVersion ?? "unrecorded"} indexedFiles=${report.indexStatus.indexedFiles ?? "unrecorded"}/${report.indexStatus.totalFilesDiscovered ?? "unrecorded"}${report.indexStatus.isIncomplete ? ` — INCOMPLETE, ${report.indexStatus.indexShortfall} file(s) found by the walk were never written (${report.indexStatus.shortfallCause === "deliberate-skip" ? "deliberate skip; force will not fix it" : report.indexStatus.shortfallCause === "mixed" ? `${report.indexStatus.unexplainedShortfall} unexplained + deliberate skips` : "write/parse loss; a rebuild can fix it"})` : ""}${lastRunCountersOnly ? " (last-run counters, not an index total)" : ""} status=${report.indexStatus.derivedStatus}${report.indexStatus.statusContradicted ? ` (recordedStatus=${report.indexStatus.status ?? "unrecorded"} contradicts the counts)` : ""} errors=${report.indexStatus.recordPresent ? report.indexStatus.errors.length : "unrecorded"}${report.indexStatus.recordPresent ? "" : " (no brain_index_status row for this project)"}${report.indexStatus.recordPresent && report.indexStatus.errors.length > 0 && report.indexStatus.derivedStatus === "complete" ? ` — NOT a contradiction: status counts FILES WRITTEN (all ${report.indexStatus.indexedFiles ?? "?"} were), errors counts files whose PARSE failed (${report.indexStatus.errors.length} were recorded and their content is missing from the index). Two different measurements; read both.` : ""}`,
     // The last INDEX RUN, labelled as such: this is not the cost of the call you
     // just made, and the two were previously on adjacent lines under a bare
     // `perf:` with nothing to say which was which.

@@ -42,6 +42,104 @@ function refusal(message: string) {
   return textResult(`bb_cross_language: ${message}`, true)
 }
 
+/**
+ * L7: THE LANGUAGE-BOUNDARY GAP — the population this tool is asked about but
+ * cannot answer from.
+ *
+ * The tool reads `is_cross_language`, which only the EVIDENCE-BACKED writer
+ * (`cross-language-evidence.ts`) sets, and only where a stored record names the
+ * bridge (import-path / ffi / subprocess / http-contract / generated-code). An
+ * edge can cross a language boundary in the FILE LABELS and still have no such
+ * record, and those edges are invisible to every query this tool serves.
+ *
+ * The two populations are different and only one of them used to be stated:
+ *
+ *   - `flagged` — rows where the writer recorded a mechanism. These are what the
+ *     answer is built from.
+ *   - `unmechanised` — edges whose endpoint FILES carry different language
+ *     labels, but where no bridge mechanism was recorded (the inverse of the
+ *     restricted writer's own decision — see the module comment on why
+ *     `name-resolution` is deliberately NOT in the vocabulary). Measured on this
+ *     project at ledger L7 the population was dominated by stdlib name
+ *     collisions (TS `Number` binding to a markdown file's `Number`), so most of
+ *     it is NOT evidence of a bridge and must not be reported as a fact. It is
+ *     still the honest denominator: "0 facts for this project" and "N boundary
+ *     edges exist whose bridge is not evidenced" are different answers, and the
+ *     tool used to give only the first.
+ *
+ * Reported as a count, never as facts: a boundary edge with no mechanism is a
+ * CANDIDATE, and this surface's contract is stored facts only.
+ *
+ * Returns `null` when the question cannot be measured (the symbol's copies hold
+ * no edges, or the probe fails) — `null` is "not established", never zero.
+ */
+function boundaryGapDeclaration(raw: any, projectId: string, symbol: string): {
+  unmechanisedBoundaryEdges: number | null
+  projectBoundaryEdges: number | null
+  note: string | null
+} | null {
+  try {
+    // Count, in both directions, the stored edges touching any copy of this name
+    // whose endpoint files carry DIFFERENT language labels while the row itself
+    // is not flagged. This is the population the facts above cannot contain.
+    const row = raw
+      .prepare(
+        `SELECT COUNT(*) AS c
+           FROM brain_relationship r
+           JOIN brain_symbol ss ON ss.id = r.source_symbol_id
+           JOIN brain_file sf   ON sf.id = ss.file_id
+           JOIN brain_symbol ts ON ts.id = r.target_symbol_id
+           JOIN brain_file tf   ON tf.id = ts.file_id
+          WHERE r.project_id = ?
+            AND (ss.name = ? OR ts.name = ?)
+            AND COALESCE(r.is_cross_language, 0) = 0
+            AND sf.language IS NOT NULL AND tf.language IS NOT NULL
+            AND sf.language <> tf.language`,
+      )
+      .get(projectId, symbol, symbol) as { c?: number } | undefined
+    const unmechanised = Number(row?.c ?? 0)
+    // The project-wide total, so a symbol that happens to sit on none of these
+    // edges still learns that the gap exists rather than reading a clean zero.
+    const projRow = raw
+      .prepare(
+        `SELECT COUNT(*) AS c
+           FROM brain_relationship r
+           JOIN brain_symbol ss ON ss.id = r.source_symbol_id
+           JOIN brain_file sf   ON sf.id = ss.file_id
+           JOIN brain_symbol ts ON ts.id = r.target_symbol_id
+           JOIN brain_file tf   ON tf.id = ts.file_id
+          WHERE r.project_id = ?
+            AND COALESCE(r.is_cross_language, 0) = 0
+            AND sf.language IS NOT NULL AND tf.language IS NOT NULL
+            AND sf.language <> tf.language`,
+      )
+      .get(projectId) as { c?: number } | undefined
+    const projectBoundary = Number(projRow?.c ?? 0)
+    if (unmechanised === 0) {
+      return {
+        unmechanisedBoundaryEdges: 0,
+        projectBoundaryEdges: projectBoundary,
+        note:
+          projectBoundary > 0
+            ? `none of the ${projectBoundary} unflagged file-language boundary edge(s) in this project touch '${symbol}' — so the empty result here is about this symbol, not about a phase that never ran.`
+            : null,
+      }
+    }
+    return {
+      unmechanisedBoundaryEdges: unmechanised,
+      projectBoundaryEdges: projectBoundary,
+      note:
+        `${unmechanised} stored edge(s) touching '${symbol}' cross a FILE-LANGUAGE boundary but carry no recorded bridge mechanism, ` +
+        `so they are NOT in this answer and are not facts (${projectBoundary} such edge(s) project-wide). The cross-language column only ` +
+        `records a mechanism that a stored record names (import-path / ffi / subprocess / http-contract / generated-code); a bare-name ` +
+        `binding across languages is a spelling collision, not a bridge, and is deliberately not marked. Treat this count as the size of ` +
+        `the UNEXPLAINED boundary population, not as missing evidence you can rely on.`,
+    }
+  } catch {
+    return null
+  }
+}
+
 export const handler: ToolHandler = async (args, { projectId }) => {
   const symbolArgument = args.symbol
   if (typeof symbolArgument !== "string" || symbolArgument.trim() === "") {
@@ -130,6 +228,13 @@ export const handler: ToolHandler = async (args, { projectId }) => {
     : { status: phase.outcome, reason: phase.reason, at: phase.at, flaggedEdges: phase.totalFlagged }
   const absenceIsUninterpretable = availability.status === "failed" || availability.status === "skipped" || availability.status === "unrecorded"
 
+  // L7: the population this surface is asked about but cannot answer from. See
+  // `boundaryGapDeclaration` — a boundary edge with no recorded mechanism is a
+  // CANDIDATE and never becomes a fact here, but its size must be stated or
+  // "no facts for this project" reads as "this project has no cross-language
+  // structure", which is a different and false claim.
+  const boundaryGap = boundaryGapDeclaration(raw, projectId as string, symbol)
+
   return textResult(JSON.stringify({
     symbol,
     language,
@@ -191,6 +296,11 @@ export const handler: ToolHandler = async (args, { projectId }) => {
       /** True when `declaredAbsent` cannot be read as "none exist". */
       absenceUninterpretable: absenceIsUninterpretable,
     },
+    // L7: the language-boundary population this answer CANNOT contain. Null only
+    // when the probe could not run, which is "not established" rather than zero.
+    unmechanisedBoundaryEdges: boundaryGap ? boundaryGap.unmechanisedBoundaryEdges : null,
+    projectBoundaryEdges: boundaryGap ? boundaryGap.projectBoundaryEdges : null,
+    boundaryGapNote: boundaryGap ? boundaryGap.note : `the unmechanised boundary population could not be measured for this call, so "no facts" is NOT established as "no boundary edges"`,
     deeperDescendantRowCount: result.deeperDescendantRowCount,
     deeperDescendantNote: result.deeperDescendantRowCount > 0
       ? `${result.deeperDescendantRowCount} stored cross-language row(s) sit on descendants of '${symbol}' at depth 2 or deeper (either direction). They are NOT cascaded into the facts above — they are the descendants' edges, not '${symbol}'s — and bb_graph reports none of them either, so both doors are silent about them. Ask about the member directly to see them.`

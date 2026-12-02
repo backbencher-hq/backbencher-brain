@@ -281,6 +281,7 @@ export async function runIndexHealthCheck(projectId: ProjectID, options: IndexHe
   checks.push(checkCrossLanguageDerivation(rawDb, projectId))
   checks.push(checkRelationshipPhaseOutcome(rawDb, projectId))
   checks.push(checkImportResolution(rawDb, projectId))
+  checks.push(checkGravityDiscrimination(rawDb, projectId))
 
   // 13. Is this index actually a COMPLETE index of the project?
   // A64.V1: added because this battery had no notion of completeness at all.
@@ -1457,11 +1458,48 @@ export function checkImportResolution(rawDb: any, projectId: ProjectID): HealthC
     total = Number(row?.total ?? 0)
     resolved = Number(row?.resolved ?? 0)
   } catch {}
+  // ── R7: the SECOND import measurement, which this check used to omit ───────
+  //
+  // `brain_import.resolved_symbol_id` is written by `resolveImportTargets`; the
+  // graph's own import coverage is `brain_relationship` rows of type 'imports'
+  // with a bound `target_symbol_id`, written by the relationship phase. They are
+  // produced by DIFFERENT passes over DIFFERENT rows, so they legitimately differ —
+  // and this report used to print only the first and let a reader carry it as the
+  // answer for the import graph.
+  //
+  // Measured on this project: brain_import 26.8% resolved while the graph held
+  // 24,676 of 33,890 import edges bound (72.8%) — a 46-point gap between two numbers
+  // a reader would naturally assume were the same measurement. Neither is wrong
+  // alone; publishing one as "the" import-resolution figure is.
+  //
+  // Both are now read and both are named, with the gap stated when they disagree
+  // by more than the threshold that makes it a reading hazard.
+  let edgeTotal = 0
+  let edgeBound = 0
+  let edgeMeasured = false
+  try {
+    const row = rawDb
+      .prepare(
+        `SELECT COUNT(*) AS total,
+                SUM(CASE WHEN target_symbol_id IS NOT NULL THEN 1 ELSE 0 END) AS bound
+           FROM brain_relationship
+          WHERE project_id = ? AND relationship_type = 'imports'`,
+      )
+      .get(projectId) as any
+    edgeTotal = Number(row?.total ?? 0)
+    edgeBound = Number(row?.bound ?? 0)
+    edgeMeasured = true
+  } catch {}
   if (total === 0) {
     return { ...base, status: "ok", value: 0, total: 0, percentage: 100, description: "no import rows stored, so there is no import resolution to measure." }
   }
   const pct = Math.round((resolved / total) * 100)
   const status: HealthStatus = pct < 20 ? "error" : pct < 50 ? "warn" : "ok"
+  const edgePct = edgeMeasured && edgeTotal > 0 ? Math.round((edgeBound / edgeTotal) * 100) : null
+  const graphClause =
+    edgePct === null
+      ? ` The graph's own import coverage could not be measured, so treat ${pct}% as ONE pass's figure, not the import graph's.`
+      : ` NAMED SEPARATELY (ledger R7): the import EDGES in brain_relationship are bound at ${edgePct}% (${edgeBound} of ${edgeTotal}), produced by a different pass over different rows. ${Math.abs(pct - edgePct) > 10 ? `A ${Math.abs(pct - edgePct)}-point disagreement between two numbers that both describe "import resolution" — read whichever table you actually need, and do NOT substitute one for the other.` : "The two agree within the expected band."}`
   return {
     ...base,
     status,
@@ -1469,14 +1507,85 @@ export function checkImportResolution(rawDb: any, projectId: ProjectID): HealthC
     total,
     percentage: pct,
     description:
-      status === "ok"
-        ? `${resolved} of ${total} imports resolve to a stored symbol (${pct}%).`
-        : `${total - resolved} of ${total} imports do NOT resolve to a stored symbol (${pct}% resolved) — the import graph is mostly unbuilt, so cross-file answers miss these dependencies.`,
+      (status === "ok"
+        ? `${resolved} of ${total} imports in brain_import resolve to a stored symbol (${pct}%).`
+        : `${total - resolved} of ${total} imports in brain_import do NOT resolve to a stored symbol (${pct}% resolved) — this import lane is mostly unbuilt, so cross-file answers miss these dependencies.`) +
+      graphClause,
+  }
+}
+
+/**
+ * R9 — `gravity_score` is a raw inbound-edge count, so the tool's "most important
+ * symbol" is whichever NAME the analyzer mentions most often, not whichever symbol
+ * matters most.
+ *
+ * Measured on this project before the number was characterised: `String` has
+ * complexity **1** and gravity **40,363** (exactly 10x its in-degree of 4,036),
+ * while `analyze` has complexity **1,060** and gravity **3,290** — a symbol of
+ * complexity 1 outranks a symbol of complexity 1,060 by 12x. The ordering is
+ * monotone in in-degree alone.
+ *
+ * WHY A CHECK AND NOT JUST A FIX: gravity's definition is a product decision, and
+ * silently changing the formula would invalidate every stored ranking and every
+ * comparison against an older index without saying so. What this check can do is
+ * refuse to let the report imply the number means "importance" when it means
+ * "mention count". It fails loudly when the top-gravity population is dominated by
+ * low-complexity symbols, which is the measurable signature of the defect.
+ */
+export function checkGravityDiscrimination(rawDb: any, projectId: ProjectID): HealthCheck {
+  const base = {
+    name: "Gravity Discrimination",
+    threshold: { warn: 60, error: 85 },
+    remediation:
+      "gravity_score is a raw inbound-edge count (in_degree x 10). A high share of top-gravity symbols at trivial complexity means the ranking is measuring name frequency, not importance. Re-weight gravity by complexity, or read it as a mention count and not as importance.",
+  }
+  let rows: Array<{ complexity: number | null; gravity: number | null; name: string }> = []
+  try {
+    rows = rawDb
+      .prepare(
+        `SELECT name, gravity_score AS gravity, complexity
+           FROM brain_symbol
+          WHERE project_id = ? AND gravity_score IS NOT NULL AND gravity_score > 0
+          ORDER BY gravity_score DESC
+          LIMIT 50`,
+      )
+      .all(projectId) as any
+  } catch {
+    return { ...base, status: "warn", value: 0, total: 0, percentage: 0, description: "gravity_score could not be read from this schema, so its meaning cannot be characterised." }
+  }
+  if (rows.length === 0) {
+    return { ...base, status: "ok", value: 0, total: 0, percentage: 100, description: "no symbols carry a gravity score, so there is no ranking to misread." }
+  }
+  // A symbol at complexity <= 2 is structurally trivial; if it is in the TOP 50 by
+  // gravity, the ranking is being driven by mention frequency rather than importance.
+  const trivial = rows.filter((r) => (r.complexity ?? 0) <= 2).length
+  const pct = Math.round((trivial / rows.length) * 100)
+  const worst = rows[0]
+  // The highest-complexity symbol among the top-gravity population, for the contrast
+  // that makes the defect legible in one line.
+  const maxCx = rows
+    .filter((r) => (r.complexity ?? 0) > 0)
+    .sort((a, b) => (b.complexity ?? 0) - (a.complexity ?? 0))[0]
+  const status: HealthStatus = pct >= 85 ? "error" : pct >= 60 ? "warn" : "ok"
+  return {
+    ...base,
+    status,
+    value: trivial,
+    total: rows.length,
+    percentage: pct,
+    description:
+      `${trivial} of the top ${rows.length} symbols by gravity_score have complexity <= 2 (${pct}%). ` +
+      `The top symbol is "${worst.name}" (gravity ${worst.gravity}, complexity ${worst.complexity ?? 0})` +
+      (maxCx && (maxCx.complexity ?? 0) > 10
+        ? `, while "${maxCx.name}" reaches complexity ${maxCx.complexity} at gravity ${maxCx.gravity}.`
+        : `.`) +
+      (status === "ok"
+        ? " The ranking discriminates."
+        : " gravity_score is a raw in-degree count: the highest-gravity symbols are the names the analyzer mentions most often. Read it as a mention count, NOT as importance."),
   }
 }
 
 // ─── Fast Pre-Flight Check (for tool pre-flight) ───────────────────────────
-
 /**
  * Lightweight pre-flight check for individual tool usage.
  * Only runs the 3 fastest checks (byte bounds for target file, syntax errors, orphan targets).

@@ -191,6 +191,11 @@ export const handler: ToolHandler = async (args, { projectId, projectPath }) => 
         // `absenceDeclaration` present on the component result and ABSENT from the
         // payload. A declaration that no caller receives is not a declaration.
         absenceDeclaration: impact.absenceDeclaration,
+        // L6: what the per-edge `confidence` number means, plus the size of this
+        // answer's population in the class with the measured 96.9% error rate.
+        // Same boundary trap as L5 above: the component computes it, and a
+        // whitelist that does not forward it publishes nothing.
+        confidenceCalibration: impact.confidenceCalibration,
         countVerification: impact.countVerification,
         reproducible: impact.reproducible,
         freshness: buildStalenessEnvelope(detail.summary, { kind: "dir" }),
