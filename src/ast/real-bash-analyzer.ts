@@ -2523,6 +2523,29 @@ private extractAssignment(
       if (declaredSymbols.has(key)) return // reassignment, not a declaration
       declaredSymbols.add(key)
       this.noteDeclaration(declSites, name, owner, line, isExport || keyword === "readonly" ? "constant" : "variable")
+      // ── W6: A `local` IS NOT A SYMBOL ──
+      //
+      // `local`/`typeset` inside a function declare a name in the FUNCTION's scope.
+      // Publishing it as a symbol makes it a file-level fact, which is what the
+      // phantom-variable defect was: the symbol exists, its `scope` is the function,
+      // and there is no identity by which anything outside the function can reach it
+      // — while `brain_symbol` presents it as a declaration the file has.
+      //
+      // Measured over all 116 indexed bash files, BEFORE: 203 of 1,136 `variable`
+      // symbols (17.9%) were `local` declarations, in 39 of the 116 files; the worst
+      // were script/m14/arm-token.sh (21 of 56) and script/../run-gates.sh (9 of 15).
+      // Round-tripping the analyzer through the PRODUCTION entry showed the shape
+      // directly: a fixture whose function-local `a`/`b`/`c`/`item`/`loopvar`/`line`/
+      // `parsed` are all `local` returned 10 `variable` symbols for 2 top-level
+      // assignments + 7 locals — `a` even twice, once per declaring function.
+      //
+      // The DECLARATION BOOKKEEPING is deliberately kept: `declSites` and
+      // `noteDeclaration` below are what the `uses`/`calls`/`exports` resolvers bind
+      // against (`resolveDeclaration` reads `declSites`), so a read of a local still
+      // resolves to `resolveDeclaration`'s answer instead of being reported as an
+      // environment variable. Dropping the SYMBOL while keeping the SITE is the
+      // narrow change: consumers lose a phantom symbol, resolvers keep their evidence.
+      if (keyword === "local") return
       if (isExport || keyword === "readonly") {
         symbols.push({
           name,
