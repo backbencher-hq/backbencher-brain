@@ -4747,7 +4747,21 @@ export async function storeResults(
            pathLower.includes("/controllers/")
          ) {
            fileLayer = "service"
-         } else if (pathLower.includes("test") || pathLower.includes("spec")) {
+         } else if (isTestFileCandidate(relativePath, result.language)) {
+           // THE LAYER PREDICATE IS THE CANONICAL ONE, NOT A SUBSTRING (ledger R8).
+           //
+           // This branch used to read `pathLower.includes("test") || pathLower.includes("spec")`,
+           // which classifies a file by whether those five letters appear anywhere in its path.
+           // Measured on this repository: 300 `src/` symbols were classified `test` — every one
+           // of them production code — because `latest.ts` contains "test" and `inspection.ts`
+           // contains "spec". It even mislabelled `test-classification.ts`, the module that
+           // DEFINES the canonical predicate, and `pathing.ts`/`attestation.ts` inherit the same
+           // fault. The damage is not cosmetic: `layer` feeds `layerFlow`, the gravity
+           // multipliers (a `test` file is down-weighted) and the test census, so production
+           // symbols were being discounted in the ranking that decides what the agent reads
+           // first. `isTestFileCandidate` already exists for exactly this question and was
+           // already imported and used eight lines below for the `is_test_file` column; the two
+           // answers must not disagree about the same file.
            fileLayer = "test"
          }
  

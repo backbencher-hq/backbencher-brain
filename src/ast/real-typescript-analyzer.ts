@@ -11019,6 +11019,32 @@ class TypeScriptAnalysisRunner {
         // A NAMESPACE import (`import * as ns from "m"`) is the module-dependency class: the written
         // binding is the whole module, so it takes the binding spelling, not `${modulePath}:*`.
         const wholeModuleBinding = itemName === "*"
+        // AN EXTERNAL ITEM MUST CARRY ITS OWN EXTERNAL CLAIM (ledger R3).
+        //
+        // This site emits `<module>:<item>` for every NON-LOCAL specifier, and it used to
+        // publish no external marker at all — only `module`, `alias`, `isTypeOnly`. The
+        // P0-2 gates at the end of resolution are metadata-driven (they read
+        // `$.isStdlib` / `$.isExternalTarget` / `$.isPackageQualified`), so with no marker
+        // there was nothing for them to fire on: measured on this repository's own index,
+        // 12,556 of these rows are BOUND to project-local symbols that merely share the
+        // leaf name — `fs:readFileSync` -> a local `readFileSync` in an unrelated script,
+        // `node:child_process:execFileSync` -> the same shape. That is the L-1 defect class
+        // (errors.New -> session.New) surviving in the one lane whose rows carry no claim.
+        //
+        // The claim is derivable at emission time without guessing, which is why it belongs
+        // here rather than in a post-pass: a specifier is EXTERNAL exactly when it is not
+        // relative and not absolute (the same predicate that already gates `bareLocalItem`
+        // above), and it is STDLIB when `isBuiltinModule` says so — the pinned Node >= 22
+        // table, not the runtime's own list, so classification cannot vary by Node version.
+        // Only a bound row needs the marker to be refusable; leaving it off the local half
+        // keeps `metadata` unchanged for every specifier whose binding is legitimate.
+        const isExternalItem =
+          !modulePath.startsWith(".") && !modulePath.startsWith("/")
+        const externalClaim = isExternalItem
+          ? isBuiltinModule(modulePath)
+            ? { isStdlib: true, isExternalTarget: true }
+            : { isExternalTarget: true }
+          : {}
         relationships.push({
           source: FILE_LEVEL_SOURCE,
           target: wholeModuleBinding
@@ -11033,6 +11059,7 @@ class TypeScriptAnalysisRunner {
           metadata: {
             module: modulePath,
             ...(wholeModuleBinding ? { localBinding: true } : {}),
+            ...externalClaim,
             alias:
               item.indexOf(" as ") !== -1 ? item.split(" as ")[1] : undefined,
             isTypeOnly: itemTypeOnly,
