@@ -539,6 +539,64 @@ hold.** The lane is closed with:
 
 ---
 
+## PASS 2 — the correctness check, and pass 1's rule gained the branch a grammar cannot see
+
+```
+differential   svelte: files=40 tree-truth=36 covered=36 (100%) MISSING=0 unexplained=0
+fixtures       57/57 (was 55)    mutants 44/44 caught (was 42)
+```
+
+### ★ A REGISTERED custom element IS a component — and pass 1's 119-row closure stands
+
+From the corpus fixture, verbatim:
+
+```svelte
+22:  window.customElements.define('my-custom-element', MyCustomElement);
+25:  <my-custom-element camelCase={{ text: 'World' }} />
+```
+
+`customElements.define` **requires a hyphen** (the spec's own marker for a user-defined element) and the tag then
+**constructs that class** — the fixture exists precisely to prove svelte passes `camelCase` through to its
+property setter. **So a `renders` edge is the true fact and emitting nothing dropped a real component render.**
+Pass 1's rule (uppercase-first or dotted ⇒ component) is right about the **grammar** and incomplete about the
+**relation.**
+
+**The gate is REGISTRATION, not the hyphen.** A hyphen alone cannot be the test: pass 1's 119 removed rows
+(`marquee` 8, `x` 10, `y` 6, `custom-element` 9, `menuitem`, `f:table`) are **none of them registered**, so **the
+119-row closure is re-measured and still 0 fabricated** — the fix cannot re-open it by construction. The fixture
+carries the negative control: `<unregistered-element>` with no `define` must **not** emit.
+
+**Transferable finding:** *"is this name a component?" cannot be answered from the tag's SPELLING alone when the
+language also allows runtime registration.* Svelte, Vue (`app.component`) and React (JSX shadowing) all let a
+lowercase-looking thing become a component through a statement elsewhere in the file. **A syntactic rule is
+necessary and not sufficient; the missing half is a registration census.** Pass 1's mistake was not the regex —
+it was believing a regex could be the whole answer.
+
+### The `imports` spelling, and the divergence it exposed
+
+The remaining differential rows were **7 MISSING + 7 UNEXPLAINED in matched pairs, all `imports`, all defaults** —
+the signature of one edge spelled two ways. Resolving it exposed a **cross-lane divergence**: the **TypeScript**
+delegate applies `bareLocalItem` to every item kind (a relative default is `Sun`) while the **JavaScript**
+delegate gates it on `item.kind === "named"` (a relative default is `./Sun.vue:Sun`). **Both are correct for their
+own lane**, and the JS delegate's comment gives the measured reason: a bare name *"can only leave it unresolved or
+attach it to an unrelated same-named symbol."*
+
+**One rule cannot describe two producers.** The oracle now records which grammar parsed each block and mirrors the
+producer it compares against. See the pass-2 ledger §6.
+
+### The fallback census (pass 1, reaffirmed)
+**0 / 0 / 0 over 6,147 files**, no stride, no subsample — with `relationshipsSum 45,161` matching the gate's own
+TOTAL, which proves both instruments see the same store. **Three lanes (svelte, julia, solidity) hold independent
+zero-fallback measurements.**
+
+### Still open, named not closed
+- **The 8 rows with NO confidence at all** (`"?"`) need their emission sites traced.
+- **Cross-language was never measured** — the `sfcDelegated`/`sfcLineOffset` seam was documented but no lane
+  verified that a cross-language fact survives it.
+- **The per-type `otherUnresolved − bindOK` reconciliation** (this lane's `uses` carries 1,066 bindOK).
+
+---
+
 ## BOOM — svelte
 
 ```

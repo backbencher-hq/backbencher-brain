@@ -416,6 +416,64 @@ records the override, so no rate here is silently compared against the default r
 
 ---
 
+## PASS 2 — the correctness check pass 1 could not make
+
+Pass 1 measured **how much resolves**. Pass 2 ran the differential, which measures **whether it is right** — and
+the difference is every row that was never emitted, because **a row that does not exist does not fail to resolve.**
+
+```
+differential   vue-core: files=11 tree-truth=96 covered=96 (100%) MISSING=0 unexplained=0
+               element-plus: imports unexplained 47 -> 0, coverage 74.9% -> 81.9%
+fixtures       66/66 (was 65)    mutants 60/60 caught (was 59)
+```
+
+### The defect: one `imports` edge, counted TWICE, from three causes
+
+`Header.vue:4` is `import { downloadProject } from './download/download'` — a plain **static named** import. The
+differential reported MISSING `downloadProject` **and** UNEXPLAINED `./download/download:downloadProject`, which
+looks like two defects and is **one edge spelled two ways.**
+
+- **Defect A (ANALYZER).** The vue seam re-spelled every colon-free import target as `<module>:<item>`. That is
+  right for a **package** specifier and **wrong for relative/absolute**, where JSD53 (`real-typescript-analyzer.ts`,
+  `bareLocalItem`) deliberately publishes the **bare declared name** — the only spelling a resolver can bind. **The
+  seam undid the delegate's own contract.**
+  **Class rate with production `parseFile`: 40 of 80 element-plus `.vue` files, 3 of 11 vue-core — 100 + 10 rows.**
+  Not one file's quirk. Top specifiers are the Vue idiom: `../../composables/lang`, `../common/vp-link.vue`.
+- **Defect B (ORACLE).** The JS import oracle's **default** branch skipped `isProjectSpecifier` while its named
+  branch applied it — so on a relative default the oracle and the analyzer agreed on a row **neither had derived
+  from the rule.** *(That "fix" was itself wrong; see the pass-2 ledger §6 — the two delegates genuinely differ
+  and the oracle is now delegate-aware.)*
+- **Defect C (ORACLE).** Package imports used the LOCAL ALIAS (`vMousewheel`) where the analyzer publishes the
+  DECLARED name (`Mousewheel`, alias in metadata).
+
+### The `contains` oracle was imported by NOTHING
+
+`script/m14/oracles/vue-contains.ts` — 590 lines, rule documented — **existed and was wired to nothing.** The
+"oracle with no entry compares nothing" shape in a sixth direction: never wired at all. Wired with truth +
+allowlist in one change; it then **under-derived against its own documented rule** (`objectKeys` read `pair` only
+so all ES2015 shorthand members were invisible; `data()` had no branch). After the fix:
+**`contains` unexplained 8 → 0 (element-plus), 242 → 0 (vue-element-admin).**
+
+**Note: my "zero contains disagreement" at the 11-file sample was real but partly vacuous** — at that sample the
+oracle derived 1 row where the analyzer had 8 on Breadcrumb alone. **A small sample can hide an oracle that does
+almost nothing.**
+
+### A fixture had encoded the defect as correct
+
+`validation/m14/fixtures/vue/script-relations.expectation.json` pinned `./helper:helper`. **The fixture asserted
+defect A was correct.** Updated to `helper` after confirming the TS delegate publishes bare. **Same shape as
+julia's "the qualified path is the identity of the binding": a fixture stating the bug as a rule.**
+
+### Still open, named not closed
+- **`renders` = 128 unexplained on element-plus** — the documented registry-name seam (pass 1 §3), not an imports
+  question.
+- **`extends` is COMPARED WITH NO TRUTH** (7 comparable, 0 truth) on both repos and **every run exits 6 on it** —
+  an **undeclared truth gap**, pre-existing. **vue has 7 real `extends` edges and no oracle.**
+- **The 8 rows with no confidence at all** need their emission sites traced.
+- **Cross-language and the per-type `otherUnresolved − bindOK` reconciliation** are not done for this lane.
+
+---
+
 ## BOOM — vue
 
 Verified by the Lead from HEAD, not from a lane report.
