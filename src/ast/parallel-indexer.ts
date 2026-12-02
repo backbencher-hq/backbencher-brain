@@ -7650,12 +7650,38 @@ async function resolveRelationships(projectId: ProjectID): Promise<ResolvePlanSt
     rawDb.run(`DROP TABLE IF EXISTS temp._i13_best_any`)
     // Without this the apply step degrades to a scan per row — the 164 s above.
     rawDb.run(`CREATE UNIQUE INDEX temp._i13_pick_rel ON _i13_pick(rel_id)`)
+    // ── K8: THE AUTHORITATIVE PASS MUST NOT OVERWRITE A BINDING IT DID NOT MAKE ──
+    //
+    // Every strategy above this one is guarded `target_symbol_id IS NULL`, so each binds
+    // only what is still unbound and the passes compose. This UPDATE was the exception:
+    // it joined on `id = p.rel_id` with no such guard, so `_i13` silently REPLACED the
+    // bindings strategies r1/r2/r3 had just made.
+    //
+    // That is a correctness inversion, not a preference: r3 resolves a dotted suffix
+    // against the caller's OWN file, and `_i13` was free to re-point the result at a
+    // global same-named symbol in another file. The work of the more precise pass was
+    // being discarded by the less precise one, and because no strategy stamped its
+    // identity (fixed in the preceding commit) the overwrite was invisible.
+    //
+    // The guard makes the authoritative pass exactly what its name claims for the rows it
+    // is authoritative FOR: the ones nothing above it could bind. This can only ever keep
+    // a binding, never remove one, so it cannot reduce resolved edges.
+    const i13Before = Number(
+      (rawDb.prepare(`SELECT COUNT(*) AS c FROM _i13_pick p
+         JOIN brain_relationship r ON r.id = p.rel_id
+        WHERE r.target_symbol_id IS NOT NULL`).get() as any)?.c ?? 0,
+    )
     rawDb.run(`
       UPDATE brain_relationship
-      SET target_symbol_id = p.target_symbol_id
+      SET target_symbol_id = p.target_symbol_id,
+          metadata = json_set(COALESCE(metadata,'{}'), '$.bindingBasis', 'i13-ranked')
       FROM _i13_pick p
       WHERE brain_relationship.id = p.rel_id
+        AND brain_relationship.target_symbol_id IS NULL
     `)
+    if (i13Before > 0) {
+      log.debug("i13 declined to overwrite an existing binding", { rows: i13Before })
+    }
     // The target these rows now hold is not necessarily the one insert-time picked,
     // so the cross-FILE flag is recomputed for the same population. Before the
     // cross-language pass below on purpose: that pass is upgrade-only, so it has to
