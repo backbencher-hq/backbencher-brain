@@ -269,6 +269,37 @@ if (import.meta.url === `file://${process.argv[1]}`) {
       );
       process.exit(1);
     }
+    // ── THE SOURCE OF THE BLOCK MUST BE CURRENT, OR THE COMPARISON IS EMPTY ──
+    //
+    // This check compared the committed block against a render of THE SAME JSON —
+    // `docs/data/public-tools.json` — and compared the two digests. Both sides derive from
+    // one input, so when that input itself went stale the check agreed with it and printed
+    // "unchanged". Measured: `package.json` moved to 0.2.4 on 2026-11-29, the JSON was last
+    // written on 2026-11-22 still saying 0.2.2, and this gate reported "unchanged" for five
+    // days while every arm-B/C/D prompt told the agent it was driving bb 0.2.2.
+    //
+    // A digest equality between two artifacts derived from one stale source is not evidence.
+    // So the SOURCE is checked against the thing it claims to describe: the version rendered
+    // into the block must be the version this repo actually is.
+    const pkgVersion = (() => {
+      try {
+        return String(JSON.parse(readFileSync(path.join(REPO_ROOT, "package.json"), "utf8")).version ?? "");
+      } catch {
+        return "";
+      }
+    })();
+    const renderedVersion = /<!--\s*bb\s+([0-9][^\s·]*)/.exec(text)?.[1] ?? "";
+    if (pkgVersion && renderedVersion && renderedVersion !== pkgVersion) {
+      console.error(
+        `manual-block: STALE SOURCE — the block describes bb ${renderedVersion} but package.json is ${pkgVersion}.\n` +
+          `  ${path.relative(REPO_ROOT, TOOLS_JSON)} still pins the old version, so re-rendering\n` +
+          `  the block from it would reproduce the same stale text. Regenerate the tool artifact first:\n` +
+          `    npx tsx script/verify-tool-docs.ts --write\n` +
+          `  then \`manual-block.ts write\`. An arm whose manual describes a bb that no longer exists\n` +
+          `  is measuring a prompt about a different product.`,
+      );
+      process.exit(1);
+    }
     const committed = readFileSync(OUT, "utf8");
     if (committed === text) {
       console.log(
