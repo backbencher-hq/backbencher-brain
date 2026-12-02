@@ -483,3 +483,56 @@ not deduplicated (`-> get` x7, `-> run` x~40, `-> all` x2), so even 159 is not 1
 
 **Expected.** `truncation` must cover everything the payload dropped (or a second declared field
 must), and `unresolvedDependencies` must be deduplicated with counts.
+
+---
+
+## FINAL TALLY (supersedes the summary table at the top of this file)
+
+Corrected counts after the retractions and corrections recorded above. **W15 is retracted
+(false positive); W5 is MEASURED-SOUND (recorded so the budget does not go there).**
+
+| department | confirmed NEW defects | ids |
+|---|---|---|
+| analyzers / extraction | **7** | W1, W2, W3, W4, W6, W7 (+W5 sound) |
+| tools (16 MCP surfaces) | **10** | W8, W9, W10, W11, W12, W13, W14, W20, W21 (+W19 residue is indexer/tools) |
+| indexer residue | **1** | W19 |
+| scripts / dead code | **1** | W16 |
+| docs that contradict code | **2** | W17, W18 |
+| **TOTAL confirmed** | **21** | (W15 retracted, W5 sound) |
+
+**The five most severe, with the one-line proof each:**
+
+1. **W1 (CRITICAL, analyzers)** — `brain_file.line_count` is `MAX(symbol.line_end)`, not a line
+   count: **6,198 of 7,556 files wrong**, corpus short by **77,667 lines**; producer
+   `parallel-indexer.ts:4882-4890` comments itself "use max symbol endLine as estimate".
+   *Independently confirmed by the lead.*
+2. **W2 (CRITICAL, analyzers)** — the same mechanism is a **data-loss** mechanism: symbols stop
+   at the stored `line_count` while the file continues, **1,727 files**; `script/m14/differential.ts`
+   is indexed to line **4,578 of 31,663** and **125 `export function` declarations after that point
+   are absent from the index** (92 on disk, 90 indexed, and the three named ones return 0 rows).
+3. **W9 (CRITICAL, tools)** — `bb_impact` fabricates absence: on `UniversalSymbol` (715 bound
+   in-edges, 704 of them `references`) it returns 0 with
+   *"no stored relationship names UniversalSymbol as a target … so this zero is a measurement over
+   the indexed graph rather than a resolution failure"*. The default type filter (`calls`,
+   `instantiates`, `extends`, `implements`) hides every `references`/`uses`/`imports` edge and the
+   absence probe in `src/lsp/impact.ts:1456-1478` cannot see the filter it is downstream of.
+4. **W19 (HIGH, indexer residue)** — **ignored files are never removed**: 373 indexed files now
+   match an ignore rule; **338 are `.cpp-corpus`** (`.gitignore:168`), holding **5,287 symbols =
+   96% of the entire c/cpp/csharp lane**, 12,222 edges, and the **whole `tfidf-v1` embedding space**.
+   Neither `isExcludedFromRun` (CLI `--exclude` only) nor `purgeDeletedFiles` (`existsSync` only)
+   ever consults `.gitignore`/`.bbignore` — and `.gitignore` is demonstrably read at discovery
+   (`parallel-indexer.ts:1110`), so it is a missing reconciler, not an unsupported feature.
+5. **W20 (HIGH, tools)** — `bb_graph`'s published caller breakdown **sums to 2 while returning 30
+   caller rows**: `exactCallers: 2` + `cascadedCallers: 0` against `totalCallers: 30`, with
+   **20 rows carrying `match:"owner-cascade"`** that the summary says do not exist.
+
+**Method corrections issued in this file (recorded, not hidden):** W15 retracted (the Python
+generator does write at `:398-403`); E2's first table withdrawn (unstripped regex + stale rows) and
+replaced by a fresh-only, string-stripped census — **TypeScript recall 99.14%**, with the loss
+concentrated in W2's single file (125 of 587 missing declarations) and the thin lanes
+(**groovy 23.5%, haskell 50%, java 69.2%, cpp 85.0%, c 85.3%**). W17 verified against
+`docs/BB_ANALYZE.md:210-211` (doc claims "non-blank lines"; column matches neither physical nor
+non-blank on 82%+ of files).
+
+**Repro scripts** live under `/tmp/ha/` (`lc.py`, `trunc.py`, `lost.py`, `recall2.py`, `strip.py`,
+`ignored.py`) and are read-only against the DB; the exact SQL/commands are inlined in each row.
