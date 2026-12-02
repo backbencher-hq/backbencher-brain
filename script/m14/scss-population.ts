@@ -29,7 +29,24 @@ import { execFileSync } from "node:child_process"
 import { resolve, join } from "node:path"
 
 const ROOT = resolve(import.meta.dir, "../..")
-const CORPUS = resolve(ROOT, ".corpus")
+
+/**
+ * THE CORPUS ROOT IS THE ENVIRONMENT'S, AND A HARDCODED ONE PRODUCED A STALE ARTIFACT.
+ *
+ * This line used to read `resolve(ROOT, ".corpus")` — a path INTO THIS CHECKOUT. That path does not
+ * exist in a worktree, and in the main checkout it names a 23-repository tree holding **3,491**
+ * `.scss` files, while the lane's real population is **4,435 over 25**. MEASURED CONSEQUENCE: the
+ * committed `scss-population.json` stamped `admitted 3,490 / repositoriesCarrying 7`, which is
+ * **943 files short**, and `docs/analyzers/scss.md` cites that artifact as the source of its own
+ * correct `4,433 / 25` figure — so the doc was right and the file it points at was wrong.
+ *
+ * Every sibling generator already reads the environment (`html-population.ts:55`,
+ * `dart-population.ts:40` are `process.env.BB_CORPUS_ROOT ?? …`). This one did not, and the reason
+ * it went unnoticed is the shape of the defect rather than its size: the script RAN, exit 0, and
+ * wrote a self-consistent artifact about the wrong corpus. A population measured against a path
+ * decided by the checkout is measuring the checkout.
+ */
+const CORPUS = process.env.BB_CORPUS_ROOT ?? resolve(ROOT, ".corpus")
 const OUT = resolve(ROOT, "validation/m14/measurements/scss-population.json")
 
 /** `script/m14/language-extensions.ts`: scss: "scss" — `.sass` belongs to the `sass`/css lanes. */
@@ -133,10 +150,15 @@ const artifact = {
   language: "scss",
   populationRule:
     "THE ADMITTED SET IS THE GIT-TRACKED SET, NOT THE DISK: per-checkout `git ls-files -z` under " +
-    "`$PWD/.corpus`, the router's extension list {scss} from script/m14/language-extensions.ts " +
+    "`$BB_CORPUS_ROOT` (the root this run actually read, stamped in `root` below), the router's " +
+    "extension list {scss} from script/m14/language-extensions.ts " +
     "(`.sass` is the `sass`/css lanes' — 67 corpus files this analyzer is never given), present in the " +
     "working tree, <= 1 MiB, dedup by realpath.",
-  root: ".corpus",
+  // THE ROOT IS STAMPED FROM WHAT THE RUN READ, NOT FROM A LITERAL. It used to be the fixed string
+  // ".corpus", which is a claim about the corpus that no measurement backed — the artifact named a
+  // directory regardless of which one produced its numbers. A reader could not tell a 7-repository
+  // run from a 25-repository one, which is exactly how the 3,490/7 staleness survived review.
+  root: CORPUS,
   extensions: EXTS,
   capBytes: CAP_BYTES,
   tracked: tracked.length,
@@ -149,7 +171,7 @@ const artifact = {
   populationString: `parsed=${admitted.length}/${admitted.length} admitted=${admitted.length} exts=${EXTS.join(",")} index=yes`,
   measuredAt: new Date().toISOString(),
   note:
-    "PATHS are `corpus-entry/relative-path` (the `.corpus` entries are symlinked checkouts). " +
+    "PATHS are `corpus-entry/relative-path` (the corpus entries are checkouts under `root`). " +
     "THE 2 OVER-CAP PATHS ARE CARRIED BY NAME rather than folded into a count: a reader can check them. " +
     "INDEX=yes is the population's own property, not this artifact's: `.scss` is in " +
     "src/ast/parallel-indexer.ts PROJECT_INDEX_EXTENSIONS and script/m14/incoming-gate.ts carries an " +
