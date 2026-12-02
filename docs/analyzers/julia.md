@@ -189,7 +189,7 @@ Rule: **zero unclassified regex** — satisfied: 0 analyzer regexes, and no `rep
 | errors | **0 crashes, 0 structural fallbacks, `parseFile` threw 0, 0 grammar-unreadable**; 365 of 1,985 files (18.4%) yield zero symbols (named in the census output); largest single file 1,818 symbols / 3,890 relationships |
 | timeouts | **not counted by the census** — it records throws and degraded files, not per-file timeouts. The shared failure mode is a 120 s parse bomb (a skipped `clearTimeout` after a throwing parse), measured at width 8 in `validation/m14/fixtures/julia/engine-concurrency-probe.ts`; no rate is quoted because the trap is probabilistic (§8 rows 1, 2, 13, 14). |
 | determinism | SHA-256 identical across a reused and a fresh analyzer instance |
-| fixtures / mutants | **11 fixtures pass 0 fail**; **32 mutants, 32 killed, 0 survived** (`validation/m14/fixtures/julia/mutation-check.ts --all`) |
+| fixtures / mutants | **12 fixtures pass 0 fail**; **33 mutants, 33 killed, 0 survived** (`script/m14/mutate-analyzer.ts --lang julia`; record `validation/m14/measurements/julia-mutants-2026-12-02.txt`) |
 
 - **Coverage gaps declared rather than averaged:** the corpus is **47.4% one upstream project** (941/1,985); three clone targets this network refuses (`Revise.jl`, `StructTypes.jl`, `Distributions.jl`) leave the corpus without an `eval`-heavy project and with the parametric numeric tower under-sampled; the 365 zero-symbol files are named, not counted away; 83 relationships are deleted by the shared noise filter on source-fragment targets and 123 more on well-formed targets containing `<`/`>` (§8 row 9). See [§ Known limitations](#known-limitations) and [§ Measured corpus](#measured-corpus).
 - **Re-derive the population with** `npx tsx validation/m14/fixtures/julia/census.ts --json /tmp/census.json` (width 1; the width-dependent trap and the degraded-file accounting are in [§ The totals are a whole-population measurement only when the degraded count is 0](#the-totals-are-a-whole-population-measurement-only-when-the-degraded-count-is-0--and-saying-1-mb-fallback-was-wrong)), and its checked cells with `npx tsx validation/m14/fixtures/julia/doc-tables-check.ts --json /tmp/census.json`.
@@ -2486,6 +2486,40 @@ The C symbol gets its *own* edge because relationships dedup on `type|source->ta
 calls in one scope are the same edge and the second would have taken `foreignLibrary: libc` with it.
 The incoming census counts **1,184 `calls` edges** in this bucket, which is the size of that decision.
 
+## A `Base`/`Core` extension declares its LEAF, not its qualified path
+
+`Base.length(v::MyVec) = …` is written qualified, but the binding's **name in julia's scope is
+`length`** — `using Base` puts the leaf in scope at every call site, which is why the call is written
+bare. Publishing the **qualified path as the symbol's `name`** put `Base.length` in the project key
+space and **no bare `length`**, so a bare call site in another file named nothing: `cnt("length") === 0`
+and the incoming gate correctly reported `unresolved` for a binding the corpus declares seven times.
+
+The symbol now carries **`name` = leaf** and **`qualifiedName` = path**, the same convention every
+owned symbol in this file already follows. It is **additive** — the qualified spelling is still
+published, so a reader asking for `Base.length` still finds it — and it is applied at **both** push
+sites (the short-form assignment and `function … end`), because the corpus prefers the short form.
+
+**Measured over `--repo=DataFrames.jl`, same population, edges INVARIANT (6,007 `calls` both sides):**
+
+| measure | before | after | after + `--binding-collapse` |
+| --- | --- | --- | --- |
+| `calls` resolved | 1,061 (17.7%) | 1,820 (30.3%) | **2,782 (46.3%)** |
+| `calls` ambiguous | 550 | 1,445 | **483** |
+| `calls` unresolved | **4,359** | **2,709** | **2,709** |
+
+The 1,675-row "declared but bare-unreachable" class measured **1,675 → 6** (99.6% eliminated) by
+`validation/m14/fixtures/julia/qualified-leaf-split.ts`; the 6 residual rows are the operator
+spelling `==` (`Base.:(==)` unwraps to `Base.==`, a different spelling from the `==(a, b)` call
+form), named rather than chased into the operator namespace. The remaining **2,703 unresolved rows
+are the documented external floor**: `Base`/stdlib bindings whose source is not in this corpus
+(`throw` 189, `ArgumentError` 171, `assert` 99, `typeof` 89, `Symbol` 50, `collect` 47). Full census,
+method and the fleet-level generalisation: `validation/m14/verification/JULIA-REVIEW-2026-12-02.md`.
+
+**One ruling was reversed to make this correct, and the reversal is recorded.** `modules-and-scope.jl`
+asserted "the qualified path is the identity of the binding, so the symbol is `Base.show`, not
+`show`". That sentence is true about the *binding* and false about the *key*: the key is what a call
+site must reach. The expectation is reversed in place; the comment is kept as the historical record.
+
 ## Multiple declaration forms, one name
 
 `f(x) = expr` and `A.B(x) = expr` are **not** `function_definition` nodes — Julia's most common way of
@@ -2549,7 +2583,7 @@ comments, char literals, triple-quoted strings — and all six are clean.
 | empty or unknown `SymbolKind` | **0** · empty symbol names: **0** |
 | endpoints equal to the literal `unknown` | 11, all in `julia/JuliaLowering/src/validation.jl`, and **all 11 now resolve** — see [the section on them](#the-unknown-endpoints-resolved-by-a-shared-fix-i-do-not-own) |
 | determinism | SHA-256 identical across a reused and a fresh analyzer instance |
-| fixtures / mutants | 11 fixtures / **32 mutants, 32 killed, 0 survivors** |
+| fixtures / mutants | 12 fixtures / **33 mutants, 33 killed, 0 survivors** |
 | largest single file | 1,818 symbols / 3,890 relationships |
 
 By kind: function 21,662 · property 7,314 · constant 3,161 · class 3,128 · module 1,139 · macro 555 ·

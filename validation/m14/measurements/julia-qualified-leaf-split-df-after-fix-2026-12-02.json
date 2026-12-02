@@ -1,0 +1,144 @@
+{
+  "generatedFor": "julia lane — the unresolved `calls` rows split by HOW the corpus declares the name",
+  "repo": "DataFrames.jl",
+  "dump": "validation/m14/measurements/julia-calls-dump-df-after-leaf-fix-2026-12-02.txt",
+  "unresolvedRows": 2709,
+  "split": {
+    "leafOnlyQualified": 6,
+    "ofWhichBaseOrCoreExtension": 6,
+    "ofWhichTypeOwnedNeedsReceiver": 0,
+    "bareDeclaredElsewhere": 0,
+    "nowhereInCorpus": 2703
+  },
+  "rule": "LEAF-ONLY: the name IS declared in this corpus, but only as `Base.<leaf>` — the analyzer publishes the QUALIFIED spelling as the symbol name, so a bare call site can never match it. THIS IS THE FIXABLE NAME-SHAPE CLASS. BARE-OK: a bare declaration exists, so the miss is scope/index, not name shape. NOWHERE: a Base/stdlib/other-project binding — the documented external floor.",
+  "topLeafOnly": {},
+  "topNowhere": [
+    {
+      "target": "throw",
+      "rows": 189
+    },
+    {
+      "target": "ArgumentError",
+      "rows": 171
+    },
+    {
+      "target": "assert",
+      "rows": 99
+    },
+    {
+      "target": "typeof",
+      "rows": 89
+    },
+    {
+      "target": "!",
+      "rows": 69
+    },
+    {
+      "target": "enumerate",
+      "rows": 59
+    },
+    {
+      "target": "inbounds",
+      "rows": 54
+    },
+    {
+      "target": "Symbol",
+      "rows": 50
+    },
+    {
+      "target": "collect",
+      "rows": 47
+    },
+    {
+      "target": "all",
+      "rows": 45
+    },
+    {
+      "target": "zip",
+      "rows": 43
+    },
+    {
+      "target": "getfield",
+      "rows": 40
+    },
+    {
+      "target": "string",
+      "rows": 35
+    },
+    {
+      "target": "test",
+      "rows": 35
+    },
+    {
+      "target": "testset",
+      "rows": 32
+    },
+    {
+      "target": "any",
+      "rows": 31
+    },
+    {
+      "target": "fill",
+      "rows": 29
+    },
+    {
+      "target": "test_throws",
+      "rows": 29
+    },
+    {
+      "target": "Ref",
+      "rows": 28
+    },
+    {
+      "target": "Not",
+      "rows": 28
+    },
+    {
+      "target": "zeros",
+      "rows": 28
+    },
+    {
+      "target": "nospecialize",
+      "rows": 26
+    },
+    {
+      "target": "eachindex",
+      "rows": 25
+    },
+    {
+      "target": "ismissing",
+      "rows": 23
+    },
+    {
+      "target": "Tables.allocatecolumn",
+      "rows": 23
+    },
+    {
+      "target": "Int",
+      "rows": 22
+    },
+    {
+      "target": "rand",
+      "rows": 20
+    },
+    {
+      "target": "fill!",
+      "rows": 19
+    },
+    {
+      "target": "All",
+      "rows": 18
+    },
+    {
+      "target": "sum",
+      "rows": 17
+    }
+  ],
+  "topLeafOnlyList": [
+    {
+      "target": "==",
+      "rows": 6
+    }
+  ],
+  "topTypeOwned": []
+}

@@ -287,3 +287,148 @@ non-measurement**, because the census counts the fallback flag separately from a
 both.
 
 *This section is continued as the analyzer review proceeds.*
+
+---
+
+## 3. THE FIX — a `Base`/`Core` extension declares its LEAF, not its qualified path
+
+**Status: applied, fixture-pinned, mutant-caught, measured on the same population, edges invariant.**
+Commits `12419dba3` (fix) and this unit's record.
+
+### 3.1 The change
+
+`Base.length(v::MyVec) = …` is written with the **qualified** path, but it declares a method on a
+binding whose **name in julia's scope is `length`** — `using Base` puts the leaf in scope at every
+call site, which is exactly why the call is written bare. The analyzer was publishing the path as the
+symbol's **`name`**, so:
+
+- the project key space held `Base.length` and **no bare `length`**;
+- `cnt("length") === 0`;
+- a bare call site in any other file named nothing;
+- the gate correctly reported **`unresolved` for a binding the corpus declares seven times**.
+
+The symbol now carries **`name` = leaf** and **`qualifiedName` = path**, which is the convention every
+other owned symbol in this file already follows (`ownerName.name`). The change is **additive**: the
+qualified spelling is still published, so a reader asking for `Base.length` still finds it and the
+gate's own qualified-name alias still keys it. Applied at **both** push sites — the short-form
+assignment and the `function … end` block — because the corpus prefers the short form and fixing only
+the long form would have addressed a minority of the class.
+
+**It is not a receiver channel and not an inference.** It rewrites a declaration-side spelling only;
+it invents no target and resolves no call site by itself.
+
+### 3.2 The ceiling, measured BEFORE the fix was written
+
+`validation/m14/fixtures/julia/leaf-reachability.ts`, over the 4,359 unresolved rows:
+
+| class | rows | meaning |
+| --- | --- | --- |
+| **RESOLVES** | **503** | the leaf has exactly **one** declaration → the bare key answers it |
+| **BECOMES-AMBIGUOUS** | **1,172** | N files extend the same leaf → moves out of `unresolved` but not into `resolved` |
+| NO-LEAF-DECL | 2,684 | the external floor |
+
+This is why the fix was measured before it was built rather than after: **1,172 rows would move
+without resolving**, and a lane that reported "1,675 fixed" would be crediting itself with edges it
+merely reclassified. Julia's own model is that `Base.length` in N files is **ONE binding with N
+methods**, and the incoming gate already carries the rule that reads it that way:
+`--binding-collapse` collapses a key to ONE declaration when **every** declaration answering to it
+carries the **same non-empty** `qualifiedName` — and refuses when they share only a spelling, which is
+the name-coincidence class that was 95.8 % of a naive collapse on this lane (JUL-D19).
+
+### 3.3 The result on the SAME population, and edges are INVARIANT
+
+`--repo=DataFrames.jl`, before and after, same command:
+
+| type | edges before | edges after | resolved before | resolved after | ambiguous before | ambiguous after | unresolved before | unresolved after |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| **calls** | **6,007** | **6,007** | **1,061** | **1,820** | 550 | **1,445** | **4,359** | **2,709** |
+| uses | 1,308 | 1,308 | 323 | 528 | 110 | 144 | 875 | 636 |
+| imports | 216 | 216 | 39 | 38 | 0 | 0 | 30 | 31 |
+| references | 2,343 | 2,343 | 606 | 648 | 70 | 213 | 1,667 | 1,482 |
+| **TOTAL** | **10,287** | **10,287** | **2,308** | **3,306** | 745 | **1,818** | **7,050** | **4,983** |
+
+**Every edge count is byte-identical: 6,007 / 1,308 / 216 / 2,343 / 10,287.** No row was displaced,
+none was created, none was lost. The population is the same 73 files, `parse failures: 0`, `degraded
+(regex fallback): 0`.
+
+**`calls` unresolved: 4,359 → 2,709 (−1,650, −37.9 %).**
+
+### 3.4 With the gate's existing collapse rule, the same keys resolve
+
+`--binding-collapse` (a **pre-existing** rule, not added by this fix) reads the N-methods-of-one-
+binding keys as one declaration:
+
+| measure | before the fix | after the fix | after + `--binding-collapse` |
+| --- | --- | --- | --- |
+| `calls` resolved | 1,061 (**17.7 %**) | 1,820 (30.3 %) | **2,782 (46.3 %)** |
+| `calls` ambiguous | 550 | 1,445 | **483** |
+| `calls` unresolved | **4,359** | 2,709 | **2,709** |
+| `calls` edges | 6,007 | 6,007 | **6,007** |
+| keys collapsed | — | — | **151** |
+
+**+1,721 resolved `calls` edges (17.7 % → 46.3 %), edges still 6,007.** The unresolved floor stays
+2,709 under both readings, because a collapsed key resolves the rows whose leaf it names and cannot
+touch a name no file declares.
+
+### 3.5 The fixable class is GONE — re-measured, not projected
+
+The same `qualified-leaf-split.ts` over the dump **after** the fix:
+
+| class | before | after |
+| --- | --- | --- |
+| **LEAF-ONLY (declared, but bare-unreachable)** | **1,675** | **6** |
+| — of which `Base`/`Core` extension | 1,675 | 6 |
+| — of which type-owned (needs a receiver) | 0 | 0 |
+| NOWHERE (external floor) | 2,684 | **2,703** |
+
+**1,675 → 6 is a 99.6 % elimination of the class**, and the 2,703 that remain are the floor. The 6
+residual rows are the operator spelling `==`: `Base.:(==)` is unwrapped to `Base.==`, and `==` used as
+a bare *call target* is a different spelling from the `==(a, b)` operator form the leaf rule matches.
+**Named, counted, and left as a residual class rather than chased into the operator namespace** — it
+is 6 rows against a 2,703-row floor, and the operator-name path is where fabrications live.
+
+The prediction was 503 resolves + 1,172 reclassified; the measurement is **2,782 resolved with the
+existing collapse rule**. The difference is not a broken prediction: the ceiling instrument tested
+each leaf's total declaration count **without** the collapse rule, so it could not see that the gate
+already treats "every declaration carries the same qualifiedName" as one binding. The prediction was
+the honest floor of the fix's effect; the collapse rule supplies the rest.
+
+### 3.6 The transferable finding — this is a FLEET class, not a julia detail
+
+> **A language that writes an extension under a QUALIFIED path while calling it BARE has a
+> name-shape defect wherever the qualified path becomes the symbol's NAME.**
+
+The pattern needs three things, and they co-occur far beyond julia:
+
+1. the language has **namespace-qualified extension points** — C# `static class` extension methods,
+   Kotlin extension functions, Swift extensions on imported types, Julia `Base.f`, Rust `impl Trait
+   for ForeignType`;
+2. a declaration site **spells the qualifier** while a call site does not, because the language's
+   `using`/`import`/`open` puts the leaf in scope;
+3. the analyzer publishes the **declaration spelling as the key**, so the bare call site and the
+   declaration live in two disjoint halves of the key space.
+
+**The measurement to run in any lane that has this shape** is the one used here, and it is cheap:
+dump the non-resolved edges, walk the population's own symbols, and split into *declared-under-a-
+qualified-spelling* vs *declared-bare* vs *declared-nowhere*. The first column is always fixable and
+the third is always a floor; the only way to know which you have is to count both. **The specific
+anti-pattern to look for in a review is a fixture or a comment that asserts "the qualified path is
+the identity of the binding"** — that sentence is *true about the binding* and *false about the key*,
+and this lane had exactly that sentence written down (see §3.7), which is why the defect survived.
+
+### 3.7 A prior ruling was reversed, and the reversal is recorded rather than silent
+
+`validation/m14/fixtures/julia/modules-and-scope.jl:25` carried this comment and an expectation
+built on it:
+
+```julia
+# A qualified declaration extends another module's function; the qualified path
+# is the identity of the binding, so the symbol is `Base.show`, not `show`.
+```
+
+**That ruling is the defect, stated as a rule.** The sentence is true about the *binding* and false
+about the *key*: publishing `Base.show` as the name is what made a bare `show(x)` unreachable. The
+expectation row is reversed in place (`name: "show"`, `qualifiedName: "Base.show"`) with the census
+reference attached, and the original comment is **left in the fixture as the historical record** of
+the ruling it reverses. A review that quietly edited the fixture would lose the only evidence of how
+the defect got written down as correct.

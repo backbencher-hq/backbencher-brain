@@ -1,0 +1,216 @@
+  qualified-name join: 0 row(s) resolved by the qualified-name join (the name model alone would not have resolved them) — slash branch: 0 of 0 row(s) asked · namespace branch: 0 of 2628 row(s) asked
+  case fold (project key space): 0 row(s) moved from unresolved to a declaration whose spelling differs only in case (this language is not opt-in: the fold is inert)
+  module-qualified resolution: 0 row(s) retargeted from '<Module>.<name>' to the leaf, because the claimed module's file is the ONE file in the repo declaring that name
+  module channel: 0 row(s) resolved through it — the claimed module's file declares the name once, so the qualified spelling names that declaration even where the bare name is NOT unique project-wide
+  module channel refusals: 0 row(s) where the module's file declares the name NOWHERE (a re-export, an unpublished record selector, or a class-instance name) and 0 where it declares it more than once
+  implements class-like resolution: 0 row(s) resolved by the class-like rule (the key's CLASS declarations under the bare, then the parenthesised, spelling; a member of the same name is not a rival for an `implements` row)
+incoming gate — julia
+corpus root: /home/ishaq2321/bb_tests/repositories (OVERRIDDEN by BB_CORPUS_ROOT — a DIFFERENT population from the default <corpus-root>/bb_tests/repositories; a rate measured here is not comparable with a rate measured there)
+population: 73 parsed of 73 sampled (corpus has 73 .jl files across 1 repos; stride sample)
+population: admitted extensions = .jl (SOURCE: the CALLER'S ARGUMENT (an explicit set — deliberate, and the table's set is printed beside it)) (the ROUTER'S ONE TABLE says: .jl — SAME as this run) (ONE spelling) — PLUS a bare BASENAME equal to any of them WHEN THE ROUTER'S OWN DETECTION GIVES IT TO THIS LANE (`Makefile` has no extension to match, and an extension-only rule measured 129 files where the production router admits 73 for THIS lane in THIS run — but the router's verdict is a LANGUAGE, not a spelling: `dart-sdk/sdk/bin/dart` is a bash script and is NOT this lane's file).
+project index: NOT USED — this is the per-file population, which is NOT the one production parses (re-run with --index to measure that one)
+excluded from that population: 0 tracked-but-absent/unreadable + 0 over the 1 MB cap  — above the cap the engine extracts structurally, not as an analyzer
+parse failures: 0   degraded (regex fallback): 0
+binding collapse (--binding-collapse): 151 key(s) read as ONE declaration because every declaration answering to them carries the SAME NON-EMPTY qualifiedName (julia's method table: one generic function, many method declarations). A key whose declarations share only a SPELLING is NOT collapsed — that is the difference between one binding and a name coincidence, and it was 95.8% of the naive count on this lane (JUL-D19).
+endpoint keys indexed: name + 857 qualifiedName alias(es). A lane that publishes a file-scoped qualified name and targets that path is measured, not missed.
+ambiguous is counted by DECLARATION here. The kind-count is shown beside it because the fleet's earlier number used it, and the two differ by two orders of magnitude.
+resolution scope: PER PROJECT (the repository a file belongs to) — production's scope. `parallel-indexer.resolveRelationships` fills `target_symbol_id` only from a project-scoped qualified-name exact match, or from a bare name whose count in THAT project is exactly 1 (`_res_name.cnt = 1`, `WHERE s.project_id = ?`). A name that collides with a declaration in ANOTHER project is not ambiguous to production and is not counted as ambiguous here.
+
+TABLE 1 — PER PROJECT, the scope production resolves in (this is the verdict's):
+type          edges    resolved  collRes  amb(decl)  amb(kind)  unresolved  extOK   ext?    extFAIL  bindOK   bind?   bindFAIL  causeOK  causeFAIL
+----------------------------------------------------------------------------------------------------------------------------------------------------
+calls         6007     2782      0         483        195        2709        0       0       0        33       0       0         0        0
+uses          1308     575       0         97         52         636         0       0       0        0        0       0         0        0
+contains      147      139       0         0          0          8           0       0       0        0        0       0         0        0
+imports       216      38        0         0          0          31          147     0       0        0        0       0         0        0
+references    2343     806       0         55         55         1482        0       0       0        0        0       0         0        0
+exports       66       52        0         6          6          8           0       0       0        0        0       0         0        0
+extends       44       21        0         0          0          23          0       0       0        0        0       0         0        0
+implements    0        0         0         0          0          0           0       0       0        0        0       0         0        0
+overrides     0        0         0         0          0          0           0       0       0        0        0       0         0        0
+instantiates  70       70        0         0          0          0           0       0       0        0        0       0         0        0
+decorates     51       0         0         0          0          51          0       0       0        0        0       0         0        0
+renders       0        0         0         0          0          0           0       0       0        0        0       0         0        0
+mixes_in      0        0         0         0          0          0           0       0       0        0        0       0         0        0
+part_of       35       0         0         0          0          35          0       0       0        0        0       0         0        0
+---------------------------------------------------------------------------------------------
+TOTAL         10287    4483      0         641        308        4983        147     0       0        33       0       0         0        0
+collRes = of `resolved`: the target had MORE THAN ONE declaration, so production's tie-break chose the row — the indexer measures 37,318 of 49,729 such picks as WRONG · extOK = external claim the PROJECT CONFIRMS · ext? = claim no check can reach (no identifier owner, and no project fact for it) · extFAIL = claim the project REFUTES, counted against the lane
+bindOK = a target SPELLED as a binding (`<callable>\u0000<binding>`), which no declaration can answer · bind? = a separator with nothing after it · bindFAIL = marked as a binding but spelled so it CAN name a declaration, counted against the lane
+causeOK = bucket 3: the target names nothing here and the edge DECLARED why (a base beyond the run's reach), so it is stated rather than claimed — NEVER folded into resolved · causeFAIL = a declared cause whose own reason does not check out, counted against the lane
+amb(kind) is a SUBSET of amb(decl), printed beside it for comparison: resolved + amb(decl) + unresolved + bindOK + bind? + bindFAIL + extOK + ext? + extFAIL + causeOK + causeFAIL = the edge count, exactly.
+separator tripwire: 0 published key(s) contain `\u0000` of 10287 edges measured (0 required: a declaration name carrying it would make a binding claim unfalsifiable)
+    of those 147 verified: 147 by owner lookup in the key space, 0 against the project's own pubspec files + file list
+EDGES A MARKER SET EXPLAINS — NOT-RESOLVED, PLUS BINDINGS (diagnostic, PER PROJECT scope, up to 5 marker sets per type ordered by amb+unresolved, then any binding-bearing set):
+type          metadata KEYS on the edge                           resolved  amb      unres    extClaim  binding  cause
+--------------------------------------------------------------------------------------------------------------------------
+calls         juliaSpecific                                       2736      470      2280     0         0        0
+calls         isMacroCall+juliaSpecific                           16        1        343      0         0        0
+calls         isBroadcastCall+juliaSpecific                       30        12       85       0         0        0
+calls         isDynamicInclude+isInclude+juliaSpecific            0         0        1        0         0        0
+calls         juliaSpecific+localBinding                          0         0        0        0         30       0
+calls         isBroadcastCall+juliaSpecific+localBinding          0         0        0        0         3        0
+uses          isFieldRead+juliaSpecific                           575       97       631      0         0        0
+uses          isFieldRead+isOperatorMember+juliaSpecific          0         0        5        0         0        0
+contains      juliaSpecific                                       139       0        8        0         0        0
+imports       importForm+juliaSpecific                            2         0        31       5         0        0
+references    isTypeReference+juliaSpecific                       763       55       1270     0         0        0
+references    importForm+isImport+juliaSpecific                   38        0        178      0         0        0
+references    isQualifiedReference+juliaSpecific                  5         0        34       0         0        0
+exports       declaresNothing+exportForm+juliaSpecific            52        6        8        0         0        0
+extends       isSubtype+isWhereBound+juliaSpecific                12        0        12       0         0        0
+extends       isSubtype+juliaSpecific                             9         0        11       0         0        0
+decorates     decoratedKind+decoratorName+isMacroDecorator+juliaSpecific  0         0        51       0         0        0
+part_of       isJuliaInclude+juliaSpecific+partPath+partRole+partSymbol  0         0        35       0         0        0
+--------------------------------------------------------------------------------------------------------------------------
+extClaim = a claim on this marker set the project VERIFIED or that no check can reach · binding = edges on this marker set SPELLED as a binding · cause = edges on this marker set whose analyzer DECLARED why it could not reach the base (bucket 3; never a resolution, and its own column so it cannot be mistaken for one). Grouped by KEY only: a value would split one marker into a signature per symbol it names.
+
+TABLE 2 — PER CORPUS (one pooled key space; NOT the verdict's scope, shown because every earlier dart number in this programme was measured this way):
+type          edges    resolved  amb(decl)  unresolved  extFAIL
+-----------------------------------------------------------------
+calls         6007     1349      1916       2709        0
+uses          1308     245       427        636         0
+contains      147      139       0          8           0
+imports       216      38        0          31          0
+references    2343     520       341        1482        0
+exports       66       43        15         8           0
+extends       44       20        1          23          0
+implements    0        0         0          0           0
+overrides     0        0         0          0           0
+instantiates  70       41        29         0           0
+decorates     51       0         0          51          0
+renders       0        0         0          0           0
+mixes_in      0        0         0          0           0
+part_of       35       0         0          35          0
+-----------------------------------------------------------------
+TOTAL         10287    2395      2729       4983        0
+
+BINDING INTENT — the EXACT test beside the count model's upper bound (resolvedAmongCollision):
+  intended = a declaration in the edge's OWN FILE ON the edge's own line answers to the target
+  (exact only where the edge line IS the target symbol's line: contains, exports.)
+  For every other type the edge line is the READ SITE, so a same-file row is sameFileUnproven —
+  not wrong and not right; arbitraryTwin is the file-crossing class in both cases.
+  type          edges    intended  sameFileUnproven arbitraryTwin            nothingAnywhere  noTarget
+  calls         6007     0         950              2315                     2742             0
+  uses          1308     0         424              248                      636              0
+  contains      147      133       6                0                        8                0
+  imports       216      0         0                38                       178              0
+  references    2343     0         379              482                      1482             0
+  exports       66       0         0                58                       8                0
+  extends       44       0         9                12                       23               0
+  instantiates  70       0         70               0                        0                0
+  decorates     51       0         0                0                        51               0
+  part_of       35       0         0                0                        35               0
+  TOTAL         10287    133       1838             3153                     5163             0
+  INTENT CLOSURE: every row closes — intended+sameFileUnproven+arbitraryTwin+nothingAnywhere+noTarget == edges.
+  COLUMN NAMES SPELL THE MEANING, because a previous name cost a lane 45,967 edges of
+  false alarm: sameFileUnproven = the OWN FILE declares it (line inconclusive here);
+  arbitraryTwin = the OWN FILE DECLARES NOTHING and another file does — THIS is the
+  own-file-absent class; nothingAnywhere = NO FILE IN THE RUN declares it, which is NOT
+  the same question and is two orders of magnitude smaller on nim's calls row.
+  validated against the STORE by validation/m14/fixtures/hcl/tools/store-binding-truth.mts — its
+  own-file+own-line column is this class read off brain_relationship.target_symbol_id.
+CLAIM-CARRYING AMBIGUOUS EDGES — the amb(decl) column is NOT claim-aware. Its claim-carrying
+share, BY CLAIM KIND: 0 of this lane's 641 ambiguous edge(s) carry a claim — 0 VERIFIED · 0 NOT verified · 0 REFUTED · 0 CONTRADICTED · 0 OWN-FILE-SILENT · 0 n/a.
+    (none of this lane's 641 ambiguous edge(s) carries a claim — NONE OF 641, not zero of
+     a zero. A MEASURED zero of the claim-carrying class, not an absent lane.)
+  A CLAIM IS NOT A RESOLUTION: the outcome is deliberately untouched, because an edge can be BOTH
+  ambiguous and file-shaped, and subtracting the claim would HIDE a real collision rather than
+  resolve it. Size the repairable work from the VERIFIED count, not the raw amb(decl) column.
+
+CLAIM-CARRYING RESOLVED EDGES — the tie-break's DISCARDED claims, recorded because they were
+DROPPED. A claim that arrived on a row the OWN FILE already answered is now RECORDED, and it
+moved no count: 0 of this lane's 4483 resolved edge(s) carry a claim the
+tie-break settled — 0 VERIFIED · 0 NOT verified · 0 REFUTED · 0 CONTRADICTED · 0 OWN-FILE-SILENT · 0 n/a.
+    (none of this lane's 4483 resolved edge(s) carries a claim the tie-break settled — a
+     MEASURED zero of the class, not an absent block.)
+  A CLAIM IS NOT A RESOLUTION, AND A DISCARDED CLAIM IS NOT A DEFECT: the tie-break IS production's
+  own rule (the own file's declaration is the answer), so the claim is refuted rather than applied.
+  It is counted here so that "how many claim-carrying edges did the name model settle" is READABLE.
+
+AMBIGUOUS / UNRESOLVED TARGETS (worklist; counts sampled per type — don't read a type's absence here as a zero, read TABLE 1):
+  calls
+    amb  show                                       7 declarations  [function]
+    amb  DataFrame                                  7 declarations  [class|function]
+    amb  length                                     7 declarations  [function]
+    amb  f                                          2 declarations  [function|property]
+    unres  Threads.nthreads
+    unres  Random.seed!
+    unres  rand
+    unres  string
+    ^ amb: showing 4 of 25 collected + **1 omitted by the 25-name cap and never collected** · unres: showing 4 of 25 collected + **2371 omitted by the cap**. THIS LIST IS A SAMPLE — read TABLE 1 for the full counts.
+  uses
+    amb  x                                          2 declarations  [property]
+    amb  cols                                       7 declarations  [property]
+    amb  f                                          2 declarations  [function|property]
+    amb  idx                                        3 declarations  [function|property]
+    unres  nthreads
+    unres  seed!
+    unres  time
+    unres  y
+    ^ amb: showing 4 of 15 collected · unres: showing 4 of 25 collected + **489 omitted by the cap**. THIS LIST IS A SAMPLE — read TABLE 1 for the full counts.
+  contains
+    unres  TestTables.length
+    unres  TestTables.IteratorEltype
+    unres  TestTables.eltype
+    unres  TestTables.iterate
+    ^ amb: showing 0 of 0 collected · unres: showing 4 of 8 collected. THIS LIST IS A SAMPLE — read TABLE 1 for the full counts.
+  imports
+    unres  Base.Sort
+    unres  Base.Order
+    unres  Base.Iterators
+    unres  Base.Threads
+    ^ amb: showing 0 of 0 collected · unres: showing 4 of 25 collected + **6 omitted by the cap**. THIS LIST IS A SAMPLE — read TABLE 1 for the full counts.
+  references
+    amb  DataFrame                                  7 declarations  [class|function]
+    amb  AsTable                                    2 declarations  [class|function]
+    amb  DataFrameRow                               3 declarations  [class|function]
+    amb  DataFrameJoiner                            2 declarations  [class|function]
+    unres  BenchmarkTools
+    unres  PooledArrays
+    unres  Random
+    unres  CategoricalArrays
+    ^ amb: showing 4 of 4 collected · unres: showing 4 of 25 collected + **1395 omitted by the cap**. THIS LIST IS A SAMPLE — read TABLE 1 for the full counts.
+  exports
+    amb  AsTable                                    2 declarations  [class|function]
+    amb  DataFrame                                  7 declarations  [class|function]
+    amb  DataFrameRow                               3 declarations  [class|function]
+    amb  rownumber                                  2 declarations  [function|property]
+    unres  All
+    unres  Between
+    unres  ByRow
+    unres  Cols
+    ^ amb: showing 4 of 6 collected · unres: showing 4 of 8 collected. THIS LIST IS A SAMPLE — read TABLE 1 for the full counts.
+  extends
+    unres  AbstractVector
+    unres  Ordering
+    unres  Union
+    unres  Tuple
+    ^ amb: showing 0 of 0 collected · unres: showing 4 of 9 collected. THIS LIST IS A SAMPLE — read TABLE 1 for the full counts.
+  decorates
+    unres  inline
+    unres  propagate_inbounds
+    unres  eval
+    unres  noinline
+    ^ amb: showing 0 of 0 collected · unres: showing 4 of 5 collected. THIS LIST IS A SAMPLE — read TABLE 1 for the full counts.
+  part_of
+    unres  join_performance.jl
+    unres  utils.jl
+    unres  index.jl
+    unres  abstractdataframe.jl
+    ^ amb: showing 0 of 0 collected · unres: showing 4 of 25 collected + **10 omitted by the cap**. THIS LIST IS A SAMPLE — read TABLE 1 for the full counts.
+
+VERDICT: FAIL — CLAUSE 1 (every edge resolves, or carries a claim the project verifies) FAILS — 5624 ambiguous/unresolved + 0 refuted claim(s) + 0 claim(s) no check can reach (ext? 0, bind? 0)  --  641 ambiguous + 4983 unresolved of 10287 edges, resolved against the file's OWN PROJECT (production's scope)
+  clause 1 FAIL — every edge resolves, or carries a claim the project verifies
+           5624 ambiguous/unresolved + 0 refuted claim(s) + 0 claim(s) no check can reach (ext? 0, bind? 0)
+  clause 2 ok   — every ambiguous/unresolved edge classified by a NAMED cause, with a measured count
+           no edge carries a declared cause (residual 5624)
+  clause 3 ok   — each cause fixed over the SAME population, or ruled with a RUN FALSIFIER
+           no declared cause carries a count, so there is nothing to rule
+  clause 4 ok   — extFAIL / bindFAIL / causeFAIL = 0
+           extFAIL 0 · bindFAIL 0 · causeFAIL 0
+  (the same edges under the pooled corpus key space: 2729 ambiguous + 4983 unresolved — that number is about the CORPUS's name collisions, not about resolution as production performs it)
+instrument self-test: PASS (control fired)
+
+Scope of a PASS: this population, this analyzer digest, resolution only. It does NOT
+say the edges point at the RIGHT declaration — that is differential.ts's question.
