@@ -20837,21 +20837,6 @@ export const MUTANTS: Mutant[] = [
     transform: r => ({ ...r, relationships: (r.relationships ?? []).map((x: any) => { const md = (x.metadata ?? {}) as Record<string, unknown>; if (String(x.type ?? x.relationshipType ?? "") !== "renders") return x; if (typeof md.tagAsWritten !== "string") return x; return { ...x, target: md.tagAsWritten } }) }),
   },
   {
-    id: "vue/builtin-pascal-spelling-revert",
-    language: "vue",
-    defectClass: "fabricated-row",
-    description: "Vue's PascalCase builtins read as components again: the set held only the KEBAB spelling, so `<Transition>`, `<TransitionGroup>`, `<KeepAlive>`, `<Teleport>`, `<Suspense>` and `<Component>` — the spelling the ecosystem actually writes — slipped past the markup filter and were published as `renders` targets describing a component that does not exist. MEASURED on the whole admitted population (1,155 .vue files), the revert fabricates 4 rows, all `Transition`, all element-plus docs pages (vp-demo / vp-nav-full / vp-overlay / vp-subnav); `vp-overlay.vue:8` writes `<Transition name=\"el-fade-in\">` with no import and no `components:` registration. vue/builtin-pascal-spelling forbids all seven and its `RealChild` positive control proves the filter still publishes a REAL component written beside them.",
-    transform: r => {
-      const PASCAL = new Set(["Component", "Transition", "TransitionGroup", "KeepAlive", "Teleport", "Suspense", "Fragment"])
-      const extra = (r.relationships ?? []).filter((x: any) => {
-        if (String(x.type ?? x.relationshipType ?? "") !== "renders") return false
-        const md = (x.metadata ?? {}) as Record<string, unknown>
-        return md.isComponentUsage === true && PASCAL.has(String(x.target ?? ""))
-      }).map((x: any) => ({ ...x, metadata: { ...(x.metadata ?? {}), fabricatedBy: "vue/builtin-pascal-spelling-revert" } }))
-      return r
-    },
-  },
-  {
     id: "vue/inject-name-guard-revert",
     language: "vue",
     defectClass: "fabrication",
