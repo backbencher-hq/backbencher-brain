@@ -43,8 +43,20 @@ const check = (name: string, ok: boolean, detail: string): void => {
   console.log(`  ${ok ? "ok  " : "FAIL"}: ${name} — ${detail}`)
 }
 
-// This gate stays red, and it is not in verify-suite.mts, until the gates it names can
-// fail. That is the declaration script/m62/verify-suite-coverage.ts looks for.
+// WIRING (ledger D12). This gate USED to declare, here, that "this gate stays red,
+// and it is not in verify-suite.mts, until the gates it names can fail" — and that
+// sentence stayed in the file after the condition it described was satisfied. Ledger
+// D12 recorded the result: the one gate whose job is to catch always-exit-0 gates was
+// itself outside the chain, so its exit code reached nobody.
+//
+// Measured at HEAD: it IS wired — `script/m62/verify-suite.mts:62` runs it as
+// `m62 gates-can-fail` — and it exits 0 because the condition it guards is now met.
+// The claim above was the stale part, not the wiring. Kept as a note rather than
+// deleted so the next reader can tell that the declaration was checked, not ignored.
+//
+// The second wiring hop was the real gap and is closed with it: `verify:suite` was
+// itself reachable from no aggregate, so being "in the suite" did not put this gate in
+// `npm run verify`. See the package.json change in the same commit.
 //
 // NOTE ON THE COUNT. A first version of this gate reported 69. Nearly all of those
 // were FALSE POSITIVES: script/m13/harness.ts ends in `emit(): never { process.exit(
