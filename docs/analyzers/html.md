@@ -160,9 +160,9 @@ whole difficulty is that the question is narrower than it looks.** The column as
 at their push sites (plus three more it *reads* — see below). Everything else a
 document publishes arrives through the **embedded-script seam**: the engine pre-parses
 each `<script>`/`<style>` body with the JS/TS/CSS grammar and
-`mergeEmbeddedBlocks` (`src/ast/real-html-analyzer.ts:2003`) republishes the
+`mergeEmbeddedBlocks` (`src/ast/real-html-analyzer.ts:2019`) republishes the
 delegate's rows **verbatim**, stamped with `htmlEmbedded` / `embeddedLang` /
-`embeddedLineOffset` (`:2276-2282`). The four extended values `decorates`,
+`embeddedLineOffset` (`:2292-2298`). The four extended values `decorates`,
 `implements`, `renders`, `mixes_in` are **published by this lane** — pinned by
 `validation/m14/fixtures/html/embedded-extended-types.html`, whose expectation file
 carries one row for each — and they are published **because a `<script>` in an `.html`
@@ -171,9 +171,9 @@ document is html's payload**, not because the markup grammar can carry them.
 **Why three of the nine delegated rows still say `yes` and six say `no`.** The seam
 does not merely forward `extends`, `imports` and `overrides` — it **translates** them,
 which means the source names the kind at a comparison site: `extends` is read to
-reconstruct an override's base (`:2219`), `imports` to restore the
-`<specifier>:<item>` spelling the delegate moved into `metadata.module` (`:2230`), and
-`overrides` to restore `<Base>.<member>` (`:2245`). Those three are therefore
+reconstruct an override's base (`:2235`), `imports` to restore the
+`<specifier>:<item>` spelling the delegate moved into `metadata.module` (`:2246`), and
+`overrides` to restore `<Base>.<member>` (`:2261`). Those three are therefore
 first-class to this file. `calls`, `implements`, `instantiates`, `decorates`,
 `renders` and `mixes_in` are never named in the source at all: the seam is
 **kind-agnostic** to them, so their rows are the delegate's. A row that says
@@ -183,15 +183,15 @@ first token reads this lane as emitting six kinds fewer than it does.**
 
 | Relationship type | Emitted? | How resolved | Confidence model |
 |---|---|---|---|
-| calls | `no` — by html's own grammar (constructs none); the seam publishes **3,147** edges, 100% delegate | the javascript/typescript delegate's own call rule inside an inline `<script>`; the seam republishes the row verbatim at `:2276-2282` | 0.9 `usage_contextual`, the delegate's own — the seam changes no confidence field |
-| extends | `yes` — delegate-only in practice (0 constructed here, 1 pinned fixture row) | the delegate's heritage clause, resplit by the seam at `:2219` so an `overrides` base can be reconstructed | 1.0 `structural` (`embedded-heritage` pins it) |
+| calls | `no` — by html's own grammar (constructs none); the seam publishes **3,147** edges, 100% delegate | the javascript/typescript delegate's own call rule inside an inline `<script>`; the seam republishes the row verbatim at `:2292-2298` | 0.9 `usage_contextual`, the delegate's own — the seam changes no confidence field |
+| extends | `yes` — delegate-only in practice (0 constructed here, 1 pinned fixture row) | the delegate's heritage clause, resplit by the seam at `:2235` so an `overrides` base can be reconstructed | 1.0 `structural` (`embedded-heritage` pins it) |
 | implements | `no` — by html's own grammar (constructs none); the seam publishes it from a `lang="ts"` block only | the typescript delegate's `class_heritage` conformance clause; a javascript block cannot carry the construct at all | the delegate's own; `embedded-extended-types` pins `Square → Shape` |
-| uses | `yes` — html-own **and** delegate | 37 `RESOURCE_RULES` over 28 tags (fetch: `src`/`href`/`srcset`/`action`/`ping`/`poster`/`data`/`manifest`); in-document navigation (`a`/`area` fragment → the element, `:1868`); `label@for` → the labelled control (`:1454`); citations graded `usage_contextual`; plus the delegate's bare-identifier reads | 1.0 `import_based` (fetch) / 1.0 `structural` (resolved reference) / 0.9 `usage_contextual` (navigation, citation) / **0.60 unclaimed** for the delegate's `bareRead` guesses |
-| imports | `yes` — both channels | the `imports[]` payload mirrors every fetched project-relative module (`imports.push`, `:2285-2297`); the relationship channel row comes from the delegate and the seam restores `<specifier>:<item>` at `:2230` | payload row carries the attribute's own range; relationship row keeps the delegate's confidence |
-| exports | `yes` — as an `ExportInfo[]` payload, never a pure-HTML edge | `exports.push` at `:2355`; every row is the delegate's (a `<script type="module">` export becomes a row on the host document). Three fixtures **forbid** a pure-HTML export: 0 `<slot name>`, 0 `<slot>`, 0 `part=` over 1,652 files | payload row, `htmlEmbedded` + `embeddedLineOffset` stamped so the origin is auditable |
-| contains | `yes` — html-own **and** seam-created | markup DOM containment: the nearest **addressable** ancestor → the child symbol (`:1312`), so an anonymous element passes its parent's identity through instead of becoming a node; the seam also creates the delegate-symbol → owner edge (`:2151`), the one row production would otherwise need a hierarchy it never emitted | 1.0 `structural` on both |
-| references | `yes` — **html-own**, and this row used to deny it | the **IDREF list class**: `aria-labelledby`/`aria-describedby`/`aria-controls`/`aria-errormessage`/`headers` tokens, one deferred entry per token (`:1467-1491`), resolved after the walk against `getElementById` and emitted at `:1590-1608` with `isIdref: true` + `idrefKind`. Unresolved handles emit **nothing** rather than a placeholder | 1.0 `structural` — both ends are symbols in this document, the token was read from the element's own attribute, and the rule **is** `getElementById` |
-| overrides | `yes` — delegate-only in practice (1 pinned fixture row) | the delegate's member-over-base-member rule, re-qualified by the seam at `:2245` from the delegate's own `extends` row, with the base read back rather than re-derived | the delegate's, carrying `reasonCode: "verified-in-file"`; the seam preserves every metadata field it was given |
+| uses | `yes` — html-own **and** delegate | 37 `RESOURCE_RULES` over 28 tags (fetch: `src`/`href`/`srcset`/`action`/`ping`/`poster`/`data`/`manifest`); in-document navigation (`a`/`area` fragment → the element, `:1884`); `label@for` → the labelled control (`:1470`); citations graded `usage_contextual`; plus the delegate's bare-identifier reads | 1.0 `import_based` (fetch) / 1.0 `structural` (resolved reference) / 0.9 `usage_contextual` (navigation, citation) / **0.60 unclaimed** for the delegate's `bareRead` guesses |
+| imports | `yes` — both channels | the `imports[]` payload mirrors every fetched project-relative module (`imports.push`, `:2301-2313`); the relationship channel row comes from the delegate and the seam restores `<specifier>:<item>` at `:2246` | payload row carries the attribute's own range; relationship row keeps the delegate's confidence |
+| exports | `yes` — as an `ExportInfo[]` payload, never a pure-HTML edge | `exports.push` at `:2371`; every row is the delegate's (a `<script type="module">` export becomes a row on the host document). Three fixtures **forbid** a pure-HTML export: 0 `<slot name>`, 0 `<slot>`, 0 `part=` over 1,652 files | payload row, `htmlEmbedded` + `embeddedLineOffset` stamped so the origin is auditable |
+| contains | `yes` — html-own **and** seam-created | markup DOM containment: the nearest **addressable** ancestor → the child symbol (`:1328`), so an anonymous element passes its parent's identity through instead of becoming a node; the seam also creates the delegate-symbol → owner edge (`:2167`), the one row production would otherwise need a hierarchy it never emitted | 1.0 `structural` on both |
+| references | `yes` — **html-own**, and this row used to deny it | the **IDREF list class**: `aria-labelledby`/`aria-describedby`/`aria-controls`/`aria-errormessage`/`headers` tokens, one deferred entry per token (`:1483-1491`), resolved after the walk against `getElementById` and emitted at `:1606-1608` with `isIdref: true` + `idrefKind`. Unresolved handles emit **nothing** rather than a placeholder | 1.0 `structural` — both ends are symbols in this document, the token was read from the element's own attribute, and the rule **is** `getElementById` |
+| overrides | `yes` — delegate-only in practice (1 pinned fixture row) | the delegate's member-over-base-member rule, re-qualified by the seam at `:2261` from the delegate's own `extends` row, with the base read back rather than re-derived | the delegate's, carrying `reasonCode: "verified-in-file"`; the seam preserves every metadata field it was given |
 | instantiates | `no` — by html's own grammar (constructs none); the seam publishes **47** edges | the delegate's construction site inside an inline `<script>`. The construct that *looks* like html's own — a hyphenated tag — occurs 2,010 times and **instantiates nothing**: 0 of 2,010 names a registered custom element (see the `instantiates` section below) | the delegate's own; 0 html-own because the count was interrogated, not quoted |
 | decorates | `no` — by html's own grammar (constructs none); the seam publishes it over a fixture | the javascript delegate's decorator application: source = the **decorated declaration**, target = the decorator (the direction `src/ast/types.ts` fixes). Pinned by `embedded-extended-types` (`Decorated → sealed`), with a **fired** negative control — deleting the `@sealed` line fails that pin by name | the delegate's own; the row is a same-file causal edge, which is why it exists only where the construct is a real node |
 | renders | `no` — by html's own grammar (constructs none); the seam publishes it over a fixture | the delegate's JSX/host-renderer shape: source = the **rendering symbol**, target = the **rendered component**. Not `instantiates`: nothing is `new`ed, and a construction edge would claim an allocation site the source does not contain. Pinned by `embedded-extended-types` (`Panel → Button`), fired negative control | the delegate's own |
@@ -218,7 +218,7 @@ Population: 1,652 `.html`/`.htm` files (1,652 parsed, 0 failed).
 **`references` is html-own, and this document denied it.** The verdict above the rewrite
 read `references — EMITTED (delegate-only), html-own 0`, and `Q1` below said the
 analyzer constructs "`Contains` and `Uses` and nothing else". Both are wrong:
-`RelationshipType.References` is constructed at `:1590`, for the IDREF list class. Two
+`RelationshipType.References` is constructed at `:1606`, for the IDREF list class. Two
 independent measurements, both re-run for this page:
 
 * **By construction, needing no differencing:** a document with **no**
@@ -231,7 +231,7 @@ independent measurements, both re-run for this page:
   `metadata.idrefKind`** (`aria-controls` 4,274, `aria-labelledby` 132,
   `aria-describedby` 7) and **71 carry none**. A `references` row without
   `isIdref`/`idrefKind` **cannot** be html's — the code sets both unconditionally at
-  `:1596-1599` — so the 71 are the CSS delegate's `var(--x)` shape. That is the whole
+  `:1612-1615` — so the 71 are the CSS delegate's `var(--x)` shape. That is the whole
   of the delegate's share, and it is close enough to the old table's `78` to be the
   figure that was miscounted as 100% delegate.
 * The census's `0 html-own` is a fact about **that 1,652-file population**, not about
@@ -361,15 +361,15 @@ every one of them `uses` with `evidenceClass: "structural"`. html's own
 
 The case for `references`: the CSS analyzer emits it for exactly this shape — a
 name in one place naming a declaration elsewhere in the same document, with no
-fetch and no control flow (`real-css-analyzer.ts:3491`, `var(--x)` →
-`--x`; `:1666`, a namespace prefix → its `@namespace`; `:2180`, a custom-media
-name → its declaration). A `<label for="x">` → the element with id `x` is that
+fetch and no control flow (`real-css-analyzer.ts:4473-4493`, `var(--x)` →
+`--x`; `:2189-2202`, a namespace prefix → its `@namespace`; `:3040-3047`, a
+custom-media name → its declaration). A `<label for="x">` → the element with id `x` is that
 same shape, and the edge already declares itself `structural` rather than a
 usage, so the label and the evidence class disagree.
 
 The case against, and it is why this was not changed unilaterally: the independent
 oracle `deriveHtmlEdges` labels both forms `uses` with a long comment on the
-resolution (`differential.ts:21367`), so analyzer and oracle agree — and two
+resolution (`differential.ts:24799-24803`), so analyzer and oracle agree — and two
 independent derivations agreeing is the strongest evidence available here.
 Relabelling 4,496 published edges would also make html's own `references` a
 **DERIVATION finding** (emitted, compared against nothing), because
@@ -494,12 +494,12 @@ question below carries its own measurement. All figures over the 1,652-document
 population above unless stated.
 
 **Q1 EXISTS.** Counted from source: this analyzer's own code constructs exactly three
-kinds — `RelationshipType.Contains` (`:1312`, `:2151`), `RelationshipType.Uses`
-(`:1615`, `:1629`, `:1876`, `:1894`, `:1914`, `:1949`) and `RelationshipType.References`
-(`:1590`). The previous text said "Contains and Uses and nothing else", which is what
+kinds — `RelationshipType.Contains` (`:1328`, `:2167`), `RelationshipType.Uses`
+(`:1631`, `:1645`, `:1892`, `:1910`, `:1930`, `:1965`) and `RelationshipType.References`
+(`:1606`). The previous text said "Contains and Uses and nothing else", which is what
 made the IDREF class invisible to this whole section. Every other type it publishes
 arrives through the seam — and `extends`/`imports`/`overrides` are additionally *read* by
-it (`:2219`/`:2230`/`:2245`) to re-spell the delegate's endpoints. That is the limit of
+it (`:2235`/`:2246`/`:2261`) to re-spell the delegate's endpoints. That is the limit of
 derivation, and it is why the rest of this section exists.
 
 **Q2 FIRES.** The table above. `contains` 12,174 / `uses` 74,919 /
@@ -517,7 +517,7 @@ not a sweep. What it does cover: `contains` and `uses` only, at **341/341** (`ot
 before this round were 329/329 and 349/349.
 **It derives no `calls`, no `references`, no `instantiates` and no `exports`, and
 it drives the analyzer through `analyzer.analyze(root, content, relPath)`
-(`differential.ts:22092`) with no `htmlEmbeddedTrees` — so the seam never runs
+(`differential.ts:25675`) with no `htmlEmbeddedTrees` — so the seam never runs
 inside the differential at all.** That is this lane's DERIVATION finding, and the
 measurement of it is stark: production `parseFile` emits **853** relationships on
 otp (of which **404 are delegate**, 218 of them `calls`) and **1,202** on sqlite
