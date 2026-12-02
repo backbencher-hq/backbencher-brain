@@ -167,6 +167,83 @@
         "files": 0,
         "_why": "THE PREDICATE COULD HAVE RETURNED NON-ZERO, and what it looked for is named: the delegate's discriminator is POSITIONAL — a call IN the heritage clause IS the mixin — so the census counts the `class_heritage` clauses the discriminator is read over, and found 0 in 0 files over 13,768 blocks in 4,644 files (validation/m14/measurements/html-extended-constructs-2026-10-22.txt): the whole admitted population has NO class heritage at all to be a mixin in. The PATHWAY is not what is missing: validation/m14/fixtures/html/embedded-extended-types.html PASSES and pins the row by name, by direction and by meta.embeddedLang=\"js\", publishing `mixes_in Record → Timestamped` AND `extends Record → Base` AND `calls Record → Timestamped` from the same clause, and a FIRED CONTROL — deleting `extends Timestamped(Base)` — fails the `mixes_in` pin and no other."
       }
+    },
+    "causeRulings": {
+      "_description": "CAUSE RULINGS (2026-12-02, wave 3). The arbiter's clause 2 asks that every ambiguous/unresolved edge be classified by a NAMED cause with a measured count, and clause 3 asks that each cause be either fixed over the same population or ruled with a RUN FALSIFIER. BEFORE this block html's spec carried ONE design decision (HTML-D1) and `causeOK = 0`, so clauses 2 and 3 read `ok` for a reason that was NOT an achievement: no edge carried a declared cause, so there was nothing to classify and nothing to rule. THIS LANE CANNOT EMIT THE CAUSE CLAIM AT ALL — `CAUSE_CLAIM_KEY` is `baseBeyondRunScope`, a statement about a HERITAGE BASE the run could not reach, and html has no heritage construct: its `extends` row is 0 over the whole population and `real-html-analyzer.ts` names RelationshipType.Extends exactly once, at :2235, only to NAVIGATE a delegate row. ⇒ THE RESIDUAL IS PRICED BY CARRIER INSTEAD, and the partition below is EXACT: 63,428 + 12,543 + 15,719 + 474 = 92,164, re-derived from the row counts on the d3 arm and not adjusted by hand.",
+      "_population": "WHOLE ADMITTED POPULATION: 8,879 gt-tracked files over 93 repositories, the router's thirteen HTML spellings, under the engine's 1 MB cap, walked as five disjoint slices of the gate's own sorted list. Arm: validation/m14/measurements/html-arm/chunk-{0,2000,4000,6000,8000}.txt merged by script/m14/html-arm-merge.ts into validation/m14/measurements/html-arm-closure-2026-10-22.json — 761,649 edges, resolved 195,834, collRes 150,456, amb(decl) 12,854, amb(kind) 8, unresolved 92,164, extOK 443,400, ext? 0, extFAIL 0, bindOK 17,397, bind? 0, bindFAIL 0, causeOK 0, causeFAIL 0, closure adds up EXACTLY. The per-row classification is over the FULL untruncated dump (BB_DUMP_LIMIT=1000000, 565,815 non-resolved rows) by validation/m14/tmp/html-residual-price.ts, which reads the disk to answer 'does this file exist' — never the analyzer's opinion.",
+      "_partition": "92,164 = FILE-IN-CORPUS 63,428 + FILE-OUTSIDE 12,543 + BARE-NAME 15,719 + NOT-NAME-SHAPED 474. The four classes are EXCLUSIVE by construction: a target is path-shaped (then the disk decides in-corpus vs outside), name-shaped, or neither. No edge is counted twice and none is dropped. A target that exists AND is declared is already `resolved` and never reaches this partition.",
+      "_causeClaimUnavailable": "CAUSE_CLAIM_KEY = \"baseBeyondRunScope\" (script/m14/incoming-rule.ts:381) requires the declared reason to be identifier-shaped AND to be the target's OWN OWNER — a heritage-base statement. HTML constructs no `extends` edge anywhere (0 over the whole population; the one Extends mention in src/ast/real-html-analyzer.ts:2235 is `if (r?.type !== ASTEngine.RelationshipType.Extends) continue`, a delegate-row navigation). ⇒ causeOK is 0 BY CONSTRUCTION, not by omission, and emitting the claim on any unresolved edge would be a claim the arbiter is entitled to refute — the bindFAIL class this lane's wave-2 fix removed. THE RESIDUAL IS THEREFORE PRICED BY CARRIER, which is what a machine gate reading this block should see.",
+      "classes": {
+        "FILE_IN_CORPUS": {
+          "count": 63428,
+          "labels": {
+            "uses": 63427,
+            "imports": 1
+          },
+          "extensions": {
+            "js": 31191,
+            "css": 22080,
+            "svg": 4282,
+            "(none)": 3731,
+            "png": 1675,
+            "json": 361,
+            "ico": 68,
+            "jpg": 22,
+            "gif": 10,
+            "webmanifest": 2,
+            "jpeg": 1,
+            "html": 1
+          },
+          "locality": {
+            "same-directory": 490,
+            "elsewhere-in-repo": 62938
+          },
+          "what": "An unresolved edge whose target file EXISTS ON DISK relative to the referring document. 63,427 are `uses` and 1 is an `imports` row; exactly ONE is an HTML document — the documented over-cap `dart-sdk/third_party/trace_viewer_full.html` (2.62 MB), which is correctly unclaimed.",
+          "why_still_unresolved": "The gate's `facts.files` is built from `admitted` ONLY (script/m14/incoming-gate.ts:630 `for (const abs of admitted) { …files.add(rel) }`), and `admitted` is THIS LANE's list — the thirteen HTML spellings. A `.css`/`.js`/`.svg` beside the document is therefore structurally ABSENT from the list that must confirm the claim, while an HTML document beside it IS present and DOES verify. An html document's real references are overwhelmingly to non-HTML files, which is why this lane's resolved share is 25.7% and css's is 98.9%.",
+          "claimsProvenByExecution": {
+            "importProjectFile": "REFUTED on every resource target — verified by execution in validation/m14/tmp/html-resource-claim-arms.mts against three real files (main.css, main.js, logo-icon.svg): all three read externalRefuted because facts.files is admission-scoped. Publishing it would move extFAIL to 63,428, not to 0. CONTROL: the same claim on an ADMITTED html document reads externalVerified, so the arm is not broken — the fact list is.",
+            "sourcePathClaim": "VERIFIES on every resource target, BY ASSERTING A FALSEHOOD — its polarity is inverted and its candidates are SPELLING-based (sourcePathCandidates: the string, ./ stripped, ../ stripped, segments joined, basename), so `../styles/main.css` never equals the repo-relative `docs/api/styles/main.css` the facts hold and the claim verifies for the wrong reason. A verified false claim is laundering, and it is the defect class this lane exists to remove."
+          },
+          "falsifier": "A run in which facts.files carries the lane's RESOURCE files and the analyzer publishes `importProjectFile` on resource targets: extOK should rise by ~63,428 with extFAIL staying 0. A rise in extOK WITHOUT extFAIL moving confirms the diagnosis (a fact-list defect, not a lane defect); extFAIL rising instead falsifies it and means the analyzer's rebase is wrong.",
+          "ruling": "FILE A GATE DEFECT, NOT A LANE DEFECT. Fix is script/m14/** (`projectFactsForFiles` must carry the lane's resource files) — not this lane's to edit. The analyzer's behaviour is correct and was proven so by both arms above. Priced at 63,428.",
+          "run": "validation/m14/tmp/html-resource-claim-arms.mts (both arms + fired control) · validation/m14/tmp/html-residual-price.ts (the count) · bun run script/m14/html-arm-merge.ts (the population)."
+        },
+        "FILE_OUTSIDE": {
+          "count": 12543,
+          "labels": {
+            "uses": 12536,
+            "imports": 7
+          },
+          "what": "An unresolved edge whose path-shaped target does NOT exist on disk relative to the document — 3,251 are `.html` pages absent from the corpus, the rest are assets and extensionless paths.",
+          "why_still_unresolved": "The document names a path this corpus does not carry. That is a fact about the corpus, not a limitation of the analyzer: an `href`/`src` to a file that is not here is honestly unresolved, and no claim may be published for it because `verifyFileClaim` REFUTES a claim whose candidate the project does not admit.",
+          "falsifier": "A FILE_OUTSIDE target that a `git ls-tree` of the row's own repository shows as tracked would be FILE_IN_CORPUS — the instrument would move it. So FILE_OUTSIDE > 0 alongside a tracked-but-absent file count of 0 falsifies the class.",
+          "ruling": "HONEST NON-RESOLUTION, priced. Navigation to a URL that is not a file is a real edge and correctly not an import.",
+          "run": "validation/m14/tmp/html-residual-price.ts over the five-chunk dump."
+        },
+        "BARE_NAME": {
+          "count": 15719,
+          "labels": {
+            "uses": 11086,
+            "calls": 4589,
+            "instantiates": 42,
+            "exports": 1,
+            "references": 1
+          },
+          "what": "An identifier-shaped target that names no declaration anywhere in the edge's own project. 15,710 of these are DELEGATE rows (calls/instantiates/exports/references arrive only through the inline-<script> seam); `uses` 11,086 includes html-own attribute values and delegate bare reads.",
+          "why_still_unresolved": "The name is a local, a parameter, a runtime value or a member of an object the file never declares — none of which this family publishes as a symbol. html's OWN subset is the `class` trap, and it is measured: `class=\"btn\"` produces NO symbol and NO edge (validation/m14/tmp/class-trap-probe.ts: `symbols: x, go`, `edges: contains:go uses:page.html`), so the class token never enters this class at all.",
+          "falsifier": "A BARE_NAME target that IS declared in its own project would be `resolved`/`amb(decl)` by the count model and never reach the unresolved column. So a BARE_NAME count that survives a whole-project name lookup is a priced gap, not a missed declaration; if a named target were found declared and still unresolved, that is a resolver defect.",
+          "ruling": "PRICED GAP. A resolution here would need a local/parameter/binding vocabulary this family does not publish (DARTD8), which is a CLAIM kind, not a spelling rule.",
+          "run": "validation/m14/tmp/class-trap-probe.ts (the negative, by execution) · validation/m14/tmp/html-residual-price.ts (the count)."
+        },
+        "NOT_NAME_SHAPED": {
+          "count": 474,
+          "what": "A target that is neither a path nor a name: a fragment (`#orders`), an expression, a template placeholder, a `data:`/scheme-bearing value that reached the unresolved column.",
+          "why_still_unresolved": "These spellings name no file and no declaration, so both the name model and the file model correctly decline them.",
+          "falsifier": "A NOT_NAME_SHAPED target that is identifier-shaped or path-shaped after quote/fragment stripping would belong to another class — the instrument would move it. A non-zero count here with zero schemes and zero fragments in the corpus falsifies the class.",
+          "ruling": "HONEST NON-RESOLUTION, priced.",
+          "run": "validation/m14/tmp/html-residual-price.ts."
+        }
+      }
     }
   }
 }
