@@ -54,7 +54,7 @@ Residual gate: `validation/m14/measurements/vue-head-residual-gate-2026-12-02.tx
 | exports | 146 | 2 | 0 | 0 | 23 | 0 | 0 | 121 | emitted |
 | extends | 10 | 7 | 0 | 0 | 2 | 1 | 0 | 0 | emitted |
 | instantiates | 16 | 0 | 1 | 0 | 9 | 0 | 0 | 6 | emitted (delegate-only post-relabel) |
-| renders | 2,261 | 1,501 | 28 | 16 | 709 | 0 | 0 | 23 | emitted — vue's native strength |
+| renders | 2,261 → **2,257** | 1,501 | 28 | 16 | 709 → 705 | 0 | 0 | 23 | emitted — vue's native strength. **THE FABRICATION FIX MOVED THIS ROW** (2,261 pre-fix / 2,257 post-fix): 4 PascalCase Vue builtins no longer published, see §3.5 |
 | implements | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | **emitted, corpus 0** (constructible) |
 | overrides | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | **emitted, corpus 0** (constructible) |
 | decorates | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | **emitted, corpus 0** (constructible) |
@@ -63,9 +63,42 @@ Residual gate: `validation/m14/measurements/vue-head-residual-gate-2026-12-02.tx
 | depends | — | — | — | — | — | — | — | — | **0 emitters in ANY analyzer** — not a vue gap |
 | TOTAL | 24,926 | 10,536 | 394 | 175 | 5,176 | 2,201 | 1,605 | 5,014 | `extFAIL 0 · bindFAIL 0 · causeFAIL 0` |
 
-**Delta vs the committed 2026-10-25 record: +17 rows, ALL in `uses` (5,584 → 5,601),
-TOTAL 24,909 → 24,926.** Every other type is byte-identical, so it is one emitter's rows on
-the delegate/`uses` path, not a structural change.
+**⚠ EVERY NUMBER ON THIS PAGE MUST NAME ITS ARM.** Two arms exist for this lane:
+- **pre-fix** — digest `sha256:92f9f25f6308472e`, TOTAL **24,926**, renders 2,261 (artifact
+  `validation/m14/measurements/vue-head-incoming-table1-2026-12-02.txt`).
+- **post-fix** — digest `sha256:a0dbae823d564e4a`, TOTAL **24,922**, renders **2,257**, after the
+  PascalCase-builtin fix (§3.5) removed 4 fabricated rows.
+
+## ★ The `otherUnresolved` column NAMES THE WRONG THING — read the split, not the label
+
+Solidity's finding (`script/m14/arm-declaration.ts:119-127`) holds in this lane and I am correcting
+my own reading of it: the instrument's `otherUnresolved` column **charges verified binding rows
+into a column whose name says "unresolved"**. The numbers are right; the label is wrong. Measured
+over this lane's instrument — the identity `otherUnresolved = unresolved + bindOK` holds **exactly**
+for every type, so nothing is double-counted:
+
+| type | edges | resolved | **otherUnresolved** | unresolved (true) | **bindOK (verified binding)** |
+| --- | --- | --- | --- | --- | --- |
+| calls | 7,956 | 1,350 | 5,877 | 2,243 | **3,634** |
+| uses | 5,584 | 4,165 | 1,185 | 350 | **835** |
+| references | 3,569 | 2,070 | 1,104 | 707 | **397** |
+| exports | 146 | 2 | 144 | 23 | **121** |
+| renders | 2,261 | 1,501 | 732 | 709 | **23** |
+| instantiates | 16 | 0 | 15 | 9 | **6** |
+| imports | 3,898 | 0 | 3,898 | 3,896 | **2** |
+
+**Vue's share of the fleet's 55,813 mislabelled rows is 5,014 bindOK** — of which `calls` 3,634
+and `uses` 835. **No residual figure on this page may be re-quoted without this split.** The
+practical consequence: when a road report says "calls has 5,877 unresolved", 3,634 of those are
+rows the arbiter **VERIFIED** as binding claims — a target spelled `<callable>NUL<binding>`, which
+no declaration can answer by construction. Only 2,243 are genuinely unaccounted for.
+
+---
+
+Delta vs the committed **2026-10-25** record (pre-fix arm): **+17 rows, ALL in `uses`
+(5,584 → 5,601)**; every other type byte-identical — one emitter's rows on the delegate/`uses`
+path, not a structural change. The 4-row drop from 24,926 → 24,922 is the fabrication fix and
+nothing else. Both arms are recorded in the instrument (`meta.postFixPopulations`).
 
 ---
 
@@ -164,7 +197,200 @@ library. That is a stated cause with a run falsifier, not an open defect.
 
 ---
 
+## ★ §3.5 THE FABRICATION THIS LANE ACTUALLY HAD — Vue's own PascalCase builtins
+
+The §3 markup sweep came back clean, and that clean result was **wrong in a way worth recording**,
+because the same assumption sat in both the analyzer and the first version of my own probe.
+
+**Vue's compiler accepts the PascalCase spelling of its own builtins as the SAME builtin**:
+`<keep-alive>` and `<KeepAlive>` are one component. The analyzer's `VUE_BUILTIN_TAGS` held only
+the **kebab** spelling, so `<Transition>`, `<TransitionGroup>`, `<KeepAlive>`, `<Teleport>`,
+`<Suspense>` and `<Component>` — the spelling the ecosystem writes and Vue's own docs use —
+slipped past the markup filter and were published as `renders` targets.
+
+**MEASURED, whole admitted population: 4 fabricated rows, all `Transition`, all element-plus docs
+pages** (`vp-demo`, `vp-nav-full`, `vp-overlay`, `vp-subnav`). `docs/.vitepress/vitepress/
+components/vp-overlay.vue:8` writes `<Transition name="el-fade-in">` with **no import and no
+`components:` registration** — it is Vue's builtin and the analyzer published it as a component
+render. **Invisible in every aggregate**, which is exactly why the brief ranks fabrications above
+misses.
+
+**Why two independent runs both reported zero.** My probe tested target names against a list of
+lowercase HTML/SVG tag names; the Lead's independent 400-file probe did the same. **The defect
+was a PascalCase spelling that no lowercase tag list can ever contain**, so both instruments were
+structurally blind to it — two implementations agreeing on a wrong zero, which converts a
+hypothesis into a certified fact. The lesson, now in the wave record: **independent verification
+must differ in its ASSUMPTIONS, not just its code.**
+
+**The fix and its proofs:**
+- `VUE_BUILTIN_TAGS` now carries **both spellings**.
+- **A/B proven** — the fixture fails without the fix: with it `renders = [RealChild]`; without it
+  `renders = [Transition, TransitionGroup, KeepAlive, RealChild, Teleport, Suspense, Component]`.
+  The positive control `RealChild` survives both, so the filter is not silencing real components.
+- **Safety measured, not assumed** — zero corpus files import or register a component named
+  `Transition`/`TransitionGroup`/`KeepAlive`/`Teleport`/`Suspense`/`Fragment`, and `Component`
+  appears only as `import type { Component } from 'vue'` (`container.vue:11`, never rendered).
+  The added list cannot swallow a declared component.
+- **Mutant `vue/builtin-pascal-fabrication`** restores the defect and is **CAUGHT**.
+- **Population moved: 2,261 → 2,257 renders**, TOTAL **24,926 → 24,922** — exactly the 4 rows and
+  nothing else. The instrument records both arms (`meta.postFixPopulations`) so every count can
+  name the side of the fix it came from.
+
+**Generalisation worth propagating:** *any lane that filters framework builtins by kebab-case
+alone has this exact hole.*
+
+---
+
 ## §4 The zero rows, ruled
+
+- **`implements`, `overrides`, `decorates` — emitted, corpus 0, CONSTRUCTIBLE.** Each has a live
+  branch pinned by a positive control, and a construct census of 0 sites over the whole
+  population. The path is the TS delegate's class-heritage/decorator emission forwarded by the
+  SFC seam; the corpus writes zero classes and zero decorators inside `.vue` script blocks.
+- **`mixes_in` — adjudication, Lead-ruled 2026-10-24, not implemented.** Vue's `mixins:` option
+  composes no supertype chain; `vue-core`'s runtime merges options into a FLAT object by
+  per-option strategy (`mergeOptions`). The `types.ts` contract defines `mixes_in` as
+  supertype-chain composition, so the 9 corpus sites publish as `extends{isMixin:true}` instead.
+- **`part_of` — Dart-only.** `src/ast/types.ts:162-190` defines it from Dart's `part`/`part of`
+  directives. The concept does not exist in Vue; the 0 is a REAL ABSENCE, not a missing emitter.
+- **`depends` — 0 emitters in ANY analyzer.** Not a vue gap and not fixable from this lane.
+
+---
+
+## §5 The symbol surface — every Vue form, with a count
+
+Measured by parsing **all 1,155 admitted files** through production `parseFile` and reading
+symbols/relationships directly. **Every count below names which side of the `renders` fix it
+came from** — the pre-fix arm is `24,926` total / `2,261` renders, the post-fix arm `24,922` /
+`2,257`.
+
+### SFC blocks — all present
+
+| block | files | note |
+| --- | --- | --- |
+| `<template>` | 1,149 | present in 99.5% of files |
+| `<script>` (no `setup`) | 783 | Options-API / plain script |
+| `<script setup>` | 120 | Composition API |
+| `<script lang="tsx">` | 11 | the delegate-JSX producer, different metadata shape |
+| `<style>` | 352 | never a symbol (correct — CSS is not this lane's surface) |
+
+### Compiler macros — present in source vs. published
+
+| macro | sites in corpus | published as |
+| --- | --- | --- |
+| `defineProps` | 166 | **143** `isPropContract` references + prop symbols/contains |
+| `withDefaults` | 98 | propagates defaults onto the prop contract (fixture `with-defaults-propagation`) |
+| `defineOptions` | 131 | component `name` (F16) — `isScriptSetupComponent` identity |
+| `defineEmits` | 92 | **79** `isEmitContract` references + event symbols |
+| `defineExpose` | 67 | exposed members |
+| `defineSlots` | 3 | **GAP — see below** |
+| `defineModel` | **1** | **GAP — see below** |
+| `defineAsyncComponent` | 0 in corpus | constructible (fixture `c.vue` probe emits the call) |
+
+### The two gaps, each with its count and its price
+
+**GAP 1 — `defineSlots` publishes no slot symbols.** Corpus: **3 sites**. `defineSlots<{…}>()`
+declares named slots with their props; the analyzer treats it as a compiler macro (correctly
+suppressing the CALL edge) but does not expand the type literal into slot symbols or contract
+edges. Priced: 3 sites × ~2 slots = **~6 symbols**, requiring a new type-literal reader for the
+slot shape. **Not fixed**: the construct is present in 3 of 1,155 files (0.26%), and inventing a
+symbol shape for a construct that also has no consumer in the graph would be a fabrication risk
+out of proportion to ~6 rows. **A named floor.**
+
+**GAP 2 — `defineModel` publishes no implicit prop/emit.** Corpus: **exactly 1 site**
+(`vue-core/packages-private/sfc-playground/src/VersionSelect.vue:8`,
+`const version = defineModel()`). Vue semantics: this declares an implicit **`modelValue` prop**
+and an **`update:modelValue` emit**. Measured on that file: the binding `version` IS published
+as a `constant` and IS read by a `uses` edge, but **zero** `isPropContract` and **zero**
+`isEmitContract` rows name `modelValue` / `update:modelValue`, and no prop/emit symbols exist.
+Priced: **1 row pair (2 edges + up to 2 symbols) over the whole corpus.** **Not fixed** — the fix
+is a real semantic expansion (name derivation, default-value handling, `v-model:name` argument
+form), and its entire corpus yield is 2 edges. **A named floor with the arithmetic that refuses
+the remedy.**
+
+### Options API — fully published
+
+Fixture `b.vue` probe (production `parseFile`): `defineComponent` → `class MyComp`;
+`props` → 2 property symbols owned by the component; `emits` → 1 event symbol; `data()` →
+property; `computed` → property; `methods` → method symbols; `extends: Base` → `extends` edge;
+`components: { Inner }` → `renders` edge; `this.$emit` → call. `isOptionsApi` present on 23
+corpus rows.
+
+### Composables and framework primitives
+
+`useXxx` composables are published as ordinary `function`/`constant` symbols (**1,031 functions**
+in the population, of which the `use`-prefixed subset is the composable surface — they are not a
+special kind and need not be, because a composable is just a JS function). `ref`/`reactive`/
+`computed`/`watch` publish call edges; `provide`/`inject` publish **39** `isProvideContract` and
+**56** `isInjectContract` references — the framework contract family, distinct from plain calls.
+
+### Template surface
+
+| construct | measured | verdict |
+| --- | --- | --- |
+| template expression `uses` | **3,303** `isTemplateExpression` | published |
+| template interpolation `uses` | **207** `isTemplateInterpolation` | published |
+| `renders` (component tags) | **2,257** post-fix, 2,231 with `isComponentUsage` | published |
+| `renders` JSX (delegate) | 26 | separate producer, different metadata |
+| `<slot>` / scoped slots | no symbols (correct — a slot is not a declaration) | reads flow through template `uses` |
+| template refs (`ref="el"`) | `ref("el")` publishes the binding as a `constant`; the template side adds no edge | correct — a template ref names a script binding, already published |
+| directives (`v-if`/`v-for`/`v-model`/custom) | v-for/v-slot locals shadow correctly (V4); `v-model` contributes `uses` reads | published |
+| dynamic `<component :is>` | emits a `uses` of the `:is` expression, **no** `renders` | **correct** — the target is dynamic and unresolvable per-file; emitting a render would be a fabrication |
+| `<KeepAlive>`/`<Transition>`/`<Teleport>`/`<Suspense>` | **0 renders** post-fix | **fixed this session** — was 4 fabricated |
+
+---
+
+## §6 Fallback rate — measured, and it is zero
+
+The wave's warning was that a file that fails to parse returns a **successful** fallback at
+confidence 0.4/0.5 (`pool-worker.ts:458/:484`) while `filesFailed` still reads 0, and **no gate
+can see it**. Measured directly by parsing every admitted file through production `parseFile` and
+counting three things separately:
+
+| measurement | count | population |
+| --- | --- | --- |
+| `r.fallback === true` | **0** | 1,155 / 1,155 files |
+| throws | **0** | same |
+| files with an error-severity parse diagnostic | **0** | same |
+
+**Zero across the board, over the whole population.** This is a fleet-level negative worth
+stating beside julia's and solidity's zeros: three of wave 4's four lanes parse their entire
+corpus with no silent fallback. The gate's own `parse failures: 0 · degraded (regex fallback): 0`
+header agrees.
+
+---
+
+## §7 Mutants — 59, all caught
+
+`npx tsx script/m14/mutate-analyzer.ts --lang vue` → **all 59 mutants caught — the gates can
+fail.** 58 existed at lane start; the 59th is `vue/builtin-pascal-fabrication`, added this session
+to pin the fabrication fix.
+
+**The mutant that could not have caught anything on its own, and why it does.** The new mutant
+re-fabricates the PascalCase builtin rows. On a fixture that never emitted them it would match
+nothing and **SURVIVE, proving nothing** — the trap the brief names. It fires only because
+`vue/builtin-pascal-spelling` exists, a fixture independently proven to fail against the real
+pre-fix analyzer (a manual revert produced all six forbidden targets). Reported as:
+`CAUGHT vue/builtin-pascal-fabrication (0 -> 1 failures; new failures: vue/builtin-pascal-spelling)`.
+
+Fixtures after the fix: **65/65 pass, 0 regressions** (64 baseline + the new one).
+
+---
+
+## §8 What is still not explained, and why each row is still there
+
+| residual class | count | why it is still there |
+| --- | --- | --- |
+| `calls` tail names nothing the repo declares | 1,522 | JS builtins / DOM / runtime locals — no declaration can ever answer them |
+| `calls` tail declared only in `.ts`/`.tsx` | 292 | the admitted population is `.vue`-only; a sibling `.ts` composable is outside it *by construction* |
+| `calls` tail = honest collision (≥2 `.vue` declarations) | 303 | genuinely ambiguous; reducible only by a receiver/owner channel, which the gate measures as resolving **0** of them |
+| `calls` tail = prototype method on a runtime receiver | 19 | `iconMap.values()`, `set.add()` — not project declarations; all 19 checked individually |
+| `imports` unresolved module paths | 1,086 | `${modulePath}:${item}` is the JS-family contract; a module path is not a declaration |
+| `imports` unverifiable external claims | 1,605 | no identifier owner and no project fact — stated, not resolvable per-file |
+| `renders` registry-name seam | 709 | the analyzer publishes Vue's resolved registry name; the component is globally registered or in a UI library |
+| `references` unresolved | 707 | delegate type-level rows + contract targets outside the file |
+| `defineSlots` / `defineModel` contract expansion | 3 / 1 sites | priced above; the instrument that would move them is a type-literal slot reader and a model-name derivation, neither justified by ≤6 rows |
+
 
 - **`implements`, `overrides`, `decorates` — emitted, corpus 0, CONSTRUCTIBLE.** Each has a live
   branch pinned by a positive control, and each carries a construct census of 0 sites over the
