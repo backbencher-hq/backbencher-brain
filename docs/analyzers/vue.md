@@ -702,6 +702,69 @@ hand-written parser disagreed with its removed regex on 170 of 799 shapes).
 **Filed for the javascript lane**, with the repro above. Probe:
 `script/vue-fix/vue-dup-symbol-probe.ts`.
 
+## Confidence
+
+**What the column means.** `confidence` is EMISSION certainty — how sure the analyzer is that the relation is
+written in the source — not a resolution score. A row at `0.9` says "this read is there, and I am fairly but not
+completely sure which declaration the name means"; a row at `1.0` says the relation is a syntactic fact.
+
+### ★ Read the store with this in mind
+
+`src/ast/parallel-indexer.ts:6486` writes **`rel.confidence || 1.0`**. **A row stored at `1.0` may be a stated
+1.0, or a field the analyzer never set** — the absence is promoted to maximum certainty and nothing downstream
+can tell the two apart. So a confidence figure read from the store is a figure about the default, not about the
+analyzer. **Every number below was measured at the emission site over the whole admitted population**, which is
+the only place the distinction survives. See
+`validation/m14/verification/CONFIDENCE-ABSENCE-PROMOTED-TO-CERTAINTY.md`.
+
+### Whole-population census (2026-12-02)
+
+1,155 files · **24,922 rows · `absent = 0`** — no vue row is missing a confidence.
+
+```
+type          rows    1.0    >=0.9    <0.9    <0.7   %@1.0  %>=0.9  %<0.7
+calls         7,956      0    7,956      0       0     0.0   100.0    0.0
+uses          5,601      0    3,573  2,028   1,658     0.0    63.8   29.6
+references    3,569      0    1,498  2,071       0     0.0    42.0    0.0
+renders       2,257      0    2,257      0       0     0.0   100.0    0.0
+imports       3,898  3,886    3,886     12      12    99.7    99.7    0.3
+contains      1,469  1,469    1,469      0       0   100.0   100.0    0.0
+exports         146    146      146      0       0   100.0   100.0    0.0
+instantiates     16      9       16      0       0    56.3   100.0    0.0
+extends          10      1       10      0       0    10.0   100.0    0.0
+--------------------------------------------------------------------------------
+overall   %@1.0 = 22.1   %>=0.9 = 83.5   %<0.9 = 16.5   %<0.7 = 6.70
+tokens    {"1": 5,511, "0.95": 6,946, "0.9": 8,354, "0.6": 1,670, "0.85": 370, "0.8": 2,071}
+```
+
+### The verdict: the column is honest, and the `calls` tail is not the risk
+
+**`calls` is 100% at ≥0.9 and NONE at `1.0`.** That is the relation where the analyzer knows least — 71.3% of the
+`calls` tail names nothing the repository declares — and **it is exactly where the lane states a band rather than
+a certainty.** No `calls` row is sold as a fact.
+
+**`1.0-but-heuristic-evidence` is 0 for every type** — there is no row claiming certainty while carrying
+heuristic-evidence metadata. That is the check that matters, and it is the one a store-level audit cannot make.
+
+**`imports` at 99.7% `@1.0` is correct by construction** — an import statement is a syntactic fact. Its
+0-resolved column is a target-shape fact (a module specifier names a FILE, not a declaration), not a defect; see
+the differential section above.
+
+**`uses` carries the honest uncertainty: 1,658 rows at 0.6**, 29.6% below the 0.7 line. These are the
+template-read family, where the read is in the source but the analyzer cannot prove which declaration the name
+means. **A sub-0.7 band is a heuristic by this project's honesty contract, and this one is labelled as one.**
+
+**`references` at 42% ≥0.9** is the second band worth knowing: half of vue's reference rows are emitted below
+0.9, which is what a `<style>`-embedded and template-derived reference should read.
+
+### What this does NOT establish
+
+The band **counts** above are measured; the **informativeness** of each band (does a 0.9 row resolve better than
+a 0.6 row?) is **not** measured for this lane — `script/m14/vue3-band-informativeness.ts` throws
+(`ReferenceError: scriptFiles is not defined` at `:101`) and the probe needs fixing before that half can be
+claimed. **A band that separates nothing is a number, not a signal**, and this lane has not yet shown that its
+bands separate.
+
 ## Corpus validation
 
 - Corpus target: `validation/m12/corpus-manifest.json` → `element-plus@1b45ace0`
