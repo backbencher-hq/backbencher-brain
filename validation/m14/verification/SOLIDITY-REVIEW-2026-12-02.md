@@ -345,3 +345,139 @@ per-edge confidence emitter wired into the differential — **not built here; pr
 | heritage has no unreached clause | **CONFIRMED** — 588+7 = 595 = `inheritance_specifier` |
 | `contains` has false edges | **REFUTED** — 5,797 rows, 0 contradictions, 420 files |
 | the 0.75 confidence band is mislabelled | **REFUTED** — correctly sub-0.8 for name-resolved work |
+
+## PASS 2 (continued) — the 15 MISSING rows, closed
+
+The Lead reproduced `MISSING=15` at 40 files and traced the mechanism. **Both halves are now fixed and pinned.**
+
+```
+before: files=40 truth=1905 covered=1890 (99.2%) MISSING=15 | analyzer-edges=1433 unexplained=0
+after:  files=40 truth=1902 covered=1902 (100%) MISSING=0  | analyzer-edges=1436 unexplained=0
+60-file draw: truth=3174 covered=3174 (100%) MISSING=0 — holds OFF-SAMPLE
+```
+
+### DEFECT 1 — the object-position receiver is a READ (analyzer, 12 rows)
+
+`isClaimedCallee` climbed 6 ancestors against the claimed-callee set, so for
+`return uint128(self.accountGasLimits.extract_32_16(0))` the INNER `member_expression`
+(`self.accountGasLimits`) was suppressed as though it were part of the callee. **It is the RECEIVER,
+and a receiver is a real read.** This is the same class as the SOL-2 defect the identifier branch
+already carried (`stringMap[key].getStringSlot().value`); the member branch was the leftover.
+
+**The fix:** `isClaimedCalleeOrWrapper` stops the climb the moment the node was reached *through* a
+`member_expression`'s `object:` field. On the path from a callee's `function:` node down to its
+property the grammar never crosses an `object:`-headed step except at the receiver itself, so the
+rule suppresses exactly the callee subtree and nothing else.
+
+### DEFECT 2 — the qualified emission is a CALL, not a read (ORACLE, 3 rows)
+
+The last 3 were `emit IERC1967.Upgraded(x)`. The analyzer correctly emitted `calls -> Upgraded`;
+**the truth oracle emitted `uses -> Upgraded`. A truth-side falsehood, not an analyzer error.**
+Two independent causes, and **only fixing both moved the number:**
+
+1. `isEmitName` climbed only `expression`/`struct_expression` — never `member_expression`, so the
+   qualified property was never recognised as an emit name. Widening it changed nothing.
+2. The **member branch of the uses pass claims the row and `continue`s before `isEmitName` is
+   reachable**. The guard had to move INTO the member branch.
+
+> **A guard that exists downstream of a branch that already claimed the row is dead code, and it
+> looks implemented.** A reader checking "is the emit case handled?" finds `isEmitName`, sees it
+> called, and concludes yes.
+
+This oracle has now produced **three** truth-side falsehoods of this same shape. **In all three the
+analyzer was right and the truth was wrong** — the direction that silently inflates a lane's apparent
+defect count, and acting on it blindly would make a working analyzer worse.
+
+### The fixture, and why it pins the impostor both ways
+
+`fixtures/solidity/receiver-is-a-read-sol27.sol` expects `uses extractFrom -> tail` and
+`uses chainFrom -> head`, and **forbids** `uses -> extract` / `uses -> toBytes`. So the fix cannot
+trade a missing read for a double emission — `calls -> extract` must still fire.
+
+**Mutant:** `solidity/member-receiver-read-dropped` deletes every `isMemberReference` uses edge and
+is caught by the fixture (3 failures). Restoring the plain 6-hop climb drops the fixture from 22
+edges to 20 — `tail` and `head` both vanish. **The fixture is load-bearing, not decorative.**
+
+### Invariants
+edges 1,433 → 1,436 = **+3, exactly the receiver reads**; `resolved` unchanged; no other label moved;
+unexplained stays 0. **51/51 mutants caught. 38/38 fixtures pass. Arbiter 11/11, 0 dead cites,
+0 duplicate headings, digest ok.**
+
+## CROSS-LANGUAGE — a measured ZERO, with the census that proves it
+
+`measurements/solidity2-cross-language-census-2026-12-02.txt`. The question the brief asked — does a
+`.sol` file produce or consume any cross-language fact — is answered **no**, in both directions:
+
+| direction | imports | naming the other language |
+| --- | ---: | ---: |
+| `.sol` → anything | **931** | **0** (931/931 end `.sol`) |
+| js/ts → `.sol` | 1,037 | **0** |
+
+**This is structural, not accidental.** Solidity appears in **no** cross-language mapper
+(`grep -l solidity src/ast/cross-language-*.ts` = nothing) and the analyzer declares **no** bridge
+mechanism (`bridgeMechanism` / `generatedFrom` / `ffi` = 0 occurrences). The evidence module
+(`src/ast/cross-language-evidence.ts`) marks a row only where a stored import/include names a file in
+a **different language family** — and no such row exists.
+
+The corpus DOES carry 238 `.js` + 51 `.ts` files, which looks like a dapp's JS↔ABI seam. **It is not
+one.** Every one of the 36 that mention `.sol` mentions it as a **glob string** handed to tooling
+(`'contracts/**/*.sol'` for solhint, git-diff filters, the hardhat manifest) — **not an import of a
+declaration.** A glob names no symbol, so no edge exists to mark.
+
+### Is a Yul opcode a cross-language edge to the EVM itself? — NO, and here is why
+
+`EVM_BUILTIN_NAMES` (87 entries, pass 1's latent class). Diffed against the authoritative Yul builtin
+set: **8 missing** — `clz`, `codecopy`, `codesize`, `datacopy`, `jump`, `jumpdest`, `jumpi`, `pc`;
+and the 8 extra entries (`dataload`, `dataoffset`, `datasize`, `linkersymbol`, `loadimmutable`,
+`memoryguard`, `setimmutable`, `verbatim`) are **ObjectYul builtins, not EVM opcodes** — so the list is
+correctly a Yul-builtin list, not an opcode list.
+
+**A Yul opcode is not a cross-language edge, and admitting it would be a regression.** The
+`bridge_mechanism` vocabulary is closed precisely so a mechanism must name a *stored record* that
+justifies the claim. The EVM is not a file in the project, has no language, and no symbol to point at —
+an edge to it would be a target nothing can resolve, which is the fabrication class this module exists
+to delete. **Pass 1's "latent class, 0 active rows" ruling stands and should stay unpatched.**
+
+*The 8 absent names* are a real gap in the reserved-token list, but it is a **fabrication risk on the
+`uses` surface** (a Yul `clz`/`pc` read publishing as a project member), **not** a cross-language one.
+Recorded here as a floor: **8 names, 0 active rows measured, price = one table edit + one fixture.**
+
+## PER-TYPE `otherUnresolved` RECONCILIATION — the column defect is 62×, not a rounding error
+
+`measurements/solidity2-per-type-residual-2026-12-02.txt`, from the production index arm
+(`solidity-gate-whole-indexed-2026-12-02.json`, 421 files, 2 repos).
+
+`arm-declaration.ts:119-127` sums **seven** different quantities into one "otherUnresolved" column.
+Decomposed per type over all 14:
+
+| type | edges | resolved | external | ambiguous | **reported otherUnresolved** | **REAL residual** | inflated by |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | --- |
+| `calls` | 6,590 | 5,077 | 1,181 | 314 | 18 | **0** | 18 |
+| `uses` | 17,880 | 8,087 | 0 | 783 | **9,010** | **105** | **8,905** |
+| `contains` | 6,531 | 6,531 | 0 | 0 | 0 | 0 | — |
+| `imports` | 932 | 0 | 932 | 0 | 0 | 0 | — |
+| `references` | 1,452 | 1,380 | 0 | 33 | 39 | 39 | — |
+| `exports` | 526 | 526 | 0 | 0 | 0 | 0 | — |
+| `extends` | 488 | 450 | 38 | 0 | 0 | 0 | — |
+| `implements` | 107 | 107 | 0 | 0 | 0 | 0 | — |
+| `overrides` | 423 | 422 | 0 | 0 | 1 | 1 | — |
+| `instantiates` | 26 | 26 | 0 | 0 | 0 | 0 | — |
+| `decorates` | 144 | 144 | 0 | 0 | 0 | 0 | — |
+| `renders` / `mixes_in` / `part_of` | 0 | 0 | 0 | 0 | 0 | 0 | — |
+| **TOTAL** | **35,099** | **22,750** | **2,151** | **1,130** | **9,068** | **145** | **8,923** |
+
+**The defect, stated in one line:** `bindingVerified` is a **RESOLUTION** — a binding that was tried
+and SUCCEEDED — and it is summed into a column named "otherUnresolved". **8,923 successful resolutions
+are reported as unresolved work.** Likewise `causeDeclared` is an *explained* edge, not a residual.
+
+**Real residual** = `unresolved + refuted + bindingRefuted + bindingUnverified + causeRefuted` = **145**,
+against 35,099 edges. **0.41%, not 25.8%.** Seven types have a decomposition that is already exact;
+the entire error is `uses` (8,905) and `calls` (18).
+
+**This confirms and generalises pass 1's `uses` figure** — 8,905 verified, 105 genuinely unresolved —
+and shows it was never a `uses` anomaly. It is **one column, fleet-wide**, and `uses` is simply the
+type that resolves most bindings, so it inflates most.
+
+*Floor, named and priced:* this decomposition reads **one arm artifact**, not a fresh run. Re-deriving
+it live needs the arm re-run against the current tree; the reported column itself is unchanged here
+because changing it is a fleet-wide schema decision, not a solidity one.
