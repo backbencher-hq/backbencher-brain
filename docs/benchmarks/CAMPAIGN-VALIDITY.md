@@ -73,3 +73,61 @@ number is quoted. Until then the honest statement is:
 
 The corpus limitation documented in `AGENT-UTILITY.md` (13 tasks, 686-file single-language
 repository, localization-only) remains a separate and still-valid criticism.
+
+---
+
+## The harness is operational again (verified 2026-12-02)
+
+The blocking questions were "can a wave even run, and does the repaired gate fire on the
+real path?" Both are now answered by a live cell, not by reading code.
+
+**Preflight.** `provider-gate.ts --dsh-home <built arm home>` → `READY (attempt 1)`. The
+profile composes correctly from the operator's tree:
+
+```
+buildProfile({ provider: "freepi", model: "deepseek-v4.1-flash" })
+  -> home=/…/dshhome/arm-C  bbMcp=true  skills=0
+```
+
+`skills=0` on arm C is the assertion that matters: the global skill catalog must not leak
+into a control arm (PROTOCOL-VS-EXECUTION row 10e).
+
+> Note for the next operator: `provider-gate.ts --dsh-home ~/.dsh` reports **BROKEN
+> [MISSING_CREDENTIAL]** because the bare `~/.dsh/profiles/headless` tree has **no provider
+> row** — the `freepi` provider is injected by `lib/profile.ts` when it composes an arm home.
+> Probe a BUILT arm home, not the source home. This is a trap, not an outage.
+
+**One real cell, end to end.**
+
+```
+run-arm.ts --task benchmarks/typescript/project4/tasks/t3-filemap-0a13f2b.json \
+           --arm C --wave probe-r4 --provider freepi --model deepseek-v4.1-flash --rep 1
+-> valid: probe-r4-t3-filemap-0a13f2b-armC-C0-r1  status=valid tokens_in=2807713 tools=48
+```
+
+The record it wrote carries the gate's reading, which is the whole point of the fix:
+
+```
+bb.version = 0.2.4
+bb.index_health = "green"
+bb.index_health_verbatim = "…freshness: 200 fresh / 0 stale… embeddings: 1295 rows / 1295
+   entities / 52.9% of symbols … models: local-word-vectors-v3:1295[50] …"
+arm_enforcement = { bb_mcp_mounted: true, skills_installed: 0, probe_matches: 55 }
+```
+
+**Both real readings were then checked against the shipped predicate:**
+
+| reading | source | verdict |
+|---|---|---|
+| `configured nvidia/…:free: 0% (0/1967081)` + freshness | OBSERVED-ENVIRONMENT §3, benchmark era | **REFUSED** — "configured embedding space has 0% coverage" |
+| `local-word-vectors-v3:1295[50]` at 52.9% + freshness | the live probe cell above | **GREEN** (coverage line is absent for a local embedder, so only freshness/mismatch apply) |
+
+So the gate refuses the state that invalidated the published result and passes the state the
+harness is actually in now — the two cases are distinguished, not merely both admitted.
+
+## What is still true
+
+This closes "can the campaign resume" and "would the old degenerate state be caught". It
+does **not** produce a new agent-utility number. A wave is 13 tasks × 2 arms × reps, and each
+cell above cost ~2.8M input tokens and 48 tool calls. The published Δ −0.049 remains history
+until such a wave is run against the repaired index and published with its health readings.
