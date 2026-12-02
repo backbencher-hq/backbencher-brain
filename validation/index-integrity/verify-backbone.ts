@@ -347,9 +347,66 @@ const main = async () => {
   }
 
   // ── I11: a bounded refresh recomputes the derived columns ────────────────
+  //
+  // LEDGER D15. These two checks used to be substrinGs over parallel-indexer.ts read
+  // as TEXT. That is unfalsifiable by a real regression: the file quotes production
+  // code verbatim inside long prose comment blocks (the ledger's own notes quote
+  // `applyMacroIncludeBinding(rawDb as any, projectId)`), so DELETING the call while
+  // leaving the comment kept the gate green. The check's detail string promised it
+  // was about "runBoundedPostProcessing" while its predicate asked about the whole
+  // file's bytes.
+  //
+  // The replacement OBSERVES BEHAVIOUR: destroy the derived columns on this
+  // fixture's rows, run the SHIPPED bounded post-processing pass over the fixture's
+  // own touched files, and read the columns back. One defect is planted per arm so
+  // each check has its own falsifying input.
   const source = await import("node:fs").then((fs) => fs.readFileSync(join(ROOT, "src/ast/parallel-indexer.ts"), "utf8"))
-  check("I11 the bounded pass calls the cross-language derivation", /applyCrossLanguageEvidence\(rawDb as any, projectId, \{ touchedFileIds \}\)/.test(source), "no scoped call in runBoundedPostProcessing")
-  check("I11 the bounded pass calls the macro include-graph binding", (source.match(/applyMacroIncludeBinding\(rawDb as any, projectId\)/g) ?? []).length >= 2, "fewer than 2 call sites")
+  check(
+    "I11 the bounded pass is exported from the shipped indexer",
+    /\bexport async function runBoundedPostProcessing\b/.test(source) && typeof (await import(join(ROOT, "src/ast/parallel-indexer.ts"))).runBoundedPostProcessing === "function",
+    "runBoundedPostProcessing is not callable — the behavioural checks below cannot run",
+  )
+  {
+    const { runBoundedPostProcessing, snapshotInEdges } = await import(join(ROOT, "src/ast/parallel-indexer.ts"))
+    const bId = bySource.get("b.cpp")?.id
+    // The macro arm: destroy a.c's binding and let the bounded pass rebind it.
+    raw.prepare(`UPDATE brain_relationship SET target_symbol_id = NULL, confidence = 0.5, metadata = '{}' WHERE id = ?`).run(aId!)
+    const snapshot = await snapshotInEdges(projectId, [])
+    const bounded = await runBoundedPostProcessing(projectId, {
+      projectPath: FIX,
+      touchedFiles: [join(FIX, "a.c"), join(FIX, "b.cpp"), join(FIX, "include", "util.h")],
+      snapshot,
+    })
+    const reBound = raw.prepare(`SELECT target_symbol_id AS t, confidence AS c FROM brain_relationship WHERE id = ?`).get(aId!) as any
+    check(
+      "I11 BEHAVIOURAL the bounded pass REBINDS a destroyed macro call through the include graph",
+      String(reBound?.t ?? "").includes("include/util.h") && Number(reBound?.c ?? 0) < 1.0,
+      `target=${reBound?.t} conf=${reBound?.c} (planted: target NULL, conf 0.5)`,
+    )
+    check(
+      "I11 BEHAVIOURAL the bounded pass records a crossLanguage phase outcome",
+      (bounded.phases ?? []).some((p: any) => p.name === "crossLanguage"),
+      JSON.stringify(bounded.phases ?? []),
+    )
+    // The cross-language arm: destroy the ONLY cross-family flag on the fixture
+    // (b.cpp -> util.h is C++ -> C) and require the bounded pass to recompute it.
+    // This is the property the old substring check claimed to measure.
+    const beforeXl = raw.prepare(`SELECT COUNT(*) AS n FROM brain_relationship WHERE project_id = ? AND is_cross_language = 1`).get(projectId) as any
+    raw.prepare(`UPDATE brain_relationship SET is_cross_language = 0, bridge_mechanism = NULL WHERE id = ?`).run(bId!)
+    const destroyed = raw.prepare(`SELECT COUNT(*) AS n FROM brain_relationship WHERE project_id = ? AND is_cross_language = 1`).get(projectId) as any
+    const snapshot2 = await snapshotInEdges(projectId, [])
+    await runBoundedPostProcessing(projectId, {
+      projectPath: FIX,
+      touchedFiles: [join(FIX, "b.cpp"), join(FIX, "include", "util.h")],
+      snapshot: snapshot2,
+    })
+    const healedXl = raw.prepare(`SELECT is_cross_language AS x, bridge_mechanism AS m FROM brain_relationship WHERE id = ?`).get(bId!) as any
+    check(
+      "I11 MUTANT the bounded pass RECOMPUTES a destroyed is_cross_language flag (the property the old text-scrape claimed)",
+      Number(beforeXl.n) > 0 && Number(destroyed.n) === Number(beforeXl.n) - 1 && Number(healedXl?.x) === 1,
+      `before=${beforeXl.n} destroyed=${destroyed.n} healed=${healedXl?.x} mech=${healedXl?.m}`,
+    )
+  }
 
   // ── I1 STRUCTURAL: the phase is not inside the relationships try ─────────
   const postStart = source.indexOf("export async function runPostProcessing")
