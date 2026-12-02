@@ -1,0 +1,52 @@
+{
+  "fixtureId": "svelte/imports-project-specifier",
+  "language": "svelte",
+  "authoredBeforeAnalyzerRun": false,
+  "rationale": "PASS 2 (2026-12-02). The SFC seam undid JSD53 on this lane exactly as it did on vue (fixed there at 15016d134, whose message records that this twin was left standing). JSD53 makes a RELATIVE/ABSOLUTE specifier publish the DECLARED name BARE \u2014 `import { obj } from './data.js'` publishes `obj`, the only spelling a name resolver can bind \u2014 and real-svelte-analyzer.ts's `<specifier>:<item>` completion re-spelled it back to `./data.js:obj`. The differential then reported BOTH directions of ONE edge (3 MISSING + 3 UNEXPLAINED at the 110-file draw, in matched pairs), which is the shape that reads as two defects and is one. The package controls are pinned in the same fixture because the JSD53 rule is a SPLIT: a package specifier keeps `module:item`, and a fix that bare-named everything would be a different defect.",
+  "expectRelationships": [
+    {
+      "type": "imports",
+      "from": "imports-project-specifier",
+      "target": "declared",
+      "note": "JSD53: relative specifier -> the DECLARED name, BARE (this is the row the seam re-glued as `./local.js:declared`)"
+    },
+    {
+      "type": "imports",
+      "from": "imports-project-specifier",
+      "target": "named",
+      "note": "an ALIASED relative import publishes the DECLARED name (`named`), not the local binding (`aliased`) \u2014 the same rule the oracle's export branch documents"
+    },
+    {
+      "type": "imports",
+      "from": "imports-project-specifier",
+      "target": "./Widget.svelte:Widget",
+      "note": "a DEFAULT import from a relative specifier: JSD53's bare-name rule is restricted to NAMED specifiers (`bareLocalItem` requires kind === 'named'), because a default import's local binding names no declaration \u2014 the module's default export does. So the seam's qualified spelling is CORRECT here, and this is the row that stops the fix from bare-naming everything. Measured on the fixed analyzer: `./Widget.svelte:Widget`."
+    },
+    {
+      "type": "imports",
+      "from": "imports-project-specifier",
+      "target": "vuex:mapState",
+      "note": "PACKAGE CONTROL: an external specifier keeps the qualified spelling \u2014 the half of JSD53 that is NOT the defect"
+    },
+    {
+      "type": "imports",
+      "from": "imports-project-specifier",
+      "target": "svelte/store:writable",
+      "note": "PACKAGE CONTROL, and this lane's most idiomatic spelling"
+    }
+  ],
+  "forbidRelationships": [
+    {
+      "type": "imports",
+      "from": "imports-project-specifier",
+      "target": "./local.js:declared",
+      "note": "THE MUTANT'S TARGET: the seam's re-glued spelling. A bare-name resolver cannot bind it, and it is what made the differential print a MISSING and an UNEXPLAINED for one edge."
+    },
+    {
+      "type": "imports",
+      "from": "imports-project-specifier",
+      "target": "./other.js:named",
+      "note": "the same defect on the aliased shape"
+    }
+  ]
+}

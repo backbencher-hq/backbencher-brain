@@ -1,0 +1,37 @@
+{
+  "fixtureId": "svelte/custom-element-registration",
+  "language": "svelte",
+  "authoredBeforeAnalyzerRun": false,
+  "rationale": "PASS 2 (2026-12-02). The render rule's THIRD BRANCH, Lead-ruled from corpus source: a hyphenated lowercase tag is a component when THIS FILE registers it via customElements.define, because the tag then constructs a user-defined class. The corpus fixture tests/runtime-legacy/samples/attribute-casing-custom-element renders exactly that (line 22 defines, line 25 instantiates) and the differential reported it MISSING. The rule's gate is REGISTRATION, never the hyphen: pass 1 removed 119 markup rows whose tags (marquee 8, custom-element 9, x 10, y 6, menuitem, f:table) carry no define, and a hyphen-based gate would re-open every one of them. This fixture pins the distinction by putting a registered and an unregistered hyphenated tag in the SAME file.",
+  "expectSymbols": [
+    { "name": "RegisteredElement", "kind": "class" }
+  ],
+  "expectRelationships": [
+    {
+      "type": "renders",
+      "from": "custom-element-registration",
+      "target": "registered-element",
+      "note": "THE THIRD BRANCH: hyphenated + lowercase + REGISTERED by this file's customElements.define => a real component render (a user class is constructed)"
+    }
+  ],
+  "forbidRelationships": [
+    {
+      "type": "renders",
+      "from": "custom-element-registration",
+      "target": "unregistered-element",
+      "note": "THE NEGATIVE CONTROL, and the whole point of the pair: same hyphen, same lowercase, NO registration => markup. Without this row the fix would be 'any hyphenated tag is a component' and pass 1's 119-row closure would re-open."
+    },
+    {
+      "type": "renders",
+      "from": "custom-element-registration",
+      "target": "div",
+      "note": "plain lowercase markup with no hyphen at all"
+    },
+    {
+      "type": "renders",
+      "from": "custom-element-registration",
+      "target": "marquee",
+      "note": "PASS 1'S FABRICATION CLASS: marquee was 8 of the 119 rows removed. Hyphen-free valid HTML, never registered — it must stay markup, and this row is what makes the third branch unable to regress that closure."
+    }
+  ]
+}
