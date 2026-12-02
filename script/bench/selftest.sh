@@ -146,18 +146,29 @@ R=$($TSX "$WORK/notool-check.ts" 2>/dev/null | tail -1)
 [ "$R" = "REFUSED" ] && ok "a C trace with zero bb calls fails the probe (would be an invalid run)" || bad "probe accepted a C trace with no bb calls -> '$R'"
 
 # ─────────────────────────────────────────────────────────────────────────────
-head "5. stale-index — a mismatched embedding space is detected, not silently used"
+head "5. stale-index — the health gate REFUSES a degenerate index (DESIGN §5.4)"
 
-cat > "$WORK/stale.ts" <<'TS'
-// The record's health gate: a MODEL MISMATCH line must demote the run, because vectors
-// from different spaces are not comparable and the run would measure the fallback.
-const HEALTHY = "freshness: 4 fresh / 0 stale\nembeddings: nomic-embed-text (768d)"
-const BROKEN = "freshness: 4 fresh / 0 stale\nModel mismatch: config has A, index has tfidf-v1"
-const isGreen = (h: string) => /freshness:/.test(h) && !/MODEL_MISMATCH|Model mismatch/i.test(h)
-console.log(isGreen(HEALTHY) && !isGreen(BROKEN) ? "PASSED" : "FAILED")
+# THE PREDICATE UNDER TEST IS THE SHIPPED ONE. This case used to re-type the gate into a
+# scratch file, so it agreed with the bug: both copies looked only for a literal
+# MODEL_MISMATCH, and the state the benchmark actually ran in -- configured space at 0%
+# coverage with no mismatch string -- therefore scored green in the test AND in the runner.
+# A gate must be tested through its own implementation, never through a copy that can drift.
+cat > "$WORK/stale.ts" <<TS
+import { judgeHealth } from "${ROOT}/script/bench/lib/health-verdict.ts"
+const HEALTHY = "freshness: 4 fresh / 0 stale\nembeddings: nomic-embed-text (768d) · configured nomic-embed-text: 99.7% (900/903)"
+const MISMATCH = "freshness: 4 fresh / 0 stale\nModel mismatch: config has A, index has tfidf-v1"
+// VERBATIM from docs/benchmarks/OBSERVED-ENVIRONMENT.md §3 -- the real reading on the
+// checkout where the published benchmark was taken. This is the case that shipped.
+const ZERO_COVERAGE = "freshness: 200 fresh\nembeddings: 21167 rows / 1 spot(s) · configured nvidia/nemotron-3.5-embed-8b:free: 0% (0/1967081) — BACKFILL PENDING"
+const NO_FRESHNESS = "files=10 symbols=20"
+const a = judgeHealth(HEALTHY), b = judgeHealth(MISMATCH)
+const c = judgeHealth(ZERO_COVERAGE), d = judgeHealth(NO_FRESHNESS)
+const pass = a.green && !b.green && !c.green && !d.green &&
+  c.configuredEmpty && c.coveragePercent === 0 && b.modelMismatch && d.freshmissing
+console.log(pass ? "PASSED" : \`FAILED a=\${a.green} b=\${b.green} c=\${c.green}/\${c.coveragePercent} d=\${d.green}\`)
 TS
 R=$($TSX "$WORK/stale.ts" 2>/dev/null | tail -1)
-[ "$R" = "PASSED" ] && ok "a model-mismatch health line is treated as degraded" || bad "model mismatch would pass as green -> '$R'"
+[ "$R" = "PASSED" ] && ok "a model mismatch, a 0%-coverage space and a missing freshness line are all DEGRADED" || bad "the health gate would score a degenerate index as green -> '$R'"
 
 # ─────────────────────────────────────────────────────────────────────────────
 head "6. oom — a memory-limited failure is invalid, not a zero score"

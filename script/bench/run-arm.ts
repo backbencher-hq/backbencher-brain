@@ -54,6 +54,7 @@ import {
   tokenTotals,
   exposureOf,
 } from "./lib/trace.ts";
+import { judgeHealth } from "./lib/health-verdict.ts";
 import { scrubFile } from "./lib/scrub.ts";
 import { materializeTask } from "./lib/materialize.ts";
 import { digestOf, detectManual } from "./manual-block.ts";
@@ -644,45 +645,28 @@ async function main(): Promise<void> {
       hv.slice(0, 4000) || null;
     // ── THE QUARANTINE MUST REFUSE, NOT MERELY LABEL (DESIGN §5.4) ───────────
     //
-    // This used to test only `freshness:` present and `MODEL_MISMATCH` absent, so an
-    // index with ZERO semantic coverage scored "green": on the very checkout where the
-    // benchmark was run, `bb health` printed
+    // The verdict comes from `lib/health-verdict.ts`, NOT from a predicate written here
+    // and re-typed into the selftest. That duplication is why this gate let a degenerate
+    // arm through: both copies looked only for a literal `MODEL_MISMATCH`, while the state
+    // the benchmark actually ran in printed
     //   configured nvidia/nemotron-3.5-embed-8b:free: 0% (0/1967081) — BACKFILL PENDING
-    // with no "Model mismatch" string, and the arm was counted. OBSERVED-ENVIRONMENT §3
-    // documents that the stored vectors were unusable and DESIGN §4.4 says a run in that
-    // state "measures the lexical fallback, not the product" and must be quarantined.
-    // PROTOCOL-VS-EXECUTION row 10 already admits the gate is `partial` -- "health is
-    // captured and recorded verbatim ... but the run is not yet refused". This closes it.
-    //
-    // A degenerate arm is worse than a small sample: it produces a NUMBER that looks like
-    // a measurement of bb while actually measuring its fallback path.
-    const coverage = /configured\s+\S+:\s*(\d+(?:\.\d+)?)%\s*\((\d+)\/(\d+)\)/i.exec(hv);
-    const coveragePercent = coverage ? Number(coverage[1]) : null;
-    const configuredEmpty = coveragePercent !== null && coveragePercent <= 0;
-    const modelMismatch = /MODEL_MISMATCH|Model mismatch/i.test(hv);
-    const hasFreshness = /freshness:/.test(hv);
-    const healthy = hasFreshness && !modelMismatch && !configuredEmpty;
-    (record.bb as Record<string, unknown>).index_health = healthy
-      ? "green"
-      : "degraded";
-    if (coveragePercent !== null) {
-      (record.bb as Record<string, unknown>).index_health_coverage_percent =
-        coveragePercent;
+    // and scored green. See docs/benchmarks/CAMPAIGN-VALIDITY.md.
+    const verdict = judgeHealth(hv)
+    ;(record.bb as Record<string, unknown>).index_health = verdict.green ? "green" : "degraded"
+    if (verdict.coveragePercent !== null) {
+      ;(record.bb as Record<string, unknown>).index_health_coverage_percent =
+        verdict.coveragePercent
     }
-    // Only arms that MOUNT bb can be degraded by bb's index. Arm A has no bb server, so
-    // a red health line there says nothing about the arm and must not refuse the cell --
-    // but it is still recorded, because the report has to be able to say the wave ran
-    // beside an unhealthy index even where the arm did not touch it.
-    if (spec.bbMcp && !healthy) {
+    // Only arms that MOUNT bb can be degraded by bb's index. Arm A has no bb server, so a
+    // red health line there says nothing about the arm and must not refuse the cell -- but
+    // it is still recorded, because the report has to be able to say the wave ran beside an
+    // unhealthy index even where the arm did not touch it.
+    if (spec.bbMcp && !verdict.green) {
       finish(
         "invalid",
-        `index-unhealthy: bb_health is not green on this checkout (${modelMismatch ? "model mismatch" : ""}${
-          modelMismatch && configuredEmpty ? " + " : ""
-        }${configuredEmpty ? `configured embedding space has ${coveragePercent}% coverage` : ""}${
-          !hasFreshness ? " + no freshness line" : ""
-        }) — DESIGN §5.4 says such a run is QUARANTINED, never scored, because it measures bb's fallback path rather than the product`,
-      );
-      return;
+        `index-unhealthy: bb_health is not green on this checkout (${verdict.reasons.join("; ")}) — DESIGN §5.4 says such a run is QUARANTINED, never scored, because it measures bb's fallback path rather than the product`,
+      )
+      return
     }
   }
 
