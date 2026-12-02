@@ -2912,3 +2912,52 @@ fn tokens must NOT emit             []
 var undeclared (control)            ["references:--neverdeclared[ext]"]
 ```
 Committed at `1a2bb4d8e`; fixtures 25/25, tsc clean.
+
+## R65 — THE LARGEST DEFECT OF THE PROGRAMME: the scss parser fails on `@each`/`@for`, and it is invisible in every column
+
+Found by the lead while verifying the scss lane's `Extends` work **on a real corpus file instead of a
+synthetic one**.
+
+**`bootstrap/scss/_navbar.scss` — 290 lines, two `@extend` statements — produces ZERO edges of any type and
+891 ERROR nodes from the parser.**
+
+```
+edges by type: {}          symbols: 1          parse: ERROR nodes: 891, MISSING: 0, source lines: 290
+```
+
+**Isolated to the control-flow at-rules, and it is on main, before any of this wave's changes:**
+
+```
+@each    ERROR=4          @if      ERROR=0
+@for     ERROR=3          @while   ERROR=0
+baseline `.a { color: red }`  ERROR=0          <- so it is not the harness
+```
+
+**Population impact, measured with a control** (the control is what makes the rate meaningful):
+
+| population | sampled | with ERRORs | rate |
+| --- | ---: | ---: | ---: |
+| files containing `@each`/`@for` | 30 | 24 | **80%** |
+| files WITHOUT `@each`/`@for` | 30 | 9 | **30%** |
+
+**170 of 4,424 corpus `.scss` files contain `@each` or `@for`.**
+
+### Why this outranks every other item in the wave
+
+**A file that fails to parse yields no symbols and no edges**, so it contributes **nothing** to `resolved` and
+**nothing** to the residual. **It is invisible in every column** — the gate cannot count an edge that was
+never emitted. The lane's 73.2% resolved share is computed over a population where a substantial fraction of
+files may be partially unparsed, and `E1b`'s 155 unresolved `@extend` rows are a rounding error beside it.
+
+**And the 30% baseline is itself a second finding nobody has measured:** three in ten SCSS files fail to parse
+*without* the control-flow constructs. That is not a grammar gap in one production; it is an unknown
+population of files contributing nothing.
+
+**This is the same class the whole programme keeps finding, at its purest:** every gate asks whether the edges
+that **exist** are accounted for. **None asks whether the file parsed.** A partition can close exactly over a
+population where a third of the input produced nothing at all — and the closure is what makes it invisible.
+
+**Handed to the scss lane** with the ordering: measure the failure rate over all 4,433 admitted files, find the
+grammar/patch cause, then re-derive the residual over the corrected population. **Its `Extends` work is kept**
+— `pickExtendCandidate` is verified correct (single candidate → qualified, ambiguous → `undefined`, never a
+guess) — it is simply not the bottleneck.
