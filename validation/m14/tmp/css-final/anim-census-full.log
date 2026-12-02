@@ -1,0 +1,21 @@
+PLANTED CONTROL (three cases, all must classify correctly) — PASS (control fired)
+  own-file pair      emitted=true  verdict=EMITTED-EXPECTED
+  sibling-declared   emitted-in-use-file=0  verdict=SIBLING-DECLARED
+  declared-nowhere   verdict=NOT-DECLARED
+
+css animation → @keyframes reference census
+population: parsed=1295 failed=0 degraded=0 of 1295 sampled (corpus has 1295)  maxFiles=0
+
+animation declarations                2673
+`uses` rows the analyzer emitted       2619
+non-name tokens (keywords, times)     1248
+SAME-FILE name  (edge emitted)        2517   edges confirmed=2517
+SIBLING-DECLARED  DROPPED             0   across 0 files
+NOT-DECLARED      priced non-resol.   150
+
+SIBLING top: (none)
+NOWHERE top: spinaround=28 · moveindeterminate=17 · var=17 · steps=16 · cubic-bezier=6 · antcheckboxeffect=3 · not-defined-here=3 · fadein=2 · slideiny=2 · slideinx=2
+
+
+SPLIT IS NOT EMPTY-OVER-EMPTY (both sides measured): FAIL — one side is zero, so the split is not a split
+exit=4
