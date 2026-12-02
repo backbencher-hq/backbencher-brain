@@ -642,11 +642,48 @@ async function main(): Promise<void> {
     const hv = (health.stdout || "").trim();
     (record.bb as Record<string, unknown>).index_health_verbatim =
       hv.slice(0, 4000) || null;
-    const healthy =
-      /freshness:/.test(hv) && !/MODEL_MISMATCH|Model mismatch/i.test(hv);
+    // ── THE QUARANTINE MUST REFUSE, NOT MERELY LABEL (DESIGN §5.4) ───────────
+    //
+    // This used to test only `freshness:` present and `MODEL_MISMATCH` absent, so an
+    // index with ZERO semantic coverage scored "green": on the very checkout where the
+    // benchmark was run, `bb health` printed
+    //   configured nvidia/nemotron-3.5-embed-8b:free: 0% (0/1967081) — BACKFILL PENDING
+    // with no "Model mismatch" string, and the arm was counted. OBSERVED-ENVIRONMENT §3
+    // documents that the stored vectors were unusable and DESIGN §4.4 says a run in that
+    // state "measures the lexical fallback, not the product" and must be quarantined.
+    // PROTOCOL-VS-EXECUTION row 10 already admits the gate is `partial` -- "health is
+    // captured and recorded verbatim ... but the run is not yet refused". This closes it.
+    //
+    // A degenerate arm is worse than a small sample: it produces a NUMBER that looks like
+    // a measurement of bb while actually measuring its fallback path.
+    const coverage = /configured\s+\S+:\s*(\d+(?:\.\d+)?)%\s*\((\d+)\/(\d+)\)/i.exec(hv);
+    const coveragePercent = coverage ? Number(coverage[1]) : null;
+    const configuredEmpty = coveragePercent !== null && coveragePercent <= 0;
+    const modelMismatch = /MODEL_MISMATCH|Model mismatch/i.test(hv);
+    const hasFreshness = /freshness:/.test(hv);
+    const healthy = hasFreshness && !modelMismatch && !configuredEmpty;
     (record.bb as Record<string, unknown>).index_health = healthy
       ? "green"
       : "degraded";
+    if (coveragePercent !== null) {
+      (record.bb as Record<string, unknown>).index_health_coverage_percent =
+        coveragePercent;
+    }
+    // Only arms that MOUNT bb can be degraded by bb's index. Arm A has no bb server, so
+    // a red health line there says nothing about the arm and must not refuse the cell --
+    // but it is still recorded, because the report has to be able to say the wave ran
+    // beside an unhealthy index even where the arm did not touch it.
+    if (spec.bbMcp && !healthy) {
+      finish(
+        "invalid",
+        `index-unhealthy: bb_health is not green on this checkout (${modelMismatch ? "model mismatch" : ""}${
+          modelMismatch && configuredEmpty ? " + " : ""
+        }${configuredEmpty ? `configured embedding space has ${coveragePercent}% coverage` : ""}${
+          !hasFreshness ? " + no freshness line" : ""
+        }) — DESIGN §5.4 says such a run is QUARANTINED, never scored, because it measures bb's fallback path rather than the product`,
+      );
+      return;
+    }
   }
 
   // ── 4. the probe turn: is the arm the arm? ──────────────────────────────────
