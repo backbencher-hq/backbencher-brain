@@ -1,0 +1,4 @@
+files=420
+TOTAL contains rows: 3158
+files with >=1 row: 390
+distinct (from,target): 3132

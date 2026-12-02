@@ -1,0 +1,34 @@
+files=420
+distinct per file — mine=5797 registered=6497
+AGREE=5795  ONLY-MINE=2  ONLY-REGISTERED=702
+
+--- ONLY MINE (registered oracle missing) ---
+  contracts/crosschain/CrosschainLinked.sol: getLink -> self
+  contracts/mocks/MerkleTreeMock.sol: MerkleTreeMock -> root
+
+--- ONLY REGISTERED (mine missing) ---
+  contracts/access/AccessControl.sol: AccessControl.sol -> AccessControl
+  contracts/access/AccessControl.sol: AccessControl -> DEFAULT_ADMIN_ROLE()
+  contracts/access/IAccessControl.sol: IAccessControl.sol -> IAccessControl
+  contracts/access/Ownable.sol: Ownable.sol -> Ownable
+  contracts/access/Ownable2Step.sol: Ownable2Step.sol -> Ownable2Step
+  contracts/access/extensions/AccessControlDefaultAdminRules.sol: AccessControlDefaultAdminRules.sol -> AccessControlDefaultAdminRules
+  contracts/access/extensions/AccessControlEnumerable.sol: AccessControlEnumerable.sol -> AccessControlEnumerable
+  contracts/access/extensions/IAccessControlDefaultAdminRules.sol: IAccessControlDefaultAdminRules.sol -> IAccessControlDefaultAdminRules
+  contracts/access/extensions/IAccessControlEnumerable.sol: IAccessControlEnumerable.sol -> IAccessControlEnumerable
+  contracts/access/manager/AccessManaged.sol: AccessManaged.sol -> AccessManaged
+  contracts/access/manager/AccessManager.sol: AccessManager.sol -> AccessManager
+  contracts/access/manager/AccessManager.sol: AccessManager -> ADMIN_ROLE()
+  contracts/access/manager/AccessManager.sol: AccessManager -> PUBLIC_ROLE()
+  contracts/access/manager/AuthorityUtils.sol: AuthorityUtils.sol -> AuthorityUtils
+  contracts/access/manager/IAccessManaged.sol: IAccessManaged.sol -> IAccessManaged
+  contracts/access/manager/IAccessManager.sol: IAccessManager.sol -> IAccessManager
+  contracts/access/manager/IAuthority.sol: IAuthority.sol -> IAuthority
+  contracts/account/Account.sol: Account.sol -> Account
+  contracts/account/extensions/draft-AccountERC7579.sol: draft-AccountERC7579.sol -> AccountERC7579
+  contracts/account/extensions/draft-AccountERC7579Hooked.sol: draft-AccountERC7579Hooked.sol -> AccountERC7579Hooked
+  contracts/account/extensions/draft-ERC7821.sol: draft-ERC7821.sol -> ERC7821
+  contracts/account/paymaster/Paymaster.sol: Paymaster.sol -> Paymaster
+  contracts/account/paymaster/extensions/PaymasterERC20.sol: PaymasterERC20.sol -> PaymasterERC20
+  contracts/account/paymaster/extensions/PaymasterERC20Guarantor.sol: PaymasterERC20Guarantor.sol -> PaymasterERC20Guarantor
+  contracts/account/paymaster/extensions/PaymasterERC721Owner.sol: PaymasterERC721Owner.sol -> PaymasterERC721Owner
