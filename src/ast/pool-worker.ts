@@ -1494,6 +1494,47 @@ export function filterNoiseRelationships(
  */
 const SNIPPET_KINDS = new Set(["function", "class", "method", "interface", "impl", "struct"])
 
+/**
+ * W7 — real code declarations that were left with NO body, distinct from the
+ * name-only kinds whose 0% coverage is correct.
+ *
+ * The set above was measured and the measurement was right about what it included. What
+ * it did not have was a category for "a declaration that is code AND carries a body the
+ * name cannot convey" beyond the six. Measured on the current index, the code kinds
+ * outside that set are 0 of 13,459 covered: `type` 10,957, `module` 1,067, `constructor`
+ * 524, `namespace` 488, `macro` 363, `enum` 60. A TypeScript `type` with forty union
+ * members is exactly the case the original rationale used to exclude it — but that
+ * rationale says `type` in LODASH means markdown headings, which is a statement about
+ * MARKDOWN, not about TypeScript.
+ *
+ * So the kind is admitted, and the LANGUAGE decides. Excluding by kind alone is what
+ * created both this gap and the markdown-prose problem (G1) at once: one list was being
+ * asked to answer a question that has two answers.
+ *
+ * Still OUT, unchanged and for the stated reason: property / variable / constant /
+ * enum_member — 167,684 symbols whose name and qualified name already carry all the
+ * signal a one-line body would add. Giving those snippets would add ~167k bodies and no
+ * recall.
+ */
+const SNIPPET_KINDS_BY_LANGUAGE: Record<string, ReadonlySet<string>> = {
+  // A `type` here is a real declaration with a real body.
+  typescript: new Set(["type", "enum", "namespace", "module"]),
+  tsx: new Set(["type", "enum", "namespace", "module"]),
+  javascript: new Set(["enum", "class"]),
+  rust: new Set(["enum", "trait", "type", "macro"]),
+  go: new Set(["type"]),
+  cpp: new Set(["enum", "macro", "namespace"]),
+  c: new Set(["enum", "macro"]),
+}
+
+/** Does this (kind, language) pair carry a body worth storing? */
+export function carriesSnippet(kind: string, language: string): boolean {
+  if (SNIPPET_KINDS.has(kind)) return true
+  // `constructor` is code in every language that has one.
+  if (kind === "constructor") return true
+  return SNIPPET_KINDS_BY_LANGUAGE[(language || "").toLowerCase()]?.has(kind) === true
+}
+
 let engineModule: any = null
 
 export async function parseFile(filePath: string, projectPath: string, context?: ASTEngine.AnalyzeContext) {
@@ -1828,7 +1869,7 @@ export async function parseFile(filePath: string, projectPath: string, context?:
       lastModified,
       symbols: keptSymbols.map((s: any) => {
         let snippet = ""
-        if (SNIPPET_KINDS.has(s.kind)) {
+        if (carriesSnippet(String(s.kind), String(parsed.language || language))) {
           const lines = snippetLines ?? (snippetLines = content.split("\n"))
           snippet = lines.slice(Math.max(0, s.range.startLine - 1), s.range.endLine).join("\n")
           if (snippet.length > 10000) snippet = snippet.substring(0, 10000)
