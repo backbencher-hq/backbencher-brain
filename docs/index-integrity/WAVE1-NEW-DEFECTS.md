@@ -444,3 +444,42 @@ therefore describe two different populations and are printed side by side with n
 (`exact: 2` style counts) and `bb_graph`'s cascade note invites the reader to trust the pair. A
 blast-radius question — "how many call sites must I check before changing this function" — is
 answered with 2 instead of 30.
+
+
+### W21 — `bb_migrate` says `truncated: false` while dropping 159 of 161 dependencies
+
+| field | value |
+|---|---|
+| department | tools |
+| severity | **MEDIUM** |
+| evidence | `bb tool bb_migrate --args '{"targetLanguage":"rust","symbolNames":["resolveRelationships"],"format":"json"}'` |
+
+**Observed** (one plan):
+
+```
+evidenceBreakdown: { total: 161, production: 24, unresolvable: 136, structural: 1 }
+dependencyGraph:   { edges: [], unresolvedDependencies: [159 entries], orderingStatus: "partial" }
+dependencyOrder:   ["resolveRelationships"]
+truncation:        { truncated: false, requested: 1, returned: 1, capped: 0 }
+```
+
+The tool derived **159 dependencies** (text output lists each one:
+`resolveRelationships -> applyCrossLanguageEvidence`, `-> applyMacroIncludeBinding`,
+`-> applyP02BindingGates`, `-> prepare`, `-> transaction`, plus a block of `-> run` repeated
+~40 times), then put **0 edges** in the dependency graph, and still reported
+`orderingStatus: "partial"` with `truncated: false`.
+
+**Why it is wrong.** `truncation` is scoped to symbol selection (1 requested, 1 returned, 0
+capped) and the field name invites the conclusion "nothing was dropped". What was dropped is the
+**whole dependency graph**: 159 of 161 evidence items could not become edges because their
+endpoint is not an indexed symbol. No field says so; the only signal is
+`orderingStatus: "partial"`, an undeclared string, beside a `truncated: false`.
+
+**Three different dependency counts for one plan**, unreconciled: **8** (named `dependencies`:
+`fs`, `path`, `os`, `url`, `crypto`, `child_process`, `ignore`, `drizzle-orm`), **159**
+(`unresolvedDependencies`), **0** (`dependencyGraph.edges`). The first CLI summary line says only
+`dependency order: resolveRelationships (partial)` with no count. `unresolvedDependencies` is also
+not deduplicated (`-> get` x7, `-> run` x~40, `-> all` x2), so even 159 is not 159 distinct facts.
+
+**Expected.** `truncation` must cover everything the payload dropped (or a second declared field
+must), and `unresolvedDependencies` must be deduplicated with counts.
