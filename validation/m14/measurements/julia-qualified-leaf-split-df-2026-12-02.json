@@ -1,0 +1,260 @@
+{
+  "generatedFor": "julia lane — the unresolved `calls` rows split by HOW the corpus declares the name",
+  "repo": "DataFrames.jl",
+  "dump": "validation/m14/measurements/julia-calls-dump-df-2026-12-02.txt",
+  "unresolvedRows": 4359,
+  "split": {
+    "leafOnlyQualified": 1675,
+    "ofWhichBaseOrCoreExtension": 1675,
+    "ofWhichTypeOwnedNeedsReceiver": 0,
+    "bareDeclaredElsewhere": 0,
+    "nowhereInCorpus": 2684
+  },
+  "rule": "LEAF-ONLY: the name IS declared in this corpus, but only as `Base.<leaf>` — the analyzer publishes the QUALIFIED spelling as the symbol name, so a bare call site can never match it. THIS IS THE FIXABLE NAME-SHAPE CLASS. BARE-OK: a bare declaration exists, so the miss is scope/index, not name shape. NOWHERE: a Base/stdlib/other-project binding — the documented external floor.",
+  "topLeafOnly": {},
+  "topNowhere": [
+    {
+      "target": "throw",
+      "rows": 189
+    },
+    {
+      "target": "ArgumentError",
+      "rows": 171
+    },
+    {
+      "target": "assert",
+      "rows": 99
+    },
+    {
+      "target": "typeof",
+      "rows": 89
+    },
+    {
+      "target": "!",
+      "rows": 69
+    },
+    {
+      "target": "enumerate",
+      "rows": 59
+    },
+    {
+      "target": "inbounds",
+      "rows": 54
+    },
+    {
+      "target": "Symbol",
+      "rows": 50
+    },
+    {
+      "target": "collect",
+      "rows": 47
+    },
+    {
+      "target": "all",
+      "rows": 45
+    },
+    {
+      "target": "zip",
+      "rows": 43
+    },
+    {
+      "target": "getfield",
+      "rows": 40
+    },
+    {
+      "target": "string",
+      "rows": 35
+    },
+    {
+      "target": "test",
+      "rows": 35
+    },
+    {
+      "target": "testset",
+      "rows": 32
+    },
+    {
+      "target": "any",
+      "rows": 31
+    },
+    {
+      "target": "fill",
+      "rows": 29
+    },
+    {
+      "target": "test_throws",
+      "rows": 29
+    },
+    {
+      "target": "Ref",
+      "rows": 28
+    },
+    {
+      "target": "Not",
+      "rows": 28
+    },
+    {
+      "target": "zeros",
+      "rows": 28
+    },
+    {
+      "target": "nospecialize",
+      "rows": 26
+    },
+    {
+      "target": "eachindex",
+      "rows": 25
+    },
+    {
+      "target": "ismissing",
+      "rows": 23
+    },
+    {
+      "target": "Tables.allocatecolumn",
+      "rows": 23
+    },
+    {
+      "target": "Int",
+      "rows": 22
+    },
+    {
+      "target": "rand",
+      "rows": 20
+    },
+    {
+      "target": "fill!",
+      "rows": 19
+    },
+    {
+      "target": "All",
+      "rows": 18
+    },
+    {
+      "target": "sum",
+      "rows": 17
+    }
+  ],
+  "topLeafOnlyList": [
+    {
+      "target": "length",
+      "rows": 213
+    },
+    {
+      "target": "eltype",
+      "rows": 74
+    },
+    {
+      "target": "isempty",
+      "rows": 74
+    },
+    {
+      "target": "copy",
+      "rows": 64
+    },
+    {
+      "target": "eachcol",
+      "rows": 62
+    },
+    {
+      "target": "view",
+      "rows": 60
+    },
+    {
+      "target": "size",
+      "rows": 59
+    },
+    {
+      "target": "Vector",
+      "rows": 57
+    },
+    {
+      "target": "push!",
+      "rows": 54
+    },
+    {
+      "target": "first",
+      "rows": 48
+    },
+    {
+      "target": "haskey",
+      "rows": 45
+    },
+    {
+      "target": "isequal",
+      "rows": 38
+    },
+    {
+      "target": "similar",
+      "rows": 32
+    },
+    {
+      "target": "propertynames",
+      "rows": 31
+    },
+    {
+      "target": "map",
+      "rows": 31
+    },
+    {
+      "target": "Dict",
+      "rows": 30
+    },
+    {
+      "target": "last",
+      "rows": 28
+    },
+    {
+      "target": "axes",
+      "rows": 28
+    },
+    {
+      "target": "keys",
+      "rows": 24
+    },
+    {
+      "target": "firstindex",
+      "rows": 23
+    },
+    {
+      "target": "eachrow",
+      "rows": 22
+    },
+    {
+      "target": "NamedTuple",
+      "rows": 22
+    },
+    {
+      "target": "get",
+      "rows": 22
+    },
+    {
+      "target": "deleteat!",
+      "rows": 21
+    },
+    {
+      "target": "repeat",
+      "rows": 20
+    },
+    {
+      "target": "join",
+      "rows": 20
+    },
+    {
+      "target": "findfirst",
+      "rows": 18
+    },
+    {
+      "target": "unique",
+      "rows": 18
+    },
+    {
+      "target": "issorted",
+      "rows": 18
+    },
+    {
+      "target": "copyto!",
+      "rows": 17
+    }
+  ],
+  "topTypeOwned": []
+}

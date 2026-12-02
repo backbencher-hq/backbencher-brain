@@ -1,0 +1,166 @@
+{
+  "generatedFor": "julia lane — the ambiguous `calls` rows split by whether a receiver channel could separate them",
+  "repo": "DataFrames.jl",
+  "dump": "validation/m14/measurements/julia-calls-dump-df-2026-12-02.txt",
+  "rows": 550,
+  "classes": {
+    "multiMethodOneFile": 0,
+    "multiKindOneFile": 37,
+    "crossFileOnePerFile": 355,
+    "crossFileManyPerFile": 158,
+    "unknown": 0
+  },
+  "rule": "MULTI-METHOD (one file, one kind) = julia multiple dispatch = ONE binding, N methods — a name-shape defect, fixable with no receiver channel. CROSS-FILE (name declared in >1 file, once each) = a genuine owner/receiver collision, which must be PRICED before built.",
+  "topMultiMethod": [
+    {
+      "target": "AsTable",
+      "rows": 8
+    },
+    {
+      "target": "Index",
+      "rows": 6
+    },
+    {
+      "target": "rows",
+      "rows": 4
+    },
+    {
+      "target": "SubDataFrame",
+      "rows": 4
+    },
+    {
+      "target": "DataFrameRow",
+      "rows": 4
+    },
+    {
+      "target": "SubIndex",
+      "rows": 3
+    },
+    {
+      "target": "DataFrames.Index",
+      "rows": 3
+    },
+    {
+      "target": "DataFrameJoiner",
+      "rows": 1
+    },
+    {
+      "target": "rownumber",
+      "rows": 1
+    },
+    {
+      "target": "OnCol",
+      "rows": 1
+    },
+    {
+      "target": "DataFrames.StackedVector",
+      "rows": 1
+    },
+    {
+      "target": "DataFrames.DFPerm",
+      "rows": 1
+    }
+  ],
+  "topCrossOwner": [
+    {
+      "target": "parent",
+      "rows": 91
+    },
+    {
+      "target": "nrow",
+      "rows": 69
+    },
+    {
+      "target": "DataFrame",
+      "rows": 67
+    },
+    {
+      "target": "ncol",
+      "rows": 53
+    },
+    {
+      "target": "index",
+      "rows": 48
+    },
+    {
+      "target": "_names",
+      "rows": 36
+    },
+    {
+      "target": "select",
+      "rows": 21
+    },
+    {
+      "target": "select!",
+      "rows": 16
+    },
+    {
+      "target": "rename!",
+      "rows": 15
+    },
+    {
+      "target": "transform!",
+      "rows": 9
+    },
+    {
+      "target": "Base.view",
+      "rows": 7
+    },
+    {
+      "target": "transform",
+      "rows": 7
+    },
+    {
+      "target": "colmetadata",
+      "rows": 6
+    },
+    {
+      "target": "copyto_widen!",
+      "rows": 6
+    },
+    {
+      "target": "combine",
+      "rows": 6
+    },
+    {
+      "target": "_replace_columns!",
+      "rows": 4
+    },
+    {
+      "target": "Tables.rows",
+      "rows": 4
+    },
+    {
+      "target": "DataFrames.index",
+      "rows": 4
+    },
+    {
+      "target": "_try_select_no_copy",
+      "rows": 3
+    },
+    {
+      "target": "Base.summary",
+      "rows": 3
+    },
+    {
+      "target": "_show",
+      "rows": 3
+    },
+    {
+      "target": "Iterators.partition",
+      "rows": 3
+    },
+    {
+      "target": "Tables.columns",
+      "rows": 3
+    },
+    {
+      "target": "Tables.schema",
+      "rows": 3
+    },
+    {
+      "target": "Base.IteratorEltype",
+      "rows": 3
+    }
+  ]
+}

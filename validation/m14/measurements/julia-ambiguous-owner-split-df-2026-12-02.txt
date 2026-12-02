@@ -1,0 +1,34 @@
+ambiguous `calls` rows: 550
+  MULTI-METHOD   one file, one kind (dispatch; ONE binding)       0
+  MULTI-KIND     one file, >1 kind                              37
+  CROSS-FILE     >1 file, one decl per file (owner needed)     355
+  CROSS-FILE     >1 file, >1 decl per file                     158
+  UNKNOWN        name not in declared set                        0
+
+  top MULTI-METHOD targets (dispatch, not collision):
+       8  AsTable
+       6  Index
+       4  rows
+       4  SubDataFrame
+       4  DataFrameRow
+       3  SubIndex
+       3  DataFrames.Index
+       1  DataFrameJoiner
+       1  rownumber
+       1  OnCol
+       1  DataFrames.StackedVector
+       1  DataFrames.DFPerm
+
+  top CROSS-OWNER targets (needs a receiver channel):
+      91  parent
+      69  nrow
+      67  DataFrame
+      53  ncol
+      48  index
+      36  _names
+      21  select
+      16  select!
+      15  rename!
+       9  transform!
+       7  Base.view
+       7  transform
