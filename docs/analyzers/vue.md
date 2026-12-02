@@ -105,15 +105,28 @@ publishes, and there is none.
 | mixes_in | ✅ emitted | the TS/JS delegates' call-shaped heritage (`class X extends mix(Base)`, `mixin({...})`), forwarded by the seam. **Vue's own `mixins:` option is NOT this relation**: it merges each mixin's options into a FLAT options object by per-option strategy (vue-core `mergeOptions`, no supertype chain), which is why the completeness config rules it `adjudication` and publishes the 9 corpus sites as `extends{isMixin:true}` under VSD28 | 0.9–1.0 |
 | part_of | ✅ emitted | the TS delegate's triple-slash reference directive `/// <reference path=…>`, forwarded by the seam with the mandatory `metadata.partRole: "path"` (fleet §8: a fragment has no symbol, so the target is the PATH); the served patched TS build produces a real `reference_directive` node. **Corpus 0** directives in 1,151 SFCs; live branch pinned by the census's `reference-directive-emits-partof` control (PASS) | 0.95 |
 
-**The counts behind these claims are the 2026-10-25 whole-population arm**
-(`validation/m14/measurements/vue-head-incoming-table1-20261025.txt`: 1,155 admitted
-`.vue` files, TOTAL 24,909 edges, eleven-term closure EXACT, 0 extFAIL / 0 bindFAIL /
-0 causeFAIL): calls 7,956 · uses 5,584 · contains 1,469 · imports 3,898 ·
+**The counts behind these claims are the 2026-12-02 whole-population arm, re-measured
+at the analyzer digest this page describes**
+(`validation/m14/measurements/vue-head-incoming-table1-2026-12-02.txt`: 1,155 admitted
+`.vue` files, TOTAL **24,926** edges, eleven-term closure EXACT, 0 extFAIL / 0 bindFAIL /
+0 causeFAIL): calls 7,956 · uses **5,601** · contains 1,469 · imports 3,898 ·
 references 3,569 · exports 146 · renders 2,261 · instantiates 16 · extends 10 ·
 implements 0 · overrides 0 · decorates 0 · mixes_in 0 · part_of 0. The residual gate
-over the same population closes the same total
-(`validation/m14/measurements/vue-head-residual-gate-20261025.txt`). The
-three-corpora verdict table that stood here through 2026-10-04 is kept verbatim
+over the SAME population re-measures the same TOTAL 24,926 and closes it
+(`validation/m14/measurements/vue-head-residual-gate-2026-12-02.txt`: `residual 5570 of
+24926`, `CLOSED — every edge in one printed bucket`).
+
+**Delta from the 2026-10-25 record this page previously cited: +17 rows, all in `uses`
+(5,584 → 5,601), TOTAL 24,909 → 24,926.** Every other type is unchanged, so the change
+is one emitter's rows on the delegate/`uses` path and nothing structural. **A dated
+citation was the defect here, not a number**: the previously cited
+`…-20261025.txt` and `…-20261025.txt` (residual) were NEVER COMMITTED — `git log --all
+-- <path>` is empty for both — so this page presented a measurement as checkable when
+no reader could re-derive a single row of it. The artifacts are now committed under the
+dates they were actually run, and the old paths are superseded rather than erased so a
+reader who remembers them can see what happened.
+
+The three-corpora verdict table that stood here through 2026-10-04 is kept verbatim
 below as the historical census.
 
 ### The 2026-10-04 per-type census, three corpora (historical)
@@ -268,7 +281,7 @@ no oracle exists, that is stated rather than papered over. Counts are
 | exports | YES — **146 over the whole population** (2026-10-25 arm): 2 NAMED + 144 DEFAULT-EXPORT rows (121 JS-delegate `meta.isDefault` rows + 23 seam `meta.sfcDefaultExport` rows for the TS dispatch's anonymous expression) — the 2026-10-25 F19 repair restored the 144 rows the blanket drop had removed | NO oracle derives it for this lane; `exports` is not in the compared-label allowlist | YES: the 2 named rows (`StepItemState`, `IStepsInject`) name real symbols and resolve 100%; the default rows carry their producer marker so the two are distinguishable | named rows 2 of 2 = 100%; default rows: 23 unresolved + 121 bindOK (the keyword `default` has no declaration in any file, which is why F19 removed them and why the repair keeps them MARKED rather than unmarked) | `structural`, 1.0 | F19 removed 121 keyword endpoints on 2026-10-04; the repair (2026-10-25) republished them with markers after the fleet record called the blanket drop a real analyzer gap |
 | extends | YES — 9 / 1 / 0 | **NO in practice, and the harness says so.** The differential prints `COMPARED WITH NO TRUTH: extends (N comparable, 0 truth)` and then `unexplained-by-label: extends=N` (2 on one run, 6 on another — the lane's file sample rotates, so the count moves). Reproduced through production `parseFile` (`script/vue-fix/vue-extends-unexplained.ts`): all 9 vue-element-admin rows are `BarChart -> resize`, `SidebarItem -> FixiOSBug`, `Layout -> ResizeMixin` …, every one a `mixins:`/`extends:` option naming an IMPORTED module. The vue oracle reads the embedded script trees only, and in those trees the fact is an identifier plus the word `mixins` — no `class_heritage`, no `extends X` clause, nothing that states what the base declares. **The rows are correct**; the oracle cannot see them, because the fact lives in another file | YES — `isMixin` distinguishes the two forms (mutant `vue/mixin-label-swap` proves the distinction is pinned, not just present) | 77.8% corpus-wide on vue-element-admin (the mixin modules live outside the 131-file draw, so per-file 0% is expected); the element-plus row resolves 0% because `Partial` is a TypeScript built-in utility type with no symbol in any file | `usage_contextual` 0.9 / `structural` 1.0 | 0 |
 | imports | YES — 197 relationship rows + 209 `imports[]` (vue-element-admin); 3,685 + 3,685 (element-plus full) | NO for this lane. The typescript/javascript oracle derives imports/exports from the DECLARED name while the delegate publishes the LOCAL BINDING, so switching it on would report every aliased import as MISSING. Aliasing is rare (4 of 622 on the 400-file draw) but the convention mismatch is a harness artefact, not a defect | YES — target is `${modulePath}:${item}` | n/a — a module-path endpoint is external by design | `import_based`, 1.0 | 0 |
-| implements | **YES when the construct is present, 0 on this corpus.** Re-measured 2026-10-05: `script/class-with-implements` = 0 across 897 script blocks, and `class-with-superclass` = 0 too, so there is no class declaration of any kind inside any corpus SFC. Production `parseFile` on a written case emits `implements: Widget -> Renderable` conf 1.0 `structural` **and** `overrides: Widget.draw -> Renderable.draw` conf 0.95 — so the branch is LIVE, not dead, and a 0/0/0 census row cannot distinguish the two | the delegated shape is audited by the typescript lane's own oracle; nothing to audit here at 0 corpus rows | YES — `structural` | n/a at 0 corpus rows | 1.0 | 0 |
+| implements | **YES when the construct is present, 0 on this corpus.** Re-measured 2026-10-05: the construct-census key `script:class-with-implements` (`script/vue-fix/vue-construct-probe.ts:209`, printed by `script/m14/vue-construct-probe.ts:209`) = 0 across 897 script blocks, and `script:class-with-superclass` = 0 too, so there is no class declaration of any kind inside any corpus SFC. Production `parseFile` on a written case emits `implements: Widget -> Renderable` conf 1.0 `structural` **and** `overrides: Widget.draw -> Renderable.draw` conf 0.95 — so the branch is LIVE, not dead, and a 0/0/0 census row cannot distinguish the two | the delegated shape is audited by the typescript lane's own oracle; nothing to audit here at 0 corpus rows | YES — `structural` | n/a at 0 corpus rows | 1.0 | 0 |
 | overrides | **YES when the construct is present, 0 on this corpus, through TWO independent producers.** (a) Options-API merge — `overrides-lifecycle-mixin` → `overrides: L.mounted -> m.mounted` conf 0.95 `reasonCode: verified-in-file`; `overrides-inline-mixin` → `InlineBase.go -> base.go`. (b) delegated TypeScript class heritage — `overrides-ts-class-member` → `Widget.go -> Panel.go` conf 0.95 `extendedClass: Panel`. Corpus: 9 mixin bases, all imported bindings; `script:override-modifier` = 0 | the Options-API merge shape has a fixture, not an oracle — a DERIVATION-class gap | YES — `reasonCode: verified-in-file` on the in-file rows, `extendedClass` on the delegated ones | n/a at 0 corpus rows | 0.95 | 0 |
 
 **DERIVATION findings: this lane is one of the 100, and the fraction is measured
@@ -560,8 +573,11 @@ the documented 7.9 s for 400 files is the like-for-like latency number.
 2,235 template rows from `instantiates` to `renders` with the two-label total
 UNCHANGED (2,277), so it added no edges; the 2026-10-25 F19 repair added 144
 default-export rows (`exports` 2 → 146), taking the whole-population total from
-24,765 to **24,909 edges over 1,155 files** (`validation/m14/measurements/
-vue-head-incoming-table1-20261025.txt`; the residual gate closes the same total).
+24,765 to 24,909 edges over 1,155 files; the 2026-12-02 whole-population re-measure
+adds +17 `uses` rows for the current **24,926** over the same 1,155 files
+(`validation/m14/measurements/vue-head-incoming-table1-2026-12-02.txt`; the residual
+gate closes the same total — the dated 2026-10-25 paths this sentence used to cite
+were never committed and are superseded, see the note above).
 The declared budgets — fixtures < 2 s, 400-file corpus < 60 s — are unchanged and
 still met; the whole-population arm (1,155 files, one process) is the current
 latency/payload record.
@@ -684,11 +700,13 @@ hand-written parser disagreed with its removed regex on 170 of 799 shapes).
 - **2026-10-25, the whole admitted population, one process, index=no** (the arm the
   completion gates read): 1,155 `.vue` files across 6 repos (element-plus 1,008 ·
   vue-element-admin 131 · vue-core 11 · nvim-treesitter 3 · gql-graphql-eslint 1 ·
-  snacks.nvim 1), **0 parse failures**, TOTAL **24,909 edges**, eleven-term closure
-  EXACT, 0 extFAIL / 0 bindFAIL / 0 causeFAIL
-  (`validation/m14/measurements/vue-head-incoming-table1-20261025.txt`, residual
+  snacks.nvim 1), **0 parse failures**, TOTAL **24,926 edges** (re-measured
+  2026-12-02 at the current analyzer digest; the 2026-10-25 record was 24,909 —
+  +17 on `uses`), eleven-term closure EXACT, 0 extFAIL / 0 bindFAIL / 0 causeFAIL
+  (`validation/m14/measurements/vue-head-incoming-table1-2026-12-02.txt`, residual
   gate beside it; the declaration derived from it is
-  `validation/m14/instruments/vue/incoming-declaration.json`).
+  `validation/m14/instruments/vue/incoming-declaration.json`). The 2026-10-25
+  paths this bullet used to cite were never committed and are superseded.
 - **2026-10-04, all three corpora, production `parseFile`, 0 parse failures and 0
   crashes on every one**: element-plus FULL 1,009 files → 6,154 symbols /
   20,632 relationships / 3,685 `imports[]` / 25 `exports[]` / 734 files carrying a
@@ -708,15 +726,19 @@ hand-written parser disagreed with its removed regex on 170 of 799 shapes).
 - Complexity: `validation/m12/results/vue-complexity.json`
 - Corpus sample: `validation/m12/results/vue-corpus-sample.txt`
 - Regex census: `validation/m12/results/regex-census.json` (0 for this analyzer)
-- **Whole-population arm (2026-10-25):** `validation/m14/measurements/
-  vue-head-incoming-table1-20261025.txt` (TABLE 1, fourteen types, closure EXACT),
-  `validation/m14/measurements/vue-head-residual-gate-20261025.txt` (same total
+- **Whole-population arm (2026-12-02):** `validation/m14/measurements/
+  vue-head-incoming-table1-2026-12-02.txt` (TABLE 1, fourteen types, closure EXACT),
+  `validation/m14/measurements/vue-head-residual-gate-2026-12-02.txt` (same total
   CLOSED), `validation/m14/measurements/vue-extended-census.json` (emission +
   construct legs, five control arms PASS, the relabel three-arm cross-check), and
   the declaration `validation/m14/instruments/vue/incoming-declaration.json`
   (DERIVED from the arm by `script/m14/vue-declaration.ts`, which refuses a
   non-closure). Construct census: 0 decorators / 0 reference directives / 0 classes
   in 897 script blocks; 9 `mixins:` sites in 9 files (all imported bindings).
+  **The 2026-10-25 artifact paths this bullet previously carried
+  (`vue-head-incoming-table1-20261025.txt`, `vue-head-residual-gate-20261025.txt`)
+  were never committed — `git log --all` shows no such object — and are superseded
+  by the dated pair above.**
 - **Lane instruments (2026-10-04, lane-owned, re-runnable):**
   - `script/vue-fix/vue-ontology-census.ts` — per-type census through production
     `parseFile`, with `--mode prod|engine|direct` so the SFC-seam difference is a
