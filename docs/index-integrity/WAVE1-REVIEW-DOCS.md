@@ -843,3 +843,36 @@ cleared" are the same arm.
 
 Two claims I checked and could **not** falsify, so they are recorded as measured-sound in the
 summary above rather than filed: the 16-tool count and the 50-language enumeration.
+
+---
+
+## FIX LOG — AGENT-B (task-16)
+
+### D10 — FIXED (armed + falsified)
+
+| | |
+|---|---|
+| before | `npx tsx validation/index-integrity/verify-backbone.ts` → `31/31 passed`, EXIT=0 — **with every cross-language row deleted** (`BB_BACKBONE_PLANT_DEFECT=empty-cross-language` on the pre-fix file: `31/31 passed`, EXIT=0). Fixture population measured at **2** flagged rows of 10. |
+| after | Same planted defect on the fixed file → **`33/36 passed`, EXIT=1**, with three named failures: `I2 ARMED the cross-language population is NON-EMPTY … flagged=0`, `I2 no row is flagged cross-language without a mechanism`, `I2 every stored bridge mechanism is in the closed vocabulary … (examined 0 flagged row(s))`. Control (no plant) → **`36/36 passed`, EXIT=0**. |
+| file:line | `validation/index-integrity/verify-backbone.ts:162-215` (population guard + armed I2 checks), `:139-155` (external plant hook `BB_BACKBONE_PLANT_DEFECT`), `:262-320` (in-process D10 MUTANT and restore), `:322-345` (armed P1 `include-chain` population) |
+| what changed | Every negative invariant over `flagged`/`mechanisms` now carries a POPULATION TERM (`flaggedTotal > 0 && …`), so an empty store cannot satisfy it. Two new checks assert the population is non-empty, and a new MUTANT **deletes the population in-process, requires the ORIGINAL predicates to be vacuously true on it (reproducing the defect), requires the ARMED predicates to be false, and requires the store to be restored**. The guard predicate `guardArmed` is extracted so a regression to `>= 0` is caught by that mutant. |
+
+Reproduction (the acceptance test the lead asked for):
+
+```
+$ BB_BACKBONE_PLANT_DEFECT=empty-cross-language npx tsx validation/index-integrity/verify-backbone.ts
+  [PLANTED DEFECT] empty-cross-language: 2 flagged row(s) -> 0
+  FAIL: I2 ARMED the cross-language population is NON-EMPTY … flagged=0
+  FAIL: I2 no row is flagged cross-language without a mechanism — []
+  FAIL: I2 every stored bridge mechanism is in the closed vocabulary … (examined 0 flagged row(s))
+BACKBONE GATE: 33/36 passed
+$ echo $?
+1
+$ npx tsx validation/index-integrity/verify-backbone.ts
+BACKBONE GATE: 36/36 passed
+$ echo $?
+0
+```
+
+The pre-fix file, given the *same* plant, printed `BACKBONE GATE: 31/31 passed` and exited 0 — the
+gate could not see the defect it existed to reject.

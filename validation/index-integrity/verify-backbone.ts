@@ -79,6 +79,29 @@ const main = async () => {
 
   const raw = await (BrainDatabase as any).getRawInstance(projectId)
 
+  // ── EXTERNAL DEFECT-PLANT HOOK (ledger D10) ──────────────────────────────
+  //
+  // The in-file D10 MUTANT below plants the hollow store and restores it inside
+  // this process, which proves the arming works but is not something an outside
+  // auditor can run. Set `BB_BACKBONE_PLANT_DEFECT=empty-cross-language` and the
+  // gate replaces the fixture's cross-language population with the empty store
+  // BEFORE any invariant runs — proving from the command line that the gate goes
+  // RED on the planted defect instead of staying green the way it did before this
+  // fix. The plant is left in place (this store is deleted at the end of the run)
+  // so the exit code, not a log line, is the evidence.
+  let plantedDefect: string | null = null
+  if (process.env.BB_BACKBONE_PLANT_DEFECT === "empty-cross-language") {
+    const before = raw
+      .prepare(`SELECT COUNT(*) AS n FROM brain_relationship WHERE project_id = ? AND is_cross_language = 1`)
+      .get(projectId) as any
+    raw.prepare(`UPDATE brain_relationship SET is_cross_language = 0, bridge_mechanism = NULL WHERE project_id = ? AND is_cross_language = 1`).run(projectId)
+    const after = raw
+      .prepare(`SELECT COUNT(*) AS n FROM brain_relationship WHERE project_id = ? AND is_cross_language = 1`)
+      .get(projectId) as any
+    plantedDefect = `empty-cross-language: ${before.n} flagged row(s) -> ${after.n}`
+    console.log(`  [PLANTED DEFECT] ${plantedDefect}`)
+  }
+
   const callRows = raw
     .prepare(
       `SELECT r.id AS id, r.target_symbol_id AS target, r.confidence AS conf,
@@ -162,8 +185,36 @@ const main = async () => {
   const flagged = raw
     .prepare(`SELECT COALESCE(bridge_mechanism,'(none)') AS m, COUNT(*) AS n FROM brain_relationship WHERE project_id = ? AND is_cross_language = 1 GROUP BY m`)
     .all(projectId) as any[]
+
+  // ── I2 ARMED: an invariant over a population must first PROVE the population ──
+  //
+  // Ledger D10. Both invariants in this section are NEGATIVE properties, and a
+  // negative property over an empty population is TRUE: `[].every(...) === true`,
+  // and `flagged.find(...)` is `undefined` on zero rows so "no row is flagged
+  // without a mechanism" passes without examining a row. Measured before this
+  // guard existed: the fixture's cross-language population is **2** rows, and
+  // deleting EVERY one of them left the gate at 31/31 green — the gate written to
+  // verify the cross-language fix certified the empty store it exists to reject,
+  // which is the L1/L2 hollow-index shape reproduced inside the gate.
+  //
+  // The guard is a CHECK, not a skip and not a note: a population the gate cannot
+  // see is UNVERIFIED, and an unverified invariant is not green. Its predicate is
+  // extracted so the D10 MUTANT further down can falsify the guard itself — if
+  // anyone weakens `> 0` back to `>= 0`, that mutant goes red, so the arming cannot
+  // silently decay into a tautology the way the original invariants did.
+  const guardArmed = (population: number): boolean => population > 0
+  const flaggedTotal = flagged.reduce((a, r) => a + Number(r.n), 0)
+  check(
+    "I2 ARMED the cross-language population is NON-EMPTY (a negative invariant over 0 rows is vacuously true)",
+    guardArmed(flaggedTotal),
+    `flagged=${flaggedTotal} — with 0 rows every I2/P1 invariant below is true by construction, so this is the ONLY check standing between a deleted population and a green gate`,
+  )
   const noMechanism = flagged.find((r) => r.m === "(none)")
-  check("I2 no row is flagged cross-language without a mechanism", !noMechanism || Number(noMechanism.n) === 0, JSON.stringify(flagged))
+  check(
+    "I2 no row is flagged cross-language without a mechanism",
+    flaggedTotal > 0 && (!noMechanism || Number(noMechanism.n) === 0),
+    JSON.stringify(flagged),
+  )
   const mechanisms = new Set(flagged.map((r) => r.m))
   // THE VOCABULARY IS READ FROM ITS ONE DECLARATION, NOT RE-TYPED HERE.
   // It used to be a literal list in this file, which made the gate reject any newly
@@ -172,7 +223,69 @@ const main = async () => {
   // to a copy of the list. A gate must read the contract, not duplicate it.
   const { CROSS_LANGUAGE_BRIDGE_MECHANISMS } = await import(join(ROOT, "src/ast/cross-language-evidence.ts"))
   const vocab = new Set<string>([...CROSS_LANGUAGE_BRIDGE_MECHANISMS, "(none)"])
-  check("I2 every stored bridge mechanism is in the closed vocabulary", [...mechanisms].every((m) => vocab.has(m as string)), `${[...mechanisms].join(",")} vs ${[...vocab].join(",")}`)
+  check(
+    "I2 every stored bridge mechanism is in the closed vocabulary",
+    flaggedTotal > 0 && [...mechanisms].every((m) => vocab.has(m as string)),
+    `${[...mechanisms].join(",")} vs ${[...vocab].join(",")} (examined ${flaggedTotal} flagged row(s))`,
+  )
+
+  // ── D10 MUTANT: PLANT the hollow store and prove the guard goes RED ──────
+  //
+  // The defect being planted is exactly the one the reviewer ran: DELETE every
+  // cross-language row. Before the arming above this left the gate green (31/31),
+  // which is what made the gate worthless as evidence. Here the same mutation is
+  // applied to the live store, the two predicates are re-run against it, and both
+  // are REQUIRED to be false. This is the falsifiability proof: a gate that has
+  // never been seen to fail does not exist.
+  //
+  // The mutation is scoped to this fixture project's store, which the gate deletes
+  // at the end of its own run, so the real index is never touched.
+  {
+    const saved = raw
+      .prepare(`SELECT id, bridge_mechanism FROM brain_relationship WHERE project_id = ? AND is_cross_language = 1`)
+      .all(projectId) as any[]
+    raw.prepare(`UPDATE brain_relationship SET is_cross_language = 0, bridge_mechanism = NULL WHERE project_id = ? AND is_cross_language = 1`).run(projectId)
+    const emptied = raw
+      .prepare(`SELECT COALESCE(bridge_mechanism,'(none)') AS m, COUNT(*) AS n FROM brain_relationship WHERE project_id = ? AND is_cross_language = 1 GROUP BY m`)
+      .all(projectId) as any[]
+    const emptiedTotal = emptied.reduce((a, r) => a + Number(r.n), 0)
+
+    // Replay the ORIGINAL predicates (no population term) and confirm they are
+    // true on the hollow store — this is the measurement that proves the defect
+    // was real, not a claim about it.
+    const originalNoMechanism = emptied.find((r) => r.m === "(none)")
+    const originalVacuous = !originalNoMechanism || Number(originalNoMechanism.n) === 0
+    const originalVocabVacuous = new Set(emptied.map((r) => r.m)) instanceof Set &&
+      [...new Set(emptied.map((r) => r.m))].every((m) => vocab.has(m as string))
+
+    // …and the ARMED predicates must both go false on the same hollow store.
+    const armedGuard = guardArmed(emptiedTotal)
+    const armedNoMechanism = emptiedTotal > 0 && (!originalNoMechanism || Number(originalNoMechanism.n) === 0)
+
+    check(
+      "D10 MUTANT hollow store: the ORIGINAL invariants were VACUOUSLY TRUE (reproduced, so the defect was real)",
+      emptiedTotal === 0 && originalVacuous && originalVocabVacuous,
+      `emptied=${emptiedTotal} originalNoMechanism=${originalVacuous} originalVocab=${originalVocabVacuous}`,
+    )
+    check(
+      "D10 MUTANT hollow store: the ARMED guard and mechanism check both go RED",
+      emptiedTotal === 0 && !armedGuard && !armedNoMechanism,
+      `armedGuard=${armedGuard} armedNoMechanism=${armedNoMechanism} (both must be false)`,
+    )
+
+    // Restore, and prove the restore so the later checks describe the real state.
+    for (const row of saved) {
+      raw.prepare(`UPDATE brain_relationship SET is_cross_language = 1, bridge_mechanism = ? WHERE id = ?`).run(row.bridge_mechanism, row.id)
+    }
+    const restored = raw
+      .prepare(`SELECT COUNT(*) AS n FROM brain_relationship WHERE project_id = ? AND is_cross_language = 1`)
+      .get(projectId) as any
+    check(
+      "D10 MUTANT the store is RESTORED to its measured population after the planted defect",
+      Number(restored.n) === saved.length,
+      `restored=${restored.n} saved=${saved.length}`,
+    )
+  }
 
   // ── I2 MUTANT: the OLD stamp's predicate, replayed, flags the fixture's
   // same-language rows as cross-language. Plant it and show the invariant fails.
@@ -211,13 +324,26 @@ const main = async () => {
     const incRows = raw
       .prepare(`SELECT f.relative_path AS p, i.import_path AS x FROM brain_import i JOIN brain_file f ON f.id = i.file_id WHERE f.project_id = ?`)
       .all(projectId) as any[]
-    check("P1 the fixture stores include rows to walk", incRows.length >= 1, `rows=${incRows.length}`)
+    check("P1 the fixture stores include rows to walk", incRows.length >= 2, `rows=${incRows.length} (the fixture declares 4 #include lines; fewer means the include graph this claim rests on is absent)`)
+    // D10: "include-chain never appears without the flag" is ANOTHER negative property
+    // and is vacuously true when no include-chain row exists at all. Arm it: the
+    // fixture's TRANSITIVE unit (e.cpp, which reaches util.h only through precomp.h)
+    // exists precisely so an include-chain binding must be produced, so its absence
+    // is a measurement of the backbone, not a licence to stay green.
+    const chainRows = raw
+      .prepare(`SELECT COUNT(*) AS n FROM brain_relationship WHERE project_id = ? AND bridge_mechanism = 'include-chain' AND is_cross_language = 1`)
+      .get(projectId) as any
+    check(
+      "P1 ARMED the include-chain population is NON-EMPTY (the transitive TU forces one)",
+      Number(chainRows.n) > 0,
+      `include-chain rows=${chainRows.n} — with 0 such rows the 'never appears without the flag' check below is vacuously true`,
+    )
     // A mechanism must never be written without the flag, nor the flag without one (I2
     // covers the second direction; this is the first).
     const chainNoFlag = raw
       .prepare(`SELECT COUNT(*) AS n FROM brain_relationship WHERE project_id = ? AND bridge_mechanism = 'include-chain' AND is_cross_language <> 1`)
       .get(projectId) as any
-    check("P1 include-chain never appears without is_cross_language=1", Number(chainNoFlag.n) === 0, `n=${chainNoFlag.n}`)
+    check("P1 include-chain never appears without is_cross_language=1", Number(chainRows.n) > 0 && Number(chainNoFlag.n) === 0, `chain=${chainRows.n} withoutFlag=${chainNoFlag.n}`)
   }
 
   // ── I11: a bounded refresh recomputes the derived columns ────────────────
