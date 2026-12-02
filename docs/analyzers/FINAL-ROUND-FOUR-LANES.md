@@ -2544,3 +2544,72 @@ Fixed at `a41851615`, verified: `root: /home/ishaq2321/bb_tests/repositories`, `
 **Every sibling generator already read the environment** (`html-population.ts:55`, `dart-population.ts:40` are
 `process.env.BB_CORPUS_ROOT ?? …`). The rule for the tree: **a default path that outlives its checkout is a
 population that drifts from disk silently.**
+
+# WAVE 2 CLOSED — all four lanes at BOOM
+
+| lane | tip | commits | fixtures | mutants | edges | resolved | share |
+| --- | --- | ---: | --- | --- | ---: | ---: | ---: |
+| **css** | `5ab31b940` | 5 | 25/25 | 25/25 | 485,763 | 480,643 | **98.9%** |
+| **scss** | `9347786e0` | 6 | 15/15 | 28/28 | 30,681 | 22,451 | **73.2%** |
+| **html** | `552a3468f` | 2 | 20/20 | 59/59 | 761,649 | 195,834 | **25.7%** |
+| **erlang** | `f2d4c497f` | 29 | 33/33 | 54/54 | 1,028,057 | 887,740 | **86.4%** |
+
+**All four partitions close EXACTLY.** `refs/boom/{css,scss,html,erlang}` pinned to the four tips.
+
+## R58 — scss's citation count said 59 while its own classes summed to 63
+
+The state page claimed *"all 59 distinct cited paths"* and printed, three lines below, its own class
+counts: `RESOLVES 56 · FOREIGN-TREE 4 · SELF-DISCLOSED 2 · REPOINTABLE 1`. **Those sum to 63**, and the
+classifier's own header line prints `distinct cited paths: 63`.
+
+**The per-path work was right and unchanged** — all 63 land in exactly one class, `0 BROKEN`, and the
+planted-defect control still fires (0 → 1 BROKEN, then restores to 0). **Only the headline count was wrong.**
+
+Corrected at `9347786e0`. **Found by the lead re-adding the table rather than reading the sentence** — which
+is the same defect the page itself documents about other lanes: a number stated beside its own evidence and
+never re-added. That is now **five citation audits in this programme and every one has lied before working**:
+fsharp 14, bash 5, the lead 3, css 14→0, scss 63-vs-59.
+
+## What the wave actually found — eight defects, and only three were in an analyzer
+
+| # | defect | lane | who caught it |
+| ---: | --- | --- | --- |
+| 1 | `exports["configuration-cache-report"]` — a real property whose SPELLING can name no declaration, refuted by the arbiter | html (in the JS claim gate) | html |
+| 2 | **63,428 edges whose target file EXISTS and does not resolve** — the gate's `facts.files` is admission-scoped | html (gate defect) | html |
+| 3 | census hardcoded `REPO/.corpus`; a 199-repo run published a 23-repo path | css | lead |
+| 4 | population generator hardcoded `ROOT/.corpus`; artifact **943 files short** while the doc citing it was right in 38 places | scss | scss |
+| 5 | census verdict sentence was a FIXED STRING that contradicted its own counts | scss | scss |
+| 6 | citation count 59 vs its own 63 | scss | lead |
+| 7 | artifact stamped `root: ".corpus"` after the resolution was fixed | css | lead |
+| 8 | `causeOK = 0` proved **structural**: `targetOwner()` returns null for a bare target, so 91% of css rows would be refuted by construction | css | css |
+
+**Only #1 is an analyzer bug. The rest are instruments, artifacts, or the gate** — and every one was
+invisible to fixtures, mutants and a closing partition.
+
+## The wave's single most repeated shape — and it is not the stale number
+
+**Three lanes were measuring the checkout instead of the corpus.** All three **ran, exited 0, and wrote
+self-consistent artifacts about the wrong tree.** A stale number has a population that *moved*; these had a
+population that was **never the intended one**, which no freshness check can see.
+
+**The scss case inverts the usual direction and is the sharpest:** `docs/analyzers/scss.md` states `4,433 / 25`
+in 38 places and cites `scss-population.json` as its source — and that file said `3,490 / 7`. **The doc was
+right and its own cited evidence was wrong.** A citation audit looking for broken links finds nothing, because
+the link resolves perfectly to a file full of the wrong numbers.
+
+**Rule for the tree: a default path that outlives its checkout is a population that drifts from disk
+silently.**
+
+## Open, priced, and NOT claimed
+
+- **css** — 150 `animation:` references to names declared nowhere carry **no graph fact**, while `var(--x)` to
+  an undeclared property is priced at 4,803. **An edge that does not exist appears in no gate column** — the
+  asymmetry is the finding. Left because emitting them changes a population that closes exactly on 485,763.
+- **html** — the 63,428 FILE-IN-CORPUS class is **the gate's**, not the analyzer's: `facts.files` is
+  admission-scoped to html.
+- **scss** — `E1b`, 27 `@extend` rows whose target IS declared in the carrying file, priced at 67 of 426
+  (15.7%). Not patched: closing it needs the delegate's order tie-break, and a respell without it would move
+  27 genuine non-resolutions into a wrong-but-resolved bucket.
+- **All four** — `causeOK` is 0 and **cannot be otherwise**: it is driven only by `baseBeyondRunScope`, which
+  only `dart` and `ruby` emit (verified: dart 896, ruby 35, everyone else 0). This is why the four lanes
+  declared BOOM last wave pass clause 3 vacuously. **Lead-level finding, not a lane's.**
