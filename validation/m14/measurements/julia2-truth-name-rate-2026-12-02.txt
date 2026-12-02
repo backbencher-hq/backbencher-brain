@@ -1,0 +1,44 @@
+files=80 of 941 tracked .jl
+label              rows  badTarget  badSource   rate
+calls              6979         24          0   0.344%
+uses               3227          5          0   0.155%
+references         2208         28          0   1.268%
+contains           1606          4          0   0.249%
+instantiates        340          0          0   0.000%
+extends             177          0          1   0.565%
+imports             129         30          0   23.256%
+exports              22          0          0   0.000%
+overrides             1          0          0   0.000%
+TOTAL             14689         91          1   0.626%
+
+samples:
+  BAD-TARGET contains from="AbstractApplyState" target="ctypes´"  (Compiler/src/abstractinterpretation.jl)
+  BAD-TARGET contains from="AbstractApplyState" target="infos´"  (Compiler/src/abstractinterpretation.jl)
+  BAD-TARGET calls from="" target="⊑"  (Compiler/src/abstractinterpretation.jl)
+  BAD-TARGET calls from="" target="⋤"  (Compiler/src/abstractinterpretation.jl)
+  BAD-TARGET uses from="" target="ctypes´"  (Compiler/src/abstractinterpretation.jl)
+  BAD-TARGET uses from="" target="infos´"  (Compiler/src/abstractinterpretation.jl)
+  BAD-SOURCE extends from="𝕃" target="AbstractLattice"  (Compiler/src/abstractlattice.jl)
+  BAD-TARGET calls from="" target="⊑"  (Compiler/src/abstractlattice.jl)
+  BAD-TARGET calls from="" target="⊏"  (Compiler/src/abstractlattice.jl)
+  BAD-TARGET calls from="" target="⋤"  (Compiler/src/abstractlattice.jl)
+  BAD-TARGET references from="" target="𝕃"  (Compiler/src/abstractlattice.jl)
+  BAD-TARGET references from="" target=".Core"  (Compiler/src/bindinginvalidations.jl)
+  BAD-TARGET calls from="" target="⊏"  (Compiler/src/inferenceresult.jl)
+  BAD-TARGET calls from="" target="⊑"  (Compiler/src/inferencestate.jl)
+  BAD-TARGET calls from="" target="⊑"  (Compiler/src/optimize.jl)
+  BAD-TARGET references from="" target=".Core"  (Compiler/src/reinfer.jl)
+  BAD-TARGET contains from="AnalysisState" target="𝕃ₒ"  (Compiler/src/ssair/EscapeAnalysis.jl)
+  BAD-TARGET uses from="" target="𝕃ₒ"  (Compiler/src/ssair/EscapeAnalysis.jl)
+  BAD-TARGET calls from="" target="⊑"  (Compiler/src/ssair/inlining.jl)
+  BAD-TARGET calls from="" target="⊑"  (Compiler/src/ssair/ir.jl)
+  BAD-TARGET calls from="" target="⊑"  (Compiler/src/ssair/irinterp.jl)
+  BAD-TARGET calls from="" target="⊑"  (Compiler/src/ssair/passes.jl)
+  BAD-TARGET references from="" target=".Compiler"  (Compiler/src/ssair/show.jl)
+  BAD-TARGET calls from="" target="⊑"  (Compiler/src/ssair/slot2ssa.jl)
+  BAD-TARGET references from="" target=".Compiler"  (Compiler/src/ssair/tarjan.jl)
+  BAD-TARGET calls from="" target="⊑"  (Compiler/src/ssair/verify.jl)
+  BAD-TARGET calls from="" target="⊑"  (Compiler/src/tfuncs.jl)
+  BAD-TARGET references from="" target="t′′.name.wrapper"  (Compiler/src/tfuncs.jl)
+  BAD-TARGET calls from="" target="⊑"  (Compiler/src/typeinfer.jl)
+  BAD-TARGET calls from="" target="⊑"  (Compiler/src/typelattice.jl)
