@@ -1279,11 +1279,29 @@ async function discoverAndFilterFiles(
              OR sink_symbol_id IN (SELECT id FROM brain_symbol WHERE file_id = ?)
         `)
         const deleteFile = rawDb.prepare(`DELETE FROM brain_file WHERE id = ?`)
+        // AN EMBEDDING OUTLIVES ITS SYMBOL UNLESS SOMETHING DELETES IT (ledger R11).
+        //
+        // This purge removed taints, security flows, relationships, symbols, imports and the
+        // file row — but not the vectors. `deleteFileEmbeddings` already exists for exactly
+        // this question and the `--file` path uses it (parallel-indexer.ts:4365, applied at
+        // 4676); the stale-file purge simply never adopted it, so every deleted file left its
+        // symbols' vectors behind. Measured on a two-file fixture: delete one file, reindex →
+        // symbols 2 → 1, embeddings stayed at 2, one of them addressing a symbol id that no
+        // longer exists. Nothing reads those rows (every reader joins through brain_symbol),
+        // so the damage is silent: coverage counts inflate, `bb_health`'s embedding metric
+        // reports vectors no answer can ever use, and a re-embed pays to re-derive symbols the
+        // index has already dropped. Must run BEFORE deleteFileSymbols — it selects the file's
+        // symbol ids while they still exist.
+        const deleteFileEmbeddingsStale = rawDb.prepare(`
+          DELETE FROM brain_semantic_embedding
+          WHERE entity_id IN (SELECT id FROM brain_symbol WHERE file_id = ?)
+        `)
 
         for (const stale of staleFiles) {
           let relativePath = path.relative(projectPath, stale.path)
           const fileId = `${projectId}:${relativePath}`
 
+          deleteFileEmbeddingsStale.run(fileId)
           deleteFileRelationships.run(projectId, fileId, relativePath)
           deleteFileTaints.run(fileId, fileId)
           // M72: the file is gone from disk, so every lead it owned must go

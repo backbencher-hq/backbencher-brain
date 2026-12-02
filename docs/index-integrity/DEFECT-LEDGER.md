@@ -731,6 +731,8 @@ Corpus for the replay: this repository's `src/` (320 files, 13,805 symbols, 95,5
   the next run (its `startTicks` identity check is Linux `/proc`-based and worked here).
 
 
+| R11 | **Deleting a file leaves its embeddings behind as orphans.** The stale-file purge (`parallel-indexer.ts:1248-1300`) deletes taints, security flows, relationships, symbols, imports and the file row — but not `brain_semantic_embedding`. `deleteFileEmbeddings` already exists at `:4365` for exactly this question and the `--file` path uses it at `:4676`; the purge never adopted it, so every deleted file strands its vectors. | **FIXED (lead)** — reproduced on a 2-file fixture: delete one file, reindex → `symbols 2 → 1`, `embeddings stayed 2`, **1 orphan** addressing a nonexistent symbol id. After the fix: `symbols 1 / embeddings 1 / orphans 0`. Damage is silent because every reader joins through `brain_symbol`, so the rows are invisible except as inflated coverage: `bb_health`'s embedding metric counts vectors no answer can use. | **FIXED** |
+
 ### R3 / R8 / R10 - what the lead fixed, with measurement
 
 Three of reviewer-1's ten items were cheap, high-leverage and independent of the
