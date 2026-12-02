@@ -1,16 +1,4 @@
-[INFO] [16:54:20] [ast-engine] tree-sitter core initialized {"wasmFile":"/tmp/bb-ts-core.wasm"}
-[INFO] [16:54:20] [ast-engine] language grammar allocated {"language":"html"}
-[INFO] [16:54:20] [ast-engine] language parser loaded {"language":"html","wasmPath":"/tmp/bb-wasm_tree-sitter-html_tree-sitter-html.wasm_1326_6cqj6zz"}
-[INFO] [16:54:25] [ast-engine] language grammar allocated {"language":"css"}
-[INFO] [16:54:25] [ast-engine] language parser loaded {"language":"css","wasmPath":"/tmp/bb-wasm_tree-sitter-css_tree-sitter-css.wasm_1326_8k38dx8"}
-[INFO] [16:54:26] [ast-engine] language grammar allocated {"language":"javascript"}
-[INFO] [16:54:26] [ast-engine] language parser loaded {"language":"javascript","wasmPath":"/home/ishaq2321/mcp/backbencher-brain/node_modules/tree-sitter-javascript/tree-sitter-javascript.wasm"}
-[INFO] [16:54:29] [ast-engine] language grammar allocated {"language":"typescript"}
-[INFO] [16:54:29] [ast-engine] language parser loaded {"language":"typescript","wasmPath":"/home/ishaq2321/mcp/backbencher-brain/wasm/tree-sitter-typescript.wasm"}
-[INFO] [16:54:29] [ast-engine] language parser loaded {"language":"html","wasmPath":"/tmp/bb-wasm_tree-sitter-html_tree-sitter-html.wasm_1326_ah0ag7j"}
-[INFO] [16:54:44] [ast-engine] language parser loaded {"language":"html","wasmPath":"/tmp/bb-wasm_tree-sitter-html_tree-sitter-html.wasm_1326_h7svqmy"}
-[INFO] [16:54:46] [ast-engine] language parser loaded {"language":"html","wasmPath":"/tmp/bb-wasm_tree-sitter-html_tree-sitter-html.wasm_1326_ib27l5s"}
-  owner channel (production rule, modelled): 32 row(s) carried metadata.owner · resolved 0 · declined 32 (ownerAbsent 32)
+  owner channel (production rule, modelled): 33 row(s) carried metadata.owner · resolved 0 · declined 33 (ownerAbsent 33)
   owner channel vs name model: 0 row(s) the name count called ambiguous/unresolved and the channel resolves; 0 row(s) the channel DECLINED whose name would have resolved — production holds those NULL (withdrawn binding)
   qualified-name join: 0 row(s) resolved by the qualified-name join (the name model alone would not have resolved them) — slash branch: 0 of 6871 row(s) asked · namespace branch: 0 of 34154 row(s) asked
   case fold (project key space): 0 row(s) moved from unresolved to a declaration whose spelling differs only in case (this language is not opt-in: the fold is inert)
@@ -24,7 +12,7 @@ population: 2000 parsed of 2000 sampled (corpus has 8879 .html,htm,xhtml,hbs,twi
 population: ★ THIS RUN IS A CHUNK, NOT A POPULATION — admitted files [6000, 8000) of 8879, and 2000 of them were measured.
 population: the chunk is a SLICE of the admitted set, not a stride of it, so it is DISJOINT from a chunk at another offset and the chunks COVER the population when walked from offset 0.
 population: admitted extensions = .html, .htm, .xhtml, .hbs, .twig, .pug, .erb, .mustache, .ejs, .liquid, .njk, .jinja, .j2 (SOURCE: the CALLER'S ARGUMENT (an explicit set — deliberate, and the table's set is printed beside it)) (the ROUTER'S ONE TABLE says: .html, .htm, .xhtml, .hbs, .twig, .pug, .erb, .mustache, .ejs, .liquid, .njk, .jinja, .j2 — SAME as this run) (13 spellings) — PLUS a bare BASENAME equal to any of them WHEN THE ROUTER'S OWN DETECTION GIVES IT TO THIS LANE (`Makefile` has no extension to match, and an extension-only rule measured 129 files where the production router admits 8879 for THIS lane in THIS run — but the router's verdict is a LANGUAGE, not a spelling: `dart-sdk/sdk/bin/dart` is a bash script and is NOT this lane's file).
-project index: USED — 0 repo index(es) (0 built, 0 from cache, 0 damaged) over 0 file(s) — the files THIS RUN sampled, so an index over a stride sample is not a project index (run with maxFiles 0 for the real one). Passed as { projectIndex } exactly as `pool-worker.ts` parse_batch does. INDEX-ASSISTED POPULATION, and the distinction is not academic: with the index IN, cross-file base resolution and the widened type-visibility gate are measured. THE GATE'S PROJECT-INDEX POPULATION is clojure, cpp, dart, fsharp, java, javascript, protobuf, python, ruby, scss, solidity, typescript (the languages `INDEX_SPECS` can build an index for). For those, this population IS production's; for every other language the analyzer is parsed with NO context and behaves as this run's --index-less arm does, so its counts are not comparable to a --index-less run. Production's own list is PROJECT_INDEX_EXTENSIONS in src/ast/parallel-indexer.ts; a language in that list with no INDEX_SPECS entry here is a gap in THIS instrument, not in production.
+project index: NOT USED — this is the per-file population, which is NOT the one production parses (re-run with --index to measure that one)
 excluded from that population: 2 tracked-but-absent/unreadable + 2 over the 1 MB cap (largest 2.5 MB) — above the cap the engine extracts structurally, not as an analyzer
 parse failures: 0   degraded (regex fallback): 0
 endpoint keys indexed: name + 1541 qualifiedName alias(es). A lane that publishes a file-scoped qualified name and targets that path is measured, not missed.
@@ -40,7 +28,7 @@ uses          21838    5220      0         1951       0          4577        605
 contains      13222    13222     5774      0          0          0           0       0       0        0        0       0         0        0
 imports       6        0         0         0          0          6           0       0       0        0        0       0         0        0
 references    395      228       0         12         1          1           5       0       0        149      0       0         0        0
-exports       1        0         0         0          0          0           0       0       0        0        0       1         0        0
+exports       1        0         0         0          0          1           0       0       0        0        0       0         0        0
 extends       0        0         0         0          0          0           0       0       0        0        0       0         0        0
 implements    0        0         0         0          0          0           0       0       0        0        0       0         0        0
 overrides     8        8         0         0          0          0           0       0       0        0        0       0         0        0
@@ -50,7 +38,7 @@ renders       0        0         0         0          0          0           0  
 mixes_in      0        0         0         0          0          0           0       0       0        0        0       0         0        0
 part_of       0        0         0         0          0          0           0       0       0        0        0       0         0        0
 ---------------------------------------------------------------------------------------------
-TOTAL         41025    18916     5774      1963       1          6850        6384    0       0        6911     0       1         0        0
+TOTAL         41025    18916     5774      1963       1          6851        6384    0       0        6911     0       0         0        0
 collRes = of `resolved`: the target had MORE THAN ONE declaration, so production's tie-break chose the row — the indexer measures 37,318 of 49,729 such picks as WRONG · extOK = external claim the PROJECT CONFIRMS · ext? = claim no check can reach (no identifier owner, and no project fact for it) · extFAIL = claim the project REFUTES, counted against the lane
 bindOK = a target SPELLED as a binding (`<callable>\u0000<binding>`), which no declaration can answer · bind? = a separator with nothing after it · bindFAIL = marked as a binding but spelled so it CAN name a declaration, counted against the lane
 causeOK = bucket 3: the target names nothing here and the edge DECLARED why (a base beyond the run's reach), so it is stated rather than claimed — NEVER folded into resolved · causeFAIL = a declared cause whose own reason does not check out, counted against the lane
@@ -60,33 +48,36 @@ separator tripwire: 0 published key(s) contain `\u0000` of 41025 edges measured 
 EDGES A MARKER SET EXPLAINS — NOT-RESOLVED, PLUS BINDINGS (diagnostic, PER PROJECT scope, up to 5 marker sets per type ordered by amb+unresolved, then any binding-bearing set):
 type          metadata KEYS on the edge                           resolved  amb      unres    extClaim  binding  cause
 --------------------------------------------------------------------------------------------------------------------------
-calleeExpression+embeddedLang+embeddedLineOffset+htmlEmbedded  238       0        2232     0         0        0
-calleeExpression+embeddedLang+embeddedLineOffset+htmlEmbedded+owner+ownerEvidence  0         0        31       0         0        0
-calleeExpression+embeddedLang+embeddedLineOffset+htmlEmbedded+localBinding  0         0        0        0         2490     0
-htmlSpecific+resourceType                           0         0        1710     0         0        0
-confidenceReason+htmlSpecific+isNavigation+resourceType  0         0        1649     0         0        0
-htmlSpecific+isInternalAnchor                       3766      1405     0        0         0        0
-embeddedLang+embeddedLineOffset+htmlEmbedded+isFieldAccess+receiverRoot  10        2        724      0         0        0
-htmlSpecific+isLabelAssociation                     732       486      0        0         0        0
-bareRead+embeddedLang+embeddedLineOffset+htmlEmbedded+isFieldAccess+localBinding+localBindingScope  0         0        0        0         1958     0
-bareRead+embeddedLang+embeddedLineOffset+htmlEmbedded+isFieldAccess+localBinding  0         0        0        0         1084     0
-bareRead+callReceiver+embeddedLang+embeddedLineOffset+htmlEmbedded+isFieldAccess+localBinding+localBindingScope  0         0        0        0         363      0
-bareRead+callReceiver+embeddedLang+embeddedLineOffset+htmlEmbedded+isFieldAccess+localBinding  0         0        0        0         318      0
-chainRoot+embeddedLang+embeddedLineOffset+htmlEmbedded+isFieldAccess+localBinding+localBindingScope  0         0        0        0         258      0
-chainRoot+embeddedLang+embeddedLineOffset+htmlEmbedded+isFieldAccess+localBinding  0         0        0        0         47       0
-embeddedLang+embeddedLineOffset+htmlEmbedded+isTemplateInterpolation+localBinding  0         0        0        0         4        0
-bareRead+embeddedLang+embeddedLineOffset+htmlEmbedded+importedBinding+isFieldAccess  0         0        0        0         3        0
+calls         bindReason+calleeExpression+embeddedLang+embeddedLineOffset+htmlEmbedded+javascriptUnresolvedReceiver  52        0        1672     0         0        0
+calls         bindReason+calleeExpression+embeddedLang+embeddedLineOffset+htmlEmbedded  4         0        310      0         0        0
+calls         calleeExpression+embeddedLang+embeddedLineOffset+htmlEmbedded  182       0        248      0         0        0
+calls         bindReason+calleeExpression+embeddedLang+embeddedLineOffset+htmlEmbedded+owner+ownerEvidence  0         0        32       0         0        0
+calls         bindReason+calleeExpression+embeddedLang+embeddedLineOffset+hostGlobal+htmlEmbedded+javascriptUnresolvedReceiver  0         0        1        0         0        0
+calls         calleeExpression+embeddedLang+embeddedLineOffset+htmlEmbedded+localBinding  0         0        0        0         2490     0
+uses          htmlSpecific+resourceType                           0         0        1710     0         0        0
+uses          confidenceReason+htmlSpecific+isNavigation+resourceType  0         0        1649     0         0        0
+uses          htmlSpecific+isInternalAnchor                       3766      1405     0        0         0        0
+uses          bindReason+embeddedLang+embeddedLineOffset+htmlEmbedded+isFieldAccess+receiverRoot  10        2        724      0         0        0
+uses          htmlSpecific+isLabelAssociation                     732       486      0        0         0        0
+uses          bareRead+embeddedLang+embeddedLineOffset+htmlEmbedded+isFieldAccess+localBinding+localBindingScope  0         0        0        0         1958     0
+uses          bareRead+embeddedLang+embeddedLineOffset+htmlEmbedded+isFieldAccess+localBinding  0         0        0        0         1084     0
+uses          bareRead+callReceiver+embeddedLang+embeddedLineOffset+htmlEmbedded+isFieldAccess+localBinding+localBindingScope  0         0        0        0         363      0
+uses          bareRead+callReceiver+embeddedLang+embeddedLineOffset+htmlEmbedded+isFieldAccess+localBinding  0         0        0        0         318      0
+uses          chainRoot+embeddedLang+embeddedLineOffset+htmlEmbedded+isFieldAccess+localBinding+localBindingScope  0         0        0        0         258      0
+uses          chainRoot+embeddedLang+embeddedLineOffset+htmlEmbedded+isFieldAccess+localBinding  0         0        0        0         47       0
+uses          embeddedLang+embeddedLineOffset+htmlEmbedded+isTemplateInterpolation+localBinding  0         0        0        0         4        0
+uses          bareRead+embeddedLang+embeddedLineOffset+htmlEmbedded+importedBinding+isFieldAccess  0         0        0        0         3        0
   ⋯ OMITTED   10 further marker set(s) NOT printed above          708       58       494      0         0        0
                 ^ add these to the rows above or the type will not
-declaredKind+declaredName+embeddedLang+embeddedLineOffset+htmlEmbedded+importedBindings+module  0         0        5        0         0        0
-embeddedLang+embeddedLineOffset+htmlEmbedded+importSource+importSpecifier+isCssImport  0         0        1        0         0        0
-htmlSpecific+idrefKind+idrefList+isIdref            100       11       0        0         0        0
-htmlSpecific+idrefKind+isIdref                      15        1        0        0         0        0
-embeddedLang+embeddedLineOffset+htmlEmbedded+relationshipType  0         0        1        0         0        0
-embeddedLang+embeddedLineOffset+htmlEmbedded+localBinding+relationshipType  0         0        0        0         149      0
-cjsForm+embeddedLang+embeddedLineOffset+fileLevel+htmlEmbedded+moduleExports+moduleExportsForm+moduleExportsProperty+scopeName+viaCommonJs  0         0        0        0         1        0
-embeddedLang+embeddedLineOffset+htmlEmbedded        0         0        3        0         0        0
-embeddedLang+embeddedLineOffset+htmlEmbedded+localBinding  0         0        0        0         237      0
+imports       declaredKind+declaredName+embeddedLang+embeddedLineOffset+htmlEmbedded+importedBindings+module  0         0        5        0         0        0
+imports       embeddedLang+embeddedLineOffset+htmlEmbedded+importSource+importSpecifier+isCssImport  0         0        1        0         0        0
+references    htmlSpecific+idrefKind+idrefList+isIdref            100       11       0        0         0        0
+references    htmlSpecific+idrefKind+isIdref                      15        1        0        0         0        0
+references    embeddedLang+embeddedLineOffset+htmlEmbedded+relationshipType  0         0        1        0         0        0
+references    embeddedLang+embeddedLineOffset+htmlEmbedded+localBinding+relationshipType  0         0        0        0         149      0
+exports       cjsForm+embeddedLang+embeddedLineOffset+fileLevel+htmlEmbedded+scopeName+viaCommonJs  0         0        1        0         0        0
+instantiates  embeddedLang+embeddedLineOffset+htmlEmbedded        0         0        3        0         0        0
+instantiates  embeddedLang+embeddedLineOffset+htmlEmbedded+localBinding  0         0        0        0         237      0
 --------------------------------------------------------------------------------------------------------------------------
 extClaim = a claim on this marker set the project VERIFIED or that no check can reach · binding = edges on this marker set SPELLED as a binding · cause = edges on this marker set whose analyzer DECLARED why it could not reach the base (bucket 3; never a resolution, and its own column so it cannot be mistaken for one). Grouped by KEY only: a value would split one marker into a signature per symbol it names.
 
@@ -98,7 +89,7 @@ uses          21838    3105      4285       4449        0
 contains      13222    13222     0          0           0
 imports       6        0         0          6           0
 references    395      178       62         1           0
-exports       1        0         0          0           0
+exports       1        0         0          1           0
 extends       0        0         0          0           0
 implements    0        0         0          0           0
 overrides     8        8         0          0           0
@@ -108,7 +99,7 @@ renders       0        0         0          0           0
 mixes_in      0        0         0          0           0
 part_of       0        0         0          0           0
 -----------------------------------------------------------------
-TOTAL         41025    16861     4628       6370        0
+TOTAL         41025    16861     4628       6371        0
 
 BINDING INTENT — the EXACT test beside the count model's upper bound (resolvedAmongCollision):
   intended = a declaration in the edge's OWN FILE ON the edge's own line answers to the target
@@ -181,23 +172,23 @@ AMBIGUOUS / UNRESOLVED TARGETS (worklist; counts sampled per type — don't read
     unres  Function
     ^ amb: showing 4 of 7 collected · unres: showing 1 of 1 collected. THIS LIST IS A SAMPLE — read TABLE 1 for the full counts.
   exports
-    unres  configuration-cache-report   [binding claim REFUTED — the target can name a declaration]
+    unres  configuration-cache-report
     ^ amb: showing 0 of 0 collected · unres: showing 1 of 1 collected. THIS LIST IS A SAMPLE — read TABLE 1 for the full counts.
   instantiates
     unres  EventSource
     unres  NumberFormat
     ^ amb: showing 0 of 0 collected · unres: showing 2 of 2 collected. THIS LIST IS A SAMPLE — read TABLE 1 for the full counts.
 
-VERDICT: FAIL — CLAUSE 1 (every edge resolves, or carries a claim the project verifies) FAILS — 8813 ambiguous/unresolved + 1 refuted claim(s) + 0 claim(s) no check can reach (ext? 0, bind? 0)  ||  CLAUSE 4 (extFAIL / bindFAIL / causeFAIL = 0) FAILS — extFAIL 0 · bindFAIL 1 · causeFAIL 0  --  1963 ambiguous + 6850 unresolved of 41025 edges, resolved against the file's OWN PROJECT (production's scope), and 1 binding claim(s) REFUTED — a target marked as a binding whose spelling can name a declaration
+VERDICT: FAIL — CLAUSE 1 (every edge resolves, or carries a claim the project verifies) FAILS — 8814 ambiguous/unresolved + 0 refuted claim(s) + 0 claim(s) no check can reach (ext? 0, bind? 0)  --  1963 ambiguous + 6851 unresolved of 41025 edges, resolved against the file's OWN PROJECT (production's scope)
   clause 1 FAIL — every edge resolves, or carries a claim the project verifies
-           8813 ambiguous/unresolved + 1 refuted claim(s) + 0 claim(s) no check can reach (ext? 0, bind? 0)
+           8814 ambiguous/unresolved + 0 refuted claim(s) + 0 claim(s) no check can reach (ext? 0, bind? 0)
   clause 2 ok   — every ambiguous/unresolved edge classified by a NAMED cause, with a measured count
-           no edge carries a declared cause (residual 8813)
+           no edge carries a declared cause (residual 8814)
   clause 3 ok   — each cause fixed over the SAME population, or ruled with a RUN FALSIFIER
            no declared cause carries a count, so there is nothing to rule
-  clause 4 FAIL — extFAIL / bindFAIL / causeFAIL = 0
-           extFAIL 0 · bindFAIL 1 · causeFAIL 0
-  (the same edges under the pooled corpus key space: 4628 ambiguous + 6370 unresolved — that number is about the CORPUS's name collisions, not about resolution as production performs it)
+  clause 4 ok   — extFAIL / bindFAIL / causeFAIL = 0
+           extFAIL 0 · bindFAIL 0 · causeFAIL 0
+  (the same edges under the pooled corpus key space: 4628 ambiguous + 6371 unresolved — that number is about the CORPUS's name collisions, not about resolution as production performs it)
 instrument self-test: PASS (control fired)
 
 Scope of a PASS: this population, this analyzer digest, resolution only. It does NOT

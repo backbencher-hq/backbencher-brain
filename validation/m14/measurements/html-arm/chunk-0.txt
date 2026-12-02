@@ -1,22 +1,3 @@
-[INFO] [16:48:16] [ast-engine] tree-sitter core initialized {"wasmFile":"/tmp/bb-ts-core.wasm"}
-[INFO] [16:48:16] [ast-engine] language grammar allocated {"language":"html"}
-[INFO] [16:48:16] [ast-engine] language parser loaded {"language":"html","wasmPath":"/tmp/bb-wasm_tree-sitter-html_tree-sitter-html.wasm_16_8eddvlq"}
-[INFO] [16:48:16] [ast-engine] language grammar allocated {"language":"javascript"}
-[INFO] [16:48:16] [ast-engine] language parser loaded {"language":"javascript","wasmPath":"/home/ishaq2321/mcp/backbencher-brain/node_modules/tree-sitter-javascript/tree-sitter-javascript.wasm"}
-[INFO] [16:48:54] [ast-engine] language parser loaded {"language":"javascript","wasmPath":"/home/ishaq2321/mcp/backbencher-brain/node_modules/tree-sitter-javascript/tree-sitter-javascript.wasm"}
-[INFO] [16:49:11] [ast-engine] language parser loaded {"language":"javascript","wasmPath":"/home/ishaq2321/mcp/backbencher-brain/node_modules/tree-sitter-javascript/tree-sitter-javascript.wasm"}
-[INFO] [16:49:21] [ast-engine] language parser loaded {"language":"html","wasmPath":"/tmp/bb-wasm_tree-sitter-html_tree-sitter-html.wasm_16_12c77n37"}
-[INFO] [16:49:21] [ast-engine] language parser loaded {"language":"javascript","wasmPath":"/home/ishaq2321/mcp/backbencher-brain/node_modules/tree-sitter-javascript/tree-sitter-javascript.wasm"}
-[INFO] [16:49:27] [ast-engine] language parser loaded {"language":"javascript","wasmPath":"/home/ishaq2321/mcp/backbencher-brain/node_modules/tree-sitter-javascript/tree-sitter-javascript.wasm"}
-[INFO] [16:49:36] [ast-engine] language parser loaded {"language":"javascript","wasmPath":"/home/ishaq2321/mcp/backbencher-brain/node_modules/tree-sitter-javascript/tree-sitter-javascript.wasm"}
-[INFO] [16:49:44] [ast-engine] language parser loaded {"language":"html","wasmPath":"/tmp/bb-wasm_tree-sitter-html_tree-sitter-html.wasm_16_1cxoj5m5"}
-[INFO] [16:49:44] [ast-engine] language parser loaded {"language":"javascript","wasmPath":"/home/ishaq2321/mcp/backbencher-brain/node_modules/tree-sitter-javascript/tree-sitter-javascript.wasm"}
-[INFO] [16:50:00] [ast-engine] language parser loaded {"language":"javascript","wasmPath":"/home/ishaq2321/mcp/backbencher-brain/node_modules/tree-sitter-javascript/tree-sitter-javascript.wasm"}
-[INFO] [16:50:11] [ast-engine] language parser loaded {"language":"javascript","wasmPath":"/home/ishaq2321/mcp/backbencher-brain/node_modules/tree-sitter-javascript/tree-sitter-javascript.wasm"}
-[INFO] [16:50:23] [ast-engine] language parser loaded {"language":"html","wasmPath":"/tmp/bb-wasm_tree-sitter-html_tree-sitter-html.wasm_16_1uzj4o1g"}
-[INFO] [16:50:24] [ast-engine] language parser loaded {"language":"javascript","wasmPath":"/home/ishaq2321/mcp/backbencher-brain/node_modules/tree-sitter-javascript/tree-sitter-javascript.wasm"}
-[INFO] [16:50:36] [ast-engine] language parser loaded {"language":"javascript","wasmPath":"/home/ishaq2321/mcp/backbencher-brain/node_modules/tree-sitter-javascript/tree-sitter-javascript.wasm"}
-[INFO] [16:50:55] [ast-engine] language parser loaded {"language":"javascript","wasmPath":"/home/ishaq2321/mcp/backbencher-brain/node_modules/tree-sitter-javascript/tree-sitter-javascript.wasm"}
   qualified-name join: 0 row(s) resolved by the qualified-name join (the name model alone would not have resolved them) — slash branch: 0 of 239034 row(s) asked · namespace branch: 0 of 113984 row(s) asked
   case fold (project key space): 0 row(s) moved from unresolved to a declaration whose spelling differs only in case (this language is not opt-in: the fold is inert)
   module-qualified resolution: 0 row(s) retargeted from '<Module>.<name>' to the leaf, because the claimed module's file is the ONE file in the repo declaring that name
@@ -29,7 +10,7 @@ population: 2000 parsed of 2000 sampled (corpus has 8879 .html,htm,xhtml,hbs,twi
 population: ★ THIS RUN IS A CHUNK, NOT A POPULATION — admitted files [0, 2000) of 8879, and 2000 of them were measured.
 population: the chunk is a SLICE of the admitted set, not a stride of it, so it is DISJOINT from a chunk at another offset and the chunks COVER the population when walked from offset 0.
 population: admitted extensions = .html, .htm, .xhtml, .hbs, .twig, .pug, .erb, .mustache, .ejs, .liquid, .njk, .jinja, .j2 (SOURCE: the CALLER'S ARGUMENT (an explicit set — deliberate, and the table's set is printed beside it)) (the ROUTER'S ONE TABLE says: .html, .htm, .xhtml, .hbs, .twig, .pug, .erb, .mustache, .ejs, .liquid, .njk, .jinja, .j2 — SAME as this run) (13 spellings) — PLUS a bare BASENAME equal to any of them WHEN THE ROUTER'S OWN DETECTION GIVES IT TO THIS LANE (`Makefile` has no extension to match, and an extension-only rule measured 129 files where the production router admits 8879 for THIS lane in THIS run — but the router's verdict is a LANGUAGE, not a spelling: `dart-sdk/sdk/bin/dart` is a bash script and is NOT this lane's file).
-project index: USED — 0 repo index(es) (0 built, 0 from cache, 0 damaged) over 0 file(s) — the files THIS RUN sampled, so an index over a stride sample is not a project index (run with maxFiles 0 for the real one). Passed as { projectIndex } exactly as `pool-worker.ts` parse_batch does. INDEX-ASSISTED POPULATION, and the distinction is not academic: with the index IN, cross-file base resolution and the widened type-visibility gate are measured. THE GATE'S PROJECT-INDEX POPULATION is clojure, cpp, dart, fsharp, java, javascript, protobuf, python, ruby, scss, solidity, typescript (the languages `INDEX_SPECS` can build an index for). For those, this population IS production's; for every other language the analyzer is parsed with NO context and behaves as this run's --index-less arm does, so its counts are not comparable to a --index-less run. Production's own list is PROJECT_INDEX_EXTENSIONS in src/ast/parallel-indexer.ts; a language in that list with no INDEX_SPECS entry here is a gap in THIS instrument, not in production.
+project index: NOT USED — this is the per-file population, which is NOT the one production parses (re-run with --index to measure that one)
 excluded from that population: 2 tracked-but-absent/unreadable + 2 over the 1 MB cap (largest 2.5 MB) — above the cap the engine extracts structurally, not as an analyzer
 parse failures: 0   degraded (regex fallback): 0
 endpoint keys indexed: name + 7959 qualifiedName alias(es). A lane that publishes a file-scoped qualified name and targets that path is measured, not missed.
@@ -65,15 +46,15 @@ separator tripwire: 0 published key(s) contain `\u0000` of 353018 edges measured
 EDGES A MARKER SET EXPLAINS — NOT-RESOLVED, PLUS BINDINGS (diagnostic, PER PROJECT scope, up to 5 marker sets per type ordered by amb+unresolved, then any binding-bearing set):
 type          metadata KEYS on the edge                           resolved  amb      unres    extClaim  binding  cause
 --------------------------------------------------------------------------------------------------------------------------
-calleeExpression+embeddedLang+embeddedLineOffset+externalClaimReason+externalReason+externalReceiver+htmlEmbedded+isExternalTarget  2         1987     0        13923     0        0
-calleeExpression+embeddedLang+embeddedLineOffset+htmlEmbedded  4         0        4        0         0        0
-calleeExpression+embeddedLang+embeddedLineOffset+htmlEmbedded+localBinding  0         0        0        0         2        0
-htmlSpecific+resourceType                           0         0        25862    0         0        0
-embeddedLang+embeddedLineOffset+htmlEmbedded+isFieldAccess  0         0        3978     0         0        0
-confidenceReason+htmlSpecific+isNavigation+resourceType  0         0        407      0         0        0
-bareRead+callReceiver+embeddedLang+embeddedLineOffset+htmlEmbedded+isFieldAccess  0         0        2        0         0        0
-bareRead+embeddedLang+embeddedLineOffset+htmlEmbedded+isFieldAccess+localBinding  0         0        0        0         3981     0
-htmlSpecific+idrefKind+idrefList+isIdref            0         1989     0        0         0        0
+calls         bindReason+calleeExpression+embeddedLang+embeddedLineOffset+externalClaimReason+externalReason+externalReceiver+htmlEmbedded+isExternalTarget+javascriptUnresolvedReceiver  2         1987     0        5967      0        0
+calls         bindReason+calleeExpression+embeddedLang+embeddedLineOffset+htmlEmbedded+javascriptUnresolvedReceiver  2         0        4        0         0        0
+calls         calleeExpression+embeddedLang+embeddedLineOffset+htmlEmbedded+localBinding  0         0        0        0         2        0
+uses          htmlSpecific+resourceType                           0         0        25862    0         0        0
+uses          bindReason+embeddedLang+embeddedLineOffset+htmlEmbedded+isFieldAccess  0         0        3978     0         0        0
+uses          confidenceReason+htmlSpecific+isNavigation+resourceType  0         0        407      0         0        0
+uses          bareRead+callReceiver+embeddedLang+embeddedLineOffset+htmlEmbedded+isFieldAccess  0         0        2        0         0        0
+uses          bareRead+embeddedLang+embeddedLineOffset+htmlEmbedded+isFieldAccess+localBinding  0         0        0        0         3981     0
+references    htmlSpecific+idrefKind+idrefList+isIdref            0         1989     0        0         0        0
 --------------------------------------------------------------------------------------------------------------------------
 extClaim = a claim on this marker set the project VERIFIED or that no check can reach · binding = edges on this marker set SPELLED as a binding · cause = edges on this marker set whose analyzer DECLARED why it could not reach the base (bucket 3; never a resolution, and its own column so it cannot be mistaken for one). Grouped by KEY only: a value would split one marker into a signature per symbol it names.
 
