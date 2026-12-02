@@ -161,9 +161,35 @@ const HTML_BUILTIN_TAGS = new Set([
   "font-face-src", "font-face-uri", "glyph", "hkern", "missing-glyph", "vkern",
 ])
 
+/**
+ * VUE'S OWN BUILT-IN COMPONENTS — MARKUP, NOT USAGES. BOTH SPELLINGS.
+ *
+ * THE DEFECT THIS FIXES (measured 2026-12-02, vue lane). The set held only the KEBAB spelling,
+ * but Vue's compiler accepts the PascalCase spelling as the SAME builtin: `<keep-alive>` and
+ * `<KeepAlive>` are one component. So `<Transition>`, `<KeepAlive>`, `<Teleport>`, `<Suspense>`
+ * and `<TransitionGroup>` — the spelling the ecosystem actually writes, and the one Vue's own
+ * docs use — slipped past the filter and were published as `renders` targets: a row describing
+ * a component that does not exist, which nothing in an aggregate can show.
+ *
+ * MEASURED on the whole admitted population (1,155 .vue files): **4 fabricated rows**, all
+ * `Transition`, all in element-plus docs pages (`vp-demo` / `vp-nav-full` / `vp-overlay` /
+ * `vp-subnav`), e.g. `vp-overlay.vue:8` writes `<Transition name="el-fade-in">` with no import
+ * and no `components:` registration — it is Vue's builtin, and the old filter let it through.
+ *
+ * WHY THE FIX IS SAFE (measured, not assumed): zero files in the corpus IMPORT or REGISTER a
+ * component named Transition / TransitionGroup / KeepAlive / Teleport / Suspense / Fragment, and
+ * `Component` appears only as a TYPE import (`import type { Component } from 'vue'`) that is
+ * never rendered. So no declared component can be swallowed by this list.
+ *
+ * The kebab spellings are kept because both are legal in a template; dropping either would
+ * reintroduce the same class for the other spelling.
+ */
 const VUE_BUILTIN_TAGS = new Set([
   "component", "transition", "transition-group", "keep-alive", "teleport", "suspense",
   "fragment",
+  // THE PASCALCASE SPELLINGS — the same builtins, and the ones the corpus writes.
+  "Component", "Transition", "TransitionGroup", "KeepAlive", "Teleport", "Suspense",
+  "Fragment",
 ])
 
 // F9 (master review 2026-09-30): namespaces the vue compiler resolves as

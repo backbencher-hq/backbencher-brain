@@ -1,0 +1,49 @@
+{
+  "fixtureId": "vue/builtin-pascal-spelling",
+  "language": "vue",
+  "authoredBeforeAnalyzerRun": true,
+  "rationale": "MEASURED DEFECT, 2026-12-02 (vue lane). Vue's compiler accepts the PascalCase spelling of its own builtins as the SAME builtin: `<keep-alive>` and `<KeepAlive>` are one component. The analyzer's VUE_BUILTIN_TAGS held only the KEBAB spelling, so `<Transition>`, `<TransitionGroup>`, `<KeepAlive>`, `<Teleport>`, `<Suspense>`, `<Component>` and `<Fragment>` slipped past the markup filter and were published as `renders` targets — a row describing a component the source does not contain, which no aggregate can show. MEASURED on the whole admitted population (1,155 .vue files): 4 fabricated rows, all `Transition`, all element-plus docs pages (vp-demo / vp-nav-full / vp-overlay / vp-subnav); `vp-overlay.vue:8` writes `<Transition name=\"el-fade-in\">` with no import and no `components:` registration. The fix adds the PascalCase spellings; this fixture FAILS without it (7 forbidRelationships below fire) and passes with it. SAFETY, measured not assumed: zero corpus files import or register a component named Transition/TransitionGroup/KeepAlive/Teleport/Suspense/Fragment, and `Component` appears only as a `import type` never rendered — so the added list cannot swallow a declared component. `RealChild` is the positive control: the filter must not silence a real component written beside the builtins.",
+  "expectSymbols": [
+    {
+      "name": "builtin-pascal-spelling",
+      "kind": "class"
+    }
+  ],
+  "expectRelationships": [
+    {
+      "type": "renders",
+      "from": "builtin-pascal-spelling",
+      "target": "RealChild"
+    }
+  ],
+  "forbidRelationships": [
+    {
+      "type": "renders",
+      "target": "Transition"
+    },
+    {
+      "type": "renders",
+      "target": "TransitionGroup"
+    },
+    {
+      "type": "renders",
+      "target": "KeepAlive"
+    },
+    {
+      "type": "renders",
+      "target": "Teleport"
+    },
+    {
+      "type": "renders",
+      "target": "Suspense"
+    },
+    {
+      "type": "renders",
+      "target": "Component"
+    },
+    {
+      "type": "renders",
+      "target": "Fragment"
+    }
+  ]
+}
