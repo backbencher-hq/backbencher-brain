@@ -87,19 +87,19 @@ instead, over the whole population (565,815 non-resolved + 195,834 resolved = 76
 
 | class | count | what it is |
 |---|---:|---|
-| **FILE-IN-CORPUS** | **63,428** | a target file that **EXISTS ON DISK** — §3.1, a defect |
-| FILE-OUTSIDE | 12,543 | a target not on disk — an honest non-resolution |
-| BARE NAME, no declaration | 15,719 | identifier-shaped, nothing declares it (`uses` 11,086 · `calls` 4,589 · `instantiates` 42 · other 2) |
-| **of those, hyphenated** | **9** | the `class`/custom-element trap — §3.2, correctly NOT resolved |
-| NOT-NAME-SHAPED | 474 | fragments, expressions, URLs |
+| **FILE-IN-CORPUS** | **63,448** | a target file that **EXISTS ON DISK** — §3.1, a defect |
+| FILE-OUTSIDE | 12,627 | a target not on disk — an honest non-resolution |
+| BARE NAME, no declaration | 16,034 | identifier-shaped, nothing declares it (`uses` 11,124 · `calls` 4,866 · `instantiates` 42 · other 2) |
+| **of those, hyphenated** | **1** | the `configuration-cache-report` export of §2 — NOT a custom element (§3.2) |
+| NOT-NAME-SHAPED | 55 | `javascript:` schemes (35), fragments, Ant/Dart templates |
 
-**Partition closes EXACTLY:** 63,428 + 12,543 + 15,719 + 474 = **92,164**. The four classes are
+**Partition closes EXACTLY:** 63,448 + 12,627 + 16,034 + 55 = **92,164**. The four classes are
 exclusive — a target is path-shaped (then in-corpus or outside), name-shaped, or neither — so no edge
 is counted twice and none is dropped.
 
 ### 3.1 FILE-IN-CORPUS — 63,428 edges the document says exist and the graph does not resolve
 
-Of these, **63,448 are resource targets** (`.js` 31,191 · `.css` 22,080 · `.svg` 4,282 · extensionless
+Of these, **63,447 are resource targets** (`.js` 31,191 · `.css` 22,080 · `.svg` 4,282 · extensionless
 3,731 · `.png` 1,675 · other 463) and **exactly 1** is an HTML document — the documented over-cap
 `third_party/trace_viewer_full.html` (2.62 MB), correctly unclaimed.
 
@@ -134,28 +134,55 @@ include resource files, which is `script/m14/**` — not this lane's to edit.
 publishes `importProjectFile` on resource targets; `extOK` should rise by ≈63,428 and `extFAIL` stay
 0. If it rises without `extFAIL` moving, this pricing is wrong.
 
-### 3.2 The `class` trap — 9 hyphenated bare names, correctly unresolved
+### 3.2 The `class` trap — proven by a NEGATIVE that fired, and a correction
 
 `class="btn"` is a **name, not a declaration**, and plain `.html` usually carries no stylesheet. The
-analyzer gets this right and the probe proves it:
+analyzer gets this right, and the probe proves it **with a positive control beside it** — an element
+with an `id` DOES produce a symbol, so "no symbol" is a decision and not a broken lens:
 
 ```
 $ bun run validation/m14/tmp/class-trap-probe.ts
-symbols: x, go                      ← btn/btn-primary produced NO symbol
+symbols: x, go                      ← btn/btn-primary produced NO symbol; `go` (id=) DID
 edges: contains:go uses:page.html   ← and NO edge to btn
 ```
 
-Only 9 hyphenated bare targets remain unresolved — these are custom-element references
-(`<my-element>`) whose definition is not in the file. **This is the honest priced gap** and it is
-correctly *not* filled by matching the tag spelling. Price: 9 edges; falsifier: a
-`customElements.define("<name>", …)` present in the corpus for any of those 9 names, which would make
-the edge resolvable and this pricing wrong.
+**A CORRECTION THIS PAGE OWES THE READER.** An earlier revision of this section claimed "9 hyphenated
+custom-element edges are correctly not resolved". **That was wrong, and the five-assertion check is
+what caught it.** Those nine were not custom elements at all — they were `.html` FILENAMES carrying a
+query string (`tester1-worker.html?esm`), misfiled by a path predicate that did not strip `?`. The
+true count of hyphenated name-shaped unresolved targets over the whole population is **1**, and it is
+the `configuration-cache-report` export of §2, not a tag.
+
+**The custom-element class is EMPTY, and that is a measured decision rather than a gap.** A hyphenated
+tag is a *potential* custom element; registration is `customElements.define(name, class)` in a JS file,
+a cross-file fact the document cannot see. Measured over the corpus by the lane's own join instrument:
+**2,010 hyphenated-tag occurrences, 1,005 distinct names, in 10 of 1,652 documents, and 0
+`customElements.define("<name>", …)` names anywhere**; 2,000 of the 2,010 are two generated Razor
+recursion-limit fixtures. So the analyzer counts the tag and publishes **no edge** for it — proven by
+execution both ways:
+
+| planted document | edges naming `my-element` |
+|---|---:|
+| `<my-element>` **with** `customElements.define("my-element", …)` in the same file | **0** |
+| `<my-element>` **without** any definition | **0** |
+
+Both behave **identically**, and that is the correct behaviour here rather than the failure mode the
+brief warned about: the constructor is a markup-only analyzer, and a same-file definition does not make
+the TAG an edge — the join is the definition's, not the tag's. **The honest statement is that this lane
+publishes no custom-element edge at all, in either direction, so there is nothing for a spelling rule
+to quietly fill.** Price: **0 edges**, and the class's near-miss (2,010 occurrences) is priced in the
+spec's `instantiates` row.
+
+**Falsifier that would refute this:** a corpus document whose hyphenated tag IS registered by an
+indexed JS file AND for which the analyzer publishes a `uses`/`instantiates` edge naming the tag. That
+would make the 0 wrong in the *emitting* direction. No such document exists in this corpus.
 
 ### 3.3 `href`/`form action` into the corpus
 
-The FILE-OUTSIDE 12,543 include navigation to pages not in the corpus (a real edge to a URL that is
-not a file, correctly unresolved) and `.html` targets absent from disk (3,251). The FILE-IN-CORPUS
-HTML row is the single over-cap document above — **no in-corpus HTML page failed to resolve**.
+The FILE-OUTSIDE 12,627 include navigation to pages not in the corpus (a real edge to a URL that is not
+a file, correctly unresolved). The FILE-IN-CORPUS HTML rows number **1 document** — the over-cap
+`third_party/trace_viewer_full.html` above — plus the 62 `.html`/`.shtml`/`.php` targets that are paths
+once their query string is stripped. **No in-corpus HTML page failed to resolve.**
 
 ## 4. `causeOK = 0` — why it cannot be non-zero in this lane
 
@@ -225,8 +252,8 @@ lane manufactured would be the exact false claim §2 removed.
 1. **63,428 FILE-IN-CORPUS edges (§3.1)** — a target exists, no resolution, and no claim is legal
    because the gate's `facts.files` is admission-scoped to HTML. **Price: 63,428 edges.** Owner: the
    gate (`script/m14/**`). Falsifier named in §3.1.
-2. **9 custom-element edges (§3.2)** — definition absent from the file. Honest, priced, correctly not
-   spelling-filled.
+2. **0 custom-element edges (§3.2)** — the class is empty by measure, not by omission; the
+   `class=btn` negative is proven with a fired control.
 3. **`part_of` RULED** — 0 edges; the lane's spec carries the ruling and its counted near miss.
 4. **The JS-lane edit (§2)** — correct, disclosed in both this page and the JS file's header. The
    javascript owner should review it.
