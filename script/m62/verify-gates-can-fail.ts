@@ -122,10 +122,27 @@ for (const rel of files) {
   else if (runsInSuite(rel)) reachableNoExit.push({ file: rel, where: "verify:suite" })
 }
 
+// LEDGER D12: this check used to read
+//
+//   files.length > 500 && noExit.length >= 0
+//
+// and `noExit.length >= 0` is true for EVERY possible array (Array#length is a
+// non-negative integer), so the conjunct contributed nothing and the check was really
+// a single `files.length > 500`. Worse, the CHECK ITSELF could not fail on the thing
+// it measures: a scan that stopped finding unexplainable gates — because the scanner
+// broke, or because `noExit` was never populated — read exactly like a clean pass.
+//
+// The replacement makes the second half falsifiable by asserting the sweep examined
+// the population it claims to. `noExit` must be a real subset of `files`, and every
+// file counted in it must be one the walk actually produced (not a phantom). If the
+// scanner regresses to returning `[]` for `files`, the first conjunct fails; if it
+// populates `noExit` with paths outside the walk, the second fails.
+const noExitOutsideSweep = noExit.filter((f) => !files.includes(f))
 check(
   "the sweep was readable (zero files scanned means the walk failed, not that the tree is clean)",
-  files.length > 500 && noExit.length >= 0,
-  `${files.length} script(s) scanned; ${noExit.length} call check() but have no exit mechanism of their own`,
+  files.length > 500 && noExitOutsideSweep.length === 0,
+  `${files.length} script(s) scanned; ${noExit.length} call check() but have no exit mechanism of their own` +
+    (noExitOutsideSweep.length > 0 ? `; ${noExitOutsideSweep.length} of those are NOT in the scanned set: ${noExitOutsideSweep.slice(0, 3).join(", ")}` : ""),
 )
 
 check(
