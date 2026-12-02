@@ -17,7 +17,7 @@
     "qualifiedNameAliases": 0,
     "metric": "ambiguous counted by DECLARATIONS (distinct-file declarations), not distinct kinds",
     "analyzer": "src/ast/real-svelte-analyzer.ts",
-    "analyzerDigest": "sha256:1d43f82152f36b56",
+    "analyzerDigest": "sha256:03484070a651bcad",
     "generated": "2026-12-02",
     "direction": "resolved and external are FLOORS (they may not decrease); ambiguous, otherUnresolved and unclassed are CEILINGS (they may not increase). The eleven terms partition the edges; the five buckets are their DECLARED COARSENING (see rules.classMapping).",
     "population": "parsed=6147/6147 admitted=6147 exts=svelte index=no",
