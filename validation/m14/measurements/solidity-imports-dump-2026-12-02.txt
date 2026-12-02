@@ -1,0 +1,1108 @@
+DUMP	imports	externalVerified	../utils/Context.sol	/home/ishaq2321/bb_tests/repositories/solidity/contracts/access/AccessControl.sol:6	projectFile	-	-	-
+DUMP	imports	externalVerified	../utils/introspection/ERC165.sol	/home/ishaq2321/bb_tests/repositories/solidity/contracts/access/AccessControl.sol:7	projectFile	-	-	-
+DUMP	imports	externalVerified	./IAccessControl.sol	/home/ishaq2321/bb_tests/repositories/solidity/contracts/access/AccessControl.sol:8	projectFile	-	-	-
+DUMP	imports	externalVerified	../utils/Context.sol	/home/ishaq2321/bb_tests/repositories/solidity/contracts/access/Ownable.sol:6	projectFile	-	-	-
+DUMP	imports	externalVerified	./Ownable.sol	/home/ishaq2321/bb_tests/repositories/solidity/contracts/access/Ownable2Step.sol:6	projectFile	-	-	-
+DUMP	imports	externalVerified	../../interfaces/IERC5313.sol	/home/ishaq2321/bb_tests/repositories/solidity/contracts/access/extensions/AccessControlDefaultAdminRules.sol:6	projectFile	-	-	-
+DUMP	imports	externalVerified	../../utils/introspection/IERC165.sol	/home/ishaq2321/bb_tests/repositories/solidity/contracts/access/extensions/AccessControlDefaultAdminRules.sol:7	projectFile	-	-	-
+DUMP	imports	externalVerified	../../utils/math/Math.sol	/home/ishaq2321/bb_tests/repositories/solidity/contracts/access/extensions/AccessControlDefaultAdminRules.sol:8	projectFile	-	-	-
+DUMP	imports	externalVerified	../../utils/math/SafeCast.sol	/home/ishaq2321/bb_tests/repositories/solidity/contracts/access/extensions/AccessControlDefaultAdminRules.sol:9	projectFile	-	-	-
+DUMP	imports	externalVerified	../AccessControl.sol	/home/ishaq2321/bb_tests/repositories/solidity/contracts/access/extensions/AccessControlDefaultAdminRules.sol:10	projectFile	-	-	-
+DUMP	imports	externalVerified	./IAccessControlDefaultAdminRules.sol	/home/ishaq2321/bb_tests/repositories/solidity/contracts/access/extensions/AccessControlDefaultAdminRules.sol:11	projectFile	-	-	-
+DUMP	imports	externalVerified	../../utils/introspection/ERC165.sol	/home/ishaq2321/bb_tests/repositories/solidity/contracts/access/extensions/AccessControlEnumerable.sol:6	projectFile	-	-	-
+DUMP	imports	externalVerified	../../utils/structs/EnumerableSet.sol	/home/ishaq2321/bb_tests/repositories/solidity/contracts/access/extensions/AccessControlEnumerable.sol:7	projectFile	-	-	-
+DUMP	imports	externalVerified	../AccessControl.sol	/home/ishaq2321/bb_tests/repositories/solidity/contracts/access/extensions/AccessControlEnumerable.sol:8	projectFile	-	-	-
+DUMP	imports	externalVerified	./IAccessControlEnumerable.sol	/home/ishaq2321/bb_tests/repositories/solidity/contracts/access/extensions/AccessControlEnumerable.sol:9	projectFile	-	-	-
+DUMP	imports	externalVerified	../IAccessControl.sol	/home/ishaq2321/bb_tests/repositories/solidity/contracts/access/extensions/IAccessControlDefaultAdminRules.sol:6	projectFile	-	-	-
+DUMP	imports	externalVerified	../IAccessControl.sol	/home/ishaq2321/bb_tests/repositories/solidity/contracts/access/extensions/IAccessControlEnumerable.sol:6	projectFile	-	-	-
+DUMP	imports	externalVerified	../../utils/Context.sol	/home/ishaq2321/bb_tests/repositories/solidity/contracts/access/manager/AccessManaged.sol:6	projectFile	-	-	-
+DUMP	imports	externalVerified	./AuthorityUtils.sol	/home/ishaq2321/bb_tests/repositories/solidity/contracts/access/manager/AccessManaged.sol:7	projectFile	-	-	-
+DUMP	imports	externalVerified	./IAccessManaged.sol	/home/ishaq2321/bb_tests/repositories/solidity/contracts/access/manager/AccessManaged.sol:8	projectFile	-	-	-
+DUMP	imports	externalVerified	./IAccessManager.sol	/home/ishaq2321/bb_tests/repositories/solidity/contracts/access/manager/AccessManaged.sol:9	projectFile	-	-	-
+DUMP	imports	externalVerified	../../utils/Address.sol	/home/ishaq2321/bb_tests/repositories/solidity/contracts/access/manager/AccessManager.sol:6	projectFile	-	-	-
+DUMP	imports	externalVerified	../../utils/Context.sol	/home/ishaq2321/bb_tests/repositories/solidity/contracts/access/manager/AccessManager.sol:7	projectFile	-	-	-
+DUMP	imports	externalVerified	../../utils/cryptography/Hashes.sol	/home/ishaq2321/bb_tests/repositories/solidity/contracts/access/manager/AccessManager.sol:8	projectFile	-	-	-
+DUMP	imports	externalVerified	../../utils/math/Math.sol	/home/ishaq2321/bb_tests/repositories/solidity/contracts/access/manager/AccessManager.sol:9	projectFile	-	-	-
+DUMP	imports	externalVerified	../../utils/Multicall.sol	/home/ishaq2321/bb_tests/repositories/solidity/contracts/access/manager/AccessManager.sol:10	projectFile	-	-	-
+DUMP	imports	externalVerified	../../utils/types/Time.sol	/home/ishaq2321/bb_tests/repositories/solidity/contracts/access/manager/AccessManager.sol:11	projectFile	-	-	-
+DUMP	imports	externalVerified	./IAccessManaged.sol	/home/ishaq2321/bb_tests/repositories/solidity/contracts/access/manager/AccessManager.sol:12	projectFile	-	-	-
+DUMP	imports	externalVerified	./IAccessManager.sol	/home/ishaq2321/bb_tests/repositories/solidity/contracts/access/manager/AccessManager.sol:13	projectFile	-	-	-
+DUMP	imports	externalVerified	./IAuthority.sol	/home/ishaq2321/bb_tests/repositories/solidity/contracts/access/manager/AuthorityUtils.sol:6	projectFile	-	-	-
+DUMP	imports	externalVerified	../interfaces/IERC4337.sol	/home/ishaq2321/bb_tests/repositories/solidity/contracts/account/Account.sol:6	projectFile	-	-	-
+DUMP	imports	externalVerified	../utils/cryptography/signers/AbstractSigner.sol	/home/ishaq2321/bb_tests/repositories/solidity/contracts/account/Account.sol:7	projectFile	-	-	-
+DUMP	imports	externalVerified	../utils/LowLevelCall.sol	/home/ishaq2321/bb_tests/repositories/solidity/contracts/account/Account.sol:8	projectFile	-	-	-
+DUMP	imports	externalVerified	./utils/ERC4337Utils.sol	/home/ishaq2321/bb_tests/repositories/solidity/contracts/account/Account.sol:9	projectFile	-	-	-
+DUMP	imports	externalVerified	../../interfaces/draft-IERC7579.sol	/home/ishaq2321/bb_tests/repositories/solidity/contracts/account/extensions/draft-AccountERC7579.sol:6	projectFile	-	-	-
+DUMP	imports	externalVerified	../../interfaces/IERC1271.sol	/home/ishaq2321/bb_tests/repositories/solidity/contracts/account/extensions/draft-AccountERC7579.sol:16	projectFile	-	-	-
+DUMP	imports	externalVerified	../../interfaces/IERC4337.sol	/home/ishaq2321/bb_tests/repositories/solidity/contracts/account/extensions/draft-AccountERC7579.sol:17	projectFile	-	-	-
+DUMP	imports	externalVerified	../../utils/Bytes.sol	/home/ishaq2321/bb_tests/repositories/solidity/contracts/account/extensions/draft-AccountERC7579.sol:18	projectFile	-	-	-
+DUMP	imports	externalVerified	../../utils/Calldata.sol	/home/ishaq2321/bb_tests/repositories/solidity/contracts/account/extensions/draft-AccountERC7579.sol:19	projectFile	-	-	-
+DUMP	imports	externalVerified	../../utils/LowLevelCall.sol	/home/ishaq2321/bb_tests/repositories/solidity/contracts/account/extensions/draft-AccountERC7579.sol:20	projectFile	-	-	-
+DUMP	imports	externalVerified	../../utils/Packing.sol	/home/ishaq2321/bb_tests/repositories/solidity/contracts/account/extensions/draft-AccountERC7579.sol:21	projectFile	-	-	-
+DUMP	imports	externalVerified	../../utils/structs/EnumerableSet.sol	/home/ishaq2321/bb_tests/repositories/solidity/contracts/account/extensions/draft-AccountERC7579.sol:22	projectFile	-	-	-
+DUMP	imports	externalVerified	../Account.sol	/home/ishaq2321/bb_tests/repositories/solidity/contracts/account/extensions/draft-AccountERC7579.sol:23	projectFile	-	-	-
+DUMP	imports	externalVerified	../utils/draft-ERC7579Utils.sol	/home/ishaq2321/bb_tests/repositories/solidity/contracts/account/extensions/draft-AccountERC7579.sol:24	projectFile	-	-	-
+DUMP	imports	externalVerified	../../interfaces/draft-IERC7579.sol	/home/ishaq2321/bb_tests/repositories/solidity/contracts/account/extensions/draft-AccountERC7579Hooked.sol:6	projectFile	-	-	-
+DUMP	imports	externalVerified	../utils/draft-ERC7579Utils.sol	/home/ishaq2321/bb_tests/repositories/solidity/contracts/account/extensions/draft-AccountERC7579Hooked.sol:7	projectFile	-	-	-
+DUMP	imports	externalVerified	./draft-AccountERC7579.sol	/home/ishaq2321/bb_tests/repositories/solidity/contracts/account/extensions/draft-AccountERC7579Hooked.sol:8	projectFile	-	-	-
+DUMP	imports	externalVerified	../../interfaces/draft-IERC7821.sol	/home/ishaq2321/bb_tests/repositories/solidity/contracts/account/extensions/draft-ERC7821.sol:6	projectFile	-	-	-
+DUMP	imports	externalVerified	../Account.sol	/home/ishaq2321/bb_tests/repositories/solidity/contracts/account/extensions/draft-ERC7821.sol:7	projectFile	-	-	-
+DUMP	imports	externalVerified	../utils/draft-ERC7579Utils.sol	/home/ishaq2321/bb_tests/repositories/solidity/contracts/account/extensions/draft-ERC7821.sol:8	projectFile	-	-	-
+DUMP	imports	externalVerified	../../interfaces/IERC4337.sol	/home/ishaq2321/bb_tests/repositories/solidity/contracts/account/paymaster/Paymaster.sol:6	projectFile	-	-	-
+DUMP	imports	externalVerified	../utils/ERC4337Utils.sol	/home/ishaq2321/bb_tests/repositories/solidity/contracts/account/paymaster/Paymaster.sol:7	projectFile	-	-	-
+DUMP	imports	externalVerified	../../../token/ERC20/utils/SafeERC20.sol	/home/ishaq2321/bb_tests/repositories/solidity/contracts/account/paymaster/extensions/PaymasterERC20.sol:6	projectFile	-	-	-
+DUMP	imports	externalVerified	../../../utils/math/Math.sol	/home/ishaq2321/bb_tests/repositories/solidity/contracts/account/paymaster/extensions/PaymasterERC20.sol:7	projectFile	-	-	-
+DUMP	imports	externalVerified	../../../utils/math/SafeCast.sol	/home/ishaq2321/bb_tests/repositories/solidity/contracts/account/paymaster/extensions/PaymasterERC20.sol:8	projectFile	-	-	-
+DUMP	imports	externalVerified	../../utils/ERC4337Utils.sol	/home/ishaq2321/bb_tests/repositories/solidity/contracts/account/paymaster/extensions/PaymasterERC20.sol:9	projectFile	-	-	-
+DUMP	imports	externalVerified	../Paymaster.sol	/home/ishaq2321/bb_tests/repositories/solidity/contracts/account/paymaster/extensions/PaymasterERC20.sol:10	projectFile	-	-	-
+DUMP	imports	externalVerified	../../../token/ERC20/utils/SafeERC20.sol	/home/ishaq2321/bb_tests/repositories/solidity/contracts/account/paymaster/extensions/PaymasterERC20Guarantor.sol:6	projectFile	-	-	-
+DUMP	imports	externalVerified	../../../utils/math/Math.sol	/home/ishaq2321/bb_tests/repositories/solidity/contracts/account/paymaster/extensions/PaymasterERC20Guarantor.sol:7	projectFile	-	-	-
+DUMP	imports	externalVerified	../../utils/ERC4337Utils.sol	/home/ishaq2321/bb_tests/repositories/solidity/contracts/account/paymaster/extensions/PaymasterERC20Guarantor.sol:8	projectFile	-	-	-
+DUMP	imports	externalVerified	./PaymasterERC20.sol	/home/ishaq2321/bb_tests/repositories/solidity/contracts/account/paymaster/extensions/PaymasterERC20Guarantor.sol:9	projectFile	-	-	-
+DUMP	imports	externalVerified	../../../interfaces/IERC721.sol	/home/ishaq2321/bb_tests/repositories/solidity/contracts/account/paymaster/extensions/PaymasterERC721Owner.sol:6	projectFile	-	-	-
+DUMP	imports	externalVerified	../../utils/ERC4337Utils.sol	/home/ishaq2321/bb_tests/repositories/solidity/contracts/account/paymaster/extensions/PaymasterERC721Owner.sol:7	projectFile	-	-	-
+DUMP	imports	externalVerified	../Paymaster.sol	/home/ishaq2321/bb_tests/repositories/solidity/contracts/account/paymaster/extensions/PaymasterERC721Owner.sol:8	projectFile	-	-	-
+DUMP	imports	externalVerified	../../../utils/Bytes.sol	/home/ishaq2321/bb_tests/repositories/solidity/contracts/account/paymaster/extensions/PaymasterSigner.sol:6	projectFile	-	-	-
+DUMP	imports	externalVerified	../../../utils/Calldata.sol	/home/ishaq2321/bb_tests/repositories/solidity/contracts/account/paymaster/extensions/PaymasterSigner.sol:7	projectFile	-	-	-
+DUMP	imports	externalVerified	../../../utils/cryptography/EIP712.sol	/home/ishaq2321/bb_tests/repositories/solidity/contracts/account/paymaster/extensions/PaymasterSigner.sol:8	projectFile	-	-	-
+DUMP	imports	externalVerified	../../../utils/cryptography/signers/AbstractSigner.sol	/home/ishaq2321/bb_tests/repositories/solidity/contracts/account/paymaster/extensions/PaymasterSigner.sol:9	projectFile	-	-	-
+DUMP	imports	externalVerified	../../../utils/Memory.sol	/home/ishaq2321/bb_tests/repositories/solidity/contracts/account/paymaster/extensions/PaymasterSigner.sol:10	projectFile	-	-	-
+DUMP	imports	externalVerified	../../utils/EIP7702Utils.sol	/home/ishaq2321/bb_tests/repositories/solidity/contracts/account/paymaster/extensions/PaymasterSigner.sol:11	projectFile	-	-	-
+DUMP	imports	externalVerified	../../utils/ERC4337Utils.sol	/home/ishaq2321/bb_tests/repositories/solidity/contracts/account/paymaster/extensions/PaymasterSigner.sol:12	projectFile	-	-	-
+DUMP	imports	externalVerified	../Paymaster.sol	/home/ishaq2321/bb_tests/repositories/solidity/contracts/account/paymaster/extensions/PaymasterSigner.sol:13	projectFile	-	-	-
+DUMP	imports	externalVerified	../../interfaces/IERC4337.sol	/home/ishaq2321/bb_tests/repositories/solidity/contracts/account/utils/ERC4337Utils.sol:6	projectFile	-	-	-
+DUMP	imports	externalVerified	../../utils/Calldata.sol	/home/ishaq2321/bb_tests/repositories/solidity/contracts/account/utils/ERC4337Utils.sol:7	projectFile	-	-	-
+DUMP	imports	externalVerified	../../utils/math/Math.sol	/home/ishaq2321/bb_tests/repositories/solidity/contracts/account/utils/ERC4337Utils.sol:8	projectFile	-	-	-
+DUMP	imports	externalVerified	../../utils/math/SafeCast.sol	/home/ishaq2321/bb_tests/repositories/solidity/contracts/account/utils/ERC4337Utils.sol:9	projectFile	-	-	-
+DUMP	imports	externalVerified	../../utils/Packing.sol	/home/ishaq2321/bb_tests/repositories/solidity/contracts/account/utils/ERC4337Utils.sol:10	projectFile	-	-	-
+DUMP	imports	externalVerified	../../interfaces/draft-IERC7579.sol	/home/ishaq2321/bb_tests/repositories/solidity/contracts/account/utils/draft-ERC7579Utils.sol:6	projectFile	-	-	-
+DUMP	imports	externalVerified	../../utils/Address.sol	/home/ishaq2321/bb_tests/repositories/solidity/contracts/account/utils/draft-ERC7579Utils.sol:7	projectFile	-	-	-
+DUMP	imports	externalVerified	../../utils/Packing.sol	/home/ishaq2321/bb_tests/repositories/solidity/contracts/account/utils/draft-ERC7579Utils.sol:8	projectFile	-	-	-
+DUMP	imports	externalVerified	../interfaces/IERC7786.sol	/home/ishaq2321/bb_tests/repositories/solidity/contracts/crosschain/CrosschainLinked.sol:6	projectFile	-	-	-
+DUMP	imports	externalVerified	../utils/Bytes.sol	/home/ishaq2321/bb_tests/repositories/solidity/contracts/crosschain/CrosschainLinked.sol:7	projectFile	-	-	-
+DUMP	imports	externalVerified	../utils/draft-InteroperableAddress.sol	/home/ishaq2321/bb_tests/repositories/solidity/contracts/crosschain/CrosschainLinked.sol:8	projectFile	-	-	-
+DUMP	imports	externalVerified	./ERC7786Recipient.sol	/home/ishaq2321/bb_tests/repositories/solidity/contracts/crosschain/CrosschainLinked.sol:9	projectFile	-	-	-
+DUMP	imports	externalVerified	../account/utils/draft-ERC7579Utils.sol	/home/ishaq2321/bb_tests/repositories/solidity/contracts/crosschain/CrosschainRemoteExecutor.sol:6	projectFile	-	-	-
+DUMP	imports	externalVerified	../interfaces/IERC7786.sol	/home/ishaq2321/bb_tests/repositories/solidity/contracts/crosschain/CrosschainRemoteExecutor.sol:7	projectFile	-	-	-
+DUMP	imports	externalVerified	../utils/Bytes.sol	/home/ishaq2321/bb_tests/repositories/solidity/contracts/crosschain/CrosschainRemoteExecutor.sol:8	projectFile	-	-	-
+DUMP	imports	externalVerified	./ERC7786Recipient.sol	/home/ishaq2321/bb_tests/repositories/solidity/contracts/crosschain/CrosschainRemoteExecutor.sol:9	projectFile	-	-	-
+DUMP	imports	externalVerified	../interfaces/IERC7786.sol	/home/ishaq2321/bb_tests/repositories/solidity/contracts/crosschain/ERC7786Recipient.sol:6	projectFile	-	-	-
+DUMP	imports	externalVerified	../../interfaces/IERC1155.sol	/home/ishaq2321/bb_tests/repositories/solidity/contracts/crosschain/bridges/BridgeERC1155.sol:6	projectFile	-	-	-
+DUMP	imports	externalVerified	../../interfaces/IERC1155Receiver.sol	/home/ishaq2321/bb_tests/repositories/solidity/contracts/crosschain/bridges/BridgeERC1155.sol:7	projectFile	-	-	-
+DUMP	imports	externalVerified	../../interfaces/IERC6093.sol	/home/ishaq2321/bb_tests/repositories/solidity/contracts/crosschain/bridges/BridgeERC1155.sol:8	projectFile	-	-	-
+DUMP	imports	externalVerified	../../token/ERC1155/utils/ERC1155Holder.sol	/home/ishaq2321/bb_tests/repositories/solidity/contracts/crosschain/bridges/BridgeERC1155.sol:9	projectFile	-	-	-
+DUMP	imports	externalVerified	./abstract/BridgeMultiToken.sol	/home/ishaq2321/bb_tests/repositories/solidity/contracts/crosschain/bridges/BridgeERC1155.sol:10	projectFile	-	-	-
+DUMP	imports	externalVerified	../../token/ERC20/utils/SafeERC20.sol	/home/ishaq2321/bb_tests/repositories/solidity/contracts/crosschain/bridges/BridgeERC20.sol:6	projectFile	-	-	-
+DUMP	imports	externalVerified	./abstract/BridgeFungible.sol	/home/ishaq2321/bb_tests/repositories/solidity/contracts/crosschain/bridges/BridgeERC20.sol:7	projectFile	-	-	-
+DUMP	imports	externalVerified	../../interfaces/IERC721.sol	/home/ishaq2321/bb_tests/repositories/solidity/contracts/crosschain/bridges/BridgeERC721.sol:6	projectFile	-	-	-
+DUMP	imports	externalVerified	../../interfaces/IERC6093.sol	/home/ishaq2321/bb_tests/repositories/solidity/contracts/crosschain/bridges/BridgeERC721.sol:7	projectFile	-	-	-
+DUMP	imports	externalVerified	./abstract/BridgeNonFungible.sol	/home/ishaq2321/bb_tests/repositories/solidity/contracts/crosschain/bridges/BridgeERC721.sol:8	projectFile	-	-	-
+DUMP	imports	externalVerified	../../interfaces/draft-IERC7802.sol	/home/ishaq2321/bb_tests/repositories/solidity/contracts/crosschain/bridges/BridgeERC7802.sol:6	projectFile	-	-	-
+DUMP	imports	externalVerified	./abstract/BridgeFungible.sol	/home/ishaq2321/bb_tests/repositories/solidity/contracts/crosschain/bridges/BridgeERC7802.sol:7	projectFile	-	-	-
+DUMP	imports	externalVerified	../../../utils/Context.sol	/home/ishaq2321/bb_tests/repositories/solidity/contracts/crosschain/bridges/abstract/BridgeFungible.sol:6	projectFile	-	-	-
+DUMP	imports	externalVerified	../../../utils/draft-InteroperableAddress.sol	/home/ishaq2321/bb_tests/repositories/solidity/contracts/crosschain/bridges/abstract/BridgeFungible.sol:7	projectFile	-	-	-
+DUMP	imports	externalVerified	../../CrosschainLinked.sol	/home/ishaq2321/bb_tests/repositories/solidity/contracts/crosschain/bridges/abstract/BridgeFungible.sol:8	projectFile	-	-	-
+DUMP	imports	externalVerified	../../ERC7786Recipient.sol	/home/ishaq2321/bb_tests/repositories/solidity/contracts/crosschain/bridges/abstract/BridgeFungible.sol:9	projectFile	-	-	-
+DUMP	imports	externalVerified	../../../utils/Context.sol	/home/ishaq2321/bb_tests/repositories/solidity/contracts/crosschain/bridges/abstract/BridgeMultiToken.sol:6	projectFile	-	-	-
+DUMP	imports	externalVerified	../../../utils/draft-InteroperableAddress.sol	/home/ishaq2321/bb_tests/repositories/solidity/contracts/crosschain/bridges/abstract/BridgeMultiToken.sol:7	projectFile	-	-	-
+DUMP	imports	externalVerified	../../CrosschainLinked.sol	/home/ishaq2321/bb_tests/repositories/solidity/contracts/crosschain/bridges/abstract/BridgeMultiToken.sol:8	projectFile	-	-	-
+DUMP	imports	externalVerified	../../ERC7786Recipient.sol	/home/ishaq2321/bb_tests/repositories/solidity/contracts/crosschain/bridges/abstract/BridgeMultiToken.sol:9	projectFile	-	-	-
+DUMP	imports	externalVerified	../../../utils/Context.sol	/home/ishaq2321/bb_tests/repositories/solidity/contracts/crosschain/bridges/abstract/BridgeNonFungible.sol:6	projectFile	-	-	-
+DUMP	imports	externalVerified	../../../utils/draft-InteroperableAddress.sol	/home/ishaq2321/bb_tests/repositories/solidity/contracts/crosschain/bridges/abstract/BridgeNonFungible.sol:7	projectFile	-	-	-
+DUMP	imports	externalVerified	../../CrosschainLinked.sol	/home/ishaq2321/bb_tests/repositories/solidity/contracts/crosschain/bridges/abstract/BridgeNonFungible.sol:8	projectFile	-	-	-
+DUMP	imports	externalVerified	../../ERC7786Recipient.sol	/home/ishaq2321/bb_tests/repositories/solidity/contracts/crosschain/bridges/abstract/BridgeNonFungible.sol:9	projectFile	-	-	-
+DUMP	imports	externalVerified	../access/Ownable.sol	/home/ishaq2321/bb_tests/repositories/solidity/contracts/finance/VestingWallet.sol:6	projectFile	-	-	-
+DUMP	imports	externalVerified	../token/ERC20/IERC20.sol	/home/ishaq2321/bb_tests/repositories/solidity/contracts/finance/VestingWallet.sol:7	projectFile	-	-	-
+DUMP	imports	externalVerified	../token/ERC20/utils/SafeERC20.sol	/home/ishaq2321/bb_tests/repositories/solidity/contracts/finance/VestingWallet.sol:8	projectFile	-	-	-
+DUMP	imports	externalVerified	../utils/Address.sol	/home/ishaq2321/bb_tests/repositories/solidity/contracts/finance/VestingWallet.sol:9	projectFile	-	-	-
+DUMP	imports	externalVerified	../utils/Context.sol	/home/ishaq2321/bb_tests/repositories/solidity/contracts/finance/VestingWallet.sol:10	projectFile	-	-	-
+DUMP	imports	externalVerified	../utils/math/SafeCast.sol	/home/ishaq2321/bb_tests/repositories/solidity/contracts/finance/VestingWalletCliff.sol:6	projectFile	-	-	-
+DUMP	imports	externalVerified	./VestingWallet.sol	/home/ishaq2321/bb_tests/repositories/solidity/contracts/finance/VestingWalletCliff.sol:7	projectFile	-	-	-
+DUMP	imports	externalVerified	../token/ERC721/IERC721Receiver.sol	/home/ishaq2321/bb_tests/repositories/solidity/contracts/governance/Governor.sol:6	projectFile	-	-	-
+DUMP	imports	externalVerified	../token/ERC1155/IERC1155Receiver.sol	/home/ishaq2321/bb_tests/repositories/solidity/contracts/governance/Governor.sol:7	projectFile	-	-	-
+DUMP	imports	externalVerified	../utils/Address.sol	/home/ishaq2321/bb_tests/repositories/solidity/contracts/governance/Governor.sol:8	projectFile	-	-	-
+DUMP	imports	externalVerified	../utils/Context.sol	/home/ishaq2321/bb_tests/repositories/solidity/contracts/governance/Governor.sol:9	projectFile	-	-	-
+DUMP	imports	externalVerified	../utils/cryptography/EIP712.sol	/home/ishaq2321/bb_tests/repositories/solidity/contracts/governance/Governor.sol:10	projectFile	-	-	-
+DUMP	imports	externalVerified	../utils/cryptography/SignatureChecker.sol	/home/ishaq2321/bb_tests/repositories/solidity/contracts/governance/Governor.sol:11	projectFile	-	-	-
+DUMP	imports	externalVerified	../utils/introspection/ERC165.sol	/home/ishaq2321/bb_tests/repositories/solidity/contracts/governance/Governor.sol:12	projectFile	-	-	-
+DUMP	imports	externalVerified	../utils/math/SafeCast.sol	/home/ishaq2321/bb_tests/repositories/solidity/contracts/governance/Governor.sol:13	projectFile	-	-	-
+DUMP	imports	externalVerified	../utils/Nonces.sol	/home/ishaq2321/bb_tests/repositories/solidity/contracts/governance/Governor.sol:14	projectFile	-	-	-
+DUMP	imports	externalVerified	../utils/Strings.sol	/home/ishaq2321/bb_tests/repositories/solidity/contracts/governance/Governor.sol:15	projectFile	-	-	-
+DUMP	imports	externalVerified	../utils/structs/DoubleEndedQueue.sol	/home/ishaq2321/bb_tests/repositories/solidity/contracts/governance/Governor.sol:16	projectFile	-	-	-
+DUMP	imports	externalVerified	./IGovernor.sol	/home/ishaq2321/bb_tests/repositories/solidity/contracts/governance/Governor.sol:17	projectFile	-	-	-
+DUMP	imports	externalVerified	../interfaces/IERC165.sol	/home/ishaq2321/bb_tests/repositories/solidity/contracts/governance/IGovernor.sol:6	projectFile	-	-	-
+DUMP	imports	externalVerified	../interfaces/IERC6372.sol	/home/ishaq2321/bb_tests/repositories/solidity/contracts/governance/IGovernor.sol:7	projectFile	-	-	-
+DUMP	imports	externalVerified	../access/AccessControl.sol	/home/ishaq2321/bb_tests/repositories/solidity/contracts/governance/TimelockController.sol:6	projectFile	-	-	-
+DUMP	imports	externalVerified	../token/ERC721/utils/ERC721Holder.sol	/home/ishaq2321/bb_tests/repositories/solidity/contracts/governance/TimelockController.sol:7	projectFile	-	-	-
+DUMP	imports	externalVerified	../token/ERC1155/utils/ERC1155Holder.sol	/home/ishaq2321/bb_tests/repositories/solidity/contracts/governance/TimelockController.sol:8	projectFile	-	-	-
+DUMP	imports	externalVerified	../utils/Address.sol	/home/ishaq2321/bb_tests/repositories/solidity/contracts/governance/TimelockController.sol:9	projectFile	-	-	-
+DUMP	imports	externalVerified	../../utils/math/Math.sol	/home/ishaq2321/bb_tests/repositories/solidity/contracts/governance/extensions/GovernorCountingFractional.sol:6	projectFile	-	-	-
+DUMP	imports	externalVerified	../Governor.sol	/home/ishaq2321/bb_tests/repositories/solidity/contracts/governance/extensions/GovernorCountingFractional.sol:7	projectFile	-	-	-
+DUMP	imports	externalVerified	./GovernorCountingSimple.sol	/home/ishaq2321/bb_tests/repositories/solidity/contracts/governance/extensions/GovernorCountingFractional.sol:8	projectFile	-	-	-
+DUMP	imports	externalVerified	../../utils/cryptography/SignatureChecker.sol	/home/ishaq2321/bb_tests/repositories/solidity/contracts/governance/extensions/GovernorCountingOverridable.sol:6	projectFile	-	-	-
+DUMP	imports	externalVerified	../../utils/math/SafeCast.sol	/home/ishaq2321/bb_tests/repositories/solidity/contracts/governance/extensions/GovernorCountingOverridable.sol:7	projectFile	-	-	-
+DUMP	imports	externalVerified	../Governor.sol	/home/ishaq2321/bb_tests/repositories/solidity/contracts/governance/extensions/GovernorCountingOverridable.sol:8	projectFile	-	-	-
+DUMP	imports	externalVerified	../utils/VotesExtended.sol	/home/ishaq2321/bb_tests/repositories/solidity/contracts/governance/extensions/GovernorCountingOverridable.sol:9	projectFile	-	-	-
+DUMP	imports	externalVerified	./GovernorVotes.sol	/home/ishaq2321/bb_tests/repositories/solidity/contracts/governance/extensions/GovernorCountingOverridable.sol:10	projectFile	-	-	-
+DUMP	imports	externalVerified	../Governor.sol	/home/ishaq2321/bb_tests/repositories/solidity/contracts/governance/extensions/GovernorCountingSimple.sol:6	projectFile	-	-	-
+DUMP	imports	externalVerified	../../account/utils/draft-ERC7579Utils.sol	/home/ishaq2321/bb_tests/repositories/solidity/contracts/governance/extensions/GovernorCrosschain.sol:6	projectFile	-	-	-
+DUMP	imports	externalVerified	../../interfaces/IERC7786.sol	/home/ishaq2321/bb_tests/repositories/solidity/contracts/governance/extensions/GovernorCrosschain.sol:7	projectFile	-	-	-
+DUMP	imports	externalVerified	../Governor.sol	/home/ishaq2321/bb_tests/repositories/solidity/contracts/governance/extensions/GovernorCrosschain.sol:8	projectFile	-	-	-
+DUMP	imports	externalVerified	../../utils/cryptography/SignatureChecker.sol	/home/ishaq2321/bb_tests/repositories/solidity/contracts/governance/extensions/GovernorNoncesKeyed.sol:6	projectFile	-	-	-
+DUMP	imports	externalVerified	../../utils/Nonces.sol	/home/ishaq2321/bb_tests/repositories/solidity/contracts/governance/extensions/GovernorNoncesKeyed.sol:7	projectFile	-	-	-
+DUMP	imports	externalVerified	../../utils/NoncesKeyed.sol	/home/ishaq2321/bb_tests/repositories/solidity/contracts/governance/extensions/GovernorNoncesKeyed.sol:8	projectFile	-	-	-
+DUMP	imports	externalVerified	../Governor.sol	/home/ishaq2321/bb_tests/repositories/solidity/contracts/governance/extensions/GovernorNoncesKeyed.sol:9	projectFile	-	-	-
+DUMP	imports	externalVerified	../../utils/math/Math.sol	/home/ishaq2321/bb_tests/repositories/solidity/contracts/governance/extensions/GovernorPreventLateQuorum.sol:6	projectFile	-	-	-
+DUMP	imports	externalVerified	../Governor.sol	/home/ishaq2321/bb_tests/repositories/solidity/contracts/governance/extensions/GovernorPreventLateQuorum.sol:7	projectFile	-	-	-
+DUMP	imports	externalVerified	../Governor.sol	/home/ishaq2321/bb_tests/repositories/solidity/contracts/governance/extensions/GovernorProposalGuardian.sol:6	projectFile	-	-	-
+DUMP	imports	externalVerified	../Governor.sol	/home/ishaq2321/bb_tests/repositories/solidity/contracts/governance/extensions/GovernorSequentialProposalId.sol:6	projectFile	-	-	-
+DUMP	imports	externalVerified	../Governor.sol	/home/ishaq2321/bb_tests/repositories/solidity/contracts/governance/extensions/GovernorSettings.sol:6	projectFile	-	-	-
+DUMP	imports	externalVerified	../Governor.sol	/home/ishaq2321/bb_tests/repositories/solidity/contracts/governance/extensions/GovernorStorage.sol:6	projectFile	-	-	-
+DUMP	imports	externalVerified	../Governor.sol	/home/ishaq2321/bb_tests/repositories/solidity/contracts/governance/extensions/GovernorSuperQuorum.sol:6	projectFile	-	-	-
+DUMP	imports	externalVerified	../../access/manager/AuthorityUtils.sol	/home/ishaq2321/bb_tests/repositories/solidity/contracts/governance/extensions/GovernorTimelockAccess.sol:6	projectFile	-	-	-
+DUMP	imports	externalVerified	../../access/manager/IAccessManager.sol	/home/ishaq2321/bb_tests/repositories/solidity/contracts/governance/extensions/GovernorTimelockAccess.sol:7	projectFile	-	-	-
+DUMP	imports	externalVerified	../../utils/Address.sol	/home/ishaq2321/bb_tests/repositories/solidity/contracts/governance/extensions/GovernorTimelockAccess.sol:8	projectFile	-	-	-
+DUMP	imports	externalVerified	../../utils/math/Math.sol	/home/ishaq2321/bb_tests/repositories/solidity/contracts/governance/extensions/GovernorTimelockAccess.sol:9	projectFile	-	-	-
+DUMP	imports	externalVerified	../../utils/math/SafeCast.sol	/home/ishaq2321/bb_tests/repositories/solidity/contracts/governance/extensions/GovernorTimelockAccess.sol:10	projectFile	-	-	-
+DUMP	imports	externalVerified	../../utils/types/Time.sol	/home/ishaq2321/bb_tests/repositories/solidity/contracts/governance/extensions/GovernorTimelockAccess.sol:11	projectFile	-	-	-
+DUMP	imports	externalVerified	../Governor.sol	/home/ishaq2321/bb_tests/repositories/solidity/contracts/governance/extensions/GovernorTimelockAccess.sol:12	projectFile	-	-	-
+DUMP	imports	externalVerified	../../utils/Address.sol	/home/ishaq2321/bb_tests/repositories/solidity/contracts/governance/extensions/GovernorTimelockCompound.sol:6	projectFile	-	-	-
+DUMP	imports	externalVerified	../../utils/math/SafeCast.sol	/home/ishaq2321/bb_tests/repositories/solidity/contracts/governance/extensions/GovernorTimelockCompound.sol:7	projectFile	-	-	-
+DUMP	imports	externalVerified	../../vendor/compound/ICompoundTimelock.sol	/home/ishaq2321/bb_tests/repositories/solidity/contracts/governance/extensions/GovernorTimelockCompound.sol:8	projectFile	-	-	-
+DUMP	imports	externalVerified	../Governor.sol	/home/ishaq2321/bb_tests/repositories/solidity/contracts/governance/extensions/GovernorTimelockCompound.sol:9	projectFile	-	-	-
+DUMP	imports	externalVerified	../../utils/math/SafeCast.sol	/home/ishaq2321/bb_tests/repositories/solidity/contracts/governance/extensions/GovernorTimelockControl.sol:6	projectFile	-	-	-
+DUMP	imports	externalVerified	../Governor.sol	/home/ishaq2321/bb_tests/repositories/solidity/contracts/governance/extensions/GovernorTimelockControl.sol:7	projectFile	-	-	-
+DUMP	imports	externalVerified	../TimelockController.sol	/home/ishaq2321/bb_tests/repositories/solidity/contracts/governance/extensions/GovernorTimelockControl.sol:8	projectFile	-	-	-
+DUMP	imports	externalVerified	../../interfaces/IERC5805.sol	/home/ishaq2321/bb_tests/repositories/solidity/contracts/governance/extensions/GovernorVotes.sol:6	projectFile	-	-	-
+DUMP	imports	externalVerified	../../utils/ERC6372Utils.sol	/home/ishaq2321/bb_tests/repositories/solidity/contracts/governance/extensions/GovernorVotes.sol:7	projectFile	-	-	-
+DUMP	imports	externalVerified	../../utils/types/Time.sol	/home/ishaq2321/bb_tests/repositories/solidity/contracts/governance/extensions/GovernorVotes.sol:8	projectFile	-	-	-
+DUMP	imports	externalVerified	../Governor.sol	/home/ishaq2321/bb_tests/repositories/solidity/contracts/governance/extensions/GovernorVotes.sol:9	projectFile	-	-	-
+DUMP	imports	externalVerified	../utils/IVotes.sol	/home/ishaq2321/bb_tests/repositories/solidity/contracts/governance/extensions/GovernorVotes.sol:10	projectFile	-	-	-
+DUMP	imports	externalVerified	../../utils/math/Math.sol	/home/ishaq2321/bb_tests/repositories/solidity/contracts/governance/extensions/GovernorVotesQuorumFraction.sol:6	projectFile	-	-	-
+DUMP	imports	externalVerified	../../utils/math/SafeCast.sol	/home/ishaq2321/bb_tests/repositories/solidity/contracts/governance/extensions/GovernorVotesQuorumFraction.sol:7	projectFile	-	-	-
+DUMP	imports	externalVerified	../../utils/structs/Checkpoints.sol	/home/ishaq2321/bb_tests/repositories/solidity/contracts/governance/extensions/GovernorVotesQuorumFraction.sol:8	projectFile	-	-	-
+DUMP	imports	externalVerified	./GovernorVotes.sol	/home/ishaq2321/bb_tests/repositories/solidity/contracts/governance/extensions/GovernorVotesQuorumFraction.sol:9	projectFile	-	-	-
+DUMP	imports	externalVerified	../../utils/math/Math.sol	/home/ishaq2321/bb_tests/repositories/solidity/contracts/governance/extensions/GovernorVotesSuperQuorumFraction.sol:6	projectFile	-	-	-
+DUMP	imports	externalVerified	../../utils/math/SafeCast.sol	/home/ishaq2321/bb_tests/repositories/solidity/contracts/governance/extensions/GovernorVotesSuperQuorumFraction.sol:7	projectFile	-	-	-
+DUMP	imports	externalVerified	../../utils/structs/Checkpoints.sol	/home/ishaq2321/bb_tests/repositories/solidity/contracts/governance/extensions/GovernorVotesSuperQuorumFraction.sol:8	projectFile	-	-	-
+DUMP	imports	externalVerified	../Governor.sol	/home/ishaq2321/bb_tests/repositories/solidity/contracts/governance/extensions/GovernorVotesSuperQuorumFraction.sol:9	projectFile	-	-	-
+DUMP	imports	externalVerified	./GovernorSuperQuorum.sol	/home/ishaq2321/bb_tests/repositories/solidity/contracts/governance/extensions/GovernorVotesSuperQuorumFraction.sol:10	projectFile	-	-	-
+DUMP	imports	externalVerified	./GovernorVotesQuorumFraction.sol	/home/ishaq2321/bb_tests/repositories/solidity/contracts/governance/extensions/GovernorVotesSuperQuorumFraction.sol:11	projectFile	-	-	-
+DUMP	imports	externalVerified	../../interfaces/IERC5805.sol	/home/ishaq2321/bb_tests/repositories/solidity/contracts/governance/utils/Votes.sol:6	projectFile	-	-	-
+DUMP	imports	externalVerified	../../utils/Context.sol	/home/ishaq2321/bb_tests/repositories/solidity/contracts/governance/utils/Votes.sol:7	projectFile	-	-	-
+DUMP	imports	externalVerified	../../utils/cryptography/ECDSA.sol	/home/ishaq2321/bb_tests/repositories/solidity/contracts/governance/utils/Votes.sol:8	projectFile	-	-	-
+DUMP	imports	externalVerified	../../utils/cryptography/EIP712.sol	/home/ishaq2321/bb_tests/repositories/solidity/contracts/governance/utils/Votes.sol:9	projectFile	-	-	-
+DUMP	imports	externalVerified	../../utils/ERC6372Utils.sol	/home/ishaq2321/bb_tests/repositories/solidity/contracts/governance/utils/Votes.sol:10	projectFile	-	-	-
+DUMP	imports	externalVerified	../../utils/math/SafeCast.sol	/home/ishaq2321/bb_tests/repositories/solidity/contracts/governance/utils/Votes.sol:11	projectFile	-	-	-
+DUMP	imports	externalVerified	../../utils/Nonces.sol	/home/ishaq2321/bb_tests/repositories/solidity/contracts/governance/utils/Votes.sol:12	projectFile	-	-	-
+DUMP	imports	externalVerified	../../utils/structs/Checkpoints.sol	/home/ishaq2321/bb_tests/repositories/solidity/contracts/governance/utils/Votes.sol:13	projectFile	-	-	-
+DUMP	imports	externalVerified	../../utils/types/Time.sol	/home/ishaq2321/bb_tests/repositories/solidity/contracts/governance/utils/Votes.sol:14	projectFile	-	-	-
+DUMP	imports	externalVerified	../../utils/math/SafeCast.sol	/home/ishaq2321/bb_tests/repositories/solidity/contracts/governance/utils/VotesExtended.sol:6	projectFile	-	-	-
+DUMP	imports	externalVerified	../../utils/structs/Checkpoints.sol	/home/ishaq2321/bb_tests/repositories/solidity/contracts/governance/utils/VotesExtended.sol:7	projectFile	-	-	-
+DUMP	imports	externalVerified	./Votes.sol	/home/ishaq2321/bb_tests/repositories/solidity/contracts/governance/utils/VotesExtended.sol:8	projectFile	-	-	-
+DUMP	imports	externalVerified	../token/ERC1155/IERC1155.sol	/home/ishaq2321/bb_tests/repositories/solidity/contracts/interfaces/IERC1155.sol:6	projectFile	-	-	-
+DUMP	imports	externalVerified	../token/ERC1155/extensions/IERC1155MetadataURI.sol	/home/ishaq2321/bb_tests/repositories/solidity/contracts/interfaces/IERC1155MetadataURI.sol:6	projectFile	-	-	-
+DUMP	imports	externalVerified	../token/ERC1155/IERC1155Receiver.sol	/home/ishaq2321/bb_tests/repositories/solidity/contracts/interfaces/IERC1155Receiver.sol:6	projectFile	-	-	-
+DUMP	imports	externalVerified	./IERC20.sol	/home/ishaq2321/bb_tests/repositories/solidity/contracts/interfaces/IERC1363.sol:6	projectFile	-	-	-
+DUMP	imports	externalVerified	./IERC165.sol	/home/ishaq2321/bb_tests/repositories/solidity/contracts/interfaces/IERC1363.sol:7	projectFile	-	-	-
+DUMP	imports	externalVerified	../utils/introspection/IERC165.sol	/home/ishaq2321/bb_tests/repositories/solidity/contracts/interfaces/IERC165.sol:6	projectFile	-	-	-
+DUMP	imports	externalVerified	../token/ERC20/IERC20.sol	/home/ishaq2321/bb_tests/repositories/solidity/contracts/interfaces/IERC20.sol:6	projectFile	-	-	-
+DUMP	imports	externalVerified	../token/ERC20/extensions/IERC20Metadata.sol	/home/ishaq2321/bb_tests/repositories/solidity/contracts/interfaces/IERC20Metadata.sol:6	projectFile	-	-	-
+DUMP	imports	externalVerified	../token/ERC20/extensions/IERC20Permit.sol	/home/ishaq2321/bb_tests/repositories/solidity/contracts/interfaces/IERC2612.sol:6	projectFile	-	-	-
+DUMP	imports	externalVerified	../utils/introspection/IERC165.sol	/home/ishaq2321/bb_tests/repositories/solidity/contracts/interfaces/IERC2981.sol:6	projectFile	-	-	-
+DUMP	imports	externalVerified	./IERC3156FlashBorrower.sol	/home/ishaq2321/bb_tests/repositories/solidity/contracts/interfaces/IERC3156.sol:6	projectFile	-	-	-
+DUMP	imports	externalVerified	./IERC3156FlashLender.sol	/home/ishaq2321/bb_tests/repositories/solidity/contracts/interfaces/IERC3156.sol:7	projectFile	-	-	-
+DUMP	imports	externalVerified	./IERC3156FlashBorrower.sol	/home/ishaq2321/bb_tests/repositories/solidity/contracts/interfaces/IERC3156FlashLender.sol:6	projectFile	-	-	-
+DUMP	imports	externalVerified	../token/ERC20/extensions/IERC20Metadata.sol	/home/ishaq2321/bb_tests/repositories/solidity/contracts/interfaces/IERC4626.sol:6	projectFile	-	-	-
+DUMP	imports	externalVerified	../token/ERC20/IERC20.sol	/home/ishaq2321/bb_tests/repositories/solidity/contracts/interfaces/IERC4626.sol:7	projectFile	-	-	-
+DUMP	imports	externalVerified	./IERC165.sol	/home/ishaq2321/bb_tests/repositories/solidity/contracts/interfaces/IERC4906.sol:6	projectFile	-	-	-
+DUMP	imports	externalVerified	./IERC721.sol	/home/ishaq2321/bb_tests/repositories/solidity/contracts/interfaces/IERC4906.sol:7	projectFile	-	-	-
+DUMP	imports	externalVerified	../governance/utils/IVotes.sol	/home/ishaq2321/bb_tests/repositories/solidity/contracts/interfaces/IERC5805.sol:6	projectFile	-	-	-
+DUMP	imports	externalVerified	./IERC6372.sol	/home/ishaq2321/bb_tests/repositories/solidity/contracts/interfaces/IERC5805.sol:7	projectFile	-	-	-
+DUMP	imports	externalVerified	../utils/introspection/IERC165.sol	/home/ishaq2321/bb_tests/repositories/solidity/contracts/interfaces/IERC6909.sol:6	projectFile	-	-	-
+DUMP	imports	externalVerified	../token/ERC721/IERC721.sol	/home/ishaq2321/bb_tests/repositories/solidity/contracts/interfaces/IERC721.sol:6	projectFile	-	-	-
+DUMP	imports	externalVerified	../token/ERC721/extensions/IERC721Enumerable.sol	/home/ishaq2321/bb_tests/repositories/solidity/contracts/interfaces/IERC721Enumerable.sol:6	projectFile	-	-	-
+DUMP	imports	externalVerified	../token/ERC721/extensions/IERC721Metadata.sol	/home/ishaq2321/bb_tests/repositories/solidity/contracts/interfaces/IERC721Metadata.sol:6	projectFile	-	-	-
+DUMP	imports	externalVerified	../token/ERC721/IERC721Receiver.sol	/home/ishaq2321/bb_tests/repositories/solidity/contracts/interfaces/IERC721Receiver.sol:6	projectFile	-	-	-
+DUMP	imports	externalVerified	./IERC4337.sol	/home/ishaq2321/bb_tests/repositories/solidity/contracts/interfaces/draft-IERC7579.sol:6	projectFile	-	-	-
+DUMP	imports	externalVerified	./IERC20.sol	/home/ishaq2321/bb_tests/repositories/solidity/contracts/interfaces/draft-IERC7674.sol:6	projectFile	-	-	-
+DUMP	imports	externalVerified	./IERC165.sol	/home/ishaq2321/bb_tests/repositories/solidity/contracts/interfaces/draft-IERC7802.sol:6	projectFile	-	-	-
+DUMP	imports	externalVerified	../utils/Context.sol	/home/ishaq2321/bb_tests/repositories/solidity/contracts/metatx/ERC2771Context.sol:6	projectFile	-	-	-
+DUMP	imports	externalVerified	../utils/Address.sol	/home/ishaq2321/bb_tests/repositories/solidity/contracts/metatx/ERC2771Forwarder.sol:6	projectFile	-	-	-
+DUMP	imports	externalVerified	../utils/cryptography/ECDSA.sol	/home/ishaq2321/bb_tests/repositories/solidity/contracts/metatx/ERC2771Forwarder.sol:7	projectFile	-	-	-
+DUMP	imports	externalVerified	../utils/cryptography/EIP712.sol	/home/ishaq2321/bb_tests/repositories/solidity/contracts/metatx/ERC2771Forwarder.sol:8	projectFile	-	-	-
+DUMP	imports	externalVerified	../utils/Errors.sol	/home/ishaq2321/bb_tests/repositories/solidity/contracts/metatx/ERC2771Forwarder.sol:9	projectFile	-	-	-
+DUMP	imports	externalVerified	../utils/Nonces.sol	/home/ishaq2321/bb_tests/repositories/solidity/contracts/metatx/ERC2771Forwarder.sol:10	projectFile	-	-	-
+DUMP	imports	externalVerified	./ERC2771Context.sol	/home/ishaq2321/bb_tests/repositories/solidity/contracts/metatx/ERC2771Forwarder.sol:11	projectFile	-	-	-
+DUMP	imports	externalVerified	../access/manager/AccessManaged.sol	/home/ishaq2321/bb_tests/repositories/solidity/contracts/mocks/AccessManagedTarget.sol:5	projectFile	-	-	-
+DUMP	imports	externalVerified	../utils/StorageSlot.sol	/home/ishaq2321/bb_tests/repositories/solidity/contracts/mocks/AccessManagedTarget.sol:6	projectFile	-	-	-
+DUMP	imports	externalVerified	../access/manager/AccessManager.sol	/home/ishaq2321/bb_tests/repositories/solidity/contracts/mocks/AccessManagerMock.sol:5	projectFile	-	-	-
+DUMP	imports	externalVerified	../utils/Arrays.sol	/home/ishaq2321/bb_tests/repositories/solidity/contracts/mocks/ArraysMock.sol:5	projectFile	-	-	-
+DUMP	imports	externalVerified	../access/manager/IAccessManaged.sol	/home/ishaq2321/bb_tests/repositories/solidity/contracts/mocks/AuthorityMock.sol:5	projectFile	-	-	-
+DUMP	imports	externalVerified	../access/manager/IAuthority.sol	/home/ishaq2321/bb_tests/repositories/solidity/contracts/mocks/AuthorityMock.sol:6	projectFile	-	-	-
+DUMP	imports	externalVerified	../utils/Base64.sol	/home/ishaq2321/bb_tests/repositories/solidity/contracts/mocks/Base64Dirty.sol:5	projectFile	-	-	-
+DUMP	imports	externalVerified	../utils/Address.sol	/home/ishaq2321/bb_tests/repositories/solidity/contracts/mocks/BatchCaller.sol:4	projectFile	-	-	-
+DUMP	imports	externalVerified	../utils/BlockHeader.sol	/home/ishaq2321/bb_tests/repositories/solidity/contracts/mocks/BlockHeaderMock.sol:5	projectFile	-	-	-
+DUMP	imports	externalVerified	../utils/Memory.sol	/home/ishaq2321/bb_tests/repositories/solidity/contracts/mocks/BlockHeaderMock.sol:6	projectFile	-	-	-
+DUMP	imports	externalVerified	../utils/Context.sol	/home/ishaq2321/bb_tests/repositories/solidity/contracts/mocks/ContextMock.sol:5	projectFile	-	-	-
+DUMP	imports	externalVerified	../proxy/ERC1967/ERC1967Utils.sol	/home/ishaq2321/bb_tests/repositories/solidity/contracts/mocks/DummyImplementation.sol:5	projectFile	-	-	-
+DUMP	imports	externalVerified	../utils/StorageSlot.sol	/home/ishaq2321/bb_tests/repositories/solidity/contracts/mocks/DummyImplementation.sol:6	projectFile	-	-	-
+DUMP	imports	externalVerified	../utils/cryptography/ECDSA.sol	/home/ishaq2321/bb_tests/repositories/solidity/contracts/mocks/EIP712Verifier.sol:5	projectFile	-	-	-
+DUMP	imports	externalVerified	../utils/cryptography/EIP712.sol	/home/ishaq2321/bb_tests/repositories/solidity/contracts/mocks/EIP712Verifier.sol:6	projectFile	-	-	-
+DUMP	imports	externalVerified	../access/Ownable.sol	/home/ishaq2321/bb_tests/repositories/solidity/contracts/mocks/ERC1271WalletMock.sol:5	projectFile	-	-	-
+DUMP	imports	externalVerified	../interfaces/IERC1271.sol	/home/ishaq2321/bb_tests/repositories/solidity/contracts/mocks/ERC1271WalletMock.sol:6	projectFile	-	-	-
+DUMP	imports	externalVerified	../utils/cryptography/ECDSA.sol	/home/ishaq2321/bb_tests/repositories/solidity/contracts/mocks/ERC1271WalletMock.sol:7	projectFile	-	-	-
+DUMP	imports	externalVerified	../utils/introspection/IERC165.sol	/home/ishaq2321/bb_tests/repositories/solidity/contracts/mocks/ERC165Mock.sol:5	projectFile	-	-	-
+DUMP	imports	externalVerified	./ContextMock.sol	/home/ishaq2321/bb_tests/repositories/solidity/contracts/mocks/ERC2771ContextMock.sol:5	projectFile	-	-	-
+DUMP	imports	externalVerified	../utils/Context.sol	/home/ishaq2321/bb_tests/repositories/solidity/contracts/mocks/ERC2771ContextMock.sol:6	projectFile	-	-	-
+DUMP	imports	externalVerified	../utils/Multicall.sol	/home/ishaq2321/bb_tests/repositories/solidity/contracts/mocks/ERC2771ContextMock.sol:7	projectFile	-	-	-
+DUMP	imports	externalVerified	../metatx/ERC2771Context.sol	/home/ishaq2321/bb_tests/repositories/solidity/contracts/mocks/ERC2771ContextMock.sol:8	projectFile	-	-	-
+DUMP	imports	externalVerified	../token/ERC20/IERC20.sol	/home/ishaq2321/bb_tests/repositories/solidity/contracts/mocks/ERC3156FlashBorrowerMock.sol:5	projectFile	-	-	-
+DUMP	imports	externalVerified	../interfaces/IERC3156.sol	/home/ishaq2321/bb_tests/repositories/solidity/contracts/mocks/ERC3156FlashBorrowerMock.sol:6	projectFile	-	-	-
+DUMP	imports	externalVerified	../utils/Address.sol	/home/ishaq2321/bb_tests/repositories/solidity/contracts/mocks/ERC3156FlashBorrowerMock.sol:7	projectFile	-	-	-
+DUMP	imports	externalVerified	../proxy/utils/Initializable.sol	/home/ishaq2321/bb_tests/repositories/solidity/contracts/mocks/InitializableMock.sol:5	projectFile	-	-	-
+DUMP	imports	externalVerified	../utils/cryptography/MerkleProof.sol	/home/ishaq2321/bb_tests/repositories/solidity/contracts/mocks/MerkleProofCustomHashMock.sol:5	projectFile	-	-	-
+DUMP	imports	externalVerified	../utils/cryptography/Hashes.sol	/home/ishaq2321/bb_tests/repositories/solidity/contracts/mocks/MerkleTreeMock.sol:5	projectFile	-	-	-
+DUMP	imports	externalVerified	../utils/structs/MerkleTree.sol	/home/ishaq2321/bb_tests/repositories/solidity/contracts/mocks/MerkleTreeMock.sol:6	projectFile	-	-	-
+DUMP	imports	externalVerified	./token/ERC20MulticallMock.sol	/home/ishaq2321/bb_tests/repositories/solidity/contracts/mocks/MulticallHelper.sol:5	projectFile	-	-	-
+DUMP	imports	externalVerified	../proxy/utils/Initializable.sol	/home/ishaq2321/bb_tests/repositories/solidity/contracts/mocks/MultipleInheritanceInitializableMocks.sol:5	projectFile	-	-	-
+DUMP	imports	externalVerified	../utils/Pausable.sol	/home/ishaq2321/bb_tests/repositories/solidity/contracts/mocks/PausableMock.sol:5	projectFile	-	-	-
+DUMP	imports	externalVerified	../utils/Context.sol	/home/ishaq2321/bb_tests/repositories/solidity/contracts/mocks/ReentrancyAttack.sol:5	projectFile	-	-	-
+DUMP	imports	externalVerified	../utils/ReentrancyGuard.sol	/home/ishaq2321/bb_tests/repositories/solidity/contracts/mocks/ReentrancyMock.sol:5	projectFile	-	-	-
+DUMP	imports	externalVerified	./ReentrancyAttack.sol	/home/ishaq2321/bb_tests/repositories/solidity/contracts/mocks/ReentrancyMock.sol:6	projectFile	-	-	-
+DUMP	imports	externalVerified	../utils/ReentrancyGuardTransient.sol	/home/ishaq2321/bb_tests/repositories/solidity/contracts/mocks/ReentrancyTransientMock.sol:5	projectFile	-	-	-
+DUMP	imports	externalVerified	./ReentrancyAttack.sol	/home/ishaq2321/bb_tests/repositories/solidity/contracts/mocks/ReentrancyTransientMock.sol:6	projectFile	-	-	-
+DUMP	imports	externalVerified	../proxy/utils/Initializable.sol	/home/ishaq2321/bb_tests/repositories/solidity/contracts/mocks/RegressionImplementation.sol:5	projectFile	-	-	-
+DUMP	imports	externalVerified	../proxy/utils/Initializable.sol	/home/ishaq2321/bb_tests/repositories/solidity/contracts/mocks/SingleInheritanceInitializableMocks.sol:5	projectFile	-	-	-
+DUMP	imports	externalVerified	../utils/Multicall.sol	/home/ishaq2321/bb_tests/repositories/solidity/contracts/mocks/StorageSlotMock.sol:6	projectFile	-	-	-
+DUMP	imports	externalVerified	../utils/StorageSlot.sol	/home/ishaq2321/bb_tests/repositories/solidity/contracts/mocks/StorageSlotMock.sol:7	projectFile	-	-	-
+DUMP	imports	externalVerified	../utils/Address.sol	/home/ishaq2321/bb_tests/repositories/solidity/contracts/mocks/TimelockReentrant.sol:4	projectFile	-	-	-
+DUMP	imports	externalVerified	../utils/Multicall.sol	/home/ishaq2321/bb_tests/repositories/solidity/contracts/mocks/TransientSlotMock.sol:6	projectFile	-	-	-
+DUMP	imports	externalVerified	../utils/TransientSlot.sol	/home/ishaq2321/bb_tests/repositories/solidity/contracts/mocks/TransientSlotMock.sol:7	projectFile	-	-	-
+DUMP	imports	externalVerified	../proxy/beacon/IBeacon.sol	/home/ishaq2321/bb_tests/repositories/solidity/contracts/mocks/UpgradeableBeaconMock.sol:4	projectFile	-	-	-
+DUMP	imports	externalVerified	../governance/utils/VotesExtended.sol	/home/ishaq2321/bb_tests/repositories/solidity/contracts/mocks/VotesExtendedMock.sol:5	projectFile	-	-	-
+DUMP	imports	externalVerified	../utils/types/Time.sol	/home/ishaq2321/bb_tests/repositories/solidity/contracts/mocks/VotesExtendedMock.sol:6	projectFile	-	-	-
+DUMP	imports	externalVerified	../utils/ERC6372Utils.sol	/home/ishaq2321/bb_tests/repositories/solidity/contracts/mocks/VotesExtendedMock.sol:7	projectFile	-	-	-
+DUMP	imports	externalVerified	../governance/utils/Votes.sol	/home/ishaq2321/bb_tests/repositories/solidity/contracts/mocks/VotesMock.sol:5	projectFile	-	-	-
+DUMP	imports	externalVerified	../utils/types/Time.sol	/home/ishaq2321/bb_tests/repositories/solidity/contracts/mocks/VotesMock.sol:6	projectFile	-	-	-
+DUMP	imports	externalVerified	../utils/ERC6372Utils.sol	/home/ishaq2321/bb_tests/repositories/solidity/contracts/mocks/VotesMock.sol:7	projectFile	-	-	-
+DUMP	imports	externalVerified	../../account/Account.sol	/home/ishaq2321/bb_tests/repositories/solidity/contracts/mocks/account/AccountMock.sol:5	projectFile	-	-	-
+DUMP	imports	externalVerified	../../account/extensions/draft-AccountERC7579.sol	/home/ishaq2321/bb_tests/repositories/solidity/contracts/mocks/account/AccountMock.sol:6	projectFile	-	-	-
+DUMP	imports	externalVerified	../../account/extensions/draft-AccountERC7579Hooked.sol	/home/ishaq2321/bb_tests/repositories/solidity/contracts/mocks/account/AccountMock.sol:7	projectFile	-	-	-
+DUMP	imports	externalVerified	../../token/ERC721/utils/ERC721Holder.sol	/home/ishaq2321/bb_tests/repositories/solidity/contracts/mocks/account/AccountMock.sol:8	projectFile	-	-	-
+DUMP	imports	externalVerified	../../token/ERC1155/utils/ERC1155Holder.sol	/home/ishaq2321/bb_tests/repositories/solidity/contracts/mocks/account/AccountMock.sol:9	projectFile	-	-	-
+DUMP	imports	externalVerified	../../utils/cryptography/signers/draft-ERC7739.sol	/home/ishaq2321/bb_tests/repositories/solidity/contracts/mocks/account/AccountMock.sol:10	projectFile	-	-	-
+DUMP	imports	externalVerified	../../account/extensions/draft-ERC7821.sol	/home/ishaq2321/bb_tests/repositories/solidity/contracts/mocks/account/AccountMock.sol:11	projectFile	-	-	-
+DUMP	imports	externalVerified	../../interfaces/draft-IERC7579.sol	/home/ishaq2321/bb_tests/repositories/solidity/contracts/mocks/account/AccountMock.sol:12	projectFile	-	-	-
+DUMP	imports	externalVerified	../../interfaces/IERC4337.sol	/home/ishaq2321/bb_tests/repositories/solidity/contracts/mocks/account/AccountMock.sol:13	projectFile	-	-	-
+DUMP	imports	externalVerified	../../utils/cryptography/signers/AbstractSigner.sol	/home/ishaq2321/bb_tests/repositories/solidity/contracts/mocks/account/AccountMock.sol:14	projectFile	-	-	-
+DUMP	imports	externalVerified	../../utils/cryptography/signers/SignerECDSA.sol	/home/ishaq2321/bb_tests/repositories/solidity/contracts/mocks/account/AccountMock.sol:15	projectFile	-	-	-
+DUMP	imports	externalVerified	../../utils/cryptography/signers/SignerP256.sol	/home/ishaq2321/bb_tests/repositories/solidity/contracts/mocks/account/AccountMock.sol:16	projectFile	-	-	-
+DUMP	imports	externalVerified	../../utils/cryptography/signers/SignerRSA.sol	/home/ishaq2321/bb_tests/repositories/solidity/contracts/mocks/account/AccountMock.sol:17	projectFile	-	-	-
+DUMP	imports	externalVerified	../../utils/cryptography/signers/SignerWebAuthn.sol	/home/ishaq2321/bb_tests/repositories/solidity/contracts/mocks/account/AccountMock.sol:18	projectFile	-	-	-
+DUMP	imports	externalVerified	../../utils/cryptography/signers/SignerEIP7702.sol	/home/ishaq2321/bb_tests/repositories/solidity/contracts/mocks/account/AccountMock.sol:19	projectFile	-	-	-
+DUMP	imports	externalVerified	../../utils/cryptography/signers/SignerERC7913.sol	/home/ishaq2321/bb_tests/repositories/solidity/contracts/mocks/account/AccountMock.sol:20	projectFile	-	-	-
+DUMP	imports	externalVerified	../../utils/cryptography/signers/MultiSignerERC7913.sol	/home/ishaq2321/bb_tests/repositories/solidity/contracts/mocks/account/AccountMock.sol:21	projectFile	-	-	-
+DUMP	imports	externalVerified	../../utils/cryptography/signers/MultiSignerERC7913Weighted.sol	/home/ishaq2321/bb_tests/repositories/solidity/contracts/mocks/account/AccountMock.sol:22	projectFile	-	-	-
+DUMP	imports	externalVerified	../../../interfaces/draft-IERC7579.sol	/home/ishaq2321/bb_tests/repositories/solidity/contracts/mocks/account/modules/ERC7579Mock.sol:5	projectFile	-	-	-
+DUMP	imports	externalVerified	../../../utils/cryptography/SignatureChecker.sol	/home/ishaq2321/bb_tests/repositories/solidity/contracts/mocks/account/modules/ERC7579Mock.sol:13	projectFile	-	-	-
+DUMP	imports	externalVerified	../../../interfaces/IERC4337.sol	/home/ishaq2321/bb_tests/repositories/solidity/contracts/mocks/account/modules/ERC7579Mock.sol:14	projectFile	-	-	-
+DUMP	imports	externalVerified	../../../interfaces/IERC1271.sol	/home/ishaq2321/bb_tests/repositories/solidity/contracts/mocks/account/modules/ERC7579Mock.sol:15	projectFile	-	-	-
+DUMP	imports	externalVerified	../../../account/utils/ERC4337Utils.sol	/home/ishaq2321/bb_tests/repositories/solidity/contracts/mocks/account/modules/ERC7579Mock.sol:16	projectFile	-	-	-
+DUMP	imports	externalVerified	../../../access/AccessControl.sol	/home/ishaq2321/bb_tests/repositories/solidity/contracts/mocks/account/paymaster/PaymasterERC20Mock.sol:5	projectFile	-	-	-
+DUMP	imports	externalVerified	../../../account/utils/ERC4337Utils.sol	/home/ishaq2321/bb_tests/repositories/solidity/contracts/mocks/account/paymaster/PaymasterERC20Mock.sol:6	projectFile	-	-	-
+DUMP	imports	externalVerified	../../../utils/cryptography/EIP712.sol	/home/ishaq2321/bb_tests/repositories/solidity/contracts/mocks/account/paymaster/PaymasterERC20Mock.sol:7	projectFile	-	-	-
+DUMP	imports	externalVerified	../../../utils/cryptography/SignatureChecker.sol	/home/ishaq2321/bb_tests/repositories/solidity/contracts/mocks/account/paymaster/PaymasterERC20Mock.sol:8	projectFile	-	-	-
+DUMP	imports	externalVerified	../../../account/paymaster/extensions/PaymasterERC20.sol	/home/ishaq2321/bb_tests/repositories/solidity/contracts/mocks/account/paymaster/PaymasterERC20Mock.sol:9	projectFile	-	-	-
+DUMP	imports	externalVerified	../../../account/paymaster/extensions/PaymasterERC20Guarantor.sol	/home/ishaq2321/bb_tests/repositories/solidity/contracts/mocks/account/paymaster/PaymasterERC20Mock.sol:10	projectFile	-	-	-
+DUMP	imports	externalVerified	../../../access/Ownable.sol	/home/ishaq2321/bb_tests/repositories/solidity/contracts/mocks/account/paymaster/PaymasterERC721OwnerMock.sol:5	projectFile	-	-	-
+DUMP	imports	externalVerified	../../../account/utils/ERC4337Utils.sol	/home/ishaq2321/bb_tests/repositories/solidity/contracts/mocks/account/paymaster/PaymasterERC721OwnerMock.sol:6	projectFile	-	-	-
+DUMP	imports	externalVerified	../../../account/paymaster/extensions/PaymasterERC721Owner.sol	/home/ishaq2321/bb_tests/repositories/solidity/contracts/mocks/account/paymaster/PaymasterERC721OwnerMock.sol:7	projectFile	-	-	-
+DUMP	imports	externalVerified	../../../access/Ownable.sol	/home/ishaq2321/bb_tests/repositories/solidity/contracts/mocks/account/paymaster/PaymasterSignerMock.sol:5	projectFile	-	-	-
+DUMP	imports	externalVerified	../../../account/utils/ERC4337Utils.sol	/home/ishaq2321/bb_tests/repositories/solidity/contracts/mocks/account/paymaster/PaymasterSignerMock.sol:6	projectFile	-	-	-
+DUMP	imports	externalVerified	../../../utils/cryptography/signers/SignerECDSA.sol	/home/ishaq2321/bb_tests/repositories/solidity/contracts/mocks/account/paymaster/PaymasterSignerMock.sol:7	projectFile	-	-	-
+DUMP	imports	externalVerified	../../../account/paymaster/extensions/PaymasterSigner.sol	/home/ishaq2321/bb_tests/repositories/solidity/contracts/mocks/account/paymaster/PaymasterSignerMock.sol:8	projectFile	-	-	-
+DUMP	imports	externalVerified	../../../account/utils/draft-ERC7579Utils.sol	/home/ishaq2321/bb_tests/repositories/solidity/contracts/mocks/account/utils/ERC7579UtilsMock.sol:5	projectFile	-	-	-
+DUMP	imports	externalVerified	../../interfaces/IERC7786.sol	/home/ishaq2321/bb_tests/repositories/solidity/contracts/mocks/crosschain/ERC7786GatewayMock.sol:5	projectFile	-	-	-
+DUMP	imports	externalVerified	../../utils/draft-InteroperableAddress.sol	/home/ishaq2321/bb_tests/repositories/solidity/contracts/mocks/crosschain/ERC7786GatewayMock.sol:6	projectFile	-	-	-
+DUMP	imports	externalVerified	../../crosschain/ERC7786Recipient.sol	/home/ishaq2321/bb_tests/repositories/solidity/contracts/mocks/crosschain/ERC7786RecipientMock.sol:5	projectFile	-	-	-
+DUMP	imports	externalVerified	../../access/manager/AccessManager.sol	/home/ishaq2321/bb_tests/repositories/solidity/contracts/mocks/docs/AccessManagerEnumerable.sol:5	projectFile	-	-	-
+DUMP	imports	externalVerified	../../utils/structs/EnumerableSet.sol	/home/ishaq2321/bb_tests/repositories/solidity/contracts/mocks/docs/AccessManagerEnumerable.sol:6	projectFile	-	-	-
+DUMP	imports	externalVerified	../../token/ERC20/ERC20.sol	/home/ishaq2321/bb_tests/repositories/solidity/contracts/mocks/docs/ERC20WithAutoMinerReward.sol:5	projectFile	-	-	-
+DUMP	imports	externalVerified	../../token/ERC20/IERC20.sol	/home/ishaq2321/bb_tests/repositories/solidity/contracts/mocks/docs/ERC4626Fees.sol:5	projectFile	-	-	-
+DUMP	imports	externalVerified	../../token/ERC20/extensions/ERC4626.sol	/home/ishaq2321/bb_tests/repositories/solidity/contracts/mocks/docs/ERC4626Fees.sol:6	projectFile	-	-	-
+DUMP	imports	externalVerified	../../token/ERC20/utils/SafeERC20.sol	/home/ishaq2321/bb_tests/repositories/solidity/contracts/mocks/docs/ERC4626Fees.sol:7	projectFile	-	-	-
+DUMP	imports	externalVerified	../../utils/math/Math.sol	/home/ishaq2321/bb_tests/repositories/solidity/contracts/mocks/docs/ERC4626Fees.sol:8	projectFile	-	-	-
+DUMP	imports	externalVerified	../../token/ERC721/ERC721.sol	/home/ishaq2321/bb_tests/repositories/solidity/contracts/mocks/docs/MyNFT.sol:5	projectFile	-	-	-
+DUMP	imports	externalVerified	../../../access/AccessControl.sol	/home/ishaq2321/bb_tests/repositories/solidity/contracts/mocks/docs/access-control/AccessControlERC20MintBase.sol:4	projectFile	-	-	-
+DUMP	imports	externalVerified	../../../token/ERC20/ERC20.sol	/home/ishaq2321/bb_tests/repositories/solidity/contracts/mocks/docs/access-control/AccessControlERC20MintBase.sol:5	projectFile	-	-	-
+DUMP	imports	externalVerified	../../../access/AccessControl.sol	/home/ishaq2321/bb_tests/repositories/solidity/contracts/mocks/docs/access-control/AccessControlERC20MintMissing.sol:4	projectFile	-	-	-
+DUMP	imports	externalVerified	../../../token/ERC20/ERC20.sol	/home/ishaq2321/bb_tests/repositories/solidity/contracts/mocks/docs/access-control/AccessControlERC20MintMissing.sol:5	projectFile	-	-	-
+DUMP	imports	externalVerified	../../../access/AccessControl.sol	/home/ishaq2321/bb_tests/repositories/solidity/contracts/mocks/docs/access-control/AccessControlERC20MintOnlyRole.sol:4	projectFile	-	-	-
+DUMP	imports	externalVerified	../../../token/ERC20/ERC20.sol	/home/ishaq2321/bb_tests/repositories/solidity/contracts/mocks/docs/access-control/AccessControlERC20MintOnlyRole.sol:5	projectFile	-	-	-
+DUMP	imports	externalVerified	../../../access/AccessControl.sol	/home/ishaq2321/bb_tests/repositories/solidity/contracts/mocks/docs/access-control/AccessControlModified.sol:5	projectFile	-	-	-
+DUMP	imports	externalVerified	../../../access/manager/AccessManaged.sol	/home/ishaq2321/bb_tests/repositories/solidity/contracts/mocks/docs/access-control/AccessManagedERC20MintBase.sol:4	projectFile	-	-	-
+DUMP	imports	externalVerified	../../../token/ERC20/ERC20.sol	/home/ishaq2321/bb_tests/repositories/solidity/contracts/mocks/docs/access-control/AccessManagedERC20MintBase.sol:5	projectFile	-	-	-
+DUMP	imports	externalVerified	../../../access/Ownable.sol	/home/ishaq2321/bb_tests/repositories/solidity/contracts/mocks/docs/access-control/MyContractOwnable.sol:5	projectFile	-	-	-
+DUMP	imports	externalVerified	../../../account/Account.sol	/home/ishaq2321/bb_tests/repositories/solidity/contracts/mocks/docs/account/MyAccountEIP7702.sol:5	projectFile	-	-	-
+DUMP	imports	externalVerified	../../../token/ERC721/utils/ERC721Holder.sol	/home/ishaq2321/bb_tests/repositories/solidity/contracts/mocks/docs/account/MyAccountEIP7702.sol:6	projectFile	-	-	-
+DUMP	imports	externalVerified	../../../token/ERC1155/utils/ERC1155Holder.sol	/home/ishaq2321/bb_tests/repositories/solidity/contracts/mocks/docs/account/MyAccountEIP7702.sol:7	projectFile	-	-	-
+DUMP	imports	externalVerified	../../../account/extensions/draft-ERC7821.sol	/home/ishaq2321/bb_tests/repositories/solidity/contracts/mocks/docs/account/MyAccountEIP7702.sol:8	projectFile	-	-	-
+DUMP	imports	externalVerified	../../../utils/cryptography/signers/SignerEIP7702.sol	/home/ishaq2321/bb_tests/repositories/solidity/contracts/mocks/docs/account/MyAccountEIP7702.sol:9	projectFile	-	-	-
+DUMP	imports	externalVerified	../../../proxy/Clones.sol	/home/ishaq2321/bb_tests/repositories/solidity/contracts/mocks/docs/account/MyFactoryAccount.sol:6	projectFile	-	-	-
+DUMP	imports	externalVerified	../../../utils/Address.sol	/home/ishaq2321/bb_tests/repositories/solidity/contracts/mocks/docs/account/MyFactoryAccount.sol:7	projectFile	-	-	-
+DUMP	imports	externalVerified	../../../../access/Ownable.sol	/home/ishaq2321/bb_tests/repositories/solidity/contracts/mocks/docs/account/paymaster/PaymasterECDSASigner.sol:5	projectFile	-	-	-
+DUMP	imports	externalVerified	../../../../utils/cryptography/signers/SignerECDSA.sol	/home/ishaq2321/bb_tests/repositories/solidity/contracts/mocks/docs/account/paymaster/PaymasterECDSASigner.sol:6	projectFile	-	-	-
+DUMP	imports	externalVerified	../../../../account/paymaster/extensions/PaymasterSigner.sol	/home/ishaq2321/bb_tests/repositories/solidity/contracts/mocks/docs/account/paymaster/PaymasterECDSASigner.sol:7	projectFile	-	-	-
+DUMP	imports	externalVerified	../../../governance/Governor.sol	/home/ishaq2321/bb_tests/repositories/solidity/contracts/mocks/docs/governance/MyGovernor.sol:4	projectFile	-	-	-
+DUMP	imports	externalVerified	../../../governance/extensions/GovernorCountingSimple.sol	/home/ishaq2321/bb_tests/repositories/solidity/contracts/mocks/docs/governance/MyGovernor.sol:5	projectFile	-	-	-
+DUMP	imports	externalVerified	../../../governance/extensions/GovernorVotes.sol	/home/ishaq2321/bb_tests/repositories/solidity/contracts/mocks/docs/governance/MyGovernor.sol:6	projectFile	-	-	-
+DUMP	imports	externalVerified	../../../governance/extensions/GovernorVotesQuorumFraction.sol	/home/ishaq2321/bb_tests/repositories/solidity/contracts/mocks/docs/governance/MyGovernor.sol:7	projectFile	-	-	-
+DUMP	imports	externalVerified	../../../governance/extensions/GovernorTimelockControl.sol	/home/ishaq2321/bb_tests/repositories/solidity/contracts/mocks/docs/governance/MyGovernor.sol:8	projectFile	-	-	-
+DUMP	imports	externalVerified	../../../governance/TimelockController.sol	/home/ishaq2321/bb_tests/repositories/solidity/contracts/mocks/docs/governance/MyGovernor.sol:9	projectFile	-	-	-
+DUMP	imports	externalVerified	../../../governance/utils/IVotes.sol	/home/ishaq2321/bb_tests/repositories/solidity/contracts/mocks/docs/governance/MyGovernor.sol:10	projectFile	-	-	-
+DUMP	imports	externalVerified	../../../token/ERC20/ERC20.sol	/home/ishaq2321/bb_tests/repositories/solidity/contracts/mocks/docs/governance/MyToken.sol:4	projectFile	-	-	-
+DUMP	imports	externalVerified	../../../token/ERC20/extensions/ERC20Permit.sol	/home/ishaq2321/bb_tests/repositories/solidity/contracts/mocks/docs/governance/MyToken.sol:5	projectFile	-	-	-
+DUMP	imports	externalVerified	../../../token/ERC20/extensions/ERC20Votes.sol	/home/ishaq2321/bb_tests/repositories/solidity/contracts/mocks/docs/governance/MyToken.sol:6	projectFile	-	-	-
+DUMP	imports	externalVerified	../../../utils/Nonces.sol	/home/ishaq2321/bb_tests/repositories/solidity/contracts/mocks/docs/governance/MyToken.sol:7	projectFile	-	-	-
+DUMP	imports	externalVerified	../../../token/ERC20/ERC20.sol	/home/ishaq2321/bb_tests/repositories/solidity/contracts/mocks/docs/governance/MyTokenTimestampBased.sol:4	projectFile	-	-	-
+DUMP	imports	externalVerified	../../../token/ERC20/extensions/ERC20Permit.sol	/home/ishaq2321/bb_tests/repositories/solidity/contracts/mocks/docs/governance/MyTokenTimestampBased.sol:5	projectFile	-	-	-
+DUMP	imports	externalVerified	../../../token/ERC20/extensions/ERC20Votes.sol	/home/ishaq2321/bb_tests/repositories/solidity/contracts/mocks/docs/governance/MyTokenTimestampBased.sol:6	projectFile	-	-	-
+DUMP	imports	externalVerified	../../../utils/Nonces.sol	/home/ishaq2321/bb_tests/repositories/solidity/contracts/mocks/docs/governance/MyTokenTimestampBased.sol:7	projectFile	-	-	-
+DUMP	imports	externalVerified	../../../token/ERC20/ERC20.sol	/home/ishaq2321/bb_tests/repositories/solidity/contracts/mocks/docs/governance/MyTokenWrapped.sol:4	projectFile	-	-	-
+DUMP	imports	externalVerified	../../../token/ERC20/extensions/ERC20Permit.sol	/home/ishaq2321/bb_tests/repositories/solidity/contracts/mocks/docs/governance/MyTokenWrapped.sol:5	projectFile	-	-	-
+DUMP	imports	externalVerified	../../../token/ERC20/extensions/ERC20Votes.sol	/home/ishaq2321/bb_tests/repositories/solidity/contracts/mocks/docs/governance/MyTokenWrapped.sol:6	projectFile	-	-	-
+DUMP	imports	externalVerified	../../../token/ERC20/extensions/ERC20Wrapper.sol	/home/ishaq2321/bb_tests/repositories/solidity/contracts/mocks/docs/governance/MyTokenWrapped.sol:7	projectFile	-	-	-
+DUMP	imports	externalVerified	../../../utils/Nonces.sol	/home/ishaq2321/bb_tests/repositories/solidity/contracts/mocks/docs/governance/MyTokenWrapped.sol:8	projectFile	-	-	-
+DUMP	imports	externalVerified	../../../../token/ERC1155/ERC1155.sol	/home/ishaq2321/bb_tests/repositories/solidity/contracts/mocks/docs/token/ERC1155/GameItems.sol:5	projectFile	-	-	-
+DUMP	imports	externalVerified	../../../../token/ERC1155/utils/ERC1155Holder.sol	/home/ishaq2321/bb_tests/repositories/solidity/contracts/mocks/docs/token/ERC1155/MyERC1155HolderContract.sol:5	projectFile	-	-	-
+DUMP	imports	externalVerified	../../../../token/ERC20/ERC20.sol	/home/ishaq2321/bb_tests/repositories/solidity/contracts/mocks/docs/token/ERC20/GLDToken.sol:5	projectFile	-	-	-
+DUMP	imports	externalVerified	../../../../token/ERC6909/extensions/ERC6909Metadata.sol	/home/ishaq2321/bb_tests/repositories/solidity/contracts/mocks/docs/token/ERC6909/ERC6909GameItems.sol:4	projectFile	-	-	-
+DUMP	imports	externalVerified	../../../../token/ERC721/extensions/ERC721URIStorage.sol	/home/ishaq2321/bb_tests/repositories/solidity/contracts/mocks/docs/token/ERC721/GameItem.sol:5	projectFile	-	-	-
+DUMP	imports	externalVerified	../../../token/ERC721/ERC721.sol	/home/ishaq2321/bb_tests/repositories/solidity/contracts/mocks/docs/utilities/Base64NFT.sol:5	projectFile	-	-	-
+DUMP	imports	externalVerified	../../../utils/Strings.sol	/home/ishaq2321/bb_tests/repositories/solidity/contracts/mocks/docs/utilities/Base64NFT.sol:6	projectFile	-	-	-
+DUMP	imports	externalVerified	../../../utils/Base64.sol	/home/ishaq2321/bb_tests/repositories/solidity/contracts/mocks/docs/utilities/Base64NFT.sol:7	projectFile	-	-	-
+DUMP	imports	externalVerified	../../../utils/Multicall.sol	/home/ishaq2321/bb_tests/repositories/solidity/contracts/mocks/docs/utilities/Multicall.sol:5	projectFile	-	-	-
+DUMP	imports	externalVerified	../../governance/Governor.sol	/home/ishaq2321/bb_tests/repositories/solidity/contracts/mocks/governance/GovernorCountingOverridableMock.sol:5	projectFile	-	-	-
+DUMP	imports	externalVerified	../../governance/extensions/GovernorSettings.sol	/home/ishaq2321/bb_tests/repositories/solidity/contracts/mocks/governance/GovernorCountingOverridableMock.sol:6	projectFile	-	-	-
+DUMP	imports	externalVerified	../../governance/extensions/GovernorVotesQuorumFraction.sol	/home/ishaq2321/bb_tests/repositories/solidity/contracts/mocks/governance/GovernorCountingOverridableMock.sol:7	projectFile	-	-	-
+DUMP	imports	externalVerified	../../governance/extensions/GovernorCountingOverridable.sol	/home/ishaq2321/bb_tests/repositories/solidity/contracts/mocks/governance/GovernorCountingOverridableMock.sol:8	projectFile	-	-	-
+DUMP	imports	externalVerified	../../governance/Governor.sol	/home/ishaq2321/bb_tests/repositories/solidity/contracts/mocks/governance/GovernorCrosschain.sol:5	projectFile	-	-	-
+DUMP	imports	externalVerified	../../governance/extensions/GovernorSettings.sol	/home/ishaq2321/bb_tests/repositories/solidity/contracts/mocks/governance/GovernorCrosschain.sol:6	projectFile	-	-	-
+DUMP	imports	externalVerified	../../governance/extensions/GovernorCountingSimple.sol	/home/ishaq2321/bb_tests/repositories/solidity/contracts/mocks/governance/GovernorCrosschain.sol:7	projectFile	-	-	-
+DUMP	imports	externalVerified	../../governance/extensions/GovernorVotesQuorumFraction.sol	/home/ishaq2321/bb_tests/repositories/solidity/contracts/mocks/governance/GovernorCrosschain.sol:8	projectFile	-	-	-
+DUMP	imports	externalVerified	../../governance/extensions/GovernorCrosschain.sol	/home/ishaq2321/bb_tests/repositories/solidity/contracts/mocks/governance/GovernorCrosschain.sol:9	projectFile	-	-	-
+DUMP	imports	externalVerified	../../governance/Governor.sol	/home/ishaq2321/bb_tests/repositories/solidity/contracts/mocks/governance/GovernorFractionalMock.sol:5	projectFile	-	-	-
+DUMP	imports	externalVerified	../../governance/extensions/GovernorSettings.sol	/home/ishaq2321/bb_tests/repositories/solidity/contracts/mocks/governance/GovernorFractionalMock.sol:6	projectFile	-	-	-
+DUMP	imports	externalVerified	../../governance/extensions/GovernorCountingFractional.sol	/home/ishaq2321/bb_tests/repositories/solidity/contracts/mocks/governance/GovernorFractionalMock.sol:7	projectFile	-	-	-
+DUMP	imports	externalVerified	../../governance/extensions/GovernorVotesQuorumFraction.sol	/home/ishaq2321/bb_tests/repositories/solidity/contracts/mocks/governance/GovernorFractionalMock.sol:8	projectFile	-	-	-
+DUMP	imports	externalVerified	../../governance/Governor.sol	/home/ishaq2321/bb_tests/repositories/solidity/contracts/mocks/governance/GovernorMock.sol:5	projectFile	-	-	-
+DUMP	imports	externalVerified	../../governance/extensions/GovernorSettings.sol	/home/ishaq2321/bb_tests/repositories/solidity/contracts/mocks/governance/GovernorMock.sol:6	projectFile	-	-	-
+DUMP	imports	externalVerified	../../governance/extensions/GovernorCountingSimple.sol	/home/ishaq2321/bb_tests/repositories/solidity/contracts/mocks/governance/GovernorMock.sol:7	projectFile	-	-	-
+DUMP	imports	externalVerified	../../governance/extensions/GovernorVotesQuorumFraction.sol	/home/ishaq2321/bb_tests/repositories/solidity/contracts/mocks/governance/GovernorMock.sol:8	projectFile	-	-	-
+DUMP	imports	externalVerified	../../governance/Governor.sol	/home/ishaq2321/bb_tests/repositories/solidity/contracts/mocks/governance/GovernorNoncesKeyedMock.sol:5	projectFile	-	-	-
+DUMP	imports	externalVerified	../../governance/extensions/GovernorSettings.sol	/home/ishaq2321/bb_tests/repositories/solidity/contracts/mocks/governance/GovernorNoncesKeyedMock.sol:6	projectFile	-	-	-
+DUMP	imports	externalVerified	../../governance/extensions/GovernorCountingSimple.sol	/home/ishaq2321/bb_tests/repositories/solidity/contracts/mocks/governance/GovernorNoncesKeyedMock.sol:7	projectFile	-	-	-
+DUMP	imports	externalVerified	../../governance/extensions/GovernorVotesQuorumFraction.sol	/home/ishaq2321/bb_tests/repositories/solidity/contracts/mocks/governance/GovernorNoncesKeyedMock.sol:8	projectFile	-	-	-
+DUMP	imports	externalVerified	../../governance/extensions/GovernorNoncesKeyed.sol	/home/ishaq2321/bb_tests/repositories/solidity/contracts/mocks/governance/GovernorNoncesKeyedMock.sol:9	projectFile	-	-	-
+DUMP	imports	externalVerified	../../governance/Governor.sol	/home/ishaq2321/bb_tests/repositories/solidity/contracts/mocks/governance/GovernorPreventLateQuorumMock.sol:5	projectFile	-	-	-
+DUMP	imports	externalVerified	../../governance/extensions/GovernorPreventLateQuorum.sol	/home/ishaq2321/bb_tests/repositories/solidity/contracts/mocks/governance/GovernorPreventLateQuorumMock.sol:6	projectFile	-	-	-
+DUMP	imports	externalVerified	../../governance/extensions/GovernorSettings.sol	/home/ishaq2321/bb_tests/repositories/solidity/contracts/mocks/governance/GovernorPreventLateQuorumMock.sol:7	projectFile	-	-	-
+DUMP	imports	externalVerified	../../governance/extensions/GovernorCountingSimple.sol	/home/ishaq2321/bb_tests/repositories/solidity/contracts/mocks/governance/GovernorPreventLateQuorumMock.sol:8	projectFile	-	-	-
+DUMP	imports	externalVerified	../../governance/extensions/GovernorVotes.sol	/home/ishaq2321/bb_tests/repositories/solidity/contracts/mocks/governance/GovernorPreventLateQuorumMock.sol:9	projectFile	-	-	-
+DUMP	imports	externalVerified	../../governance/Governor.sol	/home/ishaq2321/bb_tests/repositories/solidity/contracts/mocks/governance/GovernorProposalGuardianMock.sol:5	projectFile	-	-	-
+DUMP	imports	externalVerified	../../governance/extensions/GovernorSettings.sol	/home/ishaq2321/bb_tests/repositories/solidity/contracts/mocks/governance/GovernorProposalGuardianMock.sol:6	projectFile	-	-	-
+DUMP	imports	externalVerified	../../governance/extensions/GovernorCountingSimple.sol	/home/ishaq2321/bb_tests/repositories/solidity/contracts/mocks/governance/GovernorProposalGuardianMock.sol:7	projectFile	-	-	-
+DUMP	imports	externalVerified	../../governance/extensions/GovernorVotesQuorumFraction.sol	/home/ishaq2321/bb_tests/repositories/solidity/contracts/mocks/governance/GovernorProposalGuardianMock.sol:8	projectFile	-	-	-
+DUMP	imports	externalVerified	../../governance/extensions/GovernorProposalGuardian.sol	/home/ishaq2321/bb_tests/repositories/solidity/contracts/mocks/governance/GovernorProposalGuardianMock.sol:9	projectFile	-	-	-
+DUMP	imports	externalVerified	./GovernorMock.sol	/home/ishaq2321/bb_tests/repositories/solidity/contracts/mocks/governance/GovernorQueueingFailedMock.sol:5	projectFile	-	-	-
+DUMP	imports	externalVerified	../../governance/Governor.sol	/home/ishaq2321/bb_tests/repositories/solidity/contracts/mocks/governance/GovernorSequentialProposalIdMock.sol:5	projectFile	-	-	-
+DUMP	imports	externalVerified	../../governance/extensions/GovernorSettings.sol	/home/ishaq2321/bb_tests/repositories/solidity/contracts/mocks/governance/GovernorSequentialProposalIdMock.sol:6	projectFile	-	-	-
+DUMP	imports	externalVerified	../../governance/extensions/GovernorCountingSimple.sol	/home/ishaq2321/bb_tests/repositories/solidity/contracts/mocks/governance/GovernorSequentialProposalIdMock.sol:7	projectFile	-	-	-
+DUMP	imports	externalVerified	../../governance/extensions/GovernorVotesQuorumFraction.sol	/home/ishaq2321/bb_tests/repositories/solidity/contracts/mocks/governance/GovernorSequentialProposalIdMock.sol:8	projectFile	-	-	-
+DUMP	imports	externalVerified	../../governance/extensions/GovernorSequentialProposalId.sol	/home/ishaq2321/bb_tests/repositories/solidity/contracts/mocks/governance/GovernorSequentialProposalIdMock.sol:9	projectFile	-	-	-
+DUMP	imports	externalVerified	../../governance/Governor.sol	/home/ishaq2321/bb_tests/repositories/solidity/contracts/mocks/governance/GovernorStorageMock.sol:5	projectFile	-	-	-
+DUMP	imports	externalVerified	../../governance/extensions/GovernorTimelockControl.sol	/home/ishaq2321/bb_tests/repositories/solidity/contracts/mocks/governance/GovernorStorageMock.sol:6	projectFile	-	-	-
+DUMP	imports	externalVerified	../../governance/extensions/GovernorSettings.sol	/home/ishaq2321/bb_tests/repositories/solidity/contracts/mocks/governance/GovernorStorageMock.sol:7	projectFile	-	-	-
+DUMP	imports	externalVerified	../../governance/extensions/GovernorCountingSimple.sol	/home/ishaq2321/bb_tests/repositories/solidity/contracts/mocks/governance/GovernorStorageMock.sol:8	projectFile	-	-	-
+DUMP	imports	externalVerified	../../governance/extensions/GovernorVotesQuorumFraction.sol	/home/ishaq2321/bb_tests/repositories/solidity/contracts/mocks/governance/GovernorStorageMock.sol:9	projectFile	-	-	-
+DUMP	imports	externalVerified	../../governance/extensions/GovernorStorage.sol	/home/ishaq2321/bb_tests/repositories/solidity/contracts/mocks/governance/GovernorStorageMock.sol:10	projectFile	-	-	-
+DUMP	imports	externalVerified	../../governance/Governor.sol	/home/ishaq2321/bb_tests/repositories/solidity/contracts/mocks/governance/GovernorSuperQuorumMock.sol:5	projectFile	-	-	-
+DUMP	imports	externalVerified	../../governance/extensions/GovernorSettings.sol	/home/ishaq2321/bb_tests/repositories/solidity/contracts/mocks/governance/GovernorSuperQuorumMock.sol:6	projectFile	-	-	-
+DUMP	imports	externalVerified	../../governance/extensions/GovernorVotes.sol	/home/ishaq2321/bb_tests/repositories/solidity/contracts/mocks/governance/GovernorSuperQuorumMock.sol:7	projectFile	-	-	-
+DUMP	imports	externalVerified	../../governance/extensions/GovernorSuperQuorum.sol	/home/ishaq2321/bb_tests/repositories/solidity/contracts/mocks/governance/GovernorSuperQuorumMock.sol:8	projectFile	-	-	-
+DUMP	imports	externalVerified	../../governance/extensions/GovernorCountingSimple.sol	/home/ishaq2321/bb_tests/repositories/solidity/contracts/mocks/governance/GovernorSuperQuorumMock.sol:9	projectFile	-	-	-
+DUMP	imports	externalVerified	../../governance/extensions/GovernorTimelockControl.sol	/home/ishaq2321/bb_tests/repositories/solidity/contracts/mocks/governance/GovernorSuperQuorumMock.sol:10	projectFile	-	-	-
+DUMP	imports	externalVerified	../../governance/Governor.sol	/home/ishaq2321/bb_tests/repositories/solidity/contracts/mocks/governance/GovernorTimelockAccessMock.sol:5	projectFile	-	-	-
+DUMP	imports	externalVerified	../../governance/extensions/GovernorTimelockAccess.sol	/home/ishaq2321/bb_tests/repositories/solidity/contracts/mocks/governance/GovernorTimelockAccessMock.sol:6	projectFile	-	-	-
+DUMP	imports	externalVerified	../../governance/extensions/GovernorSettings.sol	/home/ishaq2321/bb_tests/repositories/solidity/contracts/mocks/governance/GovernorTimelockAccessMock.sol:7	projectFile	-	-	-
+DUMP	imports	externalVerified	../../governance/extensions/GovernorCountingSimple.sol	/home/ishaq2321/bb_tests/repositories/solidity/contracts/mocks/governance/GovernorTimelockAccessMock.sol:8	projectFile	-	-	-
+DUMP	imports	externalVerified	../../governance/extensions/GovernorVotesQuorumFraction.sol	/home/ishaq2321/bb_tests/repositories/solidity/contracts/mocks/governance/GovernorTimelockAccessMock.sol:9	projectFile	-	-	-
+DUMP	imports	externalVerified	../../governance/Governor.sol	/home/ishaq2321/bb_tests/repositories/solidity/contracts/mocks/governance/GovernorTimelockCompoundMock.sol:5	projectFile	-	-	-
+DUMP	imports	externalVerified	../../governance/extensions/GovernorTimelockCompound.sol	/home/ishaq2321/bb_tests/repositories/solidity/contracts/mocks/governance/GovernorTimelockCompoundMock.sol:6	projectFile	-	-	-
+DUMP	imports	externalVerified	../../governance/extensions/GovernorSettings.sol	/home/ishaq2321/bb_tests/repositories/solidity/contracts/mocks/governance/GovernorTimelockCompoundMock.sol:7	projectFile	-	-	-
+DUMP	imports	externalVerified	../../governance/extensions/GovernorCountingSimple.sol	/home/ishaq2321/bb_tests/repositories/solidity/contracts/mocks/governance/GovernorTimelockCompoundMock.sol:8	projectFile	-	-	-
+DUMP	imports	externalVerified	../../governance/extensions/GovernorVotesQuorumFraction.sol	/home/ishaq2321/bb_tests/repositories/solidity/contracts/mocks/governance/GovernorTimelockCompoundMock.sol:9	projectFile	-	-	-
+DUMP	imports	externalVerified	../../governance/Governor.sol	/home/ishaq2321/bb_tests/repositories/solidity/contracts/mocks/governance/GovernorTimelockControlMock.sol:5	projectFile	-	-	-
+DUMP	imports	externalVerified	../../governance/extensions/GovernorTimelockControl.sol	/home/ishaq2321/bb_tests/repositories/solidity/contracts/mocks/governance/GovernorTimelockControlMock.sol:6	projectFile	-	-	-
+DUMP	imports	externalVerified	../../governance/extensions/GovernorSettings.sol	/home/ishaq2321/bb_tests/repositories/solidity/contracts/mocks/governance/GovernorTimelockControlMock.sol:7	projectFile	-	-	-
+DUMP	imports	externalVerified	../../governance/extensions/GovernorCountingSimple.sol	/home/ishaq2321/bb_tests/repositories/solidity/contracts/mocks/governance/GovernorTimelockControlMock.sol:8	projectFile	-	-	-
+DUMP	imports	externalVerified	../../governance/extensions/GovernorVotesQuorumFraction.sol	/home/ishaq2321/bb_tests/repositories/solidity/contracts/mocks/governance/GovernorTimelockControlMock.sol:9	projectFile	-	-	-
+DUMP	imports	externalVerified	../../governance/extensions/GovernorCountingSimple.sol	/home/ishaq2321/bb_tests/repositories/solidity/contracts/mocks/governance/GovernorVoteMock.sol:5	projectFile	-	-	-
+DUMP	imports	externalVerified	../../governance/extensions/GovernorVotes.sol	/home/ishaq2321/bb_tests/repositories/solidity/contracts/mocks/governance/GovernorVoteMock.sol:6	projectFile	-	-	-
+DUMP	imports	externalVerified	../../governance/Governor.sol	/home/ishaq2321/bb_tests/repositories/solidity/contracts/mocks/governance/GovernorVotesSuperQuorumFractionMock.sol:5	projectFile	-	-	-
+DUMP	imports	externalVerified	../../governance/extensions/GovernorSettings.sol	/home/ishaq2321/bb_tests/repositories/solidity/contracts/mocks/governance/GovernorVotesSuperQuorumFractionMock.sol:6	projectFile	-	-	-
+DUMP	imports	externalVerified	../../governance/extensions/GovernorSuperQuorum.sol	/home/ishaq2321/bb_tests/repositories/solidity/contracts/mocks/governance/GovernorVotesSuperQuorumFractionMock.sol:7	projectFile	-	-	-
+DUMP	imports	externalVerified	../../governance/extensions/GovernorCountingSimple.sol	/home/ishaq2321/bb_tests/repositories/solidity/contracts/mocks/governance/GovernorVotesSuperQuorumFractionMock.sol:8	projectFile	-	-	-
+DUMP	imports	externalVerified	../../governance/extensions/GovernorVotesSuperQuorumFraction.sol	/home/ishaq2321/bb_tests/repositories/solidity/contracts/mocks/governance/GovernorVotesSuperQuorumFractionMock.sol:9	projectFile	-	-	-
+DUMP	imports	externalVerified	../../governance/Governor.sol	/home/ishaq2321/bb_tests/repositories/solidity/contracts/mocks/governance/GovernorWithParamsMock.sol:5	projectFile	-	-	-
+DUMP	imports	externalVerified	../../governance/extensions/GovernorCountingSimple.sol	/home/ishaq2321/bb_tests/repositories/solidity/contracts/mocks/governance/GovernorWithParamsMock.sol:6	projectFile	-	-	-
+DUMP	imports	externalVerified	../../governance/extensions/GovernorVotes.sol	/home/ishaq2321/bb_tests/repositories/solidity/contracts/mocks/governance/GovernorWithParamsMock.sol:7	projectFile	-	-	-
+DUMP	imports	externalVerified	../../proxy/ERC1967/ERC1967Proxy.sol	/home/ishaq2321/bb_tests/repositories/solidity/contracts/mocks/proxy/ERC1967ProxyUnsafe.sol:5	projectFile	-	-	-
+DUMP	imports	externalVerified	../../proxy/utils/UUPSUpgradeable.sol	/home/ishaq2321/bb_tests/repositories/solidity/contracts/mocks/proxy/UUPSUpgradeableMock.sol:5	projectFile	-	-	-
+DUMP	imports	externalVerified	../../proxy/ERC1967/ERC1967Utils.sol	/home/ishaq2321/bb_tests/repositories/solidity/contracts/mocks/proxy/UUPSUpgradeableMock.sol:6	projectFile	-	-	-
+DUMP	imports	externalVerified	../../token/ERC1155/IERC1155Receiver.sol	/home/ishaq2321/bb_tests/repositories/solidity/contracts/mocks/token/ERC1155ReceiverMock.sol:5	projectFile	-	-	-
+DUMP	imports	externalVerified	../../utils/introspection/ERC165.sol	/home/ishaq2321/bb_tests/repositories/solidity/contracts/mocks/token/ERC1155ReceiverMock.sol:6	projectFile	-	-	-
+DUMP	imports	externalVerified	../../token/ERC20/extensions/ERC1363.sol	/home/ishaq2321/bb_tests/repositories/solidity/contracts/mocks/token/ERC1363ForceApproveMock.sol:5	projectFile	-	-	-
+DUMP	imports	externalVerified	../../token/ERC20/extensions/ERC1363.sol	/home/ishaq2321/bb_tests/repositories/solidity/contracts/mocks/token/ERC1363NoReturnMock.sol:5	projectFile	-	-	-
+DUMP	imports	externalVerified	../../interfaces/IERC1363Receiver.sol	/home/ishaq2321/bb_tests/repositories/solidity/contracts/mocks/token/ERC1363ReceiverMock.sol:5	projectFile	-	-	-
+DUMP	imports	externalVerified	../../token/ERC20/ERC20.sol	/home/ishaq2321/bb_tests/repositories/solidity/contracts/mocks/token/ERC1363ReturnFalseMock.sol:5	projectFile	-	-	-
+DUMP	imports	externalVerified	../../token/ERC20/extensions/ERC1363.sol	/home/ishaq2321/bb_tests/repositories/solidity/contracts/mocks/token/ERC1363ReturnFalseMock.sol:6	projectFile	-	-	-
+DUMP	imports	externalVerified	../../interfaces/IERC1363Spender.sol	/home/ishaq2321/bb_tests/repositories/solidity/contracts/mocks/token/ERC1363SpenderMock.sol:5	projectFile	-	-	-
+DUMP	imports	externalVerified	../../token/ERC20/ERC20.sol	/home/ishaq2321/bb_tests/repositories/solidity/contracts/mocks/token/ERC20ApprovalMock.sol:4	projectFile	-	-	-
+DUMP	imports	externalVerified	../../token/ERC20/ERC20.sol	/home/ishaq2321/bb_tests/repositories/solidity/contracts/mocks/token/ERC20BlocklistMock.sol:5	projectFile	-	-	-
+DUMP	imports	externalVerified	../../token/ERC20/extensions/draft-ERC20Bridgeable.sol	/home/ishaq2321/bb_tests/repositories/solidity/contracts/mocks/token/ERC20BridgeableMock.sol:5	projectFile	-	-	-
+DUMP	imports	externalVerified	../../token/ERC20/ERC20.sol	/home/ishaq2321/bb_tests/repositories/solidity/contracts/mocks/token/ERC20DecimalsMock.sol:5	projectFile	-	-	-
+DUMP	imports	externalVerified	../../token/ERC20/extensions/ERC20FlashMint.sol	/home/ishaq2321/bb_tests/repositories/solidity/contracts/mocks/token/ERC20FlashMintMock.sol:5	projectFile	-	-	-
+DUMP	imports	externalVerified	../../token/ERC20/ERC20.sol	/home/ishaq2321/bb_tests/repositories/solidity/contracts/mocks/token/ERC20ForceApproveMock.sol:5	projectFile	-	-	-
+DUMP	imports	externalVerified	../../token/ERC20/IERC20.sol	/home/ishaq2321/bb_tests/repositories/solidity/contracts/mocks/token/ERC20GetterHelper.sol:4	projectFile	-	-	-
+DUMP	imports	externalVerified	../../token/ERC20/extensions/IERC20Metadata.sol	/home/ishaq2321/bb_tests/repositories/solidity/contracts/mocks/token/ERC20GetterHelper.sol:5	projectFile	-	-	-
+DUMP	imports	externalVerified	../../token/ERC20/ERC20.sol	/home/ishaq2321/bb_tests/repositories/solidity/contracts/mocks/token/ERC20Mock.sol:4	projectFile	-	-	-
+DUMP	imports	externalVerified	../../token/ERC20/ERC20.sol	/home/ishaq2321/bb_tests/repositories/solidity/contracts/mocks/token/ERC20MulticallMock.sol:5	projectFile	-	-	-
+DUMP	imports	externalVerified	../../utils/Multicall.sol	/home/ishaq2321/bb_tests/repositories/solidity/contracts/mocks/token/ERC20MulticallMock.sol:6	projectFile	-	-	-
+DUMP	imports	externalVerified	../../token/ERC20/ERC20.sol	/home/ishaq2321/bb_tests/repositories/solidity/contracts/mocks/token/ERC20NoReturnMock.sol:5	projectFile	-	-	-
+DUMP	imports	externalVerified	../../token/ERC20/ERC20.sol	/home/ishaq2321/bb_tests/repositories/solidity/contracts/mocks/token/ERC20Reentrant.sol:4	projectFile	-	-	-
+DUMP	imports	externalVerified	../../utils/Address.sol	/home/ishaq2321/bb_tests/repositories/solidity/contracts/mocks/token/ERC20Reentrant.sol:5	projectFile	-	-	-
+DUMP	imports	externalVerified	../../token/ERC20/ERC20.sol	/home/ishaq2321/bb_tests/repositories/solidity/contracts/mocks/token/ERC20ReturnFalseMock.sol:5	projectFile	-	-	-
+DUMP	imports	externalVerified	../../token/ERC20/extensions/ERC20Votes.sol	/home/ishaq2321/bb_tests/repositories/solidity/contracts/mocks/token/ERC20VotesAdditionalCheckpointsMock.sol:4	projectFile	-	-	-
+DUMP	imports	externalVerified	../../governance/utils/VotesExtended.sol	/home/ishaq2321/bb_tests/repositories/solidity/contracts/mocks/token/ERC20VotesAdditionalCheckpointsMock.sol:5	projectFile	-	-	-
+DUMP	imports	externalVerified	../../utils/types/Time.sol	/home/ishaq2321/bb_tests/repositories/solidity/contracts/mocks/token/ERC20VotesAdditionalCheckpointsMock.sol:6	projectFile	-	-	-
+DUMP	imports	externalVerified	../../utils/ERC6372Utils.sol	/home/ishaq2321/bb_tests/repositories/solidity/contracts/mocks/token/ERC20VotesAdditionalCheckpointsMock.sol:7	projectFile	-	-	-
+DUMP	imports	externalVerified	../../token/ERC20/extensions/ERC20Permit.sol	/home/ishaq2321/bb_tests/repositories/solidity/contracts/mocks/token/ERC20VotesLegacyMock.sol:5	projectFile	-	-	-
+DUMP	imports	externalVerified	../../utils/math/Math.sol	/home/ishaq2321/bb_tests/repositories/solidity/contracts/mocks/token/ERC20VotesLegacyMock.sol:6	projectFile	-	-	-
+DUMP	imports	externalVerified	../../governance/utils/IVotes.sol	/home/ishaq2321/bb_tests/repositories/solidity/contracts/mocks/token/ERC20VotesLegacyMock.sol:7	projectFile	-	-	-
+DUMP	imports	externalVerified	../../utils/math/SafeCast.sol	/home/ishaq2321/bb_tests/repositories/solidity/contracts/mocks/token/ERC20VotesLegacyMock.sol:8	projectFile	-	-	-
+DUMP	imports	externalVerified	../../utils/cryptography/ECDSA.sol	/home/ishaq2321/bb_tests/repositories/solidity/contracts/mocks/token/ERC20VotesLegacyMock.sol:9	projectFile	-	-	-
+DUMP	imports	externalVerified	../../token/ERC20/extensions/ERC20Votes.sol	/home/ishaq2321/bb_tests/repositories/solidity/contracts/mocks/token/ERC20VotesTimestampMock.sol:5	projectFile	-	-	-
+DUMP	imports	externalVerified	../../token/ERC721/extensions/ERC721Votes.sol	/home/ishaq2321/bb_tests/repositories/solidity/contracts/mocks/token/ERC20VotesTimestampMock.sol:6	projectFile	-	-	-
+DUMP	imports	externalVerified	../../utils/types/Time.sol	/home/ishaq2321/bb_tests/repositories/solidity/contracts/mocks/token/ERC20VotesTimestampMock.sol:7	projectFile	-	-	-
+DUMP	imports	externalVerified	../../utils/ERC6372Utils.sol	/home/ishaq2321/bb_tests/repositories/solidity/contracts/mocks/token/ERC20VotesTimestampMock.sol:8	projectFile	-	-	-
+DUMP	imports	externalVerified	../../token/ERC20/extensions/ERC4626.sol	/home/ishaq2321/bb_tests/repositories/solidity/contracts/mocks/token/ERC4626LimitsMock.sol:5	projectFile	-	-	-
+DUMP	imports	externalVerified	../../token/ERC20/ERC20.sol	/home/ishaq2321/bb_tests/repositories/solidity/contracts/mocks/token/ERC4626Mock.sol:4	projectFile	-	-	-
+DUMP	imports	externalVerified	../../token/ERC20/extensions/ERC4626.sol	/home/ishaq2321/bb_tests/repositories/solidity/contracts/mocks/token/ERC4626Mock.sol:5	projectFile	-	-	-
+DUMP	imports	externalVerified	../../token/ERC20/extensions/ERC4626.sol	/home/ishaq2321/bb_tests/repositories/solidity/contracts/mocks/token/ERC4626OffsetMock.sol:5	projectFile	-	-	-
+DUMP	imports	externalVerified	../docs/ERC4626Fees.sol	/home/ishaq2321/bb_tests/repositories/solidity/contracts/mocks/token/ERC4646FeesMock.sol:5	projectFile	-	-	-
+DUMP	imports	externalVerified	../../token/ERC721/ERC721.sol	/home/ishaq2321/bb_tests/repositories/solidity/contracts/mocks/token/ERC721ConsecutiveEnumerableMock.sol:5	projectFile	-	-	-
+DUMP	imports	externalVerified	../../token/ERC721/extensions/ERC721Consecutive.sol	/home/ishaq2321/bb_tests/repositories/solidity/contracts/mocks/token/ERC721ConsecutiveEnumerableMock.sol:6	projectFile	-	-	-
+DUMP	imports	externalVerified	../../token/ERC721/extensions/ERC721Enumerable.sol	/home/ishaq2321/bb_tests/repositories/solidity/contracts/mocks/token/ERC721ConsecutiveEnumerableMock.sol:7	projectFile	-	-	-
+DUMP	imports	externalVerified	../../token/ERC721/ERC721.sol	/home/ishaq2321/bb_tests/repositories/solidity/contracts/mocks/token/ERC721ConsecutiveMock.sol:5	projectFile	-	-	-
+DUMP	imports	externalVerified	../../token/ERC721/extensions/ERC721Consecutive.sol	/home/ishaq2321/bb_tests/repositories/solidity/contracts/mocks/token/ERC721ConsecutiveMock.sol:6	projectFile	-	-	-
+DUMP	imports	externalVerified	../../token/ERC721/extensions/ERC721Pausable.sol	/home/ishaq2321/bb_tests/repositories/solidity/contracts/mocks/token/ERC721ConsecutiveMock.sol:7	projectFile	-	-	-
+DUMP	imports	externalVerified	../../token/ERC721/extensions/ERC721Votes.sol	/home/ishaq2321/bb_tests/repositories/solidity/contracts/mocks/token/ERC721ConsecutiveMock.sol:8	projectFile	-	-	-
+DUMP	imports	externalVerified	../../utils/cryptography/EIP712.sol	/home/ishaq2321/bb_tests/repositories/solidity/contracts/mocks/token/ERC721ConsecutiveMock.sol:9	projectFile	-	-	-
+DUMP	imports	externalVerified	../../token/ERC721/IERC721Receiver.sol	/home/ishaq2321/bb_tests/repositories/solidity/contracts/mocks/token/ERC721ReceiverMock.sol:5	projectFile	-	-	-
+DUMP	imports	externalVerified	../../token/ERC721/extensions/ERC721URIStorage.sol	/home/ishaq2321/bb_tests/repositories/solidity/contracts/mocks/token/ERC721URIStorageMock.sol:5	projectFile	-	-	-
+DUMP	imports	externalVerified	../../../utils/cryptography/signers/draft-ERC7739.sol	/home/ishaq2321/bb_tests/repositories/solidity/contracts/mocks/utils/cryptography/ERC7739Mock.sol:5	projectFile	-	-	-
+DUMP	imports	externalVerified	../../../utils/cryptography/signers/SignerECDSA.sol	/home/ishaq2321/bb_tests/repositories/solidity/contracts/mocks/utils/cryptography/ERC7739Mock.sol:6	projectFile	-	-	-
+DUMP	imports	externalVerified	../../../utils/cryptography/signers/SignerP256.sol	/home/ishaq2321/bb_tests/repositories/solidity/contracts/mocks/utils/cryptography/ERC7739Mock.sol:7	projectFile	-	-	-
+DUMP	imports	externalVerified	../../../utils/cryptography/signers/SignerRSA.sol	/home/ishaq2321/bb_tests/repositories/solidity/contracts/mocks/utils/cryptography/ERC7739Mock.sol:8	projectFile	-	-	-
+DUMP	imports	externalVerified	../utils/Create2.sol	/home/ishaq2321/bb_tests/repositories/solidity/contracts/proxy/Clones.sol:6	projectFile	-	-	-
+DUMP	imports	externalVerified	../utils/Errors.sol	/home/ishaq2321/bb_tests/repositories/solidity/contracts/proxy/Clones.sol:7	projectFile	-	-	-
+DUMP	imports	externalVerified	../../interfaces/IERC1967.sol	/home/ishaq2321/bb_tests/repositories/solidity/contracts/proxy/ERC1967/ERC1967Clones.sol:6	projectFile	-	-	-
+DUMP	imports	externalVerified	../../utils/Create2.sol	/home/ishaq2321/bb_tests/repositories/solidity/contracts/proxy/ERC1967/ERC1967Clones.sol:7	projectFile	-	-	-
+DUMP	imports	externalVerified	../../utils/Errors.sol	/home/ishaq2321/bb_tests/repositories/solidity/contracts/proxy/ERC1967/ERC1967Clones.sol:8	projectFile	-	-	-
+DUMP	imports	externalVerified	./ERC1967Utils.sol	/home/ishaq2321/bb_tests/repositories/solidity/contracts/proxy/ERC1967/ERC1967Clones.sol:9	projectFile	-	-	-
+DUMP	imports	externalVerified	../Proxy.sol	/home/ishaq2321/bb_tests/repositories/solidity/contracts/proxy/ERC1967/ERC1967Proxy.sol:6	projectFile	-	-	-
+DUMP	imports	externalVerified	./ERC1967Utils.sol	/home/ishaq2321/bb_tests/repositories/solidity/contracts/proxy/ERC1967/ERC1967Proxy.sol:7	projectFile	-	-	-
+DUMP	imports	externalVerified	../../interfaces/IERC1967.sol	/home/ishaq2321/bb_tests/repositories/solidity/contracts/proxy/ERC1967/ERC1967Utils.sol:6	projectFile	-	-	-
+DUMP	imports	externalVerified	../../utils/Address.sol	/home/ishaq2321/bb_tests/repositories/solidity/contracts/proxy/ERC1967/ERC1967Utils.sol:7	projectFile	-	-	-
+DUMP	imports	externalVerified	../../utils/StorageSlot.sol	/home/ishaq2321/bb_tests/repositories/solidity/contracts/proxy/ERC1967/ERC1967Utils.sol:8	projectFile	-	-	-
+DUMP	imports	externalVerified	../beacon/IBeacon.sol	/home/ishaq2321/bb_tests/repositories/solidity/contracts/proxy/ERC1967/ERC1967Utils.sol:9	projectFile	-	-	-
+DUMP	imports	externalVerified	../ERC1967/ERC1967Utils.sol	/home/ishaq2321/bb_tests/repositories/solidity/contracts/proxy/beacon/BeaconProxy.sol:6	projectFile	-	-	-
+DUMP	imports	externalVerified	../Proxy.sol	/home/ishaq2321/bb_tests/repositories/solidity/contracts/proxy/beacon/BeaconProxy.sol:7	projectFile	-	-	-
+DUMP	imports	externalVerified	./IBeacon.sol	/home/ishaq2321/bb_tests/repositories/solidity/contracts/proxy/beacon/BeaconProxy.sol:8	projectFile	-	-	-
+DUMP	imports	externalVerified	../../access/Ownable.sol	/home/ishaq2321/bb_tests/repositories/solidity/contracts/proxy/beacon/UpgradeableBeacon.sol:6	projectFile	-	-	-
+DUMP	imports	externalVerified	./IBeacon.sol	/home/ishaq2321/bb_tests/repositories/solidity/contracts/proxy/beacon/UpgradeableBeacon.sol:7	projectFile	-	-	-
+DUMP	imports	externalVerified	../../access/Ownable.sol	/home/ishaq2321/bb_tests/repositories/solidity/contracts/proxy/transparent/ProxyAdmin.sol:6	projectFile	-	-	-
+DUMP	imports	externalVerified	./TransparentUpgradeableProxy.sol	/home/ishaq2321/bb_tests/repositories/solidity/contracts/proxy/transparent/ProxyAdmin.sol:7	projectFile	-	-	-
+DUMP	imports	externalVerified	../../interfaces/IERC1967.sol	/home/ishaq2321/bb_tests/repositories/solidity/contracts/proxy/transparent/TransparentUpgradeableProxy.sol:6	projectFile	-	-	-
+DUMP	imports	externalVerified	../ERC1967/ERC1967Proxy.sol	/home/ishaq2321/bb_tests/repositories/solidity/contracts/proxy/transparent/TransparentUpgradeableProxy.sol:7	projectFile	-	-	-
+DUMP	imports	externalVerified	../ERC1967/ERC1967Utils.sol	/home/ishaq2321/bb_tests/repositories/solidity/contracts/proxy/transparent/TransparentUpgradeableProxy.sol:8	projectFile	-	-	-
+DUMP	imports	externalVerified	./ProxyAdmin.sol	/home/ishaq2321/bb_tests/repositories/solidity/contracts/proxy/transparent/TransparentUpgradeableProxy.sol:9	projectFile	-	-	-
+DUMP	imports	externalVerified	../../interfaces/draft-IERC1822.sol	/home/ishaq2321/bb_tests/repositories/solidity/contracts/proxy/utils/UUPSUpgradeable.sol:6	projectFile	-	-	-
+DUMP	imports	externalVerified	../ERC1967/ERC1967Utils.sol	/home/ishaq2321/bb_tests/repositories/solidity/contracts/proxy/utils/UUPSUpgradeable.sol:7	projectFile	-	-	-
+DUMP	imports	externalVerified	../../interfaces/IERC6093.sol	/home/ishaq2321/bb_tests/repositories/solidity/contracts/token/ERC1155/ERC1155.sol:6	projectFile	-	-	-
+DUMP	imports	externalVerified	../../utils/Arrays.sol	/home/ishaq2321/bb_tests/repositories/solidity/contracts/token/ERC1155/ERC1155.sol:7	projectFile	-	-	-
+DUMP	imports	externalVerified	../../utils/Context.sol	/home/ishaq2321/bb_tests/repositories/solidity/contracts/token/ERC1155/ERC1155.sol:8	projectFile	-	-	-
+DUMP	imports	externalVerified	../../utils/introspection/ERC165.sol	/home/ishaq2321/bb_tests/repositories/solidity/contracts/token/ERC1155/ERC1155.sol:9	projectFile	-	-	-
+DUMP	imports	externalVerified	./extensions/IERC1155MetadataURI.sol	/home/ishaq2321/bb_tests/repositories/solidity/contracts/token/ERC1155/ERC1155.sol:10	projectFile	-	-	-
+DUMP	imports	externalVerified	./IERC1155.sol	/home/ishaq2321/bb_tests/repositories/solidity/contracts/token/ERC1155/ERC1155.sol:11	projectFile	-	-	-
+DUMP	imports	externalVerified	./utils/ERC1155Utils.sol	/home/ishaq2321/bb_tests/repositories/solidity/contracts/token/ERC1155/ERC1155.sol:12	projectFile	-	-	-
+DUMP	imports	externalVerified	../../utils/introspection/IERC165.sol	/home/ishaq2321/bb_tests/repositories/solidity/contracts/token/ERC1155/IERC1155.sol:6	projectFile	-	-	-
+DUMP	imports	externalVerified	../../utils/introspection/IERC165.sol	/home/ishaq2321/bb_tests/repositories/solidity/contracts/token/ERC1155/IERC1155Receiver.sol:6	projectFile	-	-	-
+DUMP	imports	externalVerified	../ERC1155.sol	/home/ishaq2321/bb_tests/repositories/solidity/contracts/token/ERC1155/extensions/ERC1155Burnable.sol:6	projectFile	-	-	-
+DUMP	imports	externalVerified	../../../crosschain/bridges/abstract/BridgeMultiToken.sol	/home/ishaq2321/bb_tests/repositories/solidity/contracts/token/ERC1155/extensions/ERC1155Crosschain.sol:6	projectFile	-	-	-
+DUMP	imports	externalVerified	../ERC1155.sol	/home/ishaq2321/bb_tests/repositories/solidity/contracts/token/ERC1155/extensions/ERC1155Crosschain.sol:7	projectFile	-	-	-
+DUMP	imports	externalVerified	../../../utils/Pausable.sol	/home/ishaq2321/bb_tests/repositories/solidity/contracts/token/ERC1155/extensions/ERC1155Pausable.sol:6	projectFile	-	-	-
+DUMP	imports	externalVerified	../ERC1155.sol	/home/ishaq2321/bb_tests/repositories/solidity/contracts/token/ERC1155/extensions/ERC1155Pausable.sol:7	projectFile	-	-	-
+DUMP	imports	externalVerified	../../../utils/Arrays.sol	/home/ishaq2321/bb_tests/repositories/solidity/contracts/token/ERC1155/extensions/ERC1155Supply.sol:6	projectFile	-	-	-
+DUMP	imports	externalVerified	../ERC1155.sol	/home/ishaq2321/bb_tests/repositories/solidity/contracts/token/ERC1155/extensions/ERC1155Supply.sol:7	projectFile	-	-	-
+DUMP	imports	externalVerified	../ERC1155.sol	/home/ishaq2321/bb_tests/repositories/solidity/contracts/token/ERC1155/extensions/ERC1155URIStorage.sol:6	projectFile	-	-	-
+DUMP	imports	externalVerified	../IERC1155.sol	/home/ishaq2321/bb_tests/repositories/solidity/contracts/token/ERC1155/extensions/IERC1155MetadataURI.sol:6	projectFile	-	-	-
+DUMP	imports	externalVerified	../../../utils/introspection/ERC165.sol	/home/ishaq2321/bb_tests/repositories/solidity/contracts/token/ERC1155/utils/ERC1155Holder.sol:6	projectFile	-	-	-
+DUMP	imports	externalVerified	../IERC1155Receiver.sol	/home/ishaq2321/bb_tests/repositories/solidity/contracts/token/ERC1155/utils/ERC1155Holder.sol:7	projectFile	-	-	-
+DUMP	imports	externalVerified	../../../interfaces/IERC6093.sol	/home/ishaq2321/bb_tests/repositories/solidity/contracts/token/ERC1155/utils/ERC1155Utils.sol:6	projectFile	-	-	-
+DUMP	imports	externalVerified	../IERC1155Receiver.sol	/home/ishaq2321/bb_tests/repositories/solidity/contracts/token/ERC1155/utils/ERC1155Utils.sol:7	projectFile	-	-	-
+DUMP	imports	externalVerified	../../interfaces/IERC6093.sol	/home/ishaq2321/bb_tests/repositories/solidity/contracts/token/ERC20/ERC20.sol:6	projectFile	-	-	-
+DUMP	imports	externalVerified	../../utils/Context.sol	/home/ishaq2321/bb_tests/repositories/solidity/contracts/token/ERC20/ERC20.sol:7	projectFile	-	-	-
+DUMP	imports	externalVerified	./extensions/IERC20Metadata.sol	/home/ishaq2321/bb_tests/repositories/solidity/contracts/token/ERC20/ERC20.sol:8	projectFile	-	-	-
+DUMP	imports	externalVerified	./IERC20.sol	/home/ishaq2321/bb_tests/repositories/solidity/contracts/token/ERC20/ERC20.sol:9	projectFile	-	-	-
+DUMP	imports	externalVerified	../../../interfaces/IERC1363.sol	/home/ishaq2321/bb_tests/repositories/solidity/contracts/token/ERC20/extensions/ERC1363.sol:6	projectFile	-	-	-
+DUMP	imports	externalVerified	../../../utils/introspection/ERC165.sol	/home/ishaq2321/bb_tests/repositories/solidity/contracts/token/ERC20/extensions/ERC1363.sol:7	projectFile	-	-	-
+DUMP	imports	externalVerified	../ERC20.sol	/home/ishaq2321/bb_tests/repositories/solidity/contracts/token/ERC20/extensions/ERC1363.sol:8	projectFile	-	-	-
+DUMP	imports	externalVerified	../utils/ERC1363Utils.sol	/home/ishaq2321/bb_tests/repositories/solidity/contracts/token/ERC20/extensions/ERC1363.sol:9	projectFile	-	-	-
+DUMP	imports	externalVerified	../ERC20.sol	/home/ishaq2321/bb_tests/repositories/solidity/contracts/token/ERC20/extensions/ERC20Burnable.sol:6	projectFile	-	-	-
+DUMP	imports	externalVerified	../ERC20.sol	/home/ishaq2321/bb_tests/repositories/solidity/contracts/token/ERC20/extensions/ERC20Capped.sol:6	projectFile	-	-	-
+DUMP	imports	externalVerified	../../../crosschain/bridges/abstract/BridgeFungible.sol	/home/ishaq2321/bb_tests/repositories/solidity/contracts/token/ERC20/extensions/ERC20Crosschain.sol:6	projectFile	-	-	-
+DUMP	imports	externalVerified	../ERC20.sol	/home/ishaq2321/bb_tests/repositories/solidity/contracts/token/ERC20/extensions/ERC20Crosschain.sol:7	projectFile	-	-	-
+DUMP	imports	externalVerified	../../../interfaces/IERC3156FlashBorrower.sol	/home/ishaq2321/bb_tests/repositories/solidity/contracts/token/ERC20/extensions/ERC20FlashMint.sol:6	projectFile	-	-	-
+DUMP	imports	externalVerified	../../../interfaces/IERC3156FlashLender.sol	/home/ishaq2321/bb_tests/repositories/solidity/contracts/token/ERC20/extensions/ERC20FlashMint.sol:7	projectFile	-	-	-
+DUMP	imports	externalVerified	../ERC20.sol	/home/ishaq2321/bb_tests/repositories/solidity/contracts/token/ERC20/extensions/ERC20FlashMint.sol:8	projectFile	-	-	-
+DUMP	imports	externalVerified	../../../utils/Pausable.sol	/home/ishaq2321/bb_tests/repositories/solidity/contracts/token/ERC20/extensions/ERC20Pausable.sol:6	projectFile	-	-	-
+DUMP	imports	externalVerified	../ERC20.sol	/home/ishaq2321/bb_tests/repositories/solidity/contracts/token/ERC20/extensions/ERC20Pausable.sol:7	projectFile	-	-	-
+DUMP	imports	externalVerified	../../../utils/cryptography/ECDSA.sol	/home/ishaq2321/bb_tests/repositories/solidity/contracts/token/ERC20/extensions/ERC20Permit.sol:6	projectFile	-	-	-
+DUMP	imports	externalVerified	../../../utils/cryptography/EIP712.sol	/home/ishaq2321/bb_tests/repositories/solidity/contracts/token/ERC20/extensions/ERC20Permit.sol:7	projectFile	-	-	-
+DUMP	imports	externalVerified	../../../utils/Nonces.sol	/home/ishaq2321/bb_tests/repositories/solidity/contracts/token/ERC20/extensions/ERC20Permit.sol:8	projectFile	-	-	-
+DUMP	imports	externalVerified	../ERC20.sol	/home/ishaq2321/bb_tests/repositories/solidity/contracts/token/ERC20/extensions/ERC20Permit.sol:9	projectFile	-	-	-
+DUMP	imports	externalVerified	./IERC20Permit.sol	/home/ishaq2321/bb_tests/repositories/solidity/contracts/token/ERC20/extensions/ERC20Permit.sol:10	projectFile	-	-	-
+DUMP	imports	externalVerified	../../../utils/cryptography/SignatureChecker.sol	/home/ishaq2321/bb_tests/repositories/solidity/contracts/token/ERC20/extensions/ERC20TransferAuthorization.sol:5	projectFile	-	-	-
+DUMP	imports	externalVerified	../../../utils/NoncesKeyed.sol	/home/ishaq2321/bb_tests/repositories/solidity/contracts/token/ERC20/extensions/ERC20TransferAuthorization.sol:6	projectFile	-	-	-
+DUMP	imports	externalVerified	./draft-ERC3009.sol	/home/ishaq2321/bb_tests/repositories/solidity/contracts/token/ERC20/extensions/ERC20TransferAuthorization.sol:7	projectFile	-	-	-
+DUMP	imports	externalVerified	../../../governance/utils/Votes.sol	/home/ishaq2321/bb_tests/repositories/solidity/contracts/token/ERC20/extensions/ERC20Votes.sol:6	projectFile	-	-	-
+DUMP	imports	externalVerified	../../../utils/structs/Checkpoints.sol	/home/ishaq2321/bb_tests/repositories/solidity/contracts/token/ERC20/extensions/ERC20Votes.sol:7	projectFile	-	-	-
+DUMP	imports	externalVerified	../ERC20.sol	/home/ishaq2321/bb_tests/repositories/solidity/contracts/token/ERC20/extensions/ERC20Votes.sol:8	projectFile	-	-	-
+DUMP	imports	externalVerified	../../../utils/math/Math.sol	/home/ishaq2321/bb_tests/repositories/solidity/contracts/token/ERC20/extensions/ERC20Wrapper.sol:6	projectFile	-	-	-
+DUMP	imports	externalVerified	../ERC20.sol	/home/ishaq2321/bb_tests/repositories/solidity/contracts/token/ERC20/extensions/ERC20Wrapper.sol:7	projectFile	-	-	-
+DUMP	imports	externalVerified	../utils/SafeERC20.sol	/home/ishaq2321/bb_tests/repositories/solidity/contracts/token/ERC20/extensions/ERC20Wrapper.sol:8	projectFile	-	-	-
+DUMP	imports	externalVerified	../../../interfaces/IERC4626.sol	/home/ishaq2321/bb_tests/repositories/solidity/contracts/token/ERC20/extensions/ERC4626.sol:6	projectFile	-	-	-
+DUMP	imports	externalVerified	../../../utils/math/Math.sol	/home/ishaq2321/bb_tests/repositories/solidity/contracts/token/ERC20/extensions/ERC4626.sol:7	projectFile	-	-	-
+DUMP	imports	externalVerified	../ERC20.sol	/home/ishaq2321/bb_tests/repositories/solidity/contracts/token/ERC20/extensions/ERC4626.sol:8	projectFile	-	-	-
+DUMP	imports	externalVerified	../utils/SafeERC20.sol	/home/ishaq2321/bb_tests/repositories/solidity/contracts/token/ERC20/extensions/ERC4626.sol:9	projectFile	-	-	-
+DUMP	imports	externalVerified	../IERC20.sol	/home/ishaq2321/bb_tests/repositories/solidity/contracts/token/ERC20/extensions/IERC20Metadata.sol:6	projectFile	-	-	-
+DUMP	imports	externalVerified	../../../interfaces/draft-IERC7802.sol	/home/ishaq2321/bb_tests/repositories/solidity/contracts/token/ERC20/extensions/draft-ERC20Bridgeable.sol:6	projectFile	-	-	-
+DUMP	imports	externalVerified	../../../utils/introspection/ERC165.sol	/home/ishaq2321/bb_tests/repositories/solidity/contracts/token/ERC20/extensions/draft-ERC20Bridgeable.sol:7	projectFile	-	-	-
+DUMP	imports	externalVerified	../ERC20.sol	/home/ishaq2321/bb_tests/repositories/solidity/contracts/token/ERC20/extensions/draft-ERC20Bridgeable.sol:8	projectFile	-	-	-
+DUMP	imports	externalVerified	../../../interfaces/draft-IERC7674.sol	/home/ishaq2321/bb_tests/repositories/solidity/contracts/token/ERC20/extensions/draft-ERC20TemporaryApproval.sol:6	projectFile	-	-	-
+DUMP	imports	externalVerified	../../../utils/math/Math.sol	/home/ishaq2321/bb_tests/repositories/solidity/contracts/token/ERC20/extensions/draft-ERC20TemporaryApproval.sol:7	projectFile	-	-	-
+DUMP	imports	externalVerified	../../../utils/SlotDerivation.sol	/home/ishaq2321/bb_tests/repositories/solidity/contracts/token/ERC20/extensions/draft-ERC20TemporaryApproval.sol:8	projectFile	-	-	-
+DUMP	imports	externalVerified	../../../utils/TransientSlot.sol	/home/ishaq2321/bb_tests/repositories/solidity/contracts/token/ERC20/extensions/draft-ERC20TemporaryApproval.sol:9	projectFile	-	-	-
+DUMP	imports	externalVerified	../ERC20.sol	/home/ishaq2321/bb_tests/repositories/solidity/contracts/token/ERC20/extensions/draft-ERC20TemporaryApproval.sol:10	projectFile	-	-	-
+DUMP	imports	externalVerified	../../../account/utils/ERC4337Utils.sol	/home/ishaq2321/bb_tests/repositories/solidity/contracts/token/ERC20/extensions/draft-ERC3009.sol:5	projectFile	-	-	-
+DUMP	imports	externalVerified	../../../interfaces/draft-IERC3009.sol	/home/ishaq2321/bb_tests/repositories/solidity/contracts/token/ERC20/extensions/draft-ERC3009.sol:6	projectFile	-	-	-
+DUMP	imports	externalVerified	../../../utils/cryptography/ECDSA.sol	/home/ishaq2321/bb_tests/repositories/solidity/contracts/token/ERC20/extensions/draft-ERC3009.sol:7	projectFile	-	-	-
+DUMP	imports	externalVerified	../../../utils/cryptography/EIP712.sol	/home/ishaq2321/bb_tests/repositories/solidity/contracts/token/ERC20/extensions/draft-ERC3009.sol:8	projectFile	-	-	-
+DUMP	imports	externalVerified	../../../utils/types/Time.sol	/home/ishaq2321/bb_tests/repositories/solidity/contracts/token/ERC20/extensions/draft-ERC3009.sol:9	projectFile	-	-	-
+DUMP	imports	externalVerified	../ERC20.sol	/home/ishaq2321/bb_tests/repositories/solidity/contracts/token/ERC20/extensions/draft-ERC3009.sol:10	projectFile	-	-	-
+DUMP	imports	externalVerified	../../../interfaces/IERC1363Receiver.sol	/home/ishaq2321/bb_tests/repositories/solidity/contracts/token/ERC20/utils/ERC1363Utils.sol:6	projectFile	-	-	-
+DUMP	imports	externalVerified	../../../interfaces/IERC1363Spender.sol	/home/ishaq2321/bb_tests/repositories/solidity/contracts/token/ERC20/utils/ERC1363Utils.sol:7	projectFile	-	-	-
+DUMP	imports	externalVerified	../../../interfaces/IERC20Metadata.sol	/home/ishaq2321/bb_tests/repositories/solidity/contracts/token/ERC20/utils/SafeERC20.sol:6	projectFile	-	-	-
+DUMP	imports	externalVerified	../../../interfaces/IERC1363.sol	/home/ishaq2321/bb_tests/repositories/solidity/contracts/token/ERC20/utils/SafeERC20.sol:7	projectFile	-	-	-
+DUMP	imports	externalVerified	../IERC20.sol	/home/ishaq2321/bb_tests/repositories/solidity/contracts/token/ERC20/utils/SafeERC20.sol:8	projectFile	-	-	-
+DUMP	imports	externalVerified	../../interfaces/IERC6909.sol	/home/ishaq2321/bb_tests/repositories/solidity/contracts/token/ERC6909/ERC6909.sol:6	projectFile	-	-	-
+DUMP	imports	externalVerified	../../utils/Context.sol	/home/ishaq2321/bb_tests/repositories/solidity/contracts/token/ERC6909/ERC6909.sol:7	projectFile	-	-	-
+DUMP	imports	externalVerified	../../utils/introspection/ERC165.sol	/home/ishaq2321/bb_tests/repositories/solidity/contracts/token/ERC6909/ERC6909.sol:8	projectFile	-	-	-
+DUMP	imports	externalVerified	../../../interfaces/IERC6909.sol	/home/ishaq2321/bb_tests/repositories/solidity/contracts/token/ERC6909/extensions/ERC6909ContentURI.sol:6	projectFile	-	-	-
+DUMP	imports	externalVerified	../../../utils/introspection/IERC165.sol	/home/ishaq2321/bb_tests/repositories/solidity/contracts/token/ERC6909/extensions/ERC6909ContentURI.sol:7	projectFile	-	-	-
+DUMP	imports	externalVerified	../ERC6909.sol	/home/ishaq2321/bb_tests/repositories/solidity/contracts/token/ERC6909/extensions/ERC6909ContentURI.sol:8	projectFile	-	-	-
+DUMP	imports	externalVerified	../../../interfaces/IERC6909.sol	/home/ishaq2321/bb_tests/repositories/solidity/contracts/token/ERC6909/extensions/ERC6909Metadata.sol:6	projectFile	-	-	-
+DUMP	imports	externalVerified	../../../utils/introspection/IERC165.sol	/home/ishaq2321/bb_tests/repositories/solidity/contracts/token/ERC6909/extensions/ERC6909Metadata.sol:7	projectFile	-	-	-
+DUMP	imports	externalVerified	../ERC6909.sol	/home/ishaq2321/bb_tests/repositories/solidity/contracts/token/ERC6909/extensions/ERC6909Metadata.sol:8	projectFile	-	-	-
+DUMP	imports	externalVerified	../../../interfaces/IERC6909.sol	/home/ishaq2321/bb_tests/repositories/solidity/contracts/token/ERC6909/extensions/ERC6909TokenSupply.sol:6	projectFile	-	-	-
+DUMP	imports	externalVerified	../../../utils/introspection/IERC165.sol	/home/ishaq2321/bb_tests/repositories/solidity/contracts/token/ERC6909/extensions/ERC6909TokenSupply.sol:7	projectFile	-	-	-
+DUMP	imports	externalVerified	../ERC6909.sol	/home/ishaq2321/bb_tests/repositories/solidity/contracts/token/ERC6909/extensions/ERC6909TokenSupply.sol:8	projectFile	-	-	-
+DUMP	imports	externalVerified	../../interfaces/IERC6093.sol	/home/ishaq2321/bb_tests/repositories/solidity/contracts/token/ERC721/ERC721.sol:6	projectFile	-	-	-
+DUMP	imports	externalVerified	../../utils/Context.sol	/home/ishaq2321/bb_tests/repositories/solidity/contracts/token/ERC721/ERC721.sol:7	projectFile	-	-	-
+DUMP	imports	externalVerified	../../utils/introspection/ERC165.sol	/home/ishaq2321/bb_tests/repositories/solidity/contracts/token/ERC721/ERC721.sol:8	projectFile	-	-	-
+DUMP	imports	externalVerified	../../utils/Strings.sol	/home/ishaq2321/bb_tests/repositories/solidity/contracts/token/ERC721/ERC721.sol:9	projectFile	-	-	-
+DUMP	imports	externalVerified	./extensions/IERC721Metadata.sol	/home/ishaq2321/bb_tests/repositories/solidity/contracts/token/ERC721/ERC721.sol:10	projectFile	-	-	-
+DUMP	imports	externalVerified	./IERC721.sol	/home/ishaq2321/bb_tests/repositories/solidity/contracts/token/ERC721/ERC721.sol:11	projectFile	-	-	-
+DUMP	imports	externalVerified	./utils/ERC721Utils.sol	/home/ishaq2321/bb_tests/repositories/solidity/contracts/token/ERC721/ERC721.sol:12	projectFile	-	-	-
+DUMP	imports	externalVerified	../../utils/introspection/IERC165.sol	/home/ishaq2321/bb_tests/repositories/solidity/contracts/token/ERC721/IERC721.sol:6	projectFile	-	-	-
+DUMP	imports	externalVerified	../../../utils/Context.sol	/home/ishaq2321/bb_tests/repositories/solidity/contracts/token/ERC721/extensions/ERC721Burnable.sol:6	projectFile	-	-	-
+DUMP	imports	externalVerified	../ERC721.sol	/home/ishaq2321/bb_tests/repositories/solidity/contracts/token/ERC721/extensions/ERC721Burnable.sol:7	projectFile	-	-	-
+DUMP	imports	externalVerified	../../../interfaces/IERC2309.sol	/home/ishaq2321/bb_tests/repositories/solidity/contracts/token/ERC721/extensions/ERC721Consecutive.sol:6	projectFile	-	-	-
+DUMP	imports	externalVerified	../../../utils/structs/BitMaps.sol	/home/ishaq2321/bb_tests/repositories/solidity/contracts/token/ERC721/extensions/ERC721Consecutive.sol:7	projectFile	-	-	-
+DUMP	imports	externalVerified	../../../utils/structs/Checkpoints.sol	/home/ishaq2321/bb_tests/repositories/solidity/contracts/token/ERC721/extensions/ERC721Consecutive.sol:8	projectFile	-	-	-
+DUMP	imports	externalVerified	../ERC721.sol	/home/ishaq2321/bb_tests/repositories/solidity/contracts/token/ERC721/extensions/ERC721Consecutive.sol:9	projectFile	-	-	-
+DUMP	imports	externalVerified	../../../crosschain/bridges/abstract/BridgeNonFungible.sol	/home/ishaq2321/bb_tests/repositories/solidity/contracts/token/ERC721/extensions/ERC721Crosschain.sol:6	projectFile	-	-	-
+DUMP	imports	externalVerified	../ERC721.sol	/home/ishaq2321/bb_tests/repositories/solidity/contracts/token/ERC721/extensions/ERC721Crosschain.sol:7	projectFile	-	-	-
+DUMP	imports	externalVerified	../../../utils/introspection/ERC165.sol	/home/ishaq2321/bb_tests/repositories/solidity/contracts/token/ERC721/extensions/ERC721Enumerable.sol:6	projectFile	-	-	-
+DUMP	imports	externalVerified	../ERC721.sol	/home/ishaq2321/bb_tests/repositories/solidity/contracts/token/ERC721/extensions/ERC721Enumerable.sol:7	projectFile	-	-	-
+DUMP	imports	externalVerified	./IERC721Enumerable.sol	/home/ishaq2321/bb_tests/repositories/solidity/contracts/token/ERC721/extensions/ERC721Enumerable.sol:8	projectFile	-	-	-
+DUMP	imports	externalVerified	../../../utils/Pausable.sol	/home/ishaq2321/bb_tests/repositories/solidity/contracts/token/ERC721/extensions/ERC721Pausable.sol:6	projectFile	-	-	-
+DUMP	imports	externalVerified	../ERC721.sol	/home/ishaq2321/bb_tests/repositories/solidity/contracts/token/ERC721/extensions/ERC721Pausable.sol:7	projectFile	-	-	-
+DUMP	imports	externalVerified	../../../utils/introspection/ERC165.sol	/home/ishaq2321/bb_tests/repositories/solidity/contracts/token/ERC721/extensions/ERC721Royalty.sol:6	projectFile	-	-	-
+DUMP	imports	externalVerified	../../common/ERC2981.sol	/home/ishaq2321/bb_tests/repositories/solidity/contracts/token/ERC721/extensions/ERC721Royalty.sol:7	projectFile	-	-	-
+DUMP	imports	externalVerified	../ERC721.sol	/home/ishaq2321/bb_tests/repositories/solidity/contracts/token/ERC721/extensions/ERC721Royalty.sol:8	projectFile	-	-	-
+DUMP	imports	externalVerified	../../../interfaces/IERC165.sol	/home/ishaq2321/bb_tests/repositories/solidity/contracts/token/ERC721/extensions/ERC721URIStorage.sol:6	projectFile	-	-	-
+DUMP	imports	externalVerified	../../../interfaces/IERC4906.sol	/home/ishaq2321/bb_tests/repositories/solidity/contracts/token/ERC721/extensions/ERC721URIStorage.sol:7	projectFile	-	-	-
+DUMP	imports	externalVerified	../ERC721.sol	/home/ishaq2321/bb_tests/repositories/solidity/contracts/token/ERC721/extensions/ERC721URIStorage.sol:8	projectFile	-	-	-
+DUMP	imports	externalVerified	./IERC721Metadata.sol	/home/ishaq2321/bb_tests/repositories/solidity/contracts/token/ERC721/extensions/ERC721URIStorage.sol:9	projectFile	-	-	-
+DUMP	imports	externalVerified	../../../governance/utils/Votes.sol	/home/ishaq2321/bb_tests/repositories/solidity/contracts/token/ERC721/extensions/ERC721Votes.sol:6	projectFile	-	-	-
+DUMP	imports	externalVerified	../ERC721.sol	/home/ishaq2321/bb_tests/repositories/solidity/contracts/token/ERC721/extensions/ERC721Votes.sol:7	projectFile	-	-	-
+DUMP	imports	externalVerified	../ERC721.sol	/home/ishaq2321/bb_tests/repositories/solidity/contracts/token/ERC721/extensions/ERC721Wrapper.sol:6	projectFile	-	-	-
+DUMP	imports	externalVerified	../IERC721Receiver.sol	/home/ishaq2321/bb_tests/repositories/solidity/contracts/token/ERC721/extensions/ERC721Wrapper.sol:7	projectFile	-	-	-
+DUMP	imports	externalVerified	../IERC721.sol	/home/ishaq2321/bb_tests/repositories/solidity/contracts/token/ERC721/extensions/IERC721Enumerable.sol:6	projectFile	-	-	-
+DUMP	imports	externalVerified	../IERC721.sol	/home/ishaq2321/bb_tests/repositories/solidity/contracts/token/ERC721/extensions/IERC721Metadata.sol:6	projectFile	-	-	-
+DUMP	imports	externalVerified	../IERC721Receiver.sol	/home/ishaq2321/bb_tests/repositories/solidity/contracts/token/ERC721/utils/ERC721Holder.sol:6	projectFile	-	-	-
+DUMP	imports	externalVerified	../../../interfaces/IERC6093.sol	/home/ishaq2321/bb_tests/repositories/solidity/contracts/token/ERC721/utils/ERC721Utils.sol:6	projectFile	-	-	-
+DUMP	imports	externalVerified	../IERC721Receiver.sol	/home/ishaq2321/bb_tests/repositories/solidity/contracts/token/ERC721/utils/ERC721Utils.sol:7	projectFile	-	-	-
+DUMP	imports	externalVerified	../../interfaces/IERC2981.sol	/home/ishaq2321/bb_tests/repositories/solidity/contracts/token/common/ERC2981.sol:6	projectFile	-	-	-
+DUMP	imports	externalVerified	../../utils/introspection/ERC165.sol	/home/ishaq2321/bb_tests/repositories/solidity/contracts/token/common/ERC2981.sol:7	projectFile	-	-	-
+DUMP	imports	externalVerified	../../utils/math/Math.sol	/home/ishaq2321/bb_tests/repositories/solidity/contracts/token/common/ERC2981.sol:8	projectFile	-	-	-
+DUMP	imports	externalVerified	./Errors.sol	/home/ishaq2321/bb_tests/repositories/solidity/contracts/utils/Address.sol:6	projectFile	-	-	-
+DUMP	imports	externalVerified	./LowLevelCall.sol	/home/ishaq2321/bb_tests/repositories/solidity/contracts/utils/Address.sol:7	projectFile	-	-	-
+DUMP	imports	externalVerified	./Comparators.sol	/home/ishaq2321/bb_tests/repositories/solidity/contracts/utils/Arrays.sol:7	projectFile	-	-	-
+DUMP	imports	externalVerified	./math/Math.sol	/home/ishaq2321/bb_tests/repositories/solidity/contracts/utils/Arrays.sol:8	projectFile	-	-	-
+DUMP	imports	externalVerified	./SlotDerivation.sol	/home/ishaq2321/bb_tests/repositories/solidity/contracts/utils/Arrays.sol:9	projectFile	-	-	-
+DUMP	imports	externalVerified	./StorageSlot.sol	/home/ishaq2321/bb_tests/repositories/solidity/contracts/utils/Arrays.sol:10	projectFile	-	-	-
+DUMP	imports	externalVerified	./math/SafeCast.sol	/home/ishaq2321/bb_tests/repositories/solidity/contracts/utils/Base64.sol:6	projectFile	-	-	-
+DUMP	imports	externalVerified	./Blockhash.sol	/home/ishaq2321/bb_tests/repositories/solidity/contracts/utils/BlockHeader.sol:6	projectFile	-	-	-
+DUMP	imports	externalVerified	./math/SafeCast.sol	/home/ishaq2321/bb_tests/repositories/solidity/contracts/utils/BlockHeader.sol:7	projectFile	-	-	-
+DUMP	imports	externalVerified	./Memory.sol	/home/ishaq2321/bb_tests/repositories/solidity/contracts/utils/BlockHeader.sol:8	projectFile	-	-	-
+DUMP	imports	externalVerified	./RLP.sol	/home/ishaq2321/bb_tests/repositories/solidity/contracts/utils/BlockHeader.sol:9	projectFile	-	-	-
+DUMP	imports	externalVerified	./math/Math.sol	/home/ishaq2321/bb_tests/repositories/solidity/contracts/utils/Bytes.sol:6	projectFile	-	-	-
+DUMP	imports	externalVerified	./Bytes.sol	/home/ishaq2321/bb_tests/repositories/solidity/contracts/utils/CAIP10.sol:6	projectFile	-	-	-
+DUMP	imports	externalVerified	./CAIP2.sol	/home/ishaq2321/bb_tests/repositories/solidity/contracts/utils/CAIP10.sol:7	projectFile	-	-	-
+DUMP	imports	externalVerified	./Strings.sol	/home/ishaq2321/bb_tests/repositories/solidity/contracts/utils/CAIP10.sol:8	projectFile	-	-	-
+DUMP	imports	externalVerified	./Bytes.sol	/home/ishaq2321/bb_tests/repositories/solidity/contracts/utils/CAIP2.sol:6	projectFile	-	-	-
+DUMP	imports	externalVerified	./Strings.sol	/home/ishaq2321/bb_tests/repositories/solidity/contracts/utils/CAIP2.sol:7	projectFile	-	-	-
+DUMP	imports	externalVerified	./Errors.sol	/home/ishaq2321/bb_tests/repositories/solidity/contracts/utils/Create2.sol:6	projectFile	-	-	-
+DUMP	imports	externalVerified	./LowLevelCall.sol	/home/ishaq2321/bb_tests/repositories/solidity/contracts/utils/Create2.sol:7	projectFile	-	-	-
+DUMP	imports	externalVerified	./Create2.sol	/home/ishaq2321/bb_tests/repositories/solidity/contracts/utils/Create3.sol:6	projectFile	-	-	-
+DUMP	imports	externalVerified	./Errors.sol	/home/ishaq2321/bb_tests/repositories/solidity/contracts/utils/Create3.sol:7	projectFile	-	-	-
+DUMP	imports	externalVerified	./LowLevelCall.sol	/home/ishaq2321/bb_tests/repositories/solidity/contracts/utils/Create3.sol:8	projectFile	-	-	-
+DUMP	imports	externalVerified	../interfaces/IERC6372.sol	/home/ishaq2321/bb_tests/repositories/solidity/contracts/utils/ERC6372Utils.sol:6	projectFile	-	-	-
+DUMP	imports	externalVerified	./types/Time.sol	/home/ishaq2321/bb_tests/repositories/solidity/contracts/utils/ERC6372Utils.sol:7	projectFile	-	-	-
+DUMP	imports	externalVerified	./math/Math.sol	/home/ishaq2321/bb_tests/repositories/solidity/contracts/utils/Memory.sol:6	projectFile	-	-	-
+DUMP	imports	externalVerified	./Panic.sol	/home/ishaq2321/bb_tests/repositories/solidity/contracts/utils/Memory.sol:7	projectFile	-	-	-
+DUMP	imports	externalVerified	./Address.sol	/home/ishaq2321/bb_tests/repositories/solidity/contracts/utils/Multicall.sol:6	projectFile	-	-	-
+DUMP	imports	externalVerified	./Context.sol	/home/ishaq2321/bb_tests/repositories/solidity/contracts/utils/Multicall.sol:7	projectFile	-	-	-
+DUMP	imports	externalVerified	./Nonces.sol	/home/ishaq2321/bb_tests/repositories/solidity/contracts/utils/NoncesKeyed.sol:6	projectFile	-	-	-
+DUMP	imports	externalVerified	./Context.sol	/home/ishaq2321/bb_tests/repositories/solidity/contracts/utils/Pausable.sol:6	projectFile	-	-	-
+DUMP	imports	externalVerified	./Bytes.sol	/home/ishaq2321/bb_tests/repositories/solidity/contracts/utils/RLP.sol:6	projectFile	-	-	-
+DUMP	imports	externalVerified	./math/Math.sol	/home/ishaq2321/bb_tests/repositories/solidity/contracts/utils/RLP.sol:7	projectFile	-	-	-
+DUMP	imports	externalVerified	./Memory.sol	/home/ishaq2321/bb_tests/repositories/solidity/contracts/utils/RLP.sol:8	projectFile	-	-	-
+DUMP	imports	externalVerified	./structs/Accumulators.sol	/home/ishaq2321/bb_tests/repositories/solidity/contracts/utils/RLP.sol:9	projectFile	-	-	-
+DUMP	imports	externalVerified	./math/Math.sol	/home/ishaq2321/bb_tests/repositories/solidity/contracts/utils/RateLimiter.sol:5	projectFile	-	-	-
+DUMP	imports	externalVerified	./math/SafeCast.sol	/home/ishaq2321/bb_tests/repositories/solidity/contracts/utils/RateLimiter.sol:6	projectFile	-	-	-
+DUMP	imports	externalVerified	./structs/Checkpoints.sol	/home/ishaq2321/bb_tests/repositories/solidity/contracts/utils/RateLimiter.sol:7	projectFile	-	-	-
+DUMP	imports	externalVerified	./types/Time.sol	/home/ishaq2321/bb_tests/repositories/solidity/contracts/utils/RateLimiter.sol:8	projectFile	-	-	-
+DUMP	imports	externalVerified	./StorageSlot.sol	/home/ishaq2321/bb_tests/repositories/solidity/contracts/utils/ReentrancyGuard.sol:6	projectFile	-	-	-
+DUMP	imports	externalVerified	./TransientSlot.sol	/home/ishaq2321/bb_tests/repositories/solidity/contracts/utils/ReentrancyGuardTransient.sol:6	projectFile	-	-	-
+DUMP	imports	externalVerified	./StorageSlot.sol	/home/ishaq2321/bb_tests/repositories/solidity/contracts/utils/ShortStrings.sol:6	projectFile	-	-	-
+DUMP	imports	externalVerified	./Bytes.sol	/home/ishaq2321/bb_tests/repositories/solidity/contracts/utils/Strings.sol:6	projectFile	-	-	-
+DUMP	imports	externalVerified	./math/Math.sol	/home/ishaq2321/bb_tests/repositories/solidity/contracts/utils/Strings.sol:7	projectFile	-	-	-
+DUMP	imports	externalVerified	./math/SafeCast.sol	/home/ishaq2321/bb_tests/repositories/solidity/contracts/utils/Strings.sol:8	projectFile	-	-	-
+DUMP	imports	externalVerified	./math/SignedMath.sol	/home/ishaq2321/bb_tests/repositories/solidity/contracts/utils/Strings.sol:9	projectFile	-	-	-
+DUMP	imports	externalVerified	../../interfaces/IERC5267.sol	/home/ishaq2321/bb_tests/repositories/solidity/contracts/utils/cryptography/EIP712.sol:6	projectFile	-	-	-
+DUMP	imports	externalVerified	../ShortStrings.sol	/home/ishaq2321/bb_tests/repositories/solidity/contracts/utils/cryptography/EIP712.sol:7	projectFile	-	-	-
+DUMP	imports	externalVerified	./MessageHashUtils.sol	/home/ishaq2321/bb_tests/repositories/solidity/contracts/utils/cryptography/EIP712.sol:8	projectFile	-	-	-
+DUMP	imports	externalVerified	./Hashes.sol	/home/ishaq2321/bb_tests/repositories/solidity/contracts/utils/cryptography/MerkleProof.sol:7	projectFile	-	-	-
+DUMP	imports	externalVerified	../Strings.sol	/home/ishaq2321/bb_tests/repositories/solidity/contracts/utils/cryptography/MessageHashUtils.sol:6	projectFile	-	-	-
+DUMP	imports	externalVerified	../Errors.sol	/home/ishaq2321/bb_tests/repositories/solidity/contracts/utils/cryptography/P256.sol:6	projectFile	-	-	-
+DUMP	imports	externalVerified	../math/Math.sol	/home/ishaq2321/bb_tests/repositories/solidity/contracts/utils/cryptography/P256.sol:7	projectFile	-	-	-
+DUMP	imports	externalVerified	../math/Math.sol	/home/ishaq2321/bb_tests/repositories/solidity/contracts/utils/cryptography/RSA.sol:6	projectFile	-	-	-
+DUMP	imports	externalVerified	../../interfaces/IERC1271.sol	/home/ishaq2321/bb_tests/repositories/solidity/contracts/utils/cryptography/SignatureChecker.sol:6	projectFile	-	-	-
+DUMP	imports	externalVerified	../../interfaces/IERC7913.sol	/home/ishaq2321/bb_tests/repositories/solidity/contracts/utils/cryptography/SignatureChecker.sol:7	projectFile	-	-	-
+DUMP	imports	externalVerified	../Bytes.sol	/home/ishaq2321/bb_tests/repositories/solidity/contracts/utils/cryptography/SignatureChecker.sol:8	projectFile	-	-	-
+DUMP	imports	externalVerified	./ECDSA.sol	/home/ishaq2321/bb_tests/repositories/solidity/contracts/utils/cryptography/SignatureChecker.sol:9	projectFile	-	-	-
+DUMP	imports	externalVerified	../Bytes.sol	/home/ishaq2321/bb_tests/repositories/solidity/contracts/utils/cryptography/TrieProof.sol:6	projectFile	-	-	-
+DUMP	imports	externalVerified	../Memory.sol	/home/ishaq2321/bb_tests/repositories/solidity/contracts/utils/cryptography/TrieProof.sol:7	projectFile	-	-	-
+DUMP	imports	externalVerified	../RLP.sol	/home/ishaq2321/bb_tests/repositories/solidity/contracts/utils/cryptography/TrieProof.sol:8	projectFile	-	-	-
+DUMP	imports	externalVerified	../Base64.sol	/home/ishaq2321/bb_tests/repositories/solidity/contracts/utils/cryptography/WebAuthn.sol:6	projectFile	-	-	-
+DUMP	imports	externalVerified	../Bytes.sol	/home/ishaq2321/bb_tests/repositories/solidity/contracts/utils/cryptography/WebAuthn.sol:7	projectFile	-	-	-
+DUMP	imports	externalVerified	../math/Math.sol	/home/ishaq2321/bb_tests/repositories/solidity/contracts/utils/cryptography/WebAuthn.sol:8	projectFile	-	-	-
+DUMP	imports	externalVerified	../Strings.sol	/home/ishaq2321/bb_tests/repositories/solidity/contracts/utils/cryptography/WebAuthn.sol:9	projectFile	-	-	-
+DUMP	imports	externalVerified	./P256.sol	/home/ishaq2321/bb_tests/repositories/solidity/contracts/utils/cryptography/WebAuthn.sol:10	projectFile	-	-	-
+DUMP	imports	externalVerified	../Calldata.sol	/home/ishaq2321/bb_tests/repositories/solidity/contracts/utils/cryptography/draft-ERC7739Utils.sol:6	projectFile	-	-	-
+DUMP	imports	externalVerified	./Hashes.sol	/home/ishaq2321/bb_tests/repositories/solidity/contracts/utils/cryptography/draft-ERC7739Utils.sol:7	projectFile	-	-	-
+DUMP	imports	externalVerified	../../structs/EnumerableSet.sol	/home/ishaq2321/bb_tests/repositories/solidity/contracts/utils/cryptography/signers/MultiSignerERC7913.sol:6	projectFile	-	-	-
+DUMP	imports	externalVerified	../SignatureChecker.sol	/home/ishaq2321/bb_tests/repositories/solidity/contracts/utils/cryptography/signers/MultiSignerERC7913.sol:7	projectFile	-	-	-
+DUMP	imports	externalVerified	./AbstractSigner.sol	/home/ishaq2321/bb_tests/repositories/solidity/contracts/utils/cryptography/signers/MultiSignerERC7913.sol:8	projectFile	-	-	-
+DUMP	imports	externalVerified	../../math/SafeCast.sol	/home/ishaq2321/bb_tests/repositories/solidity/contracts/utils/cryptography/signers/MultiSignerERC7913Weighted.sol:6	projectFile	-	-	-
+DUMP	imports	externalVerified	./MultiSignerERC7913.sol	/home/ishaq2321/bb_tests/repositories/solidity/contracts/utils/cryptography/signers/MultiSignerERC7913Weighted.sol:7	projectFile	-	-	-
+DUMP	imports	externalVerified	../ECDSA.sol	/home/ishaq2321/bb_tests/repositories/solidity/contracts/utils/cryptography/signers/SignerECDSA.sol:6	projectFile	-	-	-
+DUMP	imports	externalVerified	./AbstractSigner.sol	/home/ishaq2321/bb_tests/repositories/solidity/contracts/utils/cryptography/signers/SignerECDSA.sol:7	projectFile	-	-	-
+DUMP	imports	externalVerified	../ECDSA.sol	/home/ishaq2321/bb_tests/repositories/solidity/contracts/utils/cryptography/signers/SignerEIP7702.sol:6	projectFile	-	-	-
+DUMP	imports	externalVerified	./AbstractSigner.sol	/home/ishaq2321/bb_tests/repositories/solidity/contracts/utils/cryptography/signers/SignerEIP7702.sol:7	projectFile	-	-	-
+DUMP	imports	externalVerified	../SignatureChecker.sol	/home/ishaq2321/bb_tests/repositories/solidity/contracts/utils/cryptography/signers/SignerERC7913.sol:6	projectFile	-	-	-
+DUMP	imports	externalVerified	./AbstractSigner.sol	/home/ishaq2321/bb_tests/repositories/solidity/contracts/utils/cryptography/signers/SignerERC7913.sol:7	projectFile	-	-	-
+DUMP	imports	externalVerified	../P256.sol	/home/ishaq2321/bb_tests/repositories/solidity/contracts/utils/cryptography/signers/SignerP256.sol:6	projectFile	-	-	-
+DUMP	imports	externalVerified	./AbstractSigner.sol	/home/ishaq2321/bb_tests/repositories/solidity/contracts/utils/cryptography/signers/SignerP256.sol:7	projectFile	-	-	-
+DUMP	imports	externalVerified	../RSA.sol	/home/ishaq2321/bb_tests/repositories/solidity/contracts/utils/cryptography/signers/SignerRSA.sol:6	projectFile	-	-	-
+DUMP	imports	externalVerified	./AbstractSigner.sol	/home/ishaq2321/bb_tests/repositories/solidity/contracts/utils/cryptography/signers/SignerRSA.sol:7	projectFile	-	-	-
+DUMP	imports	externalVerified	../WebAuthn.sol	/home/ishaq2321/bb_tests/repositories/solidity/contracts/utils/cryptography/signers/SignerWebAuthn.sol:6	projectFile	-	-	-
+DUMP	imports	externalVerified	./SignerP256.sol	/home/ishaq2321/bb_tests/repositories/solidity/contracts/utils/cryptography/signers/SignerWebAuthn.sol:7	projectFile	-	-	-
+DUMP	imports	externalVerified	../../../interfaces/IERC1271.sol	/home/ishaq2321/bb_tests/repositories/solidity/contracts/utils/cryptography/signers/draft-ERC7739.sol:6	projectFile	-	-	-
+DUMP	imports	externalVerified	../draft-ERC7739Utils.sol	/home/ishaq2321/bb_tests/repositories/solidity/contracts/utils/cryptography/signers/draft-ERC7739.sol:7	projectFile	-	-	-
+DUMP	imports	externalVerified	../EIP712.sol	/home/ishaq2321/bb_tests/repositories/solidity/contracts/utils/cryptography/signers/draft-ERC7739.sol:8	projectFile	-	-	-
+DUMP	imports	externalVerified	../MessageHashUtils.sol	/home/ishaq2321/bb_tests/repositories/solidity/contracts/utils/cryptography/signers/draft-ERC7739.sol:9	projectFile	-	-	-
+DUMP	imports	externalVerified	./AbstractSigner.sol	/home/ishaq2321/bb_tests/repositories/solidity/contracts/utils/cryptography/signers/draft-ERC7739.sol:10	projectFile	-	-	-
+DUMP	imports	externalVerified	../../../interfaces/IERC7913.sol	/home/ishaq2321/bb_tests/repositories/solidity/contracts/utils/cryptography/verifiers/ERC7913P256Verifier.sol:6	projectFile	-	-	-
+DUMP	imports	externalVerified	../P256.sol	/home/ishaq2321/bb_tests/repositories/solidity/contracts/utils/cryptography/verifiers/ERC7913P256Verifier.sol:7	projectFile	-	-	-
+DUMP	imports	externalVerified	../../../interfaces/IERC7913.sol	/home/ishaq2321/bb_tests/repositories/solidity/contracts/utils/cryptography/verifiers/ERC7913RSAVerifier.sol:6	projectFile	-	-	-
+DUMP	imports	externalVerified	../RSA.sol	/home/ishaq2321/bb_tests/repositories/solidity/contracts/utils/cryptography/verifiers/ERC7913RSAVerifier.sol:7	projectFile	-	-	-
+DUMP	imports	externalVerified	../../../interfaces/IERC7913.sol	/home/ishaq2321/bb_tests/repositories/solidity/contracts/utils/cryptography/verifiers/ERC7913WebAuthnVerifier.sol:6	projectFile	-	-	-
+DUMP	imports	externalVerified	../WebAuthn.sol	/home/ishaq2321/bb_tests/repositories/solidity/contracts/utils/cryptography/verifiers/ERC7913WebAuthnVerifier.sol:7	projectFile	-	-	-
+DUMP	imports	externalVerified	./Bytes.sol	/home/ishaq2321/bb_tests/repositories/solidity/contracts/utils/draft-InteroperableAddress.sol:6	projectFile	-	-	-
+DUMP	imports	externalVerified	./Calldata.sol	/home/ishaq2321/bb_tests/repositories/solidity/contracts/utils/draft-InteroperableAddress.sol:7	projectFile	-	-	-
+DUMP	imports	externalVerified	./math/Math.sol	/home/ishaq2321/bb_tests/repositories/solidity/contracts/utils/draft-InteroperableAddress.sol:8	projectFile	-	-	-
+DUMP	imports	externalVerified	./math/SafeCast.sol	/home/ishaq2321/bb_tests/repositories/solidity/contracts/utils/draft-InteroperableAddress.sol:9	projectFile	-	-	-
+DUMP	imports	externalVerified	./IERC165.sol	/home/ishaq2321/bb_tests/repositories/solidity/contracts/utils/introspection/ERC165.sol:6	projectFile	-	-	-
+DUMP	imports	externalVerified	./IERC165.sol	/home/ishaq2321/bb_tests/repositories/solidity/contracts/utils/introspection/ERC165Checker.sol:6	projectFile	-	-	-
+DUMP	imports	externalVerified	../Panic.sol	/home/ishaq2321/bb_tests/repositories/solidity/contracts/utils/math/Math.sol:6	projectFile	-	-	-
+DUMP	imports	externalVerified	./SafeCast.sol	/home/ishaq2321/bb_tests/repositories/solidity/contracts/utils/math/Math.sol:7	projectFile	-	-	-
+DUMP	imports	externalVerified	./SafeCast.sol	/home/ishaq2321/bb_tests/repositories/solidity/contracts/utils/math/SignedMath.sol:6	projectFile	-	-	-
+DUMP	imports	externalVerified	../Memory.sol	/home/ishaq2321/bb_tests/repositories/solidity/contracts/utils/structs/Accumulators.sol:6	projectFile	-	-	-
+DUMP	imports	externalVerified	../Panic.sol	/home/ishaq2321/bb_tests/repositories/solidity/contracts/utils/structs/Accumulators.sol:7	projectFile	-	-	-
+DUMP	imports	externalVerified	../math/Math.sol	/home/ishaq2321/bb_tests/repositories/solidity/contracts/utils/structs/Checkpoints.sol:7	projectFile	-	-	-
+DUMP	imports	externalVerified	../Arrays.sol	/home/ishaq2321/bb_tests/repositories/solidity/contracts/utils/structs/CircularBuffer.sol:6	projectFile	-	-	-
+DUMP	imports	externalVerified	../math/Math.sol	/home/ishaq2321/bb_tests/repositories/solidity/contracts/utils/structs/CircularBuffer.sol:7	projectFile	-	-	-
+DUMP	imports	externalVerified	../Panic.sol	/home/ishaq2321/bb_tests/repositories/solidity/contracts/utils/structs/CircularBuffer.sol:8	projectFile	-	-	-
+DUMP	imports	externalVerified	../math/Math.sol	/home/ishaq2321/bb_tests/repositories/solidity/contracts/utils/structs/DoubleEndedQueue.sol:6	projectFile	-	-	-
+DUMP	imports	externalVerified	../Panic.sol	/home/ishaq2321/bb_tests/repositories/solidity/contracts/utils/structs/DoubleEndedQueue.sol:7	projectFile	-	-	-
+DUMP	imports	externalVerified	./EnumerableSet.sol	/home/ishaq2321/bb_tests/repositories/solidity/contracts/utils/structs/EnumerableMap.sol:7	projectFile	-	-	-
+DUMP	imports	externalVerified	../Arrays.sol	/home/ishaq2321/bb_tests/repositories/solidity/contracts/utils/structs/EnumerableSet.sol:7	projectFile	-	-	-
+DUMP	imports	externalVerified	../math/Math.sol	/home/ishaq2321/bb_tests/repositories/solidity/contracts/utils/structs/EnumerableSet.sol:8	projectFile	-	-	-
+DUMP	imports	externalVerified	../Arrays.sol	/home/ishaq2321/bb_tests/repositories/solidity/contracts/utils/structs/Heap.sol:6	projectFile	-	-	-
+DUMP	imports	externalVerified	../Comparators.sol	/home/ishaq2321/bb_tests/repositories/solidity/contracts/utils/structs/Heap.sol:7	projectFile	-	-	-
+DUMP	imports	externalVerified	../math/Math.sol	/home/ishaq2321/bb_tests/repositories/solidity/contracts/utils/structs/Heap.sol:8	projectFile	-	-	-
+DUMP	imports	externalVerified	../Panic.sol	/home/ishaq2321/bb_tests/repositories/solidity/contracts/utils/structs/Heap.sol:9	projectFile	-	-	-
+DUMP	imports	externalVerified	../StorageSlot.sol	/home/ishaq2321/bb_tests/repositories/solidity/contracts/utils/structs/Heap.sol:10	projectFile	-	-	-
+DUMP	imports	externalVerified	../Arrays.sol	/home/ishaq2321/bb_tests/repositories/solidity/contracts/utils/structs/MerkleTree.sol:6	projectFile	-	-	-
+DUMP	imports	externalVerified	../cryptography/Hashes.sol	/home/ishaq2321/bb_tests/repositories/solidity/contracts/utils/structs/MerkleTree.sol:7	projectFile	-	-	-
+DUMP	imports	externalVerified	../Panic.sol	/home/ishaq2321/bb_tests/repositories/solidity/contracts/utils/structs/MerkleTree.sol:8	projectFile	-	-	-
+DUMP	imports	externalVerified	../StorageSlot.sol	/home/ishaq2321/bb_tests/repositories/solidity/contracts/utils/structs/MerkleTree.sol:9	projectFile	-	-	-
+DUMP	imports	externalVerified	../math/Math.sol	/home/ishaq2321/bb_tests/repositories/solidity/contracts/utils/types/Time.sol:6	projectFile	-	-	-
+DUMP	imports	externalVerified	../math/SafeCast.sol	/home/ishaq2321/bb_tests/repositories/solidity/contracts/utils/types/Time.sol:7	projectFile	-	-	-
+DUMP	imports	externalVerified	../patched/access/extensions/AccessControlDefaultAdminRules.sol	/home/ishaq2321/bb_tests/repositories/solidity/fv/harnesses/AccessControlDefaultAdminRulesHarness.sol:4	sourcePath	-	-	-
+DUMP	imports	externalVerified	../patched/access/AccessControl.sol	/home/ishaq2321/bb_tests/repositories/solidity/fv/harnesses/AccessControlHarness.sol:4	sourcePath	-	-	-
+DUMP	imports	externalVerified	../patched/access/manager/IAccessManager.sol	/home/ishaq2321/bb_tests/repositories/solidity/fv/harnesses/AccessManagedHarness.sol:5	sourcePath	-	-	-
+DUMP	imports	externalVerified	../patched/access/manager/AccessManaged.sol	/home/ishaq2321/bb_tests/repositories/solidity/fv/harnesses/AccessManagedHarness.sol:6	sourcePath	-	-	-
+DUMP	imports	externalVerified	../patched/access/manager/AccessManager.sol	/home/ishaq2321/bb_tests/repositories/solidity/fv/harnesses/AccessManagerHarness.sol:5	sourcePath	-	-	-
+DUMP	imports	externalVerified	../patched/mocks/account/AccountMock.sol	/home/ishaq2321/bb_tests/repositories/solidity/fv/harnesses/AccountHarness.sol:4	sourcePath	-	-	-
+DUMP	imports	externalVerified	../patched/utils/cryptography/EIP712.sol	/home/ishaq2321/bb_tests/repositories/solidity/fv/harnesses/AccountHarness.sol:5	sourcePath	-	-	-
+DUMP	imports	externalVerified	../patched/utils/structs/EnumerableSet.sol	/home/ishaq2321/bb_tests/repositories/solidity/fv/harnesses/AccountHarness.sol:6	sourcePath	-	-	-
+DUMP	imports	externalVerified	../patched/utils/structs/DoubleEndedQueue.sol	/home/ishaq2321/bb_tests/repositories/solidity/fv/harnesses/DoubleEndedQueueHarness.sol:4	sourcePath	-	-	-
+DUMP	imports	externalVerified	../patched/token/ERC20/ERC20.sol	/home/ishaq2321/bb_tests/repositories/solidity/fv/harnesses/ERC20FlashMintHarness.sol:5	sourcePath	-	-	-
+DUMP	imports	externalVerified	../patched/token/ERC20/extensions/ERC20Permit.sol	/home/ishaq2321/bb_tests/repositories/solidity/fv/harnesses/ERC20FlashMintHarness.sol:6	sourcePath	-	-	-
+DUMP	imports	externalVerified	../patched/token/ERC20/extensions/ERC20FlashMint.sol	/home/ishaq2321/bb_tests/repositories/solidity/fv/harnesses/ERC20FlashMintHarness.sol:7	sourcePath	-	-	-
+DUMP	imports	externalVerified	../patched/token/ERC20/extensions/ERC20Permit.sol	/home/ishaq2321/bb_tests/repositories/solidity/fv/harnesses/ERC20PermitHarness.sol:4	sourcePath	-	-	-
+DUMP	imports	externalVerified	../patched/token/ERC20/extensions/ERC20Permit.sol	/home/ishaq2321/bb_tests/repositories/solidity/fv/harnesses/ERC20WrapperHarness.sol:5	sourcePath	-	-	-
+DUMP	imports	externalVerified	../patched/token/ERC20/extensions/ERC20Wrapper.sol	/home/ishaq2321/bb_tests/repositories/solidity/fv/harnesses/ERC20WrapperHarness.sol:6	sourcePath	-	-	-
+DUMP	imports	externalVerified	../patched/interfaces/IERC3156FlashBorrower.sol	/home/ishaq2321/bb_tests/repositories/solidity/fv/harnesses/ERC3156FlashBorrowerHarness.sol:3	sourcePath	-	-	-
+DUMP	imports	externalVerified	../patched/token/ERC721/ERC721.sol	/home/ishaq2321/bb_tests/repositories/solidity/fv/harnesses/ERC721Harness.sol:5	sourcePath	-	-	-
+DUMP	imports	externalVerified	../patched/interfaces/IERC721Receiver.sol	/home/ishaq2321/bb_tests/repositories/solidity/fv/harnesses/ERC721ReceiverHarness.sol:5	sourcePath	-	-	-
+DUMP	imports	externalVerified	../patched/utils/structs/EnumerableMap.sol	/home/ishaq2321/bb_tests/repositories/solidity/fv/harnesses/EnumerableMapHarness.sol:5	sourcePath	-	-	-
+DUMP	imports	externalVerified	../patched/utils/structs/EnumerableSet.sol	/home/ishaq2321/bb_tests/repositories/solidity/fv/harnesses/EnumerableSetHarness.sol:5	sourcePath	-	-	-
+DUMP	imports	externalVerified	../patched/proxy/utils/Initializable.sol	/home/ishaq2321/bb_tests/repositories/solidity/fv/harnesses/InitializableHarness.sol:4	sourcePath	-	-	-
+DUMP	imports	externalVerified	../patched/utils/Nonces.sol	/home/ishaq2321/bb_tests/repositories/solidity/fv/harnesses/NoncesHarness.sol:4	sourcePath	-	-	-
+DUMP	imports	externalVerified	../patched/access/Ownable2Step.sol	/home/ishaq2321/bb_tests/repositories/solidity/fv/harnesses/Ownable2StepHarness.sol:4	sourcePath	-	-	-
+DUMP	imports	externalVerified	../patched/access/Ownable.sol	/home/ishaq2321/bb_tests/repositories/solidity/fv/harnesses/OwnableHarness.sol:4	sourcePath	-	-	-
+DUMP	imports	externalVerified	../patched/utils/Pausable.sol	/home/ishaq2321/bb_tests/repositories/solidity/fv/harnesses/PausableHarness.sol:4	sourcePath	-	-	-
+DUMP	imports	externalVerified	../patched/governance/TimelockController.sol	/home/ishaq2321/bb_tests/repositories/solidity/fv/harnesses/TimelockControllerHarness.sol:4	sourcePath	-	-	-
+DUMP	imports	externalVerified	@openzeppelin/contracts/proxy/utils/Initializable.sol	/home/ishaq2321/bb_tests/repositories/solidity/scripts/upgradeable/alias/Initializable.sol:5	sourcePath	-	-	-
+DUMP	imports	externalVerified	@openzeppelin/contracts/proxy/utils/UUPSUpgradeable.sol	/home/ishaq2321/bb_tests/repositories/solidity/scripts/upgradeable/alias/UUPSUpgradeable.sol:5	sourcePath	-	-	-
+DUMP	imports	externalVerified	forge-std/Test.sol	/home/ishaq2321/bb_tests/repositories/solidity/test/account/paymaster/PaymasterSigner.t.sol:4	sourcePath	-	-	-
+DUMP	imports	externalVerified	@openzeppelin/contracts/mocks/account/AccountMock.sol	/home/ishaq2321/bb_tests/repositories/solidity/test/account/paymaster/PaymasterSigner.t.sol:5	sourcePath	-	-	-
+DUMP	imports	externalVerified	@openzeppelin/contracts/utils/cryptography/EIP712.sol	/home/ishaq2321/bb_tests/repositories/solidity/test/account/paymaster/PaymasterSigner.t.sol:6	sourcePath	-	-	-
+DUMP	imports	externalVerified	@openzeppelin/contracts/utils/cryptography/signers/SignerECDSA.sol	/home/ishaq2321/bb_tests/repositories/solidity/test/account/paymaster/PaymasterSigner.t.sol:7	sourcePath	-	-	-
+DUMP	imports	externalVerified	@openzeppelin/contracts/account/paymaster/extensions/PaymasterSigner.sol	/home/ishaq2321/bb_tests/repositories/solidity/test/account/paymaster/PaymasterSigner.t.sol:8	sourcePath	-	-	-
+DUMP	imports	externalVerified	@openzeppelin/contracts/interfaces/IERC4337.sol	/home/ishaq2321/bb_tests/repositories/solidity/test/account/paymaster/PaymasterSigner.t.sol:9	sourcePath	-	-	-
+DUMP	imports	externalVerified	@openzeppelin/contracts/access/Ownable.sol	/home/ishaq2321/bb_tests/repositories/solidity/test/account/utils/draft-ERC7579Utils.t.sol:9	sourcePath	-	-	-
+DUMP	imports	externalVerified	@openzeppelin/contracts/utils/cryptography/ECDSA.sol	/home/ishaq2321/bb_tests/repositories/solidity/test/account/utils/draft-ERC7579Utils.t.sol:10	sourcePath	-	-	-
+DUMP	imports	externalVerified	@openzeppelin/contracts/utils/cryptography/MessageHashUtils.sol	/home/ishaq2321/bb_tests/repositories/solidity/test/account/utils/draft-ERC7579Utils.t.sol:11	sourcePath	-	-	-
+DUMP	imports	externalVerified	@openzeppelin/contracts/interfaces/IERC4337.sol	/home/ishaq2321/bb_tests/repositories/solidity/test/account/utils/draft-ERC7579Utils.t.sol:12	sourcePath	-	-	-
+DUMP	imports	externalVerified	@openzeppelin/contracts/account/utils/ERC4337Utils.sol	/home/ishaq2321/bb_tests/repositories/solidity/test/account/utils/draft-ERC7579Utils.t.sol:13	sourcePath	-	-	-
+DUMP	imports	externalVerified	@openzeppelin/contracts/account/utils/draft-ERC7579Utils.sol	/home/ishaq2321/bb_tests/repositories/solidity/test/account/utils/draft-ERC7579Utils.t.sol:14	sourcePath	-	-	-
+DUMP	imports	externalVerified	forge-std/Test.sol	/home/ishaq2321/bb_tests/repositories/solidity/test/account/utils/draft-ERC7579Utils.t.sol:23	sourcePath	-	-	-
+DUMP	imports	externalVerified	forge-std/Test.sol	/home/ishaq2321/bb_tests/repositories/solidity/test/governance/Governor.t.sol:5	sourcePath	-	-	-
+DUMP	imports	externalVerified	@openzeppelin/contracts/utils/Strings.sol	/home/ishaq2321/bb_tests/repositories/solidity/test/governance/Governor.t.sol:6	sourcePath	-	-	-
+DUMP	imports	externalVerified	@openzeppelin/contracts/governance/Governor.sol	/home/ishaq2321/bb_tests/repositories/solidity/test/governance/Governor.t.sol:7	sourcePath	-	-	-
+DUMP	imports	externalVerified	forge-std/Test.sol	/home/ishaq2321/bb_tests/repositories/solidity/test/governance/extensions/GovernorSuperQuorumGreaterThanQuorum.t.sol:5	sourcePath	-	-	-
+DUMP	imports	externalVerified	@openzeppelin/contracts/mocks/governance/GovernorVotesSuperQuorumFractionMock.sol	/home/ishaq2321/bb_tests/repositories/solidity/test/governance/extensions/GovernorSuperQuorumGreaterThanQuorum.t.sol:6	sourcePath	-	-	-
+DUMP	imports	externalVerified	@openzeppelin/contracts/governance/extensions/GovernorVotesQuorumFraction.sol	/home/ishaq2321/bb_tests/repositories/solidity/test/governance/extensions/GovernorSuperQuorumGreaterThanQuorum.t.sol:7	sourcePath	-	-	-
+DUMP	imports	externalVerified	@openzeppelin/contracts/governance/extensions/GovernorVotesSuperQuorumFraction.sol	/home/ishaq2321/bb_tests/repositories/solidity/test/governance/extensions/GovernorSuperQuorumGreaterThanQuorum.t.sol:8	sourcePath	-	-	-
+DUMP	imports	externalVerified	@openzeppelin/contracts/governance/extensions/GovernorSettings.sol	/home/ishaq2321/bb_tests/repositories/solidity/test/governance/extensions/GovernorSuperQuorumGreaterThanQuorum.t.sol:9	sourcePath	-	-	-
+DUMP	imports	externalVerified	@openzeppelin/contracts/governance/extensions/GovernorVotes.sol	/home/ishaq2321/bb_tests/repositories/solidity/test/governance/extensions/GovernorSuperQuorumGreaterThanQuorum.t.sol:10	sourcePath	-	-	-
+DUMP	imports	externalVerified	@openzeppelin/contracts/governance/Governor.sol	/home/ishaq2321/bb_tests/repositories/solidity/test/governance/extensions/GovernorSuperQuorumGreaterThanQuorum.t.sol:11	sourcePath	-	-	-
+DUMP	imports	externalVerified	@openzeppelin/contracts/governance/utils/IVotes.sol	/home/ishaq2321/bb_tests/repositories/solidity/test/governance/extensions/GovernorSuperQuorumGreaterThanQuorum.t.sol:12	sourcePath	-	-	-
+DUMP	imports	externalVerified	@openzeppelin/contracts/mocks/token/ERC20VotesAdditionalCheckpointsMock.sol	/home/ishaq2321/bb_tests/repositories/solidity/test/governance/extensions/GovernorSuperQuorumGreaterThanQuorum.t.sol:13	sourcePath	-	-	-
+DUMP	imports	externalVerified	@openzeppelin/contracts/utils/cryptography/EIP712.sol	/home/ishaq2321/bb_tests/repositories/solidity/test/governance/extensions/GovernorSuperQuorumGreaterThanQuorum.t.sol:14	sourcePath	-	-	-
+DUMP	imports	externalVerified	@openzeppelin/contracts/token/ERC20/ERC20.sol	/home/ishaq2321/bb_tests/repositories/solidity/test/governance/extensions/GovernorSuperQuorumGreaterThanQuorum.t.sol:15	sourcePath	-	-	-
+DUMP	imports	externalVerified	forge-std/Test.sol	/home/ishaq2321/bb_tests/repositories/solidity/test/metatx/ERC2771Forwarder.t.sol:5	sourcePath	-	-	-
+DUMP	imports	externalVerified	@openzeppelin/contracts/metatx/ERC2771Forwarder.sol	/home/ishaq2321/bb_tests/repositories/solidity/test/metatx/ERC2771Forwarder.t.sol:6	sourcePath	-	-	-
+DUMP	imports	externalVerified	@openzeppelin/contracts/mocks/CallReceiverMock.sol	/home/ishaq2321/bb_tests/repositories/solidity/test/metatx/ERC2771Forwarder.t.sol:7	sourcePath	-	-	-
+DUMP	imports	externalVerified	@openzeppelin/contracts/utils/cryptography/ECDSA.sol	/home/ishaq2321/bb_tests/repositories/solidity/test/metatx/ERC2771Forwarder.t.sol:8	sourcePath	-	-	-
+DUMP	imports	externalVerified	@openzeppelin/contracts/utils/math/SafeCast.sol	/home/ishaq2321/bb_tests/repositories/solidity/test/metatx/ERC2771Forwarder.t.sol:9	sourcePath	-	-	-
+DUMP	imports	externalVerified	forge-std/Test.sol	/home/ishaq2321/bb_tests/repositories/solidity/test/proxy/Clones.t.sol:5	sourcePath	-	-	-
+DUMP	imports	externalVerified	@openzeppelin/contracts/proxy/Clones.sol	/home/ishaq2321/bb_tests/repositories/solidity/test/proxy/Clones.t.sol:6	sourcePath	-	-	-
+DUMP	imports	externalVerified	erc4626-tests/ERC4626.test.sol	/home/ishaq2321/bb_tests/repositories/solidity/test/token/ERC20/extensions/ERC4626.t.sol:4	sourcePath	-	-	-
+DUMP	imports	externalVerified	@openzeppelin/contracts/token/ERC20/ERC20.sol	/home/ishaq2321/bb_tests/repositories/solidity/test/token/ERC20/extensions/ERC4626.t.sol:6	sourcePath	-	-	-
+DUMP	imports	externalVerified	@openzeppelin/contracts/token/ERC20/extensions/ERC4626.sol	/home/ishaq2321/bb_tests/repositories/solidity/test/token/ERC20/extensions/ERC4626.t.sol:7	sourcePath	-	-	-
+DUMP	imports	externalVerified	@openzeppelin/contracts/mocks/token/ERC20Mock.sol	/home/ishaq2321/bb_tests/repositories/solidity/test/token/ERC20/extensions/ERC4626.t.sol:9	sourcePath	-	-	-
+DUMP	imports	externalVerified	@openzeppelin/contracts/mocks/token/ERC4626Mock.sol	/home/ishaq2321/bb_tests/repositories/solidity/test/token/ERC20/extensions/ERC4626.t.sol:10	sourcePath	-	-	-
+DUMP	imports	externalVerified	@openzeppelin/contracts/mocks/token/ERC4626OffsetMock.sol	/home/ishaq2321/bb_tests/repositories/solidity/test/token/ERC20/extensions/ERC4626.t.sol:11	sourcePath	-	-	-
+DUMP	imports	externalVerified	@openzeppelin/contracts/token/ERC721/ERC721.sol	/home/ishaq2321/bb_tests/repositories/solidity/test/token/ERC721/extensions/ERC721Consecutive.t.sol:7	sourcePath	-	-	-
+DUMP	imports	externalVerified	@openzeppelin/contracts/token/ERC721/extensions/ERC721Consecutive.sol	/home/ishaq2321/bb_tests/repositories/solidity/test/token/ERC721/extensions/ERC721Consecutive.t.sol:8	sourcePath	-	-	-
+DUMP	imports	externalVerified	forge-std/Test.sol	/home/ishaq2321/bb_tests/repositories/solidity/test/token/ERC721/extensions/ERC721Consecutive.t.sol:9	sourcePath	-	-	-
+DUMP	imports	externalVerified	forge-std/Test.sol	/home/ishaq2321/bb_tests/repositories/solidity/test/utils/Arrays.t.sol:5	sourcePath	-	-	-
+DUMP	imports	externalVerified	halmos-cheatcodes/SymTest.sol	/home/ishaq2321/bb_tests/repositories/solidity/test/utils/Arrays.t.sol:6	sourcePath	-	-	-
+DUMP	imports	externalVerified	@openzeppelin/contracts/utils/Arrays.sol	/home/ishaq2321/bb_tests/repositories/solidity/test/utils/Arrays.t.sol:7	sourcePath	-	-	-
+DUMP	imports	externalVerified	@openzeppelin/contracts/utils/math/Math.sol	/home/ishaq2321/bb_tests/repositories/solidity/test/utils/Arrays.t.sol:8	sourcePath	-	-	-
+DUMP	imports	externalVerified	forge-std/Test.sol	/home/ishaq2321/bb_tests/repositories/solidity/test/utils/Base58.t.sol:5	sourcePath	-	-	-
+DUMP	imports	externalVerified	@openzeppelin/contracts/utils/Base58.sol	/home/ishaq2321/bb_tests/repositories/solidity/test/utils/Base58.t.sol:6	sourcePath	-	-	-
+DUMP	imports	externalVerified	forge-std/Test.sol	/home/ishaq2321/bb_tests/repositories/solidity/test/utils/Base64.t.sol:5	sourcePath	-	-	-
+DUMP	imports	externalVerified	@openzeppelin/contracts/utils/Base64.sol	/home/ishaq2321/bb_tests/repositories/solidity/test/utils/Base64.t.sol:6	sourcePath	-	-	-
+DUMP	imports	externalVerified	forge-std/Test.sol	/home/ishaq2321/bb_tests/repositories/solidity/test/utils/Blockhash.t.sol:4	sourcePath	-	-	-
+DUMP	imports	externalVerified	@openzeppelin/contracts/utils/Blockhash.sol	/home/ishaq2321/bb_tests/repositories/solidity/test/utils/Blockhash.t.sol:5	sourcePath	-	-	-
+DUMP	imports	externalVerified	forge-std/Test.sol	/home/ishaq2321/bb_tests/repositories/solidity/test/utils/Bytes.t.sol:5	sourcePath	-	-	-
+DUMP	imports	externalVerified	@openzeppelin/contracts/utils/math/Math.sol	/home/ishaq2321/bb_tests/repositories/solidity/test/utils/Bytes.t.sol:6	sourcePath	-	-	-
+DUMP	imports	externalVerified	@openzeppelin/contracts/utils/Bytes.sol	/home/ishaq2321/bb_tests/repositories/solidity/test/utils/Bytes.t.sol:7	sourcePath	-	-	-
+DUMP	imports	externalVerified	forge-std/Test.sol	/home/ishaq2321/bb_tests/repositories/solidity/test/utils/Create2.t.sol:5	sourcePath	-	-	-
+DUMP	imports	externalVerified	@openzeppelin/contracts/utils/Create2.sol	/home/ishaq2321/bb_tests/repositories/solidity/test/utils/Create2.t.sol:6	sourcePath	-	-	-
+DUMP	imports	externalVerified	forge-std/Test.sol	/home/ishaq2321/bb_tests/repositories/solidity/test/utils/Create3.t.sol:5	sourcePath	-	-	-
+DUMP	imports	externalVerified	@openzeppelin/contracts/utils/Create3.sol	/home/ishaq2321/bb_tests/repositories/solidity/test/utils/Create3.t.sol:6	sourcePath	-	-	-
+DUMP	imports	externalVerified	forge-std/Test.sol	/home/ishaq2321/bb_tests/repositories/solidity/test/utils/Memory.t.sol:5	sourcePath	-	-	-
+DUMP	imports	externalVerified	@openzeppelin/contracts/utils/Bytes.sol	/home/ishaq2321/bb_tests/repositories/solidity/test/utils/Memory.t.sol:6	sourcePath	-	-	-
+DUMP	imports	externalVerified	@openzeppelin/contracts/utils/Memory.sol	/home/ishaq2321/bb_tests/repositories/solidity/test/utils/Memory.t.sol:7	sourcePath	-	-	-
+DUMP	imports	externalVerified	forge-std/Test.sol	/home/ishaq2321/bb_tests/repositories/solidity/test/utils/NoncesKeyed.t.sol:5	sourcePath	-	-	-
+DUMP	imports	externalVerified	@openzeppelin/contracts/utils/NoncesKeyed.sol	/home/ishaq2321/bb_tests/repositories/solidity/test/utils/NoncesKeyed.t.sol:6	sourcePath	-	-	-
+DUMP	imports	externalVerified	@openzeppelin/contracts/utils/Nonces.sol	/home/ishaq2321/bb_tests/repositories/solidity/test/utils/NoncesKeyed.t.sol:7	sourcePath	-	-	-
+DUMP	imports	externalVerified	forge-std/Test.sol	/home/ishaq2321/bb_tests/repositories/solidity/test/utils/Packing.t.sol:6	sourcePath	-	-	-
+DUMP	imports	externalVerified	@openzeppelin/contracts/utils/Packing.sol	/home/ishaq2321/bb_tests/repositories/solidity/test/utils/Packing.t.sol:7	sourcePath	-	-	-
+DUMP	imports	externalVerified	forge-std/Test.sol	/home/ishaq2321/bb_tests/repositories/solidity/test/utils/RLP.t.sol:5	sourcePath	-	-	-
+DUMP	imports	externalVerified	@openzeppelin/contracts/utils/RLP.sol	/home/ishaq2321/bb_tests/repositories/solidity/test/utils/RLP.t.sol:6	sourcePath	-	-	-
+DUMP	imports	externalVerified	@openzeppelin/contracts/utils/Memory.sol	/home/ishaq2321/bb_tests/repositories/solidity/test/utils/RLP.t.sol:7	sourcePath	-	-	-
+DUMP	imports	externalVerified	forge-std/Test.sol	/home/ishaq2321/bb_tests/repositories/solidity/test/utils/ShortStrings.t.sol:5	sourcePath	-	-	-
+DUMP	imports	externalVerified	halmos-cheatcodes/SymTest.sol	/home/ishaq2321/bb_tests/repositories/solidity/test/utils/ShortStrings.t.sol:6	sourcePath	-	-	-
+DUMP	imports	externalVerified	@openzeppelin/contracts/utils/ShortStrings.sol	/home/ishaq2321/bb_tests/repositories/solidity/test/utils/ShortStrings.t.sol:8	sourcePath	-	-	-
+DUMP	imports	externalVerified	forge-std/Test.sol	/home/ishaq2321/bb_tests/repositories/solidity/test/utils/SlotDerivation.t.sol:6	sourcePath	-	-	-
+DUMP	imports	externalVerified	halmos-cheatcodes/SymTest.sol	/home/ishaq2321/bb_tests/repositories/solidity/test/utils/SlotDerivation.t.sol:7	sourcePath	-	-	-
+DUMP	imports	externalVerified	@openzeppelin/contracts/utils/SlotDerivation.sol	/home/ishaq2321/bb_tests/repositories/solidity/test/utils/SlotDerivation.t.sol:8	sourcePath	-	-	-
+DUMP	imports	externalVerified	forge-std/Test.sol	/home/ishaq2321/bb_tests/repositories/solidity/test/utils/Strings.t.sol:5	sourcePath	-	-	-
+DUMP	imports	externalVerified	@openzeppelin/contracts/utils/Strings.sol	/home/ishaq2321/bb_tests/repositories/solidity/test/utils/Strings.t.sol:7	sourcePath	-	-	-
+DUMP	imports	externalVerified	forge-std/Test.sol	/home/ishaq2321/bb_tests/repositories/solidity/test/utils/cryptography/MessageHashUtils.t.sol:5	sourcePath	-	-	-
+DUMP	imports	externalVerified	@openzeppelin/contracts/utils/cryptography/MessageHashUtils.sol	/home/ishaq2321/bb_tests/repositories/solidity/test/utils/cryptography/MessageHashUtils.t.sol:6	sourcePath	-	-	-
+DUMP	imports	externalVerified	forge-std/Test.sol	/home/ishaq2321/bb_tests/repositories/solidity/test/utils/cryptography/P256.t.sol:5	sourcePath	-	-	-
+DUMP	imports	externalVerified	@openzeppelin/contracts/utils/cryptography/P256.sol	/home/ishaq2321/bb_tests/repositories/solidity/test/utils/cryptography/P256.t.sol:7	sourcePath	-	-	-
+DUMP	imports	externalVerified	forge-std/Test.sol	/home/ishaq2321/bb_tests/repositories/solidity/test/utils/cryptography/WebAuthn.t.sol:5	sourcePath	-	-	-
+DUMP	imports	externalVerified	@openzeppelin/contracts/utils/cryptography/P256.sol	/home/ishaq2321/bb_tests/repositories/solidity/test/utils/cryptography/WebAuthn.t.sol:6	sourcePath	-	-	-
+DUMP	imports	externalVerified	@openzeppelin/contracts/utils/math/Math.sol	/home/ishaq2321/bb_tests/repositories/solidity/test/utils/cryptography/WebAuthn.t.sol:7	sourcePath	-	-	-
+DUMP	imports	externalVerified	@openzeppelin/contracts/utils/Base64.sol	/home/ishaq2321/bb_tests/repositories/solidity/test/utils/cryptography/WebAuthn.t.sol:8	sourcePath	-	-	-
+DUMP	imports	externalVerified	@openzeppelin/contracts/utils/cryptography/WebAuthn.sol	/home/ishaq2321/bb_tests/repositories/solidity/test/utils/cryptography/WebAuthn.t.sol:9	sourcePath	-	-	-
+DUMP	imports	externalVerified	forge-std/Test.sol	/home/ishaq2321/bb_tests/repositories/solidity/test/utils/draft-InteroperableAddress.t.sol:4	sourcePath	-	-	-
+DUMP	imports	externalVerified	@openzeppelin/contracts/utils/draft-InteroperableAddress.sol	/home/ishaq2321/bb_tests/repositories/solidity/test/utils/draft-InteroperableAddress.t.sol:5	sourcePath	-	-	-
+DUMP	imports	externalVerified	forge-std/Test.sol	/home/ishaq2321/bb_tests/repositories/solidity/test/utils/math/Math.t.sol:5	sourcePath	-	-	-
+DUMP	imports	externalVerified	@openzeppelin/contracts/utils/math/Math.sol	/home/ishaq2321/bb_tests/repositories/solidity/test/utils/math/Math.t.sol:7	sourcePath	-	-	-
+DUMP	imports	externalVerified	forge-std/Test.sol	/home/ishaq2321/bb_tests/repositories/solidity/test/utils/math/SignedMath.t.sol:5	sourcePath	-	-	-
+DUMP	imports	externalVerified	@openzeppelin/contracts/utils/math/Math.sol	/home/ishaq2321/bb_tests/repositories/solidity/test/utils/math/SignedMath.t.sol:7	sourcePath	-	-	-
+DUMP	imports	externalVerified	@openzeppelin/contracts/utils/math/SignedMath.sol	/home/ishaq2321/bb_tests/repositories/solidity/test/utils/math/SignedMath.t.sol:8	sourcePath	-	-	-
+DUMP	imports	externalVerified	forge-std/Test.sol	/home/ishaq2321/bb_tests/repositories/solidity/test/utils/structs/Accumulators.t.sol:5	sourcePath	-	-	-
+DUMP	imports	externalVerified	@openzeppelin/contracts/utils/structs/Accumulators.sol	/home/ishaq2321/bb_tests/repositories/solidity/test/utils/structs/Accumulators.t.sol:6	sourcePath	-	-	-
+DUMP	imports	externalVerified	@openzeppelin/contracts/utils/Bytes.sol	/home/ishaq2321/bb_tests/repositories/solidity/test/utils/structs/Accumulators.t.sol:7	sourcePath	-	-	-
+DUMP	imports	externalVerified	forge-std/Test.sol	/home/ishaq2321/bb_tests/repositories/solidity/test/utils/structs/Checkpoints.t.sol:6	sourcePath	-	-	-
+DUMP	imports	externalVerified	@openzeppelin/contracts/utils/math/SafeCast.sol	/home/ishaq2321/bb_tests/repositories/solidity/test/utils/structs/Checkpoints.t.sol:7	sourcePath	-	-	-
+DUMP	imports	externalVerified	@openzeppelin/contracts/utils/structs/Checkpoints.sol	/home/ishaq2321/bb_tests/repositories/solidity/test/utils/structs/Checkpoints.t.sol:8	sourcePath	-	-	-
+DUMP	imports	externalVerified	forge-std/Test.sol	/home/ishaq2321/bb_tests/repositories/solidity/test/utils/structs/Heap.t.sol:5	sourcePath	-	-	-
+DUMP	imports	externalVerified	@openzeppelin/contracts/utils/math/Math.sol	/home/ishaq2321/bb_tests/repositories/solidity/test/utils/structs/Heap.t.sol:6	sourcePath	-	-	-
+DUMP	imports	externalVerified	@openzeppelin/contracts/utils/structs/Heap.sol	/home/ishaq2321/bb_tests/repositories/solidity/test/utils/structs/Heap.t.sol:7	sourcePath	-	-	-
+DUMP	imports	externalVerified	@openzeppelin/contracts/utils/Comparators.sol	/home/ishaq2321/bb_tests/repositories/solidity/test/utils/structs/Heap.t.sol:8	sourcePath	-	-	-
+incoming gate — solidity
+corpus root: /home/ishaq2321/bb_tests/repositories (OVERRIDDEN by BB_CORPUS_ROOT — a DIFFERENT population from the default <corpus-root>/bb_tests/repositories; a rate measured here is not comparable with a rate measured there)
+population: 420 parsed of 420 sampled (corpus has 420 .sol files across 1 repos; stride sample)
+population: admitted extensions = .sol (SOURCE: the CALLER'S ARGUMENT (an explicit set — deliberate, and the table's set is printed beside it)) (the ROUTER'S ONE TABLE says: .sol — SAME as this run) (ONE spelling) — PLUS a bare BASENAME equal to any of them WHEN THE ROUTER'S OWN DETECTION GIVES IT TO THIS LANE (`Makefile` has no extension to match, and an extension-only rule measured 129 files where the production router admits 420 for THIS lane in THIS run — but the router's verdict is a LANGUAGE, not a spelling: `dart-sdk/sdk/bin/dart` is a bash script and is NOT this lane's file).
+project index: USED — 1 repo index(es) (1 built, 0 from cache, 0 damaged) over 420 file(s) — the files THIS RUN sampled, so an index over a stride sample is not a project index (run with maxFiles 0 for the real one). Passed as { projectIndex } exactly as `pool-worker.ts` parse_batch does. INDEX-ASSISTED POPULATION, and the distinction is not academic: with the index IN, cross-file base resolution and the widened type-visibility gate are measured. THE GATE'S PROJECT-INDEX POPULATION is clojure, cpp, dart, fsharp, java, javascript, protobuf, python, ruby, scss, solidity, typescript (the languages `INDEX_SPECS` can build an index for). For those, this population IS production's; for every other language the analyzer is parsed with NO context and behaves as this run's --index-less arm does, so its counts are not comparable to a --index-less run. Production's own list is PROJECT_INDEX_EXTENSIONS in src/ast/parallel-indexer.ts; a language in that list with no INDEX_SPECS entry here is a gap in THIS instrument, not in production.
+excluded from that population: 0 tracked-but-absent/unreadable + 0 over the 1 MB cap  — above the cap the engine extracts structurally, not as an analyzer
+parse failures: 0   degraded (regex fallback): 0
+endpoint keys indexed: name + 6497 qualifiedName alias(es). A lane that publishes a file-scoped qualified name and targets that path is measured, not missed.
+ambiguous is counted by DECLARATION here. The kind-count is shown beside it because the fleet's earlier number used it, and the two differ by two orders of magnitude.
+resolution scope: PER PROJECT (the repository a file belongs to) — production's scope. `parallel-indexer.resolveRelationships` fills `target_symbol_id` only from a project-scoped qualified-name exact match, or from a bare name whose count in THAT project is exactly 1 (`_res_name.cnt = 1`, `WHERE s.project_id = ?`). A name that collides with a declaration in ANOTHER project is not ambiguous to production and is not counted as ambiguous here.
+
+TABLE 1 — PER PROJECT, the scope production resolves in (this is the verdict's):
+type          edges    resolved  collRes  amb(decl)  amb(kind)  unresolved  extOK   ext?    extFAIL  bindOK   bind?   bindFAIL  causeOK  causeFAIL
+----------------------------------------------------------------------------------------------------------------------------------------------------
+calls         6587     5075      0         314        58         0           1180    0       0        18       0       0         0        0
+uses          17809    8032      0         783        634        103         0       0       0        8891     0       0         0        0
+contains      6497     6497      3485      0          0          0           0       0       0        0        0       0         0        0
+imports       931      0         0         0          0          0           931     0       0        0        0       0         0        0
+references    1448     1377      0         33         7          38          0       0       0        0        0       0         0        0
+exports       524      524       0         0          0          0           0       0       0        0        0       0         0        0
+extends       488      450       0         0          0          0           38      0       0        0        0       0         0        0
+implements    107      107       0         0          0          0           0       0       0        0        0       0         0        0
+overrides     423      422       0         0          0          1           0       0       0        0        0       0         0        0
+instantiates  25       25        0         0          0          0           0       0       0        0        0       0         0        0
+decorates     144      144       0         0          0          0           0       0       0        0        0       0         0        0
+renders       0        0         0         0          0          0           0       0       0        0        0       0         0        0
+mixes_in      0        0         0         0          0          0           0       0       0        0        0       0         0        0
+part_of       0        0         0         0          0          0           0       0       0        0        0       0         0        0
+---------------------------------------------------------------------------------------------
+TOTAL         34983    22653     3485      1130       699        142         2149    0       0        8909     0       0         0        0
+collRes = of `resolved`: the target had MORE THAN ONE declaration, so production's tie-break chose the row — the indexer measures 37,318 of 49,729 such picks as WRONG · extOK = external claim the PROJECT CONFIRMS · ext? = claim no check can reach (no identifier owner, and no project fact for it) · extFAIL = claim the project REFUTES, counted against the lane
+bindOK = a target SPELLED as a binding (`<callable>\u0000<binding>`), which no declaration can answer · bind? = a separator with nothing after it · bindFAIL = marked as a binding but spelled so it CAN name a declaration, counted against the lane
+causeOK = bucket 3: the target names nothing here and the edge DECLARED why (a base beyond the run's reach), so it is stated rather than claimed — NEVER folded into resolved · causeFAIL = a declared cause whose own reason does not check out, counted against the lane
+amb(kind) is a SUBSET of amb(decl), printed beside it for comparison: resolved + amb(decl) + unresolved + bindOK + bind? + bindFAIL + extOK + ext? + extFAIL + causeOK + causeFAIL = the edge count, exactly.
+separator tripwire: 0 published key(s) contain `\u0000` of 34983 edges measured (0 required: a declaration name carrying it would make a binding claim unfalsifiable)
+    of those 2149 verified: 1351 by owner lookup in the key space, 798 against the project's own pubspec files + file list
+EDGES A MARKER SET EXPLAINS — NOT-RESOLVED, PLUS BINDINGS (diagnostic, PER PROJECT scope, up to 5 marker sets per type ordered by amb+unresolved, then any binding-bearing set):
+type          metadata KEYS on the edge                           resolved  amb      unres    extClaim  binding  cause
+--------------------------------------------------------------------------------------------------------------------------
+calls         calleeKind+calleeObject+calleeOwner+isMemberCall+isSolidityCall+projectIndexSupplied+soliditySpecific  1116      188      0        0         0        0
+calls         calleeKind+calleeOwner+isSolidityCall+projectIndexSupplied+soliditySpecific  1923      82       0        0         0        0
+calls         calleeKind+calleeObject+calleeObjectConversion+calleeOwner+isMemberCall+isSolidityCall+projectIndexSupplied+soliditySpecific  57        25       0        0         0        0
+calls         calleeKind+isEventEmission+projectIndexSupplied+soliditySpecific  154       16       0        0         0        0
+calls         calleeKind+calleeObject+calleeOwner+externalTarget+externalVia+isMemberCall+isSolidityCall+projectIndexSupplied+soliditySpecific  4         1        0        179       0        0
+calls         calleeKind+calleeOwner+isSolidityCall+localBinding+projectIndexSupplied+soliditySpecific  0         0        0        0         18       0
+  ⋯ OMITTED   2 further marker set(s) NOT printed above           8         2        0        0         0        0
+                ^ add these to the rows above or the type will not
+uses          isMemberReference+projectIndexSupplied+soliditySpecific+viaObject  992       397      32       0         0        0
+uses          isMemberReference+projectIndexSupplied+soliditySpecific  163       253      28       0         0        0
+uses          isYulMemberReference+isYulPathSegment+projectIndexSupplied+soliditySpecific  6         77       0        0         0        0
+uses          isYulPathSegment+isYulVariableRead+projectIndexSupplied+soliditySpecific  781       42       20       0         0        0
+uses          isVariableReference+projectIndexSupplied+soliditySpecific  4993      4        21       0         0        0
+uses          isVariableReference+localBinding+projectIndexSupplied+soliditySpecific  0         0        0        0         7397     0
+uses          isYulPathSegment+isYulVariableRead+localBinding+projectIndexSupplied+soliditySpecific  0         0        0        0         1494     0
+  ⋯ OMITTED   2 further marker set(s) NOT printed above           1097      10       2        0         0        0
+                ^ add these to the rows above or the type will not
+references    import+importPath+projectIndexSupplied+soliditySpecific  973       7        38       0         0        0
+references    getterOfVariable+isGetterFor+projectIndexSupplied+soliditySpecific  32        26       0        0         0        0
+overrides     baseFromContractHeader+baseType+externalBase+overridesMember+projectIndexSupplied+reasonCode+soliditySpecific  166       0        1        0         0        0
+--------------------------------------------------------------------------------------------------------------------------
+extClaim = a claim on this marker set the project VERIFIED or that no check can reach · binding = edges on this marker set SPELLED as a binding · cause = edges on this marker set whose analyzer DECLARED why it could not reach the base (bucket 3; never a resolution, and its own column so it cannot be mistaken for one). Grouped by KEY only: a value would split one marker into a signature per symbol it names.
+
+TABLE 2 — PER CORPUS (one pooled key space; NOT the verdict's scope, shown because every earlier dart number in this programme was measured this way):
+type          edges    resolved  amb(decl)  unresolved  extFAIL
+-----------------------------------------------------------------
+calls         6587     3971      1418       0           0
+uses          17809    3387      5428       103         0
+contains      6497     6497      0          0           0
+imports       931      0         0          0           0
+references    1448     1377      33         38          0
+exports       524      523       1          0           0
+extends       488      450       0          0           0
+implements    107      107       0          0           0
+overrides     423      422       0          1           0
+instantiates  25       25        0          0           0
+decorates     144      141       3          0           0
+renders       0        0         0          0           0
+mixes_in      0        0         0          0           0
+part_of       0        0         0          0           0
+-----------------------------------------------------------------
+TOTAL         34983    16900     6883       142         0
+
+BINDING INTENT — the EXACT test beside the count model's upper bound (resolvedAmongCollision):
+  intended = a declaration in the edge's OWN FILE ON the edge's own line answers to the target
+  (exact only where the edge line IS the target symbol's line: contains, exports.)
+  For every other type the edge line is the READ SITE, so a same-file row is sameFileUnproven —
+  not wrong and not right; arbitraryTwin is the file-crossing class in both cases.
+  type          edges    intended  sameFileUnproven arbitraryTwin            nothingAnywhere  noTarget
+  calls         6587     0         2632             2757                     1198             0
+  uses          17809    0         7183             1632                     8994             0
+  contains      6497     6497      0                0                        0                0
+  imports       931      0         0                0                        931              0
+  references    1448     0         63               1347                     38               0
+  exports       524      524       0                0                        0                0
+  extends       488      0         30               420                      38               0
+  implements    107      0         7                100                      0                0
+  overrides     423      0         17               405                      1                0
+  instantiates  25       0         14               11                       0                0
+  decorates     144      0         31               113                      0                0
+  TOTAL         34983    7021      9977             6785                     11200            0
+  INTENT CLOSURE: every row closes — intended+sameFileUnproven+arbitraryTwin+nothingAnywhere+noTarget == edges.
+  COLUMN NAMES SPELL THE MEANING, because a previous name cost a lane 45,967 edges of
+  false alarm: sameFileUnproven = the OWN FILE declares it (line inconclusive here);
+  arbitraryTwin = the OWN FILE DECLARES NOTHING and another file does — THIS is the
+  own-file-absent class; nothingAnywhere = NO FILE IN THE RUN declares it, which is NOT
+  the same question and is two orders of magnitude smaller on nim's calls row.
+  validated against the STORE by validation/m14/fixtures/hcl/tools/store-binding-truth.mts — its
+  own-file+own-line column is this class read off brain_relationship.target_symbol_id.
+CLAIM-CARRYING AMBIGUOUS EDGES — the amb(decl) column is NOT claim-aware. Its claim-carrying
+share, BY CLAIM KIND: 1 of this lane's 1130 ambiguous edge(s) carry a claim — 0 VERIFIED · 0 NOT verified · 0 REFUTED · 0 CONTRADICTED · 1 OWN-FILE-SILENT · 0 n/a.
+    owner            VERIFIED 0 · not verified 0 · REFUTED 0 · CONTRADICTED 0 · OWN-FILE-SILENT 1 · n/a 0
+  ^ 1 OWN-FILE-SILENT: only ANOTHER file declares the target. **THIS IS NOT A
+    REFUTATION.** css's marker means "THIS FILE declares no --x" (real-css-analyzer.ts:115), and a
+    PER-FILE claim cannot be refuted by another file's declaration — yet the arbiter checked the
+    PROJECT key space and called all 180 of css's ambiguous edges contradicted. Some generic markers
+    are instead about a NAME'S ORIGIN (isStdlib, stdlibModule, nimStdlibModule), which this project
+    declaring a same-named symbol does not falsify either. A per-MARKER scope table would settle it
+    and does not exist, so this class is reported WITH ITS COUNT and NOT as a failure.
+  A CLAIM IS NOT A RESOLUTION: the outcome is deliberately untouched, because an edge can be BOTH
+  ambiguous and file-shaped, and subtracting the claim would HIDE a real collision rather than
+  resolve it. Size the repairable work from the VERIFIED count, not the raw amb(decl) column.
+
+CLAIM-CARRYING RESOLVED EDGES — the tie-break's DISCARDED claims, recorded because they were
+DROPPED. A claim that arrived on a row the OWN FILE already answered is now RECORDED, and it
+moved no count: 0 of this lane's 22653 resolved edge(s) carry a claim the
+tie-break settled — 0 VERIFIED · 0 NOT verified · 0 REFUTED · 0 CONTRADICTED · 0 OWN-FILE-SILENT · 0 n/a.
+    (none of this lane's 22653 resolved edge(s) carries a claim the tie-break settled — a
+     MEASURED zero of the class, not an absent block.)
+  A CLAIM IS NOT A RESOLUTION, AND A DISCARDED CLAIM IS NOT A DEFECT: the tie-break IS production's
+  own rule (the own file's declaration is the answer), so the claim is refuted rather than applied.
+  It is counted here so that "how many claim-carrying edges did the name model settle" is READABLE.
+
+AMBIGUOUS / UNRESOLVED TARGETS (worklist; counts sampled per type — don't read a type's absence here as a zero, read TABLE 1):
+  calls
+    amb  RoleAdminChanged                           2 declarations  [event]
+    amb  RoleGranted                                2 declarations  [event]
+    amb  RoleRevoked                                2 declarations  [event]
+    amb  get                                        5 declarations  [method]
+    ^ amb: showing 4 of 25 collected + **232 omitted by the 25-name cap and never collected** · unres: showing 0 of 0 collected. THIS LIST IS A SAMPLE — read TABLE 1 for the full counts.
+  uses
+    amb  length                                     42 declarations  [method|property|variable]
+    amb  selector                                   12 declarations  [variable]
+    amb  setAuthority                               2 declarations  [method]
+    amb  isConsumingScheduledOp                     2 declarations  [method]
+    unres  code
+    unres  balance
+    unres  interfaceId
+    unres  clockmode
+    ^ amb: showing 4 of 25 collected + **52 omitted by the 25-name cap and never collected** · unres: showing 4 of 22 collected. THIS LIST IS A SAMPLE — read TABLE 1 for the full counts.
+  references
+    amb  initializerRan()                           2 declarations  [method]
+    amb  onlyInitializingRan()                      2 declarations  [method]
+    amb  x()                                        2 declarations  [method]
+    amb  counter()                                  3 declarations  [method]
+    unres  Test
+    unres  Vm
+    unres  console
+    unres  ERC4626Test
+    ^ amb: showing 4 of 13 collected · unres: showing 4 of 7 collected. THIS LIST IS A SAMPLE — read TABLE 1 for the full counts.
+  overrides
+    unres  ERC4626Test
+    ^ amb: showing 0 of 0 collected · unres: showing 1 of 1 collected. THIS LIST IS A SAMPLE — read TABLE 1 for the full counts.
+
+VERDICT: FAIL — CLAUSE 1 (every edge resolves, or carries a claim the project verifies) FAILS — 1272 ambiguous/unresolved + 0 refuted claim(s) + 0 claim(s) no check can reach (ext? 0, bind? 0)  --  1130 ambiguous + 142 unresolved of 34983 edges, resolved against the file's OWN PROJECT (production's scope)
+  clause 1 FAIL — every edge resolves, or carries a claim the project verifies
+           1272 ambiguous/unresolved + 0 refuted claim(s) + 0 claim(s) no check can reach (ext? 0, bind? 0)
+  clause 2 ok   — every ambiguous/unresolved edge classified by a NAMED cause, with a measured count
+           no edge carries a declared cause (residual 1272)
+  clause 3 ok   — each cause fixed over the SAME population, or ruled with a RUN FALSIFIER
+           no declared cause carries a count, so there is nothing to rule
+  clause 4 ok   — extFAIL / bindFAIL / causeFAIL = 0
+           extFAIL 0 · bindFAIL 0 · causeFAIL 0
+  (the same edges under the pooled corpus key space: 6883 ambiguous + 142 unresolved — that number is about the CORPUS's name collisions, not about resolution as production performs it)
+instrument self-test: PASS (control fired)
+
+Scope of a PASS: this population, this analyzer digest, resolution only. It does NOT
+say the edges point at the RIGHT declaration — that is differential.ts's question.
