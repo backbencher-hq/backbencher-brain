@@ -211,7 +211,7 @@ seeing the two disagree.
 
 ## 5. THE FIX THAT IS STILL OWED — `Extends` is absent from the respell set
 
-`publishScssFileScopedIdentities` (`src/ast/real-scss-analyzer.ts:782-790`) rewrites a row's
+`publishScssFileScopedIdentities` (`src/ast/real-scss-analyzer.ts:779-791`) rewrites a row's
 target to its file-scoped identity for six relationship types. `Extends` is not one of them, and
 neither is `Contains`:
 
