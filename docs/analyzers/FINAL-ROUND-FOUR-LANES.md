@@ -2771,3 +2771,41 @@ was right and the table was wrong**, and the lead's "correction" buried the find
 
 **This is now the clearest instance in the programme of the verification being the thing that fails.** A lead
 that re-reads its own arithmetic and concludes "the lane must be right" is doing the opposite of auditing.
+
+## R62 — css closes the 150, and the fixture change is the strongest form of it
+
+The 150 was wave 2's deliberate open item: *"emitting them changes the population of a lane whose partition
+closes exactly."* **Wave 3 removes the cause rather than re-pricing it.**
+
+**The defect, stated exactly as the analyzer had it:** the emission gate was `if (ctx.keyframeNames[text])` —
+so the analyzer emitted a row **only when it could RESOLVE the name**, and emitted **nothing** when it could
+not. The measured pair:
+
+```
+var(--undeclared)        ["references:--neverdeclared"]   <- EMITS and the gate prices it (4,803)
+animation undeclared     []                               <- emits NOTHING
+```
+
+**Removing the gate alone would have been worse:** `.a { animation: spin 2s ease-in infinite }` would then
+emit `ease-in` and `infinite` as references. So the discriminator has to be **the language's own keyword
+vocabulary**, and css built it from CSS Animations Level 1 §2 `<single-animation>` — timing functions,
+iteration count, direction, fill mode, play state — with function tokens (`steps()`, `cubic-bezier()`)
+excluded by a shape test rather than by the list. **That is a vocabulary, not a name list**, which is the
+distinction this whole programme keeps insisting on.
+
+### The fixture change is stronger than the assertion it replaced
+
+The old expectation **forbade** an `uses` row to `notInThisFile`. The new one **requires** it, with
+`meta.isExternalTarget: true` and the **bare** spelling:
+
+```json
+{ "type": "uses", "target": "notInThisFile", "meta.isExternalTarget": true,
+  "comment": "the BARE target is the assertion that no endpoint was invented" }
+```
+
+**And the protection the old forbid existed for is unchanged and now pinned directly:** the target must never
+become `<file-scope>::notInThisFile`. Inventing an endpoint for a declaration the file does not publish is the
+`global` phantom this lane removed once already — and the remaining `forbidRelationships` still carries the
+`overrides` self-row and the `from`/`to` keyword rows.
+
+**Lead-verified:** fixtures still **25/25** with the analyzer mid-change.
