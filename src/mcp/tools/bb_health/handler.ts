@@ -76,7 +76,24 @@ export const handler: ToolHandler = async (args, { projectId, projectPath }) => 
     verbose: args.verbose === true,
     logger: { log: (..._a: any[]) => {}, write: (_s: string) => {} },
   })
-  const healthy = !report.warnings.some((w) => w.severity === "error")
+  // L2: `healthy` is NOT "no error-severity warning" any more.
+  //
+  // That was the whole machine-readable channel, and it could not express a structural
+  // void: the 13 checks that existed never opened the derived tables, so a store with an
+  // empty FTS index, an empty taint table and 0 cross-language edges produced no
+  // error-severity warning and `healthy` answered `true` (measured; ledger L1/L2/L3 —
+  // a healthy fixture gutted in exactly those four places returned the same `healthy:
+  // true` and the same 100% as the untouched control).
+  //
+  // A void is now its own fact on the report (`structuralVoids`), and a PROVEN one — the
+  // producer ran and produced nothing usable — fails `healthy` alongside severity errors.
+  // Unproven voids (phase never recorded, surface not built in this schema) stay warnings
+  // and do not flip `healthy`, because "we could not determine it" is not "it is broken",
+  // and a channel that cries wolf on an unbuilt optional surface is a channel callers
+  // learn to ignore.
+  const severityError = report.warnings.some((w) => w.severity === "error")
+  const provenVoid = report.integrity?.structuralVoids?.some((v) => v.producerFailed) ?? false
+  const healthy = !severityError && !provenVoid
 
   if (args.history === true) {
     const history = await getAnalysisHistory(projectId, undefined, Number(args.limit ?? 20))

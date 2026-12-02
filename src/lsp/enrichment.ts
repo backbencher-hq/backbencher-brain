@@ -88,12 +88,17 @@ export function enrichmentIsStale(enrichment: Enrichment, rowTimeUpdated: number
   return enrichment.inferredAt < rowTimeUpdated
 }
 
-/** Human display of the frequency marker ("one_of_3" -> "1 of 3"). */
+/** Human display of the frequency marker ("one_of_3" -> "3 referring rows"). */
 export function describeFrequency(frequency: string): string {
   const m = /^one_of_(\d+)$/.exec(frequency)
   if (m) {
     const n = Number(m[1])
-    return n === 0 ? "no referring rows" : n === 1 ? "1 referring row" : `${n} referring rows`
+    // `one_of_0` on a stored row can only be a value written BEFORE K4, when an
+    // unresolved target's unmeasured in-degree was rounded down to 0. It is not a
+    // measurement of "no referring rows" — nothing was measured — so it is rendered
+    // as the absence it is.
+    if (n === 0) return "in-degree unknown"
+    return n === 1 ? "1 referring row" : `${n} referring rows`
   }
   return frequency
 }

@@ -33,6 +33,7 @@ import type { ToolHandler } from "../shared"
 import { textResult } from "../shared"
 import { BrainDatabase } from "../../../brain/database"
 import { storedCrossLanguageFactsByName, CROSS_LANGUAGE_DEFAULT_LIMIT, CROSS_LANGUAGE_MAX_LIMIT } from "../../../lsp/cross_language_hover"
+import { readCrossLanguagePhaseOutcome } from "../../../ast/cross-language-evidence"
 
 /** The refusal for an argument the declared schema does not allow. Kept in one
  *  place so the handler and the MCP argument validator cannot describe the same
@@ -108,6 +109,27 @@ export const handler: ToolHandler = async (args, { projectId }) => {
   // storedRowCount said 1 in the same answer.
   const declaredAbsent = result.storedRowCount === 0
 
+  // ── AVAILABILITY (ledger I7): "none exist" vs "could not compute" ────────────
+  //
+  // This is the distinction that made the original defect so damaging. Every
+  // surface answered a clean zero for a project whose cross-language phase had
+  // THROWN — the flag was never written on any completed run of a 1,577,443-edge
+  // index — and the zero was indistinguishable from a genuine empty result.
+  //
+  // `declaredAbsent` alone cannot carry it: absence is a fact about the STORE,
+  // and a store built by a failed phase is absent for a reason that is not about
+  // the code. So the phase records its own outcome and this answer reports it
+  // next to the facts, and the absence note changes wording when the phase state
+  // makes the emptiness uninterpretable.
+  //
+  // A store written by a build that predates the outcome record has NO entry —
+  // that is `unrecorded`, not `ok`, because nothing measured it.
+  const phase = readCrossLanguagePhaseOutcome(raw as any, projectId as string)
+  const availability = phase === null
+    ? { status: "unrecorded" as const, reason: "no cross-language phase outcome has been recorded for this project", at: null, flaggedEdges: null }
+    : { status: phase.outcome, reason: phase.reason, at: phase.at, flaggedEdges: phase.totalFlagged }
+  const absenceIsUninterpretable = availability.status === "failed" || availability.status === "skipped" || availability.status === "unrecorded"
+
   return textResult(JSON.stringify({
     symbol,
     language,
@@ -157,15 +179,39 @@ export const handler: ToolHandler = async (args, { projectId }) => {
       : null,
     totalCountIfKnown: totalFacts,
     declaredAbsent,
+    // I7: what the WRITER of these columns says about its own last run. A
+    // `flaggedEdges: 0` beside `status: "ok"` means "computed, none exist"; the
+    // same zero beside `status: "failed"` means "could not compute".
+    availability: {
+      status: availability.status,
+      reason: availability.reason,
+      at: availability.at,
+      /** Cross-language edges the writing phase reports for the whole project, or null when unrecorded. */
+      projectFlaggedEdges: availability.flaggedEdges,
+      /** True when `declaredAbsent` cannot be read as "none exist". */
+      absenceUninterpretable: absenceIsUninterpretable,
+    },
     deeperDescendantRowCount: result.deeperDescendantRowCount,
     deeperDescendantNote: result.deeperDescendantRowCount > 0
       ? `${result.deeperDescendantRowCount} stored cross-language row(s) sit on descendants of '${symbol}' at depth 2 or deeper (either direction). They are NOT cascaded into the facts above — they are the descendants' edges, not '${symbol}'s — and bb_graph reports none of them either, so both doors are silent about them. Ask about the member directly to see them.`
       : null,
     // No stored row on the copies or their direct members: absence for this project.
+    //
+    // The wording depends on whether the phase that WRITES such rows could run.
+    // "No stored cross-language rows" is a fact about an index; "the phase that
+    // writes them did not run" is a fact about the instrument. Reporting the
+    // first when the second is true is the defect, so the note says which one it
+    // is and the availability block carries the machine-readable form.
     absenceNote: declaredAbsent
-      ? (result.deeperDescendantRowCount > 0
-          ? `no stored cross-language rows anywhere in THIS PROJECT's index for '${symbol}' or for any of its DIRECT members — but ${result.deeperDescendantRowCount} row(s) sit on descendants at depth 2 or deeper (deeperDescendantRowCount), which are the descendants' edges and are deliberately not cascaded. Absence at this level declared, never guessed; this is not the same as the symbol being unconnected.`
-          : `no stored cross-language rows anywhere in THIS PROJECT's index for '${symbol}', for any of its members, or on any deeper descendant — absence declared, never guessed`)
+      ? availability.status === "failed"
+        ? `NO CROSS-LANGUAGE EVIDENCE FOR THIS PROJECT IS AVAILABLE: ${availability.reason ?? "the cross-language phase failed"}. The empty result is NOT a claim that none exist — the phase that derives cross-language facts did not complete, so absence is UNKNOWN, not declared. Reindex (or bb index --post) to recompute.`
+        : availability.status === "unrecorded"
+          ? `NO CROSS-LANGUAGE PHASE OUTCOME IS RECORDED for this project, so the empty result is UNVERIFIED: it may mean no stored cross-language rows exist, or that no run has ever derived them. Reindex to record the phase outcome.${result.deeperDescendantRowCount > 0 ? ` (${result.deeperDescendantRowCount} row(s) do sit on descendants at depth 2 or deeper.)` : ""}`
+          : availability.status === "skipped"
+            ? `the last derived pass SKIPPED cross-language evidence (${availability.reason ?? "no reason recorded"}), so this empty result describes an earlier run and is UNVERIFIED.`
+            : result.deeperDescendantRowCount > 0
+              ? `no stored cross-language rows anywhere in THIS PROJECT's index for '${symbol}' or for any of its DIRECT members — but ${result.deeperDescendantRowCount} row(s) sit on descendants at depth 2 or deeper (deeperDescendantRowCount), which are the descendants' edges and are deliberately not cascaded. Absence at this level declared, never guessed; this is not the same as the symbol being unconnected.`
+              : `no stored cross-language rows anywhere in THIS PROJECT's index for '${symbol}', for any of its members, or on any deeper descendant — absence declared, never guessed (the cross-language phase ran and recorded its outcome).`
       : null,
     // A stored row exists but none of them were emitted. The previous note claimed
     // the rows "cannot name a language pair" while reporting unpairableRowCount 0 in

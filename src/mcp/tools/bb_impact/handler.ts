@@ -185,6 +185,12 @@ export const handler: ToolHandler = async (args, { projectId, projectPath }) => 
         },
         traversal: { ...traversalRest, engineCallerRows },
         cascade: impact.cascade,
+        // L5: the WHY behind an empty set. The component computes it; without this
+        // line the handler's summary is a WHITELIST and the declaration died at the
+        // boundary — measured: a detached-edge fixture returned an empty set with
+        // `absenceDeclaration` present on the component result and ABSENT from the
+        // payload. A declaration that no caller receives is not a declaration.
+        absenceDeclaration: impact.absenceDeclaration,
         countVerification: impact.countVerification,
         reproducible: impact.reproducible,
         freshness: buildStalenessEnvelope(detail.summary, { kind: "dir" }),

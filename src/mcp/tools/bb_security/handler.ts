@@ -198,6 +198,53 @@ function observedPaths(findings: any[], suspicious: any[]): Array<string | null 
  * model, so a clean-looking zero would be a lie. The tier registry is the source
  * of truth; this function only reads the project's file languages.
  */
+/**
+ * L11: the DATA-FLOW COVERAGE declaration, on every read.
+ *
+ * This tool's banner already says its output is lexical ("⚠️ LEXICAL TOKEN
+ * CO-OCCURRENCE — NOT DATA FLOW"), which is honest about the METHOD. It was silent
+ * about the COVERAGE: `brain_taint_flow` held 0 rows on this project (ledger C4,
+ * downstream of the C1 `SQLITE_FULL` abort) and the handler never read that table
+ * at all (`grep -c brain_taint_flow` = 0), so a reader was told "this is lexical,
+ * not data flow" but never "the data-flow half of this tool has produced NOTHING,
+ * so these 57 leads are the entire output the product will give you here".
+ *
+ * The `[scan: N taint flow(s) indexed → M lead(s)]` line existed only on the
+ * `recordRun` branch, i.e. only for callers who were WRITING a run. The default
+ * read — the one an agent actually calls — never said it.
+ *
+ * Returned as its own line so it cannot be mistaken for part of a lead, and
+ * DECLARED ABSENT rather than omitted when the table cannot be read: "we could not
+ * measure the data-flow input" is a different fact from "there is none", and this
+ * tool is one of the few surfaces in the product that already gets that distinction
+ * right (see its `declaredAbsent` vocabulary).
+ */
+function taintCoverageDeclaration(raw: any, projectId: string): string {
+  let flows: number | null = null
+  try {
+    const exists = raw
+      .prepare(`SELECT COUNT(*) AS c FROM sqlite_master WHERE type IN ('table','view') AND name = 'brain_taint_flow'`)
+      .get() as any
+    if (exists?.c) {
+      flows = Number(
+        (raw.prepare(`SELECT COUNT(*) AS c FROM brain_taint_flow WHERE project_id = ?`).get(projectId) as any)?.c ?? 0,
+      )
+    }
+  } catch {
+    flows = null
+  }
+  if (flows === null) {
+    return `\n[data-flow input: UNKNOWN — brain_taint_flow could not be read, so whether the data-flow half of this tool has any input is NOT established]`
+  }
+  if (flows === 0) {
+    // The important case. A zero here means the data-flow half contributed nothing,
+    // so the leads below are the whole of what the product can produce — not a
+    // sample of a larger analysis.
+    return `\n[data-flow input: EMPTY — brain_taint_flow holds 0 rows, so the data-flow half of this tool has no input and produced nothing. The leads below are the ENTIRE output here; none came from data flow. Re-run the derived phases (bb_index mode=post) to derive them.]`
+  }
+  return `\n[data-flow input: ${flows} taint flow(s) indexed]`
+}
+
 function projectLanguageDeclaration(raw: any, projectId: string): string {
   let languages: string[] = []
   try {
@@ -295,7 +342,7 @@ export const handler: ToolHandler = async (args, { projectId }) => {
     const offset = Math.max(0, Number.isFinite(Number(args.offset)) ? Math.floor(Number(args.offset)) : 0)
     const page = readSecurityFlows(raw, projectId, { limit, offset, tier: "leads" })
     const banner = "⚠️  LEXICAL TOKEN CO-OCCURRENCE — NOT DATA FLOW; NOT A VULNERABILITY FINDING\n"
-    const tierNote = formatSecurityTierDeclaration() + projectLanguageDeclaration(raw, projectId)
+    const tierNote = formatSecurityTierDeclaration() + projectLanguageDeclaration(raw, projectId) + taintCoverageDeclaration(raw, projectId)
     const gradeLabel = (severity: string): string =>
       severity === "critical" ? "exec" : severity === "high" ? "high" : severity === "medium" ? "medium" : severity === "low" ? "low" : "unknown"
     const leadLabel = (type: string): string => String(type ?? "unknown").replace(/_/g, " ")

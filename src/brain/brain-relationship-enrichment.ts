@@ -347,8 +347,14 @@ export async function enrichRelationships(
 
   type ComputedEnrichment = {
     layerFlow: string
-    criticality: string
-    frequency: string
+    /**
+     * `undefined` = NOT MEASURED (the edge's target does not resolve, so no
+     * in-degree exists to bucket). Distinct from a measured "low", and kept
+     * distinct on purpose — see the K4 note at the assignment site.
+     */
+    criticality?: string
+    /** `one_of_N` when N was measured for a resolved target; `undefined` otherwise. */
+    frequency?: string
     isTestCode: boolean
     isGeneratedCode: boolean
     isFrameworkContract: boolean
@@ -420,8 +426,13 @@ export async function enrichRelationships(
     const meta: any = { ...existing }
     for (const k of Object.keys(meta)) if (ENRICHMENT_OWNED_KEYS.has(k)) delete meta[k]
     meta.layerFlow = computed.layerFlow
-    meta.criticality = computed.criticality
-    meta.frequency = computed.frequency
+    // K4: an unmeasured in-degree is ABSENT, not zero. Assigning the key with an
+    // `undefined` value would still create an own property, which the no-op filter
+    // (`sameMetadata`, key-count compare) would read as "changed" on every page and
+    // turn a fixed point back into a full rewrite. So the key is only created when
+    // there is a measurement to store.
+    if (computed.criticality !== undefined) meta.criticality = computed.criticality
+    if (computed.frequency !== undefined) meta.frequency = computed.frequency
     if (computed.isTestCode) meta.isTestCode = true
     if (computed.isGeneratedCode) meta.isGeneratedCode = true
     if (computed.isFrameworkContract) meta.isFrameworkContract = true
@@ -476,13 +487,36 @@ export async function enrichRelationships(
         if (!targetResolved) unresolvedHere++
         const layerFlow = `${row.source_layer || "core"}→${targetResolved && row.target_layer ? row.target_layer : UNRESOLVED_TARGET}`
 
-        const inDeg = inDegreeMap.get(row.target_symbol_id) ?? 0
-        const criticality = inDeg >= CRITICALITY_HIGH_MIN_IN_DEGREE
-          ? "high"
-          : inDeg >= CRITICALITY_MEDIUM_MIN_IN_DEGREE
-            ? "medium"
-            : "low"
-        const frequency = `one_of_${inDeg}`
+        // ── AN IN-DEGREE THAT WAS NEVER MEASURED IS NOT ZERO (K4) ──
+        //
+        // This used to be `inDegreeMap.get(row.target_symbol_id) ?? 0`, which collapsed
+        // two different facts into the same output value:
+        //   · the target IS a resolved symbol and has zero referring rows  — a measurement
+        //   · the target is NOT RESOLVED AT ALL, so nothing was measurable — an absence
+        // A `one_of_0` written over the second case asserts a measured fan-in of zero for
+        // an edge whose other end does not exist. Measured on the production index:
+        // **all 189,877 `one_of_0` rows were `target_symbol_id IS NULL`** and ZERO were
+        // resolved symbols with a genuine zero. So `one_of_0` never once meant what it
+        // claimed — it was a constant dressed as a measurement, the same class of lie as
+        // a health score that cannot go down.
+        //
+        // The fix distinguishes them. When the target is unresolved, `frequency` and
+        // `criticality` are UNKNOWN and are written as absent, which every reader already
+        // treats as "no value" (`parseEnrichment` skips undefined keys; the hover/marker
+        // renderer suppresses a missing frequency). Absence is the honest encoding here
+        // because there is no in-degree to report — not zero, not low.
+        //
+        // When the target IS resolved, `?? 0` is correct and stays: a real symbol with no
+        // referring rows genuinely has an in-degree of 0.
+        const measuredInDeg = targetResolved ? (inDegreeMap.get(row.target_symbol_id) ?? 0) : null
+        const criticality = measuredInDeg === null
+          ? undefined
+          : measuredInDeg >= CRITICALITY_HIGH_MIN_IN_DEGREE
+            ? "high"
+            : measuredInDeg >= CRITICALITY_MEDIUM_MIN_IN_DEGREE
+              ? "medium"
+              : "low"
+        const frequency = measuredInDeg === null ? undefined : `one_of_${measuredInDeg}`
 
         const pattern = inferPattern({
           relationship_type: row.relationship_type,
@@ -909,7 +943,10 @@ export function formatEnrichedRelationship(row: any): string {
     parts.push(`🟡`)
   }
 
-  // Frequency
+  // Frequency — `one_of_0` is suppressed because an edge whose target is a resolved
+  // symbol with no inbound rows carries no fan-in information. (Since K4 it is not
+  // WRITTEN for unresolved targets at all, but an older index still holds those rows,
+  // so the read-side suppression stays: it is what keeps them from rendering.)
   const frequency = str(meta.frequency)
   if (frequency && frequency !== "one_of_0") {
     parts.push(`×${frequency.replace("one_of_", "")}`)

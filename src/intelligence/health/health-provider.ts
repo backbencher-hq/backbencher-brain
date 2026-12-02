@@ -244,6 +244,13 @@ export interface UnifiedHealthReport {
   /** `runs` is a COUNT(*), not the length of a 100-row page. */
   analysisRuns: { runs: number; findings: number; byState: Record<string, number>; runTotalKnown: boolean } | null
   refresh: { requested: boolean; force: boolean; wait: boolean; completed: boolean; durationMs: number | null; processedFiles: number | null; derived: string | null }
+  /**
+   * Cross-language evidence availability. NULL only on a report built before the
+   * field existed; `status` distinguishes "computed and this is what it found"
+   * (ok) from "could not compute" (failed / skipped / unrecorded). A reader must
+   * never treat `flaggedEdges: 0` as "none exist" unless `status === "ok"`.
+   */
+  crossLanguage: { status: "ok" | "failed" | "skipped" | "unrecorded"; flaggedEdges: number; reason: string | null; at: number | null } | null
   /** Verbose only: effective embedding config + per-field source, per the single documented precedence. */
   effectiveConfig: { baseURL: string; model: string; configured: boolean; sources: { baseURL: string; model: string; apiKey: string } } | null
   /**
@@ -572,6 +579,10 @@ function emptyIndexReport(
     counts: { files: 0, symbols: 0, relationships: 0, imports: 0, syntaxErrors: 0 },
     indexStatus: { lastFullIndex: null, lastIncrementalIndex: null, indexedFiles: null, totalFilesDiscovered: null, indexShortfall: 0, isIncomplete: false, indexingVersion: null, status: null, derivedStatus: "unrecorded", statusContradicted: false, runSkippedFiles: null, runUnchangedFiles: null, runErrorFiles: null, unexplainedShortfall: 0, shortfallCause: "unrecorded", errors: [], recordPresent: false },
     performanceStats: { schemaVersion: null, runs: [], latestRun: null },
+    // No index at all: cross-language evidence cannot have been computed, and
+    // saying "unrecorded" is the honest form — 0 flagged edges here is a fact
+    // about an empty index, not about the project.
+    crossLanguage: { status: "unrecorded", flaggedEdges: 0, reason: "no index exists for this project", at: null },
     freshness: {
       mode: "complete", requestedMode: options.freshness ?? "sampled",
       checked: 0, total: 0, fresh: 0, stale: 0, missing: 0, staleFiles: [], missingFiles: [], unresolved: 0, isComplete: true,
@@ -1421,6 +1432,77 @@ export async function getUnifiedHealth(projectId: string, projectPath: string, o
       severity: "warning",
     })
   }
+  // ── CROSS-LANGUAGE EVIDENCE AVAILABILITY (ledger I7) ──────────────────────
+  //
+  // The most damaging kind of defect is the one where "none exist" and "could not
+  // compute" are the same answer. `is_cross_language = 1` on 0 of 1,577,443 edges
+  // was produced by a write that never executed — a relationships-phase failure
+  // whose single `catch` logged and rethrew, 423 lines after the write — and every
+  // read surface dutifully reported a clean zero under `status: complete`.
+  //
+  // So the phase records its own outcome, and health DECLARES it: an absent record
+  // (a store built by an older build), a failed run, or a skipped run are all
+  // reported as an explicit unavailable/unknown finding, never folded into a zero.
+  let crossLanguageEvidence: UnifiedHealthReport["crossLanguage"] = null
+  {
+    const row = (() => {
+      try {
+        return raw
+          .prepare("SELECT value, time_updated FROM brain_project_meta WHERE project_id = ? AND key = 'last_cross_language_phase'")
+          .get(projectId) as { value: string | null; time_updated: number | null } | undefined
+      } catch {
+        return undefined
+      }
+    })()
+    const flagged = (() => {
+      try {
+        return Number(
+          (raw
+            .prepare("SELECT COUNT(*) AS c FROM brain_relationship WHERE project_id = ? AND is_cross_language = 1")
+            .get(projectId) as any)?.c ?? 0,
+        )
+      } catch {
+        return 0
+      }
+    })()
+    if (!row?.value) {
+      crossLanguageEvidence = { status: "unrecorded", flaggedEdges: flagged, reason: "no recorded cross-language phase for this project", at: null }
+      warnings.push({
+        code: "CROSS_LANGUAGE_UNRECORDED",
+        message:
+          "cross-language evidence is UNRECORDED for this project: no run has recorded a cross-language phase outcome, so a count of flagged edges is not a measurement. A zero here means 'not computed', not 'none exist'. Reindex (refresh=true, wait=true) to record it.",
+        severity: "warning",
+      })
+    } else {
+      let parsed: { outcome?: string; reason?: string | null; at?: number; totalFlagged?: number } = {}
+      try {
+        parsed = JSON.parse(row.value) as typeof parsed
+      } catch {
+        parsed = {}
+      }
+      const outcome = parsed.outcome === "failed" ? "failed" : parsed.outcome === "skipped" ? "skipped" : "ok"
+      crossLanguageEvidence = {
+        status: outcome,
+        flaggedEdges: flagged,
+        reason: parsed.reason ?? null,
+        at: typeof parsed.at === "number" ? parsed.at : (row.time_updated ?? null),
+      }
+      if (outcome === "failed") {
+        warnings.push({
+          code: "CROSS_LANGUAGE_UNAVAILABLE",
+          message: `cross-language evidence is UNAVAILABLE for this project: ${parsed.reason ?? "the phase failed"} — the ${flagged} flagged edge(s) above are whatever an earlier run left, NOT a measurement of this project. Reindex to recompute.`,
+          severity: "warning",
+        })
+      } else if (outcome === "skipped") {
+        warnings.push({
+          code: "CROSS_LANGUAGE_NOT_RUN",
+          message: `cross-language evidence was SKIPPED in the last derived pass: ${parsed.reason ?? "no reason recorded"} — a count of flagged edges describes an earlier run.`,
+          severity: "warning",
+        })
+      }
+    }
+  }
+
   const indexingErrors = parseArray(status?.indexing_errors)
   if (indexingErrors.length > 0) warnings.push({ code: "INDEXING_ERRORS", message: `${indexingErrors.length} indexing errors recorded`, severity: "warning" })
   // parse the versioned performance stats and expose them alongside
@@ -1499,6 +1581,7 @@ export async function getUnifiedHealth(projectId: string, projectPath: string, o
       recordPresent: statusRecordPresent,
     },
     performanceStats: { schemaVersion: performanceStats?.schemaVersion ?? null, runs: perfRuns, latestRun: latestPerfRun },
+    crossLanguage: crossLanguageEvidence,
     // `mode` reports what was ACTUALLY checked, not what was asked
     // for. A caller passing sampleSize >= the file count gets every file, and
     // saying "sampled" about a complete check is the mirror image of the bug
@@ -1730,6 +1813,29 @@ export function formatUnifiedHealth(report: UnifiedHealthReport): string {
     // space held 1/55,785 vectors. Pending backfill is declared here, not implied.
     `embeddings: ${e.total} rows / ${e.embeddedEntities} entities / ${e.symbolCoveragePercent}% of symbols (library-wide, ${e.library.embedded}/${e.library.symbols} across ${e.spaces.length} space(s))${e.configured ? ` · configured ${e.configured.model}: ${e.configured.percent}% (${e.configured.embedded}/${e.configured.symbols})${e.configured.pendingBackfill ? " — BACKFILL PENDING" : ""}` : ""}${e.lastRun ? ` · last run: ${e.lastRun.embedded} embedded${e.lastRun.failed ? `, ${e.lastRun.failed} failed` : ""}${e.lastRun.invalid ? `, ${e.lastRun.invalid} invalid` : ""}${e.lastRun.dropped ? `, ${e.lastRun.dropped} dropped (queue cap)` : ""}${e.lastRun.rejected ? `, ${e.lastRun.rejected} refused by content safety` : ""}${e.lastRun.at ? ` (at ${new Date(e.lastRun.at).toISOString().slice(0, 16).replace("T", " ")}Z; the LIVE coverage above is ${e.configured ? `${e.configured.embedded}/${e.configured.symbols}` : "n/a"})` : " (run timestamp not recorded — treat the count as the last persisted run, not a live one)"}` : ""}`,
     `models: ${e.models.map((model) => `${model.model}:${model.count}[${model.dimensions.join(",")}]`).join(" ") || "none"}`,
+    // CROSS-LANGUAGE EVIDENCE, and why it prints even when it is zero.
+    //
+    // The zero that started all of this (`is_cross_language = 1` on 0 of
+    // 1,577,443 edges) was produced by a write that never executed, and every
+    // read surface reported it as a clean result under `status: complete`. So the
+    // line names the PHASE's state next to the count, and an unavailable phase
+    // prints as unavailable rather than as a zero:
+    //
+    //   ok           "N evidenced edge(s) [mechanism=count …]" — a measurement
+    //   failed       "UNAVAILABLE: <reason>" — could not compute
+    //   skipped      "NOT RUN: <reason>" — an earlier run's number
+    //   unrecorded   "UNRECORDED" — no run has recorded an outcome
+    report.crossLanguage
+      ? `cross-language: ${
+          report.crossLanguage.status === "ok"
+            ? `${report.crossLanguage.flaggedEdges} evidenced edge(s) — a stored mechanism justifies each one`
+            : report.crossLanguage.status === "failed"
+              ? `UNAVAILABLE (${report.crossLanguage.reason ?? "phase failed"}) — a zero here would mean "could not compute", not "none exist"`
+              : report.crossLanguage.status === "skipped"
+                ? `NOT RUN in the last derived pass (${report.crossLanguage.reason ?? "no reason recorded"}) — the flagged count describes an earlier run`
+                : `UNRECORDED — no run has recorded a cross-language phase outcome; the flagged count is not a measurement`
+        } (${report.crossLanguage.flaggedEdges} flagged edge(s) in the store)`
+      : "cross-language: UNRECORDED — no cross-language phase has ever run for this project",
     `schema: ${report.schema.version ?? "unknown"} (${report.schema.migration ?? "no migration record"}), ${report.schema.tables} tables`,
     // `indexedFiles=0 errors=0` for a project with no status record is
     // two zeros that are not measurements. Absence now prints as absence, so

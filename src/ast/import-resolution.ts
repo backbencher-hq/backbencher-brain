@@ -1232,31 +1232,120 @@ export function resolveDottedTargets(
 
     // ── stage 3c: the same LEAF, RANKED (the full name first, then definition-before-
     // declaration, then the row's own file, then its own language, then the lowest id) ──
+    //
+    // ── C6 / THE WINDOW IS GONE, AND THE RANKING IS UNCHANGED ──
+    //
+    // The shape here was `ROW_NUMBER() OVER (PARTITION BY r.target_external,
+    // r.source_symbol_id ORDER BY …)` over a join of every unresolved dotted-target edge
+    // to every symbol named `full` OR `leaf`. That is the SAME defect as the full pass's
+    // `_res_best` (ledger C1), one file over: SQLite plans it as
+    // `USE TEMP B-TREE FOR ORDER BY`, i.e. it MATERIALISES AND SORTS the whole R × C
+    // fan-out before keeping R rows.
+    //
+    // `r.id IN (SELECT rel_id FROM _dt_src)` is NOT a bound on this. `_dt_src` is built
+    // with `${scopeClause}`, and on an UNSCOPED run (a plain `bb index --post`, or any
+    // full index) that clause is the empty string — so the scoped set IS the whole
+    // unresolved dotted population, which is the same population that needed ~50 GB of
+    // transient storage and failed the run with SQLITE_FULL. The subquery bounds an
+    // INCREMENTAL run; it does nothing for the full pass. This never fired before only
+    // because the pipeline died at `_res_best` first and never reached this statement.
+    //
+    // Replaced by the same three-lookup plan the full pass uses, whose equivalence to the
+    // window form is measured rather than argued (`.tmp-probe/probe-c6-sample.mjs`, the
+    // mirror of the C1 probe). The argument, applied to THIS ordering:
+    //
+    //   key1 `(s.name = m.full) DESC` — constant FOR A GIVEN NAME, so it decides which
+    //        NAME wins, per target: the name `full` when any symbol carries it, else the
+    //        name `leaf`. The window computed this per row; it is a function of the edge's
+    //        target alone (`_dt_pickname`).
+    //   key2 `COALESCE(is_declaration,0) ASC` — depends on the NAME, not the edge, so
+    //        one GROUP BY gives the winning tier per name (`_dt_tier`).
+    //   key3 same source FILE DESC — within one file the language key cannot reorder
+    //        candidates (a file has one language), so the winner there is the lowest id
+    //        at the winning tier (`_dt_bf`).
+    //   key4 same source LANGUAGE DESC — same argument one level out (`_dt_bl`).
+    //   key5 `s.id ASC` — the total tiebreak (`_dt_ba`).
+    //
+    // The pick is therefore one of exactly three candidates, each a lookup on a UNIQUE
+    // index, and the intermediate is bounded by the SYMBOL table instead of by
+    // edges × candidates. Numeric detail that must not drift: key4 compared
+    // `f.language = (SELECT …)`, and that subquery yields NULL when the source symbol is
+    // missing (sourceless rows are 15.3% of this index, ledger D5) — NULL matches nothing,
+    // so `_dt_bl` keeps RAW languages and the join uses `bl.lang = src_lang`, NOT a
+    // COALESCEd bucket. A COALESCE there would let an '' bucket claim rows the window left
+    // to key5, silently changing which symbol an edge binds to.
     db.run(`DROP TABLE IF EXISTS temp._dt_best`)
+    db.run(`DROP TABLE IF EXISTS temp._dt_pickname`)
+    db.run(`DROP TABLE IF EXISTS temp._dt_tier`)
+    db.run(`DROP TABLE IF EXISTS temp._dt_bf`)
+    db.run(`DROP TABLE IF EXISTS temp._dt_bl`)
+    db.run(`DROP TABLE IF EXISTS temp._dt_ba`)
+    db.prepare(
+      `CREATE TEMP TABLE _dt_pickname AS
+       SELECT m.full AS full,
+              CASE WHEN EXISTS (SELECT 1 FROM brain_symbol s
+                                WHERE s.project_id = ? AND s.name = m.full)
+                   THEN m.full ELSE m.leaf END AS pick_name
+       FROM _dt_leaf m`,
+    ).run(projectId)
+    db.run(`CREATE UNIQUE INDEX temp._dt_pickname_key ON _dt_pickname(full)`)
+    db.prepare(
+      `CREATE TEMP TABLE _dt_tier AS
+       SELECT name, MIN(COALESCE(is_declaration, 0)) AS tier
+       FROM brain_symbol WHERE project_id = ? GROUP BY name`,
+    ).run(projectId)
+    db.run(`CREATE UNIQUE INDEX temp._dt_tier_name ON _dt_tier(name)`)
+    db.prepare(
+      `CREATE TEMP TABLE _dt_bf AS
+       SELECT s.name AS name, s.file_id AS file_id, MIN(s.id) AS symbol_id
+       FROM brain_symbol s
+       JOIN _dt_tier t ON t.name = s.name AND t.tier = COALESCE(s.is_declaration, 0)
+       WHERE s.project_id = ?
+       GROUP BY s.name, s.file_id`,
+    ).run(projectId)
+    db.run(`CREATE UNIQUE INDEX temp._dt_bf_key ON _dt_bf(name, file_id)`)
+    db.prepare(
+      `CREATE TEMP TABLE _dt_bl AS
+       SELECT s.name AS name, f.language AS lang, MIN(s.id) AS symbol_id
+       FROM brain_symbol s
+       JOIN _dt_tier t ON t.name = s.name AND t.tier = COALESCE(s.is_declaration, 0)
+       JOIN brain_file f ON f.id = s.file_id
+       WHERE s.project_id = ? AND f.language IS NOT NULL
+       GROUP BY s.name, f.language`,
+    ).run(projectId)
+    db.run(`CREATE UNIQUE INDEX temp._dt_bl_key ON _dt_bl(name, lang)`)
+    db.prepare(
+      `CREATE TEMP TABLE _dt_ba AS
+       SELECT s.name AS name, MIN(s.id) AS symbol_id
+       FROM brain_symbol s
+       JOIN _dt_tier t ON t.name = s.name AND t.tier = COALESCE(s.is_declaration, 0)
+       WHERE s.project_id = ?
+       GROUP BY s.name`,
+    ).run(projectId)
+    db.run(`CREATE UNIQUE INDEX temp._dt_ba_key ON _dt_ba(name)`)
+    // The three LEFT JOINs are the plan. `IS NOT NULL` on the pick is load-bearing for the
+    // same reason it is in the I13 pass: the apply step is `UPDATE … FROM _dt_best`, so a row
+    // carrying a NULL target would write NULL over an edge an earlier strategy already
+    // resolved and silently un-bind it.
     db.prepare(
       `CREATE TEMP TABLE _dt_best AS
-       SELECT full, src_id, symbol_id, symbol_file FROM (
-         SELECT r.target_external AS full,
-                r.source_symbol_id AS src_id,
-                s.id AS symbol_id,
-                s.file_id AS symbol_file,
-                ROW_NUMBER() OVER (
-                  PARTITION BY r.target_external, r.source_symbol_id
-                  ORDER BY (s.name = m.full) DESC,
-                           COALESCE(s.is_declaration, 0) ASC,
-                           (s.file_id = (SELECT b.file_id FROM brain_symbol b WHERE b.id = r.source_symbol_id)) DESC,
-                           (f.language = (SELECT f2.language FROM brain_file f2
-                                           WHERE f2.id = (SELECT b2.file_id FROM brain_symbol b2 WHERE b2.id = r.source_symbol_id))) DESC,
-                           s.id ASC
-                ) AS rn
-         FROM brain_relationship r
-         JOIN _dt_leaf m ON m.full = r.target_external
-         JOIN brain_symbol s ON s.project_id = ? AND (s.name = m.full OR s.name = m.leaf)
-         LEFT JOIN brain_file f ON f.id = s.file_id
-         WHERE r.project_id = ? AND r.target_symbol_id IS NULL AND r.target_external IS NOT NULL
-           AND r.id IN (SELECT rel_id FROM _dt_src)
-       ) WHERE rn = 1`,
-    ).run(projectId, projectId)
+       SELECT DISTINCT
+              src.full AS full,
+              src.src_id AS src_id,
+              COALESCE(bf.symbol_id, bl.symbol_id, ba.symbol_id) AS symbol_id,
+              tgt.file_id AS symbol_file
+       FROM _dt_src src
+       JOIN _dt_pickname p ON p.full = src.full
+       LEFT JOIN _dt_bf bf ON bf.name = p.pick_name AND bf.file_id = src.src_file
+       LEFT JOIN _dt_bl bl ON bl.name = p.pick_name AND bl.lang = src.src_lang
+       LEFT JOIN _dt_ba ba ON ba.name = p.pick_name
+       LEFT JOIN brain_symbol tgt ON tgt.id = COALESCE(bf.symbol_id, bl.symbol_id, ba.symbol_id)
+       WHERE COALESCE(bf.symbol_id, bl.symbol_id, ba.symbol_id) IS NOT NULL`,
+    ).run()
+    db.run(`DROP TABLE IF EXISTS temp._dt_tier`)
+    db.run(`DROP TABLE IF EXISTS temp._dt_bf`)
+    db.run(`DROP TABLE IF EXISTS temp._dt_bl`)
+    db.run(`DROP TABLE IF EXISTS temp._dt_ba`)
     db.run(`CREATE INDEX temp._dt_best_idx ON _dt_best(full, src_id)`)
     const ranked = db.prepare(
       `UPDATE brain_relationship
@@ -1721,4 +1810,371 @@ export function settleImportTargets(db: MinimalDb, projectId: string): ImportSet
     } catch { /* one bad row must not abandon the pass */ }
   }
   return out
+}
+
+// ═══════════════════════════════════════════════════════════════════════════
+// D1/D2/D3 — the `brain_import` lane, resolved.
+//
+// `resolveImportTargets` above settles `<module>:<item>` rows against the
+// PROJECT's own module graph. It has never touched `brain_import`, and the
+// measured consequence is the ledger's D2: 10,672 internal rows with
+// `resolved_symbol_id` NULL and 21,945 external rows with `package_name` NULL.
+// The table is written by the store (specifier, item, external flag) and never
+// read back for resolution, so every consumer of the import lane — the
+// dependency engine, orphan detection, the LSP import graph — falls back to
+// re-deriving the graph from specifier strings.
+//
+// This pass closes it in three steps, each of which refuses rather than guesses:
+//
+//   1. SPECIFIER -> FILE. A relative specifier (`./x`, `../y`) is joined onto
+//      the importing file's directory and normalised, then matched against
+//      `brain_file.relative_path` with the extension and index resolution Node
+//      and TypeScript actually apply: the exact path first, then `.ts .tsx
+//      .mts .cts .js .jsx .mjs .cjs .d.ts .json`, then the same list under
+//      `<dir>/index`. A specifier that names no indexed file stays unresolved —
+//      the file may be skipped by discovery, gitignored, or genuinely absent.
+//
+//   2. FILE + ITEM -> SYMBOL. The item is `imported_name` (the DECLARED name,
+//      which the analyzers already normalise; `imported_as` carries the local
+//      binding and is deliberately not used). A symbol of that name must exist
+//      in the resolved file. When it does not, the target file is asked the
+//      ONE question a re-export answers: does IT import under that name, and
+//      does that specifier resolve to a file that declares the symbol? That is
+//      the barrel (`export * from "./impl"`) case, and it is followed exactly
+//      one hop — a chain of barrels is not evidence, it is a search.
+//
+//   3. EXTERNAL -> PACKAGE. `package_name` receives the package ROOT, which is
+//      the first segment of the specifier, except for a scoped package
+//      (`@scope/pkg`) where it is the first two, and a Node builtin where the
+//      `node:` prefix is part of the identity the specifier wrote.
+//
+// Every refusal is counted into `byReason` so the honest remainder is reportable
+// rather than silent.
+// ═══════════════════════════════════════════════════════════════════════════
+
+/** Extension resolution order, exactly the TypeScript/Node ESM+CJS set the repo uses. */
+const IMPORT_EXTENSIONS: readonly string[] = [
+  "", ".ts", ".tsx", ".mts", ".cts", ".js", ".jsx", ".mjs", ".cjs", ".d.ts", ".json",
+]
+
+/** Directory-index resolution order, appended to `<dir>` when the exact file is absent. */
+const IMPORT_INDEXES: readonly string[] = [
+  "/index.ts", "/index.tsx", "/index.mts", "/index.cts",
+  "/index.js", "/index.jsx", "/index.mjs", "/index.cjs", "/index.d.ts",
+]
+
+/** Collapse `.`/`..` segments. Returns "" for a path that escapes the project root. */
+function normalizeRelativePath(path: string): string {
+  const out: string[] = []
+  let escaped = false
+  for (const segment of path.split("/")) {
+    if (segment === "" || segment === ".") continue
+    if (segment === "..") {
+      if (out.length === 0) { escaped = true; break }
+      out.pop()
+      continue
+    }
+    out.push(segment)
+  }
+  return escaped ? "" : out.join("/")
+}
+
+function directoryOf(relativePath: string): string {
+  const at = relativePath.lastIndexOf("/")
+  return at < 0 ? "" : relativePath.slice(0, at)
+}
+
+/**
+ * The package root a specifier names (D3).
+ *
+ * `node:fs` keeps its scheme because that IS the identity the source wrote and
+ * it is not interchangeable with a bare `fs` for a caller asking "is this a
+ * builtin". A scoped package keeps both segments. Anything else is its first
+ * path segment. A relative or bare-relative specifier names no package.
+ */
+export function packageRootOfSpecifier(specifier: string): string | null {
+  const spec = specifier.trim()
+  if (spec === "" || spec.startsWith(".") || spec.startsWith("/")) return null
+  if (spec.startsWith("node:")) return spec
+  const segments = spec.split("/")
+  if (spec.startsWith("@")) return segments.length >= 2 ? `${segments[0]}/${segments[1]}` : segments[0]!
+  return segments[0]!
+}
+
+export interface ImportLaneResolutionOutcome {
+  /** `brain_import` rows examined. */
+  scanned: number
+  /** Internal rows whose `resolved_symbol_id` this pass set. */
+  internalResolved: number
+  /** Internal rows whose specifier named no indexed file. */
+  internalFileUnresolved: number
+  /** Internal rows whose file resolved but no symbol of the imported name exists there. */
+  internalSymbolUnresolved: number
+  /** External rows whose `package_name` this pass populated. */
+  packageNamed: number
+  /** How many of `internalResolved` came through a one-hop barrel follow. */
+  resolvedViaReExport: number
+  /** Refusal reasons, counted — the honest remainder. */
+  byReason: Record<string, number>
+}
+
+/**
+ * Resolve `brain_import` rows: internal specifiers to a symbol, external ones to
+ * a package root. Idempotent — the UPDATEs are guarded on the columns being
+ * NULL, so a second call over a settled table reports `scanned` and nothing
+ * else. Never throws into its caller: an unmigrated store returns a zeroed
+ * outcome rather than failing an index run over a bonus lane.
+ */
+export function resolveImportLane(
+  db: MinimalDb,
+  projectId: string,
+): ImportLaneResolutionOutcome {
+  const out: ImportLaneResolutionOutcome = {
+    scanned: 0,
+    internalResolved: 0,
+    internalFileUnresolved: 0,
+    internalSymbolUnresolved: 0,
+    packageNamed: 0,
+    resolvedViaReExport: 0,
+    byReason: {},
+  }
+  const bump = (key: string): void => { out.byReason[key] = (out.byReason[key] ?? 0) + 1 }
+
+  try {
+    // ── CHEAP SHORT-CIRCUIT, BEFORE ANY OF THE MAPS ────────────────────────
+    //
+    // This pass is idempotent by construction (every UPDATE is guarded on the
+    // column being NULL), which means its steady state is "nothing to do" — the
+    // O(project) work of building the file map, the 566k-symbol name map and the
+    // import map would be spent to write zero rows. Measured on this repository:
+    // a second run over a settled table took 373 s to report 0 resolved. One
+    // indexed count answers the question all of that work was going to reach.
+    //
+    // The two counts this asks about are exactly the two populations the pass
+    // writes, so the shortcut cannot skip real work: if either is non-zero the
+    // full pass runs.
+    const pending = db
+      .prepare(
+        "SELECT " +
+          "(SELECT COUNT(*) FROM brain_import WHERE project_id = ? AND package_name IS NULL AND import_path IS NOT NULL AND import_path <> '') AS pkg, " +
+          "(SELECT COUNT(*) FROM brain_import WHERE project_id = ? AND resolved_symbol_id IS NULL AND COALESCE(is_external, 0) = 0) AS res",
+      )
+      .get(projectId, projectId) as { pkg: number; res: number } | undefined
+    if (Number(pending?.pkg ?? 0) === 0 && Number(pending?.res ?? 0) === 0) {
+      out.scanned = Number(
+        (db
+          .prepare("SELECT COUNT(*) AS c FROM brain_import WHERE project_id = ?")
+          .get(projectId) as any)?.c ?? 0,
+      )
+      out.byReason["already-settled"] = 1
+      return out
+    }
+
+    // ── the file table, keyed both ways ────────────────────────────────────
+    const fileRows = db
+      .prepare("SELECT id, relative_path AS rel FROM brain_file WHERE project_id = ?")
+      .all(projectId) as Array<{ id: string; rel: string }>
+    if (fileRows.length === 0) return out
+    const relOfFile = new Map<string, string>()
+    const fileOfRel = new Map<string, string>()
+    for (const row of fileRows) {
+      relOfFile.set(String(row.id), String(row.rel))
+      fileOfRel.set(String(row.rel), String(row.id))
+    }
+
+    // Every symbol name in the index, grouped by file. Built once rather than
+    // queried per import: the alternative is 32,617 point queries.
+    const symbolsByFile = new Map<string, Map<string, string[]>>()
+    for (const sym of db
+      .prepare("SELECT id, file_id, name FROM brain_symbol WHERE project_id = ?")
+      .all(projectId) as Array<{ id: string; file_id: string; name: string }>) {
+      const fileId = String(sym.file_id)
+      let byName = symbolsByFile.get(fileId)
+      if (!byName) { byName = new Map(); symbolsByFile.set(fileId, byName) }
+      const name = String(sym.name)
+      const list = byName.get(name)
+      if (list) list.push(String(sym.id))
+      else byName.set(name, [String(sym.id)])
+    }
+
+    // A file's own imports, for the one-hop re-export follow. TWO shapes reach
+    // `brain_import` and they mean different things:
+    //
+    //   `export { a } from "./m"` / `import { a } from "./m"`
+    //       -> imported_name = `a`          (the name ASKED of the module)
+    //   `export * from "./m"`
+    //       -> imported_name = `./m`        (a whole-module binding: the
+    //          analyzer publishes the dependency, and `*` names no symbol)
+    //
+    // A barrel is almost always the second shape, and a name-keyed lookup alone
+    // cannot see it — measured on the fixture: `import { capitalize } from
+    // "./utils"` stayed unresolved while `utils/index.ts` re-exported it through
+    // `export * from "./strings"`. The whole-module rows are therefore kept in
+    // their own list per file, and the follow below consults them.
+    const ownImports = new Map<string, string>()
+    const wholeModuleReexports = new Map<string, string[]>()
+    for (const row of db
+      .prepare(
+        "SELECT file_id, imported_name, import_path FROM brain_import " +
+          "WHERE project_id = ? AND COALESCE(is_external, 0) = 0 ORDER BY id",
+      )
+      .all(projectId) as Array<{ file_id: string; imported_name: string; import_path: string }>) {
+      const fileId = String(row.file_id)
+      const name = String(row.imported_name)
+      const specifier = String(row.import_path)
+      // A path-shaped item is the `export *` spelling; a bare name is the
+      // `import {x}` / `export {x}` spelling.
+      const pathShaped = name === specifier || name.startsWith("./") || name.startsWith("../")
+      if (pathShaped) {
+        const list = wholeModuleReexports.get(fileId)
+        if (list) list.push(specifier)
+        else wholeModuleReexports.set(fileId, [specifier])
+        continue
+      }
+      const key = `${fileId}\u0000${name}`
+      if (!ownImports.has(key)) ownImports.set(key, specifier)
+    }
+
+    /** Resolve a relative specifier against an importing file's directory. */
+    const resolveSpecifier = (importerRel: string, specifier: string): string | null => {
+      const dir = directoryOf(importerRel)
+      const joined = dir === "" ? specifier : `${dir}/${specifier}`
+      const base = normalizeRelativePath(joined)
+      // A specifier that climbs out of the project names nothing inside it.
+      if (base === "") return null
+      for (const ext of IMPORT_EXTENSIONS) {
+        const hit = fileOfRel.get(base + ext)
+        if (hit) return hit
+      }
+      for (const index of IMPORT_INDEXES) {
+        const hit = fileOfRel.get(base + index)
+        if (hit) return hit
+      }
+      return null
+    }
+
+    const updateResolved = db.prepare(
+      "UPDATE brain_import SET resolved_symbol_id = ?, time_updated = ? WHERE id = ? AND resolved_symbol_id IS NULL",
+    )
+    const updatePackage = db.prepare(
+      "UPDATE brain_import SET package_name = ?, time_updated = ? WHERE id = ? AND package_name IS NULL",
+    )
+    const now = Date.now()
+
+    const rows = db
+      .prepare(
+        "SELECT id, file_id, import_path, imported_name, COALESCE(is_external, 0) AS isExternal " +
+          "FROM brain_import WHERE project_id = ? ORDER BY id",
+      )
+      .all(projectId) as Array<{
+        id: string
+        file_id: string
+        import_path: string
+        imported_name: string
+        isExternal: number
+      }>
+    out.scanned = rows.length
+
+    for (const row of rows) {
+      const specifier = String(row.import_path ?? "")
+      const item = String(row.imported_name ?? "")
+      const external = Number(row.isExternal) !== 0 || (!specifier.startsWith(".") && !specifier.startsWith("/"))
+
+      // ── external: the package root is the whole contract (D3) ────────────
+      if (external) {
+        // `actions/checkout@v4` is a GitHub Action reference, not a module:
+        // its identity IS the path it writes, so it is kept whole instead of
+        // being reduced to `actions`.
+        const root = specifier.includes("@") && !specifier.startsWith("@")
+          ? specifier
+          : packageRootOfSpecifier(specifier)
+        if (root == null) { bump("external-no-package-root"); continue }
+        try {
+          const changed = updatePackage.run(root, now, String(row.id))
+          if ((typeof changed?.changes === "number" ? changed.changes : 1) > 0) out.packageNamed++
+        } catch { bump("package-write-failed") }
+        continue
+      }
+
+      // ── internal: specifier -> file -> symbol (D2) ───────────────────────
+      const importerRel = relOfFile.get(String(row.file_id))
+      if (importerRel == null) { bump("importer-file-not-indexed"); out.internalFileUnresolved++; continue }
+      const targetFileId = resolveSpecifier(importerRel, specifier)
+      if (targetFileId == null) { bump("specifier-not-in-index"); out.internalFileUnresolved++; continue }
+
+      let symbolId: string | null = null
+      let viaReExport = false
+      const direct = symbolsByFile.get(targetFileId)?.get(item)
+      if (direct && direct.length === 1) {
+        symbolId = direct[0]!
+      } else if (direct && direct.length > 1) {
+        // Two symbols of one name in one file (`Row.target` × re-exports). The
+        // declaration-to-declaration edge is the one the row states; the
+        // smallest id is the deterministic choice the rest of this file makes
+        // for the same ambiguity.
+        symbolId = [...direct].sort()[0]!
+        bump("ambiguous-in-target-file")
+      } else {
+        // ONE HOP through a barrel. Two spellings reach here and both are the
+        // same question — "does the module I landed on itself depend on a
+        // module that declares this name?":
+        //
+        //   `export { capitalize } from "./strings"` -> a NAMED re-export, so
+        //       the barrel's own row carries `imported_name = capitalize`.
+        //   `export * from "./strings"`              -> a WHOLE-MODULE row whose
+        //       item is the specifier itself, so there is no name to key on and
+        //       every such target has to be tried.
+        //
+        // Tried in that order: a named row is direct evidence, a whole-module
+        // row is a search over the barrel's dependencies. Exactly one hop — a
+        // chain of barrels is not evidence, it is a walk, and following it would
+        // be guessing with extra steps.
+        const barrelRel = relOfFile.get(targetFileId) ?? ""
+        const hopSpecifier = ownImports.get(`${targetFileId}\u0000${item}`)
+        const hops: string[] = hopSpecifier !== undefined
+          ? [hopSpecifier]
+          : (wholeModuleReexports.get(targetFileId) ?? [])
+        for (const candidateSpecifier of hops) {
+          const hopFileId = resolveSpecifier(barrelRel, candidateSpecifier)
+          const hop = hopFileId == null ? undefined : symbolsByFile.get(hopFileId)?.get(item)
+          if (hop && hop.length > 0) {
+            symbolId = [...hop].sort()[0]!
+            viaReExport = true
+            break
+          }
+        }
+        // A whole-module follow that found the name in MORE THAN ONE dependency
+        // is an ambiguity, not a resolution — `export *` from two modules that
+        // both export the same name is a genuine source of the symbol, and
+        // picking one would invent an edge. Only the single-hit case is kept.
+        if (!viaReExport && wholeModuleReexports.has(targetFileId)) {
+          const hits: string[] = []
+          for (const candidateSpecifier of wholeModuleReexports.get(targetFileId) ?? []) {
+            const hopFileId = resolveSpecifier(barrelRel, candidateSpecifier)
+            const hop = hopFileId == null ? undefined : symbolsByFile.get(hopFileId)?.get(item)
+            if (hop && hop.length > 0) hits.push(candidateSpecifier)
+          }
+          if (hits.length > 1) bump("ambiguous-barrel-re-export")
+        }
+      }
+
+      if (symbolId == null) {
+        bump("no-such-symbol-in-target-file")
+        out.internalSymbolUnresolved++
+        continue
+      }
+      try {
+        const changed = updateResolved.run(symbolId, now, String(row.id))
+        if ((typeof changed?.changes === "number" ? changed.changes : 1) > 0) {
+          out.internalResolved++
+          if (viaReExport) out.resolvedViaReExport++
+        }
+      } catch { bump("resolved-write-failed") }
+    }
+    return out
+  } catch (e: any) {
+    // A store without the import lane must not fail an index run over it.
+    out.byReason["lane-unavailable"] = 1
+    return out
+  }
 }

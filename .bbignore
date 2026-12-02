@@ -25,6 +25,17 @@ validation/m60/target-spelling-register.json
 validation/m60/script-surface-baseline.json
 validation/m49/regex-debt-register.json
 validation/m12/ground-truth/
+# Evidence trees are gate OUTPUTS, and JSON under validation/ is measurement data.
+# Measured before this rule (indexer-integrity A1/A2/A3): 1,223 JSON files produced
+# 399,886 symbols — 70.6% of the whole index — including three near-identical 16,395-symbol
+# graph dumps under docs/bb-bettercap-{triage,fix}/evidence/, and 64 of 64 parse errors
+# were JSON. Scope was verified by re-implementing bb's own discovery (the `ignore`
+# package + .gitignore + .bbignore + skip dirs) and diffing current vs proposed: 1,656
+# files dropped, of which exactly 8 are source-shaped and all 8 are scratch fixtures
+# under docs/*/evidence/ (five .cjs query probes + three .go fixture files). No
+# src/, script/ or test/ product source is removed by either rule.
+docs/**/evidence/
+validation/**/*.json
 .bb-*/
 # Test corpora are not this repository's source. Indexing them inflated the self-index
 # (31k files / 9,277 syntax errors) and polluted `bb_ask` with Flutter/DuckDB symbols.

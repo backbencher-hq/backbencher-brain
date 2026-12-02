@@ -90,7 +90,7 @@ try {
   // The phase set grew from 6 to 8 (integrity, vectorBlobs, analyze were added) and this
   // hardcoded count turned a harmless addition into a failing gate. Assert the set the
   // indexer actually declares instead of a number that has to be edited on every addition.
-  const DECLARED_PHASES = ["relationships", "enrichment", "gravity", "taint", "health", "integrity", "vectorBlobs", "analyze"] as const
+  const DECLARED_PHASES = ["relationships", "enrichment", "gravity", "taint", "health", "integrity", "vectorBlobs", "contentFts", "analyze"] as const
   const missingPhases = DECLARED_PHASES.filter((n) => !pp2.some((p) => p.name === n))
   check(
     "I2 every declared phase is still recorded",
