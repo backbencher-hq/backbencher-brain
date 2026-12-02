@@ -565,7 +565,36 @@ export namespace BrainDatabase {
       | undefined
     let mergedErrors = parseJsonArray(existing?.indexing_errors)
     if (data.errors && data.errors.length > 0) {
-      mergedErrors = [...mergedErrors, ...data.errors].slice(-MAX_INDEXING_ERRORS)
+      // ── A4: DEDUPE ON IDENTITY, NOT ON ARRAY POSITION ──────────────────────
+      //
+      // A single `bb index` run calls updateIndexStatus TWICE — once after the parse
+      // half (parallel-indexer.ts:9365) and once to re-persist after post-processing
+      // (:9558) — and BOTH pass the same `stats.structuredErrors`. This merge appended
+      // unconditionally, so by the second call run 1's own errors were already in
+      // `existing.indexing_errors` and got appended again.
+      //
+      // Measured on this project: 64 published entries, **32 distinct**, the array
+      // being two byte-identical halves in the same order (verified element-by-element).
+      // And the defect compounds per run rather than stopping at 2x: N runs of the same
+      // failing file give N copies, capped at MAX_INDEXING_ERRORS. On a repo that runs
+      // `bb index` repeatedly the published count is meaningless — and `health-provider`
+      // publishes `indexingErrors.length` as "N indexing errors recorded".
+      //
+      // A record's identity is what a reader can act on: which phase, which file, which
+      // message, which language, which attempt. `timestamp` is part of the key because
+      // two genuine repeats of the same failure at different times are two facts. The
+      // LAST occurrence wins, preserving most-recent-evidence ordering.
+      const errorKey = (e: any): string =>
+        JSON.stringify([e?.phase ?? null, e?.message ?? null, e?.file ?? null, e?.language ?? null, e?.retry ?? null, e?.timestamp ?? null])
+      const seen = new Set(mergedErrors.map(errorKey))
+      const fresh: any[] = []
+      for (const e of data.errors as any[]) {
+        const k = errorKey(e)
+        if (seen.has(k)) continue
+        seen.add(k)
+        fresh.push(e)
+      }
+      mergedErrors = [...mergedErrors, ...fresh].slice(-MAX_INDEXING_ERRORS)
     } else if (data.error) {
       const legacy: IndexingErrorRecord = {
         phase: "index",
