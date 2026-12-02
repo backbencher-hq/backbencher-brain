@@ -14,7 +14,15 @@ recorded beside it, and every command was re-run against the tree this page desc
 | mutants | **59/59 caught, 0 survived** |
 | citations | **46 checked, 0 broken**, audit proven to fail on the pre-fix page (29 broken) |
 | typecheck | **clean** |
-| residual | **92,164 unresolved edges, priced** in §3 — and 63,428 of them are a NEW defect this page discloses |
+| residual | **92,164 unresolved edges, priced** in §3 — 63,448 of them are a GATE defect this page discloses |
+| spec | **5 rulings** (HTML-D1 + four carrier cause-rulings), partition EXACT at 92,164, each with a falsifier and a run |
+
+**Wave 3 (2026-12-02)** closed what wave 2 priced and left open: the 63,448 were measured and BOTH
+analyzer-level claim arms were run through the gate's own classifier and **proven REFUTED or FALSE**
+(§3.1); the four carrier classes went into the spec as `coverage.causeRulings`, so a machine gate now
+sees a priced residual where it saw nothing; the custom-element class was measured to be **EMPTY**,
+and the page's own earlier "9" was a measurement error the check caught (§3.2); and the `part_of`
+ruling was re-derived at the current arm (§5.1).
 
 ## 1. Population — stated before any number
 
@@ -97,11 +105,15 @@ instead, over the whole population (565,815 non-resolved + 195,834 resolved = 76
 exclusive — a target is path-shaped (then in-corpus or outside), name-shaped, or neither — so no edge
 is counted twice and none is dropped.
 
-### 3.1 FILE-IN-CORPUS — 63,428 edges the document says exist and the graph does not resolve
+### 3.1 FILE-IN-CORPUS — 63,448 edges the document says exist and the graph does not resolve
 
-Of these, **63,447 are resource targets** (`.js` 31,191 · `.css` 22,080 · `.svg` 4,282 · extensionless
-3,731 · `.png` 1,675 · other 463) and **exactly 1** is an HTML document — the documented over-cap
-`third_party/trace_viewer_full.html` (2.62 MB), correctly unclaimed.
+**Measured precisely (wave 3).** Of the 63,448: `.js` 31,191 · `.css` 22,080 · `.svg` 4,282 ·
+extensionless 3,731 · `.png` 1,675 · `.json` 361 · other 127. **Exactly 1 is an HTML document** — the
+documented over-cap `third_party/trace_viewer_full.html` (2.62 MB), correctly unclaimed.
+
+**Locality, as the brief asked:** only **490** sit in the referring document's OWN directory;
+**62,958** sit elsewhere in the repo, overwhelmingly as `../styles/x.css`. The same-directory case is
+0.8% of the class, so it is the *weakest* evidence available and was not the one to build on.
 
 **The mechanism, measured.** `resourceClaimMetadata` (`real-html-analyzer.ts:1019`) publishes an
 `importProjectFile` claim **only** when `HTML_DOCUMENT_EXTS.has(resourceExtension(value))` — i.e. only
@@ -113,26 +125,32 @@ exists=Y claim=n  "../images/logo-icon.svg"   rel=docs/api/images/logo-icon.svg
 exists=Y claim=Y  "../index.html"             rel=docs/api/index.html
 ```
 
-**Why no claim can be published there.** The gate's `facts.files` holds **only the lane's admitted
-files** (HTML extensions). So a resource candidate would be checked against a list that structurally
-cannot contain it, and would **REFUTE**:
+#### BOTH analyzer-level claim arms were RUN, not argued
 
-```
-$ bun run validation/m14/tmp/file-claim-control.ts
-candidate="docs/api/styles/main.css"  => externalRefuted
-candidate="docs/api/images/logo.svg"  => externalRefuted
-candidate="docs/api/index.html"       => externalVerified   ← the control fires
-```
+Wave 3's job was to make these resolvable rather than keep pricing them. Both keys the analyzer could
+publish were put through the gate's OWN classifier (`validation/m14/tmp/html-resource-claim-arms.mts`),
+against three real files:
 
-⇒ **The suppression is correct and the 63,428 are real but unpriceable as a claim.** Publishing the
-claim would move `bindFAIL`/`extFAIL` to 63,428, not to 0. **This is the lane's honest priced gap:
-63,428 edges whose target exists, whose resolution production does not perform because the resolver's
-key space is declarations and admitted files, not resources.** The fix is the GATE's file facts to
-include resource files, which is `script/m14/**` — not this lane's to edit.
+| arm | result | why |
+|---|---|---|
+| **A — `importProjectFile`** | **`externalRefuted` on all three** | `facts.files` is built from `admitted` ONLY (`incoming-gate.ts:630`), and `admitted` is THIS LANE's list — thirteen HTML spellings. The file the claim names is structurally absent from the list that must confirm it. |
+| **B — `sourcePathClaim`** | **`externalVerified` on all three — BY ASSERTING A FALSEHOOD** | its polarity is inverted and its candidates are SPELLING-based (`sourcePathCandidates`), so `../styles/main.css` never equals the repo-relative `docs/api/styles/main.css` the facts hold. |
 
-**Falsifier:** a run in which `facts.files` carries the lane's resource files and the analyzer
-publishes `importProjectFile` on resource targets; `extOK` should rise by ≈63,428 and `extFAIL` stay
-0. If it rises without `extFAIL` moving, this pricing is wrong.
+**Controls fired in both directions.** Arm A on an **admitted HTML document** reads
+`externalVerified` — so the arm is not broken, the fact list is. Arm B on an admitted document reads
+`externalRefuted` — its inverted polarity working exactly as documented.
+
+⇒ **Neither is an analyzer-level fix, and that is now a measurement rather than an opinion.** Arm A
+would move `extFAIL` to 63,448; Arm B would resolve 63,448 by publishing a verified false claim, which
+is the precise defect class this lane removed in §2. **No unresolved count was lowered, and no edge
+changed, without a named claim.**
+
+⇒ **The fix is a GATE defect, filed with its measurement:** `projectFactsForFiles`
+(`incoming-gate.ts:630`) must carry the lane's RESOURCE files, not only its admitted files. That is
+`script/m14/**` and not this lane's to edit. **Falsifier:** a run in which `facts.files` carries the
+resources and the analyzer publishes `importProjectFile` on resource targets — `extOK` should rise by
+≈63,448 **with `extFAIL` staying 0**. `extFAIL` rising instead would falsify this diagnosis and mean
+the analyzer's rebase is wrong.
 
 ### 3.2 The `class` trap — proven by a NEGATIVE that fired, and a correction
 
@@ -263,9 +281,9 @@ exists to prevent.
 
 | # | condition | state |
 |---|---|---|
-| 1 | fixtures green | ✅ **20/20** (`run-fixtures.ts --lang html`) |
+| 1 | fixtures green | ✅ **20/20** (re-run wave 3, post spec edits) |
 | 2 | mutants green, 0 survived | ✅ **59/59 caught** (`BB_MUTANT_ONLY="html/"`) |
-| 3 | every non-resolution a named, priced cause with a run falsifier | ✅ **priced in §3** (92,164 / four classes) — but ⚠️ **`causeOK` is 0 and cannot be raised (§4)** |
+| 3 | every non-resolution a named, priced cause with a run falsifier | ✅ **IN THE SPEC** — `coverage.causeRulings` carries four classes (63,448 / 12,627 / 16,034 / 55 = 92,164 EXACT), each with a population fingerprint, a **falsifier** and a **run**; ⚠️ **`causeOK` is 0 and cannot be raised (§4)** |
 | 4 | doc numbers match a fresh run, every citation resolves | ✅ **numbers re-measured; 46/46 citations, audit proven to fail** |
 | 5 | a fresh reader can re-derive state from tracked files | ✅ **this page** |
 
@@ -275,9 +293,10 @@ lane manufactured would be the exact false claim §2 removed.
 
 ## Open items, named and priced
 
-1. **63,428 FILE-IN-CORPUS edges (§3.1)** — a target exists, no resolution, and no claim is legal
-   because the gate's `facts.files` is admission-scoped to HTML. **Price: 63,428 edges.** Owner: the
-   gate (`script/m14/**`). Falsifier named in §3.1.
+1. **63,448 FILE-IN-CORPUS edges (§3.1)** — a target exists, no resolution, and **BOTH analyzer-level
+   claim arms are proven unusable**: `importProjectFile` refutes (admission-scoped facts) and
+   `sourcePathClaim` verifies by asserting a falsehood. **Price: 63,448 edges.** Owner: the GATE
+   (`script/m14/**`, `projectFactsForFiles`). Falsifier named in §3.1, and the controls fired both ways.
 2. **0 custom-element edges (§3.2)** — the class is empty by measure, not by omission; the
    `class=btn` negative is proven with a fired control.
 3. **`part_of` RULED and RE-CONFIRMED at the current arm (§5.1)** — 0 edges (`extends`, `implements`,
@@ -317,4 +336,11 @@ bun run validation/m14/tmp/class-trap-probe.ts
 
 # the citation audit, with its control
 python3 validation/m14/tmp/html-citation-audit.py
+
+# wave 3 — the two claim arms, the corrected price, the class trap's negative, part_of
+bun  run validation/m14/tmp/html-resource-claim-arms.mts   # ARM A refuted · ARM B false · controls fired
+python3 validation/m14/tmp/html-residual-price.py          # the four classes, control 9/9
+bun  run validation/m14/tmp/class-trap-negative.mts        # custom element WITH vs WITHOUT a definition
+bun  run validation/m14/tmp/contains-nesting-probe.mts     # part_of's load-bearing fact, 4/4
+bun  run script/m14/coverage-block-gate.ts                 # html 13/13 CLEAN
 ```
