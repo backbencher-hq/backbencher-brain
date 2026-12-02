@@ -1064,4 +1064,50 @@ const firstByScope = new Map<string, { scope: string; line: number }>()
       }
     },
   },
+  {
+    id: "julia/base-extension-qualified-name-kept",
+    language: "julia",
+    defectClass: "misfiling",
+    description:
+      "THE DEFECT THIS LANE FIXED ON 2026-12-02, restored exactly. A `Base`/`Core` extension was " +
+      "published with the QUALIFIED PATH as the symbol's NAME (`name: \"Base.length\"`) instead of its " +
+      "LEAF with the path as `qualifiedName`. The project key space therefore held `Base.length` and " +
+      "no bare `length`, so a BARE call site — which is how julia writes every call, because " +
+      "`using Base` puts the leaf in scope — named nothing and the incoming gate correctly reported " +
+      "`unresolved` for a binding the corpus declares seven times. MEASURED over DataFrames.jl: 1,675 " +
+      "of 4,359 unresolved `calls` rows were this shape, and 1,675 of 1,675 were `Base`/`Core` " +
+      "extensions with ZERO type-owned. Caught by the `length`/`isempty` expectSymbols in " +
+      "`base-extension-leaf` (which require name=leaf AND qualifiedName=path) and by the reversed " +
+      "`show` row in `modules-and-scope`.",
+    transform: (r: any) => {
+      // RESTORE THE OLD SPELLING: wherever the analyzer now publishes name=<leaf> with a
+      // Base/Core qualifiedName, put the qualified path back into `name` and drop the alias —
+      // which is exactly the state that made the bare key absent.
+      const isExt = (s: any) => {
+        const q = String(s?.qualifiedName ?? "")
+        return /^(?:Base|Core)\.[A-Za-z_][A-Za-z0-9_]*!?$/.test(q) && q === `${q.split(".")[0]}.${String(s?.name ?? "")}`
+      }
+      const renamed = new Map<string, string>()
+      const symbols = (r.symbols ?? []).map((s: any) => {
+        if (!isExt(s)) return s
+        const old = String(s.name)
+        const now = String(s.qualifiedName)
+        renamed.set(old, now)
+        const out: any = { ...s, name: now }
+        delete out.qualifiedName
+        return out
+      })
+      if (!renamed.size) return r
+      const fix = (t: string) => (renamed.has(t) ? renamed.get(t)! : t)
+      const relationships = (r.relationships ?? []).map((x: any) => {
+        const type = String(x.type)
+        // `contains`/`calls` targets that named the leaf move with it; the SOURCE of a `calls` edge
+        // from the extension's own body moves too, because the symbol that owns it was renamed.
+        if (type === "contains") return { ...x, target: fix(String(x.target ?? "")) }
+        if (type === "calls") return { ...x, source: fix(String(x.source ?? "")), target: fix(String(x.target ?? "")) }
+        return x
+      })
+      return { ...r, symbols, relationships }
+    },
+  },
 ]

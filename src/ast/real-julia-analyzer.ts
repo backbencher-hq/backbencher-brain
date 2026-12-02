@@ -200,6 +200,9 @@ const IMPLICIT_OR_CONSTANT: ReadonlySet<string> = new Set([
  * Nothing here is inferred from the analyzer's own output — the list is julia's semantics, and the
  * `contains` oracle applies the same five names from the other side.
  */
+/** `Base.<leaf>` / `Core.<leaf>` — the spelling a julia EXTENSION of a base binding is written in. */
+const QUALIFIED_BASE_EXTENSION = /^(?:Base|Core)\.([A-Za-z_][A-Za-z0-9_]*!?)$/
+
 const SCOPE_TRANSPARENT_MACROS: ReadonlySet<string> = new Set(["eval", "static", "sync", "async", "time"])
 
 /**
@@ -996,16 +999,22 @@ export class RealJuliaAnalyzer {
           // the way out. `activeScope` is restored by the exit frame; this flag rides alongside it.
           const wasInMacro = this.inMacroBody
           if (isMacro) this.inMacroBody = true
+          // A `Base.length` EXTENSION DECLARES THE LEAF. See `declaredLeafName`: the declaration's
+          // name is `length` and the qualified path is its `qualifiedName`, which is the same
+          // convention every owned symbol already follows and the spelling that lets a BARE call
+          // site in another file bind to it.
+          const leaf = this.declaredLeafName(name)
           pushSym({
-            name,
+            name: leaf.name,
+            qualifiedName: leaf.qualifiedName,
             kind: isMacro ? ASTEngine.SymbolKind.Macro : ASTEngine.SymbolKind.Function,
             range: this.range(node),
             complexity: this.complexity(node),
             ownerName: scope || undefined,
             metadata: { juliaSpecific: true, isMacro, hasBlockBody: !!this.firstNamedChildOfType(node, "compound_statement") },
           })
-          if (scope && containerScope) relationships.push(this.rel(scope, ASTEngine.RelationshipType.Contains, memberKey(scope, name), node, 1.0))
-          activeScope = name
+          if (scope && containerScope) relationships.push(this.rel(scope, ASTEngine.RelationshipType.Contains, memberKey(scope, leaf.name), node, 1.0))
+          activeScope = leaf.name
           containerScope = false
           // BD8b: a declaration that REPLACES an earlier one with the same (name, signature) — the
           // only sense in which julia has an override. See `overrideEdgeFor` for the edge shape and
@@ -1107,10 +1116,16 @@ export class RealJuliaAnalyzer {
             if (scope) relationships.push(this.rel(scope, ASTEngine.RelationshipType.Contains, memberKey(scope, binding), node, 1.0))
             break
           }
-          const name = this.calleeName(lhs)
-          if (!name || IMPLICIT_OR_CONSTANT.has(name)) break
+          const calleeRaw = this.calleeName(lhs)
+          if (!calleeRaw || IMPLICIT_OR_CONSTANT.has(calleeRaw)) break
+          // `Base.length(v) = …` is the SHORT form of the same extension, and it needs the same leaf
+          // rewrite as the long form — the corpus prefers this form, so fixing only `function … end`
+          // would have addressed a minority of the class.
+          const leaf = this.declaredLeafName(calleeRaw)
+          const name = leaf.name
           pushSym({
             name,
+            qualifiedName: leaf.qualifiedName,
             kind: ASTEngine.SymbolKind.Function,
             range: this.range(node),
             complexity: this.complexity(node),
@@ -2210,6 +2225,43 @@ export class RealJuliaAnalyzer {
    * is `"contains"`, `RelationshipType.Imports` is `"brain_import"`), so this changes the label's
    * provenance and nothing about the bytes stored.
    */
+  /**
+   * A `Base`/`Core` EXTENSION DECLARES ITS LEAF, NOT ITS QUALIFIED PATH — and publishing the path
+   * as the symbol's NAME is what made 1,675 of 4,359 unresolved `calls` rows on DataFrames.jl a
+   * name-shape defect rather than a floor.
+   *
+   * A package writes `Base.length(v::MyVec) = …`. That declares a method on the binding
+   * `Base.length`, whose name in julia's own scope is `length` — `using Base` puts the leaf in scope
+   * at every call site, which is why the call is written bare: `length(v)`. So the declaration's NAME
+   * is the LEAF and the qualified path is its `qualifiedName`, exactly the convention this file
+   * already documents for every other owned symbol (`ownerName.name`).
+   *
+   * PUBLISHING THE PATH AS THE NAME BROKE THE PROJECT KEY SPACE: it held `Base.length` and no bare
+   * `length`, so a bare call site named nothing and the incoming gate correctly reported
+   * `unresolved` for a binding the corpus declares seven times. Measured over DataFrames.jl: 1,675
+   * of 4,359 unresolved `calls` rows were this shape, and 1,675 of 1,675 were `Base`/`Core`
+   * extensions — ZERO were type-owned, which is what makes registering the leaf SEMANTICALLY
+   * CORRECT rather than an ownership guess.
+   *
+   * It must stay ADDITIVE: the qualified spelling is still published, as `qualifiedName`, so a
+   * reader asking for `Base.length` still finds it and the gate's own qualified-name alias still
+   * keys it. What changes is which spelling is the NAME.
+   *
+   * NOT A RECEIVER CHANNEL AND NOT AN INFERENCE. This only rewrites the declaration-side spelling;
+   * it invents no target and resolves no call site by itself. When N files each extend
+   * `Base.<leaf>`, the bare leaf has N declarations and the incoming gate's own `--binding-collapse`
+   * rule — which requires every declaration of a key to carry the SAME non-empty qualifiedName —
+   * reads that as ONE binding with N methods, which is exactly what julia says it is.
+   */
+  private declaredLeafName(name: string): { name: string; qualifiedName?: string } {
+    const m = QUALIFIED_BASE_EXTENSION.exec(name)
+    // A BARE name is unchanged. A qualified path that is NOT a `Base`/`Core` extension of the form
+    // `Base.<leaf>` (a nested path such as `Base.@kwdef`, or a qualified name in another module) is
+    // left exactly as it was: this rule covers the extension spelling and nothing else.
+    if (!m) return { name }
+    return { name: m[1]!, qualifiedName: name }
+  }
+
   private rel(
     source: string, type: ASTEngine.RelationshipType, target: string, node: Node, confidence: number,
     metadata?: Record<string, unknown>,
