@@ -10462,6 +10462,23 @@ export async function repairInEdges(
  * linger forever as orphans (symbols/relationships/taints pointing nowhere).
  * Returns the number of files purged.
  */
+/**
+ * W19 — is this project-relative path excluded by the repository's own ignore files?
+ *
+ * Split out so the answer is one function with one meaning, and so the purge cannot
+ * drift from discovery a second time. Returns false whenever the question cannot be
+ * answered (no matcher, empty path, or a throw): "unknown" must never mean "delete".
+ */
+function isPathIgnoredForPurge(relativePath: string, matcher: any): boolean {
+  if (!matcher) return false
+  if (relativePath.length === 0) return false
+  try {
+    return matcher.ignores(relativePath) === true
+  } catch {
+    return false
+  }
+}
+
 export async function purgeDeletedFiles(projectId: ProjectID, projectPath: string): Promise<number> {
   const rawDb = await BrainDatabase.getRawInstance(projectId)
   const rows = rawDb.prepare(`SELECT id, path FROM brain_file WHERE project_id = ?`).all(projectId) as any[]
@@ -10479,7 +10496,28 @@ export async function purgeDeletedFiles(projectId: ProjectID, projectPath: strin
   //      is a different defect (already refused by the write paths), and deleting local files is not
   //      a repair for it.
   const projectRoot = canonicalProjectRoot(projectPath)
+  // One composite matcher for the whole purge, built from the SAME files discovery reads.
+  // Root `.gitignore` then root `.bbignore` (boundary-respecting; enough for a repository
+  // whose scope rules are declared at the root). Failure to load yields null, and a null
+  // matcher ignores nothing — an ignore error must never delete rows.
+  let ignoreRoot: any = null
+  try {
+    const ignoreMod = (await import("ignore")).default as any
+    const ig = ignoreMod({ ignorecase: false })
+    const { readFileSync } = await import("fs")
+    for (const name of [".gitignore", ".bbignore"]) {
+      try {
+        ig.add(readFileSync(path.join(projectRoot, name), "utf8"))
+      } catch {
+        /* absent or unreadable: not a reason to stop */
+      }
+    }
+    ignoreRoot = ig
+  } catch {
+    ignoreRoot = null
+  }
   const deadIds: string[] = []
+  const ignoredIds: string[] = []
   const healed: Array<{ id: string; path: string; relative: string }> = []
   let keptOutside = 0
   for (const r of rows) {
@@ -10499,6 +10537,35 @@ export async function purgeDeletedFiles(projectId: ProjectID, projectPath: strin
     }
     if (exists) {
       if (!path.isAbsolute(raw)) healed.push({ id: r.id, path: absolute, relative: path.relative(projectRoot, absolute) })
+      // ── W19: A FILE THAT BECAME IGNORED IS AS GONE AS A DELETED ONE ──────
+      //
+      // This loop asked exactly one question: does the file still exist on disk?
+      // It never asked the other one — is this file still IN SCOPE? So a path that
+      // a later `.gitignore`/`.bbignore` rule excluded stayed in the index forever,
+      // and the ignore files that DID govern discovery were never reconciled against
+      // what was already stored.
+      //
+      // Measured on this checkout: 338 files under `.cpp-corpus/` — a directory
+      // `.gitignore:168` ignores — were still indexed, carrying 5,287 symbols and
+      // 12,222 edges. That is 96% of the entire c/cpp/csharp lane's symbols coming
+      // from a subtree the repository explicitly declares is not its source, and it
+      // is why `bb_ask` answered with DuckDB/Catch2 internals. The asymmetry is the
+      // proof it is a missing reconciler rather than an unsupported feature: the
+      // walker reads these same ignore files at discovery time (see the `.gitignore`
+      // / `.bbignore` handling in the walker below), so it knows how to apply them —
+      // it just never applied them to rows already in the store.
+      //
+      // Deliberately conservative: only a POSITIVE ignore verdict makes a row dead.
+      // A path the ignore files do not mention, or an unreadable/unparseable ignore
+      // file, keeps the row (an ignore failure must never delete data).
+      const relForIgnore = path.relative(projectRoot, absolute).split(path.sep).join("/")
+      if (relForIgnore.length > 0 && !relForIgnore.startsWith("..")) {
+        if (isPathIgnoredForPurge(relForIgnore, ignoreRoot)) {
+          deadIds.push(r.id)
+          ignoredIds.push(r.id)
+          continue
+        }
+      }
       continue
     }
     deadIds.push(r.id)
@@ -10535,6 +10602,17 @@ export async function purgeDeletedFiles(projectId: ProjectID, projectPath: strin
     }
   })
   tx(deadIds)
+  // R4 class: a removal nobody reports is a removal nobody can audit. The purge used to
+  // return only a total, so "338 files left the index because they became IGNORED" and
+  // "338 files left because they were deleted" were indistinguishable in every log and
+  // every record. Report the split.
+  if (deadIds.length > 0) {
+    log.info("purged files", {
+      total: deadIds.length,
+      deletedFromDisk: deadIds.length - ignoredIds.length,
+      excludedByIgnoreFile: ignoredIds.length,
+    })
+  }
   return deadIds.length
 }
 
