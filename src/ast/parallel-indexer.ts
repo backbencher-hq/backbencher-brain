@@ -3882,12 +3882,31 @@ export function applyP02BindingGates(
     //    external target, a package-qualified leaf whose owner is not resolved
     //    per file, or a property/field access. Binding any of these by name is
     //    the L-1 defect (errors.New -> session.New; _ref.main -> package main).
+    //
+    //    `importedBinding` BELONGS IN THIS LIST AND WAS MISSING (ledger R12). The
+    //    TypeScript analyzer already stamps an edge whose callee it has PROVEN to be a
+    //    binding imported from another module — the metadata is `importedBinding:
+    //    {specifier:"fs", binding:"readdirSync"}` — and nothing read it. The name
+    //    resolver then bound those calls to whatever project symbol shared the leaf,
+    //    and import BINDINGS are stored as `symbol_type='constant'` symbols owned by the
+    //    IMPORTING file, so a call in file A landed on the binding constant that file B
+    //    created for its own import. Measured on the code-only index: 13,179 edges carry
+    //    `importedBinding` yet are bound cross-file, of which 11,807 are `calls` at
+    //    confidence 0.9 with `bindingBasis` null — the single largest block of surviving
+    //    false bindings, and the reason `calls` reads 20.1% after the honest changes
+    //    removed the 241k rows the old pass invented. The claim is emitted by the
+    //    analyzer from the import graph itself, so it is evidence, not inference; a row
+    //    that carries it and crosses a file boundary is refused here.
     `UPDATE brain_relationship
      SET target_symbol_id = NULL, is_cross_file = 0, is_cross_language = 0,
          ${tag("refused-external-claim")}
      WHERE project_id = '${projectId}' AND target_symbol_id IS NOT NULL
        AND (json_extract(metadata, '$.isStdlib') = 1
             OR json_extract(metadata, '$.isExternalTarget') = 1
+            OR (json_extract(metadata, '$.importedBinding') IS NOT NULL
+                AND COALESCE(json_extract(metadata, '$.importedBinding.specifier'), '') NOT LIKE './%'
+                AND COALESCE(json_extract(metadata, '$.importedBinding.specifier'), '') NOT LIKE '../%'
+                AND COALESCE(json_extract(metadata, '$.importedBinding.specifier'), '') NOT LIKE '/%')
             OR (json_extract(metadata, '$.isPackageQualified') = 1
                 AND COALESCE(json_extract(metadata, '$.bindingBasis'), '') NOT IN ('import-path', 'receiver-type'))
             OR json_extract(metadata, '$.isFieldAccess') = 1)`,
