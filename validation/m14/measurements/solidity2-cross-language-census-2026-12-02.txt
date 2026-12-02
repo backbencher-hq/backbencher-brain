@@ -1,0 +1,24 @@
+CORPUS 961 files: 420 .sol, 292 js/ts
+
+=== 1. SOLIDITY import directives: 931 total ===
+   by target extension:
+       931  .sol
+   by target LANGUAGE FAMILY:
+       931  solidity
+
+=== 2. JS/TS imports: 1037 total ===
+   by target extension (top 8):
+       866  (none)
+        95  .behavior
+        43  .js
+        22  .ts
+         5  .behaviour
+         2  .predicate
+         1  .json
+         1  .
+   imports naming a .sol file: 0
+
+=== CROSS-LANGUAGE VERDICT ===
+   solidity -> non-solidity import edges: 0
+   js/ts     -> solidity  import edges:   0
+   TOTAL cross-language edges on this corpus: 0
