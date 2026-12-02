@@ -610,6 +610,28 @@ export class RealSvelteAnalyzer implements ASTEngine.LanguageAnalyzer {
     // This is necessary for {@const}: its binding becomes visible to later
     // siblings in the enclosing block, but must not leak to the parent or a
     // nested block.
+    // ── ★ THE THIRD BRANCH: A REGISTERED CUSTOM ELEMENT IS A COMPONENT ───────────────
+    //
+    // PASS 2 (2026-12-02), Lead-ruled from corpus source (validation/m14/verification/
+    // PASS2-SVELTE-CUSTOM-ELEMENT-RESOLVED.md). Svelte's compiler decides Component-vs-
+    // RegularElement from the tag's SPELLING (uppercase-first or dotted), and a hyphenated
+    // lowercase tag is a RegularElement — which is why pass 1's rule is right about the
+    // grammar. But the grammar is not the whole answer for this relation: a custom element is
+    // REGISTERED at runtime by `customElements.define('my-custom-element', MyClass)`, and the
+    // tag then CONSTRUCTS that class. `<my-custom-element/>` on line 25 of the corpus fixture
+    // instantiates `MyCustomElement` (whose `set camelCase` the fixture exists to exercise),
+    // so a `renders` edge is the true fact and emitting nothing drops a real component render.
+    //
+    // THE GATE IS REGISTRATION, NOT THE HYPHEN. `customElements.define` REQUIRES a hyphen in
+    // the name (it is the spec's marker for a user-defined element), so a hyphen alone cannot
+    // distinguish `<my-custom-element>` from `<marquee>` — and pass 1 correctly removed 119
+    // rows whose tags are hyphenated-or-not MARKUP. An evidence gate is therefore the only
+    // form of this rule that cannot re-open that fabrication: the tag is a component iff THIS
+    // FILE registers that exact name.
+    //
+    // The registration names are read from the engine pre-parsed script trees, so this stays
+    // AST-derived and regex-free like the rest of the analyzer.
+    const registeredCustomElements = this.collectRegisteredCustomElements(context?.sfcScriptTrees ?? [])
     const seenUsages = new Set<string>()
     let templateDecisions = 0
     // S1 (#419): template expressions reference script-side members — collect
@@ -905,7 +927,25 @@ export class RealSvelteAnalyzer implements ASTEngine.LanguageAnalyzer {
             line: tagNode ? tagNode.startPosition.row + 1 : 0,
             templateLocal: shadowed.has(nsSegment),
           })
-        } else if (tag && isSvelteComponentTag(tag) && !seenUsages.has(tag)) {
+        } else if (
+          tag &&
+          !seenUsages.has(tag) &&
+          // ★ THE THIRD BRANCH — a REGISTERED custom element is a component.
+          //
+          // `isSvelteComponentTag` answers the compiler's SPELLING question (uppercase-first or
+          // dotted), which is right and must not loosen: it is what removed pass 1's 119 markup
+          // rows. A hyphenated lowercase tag it rejects can still be a REAL component when this
+          // file registers it via `customElements.define`, because the tag then constructs a
+          // user-defined class — the fixture at
+          // tests/runtime-legacy/samples/attribute-casing-custom-element renders exactly that.
+          //
+          // THE CONJUNCTION IS WHAT KEEPS PASS 1 CLOSED: `registeredCustomElements` is empty for
+          // every file that registers nothing, so every lowercase tag in such a file still falls
+          // through to markup. `marquee`, `custom-element`, `x`, `y`, `menuitem` and `f:table`
+          // carry no `define`, so they stay removed. Confirmed by
+          // validation/m14/measurements/svelte2-custom-element-119-recheck-2026-12-02.txt.
+          (isSvelteComponentTag(tag) || registeredCustomElements.has(tag))
+        ) {
           seenUsages.add(tag)
           const tagNode = this.elementTagNameNode(n)
           relationships.push({
@@ -1300,15 +1340,40 @@ export class RealSvelteAnalyzer implements ASTEngine.LanguageAnalyzer {
         // 1. `<specifier>:<item>` — the module half the delegate moved into metadata.
         //    A colon is the delegate's OWN qualified form and a `/` means a
         //    path-shaped target, never a bare item name; both are left alone.
+        //
+        // ★ THE RELATIVE-SPECIFIER HALF (pass 2, 2026-12-02) — the SVELTE TWIN of the defect the
+        // vue lane fixed at `15016d134`. That commit's own message records the class and the
+        // reason this lane could not see it, so it is not re-derived here: JSD53
+        // (`real-javascript-analyzer.ts`'s `bareLocalItem` rule, and the typescript twin's) makes
+        // a RELATIVE/ABSOLUTE specifier publish the DECLARED name BARE, because that is the only
+        // spelling a name resolver can bind — and this seam immediately re-spelled it back to
+        // `<mod>:<item>`. The differential then reports BOTH directions of ONE edge: a MISSING
+        // (`imports -> obj`) and an UNEXPLAINED (`imports -> ./data.js:obj`), which is why every
+        // draws's row count moved in matched pairs.
+        //
+        // MEASURED HERE, NOT PROJECTED: at the 110-file draw the imports rows were 3 MISSING +
+        // 3 UNEXPLAINED, and they are 3 PAIRS of one edge each
+        // (validation/m14/measurements/svelte2-gaprows-110-2026-12-02.json). The class rate by
+        // production `parseFile` over a contiguous 500-file chunk of the admitted population:
+        // 3 named-relative rows over 35 default-relative and 40 package rows — SMALL ON THIS
+        // CORPUS because svelte's own tests import components as DEFAULTS (which JSD53 already
+        // spells `mod:item`) and its named imports are mostly from packages. That is the honest
+        // reason the rate is lower here than vue's, and it is stated rather than implied: a
+        // corpus that imported named symbols from relative modules would show this on every file.
         if (r.type === ASTEngine.RelationshipType.Imports) {
           const mod = r.metadata?.module
+          const modIsProjectLocal =
+            typeof mod === "string" && (mod.startsWith(".") || mod.startsWith("/"))
           if (
             typeof mod === "string" &&
             mod !== "" &&
             typeof r.target === "string" &&
             r.target !== "" &&
             !r.target.includes(":") &&
-            !r.target.includes("/")
+            !r.target.includes("/") &&
+            // JSD53: a relative/absolute specifier's item IS the declared name, and the
+            // delegate already said so. Leave the bare spelling alone.
+            !modIsProjectLocal
           ) {
             r.target = `${mod}:${r.target}`
           }
@@ -3260,6 +3325,67 @@ export class RealSvelteAnalyzer implements ASTEngine.LanguageAnalyzer {
   /** The `tag_name` node itself — the node that SPELLS the tag (M59 #825: the
    *  Instantiates edge for a component usage is about that name, so its line
    *  must come from the tag, not from the element's opening bracket). */
+  /**
+   * The names this file REGISTERS as custom elements.
+   *
+   * `window.customElements.define('my-custom-element', MyClass)` (and the bare
+   * `customElements.define(...)` form, and `.define` reached through any receiver) declares that
+   * the tag `my-custom-element` constructs `MyClass`. That is the evidence the third branch of
+   * the render rule gates on — see the block at the top of the template pass for why a hyphen
+   * alone is not evidence and why this gate cannot re-open pass 1's 119-row fabrication.
+   *
+   * READ FROM THE AST, NOT THE TEXT: a `call_expression` whose callee is a `member_expression`
+   * with property `define`, whose first argument is a string literal carrying the tag name. The
+   * registration API also accepts an options object as a third argument, which is ignored here
+   * because the NAME is all the tag needs. A `define` call with a non-literal first argument
+   * (a variable, a template string with substitutions) names no tag statically, so it
+   * contributes nothing — the honest state, not a guess.
+   */
+  private collectRegisteredCustomElements(scriptTrees: Tree[]): Set<string> {
+    const names = new Set<string>()
+    const literalString = (node: Node | null): string | null => {
+      if (!node) return null
+      if (node.type !== "string") return null
+      // The grammar's own payload node; the text fallback strips the quotes.
+      const frag = this.findChildByType(node, "string_fragment")
+      if (frag) return frag.text
+      const raw = String(node.text ?? "")
+      const body = raw.length >= 2 && (raw[0] === "'" || raw[0] === '"' || raw[0] === "`") ? raw.slice(1, -1) : raw
+      // A template literal with substitutions is not a static name.
+      return body.includes("${") ? null : body
+    }
+    for (const tree of scriptTrees) {
+      const stack: Node[] = [tree.rootNode]
+      while (stack.length > 0) {
+        const n = stack.pop()!
+        if (n.type === "call_expression") {
+          const callee = n.namedChild(0)
+          if (callee && callee.type === "member_expression") {
+            const prop = callee.childForFieldName("property")
+            if (prop?.text === "define") {
+              const args = n.childForFieldName("arguments") ?? this.findChildByType(n, "arguments")
+              if (args) {
+                // First ARGUMENT: the first named child that is a string literal.
+                let nameNode: Node | null = null
+                for (let i = 0; i < args.namedChildCount; i++) {
+                  const c = args.namedChild(i)
+                  if (c && c.type === "string") { nameNode = c; break }
+                }
+                const nm = literalString(nameNode)
+                if (nm) names.add(nm)
+              }
+            }
+          }
+        }
+        for (let i = 0; i < n.namedChildCount; i++) {
+          const c = n.namedChild(i)
+          if (c) stack.push(c)
+        }
+      }
+    }
+    return names
+  }
+
   private elementTagNameNode(el: Node): Node | null {
     // element > start_tag/self_closing_tag > tag_name (for regular elements
     // the tag_name is nested inside the start_tag, not a direct child)
