@@ -1,0 +1,10 @@
+  [cold-pool] julia:julia: 40/40 fresh (rot 1, corpus 941)
+[julia] julia: files=40 tree-truth=3801 file-level-label-target-covered=3797 (99.9%) MISSING=4 | analyzer-edges=3719 unexplained=1 (0%) heuristic=0 hash=ecef1a0f0244ce6f | unexplained-by-label: calls=1
+  [julia] 4 MISSING / undefined truth — samples:
+    calls  -> missing   (test/missing.jl)
+    contains $(gensym()) -> MyAbstractParent   (stdlib/InteractiveUtils/test/runtests.jl)
+    uses  -> :
+    6   (JuliaLowering/test/generators_ir.jl)
+    uses  -> :
+30   (JuliaLowering/test/generators_ir.jl)
+probe run (--lang julia): measured 1 lane(s) — M14.0.F5 NOT written. The artifact belongs to the canonical 40-file, 50-language sweep; a scoped run is for inspecting lanes, and writing it here would replace that claim with a smaller one.
