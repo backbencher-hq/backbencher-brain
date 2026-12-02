@@ -11,10 +11,10 @@
     "metric": "edges counted once per (source, type, target, line) by the analyzer; buckets counted on the SAME edge in the SAME loop",
     "analyzer": "src/ast/real-solidity-analyzer.ts",
     "analyzerDigest": "sha256:6b8f2bde9b09cf53",
-    "arm": "validation/m14/measurements/solidity-gate-whole-2026-10-28-namespace.json",
+    "arm": "validation/m14/measurements/solidity-gate-whole-indexed-2026-12-02.json",
     "indexArm": true,
     "armVerdict": "FAIL",
-    "armReason": "CLAUSE 1 (every edge resolves, or carries a claim the project verifies) FAILS — 3105 ambiguous/unresolved + 0 refuted claim(s) + 0 claim(s) no check can reach (ext? 0, bind? 0)  --  1757 ambiguous + 1348 unresolved of 35099 edges, resolved against the file's OWN PROJECT (production's scope)",
+    "armReason": "CLAUSE 1 (every edge resolves, or carries a claim the project verifies) FAILS — 1275 ambiguous/unresolved + 0 refuted claim(s) + 0 claim(s) no check can reach (ext? 0, bind? 0)  --  1130 ambiguous + 145 unresolved of 35099 edges, resolved against the file's OWN PROJECT (production's scope)",
     "instrumentSelfTest": {
       "ok": true,
       "failures": []
@@ -28,12 +28,12 @@
   "types": {
     "calls": {
       "edges": 6590,
-      "resolved": 4467,
-      "external": 150,
-      "ambiguous": 924,
-      "otherUnresolved": 1049,
+      "resolved": 5077,
+      "external": 1181,
+      "ambiguous": 314,
+      "otherUnresolved": 18,
       "unclassed": 0,
-      "_ambKind": 203,
+      "_ambKind": 58,
       "_collRes": 0
     },
     "uses": {
@@ -59,9 +59,9 @@
     "imports": {
       "edges": 932,
       "resolved": 0,
-      "external": 798,
+      "external": 932,
       "ambiguous": 0,
-      "otherUnresolved": 134,
+      "otherUnresolved": 0,
       "unclassed": 0,
       "_ambKind": 0,
       "_collRes": 0
@@ -89,9 +89,9 @@
     "extends": {
       "edges": 488,
       "resolved": 450,
-      "external": 0,
+      "external": 38,
       "ambiguous": 0,
-      "otherUnresolved": 38,
+      "otherUnresolved": 0,
       "unclassed": 0,
       "_ambKind": 0,
       "_collRes": 0
@@ -128,9 +128,9 @@
     },
     "decorates": {
       "edges": 144,
-      "resolved": 127,
+      "resolved": 144,
       "external": 0,
-      "ambiguous": 17,
+      "ambiguous": 0,
       "otherUnresolved": 0,
       "unclassed": 0,
       "_ambKind": 0,

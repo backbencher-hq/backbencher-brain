@@ -824,6 +824,39 @@ Lane battery **50 of 50**, suite **37 pass / 0 fail**, `tsc` 0.
 
 ---
 
+# ARM DISCLOSURE (2026-12-02) — every number on this page must name its arm
+
+**A number that cannot name its arm is not checkable.** The gate builds a project index for
+eleven languages and states that for those the indexed population *is* production's. Solidity is
+one of them, and the two arms differ by **11% on `calls`** — so the figures this page carries were
+measured on the index-less arm unless stated otherwise, and the production figures are:
+
+| type | index-less arm | **INDEXED arm (production)** |
+| --- | --- | --- |
+| `calls` | 6,700 edges · 4,561 resolved · 941 amb | **6,587 edges · 5,075 resolved · 314 amb** |
+| `extends` | 588 · 550 | 488 · 450 |
+| `implements` | 7 · 7 | 107 · 107 |
+| `decorates` | 31 · 31 | 144 · 144 |
+| uses / imports / references | unchanged | unchanged |
+
+Whole-population instrument arm (`--json solidity sol 0 --index`, 421 files, 2 repos):
+**`calls` 6,590 edges · 5,077 resolved · 314 ambiguous · 0 unresolved**.
+
+The historical figures above are NOT retracted — they are what the index-less arm measures, and
+each remains reproducible with that arm. The movement is a **reclassification proved row-by-row**,
+not a loss: `calls −113 / decorates +113` are the same 113 modifier applications, and
+`extends −100 / implements +100` are the same 100 interface inheritances, correctly relabelled when
+the index supplies the declaration kind. Zero edges were lost. Full accounting and worked examples:
+`validation/m14/verification/SOLIDITY-REVIEW-2026-12-02.md` §Unit 2.
+
+Every receiver-separating pass in the analyzer (`W7` receiver-typed member, `W14` container element
+type, `W14b` conversion receiver, `W15` implicit-`this` inherited call, and the `decorates`/`calls`
+modifier discriminator) is gated on `if (projectIndex && …)`. On the index-less arm those channels
+are switched OFF and their rows surface as ambiguity — which is why the ambiguous column reads 941
+there and 314 here.
+
+---
+
 # Template sections supplied 2026-12-02 (WAVE4 sign-off repair)
 
 Appended to close the three template sections this page was missing
