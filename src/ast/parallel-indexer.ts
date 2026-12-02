@@ -8527,6 +8527,24 @@ export async function indexProjectParallel(
       }
 
       const coveredNoop = await countCoveredFiles(projectId)
+      // R6, the second half: a no-op run parses nothing and runs no derived phase, so
+      // it cannot PROVE the derived half is complete. It used to write `complete`
+      // unconditionally — which means a store left "partial" by a run that died in the
+      // derived phases was silently promoted to "complete" by the next `--changed` run
+      // that found no changed files. The claim has to come from evidence, not from the
+      // absence of work: a no-op run preserves a partial status and only certifies
+      // complete when the stored status already says complete.
+      let priorStatus = ""
+      try {
+        const statusDb = await BrainDatabase.getRawInstance(projectId)
+        const row = statusDb
+          .prepare(`SELECT status FROM brain_index_status WHERE project_id = ?`)
+          .get(projectId) as any
+        priorStatus = String(row?.status ?? "")
+      } catch {
+        priorStatus = ""
+      }
+      const noopStatus = priorStatus === "complete" ? "complete" : "partial"
       await BrainDatabase.updateIndexStatus(projectId, {
         lastIndexed: Date.now(),
         // Both counters answer "does the index cover the corpus", never "what did this run touch":
@@ -8535,7 +8553,7 @@ export async function indexProjectParallel(
         filesParsed: coveredNoop,
         symbolsIndexed: stats.symbolsExtracted,
         relationshipsIndexed: stats.relationshipsFound,
-        status: "complete",
+        status: noopStatus,
         errors: [],
         codebaseFingerprintProjectPath: projectPath,
         performanceStats: {
@@ -9319,8 +9337,31 @@ export async function indexProjectParallel(
       // errors, or files this run discovered that are still absent after recovery.
       // A batch that rolled back and WAS recovered does not make the index partial —
       // it is reported separately as storeFailures.
-      status:
-        stats.errorFiles > 0 || (stats.summary?.missingAfterRecovery ?? 0) > 0 ? "partial" : "complete",
+      //
+      // ── R6: BUT THIS WRITE HAPPENS BEFORE THE DERIVED PHASES RUN ────────────
+      //
+      // The parse half is complete at this point; the derived half (relationships,
+      // cross-language, enrichment, gravity, taint, health, embeddings, FTS) has not
+      // started. So between this line and the post-processing block, the store says
+      // `status: complete` while its derived data is stale or absent.
+      //
+      // Measured consequence: a SIGKILL in that window leaves a store that certifies
+      // `status: complete` AND scores `Taint Flow Population: ok`, reporting a taint
+      // pass that never executed as "found nothing to derive here". Every later read
+      // inherits it, because nothing re-examines the claim — the next run only rewrites
+      // it after ITS parse, and an incremental `--changed` run that parses nothing takes
+      // the no-op path and certifies complete again (see the no-op branch above).
+      //
+      // The honest status while the derived half is outstanding is "partial": the index
+      // IS partial, in exactly the sense this column means, until post-processing
+      // finishes and rewrites it. Nothing is lost by this — the successful path writes
+      // `complete` again after the phases run, and a crashed run now tells the truth
+      // instead of certifying work it never did.
+      // Always "partial" HERE, whatever the parse outcome: the derived half has not
+      // run yet, so the index genuinely is partial. The success path below rewrites
+      // `complete` once post-processing finishes; a run that dies in between leaves a
+      // truthful "partial" rather than a certificate for work it never did.
+      status: "partial",
       errors: stats.structuredErrors,
       performanceStats: perfStats,
       codebaseFingerprintProjectPath: projectPath,
