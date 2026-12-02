@@ -2517,3 +2517,30 @@ twice on a partition that closes **exactly**. The merge-script header says it pl
 
 **A column that is a subset looks exactly like a column that is a term unless you read the header** — and the
 lead read the numbers before the header, twice. The lane was right and the verification was wrong.
+
+## R57 — A DEFAULT PATH IS A POPULATION, and THREE lanes in this wave were measuring the checkout
+
+The wave's most repeated defect, and it is not in any analyzer:
+
+| lane | the hardcoded default | what it cost | fixed |
+| --- | --- | --- | --- |
+| **css** | `REPO/.corpus` in `css-extended-census.ts` | a run over **199** repo roots published a **23-repo** path beside its own numbers | `db967b1d0` (lead) |
+| **scss** | `ROOT/.corpus` in `scss-population.ts` | committed artifact stamped **3,490 admitted / 7 repos** against a real **4,433 / 25** — **943 files short**, and the doc citing it was RIGHT | `a41851615` |
+| **lead** | `headCommentOf()` filing carried since R21 | **no defect** — probed all 50 lanes, 0 fallback, 0 absent | recorded as stale |
+
+**All three share one shape, and it is not the stale-number shape.** A stale number has a population that
+*moved*; these have a population that was **never the intended one**. The script **ran, exited 0, and wrote a
+self-consistent artifact about the wrong tree.** Nothing failed. That is why css's census and its artifact could
+disagree by 176 repository roots with the run green.
+
+**The scss case is the sharpest:** `docs/analyzers/scss.md` states `4,433 / 25` in **38 places** and cites
+`scss-population.json` as its source — and that file said `3,490 / 7`. **The doc was right and its own cited
+evidence was wrong**, which inverts the usual direction: a citation audit looking for *broken links* finds
+nothing here, because the link resolves perfectly to a file full of the wrong numbers.
+
+Fixed at `a41851615`, verified: `root: /home/ishaq2321/bb_tests/repositories`, `admitted 4,433`,
+`tracked 4,435`, `repositoriesCarrying 25` — now agreeing with the doc in all 38 places.
+
+**Every sibling generator already read the environment** (`html-population.ts:55`, `dart-population.ts:40` are
+`process.env.BB_CORPUS_ROOT ?? …`). The rule for the tree: **a default path that outlives its checkout is a
+population that drifts from disk silently.**
