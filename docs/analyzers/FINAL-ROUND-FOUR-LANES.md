@@ -2961,3 +2961,42 @@ population where a third of the input produced nothing at all — and the closur
 grammar/patch cause, then re-derive the residual over the corrected population. **Its `Extends` work is kept**
 — `pickExtendCandidate` is verified correct (single candidate → qualified, ambiguous → `undefined`, never a
 guess) — it is simply not the bottleneck.
+
+### R65a — the lead's first diagnosis was WRONG. The trigger is `@extend`, not `@each`/`@for`.
+
+The lead recorded `@each`/`@for` as the trigger on the strength of a 4-case probe. **That was a coincidence,
+and the lead's own next measurement demolished it:** `bootstrap/scss/_type.scss` contains `@each` and parses
+**completely cleanly (ERROR=0, 21 symbols, 17 edges)**, while `_navbar.scss` and `_buttons.scss` — also
+containing `@each` — produce **891 and 804 ERROR nodes** and one symbol each.
+
+**Rewritten by isolating one construct at a time:**
+
+```
+@each basic 2 vars        ERROR=0        @extend alone              ERROR=1
+@each + interp selector   ERROR=0        @extend in @each           ERROR=1
+@each + > child           ERROR=1        @extend in @if             ERROR=1
+@each + extend            ERROR=1        @extend in nested rule     ERROR=1
+```
+
+**`@each` is innocent. `@extend` alone produces an ERROR node, in every context.**
+
+**Correlation over the corpus, with a control:**
+
+| population | files with ERRORs |
+| --- | --- |
+| containing `@extend` | **29/40 (73%)** |
+| without `@extend` | **10/40 (25%)** |
+
+**So the mechanism is: `@extend` is not a production the pinned scss grammar parses**, and a file using it
+accumulates an ERROR node per site — up to **891 in a 290-line file** — with symbol and edge extraction
+collapsing to near-zero.
+
+**This makes the lane's `E1b` work load-bearing rather than marginal, and it inverts the lead's earlier
+instruction:** the lead told the lane *"`E1b`'s 155 unresolved `@extend` rows are a rounding error beside it."*
+**They are not — they are the same construct.** The 155 unresolved `@extend` targets and the parse failure are
+one defect seen from two ends: the grammar does not cleanly accept the statement, so it both fails to scope
+the target AND damages the surrounding tree.
+
+**The lead has now been wrong twice in this wave about a cause — first the magnitude (150 → 11), now the
+trigger (`@each` → `@extend`) — and both times the correction came from measuring instead of reading.** That
+is the whole argument of this programme, applied to the lead.
