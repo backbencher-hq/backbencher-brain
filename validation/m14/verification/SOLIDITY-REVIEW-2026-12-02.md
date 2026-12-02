@@ -164,3 +164,38 @@ Of the **941** index-less ambiguous `calls` rows (`amb(kind)` 203 is a **subset*
 ambiguity from 941 to **314**, and the residual 314 is what remains after every receiver channel
 has fired. That residual is the real floor, and it is 3× smaller than the number this lane was
 briefed with.
+
+---
+
+## BOOM — solidity
+
+Verified by the Lead from HEAD. Full record: `BOOM-SOLIDITY-AND-JULIA-2026-12-02.md`.
+
+```
+arbiter        11/11 sections · 0 dead cites · 0 dup headings · digest ok · PASS
+digest         sha256:6b8f2bde9b09cf53 == the analyzer bytes on disk
+fixtures       37/37 pass, 0 fail
+mutants        50/50 caught, 0 survived
+declaration    12 forms match the grammar count EXACTLY; the function surface reconciles both sides
+15 values      15/15 with a verdict + count
+fabrication    1 latent class (EVM_BUILTIN_NAMES, 7 opcodes absent), 0 active rows — recorded, NOT patched
+fallback       0 / 0 / 0 over 420 files
+arm            index=yes — the production population for this language
+```
+
+**Contributions, in order of campaign value:**
+
+1. **`otherUnresolved` charges VERIFIED rows to a column named the opposite** — found at
+   `arm-declaration.ts:119-127`, measured fleet-wide at **55,813 rows across eight lanes**. Every
+   "share resolved" figure this campaign has published is a **floor, not a rate**.
+2. **The index arm IS production**, and it moves the number **UP**: `calls` resolves **5,077, not 4,561**
+   (+11.3%). **The first correction in the campaign that improved a lane rather than reducing it.**
+3. **The 113-row swap was a RECLASSIFICATION**, proved row-by-row with zero loss — and the generalisable
+   lesson: *a `--dump` prints only non-resolved rows, so **a filtered artifact cannot answer an unfiltered
+   question**.*
+4. **`EVM_BUILTIN_NAMES` latent class refused** — 7 opcodes absent, **0 active rows**, and it declined to
+   patch: *a fix that moves no measured row is a fix no gate can check.*
+5. **The instrument was lying about its own arm** — declaring `index=yes` while carrying 2026-11-14 numbers.
+   Fixed; `meta.arm` now names the artifact, so **every number can name its arm**.
+
+**Solidity is closed.**

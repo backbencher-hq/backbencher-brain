@@ -432,3 +432,52 @@ expectation row is reversed in place (`name: "show"`, `qualifiedName: "Base.show
 reference attached, and the original comment is **left in the fixture as the historical record** of
 the ruling it reverses. A review that quietly edited the fixture would lose the only evidence of how
 the defect got written down as correct.
+
+---
+
+## BOOM — julia
+
+Verified by the Lead from HEAD, with all three arms re-run independently. Full record:
+`BOOM-SOLIDITY-AND-JULIA-2026-12-02.md`.
+
+```
+arbiter        11/11 sections · 0 dead cites · 0 dup headings · digest ok · PASS
+digest         sha256:3c84b19990f3201e == the analyzer bytes on disk
+fixtures       12/12 pass, 0 fail
+mutants        33/33 caught, 0 survived
+15 values      every one with a verdict + count
+fabrication    none found
+fallback       0 / 0 / 0 — measured, population-wide
+```
+
+**THE RESULT — the largest single recovery of the campaign, triple-verified by the Lead:**
+
+```
+                        baseline    after leaf fix    + --binding-collapse
+calls edges                 6,007            6,007                6,007   INVARIANT
+calls resolved              1,061            1,820                2,782
+share resolved              17.7%            30.3%                46.3%
+```
+**+1,721 resolved `calls` edges with edges byte-invariant in all three arms.**
+
+**The defect:** `Base.length` was published as the symbol's **name** while the call site is bare
+`length(df)`, so the key space held `Base.length` and **no bare `length`** — and the gate reported
+`unresolved` for a name the corpus declares seven times. **The fixture's own comment stated it as a rule**
+(*"the qualified path is the identity of the binding"*), which is true about the **binding** and false about
+the **key**. That sentence was the defect written down as correct.
+
+**Two honesty markers that make the number trustworthy:**
+- **The `--binding-collapse` column is not a fix the lane made.** It is a **pre-existing gate rule** that
+  fires only now because the leaf fix put N-method declarations under one bare key. **The lane explicitly
+  declined credit for it.**
+- **Its own prediction was wrong and it said so**: the ceiling instrument said 503 would resolve; measured
+  2,782. The ceiling could not see the collapse rule, so **the prediction was the honest floor of the fix's
+  effect** — the gap is attributed, not waved.
+
+**The transferable finding:** *a language that writes an extension under a **qualified** path while calling it
+**bare** has this defect wherever the qualified path becomes the symbol's key* — C# static extension methods,
+Kotlin extension functions, Swift extensions on imported types, Rust `impl Trait for ForeignType`. **The
+grep-able anti-pattern is a comment asserting "the qualified path is the identity of the binding" — it reads
+like rigour and is the bug.**
+
+**Julia is closed.**
