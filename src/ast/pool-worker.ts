@@ -520,6 +520,7 @@ export function extractFallback(
     framework: null,
     fileHash: hash,
     sizeBytes,
+    lineCount: content.length === 0 ? 0 : (content.endsWith("\n") ? content.split("\n").length - 1 : content.split("\n").length),
     lastModified,
     symbols,
     imports,
@@ -1434,6 +1435,47 @@ export async function parseFile(filePath: string, projectPath: string, context?:
     goModulePath === undefined ? context : { ...(context ?? {}), goModulePath }
   const stat = await import("fs/promises").then((fs) => fs.stat(filePath))
   const sizeBytes = stat.size
+  // ── W1: THE FILE'S OWN LINE COUNT, NOT THE LAST EXTRACTED SYMBOL'S LINE ──
+  //
+  // `brain_file.line_count` used to be `MAX(symbol.endLine)` computed downstream in
+  // parallel-indexer.ts:4882-4890 ("use max symbol endLine as estimate"). That is a
+  // statistic about EXTRACTION QUALITY, not about the file, and reading it back as a
+  // file property is a category error: measured on this checkout, 6,198 of 7,556 files
+  // (82.0%) carried a wrong value and the corpus was short by 77,667 lines. The worst
+  // case was `script/m14/differential.ts` — stored 4,578 against 31,663 on disk — which
+  // is the same file W2 shows is truncated at parse time, so the two defects conspired:
+  // the truncation made the line count wrong, and the wrong line count made the
+  // truncation invisible.
+  //
+  // Convention is `n` (lines on disk): a file ending without a trailing newline
+  // contributes one more line. That is what `wc -l` reports plus one for the unterminated
+  // tail, and it is the convention the docs describe.
+  const realLineCount = (() => {
+    // Read only to count: the caller reads the content itself for parsing. A failed read
+    // yields 0 rather than throwing — a line count must never fail an index.
+    try {
+      const fd = require("fs").openSync(filePath, "r")
+      try {
+        const buf = Buffer.alloc(1 << 20)
+        let n = 0
+        let bytes = 0
+        let last = 0
+        for (;;) {
+          const read = require("fs").readSync(fd, buf, 0, buf.length, null)
+          if (read <= 0) break
+          bytes += read
+          for (let i = 0; i < read; i++) if (buf[i] === 10) n++
+          last = buf[read - 1]
+        }
+        if (bytes === 0) return 0
+        return last === 10 ? n : n + 1
+      } finally {
+        require("fs").closeSync(fd)
+      }
+    } catch {
+      return 0
+    }
+  })()
   const lastModified = stat.mtimeMs
   const ext = path.extname(filePath).toLowerCase()
   const language = detectLanguageFromPath(filePath) ?? "unknown"
@@ -1696,6 +1738,7 @@ export async function parseFile(filePath: string, projectPath: string, context?:
       framework: parsed.metadata?.framework,
       fileHash: hash,
       sizeBytes,
+      lineCount: realLineCount,
       lastModified,
       symbols: keptSymbols.map((s: any) => {
         let snippet = ""

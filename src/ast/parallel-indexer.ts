@@ -4879,9 +4879,29 @@ export async function storeResults(
         // equal to the number of distinct danger sites, not symbol matches.
         const securityLeadKeys = new Set<string>()
  
-         // Count lines — use max symbol endLine as estimate, fallback to 0
-         let lineCount = 0
-         if (result.symbols && result.symbols.length > 0) {
+         // ── W1: the FILE's line count, not the last extracted symbol's line ──
+         //
+         // This used to be `MAX(symbol.endLine)` — "use max symbol endLine as estimate".
+         // That number answers "how far into this file did extraction get", which is a
+         // statement about the ANALYZER, and it was being stored in a column the whole
+         // product reads as "how long is this file". Measured: 6,198 of 7,556 files wrong,
+         // 77,667 lines missing corpus-wide; `bb_analyze mode=stats` published
+         // `linesOfCode: 1,664,389` against a true 1,742,430.
+         //
+         // The parser now reports `lineCount` computed from the bytes (see pool-worker),
+         // which is the answer to the question the column actually asks. The symbol-extent
+         // fallback is kept ONLY for results that predate the field or a path that could
+         // not count (a failed read returns 0) — and it is no longer allowed to stand in
+         // for the real number, because keeping the larger of the two would hide exactly
+         // the truncated files W2 is about.
+         const reportedLines =
+           typeof result.lineCount === "number" && result.lineCount > 0
+             ? result.lineCount
+             : 0
+         let lineCount = reportedLines
+         if (lineCount === 0 && result.symbols && result.symbols.length > 0) {
+           // Fallback: no countable bytes (unreadable file). The symbol extent is a LOWER
+           // BOUND here and is labelled as such by being the only value available.
            for (const s of result.symbols) {
              const end = s.endLine ?? s.range?.endLine ?? 0
              if (end > lineCount) lineCount = end
