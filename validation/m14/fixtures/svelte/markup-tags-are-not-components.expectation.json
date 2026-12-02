@@ -1,0 +1,54 @@
+{
+  "fixtureId": "svelte/markup-tags-are-not-components",
+  "language": "svelte",
+  "authoredBeforeAnalyzerRun": true,
+  "rationale": "FABRICATION CLASS, measured 2026-12-02. The `renders` emission site filtered markup with a hardcoded builtin VOCABULARY (`HTML_BUILTIN_TAGS` \u222a `SVELTE_BUILTIN_TAGS`) and published everything else as a component. Svelte's compiler does not consult a list: `regex_valid_component_name` (corpus checkout, packages/svelte/src/compiler/phases/1-parse/state/element.js:39) makes a tag a `Component` node iff it starts with an uppercase letter OR contains a dot, and a `RegularElement` otherwise. A vocabulary can only approximate 'valid HTML', so every element it omits becomes a fabricated component edge: measured 119 edges across 54 distinct targets on the svelte corpus (marquee 8, custom-element 9, x 10, y 6, menuitem 2, f:table 2, ...). The analyzer now applies the COMPILER'S NAME RULE, so this class cannot reopen when HTML gains an element. The expect row is the over-suppression guard: `Widget` (uppercase-first) must keep rendering, so a fix that widened the reserve until nothing was a component cannot satisfy this fixture. The DOTTED branch is pinned separately by `svelte/namespace-component-tags`, which carries a real import-bound namespace; adding a second dotted case here would have duplicated that pin rather than extended it.",
+  "expectSymbols": [],
+  "expectRelationships": [
+    {
+      "type": "renders",
+      "target": "Widget",
+      "comment": "uppercase-first tag \u2014 the compiler's first component branch; the fix must not suppress it. The DOTTED branch is pinned by svelte/namespace-component-tags, which already carries an import-bound namespace, so it is not duplicated here."
+    }
+  ],
+  "forbidRelationships": [
+    {
+      "type": "renders",
+      "target": "marquee",
+      "comment": "a valid element the vocabulary dropped; measured 8 fabricated edges in the corpus"
+    },
+    {
+      "type": "renders",
+      "target": "menuitem",
+      "comment": "a valid element in NO modern list this analyzer carries; measured 2"
+    },
+    {
+      "type": "renders",
+      "target": "custom-element",
+      "comment": "the custom-element shape (`is_custom_element_node`); measured 9, the class's most common target"
+    },
+    {
+      "type": "renders",
+      "target": "my-thing",
+      "comment": "the same class, hyphenated"
+    },
+    {
+      "type": "renders",
+      "target": "x",
+      "comment": "lowercase single letter \u2014 a CSS-test element; measured 10, the highest row count in the class"
+    },
+    {
+      "type": "renders",
+      "target": "y"
+    },
+    {
+      "type": "renders",
+      "target": "z"
+    },
+    {
+      "type": "renders",
+      "target": "f:table",
+      "comment": "XML-namespaced SVG descendant \u2014 a dot-free, prefixed spelling that is still markup"
+    }
+  ]
+}
