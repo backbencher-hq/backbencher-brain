@@ -1,4 +1,18 @@
 // JavaScript Intelligence Engine — Author: Muhammad Ishaq Khan
+//
+// CROSS-LANE CHANGE (2026-12-02), and it names its discoverer so the javascript owner is not
+// surprised by an unexplained edit in their analyzer. **The HTML lane found this defect, not this
+// lane**: the HTML arm measured `bindFAIL 1` over its whole 8,879-file admitted population, and the
+// row was a CommonJS export surface written `exports["configuration-cache-report"]` in a browserify
+// UMD prelude inside `proxicall/android/build/reports/problems/problems-report.html:658`. The
+// property is REAL; its SPELLING (a hyphenated string key) can name no declaration, so the arbiter's
+// `verifyModuleExportsClaim` refuted the `moduleExports` claim this file published for it — a binding
+// claim the truth refutes. The fix is `isDottedJsName` below, which accepts exactly what the
+// arbiter's own rule accepts; the edge is still published and the claim is suppressed. Measured by
+// the HTML arm after the fix: `bindFAIL 1 -> 0`, `bindOK` unchanged on the identifier control.
+// The JS lane's own corpora do not exercise the shape (0 of 4 files with a subscript CJS key carry a
+// non-identifier property), so this lane's numbers are unmoved — the fix is inert here and correct.
+//
 // What this file is: the pure-AST analyzer for JavaScript (extensions js/jsx/mjs/cjs,
 // routed by src/ast/language-detection.ts). It produces symbols, imports, exports and
 // the relationships the graph engine stores; it is regex-free and never reads text

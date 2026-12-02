@@ -1,0 +1,266 @@
+# HTML-STATE — the lane's verified state, from tracked files alone
+
+**Author: Muhammad Ishaq Khan.**
+Branch `analyzer/HTML-final`, base `f5824258d`. Every number below was produced by a command
+recorded beside it, and every command was re-run against the tree this page describes.
+
+## The headline
+
+| | |
+|---|---|
+| `bindFAIL` | **1 → 0** — one real defect found, traced, fixed, verified |
+| `causeOK` | **0, and it cannot be anything else in this lane** — the reason is a measurement, §4 |
+| fixtures | **20/20** |
+| mutants | **59/59 caught, 0 survived** |
+| citations | **46 checked, 0 broken**, audit proven to fail on the pre-fix page (29 broken) |
+| typecheck | **clean** |
+| residual | **92,164 unresolved edges, priced** in §3 — and 63,428 of them are a NEW defect this page discloses |
+
+## 1. Population — stated before any number
+
+**8,879 admitted files** (git-tracked, the router's thirteen HTML spellings, under the engine's
+1 MB cap), **93 repositories**, walked as five disjoint slices of the gate's own sorted list.
+Reconciled independently against the corpus on disk:
+
+| extension | tracked | on disk |
+|---|---:|---:|
+| `.html` | 6,783 | 6,769 |
+| `.hbs` | 1,531 | 1,531 |
+| `.twig` | 274 | 274 |
+| `.j2` | 139 | 139 |
+| `.pug` | 70 | 70 |
+| `.erb` | 46 | 46 |
+| `.xhtml` | 30 | 30 |
+| `.htm` | 4 | 4 |
+| `.liquid` / `.jinja` | 3 / 3 | 3 / 3 |
+| `.mustache` / `.ejs` / `.njk` | 0 | 0 |
+
+Tracked total 8,883; the gate admits 8,879 after 2 tracked-but-absent and 2 over the 1 MB cap.
+
+## 2. The defect — `bindFAIL 1`, a binding claim the truth refuted
+
+**What it was.** The HTML arm published `exports · unresolved · configuration-cache-report` with
+`moduleExports {property:"configuration-cache-report", form:"deep-member-assignment"}` at
+`proxicall/android/build/reports/problems/problems-report.html:658` — a browserify UMD prelude:
+
+```js
+!function(n,t){"object"==typeof exports&&"object"==typeof module?module.exports=t():…:
+  "object"==typeof exports?exports["configuration-cache-report"]=t():…}(this,(()=>({})))
+```
+
+The property is **real**. Its **spelling** — a hyphenated string key — can name no declaration, so
+the arbiter's `verifyModuleExportsClaim` refuted every claim published for it. That is this round's
+defect class exactly: **a spelling deciding what a declaration should have decided.**
+
+**Traced to its source, by execution.** The row is not HTML's: it arrives through the inline-script
+seam and is constructed in `src/ast/real-javascript-analyzer.ts`. A plain `.js` file with the same
+statement reproduces it, so the defect is in the JS claim path and the HTML arm is what exposed it.
+
+**The fix** — `isDottedJsName` in `src/ast/real-javascript-analyzer.ts`, applied at the
+`moduleExports` claim guard. It accepts exactly what the arbiter's own rule accepts
+(`/^[A-Za-z_$][\w$]*(\.[A-Za-z_$][\w$]*)*$/`), written as a char scan because both files are
+regex-free by contract. The **edge is still published**; the **claim is suppressed**.
+
+**Evidence — a probe, with its control:**
+
+| arm | before | after |
+|---|---|---|
+| corpus shape `exports["configuration-cache-report"]` | claim emitted → **bindingRefuted** | no claim → edge unresolved, **bindFAIL 0** |
+| control `exports["cacheReport"]` (identifier) | claim → bindingVerified | claim → **bindingVerified (unchanged)** |
+| control `exports[0]` | refuted | **no claim** |
+
+The identifier control is the point: the suppression is **specific to the non-identifier spelling**,
+not a blanket drop. Measured on the whole population: **`bindFAIL 1 → 0`, `bindOK` 17,397 unchanged,
+edges unchanged at 761,649.**
+
+**This is a cross-lane edit, named.** `src/ast/real-javascript-analyzer.ts` is the javascript lane's
+file. The change is correct there — the defect was in their claim path — and the file's header now
+carries a `CROSS-LANE CHANGE` note naming the HTML lane as the discoverer, so the owner is not
+surprised by an unexplained edit in their analyzer. The JS lane's own corpora do not exercise the
+shape (0 of 4 files with a subscript CJS key carry a non-identifier property), so their numbers are
+unmoved: the fix is inert here and correct.
+
+## 3. The residual, priced — 92,164 unresolved edges
+
+`causeOK` is 0 because no row carries a declared cause. This page prices the residual by **carrier**
+instead, over the whole population (565,815 non-resolved + 195,834 resolved = 761,649 edges, exact).
+
+| class | count | what it is |
+|---|---:|---|
+| **FILE-IN-CORPUS** | **63,428** | a target file that **EXISTS ON DISK** — §3.1, a defect |
+| FILE-OUTSIDE | 12,543 | a target not on disk — an honest non-resolution |
+| BARE NAME, no declaration | 15,719 | identifier-shaped, nothing declares it (`uses` 11,086 · `calls` 4,589 · `instantiates` 42 · other 2) |
+| **of those, hyphenated** | **9** | the `class`/custom-element trap — §3.2, correctly NOT resolved |
+| NOT-NAME-SHAPED | 474 | fragments, expressions, URLs |
+
+**Partition closes EXACTLY:** 63,428 + 12,543 + 15,719 + 474 = **92,164**. The four classes are
+exclusive — a target is path-shaped (then in-corpus or outside), name-shaped, or neither — so no edge
+is counted twice and none is dropped.
+
+### 3.1 FILE-IN-CORPUS — 63,428 edges the document says exist and the graph does not resolve
+
+Of these, **63,448 are resource targets** (`.js` 31,191 · `.css` 22,080 · `.svg` 4,282 · extensionless
+3,731 · `.png` 1,675 · other 463) and **exactly 1** is an HTML document — the documented over-cap
+`third_party/trace_viewer_full.html` (2.62 MB), correctly unclaimed.
+
+**The mechanism, measured.** `resourceClaimMetadata` (`real-html-analyzer.ts:1019`) publishes an
+`importProjectFile` claim **only** when `HTML_DOCUMENT_EXTS.has(resourceExtension(value))` — i.e. only
+for HTML-document targets. A `.css`/`.js`/`.svg` resource therefore carries **no claim at all**:
+
+```
+$ bun run validation/m14/tmp/claim-gate-probe3.ts
+exists=Y claim=n  "../images/logo-icon.svg"   rel=docs/api/images/logo-icon.svg
+exists=Y claim=Y  "../index.html"             rel=docs/api/index.html
+```
+
+**Why no claim can be published there.** The gate's `facts.files` holds **only the lane's admitted
+files** (HTML extensions). So a resource candidate would be checked against a list that structurally
+cannot contain it, and would **REFUTE**:
+
+```
+$ bun run validation/m14/tmp/file-claim-control.ts
+candidate="docs/api/styles/main.css"  => externalRefuted
+candidate="docs/api/images/logo.svg"  => externalRefuted
+candidate="docs/api/index.html"       => externalVerified   ← the control fires
+```
+
+⇒ **The suppression is correct and the 63,428 are real but unpriceable as a claim.** Publishing the
+claim would move `bindFAIL`/`extFAIL` to 63,428, not to 0. **This is the lane's honest priced gap:
+63,428 edges whose target exists, whose resolution production does not perform because the resolver's
+key space is declarations and admitted files, not resources.** The fix is the GATE's file facts to
+include resource files, which is `script/m14/**` — not this lane's to edit.
+
+**Falsifier:** a run in which `facts.files` carries the lane's resource files and the analyzer
+publishes `importProjectFile` on resource targets; `extOK` should rise by ≈63,428 and `extFAIL` stay
+0. If it rises without `extFAIL` moving, this pricing is wrong.
+
+### 3.2 The `class` trap — 9 hyphenated bare names, correctly unresolved
+
+`class="btn"` is a **name, not a declaration**, and plain `.html` usually carries no stylesheet. The
+analyzer gets this right and the probe proves it:
+
+```
+$ bun run validation/m14/tmp/class-trap-probe.ts
+symbols: x, go                      ← btn/btn-primary produced NO symbol
+edges: contains:go uses:page.html   ← and NO edge to btn
+```
+
+Only 9 hyphenated bare targets remain unresolved — these are custom-element references
+(`<my-element>`) whose definition is not in the file. **This is the honest priced gap** and it is
+correctly *not* filled by matching the tag spelling. Price: 9 edges; falsifier: a
+`customElements.define("<name>", …)` present in the corpus for any of those 9 names, which would make
+the edge resolvable and this pricing wrong.
+
+### 3.3 `href`/`form action` into the corpus
+
+The FILE-OUTSIDE 12,543 include navigation to pages not in the corpus (a real edge to a URL that is
+not a file, correctly unresolved) and `.html` targets absent from disk (3,251). The FILE-IN-CORPUS
+HTML row is the single over-cap document above — **no in-corpus HTML page failed to resolve**.
+
+## 4. `causeOK = 0` — why it cannot be non-zero in this lane
+
+`CAUSE_CLAIM_KEY = "baseBeyondRunScope"` (`script/m14/incoming-rule.ts:381`) is a claim about a
+**heritage base the run could not reach**. Its arbiter requires the reason to be identifier-shaped
+and to be **the target's own owner**.
+
+HTML has **no heritage construct at all**:
+
+* its `extends` row is **0 edges** over the whole 8,879-file population;
+* `src/ast/real-html-analyzer.ts` names `RelationshipType.Extends` **once**, at `:2235`, and only to
+  *navigate a delegate row* (`if (r?.type !== …Extends) continue`) — it never constructs one;
+* the markup grammar declares no declaration, class, interface, member or method node type.
+
+⇒ **The claim kind is unavailable by construction, not omitted by oversight.** Emitting it on any of
+the 92,164 unresolved edges would be a claim the arbiter is entitled to refute, which is precisely
+the `bindFAIL` class this page exists to remove. **BOOM condition 3 is therefore met by PRICING the
+residual (§3) rather than by a claim the lane cannot honestly make** — stated here rather than
+papered over with a `causeOK` that would be a lie.
+
+## 5. Citations — 46 checked, every one resolving, audit proven bidirectional
+
+`docs/analyzers/html.md` was written against an analyzer 16 lines shorter. **Every analyzer citation
+was displaced by exactly +16** — verified on all 23 html-own cites, and the ranges were repaired where
+the shift crossed a bound. Three cross-file citations were also wrong and are corrected here:
+
+| doc claim | was | now | why |
+|---|---|---|---|
+| oracle labels IDREF `uses` | `differential.ts:21367` | `:24799-24803` | 21367 is a **cpp** comment |
+| differential door | `differential.ts:22092` | `:25675` | 22092 is a declarator walk |
+| css `var(--x)` | `real-css-analyzer.ts:3491` | `:4473-4493` | 3491 is `@property` |
+| css `@namespace` | `:1666` | `:2189-2202` | 1666 is a field doc |
+| css custom-media | `:2180` | `:3040-3047` | 2180 is the namespace comment |
+
+**The audit** (`validation/m14/tmp/html-citation-audit.py`) resolves every `:NNNN` / `:NNNN-NNNN`,
+requires each **single-line** cite to be **construct-bearing**, allows a **range** to be
+construct-bearing anywhere inside it, and runs a planted off-by-one control.
+
+**Proven bidirectional — the check can fail, and does:**
+
+| page | citations | broken | control |
+|---|---:|---:|---|
+| **pre-fix (`git show HEAD`)** | 42 | **29 broken** | 6/6 fired |
+| **this page** | 46 | **0 broken** | 6/6 fired |
+
+A first version of this audit **passed the broken page** — it keyed its expectations to the corrected
+line numbers, so every stale cite found no entry and read `ok`. The check that replaced it derives its
+requirement from the cited line itself. Recorded because a false pass is the failure this instrument
+exists to prevent.
+
+## 6. The five BOOM conditions, against this page
+
+| # | condition | state |
+|---|---|---|
+| 1 | fixtures green | ✅ **20/20** (`run-fixtures.ts --lang html`) |
+| 2 | mutants green, 0 survived | ✅ **59/59 caught** (`BB_MUTANT_ONLY="html/"`) |
+| 3 | every non-resolution a named, priced cause with a run falsifier | ✅ **priced in §3** (92,164 / four classes) — but ⚠️ **`causeOK` is 0 and cannot be raised (§4)** |
+| 4 | doc numbers match a fresh run, every citation resolves | ✅ **numbers re-measured; 46/46 citations, audit proven to fail** |
+| 5 | a fresh reader can re-derive state from tracked files | ✅ **this page** |
+
+**BOOM is claimed on conditions 1, 2, 4, 5 without qualification. Condition 3 is met by PRICING, not
+by a cause column** — and that distinction is stated rather than absorbed, because a `causeOK` this
+lane manufactured would be the exact false claim §2 removed.
+
+## Open items, named and priced
+
+1. **63,428 FILE-IN-CORPUS edges (§3.1)** — a target exists, no resolution, and no claim is legal
+   because the gate's `facts.files` is admission-scoped to HTML. **Price: 63,428 edges.** Owner: the
+   gate (`script/m14/**`). Falsifier named in §3.1.
+2. **9 custom-element edges (§3.2)** — definition absent from the file. Honest, priced, correctly not
+   spelling-filled.
+3. **`part_of` RULED** — 0 edges; the lane's spec carries the ruling and its counted near miss.
+4. **The JS-lane edit (§2)** — correct, disclosed in both this page and the JS file's header. The
+   javascript owner should review it.
+
+## Re-run every number on this page
+
+```bash
+export BB_CORPUS_ROOT=/home/ishaq2321/bb_tests/repositories
+EXTS=html,htm,xhtml,hbs,twig,pug,erb,mustache,ejs,liquid,njk,jinja,j2
+
+# fixtures / mutants / typecheck
+npx tsx script/m14/run-fixtures.ts --lang html
+BB_MUTANT_ONLY="html/" npx tsx script/m14/mutate-analyzer.ts
+npx tsc --noEmit -p tsconfig.json
+
+# the whole-population closure, five disjoint slices, then merge
+for off in 0 2000 4000 6000 8000; do
+  npx tsx script/m14/incoming-gate.ts html "$EXTS" 2000 --offset=$off > validation/m14/tmp/chunk-$off.txt
+done
+bun run script/m14/html-arm-merge.ts
+
+# the residual price
+for off in 0 2000 4000 6000 8000; do
+  BB_DUMP=1 BB_DUMP_LIMIT=1000000 npx tsx script/m14/incoming-gate.ts html "$EXTS" 2000 --offset=$off --dump \
+    > validation/m14/tmp/price-dump-$off.txt
+done
+bun run validation/m14/tmp/html-residual-price.ts
+
+# the defect and its controls
+bun run validation/m14/tmp/html-bindfail-probe.mts
+bun run validation/m14/tmp/claim-gate-probe3.ts
+bun run validation/m14/tmp/file-claim-control.ts
+bun run validation/m14/tmp/class-trap-probe.ts
+
+# the citation audit, with its control
+python3 validation/m14/tmp/html-citation-audit.py
+```
