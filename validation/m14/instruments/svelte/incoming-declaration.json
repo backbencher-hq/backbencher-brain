@@ -17,140 +17,16 @@
     "qualifiedNameAliases": 0,
     "metric": "ambiguous counted by DECLARATIONS (distinct-file declarations), not distinct kinds",
     "analyzer": "src/ast/real-svelte-analyzer.ts",
-    "analyzerDigest": "sha256:c5c1d3f172901aeb",
+    "analyzerDigest": "sha256:1d43f82152f36b56",
     "generated": "2026-12-02",
     "direction": "resolved and external are FLOORS (they may not decrease); ambiguous, otherUnresolved and unclassed are CEILINGS (they may not increase). The eleven terms partition the edges; the five buckets are their DECLARED COARSENING (see rules.classMapping).",
     "population": "parsed=6147/6147 admitted=6147 exts=svelte index=no",
     "populationNote": "THE POPULATION IS THE WHOLE ADMITTED SET, AND THE SAMPLE *IS* THE POPULATION: no stride, no subsample (the arm was run with maxFiles 0). Rule: git-tracked `*.svelte` per repository entry at the corpus root, then the 1 MiB per-file cap. Measured by this lane's census: 6147 admitted files, 6 repositories carrying one.",
     "artifacts": {
-      "armTable1": "validation/m14/measurements/svelte-whole-population-gate-2026-12-02.txt"
+      "armTable1": "validation/m14/measurements/svelte-whole-population-gate-postfix-2026-12-02.txt"
     },
     "classMapping": "resolved -> resolved; external -> extOK; ambiguous -> amb(decl); otherUnresolved -> every remaining eleven-term class (unresolved + bindOK + bind? + bindFAIL + ext? + extFAIL + causeOK + causeFAIL); unclassed -> 0 (ceiling). The eleven terms per type are published in `types_eleven` and the closure is exact.",
-    "elevenTermLaw": "resolved + amb(decl) + unresolved + bindOK + bind? + bindFAIL + extOK + ext? + extFAIL + causeOK + causeFAIL = edges, EXACTLY, per type and for the TOTAL. `amb(kind)` is a SUBSET of amb(decl) and `collRes` a SUBSET of resolved; neither is ever added to the partition.",
-    "priorEvidence": {
-      "source": "carried forward from the PREVIOUS revision of this file (the 2026-10-23 run). Its numbers are that run's and are SUPERSEDED by `totals`/`types` above; it is kept for the REASONING (the renders relabel cross-check, the extended-value dispositions, the census construct leg, the delegation-seam caveat), which this generator does not re-measure and which no schema fix should destroy.",
-      "supersededTotals": {
-        "note": "the prior revision's relation total was 45,243; this run measures 45,281. The +38 delta is analyzer drift between 2026-10-23 and this arm, published so a reader who compares the two files sees a number and not a mystery.",
-        "priorEdges": 45243,
-        "currentEdges": 45281,
-        "delta": 38
-      },
-      "blocks": {
-        "rendersMigration": {
-          "analyzerCommit": "03b776294",
-          "oraclePatchCommit": "44b33cf37",
-          "statement": "`renders` replaced the SFC template `instantiates` at the three column emission sites (plain tag, dotted-namespace tag, dynamic `this=`); `instantiates` KEEPS the JS/TS delegate's script `new` rows (seam provenance metadata.sfcDelegated). THE TOTAL DID NOT MOVE: a label moved and no edge was gained or lost.",
-          "before": {
-            "label": "PRE-change analyzer (before 03b776294)",
-            "instantiates": 11703,
-            "renders": 0,
-            "edges": 45243
-          },
-          "after": {
-            "label": "POST-change analyzer (03b776294 + oracle patch 44b33cf37)",
-            "instantiates": 191,
-            "renders": 11512,
-            "edges": 45243
-          },
-          "crossCheck": {
-            "resolved": "549 (pre instantiates) = 68 (post instantiates) + 481 (post renders)",
-            "unresolved": "9263 = 7 + 9256",
-            "ambiguous": "832 = 0 + 832",
-            "extOK": "945 = 2 + 943",
-            "bindOK": "114 = 114 + 0",
-            "reading": "every pre-change instantiates bucket splits cleanly across the two post-change rows — the migration renamed the relation, it did not create or destroy an edge"
-          },
-          "provenance": {
-            "renders": {
-              "sfc": 11512,
-              "delegate": 0
-            },
-            "instantiates": {
-              "sfc": 0,
-              "delegate": 191
-            }
-          }
-        },
-        "extendedTypesBuildScope": {
-          "decorates": {
-            "via": "delegate: TS/JS decorator nodes (a standard-grammar construct, not a patch)",
-            "reachable": true,
-            "corpusEdges": 1,
-            "corpusFact": {
-              "singleSite": true,
-              "admittedFiles": 6147,
-              "statement": "ONE edge over 6,147 admitted files — the only applied decorator the whole corpus carries; it arrives through the JS/TS delegation seam (provenance: delegate 1; sfc 0). It is CORPUS-EXERCISED, not zero-sites: the row is implemented, fires once, and is ambiguous against 445 declarations of `foo` — a fact a reader should see rather than a count absorbed into a denominator.",
-              "sample": "svelte/packages/svelte/tests/validator/samples/ts-unsupported-decorator/input.svelte:2 Foo -> foo [delegate] conf=1 cls=?"
-            }
-          },
-          "renders": {
-            "via": "SFC template pass: capitalised component tag (currently published as instantiates — the migration job)",
-            "delegateJsxReachable": true,
-            "corpusEdges": 11512,
-            "sfcAndDelegateRows": "sfc 11512 / delegate 0 — the SFC template pass is the ONLY renders source in this language; the delegate's JSX branch cannot fire in an SFC script"
-          },
-          "mixes_in": {
-            "via": "delegate: call-shaped heritage `class X extends mix(Base)` (R3, no grammar change)",
-            "reachable": true,
-            "corpusEdges": 0,
-            "seam": "JS/TS delegate row copied by the SFC seam (metadata.sfcDelegated)"
-          },
-          "part_of": {
-            "via": "delegate: reference_directive node carrying role/target fields — served TS shape: reference_directive (PATCHED served build)",
-            "reachable": true,
-            "corpusEdges": 0,
-            "seam": "JS/TS delegate row copied by the SFC seam; emission path exists only on the PATCHED TS build (provisional wiring)"
-          }
-        },
-        "census": {
-          "population": "6147 admitted; 6144 non-empty files READ + 3 EMPTY + 0 unreadable = 6147 ATTEMPTED (the accounting equality held, and the instrument exits 5 when it does not)",
-          "productionParseFailures": 0,
-          "controlArms": "5/5 PASS (svelte template tag, ts decorator, ts call-shaped heritage, ts triple-slash in BOTH build shapes, js JSX)",
-          "constructLeg": {
-            "templateComponentTags": 17605,
-            "reservedNamespaceTags": 745,
-            "intrinsicTags": 18502,
-            "scriptBlocks": 5243,
-            "tsScriptBlocks": 1844,
-            "decorators": 1,
-            "decoratorsOnClass": 1,
-            "callShapedHeritageClasses": 0,
-            "referenceDirectiveNodes": 0,
-            "tripleSlashCommentNodes": 0,
-            "sfcParseFailures": 0,
-            "subParseFailures": 0
-          },
-          "legs": "SPLIT: the census runs its emission half and its construct half in SEPARATE PROCESSES and merges with a script that REFUSES unless both halves declare their leg and agree on population/grammars/build preconditions/control arms. Reason (measured): the legs INTERLEAVED hang the census reproducibly at admitted file #678 while each leg alone completes 700 files and that file takes 25 ms in isolation — the instrument's own combination after ~600 files, not a corpus defect.",
-          "instrumentTextCaveat": "The census's BUILD PRECONDITIONS sentence for renders_sfcTemplateTag still reads 'currently published as instantiates — the migration job' because that text was written before the migration landed at 03b776294; the census's own emission leg counts renders 11,512 (sfc 11,512 / delegate 0) in the same artifact, so the sentence is a pre-migration label, not a pre-migration count. The same sentence is corrected in the instrument source after this run; the artifact is left as generated.",
-          "grammarBuilds": {
-            "served": "svelte 3d601416b595 / javascript 63812b9e275d / typescript 8586372d50cb (the patched R2 build, provisonal — the TS lane measured a regeneration drift on non-target labels; the wiring is being withdrawn pending v3)",
-            "allExtendedEmissionPaths": "REACHABLE under the served build (BUILD PRECONDITIONS block, 5/5)"
-          }
-        },
-        "grammarDigests": {
-          "svelte": "3d601416b5955a872f044a861efde61081ad1920d26903e9e0b8c4ccebaf09b5",
-          "javascript": "63812b9e275d26851264734868d27a1656bd44a2ef6eb3e85e6b03728c595ab5",
-          "typescript": "8586372d50cbdc97dbcc1f8affe66028680a2fe8c9b1e608197587c3ac2c6ab3",
-          "typescriptBuildNote": "The TypeScript digest above is the build the delegate's script-body rows were measured under. The TS lane's R2 patched grammar (`8586372d…`) is provisional — its own lane measured a regeneration drift on five non-target labels and the Lead reported the wiring is being withdrawn pending a v3 build. Every extended-type row below carries the build it was measured under."
-        },
-        "beforeState": {
-          "label": "PRE-CHANGE closure (analyzer before the renders migration; same corpus, same instrument)",
-          "artifact": "validation/m14/measurements/svelte-head-incoming-table1-20261023T140837.txt",
-          "residualArtifact": "validation/m14/measurements/svelte-head-residual-gate-20261023T140837.txt",
-          "edges": 45243,
-          "resolved": 20647,
-          "collRes": 5762,
-          "ambiguousByDeclaration": 1519,
-          "ambiguousByKind": 786,
-          "unresolved": 13757,
-          "external": 5640,
-          "bindOK": 3680,
-          "instantiates": 11703,
-          "renders": 0,
-          "role": "This is the BEFORE half of the pair. The declaration's `types`/`types_eleven` are the POST-change closure; this block exists so the `renders` claim is auditable as a MOVE (see meta.rendersMigration.crossCheck) rather than a count asserted from nowhere. A closure that predates the analyzer it describes is evidence, not a verdict — which is why the post-change one is the declaration and this one is the record."
-        }
-      }
-    }
+    "elevenTermLaw": "resolved + amb(decl) + unresolved + bindOK + bind? + bindFAIL + extOK + ext? + extFAIL + causeOK + causeFAIL = edges, EXACTLY, per type and for the TOTAL. `amb(kind)` is a SUBSET of amb(decl) and `collRes` a SUBSET of resolved; neither is ever added to the partition."
   },
   "rules": {
     "measurement": "one arm run over the whole admitted population, transcribed from its own artifact",
@@ -458,22 +334,22 @@
       }
     },
     "renders": {
-      "edges": 11512,
-      "resolved": 481,
+      "edges": 11392,
+      "resolved": 479,
       "external": 943,
-      "ambiguous": 832,
-      "otherUnresolved": 9256,
+      "ambiguous": 787,
+      "otherUnresolved": 9183,
       "unclassed": 0,
-      "_ambKind": 329,
+      "_ambKind": 289,
       "_collRes": 0,
       "_extUnverifiable": 0,
       "closure": {
-        "edges": 11512,
-        "resolved": 481,
+        "edges": 11392,
+        "resolved": 479,
         "collRes": 0,
-        "ambDecl": 832,
-        "ambKind": 329,
-        "unresolved": 9256,
+        "ambDecl": 787,
+        "ambKind": 289,
+        "unresolved": 9183,
         "extOK": 943,
         "extUnk": 0,
         "extFAIL": 0,
@@ -717,12 +593,12 @@
       "causeFAIL": 0
     },
     "renders": {
-      "edges": 11512,
-      "resolved": 481,
+      "edges": 11392,
+      "resolved": 479,
       "collRes": 0,
-      "ambDecl": 832,
-      "ambKind": 329,
-      "unresolved": 9256,
+      "ambDecl": 787,
+      "ambKind": 289,
+      "unresolved": 9183,
       "extOK": 943,
       "extQ": 0,
       "extFAIL": 0,
@@ -766,12 +642,12 @@
     }
   },
   "totals": {
-    "edges": 45281,
-    "resolved": 20676,
+    "edges": 45161,
+    "resolved": 20674,
     "collRes": 5781,
-    "ambDecl": 1528,
-    "ambKind": 792,
-    "unresolved": 11203,
+    "ambDecl": 1483,
+    "ambKind": 752,
+    "unresolved": 11130,
     "extOK": 8170,
     "extQ": 23,
     "extFAIL": 0,
@@ -781,7 +657,7 @@
     "causeOK": 0,
     "causeFAIL": 0,
     "closureCheck": "eleven terms sum to the fleet edge count EXACTLY (proven by the generator before writing)",
-    "perTypeSum": 45281,
+    "perTypeSum": 45161,
     "edgeCountByType": {
       "calls": 3587,
       "uses": 11486,
@@ -794,7 +670,7 @@
       "overrides": 0,
       "instantiates": 191,
       "decorates": 1,
-      "renders": 11512,
+      "renders": 11392,
       "mixes_in": 0,
       "part_of": 0
     }

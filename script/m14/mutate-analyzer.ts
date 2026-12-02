@@ -2404,6 +2404,97 @@ function svelteRuneInvocationDropped() {
   })
 }
 
+/**
+ * FABRICATION-CLASS MUTANT (2026-12-02) — `renders` goes back to being filtered by the hardcoded
+ * builtin VOCABULARY instead of the compiler's NAME RULE.
+ *
+ * THE PRE-FIX STATE, exactly: the emission site tested
+ * `!HTML_BUILTIN_TAGS.has(tag) && !SVELTE_BUILTIN_TAGS.has(tag)` and published everything else as a
+ * component. Measured over the svelte corpus: **119 fabricated `renders` edges across 54 distinct
+ * targets** — `marquee` 8, `custom-element` 9, `x` 10, `y` 6, `menuitem` 2, `f:table` 2, …
+ * Svelte's compiler does not consult a list: `regex_valid_component_name` makes a tag a `Component`
+ * node iff it starts with an uppercase letter or contains a dot, and a `RegularElement` otherwise.
+ *
+ * THE SHAPE IS A SEPARATE FILTER, NOT A SOURCE EDIT, because a mutant must be able to restore the
+ * defect on an analyzer it does not parse. It re-emits a `renders` edge for every element-shaped
+ * tag the fixed analyzer CORRECTLY suppressed — i.e. it reproduces the vocabulary's blind spot by
+ * reading the file's own markup for lowercase tags. It derives the tag set from the file text so it
+ * tracks whatever the fixture writes; a fixture with no lowercase element tags yields no added edge
+ * and the mutant would be caught nowhere (this is the trap the brief warns about, so the assertion
+ * below names the fixture that DOES carry them).
+ *
+ * CAUGHT BY: svelte/markup-tags-are-not-components, whose eight forbid rows name each shape
+ * (`marquee`, `menuitem`, `custom-element`, `my-thing`, `x`, `y`, `z`, `f:table`). It must NOT be
+ * caught by svelte/svg-filter-builtin-tags — those tags ARE in the vocabulary, so the vocabulary
+ * rule never published them and this mutant leaves that fixture green, which is the measurement
+ * that the mutant restores THIS defect and not a general one.
+ */
+/** The analyzer's own two builtin sets, read from its source so the mutant cannot drift from the
+ *  rule it is restoring. Cached. */
+let SVELTE_VOCAB_CACHE: Set<string> | undefined
+function svelteBuiltinVocabulary(): Set<string> {
+  if (SVELTE_VOCAB_CACHE) return SVELTE_VOCAB_CACHE
+  const out = new Set<string>()
+  try {
+    const src = fs.readFileSync(path.join(ROOT, "src", "ast", "real-svelte-analyzer.ts"), "utf8")
+    const html = src.slice(src.indexOf("const HTML_BUILTIN_TAGS"), src.indexOf("const SVELTE_BUILTIN_TAGS"))
+    const sv = src.slice(src.indexOf("const SVELTE_BUILTIN_TAGS"), src.indexOf("const SVELTE_MEMBER_READ_DIRECTIVES"))
+    for (const m of html.matchAll(/"([a-z0-9-]+)"/g)) out.add(m[1]!)
+    for (const m of sv.matchAll(/"([a-z0-9:-]+)"/g)) out.add(m[1]!)
+  } catch {
+    /* an unreadable analyzer leaves the set empty: the mutant then over-catches and the harness
+       reports it, which is louder than a silent no-op */
+  }
+  SVELTE_VOCAB_CACHE = out
+  return out
+}
+
+function svelteVocabularyRuleRestored(r: any, sourceText?: string) {
+  const rels: any[] = r.relationships ?? []
+  const already = new Set(rels.filter((e: any) => e?.type === "renders").map((e: any) => String(e.target)))
+  // The transform receives the SOURCE as its second argument (the harness passes `args[1]`, the
+  // file content, on the non-SFC path, and `runLang` supplies it for the SFC path). The tags the
+  // fixed analyzer correctly SUPPRESSED are not in the ParseResult, so the pre-fix rule has to be
+  // re-derived from the file's own markup — which is exactly what the vocabulary could not do.
+  const rAny: any = r
+  const src: string | undefined =
+    typeof sourceText === "string" && sourceText.length > 0
+      ? sourceText
+      : typeof rAny.__sourceText === "string"
+        ? rAny.__sourceText
+        : undefined
+  if (!src) return r
+  const srcNoScript = src.replace(/<script[\s\S]*?<\/script>/gi, "").replace(/<style[\s\S]*?<\/style>/gi, "").replace(/<!--[\s\S]*?-->/g, "")
+  const source = String(rels.find((e: any) => e?.type === "renders")?.source ?? r?.symbols?.[0]?.name ?? "")
+  const extra: any[] = []
+  const seen = new Set<string>(already)
+  // THE PRE-FIX RULE, EXACTLY — not a superset of it. The vocabulary suppressed the tags it LISTED,
+  // so the mutant must publish a lowercase tag ONLY when the vocabulary would have missed it. Adding
+  // every lowercase tag would also publish `div`, `span`, `filter`, `feFlood` … which the pre-fix
+  // analyzer correctly suppressed, and that over-catch is not the defect — it would light up
+  // svelte/svg-filter-builtin-tags and svelte/renders-component-tags for the wrong reason and make
+  // the mutant's catch unattributable.
+  const VOCAB = svelteBuiltinVocabulary()
+  for (const m of srcNoScript.matchAll(/<([a-z][a-z0-9:_-]*)(?=[\s/>])/g)) {
+    const tag = m[1]!
+    if (seen.has(tag)) continue
+    // the vocabulary rule's own exceptions: the svelte: reserved namespace
+    if (tag.startsWith("svelte:")) continue
+    // IN THE VOCABULARY -> the pre-fix rule suppressed it, so the mutant must too
+    if (VOCAB.has(tag)) continue
+    seen.add(tag)
+    extra.push({
+      source,
+      target: tag,
+      type: "renders",
+      confidence: 0.95,
+      metadata: { isComponentUsage: true, mutantRestored: "vocabulary-rule" },
+    })
+  }
+  if (extra.length === 0) return r
+  return { ...r, relationships: [...rels, ...extra] }
+}
+
 function svelteRevertRendersToInstantiates() {
   // 2026-10-23 — THE PRE-MIGRATION STATE: every SFC template render goes back to `instantiates`.
   // Selective on the SFC provenance marker (`isComponentUsage` is written ONLY by the three template
@@ -6169,6 +6260,14 @@ export const MUTANTS: Mutant[] = [
     description:
       "M59 (#825) regression: cpp's relationships go back to carrying NO `line_number` — the exact pre-fix state of this analyzer (measured before the round: 0 of 3,418 rows on the two-file lane carried a row line; a fmt member read reached the graph at line 0, #870). Caught by cpp/callsite-lines-825, whose forbid entry pins the `uses readField -> value` row against the `line_number: null` (line-less) state, and by the positive pins on the call/instantiation/contains rows.",
     transform: dropAllLineNumbers,
+  },
+  {
+    id: "svelte/vocabulary-rule-restored",
+    language: "svelte",
+    defectClass: "fabrication",
+    description:
+      "FABRICATION-CLASS regression (2026-12-02): `renders` goes back to being filtered by the hardcoded HTML/SVELTE builtin VOCABULARY instead of Svelte's own compile-time NAME RULE (a tag is a Component iff uppercase-first or dotted). The pre-fix state published 119 markup edges as components across 54 distinct targets on the svelte corpus — marquee 8, custom-element 9, x 10, y 6, menuitem 2, f:table 2. Caught by svelte/markup-tags-are-not-components, whose eight forbid rows name each shape; the mutant leaves svelte/svg-filter-builtin-tags GREEN on purpose, because those tags are in the vocabulary and the vocabulary rule never published them — that is the measurement that this mutant restores THIS defect and not a general one.",
+    transform: svelteVocabularyRuleRestored,
   },
   {
     id: "svelte/lines-dropped",
