@@ -35,6 +35,13 @@ validation/m12/ground-truth/
 # under docs/*/evidence/ (five .cjs query probes + three .go fixture files). No
 # src/, script/ or test/ product source is removed by either rule.
 docs/**/evidence/
+# The same rule for the script lane's own evidence trees. Measured, not assumed: 5
+# directories under script/ (m14/lanes/{java,java-verify}, vue-fix, vue-merge,
+# incoming-java) hold 37 files -- 24 json + 13 txt, ZERO source-shaped -- and those 24
+# json files account for 9,762 symbols in the self-index (A2's residual after the
+# docs/*/evidence rule). They are gate outputs: censuses and probe dumps written by
+# verification runs, read by nothing that parses this repository as source.
+script/**/evidence/
 validation/**/*.json
 .bb-*/
 # Test corpora are not this repository's source. Indexing them inflated the self-index
