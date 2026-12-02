@@ -319,3 +319,71 @@ of my errors were method errors, not measurement noise, and both pointed at real
 that were not there (`brain-index-health.ts` "21.9% recall" was a one-line offset). The E2 section
 should be read as **withdrawn for its table, standing for its thesis**, and this block supersedes
 it as the number to quote.
+
+---
+
+## G. Retraction + W17 verified (second method correction)
+
+### RETRACTED: W15 was a false positive
+
+**W15 claimed** `script/m14/python-declaration-gen.py` computes its output but never writes it
+(because it has no `if __name__ == "__main__"` block). **That claim is wrong and I am withdrawing
+it.** The file is written at module level, not under a `__main__` guard:
+
+```
+script/m14/python-declaration-gen.py:398-403
+    with open(OUT, "w", encoding="utf-8") as fh:
+        json.dump(decl, fh, indent=2, ensure_ascii=True)
+        fh.write("\n")
+    AFTER = open(OUT, encoding="utf-8").read()
+    print("WROTE", OUT, "(reproduced byte-identically)" if BEFORE == AFTER and BEFORE else "")
+```
+
+and it even carries a reproducibility guard (`:404-405`, `raise SystemExit("NOT REPRODUCIBLE: the
+declaration changed on a re-run")`). My check searched for `__main__` / `writeFileSync`, which a
+Python file would never contain, and my grep for `open(OUT` returned 3 hits that I did not read.
+**This is the second time in this file that I filed before reading the artifact end to end.**
+W15 is not a defect; delete it from any work list. The scripts department is left with **W16 only**.
+
+### W17 — VERIFIED, and the doc is wrong in a way that is easy to check against source
+
+`docs/BB_ANALYZE.md:210-211` states the semantics precisely:
+
+> `avgFileSizeUnit` states the unit. `linesOfCode` sums `brain_file.line_count`, **which is
+> non-blank lines** — not physical lines.
+
+That is a testable claim and it is false for the column on disk. Measured over the 5,880 indexed
+TypeScript files (read-only; full scan of each file on disk):
+
+```
+sum(brain_file.line_count)        = 1,295,620
+sum(physical lines on disk)       = 1,372,524     (stored is 76,904 SHORT)
+sum(non-blank lines on disk)      = 1,307,090     (stored is 11,470 SHORT)
+
+files where stored == physical lines   : 1,024 of 5,880  (17.4%)
+files where stored == non-blank lines  :   534 of 5,880  ( 9.1%)
+```
+
+If the doc were true, the "exact non-blank match" count would be near 5,880 and the non-blank sum
+would equal the column sum. Instead the column matches **neither convention** on 82%+ of files, and
+the reason is the producer at `parallel-indexer.ts:4882-4890`:
+
+```ts
+// Count lines — use max symbol endLine as estimate, fallback to 0
+let lineCount = 0
+if (result.symbols && result.symbols.length > 0) {
+  for (const s of result.symbols) {
+    const end = s.endLine ?? s.range?.endLine ?? 0
+    if (end > lineCount) lineCount = end
+  }
+}
+```
+
+Notes: even the stated **unit** is wrong (it is "the line of the last extracted symbol"), which is
+the same root cause as **W1**; the doc line is not a stale comment about an old algorithm — it
+describes a semantic the column has never had on this build. `project-health.ts:67` then sums the
+same column as `lines`, and `bb_analyze mode=stats` publishes the result as `linesOfCode`.
+
+**Severity: HIGH (docs)** — it is the one place a reader is told what unit the number is in, and
+that sentence is what makes an agent trust `linesOfCode` instead of `wc -l`. `docs/tools/bb_analyze.md:99`
+and `:324-326` repeat the same framing.
