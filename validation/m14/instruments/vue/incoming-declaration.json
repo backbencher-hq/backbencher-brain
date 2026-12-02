@@ -1,6 +1,7 @@
 {
   "meta": {
     "lang": "vue",
+    "analyzerDigest": "sha256:92f9f25f6308472e",
     "instrument": "script/m14/incoming-gate.ts (single whole-population measurement; the declaration is DERIVED from its own TABLE 1 by script/m14/vue-declaration.ts, which refuses on any non-closure)",
     "sample": 1155,
     "corpusTotal": 1155,

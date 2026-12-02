@@ -10,7 +10,7 @@
     "population": "parsed=421/421 admitted=421 exts=sol index=yes",
     "metric": "edges counted once per (source, type, target, line) by the analyzer; buckets counted on the SAME edge in the SAME loop",
     "analyzer": "src/ast/real-solidity-analyzer.ts",
-    "analyzerDigest": "sha256:f4c684d3fe89b3dcaa1b263e2efe578bfd5161791425a61689f28e37cd36fff7",
+    "analyzerDigest": "sha256:6b8f2bde9b09cf53",
     "arm": "validation/m14/measurements/solidity-gate-whole-2026-10-28-namespace.json",
     "indexArm": true,
     "armVerdict": "FAIL",
