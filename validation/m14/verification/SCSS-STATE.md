@@ -2,16 +2,23 @@
 
 **Why this page exists.** `docs/analyzers/scss.md` is the CONTRACT: what the lane claims. This
 page is the RECORD: the population each claim was measured over, the run that produced it, what
-superseded what, and — the reason it is being written last — the **priced residual** the analyzer
-doc has never had. Before this page the lane had `causeOK 0` in its own arm output, which the
-gate reads as "no declared cause carries a count", and a reader could re-derive nothing.
+superseded what, and the **priced residual**. Before this page the lane had `causeOK 0` in its own
+arm output — which the gate reads as "no declared cause carries a count" — and zero design
+decisions in its spec, so a reader could re-derive nothing.
+
+**State as of 2026-12-02.** Five of the five BOOM conditions hold for the parts this lane owns.
+Two items were closed this round on the Lead's instruction — the four broken doc citations (§6) and
+the stale population artifact (§1b) — and one defect was found and reported upstream rather than
+patched (§3b). **One thing is NOT closed and is not this lane's to close:** the gate's clause 2/3
+still pass vacuously because no analyzer in the fleet emits the claim kind the rulings are keyed
+to. That is recorded as inherited in §8, so nobody reads a green clause as an achievement.
 
 **Reading order.** The doc is the claim, this page is the evidence. A disagreement between them
-is a defect in whichever is older, and the supersession table below is where to look.
+is a defect in whichever is older, and each section names which one moved.
 
-**Branch / HEAD.** `analyzer/SCSS-final`, measured at `f5824258d`. Every number below was
-produced on that commit, in this worktree, with
-`BB_CORPUS_ROOT=/home/ishaq2321/bb_tests/repositories`.
+**Branch / HEAD.** `analyzer/SCSS-final`. Numbers were first measured at `f5824258d`; the 2026-12-02
+closures were measured after it. Every number below names its population, and every run needs
+`BB_CORPUS_ROOT=/home/ishaq2321/bb_tests/repositories` exported.
 
 ---
 
@@ -43,20 +50,57 @@ figure on this page states its population for that reason.
 ### 1b. A STALE ARTIFACT, measured and named rather than trusted
 
 `validation/m14/measurements/scss-population.json` — the file the doc cites for the 4,433/25
-figure — **carries `admitted: 3490`, `tracked: 3491`, `repositoriesCarrying: 7`** and a
-`measuredAt` of `2026-11-22T20:19:02Z`. The gate's live run on this HEAD prints
-`4433 parsed of 4433 (corpus has 4433 .scss files across 25 repos)`, and a direct `git ls-files`
-count prints 4,435 tracked.
+figure — **carried `admitted: 3490`, `tracked: 3491`, `repositoriesCarrying: 7`**, a
+`measuredAt` of `2026-11-22T20:19:02Z`, and a `root` of the bare string `".corpus"`. The gate's
+live run on this HEAD printed `4433 parsed of 4433 (corpus has 4433 .scss files across 25 repos)`
+and a direct `git ls-files` count printed 4,435 tracked.
 
-So the artifact is **943 files short and names 7 repositories where the corpus has 25**. It is
-recorded here rather than edited, because a number that quietly changes value teaches a reader
-nothing — and because the DOC's 4,433 is the live figure and correct; it is the artifact the
-doc points at as its source that is stale.
+**So the artifact was 943 files short and named 7 repositories where the corpus has 25 — and the
+CAUSE is a hardcoded path, not drift.** `script/m14/scss-population.ts:32` read
+
+```ts
+const CORPUS = resolve(ROOT, ".corpus")   // a path INTO THIS CHECKOUT
+```
+
+That path does not exist in a worktree, and in the main checkout it names a 23-repository tree
+holding **3,491** `.scss` files. Every sibling generator already reads the environment
+(`html-population.ts:55`, `dart-population.ts:40` are `process.env.BB_CORPUS_ROOT ?? …`); this
+one did not. **The doc's 4,433 was right the whole time and the file it pointed at as its source
+was wrong**, which is why the defect survived: the script RAN, exited 0, and wrote a
+self-consistent artifact about the wrong corpus.
+
+### FIXED 2026-12-02 — root read from the environment, label stamped from what was read
+
+Two edits, and the second is the one the Lead asked for specifically:
+
+1. `CORPUS = process.env.BB_CORPUS_ROOT ?? resolve(ROOT, ".corpus")` — the fallback is kept for a
+   main checkout that really does carry `.corpus`, and the worktree case now resolves.
+2. `root: ".corpus"` → `root: CORPUS`. **The artifact used to stamp a LITERAL**, so a 7-repository
+   run and a 25-repository run were indistinguishable in the file. It now names the directory the
+   numbers came from.
+
+Regenerated on this HEAD:
 
 ```
-$ npx tsx script/m14/incoming-gate.ts scss scss 0
-population: 4433 parsed of 4433 (corpus has 4433 .scss files across 25 repos; stride sample)
+$ BB_CORPUS_ROOT=/home/ishaq2321/bb_tests/repositories bun run script/m14/scss-population.ts
+  tracked 4435 · admitted 4433 · repositoriesCarrying 25 · overCap 2 · duplicateRealpath 0
+  root: /home/ishaq2321/bb_tests/repositories
+  population: parsed=4433/4433 admitted=4433 exts=scss index=yes
 ```
+
+That now agrees with the gate's live line **exactly**, which is the reconciliation the artifact
+exists to make possible.
+
+**THE CONTROL, because a generator that "works" proves nothing until it can fail.** Run with the
+variable unset, the fixed script must refuse rather than write:
+
+```
+$ env -u BB_CORPUS_ROOT bun run script/m14/scss-population.ts
+NO CORPUS at <worktree>/.corpus — the population root does not exist
+[exit 5]   and the committed artifact was byte-identical afterwards
+```
+
+Exit 5 and no write, so a run against an absent corpus cannot silently re-stamp a population.
 
 **Falsifier:** re-run `script/m14/scss-population.ts` and compare its `admitted` against the
 gate's printed population on the same HEAD. If they disagree, one of them is measuring a
@@ -139,26 +183,37 @@ a DEFECT**, and it is the lane's only real repair debt: 27 `@extend` rows whose 
 declared as a rule in the file carrying the directive, so the per-file analyzer owed the
 resolution and did not make it.
 
-### 3b. The falsifier line CONTRADICTS its own counts, and that is recorded not edited
+### 3b. The falsifier line contradicted its own counts — REPORTED, FIXED UPSTREAM, RE-VERIFIED
 
 The census prints, on the same run:
 
 ```
   classes 6 · falsifier hits 27
-  PARTITION EXACT — every wall row is in exactly one named class and every falsifier is quiet
+  PARTITION EXACT — every wall row is in exactly one named class; 27 falsifier hit(s), all inside
+    DEFECT classes (a hit there IS the finding)
 ```
 
-**"falsifier hits 27" and "every falsifier is quiet" are the same line's two halves and they
-cannot both be true.** The cause is a deliberate exclusion in the code, not a random slip:
-`isDefectClass()` (`script/m14/scss-cause-census.ts:405`) exempts `E1b` from the `wallHits` test
-that would put it in `problems`, because `E1b` is a DEFECT class and its falsifier firing IS the
-finding. The exemption is right; the printed sentence is wrong, because it is a fixed string that
-never reads `wallHits`.
+**REPORTED HERE, FIXED UPSTREAM (`94f732a43`), AND RE-VERIFIED LIVE.** Until 2026-12-02 that last
+line was the fixed string `… and every falsifier is quiet`, printed immediately below
+`falsifier hits 27` — two halves of one output that could not both be true. The cause was a
+deliberate exclusion, not a slip: `isDefectClass()` (`scss-cause-census.ts:405`) exempts `E1b` from
+the `wallHits` test because for a DEFECT class its falsifier FIRING IS the finding. **The exemption
+was right; the sentence was wrong, and it was wrong in the direction that flatters the run** —
+which is why it survived review.
 
-**Price:** the verdict is still correct (exit 0, partition exact, 27 rows in exactly one class);
-the SENTENCE beside it over-claims. Left in place rather than patched this round because changing
-a verdict string is a shared-instrument edit and `script/m14/` is another lane's surface — named
-here so a reader does not read the sentence as a measured zero.
+It now has three branches, each reading its own counts. Verified on this HEAD, not taken on trust:
+
+```
+$ bun run script/m14/scss-cause-census.ts --arm=<full dump>
+  classes 6 · falsifier hits 27
+  PARTITION EXACT — …; 27 falsifier hit(s), all inside DEFECT classes (a hit there IS the finding)
+```
+
+**Why it is recorded as a REPORT rather than an edit:** `script/m14/` is shared machinery and a
+verdict string is another lane's surface. Reporting it with the exact line and the reason is why it
+is now fixed for every lane instead of worked around in one.
+
+---
 
 ---
 
@@ -249,44 +304,125 @@ respell has broken a real cross-file extension — which is why the 27 are count
 
 ---
 
-## 6. CITATIONS — measured, and four of the six broken ones were mine
+## 6. CITATIONS — CLOSED, and the classifier that closed them
 
-Every path cited from `docs/analyzers/scss.md` was checked for existence on this HEAD. Ten did
-not resolve; **four were foreign-tree paths** (`src/grammar.json`, `src/parser.c`, `src/list` are
-inside the vendored grammar checkout, and `docs/_sass/docs/code.scss` is a corpus path — not this
-repo's). The remaining six:
+Every path cited from `docs/analyzers/scss.md` is now classified by
+`script/m14/scss-citation-classifier.ts`, which puts **all 59 distinct cited paths** in exactly
+one named class. The class list is the point: a `test -f` sweep cannot tell a foreign path from a
+broken one, and every lane that ran one in this round reported false positives (fsharp 14 of 14
+were its own; bash 3 of 5; the Lead 1 of 3).
 
-| citation | state | disposition |
+```
+$ BB_CORPUS_ROOT=… bun run script/m14/scss-citation-classifier.ts
+  RESOLVES 56 · FOREIGN-TREE 4 · SELF-DISCLOSED 2 · REPOINTABLE 1
+  VERDICT: 0 BROKEN · 1 REPOINTABLE · 0 unclassified
+```
+
+### 6a. The five that were real, and what each became
+
+| citation | was | now |
 | --- | --- | --- |
-| `validation/m12/results/scss-complexity.json` | absent; the doc ITSELF says so at line 175 | self-disclosed absence, correct |
-| `validation/m12/results/scss-grammar-ab.json` | **wrong directory** — the artifact is `validation/m14/results/archive/scss-grammar-ab.json` | real broken citation |
-| `validation/m14/measurements/scss-population.json` | **exists but STALE** (3,490/7 vs 4,433/25) | §1b |
-| `validation/m14/measurements/incoming-whole.tsv` | does not exist under any spelling | real broken citation |
-| `validation/m14/measurements/firing-sweep-26-lanes.ndjson` | does not exist under any spelling | real broken citation |
-| `validation/m14/verification/SCSS-EXTENDED-TYPES.md` | does not exist | real broken citation |
+| `validation/m12/results/scss-grammar-ab.json` | **wrong directory** — the artifact is under `validation/m14/results/archive/` | **REPOINTED** in the doc, 2026-12-02 |
+| `validation/m12/results/scss-complexity.json` | absent; the doc correctly said so | **GENERATED** — `measure-analyzer.ts scss … --ext=.scss --limit=400`; the §"Complexity envelope" now carries a measured table with its load caveat |
+| `validation/m14/measurements/incoming-whole.tsv` | absent, and its quoted row was **unreproducible** | **GENERATED**, one row, with the command that re-derives it |
+| `validation/m14/measurements/firing-sweep-26-lanes.ndjson` | absent, and its `5/10 · 510 · degraded 1` claim was **about a file nobody could open** | **REPLACED** by `firing-sweep-scss-2026-12-02.ndjson`, which holds **one** row and says so in its filename |
+| `validation/m14/verification/SCSS-EXTENDED-TYPES.md` | absent | **REPOINTED** — the ladder was never a separate page; it is in `script/m14/spec/scss-completeness.json` → `coverage.excluded[decorates].from` |
 
-**The instruments that DO exist and were run to produce this page** are
-`script/m14/incoming-gate.ts`, `script/m14/scss-cause-census.ts`,
-`script/m14/run-fixtures.ts`, `script/m14/mutate-analyzer.ts`, and
-`script/m14/fixtures/scss/scss-lane-probe.mts` (added with this page).
+### 6b. Two numbers the artifacts contradicted, and the doc was wrong about both
 
-The four broken artifact citations are **not edited this round** — the doc is append-only and the
-round's rule is that history is recorded, not rewritten. They are named here so the next reader
-does not read a missing file as a measured zero.
+Generating the artifacts is what exposed these — neither was visible while the files were missing:
+
+- **`incoming-whole.tsv`**: the doc quoted `scss 600 8 0 1,185`. The live run at the same 600-file
+  window reports **3,700 edges, 0 ambiguous, 285 unresolved, TEN types firing**. 1,185 vs 285 is
+  not a spread; and the doc's own in-window edge count (3,521) did not reproduce either — the gate
+  returns **3,700** both with and without `--index`, so this is not the per-file-vs-index scope gap
+  that separates other lanes' arms. Both corrected in place with the command that re-derives them.
+- **`firing-check`**: the doc said 2,245 edges. Two runs on this HEAD return **7/10 · 2,236 · 0
+  degraded**, byte-identical. Superseded to 2,236.
+
+**A NOTE ON MY OWN FIRST DRAFT OF THE ARTIFACT.** I wrote `typesFired 8` into
+`incoming-whole.tsv` — because the doc said 8. The gate's own TABLE 1 sums to 3,700 over **ten**
+non-zero types. A number copied from the thing being audited is not evidence, and my first version
+of that file was exactly the defect it was written to fix. It is corrected to 10, and the file
+records that history rather than hiding it.
+
+### 6c. Why a zero here is evidence: the plant
+
+A classifier that reports `0 BROKEN` is worth nothing until it is shown to see a defect. Two
+controls run every time:
+
+- **POSITIVE** — a path that cannot exist must classify BROKEN. It fires.
+- **NEGATIVE** — a real path must classify RESOLVES. It holds.
+
+And the end-to-end plant, run against the doc itself:
+
+```
+$ printf '…PLANT: `validation/m14/measurements/PLANTED-2.json`…' >> docs/analyzers/scss.md
+  VERDICT: 1 BROKEN · 1 REPOINTABLE      (was 0 BROKEN)
+$ restore
+  VERDICT: 0 BROKEN · 1 REPOINTABLE
+```
+
+So the sweep demonstrably moves 0 → 1 on a planted plain citation and back.
+
+**The classifier's own bug, found by using it.** Fixing the doc re-broke the classifier: the
+correction sentence says "REPOINTED … from `<old path>`", which put the stale path inside the
+disclosure window and reclassified a REPOINTABLE citation as SELF-DISCLOSED — i.e. fixing the doc
+made the instrument lose the finding. An explicit known repoint is now decided by the map **before**
+the prose heuristic runs. That is recorded here because it is the same defect class as everything
+else on this page: a string decided what a lookup should have decided.
+
+### 6d. The two that remain SELF-DISCLOSED, and are correct
+
+`firing-sweep-26-lanes.ndjson` and `SCSS-EXTENDED-TYPES.md` still appear in the doc — inside the
+sentences that **retire** them ("DID NOT EXIST", "a file that never existed"). A citation named in
+the sentence that kills it is a retired citation, not a broken one, and the classifier has a class
+for it so the two are never folded together.
+
+**The instruments run to produce this page:** `script/m14/incoming-gate.ts`,
+`script/m14/scss-cause-census.ts`, `script/m14/scss-citation-classifier.ts`,
+`script/m14/scss-population.ts`, `script/m14/fixtures/scss/scss-lane-probe.mts`,
+`script/m14/run-fixtures.ts`, `script/m14/mutate-analyzer.ts`, `script/m12/measure-analyzer.ts`,
+`script/m14/firing-check.ts`, and `validation/m14/fixtures/scss/scss-relationship-census.ts`.
 
 ---
 
 ## 7. WHAT WOULD FALSIFY THIS PAGE
 
-- **The gate's population line stops reading 4,433/25** → §1 is stale and the artifact in §1b may
-  have been regenerated; re-run the `git ls-files` count.
+- **The gate's population line stops reading 4,433/25** → §1 is stale; re-run the `git ls-files`
+  count and `scss-population.ts`. The two must agree, and §1b's control is what makes a mismatch
+  visible instead of silent.
+- **`scss-population.ts` runs without `BB_CORPUS_ROOT` and writes a file** → §1b's control has
+  regressed; it must exit 5 and write nothing.
 - **`scss-cause-census.ts` exits 7** → the partition no longer reconciles and §3's six classes
   are wrong by definition.
-- **`falsifier hits` and `every falsifier is quiet` stop disagreeing** → §3b has been fixed, and
-  that line should be removed from this page rather than left claiming a defect that is gone.
+- **`scss-citation-classifier.ts` reports a nonzero BROKEN count** → §6 is no longer closed; and if
+  the POSITIVE control stops firing, the zero is meaningless rather than good.
 - **`E1b` reaches 0 without a respell change** → §5's price is wrong.
 - **`extend-target-recovered-from-broken-node` or `placeholder-selectors-and-extend` goes red** →
   the traps in §4 were measured on source that no longer represents the grammar.
+- **`incoming-whole.tsv`'s `typesFired` stops summing to its `edges`** → §6b's correction (10 types,
+  3,700 edges) no longer describes the run; re-derive with the command in that file's header.
 - **Any instrument above without `BB_CORPUS_ROOT` exported** → it reads nothing and every number
   it prints is about an empty corpus. This is the one mistake that makes the whole page wrong at
   once, and it is the first line of this file for that reason.
+
+---
+
+## 8. THE ONE THING THIS LANE CANNOT CLOSE, and whose it is
+
+`causeOK` is still **0** on the live run, and clause 2/3 still pass because *no analyzer emits the
+`baseBeyondRunScope` claim the six rulings are keyed to* — not this lane, and not the closed erlang
+lane either. The 553-row partition in §3 is therefore a **correct accounting of the wall that the
+gate cannot yet read**, not a claim that the gate reads it.
+
+This is a **lead-level defect, inherited**, and it is recorded here rather than fixed because
+`script/m14/incoming-rule.ts`'s claim vocabulary and the gate's clause 3 are shared machinery.
+What this lane supplies is the half it owns: an exact partition (177 + 166 + 128 + 44 + 27 + 11 =
+553), a runnable instrument (`scss-cause-census.ts`, exit 7 on an unclassified row), and a falsifier
+per class. What it cannot supply alone is an emission of the claim kind.
+
+**Stated plainly so nobody reads a green clause as an achievement:** if the gate ever starts
+reading cause claims, this lane's `causeOK` should become 553 and `unresolved` should fall by the
+same amount, with the partition unchanged. If it does not, the wiring is wrong rather than the
+counts.

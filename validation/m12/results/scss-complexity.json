@@ -1,0 +1,78 @@
+{
+  "schemaVersion": 1,
+  "kind": "per_analyzer_complexity:scss",
+  "fixtureDir": "validation/m12/fixtures/scss",
+  "corpusDir": "/home/ishaq2321/bb_tests/repositories",
+  "corpusManifest": {
+    "corpusDir": "/home/ishaq2321/bb_tests/repositories",
+    "fileCount": 400,
+    "extensions": [
+      ".scss"
+    ],
+    "extensionFiltered": true,
+    "minBytes": 1,
+    "maxBytes": 1048576,
+    "limit": 400,
+    "totalBytes": 1663794,
+    "avgBytes": 4159,
+    "maxFileBytes": 163338,
+    "setDigest": "f725fb9383ca8413"
+  },
+  "nproc": 8,
+  "loadRule": "#909: a complexity row is only scorable with its load context and its file set. Each run records loadAvg1 after a bounded wait for load <= quietLoadTarget; loadQuiet=false means the box was busy and the throughput numbers are advisory. corpusManifest records the set digest, size distribution and extension filter, so a number can be re-derived instead of trusted. A row whose manifest.extensionFiltered is false measures EVERY file in the directory under this language's name.",
+  "runs": [
+    {
+      "name": "fixtures",
+      "measurement": {
+        "name": "fixtures:scss",
+        "wallTimeMs": 1487.817478,
+        "userCpuMs": 428.878,
+        "systemCpuMs": 361.305,
+        "peakRssBytes": 268959744,
+        "rssDeltaBytes": 224231424,
+        "databaseBytes": null,
+        "files": 1,
+        "symbols": 7,
+        "relationships": 6,
+        "filesPerSecond": 0.6721254554317045,
+        "symbolsPerSecond": 4.704878188021931,
+        "relationshipsPerSecond": 4.032752732590227,
+        "loadAvg1": 8.54,
+        "loadAvgRetried": true,
+        "loadWaitedMs": 120069,
+        "quietLoadTarget": 4,
+        "loadQuiet": false,
+        "userCpuMsPerFile": 428.878
+      },
+      "symbols": 7,
+      "relationships": 6
+    },
+    {
+      "name": "corpus_subset",
+      "measurement": {
+        "name": "corpus_subset:scss",
+        "wallTimeMs": 18716.803682,
+        "userCpuMs": 23962.931,
+        "systemCpuMs": 1535.766,
+        "peakRssBytes": 740552704,
+        "rssDeltaBytes": -334356480,
+        "databaseBytes": null,
+        "files": 400,
+        "symbols": 10271,
+        "relationships": 6080,
+        "filesPerSecond": 21.371170355581654,
+        "symbolsPerSecond": 548.758226805448,
+        "relationshipsPerSecond": 324.84178940484117,
+        "loadAvg1": 13.73,
+        "loadAvgRetried": true,
+        "loadWaitedMs": 120110,
+        "quietLoadTarget": 4,
+        "loadQuiet": false,
+        "userCpuMsPerFile": 59.9073275
+      },
+      "symbols": 10271,
+      "relationships": 6080
+    }
+  ],
+  "note": "Complexity envelope per analyzer: wall time, symbols/s, relationships/s, peak RSS. Budgets are declared per analyzer in docs/analyzers/."
+}
