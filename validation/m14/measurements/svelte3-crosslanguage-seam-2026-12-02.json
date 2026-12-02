@@ -1,0 +1,181 @@
+{
+  "instrument": "script/m14/svelte3-crosslanguage-seam.ts",
+  "at": "2026-12-02T23:22:54.563Z",
+  "project": {
+    "files": [
+      "greeter.ts",
+      "Widget.svelte"
+    ],
+    "svelteScriptStartsAtLine": 6,
+    "helperCallLine": 10,
+    "ctorCallLine": 11
+  },
+  "filesIndexed": [
+    {
+      "language": "svelte",
+      "n": 1
+    },
+    {
+      "language": "typescript",
+      "n": 1
+    }
+  ],
+  "rows": [
+    {
+      "type": "calls",
+      "line": 10,
+      "confidence": 0.5,
+      "isCrossLanguage": 1,
+      "isCrossFile": 1,
+      "bridge": "import-path",
+      "srcLang": "svelte",
+      "tgtLang": "typescript",
+      "targetExternal": "helper"
+    },
+    {
+      "type": "calls",
+      "line": 10,
+      "confidence": 0.9,
+      "isCrossLanguage": 0,
+      "isCrossFile": 0,
+      "bridge": null,
+      "srcLang": "svelte",
+      "tgtLang": null,
+      "targetExternal": "local"
+    },
+    {
+      "type": "contains",
+      "line": 6,
+      "confidence": 1,
+      "isCrossLanguage": 0,
+      "isCrossFile": 0,
+      "bridge": null,
+      "srcLang": "typescript",
+      "tgtLang": "typescript",
+      "targetExternal": "value"
+    },
+    {
+      "type": "contains",
+      "line": 9,
+      "confidence": 1,
+      "isCrossLanguage": 0,
+      "isCrossFile": 0,
+      "bridge": null,
+      "srcLang": "svelte",
+      "tgtLang": null,
+      "targetExternal": "local"
+    },
+    {
+      "type": "contains",
+      "line": 10,
+      "confidence": 1,
+      "isCrossLanguage": 0,
+      "isCrossFile": 0,
+      "bridge": null,
+      "srcLang": "svelte",
+      "tgtLang": null,
+      "targetExternal": "total"
+    },
+    {
+      "type": "contains",
+      "line": 11,
+      "confidence": 1,
+      "isCrossLanguage": 0,
+      "isCrossFile": 0,
+      "bridge": null,
+      "srcLang": "svelte",
+      "tgtLang": null,
+      "targetExternal": "c"
+    },
+    {
+      "type": "exports",
+      "line": 1,
+      "confidence": 1,
+      "isCrossLanguage": 0,
+      "isCrossFile": 1,
+      "bridge": null,
+      "srcLang": null,
+      "tgtLang": "typescript",
+      "targetExternal": "helper"
+    },
+    {
+      "type": "exports",
+      "line": 5,
+      "confidence": 1,
+      "isCrossLanguage": 0,
+      "isCrossFile": 1,
+      "bridge": null,
+      "srcLang": null,
+      "tgtLang": "typescript",
+      "targetExternal": "Counter"
+    },
+    {
+      "type": "imports",
+      "line": 7,
+      "confidence": 1,
+      "isCrossLanguage": 0,
+      "isCrossFile": 0,
+      "bridge": null,
+      "srcLang": "svelte",
+      "tgtLang": null,
+      "targetExternal": "helper"
+    },
+    {
+      "type": "imports",
+      "line": 7,
+      "confidence": 1,
+      "isCrossLanguage": 0,
+      "isCrossFile": 0,
+      "bridge": null,
+      "srcLang": "svelte",
+      "tgtLang": null,
+      "targetExternal": "Counter"
+    },
+    {
+      "type": "instantiates",
+      "line": 11,
+      "confidence": 0.5,
+      "isCrossLanguage": 1,
+      "isCrossFile": 1,
+      "bridge": "import-path",
+      "srcLang": "svelte",
+      "tgtLang": "typescript",
+      "targetExternal": "Counter"
+    },
+    {
+      "type": "uses",
+      "line": 14,
+      "confidence": 0.95,
+      "isCrossLanguage": 0,
+      "isCrossFile": 0,
+      "bridge": null,
+      "srcLang": "svelte",
+      "tgtLang": null,
+      "targetExternal": "total"
+    }
+  ],
+  "style": {
+    "cssFactsFromSameBytes": [],
+    "cssFactsSurvivingSeam": [],
+    "cssSelectorSymbolsInSfc": 0,
+    "selectorSymbolRowsInStore": 0,
+    "cssFileSymbols": [
+      "module:widget-copy.css",
+      "type:p",
+      "type:h1"
+    ],
+    "cssSymbolsEarned": [
+      "module|widget-copy.css",
+      "type|p",
+      "type|h1"
+    ],
+    "cssSymbolsSurviving": [],
+    "svelteSymbols": [
+      "class:Widget",
+      "function:local",
+      "constant:total",
+      "constant:c"
+    ]
+  },
+  "failed": 0
+}
