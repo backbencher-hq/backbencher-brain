@@ -123,3 +123,6 @@ ROWS PER CALL SITE — the binding-claim test: 4636 sites, 1115 carrying more th
 
 SUB-0.7 FLOOR: 0 of 10286 rows (0.0%)
 ABSENT: 0 — a measured zero with the control above proven able to fire
+
+1.0-IS-A-NAME CONTROL: 8869 rows at 1.0 · 0 with a NON-NAME target
+  (any confidence) 0 non-name target row(s) in the whole arm

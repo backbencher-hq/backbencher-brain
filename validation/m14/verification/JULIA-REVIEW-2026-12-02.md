@@ -555,3 +555,105 @@ grep-able anti-pattern is a comment asserting "the qualified path is the identit
 like rigour and is the bug.**
 
 **Julia is closed.**
+
+---
+
+## PASS 3 — the confidence column gets a verdict, and it is HONEST
+
+Pass 2 recorded the gap and left it: *"julia marks 100% of `calls` at 1.0 — give that a verdict."* This is
+the verdict, measured at the **emission sites**, on **two declared arms**, with two controls.
+
+**HEAD measured at:** `0e0fce7cb`.
+
+### Why the histogram could not answer it
+
+A flat column has two readings and a histogram cannot separate them:
+
+- **(A) honest** — 1.0 means "I am certain this relation was **written**", so emission-certainty and
+  resolution-certainty are different columns;
+- **(B) decoration** — the number is typed at each site and never exercised.
+
+The honesty contract's test (*a distribution dominated by sub-0.7 rows is a heuristic, not a fact*) is
+satisfied trivially here and therefore proves nothing either way. **The discriminating measurement is not the
+distribution. It is: for every class where the analyzer COULD be wrong about WHICH declaration a name means,
+does the emitted 1.0 claim a BINDING, or only a SPELLING?**
+
+**And it must be measured at the site, never from the store:** `parallel-indexer.ts:6486` writes
+`rel.confidence || 1.0`, so a forgotten field and a stated 1.0 are the same cell in `brain_relationship`. The
+audit therefore reads `real-julia-analyzer.ts` and the emitted rows, not the index.
+
+### The census, two arms, declared
+
+Instrument: `script/m14/julia3-confidence-census.ts`. Evidence:
+`validation/m14/measurements/julia3-confidence-df-2026-12-02.{txt,json}` (73 files, 10,286 edges) and
+`…julia3-confidence-julia120-2026-12-02.{txt,json}` (120 contiguous files of the `julia` repo, 35,862 edges).
+
+**The second arm exists because the first cannot reach one of the four named classes.** `DataFrames.jl`
+contains **zero** `ccall` — a class the population cannot reach is not measured, and projecting it would be
+exactly the error this campaign keeps paying for. The `julia` prefix was chosen because the alphabetically
+first ~25 files (`base/array.jl`, `base/asyncevent.jl`, `base/atomics.jl`, `base/Base_compiler.jl`) carry it.
+
+```
+type          DF.jl    julia-120   distinct confidence values
+calls          6,007     18,692     1.0
+references     2,342      9,174     1.0 (2,303/9,030) · 0.95 (39/144)
+uses           1,308      3,989     0.9
+contains         147      1,820     1.0
+imports          216        112     1.0
+exports           66        825     1.0
+extends           44        335     1.0
+instantiates      70        513     0.9
+decorates         51        384     1.0
+part_of           35         18     1.0
+```
+
+**Three values in the whole lane: 1.0, 0.95, 0.9. Sub-0.7 floor 0 of 10,286 and 0 of 35,862.**
+
+### The four classes that were named, each answered
+
+| doubt class | rows (DF / julia-120) | conf | verdict |
+| --- | ---: | --- | --- |
+| **multi-method dispatch** | 2 / 14 | **1.0** | the target is the **written leaf**; `f(x)` emits `calls -> f`, never a chosen method. N methods of one name is ONE binding in julia — there is no choice to be unsure between. |
+| **`Base.<leaf>` alias** (the pass-2 fix) | inside cross-owner | **1.0** | the fix changed which spelling the **declaration** publishes; it changed no call site and no target. **A leaf-matched call is certain about the spelling by construction** — the leniency is the gate's `--binding-collapse`, a resolution rule, not an emission one. |
+| **ambiguous leaf** (cross-owner) | 1,843 / 7,568 | **1.0** | the row carries the bare name and claims no owner. **Structural proof that no binding is claimed: 1,115 of 4,636 call sites carry more than one `calls` row, and every extra row is a SECOND WRITTEN INVOCATION on the same line** (`DataFrame(rand(1:10^4, 10^7, 4), :auto)` → two calls), never a second candidate for one invocation. |
+| **the 513-row cross-owner channel** | 1,843 / 7,568 contain it | **1.0** | these are the rows a receiver channel would resolve. The two columns are consistent because they answer different questions: *was this call written?* (yes — 1.0) vs *which of the 7 `show` declarations?* (unknown — `ambiguous`). |
+| **`ccall` into C** | 0 / **918** | **1.0** | the C symbol gets its own edge (`calls -> jl_stored_inline`) with `isForeignCall`/`foreignSymbol`/`foreignLibrary`. The literal states the symbol, so the spelling is certain; **the edge does not claim a Julia binding**, which is what makes 1.0 correct. 37 of the 918 are also `bare:declared-nowhere` — a C symbol matching no Julia declaration, which is the expected shape. |
+
+**No site emits a guess at 1.0.** The analyzer has no resolution branch to guess in: where it cannot name a
+binding it publishes the spelling and the gate records the ambiguity. **So no fixture and no mutant are owed**
+— this is a measurement of what the sites already do.
+
+### Two controls, because a zero is only a deliverable if the instrument can fire
+
+1. **The absent-confidence detector** is exercised against six planted records (number, 0-free number,
+   `undefined`, `null`, `NaN`, string `"1.0"`) before any corpus row is read, and all six are distinguished.
+   **`ABSENT 0` is therefore a measured zero and not a detector that never looks** — and it accounts for
+   `parallel-indexer.ts:6486`, whose fill rule would otherwise make this the one defect the census could not
+   see.
+2. **The 1.0-is-a-name control:** a 1.0 row whose target is a span, a newline or a `$(…)` splice would be a
+   fabrication at maximum certainty. Measured: **8,869 rows at 1.0 (DF) / 31,216 (julia-120), 0 with a
+   non-name target**, and **0 non-name target rows at ANY confidence** in the whole arm.
+
+### What the verdict does NOT claim
+
+**A 1.0 means the relation was WRITTEN, not that the edge RESOLVES.** The whole-population arm reads 111,762
+resolved of 241,349 edges (46.3%) with 66,191 ambiguous, so *"100% at 1.0"* must never be read as *"100%
+correct"*. The honest reading of julia's flat column: **the lane emits no low-confidence row because it emits
+no inferred row.**
+
+**Written into `docs/analyzers/julia.md` under a new `## Confidence` section**, which the page did not have —
+the doc-table gate is unaffected (it locates tables by header: `Relationship type/Emitted?/Files`;
+`type/edges/in-file unique`; `disambiguated/residual/total`; `type/EXISTS/FIRES/CORRECT/LABELLED/RESOLVED` —
+none of which the new section uses).
+
+### The doc-table gate's pre-existing failures, named rather than inherited
+
+`npx tsx validation/m14/fixtures/julia/doc-tables-check.ts` **FAILS at HEAD with 31 mismatches that this pass
+did not create and could not fix**: the doc says *Eleven fixtures / 86 expectSymbols / 82
+expectRelationships / 32 mutants*, the instrument says **12 / 94 / 85 / 33** — i.e. **pass 2's own fourth
+fixture and thirty-third mutant were never transcribed into the doc's §7 cells.** The remaining mismatches
+(`calls targetsDistinct 127 vs 139`, `unresolvedTargets 563 vs 531`, the `incoming-check` block) need
+`census.ts --json` re-run, which is a whole-population arm outside this pass's budget. **Pass 2's ledger
+records "arbiter 11/11 · digest ok" for this lane; it does not record doc-tables-check, and that gate is red.**
+Recorded here as a named residual, not closed, and **not caused by this pass** (verified: those cells are
+byte-identical at `HEAD` and in the working tree).
