@@ -2809,3 +2809,22 @@ become `<file-scope>::notInThisFile`. Inventing an endpoint for a declaration th
 `overrides` self-row and the `from`/`to` keyword rows.
 
 **Lead-verified:** fixtures still **25/25** with the analyzer mid-change.
+
+### R62a — the lead verified css's 150 fix independently, and every arm is right
+
+Not the lane's report — the lead's own probe against the changed analyzer:
+
+```
+undeclared name -> NOW emits?    ["uses:nowhererotate[ext]"]     <- the 150 are now priced rows
+declared name still resolves     ["uses:t::spin"]                <- unchanged, still qualified
+keywords must NOT emit           ["uses:spin[ext]"]              <- ease-in/infinite correctly excluded
+fn tokens must NOT emit          []                              <- steps()/cubic-bezier() emit nothing
+var undeclared (control)         ["references:--neverdeclared[ext]"] <- the asymmetry is GONE
+```
+
+**The fourth line is the one that proves the vocabulary is doing work**: `.a{animation: spin 2s ease-in
+infinite}` emits **only** `spin`, so removing the resolution gate did not turn `ease-in` and `infinite` into
+references. A fix that emits a row for every token would have been worse than the bug.
+
+**The fifth line is the control**: `var(--x)` to an undeclared property behaved the same way before and after,
+so the change moved `animation` to meet `var`, not the reverse.
