@@ -2,6 +2,7 @@
 // Scales gracefully and avoids 500ms setup overhead per file
 
 import { createRequire } from "node:module"
+import { SYMBOL_NAME_UNIVERSAL_DENYLIST, SYMBOL_NAME_LANGUAGE_RESERVED, isDenylistedSymbolName } from "./symbol-name-rules"
 const require = createRequire(import.meta.url)
 
 import { cpus } from "os"
@@ -3745,11 +3746,29 @@ export function makeStoreableName(
   isFallbackResult: boolean,
   fileLang: string | undefined,
 ): { denylist: Set<string>; isStoreable: (nm: string | undefined, startLine: number) => boolean } {
-  const denylist = new Set([
-    "this", "super", "self", "Self", "me", "My",
-    "root", "program", "source_file", "module_declaration",
-    "package_manifest", "GlobalScope", "SCSS_FILE_SCOPE",
-  ])
+  // ── D2/D3: read the shared register instead of re-adding what it removed ──
+  //
+  // This literal used to re-declare all seven names the shared module records as
+  // measured-and-re-admitted: self, Self, me, My, root, program, source_file. So the
+  // store path dropped them even though the analyzer had kept them, and the module
+  // whose stated purpose is to be the ONE denylist was imported by nothing.
+  //
+  // Measured: a 2-file fixture declaring self / source_file / root / program / me /
+  // kept stored ONE symbol. Five real declarations were silently discarded with
+  // `error_report` null and a successful run — the worst shape a defect can take,
+  // because nothing downstream can tell a missing symbol from a symbol that was
+  // never declared.
+  //
+  // The language-name decision now comes from the shared module; only the FALLBACK
+  // and JS-family additions stay here, because those are properties of the caller's
+  // input (regex-extracted placeholder text, JS global objects) rather than of the
+  // name.
+  // ONLY the universal set goes in the flat denylist. The language-reserved sets must
+  // NOT be flattened in here: doing so makes `self` refused for JavaScript (it is
+  // reserved only in php) and `program` refused for JavaScript (reserved only in sql),
+  // which is the same conflation that created this defect in the first place. The
+  // per-language half is consulted per symbol in `isStoreable` below.
+  const denylist = new Set<string>(SYMBOL_NAME_UNIVERSAL_DENYLIST)
   if (isFallbackResult) {
     denylist.add("true")
     denylist.add("false")
@@ -3779,6 +3798,8 @@ export function makeStoreableName(
   }
   const isStoreable = (nm: string | undefined, startLine: number): boolean => {
     if (!nm || denylist.has(nm) || nm.length > 500) return false
+    // Language-scoped reservation: `self` is refused for php, kept for lua/python3/rust/zig.
+    if (isDenylistedSymbolName(nm, fileLang ?? "")) return false
     if (startLine < 1) return false
     return !(isFallbackResult ? isIndexArtifactNameStrict(nm) : isIndexArtifactName(nm))
   }
