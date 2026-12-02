@@ -1,0 +1,418 @@
+{
+  "generatedFor": "julia lane — of the non-resolved `calls` rows, how many name a CORPUS-DECLARED binding",
+  "repo": "DataFrames.jl",
+  "corpusRoot": "/home/ishaq2321/bb_tests/repositories",
+  "dump": "validation/m14/measurements/julia-calls-dump-df-2026-12-02.txt",
+  "population": {
+    "filesParsedForDeclaredSet": 73,
+    "threw": 0,
+    "fellBack": 0,
+    "declaredNames": 756
+  },
+  "rows": 4946,
+  "split": {
+    "declared": 2290,
+    "external": 2656,
+    "declaredPct": 46.3
+  },
+  "byOutcome": {
+    "unresolved": {
+      "total": 4359,
+      "declared": 1740,
+      "external": 2619
+    },
+    "ambDeclOnly": {
+      "total": 434,
+      "declared": 434,
+      "external": 0
+    },
+    "ambBoth": {
+      "total": 116,
+      "declared": 116,
+      "external": 0
+    },
+    "bindingVerified": {
+      "total": 37,
+      "declared": 0,
+      "external": 37
+    }
+  },
+  "byShape": {
+    "bare": {
+      "total": 4247,
+      "declared": 1959,
+      "external": 2288
+    },
+    "bang": {
+      "total": 334,
+      "declared": 265,
+      "external": 69
+    },
+    "qualified-other": {
+      "total": 174,
+      "declared": 37,
+      "external": 137
+    },
+    "qualified-base": {
+      "total": 108,
+      "declared": 23,
+      "external": 85
+    },
+    "operator": {
+      "total": 83,
+      "declared": 6,
+      "external": 77
+    }
+  },
+  "byShapeUnresolvedOnly": {
+    "bare": {
+      "total": 3767,
+      "declared": 1511,
+      "external": 2256
+    },
+    "bang": {
+      "total": 283,
+      "declared": 215,
+      "external": 68
+    },
+    "qualified-other": {
+      "total": 142,
+      "declared": 5,
+      "external": 137
+    },
+    "qualified-base": {
+      "total": 84,
+      "declared": 3,
+      "external": 81
+    },
+    "operator": {
+      "total": 83,
+      "declared": 6,
+      "external": 77
+    }
+  },
+  "topDeclaredTargets": [
+    {
+      "target": "length",
+      "rows": 213
+    },
+    {
+      "target": "parent",
+      "rows": 91
+    },
+    {
+      "target": "eltype",
+      "rows": 74
+    },
+    {
+      "target": "isempty",
+      "rows": 74
+    },
+    {
+      "target": "nrow",
+      "rows": 69
+    },
+    {
+      "target": "DataFrame",
+      "rows": 67
+    },
+    {
+      "target": "copy",
+      "rows": 64
+    },
+    {
+      "target": "eachcol",
+      "rows": 62
+    },
+    {
+      "target": "view",
+      "rows": 60
+    },
+    {
+      "target": "size",
+      "rows": 59
+    },
+    {
+      "target": "Vector",
+      "rows": 57
+    },
+    {
+      "target": "push!",
+      "rows": 54
+    },
+    {
+      "target": "ncol",
+      "rows": 53
+    },
+    {
+      "target": "index",
+      "rows": 48
+    },
+    {
+      "target": "first",
+      "rows": 48
+    },
+    {
+      "target": "haskey",
+      "rows": 45
+    },
+    {
+      "target": "isequal",
+      "rows": 38
+    },
+    {
+      "target": "_names",
+      "rows": 36
+    },
+    {
+      "target": "similar",
+      "rows": 32
+    },
+    {
+      "target": "propertynames",
+      "rows": 31
+    },
+    {
+      "target": "map",
+      "rows": 31
+    },
+    {
+      "target": "Dict",
+      "rows": 30
+    },
+    {
+      "target": "last",
+      "rows": 28
+    },
+    {
+      "target": "axes",
+      "rows": 28
+    },
+    {
+      "target": "keys",
+      "rows": 24
+    },
+    {
+      "target": "firstindex",
+      "rows": 23
+    },
+    {
+      "target": "eachrow",
+      "rows": 22
+    },
+    {
+      "target": "NamedTuple",
+      "rows": 22
+    },
+    {
+      "target": "get",
+      "rows": 22
+    },
+    {
+      "target": "deleteat!",
+      "rows": 21
+    },
+    {
+      "target": "select",
+      "rows": 21
+    },
+    {
+      "target": "repeat",
+      "rows": 20
+    },
+    {
+      "target": "join",
+      "rows": 20
+    },
+    {
+      "target": "findfirst",
+      "rows": 18
+    },
+    {
+      "target": "unique",
+      "rows": 18
+    },
+    {
+      "target": "issorted",
+      "rows": 18
+    },
+    {
+      "target": "copyto!",
+      "rows": 17
+    },
+    {
+      "target": "pairs",
+      "rows": 16
+    },
+    {
+      "target": "select!",
+      "rows": 16
+    },
+    {
+      "target": "hasproperty",
+      "rows": 16
+    }
+  ],
+  "topExternalTargets": [
+    {
+      "target": "throw",
+      "rows": 189
+    },
+    {
+      "target": "ArgumentError",
+      "rows": 171
+    },
+    {
+      "target": "assert",
+      "rows": 99
+    },
+    {
+      "target": "typeof",
+      "rows": 89
+    },
+    {
+      "target": "!",
+      "rows": 69
+    },
+    {
+      "target": "enumerate",
+      "rows": 59
+    },
+    {
+      "target": "inbounds",
+      "rows": 54
+    },
+    {
+      "target": "Symbol",
+      "rows": 50
+    },
+    {
+      "target": "collect",
+      "rows": 47
+    },
+    {
+      "target": "all",
+      "rows": 45
+    },
+    {
+      "target": "zip",
+      "rows": 43
+    },
+    {
+      "target": "getfield",
+      "rows": 40
+    },
+    {
+      "target": "string",
+      "rows": 35
+    },
+    {
+      "target": "test",
+      "rows": 35
+    },
+    {
+      "target": "testset",
+      "rows": 32
+    },
+    {
+      "target": "any",
+      "rows": 31
+    },
+    {
+      "target": "fill",
+      "rows": 29
+    },
+    {
+      "target": "test_throws",
+      "rows": 29
+    },
+    {
+      "target": "Ref",
+      "rows": 28
+    },
+    {
+      "target": "Not",
+      "rows": 28
+    },
+    {
+      "target": "zeros",
+      "rows": 28
+    },
+    {
+      "target": "nospecialize",
+      "rows": 26
+    },
+    {
+      "target": "eachindex",
+      "rows": 25
+    },
+    {
+      "target": "ismissing",
+      "rows": 23
+    },
+    {
+      "target": "Tables.allocatecolumn",
+      "rows": 23
+    },
+    {
+      "target": "Int",
+      "rows": 22
+    },
+    {
+      "target": "rand",
+      "rows": 20
+    },
+    {
+      "target": "fill!",
+      "rows": 19
+    },
+    {
+      "target": "All",
+      "rows": 18
+    },
+    {
+      "target": "sum",
+      "rows": 17
+    },
+    {
+      "target": "Random.seed!",
+      "rows": 16
+    },
+    {
+      "target": "String",
+      "rows": 16
+    },
+    {
+      "target": "Base.OneTo",
+      "rows": 15
+    },
+    {
+      "target": "DimensionMismatch",
+      "rows": 15
+    },
+    {
+      "target": "ntuple",
+      "rows": 15
+    },
+    {
+      "target": "PooledArray",
+      "rows": 14
+    },
+    {
+      "target": "min",
+      "rows": 14
+    },
+    {
+      "target": "Set",
+      "rows": 14
+    },
+    {
+      "target": "Cols",
+      "rows": 14
+    },
+    {
+      "target": "ones",
+      "rows": 14
+    }
+  ]
+}

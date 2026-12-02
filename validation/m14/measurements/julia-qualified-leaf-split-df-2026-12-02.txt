@@ -1,0 +1,32 @@
+unresolved `calls` rows: 4359  (DataFrames.jl)
+  LEAF-ONLY       declared in corpus, but only as Base.<leaf>    1675  ← FIXABLE NAME SHAPE
+  BARE-OK         a bare declaration exists elsewhere              0
+  NOWHERE         no corpus file declares it at all             2684  ← EXTERNAL FLOOR
+
+  of the LEAF-ONLY class:
+    Base/Core extension (bare-visible via 'using Base')         1675  ← FIXABLE, no receiver needed
+    TYPE-owned name (a property/field: only a receiver names it)     0  ← needs a receiver channel
+
+  top LEAF-ONLY (a bare call can never reach these):
+     213  length
+      74  eltype
+      74  isempty
+      64  copy
+      62  eachcol
+      60  view
+      59  size
+      57  Vector
+      54  push!
+      48  first
+      45  haskey
+      38  isequal
+      32  similar
+      31  propertynames
+      31  map
+      30  Dict
+      28  last
+      28  axes
+      24  keys
+      23  firstindex
+
+  top TYPE-OWNED (needs a receiver, NOT a name-shape fix):

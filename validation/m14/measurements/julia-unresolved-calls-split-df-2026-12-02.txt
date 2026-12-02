@@ -1,0 +1,60 @@
+census — 4946 non-resolved `calls` rows over DataFrames.jl
+declared set: 756 names from 73 file(s), 0 threw, 0 fell back
+
+  DECLARED (fixable)     2290  46.3%
+  EXTERNAL (floor)       2656  53.70%
+
+  outcome               rows  declared  external
+  unresolved            4359      1740      2619
+  ambDeclOnly            434       434         0
+  ambBoth                116       116         0
+  bindingVerified         37         0        37
+
+  shape                 rows  declared  external
+  bare                  4247      1959      2288
+  bang                   334       265        69
+  qualified-other        174        37       137
+  qualified-base         108        23        85
+  operator                83         6        77
+
+  UNRESOLVED-ONLY, by shape (the fixable class, no ambiguous rows mixed in):
+  shape                 rows  declared  external
+  bare                  3767      1511      2256
+  bang                   283       215        68
+  qualified-other        142         5       137
+  qualified-base          84         3        81
+  operator                83         6        77
+
+  top DECLARED targets (name model failed to reach a corpus declaration):
+      213  length
+       91  parent
+       74  eltype
+       74  isempty
+       69  nrow
+       67  DataFrame
+       64  copy
+       62  eachcol
+       60  view
+       59  size
+       57  Vector
+       54  push!
+       53  ncol
+       48  index
+       48  first
+
+  top EXTERNAL targets (no corpus file declares them):
+      189  throw
+      171  ArgumentError
+       99  assert
+       89  typeof
+       69  !
+       59  enumerate
+       54  inbounds
+       50  Symbol
+       47  collect
+       45  all
+       43  zip
+       40  getfield
+       35  string
+       35  test
+       32  testset
