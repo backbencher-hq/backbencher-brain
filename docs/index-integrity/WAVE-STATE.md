@@ -131,3 +131,49 @@ Open by owner:
 - **fixer-analyzer** (dead, needs resume): W6, W7, A2, A4, G1, G2/G3/G4, G9, H2, I9, J6
 - **fixer-tools** (running): D7, L7/L8, B4/C4/C5, F7, D4
 - **never launched**: E1–E9, F1–F5, G5/G6/G7/G10/G11
+
+## Wave-4 additions (lead + both fixers)
+
+| id | what | before → after |
+|---|---|---|
+| **R6** | a run that died in the derived phases certified `complete`, and a no-op run PROMOTED partial→complete | post-parse status is now honestly `partial`; no-op preserves the stored status |
+| **A4** | every indexing error stored twice, compounding per run | 64 published / 32 distinct → 32; simulated 2 runs 32→64 with new timestamps (a real repeat is a new fact) |
+| **W7** | code declarations outside the snippet list carried no body | 0 of 13,459 → languages-gated admission; cost measured first: 3,426 symbols / **3.29 MB**, vs 19.1 MB if markdown/json prose were admitted |
+| **W6** | a bash `local` became a file-level symbol | `792d28914` |
+| **I9** | cross-language reconstructed every endpoint language as the literal `"unknown"` | `411e342f5` |
+| **L8** | orphan ranking put untrustworthy rows first | demotion runs BEFORE the page cut (cutting first was the actual defect) |
+| **J6, A2** | closed as verified | `080db922e` |
+| **D4, G2, G4, other** | fixer-tools/fixer-analyzer refinements | see their commits |
+
+### W7 is the clearest instance of the campaign's actual bug
+
+The `SNIPPET_KINDS` list excluded `type` with the justification "in lodash these are markdown
+section headings". That is true — and it is a statement about **markdown**, not about
+TypeScript. One list was asked to answer a question that has two answers, so 10,957 real
+TypeScript `type` declarations got no body while markdown headings would have got one if the
+kind had been admitted.
+
+The fix is not a bigger list; it is asking the question per (kind, language). The measured
+difference is 3.29 MB versus 19.1 MB — the gate is the difference between a defensible
+change and a bad one, and that is why the cost was measured before the fix was written
+rather than after.
+
+Same shape as G1 (markdown prose names), same shape as L6 (a name match is not a binding),
+same shape as W1 (a symbol extent is not a file length). **The campaign's defect class is not
+"wrong data" — it is one field being read as the answer to two questions.**
+
+## Gate state
+
+| gate | state |
+|---|---|
+| `validation/index-integrity/verify-backbone.ts` | **38/38** — grew from 31 because 3 checks could not fail |
+| `validation/index-integrity/verify-symbol-name-admission.ts` | **16/16**, including a stale-build self-check that caught its own instrument |
+| `npx tsc --noEmit` | clean |
+| `script/m64/verify-actionability.ts` | 50/50, now wired into `npm run verify` |
+
+## Outstanding before a full reindex
+
+Four landed fixes only take effect on reindex and MUST NOT be measured against the current
+store: **W1** (line_count), **W2/W3/W4** (truncation), **W19** (362 ignored files / 15,049
+symbols to purge), **W7** (snippet kinds). Any line-based or population-based measurement
+taken against the current DB is stale for those four.
