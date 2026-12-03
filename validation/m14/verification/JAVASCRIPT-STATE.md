@@ -269,6 +269,80 @@ Fixtures **104/104** · lane mutants **12 of 12 caught, 0 survived** · `tsc` **
 3. **A second instrument gap, measured:** `script/m14/chunked-incoming.cjs:63` invokes the gate as
    `[lang, ext, "0", --repo=…]` and **never passes `--index`** — so the chunked fallback runner
    *cannot* produce the index arm at all. Wiring it is a one-line change; not made here.
+3b. **MY OWN DERIVER WAS THE DEFECT, TWICE, AND BOTH WERE FOUND AFTER THE "PASS".**
+   `sliced-declaration.ts:196` hardcoded `index=no`, so every declaration this generator ever wrote
+   claimed the indexless arm whatever arm was measured (fixed). `:246` computed
+   `wall = ambDecl + unres + bindOK + causeOK` — an over-count of 723,062 (133.0%) that priced six
+   labels with a residual of ZERO (fixed). **The `clause 3 ok` this lane reported was measured on a
+   DEGRADED run and that is the sixth way this round's own instrument lied.** See §7.
+
 4. **Fixtures contain a real, filed cause for bash** (`bash/array-element-binding` etc., **7 failures**)
    that is **pre-existing at HEAD** — proved by reverting my two files in a single call and re-running.
    Not this lane's defect; reported so it is not mistaken for one.
+
+---
+
+## 7. THE SIXTH MAGNITUDE, AND THE ONE THAT CLEARED US
+
+**The 543,851 was the regex fallback. The 553,977 is the analyzer. The difference is one 889 KB
+minified vendor file.** Said plainly, because the brief asked for it plainly:
+
+```
+wagtail/wagtail/contrib/table_block/static/table_block/js/vendor/handsontable-6.2.2.full.min.js
+  889,211 bytes · 159 KB UNDER the 1 MiB cap · parses cleanly and deterministically in isolation
+  that file alone: 33,819 edges · 995 symbols · root=program · errors=false
+```
+
+It was **not** size. The regex fallback fired under **memory pressure** (12 of 15 GB used), and
+`incoming-gate.ts:1578` records the asymmetry in its own words: *"regex fallback EMITS ROWS -> INFLATES
+the residual; basic parse result (on timeout) EMITS NOTHING -> DEFLATES the population."* **Both were
+live in that one file.** The degraded run emitted 33,819 regex-shaped edges and **10,126 of them
+landed in the wall**, making 543,851 look like complete coverage of a population **33,819 edges
+smaller than the real one**.
+
+| arm | degraded | files | edges | residual | clause 3 |
+| --- | ---: | ---: | ---: | ---: | --- |
+| `index-arm.out` | **1** | 12,394 | 1,621,505 | 543,851 | ok — **the pass I reported, and it was not a pass** |
+| `solo-verify.out` | **0** | 12,394 | 1,655,324 | **553,977** | see §8 |
+| solo (repeat) | **0** | 12,394 | 1,655,324 | 553,977 | identical |
+
+The subtraction is exact on every column, and it was one file both times:
+`1,655,324 − 1,621,505 = 33,819` edges and `553,977 − 543,851 = 10,126` residual.
+
+### The rule this round earns, and it is against the lead and against this lane
+
+**A number that ACCUSES the analyzer is not audited by anyone. A number that CLEARS it is not audited
+either.** FIVE magnitudes this round were **too high** — css "150"→11, scss "27"→16, html "9"→1,
+JS "3.5%"→1.40%, and the declaration's **1,209,332→553,977** (over-count 655,355, 118.3%). **The one
+that was too LOW was erlang's 1,210→14,910 — and it was the one nobody audited.**
+
+**The 543,851 is NOT a sixth too-high magnitude — it is too LOW, by 10,126 (1.83%).** The lead's
+message said "the sixth magnitude that was too high" and that is the one sentence in it the
+arithmetic refuses: `543,851 < 553,977`, so the degraded run CAME IN UNDER the analyzer and **cleared
+it** rather than accusing it. The too-high magnitude is the OLD declaration
+(**1,209,332 → 553,977**, over-count 655,355, 118.3%), which is the fifth on the list, not a sixth.
+
+⇒ **So the count is FIVE too-high and TWO too-low — erlang's 1,210→14,910 and this lane's
+543,851→553,977 — and the two too-low ones are the two that CLEARED work.** That is the sharper
+form of the lead's own rule, and it is the one worth keeping:
+
+**A number that accuses the analyzer is not audited by anyone. A number that clears it is not
+audited either — and it is the one everybody stops reading at.**
+
+### The standing rule, from here
+
+**`degraded: 0` and `clause 3 ok` must both come from the SAME run, or the number is not quoted.**
+Every number in this page now names its `degraded` count beside it.
+
+### Two defects in THIS lane's own deriver, found after the "pass"
+
+1. **`sliced-declaration.ts:196` hardcoded `index=no`** — so every declaration this generator ever
+   wrote claimed the indexless arm whatever arm was actually measured. Re-deriving could not fix the
+   blocker it was supposed to fix. Now read from the gate's own `project index:` **text** line (the
+   `--json` payload does not carry the field — measured), with a **REFUSAL** on a slice that does not
+   state its arm and on a union that **mixes** arms.
+2. **`:246` computed `wall = ambDecl + unres + bindOK + causeOK`** — an over-count of **723,062
+   (133.0%)** that emitted **10 rulings, 6 of them pricing a residual of ZERO** (`contains`,
+   `implements`, `overrides`, `decorates`, `mixes_in`, `part_of`). `bindOK` is a **verified outcome**
+   (the gate's own legend) and `causeOK` is bucket 3 — **a stated cause is not a wall.** The repaired
+   formula is the residual only: **8 rulings, 553,977, EXACT.**
