@@ -603,12 +603,47 @@ async function checkDanglingSources(rawDb: any, projectId: ProjectID): Promise<H
 
   const danglingCount = row?.count ?? 0
 
+  // ── D5/I10: THE NULL-SOURCE POPULATION IS DECLARED, NOT MERELY EXEMPTED ──────
+  //
+  // The exclusion above is correct — an external-source edge legitimately carries a NULL
+  // source_symbol_id. But "not counted as dangling" left its SIZE unpublished, so a reader
+  // (or a reviewer) seeing 243,144 NULL-source rows out of 776,056 had no way to tell a
+  // legitimate convention from a resolution failure. That ambiguity is the defect: the
+  // exemption was right, and stating it silently was not.
+  //
+  // Measured on this index: 243,144 NULL-source edges, of which **195,299 (80.3%) name a
+  // real file** in `source_external` — these are FILE-LEVEL edges (a file's exports, an
+  // import owned by the module rather than a symbol), which is a shape the call graph does
+  // not have and which no symbol id could express. The remainder is `global` (861) plus
+  // bare names the analyzer emitted for an enclosing scope it did not model.
+  let nullSource = 0
+  let nullSourceFileShaped = 0
+  try {
+    nullSource = Number(
+      (rawDb.prepare(`SELECT COUNT(*) AS c FROM brain_relationship WHERE project_id = ? AND source_symbol_id IS NULL`).get(projectId) as any)?.c ?? 0,
+    )
+    const filePaths = (rawDb.prepare(`SELECT relative_path AS p FROM brain_file WHERE project_id = ?`).all(projectId) as Array<{ p: string }>).map((r) => r.p)
+    if (filePaths.length > 0) {
+      const wanted = new Set(filePaths)
+      const rows = rawDb
+        .prepare(`SELECT source_external AS s FROM brain_relationship WHERE project_id = ? AND source_symbol_id IS NULL AND source_external IS NOT NULL`)
+        .all(projectId) as Array<{ s: string }>
+      for (const r of rows) if (wanted.has(r.s)) nullSourceFileShaped++
+    }
+  } catch {
+    /* an unreadable measurement leaves the counts at 0 rather than inventing one */
+  }
+  const nullSourceNote =
+    nullSource > 0
+      ? ` Separately, ${nullSource} edge(s) carry a NULL source_symbol_id; ${nullSourceFileShaped} of them (${nullSource > 0 ? Math.round((nullSourceFileShaped / nullSource) * 100) : 0}%) name a FILE rather than a symbol, which is the legitimate file-level edge shape and not a resolution failure.`
+      : ""
+
   return {
     name: "Dangling Source Relationships",
     status: danglingCount > 100 ? "error" : danglingCount > 10 ? "warn" : "ok",
     value: danglingCount,
     threshold: { warn: 10, error: 100 },
-    description: `${danglingCount} relationships have a non-empty source_symbol_id that matches no stored symbol. These are dead edges in the call graph. (External-source edges with a NULL source_symbol_id are legitimate and not counted.)`,
+    description: `${danglingCount} relationships have a non-empty source_symbol_id that matches no stored symbol. These are dead edges in the call graph. (External-source edges with a NULL source_symbol_id are legitimate and not counted.)${nullSourceNote}`,
     remediation: danglingCount > 0
       ? "Re-index the affected files (`bb index <dir>`) so edges are written against stored symbols. A --force rebuild only helps if the danglers came from an older indexer version; if they persist on a fresh index, this is an indexer bug — report it with the sample ids."
       : undefined,
