@@ -66,9 +66,25 @@ function declaredName(node: any): string {
   // `module X end` — the only one of these that has a `name` field.
   if (node.type === "module_definition" || node.type === "baremodule_definition") {
     const byField = node.childForFieldName("name")
-    if (byField) return byField.text.trim()
+    // ★ AN INTERPOLATED MODULE NAME DECLARES NO STATIC NAME (measured 2026-12-02, pass 3).
+    //
+    // `@eval module $(gensym()) end` is real corpus syntax (julia/stdlib/InteractiveUtils/test/
+    // runtests.jl) — a module whose name is COMPUTED at macro-expansion time. `text.trim()` on that
+    // node returns the literal source `"$(gensym())"`, which is not a name, and the analyzer
+    // correctly publishes no symbol. This oracle published a `contains` row sourced at that text, and
+    // the differential reported it as MISSING for two passes.
+    //
+    // The rule matches the `quotedName` fix in `julia-refs.ts`: the truth side may contribute a row
+    // only when the text can BE a name. A construct whose name is computed is a construct the oracle
+    // does not model, and silence is the honest answer.
+    const asName = (t: string): string => {
+      const v = t.trim()
+      if (v === "" || v.includes("$(") || /[\n\r]/.test(v) || /\s/.test(v)) return ""
+      return v
+    }
+    if (byField) return asName(byField.text)
     const first = kids(node)[0]
-    return first ? first.text.trim() : ""
+    return first ? asName(first.text) : ""
   }
 
   // `struct Circle{T<:Real} <: Shape` — the head is positional. It may be a bare

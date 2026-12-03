@@ -68,7 +68,21 @@ function quotedName(n: any): string {
     const wrapped = plain(kids(inner)[0])
     if (wrapped) return wrapped
   }
-  return n.text.trim()
+  // ★ THE FALLBACK MUST NOT BE RAW SOURCE TEXT (measured 2026-12-02, pass 3).
+  //
+  // This returned `n.text.trim()` for any quote shape the two branches above did not recognise — and
+  // `trim()` removes leading/trailing whitespace but NOT an interior newline. On
+  // `julia/JuliaLowering/test/generators_ir.jl` that produced TWO truth rows whose "target" was the
+  // literal source text `":\n    6"` and `":\n30"`: a symbol-literal `:` followed by a newline and a
+  // line number from an IR snapshot. **A target that is not a name cannot be an edge**, and the
+  // differential reported them as MISSING because no analyzer could ever publish them.
+  //
+  // The rule now: the fallback may return a name ONLY when the text can BE a name — no newline, no
+  // whitespace, and at least one name character. Otherwise the shape names nothing and the truth side
+  // contributes no row, which is the honest answer for a construct the oracle does not model.
+  const raw = n.text.trim()
+  if (/[\n\r]/.test(raw) || /\s/.test(raw)) return ""
+  return hasNameCharacter(raw) ? raw : ""
 }
 
 /** Does this text carry a character a NAME can carry (a letter, a digit, or julia's `_`)? */
