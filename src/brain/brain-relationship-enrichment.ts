@@ -935,6 +935,60 @@ function countStaleInScope(rawDb: any, projectId: ProjectID, scopeIds: string[])
 
 // ─── Pattern Inference (used by enrichRelationships above) ─────────────────
 
+/**
+ * The identifier segments of `name`, lowercased — split on non-alphanumerics and
+ * on camelCase / PascalCase / UPPER_RUN boundaries.
+ *
+ * WHY THIS EXISTS (measured defect, WAVE-2 L5): the pattern matcher used
+ * `name.includes(needle)`, which is a SUBSTRING test over a camelCase
+ * identifier, not a word test. On the real index it labelled
+ * `dominantNewline`, `newestSourceMtime`, `pickNewestRun`, `isNewline` and
+ * `goBuildContext` as `factory_consumer` because `new`/`build` occur inside
+ * `newline`/`newest`/`buildContext`; and it labelled `one`, `onlyObjcRouted`,
+ * `ontologyName` and `oneLine` as `observer` because `^on` matches `one`. Those
+ * are not factory or observer edges — they are accidents of English. Segmenting
+ * first means a value can only fire when the NEEDLE IS A SEGMENT of the name,
+ * which is the weakest claim the vocabulary is actually able to support.
+ */
+function nameSegments(name: string): string[] {
+  if (typeof name !== "string" || name.length === 0) return []
+  const out: string[] = []
+  for (const part of name.split(/[^A-Za-z0-9_$]+/)) {
+    if (part.length === 0) continue
+    // Split camelCase / PascalCase / ACRONYMWord. `matchAll` over the standard
+    // segment regex is what makes `createPhpMemberResolver` -> [create, Php,
+    // Member, Resolver] and `XMLHttpRequest` -> [XML, Http, Request].
+    for (const m of part.matchAll(/[A-Z]+(?![a-z])|[A-Z]?[a-z]+|[0-9]+|[_$]+/g)) out.push(m[0].toLowerCase())
+  }
+  return out
+}
+
+/** True when any segment of `name` equals one of `needles` (both lowercased). */
+function hasSegment(name: string, needles: ReadonlySet<string>): boolean {
+  for (const s of nameSegments(name)) if (needles.has(s)) return true
+  return false
+}
+
+// ── The vocabulary each pattern is allowed to fire on. ──
+//
+// A segment, never a substring: `newline` is one segment (`newline`), so
+// `new` in the set does NOT match it, while `newRow` is [new, Row] and does.
+// `create`/`build` in the set match `findOrCreateFileId` and
+// `buildResolutionTables` — both genuinely construct something — but not
+// `dominantNewline`.
+const CREATION_SEGMENTS = new Set(["factory", "builder", "create", "build", "make", "construct", "new"])
+// `on` matches `onWatchEvent` ([on, Watch, Event]) but not `one` ([one]). The
+// previous regex listed `addListener`/`removeListener` as alternatives while
+// testing a LOWERCASED string, so those two could never match at all; as
+// segments they are `listener`/`add`/`remove` and are expressed that way.
+const OBSERVER_SEGMENTS = new Set([
+  "on", "handle", "listener", "listen", "notify", "emit", "fire", "subscribe", "unsubscribe",
+])
+const CALLBACK_SEGMENTS = new Set(["callback", "handler"])
+const EVENT_SEGMENTS = new Set(["event"])
+const ADAPTER_SEGMENTS = new Set(["adapter", "wrapper", "decorator"])
+const DELEGATE_SEGMENTS = new Set(["delegate", "proxy"])
+
 function inferPattern(row: {
   relationship_type: string
   source_name: string
@@ -944,51 +998,65 @@ function inferPattern(row: {
   source_file: string
 }): RelationshipEnrichment["pattern"] | null {
   const rt = row.relationship_type
-  const sn = (row.source_name || "").toLowerCase()
-  const tn = (row.target_name || "").toLowerCase()
+  const sn = row.source_name || ""
+  const tn = row.target_name || ""
   const st = (row.source_type || "").toLowerCase()
   const tt = (row.target_type || "").toLowerCase()
 
-  // Factory consumer: calls a method on a class whose name contains "Factory" or "Builder"
-  if (rt === "calls" && (tn.includes("factory") || tn.includes("builder") || tn.includes("create") || tn.includes("build") || tn.includes("new"))) {
+  // Factory consumer: calls a symbol whose name SEGMENTS say it constructs.
+  // `tn === ""` is an UNRESOLVED target — there is no callee name to read, so
+  // no factory claim can be made (see the K4 note in processBatch: an
+  // unmeasured input is absent, never a default).
+  if (rt === "calls" && hasSegment(tn, CREATION_SEGMENTS)) {
     return "factory_consumer"
   }
 
-  // Observer / Event handler: calls a method with "on", "handle", "listen", "notify", "emit", "fire"
-  if (rt === "calls" && /^(on|handle|listen|notify|emit|fire|addListener|removeListener|subscribe|unsubscribe)/i.test(tn)) {
+  // Observer: calls a symbol named like a subscription/lifecycle hook.
+  if (rt === "calls" && hasSegment(tn, OBSERVER_SEGMENTS)) {
     return "observer"
   }
 
-  // Callback: source has "callback" or "handler" in name, or target ends with "Callback"
-  if (rt === "calls" && (sn.includes("callback") || sn.includes("handler") || tn.endsWith("callback"))) {
+  // Callback: the SOURCE is named like a callback/handler, or the target does.
+  // NOTE: the source-name arm is a property of the SOURCE symbol, so every
+  // out-edge of a function named `*handler*` receives the same value — it is
+  // not per-edge information (measured: 1,025 rows over 31 distinct sources).
+  // It is kept because it is the only callback signal the index holds, but it
+  // is documented as a source-level claim, not an edge-level one.
+  if (rt === "calls" && (hasSegment(sn, CALLBACK_SEGMENTS) || hasSegment(tn, CALLBACK_SEGMENTS))) {
     return "callback"
   }
 
-  // Event handler: source file is an event handler or target is an event type
-  if (rt === "calls" && (sn.includes("event") || tn.includes("event"))) {
+  // Event handler: source or target is an event-ish symbol.
+  if (rt === "calls" && (hasSegment(sn, EVENT_SEGMENTS) || hasSegment(tn, EVENT_SEGMENTS))) {
     return "event_handler"
   }
 
-  // Adapter / Wrapper: target type is interface/trait and source "implements" it, or source name contains "Adapter"/"Wrapper"
+  // Adapter: `implements` an interface/trait/protocol is a STRUCTURAL claim
+  // (two symbol rows agree), not a name guess — it needs no vocabulary.
   if (rt === "implements" && (tt === "interface" || tt === "trait" || tt === "protocol")) {
     return "adapter"
   }
-  if ((sn.includes("adapter") || sn.includes("wrapper") || sn.includes("decorator")) && rt === "calls") {
+  if (rt === "calls" && hasSegment(sn, ADAPTER_SEGMENTS)) {
     return "adapter"
   }
 
-  // DI injection: source instantiates an interface/trait/abstract class
+  // DI injection: instantiates an ABSTRACT type. UNREACHABLE on the current
+  // index and deliberately left in place: it requires a target symbol_type of
+  // trait|protocol|abstract, and the indexer's symbol_type vocabulary contains
+  // none of the three (measured: 0 rows), while `is_abstract` is 0 on every
+  // row. It will fire if and only if the indexer starts recording those types;
+  // it is not fabricated from a name. See WAVE-2-ENRICHMENT.md.
   if (rt === "instantiates" && (tt === "interface" || tt === "trait" || tt === "abstract" || tt === "protocol")) {
     return "di_injection"
   }
 
-  // Override: relationship is "overrides"
+  // Override: the relationship type IS the evidence.
   if (rt === "overrides") {
     return "override"
   }
 
-  // Delegate: source delegates to target (calls a method and passes its own name or similar)
-  if (rt === "calls" && (sn.includes("delegate") || tn.includes("delegate") || tn.includes("proxy"))) {
+  // Delegate: source or target is named like a delegating/proxying symbol.
+  if (rt === "calls" && (hasSegment(sn, DELEGATE_SEGMENTS) || hasSegment(tn, DELEGATE_SEGMENTS))) {
     return "delegate"
   }
 
