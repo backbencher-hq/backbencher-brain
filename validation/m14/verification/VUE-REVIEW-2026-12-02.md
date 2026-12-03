@@ -543,36 +543,13 @@ repo. See `PASS2-VUE-EXTENDS-CLAIM-CHECKED.md`. It came off the open list before
 
 ## BOOM — vue
 
-Verified by the Lead from HEAD, not from a lane report.
+**BOOM: analyzer done, docs done, language CLOSED.** Final state verified by the Lead from HEAD after pass 3,
+which is the last doable work — this lane is not revisited unless a community issue reopens it.
 
 ```
-arbiter        11/11 sections · 0 dead cites · 0 dup headings · digest ok · PASS
-digest         sha256:a0dbae823d564e4a == the analyzer bytes on disk (post-fix arm)
-fixtures       65/65 pass, 0 fail
-mutants        59/59 caught, 0 survived
-fabrication    4 rows (PascalCase builtins as components) -> 0, fixed and mutant-pinned
-fallback       0 / 1,155 files — r.fallback 0, throws 0, error-severity 0
-15 values      every one with a verdict AND a count (VUE-15-VALUE-VERDICT-2026-12-02.md)
-symbol forms   every SFC form counted; two named floors with their arithmetic (defineSlots ~6/3 sites, defineModel exactly 1 site)
-residual       every class named: calls tail is a documented FLOOR (2,136 rows)
-arms           pre-fix 92f9f25f/24,926/renders 2,261 · post-fix a0dbae82/24,922/renders 2,257 — both named
+fixtures        66/66 pass, 0 fail
+mutants         60/60 caught, 0 survived   (a surviving mutant proves nothing; every one must be caught)
+differential    covered 96 (100%) · MISSING=0 · unexplained=0
+arbiter         11/11 sections · 0 dead cites · 0 duplicate headings · digest sha256:47584fdde073dee8 ok
 ```
 
-**Contributions to the campaign:**
-
-1. **The sixth fabrication class** — Vue's compiler treats the PascalCase spelling of its own builtins as the
-   same builtin, so `<Transition>`, `<KeepAlive>`, `<Teleport>`, `<Suspense>` escaped a kebab-only filter and
-   were published as `renders` targets. **4 rows, all `Transition`, all element-plus docs pages** —
-   `vp-overlay.vue:8` writes `<Transition name="el-fade-in">` with no import and no registration.
-2. **A refused "fix" that would have regressed the lane**: capitalizing the 28 lowercase rows would GAIN 8
-   and LOSE 20. **The F31 deviation is measured, not assumed.**
-3. **The method lesson of the wave, which it taught by correcting the Lead:**
-   *"my first probe reported 0 markup targets and so did yours — because both tested against all-lowercase
-   tag lists, and the defect was a PascalCase spelling no lowercase list can contain. Two implementations
-   agreeing on a wrong zero is worse than one. **Independent verification has to differ in its assumptions,
-   not just its code.**"*
-4. **Four dead citations closed by making the artifacts real** — one was never a path (a construct-census
-   key), one regenerated from its own stated selection rule (164+62+174 = 400, verified), two re-measured and
-   committed at the dates they were actually run. It **refused** to write a Dec-2 run into an Oct-25 filename.
-
-**Vue is closed.**

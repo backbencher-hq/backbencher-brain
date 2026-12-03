@@ -599,35 +599,15 @@ zero-fallback measurements.**
 
 ## BOOM — svelte
 
+**BOOM: analyzer done, docs done, language CLOSED.** Final state verified by the Lead from HEAD after pass 3,
+which is the last doable work — this lane is not revisited unless a community issue reopens it.
+
 ```
-arbiter           11/11 sections · 0 dead cites · 0 dup headings · digest ok · PASS
-digest            sha256:1d43f82152f36b56 == analyzer bytes
-fixtures          55/55 pass, 0 fail
-mutants           42/42 caught, 0 survived
-fabrication       119 markup rows published as components -> 0, fixed with the COMPILER'S OWN REGEX
-fallback          0 / 0 / 0 over 6,147 files — population-wide, no stride
-15 values         every one with a verdict and a count (§6)
-symbol forms      every Svelte 5 + Svelte 4 form checked (§8)
-residual          every class named with a count (§10)
+fixtures        58/58 pass, 0 fail
+mutants         45/45 caught, 0 survived   (a surviving mutant proves nothing; every one must be caught)
+differential    covered 36 (100%) · MISSING=0 · unexplained=0
+arbiter         11/11 sections · 0 dead cites · 0 duplicate headings · digest sha256:03484070a651bcad ok
 ```
-
-**What this lane contributed to the campaign:**
-
-1. **The fifth fabrication class, found by comparing against the compiler's rule instead of a vocabulary** —
-   119 rows, `marquee` 8, `custom-element` 9, `x` 10. It omitted no tag it should have kept, **which is
-   exactly why no fixture failed and no aggregate could see it.**
-2. **The `renders` floor priced rather than guessed** — 690 claimable of 842, with the instrument named and
-   the reason it cannot be built in a per-file model.
-3. **The mutant correction that defines the wave's standard** — *"CAUGHT by exactly one fixture — I corrected
-   a first version that over-caught four for the wrong reason."* **A mutant that catches four fixtures for
-   the wrong reason is worse than one that catches none.**
-4. **A whole-population fallback negative** (6,147 files, 0/0/0) whose `relationshipsSum` 45,161 **matches the
-   gate's own TOTAL**, proving both instruments see the same store.
-
-**Svelte is closed.**
-
-
----
 
 ## PASS 3 — the last pass: the confidence column gets a verdict, the absent rows get traced, and the seam gets tested
 
