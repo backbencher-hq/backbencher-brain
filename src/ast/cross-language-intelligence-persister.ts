@@ -207,8 +207,32 @@ export namespace CrossLanguageIntelligencePersister {
       try {
         const relationshipId = relationship.id || `cross_lang_rel_${randomUUID()}`
 
-        // Determine if this is truly cross-language
-        const isCrossLanguage = relationship.source.language !== relationship.target.language
+        // ── "unknown" IS NOT A LANGUAGE, IT IS AN ABSENCE OF ONE ───────────────
+        //
+        // This predicate used to be `source.language !== target.language`, which reads
+        // `unknown` as if it were a language name and therefore counts "markdown vs
+        // unknown" as a cross-language pair. Measured on the live index (7,346 files /
+        // 215,525 symbols / 783,725 relationships): the persister's predicate selects
+        // **473,811** edges, of which only **1,191** have two genuinely different
+        // languages. The other **472,620** are false positives where exactly ONE
+        // endpoint carries `unknown` (an orphan/unindexed symbol — `langOf` in
+        // `cross-language-intelligence.ts` deliberately leaves those as `"unknown"` so
+        // the absence stays visible).
+        //
+        // I9's fix stopped both endpoints being `"unknown"` (that count is now 0). It did
+        // not stop ONE endpoint being `"unknown"`, and that is the larger population —
+        // so wiring this persister in on the strength of I9 alone would have marked
+        // 472,620 edges as cross-language that have no second language at all.
+        //
+        // A pair is cross-language only when BOTH sides name a real language and those
+        // two names differ. A known language against an absent one is not a hand-off;
+        // it is an unfinished binding, and `is_cross_language = 0` with no bridge is the
+        // honest label for it.
+        const srcLang = relationship.source.language
+        const tgtLang = relationship.target.language
+        const srcKnown = typeof srcLang === "string" && srcLang.length > 0 && srcLang !== "unknown"
+        const tgtKnown = typeof tgtLang === "string" && tgtLang.length > 0 && tgtLang !== "unknown"
+        const isCrossLanguage = srcKnown && tgtKnown && srcLang !== tgtLang
 
         // Find source and target symbols in database
         const sourceFileId = fileMap.get(relationship.source.filePath)
