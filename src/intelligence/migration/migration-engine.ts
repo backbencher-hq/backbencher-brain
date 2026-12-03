@@ -233,6 +233,25 @@ export interface MigrationPlanResult {
      * that included it. Bounded by the cap itself.
      */
     cappedNames: string[]
+    /**
+     * ── W21: WHAT `truncated: false` DOES NOT COVER ────────────────────────────
+     *
+     * `truncated` is scoped to SYMBOL SELECTION — how many components the request resolved
+     * to versus how many the cap let through. It says nothing about the dependency graph,
+     * and on the measured plan it read `false` beside 159 evidence items that could not
+     * become edges because their endpoint is not an indexed symbol.
+     *
+     * So the payload carried a strong negative claim ("nothing was dropped") while having
+     * dropped the entire graph. These two fields close that gap: they state how many
+     * dependency relationships were derived but could not be placed as edges, and why. They
+     * are `0` when every derived dependency became an edge, so a caller can treat them as an
+     * absolute measurement rather than a caveat to interpret.
+     */
+    dependenciesNotGraphed: number
+    /** Total call sites behind the distinct unresolved entries (an entry may name N sites). */
+    dependencySitesNotGraphed: number
+    /** Why derived dependencies could not be placed as edges. */
+    graphIncompleteness: string | null
   }
   /**
    * The single authoritative effort figure for the whole request. Per-plan
@@ -393,10 +412,30 @@ export function computeDependencyOrder(symbolNames: string[], relationships: Mig
       .filter((edge) => nameSet.has(edge.dependent) && nameSet.has(edge.dependency) && edge.dependent !== edge.dependency)
       .map((edge) => [`${edge.dependent}|${edge.dependency}|${edge.relationshipType}`, edge]),
   ).values()].sort((a, b) => `${a.dependent}|${a.dependency}|${a.relationshipType}`.localeCompare(`${b.dependent}|${b.dependency}|${b.relationshipType}`))
-  const unresolvedDependencies = relationships
-    .filter((edge) => nameSet.has(edge.dependent) && !nameSet.has(edge.dependency))
-    .map((edge) => ({ ...edge }))
-    .sort((a, b) => `${a.dependent}|${a.dependency}|${a.relationshipType}`.localeCompare(`${b.dependent}|${b.dependency}|${b.relationshipType}`))
+  // ── W21: DEDUPLICATE, BECAUSE ONE CALL SITE IS NOT ONE DEPENDENCY ────────────
+  //
+  // This array was the raw edge list, so a helper called forty times inside one function
+  // produced forty entries naming the same dependency — measured on `resolveRelationships`:
+  // 159 entries whose text output repeats `-> run` about forty times and `-> get` seven. A
+  // caller reading "159 unresolved dependencies" concludes the component is enormous; the
+  // truth is a handful of distinct names used at many sites.
+  //
+  // Each entry now carries `count` (how many sites named it), so the size of the list is a
+  // count of DISTINCT dependencies and the repetition is still visible as a number rather
+  // than as bulk. `sites` keeps the total, so nothing measured before this change is lost.
+  const unresolvedMap = new Map<string, { dependent: string; dependency: string; relationshipType: string; count: number }>()
+  for (const edge of relationships) {
+    if (!nameSet.has(edge.dependent) || nameSet.has(edge.dependency)) continue
+    const key = `${edge.dependent}|${edge.dependency}|${edge.relationshipType}`
+    const seen = unresolvedMap.get(key)
+    if (seen) seen.count++
+    else unresolvedMap.set(key, { ...edge, count: 1 })
+  }
+  const unresolvedDependencies = [...unresolvedMap.values()].sort((a, b) =>
+    `${a.dependent}|${a.dependency}|${a.relationshipType}`.localeCompare(`${b.dependent}|${b.dependency}|${b.relationshipType}`),
+  )
+  /** Total sites behind the distinct entries, so a reviewer can see the collapsing ratio. */
+  const unresolvedSites = unresolvedDependencies.reduce((n, d) => n + d.count, 0)
   const outgoing = new Map<string, Set<string>>(names.map((name) => [name, new Set()]))
   const indegree = new Map<string, number>(names.map((name) => [name, 0]))
   for (const edge of edges) {
@@ -917,6 +956,20 @@ export async function generateMigrationPlans(projectId: string, request: Migrati
     { production: 0, test: 0, unresolvable: 0, structural: 0, crossLanguage: 0, withLine: 0, withConfidence: 0 },
   )
 
+  // W21: the graph-incompleteness figures, aggregated across plans from the payload that
+  // already carries them rather than recomputed — one measurement, so the declaration and
+  // the graph cannot disagree.
+  // The graph is a SINGLE project-level structure, not one per plan — reading it per plan
+  // reported 0 for a payload that carried 42 distinct unresolved names. One place, one read.
+  const notGraphed = (() => {
+    const u = dependencyGraph?.unresolvedDependencies as Array<{ count?: number }> | undefined
+    if (!Array.isArray(u) || u.length === 0) return { distinct: 0, sites: 0 }
+    return {
+      distinct: u.length,
+      sites: u.reduce((n, d) => n + (typeof d?.count === "number" ? d.count : 1), 0),
+    }
+  })()
+
   return {
     targetLanguage: normalizedTargetLanguage,
     plans,
@@ -969,6 +1022,14 @@ export async function generateMigrationPlans(projectId: string, request: Migrati
       cappedNames: requestedEntries
         .slice(100)
         .map((entry) => (entry.kind === "symbol" ? `${entry.name} (${entry.file})` : entry.name)),
+      // W21: measured from the assembled graph rather than restated, so these cannot drift
+      // from the payload they describe.
+      dependenciesNotGraphed: notGraphed.distinct,
+      dependencySitesNotGraphed: notGraphed.sites,
+      graphIncompleteness:
+        notGraphed.distinct === 0
+          ? null
+          : `${notGraphed.distinct} distinct dependency name(s) (${notGraphed.sites} call site(s)) were derived from the evidence but could not be placed as edges, because their endpoint is not an indexed symbol. The dependency ORDER above is therefore partial for those names: they are named in dependencyGraph.unresolvedDependencies and absent from dependencyGraph.edges, which is not the same as there being no dependency.`,
     },
   }
 }
