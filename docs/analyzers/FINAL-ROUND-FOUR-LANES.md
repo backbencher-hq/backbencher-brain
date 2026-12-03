@@ -3478,3 +3478,41 @@ relearning: verify a citation's path against the TRACKED tree, not against a fil
 - **scss.md**: all five `27` occurrences are **line/byte offsets** in a parse dump, not the stale `E1b` count.
 - **html.md**: the custom-element section carries the wave-3 correction, and cites
   `script/m14/html-custom-element-join.ts` which is tracked.
+
+## R78 — the erlang macro numbers reconcile, and the arithmetic is the finding
+
+The lane's commit says **15,887 sites**; its re-derived residual moves **B2 by 1,210**. **A reader will do that
+subtraction and conclude something is wrong.** The lead computed the split:
+
+```
+self-naming     (?MODULE + ?FUNCTION_NAME)              14,414
+value-provided  (the other nine)                         1,381
+B2 delta measured                                        1,210
+```
+
+**So 14,414 of the 15,887 were ALREADY RESOLVING** — `?MODULE` resolves against the file's own `module`
+symbol and `?FUNCTION_NAME` against the enclosing `function` symbol, both of which the analyzer publishes.
+**Only the nine value-provided macros were sitting in `B2`, and 1,381 → 1,210 is the delta once the other
+classes are accounted for.**
+
+**The honest headline is therefore not "closed 15,887" but:**
+
+> **1,210 rows were MISFILED in `B2` — a statement about the corpus made about a name the corpus could never
+> hold — and a further ~1,381 now carry a priced claim instead of an unpriced edge.**
+
+**Those are two different fixes and only the first should move a residual count.** The second is a **pricing**
+fix: the row stays, and what changes is that a reader can now tell *"nothing declares this"* from *"this cannot
+be declared"*. **Reporting them as one number would be the exact overstatement this programme has spent four
+waves dismantling** — and it is the second time in this wave a lane's headline and its delta disagreed
+(cf. css's "150" vs 11).
+
+**The lane's fixture also holds both directions**, which is what makes the treatment falsifiable rather than a
+blanket waiver:
+
+```
+expect  ?FILE  -> references WITH  the namespace claim
+forbid  ?MYMAC -> references WITH  a strict-absent claim   (a user macro must NOT be excused)
+```
+
+**Without the second row the fixture would pass if the analyzer simply claimed every `?THING`.** Fixtures
+**34/34**.
