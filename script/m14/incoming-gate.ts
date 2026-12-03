@@ -3616,8 +3616,8 @@ export function clause3Control(): { passed: number; failures: string[] } {
     // its own measuring run degraded. Both are needed: the first cannot see the second, because
     // `populationFingerprint` carries no degrade count and a degraded ruling prints the SAME
     // population string as a clean one. This arm FAILS on the shipped code before the fix.
-    { name: "P2 a ruling that ADMITS a degraded measuring run is refused", want: false, causes: new Map([["BeyondThing", 3]]), rulings: { BeyondThing: { ...okRun, population: fp, count: 3, degraded: 1 } }, residual: 3 },
-    { name: "P3 the same ruling with degraded 0 is ACCEPTED (the acceptance arm — the guard is not a wall)", want: true, causes: new Map([["BeyondThing", 3]]), rulings: { BeyondThing: { ...okRun, population: fp, count: 3, degraded: 0 } }, residual: 3 },
+    { name: "P2 a ruling that ADMITS a degraded measuring run is refused", want: false, causes: new Map([["BeyondThing", 3]]), rulings: { BeyondThing: { population: fp, count: 3, degraded: 1, falsifier: okRun } }, residual: 3 },
+    { name: "P3 the same ruling with degraded 0 is ACCEPTED (the acceptance arm — the guard is not a wall)", want: true, causes: new Map([["BeyondThing", 3]]), rulings: { BeyondThing: { population: fp, count: 3, degraded: 0, falsifier: okRun } }, residual: 3 },
     { name: "P a COMPLETE ruling over this population is ACCEPTED", want: true, causes: new Map([["BeyondThing", 3]]), rulings: { BeyondThing: { population: fp, falsifier: okRun } } },
     { name: "Q one hollow cause among several is refused, not averaged away", want: false, causes: new Map([["A", 1], ["B", 2]]), rulings: { A: { population: fp, falsifier: okRun }, B: { population: fp, falsifier: { run: "x", wouldFail: "  " } } } },
   ]
