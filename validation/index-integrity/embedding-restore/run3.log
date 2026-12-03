@@ -1,0 +1,60 @@
+indexing /home/ishaq2321/mcp/backbencher-brain (project 1d3d5710…)
+[INFO] [07:59:12] [parallel-indexer] loaded .bbignore rules {"ruleCount":27}
+[WARN] [07:59:14] [parallel-indexer] no files to index (all skipped or none found)
+  ⚠ index holds 2 embedding models — search compares only one, so the rest are ignored:
+      nvidia/nemotron-3.5-embed-8b: 209,839 vectors (observed dims 4096)
+      tfidf-v1: 3,621 vectors (observed dims )
+  ⚠ 462 of 213,460 vectors are unusable (0 dimension mismatch, 462 malformed) — counted as coverage, unreachable by search
+      fix: reindex with a single provider — bb index --force
+      (integrity census sampled 50,000 of 213,460 vectors)
+  embeddings: configured model changed — nvidia/nemotron-3.5-embed-8b (4096d), tfidf-v1 (9d), tfidf-v1 (8d), tfidf-v1 (11d), tfidf-v1 (10d), tfidf-v1 (7d), tfidf-v1 (6d), tfidf-v1 (5d), tfidf-v1 (12d), tfidf-v1 (4d), tfidf-v1 (3d), tfidf-v1 (13d), tfidf-v1 (2d), tfidf-v1 (1d), tfidf-v1 (14d), tfidf-v1 (15d), tfidf-v1 (16d), tfidf-v1 (17d), tfidf-v1 (18d), tfidf-v1 (19d) → nvidia/nemotron-3.5-embed-8b; re-embedding 5,501 of 215,340 symbol(s) still on another model…
+  embeddings: processed 1,250/5,501 symbols (22%)
+  embeddings: processed 2,500/5,501 symbols (45%)
+  embeddings: processed 3,750/5,501 symbols (68%)
+  embeddings: processed 5,000/5,501 symbols (90%)
+  embeddings: processed 5,501/5,501 symbols (100%)
+  ✓ embeddings: re-embedded 4,728/5,501 pending symbols with nvidia/nemotron-3.5-embed-8b; BACKFILL PENDING — 773 symbol(s) still missing the configured model (773 REFUSED by provider content-safety screening — a permanent per-item verdict, not an outage; the rest were not converted this run); rerun bb index to continue; bb health reports the pending state
+  index space: db 5909.2 MB, wal 0.0 MB, 1% free
+  index: /home/ishaq2321/.bb/projects/1d3d57103be91b8f9716d70199fe28a3f39245d9/brain.db · remove with: rm -rf /home/ishaq2321/.bb/projects/1d3d57103be91b8f9716d70199fe28a3f39245d9
+  ⚠️  index health (after embeddings): 79% — 4 warning(s) (run bb health for details)
+    ❌ Relationship Phase Outcome: 77% of edges (601127 of 782931) have no bound target and the index status is "partial" — the resolution pass did not bind what it should have. The graph is missing these edges.
+    ❌ Index Completeness: The indexer recorded this run's status as "partial" — 6 file(s) errored during the run. An index marked partial is INCOMPLETE, and every count this report makes describes only the part that was written.
+✓ nothing to index — already up to date (7327 unchanged, 0 skipped, 7.9s)
+  stats: {"totalFiles":7327,"processed":7327,"errors":0}
+  graph: 18 cross-language edges · 490,846 relationships explained
+  patterns: callback 1,006 · factory_consumer 636 · observer 147 · adapter 128 · override 50
+  ⚠ index holds 20 embedding models — bb_ask searches only one, so the rest are ignored:
+      nvidia/nemotron-3.5-embed-8b (4096d): 214,567 vectors
+      tfidf-v1 (8d): 101 vectors
+      tfidf-v1 (9d): 80 vectors
+      tfidf-v1 (10d): 80 vectors
+      tfidf-v1 (11d): 71 vectors
+      tfidf-v1 (7d): 69 vectors
+      tfidf-v1 (6d): 66 vectors
+      tfidf-v1 (5d): 51 vectors
+      tfidf-v1 (13d): 36 vectors
+      tfidf-v1 (12d): 33 vectors
+      tfidf-v1 (4d): 29 vectors
+      tfidf-v1 (3d): 23 vectors
+      tfidf-v1 (14d): 23 vectors
+      tfidf-v1 (2d): 15 vectors
+      tfidf-v1 (15d): 11 vectors
+      tfidf-v1 (1d): 7 vectors
+      tfidf-v1 (16d): 4 vectors
+      tfidf-v1 (17d): 4 vectors
+      tfidf-v1 (18d): 2 vectors
+      tfidf-v1 (19d): 1 vectors
+    fix: rerun `bb index` to continue converting the remaining symbols (no re-parse); or use one provider and rebuild with `bb index --force`
+  ⚠ 462 of 213,460 vectors are unusable (0 length mismatch, 462 malformed)
+    these are counted as coverage but unreachable by search — fix: `bb index --force`
+    (integrity census scanned 50,000 of 213,460 vectors)
+  built         7,327 files · 215,340 symbols · 782,931 relationships · 33,022 imports
+  semantic      remote ready
+  vectors       MIXED — nvidia/nemotron-3.5-embed-8b (4096d): 214,567 · tfidf-v1 (8d): 101 · tfidf-v1 (9d): 80 · tfidf-v1 (10d): 80 · tfidf-v1 (11d): 71 · tfidf-v1 (7d): 69 · tfidf-v1 (6d): 66 · tfidf-v1 (5d): 51 · tfidf-v1 (13d): 36 · tfidf-v1 (12d): 33 · tfidf-v1 (4d): 29 · tfidf-v1 (3d): 23 · tfidf-v1 (14d): 23 · tfidf-v1 (2d): 15 · tfidf-v1 (15d): 11 · tfidf-v1 (1d): 7 · tfidf-v1 (16d): 4 · tfidf-v1 (17d): 4 · tfidf-v1 (18d): 2 · tfidf-v1 (19d): 1
+                bb_ask searches one space only; rerun `bb index` to convert the rest
+  time          discovery 1s · parse 0ms · embeddings + checks 15m 3s · total 15m 5s
+
+  breakdown: 0 newly parsed | 7327 unchanged | 0 skipped | 0 symbol-loss (parsed 0 symbols) | 0 errors | 0 timeouts
+
+Took 15m 5s.
+If this is slower than usual for your project, tell us: support@backbencher.cc

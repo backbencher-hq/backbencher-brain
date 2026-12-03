@@ -1,0 +1,117 @@
+indexing /home/ishaq2321/mcp/backbencher-brain (project 1d3d5710…)
+[INFO] [05:36:52] [parallel-indexer] loaded .bbignore rules {"ruleCount":27}
+
+Indexing 7,326 files — large project — this takes a while. Grab a coffee; bb keeps working in the background
+
+[index] 0% 0/7,326 files elapsed=5s eta=…
+[brain] preparing the parallel worker pool (4 files)…
+[brain] ✓ worker pool available — using 7 workers with 45s timeouts
+[INFO] [05:36:55] [parallel-indexer] worker pool fork test passed — using parallel workers
+[index] almost there — finishing up
+[index] 99% 7,323/7,326 files elapsed=8s eta=0s
+[index] 100% 7,326/7,326 files elapsed=12s eta=finishing
+[INFO] [05:37:01] [parallel-indexer] worker pool complete {"files":4,"workers":1,"workerKills":0,"watchdogDeferrals":0,"parentStalledMs":0}
+  embeddings: swept 3 orphan vector(s) whose symbol no longer exists
+  [1/10] resolving cross-file relationships…
+[INFO] [05:44:54] [parallel-indexer] binding gates withdrew name-coincidence bindings {"unbound":377237,"pass":"deferred"}
+[INFO] [05:50:14] [cross-language-bridges] cross-language bridges derived {"projectId":"1d3d57103be91b8f9716d70199fe28a3f39245d9","counts":{"generated-code":1,"subprocess":12,"ffi":1,"http-contract":2}}
+  ✓ resolved in 784037ms [plan=linear largest-intermediate=461581]
+        cross-language: 18 edges
+[INFO] [05:55:56] [cross-language-bridges] cross-language bridges derived {"projectId":"1d3d57103be91b8f9716d70199fe28a3f39245d9","counts":{"generated-code":1,"subprocess":12,"ffi":1,"http-contract":2}}
+  ✓ cross-language: 18 evidenced of 1,189 language-conflicting edges [import-path=2 ffi=1 subprocess=12 http-contract=2 generated-code=1]
+  [2/10] enriching relationships (the why: role, pattern, layer, criticality)…
+  enriching reading 0%
+  enriching counting 0%
+[WARN] [05:56:04] [relationship-enrichment] relationship enrichment: dangling source edges cannot be enriched {"projectId":"1d3d5710","danglingSources":247550,"totalRelationships":782776}
+  enriching done 100%
+  ✅ Enriched 6,490 relationships (2 patterns) in 68400ms
+        patterns: callback 1,036 · factory_consumer 654 · adapter 286 · observer 153 · event_handler 75 · override 50
+        ⚠ 247,550 dangling sources, 407,062 unresolved targets — declared, not hidden
+  [3/10] computing gravity scores…
+  ✓ gravity in 11334ms
+  [4/10] analyzing taint flows & security…
+        security leads: 60 (tier leads; not findings)
+  [5/10] computing project health…
+[INFO] [05:57:21] [project-health] project health computed {"projectId":"1d3d57103be91b8f9716d70199fe28a3f39245d9","complexityScore":54,"maintainabilityScore":84,"techDebtScore":0,"codeQualityScore":46,"languages":52,"bottlenecks":20}
+  ✓ taint(4ms) + health(747ms)
+  [6/10] integrity & freshness…
+  ✓ health check in 7195ms
+  · index health: 72% — embedding coverage deferred until the embedding drain finishes
+  [7/10] vector blobs…
+  ✓ vector blobs: 0/0 promoted in 640ms
+  [8/10] resolving the import lane…
+  ✓ import lane: 40 symbol(s), 17 package name(s) of 33,017 row(s) — 617 specifier(s) name no indexed file, 1,182 name no symbol
+  [9/10] content-search index (FTS5 trigram)…
+  ✓ content-search index: 215,313 row(s) of 215,313 symbol(s) in 16453ms
+  [10/10] planner stats (ANALYZE)…
+  ✓ planner stats (ANALYZE) in 15865ms
+  ⚠ index holds 2 embedding models — search compares only one, so the rest are ignored:
+      tfidf-v1: 22,275 vectors (observed dims )
+      nvidia/nemotron-3.5-embed-8b: 11,192 vectors (observed dims 4096)
+  ⚠ 22275 of 33,467 vectors are unusable (0 dimension mismatch, 22275 malformed) — counted as coverage, unreachable by search
+      fix: reindex with a single provider — bb index --force
+  finishing embedding work — the index and its relationships are already complete; vectors are still being written (waiting up to 300s)
+  0/582 vectors (0%) · in flight
+[WARN] [05:58:07] [parallel-indexer] background semantic embedding failed {"error":"embedding provider returned no vectors"}
+  ✓ embedding queue drained
+  embeddings: configured model changed — nvidia/nemotron-3.5-embed-8b (4096d), tfidf-v1 (1d), tfidf-v1 (2d), tfidf-v1 (9d), tfidf-v1 (4d), tfidf-v1 (3d), tfidf-v1 (5d), tfidf-v1 (7d), tfidf-v1 (11d), tfidf-v1 (8d), tfidf-v1 (10d), tfidf-v1 (6d), tfidf-v1 (12d), tfidf-v1 (13d), tfidf-v1 (14d), tfidf-v1 (15d), tfidf-v1 (16d), tfidf-v1 (17d), tfidf-v1 (18d), tfidf-v1 (19d), tfidf-v1 (20d), tfidf-v1 (21d), tfidf-v1 (22d), tfidf-v1 (23d), tfidf-v1 (24d) → nvidia/nemotron-3.5-embed-8b; re-embedding 204,121 of 215,313 symbol(s) still on another model…
+  embeddings: processed 39,000/204,121 symbols (19%)
+  embeddings: processed 79,750/204,121 symbols (39%)
+  embeddings: processed 120,500/204,121 symbols (59%)
+  embeddings: processed 161,500/204,121 symbols (79%)
+  embeddings: processed 202,250/204,121 symbols (99%)
+  embeddings: processed 204,121/204,121 symbols (100%)
+  ✓ embeddings: re-embedded 203,205/204,121 pending symbols with nvidia/nemotron-3.5-embed-8b; BACKFILL PENDING — 916 symbol(s) still missing the configured model (761 REFUSED by provider content-safety screening — a permanent per-item verdict, not an outage; the rest were not converted this run); rerun bb index to continue; bb health reports the pending state [last provider error: embedding API 422: {"error": {"message": "input rejected by content safety screening"}}]
+  index space: db 5909.2 MB, wal 0.0 MB, 0% free
+  index: /home/ishaq2321/.bb/projects/1d3d57103be91b8f9716d70199fe28a3f39245d9/brain.db · remove with: rm -rf /home/ishaq2321/.bb/projects/1d3d57103be91b8f9716d70199fe28a3f39245d9
+  ⚠️  index health (after embeddings): 84% — 3 warning(s) (run bb health for details)
+✓ indexed 7326 files, 215313 symbols, 782776 relationships, 215189 embeddings in 1277.3s
+  stats: {"totalFiles":7326,"processed":7326,"errors":0}
+  graph: 18 cross-language edges · 535,226 relationships explained
+  patterns: callback 1,036 · factory_consumer 654 · adapter 286 · observer 153 · event_handler 75
+  ⚠ index holds 20 embedding models — bb_ask searches only one, so the rest are ignored:
+      nvidia/nemotron-3.5-embed-8b (4096d): 214,397 vectors
+      tfidf-v1 (8d): 106 vectors
+      tfidf-v1 (9d): 89 vectors
+      tfidf-v1 (10d): 89 vectors
+      tfidf-v1 (7d): 76 vectors
+      tfidf-v1 (11d): 76 vectors
+      tfidf-v1 (6d): 70 vectors
+      tfidf-v1 (5d): 56 vectors
+      tfidf-v1 (4d): 39 vectors
+      tfidf-v1 (13d): 37 vectors
+      tfidf-v1 (12d): 36 vectors
+      tfidf-v1 (3d): 29 vectors
+      tfidf-v1 (14d): 27 vectors
+      tfidf-v1 (2d): 19 vectors
+      tfidf-v1 (1d): 16 vectors
+      tfidf-v1 (15d): 13 vectors
+      tfidf-v1 (17d): 6 vectors
+      tfidf-v1 (16d): 5 vectors
+      tfidf-v1 (18d): 2 vectors
+      tfidf-v1 (19d): 1 vectors
+    fix: rerun `bb index` to continue converting the remaining symbols (no re-parse); or use one provider and rebuild with `bb index --force`
+  ⚠ 22275 of 33,467 vectors are unusable (0 length mismatch, 22275 malformed)
+    these are counted as coverage but unreachable by search — fix: `bb index --force`
+  built         7,326 files · 215,313 symbols · 782,776 relationships · 33,017 imports
+  languages     3 — markdown 2, typescript 1, json 1
+  semantic      remote ready
+  vectors       MIXED — nvidia/nemotron-3.5-embed-8b (4096d): 214,397 · tfidf-v1 (8d): 106 · tfidf-v1 (9d): 89 · tfidf-v1 (10d): 89 · tfidf-v1 (7d): 76 · tfidf-v1 (11d): 76 · tfidf-v1 (6d): 70 · tfidf-v1 (5d): 56 · tfidf-v1 (4d): 39 · tfidf-v1 (13d): 37 · tfidf-v1 (12d): 36 · tfidf-v1 (3d): 29 · tfidf-v1 (14d): 27 · tfidf-v1 (2d): 19 · tfidf-v1 (1d): 16 · tfidf-v1 (15d): 13 · tfidf-v1 (17d): 6 · tfidf-v1 (16d): 5 · tfidf-v1 (18d): 2 · tfidf-v1 (19d): 1
+                bb_ask searches one space only; rerun `bb index` to convert the rest
+  time          discovery 2s · parse 14s · derive 20m 50s · embeddings + checks 1h 45m 38s · total 2h 6m 52s
+  phases        ✓ relationships  13m 4s
+                ✓ crossLanguage  5m 40s
+                ✓ enrichment     1m 8s
+                ✓ gravity        11s
+                ✓ taint          0ms
+                ✓ health         747ms
+                ✓ integrity      7s
+                ✓ vectorBlobs    640ms
+                ✓ importLane     2s
+                ✓ contentFts     16s
+                ✓ analyze        15s
+
+  breakdown: 4 newly parsed | 0 unchanged | 7322 skipped | 0 symbol-loss (parsed 0 symbols) | 0 errors | 0 timeouts
+
+That took 2h 6m 52s — longer than we expect for 7,326 files.
+If it felt like it hung, that is worth reporting: support@backbencher.cc

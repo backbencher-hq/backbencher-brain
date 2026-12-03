@@ -1,0 +1,50 @@
+{
+  "label": "final",
+  "measured_at": "2026-12-03T08:22:31.424600-05:00",
+  "total_symbols": 215340,
+  "symbols_with_source_text": 44018,
+  "project_row_symbols": 215340,
+  "embeddings_by_model": {
+    "nvidia/nemotron-3.5-embed-8b": {
+      "rows": 214567,
+      "distinct_symbols": 214567
+    },
+    "tfidf-v1": {
+      "rows": 706,
+      "distinct_symbols": 706
+    }
+  },
+  "nemotron_rows": 214567,
+  "tfidf_rows": 706,
+  "local_word_vectors_v3_rows": 0,
+  "foreign_model_rows": 706,
+  "orphan_rows_all": 0,
+  "orphan_rows_nemotron": 0,
+  "pending_code_query": 773,
+  "pending_source_text_nonnull_only": 773,
+  "coverage_pct_of_all_symbols": 99.64,
+  "coverage_pct_of_source_text_population": 487.45,
+  "blank_vector_rows": {},
+  "vector_dims": {
+    "nvidia/nemotron-3.5-embed-8b/4096": 214567,
+    "tfidf-v1/1": 7,
+    "tfidf-v1/2": 15,
+    "tfidf-v1/3": 23,
+    "tfidf-v1/4": 29,
+    "tfidf-v1/5": 51,
+    "tfidf-v1/6": 66,
+    "tfidf-v1/7": 69,
+    "tfidf-v1/8": 101,
+    "tfidf-v1/9": 80,
+    "tfidf-v1/10": 80,
+    "tfidf-v1/11": 71,
+    "tfidf-v1/12": 33,
+    "tfidf-v1/13": 36,
+    "tfidf-v1/14": 23,
+    "tfidf-v1/15": 11,
+    "tfidf-v1/16": 4,
+    "tfidf-v1/17": 4,
+    "tfidf-v1/18": 2,
+    "tfidf-v1/19": 1
+  }
+}
