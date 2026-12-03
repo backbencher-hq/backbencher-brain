@@ -3210,3 +3210,27 @@ unavailable (`EROFS` on the cache). **So §8b's "unbuildable" is correct and now
   name can ever match.
 - **It refused BOOM over a 16%-damaged population**, which is the correct call and the reason this lane's
   numbers can be trusted.
+
+### R70a — the lead verified scss's "one joined name" finding, and it is a different bug
+
+The lane claimed 11 of the 16 `E1b` rows are published as **one joined name**, so no respell can match.
+**Lead-verified on the real file** (`consul/…/components/anchors/skin.scss`):
+
+```
+symbol: "%anchor-decoration, %anchor-decoration-active"
+symbol: "%anchor, %anchor-intent, %anchor-active"
+symbol: "%anchor-decoration:hover, %anchor-decoration:focus"
+```
+
+**The SYMBOL is a selector list.** The `extends` edges themselves are separate and correct
+(`%anchor-decoration`, `%anchor-intent`, `%anchor-active`), so this is **not** an edge-side defect at all:
+
+> **a selector list is being published as ONE symbol whose name is the comma-joined source text.**
+
+That means the symbol's *name* is not a name — it is a **spelling of several selectors**. **Any lookup keyed on
+that symbol can only match by whole-string equality, so every one of its selectors is unreachable**, and no
+amount of respelling on the edge side can fix it. **This is the programme's defect class one level deeper: not
+a spelling deciding an edge, but a spelling becoming an identity.**
+
+**It is a symbol-table fix, not a respell fix** — which is exactly what the lane said, and it is why reverting
+the respell was correct rather than a retreat.
