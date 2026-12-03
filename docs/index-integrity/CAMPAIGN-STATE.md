@@ -5,7 +5,7 @@ R3/R8/R10 · R11 · R12 · R13 · R14 · P1/P2 (include-chain backbone) · 3 gat
 
 ## Index state (code-only denominator)
 files 7,346 | symbols 215,525 | edges 783,725 | FTS 215,525
-vectors 215,453 (99.9666%) | orphans 0 | uncovered 72
+vectors 215,282 (99.8873%) | orphans 0 | uncovered 243
 
 *Re-measured 2026-12-03 against the live DB. The block above used to read
 `files 7,218 | symbols 221,610 | edges 773,449 | FTS 221,610 / vectors 220,882 (99.67%)`,
