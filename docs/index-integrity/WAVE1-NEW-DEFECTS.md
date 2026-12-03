@@ -410,7 +410,7 @@ and `:324-326` repeat the same framing.
 | department | tools |
 | severity | **HIGH** |
 | evidence | `bb tool bb_graph --args '{"symbol":"claimOwnerCarryingTargets","direction":"callers","relationshipTypes":["calls"],"maxEdges":1000}'` |
-| status | **REAL — STILL OPEN (RE-MEASURED 2026-12-03)** — reproduces exactly: `summary.totalCallers: 30` while `exactCallers: 2` + `cascadedCallers: 0` = **2**, and `data.callers` holds **30** rows (`match`: `exact` 10, `owner-cascade` 20). The decomposition is produced before the cascade fold and never updated when rows are appended. Not fixed. |
+| status | **REFUTED — the filed claim omitted the third counter, and so did my first re-measurement (RE-MEASURED 2026-12-03).** The engine's own contract at `src/intelligence/graph/graph-engine.ts:768-771` states the identity as **`exactCallers + cascadedCallers + deeperCallers === totalCallers`**, with `deeperCallers` = "edges at depth >= 1 about symbols DISCOVERED by the traversal, not about the root". Measured now: `exactCallers: 2` + `cascadedCallers: 0` + **`deeperCallers: 28`** = **30** = `totalCallers` — the identity holds BY CONSTRUCTION (the counters are summed in the loop that emits the edges, `graph-engine.ts:1534`). The row added `2 + 0` and compared the sum to 30, dropping the third field — the same one-field-read-as-two-answers shape this campaign exists to remove, inside the row that alleged it. The 30 `data.callers` rows are not missing: 2 are exact-to-root, 28 are depth>=1 discoveries, and the summary says exactly that when read whole. |
 
 **Observed.** `summary` reports `totalCallers: 30`, but its own decomposition reports
 `exactCallers: 2` and `cascadedCallers: 0` — **2 + 0 ≠ 30**. The payload's `data.callers` array
