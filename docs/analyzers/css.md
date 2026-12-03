@@ -90,17 +90,42 @@ in a sibling stylesheet emits no row at all. Whole population:
 | `uses` rows emitted | 2,619 |
 | same-file name, edge confirmed | **2,517** |
 | **sibling-declared, DROPPED** | **0** |
-| not declared anywhere | **150** |
+| not declared anywhere | **11** |
 
 The fabrication hypothesis is **refuted by measurement**: no reference in this corpus points at a
-`@keyframes` another file declares. The 150 (`spinaround` 28 · `moveindeterminate` 17 ·
-`antcheckboxeffect` 3 · `not-defined-here` 3 · `fadein` 2 …) name nothing anywhere.
+`@keyframes` another file declares.
 
-**The asymmetry this exposes is left OPEN.** The same semantic situation — a reference to a name
-the file does not declare — is handled two ways *by spelling*: `var(--x)` emits a row marked
-`isExternalTarget` and is priced, while `animation: spin` emits **nothing**. A consumer cannot tell
-*no animation reference* from *a reference to a name declared nowhere*. Priced at 150; not fixed
-this pass, because it changes the population of a partition that currently closes exactly.
+**THE 150 WAS 11, AND THIS PARAGRAPH USED TO SAY 150.** Re-measured over the whole admitted
+population with the fixed analyzer (`1a2bb4d8e`): **11 rows, 5 distinct targets** (`spinAround` x5 ·
+`not-defined-here` x3 · `fadein` · `opacity-hide` · `opacity-show`). **The 150 was a CENSUS ARTIFACT:
+the old census case-FOLDED keyframe names before comparing**, so a keyframe declared `spinAround` and
+referenced `spinaround` scored NOT-DECLARED. **CSS custom idents are case-SENSITIVE** — the analyzer
+resolves neither spelling of a mismatched case — so most of those 150 were declared in the very file
+that referenced them. **A mechanism defect worth fixing at 11 sites, and a fabricated magnitude now
+corrected.**
+
+**The asymmetry this exposed is now CLOSED** (`1a2bb4d8e`). The same semantic situation — a
+reference to a name the file does not declare — was handled two ways *by spelling*: `var(--x)` emitted
+a row marked `isExternalTarget` and was priced, while `animation: spin` emitted **nothing**, so a
+consumer could not tell *no animation reference* from *a reference to a name declared nowhere*.
+
+The emission gate was `if (ctx.keyframeNames[text])` — **it emitted only when it could RESOLVE.** It
+now emits the reference and lets the gate price it, exactly as `var(--x)` already did.
+**Removing the gate alone would have been worse:** `.a{animation: spin 2s ease-in infinite}` would
+have emitted `ease-in` and `infinite` as references. The discriminator is therefore the **language's
+own keyword vocabulary** (CSS Animations Level 1 §2 `<single-animation>`: timing functions, iteration
+count, direction, fill mode, play state), with function tokens (`steps()`, `cubic-bezier()`) excluded
+by a **shape test** rather than by the list.
+
+Lead-verified probe of the changed analyzer:
+
+```
+undeclared name -> emits            ["uses:nowhererotate[ext]"]
+declared name still resolves        ["uses:t::spin"]
+keywords must NOT emit              ["uses:spin[ext]"]        <- ease-in/infinite excluded
+fn tokens must NOT emit             []                        <- steps()/cubic-bezier()
+var undeclared (control)            ["references:--neverdeclared[ext]"]
+```
 
 **`var(--x)`.** 5,641 marked reads split **4,803 not-declared / 838 project-declared**. The 838
 are not mispriced: the marker is file-scoped by contract, the arbiter widens the question to the
@@ -110,11 +135,14 @@ bucket. A measured negative.
 
 ### What this pass does NOT settle
 
-- **150 animation references carry no graph fact** (priced above, not fixed).
-- **A full citation audit of this document was not run.** `script/m14/citation-trackedness-check.ts`
-  reports **no `css` rows** — with a control proving it can fire: planting a citation to a
-  non-existent artifact produced one. But that checks *cited paths are tracked*, not that every
-  quoted number resolves to a fresh run.
+- ~~**150 animation references carry no graph fact**~~ — **closed at `1a2bb4d8e`; the count was 11.**
+- ~~**A full citation audit of this document was not run.**~~ **RUN, and it lied four times before it
+  worked** (`validation/m14/tmp/css-final/css-doc-citation-audit.mts`). **163 distinct path-like tokens,
+  0 broken, 0 untracked**, five armed controls. The four failures that preceded the working version are
+  recorded in `CSS-STATE.md` §6 because each one PASSED a document that was wrong: a bare-basename
+  matcher, a `..`-relative matcher, a tokenizer that split on `.` inside filenames, and a classifier
+  that scored an existing directory as missing. **The fifth version is the first that could have
+  reported a broken citation, which is the only property that makes its PASS evidence.**
 - **The gate figures below in PASS 13 are a different population and a different entry point**
   (`parseFile`, post shared-filter deletion). They are not re-quoted as this pass's.
 
