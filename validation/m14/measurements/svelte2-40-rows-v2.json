@@ -1,0 +1,140 @@
+{
+  "svelte:svelte": {
+    "files": 40,
+    "row": {
+      "filesSampled": 40,
+      "treeTruthEdges": 36,
+      "coveredByAnalyzer": 29,
+      "missingInAnalyzer": 7,
+      "analyzerEdges": 36,
+      "explainableByTree": 29,
+      "unexplainedInAnalyzer": 7,
+      "heuristicUnexplained": 0,
+      "coveragePct": 80.6,
+      "fabricationPct": 19.4,
+      "perf": {
+        "avgMsPerFile": 10.2,
+        "maxMsPerFile": 24.1,
+        "samplesTimed": 40,
+        "loadAvgRetried": true,
+        "loadAvg1": 12.39
+      },
+      "sampleSetHash": "1e8a04ae8cf5f432"
+    },
+    "samples": [
+      {
+        "dir": "MISSING",
+        "file": "packages/svelte/tests/compiler-errors/samples/component-slot-duplicate-error-3/main.svelte",
+        "label": "imports",
+        "from": "(module)",
+        "target": "Nested"
+      },
+      {
+        "dir": "UNEXPLAINED",
+        "file": "packages/svelte/tests/compiler-errors/samples/component-slot-duplicate-error-3/main.svelte",
+        "label": "imports",
+        "target": "./irrelevant:Nested",
+        "from": "main",
+        "line": 2,
+        "confidence": 1
+      },
+      {
+        "dir": "MISSING",
+        "file": "packages/svelte/tests/runtime-runes/samples/props-id/main.svelte",
+        "label": "imports",
+        "from": "(module)",
+        "target": "Child"
+      },
+      {
+        "dir": "UNEXPLAINED",
+        "file": "packages/svelte/tests/runtime-runes/samples/props-id/main.svelte",
+        "label": "imports",
+        "target": "./Child.svelte:Child",
+        "from": "main",
+        "line": 2,
+        "confidence": 1
+      },
+      {
+        "dir": "MISSING",
+        "file": "packages/svelte/tests/runtime-runes/samples/error-boundary-5/main.svelte",
+        "label": "imports",
+        "from": "(module)",
+        "target": "Child"
+      },
+      {
+        "dir": "UNEXPLAINED",
+        "file": "packages/svelte/tests/runtime-runes/samples/error-boundary-5/main.svelte",
+        "label": "imports",
+        "target": "./Child.svelte:Child",
+        "from": "main",
+        "line": 2,
+        "confidence": 1
+      },
+      {
+        "dir": "MISSING",
+        "file": "packages/svelte/tests/runtime-legacy/samples/component-binding-computed/main.svelte",
+        "label": "imports",
+        "from": "(module)",
+        "target": "Nested"
+      },
+      {
+        "dir": "UNEXPLAINED",
+        "file": "packages/svelte/tests/runtime-legacy/samples/component-binding-computed/main.svelte",
+        "label": "imports",
+        "target": "./Nested.svelte:Nested",
+        "from": "main",
+        "line": 2,
+        "confidence": 1
+      },
+      {
+        "dir": "MISSING",
+        "file": "packages/svelte/tests/runtime-legacy/samples/props/main.svelte",
+        "label": "imports",
+        "from": "(module)",
+        "target": "RenderProps"
+      },
+      {
+        "dir": "UNEXPLAINED",
+        "file": "packages/svelte/tests/runtime-legacy/samples/props/main.svelte",
+        "label": "imports",
+        "target": "./RenderProps.svelte:RenderProps",
+        "from": "main",
+        "line": 2,
+        "confidence": 1
+      },
+      {
+        "dir": "MISSING",
+        "file": "packages/svelte/tests/runtime-runes/samples/non-local-mutation-with-binding-2/main.svelte",
+        "label": "imports",
+        "from": "(module)",
+        "target": "Intermediate"
+      },
+      {
+        "dir": "UNEXPLAINED",
+        "file": "packages/svelte/tests/runtime-runes/samples/non-local-mutation-with-binding-2/main.svelte",
+        "label": "imports",
+        "target": "./Intermediate.svelte:Intermediate",
+        "from": "main",
+        "line": 2,
+        "confidence": 1
+      },
+      {
+        "dir": "MISSING",
+        "file": "packages/svelte/tests/runtime-legacy/samples/bitmask-overflow-slot-6/main.svelte",
+        "label": "imports",
+        "from": "(module)",
+        "target": "Slotted"
+      },
+      {
+        "dir": "UNEXPLAINED",
+        "file": "packages/svelte/tests/runtime-legacy/samples/bitmask-overflow-slot-6/main.svelte",
+        "label": "imports",
+        "target": "./Slotted.svelte:Slotted",
+        "from": "main",
+        "line": 2,
+        "confidence": 1
+      }
+    ],
+    "heuristicSamples": []
+  }
+}

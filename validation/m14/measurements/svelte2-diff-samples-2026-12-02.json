@@ -1,0 +1,2825 @@
+{
+  "svelte:json": {
+    "files": 60,
+    "row": {
+      "filesSampled": 60,
+      "treeTruthEdges": 5197,
+      "coveredByAnalyzer": 5197,
+      "missingInAnalyzer": 0,
+      "analyzerEdges": 5197,
+      "explainableByTree": 5197,
+      "unexplainedInAnalyzer": 0,
+      "heuristicUnexplained": 0,
+      "coveragePct": 100,
+      "fabricationPct": 0,
+      "perf": {
+        "avgMsPerFile": 2.5,
+        "maxMsPerFile": 42.4,
+        "samplesTimed": 60,
+        "loadAvgRetried": true,
+        "loadAvg1": 5.38
+      },
+      "sampleSetHash": "24d4fc545249f44b"
+    },
+    "samples": [],
+    "heuristicSamples": []
+  },
+  "svelte:yaml": {
+    "files": 2,
+    "row": {
+      "filesSampled": 2,
+      "treeTruthEdges": 4636,
+      "coveredByAnalyzer": 4636,
+      "missingInAnalyzer": 0,
+      "analyzerEdges": 4428,
+      "explainableByTree": 4428,
+      "unexplainedInAnalyzer": 0,
+      "heuristicUnexplained": 0,
+      "coveragePct": 100,
+      "fabricationPct": 0,
+      "perf": {
+        "avgMsPerFile": 151.1,
+        "maxMsPerFile": 389.4,
+        "samplesTimed": 2,
+        "loadAvgRetried": true,
+        "loadAvg1": 7.72
+      },
+      "sampleSetHash": "f0a34bf00813c013"
+    },
+    "samples": [],
+    "heuristicSamples": []
+  },
+  "svelte:javascript": {
+    "files": 60,
+    "row": {
+      "filesSampled": 60,
+      "treeTruthEdges": 1068,
+      "coveredByAnalyzer": 1068,
+      "missingInAnalyzer": 0,
+      "analyzerEdges": 1293,
+      "explainableByTree": 1293,
+      "unexplainedInAnalyzer": 0,
+      "heuristicUnexplained": 0,
+      "coveragePct": 100,
+      "fabricationPct": 0,
+      "perf": {
+        "avgMsPerFile": 8.3,
+        "maxMsPerFile": 103.5,
+        "samplesTimed": 60,
+        "loadAvgRetried": true,
+        "loadAvg1": 7.44
+      },
+      "sampleSetHash": "d24e1a5ef1c73da2"
+    },
+    "samples": [],
+    "heuristicSamples": []
+  },
+  "svelte:typescript": {
+    "files": 60,
+    "row": {
+      "filesSampled": 60,
+      "treeTruthEdges": 7496,
+      "coveredByAnalyzer": 7105,
+      "missingInAnalyzer": 391,
+      "analyzerEdges": 5216,
+      "explainableByTree": 4936,
+      "unexplainedInAnalyzer": 280,
+      "heuristicUnexplained": 0,
+      "coveragePct": 94.8,
+      "fabricationPct": 5.4,
+      "perf": {
+        "avgMsPerFile": 92.3,
+        "maxMsPerFile": 999.9,
+        "samplesTimed": 60,
+        "loadAvgRetried": true,
+        "loadAvg1": 8.79
+      },
+      "sampleSetHash": "34b0c9498ed5fbe2"
+    },
+    "samples": [
+      {
+        "dir": "MISSING",
+        "file": "packages/svelte/src/internal/server/crypto.test.ts",
+        "label": "calls",
+        "from": "(expr)",
+        "target": "test.each(inputs)",
+        "fullCallee": "test.each(inputs)"
+      },
+      {
+        "dir": "MISSING",
+        "file": "packages/svelte/src/compiler/phases/3-transform/client/types.d.ts",
+        "label": "references",
+        "from": "ClientTransformState",
+        "target": "TransformState",
+        "why": "type"
+      },
+      {
+        "dir": "MISSING",
+        "file": "packages/svelte/src/compiler/phases/3-transform/client/types.d.ts",
+        "label": "uses",
+        "from": "ComponentClientTransformState",
+        "target": "ClientTransformState",
+        "why": "type"
+      },
+      {
+        "dir": "MISSING",
+        "file": "packages/svelte/src/compiler/phases/3-transform/client/types.d.ts",
+        "label": "uses",
+        "from": "ComponentContext",
+        "target": "Context",
+        "why": "field"
+      },
+      {
+        "dir": "MISSING",
+        "file": "packages/svelte/src/compiler/phases/3-transform/client/types.d.ts",
+        "label": "uses",
+        "from": "ComponentVisitors",
+        "target": "Visitors",
+        "why": "field"
+      },
+      {
+        "dir": "MISSING",
+        "file": "packages/svelte/src/internal/client/types.d.ts",
+        "label": "references",
+        "from": "SourceLocation",
+        "target": "line",
+        "why": "resolved"
+      },
+      {
+        "dir": "MISSING",
+        "file": "packages/svelte/src/internal/client/types.d.ts",
+        "label": "references",
+        "from": "SourceLocation",
+        "target": "column",
+        "why": "resolved"
+      },
+      {
+        "dir": "UNEXPLAINED",
+        "file": "packages/svelte/src/internal/client/types.d.ts",
+        "label": "references",
+        "target": "EventCallback",
+        "from": "EventCallbackMap",
+        "line": 16,
+        "confidence": 0.95
+      },
+      {
+        "dir": "UNEXPLAINED",
+        "file": "packages/svelte/src/internal/client/types.d.ts",
+        "label": "references",
+        "target": "ComponentContext",
+        "from": "ComponentContext",
+        "line": 24,
+        "confidence": 0.95
+      },
+      {
+        "dir": "UNEXPLAINED",
+        "file": "packages/svelte/src/internal/client/types.d.ts",
+        "label": "references",
+        "target": "TemplateNode",
+        "from": "Dom",
+        "line": 80,
+        "confidence": 0.95
+      },
+      {
+        "dir": "UNEXPLAINED",
+        "file": "packages/svelte/src/internal/client/types.d.ts",
+        "label": "references",
+        "target": "EachItem",
+        "from": "EachState",
+        "line": 93,
+        "confidence": 0.95
+      },
+      {
+        "dir": "UNEXPLAINED",
+        "file": "packages/svelte/src/internal/client/types.d.ts",
+        "label": "references",
+        "target": "EachOutroGroup",
+        "from": "EachState",
+        "line": 97,
+        "confidence": 0.95
+      },
+      {
+        "dir": "UNEXPLAINED",
+        "file": "packages/svelte/src/internal/client/types.d.ts",
+        "label": "references",
+        "target": "AnimationConfig",
+        "from": "TransitionFn",
+        "line": 150,
+        "confidence": 0.95
+      },
+      {
+        "dir": "UNEXPLAINED",
+        "file": "packages/svelte/src/internal/client/types.d.ts",
+        "label": "references",
+        "target": "TaskEntry",
+        "from": "Raf",
+        "line": 183,
+        "confidence": 0.95
+      },
+      {
+        "dir": "UNEXPLAINED",
+        "file": "packages/svelte/src/internal/client/types.d.ts",
+        "label": "references",
+        "target": "TaskCallback",
+        "from": "TaskEntry",
+        "line": 193,
+        "confidence": 0.95
+      },
+      {
+        "dir": "UNEXPLAINED",
+        "file": "packages/svelte/src/internal/client/types.d.ts",
+        "label": "references",
+        "target": "SourceLocation",
+        "from": "SourceLocation",
+        "line": 201,
+        "confidence": 0.95
+      },
+      {
+        "dir": "UNEXPLAINED",
+        "file": "packages/svelte/src/internal/client/types.d.ts",
+        "label": "references",
+        "target": "DevStackEntry",
+        "from": "DevStackEntry",
+        "line": 208,
+        "confidence": 0.95
+      },
+      {
+        "dir": "MISSING",
+        "file": "packages/svelte/tests/signals/test.ts",
+        "label": "references",
+        "from": "C1",
+        "target": "state",
+        "why": "type"
+      },
+      {
+        "dir": "MISSING",
+        "file": "packages/svelte/tests/signals/test.ts",
+        "label": "uses",
+        "from": "d",
+        "target": "v",
+        "why": "field"
+      },
+      {
+        "dir": "UNEXPLAINED",
+        "file": "packages/svelte/tests/signals/test.ts",
+        "label": "uses",
+        "target": "test\u0000text",
+        "from": "test",
+        "line": 43,
+        "confidence": 0.85
+      },
+      {
+        "dir": "UNEXPLAINED",
+        "file": "packages/svelte/tests/signals/test.ts",
+        "label": "uses",
+        "target": "#v",
+        "from": "C1",
+        "line": 123,
+        "confidence": 0.85
+      },
+      {
+        "dir": "UNEXPLAINED",
+        "file": "packages/svelte/tests/signals/test.ts",
+        "label": "references",
+        "target": "set",
+        "from": "C1",
+        "line": 126,
+        "confidence": 0.8
+      },
+      {
+        "dir": "UNEXPLAINED",
+        "file": "packages/svelte/tests/signals/test.ts",
+        "label": "references",
+        "target": "fib",
+        "from": "hard",
+        "line": 230,
+        "confidence": 0.8
+      },
+      {
+        "dir": "UNEXPLAINED",
+        "file": "packages/svelte/tests/signals/test.ts",
+        "label": "references",
+        "target": "count",
+        "from": "read",
+        "line": 327,
+        "confidence": 0.8
+      },
+      {
+        "dir": "MISSING",
+        "file": "packages/svelte/src/compiler/types/template.d.ts",
+        "label": "uses",
+        "from": "AST",
+        "target": "BaseNode",
+        "why": "type"
+      },
+      {
+        "dir": "MISSING",
+        "file": "packages/svelte/src/compiler/types/template.d.ts",
+        "label": "uses",
+        "from": "AST",
+        "target": "Root",
+        "why": "type"
+      },
+      {
+        "dir": "MISSING",
+        "file": "packages/svelte/src/compiler/types/template.d.ts",
+        "label": "uses",
+        "from": "AST",
+        "target": "HtmlTag",
+        "why": "type"
+      },
+      {
+        "dir": "MISSING",
+        "file": "packages/svelte/src/compiler/types/template.d.ts",
+        "label": "uses",
+        "from": "AST",
+        "target": "ConstTag",
+        "why": "type"
+      },
+      {
+        "dir": "MISSING",
+        "file": "packages/svelte/src/compiler/types/template.d.ts",
+        "label": "uses",
+        "from": "AST",
+        "target": "DeclarationTag",
+        "why": "type"
+      },
+      {
+        "dir": "MISSING",
+        "file": "packages/svelte/src/compiler/types/template.d.ts",
+        "label": "uses",
+        "from": "AST",
+        "target": "DebugTag",
+        "why": "type"
+      },
+      {
+        "dir": "MISSING",
+        "file": "packages/svelte/src/compiler/types/template.d.ts",
+        "label": "uses",
+        "from": "AST",
+        "target": "AnimateDirective",
+        "why": "type"
+      },
+      {
+        "dir": "MISSING",
+        "file": "packages/svelte/src/compiler/types/template.d.ts",
+        "label": "uses",
+        "from": "AST",
+        "target": "BaseAttribute",
+        "why": "type"
+      },
+      {
+        "dir": "MISSING",
+        "file": "packages/svelte/src/compiler/types/template.d.ts",
+        "label": "uses",
+        "from": "AST",
+        "target": "BindDirective",
+        "why": "type"
+      },
+      {
+        "dir": "MISSING",
+        "file": "packages/svelte/src/compiler/types/template.d.ts",
+        "label": "uses",
+        "from": "AST",
+        "target": "ClassDirective",
+        "why": "type"
+      },
+      {
+        "dir": "MISSING",
+        "file": "packages/svelte/src/compiler/types/template.d.ts",
+        "label": "uses",
+        "from": "AST",
+        "target": "LetDirective",
+        "why": "type"
+      },
+      {
+        "dir": "MISSING",
+        "file": "packages/svelte/src/compiler/types/template.d.ts",
+        "label": "uses",
+        "from": "AST",
+        "target": "OnDirective",
+        "why": "type"
+      },
+      {
+        "dir": "MISSING",
+        "file": "packages/svelte/src/compiler/types/template.d.ts",
+        "label": "uses",
+        "from": "AST",
+        "target": "StyleDirective",
+        "why": "type"
+      },
+      {
+        "dir": "MISSING",
+        "file": "packages/svelte/src/compiler/types/template.d.ts",
+        "label": "uses",
+        "from": "AST",
+        "target": "TransitionDirective",
+        "why": "type"
+      },
+      {
+        "dir": "MISSING",
+        "file": "packages/svelte/src/compiler/types/template.d.ts",
+        "label": "uses",
+        "from": "AST",
+        "target": "UseDirective",
+        "why": "type"
+      },
+      {
+        "dir": "MISSING",
+        "file": "packages/svelte/src/compiler/types/template.d.ts",
+        "label": "uses",
+        "from": "AST",
+        "target": "BaseElement",
+        "why": "type"
+      },
+      {
+        "dir": "MISSING",
+        "file": "packages/svelte/src/compiler/types/template.d.ts",
+        "label": "uses",
+        "from": "AST",
+        "target": "TitleElement",
+        "why": "type"
+      },
+      {
+        "dir": "MISSING",
+        "file": "packages/svelte/src/compiler/types/template.d.ts",
+        "label": "uses",
+        "from": "AST",
+        "target": "SlotElement",
+        "why": "type"
+      },
+      {
+        "dir": "MISSING",
+        "file": "packages/svelte/src/compiler/types/template.d.ts",
+        "label": "uses",
+        "from": "AST",
+        "target": "RegularElement",
+        "why": "type"
+      },
+      {
+        "dir": "MISSING",
+        "file": "packages/svelte/src/compiler/types/template.d.ts",
+        "label": "uses",
+        "from": "AST",
+        "target": "SvelteBody",
+        "why": "type"
+      },
+      {
+        "dir": "MISSING",
+        "file": "packages/svelte/src/compiler/types/template.d.ts",
+        "label": "uses",
+        "from": "AST",
+        "target": "SvelteDocument",
+        "why": "type"
+      },
+      {
+        "dir": "MISSING",
+        "file": "packages/svelte/src/compiler/types/template.d.ts",
+        "label": "uses",
+        "from": "AST",
+        "target": "SvelteElement",
+        "why": "type"
+      },
+      {
+        "dir": "MISSING",
+        "file": "packages/svelte/src/compiler/types/template.d.ts",
+        "label": "uses",
+        "from": "AST",
+        "target": "SvelteFragment",
+        "why": "type"
+      },
+      {
+        "dir": "MISSING",
+        "file": "packages/svelte/src/compiler/types/template.d.ts",
+        "label": "uses",
+        "from": "AST",
+        "target": "SvelteBoundary",
+        "why": "type"
+      },
+      {
+        "dir": "MISSING",
+        "file": "packages/svelte/src/compiler/types/template.d.ts",
+        "label": "uses",
+        "from": "AST",
+        "target": "SvelteHead",
+        "why": "type"
+      },
+      {
+        "dir": "MISSING",
+        "file": "packages/svelte/src/compiler/types/template.d.ts",
+        "label": "uses",
+        "from": "AST",
+        "target": "SvelteOptionsRaw",
+        "why": "type"
+      },
+      {
+        "dir": "MISSING",
+        "file": "packages/svelte/src/compiler/types/template.d.ts",
+        "label": "uses",
+        "from": "AST",
+        "target": "SvelteWindow",
+        "why": "type"
+      },
+      {
+        "dir": "MISSING",
+        "file": "packages/svelte/src/compiler/types/template.d.ts",
+        "label": "uses",
+        "from": "AST",
+        "target": "IfBlock",
+        "why": "type"
+      },
+      {
+        "dir": "MISSING",
+        "file": "packages/svelte/src/compiler/types/template.d.ts",
+        "label": "uses",
+        "from": "AST",
+        "target": "AwaitBlock",
+        "why": "type"
+      },
+      {
+        "dir": "MISSING",
+        "file": "packages/svelte/src/compiler/types/template.d.ts",
+        "label": "uses",
+        "from": "AST",
+        "target": "KeyBlock",
+        "why": "type"
+      },
+      {
+        "dir": "MISSING",
+        "file": "packages/svelte/src/compiler/types/template.d.ts",
+        "label": "uses",
+        "from": "AST",
+        "target": "AttributeLike",
+        "why": "type"
+      },
+      {
+        "dir": "MISSING",
+        "file": "packages/svelte/src/compiler/types/template.d.ts",
+        "label": "uses",
+        "from": "Root",
+        "target": "BaseNode",
+        "why": "type"
+      },
+      {
+        "dir": "MISSING",
+        "file": "packages/svelte/src/compiler/types/template.d.ts",
+        "label": "uses",
+        "from": "Text",
+        "target": "BaseNode",
+        "why": "type"
+      },
+      {
+        "dir": "MISSING",
+        "file": "packages/svelte/src/compiler/types/template.d.ts",
+        "label": "uses",
+        "from": "ExpressionTag",
+        "target": "BaseNode",
+        "why": "type"
+      },
+      {
+        "dir": "MISSING",
+        "file": "packages/svelte/src/compiler/types/template.d.ts",
+        "label": "uses",
+        "from": "HtmlTag",
+        "target": "BaseNode",
+        "why": "type"
+      },
+      {
+        "dir": "MISSING",
+        "file": "packages/svelte/src/compiler/types/template.d.ts",
+        "label": "uses",
+        "from": "Comment",
+        "target": "BaseNode",
+        "why": "type"
+      },
+      {
+        "dir": "MISSING",
+        "file": "packages/svelte/src/compiler/types/template.d.ts",
+        "label": "uses",
+        "from": "ConstTag",
+        "target": "BaseNode",
+        "why": "type"
+      },
+      {
+        "dir": "MISSING",
+        "file": "packages/svelte/src/compiler/types/template.d.ts",
+        "label": "uses",
+        "from": "DeclarationTag",
+        "target": "BaseNode",
+        "why": "type"
+      },
+      {
+        "dir": "MISSING",
+        "file": "packages/svelte/src/compiler/types/template.d.ts",
+        "label": "uses",
+        "from": "DebugTag",
+        "target": "BaseNode",
+        "why": "type"
+      },
+      {
+        "dir": "MISSING",
+        "file": "packages/svelte/src/compiler/types/template.d.ts",
+        "label": "uses",
+        "from": "RenderTag",
+        "target": "BaseNode",
+        "why": "type"
+      },
+      {
+        "dir": "MISSING",
+        "file": "packages/svelte/src/compiler/types/template.d.ts",
+        "label": "uses",
+        "from": "AttachTag",
+        "target": "BaseNode",
+        "why": "type"
+      },
+      {
+        "dir": "MISSING",
+        "file": "packages/svelte/src/compiler/types/template.d.ts",
+        "label": "uses",
+        "from": "AnimateDirective",
+        "target": "BaseAttribute",
+        "why": "type"
+      },
+      {
+        "dir": "MISSING",
+        "file": "packages/svelte/src/compiler/types/template.d.ts",
+        "label": "uses",
+        "from": "BindDirective",
+        "target": "BaseAttribute",
+        "why": "type"
+      },
+      {
+        "dir": "MISSING",
+        "file": "packages/svelte/src/compiler/types/template.d.ts",
+        "label": "uses",
+        "from": "ClassDirective",
+        "target": "BaseAttribute",
+        "why": "type"
+      },
+      {
+        "dir": "MISSING",
+        "file": "packages/svelte/src/compiler/types/template.d.ts",
+        "label": "uses",
+        "from": "LetDirective",
+        "target": "BaseAttribute",
+        "why": "type"
+      },
+      {
+        "dir": "MISSING",
+        "file": "packages/svelte/src/compiler/types/template.d.ts",
+        "label": "uses",
+        "from": "OnDirective",
+        "target": "BaseAttribute",
+        "why": "type"
+      },
+      {
+        "dir": "MISSING",
+        "file": "packages/svelte/src/compiler/types/template.d.ts",
+        "label": "uses",
+        "from": "StyleDirective",
+        "target": "BaseAttribute",
+        "why": "type"
+      },
+      {
+        "dir": "MISSING",
+        "file": "packages/svelte/src/compiler/types/template.d.ts",
+        "label": "uses",
+        "from": "TransitionDirective",
+        "target": "BaseAttribute",
+        "why": "type"
+      },
+      {
+        "dir": "MISSING",
+        "file": "packages/svelte/src/compiler/types/template.d.ts",
+        "label": "uses",
+        "from": "UseDirective",
+        "target": "BaseAttribute",
+        "why": "type"
+      },
+      {
+        "dir": "MISSING",
+        "file": "packages/svelte/src/compiler/types/template.d.ts",
+        "label": "uses",
+        "from": "BaseElement",
+        "target": "BaseNode",
+        "why": "type"
+      },
+      {
+        "dir": "MISSING",
+        "file": "packages/svelte/src/compiler/types/template.d.ts",
+        "label": "uses",
+        "from": "Component",
+        "target": "BaseElement",
+        "why": "type"
+      },
+      {
+        "dir": "MISSING",
+        "file": "packages/svelte/src/compiler/types/template.d.ts",
+        "label": "uses",
+        "from": "TitleElement",
+        "target": "BaseElement",
+        "why": "type"
+      },
+      {
+        "dir": "MISSING",
+        "file": "packages/svelte/src/compiler/types/template.d.ts",
+        "label": "uses",
+        "from": "SlotElement",
+        "target": "BaseElement",
+        "why": "type"
+      },
+      {
+        "dir": "MISSING",
+        "file": "packages/svelte/src/compiler/types/template.d.ts",
+        "label": "uses",
+        "from": "RegularElement",
+        "target": "BaseElement",
+        "why": "type"
+      },
+      {
+        "dir": "MISSING",
+        "file": "packages/svelte/src/compiler/types/template.d.ts",
+        "label": "uses",
+        "from": "SvelteBody",
+        "target": "BaseElement",
+        "why": "type"
+      },
+      {
+        "dir": "MISSING",
+        "file": "packages/svelte/src/compiler/types/template.d.ts",
+        "label": "uses",
+        "from": "SvelteComponent",
+        "target": "BaseElement",
+        "why": "type"
+      },
+      {
+        "dir": "MISSING",
+        "file": "packages/svelte/src/compiler/types/template.d.ts",
+        "label": "uses",
+        "from": "SvelteDocument",
+        "target": "BaseElement",
+        "why": "type"
+      },
+      {
+        "dir": "MISSING",
+        "file": "packages/svelte/src/compiler/types/template.d.ts",
+        "label": "uses",
+        "from": "SvelteElement",
+        "target": "BaseElement",
+        "why": "type"
+      },
+      {
+        "dir": "MISSING",
+        "file": "packages/svelte/src/compiler/types/template.d.ts",
+        "label": "uses",
+        "from": "SvelteFragment",
+        "target": "BaseElement",
+        "why": "type"
+      },
+      {
+        "dir": "MISSING",
+        "file": "packages/svelte/src/compiler/types/template.d.ts",
+        "label": "uses",
+        "from": "SvelteBoundary",
+        "target": "BaseElement",
+        "why": "type"
+      },
+      {
+        "dir": "MISSING",
+        "file": "packages/svelte/src/compiler/types/template.d.ts",
+        "label": "uses",
+        "from": "SvelteHead",
+        "target": "BaseElement",
+        "why": "type"
+      },
+      {
+        "dir": "MISSING",
+        "file": "packages/svelte/src/compiler/types/template.d.ts",
+        "label": "uses",
+        "from": "SvelteOptionsRaw",
+        "target": "BaseElement",
+        "why": "type"
+      },
+      {
+        "dir": "MISSING",
+        "file": "packages/svelte/src/compiler/types/template.d.ts",
+        "label": "uses",
+        "from": "SvelteSelf",
+        "target": "BaseElement",
+        "why": "type"
+      },
+      {
+        "dir": "MISSING",
+        "file": "packages/svelte/src/compiler/types/template.d.ts",
+        "label": "uses",
+        "from": "SvelteWindow",
+        "target": "BaseElement",
+        "why": "type"
+      },
+      {
+        "dir": "MISSING",
+        "file": "packages/svelte/src/compiler/types/template.d.ts",
+        "label": "uses",
+        "from": "EachBlock",
+        "target": "BaseNode",
+        "why": "type"
+      },
+      {
+        "dir": "MISSING",
+        "file": "packages/svelte/src/compiler/types/template.d.ts",
+        "label": "uses",
+        "from": "IfBlock",
+        "target": "BaseNode",
+        "why": "type"
+      },
+      {
+        "dir": "MISSING",
+        "file": "packages/svelte/src/compiler/types/template.d.ts",
+        "label": "uses",
+        "from": "AwaitBlock",
+        "target": "BaseNode",
+        "why": "type"
+      },
+      {
+        "dir": "MISSING",
+        "file": "packages/svelte/src/compiler/types/template.d.ts",
+        "label": "uses",
+        "from": "KeyBlock",
+        "target": "BaseNode",
+        "why": "type"
+      },
+      {
+        "dir": "MISSING",
+        "file": "packages/svelte/src/compiler/types/template.d.ts",
+        "label": "uses",
+        "from": "SnippetBlock",
+        "target": "BaseNode",
+        "why": "type"
+      },
+      {
+        "dir": "MISSING",
+        "file": "packages/svelte/src/compiler/types/template.d.ts",
+        "label": "uses",
+        "from": "BaseAttribute",
+        "target": "BaseNode",
+        "why": "type"
+      },
+      {
+        "dir": "MISSING",
+        "file": "packages/svelte/src/compiler/types/template.d.ts",
+        "label": "uses",
+        "from": "Attribute",
+        "target": "BaseAttribute",
+        "why": "type"
+      },
+      {
+        "dir": "MISSING",
+        "file": "packages/svelte/src/compiler/types/template.d.ts",
+        "label": "uses",
+        "from": "SpreadAttribute",
+        "target": "BaseNode",
+        "why": "type"
+      },
+      {
+        "dir": "MISSING",
+        "file": "packages/svelte/src/compiler/types/template.d.ts",
+        "label": "uses",
+        "from": "Script",
+        "target": "BaseNode",
+        "why": "type"
+      },
+      {
+        "dir": "UNEXPLAINED",
+        "file": "packages/svelte/src/compiler/types/template.d.ts",
+        "label": "references",
+        "target": "ElementLike",
+        "from": "Fragment",
+        "line": 39,
+        "confidence": 0.95
+      },
+      {
+        "dir": "UNEXPLAINED",
+        "file": "packages/svelte/src/compiler/types/template.d.ts",
+        "label": "references",
+        "target": "Script",
+        "from": "Root",
+        "line": 65,
+        "confidence": 0.95
+      },
+      {
+        "dir": "UNEXPLAINED",
+        "file": "packages/svelte/src/compiler/types/template.d.ts",
+        "label": "references",
+        "target": "JSComment",
+        "from": "Root",
+        "line": 69,
+        "confidence": 0.95
+      },
+      {
+        "dir": "UNEXPLAINED",
+        "file": "packages/svelte/src/compiler/types/template.d.ts",
+        "label": "references",
+        "target": "Namespace",
+        "from": "SvelteOptions",
+        "line": 86,
+        "confidence": 0.95
+      },
+      {
+        "dir": "UNEXPLAINED",
+        "file": "packages/svelte/src/compiler/types/template.d.ts",
+        "label": "references",
+        "target": "SvelteNode",
+        "from": "RenderTag",
+        "line": 190,
+        "confidence": 0.95
+      },
+      {
+        "dir": "UNEXPLAINED",
+        "file": "packages/svelte/src/compiler/types/template.d.ts",
+        "label": "references",
+        "target": "TemplateNode",
+        "from": "SvelteNode",
+        "line": 655,
+        "confidence": 0.95
+      },
+      {
+        "dir": "MISSING",
+        "file": "packages/svelte/tests/types/component.ts",
+        "label": "uses",
+        "from": "functionComponent",
+        "target": "binding",
+        "why": "field"
+      },
+      {
+        "dir": "MISSING",
+        "file": "packages/svelte/tests/types/component.ts",
+        "label": "uses",
+        "from": "functionComponent",
+        "target": "readonly",
+        "why": "field"
+      },
+      {
+        "dir": "UNEXPLAINED",
+        "file": "packages/svelte/tests/types/component.ts",
+        "label": "uses",
+        "target": "LegacyComponent",
+        "from": "legacyComponentType",
+        "line": 33,
+        "confidence": 0.9
+      },
+      {
+        "dir": "UNEXPLAINED",
+        "file": "packages/svelte/tests/types/component.ts",
+        "label": "uses",
+        "target": "NewComponent",
+        "from": "newComponent",
+        "line": 83,
+        "confidence": 0.9
+      },
+      {
+        "dir": "UNEXPLAINED",
+        "file": "packages/svelte/tests/types/component.ts",
+        "label": "uses",
+        "target": "asLegacyComponent",
+        "from": "x",
+        "line": 214,
+        "confidence": 0.9
+      },
+      {
+        "dir": "UNEXPLAINED",
+        "file": "packages/svelte/tests/types/component.ts",
+        "label": "uses",
+        "target": "functionComponent",
+        "from": "functionComponentProps",
+        "line": 257,
+        "confidence": 0.9
+      },
+      {
+        "dir": "UNEXPLAINED",
+        "file": "packages/svelte/src/transition/public.d.ts",
+        "label": "references",
+        "target": "EasingFunction",
+        "from": "TransitionConfig",
+        "line": 6,
+        "confidence": 0.95
+      },
+      {
+        "dir": "MISSING",
+        "file": "packages/svelte/src/compiler/types/css.d.ts",
+        "label": "uses",
+        "from": "_CSS",
+        "target": "BaseNode",
+        "why": "type"
+      },
+      {
+        "dir": "MISSING",
+        "file": "packages/svelte/src/compiler/types/css.d.ts",
+        "label": "uses",
+        "from": "_CSS",
+        "target": "StyleSheetBase",
+        "why": "type"
+      },
+      {
+        "dir": "MISSING",
+        "file": "packages/svelte/src/compiler/types/css.d.ts",
+        "label": "uses",
+        "from": "_CSS",
+        "target": "StyleSheetFile",
+        "why": "type"
+      },
+      {
+        "dir": "MISSING",
+        "file": "packages/svelte/src/compiler/types/css.d.ts",
+        "label": "uses",
+        "from": "_CSS",
+        "target": "Node",
+        "why": "type"
+      },
+      {
+        "dir": "MISSING",
+        "file": "packages/svelte/src/compiler/types/css.d.ts",
+        "label": "uses",
+        "from": "StyleSheetBase",
+        "target": "BaseNode",
+        "why": "type"
+      },
+      {
+        "dir": "MISSING",
+        "file": "packages/svelte/src/compiler/types/css.d.ts",
+        "label": "uses",
+        "from": "StyleSheetFile",
+        "target": "StyleSheetBase",
+        "why": "type"
+      },
+      {
+        "dir": "MISSING",
+        "file": "packages/svelte/src/compiler/types/css.d.ts",
+        "label": "uses",
+        "from": "StyleSheet",
+        "target": "StyleSheetBase",
+        "why": "type"
+      },
+      {
+        "dir": "MISSING",
+        "file": "packages/svelte/src/compiler/types/css.d.ts",
+        "label": "uses",
+        "from": "Atrule",
+        "target": "BaseNode",
+        "why": "type"
+      },
+      {
+        "dir": "MISSING",
+        "file": "packages/svelte/src/compiler/types/css.d.ts",
+        "label": "uses",
+        "from": "Rule",
+        "target": "BaseNode",
+        "why": "type"
+      },
+      {
+        "dir": "MISSING",
+        "file": "packages/svelte/src/compiler/types/css.d.ts",
+        "label": "uses",
+        "from": "SelectorList",
+        "target": "BaseNode",
+        "why": "type"
+      },
+      {
+        "dir": "MISSING",
+        "file": "packages/svelte/src/compiler/types/css.d.ts",
+        "label": "uses",
+        "from": "ComplexSelector",
+        "target": "BaseNode",
+        "why": "type"
+      },
+      {
+        "dir": "MISSING",
+        "file": "packages/svelte/src/compiler/types/css.d.ts",
+        "label": "uses",
+        "from": "RelativeSelector",
+        "target": "BaseNode",
+        "why": "type"
+      },
+      {
+        "dir": "MISSING",
+        "file": "packages/svelte/src/compiler/types/css.d.ts",
+        "label": "uses",
+        "from": "TypeSelector",
+        "target": "BaseNode",
+        "why": "type"
+      },
+      {
+        "dir": "MISSING",
+        "file": "packages/svelte/src/compiler/types/css.d.ts",
+        "label": "uses",
+        "from": "IdSelector",
+        "target": "BaseNode",
+        "why": "type"
+      },
+      {
+        "dir": "MISSING",
+        "file": "packages/svelte/src/compiler/types/css.d.ts",
+        "label": "uses",
+        "from": "ClassSelector",
+        "target": "BaseNode",
+        "why": "type"
+      },
+      {
+        "dir": "MISSING",
+        "file": "packages/svelte/src/compiler/types/css.d.ts",
+        "label": "uses",
+        "from": "AttributeSelector",
+        "target": "BaseNode",
+        "why": "type"
+      },
+      {
+        "dir": "MISSING",
+        "file": "packages/svelte/src/compiler/types/css.d.ts",
+        "label": "uses",
+        "from": "PseudoElementSelector",
+        "target": "BaseNode",
+        "why": "type"
+      },
+      {
+        "dir": "MISSING",
+        "file": "packages/svelte/src/compiler/types/css.d.ts",
+        "label": "uses",
+        "from": "PseudoClassSelector",
+        "target": "BaseNode",
+        "why": "type"
+      },
+      {
+        "dir": "MISSING",
+        "file": "packages/svelte/src/compiler/types/css.d.ts",
+        "label": "uses",
+        "from": "Percentage",
+        "target": "BaseNode",
+        "why": "type"
+      },
+      {
+        "dir": "MISSING",
+        "file": "packages/svelte/src/compiler/types/css.d.ts",
+        "label": "uses",
+        "from": "NestingSelector",
+        "target": "BaseNode",
+        "why": "type"
+      },
+      {
+        "dir": "MISSING",
+        "file": "packages/svelte/src/compiler/types/css.d.ts",
+        "label": "uses",
+        "from": "Nth",
+        "target": "BaseNode",
+        "why": "type"
+      },
+      {
+        "dir": "MISSING",
+        "file": "packages/svelte/src/compiler/types/css.d.ts",
+        "label": "uses",
+        "from": "Combinator",
+        "target": "BaseNode",
+        "why": "type"
+      },
+      {
+        "dir": "MISSING",
+        "file": "packages/svelte/src/compiler/types/css.d.ts",
+        "label": "uses",
+        "from": "Block",
+        "target": "BaseNode",
+        "why": "type"
+      },
+      {
+        "dir": "MISSING",
+        "file": "packages/svelte/src/compiler/types/css.d.ts",
+        "label": "uses",
+        "from": "Declaration",
+        "target": "BaseNode",
+        "why": "type"
+      },
+      {
+        "dir": "UNEXPLAINED",
+        "file": "packages/svelte/src/compiler/types/css.d.ts",
+        "label": "references",
+        "target": "Atrule",
+        "from": "StyleSheetBase",
+        "line": 10,
+        "confidence": 0.95
+      },
+      {
+        "dir": "UNEXPLAINED",
+        "file": "packages/svelte/src/compiler/types/css.d.ts",
+        "label": "references",
+        "target": "Rule",
+        "from": "StyleSheetBase",
+        "line": 10,
+        "confidence": 0.95
+      },
+      {
+        "dir": "UNEXPLAINED",
+        "file": "packages/svelte/src/compiler/types/css.d.ts",
+        "label": "references",
+        "target": "Block",
+        "from": "Atrule",
+        "line": 33,
+        "confidence": 0.95
+      },
+      {
+        "dir": "UNEXPLAINED",
+        "file": "packages/svelte/src/compiler/types/css.d.ts",
+        "label": "references",
+        "target": "SelectorList",
+        "from": "Rule",
+        "line": 38,
+        "confidence": 0.95
+      },
+      {
+        "dir": "UNEXPLAINED",
+        "file": "packages/svelte/src/compiler/types/css.d.ts",
+        "label": "references",
+        "target": "ComplexSelector",
+        "from": "SelectorList",
+        "line": 63,
+        "confidence": 0.95
+      },
+      {
+        "dir": "UNEXPLAINED",
+        "file": "packages/svelte/src/compiler/types/css.d.ts",
+        "label": "references",
+        "target": "RelativeSelector",
+        "from": "ComplexSelector",
+        "line": 74,
+        "confidence": 0.95
+      },
+      {
+        "dir": "UNEXPLAINED",
+        "file": "packages/svelte/src/compiler/types/css.d.ts",
+        "label": "references",
+        "target": "Combinator",
+        "from": "RelativeSelector",
+        "line": 92,
+        "confidence": 0.95
+      },
+      {
+        "dir": "UNEXPLAINED",
+        "file": "packages/svelte/src/compiler/types/css.d.ts",
+        "label": "references",
+        "target": "SimpleSelector",
+        "from": "RelativeSelector",
+        "line": 96,
+        "confidence": 0.95
+      },
+      {
+        "dir": "UNEXPLAINED",
+        "file": "packages/svelte/src/compiler/types/css.d.ts",
+        "label": "references",
+        "target": "TypeSelector",
+        "from": "SimpleSelector",
+        "line": 162,
+        "confidence": 0.95
+      },
+      {
+        "dir": "UNEXPLAINED",
+        "file": "packages/svelte/src/compiler/types/css.d.ts",
+        "label": "references",
+        "target": "IdSelector",
+        "from": "SimpleSelector",
+        "line": 163,
+        "confidence": 0.95
+      },
+      {
+        "dir": "UNEXPLAINED",
+        "file": "packages/svelte/src/compiler/types/css.d.ts",
+        "label": "references",
+        "target": "ClassSelector",
+        "from": "SimpleSelector",
+        "line": 164,
+        "confidence": 0.95
+      },
+      {
+        "dir": "UNEXPLAINED",
+        "file": "packages/svelte/src/compiler/types/css.d.ts",
+        "label": "references",
+        "target": "AttributeSelector",
+        "from": "SimpleSelector",
+        "line": 165,
+        "confidence": 0.95
+      },
+      {
+        "dir": "UNEXPLAINED",
+        "file": "packages/svelte/src/compiler/types/css.d.ts",
+        "label": "references",
+        "target": "PseudoElementSelector",
+        "from": "SimpleSelector",
+        "line": 166,
+        "confidence": 0.95
+      },
+      {
+        "dir": "UNEXPLAINED",
+        "file": "packages/svelte/src/compiler/types/css.d.ts",
+        "label": "references",
+        "target": "PseudoClassSelector",
+        "from": "SimpleSelector",
+        "line": 167,
+        "confidence": 0.95
+      },
+      {
+        "dir": "UNEXPLAINED",
+        "file": "packages/svelte/src/compiler/types/css.d.ts",
+        "label": "references",
+        "target": "Percentage",
+        "from": "SimpleSelector",
+        "line": 168,
+        "confidence": 0.95
+      },
+      {
+        "dir": "UNEXPLAINED",
+        "file": "packages/svelte/src/compiler/types/css.d.ts",
+        "label": "references",
+        "target": "Nth",
+        "from": "SimpleSelector",
+        "line": 169,
+        "confidence": 0.95
+      },
+      {
+        "dir": "UNEXPLAINED",
+        "file": "packages/svelte/src/compiler/types/css.d.ts",
+        "label": "references",
+        "target": "NestingSelector",
+        "from": "SimpleSelector",
+        "line": 170,
+        "confidence": 0.95
+      },
+      {
+        "dir": "UNEXPLAINED",
+        "file": "packages/svelte/src/compiler/types/css.d.ts",
+        "label": "references",
+        "target": "Declaration",
+        "from": "Block",
+        "line": 179,
+        "confidence": 0.95
+      },
+      {
+        "dir": "UNEXPLAINED",
+        "file": "packages/svelte/src/compiler/types/css.d.ts",
+        "label": "references",
+        "target": "StyleSheet",
+        "from": "Node",
+        "line": 190,
+        "confidence": 0.95
+      },
+      {
+        "dir": "MISSING",
+        "file": "packages/svelte/src/store/public.d.ts",
+        "label": "uses",
+        "from": "Writable",
+        "target": "Readable",
+        "why": "type"
+      },
+      {
+        "dir": "UNEXPLAINED",
+        "file": "packages/svelte/src/store/public.d.ts",
+        "label": "references",
+        "target": "Updater",
+        "from": "StartStopNotifier",
+        "line": 21,
+        "confidence": 0.95
+      },
+      {
+        "dir": "UNEXPLAINED",
+        "file": "packages/svelte/src/store/public.d.ts",
+        "label": "references",
+        "target": "Subscriber",
+        "from": "Readable",
+        "line": 31,
+        "confidence": 0.95
+      },
+      {
+        "dir": "UNEXPLAINED",
+        "file": "packages/svelte/src/store/public.d.ts",
+        "label": "references",
+        "target": "Unsubscriber",
+        "from": "Readable",
+        "line": 31,
+        "confidence": 0.95
+      },
+      {
+        "dir": "MISSING",
+        "file": "packages/svelte/src/compiler/types/index.d.ts",
+        "label": "references",
+        "from": "Warning",
+        "target": "ICompileDiagnostic",
+        "why": "type"
+      },
+      {
+        "dir": "MISSING",
+        "file": "packages/svelte/src/compiler/types/index.d.ts",
+        "label": "references",
+        "from": "CompileError",
+        "target": "ICompileDiagnostic",
+        "why": "type"
+      },
+      {
+        "dir": "UNEXPLAINED",
+        "file": "packages/svelte/src/compiler/types/index.d.ts",
+        "label": "references",
+        "target": "Warning",
+        "from": "CompileResult",
+        "line": 37,
+        "confidence": 0.95
+      },
+      {
+        "dir": "UNEXPLAINED",
+        "file": "packages/svelte/src/compiler/types/index.d.ts",
+        "label": "references",
+        "target": "CssHashGetter",
+        "from": "CompileOptions",
+        "line": 116,
+        "confidence": 0.95
+      },
+      {
+        "dir": "UNEXPLAINED",
+        "file": "packages/svelte/src/compiler/types/index.d.ts",
+        "label": "references",
+        "target": "ModuleCompileOptions",
+        "from": "ValidatedModuleCompileOptions",
+        "line": 246,
+        "confidence": 0.95
+      },
+      {
+        "dir": "UNEXPLAINED",
+        "file": "packages/svelte/src/compiler/types/index.d.ts",
+        "label": "references",
+        "target": "ValidatedModuleCompileOptions",
+        "from": "ValidatedCompileOptions",
+        "line": 250,
+        "confidence": 0.95
+      },
+      {
+        "dir": "UNEXPLAINED",
+        "file": "packages/svelte/src/compiler/types/index.d.ts",
+        "label": "references",
+        "target": "CompileOptions",
+        "from": "ValidatedCompileOptions",
+        "line": 252,
+        "confidence": 0.95
+      },
+      {
+        "dir": "MISSING",
+        "file": "packages/svelte/src/index.d.ts",
+        "label": "references",
+        "from": "SvelteComponent",
+        "target": "prop",
+        "why": "type"
+      },
+      {
+        "dir": "MISSING",
+        "file": "packages/svelte/src/index.d.ts",
+        "label": "references",
+        "from": "Brand",
+        "target": "brand",
+        "why": "resolved"
+      },
+      {
+        "dir": "UNEXPLAINED",
+        "file": "packages/svelte/src/index.d.ts",
+        "label": "references",
+        "target": "Brand",
+        "from": "Branded",
+        "line": 113,
+        "confidence": 0.95
+      },
+      {
+        "dir": "UNEXPLAINED",
+        "file": "packages/svelte/src/index.d.ts",
+        "label": "references",
+        "target": "Branded",
+        "from": "ComponentInternals",
+        "line": 118,
+        "confidence": 0.95
+      },
+      {
+        "dir": "UNEXPLAINED",
+        "file": "packages/svelte/src/index.d.ts",
+        "label": "references",
+        "target": "ComponentInternals",
+        "from": "Component",
+        "line": 153,
+        "confidence": 0.95
+      },
+      {
+        "dir": "UNEXPLAINED",
+        "file": "packages/svelte/src/index.d.ts",
+        "label": "references",
+        "target": "ComponentConstructorOptions",
+        "from": "ComponentType",
+        "line": 265,
+        "confidence": 0.95
+      },
+      {
+        "dir": "UNEXPLAINED",
+        "file": "packages/svelte/src/index.d.ts",
+        "label": "uses",
+        "target": "SnippetReturn",
+        "from": "Snippet",
+        "line": 296,
+        "confidence": 0.9
+      },
+      {
+        "dir": "UNEXPLAINED",
+        "file": "packages/svelte/src/index.d.ts",
+        "label": "references",
+        "target": "DispatchOptions",
+        "from": "EventDispatcher",
+        "line": 309,
+        "confidence": 0.95
+      },
+      {
+        "dir": "UNEXPLAINED",
+        "file": "packages/svelte/src/compiler/print/types.d.ts",
+        "label": "references",
+        "target": "ts",
+        "from": "Options",
+        "line": 5,
+        "confidence": 0.95
+      },
+      {
+        "dir": "MISSING",
+        "file": "packages/svelte/tests/validator/test.ts",
+        "label": "references",
+        "from": "ValidatorTest",
+        "target": "BaseTest",
+        "why": "type"
+      },
+      {
+        "dir": "MISSING",
+        "file": "packages/svelte/tests/validator/test.ts",
+        "label": "uses",
+        "from": "expected_warnings",
+        "target": "cwd",
+        "why": "expr"
+      },
+      {
+        "dir": "MISSING",
+        "file": "packages/svelte/tests/validator/test.ts",
+        "label": "uses",
+        "from": "expected_errors",
+        "target": "cwd",
+        "why": "expr"
+      },
+      {
+        "dir": "MISSING",
+        "file": "packages/svelte/tests/validator/test.ts",
+        "label": "uses",
+        "from": "options",
+        "target": "cwd",
+        "why": "expr"
+      },
+      {
+        "dir": "MISSING",
+        "file": "packages/svelte/tests/validator/test.ts",
+        "label": "uses",
+        "from": "module",
+        "target": "cwd",
+        "why": "expr"
+      },
+      {
+        "dir": "MISSING",
+        "file": "packages/svelte/tests/validator/test.ts",
+        "label": "uses",
+        "from": "input",
+        "target": "cwd",
+        "why": "expr"
+      },
+      {
+        "dir": "MISSING",
+        "file": "packages/svelte/tests/validator/test.ts",
+        "label": "calls",
+        "from": "(expr)",
+        "target": "(module ? compileModule : compile)",
+        "fullCallee": "(module ? compileModule : compile)"
+      },
+      {
+        "dir": "MISSING",
+        "file": "packages/svelte/tests/css/test.ts",
+        "label": "references",
+        "from": "CssTest",
+        "target": "BaseTest",
+        "why": "type"
+      },
+      {
+        "dir": "MISSING",
+        "file": "packages/svelte/tests/css/test.ts",
+        "label": "uses",
+        "from": "expected",
+        "target": "cwd",
+        "why": "expr"
+      },
+      {
+        "dir": "MISSING",
+        "file": "packages/svelte/tests/css/test.ts",
+        "label": "uses",
+        "from": "ClientComponent",
+        "target": "cwd",
+        "why": "expr"
+      },
+      {
+        "dir": "MISSING",
+        "file": "packages/svelte/tests/css/test.ts",
+        "label": "uses",
+        "from": "ServerComponent",
+        "target": "cwd",
+        "why": "expr"
+      },
+      {
+        "dir": "MISSING",
+        "file": "packages/svelte/tests/css/test.ts",
+        "label": "uses",
+        "from": "component",
+        "target": "props",
+        "why": "field"
+      },
+      {
+        "dir": "MISSING",
+        "file": "packages/svelte/tests/css/test.ts",
+        "label": "uses",
+        "from": "metadata",
+        "target": "cwd",
+        "why": "expr"
+      },
+      {
+        "dir": "MISSING",
+        "file": "packages/svelte/tests/css/test.ts",
+        "label": "uses",
+        "from": "dom_css",
+        "target": "cwd",
+        "why": "expr"
+      },
+      {
+        "dir": "MISSING",
+        "file": "packages/svelte/tests/css/test.ts",
+        "label": "uses",
+        "from": "ssr_css",
+        "target": "cwd",
+        "why": "expr"
+      },
+      {
+        "dir": "MISSING",
+        "file": "packages/svelte/tests/css/test.ts",
+        "label": "uses",
+        "from": "dom_warnings",
+        "target": "cwd",
+        "why": "expr"
+      },
+      {
+        "dir": "MISSING",
+        "file": "packages/svelte/tests/css/test.ts",
+        "label": "uses",
+        "from": "ssr_warnings",
+        "target": "cwd",
+        "why": "expr"
+      },
+      {
+        "dir": "MISSING",
+        "file": "packages/svelte/tests/css/test.ts",
+        "label": "uses",
+        "from": "expected_warnings",
+        "target": "warnings",
+        "why": "field"
+      },
+      {
+        "dir": "MISSING",
+        "file": "packages/svelte/tests/hydration/test.ts",
+        "label": "references",
+        "from": "HydrationTest",
+        "target": "BaseTest",
+        "why": "type"
+      },
+      {
+        "dir": "MISSING",
+        "file": "packages/svelte/tests/hydration/test.ts",
+        "label": "uses",
+        "from": "rendered",
+        "target": "cwd",
+        "why": "expr"
+      },
+      {
+        "dir": "MISSING",
+        "file": "packages/svelte/tests/hydration/test.ts",
+        "label": "uses",
+        "from": "rendered",
+        "target": "server_props",
+        "why": "field"
+      },
+      {
+        "dir": "MISSING",
+        "file": "packages/svelte/tests/hydration/test.ts",
+        "label": "uses",
+        "from": "rendered",
+        "target": "props",
+        "why": "field"
+      },
+      {
+        "dir": "MISSING",
+        "file": "packages/svelte/tests/hydration/test.ts",
+        "label": "uses",
+        "from": "rendered",
+        "target": "id_prefix",
+        "why": "field"
+      },
+      {
+        "dir": "MISSING",
+        "file": "packages/svelte/tests/hydration/test.ts",
+        "label": "uses",
+        "from": "override",
+        "target": "cwd",
+        "why": "expr"
+      },
+      {
+        "dir": "MISSING",
+        "file": "packages/svelte/tests/hydration/test.ts",
+        "label": "uses",
+        "from": "override_head",
+        "target": "cwd",
+        "why": "expr"
+      },
+      {
+        "dir": "MISSING",
+        "file": "packages/svelte/tests/hydration/test.ts",
+        "label": "uses",
+        "from": "component",
+        "target": "cwd",
+        "why": "expr"
+      },
+      {
+        "dir": "MISSING",
+        "file": "packages/svelte/tests/hydration/test.ts",
+        "label": "uses",
+        "from": "component",
+        "target": "props",
+        "why": "field"
+      },
+      {
+        "dir": "MISSING",
+        "file": "packages/svelte/tests/hydration/test.ts",
+        "label": "uses",
+        "from": "component",
+        "target": "id_prefix",
+        "why": "field"
+      },
+      {
+        "dir": "MISSING",
+        "file": "packages/svelte/tests/hydration/test.ts",
+        "label": "uses",
+        "from": "expected",
+        "target": "cwd",
+        "why": "expr"
+      },
+      {
+        "dir": "MISSING",
+        "file": "packages/svelte/src/reactivity/date.test.ts",
+        "label": "references",
+        "from": "expect_all_changes_to_be_false",
+        "target": "Object",
+        "why": "type"
+      },
+      {
+        "dir": "UNEXPLAINED",
+        "file": "packages/svelte/src/reactivity/date.test.ts",
+        "label": "uses",
+        "target": "expect_all_changes_to_be_false\u0000key",
+        "from": "expect_all_changes_to_be_false",
+        "line": 480,
+        "confidence": 0.85
+      },
+      {
+        "dir": "MISSING",
+        "file": "packages/svelte/src/compiler/phases/2-analyze/types.d.ts",
+        "label": "references",
+        "from": "Context",
+        "target": "State",
+        "why": "type"
+      },
+      {
+        "dir": "MISSING",
+        "file": "packages/svelte/src/compiler/phases/2-analyze/types.d.ts",
+        "label": "references",
+        "from": "Visitors",
+        "target": "State",
+        "why": "type"
+      },
+      {
+        "dir": "MISSING",
+        "file": "packages/svelte/src/compiler/types/legacy-nodes.d.ts",
+        "label": "uses",
+        "from": "BaseElement",
+        "target": "BaseNode",
+        "why": "type"
+      },
+      {
+        "dir": "MISSING",
+        "file": "packages/svelte/src/compiler/types/legacy-nodes.d.ts",
+        "label": "uses",
+        "from": "LegacyRoot",
+        "target": "BaseNode",
+        "why": "type"
+      },
+      {
+        "dir": "MISSING",
+        "file": "packages/svelte/src/compiler/types/legacy-nodes.d.ts",
+        "label": "uses",
+        "from": "LegacyAction",
+        "target": "BaseNode",
+        "why": "type"
+      },
+      {
+        "dir": "MISSING",
+        "file": "packages/svelte/src/compiler/types/legacy-nodes.d.ts",
+        "label": "uses",
+        "from": "LegacyAnimation",
+        "target": "BaseNode",
+        "why": "type"
+      },
+      {
+        "dir": "MISSING",
+        "file": "packages/svelte/src/compiler/types/legacy-nodes.d.ts",
+        "label": "uses",
+        "from": "LegacyBinding",
+        "target": "BaseNode",
+        "why": "type"
+      },
+      {
+        "dir": "MISSING",
+        "file": "packages/svelte/src/compiler/types/legacy-nodes.d.ts",
+        "label": "uses",
+        "from": "LegacyBody",
+        "target": "BaseElement",
+        "why": "type"
+      },
+      {
+        "dir": "MISSING",
+        "file": "packages/svelte/src/compiler/types/legacy-nodes.d.ts",
+        "label": "uses",
+        "from": "LegacyAttribute",
+        "target": "BaseNode",
+        "why": "type"
+      },
+      {
+        "dir": "MISSING",
+        "file": "packages/svelte/src/compiler/types/legacy-nodes.d.ts",
+        "label": "uses",
+        "from": "LegacyAttributeShorthand",
+        "target": "BaseNode",
+        "why": "type"
+      },
+      {
+        "dir": "MISSING",
+        "file": "packages/svelte/src/compiler/types/legacy-nodes.d.ts",
+        "label": "uses",
+        "from": "LegacyLet",
+        "target": "BaseNode",
+        "why": "type"
+      },
+      {
+        "dir": "MISSING",
+        "file": "packages/svelte/src/compiler/types/legacy-nodes.d.ts",
+        "label": "uses",
+        "from": "LegacyCatchBlock",
+        "target": "BaseNode",
+        "why": "type"
+      },
+      {
+        "dir": "MISSING",
+        "file": "packages/svelte/src/compiler/types/legacy-nodes.d.ts",
+        "label": "uses",
+        "from": "LegacyClass",
+        "target": "BaseNode",
+        "why": "type"
+      },
+      {
+        "dir": "MISSING",
+        "file": "packages/svelte/src/compiler/types/legacy-nodes.d.ts",
+        "label": "uses",
+        "from": "LegacyDocument",
+        "target": "BaseElement",
+        "why": "type"
+      },
+      {
+        "dir": "MISSING",
+        "file": "packages/svelte/src/compiler/types/legacy-nodes.d.ts",
+        "label": "uses",
+        "from": "LegacyEventHandler",
+        "target": "BaseNode",
+        "why": "type"
+      },
+      {
+        "dir": "MISSING",
+        "file": "packages/svelte/src/compiler/types/legacy-nodes.d.ts",
+        "label": "uses",
+        "from": "LegacyHead",
+        "target": "BaseElement",
+        "why": "type"
+      },
+      {
+        "dir": "MISSING",
+        "file": "packages/svelte/src/compiler/types/legacy-nodes.d.ts",
+        "label": "uses",
+        "from": "LegacyInlineComponent",
+        "target": "BaseElement",
+        "why": "type"
+      },
+      {
+        "dir": "MISSING",
+        "file": "packages/svelte/src/compiler/types/legacy-nodes.d.ts",
+        "label": "uses",
+        "from": "LegacyMustacheTag",
+        "target": "BaseNode",
+        "why": "type"
+      },
+      {
+        "dir": "MISSING",
+        "file": "packages/svelte/src/compiler/types/legacy-nodes.d.ts",
+        "label": "uses",
+        "from": "LegacyPendingBlock",
+        "target": "BaseNode",
+        "why": "type"
+      },
+      {
+        "dir": "MISSING",
+        "file": "packages/svelte/src/compiler/types/legacy-nodes.d.ts",
+        "label": "uses",
+        "from": "LegacyRawMustacheTag",
+        "target": "BaseNode",
+        "why": "type"
+      },
+      {
+        "dir": "MISSING",
+        "file": "packages/svelte/src/compiler/types/legacy-nodes.d.ts",
+        "label": "uses",
+        "from": "LegacySpread",
+        "target": "BaseNode",
+        "why": "type"
+      },
+      {
+        "dir": "MISSING",
+        "file": "packages/svelte/src/compiler/types/legacy-nodes.d.ts",
+        "label": "uses",
+        "from": "LegacySlot",
+        "target": "BaseElement",
+        "why": "type"
+      },
+      {
+        "dir": "MISSING",
+        "file": "packages/svelte/src/compiler/types/legacy-nodes.d.ts",
+        "label": "uses",
+        "from": "LegacySlotTemplate",
+        "target": "BaseElement",
+        "why": "type"
+      },
+      {
+        "dir": "MISSING",
+        "file": "packages/svelte/src/compiler/types/legacy-nodes.d.ts",
+        "label": "uses",
+        "from": "LegacyThenBlock",
+        "target": "BaseNode",
+        "why": "type"
+      },
+      {
+        "dir": "MISSING",
+        "file": "packages/svelte/src/compiler/types/legacy-nodes.d.ts",
+        "label": "uses",
+        "from": "SnippetBlock",
+        "target": "BaseNode",
+        "why": "type"
+      },
+      {
+        "dir": "MISSING",
+        "file": "packages/svelte/src/compiler/types/legacy-nodes.d.ts",
+        "label": "uses",
+        "from": "RenderTag",
+        "target": "BaseNode",
+        "why": "type"
+      },
+      {
+        "dir": "MISSING",
+        "file": "packages/svelte/src/compiler/types/legacy-nodes.d.ts",
+        "label": "uses",
+        "from": "LegacyTitle",
+        "target": "BaseElement",
+        "why": "type"
+      },
+      {
+        "dir": "MISSING",
+        "file": "packages/svelte/src/compiler/types/legacy-nodes.d.ts",
+        "label": "uses",
+        "from": "LegacyConstTag",
+        "target": "BaseNode",
+        "why": "type"
+      },
+      {
+        "dir": "MISSING",
+        "file": "packages/svelte/src/compiler/types/legacy-nodes.d.ts",
+        "label": "uses",
+        "from": "LegacyTransition",
+        "target": "BaseNode",
+        "why": "type"
+      },
+      {
+        "dir": "MISSING",
+        "file": "packages/svelte/src/compiler/types/legacy-nodes.d.ts",
+        "label": "uses",
+        "from": "LegacyStyleDirective",
+        "target": "BaseNode",
+        "why": "type"
+      },
+      {
+        "dir": "MISSING",
+        "file": "packages/svelte/src/compiler/types/legacy-nodes.d.ts",
+        "label": "uses",
+        "from": "LegacyWindow",
+        "target": "BaseElement",
+        "why": "type"
+      },
+      {
+        "dir": "MISSING",
+        "file": "packages/svelte/src/compiler/types/legacy-nodes.d.ts",
+        "label": "uses",
+        "from": "LegacyComment",
+        "target": "BaseNode",
+        "why": "type"
+      },
+      {
+        "dir": "MISSING",
+        "file": "packages/svelte/src/compiler/types/legacy-nodes.d.ts",
+        "label": "uses",
+        "from": "LegacyStyle",
+        "target": "BaseNode",
+        "why": "type"
+      },
+      {
+        "dir": "MISSING",
+        "file": "packages/svelte/src/compiler/types/legacy-nodes.d.ts",
+        "label": "uses",
+        "from": "LegacySelector",
+        "target": "BaseNode",
+        "why": "type"
+      },
+      {
+        "dir": "UNEXPLAINED",
+        "file": "packages/svelte/src/compiler/types/legacy-nodes.d.ts",
+        "label": "references",
+        "target": "LegacyAttributeLike",
+        "from": "BaseElement",
+        "line": 21,
+        "confidence": 0.95
+      },
+      {
+        "dir": "UNEXPLAINED",
+        "file": "packages/svelte/src/compiler/types/legacy-nodes.d.ts",
+        "label": "references",
+        "target": "LegacyElementLike",
+        "from": "BaseElement",
+        "line": 22,
+        "confidence": 0.95
+      },
+      {
+        "dir": "UNEXPLAINED",
+        "file": "packages/svelte/src/compiler/types/legacy-nodes.d.ts",
+        "label": "references",
+        "target": "LegacySvelteNode",
+        "from": "LegacyRoot",
+        "line": 26,
+        "confidence": 0.95
+      },
+      {
+        "dir": "UNEXPLAINED",
+        "file": "packages/svelte/src/compiler/types/legacy-nodes.d.ts",
+        "label": "references",
+        "target": "LegacyMustacheTag",
+        "from": "LegacyAttribute",
+        "line": 64,
+        "confidence": 0.95
+      },
+      {
+        "dir": "UNEXPLAINED",
+        "file": "packages/svelte/src/compiler/types/legacy-nodes.d.ts",
+        "label": "references",
+        "target": "LegacyAttributeShorthand",
+        "from": "LegacyAttribute",
+        "line": 64,
+        "confidence": 0.95
+      },
+      {
+        "dir": "UNEXPLAINED",
+        "file": "packages/svelte/src/compiler/types/legacy-nodes.d.ts",
+        "label": "references",
+        "target": "LegacyAnimation",
+        "from": "LegacyDirective",
+        "line": 221,
+        "confidence": 0.95
+      },
+      {
+        "dir": "UNEXPLAINED",
+        "file": "packages/svelte/src/compiler/types/legacy-nodes.d.ts",
+        "label": "references",
+        "target": "LegacyBinding",
+        "from": "LegacyDirective",
+        "line": 222,
+        "confidence": 0.95
+      },
+      {
+        "dir": "UNEXPLAINED",
+        "file": "packages/svelte/src/compiler/types/legacy-nodes.d.ts",
+        "label": "references",
+        "target": "LegacyClass",
+        "from": "LegacyDirective",
+        "line": 223,
+        "confidence": 0.95
+      },
+      {
+        "dir": "UNEXPLAINED",
+        "file": "packages/svelte/src/compiler/types/legacy-nodes.d.ts",
+        "label": "references",
+        "target": "LegacyLet",
+        "from": "LegacyDirective",
+        "line": 224,
+        "confidence": 0.95
+      },
+      {
+        "dir": "UNEXPLAINED",
+        "file": "packages/svelte/src/compiler/types/legacy-nodes.d.ts",
+        "label": "references",
+        "target": "LegacyEventHandler",
+        "from": "LegacyDirective",
+        "line": 225,
+        "confidence": 0.95
+      },
+      {
+        "dir": "UNEXPLAINED",
+        "file": "packages/svelte/src/compiler/types/legacy-nodes.d.ts",
+        "label": "references",
+        "target": "LegacyStyleDirective",
+        "from": "LegacyDirective",
+        "line": 226,
+        "confidence": 0.95
+      },
+      {
+        "dir": "UNEXPLAINED",
+        "file": "packages/svelte/src/compiler/types/legacy-nodes.d.ts",
+        "label": "references",
+        "target": "LegacyTransition",
+        "from": "LegacyDirective",
+        "line": 227,
+        "confidence": 0.95
+      },
+      {
+        "dir": "UNEXPLAINED",
+        "file": "packages/svelte/src/compiler/types/legacy-nodes.d.ts",
+        "label": "references",
+        "target": "LegacyAction",
+        "from": "LegacyDirective",
+        "line": 228,
+        "confidence": 0.95
+      },
+      {
+        "dir": "UNEXPLAINED",
+        "file": "packages/svelte/src/compiler/types/legacy-nodes.d.ts",
+        "label": "references",
+        "target": "LegacyAttribute",
+        "from": "LegacyAttributeLike",
+        "line": 230,
+        "confidence": 0.95
+      },
+      {
+        "dir": "UNEXPLAINED",
+        "file": "packages/svelte/src/compiler/types/legacy-nodes.d.ts",
+        "label": "references",
+        "target": "LegacySpread",
+        "from": "LegacyAttributeLike",
+        "line": 230,
+        "confidence": 0.95
+      },
+      {
+        "dir": "UNEXPLAINED",
+        "file": "packages/svelte/src/compiler/types/legacy-nodes.d.ts",
+        "label": "references",
+        "target": "LegacyDirective",
+        "from": "LegacyAttributeLike",
+        "line": 230,
+        "confidence": 0.95
+      },
+      {
+        "dir": "UNEXPLAINED",
+        "file": "packages/svelte/src/compiler/types/legacy-nodes.d.ts",
+        "label": "references",
+        "target": "LegacyBody",
+        "from": "LegacyElementLike",
+        "line": 233,
+        "confidence": 0.95
+      },
+      {
+        "dir": "UNEXPLAINED",
+        "file": "packages/svelte/src/compiler/types/legacy-nodes.d.ts",
+        "label": "references",
+        "target": "LegacyCatchBlock",
+        "from": "LegacyElementLike",
+        "line": 234,
+        "confidence": 0.95
+      },
+      {
+        "dir": "UNEXPLAINED",
+        "file": "packages/svelte/src/compiler/types/legacy-nodes.d.ts",
+        "label": "references",
+        "target": "LegacyComment",
+        "from": "LegacyElementLike",
+        "line": 235,
+        "confidence": 0.95
+      },
+      {
+        "dir": "UNEXPLAINED",
+        "file": "packages/svelte/src/compiler/types/legacy-nodes.d.ts",
+        "label": "references",
+        "target": "LegacyDocument",
+        "from": "LegacyElementLike",
+        "line": 236,
+        "confidence": 0.95
+      },
+      {
+        "dir": "UNEXPLAINED",
+        "file": "packages/svelte/src/compiler/types/legacy-nodes.d.ts",
+        "label": "references",
+        "target": "LegacyElement",
+        "from": "LegacyElementLike",
+        "line": 237,
+        "confidence": 0.95
+      },
+      {
+        "dir": "UNEXPLAINED",
+        "file": "packages/svelte/src/compiler/types/legacy-nodes.d.ts",
+        "label": "references",
+        "target": "LegacyHead",
+        "from": "LegacyElementLike",
+        "line": 238,
+        "confidence": 0.95
+      },
+      {
+        "dir": "UNEXPLAINED",
+        "file": "packages/svelte/src/compiler/types/legacy-nodes.d.ts",
+        "label": "references",
+        "target": "LegacyInlineComponent",
+        "from": "LegacyElementLike",
+        "line": 239,
+        "confidence": 0.95
+      },
+      {
+        "dir": "UNEXPLAINED",
+        "file": "packages/svelte/src/compiler/types/legacy-nodes.d.ts",
+        "label": "references",
+        "target": "LegacyOptions",
+        "from": "LegacyElementLike",
+        "line": 241,
+        "confidence": 0.95
+      },
+      {
+        "dir": "UNEXPLAINED",
+        "file": "packages/svelte/src/compiler/types/legacy-nodes.d.ts",
+        "label": "references",
+        "target": "LegacyPendingBlock",
+        "from": "LegacyElementLike",
+        "line": 242,
+        "confidence": 0.95
+      },
+      {
+        "dir": "UNEXPLAINED",
+        "file": "packages/svelte/src/compiler/types/legacy-nodes.d.ts",
+        "label": "references",
+        "target": "LegacyRawMustacheTag",
+        "from": "LegacyElementLike",
+        "line": 243,
+        "confidence": 0.95
+      },
+      {
+        "dir": "UNEXPLAINED",
+        "file": "packages/svelte/src/compiler/types/legacy-nodes.d.ts",
+        "label": "references",
+        "target": "LegacySlot",
+        "from": "LegacyElementLike",
+        "line": 244,
+        "confidence": 0.95
+      },
+      {
+        "dir": "UNEXPLAINED",
+        "file": "packages/svelte/src/compiler/types/legacy-nodes.d.ts",
+        "label": "references",
+        "target": "LegacySlotTemplate",
+        "from": "LegacyElementLike",
+        "line": 245,
+        "confidence": 0.95
+      },
+      {
+        "dir": "UNEXPLAINED",
+        "file": "packages/svelte/src/compiler/types/legacy-nodes.d.ts",
+        "label": "references",
+        "target": "LegacyThenBlock",
+        "from": "LegacyElementLike",
+        "line": 246,
+        "confidence": 0.95
+      },
+      {
+        "dir": "UNEXPLAINED",
+        "file": "packages/svelte/src/compiler/types/legacy-nodes.d.ts",
+        "label": "references",
+        "target": "LegacyTitle",
+        "from": "LegacyElementLike",
+        "line": 247,
+        "confidence": 0.95
+      },
+      {
+        "dir": "UNEXPLAINED",
+        "file": "packages/svelte/src/compiler/types/legacy-nodes.d.ts",
+        "label": "references",
+        "target": "LegacyWindow",
+        "from": "LegacyElementLike",
+        "line": 248,
+        "confidence": 0.95
+      },
+      {
+        "dir": "UNEXPLAINED",
+        "file": "packages/svelte/src/compiler/types/legacy-nodes.d.ts",
+        "label": "references",
+        "target": "LegacyStyle",
+        "from": "LegacyCssNode",
+        "line": 266,
+        "confidence": 0.95
+      },
+      {
+        "dir": "UNEXPLAINED",
+        "file": "packages/svelte/src/compiler/types/legacy-nodes.d.ts",
+        "label": "references",
+        "target": "LegacySelector",
+        "from": "LegacyCssNode",
+        "line": 266,
+        "confidence": 0.95
+      },
+      {
+        "dir": "UNEXPLAINED",
+        "file": "packages/svelte/src/compiler/types/legacy-nodes.d.ts",
+        "label": "references",
+        "target": "LegacyConstTag",
+        "from": "LegacySvelteNode",
+        "line": 269,
+        "confidence": 0.95
+      },
+      {
+        "dir": "UNEXPLAINED",
+        "file": "packages/svelte/src/compiler/types/legacy-nodes.d.ts",
+        "label": "references",
+        "target": "LegacyCssNode",
+        "from": "LegacySvelteNode",
+        "line": 273,
+        "confidence": 0.95
+      },
+      {
+        "dir": "MISSING",
+        "file": "packages/svelte/scripts/generate-browser-support.ts",
+        "label": "references",
+        "from": "rows",
+        "target": "versions",
+        "why": "resolved"
+      },
+      {
+        "dir": "MISSING",
+        "file": "packages/svelte/scripts/generate-browser-support.ts",
+        "label": "references",
+        "from": "main",
+        "target": "safe_name",
+        "why": "resolved"
+      },
+      {
+        "dir": "MISSING",
+        "file": "packages/svelte/scripts/generate-browser-support.ts",
+        "label": "uses",
+        "from": "browser_subpaths",
+        "target": "exports",
+        "why": "field"
+      },
+      {
+        "dir": "MISSING",
+        "file": "packages/svelte/scripts/generate-browser-support.ts",
+        "label": "uses",
+        "from": "browser_subpaths",
+        "target": "browser",
+        "why": "field"
+      },
+      {
+        "dir": "MISSING",
+        "file": "packages/svelte/scripts/generate-browser-support.ts",
+        "label": "uses",
+        "from": "browser_subpaths",
+        "target": "default",
+        "why": "field"
+      },
+      {
+        "dir": "MISSING",
+        "file": "packages/svelte/scripts/generate-browser-support.ts",
+        "label": "uses",
+        "from": "file",
+        "target": "browser",
+        "why": "field"
+      },
+      {
+        "dir": "MISSING",
+        "file": "packages/svelte/scripts/generate-browser-support.ts",
+        "label": "uses",
+        "from": "file",
+        "target": "default",
+        "why": "field"
+      },
+      {
+        "dir": "MISSING",
+        "file": "packages/svelte/scripts/generate-browser-support.ts",
+        "label": "uses",
+        "from": "enumerate_subpackage_exports",
+        "target": "module_id",
+        "why": "expr"
+      },
+      {
+        "dir": "MISSING",
+        "file": "packages/svelte/scripts/generate-browser-support.ts",
+        "label": "uses",
+        "from": "bundle",
+        "target": "exports",
+        "why": "field"
+      },
+      {
+        "dir": "MISSING",
+        "file": "packages/svelte/scripts/generate-browser-support.ts",
+        "label": "uses",
+        "from": "bundle",
+        "target": "browser",
+        "why": "field"
+      },
+      {
+        "dir": "MISSING",
+        "file": "packages/svelte/scripts/generate-browser-support.ts",
+        "label": "uses",
+        "from": "bundle",
+        "target": "default",
+        "why": "field"
+      },
+      {
+        "dir": "MISSING",
+        "file": "packages/svelte/scripts/generate-browser-support.ts",
+        "label": "uses",
+        "from": "bundle",
+        "target": "silent",
+        "why": "field"
+      },
+      {
+        "dir": "MISSING",
+        "file": "packages/svelte/scripts/generate-browser-support.ts",
+        "label": "uses",
+        "from": "built",
+        "target": "exports",
+        "why": "field"
+      },
+      {
+        "dir": "MISSING",
+        "file": "packages/svelte/scripts/generate-browser-support.ts",
+        "label": "uses",
+        "from": "built",
+        "target": "browser",
+        "why": "field"
+      },
+      {
+        "dir": "MISSING",
+        "file": "packages/svelte/scripts/generate-browser-support.ts",
+        "label": "uses",
+        "from": "built",
+        "target": "default",
+        "why": "field"
+      },
+      {
+        "dir": "MISSING",
+        "file": "packages/svelte/scripts/generate-browser-support.ts",
+        "label": "uses",
+        "from": "built",
+        "target": "silent",
+        "why": "field"
+      },
+      {
+        "dir": "MISSING",
+        "file": "packages/svelte/scripts/generate-browser-support.ts",
+        "label": "uses",
+        "from": "resolveId",
+        "target": "exports",
+        "why": "field"
+      },
+      {
+        "dir": "MISSING",
+        "file": "packages/svelte/scripts/generate-browser-support.ts",
+        "label": "uses",
+        "from": "resolveId",
+        "target": "browser",
+        "why": "field"
+      },
+      {
+        "dir": "MISSING",
+        "file": "packages/svelte/scripts/generate-browser-support.ts",
+        "label": "uses",
+        "from": "resolveId",
+        "target": "default",
+        "why": "field"
+      },
+      {
+        "dir": "MISSING",
+        "file": "packages/svelte/scripts/generate-browser-support.ts",
+        "label": "uses",
+        "from": "entry",
+        "target": "exports",
+        "why": "field"
+      },
+      {
+        "dir": "MISSING",
+        "file": "packages/svelte/scripts/generate-browser-support.ts",
+        "label": "uses",
+        "from": "find_minimum_target",
+        "target": "final_year",
+        "why": "expr"
+      },
+      {
+        "dir": "MISSING",
+        "file": "packages/svelte/scripts/generate-browser-support.ts",
+        "label": "uses",
+        "from": "binding_fixture",
+        "target": "reactive",
+        "why": "expr"
+      },
+      {
+        "dir": "MISSING",
+        "file": "packages/svelte/scripts/generate-browser-support.ts",
+        "label": "uses",
+        "from": "binding_fixture",
+        "target": "type",
+        "why": "expr"
+      },
+      {
+        "dir": "MISSING",
+        "file": "packages/svelte/scripts/generate-browser-support.ts",
+        "label": "uses",
+        "from": "binding_fixture",
+        "target": "tag",
+        "why": "expr"
+      },
+      {
+        "dir": "MISSING",
+        "file": "packages/svelte/scripts/generate-browser-support.ts",
+        "label": "uses",
+        "from": "find_all_conditional_features",
+        "target": "i",
+        "why": "expr"
+      },
+      {
+        "dir": "MISSING",
+        "file": "packages/svelte/scripts/generate-browser-support.ts",
+        "label": "uses",
+        "from": "find_all_conditional_features",
+        "target": "year",
+        "why": "field"
+      },
+      {
+        "dir": "MISSING",
+        "file": "packages/svelte/scripts/generate-browser-support.ts",
+        "label": "uses",
+        "from": "find_all_conditional_features",
+        "target": "driving_ids",
+        "why": "field"
+      }
+    ],
+    "heuristicSamples": []
+  },
+  "svelte:svelte": {
+    "files": 60,
+    "row": {
+      "filesSampled": 60,
+      "treeTruthEdges": 56,
+      "coveredByAnalyzer": 54,
+      "missingInAnalyzer": 2,
+      "analyzerEdges": 55,
+      "explainableByTree": 54,
+      "unexplainedInAnalyzer": 1,
+      "heuristicUnexplained": 0,
+      "coveragePct": 96.4,
+      "fabricationPct": 1.8,
+      "perf": {
+        "avgMsPerFile": 11.8,
+        "maxMsPerFile": 81.6,
+        "samplesTimed": 60,
+        "loadAvgRetried": true,
+        "loadAvg1": 10.59
+      },
+      "sampleSetHash": "f74b8ea012197521"
+    },
+    "samples": [
+      {
+        "dir": "MISSING",
+        "file": "packages/svelte/tests/runtime-legacy/samples/attribute-casing-custom-element/main.svelte",
+        "label": "renders",
+        "from": "(expr)",
+        "target": "my-custom-element"
+      },
+      {
+        "dir": "MISSING",
+        "file": "packages/svelte/tests/runtime-legacy/samples/reactive-import-statement-2/main.svelte",
+        "label": "imports",
+        "from": "(module)",
+        "target": "obj"
+      },
+      {
+        "dir": "UNEXPLAINED",
+        "file": "packages/svelte/tests/runtime-legacy/samples/reactive-import-statement-2/main.svelte",
+        "label": "imports",
+        "target": "./data.js:obj",
+        "from": "main",
+        "line": 2,
+        "confidence": 1
+      }
+    ],
+    "heuristicSamples": []
+  },
+  "svelte:css": {
+    "files": 60,
+    "row": {
+      "filesSampled": 60,
+      "treeTruthEdges": 85,
+      "coveredByAnalyzer": 83,
+      "missingInAnalyzer": 2,
+      "analyzerEdges": 47,
+      "explainableByTree": 46,
+      "unexplainedInAnalyzer": 1,
+      "heuristicUnexplained": 0,
+      "coveragePct": 97.6,
+      "fabricationPct": 2.1,
+      "perf": {
+        "avgMsPerFile": 1.4,
+        "maxMsPerFile": 10.5,
+        "samplesTimed": 60,
+        "loadAvgRetried": true,
+        "loadAvg1": 9.34
+      },
+      "sampleSetHash": "e3a13f3de3ca12d3"
+    },
+    "samples": [
+      {
+        "dir": "UNEXPLAINED",
+        "file": "playgrounds/sandbox/demo.css",
+        "label": "overrides",
+        "target": "playgrounds/sandbox/demo::--fg-2",
+        "from": "--fg-2",
+        "line": 7,
+        "confidence": 1
+      },
+      {
+        "dir": "MISSING",
+        "file": "packages/svelte/tests/css/samples/supports-namespace/expected.css",
+        "label": "imports",
+        "from": "expected.css",
+        "target": "http://www.w3.org/1999/xhtml"
+      },
+      {
+        "dir": "MISSING",
+        "file": "packages/svelte/tests/css/samples/supports-namespace/expected.css",
+        "label": "imports",
+        "from": "expected.css",
+        "target": "http://www.w3.org/2000/svg"
+      }
+    ],
+    "heuristicSamples": []
+  },
+  "svelte:html": {
+    "files": 60,
+    "row": {
+      "filesSampled": 60,
+      "treeTruthEdges": 12,
+      "coveredByAnalyzer": 12,
+      "missingInAnalyzer": 0,
+      "analyzerEdges": 12,
+      "explainableByTree": 12,
+      "unexplainedInAnalyzer": 0,
+      "heuristicUnexplained": 0,
+      "coveragePct": 100,
+      "fabricationPct": 0,
+      "perf": {
+        "avgMsPerFile": 0.4,
+        "maxMsPerFile": 6.8,
+        "samplesTimed": 60,
+        "loadAvgRetried": true,
+        "loadAvg1": 8.69
+      },
+      "sampleSetHash": "1b53eef9071f2243"
+    },
+    "samples": [],
+    "heuristicSamples": []
+  },
+  "svelte:markdown": {
+    "files": 60,
+    "row": {
+      "filesSampled": 60,
+      "treeTruthEdges": 3016,
+      "coveredByAnalyzer": 3005,
+      "missingInAnalyzer": 11,
+      "analyzerEdges": 3005,
+      "explainableByTree": 3005,
+      "unexplainedInAnalyzer": 0,
+      "heuristicUnexplained": 0,
+      "coveragePct": 99.6,
+      "fabricationPct": 0,
+      "perf": {
+        "avgMsPerFile": 2.4,
+        "maxMsPerFile": 1670.8,
+        "samplesTimed": 60,
+        "loadAvgRetried": true,
+        "loadAvg1": 9.77
+      },
+      "sampleSetHash": "d6a9650b66a3440f"
+    },
+    "samples": [
+      {
+        "dir": "MISSING",
+        "file": "CONTRIBUTING.md",
+        "label": "references",
+        "from": "Get involved",
+        "target": "Reporting new issues"
+      },
+      {
+        "dir": "MISSING",
+        "file": "CONTRIBUTING.md",
+        "label": "references",
+        "from": "Get involved",
+        "target": "Triaging issues and pull requests"
+      },
+      {
+        "dir": "MISSING",
+        "file": "CONTRIBUTING.md",
+        "label": "references",
+        "from": "Get involved",
+        "target": "Pull requests"
+      },
+      {
+        "dir": "MISSING",
+        "file": "documentation/docs/07-misc/04-custom-elements.md",
+        "label": "references",
+        "from": "document",
+        "target": "Component options"
+      },
+      {
+        "dir": "MISSING",
+        "file": "documentation/docs/03-template-syntax/03-each.md",
+        "label": "references",
+        "from": "document",
+        "target": "Else blocks"
+      },
+      {
+        "dir": "MISSING",
+        "file": "documentation/docs/07-misc/07-v5-migration-guide.md",
+        "label": "references",
+        "from": "document",
+        "target": "Migration script"
+      },
+      {
+        "dir": "MISSING",
+        "file": "documentation/docs/07-misc/07-v5-migration-guide.md",
+        "label": "references",
+        "from": "Components are no longer classes",
+        "target": "Event changes"
+      },
+      {
+        "dir": "MISSING",
+        "file": "documentation/docs/06-runtime/04-imperative-component-api.md",
+        "label": "references",
+        "from": "`unmount`",
+        "target": "`mount`"
+      },
+      {
+        "dir": "MISSING",
+        "file": "documentation/docs/06-runtime/04-imperative-component-api.md",
+        "label": "references",
+        "from": "`unmount`",
+        "target": "`hydrate`"
+      },
+      {
+        "dir": "MISSING",
+        "file": "documentation/docs/06-runtime/04-imperative-component-api.md",
+        "label": "references",
+        "from": "`hydrate`",
+        "target": "`render`"
+      },
+      {
+        "dir": "MISSING",
+        "file": "documentation/docs/02-runes/02-$state.md",
+        "label": "references",
+        "from": "Passing state into functions",
+        "target": "Classes"
+      }
+    ],
+    "heuristicSamples": []
+  }
+}

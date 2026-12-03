@@ -1,0 +1,412 @@
+{
+  "svelte:svelte": {
+    "files": 110,
+    "row": {
+      "filesSampled": 110,
+      "treeTruthEdges": 110,
+      "coveredByAnalyzer": 86,
+      "missingInAnalyzer": 24,
+      "analyzerEdges": 110,
+      "explainableByTree": 86,
+      "unexplainedInAnalyzer": 24,
+      "heuristicUnexplained": 0,
+      "coveragePct": 78.2,
+      "fabricationPct": 21.8,
+      "perf": {
+        "avgMsPerFile": 4.8,
+        "maxMsPerFile": 32.8,
+        "samplesTimed": 110,
+        "loadAvgRetried": true,
+        "loadAvg1": 6.21
+      },
+      "sampleSetHash": "918fb4a55f538b20"
+    },
+    "samples": [
+      {
+        "dir": "MISSING",
+        "file": "packages/svelte/tests/compiler-errors/samples/component-slot-duplicate-error-3/main.svelte",
+        "label": "imports",
+        "from": "(module)",
+        "target": "Nested"
+      },
+      {
+        "dir": "UNEXPLAINED",
+        "file": "packages/svelte/tests/compiler-errors/samples/component-slot-duplicate-error-3/main.svelte",
+        "label": "imports",
+        "target": "./irrelevant:Nested",
+        "from": "main",
+        "line": 2,
+        "confidence": 1
+      },
+      {
+        "dir": "MISSING",
+        "file": "packages/svelte/tests/runtime-runes/samples/props-id/main.svelte",
+        "label": "imports",
+        "from": "(module)",
+        "target": "Child"
+      },
+      {
+        "dir": "UNEXPLAINED",
+        "file": "packages/svelte/tests/runtime-runes/samples/props-id/main.svelte",
+        "label": "imports",
+        "target": "./Child.svelte:Child",
+        "from": "main",
+        "line": 2,
+        "confidence": 1
+      },
+      {
+        "dir": "MISSING",
+        "file": "packages/svelte/tests/runtime-runes/samples/error-boundary-5/main.svelte",
+        "label": "imports",
+        "from": "(module)",
+        "target": "Child"
+      },
+      {
+        "dir": "UNEXPLAINED",
+        "file": "packages/svelte/tests/runtime-runes/samples/error-boundary-5/main.svelte",
+        "label": "imports",
+        "target": "./Child.svelte:Child",
+        "from": "main",
+        "line": 2,
+        "confidence": 1
+      },
+      {
+        "dir": "MISSING",
+        "file": "packages/svelte/tests/runtime-legacy/samples/component-binding-computed/main.svelte",
+        "label": "imports",
+        "from": "(module)",
+        "target": "Nested"
+      },
+      {
+        "dir": "UNEXPLAINED",
+        "file": "packages/svelte/tests/runtime-legacy/samples/component-binding-computed/main.svelte",
+        "label": "imports",
+        "target": "./Nested.svelte:Nested",
+        "from": "main",
+        "line": 2,
+        "confidence": 1
+      },
+      {
+        "dir": "MISSING",
+        "file": "packages/svelte/tests/runtime-legacy/samples/props/main.svelte",
+        "label": "imports",
+        "from": "(module)",
+        "target": "RenderProps"
+      },
+      {
+        "dir": "UNEXPLAINED",
+        "file": "packages/svelte/tests/runtime-legacy/samples/props/main.svelte",
+        "label": "imports",
+        "target": "./RenderProps.svelte:RenderProps",
+        "from": "main",
+        "line": 2,
+        "confidence": 1
+      },
+      {
+        "dir": "MISSING",
+        "file": "packages/svelte/tests/runtime-runes/samples/async-set-context/main.svelte",
+        "label": "imports",
+        "from": "(module)",
+        "target": "A"
+      },
+      {
+        "dir": "UNEXPLAINED",
+        "file": "packages/svelte/tests/runtime-runes/samples/async-set-context/main.svelte",
+        "label": "imports",
+        "target": "./A.svelte:A",
+        "from": "main",
+        "line": 2,
+        "confidence": 1
+      },
+      {
+        "dir": "MISSING",
+        "file": "packages/svelte/tests/runtime-runes/samples/non-local-mutation-with-binding-2/main.svelte",
+        "label": "imports",
+        "from": "(module)",
+        "target": "Intermediate"
+      },
+      {
+        "dir": "UNEXPLAINED",
+        "file": "packages/svelte/tests/runtime-runes/samples/non-local-mutation-with-binding-2/main.svelte",
+        "label": "imports",
+        "target": "./Intermediate.svelte:Intermediate",
+        "from": "main",
+        "line": 2,
+        "confidence": 1
+      },
+      {
+        "dir": "MISSING",
+        "file": "packages/svelte/tests/runtime-legacy/samples/bitmask-overflow-slot-6/main.svelte",
+        "label": "imports",
+        "from": "(module)",
+        "target": "Slotted"
+      },
+      {
+        "dir": "UNEXPLAINED",
+        "file": "packages/svelte/tests/runtime-legacy/samples/bitmask-overflow-slot-6/main.svelte",
+        "label": "imports",
+        "target": "./Slotted.svelte:Slotted",
+        "from": "main",
+        "line": 2,
+        "confidence": 1
+      },
+      {
+        "dir": "MISSING",
+        "file": "packages/svelte/tests/runtime-runes/samples/non-local-mutation-inherited-owner-1/main.svelte",
+        "label": "imports",
+        "from": "(module)",
+        "target": "Sub"
+      },
+      {
+        "dir": "UNEXPLAINED",
+        "file": "packages/svelte/tests/runtime-runes/samples/non-local-mutation-inherited-owner-1/main.svelte",
+        "label": "imports",
+        "target": "./sub.svelte:Sub",
+        "from": "main",
+        "line": 3,
+        "confidence": 1
+      },
+      {
+        "dir": "MISSING",
+        "file": "packages/svelte/tests/runtime-runes/samples/props-default-value-rest/main.svelte",
+        "label": "imports",
+        "from": "(module)",
+        "target": "Inner"
+      },
+      {
+        "dir": "UNEXPLAINED",
+        "file": "packages/svelte/tests/runtime-runes/samples/props-default-value-rest/main.svelte",
+        "label": "imports",
+        "target": "./inner.svelte:Inner",
+        "from": "main",
+        "line": 2,
+        "confidence": 1
+      },
+      {
+        "dir": "MISSING",
+        "file": "packages/svelte/tests/runtime-legacy/samples/component-binding-infinite-loop/B.svelte",
+        "label": "imports",
+        "from": "(module)",
+        "target": "C"
+      },
+      {
+        "dir": "UNEXPLAINED",
+        "file": "packages/svelte/tests/runtime-legacy/samples/component-binding-infinite-loop/B.svelte",
+        "label": "imports",
+        "target": "./C.svelte:C",
+        "from": "B",
+        "line": 2,
+        "confidence": 1
+      },
+      {
+        "dir": "MISSING",
+        "file": "packages/svelte/tests/runtime-runes/samples/mount-props-updates/main.svelte",
+        "label": "imports",
+        "from": "(module)",
+        "target": "Component"
+      },
+      {
+        "dir": "UNEXPLAINED",
+        "file": "packages/svelte/tests/runtime-runes/samples/mount-props-updates/main.svelte",
+        "label": "imports",
+        "target": "./component.svelte:Component",
+        "from": "main",
+        "line": 3,
+        "confidence": 1
+      },
+      {
+        "dir": "MISSING",
+        "file": "packages/svelte/tests/runtime-legacy/samples/reactive-import-statement-2/main.svelte",
+        "label": "imports",
+        "from": "(module)",
+        "target": "obj"
+      },
+      {
+        "dir": "UNEXPLAINED",
+        "file": "packages/svelte/tests/runtime-legacy/samples/reactive-import-statement-2/main.svelte",
+        "label": "imports",
+        "target": "./data.js:obj",
+        "from": "main",
+        "line": 2,
+        "confidence": 1
+      },
+      {
+        "dir": "MISSING",
+        "file": "packages/svelte/tests/runtime-legacy/samples/if-block-outro-nested-else/main.svelte",
+        "label": "imports",
+        "from": "(module)",
+        "target": "Component"
+      },
+      {
+        "dir": "UNEXPLAINED",
+        "file": "packages/svelte/tests/runtime-legacy/samples/if-block-outro-nested-else/main.svelte",
+        "label": "imports",
+        "target": "./Component.svelte:Component",
+        "from": "main",
+        "line": 4,
+        "confidence": 1
+      },
+      {
+        "dir": "MISSING",
+        "file": "packages/svelte/tests/runtime-legacy/samples/component-slot-fallback-6/Inner.svelte",
+        "label": "imports",
+        "from": "(module)",
+        "target": "Foo"
+      },
+      {
+        "dir": "UNEXPLAINED",
+        "file": "packages/svelte/tests/runtime-legacy/samples/component-slot-fallback-6/Inner.svelte",
+        "label": "imports",
+        "target": "./Foo.svelte:Foo",
+        "from": "Inner",
+        "line": 2,
+        "confidence": 1
+      },
+      {
+        "dir": "MISSING",
+        "file": "packages/svelte/tests/compiler-errors/samples/component-slot-duplicate-error/main.svelte",
+        "label": "imports",
+        "from": "(module)",
+        "target": "Nested"
+      },
+      {
+        "dir": "UNEXPLAINED",
+        "file": "packages/svelte/tests/compiler-errors/samples/component-slot-duplicate-error/main.svelte",
+        "label": "imports",
+        "target": "./irrelevant:Nested",
+        "from": "main",
+        "line": 2,
+        "confidence": 1
+      },
+      {
+        "dir": "MISSING",
+        "file": "packages/svelte/tests/runtime-runes/samples/async-error-boundary-3/main.svelte",
+        "label": "imports",
+        "from": "(module)",
+        "target": "Child"
+      },
+      {
+        "dir": "UNEXPLAINED",
+        "file": "packages/svelte/tests/runtime-runes/samples/async-error-boundary-3/main.svelte",
+        "label": "imports",
+        "target": "./child.svelte:Child",
+        "from": "main",
+        "line": 3,
+        "confidence": 1
+      },
+      {
+        "dir": "MISSING",
+        "file": "packages/svelte/tests/runtime-legacy/samples/context-api/Tab.svelte",
+        "label": "imports",
+        "from": "(module)",
+        "target": "TABS"
+      },
+      {
+        "dir": "UNEXPLAINED",
+        "file": "packages/svelte/tests/runtime-legacy/samples/context-api/Tab.svelte",
+        "label": "imports",
+        "target": "./Tabs.svelte:TABS",
+        "from": "Tab",
+        "line": 3,
+        "confidence": 1
+      },
+      {
+        "dir": "MISSING",
+        "file": "packages/svelte/tests/migrate/samples/reactive-statements-reorder-not-deleting-additions/input.svelte",
+        "label": "imports",
+        "from": "(module)",
+        "target": "blah"
+      },
+      {
+        "dir": "UNEXPLAINED",
+        "file": "packages/svelte/tests/migrate/samples/reactive-statements-reorder-not-deleting-additions/input.svelte",
+        "label": "imports",
+        "target": "./blah.js:blah",
+        "from": "input",
+        "line": 5,
+        "confidence": 1
+      },
+      {
+        "dir": "MISSING",
+        "file": "packages/svelte/tests/runtime-runes/samples/async-slot/main.svelte",
+        "label": "imports",
+        "from": "(module)",
+        "target": "Child"
+      },
+      {
+        "dir": "UNEXPLAINED",
+        "file": "packages/svelte/tests/runtime-runes/samples/async-slot/main.svelte",
+        "label": "imports",
+        "target": "./Child.svelte:Child",
+        "from": "main",
+        "line": 2,
+        "confidence": 1
+      },
+      {
+        "dir": "MISSING",
+        "file": "packages/svelte/tests/server-side-rendering/samples/component-refs/main.svelte",
+        "label": "imports",
+        "from": "(module)",
+        "target": "Widget"
+      },
+      {
+        "dir": "UNEXPLAINED",
+        "file": "packages/svelte/tests/server-side-rendering/samples/component-refs/main.svelte",
+        "label": "imports",
+        "target": "./Widget.svelte:Widget",
+        "from": "main",
+        "line": 4,
+        "confidence": 1
+      },
+      {
+        "dir": "MISSING",
+        "file": "packages/svelte/tests/runtime-legacy/samples/immutable-nested/main.svelte",
+        "label": "imports",
+        "from": "(module)",
+        "target": "Nested"
+      },
+      {
+        "dir": "UNEXPLAINED",
+        "file": "packages/svelte/tests/runtime-legacy/samples/immutable-nested/main.svelte",
+        "label": "imports",
+        "target": "./Nested.svelte:Nested",
+        "from": "main",
+        "line": 4,
+        "confidence": 1
+      },
+      {
+        "dir": "MISSING",
+        "file": "packages/svelte/tests/runtime-legacy/samples/component-yield-nested-if/main.svelte",
+        "label": "imports",
+        "from": "(module)",
+        "target": "Outer"
+      },
+      {
+        "dir": "MISSING",
+        "file": "packages/svelte/tests/runtime-legacy/samples/component-yield-nested-if/main.svelte",
+        "label": "imports",
+        "from": "(module)",
+        "target": "Inner"
+      },
+      {
+        "dir": "UNEXPLAINED",
+        "file": "packages/svelte/tests/runtime-legacy/samples/component-yield-nested-if/main.svelte",
+        "label": "imports",
+        "target": "./Outer.svelte:Outer",
+        "from": "main",
+        "line": 2,
+        "confidence": 1
+      },
+      {
+        "dir": "UNEXPLAINED",
+        "file": "packages/svelte/tests/runtime-legacy/samples/component-yield-nested-if/main.svelte",
+        "label": "imports",
+        "target": "./Inner.svelte:Inner",
+        "from": "main",
+        "line": 3,
+        "confidence": 1
+      }
+    ],
+    "heuristicSamples": []
+  }
+}

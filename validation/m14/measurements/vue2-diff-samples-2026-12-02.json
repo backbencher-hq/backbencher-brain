@@ -1,0 +1,4861 @@
+{
+  "element-plus:vue": {
+    "files": 60,
+    "row": {
+      "filesSampled": 60,
+      "treeTruthEdges": 704,
+      "coveredByAnalyzer": 527,
+      "missingInAnalyzer": 177,
+      "analyzerEdges": 709,
+      "explainableByTree": 526,
+      "unexplainedInAnalyzer": 183,
+      "heuristicUnexplained": 0,
+      "coveragePct": 74.9,
+      "fabricationPct": 25.8,
+      "perf": {
+        "avgMsPerFile": 52.9,
+        "maxMsPerFile": 458.1,
+        "samplesTimed": 60,
+        "loadAvgRetried": true,
+        "loadAvg1": 21.46
+      },
+      "sampleSetHash": "c80197a894d7de4c"
+    },
+    "samples": [
+      {
+        "dir": "MISSING",
+        "file": "packages/components/icon/src/icon.vue",
+        "label": "imports",
+        "from": "(module)",
+        "target": "IconProps"
+      },
+      {
+        "dir": "UNEXPLAINED",
+        "file": "packages/components/icon/src/icon.vue",
+        "label": "imports",
+        "target": "./icon:IconProps",
+        "from": "ElIcon",
+        "line": 13,
+        "confidence": 1
+      },
+      {
+        "dir": "MISSING",
+        "file": "docs/examples/config-provider/usage.vue",
+        "label": "renders",
+        "from": "(expr)",
+        "target": "el-config-provider"
+      },
+      {
+        "dir": "MISSING",
+        "file": "docs/examples/config-provider/usage.vue",
+        "label": "renders",
+        "from": "(expr)",
+        "target": "el-pagination"
+      },
+      {
+        "dir": "MISSING",
+        "file": "docs/examples/config-provider/usage.vue",
+        "label": "renders",
+        "from": "(expr)",
+        "target": "el-table"
+      },
+      {
+        "dir": "MISSING",
+        "file": "docs/examples/config-provider/usage.vue",
+        "label": "renders",
+        "from": "(expr)",
+        "target": "el-button"
+      },
+      {
+        "dir": "UNEXPLAINED",
+        "file": "docs/examples/config-provider/usage.vue",
+        "label": "renders",
+        "target": "ElButton",
+        "from": "usage",
+        "line": 3,
+        "confidence": 0.95
+      },
+      {
+        "dir": "UNEXPLAINED",
+        "file": "docs/examples/config-provider/usage.vue",
+        "label": "renders",
+        "target": "ElConfigProvider",
+        "from": "usage",
+        "line": 6,
+        "confidence": 0.95
+      },
+      {
+        "dir": "UNEXPLAINED",
+        "file": "docs/examples/config-provider/usage.vue",
+        "label": "renders",
+        "target": "ElTable",
+        "from": "usage",
+        "line": 7,
+        "confidence": 0.95
+      },
+      {
+        "dir": "UNEXPLAINED",
+        "file": "docs/examples/config-provider/usage.vue",
+        "label": "renders",
+        "target": "ElPagination",
+        "from": "usage",
+        "line": 8,
+        "confidence": 0.95
+      },
+      {
+        "dir": "MISSING",
+        "file": "docs/examples/anchor/affix.vue",
+        "label": "renders",
+        "from": "(expr)",
+        "target": "el-affix"
+      },
+      {
+        "dir": "MISSING",
+        "file": "docs/examples/anchor/affix.vue",
+        "label": "renders",
+        "from": "(expr)",
+        "target": "el-anchor"
+      },
+      {
+        "dir": "MISSING",
+        "file": "docs/examples/anchor/affix.vue",
+        "label": "renders",
+        "from": "(expr)",
+        "target": "el-anchor-link"
+      },
+      {
+        "dir": "UNEXPLAINED",
+        "file": "docs/examples/anchor/affix.vue",
+        "label": "renders",
+        "target": "ElAffix",
+        "from": "affix",
+        "line": 2,
+        "confidence": 0.95
+      },
+      {
+        "dir": "UNEXPLAINED",
+        "file": "docs/examples/anchor/affix.vue",
+        "label": "renders",
+        "target": "ElAnchor",
+        "from": "affix",
+        "line": 3,
+        "confidence": 0.95
+      },
+      {
+        "dir": "UNEXPLAINED",
+        "file": "docs/examples/anchor/affix.vue",
+        "label": "renders",
+        "target": "ElAnchorLink",
+        "from": "affix",
+        "line": 4,
+        "confidence": 0.95
+      },
+      {
+        "dir": "MISSING",
+        "file": "packages/components/tree-select/src/tree-select.vue",
+        "label": "imports",
+        "from": "(module)",
+        "target": "useSelect"
+      },
+      {
+        "dir": "MISSING",
+        "file": "packages/components/tree-select/src/tree-select.vue",
+        "label": "imports",
+        "from": "(module)",
+        "target": "useTree"
+      },
+      {
+        "dir": "UNEXPLAINED",
+        "file": "packages/components/tree-select/src/tree-select.vue",
+        "label": "imports",
+        "target": "./select:useSelect",
+        "from": "ElTreeSelect",
+        "line": 6,
+        "confidence": 1
+      },
+      {
+        "dir": "UNEXPLAINED",
+        "file": "packages/components/tree-select/src/tree-select.vue",
+        "label": "imports",
+        "target": "./tree:useTree",
+        "from": "ElTreeSelect",
+        "line": 7,
+        "confidence": 1
+      },
+      {
+        "dir": "MISSING",
+        "file": "docs/examples/input-otp/separator.vue",
+        "label": "renders",
+        "from": "(expr)",
+        "target": "el-input-otp"
+      },
+      {
+        "dir": "UNEXPLAINED",
+        "file": "docs/examples/input-otp/separator.vue",
+        "label": "renders",
+        "target": "ElInputOtp",
+        "from": "separator",
+        "line": 3,
+        "confidence": 0.95
+      },
+      {
+        "dir": "MISSING",
+        "file": "docs/examples/dialog/customization-content.vue",
+        "label": "renders",
+        "from": "(expr)",
+        "target": "el-dialog"
+      },
+      {
+        "dir": "MISSING",
+        "file": "docs/examples/dialog/customization-content.vue",
+        "label": "renders",
+        "from": "(expr)",
+        "target": "el-button"
+      },
+      {
+        "dir": "MISSING",
+        "file": "docs/examples/dialog/customization-content.vue",
+        "label": "renders",
+        "from": "(expr)",
+        "target": "el-form"
+      },
+      {
+        "dir": "MISSING",
+        "file": "docs/examples/dialog/customization-content.vue",
+        "label": "renders",
+        "from": "(expr)",
+        "target": "el-form-item"
+      },
+      {
+        "dir": "MISSING",
+        "file": "docs/examples/dialog/customization-content.vue",
+        "label": "renders",
+        "from": "(expr)",
+        "target": "el-select"
+      },
+      {
+        "dir": "MISSING",
+        "file": "docs/examples/dialog/customization-content.vue",
+        "label": "renders",
+        "from": "(expr)",
+        "target": "el-option"
+      },
+      {
+        "dir": "MISSING",
+        "file": "docs/examples/dialog/customization-content.vue",
+        "label": "renders",
+        "from": "(expr)",
+        "target": "el-input"
+      },
+      {
+        "dir": "MISSING",
+        "file": "docs/examples/dialog/customization-content.vue",
+        "label": "renders",
+        "from": "(expr)",
+        "target": "el-table"
+      },
+      {
+        "dir": "MISSING",
+        "file": "docs/examples/dialog/customization-content.vue",
+        "label": "renders",
+        "from": "(expr)",
+        "target": "el-table-column"
+      },
+      {
+        "dir": "UNEXPLAINED",
+        "file": "docs/examples/dialog/customization-content.vue",
+        "label": "renders",
+        "target": "ElButton",
+        "from": "customization-content",
+        "line": 3,
+        "confidence": 0.95
+      },
+      {
+        "dir": "UNEXPLAINED",
+        "file": "docs/examples/dialog/customization-content.vue",
+        "label": "renders",
+        "target": "ElDialog",
+        "from": "customization-content",
+        "line": 12,
+        "confidence": 0.95
+      },
+      {
+        "dir": "UNEXPLAINED",
+        "file": "docs/examples/dialog/customization-content.vue",
+        "label": "renders",
+        "target": "ElTable",
+        "from": "customization-content",
+        "line": 13,
+        "confidence": 0.95
+      },
+      {
+        "dir": "UNEXPLAINED",
+        "file": "docs/examples/dialog/customization-content.vue",
+        "label": "renders",
+        "target": "ElTableColumn",
+        "from": "customization-content",
+        "line": 14,
+        "confidence": 0.95
+      },
+      {
+        "dir": "UNEXPLAINED",
+        "file": "docs/examples/dialog/customization-content.vue",
+        "label": "renders",
+        "target": "ElForm",
+        "from": "customization-content",
+        "line": 21,
+        "confidence": 0.95
+      },
+      {
+        "dir": "UNEXPLAINED",
+        "file": "docs/examples/dialog/customization-content.vue",
+        "label": "renders",
+        "target": "ElFormItem",
+        "from": "customization-content",
+        "line": 22,
+        "confidence": 0.95
+      },
+      {
+        "dir": "UNEXPLAINED",
+        "file": "docs/examples/dialog/customization-content.vue",
+        "label": "renders",
+        "target": "ElInput",
+        "from": "customization-content",
+        "line": 23,
+        "confidence": 0.95
+      },
+      {
+        "dir": "UNEXPLAINED",
+        "file": "docs/examples/dialog/customization-content.vue",
+        "label": "renders",
+        "target": "ElSelect",
+        "from": "customization-content",
+        "line": 26,
+        "confidence": 0.95
+      },
+      {
+        "dir": "UNEXPLAINED",
+        "file": "docs/examples/dialog/customization-content.vue",
+        "label": "renders",
+        "target": "ElOption",
+        "from": "customization-content",
+        "line": 27,
+        "confidence": 0.95
+      },
+      {
+        "dir": "MISSING",
+        "file": "docs/examples/color-picker/predefined-color.vue",
+        "label": "renders",
+        "from": "(expr)",
+        "target": "el-color-picker"
+      },
+      {
+        "dir": "UNEXPLAINED",
+        "file": "docs/examples/color-picker/predefined-color.vue",
+        "label": "renders",
+        "target": "ElColorPicker",
+        "from": "predefined-color",
+        "line": 2,
+        "confidence": 0.95
+      },
+      {
+        "dir": "MISSING",
+        "file": "docs/examples/layout/hybrid-layout.vue",
+        "label": "renders",
+        "from": "(expr)",
+        "target": "el-row"
+      },
+      {
+        "dir": "MISSING",
+        "file": "docs/examples/layout/hybrid-layout.vue",
+        "label": "renders",
+        "from": "(expr)",
+        "target": "el-col"
+      },
+      {
+        "dir": "UNEXPLAINED",
+        "file": "docs/examples/layout/hybrid-layout.vue",
+        "label": "renders",
+        "target": "ElRow",
+        "from": "hybrid-layout",
+        "line": 2,
+        "confidence": 0.95
+      },
+      {
+        "dir": "UNEXPLAINED",
+        "file": "docs/examples/layout/hybrid-layout.vue",
+        "label": "renders",
+        "target": "ElCol",
+        "from": "hybrid-layout",
+        "line": 3,
+        "confidence": 0.95
+      },
+      {
+        "dir": "MISSING",
+        "file": "docs/examples/input/disabled.vue",
+        "label": "renders",
+        "from": "(expr)",
+        "target": "el-input"
+      },
+      {
+        "dir": "UNEXPLAINED",
+        "file": "docs/examples/input/disabled.vue",
+        "label": "renders",
+        "target": "ElInput",
+        "from": "disabled",
+        "line": 2,
+        "confidence": 0.95
+      },
+      {
+        "dir": "MISSING",
+        "file": "packages/components/text/src/text.vue",
+        "label": "imports",
+        "from": "(module)",
+        "target": "TextProps"
+      },
+      {
+        "dir": "UNEXPLAINED",
+        "file": "packages/components/text/src/text.vue",
+        "label": "imports",
+        "target": "./text:TextProps",
+        "from": "ElText",
+        "line": 18,
+        "confidence": 1
+      },
+      {
+        "dir": "MISSING",
+        "file": "docs/examples/autocomplete/autocomplete-template.vue",
+        "label": "renders",
+        "from": "(expr)",
+        "target": "el-autocomplete"
+      },
+      {
+        "dir": "MISSING",
+        "file": "docs/examples/autocomplete/autocomplete-template.vue",
+        "label": "renders",
+        "from": "(expr)",
+        "target": "el-icon"
+      },
+      {
+        "dir": "UNEXPLAINED",
+        "file": "docs/examples/autocomplete/autocomplete-template.vue",
+        "label": "renders",
+        "target": "ElAutocomplete",
+        "from": "autocomplete-template",
+        "line": 2,
+        "confidence": 0.95
+      },
+      {
+        "dir": "UNEXPLAINED",
+        "file": "docs/examples/autocomplete/autocomplete-template.vue",
+        "label": "renders",
+        "target": "ElIcon",
+        "from": "autocomplete-template",
+        "line": 10,
+        "confidence": 0.95
+      },
+      {
+        "dir": "UNEXPLAINED",
+        "file": "docs/examples/autocomplete/autocomplete-template.vue",
+        "label": "contains",
+        "target": "value",
+        "from": "LinkItem",
+        "line": 26,
+        "confidence": 1
+      },
+      {
+        "dir": "UNEXPLAINED",
+        "file": "docs/examples/autocomplete/autocomplete-template.vue",
+        "label": "contains",
+        "target": "link",
+        "from": "LinkItem",
+        "line": 27,
+        "confidence": 1
+      },
+      {
+        "dir": "MISSING",
+        "file": "docs/examples/select-v2/basic-usage.vue",
+        "label": "renders",
+        "from": "(expr)",
+        "target": "el-select-v2"
+      },
+      {
+        "dir": "UNEXPLAINED",
+        "file": "docs/examples/select-v2/basic-usage.vue",
+        "label": "renders",
+        "target": "ElSelectV2",
+        "from": "basic-usage",
+        "line": 2,
+        "confidence": 0.95
+      },
+      {
+        "dir": "MISSING",
+        "file": "packages/components/tour/src/mask.vue",
+        "label": "imports",
+        "from": "(module)",
+        "target": "tourKey"
+      },
+      {
+        "dir": "MISSING",
+        "file": "packages/components/tour/src/mask.vue",
+        "label": "imports",
+        "from": "(module)",
+        "target": "MaskProps"
+      },
+      {
+        "dir": "UNEXPLAINED",
+        "file": "packages/components/tour/src/mask.vue",
+        "label": "imports",
+        "target": "./helper:tourKey",
+        "from": "ElTourMask",
+        "line": 18,
+        "confidence": 1
+      },
+      {
+        "dir": "UNEXPLAINED",
+        "file": "packages/components/tour/src/mask.vue",
+        "label": "imports",
+        "target": "./mask:MaskProps",
+        "from": "ElTourMask",
+        "line": 21,
+        "confidence": 1
+      },
+      {
+        "dir": "MISSING",
+        "file": "docs/examples/card/shadow.vue",
+        "label": "renders",
+        "from": "(expr)",
+        "target": "el-card"
+      },
+      {
+        "dir": "UNEXPLAINED",
+        "file": "docs/examples/card/shadow.vue",
+        "label": "renders",
+        "target": "ElCard",
+        "from": "shadow",
+        "line": 3,
+        "confidence": 0.95
+      },
+      {
+        "dir": "UNEXPLAINED",
+        "file": "packages/components/container/src/footer.vue",
+        "label": "contains",
+        "target": "height",
+        "from": "FooterProps",
+        "line": 17,
+        "confidence": 1
+      },
+      {
+        "dir": "MISSING",
+        "file": "docs/examples/text/sizes.vue",
+        "label": "renders",
+        "from": "(expr)",
+        "target": "el-text"
+      },
+      {
+        "dir": "UNEXPLAINED",
+        "file": "docs/examples/text/sizes.vue",
+        "label": "renders",
+        "target": "ElText",
+        "from": "sizes",
+        "line": 2,
+        "confidence": 0.95
+      },
+      {
+        "dir": "MISSING",
+        "file": "docs/examples/config-provider/message.vue",
+        "label": "renders",
+        "from": "(expr)",
+        "target": "el-config-provider"
+      },
+      {
+        "dir": "MISSING",
+        "file": "docs/examples/config-provider/message.vue",
+        "label": "renders",
+        "from": "(expr)",
+        "target": "el-button"
+      },
+      {
+        "dir": "UNEXPLAINED",
+        "file": "docs/examples/config-provider/message.vue",
+        "label": "renders",
+        "target": "ElConfigProvider",
+        "from": "message",
+        "line": 3,
+        "confidence": 0.95
+      },
+      {
+        "dir": "UNEXPLAINED",
+        "file": "docs/examples/config-provider/message.vue",
+        "label": "renders",
+        "target": "ElButton",
+        "from": "message",
+        "line": 4,
+        "confidence": 0.95
+      },
+      {
+        "dir": "MISSING",
+        "file": "docs/examples/date-picker/enter-date.vue",
+        "label": "renders",
+        "from": "(expr)",
+        "target": "el-date-picker"
+      },
+      {
+        "dir": "MISSING",
+        "file": "docs/examples/date-picker/enter-date.vue",
+        "label": "renders",
+        "from": "(expr)",
+        "target": "el-radio-group"
+      },
+      {
+        "dir": "MISSING",
+        "file": "docs/examples/date-picker/enter-date.vue",
+        "label": "renders",
+        "from": "(expr)",
+        "target": "el-radio-button"
+      },
+      {
+        "dir": "UNEXPLAINED",
+        "file": "docs/examples/date-picker/enter-date.vue",
+        "label": "renders",
+        "target": "ElRadioGroup",
+        "from": "enter-date",
+        "line": 2,
+        "confidence": 0.95
+      },
+      {
+        "dir": "UNEXPLAINED",
+        "file": "docs/examples/date-picker/enter-date.vue",
+        "label": "renders",
+        "target": "ElRadioButton",
+        "from": "enter-date",
+        "line": 3,
+        "confidence": 0.95
+      },
+      {
+        "dir": "UNEXPLAINED",
+        "file": "docs/examples/date-picker/enter-date.vue",
+        "label": "renders",
+        "target": "ElDatePicker",
+        "from": "enter-date",
+        "line": 10,
+        "confidence": 0.95
+      },
+      {
+        "dir": "MISSING",
+        "file": "docs/examples/scrollbar/infinite-scroll.vue",
+        "label": "renders",
+        "from": "(expr)",
+        "target": "el-scrollbar"
+      },
+      {
+        "dir": "UNEXPLAINED",
+        "file": "docs/examples/scrollbar/infinite-scroll.vue",
+        "label": "renders",
+        "target": "ElScrollbar",
+        "from": "infinite-scroll",
+        "line": 2,
+        "confidence": 0.95
+      },
+      {
+        "dir": "MISSING",
+        "file": "docs/examples/dropdown/basic-usage.vue",
+        "label": "renders",
+        "from": "(expr)",
+        "target": "el-dropdown"
+      },
+      {
+        "dir": "MISSING",
+        "file": "docs/examples/dropdown/basic-usage.vue",
+        "label": "renders",
+        "from": "(expr)",
+        "target": "el-dropdown-menu"
+      },
+      {
+        "dir": "MISSING",
+        "file": "docs/examples/dropdown/basic-usage.vue",
+        "label": "renders",
+        "from": "(expr)",
+        "target": "el-dropdown-item"
+      },
+      {
+        "dir": "MISSING",
+        "file": "docs/examples/dropdown/basic-usage.vue",
+        "label": "renders",
+        "from": "(expr)",
+        "target": "el-icon"
+      },
+      {
+        "dir": "MISSING",
+        "file": "docs/examples/dropdown/basic-usage.vue",
+        "label": "renders",
+        "from": "(expr)",
+        "target": "arrow-down"
+      },
+      {
+        "dir": "UNEXPLAINED",
+        "file": "docs/examples/dropdown/basic-usage.vue",
+        "label": "renders",
+        "target": "ElDropdown",
+        "from": "basic-usage",
+        "line": 2,
+        "confidence": 0.95
+      },
+      {
+        "dir": "UNEXPLAINED",
+        "file": "docs/examples/dropdown/basic-usage.vue",
+        "label": "renders",
+        "target": "ElIcon",
+        "from": "basic-usage",
+        "line": 5,
+        "confidence": 0.95
+      },
+      {
+        "dir": "UNEXPLAINED",
+        "file": "docs/examples/dropdown/basic-usage.vue",
+        "label": "renders",
+        "target": "ArrowDown",
+        "from": "basic-usage",
+        "line": 6,
+        "confidence": 0.95
+      },
+      {
+        "dir": "UNEXPLAINED",
+        "file": "docs/examples/dropdown/basic-usage.vue",
+        "label": "renders",
+        "target": "ElDropdownMenu",
+        "from": "basic-usage",
+        "line": 10,
+        "confidence": 0.95
+      },
+      {
+        "dir": "UNEXPLAINED",
+        "file": "docs/examples/dropdown/basic-usage.vue",
+        "label": "renders",
+        "target": "ElDropdownItem",
+        "from": "basic-usage",
+        "line": 11,
+        "confidence": 0.95
+      },
+      {
+        "dir": "MISSING",
+        "file": "ssr-testing/cases/divider.vue",
+        "label": "renders",
+        "from": "(expr)",
+        "target": "el-divider"
+      },
+      {
+        "dir": "UNEXPLAINED",
+        "file": "ssr-testing/cases/divider.vue",
+        "label": "renders",
+        "target": "ElDivider",
+        "from": "divider",
+        "line": 7,
+        "confidence": 0.95
+      },
+      {
+        "dir": "MISSING",
+        "file": "docs/examples/badge/dot.vue",
+        "label": "renders",
+        "from": "(expr)",
+        "target": "el-badge"
+      },
+      {
+        "dir": "MISSING",
+        "file": "docs/examples/badge/dot.vue",
+        "label": "renders",
+        "from": "(expr)",
+        "target": "el-button"
+      },
+      {
+        "dir": "UNEXPLAINED",
+        "file": "docs/examples/badge/dot.vue",
+        "label": "renders",
+        "target": "ElBadge",
+        "from": "dot",
+        "line": 2,
+        "confidence": 0.95
+      },
+      {
+        "dir": "UNEXPLAINED",
+        "file": "docs/examples/badge/dot.vue",
+        "label": "renders",
+        "target": "ElButton",
+        "from": "dot",
+        "line": 4,
+        "confidence": 0.95
+      },
+      {
+        "dir": "MISSING",
+        "file": "docs/examples/avatar/group.vue",
+        "label": "renders",
+        "from": "(expr)",
+        "target": "el-avatar-group"
+      },
+      {
+        "dir": "MISSING",
+        "file": "docs/examples/avatar/group.vue",
+        "label": "renders",
+        "from": "(expr)",
+        "target": "el-avatar"
+      },
+      {
+        "dir": "UNEXPLAINED",
+        "file": "docs/examples/avatar/group.vue",
+        "label": "renders",
+        "target": "ElAvatarGroup",
+        "from": "group",
+        "line": 4,
+        "confidence": 0.95
+      },
+      {
+        "dir": "UNEXPLAINED",
+        "file": "docs/examples/avatar/group.vue",
+        "label": "renders",
+        "target": "ElAvatar",
+        "from": "group",
+        "line": 5,
+        "confidence": 0.95
+      },
+      {
+        "dir": "MISSING",
+        "file": "docs/examples/tooltip/rich-content.vue",
+        "label": "renders",
+        "from": "(expr)",
+        "target": "el-tooltip"
+      },
+      {
+        "dir": "MISSING",
+        "file": "docs/examples/tooltip/rich-content.vue",
+        "label": "renders",
+        "from": "(expr)",
+        "target": "el-button"
+      },
+      {
+        "dir": "UNEXPLAINED",
+        "file": "docs/examples/tooltip/rich-content.vue",
+        "label": "renders",
+        "target": "ElTooltip",
+        "from": "rich-content",
+        "line": 2,
+        "confidence": 0.95
+      },
+      {
+        "dir": "UNEXPLAINED",
+        "file": "docs/examples/tooltip/rich-content.vue",
+        "label": "renders",
+        "target": "ElButton",
+        "from": "rich-content",
+        "line": 4,
+        "confidence": 0.95
+      },
+      {
+        "dir": "MISSING",
+        "file": "packages/components/dropdown/src/dropdown-item.vue",
+        "label": "renders",
+        "from": "(expr)",
+        "target": "el-roving-focus-item"
+      },
+      {
+        "dir": "MISSING",
+        "file": "packages/components/dropdown/src/dropdown-item.vue",
+        "label": "renders",
+        "from": "(expr)",
+        "target": "el-dropdown-item-impl"
+      },
+      {
+        "dir": "MISSING",
+        "file": "packages/components/dropdown/src/dropdown-item.vue",
+        "label": "imports",
+        "from": "(module)",
+        "target": "useDropdown"
+      },
+      {
+        "dir": "MISSING",
+        "file": "packages/components/dropdown/src/dropdown-item.vue",
+        "label": "imports",
+        "from": "(module)",
+        "target": "dropdownItemProps"
+      },
+      {
+        "dir": "MISSING",
+        "file": "packages/components/dropdown/src/dropdown-item.vue",
+        "label": "imports",
+        "from": "(module)",
+        "target": "DROPDOWN_INJECTION_KEY"
+      },
+      {
+        "dir": "UNEXPLAINED",
+        "file": "packages/components/dropdown/src/dropdown-item.vue",
+        "label": "renders",
+        "target": "ElRovingFocusItem",
+        "from": "ElDropdownItem",
+        "line": 2,
+        "confidence": 0.95
+      },
+      {
+        "dir": "UNEXPLAINED",
+        "file": "packages/components/dropdown/src/dropdown-item.vue",
+        "label": "renders",
+        "target": "ElDropdownItemImpl",
+        "from": "ElDropdownItem",
+        "line": 3,
+        "confidence": 0.95
+      },
+      {
+        "dir": "UNEXPLAINED",
+        "file": "packages/components/dropdown/src/dropdown-item.vue",
+        "label": "imports",
+        "target": "./useDropdown:useDropdown",
+        "from": "ElDropdownItem",
+        "line": 23,
+        "confidence": 1
+      },
+      {
+        "dir": "UNEXPLAINED",
+        "file": "packages/components/dropdown/src/dropdown-item.vue",
+        "label": "imports",
+        "target": "./dropdown:dropdownItemProps",
+        "from": "ElDropdownItem",
+        "line": 24,
+        "confidence": 1
+      },
+      {
+        "dir": "UNEXPLAINED",
+        "file": "packages/components/dropdown/src/dropdown-item.vue",
+        "label": "imports",
+        "target": "./tokens:DROPDOWN_INJECTION_KEY",
+        "from": "ElDropdownItem",
+        "line": 25,
+        "confidence": 1
+      },
+      {
+        "dir": "MISSING",
+        "file": "docs/examples/loading/basic.vue",
+        "label": "renders",
+        "from": "(expr)",
+        "target": "el-table"
+      },
+      {
+        "dir": "MISSING",
+        "file": "docs/examples/loading/basic.vue",
+        "label": "renders",
+        "from": "(expr)",
+        "target": "el-table-column"
+      },
+      {
+        "dir": "UNEXPLAINED",
+        "file": "docs/examples/loading/basic.vue",
+        "label": "renders",
+        "target": "ElTable",
+        "from": "basic",
+        "line": 2,
+        "confidence": 0.95
+      },
+      {
+        "dir": "UNEXPLAINED",
+        "file": "docs/examples/loading/basic.vue",
+        "label": "renders",
+        "target": "ElTableColumn",
+        "from": "basic",
+        "line": 3,
+        "confidence": 0.95
+      },
+      {
+        "dir": "MISSING",
+        "file": "docs/examples/steps/with-icon.vue",
+        "label": "renders",
+        "from": "(expr)",
+        "target": "el-steps"
+      },
+      {
+        "dir": "MISSING",
+        "file": "docs/examples/steps/with-icon.vue",
+        "label": "renders",
+        "from": "(expr)",
+        "target": "el-step"
+      },
+      {
+        "dir": "UNEXPLAINED",
+        "file": "docs/examples/steps/with-icon.vue",
+        "label": "renders",
+        "target": "ElSteps",
+        "from": "with-icon",
+        "line": 2,
+        "confidence": 0.95
+      },
+      {
+        "dir": "UNEXPLAINED",
+        "file": "docs/examples/steps/with-icon.vue",
+        "label": "renders",
+        "target": "ElStep",
+        "from": "with-icon",
+        "line": 3,
+        "confidence": 0.95
+      },
+      {
+        "dir": "MISSING",
+        "file": "docs/examples/table-v2/manual-scroll.vue",
+        "label": "renders",
+        "from": "(expr)",
+        "target": "el-auto-resizer"
+      },
+      {
+        "dir": "MISSING",
+        "file": "docs/examples/table-v2/manual-scroll.vue",
+        "label": "renders",
+        "from": "(expr)",
+        "target": "el-table-v2"
+      },
+      {
+        "dir": "MISSING",
+        "file": "docs/examples/table-v2/manual-scroll.vue",
+        "label": "renders",
+        "from": "(expr)",
+        "target": "el-button"
+      },
+      {
+        "dir": "MISSING",
+        "file": "docs/examples/table-v2/manual-scroll.vue",
+        "label": "renders",
+        "from": "(expr)",
+        "target": "el-form-item"
+      },
+      {
+        "dir": "MISSING",
+        "file": "docs/examples/table-v2/manual-scroll.vue",
+        "label": "renders",
+        "from": "(expr)",
+        "target": "el-input"
+      },
+      {
+        "dir": "UNEXPLAINED",
+        "file": "docs/examples/table-v2/manual-scroll.vue",
+        "label": "renders",
+        "target": "ElFormItem",
+        "from": "manual-scroll",
+        "line": 3,
+        "confidence": 0.95
+      },
+      {
+        "dir": "UNEXPLAINED",
+        "file": "docs/examples/table-v2/manual-scroll.vue",
+        "label": "renders",
+        "target": "ElInput",
+        "from": "manual-scroll",
+        "line": 4,
+        "confidence": 0.95
+      },
+      {
+        "dir": "UNEXPLAINED",
+        "file": "docs/examples/table-v2/manual-scroll.vue",
+        "label": "renders",
+        "target": "ElButton",
+        "from": "manual-scroll",
+        "line": 11,
+        "confidence": 0.95
+      },
+      {
+        "dir": "UNEXPLAINED",
+        "file": "docs/examples/table-v2/manual-scroll.vue",
+        "label": "renders",
+        "target": "ElAutoResizer",
+        "from": "manual-scroll",
+        "line": 15,
+        "confidence": 0.95
+      },
+      {
+        "dir": "UNEXPLAINED",
+        "file": "docs/examples/table-v2/manual-scroll.vue",
+        "label": "renders",
+        "target": "ElTableV2",
+        "from": "manual-scroll",
+        "line": 17,
+        "confidence": 0.95
+      },
+      {
+        "dir": "MISSING",
+        "file": "docs/examples/select-v2/remote-search.vue",
+        "label": "renders",
+        "from": "(expr)",
+        "target": "el-select-v2"
+      },
+      {
+        "dir": "UNEXPLAINED",
+        "file": "docs/examples/select-v2/remote-search.vue",
+        "label": "renders",
+        "target": "ElSelectV2",
+        "from": "remote-search",
+        "line": 5,
+        "confidence": 0.95
+      },
+      {
+        "dir": "UNEXPLAINED",
+        "file": "docs/examples/select-v2/remote-search.vue",
+        "label": "contains",
+        "target": "value",
+        "from": "ListItem",
+        "line": 97,
+        "confidence": 1
+      },
+      {
+        "dir": "UNEXPLAINED",
+        "file": "docs/examples/select-v2/remote-search.vue",
+        "label": "contains",
+        "target": "label",
+        "from": "ListItem",
+        "line": 98,
+        "confidence": 1
+      },
+      {
+        "dir": "MISSING",
+        "file": "docs/examples/input-otp/basic.vue",
+        "label": "renders",
+        "from": "(expr)",
+        "target": "el-input-otp"
+      },
+      {
+        "dir": "UNEXPLAINED",
+        "file": "docs/examples/input-otp/basic.vue",
+        "label": "renders",
+        "target": "ElInputOtp",
+        "from": "basic",
+        "line": 3,
+        "confidence": 0.95
+      },
+      {
+        "dir": "MISSING",
+        "file": "docs/examples/switch/custom-icons.vue",
+        "label": "renders",
+        "from": "(expr)",
+        "target": "el-switch"
+      },
+      {
+        "dir": "UNEXPLAINED",
+        "file": "docs/examples/switch/custom-icons.vue",
+        "label": "renders",
+        "target": "ElSwitch",
+        "from": "custom-icons",
+        "line": 2,
+        "confidence": 0.95
+      },
+      {
+        "dir": "MISSING",
+        "file": "docs/examples/color-picker-panel/border.vue",
+        "label": "renders",
+        "from": "(expr)",
+        "target": "el-card"
+      },
+      {
+        "dir": "MISSING",
+        "file": "docs/examples/color-picker-panel/border.vue",
+        "label": "renders",
+        "from": "(expr)",
+        "target": "el-color-picker-panel"
+      },
+      {
+        "dir": "MISSING",
+        "file": "docs/examples/color-picker-panel/border.vue",
+        "label": "renders",
+        "from": "(expr)",
+        "target": "el-divider"
+      },
+      {
+        "dir": "UNEXPLAINED",
+        "file": "docs/examples/color-picker-panel/border.vue",
+        "label": "renders",
+        "target": "ElDivider",
+        "from": "border",
+        "line": 4,
+        "confidence": 0.95
+      },
+      {
+        "dir": "UNEXPLAINED",
+        "file": "docs/examples/color-picker-panel/border.vue",
+        "label": "renders",
+        "target": "ElColorPickerPanel",
+        "from": "border",
+        "line": 7,
+        "confidence": 0.95
+      },
+      {
+        "dir": "UNEXPLAINED",
+        "file": "docs/examples/color-picker-panel/border.vue",
+        "label": "renders",
+        "target": "ElCard",
+        "from": "border",
+        "line": 13,
+        "confidence": 0.95
+      },
+      {
+        "dir": "MISSING",
+        "file": "packages/components/time-picker/src/common/picker.vue",
+        "label": "renders",
+        "from": "(expr)",
+        "target": "el-tooltip"
+      },
+      {
+        "dir": "MISSING",
+        "file": "packages/components/time-picker/src/common/picker.vue",
+        "label": "renders",
+        "from": "(expr)",
+        "target": "picker-range-trigger"
+      },
+      {
+        "dir": "MISSING",
+        "file": "packages/components/time-picker/src/common/picker.vue",
+        "label": "renders",
+        "from": "(expr)",
+        "target": "el-icon"
+      },
+      {
+        "dir": "MISSING",
+        "file": "packages/components/time-picker/src/common/picker.vue",
+        "label": "renders",
+        "from": "(expr)",
+        "target": "el-input"
+      },
+      {
+        "dir": "MISSING",
+        "file": "packages/components/time-picker/src/common/picker.vue",
+        "label": "calls",
+        "from": "(expr)",
+        "target": "pickerOptions.value.isValidValue!",
+        "fullCallee": "pickerOptions.value.isValidValue!"
+      },
+      {
+        "dir": "MISSING",
+        "file": "packages/components/time-picker/src/common/picker.vue",
+        "label": "calls",
+        "from": "(expr)",
+        "target": "pickerOptions.value.parseUserInput!",
+        "fullCallee": "pickerOptions.value.parseUserInput!"
+      },
+      {
+        "dir": "MISSING",
+        "file": "packages/components/time-picker/src/common/picker.vue",
+        "label": "imports",
+        "from": "(module)",
+        "target": "dayOrDaysToDate"
+      },
+      {
+        "dir": "MISSING",
+        "file": "packages/components/time-picker/src/common/picker.vue",
+        "label": "imports",
+        "from": "(module)",
+        "target": "valueEquals"
+      },
+      {
+        "dir": "MISSING",
+        "file": "packages/components/time-picker/src/common/picker.vue",
+        "label": "imports",
+        "from": "(module)",
+        "target": "PICKER_BASE_INJECTION_KEY"
+      },
+      {
+        "dir": "MISSING",
+        "file": "packages/components/time-picker/src/common/picker.vue",
+        "label": "imports",
+        "from": "(module)",
+        "target": "PICKER_POPPER_OPTIONS_INJECTION_KEY"
+      },
+      {
+        "dir": "MISSING",
+        "file": "packages/components/time-picker/src/common/picker.vue",
+        "label": "imports",
+        "from": "(module)",
+        "target": "ROOT_COMMON_PICKER_INJECTION_KEY"
+      },
+      {
+        "dir": "MISSING",
+        "file": "packages/components/time-picker/src/common/picker.vue",
+        "label": "imports",
+        "from": "(module)",
+        "target": "useCommonPicker"
+      },
+      {
+        "dir": "MISSING",
+        "file": "packages/components/time-picker/src/common/picker.vue",
+        "label": "imports",
+        "from": "(module)",
+        "target": "timePickerDefaultProps"
+      },
+      {
+        "dir": "MISSING",
+        "file": "packages/components/time-picker/src/common/picker.vue",
+        "label": "imports",
+        "from": "(module)",
+        "target": "DayOrDays"
+      },
+      {
+        "dir": "MISSING",
+        "file": "packages/components/time-picker/src/common/picker.vue",
+        "label": "imports",
+        "from": "(module)",
+        "target": "TimePickerDefaultProps"
+      },
+      {
+        "dir": "MISSING",
+        "file": "packages/components/time-picker/src/common/picker.vue",
+        "label": "imports",
+        "from": "(module)",
+        "target": "UserInput"
+      },
+      {
+        "dir": "UNEXPLAINED",
+        "file": "packages/components/time-picker/src/common/picker.vue",
+        "label": "renders",
+        "target": "ElTooltip",
+        "from": "Picker",
+        "line": 2,
+        "confidence": 0.95
+      },
+      {
+        "dir": "UNEXPLAINED",
+        "file": "packages/components/time-picker/src/common/picker.vue",
+        "label": "renders",
+        "target": "ElInput",
+        "from": "Picker",
+        "line": 26,
+        "confidence": 0.95
+      },
+      {
+        "dir": "UNEXPLAINED",
+        "file": "packages/components/time-picker/src/common/picker.vue",
+        "label": "renders",
+        "target": "ElIcon",
+        "from": "Picker",
+        "line": 76,
+        "confidence": 0.95
+      },
+      {
+        "dir": "UNEXPLAINED",
+        "file": "packages/components/time-picker/src/common/picker.vue",
+        "label": "renders",
+        "target": "PickerRangeTrigger",
+        "from": "Picker",
+        "line": 96,
+        "confidence": 0.95
+      },
+      {
+        "dir": "UNEXPLAINED",
+        "file": "packages/components/time-picker/src/common/picker.vue",
+        "label": "imports",
+        "target": "../utils:dayOrDaysToDate",
+        "from": "Picker",
+        "line": 217,
+        "confidence": 1
+      },
+      {
+        "dir": "UNEXPLAINED",
+        "file": "packages/components/time-picker/src/common/picker.vue",
+        "label": "imports",
+        "target": "../utils:valueEquals",
+        "from": "Picker",
+        "line": 217,
+        "confidence": 1
+      },
+      {
+        "dir": "UNEXPLAINED",
+        "file": "packages/components/time-picker/src/common/picker.vue",
+        "label": "imports",
+        "target": "../constants:PICKER_BASE_INJECTION_KEY",
+        "from": "Picker",
+        "line": 219,
+        "confidence": 1
+      },
+      {
+        "dir": "UNEXPLAINED",
+        "file": "packages/components/time-picker/src/common/picker.vue",
+        "label": "imports",
+        "target": "../constants:PICKER_POPPER_OPTIONS_INJECTION_KEY",
+        "from": "Picker",
+        "line": 220,
+        "confidence": 1
+      },
+      {
+        "dir": "UNEXPLAINED",
+        "file": "packages/components/time-picker/src/common/picker.vue",
+        "label": "imports",
+        "target": "../constants:ROOT_COMMON_PICKER_INJECTION_KEY",
+        "from": "Picker",
+        "line": 221,
+        "confidence": 1
+      },
+      {
+        "dir": "UNEXPLAINED",
+        "file": "packages/components/time-picker/src/common/picker.vue",
+        "label": "imports",
+        "target": "../composables/use-common-picker:useCommonPicker",
+        "from": "Picker",
+        "line": 223,
+        "confidence": 1
+      },
+      {
+        "dir": "UNEXPLAINED",
+        "file": "packages/components/time-picker/src/common/picker.vue",
+        "label": "imports",
+        "target": "./props:timePickerDefaultProps",
+        "from": "Picker",
+        "line": 224,
+        "confidence": 1
+      },
+      {
+        "dir": "UNEXPLAINED",
+        "file": "packages/components/time-picker/src/common/picker.vue",
+        "label": "imports",
+        "target": "./props:DayOrDays",
+        "from": "Picker",
+        "line": 231,
+        "confidence": 1
+      },
+      {
+        "dir": "UNEXPLAINED",
+        "file": "packages/components/time-picker/src/common/picker.vue",
+        "label": "imports",
+        "target": "./props:TimePickerDefaultProps",
+        "from": "Picker",
+        "line": 231,
+        "confidence": 1
+      },
+      {
+        "dir": "UNEXPLAINED",
+        "file": "packages/components/time-picker/src/common/picker.vue",
+        "label": "imports",
+        "target": "./props:UserInput",
+        "from": "Picker",
+        "line": 231,
+        "confidence": 1
+      },
+      {
+        "dir": "MISSING",
+        "file": "packages/components/table/src/table.vue",
+        "label": "renders",
+        "from": "(expr)",
+        "target": "table-footer"
+      },
+      {
+        "dir": "MISSING",
+        "file": "packages/components/table/src/table.vue",
+        "label": "renders",
+        "from": "(expr)",
+        "target": "hColgroup"
+      },
+      {
+        "dir": "MISSING",
+        "file": "packages/components/table/src/table.vue",
+        "label": "renders",
+        "from": "(expr)",
+        "target": "el-scrollbar"
+      },
+      {
+        "dir": "MISSING",
+        "file": "packages/components/table/src/table.vue",
+        "label": "renders",
+        "from": "(expr)",
+        "target": "table-body"
+      },
+      {
+        "dir": "MISSING",
+        "file": "packages/components/table/src/table.vue",
+        "label": "renders",
+        "from": "(expr)",
+        "target": "table-header"
+      },
+      {
+        "dir": "MISSING",
+        "file": "packages/components/table/src/table.vue",
+        "label": "imports",
+        "from": "(module)",
+        "target": "@element-plus/directives:vMousewheel"
+      },
+      {
+        "dir": "MISSING",
+        "file": "packages/components/table/src/table.vue",
+        "label": "imports",
+        "from": "(module)",
+        "target": "createStore"
+      },
+      {
+        "dir": "MISSING",
+        "file": "packages/components/table/src/table.vue",
+        "label": "imports",
+        "from": "(module)",
+        "target": "createTableId"
+      },
+      {
+        "dir": "MISSING",
+        "file": "packages/components/table/src/table.vue",
+        "label": "imports",
+        "from": "(module)",
+        "target": "convertToRows"
+      },
+      {
+        "dir": "MISSING",
+        "file": "packages/components/table/src/table.vue",
+        "label": "imports",
+        "from": "(module)",
+        "target": "TABLE_INJECTION_KEY"
+      },
+      {
+        "dir": "MISSING",
+        "file": "packages/components/table/src/table.vue",
+        "label": "imports",
+        "from": "(module)",
+        "target": "hColgroup"
+      },
+      {
+        "dir": "MISSING",
+        "file": "packages/components/table/src/table.vue",
+        "label": "imports",
+        "from": "(module)",
+        "target": "useScrollbar"
+      },
+      {
+        "dir": "MISSING",
+        "file": "packages/components/table/src/table.vue",
+        "label": "imports",
+        "from": "(module)",
+        "target": "DefaultRow"
+      },
+      {
+        "dir": "MISSING",
+        "file": "packages/components/table/src/table.vue",
+        "label": "imports",
+        "from": "(module)",
+        "target": "Table"
+      },
+      {
+        "dir": "MISSING",
+        "file": "packages/components/table/src/table.vue",
+        "label": "imports",
+        "from": "(module)",
+        "target": "TableEmits"
+      },
+      {
+        "dir": "MISSING",
+        "file": "packages/components/table/src/table.vue",
+        "label": "imports",
+        "from": "(module)",
+        "target": "TableProps"
+      },
+      {
+        "dir": "UNEXPLAINED",
+        "file": "packages/components/table/src/table.vue",
+        "label": "renders",
+        "target": "HColgroup",
+        "from": "ElTable",
+        "line": 47,
+        "confidence": 0.95
+      },
+      {
+        "dir": "UNEXPLAINED",
+        "file": "packages/components/table/src/table.vue",
+        "label": "renders",
+        "target": "TableHeader",
+        "from": "ElTable",
+        "line": 51,
+        "confidence": 0.95
+      },
+      {
+        "dir": "UNEXPLAINED",
+        "file": "packages/components/table/src/table.vue",
+        "label": "renders",
+        "target": "ElScrollbar",
+        "from": "ElTable",
+        "line": 63,
+        "confidence": 0.95
+      },
+      {
+        "dir": "UNEXPLAINED",
+        "file": "packages/components/table/src/table.vue",
+        "label": "renders",
+        "target": "TableBody",
+        "from": "ElTable",
+        "line": 97,
+        "confidence": 0.95
+      },
+      {
+        "dir": "UNEXPLAINED",
+        "file": "packages/components/table/src/table.vue",
+        "label": "renders",
+        "target": "TableFooter",
+        "from": "ElTable",
+        "line": 107,
+        "confidence": 0.95
+      },
+      {
+        "dir": "UNEXPLAINED",
+        "file": "packages/components/table/src/table.vue",
+        "label": "imports",
+        "target": "@element-plus/directives:Mousewheel",
+        "from": "ElTable",
+        "line": 176,
+        "confidence": 1
+      },
+      {
+        "dir": "UNEXPLAINED",
+        "file": "packages/components/table/src/table.vue",
+        "label": "imports",
+        "target": "./store/helper:createStore",
+        "from": "ElTable",
+        "line": 180,
+        "confidence": 1
+      },
+      {
+        "dir": "UNEXPLAINED",
+        "file": "packages/components/table/src/table.vue",
+        "label": "imports",
+        "target": "./util:createTableId",
+        "from": "ElTable",
+        "line": 185,
+        "confidence": 1
+      },
+      {
+        "dir": "UNEXPLAINED",
+        "file": "packages/components/table/src/table.vue",
+        "label": "imports",
+        "target": "./table-header/utils-helper:convertToRows",
+        "from": "ElTable",
+        "line": 187,
+        "confidence": 1
+      },
+      {
+        "dir": "UNEXPLAINED",
+        "file": "packages/components/table/src/table.vue",
+        "label": "imports",
+        "target": "./tokens:TABLE_INJECTION_KEY",
+        "from": "ElTable",
+        "line": 190,
+        "confidence": 1
+      },
+      {
+        "dir": "UNEXPLAINED",
+        "file": "packages/components/table/src/table.vue",
+        "label": "imports",
+        "target": "./h-helper:hColgroup",
+        "from": "ElTable",
+        "line": 191,
+        "confidence": 1
+      },
+      {
+        "dir": "UNEXPLAINED",
+        "file": "packages/components/table/src/table.vue",
+        "label": "imports",
+        "target": "./composables/use-scrollbar:useScrollbar",
+        "from": "ElTable",
+        "line": 192,
+        "confidence": 1
+      },
+      {
+        "dir": "UNEXPLAINED",
+        "file": "packages/components/table/src/table.vue",
+        "label": "imports",
+        "target": "./table/defaults:DefaultRow",
+        "from": "ElTable",
+        "line": 195,
+        "confidence": 1
+      },
+      {
+        "dir": "UNEXPLAINED",
+        "file": "packages/components/table/src/table.vue",
+        "label": "imports",
+        "target": "./table/defaults:Table",
+        "from": "ElTable",
+        "line": 196,
+        "confidence": 1
+      },
+      {
+        "dir": "UNEXPLAINED",
+        "file": "packages/components/table/src/table.vue",
+        "label": "imports",
+        "target": "./table/defaults:TableEmits",
+        "from": "ElTable",
+        "line": 197,
+        "confidence": 1
+      },
+      {
+        "dir": "UNEXPLAINED",
+        "file": "packages/components/table/src/table.vue",
+        "label": "imports",
+        "target": "./table/defaults:TableProps",
+        "from": "ElTable",
+        "line": 198,
+        "confidence": 1
+      },
+      {
+        "dir": "MISSING",
+        "file": "packages/components/tree-v2/src/tree-node.vue",
+        "label": "renders",
+        "from": "(expr)",
+        "target": "el-node-content"
+      },
+      {
+        "dir": "MISSING",
+        "file": "packages/components/tree-v2/src/tree-node.vue",
+        "label": "renders",
+        "from": "(expr)",
+        "target": "el-checkbox"
+      },
+      {
+        "dir": "MISSING",
+        "file": "packages/components/tree-v2/src/tree-node.vue",
+        "label": "renders",
+        "from": "(expr)",
+        "target": "el-icon"
+      },
+      {
+        "dir": "MISSING",
+        "file": "packages/components/tree-v2/src/tree-node.vue",
+        "label": "imports",
+        "from": "(module)",
+        "target": "EMPTY_NODE"
+      },
+      {
+        "dir": "MISSING",
+        "file": "packages/components/tree-v2/src/tree-node.vue",
+        "label": "imports",
+        "from": "(module)",
+        "target": "NODE_CONTEXTMENU"
+      },
+      {
+        "dir": "MISSING",
+        "file": "packages/components/tree-v2/src/tree-node.vue",
+        "label": "imports",
+        "from": "(module)",
+        "target": "ROOT_TREE_INJECTION_KEY"
+      },
+      {
+        "dir": "MISSING",
+        "file": "packages/components/tree-v2/src/tree-node.vue",
+        "label": "imports",
+        "from": "(module)",
+        "target": "treeNodeEmits"
+      },
+      {
+        "dir": "MISSING",
+        "file": "packages/components/tree-v2/src/tree-node.vue",
+        "label": "imports",
+        "from": "(module)",
+        "target": "TreeNode"
+      },
+      {
+        "dir": "MISSING",
+        "file": "packages/components/tree-v2/src/tree-node.vue",
+        "label": "imports",
+        "from": "(module)",
+        "target": "TreeNodeProps"
+      },
+      {
+        "dir": "UNEXPLAINED",
+        "file": "packages/components/tree-v2/src/tree-node.vue",
+        "label": "renders",
+        "target": "ElIcon",
+        "from": "ElTreeNode",
+        "line": 31,
+        "confidence": 0.95
+      },
+      {
+        "dir": "UNEXPLAINED",
+        "file": "packages/components/tree-v2/src/tree-node.vue",
+        "label": "renders",
+        "target": "ElCheckbox",
+        "from": "ElTreeNode",
+        "line": 45,
+        "confidence": 0.95
+      },
+      {
+        "dir": "UNEXPLAINED",
+        "file": "packages/components/tree-v2/src/tree-node.vue",
+        "label": "renders",
+        "target": "ElNodeContent",
+        "from": "ElTreeNode",
+        "line": 53,
+        "confidence": 0.95
+      },
+      {
+        "dir": "UNEXPLAINED",
+        "file": "packages/components/tree-v2/src/tree-node.vue",
+        "label": "imports",
+        "target": "./virtual-tree:EMPTY_NODE",
+        "from": "ElTreeNode",
+        "line": 67,
+        "confidence": 1
+      },
+      {
+        "dir": "UNEXPLAINED",
+        "file": "packages/components/tree-v2/src/tree-node.vue",
+        "label": "imports",
+        "target": "./virtual-tree:NODE_CONTEXTMENU",
+        "from": "ElTreeNode",
+        "line": 68,
+        "confidence": 1
+      },
+      {
+        "dir": "UNEXPLAINED",
+        "file": "packages/components/tree-v2/src/tree-node.vue",
+        "label": "imports",
+        "target": "./virtual-tree:ROOT_TREE_INJECTION_KEY",
+        "from": "ElTreeNode",
+        "line": 69,
+        "confidence": 1
+      },
+      {
+        "dir": "UNEXPLAINED",
+        "file": "packages/components/tree-v2/src/tree-node.vue",
+        "label": "imports",
+        "target": "./virtual-tree:treeNodeEmits",
+        "from": "ElTreeNode",
+        "line": 70,
+        "confidence": 1
+      },
+      {
+        "dir": "UNEXPLAINED",
+        "file": "packages/components/tree-v2/src/tree-node.vue",
+        "label": "imports",
+        "target": "./types:TreeNode",
+        "from": "ElTreeNode",
+        "line": 73,
+        "confidence": 1
+      },
+      {
+        "dir": "UNEXPLAINED",
+        "file": "packages/components/tree-v2/src/tree-node.vue",
+        "label": "imports",
+        "target": "./types:TreeNodeProps",
+        "from": "ElTreeNode",
+        "line": 73,
+        "confidence": 1
+      },
+      {
+        "dir": "MISSING",
+        "file": "docs/examples/alert/description.vue",
+        "label": "renders",
+        "from": "(expr)",
+        "target": "el-alert"
+      },
+      {
+        "dir": "UNEXPLAINED",
+        "file": "docs/examples/alert/description.vue",
+        "label": "renders",
+        "target": "ElAlert",
+        "from": "description",
+        "line": 3,
+        "confidence": 0.95
+      },
+      {
+        "dir": "MISSING",
+        "file": "docs/examples/input-otp/custom-length.vue",
+        "label": "renders",
+        "from": "(expr)",
+        "target": "el-input-otp"
+      },
+      {
+        "dir": "UNEXPLAINED",
+        "file": "docs/examples/input-otp/custom-length.vue",
+        "label": "renders",
+        "target": "ElInputOtp",
+        "from": "custom-length",
+        "line": 3,
+        "confidence": 0.95
+      },
+      {
+        "dir": "MISSING",
+        "file": "docs/examples/config-provider/empty-values.vue",
+        "label": "renders",
+        "from": "(expr)",
+        "target": "el-config-provider"
+      },
+      {
+        "dir": "MISSING",
+        "file": "docs/examples/config-provider/empty-values.vue",
+        "label": "renders",
+        "from": "(expr)",
+        "target": "el-select-v2"
+      },
+      {
+        "dir": "MISSING",
+        "file": "docs/examples/config-provider/empty-values.vue",
+        "label": "renders",
+        "from": "(expr)",
+        "target": "el-select"
+      },
+      {
+        "dir": "MISSING",
+        "file": "docs/examples/config-provider/empty-values.vue",
+        "label": "renders",
+        "from": "(expr)",
+        "target": "el-option"
+      },
+      {
+        "dir": "UNEXPLAINED",
+        "file": "docs/examples/config-provider/empty-values.vue",
+        "label": "renders",
+        "target": "ElConfigProvider",
+        "from": "empty-values",
+        "line": 2,
+        "confidence": 0.95
+      },
+      {
+        "dir": "UNEXPLAINED",
+        "file": "docs/examples/config-provider/empty-values.vue",
+        "label": "renders",
+        "target": "ElSelect",
+        "from": "empty-values",
+        "line": 4,
+        "confidence": 0.95
+      },
+      {
+        "dir": "UNEXPLAINED",
+        "file": "docs/examples/config-provider/empty-values.vue",
+        "label": "renders",
+        "target": "ElOption",
+        "from": "empty-values",
+        "line": 11,
+        "confidence": 0.95
+      },
+      {
+        "dir": "UNEXPLAINED",
+        "file": "docs/examples/config-provider/empty-values.vue",
+        "label": "renders",
+        "target": "ElSelectV2",
+        "from": "empty-values",
+        "line": 18,
+        "confidence": 0.95
+      },
+      {
+        "dir": "MISSING",
+        "file": "docs/examples/date-picker/quarter-range.vue",
+        "label": "renders",
+        "from": "(expr)",
+        "target": "el-date-picker"
+      },
+      {
+        "dir": "UNEXPLAINED",
+        "file": "docs/examples/date-picker/quarter-range.vue",
+        "label": "renders",
+        "target": "ElDatePicker",
+        "from": "quarter-range",
+        "line": 5,
+        "confidence": 0.95
+      },
+      {
+        "dir": "MISSING",
+        "file": "docs/examples/button/icon.vue",
+        "label": "renders",
+        "from": "(expr)",
+        "target": "el-button"
+      },
+      {
+        "dir": "MISSING",
+        "file": "docs/examples/button/icon.vue",
+        "label": "renders",
+        "from": "(expr)",
+        "target": "el-icon"
+      },
+      {
+        "dir": "UNEXPLAINED",
+        "file": "docs/examples/button/icon.vue",
+        "label": "renders",
+        "target": "ElButton",
+        "from": "icon",
+        "line": 3,
+        "confidence": 0.95
+      },
+      {
+        "dir": "UNEXPLAINED",
+        "file": "docs/examples/button/icon.vue",
+        "label": "renders",
+        "target": "ElIcon",
+        "from": "icon",
+        "line": 8,
+        "confidence": 0.95
+      },
+      {
+        "dir": "MISSING",
+        "file": "docs/examples/color-picker-panel/alpha.vue",
+        "label": "renders",
+        "from": "(expr)",
+        "target": "el-color-picker-panel"
+      },
+      {
+        "dir": "UNEXPLAINED",
+        "file": "docs/examples/color-picker-panel/alpha.vue",
+        "label": "renders",
+        "target": "ElColorPickerPanel",
+        "from": "alpha",
+        "line": 2,
+        "confidence": 0.95
+      },
+      {
+        "dir": "MISSING",
+        "file": "packages/components/mention/src/mention-dropdown.vue",
+        "label": "renders",
+        "from": "(expr)",
+        "target": "el-scrollbar"
+      },
+      {
+        "dir": "MISSING",
+        "file": "packages/components/mention/src/mention-dropdown.vue",
+        "label": "imports",
+        "from": "(module)",
+        "target": "mentionDropdownEmits"
+      },
+      {
+        "dir": "MISSING",
+        "file": "packages/components/mention/src/mention-dropdown.vue",
+        "label": "imports",
+        "from": "(module)",
+        "target": "MentionDropdownProps"
+      },
+      {
+        "dir": "MISSING",
+        "file": "packages/components/mention/src/mention-dropdown.vue",
+        "label": "imports",
+        "from": "(module)",
+        "target": "MentionOption"
+      },
+      {
+        "dir": "UNEXPLAINED",
+        "file": "packages/components/mention/src/mention-dropdown.vue",
+        "label": "renders",
+        "target": "ElScrollbar",
+        "from": "ElMentionDropdown",
+        "line": 6,
+        "confidence": 0.95
+      },
+      {
+        "dir": "UNEXPLAINED",
+        "file": "packages/components/mention/src/mention-dropdown.vue",
+        "label": "imports",
+        "target": "./mention-dropdown:mentionDropdownEmits",
+        "from": "ElMentionDropdown",
+        "line": 48,
+        "confidence": 1
+      },
+      {
+        "dir": "UNEXPLAINED",
+        "file": "packages/components/mention/src/mention-dropdown.vue",
+        "label": "imports",
+        "target": "./mention-dropdown:MentionDropdownProps",
+        "from": "ElMentionDropdown",
+        "line": 50,
+        "confidence": 1
+      },
+      {
+        "dir": "UNEXPLAINED",
+        "file": "packages/components/mention/src/mention-dropdown.vue",
+        "label": "imports",
+        "target": "./types:MentionOption",
+        "from": "ElMentionDropdown",
+        "line": 51,
+        "confidence": 1
+      },
+      {
+        "dir": "MISSING",
+        "file": "docs/examples/alert/basic.vue",
+        "label": "renders",
+        "from": "(expr)",
+        "target": "el-alert"
+      },
+      {
+        "dir": "UNEXPLAINED",
+        "file": "docs/examples/alert/basic.vue",
+        "label": "renders",
+        "target": "ElAlert",
+        "from": "basic",
+        "line": 3,
+        "confidence": 0.95
+      },
+      {
+        "dir": "MISSING",
+        "file": "docs/examples/steps/basic.vue",
+        "label": "renders",
+        "from": "(expr)",
+        "target": "el-button"
+      },
+      {
+        "dir": "MISSING",
+        "file": "docs/examples/steps/basic.vue",
+        "label": "renders",
+        "from": "(expr)",
+        "target": "el-steps"
+      },
+      {
+        "dir": "MISSING",
+        "file": "docs/examples/steps/basic.vue",
+        "label": "renders",
+        "from": "(expr)",
+        "target": "el-step"
+      },
+      {
+        "dir": "UNEXPLAINED",
+        "file": "docs/examples/steps/basic.vue",
+        "label": "renders",
+        "target": "ElSteps",
+        "from": "basic",
+        "line": 2,
+        "confidence": 0.95
+      },
+      {
+        "dir": "UNEXPLAINED",
+        "file": "docs/examples/steps/basic.vue",
+        "label": "renders",
+        "target": "ElStep",
+        "from": "basic",
+        "line": 3,
+        "confidence": 0.95
+      },
+      {
+        "dir": "UNEXPLAINED",
+        "file": "docs/examples/steps/basic.vue",
+        "label": "renders",
+        "target": "ElButton",
+        "from": "basic",
+        "line": 8,
+        "confidence": 0.95
+      },
+      {
+        "dir": "MISSING",
+        "file": "packages/components/select/src/select.vue",
+        "label": "renders",
+        "from": "(expr)",
+        "target": "el-tooltip"
+      },
+      {
+        "dir": "MISSING",
+        "file": "packages/components/select/src/select.vue",
+        "label": "renders",
+        "from": "(expr)",
+        "target": "el-select-menu"
+      },
+      {
+        "dir": "MISSING",
+        "file": "packages/components/select/src/select.vue",
+        "label": "renders",
+        "from": "(expr)",
+        "target": "el-scrollbar"
+      },
+      {
+        "dir": "MISSING",
+        "file": "packages/components/select/src/select.vue",
+        "label": "renders",
+        "from": "(expr)",
+        "target": "el-options"
+      },
+      {
+        "dir": "MISSING",
+        "file": "packages/components/select/src/select.vue",
+        "label": "renders",
+        "from": "(expr)",
+        "target": "el-option"
+      },
+      {
+        "dir": "MISSING",
+        "file": "packages/components/select/src/select.vue",
+        "label": "renders",
+        "from": "(expr)",
+        "target": "el-option-group"
+      },
+      {
+        "dir": "MISSING",
+        "file": "packages/components/select/src/select.vue",
+        "label": "renders",
+        "from": "(expr)",
+        "target": "el-icon"
+      },
+      {
+        "dir": "MISSING",
+        "file": "packages/components/select/src/select.vue",
+        "label": "renders",
+        "from": "(expr)",
+        "target": "el-tag"
+      },
+      {
+        "dir": "MISSING",
+        "file": "packages/components/select/src/select.vue",
+        "label": "imports",
+        "from": "(module)",
+        "target": "useSelect"
+      },
+      {
+        "dir": "MISSING",
+        "file": "packages/components/select/src/select.vue",
+        "label": "imports",
+        "from": "(module)",
+        "target": "selectKey"
+      },
+      {
+        "dir": "MISSING",
+        "file": "packages/components/select/src/select.vue",
+        "label": "imports",
+        "from": "(module)",
+        "target": "selectEmits"
+      },
+      {
+        "dir": "MISSING",
+        "file": "packages/components/select/src/select.vue",
+        "label": "imports",
+        "from": "(module)",
+        "target": "selectProps"
+      },
+      {
+        "dir": "MISSING",
+        "file": "packages/components/select/src/select.vue",
+        "label": "imports",
+        "from": "(module)",
+        "target": "SelectContext"
+      },
+      {
+        "dir": "UNEXPLAINED",
+        "file": "packages/components/select/src/select.vue",
+        "label": "renders",
+        "target": "ElTooltip",
+        "from": "ElSelect",
+        "line": 9,
+        "confidence": 0.95
+      },
+      {
+        "dir": "UNEXPLAINED",
+        "file": "packages/components/select/src/select.vue",
+        "label": "renders",
+        "target": "ElTag",
+        "from": "ElSelect",
+        "line": 72,
+        "confidence": 0.95
+      },
+      {
+        "dir": "UNEXPLAINED",
+        "file": "packages/components/select/src/select.vue",
+        "label": "renders",
+        "target": "ElIcon",
+        "from": "ElSelect",
+        "line": 242,
+        "confidence": 0.95
+      },
+      {
+        "dir": "UNEXPLAINED",
+        "file": "packages/components/select/src/select.vue",
+        "label": "renders",
+        "target": "ElSelectMenu",
+        "from": "ElSelect",
+        "line": 273,
+        "confidence": 0.95
+      },
+      {
+        "dir": "UNEXPLAINED",
+        "file": "packages/components/select/src/select.vue",
+        "label": "renders",
+        "target": "ElScrollbar",
+        "from": "ElSelect",
+        "line": 281,
+        "confidence": 0.95
+      },
+      {
+        "dir": "UNEXPLAINED",
+        "file": "packages/components/select/src/select.vue",
+        "label": "renders",
+        "target": "ElOption",
+        "from": "ElSelect",
+        "line": 295,
+        "confidence": 0.95
+      },
+      {
+        "dir": "UNEXPLAINED",
+        "file": "packages/components/select/src/select.vue",
+        "label": "renders",
+        "target": "ElOptions",
+        "from": "ElSelect",
+        "line": 300,
+        "confidence": 0.95
+      },
+      {
+        "dir": "UNEXPLAINED",
+        "file": "packages/components/select/src/select.vue",
+        "label": "renders",
+        "target": "ElOptionGroup",
+        "from": "ElSelect",
+        "line": 303,
+        "confidence": 0.95
+      },
+      {
+        "dir": "UNEXPLAINED",
+        "file": "packages/components/select/src/select.vue",
+        "label": "imports",
+        "target": "./useSelect:useSelect",
+        "from": "ElSelect",
+        "line": 367,
+        "confidence": 1
+      },
+      {
+        "dir": "UNEXPLAINED",
+        "file": "packages/components/select/src/select.vue",
+        "label": "imports",
+        "target": "./token:selectKey",
+        "from": "ElSelect",
+        "line": 368,
+        "confidence": 1
+      },
+      {
+        "dir": "UNEXPLAINED",
+        "file": "packages/components/select/src/select.vue",
+        "label": "imports",
+        "target": "./select:selectEmits",
+        "from": "ElSelect",
+        "line": 370,
+        "confidence": 1
+      },
+      {
+        "dir": "UNEXPLAINED",
+        "file": "packages/components/select/src/select.vue",
+        "label": "imports",
+        "target": "./select:selectProps",
+        "from": "ElSelect",
+        "line": 370,
+        "confidence": 1
+      },
+      {
+        "dir": "UNEXPLAINED",
+        "file": "packages/components/select/src/select.vue",
+        "label": "imports",
+        "target": "./type:SelectContext",
+        "from": "ElSelect",
+        "line": 374,
+        "confidence": 1
+      },
+      {
+        "dir": "UNEXPLAINED",
+        "file": "packages/components/select/src/select.vue",
+        "label": "contains",
+        "target": "originalWarnHandler",
+        "from": "WarnHandlerRecord",
+        "line": 381,
+        "confidence": 1
+      },
+      {
+        "dir": "UNEXPLAINED",
+        "file": "packages/components/select/src/select.vue",
+        "label": "contains",
+        "target": "handler",
+        "from": "WarnHandlerRecord",
+        "line": 382,
+        "confidence": 1
+      },
+      {
+        "dir": "UNEXPLAINED",
+        "file": "packages/components/select/src/select.vue",
+        "label": "contains",
+        "target": "count",
+        "from": "WarnHandlerRecord",
+        "line": 383,
+        "confidence": 1
+      },
+      {
+        "dir": "MISSING",
+        "file": "docs/examples/dialog/destroy-on-close.vue",
+        "label": "renders",
+        "from": "(expr)",
+        "target": "el-dialog"
+      },
+      {
+        "dir": "MISSING",
+        "file": "docs/examples/dialog/destroy-on-close.vue",
+        "label": "renders",
+        "from": "(expr)",
+        "target": "el-button"
+      },
+      {
+        "dir": "UNEXPLAINED",
+        "file": "docs/examples/dialog/destroy-on-close.vue",
+        "label": "renders",
+        "target": "ElButton",
+        "from": "destroy-on-close",
+        "line": 2,
+        "confidence": 0.95
+      },
+      {
+        "dir": "UNEXPLAINED",
+        "file": "docs/examples/dialog/destroy-on-close.vue",
+        "label": "renders",
+        "target": "ElDialog",
+        "from": "destroy-on-close",
+        "line": 6,
+        "confidence": 0.95
+      },
+      {
+        "dir": "MISSING",
+        "file": "docs/examples/drawer/nested-drawer.vue",
+        "label": "renders",
+        "from": "(expr)",
+        "target": "el-drawer"
+      },
+      {
+        "dir": "MISSING",
+        "file": "docs/examples/drawer/nested-drawer.vue",
+        "label": "renders",
+        "from": "(expr)",
+        "target": "el-button"
+      },
+      {
+        "dir": "UNEXPLAINED",
+        "file": "docs/examples/drawer/nested-drawer.vue",
+        "label": "renders",
+        "target": "ElButton",
+        "from": "nested-drawer",
+        "line": 2,
+        "confidence": 0.95
+      },
+      {
+        "dir": "UNEXPLAINED",
+        "file": "docs/examples/drawer/nested-drawer.vue",
+        "label": "renders",
+        "target": "ElDrawer",
+        "from": "nested-drawer",
+        "line": 4,
+        "confidence": 0.95
+      },
+      {
+        "dir": "MISSING",
+        "file": "docs/examples/notification/no-close.vue",
+        "label": "renders",
+        "from": "(expr)",
+        "target": "el-button"
+      },
+      {
+        "dir": "UNEXPLAINED",
+        "file": "docs/examples/notification/no-close.vue",
+        "label": "renders",
+        "target": "ElButton",
+        "from": "no-close",
+        "line": 2,
+        "confidence": 0.95
+      },
+      {
+        "dir": "MISSING",
+        "file": "docs/examples/tree-select/basic.vue",
+        "label": "renders",
+        "from": "(expr)",
+        "target": "el-tree-select"
+      },
+      {
+        "dir": "MISSING",
+        "file": "docs/examples/tree-select/basic.vue",
+        "label": "renders",
+        "from": "(expr)",
+        "target": "el-divider"
+      },
+      {
+        "dir": "UNEXPLAINED",
+        "file": "docs/examples/tree-select/basic.vue",
+        "label": "renders",
+        "target": "ElTreeSelect",
+        "from": "basic",
+        "line": 2,
+        "confidence": 0.95
+      },
+      {
+        "dir": "UNEXPLAINED",
+        "file": "docs/examples/tree-select/basic.vue",
+        "label": "renders",
+        "target": "ElDivider",
+        "from": "basic",
+        "line": 8,
+        "confidence": 0.95
+      },
+      {
+        "dir": "MISSING",
+        "file": "docs/examples/message-box/alert.vue",
+        "label": "renders",
+        "from": "(expr)",
+        "target": "el-button"
+      },
+      {
+        "dir": "UNEXPLAINED",
+        "file": "docs/examples/message-box/alert.vue",
+        "label": "renders",
+        "target": "ElButton",
+        "from": "alert",
+        "line": 2,
+        "confidence": 0.95
+      },
+      {
+        "dir": "MISSING",
+        "file": "docs/examples/cascader/check-on-click-node.vue",
+        "label": "renders",
+        "from": "(expr)",
+        "target": "el-cascader"
+      },
+      {
+        "dir": "MISSING",
+        "file": "docs/examples/cascader/check-on-click-node.vue",
+        "label": "renders",
+        "from": "(expr)",
+        "target": "el-switch"
+      },
+      {
+        "dir": "UNEXPLAINED",
+        "file": "docs/examples/cascader/check-on-click-node.vue",
+        "label": "renders",
+        "target": "ElSwitch",
+        "from": "check-on-click-node",
+        "line": 3,
+        "confidence": 0.95
+      },
+      {
+        "dir": "UNEXPLAINED",
+        "file": "docs/examples/cascader/check-on-click-node.vue",
+        "label": "renders",
+        "target": "ElCascader",
+        "from": "check-on-click-node",
+        "line": 11,
+        "confidence": 0.95
+      },
+      {
+        "dir": "MISSING",
+        "file": "docs/examples/skeleton/initial-rendering-loading.vue",
+        "label": "renders",
+        "from": "(expr)",
+        "target": "el-space"
+      },
+      {
+        "dir": "MISSING",
+        "file": "docs/examples/skeleton/initial-rendering-loading.vue",
+        "label": "renders",
+        "from": "(expr)",
+        "target": "el-skeleton"
+      },
+      {
+        "dir": "MISSING",
+        "file": "docs/examples/skeleton/initial-rendering-loading.vue",
+        "label": "renders",
+        "from": "(expr)",
+        "target": "el-card"
+      },
+      {
+        "dir": "MISSING",
+        "file": "docs/examples/skeleton/initial-rendering-loading.vue",
+        "label": "renders",
+        "from": "(expr)",
+        "target": "el-button"
+      },
+      {
+        "dir": "MISSING",
+        "file": "docs/examples/skeleton/initial-rendering-loading.vue",
+        "label": "renders",
+        "from": "(expr)",
+        "target": "el-skeleton-item"
+      },
+      {
+        "dir": "MISSING",
+        "file": "docs/examples/skeleton/initial-rendering-loading.vue",
+        "label": "renders",
+        "from": "(expr)",
+        "target": "el-switch"
+      },
+      {
+        "dir": "UNEXPLAINED",
+        "file": "docs/examples/skeleton/initial-rendering-loading.vue",
+        "label": "renders",
+        "target": "ElSpace",
+        "from": "initial-rendering-loading",
+        "line": 2,
+        "confidence": 0.95
+      },
+      {
+        "dir": "UNEXPLAINED",
+        "file": "docs/examples/skeleton/initial-rendering-loading.vue",
+        "label": "renders",
+        "target": "ElSwitch",
+        "from": "initial-rendering-loading",
+        "line": 5,
+        "confidence": 0.95
+      },
+      {
+        "dir": "UNEXPLAINED",
+        "file": "docs/examples/skeleton/initial-rendering-loading.vue",
+        "label": "renders",
+        "target": "ElSkeleton",
+        "from": "initial-rendering-loading",
+        "line": 7,
+        "confidence": 0.95
+      },
+      {
+        "dir": "UNEXPLAINED",
+        "file": "docs/examples/skeleton/initial-rendering-loading.vue",
+        "label": "renders",
+        "target": "ElSkeletonItem",
+        "from": "initial-rendering-loading",
+        "line": 14,
+        "confidence": 0.95
+      },
+      {
+        "dir": "UNEXPLAINED",
+        "file": "docs/examples/skeleton/initial-rendering-loading.vue",
+        "label": "renders",
+        "target": "ElCard",
+        "from": "initial-rendering-loading",
+        "line": 32,
+        "confidence": 0.95
+      },
+      {
+        "dir": "UNEXPLAINED",
+        "file": "docs/examples/skeleton/initial-rendering-loading.vue",
+        "label": "renders",
+        "target": "ElButton",
+        "from": "initial-rendering-loading",
+        "line": 41,
+        "confidence": 0.95
+      },
+      {
+        "dir": "MISSING",
+        "file": "packages/components/col/src/col.vue",
+        "label": "imports",
+        "from": "(module)",
+        "target": "ColProps"
+      },
+      {
+        "dir": "UNEXPLAINED",
+        "file": "packages/components/col/src/col.vue",
+        "label": "imports",
+        "target": "./col:ColProps",
+        "from": "ElCol",
+        "line": 14,
+        "confidence": 1
+      },
+      {
+        "dir": "MISSING",
+        "file": "docs/examples/menu/collapse.vue",
+        "label": "renders",
+        "from": "(expr)",
+        "target": "el-menu"
+      },
+      {
+        "dir": "MISSING",
+        "file": "docs/examples/menu/collapse.vue",
+        "label": "renders",
+        "from": "(expr)",
+        "target": "el-menu-item"
+      },
+      {
+        "dir": "MISSING",
+        "file": "docs/examples/menu/collapse.vue",
+        "label": "renders",
+        "from": "(expr)",
+        "target": "el-icon"
+      },
+      {
+        "dir": "MISSING",
+        "file": "docs/examples/menu/collapse.vue",
+        "label": "renders",
+        "from": "(expr)",
+        "target": "icon-menu"
+      },
+      {
+        "dir": "MISSING",
+        "file": "docs/examples/menu/collapse.vue",
+        "label": "renders",
+        "from": "(expr)",
+        "target": "el-sub-menu"
+      },
+      {
+        "dir": "MISSING",
+        "file": "docs/examples/menu/collapse.vue",
+        "label": "renders",
+        "from": "(expr)",
+        "target": "el-menu-item-group"
+      },
+      {
+        "dir": "MISSING",
+        "file": "docs/examples/menu/collapse.vue",
+        "label": "renders",
+        "from": "(expr)",
+        "target": "el-radio-group"
+      },
+      {
+        "dir": "MISSING",
+        "file": "docs/examples/menu/collapse.vue",
+        "label": "renders",
+        "from": "(expr)",
+        "target": "el-radio-button"
+      },
+      {
+        "dir": "MISSING",
+        "file": "docs/examples/menu/collapse.vue",
+        "label": "imports",
+        "from": "(module)",
+        "target": "@element-plus/icons-vue:IconMenu"
+      },
+      {
+        "dir": "UNEXPLAINED",
+        "file": "docs/examples/menu/collapse.vue",
+        "label": "renders",
+        "target": "ElRadioGroup",
+        "from": "collapse",
+        "line": 2,
+        "confidence": 0.95
+      },
+      {
+        "dir": "UNEXPLAINED",
+        "file": "docs/examples/menu/collapse.vue",
+        "label": "renders",
+        "target": "ElRadioButton",
+        "from": "collapse",
+        "line": 3,
+        "confidence": 0.95
+      },
+      {
+        "dir": "UNEXPLAINED",
+        "file": "docs/examples/menu/collapse.vue",
+        "label": "renders",
+        "target": "ElMenu",
+        "from": "collapse",
+        "line": 6,
+        "confidence": 0.95
+      },
+      {
+        "dir": "UNEXPLAINED",
+        "file": "docs/examples/menu/collapse.vue",
+        "label": "renders",
+        "target": "ElSubMenu",
+        "from": "collapse",
+        "line": 13,
+        "confidence": 0.95
+      },
+      {
+        "dir": "UNEXPLAINED",
+        "file": "docs/examples/menu/collapse.vue",
+        "label": "renders",
+        "target": "ElIcon",
+        "from": "collapse",
+        "line": 15,
+        "confidence": 0.95
+      },
+      {
+        "dir": "UNEXPLAINED",
+        "file": "docs/examples/menu/collapse.vue",
+        "label": "renders",
+        "target": "ElMenuItemGroup",
+        "from": "collapse",
+        "line": 18,
+        "confidence": 0.95
+      },
+      {
+        "dir": "UNEXPLAINED",
+        "file": "docs/examples/menu/collapse.vue",
+        "label": "renders",
+        "target": "ElMenuItem",
+        "from": "collapse",
+        "line": 20,
+        "confidence": 0.95
+      },
+      {
+        "dir": "UNEXPLAINED",
+        "file": "docs/examples/menu/collapse.vue",
+        "label": "renders",
+        "target": "IconMenu",
+        "from": "collapse",
+        "line": 32,
+        "confidence": 0.95
+      },
+      {
+        "dir": "UNEXPLAINED",
+        "file": "docs/examples/menu/collapse.vue",
+        "label": "imports",
+        "target": "@element-plus/icons-vue:Menu",
+        "from": "collapse",
+        "line": 50,
+        "confidence": 1
+      },
+      {
+        "dir": "MISSING",
+        "file": "packages/components/card/src/card.vue",
+        "label": "imports",
+        "from": "(module)",
+        "target": "CardProps"
+      },
+      {
+        "dir": "UNEXPLAINED",
+        "file": "packages/components/card/src/card.vue",
+        "label": "imports",
+        "target": "./card:CardProps",
+        "from": "ElCard",
+        "line": 24,
+        "confidence": 1
+      },
+      {
+        "dir": "MISSING",
+        "file": "docs/examples/progress/dashboard-progress-bar.vue",
+        "label": "renders",
+        "from": "(expr)",
+        "target": "el-button-group"
+      },
+      {
+        "dir": "MISSING",
+        "file": "docs/examples/progress/dashboard-progress-bar.vue",
+        "label": "renders",
+        "from": "(expr)",
+        "target": "el-button"
+      },
+      {
+        "dir": "MISSING",
+        "file": "docs/examples/progress/dashboard-progress-bar.vue",
+        "label": "renders",
+        "from": "(expr)",
+        "target": "el-progress"
+      },
+      {
+        "dir": "UNEXPLAINED",
+        "file": "docs/examples/progress/dashboard-progress-bar.vue",
+        "label": "renders",
+        "target": "ElProgress",
+        "from": "dashboard-progress-bar",
+        "line": 3,
+        "confidence": 0.95
+      },
+      {
+        "dir": "UNEXPLAINED",
+        "file": "docs/examples/progress/dashboard-progress-bar.vue",
+        "label": "renders",
+        "target": "ElButtonGroup",
+        "from": "dashboard-progress-bar",
+        "line": 6,
+        "confidence": 0.95
+      },
+      {
+        "dir": "UNEXPLAINED",
+        "file": "docs/examples/progress/dashboard-progress-bar.vue",
+        "label": "renders",
+        "target": "ElButton",
+        "from": "dashboard-progress-bar",
+        "line": 7,
+        "confidence": 0.95
+      },
+      {
+        "dir": "MISSING",
+        "file": "docs/examples/affix/basic.vue",
+        "label": "renders",
+        "from": "(expr)",
+        "target": "el-affix"
+      },
+      {
+        "dir": "MISSING",
+        "file": "docs/examples/affix/basic.vue",
+        "label": "renders",
+        "from": "(expr)",
+        "target": "el-button"
+      },
+      {
+        "dir": "UNEXPLAINED",
+        "file": "docs/examples/affix/basic.vue",
+        "label": "renders",
+        "target": "ElAffix",
+        "from": "basic",
+        "line": 2,
+        "confidence": 0.95
+      },
+      {
+        "dir": "UNEXPLAINED",
+        "file": "docs/examples/affix/basic.vue",
+        "label": "renders",
+        "target": "ElButton",
+        "from": "basic",
+        "line": 3,
+        "confidence": 0.95
+      },
+      {
+        "dir": "MISSING",
+        "file": "docs/examples/select/custom-header.vue",
+        "label": "renders",
+        "from": "(expr)",
+        "target": "el-select"
+      },
+      {
+        "dir": "MISSING",
+        "file": "docs/examples/select/custom-header.vue",
+        "label": "renders",
+        "from": "(expr)",
+        "target": "el-option"
+      },
+      {
+        "dir": "MISSING",
+        "file": "docs/examples/select/custom-header.vue",
+        "label": "renders",
+        "from": "(expr)",
+        "target": "el-checkbox"
+      },
+      {
+        "dir": "UNEXPLAINED",
+        "file": "docs/examples/select/custom-header.vue",
+        "label": "renders",
+        "target": "ElSelect",
+        "from": "custom-header",
+        "line": 2,
+        "confidence": 0.95
+      },
+      {
+        "dir": "UNEXPLAINED",
+        "file": "docs/examples/select/custom-header.vue",
+        "label": "renders",
+        "target": "ElCheckbox",
+        "from": "custom-header",
+        "line": 13,
+        "confidence": 0.95
+      },
+      {
+        "dir": "UNEXPLAINED",
+        "file": "docs/examples/select/custom-header.vue",
+        "label": "renders",
+        "target": "ElOption",
+        "from": "custom-header",
+        "line": 21,
+        "confidence": 0.95
+      }
+    ],
+    "heuristicSamples": []
+  },
+  "vue-element-admin:vue": {
+    "files": 60,
+    "row": {
+      "filesSampled": 60,
+      "treeTruthEdges": 797,
+      "coveredByAnalyzer": 681,
+      "missingInAnalyzer": 116,
+      "analyzerEdges": 803,
+      "explainableByTree": 680,
+      "unexplainedInAnalyzer": 123,
+      "heuristicUnexplained": 0,
+      "coveragePct": 85.4,
+      "fabricationPct": 15.3,
+      "perf": {
+        "avgMsPerFile": 27.6,
+        "maxMsPerFile": 177,
+        "samplesTimed": 60,
+        "loadAvgRetried": true,
+        "loadAvg1": 19.39
+      },
+      "sampleSetHash": "2a7e5c09f02ecd53"
+    },
+    "samples": [
+      {
+        "dir": "MISSING",
+        "file": "src/components/Breadcrumb/index.vue",
+        "label": "renders",
+        "from": "(expr)",
+        "target": "el-breadcrumb"
+      },
+      {
+        "dir": "MISSING",
+        "file": "src/components/Breadcrumb/index.vue",
+        "label": "renders",
+        "from": "(expr)",
+        "target": "el-breadcrumb-item"
+      },
+      {
+        "dir": "UNEXPLAINED",
+        "file": "src/components/Breadcrumb/index.vue",
+        "label": "renders",
+        "target": "ElBreadcrumb",
+        "from": "index",
+        "line": 2,
+        "confidence": 0.95
+      },
+      {
+        "dir": "UNEXPLAINED",
+        "file": "src/components/Breadcrumb/index.vue",
+        "label": "renders",
+        "target": "ElBreadcrumbItem",
+        "from": "index",
+        "line": 4,
+        "confidence": 0.95
+      },
+      {
+        "dir": "MISSING",
+        "file": "src/views/permission/page.vue",
+        "label": "renders",
+        "from": "(expr)",
+        "target": "switch-roles"
+      },
+      {
+        "dir": "UNEXPLAINED",
+        "file": "src/views/permission/page.vue",
+        "label": "renders",
+        "target": "SwitchRoles",
+        "from": "PagePermission",
+        "line": 3,
+        "confidence": 0.95
+      },
+      {
+        "dir": "MISSING",
+        "file": "src/views/profile/components/Account.vue",
+        "label": "renders",
+        "from": "(expr)",
+        "target": "el-form"
+      },
+      {
+        "dir": "MISSING",
+        "file": "src/views/profile/components/Account.vue",
+        "label": "renders",
+        "from": "(expr)",
+        "target": "el-form-item"
+      },
+      {
+        "dir": "MISSING",
+        "file": "src/views/profile/components/Account.vue",
+        "label": "renders",
+        "from": "(expr)",
+        "target": "el-button"
+      },
+      {
+        "dir": "MISSING",
+        "file": "src/views/profile/components/Account.vue",
+        "label": "renders",
+        "from": "(expr)",
+        "target": "el-input"
+      },
+      {
+        "dir": "UNEXPLAINED",
+        "file": "src/views/profile/components/Account.vue",
+        "label": "renders",
+        "target": "ElForm",
+        "from": "Account",
+        "line": 2,
+        "confidence": 0.95
+      },
+      {
+        "dir": "UNEXPLAINED",
+        "file": "src/views/profile/components/Account.vue",
+        "label": "renders",
+        "target": "ElFormItem",
+        "from": "Account",
+        "line": 3,
+        "confidence": 0.95
+      },
+      {
+        "dir": "UNEXPLAINED",
+        "file": "src/views/profile/components/Account.vue",
+        "label": "renders",
+        "target": "ElInput",
+        "from": "Account",
+        "line": 4,
+        "confidence": 0.95
+      },
+      {
+        "dir": "UNEXPLAINED",
+        "file": "src/views/profile/components/Account.vue",
+        "label": "renders",
+        "target": "ElButton",
+        "from": "Account",
+        "line": 10,
+        "confidence": 0.95
+      },
+      {
+        "dir": "MISSING",
+        "file": "src/views/profile/components/UserCard.vue",
+        "label": "renders",
+        "from": "(expr)",
+        "target": "el-card"
+      },
+      {
+        "dir": "MISSING",
+        "file": "src/views/profile/components/UserCard.vue",
+        "label": "renders",
+        "from": "(expr)",
+        "target": "el-progress"
+      },
+      {
+        "dir": "MISSING",
+        "file": "src/views/profile/components/UserCard.vue",
+        "label": "renders",
+        "from": "(expr)",
+        "target": "svg-icon"
+      },
+      {
+        "dir": "MISSING",
+        "file": "src/views/profile/components/UserCard.vue",
+        "label": "renders",
+        "from": "(expr)",
+        "target": "pan-thumb"
+      },
+      {
+        "dir": "UNEXPLAINED",
+        "file": "src/views/profile/components/UserCard.vue",
+        "label": "renders",
+        "target": "ElCard",
+        "from": "UserCard",
+        "line": 2,
+        "confidence": 0.95
+      },
+      {
+        "dir": "UNEXPLAINED",
+        "file": "src/views/profile/components/UserCard.vue",
+        "label": "renders",
+        "target": "PanThumb",
+        "from": "UserCard",
+        "line": 9,
+        "confidence": 0.95
+      },
+      {
+        "dir": "UNEXPLAINED",
+        "file": "src/views/profile/components/UserCard.vue",
+        "label": "renders",
+        "target": "SvgIcon",
+        "from": "UserCard",
+        "line": 22,
+        "confidence": 0.95
+      },
+      {
+        "dir": "UNEXPLAINED",
+        "file": "src/views/profile/components/UserCard.vue",
+        "label": "renders",
+        "target": "ElProgress",
+        "from": "UserCard",
+        "line": 35,
+        "confidence": 0.95
+      },
+      {
+        "dir": "UNEXPLAINED",
+        "file": "src/components/Charts/LineMarker.vue",
+        "label": "extends",
+        "target": "resize",
+        "from": "LineMarker",
+        "line": 10,
+        "confidence": 0.9
+      },
+      {
+        "dir": "UNEXPLAINED",
+        "file": "src/views/dashboard/admin/components/RaddarChart.vue",
+        "label": "extends",
+        "target": "resize",
+        "from": "RaddarChart",
+        "line": 13,
+        "confidence": 0.9
+      },
+      {
+        "dir": "MISSING",
+        "file": "src/views/dashboard/admin/components/BoxCard.vue",
+        "label": "renders",
+        "from": "(expr)",
+        "target": "el-card"
+      },
+      {
+        "dir": "MISSING",
+        "file": "src/views/dashboard/admin/components/BoxCard.vue",
+        "label": "renders",
+        "from": "(expr)",
+        "target": "el-progress"
+      },
+      {
+        "dir": "MISSING",
+        "file": "src/views/dashboard/admin/components/BoxCard.vue",
+        "label": "renders",
+        "from": "(expr)",
+        "target": "pan-thumb"
+      },
+      {
+        "dir": "UNEXPLAINED",
+        "file": "src/views/dashboard/admin/components/BoxCard.vue",
+        "label": "renders",
+        "target": "ElCard",
+        "from": "BoxCard",
+        "line": 2,
+        "confidence": 0.95
+      },
+      {
+        "dir": "UNEXPLAINED",
+        "file": "src/views/dashboard/admin/components/BoxCard.vue",
+        "label": "renders",
+        "target": "PanThumb",
+        "from": "BoxCard",
+        "line": 7,
+        "confidence": 0.95
+      },
+      {
+        "dir": "UNEXPLAINED",
+        "file": "src/views/dashboard/admin/components/BoxCard.vue",
+        "label": "renders",
+        "target": "ElProgress",
+        "from": "BoxCard",
+        "line": 11,
+        "confidence": 0.95
+      },
+      {
+        "dir": "MISSING",
+        "file": "src/views/example/components/Dropdown/Comment.vue",
+        "label": "renders",
+        "from": "(expr)",
+        "target": "el-dropdown"
+      },
+      {
+        "dir": "MISSING",
+        "file": "src/views/example/components/Dropdown/Comment.vue",
+        "label": "renders",
+        "from": "(expr)",
+        "target": "el-dropdown-menu"
+      },
+      {
+        "dir": "MISSING",
+        "file": "src/views/example/components/Dropdown/Comment.vue",
+        "label": "renders",
+        "from": "(expr)",
+        "target": "el-dropdown-item"
+      },
+      {
+        "dir": "MISSING",
+        "file": "src/views/example/components/Dropdown/Comment.vue",
+        "label": "renders",
+        "from": "(expr)",
+        "target": "el-radio-group"
+      },
+      {
+        "dir": "MISSING",
+        "file": "src/views/example/components/Dropdown/Comment.vue",
+        "label": "renders",
+        "from": "(expr)",
+        "target": "el-radio"
+      },
+      {
+        "dir": "MISSING",
+        "file": "src/views/example/components/Dropdown/Comment.vue",
+        "label": "renders",
+        "from": "(expr)",
+        "target": "el-button"
+      },
+      {
+        "dir": "UNEXPLAINED",
+        "file": "src/views/example/components/Dropdown/Comment.vue",
+        "label": "renders",
+        "target": "ElDropdown",
+        "from": "Comment",
+        "line": 2,
+        "confidence": 0.95
+      },
+      {
+        "dir": "UNEXPLAINED",
+        "file": "src/views/example/components/Dropdown/Comment.vue",
+        "label": "renders",
+        "target": "ElButton",
+        "from": "Comment",
+        "line": 3,
+        "confidence": 0.95
+      },
+      {
+        "dir": "UNEXPLAINED",
+        "file": "src/views/example/components/Dropdown/Comment.vue",
+        "label": "renders",
+        "target": "ElDropdownMenu",
+        "from": "Comment",
+        "line": 7,
+        "confidence": 0.95
+      },
+      {
+        "dir": "UNEXPLAINED",
+        "file": "src/views/example/components/Dropdown/Comment.vue",
+        "label": "renders",
+        "target": "ElDropdownItem",
+        "from": "Comment",
+        "line": 8,
+        "confidence": 0.95
+      },
+      {
+        "dir": "UNEXPLAINED",
+        "file": "src/views/example/components/Dropdown/Comment.vue",
+        "label": "renders",
+        "target": "ElRadioGroup",
+        "from": "Comment",
+        "line": 9,
+        "confidence": 0.95
+      },
+      {
+        "dir": "UNEXPLAINED",
+        "file": "src/views/example/components/Dropdown/Comment.vue",
+        "label": "renders",
+        "target": "ElRadio",
+        "from": "Comment",
+        "line": 10,
+        "confidence": 0.95
+      },
+      {
+        "dir": "MISSING",
+        "file": "src/views/permission/components/SwitchRoles.vue",
+        "label": "renders",
+        "from": "(expr)",
+        "target": "el-radio-group"
+      },
+      {
+        "dir": "MISSING",
+        "file": "src/views/permission/components/SwitchRoles.vue",
+        "label": "renders",
+        "from": "(expr)",
+        "target": "el-radio-button"
+      },
+      {
+        "dir": "UNEXPLAINED",
+        "file": "src/views/permission/components/SwitchRoles.vue",
+        "label": "renders",
+        "target": "ElRadioGroup",
+        "from": "SwitchRoles",
+        "line": 7,
+        "confidence": 0.95
+      },
+      {
+        "dir": "UNEXPLAINED",
+        "file": "src/views/permission/components/SwitchRoles.vue",
+        "label": "renders",
+        "target": "ElRadioButton",
+        "from": "SwitchRoles",
+        "line": 8,
+        "confidence": 0.95
+      },
+      {
+        "dir": "MISSING",
+        "file": "src/views/zip/index.vue",
+        "label": "renders",
+        "from": "(expr)",
+        "target": "el-table"
+      },
+      {
+        "dir": "MISSING",
+        "file": "src/views/zip/index.vue",
+        "label": "renders",
+        "from": "(expr)",
+        "target": "el-table-column"
+      },
+      {
+        "dir": "MISSING",
+        "file": "src/views/zip/index.vue",
+        "label": "renders",
+        "from": "(expr)",
+        "target": "el-tag"
+      },
+      {
+        "dir": "MISSING",
+        "file": "src/views/zip/index.vue",
+        "label": "renders",
+        "from": "(expr)",
+        "target": "el-button"
+      },
+      {
+        "dir": "MISSING",
+        "file": "src/views/zip/index.vue",
+        "label": "renders",
+        "from": "(expr)",
+        "target": "el-input"
+      },
+      {
+        "dir": "UNEXPLAINED",
+        "file": "src/views/zip/index.vue",
+        "label": "renders",
+        "target": "ElInput",
+        "from": "ExportZip",
+        "line": 3,
+        "confidence": 0.95
+      },
+      {
+        "dir": "UNEXPLAINED",
+        "file": "src/views/zip/index.vue",
+        "label": "renders",
+        "target": "ElButton",
+        "from": "ExportZip",
+        "line": 4,
+        "confidence": 0.95
+      },
+      {
+        "dir": "UNEXPLAINED",
+        "file": "src/views/zip/index.vue",
+        "label": "renders",
+        "target": "ElTable",
+        "from": "ExportZip",
+        "line": 7,
+        "confidence": 0.95
+      },
+      {
+        "dir": "UNEXPLAINED",
+        "file": "src/views/zip/index.vue",
+        "label": "renders",
+        "target": "ElTableColumn",
+        "from": "ExportZip",
+        "line": 8,
+        "confidence": 0.95
+      },
+      {
+        "dir": "UNEXPLAINED",
+        "file": "src/views/zip/index.vue",
+        "label": "renders",
+        "target": "ElTag",
+        "from": "ExportZip",
+        "line": 20,
+        "confidence": 0.95
+      },
+      {
+        "dir": "MISSING",
+        "file": "src/views/excel/export-excel.vue",
+        "label": "renders",
+        "from": "(expr)",
+        "target": "el-table"
+      },
+      {
+        "dir": "MISSING",
+        "file": "src/views/excel/export-excel.vue",
+        "label": "renders",
+        "from": "(expr)",
+        "target": "el-table-column"
+      },
+      {
+        "dir": "MISSING",
+        "file": "src/views/excel/export-excel.vue",
+        "label": "renders",
+        "from": "(expr)",
+        "target": "el-tag"
+      },
+      {
+        "dir": "MISSING",
+        "file": "src/views/excel/export-excel.vue",
+        "label": "renders",
+        "from": "(expr)",
+        "target": "el-button"
+      },
+      {
+        "dir": "UNEXPLAINED",
+        "file": "src/views/excel/export-excel.vue",
+        "label": "renders",
+        "target": "ElButton",
+        "from": "ExportExcel",
+        "line": 8,
+        "confidence": 0.95
+      },
+      {
+        "dir": "UNEXPLAINED",
+        "file": "src/views/excel/export-excel.vue",
+        "label": "renders",
+        "target": "ElTag",
+        "from": "ExportExcel",
+        "line": 12,
+        "confidence": 0.95
+      },
+      {
+        "dir": "UNEXPLAINED",
+        "file": "src/views/excel/export-excel.vue",
+        "label": "renders",
+        "target": "ElTable",
+        "from": "ExportExcel",
+        "line": 16,
+        "confidence": 0.95
+      },
+      {
+        "dir": "UNEXPLAINED",
+        "file": "src/views/excel/export-excel.vue",
+        "label": "renders",
+        "target": "ElTableColumn",
+        "from": "ExportExcel",
+        "line": 17,
+        "confidence": 0.95
+      },
+      {
+        "dir": "MISSING",
+        "file": "src/views/icons/index.vue",
+        "label": "renders",
+        "from": "(expr)",
+        "target": "el-tabs"
+      },
+      {
+        "dir": "MISSING",
+        "file": "src/views/icons/index.vue",
+        "label": "renders",
+        "from": "(expr)",
+        "target": "el-tab-pane"
+      },
+      {
+        "dir": "MISSING",
+        "file": "src/views/icons/index.vue",
+        "label": "renders",
+        "from": "(expr)",
+        "target": "el-tooltip"
+      },
+      {
+        "dir": "MISSING",
+        "file": "src/views/icons/index.vue",
+        "label": "renders",
+        "from": "(expr)",
+        "target": "svg-icon"
+      },
+      {
+        "dir": "UNEXPLAINED",
+        "file": "src/views/icons/index.vue",
+        "label": "renders",
+        "target": "ElTabs",
+        "from": "Icons",
+        "line": 7,
+        "confidence": 0.95
+      },
+      {
+        "dir": "UNEXPLAINED",
+        "file": "src/views/icons/index.vue",
+        "label": "renders",
+        "target": "ElTabPane",
+        "from": "Icons",
+        "line": 8,
+        "confidence": 0.95
+      },
+      {
+        "dir": "UNEXPLAINED",
+        "file": "src/views/icons/index.vue",
+        "label": "renders",
+        "target": "ElTooltip",
+        "from": "Icons",
+        "line": 11,
+        "confidence": 0.95
+      },
+      {
+        "dir": "UNEXPLAINED",
+        "file": "src/views/icons/index.vue",
+        "label": "renders",
+        "target": "SvgIcon",
+        "from": "Icons",
+        "line": 16,
+        "confidence": 0.95
+      },
+      {
+        "dir": "MISSING",
+        "file": "src/components/HeaderSearch/index.vue",
+        "label": "renders",
+        "from": "(expr)",
+        "target": "el-select"
+      },
+      {
+        "dir": "MISSING",
+        "file": "src/components/HeaderSearch/index.vue",
+        "label": "renders",
+        "from": "(expr)",
+        "target": "el-option"
+      },
+      {
+        "dir": "MISSING",
+        "file": "src/components/HeaderSearch/index.vue",
+        "label": "renders",
+        "from": "(expr)",
+        "target": "svg-icon"
+      },
+      {
+        "dir": "UNEXPLAINED",
+        "file": "src/components/HeaderSearch/index.vue",
+        "label": "renders",
+        "target": "SvgIcon",
+        "from": "HeaderSearch",
+        "line": 3,
+        "confidence": 0.95
+      },
+      {
+        "dir": "UNEXPLAINED",
+        "file": "src/components/HeaderSearch/index.vue",
+        "label": "renders",
+        "target": "ElSelect",
+        "from": "HeaderSearch",
+        "line": 4,
+        "confidence": 0.95
+      },
+      {
+        "dir": "UNEXPLAINED",
+        "file": "src/components/HeaderSearch/index.vue",
+        "label": "renders",
+        "target": "ElOption",
+        "from": "HeaderSearch",
+        "line": 15,
+        "confidence": 0.95
+      },
+      {
+        "dir": "MISSING",
+        "file": "src/components/Upload/SingleImage.vue",
+        "label": "renders",
+        "from": "(expr)",
+        "target": "el-upload"
+      },
+      {
+        "dir": "UNEXPLAINED",
+        "file": "src/components/Upload/SingleImage.vue",
+        "label": "renders",
+        "target": "ElUpload",
+        "from": "SingleImageUpload",
+        "line": 3,
+        "confidence": 0.95
+      },
+      {
+        "dir": "MISSING",
+        "file": "src/views/permission/directive.vue",
+        "label": "renders",
+        "from": "(expr)",
+        "target": "el-tabs"
+      },
+      {
+        "dir": "MISSING",
+        "file": "src/views/permission/directive.vue",
+        "label": "renders",
+        "from": "(expr)",
+        "target": "el-tab-pane"
+      },
+      {
+        "dir": "MISSING",
+        "file": "src/views/permission/directive.vue",
+        "label": "renders",
+        "from": "(expr)",
+        "target": "el-tag"
+      },
+      {
+        "dir": "MISSING",
+        "file": "src/views/permission/directive.vue",
+        "label": "renders",
+        "from": "(expr)",
+        "target": "switch-roles"
+      },
+      {
+        "dir": "UNEXPLAINED",
+        "file": "src/views/permission/directive.vue",
+        "label": "renders",
+        "target": "SwitchRoles",
+        "from": "DirectivePermission",
+        "line": 3,
+        "confidence": 0.95
+      },
+      {
+        "dir": "UNEXPLAINED",
+        "file": "src/views/permission/directive.vue",
+        "label": "renders",
+        "target": "ElTag",
+        "from": "DirectivePermission",
+        "line": 8,
+        "confidence": 0.95
+      },
+      {
+        "dir": "UNEXPLAINED",
+        "file": "src/views/permission/directive.vue",
+        "label": "renders",
+        "target": "ElTabs",
+        "from": "DirectivePermission",
+        "line": 43,
+        "confidence": 0.95
+      },
+      {
+        "dir": "UNEXPLAINED",
+        "file": "src/views/permission/directive.vue",
+        "label": "renders",
+        "target": "ElTabPane",
+        "from": "DirectivePermission",
+        "line": 44,
+        "confidence": 0.95
+      },
+      {
+        "dir": "MISSING",
+        "file": "src/layout/components/Settings/index.vue",
+        "label": "renders",
+        "from": "(expr)",
+        "target": "el-switch"
+      },
+      {
+        "dir": "MISSING",
+        "file": "src/layout/components/Settings/index.vue",
+        "label": "renders",
+        "from": "(expr)",
+        "target": "theme-picker"
+      },
+      {
+        "dir": "UNEXPLAINED",
+        "file": "src/layout/components/Settings/index.vue",
+        "label": "renders",
+        "target": "ThemePicker",
+        "from": "index",
+        "line": 8,
+        "confidence": 0.95
+      },
+      {
+        "dir": "UNEXPLAINED",
+        "file": "src/layout/components/Settings/index.vue",
+        "label": "renders",
+        "target": "ElSwitch",
+        "from": "index",
+        "line": 13,
+        "confidence": 0.95
+      },
+      {
+        "dir": "MISSING",
+        "file": "src/views/excel/merge-header.vue",
+        "label": "renders",
+        "from": "(expr)",
+        "target": "el-table"
+      },
+      {
+        "dir": "MISSING",
+        "file": "src/views/excel/merge-header.vue",
+        "label": "renders",
+        "from": "(expr)",
+        "target": "el-table-column"
+      },
+      {
+        "dir": "MISSING",
+        "file": "src/views/excel/merge-header.vue",
+        "label": "renders",
+        "from": "(expr)",
+        "target": "el-tag"
+      },
+      {
+        "dir": "MISSING",
+        "file": "src/views/excel/merge-header.vue",
+        "label": "renders",
+        "from": "(expr)",
+        "target": "el-button"
+      },
+      {
+        "dir": "UNEXPLAINED",
+        "file": "src/views/excel/merge-header.vue",
+        "label": "renders",
+        "target": "ElButton",
+        "from": "MergeHeader",
+        "line": 4,
+        "confidence": 0.95
+      },
+      {
+        "dir": "UNEXPLAINED",
+        "file": "src/views/excel/merge-header.vue",
+        "label": "renders",
+        "target": "ElTable",
+        "from": "MergeHeader",
+        "line": 6,
+        "confidence": 0.95
+      },
+      {
+        "dir": "UNEXPLAINED",
+        "file": "src/views/excel/merge-header.vue",
+        "label": "renders",
+        "target": "ElTableColumn",
+        "from": "MergeHeader",
+        "line": 15,
+        "confidence": 0.95
+      },
+      {
+        "dir": "UNEXPLAINED",
+        "file": "src/views/excel/merge-header.vue",
+        "label": "renders",
+        "target": "ElTag",
+        "from": "MergeHeader",
+        "line": 28,
+        "confidence": 0.95
+      },
+      {
+        "dir": "MISSING",
+        "file": "src/views/excel/select-excel.vue",
+        "label": "renders",
+        "from": "(expr)",
+        "target": "el-table"
+      },
+      {
+        "dir": "MISSING",
+        "file": "src/views/excel/select-excel.vue",
+        "label": "renders",
+        "from": "(expr)",
+        "target": "el-table-column"
+      },
+      {
+        "dir": "MISSING",
+        "file": "src/views/excel/select-excel.vue",
+        "label": "renders",
+        "from": "(expr)",
+        "target": "el-tag"
+      },
+      {
+        "dir": "MISSING",
+        "file": "src/views/excel/select-excel.vue",
+        "label": "renders",
+        "from": "(expr)",
+        "target": "el-button"
+      },
+      {
+        "dir": "MISSING",
+        "file": "src/views/excel/select-excel.vue",
+        "label": "renders",
+        "from": "(expr)",
+        "target": "el-input"
+      },
+      {
+        "dir": "UNEXPLAINED",
+        "file": "src/views/excel/select-excel.vue",
+        "label": "renders",
+        "target": "ElInput",
+        "from": "SelectExcel",
+        "line": 3,
+        "confidence": 0.95
+      },
+      {
+        "dir": "UNEXPLAINED",
+        "file": "src/views/excel/select-excel.vue",
+        "label": "renders",
+        "target": "ElButton",
+        "from": "SelectExcel",
+        "line": 4,
+        "confidence": 0.95
+      },
+      {
+        "dir": "UNEXPLAINED",
+        "file": "src/views/excel/select-excel.vue",
+        "label": "renders",
+        "target": "ElTag",
+        "from": "SelectExcel",
+        "line": 8,
+        "confidence": 0.95
+      },
+      {
+        "dir": "UNEXPLAINED",
+        "file": "src/views/excel/select-excel.vue",
+        "label": "renders",
+        "target": "ElTable",
+        "from": "SelectExcel",
+        "line": 10,
+        "confidence": 0.95
+      },
+      {
+        "dir": "UNEXPLAINED",
+        "file": "src/views/excel/select-excel.vue",
+        "label": "renders",
+        "target": "ElTableColumn",
+        "from": "SelectExcel",
+        "line": 20,
+        "confidence": 0.95
+      },
+      {
+        "dir": "MISSING",
+        "file": "src/views/table/drag-table.vue",
+        "label": "renders",
+        "from": "(expr)",
+        "target": "el-tag"
+      },
+      {
+        "dir": "MISSING",
+        "file": "src/views/table/drag-table.vue",
+        "label": "renders",
+        "from": "(expr)",
+        "target": "el-table"
+      },
+      {
+        "dir": "MISSING",
+        "file": "src/views/table/drag-table.vue",
+        "label": "renders",
+        "from": "(expr)",
+        "target": "el-table-column"
+      },
+      {
+        "dir": "MISSING",
+        "file": "src/views/table/drag-table.vue",
+        "label": "renders",
+        "from": "(expr)",
+        "target": "svg-icon"
+      },
+      {
+        "dir": "UNEXPLAINED",
+        "file": "src/views/table/drag-table.vue",
+        "label": "renders",
+        "target": "ElTable",
+        "from": "DragTable",
+        "line": 4,
+        "confidence": 0.95
+      },
+      {
+        "dir": "UNEXPLAINED",
+        "file": "src/views/table/drag-table.vue",
+        "label": "renders",
+        "target": "ElTableColumn",
+        "from": "DragTable",
+        "line": 5,
+        "confidence": 0.95
+      },
+      {
+        "dir": "UNEXPLAINED",
+        "file": "src/views/table/drag-table.vue",
+        "label": "renders",
+        "target": "SvgIcon",
+        "from": "DragTable",
+        "line": 31,
+        "confidence": 0.95
+      },
+      {
+        "dir": "UNEXPLAINED",
+        "file": "src/views/table/drag-table.vue",
+        "label": "renders",
+        "target": "ElTag",
+        "from": "DragTable",
+        "line": 43,
+        "confidence": 0.95
+      },
+      {
+        "dir": "MISSING",
+        "file": "src/layout/components/AppMain.vue",
+        "label": "renders",
+        "from": "(expr)",
+        "target": "router-view"
+      },
+      {
+        "dir": "UNEXPLAINED",
+        "file": "src/layout/components/AppMain.vue",
+        "label": "renders",
+        "target": "RouterView",
+        "from": "AppMain",
+        "line": 5,
+        "confidence": 0.95
+      },
+      {
+        "dir": "MISSING",
+        "file": "src/views/nested/menu1/menu1-1/index.vue",
+        "label": "renders",
+        "from": "(expr)",
+        "target": "el-alert"
+      },
+      {
+        "dir": "MISSING",
+        "file": "src/views/nested/menu1/menu1-1/index.vue",
+        "label": "renders",
+        "from": "(expr)",
+        "target": "router-view"
+      },
+      {
+        "dir": "UNEXPLAINED",
+        "file": "src/views/nested/menu1/menu1-1/index.vue",
+        "label": "renders",
+        "target": "ElAlert",
+        "from": "index",
+        "line": 3,
+        "confidence": 0.95
+      },
+      {
+        "dir": "UNEXPLAINED",
+        "file": "src/views/nested/menu1/menu1-1/index.vue",
+        "label": "renders",
+        "target": "RouterView",
+        "from": "index",
+        "line": 4,
+        "confidence": 0.95
+      },
+      {
+        "dir": "MISSING",
+        "file": "src/views/error-page/401.vue",
+        "label": "renders",
+        "from": "(expr)",
+        "target": "el-dialog"
+      },
+      {
+        "dir": "MISSING",
+        "file": "src/views/error-page/401.vue",
+        "label": "renders",
+        "from": "(expr)",
+        "target": "el-row"
+      },
+      {
+        "dir": "MISSING",
+        "file": "src/views/error-page/401.vue",
+        "label": "renders",
+        "from": "(expr)",
+        "target": "el-col"
+      },
+      {
+        "dir": "MISSING",
+        "file": "src/views/error-page/401.vue",
+        "label": "renders",
+        "from": "(expr)",
+        "target": "router-link"
+      },
+      {
+        "dir": "MISSING",
+        "file": "src/views/error-page/401.vue",
+        "label": "renders",
+        "from": "(expr)",
+        "target": "el-button"
+      },
+      {
+        "dir": "UNEXPLAINED",
+        "file": "src/views/error-page/401.vue",
+        "label": "renders",
+        "target": "ElButton",
+        "from": "Page401",
+        "line": 3,
+        "confidence": 0.95
+      },
+      {
+        "dir": "UNEXPLAINED",
+        "file": "src/views/error-page/401.vue",
+        "label": "renders",
+        "target": "ElRow",
+        "from": "Page401",
+        "line": 6,
+        "confidence": 0.95
+      },
+      {
+        "dir": "UNEXPLAINED",
+        "file": "src/views/error-page/401.vue",
+        "label": "renders",
+        "target": "ElCol",
+        "from": "Page401",
+        "line": 7,
+        "confidence": 0.95
+      },
+      {
+        "dir": "UNEXPLAINED",
+        "file": "src/views/error-page/401.vue",
+        "label": "renders",
+        "target": "RouterLink",
+        "from": "Page401",
+        "line": 17,
+        "confidence": 0.95
+      },
+      {
+        "dir": "UNEXPLAINED",
+        "file": "src/views/error-page/401.vue",
+        "label": "renders",
+        "target": "ElDialog",
+        "from": "Page401",
+        "line": 31,
+        "confidence": 0.95
+      },
+      {
+        "dir": "MISSING",
+        "file": "src/views/documentation/index.vue",
+        "label": "renders",
+        "from": "(expr)",
+        "target": "dropdown-menu"
+      },
+      {
+        "dir": "UNEXPLAINED",
+        "file": "src/views/documentation/index.vue",
+        "label": "renders",
+        "target": "DropdownMenu",
+        "from": "Documentation",
+        "line": 7,
+        "confidence": 0.95
+      },
+      {
+        "dir": "MISSING",
+        "file": "src/views/components-demo/avatar-upload.vue",
+        "label": "renders",
+        "from": "(expr)",
+        "target": "image-cropper"
+      },
+      {
+        "dir": "MISSING",
+        "file": "src/views/components-demo/avatar-upload.vue",
+        "label": "renders",
+        "from": "(expr)",
+        "target": "el-button"
+      },
+      {
+        "dir": "MISSING",
+        "file": "src/views/components-demo/avatar-upload.vue",
+        "label": "renders",
+        "from": "(expr)",
+        "target": "pan-thumb"
+      },
+      {
+        "dir": "UNEXPLAINED",
+        "file": "src/views/components-demo/avatar-upload.vue",
+        "label": "renders",
+        "target": "PanThumb",
+        "from": "AvatarUploadDemo",
+        "line": 8,
+        "confidence": 0.95
+      },
+      {
+        "dir": "UNEXPLAINED",
+        "file": "src/views/components-demo/avatar-upload.vue",
+        "label": "renders",
+        "target": "ElButton",
+        "from": "AvatarUploadDemo",
+        "line": 10,
+        "confidence": 0.95
+      },
+      {
+        "dir": "UNEXPLAINED",
+        "file": "src/views/components-demo/avatar-upload.vue",
+        "label": "renders",
+        "target": "ImageCropper",
+        "from": "AvatarUploadDemo",
+        "line": 14,
+        "confidence": 0.95
+      },
+      {
+        "dir": "MISSING",
+        "file": "src/components/Screenfull/index.vue",
+        "label": "renders",
+        "from": "(expr)",
+        "target": "svg-icon"
+      },
+      {
+        "dir": "UNEXPLAINED",
+        "file": "src/components/Screenfull/index.vue",
+        "label": "renders",
+        "target": "SvgIcon",
+        "from": "Screenfull",
+        "line": 3,
+        "confidence": 0.95
+      },
+      {
+        "dir": "MISSING",
+        "file": "src/views/nested/menu2/index.vue",
+        "label": "renders",
+        "from": "(expr)",
+        "target": "el-alert"
+      },
+      {
+        "dir": "UNEXPLAINED",
+        "file": "src/views/nested/menu2/index.vue",
+        "label": "renders",
+        "target": "ElAlert",
+        "from": "index",
+        "line": 3,
+        "confidence": 0.95
+      },
+      {
+        "dir": "MISSING",
+        "file": "src/layout/components/TagsView/ScrollPane.vue",
+        "label": "renders",
+        "from": "(expr)",
+        "target": "el-scrollbar"
+      },
+      {
+        "dir": "UNEXPLAINED",
+        "file": "src/layout/components/TagsView/ScrollPane.vue",
+        "label": "renders",
+        "target": "ElScrollbar",
+        "from": "ScrollPane",
+        "line": 2,
+        "confidence": 0.95
+      },
+      {
+        "dir": "MISSING",
+        "file": "src/views/login/index.vue",
+        "label": "renders",
+        "from": "(expr)",
+        "target": "el-dialog"
+      },
+      {
+        "dir": "MISSING",
+        "file": "src/views/login/index.vue",
+        "label": "renders",
+        "from": "(expr)",
+        "target": "social-sign"
+      },
+      {
+        "dir": "MISSING",
+        "file": "src/views/login/index.vue",
+        "label": "renders",
+        "from": "(expr)",
+        "target": "el-form"
+      },
+      {
+        "dir": "MISSING",
+        "file": "src/views/login/index.vue",
+        "label": "renders",
+        "from": "(expr)",
+        "target": "el-button"
+      },
+      {
+        "dir": "MISSING",
+        "file": "src/views/login/index.vue",
+        "label": "renders",
+        "from": "(expr)",
+        "target": "el-tooltip"
+      },
+      {
+        "dir": "MISSING",
+        "file": "src/views/login/index.vue",
+        "label": "renders",
+        "from": "(expr)",
+        "target": "el-form-item"
+      },
+      {
+        "dir": "MISSING",
+        "file": "src/views/login/index.vue",
+        "label": "renders",
+        "from": "(expr)",
+        "target": "svg-icon"
+      },
+      {
+        "dir": "MISSING",
+        "file": "src/views/login/index.vue",
+        "label": "renders",
+        "from": "(expr)",
+        "target": "el-input"
+      },
+      {
+        "dir": "UNEXPLAINED",
+        "file": "src/views/login/index.vue",
+        "label": "renders",
+        "target": "ElForm",
+        "from": "Login",
+        "line": 3,
+        "confidence": 0.95
+      },
+      {
+        "dir": "UNEXPLAINED",
+        "file": "src/views/login/index.vue",
+        "label": "renders",
+        "target": "ElFormItem",
+        "from": "Login",
+        "line": 9,
+        "confidence": 0.95
+      },
+      {
+        "dir": "UNEXPLAINED",
+        "file": "src/views/login/index.vue",
+        "label": "renders",
+        "target": "SvgIcon",
+        "from": "Login",
+        "line": 11,
+        "confidence": 0.95
+      },
+      {
+        "dir": "UNEXPLAINED",
+        "file": "src/views/login/index.vue",
+        "label": "renders",
+        "target": "ElInput",
+        "from": "Login",
+        "line": 13,
+        "confidence": 0.95
+      },
+      {
+        "dir": "UNEXPLAINED",
+        "file": "src/views/login/index.vue",
+        "label": "renders",
+        "target": "ElTooltip",
+        "from": "Login",
+        "line": 24,
+        "confidence": 0.95
+      },
+      {
+        "dir": "UNEXPLAINED",
+        "file": "src/views/login/index.vue",
+        "label": "renders",
+        "target": "ElButton",
+        "from": "Login",
+        "line": 48,
+        "confidence": 0.95
+      },
+      {
+        "dir": "UNEXPLAINED",
+        "file": "src/views/login/index.vue",
+        "label": "renders",
+        "target": "ElDialog",
+        "from": "Login",
+        "line": 66,
+        "confidence": 0.95
+      },
+      {
+        "dir": "UNEXPLAINED",
+        "file": "src/views/login/index.vue",
+        "label": "renders",
+        "target": "SocialSign",
+        "from": "Login",
+        "line": 71,
+        "confidence": 0.95
+      },
+      {
+        "dir": "UNEXPLAINED",
+        "file": "src/components/Charts/Keyboard.vue",
+        "label": "extends",
+        "target": "resize",
+        "from": "Keyboard",
+        "line": 10,
+        "confidence": 0.9
+      },
+      {
+        "dir": "MISSING",
+        "file": "src/views/table/dynamic-table/index.vue",
+        "label": "renders",
+        "from": "(expr)",
+        "target": "unfixed-thead"
+      },
+      {
+        "dir": "MISSING",
+        "file": "src/views/table/dynamic-table/index.vue",
+        "label": "renders",
+        "from": "(expr)",
+        "target": "fixed-thead"
+      },
+      {
+        "dir": "UNEXPLAINED",
+        "file": "src/views/table/dynamic-table/index.vue",
+        "label": "renders",
+        "target": "FixedThead",
+        "from": "DynamicTable",
+        "line": 6,
+        "confidence": 0.95
+      },
+      {
+        "dir": "UNEXPLAINED",
+        "file": "src/views/table/dynamic-table/index.vue",
+        "label": "renders",
+        "target": "UnfixedThead",
+        "from": "DynamicTable",
+        "line": 11,
+        "confidence": 0.95
+      },
+      {
+        "dir": "MISSING",
+        "file": "src/views/pdf/index.vue",
+        "label": "renders",
+        "from": "(expr)",
+        "target": "router-link"
+      },
+      {
+        "dir": "MISSING",
+        "file": "src/views/pdf/index.vue",
+        "label": "renders",
+        "from": "(expr)",
+        "target": "el-button"
+      },
+      {
+        "dir": "UNEXPLAINED",
+        "file": "src/views/pdf/index.vue",
+        "label": "renders",
+        "target": "RouterLink",
+        "from": "index",
+        "line": 6,
+        "confidence": 0.95
+      },
+      {
+        "dir": "UNEXPLAINED",
+        "file": "src/views/pdf/index.vue",
+        "label": "renders",
+        "target": "ElButton",
+        "from": "index",
+        "line": 7,
+        "confidence": 0.95
+      },
+      {
+        "dir": "MISSING",
+        "file": "src/views/components-demo/split-pane.vue",
+        "label": "renders",
+        "from": "(expr)",
+        "target": "split-pane"
+      },
+      {
+        "dir": "UNEXPLAINED",
+        "file": "src/views/components-demo/split-pane.vue",
+        "label": "renders",
+        "target": "SplitPane",
+        "from": "SplitpaneDemo",
+        "line": 8,
+        "confidence": 0.95
+      },
+      {
+        "dir": "MISSING",
+        "file": "src/views/profile/components/Timeline.vue",
+        "label": "renders",
+        "from": "(expr)",
+        "target": "el-timeline"
+      },
+      {
+        "dir": "MISSING",
+        "file": "src/views/profile/components/Timeline.vue",
+        "label": "renders",
+        "from": "(expr)",
+        "target": "el-timeline-item"
+      },
+      {
+        "dir": "MISSING",
+        "file": "src/views/profile/components/Timeline.vue",
+        "label": "renders",
+        "from": "(expr)",
+        "target": "el-card"
+      },
+      {
+        "dir": "UNEXPLAINED",
+        "file": "src/views/profile/components/Timeline.vue",
+        "label": "renders",
+        "target": "ElTimeline",
+        "from": "Timeline",
+        "line": 3,
+        "confidence": 0.95
+      },
+      {
+        "dir": "UNEXPLAINED",
+        "file": "src/views/profile/components/Timeline.vue",
+        "label": "renders",
+        "target": "ElTimelineItem",
+        "from": "Timeline",
+        "line": 4,
+        "confidence": 0.95
+      },
+      {
+        "dir": "UNEXPLAINED",
+        "file": "src/views/profile/components/Timeline.vue",
+        "label": "renders",
+        "target": "ElCard",
+        "from": "Timeline",
+        "line": 5,
+        "confidence": 0.95
+      },
+      {
+        "dir": "MISSING",
+        "file": "src/layout/components/Sidebar/SidebarItem.vue",
+        "label": "renders",
+        "from": "(expr)",
+        "target": "el-submenu"
+      },
+      {
+        "dir": "MISSING",
+        "file": "src/layout/components/Sidebar/SidebarItem.vue",
+        "label": "renders",
+        "from": "(expr)",
+        "target": "sidebar-item"
+      },
+      {
+        "dir": "MISSING",
+        "file": "src/layout/components/Sidebar/SidebarItem.vue",
+        "label": "renders",
+        "from": "(expr)",
+        "target": "app-link"
+      },
+      {
+        "dir": "MISSING",
+        "file": "src/layout/components/Sidebar/SidebarItem.vue",
+        "label": "renders",
+        "from": "(expr)",
+        "target": "el-menu-item"
+      },
+      {
+        "dir": "UNEXPLAINED",
+        "file": "src/layout/components/Sidebar/SidebarItem.vue",
+        "label": "renders",
+        "target": "AppLink",
+        "from": "SidebarItem",
+        "line": 4,
+        "confidence": 0.95
+      },
+      {
+        "dir": "UNEXPLAINED",
+        "file": "src/layout/components/Sidebar/SidebarItem.vue",
+        "label": "renders",
+        "target": "ElMenuItem",
+        "from": "SidebarItem",
+        "line": 5,
+        "confidence": 0.95
+      },
+      {
+        "dir": "UNEXPLAINED",
+        "file": "src/layout/components/Sidebar/SidebarItem.vue",
+        "label": "renders",
+        "target": "ElSubmenu",
+        "from": "SidebarItem",
+        "line": 11,
+        "confidence": 0.95
+      },
+      {
+        "dir": "UNEXPLAINED",
+        "file": "src/layout/components/Sidebar/SidebarItem.vue",
+        "label": "renders",
+        "target": "SidebarItem",
+        "from": "SidebarItem",
+        "line": 15,
+        "confidence": 0.95
+      },
+      {
+        "dir": "UNEXPLAINED",
+        "file": "src/layout/components/Sidebar/SidebarItem.vue",
+        "label": "extends",
+        "target": "FixiOSBug",
+        "from": "SidebarItem",
+        "line": 37,
+        "confidence": 0.9
+      },
+      {
+        "dir": "MISSING",
+        "file": "src/views/permission/role.vue",
+        "label": "renders",
+        "from": "(expr)",
+        "target": "el-dialog"
+      },
+      {
+        "dir": "MISSING",
+        "file": "src/views/permission/role.vue",
+        "label": "renders",
+        "from": "(expr)",
+        "target": "el-button"
+      },
+      {
+        "dir": "MISSING",
+        "file": "src/views/permission/role.vue",
+        "label": "renders",
+        "from": "(expr)",
+        "target": "el-form"
+      },
+      {
+        "dir": "MISSING",
+        "file": "src/views/permission/role.vue",
+        "label": "renders",
+        "from": "(expr)",
+        "target": "el-form-item"
+      },
+      {
+        "dir": "MISSING",
+        "file": "src/views/permission/role.vue",
+        "label": "renders",
+        "from": "(expr)",
+        "target": "el-tree"
+      },
+      {
+        "dir": "MISSING",
+        "file": "src/views/permission/role.vue",
+        "label": "renders",
+        "from": "(expr)",
+        "target": "el-input"
+      },
+      {
+        "dir": "MISSING",
+        "file": "src/views/permission/role.vue",
+        "label": "renders",
+        "from": "(expr)",
+        "target": "el-table"
+      },
+      {
+        "dir": "MISSING",
+        "file": "src/views/permission/role.vue",
+        "label": "renders",
+        "from": "(expr)",
+        "target": "el-table-column"
+      },
+      {
+        "dir": "UNEXPLAINED",
+        "file": "src/views/permission/role.vue",
+        "label": "renders",
+        "target": "ElButton",
+        "from": "role",
+        "line": 3,
+        "confidence": 0.95
+      },
+      {
+        "dir": "UNEXPLAINED",
+        "file": "src/views/permission/role.vue",
+        "label": "renders",
+        "target": "ElTable",
+        "from": "role",
+        "line": 5,
+        "confidence": 0.95
+      },
+      {
+        "dir": "UNEXPLAINED",
+        "file": "src/views/permission/role.vue",
+        "label": "renders",
+        "target": "ElTableColumn",
+        "from": "role",
+        "line": 6,
+        "confidence": 0.95
+      },
+      {
+        "dir": "UNEXPLAINED",
+        "file": "src/views/permission/role.vue",
+        "label": "renders",
+        "target": "ElDialog",
+        "from": "role",
+        "line": 29,
+        "confidence": 0.95
+      },
+      {
+        "dir": "UNEXPLAINED",
+        "file": "src/views/permission/role.vue",
+        "label": "renders",
+        "target": "ElForm",
+        "from": "role",
+        "line": 30,
+        "confidence": 0.95
+      },
+      {
+        "dir": "UNEXPLAINED",
+        "file": "src/views/permission/role.vue",
+        "label": "renders",
+        "target": "ElFormItem",
+        "from": "role",
+        "line": 31,
+        "confidence": 0.95
+      },
+      {
+        "dir": "UNEXPLAINED",
+        "file": "src/views/permission/role.vue",
+        "label": "renders",
+        "target": "ElInput",
+        "from": "role",
+        "line": 32,
+        "confidence": 0.95
+      },
+      {
+        "dir": "UNEXPLAINED",
+        "file": "src/views/permission/role.vue",
+        "label": "renders",
+        "target": "ElTree",
+        "from": "role",
+        "line": 43,
+        "confidence": 0.95
+      },
+      {
+        "dir": "UNEXPLAINED",
+        "file": "src/components/Charts/MixChart.vue",
+        "label": "extends",
+        "target": "resize",
+        "from": "MixChart",
+        "line": 10,
+        "confidence": 0.9
+      },
+      {
+        "dir": "UNEXPLAINED",
+        "file": "src/views/dashboard/admin/components/LineChart.vue",
+        "label": "extends",
+        "target": "resize",
+        "from": "LineChart",
+        "line": 11,
+        "confidence": 0.9
+      },
+      {
+        "dir": "MISSING",
+        "file": "src/views/dashboard/admin/components/PanelGroup.vue",
+        "label": "renders",
+        "from": "(expr)",
+        "target": "el-row"
+      },
+      {
+        "dir": "MISSING",
+        "file": "src/views/dashboard/admin/components/PanelGroup.vue",
+        "label": "renders",
+        "from": "(expr)",
+        "target": "el-col"
+      },
+      {
+        "dir": "MISSING",
+        "file": "src/views/dashboard/admin/components/PanelGroup.vue",
+        "label": "renders",
+        "from": "(expr)",
+        "target": "count-to"
+      },
+      {
+        "dir": "MISSING",
+        "file": "src/views/dashboard/admin/components/PanelGroup.vue",
+        "label": "renders",
+        "from": "(expr)",
+        "target": "svg-icon"
+      },
+      {
+        "dir": "UNEXPLAINED",
+        "file": "src/views/dashboard/admin/components/PanelGroup.vue",
+        "label": "renders",
+        "target": "ElRow",
+        "from": "PanelGroup",
+        "line": 2,
+        "confidence": 0.95
+      },
+      {
+        "dir": "UNEXPLAINED",
+        "file": "src/views/dashboard/admin/components/PanelGroup.vue",
+        "label": "renders",
+        "target": "ElCol",
+        "from": "PanelGroup",
+        "line": 3,
+        "confidence": 0.95
+      },
+      {
+        "dir": "UNEXPLAINED",
+        "file": "src/views/dashboard/admin/components/PanelGroup.vue",
+        "label": "renders",
+        "target": "SvgIcon",
+        "from": "PanelGroup",
+        "line": 6,
+        "confidence": 0.95
+      },
+      {
+        "dir": "UNEXPLAINED",
+        "file": "src/views/dashboard/admin/components/PanelGroup.vue",
+        "label": "renders",
+        "target": "CountTo",
+        "from": "PanelGroup",
+        "line": 12,
+        "confidence": 0.95
+      },
+      {
+        "dir": "MISSING",
+        "file": "src/views/profile/components/Activity.vue",
+        "label": "renders",
+        "from": "(expr)",
+        "target": "svg-icon"
+      },
+      {
+        "dir": "MISSING",
+        "file": "src/views/profile/components/Activity.vue",
+        "label": "renders",
+        "from": "(expr)",
+        "target": "el-carousel"
+      },
+      {
+        "dir": "MISSING",
+        "file": "src/views/profile/components/Activity.vue",
+        "label": "renders",
+        "from": "(expr)",
+        "target": "el-carousel-item"
+      },
+      {
+        "dir": "UNEXPLAINED",
+        "file": "src/views/profile/components/Activity.vue",
+        "label": "renders",
+        "target": "SvgIcon",
+        "from": "Activity",
+        "line": 25,
+        "confidence": 0.95
+      },
+      {
+        "dir": "UNEXPLAINED",
+        "file": "src/views/profile/components/Activity.vue",
+        "label": "renders",
+        "target": "ElCarousel",
+        "from": "Activity",
+        "line": 66,
+        "confidence": 0.95
+      },
+      {
+        "dir": "UNEXPLAINED",
+        "file": "src/views/profile/components/Activity.vue",
+        "label": "renders",
+        "target": "ElCarouselItem",
+        "from": "Activity",
+        "line": 67,
+        "confidence": 0.95
+      },
+      {
+        "dir": "MISSING",
+        "file": "src/views/components-demo/sticky.vue",
+        "label": "renders",
+        "from": "(expr)",
+        "target": "el-button"
+      },
+      {
+        "dir": "MISSING",
+        "file": "src/views/components-demo/sticky.vue",
+        "label": "renders",
+        "from": "(expr)",
+        "target": "el-date-picker"
+      },
+      {
+        "dir": "MISSING",
+        "file": "src/views/components-demo/sticky.vue",
+        "label": "renders",
+        "from": "(expr)",
+        "target": "el-dropdown"
+      },
+      {
+        "dir": "MISSING",
+        "file": "src/views/components-demo/sticky.vue",
+        "label": "renders",
+        "from": "(expr)",
+        "target": "el-dropdown-menu"
+      },
+      {
+        "dir": "MISSING",
+        "file": "src/views/components-demo/sticky.vue",
+        "label": "renders",
+        "from": "(expr)",
+        "target": "el-input"
+      },
+      {
+        "dir": "MISSING",
+        "file": "src/views/components-demo/sticky.vue",
+        "label": "renders",
+        "from": "(expr)",
+        "target": "el-checkbox-group"
+      },
+      {
+        "dir": "MISSING",
+        "file": "src/views/components-demo/sticky.vue",
+        "label": "renders",
+        "from": "(expr)",
+        "target": "el-checkbox"
+      },
+      {
+        "dir": "UNEXPLAINED",
+        "file": "src/views/components-demo/sticky.vue",
+        "label": "renders",
+        "target": "ElDropdown",
+        "from": "StickyDemo",
+        "line": 4,
+        "confidence": 0.95
+      },
+      {
+        "dir": "UNEXPLAINED",
+        "file": "src/views/components-demo/sticky.vue",
+        "label": "renders",
+        "target": "ElButton",
+        "from": "StickyDemo",
+        "line": 5,
+        "confidence": 0.95
+      },
+      {
+        "dir": "UNEXPLAINED",
+        "file": "src/views/components-demo/sticky.vue",
+        "label": "renders",
+        "target": "ElDropdownMenu",
+        "from": "StickyDemo",
+        "line": 8,
+        "confidence": 0.95
+      },
+      {
+        "dir": "UNEXPLAINED",
+        "file": "src/views/components-demo/sticky.vue",
+        "label": "renders",
+        "target": "ElCheckboxGroup",
+        "from": "StickyDemo",
+        "line": 9,
+        "confidence": 0.95
+      },
+      {
+        "dir": "UNEXPLAINED",
+        "file": "src/views/components-demo/sticky.vue",
+        "label": "renders",
+        "target": "ElCheckbox",
+        "from": "StickyDemo",
+        "line": 10,
+        "confidence": 0.95
+      },
+      {
+        "dir": "UNEXPLAINED",
+        "file": "src/views/components-demo/sticky.vue",
+        "label": "renders",
+        "target": "ElInput",
+        "from": "StickyDemo",
+        "line": 22,
+        "confidence": 0.95
+      },
+      {
+        "dir": "UNEXPLAINED",
+        "file": "src/views/components-demo/sticky.vue",
+        "label": "renders",
+        "target": "ElDatePicker",
+        "from": "StickyDemo",
+        "line": 31,
+        "confidence": 0.95
+      },
+      {
+        "dir": "UNEXPLAINED",
+        "file": "src/views/dashboard/admin/components/PieChart.vue",
+        "label": "extends",
+        "target": "resize",
+        "from": "PieChart",
+        "line": 11,
+        "confidence": 0.9
+      },
+      {
+        "dir": "MISSING",
+        "file": "src/App.vue",
+        "label": "renders",
+        "from": "(expr)",
+        "target": "router-view"
+      },
+      {
+        "dir": "UNEXPLAINED",
+        "file": "src/App.vue",
+        "label": "renders",
+        "target": "RouterView",
+        "from": "App",
+        "line": 3,
+        "confidence": 0.95
+      }
+    ],
+    "heuristicSamples": []
+  }
+}

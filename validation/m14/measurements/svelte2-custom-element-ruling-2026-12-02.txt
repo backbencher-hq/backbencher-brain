@@ -1,0 +1,63 @@
+SVELTE PASS 2 — THE CUSTOM-ELEMENT QUESTION, SETTLED FROM THE COMPILER
+Date: 2026-12-02. Corpus: .corpus/svelte @ 8ab6fe70d92898f778c304feff76e104b5a212f7
+
+QUESTION (Lead): <my-custom-element/> is lowercase + dot-free, so pass 1's compiler rule
+calls it markup and the analyzer publishes nothing — but the tree oracle derives a
+`renders` edge. Is the ORACLE wrong, or is pass 1's rule too strong for hyphenated tags?
+
+ANSWER: THE ORACLE IS WRONG. Pass 1's rule is correct and is NOT narrowed. Three
+citations, all from the compiler the rule was taken from.
+
+--- 1. THE DECISION IS A TERNARY ON THE NAME, AND IT HAS EXACTLY THREE OUTCOMES ---
+packages/svelte/src/compiler/phases/1-parse/state/element.js:168-178:
+
+    const type = meta_tags.has(tag.name)
+        ? meta_tags.get(tag.name)
+        : regex_valid_component_name.test(tag.name) || (parser.loose && tag.name.endsWith('.'))
+            ? 'Component'
+            : tag.name === 'title' && parent_is_head(parser.stack)
+                ? 'TitleElement'
+                : tag.name === 'slot' && !parent_is_shadowroot_template(parser.stack)
+                    ? 'SlotElement'
+                    : 'RegularElement';
+
+`regex_valid_component_name` (element.js:40) requires an uppercase first letter when there
+is no dot. `my-custom-element` fails it, is not `title`, is not `slot`
+=> `RegularElement`. There is NO dash branch in this decision.
+
+--- 2. CUSTOM-ELEMENT HANDLING EXISTS, AND IT IS A SUB-KIND OF RegularElement ---
+packages/svelte/src/compiler/phases/nodes.js:41-47:
+
+    export function is_custom_element_node(node) {
+        return (
+            node.type === 'RegularElement' &&
+            (node.name.includes('-') || node.attributes.some(... name === 'is'))
+        );
+    }
+
+The dash is read AFTER the type has already been decided, and only for a node the parser
+already called RegularElement. A custom element is therefore PROVABLY not a Component:
+the predicate cannot even be true for one. Adding "OR hyphenated" to the rule would
+contradict the compiler's own guard.
+
+--- 3. THE TEST'S OWN EXPECTATION IS THE LANGUAGE'S ANSWER ---
+packages/svelte/tests/runtime-legacy/samples/attribute-casing-custom-element/_config.js:
+
+    export default test({ mode: ['client'], html: `<my-custom-element>Hello World!</my-custom-element>` });
+
+The expectation is the element emitted VERBATIM as HTML. A component render would mount a
+component; this asserts the tag reaches the DOM. The file is the custom-element test.
+
+--- WHY THE ORACLE SAID OTHERWISE (the actual defect) ---
+deriveSvelteComponentUsages emitted a render for EVERY tag not in ORACLE_HTML_TAGS and not
+in VUE_STYLE_BUILTINS (differential.ts:1729). That is a VOCABULARY-NEGATION rule — the same
+RULE OF THE WRONG KIND pass 1 convicted the analyzer of, still live on the truth side. Pass 1
+fixed the analyzer and left its twin in the oracle, so the fix SURFACED as false MISSING rows.
+
+⇒ This is the shared-premise signature, inverted: the campaign's most dangerous class is two
+readings of one spec agreeing because both forgot the language's rule. Here the analyzer
+learned the rule and the oracle did not, so the disagreement is the ONLY reason the oracle's
+own defect became visible. The differential did its job.
+
+FIX: the oracle now applies the compiler's regex, not a tag vocabulary. No analyzer change,
+no narrowing of pass 1's rule, and the 119-row fabrication closure is untouched.
