@@ -324,7 +324,25 @@ for (const row of unresolvedRows) {
     continue
   }
   if (row.label === "extends") {
-    const declaredHere = fileText(row.srcFile).includes(target)
+    // ★ A SUBSTRING TEST IS NOT A DECLARATION TEST, and this branch used to be one.
+    //
+    // It read `fileText(row.srcFile).includes(target)`, which answers "does this text contain the
+    // target string anywhere" — and the target of an `@extend` ALWAYS appears in the file, because
+    // the `@extend` line itself spells it. MEASURED: the substring form returns true for 155 of
+    // 155 unresolved `extends` rows, so it decided nothing, and the rows it added here were
+    // reported as a DEFECT class (E1b) on the strength of a string that the directive had just
+    // written itself.
+    //
+    // The measured consequence was E1b = 27 where the declaration test gives 16: the 11 extra are
+    // bare element selectors (`h1`, `h2`, `small`, `mark`, …) whose only appearance in
+    // `bootstrap/scss/_type.scss` is the `@extend h1;` line at :5 — a file that declares no `h1`
+    // rule at all. This is the round's exact defect class: a SPELLING deciding what a LOOKUP
+    // should have decided, and it inflated a defect count in the direction that complains loudly.
+    //
+    // The fix is to send these rows through the SAME rule the selector branch uses. `@extend h1`
+    // where the file nests `h1 { … }` inside a parent rule still matches `selectorDeclaredInFile`,
+    // which scans line-by-line for a RULE shape rather than for the bare word.
+    const declaredHere = selectorDeclaredInFile(row.srcFile, target)
     if (declaredHere) {
       const key = "E1b:extend-target-declared-in-same-file-but-unresolved"
       bump(row, key, def(
