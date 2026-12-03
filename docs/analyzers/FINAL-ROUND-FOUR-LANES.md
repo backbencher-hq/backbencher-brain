@@ -3767,3 +3767,18 @@ remaining 42.
    declared, in another file, and the project cannot connect them. **The analyzer was right; the store is the gap.**
 2. **html's 63,448 `FILE_IN_CORPUS` edges** — `facts.files` is built from `admitted` only (`incoming-gate.ts:630`),
    so the file a claim names is structurally absent from the table that would verify it.
+
+## How this goal survives a compaction
+
+The goal text itself is the recovery surface, and it is written in **three** places so no single loss matters:
+
+1. **The session goal** (`mnemon`-backed), whose objective names the two live lanes, their branch tips, their
+   commit counts, what each has found, the priority queue behind them, the five-part BOOM bar, the standing
+   rules, and the two open shared-machinery defects.
+2. **`docs/analyzers/FINAL-ROUND-FOUR-LANES.md` → "THE STANDING GOAL"**, in this tracked file, so a fresh reader
+   with no transcript can re-derive the fleet state.
+3. **Runtime memory**, one entry pointing at both.
+
+**A lead resuming from nothing needs exactly four facts, and all four are recorded:** which languages are merged
+(`refs/boom/{css,scss,html,erlang}`), which two are live and where their branches are, what the bar is, and what
+is already known to be broken in shared machinery rather than in a lane.
