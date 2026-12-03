@@ -334,6 +334,18 @@ audited either — and it is the one everybody stops reading at.**
 **`degraded: 0` and `clause 3 ok` must both come from the SAME run, or the number is not quoted.**
 Every number in this page now names its `degraded` count beside it.
 
+### The 666's own artifact never recorded its arm — it is arm-honest, but it could not SAY so
+
+`.jsaudit/heritage-population.json` carries `population: {files: 12394, repos: 68}` and **no `index`
+and no `degraded` key** — the same omission the lead just named, sitting in this lane's own artifact.
+The figure happens to be sound for a reason the file does not state: **the probe never runs a gate
+arm.** It builds `superTypes` itself, from the analyzer's `extends` edges, and calls
+`ownerChannelVerdict` directly over its own key space — so no `index`/`index=no` population and no
+regex fallback is involved, and a degraded gate run cannot move it. **But a reader of that file cannot
+tell that, and "the number is fine, trust me" is exactly the claim this round has now refused twice.**
+Recorded here rather than left implicit; the count itself was not re-run and is not re-quoted as a
+population measurement.
+
 ### Two defects in THIS lane's own deriver, found after the "pass"
 
 1. **`sliced-declaration.ts:196` hardcoded `index=no`** — so every declaration this generator ever
