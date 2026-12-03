@@ -788,6 +788,44 @@ means. **A sub-0.7 band is a heuristic by this project's honesty contract, and t
 **`references` at 42% ≥0.9** is the second band worth knowing: half of vue's reference rows are emitted below
 0.9, which is what a `<style>`-embedded and template-derived reference should read.
 
+### ★ BANDS ARE INVERTED FOR `references` — do not threshold on confidence here
+
+Measured on `element-plus`, 700 files, against the repo's own declared names:
+
+```
+references@0.8     248 rows   248 resolved   100.0%   ← the LOW band resolves PERFECTLY
+references@0.95    297 rows    60 resolved    20.2%   ← the HIGH band resolves a fifth as often
+uses@0.95        1,056 rows  1,056 resolved  100.0%
+uses@0.85          165 rows    54 resolved    32.7%
+calls@0.9        2,046 rows    119 resolved    5.8%   ← one band, nothing to compare
+```
+
+**A consumer who thresholds on confidence gets the truth backwards for `references`.** The cause is that the band
+is a **relation KIND** in disguise, not a certainty:
+
+```
+kind @conf                     rows  resolved  resolve%
+unlabelled @0.8                 248       248     100.0%   ← a MEMBER/field read
+type_alias @0.95                 30        10      33.3%
+type_argument @0.95             101        29      28.7%
+declared_type @0.95             151        20      13.2%
+cast_target @0.95                12         1       8.3%
+return_type @0.95                 3         0       0.0%
+```
+
+**`0.8` is "a member read" and `0.95` is "a TYPE annotation".** A member read names something the project declares;
+a type annotation names `Array`, `HeadConfig`, `Partial<…>` — types that live in **lib.d.ts and the dependencies'
+`.d.ts`**, which an in-project name set does not publish. **The kind predicts resolution across a 0%–100% range
+while the number carries only two values.**
+
+**Correct consumer guidance: filter on `metadata.relationshipType`**, not on `confidence` — for `references` the
+number is a misplaced encoding of a distinction that should have its own label.
+
+**This is the same class as the `calls` constant, one layer down.** `calls` emits ONE value so the band carries no
+information; `references` emits TWO that encode a kind distinction — **in both cases the number is not a
+confidence.** The `calls` constant is a defect; the `references` two-value encoding is real information in the
+wrong column.
+
 ### What this does NOT establish
 
 The band **counts** above are measured, and the `calls` band is now **measured to be empty as a signal** (one value,
