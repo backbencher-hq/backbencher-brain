@@ -625,6 +625,14 @@ export class RealKotlinAnalyzer implements ASTEngine.LanguageAnalyzer {
     if (rootNode.hasError) {
       const collectErrors = (node: Node) => {
         if (node.type === "ERROR" || node.type === "MISSING") {
+          // W1: `endPosition.row + 1` is one past the last line when the node ends at the START
+          // of the row after its final token — which is exactly what a whole-document node does in
+          // a file whose last line is terminated. A symbol ending at the start of line L does not
+          // occupy L, so the end is clamped by one. Measured: every such file stored its `module`
+          // symbol as `1-<line_count + 1>`, breaking the invariant `line_end <= file.line_count`.
+          const endRow = node.endPosition.row + 1
+          const endsAtLineStart = node.endPosition.column === 0 && endRow > 1
+          const endLine = endsAtLineStart ? endRow - 1 : endRow
           errors.push({
             message: `Syntax ${node.type} detected. The Brain Engine is bypassing this broken node.`,
             // 1-based rows/columns, consistent with nodeToRange and every
@@ -632,7 +640,7 @@ export class RealKotlinAnalyzer implements ASTEngine.LanguageAnalyzer {
             range: {
               startLine: node.startPosition.row + 1,
               startColumn: node.startPosition.column + 1,
-              endLine: node.endPosition.row + 1,
+              endLine,
               endColumn: node.endPosition.column + 1,
             },
             severity: `warning`,
@@ -2997,10 +3005,18 @@ export class RealKotlinAnalyzer implements ASTEngine.LanguageAnalyzer {
   }
 
   private nodeToRange(node: Node): ASTEngine.UniversalSymbol["range"] {
+    // W1: `endPosition.row + 1` is one past the last line when the node ends at the START
+    // of the row after its final token — which is exactly what a whole-document node does in
+    // a file whose last line is terminated. A symbol ending at the start of line L does not
+    // occupy L, so the end is clamped by one. Measured: every such file stored its `module`
+    // symbol as `1-<line_count + 1>`, breaking the invariant `line_end <= file.line_count`.
+    const endRow = node.endPosition.row + 1
+    const endsAtLineStart = node.endPosition.column === 0 && endRow > 1
+    const endLine = endsAtLineStart ? endRow - 1 : endRow
     return {
       startLine: node.startPosition.row + 1,
       startColumn: node.startPosition.column + 1,
-      endLine: node.endPosition.row + 1,
+      endLine,
       endColumn: node.endPosition.column + 1,
       startIndex: node.startIndex,
       endIndex: node.endIndex,

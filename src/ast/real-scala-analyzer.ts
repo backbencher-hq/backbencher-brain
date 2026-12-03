@@ -796,13 +796,21 @@ export class RealScalaAnalyzer implements ASTEngine.LanguageAnalyzer {
           const seen = this.anonNameUse.get(anonBase) ?? 0
           this.anonNameUse.set(anonBase, seen + 1)
           const anonName = seen === 0 ? anonBase : `${anonBase}#${seen + 1}`
+          // W1: `endPosition.row + 1` is one past the last line when the node ends at the START
+          // of the row after its final token — which is exactly what a whole-document node does in
+          // a file whose last line is terminated. A symbol ending at the start of line L does not
+          // occupy L, so the end is clamped by one. Measured: every such file stored its `module`
+          // symbol as `1-<line_count + 1>`, breaking the invariant `line_end <= file.line_count`.
+          const endRow = node.endPosition.row + 1
+          const endsAtLineStart = node.endPosition.column === 0 && endRow > 1
+          const endLine = endsAtLineStart ? endRow - 1 : endRow
           const anonSym: ASTEngine.UniversalSymbol = {
             name: anonName,
             kind: ASTEngine.SymbolKind.Class,
             range: {
               startLine: node.startPosition.row + 1,
               startColumn: node.startPosition.column + 1,
-              endLine: node.endPosition.row + 1,
+              endLine,
               endColumn: node.endPosition.column + 1,
               startIndex: node.startIndex,
               endIndex: node.endIndex,
@@ -3321,13 +3329,21 @@ export class RealScalaAnalyzer implements ASTEngine.LanguageAnalyzer {
     // M59 (#825): the DECLARATION's own line (annotations skipped), so the
     // symbol line and its `contains` edge agree and both point at the keyword.
     const decl = this.declarationLineNode(node)
+    // W1: `endPosition.row + 1` is one past the last line when the node ends at the START
+    // of the row after its final token — which is exactly what a whole-document node does in
+    // a file whose last line is terminated. A symbol ending at the start of line L does not
+    // occupy L, so the end is clamped by one. Measured: every such file stored its `module`
+    // symbol as `1-<line_count + 1>`, breaking the invariant `line_end <= file.line_count`.
+    const endRow = node.endPosition.row + 1
+    const endsAtLineStart = node.endPosition.column === 0 && endRow > 1
+    const endLine = endsAtLineStart ? endRow - 1 : endRow
     return {
       name,
       kind,
       range: {
         startLine: decl.startPosition.row + 1,
         startColumn: decl.startPosition.column + 1,
-        endLine: node.endPosition.row + 1,
+        endLine,
         endColumn: node.endPosition.column + 1,
         startIndex: decl.startIndex,
         endIndex: node.endIndex,
@@ -5560,6 +5576,14 @@ export class RealScalaAnalyzer implements ASTEngine.LanguageAnalyzer {
       if (last.length > 0) selectors.push({ local: last, imported: last })
     }
 
+    // W1: `endPosition.row + 1` is one past the last line when the node ends at the START
+    // of the row after its final token — which is exactly what a whole-document node does in
+    // a file whose last line is terminated. A symbol ending at the start of line L does not
+    // occupy L, so the end is clamped by one. Measured: every such file stored its `module`
+    // symbol as `1-<line_count + 1>`, breaking the invariant `line_end <= file.line_count`.
+    const endRow = node.endPosition.row + 1
+    const endsAtLineStart = node.endPosition.column === 0 && endRow > 1
+    const endLine = endsAtLineStart ? endRow - 1 : endRow
     imports.push({
       module: pathStr,
       // M59 (#825): the line the module's last segment is written on (see above).
@@ -5577,7 +5601,7 @@ export class RealScalaAnalyzer implements ASTEngine.LanguageAnalyzer {
       range: {
         startLine: node.startPosition.row + 1,
         startColumn: node.startPosition.column + 1,
-        endLine: node.endPosition.row + 1,
+        endLine,
         endColumn: node.endPosition.column + 1,
         startIndex: node.startIndex,
         endIndex: node.endIndex,

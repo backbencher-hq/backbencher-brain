@@ -1781,9 +1781,17 @@ export class RealSwiftAnalyzer implements ASTEngine.LanguageAnalyzer {
     // expected-but-absent symbol after the type paths were already wired.
     this.emitSwiftTypeParameterSymbols(node, symbol, opName ?? nameNode!.text, symbols)
     // Keep the name's start for navigation and the full body for stored caller ownership.
+    // W1: `endPosition.row + 1` is one past the last line when the node ends at the START
+    // of the row after its final token — which is exactly what a whole-document node does in
+    // a file whose last line is terminated. A symbol ending at the start of line L does not
+    // occupy L, so the end is clamped by one. Measured: every such file stored its `module`
+    // symbol as `1-<line_count + 1>`, breaking the invariant `line_end <= file.line_count`.
+    const endRow = node.endPosition.row + 1
+    const endsAtLineStart = node.endPosition.column === 0 && endRow > 1
+    const endLine = endsAtLineStart ? endRow - 1 : endRow
     symbol.range = {
       ...symbol.range,
-      endLine: node.endPosition.row + 1,
+      endLine,
       endColumn: node.endPosition.column + 1,
       endIndex: node.endIndex,
     }
@@ -2781,6 +2789,14 @@ export class RealSwiftAnalyzer implements ASTEngine.LanguageAnalyzer {
           parent.kind === ASTEngine.SymbolKind.Method ||
           parent.kind === ASTEngine.SymbolKind.Constructor))
     const owner = functionScoped ? null : parent
+    // W1: `endPosition.row + 1` is one past the last line when the node ends at the START
+    // of the row after its final token — which is exactly what a whole-document node does in
+    // a file whose last line is terminated. A symbol ending at the start of line L does not
+    // occupy L, so the end is clamped by one. Measured: every such file stored its `module`
+    // symbol as `1-<line_count + 1>`, breaking the invariant `line_end <= file.line_count`.
+    const endRow = node.endPosition.row + 1
+    const endsAtLineStart = node.endPosition.column === 0 && endRow > 1
+    const endLine = endsAtLineStart ? endRow - 1 : endRow
     const symbol: ASTEngine.UniversalSymbol = {
       id: parent ? `${parent.id}.${name}` : name,
       name,
@@ -2788,7 +2804,7 @@ export class RealSwiftAnalyzer implements ASTEngine.LanguageAnalyzer {
       range: {
         startLine: node.startPosition.row + 1,
         startColumn: node.startPosition.column + 1,
-        endLine: node.endPosition.row + 1,
+        endLine,
         endColumn: node.endPosition.column + 1,
         startIndex: node.startIndex,
         endIndex: node.endIndex,
