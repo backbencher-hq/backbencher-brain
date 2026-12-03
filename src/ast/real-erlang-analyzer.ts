@@ -62,6 +62,49 @@ const OTP_BEHAVIOURS = new Set(["gen_server", "gen_statem", "gen_event", "superv
 // this file).
 const SPAWN_BIFS = new Set(["spawn", "spawn_link", "spawn_monitor"])
 
+/**
+ * THE PREDEFINED MACROS (R69, 2026-12-02). These are defined by `epp`, the Erlang preprocessor,
+ * for EVERY compilation unit. A program cannot declare them and cannot avoid them:
+ *
+ *   ?FILE  the source path   ?LINE  the line number   ?MODULE          the enclosing module
+ *   ?MODULE_STRING  ?MODULE as a string               ?MACHINE         the runtime machine
+ *   ?OTP_RELEASE    the major release                 ?FUNCTION_NAME   the enclosing function
+ *   ?FUNCTION_ARITY its arity                         ?BEAM            the emulator build
+ *   ?BASE_MODULE / ?BASE_MODULE_STRING  the extension chain's base (OTP 25+)
+ *
+ * THE DEFECT THIS REPLACES, and it survived a full BOOM: every one was emitted as a plain
+ * `references` edge with `context: "macro use"` and NO claim, so it landed in the arbiter's
+ * `B2_bare_declared_nowhere_in_corpus` class — "the corpus does not declare this name" — when the
+ * true statement is "this name is not a declaration and cannot be". 15,887 sites over 1,815 of the
+ * 4,471 admitted files. A row that says the WRONG THING is worse than a missing row, because the
+ * missing row is visible to nobody while the wrong one is visible and believed.
+ *
+ * THE TREATMENT IS TWO-WAY, and the split is the point rather than a convenience — see
+ * `processMacroUse`. Collapsing the two would be the bug this file has already made twice
+ * (D-2, D-3): a single rule applied to a shape with two different identities.
+ */
+const PREDEFINED_MACROS = new Set([
+  "MODULE", "MODULE_STRING", "FILE", "LINE", "MACHINE",
+  "FUNCTION_NAME", "FUNCTION_ARITY", "OTP_RELEASE", "BEAM",
+  "BASE_MODULE", "BASE_MODULE_STRING",
+])
+
+/**
+ * THE TWO PREDEFINED MACROS THAT NAME A REAL SYMBOL IN THIS FILE.
+ *
+ * `?MODULE` expands to the enclosing module's atom, and `?FUNCTION_MAME`-style self-reference is
+ * not applicable — but `?MODULE` and `?FUNCTION_NAME` DO name a declaration the analyzer already
+ * publishes: the `module` symbol and the enclosing function's symbol. Measured on
+ * `-module(pm). g() -> ?FUNCTION_NAME.`, the symbol table holds `pm:module` and `g:function`, so a
+ * reference to `MODULE`/`FUNCTION_NAME` is a reference to a REAL DECLARATION IN THIS FILE and must
+ * RESOLVE, not be excused.
+ *
+ * This is the half that makes the treatment falsifiable rather than a blanket waiver: claiming
+ * these external would be a false statement about a dependency that is entirely internal — the
+ * exact error that made Q-A net-negative and that the B2 decline refused for `?MODULE` in wave 1.
+ */
+const SELF_NAMING_MACROS = new Set(["MODULE", "FUNCTION_NAME"])
+
 // ER-D16 — node types whose SUBTREE is type syntax, never runtime code.
 //
 // Measured justification (parent sets from erlang-shapes-probe2.ts, 300 corpus
@@ -2027,6 +2070,60 @@ export class RealErlangAnalyzer implements ASTEngine.LanguageAnalyzer {
     if (!nameNode?.text) return
     const source = this.currentSource(ctx)
     if (!source) return
+    const line = nameNode.startPosition.row + 1
+
+    // R69 — THE PREDEFINED-MACRO SPLIT. A `?NAME` use has THREE possible identities and the old
+    // code collapsed all three into one `references` row with no claim, which is why 15,887 sites
+    // sat in B2 as "the corpus does not declare this name" when the honest answer was never that.
+    //
+    // A. SELF-NAMING (?MODULE, ?FUNCTION_NAME). These expand to an atom this FILE ALREADY
+    //    DECLARES — the `module` symbol and the enclosing function's symbol. The reference is REAL
+    //    and INTERNAL, so it is emitted as a genuine reference TO THAT NAME. It then resolves
+    //    through the ordinary name key space, because `module` and `function` symbols are counted
+    //    there like any other. Claiming these external would assert that a dependency is outside
+    //    the project when it is the file itself: the false-externality error this programme refuses.
+    // B. VALUE-PROVIDED (?FILE, ?LINE, ?MACHINE, ?OTP_RELEASE, ?BEAM, ?MODULE_STRING,
+    //    ?FUNCTION_ARITY, ?BASE_MODULE*). These expand to a compile-time VALUE — a path, a number,
+    //    a version — and name NO declaration anywhere, ever. They are emitted WITH a priced claim
+    //    (`languageNamespace` + `strict-absent`), so the arbiter verifies them against the declared
+    //    list instead of filing them under a cause that says the corpus failed to declare them.
+    //    The claim carries the list itself, so a reviewer diffs one array to see what is being
+    //    excused, and a target NOT in the list is REFUTED rather than sheltered.
+    // C. ANY OTHER MACRO. Unchanged: a user macro may be defined in this file, in an `-include`d
+    //    header, or nowhere, and the existing edge is the honest statement.
+    if (PREDEFINED_MACROS.has(nameNode.text)) {
+      if (SELF_NAMING_MACROS.has(nameNode.text)) {
+        this.pushRel(
+          ctx,
+          source,
+          nameNode.text,
+          ASTEngine.RelationshipType.References,
+          1.0,
+          { erlangSpecific: true, context: "macro use", predefinedMacro: nameNode.text },
+          line,
+        )
+        return
+      }
+      this.pushRel(
+        ctx,
+        source,
+        nameNode.text,
+        ASTEngine.RelationshipType.References,
+        1.0,
+        {
+          erlangSpecific: true,
+          context: "macro use",
+          predefinedMacro: nameNode.text,
+          // THE CLAIM, carried on the edge: a predefined macro expands to a compile-time value
+          // and names no declaration in this project or any other.
+          languageNamespace: [...PREDEFINED_MACROS],
+          languageNamespacePolicy: "strict-absent",
+        },
+        line,
+      )
+      return
+    }
+
     this.pushRel(
       ctx,
       source,
@@ -2034,7 +2131,7 @@ export class RealErlangAnalyzer implements ASTEngine.LanguageAnalyzer {
       ASTEngine.RelationshipType.References,
       1.0,
       { erlangSpecific: true, context: "macro use" },
-      nameNode.startPosition.row + 1,
+      line,
     )
   }
 
