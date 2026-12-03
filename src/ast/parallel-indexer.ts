@@ -4489,8 +4489,6 @@ export async function storeResults(
 // ever produced. Declared as language sets rather than path patterns because `language` is
 // already decided by detection, and a second guess from the path could disagree with it —
 // the same two-answers-to-one-question defect as W7's snippet kinds.
-const DOC_LANGUAGES = new Set(["markdown", "mdx", "rst", "asciidoc", "text", "latex", "tex", "org"])
-const CONFIG_LANGUAGES = new Set(["json", "yaml", "toml", "ini", "xml", "hcl", "terraform", "properties", "dotenv"])
 
 const insertFile = rawDb.prepare(`
      INSERT OR REPLACE INTO brain_file 
@@ -9582,6 +9580,44 @@ export async function indexProjectParallel(
     // Coverage, not this run's parse count: an incremental run that parses 0 files still covers every
     // row already in the index (measured lie: no-op --changed recorded 0/218 and health called the
     // index broken; --file runs recorded 1 total and hid the corpus).
+    // ── G6: A DERIVED COLUMN THAT ONLY A PARSE CAN WRITE IS NULL ALMOST EVERYWHERE ──
+    //
+    // `is_documentation` and `is_config_file` are pure functions of `brain_file.language`
+    // (the DOC_LANGUAGES / CONFIG_LANGUAGES sets above), yet they were written ONLY on the
+    // INSERT/UPDATE path that a parsed file takes. So on an incremental run — which is the
+    // normal way anyone indexes after the first time — every file that was not re-parsed
+    // kept whatever it had, which for a file indexed before the column existed is NULL.
+    //
+    // Measured immediately after a full reindex that parsed 60 of 7,287 files: **7,095
+    // files NULL** (97.4%) against 65 documentation and 6 config decisions. A consumer asking
+    // "is this a doc?" got an unknown for almost every file, and a NULL reads as "not a doc"
+    // in any boolean context — so the column silently answered NO for the whole corpus.
+    //
+    // There is no reason for this to depend on a parse: the answer is already in the row. The
+    // backfill is one bounded UPDATE over the file table (no join to symbols, no per-file
+    // work), and it runs on EVERY index run so the column cannot drift from `language` again.
+    // A file whose language is not in either set is written 0 explicitly rather than left
+    // NULL, so "not a document" and "never measured" stop being the same value.
+    try {
+      const g6Db = await BrainDatabase.getRawInstance(projectId)
+      const docLangs = [...DOC_LANGUAGES].map((l) => `'${l}'`).join(",")
+      const cfgLangs = [...CONFIG_LANGUAGES].map((l) => `'${l}'`).join(",")
+      const fixed = g6Db
+        .prepare(
+          `UPDATE brain_file
+              SET is_documentation = CASE WHEN LOWER(COALESCE(language,'')) IN (${docLangs}) THEN 1 ELSE 0 END,
+                  is_config_file   = CASE WHEN LOWER(COALESCE(language,'')) IN (${cfgLangs}) THEN 1 ELSE 0 END
+            WHERE project_id = ?
+              AND (is_documentation IS NULL OR is_config_file IS NULL
+                   OR is_documentation != CASE WHEN LOWER(COALESCE(language,'')) IN (${docLangs}) THEN 1 ELSE 0 END
+                   OR is_config_file   != CASE WHEN LOWER(COALESCE(language,'')) IN (${cfgLangs}) THEN 1 ELSE 0 END)`,
+        )
+        .run(projectId)
+      const changed = Number((fixed as any)?.changes ?? 0)
+      if (changed > 0) _log.log(`  G6: classified ${changed} file(s) as documentation/config from language (no parse needed)`)
+    } catch (e: any) {
+      log.warn("G6 documentation/config backfill failed", { error: e?.message })
+    }
     const coveredFiles = await countCoveredFiles(projectId)
     // G7: BOTH censuses, read from the store rather than from an in-flight tally, so a resumed
     // or incremental run reports the PROJECT's census and not this run's slice.
@@ -10550,6 +10586,13 @@ export async function runPostProcessing(
 // scales with touched symbols/edges, not project size. Read-only aggregates
 // are measured and reported per-phase so the gate can verify the claim.
 // ═══════════════════════════════════════════════════════════════════════════
+
+// G6: the language->role classification, at MODULE scope because two call sites now ask it:
+// the parse-time file write, and the per-run backfill that keeps the derived columns
+// honest for files this run did not re-parse. A set declared inside one function cannot
+// serve the other, and a second copy is how the two answers start disagreeing.
+const DOC_LANGUAGES = new Set(["markdown", "mdx", "rst", "asciidoc", "text", "latex", "tex", "org"])
+const CONFIG_LANGUAGES = new Set(["json", "yaml", "toml", "ini", "xml", "hcl", "terraform", "properties", "dotenv"])
 
 /** One cross-file edge INTO a to-be-re-parsed file, captured before storeResults deletes it. */
 export interface InEdgeSnapshotRow {
