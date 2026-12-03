@@ -1,0 +1,62 @@
+{
+  "fixtureId": "julia/string-macro-is-not-a-binding",
+  "language": "julia",
+  "authoredBeforeAnalyzerRun": false,
+  "rationale": "`fieldPath` returned `node.text.trim()` for EVERY `prefixed_string_literal`, so `MIME\"text/plain\"` was published as a callee name and emitted as `calls term -> MIME\"text/plain\"`. A target carrying a quote character cannot be an identifier, and this was the only unexplained edge left in julia's 3,797-row differential. The oracle already refused every prefix but `var`, so the analyzer was the side fabricating. The same file stated the correct rule at `:2999` \u2014 one branch applied narrowly what another applied to all prefixes.",
+  "knownLimitation": "The construct is still published CORRECTLY, as a `references` row to the type base `MIME`, which the tree supports. The fixture pins both halves: no quote-bearing `calls` target, and `var\"\u2026\"` (a genuine binding) still emitted.",
+  "expectSymbols": [
+    {
+      "name": "Sink",
+      "kind": "class"
+    },
+    {
+      "name": "seen",
+      "kind": "property"
+    },
+    {
+      "name": "showit",
+      "kind": "function"
+    },
+    {
+      "name": "var\"#oddly-named#\"",
+      "kind": "function"
+    },
+    {
+      "name": "MIMEREF",
+      "kind": "constant"
+    },
+    {
+      "name": "run",
+      "kind": "function"
+    }
+  ],
+  "expectRelationships": [
+    {
+      "type": "calls",
+      "target": "show",
+      "note": "the ordinary call on the same line is still published"
+    },
+    {
+      "type": "calls",
+      "target": "var\"#oddly-named#\"",
+      "note": "a var-string IS a binding name, quotes and all \u2014 the OTHER half of the rule, so this fixture cannot pass by refusing every prefixed string"
+    },
+    {
+      "type": "calls",
+      "target": "showit"
+    }
+  ],
+  "forbidRelationships": [
+    {
+      "type": "calls",
+      "target": "MIME\"text/plain\"",
+      "note": "a string-macro construction is not a binding; the quote is the tell"
+    }
+  ],
+  "expectErrorCount": [
+    {
+      "equals": 0
+    }
+  ],
+  "_targetSpelling": "bare name, or <module>::<name> for module-qualified"
+}
