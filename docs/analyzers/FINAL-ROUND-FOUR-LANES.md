@@ -3234,3 +3234,35 @@ a spelling deciding an edge, but a spelling becoming an identity.**
 
 **It is a symbol-table fix, not a respell fix** — which is exactly what the lane said, and it is why reverting
 the respell was correct rather than a retreat.
+
+## R71 — THE LEAD BROKE THE SHARED CHECKOUT trying to unblock the scss grammar rebuild
+
+Attempting to make the SCSS grammar regenerable, the lead created a build scratch directory **inside a
+worktree** and wrote a `package.json` into it. **That file resolved to the worktree root and replaced the
+repository's own manifest**, removing `"type": "module"` — which **killed every tsx entry point in the tree**
+while the error message named an innocent oracle.
+
+**Caught and repaired by another agent** (`5a2fa3e13`) before the lead noticed. Verified restored: `"type":
+"module"` present, `git status` clean, in both the main checkout and the scss worktree.
+
+**The lead's own standing rule was the one it broke:** *worktree only, and never touch a shared manifest.* A
+scratch directory is not isolated just because it sits under a worktree — **path resolution walks up.**
+
+### And the rebuild was never possible, so the risk bought nothing
+
+Four approaches were tried and every one fails for a documented reason. `grammars/tree-sitter-scss/grammar.js`
+says it at `:44-62`:
+
+> *"This grammar is `grammar(require('tree-sitter-css/grammar'), {…})` over tree-sitter-css **0.20.0** … Rebuilding
+> on this repo's PATCHED tree-sitter-css 0.25.0 … is not possible as written: this grammar is CommonJS and
+> 0.25.0 ships an ES-module grammar.js, so `require` of it fails."*
+
+| attempt | result |
+| --- | --- |
+| `tree-sitter generate` as-is | `Cannot find module 'tree-sitter-css/grammar'` |
+| symlink the vendored `grammars/tree-sitter-css` | ESM/CJS mismatch — `require is not defined in ES module scope` |
+| hand-made CJS bridge (`export default grammar(` → `module.exports = grammar(`) | **DSL API mismatch**: `inherits = baseGrammar.name` → `undefined` (0.25's `grammar()` lacks 0.20's base-inheritance contract) |
+| `npm install tree-sitter-css@0.20.0` | `EROFS` — npm cache is read-only, registry unreachable |
+
+**And a rebuild on 0.20 would silently drop the four local CSS patches.** So **§8b's "unbuildable" is correct**,
+now measured rather than asserted — and the lead paid a shared-checkout incident to confirm it.
