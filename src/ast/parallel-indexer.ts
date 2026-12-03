@@ -5677,8 +5677,23 @@ const insertFile = rawDb.prepare(`
                  // rollbacks on a cold repo index; years of FK-OFF hid this).
                  // All buffered edges flush AFTER the full symbol loop below,
                  // when every referenced row exists.
+                 // ── K16/K17: THE ID MUST NAME THE SAME LINE THE ROW STORES ──────
+                 //
+                 // This id used a per-file ORDINAL (`fileCount`), while the row's
+                 // `line_number` is the member's real declaration line. So `id` and
+                 // `line_number` encoded two different things under one `:<type>:<line>`
+                 // suffix, and any consumer recovering the line from the id got a counter.
+                 // Measured: 4,136 of 200,000 sampled edges (2.07%) disagreed, and they
+                 // were ALL `contains` — the shape was id-tails 1,2,3,4 against stored lines
+                 // 10,11,15,16.
+                 //
+                 // The ordinal was not decoration: it made the id unique per file, because
+                 // one owner can contain several same-named members and `(owner, name, line)`
+                 // alone would collide. The uniqueness is kept by appending the member's own
+                 // SYMBOL ID, which is already unique, rather than a counter — so the line
+                 // segment of the id becomes truthful while the id stays unique.
                  bufferedContains.push([
-                   `${projectId}:rel:${ownerSymbolId}:${symbol.name}:contains:${fileCount}`,
+                   `${projectId}:rel:${ownerSymbolId}:${symbol.name}:contains:${symbolStartLine ?? fileCount}:${symbolId}`,
                    projectId,
                    ownerSymbolId,
                    symbolId,
