@@ -189,7 +189,8 @@ edges**, answered `found: false, riskLevel: "low", directSymbols: 0`.
 
 ## `stats` (`getProjectStats`)
 
-Files, non-blank lines, symbols, relationships, and now a per-language
+Files, PHYSICAL lines (every line on disk, blank and comment included — see
+the `linesOfCode` note below), symbols, relationships, and now a per-language
 breakdown — because "what is this project written in?" is the first question
 asked of a code index over a polyglot repository, and the answer used to be
 unrepresentable. A file with no recorded language is reported as `unknown`

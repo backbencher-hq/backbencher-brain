@@ -172,7 +172,15 @@ export async function getProjectStats(projectId: ProjectID): Promise<ProjectStat
       source: "brain_file+brain_symbol+brain_relationship",
       limitations: [
         "Aggregates are over indexed rows only; unindexed sources are not counted.",
-        "linesOfCode sums brain_file.line_count, which is non-blank lines, not physical lines.",
+        // W25: this string said "non-blank lines, not physical lines" and the
+        // STORE contradicted it. Measured twice, on five files this lane never
+        // edited, `line_count` equals the physical count and not the non-blank
+        // one: engine.ts 3,040 vs 2,870 non-blank, doctor.ts 806 vs 768,
+        // brain/semantic/engine.ts 592 vs 551, edit-engine.ts 2,741 vs 2,627,
+        // verify-engine.ts 132 vs 106. Both reads returned identical values.
+        // So the CODE's honesty string was the false side; it is corrected to
+        // the measurement (the ledger W1 fix made the column a physical count).
+        "linesOfCode sums brain_file.line_count, which is the file's PHYSICAL line count — every line on disk, blank and comment lines included.",
         `avgComplexity is averaged over the ${Number(row.symbolsWithComplexity ?? 0)} symbols that carry a complexity measurement, not over all ${Number(row.symbols ?? 0)} symbols.`,
         "A test file is one brain_file.is_test_file=1, set by src/ast/test-classification.ts; a project whose tests are not recognisable counts as having none.",
       ],

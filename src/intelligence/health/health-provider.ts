@@ -66,7 +66,41 @@ export interface UnifiedHealthReport {
   projectId: string
   projectPath: string
   timestamp: number
-  counts: { files: number; symbols: number; relationships: number; imports: number; syntaxErrors: number }
+  counts: {
+    files: number
+    symbols: number
+    relationships: number
+    imports: number
+    /**
+     * W23: HARD syntax errors only — `brain_file.has_syntax_errors=1`.
+     *
+     * This field used to be the whole answer, and it read 113 on the live store
+     * while `error_report IS NOT NULL` — the number of files the indexer
+     * RECORDED a parse failure for — read 115. The 2-file difference is not
+     * noise: both are `.sass` files carrying a real recorded parse warning that
+     * `parallel-indexer.ts` deliberately does NOT flag, because a `.sass` file
+     * run through the CSS grammar is an ANALYZER limitation, not a broken file.
+     *
+     * So one field was being read as the answer to two different questions
+     * ("how many files broke the grammar?" and "how many parse failures were
+     * recorded?") and the difference was invisible in every direction.
+     * `declaredDialectMetrics` in the indexer was the counter built to name it,
+     * and it was incremented and read by no one — and it is a module-level
+     * accumulator with no per-run reset, so publishing IT would have printed a
+     * process-lifetime total, not this project's census.
+     *
+     * The three counts below are computed from the durable store instead, so the
+     * identity `syntaxErrors + declaredDialectParseWarnings + unexplainedParseFailures
+     * === recordedParseFailures` holds on every read and each population is named.
+     */
+    syntaxErrors: number
+    /** Every file the indexer RECORDED a parse failure for: `error_report IS NOT NULL`. The denominator the other two divide. */
+    recordedParseFailures: number
+    /** Of the recorded failures, the declared-dialect files (`.less`/`.sass` on the CSS grammar) whose warning is a grammar limitation — deliberately NOT counted as `syntaxErrors`. */
+    declaredDialectParseWarnings: number
+    /** Recorded failures suppressed from `syntaxErrors` for a reason OTHER than a declared dialect. Must be 0; non-zero is an indexer inconsistency and is reported as an ERROR warning, not silently folded in. */
+    unexplainedParseFailures: number
+  }
   /**
    * `recordPresent` exists because every field below it can be null for
    * two different reasons — "recorded as null" and "never recorded". Only the
@@ -602,7 +636,7 @@ function emptyIndexReport(
   const zeroReasons = { "metadata-fast-path": 0, "hash-match": 0, "hash-differs": 0, "file-gone": 0, unreadable: 0, "no-row": 0 }
   return {
     projectId, projectPath, timestamp: Date.now(),
-    counts: { files: 0, symbols: 0, relationships: 0, imports: 0, syntaxErrors: 0 },
+    counts: { files: 0, symbols: 0, relationships: 0, imports: 0, syntaxErrors: 0, recordedParseFailures: 0, declaredDialectParseWarnings: 0, unexplainedParseFailures: 0 },
     indexStatus: { lastFullIndex: null, lastIncrementalIndex: null, indexedFiles: null, totalFilesDiscovered: null, indexShortfall: 0, isIncomplete: false, indexingVersion: null, status: null, derivedStatus: "unrecorded", statusContradicted: false, runSkippedFiles: null, runUnchangedFiles: null, runErrorFiles: null, unexplainedShortfall: 0, shortfallCause: "unrecorded", errors: [], recordPresent: false, errorsIgnoreCompleteness: { completeWithErrors: false, errorCount: 0, rule: "derivedStatus counts FILES WRITTEN, not parse success — read the error count as the independent second signal." } },
     performanceStats: { schemaVersion: null, runs: [], latestRun: null },
     // No index at all: cross-language evidence cannot have been computed, and
@@ -765,10 +799,63 @@ export async function getUnifiedHealth(projectId: string, projectPath: string, o
   // files have syntax errors" and named none of them, so the only way to find
   // them was to write SQL. The files are cheap to select (same table, same
   // predicate) and this product's rule is that a warning says what it found.
-  const syntaxErrorRows = raw
-    .prepare("SELECT relative_path, language FROM brain_file WHERE project_id=? AND COALESCE(has_syntax_errors,0)=1 ORDER BY relative_path")
-    .all(projectId) as Array<{ relative_path: string; language: string | null }>
-  const syntaxErrors = (raw.prepare("SELECT COUNT(*) c FROM brain_file WHERE project_id=? AND COALESCE(has_syntax_errors,0)=1").get(projectId) as any)?.c ?? 0
+  //
+  // W23: TWO populations that one field was being read as the answer to.
+  //
+  //   published `syntaxErrors`   = COUNT(COALESCE(has_syntax_errors,0)=1)   = 113
+  //   recorded parse failures    = COUNT(error_report IS NOT NULL)          = 115
+  //
+  // The 2-file gap is real and named: both are `.less`/`.sass` files carrying a
+  // recorded parse warning that `parallel-indexer.ts` deliberately does NOT flag,
+  // because a declared dialect parsed by the CSS grammar is an ANALYZER
+  // limitation, not a broken file. Publishing 115 as `syntaxErrors` would have
+  // re-badged two correct files; publishing 113 alone hid the 2. So both are
+  // published, each with its own name, and the difference is decomposed.
+  //
+  // ONE query selects the UNION of the two populations, so neither side can go
+  // stale relative to the other and no file can be counted in one and missed by
+  // the other. `flaggedWithoutRecordedReport` names the OTHER divergence
+  // direction (`has_syntax_errors=1` with no stored error text — what a fixture
+  // or a partially-written run produces): silently deriving the published count
+  // from `error_report` instead would drop those files, which is the same defect
+  // mirrored. Both directions are named so the arithmetic is falsifiable.
+  const DECLARED_DIALECT_EXT_RE = /\.(?:less|sass)$/i
+  const parseFailureRows = raw
+    .prepare(
+      "SELECT relative_path, language, COALESCE(has_syntax_errors,0) AS flagged, (error_report IS NOT NULL) AS recorded FROM brain_file WHERE project_id=? AND (COALESCE(has_syntax_errors,0)=1 OR error_report IS NOT NULL) ORDER BY relative_path",
+    )
+    .all(projectId) as Array<{ relative_path: string; language: string | null; flagged: number; recorded: number }>
+  const syntaxErrorRows = parseFailureRows.filter((r) => Number(r.flagged) === 1)
+  const recordedRows = parseFailureRows.filter((r) => Number(r.recorded) === 1)
+  const syntaxErrors = syntaxErrorRows.length
+  const recordedParseFailures = recordedRows.length
+  // of the RECORDED failures, the ones the indexer suppressed for a declared dialect
+  const declaredDialectParseWarnings = recordedRows.reduce(
+    (n, r) => n + (Number(r.flagged) !== 1 && DECLARED_DIALECT_EXT_RE.test(r.relative_path) ? 1 : 0),
+    0,
+  )
+  // recorded failures suppressed for a reason that is NOT a declared dialect:
+  // an indexer inconsistency, reported at ERROR severity rather than folded in
+  const unexplainedParseFailures = recordedRows.reduce(
+    (n, r) => n + (Number(r.flagged) !== 1 && !DECLARED_DIALECT_EXT_RE.test(r.relative_path) ? 1 : 0),
+    0,
+  )
+  // flagged as an error but with no stored error text — the opposite divergence
+  const flaggedWithoutRecordedReport = syntaxErrorRows.reduce((n, r) => n + (Number(r.recorded) === 1 ? 0 : 1), 0)
+  if (unexplainedParseFailures > 0) {
+    warnings.push({
+      code: "UNEXPLAINED_PARSE_FAILURES",
+      message: `${unexplainedParseFailures} file(s) carry a recorded parse failure (error_report IS NOT NULL) but are neither flagged has_syntax_errors=1 nor a declared dialect (.less/.sass): ${recordedRows.filter((r) => Number(r.flagged) !== 1 && !DECLARED_DIALECT_EXT_RE.test(r.relative_path)).map((r) => r.relative_path).slice(0, 8).join(", ")}. The indexer's classification is inconsistent; these are counted in recordedParseFailures and in neither other population.`,
+      severity: "error",
+    })
+  }
+  if (flaggedWithoutRecordedReport > 0) {
+    warnings.push({
+      code: "FLAGGED_WITHOUT_REPORT",
+      message: `${flaggedWithoutRecordedReport} file(s) are flagged has_syntax_errors=1 but carry no stored error_report: ${syntaxErrorRows.filter((r) => Number(r.recorded) !== 1).map((r) => r.relative_path).slice(0, 8).join(", ")}. They ARE counted in syntaxErrors, so the recorded-parse-failure total is smaller than the flagged count until the indexer stores their error text.`,
+      severity: "warning",
+    })
+  }
   const status = raw.prepare("SELECT * FROM brain_index_status WHERE project_id=?").get(projectId) as any
   const freshnessMode = options.freshness ?? "sampled"
   const sampleSize = options.sampleSize ?? 200
@@ -1276,14 +1363,19 @@ export async function getUnifiedHealth(projectId: string, projectPath: string, o
       analysisRuns = { runs: runTotal ?? history.runs.length, findings: history.findings.length, byState: history.summary, runTotalKnown: runTotal !== null }
     } catch (error) { warnings.push({ code: "ANALYSIS_HISTORY_FAILED", message: error instanceof Error ? error.message : String(error), severity: "warning" }) }
   }
-  if (syntaxErrors > 0) {
+  if (syntaxErrors > 0 || declaredDialectParseWarnings > 0 || unexplainedParseFailures > 0) {
     // Attribution, not just a count: the same 24 files mean different things —
     // `.less` rides the CSS grammar (no @variables / .@{} interpolation) while
     // `.scss` has its OWN grammar and a separate gap. Grouping by lane is what
     // tells a reader which fix applies, measured from brain_file.language
     // (`css` for .less, `scss` for .scss) rather than guessed from the count.
+    // Attribution is over the FLAGGED population only. A declared-dialect file
+    // is a recorded parse warning, not a syntax error, so grouping it into a list
+    // headed "N indexed files have syntax errors" would re-badge it — the
+    // defect W23 is about. The declared population is stated separately below.
     const groups = new Map<string, number>()
-    for (const row of syntaxErrorRows) {
+    for (const row of parseFailureRows) {
+      if (Number(row.flagged) !== 1) continue
       const language = String(row.language ?? "unknown")
       const label =
         language === "css" && /\.less$/i.test(row.relative_path)
@@ -1297,13 +1389,27 @@ export async function getUnifiedHealth(projectId: string, projectPath: string, o
       .sort((a, b) => (b[1] !== a[1] ? b[1] - a[1] : a[0] < b[0] ? -1 : 1))
       .map(([label, count]) => `${label}: ${count}`)
       .join(", ")
-    const named = syntaxErrorRows.map((r) => r.relative_path)
-    const shown = named.length === syntaxErrors ? named.join(", ") : `${named.slice(0, 8).join(", ")}${named.length > 8 ? ", …" : ""}`
-    warnings.push({
-      code: "SYNTAX_ERRORS",
-      message: `${syntaxErrors} indexed files have syntax errors (${attribution})${shown ? `: ${shown}` : ""}`,
-      severity: "warning",
-    })
+    const named = parseFailureRows.filter((r) => Number(r.flagged) === 1).map((r) => r.relative_path)
+    if (syntaxErrors > 0) {
+      const shown = named.length === syntaxErrors ? named.join(", ") : `${named.slice(0, 8).join(", ")}${named.length > 8 ? ", …" : ""}`
+      warnings.push({
+        code: "SYNTAX_ERRORS",
+        message: `${syntaxErrors} indexed files have syntax errors (${attribution})${shown ? `: ${shown}` : ""}`,
+        severity: "warning",
+      })
+    }
+    if (declaredDialectParseWarnings > 0) {
+      // W23: the suppressed population gets a READER and its own denominator.
+      // This is the number `declaredDialectMetrics.files++` was built to carry
+      // and never published. It is counted from `brain_file` here rather than
+      // read off that module accumulator, which has no per-run reset and would
+      // report a process-lifetime total.
+      warnings.push({
+        code: "DECLARED_DIALECT_PARSE_WARNINGS",
+        message: `${declaredDialectParseWarnings} indexed file(s) carry a recorded parse warning but are NOT counted as syntax errors — a declared dialect (.less/.sass parsed by the CSS grammar) whose warning is a grammar limitation, not a broken file. Recorded parse failures total ${recordedParseFailures} = ${syntaxErrors} hard syntax error(s) + ${declaredDialectParseWarnings} declared-dialect warning(s) + ${unexplainedParseFailures} unexplained.`,
+        severity: "warning",
+      })
+    }
   }
   // a row the resolver had no DB record for used to fall into the
   // `else` and be counted as STALE. Named, counted, and never folded into stale.
@@ -1611,7 +1717,7 @@ export async function getUnifiedHealth(projectId: string, projectPath: string, o
 
   return {
     projectId, projectPath, timestamp: Date.now(),
-    counts: { files, symbols, relationships, imports, syntaxErrors },
+    counts: { files, symbols, relationships, imports, syntaxErrors, recordedParseFailures, declaredDialectParseWarnings, unexplainedParseFailures },
     indexStatus: {
       lastFullIndex: status?.last_full_index ?? null,
       lastIncrementalIndex: status?.last_incremental_index ?? null,
