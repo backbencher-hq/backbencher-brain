@@ -1,16 +1,4 @@
-[INFO] [16:53:07] [ast-engine] tree-sitter core initialized {"wasmFile":"/tmp/bb-ts-core.wasm"}
-[INFO] [16:53:07] [ast-engine] language grammar allocated {"language":"html"}
-[INFO] [16:53:07] [ast-engine] language parser loaded {"language":"html","wasmPath":"/tmp/bb-wasm_tree-sitter-html_tree-sitter-html.wasm_890_4yv6szj"}
-[INFO] [16:53:07] [ast-engine] language grammar allocated {"language":"javascript"}
-[INFO] [16:53:07] [ast-engine] language parser loaded {"language":"javascript","wasmPath":"/home/ishaq2321/mcp/backbencher-brain/node_modules/tree-sitter-javascript/tree-sitter-javascript.wasm"}
-[INFO] [16:53:15] [ast-engine] language parser loaded {"language":"javascript","wasmPath":"/home/ishaq2321/mcp/backbencher-brain/node_modules/tree-sitter-javascript/tree-sitter-javascript.wasm"}
-[INFO] [16:53:20] [ast-engine] language grammar allocated {"language":"css"}
-[INFO] [16:53:20] [ast-engine] language parser loaded {"language":"css","wasmPath":"/tmp/bb-wasm_tree-sitter-css_tree-sitter-css.wasm_890_aylsoaw"}
-[INFO] [16:53:34] [ast-engine] language parser loaded {"language":"html","wasmPath":"/tmp/bb-wasm_tree-sitter-html_tree-sitter-html.wasm_890_hke2adz"}
-[INFO] [16:53:56] [ast-engine] language parser loaded {"language":"html","wasmPath":"/tmp/bb-wasm_tree-sitter-html_tree-sitter-html.wasm_890_rlkp1zy"}
-[INFO] [16:53:59] [ast-engine] language parser loaded {"language":"html","wasmPath":"/tmp/bb-wasm_tree-sitter-html_tree-sitter-html.wasm_890_t4ut6os"}
-[INFO] [16:54:03] [ast-engine] language parser loaded {"language":"javascript","wasmPath":"/home/ishaq2321/mcp/backbencher-brain/node_modules/tree-sitter-javascript/tree-sitter-javascript.wasm"}
-  owner channel (production rule, modelled): 129 row(s) carried metadata.owner · resolved 0 · declined 129 (ownerAbsent 129)
+  owner channel (production rule, modelled): 131 row(s) carried metadata.owner · resolved 0 · declined 131 (ownerAbsent 131)
   owner channel vs name model: 0 row(s) the name count called ambiguous/unresolved and the channel resolves; 10 row(s) the channel DECLINED whose name would have resolved — production holds those NULL (withdrawn binding)
   qualified-name join: 0 row(s) resolved by the qualified-name join (the name model alone would not have resolved them) — slash branch: 0 of 94126 row(s) asked · namespace branch: 0 of 45741 row(s) asked
   case fold (project key space): 0 row(s) moved from unresolved to a declaration whose spelling differs only in case (this language is not opt-in: the fold is inert)
@@ -24,7 +12,7 @@ population: 2000 parsed of 2000 sampled (corpus has 8879 .html,htm,xhtml,hbs,twi
 population: ★ THIS RUN IS A CHUNK, NOT A POPULATION — admitted files [4000, 6000) of 8879, and 2000 of them were measured.
 population: the chunk is a SLICE of the admitted set, not a stride of it, so it is DISJOINT from a chunk at another offset and the chunks COVER the population when walked from offset 0.
 population: admitted extensions = .html, .htm, .xhtml, .hbs, .twig, .pug, .erb, .mustache, .ejs, .liquid, .njk, .jinja, .j2 (SOURCE: the CALLER'S ARGUMENT (an explicit set — deliberate, and the table's set is printed beside it)) (the ROUTER'S ONE TABLE says: .html, .htm, .xhtml, .hbs, .twig, .pug, .erb, .mustache, .ejs, .liquid, .njk, .jinja, .j2 — SAME as this run) (13 spellings) — PLUS a bare BASENAME equal to any of them WHEN THE ROUTER'S OWN DETECTION GIVES IT TO THIS LANE (`Makefile` has no extension to match, and an extension-only rule measured 129 files where the production router admits 8879 for THIS lane in THIS run — but the router's verdict is a LANGUAGE, not a spelling: `dart-sdk/sdk/bin/dart` is a bash script and is NOT this lane's file).
-project index: USED — 0 repo index(es) (0 built, 0 from cache, 0 damaged) over 0 file(s) — the files THIS RUN sampled, so an index over a stride sample is not a project index (run with maxFiles 0 for the real one). Passed as { projectIndex } exactly as `pool-worker.ts` parse_batch does. INDEX-ASSISTED POPULATION, and the distinction is not academic: with the index IN, cross-file base resolution and the widened type-visibility gate are measured. THE GATE'S PROJECT-INDEX POPULATION is clojure, cpp, dart, fsharp, java, javascript, protobuf, python, ruby, scss, solidity, typescript (the languages `INDEX_SPECS` can build an index for). For those, this population IS production's; for every other language the analyzer is parsed with NO context and behaves as this run's --index-less arm does, so its counts are not comparable to a --index-less run. Production's own list is PROJECT_INDEX_EXTENSIONS in src/ast/parallel-indexer.ts; a language in that list with no INDEX_SPECS entry here is a gap in THIS instrument, not in production.
+project index: NOT USED — this is the per-file population, which is NOT the one production parses (re-run with --index to measure that one)
 excluded from that population: 2 tracked-but-absent/unreadable + 2 over the 1 MB cap (largest 2.5 MB) — above the cap the engine extracts structurally, not as an analyzer
 parse failures: 0   degraded (regex fallback): 0
 endpoint keys indexed: name + 4718 qualifiedName alias(es). A lane that publishes a file-scoped qualified name and targets that path is measured, not missed.
@@ -60,33 +48,36 @@ separator tripwire: 0 published key(s) contain `\u0000` of 139867 edges measured
 EDGES A MARKER SET EXPLAINS — NOT-RESOLVED, PLUS BINDINGS (diagnostic, PER PROJECT scope, up to 5 marker sets per type ordered by amb+unresolved, then any binding-bearing set):
 type          metadata KEYS on the edge                           resolved  amb      unres    extClaim  binding  cause
 --------------------------------------------------------------------------------------------------------------------------
-calleeExpression+embeddedLang+embeddedLineOffset+htmlEmbedded  351       2        2307     0         0        0
-calleeExpression+embeddedLang+embeddedLineOffset+htmlEmbedded+owner+ownerEvidence  0         0        120      0         0        0
-calleeExpression+embeddedLang+embeddedLineOffset+htmlEmbedded+localBinding  0         0        0        0         220      0
-calleeExpression+embeddedLang+embeddedLineOffset+htmlEmbedded+receiverImport+receiverImportBinding+receiverImportSpecifier  0         0        0        0         2        0
-confidenceReason+htmlSpecific+isNavigation+resourceType  4         14       8645     0         0        0
-htmlSpecific+resourceType                           0         0        7587     0         0        0
-htmlSpecific+isInternalAnchor                       2815      4501     0        0         0        0
-embeddedLang+embeddedLineOffset+htmlEmbedded+isFieldAccess+receiverRoot  31        25       866      0         0        0
-embeddedLang+embeddedLineOffset+htmlEmbedded+isFieldAccess  1         6        590      0         0        0
-bareRead+embeddedLang+embeddedLineOffset+htmlEmbedded+isFieldAccess+localBinding  0         0        0        0         1156     0
-bareRead+embeddedLang+embeddedLineOffset+htmlEmbedded+isFieldAccess+localBinding+localBindingScope  0         0        0        0         338      0
-bareRead+callReceiver+embeddedLang+embeddedLineOffset+htmlEmbedded+isFieldAccess+localBinding  0         0        0        0         241      0
-chainRoot+embeddedLang+embeddedLineOffset+htmlEmbedded+isFieldAccess+localBinding  0         0        0        0         150      0
-chainRoot+embeddedLang+embeddedLineOffset+htmlEmbedded+isFieldAccess+localBinding+localBindingScope  0         0        0        0         107      0
-bareRead+callReceiver+embeddedLang+embeddedLineOffset+htmlEmbedded+isFieldAccess+localBinding+localBindingScope  0         0        0        0         92       0
-embeddedLang+embeddedLineOffset+htmlEmbedded+isTemplateInterpolation+localBinding  0         0        0        0         37       0
-bareRead+callReceiver+embeddedLang+embeddedLineOffset+htmlEmbedded+importedBinding+isFieldAccess  0         0        0        0         3        0
+calls         bindReason+calleeExpression+embeddedLang+embeddedLineOffset+htmlEmbedded+javascriptUnresolvedReceiver  15        2        1945     0         0        0
+calls         calleeExpression+embeddedLang+embeddedLineOffset+htmlEmbedded  335       0        286      0         0        0
+calls         bindReason+calleeExpression+embeddedLang+embeddedLineOffset+htmlEmbedded+owner+ownerEvidence  0         0        122      0         0        0
+calls         bindReason+calleeExpression+embeddedLang+embeddedLineOffset+htmlEmbedded  1         0        72       0         0        0
+calls         bindReason+calleeExpression+embeddedLang+embeddedLineOffset+hostGlobal+htmlEmbedded+javascriptUnresolvedReceiver  0         0        2        0         0        0
+calls         calleeExpression+embeddedLang+embeddedLineOffset+htmlEmbedded+localBinding  0         0        0        0         220      0
+calls         bindReason+calleeExpression+embeddedLang+embeddedLineOffset+htmlEmbedded+javascriptUnresolvedReceiver+receiverImport+receiverImportBinding+receiverImportSpecifier  0         0        0        0         2        0
+uses          confidenceReason+htmlSpecific+isNavigation+resourceType  4         14       8645     0         0        0
+uses          htmlSpecific+resourceType                           0         0        7587     0         0        0
+uses          htmlSpecific+isInternalAnchor                       2815      4501     0        0         0        0
+uses          bindReason+embeddedLang+embeddedLineOffset+htmlEmbedded+isFieldAccess+receiverRoot  31        25       866      0         0        0
+uses          bindReason+embeddedLang+embeddedLineOffset+htmlEmbedded+isFieldAccess  1         6        590      0         0        0
+uses          bareRead+embeddedLang+embeddedLineOffset+htmlEmbedded+isFieldAccess+localBinding  0         0        0        0         1156     0
+uses          bareRead+embeddedLang+embeddedLineOffset+htmlEmbedded+isFieldAccess+localBinding+localBindingScope  0         0        0        0         338      0
+uses          bareRead+callReceiver+embeddedLang+embeddedLineOffset+htmlEmbedded+isFieldAccess+localBinding  0         0        0        0         241      0
+uses          chainRoot+embeddedLang+embeddedLineOffset+htmlEmbedded+isFieldAccess+localBinding  0         0        0        0         150      0
+uses          chainRoot+embeddedLang+embeddedLineOffset+htmlEmbedded+isFieldAccess+localBinding+localBindingScope  0         0        0        0         107      0
+uses          bareRead+callReceiver+embeddedLang+embeddedLineOffset+htmlEmbedded+isFieldAccess+localBinding+localBindingScope  0         0        0        0         92       0
+uses          embeddedLang+embeddedLineOffset+htmlEmbedded+isTemplateInterpolation+localBinding  0         0        0        0         37       0
+uses          bareRead+callReceiver+embeddedLang+embeddedLineOffset+htmlEmbedded+importedBinding+isFieldAccess  0         0        0        0         3        0
   ⋯ OMITTED   13 further marker set(s) NOT printed above          836       33       676      2140      0        0
                 ^ add these to the rows above or the type will not
-embeddedLang+embeddedLineOffset+htmlEmbedded+importSource+importSpecifier+isCssImport  0         0        2        0         0        0
-embeddedLang+embeddedLineOffset+htmlEmbedded+importedBindings+isDynamicImport+module+unresolved  0         0        1        0         0        0
-embeddedLang+embeddedLineOffset+htmlEmbedded+importedBindings+isRequire+module+unresolved  0         0        1        0         0        0
-declaredKind+declaredName+embeddedLang+embeddedLineOffset+htmlEmbedded+importedBindings+module  0         0        1        0         0        0
-declaredKind+declaredName+embeddedLang+embeddedLineOffset+htmlEmbedded+importedBindings+module+unresolved  0         0        1        0         0        0
-htmlSpecific+idrefKind+idrefList+isIdref            51        324      0        0         0        0
-embeddedLang+embeddedLineOffset+htmlEmbedded        0         0        29       0         0        0
-embeddedLang+embeddedLineOffset+htmlEmbedded+localBinding  0         0        0        0         5        0
+imports       embeddedLang+embeddedLineOffset+htmlEmbedded+importSource+importSpecifier+isCssImport  0         0        2        0         0        0
+imports       embeddedLang+embeddedLineOffset+htmlEmbedded+importedBindings+isDynamicImport+module+unresolved  0         0        1        0         0        0
+imports       embeddedLang+embeddedLineOffset+htmlEmbedded+importedBindings+isRequire+module+unresolved  0         0        1        0         0        0
+imports       declaredKind+declaredName+embeddedLang+embeddedLineOffset+htmlEmbedded+importedBindings+module  0         0        1        0         0        0
+imports       declaredKind+declaredName+embeddedLang+embeddedLineOffset+htmlEmbedded+importedBindings+module+unresolved  0         0        1        0         0        0
+references    htmlSpecific+idrefKind+idrefList+isIdref            51        324      0        0         0        0
+instantiates  embeddedLang+embeddedLineOffset+htmlEmbedded        0         0        29       0         0        0
+instantiates  embeddedLang+embeddedLineOffset+htmlEmbedded+localBinding  0         0        0        0         5        0
 --------------------------------------------------------------------------------------------------------------------------
 extClaim = a claim on this marker set the project VERIFIED or that no check can reach · binding = edges on this marker set SPELLED as a binding · cause = edges on this marker set whose analyzer DECLARED why it could not reach the base (bucket 3; never a resolution, and its own column so it cannot be mistaken for one). Grouped by KEY only: a value would split one marker into a signature per symbol it names.
 

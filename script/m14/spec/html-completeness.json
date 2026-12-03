@@ -64,7 +64,23 @@
       {
         "label": "part_of",
         "evidence": "grammar-remedy-ruled",
-        "from": "RULED UNDECIDABLE — THE LADDER WAS WALKED AND THE NAMED RUNGS WERE UNAVAILABLE. THE CONSTRUCT: `part_of` names a PART — a file that shares its compilation unit's single scope, imports nothing, and cannot be resolved as a separate module (src/ast/types.ts). R1 UNAVAILABLE: the html lane's grammar is a MARKUP grammar — the SERVED build declares 26 named slots over 41 ids and 19 DISTINCT named node types (validation/m14/measurements/html-grammar-nodes.json, served digest 11b3405c1543), and 0 of them is a part/include/declaration construct; the same holds for the three delegate grammars the seam uses (javascript and typescript have each published their own measured `part_of` rulings on exactly this ground, and css is a stylesheet language with no unit inclusion). R2 UNAVAILABLE FOR A CORRECT IMPLEMENTATION, AND THIS IS THE MEASURED REASON: the construct's real spelling DOES occur in the admitted set — the bare line-initial `include <path>` form, 379 sites over 127 files (script/m14/html-extended-construct-probe.ts's own census, 8,888 admitted files) — but THE SPELLING IS NOT THE SEMANTICS: a PUG `include` is a textual, scope-sharing include (a part), while the SAME bare line in an .html file (the bulma docs' `_includes/` tree) is a static-site-generator partial rendered with the caller's context (an import, with its own scope) — 120 of the 379 sites are in .html files, 252 in .pug. A tree-sitter grammar is given BYTES AND NOTHING ELSE and cannot see a file's DIALECT, so a patched html grammar would have to assign ONE meaning to a construct whose meaning is a property of the dialect; the only available discriminator is the file extension, which is a ROUTING fact and not a property of the construct. R3 UNAVAILABLE: the construct's bytes arrive in the tree as `text`, which THIS SPEC classifies as a literal (see internal_silent), the analyzer's own header states the file is 'pure tree-sitter AST extraction ... fully regex-free' (src/ast/real-html-analyzer.ts:2-4), and the lane's own HTML-IDENTITY rule states that 'Template elements/attributes/directives are NEVER symbols' (src/ast/real-html-analyzer.ts:61-64) — there is NO NODE for the construct, and manufacturing one by scanning text would be a text extraction rather than an AST read. THE NEAR MISS, NAMED AND COUNTED: the template-language include/extends/partial family — 1,920 directives over 618 files of the admitted population (validation/m14/measurements/html-extended-constructs-2026-10-22.txt), in disjoint buckets: `{% include %}` 1,265, pug `include` 320, `{% extends %}` 251, pug `extends` 64, handlebars-style `{{> partial}}` 11, `{% import %}` 5, `{% from %}` 3, `<link rel=\"import\">` 1; and the bare form, 379 sites over 127 files (.pug 252 over 64 files, .html 120 over 57 files, .erb 6 over 5 files, .xhtml 1 over 1 file). THE FALSIFIER NAMES A COUNTED CONSTRUCT: a `part_of` row published by the html analyzer over the admitted population — the construct counter is the census's own `part directives` count — 0 in 0 files over 13,768 embedded blocks in 4,644 files of the admitted population (validation/m14/measurements/html-extended-constructs-2026-10-22.txt) — and the 320 pug `include` sites the census counts; the RUN falsifier is the html arm's own `part_of` row over the whole admitted population, which reads 0 edges (validation/m14/measurements/html-arm-closure-2026-10-22.json); RUN FALSIFIER: the html arm over the whole admitted population, where a non-zero `part_of` row falsifies this ruling. THE DISCLOSURE THE RULING OBLIGES: the admitted population carries 2,070 template-dialect files (23% of it) whose template constructs NO FLEET LANE MODELS, and the html analyzer's markup reading of those files is partly bypassed — on spectre/docs/src/elements/forms.pug it publishes 14 symbols and 20 relationships and reports a parse ERROR spanning lines 232-725 of 725. That is a FLEET COVERAGE GAP, reported to the Lead, and this cell does not absorb it."
+        "from": "RULED UNDECIDABLE — THE LADDER WAS WALKED AND THE NAMED RUNGS WERE UNAVAILABLE. THE CONSTRUCT: `part_of` names a PART — a file that shares its compilation unit's single scope, imports nothing, and cannot be resolved as a separate module (src/ast/types.ts). R1 UNAVAILABLE: the html lane's grammar is a MARKUP grammar — the SERVED build declares 26 named slots over 41 ids and 19 DISTINCT named node types (validation/m14/measurements/html-grammar-nodes.json, served digest 11b3405c1543), and 0 of them is a part/include/declaration construct; the same holds for the three delegate grammars the seam uses (javascript and typescript have each published their own measured `part_of` rulings on exactly this ground, and css is a stylesheet language with no unit inclusion). R2 UNAVAILABLE FOR A CORRECT IMPLEMENTATION, AND THIS IS THE MEASURED REASON: the construct's real spelling DOES occur in the admitted set — the bare line-initial `include <path>` form, 379 sites over 127 files (script/m14/html-extended-construct-probe.ts's own census, 8,888 admitted files) — but THE SPELLING IS NOT THE SEMANTICS: a PUG `include` is a textual, scope-sharing include (a part), while the SAME bare line in an .html file (the bulma docs' `_includes/` tree) is a static-site-generator partial rendered with the caller's context (an import, with its own scope) — 120 of the 379 sites are in .html files, 252 in .pug. A tree-sitter grammar is given BYTES AND NOTHING ELSE and cannot see a file's DIALECT, so a patched html grammar would have to assign ONE meaning to a construct whose meaning is a property of the dialect; the only available discriminator is the file extension, which is a ROUTING fact and not a property of the construct. R3 UNAVAILABLE: the construct's bytes arrive in the tree as `text`, which THIS SPEC classifies as a literal (see internal_silent), the analyzer's own header states the file is 'pure tree-sitter AST extraction ... fully regex-free' (src/ast/real-html-analyzer.ts:2-4), and the lane's own HTML-IDENTITY rule states that 'Template elements/attributes/directives are NEVER symbols' (src/ast/real-html-analyzer.ts:61-64) — there is NO NODE for the construct, and manufacturing one by scanning text would be a text extraction rather than an AST read. THE NEAR MISS, NAMED AND COUNTED: the template-language include/extends/partial family — 1,920 directives over 618 files of the admitted population (validation/m14/measurements/html-extended-constructs-2026-10-22.txt), in disjoint buckets: `{% include %}` 1,265, pug `include` 320, `{% extends %}` 251, pug `extends` 64, handlebars-style `{{> partial}}` 11, `{% import %}` 5, `{% from %}` 3, `<link rel=\"import\">` 1; and the bare form, 379 sites over 127 files (.pug 252 over 64 files, .html 120 over 57 files, .erb 6 over 5 files, .xhtml 1 over 1 file). THE FALSIFIER NAMES A COUNTED CONSTRUCT: a `part_of` row published by the html analyzer over the admitted population — the construct counter is the census's own `part directives` count — 0 in 0 files over 13,768 embedded blocks in 4,644 files of the admitted population (validation/m14/measurements/html-extended-constructs-2026-10-22.txt) — and the 320 pug `include` sites the census counts; the RUN falsifier is the html arm's own `part_of` row over the whole admitted population, which reads 0 edges (validation/m14/measurements/html-arm-closure-2026-10-22.json); RUN FALSIFIER: the html arm over the whole admitted population, where a non-zero `part_of` row falsifies this ruling. THE DISCLOSURE THE RULING OBLIGES: the admitted population carries 2,070 template-dialect files (23% of it) whose template constructs NO FLEET LANE MODELS, and the html analyzer's markup reading of those files is partly bypassed — on spectre/docs/src/elements/forms.pug it publishes 14 symbols and 20 relationships and reports a parse ERROR spanning lines 232-725 of 725. That is a FLEET COVERAGE GAP, reported to the Lead, and this cell does not absorb it.",
+        "confirmed_2026_12_02": {
+          "run": "bun run validation/m14/tmp/contains-nesting-probe.mts",
+          "population": "the current arm: 761,649 edges over 8,879 admitted files / 93 repos (validation/m14/measurements/html-arm-closure-2026-10-22.json)",
+          "part_of_edges": 0,
+          "nearest_construct": "contains on the addressable-ancestor chain, 171,254 edges, 100% resolved — the ruling rests on this being the DOM hierarchy and NOT a compilation unit",
+          "what_was_re_verified": "A planted document with <html><head><title><body><div id=main><p id=p> now reports symbols {x, main, p} and contains {x->main, main->p}: the ANONYMOUS structural elements <html>/<head>/<body> do not become symbols, so the containment chain skips them and a `part_of` reading has nothing to attach to. No part_of edge is emitted in either direction.",
+          "assertions": [
+            "an addressable child is contained by its addressable ancestor",
+            "an anonymous structural element does NOT become a symbol",
+            "no part_of edge is emitted",
+            "the document module is the root"
+          ],
+          "assertions_passing": "4/4",
+          "falsifier": "A document in which <html>/<head>/<body> DO become symbols would give `part_of` a candidate the ruling says does not exist — the instrument would report it. So a non-zero symbol count for those three tags on any admitted file falsifies the ruling.",
+          "ruling_stands": true
+        }
       }
     ],
     "corpusUnexercised": [
@@ -166,6 +182,89 @@
         "edges": 0,
         "files": 0,
         "_why": "THE PREDICATE COULD HAVE RETURNED NON-ZERO, and what it looked for is named: the delegate's discriminator is POSITIONAL — a call IN the heritage clause IS the mixin — so the census counts the `class_heritage` clauses the discriminator is read over, and found 0 in 0 files over 13,768 blocks in 4,644 files (validation/m14/measurements/html-extended-constructs-2026-10-22.txt): the whole admitted population has NO class heritage at all to be a mixin in. The PATHWAY is not what is missing: validation/m14/fixtures/html/embedded-extended-types.html PASSES and pins the row by name, by direction and by meta.embeddedLang=\"js\", publishing `mixes_in Record → Timestamped` AND `extends Record → Base` AND `calls Record → Timestamped` from the same clause, and a FIRED CONTROL — deleting `extends Timestamped(Base)` — fails the `mixes_in` pin and no other."
+      }
+    },
+    "causeRulings": {
+      "_description": "CAUSE RULINGS (2026-12-02, wave 3). The arbiter's clause 2 asks that every ambiguous/unresolved edge be classified by a NAMED cause with a measured count, and clause 3 asks that each cause be either fixed over the same population or ruled with a RUN FALSIFIER. BEFORE this block html's spec carried ONE design decision (HTML-D1) and `causeOK = 0`, so clauses 2 and 3 read `ok` for a reason that was NOT an achievement: no edge carried a declared cause, so there was nothing to classify and nothing to rule. THIS LANE CANNOT EMIT THE CAUSE CLAIM AT ALL — `CAUSE_CLAIM_KEY` is `baseBeyondRunScope`, a statement about a HERITAGE BASE the run could not reach, and html has no heritage construct: its `extends` row is 0 over the whole population and `real-html-analyzer.ts` names RelationshipType.Extends exactly once, at :2235, only to NAVIGATE a delegate row. ⇒ THE RESIDUAL IS PRICED BY CARRIER INSTEAD, and the partition below is EXACT: 63,428 + 12,543 + 15,719 + 474 = 92,164, re-derived from the row counts on the d3 arm and not adjusted by hand.",
+      "_population": "WHOLE ADMITTED POPULATION: 8,879 gt-tracked files over 93 repositories, the router's thirteen HTML spellings, under the engine's 1 MB cap, walked as five disjoint slices of the gate's own sorted list. Arm: validation/m14/measurements/html-arm/chunk-{0,2000,4000,6000,8000}.txt merged by script/m14/html-arm-merge.ts into validation/m14/measurements/html-arm-closure-2026-10-22.json — 761,649 edges, resolved 195,834, collRes 150,456, amb(decl) 12,854, amb(kind) 8, unresolved 92,164, extOK 443,400, ext? 0, extFAIL 0, bindOK 17,397, bind? 0, bindFAIL 0, causeOK 0, causeFAIL 0, closure adds up EXACTLY. The per-row classification is over the FULL untruncated dump (BB_DUMP_LIMIT=1000000, 565,815 non-resolved rows) by validation/m14/tmp/html-residual-price.ts, which reads the disk to answer 'does this file exist' — never the analyzer's opinion.",
+      "_partition": "92,164 = FILE_IN_CORPUS 63,448 + FILE_OUTSIDE 12,627 + BARE_NAME 16,034 + NOT_NAME_SHAPED 55. The four classes are EXCLUSIVE and EXHAUSTIVE by construction: a target is path-shaped (then the disk decides in-corpus vs outside), identifier-shaped, or neither. No edge is counted twice and none is dropped. A target that exists AND is declared is already `resolved` and never reaches this partition.",
+      "_causeClaimUnavailable": "CAUSE_CLAIM_KEY = \"baseBeyondRunScope\" (script/m14/incoming-rule.ts:381) requires the declared reason to be identifier-shaped AND to be the target's OWN OWNER — a heritage-base statement. HTML constructs no `extends` edge anywhere (0 over the whole population; the one Extends mention in src/ast/real-html-analyzer.ts:2235 is `if (r?.type !== ASTEngine.RelationshipType.Extends) continue`, a delegate-row navigation). ⇒ causeOK is 0 BY CONSTRUCTION, not by omission, and emitting the claim on any unresolved edge would be a claim the arbiter is entitled to refute — the bindFAIL class this lane's wave-2 fix removed. THE RESIDUAL IS THEREFORE PRICED BY CARRIER, which is what a machine gate reading this block should see.",
+      "classes": {
+        "FILE_IN_CORPUS": {
+          "count": 63448,
+          "labels": {
+            "uses": 63447,
+            "imports": 1
+          },
+          "extensions": {
+            "js": 31191,
+            "css": 22080,
+            "svg": 4282,
+            "(none)": 3731,
+            "png": 1675,
+            "json": 361,
+            "ico": 68,
+            "jpg": 22,
+            "gif": 10,
+            "webmanifest": 2,
+            "jpeg": 1,
+            "html": 1,
+            "htm": 62,
+            "shtml": 18,
+            "php": 6,
+            "br": 3,
+            "dart": 1
+          },
+          "locality": {
+            "same-directory": 490,
+            "elsewhere-in-repo": 62958,
+            "_note": "Measured on the pre-query-strip classifier; the strip moves 20 rows into this class without changing which directory they resolve in. The SAME-DIRECTORY subset is the strongest case and it is only 0.8% of the class — the reference is overwhelmingly a `../` path."
+          },
+          "what": "An unresolved edge whose target file EXISTS ON DISK relative to the referring document. 63,427 are `uses` and 1 is an `imports` row; exactly ONE is an HTML document — the documented over-cap `dart-sdk/third_party/trace_viewer_full.html` (2.62 MB), which is correctly unclaimed.",
+          "why_still_unresolved": "The gate's `facts.files` is built from `admitted` ONLY (script/m14/incoming-gate.ts:630 `for (const abs of admitted) { …files.add(rel) }`), and `admitted` is THIS LANE's list — the thirteen HTML spellings. A `.css`/`.js`/`.svg` beside the document is therefore structurally ABSENT from the list that must confirm the claim, while an HTML document beside it IS present and DOES verify. An html document's real references are overwhelmingly to non-HTML files, which is why this lane's resolved share is 25.7% and css's is 98.9%.",
+          "claimsProvenByExecution": {
+            "importProjectFile": "REFUTED on every resource target — verified by execution in validation/m14/tmp/html-resource-claim-arms.mts against three real files (main.css, main.js, logo-icon.svg): all three read externalRefuted because facts.files is admission-scoped. Publishing it would move extFAIL to 63,428, not to 0. CONTROL: the same claim on an ADMITTED html document reads externalVerified, so the arm is not broken — the fact list is.",
+            "sourcePathClaim": "VERIFIES on every resource target, BY ASSERTING A FALSEHOOD — its polarity is inverted and its candidates are SPELLING-based (sourcePathCandidates: the string, ./ stripped, ../ stripped, segments joined, basename), so `../styles/main.css` never equals the repo-relative `docs/api/styles/main.css` the facts hold and the claim verifies for the wrong reason. A verified false claim is laundering, and it is the defect class this lane exists to remove."
+          },
+          "falsifier": "A run in which facts.files carries the lane's RESOURCE files and the analyzer publishes `importProjectFile` on resource targets: extOK should rise by ~63,428 with extFAIL staying 0. A rise in extOK WITHOUT extFAIL moving confirms the diagnosis (a fact-list defect, not a lane defect); extFAIL rising instead falsifies it and means the analyzer's rebase is wrong.",
+          "ruling": "FILE A GATE DEFECT, NOT A LANE DEFECT. Fix is script/m14/** (`projectFactsForFiles` must carry the lane's resource files) — not this lane's to edit. The analyzer's behaviour is correct and was proven so by both arms above. Priced at 63,428.",
+          "run": "validation/m14/tmp/html-resource-claim-arms.mts (both arms + fired control) · validation/m14/tmp/html-residual-price.ts (the count) · bun run script/m14/html-arm-merge.ts (the population)."
+        },
+        "FILE_OUTSIDE": {
+          "count": 12627,
+          "labels": {
+            "uses": 12620,
+            "imports": 7
+          },
+          "what": "An unresolved edge whose path-shaped target does NOT exist on disk relative to the document — 3,251 are `.html` pages absent from the corpus, the rest are assets and extensionless paths.",
+          "why_still_unresolved": "The document names a path this corpus does not carry. That is a fact about the corpus, not a limitation of the analyzer: an `href`/`src` to a file that is not here is honestly unresolved, and no claim may be published for it because `verifyFileClaim` REFUTES a claim whose candidate the project does not admit.",
+          "falsifier": "A FILE_OUTSIDE target that a `git ls-tree` of the row's own repository shows as tracked would be FILE_IN_CORPUS — the instrument would move it. So FILE_OUTSIDE > 0 alongside a tracked-but-absent file count of 0 falsifies the class.",
+          "ruling": "HONEST NON-RESOLUTION, priced. Navigation to a URL that is not a file is a real edge and correctly not an import.",
+          "run": "validation/m14/tmp/html-residual-price.ts over the five-chunk dump."
+        },
+        "BARE_NAME": {
+          "count": 16034,
+          "labels": {
+            "uses": 11124,
+            "calls": 4866,
+            "instantiates": 42,
+            "exports": 1,
+            "references": 1
+          },
+          "what": "An identifier-shaped target that names no declaration anywhere in the edge's own project. 4,910 of these are DELEGATE-only labels that html never constructs itself (calls 4,866 · instantiates 42 · exports 1 · references 1 — every one arrives through the inline-<script> seam); `uses` 11,124 mixes html-own attribute values with delegate bare reads. `$` counts as an identifier character — 315 targets (`$`, `$RS`, `$metadata$`) are real JavaScript identifiers and the first classifier's exclusion of `$` was a defect, not a finding.",
+          "why_still_unresolved": "The name is a local, a parameter, a runtime value or a member of an object the file never declares — none of which this family publishes as a symbol. html's OWN subset is the `class` trap, and it is measured: `class=\"btn\"` produces NO symbol and NO edge (validation/m14/tmp/class-trap-probe.ts: `symbols: x, go`, `edges: contains:go uses:page.html`), so the class token never enters this class at all.",
+          "falsifier": "A BARE_NAME target that IS declared in its own project would be `resolved`/`amb(decl)` by the count model and never reach the unresolved column. So a BARE_NAME count that survives a whole-project name lookup is a priced gap, not a missed declaration; if a named target were found declared and still unresolved, that is a resolver defect.",
+          "ruling": "PRICED GAP. A resolution here would need a local/parameter/binding vocabulary this family does not publish (DARTD8), which is a CLAIM kind, not a spelling rule.",
+          "run": "validation/m14/tmp/class-trap-probe.ts (the negative, by execution) · validation/m14/tmp/html-residual-price.ts (the count)."
+        },
+        "NOT_NAME_SHAPED": {
+          "count": 55,
+          "what": "A target that is neither a path nor a name: a `javascript:` scheme (35), a fragment (`#forms`), an Ant/Dart template (`@tester1.js@`), a `$relpath^…` macro. These name no file and no declaration, so both models correctly decline them.",
+          "why_still_unresolved": "A `javascript:` href is a SCRIPT, not a dependency — the analyzer refuses it by the scheme contract (HTML-D1's decode runs before scheme detection for exactly this reason). The remaining 20 are template placeholders that this grammar cannot resolve.",
+          "falsifier": "A NOT_NAME_SHAPED target that is identifier-shaped or path-shaped after quote/fragment stripping would belong to another class — the instrument would move it. A non-zero count here with zero schemes and zero fragments in the corpus falsifies the class.",
+          "ruling": "HONEST NON-RESOLUTION, priced.",
+          "run": "validation/m14/tmp/html-residual-price.ts."
+        }
       }
     }
   }

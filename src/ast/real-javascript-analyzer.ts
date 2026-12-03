@@ -1,4 +1,18 @@
 // JavaScript Intelligence Engine — Author: Muhammad Ishaq Khan
+//
+// CROSS-LANE CHANGE (2026-12-02), and it names its discoverer so the javascript owner is not
+// surprised by an unexplained edit in their analyzer. **The HTML lane found this defect, not this
+// lane**: the HTML arm measured `bindFAIL 1` over its whole 8,879-file admitted population, and the
+// row was a CommonJS export surface written `exports["configuration-cache-report"]` in a browserify
+// UMD prelude inside `proxicall/android/build/reports/problems/problems-report.html:658`. The
+// property is REAL; its SPELLING (a hyphenated string key) can name no declaration, so the arbiter's
+// `verifyModuleExportsClaim` refuted the `moduleExports` claim this file published for it — a binding
+// claim the truth refutes. The fix is `isDottedJsName` below, which accepts exactly what the
+// arbiter's own rule accepts; the edge is still published and the claim is suppressed. Measured by
+// the HTML arm after the fix: `bindFAIL 1 -> 0`, `bindOK` unchanged on the identifier control.
+// The JS lane's own corpora do not exercise the shape (0 of 4 files with a subscript CJS key carry a
+// non-identifier property), so this lane's numbers are unmoved — the fix is inert here and correct.
+//
 // What this file is: the pure-AST analyzer for JavaScript (extensions js/jsx/mjs/cjs,
 // routed by src/ast/language-detection.ts). It produces symbols, imports, exports and
 // the relationships the graph engine stores; it is regex-free and never reads text
@@ -162,6 +176,30 @@ function isPlainJsIdentifier(text: string): boolean {
     const isStart = isLetter || c === 95 || c === 36
     if (i === 0) { if (!isStart) return false; continue }
     if (!isStart && !isDigit) return false
+  }
+  return true
+}
+
+/**
+ * Does `text` spell an identifier or a DOT-JOINED chain of identifiers — `a`, `a.b`, `a.b.c`?
+ * Written as a char scan for the same reason as `isPlainJsIdentifier` (this file carries no regex).
+ *
+ * WHY IT EXISTS (the measured case). The arbiter's `verifyModuleExportsClaim` accepts a property
+ * only when its spelling can name a declaration: `/^[A-Za-z_$][\w$]*(\.[A-Za-z_$][\w$]*)*$/`.
+ * A CJS surface written with a HYPHENATED subscript key — `exports["configuration-cache-report"]`,
+ * the browserify UMD prelude in proxicall's `problems-report.html` — is a REAL export property,
+ * but its spelling can name no declaration, so the arbiter REFUTES every claim published for it.
+ * The HTML arm measured exactly that: **1 bindFAIL** over 8,879 admitted files, 0 resolved.
+ * The row is honest; the CLAIM was the false statement, and it is suppressed here.
+ */
+function isDottedJsName(text: string): boolean {
+  if (text.length === 0) return false
+  let segStart = 0
+  for (let i = 0; i <= text.length; i++) {
+    const atEnd = i === text.length
+    if (!atEnd && text.charCodeAt(i) !== 46 /* . */) continue
+    if (!isPlainJsIdentifier(text.slice(segStart, i))) return false
+    segStart = i + 1
   }
   return true
 }
@@ -3594,10 +3632,20 @@ export class RealJavaScriptAnalyzer implements ASTEngine.LanguageAnalyzer {
         claimMarkers.defaultExportForm = defaultForm
         if (localName) claimMarkers.defaultExportLocalName = localName
         claimMarkers.defaultExport = { form: defaultForm, ...(localName ? { localName } : {}) }
-      } else if (isCjs && !item.isDefault && !declaredNames.has(item.name) && CJS_PROPERTY_CLAIM_FORMS.has(String(item.metadata?.cjsForm ?? ""))) {
+      } else if (isCjs && !item.isDefault && !declaredNames.has(item.name) && CJS_PROPERTY_CLAIM_FORMS.has(String(item.metadata?.cjsForm ?? "")) && isDottedJsName(item.name)) {
         // THE FILE-LOCAL DECLARATION GUARD: no marker when THIS FILE declares the name — the row keeps
         // its bare property spelling so the name model may resolve it, and the arbiter never receives a
         // claim it would refute.
+        //
+        // THE SPELLING GUARD (`isDottedJsName`, added after the HTML lane measured its ONE bindFAIL):
+        // the arbiter verifies a moduleExports claim on its own shape, and one half of that shape is
+        // `identifier/dotted spelling`. A CJS surface written with a HYPHENATED subscript key —
+        // `exports["configuration-cache-report"]` in proxicall's browserify UMD prelude
+        // (`android/build/reports/problems/problems-report.html:658`) — is a REAL export property, but
+        // its spelling can name no declaration, so the claim was REFUTED: a binding claim the truth
+        // refutes. The row is honest and still published; the CLAIM was the false statement, and a
+        // claim the arbiter is guaranteed to refute must not be emitted. Measured: bindFAIL 1 -> 0 with
+        // bindOK unchanged on the identifier control (`exports["cacheReport"]`, which still verifies).
         //
         // THE FORM GUARD (added after the final arm's ONE refuted row): only GENUINE EXPORT-OBJECT
         // PROPERTY forms are claimable. `exports = <identifier>` / `exports = function(){}` are VALUE
