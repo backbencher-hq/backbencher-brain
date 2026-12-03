@@ -1,0 +1,36 @@
+control: foreign-call detector FIRES on ccall / @ccall / pyimport / PythonCall and stays SILENT on a plain julia call — 6 planted cases, all 6 correct
+julia cross-language census — 120 of 941 admitted file(s) (repo=julia), parsed 120, threw 0, edges 35862
+
+ARM A — CAN THE ANALYZER SPEAK THE SEAM'S OWN VOCABULARY?
+  metadata.ffi               NEVER WRITTEN by real-julia-analyzer.ts
+  metadata.bridgeMechanism   NEVER WRITTEN by real-julia-analyzer.ts
+  metadata.generatedFrom     NEVER WRITTEN by real-julia-analyzer.ts
+  isForeignCall              WRITTEN
+  foreignSymbol              WRITTEN
+
+ARM B — DOES THE EDGE CARRY A SYMBOL THE SEAM CAN MARK?
+  foreign rows emitted:            929
+    …targeting the julia function: 400  (calls -> ccall)
+    …targeting the FOREIGN symbol: 529  (calls -> the C name)
+  carrying metadata.ffi = 1:       0
+  metadata keys on those rows:     evidenceClass, foreignLibrary, foreignSymbol, isForeignCall, juliaSpecific, via
+  confidence values:               1
+
+ARM C — DOES ANYTHING NAME ANOTHER LANGUAGE'S FILE OR MODULE?
+  files whose TEXT contains ccall/@ccall: 0  (the seam cannot see text, only rows)
+  pyimport / PyCall / PythonCall rows:    0
+  part_of targets NOT ending .jl:         0
+
+FOREIGN-CALL ROWS, sampled:
+  ccall-foreign julia/base/array.jl:190 allocatedinline -> ccall conf=1 keys=evidenceClass,foreignLibrary,foreignSymbol,isForeignCall,juliaSpecific,via
+  ccall-foreign julia/base/array.jl:190 allocatedinline -> jl_stored_inline conf=1 keys=evidenceClass,foreignLibrary,foreignSymbol,isForeignCall,juliaSpecific,via
+  ccall-foreign julia/base/asyncevent.jl:27 AsyncCondition -> ccall conf=1 keys=evidenceClass,foreignLibrary,foreignSymbol,isForeignCall,juliaSpecific,via
+  ccall-foreign julia/base/asyncevent.jl:27 AsyncCondition -> uv_async_init conf=1 keys=evidenceClass,foreignLibrary,foreignSymbol,isForeignCall,juliaSpecific,via
+  ccall-foreign julia/base/asyncevent.jl:138 Timer -> ccall conf=1 keys=evidenceClass,foreignLibrary,foreignSymbol,isForeignCall,juliaSpecific,via
+  ccall-foreign julia/base/asyncevent.jl:138 Timer -> uv_timer_init conf=1 keys=evidenceClass,foreignLibrary,foreignSymbol,isForeignCall,juliaSpecific,via
+  ccall-foreign julia/base/asyncevent.jl:141 Timer -> uv_update_time conf=1 keys=evidenceClass,foreignLibrary,foreignSymbol,isForeignCall,juliaSpecific,via
+  ccall-foreign julia/base/asyncevent.jl:142 Timer -> uv_timer_start conf=1 keys=evidenceClass,foreignLibrary,foreignSymbol,isForeignCall,juliaSpecific,via
+
+VERDICT — measured, not projected:
+  cross-language rows this arm COULD contribute: 0
+  because armA ffi=false, armB foreign-with-ffi=0, armC pyimport rows=0

@@ -1,0 +1,3267 @@
+  qualified-name join: 0 row(s) resolved by the qualified-name join (the name model alone would not have resolved them) — slash branch: 0 of 0 row(s) asked · namespace branch: 0 of 2628 row(s) asked
+  case fold (project key space): 0 row(s) moved from unresolved to a declaration whose spelling differs only in case (this language is not opt-in: the fold is inert)
+  module-qualified resolution: 0 row(s) retargeted from '<Module>.<name>' to the leaf, because the claimed module's file is the ONE file in the repo declaring that name
+  module channel: 0 row(s) resolved through it — the claimed module's file declares the name once, so the qualified spelling names that declaration even where the bare name is NOT unique project-wide
+  module channel refusals: 0 row(s) where the module's file declares the name NOWHERE (a re-export, an unpublished record selector, or a class-instance name) and 0 where it declares it more than once
+  implements class-like resolution: 0 row(s) resolved by the class-like rule (the key's CLASS declarations under the bare, then the parenthesised, spelling; a member of the same name is not a rival for an `implements` row)
+{
+  "lang": "julia",
+  "population": {
+    "sampled": 73,
+    "parsed": 73,
+    "failed": 0,
+    "corpusTotal": 73,
+    "repos": 1,
+    "degraded": 0,
+    "degradedFiles": [],
+    "qualifiedNameAliases": 857,
+    "excluded": {
+      "absent": 0,
+      "overCap": 0,
+      "overCapLargest": 0,
+      "sizeCapBytes": 1048576
+    }
+  },
+  "verdict": "FAIL",
+  "reason": "CLAUSE 1 (every edge resolves, or carries a claim the project verifies) FAILS — 6801 ambiguous/unresolved + 0 refuted claim(s) + 0 claim(s) no check can reach (ext? 0, bind? 0)  --  1818 ambiguous + 4983 unresolved of 10287 edges, resolved against the file's OWN PROJECT (production's scope)",
+  "ambiguityMetric": "declarations (distinct-kind shown for comparison only)",
+  "resolutionScope": "per project (the repository a file belongs to) — parallel-indexer.resolveRelationships' scope",
+  "instrumentSelfTest": {
+    "ok": true,
+    "failures": []
+  },
+  "perType": {
+    "calls": {
+      "type": "calls",
+      "edges": 6007,
+      "project": {
+        "resolved": 1820,
+        "resolvedAmongCollision": 0,
+        "ambiguousByDecl": 1445,
+        "ambiguousByKind": 213,
+        "unresolved": 2709,
+        "markedExternal": 0,
+        "externalVerified": 0,
+        "externalVerifiedByOwner": 0,
+        "externalVerifiedByProjectFacts": 0,
+        "externalUnverified": 0,
+        "externalRefuted": 0,
+        "bindingVerified": 33,
+        "bindingRefuted": 0,
+        "bindingUnverified": 0,
+        "causeDeclared": 0,
+        "causeRefuted": 0,
+        "ambiguousNames": [
+          {
+            "name": "show",
+            "declarations": 7,
+            "kinds": "function"
+          },
+          {
+            "name": "DataFrame",
+            "declarations": 7,
+            "kinds": "class|function"
+          },
+          {
+            "name": "push!",
+            "declarations": 2,
+            "kinds": "function"
+          },
+          {
+            "name": "length",
+            "declarations": 7,
+            "kinds": "function"
+          },
+          {
+            "name": "copy",
+            "declarations": 6,
+            "kinds": "function"
+          },
+          {
+            "name": "index",
+            "declarations": 3,
+            "kinds": "function"
+          },
+          {
+            "name": "haskey",
+            "declarations": 4,
+            "kinds": "function"
+          },
+          {
+            "name": "rename!",
+            "declarations": 2,
+            "kinds": "function"
+          },
+          {
+            "name": "nrow",
+            "declarations": 3,
+            "kinds": "function"
+          },
+          {
+            "name": "_try_select_no_copy",
+            "declarations": 2,
+            "kinds": "function"
+          },
+          {
+            "name": "allunique",
+            "declarations": 2,
+            "kinds": "function"
+          },
+          {
+            "name": "unique",
+            "declarations": 2,
+            "kinds": "function"
+          },
+          {
+            "name": "map",
+            "declarations": 2,
+            "kinds": "function"
+          },
+          {
+            "name": "Vector",
+            "declarations": 2,
+            "kinds": "function"
+          },
+          {
+            "name": "deleteat!",
+            "declarations": 2,
+            "kinds": "function"
+          },
+          {
+            "name": "f",
+            "declarations": 2,
+            "kinds": "function|property"
+          },
+          {
+            "name": "select",
+            "declarations": 2,
+            "kinds": "function"
+          },
+          {
+            "name": "NamedTuple",
+            "declarations": 2,
+            "kinds": "function"
+          },
+          {
+            "name": "select!",
+            "declarations": 2,
+            "kinds": "function"
+          },
+          {
+            "name": "view",
+            "declarations": 3,
+            "kinds": "function"
+          },
+          {
+            "name": "firstindex",
+            "declarations": 3,
+            "kinds": "function"
+          },
+          {
+            "name": "lastindex",
+            "declarations": 3,
+            "kinds": "function"
+          },
+          {
+            "name": "rows",
+            "declarations": 2,
+            "kinds": "function|property"
+          },
+          {
+            "name": "insert!",
+            "declarations": 2,
+            "kinds": "function"
+          },
+          {
+            "name": "keys",
+            "declarations": 3,
+            "kinds": "function"
+          }
+        ],
+        "unresolvedNames": [
+          {
+            "name": "Threads.nthreads",
+            "type": "calls"
+          },
+          {
+            "name": "Random.seed!",
+            "type": "calls"
+          },
+          {
+            "name": "rand",
+            "type": "calls"
+          },
+          {
+            "name": "string",
+            "type": "calls"
+          },
+          {
+            "name": "belapsed",
+            "type": "calls"
+          },
+          {
+            "name": "BenchmarkGroup",
+            "type": "calls"
+          },
+          {
+            "name": "PooledArray",
+            "type": "calls"
+          },
+          {
+            "name": "typeof",
+            "type": "calls"
+          },
+          {
+            "name": "benchmarkable",
+            "type": "calls"
+          },
+          {
+            "name": "replace!",
+            "type": "calls"
+          },
+          {
+            "name": "levels",
+            "type": "calls"
+          },
+          {
+            "name": "joinpath",
+            "type": "calls"
+          },
+          {
+            "name": "dirname",
+            "type": "calls"
+          },
+          {
+            "name": "__FILE__",
+            "type": "calls"
+          },
+          {
+            "name": "isfile",
+            "type": "calls"
+          },
+          {
+            "name": "loadparams!",
+            "type": "calls"
+          },
+          {
+            "name": "BenchmarkTools.load",
+            "type": "calls"
+          },
+          {
+            "name": "tune!",
+            "type": "calls"
+          },
+          {
+            "name": "BenchmarkTools.save",
+            "type": "calls"
+          },
+          {
+            "name": "params",
+            "type": "calls"
+          },
+          {
+            "name": "run",
+            "type": "calls"
+          },
+          {
+            "name": "GC.gc",
+            "type": "calls"
+          },
+          {
+            "name": "assert",
+            "type": "calls"
+          },
+          {
+            "name": "maximum",
+            "type": "calls"
+          },
+          {
+            "name": "categorical",
+            "type": "calls"
+          }
+        ],
+        "refutedNames": [],
+        "causeNames": [],
+        "namesOmitted": {
+          "ambiguous": 662,
+          "unresolved": 2371,
+          "refuted": 0,
+          "cause": 0
+        },
+        "ambiguousWithClaim": {},
+        "resolvedWithClaim": {}
+      },
+      "pooled": {
+        "resolved": 1349,
+        "resolvedAmongCollision": 0,
+        "ambiguousByDecl": 1916,
+        "ambiguousByKind": 317,
+        "unresolved": 2709,
+        "markedExternal": 0,
+        "externalVerified": 0,
+        "externalVerifiedByOwner": 0,
+        "externalVerifiedByProjectFacts": 0,
+        "externalUnverified": 0,
+        "externalRefuted": 0,
+        "bindingVerified": 33,
+        "bindingRefuted": 0,
+        "bindingUnverified": 0,
+        "causeDeclared": 0,
+        "causeRefuted": 0,
+        "ambiguousNames": [
+          {
+            "name": "show",
+            "declarations": 7,
+            "kinds": "function"
+          },
+          {
+            "name": "DataFrame",
+            "declarations": 7,
+            "kinds": "class|function"
+          },
+          {
+            "name": "push!",
+            "declarations": 2,
+            "kinds": "function"
+          },
+          {
+            "name": "length",
+            "declarations": 7,
+            "kinds": "function"
+          },
+          {
+            "name": "copy",
+            "declarations": 6,
+            "kinds": "function"
+          },
+          {
+            "name": "names",
+            "declarations": 6,
+            "kinds": "function|property"
+          },
+          {
+            "name": "index",
+            "declarations": 3,
+            "kinds": "function"
+          },
+          {
+            "name": "_names",
+            "declarations": 4,
+            "kinds": "function"
+          },
+          {
+            "name": "eltype",
+            "declarations": 4,
+            "kinds": "function"
+          },
+          {
+            "name": "haskey",
+            "declarations": 4,
+            "kinds": "function"
+          },
+          {
+            "name": "rename!",
+            "declarations": 2,
+            "kinds": "function"
+          },
+          {
+            "name": "parent",
+            "declarations": 12,
+            "kinds": "function|property"
+          },
+          {
+            "name": "nrow",
+            "declarations": 3,
+            "kinds": "function"
+          },
+          {
+            "name": "ncol",
+            "declarations": 2,
+            "kinds": "function"
+          },
+          {
+            "name": "size",
+            "declarations": 8,
+            "kinds": "function"
+          },
+          {
+            "name": "similar",
+            "declarations": 2,
+            "kinds": "function"
+          },
+          {
+            "name": "isequal",
+            "declarations": 5,
+            "kinds": "function"
+          },
+          {
+            "name": "_try_select_no_copy",
+            "declarations": 2,
+            "kinds": "function"
+          },
+          {
+            "name": "last",
+            "declarations": 2,
+            "kinds": "function"
+          },
+          {
+            "name": "allunique",
+            "declarations": 2,
+            "kinds": "function"
+          },
+          {
+            "name": "unique",
+            "declarations": 2,
+            "kinds": "function"
+          },
+          {
+            "name": "propertynames",
+            "declarations": 5,
+            "kinds": "function"
+          },
+          {
+            "name": "map",
+            "declarations": 2,
+            "kinds": "function"
+          },
+          {
+            "name": "first",
+            "declarations": 2,
+            "kinds": "function"
+          },
+          {
+            "name": "Vector",
+            "declarations": 2,
+            "kinds": "function"
+          }
+        ],
+        "unresolvedNames": [
+          {
+            "name": "Threads.nthreads",
+            "type": "calls"
+          },
+          {
+            "name": "Random.seed!",
+            "type": "calls"
+          },
+          {
+            "name": "rand",
+            "type": "calls"
+          },
+          {
+            "name": "string",
+            "type": "calls"
+          },
+          {
+            "name": "belapsed",
+            "type": "calls"
+          },
+          {
+            "name": "BenchmarkGroup",
+            "type": "calls"
+          },
+          {
+            "name": "PooledArray",
+            "type": "calls"
+          },
+          {
+            "name": "typeof",
+            "type": "calls"
+          },
+          {
+            "name": "benchmarkable",
+            "type": "calls"
+          },
+          {
+            "name": "replace!",
+            "type": "calls"
+          },
+          {
+            "name": "levels",
+            "type": "calls"
+          },
+          {
+            "name": "joinpath",
+            "type": "calls"
+          },
+          {
+            "name": "dirname",
+            "type": "calls"
+          },
+          {
+            "name": "__FILE__",
+            "type": "calls"
+          },
+          {
+            "name": "isfile",
+            "type": "calls"
+          },
+          {
+            "name": "loadparams!",
+            "type": "calls"
+          },
+          {
+            "name": "BenchmarkTools.load",
+            "type": "calls"
+          },
+          {
+            "name": "tune!",
+            "type": "calls"
+          },
+          {
+            "name": "BenchmarkTools.save",
+            "type": "calls"
+          },
+          {
+            "name": "params",
+            "type": "calls"
+          },
+          {
+            "name": "run",
+            "type": "calls"
+          },
+          {
+            "name": "GC.gc",
+            "type": "calls"
+          },
+          {
+            "name": "assert",
+            "type": "calls"
+          },
+          {
+            "name": "maximum",
+            "type": "calls"
+          },
+          {
+            "name": "categorical",
+            "type": "calls"
+          }
+        ],
+        "refutedNames": [],
+        "causeNames": [],
+        "namesOmitted": {
+          "ambiguous": 561,
+          "unresolved": 2371,
+          "refuted": 0,
+          "cause": 0
+        },
+        "ambiguousWithClaim": {},
+        "resolvedWithClaim": {}
+      },
+      "marks": {},
+      "intent": {
+        "intended": 0,
+        "sameFileUnproven": 950,
+        "arbitraryTwin": 2315,
+        "noDeclaration": 2742
+      },
+      "noTarget": 0
+    },
+    "uses": {
+      "type": "uses",
+      "edges": 1308,
+      "project": {
+        "resolved": 528,
+        "resolvedAmongCollision": 0,
+        "ambiguousByDecl": 144,
+        "ambiguousByKind": 59,
+        "unresolved": 636,
+        "markedExternal": 0,
+        "externalVerified": 0,
+        "externalVerifiedByOwner": 0,
+        "externalVerifiedByProjectFacts": 0,
+        "externalUnverified": 0,
+        "externalRefuted": 0,
+        "bindingVerified": 0,
+        "bindingRefuted": 0,
+        "bindingUnverified": 0,
+        "causeDeclared": 0,
+        "causeRefuted": 0,
+        "ambiguousNames": [
+          {
+            "name": "x",
+            "declarations": 2,
+            "kinds": "property"
+          },
+          {
+            "name": "view",
+            "declarations": 3,
+            "kinds": "function"
+          },
+          {
+            "name": "cols",
+            "declarations": 7,
+            "kinds": "property"
+          },
+          {
+            "name": "f",
+            "declarations": 2,
+            "kinds": "function|property"
+          },
+          {
+            "name": "setindex!",
+            "declarations": 5,
+            "kinds": "function"
+          },
+          {
+            "name": "summary",
+            "declarations": 5,
+            "kinds": "function"
+          },
+          {
+            "name": "combine",
+            "declarations": 2,
+            "kinds": "function"
+          },
+          {
+            "name": "first",
+            "declarations": 2,
+            "kinds": "function"
+          },
+          {
+            "name": "idx",
+            "declarations": 3,
+            "kinds": "function|property"
+          },
+          {
+            "name": "starts",
+            "declarations": 2,
+            "kinds": "function|property"
+          },
+          {
+            "name": "ends",
+            "declarations": 2,
+            "kinds": "function|property"
+          },
+          {
+            "name": "names",
+            "declarations": 6,
+            "kinds": "function|property"
+          },
+          {
+            "name": "setproperty!",
+            "declarations": 3,
+            "kinds": "function"
+          },
+          {
+            "name": "deleteat!",
+            "declarations": 2,
+            "kinds": "function"
+          },
+          {
+            "name": "empty!",
+            "declarations": 2,
+            "kinds": "function"
+          },
+          {
+            "name": "push!",
+            "declarations": 2,
+            "kinds": "function"
+          },
+          {
+            "name": "insert!",
+            "declarations": 2,
+            "kinds": "function"
+          },
+          {
+            "name": "col",
+            "declarations": 3,
+            "kinds": "property"
+          },
+          {
+            "name": "last",
+            "declarations": 2,
+            "kinds": "function"
+          },
+          {
+            "name": "rows",
+            "declarations": 2,
+            "kinds": "function|property"
+          },
+          {
+            "name": "parent",
+            "declarations": 12,
+            "kinds": "function|property"
+          },
+          {
+            "name": "outer",
+            "declarations": 2,
+            "kinds": "property|variable"
+          },
+          {
+            "name": "inner",
+            "declarations": 2,
+            "kinds": "property|variable"
+          },
+          {
+            "name": "Index",
+            "declarations": 2,
+            "kinds": "class|function"
+          },
+          {
+            "name": "i",
+            "declarations": 2,
+            "kinds": "function|property"
+          }
+        ],
+        "unresolvedNames": [
+          {
+            "name": "nthreads",
+            "type": "uses"
+          },
+          {
+            "name": "seed!",
+            "type": "uses"
+          },
+          {
+            "name": "time",
+            "type": "uses"
+          },
+          {
+            "name": "y",
+            "type": "uses"
+          },
+          {
+            "name": "load",
+            "type": "uses"
+          },
+          {
+            "name": "save",
+            "type": "uses"
+          },
+          {
+            "name": "gc",
+            "type": "uses"
+          },
+          {
+            "name": "setdocmeta!",
+            "type": "uses"
+          },
+          {
+            "name": "HTML",
+            "type": "uses"
+          },
+          {
+            "name": "major",
+            "type": "uses"
+          },
+          {
+            "name": "hasproperty",
+            "type": "uses"
+          },
+          {
+            "name": "OneTo",
+            "type": "uses"
+          },
+          {
+            "name": "==",
+            "type": "uses"
+          },
+          {
+            "name": "describe",
+            "type": "uses"
+          },
+          {
+            "name": "Callable",
+            "type": "uses"
+          },
+          {
+            "name": "variable",
+            "type": "uses"
+          },
+          {
+            "name": "SkipMissing",
+            "type": "uses"
+          },
+          {
+            "name": "copymutable",
+            "type": "uses"
+          },
+          {
+            "name": "disallowmissing",
+            "type": "uses"
+          },
+          {
+            "name": "namedtupleiterator",
+            "type": "uses"
+          },
+          {
+            "name": "allocatecolumn",
+            "type": "uses"
+          },
+          {
+            "name": "allowmissing",
+            "type": "uses"
+          },
+          {
+            "name": "repeated",
+            "type": "uses"
+          },
+          {
+            "name": "shuffle",
+            "type": "uses"
+          },
+          {
+            "name": "shuffle!",
+            "type": "uses"
+          }
+        ],
+        "refutedNames": [],
+        "causeNames": [],
+        "namesOmitted": {
+          "ambiguous": 19,
+          "unresolved": 489,
+          "refuted": 0,
+          "cause": 0
+        },
+        "ambiguousWithClaim": {},
+        "resolvedWithClaim": {}
+      },
+      "pooled": {
+        "resolved": 245,
+        "resolvedAmongCollision": 0,
+        "ambiguousByDecl": 427,
+        "ambiguousByKind": 137,
+        "unresolved": 636,
+        "markedExternal": 0,
+        "externalVerified": 0,
+        "externalVerifiedByOwner": 0,
+        "externalVerifiedByProjectFacts": 0,
+        "externalUnverified": 0,
+        "externalRefuted": 0,
+        "bindingVerified": 0,
+        "bindingRefuted": 0,
+        "bindingUnverified": 0,
+        "causeDeclared": 0,
+        "causeRefuted": 0,
+        "ambiguousNames": [
+          {
+            "name": "x",
+            "declarations": 2,
+            "kinds": "property"
+          },
+          {
+            "name": "names",
+            "declarations": 6,
+            "kinds": "function|property"
+          },
+          {
+            "name": "size",
+            "declarations": 8,
+            "kinds": "function"
+          },
+          {
+            "name": "axes",
+            "declarations": 6,
+            "kinds": "function"
+          },
+          {
+            "name": "ndims",
+            "declarations": 5,
+            "kinds": "function"
+          },
+          {
+            "name": "getproperty",
+            "declarations": 5,
+            "kinds": "function"
+          },
+          {
+            "name": "propertynames",
+            "declarations": 5,
+            "kinds": "function"
+          },
+          {
+            "name": "similar",
+            "declarations": 2,
+            "kinds": "function"
+          },
+          {
+            "name": "isequal",
+            "declarations": 5,
+            "kinds": "function"
+          },
+          {
+            "name": "first",
+            "declarations": 2,
+            "kinds": "function"
+          },
+          {
+            "name": "view",
+            "declarations": 3,
+            "kinds": "function"
+          },
+          {
+            "name": "last",
+            "declarations": 2,
+            "kinds": "function"
+          },
+          {
+            "name": "filter",
+            "declarations": 2,
+            "kinds": "function"
+          },
+          {
+            "name": "cols",
+            "declarations": 7,
+            "kinds": "property"
+          },
+          {
+            "name": "f",
+            "declarations": 2,
+            "kinds": "function|property"
+          },
+          {
+            "name": "Array",
+            "declarations": 3,
+            "kinds": "function"
+          },
+          {
+            "name": "hash",
+            "declarations": 4,
+            "kinds": "function"
+          },
+          {
+            "name": "parent",
+            "declarations": 12,
+            "kinds": "function|property"
+          },
+          {
+            "name": "parentindices",
+            "declarations": 3,
+            "kinds": "function"
+          },
+          {
+            "name": "getindex",
+            "declarations": 11,
+            "kinds": "function"
+          },
+          {
+            "name": "setindex!",
+            "declarations": 5,
+            "kinds": "function"
+          },
+          {
+            "name": "reverse",
+            "declarations": 2,
+            "kinds": "function"
+          },
+          {
+            "name": "IteratorEltype",
+            "declarations": 5,
+            "kinds": "function"
+          },
+          {
+            "name": "eltype",
+            "declarations": 4,
+            "kinds": "function"
+          },
+          {
+            "name": "length",
+            "declarations": 7,
+            "kinds": "function"
+          }
+        ],
+        "unresolvedNames": [
+          {
+            "name": "nthreads",
+            "type": "uses"
+          },
+          {
+            "name": "seed!",
+            "type": "uses"
+          },
+          {
+            "name": "time",
+            "type": "uses"
+          },
+          {
+            "name": "y",
+            "type": "uses"
+          },
+          {
+            "name": "load",
+            "type": "uses"
+          },
+          {
+            "name": "save",
+            "type": "uses"
+          },
+          {
+            "name": "gc",
+            "type": "uses"
+          },
+          {
+            "name": "setdocmeta!",
+            "type": "uses"
+          },
+          {
+            "name": "HTML",
+            "type": "uses"
+          },
+          {
+            "name": "major",
+            "type": "uses"
+          },
+          {
+            "name": "hasproperty",
+            "type": "uses"
+          },
+          {
+            "name": "OneTo",
+            "type": "uses"
+          },
+          {
+            "name": "==",
+            "type": "uses"
+          },
+          {
+            "name": "describe",
+            "type": "uses"
+          },
+          {
+            "name": "Callable",
+            "type": "uses"
+          },
+          {
+            "name": "variable",
+            "type": "uses"
+          },
+          {
+            "name": "SkipMissing",
+            "type": "uses"
+          },
+          {
+            "name": "copymutable",
+            "type": "uses"
+          },
+          {
+            "name": "disallowmissing",
+            "type": "uses"
+          },
+          {
+            "name": "namedtupleiterator",
+            "type": "uses"
+          },
+          {
+            "name": "allocatecolumn",
+            "type": "uses"
+          },
+          {
+            "name": "allowmissing",
+            "type": "uses"
+          },
+          {
+            "name": "repeated",
+            "type": "uses"
+          },
+          {
+            "name": "shuffle",
+            "type": "uses"
+          },
+          {
+            "name": "shuffle!",
+            "type": "uses"
+          }
+        ],
+        "refutedNames": [],
+        "causeNames": [],
+        "namesOmitted": {
+          "ambiguous": 207,
+          "unresolved": 489,
+          "refuted": 0,
+          "cause": 0
+        },
+        "ambiguousWithClaim": {},
+        "resolvedWithClaim": {}
+      },
+      "marks": {},
+      "intent": {
+        "intended": 0,
+        "sameFileUnproven": 424,
+        "arbitraryTwin": 248,
+        "noDeclaration": 636
+      },
+      "noTarget": 0
+    },
+    "contains": {
+      "type": "contains",
+      "edges": 147,
+      "project": {
+        "resolved": 139,
+        "resolvedAmongCollision": 0,
+        "ambiguousByDecl": 0,
+        "ambiguousByKind": 0,
+        "unresolved": 8,
+        "markedExternal": 0,
+        "externalVerified": 0,
+        "externalVerifiedByOwner": 0,
+        "externalVerifiedByProjectFacts": 0,
+        "externalUnverified": 0,
+        "externalRefuted": 0,
+        "bindingVerified": 0,
+        "bindingRefuted": 0,
+        "bindingUnverified": 0,
+        "causeDeclared": 0,
+        "causeRefuted": 0,
+        "ambiguousNames": [],
+        "unresolvedNames": [
+          {
+            "name": "TestTables.length",
+            "type": "contains"
+          },
+          {
+            "name": "TestTables.IteratorEltype",
+            "type": "contains"
+          },
+          {
+            "name": "TestTables.eltype",
+            "type": "contains"
+          },
+          {
+            "name": "TestTables.iterate",
+            "type": "contains"
+          },
+          {
+            "name": "TestTables.IteratorSize",
+            "type": "contains"
+          },
+          {
+            "name": "TestTables.getproperty",
+            "type": "contains"
+          },
+          {
+            "name": "TestTables.propertynames",
+            "type": "contains"
+          },
+          {
+            "name": "TestTables.size",
+            "type": "contains"
+          }
+        ],
+        "refutedNames": [],
+        "causeNames": [],
+        "namesOmitted": {
+          "ambiguous": 0,
+          "unresolved": 0,
+          "refuted": 0,
+          "cause": 0
+        },
+        "ambiguousWithClaim": {},
+        "resolvedWithClaim": {}
+      },
+      "pooled": {
+        "resolved": 139,
+        "resolvedAmongCollision": 0,
+        "ambiguousByDecl": 0,
+        "ambiguousByKind": 0,
+        "unresolved": 8,
+        "markedExternal": 0,
+        "externalVerified": 0,
+        "externalVerifiedByOwner": 0,
+        "externalVerifiedByProjectFacts": 0,
+        "externalUnverified": 0,
+        "externalRefuted": 0,
+        "bindingVerified": 0,
+        "bindingRefuted": 0,
+        "bindingUnverified": 0,
+        "causeDeclared": 0,
+        "causeRefuted": 0,
+        "ambiguousNames": [],
+        "unresolvedNames": [
+          {
+            "name": "TestTables.length",
+            "type": "contains"
+          },
+          {
+            "name": "TestTables.IteratorEltype",
+            "type": "contains"
+          },
+          {
+            "name": "TestTables.eltype",
+            "type": "contains"
+          },
+          {
+            "name": "TestTables.iterate",
+            "type": "contains"
+          },
+          {
+            "name": "TestTables.IteratorSize",
+            "type": "contains"
+          },
+          {
+            "name": "TestTables.getproperty",
+            "type": "contains"
+          },
+          {
+            "name": "TestTables.propertynames",
+            "type": "contains"
+          },
+          {
+            "name": "TestTables.size",
+            "type": "contains"
+          }
+        ],
+        "refutedNames": [],
+        "causeNames": [],
+        "namesOmitted": {
+          "ambiguous": 0,
+          "unresolved": 0,
+          "refuted": 0,
+          "cause": 0
+        },
+        "ambiguousWithClaim": {},
+        "resolvedWithClaim": {}
+      },
+      "marks": {},
+      "intent": {
+        "intended": 133,
+        "sameFileUnproven": 6,
+        "arbitraryTwin": 0,
+        "noDeclaration": 8
+      },
+      "noTarget": 0
+    },
+    "imports": {
+      "type": "imports",
+      "edges": 216,
+      "project": {
+        "resolved": 38,
+        "resolvedAmongCollision": 0,
+        "ambiguousByDecl": 0,
+        "ambiguousByKind": 0,
+        "unresolved": 31,
+        "markedExternal": 147,
+        "externalVerified": 147,
+        "externalVerifiedByOwner": 147,
+        "externalVerifiedByProjectFacts": 0,
+        "externalUnverified": 0,
+        "externalRefuted": 0,
+        "bindingVerified": 0,
+        "bindingRefuted": 0,
+        "bindingUnverified": 0,
+        "causeDeclared": 0,
+        "causeRefuted": 0,
+        "ambiguousNames": [],
+        "unresolvedNames": [
+          {
+            "name": "Base.Sort",
+            "type": "imports"
+          },
+          {
+            "name": "Base.Order",
+            "type": "imports"
+          },
+          {
+            "name": "Base.Iterators",
+            "type": "imports"
+          },
+          {
+            "name": "Base.Threads",
+            "type": "imports"
+          },
+          {
+            "name": "Base.keepat!",
+            "type": "imports"
+          },
+          {
+            "name": "Base.stack",
+            "type": "imports"
+          },
+          {
+            "name": "LinearAlgebra.norm",
+            "type": "imports"
+          },
+          {
+            "name": "DataAPI.allcombinations",
+            "type": "imports"
+          },
+          {
+            "name": "DataAPI.groupby",
+            "type": "imports"
+          },
+          {
+            "name": "DataAPI.innerjoin",
+            "type": "imports"
+          },
+          {
+            "name": "DataAPI.outerjoin",
+            "type": "imports"
+          },
+          {
+            "name": "DataAPI.rightjoin",
+            "type": "imports"
+          },
+          {
+            "name": "DataAPI.leftjoin",
+            "type": "imports"
+          },
+          {
+            "name": "DataAPI.semijoin",
+            "type": "imports"
+          },
+          {
+            "name": "DataAPI.antijoin",
+            "type": "imports"
+          },
+          {
+            "name": "DataAPI.crossjoin",
+            "type": "imports"
+          },
+          {
+            "name": "DataAPI.nrow",
+            "type": "imports"
+          },
+          {
+            "name": "DataAPI.ncol",
+            "type": "imports"
+          },
+          {
+            "name": "DataAPI.metadata",
+            "type": "imports"
+          },
+          {
+            "name": "DataAPI.metadatakeys",
+            "type": "imports"
+          },
+          {
+            "name": "DataAPI.metadata!",
+            "type": "imports"
+          },
+          {
+            "name": "DataAPI.deletemetadata!",
+            "type": "imports"
+          },
+          {
+            "name": "DataAPI.emptymetadata!",
+            "type": "imports"
+          },
+          {
+            "name": "DataAPI.colmetadata",
+            "type": "imports"
+          },
+          {
+            "name": "DataAPI.colmetadatakeys",
+            "type": "imports"
+          }
+        ],
+        "refutedNames": [],
+        "causeNames": [],
+        "namesOmitted": {
+          "ambiguous": 0,
+          "unresolved": 6,
+          "refuted": 0,
+          "cause": 0
+        },
+        "ambiguousWithClaim": {},
+        "resolvedWithClaim": {}
+      },
+      "pooled": {
+        "resolved": 38,
+        "resolvedAmongCollision": 0,
+        "ambiguousByDecl": 0,
+        "ambiguousByKind": 0,
+        "unresolved": 31,
+        "markedExternal": 147,
+        "externalVerified": 147,
+        "externalVerifiedByOwner": 147,
+        "externalVerifiedByProjectFacts": 0,
+        "externalUnverified": 0,
+        "externalRefuted": 0,
+        "bindingVerified": 0,
+        "bindingRefuted": 0,
+        "bindingUnverified": 0,
+        "causeDeclared": 0,
+        "causeRefuted": 0,
+        "ambiguousNames": [],
+        "unresolvedNames": [
+          {
+            "name": "Base.Sort",
+            "type": "imports"
+          },
+          {
+            "name": "Base.Order",
+            "type": "imports"
+          },
+          {
+            "name": "Base.Iterators",
+            "type": "imports"
+          },
+          {
+            "name": "Base.Threads",
+            "type": "imports"
+          },
+          {
+            "name": "Base.keepat!",
+            "type": "imports"
+          },
+          {
+            "name": "Base.stack",
+            "type": "imports"
+          },
+          {
+            "name": "LinearAlgebra.norm",
+            "type": "imports"
+          },
+          {
+            "name": "DataAPI.allcombinations",
+            "type": "imports"
+          },
+          {
+            "name": "DataAPI.groupby",
+            "type": "imports"
+          },
+          {
+            "name": "DataAPI.innerjoin",
+            "type": "imports"
+          },
+          {
+            "name": "DataAPI.outerjoin",
+            "type": "imports"
+          },
+          {
+            "name": "DataAPI.rightjoin",
+            "type": "imports"
+          },
+          {
+            "name": "DataAPI.leftjoin",
+            "type": "imports"
+          },
+          {
+            "name": "DataAPI.semijoin",
+            "type": "imports"
+          },
+          {
+            "name": "DataAPI.antijoin",
+            "type": "imports"
+          },
+          {
+            "name": "DataAPI.crossjoin",
+            "type": "imports"
+          },
+          {
+            "name": "DataAPI.nrow",
+            "type": "imports"
+          },
+          {
+            "name": "DataAPI.ncol",
+            "type": "imports"
+          },
+          {
+            "name": "DataAPI.metadata",
+            "type": "imports"
+          },
+          {
+            "name": "DataAPI.metadatakeys",
+            "type": "imports"
+          },
+          {
+            "name": "DataAPI.metadata!",
+            "type": "imports"
+          },
+          {
+            "name": "DataAPI.deletemetadata!",
+            "type": "imports"
+          },
+          {
+            "name": "DataAPI.emptymetadata!",
+            "type": "imports"
+          },
+          {
+            "name": "DataAPI.colmetadata",
+            "type": "imports"
+          },
+          {
+            "name": "DataAPI.colmetadatakeys",
+            "type": "imports"
+          }
+        ],
+        "refutedNames": [],
+        "causeNames": [],
+        "namesOmitted": {
+          "ambiguous": 0,
+          "unresolved": 6,
+          "refuted": 0,
+          "cause": 0
+        },
+        "ambiguousWithClaim": {},
+        "resolvedWithClaim": {}
+      },
+      "marks": {},
+      "intent": {
+        "intended": 0,
+        "sameFileUnproven": 0,
+        "arbitraryTwin": 38,
+        "noDeclaration": 178
+      },
+      "noTarget": 0
+    },
+    "references": {
+      "type": "references",
+      "edges": 2343,
+      "project": {
+        "resolved": 648,
+        "resolvedAmongCollision": 0,
+        "ambiguousByDecl": 213,
+        "ambiguousByKind": 65,
+        "unresolved": 1482,
+        "markedExternal": 0,
+        "externalVerified": 0,
+        "externalVerifiedByOwner": 0,
+        "externalVerifiedByProjectFacts": 0,
+        "externalUnverified": 0,
+        "externalRefuted": 0,
+        "bindingVerified": 0,
+        "bindingRefuted": 0,
+        "bindingUnverified": 0,
+        "causeDeclared": 0,
+        "causeRefuted": 0,
+        "ambiguousNames": [
+          {
+            "name": "Vector",
+            "declarations": 2,
+            "kinds": "function"
+          },
+          {
+            "name": "DataFrame",
+            "declarations": 7,
+            "kinds": "class|function"
+          },
+          {
+            "name": "AsTable",
+            "declarations": 2,
+            "kinds": "class|function"
+          },
+          {
+            "name": "NamedTuple",
+            "declarations": 2,
+            "kinds": "function"
+          },
+          {
+            "name": "DataFrameRow",
+            "declarations": 3,
+            "kinds": "class|function"
+          },
+          {
+            "name": "SubDataFrame",
+            "declarations": 2,
+            "kinds": "class|function"
+          },
+          {
+            "name": "Index",
+            "declarations": 2,
+            "kinds": "class|function"
+          },
+          {
+            "name": "DataFrames.DataFrame",
+            "declarations": 6,
+            "kinds": "class|function"
+          },
+          {
+            "name": "DataFrames.Vector",
+            "declarations": 2,
+            "kinds": "function"
+          },
+          {
+            "name": "DataFrames.NamedTuple",
+            "declarations": 2,
+            "kinds": "function"
+          },
+          {
+            "name": "DataFrames.Array",
+            "declarations": 3,
+            "kinds": "function"
+          },
+          {
+            "name": "DataFrameJoiner",
+            "declarations": 2,
+            "kinds": "class|function"
+          },
+          {
+            "name": "Array",
+            "declarations": 3,
+            "kinds": "function"
+          }
+        ],
+        "unresolvedNames": [
+          {
+            "name": "BenchmarkTools",
+            "type": "references"
+          },
+          {
+            "name": "PooledArrays",
+            "type": "references"
+          },
+          {
+            "name": "Random",
+            "type": "references"
+          },
+          {
+            "name": "CategoricalArrays",
+            "type": "references"
+          },
+          {
+            "name": "Documenter",
+            "type": "references"
+          },
+          {
+            "name": "StableRNGs",
+            "type": "references"
+          },
+          {
+            "name": "Base.Sort",
+            "type": "references"
+          },
+          {
+            "name": "Base.Order",
+            "type": "references"
+          },
+          {
+            "name": "Base.Iterators",
+            "type": "references"
+          },
+          {
+            "name": "Base.Threads",
+            "type": "references"
+          },
+          {
+            "name": "Statistics",
+            "type": "references"
+          },
+          {
+            "name": "Printf",
+            "type": "references"
+          },
+          {
+            "name": "Reexport",
+            "type": "references"
+          },
+          {
+            "name": "SortingAlgorithms",
+            "type": "references"
+          },
+          {
+            "name": "Compat",
+            "type": "references"
+          },
+          {
+            "name": "Unicode",
+            "type": "references"
+          },
+          {
+            "name": "TableTraits",
+            "type": "references"
+          },
+          {
+            "name": "IteratorInterfaceExtensions",
+            "type": "references"
+          },
+          {
+            "name": "Markdown",
+            "type": "references"
+          },
+          {
+            "name": "PrettyTables",
+            "type": "references"
+          },
+          {
+            "name": "Missings",
+            "type": "references"
+          },
+          {
+            "name": "InvertedIndices",
+            "type": "references"
+          },
+          {
+            "name": "Tables",
+            "type": "references"
+          },
+          {
+            "name": "Base.keepat!",
+            "type": "references"
+          },
+          {
+            "name": "Base.stack",
+            "type": "references"
+          }
+        ],
+        "refutedNames": [],
+        "causeNames": [],
+        "namesOmitted": {
+          "ambiguous": 0,
+          "unresolved": 1395,
+          "refuted": 0,
+          "cause": 0
+        },
+        "ambiguousWithClaim": {},
+        "resolvedWithClaim": {}
+      },
+      "pooled": {
+        "resolved": 520,
+        "resolvedAmongCollision": 0,
+        "ambiguousByDecl": 341,
+        "ambiguousByKind": 193,
+        "unresolved": 1482,
+        "markedExternal": 0,
+        "externalVerified": 0,
+        "externalVerifiedByOwner": 0,
+        "externalVerifiedByProjectFacts": 0,
+        "externalUnverified": 0,
+        "externalRefuted": 0,
+        "bindingVerified": 0,
+        "bindingRefuted": 0,
+        "bindingUnverified": 0,
+        "causeDeclared": 0,
+        "causeRefuted": 0,
+        "ambiguousNames": [
+          {
+            "name": "Vector",
+            "declarations": 2,
+            "kinds": "function"
+          },
+          {
+            "name": "DataFrame",
+            "declarations": 7,
+            "kinds": "class|function"
+          },
+          {
+            "name": "StackedVector",
+            "declarations": 2,
+            "kinds": "class|function"
+          },
+          {
+            "name": "AsTable",
+            "declarations": 2,
+            "kinds": "class|function"
+          },
+          {
+            "name": "NamedTuple",
+            "declarations": 2,
+            "kinds": "function"
+          },
+          {
+            "name": "DataFrameRow",
+            "declarations": 3,
+            "kinds": "class|function"
+          },
+          {
+            "name": "SubDataFrame",
+            "declarations": 2,
+            "kinds": "class|function"
+          },
+          {
+            "name": "DFPerm",
+            "declarations": 2,
+            "kinds": "class|function"
+          },
+          {
+            "name": "Index",
+            "declarations": 2,
+            "kinds": "class|function"
+          },
+          {
+            "name": "DataFrames.DataFrame",
+            "declarations": 6,
+            "kinds": "class|function"
+          },
+          {
+            "name": "DataFrames.Vector",
+            "declarations": 2,
+            "kinds": "function"
+          },
+          {
+            "name": "DataFrames.NamedTuple",
+            "declarations": 2,
+            "kinds": "function"
+          },
+          {
+            "name": "Reduce",
+            "declarations": 2,
+            "kinds": "class|function"
+          },
+          {
+            "name": "Aggregate",
+            "declarations": 2,
+            "kinds": "class|function"
+          },
+          {
+            "name": "DataFrames.Array",
+            "declarations": 3,
+            "kinds": "function"
+          },
+          {
+            "name": "IntegerRefpool",
+            "declarations": 2,
+            "kinds": "class|function"
+          },
+          {
+            "name": "DataFrameJoiner",
+            "declarations": 2,
+            "kinds": "class|function"
+          },
+          {
+            "name": "OnCol",
+            "declarations": 2,
+            "kinds": "class|function"
+          },
+          {
+            "name": "OnColRow",
+            "declarations": 2,
+            "kinds": "class|function"
+          },
+          {
+            "name": "SubIndex",
+            "declarations": 2,
+            "kinds": "class|function"
+          },
+          {
+            "name": "Array",
+            "declarations": 3,
+            "kinds": "function"
+          }
+        ],
+        "unresolvedNames": [
+          {
+            "name": "BenchmarkTools",
+            "type": "references"
+          },
+          {
+            "name": "PooledArrays",
+            "type": "references"
+          },
+          {
+            "name": "Random",
+            "type": "references"
+          },
+          {
+            "name": "CategoricalArrays",
+            "type": "references"
+          },
+          {
+            "name": "Documenter",
+            "type": "references"
+          },
+          {
+            "name": "StableRNGs",
+            "type": "references"
+          },
+          {
+            "name": "Base.Sort",
+            "type": "references"
+          },
+          {
+            "name": "Base.Order",
+            "type": "references"
+          },
+          {
+            "name": "Base.Iterators",
+            "type": "references"
+          },
+          {
+            "name": "Base.Threads",
+            "type": "references"
+          },
+          {
+            "name": "Statistics",
+            "type": "references"
+          },
+          {
+            "name": "Printf",
+            "type": "references"
+          },
+          {
+            "name": "Reexport",
+            "type": "references"
+          },
+          {
+            "name": "SortingAlgorithms",
+            "type": "references"
+          },
+          {
+            "name": "Compat",
+            "type": "references"
+          },
+          {
+            "name": "Unicode",
+            "type": "references"
+          },
+          {
+            "name": "TableTraits",
+            "type": "references"
+          },
+          {
+            "name": "IteratorInterfaceExtensions",
+            "type": "references"
+          },
+          {
+            "name": "Markdown",
+            "type": "references"
+          },
+          {
+            "name": "PrettyTables",
+            "type": "references"
+          },
+          {
+            "name": "Missings",
+            "type": "references"
+          },
+          {
+            "name": "InvertedIndices",
+            "type": "references"
+          },
+          {
+            "name": "Tables",
+            "type": "references"
+          },
+          {
+            "name": "Base.keepat!",
+            "type": "references"
+          },
+          {
+            "name": "Base.stack",
+            "type": "references"
+          }
+        ],
+        "refutedNames": [],
+        "causeNames": [],
+        "namesOmitted": {
+          "ambiguous": 0,
+          "unresolved": 1395,
+          "refuted": 0,
+          "cause": 0
+        },
+        "ambiguousWithClaim": {},
+        "resolvedWithClaim": {}
+      },
+      "marks": {},
+      "intent": {
+        "intended": 0,
+        "sameFileUnproven": 379,
+        "arbitraryTwin": 482,
+        "noDeclaration": 1482
+      },
+      "noTarget": 0
+    },
+    "exports": {
+      "type": "exports",
+      "edges": 66,
+      "project": {
+        "resolved": 43,
+        "resolvedAmongCollision": 0,
+        "ambiguousByDecl": 15,
+        "ambiguousByKind": 7,
+        "unresolved": 8,
+        "markedExternal": 0,
+        "externalVerified": 0,
+        "externalVerifiedByOwner": 0,
+        "externalVerifiedByProjectFacts": 0,
+        "externalUnverified": 0,
+        "externalRefuted": 0,
+        "bindingVerified": 0,
+        "bindingRefuted": 0,
+        "bindingUnverified": 0,
+        "causeDeclared": 0,
+        "causeRefuted": 0,
+        "ambiguousNames": [
+          {
+            "name": "AsTable",
+            "declarations": 2,
+            "kinds": "class|function"
+          },
+          {
+            "name": "DataFrame",
+            "declarations": 7,
+            "kinds": "class|function"
+          },
+          {
+            "name": "DataFrameRow",
+            "declarations": 3,
+            "kinds": "class|function"
+          },
+          {
+            "name": "SubDataFrame",
+            "declarations": 2,
+            "kinds": "class|function"
+          },
+          {
+            "name": "combine",
+            "declarations": 2,
+            "kinds": "function"
+          },
+          {
+            "name": "ncol",
+            "declarations": 2,
+            "kinds": "function"
+          },
+          {
+            "name": "nrow",
+            "declarations": 3,
+            "kinds": "function"
+          },
+          {
+            "name": "rename!",
+            "declarations": 2,
+            "kinds": "function"
+          },
+          {
+            "name": "rownumber",
+            "declarations": 2,
+            "kinds": "function|property"
+          },
+          {
+            "name": "select!",
+            "declarations": 2,
+            "kinds": "function"
+          },
+          {
+            "name": "select",
+            "declarations": 2,
+            "kinds": "function"
+          },
+          {
+            "name": "transform",
+            "declarations": 2,
+            "kinds": "function"
+          },
+          {
+            "name": "transform!",
+            "declarations": 2,
+            "kinds": "function"
+          },
+          {
+            "name": "metadata",
+            "declarations": 2,
+            "kinds": "function|property"
+          },
+          {
+            "name": "colmetadata",
+            "declarations": 2,
+            "kinds": "function|property"
+          }
+        ],
+        "unresolvedNames": [
+          {
+            "name": "All",
+            "type": "exports"
+          },
+          {
+            "name": "Between",
+            "type": "exports"
+          },
+          {
+            "name": "ByRow",
+            "type": "exports"
+          },
+          {
+            "name": "Cols",
+            "type": "exports"
+          },
+          {
+            "name": "Tables",
+            "type": "exports"
+          },
+          {
+            "name": "columnindex",
+            "type": "exports"
+          },
+          {
+            "name": "describe",
+            "type": "exports"
+          },
+          {
+            "name": "PrettyTables",
+            "type": "exports"
+          }
+        ],
+        "refutedNames": [],
+        "causeNames": [],
+        "namesOmitted": {
+          "ambiguous": 0,
+          "unresolved": 0,
+          "refuted": 0,
+          "cause": 0
+        },
+        "ambiguousWithClaim": {},
+        "resolvedWithClaim": {}
+      },
+      "pooled": {
+        "resolved": 43,
+        "resolvedAmongCollision": 0,
+        "ambiguousByDecl": 15,
+        "ambiguousByKind": 7,
+        "unresolved": 8,
+        "markedExternal": 0,
+        "externalVerified": 0,
+        "externalVerifiedByOwner": 0,
+        "externalVerifiedByProjectFacts": 0,
+        "externalUnverified": 0,
+        "externalRefuted": 0,
+        "bindingVerified": 0,
+        "bindingRefuted": 0,
+        "bindingUnverified": 0,
+        "causeDeclared": 0,
+        "causeRefuted": 0,
+        "ambiguousNames": [
+          {
+            "name": "AsTable",
+            "declarations": 2,
+            "kinds": "class|function"
+          },
+          {
+            "name": "DataFrame",
+            "declarations": 7,
+            "kinds": "class|function"
+          },
+          {
+            "name": "DataFrameRow",
+            "declarations": 3,
+            "kinds": "class|function"
+          },
+          {
+            "name": "SubDataFrame",
+            "declarations": 2,
+            "kinds": "class|function"
+          },
+          {
+            "name": "combine",
+            "declarations": 2,
+            "kinds": "function"
+          },
+          {
+            "name": "ncol",
+            "declarations": 2,
+            "kinds": "function"
+          },
+          {
+            "name": "nrow",
+            "declarations": 3,
+            "kinds": "function"
+          },
+          {
+            "name": "rename!",
+            "declarations": 2,
+            "kinds": "function"
+          },
+          {
+            "name": "rownumber",
+            "declarations": 2,
+            "kinds": "function|property"
+          },
+          {
+            "name": "select!",
+            "declarations": 2,
+            "kinds": "function"
+          },
+          {
+            "name": "select",
+            "declarations": 2,
+            "kinds": "function"
+          },
+          {
+            "name": "transform",
+            "declarations": 2,
+            "kinds": "function"
+          },
+          {
+            "name": "transform!",
+            "declarations": 2,
+            "kinds": "function"
+          },
+          {
+            "name": "metadata",
+            "declarations": 2,
+            "kinds": "function|property"
+          },
+          {
+            "name": "colmetadata",
+            "declarations": 2,
+            "kinds": "function|property"
+          }
+        ],
+        "unresolvedNames": [
+          {
+            "name": "All",
+            "type": "exports"
+          },
+          {
+            "name": "Between",
+            "type": "exports"
+          },
+          {
+            "name": "ByRow",
+            "type": "exports"
+          },
+          {
+            "name": "Cols",
+            "type": "exports"
+          },
+          {
+            "name": "Tables",
+            "type": "exports"
+          },
+          {
+            "name": "columnindex",
+            "type": "exports"
+          },
+          {
+            "name": "describe",
+            "type": "exports"
+          },
+          {
+            "name": "PrettyTables",
+            "type": "exports"
+          }
+        ],
+        "refutedNames": [],
+        "causeNames": [],
+        "namesOmitted": {
+          "ambiguous": 0,
+          "unresolved": 0,
+          "refuted": 0,
+          "cause": 0
+        },
+        "ambiguousWithClaim": {},
+        "resolvedWithClaim": {}
+      },
+      "marks": {},
+      "intent": {
+        "intended": 0,
+        "sameFileUnproven": 0,
+        "arbitraryTwin": 58,
+        "noDeclaration": 8
+      },
+      "noTarget": 0
+    },
+    "extends": {
+      "type": "extends",
+      "edges": 44,
+      "project": {
+        "resolved": 20,
+        "resolvedAmongCollision": 0,
+        "ambiguousByDecl": 1,
+        "ambiguousByKind": 0,
+        "unresolved": 23,
+        "markedExternal": 0,
+        "externalVerified": 0,
+        "externalVerifiedByOwner": 0,
+        "externalVerifiedByProjectFacts": 0,
+        "externalUnverified": 0,
+        "externalRefuted": 0,
+        "bindingVerified": 0,
+        "bindingRefuted": 0,
+        "bindingUnverified": 0,
+        "causeDeclared": 0,
+        "causeRefuted": 0,
+        "ambiguousNames": [
+          {
+            "name": "NamedTuple",
+            "declarations": 2,
+            "kinds": "function"
+          }
+        ],
+        "unresolvedNames": [
+          {
+            "name": "AbstractVector",
+            "type": "extends"
+          },
+          {
+            "name": "Ordering",
+            "type": "extends"
+          },
+          {
+            "name": "Union",
+            "type": "extends"
+          },
+          {
+            "name": "Tuple",
+            "type": "extends"
+          },
+          {
+            "name": "Function",
+            "type": "extends"
+          },
+          {
+            "name": "Real",
+            "type": "extends"
+          },
+          {
+            "name": "AbstractArray",
+            "type": "extends"
+          },
+          {
+            "name": "AbstractFloat",
+            "type": "extends"
+          },
+          {
+            "name": "Base.Sort.Ordering",
+            "type": "extends"
+          }
+        ],
+        "refutedNames": [],
+        "causeNames": [],
+        "namesOmitted": {
+          "ambiguous": 0,
+          "unresolved": 0,
+          "refuted": 0,
+          "cause": 0
+        },
+        "ambiguousWithClaim": {},
+        "resolvedWithClaim": {}
+      },
+      "pooled": {
+        "resolved": 20,
+        "resolvedAmongCollision": 0,
+        "ambiguousByDecl": 1,
+        "ambiguousByKind": 0,
+        "unresolved": 23,
+        "markedExternal": 0,
+        "externalVerified": 0,
+        "externalVerifiedByOwner": 0,
+        "externalVerifiedByProjectFacts": 0,
+        "externalUnverified": 0,
+        "externalRefuted": 0,
+        "bindingVerified": 0,
+        "bindingRefuted": 0,
+        "bindingUnverified": 0,
+        "causeDeclared": 0,
+        "causeRefuted": 0,
+        "ambiguousNames": [
+          {
+            "name": "NamedTuple",
+            "declarations": 2,
+            "kinds": "function"
+          }
+        ],
+        "unresolvedNames": [
+          {
+            "name": "AbstractVector",
+            "type": "extends"
+          },
+          {
+            "name": "Ordering",
+            "type": "extends"
+          },
+          {
+            "name": "Union",
+            "type": "extends"
+          },
+          {
+            "name": "Tuple",
+            "type": "extends"
+          },
+          {
+            "name": "Function",
+            "type": "extends"
+          },
+          {
+            "name": "Real",
+            "type": "extends"
+          },
+          {
+            "name": "AbstractArray",
+            "type": "extends"
+          },
+          {
+            "name": "AbstractFloat",
+            "type": "extends"
+          },
+          {
+            "name": "Base.Sort.Ordering",
+            "type": "extends"
+          }
+        ],
+        "refutedNames": [],
+        "causeNames": [],
+        "namesOmitted": {
+          "ambiguous": 0,
+          "unresolved": 0,
+          "refuted": 0,
+          "cause": 0
+        },
+        "ambiguousWithClaim": {},
+        "resolvedWithClaim": {}
+      },
+      "marks": {},
+      "intent": {
+        "intended": 0,
+        "sameFileUnproven": 9,
+        "arbitraryTwin": 12,
+        "noDeclaration": 23
+      },
+      "noTarget": 0
+    },
+    "implements": {
+      "type": "implements",
+      "edges": 0,
+      "project": {
+        "resolved": 0,
+        "resolvedAmongCollision": 0,
+        "ambiguousByDecl": 0,
+        "ambiguousByKind": 0,
+        "unresolved": 0,
+        "markedExternal": 0,
+        "externalVerified": 0,
+        "externalVerifiedByOwner": 0,
+        "externalVerifiedByProjectFacts": 0,
+        "externalUnverified": 0,
+        "externalRefuted": 0,
+        "bindingVerified": 0,
+        "bindingRefuted": 0,
+        "bindingUnverified": 0,
+        "causeDeclared": 0,
+        "causeRefuted": 0,
+        "ambiguousNames": [],
+        "unresolvedNames": [],
+        "refutedNames": [],
+        "causeNames": [],
+        "namesOmitted": {
+          "ambiguous": 0,
+          "unresolved": 0,
+          "refuted": 0,
+          "cause": 0
+        },
+        "ambiguousWithClaim": {},
+        "resolvedWithClaim": {}
+      },
+      "pooled": {
+        "resolved": 0,
+        "resolvedAmongCollision": 0,
+        "ambiguousByDecl": 0,
+        "ambiguousByKind": 0,
+        "unresolved": 0,
+        "markedExternal": 0,
+        "externalVerified": 0,
+        "externalVerifiedByOwner": 0,
+        "externalVerifiedByProjectFacts": 0,
+        "externalUnverified": 0,
+        "externalRefuted": 0,
+        "bindingVerified": 0,
+        "bindingRefuted": 0,
+        "bindingUnverified": 0,
+        "causeDeclared": 0,
+        "causeRefuted": 0,
+        "ambiguousNames": [],
+        "unresolvedNames": [],
+        "refutedNames": [],
+        "causeNames": [],
+        "namesOmitted": {
+          "ambiguous": 0,
+          "unresolved": 0,
+          "refuted": 0,
+          "cause": 0
+        },
+        "ambiguousWithClaim": {},
+        "resolvedWithClaim": {}
+      },
+      "marks": {},
+      "intent": {
+        "intended": 0,
+        "sameFileUnproven": 0,
+        "arbitraryTwin": 0,
+        "noDeclaration": 0
+      },
+      "noTarget": 0
+    },
+    "overrides": {
+      "type": "overrides",
+      "edges": 0,
+      "project": {
+        "resolved": 0,
+        "resolvedAmongCollision": 0,
+        "ambiguousByDecl": 0,
+        "ambiguousByKind": 0,
+        "unresolved": 0,
+        "markedExternal": 0,
+        "externalVerified": 0,
+        "externalVerifiedByOwner": 0,
+        "externalVerifiedByProjectFacts": 0,
+        "externalUnverified": 0,
+        "externalRefuted": 0,
+        "bindingVerified": 0,
+        "bindingRefuted": 0,
+        "bindingUnverified": 0,
+        "causeDeclared": 0,
+        "causeRefuted": 0,
+        "ambiguousNames": [],
+        "unresolvedNames": [],
+        "refutedNames": [],
+        "causeNames": [],
+        "namesOmitted": {
+          "ambiguous": 0,
+          "unresolved": 0,
+          "refuted": 0,
+          "cause": 0
+        },
+        "ambiguousWithClaim": {},
+        "resolvedWithClaim": {}
+      },
+      "pooled": {
+        "resolved": 0,
+        "resolvedAmongCollision": 0,
+        "ambiguousByDecl": 0,
+        "ambiguousByKind": 0,
+        "unresolved": 0,
+        "markedExternal": 0,
+        "externalVerified": 0,
+        "externalVerifiedByOwner": 0,
+        "externalVerifiedByProjectFacts": 0,
+        "externalUnverified": 0,
+        "externalRefuted": 0,
+        "bindingVerified": 0,
+        "bindingRefuted": 0,
+        "bindingUnverified": 0,
+        "causeDeclared": 0,
+        "causeRefuted": 0,
+        "ambiguousNames": [],
+        "unresolvedNames": [],
+        "refutedNames": [],
+        "causeNames": [],
+        "namesOmitted": {
+          "ambiguous": 0,
+          "unresolved": 0,
+          "refuted": 0,
+          "cause": 0
+        },
+        "ambiguousWithClaim": {},
+        "resolvedWithClaim": {}
+      },
+      "marks": {},
+      "intent": {
+        "intended": 0,
+        "sameFileUnproven": 0,
+        "arbitraryTwin": 0,
+        "noDeclaration": 0
+      },
+      "noTarget": 0
+    },
+    "instantiates": {
+      "type": "instantiates",
+      "edges": 70,
+      "project": {
+        "resolved": 70,
+        "resolvedAmongCollision": 0,
+        "ambiguousByDecl": 0,
+        "ambiguousByKind": 0,
+        "unresolved": 0,
+        "markedExternal": 0,
+        "externalVerified": 0,
+        "externalVerifiedByOwner": 0,
+        "externalVerifiedByProjectFacts": 0,
+        "externalUnverified": 0,
+        "externalRefuted": 0,
+        "bindingVerified": 0,
+        "bindingRefuted": 0,
+        "bindingUnverified": 0,
+        "causeDeclared": 0,
+        "causeRefuted": 0,
+        "ambiguousNames": [],
+        "unresolvedNames": [],
+        "refutedNames": [],
+        "causeNames": [],
+        "namesOmitted": {
+          "ambiguous": 0,
+          "unresolved": 0,
+          "refuted": 0,
+          "cause": 0
+        },
+        "ambiguousWithClaim": {},
+        "resolvedWithClaim": {}
+      },
+      "pooled": {
+        "resolved": 41,
+        "resolvedAmongCollision": 0,
+        "ambiguousByDecl": 29,
+        "ambiguousByKind": 29,
+        "unresolved": 0,
+        "markedExternal": 0,
+        "externalVerified": 0,
+        "externalVerifiedByOwner": 0,
+        "externalVerifiedByProjectFacts": 0,
+        "externalUnverified": 0,
+        "externalRefuted": 0,
+        "bindingVerified": 0,
+        "bindingRefuted": 0,
+        "bindingUnverified": 0,
+        "causeDeclared": 0,
+        "causeRefuted": 0,
+        "ambiguousNames": [
+          {
+            "name": "StackedVector",
+            "declarations": 2,
+            "kinds": "class|function"
+          },
+          {
+            "name": "DFPerm",
+            "declarations": 2,
+            "kinds": "class|function"
+          },
+          {
+            "name": "DataFrame",
+            "declarations": 7,
+            "kinds": "class|function"
+          },
+          {
+            "name": "DataFrameRow",
+            "declarations": 3,
+            "kinds": "class|function"
+          },
+          {
+            "name": "Reduce",
+            "declarations": 2,
+            "kinds": "class|function"
+          },
+          {
+            "name": "Aggregate",
+            "declarations": 2,
+            "kinds": "class|function"
+          },
+          {
+            "name": "IntegerRefpool",
+            "declarations": 2,
+            "kinds": "class|function"
+          },
+          {
+            "name": "DataFrameJoiner",
+            "declarations": 2,
+            "kinds": "class|function"
+          },
+          {
+            "name": "OnColRow",
+            "declarations": 2,
+            "kinds": "class|function"
+          },
+          {
+            "name": "OnCol",
+            "declarations": 2,
+            "kinds": "class|function"
+          },
+          {
+            "name": "Index",
+            "declarations": 2,
+            "kinds": "class|function"
+          },
+          {
+            "name": "SubIndex",
+            "declarations": 2,
+            "kinds": "class|function"
+          },
+          {
+            "name": "SubDataFrame",
+            "declarations": 2,
+            "kinds": "class|function"
+          }
+        ],
+        "unresolvedNames": [],
+        "refutedNames": [],
+        "causeNames": [],
+        "namesOmitted": {
+          "ambiguous": 0,
+          "unresolved": 0,
+          "refuted": 0,
+          "cause": 0
+        },
+        "ambiguousWithClaim": {},
+        "resolvedWithClaim": {}
+      },
+      "marks": {},
+      "intent": {
+        "intended": 0,
+        "sameFileUnproven": 70,
+        "arbitraryTwin": 0,
+        "noDeclaration": 0
+      },
+      "noTarget": 0
+    },
+    "decorates": {
+      "type": "decorates",
+      "edges": 51,
+      "project": {
+        "resolved": 0,
+        "resolvedAmongCollision": 0,
+        "ambiguousByDecl": 0,
+        "ambiguousByKind": 0,
+        "unresolved": 51,
+        "markedExternal": 0,
+        "externalVerified": 0,
+        "externalVerifiedByOwner": 0,
+        "externalVerifiedByProjectFacts": 0,
+        "externalUnverified": 0,
+        "externalRefuted": 0,
+        "bindingVerified": 0,
+        "bindingRefuted": 0,
+        "bindingUnverified": 0,
+        "causeDeclared": 0,
+        "causeRefuted": 0,
+        "ambiguousNames": [],
+        "unresolvedNames": [
+          {
+            "name": "inline",
+            "type": "decorates"
+          },
+          {
+            "name": "propagate_inbounds",
+            "type": "decorates"
+          },
+          {
+            "name": "eval",
+            "type": "decorates"
+          },
+          {
+            "name": "noinline",
+            "type": "decorates"
+          },
+          {
+            "name": "Base.propagate_inbounds",
+            "type": "decorates"
+          }
+        ],
+        "refutedNames": [],
+        "causeNames": [],
+        "namesOmitted": {
+          "ambiguous": 0,
+          "unresolved": 0,
+          "refuted": 0,
+          "cause": 0
+        },
+        "ambiguousWithClaim": {},
+        "resolvedWithClaim": {}
+      },
+      "pooled": {
+        "resolved": 0,
+        "resolvedAmongCollision": 0,
+        "ambiguousByDecl": 0,
+        "ambiguousByKind": 0,
+        "unresolved": 51,
+        "markedExternal": 0,
+        "externalVerified": 0,
+        "externalVerifiedByOwner": 0,
+        "externalVerifiedByProjectFacts": 0,
+        "externalUnverified": 0,
+        "externalRefuted": 0,
+        "bindingVerified": 0,
+        "bindingRefuted": 0,
+        "bindingUnverified": 0,
+        "causeDeclared": 0,
+        "causeRefuted": 0,
+        "ambiguousNames": [],
+        "unresolvedNames": [
+          {
+            "name": "inline",
+            "type": "decorates"
+          },
+          {
+            "name": "propagate_inbounds",
+            "type": "decorates"
+          },
+          {
+            "name": "eval",
+            "type": "decorates"
+          },
+          {
+            "name": "noinline",
+            "type": "decorates"
+          },
+          {
+            "name": "Base.propagate_inbounds",
+            "type": "decorates"
+          }
+        ],
+        "refutedNames": [],
+        "causeNames": [],
+        "namesOmitted": {
+          "ambiguous": 0,
+          "unresolved": 0,
+          "refuted": 0,
+          "cause": 0
+        },
+        "ambiguousWithClaim": {},
+        "resolvedWithClaim": {}
+      },
+      "marks": {},
+      "intent": {
+        "intended": 0,
+        "sameFileUnproven": 0,
+        "arbitraryTwin": 0,
+        "noDeclaration": 51
+      },
+      "noTarget": 0
+    },
+    "renders": {
+      "type": "renders",
+      "edges": 0,
+      "project": {
+        "resolved": 0,
+        "resolvedAmongCollision": 0,
+        "ambiguousByDecl": 0,
+        "ambiguousByKind": 0,
+        "unresolved": 0,
+        "markedExternal": 0,
+        "externalVerified": 0,
+        "externalVerifiedByOwner": 0,
+        "externalVerifiedByProjectFacts": 0,
+        "externalUnverified": 0,
+        "externalRefuted": 0,
+        "bindingVerified": 0,
+        "bindingRefuted": 0,
+        "bindingUnverified": 0,
+        "causeDeclared": 0,
+        "causeRefuted": 0,
+        "ambiguousNames": [],
+        "unresolvedNames": [],
+        "refutedNames": [],
+        "causeNames": [],
+        "namesOmitted": {
+          "ambiguous": 0,
+          "unresolved": 0,
+          "refuted": 0,
+          "cause": 0
+        },
+        "ambiguousWithClaim": {},
+        "resolvedWithClaim": {}
+      },
+      "pooled": {
+        "resolved": 0,
+        "resolvedAmongCollision": 0,
+        "ambiguousByDecl": 0,
+        "ambiguousByKind": 0,
+        "unresolved": 0,
+        "markedExternal": 0,
+        "externalVerified": 0,
+        "externalVerifiedByOwner": 0,
+        "externalVerifiedByProjectFacts": 0,
+        "externalUnverified": 0,
+        "externalRefuted": 0,
+        "bindingVerified": 0,
+        "bindingRefuted": 0,
+        "bindingUnverified": 0,
+        "causeDeclared": 0,
+        "causeRefuted": 0,
+        "ambiguousNames": [],
+        "unresolvedNames": [],
+        "refutedNames": [],
+        "causeNames": [],
+        "namesOmitted": {
+          "ambiguous": 0,
+          "unresolved": 0,
+          "refuted": 0,
+          "cause": 0
+        },
+        "ambiguousWithClaim": {},
+        "resolvedWithClaim": {}
+      },
+      "marks": {},
+      "intent": {
+        "intended": 0,
+        "sameFileUnproven": 0,
+        "arbitraryTwin": 0,
+        "noDeclaration": 0
+      },
+      "noTarget": 0
+    },
+    "mixes_in": {
+      "type": "mixes_in",
+      "edges": 0,
+      "project": {
+        "resolved": 0,
+        "resolvedAmongCollision": 0,
+        "ambiguousByDecl": 0,
+        "ambiguousByKind": 0,
+        "unresolved": 0,
+        "markedExternal": 0,
+        "externalVerified": 0,
+        "externalVerifiedByOwner": 0,
+        "externalVerifiedByProjectFacts": 0,
+        "externalUnverified": 0,
+        "externalRefuted": 0,
+        "bindingVerified": 0,
+        "bindingRefuted": 0,
+        "bindingUnverified": 0,
+        "causeDeclared": 0,
+        "causeRefuted": 0,
+        "ambiguousNames": [],
+        "unresolvedNames": [],
+        "refutedNames": [],
+        "causeNames": [],
+        "namesOmitted": {
+          "ambiguous": 0,
+          "unresolved": 0,
+          "refuted": 0,
+          "cause": 0
+        },
+        "ambiguousWithClaim": {},
+        "resolvedWithClaim": {}
+      },
+      "pooled": {
+        "resolved": 0,
+        "resolvedAmongCollision": 0,
+        "ambiguousByDecl": 0,
+        "ambiguousByKind": 0,
+        "unresolved": 0,
+        "markedExternal": 0,
+        "externalVerified": 0,
+        "externalVerifiedByOwner": 0,
+        "externalVerifiedByProjectFacts": 0,
+        "externalUnverified": 0,
+        "externalRefuted": 0,
+        "bindingVerified": 0,
+        "bindingRefuted": 0,
+        "bindingUnverified": 0,
+        "causeDeclared": 0,
+        "causeRefuted": 0,
+        "ambiguousNames": [],
+        "unresolvedNames": [],
+        "refutedNames": [],
+        "causeNames": [],
+        "namesOmitted": {
+          "ambiguous": 0,
+          "unresolved": 0,
+          "refuted": 0,
+          "cause": 0
+        },
+        "ambiguousWithClaim": {},
+        "resolvedWithClaim": {}
+      },
+      "marks": {},
+      "intent": {
+        "intended": 0,
+        "sameFileUnproven": 0,
+        "arbitraryTwin": 0,
+        "noDeclaration": 0
+      },
+      "noTarget": 0
+    },
+    "part_of": {
+      "type": "part_of",
+      "edges": 35,
+      "project": {
+        "resolved": 0,
+        "resolvedAmongCollision": 0,
+        "ambiguousByDecl": 0,
+        "ambiguousByKind": 0,
+        "unresolved": 35,
+        "markedExternal": 0,
+        "externalVerified": 0,
+        "externalVerifiedByOwner": 0,
+        "externalVerifiedByProjectFacts": 0,
+        "externalUnverified": 0,
+        "externalRefuted": 0,
+        "bindingVerified": 0,
+        "bindingRefuted": 0,
+        "bindingUnverified": 0,
+        "causeDeclared": 0,
+        "causeRefuted": 0,
+        "ambiguousNames": [],
+        "unresolvedNames": [
+          {
+            "name": "join_performance.jl",
+            "type": "part_of"
+          },
+          {
+            "name": "utils.jl",
+            "type": "part_of"
+          },
+          {
+            "name": "index.jl",
+            "type": "part_of"
+          },
+          {
+            "name": "abstractdataframe.jl",
+            "type": "part_of"
+          },
+          {
+            "name": "unique.jl",
+            "type": "part_of"
+          },
+          {
+            "name": "dataframe.jl",
+            "type": "part_of"
+          },
+          {
+            "name": "subdataframe.jl",
+            "type": "part_of"
+          },
+          {
+            "name": "dataframerow.jl",
+            "type": "part_of"
+          },
+          {
+            "name": "insertion.jl",
+            "type": "part_of"
+          },
+          {
+            "name": "sort.jl",
+            "type": "part_of"
+          },
+          {
+            "name": "groupeddataframe.jl",
+            "type": "part_of"
+          },
+          {
+            "name": "broadcasting.jl",
+            "type": "part_of"
+          },
+          {
+            "name": "selection.jl",
+            "type": "part_of"
+          },
+          {
+            "name": "selectionfast.jl",
+            "type": "part_of"
+          },
+          {
+            "name": "subset.jl",
+            "type": "part_of"
+          },
+          {
+            "name": "iteration.jl",
+            "type": "part_of"
+          },
+          {
+            "name": "reshape.jl",
+            "type": "part_of"
+          },
+          {
+            "name": "composer.jl",
+            "type": "part_of"
+          },
+          {
+            "name": "core.jl",
+            "type": "part_of"
+          },
+          {
+            "name": "inplace.jl",
+            "type": "part_of"
+          },
+          {
+            "name": "splitapplycombine.jl",
+            "type": "part_of"
+          },
+          {
+            "name": "callprocessing.jl",
+            "type": "part_of"
+          },
+          {
+            "name": "fastaggregates.jl",
+            "type": "part_of"
+          },
+          {
+            "name": "complextransforms.jl",
+            "type": "part_of"
+          },
+          {
+            "name": "prettytables_v2.jl",
+            "type": "part_of"
+          }
+        ],
+        "refutedNames": [],
+        "causeNames": [],
+        "namesOmitted": {
+          "ambiguous": 0,
+          "unresolved": 10,
+          "refuted": 0,
+          "cause": 0
+        },
+        "ambiguousWithClaim": {},
+        "resolvedWithClaim": {}
+      },
+      "pooled": {
+        "resolved": 0,
+        "resolvedAmongCollision": 0,
+        "ambiguousByDecl": 0,
+        "ambiguousByKind": 0,
+        "unresolved": 35,
+        "markedExternal": 0,
+        "externalVerified": 0,
+        "externalVerifiedByOwner": 0,
+        "externalVerifiedByProjectFacts": 0,
+        "externalUnverified": 0,
+        "externalRefuted": 0,
+        "bindingVerified": 0,
+        "bindingRefuted": 0,
+        "bindingUnverified": 0,
+        "causeDeclared": 0,
+        "causeRefuted": 0,
+        "ambiguousNames": [],
+        "unresolvedNames": [
+          {
+            "name": "join_performance.jl",
+            "type": "part_of"
+          },
+          {
+            "name": "utils.jl",
+            "type": "part_of"
+          },
+          {
+            "name": "index.jl",
+            "type": "part_of"
+          },
+          {
+            "name": "abstractdataframe.jl",
+            "type": "part_of"
+          },
+          {
+            "name": "unique.jl",
+            "type": "part_of"
+          },
+          {
+            "name": "dataframe.jl",
+            "type": "part_of"
+          },
+          {
+            "name": "subdataframe.jl",
+            "type": "part_of"
+          },
+          {
+            "name": "dataframerow.jl",
+            "type": "part_of"
+          },
+          {
+            "name": "insertion.jl",
+            "type": "part_of"
+          },
+          {
+            "name": "sort.jl",
+            "type": "part_of"
+          },
+          {
+            "name": "groupeddataframe.jl",
+            "type": "part_of"
+          },
+          {
+            "name": "broadcasting.jl",
+            "type": "part_of"
+          },
+          {
+            "name": "selection.jl",
+            "type": "part_of"
+          },
+          {
+            "name": "selectionfast.jl",
+            "type": "part_of"
+          },
+          {
+            "name": "subset.jl",
+            "type": "part_of"
+          },
+          {
+            "name": "iteration.jl",
+            "type": "part_of"
+          },
+          {
+            "name": "reshape.jl",
+            "type": "part_of"
+          },
+          {
+            "name": "composer.jl",
+            "type": "part_of"
+          },
+          {
+            "name": "core.jl",
+            "type": "part_of"
+          },
+          {
+            "name": "inplace.jl",
+            "type": "part_of"
+          },
+          {
+            "name": "splitapplycombine.jl",
+            "type": "part_of"
+          },
+          {
+            "name": "callprocessing.jl",
+            "type": "part_of"
+          },
+          {
+            "name": "fastaggregates.jl",
+            "type": "part_of"
+          },
+          {
+            "name": "complextransforms.jl",
+            "type": "part_of"
+          },
+          {
+            "name": "prettytables_v2.jl",
+            "type": "part_of"
+          }
+        ],
+        "refutedNames": [],
+        "causeNames": [],
+        "namesOmitted": {
+          "ambiguous": 0,
+          "unresolved": 10,
+          "refuted": 0,
+          "cause": 0
+        },
+        "ambiguousWithClaim": {},
+        "resolvedWithClaim": {}
+      },
+      "marks": {},
+      "intent": {
+        "intended": 0,
+        "sameFileUnproven": 0,
+        "arbitraryTwin": 0,
+        "noDeclaration": 35
+      },
+      "noTarget": 0
+    }
+  },
+  "totals": {
+    "resolved": 3306,
+    "resolvedAmongCollision": 0,
+    "ambiguousByDecl": 1818,
+    "ambiguousByKind": 344,
+    "unresolved": 4983,
+    "markedExternal": 147,
+    "externalVerified": 147,
+    "externalVerifiedByOwner": 147,
+    "externalVerifiedByProjectFacts": 0,
+    "externalUnverified": 0,
+    "externalRefuted": 0,
+    "bindingVerified": 33,
+    "bindingRefuted": 0,
+    "bindingUnverified": 0,
+    "causeDeclared": 0,
+    "causeRefuted": 0,
+    "ambiguousNames": [],
+    "unresolvedNames": [],
+    "refutedNames": [],
+    "causeNames": [],
+    "namesOmitted": {
+      "ambiguous": 0,
+      "unresolved": 0,
+      "refuted": 0,
+      "cause": 0
+    },
+    "ambiguousWithClaim": {},
+    "resolvedWithClaim": {}
+  },
+  "totalsPooled": {
+    "resolved": 2395,
+    "resolvedAmongCollision": 0,
+    "ambiguousByDecl": 2729,
+    "ambiguousByKind": 683,
+    "unresolved": 4983,
+    "markedExternal": 147,
+    "externalVerified": 147,
+    "externalVerifiedByOwner": 147,
+    "externalVerifiedByProjectFacts": 0,
+    "externalUnverified": 0,
+    "externalRefuted": 0,
+    "bindingVerified": 33,
+    "bindingRefuted": 0,
+    "bindingUnverified": 0,
+    "causeDeclared": 0,
+    "causeRefuted": 0,
+    "ambiguousNames": [],
+    "unresolvedNames": [],
+    "refutedNames": [],
+    "causeNames": [],
+    "namesOmitted": {
+      "ambiguous": 0,
+      "unresolved": 0,
+      "refuted": 0,
+      "cause": 0
+    },
+    "ambiguousWithClaim": {},
+    "resolvedWithClaim": {}
+  }
+}

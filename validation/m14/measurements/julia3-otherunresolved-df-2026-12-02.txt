@@ -1,0 +1,39 @@
+otherUnresolved decomposed, per type — source validation/m14/measurements/julia3-gate-df-2026-12-02.txt
+analyzer at HEAD sha256:3c84b19990f320
+
+type              edges resolved    ambig externalotherUnres  =  unresolved +extFAIL +bindOK+bindFAIL +bind? +causeOK+causeFAIL    REAL inflated
+--------------------------------------------------------------------------------------------------------------------------------------------------------------
+calls              6007     1820     1445        0      2742  =  2709              0      33        0      0        0         0    2709      +33
+uses               1308      528      144        0       636  =  636               0       0        0      0        0         0     636    exact
+contains            147      139        0        0         8  =  8                 0       0        0      0        0         0       8    exact
+imports             216       38        0      147        31  =  31                0       0        0      0        0         0      31    exact
+references         2343      648      213        0      1482  =  1482              0       0        0      0        0         0    1482    exact
+exports              66       43       15        0         8  =  8                 0       0        0      0        0         0       8    exact
+extends              44       20        1        0        23  =  23                0       0        0      0        0         0      23    exact
+implements            0        0        0        0         0  =  0                 0       0        0      0        0         0       0    exact
+overrides             0        0        0        0         0  =  0                 0       0        0      0        0         0       0    exact
+instantiates         70       70        0        0         0  =  0                 0       0        0      0        0         0       0    exact
+decorates            51        0        0        0        51  =  51                0       0        0      0        0         0      51    exact
+renders               0        0        0        0         0  =  0                 0       0        0      0        0         0       0    exact
+mixes_in              0        0        0        0         0  =  0                 0       0        0      0        0         0       0    exact
+part_of              35        0        0        0        35  =  35                0       0        0      0        0         0      35    exact
+--------------------------------------------------------------------------------------------------------------------------------------------------------------
+TOTAL             10287     3306     1818      147      5016  =  4983              0      33        0      0        0         0    4983      +33
+
+THE HEADLINE: the published column reads 5,016; the REAL residual is 4,983.
+  withdrawn as a BINDING channel (not a name resolution): 33
+  failed claims (a DEFECT the project refuted, owned by the arm's clause 4): 0
+  declared floors (a reason no check can reach): 0
+  inflation factor: 1.01x
+
+SUBSETS (never added to any bucket): _ambKind ⊂ ambiguous, _collRes ⊂ resolved
+  calls          ambKind      213 of     1445   collRes      0 of     1820
+  uses           ambKind       59 of      144   collRes      0 of      528
+  references     ambKind       65 of      213   collRes      0 of      648
+  exports        ambKind        7 of       15   collRes      0 of       43
+
+types absent from this arm: none
+
+Every type's five buckets PARTITION its edges, unclassed is 0 by construction, and both
+declared subsets are strictly smaller than their supersets. The decomposition is of the
+PUBLISHED number, not of a reconstruction.
