@@ -7,11 +7,22 @@ arm output — which the gate reads as "no declared cause carries a count" — a
 decisions in its spec, so a reader could re-derive nothing.
 
 **State as of 2026-12-02.** Five of the five BOOM conditions hold for the parts this lane owns.
-Two items were closed this round on the Lead's instruction — the four broken doc citations (§6) and
-the stale population artifact (§1b) — and one defect was found and reported upstream rather than
-patched (§3b). **One thing is NOT closed and is not this lane's to close:** the gate's clause 2/3
-still pass vacuously because no analyzer in the fleet emits the claim kind the rulings are keyed
-to. That is recorded as inherited in §8, so nobody reads a green clause as an achievement.
+**Wave 3 state.** The four broken doc citations (§6) and the stale population artifact (§1b) are
+closed. Three things changed the picture since BOOM:
+
+1. **The `Extends` respell was implemented, measured, and REVERTED** (§5). It moved 0 of 426 corpus
+   rows and turned three fixtures red. The exemption is now a spec decision with a falsifier rather
+   than a debt.
+2. **The headline defect is the grammar, not the analyzer** (§5d): `@extend %placeholder` has no
+   production in `grammars/tree-sitter-scss/grammar.js:314`, and **708 of 4,433 files (16.0%) are
+   damaged**, 100% of files containing that construct. It was invisible in every column because a
+   file that fails to parse contributes nothing to resolved AND nothing to the residual.
+3. **`E1b` was 27 and is 16** (§3): a substring test was deciding what a declaration test should.
+
+**One thing is NOT closed and is not this lane's to close:** clause 3 still passes vacuously
+because no analyzer emits the claim kind the six rulings are keyed to (§8a). The partition is now
+in the SPEC (`coverage.causeRulings`, sum 553) so a machine gate can read it, but nothing consumes
+it until an emitter exists. Recorded so nobody reads a green clause as an achievement.
 
 **Reading order.** The doc is the claim, this page is the evidence. A disagreement between them
 is a defect in whichever is older, and each section names which one moved.
@@ -264,43 +275,133 @@ seeing the two disagree.
 
 ---
 
-## 5. THE FIX THAT IS STILL OWED — `Extends` is absent from the respell set
+## 5. `Extends` — TESTED, REJECTED, AND PERMANENTLY EXEMPT (supersedes the "fix still owed")
 
-`publishScssFileScopedIdentities` (`src/ast/real-scss-analyzer.ts:779-791`) rewrites a row's
-target to its file-scoped identity for six relationship types. `Extends` is not one of them, and
-neither is `Contains`:
+`publishScssFileScopedIdentities` (`src/ast/real-scss-analyzer.ts:779-791`) rewrites a row's target
+to its file-scoped identity for six types; `Extends` is not one of them. This section used to say
+the fix was **owed**. It was implemented this wave, measured, and **reverted** — the exemption is
+correct and is now a spec decision (`SCSS-DD-1`) with a falsifier rather than a sentence.
 
-```ts
-const REWRITABLE = new Set<string>([
-  Relationships.References, Exports, Calls, Uses, Overrides, MixesIn,
-])
+### 5a. What was implemented, and what it did
+
+`Extends` added to `REWRITABLE`, with a `pickExtendCandidate` tie-break reusing the delegate's own
+Rule 2b (a line landing inside exactly one matching declaration decides; otherwise the bare name
+stands, never a guess). Multi-candidate behaviour was verified by direct probe.
+
+**It moved ZERO corpus rows and turned three fixtures red.**
+
+```
+extends before: 426 edges, 231 resolved, 40 amb, 155 unresolved
+extends after : 426 edges, 231 resolved, 40 amb, 155 unresolved     <- byte-identical
+fixtures      : 15/15  ->  12/15
+   FAIL control-flow-and-extend                 .btn  became  <scope>::.btn
+   FAIL invocation-and-inheritance-labels       %badge became <scope>::%badge
+   FAIL extend-target-recovered-from-broken-node %reset became <scope>::%reset
 ```
 
-Measured consequence over the WHOLE population (4,435 files, no `projectRoot`, so this is the
-respell's own effect and not the file-claim pass's):
+The three fixtures pin the **bare** spelling, and they are right to: `@extend .btn` is the
+ORIGINAL closed rebuild, and `.class`/element targets are exactly the cross-file case this lane
+leaves unresolved. **A change that breaks three pins and moves nothing is not a fix.** Reverted;
+fixtures back to 15/15.
+
+### 5b. Why it is inert — the real mechanism, which is not a missing tie-break
+
+Probing the 16 real `E1b` rows one by one found that **none of them is a candidate-choice problem**:
 
 ```
-$ npx tsx /tmp/p5.mts
-  extends :  426 total,   0 carry ::
-  mixes_in: 2438 total, 237 carry ::
+E1b rows: 16  ·  published EXACTLY: 0  ·  inside a JOINED selector list: 11  ·  neither: 5
+  .container-fluid          bootstrap/scss/_containers.scss:16      (joined list)
+  %anchor-decoration        consul/…/anchors/skin.scss:26           (joined list)
+  %route-card               consul/…/discovery-chain/layout.scss:12 (joined list)
+  %tbody-th                 consul/…/table/skin.scss:30             (joined list)
+  %skeleton-pulsation       bulma/sass/base/skeleton.scss:36        (NEITHER — see below)
 ```
 
-**0 of 426 against 237 of 2,438** — the respell runs for the type it was extended to and never for
-`extends`. So an `@extend %badge` resolves by BARE NAME into a key space where bulma's 10-12 theme
-builds each declare `%badge`, which is precisely the collision `E1b`'s 27 rows and the 40
-`extends` ambiguous rows describe.
+**11 of the 16** are published as one **joined name** —
+`"%anchor-decoration, %anchor-decoration-active"` — so `@extend %anchor-decoration` cannot match it
+however the target is respelled. A respell keys on a name; the defect is that the **symbol** is a
+selector LIST.
 
-**Not repaired this round.** `E1b` requires the same-file declaration to be *chosen*, not merely
-present, and choosing needs the line/order tie-break the delegate owns; a respell without it would
-move 27 genuine non-resolutions into a wrong-but-resolved bucket — the `fsharp` "closed EXACTLY
-while doubled" shape. The price is stated: **27 edges** of `E1b` plus **40** `extends` ambiguous
-rows, i.e. **67 of 426** `extends` rows (15.7%) unresolved-or-ambiguous for a mechanism this lane
-can reach.
+**The other 5 are `%skeleton-pulsation`, and they are assigned to this class by the census's
+rule-shape test but are NOT the same defect.** The declaration is at
+`bulma/sass/base/skeleton.scss:24` and is swallowed by the grammar: an
+`@include ns.fn(( …map… ))` at :13-21 derails the parse and the declaration lands inside a phantom
+`rule_set` whose `selectors` node holds the map entries. So the census's E1b count of 16 is
+**11 selector-list rows + 5 grammar-derivation rows**, and only the first 11 are reachable by
+anything this pass could change.
 
-**Falsifier:** add `Extends` to `REWRITABLE` and re-run the arm. If `E1b` does not reach 0 and
-`extends` resolved does not rise, the respell is not the mechanism. If it reaches 0 but the
-fixture `placeholder-selectors-and-extend` starts forbidding an edge it currently expects, the
-respell has broken a real cross-file extension — which is why the 27 are counted, not closed.
+**Corrected rather than left at 13:** an early draft of this table said 13 in-list. The measurement
+is 11 + 5, and the split matters because it changes which fix would move the number.
+
+**Price, stated:** 16 `E1b` rows + 40 `extends` ambiguous rows = **56 of 426** (13.1%), of which
+only the 11 selector-list rows are reachable by a respell; the 5 `%skeleton-pulsation` rows need the
+grammar fix in §5d.
+unresolved-or-ambiguous.
+
+### 5c. Falsifier for the exemption
+
+Add `Extends` to `REWRITABLE` again and re-run the arm. If `extends` resolved does not rise and the
+three fixtures go red, the exemption stands. If a future corpus yields an `@extend` whose target
+this file declares as a STANDALONE rule (not a joined list), the exemption should be re-examined —
+that is the shape it was meant for, and it does not currently occur.
+
+---
+
+## 5d. THE HEADLINE DEFECT OF THIS WAVE — `@extend %placeholder` has no grammar production
+
+This is larger than `E1b` and it was invisible in every column until it was measured directly.
+
+### 5d-i. The cause, isolated one construct at a time
+
+`grammars/tree-sitter-scss/grammar.js:314`:
+
+```js
+extend_statement: $ => seq('@extend', choice($._value, $.class_selector), ';'),
+```
+
+`$.placeholder` is **not** a `$._value` alternative, so `@extend %ph` has no production. Isolation:
+
+| input | ERROR |
+| --- | ---: |
+| `%b{color:red}` (the DECLARATION alone) | **0** |
+| `%b{color:red}` + `@extend %b` | **1** |
+| `.a{@extend .b;}` (class target) | **0** |
+| `@extend h1`-style bare element | 0 |
+| `@each` / `@for` / `@if` / `@while` alone | **0** |
+
+**`@each` and `@for` are innocent** — the Lead's first diagnosis and it was wrong. `%placeholder`
+is the trigger, and the *declaration* parses fine while the *directive* does not.
+
+### 5d-ii. The population damage, over all 4,433 admitted files
+
+```
+files with >=1 ERROR node : 708 of 4433  (16.0%)
+ERROR nodes total         : 101,812
+files containing @extend  :  195  of which failing 185  (94.9%)
+files WITHOUT   @extend   : 4238  of which failing 523  (12.3%)
+  of those, @extend %ph or [ :  170  of which failing 170  (100.0%)
+  of those, @extend .class   :   25  of which failing  15  ( 60.0%)
+@extend %placeholder statements corpus-wide : 595
+files producing ZERO edges : 296 (6.7%)
+```
+
+**100% of files containing `@extend %placeholder` are damaged.** The 6.7% zero-edge figure is NOT
+all damage — a plain rule with only literal declarations legitimately emits no edges
+(`.w-spinner{display:inline-block}` → 2 symbols, 0 edges is CORRECT), so the true collapse count is
+smaller and is not claimed here without that control.
+
+### 5d-iii. Why it is accepted rather than patched, with the run that would refute it
+
+The grammar **cannot be regenerated in this checkout**: `tree-sitter generate` fails because
+`grammar.js` is `grammar(require('tree-sitter-css/grammar'), …)` and `tree-sitter-css` is not
+installed, and there is no `src/parser.c` to edit — `wasm/tree-sitter-scss.wasm` is prebuilt.
+The lane-side half is **ready**: a `%ph` declaration IS published with a qualified name, so the
+only missing piece is one grammar production.
+
+**Falsifier:** a tree-sitter-scss build where `@extend %placeholder;` produces 0 ERROR nodes. Then
+re-run the arm and expect the 595 statements to resolve and `E1b` to fall.
+
+**Recorded as `SCSS-DD-2`** in the spec with this measurement and this run.
 
 ---
 
@@ -403,26 +504,63 @@ for it so the two are never folded together.
   the traps in §4 were measured on source that no longer represents the grammar.
 - **`incoming-whole.tsv`'s `typesFired` stops summing to its `edges`** → §6b's correction (10 types,
   3,700 edges) no longer describes the run; re-derive with the command in that file's header.
+- **The grammar's `extend_statement` gains a `$.placeholder` alternative** → §5d's 16.0% damage
+  figure and its 595-statements price are both about a construct that would now parse; re-run the
+  arm before quoting either.
+- **`@extend %placeholder` stops producing an ERROR node** → §5d-i's isolation table is wrong.
+- **A fixture starts pinning a QUALIFIED `extends` target** → §5's rejection of the respell was
+  right for the fixtures it had, and that pin would be the evidence the exemption should be revisited.
+- **`@each`/`@for` files fail at a rate indistinguishable from the rest** → the §5d-i control is
+  what says they are innocent; if that flips, the isolation was measuring the wrong thing.
 - **Any instrument above without `BB_CORPUS_ROOT` exported** → it reads nothing and every number
   it prints is about an empty corpus. This is the one mistake that makes the whole page wrong at
   once, and it is the first line of this file for that reason.
 
 ---
 
-## 8. THE ONE THING THIS LANE CANNOT CLOSE, and whose it is
+## 8. WHAT THIS LANE CANNOT CLOSE, and whose each one is
 
-`causeOK` is still **0** on the live run, and clause 2/3 still pass because *no analyzer emits the
-`baseBeyondRunScope` claim the six rulings are keyed to* — not this lane, and not the closed erlang
-lane either. The 553-row partition in §3 is therefore a **correct accounting of the wall that the
-gate cannot yet read**, not a claim that the gate reads it.
+Three items, each measured, each with an owner that is not this lane.
 
-This is a **lead-level defect, inherited**, and it is recorded here rather than fixed because
-`script/m14/incoming-rule.ts`'s claim vocabulary and the gate's clause 3 are shared machinery.
-What this lane supplies is the half it owns: an exact partition (177 + 166 + 128 + 44 + 27 + 11 =
-553), a runnable instrument (`scss-cause-census.ts`, exit 7 on an unclassified row), and a falsifier
-per class. What it cannot supply alone is an emission of the claim kind.
+### 8a. Clause 3 is VACUOUS for this lane — the six rulings are unreadable
 
-**Stated plainly so nobody reads a green clause as an achievement:** if the gate ever starts
-reading cause claims, this lane's `causeOK` should become 553 and `unresolved` should fall by the
-same amount, with the partition unchanged. If it does not, the wiring is wrong rather than the
-counts.
+`causeOK` reads **0** on the live arm, and the proof that this is vacuity rather than a measured
+zero is a hollow control: clause 3 gives an **identical verdict** whether it is handed the six real
+rulings or none at all.
+
+```
+real 6 rulings, EMPTY causes : ok=true  "no declared cause carries a count, so there is nothing to rule"
+ZERO rulings,   EMPTY causes : ok=true  "no declared cause carries a count, so there is nothing to rule"
+```
+
+**The cause is a missing EMITTER, not a namespace mismatch.** `causeNames` is populated only from
+edges whose claim kind is `cause` (`incoming-gate.ts:2259-2265`), and
+`grep -c baseBeyondRunScope` returns **0** for both `real-scss-analyzer.ts` and
+`real-css-analyzer.ts`. The six ruling KEYS in
+`validation/m14/instruments/scss/incoming-declaration.json` already match the six class keys exactly
+— so a namespace bridge would change nothing, because the map it would populate is never filled.
+
+**What this lane supplies anyway**, and now in a place a machine can read: the 553 partition is in
+`script/m14/spec/scss-completeness.json` → `coverage.causeRulings` (6 rulings, each with its
+population fingerprint, its run and its falsifier; sum = 177+166+139+44+16+11 = 553), plus three
+`design_decision.decisions`. Before this wave the spec carried **zero** of each, so the residual was
+readable only from this page.
+
+### 8b. The `@extend %placeholder` grammar gap is not this lane's to patch
+
+No `tree-sitter-css` dependency and no `src/parser.c` in the checkout, so the grammar cannot be
+regenerated here. The lane-side half is ready and measured: a `%ph` declaration IS published with a
+qualified name. One production is the whole fix. Price: **708 of 4,433 files (16.0%) damaged,
+101,812 ERROR nodes, 595 unrepresentable statements.**
+
+### 8c. `.sass` never reaches this analyzer — verified, not assumed
+
+`detectLanguageFromPath` was run over every `.sass` and `.scss` file on disk:
+
+```
+files probed: 4502      router says scss 4435 · router says sass 67
+.sass routed to SCSS (MUST be 0): 0
+.scss routed elsewhere (MUST be 0): 0
+```
+
+The boundary holds, so §1's population is not contaminated by the css lane's files.
