@@ -2,18 +2,18 @@
   "schemaVersion": 1,
   "milestone": "M12",
   "purpose": "ast_driven_regex_census_across_wired_analyzers",
-  "generatedAt": "2026-12-02T21:29:30.096Z",
+  "generatedAt": "2026-12-03T03:45:33.858Z",
   "describes": "HEAD blobs (git show HEAD:src/ast/...)",
   "parser": "tree-sitter-typescript (project WASM pipeline)",
   "methodology": "parse analyzer source with tree-sitter; walk for regex literal nodes and RegExp constructors; record location, operation, receiver category, and preliminary classification",
-  "totalRegexUsages": 38,
+  "totalRegexUsages": 39,
   "analyzersScanned": 50,
   "byClassification": {
-    "needs_review": 34,
+    "needs_review": 35,
     "normalization": 4
   },
   "byReceiverCategory": {
-    "other": 10,
+    "other": 11,
     "identifier": 24,
     "node_text": 4
   },
@@ -434,7 +434,7 @@
       "usages": [
         {
           "file": "real-erlang-analyzer.ts",
-          "line": 877,
+          "line": 923,
           "column": 12,
           "source": "/^[a-zA-Z_][A-Za-z0-9_]*$/",
           "operation": "test",
@@ -468,11 +468,28 @@
       "usages": [
         {
           "file": "real-javascript-analyzer.ts",
-          "line": 4412,
+          "line": 4460,
           "column": 145,
           "source": "/^[\"'`]|[\"'`]$/g",
           "operation": "replace",
           "receiver": "String(idx.text ?? \"\")",
+          "receiverCategory": "other",
+          "classification": "needs_review",
+          "justification": ""
+        }
+      ]
+    },
+    {
+      "file": "real-julia-analyzer.ts",
+      "count": 1,
+      "usages": [
+        {
+          "file": "real-julia-analyzer.ts",
+          "line": 204,
+          "column": 34,
+          "source": "/^(?:Base|Core)\\.([A-Za-z_][A-Za-z0-9_]*!?)$/",
+          "operation": "other",
+          "receiver": "",
           "receiverCategory": "other",
           "classification": "needs_review",
           "justification": ""
