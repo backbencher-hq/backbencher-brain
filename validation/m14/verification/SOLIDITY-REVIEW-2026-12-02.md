@@ -167,6 +167,39 @@ briefed with.
 
 ---
 
+## PASS 3 — no analyzer work was owed, and the lane's clean state was independently re-verified
+
+Solidity is the one lane of the four that **had no remaining items** coming into pass 3: both its pass-2 defects
+(a dropped receiver across 15 rows, and a dead guard in its oracle) were fixed and re-measured, its confidence
+spread was already audited as honest, and its cross-language zero was already proved structural.
+
+**Re-verified from HEAD rather than assumed:**
+
+```
+fixtures   38/38        mutants 51/51 caught
+differential  --lang solidity --repo solidity --sample 40
+              covered 1,902 (100%) MISSING=0 unexplained=0   off-sample 3,174/3,174
+arbiter     11/11 · 0 dead cites · digest sha256:87b7fd9977d61b20 ok
+```
+
+**The lane is also the wave's sharpest illustration of the `otherUnresolved` column defect:**
+**9,068 reported against a real residual of 145 — a 62x overstatement**, and its `uses` type reads **9,010 reported
+against 105 real**. That is not a solidity problem; it is the column's. The decomposition now published beside the
+sum (`d42ac2891`) makes the true figure readable without re-basing any historical number.
+
+**Cross-language remains a proved structural zero, and the trap was refused rather than papered over:** 931 of 931
+files are `.sol`, and no `.js`/`.ts` file names a `.sol` symbol. **238 js + 51 ts files reference `.sol` only as
+glob strings** (`'contracts/**/*.sol'`) — **a glob names no symbol**, and counting those would have manufactured a
+dapp seam out of a build configuration.
+
+**Yul → EVM opcodes: NO, and pass 1's ruling STANDS.** The 87-name list was diffed against the authoritative Yul
+set: **8 missing** (`clz · codecopy · codesize · datacopy · jump · jumpdest · jumpi · pc`), and **every extra is an
+ObjectYul name, not an EVM opcode.** Pass 1's *"latent class, 0 active rows, do not patch"* is correct.
+
+### Nothing open on this lane
+
+---
+
 ## BOOM — solidity
 
 Verified by the Lead from HEAD. Full record: `BOOM-SOLIDITY-AND-JULIA-2026-12-02.md`.

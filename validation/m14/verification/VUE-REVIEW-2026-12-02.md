@@ -474,6 +474,73 @@ julia's "the qualified path is the identity of the binding": a fixture stating t
 
 ---
 
+## PASS 3 — the confidence column, the residual column, and the constant my first verdict missed
+
+```
+fixtures   66/66        mutants 60/60 caught
+differential  --lang vue --repo vue-core --sample 40
+              covered 96 (100%) MISSING=0 unexplained=0
+arbiter     11/11 · 0 dead cites · digest ok
+```
+
+### 1. ★ `calls` carries a HARDCODED constant, and my first verdict said the opposite
+
+The question was whether the 2,136-row `calls` tail — 71.3% of which names nothing the repo declares — is
+published as certainty. **The answer is neither 1.0 nor a low band: it is `0.9`, one value for the whole
+relation.**
+
+```
+calls   7,956 rows   {"0.9": 7,956}   at1=0  ge90=7,956  lt90=0  lt70=0
+```
+
+Measured at the emission site on `element-plus` (1,008 `.vue`, 1,215 script files scanned, 7,688 declared names):
+
+```
+calls rows = 7,105   bound 4,275 (60.2%)   UNBOUND 2,830 (39.8%)
+band 0.9-<1.0        bound 4,275            unbound 2,830        unbound% = 100
+```
+
+**The emission site is a literal, not a computation:** `real-typescript-analyzer.ts:9506` and
+`real-javascript-analyzer.ts:3376` both write `confidence: 0.9` in the callee arm; **no vue arm computes a `calls`
+confidence at all.** The unbound rows are the language's own globals — `computed` 578, `map` 128, `watch` 122.
+
+**My committed verdict (`12ba6d1e6`) read "`calls` is 100% at ≥0.9 and NONE at 1.0 — the lane states a band rather
+than a certainty." That inference was WRONG: with only ONE value present, "not 1.0" says nothing about
+confidence.** The lane caught it with a measurement and the doc now says so (`1bb18eaa6`).
+
+**Why it is a defect even though it is neither 1.0 nor the 0.5 fabrication band:** **0.9 clears the 0.7 honesty
+floor**, so `classifyEvidenceTier` (`:3666-3690`) assigns `usage_contextual` — a tier `evidence_tier.ts` rule 1
+makes **FINAL**. A row that names nothing is published as a confident usage and nothing downstream can demote it.
+**Named, not fixed** — a per-row value needs the callee-leaf binding result.
+
+### 2. The other two relations DO discriminate
+
+`uses` emits `{0.95: 3,303 · 0.85: 370 · 0.9: 270 · 0.6: 1,658}` with evidence classes splitting correctly
+(`inferred` = exactly the 1,658 at 0.6), and `references` emits `{0.8: 2,071 · 0.95: 1,405 · 0.9: 93}`.
+**`1.0-but-heuristic-evidence` is 0 for every type** — no row claims certainty while carrying heuristic evidence.
+
+**Whole population: 1,155 files · 24,922 rows · `absent = 0`.**
+
+### 3. The lane caught its own instrument manufacturing an inversion
+
+`vue3-band-informativeness.ts` built its declared-name set from `.vue` files only, so targets declared in a sibling
+`.ts` (e.g. `AffixProps` in `affix.ts`) scored unbound and **manufactured an inversion on `references`**. Fixed
+denominator. **That probe was not what produced the `calls` answer** — separately verified.
+
+### 4. The `extends` panic was already retired
+
+The pass-2 item *"`extends` is COMPARED WITH NO TRUTH and every run exits 6"* **does not reproduce** on either
+repo. See `PASS2-VUE-EXTENDS-CLAIM-CHECKED.md`. It came off the open list before this pass began.
+
+### Still open on this lane
+- **`calls` confidence is a constant** — named, needs the callee-leaf binding result.
+- **`uses`/`references` band informativeness** — the counts show spread but the resolve-rate-per-band is
+  unmeasured, so their bands are not yet shown to predict anything.
+- **`otherUnresolved` per-type reconciliation** for vue.
+- **Cross-language** for vue — svelte and julia both now have positive results to model against.
+
+---
+
 ## BOOM — vue
 
 Verified by the Lead from HEAD, not from a lane report.

@@ -10,7 +10,7 @@
     "population": "parsed=1985/1985 admitted=1985 exts=jl index=no",
     "metric": "edges counted once per (source, type, target, line) by the analyzer; buckets counted on the SAME edge in the SAME loop",
     "analyzer": "src/ast/real-julia-analyzer.ts",
-    "analyzerDigest": "sha256:3c84b19990f3201e",
+    "analyzerDigest": "sha256:97a68b0ee86c8eed",
     "arm": "validation/m14/measurements/julia-gate-whole-2026-10-28c.json",
     "indexArm": false,
     "armVerdict": "FAIL",
