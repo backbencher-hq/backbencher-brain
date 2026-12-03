@@ -1439,13 +1439,31 @@ export class RealJuliaAnalyzer {
           // a `quote_expression` or a `tuple_expression` of them. Recorded with its library when
           // the two-tuple form supplies one, because `(:malloc, :libc)` says which library the
           // symbol comes from and discarding that loses a fact the source states.
+          // ★ `ffi: 1` IS THE CROSS-LANGUAGE SEAM'S DOCUMENTED CONTRACT, AND THIS LANE WAS SPEAKING
+          // ITS OWN DIALECT (measured 2026-12-02, pass 3).
+          //
+          // `src/ast/cross-language-evidence.ts:51` defines the bridge as: *"a native boundary an
+          // analyzer declared (`metadata.ffi = 1`): `.node` addon, `.wasm` module, JNI/C FFI
+          // declaration"* — and `parallel-indexer.ts:4091,4139` gate on exactly
+          // `json_extract(metadata,'$.ffi') = 1`. **This analyzer declared the same fact three other
+          // ways** (`isForeignCall`, `foreignSymbol`, `foreignLibrary`) and never wrote `ffi`, so the
+          // mapper read the rows and saw nothing.
+          //
+          // MEASURED on a 120-file draw: 400 rows carried `isForeignCall`, **0** carried `metadata.ffi`,
+          // and the cross-language census therefore reported julia contributing ZERO. The rows were
+          // right; the spelling was unreadable. Same class as the two delegates' `imports` spelling
+          // divergence pass 2 fixed with `__sfcLang` — **a fact published in a dialect its only
+          // consumer does not speak is a fact that does not travel.**
+          //
+          // The other keys are KEPT: `foreignSymbol`/`foreignLibrary` name which C symbol and library,
+          // which `ffi: 1` cannot express, and a consumer that wants the C name still has it.
           const foreign = callee === "ccall" ? this.ccallTarget(node) : null
           const meta: any = isCtor
             ? { juliaSpecific: true, isTypeConstruction: true }
             : foreign
-              ? { juliaSpecific: true, isForeignCall: true, foreignSymbol: foreign.symbol, foreignLibrary: foreign.library, via: "ccall" }
+              ? { juliaSpecific: true, isForeignCall: true, ffi: 1, foreignSymbol: foreign.symbol, foreignLibrary: foreign.library, via: "ccall" }
               : this.foreignMarked.has(this.textKey(node, callee))
-                ? { juliaSpecific: true, isForeignCall: true, via: "@ccall" }
+                ? { juliaSpecific: true, isForeignCall: true, ffi: 1, via: "@ccall" }
                 : { juliaSpecific: true }
           {
             relationships.push(this.rel(
