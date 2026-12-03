@@ -1,8 +1,8 @@
 {
   "language": "scss",
-  "generated": "2026-12-02T22:30:50.181Z",
+  "generated": "2026-12-03T00:01:00.068Z",
   "population": "parsed=4433/4433 admitted=4433 exts=scss index=yes",
-  "armLog": ".d.out",
+  "armLog": "fresh.txt",
   "metric": "the WALL is TABLE 1's `unresolved` column (outcome === 'unresolved'); ambiguous, external and binding rows are NOT walls and are not in this partition — they have their own columns in the declaration",
   "partition": {
     "tableUnresolved": 553,
@@ -14,7 +14,7 @@
   "defectClasses": [
     {
       "cause": "E1b:extend-target-declared-in-same-file-but-unresolved",
-      "edges": 27
+      "edges": 16
     }
   ],
   "classes": [
@@ -27,7 +27,7 @@
       },
       "statement": "a `part_of` row whose written Sass specifier answers to no admitted `.scss` file by the lane's own spelling arithmetic, AND carries no file claim; the included part is a dependency, a `.sass` file (the css lane's population) or absent.",
       "falsifier": {
-        "run": "bun script/m14/scss-cause-census.ts --arm=.d.out",
+        "run": "bun script/m14/scss-cause-census.ts --arm=fresh.txt",
         "wouldFail": "a row whose specifier DOES answer to an admitted `.scss` file by the candidate spelling arithmetic (then the claim guard owed the claim and the row would be a claim defect, not a wall).",
         "measuredHits": 0,
         "hitExamples": []
@@ -54,7 +54,7 @@
       },
       "statement": "a `mixes_in` row whose `@mixin <name>` target is not declared by the file carrying the `@include`; the name is declared in another file or in a dependency the project does not carry.",
       "falsifier": {
-        "run": "bun script/m14/scss-cause-census.ts --arm=.d.out",
+        "run": "bun script/m14/scss-cause-census.ts --arm=fresh.txt",
         "wouldFail": "a `mixes_in` target whose mixin NAME is in declarationsByRepo[repo].mixins (the project's own index owes that resolution, so the row would be an index defect, not a wall).",
         "measuredHits": 0,
         "hitExamples": []
@@ -75,13 +75,13 @@
     {
       "cause": "E1:selector-not-declared-in-this-file",
       "class": "extend-target-selector-not-declared-in-this-file",
-      "edges": 128,
+      "edges": 139,
       "rowsByLabel": {
-        "extends": 128
+        "extends": 139
       },
       "statement": "an `extends` row whose selector target is not declared by the file carrying the `@extend`; the per-file analyzer publishes this file's selectors, so a target outside it is genuinely out of reach.",
       "falsifier": {
-        "run": "bun script/m14/scss-cause-census.ts --arm=.d.out",
+        "run": "bun script/m14/scss-cause-census.ts --arm=fresh.txt",
         "wouldFail": "an `extends` target declared as a rule in the SAME file (then the analyzer's own-file resolution owed it, and the row would be an instrument defect) — a nonzero count here refutes the class.",
         "measuredHits": 0,
         "hitExamples": []
@@ -108,7 +108,7 @@
       },
       "statement": "a `<file>::<member>` target whose declaring file does not declare the member (the file may be admitted; a member that moved or a selector spelled differently).",
       "falsifier": {
-        "run": "bun script/m14/scss-cause-census.ts --arm=.d.out",
+        "run": "bun script/m14/scss-cause-census.ts --arm=fresh.txt",
         "wouldFail": "a file-scoped target whose member IS declared in the named file.",
         "measuredHits": 0,
         "hitExamples": []
@@ -129,34 +129,34 @@
     {
       "cause": "E1b:extend-target-declared-in-same-file-but-unresolved",
       "class": "DEFECT: same-file extend target left unresolved",
-      "edges": 27,
+      "edges": 16,
       "rowsByLabel": {
-        "extends": 27
+        "extends": 16
       },
       "statement": "DEFECT CLASS, NOT A WALL: the `@extend` target selector IS declared as a rule in the file carrying the directive, so the per-file analyzer owed the resolution and did not make it. Counted so the defect is a number rather than a sentence; this class is NOT read as a wall release.",
       "falsifier": {
-        "run": "bun script/m14/scss-cause-census.ts --arm=.d.out",
+        "run": "bun script/m14/scss-cause-census.ts --arm=fresh.txt",
         "wouldFail": "a row in THIS class: the same-file declaration check is the refutation, and it fires on the rows themselves — which is exactly why the class is declared as a defect rather than as a wall.",
-        "measuredHits": 27,
+        "measuredHits": 16,
         "hitExamples": [
           "/home/ishaq2321/bb_tests/repositories/bootstrap/scss/_containers.scss:16 .container-fluid",
-          "/home/ishaq2321/bb_tests/repositories/bootstrap/scss/_type.scss:5 h1",
-          "/home/ishaq2321/bb_tests/repositories/bootstrap/scss/_type.scss:9 h2",
-          "/home/ishaq2321/bb_tests/repositories/bootstrap/scss/_type.scss:13 h3",
-          "/home/ishaq2321/bb_tests/repositories/bootstrap/scss/_type.scss:17 h4"
+          "/home/ishaq2321/bb_tests/repositories/bulma/sass/base/skeleton.scss:36 %skeleton-pulsation",
+          "/home/ishaq2321/bb_tests/repositories/bulma/sass/base/skeleton.scss:78 %skeleton-pulsation",
+          "/home/ishaq2321/bb_tests/repositories/bulma/sass/base/skeleton.scss:93 %skeleton-pulsation",
+          "/home/ishaq2321/bb_tests/repositories/bulma/sass/base/skeleton.scss:106 %skeleton-pulsation"
         ]
       },
       "examples": [
         "extends /home/ishaq2321/bb_tests/repositories/bootstrap/scss/_containers.scss:16 -> \".container-fluid\"",
-        "extends /home/ishaq2321/bb_tests/repositories/bootstrap/scss/_type.scss:5 -> \"h1\"",
-        "extends /home/ishaq2321/bb_tests/repositories/bootstrap/scss/_type.scss:9 -> \"h2\"",
-        "extends /home/ishaq2321/bb_tests/repositories/bootstrap/scss/_type.scss:13 -> \"h3\"",
-        "extends /home/ishaq2321/bb_tests/repositories/bootstrap/scss/_type.scss:17 -> \"h4\"",
-        "extends /home/ishaq2321/bb_tests/repositories/bootstrap/scss/_type.scss:21 -> \"h5\"",
-        "extends /home/ishaq2321/bb_tests/repositories/bootstrap/scss/_type.scss:25 -> \"h6\"",
-        "extends /home/ishaq2321/bb_tests/repositories/bootstrap/scss/_type.scss:49 -> \"small\"",
-        "extends /home/ishaq2321/bb_tests/repositories/bootstrap/scss/_type.scss:53 -> \"mark\"",
-        "extends /home/ishaq2321/bb_tests/repositories/bulma/sass/base/skeleton.scss:36 -> \"%skeleton-pulsation\""
+        "extends /home/ishaq2321/bb_tests/repositories/bulma/sass/base/skeleton.scss:36 -> \"%skeleton-pulsation\"",
+        "extends /home/ishaq2321/bb_tests/repositories/bulma/sass/base/skeleton.scss:78 -> \"%skeleton-pulsation\"",
+        "extends /home/ishaq2321/bb_tests/repositories/bulma/sass/base/skeleton.scss:93 -> \"%skeleton-pulsation\"",
+        "extends /home/ishaq2321/bb_tests/repositories/bulma/sass/base/skeleton.scss:106 -> \"%skeleton-pulsation\"",
+        "extends /home/ishaq2321/bb_tests/repositories/consul/ui/packages/consul-ui/app/components/anchors/skin.scss:23 -> \"%anchor-decoration-active\"",
+        "extends /home/ishaq2321/bb_tests/repositories/consul/ui/packages/consul-ui/app/components/anchors/skin.scss:26 -> \"%anchor-decoration\"",
+        "extends /home/ishaq2321/bb_tests/repositories/consul/ui/packages/consul-ui/app/components/anchors/skin.scss:32 -> \"%anchor-intent\"",
+        "extends /home/ishaq2321/bb_tests/repositories/consul/ui/packages/consul-ui/app/components/anchors/skin.scss:35 -> \"%anchor-active\"",
+        "extends /home/ishaq2321/bb_tests/repositories/consul/ui/packages/consul-ui/app/components/consul/discovery-chain/layout.scss:12 -> \"%route-card\""
       ]
     },
     {
@@ -168,7 +168,7 @@
       },
       "statement": "every other unresolved name: a bare class/member/selector name whose declaration is in another file, in a dependency, or absent.",
       "falsifier": {
-        "run": "bun script/m14/scss-cause-census.ts --arm=.d.out",
+        "run": "bun script/m14/scss-cause-census.ts --arm=fresh.txt",
         "wouldFail": "a bare name whose declaration IS in the same file at a rule position (instrument defect rather than a wall).",
         "measuredHits": 0,
         "hitExamples": []
