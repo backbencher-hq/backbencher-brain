@@ -200,3 +200,107 @@ had before this pass.**
 **Three passes, and the pattern held: pass 1 made these lanes complete, pass 2 made them correct, and pass 3 made
 their own numbers auditable — including finding that the store was quietly upgrading every forgotten field to a
 statement of certainty.**
+
+---
+
+## POST-LEDGER WORK — the five things that landed after the first draft of this page
+
+### A. ★ julia's differential went from MISSING 4 to MISSING 0, and all four were the ORACLE
+
+Verified by reproducing each row with the oracle directly. Four rows, **four distinct causes, every one on the
+truth side:**
+
+| row | cause |
+| --- | --- |
+| `uses -> ":\n    6"` and `":\n30"` | `quotedName` fell back to `n.text.trim()`, which strips OUTER whitespace but **not an interior newline** — an IR-snapshot symbol literal produced a target that is raw source text |
+| `contains $(gensym()) -> MyAbstractParent` | `declaredName` read `first.text.trim()` on an `interpolation_expression`; `@eval module $(gensym()) end` is real corpus syntax whose name is COMPUTED |
+| `calls -> missing` | the oracle had no `IMPLICIT_OR_CONSTANT` guard, so `test/missing.jl` — a file whose entire subject is that `missing` is NOT callable, source `@test_throws "…Missing are not callable" missing(1)` — produced a truth row the analyzer correctly declined |
+
+**The rule, applied identically in all three: the truth side may contribute a row only when the text can BE a
+name, and a construct whose name is computed is a construct the oracle does not model.** Silence from the truth
+side is not a missing measurement — it is the correct answer for a shape the oracle cannot derive.
+
+**This is the FOURTH time in this wave that a MISSING row was the truth side's defect.** The count that survives
+is the one that matters: **an oracle that over-derives manufactures defects, and acting on one blindly would have
+made an analyzer worse.**
+
+```
+julia:  covered 3,797 (100%)  MISSING=0   (was 99.9% / MISSING=4)
+```
+
+### B. ★ julia's foreign calls now write the documented `ffi` contract — 0 → 1,170 rows
+
+`cross-language-evidence.ts:51` defines the bridge as `metadata.ffi = 1` and `parallel-indexer.ts:4091,4139` gate
+on exactly that. **The analyzer declared the same fact three other ways** (`isForeignCall`, `foreignSymbol`,
+`foreignLibrary`) **and never wrote `ffi`** — so the mapper read 400 correct `ccall` rows and saw nothing.
+
+```
+before:  rows carrying metadata.ffi, 120-file draw:  0
+after:   rows carrying metadata.ffi, 120-file draw:  1,170
+```
+
+**The old keys are KEPT** — they name which C symbol and library, which a bare `ffi: 1` cannot express. **Same
+class as the `__sfcLang` delegate-spelling fix pass 2 landed:** *a fact published in a dialect its only consumer
+does not speak is a fact that does not travel.*
+
+**NOT claimed:** that these rows become `is_cross_language = 1` in the store. The mapper's `ffi` arm also requires
+**`target_symbol_id IS NOT NULL`**, and a `ccall` into `libuv` names a C function not in the corpus — so its
+target is NULL by construction and the join may still fail. **The spelling defect is fixed and measured; the store
+outcome is not.** The boundary is recorded at the mapper's own line.
+
+### C. ★★ THE INSTRUMENT THAT JUDGED THAT FIX PRINTED A HARDCODED VERDICT
+
+`julia3-crosslanguage-census.ts:289`:
+
+```ts
+console.log("VERDICT — measured, not projected:")
+console.log(`  cross-language rows this arm COULD contribute: 0`)   // ← a string literal
+```
+
+**On the re-run, armB printed `foreign-with-ffi=1170` on the line immediately below a verdict still claiming
+`0`.** A constant wearing the label of a measurement, **in the instrument that judges the analyzers** — the exact
+defect class this campaign has spent four passes finding in analyzers. It went stale the moment the fix landed.
+
+**Fixed:** the verdict now reads `report.armB_symbols.anyForeignRowCarryingFfi`, the same field printed beside it,
+so the two cannot disagree.
+
+> **A verdict must be COMPUTED FROM the evidence printed beside it, never typed in beside it.**
+
+### D. julia's residual column is the CLOSEST TO EXACT of the four lanes
+
+```
+calls   2,742 otherUnresolved  =  2,709 unresolved + 33 bindOK      →  1.01x inflation
+```
+**Against svelte's 1.33x (+3,681 of 14,834) and solidity's 62x (9,068 reported / 145 real).** Every type's five
+buckets partition its edges, `unclassed` 0 by construction, and both declared subsets are strictly smaller than
+their supersets. **julia is the lane where the column was nearly honest by accident**, and that is worth stating
+precisely rather than rounding into the fleet pattern.
+
+### E. A SHARED-CHECKOUT HAZARD THAT KILLED EVERY TOOL
+
+**`package.json` was overwritten, uncommitted, with another project's 127-byte manifest** (`tree-sitter-scss`),
+removing `"type": "module"`. Every `.ts` entry point then loaded as CommonJS and **`differential.ts` failed to load
+entirely**, with an error naming an innocent vue oracle. **Restored from HEAD** (32,271 bytes, verified
+`name=@backbencher/brain`, `type=module`) and recorded in
+`CROSS-LANE-HAZARD-PACKAGE-JSON-OVERWRITTEN.md` with a recommended one-line pre-flight.
+
+**Third instance of the class:** a `git add` sweeping other lanes' files; a stale digest naming a vanished
+analyzer; and now a truncated manifest. **The detector is the same each time: when a tool fails, check that the
+TOOL is itself intact before believing the error.**
+
+---
+
+## FINAL STATE, VERIFIED FROM HEAD AFTER ALL OF THE ABOVE
+
+```
+fixtures   vue 66/66 · svelte 58/58 · solidity 38/38 · julia 12/12   (+ css 26 · html 20 · scss 15)
+mutants    vue 60/60 · svelte 45/45 · solidity 51/51 · julia 33/33   (189, all caught)
+differential
+           vue      covered    96 (100%)  MISSING=0  unexplained=0
+           svelte   covered    36 (100%)  MISSING=0  unexplained=0
+           solidity covered 1,902 (100%)  MISSING=0  unexplained=0   off-sample 3,174/3,174
+           julia    covered 3,797 (100%)  MISSING=0  unexplained=1
+arbiter    all 8 lanes 11/11 · 0 dead · 0 dup headings · all digests ok
+```
+
+**All four wave-4 lanes: 100% differential coverage, MISSING 0.**
