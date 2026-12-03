@@ -40,12 +40,45 @@ import { computeAndStoreProjectHealth } from "./project-health"
 // was wired to nothing, and its persister would have LABELLED name collisions
 // cross-language had it ever run (its only predicate was
 // `source.language !== target.language`, and its `bridge_mechanism` came from a
-// free-text `metadata.communicationMechanism`). The import is gone; the engine
-// is not wired in because `CrossLanguageIntelligence.analyzePolyglotProjectFromDB`
-// reconstructs every relation's language as the literal `"unknown"`
-// (`language: "unknown"` in the mapper), so persisting it would have written
-// `is_cross_language = 0` on every row plus a `null` bridge — a no-op dressed as
-// a derivation.
+// free-text `metadata.communicationMechanism`). The import is gone.
+//
+// ── THE REASON ONCE RECORDED HERE IS NO LONGER THE REASON (ledger I4) ────────
+//
+// This block used to say the engine could not be wired because
+// `CrossLanguageIntelligence.analyzePolyglotProjectFromDB` reconstructed every
+// relation's language as the literal `"unknown"`, so persisting it would have
+// been a no-op. THAT SPECIFIC BLOCKER IS GONE and the sentence was kept here past
+// the date it stopped being true: I9 (`411e342f5`) made the mapper read the real
+// `s.language`, and `71012c224` restricted the flag predicate to pairs where BOTH
+// sides name a language and the two differ — measured on the live index,
+// 473,811 candidate edges became **1,191** real ones (one-unknown 472,620,
+// both-unknown 182,881, same-known 127,033; sums to 783,725) and
+// `validation/m14/verify-cross-language-label.ts` holds it at **18/18**.
+//
+// So the engine is not unwired because it cannot see languages. It is unwired
+// because WIRING IT WOULD DESTROY THIS MODULE'S OUTPUT, measured on a copy:
+//
+//   * BOTH writers stamp the same two columns (`is_cross_language`,
+//     `bridge_mechanism`), and `CrossLanguageIntelligencePersister` matches rows
+//     on `(source_symbol_id, target_symbol_id, relationship_type)` — the SAME
+//     identity this pass marks on. Handed the 18 evidenced pairs it UPDATEd all
+//     18: `bridge_mechanism` stayed in-vocabulary, but `metadata.evidenceClass`
+//     and `metadata.xlDerived` — the fields step 5 reads back and the backbone
+//     gate asserts — were REPLACED with `{crossLanguageData:{...}}`, and
+//     `confidence` was rewritten 0.9 -> 0.8 on every one.
+//   * Its vocabulary is FREE TEXT, not this module's closed set. Its own
+//     `metadata.communicationMechanism` arm emits `"HTTP"`, `"Kafka"`,
+//     `"JNI"`, `"data_transfer"`, … — NONE of the six declared mechanisms — so
+//     it cannot even express the mechanism this pass writes.
+//   * It fails on 215,526 symbol rows (`definition.context.annotations is not
+//     iterable`) and its data-flow phase reads `dataFlow.dataFlows` while the
+//     reconstruction builds `flows`, so it does not complete either.
+//
+// Only and exactly ONE of the two may own the columns, and that is this pass:
+// it is the declared contract, it is idempotent, and it is the one the gate
+// reads. Wiring the persister is therefore not a pending task to be picked up —
+// it is a change that would have to delete this writer first. The measurement
+// that settles it lives in validation/m14/results/cross-language-wiring.json.
 import { applyCrossLanguageEvidence, writeCrossLanguagePhaseOutcome } from "./cross-language-evidence"
 import { applyMacroIncludeBinding } from "./macro-include-binding"
 import { detectLanguageFromPath } from "./language-detection"
