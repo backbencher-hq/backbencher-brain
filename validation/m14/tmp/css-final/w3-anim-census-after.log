@@ -1,0 +1,6 @@
+PLANTED CONTROL (three cases, all must classify correctly) — FAIL
+  own-file pair      emitted=true  verdict=EMITTED-EXPECTED
+  sibling-declared   emitted-in-use-file=2  verdict=SIBLING-DECLARED
+  declared-nowhere   verdict=NOT-DECLARED
+
+INSTRUMENT BROKEN — the numbers below would not be evidence. Refusing to report them.
