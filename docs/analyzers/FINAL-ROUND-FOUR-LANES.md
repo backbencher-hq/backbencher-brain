@@ -4015,3 +4015,25 @@ relabelling.
 audited by anyone* — but a number that **clears** it is not audited either. **I took a green because it was
 green.** The arithmetic that broke it was one subtraction I had already run and misread: `1,655,324 − 1,621,505 =
 33,819`, and `33,819` is exactly the flaky file.
+
+## R89c — the degrade is NOT a property of the file. It is a property of the RUN.
+
+I tested every tracked javascript file between 256 KB and the 1 MB cap — **50 files, in isolation, one at a time:**
+
+```
+near-cap files tested: 50   degraded/threw: 0
+```
+
+**Zero degraded in isolation, including `handsontable-6.2.2.full.min.js` which parsed cleanly three times at
+exactly 33,819 edges / 995 symbols.** So the file is not the trigger and 889,211 bytes is not near any limit that
+bites. **The degrade fires only inside the whole-population run, under memory pressure — `12 of 15 GB used, 2 free`
+— and it does not fire when the same file is the only thing in the process.**
+
+**That makes it worse, not better:** the trigger is *how much else the machine was doing*, which means **a lane
+running alone and a lane running beside two others measure different populations from the identical command.**
+Three lanes concurrently is enough to produce it. **The instrument's verdict depends on the fleet's concurrency,
+and nothing in the output says so.**
+
+**This is the one finding of the round that invalidates other work rather than a number:** every javascript
+measurement taken during a busy period is a measurement of a smaller population, and **`degraded` is the only
+column that would say so — and clause 3 does not read it.**
