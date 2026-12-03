@@ -244,10 +244,20 @@ archive-vs-live check, which already names the archive separately),
 ## Verification
 
 - `npx tsc --noEmit` — clean after the removal.
-- **Fresh index creation still works** with the reduced schema: a throwaway
-  project at `/tmp/tblfx` indexed into `BB_DATA_DIR=/tmp/tblfx-data` completed
-  (`✓ indexed 2 files, 4 symbols, 6 relationships`, health 100%), proving a new
-  database is created correctly without `brain_query_cache`.
+- **Fresh index creation still works** with the reduced schema, proved from
+  SOURCE — this matters because `bin/bb` runs the stale `dist/`, which this lane
+  must not rebuild. A throwaway project was indexed through the real path
+  (`indexProjectParallel` + `getRawInstance`) under a temp `BB_DATA_DIR`:
+
+  ```
+  FRESH INDEX OK — files: 1
+  brain_query_cache present: false
+  analysis tables: brain_analysis_run, brain_analysis_finding, brain_analysis_occurrence
+  taint_flow present: true
+  ```
+- `script/verify-schema.ts` now carries a **negative guard** for the removal,
+  matching the existing `brain_pattern` / `brain_git_cooccurrence` guards, so a
+  re-added DDL cannot slip back in unnoticed. Gate reports `ALL PASS`.
 - No reader of `brain_query_cache` survives anywhere in `src/`, `script/` or
   `validation/` (whole-tree grep clean after the edits).
 - The three analysis tables were measured populated on the live index
