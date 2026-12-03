@@ -668,10 +668,16 @@ export namespace BrainDatabase {
     // COALESCE, so a run that did not measure relationships leaves whatever a
     // previous run recorded intact instead of clobbering it back to 0.
     const relationshipsTotal = data.relationshipsIndexed ?? 0
-    // G7: absent stays NULL (an unmeasured census is not an empty one); a supplied
-    // array is stored as JSON text so a reader can parse the same shape the API returns.
-    const languagesJson = data.languagesDetected === undefined ? null : JSON.stringify(data.languagesDetected ?? [])
-    const frameworksJson = data.frameworksDetected === undefined ? null : JSON.stringify(data.frameworksDetected ?? [])
+    // G7: absent stays NULL, and so does an EXPLICITLY unmeasured census.
+    //
+    // The first version wrote `JSON.stringify(data.languagesDetected ?? [])`, which turned a
+    // deliberate `null` ("this run could not measure the census") into the string "[]" ("the
+    // census is empty"). Those are the two answers this column must never confuse — the same
+    // distinction the emptiness-vs-absence rule makes everywhere else in this codebase. Only a
+    // real array is serialized; null and undefined both bind NULL, and the UPDATE arm's COALESCE
+    // leaves a previously measured census intact.
+    const languagesJson = Array.isArray(data.languagesDetected) ? JSON.stringify(data.languagesDetected) : null
+    const frameworksJson = Array.isArray(data.frameworksDetected) ? JSON.stringify(data.frameworksDetected) : null
 
     // M23.P3: compute and persist codebase fingerprint + git identity.
     let fingerprint: string | null = null

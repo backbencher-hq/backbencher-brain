@@ -9348,7 +9348,22 @@ export async function indexProjectParallel(
     // row already in the index (measured lie: no-op --changed recorded 0/218 and health called the
     // index broken; --file runs recorded 1 total and hid the corpus).
     const coveredFiles = await countCoveredFiles(projectId)
-    // G7: the framework census, read from the store rather than from an in-flight tally, so
+    // G7: BOTH censuses, read from the store rather than from an in-flight tally, so a resumed
+    // or incremental run reports the PROJECT's census and not this run's slice.
+    let languagesDetectedForStatus: string[] | null = null
+    try {
+      const langDb = await BrainDatabase.getRawInstance(projectId)
+      const rows = langDb
+        .prepare(
+          `SELECT language AS l, COUNT(*) AS n FROM brain_file
+            WHERE project_id = ? AND language IS NOT NULL AND language != ''
+            GROUP BY 1 ORDER BY 2 DESC`,
+        )
+        .all(projectId) as Array<{ l: string; n: number }>
+      if (rows.length > 0) languagesDetectedForStatus = rows.map((r) => r.l)
+    } catch {
+      languagesDetectedForStatus = null
+    }
     // a resumed or incremental run reports the PROJECT's census and not this run's slice.
     // null (not []) when nothing reported a framework — an unmeasured census is not empty.
     let frameworksDetectedForStatus: string[] | null = null
@@ -9411,10 +9426,18 @@ export async function indexProjectParallel(
       // is free; the framework half is read from what the analyzers attached per file, and
       // is left NULL rather than [] when nothing reported a framework — an unmeasured
       // census and an empty one are different answers.
-      languagesDetected: Object.entries(byLanguage)
-        .filter(([, v]) => v.files > 0)
-        .sort((a, b) => b[1].files - a[1].files)
-        .map(([lang]) => lang),
+      // READ FROM THE STORE, NOT FROM THIS RUN'S TALLY — the same rule the framework
+      // census below follows, and one I got wrong the first time.
+      //
+      // The first version used `byLanguage`, which counts only the files THIS run parsed. On
+      // an incremental `--changed` run that touched 214 of 7,332 files it published FOUR
+      // languages for a store holding 52 — a census of the delta, wearing the name of the
+      // project. Measured after the reindex: languages_detected ["typescript","markdown",
+      // "json","bash"] against a brain_file census of 52.
+      //
+      // A column called `languages_detected` on `brain_index_status` is a claim about the
+      // INDEX, so it is answered by the index.
+      languagesDetected: languagesDetectedForStatus,
       frameworksDetected: frameworksDetectedForStatus,
     })
 

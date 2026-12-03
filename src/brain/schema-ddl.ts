@@ -248,8 +248,15 @@ CREATE TABLE IF NOT EXISTS brain_schema_version (version INTEGER PRIMARY KEY, ap
       ) VALUES (
         ?, 
         'v1.0.0',
-        '[]',
-        '[]', 
+        /* G7: NULL, not an empty array. This bootstrap row is inserted BEFORE anything is
+           indexed, so there is no census to report — an empty array here is a MEASUREMENT
+           ("this project has no languages") where the truth is an ABSENCE ("nothing has been
+           measured yet"). It WAS an empty array, and the status writer's COALESCE then preserved
+           it forever: measured on a fresh 5-file fixture holding 4 languages, the stored
+           languages_detected stayed empty on every later run, because COALESCE(absent,
+           existing) leaves the bootstrap value alone. */
+        NULL,
+        NULL,
         '[]',
         '{}',
         strftime('%s','now') * 1000,
