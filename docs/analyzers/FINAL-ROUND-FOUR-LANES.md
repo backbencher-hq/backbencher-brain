@@ -3087,3 +3087,41 @@ declared AFTER extend    target=[".btn"]  qualified=false
 lane so explicitly rather than asserting a mechanism it had not found. **A reproduction that works on the
 fixture and not on a synthetic probe means the synthetic probe is not measuring the fixture's path** — the
 same lesson as the `@each`-vs-`@extend` misdiagnosis an hour earlier.
+
+## R68 — scss's `E1b` was 27 and is 16: a SUBSTRING test deciding what a DECLARATION test should
+
+**The census's `@extend` declaration test read:**
+
+```ts
+const declaredHere = fileText(row.srcFile).includes(target)
+```
+
+**That answers "does this text contain the target string ANYWHERE" — and the target of an `@extend` ALWAYS
+appears in the file, because the `@extend` line itself spells it.** Measured: the substring form returns
+**TRUE for 155 of 155** unresolved `extends` rows. **It decided nothing.**
+
+**Corrected by sending those rows through the same rule the selector branch already uses**
+(`selectorDeclaredInFile`, which scans for a **RULE shape** rather than for a bare word):
+
+| class | before | after |
+| --- | ---: | ---: |
+| P1:inclusion-specifier-no-project-file | 177 | 177 |
+| M1:mixin-not-declared-in-this-file | 166 | 166 |
+| E1:selector-not-declared-in-this-file | 128 | **139** |
+| F1:file-scoped-target-not-declared | 44 | 44 |
+| **E1b:extend-target-declared-in-same-file-but-unresolved** | **27** | **16** |
+| N1:bare-name-not-declared-in-this-file | 11 | 11 |
+| **sum** | **553** | **553 EXACT** |
+
+**The 11 extra were bare element selectors** — `h1`, `h2`, `h3`, `h4`, `small`, `mark` — whose **only**
+appearance in `bootstrap/scss/_type.scss` is the `@extend h1;` line at `:5`. **That file declares no `h1` rule.**
+`h1` IS declared, at `_reboot.scss:93`, **in another file** — a cross-file reference, correctly unresolved.
+
+**This is the programme's defect class at its purest, and it inflated a DEFECT count in the direction that
+complains loudly** — which is why nobody questioned it. **A number that accuses the analyzer is rarely
+audited.** The same shape appears three times in this wave alone: the lead's fabricated 150 (a case-fold, not
+a declaration test), html's "9 custom-element edges" that were really `.html` filenames with query strings,
+and this.
+
+**Committed at `293e96034`; fixtures 15/15 restored.** The lane's earlier attempt had regressed fixtures to
+12/15 by qualifying `.class` targets — it reverted that and closed the count instead, which is the right trade.
