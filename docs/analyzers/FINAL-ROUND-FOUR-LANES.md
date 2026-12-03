@@ -3341,3 +3341,47 @@ agents are writing concurrently**, "restore from HEAD" is only safe because the 
 **The lead also owes the lesson it keeps writing for others: a check that cannot fail is not evidence.** The
 lead's own guard against this class — *"read the file before overwriting it"* — was skipped three times, and
 each time the damage was caught by **`git status`**, not by the intent.
+
+## R74 — erlang closes R69 with a TWO-WAY treatment, lead-verified by execution
+
+The lane's fix does something better than the lead's brief asked for: it **refused the single treatment** and
+split the 11 macros by **identity**, because collapsing them would repeat the very defect wave 1 fixed.
+
+| macro class | expands to | treatment |
+| --- | --- | --- |
+| **self-naming** — `?MODULE`, `?FUNCTION_NAME` | **an atom THIS FILE already declares** | a **real internal reference that RESOLVES** |
+| **value-provided** — the other nine | a compile-time VALUE (path, line, version, arity) | a **priced namespace claim**, `strict-absent` |
+
+**Lead-verified by execution on a real corpus file** (`rebar3/vendor/cth_readable/src/cth_readable_failonly.erl`):
+
+```
+LINE   claim: ["MODULE","MODULE_STRING","FILE","LINE","MACHINE","FUNCTION_NAME", …]
+FILE   claim: [ … same 11 … ]
+MODULE claim: null            <- self-naming, resolves, correctly NOT claimed
+```
+
+**And the split is right for the reason the lane gave:** claiming `?MODULE` external would **assert a dependency
+is outside the project when it is the file itself** — the false-externality error wave 1 already refused for
+`?MODULE`, now refused again rather than reversed.
+
+**The claim is falsifiable in both directions**, which is the property that decides whether a claim may exist:
+`?MODULE` (in the list) → `externalVerified`; `?NOTAMACRO` (not in it) → `externalRefuted`. **And the negative
+control holds: a user macro `?MYMAC` keeps its old edge, carries no claim, and is classified by the ordinary
+rules** — which it must be, because a user macro may be defined here, in an `-include`d header, or nowhere.
+
+**Scale, measured on the current population (4,471 files, up from 4,465): 15,887 sites over 1,815 files** —
+`?MODULE` 11,656 · `?FUNCTION_NAME` 2,839 · `?LINE` 1,097 · `?MODULE_STRING` 116 · `?FILE` 98 ·
+`?FUNCTION_ARITY` 64 · `?OTP_RELEASE` 14 · `?BASE_MODULE` 1 · `?BASE_MODULE_STRING` 1 · `?MACHINE` 1.
+
+**And zero files `-define` any predefined name**, so no site can be silently excused that is really a user
+macro.
+
+### Why a WRONG row outranks a MISSING one, stated by the lane and worth keeping
+
+> *"A missing row is invisible to every column, but this row was VISIBLE and BELIEVED. It passed a full BOOM
+> because the class it fed is named for a fact about the corpus rather than a fact about the question."*
+
+**That is the sharpest sentence anyone has written in this programme.** `B2_bare_declared_nowhere_in_corpus`
+says *"this corpus declares no such name"*. The true statement was *"this name is not a declaration and cannot
+be."* **The class name asserted an ontology the analyzer never checked** — and a 16,693-row class that sounds
+like a corpus fact is exactly the kind of number nobody re-opens.
