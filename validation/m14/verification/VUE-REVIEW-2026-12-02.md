@@ -532,14 +532,21 @@ denominator. **That probe was not what produced the `calls` answer** — separat
 The pass-2 item *"`extends` is COMPARED WITH NO TRUTH and every run exits 6"* **does not reproduce** on either
 repo. See `PASS2-VUE-EXTENDS-CLAIM-CHECKED.md`. It came off the open list before this pass began.
 
-### Still open on this lane
-- **`calls` confidence is a constant** — named, needs the callee-leaf binding result.
-- **`uses`/`references` band informativeness** — the counts show spread but the resolve-rate-per-band is
-  unmeasured, so their bands are not yet shown to predict anything.
-- **`otherUnresolved` per-type reconciliation** for vue.
-- **Cross-language** for vue — svelte and julia both now have positive results to model against.
+### PASS 3 CLOSED ALL FOUR — none of vue's items remain open
 
----
+| item | outcome |
+| --- | --- |
+| `calls` confidence | **a HARDCODED constant** (0.9 × 7,956, one value) — named with both emission sites; a per-row value needs the callee-leaf binding result |
+| `uses`/`references` band informativeness | **INVERTED for `references`** — 0.8 resolves 100%, 0.95 resolves 20.2% — because the band encodes a relation KIND, not a certainty. Doc now warns: filter on `metadata.relationshipType` |
+| `otherUnresolved` reconciliation | **1,160 published / 628 real (1.85x)**; 532 `bindingVerified` rows charged as unfinished work, `calls` alone 423 |
+| cross-language | **POSITIVE** — the SFC seam preserves the line, records `sfcLineOffset 3`, and the flag is DERIVED (same-file rows read 0) |
+
+**Two findings here are worth carrying past this lane:**
+- **A confidence column can carry a relation KIND instead of a certainty.** vue's `references` band is the first
+  measured case: the number is not useless, it is *misplaced* — the information is real and belongs in a label.
+- **A zero against an empty census proves nothing.** The cross-language probe's CSS item is recorded as a NOTE for
+  exactly that reason rather than scored as a pass.
+
 
 ## BOOM — vue
 
