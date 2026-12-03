@@ -95,7 +95,12 @@ const ALL_TYPES = [
 ]
 const num = (x: any): number => (typeof x === "number" && Number.isFinite(x) ? x : 0)
 
-const analyzerPath = path.join(ROOT, "src/ast/real-julia-analyzer.ts")
+// THE DIGEST NAMES THE ANALYZER THAT PRODUCED THE ARM, and the arm says which lane it is — so the
+// path is read from the arm's own `meta.lang` rather than hardcoded to julia. A hardcoded path made
+// this script julia-only and would have printed a julia digest beside a vue measurement, which is a
+// stale-provenance defect of exactly the class the journal hashing bug recorded at `differential.ts:405`.
+const ARM_LANG = String((JSON.parse(readFileSync(path.resolve(ROOT, ARM), "utf8")) as any)?.lang ?? "julia")
+const analyzerPath = path.join(ROOT, `src/ast/real-${ARM_LANG}-analyzer.ts`)
 const digest = "sha256:" + createHash("sha256").update(readFileSync(analyzerPath)).digest("hex")
 
 const closureFail: string[] = []
