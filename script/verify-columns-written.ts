@@ -113,17 +113,11 @@ if (unwritten.length === 0) {
 
   // Triage, so the list is actionable rather than a wall of names.
   //
-  // brain_query_cache is the notable one: none of its columns are written, and
-  // the only statements that touch the table are DELETE (on reindex and on
-  // project removal). So it is allocated, never populated, and cleared — a cache
-  // with no cache in it, where every read can only miss.
-  const cacheCols = unwritten.filter(([, w]) => w.includes("brain_query_cache"))
-  if (cacheCols.length >= 5) {
-    console.log(`\n  NOTE: all ${cacheCols.length} brain_query_cache columns are unwritten, and the only`)
-    console.log("        statements touching that table are DELETE (reindex + project removal).")
-    console.log("        The cache is allocated and cleared but never populated.")
-    console.log("        Either a writer is missing, or the table is dead weight to drop.")
-  }
+  // (The brain_query_cache triage note that lived here is gone with the table:
+  // WAVE-2 tables lane, 2026-12-03. It was the one table where EVERY column was
+  // unwritten and only DELETEs touched it, so the note said "either a writer is
+  // missing, or the table is dead weight to drop". It was dead weight — the table
+  // was removed. Any remaining unwritten column is now a real finding.)
   console.log("\n  Remaining hits are columns left at their default by design, unless one")
   console.log("  was meant to hold a count — which would be a silent bug of the same")
   console.log("  class as brain_index_status.total_relationships.")

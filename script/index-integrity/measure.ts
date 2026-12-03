@@ -926,7 +926,6 @@ function measureErrors(db: Db): Section {
 
 function measureStores(db: Db): Section {
   return {
-    brain_query_cache: tableRowCount(db, "brain_query_cache"),
     brain_taint_flow: tableRowCount(db, "brain_taint_flow"),
     brain_security_flow: tableRowCount(db, "brain_security_flow"),
     brain_analysis_finding: tableRowCount(db, "brain_analysis_finding"),
