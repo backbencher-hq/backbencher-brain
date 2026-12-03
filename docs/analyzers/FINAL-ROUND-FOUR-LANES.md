@@ -3852,3 +3852,29 @@ runs. **One line, fixed at `a1822c747`.**
 **The distinction that matters:** the previous three attempts all read as *the lane not finishing a re-derivation.*
 They were **the instrument being unable to run the population at all.** A lane cannot fix that from inside its own
 file, and three of them burned turns discovering it separately.
+
+## R86 — JavaScript's real residual is 543,851. The number it reported was 2.22x its own population.
+
+The `--index` whole-population arm had never completed before — three lane instances died trying, and `chunked-incoming.cjs`
+could not produce the arm at all (fixed at `a1822c747`). **I ran it. It completed.**
+
+```
+population: 12394 parsed of 12394 sampled (corpus has 12394 .js,mjs,cjs,jsx files across 93 repos)
+TOTAL 1,621,505 edges
+  resolved 232,389 · collRes 24,931 · amb(decl) 104,332 · amb(kind) 51,375
+  unresolved 439,519 · extOK 122,203 · bindOK 723,062 · causeOK 0
+partition: 232,389 + 104,332 + 439,519 + 723,062 + 122,203 = 1,621,505  EXACT
+```
+
+| | number | source |
+| --- | ---: | --- |
+| **reported all round** | 1,209,332 | `index=no`, `parsed=12374/12374` |
+| **real, `--index`** | **543,851** | `parsed=12394/12394`, `ambDecl 104,332 + unresolved 439,519` |
+| overcount | **665,481** | **122% — the lane reported 2.22x its own population** |
+
+**`bindOK 723,062` is 44.6% of the table** — a **VERIFIED** outcome, never a wall. **971,366 of the old
+1,209,332 rows (80.3%) were binding-shaped**, which is exactly why the old residual looked like a wall.
+
+**This is the sixth magnitude this round that was too high:** css 150→11 · scss 27→16 · html 9→1 ·
+erlang 1,210→14,910 (that one too *low*) · JS 3.5%→1.40% · **JS 1,209,332→543,851**. **And the one that was too low
+was also the one nobody audited** — the same lesson from the other side.
