@@ -117,7 +117,23 @@ const DOC_CANDIDATES = (lang: string): string[] => [path.join(ROOT, "docs/analyz
  */
 function ontologyGaps(text: string): string[] {
   const lines = text.split("\n")
-  const start = lines.findIndex((l) => l.trim() === "## Relationship ontology")
+  // THE SAME HEADING, TWO RULES — and they must be ONE rule.
+  //
+  // `sectionHasContent` above accepts a heading by PREFIX (`startsWith("## Language ")`),
+  // because a page is allowed to title a section `## Relationship ontology — how each type
+  // is produced and resolved` and still be answering the required section. This function
+  // required EXACT equality, so the SAME heading was accepted by the section check and
+  // rejected by the cell check. Measured on HEAD: `clojure.md` and `c.md` both carry a
+  // suffixed `## Relationship ontology`, so both graded `(no relationship-ontology section)`
+  // — the cells were never read, and a page could pass or fail the ontology requirement
+  // depending on which of two predicates looked at it. That is this campaign's own defect
+  // class, in the gate.
+  //
+  // The scan now matches the section check exactly: trim, then equality OR `heading + " "`.
+  const start = lines.findIndex((l) => {
+    const t = l.trim()
+    return t === "## Relationship ontology" || t.startsWith("## Relationship ontology ")
+  })
   if (start < 0) return ["(no relationship-ontology section)"]
   const gaps: string[] = []
   for (let i = start + 1; i < lines.length; i++) {
