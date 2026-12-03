@@ -432,9 +432,19 @@ export function embeddingChainVerdict(diagnosis: EmbeddingDiagnosis): string {
   // no key at all, and the fixes differ: one is a timeout/outage to retry, the
   // other is `bb setup` to add a key. Reporting both as "no key" would send a
   // user with a valid-but-slow provider to re-enter a key that already works.
-  const timedOut = diagnosis.observedFailures.some((f) => f.kind === "timeout" || f.kind === "rate_limit" || f.kind === "server" || f.kind === "network")
+  //
+  // THREE not-ready causes, THREE fixes, and they must not be collapsed either:
+  //   · transport/5xx/429     -> the endpoint is wrong or saturated; retry, check the base URL
+  //   · auth (401/403)        -> the KEY is wrong; `bb setup` and re-enter it. A 429 says
+  //                              the key is valid. Calling an auth failure "not reachable"
+  //                              would send the user to check their network for a rejected key.
+  //   · not_found (404)       -> wrong base URL path or unknown model name; check BB_EMBEDDING_*
+  const kinds = new Set(diagnosis.observedFailures.map((f) => f.kind))
   const anyKey = diagnosis.chain.some((l) => l.keyState === "present")
-  if (diagnosis.configured && timedOut) return "keyword-only (provider timed out)"
+  if (diagnosis.configured && (kinds.has("timeout") || kinds.has("rate_limit") || kinds.has("server") || kinds.has("network")))
+    return "keyword-only (provider timed out)"
+  if (diagnosis.configured && kinds.has("auth")) return "keyword-only (provider rejected the key) — run bb setup"
+  if (diagnosis.configured && kinds.has("not_found")) return "keyword-only (endpoint or model name not found) — check BB_EMBEDDING_BASE_URL / BB_EMBEDDING_MODEL"
   if (!diagnosis.configured || !anyKey) return "keyword-only (no key) — fully supported; run bb setup to add one"
   return "keyword-only (provider not reachable)"
 }
