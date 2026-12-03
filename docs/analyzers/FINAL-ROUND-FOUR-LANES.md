@@ -3918,3 +3918,72 @@ sum of counts = 543,851   vs  gate residual 543,851   ->  COVERS, to the digit
 
 **The previous declaration's 10 rulings summed to 1,209,332 on `index=no`. These 8 sum to 543,851 on `index=yes`.
 The lane's residual fell 665,481 (−55.0%) without a single analyzer change** — **the entire overcount was the arm.**
+
+# R89 — THE SAME COMMAND, THE SAME POPULATION STRING, TWO DIFFERENT RESIDUALS. And the fingerprint cannot see why.
+
+## What happened
+
+I ran the identical command twice, minutes apart:
+
+```
+BB_CORPUS_ROOT=... npx tsx script/m14/incoming-gate.ts javascript 'js,mjs,cjs,jsx' 0 --index
+```
+
+| run | files | edges | residual |
+| --- | ---: | ---: | ---: |
+| 1 | 12,394 | 1,621,505 | **543,851** |
+| 2 | 12,394 | 1,655,324 | **553,977** |
+| **delta** | **0** | **+33,819** | **+10,126** |
+
+**The population string was IDENTICAL in both runs.** Same `parsed=12394/12394`, same `admitted=12394`, same
+`exts=js,mjs,cjs,jsx`, same `index=yes`. **A reader comparing the two fingerprints` sees no difference.**
+
+## The 33,819 is ONE FILE, to the digit
+
+```
+1,655,324 − 1,621,505 = 33,819
+that file alone, parsed three times in isolation = 33,819 edges, 995 symbols, root=program, errors=false
+```
+
+**The file:** `wagtail/wagtail/contrib/table_block/static/table_block/js/vendor/handsontable-6.2.2.full.min.js`
+— **889,211 bytes, and the cap is 1,048,576. It is 159 KB UNDER the cap and it parses cleanly in isolation,
+deterministically, three runs of three.**
+
+## The mechanism, and it is two opposite failures
+
+**`degraded (regex fallback)` was `1` in run 1 and `0` in run 2, three more runs later.** So the difference is not
+size — the file is under the cap. It is the **regex fallback firing under memory pressure** (`12 of 15 GB used,
+2 free` during the flaky run; `6 available` now).
+
+**`script/m14/incoming-gate.ts:1578` records the asymmetry in its own words:**
+
+```
+  * regex fallback (`pool-worker.ts` `extractFallback`) EMITS ROWS -> INFLATES the residual
+  * basic parse result (`engine.ts:1991`, on timeout) EMITS NOTHING -> DEFLATES the population
+```
+
+**Both were live in this one file.** The degraded run emitted 33,819 regex-shaped edges (**inflation**), and the
+10,126 of them that were wall inflated the residual. **Had the analyzer TIMED OUT instead, the same file would
+have contributed 0 edges and DEFLATED the population by 33,819 — with nothing in any column to catch it.**
+
+## Why this matters more than the number
+
+**The gate's whole doctrine is that a PASS means "over THIS population."** But:
+
+1. **Degradation is not in the fingerprint.** `populationFingerprint` carries `parsed`, `admitted`, `exts`, `index`
+   — **not `degraded`, not `failed`.** So a degradation-inflated run and a clean run **produce the same population
+   string** and clause 3 cannot refuse the difference.
+2. **The gate counts degradation and prints it, but never refuses on it.** `degraded++` at `:1590` feeds
+   `degradedFiles` and the print line at `:3863` — **nothing in `clauseResults` reads it.**
+3. **A lane can therefore report a residual that its own next run will contradict, and both runs are "green".**
+
+**This is the seventh magnitude this round that was wrong, and the first one that is not a lane's arithmetic — it
+is the instrument's non-determinism.** css "150"→11 · scss "27"→16 · html "9"→1 · erlang "1,210"→14,910 ·
+JS "3.5%"→1.40% · JS "1,209,332"→543,851 · **and now: whatever the number is, run it twice.**
+
+## The fix, stated plainly
+
+**`degraded` and `failed` must be part of the population fingerprint, and a nonzero `degraded` must REFUSE the
+verdict** — the same way `causeOK` now does. A regex-shaped edge is not an edge the analyzer published, exactly as
+a `bindingVerified` row is not a wall. **Until then: any number from a run with `degraded > 0` is quoted with that
+count beside it, or it is not quoted.**
