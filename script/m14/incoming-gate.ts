@@ -3455,6 +3455,21 @@ export type CauseRuling = {
    *  vacuous pass this type was widened to fix. */
   count?: number
   edges?: number
+  /**
+   * THE RUN THE RULING WAS MEASURED ON, and it is NOT the run being read (R93).
+   *
+   * The clause-3 guard refuses a run that is degraded NOW, but a ruling written from a degraded
+   * run carries the SAME `population` string as a clean one — `populationFingerprint` is
+   * parsed/admitted/exts/index and carries no degrade count. So a ruling measured on a degraded
+   * population is INDISTINGUISHABLE from a clean one at the only field a reader checks.
+   *
+   * Measured when this was found: ZERO of 50 declarations carried the field at all. It is optional
+   * so the fifty recorded verdicts stay valid — but when a lane DOES declare it, a nonzero value is
+   * REFUSED, and that is a check that can actually fail.
+   */
+  degraded?: number
+  /** The files that degraded on the measuring run, named so the claim can be refuted. */
+  degradedFiles?: string[]
   falsifier?: { run?: string; wouldFail?: string }
 }
 
@@ -3550,6 +3565,17 @@ export function clause3Check(
     if (typeof r.population !== "string" || r.population.trim() === "" || r.population !== fingerprint) {
       failures.push(`cause "${name}" (${count} edge(s)) is ruled over a DIFFERENT population: ruling says ${JSON.stringify(r.population ?? null)}, this run is ${JSON.stringify(fingerprint)} — clause 3 says the SAME population`)
     }
+    // A RULING THAT ADMITS ITS RUN DEGRADED IS NOT A RULING OVER THE ANALYZER (R93).
+    if (r.degraded !== undefined && (typeof r.degraded !== "number" || r.degraded > 0)) {
+      failures.push(
+        `cause "${name}" (${count} edge(s)) was measured on a DEGRADED run — declares ` +
+        `degraded=${JSON.stringify(r.degraded)}` +
+        (Array.isArray(r.degradedFiles) && r.degradedFiles.length
+          ? ` (${r.degradedFiles.slice(0, 3).join(", ")}${r.degradedFiles.length > 3 ? `, +${r.degradedFiles.length - 3} more` : ``})`
+          : ``) +
+        `; a regex-shaped edge is a row the ANALYZER NEVER PUBLISHED, so the count is not the analyzer's`,
+      )
+    }
     const f = r.falsifier
     if (!f || typeof f.run !== "string" || f.run.trim() === "" || typeof f.wouldFail !== "string" || f.wouldFail.trim() === "") {
       failures.push(`cause "${name}" (${count} edge(s)) carries no RUN FALSIFIER — clause 3 wants a run that would have FAILED had the ruling been wrong; a ruling with no run is prose`)
@@ -3586,6 +3612,12 @@ export function clause3Control(): { passed: number; failures: string[] } {
     { name: "M a ruling over a DIFFERENT population is refused", want: false, causes: new Map([["BeyondThing", 3]]), rulings: { BeyondThing: { population: "parsed=1/1 admitted=1 exts=toml index=no", falsifier: okRun } } },
     { name: "N a ruling with NO falsifier at all is refused", want: false, causes: new Map([["BeyondThing", 3]]), rulings: { BeyondThing: { population: fp } } },
     { name: "O a falsifier with no RUN and nothing that would fail is refused", want: false, causes: new Map([["BeyondThing", 3]]), rulings: { BeyondThing: { population: fp, falsifier: { run: "   ", wouldFail: "" } } } },
+    // R93's arm. The rule above refuses a DEGRADED READ; this one refuses a ruling that ADMITS
+    // its own measuring run degraded. Both are needed: the first cannot see the second, because
+    // `populationFingerprint` carries no degrade count and a degraded ruling prints the SAME
+    // population string as a clean one. This arm FAILS on the shipped code before the fix.
+    { name: "P2 a ruling that ADMITS a degraded measuring run is refused", want: false, causes: new Map([["BeyondThing", 3]]), rulings: { BeyondThing: { ...okRun, population: fp, count: 3, degraded: 1 } }, residual: 3 },
+    { name: "P3 the same ruling with degraded 0 is ACCEPTED (the acceptance arm — the guard is not a wall)", want: true, causes: new Map([["BeyondThing", 3]]), rulings: { BeyondThing: { ...okRun, population: fp, count: 3, degraded: 0 } }, residual: 3 },
     { name: "P a COMPLETE ruling over this population is ACCEPTED", want: true, causes: new Map([["BeyondThing", 3]]), rulings: { BeyondThing: { population: fp, falsifier: okRun } } },
     { name: "Q one hollow cause among several is refused, not averaged away", want: false, causes: new Map([["A", 1], ["B", 2]]), rulings: { A: { population: fp, falsifier: okRun }, B: { population: fp, falsifier: { run: "x", wouldFail: "  " } } } },
   ]
@@ -4734,11 +4766,21 @@ const control = selfTest()
     const fp = populationFingerprint({ parsed: 120, files: Array(120), total: 999, admittedExts: ["toml"], index: null } as unknown as Report)
     const okRun = { run: "…incoming-gate.ts toml toml 120", wouldFail: "…an edge whose base IS declared in the corpus" }
     const show: Array<{ name: string; want: boolean; causes: Map<string, number>; rulings: Record<string, CauseRuling> }> = [
-      { name: "K no declared cause is vacuously met", want: true, causes: new Map(), rulings: {} },
+      // THE SHOW LIST HAD GONE STALE (R94). It carried the OLD `K no declared cause is vacuously
+      // met` with `want: true` and NO residual — so it defaulted to residual 40 and demanded the
+      // vacuous pass that R59 REMOVED. It printed `FAIL K -> REFUSED` on every `--self-test` run,
+      // directly above a PASS line saying the same class of ruling was correctly refused. The
+      // enforced arms had already been split into K1/K2; this duplicate was never updated, so the
+      // control's OUTPUT disagreed with the control's CHECK. It now mirrors K1/K2 exactly.
+      { name: "K1 a ZERO residual with no cause is accepted, and says VACUOUS", want: true, causes: new Map(), rulings: {}, residual: 0 },
+      { name: "K2 a residual with NO named cause is REFUSED", want: false, causes: new Map(), rulings: {}, residual: 40 },
       { name: "L a named cause with NO ruling is refused", want: false, causes: new Map([["BeyondThing", 3]]), rulings: {} },
       { name: "M a ruling over a DIFFERENT population is refused", want: false, causes: new Map([["BeyondThing", 3]]), rulings: { BeyondThing: { population: "parsed=1/1 admitted=1 exts=toml index=no", falsifier: okRun } } },
       { name: "N a ruling with NO falsifier at all is refused", want: false, causes: new Map([["BeyondThing", 3]]), rulings: { BeyondThing: { population: fp } } },
       { name: "O a falsifier with no RUN and nothing that would fail is refused", want: false, causes: new Map([["BeyondThing", 3]]), rulings: { BeyondThing: { population: fp, falsifier: { run: "   ", wouldFail: "" } } } },
+      // R93's arm, mirrored in the PRINTED list so a reader sees it fire rather than takes it on trust.
+      { name: "P2 a ruling that ADMITS a degraded measuring run is refused", want: false, causes: new Map([["BeyondThing", 3]]), rulings: { BeyondThing: { population: fp, count: 3, degraded: 1, falsifier: okRun } }, residual: 3 },
+      { name: "P3 the same ruling with degraded 0 is ACCEPTED (the guard is not a wall)", want: true, causes: new Map([["BeyondThing", 3]]), rulings: { BeyondThing: { population: fp, count: 3, degraded: 0, falsifier: okRun } }, residual: 3 },
       { name: "P a COMPLETE ruling over this population is ACCEPTED", want: true, causes: new Map([["BeyondThing", 3]]), rulings: { BeyondThing: { population: fp, falsifier: okRun } } },
       { name: "Q one hollow cause among several is refused, not averaged away", want: false, causes: new Map([["A", 1], ["B", 2]]), rulings: { A: { population: fp, falsifier: okRun }, B: { population: fp, falsifier: { run: "x", wouldFail: "  " } } } },
     ]
