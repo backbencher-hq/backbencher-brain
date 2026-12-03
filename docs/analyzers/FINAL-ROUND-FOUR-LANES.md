@@ -4120,3 +4120,41 @@ it touched what javascript was about to report as BOOM.**
 **What made this checkable at all is the guard.** Before it, `degraded: 1` and `degraded: 0` printed the identical
 population string; the only reason these eight runs mean anything is that a ninth run with a nonzero degrade would
 now be **refused rather than passed.**
+
+# R92 — the merge is in, and it GREW the residual by exactly 3. That is the honest number.
+
+## The merge, resolved by keeping BOTH arms
+
+`real-javascript-analyzer.ts` conflicted because **two lanes found ONE seam from opposite sides**, and neither
+supersedes the other:
+
+- **HEAD's arm** — a CALL-shaped heritage (`extends Base.extend(M)`) keeps its base as a **GRANDCHILD**, so the
+  identifier read finds nothing; base AND mixins are recovered from `callShapedHeritageRows`, the same helper the
+  `extends` edge block already uses.
+- **the js lane's arm** — a NAMED base writes the binding spelling `<container>\u0000<name>`; `localBindingTarget`
+  normalises it so `metadata.superTypes` carries the **same spelling the `extends` edge carries**.
+
+**Both are kept, and the heritage is now read BEFORE the symbol is published.** The old order pushed the class with
+metadata built from `dec` alone and only THEN looked for `class_heritage`, so `superTypesById` saw **nothing** for
+every class in this language while the edge arrived intact — the **0-of-4,940** shape. Also in: `member-owner-resolution.ts`
+strips `BINDING_SEP` at the join, and `chunked-incoming.cjs` passes `--index` through.
+
+## The number MOVED, and my first merge attempt hid it
+
+```
+declaration (JS branch alone) : 553,977   calls residual 352,211
+MERGED tree, clean, degraded 0: 553,980   calls residual 352,214
+delta                         :      +3   calls edges
+```
+
+**`clause 3 FAIL — 553977 ruled of 553980 — 3 are UNRULED.** The merge added HEAD's call-shaped arm on top of the
+separator arm; those **3 new `calls` edges land UNRESOLVED**, so the residual grew by exactly 3. **The declaration is
+3 short and that is real work, not a relabelling.**
+
+**My first commit was REJECTED — `Committing is not possible because you have unmerged files` — because I edited the
+work tree and never `git add`-ed the resolution.** I read that as "the merge landed" for several turns before
+checking. **The resolution did land on the retry and is in HEAD; the number it produced did not land in the
+declaration.**
+
+**Fixtures 104/104 · mutants 68/68 · tsc 0, all post-merge. `M14.0.F3.json` NOT in the merge** (stale copy,
+reverted to HEAD — another agent owns it).
