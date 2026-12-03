@@ -4,6 +4,10 @@ Adversarial defect hunt run **while** the fixers work. Scope: defects **not** al
 `docs/index-integrity/DEFECT-LEDGER.md` (131 rows read first). Every row below is reproducible
 from the command in its `evidence command` column against the checkout at the time of writing.
 
+**Request provenance.** Every row that serves a stated owner request cites it as `RQ-n` from
+`docs/index-integrity/REQUESTS.md`. A row with no request citation is a defect the reviewers
+found, not something the owner asked for — the two are different and stay different.
+
 Measurement target: project `1d3d57103be91b8f9716d70199fe28a3f39245d9`, DB read-only via
 `sqlite3.connect('file:/home/ishaq2321/.bb/projects/1d3d57103be91b8f9716d70199fe28a3f39245d9/brain.db?mode=ro', uri=True)`.
 

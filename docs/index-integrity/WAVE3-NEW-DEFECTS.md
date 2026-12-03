@@ -6,6 +6,10 @@ Adversarial defect hunt run **while** the wave-3 fixers work. Scope: defects **n
 A candidate that a ledger row already records under another id is NOT re-filed here; where a new
 measurement contradicts a prior verdict that is stated in the row, not filed as a new one.
 
+**Request provenance.** No row here cites `RQ-n` from `docs/index-integrity/REQUESTS.md`, and
+that is correct: all five were found by the reviewers, not asked for by the owner. A wave-3 row
+that does serve an owner request must cite it; these do not.
+
 Measurement target: project `1d3d57103be91b8f9716d70199fe28a3f39245d9`, DB read-only via
 `sqlite3.connect('file:/home/ishaq2321/.bb/projects/1d3d57103be91b8f9716d70199fe28a3f39245d9/brain.db?mode=ro', uri=True)`.
 The store at the time of writing: **7,346 files / 215,525 symbols / 783,725 relationships /
