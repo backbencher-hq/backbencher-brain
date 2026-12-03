@@ -149,6 +149,24 @@ function shortFormName(node: any): string {
   if (callee.type === "parenthesized_expression") {
     const inner = kids(callee)[0]
     if (inner && inner.type === "interpolation_expression") return ""
+    // ★ A PARENTHESISED OPERATOR IS A NAME — `(+)(a, b) = …` declares the binding `+`.
+    //
+    // Julia requires the parentheses here: `+(a,b) = a` does not parse as a method definition, so
+    // every operator method written at module scope has this shape. `shortFormName` treated
+    // `parenthesized_expression` as only ever the interpolation wrapper above and returned "" for
+    // all of them, **so the oracle derived NO `contains` row for any operator method it did not
+    // reach through `declaredCallee`'s other branches.**
+    //
+    // MEASURED (2026-12-02, pass 3) on a 120-file julia draw: 4 of the 9 unexplained `contains`
+    // rows were exactly this, in `base/multidimensional.jl` — `@inline (+)(index::CartesianIndex)`
+    // and its `-`, `*` and `:` siblings inside `IteratorsMD`. **The analyzer published all four
+    // with the module-qualified target; the oracle published nothing, so the rows read as analyzer
+    // fabrication.** They were the truth side's omission, which is the fifth time this wave that a
+    // residual turned out to be the oracle's.
+    //
+    // `declaredCallee` already unwraps the quoted spelling (`Base.:(==)` → `Base.==`), so the two
+    // spellings meet in that one place — this branch only has to let the node THROUGH.
+    if (inner && (inner.type === "operator" || inner.type === "identifier")) return declaredCallee(inner)
   }
   // A BARE OPERATOR IS A NAME. `+(level::LogLevel, inc::Integer) = …`
   // (`julia/base/logging/logging.jl:134`) declares the binding `+` in its module, and this side
