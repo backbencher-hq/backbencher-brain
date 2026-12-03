@@ -208,6 +208,46 @@ split arm is kept** (`erlang-r69.txt`, wall 33,600) because the correction rests
 
 ---
 
+## 3d. THE SWEEP for the same shape — what is NOT a defect, and why
+
+The owner asked whether anything else is treated as a name that is really a compiler-provided
+token. Four constructs were checked; **three are not defects and one is a different shape
+entirely.** Recording the NEGATIVE result matters as much as the positive one, because the
+temptation after R69 is to claim the next name-shaped builtin and be wrong.
+
+| construct | verdict | evidence |
+|---|---|---|
+| `-include` / `-include_lib` path | **not a name** — already `part_of` with `partRole: "library"` and `isInclude`, so no column reads it as a declaration | ER-D46; `verify-erlang-filescope-export.ts` |
+| `-define` body | **not a name** — a user macro may be defined here, in an `-include`d header, or nowhere, so its edge is the honest statement | R69's `?MYMAC` control |
+| record field (`#rec.field`) | **not a name** — emitted as `uses`/`contains` against the record, never as a free reference | probed: `f(R) -> R#r.a.` emits `uses:r`, `uses:a`, no bare `a` |
+| **builtin TYPE (`atom()`, `term()`, `string()`)** | **THE TRAP — must NOT be claimed** | **see below** |
+
+### Why builtin types look identical and are not
+
+They are the closest visual match in the language: 23,270 reference rows, of which **21,932 are
+AMBIGUOUS** rather than unresolved, which is the signal. The reason is decisive and was measured,
+not assumed: **`erlang.erl` itself declares them.**
+
+```erlang
+-type any()    :: any().
+-type arity()  :: arity().
+-type atom()   :: atom().
+-type binary() :: <<_:_*8>>.
+```
+
+`RECORDS`/types are DECLARABLE, so a claim asserting "no declaration can exist" would be **false**,
+and the arbiter would refute it the moment a project ships the declaration — which `erlang.erl`
+does, deliberately, because that is how OTP documents the builtin datatypes. **Six files in this
+corpus declare a builtin-named type.** A predefined MACRO cannot be declared by anything; a builtin
+type can, and in this corpus is.
+
+So the sweep's honest answer to "is there a second occurrence of this shape?" is **no**. The
+distinction is exactly the one the programme keeps arriving at: the question is not whether a name
+looks builtin, it is whether **a declaration of it is possible**. For the 11 macros it is not. For
+the builtin types it is, and the corpus proves it.
+
+---
+
 ## 4. THE STORE LAYER — what the lane publishes versus what is persisted
 
 This is a REPORT, not a defect in the lane. It is here because a reader tracing an `exports` row
