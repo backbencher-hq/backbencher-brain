@@ -1,0 +1,40 @@
+{
+  "instrument": "script/m14/vue3-crosslanguage-seam.ts",
+  "generatedAt": "2026-12-03T03:04:46.989Z",
+  "project": "/tmp/vuesseam-OU5MgC",
+  "lineMap": {
+    "SCRIPT_OPEN_LINE": 4,
+    "CALL_1_LINE": 7,
+    "CALL_2_LINE": 8
+  },
+  "assertions": [],
+  "failures": [],
+  "notes": [
+    "4. the probe HAS <style> blocks but stores ZERO of their selectors (6 symbols, none a selector: Child, Parent, doubled, helper, sharedValue, tripled). The zero is a property of the SYMBOL side, not a seam loss — so it proves nothing about the seam and is not scored."
+  ],
+  "dbPath": "/home/ishaq2321/mcp/backbencher-brain/.probe-data/projects/vuesseam-vuesseam-OU5MgC/brain.db",
+  "census": {
+    "relationshipRows": 12
+  },
+  "crossLanguage": {
+    "rowsFlagged": 0,
+    "rowsSameFile": 2,
+    "bridges": []
+  },
+  "languages": [
+    "vue"
+  ],
+  "css": {
+    "censusSymbols": 0,
+    "survivingRows": 0,
+    "symbolNamesSeen": [
+      "Child",
+      "Parent",
+      "doubled",
+      "helper",
+      "sharedValue",
+      "tripled"
+    ]
+  },
+  "verdict": "PASS"
+}
