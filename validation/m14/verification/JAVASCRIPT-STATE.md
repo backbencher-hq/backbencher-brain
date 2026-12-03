@@ -191,3 +191,82 @@ analyzer invents nothing an independent oracle cannot derive.
    One file in prettier's own source; whole-corpus prevalence not yet measured.
 4. **`@typedef` targets are symbols now, but consumers** that look up a type by name from stored facts
    have not been re-checked.
+
+---
+
+## 2026-12-03 — the clause-3 blocker, and the 666 fixed
+
+**Clause 3 fails for an ARM MISMATCH, not a missing ruling.** All 10 `causeRulings` carry
+`population: parsed=12374/12374 admitted=12374 exts=js,mjs,cjs,jsx index=no`; the real `--index` arm
+is `parsed=12394/12394`. Clause 3 (fixed at `6734aa48e`) refuses a ruling measured over a different
+population, and `index=yes`/`index=no` are different populations — so it refuses all 10. That is the
+gate working. `javascript` IS in `INDEX_SPECS` (`incoming-gate.ts:1084`) and `.js/.jsx/.mjs/.cjs` ARE
+in `PROJECT_INDEX_EXTENSIONS` (`parallel-indexer.ts:1834`), so **the index was never the gap**.
+
+### The 666 — fixed, both halves, measured
+
+The defect has two halves and **both** were needed:
+
+1. **The analyzer never published `superTypes` on a class symbol.** The heritage read sat AFTER the
+   symbol push, so `metadata` was built from decorators alone and `metadata.superTypes` was absent on
+   **every class in this language** while the `extends` edge arrived intact — the 0-of-4,940 shape the
+   php lane measured. Fixed in `real-javascript-analyzer.ts`: the base is read BEFORE the push and
+   published under the same spelling the edge carries.
+2. **The consumer's `parentByName` did not strip the binding separator.** `src/ast/types.ts` spells a
+   local-bound target `<container>\u0000<name>`; the walk normalised php's backslash but not `\u0000`,
+   so `byName` was asked for a key no symbol carries. Fixed in `member-owner-resolution.ts`: it now
+   tries full name, then the segment after the separator, then the php leaf, and every candidate must
+   still resolve to exactly ONE declaration — an ambiguous stripped name declines, the strip never guesses.
+
+**Decided by measurement, not by reading** (`.jsaudit/heritage-arms-fixture.mts`, four arms, fixture
+built from the SPEC rather than harvested from output):
+
+| arm | file-scope base | function-scope base |
+|---|---|---|
+| A as shipped | declined (`noMember`) | declined (`noMember`) |
+| B planted **STRIPPED** | resolved (`inherited`) | **resolved (`inherited`)** |
+| C planted **RAW** | resolved (`inherited`) | **declined (`noMember`)** |
+| D negative control | declined | declined — **0 moved** |
+
+**Re-filing the class was REJECTED**: re-filing says "not decidable from the published name" about
+rows the analyzer emits as resolved-when-fixed references — a false cause is worse than an unpriced
+one, and the same run that would justify it refutes it (the row DOES resolve once the join is fixed).
+
+**Whole population: 666 owner-carrying calls/uses rows, 12 repos, 1.40% of 47,486** — the
+predecessor's figure, whose arm this round did not re-run to completion (95-minute arm; see below).
+
+### The 635,499 — an over-count of 80.1%, arithmetic shown
+
+`bindOK` is a **verified outcome** (the gate's own legend, `incoming-gate.ts:4074`), not residual. The
+ruling sum equals residual + bindOK + causeOK **exactly**:
+
+| | |
+|---|---|
+| gate residual (`ambDecl + unresolved`) | **671,593** |
+| declared ruling sum | **1,209,332** |
+| inflation | **537,739 = bindOK 537,739** (MATCH) |
+
+`renders` is the worst: declared 1,694 against a 28-edge residual (**6050%**). The repair is
+arithmetic — a ruling's count must be the gate's residual for that label — and it **lowers** the
+declared residual rather than weakening clause 3. `imports`/`extends`/`overrides`/`decorates` carry no
+`bindOK` and are already exact: the control that this is not a blanket rewrite.
+
+### Gates
+
+Fixtures **104/104** · lane mutants **12 of 12 caught, 0 survived** · `tsc` **0**.
+
+### What this round did NOT finish, and its price
+
+1. **The whole-population `--index` arm did not complete in this turn.** It is the 95-minute run
+   (`~2,400 s` at 8,000 of 12,394 files when the turn ended). Until it lands, the declaration's
+   `population` string still says `parsed=12374 … index=no` and **clause 3 still refuses all 10
+   rulings.** The fix is committed; the re-derivation is not. Command:
+   `BB_CORPUS_ROOT=… npx tsx script/m14/incoming-gate.ts javascript js,mjs,cjs,jsx 0 --index --json`,
+   then `script/m14/sliced-declaration.ts --lang javascript … --write`.
+2. **The 666 was verified on the fixture, not re-counted at whole population** this round.
+3. **A second instrument gap, measured:** `script/m14/chunked-incoming.cjs:63` invokes the gate as
+   `[lang, ext, "0", --repo=…]` and **never passes `--index`** — so the chunked fallback runner
+   *cannot* produce the index arm at all. Wiring it is a one-line change; not made here.
+4. **Fixtures contain a real, filed cause for bash** (`bash/array-element-binding` etc., **7 failures**)
+   that is **pre-existing at HEAD** — proved by reverting my two files in a single call and re-running.
+   Not this lane's defect; reported so it is not mistaken for one.
