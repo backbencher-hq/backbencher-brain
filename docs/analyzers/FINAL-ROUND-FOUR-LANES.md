@@ -3446,3 +3446,35 @@ Aborting
 
 **That abort is the correct behaviour and it is why no agent's work was lost** — the third time this wave that
 a `git` guard, not the lead's intent, prevented damage.
+
+## R77 — css.md was still telling readers a fixed defect was OPEN. BOOM condition 4 catches it.
+
+`docs/analyzers/css.md` — a **284 KB public page** — was describing the pre-wave-3 state in three places
+after its branch merged:
+
+| stale claim | truth |
+| --- | --- |
+| `\| not declared anywhere \| 150 \|` | **11** |
+| *"The asymmetry this exposes is left OPEN … Priced at 150; not fixed this pass"* | **CLOSED at `1a2bb4d8e`** |
+| *"A full citation audit of this document was not run"* | **run — 163 tokens, 0 broken, 5 armed controls** |
+
+**The `\| 150 \|` and "not fixed" lines are the worst kind of staleness: the document told a reader a defect
+was open that had been closed, and quoted a magnitude that was a census artifact.** A lane that fixes a
+defect in its state page and not in its public doc has fixed it for the gate and not for the reader.
+
+**Corrected by the lead, and the correction re-verified against the doc itself: 164 distinct path-like
+tokens, 0 broken, 0 untracked** — the page gained one citation from the edit and still resolves completely.
+
+### A second finding while doing it
+
+The lead cited `validation/m14/tmp/css-final/css-doc-citation-audit.mts` as the instrument, then found a
+copy at a DIFFERENT path (`validation/m14/tmp/css-doc-citation-audit.mts`) that **was not the tracked one**.
+Checked with `git log --oneline -1 -- <path>`: the tracked instrument **was already on main from the merge**
+(`5ab31b940`), and the lead's copy was a duplicate — **removed**. **The lesson is the one this programme keeps
+relearning: verify a citation's path against the TRACKED tree, not against a file you happened to see.**
+
+### scss.md and html.md verified clean of the same class
+
+- **scss.md**: all five `27` occurrences are **line/byte offsets** in a parse dump, not the stale `E1b` count.
+- **html.md**: the custom-element section carries the wave-3 correction, and cites
+  `script/m14/html-custom-element-join.ts` which is tracked.
