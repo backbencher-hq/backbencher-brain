@@ -751,7 +751,15 @@ export async function traverseGraph(
    *  computable; `null` means "not counted", never zero. */
   totalCallersIfKnown: number | null
   totalCalleesIfKnown: number | null
-  /** The count is a lower bound because the counting scan itself is bounded. */
+  /** The published counts are LOWER BOUNDS. Two bounds produce this, and both
+   *  set it: the counting scan hitting `MAX_TOTAL_COUNT_SCAN`, and the per-query
+   *  SITE limit (`edgeLimit`) clipping the query the counters are taken from.
+   *  The second was missing (W22): `exactCallers` pinned to exactly `edgeLimit`
+   *  — measured on `UniversalSymbol` @ `src/ast/engine.ts`, 200 at the default
+   *  and 513 at `edgeLimit: 5000`, with `totalCallers` 753 -> 1867 — while this
+   *  flag, the one field whose job is to say "a bound fired, these are floors",
+   *  stayed false. A site clip at ANY depth makes the counts floors, because
+   *  `deeperCallers`/`deeperCallees` are counted from the same clipped rows. */
   totalsAreLowerBounds: boolean
   /** DEPTH 0 ONLY. Caller edges that name the traced symbol exactly, vs. those
    *  the owner cascade attributed to it through one of its members. The cascade
@@ -1126,6 +1134,12 @@ export async function traverseGraph(
     attachMatchedIdentities(rows, symbolId)
     if (capped) {
       cappedQueries++
+      // W22: a SITE clip makes the published counts FLOORS, and this is the one
+      // place that knows it. The flag used to be set only by the counting scan's
+      // own ceiling (`countSurviving`), so a query clipped here left
+      // `totalsAreLowerBounds: false` beside `exactCallers: edgeLimit`. Set at
+      // ANY depth: `deeperCallers` is counted from these same clipped rows.
+      totalsAreLowerBounds = true
       noteReason(depth === 0 ? "caller-site-limit" : "caller-site-limit-at-depth")
       // The root's true total is the number an agent actually asks for, and it
       // is countable in one bounded scan. Deeper symbols report the cap itself
@@ -1370,6 +1384,14 @@ export async function traverseGraph(
       attachMatchedIdentities(rows, symbolId)
       if (capped) {
         cappedQueries++
+        // W22, the callee side of the same rule: a site clip here makes
+        // `exactCallees`/`deeperCallees`/`totalCallees` floors, and the flag
+        // must say so. Measured on `main` @
+        // `validation/tools/bb_edit/work/probe-matrix.ts`: `exactCallees` 200 at
+        // `edgeLimit: 200` against 659 at 5000, with `calleesIfUncapped: 659`
+        // beside `totalsAreLowerBounds: false`. Fixing only the caller direction
+        // would leave this exact defect one direction over.
+        totalsAreLowerBounds = true
         noteReason(depth === 0 ? "callee-site-limit" : "callee-site-limit-at-depth")
         // Same D7 rule as the caller side: past the deadline the walk does not
         // start another un-interruptible counting statement; the total is
