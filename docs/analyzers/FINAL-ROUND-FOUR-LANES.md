@@ -3266,3 +3266,33 @@ says it at `:44-62`:
 
 **And a rebuild on 0.20 would silently drop the four local CSS patches.** So **§8b's "unbuildable" is correct**,
 now measured rather than asserted — and the lead paid a shared-checkout incident to confirm it.
+
+## R72 — the lead removed a LIVE worktree, and it is the second shared-checkout incident this wave
+
+While tidying, the lead ran `git worktree remove .agents/worktrees/erlang-wave3 --force` **while the erlang
+lane's agent was still running in it.**
+
+**Damage, as measured after restoration:**
+
+| what | state |
+| --- | --- |
+| branch `erlang-wave3` and every commit | **intact** |
+| `validation/m14/verification/ERLANG-STATE.md`, `ERLANG-FINAL-ROUND.md` | **intact** |
+| untracked scratch probes under `script/m14/tmp/` | **lost** |
+
+Restored within a minute (`git worktree add … erlang-wave3`, `node_modules` re-symlinked) and the lane was
+told directly rather than left to discover it.
+
+### Two incidents, one cause, in one wave
+
+1. **R71** — a `package.json` written into a worktree scratch dir resolved to the tree root and removed
+   `"type": "module"`, **killing every tsx entry point** until another agent repaired it.
+2. **R72** — `worktree remove --force` on a directory a live agent was working in.
+
+**Both are the lead treating a worktree as disposable while an agent was live in it.** The standing rule was
+*"worktree only"* and the lead read it as *"a worktree is scratch"* — **it is the opposite: the worktree is the
+teammate's whole workspace, and its untracked files are work in progress, not litter.**
+
+**The rule this produces, and it is the lead's to follow:** never remove, move, or write a manifest inside a
+worktree that has a live agent. **The only safe cleanup is after the agent has reported and its tree is
+committed clean.**
