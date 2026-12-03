@@ -3836,3 +3836,19 @@ measured `index=no` is a true statement about a population the gate is not runni
 JS double-count **NEGATIVE** by planting 5,000 synthetic `bindingVerified` rows (no count moved; the tally went
 `21,448 → 26,448`, proving the plant landed), and F# checked the same lead in its own lane and **proved it absent**.
 **Two independent negative controls on one hypothesis.**
+
+## R85 — why every JS index-arm run died, and it is not the lane
+
+**The machine has 3 GB free and a whole-population JavaScript run does not fit.** Three separate lane instances
+died at 2,449 s / 10,000 of 12,394, at 4,000, and earlier at 2,000 — **not a defect in the analyzer, and not a lane
+giving up.** The gate holds 1,468,022 edges of one language in memory and the box cannot.
+
+**The fallback that exists for exactly this could not run the arm that was asked for.** `chunked-incoming.cjs:63`
+invoked every chunk as `[lang, ext, "0", --repo=…]` — **with no `--index`** — so the only splitter in the tree could
+produce the `index=no` arm and nothing else. **A lane's rulings measured on that arm are REFUSED by clause 3's
+population restriction against a real `--index` run**, so the fallback could never verify the arm the gate actually
+runs. **One line, fixed at `a1822c747`.**
+
+**The distinction that matters:** the previous three attempts all read as *the lane not finishing a re-derivation.*
+They were **the instrument being unable to run the population at all.** A lane cannot fix that from inside its own
+file, and three of them burned turns discovering it separately.
