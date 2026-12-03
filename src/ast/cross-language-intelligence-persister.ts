@@ -664,12 +664,16 @@ export namespace CrossLanguageIntelligencePersister {
         maintainability_score: projectMetrics.maintainabilityScore,
         technical_debt_score: projectMetrics.technicalDebtScore,
         code_quality_score: projectMetrics.codeQualityScore,
-        language_distribution: JSON.stringify(projectMetrics.languageDistribution),
-        service_metrics: JSON.stringify(projectMetrics.serviceMetrics),
-        dependency_metrics: JSON.stringify(projectMetrics.dependencyMetrics),
-        circular_dependencies: JSON.stringify([]), // Not currently gathered in metrics natively
-        contract_drift: JSON.stringify(contractDrift),
-        performance_bottlenecks: JSON.stringify(performanceAnalysis.bottlenecks.map((b) => b.impact)),
+        // G10: `text({ mode: "json" })` columns — Drizzle encodes these, so passing a
+        // pre-stringified value stored a JSON string INSIDE a JSON string. The stored
+        // bottleneck value became the characters of one string; measured on this project as
+        // 1,451 "entries" whose top values were `e`, `i`, `t`, `r`. Objects in, once encoded.
+        language_distribution: projectMetrics.languageDistribution,
+        service_metrics: projectMetrics.serviceMetrics,
+        dependency_metrics: projectMetrics.dependencyMetrics,
+        circular_dependencies: [], // Not currently gathered in metrics natively
+        contract_drift: contractDrift,
+        performance_bottlenecks: performanceAnalysis.bottlenecks.map((b) => b.impact),
         time_created: Date.now(),
         time_updated: Date.now(),
       }

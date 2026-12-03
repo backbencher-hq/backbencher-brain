@@ -139,12 +139,25 @@ export async function computeAndStoreProjectHealth(projectId: ProjectID): Promis
     maintainability_score: Math.round(maintainabilityScore),
     technical_debt_score: Math.round(techDebtScore),
     code_quality_score: codeQualityScore,
-    language_distribution: JSON.stringify(langDist),
-    service_metrics: JSON.stringify([]),
-    dependency_metrics: JSON.stringify({ total: totalSymbols, external: 0 }),
-    circular_dependencies: JSON.stringify([]),
-    contract_drift: JSON.stringify([]),
-    performance_bottlenecks: JSON.stringify(bottlenecks),
+    // ── G10: THESE COLUMNS ARE `text({ mode: "json" })`, SO DRIZZLE ENCODES THEM ──
+    //
+    // Every one of these was handed to Drizzle already JSON-encoded, and Drizzle then
+    // encoded the STRING again. The stored value was therefore a JSON string literal
+    // containing JSON text, and a reader that parsed it once got a STRING back, not an array.
+    //
+    // Measured consequence on this project: `performance_bottlenecks` held 1,451 "entries"
+    // that were the individual CHARACTERS of one serialized string — top values were
+    // `e` (127), `i` (118), `t` (97), `r` (89) — and `language_distribution` was the same
+    // shape. Any consumer doing `JSON.parse(col)` and iterating got per-character garbage,
+    // and one doing nothing got a string where the schema promised `string[]`.
+    //
+    // The values are now passed as the objects they are and Drizzle encodes them once.
+    language_distribution: langDist,
+    service_metrics: [],
+    dependency_metrics: { total: totalSymbols, external: 0 },
+    circular_dependencies: [],
+    contract_drift: [],
+    performance_bottlenecks: bottlenecks,
     time_updated: Date.now(),
   }
 
