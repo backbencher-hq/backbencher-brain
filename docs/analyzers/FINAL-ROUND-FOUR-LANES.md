@@ -3875,9 +3875,20 @@ partition: 232,389 + 104,332 + 439,519 + 723,062 + 122,203 = 1,621,505  EXACT
 **`bindOK 723,062` is 44.6% of the table** — a **VERIFIED** outcome, never a wall. **971,366 of the old
 1,209,332 rows (80.3%) were binding-shaped**, which is exactly why the old residual looked like a wall.
 
-**This is the sixth magnitude this round that was too high:** css 150→11 · scss 27→16 · html 9→1 ·
-erlang 1,210→14,910 (that one too *low*) · JS 3.5%→1.40% · **JS 1,209,332→543,851**. **And the one that was too low
-was also the one nobody audited** — the same lesson from the other side.
+**THE DIRECTION IS THE OPPOSITE OF WHAT I FIRST WROTE, and the js lane corrected me.** `543,851 < 553,977` —
+**the degraded run came in UNDER the analyzer and CLEARED it by 1.83%.** So it is not the sixth too-high; it is the
+second too-low, beside erlang's `1,210→14,910`.
+
+```
+old declaration (index=no) : 1,209,332   <- the too-HIGH magnitude, over-count 655,355
+degraded run               :   543,851   <- TOO LOW vs the analyzer, under by 10,126 (1.83%)
+clean run                  :   553,977   <- the analyzer
+```
+
+**The tally is FIVE TOO HIGH and TWO TOO LOW — and BOTH too-low ones CLEARED work:** erlang's 14,910 looked done
+and was not, and this one passed clause 3 and was not. **That is the sharper form of the round's rule: a number
+that accuses the analyzer is not audited; a number that CLEARS it is not audited either, and it is the one
+everyone stops reading at.**
 
 ## R87 — the 17-file gap between the two arms is reconciled EXACTLY, and both numbers were right
 
