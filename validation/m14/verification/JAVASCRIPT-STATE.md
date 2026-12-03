@@ -258,7 +258,9 @@ Fixtures **104/104** · lane mutants **12 of 12 caught, 0 survived** · `tsc` **
 ### What this round did NOT finish, and its price
 
 1. **The whole-population `--index` arm did not complete in this turn.** It is the 95-minute run
-   (`~2,400 s` at 8,000 of 12,394 files when the turn ended). Until it lands, the declaration's
+   (`2,449 s` at **10,000 of 12,394** files when the turn ended — the progress lines are in
+   `.jsaudit/index-arm/index-arm.err`, and the run was STOPPED, so no TOTAL row exists and no number
+   from it may be quoted). Until it lands, the declaration's
    `population` string still says `parsed=12374 … index=no` and **clause 3 still refuses all 10
    rulings.** The fix is committed; the re-derivation is not. Command:
    `BB_CORPUS_ROOT=… npx tsx script/m14/incoming-gate.ts javascript js,mjs,cjs,jsx 0 --index --json`,
