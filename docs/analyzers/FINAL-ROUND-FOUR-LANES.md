@@ -3987,3 +3987,31 @@ JS "3.5%"→1.40% · JS "1,209,332"→543,851 · **and now: whatever the number 
 verdict** — the same way `causeOK` now does. A regex-shaped edge is not an edge the analyzer published, exactly as
 a `bindingVerified` row is not a wall. **Until then: any number from a run with `degraded > 0` is quoted with that
 count beside it, or it is not quoted.**
+
+## R89b — CORRECTION: javascript's `clause 3 ok` was measured on a DEGRADED run, and I quoted it as a pass
+
+**I reported `clause 3 ok — 543851 declared ruling(s) cover the 543851-edge residual` as javascript reaching the bar.
+It was `degraded (regex fallback): 1`.** That run inflated the table by **exactly the 33,819 edges of one file** —
+`handsontable-6.2.2.full.min.js`, 889,211 bytes, under the 1 MB cap, which parses cleanly and deterministically in
+isolation.
+
+**Both numbers are true statements about a population, and only one is the gate's:**
+
+| arm | degraded | edges | residual | clause 3 |
+| --- | ---: | ---: | ---: | --- |
+| run 1 | **1** | 1,621,505 | 543,851 | **ok** <- I quoted this |
+| solo | 0 | 1,655,324 | **553,977** | **FAIL — 543,851 ruled of 553,977, 10,126 UNRULED** |
+| solo (repeat) | 0 | 1,655,324 | **553,977** | FAIL, identical |
+
+**So javascript is NOT at the bar. The clean residual is 553,977 and the declaration covers 543,851 — it is
+10,126 short.** The pass I reported was the regex fallback emitting 33,819 rows, 10,126 of which landed in the
+wall and made the declaration's 543,851 look like complete coverage **of a population 33,819 edges smaller than
+the real one.**
+
+**The declaration must cover 553,977, not 543,851.** That is the remaining 10,126, and it is real work, not a
+relabelling.
+
+**And this is the sharpest instance yet of the round's own rule:** *a number that accuses the analyzer is not
+audited by anyone* — but a number that **clears** it is not audited either. **I took a green because it was
+green.** The arithmetic that broke it was one subtraction I had already run and misread: `1,655,324 − 1,621,505 =
+33,819`, and `33,819` is exactly the flaky file.
