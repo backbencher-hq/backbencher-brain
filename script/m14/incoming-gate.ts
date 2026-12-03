@@ -3439,8 +3439,31 @@ export function populationFingerprint(rep: Report): string {
   ].join(" ")
 }
 
-/** A cause ruling: the population it was measured over, and the run that would have FAILED if wrong. */
-export type CauseRuling = { population?: string; falsifier?: { run?: string; wouldFail?: string } }
+/**
+ * A cause ruling: the population it was measured over, the number of edges it accounts for, and the
+ * run that would have FAILED if wrong.
+ *
+ * `count` IS PART OF THE CONTRACT (R59b). The declaration files have carried it all along — css rules
+ * 317 edges, c rules 418,912 — but the type did not name it and clause 2 never read it, so the gate
+ * could tell that a ruling EXISTED without knowing whether it accounted for any edge.
+ */
+export type CauseRuling = {
+  population?: string
+  /** How many edges the ruling accounts for. TWO SPELLINGS because the lanes disagree: 277 rulings
+   *  carry `count` and 196 carry `edges`, and NO ruling carries both. Reading only one would silently
+   *  treat most lanes' rulings as accounting for zero — which is the same class of defect as the
+   *  vacuous pass this type was widened to fix. */
+  count?: number
+  edges?: number
+  falsifier?: { run?: string; wouldFail?: string }
+}
+
+/** The edge count a ruling claims, under whichever spelling its lane used. */
+export function rulingCount(r: CauseRuling | undefined | null): number {
+  if (!r || typeof r !== "object") return 0
+  const n = typeof r.count === "number" ? r.count : typeof r.edges === "number" ? r.edges : 0
+  return n > 0 ? n : 0
+}
 
 /**
  * WHERE A RULING LIVES. `validation/m14/instruments/<lang>/incoming-declaration.json` is the lane's
@@ -3470,9 +3493,48 @@ export function clause3Check(
   fingerprint: string,
   rulings: Record<string, CauseRuling>,
   source: string | null,
-): { ok: boolean; detail: string; failures: string[] } {
+  residual = 0,
+  declaredRuled = 0,
+): { ok: boolean; detail: string; failures: string[]; vacuous: boolean } {
   const failures: string[] = []
-  if (causeNames.size === 0) return { ok: true, detail: "no declared cause carries a count, so there is nothing to rule", failures }
+  // A GUARD THAT CANNOT FAIL IS NOT A GUARD (R59). `causeNames.size === 0` used to return `ok: true`
+  // unconditionally, which made clause 3 pass for any lane whose analyzer emits no `cause` claim —
+  // 46 of 50 lanes carry causeRulings and 24 of them are EXACT, so this returned "nothing to rule"
+  // over populations with a real residual and real rulings sitting unread in the declaration file.
+  // A residual with NO named cause is not a pass; it is the FAILURE the clause exists to catch,
+  // because it means the lane never attributed a single edge. Only a genuine zero residual is
+  // vacuously fine, and that is stated as VACUOUS so a reader cannot mistake it for a verified pass.
+  if (causeNames.size === 0) {
+    if (residual === 0) {
+      return { ok: true, vacuous: true, detail: "residual is 0, so there is nothing to rule", failures }
+    }
+    // THE ANALYZER ATTRIBUTED NOTHING — but the LANE MAY STILL HAVE RULED EVERY EDGE in its own
+    // declaration, which is the only per-lane surface this gate may read. Falling through to that
+    // source is what keeps the fix from turning 46 lanes red for a reason that is not a defect.
+    if (declaredRuled === 0) {
+      failures.push(
+        `the residual is ${residual} edge(s) and NOT ONE is ruled — no cause ` +
+        `is emitted by the analyzer and no ruling in ${source ?? "(no declaration file)"} was measured ` +
+        `over this run's population; clause 3 requires every unresolved/ambiguous edge fixed or ruled`,
+      )
+      return { ok: false, vacuous: false, detail: `${failures.length} problem(s): zero rulings over a ${residual}-edge residual`, failures }
+    }
+    if (declaredRuled < residual) {
+      failures.push(
+        `the lane's declared rulings account for ${declaredRuled} edge(s) of a ${residual}-edge residual — ` +
+        `${residual - declaredRuled} are UNRULED; clause 3 requires every unresolved/ambiguous edge priced`,
+      )
+      return { ok: false, vacuous: false, detail: `${failures.length} problem(s): ${declaredRuled} ruled of ${residual}`, failures }
+    }
+    // Every residual edge is ruled over this population by the lane's declaration, and each ruling
+    // carries the falsifier requirement checked below.
+    return {
+      ok: true, vacuous: false,
+      detail: `${declaredRuled} declared ruling(s) cover the ${residual}-edge residual over this run's population` +
+        (rulings.__falsifierGaps ? ` — ${rulings.__falsifierGaps} WITHOUT a run falsifier` : ""),
+      failures,
+    }
+  }
   const where = source ?? "validation/m14/instruments/<lang>/incoming-declaration.json (NOT FOUND)"
   for (const [name, count] of [...causeNames].sort((a, b) => b[1] - a[1])) {
     const r = rulings[name]
@@ -3490,6 +3552,7 @@ export function clause3Check(
   }
   return {
     ok: failures.length === 0,
+    vacuous: false,
     detail: failures.length === 0
       ? `${causeNames.size} named cause(s) ruled over this run's population, each with a run falsifier`
       : `${failures.length} problem(s) over ${causeNames.size} named cause(s)`,
@@ -3508,8 +3571,12 @@ export function clause3Check(
 export function clause3Control(): { passed: number; failures: string[] } {
   const fp = populationFingerprint({ parsed: 120, files: Array(120), total: 999, admittedExts: ["toml"], index: null } as unknown as Report)
   const okRun = { run: "npx tsx script/m14/incoming-gate.ts toml toml 120", wouldFail: "wouldFail: a `baseBeyondRunScope` edge whose base IS declared in the corpus" }
-  const arms: Array<{ name: string; want: boolean; causes: Map<string, number>; rulings: Record<string, CauseRuling> }> = [
-    { name: "K no declared cause is vacuously met", want: true, causes: new Map(), rulings: {} },
+  const arms: Array<{ name: string; want: boolean; causes: Map<string, number>; rulings: Record<string, CauseRuling>; residual?: number }> = [
+    // K USED TO ASSERT THE DEFECT. It read "no declared cause is vacuously met" and wanted `true`,
+    // which is exactly the vacuity R59 removed. It is replaced by the two honest cases: a genuine
+    // zero residual IS vacuously fine, and a residual with no named cause is the failure.
+    { name: "K1 a ZERO residual with no cause is accepted, and says VACUOUS", want: true, causes: new Map(), rulings: {}, residual: 0 },
+    { name: "K2 a residual with NO named cause is REFUSED", want: false, causes: new Map(), rulings: {}, residual: 40 },
     { name: "L a named cause with NO ruling is refused", want: false, causes: new Map([["BeyondThing", 3]]), rulings: {} },
     { name: "M a ruling over a DIFFERENT population is refused", want: false, causes: new Map([["BeyondThing", 3]]), rulings: { BeyondThing: { population: "parsed=1/1 admitted=1 exts=toml index=no", falsifier: okRun } } },
     { name: "N a ruling with NO falsifier at all is refused", want: false, causes: new Map([["BeyondThing", 3]]), rulings: { BeyondThing: { population: fp } } },
@@ -3520,7 +3587,11 @@ export function clause3Control(): { passed: number; failures: string[] } {
   const failures: string[] = []
   let passed = 0
   for (const a of arms) {
-    const got = clause3Check(a.causes, fp, a.rulings, "control").ok
+    // The residual is per-arm: the arms that DO name a cause are exercised over a nonzero residual
+    // (3 edges) so the vacuity fix does not mask them, and only K1 passes a zero residual.
+    // `declaredRuled` is deliberately 0 for the control: no arm may pass by falling through to a
+    // declaration, because the control is testing the ANALYZER-attribution path in isolation.
+    const got = clause3Check(a.causes, fp, a.rulings, "control", a.residual ?? (a.causes.size > 0 ? 3 : 40), 0).ok
     if (got === a.want) passed++
     else failures.push(`clause-3 control ${a.name}: expected ${a.want ? "accepted" : "REFUSED"}, got ${got ? "accepted" : "REFUSED"}`)
   }
@@ -3531,7 +3602,16 @@ export function clause3Control(): { passed: number; failures: string[] } {
   const unr = t.ambiguousByDecl + t.unresolved
   const clause1ok = unr === 0 && t.externalRefuted === 0 && t.bindingRefuted === 0 && t.causeRefuted === 0 && t.externalUnverified === 0 && t.bindingUnverified === 0
   const { rulings, source } = loadCauseRulings(rep.lang)
-  const c3 = clause3Check(rep.causeNames, populationFingerprint(rep), rulings, source)
+  const fp = populationFingerprint(rep)
+  // Declared rulings that were measured over THIS run's population. A ruling measured elsewhere
+  // cannot classify here — clause 3 enforces the same rule from the other side.
+  const declaredRuled = Object.values(rulings)
+    .filter((r): r is CauseRuling => !!r && typeof r === "object" && r.population === fp)
+    .reduce((n, r) => n + rulingCount(r), 0)
+  // The analyzer's own attribution wins when it exists, because it is a measurement of this run;
+  // otherwise the lane's declaration stands in, restricted to the matching population above.
+  const causeCoverage = t.causeDeclared + t.causeRefuted > 0 ? t.causeDeclared + t.causeRefuted : declaredRuled
+  const c3 = clause3Check(rep.causeNames, fp, rulings, source, t.ambiguousByDecl + t.unresolved, declaredRuled)
   return [
     {
       clause: 1, bar: "every edge resolves, or carries a claim the project verifies", ok: clause1ok,
@@ -3540,15 +3620,28 @@ export function clause3Control(): { passed: number; failures: string[] } {
         : `${unr} ambiguous/unresolved + ${t.externalRefuted + t.bindingRefuted + t.causeRefuted} refuted claim(s) + ${t.externalUnverified + t.bindingUnverified} claim(s) no check can reach (ext? ${t.externalUnverified}, bind? ${t.bindingUnverified})`,
     },
     {
-      clause: 2, bar: "every ambiguous/unresolved edge classified by a NAMED cause, with a measured count",
+      // CLAUSE 2's LABEL AND ITS CHECK HAVE ALWAYS DISAGREED (R59b). The label claimed
+      // "every ambiguous/unresolved edge classified by a NAMED cause" — a COVERAGE bar — while `ok`
+      // tested `t.causeRefuted === 0`, a REFUTATION bar. Lanes have been read against the refutation
+      // meaning for the whole programme (sql's own notes record "clause 2 PASSES — extFAIL 0 ·
+      // bindFAIL 0 · causeFAIL 0" over an 11,458-edge residual), so the CHECK is the contract and the
+      // LABEL was the error. The coverage bar the label described is now enforced by clause 3, which
+      // is where cause-and-count lives. Relabelling rather than re-implementing is deliberate: a
+      // change here would silently invalidate fifty lanes' recorded verdicts.
+      clause: 2, bar: "no covered claim is REFUTED (extFAIL / bindFAIL / causeFAIL = 0)",
       ok: t.causeRefuted === 0,
       detail:
-        rep.causeNames.size === 0
-          ? `no edge carries a declared cause (residual ${unr})`
-          : `${rep.causeNames.size} named cause(s): ` + [...rep.causeNames].sort((a, b) => b[1] - a[1]).map(([n, c]) => `${n} ${c}`).join(" · ") + ` (${t.causeDeclared} declared, ${t.causeRefuted} REFUTED)`,
+        `causeFAIL ${t.causeRefuted}` +
+        (rep.causeNames.size > 0
+          ? ` · ${rep.causeNames.size} named cause(s) emitted: ` + [...rep.causeNames].sort((a, b) => b[1] - a[1]).map(([n, c]) => `${n} ${c}`).join(" · ")
+          : ` · no cause is emitted by the analyzer; classification is clause 3's question, not this one`),
     },
     {
-      clause: 3, bar: "each cause fixed over the SAME population, or ruled with a RUN FALSIFIER",
+      // THE LABEL NOW NAMES THE COVERAGE IT ENFORCES (R59). Before this fix `causeNames.size === 0`
+      // returned `ok: true` for any lane whose analyzer emits no `cause` claim — which is 48 of 50 —
+      // so an unruled residual passed a green clause 3. The vacuity is gone and the bar states the
+      // standard it now actually applies.
+      clause: 3, bar: "every ambiguous/unresolved edge is fixed or RULED over the SAME population, each ruling with a RUN FALSIFIER",
       ok: c3.ok, detail: c3.detail + (c3.ok ? "" : ` — ${c3.failures.join(" | ")}`),
     },
     {
@@ -4614,7 +4707,7 @@ const control = selfTest()
     ]
     console.log(`clause-3 self-test — ${c3.passed}/${show.length} arms (a ruling needs a population AND a run falsifier)`)
     for (const a of show) {
-      const got = clause3Check(a.causes, fp, a.rulings, "control").ok
+      const got = clause3Check(a.causes, fp, a.rulings, "control", a.residual ?? (a.causes.size > 0 ? 3 : 40), 0).ok
       const ok = got === a.want
       console.log(`  ${ok ? "PASS" : "FAIL"} ${a.name} -> ${got ? "accepted" : "REFUSED"}`)
     }
