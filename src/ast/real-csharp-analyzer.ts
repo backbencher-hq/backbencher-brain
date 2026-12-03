@@ -1825,6 +1825,22 @@ export class RealCSharpAnalyzer implements ASTEngine.LanguageAnalyzer {
             genericTypes: genericTypes.length > 0 ? genericTypes : undefined,
             fullName,
             isInterface,
+            // M60/SDJ-8 (wave 2, symbol columns): THE DIRECT SUPER TYPES, PUBLISHED.
+            //
+            // `metadata.superTypes` is the field pool-worker copies into
+            // `brain_symbol.super_types`, and that column is the ancestry the resolution
+            // machinery walks (`superTypesById` -> `ancestorsOf` in
+            // `member-owner-resolution.ts`; `override-retarget.ts` opens with
+            // `if (supertypes.size === 0) return out`).
+            //
+            // The base list was already parsed into `parents` a few lines above — the
+            // SAME list the `extends`/`implements` edges are pushed from — and the symbol
+            // dropped it one key short. Measured on this corpus: 16 heritage edges across
+            // csharp and ZERO super_types rows. Publishing the value the edges already
+            // use is the java lane's one-source-of-truth rule; nothing is re-derived here
+            // and no base is invented. A type whose base list is absent or unnameable
+            // omits the key, so `Object` is never claimed and no `""` parent is written.
+            ...(parents.length > 0 ? { superTypes: [...parents] } : {}),
           },
         }
         symbols.push(sym)
