@@ -559,11 +559,32 @@ function callHeadName(text: string): string | null {
  */
 function calleeLeafName(node: Node | null | undefined): string | null {
   let n: Node | null = node ?? null
-  // PARENTHESES ONLY. `(readNegated)("k")` names `readNegated`; every other wrapper is
-  // either name-changing or receiver-dropping, and the measurement above is why it refuses.
+  // PARENTHESES, AND — SINCE 2026-12-02 — THE NON-NULL ASSERTION ON THE CALLEE.
+  //
+  // `(readNegated)("k")` names `readNegated`. **`o.value.parseUserInput!(v)` names
+  // `parseUserInput`:** the `!` is a TYPE-level assertion that the value is non-null, so the
+  // grammar wraps the ENTIRE member chain in `non_null_expression` and the callee node is no
+  // longer a `member_expression` at all. This function returned `null`, so the edge was dropped.
+  //
+  // MEASURED (pass 3, element-plus, 40 files): this was the lane's LAST residual row —
+  // `packages/components/time-picker/src/common/picker.vue:556`, one MISSING of 484 — and it was
+  // the ANALYZER's, not the oracle's. The three-shape probe isolates it exactly:
+  //
+  //     o.value.parseUserInput!(v)   → NO edge        ← the defect
+  //     o.value.parseUserInput(v)    → parseUserInput ← correct
+  //     o!.value.parseUserInput(v)   → parseUserInput ← correct (the `!` is on the receiver)
+  //
+  // Why `!` and not every wrapper: the file already records why `as_expression` is refused —
+  // a cast STATES a type, and stripping it re-derives the type from the operand, which is
+  // backwards. `!` states no type; it asserts non-nullness of the SAME value, so it changes
+  // neither the callable nor the receiver. That is `unwrapReceiverWrapper`'s own rule (`:838`,
+  // *"a parenthesis and a `!` are wrappers that do not change what the receiver IS"*), and this
+  // function was the one place that rule was not applied.
   for (
     let guard = 0;
-    guard < 8 && n && n.type === "parenthesized_expression";
+    guard < 8 &&
+    n &&
+    (n.type === "parenthesized_expression" || n.type === "non_null_expression");
     guard++
   ) {
     n = n.namedChild(0)
