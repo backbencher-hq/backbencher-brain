@@ -3385,3 +3385,29 @@ macro.
 says *"this corpus declares no such name"*. The true statement was *"this name is not a declaration and cannot
 be."* **The class name asserted an ontology the analyzer never checked** — and a 16,693-row class that sounds
 like a corpus fact is exactly the kind of number nobody re-opens.
+
+## R75 — the lead independently ran all three citation audits, and each one has a control that fires
+
+BOOM condition 4 is *"every citation resolves"*. The lead had been taking lanes' word for it. **Run directly:**
+
+| lane | instrument | result | control |
+| --- | --- | --- | --- |
+| **css** | `css-doc-citation-audit.mts` | **163 tokens, 0 broken, 0 untracked** | OK-GLOB 2 · PROPOSED 1 classified |
+| **html** | `html-citation-audit.py` | **PASS** — every citation resolves to the construct it names | **fired 6/6** |
+| **scss** | `scss-citation-classifier.ts` | **0 BROKEN · 1 REPOINTABLE · 0 unclassified** (all 63 paths) | **POSITIVE fired** (impossible path → BROKEN) · **NEGATIVE held** (real path → RESOLVES) |
+
+**The controls are what make these evidence.** scss's fires **both ways** — a classifier that cannot report
+BROKEN would pass a perfect document and an empty one equally. html's fires **six times**, once per cited
+construct. css's classifies every token into a vocabulary rather than into pass/fail.
+
+**Verified gates for the three finished lanes, all run by the lead:**
+
+| lane | commits | fixtures | mutants | `tsc` | citations |
+| --- | ---: | --- | --- | ---: | --- |
+| css | 9 | **25/25** | **25/25** | 0 errors | **163, 0 broken** |
+| scss | 9 | **15/15** | **28/28** | 0 errors | **63, 0 broken** |
+| html | 11 | **20/20** | **59/59** | 0 errors | **46, control 6/6** |
+
+**And all three merge-clean against main — zero conflicts** (`git merge-tree --write-tree`: css `3d97ddadf`,
+scss `7188d3ca6`, html `0a83db1b0`), with **no file touched by more than one branch**, so the merges are
+independent by construction rather than by luck.
