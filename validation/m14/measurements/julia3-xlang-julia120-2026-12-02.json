@@ -1,0 +1,65 @@
+{
+  "instrument": "script/m14/julia3-crosslanguage-census.ts",
+  "population": {
+    "corpus": "/home/ishaq2321/bb_tests/repositories",
+    "repo": "julia",
+    "sample": 120,
+    "admitted": 941,
+    "measured": 120,
+    "bounded": true,
+    "parsed": 120,
+    "threw": 0
+  },
+  "seam": {
+    "writer": "src/ast/cross-language-evidence.ts — the ONE writer of is_cross_language/bridge_mechanism",
+    "closedVocabulary": "CROSS_LANGUAGE_BRIDGE_MECHANISMS (read from the module; ffi is the only member a native call could reach)",
+    "preconditions": "source_symbol_id NOT NULL AND target_symbol_id NOT NULL AND (metadata.ffi=1 OR generatedFrom OR a declared bridgeMechanism) OR a stored import/include row naming the target FILE"
+  },
+  "armA_analyzerMarkers": {
+    "metadata.ffi": false,
+    "metadata.bridgeMechanism": false,
+    "metadata.generatedFrom": false,
+    "isForeignCall": true,
+    "foreignSymbol": true
+  },
+  "armB_symbols": {
+    "foreignRows": 929,
+    "theJuliaCallEdge": 400,
+    "theForeignSymbolEdge": 529,
+    "anyForeignRowCarryingFfi": 0,
+    "metadataKeysSeen": [
+      "evidenceClass",
+      "foreignLibrary",
+      "foreignSymbol",
+      "isForeignCall",
+      "juliaSpecific",
+      "via"
+    ],
+    "confidenceSeen": [
+      "1"
+    ]
+  },
+  "armC_python": {
+    "pyImportRows": 0,
+    "filesMentioningPyCall": []
+  },
+  "corpus": {
+    "filesWithCcallText": 0,
+    "examples": [],
+    "partOfNonJlTargets": 0,
+    "nonJlExamples": []
+  },
+  "totals": {
+    "edges": 35862
+  },
+  "foreignSamples": [
+    "ccall-foreign julia/base/array.jl:190 allocatedinline -> ccall conf=1 keys=evidenceClass,foreignLibrary,foreignSymbol,isForeignCall,juliaSpecific,via",
+    "ccall-foreign julia/base/array.jl:190 allocatedinline -> jl_stored_inline conf=1 keys=evidenceClass,foreignLibrary,foreignSymbol,isForeignCall,juliaSpecific,via",
+    "ccall-foreign julia/base/asyncevent.jl:27 AsyncCondition -> ccall conf=1 keys=evidenceClass,foreignLibrary,foreignSymbol,isForeignCall,juliaSpecific,via",
+    "ccall-foreign julia/base/asyncevent.jl:27 AsyncCondition -> uv_async_init conf=1 keys=evidenceClass,foreignLibrary,foreignSymbol,isForeignCall,juliaSpecific,via",
+    "ccall-foreign julia/base/asyncevent.jl:138 Timer -> ccall conf=1 keys=evidenceClass,foreignLibrary,foreignSymbol,isForeignCall,juliaSpecific,via",
+    "ccall-foreign julia/base/asyncevent.jl:138 Timer -> uv_timer_init conf=1 keys=evidenceClass,foreignLibrary,foreignSymbol,isForeignCall,juliaSpecific,via",
+    "ccall-foreign julia/base/asyncevent.jl:141 Timer -> uv_update_time conf=1 keys=evidenceClass,foreignLibrary,foreignSymbol,isForeignCall,juliaSpecific,via",
+    "ccall-foreign julia/base/asyncevent.jl:142 Timer -> uv_timer_start conf=1 keys=evidenceClass,foreignLibrary,foreignSymbol,isForeignCall,juliaSpecific,via"
+  ]
+}
