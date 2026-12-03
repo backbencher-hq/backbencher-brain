@@ -3125,3 +3125,33 @@ and this.
 
 **Committed at `293e96034`; fixtures 15/15 restored.** The lane's earlier attempt had regressed fixtures to
 12/15 by qualifying `.class` targets — it reverted that and closed the count instead, which is the right trade.
+
+## R69 — erlang: every predefined macro is emitted as an unresolvable reference (~13,157 sites)
+
+The owner named erlang the weakest of the four. Probing by execution found the reason inside a lane that
+passed every gate:
+
+```
+?MODULE refs=["MODULE"]      ?FILE refs=["FILE"]       ?LINE refs=["LINE"]
+?FUNCTION refs=["FUNCTION"]  ?MACHINE refs=["MACHINE"] ?OTP_RELEASE refs=["OTP_RELEASE"]   … all 11
+```
+
+**These are not names declared nowhere — they are PREDEFINED MACROS the compiler always expands.** `?FILE`
+is the source path, `?LINE` the line number, `?MODULE` the enclosing module. **None can ever be declared, so
+every one is a permanent, unpriced non-resolution.**
+
+**Corpus counts:** `?MODULE` 11,643 · `?LINE` 1,086 · `?FUNCTION` 133 · `?MODULE_STRING` 116 · `?FILE` 98 ·
+`?FUNCTION_ARITY` 64 · `?OTP_RELEASE` 14 · `?MACHINE` 1 · `?BASE_MODULE` 1 · `?BASE_MODULE_STRING` 1 —
+**≈13,157 sites.**
+
+**The lane's `B2_bare_declared_nowhere_in_corpus` class is 16,693 — the largest single class in the fleet's
+worst residual.** So a substantial share of it is this defect, currently counted as *"the corpus does not
+have it"* rather than *"the analyzer asked the wrong question"*.
+
+**And the asymmetry is instructive:** `?MODULE:g()` **does** resolve correctly → `calls:mymod:g/0`. **The
+module-macro CALL path is handled; the reference path is not** — the same shape as css's `var(--x)` vs
+`animation:`, where one construct emitted a priced row and its sibling emitted nothing.
+
+**Handed to the erlang lane** with the requirement that the treatment be justified rather than guessed: a
+predefined macro is not a declaration and must not be resolved to one, and **emitting nothing is exactly what
+made this invisible to every column through a full BOOM.**
