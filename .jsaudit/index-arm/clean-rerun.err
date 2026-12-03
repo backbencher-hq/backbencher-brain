@@ -1,0 +1,14 @@
+  … 2000/12394 parsed (0 failed, 0 degraded) 138s — SkipUnusedVariablesTransform.js
+  … 4000/12394 parsed (0 failed, 0 degraded) 585s — stream-logger-test.js
+  … 6000/12394 parsed (0 failed, 0 degraded) 693s — ERC20Burnable.test.js
+  … 8000/12394 parsed (0 failed, 0 degraded) 738s — _config.js
+  … 10000/12394 parsed (0 failed, 0 degraded) 768s — path-help.js
+  … 12000/12394 parsed (0 failed, 0 degraded) 881s — postcss.config.js
+  owner channel (production rule, modelled): 47455 row(s) carried metadata.owner · resolved 27426 · declined 20029 (direct 27020 · ownerAbsent 11832 · noMember 6604 · ownerAmbiguous 1579 · inherited 222 · sameKindDuplicate 184 · chainAmbiguous 14)
+  owner channel vs name model: 992 row(s) the name count called ambiguous/unresolved and the channel resolves; 6992 row(s) the channel DECLINED whose name would have resolved — production holds those NULL (withdrawn binding)
+  qualified-name join: 0 row(s) resolved by the qualified-name join (the name model alone would not have resolved them) — slash branch: 0 of 19693 row(s) asked · namespace branch: 0 of 0 row(s) asked (the namespace branch is STRUCTURALLY IMPOSSIBLE in this language: no file publishes a module-kind symbol, so no bare target can be qualified)
+  case fold (project key space): 0 row(s) moved from unresolved to a declaration whose spelling differs only in case (this language is not opt-in: the fold is inert)
+  module-qualified resolution: 0 row(s) retargeted from '<Module>.<name>' to the leaf, because the claimed module's file is the ONE file in the repo declaring that name
+  module channel: 0 row(s) resolved through it — the claimed module's file declares the name once, so the qualified spelling names that declaration even where the bare name is NOT unique project-wide
+  module channel refusals: 0 row(s) where the module's file declares the name NOWHERE (a re-export, an unpublished record selector, or a class-instance name) and 0 where it declares it more than once
+  implements class-like resolution: 0 row(s) resolved by the class-like rule (the key's CLASS declarations under the bare, then the parenthesised, spelling; a member of the same name is not a rival for an `implements` row)
