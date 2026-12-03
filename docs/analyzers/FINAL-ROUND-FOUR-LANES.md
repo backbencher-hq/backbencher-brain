@@ -3411,3 +3411,38 @@ construct. css's classifies every token into a vocabulary rather than into pass/
 **And all three merge-clean against main — zero conflicts** (`git merge-tree --write-tree`: css `3d97ddadf`,
 scss `7188d3ca6`, html `0a83db1b0`), with **no file touched by more than one branch**, so the merges are
 independent by construction rather than by luck.
+
+## R76 — css, scss and html are MERGED to main, and the merge was gated on evidence not on ancestry
+
+| lane | branch | merge commit | fixtures on main |
+| --- | --- | --- | --- |
+| **scss** | `analyzer/SCSS-final` | `48099bcc7` | **15/15** |
+| **html** | `analyzer/HTML-final` | (merge) | **20/20** |
+| **css** | `analyzer/CSS-final` | `9324a34ba` | **26/26** |
+
+**CSS reads 26/26 on main where its branch read 25/25** — main carries one more css fixture that the lane's
+base did not, and it **passes**. That is the merge verified by execution rather than by ancestry.
+
+### One conflict, resolved on a rule rather than by preference
+
+`validation/m14/results/M14.0.F3.json` conflicted. **Another agent had regenerated it at 18:28 against commit
+`5a2de859f`; the css branch's copy was generated at 15:07 against `f5824258d`.** Both were structurally
+identical (same keys, same 50 checks — the branch had **not** shrunk the artifact, which was the failure mode
+worth checking for after the M49 G8 hazard).
+
+**The lead resolved it by taking the FRESHER artifact**, not the branch's, and recorded that as a separate
+commit (`3fcbf51b4`) before the merge so the decision is reviewable rather than buried in a merge commit.
+**The css branch's F3 change was a routine regeneration** (`86154acb8`), not part of its substantive work — so
+nothing was lost.
+
+**The first merge attempt ABORTED rather than overwriting the other agent's uncommitted file:**
+
+```
+error: Your local changes to the following files would be overwritten by merge:
+        validation/m14/results/M14.0.F3.json
+Please commit your changes or stash them before you merge.
+Aborting
+```
+
+**That abort is the correct behaviour and it is why no agent's work was lost** — the third time this wave that
+a `git` guard, not the lead's intent, prevented damage.
