@@ -82,7 +82,20 @@ function detectReact(content: string, symbols: UniversalSymbol[]): FrameworkInfo
     reactPatterns.push("memo/forwardRef")
   }
 
-  if (reactConfidence > 0) {
+  // ── G5: A SINGLE WEAK SIGNAL IS NOT A FRAMEWORK ─────────────────────────────
+  //
+  // This was `> 0`, so ANY one of the signals above labeled the file as a React file —
+  // including `content.includes("tsx")`, which matches the word in a COMMENT, a filename, or
+  // a string. Measured on this project: 1,090 files classified `react`, including
+  // `validation/index-integrity/verify-backbone.ts` and `script/m25/verify-governance.ts` —
+  // plain TypeScript scripts with no React in them at all.
+  //
+  // The threshold is 0.4, which is the weight of a real import statement: a file that
+  // genuinely imports React reaches it on the first signal, while the weak content matches
+  // (0.1–0.2) must combine with something to qualify. A framework claim is a fact a consumer
+  // will act on (it decides which idioms and entry points matter), so the bar is evidence,
+  // not the absence of zero.
+  if (reactConfidence >= 0.4) {
     return {
       name: "react",
       confidence: Math.min(reactConfidence, 1),
@@ -339,7 +352,11 @@ function detectDrizzle(content: string, symbols: UniversalSymbol[]): FrameworkIn
     drizzlePatterns.push("query-builder")
   }
 
-  if (drizzleConfidence > 0) {
+  // G5: same rule as React above. `> 0` made `content.includes("eq(")` sufficient, which
+  // matched 1,703 files — most of them scripts that import `drizzle-orm` to run ONE query and
+  // are not Drizzle applications. 0.4 is the weight of the real import plus a table definition
+  // or the import alone combined with an operator; a bare `eq(` by itself no longer qualifies.
+  if (drizzleConfidence >= 0.4) {
     return {
       name: "drizzle",
       confidence: Math.min(drizzleConfidence, 1),
