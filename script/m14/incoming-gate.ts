@@ -3617,6 +3617,38 @@ export function clause3Control(): { passed: number; failures: string[] } {
   // otherwise the lane's declaration stands in, restricted to the matching population above.
   const causeCoverage = t.causeDeclared + t.causeRefuted > 0 ? t.causeDeclared + t.causeRefuted : declaredRuled
   const c3 = clause3Check(rep.causeNames, fp, rulings, source, t.ambiguousByDecl + t.unresolved, declaredRuled)
+  // ★ A DEGRADED RUN IS NOT A POPULATION THE ANALYZER MEASURED (R89, found by the lead on javascript).
+  // The same command over the same 12,394 admitted files returned residual 543,851 with
+  // `degraded (regex fallback): 1` and 553,977 with `degraded: 0` — a 33,819-edge swing, which is
+  // EXACTLY the edge count of the one file that degraded. `incoming-gate.ts:1578` records the reason
+  // in its own words: a regex fallback EMITS ROWS, so the wall it lands in is rows the analyzer never
+  // published. `populationFingerprint` carries parsed/admitted/exts/index and NOT the degrade count,
+  // so the two runs print the IDENTICAL population string and a reader cannot tell them apart.
+  //
+  // The trigger is not the file: all 50 tracked javascript files between 256 KB and the 1 MB cap were
+  // parsed in isolation and 0 degraded, the 889 KB one cleanly three times at exactly 33,819 edges.
+  // It fires only inside a whole-population run under memory pressure — so THREE LANES CONCURRENTLY is
+  // enough to produce it, and the verdict then depends on the fleet's concurrency with nothing in the
+  // output saying so.
+  //
+  // REFUSED rather than merely named, and deliberately narrow: only a run that ACTUALLY degraded is
+  // refused, so every clean run's recorded verdict stands unchanged. Naming it in a column would let
+  // exactly the failure this whole programme keeps finding (a green over the wrong population) pass
+  // with a footnote.
+  const degraded3 = rep.degraded > 0
+  const c3final = degraded3
+    ? {
+        ok: false,
+        detail:
+          `this run is DEGRADED — ${rep.degraded} file(s) fell back to regex extraction` +
+          (rep.degradedFiles.length ? ` (${rep.degradedFiles.slice(0, 3).join(", ")}` +
+            (rep.degradedFiles.length > 3 ? `, +${rep.degradedFiles.length - 3} more` : ``) + `)` : ``) +
+          `, and a regex-shaped edge is a row the ANALYZER NEVER PUBLISHED — so this run's ${t.ambiguousByDecl + t.unresolved}-edge residual ` +
+          `is not the analyzer's residual; clause 3 cannot be ruled over a population the analyzer did not measure`,
+        failures: c3.failures,
+        vacuous: false,
+      }
+    : c3
   return [
     {
       clause: 1, bar: "every edge resolves, or carries a claim the project verifies", ok: clause1ok,
@@ -3646,8 +3678,8 @@ export function clause3Control(): { passed: number; failures: string[] } {
       // returned `ok: true` for any lane whose analyzer emits no `cause` claim — which is 48 of 50 —
       // so an unruled residual passed a green clause 3. The vacuity is gone and the bar states the
       // standard it now actually applies.
-      clause: 3, bar: "every ambiguous/unresolved edge is fixed or RULED over the SAME population, each ruling with a RUN FALSIFIER",
-      ok: c3.ok, detail: c3.detail + (c3.ok ? "" : ` — ${c3.failures.join(" | ")}`),
+      clause: 3, bar: "every ambiguous/unresolved edge is fixed or RULED over the SAME population, each ruling with a RUN FALSIFIER, over a run that did not DEGRADE",
+      ok: c3final.ok, detail: c3final.detail + (c3final.ok ? "" : ` — ${c3final.failures.join(" | ")}`),
     },
     {
       clause: 4, bar: "extFAIL / bindFAIL / causeFAIL = 0", ok: t.externalRefuted === 0 && t.bindingRefuted === 0 && t.causeRefuted === 0,
