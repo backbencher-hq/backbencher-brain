@@ -1,0 +1,108 @@
+  [cold-pool] svelte:json: 60/60 fresh (rot 1, corpus 455)
+[svelte] json: files=60 tree-truth=5197 file-level-label-target-covered=5197 (100%) MISSING=0 | analyzer-edges=5197 unexplained=0 (0%) heuristic=0 hash=24d4fc545249f44b
+  [cold-pool] svelte:yaml: 2/2 fresh (rot 1, corpus 2)
+[svelte] yaml: files=2 tree-truth=4636 file-level-label-target-covered=4636 (100%) MISSING=0 | analyzer-edges=4428 unexplained=0 (0%) heuristic=0 hash=f0a34bf00813c013
+[svelte] bash: files=0 SKIPPED (repo probe mode; no bash files in svelte)
+[svelte] powershell: files=0 SKIPPED (repo probe mode; no powershell files in svelte)
+[svelte] solidity: files=0 SKIPPED (repo probe mode; no solidity files in svelte)
+  [cold-pool] svelte:javascript: 60/60 fresh (rot 1, corpus 3379)
+[svelte] javascript: files=60 tree-truth=1068 file-level-label-target-covered=1068 (100%) MISSING=0 | analyzer-edges=1293 unexplained=0 (0%) heuristic=0 hash=d24e1a5ef1c73da2
+  [cold-pool] svelte:typescript: 60/60 fresh (rot 1, corpus 84)
+[svelte] typescript: files=60 tree-truth=7496 file-level-label-target-covered=7105 (94.8%) MISSING=391 | analyzer-edges=5216 unexplained=280 (5.4%) heuristic=0 hash=34b0c9498ed5fbe2 | unexplained-by-label: references=258,uses=21,contains=1
+[svelte] kotlin: files=0 SKIPPED (repo probe mode; no kotlin files in svelte)
+[svelte] scala: files=0 SKIPPED (repo probe mode; no scala files in svelte)
+[svelte] java: files=0 SKIPPED (repo probe mode; no java files in svelte)
+[svelte] groovy: files=0 SKIPPED (repo probe mode; no groovy files in svelte)
+[svelte] vue: files=0 SKIPPED (repo probe mode; no vue files in svelte)
+  [cold-pool] svelte:svelte: 60/60 fresh (rot 1, corpus 4001)
+[INFO] [16:18:21] [ast-engine] tree-sitter core initialized {"wasmFile":"/tmp/bb-ts-core.wasm"}
+[INFO] [16:18:21] [ast-engine] language grammar allocated {"language":"svelte"}
+[INFO] [16:18:21] [ast-engine] language parser loaded {"language":"svelte","wasmPath":"/tmp/bb-wasm_tree-sitter-svelte_tree-sitter-svelte.wasm_30_3hdoc7f7im"}
+[INFO] [16:18:21] [ast-engine] language grammar allocated {"language":"javascript"}
+[INFO] [16:18:21] [ast-engine] language parser loaded {"language":"javascript","wasmPath":"/home/ishaq2321/mcp/backbencher-brain/node_modules/tree-sitter-javascript/tree-sitter-javascript.wasm"}
+[INFO] [16:18:22] [ast-engine] language grammar allocated {"language":"typescript"}
+[INFO] [16:18:22] [ast-engine] language parser loaded {"language":"typescript","wasmPath":"/home/ishaq2321/mcp/backbencher-brain/wasm/tree-sitter-typescript.wasm"}
+[svelte] svelte: files=60 tree-truth=56 file-level-label-target-covered=54 (96.4%) MISSING=2 | analyzer-edges=55 unexplained=1 (1.8%) heuristic=0 hash=f74b8ea012197521 | unexplained-by-label: imports=1
+  [cold-pool] svelte:css: 60/60 fresh (rot 1, corpus 186)
+  [svelte] css: COMPARED WITH NO TRUTH: overrides (1 comparable, 0 truth)
+[svelte] css: files=60 tree-truth=85 file-level-label-target-covered=83 (97.6%) MISSING=2 | analyzer-edges=47 unexplained=1 (2.1%) heuristic=0 hash=e3a13f3de3ca12d3 | unexplained-by-label: overrides=1
+[svelte] graphql: files=0 SKIPPED (repo probe mode; no graphql files in svelte)
+[svelte] scss: files=0 SKIPPED (repo probe mode; no scss files in svelte)
+[svelte] cpp: files=0 SKIPPED (repo probe mode; no cpp files in svelte)
+[svelte] c: files=0 SKIPPED (repo probe mode; no c files in svelte)
+[svelte] rust: files=0 SKIPPED (repo probe mode; no rust files in svelte)
+[svelte] go: files=0 SKIPPED (repo probe mode; no go files in svelte)
+[svelte] zig: files=0 SKIPPED (repo probe mode; no zig files in svelte)
+[svelte] csharp: files=0 SKIPPED (repo probe mode; no csharp files in svelte)
+[svelte] dart: files=0 SKIPPED (repo probe mode; no dart files in svelte)
+[svelte] swift: files=0 SKIPPED (repo probe mode; no swift files in svelte)
+[svelte] objc: files=0 SKIPPED (repo probe mode; no objc files in svelte)
+[svelte] php: files=0 SKIPPED (repo probe mode; no php files in svelte)
+[svelte] ruby: files=0 SKIPPED (repo probe mode; no ruby files in svelte)
+[svelte] python: files=0 SKIPPED (repo probe mode; no python files in svelte)
+[svelte] haskell: files=0 SKIPPED (repo probe mode; no haskell files in svelte)
+[svelte] elixir: files=0 SKIPPED (repo probe mode; no elixir files in svelte)
+[svelte] erlang: files=0 SKIPPED (repo probe mode; no erlang files in svelte)
+[svelte] clojure: files=0 SKIPPED (repo probe mode; no clojure files in svelte)
+[svelte] clean: files=0 SKIPPED (repo probe mode; no clean files in svelte)
+[svelte] fsharp: files=0 SKIPPED (repo probe mode; no fsharp files in svelte)
+  [cold-pool] svelte:html: 60/60 fresh (rot 1, corpus 246)
+[svelte] html: files=60 tree-truth=12 file-level-label-target-covered=12 (100%) MISSING=0 | analyzer-edges=12 unexplained=0 (0%) heuristic=0 hash=1b53eef9071f2243
+[svelte] toml: files=0 SKIPPED (repo probe mode; no toml files in svelte)
+  [cold-pool] svelte:markdown: 60/60 fresh (rot 1, corpus 121)
+[INFO] [16:19:33] [ast-engine] language grammar allocated {"language":"markdown"}
+[INFO] [16:19:33] [ast-engine] language parser loaded {"language":"markdown","wasmPath":"/tmp/bb-wasm_tree-sitter-markdown_tree-sitter-markdown.wasm_30_3helbo2mi5"}
+[svelte] markdown: files=60 tree-truth=3016 file-level-label-target-covered=3005 (99.6%) MISSING=11 | analyzer-edges=3005 unexplained=0 (0%) heuristic=0 hash=d6a9650b66a3440f
+[svelte] r: files=0 SKIPPED (repo probe mode; no r files in svelte)
+[svelte] matlab: files=0 SKIPPED (repo probe mode; no matlab files in svelte)
+[svelte] protobuf: files=0 SKIPPED (repo probe mode; no protobuf files in svelte)
+[svelte] vba: files=0 SKIPPED (repo probe mode; no vba files in svelte)
+[svelte] hcl: files=0 SKIPPED (repo probe mode; no hcl files in svelte)
+[svelte] julia: files=0 SKIPPED (repo probe mode; no julia files in svelte)
+[svelte] make: files=0 SKIPPED (repo probe mode; no make files in svelte)
+[svelte] nim: files=0 SKIPPED (repo probe mode; no nim files in svelte)
+[svelte] perl: files=0 SKIPPED (repo probe mode; no perl files in svelte)
+[svelte] lua: files=0 SKIPPED (repo probe mode; no lua files in svelte)
+[svelte] sql: files=0 SKIPPED (repo probe mode; no sql files in svelte)
+[svelte] vb: files=0 SKIPPED (repo probe mode; no vb files in svelte)
+[svelte] xml: files=0 SKIPPED (repo probe mode; no xml files in svelte)
+
+  1 lane(s) COMPARED A LABEL WITH NO TRUTH — the published coverage for those labels is not coverage:
+    svelte:css  overrides (1 comparable, 0 truth)
+  Each of those labels is in the comparison set with no oracle behind it AND no declaration, so every one of its edges
+  lands in unexplained (a confident fabrication) or heuristic (declared suspicion). Neither is coverage.
+  ⇒⇒⇒ a label the lane has DECLARED as having no truth is a RULING and does not fail this gate —
+  ⇒⇒⇒ and it is printed above, with its reason and its closes_when. An UNDECLARED one is a hole.
+  [typescript] 391 MISSING / undefined truth — samples:
+    calls (expr) -> test.each(inputs)   (packages/svelte/src/internal/server/crypto.test.ts)
+    references ClientTransformState -> TransformState   (packages/svelte/src/compiler/phases/3-transform/client/types.d.ts)
+    uses ComponentClientTransformState -> ClientTransformState   (packages/svelte/src/compiler/phases/3-transform/client/types.d.ts)
+    uses ComponentContext -> Context   (packages/svelte/src/compiler/phases/3-transform/client/types.d.ts)
+    uses ComponentVisitors -> Visitors   (packages/svelte/src/compiler/phases/3-transform/client/types.d.ts)
+    references SourceLocation -> line   (packages/svelte/src/internal/client/types.d.ts)
+    references SourceLocation -> column   (packages/svelte/src/internal/client/types.d.ts)
+    references C1 -> state   (packages/svelte/tests/signals/test.ts)
+    uses d -> v   (packages/svelte/tests/signals/test.ts)
+    uses AST -> BaseNode   (packages/svelte/src/compiler/types/template.d.ts)
+    uses AST -> Root   (packages/svelte/src/compiler/types/template.d.ts)
+    uses AST -> HtmlTag   (packages/svelte/src/compiler/types/template.d.ts)
+  [svelte] 2 MISSING / undefined truth — samples:
+    renders (expr) -> my-custom-element   (packages/svelte/tests/runtime-legacy/samples/attribute-casing-custom-element/main.svelte)
+    imports (module) -> obj   (packages/svelte/tests/runtime-legacy/samples/reactive-import-statement-2/main.svelte)
+  [css] 2 MISSING / undefined truth — samples:
+    imports expected.css -> http://www.w3.org/1999/xhtml   (packages/svelte/tests/css/samples/supports-namespace/expected.css)
+    imports expected.css -> http://www.w3.org/2000/svg   (packages/svelte/tests/css/samples/supports-namespace/expected.css)
+  [markdown] 11 MISSING / undefined truth — samples:
+    references Get involved -> Reporting new issues   (CONTRIBUTING.md)
+    references Get involved -> Triaging issues and pull requests   (CONTRIBUTING.md)
+    references Get involved -> Pull requests   (CONTRIBUTING.md)
+    references document -> Component options   (documentation/docs/07-misc/04-custom-elements.md)
+    references document -> Else blocks   (documentation/docs/03-template-syntax/03-each.md)
+    references document -> Migration script   (documentation/docs/07-misc/07-v5-migration-guide.md)
+    references Components are no longer classes -> Event changes   (documentation/docs/07-misc/07-v5-migration-guide.md)
+    references `unmount` -> `mount`   (documentation/docs/06-runtime/04-imperative-component-api.md)
+    references `unmount` -> `hydrate`   (documentation/docs/06-runtime/04-imperative-component-api.md)
+    references `hydrate` -> `render`   (documentation/docs/06-runtime/04-imperative-component-api.md)
+    references Passing state into functions -> Classes   (documentation/docs/02-runes/02-$state.md)
+probe run (--repo svelte): measured 8 lane(s) — M14.0.F5 NOT written. The artifact belongs to the canonical 60-file, 50-language sweep; a scoped run is for inspecting lanes, and writing it here would replace that claim with a smaller one.
+differential baseline file sets: 1 lane(s) unpinned (no recorded drawn set) — those keep the strict count comparison, which can false-positive after a rotation; pin with --update-baseline (unpinned: svelte:typescript)

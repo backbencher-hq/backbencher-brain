@@ -1,0 +1,459 @@
+{
+  "population": {
+    "corpus": "/home/ishaq2321/bb_tests/repositories",
+    "repo": "svelte",
+    "sample": "all",
+    "admitted": 4462,
+    "measured": 4462,
+    "bounded": false
+  },
+  "renders": {
+    "edges": 909,
+    "resolved": 58,
+    "ambDecl": 797,
+    "unresolved": 54
+  },
+  "targetShape": {
+    "capitalized": 896,
+    "lowercase": 13,
+    "lowercaseBuiltin": 1,
+    "lowercaseButComponent": 0,
+    "lowercaseOther": 12,
+    "lowercaseSamples": [
+      {
+        "target": "custom-element-with-settable-only-property",
+        "file": "svelte/packages/svelte/tests/hydration/samples/custom-element-with-settable-only-property/main.svelte",
+        "declarations": 0
+      },
+      {
+        "target": "x.Component",
+        "file": "svelte/packages/svelte/tests/migrate/samples/svelte-component/output.svelte",
+        "declarations": 0
+      },
+      {
+        "target": "my-tracking",
+        "file": "svelte/packages/svelte/tests/runtime-browser/custom-elements-samples/element-effect-context/main.svelte",
+        "declarations": 0
+      },
+      {
+        "target": "set-property-before-mounted",
+        "file": "svelte/packages/svelte/tests/runtime-browser/custom-elements-samples/late-ce-mount/main.svelte",
+        "declarations": 0
+      },
+      {
+        "target": "my-custom-element",
+        "file": "svelte/packages/svelte/tests/runtime-browser/samples/dynamic-element-custom-element/main.svelte",
+        "declarations": 0
+      },
+      {
+        "target": "my-custom-element",
+        "file": "svelte/packages/svelte/tests/runtime-legacy/samples/attribute-casing-custom-element/main.svelte",
+        "declarations": 0
+      },
+      {
+        "target": "my-custom-inheritance-element",
+        "file": "svelte/packages/svelte/tests/runtime-legacy/samples/attribute-custom-element-inheritance/main.svelte",
+        "declarations": 0
+      },
+      {
+        "target": "value-element",
+        "file": "svelte/packages/svelte/tests/runtime-runes/samples/custom-element-attributes/main.svelte",
+        "declarations": 0
+      },
+      {
+        "target": "my-custom-element",
+        "file": "svelte/packages/svelte/tests/runtime-runes/samples/custom-element-slot-in-snippet/Component.svelte",
+        "declarations": 0
+      },
+      {
+        "target": "components.child",
+        "file": "svelte/packages/svelte/tests/runtime-runes/samples/dot-notation-component/main.svelte",
+        "declarations": 0
+      },
+      {
+        "target": "platformIcons.currency.Icon",
+        "file": "svelte/packages/svelte/tests/runtime-runes/samples/dynamic-component-member/main.svelte",
+        "declarations": 0
+      },
+      {
+        "target": "object.property",
+        "file": "svelte/packages/svelte/tests/runtime-runes/samples/snippet-hoisting-4/main.svelte",
+        "declarations": 0
+      }
+    ],
+    "capitalizedSamples": [
+      {
+        "target": "Child",
+        "file": "svelte/packages/svelte/tests/compiler-errors/samples/attribute-sequence-expression/main.svelte"
+      },
+      {
+        "target": "Widget",
+        "file": "svelte/packages/svelte/tests/compiler-errors/samples/attribute-unique-binding/main.svelte"
+      },
+      {
+        "target": "Component",
+        "file": "svelte/packages/svelte/tests/compiler-errors/samples/component-invalid-name/main.svelte"
+      },
+      {
+        "target": "Wunderschön",
+        "file": "svelte/packages/svelte/tests/compiler-errors/samples/component-invalid-name/main.svelte"
+      },
+      {
+        "target": "Cæжαकン中",
+        "file": "svelte/packages/svelte/tests/compiler-errors/samples/component-invalid-name/main.svelte"
+      },
+      {
+        "target": "Components",
+        "file": "svelte/packages/svelte/tests/compiler-errors/samples/component-invalid-name/main.svelte"
+      },
+      {
+        "target": "Nested",
+        "file": "svelte/packages/svelte/tests/compiler-errors/samples/component-slot-duplicate-error-2/main.svelte"
+      },
+      {
+        "target": "Nested",
+        "file": "svelte/packages/svelte/tests/compiler-errors/samples/component-slot-duplicate-error-3/main.svelte"
+      }
+    ]
+  },
+  "ambiguousDisposition": {
+    "claimable": 690,
+    "claimableTargetsMissing": 0,
+    "notSvelteSpec": 46,
+    "noBinding": 61
+  },
+  "importShape": {
+    "sfcNamePath": 1555,
+    "delegateModuleItems": 0
+  },
+  "claimableSamples": [
+    {
+      "file": "svelte/packages/svelte/tests/css/samples/siblings-combinator-component-default-snippet/input.svelte",
+      "target": "Child",
+      "spec": "./Child.svelte",
+      "resolvedFile": "svelte/packages/svelte/tests/css/samples/siblings-combinator-component-default-snippet/Child.svelte",
+      "declarations": 139
+    },
+    {
+      "file": "svelte/packages/svelte/tests/css/samples/siblings-combinator-component-named-snippet/input.svelte",
+      "target": "Child",
+      "spec": "./Child.svelte",
+      "resolvedFile": "svelte/packages/svelte/tests/css/samples/siblings-combinator-component-named-snippet/Child.svelte",
+      "declarations": 139
+    },
+    {
+      "file": "svelte/packages/svelte/tests/css/samples/siblings-combinator-component/input.svelte",
+      "target": "Child",
+      "spec": "./Child.svelte",
+      "resolvedFile": "svelte/packages/svelte/tests/css/samples/siblings-combinator-component/Child.svelte",
+      "declarations": 139
+    },
+    {
+      "file": "svelte/packages/svelte/tests/css/samples/siblings-combinator-slot-named-between-default/input.svelte",
+      "target": "Child",
+      "spec": "./Child.svelte",
+      "resolvedFile": "svelte/packages/svelte/tests/css/samples/siblings-combinator-slot-named-between-default/Child.svelte",
+      "declarations": 139
+    },
+    {
+      "file": "svelte/packages/svelte/tests/hydration/samples/claim-text/main.svelte",
+      "target": "Component",
+      "spec": "./Component.svelte",
+      "resolvedFile": "svelte/packages/svelte/tests/hydration/samples/claim-text/Component.svelte",
+      "declarations": 75
+    },
+    {
+      "file": "svelte/packages/svelte/tests/hydration/samples/component-in-element/main.svelte",
+      "target": "Nested",
+      "spec": "./Nested.svelte",
+      "resolvedFile": "svelte/packages/svelte/tests/hydration/samples/component-in-element/Nested.svelte",
+      "declarations": 100
+    },
+    {
+      "file": "svelte/packages/svelte/tests/hydration/samples/component/main.svelte",
+      "target": "Nested",
+      "spec": "./Nested.svelte",
+      "resolvedFile": "svelte/packages/svelte/tests/hydration/samples/component/Nested.svelte",
+      "declarations": 100
+    },
+    {
+      "file": "svelte/packages/svelte/tests/hydration/samples/css-props-hmr/main.svelte",
+      "target": "Component",
+      "spec": "./Component.svelte",
+      "resolvedFile": "svelte/packages/svelte/tests/hydration/samples/css-props-hmr/Component.svelte",
+      "declarations": 75
+    },
+    {
+      "file": "svelte/packages/svelte/tests/hydration/samples/head-html-and-component/main.svelte",
+      "target": "HeadNested",
+      "spec": "./HeadNested.svelte",
+      "resolvedFile": "svelte/packages/svelte/tests/hydration/samples/head-html-and-component/HeadNested.svelte",
+      "declarations": 3
+    },
+    {
+      "file": "svelte/packages/svelte/tests/hydration/samples/head-html-and-component/main.svelte",
+      "target": "Nested",
+      "spec": "./Nested.svelte",
+      "resolvedFile": "svelte/packages/svelte/tests/hydration/samples/head-html-and-component/Nested.svelte",
+      "declarations": 100
+    },
+    {
+      "file": "svelte/packages/svelte/tests/hydration/samples/raw-repair/main.svelte",
+      "target": "Inner",
+      "spec": "./inner.svelte",
+      "resolvedFile": "svelte/packages/svelte/tests/hydration/samples/raw-repair/inner.svelte",
+      "declarations": 26
+    },
+    {
+      "file": "svelte/packages/svelte/tests/hydration/samples/rich-select/main.svelte",
+      "target": "Option",
+      "spec": "./Option.svelte",
+      "resolvedFile": "svelte/packages/svelte/tests/hydration/samples/rich-select/Option.svelte",
+      "declarations": 4
+    }
+  ],
+  "claimableByTarget": {
+    "Child": {
+      "rows": 148,
+      "declarations": 139
+    },
+    "Component": {
+      "rows": 61,
+      "declarations": 75
+    },
+    "Nested": {
+      "rows": 100,
+      "declarations": 100
+    },
+    "HeadNested": {
+      "rows": 3,
+      "declarations": 3
+    },
+    "Inner": {
+      "rows": 36,
+      "declarations": 26
+    },
+    "Option": {
+      "rows": 4,
+      "declarations": 4
+    },
+    "Output": {
+      "rows": 1,
+      "declarations": 2
+    },
+    "Counter": {
+      "rows": 17,
+      "declarations": 52
+    },
+    "Slider": {
+      "rows": 4,
+      "declarations": 4
+    },
+    "App": {
+      "rows": 7,
+      "declarations": 13
+    },
+    "Slider1": {
+      "rows": 1,
+      "declarations": 4
+    },
+    "Slider2": {
+      "rows": 1,
+      "declarations": 4
+    },
+    "Foo": {
+      "rows": 33,
+      "declarations": 63
+    },
+    "Widget": {
+      "rows": 71,
+      "declarations": 74
+    },
+    "Item": {
+      "rows": 11,
+      "declarations": 11
+    },
+    "List": {
+      "rows": 3,
+      "declarations": 3
+    },
+    "Test": {
+      "rows": 9,
+      "declarations": 14
+    },
+    "Parent": {
+      "rows": 7,
+      "declarations": 7
+    },
+    "Tab": {
+      "rows": 2,
+      "declarations": 2
+    },
+    "Modal": {
+      "rows": 2,
+      "declarations": 2
+    },
+    "Sub": {
+      "rows": 14,
+      "declarations": 3
+    },
+    "Input": {
+      "rows": 3,
+      "declarations": 2
+    },
+    "One": {
+      "rows": 6,
+      "declarations": 6
+    },
+    "Two": {
+      "rows": 6,
+      "declarations": 6
+    },
+    "Echo": {
+      "rows": 5,
+      "declarations": 5
+    },
+    "Baz": {
+      "rows": 4,
+      "declarations": 4
+    },
+    "Bar": {
+      "rows": 8,
+      "declarations": 18
+    },
+    "InnerChild": {
+      "rows": 2,
+      "declarations": 2
+    },
+    "B": {
+      "rows": 13,
+      "declarations": 19
+    },
+    "C": {
+      "rows": 4,
+      "declarations": 7
+    },
+    "A": {
+      "rows": 21,
+      "declarations": 29
+    },
+    "Button": {
+      "rows": 19,
+      "declarations": 15
+    },
+    "Link": {
+      "rows": 4,
+      "declarations": 4
+    },
+    "Countdown": {
+      "rows": 2,
+      "declarations": 2
+    },
+    "Level2": {
+      "rows": 2,
+      "declarations": 2
+    },
+    "Level3": {
+      "rows": 2,
+      "declarations": 2
+    },
+    "Level1": {
+      "rows": 2,
+      "declarations": 2
+    },
+    "Outer": {
+      "rows": 12,
+      "declarations": 12
+    },
+    "Hello": {
+      "rows": 2,
+      "declarations": 3
+    },
+    "Nested2": {
+      "rows": 3,
+      "declarations": 3
+    },
+    "Leaf": {
+      "rows": 3,
+      "declarations": 3
+    },
+    "Rect": {
+      "rows": 3,
+      "declarations": 3
+    },
+    "Thing": {
+      "rows": 1,
+      "declarations": 3
+    },
+    "RRR": {
+      "rows": 2,
+      "declarations": 2
+    },
+    "Component1": {
+      "rows": 6,
+      "declarations": 6
+    },
+    "Component2": {
+      "rows": 7,
+      "declarations": 7
+    },
+    "Comp": {
+      "rows": 3,
+      "declarations": 7
+    },
+    "Select": {
+      "rows": 5,
+      "declarations": 2
+    },
+    "Component3": {
+      "rows": 2,
+      "declarations": 2
+    },
+    "Wrapper": {
+      "rows": 3,
+      "declarations": 3
+    }
+  },
+  "controls": [
+    {
+      "name": "population non-empty",
+      "ok": true,
+      "detail": "4462 measured of 4462 admitted"
+    },
+    {
+      "name": "the count model sees a known collision (Child)",
+      "ok": true,
+      "detail": "Child has 139 declaration(s) in this population"
+    },
+    {
+      "name": "renders buckets partition the row",
+      "ok": true,
+      "detail": "909 === 909"
+    },
+    {
+      "name": "every ambiguous edge got a disposition",
+      "ok": true,
+      "detail": "797 === 797"
+    },
+    {
+      "name": "builtin vocabularies read from the analyzer",
+      "ok": true,
+      "detail": "HTML_BUILTIN 158 · SVELTE_BUILTIN 11"
+    },
+    {
+      "name": "target-shape split covers every renders edge",
+      "ok": true,
+      "detail": "909 === 909"
+    },
+    {
+      "name": "lowercase split is exhaustive",
+      "ok": true,
+      "detail": "13 === 13"
+    },
+    {
+      "name": "the import reader understood the SFC payload shape",
+      "ok": true,
+      "detail": "sfc(name/path) 1555 · delegate(module/items) 0"
+    }
+  ]
+}

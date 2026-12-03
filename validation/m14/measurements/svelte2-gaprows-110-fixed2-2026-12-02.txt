@@ -1,0 +1,23 @@
+  [cold-pool] svelte:svelte: 110/110 fresh (rot 1, corpus 4001)
+[INFO] [16:56:11] [ast-engine] tree-sitter core initialized {"wasmFile":"/tmp/bb-ts-core.wasm"}
+[INFO] [16:56:11] [ast-engine] language grammar allocated {"language":"svelte"}
+[INFO] [16:56:11] [ast-engine] language parser loaded {"language":"svelte","wasmPath":"/tmp/bb-wasm_tree-sitter-svelte_tree-sitter-svelte.wasm_30_3i6mrc0t7n"}
+[INFO] [16:56:11] [ast-engine] language grammar allocated {"language":"javascript"}
+[INFO] [16:56:11] [ast-engine] language parser loaded {"language":"javascript","wasmPath":"/home/ishaq2321/mcp/backbencher-brain/node_modules/tree-sitter-javascript/tree-sitter-javascript.wasm"}
+[INFO] [16:56:11] [ast-engine] language grammar allocated {"language":"typescript"}
+[INFO] [16:56:11] [ast-engine] language parser loaded {"language":"typescript","wasmPath":"/home/ishaq2321/mcp/backbencher-brain/wasm/tree-sitter-typescript.wasm"}
+[svelte] svelte: files=110 tree-truth=110 file-level-label-target-covered=86 (78.2%) MISSING=24 | analyzer-edges=110 unexplained=24 (21.8%) heuristic=0 hash=918fb4a55f538b20 | unexplained-by-label: imports=24
+  [svelte] 24 MISSING / undefined truth — samples:
+    imports (module) -> Nested   (packages/svelte/tests/compiler-errors/samples/component-slot-duplicate-error-3/main.svelte)
+    imports (module) -> Child   (packages/svelte/tests/runtime-runes/samples/props-id/main.svelte)
+    imports (module) -> RenderProps   (packages/svelte/tests/runtime-legacy/samples/props/main.svelte)
+    imports (module) -> A   (packages/svelte/tests/runtime-runes/samples/async-set-context/main.svelte)
+    imports (module) -> Intermediate   (packages/svelte/tests/runtime-runes/samples/non-local-mutation-with-binding-2/main.svelte)
+    imports (module) -> Slotted   (packages/svelte/tests/runtime-legacy/samples/bitmask-overflow-slot-6/main.svelte)
+    imports (module) -> Sub   (packages/svelte/tests/runtime-runes/samples/non-local-mutation-inherited-owner-1/main.svelte)
+    imports (module) -> Inner   (packages/svelte/tests/runtime-runes/samples/props-default-value-rest/main.svelte)
+    imports (module) -> C   (packages/svelte/tests/runtime-legacy/samples/component-binding-infinite-loop/B.svelte)
+    imports (module) -> Component   (packages/svelte/tests/runtime-runes/samples/mount-props-updates/main.svelte)
+    imports (module) -> obj   (packages/svelte/tests/runtime-legacy/samples/reactive-import-statement-2/main.svelte)
+    imports (module) -> Foo   (packages/svelte/tests/runtime-legacy/samples/component-slot-fallback-6/Inner.svelte)
+probe run (--lang svelte): measured 1 lane(s) — M14.0.F5 NOT written. The artifact belongs to the canonical 110-file, 50-language sweep; a scoped run is for inspecting lanes, and writing it here would replace that claim with a smaller one.

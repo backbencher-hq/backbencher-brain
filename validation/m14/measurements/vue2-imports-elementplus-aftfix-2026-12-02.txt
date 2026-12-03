@@ -1,0 +1,80 @@
+  [cold-pool] element-plus:vue: 60/60 fresh (rot 1, corpus 829)
+[INFO] [16:59:24] [ast-engine] tree-sitter core initialized {"wasmFile":"/tmp/bb-ts-core.wasm"}
+[INFO] [16:59:24] [ast-engine] language grammar allocated {"language":"vue"}
+[INFO] [16:59:24] [ast-engine] language parser loaded {"language":"vue","wasmPath":"/tmp/bb-wasm_tree-sitter-vue_tree-sitter-vue.wasm_28_3i93dzckbz"}
+[INFO] [16:59:24] [ast-engine] language grammar allocated {"language":"typescript"}
+[INFO] [16:59:24] [ast-engine] language parser loaded {"language":"typescript","wasmPath":"/home/ishaq2321/mcp/backbencher-brain/wasm/tree-sitter-typescript.wasm"}
+  [UNEXPLAINED] docs/examples/config-provider/usage.vue L3 renders->ElButton@0.95 {}
+  [UNEXPLAINED] docs/examples/config-provider/usage.vue L6 renders->ElConfigProvider@0.95 {}
+  [UNEXPLAINED] docs/examples/config-provider/usage.vue L7 renders->ElTable@0.95 {}
+  [UNEXPLAINED] docs/examples/config-provider/usage.vue L8 renders->ElPagination@0.95 {}
+  [UNEXPLAINED] docs/examples/anchor/affix.vue L2 renders->ElAffix@0.95 {}
+  [UNEXPLAINED] docs/examples/anchor/affix.vue L3 renders->ElAnchor@0.95 {}
+  [UNEXPLAINED] docs/examples/anchor/affix.vue L4 renders->ElAnchorLink@0.95 {}
+  [UNEXPLAINED] docs/examples/input-otp/separator.vue L3 renders->ElInputOtp@0.95 {}
+  [UNEXPLAINED] docs/examples/dialog/customization-content.vue L3 renders->ElButton@0.95 {}
+  [UNEXPLAINED] docs/examples/dialog/customization-content.vue L12 renders->ElDialog@0.95 {}
+  [UNEXPLAINED] docs/examples/dialog/customization-content.vue L13 renders->ElTable@0.95 {}
+  [UNEXPLAINED] docs/examples/dialog/customization-content.vue L14 renders->ElTableColumn@0.95 {}
+  [MISSING] docs/examples/config-provider/usage.vue renders->el-config-provider
+  [MISSING] docs/examples/config-provider/usage.vue renders->el-pagination
+  [MISSING] docs/examples/config-provider/usage.vue renders->el-table
+  [MISSING] docs/examples/config-provider/usage.vue renders->el-button
+  [MISSING] docs/examples/anchor/affix.vue renders->el-affix
+  [MISSING] docs/examples/anchor/affix.vue renders->el-anchor
+[element-plus] vue: files=60 tree-truth=711 file-level-label-target-covered=580 (81.6%) MISSING=131 | analyzer-edges=709 unexplained=130 (18.3%) heuristic=0 hash=c80197a894d7de4c | unexplained-by-label: renders=128,imports=2
+    MISSING docs/examples/config-provider/usage.vue :: renders (expr) -> el-config-provider
+    MISSING docs/examples/config-provider/usage.vue :: renders (expr) -> el-pagination
+    MISSING docs/examples/config-provider/usage.vue :: renders (expr) -> el-table
+    MISSING docs/examples/config-provider/usage.vue :: renders (expr) -> el-button
+    UNEXPLAINED docs/examples/config-provider/usage.vue :: renders usage -> ElButton (line 3)
+    UNEXPLAINED docs/examples/config-provider/usage.vue :: renders usage -> ElConfigProvider (line 6)
+    UNEXPLAINED docs/examples/config-provider/usage.vue :: renders usage -> ElTable (line 7)
+    UNEXPLAINED docs/examples/config-provider/usage.vue :: renders usage -> ElPagination (line 8)
+    MISSING docs/examples/anchor/affix.vue :: renders (expr) -> el-affix
+    MISSING docs/examples/anchor/affix.vue :: renders (expr) -> el-anchor
+    MISSING docs/examples/anchor/affix.vue :: renders (expr) -> el-anchor-link
+    UNEXPLAINED docs/examples/anchor/affix.vue :: renders affix -> ElAffix (line 2)
+    UNEXPLAINED docs/examples/anchor/affix.vue :: renders affix -> ElAnchor (line 3)
+    UNEXPLAINED docs/examples/anchor/affix.vue :: renders affix -> ElAnchorLink (line 4)
+    MISSING docs/examples/input-otp/separator.vue :: renders (expr) -> el-input-otp
+    UNEXPLAINED docs/examples/input-otp/separator.vue :: renders separator -> ElInputOtp (line 3)
+    MISSING docs/examples/dialog/customization-content.vue :: renders (expr) -> el-dialog
+    MISSING docs/examples/dialog/customization-content.vue :: renders (expr) -> el-button
+    MISSING docs/examples/dialog/customization-content.vue :: renders (expr) -> el-form
+    MISSING docs/examples/dialog/customization-content.vue :: renders (expr) -> el-form-item
+    MISSING docs/examples/dialog/customization-content.vue :: renders (expr) -> el-select
+    MISSING docs/examples/dialog/customization-content.vue :: renders (expr) -> el-option
+    MISSING docs/examples/dialog/customization-content.vue :: renders (expr) -> el-input
+    MISSING docs/examples/dialog/customization-content.vue :: renders (expr) -> el-table
+    MISSING docs/examples/dialog/customization-content.vue :: renders (expr) -> el-table-column
+    UNEXPLAINED docs/examples/dialog/customization-content.vue :: renders customization-content -> ElButton (line 3)
+    UNEXPLAINED docs/examples/dialog/customization-content.vue :: renders customization-content -> ElDialog (line 12)
+    UNEXPLAINED docs/examples/dialog/customization-content.vue :: renders customization-content -> ElTable (line 13)
+    UNEXPLAINED docs/examples/dialog/customization-content.vue :: renders customization-content -> ElTableColumn (line 14)
+    UNEXPLAINED docs/examples/dialog/customization-content.vue :: renders customization-content -> ElForm (line 21)
+    UNEXPLAINED docs/examples/dialog/customization-content.vue :: renders customization-content -> ElFormItem (line 22)
+    UNEXPLAINED docs/examples/dialog/customization-content.vue :: renders customization-content -> ElInput (line 23)
+    UNEXPLAINED docs/examples/dialog/customization-content.vue :: renders customization-content -> ElSelect (line 26)
+    UNEXPLAINED docs/examples/dialog/customization-content.vue :: renders customization-content -> ElOption (line 27)
+    MISSING docs/examples/color-picker/predefined-color.vue :: renders (expr) -> el-color-picker
+    UNEXPLAINED docs/examples/color-picker/predefined-color.vue :: renders predefined-color -> ElColorPicker (line 2)
+    MISSING docs/examples/layout/hybrid-layout.vue :: renders (expr) -> el-row
+    MISSING docs/examples/layout/hybrid-layout.vue :: renders (expr) -> el-col
+    UNEXPLAINED docs/examples/layout/hybrid-layout.vue :: renders hybrid-layout -> ElRow (line 2)
+    UNEXPLAINED docs/examples/layout/hybrid-layout.vue :: renders hybrid-layout -> ElCol (line 3)
+    … +221 more diff sample(s)
+  [vue] 131 MISSING / undefined truth — samples:
+    renders (expr) -> el-config-provider   (docs/examples/config-provider/usage.vue)
+    renders (expr) -> el-pagination   (docs/examples/config-provider/usage.vue)
+    renders (expr) -> el-table   (docs/examples/config-provider/usage.vue)
+    renders (expr) -> el-button   (docs/examples/config-provider/usage.vue)
+    renders (expr) -> el-affix   (docs/examples/anchor/affix.vue)
+    renders (expr) -> el-anchor   (docs/examples/anchor/affix.vue)
+    renders (expr) -> el-anchor-link   (docs/examples/anchor/affix.vue)
+    renders (expr) -> el-input-otp   (docs/examples/input-otp/separator.vue)
+    renders (expr) -> el-dialog   (docs/examples/dialog/customization-content.vue)
+    renders (expr) -> el-form   (docs/examples/dialog/customization-content.vue)
+    renders (expr) -> el-form-item   (docs/examples/dialog/customization-content.vue)
+    renders (expr) -> el-select   (docs/examples/dialog/customization-content.vue)
+probe run (--lang vue): measured 1 lane(s) — M14.0.F5 NOT written. The artifact belongs to the canonical 60-file, 50-language sweep; a scoped run is for inspecting lanes, and writing it here would replace that claim with a smaller one.

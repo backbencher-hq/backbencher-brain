@@ -1,0 +1,11 @@
+marquee          published-as-render=0  (0 — still removed, as pass 1 closed it)
+custom-element   published-as-render=0  (0 — still removed, as pass 1 closed it)
+x                published-as-render=0  (0 — still removed, as pass 1 closed it)
+y                published-as-render=0  (0 — still removed, as pass 1 closed it)
+z                published-as-render=0  (0 — still removed, as pass 1 closed it)
+menuitem         published-as-render=0  (0 — still removed, as pass 1 closed it)
+f:table          published-as-render=0  (0 — still removed, as pass 1 closed it)
+my-thing         published-as-render=0  (0 — still removed, as pass 1 closed it)
+
+FABRICATED among pass 1's named 119-row targets: 0
+=> THE 119-ROW CLOSURE IS INTACT.

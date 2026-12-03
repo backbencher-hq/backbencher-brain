@@ -1,0 +1,164 @@
+  [cold-pool] element-plus:vue: 60/60 fresh (rot 1, corpus 829)
+[INFO] [16:29:21] [ast-engine] tree-sitter core initialized {"wasmFile":"/tmp/bb-ts-core.wasm"}
+[INFO] [16:29:21] [ast-engine] language grammar allocated {"language":"vue"}
+[INFO] [16:29:21] [ast-engine] language parser loaded {"language":"vue","wasmPath":"/tmp/bb-wasm_tree-sitter-vue_tree-sitter-vue.wasm_28_3hm3b4qbu6"}
+[INFO] [16:29:21] [ast-engine] language grammar allocated {"language":"typescript"}
+[INFO] [16:29:21] [ast-engine] language parser loaded {"language":"typescript","wasmPath":"/home/ishaq2321/mcp/backbencher-brain/wasm/tree-sitter-typescript.wasm"}
+  [UNEXPLAINED] packages/components/icon/src/icon.vue L13 imports->./icon:IconProps@1 {}
+  [UNEXPLAINED] docs/examples/config-provider/usage.vue L3 renders->ElButton@0.95 {}
+  [UNEXPLAINED] docs/examples/config-provider/usage.vue L6 renders->ElConfigProvider@0.95 {}
+  [UNEXPLAINED] docs/examples/config-provider/usage.vue L7 renders->ElTable@0.95 {}
+  [UNEXPLAINED] docs/examples/config-provider/usage.vue L8 renders->ElPagination@0.95 {}
+  [UNEXPLAINED] docs/examples/anchor/affix.vue L2 renders->ElAffix@0.95 {}
+  [UNEXPLAINED] docs/examples/anchor/affix.vue L3 renders->ElAnchor@0.95 {}
+  [UNEXPLAINED] docs/examples/anchor/affix.vue L4 renders->ElAnchorLink@0.95 {}
+  [UNEXPLAINED] packages/components/tree-select/src/tree-select.vue L6 imports->./select:useSelect@1 {}
+  [UNEXPLAINED] packages/components/tree-select/src/tree-select.vue L7 imports->./tree:useTree@1 {}
+  [UNEXPLAINED] docs/examples/input-otp/separator.vue L3 renders->ElInputOtp@0.95 {}
+  [UNEXPLAINED] docs/examples/dialog/customization-content.vue L3 renders->ElButton@0.95 {}
+  [MISSING] packages/components/icon/src/icon.vue imports->IconProps
+  [MISSING] docs/examples/config-provider/usage.vue renders->el-config-provider
+  [MISSING] docs/examples/config-provider/usage.vue renders->el-pagination
+  [MISSING] docs/examples/config-provider/usage.vue renders->el-table
+  [MISSING] docs/examples/config-provider/usage.vue renders->el-button
+  [MISSING] docs/examples/anchor/affix.vue renders->el-affix
+[element-plus] vue: files=60 tree-truth=704 file-level-label-target-covered=527 (74.9%) MISSING=177 | analyzer-edges=709 unexplained=183 (25.8%) heuristic=0 hash=c80197a894d7de4c | unexplained-by-label: renders=128,imports=47,contains=8
+    MISSING packages/components/icon/src/icon.vue :: imports (module) -> IconProps
+    UNEXPLAINED packages/components/icon/src/icon.vue :: imports ElIcon -> ./icon:IconProps (line 13)
+    MISSING docs/examples/config-provider/usage.vue :: renders (expr) -> el-config-provider
+    MISSING docs/examples/config-provider/usage.vue :: renders (expr) -> el-pagination
+    MISSING docs/examples/config-provider/usage.vue :: renders (expr) -> el-table
+    MISSING docs/examples/config-provider/usage.vue :: renders (expr) -> el-button
+    UNEXPLAINED docs/examples/config-provider/usage.vue :: renders usage -> ElButton (line 3)
+    UNEXPLAINED docs/examples/config-provider/usage.vue :: renders usage -> ElConfigProvider (line 6)
+    UNEXPLAINED docs/examples/config-provider/usage.vue :: renders usage -> ElTable (line 7)
+    UNEXPLAINED docs/examples/config-provider/usage.vue :: renders usage -> ElPagination (line 8)
+    MISSING docs/examples/anchor/affix.vue :: renders (expr) -> el-affix
+    MISSING docs/examples/anchor/affix.vue :: renders (expr) -> el-anchor
+    MISSING docs/examples/anchor/affix.vue :: renders (expr) -> el-anchor-link
+    UNEXPLAINED docs/examples/anchor/affix.vue :: renders affix -> ElAffix (line 2)
+    UNEXPLAINED docs/examples/anchor/affix.vue :: renders affix -> ElAnchor (line 3)
+    UNEXPLAINED docs/examples/anchor/affix.vue :: renders affix -> ElAnchorLink (line 4)
+    MISSING packages/components/tree-select/src/tree-select.vue :: imports (module) -> useSelect
+    MISSING packages/components/tree-select/src/tree-select.vue :: imports (module) -> useTree
+    UNEXPLAINED packages/components/tree-select/src/tree-select.vue :: imports ElTreeSelect -> ./select:useSelect (line 6)
+    UNEXPLAINED packages/components/tree-select/src/tree-select.vue :: imports ElTreeSelect -> ./tree:useTree (line 7)
+    MISSING docs/examples/input-otp/separator.vue :: renders (expr) -> el-input-otp
+    UNEXPLAINED docs/examples/input-otp/separator.vue :: renders separator -> ElInputOtp (line 3)
+    MISSING docs/examples/dialog/customization-content.vue :: renders (expr) -> el-dialog
+    MISSING docs/examples/dialog/customization-content.vue :: renders (expr) -> el-button
+    MISSING docs/examples/dialog/customization-content.vue :: renders (expr) -> el-form
+    MISSING docs/examples/dialog/customization-content.vue :: renders (expr) -> el-form-item
+    MISSING docs/examples/dialog/customization-content.vue :: renders (expr) -> el-select
+    MISSING docs/examples/dialog/customization-content.vue :: renders (expr) -> el-option
+    MISSING docs/examples/dialog/customization-content.vue :: renders (expr) -> el-input
+    MISSING docs/examples/dialog/customization-content.vue :: renders (expr) -> el-table
+    MISSING docs/examples/dialog/customization-content.vue :: renders (expr) -> el-table-column
+    UNEXPLAINED docs/examples/dialog/customization-content.vue :: renders customization-content -> ElButton (line 3)
+    UNEXPLAINED docs/examples/dialog/customization-content.vue :: renders customization-content -> ElDialog (line 12)
+    UNEXPLAINED docs/examples/dialog/customization-content.vue :: renders customization-content -> ElTable (line 13)
+    UNEXPLAINED docs/examples/dialog/customization-content.vue :: renders customization-content -> ElTableColumn (line 14)
+    UNEXPLAINED docs/examples/dialog/customization-content.vue :: renders customization-content -> ElForm (line 21)
+    UNEXPLAINED docs/examples/dialog/customization-content.vue :: renders customization-content -> ElFormItem (line 22)
+    UNEXPLAINED docs/examples/dialog/customization-content.vue :: renders customization-content -> ElInput (line 23)
+    UNEXPLAINED docs/examples/dialog/customization-content.vue :: renders customization-content -> ElSelect (line 26)
+    UNEXPLAINED docs/examples/dialog/customization-content.vue :: renders customization-content -> ElOption (line 27)
+    … +320 more diff sample(s)
+  [cold-pool] vue-element-admin:vue: 60/60 fresh (rot 1, corpus 131)
+[INFO] [16:30:01] [ast-engine] language grammar allocated {"language":"javascript"}
+[INFO] [16:30:01] [ast-engine] language parser loaded {"language":"javascript","wasmPath":"/home/ishaq2321/mcp/backbencher-brain/node_modules/tree-sitter-javascript/tree-sitter-javascript.wasm"}
+  [vue-element-admin] vue: COMPARED WITH NO TRUTH: extends (7 comparable, 0 truth)
+  [UNEXPLAINED] src/components/Breadcrumb/index.vue L2 renders->ElBreadcrumb@0.95 {}
+  [UNEXPLAINED] src/components/Breadcrumb/index.vue L4 renders->ElBreadcrumbItem@0.95 {}
+  [UNEXPLAINED] src/views/permission/page.vue L3 renders->SwitchRoles@0.95 {}
+  [UNEXPLAINED] src/views/profile/components/Account.vue L2 renders->ElForm@0.95 {}
+  [UNEXPLAINED] src/views/profile/components/Account.vue L3 renders->ElFormItem@0.95 {}
+  [UNEXPLAINED] src/views/profile/components/Account.vue L4 renders->ElInput@0.95 {}
+  [UNEXPLAINED] src/views/profile/components/Account.vue L10 renders->ElButton@0.95 {}
+  [UNEXPLAINED] src/views/profile/components/UserCard.vue L2 renders->ElCard@0.95 {}
+  [UNEXPLAINED] src/views/profile/components/UserCard.vue L9 renders->PanThumb@0.95 {}
+  [UNEXPLAINED] src/views/profile/components/UserCard.vue L22 renders->SvgIcon@0.95 {}
+  [UNEXPLAINED] src/views/profile/components/UserCard.vue L35 renders->ElProgress@0.95 {}
+  [UNEXPLAINED] src/components/Charts/LineMarker.vue L10 extends->resize@0.9 {}
+  [MISSING] src/components/Breadcrumb/index.vue renders->el-breadcrumb
+  [MISSING] src/components/Breadcrumb/index.vue renders->el-breadcrumb-item
+  [MISSING] src/views/permission/page.vue renders->switch-roles
+  [MISSING] src/views/profile/components/Account.vue renders->el-form
+  [MISSING] src/views/profile/components/Account.vue renders->el-form-item
+  [MISSING] src/views/profile/components/Account.vue renders->el-button
+[vue-element-admin] vue: files=60 tree-truth=797 file-level-label-target-covered=681 (85.4%) MISSING=116 | analyzer-edges=803 unexplained=123 (15.3%) heuristic=0 hash=2a7e5c09f02ecd53 | unexplained-by-label: renders=116,extends=7
+    MISSING src/components/Breadcrumb/index.vue :: renders (expr) -> el-breadcrumb
+    MISSING src/components/Breadcrumb/index.vue :: renders (expr) -> el-breadcrumb-item
+    UNEXPLAINED src/components/Breadcrumb/index.vue :: renders index -> ElBreadcrumb (line 2)
+    UNEXPLAINED src/components/Breadcrumb/index.vue :: renders index -> ElBreadcrumbItem (line 4)
+    MISSING src/views/permission/page.vue :: renders (expr) -> switch-roles
+    UNEXPLAINED src/views/permission/page.vue :: renders PagePermission -> SwitchRoles (line 3)
+    MISSING src/views/profile/components/Account.vue :: renders (expr) -> el-form
+    MISSING src/views/profile/components/Account.vue :: renders (expr) -> el-form-item
+    MISSING src/views/profile/components/Account.vue :: renders (expr) -> el-button
+    MISSING src/views/profile/components/Account.vue :: renders (expr) -> el-input
+    UNEXPLAINED src/views/profile/components/Account.vue :: renders Account -> ElForm (line 2)
+    UNEXPLAINED src/views/profile/components/Account.vue :: renders Account -> ElFormItem (line 3)
+    UNEXPLAINED src/views/profile/components/Account.vue :: renders Account -> ElInput (line 4)
+    UNEXPLAINED src/views/profile/components/Account.vue :: renders Account -> ElButton (line 10)
+    MISSING src/views/profile/components/UserCard.vue :: renders (expr) -> el-card
+    MISSING src/views/profile/components/UserCard.vue :: renders (expr) -> el-progress
+    MISSING src/views/profile/components/UserCard.vue :: renders (expr) -> svg-icon
+    MISSING src/views/profile/components/UserCard.vue :: renders (expr) -> pan-thumb
+    UNEXPLAINED src/views/profile/components/UserCard.vue :: renders UserCard -> ElCard (line 2)
+    UNEXPLAINED src/views/profile/components/UserCard.vue :: renders UserCard -> PanThumb (line 9)
+    UNEXPLAINED src/views/profile/components/UserCard.vue :: renders UserCard -> SvgIcon (line 22)
+    UNEXPLAINED src/views/profile/components/UserCard.vue :: renders UserCard -> ElProgress (line 35)
+    UNEXPLAINED src/components/Charts/LineMarker.vue :: extends LineMarker -> resize (line 10)
+    UNEXPLAINED src/views/dashboard/admin/components/RaddarChart.vue :: extends RaddarChart -> resize (line 13)
+    MISSING src/views/dashboard/admin/components/BoxCard.vue :: renders (expr) -> el-card
+    MISSING src/views/dashboard/admin/components/BoxCard.vue :: renders (expr) -> el-progress
+    MISSING src/views/dashboard/admin/components/BoxCard.vue :: renders (expr) -> pan-thumb
+    UNEXPLAINED src/views/dashboard/admin/components/BoxCard.vue :: renders BoxCard -> ElCard (line 2)
+    UNEXPLAINED src/views/dashboard/admin/components/BoxCard.vue :: renders BoxCard -> PanThumb (line 7)
+    UNEXPLAINED src/views/dashboard/admin/components/BoxCard.vue :: renders BoxCard -> ElProgress (line 11)
+    MISSING src/views/example/components/Dropdown/Comment.vue :: renders (expr) -> el-dropdown
+    MISSING src/views/example/components/Dropdown/Comment.vue :: renders (expr) -> el-dropdown-menu
+    MISSING src/views/example/components/Dropdown/Comment.vue :: renders (expr) -> el-dropdown-item
+    MISSING src/views/example/components/Dropdown/Comment.vue :: renders (expr) -> el-radio-group
+    MISSING src/views/example/components/Dropdown/Comment.vue :: renders (expr) -> el-radio
+    MISSING src/views/example/components/Dropdown/Comment.vue :: renders (expr) -> el-button
+    UNEXPLAINED src/views/example/components/Dropdown/Comment.vue :: renders Comment -> ElDropdown (line 2)
+    UNEXPLAINED src/views/example/components/Dropdown/Comment.vue :: renders Comment -> ElButton (line 3)
+    UNEXPLAINED src/views/example/components/Dropdown/Comment.vue :: renders Comment -> ElDropdownMenu (line 7)
+    UNEXPLAINED src/views/example/components/Dropdown/Comment.vue :: renders Comment -> ElDropdownItem (line 8)
+    … +199 more diff sample(s)
+
+  1 lane(s) COMPARED A LABEL WITH NO TRUTH — the published coverage for those labels is not coverage:
+    vue-element-admin:vue  extends (7 comparable, 0 truth)
+  Each of those labels is in the comparison set with no oracle behind it AND no declaration, so every one of its edges
+  lands in unexplained (a confident fabrication) or heuristic (declared suspicion). Neither is coverage.
+  ⇒⇒⇒ a label the lane has DECLARED as having no truth is a RULING and does not fail this gate —
+  ⇒⇒⇒ and it is printed above, with its reason and its closes_when. An UNDECLARED one is a hole.
+  [vue] 177 MISSING / undefined truth — samples:
+    imports (module) -> IconProps   (packages/components/icon/src/icon.vue)
+    renders (expr) -> el-config-provider   (docs/examples/config-provider/usage.vue)
+    renders (expr) -> el-pagination   (docs/examples/config-provider/usage.vue)
+    renders (expr) -> el-table   (docs/examples/config-provider/usage.vue)
+    renders (expr) -> el-button   (docs/examples/config-provider/usage.vue)
+    renders (expr) -> el-affix   (docs/examples/anchor/affix.vue)
+    renders (expr) -> el-anchor   (docs/examples/anchor/affix.vue)
+    renders (expr) -> el-anchor-link   (docs/examples/anchor/affix.vue)
+    imports (module) -> useSelect   (packages/components/tree-select/src/tree-select.vue)
+    imports (module) -> useTree   (packages/components/tree-select/src/tree-select.vue)
+    renders (expr) -> el-input-otp   (docs/examples/input-otp/separator.vue)
+    renders (expr) -> el-dialog   (docs/examples/dialog/customization-content.vue)
+  [vue-element-admin:vue] 116 MISSING / undefined truth — samples:
+    renders (expr) -> el-breadcrumb   (src/components/Breadcrumb/index.vue)
+    renders (expr) -> el-breadcrumb-item   (src/components/Breadcrumb/index.vue)
+    renders (expr) -> switch-roles   (src/views/permission/page.vue)
+    renders (expr) -> el-form   (src/views/profile/components/Account.vue)
+    renders (expr) -> el-form-item   (src/views/profile/components/Account.vue)
+    renders (expr) -> el-button   (src/views/profile/components/Account.vue)
+    renders (expr) -> el-input   (src/views/profile/components/Account.vue)
+    renders (expr) -> el-card   (src/views/profile/components/UserCard.vue)
+    renders (expr) -> el-progress   (src/views/profile/components/UserCard.vue)
+    renders (expr) -> svg-icon   (src/views/profile/components/UserCard.vue)
+    renders (expr) -> pan-thumb   (src/views/profile/components/UserCard.vue)
+    renders (expr) -> el-dropdown   (src/views/example/components/Dropdown/Comment.vue)
+probe run (--lang vue): measured 2 lane(s) — M14.0.F5 NOT written. The artifact belongs to the canonical 60-file, 50-language sweep; a scoped run is for inspecting lanes, and writing it here would replace that claim with a smaller one.

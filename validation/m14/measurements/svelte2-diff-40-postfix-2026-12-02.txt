@@ -1,0 +1,17 @@
+  [cold-pool] svelte:svelte: 40/40 fresh (rot 1, corpus 4001)
+[INFO] [17:06:06] [ast-engine] tree-sitter core initialized {"wasmFile":"/tmp/bb-ts-core.wasm"}
+[INFO] [17:06:06] [ast-engine] language grammar allocated {"language":"svelte"}
+[INFO] [17:06:06] [ast-engine] language parser loaded {"language":"svelte","wasmPath":"/tmp/bb-wasm_tree-sitter-svelte_tree-sitter-svelte.wasm_30_3ie8hmg7vl"}
+[INFO] [17:06:06] [ast-engine] language grammar allocated {"language":"javascript"}
+[INFO] [17:06:06] [ast-engine] language parser loaded {"language":"javascript","wasmPath":"/home/ishaq2321/mcp/backbencher-brain/node_modules/tree-sitter-javascript/tree-sitter-javascript.wasm"}
+[INFO] [17:06:07] [ast-engine] language grammar allocated {"language":"typescript"}
+[INFO] [17:06:07] [ast-engine] language parser loaded {"language":"typescript","wasmPath":"/home/ishaq2321/mcp/backbencher-brain/wasm/tree-sitter-typescript.wasm"}
+[svelte] svelte: files=40 tree-truth=35 file-level-label-target-covered=27 (77.1%) MISSING=8 | analyzer-edges=36 unexplained=9 (25%) heuristic=0 hash=1e8a04ae8cf5f432 | unexplained-by-label: imports=8,renders=1
+  [svelte] 8 MISSING / undefined truth — samples:
+    imports (module) -> Nested   (packages/svelte/tests/compiler-errors/samples/component-slot-duplicate-error-3/main.svelte)
+    imports (module) -> Child   (packages/svelte/tests/runtime-runes/samples/props-id/main.svelte)
+    imports (module) -> RenderProps   (packages/svelte/tests/runtime-legacy/samples/props/main.svelte)
+    imports (module) -> A   (packages/svelte/tests/runtime-runes/samples/async-set-context/main.svelte)
+    imports (module) -> Intermediate   (packages/svelte/tests/runtime-runes/samples/non-local-mutation-with-binding-2/main.svelte)
+    imports (module) -> Slotted   (packages/svelte/tests/runtime-legacy/samples/bitmask-overflow-slot-6/main.svelte)
+probe run (--lang svelte): measured 1 lane(s) — M14.0.F5 NOT written. The artifact belongs to the canonical 40-file, 50-language sweep; a scoped run is for inspecting lanes, and writing it here would replace that claim with a smaller one.

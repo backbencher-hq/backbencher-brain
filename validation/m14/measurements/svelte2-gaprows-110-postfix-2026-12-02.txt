@@ -1,0 +1,15 @@
+  [cold-pool] svelte:svelte: 110/110 fresh (rot 1, corpus 4001)
+[INFO] [16:47:22] [ast-engine] tree-sitter core initialized {"wasmFile":"/tmp/bb-ts-core.wasm"}
+[INFO] [16:47:22] [ast-engine] language grammar allocated {"language":"svelte"}
+[INFO] [16:47:22] [ast-engine] language parser loaded {"language":"svelte","wasmPath":"/tmp/bb-wasm_tree-sitter-svelte_tree-sitter-svelte.wasm_30_3hzw3r71h7"}
+[INFO] [16:47:22] [ast-engine] language grammar allocated {"language":"javascript"}
+[INFO] [16:47:22] [ast-engine] language parser loaded {"language":"javascript","wasmPath":"/home/ishaq2321/mcp/backbencher-brain/node_modules/tree-sitter-javascript/tree-sitter-javascript.wasm"}
+[INFO] [16:47:23] [ast-engine] language grammar allocated {"language":"typescript"}
+[INFO] [16:47:23] [ast-engine] language parser loaded {"language":"typescript","wasmPath":"/home/ishaq2321/mcp/backbencher-brain/wasm/tree-sitter-typescript.wasm"}
+[svelte] svelte: files=110 tree-truth=111 file-level-label-target-covered=107 (96.4%) MISSING=4 | analyzer-edges=110 unexplained=3 (2.7%) heuristic=0 hash=918fb4a55f538b20 | unexplained-by-label: imports=3
+  [svelte] 4 MISSING / undefined truth — samples:
+    imports (module) -> obj   (packages/svelte/tests/runtime-legacy/samples/reactive-import-statement-2/main.svelte)
+    imports (module) -> TABS   (packages/svelte/tests/runtime-legacy/samples/context-api/Tab.svelte)
+    imports (module) -> blah   (packages/svelte/tests/migrate/samples/reactive-statements-reorder-not-deleting-additions/input.svelte)
+    calls (expr) -> (await func)   (packages/svelte/tests/runtime-runes/samples/destructure-async-assignments/main.svelte)
+probe run (--lang svelte): measured 1 lane(s) — M14.0.F5 NOT written. The artifact belongs to the canonical 110-file, 50-language sweep; a scoped run is for inspecting lanes, and writing it here would replace that claim with a smaller one.

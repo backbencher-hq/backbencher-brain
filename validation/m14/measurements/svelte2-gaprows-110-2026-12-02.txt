@@ -1,0 +1,35 @@
+  [cold-pool] svelte:svelte: 110/110 fresh (rot 1, corpus 4001)
+[INFO] [16:44:39] [ast-engine] tree-sitter core initialized {"wasmFile":"/tmp/bb-ts-core.wasm"}
+[INFO] [16:44:39] [ast-engine] language grammar allocated {"language":"svelte"}
+[INFO] [16:44:39] [ast-engine] language parser loaded {"language":"svelte","wasmPath":"/tmp/bb-wasm_tree-sitter-svelte_tree-sitter-svelte.wasm_30_3hxt3yrjx8"}
+[INFO] [16:44:39] [ast-engine] language grammar allocated {"language":"javascript"}
+[INFO] [16:44:39] [ast-engine] language parser loaded {"language":"javascript","wasmPath":"/home/ishaq2321/mcp/backbencher-brain/node_modules/tree-sitter-javascript/tree-sitter-javascript.wasm"}
+[INFO] [16:44:40] [ast-engine] language grammar allocated {"language":"typescript"}
+[INFO] [16:44:40] [ast-engine] language parser loaded {"language":"typescript","wasmPath":"/home/ishaq2321/mcp/backbencher-brain/wasm/tree-sitter-typescript.wasm"}
+[svelte] svelte: files=110 tree-truth=115 file-level-label-target-covered=107 (93%) MISSING=8 | analyzer-edges=110 unexplained=3 (2.7%) heuristic=0 hash=918fb4a55f538b20 | unexplained-by-label: imports=3
+  [cold-pool] shadcn-svelte:svelte: 110/110 fresh (rot 1, corpus 1681)
+[INFO] [16:45:06] [ast-engine] language parser loaded {"language":"svelte","wasmPath":"/tmp/bb-wasm_tree-sitter-svelte_tree-sitter-svelte.wasm_30_3hy58u7wu0"}
+[shadcn-svelte] svelte: files=110 tree-truth=1244 file-level-label-target-covered=1126 (90.5%) MISSING=118 | analyzer-edges=1242 unexplained=119 (9.6%) heuristic=0 hash=c7123ddf1cc3504b | unexplained-by-label: imports=119
+  [svelte] 8 MISSING / undefined truth — samples:
+    renders (expr) -> my-custom-element   (packages/svelte/tests/runtime-legacy/samples/attribute-casing-custom-element/main.svelte)
+    imports (module) -> obj   (packages/svelte/tests/runtime-legacy/samples/reactive-import-statement-2/main.svelte)
+    renders (expr) -> c-e   (packages/svelte/tests/compiler-errors/samples/component-slot-duplicate-error/main.svelte)
+    renders (expr) -> c-e-item   (packages/svelte/tests/compiler-errors/samples/component-slot-duplicate-error/main.svelte)
+    imports (module) -> TABS   (packages/svelte/tests/runtime-legacy/samples/context-api/Tab.svelte)
+    imports (module) -> blah   (packages/svelte/tests/migrate/samples/reactive-statements-reorder-not-deleting-additions/input.svelte)
+    calls (expr) -> (await func)   (packages/svelte/tests/runtime-runes/samples/destructure-async-assignments/main.svelte)
+    renders (expr) -> d   (packages/svelte/tests/compiler-errors/samples/unexpected-end-of-input-b/main.svelte)
+  [shadcn-svelte:svelte] 118 MISSING / undefined truth — samples:
+    imports (module) -> $lib/registry/ui/field/index.js:*   (docs/src/lib/registry/examples/create/field/field-switch-fields.svelte)
+    imports (module) -> $lib/registry/ui/tabs/index.js:*   (docs/src/lib/registry/examples/create/tabs/tabs-icon-only.svelte)
+    imports (module) -> $lib/registry/ui/dialog/index.js:*   (docs/src/lib/registry/examples/create/menubar/menubar-in-dialog.svelte)
+    imports (module) -> $lib/registry/ui/menubar/index.js:*   (docs/src/lib/registry/examples/create/menubar/menubar-in-dialog.svelte)
+    imports (module) -> $lib/registry/ui/card/index.js:*   (docs/src/lib/registry/blocks/chart-radar-lines-only.svelte)
+    imports (module) -> $lib/registry/ui/chart/index.js:*   (docs/src/lib/registry/blocks/chart-radar-lines-only.svelte)
+    imports (module) -> $lib/registry/ui/select/index.js:*   (docs/src/lib/registry/examples/create/select/select-with-icons.svelte)
+    imports (module) -> $lib/registry/ui/toggle-group/index.js:*   (docs/src/lib/registry/blocks/dashboard-01/components/chart-area-interactive.svelte)
+    imports (module) -> $lib/registry/ui/item/index.js:*   (docs/src/lib/registry/examples/create/item/item-with-image.svelte)
+    imports (module) -> $lib/registry/ui/avatar/index.js:*   (docs/src/lib/components/cards/chat.svelte)
+    imports (module) -> $lib/registry/ui/command/index.js:*   (docs/src/lib/components/cards/chat.svelte)
+    imports (module) -> $lib/registry/ui/input-group/index.js:*   (docs/src/lib/components/cards/chat.svelte)
+probe run (--lang svelte): measured 2 lane(s) — M14.0.F5 NOT written. The artifact belongs to the canonical 110-file, 50-language sweep; a scoped run is for inspecting lanes, and writing it here would replace that claim with a smaller one.

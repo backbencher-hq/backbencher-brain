@@ -1,0 +1,44 @@
+{
+  "vue-core:vue": {
+    "files": 11,
+    "row": {
+      "filesSampled": 11,
+      "treeTruthEdges": 96,
+      "coveredByAnalyzer": 95,
+      "missingInAnalyzer": 1,
+      "analyzerEdges": 96,
+      "explainableByTree": 95,
+      "unexplainedInAnalyzer": 1,
+      "heuristicUnexplained": 0,
+      "coveragePct": 99,
+      "fabricationPct": 1,
+      "perf": {
+        "avgMsPerFile": 26.7,
+        "maxMsPerFile": 90.4,
+        "samplesTimed": 11,
+        "loadAvgRetried": true,
+        "loadAvg1": 10.57
+      },
+      "sampleSetHash": "e6f2a760d9c715e4"
+    },
+    "samples": [
+      {
+        "dir": "MISSING",
+        "file": "packages-private/sfc-playground/src/Header.vue",
+        "label": "imports",
+        "from": "(module)",
+        "target": "downloadProject"
+      },
+      {
+        "dir": "UNEXPLAINED",
+        "file": "packages-private/sfc-playground/src/Header.vue",
+        "label": "imports",
+        "target": "./download/download:downloadProject",
+        "from": "Header",
+        "line": 4,
+        "confidence": 1
+      }
+    ],
+    "heuristicSamples": []
+  }
+}

@@ -1,0 +1,21 @@
+population      4636 .svelte files (whole corpus)
+renders edges   941
+REGISTERED lowercase (legit web component, the third branch): 10
+   custom-element-with-settable-only-property packages/svelte/tests/hydration/samples/custom-element-with-settable-only-property/main.svelte
+   my-tracking                                packages/svelte/tests/runtime-browser/custom-elements-samples/element-effect-context/main.svelte
+   set-property-before-mounted                packages/svelte/tests/runtime-browser/custom-elements-samples/late-ce-mount/main.svelte
+   my-custom-element                          packages/svelte/tests/runtime-browser/samples/dynamic-element-custom-element/main.svelte
+   my-custom-element                          packages/svelte/tests/runtime-legacy/samples/attribute-casing-custom-element/main.svelte
+   my-custom-inheritance-element              packages/svelte/tests/runtime-legacy/samples/attribute-custom-element-inheritance/main.svelte
+   async-custom-element                       packages/svelte/tests/runtime-runes/samples/async-custom-element-attribute/main.svelte
+   value-element                              packages/svelte/tests/runtime-runes/samples/custom-element-attributes/main.svelte
+   my-custom-element                          packages/svelte/tests/runtime-runes/samples/custom-element-slot-in-snippet/Component.svelte
+   throwing-element                           packages/svelte/tests/runtime-runes/samples/hydration-custom-element-error-boundary/main.svelte
+DOTTED lowercase (dynamic component, dotted branch):         5
+   x.Component                                packages/svelte/tests/migrate/samples/svelte-component/output.svelte
+   components.child                           packages/svelte/tests/runtime-runes/samples/dot-notation-component/main.svelte
+   platformIcons.currency.Icon                packages/svelte/tests/runtime-runes/samples/dynamic-component-member/main.svelte
+   object.property                            packages/svelte/tests/runtime-runes/samples/snippet-hoisting-4/main.svelte
+   x.y                                        packages/svelte/tests/runtime-runes/samples/svelte-meta-parent/main.svelte
+FABRICATED (lowercase, unregistered, published as component): 0
+OTHER (non-component-usage lowercase): 0

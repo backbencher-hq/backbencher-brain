@@ -1,0 +1,84 @@
+{
+  "svelte:svelte": {
+    "files": 110,
+    "row": {
+      "filesSampled": 110,
+      "treeTruthEdges": 111,
+      "coveredByAnalyzer": 107,
+      "missingInAnalyzer": 4,
+      "analyzerEdges": 110,
+      "explainableByTree": 107,
+      "unexplainedInAnalyzer": 3,
+      "heuristicUnexplained": 0,
+      "coveragePct": 96.4,
+      "fabricationPct": 2.7,
+      "perf": {
+        "avgMsPerFile": 11.7,
+        "maxMsPerFile": 82.6,
+        "samplesTimed": 110,
+        "loadAvgRetried": true,
+        "loadAvg1": 15.15
+      },
+      "sampleSetHash": "918fb4a55f538b20"
+    },
+    "samples": [
+      {
+        "dir": "MISSING",
+        "file": "packages/svelte/tests/runtime-legacy/samples/reactive-import-statement-2/main.svelte",
+        "label": "imports",
+        "from": "(module)",
+        "target": "obj"
+      },
+      {
+        "dir": "UNEXPLAINED",
+        "file": "packages/svelte/tests/runtime-legacy/samples/reactive-import-statement-2/main.svelte",
+        "label": "imports",
+        "target": "./data.js:obj",
+        "from": "main",
+        "line": 2,
+        "confidence": 1
+      },
+      {
+        "dir": "MISSING",
+        "file": "packages/svelte/tests/runtime-legacy/samples/context-api/Tab.svelte",
+        "label": "imports",
+        "from": "(module)",
+        "target": "TABS"
+      },
+      {
+        "dir": "UNEXPLAINED",
+        "file": "packages/svelte/tests/runtime-legacy/samples/context-api/Tab.svelte",
+        "label": "imports",
+        "target": "./Tabs.svelte:TABS",
+        "from": "Tab",
+        "line": 3,
+        "confidence": 1
+      },
+      {
+        "dir": "MISSING",
+        "file": "packages/svelte/tests/migrate/samples/reactive-statements-reorder-not-deleting-additions/input.svelte",
+        "label": "imports",
+        "from": "(module)",
+        "target": "blah"
+      },
+      {
+        "dir": "UNEXPLAINED",
+        "file": "packages/svelte/tests/migrate/samples/reactive-statements-reorder-not-deleting-additions/input.svelte",
+        "label": "imports",
+        "target": "./blah.js:blah",
+        "from": "input",
+        "line": 5,
+        "confidence": 1
+      },
+      {
+        "dir": "MISSING",
+        "file": "packages/svelte/tests/runtime-runes/samples/destructure-async-assignments/main.svelte",
+        "label": "calls",
+        "from": "(expr)",
+        "target": "(await func)",
+        "fullCallee": "(await func)"
+      }
+    ],
+    "heuristicSamples": []
+  }
+}

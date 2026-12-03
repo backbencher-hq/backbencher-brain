@@ -1,0 +1,165 @@
+{
+  "svelte:svelte": {
+    "files": 40,
+    "row": {
+      "filesSampled": 40,
+      "treeTruthEdges": 35,
+      "coveredByAnalyzer": 27,
+      "missingInAnalyzer": 8,
+      "analyzerEdges": 36,
+      "explainableByTree": 27,
+      "unexplainedInAnalyzer": 9,
+      "heuristicUnexplained": 0,
+      "coveragePct": 77.1,
+      "fabricationPct": 25,
+      "perf": {
+        "avgMsPerFile": 9,
+        "maxMsPerFile": 45.6,
+        "samplesTimed": 40,
+        "loadAvgRetried": true,
+        "loadAvg1": 10.17
+      },
+      "sampleSetHash": "1e8a04ae8cf5f432"
+    },
+    "samples": [
+      {
+        "dir": "UNEXPLAINED",
+        "file": "packages/svelte/tests/runtime-legacy/samples/attribute-casing-custom-element/main.svelte",
+        "label": "renders",
+        "target": "my-custom-element",
+        "from": "main",
+        "line": 25,
+        "confidence": 0.95
+      },
+      {
+        "dir": "MISSING",
+        "file": "packages/svelte/tests/compiler-errors/samples/component-slot-duplicate-error-3/main.svelte",
+        "label": "imports",
+        "from": "(module)",
+        "target": "Nested"
+      },
+      {
+        "dir": "UNEXPLAINED",
+        "file": "packages/svelte/tests/compiler-errors/samples/component-slot-duplicate-error-3/main.svelte",
+        "label": "imports",
+        "target": "./irrelevant:Nested",
+        "from": "main",
+        "line": 2,
+        "confidence": 1
+      },
+      {
+        "dir": "MISSING",
+        "file": "packages/svelte/tests/runtime-runes/samples/props-id/main.svelte",
+        "label": "imports",
+        "from": "(module)",
+        "target": "Child"
+      },
+      {
+        "dir": "UNEXPLAINED",
+        "file": "packages/svelte/tests/runtime-runes/samples/props-id/main.svelte",
+        "label": "imports",
+        "target": "./Child.svelte:Child",
+        "from": "main",
+        "line": 2,
+        "confidence": 1
+      },
+      {
+        "dir": "MISSING",
+        "file": "packages/svelte/tests/runtime-runes/samples/error-boundary-5/main.svelte",
+        "label": "imports",
+        "from": "(module)",
+        "target": "Child"
+      },
+      {
+        "dir": "UNEXPLAINED",
+        "file": "packages/svelte/tests/runtime-runes/samples/error-boundary-5/main.svelte",
+        "label": "imports",
+        "target": "./Child.svelte:Child",
+        "from": "main",
+        "line": 2,
+        "confidence": 1
+      },
+      {
+        "dir": "MISSING",
+        "file": "packages/svelte/tests/runtime-legacy/samples/component-binding-computed/main.svelte",
+        "label": "imports",
+        "from": "(module)",
+        "target": "Nested"
+      },
+      {
+        "dir": "UNEXPLAINED",
+        "file": "packages/svelte/tests/runtime-legacy/samples/component-binding-computed/main.svelte",
+        "label": "imports",
+        "target": "./Nested.svelte:Nested",
+        "from": "main",
+        "line": 2,
+        "confidence": 1
+      },
+      {
+        "dir": "MISSING",
+        "file": "packages/svelte/tests/runtime-legacy/samples/props/main.svelte",
+        "label": "imports",
+        "from": "(module)",
+        "target": "RenderProps"
+      },
+      {
+        "dir": "UNEXPLAINED",
+        "file": "packages/svelte/tests/runtime-legacy/samples/props/main.svelte",
+        "label": "imports",
+        "target": "./RenderProps.svelte:RenderProps",
+        "from": "main",
+        "line": 2,
+        "confidence": 1
+      },
+      {
+        "dir": "MISSING",
+        "file": "packages/svelte/tests/runtime-runes/samples/async-set-context/main.svelte",
+        "label": "imports",
+        "from": "(module)",
+        "target": "A"
+      },
+      {
+        "dir": "UNEXPLAINED",
+        "file": "packages/svelte/tests/runtime-runes/samples/async-set-context/main.svelte",
+        "label": "imports",
+        "target": "./A.svelte:A",
+        "from": "main",
+        "line": 2,
+        "confidence": 1
+      },
+      {
+        "dir": "MISSING",
+        "file": "packages/svelte/tests/runtime-runes/samples/non-local-mutation-with-binding-2/main.svelte",
+        "label": "imports",
+        "from": "(module)",
+        "target": "Intermediate"
+      },
+      {
+        "dir": "UNEXPLAINED",
+        "file": "packages/svelte/tests/runtime-runes/samples/non-local-mutation-with-binding-2/main.svelte",
+        "label": "imports",
+        "target": "./Intermediate.svelte:Intermediate",
+        "from": "main",
+        "line": 2,
+        "confidence": 1
+      },
+      {
+        "dir": "MISSING",
+        "file": "packages/svelte/tests/runtime-legacy/samples/bitmask-overflow-slot-6/main.svelte",
+        "label": "imports",
+        "from": "(module)",
+        "target": "Slotted"
+      },
+      {
+        "dir": "UNEXPLAINED",
+        "file": "packages/svelte/tests/runtime-legacy/samples/bitmask-overflow-slot-6/main.svelte",
+        "label": "imports",
+        "target": "./Slotted.svelte:Slotted",
+        "from": "main",
+        "line": 2,
+        "confidence": 1
+      }
+    ],
+    "heuristicSamples": []
+  }
+}
