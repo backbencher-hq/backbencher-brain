@@ -1,0 +1,14 @@
+CONTROL — a 4-line indented-Sass file with a nested rule:
+  symbols 1 · contains edges 0 · errors 3
+  => the grammar CANNOT represent indented syntax: a .sass zero is a GRAMMAR result, not a corpus one.
+
+PER-SPELLING MEASUREMENT (whole admitted population)
+
+spelling  files   edges  edges/file  resolved  amb+unres  resolved%  errNodes  errFiles
+  .css     1174  485604      413.6    479932         20      98.8%     77488       310
+  .less      54      95        1.8        95          0     100.0%     37645        48
+  .sass      67      73        1.1        16         57      21.9%     14917        67
+
+NOTE: resolved% here is the ANALYZER's own row shape (a target carrying this file's
+      qualified spelling), not the arbiter's classification. The arbiter's number for
+      the whole population is TABLE 1 in the arm log; this table is about the SPELLINGS.

@@ -2,18 +2,18 @@
   "meta": {
     "lang": "css",
     "instrument": "script/m14/incoming-gate.ts (single whole-population measurement; this declaration is DERIVED from its own TABLE 1 by script/m14/css-declaration.ts, which refuses on any non-closure)",
-    "sample": 1296,
-    "corpusTotal": 1296,
-    "corpusRepos": 86,
-    "parsed": 1296,
-    "population": "parsed=1296/1296 admitted=1296 exts=css,less,sass index=no",
+    "sample": 1295,
+    "corpusTotal": 1295,
+    "corpusRepos": 85,
+    "parsed": 1295,
+    "population": "parsed=1295/1295 admitted=1295 exts=css,less,sass index=no",
     "populationRule": {
       "rule": "the admitted set is the GIT-TRACKED set: per-checkout `git ls-files` over $PWD/.corpus, extensions css,less,sass from the router's one table, files present on disk and at most 1 MiB"
     },
     "resolvedScope": "the file's OWN PROJECT (production's scope; index=no — the analyzer sees one file at a time, and the arbiter holds the project)",
-    "measuredEdges": 485493,
+    "measuredEdges": 485763,
     "closure": {
-      "resolved": 480373,
+      "resolved": 480643,
       "external": 4803,
       "ambiguous": 181,
       "otherUnresolved": 136,
@@ -49,8 +49,8 @@
       }
     },
     "uses": {
-      "edges": 2619,
-      "resolved": 2619,
+      "edges": 2667,
+      "resolved": 2667,
       "external": 0,
       "ambiguous": 0,
       "otherUnresolved": 0,
@@ -58,8 +58,8 @@
       "_ambKind": 0,
       "_collRes": 0,
       "closure": {
-        "edges": 2619,
-        "resolved": 2619,
+        "edges": 2667,
+        "resolved": 2667,
         "collRes": 0,
         "ambDecl": 0,
         "ambKind": 0,
@@ -75,8 +75,8 @@
       }
     },
     "contains": {
-      "edges": 234632,
-      "resolved": 234632,
+      "edges": 234849,
+      "resolved": 234849,
       "external": 0,
       "ambiguous": 0,
       "otherUnresolved": 0,
@@ -84,8 +84,8 @@
       "_ambKind": 0,
       "_collRes": 0,
       "closure": {
-        "edges": 234632,
-        "resolved": 234632,
+        "edges": 234849,
+        "resolved": 234849,
         "collRes": 0,
         "ambDecl": 0,
         "ambKind": 0,
@@ -127,8 +127,8 @@
       }
     },
     "references": {
-      "edges": 247858,
-      "resolved": 242875,
+      "edges": 247863,
+      "resolved": 242880,
       "external": 4803,
       "ambiguous": 180,
       "otherUnresolved": 0,
@@ -136,8 +136,8 @@
       "_ambKind": 0,
       "_collRes": 0,
       "closure": {
-        "edges": 247858,
-        "resolved": 242875,
+        "edges": 247863,
+        "resolved": 242880,
         "collRes": 0,
         "ambDecl": 180,
         "ambKind": 0,
@@ -389,31 +389,46 @@
   },
   "causeRulings": {
     "imports_targets_outside_the_admitted_set": {
-      "population": "parsed=1296/1296 admitted=1296 exts=css,less,sass index=no",
+      "population": "parsed=1295/1295 admitted=1295 exts=css,less,sass index=no",
       "count": 62,
-      "what": "the `imports` row's unresolved targets are stylesheet specifiers whose files are NOT in the admitted set (a relative path out of the repository, or a bare package name). An `@import` names a stylesheet the run cannot open, so no declaration in this population can answer it — the count is the arm's own unresolved column for the type.",
+      "what": "An `@import` specifier naming a stylesheet the admitted set does not carry: a bare package name (`tailwindcss`, `@fontsource-variable/figtree`), a partial (`mixins`, `derived-variables` — Sass partials that resolve by a naming convention this lane does not apply), or a path out of the repository.",
       "falsifier": {
-        "run": "npx tsx script/m14/incoming-gate.ts css 0 (the whole-population arm; TABLE 1's imports unresolved column is the count)",
-        "wouldFail": "a run in which one of those specifiers resolves — that would mean the target IS in the admitted set and the row belongs in resolved."
-      }
+        "run": "the same whole-population arm; TABLE 1's `imports` unresolved column is the count.",
+        "wouldFail": "A run in which one of those specifiers resolves — that would mean the target IS in the admitted set and the row belongs in `resolved`."
+      },
+      "ruling": "RULED CORRECT AS EMITTED for the package names; a KNOWN GAP for the 4 Sass partials, whose remedy is the `_name.scss`/`_name.sass` underscore convention — priced separately at 4 in `part_of` below rather than guessed at here.",
+      "why_still_unresolved": "The target is a FILE PATH, not a symbol name, and the graph's key space is symbol names. Nothing in the admitted population can answer a package name."
     },
     "references_custom_property_declared_elsewhere": {
-      "population": "parsed=1296/1296 admitted=1296 exts=css,less,sass index=no",
+      "population": "parsed=1295/1295 admitted=1295 exts=css,less,sass index=no",
       "count": 180,
-      "what": "the `references` row's ambiguous tail is CUSTOM PROPERTIES declared more than once across the project (`--color-cd-punctuation`, `--color-cd-builtin`, …): a `var(--x)` read names a property whose declaration site cannot be chosen from the name alone, which is the tie-break the arbiter applies, not a defect in this lane.",
+      "what": "A `var(--x)` read whose custom property is declared MORE THAN ONCE across the row's project, so the name alone cannot choose a declaration site.",
       "falsifier": {
-        "run": "npx tsx script/m14/incoming-gate.ts css 0 (TABLE 1's references ambiguous column is the count; the worklist prints the names)",
-        "wouldFail": "a run in which those names resolve to ONE declaration — that would mean the ambiguity was the run's resolution mode, not the corpus's name collisions."
-      }
+        "run": "BB_CORPUS_ROOT=/home/ishaq2321/bb_tests/repositories npx tsx script/m14/incoming-gate.ts css 'css,less,sass' 0` and read TABLE 1's `references` ambDecl column.",
+        "wouldFail": "A run in which one of these names resolves to ONE declaration — that would mean the ambiguity was the run's resolution mode, not the corpus's name collision."
+      },
+      "ruling": "DECLARED LIMIT. Closing it needs a project-scoped declaration order (which of two `:root` blocks wins), which is the arbiter's question, not the analyzer's. Priced at 180.",
+      "why_still_unresolved": "The tie-break the arbiter applies, not a defect in this lane: the analyzer's scope is PER FILE with index=no, and the collision is real in the project. Measured names: `--color-cd-punctuation`, `--color-cd-builtin`, `--color-cd-keyword`, `--color-cd-function` (2 declarations each in Exposed's docs stylesheets)."
     },
     "part_of_targets_naming_no_carried_file": {
-      "population": "parsed=1296/1296 admitted=1296 exts=css,less,sass index=no",
+      "population": "parsed=1295/1295 admitted=1295 exts=css,less,sass index=no",
       "count": 75,
-      "what": "the `part_of` row's non-resolved tail is plain-file-form `@import` specifiers that name a file the admitted set does not carry (`minireset`, `generic`, `animations`, `breadcrumb`) plus ONE ambiguous name (`table`, six declarations of the type). The census measured the same split from the other side: of 126 plain-file-form sites, 114 name a carried file and 12 name nothing admitted.",
+      "what": "The plain-file form of `@import` — a stylesheet inclusion whose target is the included file's basename. 74 of them name nothing the admitted set carries (`minireset`, `generic`, `animations`, `breadcrumb`, …) and 1 is AMBIGUOUS (`table`, six declarations of the type), which is the same class: a file-shaped target the name model cannot settle. The ruling counts BOTH because clause 2 asks for ambiguous AND unresolved to be classified, and leaving the ambiguity out would make the wall read 316 against a gate verdict of 317.",
       "falsifier": {
-        "run": "npx tsx script/m14/incoming-gate.ts css 0 (TABLE 1's part_of columns; the worklist prints the names)",
-        "wouldFail": "a run in which one of those specifiers resolves — that would move it into resolved and shrink this count."
-      }
+        "run": "BB_CORPUS_ROOT=... bun validation/m14/census/css-extended-census.ts`, whose `part_of falsifier` line prints `importPlainFileForm / namesProjectFile / namesNothing`.",
+        "wouldFail": "A run in which one of those basenames resolves — that would move it into `resolved` and shrink this count."
+      },
+      "ruling": "RULED CORRECT AS EMITTED with a measured remedy size. Priced at 74 (+1 ambiguous `table`).",
+      "why_still_unresolved": "A file inclusion is a real dependency and the honest representation of one is a path, but this lane's `part_of` target is written as a bare basename and the included file need not be in the admitted set (it may be generated, vendored, or outside the repository). The census measured the split from the other side: of 126 plain-file-form sites, 114 name a carried file and 12 name nothing admitted."
+    },
+    "_why_causeOK_is_zero_and_is_NOT_a_gap": "The gate's `causeOK` column counts edges carrying `metadata.baseBeyondRunScope` (script/m14/incoming-rule.ts:381). That claim verifies ONLY when `claim.base === targetOwner(target)` and `targetOwner` returns everything before the target's LAST dot — so a bare target (`--x`, `.btn`, `spin`) can never carry a verifying cause, and emitting the claim there would be REFUTED, manufacturing causeFAIL. MEASURED by validation/m14/tmp/css-final/probe-cause-channel.mts over all 485,763 rows: 442,262 targets (91.0%) are bare (targetOwner null) and of the 43,501 dotted ones only 11 have an identifier-shaped owner — and those 11 are import specifiers like `../utilities/mixins` whose owner is the bare string `.`. So the channel is STRUCTURALLY unreachable for this lane's target shapes: causeOK 0 is the correct reading of the column, not a silently-missing price. The price lives in this block instead, which is the channel the brief names.",
+    "_open_item_not_priced_here": {
+      "what": "150 `animation:` names that no file in the row's repository declares (`spinaround` 28, `moveindeterminate` 17, `antcheckboxeffect` 3, `not-defined-here` 3, `fadein` 2, `slideiny` 2, `slideinx` 2, …).",
+      "why_it_has_no_count_in_the_wall": "The analyzer emits NO ROW for these — `processDeclaration` emits the `uses` edge only when `ctx.keyframeNames[text]` is set, and `collectKeyframeNames` walks ONE file — so an edge that does not exist cannot appear in any gate column. It is therefore absent from the 317 and cannot be priced inside the partition. MEASURED by validation/m14/tmp/css-final/css-anim-census2.mts (control: a planted same-file pair must emit, a sibling-declared name must drop, an undeclared name must drop — all three fired): SAME-FILE 2,517 edges confirmed, SIBLING-DECLARED DROPPED 0, NOT-DECLARED 150.",
+      "why_it_is_not_a_fabrication": "The sibling-declared population is ZERO over 1,295 files: no reference in this corpus points at a `@keyframes` another file declares. So there is no edge being suppressed that the project could answer — the 150 are references to names declared NOWHERE, which CSS Animations L1 treats as a no-op animation rather than an error.",
+      "the_asymmetry_this_exposes": "The SAME semantic situation — a reference to a name the file does not declare — is handled two different ways by SPELLING: `var(--x)` emits a row marked `isExternalTarget` (a priced non-resolution, 4,803 of them), while `animation: spin` emits NOTHING. A consumer cannot tell 'the author wrote no animation reference' from 'the author wrote one to a name declared nowhere'.",
+      "falsifier": "A `@keyframes <name>` in a SIBLING file of the same repository for any of the 150 — that would make the drop a real fabrication and this ruling false. RUN: css-anim-census2.mts, whose SIBLING-DECLARED column currently reads 0.",
+      "price": "150 references carry no graph fact. NOT fixed this round: emitting them changes the population of a lane whose fixtures are green and whose partition closes exactly, and that is a decision to take with the measurement in hand rather than at the end of a round."
     }
   },
   "resolution_caveats": [

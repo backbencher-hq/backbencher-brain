@@ -2,7 +2,7 @@
  "fixtureId": "css/keyframes-and-animation-uses",
  "language": "css",
  "authoredBeforeAnalyzerRun": true,
- "rationale": "`uses` is the class the ontology work shrank from 34,727 edges at 6.0% resolution to 26 at 100%, so the small number is the point: every `uses` edge in this lane has both endpoints resolvable. Three cases are pinned \u2014 a forward reference (declared after use), a separate `animation-name` property, and a name this file does NOT declare. The last one is the one that matters: an animation can legitimately come from another stylesheet, and inventing an endpoint for it is the `global` phantom this lane already removed once.",
+ "rationale": "`uses` is the class the ontology work shrank from 34,727 edges at 6.0% resolution to 26 at 100%, so the small number is the point. Three cases are pinned — a forward reference (declared after use), a separate `animation-name` property, and a name this file does NOT declare. THE THIRD CASE CHANGED ON 2026-12-02 AND THE CHANGE IS THE POINT: the analyzer used to emit NO ROW for an `animation:` naming something this file does not declare, so 150 real references over the admitted corpus carried no graph fact and appeared in no gate column, while `var(--x)` to an undeclared property emitted a priced row. The row is now emitted and marked `isExternalTarget`, exactly as the `var()` read is. WHAT THE ORIGINAL ASSERTION WAS PROTECTING IS STILL PROTECTED AND IS NOW PINNED DIRECTLY: the target must be the BARE spelling `notInThisFile`, never a `<file-scope>::notInThisFile` qualified name — inventing an endpoint for a declaration this file does not publish is the `global` phantom this lane already removed once.",
  "expectSymbols": [
   {
    "name": ".spinner",
@@ -34,13 +34,17 @@
    "target": "fixtures/css/keyframes-and-animation-uses::spin",
    "meta.evidenceClass": "usage_contextual",
    "meta.isAnimationRef": true
+  },
+  {
+   "type": "uses",
+   "target": "notInThisFile",
+   "line_number": 21,
+   "meta.isAnimationRef": true,
+   "meta.isExternalTarget": true,
+   "comment": "emitted as a priced non-resolution on 2026-12-02; the BARE target is the assertion that no endpoint was invented"
   }
  ],
  "forbidRelationships": [
-  {
-   "type": "uses",
-   "target": "notInThisFile"
-  },
   {
    "type": "contains",
    "target": "opacity"

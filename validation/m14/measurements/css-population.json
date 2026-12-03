@@ -1,0 +1,454 @@
+{
+  "instrument": "validation/m14/census/css-extended-census.ts (population half)",
+  "rule": "git-tracked per checkout · exts css,less,sass (script/m14/language-extensions.ts) · present on disk · <=1MiB · dedup realpath · root /home/ishaq2321/bb_tests/repositories",
+  "root": "/home/ishaq2321/bb_tests/repositories",
+  "extensions": [
+    "css",
+    "less",
+    "sass"
+  ],
+  "capBytes": 1048576,
+  "tracked": 1302,
+  "admitted": 1295,
+  "trackedButAbsent": 5,
+  "overCapByRule": 2,
+  "repositoriesCarrying": 87,
+  "repositories": [
+    {
+      "repo": "Bolero",
+      "tracked": 1,
+      "admitted": 1
+    },
+    {
+      "repo": "libxslt",
+      "tracked": 8,
+      "admitted": 8
+    },
+    {
+      "repo": "nim",
+      "tracked": 3,
+      "admitted": 3
+    },
+    {
+      "repo": "riverpod",
+      "tracked": 1,
+      "admitted": 1
+    },
+    {
+      "repo": "requests",
+      "tracked": 1,
+      "admitted": 1
+    },
+    {
+      "repo": "gql-graphql-mesh",
+      "tracked": 11,
+      "admitted": 11
+    },
+    {
+      "repo": "gql-ruby",
+      "tracked": 3,
+      "admitted": 3
+    },
+    {
+      "repo": "cloogle.org",
+      "tracked": 4,
+      "admitted": 3
+    },
+    {
+      "repo": "graphql-js",
+      "tracked": 1,
+      "admitted": 1
+    },
+    {
+      "repo": "cython",
+      "tracked": 7,
+      "admitted": 7
+    },
+    {
+      "repo": "vue-core",
+      "tracked": 1,
+      "admitted": 1
+    },
+    {
+      "repo": "Documenter.jl",
+      "tracked": 73,
+      "admitted": 73
+    },
+    {
+      "repo": "sdwebimage",
+      "tracked": 1,
+      "admitted": 1
+    },
+    {
+      "repo": "otp",
+      "tracked": 4,
+      "admitted": 4
+    },
+    {
+      "repo": "mojo",
+      "tracked": 5,
+      "admitted": 5
+    },
+    {
+      "repo": "FSharp.Formatting",
+      "tracked": 5,
+      "admitted": 5
+    },
+    {
+      "repo": "nlohmann-json",
+      "tracked": 1,
+      "admitted": 1
+    },
+    {
+      "repo": "water.css",
+      "tracked": 19,
+      "admitted": 19
+    },
+    {
+      "repo": "hledger",
+      "tracked": 9,
+      "admitted": 9
+    },
+    {
+      "repo": "wagtail",
+      "tracked": 9,
+      "admitted": 9
+    },
+    {
+      "repo": "grails-core",
+      "tracked": 191,
+      "admitted": 191
+    },
+    {
+      "repo": "gql-gqlgen",
+      "tracked": 2,
+      "admitted": 2
+    },
+    {
+      "repo": "r-cli",
+      "tracked": 2,
+      "admitted": 2
+    },
+    {
+      "repo": "bootstrap",
+      "tracked": 47,
+      "admitted": 47
+    },
+    {
+      "repo": "alamofire",
+      "tracked": 4,
+      "admitted": 4
+    },
+    {
+      "repo": "proxicall",
+      "tracked": 1,
+      "admitted": 1
+    },
+    {
+      "repo": "rack",
+      "tracked": 2,
+      "admitted": 2
+    },
+    {
+      "repo": "Flux.jl",
+      "tracked": 1,
+      "admitted": 1
+    },
+    {
+      "repo": "caddy",
+      "tracked": 1,
+      "admitted": 1
+    },
+    {
+      "repo": "dbeaver",
+      "tracked": 20,
+      "admitted": 20
+    },
+    {
+      "repo": "kubernetes",
+      "tracked": 1,
+      "admitted": 1
+    },
+    {
+      "repo": "gql-graphql-platform",
+      "tracked": 2,
+      "admitted": 2
+    },
+    {
+      "repo": "r-pkgdown",
+      "tracked": 3,
+      "admitted": 3
+    },
+    {
+      "repo": "redwood",
+      "tracked": 44,
+      "admitted": 44
+    },
+    {
+      "repo": "gql-graphql-yoga",
+      "tracked": 8,
+      "admitted": 8
+    },
+    {
+      "repo": "cargo",
+      "tracked": 1,
+      "admitted": 1
+    },
+    {
+      "repo": "flutter-packages",
+      "tracked": 4,
+      "admitted": 4
+    },
+    {
+      "repo": "duckdb",
+      "tracked": 1,
+      "admitted": 1
+    },
+    {
+      "repo": "pb-grpc",
+      "tracked": 3,
+      "admitted": 0
+    },
+    {
+      "repo": "primer-css",
+      "tracked": 2,
+      "admitted": 2
+    },
+    {
+      "repo": "vue-element-admin",
+      "tracked": 2,
+      "admitted": 2
+    },
+    {
+      "repo": "sass-spec",
+      "tracked": 4,
+      "admitted": 4
+    },
+    {
+      "repo": "Fabulous",
+      "tracked": 1,
+      "admitted": 1
+    },
+    {
+      "repo": "core",
+      "tracked": 7,
+      "admitted": 7
+    },
+    {
+      "repo": "dark",
+      "tracked": 2,
+      "admitted": 2
+    },
+    {
+      "repo": "bulma",
+      "tracked": 126,
+      "admitted": 124
+    },
+    {
+      "repo": "julia",
+      "tracked": 1,
+      "admitted": 0
+    },
+    {
+      "repo": "dart-sdk",
+      "tracked": 5,
+      "admitted": 5
+    },
+    {
+      "repo": "tfsec",
+      "tracked": 1,
+      "admitted": 1
+    },
+    {
+      "repo": "phoenix",
+      "tracked": 6,
+      "admitted": 6
+    },
+    {
+      "repo": "spectre",
+      "tracked": 16,
+      "admitted": 16
+    },
+    {
+      "repo": "go-tools",
+      "tracked": 6,
+      "admitted": 6
+    },
+    {
+      "repo": "terragrunt",
+      "tracked": 5,
+      "admitted": 5
+    },
+    {
+      "repo": "Saturn",
+      "tracked": 8,
+      "admitted": 8
+    },
+    {
+      "repo": "kong",
+      "tracked": 1,
+      "admitted": 1
+    },
+    {
+      "repo": "postgrest",
+      "tracked": 1,
+      "admitted": 1
+    },
+    {
+      "repo": "geb",
+      "tracked": 11,
+      "admitted": 11
+    },
+    {
+      "repo": "ghostty",
+      "tracked": 6,
+      "admitted": 6
+    },
+    {
+      "repo": "sqlite",
+      "tracked": 2,
+      "admitted": 2
+    },
+    {
+      "repo": "svelte",
+      "tracked": 186,
+      "admitted": 186
+    },
+    {
+      "repo": "Fake",
+      "tracked": 5,
+      "admitted": 5
+    },
+    {
+      "repo": "Falco",
+      "tracked": 4,
+      "admitted": 4
+    },
+    {
+      "repo": "jq",
+      "tracked": 1,
+      "admitted": 1
+    },
+    {
+      "repo": "graphql-js-full",
+      "tracked": 1,
+      "admitted": 1
+    },
+    {
+      "repo": "scala3",
+      "tracked": 53,
+      "admitted": 53
+    },
+    {
+      "repo": "shadcn-svelte",
+      "tracked": 14,
+      "admitted": 14
+    },
+    {
+      "repo": "zig",
+      "tracked": 2,
+      "admitted": 2
+    },
+    {
+      "repo": "gql-graphql-dotnet",
+      "tracked": 5,
+      "admitted": 5
+    },
+    {
+      "repo": "phpmyadmin",
+      "tracked": 4,
+      "admitted": 4
+    },
+    {
+      "repo": "fmt",
+      "tracked": 1,
+      "admitted": 1
+    },
+    {
+      "repo": "redis",
+      "tracked": 2,
+      "admitted": 2
+    },
+    {
+      "repo": "gh-cli",
+      "tracked": 1,
+      "admitted": 1
+    },
+    {
+      "repo": "fsharp",
+      "tracked": 1,
+      "admitted": 1
+    },
+    {
+      "repo": "Exposed",
+      "tracked": 5,
+      "admitted": 5
+    },
+    {
+      "repo": "lodash",
+      "tracked": 5,
+      "admitted": 5
+    },
+    {
+      "repo": "traefik",
+      "tracked": 4,
+      "admitted": 4
+    },
+    {
+      "repo": "fantomas",
+      "tracked": 3,
+      "admitted": 3
+    },
+    {
+      "repo": "vega",
+      "tracked": 2,
+      "admitted": 2
+    },
+    {
+      "repo": "Paket",
+      "tracked": 1,
+      "admitted": 1
+    },
+    {
+      "repo": "consul",
+      "tracked": 4,
+      "admitted": 4
+    },
+    {
+      "repo": "suave",
+      "tracked": 3,
+      "admitted": 3
+    },
+    {
+      "repo": "Pkg.jl",
+      "tracked": 1,
+      "admitted": 1
+    },
+    {
+      "repo": "snacks.nvim",
+      "tracked": 1,
+      "admitted": 1
+    },
+    {
+      "repo": "hasura-engine",
+      "tracked": 34,
+      "admitted": 34
+    },
+    {
+      "repo": "element-plus",
+      "tracked": 1,
+      "admitted": 1
+    },
+    {
+      "repo": "pico",
+      "tracked": 238,
+      "admitted": 238
+    },
+    {
+      "repo": "nvim-treesitter",
+      "tracked": 2,
+      "admitted": 2
+    }
+  ],
+  "populationString": "parsed=1295/1295 admitted=1295 exts=css,less,sass index=no"
+}
