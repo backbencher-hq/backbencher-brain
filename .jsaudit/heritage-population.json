@@ -1,0 +1,176 @@
+{
+ "population": {
+  "files": 12394,
+  "repos": 68
+ },
+ "ownerCarryingCallsUses": 47486,
+ "asShipped": {
+  "resolved": 12754,
+  "declined": 34732
+ },
+ "heritagePlanted": {
+  "resolved": 13420,
+  "declined": 34066
+ },
+ "movedDeclinedToResolved": 666,
+ "movedRate": 1.402518637071979,
+ "movedByBindReason": {
+  "owner-member": 666
+ },
+ "samples": [
+  "bootstrap  _queueCallback  owner=X  owner-member  bootstrap.bundle.min.js:null",
+  "bootstrap  dispose  owner=X  owner-member  bootstrap.bundle.min.js:null",
+  "bootstrap  _queueCallback  owner=St  owner-member  bootstrap.bundle.min.js:null",
+  "bootstrap  _queueCallback  owner=qt  owner-member  bootstrap.bundle.min.js:null",
+  "bootstrap  _queueCallback  owner=qt  owner-member  bootstrap.bundle.min.js:null",
+  "bootstrap  _queueCallback  owner=Ln  owner-member  bootstrap.bundle.min.js:null",
+  "bootstrap  _queueCallback  owner=Ln  owner-member  bootstrap.bundle.min.js:null",
+  "bootstrap  _queueCallback  owner=Ln  owner-member  bootstrap.bundle.min.js:null",
+  "bootstrap  _queueCallback  owner=Ln  owner-member  bootstrap.bundle.min.js:null",
+  "bootstrap  _queueCallback  owner=Qn  owner-member  bootstrap.bundle.min.js:null",
+  "bootstrap  _queueCallback  owner=Qn  owner-member  bootstrap.bundle.min.js:null",
+  "bootstrap  _queueCallback  owner=ps  owner-member  bootstrap.bundle.min.js:null",
+  "bootstrap  _queueCallback  owner=ps  owner-member  bootstrap.bundle.min.js:null",
+  "bootstrap  _getTitle  owner=vs  owner-member  bootstrap.bundle.min.js:null",
+  "bootstrap  _getTitle  owner=vs  owner-member  bootstrap.bundle.min.js:null",
+  "bootstrap  _resolvePossibleFunction  owner=vs  owner-member  bootstrap.bundle.min.js:null",
+  "bootstrap  _queueCallback  owner=Zs  owner-member  bootstrap.bundle.min.js:null",
+  "bootstrap  _queueCallback  owner=Zs  owner-member  bootstrap.bundle.min.js:null",
+  "bootstrap  _queueCallback  owner=mo  owner-member  bootstrap.bundle.min.js:null",
+  "bootstrap  _queueCallback  owner=mo  owner-member  bootstrap.bundle.min.js:null"
+ ],
+ "perRepo": [
+  {
+   "repo": "bootstrap",
+   "files": 125,
+   "edges": 4839,
+   "shipped": 731,
+   "planted": 901,
+   "moved": 170,
+   "byBind": {
+    "owner-member": 170
+   }
+  },
+  {
+   "repo": "mojo",
+   "files": 9,
+   "edges": 579,
+   "shipped": 412,
+   "planted": 511,
+   "moved": 99,
+   "byBind": {
+    "owner-member": 99
+   }
+  },
+  {
+   "repo": "gql-ruby",
+   "files": 11,
+   "edges": 512,
+   "shipped": 369,
+   "planted": 464,
+   "moved": 95,
+   "byBind": {
+    "owner-member": 95
+   }
+  },
+  {
+   "repo": "consul",
+   "files": 1278,
+   "edges": 1905,
+   "shipped": 1157,
+   "planted": 1227,
+   "moved": 70,
+   "byBind": {
+    "owner-member": 70
+   }
+  },
+  {
+   "repo": "vega",
+   "files": 676,
+   "edges": 2099,
+   "shipped": 363,
+   "planted": 433,
+   "moved": 70,
+   "byBind": {
+    "owner-member": 70
+   }
+  },
+  {
+   "repo": "nomad",
+   "files": 967,
+   "edges": 2868,
+   "shipped": 1517,
+   "planted": 1564,
+   "moved": 47,
+   "byBind": {
+    "owner-member": 47
+   }
+  },
+  {
+   "repo": "wagtail",
+   "files": 250,
+   "edges": 1403,
+   "shipped": 578,
+   "planted": 625,
+   "moved": 47,
+   "byBind": {
+    "owner-member": 47
+   }
+  },
+  {
+   "repo": "proxicall",
+   "files": 934,
+   "edges": 6978,
+   "shipped": 3610,
+   "planted": 3640,
+   "moved": 30,
+   "byBind": {
+    "owner-member": 30
+   }
+  },
+  {
+   "repo": "scala3",
+   "files": 16,
+   "edges": 183,
+   "shipped": 123,
+   "planted": 138,
+   "moved": 15,
+   "byBind": {
+    "owner-member": 15
+   }
+  },
+  {
+   "repo": "sqlite",
+   "files": 42,
+   "edges": 694,
+   "shipped": 241,
+   "planted": 252,
+   "moved": 11,
+   "byBind": {
+    "owner-member": 11
+   }
+  },
+  {
+   "repo": "caddy",
+   "files": 1,
+   "edges": 240,
+   "shipped": 154,
+   "planted": 163,
+   "moved": 9,
+   "byBind": {
+    "owner-member": 9
+   }
+  },
+  {
+   "repo": "vault",
+   "files": 1729,
+   "edges": 2356,
+   "shipped": 1444,
+   "planted": 1447,
+   "moved": 3,
+   "byBind": {
+    "owner-member": 3
+   }
+  }
+ ]
+}
