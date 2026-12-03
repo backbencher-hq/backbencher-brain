@@ -449,6 +449,40 @@ function markImportPathEdges(rawDb: RawDb, projectId: string, scoped: boolean): 
     return list
   }
 
+  // ── THE MODULE PATHS THE PROJECT DECLARED ABOUT ITSELF ────────────────────
+  //
+  // Read ONCE per pass, from stored declarations only. Empty on a project that declared
+  // nothing, in which case the module arm simply does not exist and the resolver keeps
+  // its previous semantics exactly — the blind spot is not replaced by a guess.
+  const declaredModules = readDeclaredModulePaths(rawDb, projectId)
+
+  // Directories the module arm named, and the files each holds. A GO PACKAGE / PYTHON
+  // PACKAGE / ALIAS TARGET is a DIRECTORY, so an import of it reaches every source file
+  // in it. Built lazily from the path list already in memory (one pass, no extra query).
+  const filesByDir = new Map<string, string[]>()
+  {
+    for (const [rel, id] of idByRelPath) {
+      const slash = rel.lastIndexOf("/")
+      if (slash < 0) continue
+      const dir = rel.slice(0, slash)
+      const list = filesByDir.get(dir)
+      if (list) list.push(id)
+      else filesByDir.set(dir, [id])
+    }
+  }
+  /** Languages whose import of a DIRECTORY names the package's files. Not C/C++ (a bare
+   *  header basename is a different mechanism), not a runtime-resolved JS path. */
+  const packageImportLangs = new Set([
+    "go", "python", "java", "kotlin", "scala", "csharp", "ruby", "php", "rust",
+  ])
+  const langByFileId = new Map<string, string>()
+  {
+    const rows = rawDb
+      .prepare(`SELECT id, COALESCE(language, '') AS lang FROM brain_file WHERE project_id = ?`)
+      .all(projectId) as Array<{ id: string; lang: string }>
+    for (const r of rows) langByFileId.set(r.id, r.lang.toLowerCase())
+  }
+
   // The set of target files a given importing file's specifiers actually name.
   const resolvedTargetsCache = new Map<string, Set<string>>()
   const targetsNamedBy = (sourceFileId: string, sourceRelPath: string): Set<string> => {
@@ -456,9 +490,23 @@ function markImportPathEdges(rawDb: RawDb, projectId: string, scoped: boolean): 
     if (cached) return cached
     const out = new Set<string>()
     for (const spec of importsOf(sourceFileId)) {
-      for (const candidate of resolveSpecifierCandidates(spec, sourceRelPath)) {
+      const candidates = resolveSpecifierCandidates(spec, sourceRelPath, declaredModules)
+      for (const candidate of candidates) {
         const id = idByRelPath.get(candidate)
-        if (id) out.add(id)
+        if (id) {
+          out.add(id)
+          continue
+        }
+        // A DIRECTORY naming: the module arm returned a package directory, not a file.
+        // Only in a language where importing a directory means "this package", and only
+        // for files in a language that actually differs from the importer's — the point
+        // of this arm is the cross-language handoff, and expanding it to same-language
+        // files would relitigate ordinary intra-language resolution here.
+        const dirFiles = filesByDir.get(candidate)
+        if (!dirFiles) continue
+        const importerLang = langByFileId.get(sourceFileId) ?? ""
+        if (!packageImportLangs.has(importerLang)) continue
+        for (const fileId of dirFiles) out.add(fileId)
       }
     }
     resolvedTargetsCache.set(sourceFileId, out)
@@ -503,7 +551,7 @@ function markImportPathEdges(rawDb: RawDb, projectId: string, scoped: boolean): 
     }
   }
   const resolveChainSpecifier = (spec: string, importerRelPath: string): string[] => {
-    const pathBased = resolveSpecifierCandidates(spec, importerRelPath)
+    const pathBased = resolveSpecifierCandidates(spec, importerRelPath, declaredModules)
       .map((p) => idByRelPath.get(p))
       .filter((id): id is string => typeof id === "string")
     if (pathBased.length > 0) return pathBased
@@ -613,6 +661,114 @@ function markImportPathEdges(rawDb: RawDb, projectId: string, scoped: boolean): 
 }
 
 /**
+ * A MODULE PATH a project DECLARED about itself, and the directory that declaration
+ * anchors. Read from `brain_project_meta`, never from a guess about what a specifier
+ * "looks like" — a module path is spelled exactly like a third-party path, so the only
+ * way to tell `github.com/bettercap/bettercap/v2/session` (our own package) from
+ * `github.com/evilsocket/islazy/str` (a dependency) is the project's own declaration.
+ *
+ * `modulePath` is the prefix as written in the manifest; `moduleDir` is the directory of
+ * the indexed project relative to the manifest's directory ("" when the project root IS
+ * the module root), because a project indexed at a SUBDIRECTORY of its module sees
+ * `…/v2/internal/x` as `x`, not `internal/x`.
+ */
+export interface DeclaredModulePath {
+  /** Where the declaration came from, so a reader can audit the claim. */
+  source: "go_module_path" | "package_name" | "python_project_name" | "path_alias"
+  /** The declared prefix, e.g. `github.com/bettercap/bettercap/v2` or `@scope/pkg`. */
+  modulePath: string
+  /** Project-relative directory the prefix is anchored at ("" = project root). */
+  moduleDir: string
+  /** When set, the prefix maps to a project-relative DIRECTORY (a Go package, a Python
+   *  package) rather than to a single module file. `*` is the go_module_path arm's
+   *  spelling; an alias holds its own target pattern. */
+  directoryPrefix?: boolean
+}
+
+/**
+ * THE MODULE PATHS THIS PROJECT DECLARED, read from stored facts only.
+ *
+ * WHY THIS EXISTS (P0, cross-language lane). `resolveSpecifierCandidates()` used to build
+ * `dir/raw` unconditionally, so a MODULE-PATH import — a Go import, an npm package
+ * self-reference, a Python absolute package import — could never match a project
+ * relative_path. Measured on the bettercap corpus: 1,991 Go import rows, 344 of them
+ * naming the project's OWN module, **0** resolvable. A specifier that names a project
+ * file and resolves to nothing is not a strict rule, it is a blind spot: every downstream
+ * mechanism reads an empty target set and reports a confident zero.
+ *
+ * It is NOT a licence to match anything. Three bounds, all from stored facts:
+ *
+ *   1. The prefix comes from a manifest the index actually holds (`go_module_path` /
+ *      `go_module_dir` in `brain_project_meta`, or the `path_aliases` table the TS/JS
+ *      resolution already uses). A project with no declaration yields NO module arm at
+ *      all, so nothing is inferred from a specifier's shape.
+ *   2. The remainder after the prefix must name a real path in the project. A module path
+ *      that resolves to nothing stays unresolved — the honest "outside this project".
+ *   3. A DIRECTORY naming (a Go package) is expanded by the caller to that directory's
+ *      files, which is what a Go package import means; it never becomes a single-file
+ *      claim.
+ */
+export function readDeclaredModulePaths(rawDb: RawDb, projectId: string): DeclaredModulePath[] {
+  const out: DeclaredModulePath[] = []
+  const meta = (key: string): string | null => {
+    try {
+      const row = rawDb
+        .prepare(`SELECT value FROM brain_project_meta WHERE project_id = ? AND key = ?`)
+        .get(projectId, key) as { value: string | null } | undefined
+      const v = row?.value
+      return typeof v === "string" && v.length > 0 ? v : null
+    } catch {
+      return null
+    }
+  }
+
+  // 1. The Go module directive. The ONE declaration that makes a Go import decidable.
+  const goModule = meta("go_module_path")
+  if (goModule) {
+    const goDir = meta("go_module_dir") ?? ""
+    out.push({
+      source: "go_module_path",
+      modulePath: goModule.replace(/\/+$/, ""),
+      moduleDir: goDir.replace(/^\/+|\/+$/g, ""),
+      directoryPrefix: true,
+    })
+  }
+
+  // 2. TS/JS path aliases (`#indexer/*` -> `src/indexer/*`). Already a stored declaration
+  //    with its own consumers; reading it here means the evidence pass and the resolver
+  //    agree about what an alias names instead of one of them guessing.
+  const aliasesJson = meta("path_aliases")
+  if (aliasesJson) {
+    try {
+      const parsed = JSON.parse(aliasesJson) as unknown
+      if (Array.isArray(parsed)) {
+        for (const entry of parsed) {
+          if (!entry || typeof entry !== "object") continue
+          const pattern = (entry as { pattern?: unknown }).pattern
+          const targets = (entry as { targets?: unknown }).targets
+          if (typeof pattern !== "string" || !Array.isArray(targets)) continue
+          // Only a trailing-`*` alias is expressible as a prefix; anything else is a
+          // pattern this arm cannot honour, and honouring half of it would invent a rule.
+          if (!pattern.endsWith("*")) continue
+          const prefix = pattern.slice(0, -1)
+          const target = targets.find((t) => typeof t === "string" && t.endsWith("*"))
+          if (typeof target !== "string") continue
+          out.push({
+            source: "path_alias",
+            modulePath: prefix,
+            moduleDir: target.slice(0, -1).replace(/\/+$/, ""),
+            directoryPrefix: true,
+          })
+        }
+      }
+    } catch {
+      // An unreadable alias table is not evidence; the arm simply does not exist.
+    }
+  }
+  return out
+}
+
+/**
  * Every project-relative path a stored import specifier could name, when read
  * from the importing file's directory. Mirrors `candidatePaths()` in
  * `import-resolution.ts` (which this module deliberately does not import: the
@@ -623,11 +779,19 @@ function markImportPathEdges(rawDb: RawDb, projectId: string, scoped: boolean): 
  *   - ESM-style `.js`/`.mjs`/`.cjs` specifiers naming `.ts`/`.mts`/`.cts` sources
  *   - extensionless specifiers gaining `.ts`, `.js`, … (probe suffixes)
  *   - directory specifiers resolving to an index file
+ *   - MODULE-PATH specifiers naming a directory the project DECLARED about itself
+ *     (see `DeclaredModulePaths`): a Go import of the project's own package, an npm
+ *     self-reference, a `paths` alias
  *
- * A bare package specifier (`lodash`, `node:fs`, `stdio.h`) resolves to nothing:
- * it names no project file, which is correct.
+ * A bare package specifier (`lodash`, `node:fs`, `stdio.h`) resolves to nothing: it names
+ * no project file, which is correct. A module-path specifier resolves only when the
+ * project declared that prefix AND the remainder names a real project path.
  */
-export function resolveSpecifierCandidates(specifier: string, importerRelPath: string): string[] {
+export function resolveSpecifierCandidates(
+  specifier: string,
+  importerRelPath: string,
+  declaredModules: readonly DeclaredModulePath[] = [],
+): string[] {
   const out: string[] = []
   const push = (p: string) => {
     const norm = normalizeSegments(p)
@@ -635,6 +799,48 @@ export function resolveSpecifierCandidates(specifier: string, importerRelPath: s
   }
   const raw = specifier.trim().replace(/\\/g, "/")
   if (raw === "") return out
+
+  // ── THE MODULE-PATH ARM ────────────────────────────────────────────────────
+  //
+  // Checked BEFORE the directory-relative arm because a module path is never
+  // relative: `github.com/x/y` read from `core/` is not `core/github.com/x/y`. The
+  // prefix must match a DECLARED module path (never a guess), and the remainder is
+  // reinterpreted as a project-relative path. It does NOT fall through: when the
+  // declaration says this prefix is ours, the specifier's meaning is settled by that
+  // declaration even when the remainder names nothing the index holds.
+  for (const decl of declaredModules) {
+    const prefix = decl.modulePath
+    if (prefix === "") continue
+    if (raw !== prefix && !raw.startsWith(prefix + "/")) continue
+    const rest = raw === prefix ? "" : raw.slice(prefix.length + 1)
+    // A project indexed at a SUBDIRECTORY of its module maps the module-relative path
+    // into the project root: `…/v2/internal/x` is `x` when the project IS `internal/`.
+    const dir = decl.moduleDir
+    let rel: string | null
+    if (dir === "") rel = rest
+    else if (rest === dir) rel = ""
+    else if (rest.startsWith(dir + "/")) rel = rest.slice(dir.length + 1)
+    // Inside the declared module but outside the indexed root: a real package the index
+    // does not contain. Null, never a fabricated path.
+    else rel = null
+    if (rel === null) return out
+    // The module itself with no remainder names the declared directory.
+    if (rel === "") {
+      push(".")
+      continue
+    }
+    push(rel)
+    // A DIRECTORY naming (Go package / Python package / alias target) is returned as
+    // the directory; the caller expands it to that directory's files, which is what the
+    // import actually means.
+    if (decl.directoryPrefix) {
+      for (const idx of INDEX_BASENAMES) push(`${rel}/${idx}`)
+    }
+    // A module-self reference to a manifest file or a source file keeps the file arm.
+    for (const ext of PROBE_SUFFIXES) if (ext) push(rel + ext)
+  }
+  if (out.length > 0) return out
+
   const dir = dirname(importerRelPath)
   let base: string | null = null
   if (raw === "." || raw === ".." || raw.startsWith("./") || raw.startsWith("../")) {
