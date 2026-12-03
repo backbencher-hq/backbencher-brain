@@ -9618,6 +9618,38 @@ export async function indexProjectParallel(
     } catch (e: any) {
       log.warn("G6 documentation/config backfill failed", { error: e?.message })
     }
+    // ── ORPHAN EMBEDDINGS: A VECTOR FOR A SYMBOL THAT NO LONGER EXISTS ─────────
+    //
+    // Every write path that deletes symbols removes the embeddings it can name, but nothing
+    // owns the general case: a symbol removed by a path that did not carry its file id, a
+    // worktree that vanished, a re-parse that renamed something. The residue is silent
+    // because every READER joins through `brain_symbol` — so the vectors are unreachable,
+    // yet they still count toward every coverage figure computed as `COUNT(DISTINCT
+    // entity_id) FROM brain_semantic_embedding`.
+    //
+    // Measured on this index: **11,297 orphan vectors** (9,827 nemotron + 1,449 tfidf + 21
+    // local) against 214,227 symbols, which made the published coverage read **105.0%** — a
+    // number that cannot be true and that no reader can act on.
+    //
+    // Bounded by the embedding-table row count and indexed on entity_id, so it is one
+    // anti-join per run rather than per file. `DELETE ... NOT EXISTS` against the symbol
+    // table is also what keeps this correct as the symbol population changes: it cannot
+    // delete a vector whose symbol exists in a DIFFERENT project, because the join is
+    // scoped by project_id and the ids are project-prefixed.
+    try {
+      const orphDb = await BrainDatabase.getRawInstance(projectId)
+      const swept = orphDb
+        .prepare(
+          `DELETE FROM brain_semantic_embedding
+            WHERE project_id = ?
+              AND NOT EXISTS (SELECT 1 FROM brain_symbol s WHERE s.id = brain_semantic_embedding.entity_id)`,
+        )
+        .run(projectId)
+      const removed = Number((swept as any)?.changes ?? 0)
+      if (removed > 0) _log.log(`  embeddings: swept ${removed} orphan vector(s) whose symbol no longer exists`)
+    } catch (e: any) {
+      log.warn("orphan embedding sweep failed", { error: e?.message })
+    }
     const coveredFiles = await countCoveredFiles(projectId)
     // G7: BOTH censuses, read from the store rather than from an in-flight tally, so a resumed
     // or incremental run reports the PROJECT's census and not this run's slice.
@@ -11330,6 +11362,42 @@ export async function runBoundedPostProcessing(
     } catch (e: any) {
       recordPhase("enrichment", Date.now() - _t, "failed")
       log.warn("bounded enrichment failed", { error: e?.message })
+    }
+  }
+
+  // ── 3a. THE BINDING GATES, WHICH THIS ARM NEVER RAN (L1/W2) ────────────────
+  //
+  // The full pass runs `applyP02PackageScopedBinding` then `applyP02BindingGates`
+  // BEFORE `applyCrossLanguageEvidence` (lines ~7999/8001), so a name-coincidence
+  // binding is withdrawn before anything certifies it. This bounded arm resolved
+  // rows at ~11300 and marked cross-language evidence at ~11385 and never called
+  // EITHER gate — so a `--changed` run stored and then CERTIFIED the bindings the
+  // full pass refuses.
+  //
+  // MEASURED on this index (7,291 files / 776,577 edges): `is_cross_language = 1`
+  // on 2 edges, but the population whose ENDPOINTS sit in different languages is
+  // 763 — dominated by exactly what the gate exists to refuse:
+  //   - 74 bash -> typescript, every one a shell BUILTIN bound to a TS symbol
+  //     (`cat` 28, `tail` 37, `dirname` 3, `basename` 2, `cp` 2, HOME, TS)
+  //   - 266 typescript -> markdown, the literal string `Number` binding to the
+  //     TypeScript `Number` type (edge count 298 on the `references` label)
+  //   - 232 typescript -> javascript build artifacts
+  // Replaying this gate's own predicate over the current store returns 314 `calls`
+  // rows it WOULD unbind — they are bound because this arm never asked.
+  //
+  // Called here, in the full pass's own order and as the same functions (not a
+  // copy), scoped to the changed files and their importers. Idempotent.
+  // The full pass records no separate phase for the gates — they are part of the
+  // relationships phase's own accounting, so this arm records none either.
+  if (touchedFileIds.length > 0) {
+    try {
+      applyP02PackageScopedBinding(rawDb as any, projectId)
+      const boundedGateStats = applyP02BindingGates(rawDb as any, projectId)
+      if (boundedGateStats.unbound > 0) {
+        _log.log(`  bounded: binding gates withdrew ${boundedGateStats.unbound} name-coincidence binding(s)`)
+      }
+    } catch (e: any) {
+      log.warn("bounded binding gates failed", { error: e?.message })
     }
   }
 
