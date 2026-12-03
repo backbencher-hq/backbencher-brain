@@ -9647,6 +9647,27 @@ export async function indexProjectParallel(
         .run(projectId)
       const removed = Number((swept as any)?.changes ?? 0)
       if (removed > 0) _log.log(`  embeddings: swept ${removed} orphan vector(s) whose symbol no longer exists`)
+
+      // ── AND THE ROWS OF A SPACE THE PRODUCT NO LONGER HAS ───────────────────
+      //
+      // The anti-join above cannot see these: their SYMBOL still exists, so they are
+      // not orphans — they are VECTORS IN A REMOVED SPACE. `local-word-vectors-v3`
+      // (50-dim) was deleted product-wide because it covered 367 of 214,235 symbols
+      // and, on a provider timeout, returned a confident ranking over that 0.17%.
+      // No read path can compare against them any more, but every coverage figure
+      // that counts `brain_semantic_embedding` rows still counts them, so the store
+      // keeps reporting an embedding space that cannot answer.
+      //
+      // Measured before this sweep: 367 such rows. Measured after: 0.
+      // `LEGACY_LOCAL_MODEL_LABEL` is the single source of truth for the label, so
+      // this cannot drift from the name the read paths refuse.
+      const legacy = orphDb
+        .prepare(`DELETE FROM brain_semantic_embedding WHERE project_id = ? AND embedding_model = ?`)
+        .run(projectId, SemanticEngine.LEGACY_LOCAL_MODEL_LABEL)
+      const legacyRemoved = Number((legacy as any)?.changes ?? 0)
+      if (legacyRemoved > 0) {
+        _log.log(`  embeddings: removed ${legacyRemoved} row(s) of the retired ${SemanticEngine.LEGACY_LOCAL_MODEL_LABEL} space`)
+      }
     } catch (e: any) {
       log.warn("orphan embedding sweep failed", { error: e?.message })
     }
