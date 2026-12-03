@@ -11,10 +11,10 @@ import { existsSync, mkdirSync, realpathSync, renameSync, statSync } from "fs"
 import path from "path"
 import type { EmbeddingDrainProgress } from "../ast/parallel-indexer"
 import { exitWhenDone } from "./exit-guard"
-import { formatEmbeddingDrainLine } from "./index-progress"
+import { formatEmbeddingDrainLine, isDerivedPhaseLine, phaseFromLine, renderIndexSummary, renderNothingToIndex } from "./index-progress"
 import { BrainDatabase } from "../brain/database"
 import { indexProjectParallel, ParallelIndexerConfig } from "../ast/parallel-indexer"
-import { IndexProgressRenderer, SUPPORT_EMAIL } from "./index-progress"
+import { IndexProgressRenderer, SUPPORT_EMAIL, PHASE_NAMES, type PostPhaseKey } from "./index-progress"
 import { bold, colorEnabled, cyan, dim, green, red, yellow } from "./terminal-style"
 import { acquireIndexLock, IndexLockHeldError, type IndexLockHandle } from "../ast/index-lock"
 import { BrainTools } from "../ast/tools"
@@ -260,7 +260,31 @@ async function cmdIndex(
     }
   }
     const t = Date.now()
-  const indexOpts: Parameters<typeof indexProjectParallel>[2] = { onProgress: (s) => {} }
+  // ── THE DERIVED HALF GETS ITS OWN DISPLAY ───────────────────────────────────────────────────────
+  //
+  // The indexer narrates the ten post-processing phases through its logger (`[k/10] <label>…`). The
+  // CLI used to hand it the default logger and let those lines go straight to stdout, which is why
+  // the end of a run was a wall of bracketed log lines and why the progress bar had already said
+  // `eta=finishing` minutes before the command ended (measured on a 123-file fixture: bar 100% at
+  // 10.7 s, exit at 28.3 s; on the owner's run 22m19s total with the parse loop done early).
+  //
+  // So the logger is now ours: every line the indexer prints passes through here, a numbered
+  // `[k/10]` line switches the progress display from the parse bar to the derived spinner and is
+  // then passed through unchanged, and everything else is passed through unchanged. The bytes of
+  // non-phase lines are preserved exactly — this is a staging change, not a repaint.
+  const indexLogger = {
+    log: (...args: any[]) => console.log(...args),
+    write: (out: string) => {
+      // A logger `write` may carry a `\r`-prefixed redraw or a full line; inspect it for a phase
+      // announcement, then forward the bytes. `isDerivedPhaseLine`/`phaseFromLine` live in
+      // index-progress.ts so the display's idea of a phase is not a second copy kept here.
+      const phase = phaseFromLine(out)
+      if (phase) progress.phase(phase.step, phase.total, phase.label)
+      else if (isDerivedPhaseLine(out)) progress.enterDerived()
+      process.stdout.write(out)
+    },
+  }
+  const indexOpts: Parameters<typeof indexProjectParallel>[2] = { onProgress: (s) => {}, logger: indexLogger }
   if (excludeGlobs.length > 0) indexOpts.excludePatterns = excludeGlobs
   if (opts.skipPostProcessing) indexOpts.skipPostProcessing = true
   if (opts.file) {
@@ -583,9 +607,19 @@ async function cmdIndex(
   } else if (parsedNothing) {
     const unchanged = Number(stats.summary?.unchanged ?? 0)
     const skipped = Number(stats.summary?.skipped ?? 0)
-    console.log(
-      green(`✓ nothing to index — already up to date (${unchanged} unchanged, ${skipped} skipped, ${secs}s)`, S),
-    )
+    // AN EMPTY DIRECTORY IS NOT "ALREADY UP TO DATE". "Already up to date" is a claim about a
+    // PREVIOUS index — a directory with no indexable files has no previous index and nothing to
+    // be current against, so the two facts must not render the same. The no-op-with-files case
+    // keeps its wording (it IS current); the zero-file case says what actually happened: nothing
+    // was found, nothing was written, and an existing index is untouched.
+    const discoveredNothing = Number(stats.totalFiles ?? 0) === 0
+    if (discoveredNothing) {
+      console.log(renderNothingToIndex(abs, Date.now() - t, S))
+    } else {
+      console.log(
+        green(`✓ nothing to index — already up to date (${unchanged} unchanged, ${skipped} skipped, ${secs}s)`, S),
+      )
+    }
   } else {
     console.log(green(bold(`✓ indexed ${files} files, ${symbols} symbols, ${rels} relationships, ${emb} embeddings in ${secs}s`, S), S))
     // The product's thesis, at the moment a user has just produced evidence. TTY-only:
@@ -607,24 +641,6 @@ async function cmdIndex(
     if (patternRows.length > 0) {
       console.log(dim(`  patterns: ${patternRows.map((row) => `${row.pattern} ${Number(row.count).toLocaleString()}`).join(" · ")}`, S))
     }
-    // One run line: workers, language count, phase timings and wall time. Every value
-    // comes from the run's own accounting; a missing field is omitted, never zero-filled.
-    const ph = stats.phases
-    const fmtMs = (ms: number | undefined): string | null => (ms == null ? null : ms >= 1000 ? `${(ms / 1000).toFixed(1)}s` : `${ms}ms`)
-    const phaseBits: string[] = []
-    const discovery = fmtMs(ph?.discoveryMs)
-    const parse = fmtMs(ph?.parseMs)
-    const derive = fmtMs(ph?.postProcessingMs)
-    if (discovery) phaseBits.push(`discovery ${discovery}`)
-    if (parse) phaseBits.push(`parse ${parse}`)
-    if (derive) phaseBits.push(`derive ${derive}`)
-    const runBits: string[] = []
-    if (ph?.workerCount) runBits.push(`${ph.workerCount} workers`)
-    const languageCount = ph?.byLanguage ? Object.keys(ph.byLanguage).length : 0
-    if (languageCount > 0) runBits.push(`${languageCount} language${languageCount === 1 ? "" : "s"}`)
-    runBits.push(...phaseBits)
-    runBits.push(`total ${secs}s`)
-    console.log(dim(`  run: ${runBits.join(" · ")}`, S))
   }
   // Embedding outcomes and the models present in the index.
   //
@@ -687,6 +703,85 @@ async function cmdIndex(
       )
     }
   }
+  // ── THE CLOSING SUMMARY ──────────────────────────────────────────────────────────────────────
+  //
+  // The report used to end with a `stats:` JSON line, a `graph:` line, a `patterns:` line and an
+  // inline `run:` line that measured `total` BEFORE the embedding drain — so the tail that took
+  // most of the wall time was absent from the only line claiming to summarise it. Measured on a
+  // 123-file fixture: the parse bar read 100% at 10.7 s, the embedding drain finished at 27.8 s,
+  // and the run line still said `total 9.5s`.
+  //
+  // The block below replaces those scattered lines with one measured table: what was built, the
+  // language census, the THREE honest embedding states, every recorded phase with its own ms, and
+  // the tail as its own number. It is called HERE, after the drain and after the counts were read,
+  // because a summary assembled from pre-drain numbers is the defect it exists to fix.
+  //
+  // `imports` is read from the store for the same reason the other counts are: it is what the
+  // index HOLDS, and `bb stats` reads it from the same table, so the two surfaces cannot disagree.
+  let importsCount: number | undefined
+  try {
+    importsCount = Number((db.prepare("SELECT COUNT(*) c FROM brain_import WHERE project_id = ?").get(pid) as any)?.c ?? 0)
+  } catch {
+    importsCount = undefined // unmeasured is not zero — the renderer omits the row
+  }
+  // The provider chain's verdict, from the ONE module `bb doctor`/`bb setup show`/`bb health` read,
+  // so the three surfaces cannot disagree about what search will do. Never a coverage percentage:
+  // the 50-dim local space was removed, and a share of "symbols with vectors" would grade a space
+  // the product cannot fill. See index-progress.ts's block comment.
+  let embedVerdictLine: string | undefined
+  try {
+    const { buildEmbeddingDiagnosis, embeddingChainVerdict } = await import("../brain/semantic/embedding-diagnosis")
+    const { describeEmbeddingConfig } = await import("../setup/setup-show")
+    embedVerdictLine = embeddingChainVerdict(buildEmbeddingDiagnosis({ state: describeEmbeddingConfig(abs) }))
+  } catch {
+    embedVerdictLine = undefined
+  }
+  if (!stats.cancelled) {
+    // `tailMs` is everything AFTER indexProjectParallel returned — the embedding drain plus the
+    // post-drain health re-check whose verdict is printed just above this block. It is the part a
+    // file-count ETA structurally cannot see, and the reason `eta=finishing` outlived the bar.
+    const totalRunMs = Date.now() - t
+    const tailMs = Math.max(0, totalRunMs - Number(stats.phases?.totalWallMs ?? totalRunMs))
+    console.log(
+      renderIndexSummary(
+        {
+          totalMs: totalRunMs,
+          files: Number(files),
+          symbols: Number(symbols),
+          relationships: Number(rels),
+          imports: importsCount,
+          byLanguage: stats.phases?.byLanguage,
+          phases: stats.phases?.postProcessingPhases,
+          parsePhases: {
+            discoveryMs: stats.phases?.discoveryMs,
+            parseMs: stats.phases?.parseMs,
+            deriveMs: stats.phases?.postProcessingMs,
+          },
+          tailMs,
+          embedVerdict: embedVerdictLine,
+          embedModels: embModels,
+          embedMixed: embModels.length > 1,
+          breakdown: stats.summary
+            ? {
+                newlyParsed: Number(stats.summary.newlyParsed ?? 0),
+                unchanged: Number(stats.summary.unchanged ?? 0),
+                skipped: Number(stats.summary.skipped ?? 0),
+                symbolLoss: Number(stats.summary.symbolLoss ?? 0),
+                errors: Number(stats.summary.errors ?? 0),
+                timeouts: Number(stats.summary.timeouts ?? 0),
+                cancelled: Number(stats.summary.cancelled ?? 0),
+              }
+            : undefined,
+          derivedFailed: (stats.phases?.postProcessingPhases?.filter((p) => p.outcome === "failed").length ?? 0) > 0,
+          unresolvedRelationships:
+            stats.summary && Number(stats.summary.unresolvedRelationships ?? -1) >= 0
+              ? Number(stats.summary.unresolvedRelationships)
+              : undefined,
+        },
+        S,
+      ),
+    )
+  }
   // Close the loop the way the product promises: say how long it took, and when
   // that is long enough that the user should suspect a hang, tell them who to
   // tell. Skipped entirely for a cancelled run — a cancelled index did not
@@ -700,107 +795,32 @@ async function cmdIndex(
   if (stats.cancelled) {
     console.log(`⏸ index cancelled after ${secs}s — progress saved. Resume with: bb index --resume`)
   }
+  // THE EXIT CODE IS THE CALLER'S CONTRACT; THE REPORT IS THE USER'S. The derived/consistency
+  // state used to be printed here as four separate bracketed lines, after the progress block, so
+  // one run produced two reports that could not see each other. `renderIndexSummary` above now
+  // owns the derived/consistency rows (and the `breakdown:` line verbatim, which is the line
+  // script/verify-docs-indexing.ts and script/verify-index-file-scope.ts match on), so what
+  // remains here is ONLY the exit code — a partial index is a failure of this command even when
+  // every number on screen reads clean.
+  //
+  // `derived: <pass>` is still printed by the renderer's honesty lines; the code below must not
+  // depend on the string form, because a run whose `derivedPass` was never written has no line and
+  // still must not exit 0 on a failed phase.
   const fallbackFiles = Object.values(stats.phases?.byLanguage ?? {}).reduce((total, language) => total + language.fallback, 0)
   if (fallbackFiles > 0) {
     console.log(yellow(`  AST analysis degraded for ${fallbackFiles} file(s). Regex-derived graph edges are marked inferred.`, S))
   }
   if (stats.summary) {
     const s = stats.summary
-    console.log(`  breakdown: ${s.newlyParsed} newly parsed | ${s.unchanged} unchanged | ${s.skipped} skipped | ${s.symbolLoss} symbol-loss (parsed 0 symbols) | ${s.errors} errors | ${s.timeouts} timeouts${s.cancelled ? ` | ${s.cancelled} cancelled` : ""}`)
-    // The parse mode is part of the breakdown, because losing the worker pool is
-    // a degradation a user can act on and nothing else on this line reveals it.
-    // Measured by SIGKILLing workers mid-run: the fork test fails, the run falls
-    // back to in-process parsing and indexes every file correctly — but takes
-    // ~72s against a much faster pool-backed run, while every number above reads
-    // pristine (`workerCount: 0, retries: 0, errors: 0, timeouts: 0`). It is the
-    // same shape as the derived/consistency line: a real fact with no number.
-    // A persisted run that predates this field has no parse mode, and a run
-    // whose producer was removed has `undefined`. Neither is evidence that the
-    // pool ran. Routing the unknown case into the pool branch made the line
-    // assert "parsed with the worker pool (unknown)" — a claim the line had just
-    // admitted it could not support. Say what is actually known instead.
-    const parseMode = s.parseMode
-    // A run that parsed NOTHING did not use any parser, so claiming a parse mode
-    // is a claim about something that did not happen. `bb index` on an empty
-    // directory printed "parsed with the worker pool" — the fork probe had
-    // succeeded, so `parseMode` was set, but no file was ever handed to a
-    // worker. Same failure class as the phantom "unresolved relationships".
-    const parsedAnything = Number(s.newlyParsed ?? 0) > 0
-    if (!parsedAnything) {
-      console.log("  parsed nothing — no files needed parsing, so no parse mode was used")
-    } else if (parseMode === "in-process") {
-      console.log("  parsed in-process — the worker pool was unavailable, so this run was serial and is correspondingly slower")
-    } else if (parseMode === "worker-pool") {
-      console.log("  parsed with the worker pool")
-    } else {
-      console.log("  parsed: mode not recorded for this run (pre-dates the parseMode field)")
-    }
-    // M40.A2: honest derived-data reporting — never let a run imply its
-    // relationships/enrichment/gravity/taints/health are current when they
-    // were deferred.
     const derived = s.derivedPass ?? "deferred"
-    // M40.A2's intent was "never let a run imply its relationships/enrichment/
-    // gravity/taints/health are current when they were deferred". It could not be
-    // kept, because `derivedPass` says WHICH pass ran and nothing said whether the
-    // index ended up CONSISTENT — so the note for `skipped-unchanged` asserted
-    // "untouched and consistent" on the strength of nothing.
-    //
-    // Measured, in the case a user actually meets: cancel a 60-file index
-    // mid-run, then `bb index --resume`. The cancel interrupts relationship
-    // resolution and leaves 16 relationships with `target_symbol_id IS NULL`.
-    // The resume parses nothing, so its pass is `skipped-unchanged`; the
-    // relationship COUNT recovers to the clean index's 180, so every count on
-    // screen reads healthy; and those 16 edges are still unattached. Only
-    // `bb index --post` resolves them.
-    //
-    // So the pass is reported as before, and CONSISTENCY is reported as a
-    // measurement — a count taken from the store after the run, with the
-    // remediation named when it is non-zero.
     const unresolved = Number(s.unresolvedRelationships ?? -1)
-    const derivedNote: Record<string, string> = {
-      full: "derived data fully re-processed",
-      bounded: "derived data re-processed for touched files (bounded pass)",
-      deferred: "derived data deferred — run: bb index --post",
-      "skipped-unchanged": "no files parsed, so no derived pass ran",
-      // A derived phase threw. MEASURED with a fault injected into the resolution
-      // pass: the run used to print "full (derived data fully re-processed)" with
-      // a WARN in the log and exit 0, and `bb index --post` printed the same
-      // condition as a success. Same remediation as stale derived data.
-      partial: "at least one derived phase FAILED, so the derived data is incomplete",
-    }
-    console.log(`  derived: ${derived} (${derivedNote[derived] ?? derived})`)
     if (derived === "partial") {
       // `--post` already refuses to call such an index complete, and exits
       // non-zero. The main path said nothing and exited 0, so one condition was
       // reported as success on one path and as failure on the other.
-      console.error("  ✗ a derived phase failed — index marked partial. Run: bb index --post")
       process.exitCode = 1
     }
-    if (unresolved === 0) {
-      console.log(
-        "  consistency: every internal relationship is attached to a symbol (external references are attached to an external identity, which is correct)",
-      )
-    } else if (unresolved > 0) {
-      // Present as rows, absent as edges: traversal reads these as missing, so
-      // they UNDER-report, and the relationship count does not show it.
-      //
-      // This counts only relationships with no symbol AND no external identity
-      // on either end. External references are excluded because a null
-      // target_symbol_id is how an external edge is correctly represented —
-      // the previous wording counted those as failures and advised `bb index
-      // --post`, which cannot resolve them. On a healthy 7,220-file index that
-      // printed 28,139 phantom "unresolved relationships".
-      console.log(
-        `  consistency: ${unresolved} internal relationship(s) are attached to neither a symbol nor an external reference — they are counted above but read as edges by no traversal. Run: bb index --post`,
-      )
-    } else {
-      // The count is absent (a run persisted before this measurement existed).
-      // Printing NOTHING here is a real gap, not a neutral one: "no line" and
-      // "checked, nothing found" look identical on a terminal, so a reader takes
-      // the absence as the all-clear. Name the check as not run.
-      console.log("  consistency: not measured for this run (pre-dates the unresolved-relationship count)")
-    }
-    if (stats.m40Bounded) {
+  if (stats.m40Bounded) {
       const b = stats.m40Bounded
       const parts = [`${b.touchedSymbols} symbols touched`]
       if (b.repairedInEdges > 0) parts.push(`${b.repairedInEdges} cross-file edges restored`)
