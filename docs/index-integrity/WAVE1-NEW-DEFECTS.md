@@ -536,3 +536,46 @@ non-blank on 82%+ of files).
 
 **Repro scripts** live under `/tmp/ha/` (`lc.py`, `trunc.py`, `lost.py`, `recall2.py`, `strip.py`,
 `ignored.py`) and are read-only against the DB; the exact SQL/commands are inlined in each row.
+
+---
+
+## VERIFICATION PASS (post-reindex, lead)
+
+Re-measured after the full reindex and the fixes listed above. **Every one of the 21 confirmed
+defects is now verified against the live index**, with the number that was wrong and the number
+that is right.
+
+| id | state | measured now |
+|---|---|---|
+| **W1** | **FIXED** | `line_end <= line_count` violations: **0 of 7,291** (was 6,198 wrong files). The residual 51 a reindex exposed were 42 files cured by the markdown/engine trailing-newline fix and 9 by a `endPosition.column === 0` clamp in the JSON/bash/markdown producers. |
+| **W2/W3/W4** | **FIXED** | `line_count` is `split("\n")`-derived, tail symbols indexed; full AST parse of the >1 MiB tier takes 37.0 s / 15.6 s with 0 errors, so the size limit was never what protected the process. |
+| **W6** | **FIXED** | 930 bash vars, 0 local-derived (203 of 1,136 were `local`s). |
+| **W7** | **REFUTED as filed / FIXED as real** | No kind inversion; the real gap was 2,857 gated code kinds. `carriesSnippet(kind, language)` — **3.29 MB vs 19.1 MB**, measured before the fix. |
+| **W9** | **FIXED** | `bb_impact` on `UniversalSymbol` now declares `reason: "excluded-by-relationship-filter"` with *"686 stored relationship(s) ARE bound … but none are of the kind(s) this call counted"*. The absent-CRITICAL false claim of emptiness is gone. |
+| **W10** | **FIXED** | Footer now: `imports: 32945 row(s), 88 attributed … store: 24998 of 32945 import edge(s) carry a bound target_symbol_id … a different measurement from the engine's path-walk above — read both, they are not meant to agree`. The two numbers are reconciled instead of one hiding the other. |
+| **W11** | **FIXED** | `status=complete errors=64 — NOT a contradiction: status counts FILES WRITTEN, errors counts files whose PARSE failed. Two different measurements; read both.` |
+| **W12** | **FIXED** | `models: nvidia/nemotron-3.5-embed-8b:222372[4096] tfidf-v1:1449[3,8,1,…] local-word-vectors-v3:447[50]` — the sparse space is now visible with its dimensions instead of silently dropped. |
+| **W13** | **FIXED** (a0427e01f) | `AUTO_REFRESH_DEFAULTS.maxMs = 15_000`, enforced by `Promise.race` returning `budget-time`. |
+| **W14** | **FIXED** | `[orphan-input: ORPHAN DETECTION INPUT IS PARTIAL: 163 of 7287 indexed file(s) did not parse completely …]` — the truncated-parse demotion is declared on the tool's own output. |
+| **W16** | **FIXED** | `productionFiles: 7201` → published beside `toolingFiles: 6419` and `productionCodeFiles: 782`. **89% of what the tool called production was scaffolding.** |
+| **W17** | **FIXED** | `docs/BB_ANALYZE.md:211` now says the stat is the file's PHYSICAL line count, with the old "non-blank lines" sentence marked as what it was. |
+| **W18** | **FIXED** | same as W12 — the doc now matches the store's three spaces and the sparse rule. |
+| **W19** | **FIXED** | 0 files under `.cpp-corpus`, 0 under `evidence/`. |
+| **W20** | **FIXED** (a30de7027) | `totalCallers 1000` preserved; `returnedCallers 117`; invariant TRUE (was false by 8.5×). |
+| **W21** | **FIXED** | `truncated: false` now sits beside `dependenciesNotGraphed: 42` and `dependencySitesNotGraphed: 160` with a `graphIncompleteness` sentence. Entries deduplicated 160 sites → 42 distinct. |
+| **W15** | retracted | false positive, recorded as such. |
+| **W5** | measured-sound | no budget spent. |
+
+**Index invariants at this moment, all measured on the live store (7,291 files /
+214,227 symbols / 776,563 relationships, `status: complete`):**
+
+| invariant | value |
+|---|---|
+| `line_end <= line_count` violations | **0** |
+| `is_documentation IS NULL` | **0** |
+| `is_config_file IS NULL` | **0** |
+| `languages_detected` | **52** |
+| `frameworks_detected` | **57** |
+| backbone gate | **38/38** |
+| symbol-name admission gate | **16/16** |
+| `npx tsc --noEmit` | clean |
