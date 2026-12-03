@@ -35,11 +35,19 @@ import {
   type EmbeddingSetupProblem,
 } from "./embedding-config"
 import { classifyStatus, observedEmbeddingFailures, probeEmbeddingEndpoint, type EmbeddingFailureKind } from "./openai-embed"
-import { LOCAL_VECTOR_DIMENSION } from "./local-embed"
 import { SemanticEngine } from "./engine"
 import type { SetupShowState, TierId, TierView } from "../../setup/setup-show"
 
-export type EmbeddingLayerRole = "disabled" | "primary" | "fallback" | "local"
+/** Which layer of the chain, if any, a query can be embedded with.
+ *
+ *  `"local"` was REMOVED with the local word-vector space (wave 2). It described
+ *  a 50-dimension space covering 367 of 214,235 symbols = 0.17% that answered
+ *  whenever the provider timed out — the degradation this removal exists to end.
+ *  Keeping the label in the union would let a caller keep constructing a layer
+ *  that claims a space nothing can fill; a name that cannot be built is a bug the
+ *  type system should refuse, not a branch to be handled.
+ */
+export type EmbeddingLayerRole = "disabled" | "primary" | "fallback"
 
 export interface EmbeddingChainLayer {
   /** 0..3 — the order bb actually tries them. */
@@ -126,19 +134,20 @@ export interface EmbeddingDiagnosis {
   tierOrderDisagreement: TierOrderDisagreement | null
 }
 
-/** Where the local layer's model label lives, so the two cannot drift in text. */
-/**
- * The stored label for the local layer.
+/** WHERE THE LOCAL LABEL USED TO LIVE, AND WHY IT IS GONE.
  *
- * Read from the engine rather than written here: the previous value was a
- * hand-written string, `local-word-vectors`, plus a parenthetical telling the
- * reader to go find `SemanticEngine.LOCAL_MODEL_LABEL` for the real one. That is
- * the exact false-claim class this codebase cares about — a label that does not
- * match what is stored (the stored one is `local-word-vectors-v3`), printed in a
- * field whose job is to name the model. It also drifted once already, which is
- * why the constant is now imported rather than restated.
+ *  This was `const LOCAL_LABEL_HINT = SemanticEngine.LOCAL_MODEL_LABEL`, read
+ *  from the engine rather than restated so that the label the chain PRINTED
+ *  could not drift from the label the index STORED (`local-word-vectors-v3`
+ *  after the v2 tokenizer change). That indirection was correct and it is
+ *  removed rather than fixed: the space it named is gone, so there is no stored
+ *  label for the chain to print, and a constant kept around to name a space the
+ *  product cannot fill is the defect this wave exists to delete.
+ *
+ *  If an old index is ever described, the legacy rows are named by ENGINE.ts's
+ *  `LEGACY_LOCAL_MODEL_LABEL` at the one site that reads them (the pending
+ *  backfill finding), never by a second copy declared here.
  */
-const LOCAL_LABEL_HINT = SemanticEngine.LOCAL_MODEL_LABEL
 
 function sourceLabel(tier: TierId, field: "BASE_URL" | "MODEL" | "API_KEY"): string {
   return tier === "env" ? `env:BB_EMBEDDING_${field}` : `file:${tier}`
@@ -214,20 +223,23 @@ export function buildEmbeddingChain(state: SetupShowState, env: NodeJS.ProcessEn
     })
   }
 
-  // 3. Local word vectors. Always last, always available, and the reason the
-  //    chain has no dead end — so it is always shown, even when it is the only
-  //    thing that will actually run.
-  layers.push({
-    order: layers.length,
-    role: "local",
-    label: "local word vectors",
-    endpoint: "offline",
-    model: LOCAL_LABEL_HINT,
-    keyState: "not-required",
-    source: "built in",
-    active: true,
-    problems: [],
-  })
+  // 3. LOCAL WORD VECTORS — REMOVED, NOT LISTED.
+  //
+  // This used to push a third layer, `{ role: "local", label: "local word
+  // vectors", endpoint: "offline", active: true }`, described as "always last,
+  // always available, and the reason the chain has no dead end". That last claim
+  // was the defect: `active: true` on a chain entry is a statement that bb WILL
+  // use this layer, and the space it named held 367 of 214,235 symbols = 0.17%
+  // coverage. A user reading the chain was told a working fallback existed
+  // underneath their broken provider; what actually happened is that a question
+  // was embedded in the 50-dimension space and ranked over 0.17% of the index
+  // as if that were a semantic answer.
+  //
+  // The space is gone (local-embed.ts), so nothing may advertise it. The chain
+  // now ends when the configured providers end. That is the honest shape: with no
+  // usable provider there is no vector answer, and the keyword path (FTS,
+  // 214,122 symbols = 99.9%) is a DIFFERENT capability, declared as such — see
+  // `embeddingChainVerdict()` for the three states a reader can actually be in.
 
   return layers
 }
@@ -377,24 +389,64 @@ export function severityOf(problem: EmbeddingSetupProblem): EmbeddingProblemSeve
  * One line per layer, for a surface with no room for the aligned block
  * `bb doctor` prints. Returns [] for an empty chain rather than a blank line,
  * so a caller can splice it unconditionally.
+ *
+ * There is no special case for a local layer any more, because there are no
+ * local layers: every entry is a provider with a real model label and a key
+ * state. The old ternary that appended `-dim` for `role === "local"` hardcoded a
+ * width the product no longer emits.
  */
 export function renderChainSummary(diagnosis: EmbeddingDiagnosis): string[] {
   return diagnosis.chain.map((l) => {
     const mark = l.active ? "→" : " "
-    const target = l.role === "local" ? `${l.endpoint} · ${LOCAL_VECTOR_DIMENSION}-dim` : `${l.endpoint} · ${l.model}`
-    const key = l.role === "local" || l.role === "disabled" ? "" : ` · key ${l.keyState}`
-    return `  ${mark} ${l.order + 1}. ${l.label}: ${target}${key}  [${l.source}]`
+    const key = l.role === "disabled" ? "" : ` · key ${l.keyState}`
+    return `  ${mark} ${l.order + 1}. ${l.label}: ${l.endpoint} · ${l.model}${key}  [${l.source}]`
   })
 }
 
-/** The one-word verdict `bb setup show` prints above the chain. */
+/**
+ * The one-word verdict `bb setup show` prints above the chain.
+ *
+ * THREE HONEST STATES, and the "no key" one is SUPPORTED MODE, not an error:
+ *
+ *   1. `disabled (BB_EMBEDDING_DISABLED)` — the kill switch is on.
+ *   2. `remote ready` / `remote ready (primary + fallback)` — a provider is
+ *      configured AND structurally usable, so a query is embedded by it.
+ *   3. `keyword-only (no key)` / `keyword-only (provider timed out)` — there is
+ *      no vector answer available, and the read path searches
+ *      `brain_symbol_content_fts` (214,122 of 214,235 symbols = 99.9%) LEXICALLY.
+ *
+ * State 3 used to read "semantic search degrades to local word vectors", which
+ * named a 50-dimension space covering 0.17% of the index as if it were the thing
+ * answering. It was not: a keyword query over 99.9% of the corpus is a far better
+ * answer than a cosine ranking over 0.17%, and the two must not be described as
+ * the same capability. "Keyword-only" is the honest name for it, and it is a
+ * fully supported mode — a user with no key configured loses nothing that ever
+ * worked.
+ */
 export function embeddingChainVerdict(diagnosis: EmbeddingDiagnosis): string {
-  if (diagnosis.disabled) return "disabled (BB_EMBEDDING_DISABLED) — local word vectors only"
+  if (diagnosis.disabled) return "disabled (BB_EMBEDDING_DISABLED) — keyword-only mode is fully supported"
   if (diagnosis.remoteReady) return diagnosis.fallbackConfigured
     ? "remote ready (primary + fallback)"
     : "remote ready"
-  return "remote NOT usable — semantic search degrades to local word vectors"
+  // A provider that is configured but not ready is a DIFFERENT state from having
+  // no key at all, and the fixes differ: one is a timeout/outage to retry, the
+  // other is `bb setup` to add a key. Reporting both as "no key" would send a
+  // user with a valid-but-slow provider to re-enter a key that already works.
+  const timedOut = diagnosis.observedFailures.some((f) => f.kind === "timeout" || f.kind === "rate_limit" || f.kind === "server" || f.kind === "network")
+  const anyKey = diagnosis.chain.some((l) => l.keyState === "present")
+  if (diagnosis.configured && timedOut) return "keyword-only (provider timed out)"
+  if (!diagnosis.configured || !anyKey) return "keyword-only (no key) — fully supported; run bb setup to add one"
+  return "keyword-only (provider not reachable)"
 }
 
-/** The dimension the local layer emits — for a report that states it. */
-export const LOCAL_DIMENSION = LOCAL_VECTOR_DIMENSION
+/**
+ * The dimension the local layer emits — REMOVED, and the export is gone with it.
+ *
+ * It was `export const LOCAL_DIMENSION = LOCAL_VECTOR_DIMENSION`, a stable name
+ * so a report could state the width of the offline space. That space is removed
+ * (local-embed.ts), so there is no local layer and no width to state; keeping an
+ * exported dimension would let a caller keep printing "50-dim" beside a space
+ * that cannot be filled. A constant that names a deleted thing fails at compile
+ * time here, which is the point: every site that used it has been walked and
+ * fixed, and a future caller cannot silently resurrect the claim.
+ */
