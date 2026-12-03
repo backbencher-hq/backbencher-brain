@@ -10,13 +10,13 @@
       "rule": "the admitted set is the GIT-TRACKED set: per-checkout `git ls-files` over $PWD/.corpus, extensions js,mjs,cjs,jsx from the router's one table, files present on disk and at most 1 MiB"
     },
     "resolvedScope": "the file's OWN PROJECT (production's scope; index=yes — the analyzer sees one file at a time, and the arbiter holds the project)",
-    "measuredEdges": 1621505,
+    "measuredEdges": 1655324,
     "slices": 1,
     "closure": {
-      "resolved": 232389,
-      "external": 122203,
-      "ambiguous": 104332,
-      "otherUnresolved": 439519,
+      "resolved": 233355,
+      "external": 124138,
+      "ambiguous": 105320,
+      "otherUnresolved": 448657,
       "unclassed": 0,
       "exact": true
     },
@@ -24,25 +24,25 @@
   },
   "types": {
     "calls": {
-      "edges": 725379,
-      "resolved": 109061,
-      "external": 71399,
-      "ambiguous": 73000,
-      "otherUnresolved": 471919,
+      "edges": 740325,
+      "resolved": 109723,
+      "external": 72845,
+      "ambiguous": 73884,
+      "otherUnresolved": 483873,
       "unclassed": 0,
-      "_ambKind": 34614,
+      "_ambKind": 34823,
       "_collRes": 0,
       "closure": {
-        "edges": 725379,
-        "resolved": 109061,
+        "edges": 740325,
+        "resolved": 109723,
         "collRes": 0,
-        "ambDecl": 73000,
-        "ambKind": 34614,
-        "unresolved": 272289,
-        "extOK": 71399,
+        "ambDecl": 73884,
+        "ambKind": 34823,
+        "unresolved": 278327,
+        "extOK": 72845,
         "extUnk": 0,
         "extFAIL": 0,
-        "bindOK": 199630,
+        "bindOK": 205546,
         "bindUnk": 0,
         "bindFAIL": 0,
         "causeOK": 0,
@@ -50,25 +50,25 @@
       }
     },
     "uses": {
-      "edges": 769128,
-      "resolved": 63583,
-      "external": 30228,
-      "ambiguous": 28081,
-      "otherUnresolved": 647236,
+      "edges": 787386,
+      "resolved": 63749,
+      "external": 30711,
+      "ambiguous": 28181,
+      "otherUnresolved": 664745,
       "unclassed": 0,
-      "_ambKind": 15075,
+      "_ambKind": 15107,
       "_collRes": 0,
       "closure": {
-        "edges": 769128,
-        "resolved": 63583,
+        "edges": 787386,
+        "resolved": 63749,
         "collRes": 0,
-        "ambDecl": 28081,
-        "ambKind": 15075,
-        "unresolved": 148765,
-        "extOK": 30228,
+        "ambDecl": 28181,
+        "ambKind": 15107,
+        "unresolved": 151583,
+        "extOK": 30711,
         "extUnk": 0,
         "extFAIL": 0,
-        "bindOK": 498471,
+        "bindOK": 513162,
         "bindUnk": 0,
         "bindFAIL": 0,
         "causeOK": 0,
@@ -76,18 +76,18 @@
       }
     },
     "contains": {
-      "edges": 31562,
-      "resolved": 31562,
+      "edges": 31700,
+      "resolved": 31700,
       "external": 0,
       "ambiguous": 0,
       "otherUnresolved": 0,
       "unclassed": 0,
       "_ambKind": 0,
-      "_collRes": 24931,
+      "_collRes": 25003,
       "closure": {
-        "edges": 31562,
-        "resolved": 31562,
-        "collRes": 24931,
+        "edges": 31700,
+        "resolved": 31700,
+        "collRes": 25003,
         "ambDecl": 0,
         "ambKind": 0,
         "unresolved": 0,
@@ -128,25 +128,25 @@
       }
     },
     "references": {
-      "edges": 1426,
+      "edges": 1459,
       "resolved": 311,
-      "external": 218,
-      "ambiguous": 12,
-      "otherUnresolved": 885,
+      "external": 224,
+      "ambiguous": 13,
+      "otherUnresolved": 911,
       "unclassed": 0,
-      "_ambKind": 3,
+      "_ambKind": 4,
       "_collRes": 0,
       "closure": {
-        "edges": 1426,
+        "edges": 1459,
         "resolved": 311,
         "collRes": 0,
-        "ambDecl": 12,
-        "ambKind": 3,
-        "unresolved": 354,
-        "extOK": 218,
+        "ambDecl": 13,
+        "ambKind": 4,
+        "unresolved": 360,
+        "extOK": 224,
         "extUnk": 0,
         "extFAIL": 0,
-        "bindOK": 531,
+        "bindOK": 551,
         "bindUnk": 0,
         "bindFAIL": 0,
         "causeOK": 0,
@@ -154,16 +154,16 @@
       }
     },
     "exports": {
-      "edges": 15876,
+      "edges": 15877,
       "resolved": 7647,
       "external": 0,
       "ambiguous": 396,
-      "otherUnresolved": 7833,
+      "otherUnresolved": 7834,
       "unclassed": 0,
       "_ambKind": 108,
       "_collRes": 0,
       "closure": {
-        "edges": 15876,
+        "edges": 15877,
         "resolved": 7647,
         "collRes": 0,
         "ambDecl": 396,
@@ -172,7 +172,7 @@
         "extOK": 0,
         "extUnk": 0,
         "extFAIL": 0,
-        "bindOK": 7365,
+        "bindOK": 7366,
         "bindUnk": 0,
         "bindFAIL": 0,
         "causeOK": 0,
@@ -258,25 +258,25 @@
       }
     },
     "instantiates": {
-      "edges": 17100,
+      "edges": 17543,
       "resolved": 4551,
       "external": 0,
-      "ambiguous": 207,
-      "otherUnresolved": 12342,
+      "ambiguous": 210,
+      "otherUnresolved": 12782,
       "unclassed": 0,
-      "_ambKind": 110,
+      "_ambKind": 111,
       "_collRes": 0,
       "closure": {
-        "edges": 17100,
+        "edges": 17543,
         "resolved": 4551,
         "collRes": 0,
-        "ambDecl": 207,
-        "ambKind": 110,
-        "unresolved": 3406,
+        "ambDecl": 210,
+        "ambKind": 111,
+        "unresolved": 3682,
         "extOK": 0,
         "extUnk": 0,
         "extFAIL": 0,
-        "bindOK": 8936,
+        "bindOK": 9100,
         "bindUnk": 0,
         "bindFAIL": 0,
         "causeOK": 0,
@@ -391,20 +391,20 @@
   "causeRulings": {
     "calls_targets_not_decidable_from_the_published_name": {
       "population": "parsed=12394/12394 admitted=12394 exts=js,mjs,cjs,jsx index=yes",
-      "count": 345289,
-      "what": "calls: 109061 of 725379 edges resolved; the remaining 345289 are 73000 ambiguous + 272289 unresolved (TABLE 1's own columns, summed over 1 slices — EXACT, not sampled). NOT COUNTED HERE, because they are not a wall: 199630 edge(s) are SPELLED as a binding and 0 carry a DECLARED cause — both are verified outcomes the gate counts in the closure beside resolved, and adding them to a ruling's count is the over-count this generator shipped until 2026-12-03. a call edge whose target is a NAME ONLY (`Clone`, `Errorf`, `Encode`, `Do`): the language lets many types declare the same method name and a call is disambiguated by its RECEIVER, which the published target spelling does not carry — so the arbiter sees several declarations of that name and the row is ambiguous, not wrong. The unresolved tail is calls into packages outside the admitted set. The arm's worklist samples the ambiguous/unresolved names for this type: `update`, `reset`, `getStyle`, `next`, `closest`, `setAttribute`, `removeAttribute`, `addClass`.",
+      "count": 352211,
+      "what": "calls: 109723 of 740325 edges resolved; the remaining 352211 are 73884 ambiguous + 278327 unresolved (TABLE 1's own columns, summed over 1 slices — EXACT, not sampled). NOT COUNTED HERE, because they are not a wall: 205546 edge(s) are SPELLED as a binding and 0 carry a DECLARED cause — both are verified outcomes the gate counts in the closure beside resolved, and adding them to a ruling's count is the over-count this generator shipped until 2026-12-03. a call edge whose target is a NAME ONLY (`Clone`, `Errorf`, `Encode`, `Do`): the language lets many types declare the same method name and a call is disambiguated by its RECEIVER, which the published target spelling does not carry — so the arbiter sees several declarations of that name and the row is ambiguous, not wrong. The unresolved tail is calls into packages outside the admitted set. The arm's worklist samples the ambiguous/unresolved names for this type: `update`, `reset`, `getStyle`, `next`, `closest`, `setAttribute`, `removeAttribute`, `addClass`.",
       "falsifier": {
         "run": "npx tsx script/m14/incoming-gate.ts javascript 0 (the whole population in one process) — TABLE 1's ambiguous + unresolved + bindOK + causeOK columns for calls are the count",
-        "wouldFail": "a run in which one of those 345289 edges resolves (the count falls) or one of the sampled names resolves to a SINGLE declaration — either would mean the wall was the run's scope, not the corpus's name collisions."
+        "wouldFail": "a run in which one of those 352211 edges resolves (the count falls) or one of the sampled names resolves to a SINGLE declaration — either would mean the wall was the run's scope, not the corpus's name collisions."
       }
     },
     "uses_targets_not_decidable_from_the_published_name": {
       "population": "parsed=12394/12394 admitted=12394 exts=js,mjs,cjs,jsx index=yes",
-      "count": 176846,
-      "what": "uses: 63583 of 769128 edges resolved; the remaining 176846 are 28081 ambiguous + 148765 unresolved (TABLE 1's own columns, summed over 1 slices — EXACT, not sampled). NOT COUNTED HERE, because they are not a wall: 498471 edge(s) are SPELLED as a binding and 0 carry a DECLARED cause — both are verified outcomes the gate counts in the closure beside resolved, and adding them to a ruling's count is the over-count this generator shipped until 2026-12-03. a `uses` edge whose target name is declared in several files of the project or in none of them (a field or package-level name read across files): the analyzer's scope is PER FILE, so a name it cannot see declared here is stated rather than resolved. The arm's worklist samples the ambiguous/unresolved names for this type: `constructor`, `reset`, `x`, `$`, `el`, `classList`, `innerText`, `style`.",
+      "count": 179764,
+      "what": "uses: 63749 of 787386 edges resolved; the remaining 179764 are 28181 ambiguous + 151583 unresolved (TABLE 1's own columns, summed over 1 slices — EXACT, not sampled). NOT COUNTED HERE, because they are not a wall: 513162 edge(s) are SPELLED as a binding and 0 carry a DECLARED cause — both are verified outcomes the gate counts in the closure beside resolved, and adding them to a ruling's count is the over-count this generator shipped until 2026-12-03. a `uses` edge whose target name is declared in several files of the project or in none of them (a field or package-level name read across files): the analyzer's scope is PER FILE, so a name it cannot see declared here is stated rather than resolved. The arm's worklist samples the ambiguous/unresolved names for this type: `constructor`, `reset`, `x`, `$`, `el`, `classList`, `innerText`, `style`.",
       "falsifier": {
         "run": "npx tsx script/m14/incoming-gate.ts javascript 0 (the whole population in one process) — TABLE 1's ambiguous + unresolved + bindOK + causeOK columns for uses are the count",
-        "wouldFail": "a run in which one of those 176846 edges resolves (the count falls) or one of the sampled names resolves to a SINGLE declaration — either would mean the wall was the run's scope, not the corpus's name collisions."
+        "wouldFail": "a run in which one of those 179764 edges resolves (the count falls) or one of the sampled names resolves to a SINGLE declaration — either would mean the wall was the run's scope, not the corpus's name collisions."
       }
     },
     "imports_targets_not_decidable_from_the_published_name": {
@@ -418,17 +418,17 @@
     },
     "references_targets_not_decidable_from_the_published_name": {
       "population": "parsed=12394/12394 admitted=12394 exts=js,mjs,cjs,jsx index=yes",
-      "count": 366,
-      "what": "references: 311 of 1426 edges resolved; the remaining 366 are 12 ambiguous + 354 unresolved (TABLE 1's own columns, summed over 1 slices — EXACT, not sampled). NOT COUNTED HERE, because they are not a wall: 531 edge(s) are SPELLED as a binding and 0 carry a DECLARED cause — both are verified outcomes the gate counts in the closure beside resolved, and adding them to a ruling's count is the over-count this generator shipped until 2026-12-03. a reference whose target name is declared several times in the project, or nowhere in it: the read is a NAME, and the file-scoped analyzer can only answer for names it can see. The arm's worklist samples the ambiguous/unresolved names for this type: `constructor`, `c`, `Stack`, `$`, `HTMLIFrameElement`, `HTMLElement`, `Element`, `Node`.",
+      "count": 373,
+      "what": "references: 311 of 1459 edges resolved; the remaining 373 are 13 ambiguous + 360 unresolved (TABLE 1's own columns, summed over 1 slices — EXACT, not sampled). NOT COUNTED HERE, because they are not a wall: 551 edge(s) are SPELLED as a binding and 0 carry a DECLARED cause — both are verified outcomes the gate counts in the closure beside resolved, and adding them to a ruling's count is the over-count this generator shipped until 2026-12-03. a reference whose target name is declared several times in the project, or nowhere in it: the read is a NAME, and the file-scoped analyzer can only answer for names it can see. The arm's worklist samples the ambiguous/unresolved names for this type: `constructor`, `c`, `Stack`, `$`, `HTMLIFrameElement`, `HTMLElement`, `Element`, `Node`.",
       "falsifier": {
         "run": "npx tsx script/m14/incoming-gate.ts javascript 0 (the whole population in one process) — TABLE 1's ambiguous + unresolved + bindOK + causeOK columns for references are the count",
-        "wouldFail": "a run in which one of those 366 edges resolves (the count falls) or one of the sampled names resolves to a SINGLE declaration — either would mean the wall was the run's scope, not the corpus's name collisions."
+        "wouldFail": "a run in which one of those 373 edges resolves (the count falls) or one of the sampled names resolves to a SINGLE declaration — either would mean the wall was the run's scope, not the corpus's name collisions."
       }
     },
     "exports_targets_not_decidable_from_the_published_name": {
       "population": "parsed=12394/12394 admitted=12394 exts=js,mjs,cjs,jsx index=yes",
       "count": 864,
-      "what": "exports: 7647 of 15876 edges resolved; the remaining 864 are 396 ambiguous + 468 unresolved (TABLE 1's own columns, summed over 1 slices — EXACT, not sampled). NOT COUNTED HERE, because they are not a wall: 7365 edge(s) are SPELLED as a binding and 0 carry a DECLARED cause — both are verified outcomes the gate counts in the closure beside resolved, and adding them to a ruling's count is the over-count this generator shipped until 2026-12-03. an export whose target name collides across the project: the exported declaration exists, but the arbiter cannot pick which one the name means. The arm's worklist samples the ambiguous/unresolved names for this type: `Alert`, `Button`, `Carousel`, `Collapse`, `default`, `C`, `pages`, `d3`.",
+      "what": "exports: 7647 of 15877 edges resolved; the remaining 864 are 396 ambiguous + 468 unresolved (TABLE 1's own columns, summed over 1 slices — EXACT, not sampled). NOT COUNTED HERE, because they are not a wall: 7366 edge(s) are SPELLED as a binding and 0 carry a DECLARED cause — both are verified outcomes the gate counts in the closure beside resolved, and adding them to a ruling's count is the over-count this generator shipped until 2026-12-03. an export whose target name collides across the project: the exported declaration exists, but the arbiter cannot pick which one the name means. The arm's worklist samples the ambiguous/unresolved names for this type: `Alert`, `Button`, `Carousel`, `Collapse`, `default`, `C`, `pages`, `d3`.",
       "falsifier": {
         "run": "npx tsx script/m14/incoming-gate.ts javascript 0 (the whole population in one process) — TABLE 1's ambiguous + unresolved + bindOK + causeOK columns for exports are the count",
         "wouldFail": "a run in which one of those 864 edges resolves (the count falls) or one of the sampled names resolves to a SINGLE declaration — either would mean the wall was the run's scope, not the corpus's name collisions."
@@ -445,11 +445,11 @@
     },
     "instantiates_targets_not_decidable_from_the_published_name": {
       "population": "parsed=12394/12394 admitted=12394 exts=js,mjs,cjs,jsx index=yes",
-      "count": 3613,
-      "what": "instantiates: 4551 of 17100 edges resolved; the remaining 3613 are 207 ambiguous + 3406 unresolved (TABLE 1's own columns, summed over 1 slices — EXACT, not sampled). NOT COUNTED HERE, because they are not a wall: 8936 edge(s) are SPELLED as a binding and 0 carry a DECLARED cause — both are verified outcomes the gate counts in the closure beside resolved, and adding them to a ruling's count is the over-count this generator shipped until 2026-12-03. the target names nothing this file declares. The arm's worklist samples the ambiguous/unresolved names for this type: `Tooltip`, `Popover`, `Toast`, `constructor`, `MiniSearch`, `Component`, `ActiveXObject`, `ReferenceError`.",
+      "count": 3892,
+      "what": "instantiates: 4551 of 17543 edges resolved; the remaining 3892 are 210 ambiguous + 3682 unresolved (TABLE 1's own columns, summed over 1 slices — EXACT, not sampled). NOT COUNTED HERE, because they are not a wall: 9100 edge(s) are SPELLED as a binding and 0 carry a DECLARED cause — both are verified outcomes the gate counts in the closure beside resolved, and adding them to a ruling's count is the over-count this generator shipped until 2026-12-03. the target names nothing this file declares. The arm's worklist samples the ambiguous/unresolved names for this type: `Tooltip`, `Popover`, `Toast`, `constructor`, `MiniSearch`, `Component`, `ActiveXObject`, `ReferenceError`.",
       "falsifier": {
         "run": "npx tsx script/m14/incoming-gate.ts javascript 0 (the whole population in one process) — TABLE 1's ambiguous + unresolved + bindOK + causeOK columns for instantiates are the count",
-        "wouldFail": "a run in which one of those 3613 edges resolves (the count falls) or one of the sampled names resolves to a SINGLE declaration — either would mean the wall was the run's scope, not the corpus's name collisions."
+        "wouldFail": "a run in which one of those 3892 edges resolves (the count falls) or one of the sampled names resolves to a SINGLE declaration — either would mean the wall was the run's scope, not the corpus's name collisions."
       }
     },
     "renders_targets_not_decidable_from_the_published_name": {
