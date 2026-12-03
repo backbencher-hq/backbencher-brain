@@ -4037,3 +4037,26 @@ and nothing in the output says so.**
 **This is the one finding of the round that invalidates other work rather than a number:** every javascript
 measurement taken during a busy period is a measurement of a smaller population, and **`degraded` is the only
 column that would say so — and clause 3 does not read it.**
+
+## R89d — THE GUARD IS IN, and it was verified by planting the defect rather than by reading the patch
+
+**`clause 3` now REFUSES a run with `degraded > 0`**, naming the degraded files. **Deliberately narrow:** only a
+run that **actually** degraded is refused, so every clean run's recorded verdict — all four merged languages
+included — **stands unchanged.**
+
+**BOTH ARMS, BY EXECUTION:**
+
+| arm | population | clause 3 | verdict |
+| --- | --- | --- | --- |
+| degraded **0** | 317-edge residual, 5 covering rulings (css, its declared `index=no`) | **ok** | correct — the guard is not a wall |
+| degraded **1** | same shaped population, same covering rulings | **FAIL** | correct — the guard fires and names the file |
+
+**The acceptance arm is the one that matters.** A guard that refuses everything also "catches" the defect, and
+this programme has produced five checks that could not fail; **an over-refusing guard is the same failure wearing
+the opposite mask.** `tsc` 0. Committed at `f252c46a2`.
+
+**What this does NOT fix, and it is now the largest open item:** the four merged languages — **css, scss, html,
+erlang — were all measured while the fleet was running.** Their declarations carry `index=no` (css) or
+`index=yes` (others), but **none of them records whether the run that produced its number degraded.** The guard
+refuses a degraded run *read*, so **re-running each of the four against the fixed gate is what tells you whether
+the number already published was the analyzer's or the fallback's.**
