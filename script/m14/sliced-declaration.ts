@@ -193,7 +193,36 @@ const censusAdmitted = Number(
 if (parsed !== admitted) { console.error(`REFUSED (4): the closure's parsed ${parsed} != admitted ${admitted}`); process.exit(4) }
 if (!Number.isFinite(censusAdmitted)) { console.error("REFUSED (4): no population source — pass --census or --expect-population"); process.exit(4) }
 if (admitted !== censusAdmitted) { console.error(`REFUSED (4): the arm's admitted ${admitted} != the declared population ${censusAdmitted} — two instruments over two populations`); process.exit(4) }
-const POP = `parsed=${admitted}/${admitted} admitted=${admitted} exts=${exts} index=no`
+// ★ THE INDEX ARM IS READ FROM THE SLICES, NOT HARDCODED (2026-12-03). This line read `index=no`
+// unconditionally, so EVERY declaration this generator ever wrote claimed the index-less arm —
+// whatever arm had actually been measured. The javascript lane measured that as a CLAUSE-3 WALL and
+// not a cosmetic bug: clause 3 restricts a ruling to rulings measured over THIS run's population, and
+// `index=yes`/`index=no` are different populations, so the gate refused all 10 of that lane's rulings
+// over a mismatch the DECLARATION invented. Re-deriving could not fix it: the generator would have
+// written `index=no` again over a real `--index` run, reproducing the defect exactly.
+//
+// WHERE THE FACT LIVES. The arm is stated on the gate's own text line
+//   `project index: USED — 93 repo index(es) (93 built, 0 from cache, 0 damaged) over 12394 file(s)`
+// or
+//   `project index: NOT USED — this is the per-file population …`
+// and NOWHERE ELSE: the gate's `--json` payload does not carry an index field at all (measured — its
+// keys are lang/population/verdict/reason/ambiguityMetric/resolutionScope/instrumentSelfTest/perType/
+// totals/totalsPooled, and `population` has no `index`). So it is read from the text, and a slice
+// whose text does not say is a REFUSAL rather than a default: a missing arm is not the index-less arm.
+const arms = new Set<string>()
+for (const s of keptSlices) {
+  const text = readFileSync(join(slicesDir, s.file), "utf8")
+  const used = /^project index: USED\b/m.test(text)
+  const notUsed = /^project index: NOT USED\b/m.test(text)
+  if (used && notUsed) { console.error(`REFUSED (4): ${s.file} says project index USED and NOT USED — two answers to one question`); process.exit(4) }
+  if (!used && !notUsed) { console.error(`REFUSED (4): ${s.file} carries no \`project index:\` line — a slice that does not state its arm cannot back a population declaration`); process.exit(4) }
+  arms.add(used ? "yes" : "no")
+}
+// A UNION MUST NOT MIX ARMS. Two slices measured on different arms are two populations, and summing
+// them would report a number over a population no single run ever parsed.
+if (arms.size !== 1) { console.error(`REFUSED (4): the slices mix index arms (${[...arms].join(", ")}) — a union is ONE arm`); process.exit(4) }
+const INDEX_ARM = [...arms][0]!
+const POP = `parsed=${admitted}/${admitted} admitted=${admitted} exts=${exts} index=${INDEX_ARM}`
 
 const types: Record<string, any> = {}
 for (const l of LABELS) {
@@ -243,14 +272,25 @@ const CAUSE_TEXT: Record<string, string> = {
 const causeRulings: Record<string, any> = {}
 for (const l of LABELS) {
   const r = sum[l]
-  const wall = r.ambDecl + r.unresolved + r.bindOK + r.causeOK
+  // ★ THE RULING'S COUNT IS THE RESIDUAL, NOT THE RESIDUAL PLUS THE VERIFIED COLUMNS (2026-12-03).
+  // This line read `ambDecl + unresolved + bindOK + causeOK`, and the gate's own legend says
+  // `bindOK` is a target "SPELLED as a binding … which no declaration can answer" — a VERIFIED
+  // outcome (incoming-gate.ts:4074: "`bindOK` is a verified outcome"), and `causeOK` is bucket 3, a
+  // STATED cause. Filing either as a WALL says "not decidable from the published name" about rows the
+  // analyzer knew how to spell, which is the exact defect this programme keeps finding: a class that
+  // cannot distinguish "satisfies the cause -> unresolvable" from "does not satisfy -> resolvable".
+  // MEASURED on the whole javascript population (.jsaudit/deriver-arithmetic.mts): the as-shipped
+  // formula emits 10 rulings summing 1,266,913 over a 543,851-edge residual — an over-count of
+  // 723,062 (133.0%) — and 2 of those rulings (decorates bindOK 4,811, mixes_in bindOK 83) price a
+  // residual of ZERO. The repaired formula emits 8 rulings summing 543,851, EXACT.
+  const wall = r.ambDecl + r.unresolved
   if (wall === 0) continue
   const s = samples[l]
   const named = [...s.amb.slice(0, 4), ...s.unres.slice(0, 4)].join("`, `")
   causeRulings[`${l}_targets_not_decidable_from_the_published_name`] = {
     population: POP,
     count: wall,
-    what: `${l}: ${r.resolved} of ${r.edges} edges resolved; the remaining ${wall} are ${r.ambDecl} ambiguous + ${r.unresolved} unresolved + ${r.bindOK} spelled as a binding + ${r.causeOK} with a declared cause (TABLE 1's own columns, summed over ${sliceCount} slices — EXACT, not sampled). ${CAUSE_TEXT[l] ?? "the target names nothing this file declares."}${named ? ` The arm's worklist samples the ambiguous/unresolved names for this type: \`${named}\`.` : ""}`,
+    what: `${l}: ${r.resolved} of ${r.edges} edges resolved; the remaining ${wall} are ${r.ambDecl} ambiguous + ${r.unresolved} unresolved (TABLE 1's own columns, summed over ${sliceCount} slices — EXACT, not sampled). NOT COUNTED HERE, because they are not a wall: ${r.bindOK} edge(s) are SPELLED as a binding and ${r.causeOK} carry a DECLARED cause — both are verified outcomes the gate counts in the closure beside resolved, and adding them to a ruling's count is the over-count this generator shipped until 2026-12-03. ${CAUSE_TEXT[l] ?? "the target names nothing this file declares."}${named ? ` The arm's worklist samples the ambiguous/unresolved names for this type: \`${named}\`.` : ""}`,
     falsifier: {
       run: `npx tsx script/m14/incoming-gate.ts ${lang} 0 (the whole population in one process) — TABLE 1's ambiguous + unresolved + bindOK + causeOK columns for ${l} are the count`,
       wouldFail: `a run in which one of those ${wall} edges resolves (the count falls) or one of the sampled names resolves to a SINGLE declaration — either would mean the wall was the run's scope, not the corpus's name collisions.`,
@@ -267,7 +307,7 @@ const decl = {
     sample: parsed, corpusTotal: admitted, parsed,
     population: POP,
     populationRule: { rule: `the admitted set is the GIT-TRACKED set: per-checkout \`git ls-files\` over $PWD/.corpus, extensions ${exts} from the router's one table, files present on disk and at most 1 MiB` },
-    resolvedScope: "the file's OWN PROJECT (production's scope; index=no — the analyzer sees one file at a time, and the arbiter holds the project)",
+    resolvedScope: `the file's OWN PROJECT (production's scope; index=${INDEX_ARM} — the analyzer sees one file at a time, and the arbiter holds the project)`,
     measuredEdges: fleet,
     slices: sliceCount,
     closure: { resolved: c.resolved, external: c.extOK, ambiguous: c.ambDecl, otherUnresolved: c.unresolved, unclassed: 0, exact: c.exact === true },
@@ -276,7 +316,7 @@ const decl = {
   types,
   causeRulings,
   resolution_caveats: [
-    "A CAUSE IS STATED, NOT RESOLVED: unresolved rows live in otherUnresolved (which also holds the binding-spelled and declared-cause rows), never in resolved, and the analyzer's scope is PER FILE with index=no — a target declared in another file of the project is genuinely out of its reach and the arbiter (which holds the project) is what answers it.",
+    `A CAUSE IS STATED, NOT RESOLVED: unresolved rows live in otherUnresolved (which also holds the binding-spelled and declared-cause rows), never in resolved, and the analyzer's scope is PER FILE with index=${INDEX_ARM} — a target declared in another file of the project is genuinely out of its reach and the arbiter (which holds the project) is what answers it.`,
     HAS_CLOSURE_DECL
       ? "THE POPULATION IS A UNION OF DISJOINT SLICES, not one process: the merge refuses a hole, an overlap and a closure whose eleven terms do not sum, and this generator re-checks the union against the closure artifact before writing."
       : "THE POPULATION IS ONE WHOLE-POPULATION PROCESS, not a union of slices: every admitted file was measured by a single run, and that run's own TOTAL row is the closure the per-type sums are checked against.",
