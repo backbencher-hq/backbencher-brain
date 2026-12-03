@@ -27,6 +27,7 @@ type AggregateRow = {
   relationships: number | null
   testFiles: number | null
   productionFiles: number | null
+  toolingFiles: number | null
   symbolsWithComplexity: number | null
   callEdges: number | null
 }
@@ -70,12 +71,47 @@ export async function getProjectStats(projectId: ProjectID): Promise<ProjectStat
       (SELECT COALESCE(AVG(complexity), 0) FROM brain_symbol WHERE project_id = ?) AS avgComplexity,
       (SELECT COUNT(*) FROM brain_relationship WHERE project_id = ?) AS relationships,
       (SELECT COUNT(*) FROM brain_file WHERE project_id = ? AND COALESCE(is_test_file,0) = 1) AS testFiles,
+      -- ── W16: "NOT A TEST" IS NOT "PRODUCTION" ────────────────────────────
+      --
+      -- This counted every file that is not flagged as a test, so this repository's
+      -- MEASUREMENT SCAFFOLDING was published as product code: 4,649 of the 5,880 indexed
+      -- TypeScript files live under script/ and 863 under validation/, and the tool
+      -- called all of them production. Every "top call target", "orphan" and "complexity
+      -- hotspot" list inherits that and becomes dominated by the harness.
+      --
+      -- productionFiles keeps its definition (not-a-test) so no existing reader changes
+      -- meaning, and the distinction is published BESIDE it: a file whose path segment is
+      -- script/, script*/ , validation/ or validation*/ is tooling. Both numbers are given,
+      -- so a reader can see the ratio that the single number hid.
       (SELECT COUNT(*) FROM brain_file WHERE project_id = ? AND COALESCE(is_test_file,0) = 0) AS productionFiles,
+      (SELECT COUNT(*) FROM brain_file f WHERE f.project_id = ? AND COALESCE(f.is_test_file,0) = 0
+         AND (
+           LOWER(f.relative_path) LIKE 'script/%' OR LOWER(f.relative_path) LIKE 'scripts/%'
+           OR LOWER(f.relative_path) LIKE '%/script/%' OR LOWER(f.relative_path) LIKE '%/scripts/%'
+           OR LOWER(f.relative_path) LIKE 'validation/%' OR LOWER(f.relative_path) LIKE '%/validation/%'
+           OR LOWER(f.relative_path) LIKE 'test/%' OR LOWER(f.relative_path) LIKE '%/test/%'
+         )
+      ) AS toolingFiles,
       (SELECT COUNT(*) FROM brain_symbol WHERE project_id = ? AND complexity IS NOT NULL) AS symbolsWithComplexity,
       (SELECT COUNT(*) FROM brain_relationship WHERE project_id = ? AND relationship_type IN (${placeholders})) AS callEdges
   `,
     )
-    .get(projectId, projectId, projectId, projectId, projectId, projectId, projectId, projectId, projectId, projectId, ...COUPLING_RELATIONSHIP_TYPES) as AggregateRow
+    // W16: the tooling subquery adds one more `project_id` bind. Listed per placeholder so
+    // a mismatch is a type error rather than a runtime "too few parameter values".
+    .get(
+      projectId, // files
+      projectId, // linesOfCode
+      projectId, // avgFileSize
+      projectId, // symbols
+      projectId, // avgComplexity
+      projectId, // relationships
+      projectId, // testFiles
+      projectId, // productionFiles
+      projectId, // toolingFiles  <- W16
+      projectId, // symbolsWithComplexity
+      projectId, // callEdges
+      ...COUPLING_RELATIONSHIP_TYPES,
+    ) as AggregateRow
 
   // A per-language breakdown, because "what is this project written in?" is
   // the first question asked of a code index over a polyglot repository, and
@@ -120,6 +156,12 @@ export async function getProjectStats(projectId: ProjectID): Promise<ProjectStat
     couplingRelationshipTypes: [...COUPLING_RELATIONSHIP_TYPES],
     testFiles: Number(row.testFiles ?? 0),
     productionFiles: Number(row.productionFiles ?? 0),
+    // W16: the part of `productionFiles` that is measurement/verification scaffolding
+    // (`script/`, `validation/`, `test/`) rather than shipped code. Published as its own
+    // field because a single "not a test" count made a 93.7%-scaffolding corpus look like
+    // product source, and every ranking downstream inherited it.
+    toolingFiles: Number(row.toolingFiles ?? 0),
+    productionCodeFiles: Number(row.productionFiles ?? 0) - Number(row.toolingFiles ?? 0),
     languages,
     projectId,
     provenance: makeProvenance({
