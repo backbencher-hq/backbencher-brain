@@ -515,10 +515,10 @@ asked for.**
 which is the last doable work — this lane is not revisited unless a community issue reopens it.
 
 ```
-fixtures        12/12 pass, 0 fail
+fixtures        13/13 pass, 0 fail
 mutants         33/33 caught, 0 survived   (a surviving mutant proves nothing; every one must be caught)
-differential    covered 3,797 (100%) · MISSING=0 · unexplained=1
-arbiter         11/11 sections · 0 dead cites · 0 duplicate headings · digest sha256:97a68b0ee86c8eed ok
+differential    covered 3,797 (100%) · MISSING=0 · unexplained=0
+arbiter         11/11 sections · 0 dead cites · 0 duplicate headings · digest sha256:6fdb05d5cbe67364 ok
 ```
 
 ## PASS 3 — the confidence column gets a verdict, and it is HONEST
