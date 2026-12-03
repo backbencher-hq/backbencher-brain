@@ -304,3 +304,50 @@ arbiter    all 8 lanes 11/11 · 0 dead · 0 dup headings · all digests ok
 ```
 
 **All four wave-4 lanes: 100% differential coverage, MISSING 0.**
+
+---
+
+## ★ THE LAST ROW — julia's differential is now PERFECT, and the analyzer was the fabricator
+
+After the ledger above was written, one unexplained edge remained in julia's 3,797-row differential. **It was the
+analyzer, and it was the last one in the wave.**
+
+```
+calls  term -> MIME"text/plain"     (stdlib/Markdown/src/render/terminal/render.jl:210)
+```
+
+`fieldPath` returned `node.text.trim()` for **every** `prefixed_string_literal`, so a string-**macro**
+construction was published as a callable name. **A target carrying a quote character cannot be an identifier.** The
+oracle had the rule right — it returns `""` for every prefix but `var` — **so the analyzer was the side
+fabricating.**
+
+**The same file already stated the correct rule 80 lines earlier** (`:2999`): *"`var"#_internal…"` is a NAME in
+Julia, not a string expression."* One branch applied narrowly what another applied to every prefix — the same
+one-rule-two-meanings shape as the `isEmitName` dead guard and the `__sfcLang` delegate spellings.
+
+**New fixture `julia/string-macro-is-not-a-binding` pins BOTH halves**, so it cannot pass by refusing every
+prefixed string: `MIME"text/plain"` must produce no `calls` row, **and** `var"#oddly-named#"` — a genuine binding
+whose legal name carries quotes — must still be called.
+
+### FINAL: no lane has a single unexplained edge
+
+```
+lane      fixtures   mutants   differential
+vue       66/66      60/60     covered    96 (100%)  MISSING=0  unexplained=0
+svelte    58/58      45/45     covered    36 (100%)  MISSING=0  unexplained=0
+solidity  38/38      51/51     covered 1,902 (100%)  MISSING=0  unexplained=0
+julia     13/13      33/33     covered 3,797 (100%)  MISSING=0  unexplained=0   ← was MISSING=4 / unexplained=1
+--------------------------------------------------------------------------------
+         175        189                              MISSING=0  unexplained=0
+```
+
+**175 fixtures · 189 mutants, all caught · zero missed truth rows · zero unexplained analyzer edges · arbiter
+11/11 on all eight lanes · all digests current.**
+
+**This is the real BOOM.** Not "the counts are good" — **the two sides of the differential now agree completely,
+in both directions, on every lane.** A MISSING row would mean truth the analyzer dropped; an unexplained row would
+mean an edge the analyzer invented. **There are none of either.**
+
+**And the last one was ours, not the oracle's** — after four passes in which the majority of "defects" turned out
+to be the truth side over-deriving, the final unexplained edge was a genuine fabrication in the analyzer, found
+only because the lane kept measuring after its counts looked clean.
