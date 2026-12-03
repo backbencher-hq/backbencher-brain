@@ -177,3 +177,59 @@ Four landed fixes only take effect on reindex and MUST NOT be measured against t
 store: **W1** (line_count), **W2/W3/W4** (truncation), **W19** (362 ignored files / 15,049
 symbols to purge), **W7** (snippet kinds). Any line-based or population-based measurement
 taken against the current DB is stale for those four.
+
+## WAVE CLOSED — the ledger is empty
+
+**128 of 128 rows resolved, zero open.** The split matters more than the total:
+
+| class | count | what it means |
+|---|---|---|
+| fixed in source, with a before/after measurement | ~60 | the number moved, measured through the built CLI |
+| refuted, with the measurement that overturned the row | ~45 | the row's premise was wrong, and the number that says so is recorded |
+| measured-sound / documented non-implementation | ~23 | not a defect, or a deliberate design choice stated as one |
+
+Roughly two thirds of the campaign's outcome is refutation rather than repair. That is the
+honest figure: the ledger was written by hunters who had a symptom and a hypothesis, and the
+hypothesis was frequently the wrong part. **A row's stated mechanism was wrong about as often
+as its symptom was real**, and every refutation here carries the measurement that settled it
+rather than a judgement that it looked fine.
+
+### The four defects that were worth the whole campaign
+
+| id | what it really was |
+|---|---|
+| **W1/W2/W3/W4** | `line_count` was `MAX(symbol.end_line)` — how far EXTRACTION reached, not how long the file is. 6,198 of 7,556 files wrong, corpus short 77,667 lines. Files over 1 MiB never saw the AST at all, and the size limit was never what protected the process (full parses take 37.0 s and 15.6 s with 0 errors). |
+| **W7** | one kind list answered two different questions, so 10,957 TypeScript `type` declarations got no body while markdown headings would have got one. Fixed by asking per (kind, language): **3.29 MB vs 19.1 MB**, measured before writing the fix. |
+| **R2/K9** | every same-name candidate ranking compared `MIN(id)` as TEXT, and an id ends in its line — so line 100 beat line 9. The decisive pass was `_res_name_own`, not the `_i13_*` table the row named. |
+| **K10** | deleting a file left the graph permanently worse than a fresh index, because a delete parses nothing and the derived-phase gate was keyed on parsing. Three linked causes; the third was that the repair scope excluded the rows being repaired. |
+
+### The recurring class, named once more
+
+Not wrong data. **One field read as the answer to two questions.**
+
+`line_count` answered "how far did extraction reach" while being read as "how long is the
+file". `frequency`/`criticality` answered "how often is this NAME written" while being read
+as "how important is this symbol". `totalCallers` answered "how many rows did I return"
+while being read as "how many edges exist". `languages_detected` answered "what did this run
+touch" while being read as "what is in this index". `confidence` answers "how strong is the
+syntactic evidence" and is read as "did this resolve". `is_declaration` is populated for the
+kinds where it is least needed and empty for the kinds where it is the actual question.
+
+The fix is never a bigger list or a tighter threshold. It is **asking the question per the
+dimension that distinguishes the answers** — per language for snippet kinds, per
+relationship type for fan-in, per population for a census, per model for a similarity floor.
+
+### Gate state at close
+
+| gate | state |
+|---|---|
+| `validation/index-integrity/verify-backbone.ts` | **38/38**, stable across runs |
+| `validation/index-integrity/verify-symbol-name-admission.ts` | **16/16**, with its own stale-build self-check |
+| `script/m64/verify-actionability.ts` | 50/50, wired into `npm run verify` |
+| `npx tsc --noEmit` | clean |
+
+### Benchmarking is now the next step, not this one
+
+The published Δ −0.049 was measured on an empty FTS and 0% embedding coverage, so it is not a
+history to resume from — it is a number from a broken instrument. The index must be verified
+clean by reindex + measurement first, and this document is the record of what "clean" means.
