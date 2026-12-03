@@ -1,14 +1,14 @@
 {
   "language": "scss",
-  "populationRule": "THE ADMITTED SET IS THE GIT-TRACKED SET, NOT THE DISK: per-checkout `git ls-files -z` under `$PWD/.corpus`, the router's extension list {scss} from script/m14/language-extensions.ts (`.sass` is the `sass`/css lanes' — 67 corpus files this analyzer is never given), present in the working tree, <= 1 MiB, dedup by realpath.",
-  "root": ".corpus",
+  "populationRule": "THE ADMITTED SET IS THE GIT-TRACKED SET, NOT THE DISK: per-checkout `git ls-files -z` under `$BB_CORPUS_ROOT` (the root this run actually read, stamped in `root` below), the router's extension list {scss} from script/m14/language-extensions.ts (`.sass` is the `sass`/css lanes' — 67 corpus files this analyzer is never given), present in the working tree, <= 1 MiB, dedup by realpath.",
+  "root": "/home/ishaq2321/bb_tests/repositories",
   "extensions": [
     "scss"
   ],
   "capBytes": 1048576,
-  "tracked": 3491,
-  "admitted": 3490,
-  "repositoriesCarrying": 7,
+  "tracked": 4435,
+  "admitted": 4433,
+  "repositoriesCarrying": 25,
   "repositories": [
     {
       "repo": "consul",
@@ -16,14 +16,34 @@
       "admitted": 3042
     },
     {
+      "repo": "bulma",
+      "tracked": 179,
+      "admitted": 179
+    },
+    {
+      "repo": "element-plus",
+      "tracked": 170,
+      "admitted": 170
+    },
+    {
+      "repo": "wagtail",
+      "tracked": 133,
+      "admitted": 133
+    },
+    {
       "repo": "bootstrap",
-      "tracked": 139,
-      "admitted": 139
+      "tracked": 122,
+      "admitted": 122
+    },
+    {
+      "repo": "primer-css",
+      "tracked": 113,
+      "admitted": 113
     },
     {
       "repo": "vault",
-      "tracked": 107,
-      "admitted": 107
+      "tracked": 108,
+      "admitted": 108
     },
     {
       "repo": "nomad",
@@ -31,22 +51,96 @@
       "admitted": 98
     },
     {
-      "repo": "prettier",
-      "tracked": 95,
-      "admitted": 95
+      "repo": "hasura-engine",
+      "tracked": 90,
+      "admitted": 90
     },
     {
-      "repo": "preact",
-      "tracked": 7,
-      "admitted": 7
+      "repo": "spectre",
+      "tracked": 76,
+      "admitted": 76
     },
     {
-      "repo": "webpack",
+      "repo": "phpmyadmin",
+      "tracked": 74,
+      "admitted": 74
+    },
+    {
+      "repo": "pico",
+      "tracked": 54,
+      "admitted": 54
+    },
+    {
+      "repo": "waypoint",
+      "tracked": 54,
+      "admitted": 54
+    },
+    {
+      "repo": "r-pkgdown",
+      "tracked": 36,
+      "admitted": 36
+    },
+    {
+      "repo": "Documenter.jl",
+      "tracked": 29,
+      "admitted": 29
+    },
+    {
+      "repo": "sass-spec",
+      "tracked": 19,
+      "admitted": 18
+    },
+    {
+      "repo": "riverpod",
+      "tracked": 13,
+      "admitted": 13
+    },
+    {
+      "repo": "vue-element-admin",
+      "tracked": 9,
+      "admitted": 9
+    },
+    {
+      "repo": "Fabulous",
+      "tracked": 6,
+      "admitted": 6
+    },
+    {
+      "repo": "dart-sdk",
       "tracked": 2,
       "admitted": 2
+    },
+    {
+      "repo": "elmish",
+      "tracked": 2,
+      "admitted": 2
+    },
+    {
+      "repo": "gql-ruby",
+      "tracked": 2,
+      "admitted": 2
+    },
+    {
+      "repo": "r-air",
+      "tracked": 1,
+      "admitted": 1
+    },
+    {
+      "repo": "snacks.nvim",
+      "tracked": 1,
+      "admitted": 1
+    },
+    {
+      "repo": "vue-core",
+      "tracked": 1,
+      "admitted": 1
     }
   ],
   "overCap": [
+    {
+      "path": "sass-spec/benchmarks/large_empty.scss",
+      "bytes": 10000000
+    },
     {
       "path": "consul/ui/packages/consul-ui/app/styles/base/icons/debug.scss",
       "bytes": 1628440
@@ -54,7 +148,7 @@
   ],
   "absent": [],
   "duplicateRealpath": 0,
-  "populationString": "parsed=3490/3490 admitted=3490 exts=scss index=yes",
-  "measuredAt": "2026-11-22T20:19:02.409Z",
-  "note": "PATHS are `corpus-entry/relative-path` (the `.corpus` entries are symlinked checkouts). THE 2 OVER-CAP PATHS ARE CARRIED BY NAME rather than folded into a count: a reader can check them. INDEX=yes is the population's own property, not this artifact's: `.scss` is in src/ast/parallel-indexer.ts PROJECT_INDEX_EXTENSIONS and script/m14/incoming-gate.ts carries an SCSS_DECLARATION_SPEC, so production builds a project index for this language."
+  "populationString": "parsed=4433/4433 admitted=4433 exts=scss index=yes",
+  "measuredAt": "2026-12-02T22:00:03.888Z",
+  "note": "PATHS are `corpus-entry/relative-path` (the corpus entries are checkouts under `root`). THE 2 OVER-CAP PATHS ARE CARRIED BY NAME rather than folded into a count: a reader can check them. INDEX=yes is the population's own property, not this artifact's: `.scss` is in src/ast/parallel-indexer.ts PROJECT_INDEX_EXTENSIONS and script/m14/incoming-gate.ts carries an SCSS_DECLARATION_SPEC, so production builds a project index for this language."
 }

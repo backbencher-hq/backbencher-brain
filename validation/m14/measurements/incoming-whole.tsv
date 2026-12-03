@@ -1,0 +1,28 @@
+# incoming-whole.tsv — the incoming sweep, ONE ROW PER LANE.
+#
+# COLUMNS:  lang  window  typesFired  ambiguous  unresolved  edges  corpusTotal
+#
+# RE-DERIVE (this is the command that produced the scss row):
+#   BB_CORPUS_ROOT=/home/ishaq2321/bb_tests/repositories \
+#     npx tsx script/m14/incoming-gate.ts scss scss 600
+#
+# THE WINDOW IS A STRIDE SAMPLE OF THE ADMITTED SET, NOT THE POPULATION: 600 of 4,433 admitted
+# `.scss` files over 25 repositories. A row at window 0 is the whole corpus and is NOT comparable
+# with a windowed row — the gate prints that warning itself, because a stride sample truncates
+# each project's symbol table and biases the project-scoped RESOLVED share UP.
+#
+# MEASURED 2026-12-02 at f5824258d.
+#
+# THIS FILE SUPERSEDES the `scss  600  8  0  1,185` row the analyzer doc quoted. That row could
+# not be reproduced: no invocation produces it. The live run at the SAME window reports 3,700
+# edges, 0 ambiguous, 285 unresolved, and TEN types firing (calls 23, uses 12, contains 1011,
+# imports 97, references 1090, exports 598, extends 73, overrides 9, mixes_in 319, part_of 468;
+# zero: implements, instantiates, decorates, renders). The doc's 8 vs this 10 and its 1,185 vs
+# this 285 are different measurements of different things, not a rounding — which is exactly why
+# the row was checked instead of copied.
+#
+# NOTE ON THE FIRST DRAFT OF THIS FILE: it recorded `8` types because the doc said 8. The gate's
+# own TABLE 1 sums to 3,700 over TEN non-zero types. A number copied from the thing being
+# audited is not evidence, and this file's own first version was that defect.
+lang	window	typesFired	ambiguous	unresolved	edges	corpusTotal
+scss	600	10	0	285	3700	4433
