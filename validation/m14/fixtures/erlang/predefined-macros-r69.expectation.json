@@ -1,0 +1,72 @@
+{
+  "language": "erlang",
+  "source": "predefined-macros-r69.erl",
+  "expectRelationships": [
+    {
+      "type": "references",
+      "from": "valued",
+      "target": "FILE",
+      "meta.context": "macro use",
+      "meta.predefinedMacro": "FILE",
+      "meta.languageNamespacePolicy": "strict-absent",
+      "line_number": 21,
+      "note": "R69: ?FILE names no declaration, so it carries the priced namespace claim instead of being filed under 'the corpus does not declare it'"
+    },
+    {
+      "type": "references",
+      "from": "valued",
+      "target": "LINE",
+      "meta.predefinedMacro": "LINE",
+      "meta.languageNamespacePolicy": "strict-absent",
+      "line_number": 21
+    },
+    {
+      "type": "references",
+      "from": "valued",
+      "target": "MACHINE",
+      "meta.predefinedMacro": "MACHINE",
+      "meta.languageNamespacePolicy": "strict-absent",
+      "line_number": 21
+    },
+    {
+      "type": "references",
+      "from": "valued",
+      "target": "MODULE_STRING",
+      "meta.predefinedMacro": "MODULE_STRING",
+      "meta.languageNamespacePolicy": "strict-absent",
+      "line_number": 21
+    },
+    {
+      "type": "references",
+      "from": "user",
+      "target": "MYMAC",
+      "meta.context": "macro use",
+      "line_number": 23,
+      "note": "CONTROL: a USER macro keeps the ordinary treatment -- no claim. Without this row the fixture would pass if the analyzer claimed every ?THING"
+    },
+    {
+      "type": "calls",
+      "from": "selfcall",
+      "target": "predefined_macros_r69:g/0",
+      "meta.callArity": 0,
+      "line_number": 27,
+      "note": "THE INTERNAL HALF: ?MODULE:g() already resolved as a real call; claiming the reference row must not cost this edge"
+    }
+  ],
+  "forbidRelationships": [
+    {
+      "type": "references",
+      "from": "user",
+      "target": "MYMAC",
+      "meta.languageNamespacePolicy": "strict-absent",
+      "note": "a user macro must NEVER carry the predefined claim -- it may be defined in this file, in an -include'd header, or nowhere"
+    },
+    {
+      "type": "references",
+      "from": "valued",
+      "target": "FILE",
+      "meta.languageNamespacePolicy": null,
+      "note": "and the predefined rows must carry it, so this forbid fires only if the claim silently disappears"
+    }
+  ]
+}
