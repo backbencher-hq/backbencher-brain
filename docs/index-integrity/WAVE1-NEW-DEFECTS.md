@@ -131,6 +131,7 @@ FROM brain_symbol GROUP BY 1 ORDER BY 2 DESC;
 |---|---|
 | department | tools / indexer residue (the R11 class, generalized) |
 | severity | **HIGH** |
+| status | **REFUTED (RE-MEASURED 2026-12-03)** — 0 of 7,346 indexed files match the repo's own ignore rules (`.gitignore` by `git check-ignore --no-index`, `.bbignore` by literal+glob), not 373 of 7,556. The claim was measured on a population 6,085 symbols larger. The probe is RED-capable rather than vacuously zero: `git check-ignore --no-index` DOES return `node_modules/x.js`, `.corpus/a.ts` and `dist/cli/index.js` when asked, so zero here is a measurement and not a broken instrument. |
 
 **Evidence command.**
 
@@ -409,6 +410,7 @@ and `:324-326` repeat the same framing.
 | department | tools |
 | severity | **HIGH** |
 | evidence | `bb tool bb_graph --args '{"symbol":"claimOwnerCarryingTargets","direction":"callers","relationshipTypes":["calls"],"maxEdges":1000}'` |
+| status | **REAL — STILL OPEN (RE-MEASURED 2026-12-03)** — reproduces exactly: `summary.totalCallers: 30` while `exactCallers: 2` + `cascadedCallers: 0` = **2**, and `data.callers` holds **30** rows (`match`: `exact` 10, `owner-cascade` 20). The decomposition is produced before the cascade fold and never updated when rows are appended. Not fixed. |
 
 **Observed.** `summary` reports `totalCallers: 30`, but its own decomposition reports
 `exactCallers: 2` and `cascadedCallers: 0` — **2 + 0 ≠ 30**. The payload's `data.callers` array
@@ -463,6 +465,7 @@ answered with 2 instead of 30.
 | department | tools |
 | severity | **MEDIUM** |
 | evidence | `bb tool bb_migrate --args '{"targetLanguage":"rust","symbolNames":["resolveRelationships"],"format":"json"}'` |
+| status | **FIXED (RE-MEASURED 2026-12-03)** — the drop is now declared: `truncation` carries `dependenciesNotGraphed: 42`, `dependencySitesNotGraphed: 160` and a `graphIncompleteness` sentence naming exactly that, beside `truncated: false` scoped to symbol selection (1 requested, 1 returned). A reader is no longer invited to read "nothing was dropped". |
 
 **Observed** (one plan):
 
