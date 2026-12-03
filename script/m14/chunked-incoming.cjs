@@ -25,6 +25,12 @@ const ROOT = path.resolve(__dirname, "..", "..")
 const CR = process.env.BB_CORPUS_ROOT || "<corpus-root>/bb_tests/repositories"
 const args = process.argv.slice(2)
 const JSON_MODE = args.includes("--json")
+// THE INDEX ARM WAS UNREACHABLE FROM THIS RUNNER (measured by the javascript lane, R84). Every chunk
+// was invoked `[lang, ext, "0", --repo=…]` with NO `--index`, so this fallback could only ever produce
+// the index=no arm — and a lane's rulings measured on that arm are REFUSED by clause 3's population
+// restriction against a real --index run. The flag is passed through rather than added unconditionally:
+// a caller who wants the indexless arm must still be able to ask for it.
+const INDEX_MODE = args.includes("--index")
 const pos = args.filter((a) => !a.startsWith("--"))
 const lang = pos[0]
 const ext = pos[1]
@@ -60,7 +66,9 @@ let failed = 0, unmeasured = 0
 for (const r of repos) {
   let out = ""
   try {
-    out = execFileSync("npx", ["tsx", "script/m14/incoming-gate.ts", lang, ext, "0", `--repo=${r.name}`], {
+    const chunkArgs = ["tsx", "script/m14/incoming-gate.ts", lang, ext, "0", `--repo=${r.name}`]
+    if (INDEX_MODE) chunkArgs.push("--index")
+    out = execFileSync("npx", chunkArgs, {
       cwd: ROOT, encoding: "utf8", maxBuffer: 512 * 1024 * 1024, stdio: ["ignore", "pipe", "ignore"],
     })
   } catch (e) {

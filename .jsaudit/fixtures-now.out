@@ -1,0 +1,118 @@
+
+SCOPED run (javascript of 50 lanes): results are printed here and NO evidence is written — the canonical validation/m14/results/M14.0.F3.json is NOT touched, and --update-baseline is refused, because either would shrink the milestone's claim to the lanes this run covered.
+[INFO] [00:43:24] [ast-engine] tree-sitter core initialized {"wasmFile":"/tmp/bb-ts-core.wasm"}
+[INFO] [00:43:24] [ast-engine] language grammar allocated {"language":"typescript"}
+[INFO] [00:43:24] [ast-engine] language parser loaded {"language":"typescript","wasmPath":"/home/ishaq2321/mcp/backbencher-brain/.agents/worktrees/analyzer/JS-residual/wasm/tree-sitter-typescript.wasm"}
+[INFO] [00:43:26] [ast-engine] language grammar allocated {"language":"tsx"}
+[INFO] [00:43:26] [ast-engine] language parser loaded {"language":"tsx","wasmPath":"/home/ishaq2321/mcp/backbencher-brain/node_modules/tree-sitter-typescript/tree-sitter-tsx.wasm"}
+PASS  javascript/accessor-name-collision
+PASS  javascript/accessor-overrides-accessor
+PASS  javascript/accessor-slot-semantics
+PASS  javascript/anon-default-export
+PASS  javascript/async-await
+PASS  javascript/barrel-named-clause
+PASS  javascript/barrel-reexport
+PASS  javascript/binding-sites-are-not-reads
+PASS  javascript/call-shaped-heritage-mixins
+PASS  javascript/callee-uses
+PASS  javascript/callsite-lines-825
+PASS  javascript/chain-root-and-bare-reads
+PASS  javascript/cjs-export-methods
+PASS  javascript/class-expression-heritage
+PASS  javascript/class-expression-member-identity
+PASS  javascript/class-method-calls
+PASS  javascript/closures-hoisting
+PASS  javascript/commonjs-module
+PASS  javascript/complexity-parity
+PASS  javascript/constructor-assigned-members-1017
+PASS  javascript/contains-overrides
+PASS  javascript/dead-span-edge-leak
+PASS  javascript/dead-span-index-shift
+PASS  javascript/decorator-arguments-not-decorates
+PASS  javascript/decorator-capture
+PASS  javascript/decorator-declaration-lines-861
+PASS  javascript/decorator-metadata-868
+PASS  javascript/deep-cjs-chains
+PASS  javascript/deep-cjs-exports
+PASS  javascript/default-export-declaration-name
+PASS  javascript/default-export-expression
+PASS  javascript/destructure-symbols
+PASS  javascript/destructured-binding-lines
+PASS  javascript/destructured-params
+PASS  javascript/destructuring
+PASS  javascript/duplicate-method
+PASS  javascript/dynamic-import-qualified
+PASS  javascript/dynamic-import
+PASS  javascript/empty-endpoints-refused
+PASS  javascript/esm-exports
+PASS  javascript/export-alias
+PASS  javascript/export-claim-cjs
+PASS  javascript/export-claim-default-alias
+PASS  javascript/export-claim-default-anonymous
+PASS  javascript/export-claim-default-expression
+PASS  javascript/export-claim-default-named
+PASS  javascript/exports-rebind
+PASS  javascript/external-override
+PASS  javascript/field-owner-class-scope
+PASS  javascript/flow-implements-clause
+PASS  javascript/generator-and-named-class-expression
+PASS  javascript/host-global-claims
+PASS  javascript/import-alias-binding
+PASS  javascript/import-default-flag
+PASS  javascript/import-edges
+PASS  javascript/import-external-claim
+PASS  javascript/imported-binding-claims
+PASS  javascript/instanceof-module-scope-source
+PASS  javascript/instanceof-source
+PASS  javascript/instantiations
+PASS  javascript/interp-uses
+PASS  javascript/js-member-heritage
+PASS  javascript/jsdoc-implements
+PASS  javascript/jsx-detection-depth
+PASS  javascript/jsx-usage
+PASS  javascript/literal-owner-inside-class
+PASS  javascript/local-binding-claims
+PASS  javascript/local-binding-declaration-identity
+PASS  javascript/member-owner-containment
+PASS  javascript/named-function-expression-source
+PASS  javascript/non-name-callee-refused
+PASS  javascript/optional-chaining
+PASS  javascript/override-qualification
+PASS  javascript/parameters-payload
+PASS  javascript/payload-docs
+PASS  javascript/payload-pins
+PASS  javascript/pragmaless-flow-syntax
+PASS  javascript/private-field-visibility
+PASS  javascript/private-member-read-identity
+PASS  javascript/private-methods
+PASS  javascript/private-name-cannot-override
+PASS  javascript/prototype-pattern
+PASS  javascript/published-name-shape-1019
+PASS  javascript/qc-prototype-attribution
+PASS  javascript/qualified-call-path
+PASS  javascript/receiver-binding-scope
+PASS  javascript/receiver-evidence-depth
+PASS  javascript/receiver-owner-from-new
+PASS  javascript/receiver-owner-rival
+PASS  javascript/receiver-position-claims
+PASS  javascript/receiver-type-evidence
+PASS  javascript/recovery-empty-node-endpoints
+PASS  javascript/reexport-forms
+PASS  javascript/require-default-flag
+PASS  javascript/runtime-global-claims
+PASS  javascript/sibling-object-member-identity
+PASS  javascript/star-reexport
+PASS  javascript/static-block
+PASS  javascript/stdlib-colliding-names
+PASS  javascript/template-substitution-reads
+PASS  javascript/type-usage-graph
+PASS  javascript/visibility-payload
+PASS  javascript/wall-reason-codes-1018
+PASS  javascript/write-lhs-nested-reads
+
+summary: {"javascript":{"pass":104,"fail":0}}
+(baseline gate covers only the 1 lane(s) this scoped run selected; a full run is the milestone's gate)
+fixture baseline gate: no regressions
+
+all fixtures pass
+FIXTURES exit=0

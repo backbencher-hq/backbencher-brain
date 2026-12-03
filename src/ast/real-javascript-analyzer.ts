@@ -1148,35 +1148,47 @@ export class RealJavaScriptAnalyzer implements ASTEngine.LanguageAnalyzer {
             const comments = this.collectComments(node)
             const dec = this.collectClassDecoratorDetails(node)
             const decorators = dec.names
-            // M60/SDJ-8 (wave 2, symbol columns): THE DIRECT SUPER TYPES, PUBLISHED.
+            // ★ THE HERITAGE IS READ BEFORE THE SYMBOL IS PUBLISHED (2026-12-03). The old order
+            // pushed the class with metadata built from `dec` alone and only THEN looked for
+            // `class_heritage`, so a reader walking `metadata.superTypes`
+            // (`member-owner-resolution.ts`'s `superTypesById`, the column SDJ-8 copies into
+            // `brain_symbol.super_types`) saw NOTHING for every class in this language while the
+            // `extends` edge arrived intact — the 0-of-4,940 shape the php lane measured.
+            // MEASURED by `.jsaudit/supertype-probe.mts`: superTypes=null on 3 of 3 classes
+            // while 2 `extends` edges were emitted.
             //
-            // `metadata.superTypes` is the field pool-worker copies into
-            // `brain_symbol.super_types`, and that column is the ancestry the resolution
-            // machinery walks (`superTypesById` -> `ancestorsOf` in
-            // `member-owner-resolution.ts`, and the opening
-            // `if (supertypes.size === 0) return out` of `override-retarget.ts`).
-            //
-            // This lane published the `extends` EDGE and no `super_types` row — the same
-            // one-key-short seam the typescript twin had. The edge block below had to be
-            // read to name the base, so the parent list is resolved HERE, once, and the
-            // edge pushed below uses THIS value: one source of truth, published one level
-            // lower, which is the java lane's rule. An anonymous/call-shaped heritage with
-            // no nameable base contributes nothing (no row, and no `""` parent).
-            const heritageForSuper = this.findChildByType(node, "class_heritage")
+            // M60/SDJ-8 (wave 2, symbol columns): THE DIRECT SUPER TYPES, PUBLISHED, from THIS
+            // reader — one source of truth, published one level lower (the java lane's rule).
+            // TWO arms because the two lanes found TWO gaps in one seam and neither is the other:
+            //   · a NAMED base writes a binding spelling the separator makes unmatched, so the
+            //     published name is the BOUND spelling, not the bare text (this arm);
+            //   · a CALL-shaped heritage (`extends Base.extend(M)`) keeps its base as a
+            //     GRANDCHILD, so the identifier read finds nothing and the base AND mixins are
+            //     recovered from the same helper the edge block below uses (that arm).
+            const heritage = this.findChildByType(node, "class_heritage")
+            const heritageBase = heritage
+              ? (this.findChildByType(heritage, "identifier") ?? this.findChildByType(heritage, "member_expression"))
+              : null
+            // A MEMBER BASE PUBLISHES ITS PROPERTY LEAF: bundler output writes
+            // `extends __TURBOPACK__…["default"].Component` and the whole expression is not a name.
+            const heritageBaseText = heritageBase ? String(heritageBase.text ?? "") : ""
+            const heritageBaseName = heritageBase
+              ? (heritageBase.type === "member_expression" && !isPublishedNameShape(heritageBaseText)
+                  ? String(heritageBase.childForFieldName("property")?.text ?? heritageBaseText)
+                  : heritageBaseText)
+              : ""
+            const heritageBound = heritageBase && heritageBase.type === "identifier"
+              ? this.localBindingTarget(heritageBase, heritageBase.text, name)
+              : null
+            // THE PUBLISHED SUPER TYPE IS THE SAME SPELLING THE `extends` EDGE CARRIES.
+            const publishedSuper = heritageBound ?? heritageBaseName
+            // THE NAMED ARM, and the CALL-SHAPED arm beside it — both, not either.
             const superTypes: string[] = []
-            if (heritageForSuper) {
-              const base = this.findChildByType(heritageForSuper, "identifier") ?? this.findChildByType(heritageForSuper, "member_expression")
-              if (base) {
-                const baseText = String(base.text ?? "")
-                const baseName = base.type === "member_expression" && !isPublishedNameShape(baseText)
-                  ? String(base.childForFieldName("property")?.text ?? baseText)
-                  : baseText
-                if (baseName.trim().length > 0) superTypes.push(baseName)
-              } else {
-                const shape = this.callShapedHeritageRows(heritageForSuper, name)
-                if (shape.base?.target) superTypes.push(shape.base.target)
-                for (const mix of shape.mixins) if (mix.target) superTypes.push(mix.target)
-              }
+            if (publishedSuper.trim().length > 0) superTypes.push(publishedSuper)
+            if (heritage && !heritageBase) {
+              const shape = this.callShapedHeritageRows(heritage, name)
+              if (shape.base?.target) superTypes.push(shape.base.target)
+              for (const mix of shape.mixins) if (mix.target) superTypes.push(mix.target)
             }
             symbols.push({
               name,
@@ -1193,29 +1205,27 @@ export class RealJavaScriptAnalyzer implements ASTEngine.LanguageAnalyzer {
                 // on (the M59 #860 contract the typescript twin already has).
                 ...(dec.lines.length > 0 ? { decoratorLines: dec.lines } : {}),
                 ...(dec.offsets.length > 0 ? { decoratorOffsets: dec.offsets } : {}),
+                // M60 parity: the hierarchy this class declares, under the key every other lane
+                // publishes and `parallel-indexer.ts` copies into `brain_symbol.super_types`.
+                // A class with no heritage publishes no key ([] and absent are one fact downstream).
                 ...(superTypes.length > 0 ? { superTypes: [...superTypes] } : {}),
               },
             })
             scopeStack.push({ name, kind: JSScopeKind.Class })
             nextInClassBody = true
 
-            // extends heritage. The base may be a bare identifier OR a
-            // member_expression (`extends Lib.Base`) — matching only
-            // identifier silently dropped every qualified heritage edge.
-            const heritage = this.findChildByType(node, "class_heritage")
+            // extends heritage — the EDGE, from the base read above.
             if (heritage) {
-              const base = this.findChildByType(heritage, "identifier") ?? this.findChildByType(heritage, "member_expression")
+              const base = heritageBase
               if (base) {
                 // A MEMBER BASE PUBLISHES ITS PROPERTY LEAF. Bundler output writes
                 // `extends __TURBOPACK__imported__module__…["default"].Component`, and the whole
                 // expression is not a name: the class extends `Component`, which is the only part a
                 // declaration (or a reader) can answer. MEASURED by the lane's name-shape audit — 4
                 // `extends` rows on the whole population carried a subscript expression as the target.
-                const baseText = String(base.text ?? "")
-                const baseName = base.type === "member_expression" && !isPublishedNameShape(baseText)
-                  ? String(base.childForFieldName("property")?.text ?? baseText)
-                  : baseText
-                const boundBase = base.type === "identifier" ? this.localBindingTarget(base, base.text, name) : null
+                const baseText = heritageBaseText
+                const baseName = heritageBaseName
+                const boundBase = heritageBound
                 const importedBase = boundBase ? null : (base.type === "identifier" ? this.importedBindingFor(base, base.text) : null)
                 relationships.push({
                   source: name,

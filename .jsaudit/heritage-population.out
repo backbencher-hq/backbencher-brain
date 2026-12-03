@@ -1,0 +1,7 @@
+======================================================================
+files=12394  repos=68  owner-carrying calls/uses edges=47486
+as shipped      : resolved=12754  declined=34732
+heritage planted: resolved=13420  declined=34066
+MOVED declined->resolved = 666  (1.40% of owner-carrying rows)
+by bindReason: {"owner-member":666}
+repos with movement: 12
