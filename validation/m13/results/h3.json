@@ -14,27 +14,27 @@
     {
       "name": "integrity: the reported checks are the battery's own count",
       "pass": true,
-      "detail": "checks=14 summary.total=14"
+      "detail": "checks=19 summary.total=19"
     },
     {
       "name": "integrity: every check carries a valid status",
       "pass": true,
-      "detail": ",,,,,,,,,,,,,"
+      "detail": ",,,,,,,,,,,,,,,,,,"
     },
     {
       "name": "integrity: summary accounts for every check (scored + informational = total)",
       "pass": true,
-      "detail": "{\"ok\":12,\"warn\":0,\"error\":1,\"total\":14,\"scored\":13,\"informational\":1}"
+      "detail": "{\"ok\":17,\"warn\":0,\"error\":1,\"total\":19,\"scored\":18,\"informational\":1}"
     },
     {
       "name": "integrity: statuses account for every SCORED check",
       "pass": true,
-      "detail": "{\"ok\":12,\"warn\":0,\"error\":1,\"total\":14,\"scored\":13,\"informational\":1}"
+      "detail": "{\"ok\":17,\"warn\":0,\"error\":1,\"total\":19,\"scored\":18,\"informational\":1}"
     },
     {
       "name": "integrity: the informational check is excluded from the score",
       "pass": true,
-      "detail": "{\"ok\":12,\"warn\":0,\"error\":1,\"total\":14,\"scored\":13,\"informational\":1}"
+      "detail": "{\"ok\":17,\"warn\":0,\"error\":1,\"total\":19,\"scored\":18,\"informational\":1}"
     },
     {
       "name": "integrity: byte-bounds check ok on clean index",
@@ -60,7 +60,7 @@
     {
       "name": "integrity: overall health reflects the corruption",
       "pass": true,
-      "detail": "clean=92% corrupt=85%"
+      "detail": "clean=94% corrupt=89%"
     },
     {
       "name": "integrity: orphan-target check reports stored truth (0 orphan targets in stored data)",
@@ -101,7 +101,7 @@
       "name": "coverage: output labels it coverage, never a quality claim [negative]",
       "pass": true,
       "negative": true,
-      "detail": "project: /tmp/bb-health-integrity-aR7Epn\nprojectId: 5fc37c684b94a1d1122e5794749fac18b3597ced\nfiles=2 symbols=12 relationships=34 imports=11 syntaxErrors=0\nfresh"
+      "detail": "project: /tmp/bb-health-integrity-a1o0kF\nprojectId: 0ee3c29601fd6a7c2973843221c5490e8fba62d6\nfiles=2 symbols=12 relationships=34 imports=11 syntaxErrors=0\nfresh"
     },
     {
       "name": "docs: embedding coverage labeled as stored state, not quality",
@@ -124,5 +124,5 @@
     "The WAL-size and ratio sanity checks are environment-dependent; their status is recorded as computed, not forced.",
     "M14-observed defect FIXED by M51.A3: the indexer once stored same-file edges with dangling source ids (dangling-source > 0 on fresh indexes). Since M51, a fresh index must report 0 — a nonzero value now means an indexer regression."
   ],
-  "generatedAt": "2026-11-05T04:13:15.110Z"
+  "generatedAt": "2026-12-02T06:41:45.075Z"
 }
