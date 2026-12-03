@@ -3155,3 +3155,58 @@ module-macro CALL path is handled; the reference path is not** — the same shap
 **Handed to the erlang lane** with the requirement that the treatment be justified rather than guessed: a
 predefined macro is not a declaration and must not be resolved to one, and **emitting nothing is exactly what
 made this invisible to every column through a full BOOM.**
+
+## R70 — scss corrected the lead on FOUR numbers, and was right about three
+
+The lane re-ran everything and pushed back. **Lead figures that were wrong:**
+
+| lead said | actual | why the lead was wrong |
+| --- | --- | --- |
+| `485,763 edges`, 25 fixtures, 25 mutants, 63 citations | **30,681 edges, 15 fixtures, 28 mutants** | **the lead applied CSS's numbers to SCSS.** A copy-paste of another lane's row into scss's brief |
+| `E1b` 27 → **0** | 27 → **16** | 16 are real; the respell moved **zero of 426** rows |
+| trigger = `@each`/`@for` | **`@extend %placeholder`** | `@each`/`@for`/`@if`/`@while` alone are **ERROR=0** |
+| ruling keys vs cause keys are two namespaces | **they match exactly** | the real cause is a missing EMITTER |
+
+**On the last one the lane is right and the lead's R59 was partly wrong.** The lead wrote that the four lanes
+"use three different key namespaces". **Measured: the six ruling keys match the six class keys exactly.** The
+real mechanism is the one the lead got right in the same section: `causeNames` is filled only from edges
+claiming `kind: "cause"`, and `grep -c baseBeyondRunScope` is **0** in both `real-scss-analyzer.ts` and
+`real-css-analyzer.ts`. **A missing emitter, not a namespace mismatch** — and the lane proved it by showing
+clause 3 returns an **identical verdict** given the 6 real rulings or none.
+
+### The grammar defect, verified by the lead independently
+
+`grammars/tree-sitter-scss/grammar.js:314`:
+
+```js
+extend_statement: $ => seq('@extend', choice($._value, $.class_selector), ';'),
+```
+
+**`$.placeholder` is not a `$._value` alternative**, so `@extend %ph` has no production. Lead-isolated:
+
+```
+%ph{} alone        ERROR=0        @extend .cls     ERROR=0
+@extend %ph        ERROR=1        @each/@for/@if   ERROR=0
+```
+
+**Over 4,433 files: 708 damaged (16.0%), 101,812 ERROR nodes, and 170/170 files containing `@extend %ph` fail
+(100%) against 12.3% for files with no `@extend`.** Confirmed independently:
+`grep -rlE '@extend\s+%'` returns **170**.
+
+**And it is not rebuildable here.** The lead attempted the rebuild four ways — the grammar's own comment at
+`:44-62` documents the blocker: it needs CommonJS `tree-sitter-css@0.20.0`, the repo vendors the **ESM 0.25.0**,
+and `require` of it fails. A hand-made CJS bridge was attempted and fails on a **DSL API mismatch**
+(`inherits = baseGrammar.name` → `undefined`), because 0.25's `grammar()` does not implement the 0.20
+base-inheritance contract. **A rebuild on 0.20 would also silently drop the four local CSS patches.** npm is
+unavailable (`EROFS` on the cache). **So §8b's "unbuildable" is correct and now measured by the lead too.**
+
+### The lane's own discipline, which is the point
+
+- **It implemented the lead's `pickExtendCandidate` design in full** — Rule 2b tie-break, single candidate →
+  qualified, ambiguous → `undefined` — **measured it at zero movement, watched it turn three fixtures red,
+  and reverted it.** A change that breaks three pins and moves nothing is not a fix.
+- **It found the real reason the respell is inert:** 11 of the 16 rows are published as **one joined name**
+  (`"%anchor-decoration, %anchor-decoration-active"`) — **the symbol is a selector list**, so no respell of a
+  name can ever match.
+- **It refused BOOM over a 16%-damaged population**, which is the correct call and the reason this lane's
+  numbers can be trusted.
