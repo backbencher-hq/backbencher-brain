@@ -1148,6 +1148,31 @@ export class RealJavaScriptAnalyzer implements ASTEngine.LanguageAnalyzer {
             const comments = this.collectComments(node)
             const dec = this.collectClassDecoratorDetails(node)
             const decorators = dec.names
+            // ★ THE HERITAGE IS READ BEFORE THE SYMBOL IS PUBLISHED (2026-12-03). The old order
+            // pushed the class with metadata built from `dec` alone and only THEN looked for
+            // `class_heritage`, so a reader walking `metadata.superTypes`
+            // (`member-owner-resolution.ts`'s `superTypesById`, the column SDJ-8 copies into
+            // `brain_symbol.super_types`) saw NOTHING for every class in this language while the
+            // `extends` edge arrived intact — the 0-of-4,940 shape the php lane measured.
+            // MEASURED by `.jsaudit/supertype-probe.mts`: superTypes=null on 3 of 3 classes while
+            // 2 `extends` edges were emitted.
+            const heritage = this.findChildByType(node, "class_heritage")
+            const heritageBase = heritage
+              ? (this.findChildByType(heritage, "identifier") ?? this.findChildByType(heritage, "member_expression"))
+              : null
+            // A MEMBER BASE PUBLISHES ITS PROPERTY LEAF: bundler output writes
+            // `extends __TURBOPACK__…["default"].Component` and the whole expression is not a name.
+            const heritageBaseText = heritageBase ? String(heritageBase.text ?? "") : ""
+            const heritageBaseName = heritageBase
+              ? (heritageBase.type === "member_expression" && !isPublishedNameShape(heritageBaseText)
+                  ? String(heritageBase.childForFieldName("property")?.text ?? heritageBaseText)
+                  : heritageBaseText)
+              : ""
+            const heritageBound = heritageBase && heritageBase.type === "identifier"
+              ? this.localBindingTarget(heritageBase, heritageBase.text, name)
+              : null
+            // THE PUBLISHED SUPER TYPE IS THE SAME SPELLING THE `extends` EDGE CARRIES.
+            const publishedSuper = heritageBound ?? heritageBaseName
             symbols.push({
               name,
               kind: ASTEngine.SymbolKind.Class,
@@ -1163,28 +1188,27 @@ export class RealJavaScriptAnalyzer implements ASTEngine.LanguageAnalyzer {
                 // on (the M59 #860 contract the typescript twin already has).
                 ...(dec.lines.length > 0 ? { decoratorLines: dec.lines } : {}),
                 ...(dec.offsets.length > 0 ? { decoratorOffsets: dec.offsets } : {}),
+                // M60 parity: the hierarchy this class declares, under the key every other lane
+                // publishes and `parallel-indexer.ts` copies into `brain_symbol.super_types`.
+                // A class with no heritage publishes no key ([] and absent are one fact downstream).
+                ...(publishedSuper.length > 0 ? { superTypes: [publishedSuper] } : {}),
               },
             })
             scopeStack.push({ name, kind: JSScopeKind.Class })
             nextInClassBody = true
 
-            // extends heritage. The base may be a bare identifier OR a
-            // member_expression (`extends Lib.Base`) — matching only
-            // identifier silently dropped every qualified heritage edge.
-            const heritage = this.findChildByType(node, "class_heritage")
+            // extends heritage — the EDGE, from the base read above.
             if (heritage) {
-              const base = this.findChildByType(heritage, "identifier") ?? this.findChildByType(heritage, "member_expression")
+              const base = heritageBase
               if (base) {
                 // A MEMBER BASE PUBLISHES ITS PROPERTY LEAF. Bundler output writes
                 // `extends __TURBOPACK__imported__module__…["default"].Component`, and the whole
                 // expression is not a name: the class extends `Component`, which is the only part a
                 // declaration (or a reader) can answer. MEASURED by the lane's name-shape audit — 4
                 // `extends` rows on the whole population carried a subscript expression as the target.
-                const baseText = String(base.text ?? "")
-                const baseName = base.type === "member_expression" && !isPublishedNameShape(baseText)
-                  ? String(base.childForFieldName("property")?.text ?? baseText)
-                  : baseText
-                const boundBase = base.type === "identifier" ? this.localBindingTarget(base, base.text, name) : null
+                const baseText = heritageBaseText
+                const baseName = heritageBaseName
+                const boundBase = heritageBound
                 const importedBase = boundBase ? null : (base.type === "identifier" ? this.importedBindingFor(base, base.text) : null)
                 relationships.push({
                   source: name,

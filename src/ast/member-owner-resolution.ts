@@ -65,6 +65,7 @@
 
 /** Kinds a class-like declaration can be, for the owner lookup. */
 import { createPhpMemberResolver } from "./php-member-dispatch"
+import { BINDING_SEP } from "./types"
 
 const CLASS_LIKE = ["class", "interface", "trait", "enum"] as const
 
@@ -340,7 +341,21 @@ export function resolveMemberTargetsByOwner(rawDb: any, projectId: string, opts:
         return ids?.length === 1 ? ids[0]! : null
       }
       const leaf = name.includes("\\") ? name.slice(name.lastIndexOf("\\") + 1) : name
-      for (const key of name === leaf ? [name] : [name, leaf]) {
+      // ★ THE LOCAL-BINDING SEPARATOR IS A SEPARATOR TOO, AND IT WAS NOT STRIPPED (js, 2026-12-03).
+      // `src/ast/types.ts` defines a published local-binding spelling as `<container>\u0000<name>`,
+      // and a class declared inside a function publishes its heritage base that way. The backslash
+      // branch above normalises PHP's spelling; this one normalises the binding spelling, and
+      // without it the ancestor walk asked `byName` for a key no symbol carries.
+      // MEASURED by `.jsaudit/heritage-arms-fixture.mts`, a four-arm fixture built from the SPEC:
+      // raw separator DECLINES (noMember), stripped RESOLVES (inherited), negative control moves 0.
+      // WHOLE POPULATION: 666 owner-carrying calls/uses rows, 12 repos, 1.40% (.jsaudit/heritage-population.json).
+      const sepAt = name.includes(BINDING_SEP) ? name.lastIndexOf(BINDING_SEP) + BINDING_SEP.length : -1
+      const afterSep = sepAt > 0 ? name.slice(sepAt) : ""
+      // ORDER: full name, then the segment after the binding separator, then the PHP leaf. Every
+      // candidate must still resolve to exactly ONE declaration, so an ambiguous stripped name
+      // declines — the strip never guesses.
+      const candidates = [...new Set([name, afterSep, leaf].filter((x) => x.length > 0))]
+      for (const key of candidates) {
         const ids = byName.get(key)
         if (ids && ids.length === 1) return ids[0]!
       }
