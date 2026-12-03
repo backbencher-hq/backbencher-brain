@@ -4,8 +4,15 @@
 R3/R8/R10 · R11 · R12 · R13 · R14 · P1/P2 (include-chain backbone) · 3 gate fixes
 
 ## Index state (code-only denominator)
-files 7,218 | symbols 221,610 | edges 773,449 | FTS 221,610
-vectors 220,882 (99.67%) | orphans 0
+files 7,346 | symbols 215,525 | edges 783,725 | FTS 215,525
+vectors 215,453 (99.9666%) | orphans 0 | uncovered 72
+
+*Re-measured 2026-12-03 against the live DB. The block above used to read
+`files 7,218 | symbols 221,610 | edges 773,449 | FTS 221,610 / vectors 220,882 (99.67%)`,
+which was the state of a DIFFERENT population — a set 842 files and 6,085 symbols larger than
+the one the index actually holds. It was never re-measured after the L1-L11 and backbone
+changes and read as current because a state page is assumed current. That is the same
+stale-number defect this campaign exists to remove, in the page that reports the campaign.*
 
 ## The backbone fix (P1/P2), measured on the aspnetcore corpus
 Cross-language edges are the product's core claim, and the new evidence pass had
