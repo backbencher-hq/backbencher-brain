@@ -3782,3 +3782,33 @@ The goal text itself is the recovery surface, and it is written in **three** pla
 **A lead resuming from nothing needs exactly four facts, and all four are recorded:** which languages are merged
 (`refs/boom/{css,scss,html,erlang}`), which two are live and where their branches are, what the bar is, and what
 is already known to be broken in shared machinery rather than in a lane.
+
+## R83 — the lead independently verified the JS separator finding
+
+The JavaScript lane reported that its heritage counterfactual's **first two arms were broken** because the planted
+values carried the analyzer's local-binding separator (`Modal\0BaseComponent`), which can never match a class
+name. **Lead-verified by execution against the analyzer itself:**
+
+```
+function outer(){ const handler = () => 1; handler(); }   ->  calls target "outer\0handler"   NUL: true
+function top(){} top();                                   ->  calls target "top"             NUL: false
+```
+
+**So the separator is real, live, and load-bearing:** a call to a **lexically bound** name is emitted as
+`${source}\0${name}`, and only such a name carries it. Its purpose is sound — `real-javascript-analyzer.ts:5258`
+documents it as the family contract shared with php/dart/java/fsharp/haskell: *"the arbiter verifies the SPELLING
+(a declaration name can never contain the separator), the row lands in the gate's `bindOK` column, and it is never
+merged into `resolved`."*
+
+**And that is exactly why the lane's broken arms are instructive rather than embarrassing.** The lane planted
+heritage values **read out of the analyzer's own output** — and the analyzer's output carries the separator for
+binding-shaped names. **A control that plants a value taken from the system under test inherits that system's
+quirks.** With the separator stripped the arm fires: **170 of 4,839 declined→resolved (3.5%)**.
+
+**The generalisable rule:** *a planted value must be constructed from the SPECIFICATION, not harvested from the
+implementation.* Both of the lane's first two arms failed that way, and both read "0 moved" — a null result that
+looks like a clean negative and was an artifact.
+
+**This is also the third time this round that a "wall" was partly a real defect:** css's `animation:` emitted no
+row at all, scss's `E1b` was a substring test rather than a declaration test, and JS's heritage decline was a
+separator leaking into a name.
