@@ -36,3 +36,23 @@ export class SqlRepository<T> extends BaseService implements Repository<T> {
   describe(): string { return "sql" }
   find(id: string): T | undefined { return this.rows.get(id) }
 }
+
+/** A getter/setter bearing class for the property-column probe. */
+export class Counter {
+  private _n = 0
+
+  /** Current count. */
+  get count(): number {
+    return this._n
+  }
+
+  /** Set the count. */
+  set count(v: number) {
+    this._n = v
+  }
+
+  /** Explicit override through the base. */
+  override describe(): string {
+    return "counter"
+  }
+}
