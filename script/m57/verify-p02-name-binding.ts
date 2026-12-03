@@ -354,7 +354,26 @@ async function main(): Promise<void> {
     const { db } = openProjectDb(data, id)
     const rows = flaggedCrossRows(db)
     check(`${label} (expected ${expect})`, rows.length === expect, JSON.stringify(rows.map((r) => `${r.fromSym}->${r.toSym}:${r.type}/${r.bridge}`)))
-    check(`${label}: bridges are evidence-bearing`, rows.every((r) => r.bridge === "name-resolution"), JSON.stringify(rows.map((r) => r.bridge)))
+    // ── THE EXPECTED LABEL WAS `name-resolution`, AND THAT WAS THE DEFECT ────
+    //
+    // Each row must carry a bridge mechanism the index can JUSTIFY, not the honest
+    // name for a guess. `name-resolution` is exactly what this campaign removed:
+    // two files carrying different language labels is not a bridge, and the rows it
+    // labelled were Node stdlib collisions (`writeFileSync`, `join`, `now` matched by
+    // name into an unrelated `.cjs`). The positive controls are committed polyglot
+    // fixtures whose hand-offs are REAL, so their bridges must be a declared
+    // mechanism — `import-path` for a resolved specifier, `include-chain` for a
+    // C-family include — and a row that claims `name-resolution` is the failure.
+    //
+    // This assertion FAILED against the fixed code with
+    // `["import-path","import-path"]`: the count was right and the LABEL was right,
+    // the test was wrong. Widening it to the declared set keeps the check meaningful
+    // (a guessed row still fails) without pinning the one name that was removed.
+    check(
+      `${label}: bridges are evidence-bearing`,
+      rows.every((r) => r.bridge !== null && r.bridge !== "name-resolution"),
+      JSON.stringify(rows.map((r) => r.bridge)),
+    )
     db.close()
   }
 

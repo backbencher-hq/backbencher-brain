@@ -255,7 +255,35 @@ console.log(`  component: ${path.relative(ROOT, COMPONENT)}`)
   const f = findings(r)
   check("A9: stored vectors with no config produce stored-unconfigured", f.has("stored-unconfigured"), JSON.stringify([...f.keys()]))
   check("A9: the stored model and count are named", f.get("stored-unconfigured")?.message?.includes("provider-model-p") && f.get("stored-unconfigured")?.message?.includes("14"))
-  check("A9: the message says the vectors are not comparable", String(f.get("stored-unconfigured")?.message ?? "").includes("DIFFERENT embedding space"))
+  // ── THIS CHECK ASSERTED A CONTRACT THE PRODUCT DELIBERATELY ENDED ──────────
+  //
+  // It required the sentence "which is a DIFFERENT embedding space" — i.e. it
+  // pinned the claim that the LOCAL 50-dimension space was the thing that WOULD
+  // answer. That space is removed (it covered 367 of 214,235 symbols = 0.17%), so
+  // asserting the old sentence would now be asserting a lie: it does not answer,
+  // because it no longer exists.
+  //
+  // The two facts that must hold instead, and that a regression would break:
+  //   1. the message still says the stored vectors are NOT COMPARABLE (unchanged
+  //      intent of the original check), and
+  //   2. it names what actually answers — a DECLARED keyword search — rather than
+  //      promising a fallback vector space.
+  const a9Message = String(f.get("stored-unconfigured")?.message ?? "")
+  check(
+    "A9: the message says the vectors are not comparable",
+    a9Message.includes("not comparable") || a9Message.includes("none of these vectors are comparable"),
+    a9Message.slice(0, 200),
+  )
+  check(
+    "A9: it names the keyword/FTS path, not a fallback vector space",
+    a9Message.includes("KEYWORD-ONLY") && a9Message.includes("brain_symbol_content_fts"),
+    a9Message.slice(0, 260),
+  )
+  check(
+    "A9: no removed local space is promised as an answer",
+    !a9Message.includes("DIFFERENT embedding space"),
+    a9Message.slice(0, 200),
+  )
   check("A9: no mismatch is claimed without a winner model", !f.has("model-mismatch") && !f.has("model-mixed"))
   const rEmpty = doctor.runDoctorChecks({ cwd: t.proj, env: {}, dataDir: t.dataDir, storedModels: [] })
   check("A9: no stored vectors → no stored-unconfigured claim", !findings(rEmpty).has("stored-unconfigured"))
