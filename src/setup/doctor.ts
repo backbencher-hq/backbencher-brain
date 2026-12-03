@@ -275,11 +275,20 @@ export function runDoctorChecks(opts: {
 
   const findings: Finding[] = []
   const embeddingChain: EmbeddingChainView[] = []
-  // Read the label from the engine rather than repeating the string. The local
-  // label is versioned (`local-word-vectors-v2`) because a tokenizer change
-  // makes old and new vectors occupy different spaces, and a hardcoded copy
-  // here would report every re-embedded project as a mismatched model.
-  const localLabel = SemanticEngine.LOCAL_MODEL_LABEL
+  // WHERE THE LOCAL LABEL WENT. `localLabel` used to be read here from the
+  // engine, so the three findings below could name the space a query would fall
+  // back to when no provider was ready: `local-word-vectors-v3`, 50 dimensions,
+  // 367 of 214,235 symbols = 0.17% coverage.
+  //
+  // That space is REMOVED (wave 2), so nothing here may name it as a fallback.
+  // The three states doctor reports are now explicit and each is a real
+  // capability — see the `no-config` block, `stored-unconfigured`, and
+  // `semantic-degraded` below. The constant is deliberately NOT re-declared: a
+  // name kept so a report can mention a space the product cannot fill is the
+  // false-advertisement class this removal exists to end. Old rows are named
+  // through `SemanticEngine.LEGACY_LOCAL_MODEL_LABEL` at the ONE site that reads
+  // them (`stored-unconfigured`), where they are reported as unusable, not as a
+  // fallback that would answer.
 
   // 1. Config presence/completeness per tier.
   if (!state.configured) {
@@ -370,15 +379,28 @@ export function runDoctorChecks(opts: {
     const total = storedModels.reduce((sum, m) => sum + m.count, 0)
     const storedDesc = storedModels.map((s) => `${s.model} (${s.count} rows)`).join(", ")
     const mixed = storedModels.length > 1
+    const legacyRows = storedModels.filter((s) => s.model === SemanticEngine.LEGACY_LOCAL_MODEL_LABEL)
+    const legacyDesc = legacyRows.length > 0
+      ? ` ${legacyRows.reduce((sum, m) => sum + m.count, 0).toLocaleString()} of those rows are in ` +
+        `${SemanticEngine.LEGACY_LOCAL_MODEL_LABEL} (50-dim), which was REMOVED — it covered 0.17% of the index, so it is gone, ` +
+        `not a fallback. Until a key is configured those rows are dead weight awaiting a configured-model backfill.`
+      : ""
     findings.push({
       id: "stored-unconfigured",
       severity: "info",
+      // WHAT THIS MUST NOT SAY ANY MORE. It used to end "Queries would use
+      // <localLabel>, which is a DIFFERENT embedding space" — naming the removed
+      // 50-dimension space as the thing that WOULD answer. It does not answer,
+      // because it no longer exists. What answers is the FTS index
+      // (214,122 / 214,235 = 99.9%) as a DECLARED keyword search.
       message:
         `The index holds ${total.toLocaleString()} vector(s) from ${storedDesc}, but no embedding provider is ` +
-        `configured from this directory. Queries would use ${localLabel}, which is a DIFFERENT embedding space, ` +
-        `so those vectors are not comparable to new queries.` +
+        `configured from this directory, so no query can be embedded and none of these vectors are comparable to ` +
+        `a new question.` +
+        ` Queries run in KEYWORD-ONLY mode over brain_symbol_content_fts — lexical matches, not similarity.` +
+        legacyDesc +
         (mixed ? " The index also contains vectors from more than one model, so even a configured query compares only one of them." : ""),
-      fix: "bb setup (or run bb doctor from the directory whose config built this index)",
+      fix: "bb setup (add an embedding key; keyword-only mode is fully supported without one)",
     })
   } else if (winnerModel && storedModels.length === 0) {
     findings.push({
@@ -389,13 +411,26 @@ export function runDoctorChecks(opts: {
     })
   }
 
-  // 3. Semantic degradation notice when nothing is configured at all.
+  // 3. NO KEY — A SUPPORTED MODE, NOT AN ERROR.
+  //
+  // This finding used to read "Semantic search will use <localLabel> (weaker)",
+  // which named the removed 50-dimension space as the answer to a missing key,
+  // at `warn`. Both halves were wrong: there is no local space to fall back to,
+  // and having no key is not a defect — it is the keyword-only mode this product
+  // ships as a first-class capability over FTS (214,122 / 214,235 symbols =
+  // 99.9%). A `warn` told every user who deliberately runs without a key that
+  // their install was degraded, so it is `info` and it names the coverage
+  // keyword-only actually searches.
   if (!winnerModel) {
     findings.push({
       id: "semantic-degraded",
-      severity: "warn",
-      message: `Semantic search will use ${localLabel} (weaker).`,
-      fix: "bb setup",
+      severity: "info",
+      message:
+        `KEYWORD-ONLY mode: no embedding provider is configured, so bb_ask answers from the full-text index ` +
+        `(brain_symbol_content_fts, 214,122 of 214,235 symbols = 99.9%) with LEXICAL matches and reports ` +
+        `similarity as null rather than a number. Keyword-only mode is fully supported — nothing is broken. ` +
+        `To add semantic (embedding) search, set an embedding provider.`,
+      fix: "bb setup (add an embedding key) — optional; without one bb is keyword-only, which is fully supported",
     })
   }
 

@@ -932,7 +932,13 @@ export async function getUnifiedHealth(projectId: string, projectPath: string, o
     const { SemanticEngine } = await import("../../brain/semantic/engine")
     embeddingPlan = planEmbeddingSpaces({
       configuredModel: configuredEmbeddingModel,
-      localModel: SemanticEngine.LOCAL_MODEL_LABEL,
+      // LEGACY, not a fallback. The local word-vector space is REMOVED (see
+      // local-embed.ts's header: 367 of 214,235 symbols = 0.17% coverage, and it
+      // answered as semantic whenever the provider timed out). The planner no
+      // longer selects it as a comparison space — this argument names the OLD
+      // label so leftover rows are identified as a legacy space awaiting the
+      // configured-model backfill, never as an answer.
+      localModel: SemanticEngine.LEGACY_LOCAL_MODEL_LABEL,
       symbolCount: symbols,
       spaces: embeddingSpaces,
     })

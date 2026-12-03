@@ -34,7 +34,6 @@ import type { ProjectID } from "../../project/schema"
 import type { SemanticResult, SemanticSearchOptions, SemanticSearchResults } from "../contracts"
 import { readSymbolSnippet } from "../source-utils"
 import { makeProvenance } from "../evidence"
-import { embedLocal, projectVocabulary } from "../../brain/semantic/local-embed"
 import { planEmbeddingSpaces, readEmbeddingSpaces, resolveConfiguredEmbeddingModel, type EmbeddingSpacePlan } from "../../brain/semantic/embedding-spaces"
 
 declare module "../contracts" {
@@ -102,19 +101,35 @@ export function resolveEmbeddingWaitMs(env: Record<string, string | undefined>):
 const NON_DISCRIMINATIVE_MARGIN = 0.05
 
 /**
- * Minimum cosine for a LOCAL (offline, 50-dimensional hashed) match to be
- * returned at all. The old floor (0.15) sat below the false-positive median:
- * measured over two populations known apart without human judgement, a 0.50
- * floor kept 61% of true matches and 0% of false ones, while the dense matches it
- * gives up are symbol-name queries the exact-name route answers before retrieval
- * is consulted.
+ * Minimum cosine for a LEGACY local word-vector row to be returned at all.
+ *
+ * The local space is REMOVED (see `localQueryVector`'s tombstone below and
+ * local-embed.ts's header). This constant survives because the floor is part of
+ * the stored contract: `brain_semantic_embedding.similarity_threshold` was
+ * written as 0.7 for provider rows and 0.15 for tfidf rows, and old local rows
+ * carry their own width. Nothing compares in the local space any more, so this
+ * number is no longer SELECTED — it is retained as the named historical floor so
+ * a reader who finds 0.5 in an old index or an old report can identify where it
+ * came from. It is deliberately not deleted-with-the-space because deleting it
+ * would make an old row's threshold unattributable.
+ *
+ * The old comment (the floor was raised from 0.15 to 0.5 because 0.15 sat below
+ * the false-positive median) is kept in the measurement record, not here.
  */
 export const LOCAL_VECTOR_FLOOR = 0.5
 
-/** Minimum cosine for a non-local (API embedding model) match. */
+/** Minimum cosine for an API embedding model match — the only floor now applied. */
 export const DENSE_MODEL_FLOOR = 0.35
 
 // Sparse/incompatible model labels that must never be fed to dense cosine.
+//
+// `tfidf-v1` is a SEPARATE sparse-token space and is NOT touched by the local
+// removal. VERIFIED, and it must stay: `script/m19/verify-fallback-scale.ts:143`
+// asserts that tfidf-labelled rows are excluded from dense cosine
+// (`fallbackReason === "no-matching-model-embeddings"`), and
+// `src/ast/parallel-indexer.ts:3616-3633` writes tfidf rows as the index-side
+// fallback when the provider refuses a batch. Any reader of these rows keys on
+// the LABEL, never on width, so the set stays.
 const NON_DENSE_MODELS = new Set(["tfidf-v1"])
 
 /** Facts about the vector space that was compared. `comparable*` counts are for the
@@ -259,17 +274,29 @@ async function boundedWait<T>(
   return winner
 }
 
-/** The project's vocabulary in the local vector space, read-only. Used only when a
- *  provider timeout forces the local model after `SemanticEngine.embed` has
- *  already been abandoned. */
-function localQueryVector(raw: any, projectId: ProjectID, query: string): number[] {
-  try {
-    const vectors = embedLocal([query], projectVocabulary(raw, projectId))
-    return vectors[0] ?? []
-  } catch {
-    return []
-  }
-}
+/** Removed: `localQueryVector()`.
+ *
+ *  WHAT IT DID. On a provider timeout it built a 50-dimensional hashed
+ *  word-vector for the QUESTION from the project's vocabulary and returned it as
+ *  the query vector, so the scan compared the question in the
+ *  `local-word-vectors-v3` space.
+ *
+ *  WHY IT IS GONE (owner decision, wave 2). That space held 367 of 214,235
+ *  symbols = 0.17% coverage (measured against the project DB:
+ *  `SELECT embedding_model, COUNT(*) FROM brain_semantic_embedding GROUP BY 1`
+ *  → local-word-vectors-v3:50:367, nvidia/nemotron-3.5-embed-8b:4096:212827).
+ *  The provider exceeded this file's 2 s ceiling on roughly half of queries
+ *  (measured latency: 425 / 4,304 / 700 ms), and when it did, this function let
+ *  the read path return a CONFIDENTLY RANKED LIST over that 0.17%. The scores
+ *  were real cosines in a real space; they were just computed over almost
+ *  nothing, and the answer presented them as semantic.
+ *
+ *  A local vector can no longer be produced, so no code path may compare in that
+ *  space. The timeout site below declares the degradation and routes to
+ *  `keywordFallback()`, which searches the FTS index covering 214,122 symbols
+ *  (99.9%). That is a REPLACEMENT of a bad fallback with a better one that
+ *  already existed, not the loss of a fallback.
+ */
 
 // Vector-backed semantic retrieval with strict model consistency.
 //
@@ -305,12 +332,25 @@ export async function semanticVectorSearch(
   try {
     const raced = await boundedWait(SemanticEngine.embed(query, projectId as any), waitCeilingMs)
     if (raced.timedOut) {
-      // The provider did not answer inside the tool's ceiling. Compute the local
-      // vector directly instead of waiting for the engine's own 30 s failure path;
-      // the answer then compares in the 50-dimension space and says so.
-      queryVector = localQueryVector(raw, projectId, query)
-      queryModel = SemanticEngine.LOCAL_MODEL_LABEL
-      embeddingBound = { waitCeilingMs, timedOut: true, fellBackTo: queryVector.length > 0 ? SemanticEngine.LOCAL_MODEL_LABEL : null }
+      // The provider did not answer inside the tool's ceiling. This used to
+      // compute a local 50-dimension query vector here and rank over the 0.17%
+      // local space — which is the harm this removal exists to end: the answer
+      // looked like a semantic ranking and was computed over almost nothing.
+      //
+      // There is no local vector to produce any more (local-embed.ts). So the
+      // timeout is DECLARED and the question is answered lexically over the FTS
+      // index, which covers 214,122 of 214,235 symbols (99.9%). `fellBackTo` is
+      // the lexical route's own name, never a model label: naming
+      // `local-word-vectors-v3` here would claim a space the product cannot fill.
+      embeddingBound = { waitCeilingMs, timedOut: true, fellBackTo: "keyword-fallback" }
+      return await keywordFallback(projectId, query, options, maxResults, "embedding-timeout", {
+        comparison: await measureCounts(raw, projectId, null, 0),
+        scan: emptyScan(),
+        ...(embeddingBound ? { embeddingBound } : {}),
+        extraUnknowns: [
+          `The embedding provider did not answer within ${waitCeilingMs} ms. The local word-vector fallback space was REMOVED (it covered 367 of 214,235 symbols = 0.17%), so this answer is a KEYWORD match over the FTS index (214,122 symbols = 99.9%) and not a semantic ranking. Raise BB_EMBEDDING_TIMEOUT_MS if the provider is merely slow.`,
+        ],
+      })
     } else {
       queryVector = raced.value
       queryModel = SemanticEngine.getLastEmbeddingModel()
@@ -351,55 +391,38 @@ export async function semanticVectorSearch(
     })
   }
 
-  // ── declared space fallback (P2-3) ────────────────────────────────────────
+  // ── declared space fallback (P2-3), LOCAL ARM REMOVED ─────────────────────
   // The configured provider can be newer than the index. After a provider change
-  // a project can hold thousands of vectors from the previous space (or from the
-  // local word-vector fallback) and almost none from the configured model —
-  // measured on bettercap: `nvidia/nemotron-3.5-embed-8b` held 1/55,785 vectors
-  // while `local-word-vectors-v3` held 23,924. The scan below stays model-exact
-  // (comparing across spaces is prohibited), but hard-filtering to an EMPTY
-  // configured space answers a lexical question while a populated, usable space
-  // exists. So decide the space explicitly:
+  // a project can hold thousands of vectors from the previous space and almost
+  // none from the configured model — measured on bettercap:
+  // `nvidia/nemotron-3.5-embed-8b` held 1/55,785 vectors while
+  // `local-word-vectors-v3` held 23,924. The scan below stays model-exact
+  // (comparing across spaces is prohibited).
+  //
+  // WHAT CHANGED. This block used to fall back to the populated LOCAL space,
+  // embedding the question into it so the similarity stayed meaningful. That arm
+  // is deleted with the space: no code path may construct a local query vector,
+  // so there is nothing to fall back TO. The remaining decision is narrower and
+  // fully honest:
   //   · configured space at/above the coverage floor -> compare there;
-  //   · otherwise fall back to the populated LOCAL space (the only space this
-  //     process can always produce a query vector for), DECLARED in metadata and
-  //     provenance, and declare the pending backfill;
-  //   · no populated dense space -> no vector answer, and the fallback reason
-  //     names the pending backfill instead of pretending lexical = semantic.
+  //   · configured space under-covered -> NO vector answer (compareModel is null,
+  //     because the only other dense space the process could embed into is gone).
+  //     The pending-backfill fact is still declared so the reader knows why.
+  //   · leftover `local-word-vectors-v3` rows are named as a LEGACY space to be
+  //     replaced, never as a comparison space.
   // A READ still never writes: repairing the space is an index run, so its
   // pending state is reported here, not fixed here.
   let spacePlan: EmbeddingSpacePlan | null = null
-  let spaceFallbackReason: string | null = null
   let pendingBackfillNote: string | null = null
   try {
     const librarySymbols = (await measureCounts(raw, projectId, null, 0)).librarySymbols
     spacePlan = planEmbeddingSpaces({
       configuredModel: await resolveConfiguredEmbeddingModel(),
-      localModel: SemanticEngine.LOCAL_MODEL_LABEL,
+      localModel: SemanticEngine.LEGACY_LOCAL_MODEL_LABEL,
       symbolCount: librarySymbols,
       spaces: readEmbeddingSpaces(raw, projectId),
     })
     if (spacePlan.pendingBackfill) pendingBackfillNote = spacePlan.pendingDetail
-    if (spacePlan.compareModel !== null && spacePlan.compareModel !== queryModel) {
-      if (spacePlan.compareModel === SemanticEngine.LOCAL_MODEL_LABEL) {
-        // The declared fallback space is the local one: produce ITS query vector
-        // directly. Re-embedding in the fallback space is what keeps the
-        // similarity meaningful — reusing the remote vector here would compare
-        // across spaces, which is the one thing forbidden.
-        const localVec = localQueryVector(raw, projectId, query)
-        if (localVec.length > 0 && !localVec.every((component) => component === 0)) {
-          queryVector = localVec
-          queryModel = SemanticEngine.LOCAL_MODEL_LABEL
-          dimension = queryVector.length
-          spaceFallbackReason = spacePlan.fallbackReason
-        }
-      }
-    } else if (spacePlan.pendingBackfill && queryModel !== spacePlan.configuredModel) {
-      // Already comparing the populated local space (a query-side provider
-      // timeout produced the local vector). Declare the configured-space
-      // shortfall this answer is living with.
-      spaceFallbackReason = spacePlan.fallbackReason
-    }
   } catch {
     // A plan that cannot be computed must not fail the read: the strict
     // model-consistency scan below remains the contract and its metadata still
@@ -461,8 +484,20 @@ export async function semanticVectorSearch(
     if (Number.isFinite(similarity)) scored.push({ entityId: row.entityId, similarity })
   }
 
-  const isLocalVectors = dimension < 200
-  const threshold = options.similarityThreshold ?? (isLocalVectors ? LOCAL_VECTOR_FLOOR : DENSE_MODEL_FLOOR)
+  // NO WIDTH-BASED SPACE INFERENCE. This used to read
+  // `const isLocalVectors = dimension < 200` and pick `LOCAL_VECTOR_FLOOR` for
+  // anything narrower — inferring WHICH SPACE a vector belongs to from its
+  // WIDTH. Width does not identify a space (a 50-dim API model would be
+  // misclassified as local, and a local vector stored at another width would be
+  // scored at the dense floor), and once the local space is removed there is no
+  // narrow space left to special-case. Every comparison is now a configured- or
+  // legacy-provider space identified by its LABEL, scored at DENSE_MODEL_FLOOR.
+  //
+  // Leftover `local-word-vectors-v3` rows cannot reach this line: the query
+  // model is never that label any more (nothing constructs it), and the scan
+  // above filters to `embedding_model = queryModel`, so they are excluded by
+  // label rather than by width.
+  const threshold = options.similarityThreshold ?? DENSE_MODEL_FLOOR
   const aboveThreshold = scored.filter((s) => s.similarity >= threshold)
   const ranked = aboveThreshold.sort((a, b) => b.similarity - a.similarity).slice(0, Math.min(maxResults * 10, 500))
   const scan: SemanticScan = {
@@ -518,8 +553,15 @@ export async function semanticVectorSearch(
               `The ranking is not discriminative: ${competitors} other candidate(s) scored within ${NON_DISCRIMINATIVE_MARGIN} of the best (top score ${topScore.toFixed(4)}), so the scores separate these results by vocabulary rather than by anything about the question. This is reported instead of a confidence number because a number there would be false precision. Coverage is ${(comparison.comparableCoverage * 100).toFixed(1)}% in this comparison space — discrimination improves as coverage does, and the configured-model backfill is what raises it.${providerLimited ? " The backfill is currently PROVIDER-LIMITED: the last embedding attempt was rate-limited, so coverage cannot rise until the provider has quota again. This is a supply problem, not a ranking problem — no change to the scoring would make these vectors more separable." : ""}`,
             ]
           : []),
+        // A TIMED-OUT QUERY NEVER REACHES THIS LINE. The timeout arm above returns
+        // `keywordFallback()` directly, because there is no local space left to rank
+        // in; this branch used to say "the question was embedded with the local
+        // word-vector model (local-word-vectors-v3)", which named a space the product
+        // can no longer fill. `embeddingBound` is therefore undefined on every vector
+        // answer, and a non-timed-out bound is nothing to declare.
+        ...([] as string[]),
         ...(embeddingBound?.timedOut
-          ? [`The embedding provider did not answer within ${waitCeilingMs} ms; the question was embedded with the local word-vector model (${SemanticEngine.LOCAL_MODEL_LABEL}).`]
+          ? [`IMPOSSIBLE: a timed-out embedding cannot reach a vector answer — the local word-vector fallback space was removed, so a timeout routes to the keyword fallback. Reaching this line means the routing above was bypassed.`]
           : []),
         ...(pendingBackfillNote ? [pendingBackfillNote] : []),
       ],
@@ -529,7 +571,6 @@ export async function semanticVectorSearch(
       indexModel: queryModel,
       method: "vector",
       dimension,
-      ...(spaceFallbackReason ? { fallbackReason: spaceFallbackReason } : {}),
       scannedRows: scan.scannedRows,
       filteredRows: scan.filteredRows,
       discriminative: competitors === 0,
