@@ -2160,10 +2160,27 @@ const bracket = parent.lastIndexOf("[")
   }
 
   private nodeToRange(node: Node): ASTEngine.UniversalSymbol["range"] {
+    // ── W1: A SYMBOL'S LAST LINE IS NOT ONE PAST ITS LAST TOKEN'S ROW ──────────
+    //
+    // tree-sitter rows are 0-based, so `endPosition.row + 1` is right for a node that ends
+    // mid-file. It is WRONG for a node that ends at the file's final token of a file whose
+    // last line is terminated: tree-sitter points at the position AFTER that token, which is
+    // row N (the empty row the trailing newline created) rather than row N-1. The root
+    // `module` symbol spans the whole document, so it is the row that hits this every time.
+    //
+    // Measured: `package.json` (191 real lines) stored its module symbol as `1-192`, and the
+    // invariant `line_end <= file.line_count` failed for 7 of the 9 remaining files on this
+    // index, every one off by exactly one and every one the whole-document module.
+    //
+    // The clamp is exact rather than defensive: `endPosition.column === 0` means the node
+    // ended at a line START, and a symbol that ends at the start of line L does not occupy L.
+    const endRow = node.endPosition.row + 1
+    const endsAtLineStart = node.endPosition.column === 0 && endRow > 1
+    const endLine = endsAtLineStart ? endRow - 1 : endRow
     return {
       startLine: node.startPosition.row + 1,
       startColumn: node.startPosition.column + 1,
-      endLine: node.endPosition.row + 1,
+      endLine,
       endColumn: node.endPosition.column + 1,
       startIndex: node.startIndex,
       endIndex: node.endIndex,
