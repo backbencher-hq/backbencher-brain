@@ -1,15 +1,15 @@
 {
   "schemaVersion": 1,
   "generatedBy": "script/m61/verify-orphan-gates.ts",
-  "head": "b2bf8fe563e2143133f6e9729922d37ac95eef2f",
+  "head": "11a8df3368d8270feb8371c3dc0d91f2873b86a6",
   "note": "The declared-orphan baseline. A verifier listed here is present on disk and reachable from NO npm script and NO closure gate; the reason states why. Adding a new unwired verifier without adding it here fails G1 of script/m61/verify-orphan-gates.ts. Generated content is the census; the `orphans` map is the reviewed declaration.",
   "census": {
-    "verifiers": 756,
-    "wiredByNpmScripts": 447,
-    "wiredIncludingClosureGateBodies": 462,
+    "verifiers": 757,
+    "wiredByNpmScripts": 448,
+    "wiredIncludingClosureGateBodies": 463,
     "orphans": 294,
     "declaredOrphans": 248,
-    "verifiersNamedBySource": 157,
+    "verifiersNamedBySource": 159,
     "unprotectedBySource": 38,
     "declaredSourceNamed": 25,
     "undeclaredSourceNamed": [
