@@ -90,20 +90,23 @@ const PREDEFINED_MACROS = new Set([
 ])
 
 /**
- * THE TWO PREDEFINED MACROS THAT NAME A REAL SYMBOL IN THIS FILE.
+ * NO SELF-NAMING EXCEPTION — and this constant's ABSENCE is a correction worth recording.
  *
- * `?MODULE` expands to the enclosing module's atom, and `?FUNCTION_MAME`-style self-reference is
- * not applicable — but `?MODULE` and `?FUNCTION_NAME` DO name a declaration the analyzer already
- * publishes: the `module` symbol and the enclosing function's symbol. Measured on
- * `-module(pm). g() -> ?FUNCTION_NAME.`, the symbol table holds `pm:module` and `g:function`, so a
- * reference to `MODULE`/`FUNCTION_NAME` is a reference to a REAL DECLARATION IN THIS FILE and must
- * RESOLVE, not be excused.
+ * The first version of R69 split the 11 into two kinds, treating `?MODULE` and `?FUNCTION_NAME` as
+ * "self-naming" because they expand to an atom this file already declares, and emitting them as
+ * ordinary references so they would RESOLVE. That reasoning was wrong, and the whole-population arm
+ * showed it: after that fix `?MODULE` still read 11,032 unresolved and `?FUNCTION_NAME` 2,668.
  *
- * This is the half that makes the treatment falsifiable rather than a blanket waiver: claiming
- * these external would be a false statement about a dependency that is entirely internal — the
- * exact error that made Q-A net-negative and that the B2 decline refused for `?MODULE` in wave 1.
+ * The cause: the macro's TEXT is `MODULE`, while the declaration it "names" is called `elixir` —
+ * so emitting the literal text names nothing, and emitting the EXPANDED value instead would
+ * manufacture a synthetic self-edge (`f -> f` for `?FUNCTION_NAME`) that no reader asked for.
+ *
+ * The correct statement is uniform, and it is the owner's: a predefined macro is NOT a declaration
+ * and must not be resolved to one. All 11 expand to compile-time VALUES, the three whose expansion
+ * happens to look like an atom included. What makes the treatment safe is that `?MODULE:g()`
+ * ALREADY emits a correct `calls -> pm:g/0` through the ordinary remote-call path, so claiming the
+ * reference row costs no information about the dependency.
  */
-const SELF_NAMING_MACROS = new Set(["MODULE", "FUNCTION_NAME"])
 
 // ER-D16 — node types whose SUBTREE is type syntax, never runtime code.
 //
@@ -2092,18 +2095,6 @@ export class RealErlangAnalyzer implements ASTEngine.LanguageAnalyzer {
     // C. ANY OTHER MACRO. Unchanged: a user macro may be defined in this file, in an `-include`d
     //    header, or nowhere, and the existing edge is the honest statement.
     if (PREDEFINED_MACROS.has(nameNode.text)) {
-      if (SELF_NAMING_MACROS.has(nameNode.text)) {
-        this.pushRel(
-          ctx,
-          source,
-          nameNode.text,
-          ASTEngine.RelationshipType.References,
-          1.0,
-          { erlangSpecific: true, context: "macro use", predefinedMacro: nameNode.text },
-          line,
-        )
-        return
-      }
       this.pushRel(
         ctx,
         source,
