@@ -28,6 +28,71 @@ grammar node types, which no program can declare), and that is recorded as a res
 an absence. Measured effect of the three fixes over the whole population: **+2,613 edges, +2,597
 resolved (99.4%)**.
 
+## THE NUMBERS THIS ROUND RE-DERIVED, AND THE ONE IT RETRACTED (2026-12-03)
+
+**All 26 repositories, 11,807 of 11,809 admitted files, 1,306,882 edges** — reproduced from the
+committed ledger by `validation/m14/verify-fsharp-state.mts`, which recomputes every figure below
+and REFUSES the file if any disagrees. The table in the block at the top of this document is the
+current state; this section is the record of how it was established.
+
+| | value | derivation |
+|---|---:|---|
+| edges | 1,306,882 | sum of the 26 ledger `TOTAL` rows |
+| resolved | 583,226 (44.6%) | the same rows |
+| **residual (`ambDeclOnly + unresolved`)** | **563,132 (43.1% of edges)** | the gate's own definition |
+| `causeOK` | 123,508 | named causes the analyzer emitted |
+| `extFAIL` / `bindFAIL` / `causeFAIL` | 0 / 0 / 0 | the three refutation counters |
+
+**THE `711,698` HEADLINE IS RETRACTED, with its arithmetic.** `docs/analyzers/FINAL-ROUND-FOUR-LANES.md`
+recorded this lane as "711,698 residual / 2,235 ruled (0.3%)". **No definition the gate computes
+produces 711,698.** The candidates:
+
+| definition | value |
+|---|---:|
+| `ambDeclOnly + unresolved` — **the gate's residual** | **563,132** |
+| `ambDeclOnly + ambKind + unresolved` | 723,195 |
+| `edges − resolved` (every non-resolved edge) | 723,656 |
+
+711,698 is reachable by exactly ONE signed combination of the columns, found by a bounded search
+over every `(+/-)` sum of up to four terms:
+
+```
+edges 1,306,882  - resolved 583,226  - coll 77,899  + ambKind 160,063
+                 - unresolved 217,908 + ext? 278     + causeOK 123,508  =  711,698
+```
+
+**That combination means nothing.** It ADDS `ambKind` — a sub-count the gate prints BESIDE its
+parent, never as a term — while SUBTRACTING `unresolved`, and it subtracts the `collRes` sub-count
+while keeping its parent `resolved`. It is the same "a magnitude never re-derived from the artifact"
+shape the programme has caught four times this round. The bounded search is
+`validation/m14/fixtures/fsharp/retract-711698.mts` and it REFUSES the file if the combination
+stops reproducing, or if the gate's own definition ever equals 711,698. **The ratio was right by
+accident** (0.4% either way); the numerator was wrong by **148,566 edges, 26.4% of the residual**.
+
+**The one claim retracted from an earlier draft of THIS file, kept visible:** I wrote that the dump's
+claim-KIND column was empty for all 723,655 rows. **That was false.** A malformed `awk` column index
+(`$6` where the kind is `$5`) read the SPECIFIER column and I generalised. Re-measured, the kind
+column carries 5 distinct values (`-` 515,198 · `cause` 159,200 · `binding` 26,711 · `importPath`
+22,496 · `namespace` 50). The specifier, bindReason and reasonCode columns ARE empty, for a
+structural reason: an F# cause claim is `{ kind: "cause"; base, conflict }` and carries no
+`specifier`, which is the field `incoming-gate.ts:2229` reads. The base is still recoverable from
+the target (`target.slice(0, target.lastIndexOf("."))`) and **all 123,507 cause rows carry a dotted
+target**, which is why the ranking below exists at all.
+
+**THE DECLARATION IS STALE, AND THIS IS THE LANE'S LARGEST RULING GAP.** The 177 `causeRulings` in
+`script/m14/spec/fsharp-completeness.json` claim **2,235 edges**. This run emits **123,507** cause
+rows. Of the 2,221 distinct bases those rows name, **164 are ruled and 2,057 are not**; the 164
+covered bases carry **69,027 same-run rows against 2,084 ruling-claimed edges (33x)** — `Seq` 14,018
+run vs 563 ruled, `List` 12,269 vs 217, `Option` 4,793 vs 51. **2,235 of 563,132 residual edges is
+0.4% priced.** The remaining 54,480 cause rows over 2,057 bases are priced as a CLASS in
+`FSHARP-STATE.md` §5, each with the run that would refute it.
+
+**The population caveat, stated so nothing here is read as production's number:** every figure above
+is the `index=no` arm. Production builds a project index for `fsharp`
+(`PROJECT_INDEX_EXTENSIONS[".fs"]`), so the `--index` arm is a DIFFERENT population and clause 3
+REFUSES a ruling across the two. The `--index` arm was attempted whole-population and did not
+complete on this box; `FSHARP-STATE.md` §7 prices that as open rather than claiming it.
+
 ## Language
 
 - Analyzer file: `src/ast/real-fsharp-analyzer.ts`

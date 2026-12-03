@@ -36,6 +36,24 @@ for r in $(ls "$BB_CORPUS_ROOT" | sort); do
   fi
   grep -a '^DUMP	' "$tmp" >> "$OUT"
   total=$(grep -a '^TOTAL' "$tmp" | head -1)
+  # THE ROW-COUNT INVARIANT, PER REPO (2026-12-03). Two files are written per repo and NOTHING
+  # used to check they describe the same run, so a kill between them leaves a ledger row whose
+  # edges and a DUMP set that disagree by however many rows had not been appended yet — and the
+  # census, which reads the DUMP, then closes its partition to a LOWER total than the ledger it
+  # is supposed to explain. Measured at the 25-of-26 close: the `fsharp` row carried
+  # `edges 486,616 resolved 225,725` (260,891 non-resolved) while the dump held 260,890 rows, a
+  # ONE-ROW gap that no reconciler was looking for. The invariant is exact and cheap: the rows
+  # appended for this repo must equal `edges - resolved`. A mismatch REFUSES the row and logs it
+  # rather than appending a number the dump cannot reproduce.
+  here_dumped=$(grep -ac '^DUMP	' "$tmp")
+  nonzero=$(( $(echo "$total" | awk '{print $2}') - $(echo "$total" | awk '{print $3}') ))
+  if [ "$here_dumped" -ne "$nonzero" ]; then
+    echo "REFUSED-ROW-COUNT-DISAGREES $r (edges-resolved $nonzero, dumped $here_dumped)" | tee -a "$PROGRESS" >&2
+    # ROLL THE APPENDED ROWS BACK, so the ledger and the dump stay one consistent record.
+    keep=$(($(grep -ac '^DUMP	' "$OUT") - here_dumped))
+    grep -a '^DUMP	' "$OUT" | head -n "$keep" > "$OUT.rollback" && mv "$OUT.rollback" "$OUT"
+    rm -f "$tmp"; continue
+  fi
   printf '%s\t%s\n' "$r" "$total" >> "$LEDGER"
   echo "done $r ($parsed/$on_disk)" >> "$PROGRESS"
   rm -f "$tmp"
