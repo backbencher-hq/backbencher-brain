@@ -4088,3 +4088,24 @@ analyzer was the one I published as BOOM.** The rule is not "distrust numbers th
    is not a measurement of the analyzer.
 3. **Do not report BOOM from a run that has not been repeated clean.** A green from a degraded run is the exact
    failure this programme exists to catch, and it is the only one that flatters.
+
+## R90 — THE FOUR MERGED LANES RE-MEASURED UNDER THE NEW RULE, TWICE EACH, ALL `degraded: 0`
+
+My own R89 finding made the four already-merged lanes' numbers legitimate questions: **they were all measured
+while the fleet was running, and none of their declarations records whether its run degraded.** So I re-ran each
+**twice, serially, on the arm its declaration names:**
+
+| lane | arm | run 1 | run 2 | verdict |
+| --- | --- | --- | --- | --- |
+| **css** | `css,less,sass` `index=no` | `failed 0 · degraded 0` | `failed 0 · degraded 0` | **clean twice — the 317 stands** |
+| **scss** | `scss` `index=yes` | `failed 0 · degraded 0` | `failed 0 · degraded 0` | **clean twice — the 1,332 stands** |
+| **html** | `html,htm,xhtml,hbs,twig,pug` `index=yes` | `failed 0 · degraded 0` | `failed 0 · degraded 0` | **clean twice — the 122,407 stands** |
+| **erlang** | `erl,hrl` `index=yes` | `failed 0 · degraded 0` | `failed 0 · degraded 0` | **clean twice — the 356,051 stands** |
+
+**All four agree to the digit across both runs, with `degraded: 0` and `failed: 0` on every one.** The four merged
+languages' numbers are the analyzer's, not the fallback's. **The R89 defect did not touch what is already merged —
+it touched what javascript was about to report as BOOM.**
+
+**What made this checkable at all is the guard.** Before it, `degraded: 1` and `degraded: 0` printed the identical
+population string; the only reason these eight runs mean anything is that a ninth run with a nonzero degrade would
+now be **refused rather than passed.**
