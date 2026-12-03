@@ -3516,3 +3516,77 @@ forbid  ?MYMAC -> references WITH  a strict-absent claim   (a user macro must NO
 
 **Without the second row the fixture would pass if the analyzer simply claimed every `?THING`.** Fixtures
 **34/34**.
+
+# CLOSE — all four analyzers BOOM, merged, and green on main
+
+| lane | merge | fixtures | mutants | `tsc` | citations |
+| --- | --- | --- | --- | ---: | --- |
+| **css** | `9324a34ba` | **26/26** | 25/25 | 0 | 164, 0 broken |
+| **scss** | `48099bcc7` | **15/15** | 28/28 | 0 | 63, 0 broken |
+| **html** | `c87d51972` | **20/20** | 59/59 | 0 | 46, control 6/6 |
+| **erlang** | `71d19ae0d` | **34/34** | 54/54 | 0 | instrument verified |
+
+**Every number above was run by the lead on `main` after merging**, not taken from a lane's report.
+
+---
+
+## R79 — the lead's hypothesis for erlang was FALSIFIED by measurement, and the lane's larger number is the true one
+
+The lead told the erlang lane that `15,887` sites must reconcile with a `1,210` delta by splitting into
+`14,414` self-naming (already resolving) and `1,381` value-provided. **The lead computed that split, asserted it
+as "confirmed", and it was wrong.**
+
+**The lane ran the arm and reported three numbers that move together:**
+
+```
+wall  : 34,810 -> 19,900    (-14,910)
+B2    : 16,693 ->  1,783    (-14,910)
+extOK :      2 -> 14,912    (+14,910)
+```
+
+**All three are the same number, and the lead's "14,414 were already resolving" was false.** In the PRE-FIX arm
+`?MODULE` alone read **11,032 unresolved** and `?FUNCTION_NAME` **2,668** — **zero resolved, zero ambiguous.**
+
+**The mechanical reason the lead missed:** the macro's **TEXT** is `MODULE`, while the declaration it would
+"name" is called **`elixir`**. Emitting the literal text names nothing; emitting the **expanded value** would
+manufacture a synthetic self-edge (`f -> f` for `?FUNCTION_NAME`). **The lead reasoned about what the macro
+MEANS and never checked what the analyzer EMITS** — which is the same error as the `@each` misdiagnosis, in a
+new costume.
+
+**The lane's first fix implemented the lead's split** (self-naming → resolves) **and it did not work**:
+`?MODULE` still read 11,032 unresolved. **It collapsed the split into one uniform rule and kept BOTH arms on
+disk** (`erlang-r69.txt` split, `erlang-r69b.txt` corrected) rather than overwriting the failed attempt.
+
+**Final partition, exact:** `19,900 = 10,649 Q1 + 942 Q2 + 4,340 F1 + 2,186 B1 + 1,783 B2`, `W1 0`, `U0 0`.
+
+**The honest headline is the LARGER one and it is a defect fix, not a pricing fix: 14,910 rows left the
+residual because they were never unresolvable.** They were filed under a class whose name asserts
+*"the corpus declares no such name"* when the true statement is *"this name is not a declaration and cannot
+be."*
+
+**Falsifiability, proved both ways rather than asserted:**
+- the fixture goes **RED when the claim is removed from the code** (33/34);
+- its `forbid ?MYMAC … strict-absent` row means it **would also fail if the analyzer simply claimed every
+  `?THING`**;
+- **zero files in the corpus `-define` any predefined name**, so no site is silently excused that is really a
+  user macro.
+
+---
+
+## The round's sentence
+
+**Every gate asks whether the edges that EXIST are accounted for. None asks whether the file parsed, whether a
+legitimate edge is MISSING, whether a fabricated one was INVENTED, or whether the population is the one
+promised.** Four waves produced four instances of exactly that:
+
+1. **scss** — `@extend %placeholder` has **no grammar production**; **16% of files damaged, 101,812 ERROR nodes**,
+   and a file with 891 ERROR nodes emits **zero edges**, contributing nothing to `resolved` or to the residual.
+2. **css** — `.less` and `.sass` are **structurally unsupported** (`1.8 vs 413.6` edges/file) behind an engine
+   comment that said *"measured 0 files … in 13 corpora"*; the corpus now has **121**.
+3. **erlang** — **14,910 predefined-macro rows** filed under a class named for a fact about the corpus.
+4. **html** — **63,448** edges the gate structurally cannot verify, filed with a falsifier and an owner.
+
+**And four magnitudes that were wrong in the direction that complains loudly**, each caught by re-measuring:
+css **150 → 11**, scss **27 → 16**, html **9 → 1**, erlang **1,210 → 14,910**.
+
+**A number that accuses the analyzer is rarely audited.**
