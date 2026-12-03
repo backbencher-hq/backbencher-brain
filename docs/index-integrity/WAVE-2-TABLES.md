@@ -132,9 +132,6 @@ stuffed"), it was removed.
 - `schema-ddl.ts`: `CREATE TABLE brain_query_cache` + its 3 indexes
   (`brain_cache_project_idx`, `brain_cache_query_type_idx`, `brain_cache_hash_idx`).
 - `brain.sql.ts`: the `BrainQueryCacheTable` drizzle mirror.
-- `project-registry.ts`: `brain_query_cache` from the project-scoped re-key list.
-- `parallel-indexer.ts`: `brain_query_cache` from `wipeProjectData`'s table list,
-  and the now-empty B4 retry block that existed only to clear it.
 - `script/verify-schema.ts`: expectation removed from `EXPECTED_TABLES` /
   `EXPECTED_INDEXES`.
 - `script/index-integrity/diff-measure.ts` + `measure.ts`: the
@@ -143,6 +140,24 @@ stuffed"), it was removed.
   moot (the table is gone, so there are no unwritten columns to explain).
 
 Fresh-DB creation was re-verified after removal — see "Verification".
+
+### Two references deliberately LEFT (owner call, not oversight)
+
+Two remaining mentions of `brain_query_cache` sit in files this lane does not
+own, and both are safe — removing the table cannot break them:
+
+- `src/ast/parallel-indexer.ts` — `wipeProjectData` still lists the table, and the
+  B4 retry block still names it. The wipe loop deletes each table inside its own
+  `try {} catch {}`, so a missing table is a silent no-op; the B4 block already
+  does nothing (it was reduced to a single `break`). **Lead-owned file — flagged
+  for that lane**, not edited here.
+- `src/ast/project-registry.ts` — the `project_id` re-key loop also wraps each
+  table in its own `try/catch`, so the missing table is a no-op there too.
+  **Outside this lane's write scope — flagged, not edited.**
+
+Neither is a defect today; both are dead entries that should be pruned by their
+owning lanes. Running `DELETE FROM` / `UPDATE` against a non-existent table is an
+error the code already swallows, so there is no runtime consequence.
 
 ---
 

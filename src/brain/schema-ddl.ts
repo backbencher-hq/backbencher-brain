@@ -270,6 +270,31 @@ CREATE TABLE IF NOT EXISTS brain_project_health (
               time_updated INTEGER NOT NULL DEFAULT (strftime('%s', 'now') * 1000)
             );
 
+-- ─────────────────────────────────────────────────────────────────────────────
+-- brain_taint_flow — RETAINED, ARCHIVED LEGACY STORE (not dead weight)
+--
+-- The default pipeline writes brain_security_flow (below). This table is the
+-- write target of the BB_SECURITY_LEGACY=1 ROLLBACK path only
+-- (securityLegacyEnabled(), src/intelligence/security/rebuild/store.ts), and
+-- bb_security reads it under the same gate. It is retained so an operator can
+-- diff/roll back one release WITHOUT reverting code.
+--
+-- PROVEN LIVE, not assumed (WAVE-2 tables lane, 2026-12-03): on a throwaway
+-- fixture, BB_SECURITY_LEGACY=1 bb index populated 2 rows —
+-- ('xss','high','user_input','http_response') and
+-- ('code_injection','high','user_input','code_execution') — while
+-- brain_security_flow correctly stayed at 0. Removing this table would break
+-- the documented rollback.
+--
+-- REMOVAL CONDITION (dated, checkable — replaces the unversioned "one release"):
+-- remove when EITHER (a) bb ships 0.3.0 (next minor after 0.2.4), OR (b) no code
+-- path sets BB_SECURITY_LEGACY=1 for a full release cycle. Removal must take:
+-- this DDL + its 5 indexes, BrainTaintFlowTable (brain.sql.ts), the legacy
+-- writer in parallel-indexer.ts, the reader src/intelligence/security/taint.ts
+-- (the ONLY FROM brain_taint_flow statement), src/security/cross-language-security.ts,
+-- the C4 archive note in brain-index-health.ts, and the re-key/wipe/schema-gate
+-- entries. See docs/index-integrity/WAVE-2-TABLES.md.
+-- ─────────────────────────────────────────────────────────────────────────────
 CREATE TABLE IF NOT EXISTS brain_taint_flow (
               id TEXT PRIMARY KEY NOT NULL,
               project_id TEXT NOT NULL,
