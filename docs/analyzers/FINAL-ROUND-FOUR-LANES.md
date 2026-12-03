@@ -3812,3 +3812,27 @@ looks like a clean negative and was an artifact.
 **This is also the third time this round that a "wall" was partly a real defect:** css's `animation:` emitted no
 row at all, scss's `E1b` was a substring test rather than a declaration test, and JS's heritage decline was a
 separator leaking into a name.
+
+## R84 — the three live lanes' real blocker, measured by the lead
+
+All three lanes were interrupted. **None of them had lost its work** — F# and JS had committed mid-run, which is
+why they came back intact. But the *blocker* each one faces is now visible and it is the same in all three:
+
+**Their declarations were measured on the `index=no` arm, and the gate's real population is `index=yes`.**
+Clause 3 — the fix in `6734aa48e` — restricts a ruling to rulings measured over **this run's population**, so it now
+**REFUSES every ruling they have.** That is the fix working, not the lanes failing.
+
+| lane | declaration says | real `--index` run | what clause 3 does |
+| --- | --- | --- | --- |
+| **javascript** | `parsed=12374/12374 admitted=12374 exts=js,mjs,cjs,jsx index=no`, 10 rulings, ruled 1,209,332 | `parsed=12394/12394 … index=yes` | **refuses all 10** — 20-file and one-arm difference |
+| **php** | `parsed=6424/6424 … index=no`, 5 rulings, ruled 48,378 | `parsed=6404/6404 exts=php,phpt index=yes` | **refuses all 5** — 81,613 residual |
+| **fsharp** | dump reaches 25 of 26 repos, `fsharp` itself is out | not yet re-run on the index arm | 709,463 residual |
+
+**The lesson is the same one this programme keeps relearning from a new direction:** *a population is not a label
+you carry forward — it is a measurement you take, and the arm you took it on is part of the claim.* A ruling
+measured `index=no` is a true statement about a population the gate is not running.
+
+**Also measured by the lead, and it is F# and PHP's best result rather than a lead against them:** PHP proved the
+JS double-count **NEGATIVE** by planting 5,000 synthetic `bindingVerified` rows (no count moved; the tally went
+`21,448 → 26,448`, proving the plant landed), and F# checked the same lead in its own lane and **proved it absent**.
+**Two independent negative controls on one hypothesis.**
