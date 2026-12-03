@@ -1,0 +1,37 @@
+[INFO] [01:27:45] [ast-engine] tree-sitter core initialized {"wasmFile":"/tmp/bb-ts-core.wasm"}
+[INFO] [01:27:46] [ast-engine] language grammar allocated {"language":"protobuf"}
+[INFO] [01:27:46] [ast-engine] language parser loaded {"language":"protobuf","wasmPath":"/tmp/bb-wasm_tree-sitter-protobuf_tree-sitter-protobuf.wasm_27_2qk206vbp"}
+[INFO] [01:27:57] [ast-engine] language parser loaded {"language":"protobuf","wasmPath":"/tmp/bb-wasm_tree-sitter-protobuf_tree-sitter-protobuf.wasm_27_2qp7r34u8"}
+
+### protobuf   POPULATION: files 847/847 (WHOLE POPULATION) · edges 56597
+amb(decl) 3247 = intended 2205 + determinate 1005 + GENUINE 0 + s.id-only/crossFile 37
+   self-check: 3247 of 3247 ambiguous edges classified (exact)
+   OLD COARSE CLASS, RECOVERED: sameFileOffLine = determinate + GENUINE = 1005
+   BEFORE THIS FIX the aggregator printed: intended 2205 + sameFileOffLine 0 + **crossFile 3247**
+   => the printed "crossFile" was 87.76x the measured s.id-only class
+   contains|intended                      2205
+   references|sameFileUnique(determinate) 1005
+   references|crossFile(s.id picks)       37
+   DISTINCT-FILE DISTRIBUTION OF THE s.id-ONLY CLASS:
+      references|2 files                                               27
+      references|6-20 files                                            8
+      references|3-5 files                                             2
+      TOTAL s.id-only 37 · 1-file FLOOR 0 (0.0%) · multi-file 37
+   TWO-FILE SAMPLES (the smallest reachable case):
+      kong/spec/fixtures/grpc/direct_imports.proto:6 → hello.HelloRequest (decls=2, files=2)
+      kong/spec/fixtures/grpc/direct_imports.proto:6 → hello.HelloResponse (decls=2, files=2)
+      kong/spec/fixtures/grpc/second_level_imports.proto:6 → hello.HelloRequest (decls=2, files=2)
+      kong/spec/fixtures/grpc/second_level_imports.proto:6 → hello.HelloResponse (decls=2, files=2)
+   WOULD-BREAK counts (a same-file proximity rule vs the cross-file class it cannot see):
+      references|WOULD-BREAK(a same-file rule cannot see the cross-file answer) 37
+   crossFile samples protobuf|references:
+      gql-graphql-mesh/e2e/grpc-example/services/movies/proto/service.proto:47 → Movie (decls=8, files=6)
+      gql-graphql-mesh/e2e/grpc-example/services/movies/proto/service.proto:34 → Movie (decls=8, files=6)
+      gql-graphql-mesh/e2e/grpc-example/services/movies/proto/service.proto:22 → Movie (decls=8, files=6)
+      gql-graphql-mesh/e2e/grpc-example/services/movies/proto/service.proto:8 → Movie (decls=8, files=6)
+      gql-graphql-mesh/examples/grpc-example/proto/service.proto:47 → Movie (decls=8, files=6)
+   crossFile samples TWO-FILES:
+      kong/spec/fixtures/grpc/direct_imports.proto:6 → hello.HelloRequest (decls=2, files=2)
+      kong/spec/fixtures/grpc/direct_imports.proto:6 → hello.HelloResponse (decls=2, files=2)
+      kong/spec/fixtures/grpc/second_level_imports.proto:6 → hello.HelloRequest (decls=2, files=2)
+      kong/spec/fixtures/grpc/second_level_imports.proto:6 → hello.HelloResponse (decls=2, files=2)

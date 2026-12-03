@@ -1,0 +1,105 @@
+[INFO] [01:20:41] [ast-engine] tree-sitter core initialized {"wasmFile":"/tmp/bb-ts-core.wasm"}
+[INFO] [01:20:42] [ast-engine] language grammar allocated {"language":"php"}
+[INFO] [01:20:42] [ast-engine] language parser loaded {"language":"php","wasmPath":"/tmp/bb-wasm_tree-sitter-php_tree-sitter-php.wasm_27_2l57w9rsa"}
+[INFO] [01:21:38] [ast-engine] language parser loaded {"language":"php","wasmPath":"/tmp/bb-wasm_tree-sitter-php_tree-sitter-php.wasm_27_2lv5c15e6"}
+[INFO] [01:22:31] [ast-engine] language parser loaded {"language":"php","wasmPath":"/tmp/bb-wasm_tree-sitter-php_tree-sitter-php.wasm_27_2mjlgregn"}
+[INFO] [01:23:20] [ast-engine] language parser loaded {"language":"php","wasmPath":"/tmp/bb-wasm_tree-sitter-php_tree-sitter-php.wasm_27_2n65l8tep"}
+[INFO] [01:23:53] [ast-engine] language parser loaded {"language":"php","wasmPath":"/tmp/bb-wasm_tree-sitter-php_tree-sitter-php.wasm_27_2nlaudaj0"}
+[INFO] [01:24:06] [ast-engine] language parser loaded {"language":"php","wasmPath":"/tmp/bb-wasm_tree-sitter-php_tree-sitter-php.wasm_27_2nrcxsf4a"}
+[INFO] [01:24:23] [ast-engine] language parser loaded {"language":"php","wasmPath":"/tmp/bb-wasm_tree-sitter-php_tree-sitter-php.wasm_27_2nyxph7za"}
+[INFO] [01:24:30] [ast-engine] language parser loaded {"language":"php","wasmPath":"/tmp/bb-wasm_tree-sitter-php_tree-sitter-php.wasm_27_2o2dnp5mp"}
+[INFO] [01:24:42] [ast-engine] language parser loaded {"language":"php","wasmPath":"/tmp/bb-wasm_tree-sitter-php_tree-sitter-php.wasm_27_2o7xf0p3k"}
+[INFO] [01:24:55] [ast-engine] language parser loaded {"language":"php","wasmPath":"/tmp/bb-wasm_tree-sitter-php_tree-sitter-php.wasm_27_2odyfigg8"}
+[INFO] [01:25:03] [ast-engine] language parser loaded {"language":"php","wasmPath":"/tmp/bb-wasm_tree-sitter-php_tree-sitter-php.wasm_27_2ohjf1b4z"}
+[INFO] [01:25:25] [ast-engine] language parser loaded {"language":"php","wasmPath":"/tmp/bb-wasm_tree-sitter-php_tree-sitter-php.wasm_27_2orp8nq7t"}
+[INFO] [01:26:00] [ast-engine] language parser loaded {"language":"php","wasmPath":"/tmp/bb-wasm_tree-sitter-php_tree-sitter-php.wasm_27_2p7je1pne"}
+
+### php   POPULATION: files 6404/6404 (WHOLE POPULATION) · edges 367151
+amb(decl) 71841 = intended 0 + determinate 2095 + GENUINE 2194 + s.id-only/crossFile 67552
+   self-check: 71841 of 71841 ambiguous edges classified (exact)
+   OLD COARSE CLASS, RECOVERED: sameFileOffLine = determinate + GENUINE = 4289
+   BEFORE THIS FIX the aggregator printed: intended 0 + sameFileOffLine 0 + **crossFile 71841**
+   => the printed "crossFile" was 1.06x the measured s.id-only class
+   calls|crossFile(s.id picks)            51338
+   uses|crossFile(s.id picks)             7232
+   instantiates|crossFile(s.id picks)     3220
+   imports|crossFile(s.id picks)          2164
+   uses|sameFileMulti(GENUINE)            2095
+   extends|crossFile(s.id picks)          1688
+   references|crossFile(s.id picks)       1681
+   uses|sameFileUnique(determinate)       1460
+   calls|sameFileUnique(determinate)      597
+   implements|crossFile(s.id picks)       228
+   DISTINCT-FILE DISTRIBUTION OF THE s.id-ONLY CLASS:
+      calls|2 files                                                    19353
+      calls|3-5 files                                                  17632
+      calls|6-20 files                                                 8935
+      calls|21+ files                                                  4598
+      uses|21+ files                                                   2538
+      uses|3-5 files                                                   1830
+      imports|6-20 files                                               1731
+      instantiates|2 files                                             1627
+      uses|2 files                                                     1482
+      uses|6-20 files                                                  1376
+      TOTAL s.id-only 67552 · 1-file FLOOR 826 (1.2%) · multi-file 66726
+   TWO-FILE SAMPLES (the smallest reachable case):
+      gql-graphql-php/benchmarks/Utils/QueryGenerator.php:35 → count (decls=2, files=2)
+      gql-graphql-php/benchmarks/Utils/QueryGenerator.php:35 → getFieldNames (decls=2, files=2)
+      gql-graphql-php/benchmarks/Utils/QueryGenerator.php:59 → doPrint (decls=2, files=2)
+      gql-graphql-php/benchmarks/Utils/QueryGenerator.php:79 → getNamedType (decls=2, files=2)
+   WOULD-BREAK counts (a same-file proximity rule vs the cross-file class it cannot see):
+      calls|WOULD-BREAK(a same-file rule cannot see the cross-file answer)     51338
+      uses|WOULD-BREAK(a same-file rule cannot see the cross-file answer)      7232
+      instantiates|WOULD-BREAK(a same-file rule cannot see the cross-file answer) 3220
+      imports|WOULD-BREAK(a same-file rule cannot see the cross-file answer)   2164
+      extends|WOULD-BREAK(a same-file rule cannot see the cross-file answer)   1688
+      references|WOULD-BREAK(a same-file rule cannot see the cross-file answer) 1681
+   crossFile samples php|calls:
+      gql-graphql-php/.php-cs-fixer.php:6 → name (decls=48, files=47)
+      gql-graphql-php/.php-cs-fixer.php:3 → create (decls=12, files=12)
+      gql-graphql-php/benchmarks/BuildSchemaBench.php:74 → build (decls=5, files=5)
+      gql-graphql-php/benchmarks/DeferredBench.php:38 → then (decls=7, files=7)
+      gql-graphql-php/benchmarks/DeferredBench.php:37 → then (decls=7, files=7)
+   crossFile samples php|uses:
+      gql-graphql-php/benchmarks/LexerBench.php:52 → kind (decls=45, files=45)
+      gql-graphql-php/benchmarks/LexerBench.php:68 → kind (decls=45, files=45)
+      gql-graphql-php/benchmarks/ScalarOverrideBench.php:31 → STRING (decls=3, files=3)
+      gql-graphql-php/benchmarks/Utils/QueryGenerator.php:89 → name (decls=48, files=47)
+      gql-graphql-php/benchmarks/VisitorBench.php:72 → FIELD (decls=2, files=2)
+   crossFile samples TWO-FILES:
+      gql-graphql-php/benchmarks/Utils/QueryGenerator.php:35 → count (decls=2, files=2)
+      gql-graphql-php/benchmarks/Utils/QueryGenerator.php:35 → getFieldNames (decls=2, files=2)
+      gql-graphql-php/benchmarks/Utils/QueryGenerator.php:59 → doPrint (decls=2, files=2)
+      gql-graphql-php/benchmarks/Utils/QueryGenerator.php:79 → getNamedType (decls=2, files=2)
+   crossFile samples php|references:
+      phpmyadmin/src/Application.php:58 → ResponseRenderer (decls=2, files=2)
+      phpmyadmin/src/BrowseForeigners.php:30 → ThemeManager (decls=2, files=2)
+      phpmyadmin/src/BrowseForeigners.php:30 → Template (decls=2, files=2)
+      phpmyadmin/src/Command/TwigLintCommand.php:220 → Error (decls=3, files=3)
+      phpmyadmin/src/Config.php:660 → Server (decls=5, files=5)
+   crossFile samples php|imports:
+      phpmyadmin/src/Bookmarks/BookmarkRepository.php:10 → PhpMyAdmin\Config (decls=12, files=12)
+      phpmyadmin/src/BrowseForeigners.php:10 → PhpMyAdmin\Config\Settings (decls=8, files=8)
+      phpmyadmin/src/Command/CacheWarmupCommand.php:7 → PhpMyAdmin\Config (decls=12, files=12)
+      phpmyadmin/src/Command/FixPoTwigCommand.php:18 → ROOT_PATH (decls=5, files=5)
+      phpmyadmin/src/Config.php:7 → PhpMyAdmin\Config\Settings (decls=8, files=8)
+   crossFile samples php|instantiates:
+      phpmyadmin/src/Command/TwigLintCommand.php:122 → Error (decls=3, files=3)
+      phpmyadmin/src/Config.php:105 → Server (decls=5, files=5)
+      phpmyadmin/src/Config.php:649 → Server (decls=5, files=5)
+      phpmyadmin/src/Config.php:671 → Server (decls=5, files=5)
+      phpmyadmin/src/Config.php:728 → Server (decls=5, files=5)
+   crossFile samples php|implements:
+      phpmyadmin/src/Plugins/ExportPlugin.php:30 → Plugin (decls=2, files=2)
+      phpmyadmin/src/Plugins/ImportPlugin.php:22 → Plugin (decls=2, files=2)
+      phpmyadmin/src/Plugins/SchemaPlugin.php:26 → Plugin (decls=2, files=2)
+      phpmyadmin/src/WebAuthn/CustomServer.php:36 → Server (decls=5, files=5)
+      phpmyadmin/src/WebAuthn/WebauthnLibServer.php:50 → Server (decls=5, files=5)
+   crossFile samples php|extends:
+      phpunit/src/Event/Events/Application/FinishedSubscriber.php:17 → Subscriber (decls=12, files=12)
+      phpunit/src/Event/Events/Application/StartedSubscriber.php:17 → Subscriber (decls=12, files=12)
+      phpunit/src/Event/Events/Test/AdditionalInformationProvidedSubscriber.php:17 → Subscriber (decls=12, files=12)
+      phpunit/src/Event/Events/Test/ComparatorRegisteredSubscriber.php:17 → Subscriber (decls=12, files=12)
+      phpunit/src/Event/Events/Test/CustomTestMethodInvocationUsedSubscriber.php:17 → Subscriber (decls=12, files=12)
+   crossFile samples php|mixes_in:
+      phpunit/tests/_files/CoveredClassUsingCoveredTrait.php:14 → CoveredTrait (decls=2, files=2)

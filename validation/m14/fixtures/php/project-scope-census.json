@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-10-09T22:42:11.092Z",
+  "generatedAt": "2026-12-03T06:36:00.500Z",
   "corpusRoot": "<corpus-root>/bb_tests/repositories",
   "targetProject": "phpunit",
   "population": {
@@ -7,152 +7,37 @@
     "repos": 9,
     "parsed": 5094,
     "degraded": 0,
-    "edgesAll": 350368,
-    "targetEdges": 133468
+    "edgesAll": 354067,
+    "targetEdges": 134212
   },
   "sampleScope": {
-    "n": 60,
-    "outcomes": {
-      "unresolved": 2395,
-      "resolved": 639,
-      "externalVerified": 88,
-      "ambBoth": 81,
-      "ambDeclOnly": 54
-    },
-    "ambiguousEdges": 135,
-    "ambiguousNames": {
-      "__construct": 16,
-      "file": 16,
-      "value": 14,
-      "line": 13,
-      "hash": 10,
-      "toString": 8,
-      "description": 7,
-      "testOne": 7,
-      "data": 6,
-      "from": 6,
-      "notify": 5,
-      "name": 5,
-      "areFullPathsAnalysed": 5,
-      "label": 4,
-      "equals": 3,
-      "provider": 3,
-      "__invoke": 2,
-      "testSucceedsWhenConstraintEvaluatesToTrue": 2,
-      "testFailsWhenConstraintEvaluatesToFalse": 2,
-      "Markdown_Parser": 1
-    },
-    "unresolvedEdges": 2483,
-    "unresolvedNames": {
-      "__": 404,
-      "text": 77,
-      "_pgettext": 71,
-      "assertSame": 58,
-      "matches": 47,
-      "event": 28,
-      "text_stack": 22,
-      "result": 21,
-      "method": 20,
-      "deferringDispatcher": 20,
-      "TestCase": 19,
-      "backquote": 19,
-      "expectException": 19,
-      "subscribableDispatcher": 18,
-      "PHPUnit\\Framework\\TestCase": 17,
-      "key": 16,
-      "wTick": 16,
-      "link_id": 15,
-      "i": 15,
-      "span": 15,
-      "assertFalse": 15,
-      "plugin": 15,
-      "assertTrue": 14,
-      "providedData": 14,
-      "dataSets": 14,
-      "token_stack": 13,
-      "query": 13,
-      "DataProvider": 13,
-      "title": 12,
-      "value": 12,
-      "collate": 12,
-      "bufferPool": 12,
-      "name": 11,
-      "sql": 11,
-      "PHPUnit\\Framework\\Attributes\\CoversClass": 11,
-      "createMock": 11,
-      "assertEquals": 11,
-      "url": 10,
-      "expects": 10,
-      "parts": 9,
-      "point": 9,
-      "PHPUnit\\Framework\\Attributes\\Group": 9,
-      "seal": 9,
-      "DeferringDispatcher": 9,
-      "expectExceptionMessage": 9,
-      "item": 8,
-      "em": 8,
-      "char": 8,
-      "message": 8,
-      "user": 8,
-      "diagram": 8,
-      "root2": 8,
-      "table": 8,
-      "createStub": 8,
-      "remove_filter": 7,
-      "less_than_tab": 7,
-      "printElementLine": 7,
-      "xSrc": 7,
-      "ySrc": 7,
-      "color": 7,
-      "xDest": 7,
-      "yDest": 7,
-      "sqlWhereTable": 7,
-      "willReturn": 7,
-      "PHPUnit\\Framework\\Attributes\\Small": 7,
-      "telemetryInfo": 7,
-      "marker_ul_re": 6,
-      "code": 6,
-      "tag": 6,
-      "addr": 6,
-      "messageLevel": 6,
-      "warningId": 6,
-      "node": 6,
-      "optionsByDistance": 6,
-      "call": 6,
-      "favoriteTables": 6,
-      "RuntimeException": 6,
-      "srcDir": 6,
-      "destDir": 6,
-      "JsonMatches": 6
-    }
+    "n": 0,
+    "outcomes": {},
+    "ambiguousEdges": 0,
+    "ambiguousNames": {},
+    "unresolvedEdges": 0,
+    "unresolvedNames": {}
   },
   "projectScope": {
     "counts": {
-      "unresolved": 14878,
-      "ambBoth": 53572,
-      "ambDeclOnly": 27154,
-      "externalVerified": 4437,
-      "resolved": 33427
+      "unresolved": 4317,
+      "ambBoth": 29073,
+      "ambDeclOnly": 24827,
+      "bindingVerified": 38503,
+      "resolved": 32915,
+      "externalVerified": 4577
     },
     "rawCounts": {
-      "unresolved": 19315,
-      "ambBoth": 53572,
-      "ambDeclOnly": 27154,
-      "resolved": 33427
+      "unresolved": 47397,
+      "ambBoth": 29073,
+      "ambDeclOnly": 24827,
+      "resolved": 32915
     },
     "defectNames": [],
-    "ambiguousEdges": 80726,
-    "ambiguousNames": 1876,
-    "memberOnlyEdges": 58901,
+    "ambiguousEdges": 53900,
+    "ambiguousNames": 3036,
+    "memberOnlyEdges": 32488,
     "ambTop": [
-      {
-        "name": "metadata",
-        "edges": 6638,
-        "decls": 4,
-        "kinds": "method|property",
-        "fileCount": 3,
-        "memberOnly": true
-      },
       {
         "name": "assertFalse",
         "edges": 6572,
@@ -163,7 +48,7 @@
       },
       {
         "name": "assertSame",
-        "edges": 2404,
+        "edges": 2402,
         "decls": 2,
         "kinds": "function|method",
         "fileCount": 2,
@@ -178,52 +63,12 @@
         "memberOnly": false
       },
       {
-        "name": "message",
-        "edges": 1771,
-        "decls": 63,
-        "kinds": "method|property",
-        "fileCount": 35,
-        "memberOnly": true
-      },
-      {
-        "name": "value",
-        "edges": 1666,
-        "decls": 65,
-        "kinds": "method|property",
-        "fileCount": 51,
-        "memberOnly": true
-      },
-      {
-        "name": "configuration",
-        "edges": 1423,
-        "decls": 28,
-        "kinds": "method|property",
-        "fileCount": 27,
-        "memberOnly": true
-      },
-      {
         "name": "TestCase",
         "edges": 1342,
         "decls": 3,
         "kinds": "class",
         "fileCount": 3,
         "memberOnly": false
-      },
-      {
-        "name": "test",
-        "edges": 1272,
-        "decls": 101,
-        "kinds": "method|property",
-        "fileCount": 58,
-        "memberOnly": true
-      },
-      {
-        "name": "telemetryInfo",
-        "edges": 1259,
-        "decls": 208,
-        "kinds": "method|property",
-        "fileCount": 113,
-        "memberOnly": true
       },
       {
         "name": "PHPUnit\\Framework\\TestCase",
@@ -235,21 +80,69 @@
       },
       {
         "name": "__construct",
-        "edges": 781,
-        "decls": 654,
+        "edges": 780,
+        "decls": 661,
         "kinds": "method",
-        "fileCount": 653,
+        "fileCount": 657,
+        "memberOnly": true
+      },
+      {
+        "name": "Exception",
+        "edges": 585,
+        "decls": 15,
+        "kinds": "class|interface",
+        "fileCount": 15,
+        "memberOnly": false
+      },
+      {
+        "name": "telemetryInfo",
+        "edges": 573,
+        "decls": 208,
+        "kinds": "method|property",
+        "fileCount": 113,
+        "memberOnly": true
+      },
+      {
+        "name": "fromArray",
+        "edges": 540,
+        "decls": 18,
+        "kinds": "method",
+        "fileCount": 18,
+        "memberOnly": true
+      },
+      {
+        "name": "testOne",
+        "edges": 489,
+        "decls": 489,
+        "kinds": "method",
+        "fileCount": 481,
+        "memberOnly": true
+      },
+      {
+        "name": "asArray",
+        "edges": 420,
+        "decls": 18,
+        "kinds": "method",
+        "fileCount": 18,
+        "memberOnly": true
+      },
+      {
+        "name": "asString",
+        "edges": 406,
+        "decls": 128,
+        "kinds": "method",
+        "fileCount": 128,
         "memberOnly": true
       }
     ],
     "unresWhere": {
       "inThisProject": 0,
-      "inAnotherRepo": 2138,
-      "nowhere": 17005,
+      "inAnotherRepo": 767,
+      "nowhere": 46458,
       "pathShaped": 172
     },
-    "unresNonIdentifier": 1168,
-    "unresEdges": 19315,
-    "unresNames": 2554
+    "unresNonIdentifier": 39671,
+    "unresEdges": 47397,
+    "unresNames": 12846
   }
 }
