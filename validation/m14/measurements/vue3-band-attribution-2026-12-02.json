@@ -1,0 +1,802 @@
+{
+  "instrument": "script/m14/vue3-band-attribution.ts",
+  "generatedAt": "2026-12-02T22:56:15.972Z",
+  "query": "per (type, confidence, sfcDelegated, true-valued metadata markers) cell: total rows and how many targets bind to a corpus-declared name",
+  "population": {
+    "corpusRoot": "/home/ishaq2321/bb_tests/repositories",
+    "files": 1155,
+    "declaredNames": 3551
+  },
+  "cells": {
+    "imports|1|delegate|fileLevel+isExternalTarget+sfcDelegated": {
+      "total": 2506,
+      "binds": 263,
+      "samples": [
+        "element-plus/docs/.vitepress/vitepress/components/common/vp-link.vue:2 vp-link -> vitepress:withBase",
+        "element-plus/docs/.vitepress/vitepress/components/common/vp-markdown.vue:2 vp-markdown -> vue:computed",
+        "element-plus/docs/.vitepress/vitepress/components/common/vp-markdown.vue:3 vp-markdown -> markdown-it:MarkdownIt",
+        "element-plus/docs/.vitepress/vitepress/components/common/vp-theme-toggler.vue:2 vp-theme-toggler -> vue:nextTick",
+        "element-plus/docs/.vitepress/vitepress/components/common/vp-theme-toggler.vue:2 vp-theme-toggler -> vue:ref",
+        "element-plus/docs/.vitepress/vitepress/components/common/vp-theme-toggler.vue:2 vp-theme-toggler -> vue:watch"
+      ],
+      "markers": {
+        "fileLevel+isExternalTarget+sfcDelegated": 2506
+      }
+    },
+    "imports|1|delegate|fileLevel+sfcDelegated": {
+      "total": 667,
+      "binds": 53,
+      "samples": [
+        "element-plus/docs/.vitepress/vitepress/components/common/vp-theme-toggler.vue:3 vp-theme-toggler -> isDark",
+        "element-plus/docs/.vitepress/vitepress/components/common/vp-theme-toggler.vue:4 vp-theme-toggler -> DarkIcon",
+        "element-plus/docs/.vitepress/vitepress/components/common/vp-theme-toggler.vue:5 vp-theme-toggler -> LightIcon",
+        "element-plus/docs/.vitepress/vitepress/components/demo/vp-source-code.vue:3 vp-source-code -> useLang",
+        "element-plus/docs/.vitepress/vitepress/components/demo/vp-source-code.vue:4 vp-source-code -> demoBlockLocale",
+        "element-plus/docs/.vitepress/vitepress/components/demo/vp-source-code.vue:5 vp-source-code -> computeFoldRegions"
+      ],
+      "markers": {
+        "fileLevel+sfcDelegated": 667
+      }
+    },
+    "uses|0.95|sfc|isTemplateExpression": {
+      "total": 3303,
+      "binds": 3303,
+      "samples": [],
+      "markers": {
+        "isTemplateExpression": 3303
+      }
+    },
+    "calls|0.9|delegate|fileLevel+sfcDelegated": {
+      "total": 3090,
+      "binds": 350,
+      "samples": [
+        "element-plus/docs/.vitepress/vitepress/components/common/vp-markdown.vue:13 vp-markdown -> computed",
+        "element-plus/docs/.vitepress/vitepress/components/common/vp-markdown.vue:16 vp-markdown -> render",
+        "element-plus/docs/.vitepress/vitepress/components/common/vp-theme-toggler.vue:11 vp-theme-toggler -> ref",
+        "element-plus/docs/.vitepress/vitepress/components/common/vp-theme-toggler.vue:12 vp-theme-toggler -> ref",
+        "element-plus/docs/.vitepress/vitepress/components/common/vp-theme-toggler.vue:15 vp-theme-toggler -> watch",
+        "element-plus/docs/.vitepress/vitepress/components/common/vp-theme-toggler.vue:22 vp-theme-toggler -> watch"
+      ],
+      "markers": {
+        "fileLevel+sfcDelegated": 3090
+      }
+    },
+    "calls|0.9|delegate|fileLevel+sfcDelegated+typescriptUnresolvedReceiver": {
+      "total": 664,
+      "binds": 105,
+      "samples": [
+        "element-plus/docs/.vitepress/vitepress/components/common/vp-markdown.vue:21 vp-markdown -> replace",
+        "element-plus/docs/.vitepress/vitepress/components/common/vp-markdown.vue:17 vp-markdown -> replace",
+        "element-plus/docs/.vitepress/vitepress/components/globals/icons.vue:55 icons -> forEach",
+        "element-plus/docs/.vitepress/vitepress/components/globals/icons.vue:60 icons -> forEach",
+        "element-plus/docs/.vitepress/vitepress/components/globals/icons.vue:63 icons -> push",
+        "element-plus/docs/.vitepress/vitepress/components/globals/icons.vue:67 icons -> push"
+      ],
+      "markers": {
+        "fileLevel+sfcDelegated+typescriptUnresolvedReceiver": 664
+      }
+    },
+    "calls|0.9|delegate|isExternalTarget+sfcDelegated+typescriptUnresolvedReceiver": {
+      "total": 200,
+      "binds": 40,
+      "samples": [
+        "element-plus/docs/.vitepress/vitepress/components/common/vp-theme-toggler.vue:36 beforeChange -> matchMedia",
+        "element-plus/docs/.vitepress/vitepress/components/common/vp-theme-toggler.vue:47 beforeChange -> hypot",
+        "element-plus/docs/.vitepress/vitepress/components/common/vp-theme-toggler.vue:54 beforeChange -> hypot",
+        "element-plus/docs/.vitepress/vitepress/components/common/vp-theme-toggler.vue:65 beforeChange -> startViewTransition",
+        "element-plus/docs/.vitepress/vitepress/components/demo/vp-source-code.vue:61 setupFolding -> createElement",
+        "element-plus/docs/.vitepress/vitepress/components/demo/vp-source-code.vue:83 setupFolding -> createElement"
+      ],
+      "markers": {
+        "isExternalTarget+sfcDelegated+typescriptUnresolvedReceiver": 200
+      }
+    },
+    "calls|0.9|delegate|localBinding+sfcDelegated": {
+      "total": 224,
+      "binds": 0,
+      "samples": [
+        "element-plus/docs/.vitepress/vitepress/components/common/vp-theme-toggler.vue:38 beforeChange -> beforeChange\u0000resolve",
+        "element-plus/docs/.vitepress/vitepress/components/common/vp-theme-toggler.vue:66 beforeChange -> beforeChange\u0000resolve",
+        "element-plus/docs/.vitepress/vitepress/components/demo/vp-source-code.vue:78 setupFolding -> setupFolding\u0000setCovered",
+        "element-plus/docs/examples/autocomplete/autocomplete-template.vue:38 querySearch -> querySearch\u0000cb",
+        "element-plus/docs/examples/autocomplete/autocomplete.vue:46 querySearch -> querySearch\u0000cb",
+        "element-plus/docs/examples/autocomplete/custom-header-footer.vue:64 querySearchAsync -> querySearchAsync\u0000cb"
+      ],
+      "markers": {
+        "localBinding+sfcDelegated": 224
+      }
+    },
+    "calls|0.9|delegate|sfcDelegated+typescriptUnresolvedReceiver": {
+      "total": 1111,
+      "binds": 399,
+      "samples": [
+        "element-plus/docs/.vitepress/vitepress/components/common/vp-theme-toggler.vue:43 beforeChange -> getBoundingClientRect",
+        "element-plus/docs/.vitepress/vitepress/components/common/vp-theme-toggler.vue:60 beforeChange -> setProperty",
+        "element-plus/docs/.vitepress/vitepress/components/common/vp-theme-toggler.vue:61 beforeChange -> setProperty",
+        "element-plus/docs/.vitepress/vitepress/components/common/vp-theme-toggler.vue:62 beforeChange -> setProperty",
+        "element-plus/docs/.vitepress/vitepress/components/common/vp-theme-toggler.vue:70 beforeChange -> finally",
+        "element-plus/docs/.vitepress/vitepress/components/common/vp-theme-toggler.vue:74 beforeChange -> removeProperty"
+      ],
+      "markers": {
+        "sfcDelegated+typescriptUnresolvedReceiver": 1111
+      }
+    },
+    "calls|0.9|delegate|sfcDelegated": {
+      "total": 1925,
+      "binds": 984,
+      "samples": [
+        "element-plus/docs/.vitepress/vitepress/components/common/vp-theme-toggler.vue:67 beforeChange -> nextTick",
+        "element-plus/docs/.vitepress/vitepress/components/demo/vp-source-code.vue:39 setupFolding -> normalizeCodeFoldLines",
+        "element-plus/docs/.vitepress/vitepress/components/demo/vp-source-code.vue:41 setupFolding -> computeFoldRegions",
+        "element-plus/docs/.vitepress/vitepress/components/demo/vp-source-code.vue:51 setupFolding -> get",
+        "element-plus/docs/.vitepress/vitepress/components/demo/vp-source-code.vue:52 setupFolding -> set",
+        "element-plus/docs/.vitepress/vitepress/components/globals/icons.vue:24 copyContent -> clipboardCopy"
+      ],
+      "markers": {
+        "sfcDelegated": 1925
+      }
+    },
+    "references|0.8|delegate|sfcDelegated": {
+      "total": 1956,
+      "binds": 1952,
+      "samples": [
+        "element-plus/packages/components/focus-trap/src/focus-trap.vue:307 setup -> startTrap",
+        "element-plus/packages/components/focus-trap/src/focus-trap.vue:316 setup -> stopTrap",
+        "element-plus/packages/components/message-box/src/index.vue:391 setup -> doClose",
+        "element-plus/packages/components/select/src/select-dropdown.vue:50 setup -> updateMinWidth"
+      ],
+      "markers": {
+        "sfcDelegated": 1956
+      }
+    },
+    "imports|1|delegate|fileLevel+isExternalTarget+isTypeOnly+sfcDelegated": {
+      "total": 304,
+      "binds": 3,
+      "samples": [
+        "element-plus/docs/.vitepress/vitepress/components/common/vp-theme-toggler.vue:7 vp-theme-toggler -> element-plus:SwitchInstance",
+        "element-plus/docs/.vitepress/vitepress/components/globals/icons.vue:10 icons -> vue:Component",
+        "element-plus/docs/.vitepress/vitepress/components/globals/icons.vue:10 icons -> vue:DefineComponent",
+        "element-plus/docs/.vitepress/vitepress/components/globals/overview.vue:88 overview -> element-plus:InputInstance",
+        "element-plus/docs/.vitepress/vitepress/components/globals/parallax-home.vue:16 parallax-home -> vue:CSSProperties",
+        "element-plus/docs/.vitepress/vitepress/components/globals/vp-api-function.vue:5 vp-api-function -> vue:PropType"
+      ],
+      "markers": {
+        "fileLevel+isExternalTarget+isTypeOnly+sfcDelegated": 304
+      }
+    },
+    "references|0.95|delegate|sfcDelegated": {
+      "total": 918,
+      "binds": 146,
+      "samples": [
+        "element-plus/docs/.vitepress/vitepress/components/common/vp-theme-toggler.vue:12 switchRef -> SwitchInstance",
+        "element-plus/docs/.vitepress/vitepress/components/globals/icons.vue:14 CategoriesItem -> DefineComponent",
+        "element-plus/docs/.vitepress/vitepress/components/globals/icons.vue:14 CategoriesItem -> Component",
+        "element-plus/docs/.vitepress/vitepress/components/globals/overview.vue:99 searchRef -> InputInstance",
+        "element-plus/docs/.vitepress/vitepress/components/globals/parallax-home.vue:33 containerStyle -> CSSProperties",
+        "element-plus/docs/.vitepress/vitepress/components/globals/parallax-home.vue:52 layerBase -> CSSProperties"
+      ],
+      "markers": {
+        "sfcDelegated": 918
+      }
+    },
+    "calls|0.9|delegate|fileLevel+isExternalTarget+sfcDelegated": {
+      "total": 24,
+      "binds": 0,
+      "samples": [
+        "element-plus/docs/.vitepress/vitepress/components/demo/vp-source-code.vue:19 vp-source-code -> decodeURIComponent",
+        "element-plus/docs/.vitepress/vitepress/components/globals/vp-changelog.vue:27 vp-changelog -> fetch",
+        "element-plus/docs/.vitepress/vitepress/components/globals/vp-component-meta.vue:40 vp-component-meta -> encodeURIComponent",
+        "element-plus/docs/.vitepress/vitepress/components/vp-demo.vue:31 vp-demo -> decodeURIComponent",
+        "element-plus/docs/.vitepress/vitepress/components/vp-demo.vue:40 vp-demo -> decodeURIComponent",
+        "element-plus/docs/examples/config-provider/dialog.vue:68 dialog -> setTimeout"
+      ],
+      "markers": {
+        "fileLevel+isExternalTarget+sfcDelegated": 24
+      }
+    },
+    "calls|0.9|delegate|localBinding+sfcDelegated+typescriptUnresolvedReceiver": {
+      "total": 109,
+      "binds": 0,
+      "samples": [
+        "element-plus/docs/.vitepress/vitepress/components/demo/vp-source-code.vue:70 setupFolding -> setupFolding\u0000toggle",
+        "element-plus/docs/examples/image/custom-toolbar.vue:71 download -> download\u0000blob",
+        "element-plus/docs/examples/message-box/use-vnode-with-action-handlers.vue:10 open -> open\u0000confirm",
+        "element-plus/docs/examples/table-v2/colspan.vue:47 Row -> Row\u0000colSpan",
+        "element-plus/docs/examples/table-v2/rowspan.vue:47 Row -> Row\u0000rowSpan",
+        "element-plus/docs/examples/table-v2/spans.vue:51 Row -> Row\u0000colSpan"
+      ],
+      "markers": {
+        "localBinding+sfcDelegated+typescriptUnresolvedReceiver": 109
+      }
+    },
+    "calls|0.9|delegate|isExternalTarget+sfcDelegated": {
+      "total": 92,
+      "binds": 3,
+      "samples": [
+        "element-plus/docs/.vitepress/vitepress/components/demo/vp-source-code.vue:71 setupFolding -> String",
+        "element-plus/docs/.vitepress/vitepress/components/demo/vp-source-code.vue:86 setupFolding -> String",
+        "element-plus/docs/.vitepress/vitepress/components/navbar/vp-search.vue:74 getMissingResultsUrl -> encodeURIComponent",
+        "element-plus/docs/examples/autocomplete/custom-header-footer.vue:62 querySearchAsync -> clearTimeout",
+        "element-plus/docs/examples/autocomplete/custom-header-footer.vue:63 querySearchAsync -> setTimeout",
+        "element-plus/docs/examples/autocomplete/custom-loading.vue:79 querySearchAsync -> clearTimeout"
+      ],
+      "markers": {
+        "isExternalTarget+sfcDelegated": 92
+      }
+    },
+    "references|0.95|delegate|isExternalTarget+sfcDelegated": {
+      "total": 376,
+      "binds": 3,
+      "samples": [
+        "element-plus/docs/.vitepress/vitepress/components/demo/vp-source-code.vue:22 sourceRef -> HTMLElement",
+        "element-plus/docs/.vitepress/vitepress/components/demo/vp-source-code.vue:32 code -> HTMLElement",
+        "element-plus/docs/.vitepress/vitepress/components/demo/vp-source-code.vue:48 foldDepths -> HTMLElement",
+        "element-plus/docs/.vitepress/vitepress/components/demo/vp-source-code.vue:49 setCovered -> HTMLElement",
+        "element-plus/docs/.vitepress/vitepress/components/globals/parallax-home.vue:20 target -> HTMLElement",
+        "element-plus/docs/.vitepress/vitepress/components/globals/parallax-home.vue:23 jumbotronRef -> HTMLElement"
+      ],
+      "markers": {
+        "isExternalTarget+sfcDelegated": 376
+      }
+    },
+    "imports|1|delegate|fileLevel+isTypeOnly+sfcDelegated": {
+      "total": 220,
+      "binds": 7,
+      "samples": [
+        "element-plus/docs/.vitepress/vitepress/components/globals/vp-component-meta.vue:11 vp-component-meta -> VersionChangelog",
+        "element-plus/docs/.vitepress/vitepress/components/home/sponsor-list.vue:9 sponsor-list -> Sponsor",
+        "element-plus/docs/.vitepress/vitepress/components/sponsors/right-big-logo-list.vue:7 right-big-logo-list -> Sponsor",
+        "element-plus/docs/.vitepress/vitepress/components/sponsors/right-logo-small-list.vue:7 right-logo-small-list -> Sponsor",
+        "element-plus/docs/.vitepress/vitepress/components/sponsors/right-richtext-list.vue:9 right-richtext-list -> Sponsor",
+        "element-plus/docs/.vitepress/vitepress/components/vp-sponsor-large.vue:6 vp-sponsor-large -> Sponsor"
+      ],
+      "markers": {
+        "fileLevel+isTypeOnly+sfcDelegated": 220
+      }
+    },
+    "uses|0.85|delegate|isTemplateInterpolation+localBinding+sfcDelegated": {
+      "total": 160,
+      "binds": 0,
+      "samples": [
+        "element-plus/docs/.vitepress/vitepress/components/globals/contributors.vue:13 withSize -> withSize\u0000rawURL",
+        "element-plus/docs/.vitepress/vitepress/components/globals/parallax-home.vue:30 jumpTo -> jumpTo\u0000path",
+        "element-plus/docs/.vitepress/vitepress/components/globals/vp-api-enum.vue:13 processString -> processString\u0000s",
+        "element-plus/docs/examples/anchor/change.vue:35 handleChange -> handleChange\u0000href",
+        "element-plus/docs/examples/border/shadow.vue:52 getCssVarName -> getCssVarName\u0000type",
+        "element-plus/docs/examples/cascader/virtual-scroll.vue:32 generateOptions -> generateOptions\u0000index"
+      ],
+      "markers": {
+        "isTemplateInterpolation+localBinding+sfcDelegated": 160
+      }
+    },
+    "calls|0.9|delegate|fileLevel+isExternalTarget+sfcDelegated+typescriptUnresolvedReceiver": {
+      "total": 82,
+      "binds": 8,
+      "samples": [
+        "element-plus/docs/.vitepress/vitepress/components/globals/icons.vue:53 icons -> entries",
+        "element-plus/docs/.vitepress/vitepress/components/globals/icons.vue:70 icons -> from",
+        "element-plus/docs/.vitepress/vitepress/components/globals/vp-api-function.vue:27 vp-api-function -> isArray",
+        "element-plus/docs/.vitepress/vitepress/components/vp-app.vue:41 vp-app -> querySelector",
+        "element-plus/docs/examples/config-provider/dialog.vue:96 dialog -> parseFloat",
+        "element-plus/docs/examples/config-provider/dialog.vue:97 dialog -> parseFloat"
+      ],
+      "markers": {
+        "fileLevel+isExternalTarget+sfcDelegated+typescriptUnresolvedReceiver": 82
+      }
+    },
+    "uses|0.85|delegate|isTemplateInterpolation+sfcDelegated": {
+      "total": 47,
+      "binds": 46,
+      "samples": [
+        "element-plus/packages/components/select/src/select-dropdown.vue:41 updateMinWidth -> BORDER_HORIZONTAL_WIDTH"
+      ],
+      "markers": {
+        "isTemplateInterpolation+sfcDelegated": 47
+      }
+    },
+    "uses|0.85|delegate|isFieldAccess+sfcDelegated": {
+      "total": 61,
+      "binds": 61,
+      "samples": [],
+      "markers": {
+        "isFieldAccess+sfcDelegated": 61
+      }
+    },
+    "imports|1|delegate|fileLevel+isExternalTarget+localBinding+sfcDelegated": {
+      "total": 1,
+      "binds": 0,
+      "samples": [
+        "element-plus/docs/.vitepress/vitepress/components/globals/icons.vue:5 icons -> icons\u0000@element-plus/icons-vue:*"
+      ],
+      "markers": {
+        "fileLevel+isExternalTarget+localBinding+sfcDelegated": 1
+      }
+    },
+    "uses|0.9|delegate|sfcDelegated": {
+      "total": 181,
+      "binds": 181,
+      "samples": [],
+      "markers": {
+        "sfcDelegated": 181
+      }
+    },
+    "uses|0.85|delegate|isFieldAccess+sfcDelegated+typescriptUnresolvedReceiver": {
+      "total": 102,
+      "binds": 102,
+      "samples": [],
+      "markers": {
+        "isFieldAccess+sfcDelegated+typescriptUnresolvedReceiver": 102
+      }
+    },
+    "imports|1|delegate|fileLevel+isSideEffectImport+localBinding+sfcDelegated": {
+      "total": 1,
+      "binds": 0,
+      "samples": [
+        "element-plus/docs/.vitepress/vitepress/components/navbar/vp-search.vue:2 vp-search -> vp-search\u0000@docsearch/css:*"
+      ],
+      "markers": {
+        "fileLevel+isSideEffectImport+localBinding+sfcDelegated": 1
+      }
+    },
+    "uses|0.9|delegate|isTypeReference+sfcDelegated": {
+      "total": 89,
+      "binds": 89,
+      "samples": [],
+      "markers": {
+        "isTypeReference+sfcDelegated": 89
+      }
+    },
+    "references|0.95|delegate|localBinding+sfcDelegated": {
+      "total": 4,
+      "binds": 0,
+      "samples": [
+        "element-plus/docs/examples/scrollbar/manual-scroll.vue:23 Arrayable -> Arrayable\u0000T",
+        "element-plus/docs/examples/table-v2/grouping-header.vue:67 groupCells -> groupCells\u0000cells",
+        "element-plus/docs/examples/table/summary.vue:41 SummaryMethodProps -> SummaryMethodProps\u0000T",
+        "element-plus/packages/components/rate/src/rate.vue:94 getValueFromMap -> getValueFromMap\u0000T"
+      ],
+      "markers": {
+        "localBinding+sfcDelegated": 4
+      }
+    },
+    "extends|1|delegate|isExternalTarget+sfcDelegated": {
+      "total": 1,
+      "binds": 0,
+      "samples": [
+        "element-plus/docs/examples/timeline/custom-node.vue:23 ActivityType -> Partial"
+      ],
+      "markers": {
+        "isExternalTarget+sfcDelegated": 1
+      }
+    },
+    "references|0.95|delegate|isPropContract+sfcDelegated+unresolved": {
+      "total": 101,
+      "binds": 0,
+      "samples": [
+        "element-plus/packages/components/affix/src/affix.vue:40 ElAffix -> AffixProps",
+        "element-plus/packages/components/alert/src/alert.vue:66 ElAlert -> AlertProps",
+        "element-plus/packages/components/anchor/src/anchor-link.vue:33 ElAnchorLink -> AnchorLinkProps",
+        "element-plus/packages/components/anchor/src/anchor.vue:49 ElAnchor -> AnchorProps",
+        "element-plus/packages/components/autocomplete/src/autocomplete.vue:163 ElAutocomplete -> AutocompleteProps",
+        "element-plus/packages/components/avatar/src/avatar.vue:33 ElAvatar -> AvatarProps"
+      ],
+      "markers": {
+        "isPropContract+sfcDelegated+unresolved": 101
+      }
+    },
+    "references|0.8|delegate|isEmitContract+sfcDelegated+unresolved": {
+      "total": 74,
+      "binds": 0,
+      "samples": [
+        "element-plus/packages/components/affix/src/affix.vue:47 ElAffix -> affixEmits",
+        "element-plus/packages/components/alert/src/alert.vue:74 ElAlert -> alertEmits",
+        "element-plus/packages/components/anchor/src/anchor.vue:57 ElAnchor -> anchorEmits",
+        "element-plus/packages/components/autocomplete/src/autocomplete.vue:178 ElAutocomplete -> autocompleteEmits",
+        "element-plus/packages/components/avatar/src/avatar.vue:38 ElAvatar -> avatarEmits",
+        "element-plus/packages/components/backtop/src/backtop.vue:38 ElBacktop -> backtopEmits"
+      ],
+      "markers": {
+        "isEmitContract+sfcDelegated+unresolved": 74
+      }
+    },
+    "references|0.9|delegate|isInjectContract+sfcDelegated": {
+      "total": 54,
+      "binds": 0,
+      "samples": [
+        "element-plus/packages/components/anchor/src/anchor-link.vue:44 ElAnchorLink -> anchorKey",
+        "element-plus/packages/components/avatar/src/avatar.vue:40 ElAvatar -> avatarGroupContextKey",
+        "element-plus/packages/components/breadcrumb/src/breadcrumb-item.vue:37 ElBreadcrumbItem -> breadcrumbKey",
+        "element-plus/packages/components/cascader-panel/src/menu.vue:130 ElCascaderMenu -> CASCADER_PANEL_INJECTION_KEY",
+        "element-plus/packages/components/cascader-panel/src/node.vue:85 ElCascaderNode -> CASCADER_PANEL_INJECTION_KEY",
+        "element-plus/packages/components/checkbox/src/checkbox-button.vue:72 ElCheckboxButton -> checkboxGroupContextKey"
+      ],
+      "markers": {
+        "isInjectContract+sfcDelegated": 54
+      }
+    },
+    "references|0.9|delegate|isProvideContract+sfcDelegated": {
+      "total": 37,
+      "binds": 0,
+      "samples": [
+        "element-plus/packages/components/anchor/src/anchor.vue:245 ElAnchor -> anchorKey",
+        "element-plus/packages/components/breadcrumb/src/breadcrumb.vue:31 ElBreadcrumb -> breadcrumbKey",
+        "element-plus/packages/components/button/src/button-group.vue:22 ElButtonGroup -> buttonGroupContextKey",
+        "element-plus/packages/components/cascader-panel/src/index.vue:391 ElCascaderPanel -> CASCADER_PANEL_INJECTION_KEY",
+        "element-plus/packages/components/checkbox/src/checkbox-group.vue:98 ElCheckboxGroup -> checkboxGroupContextKey",
+        "element-plus/packages/components/color-picker-panel/src/color-picker-panel.vue:140 ElColorPickerPanel -> colorPickerPanelContextKey"
+      ],
+      "markers": {
+        "isProvideContract+sfcDelegated": 37
+      }
+    },
+    "references|0.8|delegate|isPropContract+sfcDelegated+unresolved": {
+      "total": 27,
+      "binds": 0,
+      "samples": [
+        "element-plus/packages/components/card/src/card.vue:32 ElCard -> CardProps",
+        "element-plus/packages/components/date-picker-panel/src/date-picker-com/basic-date-table.vue:65 basic-date-table -> basicDateTableProps",
+        "element-plus/packages/components/date-picker-panel/src/date-picker-com/basic-month-table.vue:64 basic-month-table -> basicMonthTableProps",
+        "element-plus/packages/components/date-picker-panel/src/date-picker-com/basic-quarter-table.vue:69 basic-quarter-table -> basicQuarterTableProps",
+        "element-plus/packages/components/date-picker-panel/src/date-picker-com/basic-year-table.vue:68 basic-year-table -> basicYearTableProps",
+        "element-plus/packages/components/date-picker-panel/src/date-picker-com/panel-date-pick.vue:301 panel-date-pick -> panelDatePickProps"
+      ],
+      "markers": {
+        "isPropContract+sfcDelegated+unresolved": 27
+      }
+    },
+    "references|0.95|delegate|isExternalTarget+isPropContract+sfcDelegated+unresolved": {
+      "total": 1,
+      "binds": 0,
+      "samples": [
+        "element-plus/packages/components/cascader-panel/src/menu.vue:113 ElCascaderMenu -> Pick"
+      ],
+      "markers": {
+        "isExternalTarget+isPropContract+sfcDelegated+unresolved": 1
+      }
+    },
+    "exports|1|sfc|isDefault+sfcDefaultExport": {
+      "total": 23,
+      "binds": 0,
+      "samples": [
+        "element-plus/packages/components/collection/src/collection-item.vue:8 ElCollectionItem -> default",
+        "element-plus/packages/components/collection/src/collection.vue:8 collection -> default",
+        "element-plus/packages/components/dropdown/src/dropdown-item-impl.vue:48 DropdownItemImpl -> default",
+        "element-plus/packages/components/dropdown/src/dropdown-item.vue:27 ElDropdownItem -> default",
+        "element-plus/packages/components/dropdown/src/dropdown-menu.vue:35 ElDropdownMenu -> default",
+        "element-plus/packages/components/dropdown/src/dropdown.vue:123 ElDropdown -> default"
+      ],
+      "markers": {
+        "isDefault+sfcDefaultExport": 23
+      }
+    },
+    "references|0.95|delegate|isPropContract+sfcDelegated": {
+      "total": 4,
+      "binds": 4,
+      "samples": [],
+      "markers": {
+        "isPropContract+sfcDelegated": 4
+      }
+    },
+    "references|0.8|sfc|isOptionsApi+isPropContract+unresolved": {
+      "total": 10,
+      "binds": 2,
+      "samples": [
+        "element-plus/packages/components/dropdown/src/dropdown-item-impl.vue:24 DropdownItemImpl -> dropdownItemProps",
+        "element-plus/packages/components/dropdown/src/dropdown-item.vue:17 ElDropdownItem -> dropdownItemProps",
+        "element-plus/packages/components/dropdown/src/dropdown-menu.vue:20 ElDropdownMenu -> dropdownMenuProps",
+        "element-plus/packages/components/dropdown/src/dropdown.vue:44 ElDropdown -> dropdownProps",
+        "element-plus/packages/components/roving-focus-group/src/roving-focus-group-impl.vue:32 ElRovingFocusGroupImpl -> rovingFocusGroupProps",
+        "element-plus/packages/components/select-v2/src/option-item.vue:11 option-item -> optionV2Props"
+      ],
+      "markers": {
+        "isOptionsApi+isPropContract+unresolved": 10
+      }
+    },
+    "references|0.9|delegate|isInjectContract+isProvideContract+sfcDelegated": {
+      "total": 2,
+      "binds": 0,
+      "samples": [
+        "element-plus/packages/components/form/src/form-item.vue:410 ElFormItem -> formItemContextKey",
+        "element-plus/packages/components/popper/src/content.vue:92 ElPopperContent -> formItemContextKey"
+      ],
+      "markers": {
+        "isInjectContract+isProvideContract+sfcDelegated": 2
+      }
+    },
+    "references|0.8|sfc|isEmitContract+isOptionsApi+unresolved": {
+      "total": 4,
+      "binds": 0,
+      "samples": [
+        "element-plus/packages/components/select-v2/src/option-item.vue:12 option-item -> optionV2Emits",
+        "element-plus/packages/components/select-v2/src/select.vue:25 ElSelectV2 -> selectV2Emits",
+        "element-plus/packages/components/select/src/select.vue:93 ElSelect -> selectEmits",
+        "element-plus/packages/components/tree/src/tree.vue:31 ElTree -> treeEmits"
+      ],
+      "markers": {
+        "isEmitContract+isOptionsApi+unresolved": 4
+      }
+    },
+    "exports|1|delegate|fileLevel+sfcDelegated": {
+      "total": 2,
+      "binds": 2,
+      "samples": [],
+      "markers": {
+        "fileLevel+sfcDelegated": 2
+      }
+    },
+    "references|0.95|delegate|isEmitContract+sfcDelegated+unresolved": {
+      "total": 1,
+      "binds": 0,
+      "samples": [
+        "element-plus/packages/components/tooltip/src/tooltip.vue:100 ElTooltip -> tooltipEmits"
+      ],
+      "markers": {
+        "isEmitContract+sfcDelegated+unresolved": 1
+      }
+    },
+    "imports|1|delegate|sfcDelegated": {
+      "total": 187,
+      "binds": 77,
+      "samples": [
+        "snacks.nvim/tests/image/test.vue:2 test -> vue:ref",
+        "vue-core/packages-private/vite-debug/App.vue:2 App -> vue:ref",
+        "vue-element-admin/src/components/Breadcrumb/index.vue:13 index -> path-to-regexp:pathToRegexp",
+        "vue-element-admin/src/components/Charts/Keyboard.vue:6 Keyboard -> echarts:echarts",
+        "vue-element-admin/src/components/Charts/LineMarker.vue:6 LineMarker -> echarts:echarts",
+        "vue-element-admin/src/components/Charts/MixChart.vue:6 MixChart -> echarts:echarts"
+      ],
+      "markers": {
+        "sfcDelegated": 187
+      }
+    },
+    "exports|1|delegate|fileLevel+isDefault+sfcDelegated+viaAnonymousDefaultExpression": {
+      "total": 121,
+      "binds": 0,
+      "samples": [
+        "vue-element-admin/src/App.vue:8 App -> default",
+        "vue-element-admin/src/components/BackToTop/index.vue:10 BackToTop -> default",
+        "vue-element-admin/src/components/Breadcrumb/index.vue:15 index -> default",
+        "vue-element-admin/src/components/Charts/Keyboard.vue:9 Keyboard -> default",
+        "vue-element-admin/src/components/Charts/LineMarker.vue:9 LineMarker -> default",
+        "vue-element-admin/src/components/Charts/MixChart.vue:9 MixChart -> default"
+      ],
+      "markers": {
+        "fileLevel+isDefault+sfcDelegated+viaAnonymousDefaultExpression": 121
+      }
+    },
+    "calls|0.9|delegate|isExternalTarget+javascriptUnresolvedReceiver+sfcDelegated": {
+      "total": 78,
+      "binds": 10,
+      "samples": [
+        "vue-element-admin/src/components/BackToTop/index.vue:48 mounted -> addEventListener",
+        "vue-element-admin/src/components/BackToTop/index.vue:51 beforeDestroy -> removeEventListener",
+        "vue-element-admin/src/components/BackToTop/index.vue:66 backToTop -> floor",
+        "vue-element-admin/src/components/Charts/Keyboard.vue:46 initChart -> getElementById",
+        "vue-element-admin/src/components/Charts/Keyboard.vue:53 initChart -> sin",
+        "vue-element-admin/src/components/Charts/Keyboard.vue:54 initChart -> sin"
+      ],
+      "markers": {
+        "isExternalTarget+javascriptUnresolvedReceiver+sfcDelegated": 78
+      }
+    },
+    "uses|0.6|delegate|bareRead+isExternalTarget+isFieldAccess+sfcDelegated": {
+      "total": 94,
+      "binds": 0,
+      "samples": [
+        "vue-element-admin/src/components/BackToTop/index.vue:14 BackToTop -> Number",
+        "vue-element-admin/src/components/BackToTop/index.vue:22 BackToTop -> Object",
+        "vue-element-admin/src/components/BackToTop/index.vue:36 BackToTop -> String",
+        "vue-element-admin/src/components/Charts/Keyboard.vue:13 Keyboard -> String",
+        "vue-element-admin/src/components/Charts/LineMarker.vue:13 LineMarker -> String",
+        "vue-element-admin/src/components/Charts/MixChart.vue:13 MixChart -> String"
+      ],
+      "markers": {
+        "bareRead+isExternalTarget+isFieldAccess+sfcDelegated": 94
+      }
+    },
+    "uses|0.6|delegate|bareRead+callReceiver+isExternalTarget+isFieldAccess+sfcDelegated": {
+      "total": 71,
+      "binds": 0,
+      "samples": [
+        "vue-element-admin/src/components/BackToTop/index.vue:48 mounted -> window",
+        "vue-element-admin/src/components/BackToTop/index.vue:51 beforeDestroy -> window",
+        "vue-element-admin/src/components/BackToTop/index.vue:66 backToTop -> Math",
+        "vue-element-admin/src/components/Charts/Keyboard.vue:46 initChart -> document",
+        "vue-element-admin/src/components/Charts/Keyboard.vue:53 initChart -> Math",
+        "vue-element-admin/src/components/Charts/LineMarker.vue:46 initChart -> document"
+      ],
+      "markers": {
+        "bareRead+callReceiver+isExternalTarget+isFieldAccess+sfcDelegated": 71
+      }
+    },
+    "uses|0.6|delegate|isFieldAccess+sfcDelegated": {
+      "total": 743,
+      "binds": 495,
+      "samples": [
+        "vue-element-admin/src/components/Breadcrumb/index.vue:36 getBreadcrumb -> matched",
+        "vue-element-admin/src/components/Breadcrumb/index.vue:36 getBreadcrumb -> meta",
+        "vue-element-admin/src/components/Breadcrumb/index.vue:61 handleLink -> $router",
+        "vue-element-admin/src/components/Charts/LineMarker.vue:135 initChart -> graphic",
+        "vue-element-admin/src/components/Charts/LineMarker.vue:135 initChart -> LinearGradient",
+        "vue-element-admin/src/components/DragSelect/index.vue:33 setSort -> $refs"
+      ],
+      "markers": {
+        "isFieldAccess+sfcDelegated": 743
+      }
+    },
+    "uses|0.6|delegate|chainRoot+isExternalTarget+isFieldAccess+sfcDelegated": {
+      "total": 8,
+      "binds": 0,
+      "samples": [
+        "vue-element-admin/src/components/BackToTop/index.vue:58 handleScroll -> window",
+        "vue-element-admin/src/components/BackToTop/index.vue:62 backToTop -> window",
+        "vue-element-admin/src/components/ImageCropper/index.vue:438 handleClick -> document",
+        "vue-element-admin/src/components/ImageCropper/index.vue:740 createImg -> Math",
+        "vue-element-admin/src/components/RightPanel/index.vue:46 show -> document",
+        "vue-element-admin/src/components/Tinymce/components/EditorImage.vue:88 beforeUpload -> window"
+      ],
+      "markers": {
+        "chainRoot+isExternalTarget+isFieldAccess+sfcDelegated": 8
+      }
+    },
+    "uses|0.6|delegate|isExternalTarget+isFieldAccess+sfcDelegated": {
+      "total": 22,
+      "binds": 3,
+      "samples": [
+        "vue-element-admin/src/components/BackToTop/index.vue:58 handleScroll -> pageYOffset",
+        "vue-element-admin/src/components/BackToTop/index.vue:62 backToTop -> pageYOffset",
+        "vue-element-admin/src/components/HeaderSearch/index.vue:51 show -> body",
+        "vue-element-admin/src/components/ImageCropper/index.vue:740 createImg -> PI",
+        "vue-element-admin/src/components/RightPanel/index.vue:46 show -> body",
+        "vue-element-admin/src/components/ThemePicker/index.vue:57 getHandler -> head"
+      ],
+      "markers": {
+        "isExternalTarget+isFieldAccess+sfcDelegated": 22
+      }
+    },
+    "uses|0.6|delegate|bareRead+isFieldAccess+localBinding+sfcDelegated": {
+      "total": 422,
+      "binds": 0,
+      "samples": [
+        "vue-element-admin/src/components/BackToTop/index.vue:66 backToTop -> backToTop\u0000i",
+        "vue-element-admin/src/components/BackToTop/index.vue:66 backToTop -> backToTop\u0000start",
+        "vue-element-admin/src/components/BackToTop/index.vue:67 backToTop -> backToTop\u0000next",
+        "vue-element-admin/src/components/BackToTop/index.vue:78 easeInOutQuad -> easeInOutQuad\u0000d",
+        "vue-element-admin/src/components/BackToTop/index.vue:78 easeInOutQuad -> easeInOutQuad\u0000c",
+        "vue-element-admin/src/components/BackToTop/index.vue:78 easeInOutQuad -> easeInOutQuad\u0000t"
+      ],
+      "markers": {
+        "bareRead+isFieldAccess+localBinding+sfcDelegated": 422
+      }
+    },
+    "calls|0.9|delegate|javascriptUnresolvedReceiver+sfcDelegated": {
+      "total": 357,
+      "binds": 108,
+      "samples": [
+        "vue-element-admin/src/components/Breadcrumb/index.vue:24 $route -> startsWith",
+        "vue-element-admin/src/components/Breadcrumb/index.vue:50 isDashboard -> toLocaleLowerCase",
+        "vue-element-admin/src/components/Breadcrumb/index.vue:55 pathCompile -> compile",
+        "vue-element-admin/src/components/Breadcrumb/index.vue:61 handleLink -> push",
+        "vue-element-admin/src/components/Breadcrumb/index.vue:64 handleLink -> push",
+        "vue-element-admin/src/components/Charts/Keyboard.vue:41 beforeDestroy -> dispose"
+      ],
+      "markers": {
+        "javascriptUnresolvedReceiver+sfcDelegated": 357
+      }
+    },
+    "uses|0.6|delegate|bareRead+callReceiver+isFieldAccess+localBinding+sfcDelegated": {
+      "total": 78,
+      "binds": 0,
+      "samples": [
+        "vue-element-admin/src/components/Breadcrumb/index.vue:24 $route -> $route\u0000route",
+        "vue-element-admin/src/components/Charts/Keyboard.vue:52 initChart -> initChart\u0000xAxisData",
+        "vue-element-admin/src/components/Charts/Keyboard.vue:53 initChart -> initChart\u0000data",
+        "vue-element-admin/src/components/Charts/Keyboard.vue:54 initChart -> initChart\u0000data2",
+        "vue-element-admin/src/components/Charts/MixChart.vue:50 initChart -> initChart\u0000data",
+        "vue-element-admin/src/components/DndList/index.vue:101 setData -> setData\u0000dataTransfer"
+      ],
+      "markers": {
+        "bareRead+callReceiver+isFieldAccess+localBinding+sfcDelegated": 78
+      }
+    },
+    "uses|0.6|delegate|chainRoot+isFieldAccess+localBinding+sfcDelegated": {
+      "total": 141,
+      "binds": 0,
+      "samples": [
+        "vue-element-admin/src/components/Breadcrumb/index.vue:36 getBreadcrumb -> getBreadcrumb\u0000item",
+        "vue-element-admin/src/components/Breadcrumb/index.vue:43 getBreadcrumb -> getBreadcrumb\u0000item",
+        "vue-element-admin/src/components/Charts/MixChart.vue:180 formatter -> formatter\u0000p",
+        "vue-element-admin/src/components/Charts/MixChart.vue:213 formatter -> formatter\u0000p",
+        "vue-element-admin/src/components/Charts/MixChart.vue:246 formatter -> formatter\u0000p",
+        "vue-element-admin/src/components/DndList/index.vue:69 isNotInList1 -> isNotInList1\u0000v"
+      ],
+      "markers": {
+        "chainRoot+isFieldAccess+localBinding+sfcDelegated": 141
+      }
+    },
+    "uses|0.6|delegate|bareRead+callReceiver+isFieldAccess+sfcDelegated": {
+      "total": 21,
+      "binds": 8,
+      "samples": [
+        "vue-element-admin/src/components/Breadcrumb/index.vue:55 pathCompile -> pathToRegexp",
+        "vue-element-admin/src/components/Charts/Keyboard.vue:46 initChart -> echarts",
+        "vue-element-admin/src/components/Charts/LineMarker.vue:46 initChart -> echarts",
+        "vue-element-admin/src/components/Charts/MixChart.vue:46 initChart -> echarts",
+        "vue-element-admin/src/components/DragSelect/index.vue:34 setSort -> Sortable",
+        "vue-element-admin/src/components/JsonEditor/index.vue:35 mounted -> CodeMirror"
+      ],
+      "markers": {
+        "bareRead+callReceiver+isFieldAccess+sfcDelegated": 21
+      }
+    },
+    "extends|0.9|sfc|isMixin+isOptionsApi": {
+      "total": 9,
+      "binds": 7,
+      "samples": [
+        "vue-element-admin/src/layout/components/Sidebar/SidebarItem.vue:37 SidebarItem -> FixiOSBug",
+        "vue-element-admin/src/layout/index.vue:34 Layout -> ResizeMixin"
+      ],
+      "markers": {
+        "isMixin+isOptionsApi": 9
+      }
+    },
+    "uses|0.6|delegate|bareRead+isFieldAccess+sfcDelegated": {
+      "total": 53,
+      "binds": 34,
+      "samples": [
+        "vue-element-admin/src/components/Dropzone/index.vue:93 mounted -> Dropzone",
+        "vue-element-admin/src/components/HeaderSearch/index.vue:81 initFuse -> Fuse",
+        "vue-element-admin/src/components/ImageCropper/index.vue:234 data -> mimes",
+        "vue-element-admin/src/components/ImageCropper/index.vue:240 data -> FormData",
+        "vue-element-admin/src/components/ImageCropper/index.vue:481 setSourceImg -> FileReader",
+        "vue-element-admin/src/components/ImageCropper/index.vue:500 startCrop -> Image"
+      ],
+      "markers": {
+        "bareRead+isFieldAccess+sfcDelegated": 53
+      }
+    },
+    "imports|0.6|delegate|isRequire+sfcDelegated+unresolved": {
+      "total": 6,
+      "binds": 0,
+      "samples": [
+        "vue-element-admin/src/components/JsonEditor/index.vue:12 JsonEditor -> script-loader!jsonlint:*",
+        "vue-element-admin/src/components/ThemePicker/index.vue:11 index -> element-ui/package.json:*",
+        "vue-element-admin/src/views/dashboard/admin/components/BarChart.vue:7 BarChart -> echarts/theme/macarons:*",
+        "vue-element-admin/src/views/dashboard/admin/components/LineChart.vue:7 LineChart -> echarts/theme/macarons:*",
+        "vue-element-admin/src/views/dashboard/admin/components/PieChart.vue:7 PieChart -> echarts/theme/macarons:*",
+        "vue-element-admin/src/views/dashboard/admin/components/RaddarChart.vue:7 RaddarChart -> echarts/theme/macarons:*"
+      ],
+      "markers": {
+        "isRequire+sfcDelegated+unresolved": 6
+      }
+    },
+    "uses|0.6|delegate|chainRoot+isFieldAccess+sfcDelegated": {
+      "total": 5,
+      "binds": 1,
+      "samples": [
+        "vue-element-admin/src/components/Screenfull/index.vue:25 click -> screenfull",
+        "vue-element-admin/src/components/Screenfull/index.vue:35 change -> screenfull",
+        "vue-element-admin/src/components/Screenfull/index.vue:38 init -> screenfull",
+        "vue-element-admin/src/components/Screenfull/index.vue:43 destroy -> screenfull"
+      ],
+      "markers": {
+        "chainRoot+isFieldAccess+sfcDelegated": 5
+      }
+    },
+    "imports|0.6|delegate|isDynamicImport+sfcDelegated+unresolved": {
+      "total": 6,
+      "binds": 0,
+      "samples": [
+        "vue-element-admin/src/views/excel/export-excel.vue:81 ExportExcel -> @/vendor/Export2Excel:*",
+        "vue-element-admin/src/views/excel/merge-header.vue:74 MergeHeader -> @/vendor/Export2Excel:*",
+        "vue-element-admin/src/views/excel/select-excel.vue:82 SelectExcel -> @/vendor/Export2Excel:*",
+        "vue-element-admin/src/views/pdf/download.vue:29 download -> ./content.js:*",
+        "vue-element-admin/src/views/table/complex-table.vue:352 ComplexTable -> @/vendor/Export2Excel:*",
+        "vue-element-admin/src/views/zip/index.vue:63 ExportZip -> @/vendor/Export2Zip:*"
+      ],
+      "markers": {
+        "isDynamicImport+sfcDelegated+unresolved": 6
+      }
+    }
+  }
+}

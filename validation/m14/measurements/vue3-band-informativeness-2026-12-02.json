@@ -1,0 +1,309 @@
+{
+  "instrument": "script/m14/vue3-band-informativeness.ts",
+  "generatedAt": "2026-12-03T00:18:10.797Z",
+  "query": "declared-name set = every symbol name parseFile publishes over the admitted population; a row BINDS if its target (or its leaf after ':' or '.') is in that set; cross-tabulated per type against the confidence band",
+  "population": {
+    "corpusRoot": "/home/ishaq2321/bb_tests/repositories",
+    "vueFiles": 1155,
+    "scriptFiles": 29641,
+    "scriptScanned": 29601,
+    "overCap": 0,
+    "parsed": 1155,
+    "failed": 0,
+    "declaredNames": 92163
+  },
+  "bands": [
+    "<0.7",
+    "0.7-<0.85",
+    "0.85-<0.9",
+    "0.9-<1.0",
+    "=1.0",
+    "ABSENT"
+  ],
+  "overall": {
+    "<0.7": {
+      "total": 1670,
+      "binds": 1439
+    },
+    "0.7-<0.85": {
+      "total": 2071,
+      "binds": 2068
+    },
+    "0.85-<0.9": {
+      "total": 370,
+      "binds": 364
+    },
+    "0.9-<1.0": {
+      "total": 15300,
+      "binds": 14221
+    },
+    "=1.0": {
+      "total": 5511,
+      "binds": 5058
+    },
+    "ABSENT": {
+      "total": 0,
+      "binds": 0
+    }
+  },
+  "table": {
+    "renders": {
+      "<0.7": {
+        "total": 0,
+        "binds": 0
+      },
+      "0.7-<0.85": {
+        "total": 0,
+        "binds": 0
+      },
+      "0.85-<0.9": {
+        "total": 0,
+        "binds": 0
+      },
+      "0.9-<1.0": {
+        "total": 2257,
+        "binds": 2029
+      },
+      "=1.0": {
+        "total": 0,
+        "binds": 0
+      },
+      "ABSENT": {
+        "total": 0,
+        "binds": 0
+      }
+    },
+    "imports": {
+      "<0.7": {
+        "total": 12,
+        "binds": 0
+      },
+      "0.7-<0.85": {
+        "total": 0,
+        "binds": 0
+      },
+      "0.85-<0.9": {
+        "total": 0,
+        "binds": 0
+      },
+      "0.9-<1.0": {
+        "total": 0,
+        "binds": 0
+      },
+      "=1.0": {
+        "total": 3886,
+        "binds": 3436
+      },
+      "ABSENT": {
+        "total": 0,
+        "binds": 0
+      }
+    },
+    "uses": {
+      "<0.7": {
+        "total": 1658,
+        "binds": 1439
+      },
+      "0.7-<0.85": {
+        "total": 0,
+        "binds": 0
+      },
+      "0.85-<0.9": {
+        "total": 370,
+        "binds": 364
+      },
+      "0.9-<1.0": {
+        "total": 3573,
+        "binds": 3573
+      },
+      "=1.0": {
+        "total": 0,
+        "binds": 0
+      },
+      "ABSENT": {
+        "total": 0,
+        "binds": 0
+      }
+    },
+    "contains": {
+      "<0.7": {
+        "total": 0,
+        "binds": 0
+      },
+      "0.7-<0.85": {
+        "total": 0,
+        "binds": 0
+      },
+      "0.85-<0.9": {
+        "total": 0,
+        "binds": 0
+      },
+      "0.9-<1.0": {
+        "total": 0,
+        "binds": 0
+      },
+      "=1.0": {
+        "total": 1469,
+        "binds": 1469
+      },
+      "ABSENT": {
+        "total": 0,
+        "binds": 0
+      }
+    },
+    "instantiates": {
+      "<0.7": {
+        "total": 0,
+        "binds": 0
+      },
+      "0.7-<0.85": {
+        "total": 0,
+        "binds": 0
+      },
+      "0.85-<0.9": {
+        "total": 0,
+        "binds": 0
+      },
+      "0.9-<1.0": {
+        "total": 7,
+        "binds": 5
+      },
+      "=1.0": {
+        "total": 9,
+        "binds": 6
+      },
+      "ABSENT": {
+        "total": 0,
+        "binds": 0
+      }
+    },
+    "calls": {
+      "<0.7": {
+        "total": 0,
+        "binds": 0
+      },
+      "0.7-<0.85": {
+        "total": 0,
+        "binds": 0
+      },
+      "0.85-<0.9": {
+        "total": 0,
+        "binds": 0
+      },
+      "0.9-<1.0": {
+        "total": 7956,
+        "binds": 7569
+      },
+      "=1.0": {
+        "total": 0,
+        "binds": 0
+      },
+      "ABSENT": {
+        "total": 0,
+        "binds": 0
+      }
+    },
+    "references": {
+      "<0.7": {
+        "total": 0,
+        "binds": 0
+      },
+      "0.7-<0.85": {
+        "total": 2071,
+        "binds": 2068
+      },
+      "0.85-<0.9": {
+        "total": 0,
+        "binds": 0
+      },
+      "0.9-<1.0": {
+        "total": 1498,
+        "binds": 1038
+      },
+      "=1.0": {
+        "total": 0,
+        "binds": 0
+      },
+      "ABSENT": {
+        "total": 0,
+        "binds": 0
+      }
+    },
+    "extends": {
+      "<0.7": {
+        "total": 0,
+        "binds": 0
+      },
+      "0.7-<0.85": {
+        "total": 0,
+        "binds": 0
+      },
+      "0.85-<0.9": {
+        "total": 0,
+        "binds": 0
+      },
+      "0.9-<1.0": {
+        "total": 9,
+        "binds": 7
+      },
+      "=1.0": {
+        "total": 1,
+        "binds": 1
+      },
+      "ABSENT": {
+        "total": 0,
+        "binds": 0
+      }
+    },
+    "exports": {
+      "<0.7": {
+        "total": 0,
+        "binds": 0
+      },
+      "0.7-<0.85": {
+        "total": 0,
+        "binds": 0
+      },
+      "0.85-<0.9": {
+        "total": 0,
+        "binds": 0
+      },
+      "0.9-<1.0": {
+        "total": 0,
+        "binds": 0
+      },
+      "=1.0": {
+        "total": 146,
+        "binds": 146
+      },
+      "ABSENT": {
+        "total": 0,
+        "binds": 0
+      }
+    }
+  },
+  "unbindSamples": {
+    "calls": [
+      "element-plus/docs/.vitepress/vitepress/components/common/vp-theme-toggler.vue:36 beforeChange -> matchMedia conf=0.9 ev=usage_contextual",
+      "element-plus/docs/.vitepress/vitepress/components/common/vp-theme-toggler.vue:47 beforeChange -> hypot conf=0.9 ev=usage_contextual",
+      "element-plus/docs/.vitepress/vitepress/components/common/vp-theme-toggler.vue:54 beforeChange -> hypot conf=0.9 ev=usage_contextual",
+      "element-plus/docs/.vitepress/vitepress/components/common/vp-theme-toggler.vue:65 beforeChange -> startViewTransition conf=0.9 ev=usage_contextual",
+      "element-plus/docs/.vitepress/vitepress/components/common/vp-theme-toggler.vue:74 beforeChange -> removeProperty conf=0.9 ev=usage_contextual",
+      "element-plus/docs/.vitepress/vitepress/components/common/vp-theme-toggler.vue:75 beforeChange -> removeProperty conf=0.9 ev=usage_contextual",
+      "element-plus/docs/.vitepress/vitepress/components/common/vp-theme-toggler.vue:76 beforeChange -> removeProperty conf=0.9 ev=usage_contextual",
+      "element-plus/docs/.vitepress/vitepress/components/demo/vp-source-code.vue:19 vp-source-code -> decodeURIComponent conf=0.9 ev=usage_contextual",
+      "element-plus/docs/.vitepress/vitepress/components/globals/icons.vue:24 copyContent -> clipboardCopy conf=0.9 ev=usage_contextual",
+      "element-plus/docs/.vitepress/vitepress/components/globals/main-color.vue:5 main-color -> useCssVar conf=0.9 ev=usage_contextual",
+      "element-plus/docs/.vitepress/vitepress/components/globals/main-color.vue:7 main-color -> unshift conf=0.9 ev=usage_contextual",
+      "element-plus/docs/.vitepress/vitepress/components/globals/neutral-color.vue:119 neutral-color -> toUpperCase conf=0.9 ev=usage_contextual",
+      "element-plus/docs/.vitepress/vitepress/components/globals/neutral-color.vue:129 neutral-color -> toUpperCase conf=0.9 ev=usage_contextual",
+      "element-plus/docs/.vitepress/vitepress/components/globals/neutral-color.vue:146 neutral-color -> toUpperCase conf=0.9 ev=usage_contextual",
+      "element-plus/docs/.vitepress/vitepress/components/globals/neutral-color.vue:154 neutral-color -> toUpperCase conf=0.9 ev=usage_contextual",
+      "element-plus/docs/.vitepress/vitepress/components/globals/overview.vue:119 toPage -> withBase conf=0.9 ev=usage_contextual",
+      "element-plus/docs/.vitepress/vitepress/components/globals/parallax-home.vue:21 parallax-home -> useParallax conf=0.9 ev=usage_contextual",
+      "element-plus/docs/.vitepress/vitepress/components/globals/parallax-home.vue:111 parallax-home -> useThrottleFn conf=0.9 ev=usage_contextual",
+      "element-plus/docs/.vitepress/vitepress/components/globals/secondary-colors.vue:7 secondary-colors -> unshift conf=0.9 ev=usage_contextual",
+      "element-plus/docs/.vitepress/vitepress/components/globals/vp-component-meta.vue:40 vp-component-meta -> encodeURIComponent conf=0.9 ev=usage_contextual"
+    ]
+  }
+}
