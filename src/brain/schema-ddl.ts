@@ -164,21 +164,13 @@ CREATE TABLE IF NOT EXISTS brain_schema_version (version INTEGER PRIMARY KEY, ap
       
       -- Pattern Intelligence Table
       
-      -- Query Cache Table
-      CREATE TABLE IF NOT EXISTS brain_query_cache (
-        id TEXT PRIMARY KEY NOT NULL,
-        project_id TEXT NOT NULL,
-        query_type TEXT NOT NULL,
-        query_hash TEXT NOT NULL,
-        query_params TEXT,
-        result_data TEXT,
-        confidence REAL NOT NULL,
-        computation_time_ms INTEGER,
-        cache_expires_at INTEGER,
-        hit_count INTEGER DEFAULT 0 NOT NULL,
-        time_created INTEGER NOT NULL DEFAULT (strftime('%s', 'now') * 1000),
-        time_updated INTEGER NOT NULL DEFAULT (strftime('%s', 'now') * 1000)
-      );
+      -- (brain_query_cache was REMOVED here — WAVE-2 tables lane, 2026-12-03.)
+      -- It had DDL, three indexes and NO producer and NO consumer: every column
+      -- was never written by any statement, and the only statements that touched
+      -- it were DELETEs (reindex, project removal) and a project_id re-key that
+      -- rewrote nothing. A cache nothing fills and nothing reads is not "cold",
+      -- it is dead weight; removing it also removes a schema obligation every
+      -- fresh database paid for. See docs/index-integrity/WAVE-2-TABLES.md.
       
       -- Index Status Tracking
       CREATE TABLE IF NOT EXISTS brain_index_status (
@@ -409,10 +401,8 @@ CREATE INDEX IF NOT EXISTS brain_symbol_type_cover_idx ON brain_symbol(project_i
 CREATE INDEX IF NOT EXISTS brain_import_name_idx ON brain_import(imported_name);
 CREATE INDEX IF NOT EXISTS brain_import_external_idx ON brain_import(is_external);
 
-
-CREATE INDEX IF NOT EXISTS brain_cache_project_idx ON brain_query_cache(project_id);
-CREATE INDEX IF NOT EXISTS brain_cache_query_type_idx ON brain_query_cache(query_type);
-CREATE INDEX IF NOT EXISTS brain_cache_hash_idx ON brain_query_cache(query_hash);
+-- (brain_cache_project_idx / brain_cache_query_type_idx / brain_cache_hash_idx
+--  indexed the removed brain_query_cache — dropped with the table. WAVE-2 tables.)
 
 CREATE TABLE IF NOT EXISTS brain_semantic_embedding (
               id TEXT PRIMARY KEY NOT NULL,

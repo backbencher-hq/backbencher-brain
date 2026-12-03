@@ -352,34 +352,12 @@ export const BrainAnalysisOccurrenceTable = sqliteTable(
 
 
 // ================================================================
-// INTELLIGENCE CACHE - Query optimization & pattern recognition
+// (INTELLIGENCE CACHE / brain_query_cache REMOVED)
 // ================================================================
-
-export const BrainQueryCacheTable = sqliteTable(
-  "brain_query_cache",
-  {
-    id: text().primaryKey(),
-    project_id: text()
-      .$type<ProjectID>()
-      .notNull()
-      .references(() => ProjectTable.id, { onDelete: "cascade" }),
-    query_type: text().notNull(), // "call_graph", "impact_analysis", "feature_map", etc.
-    query_hash: text().notNull(),
-    query_params: text({ mode: "json" }),
-    result_data: text({ mode: "json" }),
-    confidence: real().notNull(),
-    computation_time_ms: integer(),
-    cache_expires_at: integer(),
-    hit_count: integer().notNull().default(0),
-    ...Timestamps,
-  },
-  (table) => [
-    index("brain_cache_project_idx").on(table.project_id),
-    index("brain_cache_query_type_idx").on(table.query_type),
-    index("brain_cache_hash_idx").on(table.query_hash),
-    index("brain_cache_expires_idx").on(table.cache_expires_at),
-  ],
-)
+//
+// The mirror was deleted with its table (WAVE-2 tables lane, 2026-12-03). It had
+// no producer and no consumer anywhere in the codebase — see the removal note in
+// src/brain/schema-ddl.ts and docs/index-integrity/WAVE-2-TABLES.md.
 
 // ================================================================
 // ARCHITECTURAL HEALTH - Project Metrics & Security (Phase 3)

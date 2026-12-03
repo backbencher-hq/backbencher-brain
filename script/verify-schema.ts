@@ -33,7 +33,7 @@ const indexes = (raw.prepare("SELECT name FROM sqlite_master WHERE type='index' 
 // drizzle-declared tables
 const EXPECTED_TABLES = [
   "brain_file", "brain_symbol", "brain_relationship", "brain_import",
-  "brain_taint_flow", "brain_query_cache",
+  "brain_taint_flow",
   "brain_project_health", "brain_index_status", "brain_semantic_embedding",
   "brain_analysis_run", "brain_analysis_finding", "brain_analysis_occurrence",
   // M72: the spec-engine lead store (replacement for the retired security writer)
@@ -62,7 +62,7 @@ const EXPECTED_INDEXES = [
   "brain_import_name_idx", "brain_import_external_idx",
   "brain_taint_project_idx", "brain_taint_source_idx", "brain_taint_sink_idx",
   "brain_taint_vuln_idx", "brain_taint_severity_idx",
-  "brain_cache_project_idx", "brain_cache_query_type_idx", "brain_cache_hash_idx",
+  // brain_cache_* indexes removed with brain_query_cache (WAVE-2 tables, 2026-12-03).
   "brain_embed_project_idx", "brain_embed_entity_idx", "brain_embed_type_idx",
   "brain_embed_model_idx", "brain_embed_hash_idx",
   "brain_analysis_finding_identity_idx", "brain_analysis_run_project_idx",
