@@ -743,7 +743,20 @@ export class RealMarkdownAnalyzer implements ASTEngine.LanguageAnalyzer {
     // has committed stays byte-for-byte what it was.
     const selfRepoRel = markdownRepoRelativeOf(filePath)
     if (selfRepoRel.length > 0) {
-      const lineCount = content.split("\n").length
+      // A FILE'S LAST LINE IS NOT ONE PAST ITS LAST NEWLINE (W1 follow-up).
+      //
+      // `split("\n").length` counts the empty string a TRAILING newline produces, so a
+      // 174-line file answers 175. That is harmless nowhere: a `module` symbol spanning the
+      // whole document reported `endLine: 175` in a 174-line file, which breaks the invariant
+      // `line_end <= file.line_count` — and W1's whole point was that a symbol extent must not
+      // exceed the file it lives in. Measured: 54 markdown files, every one off by exactly 1,
+      // every one where the only out-of-range symbol was this document module.
+      //
+      // Counting a file's lines is `n` newlines if the file ends with one (the last line is
+      // terminated, not followed by an empty one), else `n + 1` for the unterminated final
+      // line. This is the same convention W1 uses for brain_file.line_count, so the two now
+      // agree by construction rather than coincidentally.
+      const lineCount = content.length === 0 ? 0 : content.split("\n").length - (content.endsWith("\n") ? 1 : 0)
       symbols.push({
         name: selfRepoRel,
         kind: ASTEngine.SymbolKind.Module,
@@ -765,7 +778,8 @@ export class RealMarkdownAnalyzer implements ASTEngine.LanguageAnalyzer {
       errors,
       metadata: {
         complexity: symbols.length,
-        linesOfCode: content.split("\n").length,
+        // Same convention as the document range above (see W1 follow-up).
+        linesOfCode: content.length === 0 ? 0 : content.split("\n").length - (content.endsWith("\n") ? 1 : 0),
         patterns,
         framework: "Markdown",
         headingCount: publishedHeadings,
