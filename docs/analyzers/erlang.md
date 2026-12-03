@@ -255,6 +255,25 @@ edge is a heuristic guess** — the corpus dual lens reports a heuristic class o
 - Macro uses (`?WITH_STACKTRACE(...)`, `?TIMEOUT`, `?MODULE`) — a `references`
   edge to the macro name (ER-D8), never a call edge; `?MODULE:` in remote-module
   position additionally resolves the call to the current module (ER-D14).
+- **The 11 predefined macros** (`?MODULE`, `?MODULE_STRING`, `?FILE`, `?LINE`,
+  `?MACHINE`, `?FUNCTION_NAME`, `?FUNCTION_ARITY`, `?OTP_RELEASE`, `?BEAM`,
+  `?BASE_MODULE`, `?BASE_MODULE_STRING`) — **R69**: `epp` defines these for every
+  compilation unit, so **no program can declare them and none can avoid them**.
+  They carry the priced claim `metadata.languageNamespace` (the 11-name list) plus
+  `languageNamespacePolicy: "strict-absent"`, so the arbiter verifies them against
+  that list instead of the symbol table; a name NOT in the list is **REFUTED**, not
+  sheltered. Before R69 they were plain `references` rows with no claim and fell
+  into `B2_bare_declared_nowhere_in_corpus` — *"this corpus declares no such name"* —
+  which is a statement about the corpus being made about a name the corpus could
+  never hold. **14,910 rows**, and the wall moved 34,810 → **19,900** with `B2`
+  16,693 → **1,783**. Measured on `otp/erts/preloaded/src/erlang.erl` and pinned by
+  the fixture `erlang/predefined-macros-r69`, whose `?MYMAC` forbid row fails the
+  fixture if the analyzer simply claims **every** `?THING`.
+  **BUILTIN TYPES ARE NOT THE SAME CASE and are deliberately NOT claimed**: `atom()`,
+  `term()`, `string()` are *declarable*, and `erlang.erl` declares them itself
+  (`-type atom() :: atom().`) — 21,932 of their reference rows are AMBIGUOUS, which
+  is the signal that something real answers them. A claim would be false there.
+  `-include` paths, `-define` bodies and `#rec.field` are likewise not names.
 - Type syntax (`-spec`, `-callback`, `-type`, `-opaque`) — DECL-ONLY (ER-D3):
   `state()` there is a type application, never a call site. `-spec` records
   nothing standalone; `-callback` declares a Method symbol.
