@@ -1,0 +1,172 @@
+{
+  "language": "php",
+  "from": ".scratch-php-gate-fresh.txt",
+  "generated": "2026-12-03T08:04:57.466Z",
+  "residual": 81613,
+  "unclassed": 0,
+  "refuted": 0,
+  "control": "exact",
+  "groups": {
+    "declaredNowhere": 27864,
+    "declaredButWithdrawn": 23188,
+    "ambiguous": 30493,
+    "partOfPath": 68
+  },
+  "classes": {
+    "bareNameDeclaredNowhereSingleRepo": {
+      "rows": 9481,
+      "targets": 1083,
+      "repos": 8,
+      "byOutcome": {
+        "unresolved": 9481
+      },
+      "verified": 9481,
+      "refuted": 0,
+      "samples": [
+        "calls FSharp.Formatting php/markdown.php:79 -> remove_filter :: 0 declarations · 1 repo",
+        "calls FSharp.Formatting php/markdown.php:80 -> remove_filter :: 0 declarations · 1 repo",
+        "calls FSharp.Formatting php/markdown.php:81 -> remove_filter :: 0 declarations · 1 repo",
+        "calls FSharp.Formatting php/markdown.php:82 -> add_filter :: 0 declarations · 1 repo"
+      ],
+      "misses": []
+    },
+    "partOfPathNotClaimable": {
+      "rows": 68,
+      "targets": 39,
+      "repos": 5,
+      "byOutcome": {
+        "unresolved": 68
+      },
+      "verified": 68,
+      "refuted": 0,
+      "samples": [
+        "part_of FSharp.Formatting php/markdown.php:168 -> smartypants.php :: no claim",
+        "part_of gql-graphql-php benchmarks/shim.php:7 -> __DIR__/../vendor/autoload.php :: no claim",
+        "part_of gql-graphql-php 00-hello-world/graphql.php:12 -> __DIR__/../../vendor/autoload.php :: no claim",
+        "part_of gql-graphql-php 01-blog/graphql.php:9 -> __DIR__/../../vendor/autoload.php :: no claim"
+      ],
+      "misses": []
+    },
+    "declaredButWithdrawnSingleRepo": {
+      "rows": 7639,
+      "targets": 2156,
+      "repos": 5,
+      "byOutcome": {
+        "unresolved": 7639
+      },
+      "verified": 7639,
+      "refuted": 0,
+      "samples": [
+        "calls FSharp.Formatting php/markdown.php:222 -> _initDetab :: decls 1 (own file holds a copy) — the project declares it, so the row is NOT external",
+        "calls FSharp.Formatting php/markdown.php:293 -> detab :: decls 1 (own file holds a copy) — the project declares it, so the row is NOT external",
+        "calls FSharp.Formatting php/markdown.php:522 -> unhash :: decls 1 (own file holds a copy) — the project declares it, so the row is NOT external",
+        "calls FSharp.Formatting php/markdown.php:1065 -> outdent :: decls 1 (own file holds a copy) — the project declares it, so the row is NOT external"
+      ],
+      "misses": []
+    },
+    "bareNameDeclaredNowhereMultiRepo": {
+      "rows": 15366,
+      "targets": 245,
+      "repos": 8,
+      "byOutcome": {
+        "unresolved": 15366
+      },
+      "verified": 15366,
+      "refuted": 0,
+      "samples": [
+        "calls FSharp.Formatting php/markdown.php:306 -> $method :: 0 declarations · 3 repos",
+        "calls FSharp.Formatting php/markdown.php:574 -> $method :: 0 declarations · 3 repos",
+        "calls FSharp.Formatting php/markdown.php:631 -> $method :: 0 declarations · 3 repos",
+        "calls cloogle.org frontend/api.php:30 -> prepare :: 0 declarations · 3 repos"
+      ],
+      "misses": []
+    },
+    "ambiguousBareName": {
+      "rows": 30255,
+      "targets": 1306,
+      "repos": 6,
+      "byOutcome": {
+        "ambBoth": 7054,
+        "ambDeclOnly": 23201
+      },
+      "verified": 30255,
+      "refuted": 0,
+      "samples": [
+        "calls gql-graphql-php gql-graphql-php/.php-cs-fixer.php:6 -> name :: 48 declarations",
+        "calls gql-graphql-php benchmarks/DeferredBench.php:38 -> then :: 7 declarations",
+        "calls gql-graphql-php benchmarks/DeferredBench.php:37 -> then :: 7 declarations",
+        "calls gql-graphql-php benchmarks/DeferredBench.php:36 -> then :: 7 declarations"
+      ],
+      "misses": []
+    },
+    "declaredButWithdrawnMultiRepo": {
+      "rows": 15549,
+      "targets": 185,
+      "repos": 6,
+      "byOutcome": {
+        "unresolved": 15549
+      },
+      "verified": 15549,
+      "refuted": 0,
+      "samples": [
+        "calls gql-graphql-php gql-graphql-php/.php-cs-fixer.php:3 -> create :: decls 12 — the project declares it, so the row is NOT external",
+        "calls gql-graphql-php event-loop/graphql.php:15 -> run :: decls 1 — the project declares it, so the row is NOT external",
+        "calls gql-graphql-php http-server/graphql.php:21 -> run :: decls 1 — the project declares it, so the row is NOT external",
+        "calls gql-graphql-php Error/Error.php:92 -> __construct :: decls 100 (own file holds a copy) — the project declares it, so the row is NOT external"
+      ],
+      "misses": []
+    },
+    "qualifiedNameDeclaredNowhere": {
+      "rows": 3017,
+      "targets": 512,
+      "repos": 6,
+      "byOutcome": {
+        "unresolved": 3017
+      },
+      "verified": 3017,
+      "refuted": 0,
+      "samples": [
+        "imports gql-graphql-php event-loop/graphql.php:8 -> Amp\\Future :: 0 declarations of the FQN",
+        "imports gql-graphql-php http-server/graphql.php:8 -> Amp\\Http\\Server\\DefaultErrorHandler :: 0 declarations of the FQN",
+        "imports gql-graphql-php http-server/graphql.php:9 -> Amp\\Http\\Server\\Request :: 0 declarations of the FQN",
+        "imports gql-graphql-php http-server/graphql.php:10 -> Amp\\Http\\Server\\RequestHandler\\ClosureRequestHandler :: 0 declarations of the FQN"
+      ],
+      "misses": []
+    },
+    "ambiguousQualifiedName": {
+      "rows": 218,
+      "targets": 25,
+      "repos": 3,
+      "byOutcome": {
+        "ambDeclOnly": 218
+      },
+      "verified": 218,
+      "refuted": 0,
+      "samples": [
+        "imports nvim-treesitter php/namespaces.php:15 -> Foo\\Bar :: 2 declarations of the FQN",
+        "imports phpmyadmin app/services.php:36 -> PhpMyAdmin\\Http\\Middleware :: 32 declarations of the FQN",
+        "imports phpmyadmin app/services_controllers.php:20 -> PhpMyAdmin\\Controllers\\Database :: 15 declarations of the FQN",
+        "imports phpmyadmin app/services_controllers.php:23 -> PhpMyAdmin\\Controllers\\Export :: 3 declarations of the FQN"
+      ],
+      "misses": []
+    },
+    "ambiguousMemberTarget": {
+      "rows": 20,
+      "targets": 4,
+      "repos": 1,
+      "byOutcome": {
+        "ambDeclOnly": 4,
+        "ambBoth": 16
+      },
+      "verified": 20,
+      "refuted": 0,
+      "samples": [
+        "overrides phpunit generator/abstract_class.phpt:38 -> Foo.one :: 2 declarations of the dotted spelling",
+        "overrides phpunit generator/abstract_class.phpt:75 -> Foo.two :: 2 declarations of the dotted spelling",
+        "overrides phpunit generator/class.phpt:38 -> Foo.bar :: 76 declarations of the dotted spelling",
+        "overrides phpunit generator/class.phpt:75 -> Foo.baz :: 6 declarations of the dotted spelling"
+      ],
+      "misses": []
+    }
+  }
+}
