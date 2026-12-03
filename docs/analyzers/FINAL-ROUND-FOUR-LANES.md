@@ -3689,3 +3689,37 @@ neither.** Every one of them passed a BOOM that never asked.
 
 **scss's own verdict: `clause 3 FAIL — 553 ruled of 1,332 — 779 are UNRULED`.**
 **That is the gate working for the first time, on our own work.**
+
+## R82 — erlang's last finding: the 105,505 ambiguous rows are a STORE gap, and `PROJECT_INDEX_EXTENSIONS` proves it
+
+The erlang lane's closing message was largely corrupted, but one technical finding survived intact and the
+lead verified it:
+
+> *"A `.hrl` header that declares a macro is a SEPARATE FILE. An `.erl` file that references it must reach
+> ACROSS files, and this repository has no cross-file channel for Erlang."*
+
+**Verified at `src/ast/parallel-indexer.ts:1834`:**
+
+```ts
+const PROJECT_INDEX_EXTENSIONS: Record<string, string> = {
+  ".sol": "solidity", ".fs": "fsharp", ".proto": "protobuf", ".scss": "scss",
+  ".java": "java", ".dart": "dart", ".py": "python", ".ts": "typescript",
+  … ".rb": "ruby", ".clj": "clojure", …
+}
+```
+
+**There is no `.erl` and no `.hrl`.** So an Erlang reference to a macro declared in a separate header **cannot
+cross files** — `?assertError` in `u.erl` cannot see `assertError` declared in `h.hrl`, because production's
+strategy 1 only joins within a project index and Erlang has none.
+
+**That is why those rows read AMBIGUOUS rather than UNRESOLVED:** the name **is** declared — in another file —
+so the declaration key holds it, but the project cannot connect the reference to it. **The analyzer was right
+and the store is the gap.**
+
+**This is the same shape as html's 63,448** (`facts.files` built from `admitted` only): a class of
+non-resolution that is **not the analyzer's fault and not the corpus's** — it is a missing channel in shared
+machinery, and a lane cannot fix it from inside its own file.
+
+**Both are now recorded as gate/store defects with owners rather than as lane walls.** Adding `.erl`/`.hrl` to
+`PROJECT_INDEX_EXTENSIONS` is a shared-machinery change and therefore the lead's, not a lane's — it is the
+next item after the eight slots have reported.
