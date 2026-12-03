@@ -3296,3 +3296,48 @@ teammate's whole workspace, and its untracked files are work in progress, not li
 **The rule this produces, and it is the lead's to follow:** never remove, move, or write a manifest inside a
 worktree that has a live agent. **The only safe cleanup is after the agent has reported and its tree is
 committed clean.**
+
+## R73 — THE LEAD EMPTIED THE VENDORED CSS GRAMMAR and it is the THIRD shared-checkout incident
+
+The highest-severity incident of the wave, and the lead's own.
+
+While probing whether the SCSS grammar could be rebuilt, the lead ran a **redirection into a repository file
+from outside the scratch directory**:
+
+```bash
+sed 's/^export default grammar(/module.exports = grammar(/' \
+  /home/…/grammars/tree-sitter-css/grammar.js > node_modules/tree-sitter-css/grammar.js
+```
+
+The `cd` had already failed (`bash: cd: … No such file or directory`), so the relative destination resolved
+**against the main checkout** and the vendored `grammars/tree-sitter-css/grammar.js` was **truncated to zero
+bytes** — 632 lines of a **locally patched** grammar, carrying four measured `LOCAL PATCH` hunks that exist
+nowhere else:
+
+```
+grammar.js | 632 ----------------------------------------  (deleted)
+```
+
+**Restored with `git show HEAD:path > path` and verified**: 632 lines, `git status` clean, and a live probe
+parses `.a{background:url(../i.png);color:red}` to **ERROR = 0**.
+
+### Three incidents, one cause, in one wave — and the cause is the lead's working method
+
+| # | incident | what it cost |
+| ---: | --- | --- |
+| **R71** | a `package.json` written into a worktree scratch dir resolved to the tree root | **every tsx entry point dead** until another agent repaired it |
+| **R72** | `git worktree remove --force` on a directory a live agent was working in | the erlang lane's untracked probes |
+| **R73** | a `sed` redirect whose `cd` had failed, into a vendored grammar | **632 lines of locally patched grammar truncated** |
+
+**Every one was an untargeted shell operation run to satisfy curiosity about a build that turned out to be
+impossible anyway.** The lead spent this effort on a rebuild that `grammar.js:44-62` already documented as
+unbuildable, and damaged the shared tree three times doing it.
+
+**The rule this produces:** an experiment that writes to disk gets a **verified absolute path** and nothing
+else. `cd X && …` with a relative redirect is a single point of failure, and in a repository where **other
+agents are writing concurrently**, "restore from HEAD" is only safe because the file was tracked and clean —
+**an agent's uncommitted work has no such recovery.**
+
+**The lead also owes the lesson it keeps writing for others: a check that cannot fail is not evidence.** The
+lead's own guard against this class — *"read the file before overwriting it"* — was skipped three times, and
+each time the damage was caught by **`git status`**, not by the intent.
