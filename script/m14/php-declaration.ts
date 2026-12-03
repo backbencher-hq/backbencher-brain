@@ -379,7 +379,9 @@ if (selfTest) {
   }
   // CONTROL 5 — a HOLLOW cause ruling is refused (the gate's condition D shape).
   {
-    const pop = "parsed=6424/6424 admitted=6424 exts=php,phpt index=no"
+    // THE SELF-TEST ASSERTS THE *SHAPE* OF A RULING, NOT A POPULATION STRING: the two populations
+    // below are a RIGHT one and a WRONG one, and which INDEX ARM is right is read from the arm.
+    const pop = "parsed=1/1 admitted=1 exts=php,phpt index=no"
     const good = { population: pop, edges: 5, falsifier: { run: "a command", wouldFail: "a condition" } }
     const bad = { population: pop, edges: 5 }
     const problemsOf = (r: any): string[] => {
@@ -418,7 +420,30 @@ const pop = parsePopulation(text)
 if (!pop) { console.error("REFUSED — the arm output carries no population line; a declaration cannot be written over an unknown population"); process.exit(3) }
 const { admitted, repos, digest } = admittedOf()
 const problems = check(rows, total, pop, admitted)
-const populationString = `parsed=${pop.parsed}/${pop.total} admitted=${pop.total} exts=${EXTS} index=no`
+// ★ THE INDEX ARM IS READ FROM THE ARM'S OWN OUTPUT, NOT HARDCODED (found 2026-12-03).
+//
+// This line read `index=no` while `incoming-gate.ts` computes the fingerprint as
+// `index=${rep.index ? "yes" : "no"}` from the run. The gate's `--index` arm prints
+// `project index: USED —`, so its fingerprint is `index=yes`, and a declaration written by this
+// generator carried `index=no` — a DIFFERENT population for every ruling, refused by name. The
+// lane's brief runs the gate with `--index`, so `index=no` here could never be satisfied: the
+// generator would refuse its own declaration forever, which reads as "no rulings" and hides a
+// one-word disagreement.
+//
+// THE ARM IS THE SOURCE: `project index: USED` is the gate's own statement of which population it
+// measured. An absent line is REFUSED rather than defaulted, because a fingerprint invented here
+// is exactly the two-numbers-for-one-population defect (FLEET-RULINGS-2026-10-22.md §2).
+function parseIndexArm(text: string): "yes" | "no" | null {
+  if (/^project index: USED\b/m.test(text)) return "yes"
+  if (/^project index: NOT USED\b/m.test(text)) return "no"
+  return null
+}
+const indexArm = parseIndexArm(text)
+if (indexArm === null) {
+  console.error("REFUSED — the arm output carries no `project index: USED|NOT USED` line, so the index arm it measured is unknown; a fingerprint guessed here is a different population from the one the gate will judge the declaration by")
+  process.exit(3)
+}
+const populationString = `parsed=${pop.parsed}/${pop.total} admitted=${pop.total} exts=${EXTS} index=${indexArm}`
 const causes = loadCauseRulings(populationString)
 problems.push(...causes.problems)
 if (problems.length > 0) {

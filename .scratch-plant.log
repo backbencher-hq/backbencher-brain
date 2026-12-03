@@ -1,0 +1,26 @@
+  PLANT bareNameDeclaredNowhereMultiRepo   7/7 refused — the check fires
+  PLANT bareNameDeclaredNowhereSingleRepo  7/7 refused — the check fires
+  PLANT qualifiedNameDeclaredNowhere       7/7 refused — the check fires
+  PLANT memberTargetDeclaredNowhere        7/7 refused — the check fires
+  PLANT declaredButWithdrawnMultiRepo      7/7 refused — the check fires
+  PLANT declaredButWithdrawnSingleRepo     7/7 refused — the check fires
+  PLANT partOfPathNotClaimable             7/7 refused — the check fires
+  PLANT ambiguousBareName                  7/7 refused — the check fires
+  PLANT ambiguousQualifiedName             7/7 refused — the check fires
+  PLANT ambiguousMemberTarget              7/7 refused — the check fires
+PHP RESIDUAL CLASS VERIFIER — .scratch-php-gate-fresh.txt
+residual 81,613 · classes 9 · sum 81,613 · unclassed 0
+control: EXACT — every residual row carries its class's discriminating fact
+
+class                           rows  targets  repos  verdict
+ambiguousBareName             30,255    1,306      6  verified
+declaredButWithdrawnMultiRepo  15,549      185      6  verified
+bareNameDeclaredNowhereMultiRepo  15,366      245      8  verified
+bareNameDeclaredNowhereSingleRepo   9,481    1,083      8  verified
+declaredButWithdrawnSingleRepo   7,639    2,156      5  verified
+qualifiedNameDeclaredNowhere   3,017      512      6  verified
+ambiguousQualifiedName           218       25      3  verified
+partOfPathNotClaimable            68       39      5  verified
+ambiguousMemberTarget             20        4      1  verified
+
+PLANT: 10 class(es) × 7 row(s) — REFUSED, every row, every class (the check fires)

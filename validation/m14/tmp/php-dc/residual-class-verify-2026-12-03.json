@@ -1,0 +1,82 @@
+{
+  "language": "php",
+  "from": ".scratch-php-gate-fresh.txt",
+  "generated": "2026-12-03T08:35:12.890Z",
+  "residual": 81613,
+  "unclassed": 0,
+  "control": "exact",
+  "classes": {
+    "bareNameDeclaredNowhereSingleRepo": {
+      "rows": 9481,
+      "targets": 1083,
+      "repos": 8,
+      "verified": 9481,
+      "refuted": 0,
+      "misses": []
+    },
+    "partOfPathNotClaimable": {
+      "rows": 68,
+      "targets": 39,
+      "repos": 5,
+      "verified": 68,
+      "refuted": 0,
+      "misses": []
+    },
+    "declaredButWithdrawnSingleRepo": {
+      "rows": 7639,
+      "targets": 2156,
+      "repos": 5,
+      "verified": 7639,
+      "refuted": 0,
+      "misses": []
+    },
+    "bareNameDeclaredNowhereMultiRepo": {
+      "rows": 15366,
+      "targets": 245,
+      "repos": 8,
+      "verified": 15366,
+      "refuted": 0,
+      "misses": []
+    },
+    "ambiguousBareName": {
+      "rows": 30255,
+      "targets": 1306,
+      "repos": 6,
+      "verified": 30255,
+      "refuted": 0,
+      "misses": []
+    },
+    "declaredButWithdrawnMultiRepo": {
+      "rows": 15549,
+      "targets": 185,
+      "repos": 6,
+      "verified": 15549,
+      "refuted": 0,
+      "misses": []
+    },
+    "qualifiedNameDeclaredNowhere": {
+      "rows": 3017,
+      "targets": 512,
+      "repos": 6,
+      "verified": 3017,
+      "refuted": 0,
+      "misses": []
+    },
+    "ambiguousQualifiedName": {
+      "rows": 218,
+      "targets": 25,
+      "repos": 3,
+      "verified": 218,
+      "refuted": 0,
+      "misses": []
+    },
+    "ambiguousMemberTarget": {
+      "rows": 20,
+      "targets": 4,
+      "repos": 1,
+      "verified": 20,
+      "refuted": 0,
+      "misses": []
+    }
+  }
+}
