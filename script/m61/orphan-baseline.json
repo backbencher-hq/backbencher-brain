@@ -1,18 +1,35 @@
 {
   "schemaVersion": 1,
   "generatedBy": "script/m61/verify-orphan-gates.ts",
-  "head": "94493a5fd06a6347974de521918ac8ed35b65bdb",
+  "head": "b2bf8fe563e2143133f6e9729922d37ac95eef2f",
   "note": "The declared-orphan baseline. A verifier listed here is present on disk and reachable from NO npm script and NO closure gate; the reason states why. Adding a new unwired verifier without adding it here fails G1 of script/m61/verify-orphan-gates.ts. Generated content is the census; the `orphans` map is the reviewed declaration.",
   "census": {
-    "verifiers": 682,
-    "wiredByNpmScripts": 434,
-    "wiredIncludingClosureGateBodies": 434,
-    "orphans": 248,
+    "verifiers": 756,
+    "wiredByNpmScripts": 447,
+    "wiredIncludingClosureGateBodies": 462,
+    "orphans": 294,
     "declaredOrphans": 248,
-    "verifiersNamedBySource": 415,
-    "unprotectedBySource": 25,
+    "verifiersNamedBySource": 157,
+    "unprotectedBySource": 38,
     "declaredSourceNamed": 25,
-    "undeclaredSourceNamed": []
+    "undeclaredSourceNamed": [
+      "script/m-fix/verify-receiver-evidence.ts (named by src/ast/go-receiver-types.ts)",
+      "script/m12/verify-analyzer.ts (named by src/ast/real-groovy-analyzer.ts, src/ast/real-groovy-analyzer.ts)",
+      "script/m13/verify-patterns-handler-contract.ts (named by src/mcp/tools/bb_patterns/handler.ts)",
+      "script/m14/verify-erlang-qualified-type.ts (named by src/ast/real-erlang-analyzer.ts)",
+      "script/m14/verify-haskell-lane.ts (named by src/ast/real-haskell-analyzer.ts)",
+      "script/m20/verify-migration-dictionary.ts (named by src/ast/cross-language-migration-assistant.ts)",
+      "script/m21/verify-index-resume.ts (named by src/ast/parallel-indexer.ts)",
+      "script/m22/verify-e1-mcp.ts (named by src/mcp/tools/bb_index/handler.ts)",
+      "script/m24/verify-hover-latency.ts (named by src/lsp/hover_cache.ts, src/lsp/hover_cache.ts)",
+      "script/m48/verify-d1-doc-truth.ts (named by src/lsp/call_hierarchy.ts)",
+      "script/m57/verify-p02-name-binding.ts (named by src/ast/parallel-indexer.ts)",
+      "script/m65/verify-graph-plan.ts (named by src/intelligence/graph/graph-engine.ts, src/mcp/tools/bb_graph/handler.ts)",
+      "script/m65/verify-migrate-latency.ts (named by src/intelligence/migration/migration-engine.ts, src/intelligence/migration/migration-source.ts)",
+      "script/m65/verify-migrate-selectors.ts (named by src/intelligence/migration/migration-engine.ts)",
+      "script/m71/verify-refactor-safety.ts (named by src/intelligence/edit/refactor-safety.ts)",
+      "script/m72/verify-security-matrix.ts (named by src/intelligence/security/rebuild/registry.ts)"
+    ]
   },
   "orphans": {
     "script/a3-relationship-enrichment/verify-embedding-integrity.ts": "A3 relationship-enrichment workstream gate — no milestone ledger in validation/ claims it (lane a3-relationship-enrichment)",

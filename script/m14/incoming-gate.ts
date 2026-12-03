@@ -3530,7 +3530,12 @@ export function clause3Check(
     // carries the falsifier requirement checked below.
     return {
       ok: true, vacuous: false,
-      detail: `${declaredRuled} declared ruling(s) cover the ${residual}-edge residual over this run's population` +
+      // THE LABEL NAMED THE WRONG QUANTITY (found by the lead on the first lane to pass). It printed
+      // "${declaredRuled} declared ruling(s)" — 543,851 "rulings" — when `declaredRuled` is the EDGE
+      // count those rulings account for and the lane declares 8 of them. A reader who took the line
+      // literally would conclude the lane had written 543,851 rulings, which is not a thing. The count
+      // and the coverage are now stated as the two different numbers they are.
+      detail: `${Object.keys(rulings).filter((k) => k !== "__falsifierGaps").length} declared ruling(s) cover ${declaredRuled} of the ${residual}-edge residual over this run's population` +
         (rulings.__falsifierGaps ? ` — ${rulings.__falsifierGaps} WITHOUT a run falsifier` : ""),
       failures,
     }

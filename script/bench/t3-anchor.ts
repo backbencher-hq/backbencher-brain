@@ -162,11 +162,28 @@ function anchor(repo: string, sha: string, outDir: string, projectId: string, ex
   mkdirSync(path.join(outDir, "tasks"), { recursive: true })
   mkdirSync(path.join(outDir, "prompts"), { recursive: true })
 
+  // ── THE PR NUMBER IS AN INVITATION TO LOOK IT UP ─────────────────────────────────────────
+  //
+  // MEASURED: two cells were invalidated for touching github.com, and the prompt was the cause.
+  // The subject line is passed verbatim and commits routinely carry a PR reference:
+  //
+  //     Fix the type of the return value (#1007)
+  //
+  // A "#1007" is a direct invitation to fetch the upstream PR, which contains the exact file list
+  // the task is asking the agent to reconstruct. The prompt already forbids network use, but
+  // prohibiting a thing and not tempting it are different jobs -- and a forbidden-but-tempting
+  // instruction converts a clean measurement into an invalidated cell.
+  //
+  // So the reference is stripped. The change is still described in full; only the pointer to the
+  // answer is removed. This is not making the task easier or harder, it removes an affordance that
+  // no real task provides.
+  const subjectClean = c.subject.replace(/\s*\(#\d+\)\s*$/, "").trim()
+  const bodyClean = c.body.replace(/\(#\d+\)/g, "").trim()
   const prompt = [
     `The following change is requested in this repository.`,
     ``,
-    `  ${c.subject}`,
-    ...(c.body.length > 0 ? ["", ...c.body.split("\n").map((l) => `  ${l}`)] : []),
+    `  ${subjectClean}`,
+    ...(bodyClean.length > 0 ? ["", ...bodyClean.split("\n").map((l) => `  ${l}`)] : []),
     ``,
     `Before implementing anything, identify every SOURCE file (not tests, not docs) that this`,
     `change requires. Answer with a list of repository-relative file paths and nothing else.`,

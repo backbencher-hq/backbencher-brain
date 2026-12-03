@@ -1,8 +1,8 @@
 {
   "bbSeal": {
     "alg": "sha256",
-    "contentSha256": "7ef57c703d5612b369e29fe3a7a50276d7c8963a852aa51bb72ac561281163b9",
-    "sealedAt": "2026-12-02T23:28:37.000Z"
+    "contentSha256": "779035707744ee34e4ef517d35f3c30e4be017f398b946b7374eb42c018a867e",
+    "sealedAt": "2026-12-03T10:32:30.000Z"
   },
   "checks": [
     {
@@ -49,7 +49,7 @@
     },
     {
       "description": "typescript adversarial fixtures",
-      "detail": "128/128 fixtures pass",
+      "detail": "130/130 fixtures pass",
       "id": "fixtures-typescript",
       "status": "pass"
     },
@@ -151,7 +151,7 @@
     },
     {
       "description": "julia adversarial fixtures",
-      "detail": "12/12 fixtures pass",
+      "detail": "13/13 fixtures pass",
       "id": "fixtures-julia",
       "status": "pass"
     },
@@ -205,7 +205,7 @@
     },
     {
       "description": "erlang adversarial fixtures",
-      "detail": "33/33 fixtures pass",
+      "detail": "34/34 fixtures pass",
       "id": "fixtures-erlang",
       "status": "pass"
     },
@@ -271,9 +271,9 @@
     },
     {
       "description": "markdown adversarial fixtures",
-      "detail": "12/12 fixtures pass",
+      "detail": "11/12 fixtures pass",
       "id": "fixtures-markdown",
-      "status": "pass"
+      "status": "fail"
     },
     {
       "description": "scss adversarial fixtures",
@@ -307,8 +307,8 @@
     }
   ],
   "claimLevel": "L1",
-  "commit": "5a2de859f74d5e84d0e7d2f8d2e6191dfa6a2b22",
-  "committedAt": "2026-12-02T18:28:37-05:00",
+  "commit": "9c8aa185d36bb8803f218f6a468e11a4b875b436",
+  "committedAt": "2026-12-03T05:32:30-05:00",
   "data": {
     "details": [
       {
@@ -2082,6 +2082,11 @@
         "problems": []
       },
       {
+        "fixture": "typescript/callee-non-null-assertion",
+        "ok": true,
+        "problems": []
+      },
+      {
         "fixture": "typescript/calls-callee-shape-reduction",
         "ok": true,
         "problems": []
@@ -2443,6 +2448,11 @@
       },
       {
         "fixture": "typescript/overload-implementation",
+        "ok": true,
+        "problems": []
+      },
+      {
+        "fixture": "typescript/override-getter-setter-metadata",
         "ok": true,
         "problems": []
       },
@@ -7037,6 +7047,11 @@
         "problems": []
       },
       {
+        "fixture": "julia/string-macro-is-not-a-binding",
+        "ok": true,
+        "problems": []
+      },
+      {
         "fixture": "julia/struct-fields",
         "ok": true,
         "problems": []
@@ -8577,6 +8592,11 @@
         "problems": []
       },
       {
+        "fixture": "erlang/predefined-macros-r69",
+        "ok": true,
+        "problems": []
+      },
+      {
         "fixture": "erlang/record-ops-er2",
         "ok": true,
         "problems": []
@@ -9438,8 +9458,13 @@
       },
       {
         "fixture": "markdown/payload-lines-evidence",
-        "ok": true,
-        "problems": []
+        "ok": false,
+        "problems": [
+          "expected code_block.python range endLine=21; got 20 (full: {\"startLine\":18,\"startColumn\":0,\"endLine\":20,\"endColumn\":0,\"startIndex\":810,\"endIndex\":841})",
+          "expected Column/Value range endLine=27; got 26 (full: {\"startLine\":24,\"startColumn\":0,\"endLine\":26,\"endColumn\":0,\"startIndex\":875,\"endIndex\":922})",
+          "expected Every edge carries a 1-based line and an evidence class range endLine=2; got 1 (full: {\"startLine\":1,\"startColumn\":0,\"endLine\":1,\"endColumn\":0,\"startIndex\":0,\"endIndex\":58})",
+          "expected Both classes, on named edges range endLine=23; got 22 (full: {\"startLine\":22,\"startColumn\":0,\"endLine\":22,\"endColumn\":0,\"startIndex\":842,\"endIndex\":874})"
+        ]
       },
       {
         "fixture": "markdown/reference-links",
@@ -10260,7 +10285,7 @@
       },
       "erlang": {
         "fail": 0,
-        "pass": 33
+        "pass": 34
       },
       "fsharp": {
         "fail": 0,
@@ -10304,7 +10329,7 @@
       },
       "julia": {
         "fail": 0,
-        "pass": 12
+        "pass": 13
       },
       "kotlin": {
         "fail": 0,
@@ -10319,8 +10344,8 @@
         "pass": 11
       },
       "markdown": {
-        "fail": 0,
-        "pass": 12
+        "fail": 1,
+        "pass": 11
       },
       "matlab": {
         "fail": 0,
@@ -10396,7 +10421,7 @@
       },
       "typescript": {
         "fail": 0,
-        "pass": 128
+        "pass": 130
       },
       "vb": {
         "fail": 0,
@@ -10437,8 +10462,8 @@
       "description": "fixture failures document CURRENT analyzer defects honestly; they convert to passes during wave fixes, never by editing expectations to match buggy output"
     }
   ],
-  "regeneratedAt": "2026-12-02T18:28:37-05:00",
-  "regeneratedAtCommit": "5a2de859f74d5e84d0e7d2f8d2e6191dfa6a2b22",
+  "regeneratedAt": "2026-12-03T05:32:30-05:00",
+  "regeneratedAtCommit": "9c8aa185d36bb8803f218f6a468e11a4b875b436",
   "runtime": "node v24.3.0",
   "schemaVersion": 2,
   "title": "Adversarial fixture corpus"
