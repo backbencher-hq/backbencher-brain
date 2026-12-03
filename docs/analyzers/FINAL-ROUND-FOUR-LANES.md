@@ -4060,3 +4060,31 @@ erlang — were all measured while the fleet was running.** Their declarations c
 `index=yes` (others), but **none of them records whether the run that produced its number degraded.** The guard
 refuses a degraded run *read*, so **re-running each of the four against the fixed gate is what tells you whether
 the number already published was the analyzer's or the fallback's.**
+
+## R89e — what a lane must now do before it may say a number
+
+**The six magnitudes of this round, and the shape of every one of them:**
+
+| lane | reported | real | direction |
+| --- | ---: | ---: | --- |
+| css | 150 | **11** | too high |
+| scss | 27 | **16** | too high |
+| html | 9 | **1** | too high |
+| erlang | 1,210 | **14,910** | **too low** |
+| javascript | 3.5% | **1.40%** | too high |
+| javascript | 1,209,332 | **543,851 → 553,977** | too high, then **wrong because it cleared** |
+
+**Five accusations were too high. The one that was too low was never audited, and the one that CLEARED the
+analyzer was the one I published as BOOM.** The rule is not "distrust numbers that accuse the analyzer." It is:
+
+> **A number is not a measurement until the SAME command has been run twice and returned the same number, with
+> `degraded: 0` and `failed: 0` beside it on BOTH.**
+
+**Per-lane, from now on, before any count is quoted or committed:**
+
+1. **Run the arm twice.** Quote a number only if both runs agree to the digit. **The 543,851 and 553,977 were the
+   same command, the same population string, nine minutes apart.**
+2. **Quote `degraded` and `failed` beside every number**, or the number is not quoted. A run with either nonzero
+   is not a measurement of the analyzer.
+3. **Do not report BOOM from a run that has not been repeated clean.** A green from a degraded run is the exact
+   failure this programme exists to catch, and it is the only one that flatters.
