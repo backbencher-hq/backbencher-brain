@@ -940,6 +940,11 @@ export class RealDartAnalyzer implements ASTEngine.LanguageAnalyzer {
             const isInterfaceClass = this.hasModifier(node, "interface")
             const isFinalClass = this.hasModifier(node, "final")
             const isAbstract = this.hasModifier(node, "abstract") || isSealed
+            // M60/SDJ-8 (wave 2, symbol columns): the heritage is resolved ONCE, below, and
+            // the SAME list feeds both the symbol's `superTypes` and the edges the extractor
+            // pushes — one source of truth, published one level lower (the java lane's rule).
+            // Computed BEFORE the push because the symbol is what carries the column.
+            const superTypes = this.extractClassHeritage(node, name, relationships, patterns)
             symbols.push({
               name,
               kind: ASTEngine.SymbolKind.Class,
@@ -949,12 +954,12 @@ export class RealDartAnalyzer implements ASTEngine.LanguageAnalyzer {
               comments,
               isAbstract,
               genericParameters: this.extractTypeParameters(node),
-              metadata: { isClass: true, isAbstract, isSealed, isBase, isInterfaceClass, isFinalClass },
+              metadata: {
+                isClass: true, isAbstract, isSealed, isBase, isInterfaceClass, isFinalClass,
+                ...(superTypes.length > 0 ? { superTypes: [...superTypes] } : {}),
+              },
             })
             scopeStack.push({ name, kind: DartScopeKind.Class })
-
-            // heritage: extends / with / implements
-            this.extractClassHeritage(node, name, relationships, patterns)
             // renders: this component renders the component its `build` method returns
             this.extractRenderRelationships(node, name, relationships)
           }
@@ -970,6 +975,16 @@ export class RealDartAnalyzer implements ASTEngine.LanguageAnalyzer {
           if (name) {
             const comments = this.collectComments(node)
             patterns["Mixins"] = true
+            // DARTD14: `mixin M on Base implements I` — the on-base is a
+            // direct type_identifier child of the mixin_declaration (NOT the
+            // name: probed dart-mixin-shape.ts); implements/with reuse the
+            // class heritage extractor. Corpus had mixin on-clauses emitting
+            // zero heritage edges.
+            //
+            // M60/SDJ-8 (wave 2, symbol columns): the SAME call's returned parent list is
+            // the mixin's `superTypes`. An `on`-base is a CONSTRAINT, not ancestry (the
+            // extractor emits it as `references`), so it is deliberately NOT in this list.
+            const superTypes = this.extractClassHeritage(node, name, relationships, patterns)
             symbols.push({
               name,
               kind: ASTEngine.SymbolKind.Mixin,
@@ -977,15 +992,12 @@ export class RealDartAnalyzer implements ASTEngine.LanguageAnalyzer {
               scope: scopeString(scopeStack),
               visibility: name.startsWith("_") ? "private" : "public",
               comments,
-              metadata: { isMixin: true },
+              metadata: {
+                isMixin: true,
+                ...(superTypes.length > 0 ? { superTypes: [...superTypes] } : {}),
+              },
             })
             scopeStack.push({ name, kind: DartScopeKind.Class })
-            // DARTD14: `mixin M on Base implements I` — the on-base is a
-            // direct type_identifier child of the mixin_declaration (NOT the
-            // name: probed dart-mixin-shape.ts); implements/with reuse the
-            // class heritage extractor. Corpus had mixin on-clauses emitting
-            // zero heritage edges.
-            this.extractClassHeritage(node, name, relationships, patterns)
           }
           break
         }
@@ -5070,7 +5082,23 @@ export class RealDartAnalyzer implements ASTEngine.LanguageAnalyzer {
     className: string,
     relationships: ASTEngine.UniversalRelationship[],
     patterns: Record<string, boolean>,
-  ): void {
+  ): string[] {
+    // M60/SDJ-8 (wave 2, symbol columns): the DIRECT SUPER TYPES are RETURNED, not just
+    // pushed as edges.
+    //
+    // `metadata.superTypes` is the field pool-worker.ts:2089 copies into
+    // `brain_symbol.super_types`, and that column is the ancestry the resolution
+    // machinery walks (`superTypesById` -> `ancestorsOf` in `member-owner-resolution.ts`;
+    // `override-retarget.ts` opens with `if (supertypes.size === 0) return out`).
+    //
+    // This lane pushed `extends`/`implements`/`mixes_in` EDGES for every class and
+    // published no `superTypes`, so the column was empty for dart — the same one-key-short
+    // seam typescript/javascript/csharp had. The accumulator is filled from the SAME
+    // resolved heritage names each edge branch below already uses (never re-derived), in
+    // source order: extends base, then implements list, then applied mixins. A class with
+    // no heritage returns [] and its symbol omits the key, so `Object` is never claimed
+    // and no `""` parent is written.
+    const superTypes: string[] = []
     // Mixin application class: `class A = Base with M;` — the base + mixins
     // live in a mixin_application node (no superclass node). The base is
     // `extends`; the with-clause mixins are `mixes_in` (canonical vocabulary,
@@ -5082,6 +5110,7 @@ export class RealDartAnalyzer implements ASTEngine.LanguageAnalyzer {
       if (app) {
         const baseNode = this.resolvedHeritageNodes(app)[0] ?? null
         if (baseNode) {
+          if (baseNode.text) superTypes.push(baseNode.text)
           relationships.push({
             source: className,
             target: baseNode.text,
@@ -5097,6 +5126,7 @@ export class RealDartAnalyzer implements ASTEngine.LanguageAnalyzer {
           // DT-B: resolved (alias-free) mixin names — `with _i2.M` leaked
           // the alias as a mixin use.
           for (const ti of this.resolvedHeritageNodes(mx)) {
+            if (ti.text) superTypes.push(ti.text)
             relationships.push({
               source: className,
               target: ti.text,
@@ -5144,6 +5174,7 @@ export class RealDartAnalyzer implements ASTEngine.LanguageAnalyzer {
     if (superclass) {
       const baseNode = this.resolvedHeritageNodes(superclass)[0] ?? null
       if (baseNode) {
+        if (baseNode.text) superTypes.push(baseNode.text)
         relationships.push({
           source: className,
           target: baseNode.text,
@@ -5159,6 +5190,7 @@ export class RealDartAnalyzer implements ASTEngine.LanguageAnalyzer {
     const interfaces = this.findChildByType(node, "interfaces")
     if (interfaces) {
       for (const ti of this.resolvedHeritageNodes(interfaces)) {
+        if (ti.text) superTypes.push(ti.text)
         relationships.push({
           source: className,
           target: ti.text,
@@ -5182,6 +5214,7 @@ export class RealDartAnalyzer implements ASTEngine.LanguageAnalyzer {
       patterns["Mixins"] = true
       // DT-B: resolved (alias-free) mixin names (same `_i2.M` leak as above).
       for (const ti of this.resolvedHeritageNodes(mixinsNode)) {
+        if (ti.text) superTypes.push(ti.text)
         relationships.push({
           source: className,
           target: ti.text,
@@ -5192,6 +5225,8 @@ export class RealDartAnalyzer implements ASTEngine.LanguageAnalyzer {
         })
       }
     }
+
+    return superTypes
   }
 
   // ============================================================================
