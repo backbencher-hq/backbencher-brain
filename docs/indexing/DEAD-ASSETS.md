@@ -69,6 +69,19 @@ DELETE statements; if a writer is missing, that missing write is a bug worth
 its own task. This audit cannot distinguish the two from source alone, which is
 why it is here rather than acted on.
 
+**RESOLVED 2026-12-03 (WAVE-2 tables lane): VESTIGIAL — the table was REMOVED.**
+The open question above ("cannot distinguish the two from source alone") is now
+answered by a wider search than this audit made. There is no cache-lookup or
+recompute-to-fill code anywhere: `bb_search` and `bb_ask` contain no cache
+consultation at all, and the live read path is the FTS index
+(`brain_symbol_content_fts`, ~99.9% populated). So this was never "a writer is
+missing" — query caching was abandoned, and the FTS index is what replaced it.
+The DDL, its 3 indexes, the drizzle mirror and every measurement/expectation row
+were removed. Two dead references (`wipeProjectData` in `parallel-indexer.ts`,
+re-key in `project-registry.ts`) are left for their owning lanes — both are
+already no-ops inside per-table `try/catch`. See
+`docs/index-integrity/WAVE-2-TABLES.md`.
+
 ## 3. Columns that exist but are never written
 
 From `script/verify-columns-written.ts` (129 columns audited, 14 unwritten):
