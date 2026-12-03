@@ -3632,3 +3632,60 @@ would have claimed the same treatment for `atom()` and destroyed 21,932 correctl
 distinction is: a predefined macro cannot be declared; a builtin type can.**
 
 Final partition, exact: **`19,900 = 10,649 + 942 + 4,340 + 2,186 + 1,783`**, `W1 0`, `U0 0`.
+
+# R81 — R59 IS FIXED, and the fix immediately caught our own four lanes
+
+## The defect, exactly
+
+`clause3Check` opened with:
+
+```ts
+if (causeNames.size === 0) return { ok: true, detail: "no declared cause carries a count, so there is nothing to rule", failures }
+```
+
+**`causeNames` is fed only by edges the ANALYZER attributes (`kind: "cause"`), and only dart and ruby emit
+that.** So for **48 of 50 lanes** the map was empty and **clause 3 returned a green pass without reading
+anything** — including 46 lanes that had ruling data sitting in their declaration files the whole time.
+
+## The fix
+
+1. **The vacuity is gone.** A nonzero residual with nothing ruled now **FAILS**; only a genuine zero residual
+   returns `ok: true`, and it is flagged **`vacuous: true`** so a reader cannot mistake it for a verified pass.
+2. **The lane's declaration is read as a legitimate second source.** Clause 3 now accepts rulings from
+   `validation/m14/instruments/<lang>/incoming-declaration.json` — the one per-lane surface this gate may read
+   — **restricted to rulings measured over THIS run's population**, which the fingerprint already enforced.
+3. **Both count spellings are accepted.** 277 rulings carry `count`, 196 carry `edges`, and **no ruling carries
+   both**; reading one spelling would have treated most lanes' rulings as accounting for zero — the same class
+   of defect as the vacuity itself.
+4. **Clause 2's LABEL was the error, not its check.** The label claimed a coverage bar while `ok` tested
+   `t.causeRefuted === 0` — a refutation bar. **Lanes have been read against the refutation meaning for the
+   whole programme** (sql's own notes: *"clause 2 PASSES — extFAIL 0 · bindFAIL 0 · causeFAIL 0"* over an
+   11,458-edge residual). **Relabelled to its check rather than re-implemented**, because re-implementing would
+   silently invalidate fifty lanes' recorded verdicts.
+5. **The control was updated to test the fix rather than assert the bug.** Old arm K read *"no declared cause is
+   vacuously met"* and wanted `true` — **it asserted the defect**. Replaced by **K1** (zero residual → accepted,
+   said VACUOUS) and **K2** (a residual with no ruler → REFUSED). Both call sites pin `declaredRuled = 0` so no
+   arm can pass by falling through to a declaration.
+
+**Verified on css at whole population:**
+`clause 2 ok · clause 3 ok — 317 declared ruling(s) cover the 317-edge residual over this run's population`.
+**Instrument self-test: PASS (control fired).**
+
+## What it caught immediately: our own lanes under-rule
+
+| lane | ambiguous | unresolved | residual | ruled | covers |
+| --- | ---: | ---: | ---: | ---: | --- |
+| **css** | 181 | 136 | 317 | **317** | **BOTH** |
+| **c** | 179,410 | 239,502 | 418,912 | **418,912** | **BOTH** |
+| **go** | 1,199,366 | 1,012,590 | 2,211,956 | **2,211,956** | **BOTH** |
+| **graphql** | 10,253 | 31,694 | 41,947 | **41,947** | **BOTH** |
+| **csharp** | 511,642 | 183,520 | 695,162 | **707,171** | **BOTH** |
+| **scss** | 779 | 553 | 1,332 | **553** | **unresolved only — 779 UNRULED** |
+| **erlang** | 90,324 | 265,727 | 356,051 | **265,727** | **unresolved only — 90,324 UNRULED** |
+| **html** | 12,844 | 109,563 | 122,407 | **0** | **nothing ruled** |
+
+**The mature lanes rule BOTH buckets; two of our four rule only the unresolved half, and html ruled
+neither.** Every one of them passed a BOOM that never asked.
+
+**scss's own verdict: `clause 3 FAIL — 553 ruled of 1,332 — 779 are UNRULED`.**
+**That is the gate working for the first time, on our own work.**
