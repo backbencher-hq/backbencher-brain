@@ -3590,3 +3590,45 @@ promised.** Four waves produced four instances of exactly that:
 css **150 → 11**, scss **27 → 16**, html **9 → 1**, erlang **1,210 → 14,910**.
 
 **A number that accuses the analyzer is rarely audited.**
+
+## R80 — the erlang lane's last two claims verified, and one fleet gate it did NOT break
+
+The lane reported six commits and tip `4d1db6140`; the lead had merged at `71d19ae0d` and the branch had
+**one extra commit** (a shared-inventory rerun). Merged at `7dcb11a5d`.
+
+### Its two claims, both verified by the lead
+
+**1. "The fleet doc gate shows 49/50, but all five regressions are `clojure` — pre-existing, not mine."**
+**True, and the lead ran it on main:**
+
+```
+FAIL — 5 regression(s) against the 2026-11-03 floor of 50/50 fully complete:
+  clojure: missing section ## Language
+  clojure: missing section ## Supported constructs
+  clojure: missing section ## Differential ground truth
+  clojure: missing section ## Corpus validation
+  clojure: (no relationship-ontology section)
+```
+
+**All five are clojure.** The lead also checked `completeness-inventory.ts`: its six failures are
+**go · javascript · kotlin · scala · swift** — **none of the four lanes in this round.** **So a lane reported a
+fleet-wide red gate honestly, and distinguished its own rows from other lanes' — which no lane in this round
+had done before.**
+
+**2. "`docs/analyzers/erlang.md` is not updated for the new wall."** **Checked, and it is** — `:268` reads
+*"the wall moved 34,810 → **19,900** with `B2` 16,693 → **1,783**"*, and there is **no** stale `34,810` anywhere
+else in the page. The lane was being **more conservative than the facts required**, which is the correct
+direction to err.
+
+### The sweep found no second instance, and the reason is the round's best negative
+
+The lane swept for the same shape and found the **builtin types** are a trap: `atom()`, `term()`, `string()`
+look identical to a predefined macro, but **they CAN be declared** — `erlang.erl` itself declares them
+(`-type atom() :: atom().`) — and **21,932 of their 23,270 reference rows are AMBIGUOUS**, meaning real
+declarations answer them. **Six corpus files declare types named after builtins.**
+
+**That is a negative result proved by measurement rather than by absence.** A lane that had "swept" by reading
+would have claimed the same treatment for `atom()` and destroyed 21,932 correctly-resolved rows. **The
+distinction is: a predefined macro cannot be declared; a builtin type can.**
+
+Final partition, exact: **`19,900 = 10,649 + 942 + 4,340 + 2,186 + 1,783`**, `W1 0`, `U0 0`.
