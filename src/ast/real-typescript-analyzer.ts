@@ -4225,6 +4225,29 @@ class TypeScriptAnalysisRunner {
         extendsLines: heritage.extendsLines,
         implements: heritage.implements,
         implementsLines: heritage.implementsLines,
+        // M60/SDJ-8 (wave 2, symbol columns): THE DIRECT SUPER TYPES, PUBLISHED.
+        //
+        // `metadata.superTypes` is the field pool-worker copies into
+        // `brain_symbol.super_types`, and that column is the ancestry the resolution
+        // machinery walks: `member-owner-resolution.ts` builds its ancestor frontier from
+        // it (`superTypesById` -> `ancestorsOf`) and `override-retarget.ts` opens with
+        // `if (supertypes.size === 0) return out`.
+        //
+        // TypeScript is 60.6% of this corpus (129,898 of 214,235 symbols) and published
+        // this key on ZERO of them: the heritage was EXTRACTED right here — the
+        // `extends`/`implements` EDGES were emitted and arrived intact — and then dropped
+        // at this emit site, one key short. The column was empty because of a missing key,
+        // not a missing parse: measured through the production path, the whole corpus held
+        // 12 super_types rows, all of them java/php/python/ruby/kotlin/scala/groovy.
+        //
+        // The list is the SAME parent list the `extends`/`implements` edges already use,
+        // concatenated in source order (extends first, then implements) — one source of
+        // truth, published one level lower, which is the java lane's rule. Nothing is
+        // invented here and `Object` is never claimed for a class that writes no heritage:
+        // omitting the key IS the "no ancestry" fact, and the store writes NULL for it.
+        ...(heritage.extends?.length || heritage.implements?.length
+          ? { superTypes: [...(heritage.extends ?? []), ...(heritage.implements ?? [])] }
+          : {}),
         decoratorLines:
           modifiers.decoratorLines.length > 0
             ? modifiers.decoratorLines
@@ -4356,6 +4379,11 @@ class TypeScriptAnalysisRunner {
         isDefault: exportStatus.isDefault,
         extends: extendsClause?.names,
         extendsLines: extendsClause?.lines,
+        // M60/SDJ-8 (wave 2, symbol columns): interface ancestry, same contract as the
+        // class emit above. An interface's `extends` list IS its direct super types —
+        // `extractInterfaceExtends` resolved each base to a clean type head already, so
+        // this is a copy, not a second resolution.
+        ...(extendsClause?.names?.length ? { superTypes: [...extendsClause.names] } : {}),
       },
     }
 
