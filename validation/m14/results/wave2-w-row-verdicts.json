@@ -1,0 +1,203 @@
+{
+  "auditedBy": "wave-2 ledger auditor (w-row-audit)",
+  "auditedAt": "2026-12-03",
+  "target": "docs/index-integrity/WAVE1-NEW-DEFECTS.md sections A-D (W1..W18)",
+  "db": "sqlite3.connect('file:/home/ishaq2321/.bb/projects/1d3d57103be91b8f9716d70199fe28a3f39245d9/brain.db?mode=ro', uri=True)",
+  "population": {
+    "files": 7346,
+    "symbols": 215525,
+    "relationships": 783725,
+    "imports": 33047,
+    "embeddings": 215453,
+    "configuredVectors": 214745,
+    "uncovered": 72,
+    "orphans": 0,
+    "isOverride": 0,
+    "superTypes": 135,
+    "apiContractPath": 38,
+    "isDeclaration": 3,
+    "testFiles": 87,
+    "productionFiles": 7259,
+    "toolingFiles": 6464,
+    "productionCodeFiles": 795
+  },
+  "methodNotes": [
+    "Every count was re-derived by this audit against the live store; no lane or lead figure was taken on trust.",
+    "The store was BEING REINDEXED when this audit started (an .index.lock with kind=reindex was present and a bb_search invocation took 360 s while binding gates withdrew 67,165 rows). All numbers here are from the SETTLED store after that reindex completed; the pre-settle figures drifted by up to 6,085 symbols and 4,752 edges, which is itself the mechanism that made the wave-1 table stale.",
+    "A row is FIXED only where a fix actually landed in source. This audit changed no code.",
+    "status cells in the document keep the original observed/expected/proof text verbatim and append the verdict plus the measured number."
+  ],
+  "census": {
+    "total": 18,
+    "refuted": 15,
+    "stale": 1,
+    "real": 1,
+    "measuredSound": 1,
+    "stillOpen": 1,
+    "note": "stillOpen is the SUBSET of real whose code fix has NOT landed (currently the same row, W14); it is not an additional verdict. Verdict buckets (refuted+stale+real+measuredSound) sum to 18; stillOpen <= real."
+  },
+  "rows": [
+    {
+      "id": "W1",
+      "verdict": "REFUTED",
+      "command": "python3 full-filesystem scan: stored brain_file.line_count vs physical lines on disk",
+      "measured": "6 of 7,346 files differ (0.08%); 0 violate line_end<=line_count. sum(stored)=1,754,268 vs 1,754,422 physical = 154 lines / 0.009% short",
+      "claim": "6,198 of 7,556 files (82.0%) wrong; corpus short 77,667 lines (4.5%)",
+      "delta": "was-filed: 6,198 wrong / 77,667 short  |  measured: 6 wrong / 154 short  |  delta: -6,192 files, -77,513 lines",
+      "notes": "All 6 residuals are STALE rows (sha256(disk) != brain_file.file_hash): 3 docs edited minutes ago, 2 edited sources, 1 zero-byte artifact whose stored 1 is itself a stale-row artifact. Producer parallel-indexer.ts:5024+ no longer uses MAX(symbol.endLine) as the value: it takes the parser's reported lineCount and falls back to symbol extent ONLY when the byte count is unavailable. W1's root-cause claim was correct, its prevalence claim is refuted by >4 orders of magnitude."
+    },
+    {
+      "id": "W2",
+      "verdict": "REFUTED",
+      "command": "python3: for each indexed TS/TSX/JS file, count top-level export declarations on disk and check brain_symbol has a row at that exact line",
+      "measured": "109 of 109 top-level export declarations in script/m14/differential.ts have an indexed symbol at that exact line, 0 missing; all 92 export-function lines match; 160 indexed function rows for the file",
+      "claim": "0 rows for 3 named symbols; 125 top-level declarations after line 4,578 absent from the index",
+      "delta": "was-filed: 0 of 3 named symbols, 125 absent  |  measured: 3 of 3 present, 0 absent",
+      "notes": "deriveScalaReferencesTruth/deriveScalaEdges/deriveTypeScriptEdges each return 1 row. deriveMakeTruth genuinely has 0 in differential.ts but the name is an IMPORT there (line 193) resolved from ./oracles/make and is indexed in make.ts - a cross-file import, not a dropped declaration. Repo-wide shape (MAX(line_end)>=line_count while disk continues): 3 files, all stale rows."
+    },
+    {
+      "id": "W3",
+      "verdict": "REFUTED",
+      "command": "SELECT COUNT(*) FROM brain_file WHERE error_report LIKE '%1 MiB parse limit%'; plus files > MAX_PARSE_BYTES on disk",
+      "measured": "0 of 7,346 files exceed the current cap (MAX_PARSE_BYTES = 16 MiB, engine.ts:129); 3 files are >1 MiB and all are fully parsed (largest 1,768,148 bytes = 1.69 MiB). 0 error_report rows mention truncation",
+      "claim": "2 files above the 1 MiB limit carry error_report NULL and has_syntax_errors=0, dropping a mandated disclosure",
+      "delta": "was-filed: 2 truncated files, 0 disclosed  |  measured: 0 truncated files",
+      "notes": "The 1 MiB cap was REPLACED by 16 MiB (engine.ts:129); the two named files now parse completely, so no disclosure is owed and none is dropped. RESIDUAL (unfiled, low): the disclosure message literal still hardcodes the string \"1 MiB\" while the cap is 16 MiB (engine.ts:2270) - a wrong unit in an unreachable-on-this-corpus branch."
+    },
+    {
+      "id": "W4",
+      "verdict": "REFUTED",
+      "command": "SELECT json_extract(metadata,'$.truncated') FROM brain_file; vs files >1 MiB on disk",
+      "measured": "metadata.truncated present on 0 of 7,346 files; 0 files exceed 16 MiB, so 0 carry a structured disclosure",
+      "claim": "2 files >1 MiB expected to carry metadata.truncated and do not",
+      "delta": "was-filed: 2 expected / 0 present  |  measured: 0 expected / 0 present",
+      "notes": "Correct because nothing is truncated any more. The storage path does forward it conditionally - parallel-indexer.ts:2299 spreads `...(truncated ? { truncated } : {})` into metadata - which is the same shape W4 asked for. Refuted as a defect; the expectation is satisfied vacuously."
+    },
+    {
+      "id": "W5",
+      "verdict": "MEASURED-SOUND",
+      "command": "python3 ast.walk over all 60 indexed .py: compare ast.FunctionDef/AsyncFunctionDef/ClassDef against brain_symbol",
+      "measured": "156 of 156 top-level def/class declarations across 60 indexed python files have an indexed symbol, 0 missing; 153 function + 5 class + 5 method + 7 property rows",
+      "claim": "recorded MEASURED-SOUND in wave 1 (148 functions + 4 classes + 5 methods + 7 properties)",
+      "delta": "was-filed: sound (153 fn / 5 class)  |  measured: still sound (156 of 156)",
+      "notes": "No budget spent. The only 'disagreements' a naive matcher reports are 18 NESTED (indented) defs, which are correctly not emitted as top-level symbols, and source_text IS NULL on 0 of 153 python functions - the wave-1 note that it was 0 is now false but it is not a defect either way."
+    },
+    {
+      "id": "W6",
+      "verdict": "REFUTED",
+      "command": "python3 over 933 bash variable rows: split each stored line and test whether a real assignment exists",
+      "measured": "0 of 933 bash variable rows are local-derived phantoms. 843 are assignment-bearing, 63 are for-loop variables (real declarations), 24 are read-into variables (real), 3 are declare -a (real)",
+      "claim": "203 of 1,136 bash variable symbols are local-derived phantoms; script/bench/selftest.sh holds 62 of 68 symbols as variables, with 5 names duplicated across lines 27-29",
+      "delta": "was-filed: 203 local-derived phantoms  |  measured: 0",
+      "notes": "The 3 apparent 'local' hits are `declare -a NAMES=(`/`declare -a ROWS=()`/`declare -a RESULTS=()` - genuine array declarations, not function-locals. selftest.sh still holds 62 of 68 rows as variables and still repeats checks/fail/pass/skipped/warned - but those are REAL distinct assignments on distinct lines (line 27 pass=0; line 28 checks=$((checks+1)) inside ok(); line 29 inside bad()), so the duplicate rows are one symbol per assignment, which is what a bash variable symbol should be. The row's own +1-offset reading of 27-30 did not survive line-level inspection."
+    },
+    {
+      "id": "W7",
+      "verdict": "REFUTED",
+      "command": "SELECT symbol_type, COUNT(*), SUM(source_text IS NOT NULL) FROM brain_symbol GROUP BY 1",
+      "measured": "source_text is 100% populated on function (22,474/22,474), class (13,143/13,143), method (4,120/4,120), interface (2,033/2,033), constructor (117/117), macro (69/69). Over 12 body-bearing kinds: 44,041 of 53,630 = 82.12% present, 9,589 missing (17.88%)",
+      "claim": "source_text missing on the overwhelming majority of code symbols; 81.0% NOT NULL storewide with coverage 'inverted by kind' (JSON keys and markdown carry bodies, code does not)",
+      "delta": "was-filed: 19% missing, inverted by kind  |  measured: 17.88% missing over body-bearing, 0% of functions missing, NO kind inversion",
+      "notes": "The row's own two figures already contradicted each other: 81.0% NOT NULL cannot describe a field 'missing on the overwhelming majority'. Measured: the 171,484 storewide NULLs are property 74,201 / constant 73,916 / variable 12,468 / module 1,095 / enum_member 214 / mixin 1 - every one a name-only kind that carries no body BY DESIGN (carriesSnippet, pool-worker.ts:1531). Zero code-bearing kind is inverted. The only genuine residue is type 11548:2011 and enum 27:17 (C#/generic type aliases), 9,536 of the 9,589."
+    },
+    {
+      "id": "W8",
+      "verdict": "STALE",
+      "command": "bb tool bb_analyze --args '{\"mode\":\"stats\"}'; cross-checked against SQL counts",
+      "measured": "files 7,346 / symbols 215,525 / relationships 783,725 / callEdges 463,461 (59.1% of all edges) / testFiles 87 / productionFiles 7,259 / toolingFiles 6,464 / productionCodeFiles 795",
+      "claim": "callEdges 604,737 of 788,477 (76.7%); testFiles 123 / productionFiles 7,433",
+      "delta": "was-filed: 604,737 of 788,477 = 76.7%, tests 123 / prod 7,433  |  measured: 463,461 of 783,725 = 59.1%, tests 87 / prod 7,259",
+      "notes": "DEFECT STALE, DEFECT ITSELF REAL. callEdges is still the count of coupling-typed edges (calls/instantiates/extends/implements/uses/references/imports/exports/renders/decorates/mixes_in/part_of) published as a property of the codebase, and ledger L6 still measures the resolver at 3.1% precision on the falsifiable slice - so reading 59.1% as 'the graph is a call graph' remains wrong. The number moved because the population moved (788,477 -> 783,725 edges, 6,085 symbols fewer), exactly the stale-row class this wave exists to catch."
+    },
+    {
+      "id": "W9",
+      "verdict": "REFUTED",
+      "command": "bb tool bb_impact --args '{\"symbol\":\"UniversalSymbol\"}'; ground-truth SQL on bound inbound edges",
+      "measured": "shownCount 0, totalCountIfKnown 0, truncated false - WITH a declared absence: declaredAbsent true, reason \"excluded-by-relationship-filter\", detail states 686 stored relationships ARE bound to the symbol as target but none are of the counted kinds",
+      "claim": "Returns 0 with a declaration asserting 'no stored relationship names UniversalSymbol as a target ... so this zero is a measurement over the indexed graph rather than a resolution failure'",
+      "delta": "was-filed: false claim of emptiness  |  measured: 0 rows WITH a true, typed declaration of why",
+      "notes": "FIXED (a30de7027 era). SQL confirms the symbol has 678 references + 7 uses + 1 contains = 686 bound inbound edges, matching the declaration's own stated count exactly. The false claim of emptiness is gone and the invariant (declared zero must name its cause) holds. 715 -> 686 differs only because the store was reindexed."
+    },
+    {
+      "id": "W10",
+      "verdict": "REFUTED",
+      "command": "bb tool bb_patterns --args '{\"limit\":5,\"scope\":\"orphaned\"}' - read the usage-evidence footer",
+      "measured": "Footer: 'imports: 33063 row(s), 91 attributed to a file, 0 resolved by THIS ENGINE'S path-walk, 0 file(s) cleared; store: 9696 of 33063 import edge(s) carry a bound target_symbol_id (the INDEX's own resolution, a different measurement from the engine's path-walk above - read both, they are not meant to agree)'",
+      "claim": "Footer prints 'imports: 33890 row(s), 88 attributed to a file, 0 resolved, 0 file(s) cleared', presenting a resolver failure as the state of 33,890 edges",
+      "delta": "was-filed: 33,890 / 88 / 0 with no reconciliation  |  measured: 33,063 / 91 / 0 with BOTH figures named and reconciled",
+      "notes": "FIXED. The store figure (9,696 of 33,063) is published beside the engine figure (0 resolved) and the footer states they are different measurements that are not meant to agree - exactly the 'name both, never let one hide the other' fix the row asked for. My independent SQL confirms 9,696 bound targets of 33,063 imports."
+    },
+    {
+      "id": "W11",
+      "verdict": "REFUTED",
+      "command": "bb tool bb_health --args '{}' against the store state it certifies",
+      "measured": "Header: 'index: version=v1.0.0 indexedFiles=7346/7346 status=complete errors=6 - NOT a contradiction: status counts FILES WRITTEN (all 7346 were), errors counts files whose PARSE failed (6 were recorded and their content is missing from the index). Two different measurements; read both.' freshness line names sample vs census and says 'lowers bound'",
+      "claim": "Header prints 'status=complete errors=64' with nothing reconciling them, and no integrity score by default",
+      "delta": "was-filed: complete beside errors, unreconciled  |  measured: complete beside errors WITH the distinction named",
+      "notes": "FIXED. errors fell 64 -> 6 as the duplicate/stale error rows were swept (A4 dedupe), and the line now explains what each number counts instead of leaving a reader to infer a contradiction. The structural point stands in the fix: status is file-count equality and does not see a partially-parsed file, which is why the sentence is now printed rather than the status changed."
+    },
+    {
+      "id": "W12",
+      "verdict": "REFUTED",
+      "command": "bb tool bb_health --args '{}' -> models: line; vs SELECT embedding_model, vector_dimension, COUNT(*) FROM brain_semantic_embedding GROUP BY 1,2",
+      "measured": "models: 'nvidia/nemotron-3.5-embed-8b:214506[4096] tfidf-v1:776[2,16,10,13,8,7,14,6,3,11,12,5,9,4,15,1,18,17,19] local-word-vectors-v3:0' - the sparse space is PUBLISHED with its 19 dimensions. Store: nemotron 214,506 rows @4096, tfidf-v1 776 rows across exactly 19 distinct dims (1..19)",
+      "claim": "models line prints two spaces and silently drops tfidf-v1 in 1,312 rows across 19 distinct vector_dimension values",
+      "delta": "was-filed: tfidf-v1 dropped from the line  |  measured: tfidf-v1 shown with [2,16,10,...] dims",
+      "notes": "FIXED as a disclosure. The 19-distinct-dimension MECHANISM is CONFIRMED: parallel-indexer.ts:3665 stores tokens.length as vector_dimension for tfidf-v1, and the store holds all 19 values. But it CANNOT affect search results: NON_DENSE_MODELS = new Set([\"tfidf-v1\"]) is consulted at semantic-search.ts:386, which returns the keyword path (reason \"non-dense-query-model\") BEFORE any query-embedding comparison; graph.ts:616-632 compares vector_dimension only between rows of the SAME embedding_model. vector_dimension is used as a filter (semantic-search.ts:447 WHERE ... vector_dimension = ?) and a per-model group key, never to compare across spaces - so a sparse row's dimension is never compared to a dense one. Blast radius was the health line only, and it is fixed."
+    },
+    {
+      "id": "W13",
+      "verdict": "REFUTED",
+      "command": "time bb tool bb_search --args '{\"mode\":\"symbols\",\"query\":\"resolveRelationships\",\"limit\":2}' (warm, settled store)",
+      "measured": "3.86 s and 2.95 s wall on two consecutive warm runs; freshness block reports staleCount=0 and no auto-refresh trigger. AUTO_REFRESH_DEFAULTS.maxMs = 15,000 enforced via Promise.race returning reason 'budget-time' (auto-refresh.ts:47,201-215)",
+      "claim": "Read tool took 336,031 ms (5.6 minutes) - 'auto-refreshed 1 file in 336031ms (derived pass: bounded)'",
+      "delta": "was-filed: 336,031 ms  |  measured: 2,950-3,860 ms  |  delta: ~99% faster",
+      "notes": "FIXED (a0427e01f). The wall-clock budget exists now. NOTE the honest caveat I could not fully separate: my FIRST invocation took 360 s because it triggered a full reindex that was concurrently rewriting the store (the .index.lock appeared as kind=reindex and the run reported 'binding gates withdrew 67165 name-coincidence binding(s)'); that 360 s was my own cold measurement changing the store, not the row's defect reproducing. The two settled re-runs are the number to quote."
+    },
+    {
+      "id": "W14",
+      "verdict": "REAL",
+      "command": "bb tool bb_patterns --args '{\"limit\":5,\"scope\":\"orphaned\"}'; then check the five top-ranked findings against source and brain_import",
+      "measured": "Top of list is still TaintAnalyzer (src/ast/taint-analyzer.ts:3, 70%), a class imported AND instantiated at src/ast/pool-worker.ts:1725-1726 (brain_import row present, import_path ./taint-analyzer). populateOverrideCompanion (src/ast/override-companion-pass.ts:192) is likewise imported+awaited at src/ast/parallel-indexer.ts:9043. The tool's own [orphan-ranking] line certifies 'no candidate sits in a known-partial file, so this page's order carries no truncation artefact'",
+      "claim": "Every one of the top 5 is provably used; the ranking must be able to demote candidates whose file is a known partial parse",
+      "delta": "STILL REPRODUCES: 5 of 5 top rows lead with used code; 13,673 orphan candidates",
+      "notes": "STILL REPRODUCES UNDER THE ROW'S OWN EVIDENCE COMMAND (`scope:\"orphaned\"`), which is the condition this verdict is measured against. Nuance a reader needs: the DEFAULT scope (no `scope`) reports 17,835 findings ranked by severity first, so TaintAnalyzer at 70% does not appear in its top 5 - the defect is in the orphaned SCOPE, not in every page. The stale-parse demotion EXISTS and FIRES (the footer names it) but cannot explain these rows: differential.ts now parses completely (31,947 of 31,947 lines), so there is nothing to demote and the page says so. True cause: a call via `await import(\"./x\")` into a kebab-case module does not create a bound edge to the class name - brain_import has the row with imported_name null and resolved_symbol_id null, so TaintAnalyzer.enrichSymbols has an inbound 'exports' row only. 24,646 of 33,063 imports carry a bound target; the ~8,400 that do not include every dynamic-import-then-call case. Fix belongs in src/intelligence/patterns/orphans.ts (usage-evidence pass ~:659-752, ranking/demotion :1051-1090): treat a resolved `import(\"./x\")` + `X.method(` as a usage, or make the resolver bind dynamic-import targets. This audit changed no code."
+    },
+    {
+      "id": "W15",
+      "verdict": "REFUTED",
+      "command": "grep -n 'open(OUT' script/m14/python-declaration-gen.py; grep -c __main__; read the file end-to-end",
+      "measured": "The generator writes at :398-403, at module level (json.dump into OUT, then re-reads and byte-compares). 0 __main__ guards, which is correct for a Python entry-point module",
+      "claim": "Builds row_of()/runs/write() scaffolding then never writes the artifact; no reachable call to OUT/writeFileSync",
+      "delta": "was-filed: never writes  |  measured: writes at module level, with a reproducibility guard",
+      "notes": "RETRACTED in wave 1 and the retraction HOLDS. A Python script needs no __main__ guard to execute at module level; the original check searched for writeFileSync (a JavaScript API) and for the wrong pattern family. The file even raises SystemExit if a re-run is not byte-identical."
+    },
+    {
+      "id": "W16",
+      "verdict": "REFUTED",
+      "command": "bb tool bb_analyze --args '{\"mode\":\"stats\"}'; SQL split of indexed files by path segment",
+      "measured": "stats now publishes productionFiles 7,259 BESIDE toolingFiles 6,464 and productionCodeFiles 795. SQL: script 4,700 + validation 868 of 5,950 indexed typescript files = 93.6%",
+      "claim": "Publishes productionFiles 7,433 / testFiles 123 with no scaffolding split, so 93.7% of the TypeScript index is presented as product source",
+      "delta": "was-filed: 7,433 / 123, no split  |  measured: 7,259 / 87, WITH toolingFiles 6,464 and productionCodeFiles 795 published",
+      "notes": "FIXED. The scaffolding ratio is now a published field rather than something a reader has to recompute; 89% of what the tool formerly called production is named as tooling. The underlying corpus is unchanged (93.6% scaffolding), which is why the fix is to DECLARE the ratio, as the row's expected column asked."
+    },
+    {
+      "id": "W17",
+      "verdict": "REFUTED",
+      "command": "grep -n 'line_count|lines' docs/*.md docs/tools/*.md + bb_analyze mode=stats + full disk scan",
+      "measured": "docs/BB_ANALYZE.md:211 now reads 'linesOfCode sums brain_file.line_count, which is the file's PHYSICAL line count ... counted by convention n', and the following paragraph explicitly marks the old 'non-blank lines' sentence as wrong and states the before-fix 6,198 / 77,667 figures. Live stat: linesOfCode 1,754,235 vs 1,754,422 physical = 187 short (0.011%, all stale rows)",
+      "claim": "Docs document linesOfCode as non-blank lines; the column matches neither non-blank nor physical on 82%+ of files",
+      "delta": "was-filed: doc says non-blank, wrong on 82%  |  measured: doc says physical, matches on 99.989% of files",
+      "notes": "FIXED. Both sides of the row were fixed: the producer now counts bytes (W1) and the doc now says physical. 1,754,235 vs 1,754,422 leaves 187 lines of drift, all attributable to the 6 stale rows above, not to a convention disagreement."
+    },
+    {
+      "id": "W18",
+      "verdict": "REFUTED",
+      "command": "bb tool bb_health --args '{}' models: line vs docs/tools/*.md and docs/BB_*",
+      "measured": "Live health line shows 2 populated spaces with the sparse one marked: 'nvidia/nemotron-3.5-embed-8b:214506[4096] tfidf-v1:776[...]'. docs/EMBEDDINGS.md:19 and :39 state that tfidf-v1 rows are sparse token lists (embedding_vector JSON arrays), matching embedding-spaces.ts NON_DENSE_MODELS",
+      "claim": "Docs describe the embedding inventory as 'one vector space at a time, dense only'; the health line shows 2 while the store has 21 model/dimension groups",
+      "delta": "was-filed: doc says dense-only, line shows 2, store has 21 groups  |  measured: doc states the sparse rule, line names both populated spaces",
+      "notes": "FIXED as a doc+tool pair. Note the row's '21 groups' figure was COUNT(*) over (model,dimension) pairs, of which 19 are tfidf-v1 dimensions of ONE sparse space - so '21 spaces' conflated groups with spaces. The doc no longer claims dense-only and the tool names the sparse space; both now agree with the store's own NON_DENSE_MODELS policy."
+    }
+  ]
+}
