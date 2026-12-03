@@ -2159,7 +2159,9 @@ recordTruncation(filePath, content.length, MAX_PARSE_BYTES)
           rawContent: content,
           metadata: {
             complexity: 0,
-            linesOfCode: content.split("\n").length,
+            // Same convention as the success path above (W1 follow-up): a trailing newline
+            // terminates the last line rather than starting an empty one.
+            linesOfCode: content.length === 0 ? 0 : content.split("\n").length - (content.endsWith("\n") ? 1 : 0),
             cyclomaticComplexity: 0,
             framework: "unknown",
             architecture: "unknown",
@@ -2299,7 +2301,17 @@ recordTruncation(filePath, content.length, MAX_PARSE_BYTES)
           // which also means no other lane's metadata shape changes at all.
           ...(truncated ? { truncated } : {}),
           complexity: meta.complexity || 0,
-          linesOfCode: content.split("\n").length,
+          // A FILE'S LAST LINE IS NOT ONE PAST ITS LAST NEWLINE (W1 follow-up).
+          //
+          // `split("\n").length` counts the empty string that a TRAILING newline produces,
+          // so a 174-line file answers 175. This line is the one that actually decides
+          // `metadata.linesOfCode`, because it is assigned after the analyzer's own metadata
+          // is merged — so a markdown analyzer that computed 174 correctly was overwritten
+          // here with 175. The convention must match `brain_file.line_count` (W1), which
+          // counts `n` newlines for a terminated file and `n + 1` for an unterminated last
+          // line; otherwise a symbol's extent can exceed the file it lives in, which is the
+          // exact invariant W1 restored.
+          linesOfCode: content.length === 0 ? 0 : content.split("\n").length - (content.endsWith("\n") ? 1 : 0),
           // These two publish `undefined` as a PRESENT key when the analyzer did
           // not set them, which is the same defect as the eight scored keys below —
           // found by the corrected `verify-lua-published-claims` check, which
