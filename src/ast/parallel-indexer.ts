@@ -7139,10 +7139,28 @@ async function resolveRelationships(projectId: ProjectID): Promise<ResolvePlanSt
     // the same file) and before the project-wide statements.
     rawDb.run(`CREATE TEMP TABLE IF NOT EXISTS _res_name_own (name TEXT, file_id TEXT, symbol_id TEXT NOT NULL)`)
     rawDb.run(`DELETE FROM _res_name_own`)
+    // ── R2: THE PASS THAT ACTUALLY DECIDES THIS CASE, AND IT COMPARED TEXT ──────
+    //
+    // This is the own-file bare-name pass, and it is what binds a call to a same-named
+    // declaration in its OWN file. `MIN(id)` over an id that ENDS IN A LINE NUMBER is a text
+    // comparison, so it prefers line 100 over line 9 — proven: lexical MIN(":9",":100") =
+    // ":100". Measured consequence on a two-declaration fixture (`dup` at line 9 and line
+    // 100 in one file, called from line 2): the call bound to the declaration at line 100,
+    // and it STILL bound to 100 after the `_i13_*` and `_res_bf` tables were corrected,
+    // because this pass runs before them and this row never reached them.
+    //
+    // The ranking now uses the declaration line as a NUMBER, with the id kept as the
+    // deterministic tiebreak for two rows that genuinely share a line.
     rawDb.prepare(
       `INSERT INTO _res_name_own (name, file_id, symbol_id)
-       SELECT name, file_id, MIN(id) FROM brain_symbol
-       WHERE project_id = ? GROUP BY name, file_id`
+       SELECT name, file_id, symbol_id FROM (
+         SELECT name, file_id, id AS symbol_id,
+                ROW_NUMBER() OVER (
+                  PARTITION BY name, file_id
+                  ORDER BY COALESCE(line_start, 0) ASC, id ASC
+                ) AS rn
+         FROM brain_symbol WHERE project_id = ?
+       ) WHERE rn = 1`
     ).run(projectId)
     rawDb.run(`CREATE INDEX IF NOT EXISTS _res_name_own_idx ON _res_name_own(name, file_id)`)
     const r0ownName = rawDb.run(`
@@ -7418,31 +7436,62 @@ async function resolveRelationships(projectId: ProjectID): Promise<ResolvePlanSt
       `, projectId)
       rawDb.run(`CREATE UNIQUE INDEX temp._res_tier_name ON _res_tier(name)`)
       rawDb.run(`
+        -- ── R2: MIN(id) IS A TEXT COMPARISON, AND THE ID ENDS IN A LINE NUMBER ──
+        --
+        -- An id is project:path:name:line, so a lexicographic MIN prefers line 100 over
+        -- line 9 — proven: lexical MIN(":9",":100") = ":100". When several
+        -- same-named declarations share a file (an overload set, a nested scope, a pair of
+        -- test cases), this ranking therefore picked the declaration with the
+        -- LEXICOGRAPHICALLY smallest line suffix rather than the earliest or the most
+        -- relevant one, and nothing marked the collapse.
+        --
+        -- The ranking now uses the DECLARATION LINE as a number, with the id only as the
+        -- deterministic tiebreak when two rows genuinely share a line.
         CREATE TEMP TABLE _res_bf AS
-        SELECT s.name AS name, s.file_id AS file_id, MIN(s.id) AS symbol_id
-        FROM brain_symbol s
-        JOIN _res_tier t ON t.name = s.name AND t.tier = COALESCE(s.is_declaration, 0)
-        WHERE s.project_id = ?
-        GROUP BY s.name, s.file_id
+        SELECT name, file_id, symbol_id FROM (
+          SELECT s.name AS name, s.file_id AS file_id, s.id AS symbol_id,
+                 ROW_NUMBER() OVER (
+                   PARTITION BY s.name, s.file_id
+                   ORDER BY COALESCE(s.is_declaration, 0) DESC, COALESCE(s.line_start, 0) ASC, s.id ASC
+                 ) AS rn
+          FROM brain_symbol s
+          JOIN _res_tier t ON t.name = s.name AND t.tier = COALESCE(s.is_declaration, 0)
+          WHERE s.project_id = ?
+        ) WHERE rn = 1
       `, projectId)
       rawDb.run(`CREATE UNIQUE INDEX temp._res_bf_key ON _res_bf(name, file_id)`)
       rawDb.run(`
+        -- R2: same rule as _res_bf above — rank by the real declaration line, not by the
+        -- text of an id whose suffix is that line.
         CREATE TEMP TABLE _res_bl AS
-        SELECT s.name AS name, f.language AS lang, MIN(s.id) AS symbol_id
-        FROM brain_symbol s
-        JOIN _res_tier t ON t.name = s.name AND t.tier = COALESCE(s.is_declaration, 0)
-        JOIN brain_file f ON f.id = s.file_id
-        WHERE s.project_id = ? AND f.language IS NOT NULL
-        GROUP BY s.name, f.language
+        SELECT name, lang, symbol_id FROM (
+          SELECT s.name AS name, f.language AS lang, s.id AS symbol_id,
+                 ROW_NUMBER() OVER (
+                   PARTITION BY s.name, f.language
+                   ORDER BY COALESCE(s.is_declaration, 0) DESC, COALESCE(s.line_start, 0) ASC, s.id ASC
+                 ) AS rn
+          FROM brain_symbol s
+          JOIN _res_tier t ON t.name = s.name AND t.tier = COALESCE(s.is_declaration, 0)
+          JOIN brain_file f ON f.id = s.file_id
+          WHERE s.project_id = ? AND f.language IS NOT NULL
+        ) WHERE rn = 1
       `, projectId)
       rawDb.run(`CREATE UNIQUE INDEX temp._res_bl_key ON _res_bl(name, lang)`)
       rawDb.run(`
+        -- R2: and here. This is the project-wide fallback, where a name with no same-file or
+        -- same-language match is bound to one arbitrary copy across the repo — so the
+        -- tiebreak decides which FILE a call reaches, and it was a text comparison of ids.
         CREATE TEMP TABLE _res_ba AS
-        SELECT s.name AS name, MIN(s.id) AS symbol_id
-        FROM brain_symbol s
-        JOIN _res_tier t ON t.name = s.name AND t.tier = COALESCE(s.is_declaration, 0)
-        WHERE s.project_id = ?
-        GROUP BY s.name
+        SELECT name, symbol_id FROM (
+          SELECT s.name AS name, s.id AS symbol_id,
+                 ROW_NUMBER() OVER (
+                   PARTITION BY s.name
+                   ORDER BY COALESCE(s.is_declaration, 0) DESC, COALESCE(s.line_start, 0) ASC, s.id ASC
+                 ) AS rn
+          FROM brain_symbol s
+          JOIN _res_tier t ON t.name = s.name AND t.tier = COALESCE(s.is_declaration, 0)
+          WHERE s.project_id = ?
+        ) WHERE rn = 1
       `, projectId)
       rawDb.run(`CREATE UNIQUE INDEX temp._res_ba_key ON _res_ba(name)`)
       // The three LEFT JOINs are the plan. `IS NOT NULL` on the pick is load-bearing for
@@ -7750,32 +7799,59 @@ async function resolveRelationships(projectId: ProjectID): Promise<ResolvePlanSt
     // same-file, then same-language, then lowest id. It is written below exactly as
     // before — only the inert tier predicate is removed from each candidate lookup.
     rawDb.run(`
+      -- R2: THE RANKING THAT ACTUALLY DECIDES, AND IT COMPARED TEXT.
+      --
+      -- An id is project:path:name:line, so MIN(s.id) prefers line 100 over line 9 —
+      -- proven: lexical MIN(":9",":100") = ":100". This table picks the target among
+      -- same-name declarations within one file (an overload set, a nested scope, two test
+      -- cases), so a text MIN silently chose by line-number SPELLING order rather than by
+      -- declaration order, and nothing recorded that a choice had been made.
+      --
+      -- The window ranks by the real line as a NUMBER, with the id kept as the
+      -- deterministic tiebreak for two rows on the same line.
       CREATE TEMP TABLE _i13_best_file AS
-      SELECT s.name AS name, s.file_id AS file_id, MIN(s.id) AS symbol_id
-      FROM brain_symbol s
-      WHERE s.project_id = '${projectId}'
-      GROUP BY s.name, s.file_id
+      SELECT name, file_id, symbol_id FROM (
+        SELECT s.name AS name, s.file_id AS file_id, s.id AS symbol_id,
+               ROW_NUMBER() OVER (
+                 PARTITION BY s.name, s.file_id
+                 ORDER BY COALESCE(s.line_start, 0) ASC, s.id ASC
+               ) AS rn
+        FROM brain_symbol s
+        WHERE s.project_id = '${projectId}'
+      ) WHERE rn = 1
     `)
     rawDb.run(`CREATE UNIQUE INDEX temp._i13_best_file_key ON _i13_best_file(name, file_id)`)
     // (2b) Observation 3b: lowest id within one language. The key is the COALESCEd
     // language, so the '' bucket exists and '' matches '' — the same comparison the
     // window key made.
     rawDb.run(`
+      -- R2: same rule — rank by the declaration line as a number.
       CREATE TEMP TABLE _i13_best_lang AS
-      SELECT s.name AS name, COALESCE(f.language, '') AS lang, MIN(s.id) AS symbol_id
-      FROM brain_symbol s
-      LEFT JOIN brain_file f ON f.id = s.file_id
-      WHERE s.project_id = '${projectId}'
-      GROUP BY s.name, COALESCE(f.language, '')
+      SELECT name, lang, symbol_id FROM (
+        SELECT s.name AS name, COALESCE(f.language, '') AS lang, s.id AS symbol_id,
+               ROW_NUMBER() OVER (
+                 PARTITION BY s.name, COALESCE(f.language, '')
+                 ORDER BY COALESCE(s.line_start, 0) ASC, s.id ASC
+               ) AS rn
+        FROM brain_symbol s
+        LEFT JOIN brain_file f ON f.id = s.file_id
+        WHERE s.project_id = '${projectId}'
+      ) WHERE rn = 1
     `)
     rawDb.run(`CREATE UNIQUE INDEX temp._i13_best_lang_key ON _i13_best_lang(name, lang)`)
     // (2c) Observation 3c: lowest id, no further preference.
     rawDb.run(`
+      -- R2: and here, where the choice decides WHICH FILE a name resolves to project-wide.
       CREATE TEMP TABLE _i13_best_any AS
-      SELECT s.name AS name, MIN(s.id) AS symbol_id
-      FROM brain_symbol s
-      WHERE s.project_id = '${projectId}'
-      GROUP BY s.name
+      SELECT name, symbol_id FROM (
+        SELECT s.name AS name, s.id AS symbol_id,
+               ROW_NUMBER() OVER (
+                 PARTITION BY s.name
+                 ORDER BY COALESCE(s.line_start, 0) ASC, s.id ASC
+               ) AS rn
+        FROM brain_symbol s
+        WHERE s.project_id = '${projectId}'
+      ) WHERE rn = 1
     `)
     rawDb.run(`CREATE UNIQUE INDEX temp._i13_best_any_key ON _i13_best_any(name)`)
     // The three LEFT JOINs are the plan, and the `IS NOT NULL` filter on the pick is
