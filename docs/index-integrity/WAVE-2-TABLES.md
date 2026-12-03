@@ -138,8 +138,39 @@ stuffed"), it was removed.
   `brain_query_cache` measurement row.
 - `script/verify-columns-written.ts`: the query_cache triage note, which is now
   moot (the table is gone, so there are no unwritten columns to explain).
+- `docs/TOOLS_OVERVIEW.md`: the "Query cache" DB-artifact row. **This one was
+  caught by a gate, not by grep** — `script/m31/verify-tools-overview.ts` check #4
+  asserts every DB artifact named in the doc exists in the schema, and it failed
+  `143/144` with `brain_query_cache` until the row was removed. Two adjacent rows
+  were also corrected while there: `brain_taint_flow` is now labelled the archived
+  rollback store, `brain_security_flow` (the default store) was added, and the
+  `bb_security` description was corrected — it claimed to be "driven by
+  `brain_taint_flow`", which has been false since M72.
+- `docs/indexing/DEAD-ASSETS.md` + `docs/index-integrity/DEFECT-LEDGER.md`:
+  both prior lanes had explicitly *deferred* this removal (DEAD-ASSETS: "cannot
+  distinguish vestigial from a missing writer"; the ledger's B4 row: "leave the
+  table... dropping it is a schema migration to reclaim nothing measurable").
+  Both are now marked resolved/superseded with the reason the deferral no longer
+  holds — see "Why the two earlier deferrals were wrong" below.
 
 Fresh-DB creation was re-verified after removal — see "Verification".
+
+### Why the two earlier deferrals were wrong
+
+Two prior passes looked at this table and chose to leave it. Both deferrals were
+reasonable at the time and both are now closed:
+
+- **DEAD-ASSETS** said the truth "cannot be distinguished from source alone"
+  between a missing writer and a vestigial table. It *can* be distinguished by
+  looking for the code that would CONSULT a cache — and there is none:
+  `bb_search` and `bb_ask` contain no cache lookup at all, and the live read path
+  is the FTS index (99.9% populated). Query caching was abandoned; FTS replaced
+  it. That is vestigial, not "missing a writer".
+- **The B4 ledger row** kept the table to avoid "a schema migration that is
+  breaking for any external reader of `brain.db`". That cost is zero in practice:
+  the table was never populated on any database, so no external reader could be
+  reading anything from it. A table that has never held a row has no consumers to
+  break.
 
 ### Two references deliberately LEFT (owner call, not oversight)
 
