@@ -74,6 +74,7 @@
 // not be marked. There is no third case, so a mechanism named after the
 // resolution method has nothing left to describe.
 import * as Log from "../tool/brain-log"
+import { deriveBridgeEdges, DERIVED_BRIDGE_MECHANISMS, type BridgeDerivationResult, type DerivedBridgeMechanism } from "./cross-language-bridges"
 
 const log = Log.create({ service: "cross-language-evidence" })
 
@@ -146,6 +147,20 @@ export interface CrossLanguageEvidenceOutcome {
   unavailable?: string
   /** True when the pass ran scoped to a set of touched files (bounded incremental). */
   scoped: boolean
+  /**
+   * The four EVIDENCE-DERIVED mechanisms, reported SEPARATELY from `marked`.
+   *
+   * `marked` is a read-back over the whole store, which is the right number for a reader
+   * of the index. This is the number the DERIVATION itself wrote in this run, per bridge,
+   * because an aggregate total hides which bridge produced nothing — the exact blindness
+   * that let four of six mechanisms stay unreachable while the phase reported success.
+   */
+  derived: BridgeDerivationResult
+  /**
+   * Why a mechanism produced no rows, keyed by mechanism. A zero with a reason is a
+   * measurement; a zero without one is the defect this phase exists to end.
+   */
+  unavailableReasons: Partial<Record<DerivedBridgeMechanism, string>>
 }
 
 /** The declared mechanisms an edge's own stored metadata may assert. A declared
@@ -191,6 +206,12 @@ export function applyCrossLanguageEvidence(
     totalFlagged: 0,
     languageConflicts: 0,
     scoped: Array.isArray(opts.touchedFileIds),
+    derived: {
+      counts: { "generated-code": 0, subprocess: 0, ffi: 0, "http-contract": 0 },
+      examined: { "generated-code": 0, subprocess: 0, ffi: 0, "http-contract": 0 },
+      unavailableReasons: {},
+    },
+    unavailableReasons: {},
   }
 
   // A SCOPED run restricts every statement to rows whose source or target file
@@ -323,6 +344,24 @@ export function applyCrossLanguageEvidence(
          AND (bridge_mechanism IS NULL OR bridge_mechanism = '')
     `)
     out.cleared = Number(clearedRows?.changes ?? 0)
+
+    // ── 3b. THE FOUR EVIDENCE-DERIVED BRIDGES ─────────────────────────────────
+    //
+    // `ffi`, `subprocess`, `http-contract` and `generated-code` were DECLARED in the
+    // vocabulary but had NO marking call site: the phase reported success while four
+    // mechanisms could never fire. A declaration that cannot fail is the exact defect
+    // this module was written to remove, so each one now DERIVES its edges from facts
+    // the index already holds (see `deriveBridgeEdges`), and each reports its own
+    // measured count — an aggregate total hides which bridge produced nothing.
+    //
+    // They run AFTER the clearing pass because they CREATE rows: a derived edge did not
+    // exist for step 2's UPDATE to find. The row they write carries the mechanism on the
+    // ROW (the column, not just metadata), so step 5's read-back measures it like any
+    // other.
+    const derived = deriveBridgeEdges(rawDb, projectId, useScope)
+    out.derived = derived
+    out.unavailableReasons = derived.unavailableReasons
+    if (derived.unavailable) out.unavailable = derived.unavailable
 
     // ── 5. Read back what the store now says. The numbers in the report are
     // measured from the written index rather than from the change counts of the
