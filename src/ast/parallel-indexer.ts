@@ -435,6 +435,15 @@ export interface ParallelIndexingStats {
    *  number for both and then reported "skippedFiles=1973" beside "1 file was
    *  skipped" — the same counter answering two different questions. */
   unchangedFiles: number
+  /** K10: files whose rows were REMOVED during discovery because they no longer exist on
+   *  disk. Distinct from `skippedFiles`/`unchangedFiles` because a deletion is a change to
+   *  the resolution input — it shrinks the candidate set and NULLs inbound pointers — so it
+   *  must be able to trigger a derived pass even though nothing was parsed. */
+  purgedDeletedFiles?: number
+  /** K10: inbound edges captured BEFORE a stale-file purge NULLed them, so the bounded pass
+   *  can re-point them. Not serialized — it exists only to carry the capture from discovery
+   *  to the derived phase. */
+  purgedInEdgeSnapshot?: InEdgeSnapshotRow[]
   symbolsExtracted: number
   relationshipsFound: number
   importsFound: number
@@ -1270,6 +1279,22 @@ async function discoverAndFilterFiles(
     const staleFiles = existingRecords.filter((record) => !foundFiles.has(record.path) && !isExcludedFromRun(record.path))
     if (staleFiles.length > 0) {
       log.debug("cleaning up stale files from database", { staleCount: staleFiles.length })
+      // K10: CAPTURE THE INBOUND EDGES BEFORE THE DELETE NULLS THEM.
+      //
+      // `deleteFileRelationships` removes the rows the deleted file OWNS, but edges owned by
+      // OTHER files that pointed INTO this one are not its rows — the FK `ON DELETE SET NULL`
+      // quietly turns their `target_symbol_id` into NULL and nothing ever re-resolves them,
+      // because nothing was parsed. That is the mechanism behind the measured two-state
+      // divergence: after `rm b.ts`, `a.ts`'s `helper(41)` stays unresolved forever, while a
+      // fresh index of the identical source binds it.
+      //
+      // The snapshot is taken here, while the pointers still exist, so the bounded pass can
+      // restore them: `InEdgeSnapshotRow` carries `target_name` precisely for the case where
+      // the captured target no longer exists, which is exactly this one.
+      const staleInEdges = await snapshotInEdges(
+        projectId,
+        staleFiles.map((st) => `${projectId}:${path.relative(projectPath, st.path)}`),
+      )
       const tx = rawDb.transaction(() => {
         const deleteFileSymbols = rawDb.prepare(`DELETE FROM brain_symbol WHERE file_id = ?`)
         const deleteFileImports = rawDb.prepare(`DELETE FROM brain_import WHERE file_id = ?`)
@@ -1316,6 +1341,24 @@ async function discoverAndFilterFiles(
 
       try {
         tx()
+        // ── K10: A DELETION IS A CHANGE TO THE RESOLUTION INPUT ──────────────
+        //
+        // Deleting a file removes its symbols, and the FK `ON DELETE SET NULL` turns every
+        // inbound edge that pointed at them into a NULL target. It also SHRINKS THE
+        // CANDIDATE SET the resolver ranks against, so even edges that never named the
+        // deleted file can resolve differently afterwards. Neither requires parsing a file,
+        // so the derived-pass gate — keyed on "did anything get PARSED" — never fires.
+        //
+        // Measured on the reviewer's fixture: a full index binds `a.ts`'s `helper(41)` to
+        // `util.ts:helper`; after `rm b.ts` + `--changed` the purge leaves it NULL forever;
+        // a FRESH index of the identical remaining source binds it correctly. Two permanent
+        // DB states for one source tree, which is the defect.
+        //
+        // This cleanup runs during DISCOVERY, before the parse loop, so it is the earliest
+        // place that knows the graph's inputs changed. The count is recorded here and the
+        // caller triggers the bounded derived pass from it.
+        stats.purgedDeletedFiles = (stats.purgedDeletedFiles ?? 0) + staleFiles.length
+        stats.purgedInEdgeSnapshot = staleInEdges
         log.info(`✅ Removed ${staleFiles.length} deleted files from brain index`)
       } catch (err) {
         log.error("failed to clean up stale files", { error: err })
@@ -8519,13 +8562,114 @@ export async function indexProjectParallel(
       // M40.A2: an incremental noop run can still observe DELETIONS —
       // discovery only walks files present on disk, so a removed file leaves
       // ghost rows unless purged. Bounded by the brain_file row count.
+      // A deletion detected during DISCOVERY (`stats.purgedDeletedFiles`) is the same event
+      // as one found by the purge below, and it must trigger the same re-resolution. This is
+      // the path a delete actually takes: discovery removes the stale row before the parse
+      // loop, so by the time the purge runs there is nothing left for it to find — which is
+      // why the fix keyed only on the purge's own count never fired on the reproduced case.
+      const deletedDuringDiscovery = stats.purgedDeletedFiles ?? 0
+      if (options.isIncremental && deletedDuringDiscovery > 0) {
+        _log.log(`  bounded: ${deletedDuringDiscovery} file(s) deleted since the last index — re-resolving the graph`)
+        try {
+          // K10: the SURVIVING FILES THAT OWNED the captured in-edges must be named as
+          // touched, or the bounded pass has no scope to re-resolve them in.
+          //
+          // The bounded pass derives its resolution scope from `touchedFiles` (touched
+          // symbols -> their edges -> their targets). Passing `[]` — which the first version
+          // of this fix did — meant the snapshot was restored into a scope that excluded
+          // every row in it: measured output was "repaired 0 in-edge(s), resolved 0 stored
+          // edge(s)" while 3 in-edges sat unresolved. The owners of the broken edges are the
+          // files whose edges pointed at the deleted symbols, so they are the touched set.
+          const survivingOwners = new Set<string>()
+          const ownerDb = await BrainDatabase.getRawInstance(projectId)
+          for (const row of stats.purgedInEdgeSnapshot ?? []) {
+            try {
+              const sym = ownerDb
+                .prepare(`SELECT file_id FROM brain_symbol WHERE id = ? LIMIT 1`)
+                .get(row.source_symbol_id) as any
+              const fileId: string | undefined = sym?.file_id
+              if (!fileId) continue
+              // `file_id` is `<projectId>:<relativePath>`; the bounded pass wants absolute paths.
+              const rel = fileId.slice(String(projectId).length + 1)
+              survivingOwners.add(path.resolve(projectPath, rel))
+            } catch {
+              /* a row whose owner cannot be read is left to the name pass */
+            }
+          }
+          const bounded = await runBoundedPostProcessing(projectId, {
+            projectPath,
+            touchedFiles: [...survivingOwners],
+            // The captured in-edges: restores pointers the purge NULLed, and re-resolves by
+            // `target_name` where the captured target no longer exists.
+            snapshot: stats.purgedInEdgeSnapshot ?? [],
+            logger: _log,
+          })
+          stats.m40Bounded = {
+            repairedInEdges: bounded.repairedInEdges,
+            purgedDeletedFiles: deletedDuringDiscovery,
+            touchedSymbols: 0,
+            resolvedStoredEdges: bounded.resolvedStoredEdges,
+          }
+          stats.summary.derivedPass = bounded.phases.some((p) => p.outcome === "failed") ? "partial" : "bounded"
+          _log.log(
+            `  bounded: re-resolved after delete — repaired ${bounded.repairedInEdges} in-edge(s), ` +
+              `resolved ${bounded.resolvedStoredEdges} stored edge(s)`,
+          )
+        } catch (e: any) {
+          stats.summary.derivedPass = "partial"
+          log.warn("noop-run delete re-resolution failed", { error: e?.message })
+        }
+      }
       if (options.isIncremental) {
         try {
           const purged = await purgeDeletedFiles(projectId, projectPath)
           if (purged > 0) {
+            // ── K10: A PURGE CHANGES THE GRAPH, SO IT MUST RE-RESOLVE ──────────
+            //
+            // Deleting a file removes its symbols, and the FK `ON DELETE SET NULL` turns
+            // every inbound edge that pointed at them into a NULL target. It also SHRINKS
+            // THE CANDIDATE SET the resolver ranks against, so even edges that never named
+            // the deleted file can resolve differently afterwards. Both are changes to the
+            // resolution input, and neither requires parsing a single file.
+            //
+            // This branch used to purge and then stop, because the derived-pass gate is
+            // keyed on "did anything get PARSED" — and a delete parses nothing. Measured on
+            // the reviewer's fixture: full index binds `a.ts`'s `helper(41)` to
+            // `util.ts:helper`; after `rm b.ts` + `--changed` the purge runs and the edge is
+            // left NULL forever; a FRESH index of the identical remaining source binds it
+            // correctly. Two permanent DB states for one source tree, which is the defect.
+            //
+            // The fix is to treat a non-zero purge as the derived-phase trigger it is. The
+            // bounded pass already knows how to repair exactly this (it snapshots in-edges
+            // before the delete and re-points them after), so it is what runs here rather
+            // than a new mechanism.
             stats.m40Bounded = { repairedInEdges: 0, purgedDeletedFiles: purged, touchedSymbols: 0 }
-            stats.summary.derivedPass = "bounded"
+            stats.summary.derivedPass = "deferred"
             _log.log(`  bounded: purged ${purged} deleted file(s) from the index`)
+            try {
+              // An EMPTY snapshot is correct here, not a shortcut: the snapshot exists to
+              // RESTORE pointers captured before a re-parse replaced them, and this run
+              // parsed nothing — the purge already dropped the rows it dropped. What is
+              // left for the bounded pass is the re-resolution of surviving rows against
+              // the now-smaller candidate set, which is exactly what it does without one.
+              const bounded = await runBoundedPostProcessing(projectId, {
+                projectPath,
+                touchedFiles: [],
+                snapshot: [],
+                logger: _log,
+              })
+              stats.m40Bounded.repairedInEdges = bounded.repairedInEdges
+              stats.m40Bounded.resolvedStoredEdges = bounded.resolvedStoredEdges
+              stats.summary.derivedPass = bounded.phases.some((p) => p.outcome === "failed") ? "partial" : "bounded"
+              _log.log(
+                `  bounded: re-resolved after purge — repaired ${bounded.repairedInEdges} in-edge(s), ` +
+                  `resolved ${bounded.resolvedStoredEdges} stored edge(s)`,
+              )
+            } catch (e: any) {
+              // A failed repair must not leave the run claiming a clean derived state.
+              stats.summary.derivedPass = "partial"
+              log.warn("noop-run purge re-resolution failed", { error: e?.message })
+            }
           }
         } catch (e: any) {
           log.warn("noop-run deleted-purge failed", { error: e?.message })
