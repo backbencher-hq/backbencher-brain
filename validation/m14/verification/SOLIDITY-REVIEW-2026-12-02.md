@@ -202,40 +202,15 @@ ObjectYul name, not an EVM opcode.** Pass 1's *"latent class, 0 active rows, do 
 
 ## BOOM — solidity
 
-Verified by the Lead from HEAD. Full record: `BOOM-SOLIDITY-AND-JULIA-2026-12-02.md`.
+**BOOM: analyzer done, docs done, language CLOSED.** Final state verified by the Lead from HEAD after pass 3,
+which is the last doable work — this lane is not revisited unless a community issue reopens it.
 
 ```
-arbiter        11/11 sections · 0 dead cites · 0 dup headings · digest ok · PASS
-digest         sha256:6b8f2bde9b09cf53 == the analyzer bytes on disk
-fixtures       37/37 pass, 0 fail
-mutants        50/50 caught, 0 survived
-declaration    12 forms match the grammar count EXACTLY; the function surface reconciles both sides
-15 values      15/15 with a verdict + count
-fabrication    1 latent class (EVM_BUILTIN_NAMES, 7 opcodes absent), 0 active rows — recorded, NOT patched
-fallback       0 / 0 / 0 over 420 files
-arm            index=yes — the production population for this language
+fixtures        38/38 pass, 0 fail
+mutants         51/51 caught, 0 survived   (a surviving mutant proves nothing; every one must be caught)
+differential    covered 1,902 (100%) · MISSING=0 · unexplained=0
+arbiter         11/11 sections · 0 dead cites · 0 duplicate headings · digest sha256:87b7fd9977d61b20 ok
 ```
-
-**Contributions, in order of campaign value:**
-
-1. **`otherUnresolved` charges VERIFIED rows to a column named the opposite** — found at
-   `arm-declaration.ts:119-127`, measured fleet-wide at **55,813 rows across eight lanes**. Every
-   "share resolved" figure this campaign has published is a **floor, not a rate**.
-2. **The index arm IS production**, and it moves the number **UP**: `calls` resolves **5,077, not 4,561**
-   (+11.3%). **The first correction in the campaign that improved a lane rather than reducing it.**
-3. **The 113-row swap was a RECLASSIFICATION**, proved row-by-row with zero loss — and the generalisable
-   lesson: *a `--dump` prints only non-resolved rows, so **a filtered artifact cannot answer an unfiltered
-   question**.*
-4. **`EVM_BUILTIN_NAMES` latent class refused** — 7 opcodes absent, **0 active rows**, and it declined to
-   patch: *a fix that moves no measured row is a fix no gate can check.*
-5. **The instrument was lying about its own arm** — declaring `index=yes` while carrying 2026-11-14 numbers.
-   Fixed; `meta.arm` now names the artifact, so **every number can name its arm**.
-
-**Solidity is closed.**
-
----
-
-# PASS 2 — 2026-12-02
 
 ## ★ HEADLINE CORRECTION: the gaps document's central premise is factually wrong
 
