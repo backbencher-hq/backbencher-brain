@@ -1,0 +1,1843 @@
+{
+ "admitted": 4433,
+ "sampled": 200,
+ "degradedFiles": [],
+ "degradedFilesWithNoEdges": [],
+ "edgeContributionOfDegradedFiles": {},
+ "filesWithErrorsAndZeroEdges": [
+  "bulma/docs/vendor/fontawesome-free-6.5.2-web/scss/_icons.scss",
+  "vault/ui/app/styles/components/clients-date-range.scss",
+  "wagtail/client/scss/components/_tag.scss"
+ ],
+ "filesWithErrors": 39,
+ "perFile": {
+  "bootstrap/scss/utilities/_api.scss": {
+   "mixes_in": 4,
+   "references": 2
+  },
+  "bootstrap/scss/mixins/_deprecate.scss": {
+   "exports": 1
+  },
+  "Documenter.jl/assets/html/scss/documenter/components/_footnote.scss": {
+   "contains": 1,
+   "references": 1
+  },
+  "Documenter.jl/assets/html/scss/catppuccin.scss": {
+   "part_of": 19,
+   "imports": 2,
+   "contains": 11,
+   "references": 12,
+   "exports": 55
+  },
+  "bootstrap/scss/_toasts.scss": {
+   "references": 2,
+   "contains": 1,
+   "mixes_in": 3
+  },
+  "bootstrap/scss/_containers.scss": {
+   "mixes_in": 2,
+   "extends": 1,
+   "references": 1
+  },
+  "bootstrap/site/src/scss/_variables.scss": {
+   "references": 2,
+   "exports": 6
+  },
+  "bootstrap/scss/helpers/_colored-links.scss": {
+   "references": 7,
+   "contains": 2
+  },
+  "bulma/docs/vendor/fontawesome-free-5.15.2-web/scss/_bordered-pulled.scss": {},
+  "bulma/docs/_sass/docs/options.scss": {
+   "contains": 16,
+   "references": 5,
+   "extends": 3
+  },
+  "bulma/sass/components/breadcrumb.scss": {
+   "contains": 8,
+   "extends": 2,
+   "exports": 6
+  },
+  "bulma/docs/vendor/fontawesome-free-6.5.2-web/scss/_icons.scss": {},
+  "bulma/docs/_sass/home/section.scss": {
+   "contains": 16,
+   "references": 19
+  },
+  "bulma/sass/elements/tag.scss": {
+   "extends": 1,
+   "exports": 10
+  },
+  "bulma/test/ruby-sass/sass/customize.scss": {
+   "imports": 9,
+   "references": 5,
+   "exports": 16
+  },
+  "bulma/sass/helpers/spacing.scss": {
+   "references": 5,
+   "exports": 5
+  },
+  "consul/ui/packages/consul-ui/app/components/brand-loader/skin.scss": {},
+  "consul/ui/packages/consul-ui/app/components/consul/intention/list/components.scss": {
+   "contains": 3,
+   "extends": 2
+  },
+  "consul/ui/packages/consul-ui/app/components/consul/token/ruleset/list/index.scss": {},
+  "consul/ui/packages/consul-ui/app/components/consul/loader/index.scss": {
+   "part_of": 2,
+   "extends": 1
+  },
+  "consul/ui/packages/consul-ui/app/components/consul/auth-method/index.scss": {
+   "extends": 2
+  },
+  "consul/ui/packages/consul-ui/app/components/consul/peer/form/index.scss": {
+   "contains": 4,
+   "references": 2
+  },
+  "consul/ui/packages/consul-ui/app/components/expanded-single-select/index.scss": {
+   "part_of": 2
+  },
+  "consul/ui/packages/consul-ui/app/components/inline-alert/debug.scss": {
+   "contains": 4,
+   "extends": 4
+  },
+  "consul/ui/packages/consul-ui/app/components/oidc-select/layout.scss": {},
+  "consul/ui/packages/consul-ui/app/components/tabular-dl/layout.scss": {
+   "contains": 5
+  },
+  "consul/ui/packages/consul-ui/app/styles/app.scss": {
+   "imports": 2,
+   "part_of": 7
+  },
+  "consul/ui/packages/consul-ui/app/styles/base/icons/icons/alert-circle-outline/keyframes.scss": {
+   "references": 5
+  },
+  "consul/ui/packages/consul-ui/app/styles/base/icons/icons/alert-triangle/index.scss": {
+   "part_of": 4
+  },
+  "consul/ui/packages/consul-ui/app/components/radio-card/index.scss": {
+   "part_of": 2,
+   "extends": 1
+  },
+  "consul/ui/packages/consul-ui/app/styles/base/icons/icons/align-justify/placeholders.scss": {
+   "contains": 2
+  },
+  "consul/ui/packages/consul-ui/app/styles/base/icons/icons/amazon-eks/property-24.scss": {
+   "contains": 1
+  },
+  "consul/ui/packages/consul-ui/app/styles/base/icons/icons/arrow-down-left/keyframes.scss": {
+   "references": 5
+  },
+  "consul/ui/packages/consul-ui/app/styles/base/icons/icons/arrow-left/property-16.scss": {
+   "contains": 1
+  },
+  "consul/ui/packages/consul-ui/app/styles/base/icons/icons/auth0/placeholders.scss": {
+   "contains": 2
+  },
+  "consul/ui/packages/consul-ui/app/styles/base/icons/icons/azure-devops-color/property-24.scss": {
+   "contains": 1
+  },
+  "consul/ui/packages/consul-ui/app/styles/base/icons/icons/arrow-up-right/index.scss": {
+   "part_of": 4
+  },
+  "consul/ui/packages/consul-ui/app/styles/base/icons/icons/bell-active-fill/property-16.scss": {
+   "contains": 1
+  },
+  "consul/ui/packages/consul-ui/app/styles/base/icons/icons/bar-chart/keyframes.scss": {
+   "references": 5
+  },
+  "consul/ui/packages/consul-ui/app/styles/base/icons/icons/bitbucket/index.scss": {
+   "part_of": 4
+  },
+  "consul/ui/packages/consul-ui/app/styles/base/icons/icons/bookmark-fill/property-24.scss": {
+   "contains": 1
+  },
+  "consul/ui/packages/consul-ui/app/styles/base/icons/icons/calendar/keyframes.scss": {
+   "references": 5
+  },
+  "consul/ui/packages/consul-ui/app/styles/base/icons/icons/boundary-color/keyframes.scss": {
+   "references": 1
+  },
+  "consul/ui/packages/consul-ui/app/styles/base/icons/icons/briefcase/placeholders.scss": {
+   "contains": 2
+  },
+  "consul/ui/packages/consul-ui/app/styles/base/icons/icons/cancel-plain/placeholders.scss": {
+   "contains": 2
+  },
+  "consul/ui/packages/consul-ui/app/styles/base/icons/icons/cast/property-24.scss": {
+   "contains": 1
+  },
+  "consul/ui/packages/consul-ui/app/styles/base/icons/icons/check-circle-fill/keyframes.scss": {
+   "references": 5
+  },
+  "consul/ui/packages/consul-ui/app/styles/base/icons/icons/check-hexagon-fill/index.scss": {
+   "part_of": 4
+  },
+  "consul/ui/packages/consul-ui/app/styles/base/icons/icons/check-square/property-24.scss": {
+   "contains": 1
+  },
+  "consul/ui/packages/consul-ui/app/styles/base/icons/icons/chevron-up/keyframes.scss": {
+   "references": 5
+  },
+  "consul/ui/packages/consul-ui/app/styles/base/icons/icons/chevrons-up/property-16.scss": {
+   "contains": 1
+  },
+  "consul/ui/packages/consul-ui/app/styles/base/icons/icons/clipboard-checked/index.scss": {
+   "part_of": 4
+  },
+  "consul/ui/packages/consul-ui/app/styles/base/icons/icons/clock/keyframes.scss": {
+   "references": 5
+  },
+  "consul/ui/packages/consul-ui/app/styles/base/icons/icons/cloud-lightning/property-16.scss": {
+   "contains": 1
+  },
+  "consul/ui/packages/consul-ui/app/styles/base/icons/icons/cloud/index.scss": {
+   "part_of": 4
+  },
+  "consul/ui/packages/consul-ui/app/styles/base/icons/icons/collections/placeholders.scss": {
+   "contains": 2
+  },
+  "consul/ui/packages/consul-ui/app/styles/base/icons/icons/corner-left-down/placeholders.scss": {
+   "contains": 2
+  },
+  "consul/ui/packages/consul-ui/app/styles/base/icons/icons/connection/property-24.scss": {
+   "contains": 1
+  },
+  "consul/ui/packages/consul-ui/app/styles/base/icons/icons/corner-up-left/property-24.scss": {
+   "contains": 1
+  },
+  "consul/ui/packages/consul-ui/app/styles/base/icons/icons/crosshair/keyframes.scss": {
+   "references": 5
+  },
+  "consul/ui/packages/consul-ui/app/styles/base/icons/icons/diamond/property-24.scss": {
+   "contains": 1
+  },
+  "consul/ui/packages/consul-ui/app/styles/base/icons/icons/delete/property-16.scss": {
+   "contains": 1
+  },
+  "consul/ui/packages/consul-ui/app/styles/base/icons/icons/docker-color/property-16.scss": {
+   "contains": 1
+  },
+  "consul/ui/packages/consul-ui/app/styles/base/icons/icons/dollar-sign/index.scss": {
+   "part_of": 4
+  },
+  "consul/ui/packages/consul-ui/app/styles/base/icons/icons/droplet/placeholders.scss": {
+   "contains": 2
+  },
+  "consul/ui/packages/consul-ui/app/styles/base/icons/icons/entry-point/property-24.scss": {
+   "contains": 1
+  },
+  "consul/ui/packages/consul-ui/app/styles/base/icons/icons/exit-point/property-24.scss": {
+   "contains": 1
+  },
+  "consul/ui/packages/consul-ui/app/styles/base/icons/icons/facebook/property-24.scss": {
+   "contains": 1
+  },
+  "consul/ui/packages/consul-ui/app/styles/base/icons/icons/eye/placeholders.scss": {
+   "contains": 2
+  },
+  "consul/ui/packages/consul-ui/app/styles/base/icons/icons/file-fill/keyframes.scss": {
+   "references": 5
+  },
+  "consul/ui/packages/consul-ui/app/styles/base/icons/icons/file-text/placeholders.scss": {
+   "contains": 2
+  },
+  "consul/ui/packages/consul-ui/app/styles/base/icons/icons/folder/placeholders.scss": {
+   "contains": 2
+  },
+  "consul/ui/packages/consul-ui/app/styles/base/icons/icons/film/property-24.scss": {
+   "contains": 1
+  },
+  "consul/ui/packages/consul-ui/app/styles/base/icons/icons/flag/keyframes.scss": {
+   "references": 5
+  },
+  "consul/ui/packages/consul-ui/app/styles/base/icons/icons/folder-plus-fill/index.scss": {
+   "part_of": 4
+  },
+  "consul/ui/packages/consul-ui/app/styles/base/icons/icons/gcp/property-24.scss": {
+   "contains": 1
+  },
+  "consul/ui/packages/consul-ui/app/styles/base/icons/icons/git-merge/index.scss": {
+   "part_of": 4
+  },
+  "consul/ui/packages/consul-ui/app/styles/base/icons/icons/grid/property-16.scss": {
+   "contains": 1
+  },
+  "consul/ui/packages/consul-ui/app/styles/base/icons/icons/github-color/property-24.scss": {
+   "contains": 1
+  },
+  "consul/ui/packages/consul-ui/app/styles/base/icons/icons/hard-drive/index.scss": {
+   "part_of": 4
+  },
+  "consul/ui/packages/consul-ui/app/styles/base/icons/icons/globe/keyframes.scss": {
+   "references": 5
+  },
+  "consul/ui/packages/consul-ui/app/styles/base/icons/icons/hcp-color/placeholders.scss": {
+   "contains": 2
+  },
+  "consul/ui/packages/consul-ui/app/styles/base/icons/icons/heart-off/keyframes.scss": {
+   "references": 5
+  },
+  "consul/ui/packages/consul-ui/app/styles/base/icons/icons/hexagon-fill/placeholders.scss": {
+   "contains": 2
+  },
+  "consul/ui/packages/consul-ui/app/styles/base/icons/icons/hourglass/property-24.scss": {
+   "contains": 1
+  },
+  "consul/ui/packages/consul-ui/app/styles/base/icons/icons/info-circle-fill/index.scss": {
+   "part_of": 4
+  },
+  "consul/ui/packages/consul-ui/app/styles/base/icons/icons/key/keyframes.scss": {
+   "references": 5
+  },
+  "consul/ui/packages/consul-ui/app/styles/base/icons/icons/labyrinth/property-16.scss": {
+   "contains": 1
+  },
+  "consul/ui/packages/consul-ui/app/styles/base/icons/icons/loading/property-24.scss": {
+   "contains": 1
+  },
+  "consul/ui/packages/consul-ui/app/styles/base/icons/icons/linkedin/placeholders.scss": {
+   "contains": 2
+  },
+  "consul/ui/packages/consul-ui/app/styles/base/icons/icons/line-chart-up/index.scss": {
+   "part_of": 4
+  },
+  "consul/ui/packages/consul-ui/app/styles/base/icons/icons/lock-off/property-24.scss": {
+   "contains": 1
+  },
+  "consul/ui/packages/consul-ui/app/styles/base/icons/icons/logo-aws-monochrome/keyframes.scss": {
+   "references": 5
+  },
+  "consul/ui/packages/consul-ui/app/styles/base/icons/icons/logo-ember-circle-color/placeholders.scss": {
+   "contains": 2
+  },
+  "consul/ui/packages/consul-ui/app/styles/base/icons/icons/logo-glimmer-color/keyframes.scss": {
+   "references": 1
+  },
+  "consul/ui/packages/consul-ui/app/styles/base/icons/icons/logo-kubernetes-color/placeholders.scss": {
+   "contains": 2
+  },
+  "consul/ui/packages/consul-ui/app/styles/base/icons/icons/maximize/property-16.scss": {
+   "contains": 1
+  },
+  "consul/ui/packages/consul-ui/app/styles/base/icons/icons/logo-slack-color/keyframes.scss": {
+   "references": 1
+  },
+  "consul/ui/packages/consul-ui/app/styles/base/icons/icons/mainframe/keyframes.scss": {
+   "references": 5
+  },
+  "consul/ui/packages/consul-ui/app/styles/base/icons/icons/message-circle/index.scss": {
+   "part_of": 4
+  },
+  "consul/ui/packages/consul-ui/app/styles/base/icons/icons/mic-off/property-24.scss": {
+   "contains": 1
+  },
+  "consul/ui/packages/consul-ui/app/styles/base/icons/icons/minimize-alt/keyframes.scss": {
+   "references": 5
+  },
+  "consul/ui/packages/consul-ui/app/styles/base/icons/icons/minus-square/property-16.scss": {
+   "contains": 1
+  },
+  "consul/ui/packages/consul-ui/app/styles/base/icons/icons/minus-plain/placeholders.scss": {
+   "contains": 2
+  },
+  "consul/ui/packages/consul-ui/app/styles/base/icons/icons/more-horizontal/index.scss": {
+   "part_of": 4
+  },
+  "consul/ui/packages/consul-ui/app/styles/base/icons/icons/music/placeholders.scss": {
+   "contains": 2
+  },
+  "consul/ui/packages/consul-ui/app/styles/base/icons/icons/network/property-24.scss": {
+   "contains": 1
+  },
+  "consul/ui/packages/consul-ui/app/styles/base/icons/icons/okta/property-24.scss": {
+   "contains": 1
+  },
+  "consul/ui/packages/consul-ui/app/styles/base/icons/icons/pack-color/keyframes.scss": {
+   "references": 1
+  },
+  "consul/ui/packages/consul-ui/app/styles/base/icons/icons/notification-disabled/keyframes.scss": {
+   "references": 5
+  },
+  "consul/ui/packages/consul-ui/app/styles/base/icons/icons/packer/property-16.scss": {
+   "contains": 1
+  },
+  "consul/ui/packages/consul-ui/app/styles/base/icons/icons/pause-circle/property-24.scss": {
+   "contains": 1
+  },
+  "consul/ui/packages/consul-ui/app/styles/base/icons/icons/phone-off/keyframes.scss": {
+   "references": 5
+  },
+  "consul/ui/packages/consul-ui/app/styles/base/icons/icons/play-circle/property-16.scss": {
+   "contains": 1
+  },
+  "consul/ui/packages/consul-ui/app/styles/base/icons/icons/plus-circle/index.scss": {
+   "part_of": 4
+  },
+  "consul/ui/packages/consul-ui/app/styles/base/icons/icons/port/keyframes.scss": {
+   "references": 5
+  },
+  "consul/ui/packages/consul-ui/app/styles/base/icons/icons/radio/property-16.scss": {
+   "contains": 1
+  },
+  "consul/ui/packages/consul-ui/app/styles/base/icons/icons/provider/property-16.scss": {
+   "contains": 1
+  },
+  "consul/ui/packages/consul-ui/app/styles/base/icons/icons/reload/property-24.scss": {
+   "contains": 1
+  },
+  "consul/ui/packages/consul-ui/app/styles/base/icons/icons/rss/placeholders.scss": {
+   "contains": 2
+  },
+  "consul/ui/packages/consul-ui/app/styles/base/icons/icons/rewind/property-16.scss": {
+   "contains": 1
+  },
+  "consul/ui/packages/consul-ui/app/styles/base/icons/icons/scissors/property-24.scss": {
+   "contains": 1
+  },
+  "consul/ui/packages/consul-ui/app/styles/base/icons/icons/shopping-bag/index.scss": {
+   "part_of": 4
+  },
+  "consul/ui/packages/consul-ui/app/styles/base/icons/icons/sidebar-show/placeholders.scss": {
+   "contains": 2
+  },
+  "consul/ui/packages/consul-ui/app/styles/base/icons/icons/server/keyframes.scss": {
+   "references": 5
+  },
+  "consul/ui/packages/consul-ui/app/styles/base/icons/icons/shield-alert/property-16.scss": {
+   "contains": 1
+  },
+  "consul/ui/packages/consul-ui/app/styles/base/icons/icons/skip-back/property-24.scss": {
+   "contains": 1
+  },
+  "consul/ui/packages/consul-ui/app/styles/base/icons/icons/slash-square/keyframes.scss": {
+   "references": 5
+  },
+  "consul/ui/packages/consul-ui/app/styles/base/icons/icons/smile/property-16.scss": {
+   "contains": 1
+  },
+  "consul/ui/packages/consul-ui/app/styles/base/icons/icons/source-file/placeholders.scss": {
+   "contains": 2
+  },
+  "consul/ui/packages/consul-ui/app/styles/base/icons/icons/star-fill/keyframes.scss": {
+   "references": 5
+  },
+  "consul/ui/packages/consul-ui/app/styles/base/icons/icons/swap-vertical/keyframes.scss": {
+   "references": 5
+  },
+  "consul/ui/packages/consul-ui/app/styles/base/icons/icons/sub-left/index.scss": {
+   "part_of": 4
+  },
+  "consul/ui/packages/consul-ui/app/styles/base/icons/icons/sync/property-16.scss": {
+   "contains": 1
+  },
+  "consul/ui/packages/consul-ui/app/styles/base/icons/icons/terminal/index.scss": {
+   "part_of": 4
+  },
+  "consul/ui/packages/consul-ui/app/styles/base/icons/icons/thumbs-up/placeholders.scss": {
+   "contains": 2
+  },
+  "consul/ui/packages/consul-ui/app/styles/base/icons/icons/tools/property-24.scss": {
+   "contains": 1
+  },
+  "consul/ui/packages/consul-ui/app/styles/base/icons/icons/triangle-fill/keyframes.scss": {
+   "references": 5
+  },
+  "consul/ui/packages/consul-ui/app/styles/base/icons/icons/twitch-color/index.scss": {
+   "part_of": 4
+  },
+  "consul/ui/packages/consul-ui/app/styles/base/icons/icons/user-circle-fill/placeholders.scss": {
+   "contains": 2
+  },
+  "consul/ui/packages/consul-ui/app/styles/base/icons/icons/user-plus/property-16.scss": {
+   "contains": 1
+  },
+  "consul/ui/packages/consul-ui/app/styles/base/icons/icons/union/property-16.scss": {
+   "contains": 1
+  },
+  "consul/ui/packages/consul-ui/app/styles/base/icons/icons/type/placeholders.scss": {
+   "contains": 2
+  },
+  "consul/ui/packages/consul-ui/app/styles/base/icons/icons/users/keyframes.scss": {
+   "references": 5
+  },
+  "consul/ui/packages/consul-ui/app/styles/base/icons/icons/vault/property-16.scss": {
+   "contains": 1
+  },
+  "consul/ui/packages/consul-ui/app/styles/base/icons/icons/volume-x/keyframes.scss": {
+   "references": 5
+  },
+  "consul/ui/packages/consul-ui/app/styles/base/icons/icons/visibility-show/placeholders.scss": {
+   "contains": 2
+  },
+  "consul/ui/packages/consul-ui/app/styles/base/icons/icons/watch/property-16.scss": {
+   "contains": 1
+  },
+  "consul/ui/packages/consul-ui/app/styles/base/icons/icons/wifi/index.scss": {
+   "part_of": 4
+  },
+  "consul/ui/packages/consul-ui/app/styles/base/icons/icons/x-square-fill/property-24.scss": {
+   "contains": 1
+  },
+  "consul/ui/packages/consul-ui/app/styles/base/icons/icons/x-diamond-fill/placeholders.scss": {
+   "contains": 2
+  },
+  "consul/ui/packages/consul-ui/app/styles/base/icons/icons/zap-off/keyframes.scss": {
+   "references": 5
+  },
+  "consul/ui/packages/consul-ui/app/styles/routes/dc/peers/index.scss": {
+   "contains": 2
+  },
+  "consul/ui/packages/consul-ui/app/styles/base/reset/base-variables.scss": {},
+  "element-plus/docs/.vitepress/vitepress/styles/content/doc-content.scss": {
+   "contains": 3,
+   "references": 1,
+   "mixes_in": 5
+  },
+  "element-plus/packages/theme-chalk/src/date-picker/utils.scss": {
+   "exports": 1
+  },
+  "element-plus/packages/theme-chalk/src/input-otp.scss": {
+   "mixes_in": 40,
+   "exports": 2
+  },
+  "element-plus/packages/theme-chalk/src/avatar.scss": {
+   "mixes_in": 9
+  },
+  "element-plus/packages/theme-chalk/src/color-picker-panel.scss": {
+   "mixes_in": 43,
+   "exports": 4
+  },
+  "element-plus/packages/theme-chalk/src/overlay.scss": {
+   "mixes_in": 1
+  },
+  "element-plus/packages/theme-chalk/src/tour.scss": {
+   "contains": 1,
+   "mixes_in": 21,
+   "references": 1,
+   "exports": 2
+  },
+  "element-plus/packages/theme-chalk/src/slider.scss": {
+   "contains": 5,
+   "mixes_in": 16,
+   "references": 1,
+   "exports": 1
+  },
+  "hasura-engine/docs/src/components/Paperform/styles.module.scss": {
+   "references": 3
+  },
+  "hasura-engine/frontend/libs/console/legacy-ce/src/lib/components/Common/TableCommon/TableStyles.module.scss": {
+   "contains": 6
+  },
+  "hasura-engine/frontend/libs/console/legacy-ce/src/lib/components/Services/Events/CronTriggers/ScheduledTriggers.scss": {
+   "part_of": 1
+  },
+  "hasura-engine/frontend/libs/console/legacy-ce/src/lib/components/Common/Common.module.scss": {
+   "contains": 36,
+   "references": 3,
+   "exports": 3
+  },
+  "nomad/ui/app/styles/charts/tooltip.scss": {
+   "contains": 13
+  },
+  "nomad/ui/app/styles/components/exec-window.scss": {
+   "contains": 23
+  },
+  "nomad/ui/app/styles/utils/structure-colors.scss": {
+   "references": 11,
+   "exports": 32
+  },
+  "nomad/ui/app/styles/core/columns.scss": {
+   "contains": 8
+  },
+  "nomad/ui/app/styles/components/popover-menu.scss": {
+   "references": 2,
+   "contains": 4
+  },
+  "phpmyadmin/public/themes/metro/scss/_codemirror.scss": {
+   "contains": 1,
+   "references": 3,
+   "exports": 2
+  },
+  "phpmyadmin/public/themes/original/scss/_forms.scss": {},
+  "phpmyadmin/public/themes/pmahomme/scss/_modal.scss": {},
+  "pico/scss/components/_group.scss": {
+   "contains": 2
+  },
+  "pico/scss/helpers/_functions.scss": {
+   "exports": 5
+  },
+  "primer-css/src/avatars/avatar-parent-child.scss": {
+   "references": 6
+  },
+  "primer-css/src/color-modes/themes/dark_high_contrast.scss": {
+   "part_of": 1
+  },
+  "primer-css/src/layout/grid-offset.scss": {
+   "mixes_in": 1
+  },
+  "primer-css/src/marketing/support/variables.scss": {
+   "references": 1,
+   "mixes_in": 1,
+   "exports": 63
+  },
+  "primer-css/src/support/mixins/misc.scss": {
+   "exports": 6
+  },
+  "primer-css/src/utilities/visibility-display.scss": {
+   "contains": 11,
+   "mixes_in": 1
+  },
+  "r-pkgdown/inst/highlight-styles/kate.scss": {},
+  "riverpod/website/src/components/Legend/DocuCode.scss": {
+   "contains": 1
+  },
+  "spectre/src/_dropdowns.scss": {
+   "contains": 5
+  },
+  "sass-spec/spec/libsass/unicode-bom/utf-16-little/input.scss": {},
+  "spectre/src/_sliders.scss": {
+   "contains": 17,
+   "mixes_in": 1
+  },
+  "vault/ui/app/styles/components/clients-date-range.scss": {},
+  "spectre/src/mixins/_shadow.scss": {
+   "exports": 2
+  },
+  "vault/ui/app/styles/components/transform-edit.scss": {
+   "references": 3
+  },
+  "vault/ui/app/styles/components/page-header-old.scss": {
+   "contains": 9
+  },
+  "vault/ui/app/styles/core/containers.scss": {
+   "contains": 2,
+   "references": 2
+  },
+  "vault/ui/app/styles/helper-classes/typography.scss": {
+   "references": 11
+  },
+  "wagtail/client/scss/_settings.scss": {},
+  "wagtail/client/scss/components/forms/_select.scss": {
+   "contains": 1,
+   "references": 16,
+   "mixes_in": 2,
+   "exports": 4
+  },
+  "wagtail/client/scss/components/_human-readable-date.scss": {},
+  "wagtail/client/scss/overrides/_vendor.datetimepicker.scss": {
+   "contains": 23
+  },
+  "wagtail/client/scss/components/_tag.scss": {},
+  "wagtail/client/src/components/Draftail/blocks/MediaBlock.scss": {
+   "contains": 5,
+   "mixes_in": 2,
+   "references": 3,
+   "exports": 1
+  },
+  "wagtail/wagtail/contrib/typed_table_block/static_src/typed_table_block/scss/typed_table_block.scss": {
+   "contains": 11
+  }
+ },
+ "flags": {
+  "bootstrap/scss/utilities/_api.scss": {
+   "fb": false,
+   "dg": false,
+   "err": 57,
+   "rels": 6
+  },
+  "bootstrap/scss/mixins/_deprecate.scss": {
+   "fb": false,
+   "dg": false,
+   "err": 14,
+   "rels": 1
+  },
+  "Documenter.jl/assets/html/scss/documenter/components/_footnote.scss": {
+   "fb": false,
+   "dg": false,
+   "err": 0,
+   "rels": 2
+  },
+  "Documenter.jl/assets/html/scss/catppuccin.scss": {
+   "fb": false,
+   "dg": false,
+   "err": 30,
+   "rels": 99
+  },
+  "bootstrap/scss/_toasts.scss": {
+   "fb": false,
+   "dg": false,
+   "err": 258,
+   "rels": 6
+  },
+  "bootstrap/scss/_containers.scss": {
+   "fb": false,
+   "dg": false,
+   "err": 25,
+   "rels": 4
+  },
+  "bootstrap/site/src/scss/_variables.scss": {
+   "fb": false,
+   "dg": false,
+   "err": 234,
+   "rels": 8
+  },
+  "bootstrap/scss/helpers/_colored-links.scss": {
+   "fb": false,
+   "dg": false,
+   "err": 150,
+   "rels": 9
+  },
+  "bulma/docs/vendor/fontawesome-free-5.15.2-web/scss/_bordered-pulled.scss": {
+   "fb": false,
+   "dg": false,
+   "err": 0,
+   "rels": 0
+  },
+  "bulma/docs/_sass/docs/options.scss": {
+   "fb": false,
+   "dg": false,
+   "err": 47,
+   "rels": 24
+  },
+  "bulma/sass/components/breadcrumb.scss": {
+   "fb": false,
+   "dg": false,
+   "err": 29,
+   "rels": 16
+  },
+  "bulma/docs/vendor/fontawesome-free-6.5.2-web/scss/_icons.scss": {
+   "fb": false,
+   "dg": false,
+   "err": 7,
+   "rels": 0
+  },
+  "bulma/docs/_sass/home/section.scss": {
+   "fb": false,
+   "dg": false,
+   "err": 9,
+   "rels": 35
+  },
+  "bulma/sass/elements/tag.scss": {
+   "fb": false,
+   "dg": false,
+   "err": 443,
+   "rels": 11
+  },
+  "bulma/test/ruby-sass/sass/customize.scss": {
+   "fb": false,
+   "dg": false,
+   "err": 0,
+   "rels": 30
+  },
+  "bulma/sass/helpers/spacing.scss": {
+   "fb": false,
+   "dg": false,
+   "err": 0,
+   "rels": 10
+  },
+  "consul/ui/packages/consul-ui/app/components/brand-loader/skin.scss": {
+   "fb": false,
+   "dg": false,
+   "err": 0,
+   "rels": 0
+  },
+  "consul/ui/packages/consul-ui/app/components/consul/intention/list/components.scss": {
+   "fb": false,
+   "dg": false,
+   "err": 11,
+   "rels": 5
+  },
+  "consul/ui/packages/consul-ui/app/components/consul/token/ruleset/list/index.scss": {
+   "fb": false,
+   "dg": false,
+   "err": 0,
+   "rels": 0
+  },
+  "consul/ui/packages/consul-ui/app/components/consul/loader/index.scss": {
+   "fb": false,
+   "dg": false,
+   "err": 5,
+   "rels": 3
+  },
+  "consul/ui/packages/consul-ui/app/components/consul/auth-method/index.scss": {
+   "fb": false,
+   "dg": false,
+   "err": 266,
+   "rels": 2
+  },
+  "consul/ui/packages/consul-ui/app/components/consul/peer/form/index.scss": {
+   "fb": false,
+   "dg": false,
+   "err": 68,
+   "rels": 6
+  },
+  "consul/ui/packages/consul-ui/app/components/expanded-single-select/index.scss": {
+   "fb": false,
+   "dg": false,
+   "err": 0,
+   "rels": 2
+  },
+  "consul/ui/packages/consul-ui/app/components/inline-alert/debug.scss": {
+   "fb": false,
+   "dg": false,
+   "err": 19,
+   "rels": 8
+  },
+  "consul/ui/packages/consul-ui/app/components/oidc-select/layout.scss": {
+   "fb": false,
+   "dg": false,
+   "err": 0,
+   "rels": 0
+  },
+  "consul/ui/packages/consul-ui/app/components/tabular-dl/layout.scss": {
+   "fb": false,
+   "dg": false,
+   "err": 13,
+   "rels": 5
+  },
+  "consul/ui/packages/consul-ui/app/styles/app.scss": {
+   "fb": false,
+   "dg": false,
+   "err": 0,
+   "rels": 9
+  },
+  "consul/ui/packages/consul-ui/app/styles/base/icons/icons/alert-circle-outline/keyframes.scss": {
+   "fb": false,
+   "dg": false,
+   "err": 0,
+   "rels": 5
+  },
+  "consul/ui/packages/consul-ui/app/styles/base/icons/icons/alert-triangle/index.scss": {
+   "fb": false,
+   "dg": false,
+   "err": 0,
+   "rels": 4
+  },
+  "consul/ui/packages/consul-ui/app/components/radio-card/index.scss": {
+   "fb": false,
+   "dg": false,
+   "err": 5,
+   "rels": 3
+  },
+  "consul/ui/packages/consul-ui/app/styles/base/icons/icons/align-justify/placeholders.scss": {
+   "fb": false,
+   "dg": false,
+   "err": 0,
+   "rels": 2
+  },
+  "consul/ui/packages/consul-ui/app/styles/base/icons/icons/amazon-eks/property-24.scss": {
+   "fb": false,
+   "dg": false,
+   "err": 0,
+   "rels": 1
+  },
+  "consul/ui/packages/consul-ui/app/styles/base/icons/icons/arrow-down-left/keyframes.scss": {
+   "fb": false,
+   "dg": false,
+   "err": 0,
+   "rels": 5
+  },
+  "consul/ui/packages/consul-ui/app/styles/base/icons/icons/arrow-left/property-16.scss": {
+   "fb": false,
+   "dg": false,
+   "err": 0,
+   "rels": 1
+  },
+  "consul/ui/packages/consul-ui/app/styles/base/icons/icons/auth0/placeholders.scss": {
+   "fb": false,
+   "dg": false,
+   "err": 0,
+   "rels": 2
+  },
+  "consul/ui/packages/consul-ui/app/styles/base/icons/icons/azure-devops-color/property-24.scss": {
+   "fb": false,
+   "dg": false,
+   "err": 0,
+   "rels": 1
+  },
+  "consul/ui/packages/consul-ui/app/styles/base/icons/icons/arrow-up-right/index.scss": {
+   "fb": false,
+   "dg": false,
+   "err": 0,
+   "rels": 4
+  },
+  "consul/ui/packages/consul-ui/app/styles/base/icons/icons/bell-active-fill/property-16.scss": {
+   "fb": false,
+   "dg": false,
+   "err": 0,
+   "rels": 1
+  },
+  "consul/ui/packages/consul-ui/app/styles/base/icons/icons/bar-chart/keyframes.scss": {
+   "fb": false,
+   "dg": false,
+   "err": 0,
+   "rels": 5
+  },
+  "consul/ui/packages/consul-ui/app/styles/base/icons/icons/bitbucket/index.scss": {
+   "fb": false,
+   "dg": false,
+   "err": 0,
+   "rels": 4
+  },
+  "consul/ui/packages/consul-ui/app/styles/base/icons/icons/bookmark-fill/property-24.scss": {
+   "fb": false,
+   "dg": false,
+   "err": 0,
+   "rels": 1
+  },
+  "consul/ui/packages/consul-ui/app/styles/base/icons/icons/calendar/keyframes.scss": {
+   "fb": false,
+   "dg": false,
+   "err": 0,
+   "rels": 5
+  },
+  "consul/ui/packages/consul-ui/app/styles/base/icons/icons/boundary-color/keyframes.scss": {
+   "fb": false,
+   "dg": false,
+   "err": 0,
+   "rels": 1
+  },
+  "consul/ui/packages/consul-ui/app/styles/base/icons/icons/briefcase/placeholders.scss": {
+   "fb": false,
+   "dg": false,
+   "err": 0,
+   "rels": 2
+  },
+  "consul/ui/packages/consul-ui/app/styles/base/icons/icons/cancel-plain/placeholders.scss": {
+   "fb": false,
+   "dg": false,
+   "err": 0,
+   "rels": 2
+  },
+  "consul/ui/packages/consul-ui/app/styles/base/icons/icons/cast/property-24.scss": {
+   "fb": false,
+   "dg": false,
+   "err": 0,
+   "rels": 1
+  },
+  "consul/ui/packages/consul-ui/app/styles/base/icons/icons/check-circle-fill/keyframes.scss": {
+   "fb": false,
+   "dg": false,
+   "err": 0,
+   "rels": 5
+  },
+  "consul/ui/packages/consul-ui/app/styles/base/icons/icons/check-hexagon-fill/index.scss": {
+   "fb": false,
+   "dg": false,
+   "err": 0,
+   "rels": 4
+  },
+  "consul/ui/packages/consul-ui/app/styles/base/icons/icons/check-square/property-24.scss": {
+   "fb": false,
+   "dg": false,
+   "err": 0,
+   "rels": 1
+  },
+  "consul/ui/packages/consul-ui/app/styles/base/icons/icons/chevron-up/keyframes.scss": {
+   "fb": false,
+   "dg": false,
+   "err": 0,
+   "rels": 5
+  },
+  "consul/ui/packages/consul-ui/app/styles/base/icons/icons/chevrons-up/property-16.scss": {
+   "fb": false,
+   "dg": false,
+   "err": 0,
+   "rels": 1
+  },
+  "consul/ui/packages/consul-ui/app/styles/base/icons/icons/clipboard-checked/index.scss": {
+   "fb": false,
+   "dg": false,
+   "err": 0,
+   "rels": 4
+  },
+  "consul/ui/packages/consul-ui/app/styles/base/icons/icons/clock/keyframes.scss": {
+   "fb": false,
+   "dg": false,
+   "err": 0,
+   "rels": 5
+  },
+  "consul/ui/packages/consul-ui/app/styles/base/icons/icons/cloud-lightning/property-16.scss": {
+   "fb": false,
+   "dg": false,
+   "err": 0,
+   "rels": 1
+  },
+  "consul/ui/packages/consul-ui/app/styles/base/icons/icons/cloud/index.scss": {
+   "fb": false,
+   "dg": false,
+   "err": 0,
+   "rels": 4
+  },
+  "consul/ui/packages/consul-ui/app/styles/base/icons/icons/collections/placeholders.scss": {
+   "fb": false,
+   "dg": false,
+   "err": 0,
+   "rels": 2
+  },
+  "consul/ui/packages/consul-ui/app/styles/base/icons/icons/corner-left-down/placeholders.scss": {
+   "fb": false,
+   "dg": false,
+   "err": 0,
+   "rels": 2
+  },
+  "consul/ui/packages/consul-ui/app/styles/base/icons/icons/connection/property-24.scss": {
+   "fb": false,
+   "dg": false,
+   "err": 0,
+   "rels": 1
+  },
+  "consul/ui/packages/consul-ui/app/styles/base/icons/icons/corner-up-left/property-24.scss": {
+   "fb": false,
+   "dg": false,
+   "err": 0,
+   "rels": 1
+  },
+  "consul/ui/packages/consul-ui/app/styles/base/icons/icons/crosshair/keyframes.scss": {
+   "fb": false,
+   "dg": false,
+   "err": 0,
+   "rels": 5
+  },
+  "consul/ui/packages/consul-ui/app/styles/base/icons/icons/diamond/property-24.scss": {
+   "fb": false,
+   "dg": false,
+   "err": 0,
+   "rels": 1
+  },
+  "consul/ui/packages/consul-ui/app/styles/base/icons/icons/delete/property-16.scss": {
+   "fb": false,
+   "dg": false,
+   "err": 0,
+   "rels": 1
+  },
+  "consul/ui/packages/consul-ui/app/styles/base/icons/icons/docker-color/property-16.scss": {
+   "fb": false,
+   "dg": false,
+   "err": 0,
+   "rels": 1
+  },
+  "consul/ui/packages/consul-ui/app/styles/base/icons/icons/dollar-sign/index.scss": {
+   "fb": false,
+   "dg": false,
+   "err": 0,
+   "rels": 4
+  },
+  "consul/ui/packages/consul-ui/app/styles/base/icons/icons/droplet/placeholders.scss": {
+   "fb": false,
+   "dg": false,
+   "err": 0,
+   "rels": 2
+  },
+  "consul/ui/packages/consul-ui/app/styles/base/icons/icons/entry-point/property-24.scss": {
+   "fb": false,
+   "dg": false,
+   "err": 0,
+   "rels": 1
+  },
+  "consul/ui/packages/consul-ui/app/styles/base/icons/icons/exit-point/property-24.scss": {
+   "fb": false,
+   "dg": false,
+   "err": 0,
+   "rels": 1
+  },
+  "consul/ui/packages/consul-ui/app/styles/base/icons/icons/facebook/property-24.scss": {
+   "fb": false,
+   "dg": false,
+   "err": 0,
+   "rels": 1
+  },
+  "consul/ui/packages/consul-ui/app/styles/base/icons/icons/eye/placeholders.scss": {
+   "fb": false,
+   "dg": false,
+   "err": 0,
+   "rels": 2
+  },
+  "consul/ui/packages/consul-ui/app/styles/base/icons/icons/file-fill/keyframes.scss": {
+   "fb": false,
+   "dg": false,
+   "err": 0,
+   "rels": 5
+  },
+  "consul/ui/packages/consul-ui/app/styles/base/icons/icons/file-text/placeholders.scss": {
+   "fb": false,
+   "dg": false,
+   "err": 0,
+   "rels": 2
+  },
+  "consul/ui/packages/consul-ui/app/styles/base/icons/icons/folder/placeholders.scss": {
+   "fb": false,
+   "dg": false,
+   "err": 0,
+   "rels": 2
+  },
+  "consul/ui/packages/consul-ui/app/styles/base/icons/icons/film/property-24.scss": {
+   "fb": false,
+   "dg": false,
+   "err": 0,
+   "rels": 1
+  },
+  "consul/ui/packages/consul-ui/app/styles/base/icons/icons/flag/keyframes.scss": {
+   "fb": false,
+   "dg": false,
+   "err": 0,
+   "rels": 5
+  },
+  "consul/ui/packages/consul-ui/app/styles/base/icons/icons/folder-plus-fill/index.scss": {
+   "fb": false,
+   "dg": false,
+   "err": 0,
+   "rels": 4
+  },
+  "consul/ui/packages/consul-ui/app/styles/base/icons/icons/gcp/property-24.scss": {
+   "fb": false,
+   "dg": false,
+   "err": 0,
+   "rels": 1
+  },
+  "consul/ui/packages/consul-ui/app/styles/base/icons/icons/git-merge/index.scss": {
+   "fb": false,
+   "dg": false,
+   "err": 0,
+   "rels": 4
+  },
+  "consul/ui/packages/consul-ui/app/styles/base/icons/icons/grid/property-16.scss": {
+   "fb": false,
+   "dg": false,
+   "err": 0,
+   "rels": 1
+  },
+  "consul/ui/packages/consul-ui/app/styles/base/icons/icons/github-color/property-24.scss": {
+   "fb": false,
+   "dg": false,
+   "err": 0,
+   "rels": 1
+  },
+  "consul/ui/packages/consul-ui/app/styles/base/icons/icons/hard-drive/index.scss": {
+   "fb": false,
+   "dg": false,
+   "err": 0,
+   "rels": 4
+  },
+  "consul/ui/packages/consul-ui/app/styles/base/icons/icons/globe/keyframes.scss": {
+   "fb": false,
+   "dg": false,
+   "err": 0,
+   "rels": 5
+  },
+  "consul/ui/packages/consul-ui/app/styles/base/icons/icons/hcp-color/placeholders.scss": {
+   "fb": false,
+   "dg": false,
+   "err": 0,
+   "rels": 2
+  },
+  "consul/ui/packages/consul-ui/app/styles/base/icons/icons/heart-off/keyframes.scss": {
+   "fb": false,
+   "dg": false,
+   "err": 0,
+   "rels": 5
+  },
+  "consul/ui/packages/consul-ui/app/styles/base/icons/icons/hexagon-fill/placeholders.scss": {
+   "fb": false,
+   "dg": false,
+   "err": 0,
+   "rels": 2
+  },
+  "consul/ui/packages/consul-ui/app/styles/base/icons/icons/hourglass/property-24.scss": {
+   "fb": false,
+   "dg": false,
+   "err": 0,
+   "rels": 1
+  },
+  "consul/ui/packages/consul-ui/app/styles/base/icons/icons/info-circle-fill/index.scss": {
+   "fb": false,
+   "dg": false,
+   "err": 0,
+   "rels": 4
+  },
+  "consul/ui/packages/consul-ui/app/styles/base/icons/icons/key/keyframes.scss": {
+   "fb": false,
+   "dg": false,
+   "err": 0,
+   "rels": 5
+  },
+  "consul/ui/packages/consul-ui/app/styles/base/icons/icons/labyrinth/property-16.scss": {
+   "fb": false,
+   "dg": false,
+   "err": 0,
+   "rels": 1
+  },
+  "consul/ui/packages/consul-ui/app/styles/base/icons/icons/loading/property-24.scss": {
+   "fb": false,
+   "dg": false,
+   "err": 0,
+   "rels": 1
+  },
+  "consul/ui/packages/consul-ui/app/styles/base/icons/icons/linkedin/placeholders.scss": {
+   "fb": false,
+   "dg": false,
+   "err": 0,
+   "rels": 2
+  },
+  "consul/ui/packages/consul-ui/app/styles/base/icons/icons/line-chart-up/index.scss": {
+   "fb": false,
+   "dg": false,
+   "err": 0,
+   "rels": 4
+  },
+  "consul/ui/packages/consul-ui/app/styles/base/icons/icons/lock-off/property-24.scss": {
+   "fb": false,
+   "dg": false,
+   "err": 0,
+   "rels": 1
+  },
+  "consul/ui/packages/consul-ui/app/styles/base/icons/icons/logo-aws-monochrome/keyframes.scss": {
+   "fb": false,
+   "dg": false,
+   "err": 0,
+   "rels": 5
+  },
+  "consul/ui/packages/consul-ui/app/styles/base/icons/icons/logo-ember-circle-color/placeholders.scss": {
+   "fb": false,
+   "dg": false,
+   "err": 0,
+   "rels": 2
+  },
+  "consul/ui/packages/consul-ui/app/styles/base/icons/icons/logo-glimmer-color/keyframes.scss": {
+   "fb": false,
+   "dg": false,
+   "err": 0,
+   "rels": 1
+  },
+  "consul/ui/packages/consul-ui/app/styles/base/icons/icons/logo-kubernetes-color/placeholders.scss": {
+   "fb": false,
+   "dg": false,
+   "err": 0,
+   "rels": 2
+  },
+  "consul/ui/packages/consul-ui/app/styles/base/icons/icons/maximize/property-16.scss": {
+   "fb": false,
+   "dg": false,
+   "err": 0,
+   "rels": 1
+  },
+  "consul/ui/packages/consul-ui/app/styles/base/icons/icons/logo-slack-color/keyframes.scss": {
+   "fb": false,
+   "dg": false,
+   "err": 0,
+   "rels": 1
+  },
+  "consul/ui/packages/consul-ui/app/styles/base/icons/icons/mainframe/keyframes.scss": {
+   "fb": false,
+   "dg": false,
+   "err": 0,
+   "rels": 5
+  },
+  "consul/ui/packages/consul-ui/app/styles/base/icons/icons/message-circle/index.scss": {
+   "fb": false,
+   "dg": false,
+   "err": 0,
+   "rels": 4
+  },
+  "consul/ui/packages/consul-ui/app/styles/base/icons/icons/mic-off/property-24.scss": {
+   "fb": false,
+   "dg": false,
+   "err": 0,
+   "rels": 1
+  },
+  "consul/ui/packages/consul-ui/app/styles/base/icons/icons/minimize-alt/keyframes.scss": {
+   "fb": false,
+   "dg": false,
+   "err": 0,
+   "rels": 5
+  },
+  "consul/ui/packages/consul-ui/app/styles/base/icons/icons/minus-square/property-16.scss": {
+   "fb": false,
+   "dg": false,
+   "err": 0,
+   "rels": 1
+  },
+  "consul/ui/packages/consul-ui/app/styles/base/icons/icons/minus-plain/placeholders.scss": {
+   "fb": false,
+   "dg": false,
+   "err": 0,
+   "rels": 2
+  },
+  "consul/ui/packages/consul-ui/app/styles/base/icons/icons/more-horizontal/index.scss": {
+   "fb": false,
+   "dg": false,
+   "err": 0,
+   "rels": 4
+  },
+  "consul/ui/packages/consul-ui/app/styles/base/icons/icons/music/placeholders.scss": {
+   "fb": false,
+   "dg": false,
+   "err": 0,
+   "rels": 2
+  },
+  "consul/ui/packages/consul-ui/app/styles/base/icons/icons/network/property-24.scss": {
+   "fb": false,
+   "dg": false,
+   "err": 0,
+   "rels": 1
+  },
+  "consul/ui/packages/consul-ui/app/styles/base/icons/icons/okta/property-24.scss": {
+   "fb": false,
+   "dg": false,
+   "err": 0,
+   "rels": 1
+  },
+  "consul/ui/packages/consul-ui/app/styles/base/icons/icons/pack-color/keyframes.scss": {
+   "fb": false,
+   "dg": false,
+   "err": 0,
+   "rels": 1
+  },
+  "consul/ui/packages/consul-ui/app/styles/base/icons/icons/notification-disabled/keyframes.scss": {
+   "fb": false,
+   "dg": false,
+   "err": 0,
+   "rels": 5
+  },
+  "consul/ui/packages/consul-ui/app/styles/base/icons/icons/packer/property-16.scss": {
+   "fb": false,
+   "dg": false,
+   "err": 0,
+   "rels": 1
+  },
+  "consul/ui/packages/consul-ui/app/styles/base/icons/icons/pause-circle/property-24.scss": {
+   "fb": false,
+   "dg": false,
+   "err": 0,
+   "rels": 1
+  },
+  "consul/ui/packages/consul-ui/app/styles/base/icons/icons/phone-off/keyframes.scss": {
+   "fb": false,
+   "dg": false,
+   "err": 0,
+   "rels": 5
+  },
+  "consul/ui/packages/consul-ui/app/styles/base/icons/icons/play-circle/property-16.scss": {
+   "fb": false,
+   "dg": false,
+   "err": 0,
+   "rels": 1
+  },
+  "consul/ui/packages/consul-ui/app/styles/base/icons/icons/plus-circle/index.scss": {
+   "fb": false,
+   "dg": false,
+   "err": 0,
+   "rels": 4
+  },
+  "consul/ui/packages/consul-ui/app/styles/base/icons/icons/port/keyframes.scss": {
+   "fb": false,
+   "dg": false,
+   "err": 0,
+   "rels": 5
+  },
+  "consul/ui/packages/consul-ui/app/styles/base/icons/icons/radio/property-16.scss": {
+   "fb": false,
+   "dg": false,
+   "err": 0,
+   "rels": 1
+  },
+  "consul/ui/packages/consul-ui/app/styles/base/icons/icons/provider/property-16.scss": {
+   "fb": false,
+   "dg": false,
+   "err": 0,
+   "rels": 1
+  },
+  "consul/ui/packages/consul-ui/app/styles/base/icons/icons/reload/property-24.scss": {
+   "fb": false,
+   "dg": false,
+   "err": 0,
+   "rels": 1
+  },
+  "consul/ui/packages/consul-ui/app/styles/base/icons/icons/rss/placeholders.scss": {
+   "fb": false,
+   "dg": false,
+   "err": 0,
+   "rels": 2
+  },
+  "consul/ui/packages/consul-ui/app/styles/base/icons/icons/rewind/property-16.scss": {
+   "fb": false,
+   "dg": false,
+   "err": 0,
+   "rels": 1
+  },
+  "consul/ui/packages/consul-ui/app/styles/base/icons/icons/scissors/property-24.scss": {
+   "fb": false,
+   "dg": false,
+   "err": 0,
+   "rels": 1
+  },
+  "consul/ui/packages/consul-ui/app/styles/base/icons/icons/shopping-bag/index.scss": {
+   "fb": false,
+   "dg": false,
+   "err": 0,
+   "rels": 4
+  },
+  "consul/ui/packages/consul-ui/app/styles/base/icons/icons/sidebar-show/placeholders.scss": {
+   "fb": false,
+   "dg": false,
+   "err": 0,
+   "rels": 2
+  },
+  "consul/ui/packages/consul-ui/app/styles/base/icons/icons/server/keyframes.scss": {
+   "fb": false,
+   "dg": false,
+   "err": 0,
+   "rels": 5
+  },
+  "consul/ui/packages/consul-ui/app/styles/base/icons/icons/shield-alert/property-16.scss": {
+   "fb": false,
+   "dg": false,
+   "err": 0,
+   "rels": 1
+  },
+  "consul/ui/packages/consul-ui/app/styles/base/icons/icons/skip-back/property-24.scss": {
+   "fb": false,
+   "dg": false,
+   "err": 0,
+   "rels": 1
+  },
+  "consul/ui/packages/consul-ui/app/styles/base/icons/icons/slash-square/keyframes.scss": {
+   "fb": false,
+   "dg": false,
+   "err": 0,
+   "rels": 5
+  },
+  "consul/ui/packages/consul-ui/app/styles/base/icons/icons/smile/property-16.scss": {
+   "fb": false,
+   "dg": false,
+   "err": 0,
+   "rels": 1
+  },
+  "consul/ui/packages/consul-ui/app/styles/base/icons/icons/source-file/placeholders.scss": {
+   "fb": false,
+   "dg": false,
+   "err": 0,
+   "rels": 2
+  },
+  "consul/ui/packages/consul-ui/app/styles/base/icons/icons/star-fill/keyframes.scss": {
+   "fb": false,
+   "dg": false,
+   "err": 0,
+   "rels": 5
+  },
+  "consul/ui/packages/consul-ui/app/styles/base/icons/icons/swap-vertical/keyframes.scss": {
+   "fb": false,
+   "dg": false,
+   "err": 0,
+   "rels": 5
+  },
+  "consul/ui/packages/consul-ui/app/styles/base/icons/icons/sub-left/index.scss": {
+   "fb": false,
+   "dg": false,
+   "err": 0,
+   "rels": 4
+  },
+  "consul/ui/packages/consul-ui/app/styles/base/icons/icons/sync/property-16.scss": {
+   "fb": false,
+   "dg": false,
+   "err": 0,
+   "rels": 1
+  },
+  "consul/ui/packages/consul-ui/app/styles/base/icons/icons/terminal/index.scss": {
+   "fb": false,
+   "dg": false,
+   "err": 0,
+   "rels": 4
+  },
+  "consul/ui/packages/consul-ui/app/styles/base/icons/icons/thumbs-up/placeholders.scss": {
+   "fb": false,
+   "dg": false,
+   "err": 0,
+   "rels": 2
+  },
+  "consul/ui/packages/consul-ui/app/styles/base/icons/icons/tools/property-24.scss": {
+   "fb": false,
+   "dg": false,
+   "err": 0,
+   "rels": 1
+  },
+  "consul/ui/packages/consul-ui/app/styles/base/icons/icons/triangle-fill/keyframes.scss": {
+   "fb": false,
+   "dg": false,
+   "err": 0,
+   "rels": 5
+  },
+  "consul/ui/packages/consul-ui/app/styles/base/icons/icons/twitch-color/index.scss": {
+   "fb": false,
+   "dg": false,
+   "err": 0,
+   "rels": 4
+  },
+  "consul/ui/packages/consul-ui/app/styles/base/icons/icons/user-circle-fill/placeholders.scss": {
+   "fb": false,
+   "dg": false,
+   "err": 0,
+   "rels": 2
+  },
+  "consul/ui/packages/consul-ui/app/styles/base/icons/icons/user-plus/property-16.scss": {
+   "fb": false,
+   "dg": false,
+   "err": 0,
+   "rels": 1
+  },
+  "consul/ui/packages/consul-ui/app/styles/base/icons/icons/union/property-16.scss": {
+   "fb": false,
+   "dg": false,
+   "err": 0,
+   "rels": 1
+  },
+  "consul/ui/packages/consul-ui/app/styles/base/icons/icons/type/placeholders.scss": {
+   "fb": false,
+   "dg": false,
+   "err": 0,
+   "rels": 2
+  },
+  "consul/ui/packages/consul-ui/app/styles/base/icons/icons/users/keyframes.scss": {
+   "fb": false,
+   "dg": false,
+   "err": 0,
+   "rels": 5
+  },
+  "consul/ui/packages/consul-ui/app/styles/base/icons/icons/vault/property-16.scss": {
+   "fb": false,
+   "dg": false,
+   "err": 0,
+   "rels": 1
+  },
+  "consul/ui/packages/consul-ui/app/styles/base/icons/icons/volume-x/keyframes.scss": {
+   "fb": false,
+   "dg": false,
+   "err": 0,
+   "rels": 5
+  },
+  "consul/ui/packages/consul-ui/app/styles/base/icons/icons/visibility-show/placeholders.scss": {
+   "fb": false,
+   "dg": false,
+   "err": 0,
+   "rels": 2
+  },
+  "consul/ui/packages/consul-ui/app/styles/base/icons/icons/watch/property-16.scss": {
+   "fb": false,
+   "dg": false,
+   "err": 0,
+   "rels": 1
+  },
+  "consul/ui/packages/consul-ui/app/styles/base/icons/icons/wifi/index.scss": {
+   "fb": false,
+   "dg": false,
+   "err": 0,
+   "rels": 4
+  },
+  "consul/ui/packages/consul-ui/app/styles/base/icons/icons/x-square-fill/property-24.scss": {
+   "fb": false,
+   "dg": false,
+   "err": 0,
+   "rels": 1
+  },
+  "consul/ui/packages/consul-ui/app/styles/base/icons/icons/x-diamond-fill/placeholders.scss": {
+   "fb": false,
+   "dg": false,
+   "err": 0,
+   "rels": 2
+  },
+  "consul/ui/packages/consul-ui/app/styles/base/icons/icons/zap-off/keyframes.scss": {
+   "fb": false,
+   "dg": false,
+   "err": 0,
+   "rels": 5
+  },
+  "consul/ui/packages/consul-ui/app/styles/routes/dc/peers/index.scss": {
+   "fb": false,
+   "dg": false,
+   "err": 0,
+   "rels": 2
+  },
+  "consul/ui/packages/consul-ui/app/styles/base/reset/base-variables.scss": {
+   "fb": false,
+   "dg": false,
+   "err": 0,
+   "rels": 0
+  },
+  "element-plus/docs/.vitepress/vitepress/styles/content/doc-content.scss": {
+   "fb": false,
+   "dg": false,
+   "err": 0,
+   "rels": 9
+  },
+  "element-plus/packages/theme-chalk/src/date-picker/utils.scss": {
+   "fb": false,
+   "dg": false,
+   "err": 0,
+   "rels": 1
+  },
+  "element-plus/packages/theme-chalk/src/input-otp.scss": {
+   "fb": false,
+   "dg": false,
+   "err": 10,
+   "rels": 42
+  },
+  "element-plus/packages/theme-chalk/src/avatar.scss": {
+   "fb": false,
+   "dg": false,
+   "err": 8,
+   "rels": 9
+  },
+  "element-plus/packages/theme-chalk/src/color-picker-panel.scss": {
+   "fb": false,
+   "dg": false,
+   "err": 10,
+   "rels": 47
+  },
+  "element-plus/packages/theme-chalk/src/overlay.scss": {
+   "fb": false,
+   "dg": false,
+   "err": 0,
+   "rels": 1
+  },
+  "element-plus/packages/theme-chalk/src/tour.scss": {
+   "fb": false,
+   "dg": false,
+   "err": 21,
+   "rels": 25
+  },
+  "element-plus/packages/theme-chalk/src/slider.scss": {
+   "fb": false,
+   "dg": false,
+   "err": 5,
+   "rels": 23
+  },
+  "hasura-engine/docs/src/components/Paperform/styles.module.scss": {
+   "fb": false,
+   "dg": false,
+   "err": 0,
+   "rels": 3
+  },
+  "hasura-engine/frontend/libs/console/legacy-ce/src/lib/components/Common/TableCommon/TableStyles.module.scss": {
+   "fb": false,
+   "dg": false,
+   "err": 0,
+   "rels": 6
+  },
+  "hasura-engine/frontend/libs/console/legacy-ce/src/lib/components/Services/Events/CronTriggers/ScheduledTriggers.scss": {
+   "fb": false,
+   "dg": false,
+   "err": 0,
+   "rels": 1
+  },
+  "hasura-engine/frontend/libs/console/legacy-ce/src/lib/components/Common/Common.module.scss": {
+   "fb": false,
+   "dg": false,
+   "err": 0,
+   "rels": 42
+  },
+  "nomad/ui/app/styles/charts/tooltip.scss": {
+   "fb": false,
+   "dg": false,
+   "err": 10,
+   "rels": 13
+  },
+  "nomad/ui/app/styles/components/exec-window.scss": {
+   "fb": false,
+   "dg": false,
+   "err": 11,
+   "rels": 23
+  },
+  "nomad/ui/app/styles/utils/structure-colors.scss": {
+   "fb": false,
+   "dg": false,
+   "err": 0,
+   "rels": 43
+  },
+  "nomad/ui/app/styles/core/columns.scss": {
+   "fb": false,
+   "dg": false,
+   "err": 0,
+   "rels": 8
+  },
+  "nomad/ui/app/styles/components/popover-menu.scss": {
+   "fb": false,
+   "dg": false,
+   "err": 7,
+   "rels": 6
+  },
+  "phpmyadmin/public/themes/metro/scss/_codemirror.scss": {
+   "fb": false,
+   "dg": false,
+   "err": 0,
+   "rels": 6
+  },
+  "phpmyadmin/public/themes/original/scss/_forms.scss": {
+   "fb": false,
+   "dg": false,
+   "err": 0,
+   "rels": 0
+  },
+  "phpmyadmin/public/themes/pmahomme/scss/_modal.scss": {
+   "fb": false,
+   "dg": false,
+   "err": 0,
+   "rels": 0
+  },
+  "pico/scss/components/_group.scss": {
+   "fb": false,
+   "dg": false,
+   "err": 128,
+   "rels": 2
+  },
+  "pico/scss/helpers/_functions.scss": {
+   "fb": false,
+   "dg": false,
+   "err": 153,
+   "rels": 5
+  },
+  "primer-css/src/avatars/avatar-parent-child.scss": {
+   "fb": false,
+   "dg": false,
+   "err": 0,
+   "rels": 6
+  },
+  "primer-css/src/color-modes/themes/dark_high_contrast.scss": {
+   "fb": false,
+   "dg": false,
+   "err": 0,
+   "rels": 1
+  },
+  "primer-css/src/layout/grid-offset.scss": {
+   "fb": false,
+   "dg": false,
+   "err": 60,
+   "rels": 1
+  },
+  "primer-css/src/marketing/support/variables.scss": {
+   "fb": false,
+   "dg": false,
+   "err": 340,
+   "rels": 65
+  },
+  "primer-css/src/support/mixins/misc.scss": {
+   "fb": false,
+   "dg": false,
+   "err": 0,
+   "rels": 6
+  },
+  "primer-css/src/utilities/visibility-display.scss": {
+   "fb": false,
+   "dg": false,
+   "err": 0,
+   "rels": 12
+  },
+  "r-pkgdown/inst/highlight-styles/kate.scss": {
+   "fb": false,
+   "dg": false,
+   "err": 0,
+   "rels": 0
+  },
+  "riverpod/website/src/components/Legend/DocuCode.scss": {
+   "fb": false,
+   "dg": false,
+   "err": 0,
+   "rels": 1
+  },
+  "spectre/src/_dropdowns.scss": {
+   "fb": false,
+   "dg": false,
+   "err": 0,
+   "rels": 5
+  },
+  "sass-spec/spec/libsass/unicode-bom/utf-16-little/input.scss": {
+   "fb": false,
+   "dg": false,
+   "err": 0,
+   "rels": 0
+  },
+  "spectre/src/_sliders.scss": {
+   "fb": false,
+   "dg": false,
+   "err": 16,
+   "rels": 18
+  },
+  "vault/ui/app/styles/components/clients-date-range.scss": {
+   "fb": false,
+   "dg": false,
+   "err": 5,
+   "rels": 0
+  },
+  "spectre/src/mixins/_shadow.scss": {
+   "fb": false,
+   "dg": false,
+   "err": 0,
+   "rels": 2
+  },
+  "vault/ui/app/styles/components/transform-edit.scss": {
+   "fb": false,
+   "dg": false,
+   "err": 0,
+   "rels": 3
+  },
+  "vault/ui/app/styles/components/page-header-old.scss": {
+   "fb": false,
+   "dg": false,
+   "err": 25,
+   "rels": 9
+  },
+  "vault/ui/app/styles/core/containers.scss": {
+   "fb": false,
+   "dg": false,
+   "err": 9,
+   "rels": 4
+  },
+  "vault/ui/app/styles/helper-classes/typography.scss": {
+   "fb": false,
+   "dg": false,
+   "err": 0,
+   "rels": 11
+  },
+  "wagtail/client/scss/_settings.scss": {
+   "fb": false,
+   "dg": false,
+   "err": 0,
+   "rels": 0
+  },
+  "wagtail/client/scss/components/forms/_select.scss": {
+   "fb": false,
+   "dg": false,
+   "err": 18,
+   "rels": 23
+  },
+  "wagtail/client/scss/components/_human-readable-date.scss": {
+   "fb": false,
+   "dg": false,
+   "err": 0,
+   "rels": 0
+  },
+  "wagtail/client/scss/overrides/_vendor.datetimepicker.scss": {
+   "fb": false,
+   "dg": false,
+   "err": 65,
+   "rels": 23
+  },
+  "wagtail/client/scss/components/_tag.scss": {
+   "fb": false,
+   "dg": false,
+   "err": 150,
+   "rels": 0
+  },
+  "wagtail/client/src/components/Draftail/blocks/MediaBlock.scss": {
+   "fb": false,
+   "dg": false,
+   "err": 12,
+   "rels": 11
+  },
+  "wagtail/wagtail/contrib/typed_table_block/static_src/typed_table_block/scss/typed_table_block.scss": {
+   "fb": false,
+   "dg": false,
+   "err": 0,
+   "rels": 11
+  }
+ }
+}
