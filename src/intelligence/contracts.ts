@@ -198,7 +198,18 @@ export interface ProjectStats {
   /** brain_file.is_test_file=1. Depends on the indexer's classifier, so a
    *  project whose tests are not recognisable counts as having none. */
   testFiles: number
+  /** Every file NOT flagged as a test — which is NOT the same as production code.
+   *  Read `toolingFiles` beside it before treating this as "shipped source". */
   productionFiles: number
+  /** W16: the part of `productionFiles` that is measurement/verification scaffolding
+   *  (a `script/`, `validation/` or `test/` path segment) rather than shipped code.
+   *  On this repository that is 4,649 + 863 of 5,880 TypeScript files, so a single
+   *  "not a test" count made a 93.7%-scaffolding corpus look like product source and
+   *  every ranking downstream (top call targets, orphans, complexity hotspots)
+   *  inherited it. */
+  toolingFiles: number
+  /** `productionFiles - toolingFiles`: files that are neither tests nor scaffolding. */
+  productionCodeFiles: number
   /** Per-language file/line/symbol counts, largest first. A file with no
    *  recorded language is reported as "unknown" rather than dropped. */
   languages: Array<{ language: string; files: number; linesOfCode: number; symbols: number }>
