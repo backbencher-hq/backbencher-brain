@@ -1886,6 +1886,25 @@ export async function parseFile(filePath: string, projectPath: string, context?:
           visibility: s.visibility || "public",
           parameters: s.parameters,
           returnType: s.returnType,
+          // ── api_contract_path IS READ FROM HERE, NOT FROM `metadata` ────────
+          //
+          // `parallel-indexer.ts`'s INSERT binds the `api_contract_path` column
+          // to `symbol.apiContractPath` — a TOP-LEVEL field of the record this
+          // mapper returns — so forwarding the key only inside the `metadata`
+          // block below would land it in `annotations` and leave the column
+          // NULL, which is the same one-hop-short shape the whole defect is.
+          // The analyzer already publishes it top-level (`real-typescript-analyzer`
+          // and java both emit `apiContractPath: apiContract.path`), so this
+          // carries the value the analyzer stated, under the name the store reads.
+          //
+          // A non-empty string or ABSENT, mirroring the symbol's own contract: the
+          // column is nullable, so `""` would publish an empty string where the
+          // analyzer said nothing, and absent is the honest spelling of "this
+          // symbol declares no API contract".
+          apiContractPath:
+            typeof (s as any).apiContractPath === "string" && (s as any).apiContractPath.length > 0
+              ? (s as any).apiContractPath
+              : undefined,
           qualifiedCalls: s.qualified_calls,
           complexity: s.complexity || s.metadata?.complexity || 1,
           ownerName: s.ownerName || s.scope,
@@ -2087,6 +2106,40 @@ export async function parseFile(filePath: string, projectPath: string, context?:
             // own emptiness test: `[]` and absent are one fact downstream, and
             // the store already writes NULL for both.
             if (Array.isArray(m.superTypes) && m.superTypes.length > 0) out.superTypes = m.superTypes
+
+            if (m.isOverride === true) out.isOverride = true
+            if (m.isGetter === true) out.isGetter = true
+            if (m.isSetter === true) out.isSetter = true
+            if (typeof m.apiContractPath === "string" && m.apiContractPath.length > 0) out.apiContractPath = m.apiContractPath
+
+            // ── FOUR SYMBOL COLUMNS THAT DIED AT THIS HOP ────────────────────
+            //
+            // `superTypes` above was not the only key this allowlist discarded. The
+            // symbol-cols lane traced the empty-column chain end to end and found that
+            // these four keys are PUBLISHED (isOverride by 16 analyzers, apiContractPath
+            // by 8, isGetter and isSetter by 2 and 1) and BOUND
+            // (`parallel-indexer.ts`'s INSERT names `is_override`, `is_getter`,
+            // `is_setter`, `api_contract_path`), and that the allowlist named none of
+            // them — so the binding read `undefined` and the four columns measured
+            // NULL on 214,235 of 214,235 symbols, uniformly, in every language. Same
+            // defect shape as `superTypes`: the reader is enumerable, there is exactly
+            // one of it, and the drop was one hop before the store.
+            //
+            // WHY `=== true` AND NOT `typeof === "boolean"`. These three are BOOLEANS,
+            // not arrays, and the rule this file already states for `superTypes` (`[]`
+            // and absent are one fact) has a sharper form here: `false` and ABSENT are
+            // two different facts, and the store already writes NULL for absent. A
+            // symbol carrying `isOverride: false` ("this is explicitly not an override")
+            // is not the same row as one that never said. Writing `false` through would
+            // collapse that distinction into a value no reader can tell from a
+            // declaration that was never classified — so a false value stays ABSENT,
+            // and true/false/absent remain three states downstream, not two.
+            //
+            // `apiContractPath` is the STRING case of the same rule: carried only when
+            // it is a non-empty string, because `parallel-indexer.ts` binds it to a
+            // nullable column and an empty string would publish "" where the analyzer
+            // said nothing.
+
             // PHP's receiver resolver reads these exact class identities and
             // canonical parents. Dropping them here would turn the worker path
             // back into leaf-name lookup while direct analyzer tests still pass.

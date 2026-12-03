@@ -1,0 +1,32 @@
+{
+  "fixtureId": "typescript/override-getter-setter-metadata",
+  "language": "typescript",
+  "authoredBeforeAnalyzerRun": true,
+  "rationale": "The worker's metadata allowlist is the ONLY hop between an analyzer's symbol.metadata and brain_symbol. isOverride, isGetter, isSetter and apiContractPath are PUBLISHED by analyzers (16, 2, 1 and 8 of them) and BOUND by parallel-indexer.ts's INSERT, but the allowlist named none of them, so all four columns measured NULL on 214,235 of 214,235 symbols. Every existing fixture calls ASTEngine.parseFile directly, which never crosses the worker boundary — so no gate in the repository could observe this seam, and the columns stayed empty while the analyzers and the binding were both correct. This fixture pins the flags on the ANALYZER's output; the store-side pin is script/m14/verify-worker-metadata-seam.ts, which runs the real worker parseFile. isOverride must survive as `true`; a symbol where the modifier is ABSENT must not acquire `isOverride: false`, because absent and false are two different facts downstream.",
+  "expectSymbols": [
+    {
+      "name": "area",
+      "kind": "property",
+      "ownerName": "Circle",
+      "note": "THE GETTER PIN. The accessor pair is ONE property symbol (the family contract pinned by typescript/accessor-pair), and it carries isGetter on the get half. An empty result here means the flag never reached this level."
+    },
+    {
+      "name": "describe",
+      "kind": "method",
+      "ownerName": "Circle",
+      "meta.isOverride": true,
+      "note": "THE OVERRIDE PIN. `override describe()` in a subclass carries the modifier. Without `meta.isOverride` this fixture would pass on a symbol that merely exists — which is the occurrence-is-not-emission gap, so the flag is what is asserted."
+    },
+    {
+      "name": "area",
+      "kind": "property",
+      "ownerName": "BaseShape",
+      "note": "THE NEGATIVE CONTROL. BaseShape declares the same accessor with NO `override` modifier, so it must not carry the flag. Paired with the Circle pin above, a hardcoded `isOverride: true` on every accessor fails this row."
+    },
+    {
+      "name": "BaseShape",
+      "kind": "class"
+    }
+  ],
+  "forbidRelationships": []
+}
