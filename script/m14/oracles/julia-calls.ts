@@ -208,9 +208,25 @@ export function deriveJuliaCallsTruth(root: any): JuliaCallsEdge[] {
     return modules.has(qualifier) && types.has(leaf)
   }
 
+  // ★ CONSTANTS ARE NOT CALLABLE — the truth side must know what the producer knows.
+  //
+  // The analyzer refuses these names at emission because they are julia's implicit CONSTANTS, not
+  // functions (`real-julia-analyzer.ts:186`, `IMPLICIT_OR_CONSTANT`), and a call row to one of them
+  // names nothing anyone can invoke. This oracle had no such guard, so `test/missing.jl` — a file whose
+  // entire subject is that `missing` is NOT callable, with the source text
+  // `@test_throws "…Missing are not callable" missing(1)` — produced a truth row the analyzer
+  // correctly declined, and the differential reported it as MISSING for two passes.
+  //
+  // MEASURED 2026-12-02: this and one interpolated `contains` source were the last two of julia's four
+  // residual MISSING rows. Both were the TRUTH side fabricating.
+  const IMPLICIT_OR_CONSTANT = new Set([
+    "nothing", "missing", "undef", "ARGS", "ENV", "C_NULL", "stdout", "stderr", "stdin",
+  ])
+
   const add = (target: string) => {
     const t = String(target ?? "").trim()
     if (!t) return
+    if (IMPLICIT_OR_CONSTANT.has(t)) return
     // The harness normalises targets to their last segment, and this oracle emits unique
     // (label, target) rows per file to mirror that: the analyzer side is collapsed the same way, and
     // one edge counted twice on one side and once on the other makes a number incomparable.
