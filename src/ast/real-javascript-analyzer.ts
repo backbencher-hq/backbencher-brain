@@ -1148,6 +1148,36 @@ export class RealJavaScriptAnalyzer implements ASTEngine.LanguageAnalyzer {
             const comments = this.collectComments(node)
             const dec = this.collectClassDecoratorDetails(node)
             const decorators = dec.names
+            // M60/SDJ-8 (wave 2, symbol columns): THE DIRECT SUPER TYPES, PUBLISHED.
+            //
+            // `metadata.superTypes` is the field pool-worker copies into
+            // `brain_symbol.super_types`, and that column is the ancestry the resolution
+            // machinery walks (`superTypesById` -> `ancestorsOf` in
+            // `member-owner-resolution.ts`, and the opening
+            // `if (supertypes.size === 0) return out` of `override-retarget.ts`).
+            //
+            // This lane published the `extends` EDGE and no `super_types` row — the same
+            // one-key-short seam the typescript twin had. The edge block below had to be
+            // read to name the base, so the parent list is resolved HERE, once, and the
+            // edge pushed below uses THIS value: one source of truth, published one level
+            // lower, which is the java lane's rule. An anonymous/call-shaped heritage with
+            // no nameable base contributes nothing (no row, and no `""` parent).
+            const heritageForSuper = this.findChildByType(node, "class_heritage")
+            const superTypes: string[] = []
+            if (heritageForSuper) {
+              const base = this.findChildByType(heritageForSuper, "identifier") ?? this.findChildByType(heritageForSuper, "member_expression")
+              if (base) {
+                const baseText = String(base.text ?? "")
+                const baseName = base.type === "member_expression" && !isPublishedNameShape(baseText)
+                  ? String(base.childForFieldName("property")?.text ?? baseText)
+                  : baseText
+                if (baseName.trim().length > 0) superTypes.push(baseName)
+              } else {
+                const shape = this.callShapedHeritageRows(heritageForSuper, name)
+                if (shape.base?.target) superTypes.push(shape.base.target)
+                for (const mix of shape.mixins) if (mix.target) superTypes.push(mix.target)
+              }
+            }
             symbols.push({
               name,
               kind: ASTEngine.SymbolKind.Class,
@@ -1163,6 +1193,7 @@ export class RealJavaScriptAnalyzer implements ASTEngine.LanguageAnalyzer {
                 // on (the M59 #860 contract the typescript twin already has).
                 ...(dec.lines.length > 0 ? { decoratorLines: dec.lines } : {}),
                 ...(dec.offsets.length > 0 ? { decoratorOffsets: dec.offsets } : {}),
+                ...(superTypes.length > 0 ? { superTypes: [...superTypes] } : {}),
               },
             })
             scopeStack.push({ name, kind: JSScopeKind.Class })
