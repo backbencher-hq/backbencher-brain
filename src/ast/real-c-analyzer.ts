@@ -358,6 +358,9 @@ const PREPROC_ATTRIBUTE_GUARDS = new Set<string>([
 
 import type { Node } from "web-tree-sitter"
 import { ASTEngine } from "./engine"
+// D10: the declared floor for "certain enough to be structural", shared with the
+// derivation in `evidence_tier.ts` rather than re-typed here.
+import { STRUCTURAL_FLOOR } from "../lsp/evidence_tier"
 
 // Pre-allocated lookup arrays — avoids per-node allocation overhead
 //
@@ -4802,6 +4805,31 @@ private isAttributeInternalCall(callNode: Node, fnNode: Node): boolean {
       // and the census run that shows the new count is what should prompt it --
       // not this comment.
       if (t === "instantiates") { md.evidenceClass = "structural"; continue }
+      // ── D10: A CONFIDENCE OF 1.0 CANNOT SIT ON A `usage_contextual` TIER ─────
+      //
+      // This fallthrough labelled every remaining kind `usage_contextual` while leaving the
+      // edge's confidence at whatever the resolver assigned — and for a `calls` row bound by
+      // an exact qualified or bare name match that is 1.0. The two fields then contradict
+      // each other: `usage_contextual` means "the target was inferred from how a name is
+      // used", and a 1.0 means "no inference happened".
+      //
+      // Measured on the production index: 403 `usage_contextual` calls at confidence 1.0,
+      // against 454,364 of the SAME tier at 0.9 — so the tier did not describe a weaker
+      // class of evidence, it described a missing branch. The binding bases on those 403
+      // were `i13-ranked` 17, `r1-qualified-name` 9, `r2-bare-name` 3 and 374 with no basis
+      // recorded: every one a resolution strategy, not a usage heuristic.
+      //
+      // A `calls` row is structural when it is certain and inferred when it is not, which is
+      // exactly the split `evidence_tier.ts` already derives for this kind
+      // (`STRUCTURAL_KINDS` + `STRUCTURAL_FLOOR`). Stating it here rather than leaving the
+      // default keeps the stored tier and the derived one in agreement.
+      if (t === "calls") {
+        // The threshold is `STRUCTURAL_FLOOR`, imported rather than re-typed: `evidence_tier.ts`
+        // derives this same kind from this same number, and two copies of a constant are how a
+        // stored tier and a derived tier start disagreeing.
+        md.evidenceClass = (md.confidence ?? 0) >= STRUCTURAL_FLOOR ? "structural" : "inferred"
+        continue
+      }
       md.evidenceClass = "usage_contextual"
     }
   }
