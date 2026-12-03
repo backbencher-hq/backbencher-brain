@@ -44,6 +44,10 @@ for (const t of EXPECTED_TABLES) check(`table ${t}`, tables.includes(t))
 // no dead git/pattern tables
 check("no brain_git_cooccurrence table", !tables.includes("brain_git_cooccurrence"))
 check("no brain_pattern table (dead: nothing wrote it; SR detection is live)", !tables.includes("brain_pattern"))
+// WAVE-2 tables lane: brain_query_cache had no writer and no reader (every column
+// unwritten; only DELETEs touched it) and was removed. Guard the removal so a
+// re-added DDL cannot slip back in unnoticed.
+check("no brain_query_cache table (dead: no writer, no reader)", !tables.includes("brain_query_cache"))
 
 // drizzle-declared indexes (from brain.sql.ts)
 const EXPECTED_INDEXES = [
