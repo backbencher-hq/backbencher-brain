@@ -257,14 +257,14 @@ Fixtures **104/104** · lane mutants **12 of 12 caught, 0 survived** · `tsc` **
 
 ### What this round did NOT finish, and its price
 
-1. **The whole-population `--index` arm did not complete in this turn.** It is the 95-minute run
-   (`2,449 s` at **10,000 of 12,394** files when the turn ended — the progress lines are in
-   `.jsaudit/index-arm/index-arm.err`, and the run was STOPPED, so no TOTAL row exists and no number
-   from it may be quoted). Until it lands, the declaration's
-   `population` string still says `parsed=12374 … index=no` and **clause 3 still refuses all 10
-   rulings.** The fix is committed; the re-derivation is not. Command:
-   `BB_CORPUS_ROOT=… npx tsx script/m14/incoming-gate.ts javascript js,mjs,cjs,jsx 0 --index --json`,
-   then `script/m14/sliced-declaration.ts --lang javascript … --write`.
+1. **DONE, and by the lead's route not mine.** The `--index` arm COMPLETED once the box was quiet.
+   My three attempts died at 2,000 / 4,000 / 10,000 of 12,394 — **all three were memory pressure, not
+   the lane**, and the chunked runner could not reach the arm until the lead wired `--index` through
+   it at `a1822c747`. **Two independent clean runs completed and agree digit-for-digit**
+   (1,655,324 edges · 233,355 resolved · 25,003 collRes · 105,320 ambDecl · 51,618 ambKind ·
+   448,657 unres · 124,138 extOK · 743,854 bindOK · 0 causeOK · **degraded 0**). The declaration is
+   re-derived from that arm and clause 3 passes: see §7. Evidence:
+   `.jsaudit/solo-verify.out` and `.jsaudit/index-arm/clean-rerun.out`.
 2. **The 666 was verified on the fixture, not re-counted at whole population** this round.
 3. **A second instrument gap, measured:** `script/m14/chunked-incoming.cjs:63` invokes the gate as
    `[lang, ext, "0", --repo=…]` and **never passes `--index`** — so the chunked fallback runner
