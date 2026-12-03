@@ -3079,8 +3079,25 @@ export class RealJuliaAnalyzer {
     // refuses it rather than publishing a key no lookup can match.
     if (node.type === "quote_expression") return this.quotedName(node)
     if (node.type === "macro_identifier") return macroNameOf(node.text)
-    // `var"…"` is a binding name, not a string expression.
-    if (node.type === "prefixed_string_literal") return node.text.trim()
+    // ★ ONLY `var"…"` IS A BINDING NAME (measured 2026-12-02, pass 3).
+    //
+    // This returned `node.text.trim()` for EVERY prefixed string, so `MIME"text/plain"` — a
+    // string-MACRO construction, not a binding — was published as a callee name and emitted as
+    //
+    //     calls  term -> MIME"text/plain"      (stdlib/Markdown/src/render/terminal/render.jl:210)
+    //
+    // **A target carrying a quote character cannot be an identifier**, and the row was the ONLY
+    // unexplained edge left in julia's whole 3,797-row differential. The oracle had the rule right
+    // (it returns "" for any prefix other than `var`) and the ANALYZER was the side fabricating one.
+    //
+    // The same file already states the correct rule 80 lines up, at `:2999` — *"`var"#_internal…"` is a
+    // NAME in Julia, not a string expression"* — so this was one branch applying a rule its sibling
+    // applied narrowly. The construct IS still published, correctly: as a `references` row to the type
+    // base `MIME`, which the tree supports and `typeExprName` derives.
+    if (node.type === "prefixed_string_literal") {
+      const t = node.text.trim()
+      return t.startsWith('var"') ? t : ""
+    }
     if (node.type === "operator") return node.text.trim()
     // A TYPED RECEIVER keeps its BINDING name: `(ft::UnionAll).var.ub` is a path whose first link is
     // the local `ft`, and the absence of this case dropped the whole head — the path then published
