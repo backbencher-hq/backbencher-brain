@@ -21,7 +21,7 @@ figure below names the one it came from.
 |---|---|---|---|---|
 | **P1** | the ER3 census draw | 3,939 | `script/m60/erlang-ontology-census.ts` — regenerate with `BB_CORPUS_ROOT=… npx tsx script/m60/erlang-ontology-census.ts` | **SUPERSEDED** for verdicts; retained because many ER-D rulings were made on it and re-deriving them is not free |
 | **P2** | the M14 dual lens | 4,326 | superseded by P3 | **SUPERSEDED, not deleted** — its rulings were re-verified on P3 |
-| **P3** | **the whole admitted population** | **4,465** | otp · rebar3 · elixir, `.erl`/`.hrl`, one process, untruncated dump | **CURRENT.** Every verdict in the analyzer doc is measured here |
+| **P3** | **the whole admitted population** | **4,465** (4,471 on disk at R69) | otp · rebar3 · elixir, `.erl`/`.hrl`, one process, untruncated dump | **CURRENT.** Every verdict in the analyzer doc is measured here |
 
 **P3 is a single process over the whole population, not a sum of per-repository runs.** That
 distinction matters: a per-repository sum cannot see a target declared in a sibling repository, and
@@ -31,8 +31,12 @@ The artifacts, all committed beside this page:
 
 | artifact | what it is |
 |---|---|
-| `validation/m14/measurements/erlang-final-gate-2026-11-29-d4.txt` | **CURRENT** whole-population arm, 140,317 DUMP rows (equal to ambiguous+unresolved — checked), 1,028,057 edges |
-| `validation/m14/measurements/erlang-cause-census-d4.json` | **CURRENT** exact partition of its 34,810-row residual |
+| `validation/m14/measurements/erlang-r69b.txt` | **CURRENT** whole-population arm after R69, 140,546 rows, 1,028,057 edges |
+| `validation/m14/measurements/erlang-cause-census-r69b.json` | **CURRENT** exact partition of its **19,900**-row residual |
+| `validation/m14/measurements/erlang-final-gate-2026-11-29-d4.txt` | the previous arm (34,810 wall), kept so the delta is re-derivable |
+| `validation/m14/measurements/erlang-cause-census-d4.json` | its partition (34,810) |
+| `validation/m14/measurements/erlang-r69.txt` | the R69 arm with the WRONG two-way split — kept because the correction rests on it |
+| `validation/m14/measurements/erlang-cause-census-r69.json` | its partition (33,600) |
 | `validation/m14/measurements/erlang-final-gate-2026-11-29-q2.txt` | the previous arm (same 34,810 wall, 8 fewer resolved edges), kept so the delta is re-derivable |
 | `validation/m14/measurements/erlang-cause-census-q2.json` | **CURRENT** exact partition of its 34,810-row residual |
 | `validation/m14/measurements/erlang-final-gate-2026-11-29-qb.txt` | the previous arm (44,886 wall), kept so the delta is re-derivable |
@@ -51,7 +55,10 @@ Newest first. Nothing here is edited in place: a superseded figure keeps its row
 | figure | old | new | why it moved | superseded by |
 |---|---|---|---|---|
 | unresolved wall | 265,730 | 44,886 | **Q-B**: a remote call's target spells `<module>:<name>/<arity>`; ER-D1's arity-losing half overturned by measurement | the `qb` arm |
-| unresolved wall | 44,886 | **34,810** | **Q2 + D-2 + D-3**: qualified TYPE references spell their arity; remote records name the record; qualified fun values spell theirs | the `q2` arm |
+| unresolved wall | 44,886 | 34,810 | **Q2 + D-2 + D-3**: qualified TYPE references spell their arity; remote records name the record; qualified fun values spell theirs | the `q2` arm |
+| unresolved wall | 34,810 | **19,900** | **R69**: all 11 predefined macros now carry a priced namespace claim instead of being filed as 'the corpus declares no such name' | the `r69b` arm |
+| `B2_bare_declared_nowhere_in_corpus` | 16,693 | **1,783** | R69 — the whole delta, and it is the same number as the wall's | the `r69b` arm |
+| verified claims (`extOK`) | 2 | **14,912** | R69 — a claimed edge is counted as verified external, which is what the claim asserts | the `r69b` arm |
 | `Q1_qualified_remote_call` | 231,623 | 10,649 | Q-B bound 220,844 of them | both arms |
 | the `q2` arm itself | superseded | **superseded by the `d4` arm** | D-4 landed AFTER it and added 8 resolved `calls` edges; a headline measured before a change describes the old code | `erlang-final-gate-2026-11-29-d4.txt` |
 | `Q2_qualified_reference` | 10,882 | **942** | Q2's arity-exact type spelling; the residue is the 1,689 rows no repository declares | the `q2` arm |
@@ -140,6 +147,107 @@ with 8 real sites — not to one with 37.**
 
 ---
 
+## 3c. R69 — the predefined macros, and the arithmetic that reconciles
+
+**The defect.** Erlang's preprocessor defines 11 macros for every compilation unit. All 11 were
+emitted as plain `references` edges with no claim, so the arbiter filed them under
+`B2_bare_declared_nowhere_in_corpus` — a statement that the corpus declares no such name — when the
+true statement is that this name is not a declaration and cannot be.
+
+**A wrong row is worse than a missing one.** A missing row is invisible to every column; this row
+was visible and believed, which is how it survived a full BOOM.
+
+### The measurement, three ways
+
+The delta was cross-checked against the same number in three independent columns of the arm, so a
+reader does not have to trust a single subtraction:
+
+| column | before (`d4`) | after (`r69b`) | delta |
+|---|---:|---:|---:|
+| unresolved wall | 34,810 | **19,900** | **−14,910** |
+| `B2_bare_declared_nowhere_in_corpus` | 16,693 | **1,783** | **−14,910** |
+| verified claims (`extOK`) | 2 | **14,912** | **+14,910** |
+
+All three are one number. The partition still closes exactly:
+
+```
+19,900 = Q1 10,649 + Q2 942 + F1 4,340 + B1 2,186 + B2 1,783     W1 0 · U0 0
+```
+
+### Two subtractions a reader will do, and why neither is a discrepancy
+
+**15,887 vs 14,910.** The disk holds **15,887** `?MACRO` occurrences; the analyzer emits **14,910**
+reference edges. The 977 difference is sites where the macro is not a standalone reference —
+either a call TARGET (`?MODULE:g()` becomes `calls -> mod:g/0` on the remote-call path, the half
+that already worked) or a module attribute (`-module(?FILE_SUITE)`).
+
+**Why the residual delta is the whole 14,910 and not a fraction.** A hypothesis that most of these
+were already resolving — `?MODULE` against the file's own `module` symbol — was tested against the
+pre-fix arm and REFUTED: `?MODULE` alone showed **11,032 unresolved** and `?FUNCTION_NAME` **2,668**,
+out of 14,910 predefined reference rows of which 14,910 were unresolved and **zero** resolved. The
+mechanism: the macro's TEXT is `MODULE` while the declaration is called `elixir`, so emitting the
+literal text names nothing; emitting the expanded value instead would manufacture a synthetic
+self-edge (`f -> f` for `?FUNCTION_NAME`) that no reader asked for.
+
+### The treatment, and why it is not a blanket waiver
+
+All 11 carry `languageNamespace: [...11]` + `languageNamespacePolicy: "strict-absent"`, verified by
+the arbiter against the declared list rather than the symbol table. Falsifiable in **four**
+directions, each checked:
+
+1. the fixture `erlang/predefined-macros-r69` goes **RED** when the claim is removed from the code
+   (verified: 33/34);
+2. its `forbid ?MYMAC … strict-absent` row fails the fixture if the analyzer claims every `?THING`;
+3. a name NOT in the list is **refuted** by the arbiter rather than sheltered (`externalRefuted`);
+4. over the whole corpus **zero** files `-define` a predefined name, so no site is silently excused
+   that is really a user macro.
+
+The first attempt split `?MODULE`/`?FUNCTION_NAME` out as "self-naming" so they would resolve. The
+arm proved that wrong (they still read 11,032 / 2,668) and it was collapsed into one rule. **The
+split arm is kept** (`erlang-r69.txt`, wall 33,600) because the correction rests on it.
+
+---
+
+## 3d. THE SWEEP for the same shape — what is NOT a defect, and why
+
+The owner asked whether anything else is treated as a name that is really a compiler-provided
+token. Four constructs were checked; **three are not defects and one is a different shape
+entirely.** Recording the NEGATIVE result matters as much as the positive one, because the
+temptation after R69 is to claim the next name-shaped builtin and be wrong.
+
+| construct | verdict | evidence |
+|---|---|---|
+| `-include` / `-include_lib` path | **not a name** — already `part_of` with `partRole: "library"` and `isInclude`, so no column reads it as a declaration | ER-D46; `verify-erlang-filescope-export.ts` |
+| `-define` body | **not a name** — a user macro may be defined here, in an `-include`d header, or nowhere, so its edge is the honest statement | R69's `?MYMAC` control |
+| record field (`#rec.field`) | **not a name** — emitted as `uses`/`contains` against the record, never as a free reference | probed: `f(R) -> R#r.a.` emits `uses:r`, `uses:a`, no bare `a` |
+| **builtin TYPE (`atom()`, `term()`, `string()`)** | **THE TRAP — must NOT be claimed** | **see below** |
+
+### Why builtin types look identical and are not
+
+They are the closest visual match in the language: 23,270 reference rows, of which **21,932 are
+AMBIGUOUS** rather than unresolved, which is the signal. The reason is decisive and was measured,
+not assumed: **`erlang.erl` itself declares them.**
+
+```erlang
+-type any()    :: any().
+-type arity()  :: arity().
+-type atom()   :: atom().
+-type binary() :: <<_:_*8>>.
+```
+
+`RECORDS`/types are DECLARABLE, so a claim asserting "no declaration can exist" would be **false**,
+and the arbiter would refute it the moment a project ships the declaration — which `erlang.erl`
+does, deliberately, because that is how OTP documents the builtin datatypes. **Six files in this
+corpus declare a builtin-named type.** A predefined MACRO cannot be declared by anything; a builtin
+type can, and in this corpus is.
+
+So the sweep's honest answer to "is there a second occurrence of this shape?" is **no**. The
+distinction is exactly the one the programme keeps arriving at: the question is not whether a name
+looks builtin, it is whether **a declaration of it is possible**. For the 11 macros it is not. For
+the builtin types it is, and the corpus proves it.
+
+---
+
 ## 4. THE STORE LAYER — what the lane publishes versus what is persisted
 
 This is a REPORT, not a defect in the lane. It is here because a reader tracing an `exports` row
@@ -206,6 +314,8 @@ pointing at nothing.
 ## 7. WHAT WOULD FALSIFY THIS PAGE
 
 - **The wall falls further** without a corresponding change in an instrument → suspect the census.
+- **A predefined macro reappears in `B2`** → the claim was dropped from `processMacroUse`; the
+  fixture `erlang/predefined-macros-r69` fails, and `verify-erlang-macros.ts` prints the count.
 - **`W1` becomes non-zero** → the residual moved into the resolver and every "declined" class must
   be re-derived; `erlang-cause-census.ts` has `--fail-nonzero-w1` for exactly this.
 - **`U0` becomes non-zero** → the partition is no longer exact; the instrument exits 11.
