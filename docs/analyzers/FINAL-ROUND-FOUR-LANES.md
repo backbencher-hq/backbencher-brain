@@ -3878,3 +3878,43 @@ partition: 232,389 + 104,332 + 439,519 + 723,062 + 122,203 = 1,621,505  EXACT
 **This is the sixth magnitude this round that was too high:** css 150→11 · scss 27→16 · html 9→1 ·
 erlang 1,210→14,910 (that one too *low*) · JS 3.5%→1.40% · **JS 1,209,332→543,851**. **And the one that was too low
 was also the one nobody audited** — the same lesson from the other side.
+
+## R87 — the 17-file gap between the two arms is reconciled EXACTLY, and both numbers were right
+
+The direct run said `parsed=12394/12394 across 93 repos`; the chunked runner summed to `12,411 files / 94 repos`.
+**That looked like a population disagreement. It is not — the two arms count different things and the arithmetic
+closes to the digit:**
+
+```
+tracked .js/.mjs/.cjs/.jsx across the corpus (git ls-files)      12,411 files / 93 repos
+  − 1 tracked-but-absent-or-unreadable
+  − 16 over the 1 MB cap (largest 3.x MB)
+= 12,394 files      <- the ADMITTED population the gate reports and the verdict is measured over
+```
+
+**Direct reports ADMITTED (12,394); chunked sums ENUMERATED (12,411).** The 94th repo line is `pb-grpc 14 files,
+0 edges` — enumerated by the runner, contributing nothing the gate resolves. **Edge count 1,621,505 and residual
+543,851 are IDENTICAL on both arms, which is the number that matters.**
+
+**The distinction is now written down because it will be asked again:** *an enumerated population is not an
+admitted one.* A lane that quotes 12,411 is quoting the file tree; a lane that quotes 12,394 is quoting what the
+gate could actually read. **Both are true; only one is the verdict's scope.**
+
+## R88 — javascript's declaration now stands on the `--index` arm and covers the residual EXACTLY
+
+```
+8 counted causeRulings, population: parsed=12394/12394 admitted=12394 exts=js,mjs,cjs,jsx index=yes  (MATCHES the gate)
+sum of counts = 543,851   vs  gate residual 543,851   ->  COVERS, to the digit
+
+345,289  calls_targets_not_decidable_from_the_published_name
+176,846  uses_targets_not_decidable_from_the_published_name
+ 16,825  imports_targets_not_decidable_from_the_published_name
+  3,613  instantiates_targets_not_decidable_from_the_published_name
+    864  exports_targets_not_decidable_from_the_published_name
+    366  references_targets_not_decidable_from_the_published_name
+     40  extends_targets_not_decidable_from_the_published_name
+      8  renders_targets_not_decidable_from_the_published_name
+```
+
+**The previous declaration's 10 rulings summed to 1,209,332 on `index=no`. These 8 sum to 543,851 on `index=yes`.
+The lane's residual fell 665,481 (−55.0%) without a single analyzer change** — **the entire overcount was the arm.**
