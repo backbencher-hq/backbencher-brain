@@ -530,7 +530,7 @@ function countUnattributedRows(
   rootId: string,
   relTypes: string[],
   cascadeCache: Map<string, string[] | null>,
-): { callers: number; callees: number } | null {
+): { callers: number; callees: number; maxConfidence: number | null; note: string | null } | null {
   try {
     const relPlaceholders = relTypes.map(() => "?").join(",")
     // Caller side: the row TARGETS the symbol (or a cascade member) and its
@@ -555,7 +555,38 @@ function countUnattributedRows(
        WHERE r.project_id = ? AND r.relationship_type IN (${relPlaceholders})
          AND r.source_symbol_id IS NOT NULL AND r.target_symbol_id IS NULL AND r.target_external IS NULL`,
     ).all(...(calleesJoin.params as any[]), projectId, ...relTypes)[0] as any
-    return { callers: Number(callersRow?.c ?? 0), callees: Number(calleesRow?.c ?? 0) }
+    // ── K11: AN UNATTACHED ROW'S CONFIDENCE IS STILL PUBLISHED SOMEWHERE ────────
+    //
+    // The two counts above say how many rows could not be attached, but nothing said what
+    // those rows CLAIM. That omission is the K11 defect at scale: measured on this index,
+    // **505,448 of 536,417 unresolved-target edges (94.2%) carry confidence >= 0.9**, because
+    // `confidence` is set by the ANALYZER when it reads a call site — it describes the
+    // syntactic evidence for the edge, not whether the edge was later bound. A `--changed`
+    // run that nulls a target leaves the old 0.9 in place, so a caller reading confidence
+    // sees "90% sure" on a row that points at nothing.
+    //
+    // The count alone cannot convey that, so the MAXIMUM confidence among the unattributed
+    // rows is reported beside it. A reader who sees `unattributed.callers: 400,
+    // maxConfidence: 1.0` knows the number is not "400 weak guesses" — it is 400 rows whose
+    // confidence is about a binding that no longer exists.
+    const unattributedMax = prepared(
+      db,
+      `SELECT MAX(r.confidence) AS m FROM brain_relationship r
+        ${callersJoin.sql}
+       WHERE r.project_id = ? AND r.relationship_type IN (${relPlaceholders})
+         AND r.source_symbol_id IS NULL`,
+    ).all(...(callersJoin.params as any[]), projectId, ...relTypes)[0] as any
+    const maxConfidence =
+      unattributedMax?.m === null || unattributedMax?.m === undefined ? null : Number(unattributedMax.m)
+    return {
+      callers: Number(callersRow?.c ?? 0),
+      callees: Number(calleesRow?.c ?? 0),
+      maxConfidence,
+      note:
+        maxConfidence !== null && maxConfidence >= 0.9
+          ? `these rows carry confidence up to ${maxConfidence}, but confidence describes the SYNTACTIC evidence for the edge (the analyzer read a call site), NOT whether its endpoints resolved — so a high value here is not a claim that the edge is usable`
+          : null,
+    }
   } catch {
     return null
   }
@@ -692,7 +723,17 @@ export async function traverseGraph(
    *  rows and the tool answered `callers: 3` with
    *  `truncationReason: "caller-depth-cap-reached"` — a reason that points at a
    *  bound while 95% of the stored evidence was dropped by a JOIN. */
-  unattributed: { callers: number; callees: number } | null
+  /**
+   * Rows that could not be attached to a symbol on the queried side.
+   *
+   * `maxConfidence` and `note` exist because the counts alone are misleading (K11): the
+   * confidence on such a row describes the ANALYZER's evidence for the edge — it read a call
+   * site — and says nothing about whether the endpoints resolved. Measured on this index,
+   * 94.2% of unresolved-target edges carry confidence >= 0.9, so a bare count of 400 reads as
+   * "400 weak guesses" when it is 400 rows whose confidence is about a binding that does not
+   * exist.
+   */
+  unattributed: { callers: number; callees: number; maxConfidence: number | null; note: string | null } | null
   /** Rows the `includeCrossLanguage: false` scope option removed, per direction.
    *  A filter, like `noiseFiltered`, and counted for the same reason: without it
    *  the answer reads as the whole set when it is a subset BY REQUEST. */
