@@ -3723,3 +3723,47 @@ machinery, and a lane cannot fix it from inside its own file.
 **Both are now recorded as gate/store defects with owners rather than as lane walls.** Adding `.erl`/`.hrl` to
 `PROJECT_INDEX_EXTENSIONS` is a shared-machinery change and therefore the lead's, not a lane's — it is the
 next item after the eight slots have reported.
+
+# THE STANDING GOAL — all 50 languages, TWO lanes at a time
+
+Written down so nothing is lost when a session compacts. The owner's rule, verbatim: *"two lanes at a time, so
+that the memory is not exhausted… once the two lanes are done, each and everything verified, measured, then we
+will get back to the remaining languages under you, one by one until all of them are complete."*
+
+**This supersedes the earlier eight-slot instruction. Concurrency is 2.**
+
+## State of the fleet
+
+**Merged and BOOM (4):** `css` · `scss` · `html` · `erlang` — pinned at `refs/boom/{css,scss,html,erlang}`.
+
+**Live (2 of 2):**
+
+| lane | branch | commits | what it has actually found |
+| --- | --- | ---: | --- |
+| **fsharp** | `analyzer/FSHARP-wave4` | 4 | **largest ruling gap in the fleet: 711,698 residual / 2,235 ruled (0.3%)**. Its own census control caught a **46% undercount**. Dump reached **16 of 26** repositories (139,475 rows), then deduplicated. Checked the JS double-count lead in its own lane and **proved it absent** — a negative result |
+| **javascript** | `analyzer/JS-residual` | 4 | **82.4% of 1,468,022 edges unresolved, all priced.** Its heritage counterfactual's **first two arms were broken and read "0 moved"** (sampling leaves repos incomplete; planted values carried the null-byte separator `Modal\0BaseComponent`). With the separator stripped: **170 of 4,839 declined→resolved (3.5%)** — part of the "wall" was the analyzer's own separator leaking into a name |
+
+**Priority queue after those two**, ordered by unpriced residual gap:
+`php` 165,319 (2 commits preserved at `backup/php`) · `julia` 128,343 (0 ruled) · `scala` 390,565 · then the
+remaining 42.
+
+## Rules that survived the compaction
+
+- **Probe by execution, never by reading.** Every claim gets a **negative control** that fires when the defect is
+  planted. **A check that cannot fail is not evidence** — this programme has produced five such checks.
+- **Never carry a count forward.** Re-measure. `css 150→11` (case-fold) · `scss 27→16` (substring test) ·
+  `html 9→1` (query strings in filenames) · `erlang 1,210→14,910`. **Every un-re-measured magnitude has been
+  wrong, and always too high.**
+- **Worktree only.** Never `git checkout/restore/reset/clean`. Revert one file with `git show HEAD:path > path`.
+- **Commit early and often** — nine lane turns have died mid-run this round; only committed work survived.
+- Commits are authored by the repository owner. **No agent attribution, no co-author trailer.**
+- **m14 census instruments are BUN scripts** — `import.meta.dir` is `undefined` under tsx.
+
+## Open shared-machinery defects (the lead's, not a lane's)
+
+1. **`PROJECT_INDEX_EXTENSIONS` has no `.erl`/`.hrl`** (`src/ast/parallel-indexer.ts:1834`, verified). An Erlang
+   reference to a macro declared in a separate header **cannot cross files**, so `?assertError` in `u.erl` cannot
+   see `assertError` in `h.hrl`. That is why those rows read **ambiguous rather than unresolved** — the name IS
+   declared, in another file, and the project cannot connect them. **The analyzer was right; the store is the gap.**
+2. **html's 63,448 `FILE_IN_CORPUS` edges** — `facts.files` is built from `admitted` only (`incoming-gate.ts:630`),
+   so the file a claim names is structurally absent from the table that would verify it.
