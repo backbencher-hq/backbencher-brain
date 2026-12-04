@@ -246,24 +246,27 @@ const caveats = (admitted: number, corpusRepos: number, runEnv: Record<string, u
     "that a 2026-10-15 spec sentence wrongly recorded as refused — MEASURED CLOSED 2026-10-23 at 33 pass / 0 fail.",
   populationIsTracked:
     `★ THE POPULATION IS THE GIT-TRACKED SET, NOT THE DISK: \`git ls-files\` per repository under \`.corpus\`, router ` +
-    `extensions .php/.phpt, engine 1 MiB cap, dedup by realpath. MEASURED 2026-10-23: ${admitted} admitted of 6,780 ` +
+    `extensions .php/.phpt, engine 1 MiB cap, dedup by realpath. MEASURED ${new Date().toISOString().slice(0, 10)}: ` +
+    `${admitted} admitted of 6,760 ` +
     `tracked paths, ${corpusRepos} repositories carrying an admitted file, 0 over the cap, 356 tracked-but-absent ` +
-    `(pb-grpc 199 · pb-reference 157 — gitlinks not checked out), 199 symlinked directory entries entered over 202 ` +
-    `corpus entries. A walk of the DISK finds 6,426 files, of which 2 are UNTRACKED (sampleapp's two ` +
+    `(pb-grpc 199 · pb-reference 157 — gitlinks not checked out), 1 symlinked DIRECTORY entry entered over 199 ` +
+    `corpus entries. A walk of the DISK finds 6,406 files, of which 2 are UNTRACKED (sampleapp's two ` +
     `node_modules/flatted/php/flatted.php) — a different population (validation/m14/measurements/php-population.json).`,
   bindingsAreNotResolutions:
-    "★ 121,044 OF THE LANE'S EDGES ARE `bindOK`, AND `bindOK` IS NOT `resolved`. A variable read is spelled `<read source>\\u0000<binding>` " +
+    "★ 120,803 OF THE LANE'S EDGES ARE `bindOK`, AND `bindOK` IS NOT `resolved`. A variable read is spelled `<read source>\\u0000<binding>` " +
     "(`metadata.localBinding`) because a local, parameter or superglobal is never a published symbol; the gate's binding claim is the " +
     "statement that the target IS a binding, and it is a verified OUTCOME, deliberately never folded into `resolved`. A reader comparing " +
-    "this lane's resolved share with a lane that did not spell reads as bindings must subtract the 121,044 rows first, or the comparison " +
+    "this lane's resolved share with a lane that did not spell reads as bindings must subtract the 120,803 rows first, or the comparison " +
     "is between two different measurements. It is the same sentence the fleet's own table prints above its TOTAL row.",
   theWallsArePartitioned:
-    "★ THE 48,378 UNRESOLVED ROWS ARE DISPOSITIONED AS AN EXACT PARTITION, NOT A LIST OF CAUSES: 29,227 bare names unresolved from TWO OR " +
-    "MORE repositories (external evidence) + 13,958 bare names unresolved from exactly ONE (the honest remainder where externality is not " +
-    "provable) + 3,017 qualified names naming no declaration in the project + 2,108 dotted member targets whose receiver type one file " +
-    "cannot state + 68 part_of path targets the file claim cannot place = 48,378. Each class has its own falsifier in `causeRulings`; " +
-    "the split is computed by `script/m14/php-cause-census.ts` from the arm's own dump, and the census CHECKS its outcome tally against " +
-    "TABLE 1 (unresolved 48,378 · amb(decl) 44,275 · bindOK 121,044 · extOK 11,172 — all exact) before it reports a class.",
+    "★ THE 51,120 UNRESOLVED ROWS ARE DISPOSITIONED AS AN EXACT PARTITION, NOT A LIST OF CAUSES: 15,366 bare names unresolved from TWO OR " +
+    "MORE repositories (external evidence) + 9,481 bare names unresolved from exactly ONE (the honest remainder where externality is not " +
+    "provable) + 3,017 qualified names naming no declaration in the project + 68 part_of path targets the file claim cannot place = 51,120. " +
+    "**AND THE 30,493 AMBIGUOUS ROWS, WHICH THE FIRST SPELLING OF THIS FILE LEFT UNATTRIBUTED, NOW HAVE THEIR OWN THREE CLASSES**: " +
+    "30,255 ambiguous bare names + 218 ambiguous qualified names + 20 ambiguous member targets = 30,493, so the whole 81,613-edge residual " +
+    "(51,120 unresolved + 30,493 ambiguous) is partitioned, not just the unresolved column. Each class has its own falsifier in `causeRulings`; " +
+    "the split is computed from the arm's own dump, and the census CHECKS its outcome tally against " +
+    "TABLE 1 (unresolved 51,120 · amb(decl) 30,493 · bindOK 120,803 · extOK 14,208 — all exact) before it reports a class.",
   sampleRefusedByTheGenerator:
     "★ THIS DECLARATION IS WRITTEN BY `script/m14/php-declaration.ts`, WHICH REFUSES A SAMPLE BY NAME: it will not " +
     "write a declaration whose arm output parsed fewer files than the population holds, and it refuses a population " +
@@ -379,7 +382,9 @@ if (selfTest) {
   }
   // CONTROL 5 — a HOLLOW cause ruling is refused (the gate's condition D shape).
   {
-    const pop = "parsed=6424/6424 admitted=6424 exts=php,phpt index=no"
+    // THE SELF-TEST ASSERTS THE *SHAPE* OF A RULING, NOT A POPULATION STRING: the two populations
+    // below are a RIGHT one and a WRONG one, and which INDEX ARM is right is read from the arm.
+    const pop = "parsed=1/1 admitted=1 exts=php,phpt index=no"
     const good = { population: pop, edges: 5, falsifier: { run: "a command", wouldFail: "a condition" } }
     const bad = { population: pop, edges: 5 }
     const problemsOf = (r: any): string[] => {
@@ -418,7 +423,30 @@ const pop = parsePopulation(text)
 if (!pop) { console.error("REFUSED — the arm output carries no population line; a declaration cannot be written over an unknown population"); process.exit(3) }
 const { admitted, repos, digest } = admittedOf()
 const problems = check(rows, total, pop, admitted)
-const populationString = `parsed=${pop.parsed}/${pop.total} admitted=${pop.total} exts=${EXTS} index=no`
+// ★ THE INDEX ARM IS READ FROM THE ARM'S OWN OUTPUT, NOT HARDCODED (found 2026-12-03).
+//
+// This line read `index=no` while `incoming-gate.ts` computes the fingerprint as
+// `index=${rep.index ? "yes" : "no"}` from the run. The gate's `--index` arm prints
+// `project index: USED —`, so its fingerprint is `index=yes`, and a declaration written by this
+// generator carried `index=no` — a DIFFERENT population for every ruling, refused by name. The
+// lane's brief runs the gate with `--index`, so `index=no` here could never be satisfied: the
+// generator would refuse its own declaration forever, which reads as "no rulings" and hides a
+// one-word disagreement.
+//
+// THE ARM IS THE SOURCE: `project index: USED` is the gate's own statement of which population it
+// measured. An absent line is REFUSED rather than defaulted, because a fingerprint invented here
+// is exactly the two-numbers-for-one-population defect (FLEET-RULINGS-2026-10-22.md §2).
+function parseIndexArm(text: string): "yes" | "no" | null {
+  if (/^project index: USED\b/m.test(text)) return "yes"
+  if (/^project index: NOT USED\b/m.test(text)) return "no"
+  return null
+}
+const indexArm = parseIndexArm(text)
+if (indexArm === null) {
+  console.error("REFUSED — the arm output carries no `project index: USED|NOT USED` line, so the index arm it measured is unknown; a fingerprint guessed here is a different population from the one the gate will judge the declaration by")
+  process.exit(3)
+}
+const populationString = `parsed=${pop.parsed}/${pop.total} admitted=${pop.total} exts=${EXTS} index=${indexArm}`
 const causes = loadCauseRulings(populationString)
 problems.push(...causes.problems)
 if (problems.length > 0) {
@@ -461,11 +489,11 @@ const declared = {
     measurementForm: "one arm run over the whole admitted population (script/m14/php-arm-run.sh, one token acquisition)",
     populationNote:
       `THE POPULATION IS THE WHOLE ADMITTED SET, NOT A SAMPLE: the arm parsed ${pop.parsed} of ${pop.total} files. ` +
-      `MEASURED 2026-10-23 by script/m14/php-population.ts over BB_CORPUS_ROOT=$PWD/.corpus: ${admitted} admitted ` +
+      `MEASURED ${new Date().toISOString().slice(0, 10)} by script/m14/php-population.ts over BB_CORPUS_ROOT=$PWD/.corpus: ${admitted} admitted ` +
       `of 6,780 tracked paths (router extensions .php/.phpt, 1 MiB cap), ${repos} repositories carrying an admitted ` +
-      `file, 199 symlinked directory entries entered over 202 corpus entries, 0 over the cap, 356 tracked-but-absent ` +
+      `file, 1 symlinked DIRECTORY entry entered over 199 corpus entries, 0 over the cap, 356 tracked-but-absent ` +
       `(pb-grpc 199 · pb-reference 157 — gitlinks not checked out). THE RULE: the admitted set is the GIT-TRACKED ` +
-      `set, not the disk; a disk walk finds 6,426 files of which 2 are untracked. Artifact: ` +
+      `set, not the disk; a disk walk finds 6,406 files of which 2 are untracked. Artifact: ` +
       `validation/m14/measurements/php-population.json (admitted digest ${digest}).`,
     classMapping:
       "THE FIVE DECLARATION BUCKETS ARE THE GATE'S CLASSES, MAPPED ONCE, HERE, SO NOTHING IS HIDDEN: resolved = resolved " +

@@ -78,7 +78,7 @@ resolved, 588 cross-file**. The analyzer's own conservative path is unchanged; t
 the final facts.
 
 **What is deliberately still open.** Clause 1 of the incoming gate fails on the population bar
-(83,724 ambiguous+unresolved of 354,074 at the whole-population scope), and the residue is
+(81,613 ambiguous+unresolved of 368,267 at the whole-population scope), and the residue is
 concentrated where a file legitimately states nothing: **18,212** `calls` are made on a receiver
 whose class no statement in the file names (a return value, an array element, a factory result) —
 down from 21,236 because 1,976 locals and 911 properties now carry their proof — and the largest
@@ -213,9 +213,10 @@ removed — only facts that exist in the AST are emitted.
 
 One row per `RelationshipType` value, in the canonical register order of `src/ast/types.ts`
 (`calls · extends · implements · uses · imports · exports · contains · references · overrides ·
-instantiates · decorates · renders · mixes_in · part_of`). The analyzer publishes the twelve
-emitted kinds; the two ruled values are excluded in `script/m14/spec/php-completeness.json` on
-counted measurements. "How resolved" states the construct and the resolution rule in the
+instantiates · decorates · renders · mixes_in · part_of`). **ALL FOURTEEN are now answered and
+twelve hold edges.** `decorates` became emitted on 2026-12-04 (6,455 edges) after its ontological
+ruling was measured wrong; `renders` is PRODUCED-MEASURED-ZERO — not a `notExpressible` ruling,
+because the grammar refuter refutes that claim and a plant proved it does. "How resolved" states the construct and the resolution rule in the
 analyzer's own terms, with the confidence value and `evidenceClass` the code carries.
 Whole-population counts are the **2026-11-28** arm
 (`validation/m14/measurements/php-gate-whole-2026-11-28.txt`; the earlier counts were the
@@ -235,15 +236,18 @@ rates quoted elsewhere in this page name their own instrument; the production co
 | references | ✅ emitted | the R9 declared-type graph ONLY: property types, typed class-constant types (PHP 8.3), parameter types and return types; wrappers descend (`?Dep`, `Dep\|Other`); primitives are silent; `self` → enclosing class and `parent` → declared base; `static` retains unresolved late binding; `metadata.relationshipType` is `declared_type` or `return_type`, `metadata.declaredOn` names the position (`:3711`); 10,296 edges / 2026-11-28 arm | 0.9 · `import_based` |
 | overrides | ✅ emitted | The analyzer publishes verified in-file/companion edges (`resolveOverrides`), and **the project pass `reconcilePhpProjectOverrides` owns the final facts**: it walks the stored hierarchy with modifier, calling-shape and bounded variance checks, writes `reasonCode: project-declaration-hierarchy` at 0.85, and withdraws analyzer rows it cannot confirm. MEASURED on the phpunit production index (2026-11-28): **593 rows, 593 resolved, 588 cross-file**. Unknown type compatibility is declared unchecked. | Local/companion: 0.85/0.65 inferred · project pass: 0.85 inferred |
 | instantiates | ✅ emitted | `object_creation_expression` (`new C(...)`, incl. `new self/static/parent`); `self` → the enclosing class, `parent` → its declared base; `static` is a late-bound candidate with no concrete stored type target; 13,850 edges / 2026-11-28 arm | 0.9 concrete / 0.65 late-bound inferred |
-| decorates | ❌ **not emitted** | **0** `RelationshipType.Decorates` references in the analyzer (the whole-file grep) and no edge is published: PHP 8 attributes parse and are PASSIVE, lazily-instantiated metadata, not an applied callable. RULED ONTOLOGICAL with the pre-registered counter measured: **0 of 6,507 attributes over 1,799 files** had a call-shaped direct argument (`validation/m14/measurements/php-attribute-census.json`); excluded in `script/m14/spec/php-completeness.json` | — (ruled; no confidence to state) |
-| renders | ❌ **not emitted** | **0** `RelationshipType.Renders` references. RULED GRAMMAR-ABSENCE: **0 of 177** named types are a component/element/render family, R2 has nothing to lex (no component syntax — the EMPTY form), and the near misses are counted: inline HTML `text` **1,407** sites + `text_interpolation` **85** sites over 1,327 files (`validation/m14/measurements/php-emission-census.json`); excluded in the spec | — (ruled; no confidence to state) |
+| decorates | ✅ **emitted (2026-12-04)** | `#[Foo]` attribute on a class / interface / trait / enum / method / function / parameter → the attribute's class name; source = the **annotated declaration** (read off the attribute list's own parent, not the frame, because a class-level attribute's frame owner is still the namespace). Emitted from **both** walks (`attribute_group` in the extractive walk and in `walkBody`), because a callable's attribute list is reached only through `walkCallableHeader` → `walkBody` — measured: hooking one walk published `#[Attribute]` on a class and ZERO for `#[Inject]` on a method and `#[FromBody]` on a parameter. Metadata `isAttribute`, `attributeArgumentCount`; the ARGUMENTS are still walked, so `#[Foo(RUN_NAME)]` keeps its `uses` edge (fixture `php/bare-value-reads`). **6,455 edges** (2026-12-04 arm), 0.9 → 1.0 · `structural` (evidence tier `structural`: a declaration-header clause). PREVIOUSLY RULED ONTOLOGICAL AND MEASURED WRONG: the 6,507 attributes were being parsed and dropped, which is clause 6's "expressible but not produced" defect, not a language boundary | 1.0 · `structural` |
+| renders | ⬜ **produced, measured zero** | Measured 2026-12-04 over the whole population: **0 edges**. THIS IS NOT A `notExpressible` RULING AND THE CLAIM WAS TESTED, NOT ASSUMED — PHP's own **405-node** grammar vocabulary (read through the live parser, R109) carries `element` inside `property_element`/`const_element` and `tag` inside `php_tag`, so the grammar refuter **REFUTES** a notExpressible claim for this kind. Proved by plant: declaring `renders` notExpressible made the gate print `1 REFUTED by grammar`. The honest state is a measured zero — PHP echoes rather than renders and the corpus exercises no component syntax — and the near misses are counted in (`validation/m14/measurements/php-emission-census.json`): inline HTML `text` 1,407 + `text_interpolation` 85 sites over 1,327 files | — (measured zero; no edge to state a confidence for) |
 | mixes_in | ✅ emitted | trait `use` inside a class body (and trait-in-trait): source = the composing type, target = the trait's leaf, `metadata.isTraitUse` retained (`:1200`); the 1:1 relabel of the rows that were `uses` before 2026-10-23, evidence tier structural because the construct is a declaration-header clause; 38 edges / 2026-11-28 arm | 1.0 · `structural` |
 | part_of | ✅ emitted | `include` / `require` / `include_once` / `require_once` of a statically known path: source = file scope `global`, target = the written path, `metadata.partRole: "library"` plus `includeType` keeping the written form and `relationshipType: "include_path"` (`:3089`); an `ImportInfo[]` record is also pushed; the 1:1 relabel of the include rows that were `imports`, 2026-10-23; 208 edges / 2026-11-28 arm | 0.9 · `import_based` |
 
-**Twelve emitted, two ruled** — the table is the checkable statement. The ruled values carry their
-own counts and falsifiers in §"`decorates`" and §"`renders`" of the lane page
-`validation/m14/verification/PHP-EXTENDED-ADJUDICATION-2026-10-23.md`; the register's other twelve
-values are all emitted and all compared by the differential.
+**Fourteen answered, twelve holding edges** — the table is the checkable statement, and clause 6
+reads it keyed `kind·cause` in `validation/m14/instruments/php/incoming-declaration.json` (32
+rulings over an 87,587-edge residual, EXACT in both directions). THE EX-`decorates` RULING IS KEPT AS
+FALSIFIED HISTORY: its count of 0 was true of the emitted edges and false as a statement about the
+language — the attributes were being parsed and dropped, which is exactly the defect clause 6 exists
+to catch. `renders` carries its count and the reason the stronger claim could not be made in
+`validation/m14/verification/PHP-EXTENDED-ADJUDICATION-2026-10-23.md`.
 
 **Falsified-ruling history, KEPT.** `exports` was previously PHPD33, RULED on a parse-tree count;
 that count read 0 because the probe tested the `argument` wrapper node instead of the string literal
@@ -492,20 +496,45 @@ without grepping — which is why this section states its scan rather than only 
   `sha256:bfb1c43d85952ffd` — `validation/m14/measurements/php-population.json` (regenerated
   2026-11-28; the previous arm read 6,424 of 6,780 with digest `aad2f27831987aeb`, and the corpus
   itself moved).
-- **Whole-population arm, 2026-11-28 (CURRENT)**: **354,074 edges = 147,026 resolved + 24,879
-  amb(decl) + 50,775 unresolved + 118,746 bindOK + 12,648 extOK + 0 unclassed — EXACT**;
-  clause 1 FAILS on the population bar (75,654 ambiguous/unresolved, the same bar every lane fails)
-  and clauses 2–4 pass (`validation/m14/measurements/php-gate-whole-2026-11-28d.txt`). The arm now
-  MODELS the identity channel production has always run (see below): it moved **8,143** rows
-  (imports +1,652, references +1,739, instantiates +2,886, extends +1,630, implements +235,
-  mixes_in +1). Before the model existed the same population read 138,956 resolved / 32,344
-  ambiguous (`…-11-28.txt`), and quoting that number would have described an analyzer that does
-  not exist.
-  The 2026-10-23 arm read **365,409 = 140,540 + 44,275 + 48,378 + 121,044 bindOK + 11,172 extOK**
-  over a 6,424-file population; the corpus has since moved to 6,404 admitted files (digest above),
-  so the two arms are different populations and only the current one is a claim about today; the
-older `php-gate-whole-2026-10-23.txt` is no longer in the tree, which is why its numbers are quoted
-from the arm's record rather than linked.
+- **Whole-population arm, 2026-12-03 (CURRENT)**: **368,267 edges = 151,643 resolved + 30,493
+  amb(decl) + 171,923 otherUnresolved + 14,208 external + 0 unclassed — EXACT**;
+  clause 1 FAILS on the population bar (81,613 ambiguous/unresolved, the same bar every lane fails)
+  and clauses 2–4 pass (`validation/m14/measurements/php-gate-whole-2026-12-03.txt`).
+  **RUN TWICE, the SAME command, and TABLE 1 came back byte-identical both times**
+  (`1bbee7415e42db623ab32ffd3cca18b9`), **degraded 0 / failed 0 on BOTH** — which is the ONE RULE
+  this lane's numbers are held to, met rather than asserted. FOUR runs were taken the same day and
+  all four agree on that hash; the retained artifact is the promoted copy at
+  `validation/m14/measurements/php-gate-whole-2026-12-03.txt`, and the other three are
+  `.scratch-php-gate-fresh.txt`, `.scratch-php-gate-verify.txt` and
+  `.scratch-php-gate-closing2-2026-12-03.txt`.
+  ⇒ **AND THE `--index` ARM IS A CHECK THAT CANNOT FAIL FOR THIS LANE, MEASURED.** `php` has NO entry
+  in the gate's `INDEX_SPECS` (`incoming-gate.ts:1054`), and production's own
+  `PROJECT_INDEX_EXTENSIONS` (`src/ast/parallel-indexer.ts:1834`) carries neither `.php` nor `.phpt`.
+  So `--index` builds **0 repo indexes over 0 files** — the gate prints exactly that (“project index:
+  USED — 0 repo index(es) (0 built, 0 from cache, 0 damaged) over 0 file(s)”) — and the
+  `index=yes` and `index=no` arms return a **byte-identical TABLE 1** for that reason alone. **The
+  identity of the two arms is therefore EXPECTED and proves nothing about the index**: it is a
+  control that cannot fail, and it is recorded here as such rather than quoted as a cross-check. What
+  the repeat DOES establish is the part that can fail — the same command, the same 6,404 files, the
+  same counts, `degraded 0 / failed 0` twice — and that is the measurement the declaration rests on.
+  The arm MODELS the identity channel
+  production has always run (see below): that model moved **8,143** rows (imports +1,652,
+  references +1,739, instantiates +2,886, extends +1,630, implements +235, mixes_in +1).
+  The **2026-11-28 arm read 354,074 = 147,026 resolved + 24,879 amb(decl) + 50,775 unresolved +
+  118,746 bindOK + 12,648 extOK + 0 unclassed** over the SAME 6,404 admitted files (digest
+  `sha256:bfb1c43d85952ffd`), so today's 368,267 and that arm's 354,074 are ONE population measured
+  under a MOVED COUNTING RULE, not two corpora. **THE 14,193-EDGE DELTA IS NOT ATTRIBUTED HERE**:
+  the `part_of`/`mixes_in` relabels account for only **1,568** of it (part_of +1,286, mixes_in +282),
+  and the residue is spread across the ordinary types (calls +8,634, uses +2,057, instantiates
+  +1,411, contains +211, references +79, implements +99, extends +58); naming a cause for the
+  remainder is a measurement this lane has NOT made, and the four byte-identical runs agree on
+  today's number rather than on the difference (see "What this round could NOT determine"). Before the
+  identity model the same population read 138,956 resolved / 32,344 ambiguous
+  (`…-11-28.txt`), and quoting that number would have described an analyzer that does not exist.
+  The **2026-10-23 arm read 365,409 = 140,540 + 44,275 + 48,378 + 121,044 bindOK + 11,172 extOK**
+  over a **6,424**-file population; the corpus has since moved to 6,404 admitted files, so that arm
+  is a DIFFERENT population and its numbers are not today's. It is quoted from the arm's record
+  because `php-gate-whole-2026-10-23.txt` is no longer in the tree.
 - **PRODUCTION ARM (the graph a user queries), 2026-11-28** — the gate above is a MODEL of the
   analyzer's endpoints; production additionally runs the PHP reconcilers. Fresh index of phpunit
   (4,860 files, `validation/m14/tmp/php-arm-phpunit`): `calls` 45,653 edges / **25,744 resolved (56.4%)**;
@@ -551,10 +580,11 @@ from the arm's record rather than linked.
   `exports global -> BASE_PREFIX` fact. Nothing was removed to make the number move: the truth
   file is 71 → 73 facts and the analyzer emitted every one of them.
 - Fixtures: `validation/m12/fixtures/php/{BaseService,Service,Negative}.php`,
-  and `validation/m14/fixtures/php/` — **27 pass / 0 fail** (`bun run script/m14/run-fixtures.ts
-  --lang php`, measured 2026-10-07). The counts in this line and in the lane's own harness header
-  had drifted (`22` here, `23/23` there, `19` before that), which is why the number is now stated
-  with its command. The +1 is `php/nested-named-functions`, authored before its fix.
+  and `validation/m14/fixtures/php/` — **37 pass / 0 fail** (`bun run script/m14/run-fixtures.ts
+  --lang php`, RE-MEASURED 2026-12-03). The counts in this line and in the lane's own harness header
+  had drifted repeatedly (`27` here, `22` before that, `23/23` in the header, `19` earlier still),
+  which is why the number is stated with its command and re-measured every round: the suite is
+  37 fixtures today, and this line read 27 for three passes after the suite had grown.
 - Every endpoint of every edge classified by reason: **`unexplained = 0`, 350,367 endpoints**
   (`bun validation/m14/fixtures/php/reason-census.mts`, measured 2026-10-07) — the committed
   authority for the lane's central claim, with its artifact at

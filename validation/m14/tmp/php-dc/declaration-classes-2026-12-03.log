@@ -1,0 +1,64 @@
+PHP DECLARATION CLASSES — .scratch-php-gate-fresh.txt
+residual 81,613 · classes 9 · sum 81,613 · path-shaped unclassed 0 · refuted 0
+control: EXACT — every residual row carries its class's fact
+
+class                                     rows  targets  repos  outcomes
+ambiguousBareName                        30255     1306      6  {"ambBoth":7054,"ambDeclOnly":23201}
+declaredButWithdrawnMultiRepo            15549      185      6  {"unresolved":15549}
+bareNameDeclaredNowhereMultiRepo         15366      245      8  {"unresolved":15366}
+bareNameDeclaredNowhereSingleRepo         9481     1083      8  {"unresolved":9481}
+declaredButWithdrawnSingleRepo            7639     2156      5  {"unresolved":7639}
+qualifiedNameDeclaredNowhere              3017      512      6  {"unresolved":3017}
+ambiguousQualifiedName                     218       25      3  {"ambDeclOnly":218}
+partOfPathNotClaimable                      68       39      5  {"unresolved":68}
+ambiguousMemberTarget                       20        4      1  {"ambDeclOnly":4,"ambBoth":16}
+
+GROUP TOTALS: declaredNowhere 27864 · declaredButWithdrawn 23188 · ambiguous 30493 · partOfPath 68 · sum 81613
+  RESIDUAL 81613 = unresolved 51120 + ambiguous 30493  (the gate's 51,120 + 30,493)
+
+SAMPLES PER CLASS:
+  [ambiguousBareName]
+    calls gql-graphql-php gql-graphql-php/.php-cs-fixer.php:6 -> name :: 48 declarations
+    calls gql-graphql-php benchmarks/DeferredBench.php:38 -> then :: 7 declarations
+    calls gql-graphql-php benchmarks/DeferredBench.php:37 -> then :: 7 declarations
+    calls gql-graphql-php benchmarks/DeferredBench.php:36 -> then :: 7 declarations
+  [declaredButWithdrawnMultiRepo]
+    calls gql-graphql-php gql-graphql-php/.php-cs-fixer.php:3 -> create :: decls 12 — the project declares it, so the row is NOT external
+    calls gql-graphql-php event-loop/graphql.php:15 -> run :: decls 1 — the project declares it, so the row is NOT external
+    calls gql-graphql-php http-server/graphql.php:21 -> run :: decls 1 — the project declares it, so the row is NOT external
+    calls gql-graphql-php Error/Error.php:92 -> __construct :: decls 100 (own file holds a copy) — the project declares it, so the row is NOT external
+  [bareNameDeclaredNowhereMultiRepo]
+    calls FSharp.Formatting php/markdown.php:306 -> $method :: 0 declarations · 3 repos
+    calls FSharp.Formatting php/markdown.php:574 -> $method :: 0 declarations · 3 repos
+    calls FSharp.Formatting php/markdown.php:631 -> $method :: 0 declarations · 3 repos
+    calls cloogle.org frontend/api.php:30 -> prepare :: 0 declarations · 3 repos
+  [bareNameDeclaredNowhereSingleRepo]
+    calls FSharp.Formatting php/markdown.php:79 -> remove_filter :: 0 declarations · 1 repo
+    calls FSharp.Formatting php/markdown.php:80 -> remove_filter :: 0 declarations · 1 repo
+    calls FSharp.Formatting php/markdown.php:81 -> remove_filter :: 0 declarations · 1 repo
+    calls FSharp.Formatting php/markdown.php:82 -> add_filter :: 0 declarations · 1 repo
+  [declaredButWithdrawnSingleRepo]
+    calls FSharp.Formatting php/markdown.php:222 -> _initDetab :: decls 1 (own file holds a copy) — the project declares it, so the row is NOT external
+    calls FSharp.Formatting php/markdown.php:293 -> detab :: decls 1 (own file holds a copy) — the project declares it, so the row is NOT external
+    calls FSharp.Formatting php/markdown.php:522 -> unhash :: decls 1 (own file holds a copy) — the project declares it, so the row is NOT external
+    calls FSharp.Formatting php/markdown.php:1065 -> outdent :: decls 1 (own file holds a copy) — the project declares it, so the row is NOT external
+  [qualifiedNameDeclaredNowhere]
+    imports gql-graphql-php event-loop/graphql.php:8 -> Amp\Future :: 0 declarations of the FQN
+    imports gql-graphql-php http-server/graphql.php:8 -> Amp\Http\Server\DefaultErrorHandler :: 0 declarations of the FQN
+    imports gql-graphql-php http-server/graphql.php:9 -> Amp\Http\Server\Request :: 0 declarations of the FQN
+    imports gql-graphql-php http-server/graphql.php:10 -> Amp\Http\Server\RequestHandler\ClosureRequestHandler :: 0 declarations of the FQN
+  [ambiguousQualifiedName]
+    imports nvim-treesitter php/namespaces.php:15 -> Foo\Bar :: 2 declarations of the FQN
+    imports phpmyadmin app/services.php:36 -> PhpMyAdmin\Http\Middleware :: 32 declarations of the FQN
+    imports phpmyadmin app/services_controllers.php:20 -> PhpMyAdmin\Controllers\Database :: 15 declarations of the FQN
+    imports phpmyadmin app/services_controllers.php:23 -> PhpMyAdmin\Controllers\Export :: 3 declarations of the FQN
+  [partOfPathNotClaimable]
+    part_of FSharp.Formatting php/markdown.php:168 -> smartypants.php :: no claim
+    part_of gql-graphql-php benchmarks/shim.php:7 -> __DIR__/../vendor/autoload.php :: no claim
+    part_of gql-graphql-php 00-hello-world/graphql.php:12 -> __DIR__/../../vendor/autoload.php :: no claim
+    part_of gql-graphql-php 01-blog/graphql.php:9 -> __DIR__/../../vendor/autoload.php :: no claim
+  [ambiguousMemberTarget]
+    overrides phpunit generator/abstract_class.phpt:38 -> Foo.one :: 2 declarations of the dotted spelling
+    overrides phpunit generator/abstract_class.phpt:75 -> Foo.two :: 2 declarations of the dotted spelling
+    overrides phpunit generator/class.phpt:38 -> Foo.bar :: 76 declarations of the dotted spelling
+    overrides phpunit generator/class.phpt:75 -> Foo.baz :: 6 declarations of the dotted spelling

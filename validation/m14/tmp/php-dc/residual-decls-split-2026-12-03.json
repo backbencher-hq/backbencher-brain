@@ -1,0 +1,34 @@
+{
+  "language": "php",
+  "from": ".scratch-php-gate-fresh.txt",
+  "residual": 81613,
+  "classified": 81545,
+  "unclassed": 68,
+  "tally": {
+    "bareName|unres|decls0": 24847,
+    "bareName|unres|decls1|ownFile": 49,
+    "bareName|amb|decls2+": 30255,
+    "bareName|unres|decls2+": 17133,
+    "qualifiedName|unres|decls0": 3017,
+    "bareName|unres|decls1": 2951,
+    "bareName|unres|decls2+|ownFile": 957,
+    "memberTarget|unres|decls2+|ownFile": 2097,
+    "qualifiedName|amb|decls2+|ownFile": 1,
+    "qualifiedName|amb|decls2+": 217,
+    "memberTarget|unres|decls1|ownFile": 1,
+    "memberTarget|amb|decls2+|ownFile": 20
+  },
+  "samples": [
+    "calls FSharp.Formatting php/markdown.php:222 -> _initDetab :: decls 1 (own file)",
+    "calls FSharp.Formatting php/markdown.php:293 -> detab :: decls 1 (own file)",
+    "calls FSharp.Formatting php/markdown.php:522 -> unhash :: decls 1 (own file)",
+    "calls FSharp.Formatting php/markdown.php:1065 -> outdent :: decls 1 (own file)",
+    "calls FSharp.Formatting php/markdown.php:1069 -> outdent :: decls 1 (own file)",
+    "calls FSharp.Formatting php/markdown.php:1099 -> outdent :: decls 1 (own file)",
+    "calls FSharp.Formatting php/markdown.php:1336 -> unhash :: decls 1 (own file)",
+    "calls gql-graphql-php gql-graphql-php/.php-cs-fixer.php:3 -> create :: decls 12 (other file)",
+    "calls gql-graphql-php event-loop/graphql.php:15 -> run :: decls 1 (other file)",
+    "calls gql-graphql-php http-server/graphql.php:21 -> run :: decls 1 (other file)"
+  ],
+  "generated": "2026-12-03T07:57:08.407Z"
+}

@@ -1,0 +1,164 @@
+{
+  "language": "php",
+  "generated": "2026-12-03T07:09:03.673Z",
+  "from": ".scratch-php-gate-fresh.txt",
+  "dumpDigest": "sha256:df4c6a6ea186ea306129dddb7cae6c7ed7da1e1c42a566898ae9de5b8e8493d4",
+  "dump": {
+    "rows": 216624,
+    "unresolvedRows": 51120,
+    "ambiguousRows": 30493,
+    "tableUnresolved": 51120,
+    "control": []
+  },
+  "unresolved": {
+    "total": 51120,
+    "byClass": {
+      "bareName": {
+        "rows": 45937,
+        "targets": 2421,
+        "repos": 8,
+        "multiRepoRows": 30110,
+        "singleRepoRows": 15827,
+        "multiRepoTargets": 234,
+        "samples": [
+          "calls FSharp.Formatting php/markdown.php:79 -> remove_filter",
+          "calls FSharp.Formatting php/markdown.php:80 -> remove_filter",
+          "calls FSharp.Formatting php/markdown.php:81 -> remove_filter",
+          "calls FSharp.Formatting php/markdown.php:82 -> add_filter",
+          "calls FSharp.Formatting php/markdown.php:83 -> add_filter",
+          "calls FSharp.Formatting php/markdown.php:84 -> add_filter",
+          "calls FSharp.Formatting php/markdown.php:85 -> add_filter",
+          "calls FSharp.Formatting php/markdown.php:86 -> add_filter",
+          "calls FSharp.Formatting php/markdown.php:87 -> add_filter",
+          "calls FSharp.Formatting php/markdown.php:89 -> remove_filter",
+          "calls FSharp.Formatting php/markdown.php:90 -> remove_filter",
+          "calls FSharp.Formatting php/markdown.php:91 -> add_filter"
+        ]
+      },
+      "partOfPathTarget": {
+        "rows": 68,
+        "targets": 39,
+        "repos": 5,
+        "multiRepoRows": 20,
+        "singleRepoRows": 48,
+        "multiRepoTargets": 3,
+        "samples": [
+          "part_of FSharp.Formatting php/markdown.php:168 -> smartypants.php",
+          "part_of gql-graphql-php benchmarks/shim.php:7 -> __DIR__/../vendor/autoload.php",
+          "part_of gql-graphql-php 00-hello-world/graphql.php:12 -> __DIR__/../../vendor/autoload.php",
+          "part_of gql-graphql-php 01-blog/graphql.php:9 -> __DIR__/../../vendor/autoload.php",
+          "part_of gql-graphql-php 02-schema-definition-language/graphql.php:12 -> __DIR__/../../vendor/autoload.php",
+          "part_of gql-graphql-php 03-standard-server/graphql.php:12 -> __DIR__/../../vendor/autoload.php",
+          "part_of gql-graphql-php event-loop/graphql.php:6 -> __DIR__/../../../../vendor/autoload.php",
+          "part_of gql-graphql-php http-server/graphql.php:6 -> __DIR__/../../../../vendor/autoload.php",
+          "part_of gql-graphql-php event-loop/graphql.php:6 -> __DIR__/../../../../vendor/autoload.php",
+          "part_of gql-graphql-php http-server/graphql.php:6 -> __DIR__/../../../../vendor/autoload.php",
+          "part_of gql-graphql-php hello-world-http-server/graphql.php:12 -> __DIR__/../../../../vendor/autoload.php",
+          "part_of gql-graphql-php 05-type-config-decorator/graphql.php:3 -> __DIR__/vendor/autoload.php"
+        ]
+      },
+      "qualifiedName": {
+        "rows": 3017,
+        "targets": 512,
+        "repos": 6,
+        "multiRepoRows": 689,
+        "singleRepoRows": 2328,
+        "multiRepoTargets": 30,
+        "samples": [
+          "imports gql-graphql-php event-loop/graphql.php:8 -> Amp\\Future",
+          "imports gql-graphql-php http-server/graphql.php:8 -> Amp\\Http\\Server\\DefaultErrorHandler",
+          "imports gql-graphql-php http-server/graphql.php:9 -> Amp\\Http\\Server\\Request",
+          "imports gql-graphql-php http-server/graphql.php:10 -> Amp\\Http\\Server\\RequestHandler\\ClosureRequestHandler",
+          "imports gql-graphql-php http-server/graphql.php:11 -> Amp\\Http\\Server\\Response",
+          "imports gql-graphql-php http-server/graphql.php:12 -> Amp\\Http\\Server\\SocketHttpServer",
+          "imports gql-graphql-php http-server/graphql.php:16 -> Psr\\Log\\NullLogger",
+          "imports gql-graphql-php http-server/graphql.php:18 -> Amp\\ByteStream\\buffer",
+          "imports gql-graphql-php amphp-v3/schema.php:7 -> Amp\\Future",
+          "imports gql-graphql-php amphp-v3/schema.php:12 -> Amp\\async",
+          "imports gql-graphql-php event-loop/graphql.php:8 -> Amp\\Loop",
+          "imports gql-graphql-php http-server/graphql.php:8 -> Amp\\Http\\Server\\HttpServer"
+        ]
+      },
+      "memberTarget": {
+        "rows": 2098,
+        "targets": 1087,
+        "repos": 3,
+        "multiRepoRows": 0,
+        "singleRepoRows": 2098,
+        "multiRepoTargets": 0,
+        "samples": [
+          "uses gql-graphql-php Error/Error.php:196 -> Error.isClientSafe",
+          "uses gql-graphql-php Executor/Executor.php:53 -> Executor.defaultFieldResolver",
+          "uses gql-graphql-php Executor/Executor.php:69 -> Executor.defaultArgsMapper",
+          "uses gql-graphql-php Executor/Executor.php:180 -> Executor.defaultFieldResolver",
+          "uses gql-graphql-php Executor/Executor.php:181 -> Executor.defaultArgsMapper",
+          "uses gql-graphql-php Definition/EnumType.php:262 -> EnumType.astNode",
+          "uses gql-graphql-php Definition/EnumType.php:268 -> EnumType.extensionASTNodes",
+          "uses gql-graphql-php Definition/InputObjectType.php:106 -> InputObjectType.isOneOf",
+          "uses gql-graphql-php Definition/InputObjectType.php:181 -> InputObjectType.parseValue",
+          "uses gql-graphql-php Definition/InputObjectType.php:182 -> InputObjectType.parseValue",
+          "uses gql-graphql-php Definition/InputObjectType.php:251 -> InputObjectType.astNode",
+          "uses gql-graphql-php Definition/InputObjectType.php:257 -> InputObjectType.extensionASTNodes"
+        ]
+      }
+    },
+    "byLabelClass": {
+      "calls": {
+        "bareName": 41888
+      },
+      "part_of": {
+        "partOfPathTarget": 68
+      },
+      "uses": {
+        "bareName": 1730,
+        "memberTarget": 2098
+      },
+      "imports": {
+        "qualifiedName": 3017,
+        "bareName": 459
+      },
+      "instantiates": {
+        "bareName": 309
+      },
+      "references": {
+        "bareName": 1187
+      },
+      "extends": {
+        "bareName": 175
+      },
+      "mixes_in": {
+        "bareName": 22
+      },
+      "implements": {
+        "bareName": 167
+      }
+    },
+    "partOfClaimKinds": {
+      "-": 68
+    }
+  },
+  "ambiguous": {
+    "rows": 30493,
+    "byLabel": {
+      "calls": 25707,
+      "uses": 3631,
+      "imports": 605,
+      "instantiates": 382,
+      "references": 61,
+      "extends": 79,
+      "overrides": 20,
+      "implements": 8
+    },
+    "byOutcome": {
+      "ambBoth": 7070,
+      "ambDeclOnly": 23423
+    }
+  },
+  "dumpOutcomes": {
+    "bindingVerified": 120803,
+    "unresolved": 51120,
+    "externalVerified": 14208,
+    "ambBoth": 7070,
+    "ambDeclOnly": 23423
+  }
+}

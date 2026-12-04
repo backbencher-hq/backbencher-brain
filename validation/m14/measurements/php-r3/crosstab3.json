@@ -1,0 +1,285 @@
+{
+ "language": "php",
+ "generated": "2026-12-04T18:59:24.244Z",
+ "from": "validation/m14/measurements/php-r3/run3.log",
+ "corpusRoot": "<corpus-root>/bb_tests/repositories",
+ "population": "parsed=6404/6404 admitted=6404 exts=php,phpt index=no",
+ "arm": {
+  "residual": 87587,
+  "tableResidual": 87587,
+  "edges": 374722
+ },
+ "controls": {
+  "residual": {
+   "crossTab": 87587,
+   "table1": 87587,
+   "exact": true
+  },
+  "closure": {
+   "cells": 87587,
+   "byKind": 87587,
+   "byCause": 87587,
+   "residual": 87587,
+   "exact": true
+  }
+ },
+ "problems": [],
+ "residual": 87587,
+ "byKind": {
+  "calls": 67595,
+  "uses": 7459,
+  "decorates": 5974,
+  "imports": 4081,
+  "references": 1248,
+  "instantiates": 691,
+  "extends": 254,
+  "implements": 175,
+  "part_of": 68,
+  "mixes_in": 22,
+  "overrides": 20
+ },
+ "byCause": {
+  "ambiguous": 34906,
+  "bareNameMultiRepo": 30617,
+  "bareNameSingleRepo": 16861,
+  "qualifiedNameNowhere": 3017,
+  "memberReceiverUnknown": 2098,
+  "partOfPathUnclaimed": 68,
+  "ambiguousMember": 20
+ },
+ "cells": {
+  "calls·ambiguous": 25707,
+  "calls·bareNameMultiRepo": 29442,
+  "calls·bareNameSingleRepo": 12446,
+  "decorates·ambiguous": 4433,
+  "decorates·bareNameMultiRepo": 77,
+  "decorates·bareNameSingleRepo": 1464,
+  "extends·ambiguous": 79,
+  "extends·bareNameMultiRepo": 132,
+  "extends·bareNameSingleRepo": 43,
+  "implements·ambiguous": 8,
+  "implements·bareNameMultiRepo": 60,
+  "implements·bareNameSingleRepo": 107,
+  "imports·ambiguous": 605,
+  "imports·bareNameMultiRepo": 16,
+  "imports·bareNameSingleRepo": 443,
+  "imports·qualifiedNameNowhere": 3017,
+  "instantiates·ambiguous": 382,
+  "instantiates·bareNameMultiRepo": 26,
+  "instantiates·bareNameSingleRepo": 283,
+  "mixes_in·bareNameSingleRepo": 22,
+  "overrides·ambiguousMember": 20,
+  "part_of·partOfPathUnclaimed": 68,
+  "references·ambiguous": 61,
+  "references·bareNameMultiRepo": 615,
+  "references·bareNameSingleRepo": 572,
+  "uses·ambiguous": 3631,
+  "uses·bareNameMultiRepo": 249,
+  "uses·bareNameSingleRepo": 1481,
+  "uses·memberReceiverUnknown": 2098
+ },
+ "kindChecks": [
+  {
+   "kind": "calls",
+   "crossTab": 67595,
+   "table1": 67595,
+   "exact": true
+  },
+  {
+   "kind": "uses",
+   "crossTab": 7459,
+   "table1": 7459,
+   "exact": true
+  },
+  {
+   "kind": "decorates",
+   "crossTab": 5974,
+   "table1": 5974,
+   "exact": true
+  },
+  {
+   "kind": "imports",
+   "crossTab": 4081,
+   "table1": 4081,
+   "exact": true
+  },
+  {
+   "kind": "references",
+   "crossTab": 1248,
+   "table1": 1248,
+   "exact": true
+  },
+  {
+   "kind": "instantiates",
+   "crossTab": 691,
+   "table1": 691,
+   "exact": true
+  },
+  {
+   "kind": "extends",
+   "crossTab": 254,
+   "table1": 254,
+   "exact": true
+  },
+  {
+   "kind": "implements",
+   "crossTab": 175,
+   "table1": 175,
+   "exact": true
+  },
+  {
+   "kind": "part_of",
+   "crossTab": 68,
+   "table1": 68,
+   "exact": true
+  },
+  {
+   "kind": "mixes_in",
+   "crossTab": 22,
+   "table1": 22,
+   "exact": true
+  },
+  {
+   "kind": "overrides",
+   "crossTab": 20,
+   "table1": 20,
+   "exact": true
+  },
+  {
+   "kind": "contains",
+   "crossTab": 0,
+   "table1": 0,
+   "exact": true
+  },
+  {
+   "kind": "exports",
+   "crossTab": 0,
+   "table1": 0,
+   "exact": true
+  },
+  {
+   "kind": "renders",
+   "crossTab": 0,
+   "table1": 0,
+   "exact": true
+  }
+ ],
+ "rulingSkeleton": {
+  "calls·ambiguous": {
+   "population": "",
+   "edges": 25707
+  },
+  "calls·bareNameMultiRepo": {
+   "population": "",
+   "edges": 29442
+  },
+  "calls·bareNameSingleRepo": {
+   "population": "",
+   "edges": 12446
+  },
+  "decorates·ambiguous": {
+   "population": "",
+   "edges": 4433
+  },
+  "decorates·bareNameMultiRepo": {
+   "population": "",
+   "edges": 77
+  },
+  "decorates·bareNameSingleRepo": {
+   "population": "",
+   "edges": 1464
+  },
+  "extends·ambiguous": {
+   "population": "",
+   "edges": 79
+  },
+  "extends·bareNameMultiRepo": {
+   "population": "",
+   "edges": 132
+  },
+  "extends·bareNameSingleRepo": {
+   "population": "",
+   "edges": 43
+  },
+  "implements·ambiguous": {
+   "population": "",
+   "edges": 8
+  },
+  "implements·bareNameMultiRepo": {
+   "population": "",
+   "edges": 60
+  },
+  "implements·bareNameSingleRepo": {
+   "population": "",
+   "edges": 107
+  },
+  "imports·ambiguous": {
+   "population": "",
+   "edges": 605
+  },
+  "imports·bareNameMultiRepo": {
+   "population": "",
+   "edges": 16
+  },
+  "imports·bareNameSingleRepo": {
+   "population": "",
+   "edges": 443
+  },
+  "imports·qualifiedNameNowhere": {
+   "population": "",
+   "edges": 3017
+  },
+  "instantiates·ambiguous": {
+   "population": "",
+   "edges": 382
+  },
+  "instantiates·bareNameMultiRepo": {
+   "population": "",
+   "edges": 26
+  },
+  "instantiates·bareNameSingleRepo": {
+   "population": "",
+   "edges": 283
+  },
+  "mixes_in·bareNameSingleRepo": {
+   "population": "",
+   "edges": 22
+  },
+  "overrides·ambiguousMember": {
+   "population": "",
+   "edges": 20
+  },
+  "part_of·partOfPathUnclaimed": {
+   "population": "",
+   "edges": 68
+  },
+  "references·ambiguous": {
+   "population": "",
+   "edges": 61
+  },
+  "references·bareNameMultiRepo": {
+   "population": "",
+   "edges": 615
+  },
+  "references·bareNameSingleRepo": {
+   "population": "",
+   "edges": 572
+  },
+  "uses·ambiguous": {
+   "population": "",
+   "edges": 3631
+  },
+  "uses·bareNameMultiRepo": {
+   "population": "",
+   "edges": 249
+  },
+  "uses·bareNameSingleRepo": {
+   "population": "",
+   "edges": 1481
+  },
+  "uses·memberReceiverUnknown": {
+   "population": "",
+   "edges": 2098
+  }
+ }
+}

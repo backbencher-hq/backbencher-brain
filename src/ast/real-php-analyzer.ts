@@ -677,6 +677,35 @@ export class RealPhpAnalyzer implements ASTEngine.LanguageAnalyzer {
       const type = node.type
       if (type === "named_type") this.recordDeclaredType(node, owner)
 
+      // ── PHP ATTRIBUTES ARE `decorates` (PHP-R3, 2026-12-04) ────────────────────────────────
+      // `#[Foo]` on a declaration IS a decorator application: PHP ≥ 8.0 reads the attribute class
+      // by reflection and applies it to the annotated declaration, which is the same construct
+      // python's `@decorator` and javascript's `@Decorator` are, and the fleet's `decorates`
+      // contract is written for exactly it ("source = the decorated declaration, target = the
+      // decorator's name"). MEASURED BEFORE THIS LINE: 6,507 attributes over 1,799 files were
+      // PARSED and published ZERO `decorates` edges — the lane's ruling called that "ontological,
+      // passive metadata", but the fleet's own vocabulary decision (src/ast/types.ts:75-88, the
+      // owner's 2026-10-18 ruling) admitted `decorates` precisely because the ten could not spell
+      // the construct, and python/javascript both emit it. A parsed construct with no edge is the
+      // clause-6 defect ("expressible but not produced"), not a language boundary.
+      //
+      // THE DIRECTION IS THE EMITTED ONE, not the comment this lane used to carry: source = the
+      // DECORATED declaration, target = the ATTRIBUTE name. The decorator is what is applied TO
+      // the declaration, and `types.ts` corrects the outlier comment to say so.
+      //
+      // THE OWNER IS THE NEAREST ENCLOSING DECLARATION, which is what the attribute annotates:
+      // a method's attribute decorates the METHOD, not its class. `owner` here is exactly that
+      // (the extractive walk sets it while descending), and a file-scope attribute falls back to
+      // the namespace, then to `global`, so no row is dropped for want of a symbol name.
+      if (type === "attribute_group") {
+        // ★ NO `continue` — the attribute's ARGUMENTS are real reads. `#[Foo(RUN_NAME)]` is a
+        //   `uses` edge on this declaration (pinned by php/bare-value-reads), and skipping the
+        //   subtree to publish the decorator dropped two fixture rows. The branch publishes the
+        //   `decorates` edge and lets the ordinary traversal descend, so the argument's reads are
+        //   attributed exactly as they were before this kind existed.
+        this.emitAttributeDecorations(node, relationships, owner, ns, inFunction)
+      }
+
       if (type === "namespace_definition") {
         classAliases.clear()
         functionAliases.clear()
@@ -1801,6 +1830,17 @@ export class RealPhpAnalyzer implements ASTEngine.LanguageAnalyzer {
       this.activeReceiverTypes = receiverTypes
       const type = n.type
       if (type === "named_type") this.recordDeclaredType(n, owner)
+
+      // PHP-R3 — the SAME `decorates` emission as the extractive walk's, because a callable's
+      // attribute list is reached through `walkCallableHeader` -> `walkBody`, never through the
+      // extractive stack. MEASURED: without this, `#[Inject]` on a method and `#[FromBody]` on a
+      // parameter published ZERO edges while `#[Attribute]` on the class published one — the kind
+      // would have been "produced" on a per-file count that hid two thirds of its population.
+      if (type === "attribute_group") {
+        // NO `continue`: the arguments' reads must still be walked. See the extractive walk's
+        // copy of this branch for the fixture that measured it.
+        this.emitAttributeDecorations(n, relationships, owner, ns, inFunction)
+      }
 
       if (type === "method_declaration" || type === "function_definition") {
         const name = n.childForFieldName("name")?.text
@@ -3360,6 +3400,84 @@ export class RealPhpAnalyzer implements ASTEngine.LanguageAnalyzer {
    * `undefined` when there is no node to ask: a missing line is honest, a fabricated
    * 0 is the M59 defect.
    */
+  /**
+   * PHP-R3 — `#[Foo]` IS A DECORATOR APPLICATION, AND THIS PUBLISHES IT.
+   *
+   * MEASURED BEFORE THIS EXISTED (2026-12-04): the attribute census parsed **6,507 attributes over
+   * 1,799 files** and the analyzer published **0 `decorates` edges**. The lane's earlier ruling called
+   * that "ontological, passive metadata", but the fleet's vocabulary decision admitted `decorates`
+   * because the ten cannot spell the construct, python and javascript both emit it, and PHP ≥ 8.0
+   * applies an attribute class to the annotated declaration by reflection exactly as `@decorator`
+   * applies one. A construct that PARSES and yields no edge is clause 6's defect — "expressible but
+   * not produced" — and no reason in a declaration can make it a language boundary.
+   *
+   * THE SHAPE, probed rather than assumed:
+   *   attribute_list ⊃ attribute_group ⊃ attribute(name, arguments?) ⊃ name
+   * The `name` child is the attribute's class; a qualified or fully-qualified name is kept as
+   * spelled (the gate's qualified-name strategy resolves it), and the arguments are NOT emitted
+   * here — the ordinary walk still descends into them, so a `new` inside an attribute argument is
+   * still an `instantiation`.
+   *
+   * SOURCE = THE DECORATED DECLARATION (`owner`), which is the direction `src/ast/types.ts` was
+   * corrected to state and the direction python/javascript emit. When a file-scope attribute has no
+   * enclosing declaration, the namespace stands in, and finally `global` — a row is never dropped
+   * for want of a name, because a dropped row is indistinguishable from a kind the lane cannot say.
+   */
+  private emitAttributeDecorations(
+    groupOrList: Node,
+    relationships: ASTEngine.UniversalRelationship[],
+    owner: string | undefined,
+    ns: string | undefined,
+    inFunction: string | undefined,
+  ): void {
+    // ★ THE SOURCE IS THE ANNOTATED DECLARATION, AND IT IS READ OFF THE NODE — NOT OFF THE FRAME.
+    //   The frame's `owner` is the enclosing scope's owner, which for a class-level `#[Foo]` is the
+    //   NAMESPACE (the class is being DECLARED by this very node, so nothing has set `owner` to it
+    //   yet). Measured: that produced `decorates | App -> Attribute` — namespace to attribute —
+    //   which is the wrong direction and the wrong source. The annotated declaration is the
+    //   attribute list's PARENT, so its own name child is the honest source.
+    const list = groupOrList.type === "attribute_list" ? groupOrList : (groupOrList.parent ?? groupOrList)
+    const decl = list.parent
+    const declName = decl ? (decl.childForFieldName("name")?.text ?? this.findChildByType(decl, "name")?.text) : undefined
+    const source = declName ?? owner ?? inFunction ?? ns ?? "global"
+    // The attributes sit in `attribute_group` children of the list; a group holds one `attribute`
+    // per `#[...]` entry, and a comma-grouped `#[Foo, Bar]` holds several. Both shapes are covered.
+    const emitAttr = (attr: Node): void => {
+      if (attr.type !== "attribute") return
+      const nameNode = this.findChildByType(attr, "name")
+      const raw = nameNode?.text ?? attr.childForFieldName("name")?.text
+      if (!raw) return
+      relationships.push({
+        source,
+        target: raw,
+        type: ASTEngine.RelationshipType.Decorates,
+        confidence: 1.0,
+        line_number: this.nodeLine(nameNode ?? attr),
+        metadata: {
+          phpSpecific: true,
+          isAttribute: true,
+          // The count distinguishes `#[Foo]` from `#[Foo(1, 2)]` without re-parsing the file. The
+          // ARGUMENTS themselves are walked by the ordinary traversal (a `new` INSIDE one is still
+          // an instantiation), so this branch does not consume them.
+          attributeArgumentCount: (() => {
+            const args = this.findChildByType(attr, "arguments")
+            return args ? args.namedChildCount : 0
+          })(),
+        },
+      })
+    }
+    const visitList = (l: Node): void => {
+      for (let i = 0; i < l.namedChildCount; i++) {
+        const g = l.namedChild(i)
+        if (!g) continue
+        if (g.type === "attribute_group") for (let j = 0; j < g.namedChildCount; j++) { const a = g.namedChild(j); if (a) emitAttr(a) }
+        else emitAttr(g)
+      }
+    }
+    if (groupOrList.type === "attribute_list") visitList(groupOrList)
+    else for (let j = 0; j < groupOrList.namedChildCount; j++) { const a = groupOrList.namedChild(j); if (a) emitAttr(a) }
+  }
+
   private nodeLine(node: Node | null | undefined): number | undefined {
     if (!node) return undefined
     return node.startPosition.row + 1

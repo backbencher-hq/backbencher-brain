@@ -1,0 +1,50 @@
+PHP FULL RESIDUAL SPLIT — .scratch-php-gate-fresh.txt
+residual 81,613 = unresolved 51,120 + ambiguous 30,493  (TABLE 1: 51,120 + 30,493)
+control: EXACT — classes sum to the residual, columns match TABLE 1
+
+BY SHAPE (rows · targets · repos · multiRepo / singleRepo · by outcome):
+  bareName        76,192 · 3,342 ·  8 · 39,802 / 36,390 · {"unresolved":45937,"ambBoth":7054,"ambDeclOnly":23201}
+  qualifiedName    3,235 ·   537 ·  6 ·    689 /  2,546 · {"unresolved":3017,"ambDeclOnly":218}
+  memberTarget     2,118 · 1,091 ·  3 ·      0 /  2,118 · {"unresolved":2098,"ambDeclOnly":4,"ambBoth":16}
+  partOfPath          68 ·    39 ·  5 ·     20 /     48 · {"unresolved":68}
+
+BY SHAPE AND COLUMN:
+  bareName|unresolved         45,937 · targets 2,421 · repos  8 · multi 30,915 / single 15,022
+  bareName|ambDeclOnly        23,201 · targets   732 · repos  6 · multi  7,339 / single 15,862
+  bareName|ambBoth             7,054 · targets   606 · repos  5 · multi  1,548 / single  5,506
+  qualifiedName|unresolved     3,017 · targets   512 · repos  6 · multi    689 / single  2,328
+  memberTarget|unresolved      2,098 · targets 1,087 · repos  3 · multi      0 / single  2,098
+  qualifiedName|ambDeclOnly      218 · targets    25 · repos  3 · multi      0 / single    218
+  partOfPath|unresolved           68 · targets    39 · repos  5 · multi     20 / single     48
+  memberTarget|ambBoth            16 · targets     1 · repos  1 · multi      0 / single     16
+  memberTarget|ambDeclOnly         4 · targets     3 · repos  1 · multi      0 / single      4
+
+BY LABEL (shape splits):
+  calls        bareName 67595
+  extends      bareName 254
+  implements   bareName 175
+  imports      qualifiedName 3235 · bareName 846
+  instantiates bareName 691
+  mixes_in     bareName 22
+  overrides    memberTarget 20
+  part_of      partOfPath 68
+  references   bareName 1248
+  uses         bareName 5361 · memberTarget 2098
+
+SAMPLES BY SHAPE:
+  [bareName] calls FSharp.Formatting php/markdown.php:79 -> remove_filter
+  [bareName] calls FSharp.Formatting php/markdown.php:80 -> remove_filter
+  [bareName] calls FSharp.Formatting php/markdown.php:81 -> remove_filter
+  [bareName] calls FSharp.Formatting php/markdown.php:82 -> add_filter
+  [partOfPath] part_of FSharp.Formatting php/markdown.php:168 -> smartypants.php
+  [partOfPath] part_of gql-graphql-php benchmarks/shim.php:7 -> __DIR__/../vendor/autoload.php
+  [partOfPath] part_of gql-graphql-php 00-hello-world/graphql.php:12 -> __DIR__/../../vendor/autoload.php
+  [partOfPath] part_of gql-graphql-php 01-blog/graphql.php:9 -> __DIR__/../../vendor/autoload.php
+  [qualifiedName] imports gql-graphql-php event-loop/graphql.php:8 -> Amp\Future
+  [qualifiedName] imports gql-graphql-php http-server/graphql.php:8 -> Amp\Http\Server\DefaultErrorHandler
+  [qualifiedName] imports gql-graphql-php http-server/graphql.php:9 -> Amp\Http\Server\Request
+  [qualifiedName] imports gql-graphql-php http-server/graphql.php:10 -> Amp\Http\Server\RequestHandler\ClosureRequestHandler
+  [memberTarget] uses gql-graphql-php Error/Error.php:196 -> Error.isClientSafe
+  [memberTarget] uses gql-graphql-php Executor/Executor.php:53 -> Executor.defaultFieldResolver
+  [memberTarget] uses gql-graphql-php Executor/Executor.php:69 -> Executor.defaultArgsMapper
+  [memberTarget] uses gql-graphql-php Executor/Executor.php:180 -> Executor.defaultFieldResolver
