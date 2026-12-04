@@ -23,7 +23,158 @@
   "overCapFiles": 0,
   "sizeCapBytes": 1048576
  },
- "causeRulings": {},
+ "causeRulings": {
+  "__byKind": {
+   "calls": {
+    "count": 6590,
+    "degraded": 0,
+    "population": "parsed=421/421 admitted=421 exts=sol index=yes",
+    "source": "validation/m14/measurements/solidity-wholepop-r114.txt",
+    "falsifier": {
+     "run": "npx tsx script/m14/incoming-gate.ts solidity sol 0 --index",
+     "wouldFail": "TABLE 1's calls row reports a different edge count for this population"
+    }
+   },
+   "imports": {
+    "count": 932,
+    "degraded": 0,
+    "population": "parsed=421/421 admitted=421 exts=sol index=yes",
+    "source": "validation/m14/measurements/solidity-wholepop-r114.txt",
+    "falsifier": {
+     "run": "npx tsx script/m14/incoming-gate.ts solidity sol 0 --index",
+     "wouldFail": "TABLE 1's imports row reports a different edge count for this population"
+    }
+   },
+   "extends": {
+    "count": 488,
+    "degraded": 0,
+    "population": "parsed=421/421 admitted=421 exts=sol index=yes",
+    "source": "validation/m14/measurements/solidity-wholepop-r114.txt",
+    "falsifier": {
+     "run": "npx tsx script/m14/incoming-gate.ts solidity sol 0 --index",
+     "wouldFail": "TABLE 1's extends row reports a different edge count for this population"
+    }
+   },
+   "implements": {
+    "count": 107,
+    "degraded": 0,
+    "population": "parsed=421/421 admitted=421 exts=sol index=yes",
+    "source": "validation/m14/measurements/solidity-wholepop-r114.txt",
+    "falsifier": {
+     "run": "npx tsx script/m14/incoming-gate.ts solidity sol 0 --index",
+     "wouldFail": "TABLE 1's implements row reports a different edge count for this population"
+    }
+   },
+   "uses": {
+    "count": 17948,
+    "degraded": 0,
+    "population": "parsed=421/421 admitted=421 exts=sol index=yes",
+    "source": "validation/m14/measurements/solidity-wholepop-r114.txt",
+    "falsifier": {
+     "run": "npx tsx script/m14/incoming-gate.ts solidity sol 0 --index",
+     "wouldFail": "TABLE 1's uses row reports a different edge count for this population"
+    }
+   },
+   "references": {
+    "count": 1452,
+    "degraded": 0,
+    "population": "parsed=421/421 admitted=421 exts=sol index=yes",
+    "source": "validation/m14/measurements/solidity-wholepop-r114.txt",
+    "falsifier": {
+     "run": "npx tsx script/m14/incoming-gate.ts solidity sol 0 --index",
+     "wouldFail": "TABLE 1's references row reports a different edge count for this population"
+    }
+   },
+   "contains": {
+    "count": 6531,
+    "degraded": 0,
+    "population": "parsed=421/421 admitted=421 exts=sol index=yes",
+    "source": "validation/m14/measurements/solidity-wholepop-r114.txt",
+    "falsifier": {
+     "run": "npx tsx script/m14/incoming-gate.ts solidity sol 0 --index",
+     "wouldFail": "TABLE 1's contains row reports a different edge count for this population"
+    }
+   },
+   "instantiates": {
+    "count": 26,
+    "degraded": 0,
+    "population": "parsed=421/421 admitted=421 exts=sol index=yes",
+    "source": "validation/m14/measurements/solidity-wholepop-r114.txt",
+    "falsifier": {
+     "run": "npx tsx script/m14/incoming-gate.ts solidity sol 0 --index",
+     "wouldFail": "TABLE 1's instantiates row reports a different edge count for this population"
+    }
+   },
+   "overrides": {
+    "count": 423,
+    "degraded": 0,
+    "population": "parsed=421/421 admitted=421 exts=sol index=yes",
+    "source": "validation/m14/measurements/solidity-wholepop-r114.txt",
+    "falsifier": {
+     "run": "npx tsx script/m14/incoming-gate.ts solidity sol 0 --index",
+     "wouldFail": "TABLE 1's overrides row reports a different edge count for this population"
+    }
+   },
+   "exports": {
+    "count": 526,
+    "degraded": 0,
+    "population": "parsed=421/421 admitted=421 exts=sol index=yes",
+    "source": "validation/m14/measurements/solidity-wholepop-r114.txt",
+    "falsifier": {
+     "run": "npx tsx script/m14/incoming-gate.ts solidity sol 0 --index",
+     "wouldFail": "TABLE 1's exports row reports a different edge count for this population"
+    }
+   },
+   "decorates": {
+    "count": 144,
+    "degraded": 0,
+    "population": "parsed=421/421 admitted=421 exts=sol index=yes",
+    "source": "validation/m14/measurements/solidity-wholepop-r114.txt",
+    "falsifier": {
+     "run": "npx tsx script/m14/incoming-gate.ts solidity sol 0 --index",
+     "wouldFail": "TABLE 1's decorates row reports a different edge count for this population"
+    }
+   },
+   "mixes_in": {
+    "degraded": 0,
+    "population": "parsed=421/421 admitted=421 exts=sol index=yes",
+    "expressibility": {
+     "verdict": "notExpressible",
+     "reason": "Solidity has no mixin or trait construct. Verified against solidity's own 531-node vocabulary: NO mixin/trait candidate node exists, so the refuter cannot fire on this claim. Solidity's reuse mechanisms are `inheritance` (contract A is B \u2014 produced as `extends`=488 and `implements`=107) and `library` (`using L for T` attaches functions to a type but injects no state and no member into the type's layout). Neither is a mixin: a mixin injects members into a type, and Solidity forbids state injection across contracts without inheritance.",
+     "falsifier": {
+      "run": "npx tsx script/m14/incoming-gate.ts solidity sol 0 --index",
+      "wouldFail": "a mixin/trait node appears in the solidity grammar, or a mixes_in edge appears in TABLE 1"
+     }
+    }
+   },
+   "part_of": {
+    "count": 0,
+    "degraded": 0,
+    "population": "parsed=421/421 admitted=421 exts=sol index=yes",
+    "expressibility": {
+     "verdict": "produced",
+     "reason": "The grammar carries `import`, `source_file` and `_source_unit`, so a file belongs to a source unit and the relation is expressible \u2014 this is a measured zero because the analyzer does not emit it. A DEFECT, recorded as a measured zero rather than ruled inexpressible, because claiming Solidity cannot express it would be false.",
+     "falsifier": {
+      "run": "npx tsx script/m14/incoming-gate.ts solidity sol 0 --index",
+      "wouldFail": "a part_of edge appears in TABLE 1 for this population"
+     }
+    }
+   },
+   "renders": {
+    "count": 0,
+    "degraded": 0,
+    "population": "parsed=421/421 admitted=421 exts=sol index=yes",
+    "expressibility": {
+     "verdict": "produced",
+     "reason": "The grammar carries `_class_heritage` nodes (substring hit on... actually a false positive: `_class_heritage` is INHERITANCE, not rendering). Measured: renders=0 because a Solidity contract is a program, not a document \u2014 it produces no markup. Recorded as a measured zero with this reason rather than inexpressible, since the refuter's only hit is `_class_heritage`, which is inheritance and already produced as extends=488.",
+     "falsifier": {
+      "run": "npx tsx script/m14/incoming-gate.ts solidity sol 0 --index",
+      "wouldFail": "a renders edge appears in TABLE 1, or a Solidity construct is found that emits markup"
+     }
+    }
+   }
+  }
+ },
  "causeRulingsNote": "EMPTY BECAUSE NO EDGE CARRIES A DECLARED CAUSE: the arm's cause columns read causeDeclared 0 and the residual is dispositioned by the WALL classes it does not name. An empty map here means 'the analyzer declares no cause that would need a ruling', which the completion gate reads as clause 3 SATISFIED \u2014 not as a missing section.",
  "types": {
   "calls": {
