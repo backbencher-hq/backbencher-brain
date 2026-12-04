@@ -457,7 +457,7 @@ export async function runSetupWizard(io: WizardIo = { input: process.stdin, outp
 
   out.write("\nbb — embedding setup\n")
   out.write("Semantic search (bb_search, bb_ask) works with embedding vectors.\n")
-  out.write("Without a key: local word vectors are used — weaker results.\n")
+  out.write("Without a key: semantic search answers from keyword search (no vectors).\n")
   out.write("After adding a model, `bb index --force` is required to refresh the old index.\n\n")
 
   const providers = PROVIDERS
@@ -467,7 +467,7 @@ export async function runSetupWizard(io: WizardIo = { input: process.stdin, outp
     if (p.baseURL) out.write(`     ${p.model} — ${p.keyHint}\n`)
     else out.write(`     ${p.keyHint}\n`)
   })
-  out.write(`  ${providers.length + 1}. Skip — continue with local vectors\n\n`)
+  out.write(`  ${providers.length + 1}. Skip — continue with keyword search (no vectors)\n\n`)
 
   const answer = (await question(rl, `Choice [1-${providers.length + 1}]: `)).trim()
   const choice = parseInt(answer, 10)
@@ -599,7 +599,7 @@ export async function maybeRunFirstRunSetup(opts: FirstRunOpts = {}): Promise<Fi
   if (state.skipped) return { prompted: false, reason: "skipped" } // [pin]
   if (!process.stdin.isTTY) { // [pin]
     if (!opts.quiet) {
-      console.log("note: no embedding key — semantic search will use local vectors (weaker). Setup: bb setup") // [pin]
+      console.log("note: no embedding key — semantic search will answer from keyword search (no vectors). Setup: bb setup") // [pin]
     }
     return { prompted: false, reason: "non-tty" }
   }

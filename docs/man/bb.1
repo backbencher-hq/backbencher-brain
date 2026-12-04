@@ -17,7 +17,7 @@ and agent hosts can connect to.
 .PP
 Embedding vectors make semantic search (\fIbb_search\fR, \fIbb_ask\fR) much
 more precise. Without a configured embedding provider, semantic search falls
-back to local word vectors, which are deliberately weaker; both kinds of
+back to keyword search over the local index, which is lexical only and scores nothing; both kinds of
 vectors are stored separately, labeled by producing model, and never compared
 across vector spaces.
 .SH COMMANDS

@@ -63,8 +63,10 @@ async function emit(code: string, issue: string, extra?: any) {
   const total = passed + negativePassed
   const e = { issue, code, tool: "bb_edit", title: issue.split(":")[1]?.trim() ?? code, verified: failed === 0, checks: totalChecks, passed: total, failed, negatives, runLog: lastResult ? { validated: lastResult.validated, reindexed: lastResult.reindexed, warnings: lastResult.warnings, summary: lastResult.summary } : null, generatedAt: new Date().toISOString(), ...(extra || {}) }
   writeFileSync(path.join(RESULTS_DIR, code + ".json"), JSON.stringify(e, null, 2) + "\n")
+  if (failed > 0) gateFailures++
   console.log(code + ": " + (failed === 0 ? "VERIFIED" : "KNOWN-GAP") + " (" + total + "/" + totalChecks + " passed, " + negatives + " negatives)")
 }
+let gateFailures = 0
 async function reset() { checks = passed = failed = negatives = negativePassed = 0; lastResult = null }
 
 async function cleanup(root: string, projectId: string) {
@@ -277,3 +279,10 @@ async function main() {
 }
 
 await main()
+// GT-N7: these gates printed KNOWN-GAP and exited 0, so a real regression could never
+// fail the chain they sit in. The count is taken across every emit() because reset()
+// clears the per-case `failed`; the exit code is what makes the result observable.
+if (gateFailures > 0) {
+  console.error(`\n${gateFailures} case(s) reported KNOWN-GAP — failing this gate`)
+  process.exitCode = 1
+}

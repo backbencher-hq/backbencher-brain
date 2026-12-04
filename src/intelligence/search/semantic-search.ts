@@ -50,7 +50,34 @@ declare module "../contracts" {
 /** Hard cap on candidate vectors loaded for the dense scan. Bounds memory and CPU;
  *  when it is reached the scan is a deterministic prefix of the embedding table
  *  (ordered by entity_id) and that fact is published in `scan.capped`. */
-export const VECTOR_SCAN_CAP = Number(process.env.BB_VECTOR_SCAN_CAP || 20000)
+/**
+ * E-T2: the scan cap is PARSED, not merely read.
+ *
+ * `Number(process.env.BB_VECTOR_SCAN_CAP || 20000)` accepted anything. Two values in
+ * that range are silently destructive rather than merely wrong, because the cap is
+ * bound as a SQL `LIMIT ?`:
+ *
+ *   · `abc` parses to NaN, which reaches SQLite as a non-numeric bind and raises
+ *     `datatype mismatch` out of `bb_ask` — an error whose text names neither the
+ *     variable nor the file, so the user cannot tell what to fix;
+ *   · a negative value becomes `LIMIT -5`, which SQLite reads as "no limit", so the
+ *     scan silently becomes unbounded over the whole embedding table (214,192 rows
+ *     here) instead of stopping at 20,000.
+ *
+ * The sibling `resolveEmbeddingWaitMs` below already clamps its own variable against
+ * a hard maximum; this one did not, which is what identifies the omission rather than
+ * a convention. A declared value is honoured up to the hard cap, anything unusable
+ * falls back to the default instead of propagating.
+ */
+export const VECTOR_SCAN_CAP_DEFAULT = 20_000
+/** Upper bound on the dense-scan window: bounds memory and CPU per query. */
+export const VECTOR_SCAN_HARD_MAX = 200_000
+export function resolveVectorScanCap(env: Record<string, string | undefined>): number {
+  const declared = Number(env.BB_VECTOR_SCAN_CAP)
+  if (!Number.isFinite(declared) || declared < 1) return VECTOR_SCAN_CAP_DEFAULT
+  return Math.min(Math.floor(declared), VECTOR_SCAN_HARD_MAX)
+}
+export const VECTOR_SCAN_CAP = resolveVectorScanCap(process.env)
 
 /** How much a query embedding may block the tool before the local fallback runs,
  *  when the caller has NOT declared a wait of its own. The provider bound is 30 s

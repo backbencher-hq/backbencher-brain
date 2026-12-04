@@ -39,46 +39,40 @@ so an existing index keeps answering without being rebuilt. A rebuild
 (`bb index --force`) reclaims the old JSON bytes (SQLite returns them to the file on
 the next vacuum/rebuild, not in place).
 
-## The free/local fallback: you do not need a key
+## Without a key: keyword search, not vectors
 
-With no configuration at all, semantic search still works. It falls back to
-built-in local word vectors:
+With no configuration at all, `bb` still answers — but it does **not** fall back to
+local word vectors. That space was removed in wave 2 (`src/brain/semantic/local-embed.ts:1-12`
+carries the tombstone, and `initLocalModel()` returns `false` deliberately). What you get
+instead is **keyword search over the local index**: the same name, qualified-name,
+docstring and body predicates that back the SQL path, with no embedding call and no
+network traffic at all.
 
 | Property | Value |
 | --- | --- |
-| Model label | `local-word-vectors-v3` (`src/brain/semantic/engine.ts:49`) |
-| Dimensions | 50 (`WORD_DIM`, `src/brain/semantic/local-embed.ts:7`) |
-| Dependencies | none — no downloads, no model files |
-| Strength | weaker than a real embedding model; lexical similarity over project vocabulary |
+| Empty route | keyword search over `brain_symbol` / `brain_symbol_content_fts` |
+| Dimensions | none — no vectors are stored or compared |
+| Dependencies | none — no key, no downloads, no model files |
+| Strength | lexical match only; it cannot answer a question whose words do not appear in the code |
 
-The label is **versioned** and the `-v3` is load-bearing: a tokenizer change makes
-old and new vectors occupy different spaces even though both are 50-dimensional,
-so the label is what lets the model-consistency guard refuse to compare them
-(`src/brain/semantic/engine.ts:38-49`). If you see `local-word-vectors` without a
-suffix anywhere in the docs, that is a bug — the constant is
-`local-word-vectors-v3`. (`describeEmbeddingChain` reports the *provider role* as
-`local word vectors` with model `local-word-vectors`, `src/brain/semantic/openai-embed.ts:514`;
-that is a provider description, not the stored label. Do not confuse the two.)
-
-`bb setup show` says so plainly when nothing is configured:
+`bb setup show` states which mode you are in:
 
 ```
-Winner: none — semantic search will use local vectors (weaker). Setup: bb setup
-```
-
-and `bb doctor` reports it as a warning, not a failure (`src/setup/doctor.ts:191-198`;
-the `!` glyph is the warn severity, `src/setup/doctor.ts:213`):
-
-```
-! Semantic search will use local-word-vectors-v3 (weaker).
-  Fix: bb setup
+Winner: none — semantic search will answer from keyword search (no vectors). Setup: bb setup
+Chain: keyword-only (no key) — fully supported; run bb setup to add one
 ```
 
 **This is a supported configuration, not a broken one.** It is also what CI and
 MCP hosts get by default, because they have no TTY to prompt on
-(`src/setup/setup-wizard.ts:355-370`). If you never configure anything, indexing
-still runs, `bb_ask` still answers, and it reports its own degradation rather
-than pretending.
+(`src/setup/setup-wizard.ts`). Indexing still runs, `bb_ask` still answers, and the
+answer declares its route (`keyword`) rather than implying a vector score it never
+computed. `bb_ask`'s report says so in as many words: "Keyword fallback when embeddings
+are unavailable or nothing clears the similarity floor — lexical matches that carry NO
+similarity score."
+
+The distinction matters when reading a result: a keyword answer is a *lexical* match, so
+a question phrased around words that do not occur anywhere in the source will return
+nothing useful. Add a provider when that happens.
 
 ## Configure a provider
 
@@ -278,7 +272,7 @@ length are ever candidates.
 | `BB_EMBEDDING_CACHE_MAX` | `128` | LRU entry cap on the in-process embedding cache (`src/brain/semantic/engine.ts:157`). The cache key includes the effective model *and* endpoint, so a config change can never serve a vector from a different space. |
 | `BB_VECTOR_SCAN_CAP` | `20000` | Cap on candidate rows loaded by a semantic query (`src/intelligence/search/semantic-search.ts:15`). When hit, `provenance.truncated` is `true` and `metadata.scannedRows` reports exactly how many were read. |
 | `BB_DATA_DIR` | `~/.bb` | Where `config.json`, `status/`, `projects/` and `logs/` live (`src/util/bb-data-dir.ts:11-13`). |
-| `BB_EMBEDDING_DISABLED` | unset | Kill switch. `1`/`true`/`yes`/`on` forces local word vectors with **zero** HTTP requests (`src/brain/semantic/embedding-config.ts:91-95`). An unrecognised value counts as OFF, so a typo cannot silently disable a paid provider. |
+| `BB_EMBEDDING_DISABLED` | unset | Kill switch. `1`/`true`/`yes`/`on` stores no vectors and makes **zero** HTTP requests; retrieval answers from keyword search (`src/brain/semantic/embedding-config.ts:91-95`). An unrecognised value counts as OFF, so a typo cannot silently disable a paid provider. |
 | `BB_EMBEDDING_TIMEOUT_MS` | `30000` | Bounds a single provider HTTP call (clamped 1 000–600 000) — `src/brain/semantic/embedding-config.ts:103`. Distinct from `BB_EMBEDDING_CALL_TIMEOUT_MS`, which bounds the indexer's drainer. |
 | `BB_EMBEDDING_MAX_INPUTS` | `256` | Ceiling on inputs per `/embeddings` request (clamped 1–2048) — `src/brain/semantic/embedding-config.ts:117`. The default is load-bearing: the indexer already chunks to 100 snippets per call, so 256 keeps every real indexing request a **single** request. |
 | `BB_EMBEDDING_DIMENSION` | unset | Declares the vector width you expect the provider to return. `src/brain/semantic/openai-embed.ts:452` REFUSES to store vectors whose width disagrees with this, because mixing widths in one index is the same defect as mixing models: search compares only one. Leave it unset unless you know the provider's real output width; if you set it wrongly, reindex with `bb index --force`. |
@@ -296,14 +290,14 @@ assurance about a provider outage:
 
 | Provider | Retries? | Where |
 | --- | --- | --- |
-| **Primary** | **No client-side retry.** One attempt per call (`src/brain/semantic/openai-embed.ts:395` passes `maxAttempts = 1`). Its resilience is the *per-batch* path in `engine.ts` (`_apiRetryAt`): the failing batch degrades to local vectors, and **later batches** try the API again. On 429 specifically there is a bounded backoff honouring `Retry-After` (`src/brain/semantic/engine.ts:315-322`). | `src/brain/semantic/openai-embed.ts:361-379` states the ownership rule |
+| **Primary** | **No client-side retry.** One attempt per call (`src/brain/semantic/openai-embed.ts:395` passes `maxAttempts = 1`). Its resilience is the *per-batch* path in `engine.ts` (`_apiRetryAt`): the failing batch stores no vectors for those rows, and **later batches** try the API again. On 429 specifically there is a bounded backoff honouring `Retry-After` (`src/brain/semantic/engine.ts:315-322`). | `src/brain/semantic/openai-embed.ts:361-379` states the ownership rule |
 | **Fallback** | Yes, bounded exponential backoff, default 2 attempts. | `src/brain/semantic/openai-embed.ts:373-375`, `:441-483` |
 | **401/403/404** | Never, on either. Latched per `(baseURL, model)` for the rest of the process — one 401 is enough to know retrying will not help (`src/brain/semantic/openai-embed.ts:391-392`, `:398-409`). | — |
 
 So "indexing retries automatically" is true of a 429 and of later batches after
 a transient 5xx. It is **not** true of the failed call itself, which is not
-reissued — it degrades to local vectors, and the stored `embedding_model` for
-those rows records the local label. That is why `bb index` prints the
+reissued — those rows store no vector at all, and the stored `embedding_model`
+for them records the model that actually produced whatever is there. That is why `bb index` prints the
 `embeddings incomplete:` and multi-model warnings when it happens
 (`src/cli/index.ts:318-340`), and why `bb doctor` reports `model-mixed`.
 
@@ -316,8 +310,8 @@ those rows records the local label. That is why `bb index` prints the
   run may embed a different fraction of the same corpus than the next
   (`docs/EMBEDDINGS.md` §3). `bb health` reports what was actually measured.
 - **The query vector may not be the configured model.** The API layer can fall
-  back to local word vectors; the model that *actually produced* the last
-  vector is authoritative (`docs/EMBEDDINGS.md` §2). This is why the stored
+  store no vector for a batch at all; the model that *actually produced* the
+  last vector is authoritative (`docs/EMBEDDINGS.md` §2). This is why the stored
   label is written from the real producer.
 - **`bb_search` does not use embeddings at all.** No semantic mode exists. Any
   documentation or UI implying otherwise is wrong.

@@ -627,7 +627,10 @@ export async function describeEmbeddingChain(): Promise<Array<{ role: string; ba
       readiness: fb.problems.some((p) => p.severity === "error") ? "problem" : "ready",
     })
   }
-  out.push({ role: "local word vectors", baseURL: "offline", model: "local-word-vectors", hasKey: false, readiness: "ready" })
+  // The `local-word-vectors` layer was REMOVED in wave 2 (see local-embed.ts header).
+  // This descriptor used to append it unconditionally after the fallback, so every
+  // caller of describeEmbeddingSetup reported a layer that cannot serve a query.
+  // A chain now lists only layers bb can actually try.
   return out
 }
 

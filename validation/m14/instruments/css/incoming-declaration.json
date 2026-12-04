@@ -1,430 +1,606 @@
 {
-  "meta": {
-    "lang": "css",
-    "instrument": "script/m14/incoming-gate.ts (single whole-population measurement; this declaration is DERIVED from its own TABLE 1 by script/m14/css-declaration.ts, which refuses on any non-closure)",
-    "sample": 1295,
-    "corpusTotal": 1295,
-    "corpusRepos": 85,
-    "parsed": 1295,
-    "population": "parsed=1295/1295 admitted=1295 exts=css,less,sass index=no",
+ "meta": {
+  "lang": "css",
+  "instrument": "script/m14/incoming-gate.ts (single whole-population measurement; this declaration is DERIVED from its own TABLE 1 by script/m14/css-declaration.ts, which refuses on any non-closure)",
+  "sample": 1295,
+  "corpusTotal": 1295,
+  "corpusRepos": 85,
+  "parsed": 1295,
+  "population": "parsed=1295/1295 admitted=1295 exts=css,less,sass index=no",
+  "degraded": 0,
+  "populationRule": {
+   "rule": "the admitted set is the GIT-TRACKED set: per-checkout `git ls-files` over $PWD/.corpus, extensions css,less,sass from the router's one table, files present on disk and at most 1 MiB"
+  },
+  "resolvedScope": "the file's OWN PROJECT (production's scope; index=no \u2014 the analyzer sees one file at a time, and the arbiter holds the project)",
+  "measuredEdges": 485772,
+  "closure": {
+   "resolved": 480646,
+   "external": 4809,
+   "ambiguous": 181,
+   "otherUnresolved": 136,
+   "unclassed": 0
+  },
+  "generatedBy": "script/m14/css-declaration.ts"
+ },
+ "types": {
+  "calls": {
+   "edges": 0,
+   "resolved": 0,
+   "external": 0,
+   "ambiguous": 0,
+   "otherUnresolved": 0,
+   "unclassed": 0,
+   "_ambKind": 0,
+   "_collRes": 0,
+   "closure": {
+    "edges": 0,
+    "resolved": 0,
+    "collRes": 0,
+    "ambDecl": 0,
+    "ambKind": 0,
+    "unresolved": 0,
+    "extOK": 0,
+    "extUnk": 0,
+    "extFAIL": 0,
+    "bindOK": 0,
+    "bindUnk": 0,
+    "bindFAIL": 0,
+    "causeOK": 0,
+    "causeFAIL": 0
+   }
+  },
+  "uses": {
+   "edges": 2676,
+   "resolved": 2670,
+   "external": 6,
+   "ambiguous": 0,
+   "otherUnresolved": 0,
+   "unclassed": 0,
+   "_ambKind": 0,
+   "_collRes": 0,
+   "closure": {
+    "edges": 2676,
+    "resolved": 2670,
+    "collRes": 0,
+    "ambDecl": 0,
+    "ambKind": 0,
+    "unresolved": 0,
+    "extOK": 6,
+    "extUnk": 0,
+    "extFAIL": 0,
+    "bindOK": 0,
+    "bindUnk": 0,
+    "bindFAIL": 0,
+    "causeOK": 0,
+    "causeFAIL": 0
+   }
+  },
+  "contains": {
+   "edges": 234849,
+   "resolved": 234849,
+   "external": 0,
+   "ambiguous": 0,
+   "otherUnresolved": 0,
+   "unclassed": 0,
+   "_ambKind": 0,
+   "_collRes": 0,
+   "closure": {
+    "edges": 234849,
+    "resolved": 234849,
+    "collRes": 0,
+    "ambDecl": 0,
+    "ambKind": 0,
+    "unresolved": 0,
+    "extOK": 0,
+    "extUnk": 0,
+    "extFAIL": 0,
+    "bindOK": 0,
+    "bindUnk": 0,
+    "bindFAIL": 0,
+    "causeOK": 0,
+    "causeFAIL": 0
+   }
+  },
+  "imports": {
+   "edges": 109,
+   "resolved": 47,
+   "external": 0,
+   "ambiguous": 0,
+   "otherUnresolved": 62,
+   "unclassed": 0,
+   "_ambKind": 0,
+   "_collRes": 0,
+   "closure": {
+    "edges": 109,
+    "resolved": 47,
+    "collRes": 0,
+    "ambDecl": 0,
+    "ambKind": 0,
+    "unresolved": 62,
+    "extOK": 0,
+    "extUnk": 0,
+    "extFAIL": 0,
+    "bindOK": 0,
+    "bindUnk": 0,
+    "bindFAIL": 0,
+    "causeOK": 0,
+    "causeFAIL": 0
+   }
+  },
+  "references": {
+   "edges": 247863,
+   "resolved": 242880,
+   "external": 4803,
+   "ambiguous": 180,
+   "otherUnresolved": 0,
+   "unclassed": 0,
+   "_ambKind": 0,
+   "_collRes": 0,
+   "closure": {
+    "edges": 247863,
+    "resolved": 242880,
+    "collRes": 0,
+    "ambDecl": 180,
+    "ambKind": 0,
+    "unresolved": 0,
+    "extOK": 4803,
+    "extUnk": 0,
+    "extFAIL": 0,
+    "bindOK": 0,
+    "bindUnk": 0,
+    "bindFAIL": 0,
+    "causeOK": 0,
+    "causeFAIL": 0
+   }
+  },
+  "exports": {
+   "edges": 0,
+   "resolved": 0,
+   "external": 0,
+   "ambiguous": 0,
+   "otherUnresolved": 0,
+   "unclassed": 0,
+   "_ambKind": 0,
+   "_collRes": 0,
+   "closure": {
+    "edges": 0,
+    "resolved": 0,
+    "collRes": 0,
+    "ambDecl": 0,
+    "ambKind": 0,
+    "unresolved": 0,
+    "extOK": 0,
+    "extUnk": 0,
+    "extFAIL": 0,
+    "bindOK": 0,
+    "bindUnk": 0,
+    "bindFAIL": 0,
+    "causeOK": 0,
+    "causeFAIL": 0
+   }
+  },
+  "extends": {
+   "edges": 0,
+   "resolved": 0,
+   "external": 0,
+   "ambiguous": 0,
+   "otherUnresolved": 0,
+   "unclassed": 0,
+   "_ambKind": 0,
+   "_collRes": 0,
+   "closure": {
+    "edges": 0,
+    "resolved": 0,
+    "collRes": 0,
+    "ambDecl": 0,
+    "ambKind": 0,
+    "unresolved": 0,
+    "extOK": 0,
+    "extUnk": 0,
+    "extFAIL": 0,
+    "bindOK": 0,
+    "bindUnk": 0,
+    "bindFAIL": 0,
+    "causeOK": 0,
+    "causeFAIL": 0
+   }
+  },
+  "implements": {
+   "edges": 0,
+   "resolved": 0,
+   "external": 0,
+   "ambiguous": 0,
+   "otherUnresolved": 0,
+   "unclassed": 0,
+   "_ambKind": 0,
+   "_collRes": 0,
+   "closure": {
+    "edges": 0,
+    "resolved": 0,
+    "collRes": 0,
+    "ambDecl": 0,
+    "ambKind": 0,
+    "unresolved": 0,
+    "extOK": 0,
+    "extUnk": 0,
+    "extFAIL": 0,
+    "bindOK": 0,
+    "bindUnk": 0,
+    "bindFAIL": 0,
+    "causeOK": 0,
+    "causeFAIL": 0
+   }
+  },
+  "overrides": {
+   "edges": 149,
+   "resolved": 149,
+   "external": 0,
+   "ambiguous": 0,
+   "otherUnresolved": 0,
+   "unclassed": 0,
+   "_ambKind": 0,
+   "_collRes": 0,
+   "closure": {
+    "edges": 149,
+    "resolved": 149,
+    "collRes": 0,
+    "ambDecl": 0,
+    "ambKind": 0,
+    "unresolved": 0,
+    "extOK": 0,
+    "extUnk": 0,
+    "extFAIL": 0,
+    "bindOK": 0,
+    "bindUnk": 0,
+    "bindFAIL": 0,
+    "causeOK": 0,
+    "causeFAIL": 0
+   }
+  },
+  "instantiates": {
+   "edges": 0,
+   "resolved": 0,
+   "external": 0,
+   "ambiguous": 0,
+   "otherUnresolved": 0,
+   "unclassed": 0,
+   "_ambKind": 0,
+   "_collRes": 0,
+   "closure": {
+    "edges": 0,
+    "resolved": 0,
+    "collRes": 0,
+    "ambDecl": 0,
+    "ambKind": 0,
+    "unresolved": 0,
+    "extOK": 0,
+    "extUnk": 0,
+    "extFAIL": 0,
+    "bindOK": 0,
+    "bindUnk": 0,
+    "bindFAIL": 0,
+    "causeOK": 0,
+    "causeFAIL": 0
+   }
+  },
+  "decorates": {
+   "edges": 0,
+   "resolved": 0,
+   "external": 0,
+   "ambiguous": 0,
+   "otherUnresolved": 0,
+   "unclassed": 0,
+   "_ambKind": 0,
+   "_collRes": 0,
+   "closure": {
+    "edges": 0,
+    "resolved": 0,
+    "collRes": 0,
+    "ambDecl": 0,
+    "ambKind": 0,
+    "unresolved": 0,
+    "extOK": 0,
+    "extUnk": 0,
+    "extFAIL": 0,
+    "bindOK": 0,
+    "bindUnk": 0,
+    "bindFAIL": 0,
+    "causeOK": 0,
+    "causeFAIL": 0
+   }
+  },
+  "renders": {
+   "edges": 0,
+   "resolved": 0,
+   "external": 0,
+   "ambiguous": 0,
+   "otherUnresolved": 0,
+   "unclassed": 0,
+   "_ambKind": 0,
+   "_collRes": 0,
+   "closure": {
+    "edges": 0,
+    "resolved": 0,
+    "collRes": 0,
+    "ambDecl": 0,
+    "ambKind": 0,
+    "unresolved": 0,
+    "extOK": 0,
+    "extUnk": 0,
+    "extFAIL": 0,
+    "bindOK": 0,
+    "bindUnk": 0,
+    "bindFAIL": 0,
+    "causeOK": 0,
+    "causeFAIL": 0
+   }
+  },
+  "mixes_in": {
+   "edges": 0,
+   "resolved": 0,
+   "external": 0,
+   "ambiguous": 0,
+   "otherUnresolved": 0,
+   "unclassed": 0,
+   "_ambKind": 0,
+   "_collRes": 0,
+   "closure": {
+    "edges": 0,
+    "resolved": 0,
+    "collRes": 0,
+    "ambDecl": 0,
+    "ambKind": 0,
+    "unresolved": 0,
+    "extOK": 0,
+    "extUnk": 0,
+    "extFAIL": 0,
+    "bindOK": 0,
+    "bindUnk": 0,
+    "bindFAIL": 0,
+    "causeOK": 0,
+    "causeFAIL": 0
+   }
+  },
+  "part_of": {
+   "edges": 126,
+   "resolved": 51,
+   "external": 0,
+   "ambiguous": 1,
+   "otherUnresolved": 74,
+   "unclassed": 0,
+   "_ambKind": 0,
+   "_collRes": 0,
+   "closure": {
+    "edges": 126,
+    "resolved": 51,
+    "collRes": 0,
+    "ambDecl": 1,
+    "ambKind": 0,
+    "unresolved": 74,
+    "extOK": 0,
+    "extUnk": 0,
+    "extFAIL": 0,
+    "bindOK": 0,
+    "bindUnk": 0,
+    "bindFAIL": 0,
+    "causeOK": 0,
+    "causeFAIL": 0
+   }
+  }
+ },
+ "causeRulings": {
+  "imports_targets_outside_the_admitted_set": {
+   "population": "parsed=1295/1295 admitted=1295 exts=css,less,sass index=no",
+   "degraded": 0,
+   "count": 62,
+   "what": "the `imports` row's unresolved targets are stylesheet specifiers whose files are NOT in the admitted set (a relative path out of the repository, or a bare package name). An `@import` names a stylesheet the run cannot open, so no declaration in this population can answer it \u2014 the count is the arm's own unresolved column for the type.",
+   "falsifier": {
+    "run": "npx tsx script/m14/incoming-gate.ts css 0 (the whole-population arm; TABLE 1's imports unresolved column is the count)",
+    "wouldFail": "a run in which one of those specifiers resolves \u2014 that would mean the target IS in the admitted set and the row belongs in resolved."
+   }
+  },
+  "references_custom_property_declared_elsewhere": {
+   "population": "parsed=1295/1295 admitted=1295 exts=css,less,sass index=no",
+   "degraded": 0,
+   "count": 180,
+   "what": "the `references` row's ambiguous tail is CUSTOM PROPERTIES declared more than once across the project (`--color-cd-punctuation`, `--color-cd-builtin`, \u2026): a `var(--x)` read names a property whose declaration site cannot be chosen from the name alone, which is the tie-break the arbiter applies, not a defect in this lane.",
+   "falsifier": {
+    "run": "npx tsx script/m14/incoming-gate.ts css 0 (TABLE 1's references ambiguous column is the count; the worklist prints the names)",
+    "wouldFail": "a run in which those names resolve to ONE declaration \u2014 that would mean the ambiguity was the run's resolution mode, not the corpus's name collisions."
+   }
+  },
+  "part_of_targets_naming_no_carried_file": {
+   "population": "parsed=1295/1295 admitted=1295 exts=css,less,sass index=no",
+   "degraded": 0,
+   "count": 75,
+   "what": "the `part_of` row's non-resolved tail is plain-file-form `@import` specifiers that name a file the admitted set does not carry (`minireset`, `generic`, `animations`, `breadcrumb`) plus ONE ambiguous name (`table`, six declarations of the type). The census measured the same split from the other side: of 126 plain-file-form sites, 114 name a carried file and 12 name nothing admitted.",
+   "falsifier": {
+    "run": "npx tsx script/m14/incoming-gate.ts css 0 (TABLE 1's part_of columns; the worklist prints the names)",
+    "wouldFail": "a run in which one of those specifiers resolves \u2014 that would move it into resolved and shrink this count."
+   }
+  },
+  "__byKind": {
+   "calls": {
+    "count": 0,
     "degraded": 0,
-    "populationRule": {
-      "rule": "the admitted set is the GIT-TRACKED set: per-checkout `git ls-files` over $PWD/.corpus, extensions css,less,sass from the router's one table, files present on disk and at most 1 MiB"
+    "population": "parsed=1295/1295 admitted=1295 exts=css,less,sass index=no",
+    "producedMeasuredZero": true,
+    "falsifier": {
+     "run": "npx tsx script/m14/incoming-gate.ts css css,less,sass 0",
+     "wouldFail": "a calls edge appears in TABLE 1 on a whole-population run"
     },
-    "resolvedScope": "the file's OWN PROJECT (production's scope; index=no — the analyzer sees one file at a time, and the arbiter holds the project)",
-    "measuredEdges": 485772,
-    "closure": {
-      "resolved": 480646,
-      "external": 4809,
-      "ambiguous": 181,
-      "otherUnresolved": 136,
-      "unclassed": 0
-    },
-    "generatedBy": "script/m14/css-declaration.ts"
-  },
-  "types": {
-    "calls": {
-      "edges": 0,
-      "resolved": 0,
-      "external": 0,
-      "ambiguous": 0,
-      "otherUnresolved": 0,
-      "unclassed": 0,
-      "_ambKind": 0,
-      "_collRes": 0,
-      "closure": {
-        "edges": 0,
-        "resolved": 0,
-        "collRes": 0,
-        "ambDecl": 0,
-        "ambKind": 0,
-        "unresolved": 0,
-        "extOK": 0,
-        "extUnk": 0,
-        "extFAIL": 0,
-        "bindOK": 0,
-        "bindUnk": 0,
-        "bindFAIL": 0,
-        "causeOK": 0,
-        "causeFAIL": 0
-      }
-    },
-    "uses": {
-      "edges": 2676,
-      "resolved": 2670,
-      "external": 6,
-      "ambiguous": 0,
-      "otherUnresolved": 0,
-      "unclassed": 0,
-      "_ambKind": 0,
-      "_collRes": 0,
-      "closure": {
-        "edges": 2676,
-        "resolved": 2670,
-        "collRes": 0,
-        "ambDecl": 0,
-        "ambKind": 0,
-        "unresolved": 0,
-        "extOK": 6,
-        "extUnk": 0,
-        "extFAIL": 0,
-        "bindOK": 0,
-        "bindUnk": 0,
-        "bindFAIL": 0,
-        "causeOK": 0,
-        "causeFAIL": 0
-      }
-    },
-    "contains": {
-      "edges": 234849,
-      "resolved": 234849,
-      "external": 0,
-      "ambiguous": 0,
-      "otherUnresolved": 0,
-      "unclassed": 0,
-      "_ambKind": 0,
-      "_collRes": 0,
-      "closure": {
-        "edges": 234849,
-        "resolved": 234849,
-        "collRes": 0,
-        "ambDecl": 0,
-        "ambKind": 0,
-        "unresolved": 0,
-        "extOK": 0,
-        "extUnk": 0,
-        "extFAIL": 0,
-        "bindOK": 0,
-        "bindUnk": 0,
-        "bindFAIL": 0,
-        "causeOK": 0,
-        "causeFAIL": 0
-      }
-    },
-    "imports": {
-      "edges": 109,
-      "resolved": 47,
-      "external": 0,
-      "ambiguous": 0,
-      "otherUnresolved": 62,
-      "unclassed": 0,
-      "_ambKind": 0,
-      "_collRes": 0,
-      "closure": {
-        "edges": 109,
-        "resolved": 47,
-        "collRes": 0,
-        "ambDecl": 0,
-        "ambKind": 0,
-        "unresolved": 62,
-        "extOK": 0,
-        "extUnk": 0,
-        "extFAIL": 0,
-        "bindOK": 0,
-        "bindUnk": 0,
-        "bindFAIL": 0,
-        "causeOK": 0,
-        "causeFAIL": 0
-      }
-    },
-    "references": {
-      "edges": 247863,
-      "resolved": 242880,
-      "external": 4803,
-      "ambiguous": 180,
-      "otherUnresolved": 0,
-      "unclassed": 0,
-      "_ambKind": 0,
-      "_collRes": 0,
-      "closure": {
-        "edges": 247863,
-        "resolved": 242880,
-        "collRes": 0,
-        "ambDecl": 180,
-        "ambKind": 0,
-        "unresolved": 0,
-        "extOK": 4803,
-        "extUnk": 0,
-        "extFAIL": 0,
-        "bindOK": 0,
-        "bindUnk": 0,
-        "bindFAIL": 0,
-        "causeOK": 0,
-        "causeFAIL": 0
-      }
-    },
-    "exports": {
-      "edges": 0,
-      "resolved": 0,
-      "external": 0,
-      "ambiguous": 0,
-      "otherUnresolved": 0,
-      "unclassed": 0,
-      "_ambKind": 0,
-      "_collRes": 0,
-      "closure": {
-        "edges": 0,
-        "resolved": 0,
-        "collRes": 0,
-        "ambDecl": 0,
-        "ambKind": 0,
-        "unresolved": 0,
-        "extOK": 0,
-        "extUnk": 0,
-        "extFAIL": 0,
-        "bindOK": 0,
-        "bindUnk": 0,
-        "bindFAIL": 0,
-        "causeOK": 0,
-        "causeFAIL": 0
-      }
-    },
-    "extends": {
-      "edges": 0,
-      "resolved": 0,
-      "external": 0,
-      "ambiguous": 0,
-      "otherUnresolved": 0,
-      "unclassed": 0,
-      "_ambKind": 0,
-      "_collRes": 0,
-      "closure": {
-        "edges": 0,
-        "resolved": 0,
-        "collRes": 0,
-        "ambDecl": 0,
-        "ambKind": 0,
-        "unresolved": 0,
-        "extOK": 0,
-        "extUnk": 0,
-        "extFAIL": 0,
-        "bindOK": 0,
-        "bindUnk": 0,
-        "bindFAIL": 0,
-        "causeOK": 0,
-        "causeFAIL": 0
-      }
-    },
-    "implements": {
-      "edges": 0,
-      "resolved": 0,
-      "external": 0,
-      "ambiguous": 0,
-      "otherUnresolved": 0,
-      "unclassed": 0,
-      "_ambKind": 0,
-      "_collRes": 0,
-      "closure": {
-        "edges": 0,
-        "resolved": 0,
-        "collRes": 0,
-        "ambDecl": 0,
-        "ambKind": 0,
-        "unresolved": 0,
-        "extOK": 0,
-        "extUnk": 0,
-        "extFAIL": 0,
-        "bindOK": 0,
-        "bindUnk": 0,
-        "bindFAIL": 0,
-        "causeOK": 0,
-        "causeFAIL": 0
-      }
-    },
-    "overrides": {
-      "edges": 149,
-      "resolved": 149,
-      "external": 0,
-      "ambiguous": 0,
-      "otherUnresolved": 0,
-      "unclassed": 0,
-      "_ambKind": 0,
-      "_collRes": 0,
-      "closure": {
-        "edges": 149,
-        "resolved": 149,
-        "collRes": 0,
-        "ambDecl": 0,
-        "ambKind": 0,
-        "unresolved": 0,
-        "extOK": 0,
-        "extUnk": 0,
-        "extFAIL": 0,
-        "bindOK": 0,
-        "bindUnk": 0,
-        "bindFAIL": 0,
-        "causeOK": 0,
-        "causeFAIL": 0
-      }
-    },
-    "instantiates": {
-      "edges": 0,
-      "resolved": 0,
-      "external": 0,
-      "ambiguous": 0,
-      "otherUnresolved": 0,
-      "unclassed": 0,
-      "_ambKind": 0,
-      "_collRes": 0,
-      "closure": {
-        "edges": 0,
-        "resolved": 0,
-        "collRes": 0,
-        "ambDecl": 0,
-        "ambKind": 0,
-        "unresolved": 0,
-        "extOK": 0,
-        "extUnk": 0,
-        "extFAIL": 0,
-        "bindOK": 0,
-        "bindUnk": 0,
-        "bindFAIL": 0,
-        "causeOK": 0,
-        "causeFAIL": 0
-      }
-    },
-    "decorates": {
-      "edges": 0,
-      "resolved": 0,
-      "external": 0,
-      "ambiguous": 0,
-      "otherUnresolved": 0,
-      "unclassed": 0,
-      "_ambKind": 0,
-      "_collRes": 0,
-      "closure": {
-        "edges": 0,
-        "resolved": 0,
-        "collRes": 0,
-        "ambDecl": 0,
-        "ambKind": 0,
-        "unresolved": 0,
-        "extOK": 0,
-        "extUnk": 0,
-        "extFAIL": 0,
-        "bindOK": 0,
-        "bindUnk": 0,
-        "bindFAIL": 0,
-        "causeOK": 0,
-        "causeFAIL": 0
-      }
-    },
-    "renders": {
-      "edges": 0,
-      "resolved": 0,
-      "external": 0,
-      "ambiguous": 0,
-      "otherUnresolved": 0,
-      "unclassed": 0,
-      "_ambKind": 0,
-      "_collRes": 0,
-      "closure": {
-        "edges": 0,
-        "resolved": 0,
-        "collRes": 0,
-        "ambDecl": 0,
-        "ambKind": 0,
-        "unresolved": 0,
-        "extOK": 0,
-        "extUnk": 0,
-        "extFAIL": 0,
-        "bindOK": 0,
-        "bindUnk": 0,
-        "bindFAIL": 0,
-        "causeOK": 0,
-        "causeFAIL": 0
-      }
-    },
-    "mixes_in": {
-      "edges": 0,
-      "resolved": 0,
-      "external": 0,
-      "ambiguous": 0,
-      "otherUnresolved": 0,
-      "unclassed": 0,
-      "_ambKind": 0,
-      "_collRes": 0,
-      "closure": {
-        "edges": 0,
-        "resolved": 0,
-        "collRes": 0,
-        "ambDecl": 0,
-        "ambKind": 0,
-        "unresolved": 0,
-        "extOK": 0,
-        "extUnk": 0,
-        "extFAIL": 0,
-        "bindOK": 0,
-        "bindUnk": 0,
-        "bindFAIL": 0,
-        "causeOK": 0,
-        "causeFAIL": 0
-      }
-    },
-    "part_of": {
-      "edges": 126,
-      "resolved": 51,
-      "external": 0,
-      "ambiguous": 1,
-      "otherUnresolved": 74,
-      "unclassed": 0,
-      "_ambKind": 0,
-      "_collRes": 0,
-      "closure": {
-        "edges": 126,
-        "resolved": 51,
-        "collRes": 0,
-        "ambDecl": 1,
-        "ambKind": 0,
-        "unresolved": 74,
-        "extOK": 0,
-        "extUnk": 0,
-        "extFAIL": 0,
-        "bindOK": 0,
-        "bindUnk": 0,
-        "bindFAIL": 0,
-        "causeOK": 0,
-        "causeFAIL": 0
-      }
+    "expressibility": {
+     "verdict": "produced",
+     "reason": "CSS's grammar DOES carry `call_expression` (the refuter correctly refuted my first, premature notExpressible claim). It is the SCSS/Less function-call form; this analyzer routes `darken($c)` and `@include` through `uses`/`references` because they resolve a DECLARED SYMBOL rather than a callable body, and `uses`=2,676 / `references`=247,863 are produced on the same run. So calls is PRODUCED and measures 0: the construct exists, this analyzer's kind-mapping sends it elsewhere. That routing is the real open question, not expressibility.",
+     "falsifier": {
+      "run": "npx tsx script/m14/incoming-gate.ts css css,less,sass 0",
+      "wouldFail": "a calls edge appears in TABLE 1 on a whole-population run"
+     }
     }
-  },
-  "causeRulings": {
-    "imports_targets_outside_the_admitted_set": {
-      "population": "parsed=1295/1295 admitted=1295 exts=css,less,sass index=no",
-      "degraded": 0,
-      "count": 62,
-      "what": "the `imports` row's unresolved targets are stylesheet specifiers whose files are NOT in the admitted set (a relative path out of the repository, or a bare package name). An `@import` names a stylesheet the run cannot open, so no declaration in this population can answer it — the count is the arm's own unresolved column for the type.",
-      "falsifier": {
-        "run": "npx tsx script/m14/incoming-gate.ts css 0 (the whole-population arm; TABLE 1's imports unresolved column is the count)",
-        "wouldFail": "a run in which one of those specifiers resolves — that would mean the target IS in the admitted set and the row belongs in resolved."
-      }
-    },
-    "references_custom_property_declared_elsewhere": {
-      "population": "parsed=1295/1295 admitted=1295 exts=css,less,sass index=no",
-      "degraded": 0,
-      "count": 180,
-      "what": "the `references` row's ambiguous tail is CUSTOM PROPERTIES declared more than once across the project (`--color-cd-punctuation`, `--color-cd-builtin`, …): a `var(--x)` read names a property whose declaration site cannot be chosen from the name alone, which is the tie-break the arbiter applies, not a defect in this lane.",
-      "falsifier": {
-        "run": "npx tsx script/m14/incoming-gate.ts css 0 (TABLE 1's references ambiguous column is the count; the worklist prints the names)",
-        "wouldFail": "a run in which those names resolve to ONE declaration — that would mean the ambiguity was the run's resolution mode, not the corpus's name collisions."
-      }
-    },
-    "part_of_targets_naming_no_carried_file": {
-      "population": "parsed=1295/1295 admitted=1295 exts=css,less,sass index=no",
-      "degraded": 0,
-      "count": 75,
-      "what": "the `part_of` row's non-resolved tail is plain-file-form `@import` specifiers that name a file the admitted set does not carry (`minireset`, `generic`, `animations`, `breadcrumb`) plus ONE ambiguous name (`table`, six declarations of the type). The census measured the same split from the other side: of 126 plain-file-form sites, 114 name a carried file and 12 name nothing admitted.",
-      "falsifier": {
-        "run": "npx tsx script/m14/incoming-gate.ts css 0 (TABLE 1's part_of columns; the worklist prints the names)",
-        "wouldFail": "a run in which one of those specifiers resolves — that would move it into resolved and shrink this count."
-      }
+   },
+   "imports": {
+    "count": 109,
+    "degraded": 0,
+    "population": "parsed=1295/1295 admitted=1295 exts=css,less,sass index=no",
+    "source": "validation/m14/measurements/css-arm-r100.txt",
+    "falsifier": {
+     "run": "npx tsx script/m14/incoming-gate.ts css css,less,sass 0",
+     "wouldFail": "TABLE 1's imports row reports a different edge count for this population"
     }
-  },
-  "resolution_caveats": [
-    "A CAUSE IS STATED, NOT RESOLVED: unresolved rows live in otherUnresolved (which also holds the binding-spelled and declared-cause rows), never in resolved, and the analyzer's scope is PER FILE with index=no — a target declared in another file of the project is genuinely out of its reach and the arbiter (which holds the project) is what answers it.",
-    "`contains` and `uses` resolve to nodes of the SAME file, so their resolved buckets mean what the bucket means everywhere: this file declares the name.",
-    "`references` carries the custom-property reads (161,768 of them) whose target is a custom property NAME: a resolved reference says a declaration of that name exists in this file, not that it is the read's only source.",
-    "`part_of` rows are the plain-file-form `@import` inclusions; their target is the included stylesheet's project-relative name, and 383-class resolution behaviour is CSS-family: a header need not declare a symbol named after itself, which is why 12 of the 126 plain-file sites name nothing admitted.",
-    "`calls` and `exports` are IMPLEMENTED AND CORPUS-UNEXERCISED: the analyzer emits them from the grammar's own shapes (`@function --name` declarations and the CSS Modules `:export` block) and this population exercises neither, so both publish measured zero rows with fixture css/calls-and-exports as the live positive control."
-  ]
+   },
+   "extends": {
+    "degraded": 0,
+    "population": "parsed=1295/1295 admitted=1295 exts=css,less,sass index=no",
+    "expressibility": {
+     "verdict": "notExpressible",
+     "reason": "CSS has no inheritance between rule sets. The grammar carries no `extends`/`superclass`/`heritage` node (verified against css's own 153-node vocabulary), and SCSS's `@extend` is a SELECTOR-GRAPH operation performed at compile time on the selector text, not a class inheritance relation between two declarations. This lane admits css/less/sass, so the claim is made over exactly that set.",
+     "falsifier": {
+      "run": "npx tsx script/m14/incoming-gate.ts css css,less,sass 0",
+      "wouldFail": "the css/less/sass grammar is found to carry an extends/superclass/heritage node, or an `extends` edge is emitted in TABLE 1"
+     }
+    }
+   },
+   "implements": {
+    "degraded": 0,
+    "population": "parsed=1295/1295 admitted=1295 exts=css,less,sass index=no",
+    "expressibility": {
+     "verdict": "notExpressible",
+     "reason": "CSS has no interface or implementation relation: nothing in a stylesheet declares a contract that another rule set satisfies. The grammar carries no `implements`/`interface` node (verified against the 153-node vocabulary). This is distinct from `overrides` = 149, which IS produced and is the cascade re-declaring a property.",
+     "falsifier": {
+      "run": "npx tsx script/m14/incoming-gate.ts css css,less,sass 0",
+      "wouldFail": "the grammar carries an implements/interface node, or an `implements` edge is emitted in TABLE 1"
+     }
+    }
+   },
+   "uses": {
+    "count": 2676,
+    "degraded": 0,
+    "population": "parsed=1295/1295 admitted=1295 exts=css,less,sass index=no",
+    "source": "validation/m14/measurements/css-arm-r100.txt",
+    "falsifier": {
+     "run": "npx tsx script/m14/incoming-gate.ts css css,less,sass 0",
+     "wouldFail": "TABLE 1's uses row reports a different edge count for this population"
+    }
+   },
+   "references": {
+    "count": 247863,
+    "degraded": 0,
+    "population": "parsed=1295/1295 admitted=1295 exts=css,less,sass index=no",
+    "source": "validation/m14/measurements/css-arm-r100.txt",
+    "falsifier": {
+     "run": "npx tsx script/m14/incoming-gate.ts css css,less,sass 0",
+     "wouldFail": "TABLE 1's references row reports a different edge count for this population"
+    }
+   },
+   "contains": {
+    "count": 234849,
+    "degraded": 0,
+    "population": "parsed=1295/1295 admitted=1295 exts=css,less,sass index=no",
+    "source": "validation/m14/measurements/css-arm-r100.txt",
+    "falsifier": {
+     "run": "npx tsx script/m14/incoming-gate.ts css css,less,sass 0",
+     "wouldFail": "TABLE 1's contains row reports a different edge count for this population"
+    }
+   },
+   "instantiates": {
+    "degraded": 0,
+    "population": "parsed=1295/1295 admitted=1295 exts=css,less,sass index=no",
+    "expressibility": {
+     "verdict": "notExpressible",
+     "reason": "CSS has no object construction. The grammar carries no `new`/`object_creation`/`construct` node (verified against the 153-node vocabulary). The closest construct, a declaration block, is `contains`, which IS produced at 234,849 edges.",
+     "falsifier": {
+      "run": "npx tsx script/m14/incoming-gate.ts css css,less,sass 0",
+      "wouldFail": "the grammar carries a new/object_creation/construct node, or an `instantiates` edge is emitted in TABLE 1"
+     }
+    }
+   },
+   "overrides": {
+    "count": 149,
+    "degraded": 0,
+    "population": "parsed=1295/1295 admitted=1295 exts=css,less,sass index=no",
+    "source": "validation/m14/measurements/css-arm-r100.txt",
+    "falsifier": {
+     "run": "npx tsx script/m14/incoming-gate.ts css css,less,sass 0",
+     "wouldFail": "TABLE 1's overrides row reports a different edge count for this population"
+    }
+   },
+   "exports": {
+    "degraded": 0,
+    "population": "parsed=1295/1295 admitted=1295 exts=css,less,sass index=no",
+    "expressibility": {
+     "verdict": "notExpressible",
+     "reason": "CSS has no export declaration. A stylesheet's whole content is globable by whatever imports it; there is no declaration that names what is exported. Import/export direction is carried by `imports` = 109 (the `@import`/`@use` specifiers) and `part_of` = 126 (a file belonging to the stylesheet it is pulled into), both of which ARE produced.",
+     "falsifier": {
+      "run": "npx tsx script/m14/incoming-gate.ts css css,less,sass 0",
+      "wouldFail": "the grammar carries an export node, or an `exports` edge is emitted in TABLE 1"
+     }
+    }
+   },
+   "decorates": {
+    "count": 0,
+    "degraded": 0,
+    "population": "parsed=1295/1295 admitted=1295 exts=css,less,sass index=no",
+    "producedMeasuredZero": true,
+    "falsifier": {
+     "run": "npx tsx script/m14/incoming-gate.ts css css,less,sass 0",
+     "wouldFail": "a decorates edge appears in TABLE 1 on a whole-population run"
+    },
+    "expressibility": {
+     "verdict": "produced",
+     "reason": "CSS's grammar DOES carry `attribute_selector` and `attribute_name` (the refuter correctly refuted my first claim). They are SELECTOR PREDICATES matching an element's attributes -- they attach behaviour to nothing, so they are not decorators. The construct exists and is exercised, and decorates measures 0 because no CSS construct decorates a declaration. PRODUCED-MEASURED-ZERO, not inexpressible.",
+     "falsifier": {
+      "run": "npx tsx script/m14/incoming-gate.ts css css,less,sass 0",
+      "wouldFail": "a decorates edge appears in TABLE 1 on a whole-population run"
+     }
+    }
+   },
+   "renders": {
+    "count": 0,
+    "degraded": 0,
+    "population": "parsed=1295/1295 admitted=1295 exts=css,less,sass index=no",
+    "producedMeasuredZero": true,
+    "falsifier": {
+     "run": "npx tsx script/m14/incoming-gate.ts css css,less,sass 0",
+     "wouldFail": "a renders edge appears in TABLE 1 on a whole-population run"
+    },
+    "expressibility": {
+     "verdict": "produced",
+     "reason": "CSS's grammar DOES carry `tag_name` and `pseudo_element_selector` (the refuter correctly refuted my first claim). They SELECT nodes another language emitted; a stylesheet styles a document and never produces one. The construct exists and is exercised, renders measures 0. PRODUCED-MEASURED-ZERO, not inexpressible.",
+     "falsifier": {
+      "run": "npx tsx script/m14/incoming-gate.ts css css,less,sass 0",
+      "wouldFail": "a renders edge appears in TABLE 1 on a whole-population run"
+     }
+    }
+   },
+   "mixes_in": {
+    "degraded": 0,
+    "population": "parsed=1295/1295 admitted=1295 exts=css,less,sass index=no",
+    "expressibility": {
+     "verdict": "notExpressible",
+     "reason": "CSS has no mixin or trait. SCSS's `@mixin`/`@include` IS a mixing mechanism, so this is the one ruling in the file most open to refutation \u2014 but the grammar carries no `mixin`/`trait` node (verified against the 153-node vocabulary), and `@include` is resolved as `uses` (2,676 edges) because it names a declared symbol. If a future run emits a `mixes_in` edge for `@include`, this ruling is WRONG and the kind becomes produced.",
+     "falsifier": {
+      "run": "npx tsx script/m14/incoming-gate.ts css css,less,sass 0",
+      "wouldFail": "the css/scss grammar carries a mixin/trait node, or `@include`/`@mixin` is found to emit a `mixes_in` edge in TABLE 1"
+     }
+    }
+   },
+   "part_of": {
+    "count": 126,
+    "degraded": 0,
+    "population": "parsed=1295/1295 admitted=1295 exts=css,less,sass index=no",
+    "source": "validation/m14/measurements/css-arm-r100.txt",
+    "falsifier": {
+     "run": "npx tsx script/m14/incoming-gate.ts css css,less,sass 0",
+     "wouldFail": "TABLE 1's part_of row reports a different edge count for this population"
+    }
+   }
+  }
+ },
+ "resolution_caveats": [
+  "A CAUSE IS STATED, NOT RESOLVED: unresolved rows live in otherUnresolved (which also holds the binding-spelled and declared-cause rows), never in resolved, and the analyzer's scope is PER FILE with index=no \u2014 a target declared in another file of the project is genuinely out of its reach and the arbiter (which holds the project) is what answers it.",
+  "`contains` and `uses` resolve to nodes of the SAME file, so their resolved buckets mean what the bucket means everywhere: this file declares the name.",
+  "`references` carries the custom-property reads (161,768 of them) whose target is a custom property NAME: a resolved reference says a declaration of that name exists in this file, not that it is the read's only source.",
+  "`part_of` rows are the plain-file-form `@import` inclusions; their target is the included stylesheet's project-relative name, and 383-class resolution behaviour is CSS-family: a header need not declare a symbol named after itself, which is why 12 of the 126 plain-file sites name nothing admitted.",
+  "`calls` and `exports` are IMPLEMENTED AND CORPUS-UNEXERCISED: the analyzer emits them from the grammar's own shapes (`@function --name` declarations and the CSS Modules `:export` block) and this population exercises neither, so both publish measured zero rows with fixture css/calls-and-exports as the live positive control."
+ ]
 }

@@ -219,7 +219,7 @@ export function assessEndpoint(
       message:
         `embedding provider ${parsed.host} is not local, so it needs a key, and none is set (source: ${apiKeySource}). ` +
         "Set BB_EMBEDDING_API_KEY, or point BB_EMBEDDING_BASE_URL at a loopback endpoint that needs no key. " +
-        "Until then every batch degrades to local word vectors.",
+        "Until then every batch degrades to keyword search over the local index.",
     })
   } else if (!parsed.loopback && hasKey && apiKeySource === "default") {
     problems.push({
@@ -263,7 +263,7 @@ export function describeEmbeddingSetup(
         {
           severity: "warning",
           envVar: "BB_EMBEDDING_DISABLED",
-          message: "embeddings are disabled (BB_EMBEDDING_DISABLED). Indexing uses local word vectors; no embedding request will be made.",
+          message: "embeddings are disabled (BB_EMBEDDING_DISABLED). Indexing stores no vectors and no embedding request will be made; retrieval answers from keyword search over the local index.",
         },
       ],
     }
@@ -276,7 +276,7 @@ export function describeEmbeddingSetup(
     const missingEnvVar = eff.sources.baseURL === "default" ? "BB_EMBEDDING_BASE_URL" : "BB_EMBEDDING_MODEL"
     const sourceHint =
       eff.sources.baseURL === "default" && eff.sources.model === "default"
-        ? "No embedding provider is configured, so semantic search uses local word vectors (50-dim, keyword-level). To enable a provider run `bb setup`, or set both BB_EMBEDDING_BASE_URL and BB_EMBEDDING_MODEL."
+        ? "No embedding provider is configured, so semantic search answers from KEYWORD search over the local index (no vectors are used). This is a supported mode, not an error. To enable semantic retrieval run `bb setup`, or set both BB_EMBEDDING_BASE_URL and BB_EMBEDDING_MODEL."
         : `Embedding provider is partially configured: ${missingEnvVar} is not set. Set ${missingEnvVar} (and BB_EMBEDDING_API_KEY for a hosted endpoint).`
     problems.push({ severity: "warning", envVar: missingEnvVar, message: sourceHint })
   } else {

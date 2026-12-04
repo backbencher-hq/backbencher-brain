@@ -3799,6 +3799,54 @@ clean ones. **A guard that refuses too much is the same failure inverted.** Then
 A log with no degrade line is **UNKNOWN, not clean**. A declaration that cannot say its measuring
 condition cannot be re-derived.
 
+## THE SIXTH CONDITION — WHERE IT STANDS NOW (updated after R109-R112)
+
+```
+  ANSWERED ALL 14 ......  5 of 50   css · erlang · html · rust · scss
+  SILENT ABOUT ALL 14 ... 21 of 50   (was 23)
+```
+**Four of the five were NOT answered before tonight**, and two of them — css and scss — were pinned as
+BOOM. The movement came from one insight repeated: **every lane had ruled by CAUSE and never by KIND**,
+so a lane with seven excellent rulings read `silent=14`.
+
+### `__byKind` is the fix, and it exists because the two namespaces COLLIDED
+
+Lanes had to state per-KIND counts in the same key space as per-CAUSE rulings. That collides in
+practice: css's cause `imports_targets_outside_the_admitted_set` (62 edges unresolved AMONG the
+imports) starts with the kind name `imports`, so the gate read it as a rival count of 62 against the
+kind's true 109 and refused — **3 of css's 14 kinds were refused that way and all three were CORRECT
+PAIRS OF NUMBERS.**
+
+`causeRulings.__byKind.<kind>` had been reserved since clause 6 was written, marked "never set by any
+writer", with no implementation. It is implemented now (`R112`) and the two questions are separate:
+```
+  causeRulings   "why is this edge unresolved?"   -> clause 3, by CAUSE
+  __byKind       "how many edges does this KIND have?" -> clause 6, by KIND
+```
+A kind in `__byKind` is authoritative; a kind absent from it falls back to the old prefixed lookup, so
+no unmigrated lane changes.
+
+### THREE WAYS A "ZERO" CAN BE WRITTEN, and only two are honest
+
+| written | read as | verdict |
+| --- | --- | --- |
+| absent key | NO COUNT — the html defect | **wrong**, the defect clause 6 catches |
+| `count: 0` alone | **also NO COUNT** — `rulingCount` is `n > 0 ? n : 0` | **wrong**, and it looks right |
+| `count: 0` + `expressibility.verdict: "produced"` + reason | measured zero | correct |
+| `expressibility.verdict: "notExpressible"` + reason + falsifier | a refutable CLAIM | correct |
+
+**`count: 0` ALONE IS READ AS AN ABSENT COUNT** — this is the trap that cost css a round.
+
+### Two tools now do the part that was hand-typed
+
+- **`script/m14/kind-block.mjs <gate-log>`** derives the per-kind block from the lane's own committed
+  whole-population log, reads **TABLE 1 only** (a gate log carries a second per-kind TABLE 2 which the
+  gate itself says is NOT the verdict), and refuses four ways a log can lie: no `population:` line, no
+  `degraded` line, `degraded > 0`, parse failures. For a measured zero it says `decision:
+  "UNRESOLVED"` rather than guessing which zero it is.
+- **`script/m14/kind-audit.mjs`** is the fleet census, and it reads `__byKind` exactly as the gate does
+  so the two can never disagree.
+
 ## THE SIXTH CONDITION, MEASURED ACROSS ALL 50 (R110) — 2 answer it, 23 answer none
 
 Until this measurement "which languages answer all 14 kinds?" had **no instrument**. Every answer was
@@ -3832,7 +3880,16 @@ Those are the right names for **clause 3**. They are **invisible to clause 6**, 
 that STARTS with one of the 14 kind names — so `bareNameSingleRepo` scores SILENT however good the
 cause is. ⇒ **Clause 6 needs a SECOND view of the same numbers, never a replacement for the causes.**
 
-### The refuter is live for the first time (R109)
+### The refuter is live for the first time (R109) — and proved end-to-end on a real lane
+
+**VERIFIED ON A WHOLE GATE RUN, not only by the planted control:** rust's clause 6 now passes with
+`14 syntactic kind(s): 14 produced (10 with a NON-ZERO count, 4 measured ZERO) … and UNREFUTED by the
+grammar's own 327-node vocabulary`. Before R109 that sentence said `grammar vocabulary UNREADABLE so
+the refuter did not run` on **every lane in the fleet**. Both the vocabulary SIZE and the word
+**UNREFUTED** are now printed, so "checked and survived" can never again be confused with "never
+checked".
+
+### The mechanism that makes it a claim
 
 `grammarVocabulary` had **0 assignment sites**, so the arm that turns "not expressible" into a
 refutable claim reported `did not run` on **every lane, always**, while printing `0 REFUTED` as though

@@ -74,6 +74,62 @@ Newest first. Nothing here is edited in place: a superseded figure keeps its row
 the `4,617`-file count (an intermediate read that was never an artifact) and the two killed arms
 described in §5.
 
+| `meta.arm` (declaration citation) | `erlang-gate-whole-2026-10-23.log` | **`erlang-r69b.txt`** | the cited log is **NOT ON DISK** — the declaration named a run no reader could open. Repointed, with the old `types` block retained beside `kindRulings` rather than silently rewritten | this page, §3e |
+
+---
+
+## 3e. THE CLAUSE-6 KIND VIEW — the same numbers, read a second way
+
+**The defect this section records.** The fleet census `script/m14/kind-audit.mjs` read Erlang at
+`silent=14` while this lane carried **seven counted rulings**. Both statements are true because they
+are different views of the same data: `causeRulings` is keyed by **CAUSE** (`Q1_qualified_remote_call`,
+`Q2_qualified_reference`, `F1_file_inclusion_path`, `B1_…`, `B2_…`, `W1_…`, `U0_…`) because that is what
+**clause 3** asks, and **clause 6** matches a key that STARTS with one of the 14 kind names. Seven
+rulings, invisible. The fix is a SECOND view (`kindRulings`), never a replacement: the seven cause
+rulings are all still present and still name their own counts.
+
+**Measured, not carried forward.** The counts come from TABLE 1 of `erlang-r69b.txt`
+(4465/4465 parsed, **degraded 0, failed 0**, 1,028,057 edges) via `node script/m14/kind-block.mjs`.
+They are NOT the declaration's older `types` block, whose 14-kind total is 1,023,190 against this
+arm's 1,028,057.
+
+| kind | ruling | count | why |
+|---|---|---|---|
+| `calls` | produced | **481,112** | remote `mod:fun` + local calls |
+| `imports` | produced | 314 | `-include`/`-include_lib`, `-import` |
+| `implements` | produced | 655 | `-behaviour(X)` — conformance, and it is emitted |
+| `uses` | produced | 57,992 | |
+| `references` | produced | 201,585 | |
+| `contains` | produced | 199,810 | function clauses, records inside a module |
+| `instantiates` | produced | 10,644 | |
+| `exports` | produced | **71,605** | `-export([...])` — certainly produced, never ruled absent |
+| `part_of` | produced | 4,340 | `-include` is FILE INCLUSION (ER-D46) |
+| `extends` | notExpressible, **UNREFUTED** | 0 | no inheritance. 0 of 132 named grammar types and 0 of 173 anonymous tokens is an inheritance production; cross-grammar control finds `base_class_clause` in cpp, `superclass` in groovy, `extends_clause` in scala |
+| `overrides` | notExpressible, **UNREFUTED** | 0 | a member cannot redefine one it inherits when nothing is inherited. ER-D50 |
+| `decorates` | produced, **measured ZERO** | 0 | the refuter REFUTES a blanket claim (`attribute`, `_preprocessor_directive` in vocab). Ontology still rules it out (ER-D47: attributes are compile-time annotation, not an applied callable) — but the CLAIM is the count |
+| `renders` | produced, **measured ZERO** | 0 | refuted by `bin_element`. ER-D48: a binary segment, not a render site; 31,256 wx/wxe widget CALLS are the vocabulary's must-not |
+| `mixes_in` | produced, **measured ZERO** | 0 | refuted by `include`/`include_lib`. ER-D49: those are file inclusion (`part_of`); `-compile({parse_transform, M})` is a COMPILER AST REWRITE, not a mixin |
+
+**THE FIVE ZEROS ARE THREE DIFFERENT FACTS, and the refuter is what separated them.** A blanket
+`notExpressible` over all five is FALSE: probed by execution against the real gate with a planted
+declaration, `decorates`, `renders` and `mixes_in` are **REFUTED** by this language's own grammar
+vocabulary. Only `extends` and `overrides` survive. The honest field for the three is the measured
+zero — because a node list can **refute** an absence claim and never **establish** one, so
+`notExpressible` there would be a claim the gate already refuted.
+
+**Verification, both directions** (a check that cannot fail is not evidence):
+
+```
+node script/m14/kind-audit.mjs            -> erlang 12 prod · 2 notExp · 0 silent
+clause 6 ok  -> 12 produced (9 NON-ZERO, 3 measured ZERO), 2 not-expressible, UNREFUTED by the
+                grammar's own 300-node vocabulary
+clause 3 ok  -> UNCHANGED, residual 0
+CONTROL delete one kind ruling   -> clause 6 FAILs naming `renders`; audit back to silent=1
+CONTROL fake `calls` notExpressible -> clause 6 FAILs with 1 REFUTED by grammar (the refuter fires)
+```
+
+Fleet after this lane: **4 of 50** answer all 14 (css, erlang, html, rust).
+
 ---
 
 ## 3. THE TWO RULINGS THAT CHANGED, with their measurements

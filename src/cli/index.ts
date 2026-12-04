@@ -1352,6 +1352,12 @@ export async function runCli(argv: string[]): Promise<void> {
       [],
     )
     .option("--concurrency <n>", "worker count for this run (1-64; default max(2, min(cpus-1, 12)))")
+    // R10-EXTRA: `--verbose` is declared on the ROOT program (:1245), not on this
+    // command, so `bb index --help` never listed the one switch that prints the
+    // per-strategy resolution split. The global option still supplies the value —
+    // this declaration only makes it discoverable from the command that owns it,
+    // and Commander resolves the global flag before the subcommand action.
+    .option("--verbose", "show diagnostics, including the per-strategy relationship resolution split")
     .addHelpText("after", `
 Examples:
   $ bb index                 # index the current directory
