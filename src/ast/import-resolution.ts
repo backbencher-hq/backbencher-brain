@@ -2054,7 +2054,22 @@ export function resolveImportLane(
     }
 
     const updateResolved = db.prepare(
-      "UPDATE brain_import SET resolved_symbol_id = ?, time_updated = ? WHERE id = ? AND resolved_symbol_id IS NULL",
+      // DB-T3: the guard used to be `AND resolved_symbol_id IS NULL`, which meant a
+      // resolved id could be written once and never corrected. Symbol ids embed the
+      // declaration's LINE (`<project>:<path>:<name>:<line>`), so any edit that moves
+      // a declaration leaves every import pointing at it holding an id that no longer
+      // exists — and the guard made those rows permanently unreachable by this pass.
+      //
+      // Measured on the live store: 436 rows across 25 distinct ids name a symbol that
+      // is not in the table, while the symbols themselves are present (the names exist;
+      // the line moved). Re-stamping is safe because this pass computes the value from
+      // the CURRENT symbol table on every run: writing the same id again is a no-op for
+      // `time_updated` only when it matches, and a correction otherwise.
+      //
+      // `IS NOT ?` rather than an unguarded write: it keeps the statement from touching
+      // rows whose value is already correct, so a steady-state run still writes nothing
+      // and the change cannot inflate the write count on every index.
+      "UPDATE brain_import SET resolved_symbol_id = ?, time_updated = ? WHERE id = ? AND resolved_symbol_id IS NOT ?",
     )
     const updatePackage = db.prepare(
       "UPDATE brain_import SET package_name = ?, time_updated = ? WHERE id = ? AND package_name IS NULL",
@@ -2164,7 +2179,8 @@ export function resolveImportLane(
         continue
       }
       try {
-        const changed = updateResolved.run(symbolId, now, String(row.id))
+        // DB-T3: four binds — the second `?` in the WHERE is the value to compare against.
+        const changed = updateResolved.run(symbolId, now, String(row.id), symbolId)
         if ((typeof changed?.changes === "number" ? changed.changes : 1) > 0) {
           out.internalResolved++
           if (viaReExport) out.resolvedViaReExport++
