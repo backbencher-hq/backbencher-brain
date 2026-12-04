@@ -23,7 +23,8 @@
       "ambKind_AND_collRes_REPORTED_BESIDE": "amb(kind) is a SUBSET of amb(decl) and collRes a SUBSET of resolved; both are reported beside the closure and NEVER added to it"
     },
     "sourceCell": "validation/m14/measurements/python-cell-noindex-2026-10-21.txt:59-74",
-    "generated": "2026-10-22"
+    "generated": "2026-10-22",
+    "populationNote": "The fingerprint this declaration's KIND block is measured over is `parsed=11489/11489 admitted=11489 exts=py,pyi,pyw index=no`. The `meta.population` field above still carries 11,559 — the 6 W* CAUSE rulings below were measured over THAT corpus (2026-10-22) and are deliberately NOT re-pointed: re-labelling a count measured over 11,559 as a count over 11,489 is the carried-forward number this programme forbids. The 70-file delta is CORPUS DRIFT, proved by closure: 14,093 tracked = 11,559 + 2,533 absent + 1 over cap (2026-10-22) and 14,023 tracked = 11,489 + 2,533 + 1 (2026-12-04) — the absent and over-cap terms are UNCHANGED, so the admission rule did not move. The 14 KIND counts are measured over 11,489 because that is what the corpus HOLDS today (validation/m14/measurements/py-r2/whole-population-run1.log, byte-identical to run2)."
   },
   "types": {
     "calls": {
@@ -462,6 +463,160 @@
       "falsifier": {
         "run": "BB_CORPUS_ROOT=\"$PWD/.corpus\" bun run script/m14/python-decorates-direction.ts --out /tmp/python-w12.json",
         "wouldFail": "wouldFail: if the REJECTED direction resolved a LARGER share than the adopted one, the correction would have been wrong. MEASURED: adopted resolves 27,385/32,251 (84.9 %); rejected resolves 748/32,251 (2.3 %). A relation that resolves 2.3 % is not a relation."
+      }
+    },
+    "__byKind": {
+      "calls": {
+        "count": 535420,
+        "degraded": 0,
+        "population": "parsed=11489/11489 admitted=11489 exts=py,pyi,pyw index=no",
+        "source": "validation/m14/measurements/py-r2/whole-population-run1.log",
+        "falsifier": {
+          "run": "BB_CORPUS_ROOT=<corpus-root>/bb_tests/repositories npx tsx script/m14/incoming-gate.ts python 'py,pyi,pyw' 0",
+          "wouldFail": "TABLE 1's \"calls\" row reports a different edge count for this population"
+        }
+      },
+      "uses": {
+        "count": 389979,
+        "degraded": 0,
+        "population": "parsed=11489/11489 admitted=11489 exts=py,pyi,pyw index=no",
+        "source": "validation/m14/measurements/py-r2/whole-population-run1.log",
+        "falsifier": {
+          "run": "BB_CORPUS_ROOT=<corpus-root>/bb_tests/repositories npx tsx script/m14/incoming-gate.ts python 'py,pyi,pyw' 0",
+          "wouldFail": "TABLE 1's \"uses\" row reports a different edge count for this population"
+        }
+      },
+      "contains": {
+        "count": 135658,
+        "degraded": 0,
+        "population": "parsed=11489/11489 admitted=11489 exts=py,pyi,pyw index=no",
+        "source": "validation/m14/measurements/py-r2/whole-population-run1.log",
+        "falsifier": {
+          "run": "BB_CORPUS_ROOT=<corpus-root>/bb_tests/repositories npx tsx script/m14/incoming-gate.ts python 'py,pyi,pyw' 0",
+          "wouldFail": "TABLE 1's \"contains\" row reports a different edge count for this population"
+        }
+      },
+      "imports": {
+        "count": 99825,
+        "degraded": 0,
+        "population": "parsed=11489/11489 admitted=11489 exts=py,pyi,pyw index=no",
+        "source": "validation/m14/measurements/py-r2/whole-population-run1.log",
+        "falsifier": {
+          "run": "BB_CORPUS_ROOT=<corpus-root>/bb_tests/repositories npx tsx script/m14/incoming-gate.ts python 'py,pyi,pyw' 0",
+          "wouldFail": "TABLE 1's \"imports\" row reports a different edge count for this population"
+        }
+      },
+      "references": {
+        "count": 62499,
+        "degraded": 0,
+        "population": "parsed=11489/11489 admitted=11489 exts=py,pyi,pyw index=no",
+        "source": "validation/m14/measurements/py-r2/whole-population-run1.log",
+        "falsifier": {
+          "run": "BB_CORPUS_ROOT=<corpus-root>/bb_tests/repositories npx tsx script/m14/incoming-gate.ts python 'py,pyi,pyw' 0",
+          "wouldFail": "TABLE 1's \"references\" row reports a different edge count for this population"
+        }
+      },
+      "exports": {
+        "count": 3043,
+        "degraded": 0,
+        "population": "parsed=11489/11489 admitted=11489 exts=py,pyi,pyw index=no",
+        "source": "validation/m14/measurements/py-r2/whole-population-run1.log",
+        "falsifier": {
+          "run": "BB_CORPUS_ROOT=<corpus-root>/bb_tests/repositories npx tsx script/m14/incoming-gate.ts python 'py,pyi,pyw' 0",
+          "wouldFail": "TABLE 1's \"exports\" row reports a different edge count for this population"
+        }
+      },
+      "extends": {
+        "count": 22803,
+        "degraded": 0,
+        "population": "parsed=11489/11489 admitted=11489 exts=py,pyi,pyw index=no",
+        "source": "validation/m14/measurements/py-r2/whole-population-run1.log",
+        "falsifier": {
+          "run": "BB_CORPUS_ROOT=<corpus-root>/bb_tests/repositories npx tsx script/m14/incoming-gate.ts python 'py,pyi,pyw' 0",
+          "wouldFail": "TABLE 1's \"extends\" row reports a different edge count for this population"
+        }
+      },
+      "implements": {
+        "count": 363,
+        "degraded": 0,
+        "population": "parsed=11489/11489 admitted=11489 exts=py,pyi,pyw index=no",
+        "source": "validation/m14/measurements/py-r2/whole-population-run1.log",
+        "falsifier": {
+          "run": "BB_CORPUS_ROOT=<corpus-root>/bb_tests/repositories npx tsx script/m14/incoming-gate.ts python 'py,pyi,pyw' 0",
+          "wouldFail": "TABLE 1's \"implements\" row reports a different edge count for this population"
+        }
+      },
+      "overrides": {
+        "count": 33483,
+        "degraded": 0,
+        "population": "parsed=11489/11489 admitted=11489 exts=py,pyi,pyw index=no",
+        "source": "validation/m14/measurements/py-r2/whole-population-run1.log",
+        "falsifier": {
+          "run": "BB_CORPUS_ROOT=<corpus-root>/bb_tests/repositories npx tsx script/m14/incoming-gate.ts python 'py,pyi,pyw' 0",
+          "wouldFail": "TABLE 1's \"overrides\" row reports a different edge count for this population"
+        }
+      },
+      "instantiates": {
+        "count": 13134,
+        "degraded": 0,
+        "population": "parsed=11489/11489 admitted=11489 exts=py,pyi,pyw index=no",
+        "source": "validation/m14/measurements/py-r2/whole-population-run1.log",
+        "falsifier": {
+          "run": "BB_CORPUS_ROOT=<corpus-root>/bb_tests/repositories npx tsx script/m14/incoming-gate.ts python 'py,pyi,pyw' 0",
+          "wouldFail": "TABLE 1's \"instantiates\" row reports a different edge count for this population"
+        }
+      },
+      "decorates": {
+        "count": 32257,
+        "degraded": 0,
+        "population": "parsed=11489/11489 admitted=11489 exts=py,pyi,pyw index=no",
+        "source": "validation/m14/measurements/py-r2/whole-population-run1.log",
+        "falsifier": {
+          "run": "BB_CORPUS_ROOT=<corpus-root>/bb_tests/repositories npx tsx script/m14/incoming-gate.ts python 'py,pyi,pyw' 0",
+          "wouldFail": "TABLE 1's \"decorates\" row reports a different edge count for this population"
+        }
+      },
+      "renders": {
+        "count": 0,
+        "degraded": 0,
+        "population": "parsed=11489/11489 admitted=11489 exts=py,pyi,pyw index=no",
+        "source": "validation/m14/measurements/py-r2/whole-population-run1.log",
+        "expressibility": {
+          "verdict": "produced",
+          "reason": "MEASURED ZERO, and the claim that fixes it is NOT 'python cannot say it': the grammar refuter FIRES here. The gate reads 274 node-type ids -> 264 distinct names and its `renders` candidate list hits `_collection_elements` and `_collection_elements_repeat1` (the element list of a list/set/dict LITERAL), so a `notExpressible` verdict is REFUTED by the vocabulary and cannot be stated. That hit is a FALSE POSITIVE — `_collection_elements` is collection syntax, not rendering — but the refuter can only refute, never refine, so the honest state is the one this gate has a shape for: EXPRESSIBLE, measured ZERO. Python's nearest construct is a template (Django/Jinja2), and a template is a STRING LITERAL whose rendered tree is not in the AST at all; the render CALL is already published as `calls`. This zero is therefore a real zero, not an inexpressibility claim. The lane doc and script/m14/spec/python-completeness.json previously recorded this as `grammar-absence` on the strength of '0 node types hit element' — TRUE of the 128 NAMED types, FALSE of the 274 ids the gate actually reads.",
+          "falsifier": {
+            "run": "BB_CORPUS_ROOT=<corpus-root>/bb_tests/repositories npx tsx script/m14/incoming-gate.ts python 'py,pyi,pyw' 0",
+            "wouldFail": "a renders edge appears in TABLE 1 on this population, OR the grammar vocabulary is re-measured and its renders candidate list no longer hits any node (which would make a notExpressible claim statable again)"
+          }
+        }
+      },
+      "mixes_in": {
+        "count": 0,
+        "degraded": 0,
+        "population": "parsed=11489/11489 admitted=11489 exts=py,pyi,pyw index=no",
+        "source": "validation/m14/measurements/py-r2/whole-population-run1.log",
+        "expressibility": {
+          "verdict": "produced",
+          "reason": "MEASURED ZERO, and this is an ANALYZER GAP, not a language limitation. The reference for the claim is the grammar itself: the refuter's `mixes_in` candidate list (mixin/trait/include) hits NO node among the 274 ids, so the check is UNREFUTED — the floor, never a proof. Against it stands the language fact: python has multiple inheritance and cooperative `super()` (`class MyView(LoginRequiredMixin, View)` is the idiomatic mixin), so the RELATION exists and is visible in the base list. What python lacks is any SYNTAX that marks a base as a mixin rather than a supertype — under the MRO every base is nominal — which is why the analyzer publishes all 22,803 such clauses as `extends` and none as `mixes_in`. Ruled PRODUCED-and-zero rather than notExpressible because claiming a language cannot express a relation its users write every day would be a false exclusion that hides a real emission gap.",
+          "falsifier": {
+            "run": "BB_CORPUS_ROOT=<corpus-root>/bb_tests/repositories npx tsx script/m14/incoming-gate.ts python 'py,pyi,pyw' 0",
+            "wouldFail": "a mixes_in edge appears in TABLE 1, OR a python construct is found that distinguishes a mixin base from a nominal supertype (which would remove the last excuse for this zero)"
+          }
+        }
+      },
+      "part_of": {
+        "count": 0,
+        "degraded": 0,
+        "population": "parsed=11489/11489 admitted=11489 exts=py,pyi,pyw index=no",
+        "source": "validation/m14/measurements/py-r2/whole-population-run1.log",
+        "expressibility": {
+          "verdict": "produced",
+          "reason": "MEASURED ZERO and a DEFECT. The refuter FIRES: the 274-id vocabulary carries `module` and `module_repeat1`, so a `notExpressible` claim is REFUTED mechanically. The relation is real and structural in python — a module belongs to the package that holds it, and `__init__.py` is what makes a package exist rather than a directory — so file -> package is expressible from the path plus the presence of `__init__.py`. The analyzer emits nothing for it, which is an emission gap and is recorded as a measured zero rather than an exclusion.",
+          "falsifier": {
+            "run": "BB_CORPUS_ROOT=<corpus-root>/bb_tests/repositories npx tsx script/m14/incoming-gate.ts python 'py,pyi,pyw' 0",
+            "wouldFail": "a part_of edge appears in TABLE 1 on this population"
+          }
+        }
       }
     }
   },
