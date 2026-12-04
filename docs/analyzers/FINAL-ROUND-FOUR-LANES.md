@@ -1550,6 +1550,7 @@ against the five stated BOOM conditions rather than asserting. **Not one lane sa
 | every non-resolution a named priced cause + falsifier | ✅ | ✅ | ✅ | ✅ |
 | doc numbers from a fresh run, **every citation resolves** | ❌ **3 live broken** | ❌ 5 (all struck, correct) | ❌ 2 unresolved | ✅ **0 missing** |
 | fresh reader re-derives state | ✅ BASH-STATE.md | ✅ lane-notes | ✅ FINAL-ROUND | ✅ ERLANG-STATE.md |
+| **clause 6 — all 14 syntactic kinds ANSWERED FOR** | ❌ (not yet measured) | ❌ | ❌ **6 rulings, 0 counts** | ❌ (not yet measured) |
 
 **Hard blockers, each a number rather than an opinion:**
 
