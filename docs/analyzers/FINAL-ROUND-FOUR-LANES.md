@@ -3748,6 +3748,57 @@ will get back to the remaining languages under you, one by one until all of them
 `php` 165,319 (2 commits preserved at `backup/php`) · `julia` 128,343 (0 ruled) · `scala` 390,565 · then the
 remaining 42.
 
+## THE SIXTH CONDITION — every lane from here on inherits it (R96-R100)
+
+**A lane may not be SILENT about a relationship kind.** Conditions 1-4 ask whether the edges that
+**EXIST** are accounted for. A kind with **zero** edges is invisible to all of them, and zero has
+**three** causes of which only one is a defect:
+
+| state | meaning | is it done? |
+| --- | --- | --- |
+| **PRODUCED** | edges > 0, count stated | yes, needs the count |
+| **EXPRESSIBLE, NOT PRODUCED** | the grammar carries a node that could carry it; we emit none | **NO — THE DEFECT** |
+| **NOT EXPRESSIBLE** | the language cannot say it | **still a CLAIM**: reason + run falsifier + must survive the grammar refuter |
+
+**There is deliberately NO field for "expressible but not produced."** That absence is the whole
+check: the middle row is the thing the old five conditions could not see, and "CSS has no inheritance"
+and "we never implemented inheritance" printed **identically**.
+
+**THE MACHINE FALSIFIER, measured:** a language's grammar vocabulary enumerates at runtime
+(`language.nodeTypeCount` / `nodeTypeForId`). css carries NO `node-types.json` — only **11 of 50**
+grammars do — and still yields **153 node types**. A candidate node **REFUTES** a `notExpressible`
+claim. ⚠ **Substring matching can REFUTE; it cannot PROVE.** Absence of a candidate is not evidence a
+language cannot say it, so clause 6 is a **REFUTER with a stated floor, never a certificate**.
+
+**THE 14 SYNTACTIC KINDS** (from `RelationshipType`, minus the 6 derived — derived are never emitted by
+an analyzer, which is the one thing that set is for):
+```
+calls imports extends implements uses references contains instantiates overrides exports decorates renders mixes_in part_of
+```
+⚠ **`Object.values(RelationshipType)` returns 22, of which 14 are DISTINCT** — the enum declares
+`calls … part_of` and then **declares 8 of them AGAIN**. Clause 6 uses `new Set(...)` to get 14. **The
+duplication is recorded, not silently absorbed**: removing members from a shared enum would shift the
+emitted vocabulary that fifty lanes' verdicts rest on.
+
+**WHERE IT LIVES:** `clause6Check` + `SYNTACTIC_RELATIONSHIP_KINDS` in `script/m14/incoming-gate.ts`,
+**called from the verdict array beside clauses 1-4** (`e514ff9fe`), with **8 control arms**
+(`clause6Control`). Measured when the control was written: it had **ZERO call sites** — one occurrence,
+its own definition — so the eight arms **never ran**, and the commit that claimed "VERIFIED BY
+EXECUTION: 8 arms" described **intent**. **A check that is never CALLED cannot fail, which is the same
+class as a check that cannot fail, one step earlier.**
+
+**AND THE DEGRADE COUNT WAS THE SAME SHAPE (R100):** every arm prints
+`degraded (regex fallback): 0`, but only **3 of 35** declaration writers parse it and **49 of 50**
+declarations carry no `degraded` field at all. My first fix used
+`/\b(\d+) degraded \(regex fallback\)/` — digits **before** the label, while the arm prints them
+**after the colon** — so it matched no line in any log and would have refused **every** run including
+clean ones. **A guard that refuses too much is the same failure inverted.** Then my SECOND fix refused
+**all 50 lanes** for the same class of reason (`R102`, reverted by ref).
+
+⇒ **THE RULE, in force for every lane from here:** *quote `degraded` and `failed` beside every count.*
+A log with no degrade line is **UNKNOWN, not clean**. A declaration that cannot say its measuring
+condition cannot be re-derived.
+
 ## Rules that survived the compaction
 
 - **Probe by execution, never by reading.** Every claim gets a **negative control** that fires when the defect is

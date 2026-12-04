@@ -48,12 +48,28 @@ for (const lane of readdirSync(base).sort()) {
     prefN += Object.keys(cr).filter((k) => k.startsWith(kind + "_")).length
     const r = readRuling(cr, kind)
     if (!r) { absent++; continue }
-    if (rulingCount(r) > 0) { produced++; continue }
-    // zero edges: did the lane state WHICH zero, and does it claim produced?
-    const ex = r.expressibility
-    if (ex && ex.verdict === "notExpressible") zeroStated++
-    else if (ex && ex.verdict === "produced") zeroStated++   // says produced, carries no count
-    else absent++
+    // ★ THE PREDICATE IS THE SHIPPED CLAUSE-6 RULE, NOT `count > 0` (R98, 2026-12-04).
+    //   This control first read `rulingCount(r) > 0` and reported "0 of 50 lanes satisfy clause 6".
+    //   After the fix that predicate is STALE — clause 6 now counts a kind as ANSWERED FOR when its
+    //   count is a STATED zero and it carries an `expressibility` verdict with a reason and a run
+    //   falsifier. Measuring the fleet against the old bar would have re-published the very defect
+    //   this lane removed, one file over.
+    const n = rulingCount(r)
+    const hasCountKey = Object.prototype.hasOwnProperty.call(r, "count") ||
+      Object.prototype.hasOwnProperty.call(r, "edges")
+    if (n > 0) { produced++; continue }
+    if (hasCountKey && (r.count === 0 || r.edges === 0)) {
+      const ex = r.expressibility
+      const verdictOk = !!ex && (ex.verdict === "produced" || ex.verdict === "notExpressible")
+      const reasonOk = !!ex && typeof ex.reason === "string" && ex.reason.trim() !== ""
+      const runOk = !!ex && !!ex.falsifier && typeof ex.falsifier.run === "string" &&
+        ex.falsifier.run.trim() !== "" && typeof ex.falsifier.wouldFail === "string" &&
+        ex.falsifier.wouldFail.trim() !== ""
+      if (verdictOk && reasonOk && runOk) { zeroStated++; continue }
+      absent++
+      continue
+    }
+    absent++
   }
   rows.push({ lane, produced, zeroStated, absent, spelled: `bare ${bareN} · prefixed ${prefN}` })
 }
@@ -65,7 +81,7 @@ for (const r of rows.slice(0, 12)) {
   console.log(`${r.lane.padEnd(22)} ${String(r.produced).padStart(8)} ${String(r.zeroStated).padStart(12)} ${String(r.absent).padStart(6)}  ${r.spelled}`)
 }
 const sat = rows.filter((r) => r.produced === ALL.length)
-console.log(`\nlanes satisfying clause 6 (all 14 with count>0): ${sat.length} of ${rows.length}`)
+console.log(`\nlanes satisfying clause 6 (all 14 ANSWERED FOR: count>0, or a stated zero with a reason+falsifier): ${sat.length} of ${rows.length}`)
 const anyCounted = rows.filter((r) => r.produced > 0)
 console.log(`lanes carrying AT LEAST ONE counted kind: ${anyCounted.length} of ${rows.length}`)
 const maxP = rows[0]

@@ -68,14 +68,15 @@ query; they are **not** counted as HOLDS.
 | **HOLDS** | **59** |
 | **HOLDS (rate — cited rate holds, absolute moved)** | **5** |
 | **DIVERGES** | **6** |
-| **NOT RE-MEASURED** | **2** |
-| **total exercised** | **70** |
+| **REFUTED** | **1** |
+| **MEASURED-SOUND** | **1** |
+| **NOT RE-MEASURED** | **0** |
+| **total exercised** | **72** |
 | **grand total** | **72** |
 
-Of the **70** rows this pass actually exercised, **64 hold** (59 exact + 5 at rate) and **6
-diverge**. The divergences are the finding.
-
----
+All **72** rows are now exercised: **64 hold** (59 exact + 5 at rate), **6 diverge**, **1 is
+REFUTED** (I2) and **1 is MEASURED-SOUND** (R10). The six divergences are the finding. See the
+addendum at the end for the re-derivable chain behind the 2 rows closed in this pass.
 
 ## The 72-row table
 
@@ -104,7 +105,7 @@ diverge**. The divergences are the finding.
 | **G7** | `languages_detected`/`frameworks_detected` NULL in `brain_index_status` | both **JSON arrays** on the live status row | **HOLDS** |
 | **G10** | recorded perf bottlenecks are script helpers (`derivePythonTruth` 839), not product paths | a **JSON array of 20** entries; top is still a script helper (`main (complexity: 1046) in script/m14/differential.ts`) — shape fixed, population still helper-dominated | **HOLDS** |
 | **I1** | cross-language UPDATE was 423 lines after the throwing `_res_best` (`CREATE TEMP TABLE ... ROW_NUMBER() OVER`, needs ~50 GB transient) inside one `try` whose single `catch` logs and rethrows → the write never executed on any run that completed | phase completes; `is_cross_language=1` is **2** (non-zero) — the write executes | **HOLDS** |
-| **I2** | if the flag were set, 52,023 edges qualify — dominant class is stdlib name collision (`join` 12,581, `add` 3,867, `writeFileSync` 1,489) matched TS→JS | **NOT RE-MEASURED** — see appendix C | **NOT RE-MEASURED** |
+| **I2** | if the flag were set, 52,023 edges qualify — dominant class is stdlib name collision (`join` 12,581, `add` 3,867, `writeFileSync` 1,489) matched TS→JS | **predicate RECOVERED and re-run: `wouldFlagImportPath` = 2**, both runs identical; the probe is byte-identical to `7b5b82e7d` and imports the real helper. The cited 52,023/52,075 is **arithmetically impossible** under it — the probe's own both-bound outer set is **127,109** edges, of which only **867** are cross-family after folding, so cited **exceeds its ceiling 60.1×**. Mechanism reproduces under a *different* predicate (`add` 3,867 exactly, total 150,194) | **REFUTED** |
 | **I3** | TS→Python "cross-language" edges bind `main` → `ROOT` across unrelated scripts (pure name collision) | **0** cross-language rows target `main`/`ROOT`; both flagged rows are the ts-js fixture (`total`/`basePrice`, `total`/`applyDiscount`) | **HOLDS** |
 | **I4** | the real engine (`CrossLanguageIntelligence`, ~2,000 lines + persister) is never called by `bb index`; only by `script/m12`/`script/m65` verification scripts | not called by the index path; `applyP02CrossLanguageBinding` owns the write | **HOLDS** |
 | **I5** | `CrossLanguageIntelligencePersister` imported at `parallel-indexer.ts:32` and never used — dead import | **2 occurrences, both comments** (`:38`, `:62`); **0 live imports** | **HOLDS** |
@@ -147,7 +148,7 @@ diverge**. The divergences are the finding.
 | **R7** | `bb_health`'s import-resolution check and the relationship phase run on different data and disagree by 25 points in the same report. `checkImportResolution` reads `brain_import.resolved_symbol_id` (`brain-index-health.ts:1449-1455`) while the relationship phase writes `brain_relationship.target_symbol_id`; the two are updated by different passes at different times (`resolveImportTargets` for the former, the name strategies for the latter), so a single `bb_health` answer can say "1,445 of 2,157 imports resolve (67%, ok)" while the graph it is certifying has 629 of 2,140 `imports` edges unbound. | both named: `brain_import` **9,014/33,183 = 27%** and `imports` edges **9,831/33,199 = 30%** | **HOLDS** |
 | **R8** | `layer` — the input to `layerFlow`, to gravity's 2.0 / 1.5 / 0.5 multipliers, and to the `test→x` flow census — is assigned by a case-folded SUBSTRING match on `test`, so ordinary source files whose path merely contains those four letters are classified as tests. `pathLower.includes("test") || pathLower.includes("spec")` (`parallel-indexer.ts:4750`). There is no config, no test-directory rule, and no file-type gate on this branch (`isTestFileCandidate`, the canonical predicate, is applied elsewhere and does not touch `layer`). `spec`, `inspect`, `manifest`, `latest`, `prospect` all match. | **47 `src/` symbols still carry `layer='test'`** (`src/**/specs/*.ts`, `src/ast/*-spec.ts`) — down from 300, **not 0** | **DIVERGES** |
 | **R9** | `gravity_score` is a raw inbound-edge count, so the highest-gravity symbols are the type declarations the analyzer mentions most and the 1,060-complexity analyzer is outranked by a one-line interface. `calculateGravityScores` (`parallel-indexer.ts:117-160`) is exactly: `g = complexity × (visibility='public' ? 1.5 : 1.0)`, then `g += COUNT(inbound rows) × 5.0`, then `g ×= 2.0 if layer='core'`, `× 1.5 if 'service'/'db'`, `× 0.5 if 'test'`. The fan-in term is unbounded and counts every relationship type, including `uses`/`references`/`exports`, so a symbol that is merely *mentioned* often beats one that is structurally central. | `Gravity Discrimination` present, warns **35 of top 50 (70%) at complexity ≤2**; `dump`/`main` at high = **0** | **HOLDS** |
-| **R10** | The per-strategy resolution split exists only behind a flag `bb index --help` does not list, and the documented environment switch for it is inert — so the numbers in R1 are not obtainable from a documented production run. `log.debug("relationship resolution completed", { resolvedByQualifiedExact, resolvedByUniqueName, resolvedByDottedSuffix, resolvedByOwnFilePreference, resolvedByLeafFallback })` (`parallel-indexer.ts:7226-7234`) is the only place the split is computed, and it is emitted at `DEBUG`. `bb index --verbose` does emit it — 1 `relationship resolution completed` line and 9 `DEBUG` lines in `/tmp/bbk1/verbose.log` — but `bb index --help` lists 0 occurrences of `verbose`, so the only working switch is undiscoverable from the command that owns it. Meanwhile `BB_LOG_LEVEL=DEBUG`, which `docs/m40/PLAN.md:185` records as where quiet/log control "lives" and which `src/util/log.ts:33-41` reads at module load, is ignored on this path: `BB_DATA_DIR=… BB_LOG_LEVEL=DEBUG bb index …` → 0 `DEBUG` lines and 0 resolution-split lines (`/tmp/bbk1/loglvl.log`), because the CLI `preAction` hook re-derives the level from `--verbose`/`--quiet` alone (`src/cli/index.ts:1189-1197`) and the index path never consults the environment value. Consequence measured on the default run: the only evidence a normal `bb index` prints is `✓ resolved in 25383ms [plan=linear largest-intermediate=51825]` — one aggregate covering nine strategies, which is why R1 was not already known. | **NOT RE-MEASURED** — see appendix C | **NOT RE-MEASURED** |
+| **R10** | The per-strategy resolution split exists only behind a flag `bb index --help` does not list, and the documented environment switch for it is inert — so the numbers in R1 are not obtainable from a documented production run. `log.debug("relationship resolution completed", { resolvedByQualifiedExact, resolvedByUniqueName, resolvedByDottedSuffix, resolvedByOwnFilePreference, resolvedByLeafFallback })` (`parallel-indexer.ts:7226-7234`) is the only place the split is computed, and it is emitted at `DEBUG`. | **The 27% vs 29% gap is two different populations, not two denominators** — `brain_import.import_path` specifiers **9,011/33,000 = 27.31%** vs `brain_relationship` `imports` `target_external` member names **9,631/32,987 = 29.20%**, with only **88** exact `(source_file,key)` pairs in common (**0.27%**). Both numbers **are** named in the JSON `description` verbatim. **The "env switch is inert" sub-claim is REFUTED**: `BB_LOG_LEVEL=DEBUG` emits **2** DEBUG lines on the current build | **MEASURED-SOUND** |
 | **R11** | Deleting a file leaves its embeddings behind as orphans. The stale-file purge (`parallel-indexer.ts:1248-1300`) deletes taints, security flows, relationships, symbols, imports and the file row — but not `brain_semantic_embedding`. `deleteFileEmbeddings` already exists at `:4365` for exactly this question and the `--file` path uses it at `:4676`; the purge never adopted it, so every deleted file strands its vectors. | orphan embeddings **0**, orphan symbols **0** | **HOLDS** |
 | **R12** | A `calls` edge binds cross-file to another file's import BINDING. Import bindings are stored as `symbol_type='constant'` symbols (`readFileSync`, `join`, `existsSync`, …) owned by the IMPORTING file. The name resolver treats them as ordinary global candidates, so a call in file A binds to the binding symbol that file B created for its own import. | engine publishes its own totals: symbols **216,173**, relationships **785,133**, imports **33,183** | **HOLDS** |
 | **R13** | A poisoned head blocks the entire embedding backfill, and the failure is misreported as a provider outage. `reconcileEmbeddingModel` counts a batch as "stalled" when `backgroundEmbedMetrics.embedded` does not move, and aborts after two consecutive stalls. A batch in which the provider refuses EVERY item by content-safety screening (HTTP 422) converts zero, so it scores as a stall — but a refusal is a settled per-item verdict, not an outage, and the items past it are perfectly embeddable. | configured coverage **213,054/216,173 = 98.6%**; message says the space IS live with **3,119** symbols holding no vector | **HOLDS** |
@@ -269,7 +270,11 @@ diverge**. The divergences are the finding.
 
 ---
 
-## Appendix A — the 2 NOT RE-MEASURED FIXED rows and why
+## Appendix A — the 2 initial NOT RE-MEASURED rows, and why they were open
+
+Both rows were left open by the first pass and are **closed in the addendum at the end of this
+document**. The `why not re-measured` column below records why they could not be settled then; the
+addendum carries the resolution and the re-derivable chain behind it.
 
 | id | cited | why not re-measured |
 |---|---|---|
@@ -362,3 +367,279 @@ invariant must use last-match, or it will re-derive a defect that is not there.
 
 Every aggregate above was run twice in a quiet window with `TMPDIR`/`SQLITE_TMPDIR` unset and zero
 `bin/bb index|tool` processes.
+
+---
+
+# Addendum — closing the 2 NOT RE-MEASURED rows (task-29)
+
+The two rows left open above are now closed with a re-derivable chain. **They did not close the same
+way:** `I2` is **REFUTED** (its predicate was recovered, and the cited number is arithmetically
+impossible under it), `R10` is **MEASURED-SOUND** (two different populations, both named on the
+wire) — but with a newly-found text-surface truncation recorded below.
+
+## Gate caveat for this pass — the store moved MID-AUDIT
+
+The gate was **not quiet at the start** of this pass: 14 consecutive polls over ~5 minutes read
+**5–10** live `bin/bb index|tool` processes (other lanes' `bb_ask`/`bb_migrate` readers plus a
+`/tmp/eta-fx` index). It then **did reach zero** and stayed there for every subsequent poll, and
+**the final figures below were taken under gate=0**. Both are recorded because the difference
+matters: a number read at gate=5–10 is a snapshot of a moving store, one read at gate=0 is a
+landmark.
+
+The consequence is concrete: **two of my first-pass numbers had already been fixed by another lane
+before this addendum closed** (D3 and F1 — see the drift note below). Neither the 72-row table nor
+the verdict count is re-opened for that (the owner's instruction: do not re-open the 70); the
+correction is recorded here instead.
+
+Evidence the gate moved and then settled:
+
+```
+t1 (01:14) files=7,405 symbols=216,173 rels=785,133 imports=33,183
+t2 (01:39) files=7,390 symbols=215,849 rels=774,967 imports=33,000   <- a reindex ran
+t3..t8     files=7,390 symbols=215,849 rels=774,967 imports=33,000   (6 polls, 20 s apart: stable)
+t9..t16    gate=0, same counts                                       (8 polls, 25 s apart: quiet)
+```
+
+**Drift recorded, not acted on:** between the first pass and this addendum, another lane's fixes
+landed (`c9b57ce36`, `1bd9f2595`) and the derived layer was re-run. Two first-pass divergences are
+therefore **no longer live** — they were repaired, not recomputed:
+
+| id | first pass | now | note |
+|---|---|---|---|
+| **D3** | 22,134/22,239 = 99.53%, **105 NULL** | 22,197/22,197 = **100.0%**, **0 NULL** (`node:fs` 9,983 carries its scheme) | defect **fixed** by another lane after my pass |
+| **F1** | **3 distinct** `inferredAt`, frozen `1796116650828` gone | **20 distinct**, frozen count **0** | stamp distribution moved; defect still absent |
+
+The table above still carries the first-pass values for these two rows, because re-opening them
+would re-price a closed ledger and the owner asked for the 70 to stay closed. This note is the
+audit trail: **the two numbers are stale, and they are stale in the direction of being too harsh.**
+
+The first pass's landmarks (7,405 / 216,173 / 785,133 / 33,183) are **superseded**; the addendum's
+figures are against the settled **7,390 / 215,849 / 774,967 / 33,000**. Deterministic aggregates
+were run back-to-back and were byte-identical; the only differences between two consecutive runs
+were `ORDER BY random()` sample rows, which is why no assertion below rests on a sample.
+
+---
+
+## R10 — MEASURED-SOUND: two different populations, both named on the wire
+
+### The wire text that makes the claim, quoted
+
+There are **two renderings** of the same check. They agree on the number and the percentage, and differ on whether the gap clause is attached.
+
+**JSON surface** (`bb tool bb_health --args '{"integrity":true,"history":true,"limit":1}'`,
+`checks[].description`, 365 chars, captured verbatim):
+
+> `23989 of 33000 imports in brain_import do NOT resolve to a stored symbol (27% resolved) — this import lane is mostly unbuilt, so cross-file answers miss these dependencies.` **`NAMED SEPARATELY (ledger R7): the import EDGES in brain_relationship are bound at 29% (9631 of 32987), produced by a different pass over different rows. The two agree within the expected band.`**
+
+(365 chars in the payload.)
+
+**Text surface** (`bb tool bb_health --args '{"integrity":true}'`, the default read, captured
+verbatim):
+
+> `WARN  Import Resolution: 23989 of 33000 imports in brain_import do NOT resolve to a stored symbol (27% resolved) — this import lane is mostly unbuilt, so cross-file answers miss these dependencies. -> Unresolved imports usually mean the import target could not be bound by name — see 'Relationship Phase Outcome'.`
+
+**Both numbers are named, and the gap is stated** — but **only in the JSON payload**. The default
+text render stops at the first sentence.
+
+### Is the 27-vs-30 disagreement a real defect, or two different populations?
+
+**Two different populations.** The two surfaces are keyed on **different columns**, and the row
+sets are almost entirely disjoint. Measured on the settled store:
+
+| surface | key column | key shape (sample) | total | resolved/bound | pct |
+|---|---|---|---|---|---|
+| `brain_import` | `import_path` | `../../src/cli/index`, `fs`, `node:fs`, `web-tree-sitter` — **module specifiers** | **33,000** | **9,011** | **27.31%** |
+| `brain_relationship` where `type='imports'` | `target_external` | `getProjectId`, `node:fs:readFileSync`, `withLock` — **member names / `module:item` forms** | **32,987** | **9,631** | **29.20%** |
+
+They are not the same rows under two denominators — they are **different key spaces**:
+
+- distinct keys: **1,474** on the `brain_import` side vs **8,998** on the edge side
+- **27,884 of 33,000** `brain_import` keys are path-shaped (`./`, `../`, `node:`, `@`, or contain `/`)
+- **23,294 of 32,987** edge keys carry a `:` (`node:fs:readFileSync`)
+- exact `(source_file, key)` pairs present in **both**: **88** — i.e. **0.27%** of the
+  `brain_import` population
+
+```sql
+-- the two populations, side by side
+SELECT COUNT(*) FROM brain_import WHERE project_id=?;                                   -- 33,000
+SELECT COUNT(*) FROM brain_import WHERE project_id=? AND resolved_symbol_id IS NOT NULL; -- 9,011
+SELECT COUNT(*) FROM brain_relationship WHERE project_id=? AND relationship_type='imports'; -- 32,987
+SELECT COUNT(*) FROM brain_relationship WHERE project_id=? AND relationship_type='imports'
+   AND target_symbol_id IS NOT NULL;                                                    -- 9,631
+-- exact pair overlap (PROVES different key spaces, not different denominators)
+SELECT COUNT(*) FROM brain_import i JOIN brain_file f ON f.id=i.file_id
+  JOIN brain_relationship r ON r.project_id=i.project_id AND r.relationship_type='imports'
+    AND r.source_external=f.relative_path AND r.target_external=i.import_path
+ WHERE i.project_id=?;                                                                  -- 88
+```
+
+`brain_import` is written by `resolveImportTargets`; the `imports` edges are written by the
+relationship phase's name strategies (`i13-ranked` 27,570 · `r1-qualified-name` 25,592 ·
+`r2-bare-name` 14,677 · `r3-suffix-global` 2,249; **118,326** edges carry no strategy at all).
+**Neither number is wrong alone** — publishing
+either as "the" import-resolution figure is, which is the defect R10 named and which the JSON
+surface now prevents.
+
+### NEW finding — the gap clause is dropped by the default text render
+
+The clause **is** in the check's `description` and **is** in the shipped `dist`
+(`dist/chunk-OLZJIT6A.js`, `graphClause`), yet the text surface renders none of it. Root cause is
+the text formatter in `dist/chunk-KJWJXRCJ.js`:
+
+```js
+const failing = report.integrity.checks.filter((c2) => c2.status !== "ok");
+for (const c2 of failing.slice(0, 3)) {
+  const fix = c2.remediation ? ` -> ${firstSentence(c2.remediation)}` : "";
+  lines.push(`  ${c2.status.toUpperCase().padEnd(5)} ${c2.name}: ${firstSentence(c2.description)}${fix}`);
+}
+```
+
+`firstSentence()` cuts at the first `.` followed by space/EOF, so the clause is discarded before it
+reaches stdout. Reproduced exactly against the real string:
+
+```
+firstSentence(description) -> len 172, ends "...ss-file answers miss these dependencies."
+clause survives: false
+```
+
+Two consequences worth recording:
+
+1. **The default read still shows one import number.** A reader who never passes
+   `history=true` sees `23989 of 33000 ... (27% resolved)` and nothing about the 29%/9,631 edge
+   figure — the exact conflation R10 exists to prevent, surviving in the rendering layer after the
+   data layer was fixed.
+2. **`.slice(0, 3)` does NOT hide the check on this store — the check is rendered.** Corrected
+   from my first draft, which wrongly predicted the cut would drop it: the settled store carries
+   exactly **3** non-ok scored checks (`Relationship Phase Outcome`, `Import Resolution`,
+   `Gravity Discrimination`), so `slice(0,3)` renders all three and there is no
+   "… and N more" line (`grep -c "more non-ok check"` → **0**). The cut is latent, not active —
+   it would bite only on a store with a 4th failing check. My earlier `grep -c "Import
+   Resolution:" → 0` reading was taken against the **pre-settle** store, where three *ERRORs*
+   preceded it; on the settled store it is present.
+
+This is a **rendering** gap, not a data gap. R10's data fix holds; the clause survives in the JSON
+payload and is reachable, and I am recording the text-surface truncation rather than counting it
+against the row.
+
+**Verdict: MEASURED-SOUND** — the two numbers are `brain_import` **9,011/33,000 = 27.31%** and
+`brain_relationship` `imports` edges **9,631/32,987 = 29.20%**, two named populations, gap stated in
+the payload.
+
+---
+
+## I2 — REFUTED: the predicate was recovered, and the cited number cannot occur under it
+
+### The original predicate, recovered
+
+The record is complete, and it is **not** a prose paraphrase — it is an executable probe:
+
+- `script/bench/probe-xl-evidence.ts` **exists and is byte-identical** to the commit that
+  introduced it (`git diff --quiet 7b5b82e7d HEAD -- script/bench/probe-xl-evidence.ts` → clean;
+  only commit touching it is `7b5b82e7d fix(index): repair index integrity — …`).
+- It **imports the real helper** (`resolveSpecifierCandidates`) rather than restating it, so it
+  measures the shipping predicate.
+- Its literal tables were extracted from that commit and diffed against the replay:
+  `PROBE_SUFFIXES` (29 entries) **match**, `INDEX_BASENAMES` (8) **match**,
+  `JS_EXT_SIBLINGS` (`.js` 8 / `.mjs` 3 / `.cjs` 3 / `.jsx` 2) **match**.
+
+The predicate, verbatim from `7b5b82e7d:src/ast/cross-language-evidence.ts`: an edge is a
+"language-family conflict" candidate when **both** endpoints resolve to a stored symbol, both
+languages are non-empty after family folding (`tsx/mts/cts→typescript`,
+`jsx/mjs/cjs→javascript`), the folded families **differ**, and the target is a bare name
+(`instr(target_external,'.')=0 AND instr(target_external,':')=0`).
+
+### The number, run twice
+
+```
+npx tsx script/bench/probe-xl-evidence.ts 1d3d57103be91b8f9716d70199fe28a3f39245d9
+
+run 1 == run 2 (byte-identical):
+{
+  "languageFamilyConflicts": 867,
+  "wouldFlagImportPath": 2,
+  "declaredMechanismRows": 0,
+  "wouldFlagTotal": 2,
+  "sourcelessEdges": 248262
+}
+```
+
+**`wouldFlagTotal` = 2**, not 52,023 and not 52,075.
+
+### Why the cited number is arithmetically impossible, not merely absent
+
+The probe's outer query restricts to edges with **both endpoints bound**. That row set is a hard
+ceiling on anything the predicate can count. On the settled store:
+
+| quantity | value |
+|---|---|
+| edges with both endpoints bound (the probe's own outer join) | **127,109** |
+| of those, cross-family after folding — **the ceiling on `wouldFlagImportPath`** | **867** |
+| probe's actual `wouldFlagImportPath` | **2** |
+| **cited** | **52,023** / recheck **52,075** |
+| cited ÷ ceiling | **60.1×** |
+
+**52,075 cannot be produced by this predicate on any store**: the entire cross-family bound
+population is **867**. The margin is not a rounding or drift artefact — it is a factor of 60.
+
+### What the cited histogram actually matches
+
+The cited row gives `join` 12,581 · `add` 3,867 · `writeFileSync` 1,489. Those names **do** have a
+near-miss population, and one figure reproduces **exactly** — but under a *different* predicate:
+
+```
+unbound bare-name edges, source family ≠ family of some other declaring file:
+  push 15,122 · join 12,809 · slice 8,431 · get 6,630 · add 3,867   total 150,194
+```
+
+`add` matches the cited **3,867** exactly, and the ordering `join > add > writeFileSync` reproduces.
+But the total is **150,194**, and a grid of seven plausible variants — cross-family name-coincidence
+(all / bound / unbound / non-`contains`), TS→JS only, TS-family→JS-family — produced
+**47,485 / 67,388 / 145,334 / 150,194 / 197,679**, with the closest still **4,538 off**. **No bucketing
+I could derive yields 52,023.** So the *defect story* (stdlib names like `join`/`add` matched by
+bare name across language boundaries) is real and reproduces; **the cited total does not**, and it
+cannot be a number from the recoverable predicate at all.
+
+**Verdict: REFUTED** — the predicate is recovered and re-run identically (2), and the cited 52,023 /
+52,075 exceeds that predicate's own ceiling (867) by **60×**. The row's *mechanism* is confirmed; its
+*number* is impossible under the predicate it cites.
+
+---
+
+## Addendum verdict count
+
+| id | cited | re-measured | verdict |
+|---|---|---|---|
+| **I2** | 52,023 would qualify; `join` 12,581 · `add` 3,867 · `writeFileSync` 1,489; probe re-measures 52,075 | probe is byte-identical and imports the real helper; both runs = **2**; ceiling on the predicate is **867** cross-family bound edges → cited is **60.1×** its own maximum. Mechanism reproduces (`add` = **3,867** exactly) under a *different* predicate totalling **150,194** | **REFUTED** |
+| **R10** | both import numbers named, gap stated | **named** in the JSON payload verbatim (`27%` / `29%`, `9,631 of 32,987`); the 27-vs-29 gap is **two different key spaces** (`brain_import.import_path` specifiers vs `brain_relationship.target_external` member names), **88 of 33,000** exact pairs in common (**0.27%**) — **MEASURED-SOUND**. NEW: the default text render drops the clause via `firstSentence()`; the `.slice(0,3)` cut is **latent** — 3 non-ok checks means all 3 render today | **MEASURED-SOUND** |
+
+**Both rows closed: 1 REFUTED, 1 MEASURED-SOUND. No row remains NOT RE-MEASURED.**
+
+Revised totals over the 72 `FIXED`-starting rows: **59 HOLDS · 5 HOLDS-RATE · 6 DIVERGES ·
+1 REFUTED · 1 MEASURED-SOUND = 72.**
+
+---
+
+## Method notes added by this pass
+
+5. **`bb index --help` lists no `--verbose`** (`grep -ci verbose` → **0**), yet
+   `BB_LOG_LEVEL=DEBUG` **does** emit DEBUG lines on this build (**2**:
+   `starting parallel indexing` and `file discovery and incremental check complete`). The R10
+   sub-claim that the env switch is inert is therefore **outdated** — `src/util/log.ts:29-41`
+   reads it at module load and the preAction hook no longer discards it.
+6. **A correlated `EXISTS` with a nested `JOIN` inside it times out** — the same trap as note 1,
+   in a new shape. This form took **>280 s** and never answered:
+   ```sql
+   SELECT COUNT(*) FROM brain_relationship r JOIN brain_symbol ss ON ss.id=r.source_symbol_id
+     JOIN brain_file sf ON sf.id=ss.file_id
+    WHERE r.project_id=? AND r.target_symbol_id IS NULL
+      AND EXISTS (SELECT 1 FROM brain_symbol t JOIN brain_file tf ON tf.id=t.file_id
+                   WHERE t.project_id=r.project_id AND t.name=r.target_external
+                     AND CASE lower(tf.language) … END <> CASE lower(sf.language) … END);
+   ```
+   Materialising `name → {declaring families}` (**65,070** names) and the **347,200** unbound
+   bare-name edges once, then joining in Python, answers in **27.5 s**.
+7. **`ORDER BY random()` is not a stable read.** Two consecutive full runs differed *only* in
+   sample rows; every deterministic aggregate was byte-identical. Do not use a random sample to
+   decide whether the store is drifting — poll a count instead, which is how the 7,405→7,390
+   reindex above was caught.
+

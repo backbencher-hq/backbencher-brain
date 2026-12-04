@@ -4533,14 +4533,17 @@ const insertFile = rawDb.prepare(`
      INSERT OR REPLACE INTO brain_symbol
      -- RESOLVED 2026-10-02 (branch consolidation): a UNION, and an ORDERED one.
      -- The local side added super_types; the remote side added source_text.
-     -- Both writers exist downstream (the merged .run() below binds 31 values,
+     -- Both writers exist downstream (the merged .run() below binds 34 values,
      -- verified by parse: docstring, source_text, scope_kind, is_declaration,
-     -- super_types, time_created, time_updated). The column list must therefore
-     -- carry BOTH columns in exactly that order and VALUES must carry 31
-     -- placeholders -- 30 would silently bind every value after source_text to
-     -- the wrong column, which is the seam class this INSERT was fixed for.
-     (id, project_id, file_id, name, qualified_name, symbol_type, line_start, line_end, byte_start, byte_end, visibility, parameters, return_type, qualified_calls, complexity, api_contract_path, gravity_score, layer, owner_symbol_id, annotations, is_async, is_static, is_abstract, generic_parameters, docstring, source_text, scope_kind, is_declaration, super_types, time_created, time_updated)
-     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+     -- is_override, is_getter, is_setter, super_types, time_created, time_updated).
+     -- The column list must therefore carry EVERY column in exactly that order and
+     -- VALUES must carry 34 placeholders -- one short and every value after the gap
+     -- binds to the wrong column, which is the seam class this INSERT was fixed for.
+     -- The count is written as a number because the last version of this comment said
+     -- "31" while the list grew: stale prose here is how is_override/is_getter/
+     -- is_setter stayed declared-and-dropped across three separate audits.
+     (id, project_id, file_id, name, qualified_name, symbol_type, line_start, line_end, byte_start, byte_end, visibility, parameters, return_type, qualified_calls, complexity, api_contract_path, gravity_score, layer, owner_symbol_id, annotations, is_async, is_static, is_abstract, is_override, is_getter, is_setter, generic_parameters, docstring, source_text, scope_kind, is_declaration, super_types, time_created, time_updated)
+     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
    `)
  
    const insertImport = rawDb.prepare(`
@@ -5565,6 +5568,24 @@ const insertFile = rawDb.prepare(`
                symbol.isAsync ? 1 : 0,
                symbol.isStatic ? 1 : 0,
                symbol.isAbstract ? 1 : 0,
+               // DB-T1: these three were DECLARED in the DDL, carried across the
+               // worker hop (`pool-worker.ts` sets `out.isOverride`/`isGetter`/
+               // `isSetter`), and then dropped here — the INSERT named 31 of the
+               // table's 34 columns and these were the three it omitted. Measured
+               // before this binding: NULL on 215,849 of 215,849 rows while the
+               // control columns in the SAME statement (`is_async`, `is_static`,
+               // `is_abstract`) were populated on 215,849 each, which is why the
+               // empty columns read as a schema problem when they were a seam
+               // problem. The comment at `pool-worker.ts:2121` asserted the INSERT
+               // "names is_override, is_getter, is_setter" — it did not, and that
+               // prose is why three lanes read the code as already fixed.
+               // `true` writes 1; absent or explicitly false writes NULL, which is
+               // exactly the tri-state `is_declaration` beside it already uses and
+               // the rule `pool-worker.ts:2128-2135` states ("false and ABSENT are
+               // one fact downstream; NULL means never classified").
+               symbol.isOverride === true ? 1 : null,
+               symbol.isGetter === true ? 1 : null,
+               symbol.isSetter === true ? 1 : null,
                symbol.genericParameters ? JSON.stringify(symbol.genericParameters) : null,
                // M35 pre-work: persist the analyzer-extracted docstring. The
                // column existed in the schema but was never bound here, so

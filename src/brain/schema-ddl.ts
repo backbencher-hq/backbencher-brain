@@ -420,8 +420,11 @@ CREATE INDEX IF NOT EXISTS brain_rel_source_cross_idx ON brain_relationship(sour
 -- touches the 3.6 GB table heap or the wide metadata column.
 CREATE INDEX IF NOT EXISTS brain_rel_pattern_cover_idx ON brain_relationship(project_id, relationship_type, target_symbol_id, source_symbol_id, confidence, evidence_class, target_external);
 -- The reported-type scan reads symbol columns for every symbol of a set of types;
--- (project_id, symbol_type) narrows it without a full symbol-table scan.
-CREATE INDEX IF NOT EXISTS brain_symbol_type_cover_idx ON brain_symbol(project_id, symbol_type);
+-- (project_id, symbol_type) narrows it without a full symbol-table scan. That index
+-- already exists as brain_sym_proj_type_idx (:382, and declared in the Drizzle
+-- schema), so this second CREATE was a byte-identical duplicate: two 13.6 MB b-trees
+-- over the same two columns, 27 MB for one access path. Removed here; the migration
+-- guard at the foot of this file drops the orphan from stores that already built it.
 
 CREATE INDEX IF NOT EXISTS brain_import_name_idx ON brain_import(imported_name);
 CREATE INDEX IF NOT EXISTS brain_import_external_idx ON brain_import(is_external);
@@ -968,8 +971,12 @@ export function ensureRelationshipEvidenceClassColumn(raw: any): void {
     }
     raw.exec("CREATE INDEX IF NOT EXISTS brain_rel_pattern_cover_idx ON brain_relationship(project_id, relationship_type, target_symbol_id, source_symbol_id, confidence, evidence_class, target_external)")
     const symbolIndexes = (raw.prepare("PRAGMA index_list(brain_symbol)").all() as Array<{ name: string }>).map((i) => i.name)
-    if (!symbolIndexes.includes("brain_symbol_type_cover_idx")) {
-      raw.exec("CREATE INDEX IF NOT EXISTS brain_symbol_type_cover_idx ON brain_symbol(project_id, symbol_type)")
+    // DB-T8: `brain_symbol_type_cover_idx` duplicated `brain_sym_proj_type_idx` on
+    // exactly (project_id, symbol_type) — two 13.6 MB indexes for one access path,
+    // and `verify-schema.ts` never named it, so nothing would have noticed. New
+    // stores no longer create it; this drops it from stores that already did.
+    if (symbolIndexes.includes("brain_symbol_type_cover_idx")) {
+      raw.exec("DROP INDEX IF EXISTS brain_symbol_type_cover_idx")
     }
   } catch {
     // A read-only or busy handle cannot migrate: the next writable open does.

@@ -1905,6 +1905,36 @@ export async function parseFile(filePath: string, projectPath: string, context?:
             typeof (s as any).apiContractPath === "string" && (s as any).apiContractPath.length > 0
               ? (s as any).apiContractPath
               : undefined,
+          // ── is_override / is_getter / is_setter ARE READ FROM HERE TOO ─────
+          //
+          // DB-T1. `parallel-indexer.ts` binds these three columns to
+          // `symbol.isOverride` / `.isGetter` / `.isSetter` — TOP-LEVEL fields of
+          // the record this mapper returns. They were reaching this mapper only
+          // through the filtered `metadata` block below, which lands them in
+          // `annotations` and leaves the column NULL: the exact one-hop-short shape
+          // the `apiContractPath` comment above already described.
+          //
+          // Measured before this line existed: NULL on 215,849 of 215,849 rows for
+          // all three, while `is_async`/`is_static`/`is_abstract` — bound from
+          // top-level fields in the SAME INSERT — were populated on 215,849 each.
+          // The analyzers DO publish these (`real-typescript-analyzer.ts:5125`
+          // emits `isOverride`, dart emits all three), so the value was always
+          // there; the mapper was the hop that dropped it.
+          //
+          // Absent or `false` stays ABSENT, per the rule the metadata block states
+          // below: `true` is the only fact this column asserts, and a symbol that
+          // was never classified must not read as "explicitly not an override".
+          //
+          // READ FROM BOTH SEAMS. The analyzers disagree about where they publish
+          // these: `real-typescript-analyzer.ts:5125` puts `isOverride` inside
+          // `metadata`, `real-dart-analyzer.ts:1641` puts all three inside
+          // `metadata`, and a top-level spelling is also legal. A reader that
+          // consulted only one seam would bind NULL for every language using the
+          // other, which is how this column stayed empty through three audits.
+          isOverride:
+            (s as any).isOverride === true || (s as any).metadata?.isOverride === true ? true : undefined,
+          isGetter: (s as any).isGetter === true || (s as any).metadata?.isGetter === true ? true : undefined,
+          isSetter: (s as any).isSetter === true || (s as any).metadata?.isSetter === true ? true : undefined,
           qualifiedCalls: s.qualified_calls,
           complexity: s.complexity || s.metadata?.complexity || 1,
           ownerName: s.ownerName || s.scope,
@@ -2117,13 +2147,20 @@ export async function parseFile(filePath: string, projectPath: string, context?:
             // `superTypes` above was not the only key this allowlist discarded. The
             // symbol-cols lane traced the empty-column chain end to end and found that
             // these four keys are PUBLISHED (isOverride by 16 analyzers, apiContractPath
-            // by 8, isGetter and isSetter by 2 and 1) and BOUND
-            // (`parallel-indexer.ts`'s INSERT names `is_override`, `is_getter`,
-            // `is_setter`, `api_contract_path`), and that the allowlist named none of
+            // by 8, isGetter and isSetter by 2 and 1), and the allowlist named none of
             // them — so the binding read `undefined` and the four columns measured
             // NULL on 214,235 of 214,235 symbols, uniformly, in every language. Same
             // defect shape as `superTypes`: the reader is enumerable, there is exactly
             // one of it, and the drop was one hop before the store.
+            //
+            // CORRECTION (DB-T1): this comment used to claim these keys were "BOUND
+            // (`parallel-indexer.ts`'s INSERT names `is_override`, `is_getter`,
+            // `is_setter`, `api_contract_path`)". That was FALSE — the INSERT named 31
+            // of the table's 34 columns and omitted exactly these three (plus it did
+            // bind api_contract_path). The prose read as if the fix had landed, which
+            // is why three separate audits passed over three permanently-NULL columns.
+            // All four are bound now; if that binding is ever removed, this comment
+            // must not be trusted to say so.
             //
             // WHY `=== true` AND NOT `typeof === "boolean"`. These three are BOOLEANS,
             // not arrays, and the rule this file already states for `superTypes` (`[]`

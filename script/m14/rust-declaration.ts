@@ -100,6 +100,125 @@ for (const l of LABELS) {
   }
 }
 
+
+// ── CLAUSE 6: ALL 14 SYNTACTIC KINDS ANSWERED FOR, DERIVED FROM THE ARM'S OWN ROWS ─────────────
+//
+// ★ THE DEFECT THIS REPLACES (measured 2026-12-04). The declaration used to carry THREE named
+// causes: `R1_qualified_and_foreign_targets` (29,948 edges), `renders_corpus_unexercised` and
+// `part_of_path_target_by_construction`. Only the last two happened to start with a kind's name, so
+// `clause6Check`'s prefixed branch matched them — and its own output then read
+// **"1 produced, 0 declared not-expressible … 13 of 14 syntactic kind(s) are NOT ANSWERED FOR"**.
+// The `R1_*` bucket is a CAUSE, not a kind: it summed the unresolved column across seven types and
+// named none of them, so no per-kind question could be answered from it. A lane that rules 29,948
+// edges in ONE unnamed bucket has priced a residual without saying WHAT it is, which is exactly the
+// silence clause 6 exists to remove.
+//
+// ⇒ THE KINDS ARE THE CAUSES, AND THE ARM ALREADY COUNTS THEM. `amb(decl) + unresolved` per type IS
+// this lane's residual, and TABLE 1 partitions it EXACTLY (sum 140,489 = the fleet TOTAL's residual,
+// asserted below). So every kind is answered from a number the arm measured over this population —
+// not from a bucket somebody assembled by hand.
+//
+// FOUR KINDS HOLD ZERO RESIDUAL AND ARE STILL ANSWERED, because "produced, measured zero" is a
+// different statement from both "produced" and silence (the csharp/html class): `contains` and
+// `overrides` resolve 100% precisely because both ends are declared in the file; `renders` is
+// IMPLEMENTED AND CORPUS-UNEXERCISED (the census counts 0 render-macro invocations over the whole
+// population, and the fixture proves the shape parses); `part_of`'s rows are all extOK by
+// construction. Each carries a `reason` AND a run falsifier, so a corpus that moves one edge fires it.
+const KIND_WHAT: Record<string, string> = {
+  calls: "a METHOD call's leaf names a member of a receiver whose type a per-file analyzer cannot know (the `arbitraryTwin` class the indexer measures ~75% wrong), plus foreign/qualified callees — 180,486 edges, 52,694 resolved, 26,796 unresolved carry only `qualified` and no claim",
+  uses: "a non-call field READ (`self.counter`) whose owning type this file may not declare, plus bare value reads a wildcard or foreign `use` binds — 27,717 edges",
+  contains: "ZERO residual: both ends of a containment edge are declared IN THE FILE, so it resolves 100% (22,503/22,503, 15,663 by tie-break among colliding declarations) — the kind is produced and nothing about it is unresolved",
+  imports: "a `crate::` path from a BINARY target whose module lives in the library crate, a path into a workspace member whose module file does not exist, a single-segment `std`, a crate the manifest does not declare, and the self-circular one-segment `super`/`self` case (RUST-D39's own refusal) — 13,495 edges, 2,071 resolved, 9,986 extOK",
+  references: "a declared-type / where-bound / generic-bound target that is a foreign or qualified leaf, plus the `std::`-rooted leaf handle (`std::fmt::Formatter` -> `Formatter`, whose root the claim cannot reach) — 39,278 edges",
+  exports: "a `pub`-re-exported FOREIGN item whose module this file does not hold; the 338 ambiguous rows are a bare name with 2+ declarations project-wide (the key-space property, not a lane defect) — 6,183 edges, 5,809 resolved",
+  extends: "a supertrait bound written as a foreign/qualified leaf with no candidate declaration in the project — 30 edges, 23 extOK (stdlib markers such as `Send`/`Sync`/`Sized`)",
+  implements: "an implemented trait that is a foreign or qualified leaf, or a bare name with 2+ declarations project-wide — 1,901 edges, 698 resolved, 653 extOK",
+  overrides: "ZERO residual: the impl and the trait it overrides are BOTH declared in the file, so every row resolves (2,910/2,910) — produced, nothing unresolved",
+  instantiates: "a struct-literal construction whose type is a foreign/qualified leaf, or a bare name with 2+ declarations — 6,149 edges, 4,524 resolved, 458 extOK",
+  decorates: "an ATTRIBUTE NAME is not a symbol: the row's target is the attribute's own name (`derive`, `tokio::main`), so it resolves only when the file declares something of that name. The 16,195 outer attribute sites split 5,950 builtin_directive (a `languageNamespace` claim, strict-absent) / 10,245 applied_callable_candidate — 15,930 edges",
+  renders: "ZERO residual AND CORPUS-UNEXERCISED: the census counts 0 render-macro invocations over all 2,532 files, so the kind holds no residual because the construct does not occur. It is IMPLEMENTED and fixture-pinned (`rust/renders-component-tag`, `rust/renders-component-order`), so this is corpus absence, never language absence",
+  mixes_in: "the target is a DERIVED TRAIT NAME (`#[derive(Serialize)]` -> `Serialize`): 11,176 derive args over 32 distinct traits, and the arm counts 11,176 edges — EXACT agreement. A derived trait resolves only when the file declares it, which a derive arg rarely does (6,925 extOK via the prelude/namespace claim)",
+  part_of: "the target is the `include!` PATH BY CONSTRUCTION (fleet §8: a fragment has no symbol), with a statted `importProjectFile` claim, so all 3 rows land extOK rather than silent-unresolved; `mod x;` is deliberately NOT this kind (fleet ruling L-2026-10-21-06)",
+}
+const KIND_RUN: Record<string, string> = {
+  calls: "bun run script/m14/incoming-gate.ts rust rs 0 --dump   # TABLE 1's calls row: amb(decl)+unresolved is the count; the marker-set table shows how much of it carries only `qualified`",
+  uses: "bun run script/m14/incoming-gate.ts rust rs 0 --dump   # TABLE 1's uses row",
+  contains: "bun run script/m14/incoming-gate.ts rust rs 0 --dump   # TABLE 1's contains row must read amb(decl)+unresolved = 0",
+  imports: "bun run script/m14/incoming-gate.ts rust rs 0 --dump   # TABLE 1's imports row, and the census's manifest readers",
+  references: "bun run script/m14/incoming-gate.ts rust rs 0 --dump   # TABLE 1's references row",
+  exports: "bun run script/m14/incoming-gate.ts rust rs 0 --dump   # TABLE 1's exports row",
+  extends: "bun run script/m14/incoming-gate.ts rust rs 0 --dump   # TABLE 1's extends row",
+  implements: "bun run script/m14/incoming-gate.ts rust rs 0 --dump   # TABLE 1's implements row",
+  overrides: "bun run script/m14/incoming-gate.ts rust rs 0 --dump   # TABLE 1's overrides row must read amb(decl)+unresolved = 0",
+  instantiates: "bun run script/m14/incoming-gate.ts rust rs 0 --dump   # TABLE 1's instantiates row",
+  decorates: "bun run script/m14/incoming-gate.ts rust rs 0 --dump   # TABLE 1's decorates row; the census's outer/inner attribute counters are the construct count",
+  renders: "bun script/m14/rust-extended-types-census.ts --json=<out>   # the render_macro_invocations counter must stay 0 over the whole population",
+  mixes_in: "bun script/m14/rust-extended-types-census.ts --json=<out>   # derive_args_total must equal the arm's mixes_in edge count",
+  part_of: "bun script/m14/rust-extended-types-census.ts --json=<out>   # include_string_literal must equal the arm's part_of edge count",
+}
+const KIND_WOULD_FAIL: Record<string, string> = {
+  calls: "a `calls` row whose target the project DOES declare, or a per-type unresolved count above the census's call-site construct count — this lane's 27,774 unresolved calls are method leaves with no receiver type in the file, and a run that resolves one without new evidence has fabricated a receiver",
+  uses: "a `uses` edge whose field read names a type the SAME file declares, or a uses unresolved count above the census's field-read sites",
+  contains: "a NON-ZERO amb(decl)+unresolved for contains makes this reason false: containment's both ends are in the file by construction, so any residual is a real analyzer defect",
+  imports: "an `imports` row whose written path names a module file that EXISTS in the project and the analyzer did not resolve, or a manifest-declared dependency the row could not claim",
+  references: "a `references` row whose target type is declared in the SAME file and left ambiguous/unresolved — that is a resolution defect, not structural reach",
+  exports: "an `exports` row whose re-exported item is declared in THIS file and left unresolved, or a `pub` item the symbol table holds but no export row names",
+  extends: "a supertrait bound whose target IS a local declaration and still reads unresolved — one measured site (RUST-D44) is the whole class that resolved, and any more would be a defect",
+  implements: "an `implements` row whose trait is declared in the SAME file and left ambiguous — the class-like rule (`implementsClassLike`) is what resolves those, and its silence would fire this",
+  overrides: "a NON-ZERO amb(decl)+unresolved for overrides makes this reason false: the fleet's earlier number was 2,910 rows and 0 residual, and any row whose trait is in the file that fails to pair is a defect",
+  instantiates: "an `instantiates` row whose struct/type IS declared in the same file and left unresolved, or a `new`-shaped construction that publishes no edge",
+  decorates: "a corpus file carrying a declared render macro, or an attribute whose NAME is also a declaration in the SAME file left unresolved — the applied_callable_candidate split is the count that would move",
+  renders: "a corpus file carrying a declared render macro (`view!`/`html!`/`rsx!`/`render!`/`maud!`/`markup!`) whose angle-tag identifier names a same-file callable or type — the census counts exactly that shape, and the arm's renders row must then leave 0",
+  mixes_in: "an `include_string_literal`/`derive_args_total` census count that differs from the arm's `mixes_in` edge count — the two are byte-identical at HEAD (11,176), so any divergence fires this",
+  part_of: "an `include_string_literal` census count that differs from the arm's `part_of` edge count, or a `mod` file-declaration appearing as a `part_of` row",
+}
+const RULINGS: Record<string, any> = (() => {
+  const out: Record<string, any> = {}
+  for (const l of LABELS) {
+    const r = rows[l]
+    // THE ARM'S OWN RESIDUAL FOR THIS KIND. amb(decl)+unresolved is what clause 3 prices, and the
+    // eleven-term closure already asserts each type's row sums to its edge count above.
+    const residualForKind = r.ambDecl + r.unresolved
+    const entry: any = {
+      population: POP,
+      count: residualForKind,
+      what: KIND_WHAT[l],
+      falsifier: { run: KIND_RUN[l], wouldFail: KIND_WOULD_FAIL[l] },
+    }
+    // A ZERO-RESIDUAL KIND MUST STILL SAY WHICH ZERO IT IS, and clause 6 accepts a stated zero
+    // only when `expressibility.verdict` is "produced" (a count present and 0) — never when the
+    // kind is merely absent. The four kinds whose residual is 0 get exactly that, with the reason
+    // and a run of their own, so "produced, measured zero" is a measurement rather than a silence.
+    if (residualForKind === 0) {
+      entry.expressibility = {
+        verdict: "produced",
+        reason: `${l}: 0 residual edge(s) over the whole admitted population — the closure's ${l} row reads amb(decl) + unresolved = 0, so the kind is PRODUCED and nothing about it is unresolved. ${KIND_WHAT[l]}`,
+        falsifier: { run: KIND_RUN[l], wouldFail: KIND_WOULD_FAIL[l] },
+      }
+    }
+    out[l] = entry
+  }
+  return out
+})()
+
+// THE PARTITION IS ASSERTED, NOT ASSERTED-BY-PROSE: the 14 kind rulings must sum to the fleet
+// TOTAL's residual exactly. A count that drifts from the arm fires here rather than publishing a
+// declaration whose own numbers do not close.
+const RULED_SUM = LABELS.reduce((n, l) => n + RULINGS[l].count, 0)
+const TOTAL_RESIDUAL = tv[3] + tv[5]
+if (RULED_SUM !== TOTAL_RESIDUAL) {
+  console.error(`REFUSED (6): the 14 kind rulings sum to ${RULED_SUM} != the fleet TOTAL's residual ${TOTAL_RESIDUAL} — the declaration would be a count that does not close`)
+  process.exit(6)
+}
+const ZERO_KINDS = LABELS.filter((l) => RULINGS[l].count === 0)
+for (const l of ZERO_KINDS) {
+  const ex = RULINGS[l].expressibility
+  if (!ex || ex.verdict !== "produced" || !ex.reason || !ex.falsifier?.run || !ex.falsifier?.wouldFail) {
+    console.error(`REFUSED (6): zero-residual kind "${l}" carries no COMPLETE expressibility ruling (verdict/reason/run falsifier) — a stated zero with no reason is silence wearing a count`)
+    process.exit(6)
+  }
+}
+
 const declaration: any = {
   meta: {
     lang: "rust",
@@ -126,35 +245,7 @@ const declaration: any = {
     generator: "script/m14/rust-declaration.ts",
   },
   types,
-  causeRulings: {
-    R1_qualified_and_foreign_targets: {
-      population: POP,
-      count: rows.calls.unresolved + rows.uses.unresolved + rows.references.unresolved + rows.instantiates.unresolved + rows.imports.unresolved + rows.extends.unresolved + rows.implements.unresolved,
-      what: "unresolved rows whose targets are qualified paths, foreign-crate leaves or file paths — a per-file analyzer's structural reach, stated rather than resolved. The census's per-construct counts are the evidence classes: derive args 11,176 (the mixes_in rows' targets are TRAIT names, resolved only when the file declares them), attribute names 16,195 (the decorates rows' targets are attribute names, not symbols), include paths 3 (the part_of target is a PATH by construction — §8: a fragment has no symbol).",
-      falsifier: {
-        run: "bun run script/m14/incoming-gate.ts rust rs 0 --dump (the whole-population arm; TABLE 1's per-type unresolved column is the count)",
-        wouldFail: "a per-type unresolved count that exceeds the census's construct count for that type, or a resolved row whose target the project does not declare — the arbiter's key space is the project's symbols and the census counts the shapes",
-      },
-    },
-    renders_corpus_unexercised: {
-      population: POP,
-      count: 0,
-      what: "renders is IMPLEMENTED and CORPUS-UNEXERCISED (csharp's class — counted once inside implemented, never an exclusion): the census measured 0 render-macro invocations over all 2,532 files and the probe PROVED the shape parses (hasError:false, the tag identifiers are structural children of the macro's token_tree). The fixture rust/renders-component-tag pins the emission fires when the construct exists.",
-      falsifier: {
-        run: "bun script/m14/rust-extended-types-census.ts --json=<out> (the render_macro_invocations counter, whole population)",
-        wouldFail: "a corpus file carrying a declared render macro (view!/html!/rsx!/render!/maud!/markup!) whose angle-tag identifier names a same-file callable or type — the census counts exactly that shape and the arm's renders row would leave 0",
-      },
-    },
-    part_of_path_target_by_construction: {
-      population: POP,
-      count: 3,
-      what: "part_of's 3 rows are UNRESOLVED BY CONSTRUCTION and their 3 extOK edges are project-CONFIRMED file claims: the target is the include! PATH because a fragment has no symbol (fleet §8), and the importProjectFile claim is statted before it is written, so the arbiter confirms the file exists rather than resolving a declaration. NOT `mod` (fleet ruling L-2026-10-21-06: ownership/split; the census counts the rejected near miss at mod_file_declarations 1,898 + mod_inline 227 for the record).",
-      falsifier: {
-        run: "bun script/m14/rust-extended-types-census.ts --json=<out> (include_string_literal 3, include_non_literal 1, include_str_sites 20, include_bytes_sites 2)",
-        wouldFail: "an include_string_literal census count that differs from the arm's part_of edge count, or a mod file-declaration appearing as a part_of row",
-      },
-    },
-  },
+  causeRulings: RULINGS,
   resolution_caveats: [
     "A CAUSE IS STATED, NOT RESOLVED: unresolved rows live in otherUnresolved, never in resolved, and the analyzer's scope is PER FILE with index=no — a target declared in another file of the project is genuinely out of its reach and the arbiter (which holds the project) is what answers it.",
     "amb(kind) IS A SUBSET OF amb(decl), printed beside it and NEVER added to the closure.",

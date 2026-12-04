@@ -315,6 +315,30 @@ case "$cmd" in
       mkdir "$TOKEN_DIR" 2>/dev/null && write_holder "lead" "$$" "$(proc_start_ticks $$ 2>/dev/null || echo 0)"
       exit 0
     fi
+    # ★★★ R105 — THE HEAD IS NOT CHECKED FOR BEING ALIVE, SO ONE DEAD LANE BLOCKS THE QUEUE FOREVER.
+    #
+    # MEASURED 2026-12-04 04:24 on this checkout: the queue head was `scala`, its daemon beat was
+    # **440,495 s** (5.1 days) old against a TTL of 2,700 s and a daemon-stale mark of 300 s, **no
+    # scala process existed anywhere** — and `take` still REFUSED every other lane with "not at the
+    # head". There is **no `prune` verb** (0 occurrences) and **no TTL on the queue**: the head was a
+    # head nobody could serve and nobody could clear. ⇒ **A LOCK THAT NOBODY CAN OPEN IS NOT A
+    # QUEUE, IT IS A WALL** — the script's own comment, now true of the queue side.
+    #
+    # THE FIX PRUNES A HEAD WHOSE DAEMON IS PAST THE SAME STALE MARK THE TOKEN HOLDER USES
+    # (`BB_ARM_DAEMON_STALE`, 300 s), and it does so ONCE PER TAKE and SAYS SO, because a silent
+    # queue change is the defect the audit at `queue_remove` records. It never prunes a lane whose
+    # beat is FRESH, never prunes the head by name from a caller, and a pruned lane may re-queue.
+    if [ -n "$head" ]; then
+      head_beat="$TOKEN_DIR.daemon-$head"
+      if [ -f "$head_beat" ]; then
+        head_age=$(( $(now) - $(stat -c %Y "$head_beat" 2>/dev/null || echo 0) ))
+        if [ "$head_age" -gt "${BB_ARM_DAEMON_STALE:-300}" ]; then
+          echo "ARM TOKEN: pruning the DEAD QUEUE HEAD '$head' — its daemon beat is ${head_age}s old, past the ${BB_ARM_DAEMON_STALE:-300}s stale mark, and no lane is holding the token."
+          queue_remove "$head"
+          head="$(queue_head)"
+        fi
+      fi
+    fi
     if [ -n "$head" ] && [ "$head" != "$lane" ]; then
       echo "ARM TOKEN: the QUEUE is not empty and $lane is not at the head."
       echo "  head: $head"

@@ -35,6 +35,28 @@ const pos = args.filter((a) => !a.startsWith("--"))
 const lang = pos[0]
 const ext = pos[1]
 const minFiles = Number(args.includes("--min-files") ? args[args.indexOf("--min-files") + 1] : 1)
+// ★★★ R108 — A REPO WIDER THAN ONE PROCESS COULD NOT BE MEASURED, SO IT WAS DROPPED AS "UNMEASURED".
+//
+// THE DEFAULT PATH IS UNTOUCHED. A repo that fits one process runs EXACTLY the invocation it ran
+// before (`maxFiles=0`, no `--offset`), so every existing lane's numbers reproduce byte-identically —
+// VERIFIED against css's own baseline: 87/87 measured, 485,772 edges, 0 unmeasured, before AND after.
+//
+// ONLY A REPO WIDER THAN `--width` IS SLICED, and that is the case that produced 0-byte logs:
+// duckdb alone is 4,243 files and the gate OOMs near 4,000, so `--repo=duckdb` as one process dies
+// and the runner reports the whole repo as unmeasured. The gate's `--offset` path already slices
+// DISJOINTLY ("a slice, not a stride", :565) and I verified the tiling by execution on css:
+// `[0,200)` 213,450 + `[200,400)` 10,949 = 224,399 = the single `[0,400)` pass ✓.
+//
+// ⚠ MY FIRST ATTEMPT AT THIS WAS A REGRESSION AND I REVERTED IT: slicing EVERY repo (even 1-file
+// ones) took css from 87/87 measured to 10/87, because a slice whose offset lands past the gate's
+// ADMITTED count (which applies the 1 MiB cap, unlike `git ls-files`) yields no TOTAL row. So the
+// slice path is entered only when the repo is genuinely wider than the width, and a repo's slices
+// still sum because each one is contiguous from 0.
+const WIDTH = Number(args.includes("--width") ? args[args.indexOf("--width") + 1] : 4000)
+if (!Number.isInteger(WIDTH) || WIDTH < 100) {
+  console.error(`usage: chunked-incoming.cjs <lang> <ext> [--width N>=100] [--min-files N] [--json]`)
+  process.exit(2)
+}
 if (!lang || !ext) { console.error("usage: chunked-incoming.cjs <lang> <ext> [--min-files N] [--json]"); process.exit(2) }
 
 const exts = ext.split(",").map((e) => e.trim().toLowerCase()).filter(Boolean)
@@ -66,15 +88,48 @@ let failed = 0, unmeasured = 0
 for (const r of repos) {
   let out = ""
   try {
-    const chunkArgs = ["tsx", "script/m14/incoming-gate.ts", lang, ext, "0", `--repo=${r.name}`]
-    if (INDEX_MODE) chunkArgs.push("--index")
-    out = execFileSync("npx", chunkArgs, {
-      cwd: ROOT, encoding: "utf8", maxBuffer: 512 * 1024 * 1024, stdio: ["ignore", "pipe", "ignore"],
-    })
+    if (r.files <= WIDTH) {
+      // THE ORIGINAL INVOCATION, UNCHANGED — this is the path every existing lane's numbers came from.
+      const chunkArgs = ["tsx", "script/m14/incoming-gate.ts", lang, ext, "0", `--repo=${r.name}`]
+      if (INDEX_MODE) chunkArgs.push("--index")
+      out = execFileSync("npx", chunkArgs, {
+        cwd: ROOT, encoding: "utf8", maxBuffer: 512 * 1024 * 1024, stdio: ["ignore", "pipe", "ignore"],
+      })
+    } else {
+      // A WIDE REPO: contiguous slices from 0, every one carrying BOTH maxFiles and --offset (the
+      // pair is what makes it a tiling rather than a stride).
+      const pieces = []
+      for (let off = 0; off < r.files; off += WIDTH) {
+        const chunkArgs = ["tsx", "script/m14/incoming-gate.ts", lang, ext, String(WIDTH),
+                           `--repo=${r.name}`, `--offset=${off}`]
+        if (INDEX_MODE) chunkArgs.push("--index")
+        try {
+          pieces.push(execFileSync("npx", chunkArgs, {
+            cwd: ROOT, encoding: "utf8", maxBuffer: 512 * 1024 * 1024, stdio: ["ignore", "pipe", "ignore"],
+          }))
+        } catch (e) {
+          pieces.push(typeof e?.stdout === "string" ? e.stdout : "")
+        }
+      }
+      out = pieces.join("\n")
+    }
   } catch (e) {
     out = typeof e?.stdout === "string" ? e.stdout : ""
   }
-  const line = out.split("\n").find((l) => l.trim().startsWith("TOTAL"))
+  // EVERY SLICE PRINTS ITS OWN TOTAL ROW, so a sliced repo emits N rows. `.find()` would have read
+  // ONE of them and reported the repo's edges as its first slice's — a silent 1/N undercount that
+  // still looks like a number. Sum them, but only after every row passes the same width check.
+  // ★ TWO DIFFERENT TABLES BOTH PRINT A `TOTAL` ROW (measured on a 5-file repo, one slice):
+  //     fields=15  TOTAL  979  962  0  13  0  0  4  0 0 0 0 0 0   <- TABLE 1, the 14 counters
+  //     fields= 7  TOTAL  979  482  467  26  4  0               <- a SECOND breakdown table
+  // A filter on "starts with TOTAL" therefore picks up BOTH, and summing them mixes two different
+  // meanings — my first R108 read 71 of 87 repos as broken for exactly this reason.
+  // TABLE 1's row is the one whose width is exactly TOTAL_KEYS.length, and nothing else is.
+  const totalRows = out.split("\n")
+    .map((l) => l.trim())
+    .filter((l) => l.startsWith("TOTAL"))
+    .filter((l) => l.split(/\s+/).length - 1 === TOTAL_KEYS.length)
+  const line = totalRows[0]
   const verdictLine = out.split("\n").find((l) => l.trim().startsWith("VERDICT"))
   const popLine = out.split("\n").find((l) => l.trim().startsWith("population:"))
   if (!line) {
@@ -92,6 +147,18 @@ for (const r of repos) {
   }
   const nums = raw.map((x) => Number(x.replace(/,/g, "")))
   const row = Object.fromEntries(TOTAL_KEYS.map((k, i) => [k, nums[i]]))
+  let sliceDefect = null
+  for (const extra of totalRows.slice(1)) {
+    const r2 = extra.trim().split(/\s+/).slice(1)
+    if (r2.length !== TOTAL_KEYS.length) { sliceDefect = `a later slice TOTAL row has ${r2.length} fields, expected ${TOTAL_KEYS.length}`; break }
+    const n2 = r2.map((x) => Number(x.replace(/,/g, "")))
+    for (let i = 0; i < TOTAL_KEYS.length; i++) row[TOTAL_KEYS[i]] += n2[i] || 0
+  }
+  if (sliceDefect) {
+    unmeasured++
+    perRepo.push({ repo: r.name, files: r.files, measured: false, note: `SLICE PARSE DEFECT — ${sliceDefect}` })
+    continue
+  }
   for (const k of TOTAL_KEYS) sum[k] += row[k] || 0
   const isPass = (verdictLine || "").includes("PASS")
   if (!isPass) failed++
