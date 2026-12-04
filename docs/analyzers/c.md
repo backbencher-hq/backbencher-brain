@@ -570,9 +570,11 @@ run) measures the construct from the other side and outranks prose that predates
   → `WalIterator struct@591`, and `sqlite/test/tt3_stress.c:313` `Stress2Ctx *pCtx = sqlite3_malloc(sizeof(Stress2Ctx))`
   (sizeof-only, the repaired path) → `Stress2Ctx struct@279`. Artifact:
   `measurements/probe-c-instantiates.txt`.
-* **Fixtures:** 43 pass / 4 fail → **44 pass / 3 fail**; the three remaining are the export
-  marker class (`export-linkage-marker-989`, `export-marker-class-965`, `exports-attribute-989`),
-  untouched by this change and stated in `C-STATE.md` §3.
+* **Fixtures:** at this commit the lane is **63 pass / 0 fail**. The three export-marker fixtures
+  this bullet once listed as still failing (`export-linkage-marker-989`, `export-marker-class-965`,
+  `exports-attribute-989`) **now PASS**, measured — so the "44 pass / 3 fail" figure was stale and is
+  corrected here rather than carried. Re-measure: `npx tsx script/m14/run-fixtures.ts --lang c`.
+  Full state: `validation/m14/verification/C-STATE.md`.
 
 ### `exports` is narrow on purpose, and the wide reading is measured
 
