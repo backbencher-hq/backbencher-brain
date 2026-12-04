@@ -39,7 +39,7 @@ in place.** That is a real limitation and it is stated rather than papered over.
 $ node script/m14/kind-audit.mjs | grep '^c '
 c               13       1       0        <- prod, notExp, SILENT   (was 10 / 0 / 4)
 $ node script/m14/kind-audit.mjs | tail -3
-ANSWERED ALL 14 (silent about none): 8 of 50
+ANSWERED ALL 14 (silent about none): 10 of 50   (8 at the time of this lane's change; other lanes landed after)
 ```
 
 | kind | edges | ruling |
@@ -141,5 +141,70 @@ verified individually. The "44 pass / 3 fail" figure was stale; `c.md` is correc
   claim in either direction). BOOM conditions 1 and 2 (fixtures, mutants) are green; **3 and 4 are not
   established by this pass.**
 - **No whole-population C log exists in the tree** (§1), so a reader cannot re-run the counts in place.
-  Producing one — `node script/m14/chunked-incoming.cjs c 'c,h'`, run twice identical — is the
-  remaining work, and it needs the arm token.
+  Producing one is the remaining work, and it needs the arm token. **The command the brief named for it
+  cannot produce one** — see §5.
+
+## 5. The whole-population arm, and two instrument defects found trying to run it
+
+The population is **23,467 `.c`/`.h` files across 50 repositories** (`git ls-files` per checkout,
+`.c,.h`, the router's one table). `zig` alone is **13,806** of them (59%), `pb-grpc` 2,655, `otp` 1,067.
+
+### 5.1 `chunked-incoming.cjs` cannot feed `kind-block.mjs` — the brief's substitution is unsound
+
+The brief offers `node script/m14/chunked-incoming.cjs c 'c,h' --json` as the way to take a fresh
+whole-population run. **It emits JSON aggregates and never a gate log**: its single `console.log` is
+`{instrument, lang, ext, repos, measured, unmeasured, failed, totals, perRepo}` — there is no `TABLE 1`
+header and no top-level `population:` line, which are exactly the two things `kind-block.mjs` REFUSES
+without (exit 1 and exit 5). So that command can measure, but its output can never source a clause-6
+block. The instrument that DOES feed `kind-block.mjs` is the gate itself, in disjoint `--offset` chunks:
+
+```
+export BB_CORPUS_ROOT=<corpus-root>/bb_tests/repositories
+npx tsx script/m14/incoming-gate.ts c 'c,h' 2000 --offset=0 --repo=zig
+```
+
+Verified by execution: that command produced `validation/m14/measurements/c-arm/zig-0000-2000.txt`
+(22,843 B, `population: 2000 parsed of 2000 sampled … CHUNK`) and `kind-block.mjs` reads it.
+
+### 5.2 The arm is not finishable inside one turn, and the progress is kept
+
+A 788-file repo took **2m08s**; a 2,000-file zig chunk fits with room. The **13,806-file zig repo needs
+seven such chunks**, and each background runner was **reaped at turn end** (measured three times: the
+`chunked-incoming` run left a **0-byte** `run1.json`, the repo loop stopped after 12 small repos /
+49 files covered, and the largest-repo-first loop stopped with `zig.txt` still 0 B). Per the standing
+rule, **a 0-byte log under exit 0 is UNMEASURED and was never read as a zero** — those artifacts were
+deleted rather than committed.
+
+Kept: **`validation/m14/measurements/c-arm/zig-0000-2000.txt`**, one real disjoint chunk (2,000 files,
+`kind-block.mjs` reads it).
+
+⚠ **AND TWO SLICE FILES WERE PRODUCED AND THEN DESTROYED BY ME.** A background arm finished with
+`ok zig 26365B` and `ok pb-grpc 17823B` and was cut off on `otp`; while clearing what I believed were
+stale artifacts I ran `rm -rf validation/m14/measurements/c-arm`, which removed both along with the
+directory. They were never tracked and are **not recoverable**. The loss is not material to this
+pass — condition 6 does not depend on them, and the arm was killed on instruction — but it is recorded
+because an artifact deleted by the lane that produced it is exactly the kind of quiet disappearance
+this programme keeps finding, and the honest record is that they existed and are gone.
+
+**Price to close §1: ~7 more zig chunks + 49 smaller repos ≈ 45–60 minutes of arm time, resumable by
+`--offset`, and it needs the arm token held across that window.**
+
+### 5.3 R105's prune has an unhandled branch — it cannot clear a head that never had a daemon
+
+The queue was blocked for this whole pass by a head of `javascript` with **no `javascript` process
+anywhere** and **no `.tmp-lead/arm-token.daemon-javascript` file**. R105 added the prune, but its
+condition is `if [ -f "$head_beat" ]` (`script/m14/arm-token.sh:334`) — a head that never started a
+beat daemon has **no beat file at all**, so the prune block is skipped entirely and the head is
+unconditional. That is R105's own defect surviving in the one branch it did not cover: a lane queued
+but never granted never wrote a beat.
+
+Proven both directions by execution, without editing the queue:
+
+```
+head has a STALE beat file   -> "pruning the DEAD QUEUE HEAD 'javascript' … 7200s old"  -> pruned, take succeeds
+head has NO beat file        -> take REFUSES "not at the head" forever                  -> wall
+```
+
+**Fix (not made here — `arm-token.sh` is shared and the Lead owns it):** the prune should treat a
+missing beat file like a stale one, e.g. `if [ ! -f "$head_beat" ] || [ "$head_age" -gt … ]`, so a head
+that never beat is reclaimable by the same TTL rule. I did not hand-edit the queue or the script.
