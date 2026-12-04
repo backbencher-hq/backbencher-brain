@@ -2624,6 +2624,37 @@ export async function processWithWorkerPool(
  * apollo-server, 2026-11-01, one second after a clean full index. Coverage is a property of the
  * INDEX, not of the run that happened to touch it; read it from the index.
  */
+/**
+ * DB-T10: THE STORE'S OWN COUNT, for the status row.
+ *
+ * `brain_index_status.total_symbols` / `total_relationships` were written from
+ * `stats.symbolsExtracted` / `stats.relationshipsFound` — THIS RUN'S PARSE TALLY. A tally
+ * answers "what did I extract", not "what does the store hold", and the two diverge
+ * whenever a later phase deletes rows: `purgeDeletedFiles` (step 7 of
+ * `runBoundedPostProcessing`) removes files that vanished or became ignored, and it
+ * re-tallies nothing. The status row is then written by the final repersist from the
+ * parse tally, so it certifies counts the store does not have.
+ *
+ * Measured on the live project: the status row is NEWER than the data it describes
+ * (status 01:45:09, MAX(symbol.time_updated) 01:30:34) and still overstates it by
+ * +15 files / +324 symbols / +10,193 relationships. Nine controlled fixtures — full,
+ * `--changed`, `--post`, delete-then-reindex, ignore-then-reindex, repeated no-ops —
+ * did NOT reproduce it, which is why this is fixed at the source of the divergence
+ * rather than by chasing the one ordering that triggered it: counting the store cannot
+ * drift from the store.
+ */
+async function countStoreTotals(
+  projectId: ProjectID,
+): Promise<{ files: number; symbols: number; relationships: number }> {
+  const raw = await BrainDatabase.getRawInstance(projectId)
+  const one = (sql: string) => Number((raw.prepare(sql).get(projectId) as any)?.c ?? 0)
+  return {
+    files: one("SELECT COUNT(*) c FROM brain_file WHERE project_id = ?"),
+    symbols: one("SELECT COUNT(*) c FROM brain_symbol WHERE project_id = ?"),
+    relationships: one("SELECT COUNT(*) c FROM brain_relationship WHERE project_id = ?"),
+  }
+}
+
 async function countCoveredFiles(projectId: ProjectID): Promise<number> {
   const raw = await BrainDatabase.getRawInstance(projectId)
   return Number((raw.prepare("SELECT COUNT(*) c FROM brain_file WHERE project_id = ?").get(projectId) as any)?.c ?? 0)
@@ -10024,11 +10055,15 @@ export async function indexProjectParallel(
       // post-processing used to reset indexed_files to THIS RUN's parse count (11 on a resumed run that
       // skipped 70 already-stored files), so a complete resumed index read as 11/81 and health graded it
       // broken — measured by script/m21/verify-index-resume.ts, 2026-11-01.
+      // DB-T10: this repersist runs AFTER the derived phases, one of which
+      // (`purgeDeletedFiles`) deletes rows. A count taken from this run's parse tally
+      // therefore describes a store that no longer exists. Count the store.
+      const storeTotals = await countStoreTotals(projectId)
       await BrainDatabase.updateIndexStatus(projectId, {
         filesIndexed: Math.max(stats.totalFiles, coveredFiles),
         filesParsed: coveredFiles,
-        symbolsIndexed: stats.symbolsExtracted,
-        relationshipsIndexed: stats.relationshipsFound,
+        symbolsIndexed: storeTotals.symbols,
+        relationshipsIndexed: storeTotals.relationships,
         // "complete" is a claim about the INDEX, so it is decided by the index: parse
       // errors, or files this run discovered that are still absent after recovery.
       // A batch that rolled back and WAS recovered does not make the index partial —
