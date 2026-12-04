@@ -651,3 +651,136 @@ was taken here.
 
 Note also that `main` already failed the same two barriers before this merge, so this
 branch does not introduce that debt; it narrows the gap without clearing it.
+
+---
+
+## 2026-12-04 — CLAUSE 6 CLOSED: all 14 syntactic kinds answered, three old rulings refuted
+
+**This section supersedes nothing about M12 or the corpus resolution work; it answers ONE question —
+clause 6 — and it does so completely.**
+
+### The audit
+
+```
+$ node script/m14/kind-audit.mjs
+lang          prod  notExp  silent   silent / incomplete kinds
+java            13       1       0
+```
+
+Before this work the same command read `java 0 0 14` — the lane was silent on every kind. The
+declaration now carries `causeRulings.__byKind` with all 14 kinds. The gate's own function verifies
+it (`script/m14/incoming-gate.ts` → `clause6Check`, run through the real `loadCauseRulings` and the
+real `getParser("java").language` vocabulary):
+
+```
+clause 6 ok: true
+produced: 13 | declaredInexpressible: 1 | unruled: 0
+detail: 14 syntactic kind(s): 13 produced (10 with a NON-ZERO count, 3 measured ZERO), 1 declared
+not-expressible (each with a reason, a falsifier, and UNREFUTED by the grammar's own 320-node
+vocabulary (a node list can refute an inexpressibility claim, never prove one))
+```
+
+Evidence: `validation/m14/measurements/java-clause6-real-check-2026-12-04.txt`
+
+### The population, corrected
+
+**`parsed=11152/11152 admitted=11152 exts=java index=yes`.**
+
+The lane's committed declaration said 11,155 and its `populationRule` said 20 repositories. Both are
+drifted. Measured:
+
+| query | count |
+| --- | ---: |
+| `find -name '*.java'` | 11,155 |
+| `find -type f -name '*.java'` | **11,152** |
+| `git ls-files '*.java'` (all repos) | 11,434 |
+| tracked − absent (282) | **11,152** |
+| repositories carrying an admitted file | **19** |
+
+The three-file gap is three **directories** named `*.java` under `Exposed/docs/api/` (generated
+Javadoc). The gate admits files, so 11,152 is its number.
+Working: `validation/m14/measurements/java-population-reconciliation-2026-12-04.txt`.
+
+### The counts — measured, not carried forward
+
+Six disjoint `--offset` slices walked from 0, covering 11,152 of 11,152, at the declared `--index`
+arm, every slice exit 0 with `parse failures: 0   degraded (regex fallback): 0`:
+
+| kind | edges | kind | edges |
+| --- | ---: | --- | ---: |
+| `calls` | 356,498 | `uses` | 99,344 |
+| `references` | 554,563 | `instantiates` | 41,811 |
+| `imports` | 209,100 | `overrides` | 34,067 |
+| `contains` | 160,970 | `exports` | 10,762 |
+| `extends` | 6,863 | `implements` | 5,260 |
+| `decorates` | **0** | `renders` | **0** |
+| `mixes_in` | **0** | `part_of` | **0** |
+
+**Total 1,479,238 edges.** Reproduces the lane's own 2026-10-24 whole-population arm within 16 edges
+on every kind and exactly on `overrides` (34,067).
+
+Raw logs: `validation/m14/measurements/java-arm-2026-12-04/` (six chunks + README with the slicing
+argument, the per-chunk table, and the edge-vs-resolved caveat).
+
+**What is declared and what is NOT.** The per-kind EDGE counts are declared — an edge count depends
+only on which files were parsed and is invariant to slicing. The RESOLVED split is **not** declared:
+a chunk builds a project index over its slice alone, so its resolved share is biased up, which the
+gate itself states ("its project-scoped RESOLVED share is biased UP ... Run with maxFiles 0").
+
+### The four zeros, decided by the grammar rather than by preference
+
+The refuter's candidate table was measured against java's **served** vocabulary — **322 node ids,
+320 distinct after lowercasing** — and then the gate's real `clause6Check` was asked about each
+claim. The "143 named types" the older sections quote is only the subset carrying a shape entry, and
+it is the wrong denominator for a claim about the grammar.
+
+| kind | claim put to the gate | result | candidate nodes |
+| --- | --- | --- | ---: |
+| `decorates` | notExpressible | **REFUTED** | 18 |
+| `renders` | notExpressible | **REFUTED** | 7 |
+| `part_of` | notExpressible | **REFUTED** | 15 |
+| `mixes_in` | notExpressible | unrefuted | 0 |
+
+**`decorates` · `renders` · `part_of` — `produced`, measured zero, ANALYZER GAP.** Each has candidate
+nodes in the served grammar, so "java cannot say this" is false three times over. The honest record
+is produced-and-unexercised with the gap named. `renders` is the clearest case of how the old ruling
+went wrong: its justification was an arithmetic claim about the wrong denominator, not a fact about
+java.
+
+**`mixes_in` — `notExpressible`, UNREFUTED, the only one that survives.** Java has no mixin
+construct. The strongest candidate, interface **default methods** (a body shipped into implementors
+without the implementor declaring it; measured at 16 declarations across 800 sampled files), is
+rejected on the kind's own discriminator, quoted from `src/ast/types.ts`: *"it is not `implements`
+(no conformance is declared)"*. A class inheriting a default method has **declared** `implements`,
+and this analyzer already emits that edge (5,260 rows); `mixes_in` beside it would double-count one
+construct under two kinds. Recorded **UNREFUTED**, never "proven" — a node list can refute an
+inexpressibility claim but never prove one.
+
+### The refuter was controlled before any ruling was believed
+
+Six controls, all executed
+(`validation/m14/measurements/java-clause6-refuter-control-2026-12-04.txt`). Both directions are
+asserted, because a check that can never fire is not evidence and **a check that refuses too much is
+the same failure inverted**:
+
+| control | planted | required | got |
+| --- | --- | --- | --- |
+| A | `decorates` notExpressible | REFUTED | REFUTED |
+| B | `mixes_in` notExpressible | accepted, not refuted | accepted, not refuted |
+| C | vocabulary unreadable | reported UNCHECKED | UNCHECKED |
+| D | notExpressible with no reason | refused | refused |
+| E | `produced` + `count: 0` | accepted as MEASURED ZERO | accepted |
+| E2 | `produced` with no count | refused | refused |
+
+### What this section does NOT claim
+
+* **Clause 1 and clause 3 are unchanged and still fail.** The lane's residual is dominated by
+  bare-name resolution in `calls`/`references`/`instantiates`, which is a resolution question. This
+  section answers clause 6 only.
+* **One whole-population run in a single process is still owed.** The six slices fix the per-kind
+  edge census, but the gate's R114 check compares a declared count against a run whose fingerprint
+  equals `parsed=11152/11152`, and a chunk's fingerprint does not. The counts will not move; the
+  gate's own count-vs-run check still needs the unchunked run to execute.
+* **M12 remains `passed:false`** (TP=95 FP=105 FN=21 unknown=6). Nothing here touches it.
+* **`decorates`/`renders`/`part_of` remain unemitted.** They are now recorded as GAPS rather than as
+  language limitations, which is a worse verdict for the lane and a truer one.
