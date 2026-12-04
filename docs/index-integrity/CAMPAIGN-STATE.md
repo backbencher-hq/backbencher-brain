@@ -1,74 +1,105 @@
-# Index integrity campaign — state
+# CAMPAIGN STATE — the durable handoff (rewritten 2026-12-03 21:09, day 4)
 
-## Committed fixes
-R3/R8/R10 · R11 · R12 · R13 · R14 · P1/P2 (include-chain backbone) · 3 gate fixes
+Read this first after any compaction. It replaces narration with measured numbers.
+Every figure below was produced by a command re-run twice in a quiet window (`procs=0`).
 
-## Index state (code-only denominator)
-files 7,346 | symbols 215,525 | edges 783,725 | FTS 215,525
-vectors 215,282 (99.8873%) | orphans 0 | uncovered 243
+---
 
-*Re-measured 2026-12-03 against the live DB. The block above used to read
-`files 7,218 | symbols 221,610 | edges 773,449 | FTS 221,610 / vectors 220,882 (99.67%)`,
-which was the state of a DIFFERENT population — a set 842 files and 6,085 symbols larger than
-the one the index actually holds. It was never re-measured after the L1-L11 and backbone
-changes and read as current because a state page is assumed current. That is the same
-stale-number defect this campaign exists to remove, in the page that reports the campaign.*
+## THE GOAL, restated
 
-## The backbone fix (P1/P2), measured on the aspnetcore corpus
-Cross-language edges are the product's core claim, and the new evidence pass had
-collapsed them from 941 to 174. Root cause was two rules each demanding directness
-that `#include` does not provide:
+Drive backbencher-brain's index / analyzers / tools / docs to **zero open defects, in waves**.
+Wave 1 = the 70 OPEN ledger items, each fixed, measured, re-verified with **old-vs-fixed evidence
+committed to git**. Standing reviewers hunt NEW defects in parallel. The lead supervises, verifies
+every claim independently, and **rejects unproven ones**. New finds become the next wave.
+Benchmarking stays DEFERRED until the ledger is genuinely empty and the index is clean by
+reindex + measurement.
 
-- P1 `import-path` needed the source file's OWN include row to name the target file.
-- P2 `macro-include-binding` resolved includes by project path only, refusing the
-  bare basename that `#include "precomp.h"` actually is.
+**Status: ACTIVE. Not complete.** The code is ahead of the record; the record is the blocker.
 
-Measured: of 941 settled edges, only 14 were named by a direct include; only 409 of
-36,152 stored includes were project-unique bare basenames.
+---
 
-Fix: `include-chain` as a declared mechanism (BFS over stored include rows, depth <=8,
-file-bounded) plus compiler `-I` basename resolution in both walks, exploring all
-candidates so the `first-order` tier declares ambiguity instead of a silent preference.
+## WHERE WE STAND — the three departments, measured 2026-12-03 21:09
 
-| measure | before | after | baseline |
+| department | measure | value | verdict |
 |---|---|---|---|
-| cross-language edges | 174 | 905 | 941 |
-| cpp->c resolved calls | 225 | 924 | 932 |
-| DBGERROR_HR edges | 66 | 722 | 722 |
+| **indexer** | files / symbols / edges / imports | **7,346 / 215,525 / 783,725 / 33,047** | STABLE, matches baseline |
+| indexer | orphans | **0** | CLEAN |
+| indexer | vectors | **215,282 = 99.8873%** (243 uncovered) | by design, W7 |
+| indexer | `is_declaration=1` | **3** | W5 = MEASURED-SOUND (population is genuinely tiny) |
+| indexer | `docstring` present | **89** | expected: doc-comment-free corpus |
+| indexer | `super_types` present | **135** | W5-class, sound |
+| indexer | `api_contract_path` present | **38** | W5-class, sound |
+| indexer | `has_syntax_errors=1` | **113** | FIXED to 115-recorded identity |
+| indexer | `error_report NOT NULL` | **115** | `115 = 113 hard + 2 declared-dialect + 0 unexplained` |
+| **enrichment** | `context` populated | **0 of 783,725 = 0.00%** | **🔴 THE REAL OPEN WORK** |
+| enrichment | `confidence` populated | 783,725 = 100.00% | sound |
+| enrichment | `metadata` populated | 783,725 = 100.00% | sound |
+| **cross-language** | `is_cross_language=1` | **18 of 783,725** | **🟡 PARTIAL — RQ-3** |
+| cross-language | `bridge_mechanism` set | 18 (subprocess 12, import-path 2, http-contract 2, generated-code 1, ffi 1) | bridges land, population thin |
 
-Precision re-checked against source at stored lines (iisca.cpp:2882 `DBGERROR_HR(hr);`,
-secutils.cpp:1094, definition dbgutil.h:96). Negative control: basename-chain
-reachability recovers 889/941 (94.5%) of real edges vs 0/400 random different-language
-pairs; closure median 0, mean 0.9 files.
+### The one number that matters most
 
-Gates: backbone 31/31 (was 25), and the new transitive checks were shown to FAIL
-(28/31, binding the decoy) when the -I fallback is disabled in the built artifact.
+**`context` = 0.00%.** Enrichment's whole job is the *why* — the sentence that says what a
+relation MEANS. W25/W26 fixed the *documentation* of the semantics and the *honesty strings*, but
+the column that carries the why is empty on all 783,725 edges. That is RQ-5's enrichment lane and
+it is the largest real gap left. **It is not a record defect. It is product work.**
 
-## Open
-C7 full-pass resolution wall-time · R1/R2/R9 (gated on C7) · R4/R5/R6/R7 (need
-per-phase outcome records) · K16/K17 (duplicate-edge id/line) · taint 0 flows in 0ms
-(declared VOID, root cause not isolated) · ledger E/G/H sections.
+---
 
-## A/B benchmarking campaign — resumed and verified (2026-12-02)
+## WAVES
 
-The published agent-utility result (delta -0.049, p=0.33) was measured 2026-11-30, two days
-BEFORE the index repair landed (7b5b82e7d, 2026-12-02). During that window FTS was empty and
-unfillable, the configured embedding space was at 0% coverage, cross-language had 0 edges, and
-resolution died with SQLITE_FULL. So the published number measures bb's degraded FALLBACK path,
-not bb. Recorded in docs/benchmarks/CAMPAIGN-VALIDITY.md.
+| wave | scope | state | commits |
+|---|---|---|---|
+| **Wave 1** | 123 ids, `DEFECT-LEDGER.md` (A–L, R) | **CLOSED — 0 OPEN** | see ledger |
+| **Wave 2** | 2 owner decisions, `WAVE-2-PLAN.md` (RQ-1/2/3) | RQ-1 DONE, RQ-2 DONE, **RQ-3 PARTIAL** | `631151bec` |
+| **Wave 3** | 5 defects `WAVE3-NEW-DEFECTS.md` + W14 carried | **code DONE, record STALE** | `b987af1d4` `229adbf78` `027d71288` `cfd6fbf5d` |
 
-The quarantine gate that exists to prevent exactly this was `partial` (PROTOCOL-VS-EXECUTION
-row 10): it demoted only on a literal MODEL_MISMATCH string, so a 0%-coverage index scored
-GREEN. Fixed: run-arm.ts now REFUSES such a cell (status=invalid, reason index-unhealthy), and
-the predicate lives in one module (script/bench/lib/health-verdict.ts) that the selftest imports
-rather than re-types - the duplication was why the test agreed with the bug.
+---
 
-Verified live: provider READY; one real cell ran (status=valid, 48 tool calls, 2.8M tokens,
-index_health=green, bb_mcp_mounted, skills_installed=0, probe_matches=55). Benchmark-era 0%
-reading -> REFUSED; current local-embedder 52.9% reading -> GREEN.
+## FIXED — committed and independently re-measured by the lead
 
-Selftest 50/50 (mutation-verified: planting the old gate back gives 49/50). Backbone 31/31.
+| id | defect | commit | old → fixed |
+|---|---|---|---|
+| **W14** | orphan detector ranked `TaintAnalyzer` #1 though imported+instantiated | `b987af1d4` | `13,673 → 13,662`; both symbols gone from top-5; −11 = 10 fn + 1 cls, **0 files** |
+| **W22** | `exactCallers` pinned to `edgeLimit` while `totalsAreLowerBounds` stayed false | `229adbf78` | `L=200 exact=200 lb=True` · `L=5000 exact=513 lb=False`; identity holds |
+| **W23** | published `syntaxErrors 113` vs 115 recorded | `cfd6fbf5d` | `115 = 113 + 2 + 0 unexplained` |
+| **W24** | gate passed 7/7 on a comment-only file | `027d71288` | 7 → **12 checks**, `0/12` on comments |
+| **W25** | `project-stats.ts:175` said "non-blank"; store says PHYSICAL | `cfd6fbf5d` | `engine.ts` 3040/3040 · `doctor.ts` 806/806 |
+| **W26** | `BB_ANALYZE.md:192` contradicted `:211` | `cfd6fbf5d` | one sentence, PHYSICAL |
+| **instrument** | 3 bugs in my OWN measuring tool | `e37676d0f` `aa0a1504b` `c00367664` | incl. `m59:156` = `=== false \|\| === true`, a **tautology** — the reason W22 escaped its own cap gate |
 
-## Next
-Run the full wave (13 tasks x 2 arms x reps) against the repaired index and publish WITH its
-health readings. Until then delta -0.049 remains history, not a result.
+---
+
+## NOT DONE — the todo list
+
+| # | item | why it is not done | done-condition |
+|---|---|---|---|
+| **T1** | **Enrichment `context` = 0.00%** | the why is empty on every edge; W25/W26 fixed only the docs | a measured non-zero `context`, old-vs-fixed, committed |
+| **T2** | **Ledgers still say `REAL`** for 6 fixed defects | WAVE1 W14 + all 5 WAVE3 cells unflipped | every fixed row carries FIXED + its commit id |
+| **T3** | **`request` column absent** | I claimed it twice; `grep '| request |'` = 0 across all 3 ledgers | column exists, every row cites `RQ-n` or `—` |
+| **T4** | **1,182 vs 1,186 vs 1,191** unresolved relative imports | four candidate values, none reconciled | one number + the command that produced it |
+| **T5** | **RQ-3 cross-language 18 of 1,191 real hand-offs** | bridges land but population is thin | marked edges rise toward 1,191, proven on a REAL repo |
+| **T6** | m59 8 pre-existing failures | measured identical at HEAD, not regressions | 24/24 |
+| **T7** | artifact staleness | 4 times a real fix looked absent because `dist/` was not rebuilt | verify `dist/` mtime > src mtime before quoting any number |
+
+---
+
+## HARD RULES (owner's own words, in force)
+
+1. **English only.** Every reply, summary, recommendation. Never Chinese.
+2. **One language = one permanent lane.** Never fork a lane, no replacement, no specialist.
+3. **8 slots always full.** A finished lane is refilled with a DIFFERENT language.
+4. **`src/ast/parallel-indexer.ts` is LEAD-ONLY.** Lanes message the lead with the exact statement
+   and the measurement; the lead edits.
+5. **No destructive git** (`checkout`/`restore`/`reset`/`clean`) — other agents write concurrently.
+   `git add <explicit paths>` only, never `git add -A`. No agent-attribution footers.
+6. **DB read-only:** `sqlite3.connect('file:/home/ishaq2321/.bb/projects/1d3d57103be91b8f9716d70199fe28a3f39245d9/brain.db?mode=ro', uri=True)`
+7. **Never `web_search`/`web_fetch`** — they hang the machine.
+8. **Never run `bb index`** from a lane; the lead owns reindex/rebuild.
+
+## THE VERIFICATION RULE — the one that keeps biting
+
+**A number is a statement about a population AND an instant.** Re-measure twice, serial, and quote
+the command. Three of my own published numbers were wrong this campaign and one gate was a
+tautology. **"Data changed" ≠ "label changed". A gate never seen to fail does not exist. A fix
+without a before/after number is rejected.**
