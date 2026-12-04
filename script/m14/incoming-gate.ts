@@ -4078,6 +4078,14 @@ export function clause3Control(): { passed: number; failures: string[] } {
   const clause1ok = unr === 0 && t.externalRefuted === 0 && t.bindingRefuted === 0 && t.causeRefuted === 0 && t.externalUnverified === 0 && t.bindingUnverified === 0
   const { rulings, source } = loadCauseRulings(rep.lang)
   const fp = populationFingerprint(rep)
+  // ★ R115 — THE POPULATION FINGERPRINT WAS INVISIBLE, so "zero rulings over a N-edge residual" could
+  // not be diagnosed: a reader could not tell a wrong population from a wrong declaration. html
+  // measured exactly its recorded residual (107,236) and STILL read "NOT ONE is ruled", and the two
+  // fingerprints could not be compared because neither was printed. This is the same
+  // invisible-difference defect as R109's refuter, in clause 3's own message.
+  if (process.env.BB_GATE_DEBUG_FP) {
+    process.stderr.write(`  [R115] run fingerprint: ${JSON.stringify(fp)}\n`)
+  }
   // Declared rulings that were measured over THIS run's population. A ruling measured elsewhere
   // cannot classify here — clause 3 enforces the same rule from the other side.
   // ★★★ R113 — A KIND COUNT IS NOT A CAUSE, AND SUMMING IT INTO THIS PASSED CLAUSE 3 FALSE.
@@ -4094,11 +4102,34 @@ export function clause3Control(): { passed: number; failures: string[] } {
   // Only the second can cover a residual, so only the second may be summed here. The 14 syntactic kind
   // names are excluded BY NAME, which is exactly the set `SYNTACTIC_RELATIONSHIP_KINDS` already owns,
   // and `__byKind` is excluded structurally because its members carry no `population`.
+  // ★★★ R116 — R113 FIXED A REAL INFLATION AND BROKE html, WHICH IS THE OTHER FAILURE.
+  //
+  // R113 excluded the 14 kind NAMES from this sum because erlang's kind keys summed to **1,028,057** —
+  // its whole edge population — against a 125,405 residual, and clause 3's `<` test PASSED it.
+  // But html has NO separate cause keys: its 14 kind keys carry the 107,236-edge residual between
+  // them and sum to exactly 107,236, so R113 made html read **"zero rulings"** on a run whose residual
+  // it had just measured correctly. Found by re-running the lanes, not by trusting the verdict.
+  //
+  // MY FIRST ATTEMPT AT THIS WAS WRONG TOO, and measuring is what showed it: I compared each bare kind
+  // key's count to the run's measured edges for that kind, and html came out **107,223 of 107,236 — 13
+  // UNRULED**. The 13 is a kind whose ENTIRE edge set is unresolved, so its cause count and its kind
+  // count are the same number by coincidence. **Quantity alone cannot tell the two apart.**
+  //
+  // ⇒ THE INVARIANT THAT DOES: a set of CAUSES cannot price more edges than exist. So the bare kind
+  // keys are read as causes only when they can be — their sum must not exceed the residual. That keeps
+  // html in (107,236 <= 107,236) and keeps erlang's inflation out (1,028,057 > 125,405), and it is the
+  // exact invariant R113 was protecting, expressed as a check rather than as a name list.
   const kindNames = new Set(SYNTACTIC_RELATIONSHIP_KINDS)
-  const declaredRuled = Object.entries(rulings)
-    .filter(([k, r]) => !!r && typeof r === "object" && (r as CauseRuling).population === fp && !kindNames.has(k))
-    .map(([, r]) => r as CauseRuling)
-    .reduce((n, r) => n + rulingCount(r), 0)
+  const residualForSum = t.ambiguousByDecl + t.unresolved
+  const entries = Object.entries(rulings).filter(
+    ([, r]) => !!r && typeof r === "object" && (r as CauseRuling).population === fp,
+  )
+  const withoutKinds = entries.filter(([k]) => !kindNames.has(k))
+  const sumExcludingKinds = withoutKinds.reduce((n, [, r]) => n + rulingCount(r as CauseRuling), 0)
+  const sumIncludingKinds = entries.reduce((n, [, r]) => n + rulingCount(r as CauseRuling), 0)
+  // A cause set larger than the residual it prices is not a pricing — it is a denominator leaking in.
+  const kindsAreCauses = sumIncludingKinds <= residualForSum
+  const declaredRuled = kindsAreCauses ? sumIncludingKinds : sumExcludingKinds
   // The analyzer's own attribution wins when it exists, because it is a measurement of this run;
   // otherwise the lane's declaration stands in, restricted to the matching population above.
   const causeCoverage = t.causeDeclared + t.causeRefuted > 0 ? t.causeDeclared + t.causeRefuted : declaredRuled
