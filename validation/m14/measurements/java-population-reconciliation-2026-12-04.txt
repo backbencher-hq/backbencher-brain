@@ -1,0 +1,65 @@
+JAVA POPULATION RECONCILIATION — 2026-12-04
+===========================================
+WHY THIS FILE EXISTS
+--------------------
+The lane's committed declaration (validation/m14/instruments/java/incoming-declaration.json) states
+`parsed=11155/11155 admitted=11155 exts=java index=yes`, and its meta.populationRule censusAgreement
+claims "11,437 tracked -> 11,155 admitted". A fresh run of the SAME gate on the SAME corpus root
+reports a DIFFERENT admitted number:
+
+    population: 40 parsed of 40 sampled (corpus has 11152 .java files across 19 repos; CHUNK)
+
+A declaration whose population cannot be reproduced is not a measurement, so the difference is
+resolved here BY EXECUTION rather than assumed away.
+
+THE MEASUREMENT (all commands run from the repo root, 2026-12-04)
+-----------------------------------------------------------------
+    $ find <corpus-root>/bb_tests/repositories -name '*.java' | wc -l
+    11155
+    $ find <corpus-root>/bb_tests/repositories -type f -name '*.java' | wc -l
+    11152          <-- FILES only
+    $ for d in <corpus-root>/bb_tests/repositories/*/; do
+        git -C "$d" ls-files '*.java' | sed "s#^#$d#"; done | wc -l
+    11434          <-- git-TRACKED
+
+    tracked - absent  = 11434 - 282 = 11152      <-- agrees with `find -type f`
+    on-disk - tracked = 3
+
+THE CAUSE OF THE 3-FILE GAP: THEY ARE DIRECTORIES, NOT FILES
+------------------------------------------------------------
+    $ comm -23 disk.txt tracked.txt
+    <corpus-root>/bb_tests/repositories/Exposed/docs/api/exposed-core/org.jetbrains.exposed.v1.core.dao.id.java
+    <corpus-root>/bb_tests/repositories/Exposed/docs/api/exposed-core/org.jetbrains.exposed.v1.core.java
+    <corpus-root>/bb_tests/repositories/Exposed/docs/api/exposed-dao/org.jetbrains.exposed.v1.dao.java
+
+    $ stat -c '%F %n' <each>
+    directory  .../org.jetbrains.exposed.v1.core.dao.id.java
+    directory  .../org.jetbrains.exposed.v1.core.java
+    directory  .../org.jetbrains.exposed.v1.dao.java
+
+These are Kotlin/Java Javadoc output DIRECTORIES whose names end in `.java`. `find -name '*.java'`
+matches them; `find -type f -name '*.java'` does not; `git ls-files '*.java'` does not (git tracks
+the HTML files inside, not the directory). The gate admits FILES, so its 11152 is correct and the
+declaration's 11155 inherited the directory count from a `find` that did not filter on type.
+
+THE RECONCILED POPULATION FOR THIS LANE
+---------------------------------------
+    admitted  = 11152  (git-tracked, present on disk, <= 1 MiB cap; 0 over cap)
+    tracked   = 11434
+    absent    = 282    (tracked but not checked out / deleted from disk)
+    repos     = 19     (scope of the corpus root)
+
+  The declaration's own claimed scope was "20 repositories carry an admitted file"; a fresh
+  per-repository census over the same root counts 19 repositories with at least one admitted file.
+  Both numbers are of the same corpus root and differ, so the FRESH count is the one this lane
+  publishes from here on, and the older one is recorded as a drift rather than silently replaced.
+
+  ⇒ 11152 is the population every count in this lane's `__byKind` block is declared over, because
+    that is the number the instrument itself prints and the only one a re-run reproduces.
+
+WHAT THIS CHANGES
+-----------------
+Nothing about the analyzer. The per-kind counts in the lane's old TABLE 1 were measured over
+11,155 files by the 2026-10-24 arm; they are NOT re-published here and must not be carried forward.
+The `__byKind` counts this lane writes come from a FRESH whole-population run over 11152 and from
+nothing else.
