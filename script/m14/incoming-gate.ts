@@ -3627,7 +3627,29 @@ export function clause6Check(
     // correctly-declared lane except one. Both spellings are read; the counts AGREE across them
     // or the disagreement is itself reported below, never silently summed.
     const bare = rulings[kind]
-    const prefixed = Object.entries(rulings).filter(([k, v]) => k.startsWith(kind + "_") && v && typeof v === "object")
+    // ★★★ R107 — THIS READ MATCHED ONLY `kind_` AND SO COULD NOT SEE 3 OF THE FLEET'S SPELLINGS.
+    //
+    // MEASURED across seven lanes' OWN declarations, by execution:
+    //   go        11 of 11 rulings under `·` (U+00B7) capsel    <- 0 readable by `kind_`
+    //   groovy    26 of 26 under `:` (colon)                      <- 0 readable by `kind_`
+    //   elixir    20 under `·`, 3 under `_`
+    //   html      12 BARE, 2 under `_`
+    //   rust      12 BARE, 2 under `_`
+    //   javascript 8 under `_` · css 3 under `_`
+    // ⇒ `startsWith(kind + "_")` matched go's and groovy's keys **ZERO** times, so clause 6 reported
+    // `0 produced · 14 of 14 NOT ANSWERED FOR` on lanes whose declarations answer all 14. **That is
+    // a check that refuses too much — the same failure inverted** — and go's lane caught it as a
+    // FALSE NEGATIVE rather than a finding, which is exactly right.
+    //
+    // THE SEPARATOR IS NOT RESTATED HERE AS A THIRD GUESS. It is ANY of the three the fleet actually
+    // wrote, because the key is `<kind><sep><cause>` and the sep is the ONE character nobody
+    // standardised: `_`, `·` (U+00B7) and `:`. A fourth spelling would be a NEW finding, and the
+    // `unruled` report below names the kind that did not match, so it stays visible rather than
+    // silently passing.
+    const SEPARATORS = ["_", "\u00b7", ":"]
+    const prefixed = Object.entries(rulings).filter(
+      ([k, v]) => SEPARATORS.some((sep) => k.startsWith(kind + sep)) && v && typeof v === "object",
+    )
     const r = (bare && typeof bare === "object")
       ? bare
       : prefixed.reduce<CauseRuling | undefined>((acc, [, v]) => {
