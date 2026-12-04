@@ -77,6 +77,26 @@ function normRel(r: any): Row {
   };
 }
 
+/** JSON with object keys emitted in sorted order, recursively — the shared runner's own
+ * `canonicalJson` (run-fixtures.ts), copied so this file applies the SAME array rule rather than a
+ * second, weaker one. An array compared by `!==` is reference equality, which no freshly parsed
+ * result can ever satisfy. */
+function canonicalJson(value: unknown): string {
+  if (Array.isArray(value)) return "[" + value.map(canonicalJson).join(",") + "]"
+  if (value && typeof value === "object") {
+    const entries = Object.entries(value as Record<string, unknown>)
+      .filter(([, v]) => v !== undefined)
+      .sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0))
+    return "{" + entries.map(([k, v]) => JSON.stringify(k) + ":" + canonicalJson(v)).join(",") + "}"
+  }
+  return JSON.stringify(value) ?? "null"
+}
+
+/** Order-independent JSON for an ARRAY pin (run-fixtures.ts's `stableSortedJson`). */
+function stableSortedJson(arr: unknown[]): string {
+  return JSON.stringify([...(arr as unknown[])].map(canonicalJson).sort())
+}
+
 function rowMatches(actual: Entry, want: Row): boolean {
   for (const [k, v] of Object.entries(want)) {
     if (DOC_KEYS.has(k)) continue;
@@ -84,6 +104,18 @@ function rowMatches(actual: Entry, want: Row): boolean {
       const got = (actual.metadata as any)?.[k.slice(5)];
       if (v === null) {
         if (got !== undefined && got !== null) return false;
+        continue;
+      }
+      // ★ AN ARRAY PIN COMPARED BY `!==` CAN NEVER MATCH, AND THAT IS A CHECK THAT CANNOT FAIL
+      // IN THE OPPOSITE DIRECTION (measured 2026-12-04). `meta.importedBindings` is an ARRAY, so
+      // `got !== v` is REFERENCE equality — always true for a freshly parsed result — and the pin
+      // was reported "already broken before mutation" on EVERY run, including at HEAD. This file's
+      // own comparator header promises "the SAME rule it uses (run-fixtures.ts:344-357) so the two
+      // mechanisms cannot disagree", and the shared runner DOES compare arrays (order-independent,
+      // element-wise JSON); this branch did not. ⇒ THE ARRAY CASE NOW USES THE SHARED RULE.
+      if (Array.isArray(v)) {
+        if (!Array.isArray(got)) return false;
+        if (stableSortedJson(got) !== stableSortedJson(v)) return false;
         continue;
       }
       if (got !== v) return false;
@@ -152,14 +184,19 @@ function checkPins(result: any, exp: any): string[] {
   for (const want of exp.expectRelationships ?? []) {
     if (!rels.some((r) => rowMatches(r, want)))
       problems.push(
-        `missing expected ${want.type}:${want.source}->${want.target}`,
+        // ★ THE MESSAGE READ `undefined->undefined` ON EVERY ARRAY/ENDSWITH PIN (measured 2026-12-04):
+        // the expectation rows spell these `from`/`to`, not `source`/`target`, so a refusal named
+        // neither row. A diagnosis that names no row is a line a reader cannot act on — the same
+        // shape as the count that named the wrong quantity. Both spellings are read, as `rowMatches`
+        // already does.
+        `missing expected ${want.type}:${want.from ?? want.source ?? "?"}->${want.to ?? want.target ?? (want.targetEndsWith ? `*${want.targetEndsWith}` : "?")}`,
       );
   }
   for (const want of exp.forbidRelationships ?? []) {
     const hit = rels.find((r) => rowMatches(r, want));
     if (hit)
       problems.push(
-        `forbidden present ${want.type}:${want.source}->${want.target}`,
+        `forbidden present ${want.type}:${want.from ?? want.source ?? "?"}->${want.to ?? want.target ?? (want.targetEndsWith ? `*${want.targetEndsWith}` : "?")}`,
       );
   }
   const syms = result?.symbols ?? [];
@@ -358,6 +395,7 @@ async function runResultMutant(
   const parser = await getParser("typescript");
   const fixtures = loadFixtures();
   let broken = 0;
+  let brokenFixtures = 0;
   let first = "";
   for (const f of fixtures) {
     const abs = path.join(FIXTURE_DIR, `${f.fixture}.ts`);
@@ -377,10 +415,15 @@ async function runResultMutant(
     }
     const baseProblems = checkPins(base, f.exp);
     if (baseProblems.length > 0) {
-      // A pin that does not hold BEFORE the mutation is a broken fixture, not a
-      // caught mutant. Reporting it as caught would be a false positive.
-      first ||= `${f.fixture}: pin already broken before mutation (${baseProblems[0]})`;
-      broken++;
+      // A pin that does not hold BEFORE the mutation is a broken fixture, and a broken fixture is
+      // NOT evidence — it is the "a check that cannot fail" class wearing the other mask. This line
+      // used to `broken++` and CONTINUE, so a pin that could never match made the mutant read
+      // CAUGHT on every run. Measured 2026-12-04: `meta.importedBindings` (an array compared by
+      // `!==`) did exactly that. It is now counted SEPARATELY and REFUSES the mutant, because a
+      // mutant scored against a pin that was already false says nothing about the mutant.
+      if (!preBroken.length)
+        preBroken.push(`${f.fixture}: pin already broken BEFORE mutation (${baseProblems[0]})`);
+      brokenFixtures++;
       continue;
     }
     let mutated: any;
@@ -397,6 +440,12 @@ async function runResultMutant(
       first ||= `${f.fixture}: ${after[0]}`;
     }
   }
+  // A PRE-BROKEN PIN REFUSES: the mutant was never actually tested against it.
+  if (brokenFixtures > 0)
+    return {
+      caught: false,
+      detail: `${brokenFixtures} fixture pin(s) were ALREADY broken before this mutation, so the mutant is NOT scored — ${preBroken[0]}`,
+    };
   return broken > 0
     ? {
         caught: true,
@@ -405,6 +454,7 @@ async function runResultMutant(
     : { caught: false, detail: `no fixture pin broken — SURVIVOR` };
 }
 
+const preBroken: string[] = []
 const selected: TsMutant[] = TS_MUTANTS.filter(
   (m) => !only || m.id.includes(only),
 );
