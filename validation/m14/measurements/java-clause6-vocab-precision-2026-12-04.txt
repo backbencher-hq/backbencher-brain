@@ -1,0 +1,17 @@
+raw ids                 : 322
+lowercased ids          : 322
+distinct lowercased     : 320
+case-variant duplicates : 2 -> permits, throws
+
+READ THIS BESIDE java-clause6-vocab-2026-12-04.txt
+--------------------------------------------------
+`nodeTypeCount` reports 322 ids. TWO of them differ only in case (`permits`, `throws` appear
+twice), so the LOWERCASED SET the gate's refuter actually searches has 320 members. The gate
+prints "320 node types" for that reason, and both numbers are true of different things:
+
+  322 = ids served by the grammar (getParser("java").language.nodeTypeCount)
+  320 = distinct lowercase node names the refuter searches
+
+Neither is the "143 named types" the lane's older doc cites: 143 is the subset with a shape
+entry, not the served vocabulary, and an inexpressibility claim is a claim about the grammar, so
+the served ids are the correct denominator.
