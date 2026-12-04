@@ -2331,6 +2331,42 @@ async function measure(lang: string, ext: string, maxFiles: number, useIndex: bo
     `\n  module channel refusals: ${moduleQualifiedAbsent} row(s) where the module's file declares the name NOWHERE (a re-export, an unpublished record selector, or a class-instance name) and ${moduleQualifiedMany} where it declares it more than once` +
     `\n`,
   )
+  // ★★★ R109 — THE GRAMMAR REFUTER'S PRODUCER. `clause6Check` reads `rep.grammarVocabulary`, and
+  // NOTHING EVER SET IT: `grep -rE 'grammarVocabulary[:=]'` returned 0 assignments, so the third arm
+  // of clause 6 — the one that turns "not expressible" from a prose sentence into a refutable claim
+  // — reported `did not run` on EVERY lane in the fleet, always, while the clause printed `0
+  // REFUTED` as though it had checked.
+  //
+  // TWO AGENTS FOUND THIS INDEPENDENTLY (python's lane and go's lane) and neither could fix it,
+  // because the gate is mine to own. It is the seventh inert check in this programme and the one
+  // guarding the clause I wrote myself tonight.
+  //
+  // THE MECHANISM WAS NEVER BROKEN — only starved. MEASURED through this same engine before wiring:
+  //   css 153 node types (css carries NO node-types.json — only 11 of 50 grammars do) · cpp 548 ·
+  //   scala 455. The refuter is REAL.
+  //
+  // ⚠ THE FLOOR IS RECORDED IN THE REPORT, not left to prose: a vocabulary is a LIST OF NODE NAMES,
+  // so it can REFUTE "this language cannot say X" (a node carrying X exists) but it can NEVER PROVE
+  // it. `null` means "asked and unavailable", which is a DIFFERENT state from `undefined` ("never
+  // asked"), and clause 6 prints them apart.
+  let grammarVocabulary: Set<string> | null = null
+  try {
+    const { getParser } = await import("../../src/ast/engine")
+    const parser: any = await getParser(lang as any)
+    const L: any = parser?.language ?? parser?.getLanguage?.()
+    if (typeof L?.nodeTypeCount === "number" && L.nodeTypeCount > 0) {
+      const names: string[] = []
+      for (let i = 0; i < L.nodeTypeCount; i++) {
+        const t = L.nodeTypeForId?.(i)
+        if (t) names.push(String(t).toLowerCase())
+      }
+      if (names.length > 0) grammarVocabulary = new Set(names)
+    }
+  } catch {
+    // A REFUTER THAT COULD NOT LOAD IS NOT A REFUTER THAT PASSED.
+    grammarVocabulary = null
+  }
+
   // THE CLASS-LIKE RULE'S OWN PRICE, printed on every arm for the join's reason: an arm that does not
   // say the number cannot honestly claim that this rule moved nothing in its language.
   process.stderr.write(
@@ -2340,6 +2376,9 @@ async function measure(lang: string, ext: string, maxFiles: number, useIndex: bo
   )
 
   return {
+    // R109: THE REFUTER'S INPUT, now actually produced. Clause 6 read this field for weeks and it
+    // was `undefined` every time, which is why its third arm never fired on any lane.
+    grammarVocabulary,
     lang, ext: exts.join(","), admittedExts: exts, files, total, repos, parsed, failed, degraded, degradedFiles, aliasedKeys, bindingCollapse: BINDING_COLLAPSE, bindingCollapsedKeys: collapsedKeys, rows, fallbackRows, emptyResults,
     // ★ THE POPULATION'S SOURCE, AND THE TABLE'S OWN SET BESIDE IT. `extSource` says WHERE the
     // admitted spellings came from, and `tableExts` says what the ONE TABLE says the lane's
@@ -3745,9 +3784,24 @@ export function clause6Check(
       ? SYNTACTIC_RELATIONSHIP_KINDS.length + " syntactic kind(s): " + produced + " produced" +
         (measuredZero > 0 ? " (" + (produced - measuredZero) + " with a NON-ZERO count, " + measuredZero + " measured ZERO)" : "") +
         ", " + declaredInexpressible + " declared not-expressible (each with a reason, a falsifier" +
-        (vocab ? ", and survived the grammar refuter" : ", grammar vocabulary UNREADABLE so the refuter did not run") + ")"
+        // ★ R109 — "SURVIVED THE REFUTER" WAS AN OVERCLAIM. A vocabulary is a list of node NAMES, so
+        // it can REFUTE "this language cannot say X" but it can NEVER PROVE it: absence of a
+        // candidate node is not evidence of absence. The honest word is UNREFUTED, and the vocabulary
+        // size is printed so a reader can tell a real enumeration from an empty one. Before R109 this
+        // arm read "grammar vocabulary UNREADABLE so the refuter did not run" on EVERY lane — true,
+        // and it should never have had to say it.
+        (vocab
+          ? ", and UNREFUTED by the grammar's own " + vocab.size + "-node vocabulary (a node list can refute an inexpressibility claim, never prove one)"
+          : ", grammar vocabulary UNREADABLE so the refuter did not run — this is UNCHECKED, not passed") + ")"
       : failures.length + " problem(s) over " + SYNTACTIC_RELATIONSHIP_KINDS.length + " syntactic kind(s) (" +
-        produced + " produced, " + declaredInexpressible + " declared not-expressible, " + refuted + " REFUTED by grammar)",
+        produced + " produced, " + declaredInexpressible + " declared not-expressible, " + refuted + " REFUTED by grammar" +
+        // ★ R109c — THE FAIL BRANCH DID NOT STATE THE REFUTER'S STATE, so on a failing lane a reader
+        // could not tell "nothing was refuted" from "the refuter never ran". That is the same
+        // invisible-difference defect clause 6 exists to remove, inside clause 6's own message.
+        // The vocabulary size is printed on BOTH branches now, and unavailable says UNCHECKED.
+        (vocab
+          ? " · refuter: grammar vocabulary READ, " + vocab.size + " node types (can refute an inexpressibility claim, never prove one)"
+          : " · refuter: grammar vocabulary UNREADABLE — UNCHECKED, not passed") + ")",
     failures,
     produced,
     refuted,
