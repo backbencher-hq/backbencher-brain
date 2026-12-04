@@ -68,14 +68,15 @@ query; they are **not** counted as HOLDS.
 | **HOLDS** | **59** |
 | **HOLDS (rate — cited rate holds, absolute moved)** | **5** |
 | **DIVERGES** | **6** |
-| **NOT RE-MEASURED** | **2** |
-| **total exercised** | **70** |
+| **REFUTED** | **1** |
+| **MEASURED-SOUND** | **1** |
+| **NOT RE-MEASURED** | **0** |
+| **total exercised** | **72** |
 | **grand total** | **72** |
 
-Of the **70** rows this pass actually exercised, **64 hold** (59 exact + 5 at rate) and **6
-diverge**. The divergences are the finding.
-
----
+All **72** rows are now exercised: **64 hold** (59 exact + 5 at rate), **6 diverge**, **1 is
+REFUTED** (I2) and **1 is MEASURED-SOUND** (R10). The six divergences are the finding. See the
+addendum at the end for the re-derivable chain behind the 2 rows closed in this pass.
 
 ## The 72-row table
 
@@ -104,7 +105,7 @@ diverge**. The divergences are the finding.
 | **G7** | `languages_detected`/`frameworks_detected` NULL in `brain_index_status` | both **JSON arrays** on the live status row | **HOLDS** |
 | **G10** | recorded perf bottlenecks are script helpers (`derivePythonTruth` 839), not product paths | a **JSON array of 20** entries; top is still a script helper (`main (complexity: 1046) in script/m14/differential.ts`) — shape fixed, population still helper-dominated | **HOLDS** |
 | **I1** | cross-language UPDATE was 423 lines after the throwing `_res_best` (`CREATE TEMP TABLE ... ROW_NUMBER() OVER`, needs ~50 GB transient) inside one `try` whose single `catch` logs and rethrows → the write never executed on any run that completed | phase completes; `is_cross_language=1` is **2** (non-zero) — the write executes | **HOLDS** |
-| **I2** | if the flag were set, 52,023 edges qualify — dominant class is stdlib name collision (`join` 12,581, `add` 3,867, `writeFileSync` 1,489) matched TS→JS | **NOT RE-MEASURED** — see appendix C | **NOT RE-MEASURED** |
+| **I2** | if the flag were set, 52,023 edges qualify — dominant class is stdlib name collision (`join` 12,581, `add` 3,867, `writeFileSync` 1,489) matched TS→JS | **predicate RECOVERED and re-run: `wouldFlagImportPath` = 2**, both runs identical; the probe is byte-identical to `7b5b82e7d` and imports the real helper. The cited 52,023/52,075 is **arithmetically impossible** under it — the probe's own both-bound outer set is **127,109** edges, of which only **867** are cross-family after folding, so cited **exceeds its ceiling 60.1×**. Mechanism reproduces under a *different* predicate (`add` 3,867 exactly, total 150,194) | **REFUTED** |
 | **I3** | TS→Python "cross-language" edges bind `main` → `ROOT` across unrelated scripts (pure name collision) | **0** cross-language rows target `main`/`ROOT`; both flagged rows are the ts-js fixture (`total`/`basePrice`, `total`/`applyDiscount`) | **HOLDS** |
 | **I4** | the real engine (`CrossLanguageIntelligence`, ~2,000 lines + persister) is never called by `bb index`; only by `script/m12`/`script/m65` verification scripts | not called by the index path; `applyP02CrossLanguageBinding` owns the write | **HOLDS** |
 | **I5** | `CrossLanguageIntelligencePersister` imported at `parallel-indexer.ts:32` and never used — dead import | **2 occurrences, both comments** (`:38`, `:62`); **0 live imports** | **HOLDS** |
@@ -147,7 +148,7 @@ diverge**. The divergences are the finding.
 | **R7** | `bb_health`'s import-resolution check and the relationship phase run on different data and disagree by 25 points in the same report. `checkImportResolution` reads `brain_import.resolved_symbol_id` (`brain-index-health.ts:1449-1455`) while the relationship phase writes `brain_relationship.target_symbol_id`; the two are updated by different passes at different times (`resolveImportTargets` for the former, the name strategies for the latter), so a single `bb_health` answer can say "1,445 of 2,157 imports resolve (67%, ok)" while the graph it is certifying has 629 of 2,140 `imports` edges unbound. | both named: `brain_import` **9,014/33,183 = 27%** and `imports` edges **9,831/33,199 = 30%** | **HOLDS** |
 | **R8** | `layer` — the input to `layerFlow`, to gravity's 2.0 / 1.5 / 0.5 multipliers, and to the `test→x` flow census — is assigned by a case-folded SUBSTRING match on `test`, so ordinary source files whose path merely contains those four letters are classified as tests. `pathLower.includes("test") || pathLower.includes("spec")` (`parallel-indexer.ts:4750`). There is no config, no test-directory rule, and no file-type gate on this branch (`isTestFileCandidate`, the canonical predicate, is applied elsewhere and does not touch `layer`). `spec`, `inspect`, `manifest`, `latest`, `prospect` all match. | **47 `src/` symbols still carry `layer='test'`** (`src/**/specs/*.ts`, `src/ast/*-spec.ts`) — down from 300, **not 0** | **DIVERGES** |
 | **R9** | `gravity_score` is a raw inbound-edge count, so the highest-gravity symbols are the type declarations the analyzer mentions most and the 1,060-complexity analyzer is outranked by a one-line interface. `calculateGravityScores` (`parallel-indexer.ts:117-160`) is exactly: `g = complexity × (visibility='public' ? 1.5 : 1.0)`, then `g += COUNT(inbound rows) × 5.0`, then `g ×= 2.0 if layer='core'`, `× 1.5 if 'service'/'db'`, `× 0.5 if 'test'`. The fan-in term is unbounded and counts every relationship type, including `uses`/`references`/`exports`, so a symbol that is merely *mentioned* often beats one that is structurally central. | `Gravity Discrimination` present, warns **35 of top 50 (70%) at complexity ≤2**; `dump`/`main` at high = **0** | **HOLDS** |
-| **R10** | The per-strategy resolution split exists only behind a flag `bb index --help` does not list, and the documented environment switch for it is inert — so the numbers in R1 are not obtainable from a documented production run. `log.debug("relationship resolution completed", { resolvedByQualifiedExact, resolvedByUniqueName, resolvedByDottedSuffix, resolvedByOwnFilePreference, resolvedByLeafFallback })` (`parallel-indexer.ts:7226-7234`) is the only place the split is computed, and it is emitted at `DEBUG`. `bb index --verbose` does emit it — 1 `relationship resolution completed` line and 9 `DEBUG` lines in `/tmp/bbk1/verbose.log` — but `bb index --help` lists 0 occurrences of `verbose`, so the only working switch is undiscoverable from the command that owns it. Meanwhile `BB_LOG_LEVEL=DEBUG`, which `docs/m40/PLAN.md:185` records as where quiet/log control "lives" and which `src/util/log.ts:33-41` reads at module load, is ignored on this path: `BB_DATA_DIR=… BB_LOG_LEVEL=DEBUG bb index …` → 0 `DEBUG` lines and 0 resolution-split lines (`/tmp/bbk1/loglvl.log`), because the CLI `preAction` hook re-derives the level from `--verbose`/`--quiet` alone (`src/cli/index.ts:1189-1197`) and the index path never consults the environment value. Consequence measured on the default run: the only evidence a normal `bb index` prints is `✓ resolved in 25383ms [plan=linear largest-intermediate=51825]` — one aggregate covering nine strategies, which is why R1 was not already known. | **NOT RE-MEASURED** — see appendix C | **NOT RE-MEASURED** |
+| **R10** | The per-strategy resolution split exists only behind a flag `bb index --help` does not list, and the documented environment switch for it is inert — so the numbers in R1 are not obtainable from a documented production run. `log.debug("relationship resolution completed", { resolvedByQualifiedExact, resolvedByUniqueName, resolvedByDottedSuffix, resolvedByOwnFilePreference, resolvedByLeafFallback })` (`parallel-indexer.ts:7226-7234`) is the only place the split is computed, and it is emitted at `DEBUG`. | **The 27% vs 29% gap is two different populations, not two denominators** — `brain_import.import_path` specifiers **9,011/33,000 = 27.31%** vs `brain_relationship` `imports` `target_external` member names **9,631/32,987 = 29.20%**, with only **88** exact `(source_file,key)` pairs in common (**0.27%**). Both numbers **are** named in the JSON `description` verbatim. **The "env switch is inert" sub-claim is REFUTED**: `BB_LOG_LEVEL=DEBUG` emits **2** DEBUG lines on the current build | **MEASURED-SOUND** |
 | **R11** | Deleting a file leaves its embeddings behind as orphans. The stale-file purge (`parallel-indexer.ts:1248-1300`) deletes taints, security flows, relationships, symbols, imports and the file row — but not `brain_semantic_embedding`. `deleteFileEmbeddings` already exists at `:4365` for exactly this question and the `--file` path uses it at `:4676`; the purge never adopted it, so every deleted file strands its vectors. | orphan embeddings **0**, orphan symbols **0** | **HOLDS** |
 | **R12** | A `calls` edge binds cross-file to another file's import BINDING. Import bindings are stored as `symbol_type='constant'` symbols (`readFileSync`, `join`, `existsSync`, …) owned by the IMPORTING file. The name resolver treats them as ordinary global candidates, so a call in file A binds to the binding symbol that file B created for its own import. | engine publishes its own totals: symbols **216,173**, relationships **785,133**, imports **33,183** | **HOLDS** |
 | **R13** | A poisoned head blocks the entire embedding backfill, and the failure is misreported as a provider outage. `reconcileEmbeddingModel` counts a batch as "stalled" when `backgroundEmbedMetrics.embedded` does not move, and aborts after two consecutive stalls. A batch in which the provider refuses EVERY item by content-safety screening (HTTP 422) converts zero, so it scores as a stall — but a refusal is a settled per-item verdict, not an outage, and the items past it are perfectly embeddable. | configured coverage **213,054/216,173 = 98.6%**; message says the space IS live with **3,119** symbols holding no vector | **HOLDS** |
@@ -269,7 +270,11 @@ diverge**. The divergences are the finding.
 
 ---
 
-## Appendix A — the 2 NOT RE-MEASURED FIXED rows and why
+## Appendix A — the 2 initial NOT RE-MEASURED rows, and why they were open
+
+Both rows were left open by the first pass and are **closed in the addendum at the end of this
+document**. The `why not re-measured` column below records why they could not be settled then; the
+addendum carries the resolution and the re-derivable chain behind it.
 
 | id | cited | why not re-measured |
 |---|---|---|
