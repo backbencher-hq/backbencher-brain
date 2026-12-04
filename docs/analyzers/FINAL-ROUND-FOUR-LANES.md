@@ -3799,6 +3799,51 @@ clean ones. **A guard that refuses too much is the same failure inverted.** Then
 A log with no degrade line is **UNKNOWN, not clean**. A declaration that cannot say its measuring
 condition cannot be re-derived.
 
+## THE SIXTH CONDITION, MEASURED ACROSS ALL 50 (R110) — 2 answer it, 23 answer none
+
+Until this measurement "which languages answer all 14 kinds?" had **no instrument**. Every answer was
+a lane's own summary, and a summary is not a census. `script/m14/kind-audit.mjs` reads each lane's OWN
+committed declaration and nothing else, so the same files give the same table on any machine:
+
+```
+  ANSWERED ALL 14 ...........................  2 of 50   (html, rust)
+  SILENT ABOUT ALL 14 ...................... 23 of 50
+  engine, saved at validation/m14/measurements/fleet-14-kind-audit.txt
+```
+
+⚠ **THREE OF THE FOUR BOOM-PINNED LANGUAGES ARE IN THE SECOND GROUP.** css answers **3 of 14**,
+scss **0**, erlang **0**. That is not a regression and not a lie: they qualified under the five
+conditions, which is exactly what those conditions asked. It is the gap condition 6 was added to
+expose — css's `extends`/`implements`/`overrides` really are absent from a stylesheet grammar, but
+until the lane WRITES that down with a reason and a falsifier, "CSS has no inheritance" and "we never
+implemented inheritance" print identically, and only one of them is finished work.
+
+### The mistake every BOOM lane made, and it is one mistake
+
+**Every one of them ruled by CAUSE and never by KIND.** Measured:
+```
+  erlang  Q1_qualified_remote_call · Q2_qualified_reference · F1_file_inclusion_path
+  scss    P1:inclusion-specifier-no-project-file · M1:mixin-not-declared-in-this-file
+  css     imports_targets_outside_the_admitted_set
+  php     bareNameExternalEvidence · qualifiedNameExternal · memberTargetUnknownReceiver
+  scala   (one ruling, no kind prefix at all)
+```
+Those are the right names for **clause 3**. They are **invisible to clause 6**, which looks for a key
+that STARTS with one of the 14 kind names — so `bareNameSingleRepo` scores SILENT however good the
+cause is. ⇒ **Clause 6 needs a SECOND view of the same numbers, never a replacement for the causes.**
+
+### The refuter is live for the first time (R109)
+
+`grammarVocabulary` had **0 assignment sites**, so the arm that turns "not expressible" into a
+refutable claim reported `did not run` on **every lane, always**, while printing `0 REFUTED` as though
+it had checked. It now has a producer, and the fix was verified by a control that FIRES: a false
+`notExpressible` planted over rust's bare `uses` key produced `1 REFUTED by grammar` plus the reason.
+
+⚠ **THE FLOOR STANDS AND IS NOW PRINTED, not left to prose:** a vocabulary is a list of node NAMES.
+It can **REFUTE** "this language cannot say X" and can **never PROVE** it. The honest word in a
+verdict is **UNREFUTED**, never "proven". Measured vocabulary sizes: css 131-153 (css carries NO
+`node-types.json` — only 11 of 50 grammars do) · go 216 · python 274 · rust 355 · php 432 · scala 455.
+
 ## Rules that survived the compaction
 
 - **Probe by execution, never by reading.** Every claim gets a **negative control** that fires when the defect is
