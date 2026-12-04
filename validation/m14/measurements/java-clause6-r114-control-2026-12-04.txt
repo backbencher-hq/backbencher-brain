@@ -1,0 +1,6 @@
+with measured counts + matching fingerprint:
+  clause 6 ok: true | produced: 13 | unruled: 0
+  no R114 disagreement: every declared count equals the measured edge count
+
+negative control (calls off by one) -> R114 fired: true | ok: false
+different fingerprint (11155) -> R114 skipped as not-comparable: true (counts are not checked across populations)
