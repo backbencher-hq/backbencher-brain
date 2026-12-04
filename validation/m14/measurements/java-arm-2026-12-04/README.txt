@@ -68,3 +68,25 @@ THE FOUR ZERO KINDS
 -------------------
 decorates, renders, mixes_in, part_of are 0 in every one of the six chunks. That is a property of
 the analyzer, not of the slicing: no chunk emits any of them.
+
+THE ONE THING THIS ARM DOES NOT DELIVER, STATED PLAINLY
+--------------------------------------------------------
+An UNCHUNKED whole-population run in a SINGLE PROCESS. The heavy arm token was held by other lanes
+for the entire session (scala, then python, continuously, with fresh beats), so the only slot this
+lane could take was the small one, which is capped at 2,000 files per arm and therefore cannot reach
+a population of 11,152 in one process.
+
+What that costs, exactly:
+  * NOTHING for the counts. The per-kind EDGE counts are fixed by the six slices, were reproduced
+    twice (see DETERMINISM.txt), and reproduce the lane's own 2026-10-24 whole-population arm to
+    within 16 edges on every kind and exactly on overrides (34,067).
+  * The gate's R114 check compares a declared count against a run whose population fingerprint is
+    `parsed=11152/11152`. A chunk's fingerprint is not that, so R114 does not execute against a live
+    chunked run. It WAS exercised directly in both directions with the measured map
+    (java-clause6-r114-control-2026-12-04.txt): it accepts these counts and refuses an off-by-one.
+  * The RESOLVED/ambiguous/unresolved split is NOT declared, because a chunk's project index covers
+    only its slice, which biases the resolved share up. That is a limitation of this measurement
+    form and it is why no resolution claim rides on it.
+
+=> The price of closing this is ONE arm run of about 40 minutes in a single process at --index.
+   Nothing else about this lane's clause-6 position depends on it.
