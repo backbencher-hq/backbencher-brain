@@ -1,0 +1,16 @@
+raw ids: 274  distinct: 264
+kind          candidate?  the nodes that hit
+calls         true       call
+imports       true       _import_list, _import_list_repeat1, aliased_import, future_import_statement, import, import_from_statement, import_prefix (+4)
+extends       false      
+implements    false      
+uses          true       _comprehension_clauses, _comprehension_clauses_repeat1, _expression_within_for_in_clause, case_clause, case_clause_repeat1, elif_clause, else_clause (+8)
+references    true       identifier
+contains      true       _match_block_repeat1, block
+instantiates  true       _newline
+overrides     false      
+exports       false      
+decorates     true       attribute, decorator
+renders       true       _collection_elements, _collection_elements_repeat1
+mixes_in      false      
+part_of       true       module, module_repeat1

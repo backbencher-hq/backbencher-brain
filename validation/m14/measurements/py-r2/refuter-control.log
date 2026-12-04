@@ -1,0 +1,11 @@
+VOCABULARY size: 264 (the number the clause will print)
+A decorates  refuted: true   <- MUST be true
+B mixes_in   refuted: false   <- MUST be false (unrefuted, NOT proven)
+C unread     detail says UNREADABLE: true   <- MUST be true
+D B.ok: true   <- MUST be true (a valid notExpressible is accepted)
+E count-vs-run mismatch refused: true   <- MUST be true
+   (reason: cause "decorates" states count 9, but this run MEASURED 5 edge(s) — a kind count that disagrees with its own population is not a measurement )
+
+5/5 CONTROLS PASS — the refuter fires on a refutable claim, leaves an irrefutable one alone,
+reports an unread vocabulary as UNCHECKED, accepts a valid notExpressible, and refuses a
+count that disagrees with its own population.

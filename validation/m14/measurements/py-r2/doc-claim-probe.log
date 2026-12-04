@@ -1,0 +1,12 @@
+[INFO] [16:13:17] [ast-engine] tree-sitter core initialized {"wasmFile":"/tmp/bb-ts-core.wasm"}
+[INFO] [16:13:17] [ast-engine] language grammar allocated {"language":"python"}
+[INFO] [16:13:17] [ast-engine] language parser loaded {"language":"python","wasmPath":"/tmp/bb-wasm_tree-sitter-python_tree-sitter-python.wasm_115_1g746imuk6"}
+nodeTypeCount (ids): 274  distinct names: 264
+  "element"    2 _collection_elements, _collection_elements_repeat1
+  "tag"        0 
+  "markup"     0 
+  "component"  0 
+  "template"   0 
+  "jsx"        0 
+fieldCount: 32
+fields: 31 alias,alternative,argument,arguments,attribute,body,cause,code,condition,consequence,definition,expression,format_specifier,function,guard,key,left,module_name,name,object,operator,operators,parameters,return_type,right,subject,subscript,superclasses,type,type_conversion,type_parameters
