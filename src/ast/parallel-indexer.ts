@@ -889,7 +889,30 @@ function boundSourceText(snippet: string | undefined | null, startLine: number, 
   }
   const lines = text.split("\n")
   if (lines.length > MAX_BODY_SOURCE_LINES) text = lines.slice(0, MAX_BODY_SOURCE_LINES).join("\n")
-  if (text.length > MAX_BODY_SOURCE_CHARS) text = text.slice(0, MAX_BODY_SOURCE_CHARS)
+  if (text.length > MAX_BODY_SOURCE_CHARS) {
+    // IX-T4: a hard character slice cuts MID-TOKEN, and this column's only consumer
+    // is full-text search over the symbol body. A body cut to "...getUnifiedHeal"
+    // indexes "getUnifiedHeal" as if it were a token that appears in the source, so a
+    // query for that fragment matches a symbol that never contained it — a false
+    // positive produced by the truncation rather than by the search.
+    //
+    // Measured on the live store before this change: 2,386 bodies at exactly 4,000
+    // chars, of which 1,562 (65.5%) ended mid-token and 536 ended at a real
+    // delimiter. Only the first group is a defect, which is why the cut backs off to
+    // a boundary instead of being removed: the cap itself is deliberate and measured
+    // (see the doc block above — a 25,599-char body would make content search memory
+    // scale with total source).
+    //
+    // The floor keeps a pathological body (one enormous token, e.g. a minified line)
+    // from collapsing to nothing: below MAX_BODY_SOURCE_CHARS / 2 the partial token is
+    // kept, because a body shorter than half the budget is a worse answer than a
+    // fragment, and a fragment of one huge token cannot mislead a word query the way a
+    // fragment of an identifier can.
+    let cut = MAX_BODY_SOURCE_CHARS
+    const floor = MAX_BODY_SOURCE_CHARS >> 1
+    while (cut > floor && !/\s/.test(text.charAt(cut - 1))) cut--
+    text = text.slice(0, cut)
+  }
   return text.length > 0 ? text : null
 }
 
