@@ -95,6 +95,7 @@ function tableExists(raw: any, name: string): boolean {
 // though a normal brain DB contains one project, so the invariant remains true
 // for shared/test databases too.
 function contentFtsSchema(raw: any): void {
+  raw.exec(`DROP TRIGGER IF EXISTS bb_content_fts_symbol_delete`)
   raw.exec(
     `CREATE VIRTUAL TABLE IF NOT EXISTS ${CONTENT_FTS_TABLE} USING fts5(
       symbol_id UNINDEXED, project_id UNINDEXED, name, qualified_name, docstring,
@@ -114,9 +115,19 @@ function contentFtsSchema(raw: any): void {
         DELETE FROM ${CONTENT_FTS_META} WHERE project_id = OLD.project_id;
         DELETE FROM ${CONTENT_FTS_META} WHERE project_id = NEW.project_id;
       END;
+    -- NEW DEFECT (wave 7): the DELETE trigger invalidated the marker but never removed
+    -- the symbol's FTS row, so every deleted symbol left an orphan behind. Measured after
+    -- the full reindex + purge: 222,136 FTS rows against 217,481 symbols = 4,869 orphans
+    -- whose symbol no longer exists. They are not READABLE right now only because the
+    -- marker is absent (absent marker => fall back to the SQL path, by design); the moment
+    -- anything re-writes the marker before the next rebuild, a content search can return a
+    -- symbol that was deleted.
     CREATE TRIGGER IF NOT EXISTS bb_content_fts_symbol_delete
       AFTER DELETE ON brain_symbol
-      BEGIN DELETE FROM ${CONTENT_FTS_META} WHERE project_id = OLD.project_id; END;`,
+      BEGIN
+        DELETE FROM ${CONTENT_FTS_TABLE} WHERE symbol_id = OLD.id;
+        DELETE FROM ${CONTENT_FTS_META} WHERE project_id = OLD.project_id;
+      END;`,
   )
 }
 
