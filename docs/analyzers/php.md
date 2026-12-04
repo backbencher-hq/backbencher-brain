@@ -78,7 +78,7 @@ resolved, 588 cross-file**. The analyzer's own conservative path is unchanged; t
 the final facts.
 
 **What is deliberately still open.** Clause 1 of the incoming gate fails on the population bar
-(83,724 ambiguous+unresolved of 354,074 at the whole-population scope), and the residue is
+(81,613 ambiguous+unresolved of 368,267 at the whole-population scope), and the residue is
 concentrated where a file legitimately states nothing: **18,212** `calls` are made on a receiver
 whose class no statement in the file names (a return value, an array element, a factory result) —
 down from 21,236 because 1,976 locals and 911 properties now carry their proof — and the largest
@@ -492,20 +492,45 @@ without grepping — which is why this section states its scan rather than only 
   `sha256:bfb1c43d85952ffd` — `validation/m14/measurements/php-population.json` (regenerated
   2026-11-28; the previous arm read 6,424 of 6,780 with digest `aad2f27831987aeb`, and the corpus
   itself moved).
-- **Whole-population arm, 2026-11-28 (CURRENT)**: **354,074 edges = 147,026 resolved + 24,879
-  amb(decl) + 50,775 unresolved + 118,746 bindOK + 12,648 extOK + 0 unclassed — EXACT**;
-  clause 1 FAILS on the population bar (75,654 ambiguous/unresolved, the same bar every lane fails)
-  and clauses 2–4 pass (`validation/m14/measurements/php-gate-whole-2026-11-28d.txt`). The arm now
-  MODELS the identity channel production has always run (see below): it moved **8,143** rows
-  (imports +1,652, references +1,739, instantiates +2,886, extends +1,630, implements +235,
-  mixes_in +1). Before the model existed the same population read 138,956 resolved / 32,344
-  ambiguous (`…-11-28.txt`), and quoting that number would have described an analyzer that does
-  not exist.
-  The 2026-10-23 arm read **365,409 = 140,540 + 44,275 + 48,378 + 121,044 bindOK + 11,172 extOK**
-  over a 6,424-file population; the corpus has since moved to 6,404 admitted files (digest above),
-  so the two arms are different populations and only the current one is a claim about today; the
-older `php-gate-whole-2026-10-23.txt` is no longer in the tree, which is why its numbers are quoted
-from the arm's record rather than linked.
+- **Whole-population arm, 2026-12-03 (CURRENT)**: **368,267 edges = 151,643 resolved + 30,493
+  amb(decl) + 171,923 otherUnresolved + 14,208 external + 0 unclassed — EXACT**;
+  clause 1 FAILS on the population bar (81,613 ambiguous/unresolved, the same bar every lane fails)
+  and clauses 2–4 pass (`validation/m14/measurements/php-gate-whole-2026-12-03.txt`).
+  **RUN TWICE, the SAME command, and TABLE 1 came back byte-identical both times**
+  (`1bbee7415e42db623ab32ffd3cca18b9`), **degraded 0 / failed 0 on BOTH** — which is the ONE RULE
+  this lane's numbers are held to, met rather than asserted. FOUR runs were taken the same day and
+  all four agree on that hash; the retained artifact is the promoted copy at
+  `validation/m14/measurements/php-gate-whole-2026-12-03.txt`, and the other three are
+  `.scratch-php-gate-fresh.txt`, `.scratch-php-gate-verify.txt` and
+  `.scratch-php-gate-closing2-2026-12-03.txt`.
+  ⇒ **AND THE `--index` ARM IS A CHECK THAT CANNOT FAIL FOR THIS LANE, MEASURED.** `php` has NO entry
+  in the gate's `INDEX_SPECS` (`incoming-gate.ts:1054`), and production's own
+  `PROJECT_INDEX_EXTENSIONS` (`src/ast/parallel-indexer.ts:1834`) carries neither `.php` nor `.phpt`.
+  So `--index` builds **0 repo indexes over 0 files** — the gate prints exactly that (“project index:
+  USED — 0 repo index(es) (0 built, 0 from cache, 0 damaged) over 0 file(s)”) — and the
+  `index=yes` and `index=no` arms return a **byte-identical TABLE 1** for that reason alone. **The
+  identity of the two arms is therefore EXPECTED and proves nothing about the index**: it is a
+  control that cannot fail, and it is recorded here as such rather than quoted as a cross-check. What
+  the repeat DOES establish is the part that can fail — the same command, the same 6,404 files, the
+  same counts, `degraded 0 / failed 0` twice — and that is the measurement the declaration rests on.
+  The arm MODELS the identity channel
+  production has always run (see below): that model moved **8,143** rows (imports +1,652,
+  references +1,739, instantiates +2,886, extends +1,630, implements +235, mixes_in +1).
+  The **2026-11-28 arm read 354,074 = 147,026 resolved + 24,879 amb(decl) + 50,775 unresolved +
+  118,746 bindOK + 12,648 extOK + 0 unclassed** over the SAME 6,404 admitted files (digest
+  `sha256:bfb1c43d85952ffd`), so today's 368,267 and that arm's 354,074 are ONE population measured
+  under a MOVED COUNTING RULE, not two corpora. **THE 14,193-EDGE DELTA IS NOT ATTRIBUTED HERE**:
+  the `part_of`/`mixes_in` relabels account for only **1,568** of it (part_of +1,286, mixes_in +282),
+  and the residue is spread across the ordinary types (calls +8,634, uses +2,057, instantiates
+  +1,411, contains +211, references +79, implements +99, extends +58); naming a cause for the
+  remainder is a measurement this lane has NOT made, and the four byte-identical runs agree on
+  today's number rather than on the difference (see "What this round could NOT determine"). Before the
+  identity model the same population read 138,956 resolved / 32,344 ambiguous
+  (`…-11-28.txt`), and quoting that number would have described an analyzer that does not exist.
+  The **2026-10-23 arm read 365,409 = 140,540 + 44,275 + 48,378 + 121,044 bindOK + 11,172 extOK**
+  over a **6,424**-file population; the corpus has since moved to 6,404 admitted files, so that arm
+  is a DIFFERENT population and its numbers are not today's. It is quoted from the arm's record
+  because `php-gate-whole-2026-10-23.txt` is no longer in the tree.
 - **PRODUCTION ARM (the graph a user queries), 2026-11-28** — the gate above is a MODEL of the
   analyzer's endpoints; production additionally runs the PHP reconcilers. Fresh index of phpunit
   (4,860 files, `validation/m14/tmp/php-arm-phpunit`): `calls` 45,653 edges / **25,744 resolved (56.4%)**;
@@ -551,10 +576,11 @@ from the arm's record rather than linked.
   `exports global -> BASE_PREFIX` fact. Nothing was removed to make the number move: the truth
   file is 71 → 73 facts and the analyzer emitted every one of them.
 - Fixtures: `validation/m12/fixtures/php/{BaseService,Service,Negative}.php`,
-  and `validation/m14/fixtures/php/` — **27 pass / 0 fail** (`bun run script/m14/run-fixtures.ts
-  --lang php`, measured 2026-10-07). The counts in this line and in the lane's own harness header
-  had drifted (`22` here, `23/23` there, `19` before that), which is why the number is now stated
-  with its command. The +1 is `php/nested-named-functions`, authored before its fix.
+  and `validation/m14/fixtures/php/` — **37 pass / 0 fail** (`bun run script/m14/run-fixtures.ts
+  --lang php`, RE-MEASURED 2026-12-03). The counts in this line and in the lane's own harness header
+  had drifted repeatedly (`27` here, `22` before that, `23/23` in the header, `19` earlier still),
+  which is why the number is stated with its command and re-measured every round: the suite is
+  37 fixtures today, and this line read 27 for three passes after the suite had grown.
 - Every endpoint of every edge classified by reason: **`unexplained = 0`, 350,367 endpoints**
   (`bun validation/m14/fixtures/php/reason-census.mts`, measured 2026-10-07) — the committed
   authority for the lane's central claim, with its artifact at
