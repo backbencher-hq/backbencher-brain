@@ -74,6 +74,19 @@ const report: LintReport = lint(registry)
 
 // --- G0: the lint sees the real lane ---------------------------------------------
 console.log("G0: the lint sees the lane")
+// GT-N1: print the census boundary BEFORE the verdicts, so a reader cannot take the
+// pass/fail summary as a statement about every gate in the repository. This is not a
+// warning that can be scrolled past — it names the lanes that were not looked at and
+// the number of gate-shaped files in them.
+console.log(
+  `  census scope: ${report.scope.lanesScanned.length} lane(s) scanned, ` +
+    `${report.scope.lanesNotScanned.length} NOT scanned; ` +
+    `${report.scope.filesScanned} gate-shaped file(s) visible, ` +
+    `${report.scope.filesNotScanned} outside the census`,
+)
+if (report.scope.lanesNotScanned.length > 0) {
+  console.log(`  lanes not covered by any G1-G8 check: ${report.scope.lanesNotScanned.join(" ")}`)
+}
 check("G0: the lint found gates", report.gateCount >= 40, `gateCount=${report.gateCount}`)
 check("G0: the lint found lane records", report.recordCount >= 100, `recordCount=${report.recordCount}`)
 check("G0: the derived tier map is non-empty", report.tiers.some((t) => t.gateCount > 0), JSON.stringify(report.tiers))

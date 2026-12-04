@@ -338,6 +338,17 @@ export type LintReport = {
   artifactRecords: string[]
   declaredNonGates: string[]
   declaredNoCanFail: string[]
+  /** GT-N1: what this census actually covered, and what it did not. */
+  scope: {
+    /** Lane directories scanned (the registry's `lanes`). */
+    lanesScanned: string[]
+    /** Lane directories that exist under script/ but were NOT scanned. */
+    lanesNotScanned: string[]
+    /** Gate-shaped files inside the scanned lanes. */
+    filesScanned: number
+    /** Gate-shaped files in the unscanned lanes — invisible to every check below. */
+    filesNotScanned: number
+  }
 }
 
 export function lint(reg: Registry): LintReport {
@@ -493,9 +504,43 @@ export function lint(reg: Registry): LintReport {
     if (missing.length > 0) failures.push(`G5: verify:fast is not a subset of verify — missing from verify: ${missing.join(", ")}`)
   }
 
+  // GT-N1: the census is BOUNDED BY THE REGISTRY, and until now it said nothing
+  // about that. `scanLaneScripts(reg.lanes)` walks eleven `script/m*` directories,
+  // so a gate in any other lane is invisible to G1-G8 alike while the report reads
+  // as a statement about the gate fleet. Measured on this repo: 11 of 57 lane
+  // directories are scanned, and 132 of the 709 gate-shaped files in `script/` are
+  // visible to this lint. Widening `lanes` to all 57 raises gateCount 120 -> 573
+  // and failures 156 -> 2796, so the narrowing is not cosmetic — it is the
+  // difference between two different audits. Reported rather than quietly fixed:
+  // repairing 2796 findings is its own campaign, and a census that silently
+  // describes a seventh of the fleet is worse than one that says so.
+  const allLaneDirs = existsSync(path.join(ROOT, "script"))
+    ? readdirSync(path.join(ROOT, "script")).filter((d) => /^m\d+$/.test(d)).sort()
+    : []
+  const lanesNotScanned = allLaneDirs.filter((d) => !reg.lanes.includes(d))
+  const countsScanned = scripts.filter((s) => s.runsChecks).length
+  let countsNotScanned = 0
+  for (const lane of lanesNotScanned) {
+    const dir = path.join(ROOT, "script", lane)
+    if (!existsSync(dir)) continue
+    for (const f of readdirSync(dir)) {
+      if (!/\.(ts|mts|js)$/.test(f)) continue
+      try {
+        const src = readFileSync(path.join(dir, f), "utf8")
+        if (/\bcheck\(/.test(src) || /writeSealed\(/.test(src) || /\.\s*(ck|nk)\s*\(/.test(src)) countsNotScanned++
+      } catch { /* unreadable lane file: not counted, and not hidden — the lane is listed */ }
+    }
+  }
+
   return {
     gateCount: gates.length,
     recordCount: records.length,
+    scope: {
+      lanesScanned: [...reg.lanes],
+      lanesNotScanned,
+      filesScanned: countsScanned,
+      filesNotScanned: countsNotScanned,
+    },
     artifactRecords: [...artifactRecords],
     onDemandCount: gates.filter((g) => g.tiers.includes("on-demand")).length,
     tiers: tiers.map((t) => ({ name: t.name, gateCount: t.commands.map(commandGate).filter(Boolean).length })),
