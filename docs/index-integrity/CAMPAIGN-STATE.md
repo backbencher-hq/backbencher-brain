@@ -32,10 +32,21 @@ reindex + measurement.
 | indexer | `has_syntax_errors=1` | **113** | FIXED to 115-recorded identity |
 | indexer | `error_report NOT NULL` | **115** | `115 = 113 hard + 2 declared-dialect + 0 unexplained` |
 | **enrichment** | `context` populated | **0 of 783,725 = 0.00%** | **🔴 THE REAL OPEN WORK** |
-| enrichment | `confidence` populated | 783,725 = 100.00% | sound |
+| enrichment | `confidence` = 0.9 exactly | **459,735 of 463,461 calls = 99.20%** | **🔴 hollow — a hard-coded LITERAL, not a measurement** |
 | enrichment | `metadata` populated | 783,725 = 100.00% | sound |
-| **cross-language** | `is_cross_language=1` | **18 of 783,725** | **🟡 PARTIAL — RQ-3** |
+| **cross-language** | `is_cross_language=1` | **18 of 783,725** | **🔴 18 of 18 are FIXTURES; 0 real product hand-offs** |
 | cross-language | `bridge_mechanism` set | 18 (subprocess 12, import-path 2, http-contract 2, generated-code 1, ffi 1) | bridges land, population thin |
+
+**Three hollow fields, one class** — full evidence in `CROSS-LANGUAGE-FIXTURE-ONLY.md`:
+
+| field | looks like | actually is |
+|---|---|---|
+| `context` | a "why" per edge | **0 of 783,725** — no writer exists at all |
+| `confidence` | 100% populated | **99.20% of calls sit at one literal** (`real-typescript-analyzer.ts:5628`) |
+| `bridge_mechanism` | 18 real hand-offs | **18 of 18 between fixtures**; 0 in product source |
+
+**The rule that follows: non-NULL is not measured.** A field reporting the constant it was
+initialised to is the definition of asserting a measurement never taken.
 
 ### The one number that matters most
 
