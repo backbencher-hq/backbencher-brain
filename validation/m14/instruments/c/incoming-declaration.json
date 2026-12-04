@@ -478,6 +478,146 @@
         "run": "npx tsx script/m14/incoming-gate.ts c 0 (the whole population in one process) — TABLE 1's ambiguous + unresolved + bindOK + causeOK columns for part_of are the count",
         "wouldFail": "a run in which one of those 16770 edges resolves (the count falls) or one of the sampled names resolves to a SINGLE declaration — either would mean the wall was the run's scope, not the corpus's name collisions."
       }
+    },
+    "__byKind": {
+      "calls": {
+        "count": 595194,
+        "degraded": 0,
+        "population": "parsed=20824/20824 admitted=20824 exts=c,h index=no",
+        "falsifier": {
+          "run": "export BB_CORPUS_ROOT=<corpus-root>/bb_tests/repositories && node script/m14/kind-block.mjs validation/m14/measurements/c-arm-whole.txt --json",
+          "wouldFail": "TABLE 1 on the whole admitted population reports a \"calls\" edge count other than 595194; or the log reports degraded>0 or parse failures>0, which voids the count"
+        }
+      },
+      "uses": {
+        "count": 266902,
+        "degraded": 0,
+        "population": "parsed=20824/20824 admitted=20824 exts=c,h index=no",
+        "falsifier": {
+          "run": "export BB_CORPUS_ROOT=<corpus-root>/bb_tests/repositories && node script/m14/kind-block.mjs validation/m14/measurements/c-arm-whole.txt --json",
+          "wouldFail": "TABLE 1 on the whole admitted population reports a \"uses\" edge count other than 266902; or the log reports degraded>0 or parse failures>0, which voids the count"
+        }
+      },
+      "contains": {
+        "count": 527917,
+        "degraded": 0,
+        "population": "parsed=20824/20824 admitted=20824 exts=c,h index=no",
+        "falsifier": {
+          "run": "export BB_CORPUS_ROOT=<corpus-root>/bb_tests/repositories && node script/m14/kind-block.mjs validation/m14/measurements/c-arm-whole.txt --json",
+          "wouldFail": "TABLE 1 on the whole admitted population reports a \"contains\" edge count other than 527917; or the log reports degraded>0 or parse failures>0, which voids the count"
+        }
+      },
+      "imports": {
+        "count": 41796,
+        "degraded": 0,
+        "population": "parsed=20824/20824 admitted=20824 exts=c,h index=no",
+        "falsifier": {
+          "run": "export BB_CORPUS_ROOT=<corpus-root>/bb_tests/repositories && node script/m14/kind-block.mjs validation/m14/measurements/c-arm-whole.txt --json",
+          "wouldFail": "TABLE 1 on the whole admitted population reports a \"imports\" edge count other than 41796; or the log reports degraded>0 or parse failures>0, which voids the count"
+        }
+      },
+      "references": {
+        "count": 102995,
+        "degraded": 0,
+        "population": "parsed=20824/20824 admitted=20824 exts=c,h index=no",
+        "falsifier": {
+          "run": "export BB_CORPUS_ROOT=<corpus-root>/bb_tests/repositories && node script/m14/kind-block.mjs validation/m14/measurements/c-arm-whole.txt --json",
+          "wouldFail": "TABLE 1 on the whole admitted population reports a \"references\" edge count other than 102995; or the log reports degraded>0 or parse failures>0, which voids the count"
+        }
+      },
+      "exports": {
+        "count": 6548,
+        "degraded": 0,
+        "population": "parsed=20824/20824 admitted=20824 exts=c,h index=no",
+        "falsifier": {
+          "run": "export BB_CORPUS_ROOT=<corpus-root>/bb_tests/repositories && node script/m14/kind-block.mjs validation/m14/measurements/c-arm-whole.txt --json",
+          "wouldFail": "TABLE 1 on the whole admitted population reports a \"exports\" edge count other than 6548; or the log reports degraded>0 or parse failures>0, which voids the count"
+        }
+      },
+      "extends": {
+        "count": 6138,
+        "degraded": 0,
+        "population": "parsed=20824/20824 admitted=20824 exts=c,h index=no",
+        "falsifier": {
+          "run": "export BB_CORPUS_ROOT=<corpus-root>/bb_tests/repositories && node script/m14/kind-block.mjs validation/m14/measurements/c-arm-whole.txt --json",
+          "wouldFail": "TABLE 1 on the whole admitted population reports a \"extends\" edge count other than 6138; or the log reports degraded>0 or parse failures>0, which voids the count"
+        }
+      },
+      "implements": {
+        "count": 584,
+        "degraded": 0,
+        "population": "parsed=20824/20824 admitted=20824 exts=c,h index=no",
+        "falsifier": {
+          "run": "export BB_CORPUS_ROOT=<corpus-root>/bb_tests/repositories && node script/m14/kind-block.mjs validation/m14/measurements/c-arm-whole.txt --json",
+          "wouldFail": "TABLE 1 on the whole admitted population reports a \"implements\" edge count other than 584; or the log reports degraded>0 or parse failures>0, which voids the count"
+        }
+      },
+      "overrides": {
+        "count": 4763,
+        "degraded": 0,
+        "population": "parsed=20824/20824 admitted=20824 exts=c,h index=no",
+        "falsifier": {
+          "run": "export BB_CORPUS_ROOT=<corpus-root>/bb_tests/repositories && node script/m14/kind-block.mjs validation/m14/measurements/c-arm-whole.txt --json",
+          "wouldFail": "TABLE 1 on the whole admitted population reports a \"overrides\" edge count other than 4763; or the log reports degraded>0 or parse failures>0, which voids the count"
+        }
+      },
+      "instantiates": {
+        "count": 570,
+        "degraded": 0,
+        "population": "parsed=20824/20824 admitted=20824 exts=c,h index=no",
+        "falsifier": {
+          "run": "export BB_CORPUS_ROOT=<corpus-root>/bb_tests/repositories && node script/m14/kind-block.mjs validation/m14/measurements/c-arm-whole.txt --json",
+          "wouldFail": "TABLE 1 on the whole admitted population reports a \"instantiates\" edge count other than 570; or the log reports degraded>0 or parse failures>0, which voids the count"
+        }
+      },
+      "part_of": {
+        "count": 18871,
+        "degraded": 0,
+        "population": "parsed=20824/20824 admitted=20824 exts=c,h index=no",
+        "falsifier": {
+          "run": "export BB_CORPUS_ROOT=<corpus-root>/bb_tests/repositories && node script/m14/kind-block.mjs validation/m14/measurements/c-arm-whole.txt --json",
+          "wouldFail": "TABLE 1 on the whole admitted population reports a \"part_of\" edge count other than 18871; or the log reports degraded>0 or parse failures>0, which voids the count"
+        }
+      },
+      "renders": {
+        "count": 0,
+        "population": "parsed=20824/20824 admitted=20824 exts=c,h index=no",
+        "degraded": 0,
+        "expressibility": {
+          "verdict": "notExpressible",
+          "reason": "No rendering construct exists in C. The grammar vocabulary is 326 node types and ZERO of them match any candidate the refuter tests for this kind (element, tag, markup, component, template, jsx) — measured, not assumed. A C translation unit declares functions and types; it has no template language, no component tree and no markup sink, so there is no syntactic form a `renders` edge could be read off. `#include` splices text at compile time, which is file inclusion and emits `imports`, never a render.",
+          "falsifier": {
+            "run": "npx tsx .tmp-c-lane/emit.mts   # RealCAnalyzer.analyze on a file carrying __attribute__((noreturn)) and __declspec(dllexport) ; and node .tmp-c-lane/refute.mts for the vocabulary",
+            "wouldFail": "A C grammar node matching a renders candidate (element/tag/markup/component/template/jsx) appears in the 326-name vocabulary, or RealCAnalyzer emits a renders edge on any input — either would refute this ruling."
+          }
+        }
+      },
+      "decorates": {
+        "count": 0,
+        "population": "parsed=20824/20824 admitted=20824 exts=c,h index=no",
+        "degraded": 0,
+        "expressibility": {
+          "verdict": "produced",
+          "reason": "EXPRESSIBLE AND NOT PRODUCED — this is NOT a language limitation and must not be ruled one. The C grammar DOES carry attribute nodes: a RAW parse of a file containing `__attribute__((noreturn))` and `__declspec(dllexport)` yields attribute_specifier=2, ms_declspec_modifier=1, __attribute__=2 (measured). The gate's own refuter fires on this kind for C (10 matching node names: attribute_specifier, attribute_declaration, attributed_declarator, attributed_statement, preproc_directive, ...). So C is not incapable of decoration in the grammar's terms, and a `notExpressible` ruling here would be REFUTED. The zero is a PRODUCER gap: `src/ast/real-c-analyzer.ts` contains 0 occurrences of RelationshipType.Decorates, so no decorates edge can be emitted however the file is written. `__attribute__((...))` is a compiler directive that real C code uses for visibility/noreturn/alignment, and it is currently consumed only to SUPPRESS false call edges (ATTRIBUTE_NODES at :337) and for export detection — never published as a decoration. A production path would have to be written; the corpus already contains the material for it.",
+          "falsifier": {
+            "run": "npx tsx .tmp-c-lane/emit.mts   # RealCAnalyzer.analyze on a file carrying __attribute__((noreturn)) and __declspec(dllexport)",
+            "wouldFail": "RealCAnalyzer emits ANY decorates edge on a C file carrying __attribute__((...)) or __declspec(...) — that would prove the path exists and the zero is a measurement rather than a producer gap; or a fresh parse shows the attribute node set is empty, which would move this to notExpressible."
+          }
+        }
+      },
+      "mixes_in": {
+        "count": 0,
+        "population": "parsed=20824/20824 admitted=20824 exts=c,h index=no",
+        "degraded": 0,
+        "expressibility": {
+          "verdict": "produced",
+          "reason": "EXPRESSIBLE AND NOT PRODUCED — and the refuter fires here too, through `#include`. The gate's refuter for this kind tests (mixin, trait, include), and C's vocabulary carries 3 matching names (#include, preproc_include, preproc_include_token2), so a blanket `notExpressible` is REFUTED. The SUBSTANTIVE claim is narrower and is what the reason must carry: C has no mixins or traits — `#include` is FILE inclusion, a textual splice performed by the preprocessor before any type is formed, and it shares no semantics with a mixin (which contributes MEMBERS into a type's method resolution). The analyzer accordingly emits `imports` for #include (41,796 edges measured) and never `mixes_in`; `src/ast/real-c-analyzer.ts` has 0 occurrences of a mixes_in type. So the zero is a producer state, not a language gap the grammar could not hold: the grammar's `include` node is a real node, it is simply the WRONG relation and is already counted as imports.",
+          "falsifier": {
+            "run": "node script/m14/c-emission-census.ts   # reads this lane's whole-population TABLE 1",
+            "wouldFail": "A C `contains`/`imports` edge is published as `mixes_in`, or the analyzer emits a mixes_in edge for any C input — either would refute this ruling. Also refuted if the #include nodes were shown to contribute members to a type rather than splicing a translation unit."
+          }
+        }
+      }
     }
   },
   "resolution_caveats": [
