@@ -628,9 +628,46 @@ export namespace BrainDatabase {
           if (Array.isArray(prior?.runs)) priorRuns = prior.runs
         } catch { /* tampered prior blob: start history fresh rather than crash */ }
       }
+      // ── DB-T11: THE SAME DOUBLE-WRITE, ONE FIELD OVER ─────────────────
+      //
+      // The A4 note above documents that one `bb index` run calls this function
+      // TWICE (after the parse half and again after post-processing), and fixed the
+      // `indexing_errors` merge for it. `runs` had the identical shape and was left
+      // alone: it appended unconditionally, so the second call re-added the record
+      // the first call had just written.
+      //
+      // Measured on this project: 10 published entries, **6 distinct `generatedAt`**,
+      // four timestamps appearing exactly twice — the same compounding the A4 note
+      // describes, and `health-provider` publishes `runs.length` as the history size.
+      //
+      // `generatedAt` is the run's identity: it is stamped once when the run starts,
+      // so two records sharing it are one run written twice, while two genuinely
+      // separate runs always differ. Dedupe on it, latest write winning, so a
+      // re-persist after post-processing updates the run it belongs to instead of
+      // appending a copy of it.
+      const runKey = (r: any): string =>
+        JSON.stringify([r?.generatedAt ?? null, r?.mode ?? null])
+      const seenRuns = new Set<string>()
+      const dedupedRuns: any[] = []
+      for (let i = priorRuns.length - 1; i >= 0; i--) {
+        const key = runKey(priorRuns[i])
+        if (seenRuns.has(key)) continue
+        seenRuns.add(key)
+        dedupedRuns.unshift(priorRuns[i])
+      }
+      for (const r of data.performanceStats.runs) {
+        const key = runKey(r)
+        if (seenRuns.has(key)) {
+          const at = dedupedRuns.findIndex((p) => runKey(p) === key)
+          if (at >= 0) dedupedRuns[at] = r
+          continue
+        }
+        seenRuns.add(key)
+        dedupedRuns.push(r)
+      }
       perfJson = JSON.stringify({
         schemaVersion: 1,
-        runs: [...priorRuns, ...data.performanceStats.runs].slice(-MAX_PERF_RUNS),
+        runs: dedupedRuns.slice(-MAX_PERF_RUNS),
       })
     } else if (existing?.performance_stats) {
       perfJson = existing.performance_stats
