@@ -1,0 +1,30 @@
+{
+ "generated": "2026-12-04T01:59:54.484Z",
+ "population": {
+  "repos": 199,
+  "filesSeen": 12394,
+  "parsed": 12394,
+  "failed": 0,
+  "ownerCarryingCallsUses": 47486
+ },
+ "head": {
+  "resolved": 5765,
+  "declined": 4830
+ },
+ "pre": {
+  "resolved": 5766,
+  "declined": 4829
+ },
+ "movedResolvedToUnresolved": 1,
+ "movementByReason": {
+  "chainAmbiguous": 1
+ },
+ "disagreeingRows": [
+  {
+   "repo": "redwood",
+   "row": "calls\tbuild\tCategory\tnull",
+   "pre": "resolved/inherited",
+   "head": "declined/chainAmbiguous"
+  }
+ ]
+}
