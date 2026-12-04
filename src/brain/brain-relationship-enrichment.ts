@@ -752,7 +752,20 @@ export async function enrichRelationships(
         // `return` here exits the whole page — the first already-correct row
         // silently abandoned every row after it, which is what a real defect
         // looked like (`unchanged: N` for rows whose metadata was still NULL).
-        if (sameMetadata(existing, meta)) continue
+        // `sameMetadata` compares METADATA. The context is a COLUMN, so a
+        // metadata-equality skip would leave a row whose metadata is already
+        // correct but whose `context` is still NULL — the exact defect this lane
+        // exists to remove, preserved by the very filter that keeps a re-run
+        // cheap. Measured: 533,352 of 783,725 rows carried `inferredAt` in
+        // metadata and a NULL `context`, so `sameMetadata` returned true for
+        // every one and the write at :760 was never reached. The skip must
+        // therefore also require the STORED COLUMN to already equal what this
+        // pass would write. Adding that term does not turn a re-run into a full
+        // rewrite: after one pass the column matches, so a second pass over an
+        // unchanged graph still rewrites nothing.
+        const storedContext =
+          typeof row.stored_context === "string" && row.stored_context.length > 0 ? row.stored_context : null
+        if (sameMetadata(existing, meta) && storedContext === (context ?? null)) continue
 
         // T1: metadata and the context COLUMN are written together. `context ??
         // null` because an unmeasured why is ABSENT, not the previous pass's
