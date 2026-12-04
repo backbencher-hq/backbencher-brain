@@ -3799,6 +3799,61 @@ clean ones. **A guard that refuses too much is the same failure inverted.** Then
 A log with no degrade line is **UNKNOWN, not clean**. A declaration that cannot say its measuring
 condition cannot be re-derived.
 
+## THE SIXTH CONDITION — 2 -> 11 of 50 in one session (updated after R113-R114c)
+
+```
+  ANSWERED ALL 14 ......  11 of 50   c · css · elixir · erlang · groovy · html
+                                     javascript · php · rust · scss · solidity
+  SILENT ABOUT ALL 14 ... 19 of 50   (was 23)
+```
+Every one of the nine added lanes was already BOOM or near-BOOM under the five old conditions. **None
+of them needed the analyzer changed to pass clause 6** — they needed the sentence written down. That is
+the whole finding: the work was not in the analysis, it was in the declaration.
+
+### THE THREE-STATE MODEL EARNED ITS KEEP THREE TIMES TONIGHT
+
+A blanket `notExpressible` would have been **false** and would have **hidden a real gap** in three
+lanes, and in each case the vocabulary check caught it before the claim was written:
+```
+  elixir   part_of  grammar has module/package/defmodule  -> PRODUCED, count 0 = ANALYZER GAP
+  groovy   mixes_in grammar has trait, trait_declaration  -> PRODUCED, count 0 = ANALYZER GAP
+  solidity part_of  grammar has import, source_file       -> PRODUCED, count 0 = ANALYZER GAP
+```
+**"The grammar can hold it and our producer never writes it" is a different state from "the language
+cannot say it."** Collapsing them hides a defect behind a plausible sentence — and groovy is the sharpest
+case: a Groovy `trait` IS a mixin, the grammar names it, and this analyzer emits `mixes_in` = **0**
+while producing `implements` = 3,007 on the same run.
+
+Conversely the refuter **refuted three of my own css rulings** (`calls`, `decorates`, `renders`) because
+I wrote reasons that argued past it instead of checking whether a candidate node exists. **No ruling
+survives by being argued past a refuter.**
+
+### A KIND COUNT IS THE EDGE COUNT, NOT THE AMBIGUITY COUNT
+
+php's clause-6 view stated `calls` = 67,595 against a measured **115,351**, and `uses` = 7,459 against
+**157,036** — it was summing the AMBIGUOUS edges of each kind, which clause 3 already prices. R114 now
+refuses any stated kind count that disagrees with the run's own measurement, by name and with both
+numbers. Re-derived from the log, php's true counts are 13 real numbers plus one honest zero.
+
+### TWO GUARDS I HAD TO FIX AFTER SHIPPING THEM
+
+1. **R113's population gate was disabled by passing a function instead of calling it.**
+   `populationFingerprint` is a function, so `(rep as any).populationFingerprint` is `undefined` — the
+   precondition never applied and every slice refused. One pair of parentheses.
+2. **R114's first version iterated `rep.rows` as an ARRAY; it is a Map.** That yielded zero entries, so
+   the check **silently skipped** and the clause passed. Caught only by asking whether `measured` was
+   ever POPULATED, rather than whether the clause still passed. `BB_GATE_DEBUG_MEASURED` now prints the
+   population so this cannot recur invisibly.
+
+**A check that passes on an empty input has not run.** That is now the ninth instance in this
+programme, and the second one I wrote myself.
+
+### AND THE ARM QUEUE HAD AN IMMORTAL HEAD
+
+`R105` pruned a **stale** beat but not a **missing** one, so a queue head that never started a daemon
+could never be cleared — the C lane lost an entire pass to it. `R105b` treats a missing beat file as
+stale, proven both ways: a head with no beat now prunes, and a head with a FRESH beat still blocks.
+
 ## THE SIXTH CONDITION — WHERE IT STANDS NOW (updated after R109-R112)
 
 ```
