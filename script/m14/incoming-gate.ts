@@ -3640,6 +3640,9 @@ export function clause6Check(
   rulings: Record<string, CauseRuling>,
   vocab: Set<string> | undefined,
   source: string | null,
+  // ★ R114 — THE MEASURED PER-KIND EDGE COUNTS FROM THIS VERY RUN, so a declared kind count can be
+  // checked against the population it claims instead of being accepted as a number in a file.
+  measured?: ReadonlyMap<string, number> | null,
 ): { ok: boolean; detail: string; failures: string[]; produced: number; refuted: number; declaredInexpressible: number; unruled: string[] } {
   const failures: string[] = []
   const unruled: string[] = []
@@ -3734,6 +3737,21 @@ export function clause6Check(
     }
     const stated = rulingCount(r)
     const ex = r.expressibility
+    // ★ R114 — A KIND COUNT MUST MATCH THE RUN, OR SAY WHY IT DOES NOT.
+    // Clause 6's own question is "how many edges does this KIND have", and the only authority for
+    // that is the measurement on this population. A count that disagrees is reported as a FAILURE
+    // naming both numbers, rather than accepted because it is a number.
+    // MEASURED, and this is why it matters: php's `calls` kind keys sum to 67,595 edges while the
+    // lane's whole residual is 87,587 — a kind holding most of the residual is counting AMBIGUOUS
+    // edges, not edges. Nothing in the gate could see the difference before this line.
+    if (measured && measured.size > 0 && stated > 0) {
+      const actual = measured.get(kind)
+      if (actual === undefined) {
+        failures.push(`cause "${kind}" states count ${stated}, but this run produced NO ROW for the kind "${kind}" — a count for a kind the measurement never saw`)
+      } else if (actual !== stated) {
+        failures.push(`cause "${kind}" states count ${stated}, but this run MEASURED ${actual} edge(s) — a kind count that disagrees with its own population is not a measurement`)
+      }
+    }
     if (stated > 0) {
       produced++
       // A KIND DECLARED PRODUCED BUT ALSO DECLARED NOT-EXPRESSIBLE CONTRADICTS ITSELF.
@@ -4053,8 +4071,24 @@ export function clause3Control(): { passed: number; failures: string[] } {
   const fp = populationFingerprint(rep)
   // Declared rulings that were measured over THIS run's population. A ruling measured elsewhere
   // cannot classify here — clause 3 enforces the same rule from the other side.
-  const declaredRuled = Object.values(rulings)
-    .filter((r): r is CauseRuling => !!r && typeof r === "object" && r.population === fp)
+  // ★★★ R113 — A KIND COUNT IS NOT A CAUSE, AND SUMMING IT INTO THIS PASSED CLAUSE 3 FALSE.
+  //
+  // MEASURED, and this is the whole failure in one number: at `37d3498a5` erlang stated its 14 kinds
+  // as BARE keys inside `causeRulings` (which is what clause 6 asked for before `__byKind` existed).
+  // Those 14 counts sum to **1,028,057** — erlang's ENTIRE edge population — against a residual of
+  // **125,405**. Clause 3 only asks `declaredRuled < residual`, so a number EIGHT TIMES the residual
+  // **PASSED**, and the gate printed a residual it had not priced at all.
+  //
+  // The two questions are different in units, not just in name:
+  //   a KIND count says "this many edges of this kind exist"      -> the DENOMINATOR
+  //   a CAUSE count says "this many edges are unresolved BECAUSE" -> the PRICING of the residual
+  // Only the second can cover a residual, so only the second may be summed here. The 14 syntactic kind
+  // names are excluded BY NAME, which is exactly the set `SYNTACTIC_RELATIONSHIP_KINDS` already owns,
+  // and `__byKind` is excluded structurally because its members carry no `population`.
+  const kindNames = new Set(SYNTACTIC_RELATIONSHIP_KINDS)
+  const declaredRuled = Object.entries(rulings)
+    .filter(([k, r]) => !!r && typeof r === "object" && (r as CauseRuling).population === fp && !kindNames.has(k))
+    .map(([, r]) => r as CauseRuling)
     .reduce((n, r) => n + rulingCount(r), 0)
   // The analyzer's own attribution wins when it exists, because it is a measurement of this run;
   // otherwise the lane's declaration stands in, restricted to the matching population above.
@@ -4065,7 +4099,27 @@ export function clause3Control(): { passed: number; failures: string[] } {
   // vocabulary, so "this language cannot say it" is REFUTABLE rather than prose. A vocabulary that
   // could not be read is `undefined`, which the check reports as "the refuter did not run" and
   // never as a clean zero — an unanswered question is not a negative one.
-  const c6 = clause6Check(rep.lang, rulings, (rep as any).grammarVocabulary, source)
+  // R114: hand clause 6 the MEASURED per-kind edge counts from THIS run, so a declared kind count
+  // is checked against the population it claims rather than accepted as a number in a file.
+  // `rep.rows` is the gate's own per-type outcome map — the same one TABLE 1 prints.
+  // ★ `rep.rows` IS A MAP, NOT AN ARRAY, and my first version iterated it as an array — which
+  // yields nothing, which makes `measured.size === 0`, which makes the verification SILENTLY SKIP.
+  // ⇒ THE NINTH INERT CHECK, and caught only by asking whether `measured` was ever POPULATED rather
+  // than whether the clause still passed. A check that passes on an empty input has not run.
+  const measuredKinds: Map<string, number> = new Map()
+  const rawRows: any = (rep as any).rows
+  if (rawRows && typeof rawRows.forEach === "function" && !Array.isArray(rawRows)) {
+    rawRows.forEach((row: any, key: string) => {
+      if (row && typeof row === "object") measuredKinds.set(String(key).toLowerCase(), Number(row.edges) || 0)
+    })
+  } else if (Array.isArray(rawRows)) {
+    for (const row of rawRows) if (row && typeof row.type === "string") measuredKinds.set(String(row.type).toLowerCase(), Number(row.edges) || 0)
+  }
+  // A REFUTER THAT SILENTLY SKIPS IS NOT A CHECK. Say which it is, once, on stderr.
+  if (process.env.BB_GATE_DEBUG_MEASURED) {
+    process.stderr.write(`  [R114] measured kinds populated: ${measuredKinds.size}\n`)
+  }
+  const c6 = clause6Check(rep.lang, rulings, (rep as any).grammarVocabulary, source, measuredKinds)
   // ★ A DEGRADED RUN IS NOT A POPULATION THE ANALYZER MEASURED (R89, found by the lead on javascript).
   // The same command over the same 12,394 admitted files returned residual 543,851 with
   // `degraded (regex fallback): 1` and 553,977 with `degraded: 0` — a 33,819-edge swing, which is
