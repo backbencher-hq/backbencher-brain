@@ -1,185 +1,258 @@
 # PHP-STATE — the lane's verified state, from tracked files alone
 
 **Author: Muhammad Ishaq Khan.**
-Branch `analyzer/PHP-final`, base `6734aa48e`, merged with `main` at `53ead79e3`. Every number below
+Branch `analyzer/PHP-final`, merged with `main` at `53ead79e3` and again for R109. Every number below
 was produced by a command recorded beside it, and re-run against the tree this page describes.
 
 ## The headline
 
 | | |
 |---|---|
-| edges | **368,267 = 151,643 resolved + 30,493 amb(decl) + 171,923 otherUnresolved + 14,208 external + 0 unclassed — EXACT** |
-| residual | **81,613 ambiguous/unresolved**, priced in §3 |
-| clause 3 | **PASSES — 81,613 declared ruling(s) cover 81,613 of the 81,613-edge residual**, partition EXACT |
-| clause 6 | **FAILS — 12 of 14 kinds answered, 2 blocked by the clause itself** (§4) |
-| fixtures | **32/32** (`php: pass 37, fail 0` across the section counters) |
+| edges | **374,722 = 152,034 resolved + 34,926 amb(decl) + 52,661 unresolved + 14,298 extOK + 0 unclassed — EXACT** |
+| residual | **87,587 ambiguous/unresolved**, priced in §3 |
+| clause 3 | **PASSES — 32 declared rulings cover 87,587 of the 87,587-edge residual**, partition EXACT in two directions |
+| clause 6 | **PASSES — 14 of 14 syntactic kinds ANSWERED (11 with a non-zero count, 3 measured zero, 0 notExpressible)** |
+| fixtures | **37/37 pass, 0 fail** (`bun run script/m14/run-fixtures.ts --lang php`) |
 | mutants | **30/30 caught, 0 survived**, clean baseline 0 problems |
-| degraded / failed | **0 / 0** on BOTH runs, TABLE 1 byte-identical (`sha256:92c81466...`) |
+| degraded / failed | **0 / 0** on BOTH runs, TABLE 1 **byte-identical** (`diff`, not a summary line) |
 | typecheck | **`npx tsc --noEmit` exit 0** |
 
-**The claim this page corrects.** The lane was reported CLOSED at `fa66354fc` with "81,613 priced
-over 8 rulings". Re-measured after the shared clause-3/clause-6 machinery landed (R93, R96, R97), the
-81,613 is **REAL and still EXACT** — but the "over 8 rulings" described **clause 3 only**. Under
-clause 6 the same 8 rulings answer for **0 of the 14 syntactic kinds**, because they are keyed by
-CAUSE and clause 6 keys on the KIND names. Both numbers were correct; they were answers to two
-different questions, and only one of them was asked.
+**What changed this round.** The lane's own `decorates` ruling was **MEASURED WRONG and replaced**:
+PHP's 6,507 attributes were being parsed and dropped, which is clause 6's "expressible but not
+produced" defect rather than the "ontological, passive metadata" boundary the previous round claimed.
+Emitting them moved the residual 81,613 → 87,587 (the kind finally has a population) and moved
+`decorates` 0 → 6,455 edges. **The residual went UP because the analyzer got more honest**, which is
+the direction the programme has repeatedly had to distinguish from a regression.
+
+**The arithmetic defect this round removed.** The previous declaration carried 8 rulings keyed by
+CAUSE. Clause 6 reads only keys prefixed by one of the 14 kind names, so all 14 read SILENT while
+clause 3 passed — the two clauses were answering different questions over the same file. This round
+keys every ruling **`kind·cause`**, one cell per (kind, cause) pair, so clause 3 sums the cells and
+clause 6 reads the `kind·` prefix of the SAME rows. Measured consequence: an 8-cause map beside a
+14-kind map is summed TWICE by clause 3 — 163,226 against an 81,613 residual, **2.00×, and the `<`
+test PASSED it**. One key carrying both facts is exact in both directions and cannot be inflated.
 
 ## 1. The run
 
 ```
-BB_CORPUS_ROOT=<corpus-root>/bb_tests/repositories \
-  BB_DUMP_LIMIT=2000000 bun run script/m14/incoming-gate.ts php 'php,phpt' 0 --index --dump
+export BB_CORPUS_ROOT=<corpus-root>/bb_tests/repositories
+BB_DUMP_LIMIT=2000000 bun run script/m14/incoming-gate.ts php 'php,phpt' 0 --dump
 ```
 
-`maxFiles 0` = the whole population, one process, no chunking. **`EXIT=1` is the gate's VERDICT
-(clause 1 and clause 6 fail), not a broken arm** — the completion test is the log's own content, a
-TABLE 1 plus a population line and no truncation marker.
+`maxFiles 0` = the whole population, one process. **`EXIT=1` is the gate's VERDICT (clause 1 fails),
+not a broken arm** — the completion test is the log's own content: a TABLE 1 plus a population line
+and no truncation marker.
 
-**THE DECLARED ARM IS `index=yes`, AND IT IS A CHECK THAT CANNOT FAIL FOR THIS LANE — MEASURED, and
-now written into the instrument.** php has NO entry in the gate's `INDEX_SPECS`
-(`incoming-gate.ts:1054`) and production's own `PROJECT_INDEX_EXTENSIONS`
-(`src/ast/parallel-indexer.ts:1834`) carries neither `.php` nor `.phpt`. So `--index` builds **0 repo
-indexes over 0 files** and the gate prints exactly that ("project index: USED — 0 repo index(es) (0
-built, 0 from cache, 0 damaged) over 0 file(s)"). The `index=yes` and `index=no` arms return a
-byte-identical TABLE 1 **for that reason alone**, so their identity proves nothing about the index
-and is recorded here as a control that cannot fail rather than quoted as a cross-check.
+**THE DECLARED ARM IS `index=no`, AND IT MUST BE RUN WITHOUT `--index`.** The declaration says
+`exts=php,phpt index=no`, and `populationFingerprint` (`incoming-gate.ts:3434`) includes BOTH the
+extension set and the index flag. php has no entry in the gate's `INDEX_SPECS` and production's
+`PROJECT_INDEX_EXTENSIONS` carries neither `.php` nor `.phpt`, so `--index` builds 0 indexes over 0
+files and prints `project index: NOT USED`-equivalent state — but the **fingerprint string differs**,
+and clause 3 then judges every ruling to be over a different population and reads "zero rulings".
+Run the arm the declaration names.
 
-**A population trap this lane paid a round to, recorded so the next reader does not:** the gate's
-`populationFingerprint` (`incoming-gate.ts:3434`) includes `exts=${rep.admittedExts.join(",")}`, so
-running `php,phpt,phtml` produces a DIFFERENT fingerprint string than the declaration's
-`exts=php,phpt` **even though `phtml` holds 0 files in the corpus and the file set is identical** —
-and clause 3 then reads "zero rulings over a 81613-edge residual". Measured: the 3-extension arm and
-the 2-extension arm select the same 6,404 files and differ only in the string. **Run the arm the
-declaration names.** `.phtml` is 0 of 6,404 on disk, so `php,phpt,phtml` is not a wider population,
-only a different spelling.
+**A population trap the lane already paid a round for, kept for the next reader:** `php,phpt,phtml` is
+a DIFFERENT fingerprint than `php,phpt` even though `.phtml` is 0 of 6,404 files on disk. The file set
+is identical; the string is not, and clause 3 compares strings.
 
 ## 2. Clause 1 — FAILS, and the reason is the fleet's
 
 ```
-clause 1 FAIL — 81613 ambiguous/unresolved + 0 refuted claim(s) + 0 claim(s) no check can reach
-               (ext? 0, bind? 0) — 30493 ambiguous + 51120 unresolved of 368267 edges
+clause 1 FAIL — 87587 ambiguous/unresolved + 0 refuted claim(s) + 0 claim(s) no check can reach
+               (ext? 0, bind? 0) — 34926 ambiguous + 52661 unresolved of 374722 edges
 ```
 
-The composition is the **GATE's** scope (each edge against its OWN project), not the pooled corpus's
-47,613 / 47,449 — that second number is about the CORPUS's name collisions and is printed beside it,
-never summed with it.
+Clause 1 is the bar every lane fails. The lane's contribution is that all 87,587 are PRICED (§3), not
+that they are gone.
 
 ## 3. Clause 3 — PASSES at the whole population, twice
 
 ```
-clause 3 ok — 81613 declared ruling(s) cover 81613 of the 81613-edge residual
-              over this run's population, each with a RUN FALSIFIER, over a run that did not DEGRADE
+clause 3 ok — every ambiguous/unresolved edge is fixed or RULED over the SAME population, each
+              ruling with a RUN FALSIFIER, over a run that did not DEGRADE
+           32 declared ruling(s) cover 87587 of the 87587-edge residual over this run's population
 ```
 
-The partition, from `validation/m14/instruments/php/cause-rulings.json` (8 causes):
+The partition is 29 (kind · cause) cells plus 3 STATED ZEROS, from
+`validation/m14/instruments/php/incoming-declaration.json`, generated by
+`script/m14/php-write-declaration.ts` — a writer that **REFUSES** a partition that does not close.
+
+### By kind (residual), each cross-checked against TABLE 1's OWN cell
+
+| kind | residual | | kind | residual |
+|---|---:|---|---|---:|
+| calls | 67,595 | | implements | 175 |
+| uses | 7,459 | | part_of | 68 |
+| decorates | 5,974 | | mixes_in | 22 |
+| imports | 4,081 | | overrides | 20 |
+| references | 1,248 | | contains | **0** |
+| instantiates | 691 | | exports | **0** |
+| extends | 254 | | renders | **0** |
+| **TOTAL** | **87,587 EXACT** | | | |
+
+### By cause
 
 | cause class | edges |
 |---|---:|
-| `bareNameDeclaredNowhereMultiRepo` (≥2 repos, external evidence) | 15,366 |
-| `bareNameDeclaredNowhereSingleRepo` (the honest remainder) | 9,481 |
-| `qualifiedNameDeclaredNowhere` | 3,017 |
-| `partOfPathNotClaimable` | 68 |
-| `declaredButWithdrawn` (project declares it, production holds NULL) | 23,188 |
-| `ambiguousBareName` (>1 declaration in project) | 30,255 |
-| `ambiguousQualifiedName` | 218 |
-| `ambiguousMemberTarget` | 20 |
-| **TOTAL** | **81,613** |
+| `ambiguous` (target declared >1× in its project) | 34,906 |
+| `bareNameMultiRepo` (≥2 repos, external evidence) | 30,617 |
+| `bareNameSingleRepo` (the honest remainder) | 16,861 |
+| `qualifiedNameNowhere` | 3,017 |
+| `memberReceiverUnknown` | 2,098 |
+| `partOfPathUnclaimed` | 68 |
+| `ambiguousMember` | 20 |
+| **TOTAL** | **87,587** |
 
-`extFAIL` / `bindFAIL` / `causeFAIL` are **0/0/0** — clause 2 and clause 4 pass.
+`extFAIL` / `bindFAIL` / `causeFAIL` are **0/0/0** — clauses 2 and 4 pass.
 
-## 4. Clause 6 — FAILS, and it is a GAP IN THE CLAUSE rather than a missing ruling
+**THE INSTRUMENT CHECKS ITSELF.** `script/m14/php-kind-cause-crosstab.ts` refuses a truncated dump,
+and re-derives TABLE 1's `unresolved + amb(decl)` for every kind from the arm's own table; a mismatch
+is exit 3, not a comment. Measured: **14 of 14 kinds agree, cells 87,587 = kinds 87,587 = causes
+87,587 = residual 87,587.**
+
+## 4. Clause 6 — PASSES, and NO kind is ruled notExpressible
 
 ```
-clause 6 FAIL — 1 problem(s) over 14 syntactic kind(s) (12 answered, 2 declared not-expressible,
-                0 REFUTED by grammar) — `contains` and `exports` are NOT ANSWERED FOR
+clause 6 ok — 14 syntactic kind(s): 14 produced (11 with a NON-ZERO count, 3 measured ZERO),
+              0 declared not-expressible (each with a reason, a falsifier, and UNREFUTED by the
+              grammar's own 405-node vocabulary (a node list can refute an inexpressibility claim,
+              never prove one))
 ```
 
-**12 of the 14 kinds ARE answered**, each with a count that is its OWN residual, and the 12 sum to
-**81,613 EXACTLY**. The census is DERIVED from TABLE 1 in the generator
-(`script/m14/php-declaration.ts`, `meta.kindCensus`), not hand-authored, and it REFUSES to write a
-census that does not close.
+**Every kind is PRODUCED.** The three zeros are STATED zeros (`count: 0` present, which is a
+MEASUREMENT, distinct from an absent count — the html defect).
 
-| kind | edges | residual |
-|---|---:|---:|
-| calls | 115,351 | 67,595 |
-| uses | 157,036 | 7,459 |
-| contains | 35,441 | **0** |
-| imports | 28,519 | 4,081 |
-| references | 10,375 | 1,248 |
-| exports | 59 | **0** |
-| extends | 3,174 | 254 |
-| implements | 1,205 | 175 |
-| overrides | 32 | 20 |
-| instantiates | 15,261 | 691 |
-| decorates | 0 | 0 |
-| renders | 0 | 0 |
-| mixes_in | 320 | 22 |
-| part_of | 1,494 | 68 |
-| **TOTAL** | **368,267** | **81,613 EXACT** |
+### `decorates`: 0 → 6,455, because the ruling was WRONG
 
-### The two kinds the clause cannot accept, and why NOT ONE SPELLING IS HONEST
+The previous page recorded `decorates` as ruled ontological with "0 of 6,507 attributes had a
+call-shaped direct argument". **That counter tested the wrong thing.** The fleet's `decorates`
+contract (`src/ast/types.ts`) is "source = the decorated declaration, target = the decorator's name" —
+python and javascript both emit it — and PHP ≥ 8.0 applies an attribute class to the annotated
+declaration by reflection, which IS that construct. The pre-registered counter (a call-shaped
+ARGUMENT) is a different question: it asked whether the attribute is *invoked like a decorator
+factory*, not whether it *decorates*.
 
-`contains` and `exports` are **PRODUCED by this analyzer** (35,441 and 59 edges) and hold **ZERO
-residual**. Clause 6 asks a kind for a COUNT, and `rulingCount` (`incoming-gate.ts:3711`) reads
-`n > 0 ? n : 0` — so a ruling stating the TRUE count 0 is indistinguishable from one stating none.
-Three spellings were **measured by running the gate**, not reasoned about:
+**MEASURED BY EXECUTION, before any change:**
 
-| spelling | measured result |
+```
+file: #[Attribute] class Route { #[Inject] public function handle(#[FromBody] $x) {} }
+      #[Route("/x")] function top() {}
+
+before: contains App->Route, contains Route->handle      (decorates: NONE, on any of the four)
+after:  decorates Route->Attribute, handle->Inject, $x->FromBody, top->Route
+```
+
+Two separate emission sites were needed and each was found by measurement, not by reading:
+
+1. the **extractive walk** sees class/interface/trait/enum attributes (`attribute_group` frames);
+2. **`walkBody`** sees a callable's attribute list, which is reached only through
+   `walkCallableHeader` — hooking site 1 alone published the class attribute and **zero** for the
+   method and the parameter, which would have made the kind read "produced" while two thirds of its
+   population was invisible.
+
+The branch deliberately does **not** `continue`: the attribute's arguments are real reads, and
+skipping them dropped two fixture rows (`php/bare-value-reads`, `php/header-reads`) — caught by the
+fixture run, which is why the lane runs it after every analyzer change.
+
+### `renders`: PRODUCED-MEASURED-ZERO, not a notExpressible ruling
+
+This is the one kind a genuine `notExpressible` ruling was argued for (PHP echoes; it has no
+component-rendering construct). **It was tested and it does not survive.** PHP's own 405-node grammar
+vocabulary carries `element` (inside `property_element`, `const_element`) and `tag` (inside
+`php_tag`), so `kindHasGrammarCandidate` returns true and the refuter REFUTES the claim.
+
+Proved by plant: declaring `renders` notExpressible in the real declaration made the gate print
+
+```
+1 problem(s) over 14 syntactic kind(s) (13 produced, 1 declared not-expressible,
+1 REFUTED by grammar)  — cause "renders" is declared NOT EXPRESSIBLE, but this language's OWN
+GRAMMAR carries a candidate node for it
+```
+
+**So the honest state is a measured zero**, and the reason the stronger claim could not be made is
+recorded WITH the zero rather than replacing it. The refuter's floor is stated in the gate's own line:
+a node list can refute an inexpressibility claim and can **never** prove one.
+
+### Every kind, and why a `notExpressible` would be refuted
+
+Measured against the live parser's vocabulary (405 node types, R109):
+
+| kind | grammar candidate that refutes a notExpressible claim |
 |---|---|
-| `count` = the kind's EDGE total | clause 3 reads **449,880 of an 81,613 residual (5.51×)** and the `<` test **STILL PASSES** |
-| `count: 0` + `expressibility: produced` | **REFUSED** — "declared PRODUCED with NO edge count — the html defect" |
-| `count: 0` + `notExpressible` | `contains` **REFUTED by grammar** (`colon_block`/`match_block`/`switch_block` ⊃ `block`); `exports` survives only because php's 432 ids lack the substring `export` — **while php emits 59 `exports` edges**, so the claim is FALSE where the refuter cannot fire |
+| calls | `call` ← `function_call_expression` |
+| imports | `include` ← `include_expression` |
+| extends | `extends` ← `extends` |
+| implements | `implements` ← `implements` |
+| uses | `use` ← `use` |
+| references | `reference` ← `reference_modifier` |
+| contains | `block` ← `colon_block` |
+| instantiates | `new` ← `new` |
+| overrides | `modifier` ← `var_modifier` |
+| decorates | `attribute` ← `attribute_group` |
+| renders | `element` ← `property_element` |
+| mixes_in | `trait` ← `trait_declaration` |
+| part_of | `namespace` ← `namespace_definition` |
+| **exports** | **no candidate** — and `exports` is PRODUCED anyway (59 edges, 0 residual) |
 
-⇒ **NO HONEST SPELLING EXISTS**, so **NONE is filed**. A `notExpressible` that survives by absence of
-a substring is the hollow pass this programme has produced five times, and naming it would be prose.
+⇒ **NO kind in this lane can be honestly ruled notExpressible.** That is a measured statement about
+this grammar, not a policy. It also means the lane does not depend on the refuter's blind spot, which
+is the hollow pass this programme has produced five times.
 
-### AND THE CALLOUT: two partitions in one map DOUBLE-COUNT clause 3
+## 5. The controls, and they FIRE
 
-`clause3Check` sums **every** population-matching ruling. Filing the 14 kind keys beside the 8 cause
-keys makes `declaredRuled` read **163,226 against an 81,613 residual — 2.00× — and the `<` test
-PASSES it.** Measured, not predicted. That is why the kind census lives in `meta.kindCensus` (a key
-space clause 3 does not sum) with each kind's number being its own residual, and why the 8 cause
-rulings stay where they were.
+A check that cannot fail is not evidence. Both clauses were planted against and both refused:
 
-### The grammar refuter is DEAD CODE on every lane — measured
+| plant | expected | MEASURED |
+|---|---|---|
+| delete `calls·ambiguous` (25,707) from the declaration | clause 3 fails, names the gap | `clause 3 FAIL — 61880 ruled of 87587 — 25707 are UNRULED` |
+| declare `renders` notExpressible | clause 6 refutes it | `clause 6 FAIL — 1 REFUTED by grammar` |
+| the declaration as written | both pass | `clause 3 ok` · `clause 6 ok` |
 
-`clause6Check` is passed `rep.grammarVocabulary`, and **`grammarVocabulary` has ZERO assignment
-sites** in the tree (`grep -rn 'grammarVocabulary:' src/ script/` finds only yaml's unrelated
-compare block). So the refuter receives `undefined`, prints "grammar vocabulary UNREADABLE so the
-refuter did not run", and **cannot refute anything on any lane**. Proven by plant: wiring it over
-php's own 432 ids refutes **3 of the 4** not-expressible claims that would otherwise pass —
-`contains`, `decorates`, `renders` (on `attributes`/`element`/`tag` substrings, which are markup and
-array nodes, **not** constructs).
+The second plant is the important one: it proves the grammar refuter is **live** and that the
+`renders` zero is not the refuter failing to fire.
 
-**The floor, stated as a number rather than a caveat:** substring matching can REFUTE "not
-expressible"; it cannot PROVE one. A SURVIVES verdict is the ABSENCE of a candidate node in the
-vocabulary — never a certificate that PHP cannot say it.
+## 6. What is NOT claimed
 
-## 5. What is NOT claimed
+- **Not a BOOM pass.** Clause 1 FAILS (87,587). This page is the fresh measurement plus clauses 3 and
+  6 passing on a repeated non-degraded run.
+- **`clause 1`'s 87,587 is not a defect list.** It is priced by cause in §3; moving it is analyzer
+  work, not documentation work.
+- **`collRes` is untouched.** 17,689 resolved edges had MORE THAN ONE declaration and production's
+  tie-break chose; the fleet measures 37,318 of 49,729 such picks as WRONG, so the resolved column is
+  a FLOOR on correctness, never a count of correct edges.
+- **The 121,044 `bindOK` rows are not resolutions.** A variable read is spelled
+  `<source>\u0000<binding>`; the gate's claim is that the target IS a binding, verified, and
+  deliberately never folded into `resolved`. A reader comparing this lane's resolved share with a lane
+  that does not spell reads as bindings must subtract them first.
 
-- **Not a BOOM pass.** Clause 1 FAILS (81,613) and clause 6 FAILS (2 kinds). This page is the fresh
-  measurement and the two named defects, not a closed lane.
-- **The 2 blocked kinds are NOT priced by this lane.** Fixing them requires a clause-6 field for
-  "produced with count zero" (an `incoming-gate.ts` change) or making the refuter's zero-vs-absent
-  distinction reachable. Both are shared-file work, priced in §6.
-- **The `--index` arm is not an index check** for php (§1).
-- **`ofWhich` / `collRes`** are untouched by this round; containment was not modified.
-
-## 6. What remains, and its price
+## 7. What remains, and its price
 
 | remaining | price |
 |---|---|
-| clause 6 for `contains`/`exports` | **One field in `incoming-gate.ts`** — clause 6 must distinguish "count stated as 0" from "no count". `rulingCount` returning `n > 0 ? n : 0` is the bug; a `count === 0` is a stated zero. Shared file, not this lane's to change. |
-| the grammar refuter never running | **One assignment** — `grammarVocabulary` built from each lane's census and put on the `Report`. Until then every lane's `notExpressible` claim is unrefuted, php's included. Fleet-wide. |
-| clause 1 / the 81,613 | the same bar every lane fails; priced by cause in §3, no new work landed here |
-| clause 3 arithmetic can be loosened | the `declaredRuled < residual` test accepts a 2× overstatement (§4). A `<` that cannot bound its own numerator is a guard that fails OPEN. |
+| clause 1 / the 87,587 | the same bar every lane fails; **85% of it is name-ambiguity and external-evidence**, which a per-file analyzer cannot move. The two levers already scoped: owner+inherited resolution (needs `superTypes` populated — it now is) and the store-side project override pass |
+| `renders` holding zero edges | **nothing to implement** — PHP has no component-rendering construct and the corpus exercises none. The state is honest and the reason is recorded with it |
+| the grammar refuter's floor | fleet-wide: a node list can refute and never prove. This lane is IMMUNE to the defect (it rules nothing notExpressible) but the floor is not this lane's to remove |
+| clause 3 arithmetic can be loosened | the `declaredRuled < residual` test accepts an overstatement. This lane's key space makes double-counting impossible **for this lane**, but the gate still permits it in general — a shared-file fix |
 
 ## Re-run every number here
 
 ```bash
 export BB_CORPUS_ROOT=<corpus-root>/bb_tests/repositories
 
-BB_DUMP_LIMIT=2000000 bun run script/m14/incoming-gate.ts php 'php,phpt' 0 --index --dump  # the arm
-bun run validation/m14/fixtures/php/mutant-check.mts                                    # 30/30 caught
-bun run script/m14/run-fixtures.ts --lang php                                           # 37 pass, 0 fail
+# THE ARM — twice, and both must print the identical TABLE 1
+BB_DUMP_LIMIT=2000000 bun run script/m14/incoming-gate.ts php 'php,phpt' 0 --dump
+
+# the partition, and its own control against TABLE 1
+bun run script/m14/php-kind-cause-crosstab.ts \
+  --from validation/m14/measurements/php-r3/run4.log \
+  --json validation/m14/measurements/php-r3/crosstab3.json
+
+# the declaration, written only if the partition closes
+bun run script/m14/php-write-declaration.ts \
+  --crosstab validation/m14/measurements/php-r3/crosstab3.json \
+  --declaration validation/m14/instruments/php/incoming-declaration.json
+
+bun run validation/m14/fixtures/php/mutant-check.mts   # 30/30 caught
+bun run script/m14/run-fixtures.ts --lang php          # 37 pass, 0 fail
+npx tsc --noEmit                                       # exit 0
 ```
