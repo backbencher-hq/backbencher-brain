@@ -91,7 +91,7 @@ it is the largest real gap left. **It is not a record defect. It is product work
 | **T4** | **1,182 vs 1,186 vs 1,191** unresolved relative imports | four candidate values, none reconciled | one number + the command that produced it |
 | **T5** | **RQ-3 cross-language 18 of 1,191 real hand-offs** | bridges land but population is thin | marked edges rise toward 1,191, proven on a REAL repo |
 | **T6** | m59 8 pre-existing failures | measured identical at HEAD, not regressions | 24/24 |
-| **T7** | artifact staleness | 4 times a real fix looked absent because `dist/` was not rebuilt | verify `dist/` mtime > src mtime before quoting any number |
+| **T7** | artifact staleness | 4 times a real fix looked absent because `dist/` was not rebuilt; the parity gate only WARNED and was in no chain | **ENFORCED `940d49824`** — now a real `check(...)` and wired into `npm run verify`; RED->GREEN proven by touching src (FAIL 11/12, exit 1) then `npx tsup` (PASS 12/12, exit 0) |
 
 ---
 
