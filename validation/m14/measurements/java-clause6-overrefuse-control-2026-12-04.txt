@@ -1,0 +1,55 @@
+lanes with a declaration: 50
+clause 6 OK: 17   FAIL: 33   (no vocabulary: 1)
+
+bash           ok=false prod= 6 notExp= 0 unruled=8
+c              ok=true  prod=13 notExp= 1 unruled=0
+clean          ok=false prod= 0 notExp= 0 unruled=14
+clojure        ok=true  prod=14 notExp= 0 unruled=0
+cpp            ok=false prod=10 notExp= 0 unruled=4
+csharp         ok=false prod= 0 notExp= 0 unruled=14
+css            ok=true  prod= 9 notExp= 5 unruled=0
+dart           ok=false prod= 0 notExp= 0 unruled=14
+elixir         ok=true  prod=11 notExp= 3 unruled=0
+erlang         ok=true  prod=12 notExp= 2 unruled=0
+fsharp         ok=false prod= 0 notExp= 0 unruled=14
+go             ok=false prod= 6 notExp= 0 unruled=8
+graphql        ok=false prod= 6 notExp= 0 unruled=8
+groovy         ok=true  prod=14 notExp= 0 unruled=0
+haskell        ok=false prod= 9 notExp= 0 unruled=5
+hcl            ok=false prod= 7 notExp= 0 unruled=7
+html           ok=true  prod=14 notExp= 0 unruled=0
+java           ok=true  prod=13 notExp= 1 unruled=0
+javascript     ok=true  prod=14 notExp= 0 unruled=0
+json           ok=false prod= 0 notExp= 0 unruled=14
+julia          ok=false prod= 0 notExp= 0 unruled=14
+kotlin         ok=false prod= 0 notExp= 0 unruled=14
+lua            ok=false prod= 7 notExp= 0 unruled=7
+make           ok=false prod= 6 notExp= 0 unruled=8
+markdown       ok=false prod= 4 notExp= 0 unruled=10
+matlab         ok=false prod= 8 notExp= 0 unruled=6
+nim            ok=false prod= 0 notExp= 0 unruled=14
+objc           ok=false prod= 9 notExp= 0 unruled=5
+perl           ok=false prod= 8 notExp= 0 unruled=6
+php            ok=true  prod=14 notExp= 0 unruled=0
+powershell     ok=false prod= 0 notExp= 0 unruled=14
+protobuf       ok=false prod= 2 notExp= 0 unruled=12
+python         ok=false prod= 0 notExp= 0 unruled=14
+r              ok=false prod= 8 notExp= 0 unruled=6
+ruby           ok=false prod= 0 notExp= 0 unruled=14
+rust           ok=true  prod=14 notExp= 0 unruled=0
+scala          ok=false prod= 0 notExp= 0 unruled=14
+scss           ok=true  prod=12 notExp= 2 unruled=0
+solidity       ok=true  prod=13 notExp= 1 unruled=0
+sql            ok=false prod= 0 notExp= 0 unruled=14
+svelte         ok=true  prod=14 notExp= 0 unruled=0
+swift          ok=true  prod=14 notExp= 0 unruled=0
+toml           ok=false prod= 2 notExp= 0 unruled=12
+typescript     ok=true  prod=14 notExp= 0 unruled=0
+vb             ok=false prod= 0 notExp= 0 unruled=14
+vba            ok=false prod= 7 notExp= 0 unruled=7
+vue            ok=true  prod=14 notExp= 0 unruled=0
+xml            ok=false prod= 7 notExp= 0 unruled=7
+yaml           ok=false prod= 0 notExp= 0 unruled=14
+zig            ok=false prod= 6 notExp= 0 unruled=8
+
+NO LANE WAS REFUSED FOR A STRUCTURAL REASON: 33 failures are content failures that name the kind.
