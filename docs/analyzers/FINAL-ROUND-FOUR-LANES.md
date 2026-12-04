@@ -4158,3 +4158,58 @@ declaration.**
 
 **Fixtures 104/104 · mutants 68/68 · tsc 0, all post-merge. `M14.0.F3.json` NOT in the merge** (stale copy,
 reverted to HEAD — another agent owns it).
+
+# R93–R95 — THREE defects in my own instrument, and the third was the worst: a check satisfied by the WRONG failure
+
+## R93 — the guard asked the wrong question
+
+I added a guard that refuses a run that is degraded **now**. But `CauseRuling` had **no field recording the
+run a ruling was MEASURED ON**, and `populationFingerprint` carries `parsed/admitted/exts/index` — **no degrade
+count.** So a ruling written from a degraded population **printed the identical population string as a clean
+one** and was accepted.
+
+**MEASURED: ZERO of 50 declarations carry the field at all.** It is now `degraded?` / `degradedFiles?`, and a
+ruling that **declares** a nonzero degraded is **REFUSED**. Optional on purpose — the fifty recorded verdicts
+stay valid, and only a lane that admits the defect is refused.
+
+## R94 — the self-test's PRINTED list had gone stale and contradicted its own check
+
+`--self-test` keeps a **duplicate** arm list purely to print it. It still carried the old
+`K no declared cause is vacuously met` with `want: true` and **no residual** — so it defaulted to residual 40
+and demanded **exactly the vacuous pass R59 removed.** Every run printed:
+
+```
+FAIL K no declared cause is vacuously met -> REFUSED
+```
+
+— immediately above a line saying that behaviour was already fixed. **The enforced arms had been split into
+K1/K2; the duplicate never was.** The output disagreed with the check.
+
+## R95 — THE WORST: P2 was passing for the wrong reason, and only P3 caught it
+
+I wrote R93's arms as:
+
+```js
+rulings: { BeyondThing: { ...okRun, population: fp, count: 3, degraded: 1 } }
+```
+
+**`okRun` is `{run, wouldFail}` — it is meant to BE the falsifier — so spreading it puts `run` and `wouldFail`
+at the TOP level, where `clause3Check` never looks. It reads `r.falsifier`.** So the arm carried **no
+falsifier**, hit the "no RUN FALSIFIER" branch, and was refused.
+
+```
+P2 degraded:1 -> REFUSED in --self-test   <- I read this as "the guard fires"
+P3 degraded:0 -> REFUSED                  <- the acceptance arm said NO
+```
+
+**P2 alone would have gone on "passing" forever:** the arm wanted REFUSED, it **got** refused, and the reason
+was **wrong**. **This is the same class as the five checks that could not fail, differing only in which side of
+the wall it fell — and it was MINE, written by me, in the fix I wrote to catch exactly this.**
+
+**P3 is the only reason it was caught.** The acceptance arm is not a formality; it is what makes the check real.
+
+Both arms now nest the falsifier where the check reads it. **`clause-3 self-test 10/10`**, both arms firing on
+the correct branch, `corpus-skip 7/7`, `tsc 0`, fixtures 104/104.
+
+**Nothing was loosened:** K2 still enforces the nonzero case; the count rose 7 → 10 only by splitting stale K
+into K1/K2 and adding P2/P3.
