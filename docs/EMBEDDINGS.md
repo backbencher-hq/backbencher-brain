@@ -28,7 +28,7 @@ batches; coverage is never a one-shot snapshot.
 
 - The **query vector** is produced by `SemanticEngine.embed(query)`. The model
   that actually produced it (`getLastEmbeddingModel()`) is authoritative —
-  the API layer may transparently fall back to local word vectors, so the
+  the API layer may store no vector for a batch at all, so the
   configured model name is never trusted.
 - Semantic vector search compares **only** stored embeddings whose
   `embedding_model` equals the query model **and** whose `vector_dimension`
@@ -58,7 +58,7 @@ the compared space explicitly, through the pure planner
 | configured-space coverage | compared space | declared facts |
 | --- | --- | --- |
 | ≥ 5% | the configured model | none — normal vector answer |
-| < 5%, populated local space | `local-word-vectors-v3` (query embedded locally) | `fallbackReason=configured-model-space-under-covered`, provenance names the configured space and the pending backfill |
+| < 5%, under-covered | none | `fallbackReason=configured-model-space-under-covered`; the answer is lexical and says so. There is no second dense space to compare in — the local one was removed, so no row above it exists. |
 | < 5%, no usable dense space | none | keyword fallback, `fallbackReason` names the configured-space shortfall, no lexical result is presented as semantic |
 
 The 5% floor (`MIN_CONFIGURED_SPACE_COVERAGE`) is the plan-level rule: a project

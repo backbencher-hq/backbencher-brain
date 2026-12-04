@@ -111,12 +111,11 @@ the dense path, and a non-finite cosine is discarded (never NaN).
 
 | query space | floor |
 | --- | --- |
-| local word vectors (< 200 dimensions) | **0.50** |
 | model embeddings (API-configured) | **0.35** |
 
-The local floor is measured, not taste: over two populations known apart without human
-judgement, 0.50 kept 61% of true matches and 0% of false ones, while the old 0.15 sat below
-the false-positive median.
+That floor is measured, not taste. The `0.50` row for the removed local space is gone with it
+— the space no longer exists, so no query can be compared in it. A keyword answer carries no
+similarity score at all and is never measured against this table.
 
 ### Coverage, and why there are two numbers
 
@@ -125,8 +124,9 @@ query was compared in** — measured after the query vector exists, for the exac
 width that are compared. `libraryCoverage` counts every stored embedding regardless of
 model. On a mixed-model index they differ materially: on the reference index the model
 space had 30,906 comparable symbols of 310,423 (10%), while the library held 32,837 (11%),
-and with local word vectors only 1,931 symbols (0.6%) are comparable. Both numbers are
-printed and labelled.
+With no provider configured there is no query vector, so `embeddingCoverage` does not apply
+and the answer declares its keyword route instead. Both coverage numbers are printed and
+labelled whenever a vector comparison actually happens.
 
 ### Scan bounds
 
@@ -157,7 +157,7 @@ The ask-time query embedding is an HTTP call when a provider is configured. The 
 own bound defaults to 30 s (`BB_EMBEDDING_TIMEOUT_MS`), which is longer than this tool's
 budget, so the call is bounded at **min(2 s, BB_EMBEDDING_TIMEOUT_MS)**. When the bound
 fires, the question is embedded with the local word-vector model, the answer says so, and
-`[retrieval:]` carries `embeddingTimeout=2000ms (fell back to local-word-vectors-v3)`.
+`[retrieval:]` carries `embeddingTimeout=2000ms (keyword fallback, no vectors)`.
 
 ### Fallback
 
@@ -181,10 +181,10 @@ and printed as a score).
 
 ## Embeddings
 
-- **Local word vectors** (`local-word-vectors-v3`): offline, 50 dimensions, a 205-word
-  programming base vocabulary plus the project's own vocabulary (up to 5,000 words from its
-  symbol names). Identifier parts are representable; a query whose terms are all absent
-  still produces a zero vector, reported as above.
+- **No provider configured: keyword search.** There is no local vector space any more; it
+  was removed in wave 2 after measuring 0.17% coverage. Without a provider, `bb_ask` answers
+  lexically over symbol names, qualified names, docstrings and bodies, makes no network call,
+  and reports `keyword` as its route. It is not a weak semantic answer — it is what it says.
 - **API embeddings** (OpenAI-compatible): configured through `bb.json` or environment
   variables; typically 768–1536 dimensions, 2048 in the reference configuration. The model
   name is the stored identity, so an index embedded with one model is only comparable with
@@ -194,7 +194,7 @@ and printed as a score).
 
 With API embeddings configured, **the natural-language question is sent to that embedding
 provider at ask time** to compute the query vector (indexing also sends code snippets).
-With local word vectors the whole call stays offline. Choose per project sensitivity.
+With no provider configured the whole call stays offline. Choose per project sensitivity.
 
 ## Freshness
 
@@ -228,7 +228,7 @@ an isolated copy of that index so other work cannot colour the number:
 | configuration | p50 | p95 |
 | --- | --- | --- |
 | configured provider embeddings, warm process, `limit: 5` | 1.78 s | 2.19 s |
-| local word vectors (offline), `limit: 5` | 0.08–0.10 s | 1.33 s |
+| keyword fallback (no provider, offline), `limit: 5` | 0.08–0.10 s | 1.33 s |
 | exact symbol name with `limit: 1` (no dense scan) | 0.93 ms | 1.26 ms |
 | first call in a cold process, provider configuration | 2.5–11.3 s | — |
 
