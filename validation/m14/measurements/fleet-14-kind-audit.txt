@@ -1,0 +1,55 @@
+lang          prod  notExp  silent   silent / incomplete kinds
+html            14       0       0   
+rust            14       0       0   
+c               10       0       4   contains,decorates,renders,mixes_in
+cpp             10       0       4   contains,decorates,renders,mixes_in
+elixir          10       0       4   extends,contains,decorates,renders
+haskell          9       0       5   contains,decorates,renders,mixes_in,part_of
+objc             9       0       5   contains,exports,decorates,renders,mixes_in
+swift            9       0       5   contains,decorates,renders,mixes_in,part_of
+groovy           8       0       6   contains,overrides,exports,renders,mixes_in,part_of
+javascript       8       0       6   implements,contains,overrides,decorates,mixes_in,part_of
+matlab           8       0       6   contains,overrides,exports,decorates,renders,mixes_in
+perl             8       0       6   implements,contains,decorates,renders,mixes_in,part_of
+r                8       0       6   contains,instantiates,overrides,decorates,renders,part_of
+hcl              7       0       7   calls,implements,uses,contains,decorates,renders +1
+lua              7       0       7   implements,contains,instantiates,decorates,renders,mixes_in +1
+vba              7       0       7   extends,contains,overrides,exports,renders,mixes_in +1
+xml              7       0       7   implements,contains,instantiates,exports,decorates,renders +1
+bash             6       0       8   imports,extends,implements,contains,instantiates,decorates +2
+go               6       0       8   extends,implements,contains,exports,decorates,renders +2
+graphql          6       0       8   calls,extends,contains,instantiates,decorates,renders +2
+make             6       0       8   extends,implements,contains,instantiates,overrides,decorates +2
+zig              6       0       8   extends,implements,contains,overrides,decorates,renders +2
+markdown         4       0      10   calls,extends,implements,contains,instantiates,overrides +4
+vue              4       0      10   calls,extends,implements,uses,references,contains +4
+css              3       0      11   calls,extends,implements,uses,contains,instantiates +5
+protobuf         2       0      12   calls,extends,implements,uses,contains,instantiates +6
+toml             2       0      12   calls,extends,implements,uses,contains,instantiates +6
+clean            0       0      14   calls,imports,extends,implements,uses,references +8
+clojure          0       0      14   calls,imports,extends,implements,uses,references +8
+csharp           0       0      14   calls,imports,extends,implements,uses,references +8
+dart             0       0      14   calls,imports,extends,implements,uses,references +8
+erlang           0       0      14   calls,imports,extends,implements,uses,references +8
+fsharp           0       0      14   calls,imports,extends,implements,uses,references +8
+java             0       0      14   calls,imports,extends,implements,uses,references +8
+json             0       0      14   calls,imports,extends,implements,uses,references +8
+julia            0       0      14   calls,imports,extends,implements,uses,references +8
+kotlin           0       0      14   calls,imports,extends,implements,uses,references +8
+nim              0       0      14   calls,imports,extends,implements,uses,references +8
+php              0       0      14   calls,imports,extends,implements,uses,references +8
+powershell       0       0      14   calls,imports,extends,implements,uses,references +8
+python           0       0      14   calls,imports,extends,implements,uses,references +8
+ruby             0       0      14   calls,imports,extends,implements,uses,references +8
+scala            0       0      14   calls,imports,extends,implements,uses,references +8
+scss             0       0      14   calls,imports,extends,implements,uses,references +8
+solidity         0       0      14   calls,imports,extends,implements,uses,references +8
+sql              0       0      14   calls,imports,extends,implements,uses,references +8
+svelte           0       0      14   calls,imports,extends,implements,uses,references +8
+typescript       0       0      14   calls,imports,extends,implements,uses,references +8
+vb               0       0      14   calls,imports,extends,implements,uses,references +8
+yaml             0       0      14   calls,imports,extends,implements,uses,references +8
+
+ANSWERED ALL 14 (silent about none): 2 of 50
+  -> html, rust
+LANES SILENT ABOUT ALL 14: 23 of 50
