@@ -174,14 +174,26 @@ const KEY_FREQUENCY_INPUTS = "frequencyInputs"
 /** Resolved and reported so a reader can tell a real layer from an absent one. */
 const UNRESOLVED_TARGET = "unresolved"
 
-/** The goal-layer literal: every target not reached by the classifier is
- *  reported as this, never silently folded into `core`. */
-const UNCLASSIFIED_LAYER = "unclassified"
-
-/** Declared layer order used for the one inter-layer direction evidence this
- *  classifier can actually prove (an import edge). It is NOT a claim about the
- *  other direction: a `calls` edge proves no direction of dependency. */
-const LAYER_RANK: Record<string, number> = { test: 0, db: 1, core: 2 }
+// EN-T5: `UNCLASSIFIED_LAYER` and `LAYER_RANK` were declared here and read by
+// NOTHING — not by this file, not by any test, script or tool. Their doc comments
+// described a layer classifier that no longer exists:
+//
+//   UNCLASSIFIED_LAYER claimed "every target not reached by the classifier is
+//   reported as this, never silently folded into core". The code it named does the
+//   opposite: `layerFlow` at :612 writes `UNRESOLVED_TARGET` ("unresolved") for an
+//   unresolved target and takes `row.source_layer || "core"` as the default, so
+//   "unclassified" was a value the pass could not produce. Measured over 200,000
+//   stored rows: unresolved 86,840, core 34,764, db 78 — and `unclassified` 0. The
+//   comment was a description of intent that the implementation never had.
+//
+//   LAYER_RANK claimed a "declared layer order used for the one inter-layer
+//   direction evidence this classifier can actually prove". No rank comparison
+//   exists anywhere in the file.
+//
+// A declaration that documents behaviour the code does not implement is worse than
+// no declaration: a reader trusts it, and the "never silently folded into core"
+// promise is precisely what makes the current fold look verified. Removed rather
+// than documented around, because there is nothing here to keep.
 
 export interface EnrichRelationshipsResult {
   /** Rows whose metadata was actually rewritten (COMMITTED writes only). */
