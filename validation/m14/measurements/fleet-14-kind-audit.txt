@@ -1,6 +1,9 @@
 lang          prod  notExp  silent   silent / incomplete kinds
+css              9       5       0   
+erlang          12       2       0   
 html            14       0       0   
 rust            14       0       0   
+scss            12       2       0   
 c               10       0       4   contains,decorates,renders,mixes_in
 cpp             10       0       4   contains,decorates,renders,mixes_in
 elixir          10       0       4   extends,contains,decorates,renders
@@ -23,14 +26,12 @@ make             6       0       8   extends,implements,contains,instantiates,ov
 zig              6       0       8   extends,implements,contains,overrides,decorates,renders +2
 markdown         4       0      10   calls,extends,implements,contains,instantiates,overrides +4
 vue              4       0      10   calls,extends,implements,uses,references,contains +4
-css              3       0      11   calls,extends,implements,uses,contains,instantiates +5
 protobuf         2       0      12   calls,extends,implements,uses,contains,instantiates +6
 toml             2       0      12   calls,extends,implements,uses,contains,instantiates +6
 clean            0       0      14   calls,imports,extends,implements,uses,references +8
 clojure          0       0      14   calls,imports,extends,implements,uses,references +8
 csharp           0       0      14   calls,imports,extends,implements,uses,references +8
 dart             0       0      14   calls,imports,extends,implements,uses,references +8
-erlang           0       0      14   calls,imports,extends,implements,uses,references +8
 fsharp           0       0      14   calls,imports,extends,implements,uses,references +8
 java             0       0      14   calls,imports,extends,implements,uses,references +8
 json             0       0      14   calls,imports,extends,implements,uses,references +8
@@ -42,7 +43,6 @@ powershell       0       0      14   calls,imports,extends,implements,uses,refer
 python           0       0      14   calls,imports,extends,implements,uses,references +8
 ruby             0       0      14   calls,imports,extends,implements,uses,references +8
 scala            0       0      14   calls,imports,extends,implements,uses,references +8
-scss             0       0      14   calls,imports,extends,implements,uses,references +8
 solidity         0       0      14   calls,imports,extends,implements,uses,references +8
 sql              0       0      14   calls,imports,extends,implements,uses,references +8
 svelte           0       0      14   calls,imports,extends,implements,uses,references +8
@@ -50,6 +50,6 @@ typescript       0       0      14   calls,imports,extends,implements,uses,refer
 vb               0       0      14   calls,imports,extends,implements,uses,references +8
 yaml             0       0      14   calls,imports,extends,implements,uses,references +8
 
-ANSWERED ALL 14 (silent about none): 2 of 50
-  -> html, rust
-LANES SILENT ABOUT ALL 14: 23 of 50
+ANSWERED ALL 14 (silent about none): 5 of 50
+  -> css, erlang, html, rust, scss
+LANES SILENT ABOUT ALL 14: 21 of 50
