@@ -1,0 +1,21 @@
+RUN 1: chunks=6 files_measured=11152
+RUN 2: chunks=6 files_measured=11152
+
+kind           edges r1  edges r2  resolved r1  resolved r2  same
+calls           356,498   356,498      119,331      119,331  True
+uses             99,344    99,344       69,188       69,188  True
+contains        160,970   160,970      160,970      160,970  True
+imports         209,100   209,100       48,065       48,065  True
+references      554,563   554,563       84,347       84,347  True
+exports          10,762    10,762       10,745       10,745  True
+extends           6,863     6,863        1,822        1,822  True
+implements        5,260     5,260        2,179        2,179  True
+overrides        34,067    34,067       34,067       34,067  True
+instantiates     41,811    41,811        6,838        6,838  True
+decorates             0         0            0            0  True
+renders               0         0            0            0  True
+mixes_in              0         0            0            0  True
+part_of               0         0            0            0  True
+
+ALL 14 COLUMNS IDENTICAL ACROSS TWO INDEPENDENT WHOLE-POPULATION RUNS: True
+TOTAL edges: 1,479,238  (both runs)
