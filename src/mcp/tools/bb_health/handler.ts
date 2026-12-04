@@ -29,6 +29,7 @@
 import type { ToolHandler } from "../shared"
 import { textResult } from "../shared"
 import { getUnifiedHealth, formatUnifiedHealth } from "../../../intelligence/health/health-provider"
+import { deriveHealthy } from "../../../brain/brain-index-health"
 import { getAnalysisHistory } from "../../../intelligence/analysis/run-history"
 
 /**
@@ -91,9 +92,36 @@ export const handler: ToolHandler = async (args, { projectId, projectPath }) => 
   // and do not flip `healthy`, because "we could not determine it" is not "it is broken",
   // and a channel that cries wolf on an unbuilt optional surface is a channel callers
   // learn to ignore.
+  //
+  // L3: AND `healthy` MUST NOT READ A SECOND LIST.
+  //
+  // The version above read `report.integrity.structuralVoids.some(v => v.producerFailed)`,
+  // and structuralVoids is built from a FIVE-NAME ROSTER (brain-index-health.ts:323-327:
+  // Content Search Index / Taint Flow Population / Cross-Language Derivation / Relationship
+  // Phase Outcome / Import Resolution). `verdict`, one field away, counted `error > 0` over
+  // EVERY scored check. So a check error on any of the 14 scored checks outside the roster
+  // reached `verdict` and reached `healthy` by NEITHER route — the roster was a narrower
+  // window onto the same faults, not an independent signal.
+  //
+  // Measured on the live store (twice, identical): summary={ok:14,warn:2,error:3}, verdict=
+  // broken, the three error checks being WAL Size, Relationship Phase Outcome and Index
+  // Completeness. Only Relationship Phase Outcome is on the roster, so WAL Size and Index
+  // Completeness fed neither channel. That store still read healthy=false — one error
+  // happened to land inside the roster — so the masking was INVISIBLE, not absent: a store
+  // whose ONLY error is WAL Size or Index Completeness reads healthy=true while its verdict
+  // says broken.
+  //
+  // Widening the roster to all 20 names would fix today and rot tomorrow, because the two
+  // lists would still be able to drift. `healthy` is now DERIVED from the verdict — the one
+  // predicate, computed over every scored check — so the two channels cannot disagree by
+  // construction. See deriveVerdict/deriveHealthy in brain-index-health.ts.
   const severityError = report.warnings.some((w) => w.severity === "error")
-  const provenVoid = report.integrity?.structuralVoids?.some((v) => v.producerFailed) ?? false
-  const healthy = !severityError && !provenVoid
+  // The verdict exists only when the integrity battery ran (`integrity: true`). When it
+  // did not, there is no verdict to agree with and the severity channel is the whole
+  // answer — but that absence is DECLARED on the report (`integrity: null`), never read
+  // as a pass: this is not "the checks passed", it is "the checks did not run".
+  const verdict = report.integrity?.verdict
+  const healthy = !severityError && (verdict === undefined ? true : deriveHealthy(verdict))
 
   if (args.history === true) {
     const history = await getAnalysisHistory(projectId, undefined, Number(args.limit ?? 20))

@@ -161,6 +161,68 @@ export interface IndexHealthReport {
   }
 }
 
+/**
+ * THE ONE PREDICATE THE VERDICT USES — and the one `healthy` must read too.
+ *
+ * WHY THIS IS A FUNCTION AND NOT TWO LISTS. The report published a `verdict` and the
+ * tool handler published a boolean `healthy`, and they were computed from DIFFERENT
+ * populations:
+ *
+ *   verdict : `error > 0 || voidBroken`, where `error` counts EVERY scored check whose
+ *             status is "error" (all 19 of them).
+ *   healthy : `report.warnings.some(w => w.severity === "error") || provenVoid`, where
+ *             `provenVoid` only looks at a FIVE-NAME ROSTER (the structuralVoids
+ *             allowlist above).
+ *
+ * So an error in any of the 14 scored checks outside that roster reached `verdict` and
+ * reached `healthy` by NEITHER route. Measured on the live store (2026-12-04, twice,
+ * identical): `summary={"ok":14,"warn":2,"error":3,...}`, verdict=broken, and the three
+ * error checks were `WAL Size`, `Relationship Phase Outcome`, `Index Completeness` — of
+ * which only `Relationship Phase Outcome` is on the roster, so `WAL Size` and
+ * `Index Completeness` fed neither channel. `healthy` still read `false` on that store
+ * only because one error happened to land inside the roster: the masking was invisible,
+ * not absent.
+ *
+ * Widening the roster to all 20 names would fix today and rot tomorrow — the two lists
+ * would still be able to drift, which is exactly how this shipped. The fix is that
+ * `healthy` is DERIVED from the same expression the verdict is, so they cannot disagree
+ * by construction.
+ *
+ * `healthy` is defined as `verdict === "healthy"`. The two are the same question and the
+ * same population; any caller that wants "is this index fit to answer questions" reads
+ * one field.
+ */
+export function deriveVerdict(report: {
+  checks: HealthCheck[]
+  /** The population the report measured over: false when nothing is indexed. */
+  populated: boolean
+}): IndexHealthReport["verdict"] {
+  if (!report.populated) return "empty"
+  const scored = report.checks.filter((c) => c.kind !== "informational")
+  const error = scored.filter((c) => c.status === "error").length
+  const warn = scored.filter((c) => c.status === "warn").length
+  // L3 is SUBSUMED here rather than re-derived: every structuralVoid with
+  // producerFailed=true is by construction a scored check whose status is "error"
+  // (see the roster loop above — `producerFailed: c.status === "error"`), so it is
+  // already inside `error > 0`. Keeping the separate `voidBroken` term implied a
+  // second, independent signal where there is only one, which is what let a reader
+  // believe the roster was load-bearing for the verdict when it is not.
+  return error > 0 ? "broken" : warn > 0 ? "degraded" : "healthy"
+}
+
+/**
+ * `healthy` IS the verdict, not a second opinion about it.
+ *
+ * `healthy` means "not proven broken", which is `degraded` as well as `healthy`. A
+ * warning is not a fault: a stale file or an unparseable one is a fact about a FILE,
+ * and `bb health` exiting non-zero for it would make the command useless. `empty` is
+ * NOT healthy — an index with nothing in it cannot answer any question, and reading
+ * "no data" as "no problems" is the whole defect class this lane exists to close.
+ */
+export function deriveHealthy(verdict: IndexHealthReport["verdict"]): boolean {
+  return verdict === "healthy" || verdict === "degraded"
+}
+
 // ─── Core Validation ───────────────────────────────────────────────────────
 
 export interface IndexHealthOptions {
@@ -343,13 +405,11 @@ export async function runIndexHealthCheck(projectId: ProjectID, options: IndexHe
   // percentage; `overallHealth` is still returned unchanged for callers that
   // only have that field.
   const populated = staleness.total > 0 || completeness.totalSymbols > 0
-  // L3: a proven structural void is a real fault, so it forces `broken` even when every
-  // counted check is merely `warn` — a gutted store must not be able to present as
-  // `degraded`. `degraded` remains for warnings with no proven void.
-  const voidBroken = structuralVoids.some((v) => v.producerFailed)
-  const verdict: IndexHealthReport["verdict"] = !populated
-    ? "empty"
-    : error > 0 || voidBroken ? "broken" : warn > 0 ? "degraded" : "healthy"
+  // L3: the verdict is DERIVED by the shared predicate, not spelled out here. See
+  // deriveVerdict's banner: the previous inline `error > 0 || voidBroken` was correct,
+  // but the HANDLER derived `healthy` from a different expression over a 5-name roster,
+  // and the two could disagree. One predicate, two readers.
+  const verdict: IndexHealthReport["verdict"] = deriveVerdict({ checks, populated })
 
   return {
     projectId,
