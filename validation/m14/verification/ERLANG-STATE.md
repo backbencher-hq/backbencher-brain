@@ -74,7 +74,7 @@ Newest first. Nothing here is edited in place: a superseded figure keeps its row
 the `4,617`-file count (an intermediate read that was never an artifact) and the two killed arms
 described in §5.
 
-| `meta.arm` (declaration citation) | `erlang-gate-whole-2026-10-23.log` | **`erlang-r69b.txt`** | the cited log is **NOT ON DISK** — the declaration named a run no reader could open. Repointed, with the old `types` block retained beside `kindRulings` rather than silently rewritten | this page, §3e |
+| `meta.arm` (declaration citation) | `erlang-gate-whole-2026-10-23.log` | **`erlang-r69b.txt`** | the cited log is **NOT ON DISK** — the declaration named a run no reader could open. Repointed, with the old `types` block retained beside `causeRulings.__byKind` rather than silently rewritten | this page, §3e |
 
 ---
 
@@ -85,8 +85,18 @@ described in §5.
 are different views of the same data: `causeRulings` is keyed by **CAUSE** (`Q1_qualified_remote_call`,
 `Q2_qualified_reference`, `F1_file_inclusion_path`, `B1_…`, `B2_…`, `W1_…`, `U0_…`) because that is what
 **clause 3** asks, and **clause 6** matches a key that STARTS with one of the 14 kind names. Seven
-rulings, invisible. The fix is a SECOND view (`kindRulings`), never a replacement: the seven cause
-rulings are all still present and still name their own counts.
+rulings, invisible. The fix is a SECOND view in a second namespace — `causeRulings.__byKind` (gate
+R112) — never a replacement: the seven cause rulings are all still present and still name their own
+counts.
+
+**And the first attempt at that view was itself a defect, caught by measurement.** Kind counts written
+as BARE keys land in the same map clause 3 sums, and `declaredRuled` sums every population-matching
+ruling. This lane printed `21 declared ruling(s) cover 1,293,784 of the 125,405-edge residual` and
+clause 3 PASSED — it only checks `>=`. The sum was seven causes (265,727) plus fourteen kind counts
+totalling **1,028,057, the lane's entire edge population**, presented as residual coverage. After the
+`__byKind` migration it reads `8 declared ruling(s) cover 265727 of the 125405-edge residual`. This is
+recorded rather than quietly fixed: the check could not fail, so nothing but reading the number would
+have caught it.
 
 **Measured, not carried forward.** The counts come from TABLE 1 of `erlang-r69b.txt`
 (4465/4465 parsed, **degraded 0, failed 0**, 1,028,057 edges) via `node script/m14/kind-block.mjs`.
@@ -128,7 +138,7 @@ CONTROL delete one kind ruling   -> clause 6 FAILs naming `renders`; audit back 
 CONTROL fake `calls` notExpressible -> clause 6 FAILs with 1 REFUTED by grammar (the refuter fires)
 ```
 
-Fleet after this lane: **4 of 50** answer all 14 (css, erlang, html, rust).
+Fleet after this lane: **5 of 50** answer all 14 as of the last run (css, erlang, html, rust, scss) — the fleet moves as other lanes land, so this is a reading, not a constant.
 
 ---
 

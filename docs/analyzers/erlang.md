@@ -97,8 +97,18 @@ The fleet census `script/m14/kind-audit.mjs` read this lane at **`silent=14`** w
 **seven counted rulings**, and both were true. They are two views of one dataset:
 `causeRulings` is keyed by **CAUSE** (`Q1_qualified_remote_call`, `F1_file_inclusion_path`, …),
 which is what **clause 3** asks, and **clause 6** matches a key that STARTS with one of the 14 kind
-names. Seven rulings, none visible to clause 6. The declaration now carries a second map,
-`kindRulings`, beside the causes — never replacing them. The seven cause rulings are unchanged.
+names. Seven rulings, none visible to clause 6. The kinds now live in **`causeRulings.__byKind`**
+(gate R112, `55f05aea8`), clause 6's own namespace — never replacing the causes. The seven cause
+rulings are unchanged.
+
+**Why `__byKind` and not a bare key (measured, not stylistic).** A per-kind count written as a bare
+key sits in the SAME map clause 3 sums, and clause 3's `declaredRuled` sums *every*
+population-matching ruling. This lane's first pass read `1,293,784` covering a `125,405`-edge residual
+and clause 3 still PASSED — it only checks `>=`, so the wrong number was never red. The sum was seven
+causes (265,727) plus fourteen kind counts **totalling the lane's entire 1,028,057-edge population**.
+Separating the namespaces restored the honest `8 declared ruling(s) cover 265727 of the 125405-edge
+residual`. A figure that can only rise, behind a check that can only pass, is the defect shape this
+programme exists to remove.
 
 Counts are TABLE 1 of `erlang-r69b.txt` (4465/4465, **degraded 0, failed 0**, 1,028,057 edges),
 derived by `node script/m14/kind-block.mjs` — **re-measured, not carried forward**.
