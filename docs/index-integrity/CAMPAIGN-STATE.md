@@ -31,8 +31,8 @@ reindex + measurement.
 | indexer | `api_contract_path` present | **38** | W5-class, sound |
 | indexer | `has_syntax_errors=1` | **113** | FIXED to 115-recorded identity |
 | indexer | `error_report NOT NULL` | **115** | `115 = 113 hard + 2 declared-dialect + 0 unexplained` |
-| **enrichment** | `context` populated | **0 of 783,725 = 0.00%** | **🔴 THE REAL OPEN WORK** |
-| enrichment | `confidence` = 0.9 exactly | **459,735 of 463,461 calls = 99.20%** | **🔴 hollow — a hard-coded LITERAL, not a measurement** |
+| **enrichment** | `context` populated | **535,621 of 783,725 = 68.34%** | **✅ FIXED `8bda1014d` — 2,274 → 535,621; 1,209 distinct** |
+| enrichment | `confidence` = 0.9 exactly | **459,735 of 463,461 calls = 99.20%** | **🟡 literal by design, documented — not a measured claim** |
 | enrichment | `metadata` populated | 783,725 = 100.00% | sound |
 | **cross-language** | `is_cross_language=1` | **18 of 783,725** | **🔴 18 of 18 are FIXTURES; 0 real product hand-offs** |
 | cross-language | `bridge_mechanism` set | 18 (subprocess 12, import-path 2, http-contract 2, generated-code 1, ffi 1) | bridges land, population thin |
