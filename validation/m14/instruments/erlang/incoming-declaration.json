@@ -43,9 +43,10 @@
     "analyzerDigest": "sha256:ab4d553cd9ea86a4",
     "generated": "2026-10-23",
     "measurementForm": "ONE arm run over the whole admitted population (whole graph in one process, no chunks) — so the EDGE buckets and the RESOLUTION buckets are both the population's, and there is no chunk-resolution bias to caveat. 4,465 files sits under the ~7,600-parse WASM abort point the dart lane measured, and the arm frees every tree, so no chunking was needed.",
-    "arm": "validation/m14/measurements/erlang-gate-whole-2026-10-23.log",
+    "arm": "validation/m14/measurements/erlang-r69b.txt",
     "causeCensus": "validation/m14/measurements/erlang-cause-census.json",
-    "census": "validation/m14/measurements/erlang-extended-census.json"
+    "census": "validation/m14/measurements/erlang-extended-census.json",
+    "armNote": "SUPERSEDED, NOT EDITED: this field named validation/m14/measurements/erlang-gate-whole-2026-10-23.log, which is NO LONGER ON DISK — the declaration was citing a run no reader could open. The `kindRulings` block is measured from validation/m14/measurements/erlang-r69b.txt (TABLE 1, 4465/4465 parsed, degraded 0, failed 0, 1,028,057 edges). The `types` block above it came from the older arm whose 14-kind total is 1,023,190 against this arm's 1,028,057, and it is RETAINED because the seven cause rulings rest on it; a lane may only supersede a number explicitly, never silently."
   },
   "rules": {
     "resolved": "the target is a published name in the edge's own REPOSITORY (TABLE 1's scope, built from this run's own symbol loop). It is NOT a claim that the chosen declaration is correct: collRes is the share whose target had more than one declaration, and the fleet's own indexer measures a large share of such tie-break picks as WRONG — so `resolved` is a FLOOR on correctness.",
@@ -118,6 +119,165 @@
       "falsifier": {
         "run": "bun script/m14/erlang-cause-census.ts --arm <arm log> --census <erlang-extended-census.json>",
         "wouldFail": "U0 > 0 exits 11: a row this instrument cannot name falsifies the claim that the partition is exact."
+      }
+    },
+    "calls": {
+      "count": 481112,
+      "population": "parsed=4465/4465 admitted=4465 exts=erl,hrl index=no",
+      "measuredOver": "TABLE 1 of validation/m14/measurements/erlang-r69b.txt (4465/4465 parsed, degraded 0, failed 0, 1,028,057 edges over 3 repositories: otp · rebar3 · elixir)",
+      "falsifier": {
+        "run": "npx tsx script/m14/incoming-gate.ts erlang 'erl,hrl' 50 --offset=0",
+        "wouldFail": "TABLE 1's \"calls\" row reports an edge count other than 481112 over this population — the count would then be a different measurement than the one declared here."
+      }
+    },
+    "imports": {
+      "count": 314,
+      "population": "parsed=4465/4465 admitted=4465 exts=erl,hrl index=no",
+      "measuredOver": "TABLE 1 of validation/m14/measurements/erlang-r69b.txt (4465/4465 parsed, degraded 0, failed 0, 1,028,057 edges over 3 repositories: otp · rebar3 · elixir)",
+      "falsifier": {
+        "run": "npx tsx script/m14/incoming-gate.ts erlang 'erl,hrl' 50 --offset=0",
+        "wouldFail": "TABLE 1's \"imports\" row reports an edge count other than 314 over this population — the count would then be a different measurement than the one declared here."
+      }
+    },
+    "extends": {
+      "count": 0,
+      "population": "parsed=4465/4465 admitted=4465 exts=erl,hrl index=no",
+      "measuredOver": "TABLE 1 of validation/m14/measurements/erlang-r69b.txt (4465/4465 parsed, degraded 0, failed 0, 1,028,057 edges over 3 repositories: otp · rebar3 · elixir)",
+      "expressibility": {
+        "verdict": "notExpressible",
+        "reason": "Erlang has no inheritance, and this is a GRAMMAR fact, not a preference. The served grammar (wasm/tree-sitter-erlang.wasm, sha256 8d20d814b7ad9b69) enumerates 338 node-type slots = 137 named + 201 anonymous, i.e. 132 distinct named types and 173 distinct anonymous tokens; 0 of the 132 named types is an inheritance production and 0 of the 173 anonymous tokens is `extends`, `inherit`, `inherits`, `superclass` or `subclass`. `-behaviour(gen_server)` is NOT subclassing and is not extends: it is a CALLBACK CONTRACT the module promises to satisfy, with no base implementation, no member set inherited and no supertype chain to walk — a module that starts implementing a behaviour has nothing to inherit FROM. The lane publishes that relationship as `implements` (655 rows). CROSS-GRAMMAR CONTROL: the identical probe finds `base_class_clause` in cpp, `superclass` in groovy and `extends_clause` in scala, so the probe CAN see an inheritance production; 18 of the 64 loadable pinned grammars carry one and Erlang does not (spec: coverage.excluded[extends], ER3 re-measured 2026-11-29).",
+        "refuterState": "UNREFUTED by the grammar's 300 distinct type names — a node list can refute an absence claim, never prove one",
+        "falsifier": {
+          "run": "npx tsx script/m14/incoming-gate.ts erlang 'erl,hrl' 50 --offset=0  # clause 6 reads clause 6's grammar refuter",
+          "wouldFail": "any node in the Erlang grammar's own vocabulary whose name contains extend/superclass/heritage/inherit/inheritance, OR an `extends` edge with a non-zero count on TABLE 1 — either means the no-inheritance claim is false."
+        }
+      },
+      "falsifier": {
+        "run": "npx tsx script/m14/incoming-gate.ts erlang 'erl,hrl' 50 --offset=0  # clause 6 must report 0 REFUTED",
+        "wouldFail": "any node in the Erlang grammar's own vocabulary whose name contains extend/superclass/heritage/inherit/inheritance, OR an `extends` edge with a non-zero count on TABLE 1 — either means the no-inheritance claim is false."
+      }
+    },
+    "implements": {
+      "count": 655,
+      "population": "parsed=4465/4465 admitted=4465 exts=erl,hrl index=no",
+      "measuredOver": "TABLE 1 of validation/m14/measurements/erlang-r69b.txt (4465/4465 parsed, degraded 0, failed 0, 1,028,057 edges over 3 repositories: otp · rebar3 · elixir)",
+      "falsifier": {
+        "run": "npx tsx script/m14/incoming-gate.ts erlang 'erl,hrl' 50 --offset=0",
+        "wouldFail": "TABLE 1's \"implements\" row reports an edge count other than 655 over this population — the count would then be a different measurement than the one declared here."
+      }
+    },
+    "uses": {
+      "count": 57992,
+      "population": "parsed=4465/4465 admitted=4465 exts=erl,hrl index=no",
+      "measuredOver": "TABLE 1 of validation/m14/measurements/erlang-r69b.txt (4465/4465 parsed, degraded 0, failed 0, 1,028,057 edges over 3 repositories: otp · rebar3 · elixir)",
+      "falsifier": {
+        "run": "npx tsx script/m14/incoming-gate.ts erlang 'erl,hrl' 50 --offset=0",
+        "wouldFail": "TABLE 1's \"uses\" row reports an edge count other than 57992 over this population — the count would then be a different measurement than the one declared here."
+      }
+    },
+    "references": {
+      "count": 201585,
+      "population": "parsed=4465/4465 admitted=4465 exts=erl,hrl index=no",
+      "measuredOver": "TABLE 1 of validation/m14/measurements/erlang-r69b.txt (4465/4465 parsed, degraded 0, failed 0, 1,028,057 edges over 3 repositories: otp · rebar3 · elixir)",
+      "falsifier": {
+        "run": "npx tsx script/m14/incoming-gate.ts erlang 'erl,hrl' 50 --offset=0",
+        "wouldFail": "TABLE 1's \"references\" row reports an edge count other than 201585 over this population — the count would then be a different measurement than the one declared here."
+      }
+    },
+    "contains": {
+      "count": 199810,
+      "population": "parsed=4465/4465 admitted=4465 exts=erl,hrl index=no",
+      "measuredOver": "TABLE 1 of validation/m14/measurements/erlang-r69b.txt (4465/4465 parsed, degraded 0, failed 0, 1,028,057 edges over 3 repositories: otp · rebar3 · elixir)",
+      "falsifier": {
+        "run": "npx tsx script/m14/incoming-gate.ts erlang 'erl,hrl' 50 --offset=0",
+        "wouldFail": "TABLE 1's \"contains\" row reports an edge count other than 199810 over this population — the count would then be a different measurement than the one declared here."
+      }
+    },
+    "instantiates": {
+      "count": 10644,
+      "population": "parsed=4465/4465 admitted=4465 exts=erl,hrl index=no",
+      "measuredOver": "TABLE 1 of validation/m14/measurements/erlang-r69b.txt (4465/4465 parsed, degraded 0, failed 0, 1,028,057 edges over 3 repositories: otp · rebar3 · elixir)",
+      "falsifier": {
+        "run": "npx tsx script/m14/incoming-gate.ts erlang 'erl,hrl' 50 --offset=0",
+        "wouldFail": "TABLE 1's \"instantiates\" row reports an edge count other than 10644 over this population — the count would then be a different measurement than the one declared here."
+      }
+    },
+    "overrides": {
+      "count": 0,
+      "population": "parsed=4465/4465 admitted=4465 exts=erl,hrl index=no",
+      "measuredOver": "TABLE 1 of validation/m14/measurements/erlang-r69b.txt (4465/4465 parsed, degraded 0, failed 0, 1,028,057 edges over 3 repositories: otp · rebar3 · elixir)",
+      "expressibility": {
+        "verdict": "notExpressible",
+        "reason": "`overrides` means a member REDEFINES A MEMBER IT INHERITS, and Erlang has no inheritance (see `extends`), so no member can redefine one. The construct that looks like an override is not one: a module that supplies `handle_call/3` for `gen_server` is CONFORMING to a contract, not overriding an inherited implementation — there is no inherited definition to displace, the behaviour declares a `-callback` (a type, ER-D12) and the supplying module defines a fresh function. The contract's DIRECTION is what decides it: overrides runs member → inherited member, and with no inheritance the left side has no target. This lane therefore publishes the behaviour conformance as `implements` (655 rows) and the 2,548 callback-supply identities are a module PROMISING to provide functions, which is conformance. Reconciliation of the spec's own two verdicts: ER-D50, RULED — GRAMMAR-ABSENCE against the CONTRACT'S DIRECTION (script/m14/spec/erlang-completeness.json).",
+        "refuterState": "UNREFUTED by the grammar's 300 distinct type names — a node list can refute an absence claim, never prove one",
+        "falsifier": {
+          "run": "npx tsx script/m14/incoming-gate.ts erlang 'erl,hrl' 50 --offset=0  # clause 6 reads clause 6's grammar refuter",
+          "wouldFail": "a node in the grammar vocabulary whose name contains override/modifier (none exists: 0 of 300 distinct type names), OR a non-zero `overrides` count on TABLE 1 — either would mean the kind is expressible and this ruling is a defect."
+        }
+      },
+      "falsifier": {
+        "run": "npx tsx script/m14/incoming-gate.ts erlang 'erl,hrl' 50 --offset=0  # clause 6 must report 0 REFUTED",
+        "wouldFail": "a node in the grammar vocabulary whose name contains override/modifier (none exists: 0 of 300 distinct type names), OR a non-zero `overrides` count on TABLE 1 — either would mean the kind is expressible and this ruling is a defect."
+      }
+    },
+    "exports": {
+      "count": 71605,
+      "population": "parsed=4465/4465 admitted=4465 exts=erl,hrl index=no",
+      "measuredOver": "TABLE 1 of validation/m14/measurements/erlang-r69b.txt (4465/4465 parsed, degraded 0, failed 0, 1,028,057 edges over 3 repositories: otp · rebar3 · elixir)",
+      "falsifier": {
+        "run": "npx tsx script/m14/incoming-gate.ts erlang 'erl,hrl' 50 --offset=0",
+        "wouldFail": "TABLE 1's \"exports\" row reports an edge count other than 71605 over this population — the count would then be a different measurement than the one declared here."
+      }
+    },
+    "decorates": {
+      "count": 0,
+      "population": "parsed=4465/4465 admitted=4465 exts=erl,hrl index=no",
+      "measuredOver": "TABLE 1 of validation/m14/measurements/erlang-r69b.txt (4465/4465 parsed, degraded 0, failed 0, 1,028,057 edges over 3 repositories: otp · rebar3 · elixir)",
+      "expressibility": {
+        "verdict": "produced",
+        "reason": "ZERO, and stated as a measurement because the grammar refuter REFUTES `notExpressible` here: the vocabulary carries `attribute`, `_preprocessor_directive`, and 14 `*_attribute` nodes, so a blanket \"cannot express\" claim is false at the node level. The ONTOLOGY is what rules the lane out (spec ER-D47): the vocabulary's `Decorates` contract requires an APPLIED CALLABLE that the runtime applies to a declaration, while every Erlang attribute is COMPILE-TIME ANNOTATION or a compiler directive — passive metadata, never an applied callable. Measured over the whole admitted population: 36,352 annotation-attribute sites (doc 34,423 · moduledoc 1,381 · dialyzer 329 · vsn 87 · author 80 · nifs 27 · on_load 20 · copyright 5) plus 16,686 -spec and 429 -callback attributes, every one passive or a contract. The vocabulary proposal deliberately left ANNOTATIONS on existing values. So: 0 edges, no analyzer emission site, and the reason is ontology — but the FIELD that claims it is the count, because the refuter's floor is that a node list cannot prove absence.",
+        "grammarRefuter": "REFUTED as a notExpressible claim — see reason; this is why the ruling is a measured zero"
+      },
+      "falsifier": {
+        "run": "npx tsx script/m14/incoming-gate.ts erlang 'erl,hrl' 50 --offset=0",
+        "wouldFail": "a `decorates` edge with a non-zero count on TABLE 1, or a decorator production in the grammar — either would mean the kind is exercised in this corpus and the zero is stale."
+      }
+    },
+    "renders": {
+      "count": 0,
+      "population": "parsed=4465/4465 admitted=4465 exts=erl,hrl index=no",
+      "measuredOver": "TABLE 1 of validation/m14/measurements/erlang-r69b.txt (4465/4465 parsed, degraded 0, failed 0, 1,028,057 edges over 3 repositories: otp · rebar3 · elixir)",
+      "expressibility": {
+        "verdict": "produced",
+        "reason": "ZERO, stated as a measurement because the refuter REFUTES `notExpressible`: the vocabulary carries `bin_element`, whose name contains `element`. The adjudication (spec ER-D48) is that `bin_element` is a BINARY SEGMENT, not a render site, and the probe set that would name one (jsx_element · jsx_self_closing_element · jsx_opening_element · element) is ZERO across the grammar, with the javascript inventory as a cross-grammar positive control — so the probe can see a render production and Erlang has none. Corpus half: 0 render sites over 4,465 files, and the counted near miss is 31,256 wx/wxe widget-construction CALLS — `module:function` invocations that name no declared component and are the vocabulary's own MUST-NOT for `renders`. Erlang has no element syntax for a grammar patch to recover; R2 would have to invent one.",
+        "grammarRefuter": "REFUTED as a notExpressible claim — see reason; this is why the ruling is a measured zero"
+      },
+      "falsifier": {
+        "run": "npx tsx script/m14/incoming-gate.ts erlang 'erl,hrl' 50 --offset=0",
+        "wouldFail": "a non-zero `renders` count on TABLE 1, or a component-element production (jsx_element, jsx_self_closing_element, element) in the grammar vocabulary — either would refute this zero."
+      }
+    },
+    "mixes_in": {
+      "count": 0,
+      "population": "parsed=4465/4465 admitted=4465 exts=erl,hrl index=no",
+      "measuredOver": "TABLE 1 of validation/m14/measurements/erlang-r69b.txt (4465/4465 parsed, degraded 0, failed 0, 1,028,057 edges over 3 repositories: otp · rebar3 · elixir)",
+      "expressibility": {
+        "verdict": "produced",
+        "reason": "ZERO, stated as a measurement because the refuter REFUTES `notExpressible`: the vocabulary carries `include`, `include_lib` and `pp_include`, whose names contain `include` — the refuter's own candidate for this kind. The adjudication (spec ER-D49): those are FILE INCLUSION (textual splice of a header into this module's single compilation scope, published as `part_of`, 4,340 rows, ER-D46), which is not composition into a supertype chain. Erlang has no classes and no supertype chain, so there is nothing to mix into. The nearest real mechanism, `-compile({parse_transform, M})`, is NOT a mixin: a parse transform is a function the COMPILER RUNS over the abstract syntax tree to REWRITE it, which is generative code transformation — it supplies no members to the compiling module, declares no supertype member, and the transformed module has no relationship with M at runtime. 0 of the 132 distinct named grammar types is a mixin/with-clause/class production (groovy's `trait_declaration` and scala's `trait_definition` are the cross-grammar positive controls); `try_class` (4,830 sites) is the exception class of try/catch, adjudicated not a class declaration.",
+        "grammarRefuter": "REFUTED as a notExpressible claim — see reason; this is why the ruling is a measured zero"
+      },
+      "falsifier": {
+        "run": "npx tsx script/m14/incoming-gate.ts erlang 'erl,hrl' 50 --offset=0",
+        "wouldFail": "a non-zero `mixes_in` count on TABLE 1, or a mixin/with-clause/class production in the grammar — either would refute this zero."
+      }
+    },
+    "part_of": {
+      "count": 4340,
+      "population": "parsed=4465/4465 admitted=4465 exts=erl,hrl index=no",
+      "measuredOver": "TABLE 1 of validation/m14/measurements/erlang-r69b.txt (4465/4465 parsed, degraded 0, failed 0, 1,028,057 edges over 3 repositories: otp · rebar3 · elixir)",
+      "falsifier": {
+        "run": "npx tsx script/m14/incoming-gate.ts erlang 'erl,hrl' 50 --offset=0",
+        "wouldFail": "TABLE 1's \"part_of\" row reports an edge count other than 4340 over this population — the count would then be a different measurement than the one declared here."
       }
     }
   },
@@ -524,5 +684,166 @@
     "`part_of` TARGETS ARE FILE PATHS, NOT SYMBOL NAMES (the include directive is file inclusion, ER-D46). They are counted in `F1_file_inclusion_path`; 'unresolved by name' is the CORRECT outcome for a path target, not a defect.",
     "THE W1 CLASS IS PUBLISHED, NOT HIDDEN: `W1_declared_in_own_repository_yet_unresolved` is the resolution model's residual. A non-zero W1 is a named, counted gap rather than an unexplained row, and the cause census has a `--fail-nonzero-w1` run whose exit code is the falsifier.",
     "THE CORPUS CHANGED SINCE ER3, AND THE OLD ARTIFACTS ARE SUPERSEDED, NOT EDITED: the ER3 wave measured 4,326/4,617 files over otp+rebar3+cowboy; this corpus has no cowboy, carries elixir (48 `.erl`), and otp is at a different revision. The 4,465-file population above is the ONLY population this declaration speaks about; `validation/m14/results/erlang-er3-corpus-census.json` and the dual-lens artifacts are SUPERSEDED and must not be compared with these numbers."
-  ]
+  ],
+  "kindRulings": {
+    "calls": {
+      "count": 481112,
+      "population": "parsed=4465/4465 admitted=4465 exts=erl,hrl index=no",
+      "measuredOver": "TABLE 1 of validation/m14/measurements/erlang-r69b.txt (4465/4465 parsed, degraded 0, failed 0, 1,028,057 edges over 3 repositories: otp · rebar3 · elixir)",
+      "falsifier": {
+        "run": "npx tsx script/m14/incoming-gate.ts erlang 'erl,hrl' 50 --offset=0",
+        "wouldFail": "TABLE 1's \"calls\" row reports an edge count other than 481112 over this population — the count would then be a different measurement than the one declared here."
+      }
+    },
+    "imports": {
+      "count": 314,
+      "population": "parsed=4465/4465 admitted=4465 exts=erl,hrl index=no",
+      "measuredOver": "TABLE 1 of validation/m14/measurements/erlang-r69b.txt (4465/4465 parsed, degraded 0, failed 0, 1,028,057 edges over 3 repositories: otp · rebar3 · elixir)",
+      "falsifier": {
+        "run": "npx tsx script/m14/incoming-gate.ts erlang 'erl,hrl' 50 --offset=0",
+        "wouldFail": "TABLE 1's \"imports\" row reports an edge count other than 314 over this population — the count would then be a different measurement than the one declared here."
+      }
+    },
+    "extends": {
+      "count": 0,
+      "population": "parsed=4465/4465 admitted=4465 exts=erl,hrl index=no",
+      "measuredOver": "TABLE 1 of validation/m14/measurements/erlang-r69b.txt (4465/4465 parsed, degraded 0, failed 0, 1,028,057 edges over 3 repositories: otp · rebar3 · elixir)",
+      "expressibility": {
+        "verdict": "notExpressible",
+        "reason": "Erlang has no inheritance, and this is a GRAMMAR fact, not a preference. The served grammar (wasm/tree-sitter-erlang.wasm, sha256 8d20d814b7ad9b69) enumerates 338 node-type slots = 137 named + 201 anonymous, i.e. 132 distinct named types and 173 distinct anonymous tokens; 0 of the 132 named types is an inheritance production and 0 of the 173 anonymous tokens is `extends`, `inherit`, `inherits`, `superclass` or `subclass`. `-behaviour(gen_server)` is NOT subclassing and is not extends: it is a CALLBACK CONTRACT the module promises to satisfy, with no base implementation, no member set inherited and no supertype chain to walk — a module that starts implementing a behaviour has nothing to inherit FROM. The lane publishes that relationship as `implements` (655 rows). CROSS-GRAMMAR CONTROL: the identical probe finds `base_class_clause` in cpp, `superclass` in groovy and `extends_clause` in scala, so the probe CAN see an inheritance production; 18 of the 64 loadable pinned grammars carry one and Erlang does not (spec: coverage.excluded[extends], ER3 re-measured 2026-11-29).",
+        "refuterState": "UNREFUTED by the grammar's 300 distinct type names — a node list can refute an absence claim, never prove one",
+        "falsifier": {
+          "run": "npx tsx script/m14/incoming-gate.ts erlang 'erl,hrl' 50 --offset=0  # clause 6 reads clause 6's grammar refuter",
+          "wouldFail": "any node in the Erlang grammar's own vocabulary whose name contains extend/superclass/heritage/inherit/inheritance, OR an `extends` edge with a non-zero count on TABLE 1 — either means the no-inheritance claim is false."
+        }
+      },
+      "falsifier": {
+        "run": "npx tsx script/m14/incoming-gate.ts erlang 'erl,hrl' 50 --offset=0  # clause 6 must report 0 REFUTED",
+        "wouldFail": "any node in the Erlang grammar's own vocabulary whose name contains extend/superclass/heritage/inherit/inheritance, OR an `extends` edge with a non-zero count on TABLE 1 — either means the no-inheritance claim is false."
+      }
+    },
+    "implements": {
+      "count": 655,
+      "population": "parsed=4465/4465 admitted=4465 exts=erl,hrl index=no",
+      "measuredOver": "TABLE 1 of validation/m14/measurements/erlang-r69b.txt (4465/4465 parsed, degraded 0, failed 0, 1,028,057 edges over 3 repositories: otp · rebar3 · elixir)",
+      "falsifier": {
+        "run": "npx tsx script/m14/incoming-gate.ts erlang 'erl,hrl' 50 --offset=0",
+        "wouldFail": "TABLE 1's \"implements\" row reports an edge count other than 655 over this population — the count would then be a different measurement than the one declared here."
+      }
+    },
+    "uses": {
+      "count": 57992,
+      "population": "parsed=4465/4465 admitted=4465 exts=erl,hrl index=no",
+      "measuredOver": "TABLE 1 of validation/m14/measurements/erlang-r69b.txt (4465/4465 parsed, degraded 0, failed 0, 1,028,057 edges over 3 repositories: otp · rebar3 · elixir)",
+      "falsifier": {
+        "run": "npx tsx script/m14/incoming-gate.ts erlang 'erl,hrl' 50 --offset=0",
+        "wouldFail": "TABLE 1's \"uses\" row reports an edge count other than 57992 over this population — the count would then be a different measurement than the one declared here."
+      }
+    },
+    "references": {
+      "count": 201585,
+      "population": "parsed=4465/4465 admitted=4465 exts=erl,hrl index=no",
+      "measuredOver": "TABLE 1 of validation/m14/measurements/erlang-r69b.txt (4465/4465 parsed, degraded 0, failed 0, 1,028,057 edges over 3 repositories: otp · rebar3 · elixir)",
+      "falsifier": {
+        "run": "npx tsx script/m14/incoming-gate.ts erlang 'erl,hrl' 50 --offset=0",
+        "wouldFail": "TABLE 1's \"references\" row reports an edge count other than 201585 over this population — the count would then be a different measurement than the one declared here."
+      }
+    },
+    "contains": {
+      "count": 199810,
+      "population": "parsed=4465/4465 admitted=4465 exts=erl,hrl index=no",
+      "measuredOver": "TABLE 1 of validation/m14/measurements/erlang-r69b.txt (4465/4465 parsed, degraded 0, failed 0, 1,028,057 edges over 3 repositories: otp · rebar3 · elixir)",
+      "falsifier": {
+        "run": "npx tsx script/m14/incoming-gate.ts erlang 'erl,hrl' 50 --offset=0",
+        "wouldFail": "TABLE 1's \"contains\" row reports an edge count other than 199810 over this population — the count would then be a different measurement than the one declared here."
+      }
+    },
+    "instantiates": {
+      "count": 10644,
+      "population": "parsed=4465/4465 admitted=4465 exts=erl,hrl index=no",
+      "measuredOver": "TABLE 1 of validation/m14/measurements/erlang-r69b.txt (4465/4465 parsed, degraded 0, failed 0, 1,028,057 edges over 3 repositories: otp · rebar3 · elixir)",
+      "falsifier": {
+        "run": "npx tsx script/m14/incoming-gate.ts erlang 'erl,hrl' 50 --offset=0",
+        "wouldFail": "TABLE 1's \"instantiates\" row reports an edge count other than 10644 over this population — the count would then be a different measurement than the one declared here."
+      }
+    },
+    "overrides": {
+      "count": 0,
+      "population": "parsed=4465/4465 admitted=4465 exts=erl,hrl index=no",
+      "measuredOver": "TABLE 1 of validation/m14/measurements/erlang-r69b.txt (4465/4465 parsed, degraded 0, failed 0, 1,028,057 edges over 3 repositories: otp · rebar3 · elixir)",
+      "expressibility": {
+        "verdict": "notExpressible",
+        "reason": "`overrides` means a member REDEFINES A MEMBER IT INHERITS, and Erlang has no inheritance (see `extends`), so no member can redefine one. The construct that looks like an override is not one: a module that supplies `handle_call/3` for `gen_server` is CONFORMING to a contract, not overriding an inherited implementation — there is no inherited definition to displace, the behaviour declares a `-callback` (a type, ER-D12) and the supplying module defines a fresh function. The contract's DIRECTION is what decides it: overrides runs member → inherited member, and with no inheritance the left side has no target. This lane therefore publishes the behaviour conformance as `implements` (655 rows) and the 2,548 callback-supply identities are a module PROMISING to provide functions, which is conformance. Reconciliation of the spec's own two verdicts: ER-D50, RULED — GRAMMAR-ABSENCE against the CONTRACT'S DIRECTION (script/m14/spec/erlang-completeness.json).",
+        "refuterState": "UNREFUTED by the grammar's 300 distinct type names — a node list can refute an absence claim, never prove one",
+        "falsifier": {
+          "run": "npx tsx script/m14/incoming-gate.ts erlang 'erl,hrl' 50 --offset=0  # clause 6 reads clause 6's grammar refuter",
+          "wouldFail": "a node in the grammar vocabulary whose name contains override/modifier (none exists: 0 of 300 distinct type names), OR a non-zero `overrides` count on TABLE 1 — either would mean the kind is expressible and this ruling is a defect."
+        }
+      },
+      "falsifier": {
+        "run": "npx tsx script/m14/incoming-gate.ts erlang 'erl,hrl' 50 --offset=0  # clause 6 must report 0 REFUTED",
+        "wouldFail": "a node in the grammar vocabulary whose name contains override/modifier (none exists: 0 of 300 distinct type names), OR a non-zero `overrides` count on TABLE 1 — either would mean the kind is expressible and this ruling is a defect."
+      }
+    },
+    "exports": {
+      "count": 71605,
+      "population": "parsed=4465/4465 admitted=4465 exts=erl,hrl index=no",
+      "measuredOver": "TABLE 1 of validation/m14/measurements/erlang-r69b.txt (4465/4465 parsed, degraded 0, failed 0, 1,028,057 edges over 3 repositories: otp · rebar3 · elixir)",
+      "falsifier": {
+        "run": "npx tsx script/m14/incoming-gate.ts erlang 'erl,hrl' 50 --offset=0",
+        "wouldFail": "TABLE 1's \"exports\" row reports an edge count other than 71605 over this population — the count would then be a different measurement than the one declared here."
+      }
+    },
+    "decorates": {
+      "count": 0,
+      "population": "parsed=4465/4465 admitted=4465 exts=erl,hrl index=no",
+      "measuredOver": "TABLE 1 of validation/m14/measurements/erlang-r69b.txt (4465/4465 parsed, degraded 0, failed 0, 1,028,057 edges over 3 repositories: otp · rebar3 · elixir)",
+      "expressibility": {
+        "verdict": "produced",
+        "reason": "ZERO, and stated as a measurement because the grammar refuter REFUTES `notExpressible` here: the vocabulary carries `attribute`, `_preprocessor_directive`, and 14 `*_attribute` nodes, so a blanket \"cannot express\" claim is false at the node level. The ONTOLOGY is what rules the lane out (spec ER-D47): the vocabulary's `Decorates` contract requires an APPLIED CALLABLE that the runtime applies to a declaration, while every Erlang attribute is COMPILE-TIME ANNOTATION or a compiler directive — passive metadata, never an applied callable. Measured over the whole admitted population: 36,352 annotation-attribute sites (doc 34,423 · moduledoc 1,381 · dialyzer 329 · vsn 87 · author 80 · nifs 27 · on_load 20 · copyright 5) plus 16,686 -spec and 429 -callback attributes, every one passive or a contract. The vocabulary proposal deliberately left ANNOTATIONS on existing values. So: 0 edges, no analyzer emission site, and the reason is ontology — but the FIELD that claims it is the count, because the refuter's floor is that a node list cannot prove absence.",
+        "grammarRefuter": "REFUTED as a notExpressible claim — see reason; this is why the ruling is a measured zero"
+      },
+      "falsifier": {
+        "run": "npx tsx script/m14/incoming-gate.ts erlang 'erl,hrl' 50 --offset=0",
+        "wouldFail": "a `decorates` edge with a non-zero count on TABLE 1, or a decorator production in the grammar — either would mean the kind is exercised in this corpus and the zero is stale."
+      }
+    },
+    "renders": {
+      "count": 0,
+      "population": "parsed=4465/4465 admitted=4465 exts=erl,hrl index=no",
+      "measuredOver": "TABLE 1 of validation/m14/measurements/erlang-r69b.txt (4465/4465 parsed, degraded 0, failed 0, 1,028,057 edges over 3 repositories: otp · rebar3 · elixir)",
+      "expressibility": {
+        "verdict": "produced",
+        "reason": "ZERO, stated as a measurement because the refuter REFUTES `notExpressible`: the vocabulary carries `bin_element`, whose name contains `element`. The adjudication (spec ER-D48) is that `bin_element` is a BINARY SEGMENT, not a render site, and the probe set that would name one (jsx_element · jsx_self_closing_element · jsx_opening_element · element) is ZERO across the grammar, with the javascript inventory as a cross-grammar positive control — so the probe can see a render production and Erlang has none. Corpus half: 0 render sites over 4,465 files, and the counted near miss is 31,256 wx/wxe widget-construction CALLS — `module:function` invocations that name no declared component and are the vocabulary's own MUST-NOT for `renders`. Erlang has no element syntax for a grammar patch to recover; R2 would have to invent one.",
+        "grammarRefuter": "REFUTED as a notExpressible claim — see reason; this is why the ruling is a measured zero"
+      },
+      "falsifier": {
+        "run": "npx tsx script/m14/incoming-gate.ts erlang 'erl,hrl' 50 --offset=0",
+        "wouldFail": "a non-zero `renders` count on TABLE 1, or a component-element production (jsx_element, jsx_self_closing_element, element) in the grammar vocabulary — either would refute this zero."
+      }
+    },
+    "mixes_in": {
+      "count": 0,
+      "population": "parsed=4465/4465 admitted=4465 exts=erl,hrl index=no",
+      "measuredOver": "TABLE 1 of validation/m14/measurements/erlang-r69b.txt (4465/4465 parsed, degraded 0, failed 0, 1,028,057 edges over 3 repositories: otp · rebar3 · elixir)",
+      "expressibility": {
+        "verdict": "produced",
+        "reason": "ZERO, stated as a measurement because the refuter REFUTES `notExpressible`: the vocabulary carries `include`, `include_lib` and `pp_include`, whose names contain `include` — the refuter's own candidate for this kind. The adjudication (spec ER-D49): those are FILE INCLUSION (textual splice of a header into this module's single compilation scope, published as `part_of`, 4,340 rows, ER-D46), which is not composition into a supertype chain. Erlang has no classes and no supertype chain, so there is nothing to mix into. The nearest real mechanism, `-compile({parse_transform, M})`, is NOT a mixin: a parse transform is a function the COMPILER RUNS over the abstract syntax tree to REWRITE it, which is generative code transformation — it supplies no members to the compiling module, declares no supertype member, and the transformed module has no relationship with M at runtime. 0 of the 132 distinct named grammar types is a mixin/with-clause/class production (groovy's `trait_declaration` and scala's `trait_definition` are the cross-grammar positive controls); `try_class` (4,830 sites) is the exception class of try/catch, adjudicated not a class declaration.",
+        "grammarRefuter": "REFUTED as a notExpressible claim — see reason; this is why the ruling is a measured zero"
+      },
+      "falsifier": {
+        "run": "npx tsx script/m14/incoming-gate.ts erlang 'erl,hrl' 50 --offset=0",
+        "wouldFail": "a non-zero `mixes_in` count on TABLE 1, or a mixin/with-clause/class production in the grammar — either would refute this zero."
+      }
+    },
+    "part_of": {
+      "count": 4340,
+      "population": "parsed=4465/4465 admitted=4465 exts=erl,hrl index=no",
+      "measuredOver": "TABLE 1 of validation/m14/measurements/erlang-r69b.txt (4465/4465 parsed, degraded 0, failed 0, 1,028,057 edges over 3 repositories: otp · rebar3 · elixir)",
+      "falsifier": {
+        "run": "npx tsx script/m14/incoming-gate.ts erlang 'erl,hrl' 50 --offset=0",
+        "wouldFail": "TABLE 1's \"part_of\" row reports an edge count other than 4340 over this population — the count would then be a different measurement than the one declared here."
+      }
+    }
+  }
 }
