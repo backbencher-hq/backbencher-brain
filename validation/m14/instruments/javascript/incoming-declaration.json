@@ -460,6 +460,138 @@
         "run": "npx tsx script/m14/incoming-gate.ts javascript 0 (the whole population in one process) — TABLE 1's ambiguous + unresolved + bindOK + causeOK columns for renders are the count",
         "wouldFail": "a run in which one of those 8 edges resolves (the count falls) or one of the sampled names resolves to a SINGLE declaration — either would mean the wall was the run's scope, not the corpus's name collisions."
       }
+    },
+    "__byKind": {
+      "calls": {
+        "count": 740325,
+        "population": "parsed=12394/12394 admitted=12394 exts=js,mjs,cjs,jsx index=yes",
+        "source": ".jsaudit/head-run1.out",
+        "falsifier": {
+          "run": "BB_CORPUS_ROOT=<corpus-root>/bb_tests/repositories npx tsx script/m14/incoming-gate.ts javascript js,mjs,cjs,jsx 0 --index",
+          "wouldFail": "TABLE 1's \"calls\" row reports an edge count other than 740325 over this population"
+        }
+      },
+      "imports": {
+        "count": 43812,
+        "population": "parsed=12394/12394 admitted=12394 exts=js,mjs,cjs,jsx index=yes",
+        "source": ".jsaudit/head-run1.out",
+        "falsifier": {
+          "run": "BB_CORPUS_ROOT=<corpus-root>/bb_tests/repositories npx tsx script/m14/incoming-gate.ts javascript js,mjs,cjs,jsx 0 --index",
+          "wouldFail": "TABLE 1's \"imports\" row reports an edge count other than 43812 over this population"
+        }
+      },
+      "extends": {
+        "count": 1806,
+        "population": "parsed=12394/12394 admitted=12394 exts=js,mjs,cjs,jsx index=yes",
+        "source": ".jsaudit/head-run1.out",
+        "falsifier": {
+          "run": "BB_CORPUS_ROOT=<corpus-root>/bb_tests/repositories npx tsx script/m14/incoming-gate.ts javascript js,mjs,cjs,jsx 0 --index",
+          "wouldFail": "TABLE 1's \"extends\" row reports an edge count other than 1806 over this population"
+        }
+      },
+      "implements": {
+        "count": 1,
+        "population": "parsed=12394/12394 admitted=12394 exts=js,mjs,cjs,jsx index=yes",
+        "source": ".jsaudit/head-run1.out",
+        "falsifier": {
+          "run": "BB_CORPUS_ROOT=<corpus-root>/bb_tests/repositories npx tsx script/m14/incoming-gate.ts javascript js,mjs,cjs,jsx 0 --index",
+          "wouldFail": "TABLE 1's \"implements\" row reports an edge count other than 1 over this population"
+        }
+      },
+      "uses": {
+        "count": 787386,
+        "population": "parsed=12394/12394 admitted=12394 exts=js,mjs,cjs,jsx index=yes",
+        "source": ".jsaudit/head-run1.out",
+        "falsifier": {
+          "run": "BB_CORPUS_ROOT=<corpus-root>/bb_tests/repositories npx tsx script/m14/incoming-gate.ts javascript js,mjs,cjs,jsx 0 --index",
+          "wouldFail": "TABLE 1's \"uses\" row reports an edge count other than 787386 over this population"
+        }
+      },
+      "references": {
+        "count": 1459,
+        "population": "parsed=12394/12394 admitted=12394 exts=js,mjs,cjs,jsx index=yes",
+        "source": ".jsaudit/head-run1.out",
+        "falsifier": {
+          "run": "BB_CORPUS_ROOT=<corpus-root>/bb_tests/repositories npx tsx script/m14/incoming-gate.ts javascript js,mjs,cjs,jsx 0 --index",
+          "wouldFail": "TABLE 1's \"references\" row reports an edge count other than 1459 over this population"
+        }
+      },
+      "contains": {
+        "count": 31700,
+        "population": "parsed=12394/12394 admitted=12394 exts=js,mjs,cjs,jsx index=yes",
+        "source": ".jsaudit/head-run1.out",
+        "falsifier": {
+          "run": "BB_CORPUS_ROOT=<corpus-root>/bb_tests/repositories npx tsx script/m14/incoming-gate.ts javascript js,mjs,cjs,jsx 0 --index",
+          "wouldFail": "TABLE 1's \"contains\" row reports an edge count other than 31700 over this population"
+        }
+      },
+      "instantiates": {
+        "count": 17543,
+        "population": "parsed=12394/12394 admitted=12394 exts=js,mjs,cjs,jsx index=yes",
+        "source": ".jsaudit/head-run1.out",
+        "falsifier": {
+          "run": "BB_CORPUS_ROOT=<corpus-root>/bb_tests/repositories npx tsx script/m14/incoming-gate.ts javascript js,mjs,cjs,jsx 0 --index",
+          "wouldFail": "TABLE 1's \"instantiates\" row reports an edge count other than 17543 over this population"
+        }
+      },
+      "overrides": {
+        "count": 8759,
+        "population": "parsed=12394/12394 admitted=12394 exts=js,mjs,cjs,jsx index=yes",
+        "source": ".jsaudit/head-run1.out",
+        "falsifier": {
+          "run": "BB_CORPUS_ROOT=<corpus-root>/bb_tests/repositories npx tsx script/m14/incoming-gate.ts javascript js,mjs,cjs,jsx 0 --index",
+          "wouldFail": "TABLE 1's \"overrides\" row reports an edge count other than 8759 over this population"
+        }
+      },
+      "exports": {
+        "count": 15877,
+        "population": "parsed=12394/12394 admitted=12394 exts=js,mjs,cjs,jsx index=yes",
+        "source": ".jsaudit/head-run1.out",
+        "falsifier": {
+          "run": "BB_CORPUS_ROOT=<corpus-root>/bb_tests/repositories npx tsx script/m14/incoming-gate.ts javascript js,mjs,cjs,jsx 0 --index",
+          "wouldFail": "TABLE 1's \"exports\" row reports an edge count other than 15877 over this population"
+        }
+      },
+      "decorates": {
+        "count": 4814,
+        "population": "parsed=12394/12394 admitted=12394 exts=js,mjs,cjs,jsx index=yes",
+        "source": ".jsaudit/head-run1.out",
+        "falsifier": {
+          "run": "BB_CORPUS_ROOT=<corpus-root>/bb_tests/repositories npx tsx script/m14/incoming-gate.ts javascript js,mjs,cjs,jsx 0 --index",
+          "wouldFail": "TABLE 1's \"decorates\" row reports an edge count other than 4814 over this population"
+        }
+      },
+      "renders": {
+        "count": 1759,
+        "population": "parsed=12394/12394 admitted=12394 exts=js,mjs,cjs,jsx index=yes",
+        "source": ".jsaudit/head-run1.out",
+        "falsifier": {
+          "run": "BB_CORPUS_ROOT=<corpus-root>/bb_tests/repositories npx tsx script/m14/incoming-gate.ts javascript js,mjs,cjs,jsx 0 --index",
+          "wouldFail": "TABLE 1's \"renders\" row reports an edge count other than 1759 over this population"
+        }
+      },
+      "mixes_in": {
+        "count": 83,
+        "population": "parsed=12394/12394 admitted=12394 exts=js,mjs,cjs,jsx index=yes",
+        "source": ".jsaudit/head-run1.out",
+        "falsifier": {
+          "run": "BB_CORPUS_ROOT=<corpus-root>/bb_tests/repositories npx tsx script/m14/incoming-gate.ts javascript js,mjs,cjs,jsx 0 --index",
+          "wouldFail": "TABLE 1's \"mixes_in\" row reports an edge count other than 83 over this population"
+        }
+      },
+      "part_of": {
+        "count": 0,
+        "population": "parsed=12394/12394 admitted=12394 exts=js,mjs,cjs,jsx index=yes",
+        "source": ".jsaudit/head-run1.out",
+        "expressibility": {
+          "verdict": "produced",
+          "reason": "EXPRESSIBLE, MEASURED ZERO — and the grammar refuter is why this is not a notExpressible ruling. The family's `part_of` (src/ast/types.ts) is a unit whose code is INCLUDED INTO another unit's single scope — the part imports nothing and cannot be resolved as a separate module — and every lane that emits it does so from an inclusion DIRECTIVE (C/C++ `#include \"x\"`, Julia `include(\"x\")`, bash `source`, CSS `@import`, Dart `part`, Erlang `-include`, F# `#load`, HCL modules). ECMAScript has no inclusion directive: every module, ESM and CJS alike, is evaluated in its OWN scope, so an `import`/`require` names a SEPARATE unit and merges no declarations. The grammar's own vocabulary still carries module-shaped nodes (`_module_export_name`, `namespace_export`, `namespace_import`), and the gate's refuter maps `part_of` to [\"module\",\"namespace\",\"package\",\"file\"], so it reports part_of REFUTED for this grammar (.jsaudit/vocab-probe.mjs) — an inexpressibility claim here is refused BY THE VOCABULARY, whatever its prose. The honest state is therefore PRODUCED WITH A COUNT OF ZERO: the construct family this kind names does not occur in ECMAScript source, and the analyzer emits nothing for it. The two nearest constructs are NOT it and are already modelled: a class declared as a class-field value (`class Outer { static Inner = class Inner {} }`) is `contains`, and `export * from './x'` merges an export surface while both modules keep their own scope, which is `imports`/`exports`.",
+          "falsifier": {
+            "run": "BB_CORPUS_ROOT=<corpus-root>/bb_tests/repositories npx tsx script/m14/incoming-gate.ts javascript js,mjs,cjs,jsx 0 --index; then: node script/m14/kind-audit.mjs | grep javascript",
+            "wouldFail": "a run in which TABLE 1's `part_of` row is non-zero, or the analyzer emits a part_of edge for any ECMAScript file in the admitted set — either would mean the kind is produced and this zero is wrong. Equivalently: an ES proposal that evaluates another unit's DECLARATIONS in the includer's scope would make the language express it, and this ruling would then be false."
+          }
+        }
+      }
     }
   },
   "resolution_caveats": [
