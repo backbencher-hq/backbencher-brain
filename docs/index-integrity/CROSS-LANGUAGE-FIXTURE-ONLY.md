@@ -159,11 +159,26 @@ at exactly confidence=0.9:   459,735  =  99.20%
 ```
 
 **99.20% of `calls` edges carry the identical value, and that value is a constant literal in the
-source:**
+source.**
+
+**FIRST SUSPECT, DISPROVED.** I named `src/lsp/type_inference_surface.ts:128`
+`ENGINE_CONFIDENCE_FLOOR = 0.9` as the writer. It is not:
 
 ```
-src/lsp/type_inference_surface.ts:128:  export const ENGINE_CONFIDENCE_FLOOR = 0.9
+calls@0.9 whose bridge_mechanism IS NULL:  459,735   <- the ordinary resolver's rows
+calls@0.9 whose bridge_mechanism is SET :        0   <- zero bridge rows at 0.9
 ```
+
+`ENGINE_CONFIDENCE_FLOOR` is a **floor applied when ANSWERING** (`type_inference_surface.ts:663`
+rejects answers below it). It never writes the column. **Second guess, verified:** the writer is a
+hard-coded literal at `src/ast/real-typescript-analyzer.ts:5628`, inside the `uses`-edge push:
+
+```ts
+              confidence: 0.9,
+              metadata: { declaredTypeRole: role },
+```
+
+**The value is the literal that was typed, not a measurement that was taken.**
 
 So "confidence populated on 100% of edges" answers *"is the column non-NULL"*. It was read as
 *"has each edge's confidence been measured"*. **Those are different questions.** The field is
