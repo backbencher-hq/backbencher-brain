@@ -15,6 +15,7 @@
 import { mkdtempSync, mkdirSync, writeFileSync, readFileSync, readdirSync, statSync } from "node:fs"
 import { tmpdir } from "node:os"
 import path from "node:path"
+import { toolCallers } from "./tool-envelope.ts"
 
 const ROOT = path.resolve(import.meta.dirname ?? ".", "../..")
 const CORPUS = "<corpus-root>/bb_tests/repositories"
@@ -140,7 +141,7 @@ async function main() {
     const raw = await call("bb_graph", { symbol: top.name, maxDepth: 1 }, ctx)
     let parsed: any = null
     try { parsed = JSON.parse(raw) } catch {}
-    const edges: any[] = parsed?.callers ?? []
+    const edges: any[] = toolCallers(parsed)
     const withLine = edges.filter((e) => e?.callSite?.line !== null && e?.callSite?.line !== undefined).length
     tool[lane.lang] = {
       storedCallEdges: { total: stored?.total ?? null, withLine: stored?.withLine ?? null },

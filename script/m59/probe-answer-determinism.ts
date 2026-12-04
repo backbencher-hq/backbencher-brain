@@ -17,6 +17,7 @@ import { mkdtempSync, mkdirSync, copyFileSync, writeFileSync, readFileSync, exis
 import { tmpdir } from "node:os"
 import { createHash } from "node:crypto"
 import path from "node:path"
+import { toolCallers } from "./tool-envelope.ts"
 
 const ROOT = path.resolve(import.meta.dirname ?? ".", "../..")
 const REPO = "<corpus-root>/bb_tests/repositories/cats-effect"
@@ -99,7 +100,7 @@ async function main() {
       const res: any = await handlers.bb_graph({ symbol: c, maxDepth: 1 }, { projectId: meta.pid, projectPath: meta.proj })
       const text = res?.content?.[0]?.text ?? ""
       const parsed = JSON.parse(text)
-      const sites: string[] = (parsed.callers ?? [])
+      const sites: string[] = toolCallers(parsed)
         .filter((e: any) => e.callSite?.file)
         .map((e: any) => `${String(e.callSite.file).replace(/^\.\//, "")}:${e.callSite.line}`)
       parts.push(`${c} n=${sites.length} raw=${createHash("sha1").update(sites.join(",")).digest("hex").slice(0, 12)}`)
