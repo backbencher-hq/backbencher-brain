@@ -1,0 +1,3 @@
+summary: {"java":{"pass":113,"fail":0}}
+fixture baseline gate: no regressions
+all fixtures pass
